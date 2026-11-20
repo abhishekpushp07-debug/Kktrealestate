@@ -12,8 +12,8 @@ M=/app/memory/qa/phase3i/chunks2_manifest_${HEAD#*:}.txt
 PREV=${PREV_TREE:-}; first=${PREV%% *}
 PM=/app/memory/qa/phase3i/chunks2_manifest_${first%%=*}.txt
 if [ ! -s $M ]; then  # same chunk slices as PREV_TREE; test files added since are appended at the end
-  if [ -n "$PREV" ] && [ -s $PM ]; then cp $PM $M; ls tests/test_*.py | sort | comm -13 <(sort $PM) - >> $M
-  else ls tests/test_*.py | sort > $M; fi
+  if [ -n "$PREV" ] && [ -s $PM ]; then cp $PM $M; ls tests/test_*.py tests/*/test_*.py | sort | comm -13 <(sort $PM) - >> $M
+  else ls tests/test_*.py tests/*/test_*.py | sort > $M; fi  # 3I: tests/effects/ was never in the manifest
 fi
 mapfile -t FILES < $M
 N=7

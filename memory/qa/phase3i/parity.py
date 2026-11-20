@@ -1,25 +1,36 @@
-"""3I parity: every test id run (with its outcome) in the standalone chunks vs the replica-set chunks."""
+"""3I parity: collected test ids vs the outcome of every id in the final standalone and replica-set chunk runs."""
+
 import glob
 import re
 import sys
+from collections import Counter
 
 Q = "/app/memory/qa/phase3i"
-PFX = __import__("os").environ.get("PARITY_PREFIX", "chunks2")  # chunks2_{sa,rs}: the final runs
-R = {}
+R, TREES = {}, {}
 for m in ("sa", "rs"):
-    d = {}
-    for f in sorted(glob.glob(f"{Q}/{PFX}_{m}/c*.log")):
-        for st, i in re.findall(r"\] (PASSED|SKIPPED|FAILED|ERROR) (tests/\S.*?)\s*$", open(f).read(), re.M):
+    d, t = {}, Counter()
+    for f in sorted(glob.glob(f"{Q}/chunks2_{m}/c*.log")):
+        txt = open(f).read()
+        tree = txt.split("\n", 1)[0].split()[1]
+        for st, i in re.findall(r"\] (PASSED|SKIPPED|FAILED|ERROR) (tests/\S.*?)\s*$", txt, re.M):
             d[i] = st
-    R[m] = d
+            t[tree] += 1
+    R[m], TREES[m] = d, t
+col = {m: {ln.strip() for ln in open(f"{Q}/collected_{m}.txt") if ln.startswith("tests/")} for m in ("sa", "rs")}
+out = []
+for m, name in (("sa", "standalone"), ("rs", "replica set (KKT_TXN_STRICT=1)")):
+    d = R[m]
+    c = Counter(d.values())
+    out.append(
+        f"{name}: collected {len(col[m])} · ran {len(d)} · passed {c['PASSED']} · skipped {c['SKIPPED']} · "
+        f"failed {c['FAILED'] + c['ERROR']} · results by backend tree {dict(TREES[m])}"
+    )
+    out += [f"  collected but not run ({m}): {i}" for i in sorted(col[m] - set(d))]
+    out += [f"  run but not collected ({m}): {i}" for i in sorted(set(d) - col[m])]
+out.append(f"collected ids identical in both modes: {col['sa'] == col['rs']}")
 a, b = R["sa"], R["rs"]
-out = [f"standalone ids: {len(a)} ({sum(v == 'PASSED' for v in a.values())} passed, {sum(v == 'SKIPPED' for v in a.values())} skipped, "
-       f"{sum(v in ('FAILED', 'ERROR') for v in a.values())} failed)",
-       f"replica-set ids: {len(b)} ({sum(v == 'PASSED' for v in b.values())} passed, {sum(v == 'SKIPPED' for v in b.values())} skipped, "
-       f"{sum(v in ('FAILED', 'ERROR') for v in b.values())} failed)"]
-out += ["only standalone: " + i for i in sorted(set(a) - set(b))]
-out += ["only replica set: " + i for i in sorted(set(b) - set(a))]
 out += [f"outcome differs: {i}: standalone={a[i]} replica-set={b[i]}" for i in sorted(set(a) & set(b)) if a[i] != b[i]]
+out += [f"skipped in both: {i}" for i in sorted(set(a) & set(b)) if a[i] == b[i] == "SKIPPED"]
 out += [f"failed ({m}): {i}" for m, d in R.items() for i, v in sorted(d.items()) if v in ("FAILED", "ERROR")]
 open(sys.argv[1] if len(sys.argv) > 1 else f"{Q}/parity_final.txt", "w").write("\n".join(out) + "\n")
 print("\n".join(out))

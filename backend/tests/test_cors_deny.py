@@ -8,7 +8,7 @@ BASE = os.environ["REACT_APP_BACKEND_URL"].rstrip("/")
 
 
 def test_no_cors_headers_for_foreign_origin():
-    if "localhost" not in BASE:
+    if not BASE.startswith(("http://localhost", "http://127.0.0.1")):  # the private test backend is 127.0.0.1
         import pytest
 
         pytest.skip("platform ingress adds its own CORS headers; app-level deny is asserted against the local backend")
