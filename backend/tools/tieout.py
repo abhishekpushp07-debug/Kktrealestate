@@ -621,10 +621,10 @@ def main(base):
         {"company_id": cid, "status": "Approved"},
         {"waiver_number": 1, "amount_paise": 1, "gst_note": 1, "approved_at": 1},
     ):
-        g = ((w.get("gst_note") or {}).get("gst_paise") or 0) % 100
+        gst_frac = ((w.get("gst_note") or {}).get("gst_paise") or 0) % 100  # (was `g`: shadowed the API getter g())
         old = (w.get("approved_at") or "") < GST_WHOLE_FROM  # issued before the rule: a fixed document, not re-issued
-        before += bool(g and old)
-        if (w.get("amount_paise") or 0) % 100 or (g and not old):
+        before += bool(gst_frac and old)
+        if (w.get("amount_paise") or 0) % 100 or (gst_frac and not old):
             paise_cn.append(w["waiver_number"])
     tie(
         "credit notes: every amount and GST credit in whole rupees",
