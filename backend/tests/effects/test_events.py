@@ -9,6 +9,8 @@ import uuid
 import pytest
 import requests
 
+from tests.flat_claims import claim_flat  # 3I: never book another test's (or an Own-* tower's) flat
+
 TEST_PASSWORD = os.environ["TEST_PASSWORD"]  # seeded-user password from backend/.env (loaded by conftest)
 
 BASE = os.environ.get("REACT_APP_BACKEND_URL", "http://localhost:8001").rstrip("/")
@@ -60,8 +62,8 @@ def registry(H):
 @pytest.fixture(scope="module")
 def booking(H):
     """A disposable Active booking with a lead link, returned with its ids. Cancelled at the end of the module."""
-    flats = [f for f in g(H, "/flats", status="Available", page_size=10)["items"]]
-    assert len(flats) >= 2
+    avail = g(H, "/flats", status="Available", page_size=100)["items"]
+    flats = [claim_flat(avail), claim_flat(avail)]
     cust = g(H, "/customers", page_size=5)["items"][2]
     price = flats[0].get("price") or 5000000
     b = post(
@@ -348,7 +350,7 @@ def test_cancel_creates_refund_and_payout_posts_contra(H, registry, booking):
 def test_forfeiture_when_nothing_refundable(H, modes):
     """Cancel with deduction == received → forfeiture record (no refund), report shows gross paid + forfeiture."""
     pm, _ = modes
-    f = g(H, "/flats", status="Available", page_size=3)["items"][-1]
+    f = claim_flat(g(H, "/flats", status="Available", page_size=100)["items"])
     cust = g(H, "/customers", page_size=6)["items"][4]
     price = f.get("price") or 5000000
     b = post(
@@ -422,7 +424,7 @@ def _hold_until():
 
 
 def test_flat_hold_effects(H, registry):
-    f = g(H, "/flats", status="Available", page_size=1)["items"][0]
+    f = claim_flat(g(H, "/flats", status="Available", page_size=100)["items"])
     r = requests.patch(
         f"{API}/flats/{f['id']}/status",
         headers=H,

@@ -12,6 +12,7 @@ from pymongo import MongoClient
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from tests.conftest import BASE  # noqa: E402
+from tests.flat_claims import claim_flat  # noqa: E402
 
 TEST_PASSWORD = os.environ["TEST_PASSWORD"]  # seeded-user password from backend/.env (loaded by conftest)
 
@@ -53,7 +54,8 @@ def _avail_flats(h, n):
     by_block: dict = {}
     for f in rows:
         by_block.setdefault(f["block_id"], []).append(f)
-    return max(by_block.values(), key=len)[:n]  # same tower, so per-block counters tie out
+    pool = max(by_block.values(), key=len)  # same tower, so per-block counters tie out
+    return [claim_flat(pool) for _ in range(n)]  # 3I: claimed — never a flat another test is booking
 
 
 def _bulk(h, **body):

@@ -7,14 +7,16 @@ import requests
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from tests.conftest import BASE  # noqa: E402
+from tests.flat_claims import claim_flat  # noqa: E402
 
 
 def _flat(h):
     rows = requests.get(f"{BASE}/api/flats", params={"page_size": 50, "status": "Available"}, headers=h).json()["items"]
-    return next(
-        f
-        for f in rows
-        if f.get("rate_per_sqft") and f.get("saleable_sqft") and (f.get("price_source") or "rate_card") == "rate_card"
+    return claim_flat(  # 3I: claimed — never a flat another test is booking (or an Own-* tower's)
+        rows,
+        ok=lambda f: (
+            f.get("rate_per_sqft") and f.get("saleable_sqft") and (f.get("price_source") or "rate_card") == "rate_card"
+        ),
     )
 
 
