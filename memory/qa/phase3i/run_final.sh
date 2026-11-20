@@ -1,19 +1,10 @@
 #!/bin/bash
-# 3I final speed + memory sequence (heavy, sequential): Elite reports/budget without and with Redis, 20-min loads in
-# both modes (Redis stopped 60 s at minute 10), then a 60-min soak without Redis.
-cd /app/backend
-L=/app/memory/qa/phase3i/final_runs.log
+# 3I close-out final: RS then SA on the final backend tree; chunks kept per previous tree (see run_chunks2.sh PREV_TREE).
 Q=/app/memory/qa/phase3i
-B=/app/.eqtmp/bin
-reap() { for p in $(pgrep -f multiprocessing-fork); do tr '\0' '\n' </proc/$p/environ 2>/dev/null | grep -q kkt_perf && kill $p; done; sleep 2; }
-echo "=== start $(date -u +%T)" > $L
-reap; python tools/perf_budget.py --source kkt_volume --runs 30 --workers 2 --cpus 0,1 --out $Q/perf_elite_budget.md >> $L 2>&1; echo "budget exit $?" >> $L
-reap; python tools/perf_reports_v3.py --source kkt_volume --workers 2 --cpus 0,1 --out $Q/perf_elite_reports.md >> $L 2>&1; echo "reports exit $?" >> $L
-reap; LD_LIBRARY_PATH=$B $B/redis-server --port 6391 --save "" --appendonly no --daemonize yes --maxmemory 256mb --maxmemory-policy allkeys-lru >> $L 2>&1
-REDIS_URL=redis://127.0.0.1:6391/0 python tools/perf_reports_v3.py --source kkt_volume --workers 2 --cpus 0,1 --out $Q/perf_elite_reports_redis.md >> $L 2>&1; echo "reports+redis exit $?" >> $L
-LD_LIBRARY_PATH=$B $B/redis-cli -p 6391 shutdown nosave >> $L 2>&1
-reap; python tools/loadtest_3i.py --minutes 20 --out $Q/load_noredis.md >> $L 2>&1; echo "load noredis exit $?" >> $L
-reap; python tools/loadtest_3i.py --redis --minutes 20 --out $Q/load_redis.md >> $L 2>&1; echo "load redis exit $?" >> $L
-reap; python tools/loadtest_3i.py --minutes 60 --out $Q/soak_60.md >> $L 2>&1; echo "soak exit $?" >> $L
-reap; python tools/perf_reports_v3.py --source kkt_volume --workers 2 --cpus 0,1 --out $Q/perf_elite_reports.md >> $L 2>&1; echo "reports (rerun) exit $?" >> $L
-reap; echo "DONE $(date -u +%T)" >> $L
+export PREV_TREE="cb95b7d=$Q/affected_since_cb95b7d.txt ba0ce60=$Q/affected_since_ba0ce60_v2.txt 5934d36=$Q/affected_since_5934d36.txt 5c111e7=$Q/affected_since_5934d36.txt"
+for m in rs sa; do
+  echo "$(date -u +%FT%T) final start $m $(git -C /app rev-parse --short HEAD:backend)" >> $Q/closeout.log
+  bash $Q/run_chunks2.sh $m
+  echo "$(date -u +%FT%T) final done $m" >> $Q/closeout.log
+done
+echo "DONE suite_final $(git -C /app rev-parse --short HEAD:backend)" >> $Q/closing_final.state
