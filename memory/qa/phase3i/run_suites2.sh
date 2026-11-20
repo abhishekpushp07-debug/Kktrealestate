@@ -6,7 +6,7 @@ log() { echo "$(date -u +%FT%T) $* · mem=$(( $(cat /sys/fs/cgroup/memory.curren
 log "=== suites v2 start"
 for m in rs sa; do
   grep -qx "DONE suite2_$m" $S && continue
-  log "start suite2_$m"; bash $Q/run_chunks2.sh $m
+  log "start suite2_$m"; PREV_TREE=${PREV_TREE:-} AFFECTED=${AFFECTED:-} bash $Q/run_chunks2.sh $m
   grep -q "ALL CHUNKS DONE" $Q/chunks2_$m/driver.log && { echo "DONE suite2_$m" >> $S; log "done suite2_$m"; }
 done
 log "=== suites v2 done"
