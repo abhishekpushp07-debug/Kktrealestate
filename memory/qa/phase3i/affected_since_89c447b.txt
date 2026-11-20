@@ -1,0 +1,3 @@
+tests/effects/test_events.py
+tests/test_phase_n_inventory.py
+tests/test_prepublish_fixes.py
