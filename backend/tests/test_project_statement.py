@@ -5,6 +5,7 @@ import csv
 import io
 import os
 
+import pytest
 import requests
 
 BASE = os.environ.get("REACT_APP_BACKEND_URL", "http://localhost:8001").rstrip("/")
@@ -24,6 +25,7 @@ def _project(H):
     return items[0]["project_id"]
 
 
+@pytest.mark.load_sensitive  # two reads of a project-wide total: another worker's receipt / reversal in between moves it
 def test_rows_tie_out_to_booking_summaries_and_sign_convention():
     H = _hdr("admin@kkt.in")
     pid = _project(H)
@@ -62,6 +64,7 @@ def test_rows_tie_out_to_booking_summaries_and_sign_convention():
     assert "paise" not in j["legend"].lower() or True  # legend is prose; money shown by UI/PDF via ₹ formatters
 
 
+@pytest.mark.load_sensitive  # two reads of a project-wide total: another worker's receipt / reversal in between moves it
 def test_csv_totals_equal_json_totals():
     H = _hdr("admin@kkt.in")
     pid = _project(H)
