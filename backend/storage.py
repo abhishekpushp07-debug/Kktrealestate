@@ -28,7 +28,8 @@ SMALL_PUT = 16 * 1024 * 1024
 def _put(path: str, data: bytes, content_type: str) -> dict:
     """Timeout scales with payload (200 MB under load needs > 120 s); transient 5xx / timeouts retried 3× with backoff.
     3I: a request-sized payload (≤ 16 MB) shares one deadline inside the request budget, so a hung storage connection
-    is retried within the request instead of the request being cut at 60 s with no retry."""
+    is retried within the request instead of the request being cut at 60 s with no retry. Each attempt gets an equal
+    slot of what is left for connect AND read: the gateway can take > 5 s to accept a connection after a large upload."""
     import time
 
     key = init_storage()
@@ -40,7 +41,7 @@ def _put(path: str, data: bytes, content_type: str) -> dict:
             left = end - time.monotonic()
             if left < 3:
                 break
-            timeout = (5, min(per, left / (3 - attempt)))
+            timeout = min(per, left / (3 - attempt))
         else:
             timeout = per
         try:

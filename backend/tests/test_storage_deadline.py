@@ -26,3 +26,20 @@ def test_small_put_hung_storage_retries_within_request_budget(monkeypatch):
     s.close()
     assert len(conns) == 3, conns
     assert took < 30.0 - 5, took
+
+
+def test_small_put_connect_timeout_is_the_attempt_slot_not_5s(monkeypatch):
+    """The gateway can take > 5 s to accept a connection after a large upload: connect gets the same slot as read."""
+    seen = []
+
+    def fake_put(url, headers, data, timeout):
+        seen.append(timeout)
+        raise requests.ConnectTimeout("slow accept")
+
+    monkeypatch.setattr(storage.requests, "put", fake_put)
+    monkeypatch.setattr(time, "sleep", lambda s: None)
+    monkeypatch.setitem(storage._state, "key", "k")
+    with pytest.raises(requests.ConnectTimeout):
+        storage._put("a/b.pdf", b"%PDF-1.4\n%EOF", "application/pdf")
+    assert len(seen) == 3 and all(isinstance(t, float) for t in seen), seen  # one number = connect and read
+    assert seen[0] >= (storage.REQUEST_BUDGET_S - 8) / 3 - 1, seen

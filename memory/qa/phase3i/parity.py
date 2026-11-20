@@ -4,10 +4,11 @@ import re
 import sys
 
 Q = "/app/memory/qa/phase3i"
+PFX = __import__("os").environ.get("PARITY_PREFIX", "chunks2")  # chunks2_{sa,rs}: the final runs
 R = {}
 for m in ("sa", "rs"):
     d = {}
-    for f in sorted(glob.glob(f"{Q}/chunks_{m}/c*.log")):
+    for f in sorted(glob.glob(f"{Q}/{PFX}_{m}/c*.log")):
         for st, i in re.findall(r"\] (PASSED|SKIPPED|FAILED|ERROR) (tests/\S.*?)\s*$", open(f).read(), re.M):
             d[i] = st
     R[m] = d
