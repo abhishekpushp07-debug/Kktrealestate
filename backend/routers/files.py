@@ -3,6 +3,7 @@ image variants (320/1024/2048 WebP, EXIF stripped) in an isolated background job
 variant names with long cache headers, streaming downloads, retention/legal hold. Raw storage keys never leave the API."""
 
 import asyncio
+import contextlib
 import hashlib
 import hmac
 import io
@@ -13,6 +14,7 @@ import time
 import uuid
 from datetime import datetime, timedelta, timezone
 
+import requests
 from fastapi import APIRouter, Depends, Header, Request
 from fastapi.responses import StreamingResponse
 
@@ -169,6 +171,26 @@ async def upload_status(upload_id: str, user: dict = Depends(get_current_user)):
     return {**u, "received_parts": sorted(int(k) for k in u["received"])}
 
 
+@contextlib.contextmanager
+def _storage_errors(what: str):
+    """Unreachable / failing object storage → the same 502 STORAGE_ERROR envelope as document uploads (not a bare 500)."""
+    try:
+        yield
+    except requests.RequestException as e:
+        log.warning("object storage %s failed: %s", what, e)
+        raise ApiError(502, f"Object storage {what} failed: {e}", "STORAGE_ERROR") from e
+
+
+def _assemble(upload_id: str, parts: int, spool) -> tuple[str, int]:
+    total, size = hashlib.sha256(), 0
+    for i in range(1, parts + 1):
+        for chunk in storage.iter_object(_part_key(upload_id, i)):
+            total.update(chunk)
+            size += len(chunk)
+            spool.write(chunk)
+    return total.hexdigest(), size
+
+
 @router.put("/uploads/{upload_id}/parts/{n}")
 async def upload_part(
     upload_id: str, n: int, request: Request, x_part_sha256: str = Header(...), user: dict = Depends(get_current_user)
@@ -188,7 +210,8 @@ async def upload_part(
     size = len(buf)
     if h.hexdigest() != x_part_sha256.lower():
         raise ApiError(422, "Part hash mismatch — resend this part", "PART_HASH_MISMATCH", {"part": n})
-    await storage.put_object(_part_key(upload_id, n), bytes(buf), "application/octet-stream")
+    with _storage_errors("upload"):
+        await storage.put_object(_part_key(upload_id, n), bytes(buf), "application/octet-stream")
     del buf
     await db.uploads.update_one({"id": upload_id}, {"$set": {f"received.{n}": {"size": size, "sha256": h.hexdigest()}}})
     return {"part": n, "size": size, "received_parts": sorted(int(k) for k in u["received"]) + [n]}
@@ -202,25 +225,21 @@ async def upload_complete(upload_id: str, request: Request, user: dict = Depends
     missing = [i for i in range(1, u["parts"] + 1) if str(i) not in u["received"]]
     if missing:
         raise ApiError(409, f"{len(missing)} part(s) missing", "UPLOAD_INCOMPLETE", {"missing": missing[:50]})
-    first = (await storage.get_object(_part_key(upload_id, 1)))[0]
+    with _storage_errors("read"):
+        first = (await storage.get_object(_part_key(upload_id, 1)))[0]
     mime = _verify(first[:4096], u["filename"], None)
     ext = os.path.splitext(u["filename"])[1].lower()
     key = f"files/{upload_id[:2]}/{upload_id}{ext}"
-    total = hashlib.sha256()
-    size = 0
     with (
         tempfile.TemporaryFile() as spool
     ):  # request-scoped spool: parts live in object storage; the final object is PUT with exact length
-        for i in range(1, u["parts"] + 1):
-            for chunk in storage.iter_object(_part_key(upload_id, i)):
-                total.update(chunk)
-                size += len(chunk)
-                spool.write(chunk)
+        with _storage_errors("read"):  # 3I: assembled in a worker thread (was blocking network reads on the event loop)
+            sha, size = await asyncio.to_thread(_assemble, upload_id, u["parts"], spool)
         if size != u["size"]:
             raise ApiError(422, f"Assembled size {size} ≠ declared {u['size']}", "VALIDATION_ERROR")
         spool.seek(0)
-        await storage.put_stream(key, spool, mime, size)
-    sha = total.hexdigest()
+        with _storage_errors("upload"):
+            await storage.put_stream(key, spool, mime, size)
     fid = str(uuid.uuid4())
     is_kyc = u.get("kind") in kyc.KYC_KINDS
     doc = {
