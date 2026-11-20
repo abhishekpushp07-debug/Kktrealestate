@@ -31,18 +31,37 @@ def H(email="admin@kkt.in", pwd=PWD):
     return {"Authorization": f"Bearer {tok(email, pwd)}", "Idempotency-Key": str(uuid.uuid4())}
 
 
+_own: dict = {}
+
+
 def active_booking():
-    r = requests.get(f"{BASE}/bookings?status=Active&page_size=50", headers=H(), timeout=15).json()
-    # seeded bookings only (QA bookings created by other modules may be mid-milestone/undo on another xdist worker)
-    items = [
-        b
-        for b in r["items"]
-        if b.get("summary") and b["cash_agreed_paise"] - b["summary"].get("cash_paid_paise", 0) > 0
-    ]  # a booking inserted by a parallel test has summary {} until its projection runs
-    seeded = [b for b in items if b.get("created_by") == "system"]
-    if not seeded and not items:
-        pytest.skip("no Active booking with cash headroom on this DB (demo data consumed by manual/QA payments)")
-    return seeded or items
+    """3I: this module's own booking on an own_flats() tower — no other xdist worker posts to it (the first seeded
+    booking was shared with test_phase_11c's ₹1 replay test, which moved cash_paid / last_payment_at in between)."""
+    if "id" not in _own:
+        from tests.flat_claims import own_flats
+
+        f = own_flats(BASE, H(), 1)[0]
+        cust = requests.get(f"{BASE}/customers?page_size=5", headers=H(), timeout=15).json()["items"][0]
+        price = f.get("price") or 5000000
+        cash = round(price * 0.6, 2)
+        body = {
+            "flat_id": f["id"],
+            "customer_id": cust["id"],
+            "booking_date": date.today().isoformat(),
+            "agreement_value": price,
+            "cash_agreed": cash,
+            "account_agreed": round(price - cash, 2),
+            "remarks": "11A own booking",
+        }
+        r = requests.post(f"{BASE}/bookings", headers=H(), json=body, timeout=30)
+        assert r.status_code == 201, r.text
+        _own["id"] = r.json()["id"]
+    for _ in range(50):  # summary {} until its projection runs
+        b = requests.get(f"{BASE}/bookings/{_own['id']}", headers=H(), timeout=15).json()
+        if b.get("summary"):
+            return [b]
+        time.sleep(0.2)
+    raise AssertionError(f"booking {_own['id']} has no summary")
 
 
 def cash_mode():
