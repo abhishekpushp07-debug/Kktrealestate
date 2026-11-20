@@ -2,6 +2,10 @@
 
 import re
 
+from starlette.datastructures import Headers
+from starlette.middleware.cors import CORSMiddleware
+from starlette.types import Receive, Scope, Send
+
 _HOST_WILDCARD = re.compile(r"^(https?)://\*\.((?:[a-z0-9-]+\.)+[a-z]{2,})$", re.IGNORECASE)
 
 
@@ -25,3 +29,14 @@ def parse_cors_origins(raw: str | None) -> tuple[list[str], str | None]:
 
 def origin_allowed(origin: str, explicit: list[str], regex: str | None) -> bool:
     return origin in explicit or bool(regex and re.fullmatch(regex, origin))
+
+
+class DenyByDefaultCORS(CORSMiddleware):
+    """Starlette adds Allow-Credentials / Expose-Headers to every response with an Origin header, allowed or not.
+    3I: a foreign origin gets no CORS header at all (only allowed origins are answered)."""
+
+    async def simple_response(self, scope: Scope, receive: Receive, send: Send, request_headers: Headers) -> None:
+        if self.is_allowed_origin(origin=request_headers["Origin"]):
+            await super().simple_response(scope, receive, send, request_headers)
+        else:
+            await self.app(scope, receive, send)

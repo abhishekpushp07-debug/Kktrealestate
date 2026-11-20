@@ -33,7 +33,6 @@ from pymongo.errors import (
     WriteConcernError,
 )
 from starlette.exceptions import HTTPException as StarletteHTTPException
-from starlette.middleware.cors import CORSMiddleware
 
 from db import client, db, ensure_indexes
 from deps import refresh_loadtest_projects, require
@@ -102,6 +101,7 @@ from services.alerts import evaluate_and_notify
 from services.audit_archive import archive_old_rows
 from services.audit_archive import ensure_indexes as ensure_audit_archive_indexes
 from services.breakdown import migrate_bookings
+from services.cors import DenyByDefaultCORS
 from services.counters import recompute_all
 from services.dues_engine import run_dues_for_all
 from services.integrity import backfill_demand_installments, integrity_report
@@ -936,7 +936,7 @@ _cors_list, _cors_regex = __import__("services.cors", fromlist=["parse_cors_orig
 # (https://*.emergent.host) via CORS_ORIGINS; "*" is ignored (never wildcard + credentials).
 if _cors_list or _cors_regex:
     app.add_middleware(
-        CORSMiddleware,
+        DenyByDefaultCORS,
         allow_credentials=True,
         allow_origins=_cors_list,
         allow_origin_regex=_cors_regex,
