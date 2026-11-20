@@ -1,6 +1,15 @@
+import pytest
 import requests
 
+from tests.locks import shared_record
+
 JPG = open("/app/backend/assets/elite_tower.jpg", "rb").read()
+
+
+@pytest.fixture(autouse=True)
+def _sgh_photo_set():
+    with shared_record("sgh-photos"):  # test_project_photos rewrites the same photo set / cover on the other worker
+        yield
 
 
 def _sgh(base_url, h):

@@ -109,6 +109,7 @@ memory/qa/phase_x/logs/
 memory/qa/phase_y/suite.log
 memory/qa/phase_z/suite.log
 backend/tests/.load_sensitive.lock
+backend/tests/.record-*.lock
 backend/tests/.flat_claims.json
 backups/kkt_test_migtest-20261113T194830Z.archive.gz
 backups/kkt_test_migtest-20261113T194709Z.archive.gz

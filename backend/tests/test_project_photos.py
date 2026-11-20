@@ -1,8 +1,17 @@
 """REQ-181…184 project photos: add, reorder, cover pick, remove, refusal; SGH keeps the Elite tower cover."""
 
+import pytest
 import requests
 
+from tests.locks import shared_record
+
 JPG = open("/app/backend/assets/elite_tower.jpg", "rb").read()
+
+
+@pytest.fixture(autouse=True)
+def _sgh_photo_set():
+    with shared_record("sgh-photos"):  # test_project_cover rewrites the same photo set / cover on the other worker
+        yield
 
 
 def _sgh(base_url, h):
