@@ -70,6 +70,7 @@ def test_public_endpoint_200(path):
     assert r.status_code == 200, f"{path}: {r.status_code} {r.text[:200]}"
 
 
+@pytest.mark.load_sensitive  # two reads must see one state: no writes from the other worker in between
 @pytest.mark.parametrize("path", [p for p in PUBLIC_PATHS if not p.endswith((".xml", ".txt"))])
 def test_public_etag_and_304(path):
     r = requests.get(f"{API}{path}", timeout=20)

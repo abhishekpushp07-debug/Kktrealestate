@@ -1,0 +1,694 @@
+(trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "/root/.venv/lib/python3.11/site-packages/passlib/handlers/bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+index audit_logs.id skipped: An existing index has the same name as the requested index. When index names are not specified, they are auto generated 
+[startup] indexes ensured in 0.11s
+UoW mode: ordered-writes+compensation
+KKT backend serving after 0.13s (uow=ordered-writes+compensation); background startup tasks running
+[leader] agent-env-cf294f8c-5c78-4f73-8808-d3ab84a00af8:4131 took scheduler over from agent-env-cf294f8c-5c78-4f73-8808-d3ab84a00af8:3391; waiting 25.0s
+{"request_id": "cdae9d4b8a2642f1", "method": "GET", "path": "/api/reports/demand-vs-collection", "status": 200, "duration_ms": 37.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/demand-vs-collection "HTTP/1.1 200 OK"
+{"request_id": "7158b94a1fcb4159", "method": "GET", "path": "/api/reports/v3/customer-status", "status": 200, "duration_ms": 53.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/customer-status?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "96d3e6595dca4fd8", "method": "GET", "path": "/api/reports/v3/customer-statement", "status": 200, "duration_ms": 8.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+Object storage initialized
+HTTP Request: GET http://warm/api/reports/v3/customer-statement?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "26f8d438960942f1", "method": "GET", "path": "/api/reports/v3/customer-ageing", "status": 200, "duration_ms": 5.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/customer-ageing?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "3a91cbbe9f5b455e", "method": "GET", "path": "/api/reports/v3/advance-holders", "status": 200, "duration_ms": 3.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/advance-holders?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "132b437809124e00", "method": "GET", "path": "/api/reports/v3/call-list", "status": 200, "duration_ms": 5.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/call-list?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "03b406861a1545bd", "method": "GET", "path": "/api/reports/v3/kyc-pending", "status": 200, "duration_ms": 8.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/kyc-pending?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "0d7c2d35097645d7", "method": "GET", "path": "/api/reports/v3/payment-behaviour", "status": 200, "duration_ms": 21.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/payment-behaviour?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "2aacb353e87345d3", "method": "GET", "path": "/api/reports/v3/customer-directory", "status": 200, "duration_ms": 14.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/customer-directory?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "59a9d10e89604ea1", "method": "GET", "path": "/api/reports/v3/cancelled-customers", "status": 200, "duration_ms": 11.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/cancelled-customers?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "7836cade53ea4f1e", "method": "GET", "path": "/api/reports/v3/collections", "status": 200, "duration_ms": 45.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/collections?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "45e9b2622d9448cc", "method": "GET", "path": "/api/reports/roznamcha-summary", "status": 200, "duration_ms": 18.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/roznamcha-summary?group_by=day&from_date=2026-04-01&to_date=2026-11-20 "HTTP/1.1 200 OK"
+{"request_id": "bebd59b32d784bb7", "method": "GET", "path": "/api/reports/v3/day-book", "status": 200, "duration_ms": 31.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/day-book?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "fa789ad03d4941a8", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 1.5, "user_id": null}
+{"request_id": "e3bc89d6619e46a0", "method": "GET", "path": "/api/reports/bank-receipts", "status": 200, "duration_ms": 233.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/bank-receipts?from_date=2026-04-01&to_date=2026-11-20 "HTTP/1.1 200 OK"
+{"request_id": "bc9c9fb4df874cb7", "method": "POST", "path": "/api/auth/login", "status": 200, "duration_ms": 238.2, "user_id": null}
+{"request_id": "f93c04985045435d", "method": "GET", "path": "/api/reports/v3/bank-receipts", "status": 200, "duration_ms": 246.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/bank-receipts?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "c9011288d13a47a0", "method": "GET", "path": "/api/reports/cheques", "status": 200, "duration_ms": 12.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/cheques "HTTP/1.1 200 OK"
+{"request_id": "ceb5d67794404ea5", "method": "GET", "path": "/api/reports/v3/cheques", "status": 200, "duration_ms": 27.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/cheques?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "814c16f790544b34", "method": "GET", "path": "/api/reports/demand-vs-collection", "status": 200, "duration_ms": 22.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/demand-vs-collection?include_cancelled=true "HTTP/1.1 200 OK"
+{"request_id": "6cca5be572944615", "method": "GET", "path": "/api/reports/v3/bills-vs-collection", "status": 200, "duration_ms": 32.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/bills-vs-collection?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "0336a1406fee470d", "method": "POST", "path": "/api/admin/hard-purge", "status": 200, "duration_ms": 73.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1625f86633344b05", "method": "GET", "path": "/api/reports/v3/outstanding", "status": 200, "duration_ms": 15.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/outstanding?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "c21f0ebeeb794548", "method": "GET", "path": "/api/reports/cash-vs-account", "status": 200, "duration_ms": 10.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/cash-vs-account?group_by=booking "HTTP/1.1 200 OK"
+{"request_id": "88d68eaf27d84c9f", "method": "GET", "path": "/api/reports/v3/cash-vs-account", "status": 200, "duration_ms": 22.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/cash-vs-account?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "85ad1103d38b4f93", "method": "GET", "path": "/api/reports/other-charges", "status": 200, "duration_ms": 13.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/other-charges?group_by=booking "HTTP/1.1 200 OK"
+{"request_id": "7f760955904f4c92", "method": "GET", "path": "/api/reports/v3/other-charges", "status": 200, "duration_ms": 29.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/other-charges?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "f2911103ac0e4d9d", "method": "GET", "path": "/api/reports/receivables-forecast", "status": 200, "duration_ms": 19.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/receivables-forecast?group_by=booking "HTTP/1.1 200 OK"
+{"request_id": "91127f5f329e4ed7", "method": "GET", "path": "/api/reports/v3/receivables-forecast", "status": 200, "duration_ms": 31.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/receivables-forecast?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "f4f78180f2cd417e", "method": "GET", "path": "/api/reports/waiver-register", "status": 200, "duration_ms": 3.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/waiver-register?from_date=2026-04-01&to_date=2026-11-20 "HTTP/1.1 200 OK"
+{"request_id": "ff22d3eb5df14b68", "method": "GET", "path": "/api/reports/v3/waivers", "status": 200, "duration_ms": 13.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/waivers?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "215f6340dadc4239", "method": "GET", "path": "/api/reports/v3/booking-register", "status": 200, "duration_ms": 12.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/booking-register?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "c3de4e11158044ae", "method": "GET", "path": "/api/reports/v3/sales-summary", "status": 200, "duration_ms": 6.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/sales-summary?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "56308e46e1bd4971", "method": "GET", "path": "/api/reports/discount-register", "status": 200, "duration_ms": 8.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/discount-register?group_by=booking&from_date=2026-04-01&to_date=2026-11-20 "HTTP/1.1 200 OK"
+{"request_id": "f132238635ca46f7", "method": "GET", "path": "/api/reports/v3/discount-register", "status": 200, "duration_ms": 72.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/discount-register?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "514b70fab9624f2e", "method": "GET", "path": "/api/reports/v3/plan-position", "status": 200, "duration_ms": 6.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/plan-position?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "34ad4de27188476d", "method": "GET", "path": "/api/reports/v3/agreements", "status": 200, "duration_ms": 6.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/agreements?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "6e52edfc398f430d", "method": "GET", "path": "/api/reports/cancellations", "status": 200, "duration_ms": 4.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/cancellations?from_date=2026-04-01&to_date=2026-11-20 "HTTP/1.1 200 OK"
+{"request_id": "ec264149f2df46f7", "method": "GET", "path": "/api/reports/v3/cancellations", "status": 200, "duration_ms": 13.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/cancellations?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "34bf16ba2be74eaf", "method": "GET", "path": "/api/reports/v3/transfers", "status": 200, "duration_ms": 9.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/transfers?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "e8e4f9d00eae4eb5", "method": "GET", "path": "/api/reports/sales-team", "status": 200, "duration_ms": 38.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/sales-team?from_date=2026-04-01&to_date=2026-11-20 "HTTP/1.1 200 OK"
+{"request_id": "7fd541f7f0ed4ed2", "method": "GET", "path": "/api/reports/v3/sales-team", "status": 200, "duration_ms": 47.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/sales-team?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "6df9f7fea2ef4ba8", "method": "GET", "path": "/api/reports/v3/realised-rate", "status": 200, "duration_ms": 6.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/realised-rate?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "f730a728966f46ac", "method": "GET", "path": "/api/reports/v3/booking-health", "status": 200, "duration_ms": 6.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/booking-health?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "6539de774d5e4588", "method": "GET", "path": "/api/reports/v3/project-statement", "status": 200, "duration_ms": 4.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/project-statement?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "62236602da274408", "method": "GET", "path": "/api/reports/v3/inventory-status", "status": 200, "duration_ms": 22.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/inventory-status?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "4c60fc56b5094b81", "method": "GET", "path": "/api/reports/v3/stacking-plan", "status": 200, "duration_ms": 5.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/stacking-plan?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "30a85ed64440407b", "method": "GET", "path": "/api/reports/v3/price-list", "status": 200, "duration_ms": 4.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/price-list?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "9662dec6fb234d22", "method": "GET", "path": "/api/reports/v3/hold-register", "status": 200, "duration_ms": 5.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/hold-register?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "a7cc7d5c07494dad", "method": "GET", "path": "/api/reports/v3/landowner", "status": 200, "duration_ms": 3.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/landowner?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "dcc17077681c4f80", "method": "GET", "path": "/api/reports/v3/parking", "status": 200, "duration_ms": 9.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/parking?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "a4605577fa774337", "method": "GET", "path": "/api/reports/construction-vs-plan", "status": 200, "duration_ms": 21.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/construction-vs-plan "HTTP/1.1 200 OK"
+{"request_id": "06cee9d435f645d7", "method": "GET", "path": "/api/reports/v3/construction-vs-plan", "status": 200, "duration_ms": 31.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/construction-vs-plan?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "e07e69fdda45487a", "method": "GET", "path": "/api/reports/v3/stage-bills", "status": 200, "duration_ms": 5.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/stage-bills?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "2cbf38fde0bd4db5", "method": "GET", "path": "/api/reports/v3/sales-velocity", "status": 200, "duration_ms": 7.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/sales-velocity?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "17f12cb1120c48fb", "method": "GET", "path": "/api/reports/v3/lead-funnel", "status": 200, "duration_ms": 31.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/lead-funnel?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "d122e2265f844c84", "method": "GET", "path": "/api/reports/v3/lead-register", "status": 200, "duration_ms": 4.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/lead-register?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "959b02cf15c24992", "method": "GET", "path": "/api/reports/v3/source-performance", "status": 200, "duration_ms": 4.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/source-performance?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "24455d60b2a147ee", "method": "GET", "path": "/api/reports/v3/follow-ups", "status": 200, "duration_ms": 3.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/follow-ups?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "dbc925e170ea4642", "method": "GET", "path": "/api/reports/v3/visit-register", "status": 200, "duration_ms": 6.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/visit-register?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "c39295393f2a4ee3", "method": "GET", "path": "/api/reports/site-visits", "status": 200, "duration_ms": 6.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/site-visits?from_date=2026-04-01&to_date=2026-11-20 "HTTP/1.1 200 OK"
+{"request_id": "43a020899726432d", "method": "GET", "path": "/api/reports/v3/visit-conversion", "status": 200, "duration_ms": 15.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/visit-conversion?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "cbe220bcd9fb432f", "method": "GET", "path": "/api/reports/v3/lost-leads", "status": 200, "duration_ms": 3.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/lost-leads?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "414b2f87d73d4309", "method": "GET", "path": "/api/reports/v3/response-time", "status": 200, "duration_ms": 4.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/response-time?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "32c0c81c81f748b2", "method": "GET", "path": "/api/reports/v3/team-pipeline", "status": 200, "duration_ms": 5.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/team-pipeline?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "68f467d501a84551", "method": "GET", "path": "/api/reports/v3/lead-ageing", "status": 200, "duration_ms": 4.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/lead-ageing?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "2073b5d36f1d4014", "method": "GET", "path": "/api/reports/service-sla", "status": 200, "duration_ms": 3.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/service-sla?from_date=2026-04-01&to_date=2026-11-20 "HTTP/1.1 200 OK"
+{"request_id": "2b318ce56e6d4623", "method": "GET", "path": "/api/reports/v3/service-sla", "status": 200, "duration_ms": 12.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/service-sla?page_size=50 "HTTP/1.1 200 OK"
+[startup] another replica holds the startup lease; skipping migrations here
+{"request_id": "d6f0bfa63d6243ba", "method": "POST", "path": "/api/auth/login", "status": 200, "duration_ms": 230.7, "user_id": null}
+{"request_id": "bbf22fb6758c4a37", "method": "POST", "path": "/api/admin/ops/after-commit/drain", "status": 200, "duration_ms": 1.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0265928d04944f15", "method": "GET", "path": "/api/home/bundle", "status": 200, "duration_ms": 82.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8fcb444b9b414a59", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 16.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1bf0d815bfe84853", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 5.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2c96fbe1e5ef4059", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c69c53639d624fa5", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "81fb2077382648eb", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4f13fbd99df040fe", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 5.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b4dca28ed46648c7", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 22.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "058c69c5cf3c4158", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 4.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "af21abce35a24bb1", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 3.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e4df6cebcf004a79", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 4.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "02416c2d2ea84c5d", "method": "GET", "path": "/api/payments/summary", "status": 200, "duration_ms": 3.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0a671ea6400b49ae", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 15.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "3f9ac95da1f741c6", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 4.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a83c0d5e62564c4a", "method": "GET", "path": "/api/leads", "status": 200, "duration_ms": 5.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e8777c7ad6cd450c", "method": "GET", "path": "/api/site-visits", "status": 200, "duration_ms": 5.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2f18362e31914450", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 16.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d153ca1b567646fd", "method": "GET", "path": "/api/payments/summary", "status": 200, "duration_ms": 4.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e86e7cb4e47c46c1", "method": "GET", "path": "/api/blocks/5d2087ec-b20a-4abb-ae11-3a1bf447f158/stages/d60cd0cf-dcdc-4e09-a375-977838cbb1a4/preview", "status": 200, "duration_ms": 8.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d8690e3e477e461d", "method": "GET", "path": "/api/blocks/cabe48b7-d5fe-40ed-ae75-0ab01d693877/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview", "status": 200, "duration_ms": 20.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2a60ff6998764344", "method": "GET", "path": "/api/blocks/21dca443-0913-4d8f-923f-c23959081b49/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview", "status": 200, "duration_ms": 34.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "9da25bfdc2a64753", "method": "GET", "path": "/api/blocks/0d220380-bdd3-4202-9769-7a5db753b75a/stages/892b47c6-35c7-42e2-bbca-5734bd291f76/preview", "status": 200, "duration_ms": 5.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ed8c1caf422e462c", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 9.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "285c0d21df434bda", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d9ccd5cf350a426a", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 7.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c23ecf69aadd4cd4", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "6c97f824170448e0", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e3006b16a7934e22", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 7.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b9739b207f724a5c", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "cad65d8aa74b4aa1", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 8.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2553cd8ef9824873", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f16063b79c754281", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4757e08e6dd54b73", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 7.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "3252cf57c1d84895", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "6bc4d082bea04358", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 7.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e4d7d76a8eea4ff3", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b7e99f70255245ed", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e05944e4f12f4f8d", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 10.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2be5a841363a48c8", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 8.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "70723fc36c6c45a3", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 9.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "6b7dfdbfdbd949cb", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "9c41e54e92d047fe", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "7225ca4c2f434e13", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 11.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "74c960f38d3e4a59", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "370ba4940f3e4e19", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "7da1cb66b7424bb0", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "40a8d6c0892349e9", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "27504d75c6164f75", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2b8b7a3704a74ba2", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "954fea380ccd4fb8", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 8.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "7cd5e7e01bb245cb", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 7.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ec64df6528c548cb", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ce792478f93646b1", "method": "GET", "path": "/api/leads", "status": 200, "duration_ms": 5.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "5f07b2f2d070498e", "method": "GET", "path": "/api/site-visits", "status": 200, "duration_ms": 6.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0f91ec18c6494251", "method": "GET", "path": "/api/bookings", "status": 200, "duration_ms": 11.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d6b214135f284c6f", "method": "GET", "path": "/api/leads", "status": 200, "duration_ms": 5.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c3a11a22edbe4cbe", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "21c406f13d6c4077", "method": "GET", "path": "/api/payments/summary", "status": 200, "duration_ms": 6.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "05b0850d0e5c42f8", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 14.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "bbd4d4fd1f2d4ce4", "method": "POST", "path": "/api/admin/ops/after-commit/drain", "status": 200, "duration_ms": 1.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4a239748d9314714", "method": "POST", "path": "/api/auth/login", "status": 200, "duration_ms": 231.5, "user_id": null}
+{"request_id": "292d571b13b4445c", "method": "GET", "path": "/api/home/bundle", "status": 200, "duration_ms": 21.7, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "d46fa82bad16417c", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 16.1, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "207c9213cf774661", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.7, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "8c367c7381cd4ee3", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.2, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "1621997815d0424c", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.4, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "a808610cc50b40ad", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.3, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "4187438b61704caa", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.4, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "3914c15ed3834660", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 22.2, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "74fdd10370064124", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 4.2, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "b4a30bca05504b4f", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 4.0, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "3585483d4d1045cc", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 3.7, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "50d7400c74a34189", "method": "GET", "path": "/api/payments/summary", "status": 200, "duration_ms": 3.4, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "7b35dc0475364c79", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 3.7, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "b83ad59021e245a2", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 3.5, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "43ca9cee15fd4888", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 3.6, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "7195ea77476c4ea8", "method": "GET", "path": "/api/payments/summary", "status": 200, "duration_ms": 3.6, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "2c3ab5672e6e46fa", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 8.8, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "d85993067cd64626", "method": "GET", "path": "/api/payments/summary", "status": 200, "duration_ms": 6.0, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "e4e91772516040ab", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 5.6, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "b999fc298fec4cf0", "method": "POST", "path": "/api/admin/ops/after-commit/drain", "status": 200, "duration_ms": 1.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8e888a252357455d", "method": "POST", "path": "/api/auth/login", "status": 200, "duration_ms": 235.7, "user_id": null}
+{"request_id": "d957b4dabbfb48aa", "method": "GET", "path": "/api/home/bundle", "status": 200, "duration_ms": 55.1, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "6f4c3043979c4917", "method": "GET", "path": "/api/leads", "status": 200, "duration_ms": 5.3, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "e27005bbc2da437f", "method": "GET", "path": "/api/site-visits", "status": 200, "duration_ms": 5.5, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "144455d6b6a1471c", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 8.8, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "4e0bf3deebd148af", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.6, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "b11a1b270006430c", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 7.1, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "b97461b4a7b84397", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 7.8, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "79ded48b65b74813", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.7, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "f365468726a148a4", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 8.7, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "d129f06279944462", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 8.0, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "bed576e20b8e444a", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.9, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "be49f687a45f4149", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.5, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "d9f2696284a24742", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 9.2, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "80a040e8df484a97", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.2, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "f83b00d59f3149dc", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 12.5, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "c2f9cab0141a4af8", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 7.5, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "545d6c0d65eb43f5", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.5, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "bbc231d2e5634c0e", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 4.7, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "df4d646fb8f34277", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.7, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "692f8c12b6a54301", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.7, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "943f99fb319a417e", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.0, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "d6e2a940f70b426c", "method": "GET", "path": "/api/leads", "status": 200, "duration_ms": 4.6, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "7da66683e94643bc", "method": "GET", "path": "/api/site-visits", "status": 200, "duration_ms": 4.8, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "a980ab333e92455c", "method": "GET", "path": "/api/bookings", "status": 200, "duration_ms": 9.6, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "d2754cf741e44209", "method": "GET", "path": "/api/leads", "status": 200, "duration_ms": 4.8, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "b56d61882b084aa3", "method": "POST", "path": "/api/admin/ops/after-commit/drain", "status": 200, "duration_ms": 1.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c18629ce445f4ee9", "method": "POST", "path": "/api/auth/login", "status": 200, "duration_ms": 232.5, "user_id": null}
+{"request_id": "3690f273dda742d0", "method": "GET", "path": "/api/home/bundle", "status": 200, "duration_ms": 45.0, "user_id": "beda86fc-c152-47b4-879d-858957621939"}
+{"request_id": "22106fce424c4a60", "method": "GET", "path": "/api/blocks/5d2087ec-b20a-4abb-ae11-3a1bf447f158/stages/d60cd0cf-dcdc-4e09-a375-977838cbb1a4/preview", "status": 200, "duration_ms": 7.6, "user_id": "beda86fc-c152-47b4-879d-858957621939"}
+{"request_id": "6467c86b4e0744dc", "method": "GET", "path": "/api/blocks/cabe48b7-d5fe-40ed-ae75-0ab01d693877/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview", "status": 200, "duration_ms": 16.4, "user_id": "beda86fc-c152-47b4-879d-858957621939"}
+{"request_id": "287747cf4c924ed2", "method": "GET", "path": "/api/blocks/21dca443-0913-4d8f-923f-c23959081b49/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview", "status": 200, "duration_ms": 32.7, "user_id": "beda86fc-c152-47b4-879d-858957621939"}
+{"request_id": "f54998c581624232", "method": "GET", "path": "/api/blocks/0d220380-bdd3-4202-9769-7a5db753b75a/stages/892b47c6-35c7-42e2-bbca-5734bd291f76/preview", "status": 200, "duration_ms": 5.0, "user_id": "beda86fc-c152-47b4-879d-858957621939"}
+{"request_id": "18bc0947cab646a4", "method": "POST", "path": "/api/admin/ops/after-commit/drain", "status": 200, "duration_ms": 1.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "01fbf518d6984628", "method": "GET", "path": "/api/home/bundle", "status": 200, "duration_ms": 67.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "813e47530a484a8c", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2fb2e9b2c2a84aa6", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "542f848e10bd4c9a", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2d625d4d40244909", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0aad65b849304879", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "41ce59b264ca4096", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d5d351ebf20b4e74", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 3.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "46e36842298743db", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 3.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "62793e3ae87943e7", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 3.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0b04143ac383471c", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 3.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "acbed866fc1444cb", "method": "GET", "path": "/api/payments/summary", "status": 200, "duration_ms": 3.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "39a2d6ef152c4f8a", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 12.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "854dcff781a34517", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 21.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "aab46b4cdd134d70", "method": "GET", "path": "/api/leads", "status": 200, "duration_ms": 4.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8b9bc16307b84312", "method": "GET", "path": "/api/site-visits", "status": 200, "duration_ms": 5.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "461806e658d14719", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 3.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "31ad1e27526d4d48", "method": "GET", "path": "/api/payments/summary", "status": 200, "duration_ms": 3.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "9a76da8f5b1e4b3f", "method": "GET", "path": "/api/blocks/5d2087ec-b20a-4abb-ae11-3a1bf447f158/stages/d60cd0cf-dcdc-4e09-a375-977838cbb1a4/preview", "status": 200, "duration_ms": 7.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a826f85415a44926", "method": "GET", "path": "/api/blocks/cabe48b7-d5fe-40ed-ae75-0ab01d693877/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview", "status": 200, "duration_ms": 18.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1a17fc484af54975", "method": "GET", "path": "/api/blocks/21dca443-0913-4d8f-923f-c23959081b49/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview", "status": 200, "duration_ms": 29.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c7f80fca7c1c4347", "method": "GET", "path": "/api/blocks/0d220380-bdd3-4202-9769-7a5db753b75a/stages/892b47c6-35c7-42e2-bbca-5734bd291f76/preview", "status": 200, "duration_ms": 4.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "67fbfeeb19bc418e", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 8.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e48e4055a4de480f", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "5d17fdc35cc94925", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a62e3f76be6a4e42", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "63f117885b554674", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c16dffa1242e4a0a", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 7.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f83b95faa3a84de7", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1f4a21049b894b69", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 8.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "132944423eb04b5d", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "aab8317cc6034a0d", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "9d36c90efd7d44eb", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 8.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "6b6805d0d79643c5", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 12.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "aaf2603f63354f2e", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 8.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "5b0bfaa6f7a84616", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 7.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1df132f5368d45e8", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 7.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2b5252626e234f97", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 10.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4100ee73831b4fe9", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "634cba43a53644fc", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 8.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a2174e02785d4699", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b4dbd24006aa4473", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a9eb348aa6ff44d0", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "bf2cc3957da1449f", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a289cf5e697948f1", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b89e6b5782914fcf", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "eba37e5bbded4b64", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 4.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "9a78207840ab49fc", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c809a5fb97bd437a", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d589f4afe7ca41b2", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c9747a8da987426c", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8f8433d281094874", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 4.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4636710285c54c55", "method": "GET", "path": "/api/leads", "status": 200, "duration_ms": 4.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d691abcd438742c9", "method": "GET", "path": "/api/site-visits", "status": 200, "duration_ms": 5.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4ef75eb3ef4a4e7a", "method": "GET", "path": "/api/bookings", "status": 200, "duration_ms": 8.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ade8dbee4b6c4324", "method": "GET", "path": "/api/leads", "status": 200, "duration_ms": 4.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "12e708b6b10f4d21", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "3cfdd0061a1c4401", "method": "GET", "path": "/api/payments/summary", "status": 200, "duration_ms": 4.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "442cbe6eea8c4d5e", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 4.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "410896b432964bda", "method": "POST", "path": "/api/admin/ops/after-commit/drain", "status": 200, "duration_ms": 1.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "cadb87ea901a4685", "method": "GET", "path": "/api/home/bundle", "status": 200, "duration_ms": 19.3, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "0a9df6ab8a2f4545", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.6, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "6201cba299014be9", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.5, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "e862e529a7c741f5", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.5, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "ca1caf65ffc84e2c", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.4, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "b4759a190f9c4b0c", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.9, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "226034494b2b45e9", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.8, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "ab8118c5c9c04a53", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 4.2, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "c91bcfa1524641f6", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 4.1, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "fb44c7967b6c4370", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 4.2, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "a29d7af8dd354f26", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 4.4, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "95529543c9f8442f", "method": "GET", "path": "/api/payments/summary", "status": 200, "duration_ms": 4.0, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "1bc0135259204e00", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 4.2, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "f20f4167f7684ecb", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 20.6, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "3c49b69d64284cab", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 4.1, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "3a8367d4a7b142b5", "method": "GET", "path": "/api/payments/summary", "status": 200, "duration_ms": 3.4, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "264ef12019234a12", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.6, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "977bc99be0ea44d2", "method": "GET", "path": "/api/payments/summary", "status": 200, "duration_ms": 5.5, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "ccd56138a4b5476b", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 5.8, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "c47ebb4059dc4dab", "method": "POST", "path": "/api/admin/ops/after-commit/drain", "status": 200, "duration_ms": 1.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4bd94107e020485a", "method": "GET", "path": "/api/home/bundle", "status": 200, "duration_ms": 49.9, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "25d1bfd130de41a3", "method": "GET", "path": "/api/leads", "status": 200, "duration_ms": 4.6, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "e467e04feb834588", "method": "GET", "path": "/api/site-visits", "status": 200, "duration_ms": 5.1, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "4f0fc5be23db47e2", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 9.2, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "7534e4d19b9b48aa", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.0, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "74158b59e8f64966", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.0, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "17c790e6ef534e4a", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 7.5, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "92dc65b011c54e5a", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.7, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "3e7a30d688e64866", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.5, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "4a6010d2b851470a", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 7.6, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "52bb42ed194b4d47", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.4, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "caeeb5c0d9e84384", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 12.7, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "7ac4a3d9e3374b15", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 8.9, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "e3f18d08270743b7", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.1, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "98b4945c645d4645", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.8, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "b59e6289076a4953", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.5, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "e5069e06885f481f", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.8, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "3139ac17cc0b4d0f", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.0, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "cd5dc6b6d7314050", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.9, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "3ae7834c73e54b42", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.3, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "973d162de1884420", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.9, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "8397dc088af54f16", "method": "GET", "path": "/api/leads", "status": 200, "duration_ms": 4.7, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "bd013759bb4e408c", "method": "GET", "path": "/api/site-visits", "status": 200, "duration_ms": 5.1, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "f3387ed9f94945cc", "method": "GET", "path": "/api/bookings", "status": 200, "duration_ms": 9.9, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "927d1306c6294c3b", "method": "GET", "path": "/api/leads", "status": 200, "duration_ms": 5.3, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "e6ef5f487c304d9a", "method": "POST", "path": "/api/admin/ops/after-commit/drain", "status": 200, "duration_ms": 1.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "02a12c1241c647a9", "method": "GET", "path": "/api/home/bundle", "status": 200, "duration_ms": 44.4, "user_id": "beda86fc-c152-47b4-879d-858957621939"}
+{"request_id": "646b1c79ee3445ab", "method": "GET", "path": "/api/blocks/5d2087ec-b20a-4abb-ae11-3a1bf447f158/stages/d60cd0cf-dcdc-4e09-a375-977838cbb1a4/preview", "status": 200, "duration_ms": 7.7, "user_id": "beda86fc-c152-47b4-879d-858957621939"}
+{"request_id": "60de0eb02ab2481a", "method": "GET", "path": "/api/blocks/cabe48b7-d5fe-40ed-ae75-0ab01d693877/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview", "status": 200, "duration_ms": 18.2, "user_id": "beda86fc-c152-47b4-879d-858957621939"}
+{"request_id": "a0949be5578a4d60", "method": "GET", "path": "/api/blocks/21dca443-0913-4d8f-923f-c23959081b49/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview", "status": 200, "duration_ms": 30.0, "user_id": "beda86fc-c152-47b4-879d-858957621939"}
+{"request_id": "ec5b8109d7194776", "method": "GET", "path": "/api/blocks/0d220380-bdd3-4202-9769-7a5db753b75a/stages/892b47c6-35c7-42e2-bbca-5734bd291f76/preview", "status": 200, "duration_ms": 4.9, "user_id": "beda86fc-c152-47b4-879d-858957621939"}
+{"request_id": "5ef1f541a5a84451", "method": "POST", "path": "/api/admin/ops/after-commit/drain", "status": 200, "duration_ms": 1.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0a308eedad7d4910", "method": "GET", "path": "/api/home/bundle", "status": 200, "duration_ms": 72.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "06a811c63c3a41dc", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "3f2c0a060e2248cc", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8ba74dd96e954944", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b0fd68e32cce4d54", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "04e61b5b21c24058", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ddcf6cf02af94ae7", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 5.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ee70c5f32d1d401a", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 4.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "df312f69fe8b442c", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 3.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f5dc3dce6e0d4d8c", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 4.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "5a203069231f4d93", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 3.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "18adab4c17864ea8", "method": "GET", "path": "/api/payments/summary", "status": 200, "duration_ms": 3.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "173280ab453642b2", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 31.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "82de7cdaee174484", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 36.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e8b60ebac2e54a63", "method": "GET", "path": "/api/leads", "status": 200, "duration_ms": 4.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "9f9e55e93ccd4097", "method": "GET", "path": "/api/site-visits", "status": 200, "duration_ms": 5.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "56dfded43a4e464b", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 3.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f3b21139680e401d", "method": "GET", "path": "/api/payments/summary", "status": 200, "duration_ms": 3.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ca4ed5dfb0044ff2", "method": "GET", "path": "/api/blocks/5d2087ec-b20a-4abb-ae11-3a1bf447f158/stages/d60cd0cf-dcdc-4e09-a375-977838cbb1a4/preview", "status": 200, "duration_ms": 8.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "7ad6f18873a34d67", "method": "GET", "path": "/api/blocks/cabe48b7-d5fe-40ed-ae75-0ab01d693877/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview", "status": 200, "duration_ms": 17.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "05acce419361472a", "method": "GET", "path": "/api/blocks/21dca443-0913-4d8f-923f-c23959081b49/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview", "status": 200, "duration_ms": 29.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "9680e315c0384e5e", "method": "GET", "path": "/api/blocks/0d220380-bdd3-4202-9769-7a5db753b75a/stages/892b47c6-35c7-42e2-bbca-5734bd291f76/preview", "status": 200, "duration_ms": 5.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "5980d13a2acb45c6", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 8.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4a9f09cdaa9c4be4", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "81d64570103c4318", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a4b69da2227c4a4d", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e8ff7ef5c4184b1b", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f32c832ec2c948a0", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 7.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "70d9ffcf1b674a6c", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8318696d31f2473f", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 8.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1dead996405b491e", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8848ce6389bd4ca8", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "105f985ef41748de", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 14.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "dd0e6e930caf4151", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "70ba3ff2a69d4bf5", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 7.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "99a53fd5c8484e08", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a80e7fd0de104438", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "60fc786b71854029", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 8.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f06ca56649ae4068", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ba21931a993e4c10", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 8.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a48737b644574edd", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d99738dd55d44590", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "636f926fe4a1486f", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "bf08169df9ef44e8", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0abdc36d93a64a23", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "fe7b851ae2bf4e8e", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c1d9a696a0734fb2", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 4.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "fa9b0938258e4d69", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "415b0dde3ae44e31", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c9af7eec7146469c", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 7.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4d53b86d7f4a4884", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "3aac5e7e3ab542e6", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "eca53f291f654459", "method": "GET", "path": "/api/leads", "status": 200, "duration_ms": 7.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a3be1db1ef7f4b36", "method": "GET", "path": "/api/site-visits", "status": 200, "duration_ms": 6.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "89fae4ff26884998", "method": "GET", "path": "/api/bookings", "status": 200, "duration_ms": 26.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "48562de2af774bcf", "method": "GET", "path": "/api/leads", "status": 200, "duration_ms": 5.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "111cbadc621f48f1", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f5b6b7e0bf544e4a", "method": "GET", "path": "/api/payments/summary", "status": 200, "duration_ms": 4.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2efe697fca6b413c", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 4.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "6eb467caee2e4740", "method": "POST", "path": "/api/admin/ops/after-commit/drain", "status": 200, "duration_ms": 2.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "90aa0093226c41ab", "method": "GET", "path": "/api/home/bundle", "status": 200, "duration_ms": 19.8, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "81b2be6b8c494db4", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.7, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "35e78ba3428f46dc", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.6, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "f15fe2680c4a4438", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.3, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "7a3505c0868d4009", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.3, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "33400e818a384e07", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.3, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "9c5473b3887b466e", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.3, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "53e1e194e2ae4111", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 3.6, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "20624360dfd94fc0", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 3.5, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "2a0f3a8e265e4ad9", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 3.6, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "5a84c3e4814f4b7c", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 3.4, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "25ecd535a10541d6", "method": "GET", "path": "/api/payments/summary", "status": 200, "duration_ms": 3.4, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "9ac9242bc74946a7", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 3.6, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "416b289bda024bcd", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 35.0, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "55e26c7fe67e44c7", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 4.3, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "1b41980100764d64", "method": "GET", "path": "/api/payments/summary", "status": 200, "duration_ms": 3.6, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "6e4a601c9fd74c30", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.5, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "0a95e7fd123e4e91", "method": "GET", "path": "/api/payments/summary", "status": 200, "duration_ms": 4.9, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "32f167677bce42af", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 4.7, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "6c5ee1fcf3dd4aa7", "method": "POST", "path": "/api/admin/ops/after-commit/drain", "status": 200, "duration_ms": 1.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "80ff6fe85bf0491e", "method": "GET", "path": "/api/home/bundle", "status": 200, "duration_ms": 49.5, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "691a8f6efa214b70", "method": "GET", "path": "/api/leads", "status": 200, "duration_ms": 4.6, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "bb74156041614683", "method": "GET", "path": "/api/site-visits", "status": 200, "duration_ms": 5.2, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "13cc7a483a414fe5", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 8.9, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "7b7ec41b8ceb41c8", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.8, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "45e71da00fae4aba", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.3, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "121d7686195e4d71", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 7.9, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "3511526c5aec4685", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.9, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "00e897b1ce3f4924", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 7.2, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "87cb96798e3d42fc", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 7.9, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "af6a20860bc54f6c", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.3, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "953cd4acaf634648", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 13.6, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "ef76204529e64e8d", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 9.7, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "1318c7e88e1945fa", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.9, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "2e7177f8ba1546a7", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 7.1, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "b565d27cf5b140b6", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.9, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "c42f74621b404756", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.7, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "5ba4019143694948", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 4.8, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "7e9770f57c0d453a", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.1, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "e8f7bf70fb4c4493", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 5.8, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "cee48c9ea7c4449e", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.1, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "041806b94ee1443d", "method": "GET", "path": "/api/leads", "status": 200, "duration_ms": 8.1, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "27e6247029dc4354", "method": "GET", "path": "/api/site-visits", "status": 200, "duration_ms": 7.0, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "84aa1b930abb482a", "method": "GET", "path": "/api/bookings", "status": 200, "duration_ms": 27.0, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "cd069b098f354e52", "method": "GET", "path": "/api/leads", "status": 200, "duration_ms": 5.7, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "39a9012ab3724112", "method": "POST", "path": "/api/admin/ops/after-commit/drain", "status": 200, "duration_ms": 2.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1a78d17297234b4c", "method": "GET", "path": "/api/home/bundle", "status": 200, "duration_ms": 47.4, "user_id": "beda86fc-c152-47b4-879d-858957621939"}
+{"request_id": "a299a75b54fe4aab", "method": "GET", "path": "/api/blocks/5d2087ec-b20a-4abb-ae11-3a1bf447f158/stages/d60cd0cf-dcdc-4e09-a375-977838cbb1a4/preview", "status": 200, "duration_ms": 8.5, "user_id": "beda86fc-c152-47b4-879d-858957621939"}
+{"request_id": "fde501efc7ca4332", "method": "GET", "path": "/api/blocks/cabe48b7-d5fe-40ed-ae75-0ab01d693877/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview", "status": 200, "duration_ms": 18.4, "user_id": "beda86fc-c152-47b4-879d-858957621939"}
+{"request_id": "94ef812496224ad8", "method": "GET", "path": "/api/blocks/21dca443-0913-4d8f-923f-c23959081b49/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview", "status": 200, "duration_ms": 30.6, "user_id": "beda86fc-c152-47b4-879d-858957621939"}
+{"request_id": "32c9509a125840c8", "method": "GET", "path": "/api/blocks/0d220380-bdd3-4202-9769-7a5db753b75a/stages/892b47c6-35c7-42e2-bbca-5734bd291f76/preview", "status": 200, "duration_ms": 5.0, "user_id": "beda86fc-c152-47b4-879d-858957621939"}
+{"request_id": "0c701a5e04b14d54", "method": "GET", "path": "/api/me/home-layout", "status": 200, "duration_ms": 3.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "fd883fceeeac45c0", "method": "GET", "path": "/api/me/home-layout", "status": 200, "duration_ms": 3.5, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "857d222368084a0c", "method": "GET", "path": "/api/home/bundle", "status": 200, "duration_ms": 4.7, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "bdd24e420d77499e", "method": "PUT", "path": "/api/me/home-layout", "status": 403, "duration_ms": 2.9, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "7e00f4372b0b4d33", "method": "GET", "path": "/api/me/home-layout", "status": 200, "duration_ms": 3.3, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "f2714ca316e447ba", "method": "GET", "path": "/api/home/bundle", "status": 200, "duration_ms": 5.0, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "87159aed03804a8c", "method": "PUT", "path": "/api/me/home-layout", "status": 403, "duration_ms": 2.9, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "11a57bce38424e56", "method": "PUT", "path": "/api/me/home-layout", "status": 403, "duration_ms": 2.4, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "820e6fd940874f09", "method": "PUT", "path": "/api/me/home-layout", "status": 403, "duration_ms": 2.3, "user_id": "7a07f9db-5321-4f33-a132-4d753b75fcd2"}
+{"request_id": "ecf27027f5cb4015", "method": "GET", "path": "/api/me/home-layout", "status": 200, "duration_ms": 2.5, "user_id": "beda86fc-c152-47b4-879d-858957621939"}
+{"request_id": "a3f5766ff81c4272", "method": "GET", "path": "/api/home/bundle", "status": 200, "duration_ms": 4.5, "user_id": "beda86fc-c152-47b4-879d-858957621939"}
+{"request_id": "4cb39f7c630b4234", "method": "PUT", "path": "/api/me/home-layout", "status": 403, "duration_ms": 2.8, "user_id": "beda86fc-c152-47b4-879d-858957621939"}
+{"request_id": "941f41cb4cd34f70", "method": "PUT", "path": "/api/me/home-layout", "status": 403, "duration_ms": 2.7, "user_id": "beda86fc-c152-47b4-879d-858957621939"}
+{"request_id": "ff5eefe0eecc4ee6", "method": "PUT", "path": "/api/me/home-layout", "status": 403, "duration_ms": 2.6, "user_id": "beda86fc-c152-47b4-879d-858957621939"}
+{"request_id": "09397c63290d43ce", "method": "POST", "path": "/api/admin/ops/after-commit/drain", "status": 200, "duration_ms": 2.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b0b3262f30d145c0", "method": "GET", "path": "/api/home/bundle", "status": 200, "duration_ms": 5.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "42e9a20a46064c15", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 4.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ebbb8c995ed64cf6", "method": "GET", "path": "/api/home/bundle", "status": 200, "duration_ms": 5.2, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "539c3afc97284970", "method": "GET", "path": "/api/me/home-layout", "status": 200, "duration_ms": 3.0, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "4bea00e09cf342c4", "method": "PUT", "path": "/api/me/home-layout", "status": 200, "duration_ms": 312.6, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "d75bdaa5bdac4ca9", "method": "GET", "path": "/api/home/bundle", "status": 200, "duration_ms": 101.3, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "c99c29805c0e4cab", "method": "DELETE", "path": "/api/me/home-layout", "status": 200, "duration_ms": 443.0, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "a39df293c3094ed1", "method": "GET", "path": "/api/home/bundle", "status": 200, "duration_ms": 22.1, "user_id": "61226362-53db-4da4-a6d1-70ba56b98d33"}
+{"request_id": "cf82d88a99474ccb", "method": "GET", "path": "/api/payments/summary", "status": 200, "duration_ms": 9.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "33a4dc72ca604e59", "method": "GET", "path": "/api/master/payment-modes", "status": 200, "duration_ms": 11.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "808ffc02abeb4a83", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 160.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "85e9371bcf134cdd", "method": "GET", "path": "/api/home/bundle", "status": 200, "duration_ms": 145.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c1aa9ee3e99f4cc1", "method": "POST", "path": "/api/demands/0b5838a1-9161-4b5e-9db6-466e7b69ae9b/reminder-sent", "status": 200, "duration_ms": 60.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a944c65e929d469d", "method": "GET", "path": "/api/home/bundle", "status": 200, "duration_ms": 185.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "3ba68b2bff3e49b8", "method": "GET", "path": "/api/home/bundle", "status": 200, "duration_ms": 9.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "01be6de292b842c6", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 19.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "5bca8d375f3f442f", "method": "GET", "path": "/api/admin/ops", "status": 200, "duration_ms": 76.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4a2953709ba3477a", "method": "GET", "path": "/api/bookings", "status": 200, "duration_ms": 114.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "875e64452e004858", "method": "GET", "path": "/api/bookings", "status": 200, "duration_ms": 57.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "82ab494afdd14beb", "method": "GET", "path": "/api/bookings/4251f3f9-32ec-4d03-850c-6afd1da5d86f", "status": 200, "duration_ms": 10.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e0849b76c0df4c4c", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 50.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "206d7a712d774bf8", "method": "POST", "path": "/api/demands/1e5eea8a-8369-44b0-88bf-47f74cd5cd36/reminder-sent", "status": 200, "duration_ms": 33.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d367ecb0e04b4963", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 18.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d7522dc6d0d64128", "method": "GET", "path": "/api/docgen/register", "status": 200, "duration_ms": 57.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "65deb7a9cefc4486", "method": "GET", "path": "/api/customers/a2cff932-7d3d-4947-9bf1-61f42dc08812/panels", "status": 200, "duration_ms": 72.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "9c9934cebe6b4e7f", "method": "POST", "path": "/api/docgen/generate", "status": 200, "duration_ms": 286.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "bf2aa99191ba434a", "method": "GET", "path": "/api/docgen/register", "status": 200, "duration_ms": 10.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4efe9b4732a44a98", "method": "GET", "path": "/api/customers/a2cff932-7d3d-4947-9bf1-61f42dc08812/panels", "status": 200, "duration_ms": 46.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c66d0816886443c8", "method": "POST", "path": "/api/admin/ops/after-commit/drain", "status": 200, "duration_ms": 2.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "638151a473f740a5", "method": "GET", "path": "/api/auth/me", "status": 200, "duration_ms": 2.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "fd742d32321542c1", "method": "GET", "path": "/api/notifications/unread-count", "status": 200, "duration_ms": 5.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "41096164f75e41dd", "method": "GET", "path": "/api/notifications/unread-count", "status": 200, "duration_ms": 4.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c32ee6ddd32d4946", "method": "GET", "path": "/api/notifications", "status": 200, "duration_ms": 13.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "85e19ae6e5ad4b36", "method": "POST", "path": "/api/admin/ops/after-commit/drain", "status": 200, "duration_ms": 2.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "eac07abebb0e498d", "method": "GET", "path": "/api/dashboard/home", "status": 200, "duration_ms": 30.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "68a47a7e1bd742d7", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 13.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+[leader] agent-env-cf294f8c-5c78-4f73-8808-d3ab84a00af8:4131 acquired scheduler
+[dues] tonight's run already finished; next at 00:30 IST
+{"request_id": "5f973798afad4103", "method": "POST", "path": "/api/admin/ops/after-commit/drain", "status": 200, "duration_ms": 4.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a0bfca95fd1a4ebf", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 51.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "38862ff8f68843d1", "method": "GET", "path": "/api/bookings", "status": 200, "duration_ms": 77.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a3216333c1d34fdb", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 15.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "cfd96bf02e8044b9", "method": "GET", "path": "/api/bookings", "status": 200, "duration_ms": 12.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "05c1ec88960a4cf7", "method": "GET", "path": "/api/bookings/4251f3f9-32ec-4d03-850c-6afd1da5d86f", "status": 200, "duration_ms": 16.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "7f48629bb5114e7b", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 49.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0d5ec51ccb154b06", "method": "GET", "path": "/api/reports", "status": 200, "duration_ms": 2.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "7cbe84aa18f24747", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 41.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "bdd66fc800a04f8d", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 5.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b767b8791fc54234", "method": "GET", "path": "/api/reports/demand-vs-collection", "status": 200, "duration_ms": 14.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "7a4f58a43a574545", "method": "GET", "path": "/api/reports/cash-vs-account", "status": 200, "duration_ms": 10.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "838dc8297e764222", "method": "GET", "path": "/api/reports/cheques", "status": 200, "duration_ms": 10.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "11334acc0dd8405a", "method": "GET", "path": "/api/reports/receivables-forecast", "status": 200, "duration_ms": 15.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "71649d4d5afd4ca4", "method": "GET", "path": "/api/reports/cancellations", "status": 200, "duration_ms": 5.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "94b4baa435b64e69", "method": "GET", "path": "/api/reports/bank-receipts", "status": 200, "duration_ms": 11.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b3c2639023f54828", "method": "GET", "path": "/api/reports/other-charges", "status": 200, "duration_ms": 10.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0f0d20e567504972", "method": "GET", "path": "/api/reports/roznamcha-summary", "status": 200, "duration_ms": 18.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "82579ef469ff43c4", "method": "GET", "path": "/api/reports/collections", "status": 200, "duration_ms": 98.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "3fb5cfb3b483416b", "method": "GET", "path": "/api/reports/outstanding", "status": 200, "duration_ms": 21.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2460be1dfde84545", "method": "GET", "path": "/api/reports/advances", "status": 200, "duration_ms": 6.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c6e440825e2d430a", "method": "GET", "path": "/api/reports/roznamcha-range", "status": 200, "duration_ms": 21.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "37516ae30c1e46ce", "method": "GET", "path": "/api/reports/upcoming-dues", "status": 200, "duration_ms": 43.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "48fbc4d54afc45d5", "method": "GET", "path": "/api/reports/inventory", "status": 200, "duration_ms": 13.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c73e7739f1064299", "method": "GET", "path": "/api/reports/sales-leads", "status": 200, "duration_ms": 9.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "664e06b339104134", "method": "GET", "path": "/api/reports/site-visits", "status": 200, "duration_ms": 7.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "99bbcedcf7c04b00", "method": "GET", "path": "/api/reports/sales-team", "status": 200, "duration_ms": 15.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "5cb9be4a4a154c34", "method": "GET", "path": "/api/reports/discount-register", "status": 200, "duration_ms": 7.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "99d726f434b1465a", "method": "GET", "path": "/api/reports/waiver-register", "status": 200, "duration_ms": 3.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "645a079693564928", "method": "GET", "path": "/api/reports/inventory-control", "status": 200, "duration_ms": 6.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4f57ae9fbcd54b2b", "method": "GET", "path": "/api/reports/landowner-share", "status": 200, "duration_ms": 6.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "040069cf2307424f", "method": "GET", "path": "/api/reports/hold-register", "status": 200, "duration_ms": 42.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "cc571702466341f1", "method": "GET", "path": "/api/reports/masked-inventory", "status": 200, "duration_ms": 6.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "cd2c5a211fd84af7", "method": "GET", "path": "/api/reports/construction-vs-plan", "status": 200, "duration_ms": 19.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "fbf67ff5db9e4347", "method": "GET", "path": "/api/reports/project-statement", "status": 200, "duration_ms": 2.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ff578cc65dac4ea2", "method": "GET", "path": "/api/reports/construction-progress", "status": 200, "duration_ms": 7.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "42552d8a37654d08", "method": "GET", "path": "/api/reports/service-sla", "status": 200, "duration_ms": 3.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a7c23cfb488e4e73", "method": "GET", "path": "/api/reports/activity", "status": 200, "duration_ms": 284.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "027ab58dce0c4616", "method": "GET", "path": "/api/reports/data-quality", "status": 200, "duration_ms": 27.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8a3dc4025d584faf", "method": "GET", "path": "/api/reports/upcoming-dues", "status": 200, "duration_ms": 48.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "259b3c64b42f41be", "method": "GET", "path": "/api/reports/upcoming-dues", "status": 200, "duration_ms": 38.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "125f31f6688d4bb5", "method": "GET", "path": "/api/reports/upcoming-dues", "status": 200, "duration_ms": 38.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "9b107000346345a3", "method": "GET", "path": "/api/projects", "status": 200, "duration_ms": 10.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "367b5811965f4686", "method": "GET", "path": "/api/master/block-types", "status": 200, "duration_ms": 5.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c2554d950b4440fc", "method": "GET", "path": "/api/master/flat-types", "status": 200, "duration_ms": 6.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c050e048ac354dfd", "method": "POST", "path": "/api/blocks", "status": 201, "duration_ms": 35.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4fff371420a5433a", "method": "GET", "path": "/api/master/payment-plans", "status": 200, "duration_ms": 7.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b1af301bcc9a446e", "method": "POST", "path": "/api/payment-plan-assignments", "status": 201, "duration_ms": 19.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e0c7363951ce4591", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 6.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0d0eb012ae1245ef", "method": "PATCH", "path": "/api/flats/8a899698-13ee-4b84-b47e-308bad926b79/pricing", "status": 200, "duration_ms": 15.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "859b7892519a4280", "method": "GET", "path": "/api/flats/8a899698-13ee-4b84-b47e-308bad926b79", "status": 200, "duration_ms": 7.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1848f86fb72d4a36", "method": "PATCH", "path": "/api/flats/922ec61c-c08e-4929-b43d-13666bc5c290/pricing", "status": 200, "duration_ms": 15.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ad70182bfd54465e", "method": "GET", "path": "/api/flats/922ec61c-c08e-4929-b43d-13666bc5c290", "status": 200, "duration_ms": 7.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "353fabc62d3943c2", "method": "GET", "path": "/api/customers", "status": 200, "duration_ms": 22.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "1f0fce24068d4d69", "method": "POST", "path": "/api/bookings", "status": 201, "duration_ms": 113.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "31b6a3d08b8e4505", "method": "GET", "path": "/api/master/payment-modes", "status": 200, "duration_ms": 18.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "324883dc09a541e7", "method": "GET", "path": "/api/bookings/e93192b1-4ff0-41a5-b167-2fa5a26db51e", "status": 200, "duration_ms": 19.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "40be2bc6dfbc4e97", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 45.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "5f4cb998a1c146bc", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 47.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a30bd01950014657", "method": "GET", "path": "/api/bookings/e93192b1-4ff0-41a5-b167-2fa5a26db51e", "status": 200, "duration_ms": 6.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a2cbb9c175634514", "method": "GET", "path": "/api/bookings/e93192b1-4ff0-41a5-b167-2fa5a26db51e/ledger", "status": 200, "duration_ms": 4.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "9a9f70e2cc7e4039", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 15.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "cb1ec4fd86004bec", "method": "GET", "path": "/api/customers/280ed409-6280-4aee-be54-a9b81a7c9996/panels", "status": 200, "duration_ms": 26.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "cf5ec2842dfd4b61", "method": "GET", "path": "/api/bookings/e93192b1-4ff0-41a5-b167-2fa5a26db51e", "status": 200, "duration_ms": 7.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "35d2f7b5543f4dfe", "method": "POST", "path": "/api/bookings/e93192b1-4ff0-41a5-b167-2fa5a26db51e/transfer", "status": 200, "duration_ms": 63.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "236efb01c4914c79", "method": "GET", "path": "/api/bookings/e93192b1-4ff0-41a5-b167-2fa5a26db51e", "status": 200, "duration_ms": 5.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "5547cad575ac49d7", "method": "GET", "path": "/api/bookings/e93192b1-4ff0-41a5-b167-2fa5a26db51e/ledger", "status": 200, "duration_ms": 4.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "7b3b8f9480194cb5", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 15.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d6693b77281a4d2f", "method": "GET", "path": "/api/customers/280ed409-6280-4aee-be54-a9b81a7c9996/panels", "status": 200, "duration_ms": 25.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "5381d7156d5342d2", "method": "POST", "path": "/api/bookings/e93192b1-4ff0-41a5-b167-2fa5a26db51e/cancel", "status": 200, "duration_ms": 136.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1e57359805804c88", "method": "GET", "path": "/api/projects", "status": 200, "duration_ms": 12.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "808563f7f2cd45ba", "method": "GET", "path": "/api/master/block-types", "status": 200, "duration_ms": 5.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "24a5efbff1cb4b8b", "method": "GET", "path": "/api/master/flat-types", "status": 200, "duration_ms": 6.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "34a8a65a67394fd5", "method": "POST", "path": "/api/blocks", "status": 201, "duration_ms": 30.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "58f3a957171844db", "method": "GET", "path": "/api/master/payment-plans", "status": 200, "duration_ms": 7.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "310fc8cba7714114", "method": "POST", "path": "/api/payment-plan-assignments", "status": 201, "duration_ms": 23.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f98baafad28a474f", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 7.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "313302abd1054532", "method": "PATCH", "path": "/api/flats/f07a768f-c930-47e1-b521-2534b0e7e445/pricing", "status": 200, "duration_ms": 15.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "37bc89a61d614ba4", "method": "GET", "path": "/api/flats/f07a768f-c930-47e1-b521-2534b0e7e445", "status": 200, "duration_ms": 7.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "5d88c9e116f94f4b", "method": "PATCH", "path": "/api/flats/6cec0274-51a8-4638-8e7f-8415f751d36b/pricing", "status": 200, "duration_ms": 14.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4f8af36f27f5433e", "method": "GET", "path": "/api/flats/6cec0274-51a8-4638-8e7f-8415f751d36b", "status": 200, "duration_ms": 8.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "7ea221c5e6344cdf", "method": "GET", "path": "/api/customers", "status": 200, "duration_ms": 29.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "90d2f56cbe2c4399", "method": "POST", "path": "/api/bookings", "status": 201, "duration_ms": 110.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4f712414be0b41e1", "method": "GET", "path": "/api/master/payment-modes", "status": 200, "duration_ms": 5.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8618991b9dd147a5", "method": "GET", "path": "/api/bookings/f90f2954-5b67-4edd-8f40-ca7f72bf99b7", "status": 200, "duration_ms": 6.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "ae021fcadf3e43ab", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 78.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "7d8d0e3934364273", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 50.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ceec85acbd9f4fdb", "method": "GET", "path": "/api/bookings/f90f2954-5b67-4edd-8f40-ca7f72bf99b7", "status": 200, "duration_ms": 6.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "9723a5a1156f4a50", "method": "GET", "path": "/api/bookings/f90f2954-5b67-4edd-8f40-ca7f72bf99b7/ledger", "status": 200, "duration_ms": 4.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "bf328bba3acb48f3", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 25.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c0232ed971a14b8c", "method": "GET", "path": "/api/customers/27839fa2-b768-4a29-8375-5295022541c2/panels", "status": 200, "duration_ms": 28.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "89c30342c24f43b7", "method": "POST", "path": "/api/bookings/f90f2954-5b67-4edd-8f40-ca7f72bf99b7/agreement-revisions", "status": 200, "duration_ms": 75.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "caca3c5450bf4c95", "method": "GET", "path": "/api/bookings/f90f2954-5b67-4edd-8f40-ca7f72bf99b7", "status": 200, "duration_ms": 6.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b61ebf29468b4281", "method": "GET", "path": "/api/bookings/f90f2954-5b67-4edd-8f40-ca7f72bf99b7/ledger", "status": 200, "duration_ms": 4.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "524b82024ab04035", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 15.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "70afb529997e4850", "method": "GET", "path": "/api/customers/27839fa2-b768-4a29-8375-5295022541c2/panels", "status": 200, "duration_ms": 29.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "09f3c7d5907441a2", "method": "GET", "path": "/api/bookings/f90f2954-5b67-4edd-8f40-ca7f72bf99b7", "status": 200, "duration_ms": 8.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "cde9448971b64a6d", "method": "POST", "path": "/api/bookings/f90f2954-5b67-4edd-8f40-ca7f72bf99b7/transfer", "status": 200, "duration_ms": 71.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "645d9110a3d142e3", "method": "GET", "path": "/api/bookings/f90f2954-5b67-4edd-8f40-ca7f72bf99b7", "status": 200, "duration_ms": 6.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "6b42ff2b79c6426d", "method": "GET", "path": "/api/bookings/f90f2954-5b67-4edd-8f40-ca7f72bf99b7/ledger", "status": 200, "duration_ms": 5.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "08bfd4dc7d3d4e3c", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 14.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "02f3397b1bee457a", "method": "GET", "path": "/api/customers/27839fa2-b768-4a29-8375-5295022541c2/panels", "status": 200, "duration_ms": 29.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "e421d42b1cd34903", "method": "POST", "path": "/api/bookings/f90f2954-5b67-4edd-8f40-ca7f72bf99b7/cancel", "status": 200, "duration_ms": 103.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "21d47ea16ebf46d4", "method": "POST", "path": "/api/admin/ops/after-commit/drain", "status": 200, "duration_ms": 4096.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796", "slow": true}
+{"request_id": "159ef93e764543af", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 45.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e86e77b40a494017", "method": "GET", "path": "/api/master/payment-modes", "status": 200, "duration_ms": 5.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "eb9f180a7282431b", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 52.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "eeacd9fcc5c04301", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 17.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4d5e91a58a654be1", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 46.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "f76d5c0346864731", "method": "POST", "path": "/api/payments/4bbe7a32-a0bc-449e-bd6e-4c13a5d0d552/reverse", "status": 200, "duration_ms": 44.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "6f3f3c03c19a4836", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 15.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b7798aabaf5c4d42", "method": "GET", "path": "/api/reports/v3/collections", "status": 200, "duration_ms": 30.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "503fec443be54ac3", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 38.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/collections-v2?group_by=receipt&from_date=2026-04-01&to_date=2026-11-20 "HTTP/1.1 200 OK"
+{"request_id": "8ff4b3e7a28d44b4", "method": "GET", "path": "/api/reports/v3/collections", "status": 200, "duration_ms": 58.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a4a0bda402734cab", "method": "GET", "path": "/api/reports/v3/collections", "status": 200, "duration_ms": 28.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "72d903bdbc8749f5", "method": "GET", "path": "/api/reports/v3/collections", "status": 200, "duration_ms": 4.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ce085bf0174e4809", "method": "GET", "path": "/api/reports/v3/collections", "status": 200, "duration_ms": 26.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "461c9c8d5d394319", "method": "GET", "path": "/api/reports/collections-v2", "status": 200, "duration_ms": 46.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/collections-v2?group_by=receipt&from_date=2025-04-01&to_date=2026-03-31 "HTTP/1.1 200 OK"
+{"request_id": "611da2e0ce024ec8", "method": "GET", "path": "/api/reports/v3/collections", "status": 200, "duration_ms": 62.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ee248aa761384306", "method": "POST", "path": "/api/admin/ops/after-commit/drain", "status": 200, "duration_ms": 1.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "6ab30194f34b4dbb", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 41.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "77fa44124c954db9", "method": "GET", "path": "/api/master/payment-modes", "status": 200, "duration_ms": 5.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "34af34727f3d4526", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 53.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "fdc67f7e94a24ceb", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 15.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2d283737aee942b2", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 41.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "2876bde3c24146e2", "method": "POST", "path": "/api/payments/9fc3533c-5718-4605-a28f-7aeb8ff5af0b/reverse", "status": 200, "duration_ms": 43.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e8c4abb43d9b41de", "method": "GET", "path": "/api/demands/register", "status": 200, "duration_ms": 15.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "acb612ef07b14b35", "method": "POST", "path": "/api/admin/ops/after-commit/drain", "status": 200, "duration_ms": 2.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a1933f49acb244c6", "method": "GET", "path": "/api/home/bundle", "status": 200, "duration_ms": 72.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "89c95433b6944a1a", "method": "GET", "path": "/api/master/payment-modes", "status": 200, "duration_ms": 6.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "63d95642156347b7", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 50.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "085faeee20f14490", "method": "GET", "path": "/api/home/bundle", "status": 200, "duration_ms": 24.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "8ea3d35a8c7c4f87", "method": "POST", "path": "/api/payments/5faee087-8a06-458e-bf66-4249090fd796/reverse", "status": 200, "duration_ms": 42.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}

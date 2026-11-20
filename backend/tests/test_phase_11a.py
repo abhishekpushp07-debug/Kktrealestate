@@ -234,6 +234,7 @@ def test_visit_links_revoked_on_completed():
 
 
 # ---------- 2. catalogues / setup / crm / ledgers / read models ----------
+@pytest.mark.load_sensitive  # two reads must see one state: no writes from the other worker in between
 def test_catalogue_bundle_etag_and_inline_add():
     h = H()
     r = requests.get(f"{BASE}/catalogues", headers=h, timeout=15)

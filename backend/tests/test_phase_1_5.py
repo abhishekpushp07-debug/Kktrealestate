@@ -138,6 +138,7 @@ class TestIdempotency:
 
 # ---------- ETag ----------
 class TestETag:
+    @pytest.mark.load_sensitive  # two reads must see one state: no writes from the other worker in between
     def test_etag_304(self, admin_token):
         r = requests.get(f"{API}/master/flat-types", headers=_h(admin_token), timeout=15)
         assert r.status_code == 200

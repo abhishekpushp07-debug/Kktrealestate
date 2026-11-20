@@ -27,6 +27,7 @@ def test_registry_lists_inventory_reports(admin_headers):
         assert k in items and items[k]["purpose"] and items[k]["group"] == "Sales", k
 
 
+@pytest.mark.load_sensitive  # two reads must see one state: no writes from the other worker in between
 @pytest.mark.parametrize("key", KEYS)
 def test_shape_csv_pdf_etag(admin_headers, key):
     r = requests.get(f"{BASE}/api/reports/{key}", headers=admin_headers, timeout=60)

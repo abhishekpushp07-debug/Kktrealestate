@@ -140,6 +140,7 @@ def test_bulk_merged_pdf_and_zip(admin_headers):
 
 
 @pytest.mark.load_sensitive  # whole-company register vs ledger + ETag across two reads: no concurrent writers
+@pytest.mark.load_sensitive  # two reads must see one state: no writes from the other worker in between
 def test_demand_register_grouping_ties_out_to_ledger_udhar(admin_headers):
     r = requests.get(
         f"{BASE}/api/demands/register", params={"basis": "raised", "per_group": 500}, headers=admin_headers
