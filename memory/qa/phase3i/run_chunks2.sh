@@ -7,8 +7,10 @@ MODE=$1; Q=/app/memory/qa/phase3i/chunks2_$MODE; mkdir -p $Q; L=$Q/driver.log; M
 cd /app/backend
 HEAD=$(git -C /app rev-parse --short HEAD):$(git -C /app rev-parse --short HEAD:backend)  # backend tree id: doc-only commits do not redo chunks
 M=/app/memory/qa/phase3i/chunks2_manifest_${HEAD#*:}.txt
-PREV=${PREV_TREE:-}; AFF=${AFFECTED:-/dev/null}  # a chunk already passed on PREV_TREE is kept iff none of its files is in AFFECTED
-PM=/app/memory/qa/phase3i/chunks2_manifest_${PREV%% *}.txt  # PREV_TREE may list several trees, newest first
+# PREV_TREE="tree=affected_list …" (newest first): a chunk already run on one of those backend trees is kept iff none of
+# its files is in that tree's list (the test files touched by the code changed since that tree).
+PREV=${PREV_TREE:-}; first=${PREV%% *}
+PM=/app/memory/qa/phase3i/chunks2_manifest_${first%%=*}.txt
 if [ ! -s $M ]; then  # same chunk slices as PREV_TREE; test files added since are appended at the end
   if [ -n "$PREV" ] && [ -s $PM ]; then cp $PM $M; ls tests/test_*.py | sort | comm -13 <(sort $PM) - >> $M
   else ls tests/test_*.py | sort > $M; fi
@@ -54,10 +56,11 @@ run() {  # run <out> <xdist-n> <files…>
 for ((i = 0; i < ${#FILES[@]}; i += N)); do
   c=$((i / N)); out=$Q/c$c.log
   same=0; head -1 $out 2>/dev/null | grep -qE "^COMMIT [0-9a-f]+:${HEAD#*:} files: " && same=1
-  if [ $same = 0 ] && [ -n "$PREV" ] && head -1 $out 2>/dev/null | grep -qE "^COMMIT [0-9a-f]+:(${PREV// /|}) files: "; then
-    same=1; for f in "${FILES[@]:i:N}"; do grep -qxF "$f" $AFF && same=0; done
-    [ $same = 1 ] && ! grep -q "^chunk $c kept from $PREV" $L && echo "chunk $c kept from $PREV (no file affected since)" >> $L
-  fi
+  for pa in $PREV; do
+    [ $same = 0 ] && head -1 $out 2>/dev/null | grep -qE "^COMMIT [0-9a-f]+:${pa%%=*} files: " || continue
+    same=1; for f in "${FILES[@]:i:N}"; do grep -qxF "$f" ${pa#*=} && same=0; done
+    [ $same = 1 ] && tail -1 $out | grep -qE "(passed|failed|error|skipped).* in [0-9.]+s" && echo "chunk $c kept from ${pa%%=*} (no file affected since)" >> $L
+  done
   [ $same = 1 ] && head -1 $out | grep -qF " files: ${FILES[*]:i:N}" && \
     tail -1 $out | grep -qE "(passed|failed|error|skipped).* in [0-9.]+s" && continue
   echo "COMMIT $HEAD files: ${FILES[*]:i:N}" > $out
