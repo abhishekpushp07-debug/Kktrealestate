@@ -189,4 +189,5 @@ def test_raw_storage_key_never_in_api_responses(admin_headers):
     ]
     payloads.append(requests.get(f"{BASE}/api/files/{fid}/url", headers=admin_headers).text)
     for p in payloads:
-        assert "storage_key" not in p and '"files/' not in p and "uploads/" not in p.replace("/api/uploads/", "")
+        assert "storage_key" not in p and "uploads/" not in p.replace("/api/uploads/", "")
+        assert not any(f'"{d}/' in p for d in ("files", "photos", "kyc"))  # 3S: keys by kind, never leaked

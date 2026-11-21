@@ -95,6 +95,8 @@ def test_big_photo_resized_to_2560_small_photo_kept(admin_headers):
 
     big = _complete(admin_headers, "big.jpg", _jpeg(4000, 3000, 1))
     assert big["content_type"] == "image/jpeg"
+    row = DB.storage_ledger.find_one({"sha256": big["sha256"], "purpose": {"$ne": "upload-part"}})
+    assert row["purpose"] == "photo" and row["bytes"] == big["size"]
     url = requests.get(f"{BASE}/api/files/{big['id']}/url", headers=admin_headers).json()["url"]
     raw = requests.get(url if url.startswith("http") else f"{BASE}{url}")
     assert raw.status_code == 200

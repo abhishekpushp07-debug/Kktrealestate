@@ -229,7 +229,8 @@ async def upload_complete(upload_id: str, request: Request, user: dict = Depends
         first = (await storage.get_object(_part_key(upload_id, 1)))[0]
     mime = _verify(first[:4096], u["filename"], None)
     ext = os.path.splitext(u["filename"])[1].lower()
-    key = f"files/{upload_id[:2]}/{upload_id}{ext}"
+    folder = "kyc" if u.get("kind") in kyc.KYC_KINDS else "photos" if mime in VARIANT_MIMES else "files"  # 3S ledger
+    key = f"{folder}/{upload_id[:2]}/{upload_id}{ext}"
     spool = tempfile.TemporaryFile()  # request-scoped: parts live in object storage; final object PUT with exact length
     try:
         with _storage_errors("read"):  # 3I: assembled in a worker thread (was blocking network reads on the event loop)
@@ -238,7 +239,7 @@ async def upload_complete(upload_id: str, request: Request, user: dict = Depends
             raise ApiError(422, f"Assembled size {size} ≠ declared {u['size']}", "VALIDATION_ERROR")
         if mime in VARIANT_MIMES:  # 3S REQ-470: photos kept at ≤ 2,560 px long side (original kept if already smaller)
             spool, mime, size, sha, ext = await asyncio.to_thread(_fit_photo, spool, mime, size, sha, ext)
-            key = f"files/{upload_id[:2]}/{upload_id}{ext}"
+            key = f"{folder}/{upload_id[:2]}/{upload_id}{ext}"
         spool.seek(0)
         same = await asyncio.to_thread(storage.find_by_hash, sha)  # 3S REQ-469: same content → stored once
         if same:
