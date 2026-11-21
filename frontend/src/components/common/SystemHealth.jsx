@@ -177,18 +177,21 @@ function Review3IR({ r }) {
         Transaction mode: {tm.confirmed ? tm.mode : "not confirmed yet"}
       </p>
       <p data-testid="ops-holds-without-expiry">
-        Holds without a future expiry: {(r.holds_without_future_expiry || []).length
+        Holds without a future expiry:{" "}
+        {(r.holds_without_future_expiry || []).length
           ? r.holds_without_future_expiry.map((f) => f.flat_number).join(", ")
           : "none"}
       </p>
       {big.map(([k, v]) => (
         <p key={k} data-testid="ops-report-too-large">
-          Report too large to keep ready: {k} ({Math.round(v.bytes / 1024).toLocaleString("en-IN")} KB)
+          Report too large to keep ready: {k} ({Math.round(v.bytes / 1024).toLocaleString("en-IN")}{" "}
+          KB)
         </p>
       ))}
       {r.lease_renewals?.count ? (
-        <p data-testid="ops-lease-renewals">
-          Booking lease renewed {r.lease_renewals.count} times (a money operation ran longer than 15 s)
+        <p data-testid="ops-lease-extended">
+          Booking lease renewed {r.lease_renewals.count} times (a money operation ran longer than 15
+          s)
         </p>
       ) : null}
       <p data-testid="ops-offsite-backup">
