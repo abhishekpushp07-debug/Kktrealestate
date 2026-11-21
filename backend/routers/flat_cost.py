@@ -16,10 +16,15 @@ LOCK_MSG = "Booked — change the price through the booking's agreement revision
 NO_TIMING = ("PARKING", "MAINT", "MAINT_DEPOSIT", "GST", "BOUNCE")
 
 
-class CostLine(StrictModel):
+class FlatLine(StrictModel):
     mode: Literal["per_sqft", "fixed"]
     rate: float | None = Field(default=None, ge=0)
     amount: int | None = Field(default=None, ge=0)
+
+
+class CostLine(FlatLine):  # REQ-439: optional GST preset, off by default
+    gst_on: bool = False
+    gst_percent: float | None = Field(default=None, ge=0, le=28)
 
 
 class OtherLine(CostLine):
@@ -27,7 +32,7 @@ class OtherLine(CostLine):
 
 
 class CostIn(StrictModel):
-    flat: CostLine
+    flat: FlatLine
     parking: CostLine | None = None
     maintenance: CostLine | None = None
     others: list[OtherLine] = []
@@ -40,15 +45,21 @@ class ApplyManyIn(StrictModel):
     confirm: bool = False
 
 
+class GstSwitch(StrictModel):
+    on: bool
+    percent: float | None = None
+
+
 class PriceIn(StrictModel):
     discount_mode: Literal["per_sqft", "total"] = "total"
     discount_rate: float | None = Field(default=None, ge=0)
     discount_total: int | None = Field(default=None, ge=0)
-    cash: int | None = Field(default=None, ge=0)
+    p5: int | None = Field(default=None, ge=0)
     account: int | None = Field(default=None, ge=0)
     gst_account_percent: float | None = None
-    maint_gst_percent: float | None = None
-    others_gst_percent: list[float | None] = []
+    gst_parking: GstSwitch | None = None
+    gst_maintenance: GstSwitch | None = None
+    gst_others: list[GstSwitch | None] = []
     locked: dict[str, int] | None = None
 
 

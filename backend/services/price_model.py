@@ -1,16 +1,16 @@
-"""Phase 3J — the flat-cost / booking-price money model (REQ-386…424). Whole rupees; per sq ft = × saleable area.
+"""Phase 3J v2 — the flat-cost / booking-price money model (REQ-386…443). Whole rupees; per sq ft = × saleable area.
 
-Flat value − Discount = Flat after discount; + Parking = Flat + parking = Cash + In account;
-GST on account (auto 1 % ≤ ₹45,00,000 else 5 %); Agreement = Account + GST; Package = Agreement + Cash;
-Final = Package + Maintenance + its GST + Other costs + their GST."""
+Total (before GST) = Flat after discount + Parking + Maintenance + Other costs = P5 mode + Account.
+GST on account auto 1 % if Account ≤ ₹45,00,000 else 5 %; optional GST on parking / maintenance / each other cost
+(off unless switched on; 18 % when on). Total agreement value = Account + all GST that is on; Total P5 mode = P5 mode;
+Total deal value = P5 + agreement."""
 
 from decimal import ROUND_HALF_UP, Decimal
 
 from utils import ApiError
 
 GST_THRESHOLD = 45_00_000
-AUTO_CHARGE_GST = 18.0
-MODES = ("per_sqft", "fixed")
+OPTIONAL_GST = 18.0
 
 
 def rnd(x) -> int:
@@ -47,11 +47,10 @@ def line_amount(line: dict | None, area: float) -> int:
 
 
 def cost_totals(cost: dict, area: float, rounding: str | None = None) -> dict:
-    flat = (
-        round_rule(line_amount(cost.get("flat"), area), rounding)
-        if (cost.get("flat") or {}).get("mode") == "per_sqft"
-        else line_amount(cost.get("flat"), area)
-    )
+    fl = cost.get("flat") or {}
+    flat = line_amount(fl, area)
+    if fl.get("mode") == "per_sqft":
+        flat = round_rule(flat, rounding)
     parking = line_amount(cost.get("parking"), area)
     maint = line_amount(cost.get("maintenance"), area)
     others = [line_amount(o, area) for o in cost.get("others") or []]
@@ -74,13 +73,24 @@ def is_ready(area: float | None, cost: dict | None, rounding: str | None = None)
         return False
 
 
-def _rate(v, auto: float) -> tuple[float, str]:
-    if v is None:
-        return auto, "auto"
+def _check_rate(v) -> float:
     v = float(v)
     if not 0 <= v <= 28:
         raise ApiError(422, "GST rate must be between 0 % and 28 %", "VALIDATION_ERROR")
-    return v, "set"
+    return v
+
+
+def _optional(sw: dict | None, preset: dict | None, amount: int) -> dict:
+    """An optional GST switch: the booking's choice, else the Masters preset, else off. On → 18 % unless set."""
+    sw = (
+        sw
+        if sw is not None
+        else {"on": bool((preset or {}).get("gst_on")), "percent": (preset or {}).get("gst_percent")}
+    )
+    on = bool(sw.get("on"))
+    pct = sw.get("percent")
+    rate, src = (_check_rate(pct), "set") if pct is not None and float(pct) != OPTIONAL_GST else (OPTIONAL_GST, "auto")
+    return {"on": on, "percent": rate, "source": src, "amount": gst_of(amount, rate) if on else 0}
 
 
 def _discount(inp: dict, area: float, flat_value: int) -> int:
@@ -93,65 +103,60 @@ def _discount(inp: dict, area: float, flat_value: int) -> int:
     return d
 
 
-def _split(inp: dict, fp: int) -> tuple[int, int]:
-    cash = inp.get("cash")
-    if cash is None:
-        raise ApiError(422, "Type the cash component (0 is allowed)", "CASH_MISSING")
-    cash = int(cash)
-    account = fp - cash
+def _split(inp: dict, total: int) -> tuple[int, int]:
+    p5 = inp.get("p5")
+    if p5 is None:
+        raise ApiError(422, "Type the P5 mode amount (0 is allowed)", "P5_MISSING")
+    p5 = int(p5)
+    account = total - p5
     if inp.get("account") is not None and int(inp["account"]) != account:
-        raise ApiError(422, "Cash + In account must add up to Flat + parking", "SPLIT_MISMATCH")
-    if cash < 0 or account < 0:
-        raise ApiError(422, "Cash can't be more than Flat + parking", "SPLIT_MISMATCH")
+        raise ApiError(422, "P5 mode + Account must add up to Total (before GST)", "SPLIT_MISMATCH")
+    if p5 < 0 or account < 0:
+        raise ApiError(422, "P5 mode can't be more than Total (before GST)", "SPLIT_MISMATCH")
     if account == 0:
-        raise ApiError(422, "In account can't be ₹0 — the agreement needs a value", "ACCOUNT_ZERO")
-    return cash, account
+        raise ApiError(422, "Account can't be ₹0 — the agreement needs a value", "ACCOUNT_ZERO")
+    return p5, account
 
 
 def compute(cost: dict, area: float, inp: dict, rounding: str | None = None) -> dict:
-    """Every figure of the price card from the flat's saved cost + the three editable inputs."""
+    """Every figure of the price card from the flat's saved cost + the editable inputs (discount, split, GST)."""
     t = cost_totals(cost, area, rounding)
     disc = _discount(inp, area, t["flat"])
     fad = t["flat"] - disc
-    fp = fad + t["parking"]
-    cash, account = _split(inp, fp)
-    acc_rate, acc_src = _rate(inp.get("gst_account_percent"), auto_account_rate(account))
-    gst = gst_of(account, acc_rate)
-    m_rate, m_src = _rate(inp.get("maint_gst_percent"), AUTO_CHARGE_GST)
-    m_gst = gst_of(t["maintenance"], m_rate)
-    og_in = inp.get("others_gst_percent") or []
+    total = fad + t["parking"] + t["maintenance"] + t["others_total"]
+    p5, account = _split(inp, total)
+    ga = inp.get("gst_account_percent")
+    acc_rate, acc_src = (_check_rate(ga), "set") if ga is not None else (auto_account_rate(account), "auto")
+    g_acc = gst_of(account, acc_rate)
+    g_park = _optional(inp.get("gst_parking"), cost.get("parking"), t["parking"])
+    g_maint = _optional(inp.get("gst_maintenance"), cost.get("maintenance"), t["maintenance"])
+    sw_o = inp.get("gst_others") or []
     others = []
     for i, o in enumerate(cost.get("others") or []):
-        r, src = _rate(og_in[i] if i < len(og_in) else None, AUTO_CHARGE_GST)
-        others.append(
-            {**o, "amount": t["others"][i], "gst_percent": r, "gst_source": src, "gst": gst_of(t["others"][i], r)}
-        )
-    o_gst = sum(o["gst"] for o in others)
-    agreement = account + gst
-    package = agreement + cash
+        g = _optional(sw_o[i] if i < len(sw_o) else None, o, t["others"][i])
+        others.append({**o, "amount": t["others"][i], "gst": g})
+    total_gst = g_acc + g_park["amount"] + g_maint["amount"] + sum(o["gst"]["amount"] for o in others)
+    agreement = account + total_gst
     return {
-        "model": "3j",
+        "model": "3j-v2",
         "area": area,
         "flat": {**(cost.get("flat") or {}), "value": t["flat"]},
-        "discount": {
-            "mode": inp.get("discount_mode") or "total",
-            "rate": inp.get("discount_rate"),
-            "amount": disc,
-        },
+        "discount": {"mode": inp.get("discount_mode") or "total", "rate": inp.get("discount_rate"), "amount": disc},
         "flat_after_discount": fad,
         "parking": {**(cost.get("parking") or {}), "value": t["parking"]},
-        "flat_plus_parking": fp,
-        "cash": cash,
-        "account": account,
-        "gst_account": {"percent": acc_rate, "source": acc_src, "amount": gst},
-        "agreement_value": agreement,
-        "package": package,
         "maintenance": {**(cost.get("maintenance") or {}), "value": t["maintenance"]},
-        "maintenance_gst": {"percent": m_rate, "source": m_src, "amount": m_gst},
         "others": others,
         "others_total": t["others_total"],
-        "others_gst": o_gst,
-        "final": package + t["maintenance"] + m_gst + t["others_total"] + o_gst,
+        "total_before_gst": total,
+        "p5": p5,
+        "account": account,
+        "gst_account": {"percent": acc_rate, "source": acc_src, "amount": g_acc},
+        "gst_parking": g_park,
+        "gst_maintenance": g_maint,
+        "total_gst": total_gst,
+        "total_agreement_value": agreement,
+        "total_p5": p5,
+        "total_deal_value": p5 + agreement,
     }
 
 
@@ -167,3 +172,25 @@ def check_locked(price: dict, locked: dict | None):
     }
     if any(k in locked and int(locked[k]) != v for k, v in want.items()):
         raise ApiError(409, "The flat's cost changed — review the price", "PRICE_CHANGED", {"current": want})
+
+
+def three_totals(b: dict) -> dict:
+    """REQ-440 / REQ-419: Total deal value / Total agreement value / Total P5 mode (paise) for any booking."""
+    pr = b.get("pricing") or {}
+    p = pr.get("price") if pr.get("model") == "3j-v2" else None
+    if p:
+        return {
+            "total_deal_value_paise": p["total_deal_value"] * 100,
+            "total_agreement_value_paise": p["total_agreement_value"] * 100,
+            "total_p5_paise": p["total_p5"] * 100,
+            "price_model": "new",
+        }
+    cash = b.get("cash_agreed_paise") or 0
+    agr_gst = sum(ln.get("total_paise") or 0 for ln in b.get("other_charges") or [] if ln.get("code") == "AGR_GST")
+    deal = pr.get("total_final_value_paise") or (b.get("agreement_value_paise") or 0) + agr_gst
+    return {
+        "total_deal_value_paise": deal,
+        "total_agreement_value_paise": (b.get("account_agreed_paise") or 0) + agr_gst,
+        "total_p5_paise": cash,
+        "price_model": "old",
+    }

@@ -188,8 +188,12 @@ async def list_bookings(
     cards = await booking_cards(full)
     # 3L: test-lineage records sort last (stable)
     res["items"].sort(key=lambda i: is_test(i.get("customer_name"), i.get("booking_number")))
+    from services.price_model import three_totals
+
+    byid = {b["id"]: b for b in full}
     for i in res["items"]:
         i["card"] = cards.get(i["id"])
+        i["three_totals"] = three_totals(byid.get(i["id"]) or i)  # 3J REQ-440
     cq = {k: v for k, v in q.items() if k != "status"}
     res["status_counts"] = {
         r["_id"]: r["n"]
@@ -345,11 +349,11 @@ async def create_booking(body: BookingIn, request: Request, user: dict = Depends
 
         price = await price_for(flat, body.price)
         body.agreement_value, body.cash_agreed, body.account_agreed = (
-            price["flat_plus_parking"],
-            price["cash"],
+            price["total_before_gst"],
+            price["p5"],
             price["account"],
         )
-        charges = await price_booking.charge_lines(price, user["company_id"], bool(plan))
+        charges = price_booking.charge_lines(price, bool(plan))
         gst_pct = price["gst_account"]["percent"]
     else:
         charges = (
@@ -385,8 +389,8 @@ async def create_booking(body: BookingIn, request: Request, user: dict = Depends
     body.parking_slot_ids = slot_ids
     posted_at = now_iso()
     flat_snap = {"price_paise": flat.get("price_paise"), "price_breakup": flat.get("price_breakup")}
-    if price:  # 3J: list = flat value + parking; agreed = flat + parking after the discount
-        flat_snap["price_paise"] = (price["flat"]["value"] + price["parking"]["value"]) * 100
+    if price:  # 3J v2: list = total before discount; agreed = total (before GST)
+        flat_snap["price_paise"] = (price["total_before_gst"] + price["discount"]["amount"]) * 100
     disc = DSC.snapshot(
         flat_snap,
         to_paise(body.agreement_value),
@@ -457,7 +461,7 @@ async def create_booking(body: BookingIn, request: Request, user: dict = Depends
         "agreement_revisions": [],
         "summary": {},
         "pricing": BD.snapshot(to_paise(body.agreement_value), gst_pct, charges)
-        | ({"model": "3j", "price": price} if price else {}),
+        | ({"model": "3j-v2", "price": price} if price else {}),
     }
     lap("doc")
     async with unit_of_work() as uow:
@@ -699,6 +703,10 @@ async def get_booking(booking_id: str, user: dict = Depends(require("sales.booki
     b = await _load(booking_id, user)
     import asyncio
 
+    from services.price_model import three_totals
+
+    b["three_totals"] = three_totals(b)  # 3J REQ-440 / REQ-419
+
     b["customer"], b["co_applicants"], b["parking_slots"], b["demands"], b["payments"], blk = await asyncio.gather(
         db.customers.find_one(
             {"id": b["customer_id"]},
@@ -818,7 +826,8 @@ async def revise_agreement(
     if b["status"] != "Active":
         raise ApiError(409, f"Booking is {b['status']}", "BOOKING_NOT_ACTIVE")
     new_c, new_a = to_paise(body.cash_agreed), to_paise(body.account_agreed)
-    price3j = _revised_price((b.get("pricing") or {}).get("price"), new_c, new_a)
+    pr0 = b.get("pricing") or {}
+    price3j = _revised_price(pr0.get("price") if pr0.get("model") == "3j-v2" else None, new_c, new_a)
     s = b.get("summary") or {}
     if new_c < s.get("cash_paid_paise", 0):
         raise ApiError(
@@ -851,10 +860,9 @@ async def revise_agreement(
         l
     ) in lines:  # PS.3: agreement GST line follows the revised agreement value (never below what is already demanded)
         if l.get("code") == BD.AGR_GST_CODE:
-            gst = price3j["gst_account"]["amount"] * 100 if price3j else pct_of(new_c + new_a, l["gst_percent"])
+            gst = price3j["total_gst"] * 100 if price3j else pct_of(new_c + new_a, l["gst_percent"])
             if price3j:
                 l["gst_percent"] = price3j["gst_account"]["percent"]
-                l["name"] = f"GST on account ({l['gst_percent']:g}%)"
             l["total_paise"] = l["gst_paise"] = max(gst, l.get("demanded_paise") or 0)
     after = await db.bookings.find_one_and_update(
         q,
@@ -870,7 +878,7 @@ async def revise_agreement(
                     lines,
                     (pr.get("version") or 1) + 1,
                 )
-                | ({"model": "3j", "price": price3j} if price3j else {}),
+                | ({"model": "3j-v2", "price": price3j} if price3j else {}),
                 "updated_at": now_iso(),
             },
             "$push": {
@@ -901,29 +909,29 @@ async def revise_agreement(
 
 
 def _revised_price(price: dict | None, new_c: int, new_a: int) -> dict | None:
-    """3J REQ-412: a revision moves the split inside Flat + parking; GST on account follows (auto rate re-tested)."""
+    """3J v2 REQ-412: a revision moves the P5 mode / Account split inside Total (before GST); GST on account follows."""
     if not price:
         return None
-    if new_c + new_a != price["flat_plus_parking"] * 100 or new_c % 100 or new_a % 100:
-        raise ApiError(422, "Cash + In account must add up to Flat + parking", "SPLIT_MISMATCH")
+    if new_c + new_a != price["total_before_gst"] * 100 or new_c % 100 or new_a % 100:
+        raise ApiError(422, "P5 mode + Account must add up to Total (before GST)", "SPLIT_MISMATCH")
     if new_a == 0:
-        raise ApiError(422, "In account can't be ₹0 — the agreement needs a value", "ACCOUNT_ZERO")
+        raise ApiError(422, "Account can't be ₹0 — the agreement needs a value", "ACCOUNT_ZERO")
     from services import price_model as PM
 
-    cash, account = new_c // 100, new_a // 100
+    p5, account = new_c // 100, new_a // 100
     g = price["gst_account"]
     rate = PM.auto_account_rate(account) if g["source"] == "auto" else g["percent"]
-    gst = PM.gst_of(account, rate)
-    agreement = account + gst
-    package = agreement + cash
-    charges = price["final"] - price["package"]
+    g_acc = PM.gst_of(account, rate)
+    total_gst = price["total_gst"] - g["amount"] + g_acc
+    agreement = account + total_gst
     return price | {
-        "cash": cash,
+        "p5": p5,
         "account": account,
-        "gst_account": {**g, "percent": rate, "amount": gst},
-        "agreement_value": agreement,
-        "package": package,
-        "final": package + charges,
+        "gst_account": {**g, "percent": rate, "amount": g_acc},
+        "total_gst": total_gst,
+        "total_agreement_value": agreement,
+        "total_p5": p5,
+        "total_deal_value": p5 + agreement,
     }
 
 

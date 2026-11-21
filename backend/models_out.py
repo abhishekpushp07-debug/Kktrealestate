@@ -403,6 +403,7 @@ class BookingsOut(_Out):
     waivers: Any = None
     status: Any = None
     summary: Any = None
+    three_totals: Any = None
     updated_at: Any = None
     version: Any = None
 

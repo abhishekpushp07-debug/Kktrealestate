@@ -36,6 +36,13 @@ _BK = {
     "payment_plan_snapshot.name": 1,
     "plan_acceptance.accepted_on": 1,
     "other_charges": 1,
+    "cash_agreed_paise": 1,
+    "account_agreed_paise": 1,
+    "pricing.model": 1,
+    "pricing.price.total_deal_value": 1,
+    "pricing.price.total_agreement_value": 1,
+    "pricing.price.total_p5": 1,
+    "pricing.total_final_value_paise": 1,
 }
 
 

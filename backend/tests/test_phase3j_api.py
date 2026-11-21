@@ -54,11 +54,11 @@ def _costed(h):
     return f, r.json()
 
 
-def _price(f, area, cash, **kw):
+def _price(f, area, p5, **kw):
     return {
         "discount_mode": "per_sqft",
         "discount_rate": 100,
-        "cash": cash,
+        "p5": p5,
         "locked": {
             "flat_value": round(4500 * area),
             "parking": 300000,
@@ -84,9 +84,10 @@ def test_price_card_tamper_and_zero_account_refused(admin_headers):
     h = admin_headers
     f, c = _costed(h)
     a = f["saleable_sqft"]
-    fp = c["totals"]["flat"] - round(100 * a) + 300000
+    fp = c["totals"]["total"] - round(100 * a)
     pv = requests.post(f"{API}/flat-cost/{f['id']}/price", json=_price(f, a, 1400000), headers=h, timeout=30).json()
-    assert pv["flat_plus_parking"] == fp and pv["account"] == fp - 1400000
+    assert pv["total_before_gst"] == fp and pv["account"] == fp - 1400000
+    assert pv["total_deal_value"] == pv["total_p5"] + pv["total_agreement_value"]
     bad = _price(f, a, 1400000)
     bad["locked"]["flat_value"] -= 1
     base = {
@@ -130,13 +131,14 @@ def test_booking_stores_snapshot_and_bills_per_share(admin_headers):
     assert r.status_code in (200, 201), r.text
     bk = _get(h, f"/bookings/{r.json()['id']}")
     p = bk["pricing"]["price"]
-    assert bk["pricing"]["model"] == "3j"
-    assert bk["agreement_value_paise"] == p["flat_plus_parking"] * 100
+    assert bk["pricing"]["model"] == "3j-v2"
+    assert bk["agreement_value_paise"] == p["total_before_gst"] * 100
     assert bk["cash_agreed_paise"] == 1400000 * 100 and bk["account_agreed_paise"] == p["account"] * 100
-    agr = next(x for x in bk["other_charges"] if x["code"] == "AGR_GST")
-    assert agr["total_paise"] == p["gst_account"]["amount"] * 100
-    assert not any(x["code"] == "PARKING" for x in bk["other_charges"])  # parking is inside the split
-    assert bk["pricing"]["total_final_value_paise"] == p["final"] * 100
+    assert [x["code"] for x in bk["other_charges"]] == ["AGR_GST"]  # parking / maintenance / others inside the split
+    assert bk["other_charges"][0]["total_paise"] == p["total_gst"] * 100
+    assert bk["pricing"]["total_final_value_paise"] == p["total_deal_value"] * 100
+    t = bk["three_totals"]
+    assert t["total_deal_value_paise"] == p["total_deal_value"] * 100 and t["total_p5_paise"] == 1400000 * 100
     s = bk["summary"]
     pct = bk.get("raised_percent") or 0
     if pct:  # an on-booking instalment was raised: per share, GST in proportion

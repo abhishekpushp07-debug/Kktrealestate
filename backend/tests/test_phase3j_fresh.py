@@ -74,7 +74,7 @@ def test_3j_revision_moves_split_and_gst_follows(admin_headers):
     )
     assert r.status_code in (200, 201), r.text
     bk = _get(h, f"/bookings/{r.json()['id']}")
-    fp = bk["pricing"]["price"]["flat_plus_parking"]
+    fp = bk["pricing"]["price"]["total_before_gst"]
     cash = fp - 4500000  # account exactly ₹45,00,000 → auto 1 %
     r = requests.post(
         f"{API}/bookings/{bk['id']}/agreement-revisions",
