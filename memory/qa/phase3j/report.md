@@ -135,3 +135,22 @@ The old-model copies are kept in `/app/backups_oldmodel/kkt_{volume,medium}-oldm
   - Boot 3, after every secondary index was dropped (97 left): start-up recreated them, 353 indexes. A fresh empty database gets 351. The rest live in collections the app creates on first use (messages, reminders, audit archive, monthly buckets — each made by its service), plus an old `flat_id_1` replaced by the partial unique indexes.
 - **Found and fixed (60dde84):** a pod that started while a killed pod's start-up lease was still live used to skip the start-up steps for good. It now waits for this build's start-up to finish, or takes over the lease after it expires and runs the steps itself (all idempotent).
 - **Harmless log line:** "error reading bcrypt version", a passlib/bcrypt version note.
+
+## 11. Deploy blocker — new bookings are v2 only (root, after tester iteration 22) — 7edf97a, a3ce7a6
+- **Refusal:** POST /api/bookings refuses a flat without a Flat cost with 409 `COST_NOT_SET` ("Set this flat's cost in Masters → Flat cost first"). This covers the old-model body and a price card alike. It is the only create path: hold → booking goes through it, lead convert creates no booking, and a transfer already prices the new flat from its cost. The legacy pricing branch is removed from create; old-model bookings still open and revise.
+- **Old-rate suggestion:** Flat cost shows "Old rate ₹X per sq ft — Use it" for a flat without a cost (from `rate_per_sqft`, else price ÷ area). It fills the flat-rate line only; nothing is saved until Save / Apply to many.
+- **Proof on a production-like copy** (`tools/oldmodel_copy_check.py` on the old-model volume archive, private backend): 8/8 checks pass.
+  - The copy has only old-model bookings, and none of its flats has a Flat cost.
+  - An old-model booking opens with its three totals and revises.
+  - The old-rate suggestion shows and is not saved.
+  - A new booking on an uncosted flat is refused, both as an old body and as a price card.
+- **Tests:** `test_phase3j_cost_gate.py` covers the refusal on create and on hold → book, the old-model open / revise (skipped on the v2 story, proven on the copy), and the suggestion.
+  - Legacy suites that post old-model bodies now go through the v2 path via a conftest adapter. It costs the flat at its list price, so discounts are kept, and costs the new flat before a transfer. `X-Raw-Body` sends a body untouched.
+  - Two old-model-create tests are retired (other_charges / agreement GST %); v2 equivalents exist.
+  - The connection matrix now revises the v2 split, with Total (before GST) Δ 0.
+- **Affected files, both modes:**
+  - Earlier full run (on 7edf97a): standalone 400 passed / 2 failed, replica set 402 passed / 1 failed.
+  - Those failures were the connection-matrix revision (an old-model total change) and a parking-race claim. Both are fixed in a3ce7a6.
+  - Re-run of the matrix, ps_pricing, cost gate and 3E entry: 28 passed, 3 skipped, 0 failed in each mode. The skips are the 2 retired old-model-create tests and the old-model case of the cost-gate test.
+  - Preview tie-out: exit 0, 517 PASS. Bundle rebuilt; served-bundle check OK.
+- **Not updated yet:** stand-alone QA tools that still post old-model bodies outside the suite (`story_s3`, `db_audit_drills`, `loadtest_journeys`, `demo_3e`) will now be refused. They are not part of the nightly demo refresh, which uses the v2 story seed.
