@@ -25,13 +25,16 @@ def test_ten_owner_columns_in_order(admin):
         "Customer name",
         "Flat code",
         "Agreement value",
-        "Cash component",
+        "P5 mode component",
         "Bills raised till date",
         "Account received",
-        "Cash received",
+        "P5 mode received",
         "Account dues",
-        "Cash dues",
+        "P5 mode dues",
         "Final status",
+        "Total deal value",  # 3J REQ-440 (labels: REQ-441)
+        "Total agreement value",
+        "Total P5 mode",
     ]
     t = d["totals"]
     assert t["bills_raised"] - t["account_received"] - t["cash_received"] - t["waived"] + t["instalment_advance"] == (

@@ -294,6 +294,9 @@ class ObservabilityMiddleware(BaseHTTPMiddleware):
                 else REQUEST_TIMEOUT_S
             )
             response = await asyncio.wait_for(call_next(request), timeout=budget)
+            await _after_commit.capture(
+                pending
+            )  # 3J: commit-time money rows of REQ-111 snapshots (before the response)
         except asyncio.TimeoutError:
             logger.error(json.dumps({"request_id": rid, "path": request.url.path, "error": "timeout"}))
             response = _err_json(504, "REQUEST_TIMEOUT", "Request timed out", rid)

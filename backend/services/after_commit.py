@@ -11,6 +11,8 @@ from contextvars import ContextVar
 PENDING: ContextVar[dict | None] = ContextVar("kkt_after_commit", default=None)
 _TASKS: set[asyncio.Task] = set()
 _LOCK: dict[str, asyncio.Lock] = {}
+_QUEUED: dict[str, int] = {}
+TIMING: dict[str, dict] = {}  # 3J diagnostics: the running batch's spawn → lock → idle times per lane (perf_counter)
 log = logging.getLogger("kkt.after_commit")
 
 
@@ -32,6 +34,18 @@ def _lane(key) -> str:  # 3I: audit surface snapshots are heavy; letters / notif
     return "snapshot" if isinstance(key, tuple) and key and key[0] == "snapshot" else "user"
 
 
+async def capture(q: dict | None):
+    """3J: the commit-time part of queued work (e.g. the booking's money rows for a REQ-111 snapshot), run before the
+    response leaves, so it can never lag; the rest still runs after the response."""
+    for fn, items in (q or {}).values():
+        c = getattr(fn, "core", None)
+        if c is not None:
+            try:
+                await c(items)
+            except Exception:
+                log.exception("after-commit capture failed")
+
+
 def flush(q: dict | None):
     if not q:
         return
@@ -42,11 +56,19 @@ def flush(q: dict | None):
 
 
 def _spawn(lane: str, batch: list):
+    import time
+
+    spawned, behind = time.perf_counter(), _QUEUED.get(lane, 0)
+    _QUEUED[lane] = behind + 1
+
     async def run():
         from services import duty
 
         async with _lock(lane):
+            locked = time.perf_counter()
             await duty.idle()  # 3I: in-flight requests on this worker finish first (≤ 0.25 s)
+            TIMING[lane] = {"spawned": spawned, "locked": locked, "idle_done": time.perf_counter(), "behind": behind}
+            _QUEUED[lane] -= 1
             for fn, items in batch:
                 try:
                     await fn(items)

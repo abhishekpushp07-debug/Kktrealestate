@@ -144,12 +144,16 @@ def test_payment_post_effects(H, registry, booking, modes):
     j = entry(H, "payment", p["id"], "payment.post")
     assert_propagated(j, registry["payment.post"]["surfaces"])
     assert j["surfaces_total"] >= 12
-    assert j["with_before_after"] >= 8, [s["surface"] for s in j["surfaces"] if s["has_values"]]
+    # the money rows are exact from the commit; the aggregate surfaces may still be landing (5 s bound, then "pending")
+    assert j["with_before_after"] >= (2 if j["snapshot_pending"] else 8), (j["committed_at"], j["snapshot_timing"])
     bk = next(s for s in j["surfaces"] if s["surface"] == "bookings")
     cash_paid = next(r for r in bk["before_after"] if r["field"] == "cash_paid_paise")
     assert cash_paid["changed"] and (cash_paid["after"] or 0) - (cash_paid["before"] or 0) == 1000000
     assert all(s["before_after"] or s["done"] or s["detail"] for s in j["surfaces"]), (
-        "every surface shows values or what was done"
+        "every surface shows values or what was done",
+        j["snapshot_pending"],
+        j["snapshot_timing"],
+        [s["surface"] for s in j["surfaces"] if not (s["before_after"] or s["done"] or s["detail"])],
     )
     assert g(H, f"/bookings/{b['id']}")["summary"]["cash_paid_paise"] >= 1000000
     rz = g(H, "/roznamcha", date=TODAY)

@@ -150,6 +150,59 @@ async def roles_version_bump(evt: dict):
 MONEY_ENTITIES = {"payment", "booking", "demand", "refund", "flat", "block"}
 
 
+_CORE_PROJ = {
+    "_id": 0,
+    "summary": 1,
+    "status": 1,
+    "customer_id": 1,
+    "flat_id": 1,
+    "block_id": 1,
+    "project_id": 1,
+    "cash_agreed_paise": 1,
+    "account_agreed_paise": 1,
+    "agreement_value_paise": 1,
+    "flat_snapshot.flat_number": 1,
+}
+
+
+async def _core_rows(b: dict, booking_id: str) -> dict:
+    """The booking's own money rows (booking summary + ledger) — cheap, read at commit for the REQ-111 snapshot."""
+    sm = b.get("summary") or {}
+    snap = {}
+    snap["bookings"] = {
+        "status": b["status"],
+        "unit": (b.get("flat_snapshot") or {}).get("flat_number"),
+        "agreement_paise": b.get("agreement_value_paise"),
+        "cash_raised_paise": sm.get("cash_order_raised_paise"),
+        "cash_paid_paise": sm.get("cash_paid_paise"),
+        "account_raised_paise": sm.get("account_order_raised_paise"),
+        "account_paid_paise": sm.get("account_paid_paise"),
+        "other_demanded_paise": sm.get("other_charges_demanded_paise"),
+        "other_paid_paise": sm.get("other_charges_paid_paise"),
+        "outstanding_paise": sm.get("outstanding_paise"),
+        "advance_paise": sm.get("advance_paise"),
+        "pending_cheques_paise": sm.get("pending_cheques_paise"),
+    }
+    snap["ledgers"] = {
+        "rows": await db.ledger_entries.count_documents({"booking_id": booking_id}),
+        "last_due_paise": (
+            (
+                await db.ledger_entries.find({"booking_id": booking_id}, {"_id": 0, "total_due_paise": 1})
+                .sort("seq", -1)
+                .limit(1)
+                .to_list(1)
+            )
+            or [{}]
+        )[0].get("total_due_paise"),
+    }
+    return snap
+
+
+async def money_core(booking_id: str) -> dict:
+    b = await db.bookings.find_one({"id": booking_id}, _CORE_PROJ)
+    return await _core_rows(b, booking_id) if b else {}
+
+
 async def surface_snapshot(
     company_id: str, booking_id: str | None, flat_id: str | None, project_id: str | None, day: str
 ) -> dict:
@@ -161,50 +214,9 @@ async def surface_snapshot(
     t0 = duty.start()  # 3I: after-commit work — rests between the money passes so requests on this worker go first
     snap = {}
     if booking_id:
-        b = await db.bookings.find_one(
-            {"id": booking_id},
-            {
-                "_id": 0,
-                "summary": 1,
-                "status": 1,
-                "customer_id": 1,
-                "flat_id": 1,
-                "block_id": 1,
-                "project_id": 1,
-                "cash_agreed_paise": 1,
-                "account_agreed_paise": 1,
-                "agreement_value_paise": 1,
-                "flat_snapshot.flat_number": 1,
-            },
-        )
+        b = await db.bookings.find_one({"id": booking_id}, _CORE_PROJ)
         if b:
-            sm = b.get("summary") or {}
-            snap["bookings"] = {
-                "status": b["status"],
-                "unit": (b.get("flat_snapshot") or {}).get("flat_number"),
-                "agreement_paise": b.get("agreement_value_paise"),
-                "cash_raised_paise": sm.get("cash_order_raised_paise"),
-                "cash_paid_paise": sm.get("cash_paid_paise"),
-                "account_raised_paise": sm.get("account_order_raised_paise"),
-                "account_paid_paise": sm.get("account_paid_paise"),
-                "other_demanded_paise": sm.get("other_charges_demanded_paise"),
-                "other_paid_paise": sm.get("other_charges_paid_paise"),
-                "outstanding_paise": sm.get("outstanding_paise"),
-                "advance_paise": sm.get("advance_paise"),
-                "pending_cheques_paise": sm.get("pending_cheques_paise"),
-            }
-            snap["ledgers"] = {
-                "rows": await db.ledger_entries.count_documents({"booking_id": booking_id}),
-                "last_due_paise": (
-                    (
-                        await db.ledger_entries.find({"booking_id": booking_id}, {"_id": 0, "total_due_paise": 1})
-                        .sort("seq", -1)
-                        .limit(1)
-                        .to_list(1)
-                    )
-                    or [{}]
-                )[0].get("total_due_paise"),
-            }
+            snap |= await _core_rows(b, booking_id)
             dem = await db.demands.aggregate(
                 [
                     {"$match": {"booking_id": booking_id, "voided": {"$ne": True}}},
@@ -311,16 +323,49 @@ async def snapshot_subscriber(evt: dict):
 
     async def write(audit_ids: list[str]):
         # REQ-111: entries of one request in the same context share one after-commit snapshot (before = before the request)
+        import time
+
+        from services import after_commit as _ac
+
+        lane, t_snap = dict(_ac.TIMING.get("snapshot") or {}), time.perf_counter()
         snap = await surface_snapshot(company_id, ctx["booking_id"], ctx["flat_id"], ctx["project_id"], day)
-        # "before" = the most recent snapshot in the same context (booking, else flat/project), captured when the previous entry completed
+        t_done = time.perf_counter()
+        timing = {  # 3J diagnostics: how long after the response the figures were read, and what it waited behind
+            "lane_wait_ms": round((lane.get("locked", t_snap) - lane.get("spawned", t_snap)) * 1000),
+            "idle_wait_ms": round((lane.get("idle_done", t_snap) - lane.get("locked", t_snap)) * 1000),
+            "queued_behind": lane.get("behind"),
+            "read_at_ms": round((t_snap - lane.get("spawned", t_snap)) * 1000),
+            "snapshot_ms": round((t_done - t_snap) * 1000),
+            "inflight": __import__("services.duty", fromlist=["INFLIGHT"]).INFLIGHT[0],
+            "written_at": clock.now().isoformat(),
+        }
+        own = await db.audit_logs.find_one({"id": audit_ids[0]}, {"_id": 0, "snapshot_core": 1})
+        if own and own.get("snapshot_core"):  # the booking's money rows read at commit win over the late read
+            snap |= own["snapshot_core"]
+        prev = await _prev_snapshot(audit_ids)
+        await db.audit_logs.update_many(
+            {"id": {"$in": audit_ids}},
+            {
+                "$set": {
+                    "snapshot": snap,
+                    "snapshot_ctx": ctx,
+                    "snapshot_before": prev,
+                    "snapshot_timing": timing,
+                    "snapshot_partial": False,
+                }
+            },
+        )
+
+    async def _prev_snapshot(audit_ids: list[str]) -> dict | None:
+        """ "before" = the latest snapshot in the same context (booking, else flat/project) committed BEFORE these entries."""
+        first = await db.audit_logs.find_one(
+            {"id": {"$in": audit_ids}}, {"_id": 0, "created_at": 1}, sort=[("created_at", 1)]
+        )
+        key = "booking_id" if ctx["booking_id"] else "flat_id" if ctx["flat_id"] else "project_id"
         prev_q = {"company_id": company_id, "snapshot": {"$exists": True}, "id": {"$nin": audit_ids}}
-        if ctx["booking_id"]:
-            key = "booking_id"
-        elif ctx["flat_id"]:
-            key = "flat_id"
-        else:
-            key = "project_id"
         prev_q[f"snapshot_ctx.{key}"] = ctx[key]
+        if first:
+            prev_q["created_at"] = {"$lt": first["created_at"]}
         # 3I: hinted — the planner may otherwise walk every company audit row via (company_id, created_at)
         prev = (
             await db.audit_logs.find(prev_q, {"_id": 0, "snapshot": 1})
@@ -329,16 +374,21 @@ async def snapshot_subscriber(evt: dict):
             .limit(1)
             .to_list(1)
         )
+        return prev[0]["snapshot"] if prev else None
+
+    async def core(audit_ids: list[str]):
+        """3J (root): the booking's money rows are read at commit, before the response, so the before/after figures are
+        exact whatever the after-commit lane's lag; the full snapshot (aggregates) still lands after the response."""
+        c = await money_core(ctx["booking_id"])
+        prev = await _prev_snapshot(audit_ids)
         await db.audit_logs.update_many(
-            {"id": {"$in": audit_ids}},
-            {
-                "$set": {
-                    "snapshot": snap,
-                    "snapshot_ctx": ctx,
-                    "snapshot_before": (prev[0]["snapshot"] if prev else None),
-                }
-            },
+            {"id": {"$in": audit_ids}, "snapshot": {"$exists": False}},
+            {"$set": {"snapshot": c, "snapshot_ctx": ctx, "snapshot_before": prev, "snapshot_partial": True}},
         )
+        await db.audit_logs.update_many({"id": {"$in": audit_ids}}, {"$set": {"snapshot_core": c}})
+
+    if ctx["booking_id"]:
+        write.core = core
 
     from services import after_commit
 

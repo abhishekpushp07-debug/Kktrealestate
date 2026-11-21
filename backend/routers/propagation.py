@@ -388,7 +388,8 @@ def _diff(before: dict | None, after: dict | None) -> list[dict]:
 @router.get("/journey/{audit_id}")
 async def journey(audit_id: str, user: dict = Depends(require("admin.audit.view"))):
     a = await get_or_404(db.audit_logs, audit_id, "Entry", {"company_id": user["company_id"]})
-    if "snapshot" not in a and a.get("entity_type") in MONEY_ENTITIES:  # REQ-111: snapshot is written after commit
+    if ("snapshot" not in a or a.get("snapshot_partial")) and a.get("entity_type") in MONEY_ENTITIES:
+        # REQ-111: the booking's money rows are written at commit; the aggregates land after the response
         from services import after_commit
 
         await after_commit.drain(5)
@@ -462,6 +463,9 @@ async def journey(audit_id: str, user: dict = Depends(require("admin.audit.view"
         "with_detail": sum(1 for i in items if i["detail"]),
         "with_before_after": sum(1 for i in items if i["has_values"]),
         "snapshot_available": bool(snap_after),
+        "snapshot_timing": a.get("snapshot_timing"),
+        "snapshot_pending": bool(a.get("snapshot_partial")),
+        "committed_at": a.get("created_at"),
     }
 
 
