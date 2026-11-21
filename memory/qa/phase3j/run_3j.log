@@ -10,3 +10,7 @@
 2026-11-21T10:12:46 start gates_kkt_medium · df=3.5G · d316b46
 2026-11-21T10:14:31 done gates_kkt_medium · df=3.7G · d316b46
 2026-11-21T10:14:31 start gates_kkt_volume · df=3.7G · d316b46
+2026-11-21T10:18:22 start gates_kkt_volume · df=3.7G · 7f76479
+2026-11-21T10:22:41 done gates_kkt_volume · df=3.7G · 7f76479
+2026-11-21T10:22:41 gates: preview tieout exit 1 preview tieout_reports exit 0 preview asof_replay exit 0 preview exports exit 1 kkt_medium tieout exit 1 kkt_medium tieout_reports exit 0 kkt_medium asof_replay exit 0 kkt_medium exports exit 1 kkt_medium connection_matrix exit 1 kkt_volume tieout exit 1 kkt_volume tieout_reports exit 0 kkt_volume asof_replay exit 0 kkt_medium tieout exit 0 kkt_medium tieout_reports exit 0 kkt_medium asof_replay exit 0 kkt_medium exports exit 0 kkt_volume tieout exit 1 kkt_volume tieout_reports exit 0 kkt_volume asof_replay exit 0 kkt_volume tieout exit 0 kkt_volume tieout_reports exit 0 kkt_volume asof_replay exit 0 kkt_volume exports exit 1  · df=3.7G · 7f76479
+2026-11-21T10:22:41 start suites · df=3.7G · 7f76479

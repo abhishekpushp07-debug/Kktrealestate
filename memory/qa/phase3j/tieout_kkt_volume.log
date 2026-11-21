@@ -47,12 +47,12 @@ PASS customer segments partition All (overdue + on track + all clear + advance-o
 PASS Advance chip == customers holding an advance (raw bookings)  report=897 raw=897 
 PASS KYC pending chip == active customers not Verified (raw)      report=1969 raw=1969 
 PASS customer-card 'agreement pending' == customers with an unsigned live booking (raw) report=0 raw=0 
-FAIL GGV banner 'booked or sold' == tower chart == raw flats      report=(361, 177) raw=(177, 177) 
-FAIL V04 banner 'booked or sold' == tower chart == raw flats      report=(510, 255) raw=(255, 255) 
-FAIL V05 banner 'booked or sold' == tower chart == raw flats      report=(666, 331) raw=(331, 331) 
-FAIL V03 banner 'booked or sold' == tower chart == raw flats      report=(534, 274) raw=(274, 274) 
-FAIL V06 banner 'booked or sold' == tower chart == raw flats      report=(537, 263) raw=(263, 263) 
-FAIL SGH banner 'booked or sold' == tower chart == raw flats      report=(472, 200) raw=(200, 200) 
+PASS GGV banner 'booked or sold' == tower chart == raw flats      report=(177, 177) raw=(177, 177) 
+PASS V04 banner 'booked or sold' == tower chart == raw flats      report=(255, 255) raw=(255, 255) 
+PASS V05 banner 'booked or sold' == tower chart == raw flats      report=(331, 331) raw=(331, 331) 
+PASS V03 banner 'booked or sold' == tower chart == raw flats      report=(274, 274) raw=(274, 274) 
+PASS V06 banner 'booked or sold' == tower chart == raw flats      report=(263, 263) raw=(263, 263) 
+PASS SGH banner 'booked or sold' == tower chart == raw flats      report=(200, 200) raw=(200, 200) 
 PASS Σ project-card Collected == Σ live booking Jama − waived     report=472147400000 raw=472147400000 
 PASS Σ project-card Outstanding == Σ live booking outstanding     report=102045811700 raw=102045811700 
 PASS booking-card Due == booking outstanding, one plan segment per instalment report=0 raw=0 200 active bookings
@@ -965,4 +965,4 @@ PASS 3J v2 law [gst] holds on every new-model booking             report=0 raw=0
 PASS 3J v2 law [ledger_total] holds on every new-model booking    report=0 raw=0 1500 bookings
 PASS 3J v2 law [p5_bucket] holds on every new-model booking       report=0 raw=0 1500 bookings
 PASS 3J v2 law [gst_line] holds on every new-model booking        report=0 raw=0 1500 bookings
-6 failed
+0 failed

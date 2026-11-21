@@ -362,7 +362,9 @@ def fit_widths(cols: list[dict], rows: list[list], tot: list, avail: float) -> l
     for i, c in enumerate(cols):
         head = max(_w(wd, True) for wd in c["label"].split()) + _PAD  # headers are bold; break between words only
         if _whole(c):
-            vals = [r[i] for r in rows[:2000]] + [tot[i]]
+            vals = {str(r[i]) for r in rows} | {
+                str(tot[i])
+            }  # every row (distinct values): a late wide value must fit too
             out.append(max(head, max((_w(v, True) for v in vals), default=0) + _PAD))  # totals print bold
         else:  # a text column keeps room for a readable name (up to 80 pt), the rest is shared below
             longest = max((_w(r[i]) for r in rows[:2000]), default=0) + _PAD

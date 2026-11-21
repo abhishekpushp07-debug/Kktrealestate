@@ -51,12 +51,12 @@
 | Advance chip == customers holding an advance (raw bookings) | `897` | `897` | **PASS** |  |
 | KYC pending chip == active customers not Verified (raw) | `1969` | `1969` | **PASS** |  |
 | customer-card 'agreement pending' == customers with an unsigned live booking (raw) | `0` | `0` | **PASS** |  |
-| GGV banner 'booked or sold' == tower chart == raw flats | `(361, 177)` | `(177, 177)` | **FAIL** |  |
-| V04 banner 'booked or sold' == tower chart == raw flats | `(510, 255)` | `(255, 255)` | **FAIL** |  |
-| V05 banner 'booked or sold' == tower chart == raw flats | `(666, 331)` | `(331, 331)` | **FAIL** |  |
-| V03 banner 'booked or sold' == tower chart == raw flats | `(534, 274)` | `(274, 274)` | **FAIL** |  |
-| V06 banner 'booked or sold' == tower chart == raw flats | `(537, 263)` | `(263, 263)` | **FAIL** |  |
-| SGH banner 'booked or sold' == tower chart == raw flats | `(472, 200)` | `(200, 200)` | **FAIL** |  |
+| GGV banner 'booked or sold' == tower chart == raw flats | `(177, 177)` | `(177, 177)` | **PASS** |  |
+| V04 banner 'booked or sold' == tower chart == raw flats | `(255, 255)` | `(255, 255)` | **PASS** |  |
+| V05 banner 'booked or sold' == tower chart == raw flats | `(331, 331)` | `(331, 331)` | **PASS** |  |
+| V03 banner 'booked or sold' == tower chart == raw flats | `(274, 274)` | `(274, 274)` | **PASS** |  |
+| V06 banner 'booked or sold' == tower chart == raw flats | `(263, 263)` | `(263, 263)` | **PASS** |  |
+| SGH banner 'booked or sold' == tower chart == raw flats | `(200, 200)` | `(200, 200)` | **PASS** |  |
 | Σ project-card Collected == Σ live booking Jama − waived | `472147400000` | `472147400000` | **PASS** |  |
 | Σ project-card Outstanding == Σ live booking outstanding | `102045811700` | `102045811700` | **PASS** |  |
 | booking-card Due == booking outstanding, one plan segment per instalment | `0` | `0` | **PASS** | 200 active bookings |

@@ -23,8 +23,12 @@ def offenders(path: str) -> list[tuple[int, str, str]]:
     for n, page in enumerate(PdfReader(path).pages, start=1):
         frags: list[str] = []
         page.extract_text(visitor_text=lambda t, *_, acc=frags: acc.append(t))
+        prev = ""
         for f in (x.strip() for x in frags):
             if not f:
+                continue
+            prev, last = f, prev
+            if last == "TOTAL" and f.isdigit():  # the TOTAL row's count cell (e.g. 2032 charges) is not a year
                 continue
             if f.startswith(("₹", "−₹")) and " " not in f and not MONEY_OK.match(f):
                 out.append((n, f, "money not whole"))
