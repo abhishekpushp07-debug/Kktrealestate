@@ -44,17 +44,32 @@ class S:
         return self.call("POST", path, body or {})
 
 
-def book(adm, flat, name, phone, agreed, reason=None):
+def book(adm, flat, name, phone, discount=0, reason=None):
+    """3J v2: cost the flat in Masters → Flat cost & parking, then book on the price card (P5 mode 20 %)."""
     found = adm.get("/customers", search=phone[-10:], page_size=5)["items"]
     cust = found[0] if found else adm.post("/customers", {"full_name": name, "phone": phone})
-    cash = round(agreed * 0.2, 2)
+    cost = adm.call(
+        "PUT",
+        f"/flat-cost/{flat['id']}",
+        {"flat": {"mode": "fixed", "amount": int(flat["price"])}, "maintenance": {"mode": "fixed", "amount": 200000}},
+    )
+    t = cost["totals"]
+    total = t["total"] - discount
     body = {
         "flat_id": flat["id"],
         "customer_id": cust["id"],
         "booking_date": adm.today,
-        "agreement_value": agreed,
-        "cash_agreed": cash,
-        "account_agreed": round(agreed - cash, 2),
+        "price": {
+            "discount_mode": "total",
+            "discount_total": discount,
+            "p5": round(total * 0.2),
+            "locked": {
+                "flat_value": t["flat"],
+                "parking": t["parking"],
+                "maintenance": t["maintenance"],
+                "others_total": t["others_total"],
+            },
+        },
         "remarks": "demo 3E",
         **({"discount_reason": reason} if reason else {}),
     }
@@ -75,15 +90,15 @@ def main():
         f for f in adm.get("/flats", project_id=sgh["id"], status="Available", page_size=50)["items"] if f.get("price")
     ]
     f1, f2 = flats[0], flats[1]
-    b1 = book(adm, f1, "Rohit Agarwal", "+919835011221", round(f1["price"] - 150000, 2), f"{TAG[:-1]} festival offer")
-    b2 = book(adm, f2, "Meera Joshi", "+919835011222", f2["price"])
+    b1 = book(adm, f1, "Rohit Agarwal", "+919835011221", 150000, f"{TAG[:-1]} festival offer")
+    b2 = book(adm, f2, "Meera Joshi", "+919835011222")
     cur = adm.get(f"/bookings/{b2['id']}")
-    new_total = round(f2["price"] - 100000, 2)
+    total = cur["agreement_value_paise"] // 100  # 3J v2: a revision moves the P5 mode / Account split
     adm.post(
         f"/bookings/{b2['id']}/agreement-revisions",
         {
-            "cash_agreed": round(new_total * 0.2, 2),
-            "account_agreed": round(new_total - round(new_total * 0.2, 2), 2),
+            "cash_agreed": round(total * 0.3),
+            "account_agreed": total - round(total * 0.3),
             "reason": "Demo corner-unit adjustment",
             "version": cur.get("version"),
         },
