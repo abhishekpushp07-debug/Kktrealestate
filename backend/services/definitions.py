@@ -588,7 +588,7 @@ async def shares_as_of(booking_ids: list[str], as_of: date) -> dict:
         # day only other-charge bills raised by then count (Udhar − Jama of the other-charge rows) — REQ-338
         if e.get("type") in _OC_ROWS:
             step["other_charges_due_paise"] = (e.get("udhar_paise") or 0) - (e.get("jama_paise") or 0)
-        elif e.get("type") not in ("WAIVER", "WAIVER_REVERSAL"):  # a waiver on an other charge steps it down
+        elif e.get("type") not in ("WAIVER", "WAIVER_REVERSAL", "REVERSAL"):  # waiver / reversed receipt step it
             step["other_charges_due_paise"] = 0
         for k, v in step.items():
             s[k] += v

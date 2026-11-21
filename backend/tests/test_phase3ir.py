@@ -196,3 +196,49 @@ def test_process_cache_records_a_result_too_large_to_keep(monkeypatch):  # REQ-4
     monkeypatch.setattr(ttlcache, "MAX_BYTES", 4000)
     ttlcache.put("rep:huge-report:k", ["x" * 100] * 50, ttl=5)
     assert "rep:huge-report" in cache.TOO_LARGE and ttlcache.get("rep:huge-report:k") is None
+
+
+def test_as_of_share_state_counts_a_reversed_other_charge_receipt(monkeypatch):  # 3IR gate: preview tie-out
+    import uuid
+
+    from motor.motor_asyncio import AsyncIOMotorClient
+
+    import db as dbmod
+    from services import definitions as D
+
+    bid = f"t3ir-{uuid.uuid4()}"
+    z = {k: 0 for k in D._LINEAR}
+    rows = [
+        {
+            **z,
+            "seq": 1,
+            "type": "OTHER_CHARGE_DEMAND",
+            "udhar_paise": 500,
+            "jama_paise": 0,
+            "other_charges_due_paise": 500,
+        },
+        {
+            **z,
+            "seq": 2,
+            "type": "OTHER_CHARGE_PAYMENT",
+            "udhar_paise": 0,
+            "jama_paise": 200,
+            "other_charges_due_paise": 300,
+        },
+        {**z, "seq": 3, "type": "REVERSAL", "udhar_paise": 0, "jama_paise": -200, "other_charges_due_paise": 500},
+        {**z, "seq": 4, "type": "REVERSAL", "udhar_paise": 0, "jama_paise": -100, "other_charges_due_paise": 500},
+    ]
+
+    async def go():
+        d = AsyncIOMotorClient(os.environ["MONGO_URL"])[os.environ.get("KKT_TEST_DB", "kkt_test")]
+        monkeypatch.setattr(dbmod, "db", d)
+        await d.ledger_entries.insert_many(
+            [{**r, "id": f"{bid}-{r['seq']}", "amount_paise": 0, "booking_id": bid, "date": "2026-01-05"} for r in rows]
+        )
+        try:
+            return (await D.shares_as_of([bid], __import__("datetime").date(2026, 1, 10)))[bid]
+        finally:
+            await d.ledger_entries.delete_many({"booking_id": bid})
+
+    s = _run(go())
+    assert s["other_charges_due_paise"] == 500 and s["outstanding_paise"] == 500 and s["advance_paise"] == 0
