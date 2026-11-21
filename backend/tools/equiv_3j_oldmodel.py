@@ -23,8 +23,20 @@ DROP = {"generated_at", "stamp", "took_ms", "request_id", "hours_left", "compute
 DROP |= {"greeting_date", "updated_at", "card"}
 
 
+def _freeze_clock():
+    """Both sides read the same "now" (follow-up overdue, ageing hours…), so only code differences can show."""
+    from datetime import UTC, datetime
+
+    from services import clock
+
+    fixed = datetime.fromisoformat(os.environ.get("EQUIV_NOW", "2026-11-21T10:30:00+00:00"))
+    clock.now = lambda tz=UTC: fixed.astimezone(tz) if tz is not None else fixed.replace(tzinfo=None)
+
+
 async def dump(dbname: str, path: str):
     sys.path.insert(0, os.getcwd())
+    os.environ["DB_NAME"] = dbname
+    _freeze_clock()
     from tools.equiv_3i import dump as d3i
 
     await d3i(dbname, path + ".reports")
