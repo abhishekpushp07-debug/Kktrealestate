@@ -318,10 +318,28 @@ async def startup_tasks():
     except Exception:
         logging.getLogger(__name__).debug("handled error", exc_info=True)
         leader = False
+    # 3J deploy check: a follower waits for THIS build's start-up to finish; if the holder dies first (stale lease from a
+    # killed pod / crash loop), it takes the lease and runs the steps itself — every step is idempotent.
+    for _ in range(90):
+        if leader:
+            break
+        if await db.locks.find_one({"name": "startup_done", "build": BUILD_SHA}, {"_id": 1}):
+            await _warm_reports()
+            STARTUP.update(phase="follower", done=True, finished_at=STARTUP["started_at"])
+            logger.info("[startup] start-up for build %s ran on another replica; skipping migrations here", BUILD_SHA)
+            return
+        STARTUP.update(phase="waiting_for_leader")
+        await asyncio.sleep(10)
+        try:
+            leader, _ = await try_acquire("startup")
+        except Exception:
+            logging.getLogger(__name__).debug("handled error", exc_info=True)
     if not leader:
         await _warm_reports()
         STARTUP.update(phase="follower", done=True, finished_at=STARTUP["started_at"])
-        logger.info("[startup] another replica holds the startup lease; skipping migrations here")
+        logger.warning(
+            "[startup] no start-up finished for build %s within 15 min; serving without running it", BUILD_SHA
+        )
         return
     steps = [
         ("seed_if_empty", seed_if_empty),
@@ -368,6 +386,9 @@ async def startup_tasks():
         await __import__("services.member_no", fromlist=["x"]).record_check()
     except Exception:  # noqa: BLE001
         logger.exception("member number check failed")
+    await db.locks.update_one(
+        {"name": "startup_done"}, {"$set": {"build": BUILD_SHA, "at": datetime.now(UTC).isoformat()}}, upsert=True
+    )
     await _warm_reports()
     STARTUP.update(
         phase="done", done=True, finished_at=__import__("datetime").datetime.now(__import__("datetime").UTC).isoformat()

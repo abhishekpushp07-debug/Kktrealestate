@@ -75,10 +75,17 @@ def test_cheque_pending_clear_then_reverse(admin_headers, work_booking):
 
 
 def test_block_percent_matches_completed_stage_weights(admin_headers):
+    import time
+
     for blk in requests.get(f"{API}/blocks?page_size=20", headers=admin_headers).json()["items"]:
-        ms = requests.get(f"{API}/blocks/{blk['id']}/milestones", headers=admin_headers).json()
-        done = [m for m in ms["milestones"] if m["status"] == "Completed"]
-        pct = max((m["cumulative_percent"] for m in done), default=0)
+        for _ in range(5):  # a parallel stage complete / undo may land between the two reads — read the pair again
+            ms = requests.get(f"{API}/blocks/{blk['id']}/milestones", headers=admin_headers).json()
+            blk = requests.get(f"{API}/blocks/{blk['id']}", headers=admin_headers).json()
+            done = [m for m in ms["milestones"] if m["status"] == "Completed"]
+            pct = max((m["cumulative_percent"] for m in done), default=0)
+            if round(pct) == round(blk["construction_percent"]) == ms["construction_percent"]:
+                break
+            time.sleep(1)
         assert round(pct) == round(blk["construction_percent"]) == ms["construction_percent"], (
             blk["code"],
             pct,

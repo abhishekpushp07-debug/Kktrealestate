@@ -120,7 +120,6 @@ def test_cancel_booking_flow(H):
     flats = requests.get(
         f"{BASE}/api/flats?project_id={sgh['id']}&status=Available&page_size=200", headers=H, timeout=30
     ).json()["items"]
-    flat = claim_flat(flats, lambda f: f.get("bookable") is not False)
     tag = uuid.uuid4().hex[:6]
     cid = requests.post(
         f"{BASE}/api/customers",
@@ -128,24 +127,28 @@ def test_cancel_booking_flow(H):
         headers={**H, "Idempotency-Key": str(uuid.uuid4())},
         timeout=30,
     ).json()["id"]
-    plans = requests.get(
-        f"{BASE}/api/projects/{sgh['id']}/blocks/{flat['block_id']}/payment-plans", headers=H, timeout=30
-    ).json()["items"]
-    made = requests.post(
-        f"{BASE}/api/bookings",
-        json={
-            "flat_id": flat["id"],
-            "customer_id": cid,
-            "booking_date": date.today().isoformat(),
-            "agreement_value": 2500000,
-            "cash_agreed": 500000,
-            "account_agreed": 2000000,
-            "discount_reason": "QA test price",  # REQ-236 (3E): agreed below list needs a reason
-            "payment_plan_id": plans[0]["id"] if plans else None,
-        },
-        headers={**H, "Idempotency-Key": str(uuid.uuid4())},
-        timeout=60,
-    )
+    for _ in range(6):  # 3J: a flat whose Flat cost was set by a parallel test is priced by card only — take another
+        flat = claim_flat(flats, lambda f: f.get("bookable") is not False)
+        plans = requests.get(
+            f"{BASE}/api/projects/{sgh['id']}/blocks/{flat['block_id']}/payment-plans", headers=H, timeout=30
+        ).json()["items"]
+        made = requests.post(
+            f"{BASE}/api/bookings",
+            json={
+                "flat_id": flat["id"],
+                "customer_id": cid,
+                "booking_date": date.today().isoformat(),
+                "agreement_value": 2500000,
+                "cash_agreed": 500000,
+                "account_agreed": 2000000,
+                "discount_reason": "QA test price",  # REQ-236 (3E): agreed below list needs a reason
+                "payment_plan_id": plans[0]["id"] if plans else None,
+            },
+            headers={**H, "Idempotency-Key": str(uuid.uuid4())},
+            timeout=60,
+        )
+        if made.status_code != 422 or made.json().get("code") != "PRICE_REQUIRED":
+            break
     assert made.status_code == 201, made.text
     b = requests.get(f"{BASE}/api/bookings/{made.json()['id']}", headers=H, timeout=20).json()
     assert b["status"] == "Active"

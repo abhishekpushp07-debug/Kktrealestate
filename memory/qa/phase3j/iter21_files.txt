@@ -20,6 +20,7 @@ tests/test_phase3g_integrity.py
 tests/test_phase3h_reports.py
 tests/test_phase3i_fast.py
 tests/test_phase3i_kept_ready.py
+tests/test_phase3i_leader_fence.py
 tests/test_phase3i_money_snapshot.py
 tests/test_phase3i_txn_runner.py
 tests/test_phase3j_api.py
@@ -56,6 +57,7 @@ tests/test_rbac_granular.py
 tests/test_receipt_split.py
 tests/test_refund_other_law.py
 tests/test_rupees_only.py
+tests/test_startup_migrations.py
 tests/test_startup_s1_s3_idempotent.py
 tests/test_story_behaviours.py
 tests/test_story_headline.py
