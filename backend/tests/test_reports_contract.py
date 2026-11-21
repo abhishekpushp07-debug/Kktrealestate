@@ -43,3 +43,21 @@ def test_upcoming_dues_days_selector_and_total(admin_headers):
         assert d["total_paise"] == sum(x["total_paise"] for x in d["items"])  # page shows Σ rows
         totals[days] = len(d["items"])
     assert totals[30] <= totals[90] <= totals[365]
+
+
+def test_report_sort_is_repeatable_on_ties():
+    """3J (root): the same data always gives the same rows — the last tie-breaker is a row identity, not storage order."""
+    import random
+
+    from reports_v3.engine import sort_rows
+
+    rows = [{"booking_number": f"BK-{i:04d}", "price": i % 3} for i in range(60)]
+    want = sort_rows(list(rows), "price", True)
+    for seed in range(5):
+        shuffled = list(rows)
+        random.Random(seed).shuffle(shuffled)
+        assert sort_rows(shuffled, "price", True) == want
+        assert sort_rows(shuffled, "price", False, "booking_number") == sort_rows(
+            list(rows), "price", False, "booking_number"
+        )
+    assert [r["booking_number"] for r in want[:3]] == ["BK-0059", "BK-0056", "BK-0053"]

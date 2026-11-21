@@ -154,11 +154,42 @@ def totals(spec: dict, rows: list[dict]) -> dict:
     return t | spec["derived"](t, rows) if spec.get("derived") else t
 
 
+_IDENTITY = (
+    "booking_number",
+    "demand_number",
+    "receipt_number",
+    "payment_number",
+    "lead_number",
+    "visit_number",
+    "ticket_number",
+    "flat_code",
+    "id",
+    "booking_id",
+    "payment_id",
+    "demand_id",
+    "lead_id",
+    "flat_id",
+    "customer_id",
+)
+
+
+def _identity(rows: list[dict]):
+    """Owner reports must be repeatable: the last tie-breaker is a row identity (number / code / id), never storage order."""
+    keys = [k for k in _IDENTITY if rows and k in rows[0]]
+    if keys:
+        return lambda r: tuple(_natural(str(r.get(k) or "")) for k in keys[:3])
+    import json
+
+    return lambda r: json.dumps(r, sort_keys=True, default=str)
+
+
 def sort_rows(rows: list[dict], key: str | None, desc: bool, then: str | None = None) -> list[dict]:
     if not key:
         return rows
     if then:
         rows = sort_rows(rows, then, desc)
+    else:
+        rows = sorted(rows, key=_identity(rows), reverse=desc)
     blank = [r for r in rows if r.get(key) in (None, "")]
     full = [r for r in rows if r.get(key) not in (None, "")]
     return sorted(full, key=lambda r: _natural(r[key]) if isinstance(r[key], str) else r[key], reverse=desc) + blank

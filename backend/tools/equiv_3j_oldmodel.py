@@ -40,6 +40,18 @@ async def dump(dbname: str, path: str):
     ids = await db.bookings.distinct("id", {"company_id": u["company_id"]})
     out = json.load(open(path + ".reports"))
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://p", timeout=300) as c:
+        for k, v in list(
+            out.items()
+        ):  # capped reports (500 rows a page): read every page, so ties cannot pick the rows
+            body = v[1] if isinstance(v, list) and len(v) > 1 and isinstance(v[1], dict) else {}
+            if isinstance(body.get("rows"), list) and (body.get("count") or 0) > len(body["rows"]):
+                key, q = k.split("?", 1)
+                q = json.loads(q)
+                rows = []
+                for pg in range(1, body["count"] // 500 + 2):
+                    r = await c.get(f"/api/reports/v3/{key}", headers=h, params=q | {"page_size": 500, "page": pg})
+                    rows += r.json().get("rows") or []
+                body["rows"] = rows
         for bid in sorted(ids):
             for p in (f"/api/bookings/{bid}", f"/api/bookings/{bid}/ledger"):
                 r = await c.get(p, headers=h)
