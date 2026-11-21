@@ -3,6 +3,7 @@
 import os
 import uuid
 
+import pytest
 import requests
 
 from tests.conftest import BASE as ROOT
@@ -70,6 +71,7 @@ def test_tower_create_without_project_version_and_cosmetic_patch_without_version
     assert (flats.get("total") or len(flats["items"])) == 4
 
 
+@pytest.mark.load_sensitive  # two renders must see one state: no writes from the other worker in between
 def test_statement_pdf_two_sided():
     from io import BytesIO
 
@@ -95,6 +97,7 @@ def test_statement_pdf_two_sided():
     assert r.content == r2.content  # deterministic bytes
 
 
+@pytest.mark.load_sensitive  # two renders must see one state: no writes from the other worker in between
 def test_allotment_pdf_two_sided_position():
     from io import BytesIO
 
