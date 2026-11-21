@@ -335,7 +335,9 @@ def _v2_body(self, url, kwargs):
     p5 = round(float(body.get("cash_agreed") or 0))
     if p5 >= agr:  # v2: Account must be > ₹0 — keep a ₹100 Account share
         p5 = agr - 100
-    price = {"discount_mode": "total", "discount_total": max(0, total - agr), "p5": p5}
+    # a legacy body is "at list price" unless it names a discount reason (an already-costed flat may total more)
+    disc = max(0, total - agr) if body.get("discount_reason") else 0
+    price = {"discount_mode": "total", "discount_total": disc, "p5": p5}
     if body.get("agreement_gst_percent") is not None:
         price["gst_account_percent"] = body["agreement_gst_percent"]
     new = {

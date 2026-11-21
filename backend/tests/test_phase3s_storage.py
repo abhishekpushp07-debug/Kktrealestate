@@ -86,6 +86,7 @@ def test_every_upload_is_in_the_ledger_and_identical_content_is_stored_once(admi
     assert len(keys) == 1, keys
     rows = list(DB.storage_ledger.find({"sha256": a["sha256"], "purpose": {"$ne": "upload-part"}}))
     assert len(rows) == 1 and rows[0]["purpose"] == "upload" and rows[0]["real"] is False
+    assert rows[0]["store"] == "test" and rows[0]["by"] not in (None, "system")
     assert DB.storage_ledger.count_documents({"purpose": "upload-part"}) > 0  # resumable parts are recorded too
 
 
@@ -143,3 +144,20 @@ def test_offsite_policy(monkeypatch):
     assert BK.next_offsite({"copied_at": "2026-01-01T00:00:00+00:00"}).startswith("2026-01-08")
     monkeypatch.setenv("OFFSITE_BACKUP_SCHEDULE", "manual")
     assert BK.next_offsite(None) is None
+
+
+def test_no_write_path_bypasses_the_storage_module():
+    """Q-74: every object write goes through storage.py (so it is in the ledger): no other module talks to the store."""
+    import pathlib
+    import re
+
+    root = pathlib.Path(__file__).resolve().parent.parent
+    bad = []
+    for f in root.rglob("*.py"):
+        rel = f.relative_to(root).as_posix()
+        if rel.startswith(("tests/", "e1_tests/")) or rel in ("storage.py", "tools/fake_storage.py"):
+            continue
+        txt = f.read_text(errors="ignore")
+        if re.search(r"objstore|storage/objects", txt):
+            bad.append(rel)
+    assert bad == [], bad

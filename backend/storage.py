@@ -1,4 +1,5 @@
 import asyncio
+import contextvars
 import hashlib
 import logging
 import os
@@ -62,6 +63,7 @@ def purpose_of(path: str) -> str:
 
 
 _sync = {"db": None, "usage": (0.0, 0)}
+WHO = contextvars.ContextVar("storage_who", default=None)  # set per request by deps.get_current_user (ledger "by")
 
 
 def _db():
@@ -105,6 +107,8 @@ def _ledger(path: str, size: int, content_type: str, sha256: str | None):
                 "content_type": content_type,
                 "sha256": sha256,
                 "real": is_real(),
+                "store": "real" if is_real() else "test",  # fake-server writes are the suite's / QA tools' own
+                "by": WHO.get() or "system",
                 "created_at": datetime.now(UTC).isoformat(),
             }
         )
