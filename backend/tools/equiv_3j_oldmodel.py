@@ -89,6 +89,24 @@ def diff(a: str, b: str):
     A = {k: _norm(v, p5) for k, v in json.load(open(a)).items()}
     B = {k: _norm(v, p5) for k, v in json.load(open(b)).items()}  # labels-only: stored "Cash" values also read as P5
     bad = [k for k in sorted(set(A) | set(B)) if A.get(k) != B.get(k)]
+    import collections
+
+    summary = collections.Counter()
+    for k in bad:
+        x, y = A.get(k), B.get(k)
+        f = (
+            sorted(set(x[1]) ^ set(y[1]) | {i for i in set(x[1]) & set(y[1]) if x[1][i] != y[1][i]})
+            if x and y and isinstance(x[1], dict) and isinstance(y[1], dict)
+            else ["?"]
+        )
+        summary[(k.split("?")[0], ",".join(f))] += 1
+    for (rk, f), n in sorted(summary.items()):
+        print(f"SUMMARY {rk} fields=[{f}] × {n}")
+    print(
+        "FIGURES (rows / totals / figures) differ in",
+        sum(n for (rk, f), n in summary.items() if set(f.split(",")) - {"cols", "meta"}),
+        "requests",
+    )
     for k in bad[:25]:
         x, y = A.get(k), B.get(k)
         f = (
