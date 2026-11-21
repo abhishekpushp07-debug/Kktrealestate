@@ -11,7 +11,7 @@ from tests.flat_claims import claim_flat  # noqa: E402
 
 
 def _flat(h):
-    rows = requests.get(f"{BASE}/api/flats", params={"page_size": 50, "status": "Available"}, headers=h).json()["items"]
+    rows = requests.get(f"{BASE}/api/flats", params={"page_size": 200, "status": "Available"}, headers=h).json()["items"]
     return claim_flat(  # 3I: claimed — never a flat another test is booking (or an Own-* tower's)
         rows,
         ok=lambda f: (
