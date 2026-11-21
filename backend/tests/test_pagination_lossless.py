@@ -75,6 +75,7 @@ def company_id(Hd):
     return requests.get(f"{BASE}/auth/me", headers=Hd, timeout=30).json()["company_id"]
 
 
+@pytest.mark.load_sensitive  # 3J: compares the walk with the DB set; a customer / booking created by a parallel worker mid-walk breaks it
 @pytest.mark.parametrize("path,coll,extra,flt", ENDPOINTS, ids=[e[0] for e in ENDPOINTS])
 @pytest.mark.parametrize("limit", SIZES)
 def test_cursor_walk_is_lossless(Hd, company_id, path, coll, extra, flt, limit):

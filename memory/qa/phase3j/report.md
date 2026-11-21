@@ -97,3 +97,41 @@ The old-model copies are kept in `/app/backups_oldmodel/kkt_{volume,medium}-oldm
 - **Stage complete, per-demand work (root, scheduled after deploy):** batch the per-demand audit rows, customer notices and the ledger rebuild for a whole tower, so a 46-booking stage gets back under the old flat 600 ms.
 - **Create booking Plan ≤ 230 ms:** `bk_dues` (raising catch-up demands on blocks with stages already complete) is the biggest span: p50 74 ms, p95 140 ms. Number and insert those demands in one batch, as the stage path does.
 - **REQ-111 tail:** bulk letter generation for many bookings in one request can still queue more than 5 s of aggregate snapshots. Money figures are exact from the commit; only the wider figures show as pending.
+
+## 9. Tester iteration 21 fixes (2e1539b, 60dde84)
+1. **P5-mode receipts settle only P5 bills (HIGH).**
+   - The payment method alone decides the share: P5 mode → P5 share, any other method → Account.
+   - Auto allocation for a P5-mode receipt never offers Account bills or GST / other-charge lines; any excess is a P5 advance.
+   - Manual allocation is refused with a clear message: a P5 receipt against GST / charges gives `P5_NOT_FOR_ACCOUNT`, and a category that conflicts with the method gives `SHARE_MISMATCH`. A missing category is filled from the method.
+   - New tie-out law: Σ P5-mode receipts allocated to Account / GST lines = 0. It holds on preview.
+   - Repair: `tools/repair_p5_receipts.py` (dry run by default, idempotent, writes a `payment.reallocate` audit entry, refreshes Trends). It moved 7 tester / story receipts on preview and the story receipts on medium; volume had 0.
+   - Reversal, refund, transfer and forfeit only replay existing allocations. The ledger counts each share separately, so nothing crosses shares.
+2. **No pre-GST total called "agreement" (HIGH).**
+   - Every visible "Agreement value" / "Agreement" for the pre-GST total is now **Total (before GST)**: reports, bookings provider sentences, cost sheet, allotment and statement PDFs, documents, reports_i, definitions, cancellation wording, the Booking wizard summary (v2), MoneyStrip, Customer 360, Project workspace and the Breakdown card.
+   - The bookings list card drops the figure; the three totals are already shown there.
+   - "Agreement" now only means Total agreement value. The old-model wizard input keeps its old meaning (REQ-419).
+3. **Price list & unsold stock on v2 (MEDIUM):**
+   - New columns: Flat value, Parking, Maintenance, Other costs, Total (before GST) and Cost (Set / Not set), on screen and in CSV / Excel.
+   - A "Cost not set: N" line links to the filtered list, and the formula shows the same count.
+4. **Start fresh UI (MEDIUM):**
+   - Under Admin → Advanced, Super Admin only.
+   - It shows the counts that would be removed and the automatic-backup note.
+   - Start fresh stays disabled until "DELETE ALL BOOKINGS" is typed exactly and a reason is given; the result is shown afterwards.
+5. **Masters GST preset ON:** carries 18% into the price card (`gst_maintenance.on` with `percent` 18), checked by test.
+- **Tests:**
+  - `tests/test_phase3j_iter21.py` (7 tests). Before the fixes 5 failed; the other 2 fail on the pre-fix frontend source. After the fixes all pass.
+  - Updated tests: 3F column order, k_p0 cheque headroom (cheques are Account share), and two parallel-race fixes (11f skips a flat costed by a parallel test; block % reads the pair again).
+- **Affected files (65), both modes, on 60dde84:**
+  - Standalone: 591 passed, 3 skipped, 0 failed.
+  - Replica set: 589 passed, 4 skipped, 1 failed. The failure was a cursor-walk race with a parallel worker (`test_cursor_walk_is_lossless[20-/customers]`). It is now marked `load_sensitive`, like its bookings twin.
+  - Re-run of the 3 touched files (pagination, 11f, story behaviours): 87 passed in each mode.
+- **Preview tie-out:** exit 0, 517 PASS (`tieout_preview_iter21.log`).
+- **Served bundle:** `yarn preview:build` + `check_served_bundle.sh` OK.
+
+## 10. Deployment readiness (2026-11-21)
+- **Static deployment check:** PASS. Build compiles. Env vars are read from env only (MONGO_URL, DB_NAME, REACT_APP_BACKEND_URL, secrets). CORS comes from CORS_ORIGINS. No hard-coded preview URLs. Supervisor config is valid, and no destructive start-up step exists.
+- **Start-up on a copy with old-model bookings** (`deploycheck.sh`, `deploycheck.log`): the restored old-model kkt_volume copy has 1,500 bookings, all old model.
+  - Boot 1 (leader) and boot 2: money fingerprint unchanged (md5 over every booking's money fields + every receipt's allocations). Indexes 373 → 373, migrations 17 → 17. Migrations are idempotent.
+  - Boot 3, after every secondary index was dropped (97 left): start-up recreated them, 353 indexes. A fresh empty database gets 351. The rest live in collections the app creates on first use (messages, reminders, audit archive, monthly buckets — each made by its service), plus an old `flat_id_1` replaced by the partial unique indexes.
+- **Found and fixed (60dde84):** a pod that started while a killed pod's start-up lease was still live used to skip the start-up steps for good. It now waits for this build's start-up to finish, or takes over the lease after it expires and runs the steps itself (all idempotent).
+- **Harmless log line:** "error reading bcrypt version", a passlib/bcrypt version note.

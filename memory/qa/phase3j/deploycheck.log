@@ -1,0 +1,12 @@
+restored: {"bookings": 1500, "old_model": 1500, "money_md5": "42487d1419179ae39706bdce1dd2afd5", "payments": 19508, "ledger_rows": 24965, "indexes": 373, "migrations": 17}
+boot 1 health_ok=1 after 12s: {"status":"ok","db":"ok","db_ping_ms":0.77,"service":"kkt-erp","version":"11.0.0","build":"2e1539b","uptime_s":14,"startup":{"phase":"done","done":true,"started_at":"2026-11-21T19:07:22.560767+00:00"},"transaction_mode":"ordered-writes+compensation","transactions_supported":false,"db_pool":{"max":40
+after boot 1: {"bookings": 1500, "old_model": 1500, "money_md5": "42487d1419179ae39706bdce1dd2afd5", "payments": 19508, "ledger_rows": 24965, "indexes": 373, "migrations": 17}
+boot 1 error lines: 3
+boot 2 health_ok=1 after 5s: {"status":"ok","db":"ok","db_ping_ms":0.74,"service":"kkt-erp","version":"11.0.0","build":"2e1539b","uptime_s":7,"startup":{"phase":"follower","done":true,"started_at":"2026-11-21T19:07:38.469786+00:00"},"transaction_mode":"ordered-writes+compensation","transactions_supported":false,"db_pool":{"max"
+after boot 2: {"bookings": 1500, "old_model": 1500, "money_md5": "42487d1419179ae39706bdce1dd2afd5", "payments": 19508, "ledger_rows": 24965, "indexes": 373, "migrations": 17}
+boot 2 error lines: 3
+indexes dropped: {"bookings": 1500, "old_model": 1500, "money_md5": "42487d1419179ae39706bdce1dd2afd5", "payments": 19508, "ledger_rows": 24965, "indexes": 97, "migrations": 17}
+boot 3 health_ok=1 after 5s: {"status":"ok","db":"ok","db_ping_ms":0.66,"service":"kkt-erp","version":"11.0.0","build":"2e1539b","uptime_s":14,"startup":{"phase":"follower","done":true,"started_at":"2026-11-21T19:07:55.378029+00:00"},"transaction_mode":"ordered-writes+compensation","transactions_supported":false,"db_pool":{"max
+after boot 3: {"bookings": 1500, "old_model": 1500, "money_md5": "42487d1419179ae39706bdce1dd2afd5", "payments": 19508, "ledger_rows": 24965, "indexes": 353, "migrations": 17}
+boot 3 error lines: 3
+DONE
