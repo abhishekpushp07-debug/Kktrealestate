@@ -83,6 +83,8 @@ def _norm(o, p5):
             out[k] = _norm(v, p5)
         if isinstance(out.get("rows"), list):
             out["rows"] = sorted(out["rows"], key=lambda x: json.dumps(x, sort_keys=True, default=str))
+        if isinstance(out.get("payments"), list):  # same-time receipts: the old code had no tie-breaker
+            out["payments"] = sorted(out["payments"], key=lambda x: json.dumps(x, sort_keys=True, default=str))
         if isinstance(out.get("items"), list):
             out["items"] = sorted(out["items"], key=lambda x: json.dumps(x, sort_keys=True, default=str))
         return out

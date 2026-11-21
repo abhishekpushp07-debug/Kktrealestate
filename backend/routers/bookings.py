@@ -737,8 +737,12 @@ async def get_booking(booking_id: str, user: dict = Depends(require("sales.booki
             {"id": {"$in": b.get("parking_slot_ids") or []}},
             {"_id": 0, "id": 1, "number": 1, "type": 1, "level": 1, "status": 1},
         ).to_list(20),
-        db.demands.find({"booking_id": booking_id}, {"_id": 0}).sort("posted_at", 1).to_list(100),
-        db.payments.find({"booking_id": booking_id}, {"_id": 0}).sort("posted_at", 1).to_list(500),
+        db.demands.find({"booking_id": booking_id}, {"_id": 0})
+        .sort([("posted_at", 1), ("demand_number", 1)])
+        .to_list(100),
+        db.payments.find({"booking_id": booking_id}, {"_id": 0})
+        .sort([("posted_at", 1), ("receipt_number", 1), ("id", 1)])  # repeatable order on equal times
+        .to_list(500),
         db.blocks.find_one({"id": b["block_id"]}, {"_id": 0, "milestones": 1, "construction_percent": 1}),
     )
     for d in b["demands"]:
