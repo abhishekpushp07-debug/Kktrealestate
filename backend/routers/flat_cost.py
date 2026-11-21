@@ -144,7 +144,15 @@ async def list_costs(
     for s in slots:
         if s.get("flat_id"):
             by_flat.setdefault(s["flat_id"], []).append(s)
-    rows = [{**_view(f, setup), "parking_slots": by_flat.get(f["id"], [])} for f in flats]
+    bn = {b["id"]: b["name"] async for b in db.blocks.find({"project_id": project_id}, {"_id": 0, "id": 1, "name": 1})}
+    rows = [
+        {
+            **_view(f, setup),
+            "block_name": f.get("block_name") or bn.get(f["block_id"]),
+            "parking_slots": by_flat.get(f["id"], []),
+        }
+        for f in flats
+    ]
     return {
         "items": rows,
         "free_parking": [s for s in slots if not s.get("flat_id") and s["status"] == "Available"],
@@ -159,7 +167,8 @@ async def get_cost(flat_id: str, user: dict = Depends(require_any("masters.flat.
     slots = await db.parking_slots.find(
         {"flat_id": flat_id, "is_active": True}, {"_id": 0, "id": 1, "number": 1, "type": 1, "status": 1}
     ).to_list(50)
-    return {**_view(flat, await _setup(flat)), "parking_slots": slots}
+    blk = await db.blocks.find_one({"id": flat["block_id"]}, {"_id": 0, "name": 1})
+    return {**_view(flat, await _setup(flat)), "block_name": (blk or {}).get("name"), "parking_slots": slots}
 
 
 @router.put("/{flat_id}")

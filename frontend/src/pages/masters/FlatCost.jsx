@@ -27,9 +27,9 @@ function Filters({ projectId, setProjectId, blockId, setBlockId, floor, setFloor
     [projectId],
   );
   return (
-    <div className="flex flex-wrap gap-2" data-testid="fc-filters">
+    <div className="grid max-w-3xl grid-cols-[1fr_1fr_120px] gap-2" data-testid="fc-filters">
       <select
-        className="input !h-9 w-56"
+        className="input !h-9"
         value={projectId || ""}
         onChange={(e) => {
           setProjectId(e.target.value);
@@ -45,7 +45,7 @@ function Filters({ projectId, setProjectId, blockId, setBlockId, floor, setFloor
         ))}
       </select>
       <select
-        className="input !h-9 w-44"
+        className="input !h-9"
         value={blockId}
         onChange={(e) => setBlockId(e.target.value)}
         data-testid="fc-tower"
@@ -174,7 +174,7 @@ function ParkingTab({ data, reload, canEdit }) {
           ))}
         </tbody>
       </table>
-      <Card className="!p-4" data-testid="fc-free-parking">
+      <Card className="!p-4" testId="fc-free-parking">
         <p className="label">Free parking ({(data?.free_parking || []).length})</p>
         <div className="mt-2 flex flex-wrap gap-1">
           {(data?.free_parking || []).map((s) => (
@@ -352,7 +352,7 @@ function CostEditor({ flat, chargeTypes, canEdit, onSaved }) {
           )}
         </div>
       </div>
-      <Card className="h-fit !p-4" data-testid="fc-summary">
+      <Card className="h-fit !p-4" testId="fc-summary">
         {[
           ["Flat", t.flat],
           ["Parking", t.parking],
@@ -462,7 +462,7 @@ export default function FlatCost() {
         <ParkingTab data={data} reload={reload} canEdit={canEdit} />
       ) : (
         <div className="grid gap-6 lg:grid-cols-[240px_minmax(0,1fr)]">
-          <Card className="max-h-[70vh] overflow-y-auto !p-3" data-testid="fc-flat-list">
+          <Card className="max-h-[70vh] overflow-y-auto !p-3" testId="fc-flat-list">
             <p className="label mb-2" data-testid="fc-cost-not-set">
               Cost not set: {data?.cost_not_set ?? "—"}
             </p>
