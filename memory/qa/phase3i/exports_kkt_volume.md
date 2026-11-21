@@ -18,7 +18,7 @@
 | day-book | 200 · 16 KB | 200 · 100 KB | 0 |
 | bank-receipts | 200 · 5 KB | 200 · 66 KB | 0 |
 | cheques | 200 · 201 KB | 200 · 645 KB | 0 |
-| bills-vs-collection | 200 · 11 KB | 200 · 83 KB | 0 |
+| bills-vs-collection | 200 · 11 KB | 200 · 82 KB | 0 |
 | outstanding | 200 · 91 KB | 200 · 365 KB | 0 |
 | cash-vs-account | 200 · 98 KB | 200 · 370 KB | 0 |
 | other-charges | 200 · 64 KB | 200 · 272 KB | 0 |

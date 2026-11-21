@@ -1,4 +1,4 @@
-COMMIT 7431fe8:89c447b files: tests/test_notify_retract_soft.py tests/test_oc_parts_ageing.py tests/test_one_outstanding.py tests/test_openapi_snapshot.py tests/test_ops.py tests/test_owner_bootstrap.py tests/test_pagination_lossless.py
+COMMIT f9f77cd:8bd4da2 files: tests/test_notify_retract_soft.py tests/test_oc_parts_ageing.py tests/test_one_outstanding.py tests/test_openapi_snapshot.py tests/test_ops.py tests/test_owner_bootstrap.py tests/test_pagination_lossless.py
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
@@ -10,8 +10,8 @@ created: 2/2 workers
 
 scheduling tests via LoadScopeScheduling
 
-tests/test_pagination_lossless.py::test_cursor_walk_is_lossless[1-/bookings] 
 tests/test_oc_parts_ageing.py::test_days_to_pay_is_the_instalment_rule 
+tests/test_pagination_lossless.py::test_cursor_walk_is_lossless[1-/bookings] 
 [gw1] [  0%] PASSED tests/test_oc_parts_ageing.py::test_days_to_pay_is_the_instalment_rule 
 tests/test_oc_parts_ageing.py::test_each_part_ages_from_its_own_due_date_late_booking_back_billed 
 [gw1] [  1%] PASSED tests/test_oc_parts_ageing.py::test_each_part_ages_from_its_own_due_date_late_booking_back_billed 
@@ -219,5 +219,5 @@ tests/test_oc_parts_ageing.py::test_back_billed_stage_part_keeps_its_bill_day_ap
     import multipart
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================= 101 passed, 1 warning in 41.59s ========================
-======================= 101 passed, 1 warning in 41.59s ========================
+======================= 101 passed, 1 warning in 50.22s ========================
+======================= 101 passed, 1 warning in 50.22s ========================

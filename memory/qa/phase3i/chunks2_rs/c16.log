@@ -1,4 +1,4 @@
-COMMIT 1ac6ac2:d715f86 files: tests/test_received_bridge.py tests/test_refresh_frozen_clock.py tests/test_refresh_keeps_setup.py tests/test_refund_other_law.py tests/test_reports_contract.py tests/test_reseed_counters.py tests/test_roznamcha_cash_out.py
+COMMIT 0e52f3c:bfa00b9 files: tests/test_receipt_split.py tests/test_received_bridge.py tests/test_refresh_frozen_clock.py tests/test_refresh_keeps_setup.py tests/test_refund_other_law.py tests/test_reports_contract.py tests/test_reseed_counters.py
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
@@ -6,32 +6,36 @@ configfile: pytest.ini
 plugins: anyio-4.15.1, asyncio-1.4.0, xdist-3.8.0, platformdirs-4.13.5, locust-2.47.0
 asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
 created: 2/2 workers
-2 workers [10 items]
+2 workers [12 items]
 
 scheduling tests via LoadScopeScheduling
 
-tests/test_reports_contract.py::test_upcoming_dues_has_an_adapter 
 tests/test_received_bridge.py::test_cheque_dated_30_mar_cleared_2_apr_counts_in_the_new_year_by_clearance 
-[gw1] [ 10%] PASSED tests/test_reports_contract.py::test_upcoming_dues_has_an_adapter 
-[gw0] [ 20%] PASSED tests/test_received_bridge.py::test_cheque_dated_30_mar_cleared_2_apr_counts_in_the_new_year_by_clearance 
-tests/test_reports_contract.py::test_every_report_returns_what_the_page_reads 
+tests/test_receipt_split.py::test_receipt_parts_explodes_allocations_and_keeps_whole_receipts 
+[gw1] [  8%] PASSED tests/test_received_bridge.py::test_cheque_dated_30_mar_cleared_2_apr_counts_in_the_new_year_by_clearance 
+[gw0] [ 16%] PASSED tests/test_receipt_split.py::test_receipt_parts_explodes_allocations_and_keeps_whole_receipts 
 tests/test_received_bridge.py::test_same_cheque_in_the_old_year_is_dated_in_cleared_after 
-[gw0] [ 30%] PASSED tests/test_received_bridge.py::test_same_cheque_in_the_old_year_is_dated_in_cleared_after 
+tests/test_receipt_split.py::test_home_month_split_equals_sum_of_allocation_parts 
+[gw1] [ 25%] PASSED tests/test_received_bridge.py::test_same_cheque_in_the_old_year_is_dated_in_cleared_after 
 tests/test_received_bridge.py::test_not_live_booking_reversal_and_refund_terms 
-[gw0] [ 40%] PASSED tests/test_received_bridge.py::test_not_live_booking_reversal_and_refund_terms 
-tests/test_roznamcha_cash_out.py::test_cash_refund_shows_as_row_and_in_cash_paid_out 
-[gw1] [ 50%] PASSED tests/test_reports_contract.py::test_every_report_returns_what_the_page_reads 
+[gw1] [ 33%] PASSED tests/test_received_bridge.py::test_not_live_booking_reversal_and_refund_terms 
+tests/test_reports_contract.py::test_upcoming_dues_has_an_adapter 
+[gw1] [ 41%] PASSED tests/test_reports_contract.py::test_upcoming_dues_has_an_adapter 
+tests/test_reports_contract.py::test_every_report_returns_what_the_page_reads 
+[gw0] [ 50%] PASSED tests/test_receipt_split.py::test_home_month_split_equals_sum_of_allocation_parts 
+tests/test_receipt_split.py::test_paid_parts_backfill_is_idempotent 
+[gw1] [ 58%] PASSED tests/test_reports_contract.py::test_every_report_returns_what_the_page_reads 
 tests/test_reports_contract.py::test_upcoming_dues_days_selector_and_total 
-[gw1] [ 60%] PASSED tests/test_reports_contract.py::test_upcoming_dues_days_selector_and_total 
+[gw0] [ 66%] PASSED tests/test_receipt_split.py::test_paid_parts_backfill_is_idempotent 
+tests/test_receipt_split.py::test_hard_purge_refuses_real_data 
+[gw1] [ 75%] PASSED tests/test_reports_contract.py::test_upcoming_dues_days_selector_and_total 
 tests/test_refund_other_law.py::test_refund_of_other_charge_keeps_the_law[full] 
-[gw1] [ 70%] PASSED tests/test_refund_other_law.py::test_refund_of_other_charge_keeps_the_law[full] 
+[gw0] [ 83%] PASSED tests/test_receipt_split.py::test_hard_purge_refuses_real_data 
+[gw1] [ 91%] PASSED tests/test_refund_other_law.py::test_refund_of_other_charge_keeps_the_law[full] 
 tests/test_refund_other_law.py::test_refund_of_other_charge_keeps_the_law[partial] 
-[gw0] [ 80%] PASSED tests/test_roznamcha_cash_out.py::test_cash_refund_shows_as_row_and_in_cash_paid_out 
-tests/test_roznamcha_cash_out.py::test_roznamcha_page_renders_refund_rows_and_paid_out_tile 
-[gw0] [ 90%] PASSED tests/test_roznamcha_cash_out.py::test_roznamcha_page_renders_refund_rows_and_paid_out_tile 
 [gw1] [100%] PASSED tests/test_refund_other_law.py::test_refund_of_other_charge_keeps_the_law[partial] 
 
-============================== 10 passed in 4.59s ==============================
+============================== 12 passed in 9.64s ==============================
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
@@ -58,7 +62,7 @@ tests/test_refresh_frozen_clock.py::test_nightly_loop_fires_at_3am_ist[frozen1-8
     from crypt import crypt as _crypt
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 2 passed, 2 warnings in 0.99s =========================
+======================== 2 passed, 2 warnings in 1.06s =========================
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
@@ -85,7 +89,7 @@ tests/test_refresh_keeps_setup.py::test_refresh_restores_setup_bytes
     import multipart
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-========================= 4 passed, 1 warning in 1.92s =========================
+========================= 4 passed, 1 warning in 2.26s =========================
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
@@ -100,5 +104,5 @@ scheduling tests via LoadScopeScheduling
 tests/test_reseed_counters.py::test_reseed_leaves_every_counter_at_or_above_previous 
 [gw0] [100%] PASSED tests/test_reseed_counters.py::test_reseed_leaves_every_counter_at_or_above_previous 
 
-============================== 1 passed in 54.72s ==============================
-============================== 1 passed in 54.72s ==============================
+============================== 1 passed in 59.05s ==============================
+============================== 1 passed in 59.05s ==============================

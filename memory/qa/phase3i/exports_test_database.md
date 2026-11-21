@@ -14,7 +14,7 @@
 | customer-directory | 200 · 9 KB | 200 · 76 KB | 0 |
 | service-sla | 200 · 5 KB | 200 · 66 KB | 0 |
 | cancelled-customers | 200 · 5 KB | 200 · 66 KB | 0 |
-| collections | 200 · 52 KB | 200 · 234 KB | 0 |
+| collections | 200 · 53 KB | 200 · 235 KB | 0 |
 | day-book | 200 · 14 KB | 200 · 97 KB | 0 |
 | bank-receipts | 200 · 5 KB | 200 · 66 KB | 0 |
 | cheques | 200 · 13 KB | 200 · 89 KB | 0 |

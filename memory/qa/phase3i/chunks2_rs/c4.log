@@ -1,4 +1,4 @@
-COMMIT 1ac6ac2:d715f86 files: tests/test_ledger_example.py tests/test_ledger_terminology.py tests/test_locality_pincodes.py tests/test_master_links_resolve.py tests/test_memory_scale.py tests/test_no_dynamic_exec.py tests/test_no_hardcoded_credentials.py
+COMMIT 0e52f3c:bfa00b9 files: tests/test_ledger_example.py tests/test_ledger_terminology.py tests/test_locality_pincodes.py tests/test_master_links_resolve.py tests/test_memory_scale.py tests/test_no_dynamic_exec.py tests/test_no_hardcoded_credentials.py
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
@@ -58,7 +58,7 @@ tests/test_ledger_terminology.py::test_two_sided_sign_convention[50-50-settled-0
     import multipart
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 20 passed, 2 warnings in 2.09s ========================
+======================== 20 passed, 2 warnings in 2.18s ========================
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
@@ -73,5 +73,5 @@ scheduling tests via LoadScopeScheduling
 tests/test_memory_scale.py::test_idle_rss_on_kkt_scale_under_limit 
 [gw0] [100%] SKIPPED tests/test_memory_scale.py::test_idle_rss_on_kkt_scale_under_limit 
 
-============================== 1 skipped in 0.96s ==============================
-============================== 1 skipped in 0.96s ==============================
+============================== 1 skipped in 1.05s ==============================
+============================== 1 skipped in 1.05s ==============================

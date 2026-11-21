@@ -269,3 +269,125 @@ child process started successfully, parent exiting
 /app/.eqtmp/bin/redis-cli: error while loading shared libraries: liblzf.so.1: cannot open shared object file: No such file or directory
 2026-11-21T01:26:10 budget repeats done
 2026-11-21T01:27:42 collected_rs: 986 ids
+2026-11-21T04:00:47 === gates 3IR start a8fe8a4 · df=75G · 0e69f48
+{ was: 0, ok: 1 }
+2026-11-21T04:00:48 preview mongod restored: 3584 MB cache, decommit 0 · df=75G · 0e69f48
+2026-11-21T04:00:48 start budget · df=75G · 0e69f48
+2026-11-21T04:05:37 done budget · df=75G · 0e69f48
+2026-11-21T04:05:37 start budget_redis · df=75G · 0e69f48
+PONG
+PONG
+PONG
+2026-11-21T04:10:27 done budget_redis · df=75G · 0e69f48
+2026-11-21T04:10:27 start reports1 · df=75G · 0e69f48
+2026-11-21T04:12:06 done reports1 · df=75G · 0e69f48
+2026-11-21T04:12:06 start reports3_redis · df=75G · 0e69f48
+2026-11-21T04:13:56 done reports3_redis · df=75G · 0e69f48
+2026-11-21T04:13:57 start equiv · df=75G · 0e69f48
+Preparing worktree (detached HEAD beedd72)
+Updating files:  39% (2336/5960)Updating files:  40% (2384/5960)Updating files:  41% (2444/5960)Updating files:  42% (2504/5960)Updating files:  43% (2563/5960)Updating files:  44% (2623/5960)Updating files:  45% (2682/5960)Updating files:  46% (2742/5960)Updating files:  47% (2802/5960)Updating files:  48% (2861/5960)Updating files:  49% (2921/5960)Updating files:  50% (2980/5960)Updating files:  51% (3040/5960)Updating files:  52% (3100/5960)Updating files:  53% (3159/5960)Updating files:  54% (3219/5960)Updating files:  55% (3278/5960)Updating files:  56% (3338/5960)Updating files:  57% (3398/5960)Updating files:  58% (3457/5960)Updating files:  59% (3517/5960)Updating files:  60% (3576/5960)Updating files:  61% (3636/5960)Updating files:  62% (3696/5960)Updating files:  63% (3755/5960)Updating files:  64% (3815/5960)Updating files:  65% (3874/5960)Updating files:  66% (3934/5960)Updating files:  67% (3994/5960)Updating files:  68% (4053/5960)Updating files:  69% (4113/5960)Updating files:  70% (4172/5960)Updating files:  71% (4232/5960)Updating files:  72% (4292/5960)Updating files:  73% (4351/5960)Updating files:  74% (4411/5960)Updating files:  75% (4470/5960)Updating files:  76% (4530/5960)Updating files:  77% (4590/5960)Updating files:  78% (4649/5960)Updating files:  79% (4709/5960)Updating files:  80% (4768/5960)Updating files:  81% (4828/5960)Updating files:  82% (4888/5960)Updating files:  83% (4947/5960)Updating files:  84% (5007/5960)Updating files:  85% (5066/5960)Updating files:  86% (5126/5960)Updating files:  87% (5186/5960)Updating files:  88% (5245/5960)Updating files:  89% (5305/5960)Updating files:  89% (5335/5960)Updating files:  90% (5364/5960)Updating files:  91% (5424/5960)Updating files:  92% (5484/5960)Updating files:  93% (5543/5960)Updating files:  94% (5603/5960)Updating files:  95% (5662/5960)Updating files:  96% (5722/5960)Updating files:  97% (5782/5960)Updating files:  98% (5841/5960)Updating files:  99% (5901/5960)Updating files: 100% (5960/5960)Updating files: 100% (5960/5960), done.
+HEAD is now at beedd72 3I close-out: byte-identical statement / allotment PDF tests run alone (a manual demand on the other worker changed the booking between the two renders)
+2026-11-21T04:14:25 equiv kkt_medium: 438 vs 438 requests · 0 differences  · df=75G · 0e69f48
+2026-11-21T04:15:49 equiv kkt_volume: 438 vs 438 requests · 0 differences  · df=75G · 0e69f48
+2026-11-21T04:16:06 equiv test_database: 438 vs 438 requests · 0 differences  · df=75G · 0e69f48
+2026-11-21T04:16:06 done equiv · df=75G · 0e69f48
+2026-11-21T04:16:06 start gates_preview · df=75G · 0e69f48
+tieout exit 1
+tieout_reports exit 1
+asof_replay exit 0
+exports exit 0
+DONE
+2026-11-21T04:16:36 done gates_preview · df=75G · 0e69f48
+2026-11-21T04:16:36 start gates_mv · df=75G · 0e69f48
+kkt_medium tieout exit 0
+kkt_medium tieout_reports exit 0
+kkt_medium asof_replay exit 0
+kkt_medium exports exit 0
+kkt_volume tieout exit 0
+kkt_volume tieout_reports exit 0
+kkt_volume asof_replay exit 0
+kkt_volume exports exit 0
+DONE
+2026-11-21T04:20:49 done gates_mv · df=75G · 0e69f48
+2026-11-21T04:20:49 start d_races · df=75G · 0e69f48
+2026-11-21T04:21:44 done d_races · df=75G · 0e69f48
+2026-11-21T04:21:44 start d_races_redis · df=75G · 0e69f48
+2026-11-21T04:22:40 done d_races_redis · df=75G · 0e52f3c
+2026-11-21T04:22:40 start d_stale · df=75G · 0e52f3c
+2026-11-21T04:25:40 done d_stale · df=75G · 0e52f3c
+2026-11-21T04:25:40 start d_stale_redis · df=75G · 0e52f3c
+2026-11-21T04:28:29 done d_stale_redis · df=75G · 0e52f3c
+2026-11-21T04:28:30 start d_engagement · df=75G · 0e52f3c
+2026-11-21T04:29:20 done d_engagement · df=75G · 0e52f3c
+2026-11-21T04:29:20 start d_engagement_redis · df=75G · 0e52f3c
+2026-11-21T04:30:11 done d_engagement_redis · df=75G · 0e52f3c
+about to fork child process, waiting until server is ready for connections.
+forked process: 305392
+child process started successfully, parent exiting
+{ ok: 1 }
+2026-11-21T04:30:24 start r_races · df=75G · 0e52f3c
+2026-11-21T04:31:21 done r_races · df=75G · 0e52f3c
+2026-11-21T04:31:21 start r_races_redis · df=75G · 0e52f3c
+2026-11-21T04:32:18 done r_races_redis · df=74G · 0e52f3c
+2026-11-21T04:32:18 start r_stale · df=74G · 0e52f3c
+2026-11-21T04:35:24 done r_stale · df=74G · 0e52f3c
+2026-11-21T04:35:24 start r_stale_redis · df=74G · 0e52f3c
+2026-11-21T06:27:07 collected_rs: 999 ids
+2026-11-21T06:27:49 === gates 3IR start 8bd4da2 · df=80G · f9f77cd
+{ was: 0, ok: 1 }
+2026-11-21T06:27:50 preview mongod restored: 3584 MB cache, decommit 0 · df=80G · f9f77cd
+2026-11-21T06:27:51 start equiv · df=80G · f9f77cd
+Preparing worktree (detached HEAD beedd72)
+Updating files:  39% (2339/5960)Updating files:  40% (2384/5960)Updating files:  41% (2444/5960)Updating files:  42% (2504/5960)Updating files:  43% (2563/5960)Updating files:  44% (2623/5960)Updating files:  45% (2682/5960)Updating files:  46% (2742/5960)Updating files:  47% (2802/5960)Updating files:  48% (2861/5960)Updating files:  49% (2921/5960)Updating files:  50% (2980/5960)Updating files:  51% (3040/5960)Updating files:  52% (3100/5960)Updating files:  53% (3159/5960)Updating files:  54% (3219/5960)Updating files:  55% (3278/5960)Updating files:  56% (3338/5960)Updating files:  57% (3398/5960)Updating files:  58% (3457/5960)Updating files:  59% (3517/5960)Updating files:  60% (3576/5960)Updating files:  61% (3636/5960)Updating files:  62% (3696/5960)Updating files:  63% (3755/5960)Updating files:  64% (3815/5960)Updating files:  65% (3874/5960)Updating files:  66% (3934/5960)Updating files:  67% (3994/5960)Updating files:  68% (4053/5960)Updating files:  69% (4113/5960)Updating files:  70% (4172/5960)Updating files:  71% (4232/5960)Updating files:  72% (4292/5960)Updating files:  73% (4351/5960)Updating files:  74% (4411/5960)Updating files:  75% (4470/5960)Updating files:  76% (4530/5960)Updating files:  77% (4590/5960)Updating files:  78% (4649/5960)Updating files:  79% (4709/5960)Updating files:  80% (4768/5960)Updating files:  81% (4828/5960)Updating files:  82% (4888/5960)Updating files:  83% (4947/5960)Updating files:  84% (5007/5960)Updating files:  85% (5066/5960)Updating files:  86% (5126/5960)Updating files:  87% (5186/5960)Updating files:  88% (5245/5960)Updating files:  89% (5305/5960)Updating files:  89% (5336/5960)Updating files:  90% (5364/5960)Updating files:  91% (5424/5960)Updating files:  92% (5484/5960)Updating files:  93% (5543/5960)Updating files:  94% (5603/5960)Updating files:  95% (5662/5960)Updating files:  96% (5722/5960)Updating files:  97% (5782/5960)Updating files:  98% (5841/5960)Updating files:  99% (5901/5960)Updating files: 100% (5960/5960)Updating files: 100% (5960/5960), done.
+HEAD is now at beedd72 3I close-out: byte-identical statement / allotment PDF tests run alone (a manual demand on the other worker changed the booking between the two renders)
+2026-11-21T06:28:22 equiv kkt_medium: 438 vs 438 requests · 0 differences  · df=80G · f9f77cd
+2026-11-21T06:29:58 equiv kkt_volume: 438 vs 438 requests · 0 differences  · df=80G · f9f77cd
+2026-11-21T06:30:18 equiv test_database: 438 vs 438 requests · 0 differences  · df=80G · f9f77cd
+2026-11-21T06:30:18 done equiv · df=80G · f9f77cd
+2026-11-21T06:30:19 start gates_preview · df=80G · f9f77cd
+tieout exit 0
+tieout_reports exit 0
+asof_replay exit 0
+exports exit 0
+DONE
+2026-11-21T06:30:51 done gates_preview · df=80G · f9f77cd
+2026-11-21T06:30:51 start gates_mv · df=80G · f9f77cd
+kkt_medium tieout exit 0
+kkt_medium tieout_reports exit 0
+kkt_medium asof_replay exit 0
+kkt_medium exports exit 0
+kkt_volume tieout exit 0
+kkt_volume tieout_reports exit 0
+kkt_volume asof_replay exit 0
+kkt_volume exports exit 0
+DONE
+2026-11-21T06:35:32 done gates_mv · df=80G · f9f77cd
+2026-11-21T06:35:32 start d_races · df=80G · f9f77cd
+2026-11-21T06:36:31 done d_races · df=80G · f9f77cd
+2026-11-21T06:36:31 start d_races_redis · df=80G · f9f77cd
+2026-11-21T06:37:29 done d_races_redis · df=80G · f9f77cd
+2026-11-21T06:37:29 start d_stale · df=80G · f9f77cd
+2026-11-21T06:40:55 done d_stale · df=80G · f9f77cd
+2026-11-21T06:40:55 start d_stale_redis · df=80G · f9f77cd
+2026-11-21T06:44:28 done d_stale_redis · df=80G · f9f77cd
+2026-11-21T06:44:28 start d_engagement · df=80G · f9f77cd
+2026-11-21T06:45:28 done d_engagement · df=80G · f9f77cd
+2026-11-21T06:45:28 start d_engagement_redis · df=80G · f9f77cd
+2026-11-21T06:46:26 done d_engagement_redis · df=80G · f9f77cd
+about to fork child process, waiting until server is ready for connections.
+forked process: 67770
+child process started successfully, parent exiting
+{ ok: 1 }
+2026-11-21T06:46:40 start r_races · df=79G · f9f77cd
+2026-11-21T06:47:43 done r_races · df=79G · f9f77cd
+2026-11-21T06:47:43 start r_races_redis · df=79G · f9f77cd
+2026-11-21T06:48:49 done r_races_redis · df=79G · f9f77cd
+2026-11-21T06:48:49 start r_stale · df=79G · f9f77cd
+2026-11-21T06:52:35 done r_stale · df=79G · f9f77cd
+2026-11-21T06:52:35 start r_stale_redis · df=79G · f9f77cd
+2026-11-21T06:56:00 done r_stale_redis · df=79G · f9f77cd
+2026-11-21T06:56:00 start r_engagement · df=79G · f9f77cd
+2026-11-21T06:57:02 done r_engagement · df=79G · f9f77cd
+2026-11-21T06:57:02 start r_engagement_redis · df=79G · f9f77cd
+2026-11-21T06:58:04 done r_engagement_redis · df=79G · f9f77cd
+2026-11-21T06:58:13 === GATES 3IR DONE · df=80G · f9f77cd

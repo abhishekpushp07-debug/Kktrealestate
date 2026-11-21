@@ -1,4 +1,4 @@
-COMMIT 1ac6ac2:d715f86 files: tests/test_permission_matrix.py tests/test_phase3_booking_page.py tests/test_phase3e_entry.py tests/test_phase3e_visit_hours.py tests/test_phase3e_waivers.py tests/test_phase3f_engine.py tests/test_phase3g_integrity.py
+COMMIT 0e52f3c:bfa00b9 files: tests/test_permission_matrix.py tests/test_phase3_booking_page.py tests/test_phase3e_entry.py tests/test_phase3e_visit_hours.py tests/test_phase3e_waivers.py tests/test_phase3f_engine.py tests/test_phase3g_integrity.py
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
@@ -190,10 +190,10 @@ tests/test_phase3f_engine.py::test_f5_reports_open_and_export[construction-vs-pl
 tests/test_phase3f_engine.py::test_f5_reports_open_and_export[stage-bills] 
 [gw0] [ 71%] PASSED tests/test_phase3f_engine.py::test_f5_reports_open_and_export[stage-bills] 
 tests/test_phase3f_engine.py::test_f5_reports_open_and_export[sales-velocity] 
-[gw1] [ 72%] PASSED tests/test_permission_matrix.py::test_anonymous_and_portal_tokens_rejected_everywhere[anonymous] 
-tests/test_permission_matrix.py::test_anonymous_and_portal_tokens_rejected_everywhere[portal] 
-[gw0] [ 73%] PASSED tests/test_phase3f_engine.py::test_f5_reports_open_and_export[sales-velocity] 
+[gw0] [ 72%] PASSED tests/test_phase3f_engine.py::test_f5_reports_open_and_export[sales-velocity] 
 tests/test_phase3f_engine.py::test_f5_project_statement_needs_project 
+[gw1] [ 73%] PASSED tests/test_permission_matrix.py::test_anonymous_and_portal_tokens_rejected_everywhere[anonymous] 
+tests/test_permission_matrix.py::test_anonymous_and_portal_tokens_rejected_everywhere[portal] 
 [gw0] [ 74%] PASSED tests/test_phase3f_engine.py::test_f5_project_statement_needs_project 
 tests/test_phase3f_engine.py::test_f5_display_layer_viewer_never_sees_real_inventory 
 [gw0] [ 75%] PASSED tests/test_phase3f_engine.py::test_f5_display_layer_viewer_never_sees_real_inventory 
@@ -271,5 +271,5 @@ tests/test_phase3e_waivers.py::test_account_waiver_on_paid_gst_is_whole_rupees_a
     from crypt import crypt as _crypt
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-================== 124 passed, 4 warnings in 66.20s (0:01:06) ==================
-================== 124 passed, 4 warnings in 66.20s (0:01:06) ==================
+================== 124 passed, 4 warnings in 78.66s (0:01:18) ==================
+================== 124 passed, 4 warnings in 78.66s (0:01:18) ==================

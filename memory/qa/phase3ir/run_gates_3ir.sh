@@ -37,12 +37,12 @@ if step budget_redis; then
 fi
 for n in 1; do
   if step reports$n; then
-    python tools/perf_reports_v3.py --source kkt_volume --workers 2 --cpus 0,1 --cold 10 --warm 30 --out $Q//app/memory/qa/phase3ir/perf_reports_$n.md > $Q//app/memory/qa/phase3ir/perf_reports_$n.log 2>&1 && mark reports$n
+    python tools/perf_reports_v3.py --source kkt_volume --workers 2 --cpus 0,1 --cold 10 --warm 30 --out /app/memory/qa/phase3ir/perf_reports_$n.md > /app/memory/qa/phase3ir/perf_reports_$n.log 2>&1 && mark reports$n
   fi
 done
 if step reports3_redis; then
   redis_up 6391
-  REDIS_URL=redis://127.0.0.1:6391/0 python tools/perf_reports_v3.py --source kkt_volume --workers 2 --cpus 0,1 --cold 10 --warm 30 --out $Q//app/memory/qa/phase3ir/perf_reports_3_redis.md > $Q//app/memory/qa/phase3ir/perf_reports_3_redis.log 2>&1 && mark reports3_redis
+  REDIS_URL=redis://127.0.0.1:6391/0 python tools/perf_reports_v3.py --source kkt_volume --workers 2 --cpus 0,1 --cold 10 --warm 30 --out /app/memory/qa/phase3ir/perf_reports_3_redis.md > /app/memory/qa/phase3ir/perf_reports_3_redis.log 2>&1 && mark reports3_redis
   redis_down 6391
 fi
 mongosh --quiet --eval 'db.getSiblingDB("kkt_perf_scratch").dropDatabase()' > /dev/null 2>&1

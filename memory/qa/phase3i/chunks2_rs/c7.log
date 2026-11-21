@@ -1,4 +1,4 @@
-COMMIT 1ac6ac2:d715f86 files: tests/test_phase3h_reports.py tests/test_phase3i_fast.py tests/test_phase3i_kept_ready.py tests/test_phase3i_leader_fence.py tests/test_phase3i_money_snapshot.py tests/test_phase3i_noise_surfaces.py tests/test_phase3i_queue_archive.py
+COMMIT 0e52f3c:bfa00b9 files: tests/test_phase3h_reports.py tests/test_phase3i_fast.py tests/test_phase3i_kept_ready.py tests/test_phase3i_leader_fence.py tests/test_phase3i_money_snapshot.py tests/test_phase3i_noise_surfaces.py tests/test_phase3i_queue_archive.py
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
@@ -61,5 +61,5 @@ tests/test_phase3i_noise_surfaces.py::test_noise_actions_move_no_figure_but_foll
     import multipart
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 22 passed, 1 warning in 40.67s ========================
-======================== 22 passed, 1 warning in 40.67s ========================
+======================== 22 passed, 1 warning in 42.56s ========================
+======================== 22 passed, 1 warning in 42.56s ========================

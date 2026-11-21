@@ -1,4 +1,4 @@
-COMMIT beedd72:b5e4819 files: tests/effects/test_events.py tests/test_audit_archive.py tests/test_audit_history.py tests/test_browser_controls_gate.py tests/test_business_day.py tests/test_business_day_guard.py tests/test_connection_matrix.py
+COMMIT f9f77cd:8bd4da2 files: tests/effects/test_events.py tests/test_audit_archive.py tests/test_audit_history.py tests/test_browser_controls_gate.py tests/test_business_day.py tests/test_business_day_guard.py tests/test_connection_matrix.py
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
@@ -28,14 +28,14 @@ tests/effects/test_events.py::test_booking_create_effects
 tests/test_business_day.py::test_late_night_entries_land_on_the_india_day[5-29-3] 
 [gw1] [ 19%] PASSED tests/test_business_day.py::test_late_night_entries_land_on_the_india_day[5-29-3] 
 tests/test_business_day.py::test_a_picked_date_is_kept 
-[gw1] [ 21%] PASSED tests/test_business_day.py::test_a_picked_date_is_kept 
-tests/test_audit_history.py::test_changed_fields_diff_and_masking 
-[gw1] [ 24%] PASSED tests/test_audit_history.py::test_changed_fields_diff_and_masking 
-tests/test_audit_history.py::test_flat_price_edit_produces_money_diff_row 
-[gw0] [ 26%] PASSED tests/effects/test_events.py::test_booking_create_effects 
+[gw0] [ 21%] PASSED tests/effects/test_events.py::test_booking_create_effects 
 tests/effects/test_events.py::test_lead_convert_effects 
-[gw0] [ 29%] PASSED tests/effects/test_events.py::test_lead_convert_effects 
+[gw0] [ 24%] PASSED tests/effects/test_events.py::test_lead_convert_effects 
 tests/effects/test_events.py::test_payment_post_effects 
+[gw1] [ 26%] PASSED tests/test_business_day.py::test_a_picked_date_is_kept 
+tests/test_audit_history.py::test_changed_fields_diff_and_masking 
+[gw1] [ 29%] PASSED tests/test_audit_history.py::test_changed_fields_diff_and_masking 
+tests/test_audit_history.py::test_flat_price_edit_produces_money_diff_row 
 [gw1] [ 31%] PASSED tests/test_audit_history.py::test_flat_price_edit_produces_money_diff_row 
 tests/test_audit_history.py::test_no_sensitive_values_in_audit_log 
 [gw1] [ 34%] PASSED tests/test_audit_history.py::test_no_sensitive_values_in_audit_log 
@@ -54,12 +54,12 @@ tests/effects/test_events.py::test_agreement_revision_reproportions_open_demands
 tests/test_audit_archive.py::test_archive_is_idempotent_and_indexed 
 [gw1] [ 51%] PASSED tests/test_audit_archive.py::test_archive_is_idempotent_and_indexed 
 tests/test_audit_archive.py::test_retention_is_configurable 
-[gw0] [ 53%] PASSED tests/effects/test_events.py::test_agreement_revision_reproportions_open_demands 
-tests/effects/test_events.py::test_transfer_effects 
-[gw1] [ 56%] PASSED tests/test_audit_archive.py::test_retention_is_configurable 
+[gw1] [ 53%] PASSED tests/test_audit_archive.py::test_retention_is_configurable 
 tests/test_audit_archive.py::test_archive_has_no_delete_route 
-[gw1] [ 58%] PASSED tests/test_audit_archive.py::test_archive_has_no_delete_route 
+[gw1] [ 56%] PASSED tests/test_audit_archive.py::test_archive_has_no_delete_route 
 tests/test_business_day_guard.py::test_no_utc_derived_dates_in_server_code 
+[gw0] [ 58%] PASSED tests/effects/test_events.py::test_agreement_revision_reproportions_open_demands 
+tests/effects/test_events.py::test_transfer_effects 
 [gw1] [ 60%] PASSED tests/test_business_day_guard.py::test_no_utc_derived_dates_in_server_code 
 tests/test_business_day_guard.py::test_guard_catches_a_planted_utc_date 
 [gw1] [ 63%] PASSED tests/test_business_day_guard.py::test_guard_catches_a_planted_utc_date 
@@ -100,5 +100,5 @@ tests/effects/test_events.py::test_propagation_health_clean
     import multipart
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-================== 41 passed, 2 warnings in 246.26s (0:04:06) ==================
-================== 41 passed, 2 warnings in 246.26s (0:04:06) ==================
+================== 41 passed, 2 warnings in 262.27s (0:04:22) ==================
+================== 41 passed, 2 warnings in 262.27s (0:04:22) ==================

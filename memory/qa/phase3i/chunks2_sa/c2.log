@@ -1,4 +1,4 @@
-COMMIT 7431fe8:89c447b files: tests/test_format_gate.py tests/test_frontend_guard_scan.py tests/test_frontend_history_scan.py tests/test_fuzz_walker.py tests/test_graph.py tests/test_hardening.py tests/test_hold_expiry_everywhere.py
+COMMIT f9f77cd:8bd4da2 files: tests/test_format_gate.py tests/test_frontend_guard_scan.py tests/test_frontend_history_scan.py tests/test_fuzz_walker.py tests/test_graph.py tests/test_hardening.py tests/test_hold_expiry_everywhere.py
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
@@ -72,5 +72,5 @@ tests/test_frontend_guard_scan.py::test_mutation_buttons_are_permission_guarded
     import multipart
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================= 27 passed, 2 warnings in 48.01s ========================
-======================= 27 passed, 2 warnings in 48.01s ========================
+======================= 27 passed, 2 warnings in 45.28s ========================
+======================= 27 passed, 2 warnings in 45.28s ========================

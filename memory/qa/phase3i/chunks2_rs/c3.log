@@ -1,4 +1,4 @@
-COMMIT 1ac6ac2:d715f86 files: tests/test_home_bundle.py tests/test_home_layout.py tests/test_import_hygiene.py tests/test_index_audit.py tests/test_index_key_recognition.py tests/test_index_snapshot.py tests/test_kkt_erp.py
+COMMIT 0e52f3c:bfa00b9 files: tests/test_home_bundle.py tests/test_home_layout.py tests/test_import_hygiene.py tests/test_index_audit.py tests/test_index_key_recognition.py tests/test_index_snapshot.py tests/test_kkt_erp.py
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
@@ -63,8 +63,8 @@ tests/test_index_audit.py::test_query_uses_index[demands by booking]
 [gw0] [ 23%] PASSED tests/test_index_audit.py::test_query_uses_index[demands by booking] 
 tests/test_index_audit.py::test_query_uses_index[demands by customer] 
 [gw1] [ 24%] PASSED tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[admin@kkt.in-None] 
-tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[accounts@kkt.in-expected1] 
 [gw0] [ 25%] PASSED tests/test_index_audit.py::test_query_uses_index[demands by customer] 
+tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[accounts@kkt.in-expected1] 
 tests/test_index_audit.py::test_query_uses_index[leads list] 
 [gw0] [ 26%] PASSED tests/test_index_audit.py::test_query_uses_index[leads list] 
 tests/test_index_audit.py::test_query_uses_index[leads by phone] 
@@ -104,14 +104,14 @@ tests/test_index_audit.py::test_query_uses_index[catalogue type]
 tests/test_index_audit.py::test_query_uses_index[communications by customer] 
 [gw0] [ 43%] PASSED tests/test_index_audit.py::test_query_uses_index[communications by customer] 
 tests/test_index_audit.py::test_query_uses_index[documents by entity] 
-[gw1] [ 44%] PASSED tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[sales@kkt.in-expected2] 
-tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[siteengineer@kkt.in-expected3] 
-[gw0] [ 45%] PASSED tests/test_index_audit.py::test_query_uses_index[documents by entity] 
+[gw0] [ 44%] PASSED tests/test_index_audit.py::test_query_uses_index[documents by entity] 
 tests/test_index_audit.py::test_query_uses_index[brochure stats] 
-[gw0] [ 46%] PASSED tests/test_index_audit.py::test_query_uses_index[brochure stats] 
+[gw0] [ 45%] PASSED tests/test_index_audit.py::test_query_uses_index[brochure stats] 
 tests/test_index_audit.py::test_query_uses_index[project summaries] 
-[gw0] [ 47%] PASSED tests/test_index_audit.py::test_query_uses_index[project summaries] 
+[gw0] [ 46%] PASSED tests/test_index_audit.py::test_query_uses_index[project summaries] 
 tests/test_index_audit.py::test_query_uses_index[block summaries] 
+[gw1] [ 47%] PASSED tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[sales@kkt.in-expected2] 
+tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[siteengineer@kkt.in-expected3] 
 [gw0] [ 48%] PASSED tests/test_index_audit.py::test_query_uses_index[block summaries] 
 tests/test_index_audit.py::test_query_uses_index[customer summaries] 
 [gw0] [ 49%] PASSED tests/test_index_audit.py::test_query_uses_index[customer summaries] 
@@ -208,20 +208,20 @@ tests/test_kkt_erp.py::TestFlatType::test_create_flat_type_invalid_hierarchy
 tests/test_kkt_erp.py::TestMasterDeactivate::test_deactivate_room_type_in_use 
 [gw1] [ 92%] PASSED tests/test_kkt_erp.py::TestMasterDeactivate::test_deactivate_room_type_in_use 
 tests/test_kkt_erp.py::TestMasterDeactivate::test_deactivate_unused_room_type 
-[gw1] [ 93%] PASSED tests/test_kkt_erp.py::TestMasterDeactivate::test_deactivate_unused_room_type 
-tests/test_index_key_recognition.py::test_existing_index_recognised_by_key 
-[gw1] [ 94%] PASSED tests/test_index_key_recognition.py::test_existing_index_recognised_by_key 
-tests/test_index_snapshot.py::test_index_set_matches_snapshot 
-[gw0] [ 95%] PASSED tests/test_import_hygiene.py::test_services_and_core_never_import_routers 
+[gw0] [ 93%] PASSED tests/test_import_hygiene.py::test_services_and_core_never_import_routers 
 tests/test_import_hygiene.py::test_no_import_cycles_including_function_level_among_app_layers 
+[gw1] [ 94%] PASSED tests/test_kkt_erp.py::TestMasterDeactivate::test_deactivate_unused_room_type 
+tests/test_index_key_recognition.py::test_existing_index_recognised_by_key 
+[gw1] [ 95%] PASSED tests/test_index_key_recognition.py::test_existing_index_recognised_by_key 
+tests/test_index_snapshot.py::test_index_set_matches_snapshot 
 [gw0] [ 96%] PASSED tests/test_import_hygiene.py::test_no_import_cycles_including_function_level_among_app_layers 
 tests/test_import_hygiene.py::test_server_imports_cleanly 
 [gw1] [ 97%] PASSED tests/test_index_snapshot.py::test_index_set_matches_snapshot 
-tests/test_kkt_erp.py::TestLockout::test_lockout_new_user 
-[gw0] [ 98%] PASSED tests/test_import_hygiene.py::test_server_imports_cleanly 
-[gw1] [ 99%] PASSED tests/test_kkt_erp.py::TestLockout::test_lockout_new_user 
 tests/test_kkt_erp.py::TestSettings::test_bank_account_masked 
-[gw1] [100%] PASSED tests/test_kkt_erp.py::TestSettings::test_bank_account_masked 
+[gw1] [ 98%] PASSED tests/test_kkt_erp.py::TestSettings::test_bank_account_masked 
+[gw0] [ 99%] PASSED tests/test_import_hygiene.py::test_server_imports_cleanly 
+tests/test_kkt_erp.py::TestLockout::test_lockout_new_user 
+[gw0] [100%] PASSED tests/test_kkt_erp.py::TestLockout::test_lockout_new_user 
 
 =============================== warnings summary ===============================
 tests/test_kkt_erp.py::TestBlock::test_create_block_and_generation
@@ -234,5 +234,5 @@ tests/test_kkt_erp.py::TestFlatType::test_create_flat_type_auto_area
     fixturefunc = resolve_fixture_function(fixturedef, request)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================= 106 passed, 2 warnings in 24.21s =======================
-======================= 106 passed, 2 warnings in 24.21s =======================
+======================= 106 passed, 2 warnings in 27.68s =======================
+======================= 106 passed, 2 warnings in 27.68s =======================

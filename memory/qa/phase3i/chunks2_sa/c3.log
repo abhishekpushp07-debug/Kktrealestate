@@ -1,4 +1,4 @@
-COMMIT 7431fe8:89c447b files: tests/test_home_bundle.py tests/test_home_layout.py tests/test_import_hygiene.py tests/test_index_audit.py tests/test_index_key_recognition.py tests/test_index_snapshot.py tests/test_kkt_erp.py
+COMMIT f9f77cd:8bd4da2 files: tests/test_home_bundle.py tests/test_home_layout.py tests/test_import_hygiene.py tests/test_index_audit.py tests/test_index_key_recognition.py tests/test_index_snapshot.py tests/test_kkt_erp.py
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
@@ -77,10 +77,10 @@ tests/test_index_audit.py::test_query_uses_index[flats by project status]
 [gw0] [ 30%] PASSED tests/test_index_audit.py::test_query_uses_index[flats by project status] 
 tests/test_index_audit.py::test_query_uses_index[flats search] 
 [gw0] [ 31%] PASSED tests/test_index_audit.py::test_query_uses_index[flats search] 
-[gw1] [ 32%] PASSED tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[accounts@kkt.in-expected1] 
-tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[sales@kkt.in-expected2] 
 tests/test_index_audit.py::test_query_uses_index[visits calendar] 
+[gw1] [ 32%] PASSED tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[accounts@kkt.in-expected1] 
 [gw0] [ 33%] PASSED tests/test_index_audit.py::test_query_uses_index[visits calendar] 
+tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[sales@kkt.in-expected2] 
 tests/test_index_audit.py::test_query_uses_index[visits capacity] 
 [gw0] [ 33%] PASSED tests/test_index_audit.py::test_query_uses_index[visits capacity] 
 tests/test_index_audit.py::test_query_uses_index[visits by lead] 
@@ -102,12 +102,12 @@ tests/test_index_audit.py::test_query_uses_index[catalogue bundle]
 tests/test_index_audit.py::test_query_uses_index[catalogue type] 
 [gw0] [ 42%] PASSED tests/test_index_audit.py::test_query_uses_index[catalogue type] 
 tests/test_index_audit.py::test_query_uses_index[communications by customer] 
-[gw1] [ 43%] PASSED tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[sales@kkt.in-expected2] 
-tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[siteengineer@kkt.in-expected3] 
-[gw0] [ 44%] PASSED tests/test_index_audit.py::test_query_uses_index[communications by customer] 
+[gw0] [ 43%] PASSED tests/test_index_audit.py::test_query_uses_index[communications by customer] 
 tests/test_index_audit.py::test_query_uses_index[documents by entity] 
-[gw0] [ 45%] PASSED tests/test_index_audit.py::test_query_uses_index[documents by entity] 
+[gw0] [ 44%] PASSED tests/test_index_audit.py::test_query_uses_index[documents by entity] 
 tests/test_index_audit.py::test_query_uses_index[brochure stats] 
+[gw1] [ 45%] PASSED tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[sales@kkt.in-expected2] 
+tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[siteengineer@kkt.in-expected3] 
 [gw0] [ 46%] PASSED tests/test_index_audit.py::test_query_uses_index[brochure stats] 
 tests/test_index_audit.py::test_query_uses_index[project summaries] 
 [gw0] [ 47%] PASSED tests/test_index_audit.py::test_query_uses_index[project summaries] 
@@ -234,5 +234,5 @@ tests/test_kkt_erp.py::TestFlatType::test_create_flat_type_auto_area
     fixturefunc = resolve_fixture_function(fixturedef, request)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================= 106 passed, 2 warnings in 23.67s =======================
-======================= 106 passed, 2 warnings in 23.67s =======================
+======================= 106 passed, 2 warnings in 27.06s =======================
+======================= 106 passed, 2 warnings in 27.06s =======================

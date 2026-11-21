@@ -1,5 +1,12 @@
 # KKT Constructions — Real Estate ERP · PRD
 
+## Phase 3IR (2026-11-21) — Independent review fixes (REQ-425…438, JRN-230…240)
+- **Final code:** commit `f9f77cd`, backend tree `8bd4da2`. Report: `memory/qa/phase3ir/report.md`.
+- Fixed: foreign-origin preflight gets no CORS headers (app level); `/api/health` shows pool max/min; transaction detection retries until confirmed ("not confirmed yet" shown, `KKT_EXPECT_TRANSACTIONS=1` for live readiness); Redis day budget reserved before use across processes (≤1 %); dead `usePrefetch` removed; booking lease renewed every half lease + System Health line; too-large report results recorded and shown; 3 unused strict-prefix indexes dropped, 0-access indexes listed; Hold needs a future expiry down to the DB validator, invalid Holds listed; nightly off-cluster backup to Object Storage + scratch restore drill (0 differences); audit_logs growth explained (nightly demo refresh history, nothing deleted); demand guard covers int + long, ledger metadata refreshed after demo refresh.
+- Found by the gates and fixed: as-of share state now counts a reversed other-charge receipt (preview tie-out 218→219/219).
+- Gates: suites 999 ids both modes (SA 993/6/0, RS 995/4/0, parity identical); equivalence 0 differences ×3 DBs; tie-outs preview/medium/volume pass; Create booking p95 ≤ 208 ms in 3 runs without and 3 with Redis; drills 12/12; lint/build clean.
+- Open: preview edge (Cloudflare) adds wildcard CORS headers itself — check live ingress passes OPTIONS through; kkt_volume legacy data (4 Holds, 22 early bills) listed, not edited; ARC-02 aggregation rewrite planned only.
+
 ## Phase 3I close-out (2026-11-21 IST) — Speed everywhere (F-59), final evidence on both database modes
 - **Final code:** commit `beedd72`, backend tree `b5e4819`. Full report: `memory/qa/phase3i/report.md`.
 - **Suite:** 986 collected in both modes (ids identical). Standalone 980 passed / 6 skipped / 0 failed; replica set (`KKT_TXN_STRICT=1`) 982 / 4 / 0. Mode-only: the 2 transaction commit/rollback tests (standalone counterpart `test_phase3i_money_snapshot.py`). Skipped in both: story-headline ×3 (pinned 2026-10-26 dataset), memory-scale (needs `kkt_scale`).

@@ -1,4 +1,4 @@
-COMMIT beedd72:b5e4819 files: tests/test_phase_z1_backup.py tests/test_phase_z2_kyc.py tests/test_phase_z3_pace.py tests/test_plan_timeline.py tests/test_portal_leaks.py tests/test_prepublish_alerts_csv.py tests/test_prepublish_fixes.py
+COMMIT f9f77cd:8bd4da2 files: tests/test_phase_y.py tests/test_phase_z1_backup.py tests/test_phase_z2_kyc.py tests/test_phase_z3_pace.py tests/test_plan_timeline.py tests/test_portal_leaks.py tests/test_prepublish_alerts_csv.py
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
@@ -6,47 +6,42 @@ configfile: pytest.ini
 plugins: anyio-4.15.1, asyncio-1.4.0, xdist-3.8.0, platformdirs-4.13.5, locust-2.47.0
 asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
 created: 2/2 workers
-2 workers [14 items]
+2 workers [12 items]
 
 scheduling tests via LoadScopeScheduling
 
-tests/test_prepublish_fixes.py::test_manual_price_override_then_revert_restores_rate_card_breakup 
 tests/test_portal_leaks.py::test_portal_responses_have_no_internal_keys 
-[gw0] [  7%] PASSED tests/test_prepublish_fixes.py::test_manual_price_override_then_revert_restores_rate_card_breakup 
-tests/test_prepublish_fixes.py::test_audit_csv_changes_are_rupees_not_paise 
-[gw0] [ 14%] PASSED tests/test_prepublish_fixes.py::test_audit_csv_changes_are_rupees_not_paise 
-tests/test_prepublish_fixes.py::test_to_csv_never_emits_paise_columns 
-[gw1] [ 21%] PASSED tests/test_portal_leaks.py::test_portal_responses_have_no_internal_keys 
+tests/test_phase_y.py::test_tower_sales_real_vs_display_masking 
+[gw1] [  8%] PASSED tests/test_phase_y.py::test_tower_sales_real_vs_display_masking 
+tests/test_phase_y.py::test_wizard_co_applicants_linked_on_letter_and_idempotent 
+[gw0] [ 16%] PASSED tests/test_portal_leaks.py::test_portal_responses_have_no_internal_keys 
 tests/test_portal_leaks.py::test_attachment_shape 
-[gw1] [ 28%] PASSED tests/test_portal_leaks.py::test_attachment_shape 
+[gw0] [ 25%] PASSED tests/test_portal_leaks.py::test_attachment_shape 
 tests/test_portal_leaks.py::test_notification_shape 
-[gw1] [ 35%] PASSED tests/test_portal_leaks.py::test_notification_shape 
+[gw0] [ 33%] PASSED tests/test_portal_leaks.py::test_notification_shape 
 tests/test_plan_timeline.py::test_plan_timeline_rows_match_plan_and_bills 
-[gw1] [ 42%] PASSED tests/test_plan_timeline.py::test_plan_timeline_rows_match_plan_and_bills 
+[gw0] [ 41%] PASSED tests/test_plan_timeline.py::test_plan_timeline_rows_match_plan_and_bills 
 tests/test_plan_timeline.py::test_list_segment_counts 
-[gw1] [ 50%] PASSED tests/test_plan_timeline.py::test_list_segment_counts 
+[gw0] [ 50%] PASSED tests/test_plan_timeline.py::test_list_segment_counts 
 tests/test_prepublish_alerts_csv.py::test_csv_money_cells_are_plain_numbers 
-[gw0] [ 57%] PASSED tests/test_prepublish_fixes.py::test_to_csv_never_emits_paise_columns 
-tests/test_prepublish_fixes.py::test_construction_preview_states_no_dues_reason 
-[gw0] [ 64%] PASSED tests/test_prepublish_fixes.py::test_construction_preview_states_no_dues_reason 
-tests/test_phase_z3_pace.py::test_weekly_series_ties_out_and_cancel_removes_from_week 
-[gw1] [ 71%] PASSED tests/test_prepublish_alerts_csv.py::test_csv_money_cells_are_plain_numbers 
+[gw0] [ 58%] PASSED tests/test_prepublish_alerts_csv.py::test_csv_money_cells_are_plain_numbers 
 tests/test_prepublish_alerts_csv.py::test_job_failed_alert_self_clears_after_ok_run_and_can_be_acknowledged 
-[gw1] [ 78%] PASSED tests/test_prepublish_alerts_csv.py::test_job_failed_alert_self_clears_after_ok_run_and_can_be_acknowledged 
+[gw0] [ 66%] PASSED tests/test_prepublish_alerts_csv.py::test_job_failed_alert_self_clears_after_ok_run_and_can_be_acknowledged 
 tests/test_phase_z2_kyc.py::test_kyc_files_linked_on_booking_idempotent_and_gated 
-[gw0] [ 85%] PASSED tests/test_phase_z3_pace.py::test_weekly_series_ties_out_and_cancel_removes_from_week 
+[gw1] [ 75%] PASSED tests/test_phase_y.py::test_wizard_co_applicants_linked_on_letter_and_idempotent 
+tests/test_phase_z3_pace.py::test_weekly_series_ties_out_and_cancel_removes_from_week 
+[gw1] [ 83%] PASSED tests/test_phase_z3_pace.py::test_weekly_series_ties_out_and_cancel_removes_from_week 
 tests/test_phase_z3_pace.py::test_sales_payload_has_no_real_only_keys 
-[gw0] [ 92%] PASSED tests/test_phase_z3_pace.py::test_sales_payload_has_no_real_only_keys 
-[gw1] [100%] PASSED tests/test_phase_z2_kyc.py::test_kyc_files_linked_on_booking_idempotent_and_gated 
+[gw1] [ 91%] PASSED tests/test_phase_z3_pace.py::test_sales_payload_has_no_real_only_keys 
+[gw0] [100%] PASSED tests/test_phase_z2_kyc.py::test_kyc_files_linked_on_booking_idempotent_and_gated 
 
 =============================== warnings summary ===============================
-tests/test_prepublish_fixes.py::test_to_csv_never_emits_paise_columns
 tests/test_prepublish_alerts_csv.py::test_csv_money_cells_are_plain_numbers
   /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
     import multipart
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 14 passed, 2 warnings in 6.08s ========================
+======================== 12 passed, 1 warning in 7.12s =========================
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
@@ -65,5 +60,5 @@ tests/test_phase_z1_backup.py::test_preflight_skips_on_low_disk
 tests/test_phase_z1_backup.py::test_backups_endpoints_rbac 
 [gw0] [100%] PASSED tests/test_phase_z1_backup.py::test_backups_endpoints_rbac 
 
-============================== 3 passed in 1.44s ===============================
-============================== 3 passed in 1.44s ===============================
+============================== 3 passed in 2.02s ===============================
+============================== 3 passed in 2.02s ===============================
