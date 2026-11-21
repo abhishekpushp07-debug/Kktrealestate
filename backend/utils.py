@@ -347,8 +347,12 @@ async def next_number(scope: str, key: str, n: int = 1) -> int:
 
 def csv_safe(v):
     """Phase K.16: neutralise spreadsheet formulas — cells starting with = + - @ (or tab/CR) get a leading apostrophe."""
-    if isinstance(v, str) and v[:1] in ("=", "+", "-", "@", "\t", "\r"):
-        return "'" + v
+    if isinstance(v, str):
+        from services.p5_label import p5
+
+        v = p5(v)
+        if v[:1] in ("=", "+", "-", "@", "\t", "\r"):
+            return "'" + v
     return v
 
 
@@ -373,7 +377,7 @@ def to_csv(items: list[dict], fields: list[str] | None = None) -> str:
     ]  # rupees-only: paise never leave as CSV columns
     buf = io.StringIO()
     w = csv.DictWriter(buf, fieldnames=fields, extrasaction="ignore")
-    w.writeheader()
+    buf.write(",".join(re.sub(r"(^|_)cash(?=_|$)", r"\1p5_mode", f) for f in fields) + "\r\n")  # REQ-441 header label
     for it in items:
         w.writerow(
             {

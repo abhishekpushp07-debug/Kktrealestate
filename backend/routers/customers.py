@@ -845,8 +845,17 @@ async def get_customer(
             "block_id": 1,
             "cash_agreed_paise": 1,
             "account_agreed_paise": 1,
+            "pricing": 1,
+            "other_charges.code": 1,
+            "other_charges.total_paise": 1,
         },
     ).to_list(50)
+    from services.price_model import three_totals
+
+    for bk in out["bookings"]:
+        bk["three_totals"] = three_totals(bk)  # 3J REQ-440
+        bk.pop("pricing", None)
+        bk.pop("other_charges", None)
     out["bookings"] = present_money(out["bookings"])
     from services.dues_engine import schedule
 

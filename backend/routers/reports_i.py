@@ -14,6 +14,7 @@ from routers.reports import INTERNAL_KEY, _company, _dates, _scope, _strict_para
 from services import clock, definitions
 from services import pdf as _pdf
 from services.budgets import REPORT_MS  # Phase K.8
+from services.p5_label import p5_json_bytes
 from utils import ApiError
 
 router = APIRouter(prefix="/reports", tags=["reports"])
@@ -29,7 +30,7 @@ def etag_respond(request: Request, out):
     if request.headers.get("if-none-match") == tag:
         return Response(status_code=304, headers={"ETag": tag})
     return Response(
-        content=json.dumps(out, default=str),
+        content=p5_json_bytes(json.dumps(out, default=str).encode()),
         media_type="application/json",
         headers={"ETag": tag, "Cache-Control": "private, no-cache"},
     )

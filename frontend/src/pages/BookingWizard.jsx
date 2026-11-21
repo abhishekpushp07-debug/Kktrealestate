@@ -275,7 +275,7 @@ export default function BookingWizard() {
       : is3j
         ? why3j
         : !sumOk
-          ? "Cash + Account must equal the agreement value"
+          ? "P5 mode + Account must equal the total"
           : discMissing
             ? "Pick the discount reason"
             : "Pick the payment plan";
@@ -718,9 +718,9 @@ export default function BookingWizard() {
                       />
                     </Field>
                     <Field
-                      label="Cash share %"
+                      label="P5 mode share %"
                       required
-                      hint={`Default ${defaultCashPct}% · cash ${inr(cash)} / account ${inr(account)}`}
+                      hint={`Default ${defaultCashPct}% · P5 mode ${inr(cash)} / account ${inr(account)}`}
                     >
                       <Input
                         type="number"
@@ -798,8 +798,8 @@ export default function BookingWizard() {
                       className="rounded-xl bg-brick-50 px-4 py-2 text-sm text-brick"
                       data-testid="wiz-sum-check"
                     >
-                      Cash + Account must equal the agreement value (currently {inr(cash + account)}{" "}
-                      vs {inr(total)})
+                      P5 mode + Account must equal the total (currently {inr(cash + account)} vs{" "}
+                      {inr(total)})
                     </p>
                   )}
                   <BreakdownCard
@@ -972,7 +972,7 @@ export default function BookingWizard() {
                   }
                 />
                 <KV label="Agreement" value={inr(total)} />
-                <KV label="Cash / Account" value={`${inr(cash)} / ${inr(account)}`} />
+                <KV label="P5 mode / Account" value={`${inr(cash)} / ${inr(account)}`} />
               </div>
               <div>
                 <KV
@@ -1072,8 +1072,8 @@ export default function BookingWizard() {
               <SRow
                 k="Agreement"
                 v={total ? inr(total) : null}
-                sub={total ? `Cash ${inr(cash)} · Account ${inr(account)}` : null}
-                warn={total > 0 && !sumOk ? "Cash + Account ≠ total" : null}
+                sub={total ? `P5 mode ${inr(cash)} · Account ${inr(account)}` : null}
+                warn={total > 0 && !sumOk ? "P5 mode + Account ≠ total" : null}
               />
               <SRow k="Payment plan" v={plan?.name} />
               <SRow

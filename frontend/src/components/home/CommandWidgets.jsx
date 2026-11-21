@@ -26,7 +26,11 @@ export function MoneyToday({ d }) {
       />
       <p className="mb-2 text-xs text-txt-muted">received today</p>
       {["cash", "account", "other"].map((k) => (
-        <Row key={k} label={k[0].toUpperCase() + k.slice(1)} testId={`money-today-${k}`}>
+        <Row
+          key={k}
+          label={k === "cash" ? "P5 mode" : k[0].toUpperCase() + k.slice(1)}
+          testId={`money-today-${k}`}
+        >
           <Num n={d[k]} money />
         </Row>
       ))}

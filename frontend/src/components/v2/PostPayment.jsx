@@ -12,7 +12,7 @@ import { FieldError, useFieldErrors } from "@/lib/formErrors";
 import { useAuth } from "@/context/AuthContext";
 import { useFetch, useMasterOptions } from "@/hooks/useList";
 import { cn } from "@/lib/utils";
-import { fmtDate, inr } from "@/lib/format";
+import { shareLabel, fmtDate, inr } from "@/lib/format";
 import { Field, Money, Num, Skeleton, StatusPill } from "@/components/v2";
 import { Select } from "@/components/v2/Select";
 import { Avatar, Segmented } from "@/components/v2/CustomerBits";
@@ -66,7 +66,7 @@ function BookingPicker({ value, onChange, customerId }) {
           </p>
           <div className="mt-2 grid grid-cols-3 gap-2 text-xs">
             {[
-              ["Cash due", value.summary?.cash_due_paise],
+              ["P5 mode due", value.summary?.cash_due_paise],
               ["Account due", value.summary?.account_due_paise],
               ["Other charges", value.summary?.other_charges_due_paise],
             ].map(([l, v]) => (
@@ -267,7 +267,7 @@ export function PostPayment({ open, onOpenChange, bookingId, customerId, onPoste
       agreed,
       received,
       room: agreed - received,
-      label: `${f.payment_category} share`,
+      label: `${shareLabel(f.payment_category)} share`,
       due: Math.max(f.payment_category === "Cash" ? s.cash_due : s.account_due, 0),
     };
   }, [booking, f.against, f.payment_category, f.other_charge_line_id, s]);
@@ -443,7 +443,7 @@ export function PostPayment({ open, onOpenChange, bookingId, customerId, onPoste
                           options={[
                             {
                               value: "Cash",
-                              label: "Cash",
+                              label: "P5 mode",
                               hint: inr(Math.max(s.cash_due || 0, 0)),
                             },
                             {
@@ -481,7 +481,7 @@ export function PostPayment({ open, onOpenChange, bookingId, customerId, onPoste
                     >
                       <p>
                         Will apply to <b className="text-ink-950">oldest open bills first</b> (
-                        {f.payment_category} share for instalments) · open bills{" "}
+                        {shareLabel(f.payment_category)} share for instalments) · open bills{" "}
                         <b className="text-ink-950">
                           <Num
                             s={inr(

@@ -503,10 +503,10 @@ async def lifespan(app: FastAPI):
     client.close()
 
 
-from fastapi.responses import ORJSONResponse
+from services.p5_label import P5JSONResponse  # noqa: E402
 
 app = FastAPI(
-    default_response_class=ORJSONResponse,
+    default_response_class=P5JSONResponse,
     title="KKT Real Estate ERP",
     version=VERSION,
     openapi_url="/api/openapi.json",
@@ -533,7 +533,7 @@ async def http_exc_handler(request: Request, exc: HTTPException):
     headers = dict(getattr(exc, "headers", None) or {})
     if exc.status_code == 429 and extra.get("retry_after"):
         headers["Retry-After"] = str(extra["retry_after"])
-    return JSONResponse(status_code=exc.status_code, content=content, headers=headers)
+    return P5JSONResponse(status_code=exc.status_code, content=content, headers=headers)
 
 
 @app.exception_handler(RequestValidationError)
@@ -545,7 +545,7 @@ async def validation_exc_handler(request: Request, exc: RequestValidationError):
     summary = "; ".join(f"{e['field']}: {e['message']}" if e["field"] else e["message"] for e in errors[:5])
     rid = getattr(request.state, "request_id", None)
     msg = summary or "Validation error"
-    return JSONResponse(
+    return P5JSONResponse(
         status_code=422,
         content={
             "detail": msg,

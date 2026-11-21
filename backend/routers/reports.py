@@ -14,6 +14,7 @@ from services import clock, definitions
 from services import pdf as _pdf
 from services.budgets import REPORT_MS  # Phase K.8
 from services.money import present_money
+from services.p5_label import p5
 from services.pdf_builders import (
     _allotment_data,
     _booking_bundle,
@@ -385,9 +386,9 @@ async def respond(
                 },
             )
         buf = io.StringIO()
-        buf.write(f"# {header_line}\n")
+        buf.write(f"# {p5(header_line)}\n")
         w = _csv.writer(buf)
-        w.writerow([head(c) for c in columns])
+        w.writerow([p5(head(c)) for c in columns])
         for r in rows:
             w.writerow([val(c, r.get(c[0])) for c in columns])
         if totals:

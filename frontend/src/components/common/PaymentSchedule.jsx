@@ -41,7 +41,7 @@ export function SchedulePreview({ plan, cash, account, bookingDate }) {
           <th className="py-1 pr-2 text-right">%</th>
           <th className="py-1 pr-2">Trigger</th>
           <th className="py-1 pr-2">Expected</th>
-          <th className="py-1 pr-2 text-right">Cash</th>
+          <th className="py-1 pr-2 text-right">P5 mode</th>
           <th className="py-1 pr-2 text-right">Account</th>
         </tr>
       </thead>
@@ -117,7 +117,7 @@ export function BookingScheduleTab({ bookingId }) {
               <th className="px-3 py-2">Status</th>
               <th className="px-3 py-2">Raised</th>
               <th className="px-3 py-2">Due</th>
-              <th className="px-3 py-2 text-right">Cash</th>
+              <th className="px-3 py-2 text-right">P5 mode</th>
               <th className="px-3 py-2 text-right">Account</th>
               <th className="px-3 py-2 text-right">Paid</th>
             </tr>

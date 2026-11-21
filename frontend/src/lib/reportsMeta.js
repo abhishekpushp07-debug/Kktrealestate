@@ -74,7 +74,7 @@ export const ROW_ADAPTERS = {
       { key: "percent", label: "%", type: "pct" },
       { key: "trigger", label: "Trigger", type: "str" },
       { key: "expected_date", label: "Expected", type: "date" },
-      { key: "cash_paise", label: "Cash", type: "money" },
+      { key: "cash_paise", label: "P5 mode", type: "money" },
       { key: "account_paise", label: "Account", type: "money" },
       { key: "total_paise", label: "Total", type: "money" },
     ],

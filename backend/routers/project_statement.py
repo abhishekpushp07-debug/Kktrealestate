@@ -12,6 +12,7 @@ from services import clock
 from services import pdf as _pdf
 from services.definitions import live_bookings_match, two_sided
 from services.inventory import can_see_real
+from services.p5_label import p5
 from utils import ApiError, base_doc, now_iso
 
 router = APIRouter(prefix="/reports", tags=["reports"])
@@ -413,7 +414,7 @@ def _csv_response(data: dict, company: dict, rows: list[dict], totals: dict) -> 
     buf = io.StringIO()
     buf.write(f"# {company.get('name', '')} · Project Statement · {data['project']['name']} · as of {data['as_of']}\n")
     w = _csv.writer(buf)
-    w.writerow([f"{c[1]} ₹" if c[2] == "money" else c[1] for c in COLS])
+    w.writerow([p5(f"{c[1]} ₹" if c[2] == "money" else c[1]) for c in COLS])
     for t in data["towers"]:
         for r in rows:
             if r["tower"] == t["tower"]:

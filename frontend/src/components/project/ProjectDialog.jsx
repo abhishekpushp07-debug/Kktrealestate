@@ -200,7 +200,7 @@ export function ProjectDialog({ project, onClose, onSaved }) {
             data-testid="project-more-toggle"
           >
             <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", more && "rotate-180")} />
-            More details (address, cash share, description)
+            More details (address, P5 mode share, description)
           </button>
           {more && (
             <div className="grid grid-cols-2 gap-3" data-testid="project-more">
@@ -221,7 +221,7 @@ export function ProjectDialog({ project, onClose, onSaved }) {
                 />
               </Field>
               {!isNew && (
-                <Field label="Default cash %">
+                <Field label="Default P5 mode %">
                   <input
                     type="number"
                     min="0"

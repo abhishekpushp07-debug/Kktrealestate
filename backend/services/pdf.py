@@ -12,6 +12,7 @@ import os
 from datetime import datetime, timedelta, timezone
 
 from services import clock
+from services.p5_label import p5
 
 IST = timezone(timedelta(hours=5, minutes=30))
 FONT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "fonts")
@@ -44,6 +45,14 @@ _LAZY = (
     "CELL",
     "NumberedCanvas",
 )
+
+
+def _p5_paragraph(base):
+    class P5Paragraph(base):
+        def __init__(self, text, *a, **k):
+            super().__init__(p5(str(text)), *a, **k)
+
+    return P5Paragraph
 
 
 def _load():
@@ -107,7 +116,7 @@ def _load():
         mm=units.mm,
         Image=platypus.Image,
         PageBreak=platypus.PageBreak,
-        Paragraph=platypus.Paragraph,
+        Paragraph=_p5_paragraph(platypus.Paragraph),
         SimpleDocTemplate=platypus.SimpleDocTemplate,
         Spacer=platypus.Spacer,
         Table=platypus.Table,
@@ -299,6 +308,7 @@ class BrandedDoc:
         self.company = company or {}
         if not self.company.get("_logo_bytes"):
             self.company["_logo_bytes"] = kkt_monogram_png()
+        title, subtitle = p5(title), p5(subtitle)
         self.title, self.subtitle, self.number, self.date, self.verify = title, subtitle, number, date, verify
         self.pagesize = landscape(A4) if landscape_mode else A4
         self.doc = SimpleDocTemplate(

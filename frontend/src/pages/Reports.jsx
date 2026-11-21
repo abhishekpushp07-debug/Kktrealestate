@@ -77,7 +77,7 @@ const COLORS = [
   "var(--text-1)",
 ];
 const DESC = {
-  collections: "Receipts by period, split across Cash, Account and Other-charges ledgers.",
+  collections: "Receipts by period, split across P5 mode, Account and Other-charges ledgers.",
   outstanding: "Dues by customer, block or project with ageing buckets.",
   advances: "Customers who have paid ahead of their demands.",
   "demand-vs-collection": "Billed vs received per stage / instalment.",
@@ -152,7 +152,7 @@ function kpis(key, d) {
   if (key === "collections-v2")
     return [
       ["Net received", m(t.total_paise), `${t.count || 0} receipts`],
-      ["Cash", m(t.cash_paise)],
+      ["P5 mode", m(t.cash_paise)],
       ["Account", m(t.account_paise)],
       [
         "Pending instruments",
@@ -180,15 +180,20 @@ function kpis(key, d) {
     ];
   if (key === "cash-vs-account")
     return [
-      ["Cash agreed", m(t.cash_agreed_paise), `raised ${m(t.cash_raised_paise)}`],
-      ["Cash balance", m(t.cash_balance_paise), undefined, t.cash_balance_paise ? "brick" : "sage"],
+      ["P5 mode agreed", m(t.cash_agreed_paise), `raised ${m(t.cash_raised_paise)}`],
+      [
+        "P5 mode balance",
+        m(t.cash_balance_paise),
+        undefined,
+        t.cash_balance_paise ? "brick" : "sage",
+      ],
       ["Account agreed", m(t.account_agreed_paise), `raised ${m(t.account_raised_paise)}`],
       ["Variance", String(t.variance || "—"), `${t.bookings || 0} bookings`],
     ];
   if (key === "receivables-forecast")
     return [
       ["Still to raise", m(t.expected_paise), "Σ forecast"],
-      ["Expected Cash", m(t.cash_paise)],
+      ["Expected P5 mode", m(t.cash_paise)],
       ["Expected Account", m(t.account_paise)],
       [
         "Agreement total",
@@ -206,10 +211,10 @@ function kpis(key, d) {
     ];
   if (key === "roznamcha-summary")
     return [
-      ["Opening cash", m(t.opening_paise)],
-      ["Cash received", m(t.cash_in_paise), `${t.receipts || 0} receipts`],
+      ["Opening P5", m(t.opening_paise)],
+      ["P5 received", m(t.cash_in_paise), `${t.receipts || 0} receipts`],
       ["Deposited", m(t.deposit_paise), `withdrawn ${m(t.withdrawal_paise)}`],
-      ["Closing cash", m(t.closing_paise), undefined, "sage"],
+      ["P5 in hand", m(t.closing_paise), undefined, "sage"],
     ];
   if (key === "waiver-register")
     return [
@@ -288,7 +293,7 @@ function kpis(key, d) {
   if (key === "collections")
     return [
       ["Collected", inrShort((t.total_paise || 0) / 100), `${d.rows.length} periods`],
-      ["Cash", inrShort((t.cash_paise || 0) / 100)],
+      ["P5 mode", inrShort((t.cash_paise || 0) / 100)],
       ["Account", inrShort((t.account_paise || 0) / 100)],
       [
         "Other charges",
@@ -424,7 +429,7 @@ function formulaText(key, d, bucket) {
       : null;
   if (key === "collections-v2")
     return (
-      `Cash ${rs(t.cash_paise)} + Account ${rs(t.account_paise)}${t.other_paise ? ` + Other charges ${rs(t.other_paise)}` : ""} =` +
+      `P5 mode ${rs(t.cash_paise)} + Account ${rs(t.account_paise)}${t.other_paise ? ` + Other charges ${rs(t.other_paise)}` : ""} =` +
       ` ${rs(t.total_paise)} received · ${rs(t.pending_paise)} in instruments not yet cleared`
     );
   if (key === "receivables-forecast")
@@ -433,17 +438,17 @@ function formulaText(key, d, bucket) {
     return `Bill raised ${rs(t.demanded_paise)} − received ${rs(t.collected_paise)} = ${rs(t.balance_paise)} balance`;
   if (key === "cash-vs-account")
     return (
-      `Cash agreed ${rs(t.cash_agreed_paise)} · raised ${rs(t.cash_raised_paise)} · balance ${rs(t.cash_balance_paise)} — Account agreed` +
+      `P5 mode agreed ${rs(t.cash_agreed_paise)} · raised ${rs(t.cash_raised_paise)} · balance ${rs(t.cash_balance_paise)} — Account agreed` +
       ` ${rs(t.account_agreed_paise)} · raised ${rs(t.account_raised_paise)}`
     );
   if (key === "demand-vs-collection")
     return (
-      `Instalment bills ${rs(t.demand_paise)} (cash ${rs(t.cash_demand_paise)} + account ${rs(t.account_demand_paise)}) − received` +
+      `Instalment bills ${rs(t.demand_paise)} (P5 mode ${rs(t.cash_demand_paise)} + account ${rs(t.account_demand_paise)}) − received` +
       ` ${rs(t.collected_paise)} = ${rs(t.demand_paise - t.collected_paise)} still due · ${t.pct_collected}% recovered`
     );
   if (key === "advances")
     return (
-      `Cash advance ${rs(t.cash_advance_paise)} + account advance ${rs(t.account_advance_paise)} + other charges advance` +
+      `P5 mode advance ${rs(t.cash_advance_paise)} + account advance ${rs(t.account_advance_paise)} + other charges advance` +
       ` ${rs(t.other_advance_paise || 0)} = ${rs(t.total_advance_paise)} advance held` +
       ` (same as the Outstanding report)`
     );
@@ -468,7 +473,7 @@ function formulaText(key, d, bucket) {
     );
   if (key === "roznamcha-summary" && t.opening_paise != null)
     return (
-      `Opening cash ${rs(t.opening_paise)} + cash received ${rs(t.cash_in_paise)} − cash paid out ${rs(t.cash_out_paise)} = closing cash` +
+      `Opening P5 ${rs(t.opening_paise)} + P5 received ${rs(t.cash_in_paise)} − P5 paid out ${rs(t.cash_out_paise)} = P5 in hand` +
       ` ${rs(t.closing_paise)}`
     );
   const k = kpiTuples(key, d).filter(([, v]) => v && v !== "—");
@@ -561,7 +566,7 @@ const LEGEND = {
   outstanding:
     "Outstanding = bill raised − received · advance shown separately · cancelled bookings excluded",
   "collections-v2":
-    "Received = Cash + Account (+ Other charges) · cleared instruments only · bounced and reversed excluded",
+    "Received = P5 mode + Account (+ Other charges) · cleared instruments only · bounced and reversed excluded",
   "receivables-forecast":
     "Still to raise = agreement − already raised · forecast by construction plan dates",
   "other-charges": "Balance = bill raised − received, per charge line",
@@ -653,7 +658,7 @@ function ReportView() {
             Account: r.account_paise / 100,
             Other: r.other_paise / 100,
           })),
-          keys: ["Cash", "Account", "Other"],
+          keys: ["P5 mode", "Account", "Other"],
           stacked: true,
         }
       : key === "outstanding"
@@ -957,7 +962,7 @@ function ReportView() {
                   {has("category") && (
                     <Sel value={f.category || ""} onChange={set("category")} testId="rf-category">
                       <option value="">All ledgers</option>
-                      {["Cash", "Account", "Other charges"].map((m) => (
+                      {["P5 mode", "Account", "Other charges"].map((m) => (
                         <option key={m}>{m}</option>
                       ))}
                     </Sel>
@@ -1576,11 +1581,11 @@ const HEADLINE = {
   }),
   "collections-v2": (d, t) => ({
     value: rs(t.total_paise),
-    caption: "received (cash + account) · this FY",
+    caption: "received (P5 mode + account) · this FY",
   }),
   "cash-vs-account": (d, t) => ({
     value: rs(t.cash_balance_paise),
-    caption: `cash still due · account ${rs(t.account_balance_paise)} · till today`,
+    caption: `P5 mode still due · account ${rs(t.account_balance_paise)} · till today`,
   }),
   cheques: (d) => {
     const p = d.by_status?.Pending,
@@ -1598,7 +1603,7 @@ const HEADLINE = {
   }),
   "roznamcha-summary": (d, t) => ({
     value: rs(t.closing_paise),
-    caption: "cash in hand at day end · today",
+    caption: "P5 in hand at day end · today",
   }),
   advances: (d, t) => ({
     value: rs(t.total_advance_paise),

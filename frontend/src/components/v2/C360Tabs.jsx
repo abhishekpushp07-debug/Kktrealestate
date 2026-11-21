@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { ThreeTotals } from "@/components/common/ThreeTotals";
 import { NativeSelect } from "@/components/common/EliteInputs";
 import { Link } from "react-router-dom";
 import { Eye, EyeOff, FileText, Lock, Printer, Receipt } from "lucide-react";
@@ -6,7 +7,7 @@ import { JourneyButton } from "@/components/common/JourneyPanel";
 import { useFetch } from "@/hooks/useList";
 import { BASE_PATH } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { actionLabel, fmtDate, fmtDateTime, inr, inrShort } from "@/lib/format";
+import { shareLabel, actionLabel, fmtDate, fmtDateTime, inr, inrShort } from "@/lib/format";
 import { Card, EmptyState, Skeleton, StatusPill } from "@/components/v2";
 import { SendReminderButton } from "@/components/common/SendReminderButton";
 import { PriceSummary } from "@/components/common/BreakdownCard";
@@ -156,6 +157,7 @@ export function BookingRich({ b, plan, can, onPay }) {
         </div>
         <StatusPill status={b.status} />
       </div>
+      <ThreeTotals t={b.three_totals} testId={`booking-card-${b.booking_number}-totals`} />
       <div className="mt-4">
         <div className="flex items-center justify-between text-xs">
           <span className="text-txt-secondary">
@@ -187,7 +189,7 @@ export function BookingRich({ b, plan, can, onPay }) {
         </thead>
         <tbody className="tabular-nums">
           {[
-            ["Cash", s.cash_bill_raised_paise, s.cash_received_paise],
+            ["P5 mode", s.cash_bill_raised_paise, s.cash_received_paise],
             ["Account", s.account_bill_raised_paise, s.account_received_paise],
             ["All", s.total_bill_raised_paise, s.total_received_paise],
           ].map(([l, u, j]) => (
@@ -470,7 +472,7 @@ export function ReceiptsDocsTab({ receipts, docs, can, kyc }) {
                   </td>
                   <td className="px-4 py-2">{fmtDate(r.payment_date)}</td>
                   <td className="px-4 py-2 text-xs">
-                    {r.payment_mode_name} · {r.payment_category}
+                    {r.payment_mode_name} · {shareLabel(r.payment_category)}
                   </td>
                   <td className="px-4 py-2 text-right">{inr(r.amount_paise / 100)}</td>
                   <td className="px-4 py-2">

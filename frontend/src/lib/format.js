@@ -84,8 +84,11 @@ export const actionLabel = (key) => {
   return entity === "admin" || entity === "system" ? cap(tail) : `${cap(who)} · ${tail}`;
 };
 
+/** REQ-441: the stored share "Cash" shows as "P5 mode" (labels only). */
+export const shareLabel = (c) => (c === "Cash" ? "P5 mode" : c);
+
 export const MODE_LABEL = {
-  CASH: "Cash",
+  CASH: "P5 mode",
   NEFT_RTGS: "NEFT / RTGS",
   CHEQUE: "Cheque",
   UPI: "UPI",

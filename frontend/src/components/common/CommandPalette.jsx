@@ -75,7 +75,7 @@ const PAGES = [
     "reports.demand_vs_collection.view",
   ],
   [
-    "Report · Cash vs Account Split",
+    "Report · P5 mode vs Account Split",
     "/reports/cash-vs-account",
     BarChart3,
     "reports.cash_vs_account.view",

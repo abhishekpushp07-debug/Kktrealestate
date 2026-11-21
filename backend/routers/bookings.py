@@ -207,6 +207,10 @@ async def list_bookings(
                 **i,
                 "flat_number": i["flat_snapshot"]["flat_number"],
                 **{k: v for k, v in i["summary"].items() if not k.endswith("_paise")},
+                **{
+                    k.removesuffix("_paise"): i["three_totals"][k] / 100
+                    for k in ("total_deal_value_paise", "total_agreement_value_paise", "total_p5_paise")
+                },
             }
             for i in res["items"]
         ]
@@ -221,6 +225,9 @@ async def list_bookings(
                     "block_code",
                     "flat_number",
                     "status",
+                    "total_deal_value",
+                    "total_agreement_value",
+                    "total_p5",
                     "agreement_value",
                     "cash_agreed",
                     "account_agreed",

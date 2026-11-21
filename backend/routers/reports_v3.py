@@ -12,8 +12,10 @@ from db import db
 from deps import get_current_user
 from reports_v3 import engine as E
 from reports_v3 import fast as FAST
+from reports_v3 import three as THREE
 from reports_v3.registry import CATALOGUE, CONTROL_ROOM, REDIRECTS, REGISTRY, SEGMENTS
 from services import clock, ttlcache
+from services.p5_label import p5_json_bytes
 from services.pdf import company_for_pdf, inr
 from utils import ApiError
 
@@ -170,6 +172,8 @@ async def _compute(spec: dict, user: dict, p: dict) -> dict:
         else None
     )
     rows = [] if need and not p.get(need["filter"]) else await _rows(spec, user, p["as_of"], p)
+    if spec.get("three_totals") == "rows":
+        await THREE.enrich(rows)
     opts = E.options(spec, rows)
     if spec.get("options_provider"):
         opts |= await spec["options_provider"](user)
@@ -195,7 +199,8 @@ async def _compute(spec: dict, user: dict, p: dict) -> dict:
         "options": opts,
         "sentence": E.sentence(spec, p, opts, len(got), p["as_of"] if spec.get("date_mode") == "as_of" else None),
         "formula": spec["formula"](tot) if money or spec.get("public_money") else None,
-        "lines": spec["lines"](tot, got, p) if spec.get("lines") and (money or spec.get("lines_public")) else [],
+        "lines": (spec["lines"](tot, got, p) if spec.get("lines") and (money or spec.get("lines_public")) else [])
+        + ([await THREE.scope_line(user["company_id"], got)] if spec.get("three_totals") == "line" and money else []),
         "illustration": spec["illustration"](got, tot)
         if money or spec.get("public_money") or spec.get("illus_always")
         else None,
@@ -360,7 +365,9 @@ async def report(key: str, request: Request, user: dict = Depends(get_current_us
             "rows": rows,
         }
         return Response(
-            json.dumps(body, default=str), media_type="application/json", headers={"Cache-Control": "private, no-cache"}
+            p5_json_bytes(json.dumps(body, default=str).encode()),
+            media_type="application/json",
+            headers={"Cache-Control": "private, no-cache"},
         )
     out = dict(await _run(spec, user, p))  # the cached result is shared; never mutate it
     rows, cols = out.pop("rows_all"), out["cols"]
@@ -381,7 +388,9 @@ async def report(key: str, request: Request, user: dict = Depends(get_current_us
         ids = not spec.get("no_customer_ids")  # REQ-347: the stacking plan never carries customer references
         body["rows"] = [_strip(r, cols, ids) for r in rows[(page - 1) * size : page * size]]
     return Response(
-        json.dumps(body, default=str), media_type="application/json", headers={"Cache-Control": "private, no-cache"}
+        p5_json_bytes(json.dumps(body, default=str).encode()),
+        media_type="application/json",
+        headers={"Cache-Control": "private, no-cache"},
     )
 
 

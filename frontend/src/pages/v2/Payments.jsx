@@ -25,7 +25,7 @@ import api, { errMsg, BASE_PATH } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useFetch, useList } from "@/hooks/useList";
 import { cn } from "@/lib/utils";
-import { fmtDate, inr, inrShort, plural } from "@/lib/format";
+import { shareLabel, fmtDate, inr, inrShort, plural } from "@/lib/format";
 import {
   Card,
   EmptyState,
@@ -201,7 +201,7 @@ function Row({ p, can, onAct, nav }) {
         </p>
       </div>
       <span className="pill bg-warm-100 text-txt-secondary">
-        {p.against === "FLAT_VALUE" ? p.payment_category : p.other_charge_name}
+        {p.against === "FLAT_VALUE" ? shareLabel(p.payment_category) : p.other_charge_name}
       </span>
       <Money
         value={p.amount}
@@ -396,7 +396,7 @@ export default function Payments() {
                 testId="pay-filter-status"
               />
               <Select
-                options={["Cash", "Account"].map((s) => ({ value: s, label: s }))}
+                options={["P5 mode", "Account"].map((s) => ({ value: s, label: s }))}
                 value={f.payment_category || null}
                 onChange={(v) => setF({ ...f, payment_category: v || "" })}
                 placeholder="All buckets"

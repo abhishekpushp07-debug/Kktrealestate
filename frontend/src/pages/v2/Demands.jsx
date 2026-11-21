@@ -1,3 +1,4 @@
+import { ThreeTotals } from "@/components/common/ThreeTotals";
 import { plural } from "@/lib/format";
 import { TypedMasterInput } from "@/components/common/TypedMasterInput";
 import { NativeSelect } from "@/components/common/EliteInputs";
@@ -192,6 +193,12 @@ export default function Demands() {
           <p className="e-sub">
             Every bill raised — by day, project and tower, straight from the ledger.
           </p>
+          {data?.booking && (
+            <div data-testid="demands-booking-view">
+              <p className="mt-2 text-xs text-txt-secondary">Booking {data.booking.booking_number}</p>
+              <ThreeTotals t={data.booking.three_totals} testId="demands-booking-totals" />
+            </div>
+          )}
         </div>
         <div className="flex flex-wrap gap-2">
           {can("demands.register.create") && (
@@ -337,7 +344,7 @@ export default function Demands() {
           </Sel>
           <Sel value={f.bucket} onChange={(v) => setF({ ...f, bucket: v })} testId="f-bucket">
             <option value="">Any bucket</option>
-            <option value="cash">Cash</option>
+            <option value="cash">P5 mode</option>
             <option value="account">Account</option>
           </Sel>
           <input
@@ -433,7 +440,7 @@ export default function Demands() {
                 <thead className="bg-warm-50 text-left text-[11px] uppercase text-txt-muted">
                   <tr>
                     <th className="px-3 py-2">Day ▸ Project ▸ Tower</th>
-                    <th className="px-3 py-2 text-right">Cash</th>
+                    <th className="px-3 py-2 text-right">P5 mode</th>
                     <th className="px-3 py-2 text-right">Account</th>
                     <th className="px-3 py-2 text-right">Other</th>
                     <th className="px-3 py-2 text-right">Total</th>
@@ -879,7 +886,7 @@ function ManualSheet({ open, onOpenChange, opts, onSaved, initial }) {
           <div className="grid grid-cols-2 gap-2">
             <AmountInput
               className="input !h-9"
-              placeholder="Cash"
+              placeholder="P5 mode"
               value={f.cash_amount}
               onChange={(e) => setF({ ...f, cash_amount: e.target.value })}
               data-testid="md-cash"

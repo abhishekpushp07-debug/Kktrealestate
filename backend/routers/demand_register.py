@@ -18,6 +18,7 @@ from services import clock, definitions, ttlcache
 from services.ledger import paid_detail, rebuild
 from services.ledgers import booking_ledgers
 from services.numbering import generate_number
+from services.p5_label import p5_json_bytes
 from utils import ApiError, StrictModel, base_doc, client_ip, now_iso, write_audit
 
 router = APIRouter(prefix="/demands", tags=["demands"])
@@ -489,9 +490,22 @@ async def register(
         if source:
             rows = [r for r in rows if r["source"] == source]
         data = _assemble(rows, rec, basis, per_group, today)
+        one = {r["booking_id"] for r in rows}
+        if len(one) == 1:  # 3J REQ-440: the booking view shows the booking's three totals
+            from reports_v3.three import _PROJ
+            from services.price_model import three_totals
+
+            b = await db.bookings.find_one({"id": next(iter(one))}, {**_PROJ, "booking_number": 1}) or {}
+            data["booking"] = {
+                "id": b.get("id"),
+                "booking_number": b.get("booking_number"),
+                "three_totals": three_totals(b),
+            }
         lap("group")
         # REQ-211: serialise + tag once per cached answer, not on every hit
-        raw_body = orjson.dumps(data, default=str, option=orjson.OPT_PASSTHROUGH_DATETIME | orjson.OPT_NON_STR_KEYS)
+        raw_body = p5_json_bytes(
+            orjson.dumps(data, default=str, option=orjson.OPT_PASSTHROUGH_DATETIME | orjson.OPT_NON_STR_KEYS)
+        )
         text = raw_body.decode()  # 3I: orjson ≈ 1/10 the time of json.dumps on the 4 MB answer; same JSON
         gz = gzip.compress(raw_body, 1)  # 3I: compressed once per cached answer; level 1 ≈ ¼ the time of 5
         lap("serial")

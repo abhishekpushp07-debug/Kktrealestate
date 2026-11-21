@@ -586,7 +586,7 @@ def paid_detail(d: dict) -> str | None:
         return None
     pp, bits = d["paid_parts"], []
     for label, dem, paid, open_ in (
-        ("Cash", d.get("cash_demand_paise", 0), pp["cash_paid_paise"], pp["cash_open_paise"]),
+        ("P5 mode", d.get("cash_demand_paise", 0), pp["cash_paid_paise"], pp["cash_open_paise"]),
         ("Account", d.get("account_demand_paise", 0), pp["account_paid_paise"], pp["account_open_paise"]),
     ):
         if not dem:

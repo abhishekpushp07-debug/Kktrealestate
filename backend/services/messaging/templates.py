@@ -5,6 +5,7 @@ from html import escape
 from urllib.parse import urlparse
 
 from db import db
+from services.p5_label import p5
 from utils import base_doc, now_iso
 
 PLACEHOLDERS = [
@@ -255,7 +256,7 @@ async def ensure_seeded(company_id: str) -> int:
 
 
 def render(text: str, ctx: dict) -> str:
-    return _PH.sub(lambda m: str(ctx.get(m.group(1), "")), text or "")
+    return p5(_PH.sub(lambda m: str(ctx.get(m.group(1), "")), text or ""))
 
 
 def unknown_placeholders(text: str) -> list[str]:

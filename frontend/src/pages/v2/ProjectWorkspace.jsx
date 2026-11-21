@@ -272,7 +272,7 @@ function Collections({ s, pid }) {
       {[
         ["Agreement value", data.agreement_paise],
         ["Collected", data.paid_paise],
-        ["Outstanding · Cash", o.cash_paise],
+        ["Outstanding · P5 mode", o.cash_paise],
         ["Outstanding · Account", o.account_paise],
         ["Outstanding · Other charges", o.other_charges_paise],
         ["Collected this month", data.collections_mtd_paise],

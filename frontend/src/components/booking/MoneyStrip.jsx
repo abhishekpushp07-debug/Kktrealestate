@@ -10,7 +10,7 @@ function Fig({ label, children, testId }) {
   );
 }
 
-/** Zero in words: "no cash share", "other charges ₹6.4 L unpaid", else "Account ₹1 Cr of ₹1 Cr". */
+/** Zero in words: "no P5 mode share", "other charges ₹6.4 L unpaid", else "Account ₹1 Cr of ₹1 Cr". */
 function SplitPart({ label, paid, billed }) {
   if (!billed && !paid)
     return (
@@ -31,7 +31,7 @@ function SplitPart({ label, paid, billed }) {
   );
 }
 
-/** REQ-163: exactly four figures — Agreement, Billed, Received, Balance — plus one Cash · Account · Other split line. */
+/** REQ-163: exactly four figures — Agreement, Billed, Received, Balance — plus one P5 mode · Account · Other split line. */
 export function MoneyStrip({ agreement, s, testId = "money-strip" }) {
   return (
     <Card testId={testId}>
@@ -54,7 +54,7 @@ export function MoneyStrip({ agreement, s, testId = "money-strip" }) {
         data-testid={`${testId}-split`}
       >
         {[
-          ["Cash", "cash", s.cash_paid, s.cash_bill_raised],
+          ["P5 mode", "cash", s.cash_paid, s.cash_bill_raised],
           ["Account", "account", s.account_paid, s.account_bill_raised],
           ["Other charges", "other", s.other_charges_paid, s.other_charges_demanded],
         ].map(([label, k, paid, billed], i) => (

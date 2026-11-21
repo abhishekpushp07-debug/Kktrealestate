@@ -249,12 +249,14 @@ def to_xlsx(spec: dict, cols: list[dict], lines: list, tot: dict, head: list[str
 
     wb = Workbook()
     ws = wb.active
-    ws.title = re.sub(r"[\\/*?:\[\]]", "-", spec["title"])[:30]
+    from services.p5_label import p5
+
+    ws.title = re.sub(r"[\\/*?:\[\]]", "-", p5(spec["title"]))[:30]
     for i, h in enumerate(head, start=1):
-        ws.cell(row=i, column=1, value=h).font = Font(bold=i == 1, size=14 if i == 1 else 10)
+        ws.cell(row=i, column=1, value=p5(h)).font = Font(bold=i == 1, size=14 if i == 1 else 10)
     r0 = len(head) + 2
     for j, c in enumerate(cols, start=1):
-        cell = ws.cell(row=r0, column=j, value=c["label"])
+        cell = ws.cell(row=r0, column=j, value=p5(c["label"]))
         cell.font = Font(bold=True, color="FFFFFF")
         cell.fill = PatternFill("solid", fgColor="1F2A44")
         ws.column_dimensions[cell.column_letter].width = max(10, int(c.get("width", 12) * 1.3))
@@ -271,7 +273,7 @@ def to_xlsx(spec: dict, cols: list[dict], lines: list, tot: dict, head: list[str
                 cell = ws.cell(row=row, column=j, value=date.fromisoformat(v[:10]))
                 cell.number_format = "dd mmm yyyy"
             else:
-                cell = ws.cell(row=row, column=j, value=", ".join(map(str, v)) if isinstance(v, list) else v)
+                cell = ws.cell(row=row, column=j, value=p5(", ".join(map(str, v)) if isinstance(v, list) else v))
             cell.font = Font(bold=bold)
             if j == 1 and indent:
                 cell.alignment = Alignment(indent=indent)

@@ -111,7 +111,7 @@ def main():
     out = []
     w = req(acc, b1["id"], acct, 25000, "possession delay goodwill")
     out.append(adm.post(f"/waivers/{w['id']}/approve"))
-    out.append(req(acc, b1["id"], cash, 10000, "rounding off cash share"))  # stays Pending
+    out.append(req(acc, b1["id"], cash, 10000, "rounding off P5 mode share"))  # stays Pending
     w = req(acc, b2["id"], acct, 5000, "late-fee relief asked")
     out.append(adm.post(f"/waivers/{w['id']}/reject", {"reason": "Payment was not late — no relief due"}))
     oc_b = next(

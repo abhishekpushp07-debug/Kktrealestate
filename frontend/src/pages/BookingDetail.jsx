@@ -32,7 +32,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { inr, inrShort, fmtDate, fmtDateTime } from "@/lib/format";
+import { shareLabel, inr, inrShort, fmtDate, fmtDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Card, Money, Num, StatusPill, Tabs } from "@/components/v2";
 import { MoneyStrip } from "@/components/booking/MoneyStrip";
@@ -408,7 +408,7 @@ export default function BookingDetail() {
             "%",
             "Date",
             "Due date",
-            { l: "Cash", r: 1 },
+            { l: "P5 mode", r: 1 },
             { l: "Account", r: 1 },
             { l: "Total", r: 1 },
             { l: "Paid", r: 1 },
@@ -500,7 +500,7 @@ export default function BookingDetail() {
               <td className="px-3 py-2">{fmtDate(p.payment_date)}</td>
               <td className="px-3 py-2">
                 {p.against === "FLAT_VALUE"
-                  ? `Flat value · ${p.payment_category}`
+                  ? `Flat value · ${shareLabel(p.payment_category)}`
                   : p.other_charge_name}
               </td>
               <td className="px-3 py-2">{p.payment_mode_name}</td>
@@ -739,7 +739,7 @@ export default function BookingDetail() {
           {rev && (
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-3">
-                <Field label="Cash agreed ₹">
+                <Field label="P5 mode agreed ₹">
                   <AmountInput
                     value={rev.cash}
                     onChange={(e) => setRev({ ...rev, cash: e.target.value })}
@@ -839,7 +839,7 @@ export default function BookingDetail() {
                   ))}
                   <p className="mt-2 text-txt-secondary">
                     {preview.refund_paise > 0
-                      ? "A refund record (Pending) is created for Accounts to pay; the payout posts contra ledger rows and a Roznamcha cash-out."
+                      ? "A refund record (Pending) is created for Accounts to pay; the payout posts contra ledger rows and a Roznamcha P5 payout."
                       : "Nothing refundable → a forfeiture record is created; no payout."}
                   </p>
                 </div>

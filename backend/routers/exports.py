@@ -16,6 +16,7 @@ from fastapi.responses import FileResponse
 from db import db
 from deps import get_current_user
 from services import clock
+from services.p5_label import p5
 from utils import ApiError, csv_safe
 
 router = APIRouter(prefix="/exports", tags=["exports"])
@@ -39,9 +40,9 @@ def signed_link(export_id: str) -> str:
 def write_csv(path: str, header_line: str, headers: list[str], rows_iter, totals_row: list | None = None) -> int:
     n = 0
     with open(path, "w", newline="") as f:
-        f.write(f"# {header_line}\n")
+        f.write(f"# {p5(header_line)}\n")
         w = csv.writer(f)
-        w.writerow(headers)
+        w.writerow([p5(h) for h in headers])
         for r in rows_iter:
             w.writerow([csv_safe(v) for v in r])
             n += 1

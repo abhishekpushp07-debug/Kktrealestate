@@ -812,7 +812,7 @@ class Story:
         await self.price_all_flats()
         await a.post(
             "/api/roznamcha/opening",
-            {"date": d2s(START), "amount": 2500000, "remarks": "Opening cash — FY 2025-26 cash book"},
+            {"date": d2s(START), "amount": 2500000, "remarks": "Opening P5 — FY 2025-26 P5 day book"},
             as_of=START,
         )
         schedule = []  # (month_index, key, archetype, kwargs)
@@ -880,7 +880,7 @@ class Story:
                 2,
                 "GGV-V",
                 "owner",
-                {"cash_pct": 60, "remarks": "story:owner — ₹1 Cr worked example (60 L cash / 40 L account)"},
+                {"cash_pct": 60, "remarks": "story:owner — ₹1 Cr worked example (60 L P5 mode / 40 L account)"},
             ),
             (3, "SGH-A", "oc", {"charges": [("PARKING", "on_booking"), ("CLUB", "on_booking")]}),
             (12, "SGH-B", "possession", {}),
@@ -1054,7 +1054,7 @@ class Story:
                 {
                     "cash_agreed": cash / 100,
                     "account_agreed": (av - cash) / 100,
-                    "reason": "story: customer increased home-loan component (cash 60% → 50%)",
+                    "reason": "story: customer increased home-loan component (P5 mode 60% → 50%)",
                     "version": d["version"],
                 },
                 as_of=bk["booked"].replace(day=1) + timedelta(days=40),
@@ -1185,7 +1185,7 @@ class Story:
                     "kind": "DEPOSIT",
                     "amount": dep / 100,
                     "bank_account_id": self.bank["id"],
-                    "remarks": "Monthly cash deposit",
+                    "remarks": "Monthly P5 deposit",
                 },
                 as_of=upto,
             )

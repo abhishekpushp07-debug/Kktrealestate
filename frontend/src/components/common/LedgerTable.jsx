@@ -3,7 +3,7 @@ import { useAuth } from "@/context/AuthContext";
 import { Download, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { API, tokens } from "@/lib/api";
-import { inr, fmtDate } from "@/lib/format";
+import { shareLabel, inr, fmtDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { BalanceCell } from "@/components/common/BalanceCell";
 
@@ -20,7 +20,7 @@ const TYPE_LABEL = {
 };
 export const LEDGERS = [
   ["combined", "Combined"],
-  ["cash", "Cash"],
+  ["cash", "P5 mode"],
   ["account", "Account"],
   ["other", "Other charges"],
 ];
@@ -243,7 +243,7 @@ export function LedgerTable({ rows = [], bookingId, bookingNumber, advance }) {
                   {r.mode && r.mode !== "Due" ? r.mode : ""}
                   {r.instrument ? ` · ${r.instrument}` : ""}
                   {r.category && r.type !== "DEMAND" ? (
-                    <span className="ml-1 text-[10px]">({r.category})</span>
+                    <span className="ml-1 text-[10px]">({shareLabel(r.category)})</span>
                   ) : null}
                 </td>
                 <td className="px-3 py-1.5 text-right font-semibold tabular">

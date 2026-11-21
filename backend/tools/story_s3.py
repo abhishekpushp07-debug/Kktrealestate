@@ -343,7 +343,7 @@ def run(keep=False):
     reg_rows = reg_rows_of(reg, bk["booking_number"])
     step(
         6,
-        "Payment: Cash ₹5,00,000 auto",
+        "Payment: P5 mode ₹5,00,000 auto",
         (
             "allocated oldest-first (preview == receipt) · ledger Received rows per allocation · balance down · receipt PDF 'Applied to' · Roznamcha "
             "cash entry "

@@ -260,7 +260,7 @@ export function CustomerCard({ c, people = [] }) {
 }
 
 const BUCKETS = [
-  ["cash", "Cash"],
+  ["cash", "P5 mode"],
   ["account", "Account"],
   ["other_charges", "Other charges"],
   ["combined", "Combined"],

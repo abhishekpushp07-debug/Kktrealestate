@@ -114,7 +114,7 @@ def _jrn11_lines(db, b, post) -> list[tuple[str, str]]:
     if exact:
         out.append(
             (
-                "· JRN-11 exact payment (Cash, auto allocation)",
+                "· JRN-11 exact payment (P5 mode, auto allocation)",
                 f"{inr(exact[1])} clears open lines 1–{exact[0]} (instalment part + charge part), no advance",
             )
         )
@@ -145,7 +145,7 @@ def seed_facts(db, g, today, post):
         ):
             rows.append(
                 (
-                    "JRN-11 booking (open Cash instalment + open other charge)",
+                    "JRN-11 booking (open P5 mode instalment + open other charge)",
                     f"{b['booking_number']} ({(b.get('remarks') or '').split(' ')[0]})",
                 )
             )
@@ -209,7 +209,7 @@ def main():
     head = [
         ("Collected this month (Home)", inr(col.get("month", {}).get("total_paise", 0))),
         (
-            "· Cash / Account / Other",
+            "· P5 mode / Account / Other",
             " / ".join(inr(col.get("month", {}).get(f"{k}_paise", 0)) for k in ("Cash", "Account", "Other")),
         ),
         ("Collected today (Home)", inr(col.get("today", {}).get("total_paise", 0))),

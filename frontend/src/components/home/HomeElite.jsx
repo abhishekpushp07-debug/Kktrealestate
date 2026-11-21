@@ -63,7 +63,7 @@ export function MoneyTodayHero({ d, month, day }) {
           testId="money-today-strip"
           items={[
             ...["cash", "account", "other"].map((k) => ({
-              label: k,
+              label: k === "cash" ? "P5 mode" : k,
               value: rs(d[k].amount),
               to: d[k].drill?.to,
               testId: `money-today-${k}`,

@@ -32,7 +32,7 @@ function GiveWaiver({ b, onClose, onDone }) {
       },
       {
         value: "share:Cash",
-        label: "Cash share",
+        label: "P5 mode share",
         sub: `open ${r(s.cash_due_paise)}`,
         open: s.cash_due_paise,
       },

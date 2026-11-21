@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import api, { errMsg } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { useFetch, useMasterOptions } from "@/hooks/useList";
-import { inr, fmtDate, MODE_LABEL } from "@/lib/format";
+import { shareLabel, inr, fmtDate, MODE_LABEL } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Card, Field, Money, Num, Skeleton, StatTile, StatusPill } from "@/components/v2";
 import { Select } from "@/components/v2/Select";
@@ -37,7 +37,7 @@ function Group({ title, rows, testId }) {
           {entries.map(([k, v]) => (
             <li key={k} className="flex h-11 items-center justify-between px-5 text-sm">
               <span className="text-txt-secondary">
-                {k}
+                {shareLabel(k)}
                 {v.count != null && (
                   <span className="ml-1.5 text-xs text-txt-muted">×{v.count}</span>
                 )}
@@ -95,7 +95,7 @@ export default function Roznamcha({ embedded }) {
         amount: Number(opening.amount),
         remarks: opening.remarks || null,
       });
-      toast.success("Opening cash saved");
+      toast.success("Opening P5 saved");
       setOpening(null);
       reload();
     } catch (e) {
@@ -107,7 +107,7 @@ export default function Roznamcha({ embedded }) {
     <div className="space-y-8" data-testid="roznamcha-page">
       {undo && (
         <ReasonDialog
-          title={undo.kind === "contra" ? "Undo contra entry" : "Undo opening cash"}
+          title={undo.kind === "contra" ? "Undo contra entry" : "Undo opening P5"}
           body="A reversing entry is posted on the same day; the original stays in the day book. Then post the correct one."
           cta="Post reversing entry"
           testId="rozn-undo"
@@ -124,7 +124,7 @@ export default function Roznamcha({ embedded }) {
           roznamcha.
         </h1>
         <p className="e-sub">
-          The day book — cash in, cash out and what is left in hand, day by day.
+          The P5 day book — P5 in, P5 out and what is left in hand, day by day.
         </p>
       </header>
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between print:hidden">
@@ -181,7 +181,7 @@ export default function Roznamcha({ embedded }) {
               onClick={() => setOpening({ date, amount: "", remarks: "" })}
               data-testid="rozn-set-opening"
             >
-              Set opening cash
+              Set opening P5
             </Button>
           )}
           <Button variant="soft" onClick={() => window.print()} data-testid="rozn-print">
@@ -193,8 +193,8 @@ export default function Roznamcha({ embedded }) {
       {opening && (
         <Card className="print:hidden" testId="rozn-opening-form">
           <p className="text-sm text-txt-secondary">
-            Opening balance of the cash book (first day). Closing cash = opening + cash receipts −
-            deposits + withdrawals − cash refunds.
+            Opening balance of the P5 day book (first day). Closing P5 = opening + P5 receipts −
+            deposits + withdrawals − P5 refunds.
           </p>
           <div className="mt-3 grid gap-3 md:grid-cols-4">
             <Field label="As on date" required>
@@ -205,7 +205,7 @@ export default function Roznamcha({ embedded }) {
                 data-testid="rozn-opening-date"
               />
             </Field>
-            <Field label="Opening cash ₹" required>
+            <Field label="Opening P5 ₹" required>
               <AmountInput
                 className="input"
                 value={opening.amount}
@@ -245,28 +245,28 @@ export default function Roznamcha({ embedded }) {
             data-testid="rozn-summary"
           >
             <StatTile
-              label="Opening cash"
+              label="Opening P5"
               value={inr(d.opening_cash)}
               hint={`carried into ${fmtDate(date)}`}
               icon={ArrowUpFromLine}
               testId="rozn-opening"
             />
             <StatTile
-              label="Cash received"
+              label="P5 received"
               value={inr(d.cash_received)}
               hint={`${d.receipts.length} receipts · total ${inr(d.total_receipts)}`}
               icon={Receipt}
               testId="rozn-received"
             />
             <StatTile
-              label="Cash paid out"
+              label="P5 paid out"
               value={inr(d.cash_paid_out)}
               hint={`deposited ${inr(d.bank_deposits)} · refunds ${inr(d.cash_refunds)} · reversed ${inr(d.cash_reversed)}`}
               icon={ArrowDownToLine}
               testId="rozn-paid-out"
             />
             <StatTile
-              label="Closing cash"
+              label="P5 in hand"
               value={inr(d.closing_cash)}
               hint={`pending cheques ${inr(d.pending)}`}
               icon={Receipt}
@@ -274,8 +274,8 @@ export default function Roznamcha({ embedded }) {
             />
           </div>
           <p className="tnum text-sm text-txt-secondary" data-testid="rozn-formula">
-            Opening {inr(d.opening_cash)} + cash in {inr(d.cash_received + d.cash_withdrawals)} −
-            cash out {inr(d.cash_paid_out)} = closing {inr(d.closing_cash)}
+            Opening {inr(d.opening_cash)} + P5 in {inr(d.cash_received + d.cash_withdrawals)} − P5
+            out {inr(d.cash_paid_out)} = closing {inr(d.closing_cash)}
             {d.cash_withdrawals ? ` (incl. ${inr(d.cash_withdrawals)} withdrawn from bank)` : ""}
           </p>
           <div className="grid gap-6 lg:grid-cols-3">
@@ -295,7 +295,7 @@ export default function Roznamcha({ embedded }) {
                   <Segmented
                     options={[
                       { value: "DEPOSIT", label: "Deposit to bank" },
-                      { value: "WITHDRAWAL", label: "Withdraw cash" },
+                      { value: "WITHDRAWAL", label: "Withdraw P5" },
                     ]}
                     value={contra.kind}
                     onChange={(v) => setContra({ ...contra, kind: v })}
@@ -387,7 +387,9 @@ export default function Roznamcha({ embedded }) {
                           </div>
                         </td>
                         <td className="px-4 py-2 text-txt-secondary">
-                          {p.against === "FLAT_VALUE" ? p.payment_category : p.other_charge_name}
+                          {p.against === "FLAT_VALUE"
+                            ? shareLabel(p.payment_category)
+                            : p.other_charge_name}
                         </td>
                         <td className="px-4 py-2 text-txt-secondary">{p.payment_mode_name}</td>
                         <td className="px-4 py-2 text-right font-display text-base text-ink-950">
@@ -414,8 +416,8 @@ export default function Roznamcha({ embedded }) {
                         <td className="px-4 py-2 text-txt-secondary">Refund on cancellation</td>
                         <td className="px-4 py-2 text-txt-secondary">
                           {r.mode === "CASH"
-                            ? "Cash"
-                            : `${MODE_LABEL[r.mode] || r.mode} · not cash`}
+                            ? "P5 mode"
+                            : `${MODE_LABEL[r.mode] || r.mode} · not P5 mode`}
                         </td>
                         <td
                           className={cn(
@@ -445,9 +447,9 @@ export default function Roznamcha({ embedded }) {
                             <span className="font-semibold text-ink-950">{p.customer_name}</span>
                           </td>
                           <td className="px-4 py-2 text-txt-secondary">
-                            Receipt reversed · cash back
+                            Receipt reversed · P5 back
                           </td>
-                          <td className="px-4 py-2 text-txt-secondary">Cash</td>
+                          <td className="px-4 py-2 text-txt-secondary">P5 mode</td>
                           <td className="px-4 py-2 text-right font-display text-base text-brick">
                             −<Num s={inr(p.amount)} />
                           </td>
@@ -466,7 +468,7 @@ export default function Roznamcha({ embedded }) {
                           CONTRA
                         </td>
                         <td className="px-4 py-2 text-txt-secondary" colSpan={3}>
-                          {c.kind === "DEPOSIT" ? "Cash deposited to" : "Cash withdrawn from"}{" "}
+                          {c.kind === "DEPOSIT" ? "P5 deposited to" : "P5 withdrawn from"}{" "}
                           {c.bank_name}
                           {c.remarks && ` · ${c.remarks}`}
                         </td>
@@ -507,7 +509,7 @@ export default function Roznamcha({ embedded }) {
                           OPENING
                         </td>
                         <td className="px-4 py-2 text-txt-secondary" colSpan={3}>
-                          {o.reverses_id ? "Opening cash undone" : "Opening cash set"}
+                          {o.reverses_id ? "Opening P5 undone" : "Opening P5 set"}
                           {o.remarks && ` · ${o.remarks}`} · {o.created_by_name}
                         </td>
                         <td className="px-4 py-2 text-right font-display text-base">

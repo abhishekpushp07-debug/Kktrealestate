@@ -2705,3 +2705,10 @@ REGISTRY["service-sla"] = _legacy(
     tieout="= existing Service requests & SLA",
 )
 REDIRECTS["service-sla"] = "service-sla"
+
+# 3J REQ-440: the three totals on every booking-level report
+from reports_v3 import three as _THREE  # noqa: E402
+
+for _k in ("customer-status", "outstanding", "cash-vs-account", "discount-register", "booking-register"):
+    _THREE.attach(REGISTRY[_k])
+_THREE.attach(REGISTRY["bills-vs-collection"], "line")

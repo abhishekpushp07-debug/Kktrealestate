@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+import { ThreeTotals } from "@/components/common/ThreeTotals";
 import { pick, branch } from "@/lib/branch";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { CompletenessRing } from "@/components/v2/Completeness";
@@ -378,7 +379,7 @@ export default function Customer360() {
                 <Tile
                   label="Billed"
                   value={inrShort(S.bill_raised_paise / 100)}
-                  hint="Cash · Account · Other"
+                  hint="P5 mode · Account · Other"
                   testId="kn-bill_raised"
                   spark={
                     tr && (
@@ -856,6 +857,7 @@ function Overview({ c, P, id, can }) {
               <p className="text-xs text-txt-secondary">
                 {b.booking_number} · {b.plan_summary?.plan_name || "No plan"}
               </p>
+              <ThreeTotals t={b.three_totals} testId={`booking-mini-${b.booking_number}-totals`} compact />
               {b.summary && (
                 <p className="mt-1 text-xs tabular-nums text-txt-secondary">
                   Billed {inrShort(b.summary.total_bill_raised_paise / 100)} · Received{" "}

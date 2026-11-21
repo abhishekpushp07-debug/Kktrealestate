@@ -81,7 +81,7 @@ export function TransferStep({ f, setF, flats, booking, v }) {
       </div>
       {revise && (
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Cash %" hint={`current ${curPct}%`}>
+          <Field label="P5 mode %" hint={`current ${curPct}%`}>
             <Input
               type="number"
               min="0"
@@ -92,7 +92,7 @@ export function TransferStep({ f, setF, flats, booking, v }) {
               data-testid="transfer-cash-pct"
             />
           </Field>
-          <Field label="Cash amount ₹">
+          <Field label="P5 mode amount ₹">
             <AmountInput
               value={Math.round(newCash / 100)}
               onChange={(e) =>
@@ -111,13 +111,13 @@ export function TransferStep({ f, setF, flats, booking, v }) {
             data-testid="transfer-split-check"
           >
             {belowCash
-              ? `Cash bucket ${inr(newCash / 100)} is below cash already received ` +
-                `${inr((s.cash_paid_paise || 0) / 100)} — raise cash % to at least ${minPct}%.`
+              ? `P5 mode share ${inr(newCash / 100)} is below P5 mode already received ` +
+                `${inr((s.cash_paid_paise || 0) / 100)} — raise P5 mode % to at least ${minPct}%.`
               : belowAcc
                 ? `Account bucket ${inr(newAcc / 100)} is below account money received ` +
-                  `${inr((s.account_paid_paise || 0) / 100)} — lower cash % to at most ${maxPct}%.`
-                : `New agreement ${inr(newPrice / 100)} → cash ${inr(newCash / 100)} / account ` +
-                  `${inr(newAcc / 100)} (received: cash ${inr((s.cash_paid_paise || 0) / 100)}, account ${inr((s.account_paid_paise || 0) / 100)}).`}
+                  `${inr((s.account_paid_paise || 0) / 100)} — lower P5 mode % to at most ${maxPct}%.`
+                : `New agreement ${inr(newPrice / 100)} → P5 mode ${inr(newCash / 100)} / account ` +
+                  `${inr(newAcc / 100)} (received: P5 mode ${inr((s.cash_paid_paise || 0) / 100)}, account ${inr((s.account_paid_paise || 0) / 100)}).`}
           </p>
         </div>
       )}
