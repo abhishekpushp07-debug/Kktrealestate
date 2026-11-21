@@ -6,31 +6,32 @@ import { AmountInput } from "@/components/common/AmountInput";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
-/** Phase 3J — the booking price card. Every figure comes from the server (`POST /flat-cost/{id}/price`); locked lines
- * are the flat's saved cost; only the discount, the cash / account split and the GST rates are editable. */
+/** Phase 3J v2 — the booking price card. Every figure comes from the server (`POST /flat-cost/{id}/price`); locked
+ * lines are the flat's saved cost; only the discount, the P5 mode / Account split and the GST settings are editable. */
 export const EMPTY_PRICE = {
   discount_mode: "per_sqft",
   discount_rate: "",
   discount_total: "",
-  cash: "",
+  p5: "",
   gst_account_percent: null,
-  maint_gst_percent: null,
-  others_gst_percent: [],
+  gst_parking: null,
+  gst_maintenance: null,
+  gst_others: [],
 };
 
 const n = (v) => (v === "" || v == null ? null : Number(v));
 
-export function priceBody(px, cost, accountTyped) {
+export function priceBody(px, cost) {
   const t = cost?.totals || {};
   return {
     discount_mode: px.discount_mode,
     discount_rate: px.discount_mode === "per_sqft" ? n(px.discount_rate) || 0 : null,
     discount_total: px.discount_mode === "total" ? n(px.discount_total) || 0 : null,
-    cash: n(px.cash),
-    account: accountTyped ?? null,
+    p5: n(px.p5),
     gst_account_percent: n(px.gst_account_percent),
-    maint_gst_percent: n(px.maint_gst_percent),
-    others_gst_percent: (cost?.cost?.others || []).map((_, i) => n(px.others_gst_percent[i])),
+    gst_parking: px.gst_parking,
+    gst_maintenance: px.gst_maintenance,
+    gst_others: (cost?.cost?.others || []).map((_, i) => px.gst_others[i] ?? null),
     locked: {
       flat_value: t.flat,
       parking: t.parking,
@@ -58,7 +59,7 @@ function Row({ label, value, locked, strong, testId, sub }) {
   );
 }
 
-function RateInput({ value, auto, source, onChange, testId }) {
+function Rate({ value, source, onChange, testId }) {
   return (
     <span className="inline-flex items-center gap-1.5">
       <Input
@@ -67,8 +68,8 @@ function RateInput({ value, auto, source, onChange, testId }) {
         max="28"
         step="0.5"
         className="!h-7 w-16 text-right text-sm"
-        value={value ?? auto ?? ""}
-        onChange={(e) => onChange(e.target.value)}
+        value={value ?? ""}
+        onChange={(e) => onChange(e.target.value === "" ? null : Number(e.target.value))}
         data-testid={testId}
       />
       <span className="text-xs text-txt-muted">%</span>
@@ -90,24 +91,51 @@ function RateInput({ value, auto, source, onChange, testId }) {
   );
 }
 
-function usePrice(flatId, cost, px, accountTyped) {
+/** One optional GST (parking / maintenance / other cost): switch + rate, starting from the server's resolved state. */
+function OptGst({ label, g, onChange, testId }) {
+  if (!g) return null;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 py-1.5" data-testid={testId}>
+      <label className="flex items-center gap-2 text-sm text-txt-secondary">
+        <input
+          type="checkbox"
+          checked={!!g.on}
+          onChange={(e) =>
+            onChange({ on: e.target.checked, percent: g.source === "set" ? g.percent : null })
+          }
+          data-testid={`${testId}-switch`}
+        />
+        GST on {label}
+      </label>
+      {g.on && (
+        <Rate
+          value={g.percent}
+          source={g.source}
+          onChange={(v) => onChange({ on: true, percent: v })}
+          testId={`${testId}-rate`}
+        />
+      )}
+      <span className="font-mono text-sm" data-testid={`${testId}-value`}>
+        {g.on ? inr(g.amount) : "off"}
+      </span>
+    </div>
+  );
+}
+
+function usePrice(flatId, cost, px) {
   const [res, setRes] = useState(null);
   const [err, setErr] = useState(null);
   useEffect(() => {
     if (!flatId || !cost?.ready) return;
-    const body = priceBody(px, cost, accountTyped);
+    const body = priceBody(px, cost);
     const t = setTimeout(() => {
       api
-        .post(`/flat-cost/${flatId}/price`, {
-          ...body,
-          cash: body.cash ?? 0,
-          account: accountTyped ?? null,
-        })
+        .post(`/flat-cost/${flatId}/price`, { ...body, p5: body.p5 ?? 0 })
         .then((r) => {
           setRes(r.data);
           setErr(
-            body.cash == null
-              ? { code: "CASH_MISSING", message: "Type the cash component (0 is allowed)" }
+            body.p5 == null
+              ? { code: "P5_MISSING", message: "Type the P5 mode amount (0 is allowed)" }
               : null,
           );
         })
@@ -117,27 +145,20 @@ function usePrice(flatId, cost, px, accountTyped) {
         });
     }, 180);
     return () => clearTimeout(t);
-  }, [flatId, cost, px, accountTyped]);
+  }, [flatId, cost, px]);
   return { res, err };
 }
 
 export function PriceCard3J({ flatId, cost, px, setPx, discReason, setDiscReason, onResult }) {
-  const [accountTyped, setAccountTyped] = useState(null);
-  const { res, err } = usePrice(flatId, cost, px, accountTyped);
+  const { res, err } = usePrice(flatId, cost, px);
   useEffect(() => onResult?.(res, err), [res, err, onResult]);
   const area = cost?.saleable_sqft || 0;
   const t = cost?.totals || {};
   const set = (k, v) => setPx((p) => ({ ...p, [k]: v }));
-  const fp = res?.flat_plus_parking;
-  const typeCash = (v) => {
-    setAccountTyped(null);
-    set("cash", v);
-  };
+  const total = res?.total_before_gst;
   const typeAccount = (v) => {
     const a = n(v);
-    if (a == null || fp == null) return;
-    setAccountTyped(null);
-    set("cash", String(Math.max(fp - a, 0)));
+    if (a != null && total != null) set("p5", String(Math.max(total - a, 0)));
   };
   const disc = res?.discount?.amount || 0;
   return (
@@ -211,26 +232,34 @@ export function PriceCard3J({ flatId, cost, px, setPx, discReason, setDiscReason
           locked
           testId="price-parking"
         />
-        <Row label="Flat + parking" value={fp} strong testId="price-flat-plus-parking" />
+        <Row label="Maintenance" value={t.maintenance} locked testId="price-maintenance" />
+        <Row
+          label="Other costs"
+          sub={(cost?.cost?.others || []).map((o) => o.name).join(", ")}
+          value={t.others_total}
+          locked
+          testId="price-others"
+        />
+        <Row label="Total (before GST)" value={total} strong testId="price-total-before-gst" />
       </div>
       <div
         className="grid gap-3 rounded-xl border border-line p-4 sm:grid-cols-2"
         data-testid="price-split"
       >
         <label className="text-sm text-txt-secondary">
-          Cash component ₹
+          P5 mode ₹
           <AmountInput
             className="input mt-1"
-            value={px.cash}
-            onChange={(e) => typeCash(e.target.value)}
-            data-testid="price-cash"
+            value={px.p5}
+            onChange={(e) => set("p5", e.target.value)}
+            data-testid="price-p5"
           />
         </label>
         <label className="text-sm text-txt-secondary">
-          In account (RERA) ₹
+          Account (RERA) ₹
           <AmountInput
             className="input mt-1"
-            value={px.cash === "" ? "" : String(res?.account ?? "")}
+            value={px.p5 === "" ? "" : String(res?.account ?? "")}
             onChange={(e) => typeAccount(e.target.value)}
             data-testid="price-account"
           />
@@ -239,9 +268,8 @@ export function PriceCard3J({ flatId, cost, px, setPx, discReason, setDiscReason
       <div className="rounded-xl border border-line p-4" data-testid="price-gst">
         <div className="flex flex-wrap items-center justify-between gap-2 py-1.5">
           <span className="text-sm text-txt-secondary">GST on account</span>
-          <RateInput
-            value={px.gst_account_percent}
-            auto={res?.gst_account?.percent}
+          <Rate
+            value={px.gst_account_percent ?? res?.gst_account?.percent}
             source={res?.gst_account?.source}
             onChange={(v) => set("gst_account_percent", v)}
             testId="price-gst-account-rate"
@@ -250,57 +278,46 @@ export function PriceCard3J({ flatId, cost, px, setPx, discReason, setDiscReason
             {inr(res?.gst_account?.amount)}
           </span>
         </div>
-        <Row label="Maintenance" value={t.maintenance} locked testId="price-maintenance" />
-        <div className="flex flex-wrap items-center justify-between gap-2 py-1.5">
-          <span className="text-sm text-txt-secondary">Maintenance GST</span>
-          <RateInput
-            value={px.maint_gst_percent}
-            auto={res?.maintenance_gst?.percent}
-            source={res?.maintenance_gst?.source}
-            onChange={(v) => set("maint_gst_percent", v)}
-            testId="price-maint-gst-rate"
+        {t.parking > 0 && (
+          <OptGst
+            label="parking"
+            g={res?.gst_parking}
+            onChange={(v) => set("gst_parking", v)}
+            testId="price-gst-parking"
           />
-          <span className="font-mono text-sm" data-testid="price-maint-gst-value">
-            {inr(res?.maintenance_gst?.amount)}
-          </span>
-        </div>
-        {(res?.others || cost?.cost?.others || []).map((o, i) => (
-          <div
+        )}
+        {t.maintenance > 0 && (
+          <OptGst
+            label="maintenance"
+            g={res?.gst_maintenance}
+            onChange={(v) => set("gst_maintenance", v)}
+            testId="price-gst-maintenance"
+          />
+        )}
+        {(res?.others || []).map((o, i) => (
+          <OptGst
             key={`${o.charge_type_id}-${i}`}
-            className="flex flex-wrap items-center justify-between gap-2 py-1.5"
-          >
-            <span className="flex items-center gap-1.5 text-sm text-txt-secondary">
-              <Lock className="h-3 w-3" />
-              {o.name} {inr(o.amount)}
-            </span>
-            <RateInput
-              value={px.others_gst_percent[i]}
-              auto={o.gst_percent}
-              source={o.gst_source}
-              onChange={(v) =>
-                setPx((p) => {
-                  const a = [...p.others_gst_percent];
-                  a[i] = v;
-                  return { ...p, others_gst_percent: a };
-                })
-              }
-              testId={`price-other-gst-rate-${i}`}
-            />
-            <span className="font-mono text-sm" data-testid={`price-other-gst-value-${i}`}>
-              {inr(o.gst)}
-            </span>
-          </div>
+            label={o.name || "other cost"}
+            g={o.gst}
+            onChange={(v) =>
+              setPx((p) => {
+                const a = [...p.gst_others];
+                a[i] = v;
+                return { ...p, gst_others: a };
+              })
+            }
+            testId={`price-gst-other-${i}`}
+          />
         ))}
       </div>
       <div className="rounded-xl bg-ink-950 p-4 text-warm-50" data-testid="price-totals">
+        <div className="flex justify-between py-0.5 text-sm" data-testid="price-total-gst">
+          <span className="text-warm-200/80">Total GST</span>
+          <span className="font-mono">{inr(res?.total_gst)}</span>
+        </div>
         {[
-          ["Agreement value (account + GST)", res?.agreement_value, "price-total-agreement"],
-          ["Cash component", res?.cash, "price-total-cash"],
-          ["Package deal cost", res?.package, "price-total-package"],
-          ["Maintenance", res?.maintenance?.value, "price-total-maintenance"],
-          ["Maintenance GST", res?.maintenance_gst?.amount, "price-total-maint-gst"],
-          ["Other costs", res?.others_total, "price-total-others"],
-          ["Other costs GST", res?.others_gst, "price-total-others-gst"],
+          ["Total agreement value", res?.total_agreement_value, "price-total-agreement"],
+          ["Total P5 mode", res?.total_p5, "price-total-p5"],
         ].map(([l, v, id]) => (
           <div key={id} className="flex justify-between py-0.5 text-sm" data-testid={id}>
             <span className="text-warm-200/80">{l}</span>
@@ -309,10 +326,10 @@ export function PriceCard3J({ flatId, cost, px, setPx, discReason, setDiscReason
         ))}
         <div
           className="mt-2 flex justify-between border-t border-warm-200/20 pt-2"
-          data-testid="price-total-final"
+          data-testid="price-total-deal"
         >
-          <span className="label !text-warm-200/80">Final cost</span>
-          <span className="font-display text-2xl">{inr(res?.final)}</span>
+          <span className="label !text-warm-200/80">Total deal value</span>
+          <span className="font-display text-2xl">{inr(res?.total_deal_value)}</span>
         </div>
       </div>
       {err && (

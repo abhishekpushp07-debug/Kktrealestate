@@ -214,6 +214,14 @@ function CostEditor({ flat, chargeTypes, canEdit, onSaved }) {
   };
   const save = async () => {
     try {
+      const withGst = (l) =>
+        l
+          ? {
+              ...clean(l),
+              gst_on: !!l.gst_on,
+              gst_percent: l.gst_on ? (l.gst_percent ?? null) : null,
+            }
+          : null;
       const clean = (l) =>
         l
           ? {
@@ -224,11 +232,11 @@ function CostEditor({ flat, chargeTypes, canEdit, onSaved }) {
           : null;
       await api.put(`/flat-cost/${flat.id}`, {
         flat: clean(c.flat),
-        parking: clean(c.parking),
-        maintenance: clean(c.maintenance),
+        parking: withGst(c.parking),
+        maintenance: withGst(c.maintenance),
         others: (c.others || [])
           .filter((o) => o.charge_type_id)
-          .map((o) => ({ charge_type_id: o.charge_type_id, ...clean(o) })),
+          .map((o) => ({ charge_type_id: o.charge_type_id, ...withGst(o) })),
         version: flat.version,
       });
       toast.success(`Cost saved for ${flat.flat_number}`);
@@ -274,6 +282,7 @@ function CostEditor({ flat, chargeTypes, canEdit, onSaved }) {
           ro={ro}
           onChange={set("parking")}
           testId="fc-parking"
+          gst
           sub={(flat.parking_slots || []).map((s) => s.number).join(", ") || "No parking attached"}
         />
         <CostLineEditor
@@ -284,6 +293,7 @@ function CostEditor({ flat, chargeTypes, canEdit, onSaved }) {
           ro={ro}
           onChange={set("maintenance")}
           testId="fc-maintenance"
+          gst
         />
         <div className="rounded-xl border border-line p-4" data-testid="fc-others">
           <p className="font-semibold text-ink-950">4 Other costs</p>
@@ -322,6 +332,7 @@ function CostEditor({ flat, chargeTypes, canEdit, onSaved }) {
                   }))
                 }
                 testId={`fc-other-${i}`}
+                gst
               />
               {!ro && (
                 <button

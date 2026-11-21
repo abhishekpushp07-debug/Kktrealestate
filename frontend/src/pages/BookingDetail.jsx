@@ -53,6 +53,7 @@ import { SendReminderButton } from "@/components/common/SendReminderButton";
 import { ConnectedTo } from "@/components/common/ConnectedTo";
 import { KycBadge } from "@/components/common/KycSlots";
 import { PriceSummary } from "@/components/common/BreakdownCard";
+import { ThreeTotals } from "@/components/common/ThreeTotals";
 
 // REQ-112: exactly five tabs
 const TABS = [
@@ -216,7 +217,7 @@ export default function BookingDetail() {
               {[b.project_name, b.block_name, b.flat_snapshot.flat_number]
                 .filter(Boolean)
                 .join(" · ")}
-              {b.pricing?.model !== "3j" && (
+              {b.pricing?.model !== "3j-v2" && (
                 <span className="ml-2 pill" data-testid="booking-old-price-model">
                   Old price model
                 </span>
@@ -231,6 +232,7 @@ export default function BookingDetail() {
                 {b.customer_name}
               </Link>
             </h1>
+            <ThreeTotals t={b.three_totals} testId="booking-three-totals" dark />
             <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-[#aab4c8]">
               <StatusPill status={b.status} />
               <KycBadge k={b.kyc_completeness} testId="booking-kyc-badge" />

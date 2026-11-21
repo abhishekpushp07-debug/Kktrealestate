@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { branch } from "@/lib/branch";
+import { ThreeTotals } from "@/components/common/ThreeTotals";
 import { Link } from "react-router-dom";
 import { FileSignature, Plus, Search } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
@@ -87,6 +88,11 @@ export function BookingTile({ b }) {
             Agreement <Money value={agr / 100} short className="text-ink-950" />
           </span>
         </div>
+        <ThreeTotals
+          t={b.three_totals}
+          testId={`booking-card-totals-${b.booking_number}`}
+          compact
+        />
       </Card>
     </Link>
   );

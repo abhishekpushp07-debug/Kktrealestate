@@ -10,7 +10,7 @@ export const lineTotal = (l, area) => {
 };
 
 /** One cost line: Per sq ft ⇄ Fixed amount. Typing the rate fills the total; typing the total fills the rate (2 decimals). */
-export function CostLineEditor({ n, title, sub, line, area, ro, onChange, testId, compact }) {
+export function CostLineEditor({ n, title, sub, line, area, ro, onChange, testId, compact, gst }) {
   const l = line || { mode: "fixed" };
   const total = lineTotal(l, area);
   const typeTotal = (v) => onChange({ ...l, mode: "fixed", amount: v });
@@ -46,6 +46,40 @@ export function CostLineEditor({ n, title, sub, line, area, ro, onChange, testId
       <span className="text-xs text-txt-muted" data-testid={`${testId}-mode`}>
         {l.mode === "per_sqft" ? "stored per sq ft" : "stored as a fixed amount"}
       </span>
+      {gst && (
+        <label
+          className="flex items-center gap-1.5 text-xs text-txt-muted"
+          data-testid={`${testId}-gst`}
+        >
+          <input
+            type="checkbox"
+            disabled={ro}
+            checked={!!l.gst_on}
+            onChange={(e) => onChange({ ...l, gst_on: e.target.checked })}
+            data-testid={`${testId}-gst-on`}
+          />
+          GST at booking
+          {l.gst_on && (
+            <Input
+              type="number"
+              min="0"
+              max="28"
+              step="0.5"
+              className="!h-7 w-16"
+              disabled={ro}
+              value={l.gst_percent ?? 18}
+              onChange={(e) =>
+                onChange({
+                  ...l,
+                  gst_percent: e.target.value === "" ? null : Number(e.target.value),
+                })
+              }
+              data-testid={`${testId}-gst-rate`}
+            />
+          )}
+          {l.gst_on && "%"}
+        </label>
+      )}
       {!area && (
         <span className="text-xs text-brick" data-testid={`${testId}-no-area`}>
           Add the saleable area first
