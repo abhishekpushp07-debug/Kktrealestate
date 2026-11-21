@@ -331,7 +331,6 @@ def _v2_body(self, url, kwargs):
     fc = _cost_flat(
         self, root, hh, body["flat_id"], max(listed, agr)
     )  # list price on the flat line; below it = discount
-    total = ((fc.get("totals") or {}).get("total")) or agr
     p5 = round(float(body.get("cash_agreed") or 0))
     if p5 >= agr:  # v2: Account must be > ₹0 — keep a ₹100 Account share
         p5 = agr - 100
