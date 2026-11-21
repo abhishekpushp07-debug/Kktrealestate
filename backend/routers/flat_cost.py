@@ -70,7 +70,7 @@ async def _others(company_id: str, lines: list[OtherLine]) -> list[dict]:
     for o in lines:
         ct = cts.get(o.charge_type_id)
         if not ct or ct.get("code") in NO_TIMING:
-            raise ApiError(422, "Pick an other cost from the charge-type master", "INVALID_CHARGE_TYPE")
+            raise ApiError(400, "Pick an other cost from the charge-type master", "INVALID_CHARGE_TYPE")
         out.append(
             {
                 **o.model_dump(),
@@ -153,7 +153,7 @@ async def list_costs(
 
 
 @router.get("/{flat_id}")
-async def get_cost(flat_id: str, user: dict = Depends(require("masters.flat.view"))):
+async def get_cost(flat_id: str, user: dict = Depends(require_any("masters.flat.view", "sales.booking.create"))):
     flat = await get_or_404(db.flats, flat_id, "Flat")
     ensure_project_access(user, flat["project_id"])
     slots = await db.parking_slots.find(

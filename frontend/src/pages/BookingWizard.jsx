@@ -1,7 +1,7 @@
 import { plural } from "@/lib/format";
 import { TypedMasterInput } from "@/components/common/TypedMasterInput";
 import { NativeSelect } from "@/components/common/EliteInputs";
-import { useEffect, useMemo, useState, lazy, Suspense } from "react";
+import { useCallback, useEffect, useMemo, useState, lazy, Suspense } from "react";
 import { showNextStep } from "@/components/common/NextStep";
 import { AmountInput } from "@/components/common/AmountInput";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -27,6 +27,7 @@ import { BreakdownCard } from "@/components/common/BreakdownCard";
 import { KycSlots } from "@/components/common/KycSlots";
 import { useCatalogues } from "@/hooks/useCatalogues";
 import { Button } from "@/components/ui/button";
+import { EMPTY_PRICE, PriceCard3J, priceBody } from "@/components/booking/PriceCard3J";
 import { businessToday } from "@/lib/businessDay";
 
 const CustomerForm = lazy(() => import("@/components/v2/QuickCustomerSheet"));
@@ -248,22 +249,36 @@ export default function BookingWizard() {
       toast.error(errMsg(e));
     }
   };
+  const { data: flatCost } = useFetch(flat?.id ? `/flat-cost/${flat.id}` : null, [flat?.id]);
+  const is3j = !!flatCost?.ready;
+  const [px, setPx] = useState(EMPTY_PRICE);
+  const [priceRes, setPriceRes] = useState({ res: null, err: null });
+  const onPrice = useCallback((res, err) => setPriceRes({ res, err }), []);
+  const disc3j = priceRes.res?.discount?.amount || 0;
+  const price3jOk =
+    !!priceRes.res && !priceRes.err && !(disc3j > 0 && discReason.trim().length < 2);
   const canNext = [
-    !!customer && !!flat,
-    sumOk && (!plans?.length || !!planId) && !discMissing,
+    !!customer && !!flat && !!flatCost?.ready,
+    (is3j ? price3jOk : sumOk && !discMissing) && (!plans?.length || !!planId),
     true,
   ][step];
+  const why3j =
+    priceRes.err?.message || (disc3j > 0 ? "Pick the discount reason" : "Pick the payment plan");
   const nextWhy = canNext
     ? null
     : step === 0
       ? !flat
         ? "Pick the flat"
-        : "Pick or add the customer"
-      : !sumOk
-        ? "Cash + Account must equal the agreement value"
-        : discMissing
-          ? "Pick the discount reason"
-          : "Pick the payment plan";
+        : !customer
+          ? "Pick or add the customer"
+          : "Cost not set — set it in Masters → Flat cost & parking"
+      : is3j
+        ? why3j
+        : !sumOk
+          ? "Cash + Account must equal the agreement value"
+          : discMissing
+            ? "Pick the discount reason"
+            : "Pick the payment plan";
 
   const submit = async () => {
     setBusy(true);
@@ -273,7 +288,7 @@ export default function BookingWizard() {
         customer_id: customer.id,
         lead_id: leadId || null,
         sales_user_id: salesUserId || null,
-        discount_reason: discGiven > 0 ? discReason.trim() : null,
+        discount_reason: (is3j ? disc3j : discGiven) > 0 ? discReason.trim() : null,
         booking_date: bookingDate,
         agreement_value: total,
         cash_agreed: cash,
@@ -299,6 +314,17 @@ export default function BookingWizard() {
             phone: c.phone.replace(/\D/g, "") || null,
           })),
       };
+      if (is3j) {
+        for (const k of [
+          "agreement_value",
+          "cash_agreed",
+          "account_agreed",
+          "other_charges",
+          "agreement_gst_percent",
+        ])
+          delete body[k];
+        body.price = priceBody(px, flatCost, null);
+      }
       const r = await api.post("/bookings", body);
       clearDraft();
       toast.success(
@@ -648,189 +674,206 @@ export default function BookingWizard() {
           )}
           {step === 1 && (
             <div className="space-y-5" data-testid="wiz-price-plan">
-              <div className="grid gap-4 md:grid-cols-4">
-                <Field
-                  label="Agreement value ₹"
-                  required
-                  hint={`List price ${inr(listPrice)}${canEditAgr ? " · editable" : ""}`}
-                >
-                  <AmountInput
-                    value={agr.total}
-                    readOnly={!canEditAgr}
-                    onChange={(e) => {
-                      const t = Math.round(Number(e.target.value) || 0);
-                      const c = Math.round((t * (Number(agr.cashPct) || 0)) / 100);
-                      setAgr((a) => ({
-                        ...a,
-                        total: e.target.value,
-                        cash: String(c),
-                        account: String(t - c),
-                      }));
-                    }}
-                    data-testid="wiz-total"
-                  />
-                  <FieldError name="agreement_value" fields={fe.fields} />
-                </Field>
-                <Field label="Discount ₹">
-                  <AmountInput
-                    value={discount}
-                    onChange={(e) => setDiscount(e.target.value)}
-                    data-testid="wiz-discount"
-                  />
-                </Field>
-                <Field
-                  label="Cash share %"
-                  required
-                  hint={`Default ${defaultCashPct}% · cash ${inr(cash)} / account ${inr(account)}`}
-                >
-                  <Input
-                    type="number"
-                    min="0"
-                    max="100"
-                    step="0.5"
-                    value={agr.cashPct}
-                    onChange={(e) => setCashPct(e.target.value)}
-                    data-testid="wiz-cash"
-                  />
-                  <FieldError name="cash_agreed" fields={fe.fields} />
-                </Field>
-                <Field label="Account ₹" required>
-                  <AmountInput
-                    value={agr.account}
-                    onChange={(e) => {
-                      const acc = Math.round(Number(e.target.value) || 0);
-                      setAgr((a) => ({
-                        ...a,
-                        account: e.target.value,
-                        cash: String(Math.max(total - acc, 0)),
-                        cashPct: total
-                          ? String(Math.round(((total - acc) / total) * 1000) / 10)
-                          : a.cashPct,
-                      }));
-                    }}
-                    data-testid="wiz-account"
-                  />
-                </Field>
-              </div>
-              <div
-                className="rounded-2xl border border-warm-200 bg-white/70 p-4"
-                data-testid="wiz-discount-strip"
-              >
-                {listPrice ? (
-                  <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
-                    <span>
-                      List <b data-testid="wiz-list-price">{inr(listPrice)}</b>
-                    </span>
-                    <span>
-                      Agreed <b>{inr(total)}</b>
-                    </span>
-                    <span className={discGiven > 0 ? "text-brick" : "text-txt-secondary"}>
-                      {discGiven >= 0 ? "Discount given" : "Above list"}{" "}
-                      <b data-testid="wiz-discount-given">
-                        {inr(Math.abs(discGiven))} (
-                        {((Math.abs(discGiven) / listPrice) * 100).toFixed(2)}%)
-                      </b>
-                    </span>
-                    <span className="text-xs text-txt-muted">
-                      list − agreed = discount · no money effect
-                    </span>
-                  </div>
-                ) : (
-                  <p className="text-sm text-txt-secondary" data-testid="wiz-list-missing">
-                    List price not set — discount not recorded
-                  </p>
-                )}
-                {discGiven > 0 && (
-                  <div className="mt-3 max-w-md">
-                    <Field label="Discount reason" required>
-                      <TypedMasterInput
-                        list="discount_reason"
-                        value={discReason}
-                        onChange={setDiscReason}
-                        placeholder="e.g. Festival offer"
-                        testId="wiz-discount-reason"
+              {is3j && (
+                <PriceCard3J
+                  flatId={flat?.id}
+                  cost={flatCost}
+                  px={px}
+                  setPx={setPx}
+                  discReason={discReason}
+                  setDiscReason={setDiscReason}
+                  onResult={onPrice}
+                />
+              )}
+              {!is3j && (
+                <>
+                  <div className="grid gap-4 md:grid-cols-4">
+                    <Field
+                      label="Agreement value ₹"
+                      required
+                      hint={`List price ${inr(listPrice)}${canEditAgr ? " · editable" : ""}`}
+                    >
+                      <AmountInput
+                        value={agr.total}
+                        readOnly={!canEditAgr}
+                        onChange={(e) => {
+                          const t = Math.round(Number(e.target.value) || 0);
+                          const c = Math.round((t * (Number(agr.cashPct) || 0)) / 100);
+                          setAgr((a) => ({
+                            ...a,
+                            total: e.target.value,
+                            cash: String(c),
+                            account: String(t - c),
+                          }));
+                        }}
+                        data-testid="wiz-total"
+                      />
+                      <FieldError name="agreement_value" fields={fe.fields} />
+                    </Field>
+                    <Field label="Discount ₹">
+                      <AmountInput
+                        value={discount}
+                        onChange={(e) => setDiscount(e.target.value)}
+                        data-testid="wiz-discount"
+                      />
+                    </Field>
+                    <Field
+                      label="Cash share %"
+                      required
+                      hint={`Default ${defaultCashPct}% · cash ${inr(cash)} / account ${inr(account)}`}
+                    >
+                      <Input
+                        type="number"
+                        min="0"
+                        max="100"
+                        step="0.5"
+                        value={agr.cashPct}
+                        onChange={(e) => setCashPct(e.target.value)}
+                        data-testid="wiz-cash"
+                      />
+                      <FieldError name="cash_agreed" fields={fe.fields} />
+                    </Field>
+                    <Field label="Account ₹" required>
+                      <AmountInput
+                        value={agr.account}
+                        onChange={(e) => {
+                          const acc = Math.round(Number(e.target.value) || 0);
+                          setAgr((a) => ({
+                            ...a,
+                            account: e.target.value,
+                            cash: String(Math.max(total - acc, 0)),
+                            cashPct: total
+                              ? String(Math.round(((total - acc) / total) * 1000) / 10)
+                              : a.cashPct,
+                          }));
+                        }}
+                        data-testid="wiz-account"
                       />
                     </Field>
                   </div>
-                )}
-              </div>
-              {!sumOk && total > 0 && (
-                <p
-                  className="rounded-xl bg-brick-50 px-4 py-2 text-sm text-brick"
-                  data-testid="wiz-sum-check"
-                >
-                  Cash + Account must equal the agreement value (currently {inr(cash + account)} vs{" "}
-                  {inr(total)})
-                </p>
-              )}
-              <BreakdownCard
-                flatId={flat?.id}
-                agreementValue={total}
-                hasPlan={!!planId}
-                canEditAgreement={canEditAgr}
-                value={breakdown}
-                onChange={setBreakdown}
-              />
-              <div>
-                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <p className="label">Parking</p>
-                  <input
-                    className="input !h-8 w-full max-w-[220px] text-sm"
-                    placeholder="Search slot or type"
-                    value={slotQ}
-                    onChange={(e) => setSlotQ(e.target.value)}
-                    aria-label="Search parking slots"
-                    data-testid="wiz-slot-search"
-                  />
-                </div>
-                <div className="flex max-h-44 flex-wrap gap-1.5 overflow-y-auto">
-                  {ownSlots.map((s) => (
-                    <span
-                      key={s.id}
-                      className="pill inline-flex items-center gap-1 border border-gold bg-gold-light text-[var(--accent)]"
-                      data-testid={`wiz-own-slot-${s.number}`}
+                  <div
+                    className="rounded-2xl border border-warm-200 bg-white/70 p-4"
+                    data-testid="wiz-discount-strip"
+                  >
+                    {listPrice ? (
+                      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+                        <span>
+                          List <b data-testid="wiz-list-price">{inr(listPrice)}</b>
+                        </span>
+                        <span>
+                          Agreed <b>{inr(total)}</b>
+                        </span>
+                        <span className={discGiven > 0 ? "text-brick" : "text-txt-secondary"}>
+                          {discGiven >= 0 ? "Discount given" : "Above list"}{" "}
+                          <b data-testid="wiz-discount-given">
+                            {inr(Math.abs(discGiven))} (
+                            {((Math.abs(discGiven) / listPrice) * 100).toFixed(2)}%)
+                          </b>
+                        </span>
+                        <span className="text-xs text-txt-muted">
+                          list − agreed = discount · no money effect
+                        </span>
+                      </div>
+                    ) : (
+                      <p className="text-sm text-txt-secondary" data-testid="wiz-list-missing">
+                        List price not set — discount not recorded
+                      </p>
+                    )}
+                    {discGiven > 0 && (
+                      <div className="mt-3 max-w-md">
+                        <Field label="Discount reason" required>
+                          <TypedMasterInput
+                            list="discount_reason"
+                            value={discReason}
+                            onChange={setDiscReason}
+                            placeholder="e.g. Festival offer"
+                            testId="wiz-discount-reason"
+                          />
+                        </Field>
+                      </div>
+                    )}
+                  </div>
+                  {!sumOk && total > 0 && (
+                    <p
+                      className="rounded-xl bg-brick-50 px-4 py-2 text-sm text-brick"
+                      data-testid="wiz-sum-check"
                     >
-                      <Lock className="h-3 w-3" />
-                      {s.number}
-                      <button
-                        type="button"
-                        onClick={() => detachSlot(s)}
-                        className="ml-1 underline"
-                        data-testid={`wiz-detach-${s.number}`}
-                      >
-                        remove
-                      </button>
-                    </span>
-                  ))}
-                  {freeSlots.map((s) => (
-                    <button
-                      key={s.id}
-                      type="button"
-                      onClick={() =>
-                        setSlots(
-                          slots.includes(s.id) ? slots.filter((x) => x !== s.id) : [...slots, s.id],
-                        )
-                      }
-                      className={cn(
-                        "pill border",
-                        slots.includes(s.id)
-                          ? "border-ink-950 bg-ink-950 text-warm-50"
-                          : "border-warm-200 bg-white text-txt-secondary hover:border-gold",
-                      )}
-                      data-testid={`wiz-slot-${s.number}`}
-                    >
-                      {s.number}
-                    </button>
-                  ))}
-                  {!freeSlots.length && !ownSlots.length && (
-                    <span className="text-xs text-txt-muted">
-                      {slotQ
-                        ? `No free slot matches "${slotQ}".`
-                        : "No free slots in this project."}
-                    </span>
+                      Cash + Account must equal the agreement value (currently {inr(cash + account)}{" "}
+                      vs {inr(total)})
+                    </p>
                   )}
-                </div>
-              </div>
+                  <BreakdownCard
+                    flatId={flat?.id}
+                    agreementValue={total}
+                    hasPlan={!!planId}
+                    canEditAgreement={canEditAgr}
+                    value={breakdown}
+                    onChange={setBreakdown}
+                  />
+                  <div>
+                    <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
+                      <p className="label">Parking</p>
+                      <input
+                        className="input !h-8 w-full max-w-[220px] text-sm"
+                        placeholder="Search slot or type"
+                        value={slotQ}
+                        onChange={(e) => setSlotQ(e.target.value)}
+                        aria-label="Search parking slots"
+                        data-testid="wiz-slot-search"
+                      />
+                    </div>
+                    <div className="flex max-h-44 flex-wrap gap-1.5 overflow-y-auto">
+                      {ownSlots.map((s) => (
+                        <span
+                          key={s.id}
+                          className="pill inline-flex items-center gap-1 border border-gold bg-gold-light text-[var(--accent)]"
+                          data-testid={`wiz-own-slot-${s.number}`}
+                        >
+                          <Lock className="h-3 w-3" />
+                          {s.number}
+                          <button
+                            type="button"
+                            onClick={() => detachSlot(s)}
+                            className="ml-1 underline"
+                            data-testid={`wiz-detach-${s.number}`}
+                          >
+                            remove
+                          </button>
+                        </span>
+                      ))}
+                      {freeSlots.map((s) => (
+                        <button
+                          key={s.id}
+                          type="button"
+                          onClick={() =>
+                            setSlots(
+                              slots.includes(s.id)
+                                ? slots.filter((x) => x !== s.id)
+                                : [...slots, s.id],
+                            )
+                          }
+                          className={cn(
+                            "pill border",
+                            slots.includes(s.id)
+                              ? "border-ink-950 bg-ink-950 text-warm-50"
+                              : "border-warm-200 bg-white text-txt-secondary hover:border-gold",
+                          )}
+                          data-testid={`wiz-slot-${s.number}`}
+                        >
+                          {s.number}
+                        </button>
+                      ))}
+                      {!freeSlots.length && !ownSlots.length && (
+                        <span className="text-xs text-txt-muted">
+                          {slotQ
+                            ? `No free slot matches "${slotQ}".`
+                            : "No free slots in this project."}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </>
+              )}
               <div data-testid="wiz-plan-step">
                 <FieldError name="payment_plan_id" fields={fe.fields} />
                 {plans === null ? (
@@ -880,12 +923,14 @@ export default function BookingWizard() {
                   </div>
                 )}
               </div>
-              <div className="flex items-center justify-between rounded-xl bg-ink-950 px-4 py-3 text-warm-50">
-                <span className="label !text-warm-200/80">Total final value</span>
-                <span className="font-display text-2xl" data-testid="wiz-total-final">
-                  {inr(breakdown?.total_final_value || total)}
-                </span>
-              </div>
+              {!is3j && (
+                <div className="flex items-center justify-between rounded-xl bg-ink-950 px-4 py-3 text-warm-50">
+                  <span className="label !text-warm-200/80">Total final value</span>
+                  <span className="font-display text-2xl" data-testid="wiz-total-final">
+                    {inr(breakdown?.total_final_value || total)}
+                  </span>
+                </div>
+              )}
             </div>
           )}
           {step === 2 && (

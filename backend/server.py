@@ -840,6 +840,7 @@ from routers import demand_register as _demand_register
 from routers import docgen as _docgen
 from routers import exports as _exports
 from routers import files as _files
+from routers import flat_cost as _flat_cost
 from routers import graph as _graph
 from routers import home_bundle as _home_bundle
 from routers import home_layout as _home_layout
@@ -847,7 +848,6 @@ from routers import inventory as _inventory
 from routers import load_test as _load_test
 from routers import messaging as _messaging
 from routers import ops as _ops
-from routers import flat_cost as _flat_cost
 from routers import pricing as _pricing
 from routers import project_statement as _project_statement
 from routers import propagation

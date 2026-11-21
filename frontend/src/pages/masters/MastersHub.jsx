@@ -3,7 +3,7 @@ import { ChevronRight, Database } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
 
-/** Phase S1 — exactly 13 company-level masters. Everything else lives under Admin → Advanced. */
+/** Phase S1 — 13 company-level masters + 3J "Flat cost & parking" (owner 2026-11-20). Everything else lives under Admin → Advanced. */
 export const MASTER_GROUPS = [
   {
     label: "Unit templates",
@@ -19,6 +19,7 @@ export const MASTER_GROUPS = [
       ["Construction Stages", "/masters/m/construction-stages", "masters.construction_stage.view"],
       ["Stage Plan Templates", "/masters/stage-plan-templates", "masters.stage_plan.view"],
       ["Payment Plan Templates", "/masters/payment-plan-templates", "masters.payment_plan.view"],
+      ["Flat cost & parking", "/masters/flat-cost", "masters.flat.view"],
       ["Charge Heads", "/masters/m/charge-types", "masters.charge_type.view"],
       ["Parking Slot Types", "/masters/m/parking-slot-types", "masters.flat.view"],
     ],

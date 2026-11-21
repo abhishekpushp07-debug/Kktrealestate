@@ -21,6 +21,7 @@ const TemplatesMaster = lazy(() => import("@/pages/masters/Templates"));
 const Flats = lazy(() => import("@/pages/Flats"));
 const MasterPage = lazy(() => import("@/pages/master/MasterPage"));
 const MastersHub = lazy(() => import("@/pages/masters/MastersHub"));
+const FlatCost = lazy(() => import("@/pages/masters/FlatCost"));
 const FloorTemplates = lazy(() => import("@/pages/masters/FloorTemplates"));
 const TowerTemplates = lazy(() => import("@/pages/masters/TowerTemplates"));
 const StagePlanTemplates = lazy(() => import("@/pages/masters/StagePlanTemplates"));
@@ -193,6 +194,14 @@ export default function ErpApp() {
             }
           >
             <Route path="m/:kind" element={<MasterPage />} />
+            <Route
+              path="flat-cost"
+              element={
+                <Guard perm="masters.flat.view">
+                  <FlatCost />
+                </Guard>
+              }
+            />
             <Route
               path="floor-templates"
               element={

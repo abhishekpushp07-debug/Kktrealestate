@@ -8,8 +8,8 @@ from db import db
 from deps import ensure_project_access, project_scope_filter, require
 from models_out import BookingsOut, BookingsOutPage
 from routers.customers import CoApplicant
-from services import booking_rules, clock, definitions
 from routers.flat_cost import PriceIn
+from services import booking_rules, clock, definitions
 from services import breakdown as BD
 from services import discount as DSC
 from services import pricing as P
@@ -817,6 +817,10 @@ async def revise_agreement(
     b = await _load(booking_id, user)
     if b["status"] != "Active":
         raise ApiError(409, f"Booking is {b['status']}", "BOOKING_NOT_ACTIVE")
+    if (b.get("pricing") or {}).get("model") == "3j":  # 3J: GST on account follows the split — needs the price card
+        raise ApiError(
+            409, "This booking uses the new price card — its revision opens from the price card", "PRICE_CARD_REVISION"
+        )
     new_c, new_a = to_paise(body.cash_agreed), to_paise(body.account_agreed)
     s = b.get("summary") or {}
     if new_c < s.get("cash_paid_paise", 0):

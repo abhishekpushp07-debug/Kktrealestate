@@ -216,6 +216,11 @@ export default function BookingDetail() {
               {[b.project_name, b.block_name, b.flat_snapshot.flat_number]
                 .filter(Boolean)
                 .join(" · ")}
+              {b.pricing?.model !== "3j" && (
+                <span className="ml-2 pill" data-testid="booking-old-price-model">
+                  Old price model
+                </span>
+              )}
             </span>
             <h1 className="e-stmt !text-[34px] md:!text-[42px]">
               <Link
