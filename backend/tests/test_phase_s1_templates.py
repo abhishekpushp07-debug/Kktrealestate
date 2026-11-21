@@ -329,10 +329,17 @@ def test_tower_from_template_never_silent_about_payment_plans(admin_headers):
 
 
 def test_payment_allocation_flag_and_agreement_signed(admin_headers):
-    items = requests.get(f"{BASE}/api/bookings?page_size=1&status=Active", headers=admin_headers).json()["items"]
-    if not items:
+    items = requests.get(f"{BASE}/api/bookings?page_size=50&status=Active", headers=admin_headers).json()["items"]
+    unsigned = [
+        i["id"]
+        for i in items
+        if not (
+            requests.get(f"{BASE}/api/bookings/{i['id']}", headers=admin_headers).json().get("plan_acceptance") or {}
+        ).get("marked_at")
+    ]
+    if not unsigned:  # every active booking already signed (another worker) — nothing to mark
         return
-    bid = items[0]["id"]
+    bid = unsigned[0]
     r = requests.post(f"{BASE}/api/bookings/{bid}/agreement-signed", json={"mode": "WhatsApp"}, headers=admin_headers)
     assert r.status_code == 200, r.text
     assert r.json()["plan_acceptance"]["mode"] == "WhatsApp"
