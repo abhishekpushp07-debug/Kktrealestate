@@ -61,6 +61,26 @@ def _q(pid):
     return f"&project_id={pid}" if pid else ""
 
 
+async def _three(user: dict, f: str, t: str, pid: str | None) -> dict:
+    """3J REQ-440: Σ the three totals of the live bookings booked in the period (paise)."""
+    from reports_v3.three import _PROJ, KEYS, _of
+
+    m = {
+        "company_id": user["company_id"],
+        "status": {"$in": list(LIVE_BOOKING_STATUSES)},
+        "booking_date": {"$gte": f, "$lte": t},
+    } | ({"project_id": pid} if pid else {})
+    out = dict.fromkeys(KEYS, 0)
+    async for b in db.bookings.find(m, _PROJ):
+        for k, v in _of(b).items():
+            out[k] += v
+    return {
+        "total_deal_value_paise": out["total_deal_value"],
+        "total_agreement_value_paise": out["total_agreement_value"],
+        "total_p5_paise": out["total_p5"],
+    }
+
+
 async def _discount_given(user: dict, f: str, t: str, pid: str | None) -> dict:
     """REQ-240 Home: discount given = Σ (list − agreed) on live bookings booked in the period (same rule as the register)."""
     m = {
@@ -695,6 +715,7 @@ async def pipeline(user, base, pid, rng):
         if bookings is None
         else {
             "count": bookings,
+            "three_totals": await _three(user, f, t, pid),
             "drill": _drill(
                 f"/bookings?date_from={f}&date_to={t}&status={','.join(LIVE_BOOKING_STATUSES)}{_q(pid)}",
                 "/bookings",

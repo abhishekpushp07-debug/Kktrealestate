@@ -85,6 +85,20 @@ class Api:
         r.raise_for_status()
         return r.json()
 
+    async def patch(self, path, body):
+        r = await self.c.patch(path, json=body)
+        if r.status_code == 401:
+            await self.login()
+            r = await self.c.patch(path, json=body)
+        return (r.json() if r.status_code == 200 else None), r
+
+    async def put(self, path, body):
+        r = await self.c.put(path, json=body)
+        if r.status_code == 401:
+            await self.login()
+            r = await self.c.put(path, json=body)
+        return (r.json() if r.status_code == 200 else None), r
+
     async def post(self, path, body, ok=(200, 201), idem=True):
         h = {"Idempotency-Key": str(uuid.uuid4())} if idem else {}
         r = await self.c.post(path, json=body, headers=h)
@@ -226,9 +240,34 @@ async def main(base, scale):
 
         async def mk_booking(flat, cust):
             async with sem:
-                price = flat.get("price") or 4500000
-                agreement = round(price * R.uniform(0.97, 1.03), -3)
-                cash = round(agreement * R.choice([0.2, 0.3, 0.4]), -3)
+                # 3J v2: every flat is costed through Flat cost, every booking goes through the price card
+                price = round((flat.get("price") or 4500000) * R.uniform(0.97, 1.03), -3)
+                n_park = R.choice([0, 1, 1, 2])
+                cost_body = {
+                    "flat": {"mode": "fixed", "amount": int(price)},
+                    "parking": {"mode": "fixed", "amount": 250000 * n_park} if n_park else None,
+                    "maintenance": {"mode": "per_sqft", "rate": 60}
+                    if R.random() < 0.5
+                    else {"mode": "fixed", "amount": 150000},
+                    "others": [{"charge_type_id": charge_types[0]["id"], "mode": "fixed", "amount": 60000}]
+                    if charge_types and R.random() < 0.6
+                    else [],
+                }
+                if not flat.get(
+                    "saleable_sqft"
+                ):  # Flat cost needs the saleable area (master data, set through the API)
+                    sq = R.choice([950, 1150, 1350, 1650, 1850])
+                    f2, r = await api.patch(f"/api/flats/{flat['id']}", {"saleable_sqft": sq})
+                    if not f2:
+                        print("flat area failed", r.status_code, r.text[:140])
+                        return None
+                cost, r = await api.put(f"/api/flat-cost/{flat['id']}", cost_body)
+                if not cost or not (cost.get("totals") or {}).get("flat"):
+                    print("flat cost failed", r.status_code, r.text[:140])
+                    return None
+                t = cost["totals"]
+                before_gst = t["flat"] + t["parking"] + t["maintenance"] + t["others_total"]
+                p5 = 0 if R.random() < 0.08 else round(before_gst * R.choice([0.2, 0.3, 0.4]), -3)
                 bd = (today - timedelta(days=R.randint(30, 900))).isoformat()
                 appl = await api.get(f"/api/projects/{flat['project_id']}/blocks/{flat['block_id']}/payment-plans")
                 appl = appl.get("items") if isinstance(appl, dict) else appl
@@ -236,22 +275,21 @@ async def main(base, scale):
                     "flat_id": flat["id"],
                     "customer_id": cust["id"],
                     "booking_date": bd,
-                    "agreement_value": agreement,
-                    "cash_agreed": cash,
-                    "account_agreed": agreement - cash,
+                    "price": {
+                        "discount_mode": "total",
+                        "discount_rate": 0,
+                        "discount_total": 0,
+                        "p5": p5,
+                        "gst_parking": {"on": True} if n_park and R.random() < 0.3 else None,
+                        "gst_maintenance": {"on": True} if R.random() < 0.3 else None,
+                        "locked": {"flat_value": t["flat"]}
+                        | {k: t[k] for k in ("parking", "maintenance", "others_total")},
+                    },
                     "payment_plan_id": R.choice(appl)["id"] if appl else None,
                     "sales_user_id": R.choice(sales)["id"],
-                    "other_charges": [
-                        {"charge_type_id": charge_types[0]["id"], "amount": 60000, "demand_at": "on_booking"}
-                    ]
-                    if charge_types and R.random() < 0.6
-                    else [],
                 }
                 body = {k: v for k, v in body.items() if v is not None}
                 d, r = await api.post("/api/bookings", body)
-                if not d and r.status_code == 422 and body.get("other_charges"):
-                    body.pop("other_charges")
-                    d, r = await api.post("/api/bookings", body)
                 if not d:
                     print("booking failed", r.status_code, r.text[:140])
                 return d

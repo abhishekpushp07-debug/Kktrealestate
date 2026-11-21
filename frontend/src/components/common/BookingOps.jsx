@@ -166,8 +166,8 @@ export function RefundsTab({ bookingId, canPay, onChanged, autoPay }) {
           <DialogHeader>
             <DialogTitle>Pay refund</DialogTitle>
             <DialogDescription>
-              Posts a contra row in the bucket the money came from and a P5-out/bank-out line in
-              the Roznamcha.
+              Posts a contra row in the bucket the money came from and a P5-out/bank-out line in the
+              Roznamcha.
             </DialogDescription>
           </DialogHeader>
           {pay && (

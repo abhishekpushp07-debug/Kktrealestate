@@ -195,7 +195,9 @@ export default function Demands() {
           </p>
           {data?.booking && (
             <div data-testid="demands-booking-view">
-              <p className="mt-2 text-xs text-txt-secondary">Booking {data.booking.booking_number}</p>
+              <p className="mt-2 text-xs text-txt-secondary">
+                Booking {data.booking.booking_number}
+              </p>
               <ThreeTotals t={data.booking.three_totals} testId="demands-booking-totals" />
             </div>
           )}

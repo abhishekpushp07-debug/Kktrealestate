@@ -1,0 +1,38 @@
+=== 2026-11-21T09:39:01Z 1 preserve old-model copies
+total 101152
+drwxr-xr-x  2 root root     4096 Nov 21 09:33 .
+drwxr-xr-x 21 root root     4096 Nov 21 09:33 ..
+-rw-r--r--  1 root root 81456396 Nov 21 09:33 kkt_medium-oldmodel.archive.gz
+-rw-r--r--  1 root root 22106915 Nov 21 09:33 kkt_volume-oldmodel.archive.gz
+/dev/nvme0n5    9.8G  6.0G  3.9G  61% /app
+=== 2026-11-21T09:39:01Z 2 kkt_volume start fresh (bookings and dependents only)
+removed {'bookings': 81, 'demands': 214, 'generated_documents': 259, 'ledger_entries': 4059, 'letter_queue': 81, 'messages': 47, 'notifications': 793, 'payments': 3796, 'reminders': 51, 'flats_to_available': 81}
+=== 2026-11-21T09:39:02Z 3 kkt_volume seed on v2 (private backend :8002)
+projects=6 blocks=36 flats=2170
+customer failed 409 {"detail":"Phone already registered to Amit Verma (CUST-2627-0039)","code":"DUPLICATE_PHONE","request_id":"98320558f80b4
+customer failed 409 {"detail":"Phone already registered to Rohit Choudhary (CUST-2627-0040)","code":"DUPLICATE_PHONE","request_id":"cf292043
+customer failed 409 {"detail":"Phone already registered to Suresh Ranjan (CUST-2627-0042)","code":"DUPLICATE_PHONE","request_id":"a4e78cfe7c
+customer failed 409 {"detail":"Phone already registered to Divya Verma (CUST-2627-0046)","code":"DUPLICATE_PHONE","request_id":"a7689aad4cc3
+customer failed 409 {"detail":"Phone already registered to Sneha Prasad (CUST-2627-0044)","code":"DUPLICATE_PHONE","request_id":"0bede0dfea9
+customer failed 409 {"detail":"Phone already registered to Nitin Singh (CUST-2627-0041)","code":"DUPLICATE_PHONE","request_id":"4eb2c6d81193
+customer failed 409 {"detail":"Phone already registered to Pooja Tiwari (CUST-2627-0045)","code":"DUPLICATE_PHONE","request_id":"d6c5a00cc5b
+customer failed 409 {"detail":"Phone already registered to Sneha Sinha (CUST-2627-0043)","code":"DUPLICATE_PHONE","request_id":"37716f4427a1
+customer failed 409 {"detail":"Phone already registered to Rahul Tiwari (CUST-2627-0048)","code":"DUPLICATE_PHONE","request_id":"8537686ba4c
+customer failed 409 {"detail":"Phone already registered to Nitin Kumar (CUST-2627-0047)","code":"DUPLICATE_PHONE","request_id":"6b1b83328719
+customer failed 409 {"detail":"Phone already registered to Pooja Ranjan (CUST-2627-0049)","code":"DUPLICATE_PHONE","request_id":"d3c0a3a3061
+customer failed 409 {"detail":"Phone already registered to Rahul Yadav (CUST-2627-0050)","code":"DUPLICATE_PHONE","request_id":"f85c99f8dbcd
+customer failed 409 {"detail":"Phone already registered to Nitin Thakur (CUST-2627-0052)","code":"DUPLICATE_PHONE","request_id":"334466baf64
+customer failed 409 {"detail":"Phone already registered to Sanjay Mishra (CUST-2627-0053)","code":"DUPLICATE_PHONE","request_id":"d52769193b
+customer failed 409 {"detail":"Phone already registered to Sanjay Ranjan (CUST-2627-0054)","code":"DUPLICATE_PHONE","request_id":"a2288cc486
+customer failed 409 {"detail":"Phone already registered to Kavita Tiwari (CUST-2627-0051)","code":"DUPLICATE_PHONE","request_id":"0c41bbb6c5
+customer failed 409 {"detail":"Phone already registered to Suresh Choudhary (CUST-2627-0055)","code":"DUPLICATE_PHONE","request_id":"8a2b6c8
+customer failed 409 {"detail":"Phone already registered to Arun Jha (CUST-2627-0057)","code":"DUPLICATE_PHONE","request_id":"4da1b5ed8305408
+customer failed 409 {"detail":"Phone already registered to Ritu Yadav (CUST-2627-0056)","code":"DUPLICATE_PHONE","request_id":"990ba6fe6d0b4
+customer failed 409 {"detail":"Phone already registered to Manish Verma (CUST-2627-0058)","code":"DUPLICATE_PHONE","request_id":"dcc84c5a101
+customer failed 409 {"detail":"Phone already registered to Suresh Pandey (CUST-2627-0059)","code":"DUPLICATE_PHONE","request_id":"bab24e33a6
+customer failed 409 {"detail":"Phone already registered to Suresh Pandey (CUST-2627-0060)","code":"DUPLICATE_PHONE","request_id":"5e7a8102a3
+customer failed 409 {"detail":"Phone already registered to Amit Yadav (CUST-2627-0061)","code":"DUPLICATE_PHONE","request_id":"3bb9c014c0104
+customer failed 409 {"detail":"Phone already registered to Arun Yadav (CUST-2627-0062)","code":"DUPLICATE_PHONE","request_id":"44cdbf478ac74
+customer failed 409 {"detail":"Phone already registered to Kavita Sinha (CUST-2627-0063)","code":"DUPLICATE_PHONE","request_id":"3c9bde18063
+customers=1975
+bookings=1500

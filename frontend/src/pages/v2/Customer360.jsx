@@ -857,7 +857,11 @@ function Overview({ c, P, id, can }) {
               <p className="text-xs text-txt-secondary">
                 {b.booking_number} · {b.plan_summary?.plan_name || "No plan"}
               </p>
-              <ThreeTotals t={b.three_totals} testId={`booking-mini-${b.booking_number}-totals`} compact />
+              <ThreeTotals
+                t={b.three_totals}
+                testId={`booking-mini-${b.booking_number}-totals`}
+                compact
+              />
               {b.summary && (
                 <p className="mt-1 text-xs tabular-nums text-txt-secondary">
                   Billed {inrShort(b.summary.total_bill_raised_paise / 100)} · Received{" "}

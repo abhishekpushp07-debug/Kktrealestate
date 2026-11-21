@@ -1,3 +1,4 @@
+import { ThreeTotals } from "@/components/common/ThreeTotals";
 import { Link } from "react-router-dom";
 import { inr } from "@/lib/format";
 import { MessageCircle, Phone } from "lucide-react";
@@ -388,6 +389,9 @@ export function Pipeline({ d }) {
         {step(d.visits, "Visits", "visits")}
         {step(d.bookings, "Bookings", "bookings")}
       </div>
+      {d.bookings?.three_totals && (
+        <ThreeTotals t={d.bookings.three_totals} testId="pipeline-three-totals" compact />
+      )}
       <Row label="Conversion" testId="pipeline-conversion">
         {d.conversion_pct == null ? "—" : `${d.conversion_pct}%`}
       </Row>
