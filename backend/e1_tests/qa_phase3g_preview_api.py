@@ -1,6 +1,5 @@
 # Phase 3G preview read-only API checks (manual bill preview, outstanding law, ops uniqueness, integrity)
 # Named qa_* (not test_*) so the committed suite / conftest snapshot does not collect it; run explicitly with -p no:conftest style env.
-import os
 import datetime
 import requests
 

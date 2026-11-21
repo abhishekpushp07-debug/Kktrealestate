@@ -1,4 +1,4 @@
-import os, re, httpx, pytest
+import re, httpx, pytest
 API = "http://localhost:8001/api"
 PW = re.search(r'^DEMO_PASSWORD=["\']?([^"\'\n]+)', open('/app/backend/.env').read(), re.M).group(1)
 IDS = {"ontime": "696d665b-1086-4e56-8442-b765a4fef405", "transfer": "e34ee469-9460-4122-8d0a-dba26296affa", "cancel": "c033f2c1-84f4-43c4-9329-ebd7fce07441"}

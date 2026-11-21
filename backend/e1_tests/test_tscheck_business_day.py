@@ -1,5 +1,5 @@
 """JRN-31/32 — IST business day + picked date kept. Posts two payments on BK-2526-1349 and reverses both."""
-import uuid, datetime, pytest
+import uuid, datetime
 
 BK = "BK-2526-2219"
 

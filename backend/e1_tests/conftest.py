@@ -1,4 +1,4 @@
-import os, httpx, pytest
+import httpx, pytest
 BASE = "http://localhost:8001/api"
 def _pw():
     for l in open("/app/backend/.env"):
@@ -52,7 +52,7 @@ def pytest_sessionfinish(session, exitstatus):
         open("/tmp/tscheck_3e_created.txt","a").write("\n".join(map(str,CREATED))+"\n")
 
 # ---- Phase 3G concurrency helpers ----
-import threading as _th, uuid as _uuid
+import threading as _th
 CASH_MODE = "b6a7dde1-e9f2-4826-983f-1c38b7f4279a"
 VILLA_P = "0d220380-bdd3-4202-9769-7a5db753b75a"
 ORION = "8c8d8d49-1575-45d7-86b0-70f09cc71917"

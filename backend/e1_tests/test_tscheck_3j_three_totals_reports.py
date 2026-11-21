@@ -1,4 +1,4 @@
-from _h3j import *
+from _h3j import admin, customer, find_booking  # noqa: F401
 
 AMIT = (535011500, 215283500, 319728000)  # deal, agreement, p5 (paise)
 

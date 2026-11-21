@@ -1,5 +1,4 @@
-import httpx
-from conftest import login, qa_customer, parallel, booking_on_flat, avail_flats, ORION, BASE, CREATED
+from conftest import login, parallel, booking_on_flat, avail_flats, ORION, CREATED
 
 def test_two_parallel_bookings_one_flat():
     a, s = login("admin@kkt.in"), login("sales@kkt.in")

@@ -1,4 +1,4 @@
-from _h3j import *
+from _h3j import admin, login  # noqa: F401
 
 
 def test_start_fresh_preview_admin_only_never_executed():

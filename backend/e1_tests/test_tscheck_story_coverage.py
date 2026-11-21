@@ -29,7 +29,7 @@ def test_cheque_register_pending_bounce_and_replacement(api):
     d = api.get("/reports/cheques").json()
     st = {r["status"] for r in d["rows"]}
     assert {"Pending", "Bounced", "Cleared"} <= st, st
-    bounce = _items(api.get("/payments", params={"search": "story:bounce", "page_size": 50}))
+    _items(api.get("/payments", params={"search": "story:bounce", "page_size": 50}))
     # bounced cheque and its replacement are both tagged on the story booking
     assert any(p["status"] == "Bounced" for p in d["rows"])
 

@@ -1,5 +1,5 @@
-import io, re, uuid
-from _h3j import *
+import io, re
+from _h3j import admin, find_booking  # noqa: F401
 
 
 def _pdf_text(b):
