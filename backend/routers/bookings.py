@@ -817,11 +817,8 @@ async def revise_agreement(
     b = await _load(booking_id, user)
     if b["status"] != "Active":
         raise ApiError(409, f"Booking is {b['status']}", "BOOKING_NOT_ACTIVE")
-    if (b.get("pricing") or {}).get("model") == "3j":  # 3J: GST on account follows the split — needs the price card
-        raise ApiError(
-            409, "This booking uses the new price card — its revision opens from the price card", "PRICE_CARD_REVISION"
-        )
     new_c, new_a = to_paise(body.cash_agreed), to_paise(body.account_agreed)
+    price3j = _revised_price((b.get("pricing") or {}).get("price"), new_c, new_a)
     s = b.get("summary") or {}
     if new_c < s.get("cash_paid_paise", 0):
         raise ApiError(
@@ -854,9 +851,11 @@ async def revise_agreement(
         l
     ) in lines:  # PS.3: agreement GST line follows the revised agreement value (never below what is already demanded)
         if l.get("code") == BD.AGR_GST_CODE:
-            l["total_paise"] = l["gst_paise"] = max(
-                pct_of(new_c + new_a, l["gst_percent"]), l.get("demanded_paise") or 0
-            )
+            gst = price3j["gst_account"]["amount"] * 100 if price3j else pct_of(new_c + new_a, l["gst_percent"])
+            if price3j:
+                l["gst_percent"] = price3j["gst_account"]["percent"]
+                l["name"] = f"GST on account ({l['gst_percent']:g}%)"
+            l["total_paise"] = l["gst_paise"] = max(gst, l.get("demanded_paise") or 0)
     after = await db.bookings.find_one_and_update(
         q,
         {
@@ -866,8 +865,12 @@ async def revise_agreement(
                 "agreement_value_paise": new_c + new_a,
                 "other_charges": lines,
                 "pricing": BD.snapshot(
-                    new_c + new_a, pr.get("agreement_gst_percent") or 0, lines, (pr.get("version") or 1) + 1
-                ),
+                    new_c + new_a,
+                    price3j["gst_account"]["percent"] if price3j else pr.get("agreement_gst_percent") or 0,
+                    lines,
+                    (pr.get("version") or 1) + 1,
+                )
+                | ({"model": "3j", "price": price3j} if price3j else {}),
                 "updated_at": now_iso(),
             },
             "$push": {
@@ -895,6 +898,33 @@ async def revise_agreement(
         ip=client_ip(request),
     )
     return _present(await db.bookings.find_one({"id": booking_id}, {"_id": 0}))
+
+
+def _revised_price(price: dict | None, new_c: int, new_a: int) -> dict | None:
+    """3J REQ-412: a revision moves the split inside Flat + parking; GST on account follows (auto rate re-tested)."""
+    if not price:
+        return None
+    if new_c + new_a != price["flat_plus_parking"] * 100 or new_c % 100 or new_a % 100:
+        raise ApiError(422, "Cash + In account must add up to Flat + parking", "SPLIT_MISMATCH")
+    if new_a == 0:
+        raise ApiError(422, "In account can't be ₹0 — the agreement needs a value", "ACCOUNT_ZERO")
+    from services import price_model as PM
+
+    cash, account = new_c // 100, new_a // 100
+    g = price["gst_account"]
+    rate = PM.auto_account_rate(account) if g["source"] == "auto" else g["percent"]
+    gst = PM.gst_of(account, rate)
+    agreement = account + gst
+    package = agreement + cash
+    charges = price["final"] - price["package"]
+    return price | {
+        "cash": cash,
+        "account": account,
+        "gst_account": {**g, "percent": rate, "amount": gst},
+        "agreement_value": agreement,
+        "package": package,
+        "final": package + charges,
+    }
 
 
 class TransferIn(StrictModel):

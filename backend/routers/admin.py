@@ -921,3 +921,50 @@ async def docs_regenerate(request: Request, user: dict = Depends(require("admin.
     pages = int(out.decode().strip().split("\n")[-1].split()[1])
     await write_audit(user, "docs.regenerate", "settings", "docs", None, {"pages": pages}, client_ip(request))
     return {"ok": True, "pages": pages, "size_bytes": os.path.getsize(f"{DOCS_DIR}/KKT_Technical_Documentation.pdf")}
+
+
+class StartFreshIn(StrictModel):
+    confirm: str = Field(max_length=40)
+    reason: str = Field(min_length=3, max_length=300)
+
+
+def _super_only(user: dict):
+    if user.get("role_name") != "Super Admin":
+        raise ApiError(403, "Super Admin only", "FORBIDDEN")
+
+
+@router.get("/start-fresh")
+async def start_fresh_counts(user: dict = Depends(require("admin.data.backup"))):
+    """3J REQ-418: what "Start fresh — remove all bookings" would remove (nothing is removed here)."""
+    from services import start_fresh as SF
+
+    _super_only(user)
+    return {"counts": await SF.counts(db), "confirm_text": SF.CONFIRM}
+
+
+@router.post("/start-fresh")
+async def start_fresh(body: StartFreshIn, request: Request, user: dict = Depends(require("admin.data.backup"))):
+    """3J REQ-418: Super Admin only; full backup (+ off-cluster copy) first; typed confirmation; activity-log entry."""
+    import os
+
+    from services import start_fresh as SF
+    from tools import backup as BK
+
+    _super_only(user)
+    if body.confirm != SF.CONFIRM:
+        raise ApiError(422, f'Type "{SF.CONFIRM}" to confirm', "CONFIRM_MISMATCH")
+    m = await asyncio.to_thread(BK.run_backup, BK.BACKUP_DIR, os.environ["DB_NAME"])
+    if not m.get("archive"):
+        raise ApiError(503, "Backup failed — nothing was removed", "BACKUP_FAILED")
+    off = await BK.copy_offsite(m)
+    removed = await SF.purge(db)
+    await recompute_all()
+    await write_audit(
+        user,
+        "admin.start_fresh",
+        "company",
+        user["company_id"],
+        after={"removed": removed, "backup": m.get("archive"), "offsite": off.get("key"), "reason": body.reason},
+        ip=client_ip(request),
+    )
+    return {"removed": removed, "backup": m.get("archive"), "offsite": off}
