@@ -482,6 +482,34 @@
     "title": "ApplyFloorIn",
     "type": "object"
    },
+   "ApplyManyIn": {
+    "additionalProperties": false,
+    "properties": {
+     "confirm": {
+      "default": false,
+      "title": "Confirm",
+      "type": "boolean"
+     },
+     "cost": {
+      "$ref": "#/components/schemas/CostIn"
+     },
+     "flat_ids": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 500,
+      "minItems": 1,
+      "title": "Flat Ids",
+      "type": "array"
+     }
+    },
+    "required": [
+     "flat_ids",
+     "cost"
+    ],
+    "title": "ApplyManyIn",
+    "type": "object"
+   },
    "ApplyTemplateIn": {
     "additionalProperties": false,
     "properties": {
@@ -1879,9 +1907,16 @@
     "additionalProperties": false,
     "properties": {
      "account_agreed": {
-      "minimum": 0.0,
-      "title": "Account Agreed",
-      "type": "number"
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Account Agreed"
      },
      "agreement_gst_percent": {
       "anyOf": [
@@ -1897,9 +1932,16 @@
       "title": "Agreement Gst Percent"
      },
      "agreement_value": {
-      "exclusiveMinimum": 0.0,
-      "title": "Agreement Value",
-      "type": "number"
+      "anyOf": [
+       {
+        "exclusiveMinimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Agreement Value"
      },
      "booking_date": {
       "format": "date",
@@ -1918,9 +1960,16 @@
       "title": "Broker Name"
      },
      "cash_agreed": {
-      "minimum": 0.0,
-      "title": "Cash Agreed",
-      "type": "number"
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cash Agreed"
      },
      "co_applicant_customer_ids": {
       "default": [],
@@ -2007,6 +2056,16 @@
       "title": "Plan Acceptance Mode",
       "type": "string"
      },
+     "price": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PriceIn"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
      "remarks": {
       "anyOf": [
        {
@@ -2033,10 +2092,7 @@
     "required": [
      "flat_id",
      "customer_id",
-     "booking_date",
-     "agreement_value",
-     "cash_agreed",
-     "account_agreed"
+     "booking_date"
     ],
     "title": "BookingIn",
     "type": "object"
@@ -2246,6 +2302,9 @@
      },
      "summary": {
       "title": "Summary"
+     },
+     "three_totals": {
+      "title": "Three Totals"
      },
      "transfer": {
       "title": "Transfer"
@@ -3918,6 +3977,118 @@
     "title": "CopyIn",
     "type": "object"
    },
+   "CostIn": {
+    "additionalProperties": false,
+    "properties": {
+     "flat": {
+      "$ref": "#/components/schemas/FlatLine"
+     },
+     "maintenance": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CostLine"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "others": {
+      "default": [],
+      "items": {
+       "$ref": "#/components/schemas/OtherLine"
+      },
+      "title": "Others",
+      "type": "array"
+     },
+     "parking": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/CostLine"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "version": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Version"
+     }
+    },
+    "required": [
+     "flat"
+    ],
+    "title": "CostIn",
+    "type": "object"
+   },
+   "CostLine": {
+    "additionalProperties": false,
+    "properties": {
+     "amount": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Amount"
+     },
+     "gst_on": {
+      "default": false,
+      "title": "Gst On",
+      "type": "boolean"
+     },
+     "gst_percent": {
+      "anyOf": [
+       {
+        "maximum": 28.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Percent"
+     },
+     "mode": {
+      "enum": [
+       "per_sqft",
+       "fixed"
+      ],
+      "title": "Mode",
+      "type": "string"
+     },
+     "rate": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rate"
+     }
+    },
+    "required": [
+     "mode"
+    ],
+    "title": "CostLine",
+    "type": "object"
+   },
    "CustomerIn": {
     "additionalProperties": false,
     "properties": {
@@ -5285,6 +5456,48 @@
      "reason"
     ],
     "title": "EraseIn",
+    "type": "object"
+   },
+   "FlatLine": {
+    "additionalProperties": false,
+    "properties": {
+     "amount": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Amount"
+     },
+     "mode": {
+      "enum": [
+       "per_sqft",
+       "fixed"
+      ],
+      "title": "Mode",
+      "type": "string"
+     },
+     "rate": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rate"
+     }
+    },
+    "required": [
+     "mode"
+    ],
+    "title": "FlatLine",
     "type": "object"
    },
    "FlatPricingIn": {
@@ -6827,6 +7040,31 @@
     "title": "GeoPoint",
     "type": "object"
    },
+   "GstSwitch": {
+    "additionalProperties": false,
+    "properties": {
+     "on": {
+      "title": "On",
+      "type": "boolean"
+     },
+     "percent": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Percent"
+     }
+    },
+    "required": [
+     "on"
+    ],
+    "title": "GstSwitch",
+    "type": "object"
+   },
    "HTTPValidationError": {
     "properties": {
      "detail": {
@@ -8299,6 +8537,71 @@
     "title": "OtherChargeIn",
     "type": "object"
    },
+   "OtherLine": {
+    "additionalProperties": false,
+    "properties": {
+     "amount": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Amount"
+     },
+     "charge_type_id": {
+      "title": "Charge Type Id",
+      "type": "string"
+     },
+     "gst_on": {
+      "default": false,
+      "title": "Gst On",
+      "type": "boolean"
+     },
+     "gst_percent": {
+      "anyOf": [
+       {
+        "maximum": 28.0,
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Percent"
+     },
+     "mode": {
+      "enum": [
+       "per_sqft",
+       "fixed"
+      ],
+      "title": "Mode",
+      "type": "string"
+     },
+     "rate": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rate"
+     }
+    },
+    "required": [
+     "mode",
+     "charge_type_id"
+    ],
+    "title": "OtherLine",
+    "type": "object"
+   },
    "OutcomeIn": {
     "additionalProperties": false,
     "properties": {
@@ -8441,6 +8744,27 @@
      }
     },
     "title": "ParkingSlotTypeUpdate",
+    "type": "object"
+   },
+   "PauseIn": {
+    "additionalProperties": false,
+    "properties": {
+     "paused": {
+      "title": "Paused",
+      "type": "boolean"
+     },
+     "reason": {
+      "default": "Demo refresh paused \u2014 waiting for new price model",
+      "maxLength": 200,
+      "minLength": 3,
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "paused"
+    ],
+    "title": "PauseIn",
     "type": "object"
    },
    "PaymentIn": {
@@ -9661,6 +9985,130 @@
      }
     },
     "title": "PresetPatchIn",
+    "type": "object"
+   },
+   "PriceIn": {
+    "additionalProperties": false,
+    "properties": {
+     "account": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Account"
+     },
+     "discount_mode": {
+      "default": "total",
+      "enum": [
+       "per_sqft",
+       "total"
+      ],
+      "title": "Discount Mode",
+      "type": "string"
+     },
+     "discount_rate": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Discount Rate"
+     },
+     "discount_total": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Discount Total"
+     },
+     "gst_account_percent": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Gst Account Percent"
+     },
+     "gst_maintenance": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GstSwitch"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "gst_others": {
+      "default": [],
+      "items": {
+       "anyOf": [
+        {
+         "$ref": "#/components/schemas/GstSwitch"
+        },
+        {
+         "type": "null"
+        }
+       ]
+      },
+      "title": "Gst Others",
+      "type": "array"
+     },
+     "gst_parking": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/GstSwitch"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "locked": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "integer"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Locked"
+     },
+     "p5": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "P5"
+     }
+    },
+    "title": "PriceIn",
     "type": "object"
    },
    "PricingSetupIn": {
@@ -12400,6 +12848,28 @@
      "completed_on"
     ],
     "title": "StageSetIn",
+    "type": "object"
+   },
+   "StartFreshIn": {
+    "additionalProperties": false,
+    "properties": {
+     "confirm": {
+      "maxLength": 40,
+      "title": "Confirm",
+      "type": "string"
+     },
+     "reason": {
+      "maxLength": 300,
+      "minLength": 3,
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "confirm",
+     "reason"
+    ],
+    "title": "StartFreshIn",
     "type": "object"
    },
    "StructureIn": {
@@ -15251,6 +15721,51 @@
     ]
    }
   },
+  "/api/admin/demo-refresh/pause": {
+   "post": {
+    "description": "Super Admin: pause / resume the nightly demo refresh (activity-log entry).",
+    "operationId": "pause_api_admin_demo_refresh_pause_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PauseIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Pause",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
   "/api/admin/demo-refresh/run": {
    "post": {
     "description": "Super Admin: run the nightly demo refresh now (same job as 03:00 IST). Disabled/skipped outcomes return at once.",
@@ -15899,6 +16414,74 @@
     "summary": "Run Dues",
     "tags": [
      "construction"
+    ]
+   }
+  },
+  "/api/admin/start-fresh": {
+   "get": {
+    "description": "3J REQ-418: what \"Start fresh \u2014 remove all bookings\" would remove (nothing is removed here).",
+    "operationId": "start_fresh_counts_api_admin_start_fresh_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Start Fresh Counts",
+    "tags": [
+     "admin"
+    ]
+   },
+   "post": {
+    "description": "3J REQ-418: Super Admin only; full backup (+ off-cluster copy) first; typed confirmation; activity-log entry.",
+    "operationId": "start_fresh_api_admin_start_fresh_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StartFreshIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Start Fresh",
+    "tags": [
+     "admin"
     ]
    }
   },
@@ -26295,6 +26878,280 @@
     "summary": "File Url",
     "tags": [
      "files"
+    ]
+   }
+  },
+  "/api/flat-cost": {
+   "get": {
+    "operationId": "list_costs_api_flat_cost_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "title": "Project Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "block_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Block Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "floor",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Floor"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Costs",
+    "tags": [
+     "flat-cost"
+    ]
+   }
+  },
+  "/api/flat-cost/apply-many": {
+   "post": {
+    "operationId": "apply_many_api_flat_cost_apply_many_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ApplyManyIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Apply Many",
+    "tags": [
+     "flat-cost"
+    ]
+   }
+  },
+  "/api/flat-cost/{flat_id}": {
+   "get": {
+    "operationId": "get_cost_api_flat_cost__flat_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "flat_id",
+      "required": true,
+      "schema": {
+       "title": "Flat Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Get Cost",
+    "tags": [
+     "flat-cost"
+    ]
+   },
+   "put": {
+    "operationId": "save_cost_api_flat_cost__flat_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "flat_id",
+      "required": true,
+      "schema": {
+       "title": "Flat Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CostIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Save Cost",
+    "tags": [
+     "flat-cost"
+    ]
+   }
+  },
+  "/api/flat-cost/{flat_id}/price": {
+   "post": {
+    "operationId": "price_preview_api_flat_cost__flat_id__price_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "flat_id",
+      "required": true,
+      "schema": {
+       "title": "Flat Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PriceIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Price Preview",
+    "tags": [
+     "flat-cost"
     ]
    }
   },

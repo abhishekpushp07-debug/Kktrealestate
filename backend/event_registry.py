@@ -304,6 +304,7 @@ EVENTS = {
         ),
     },
     "flat.price": {"entity": "flat", "surfaces": INVENTORY},
+    "flat.cost": {"entity": "flat", "surfaces": INVENTORY, "title": None},  # 3J Flat cost & parking master
     "flat.retire": {"entity": "flat", "surfaces": INVENTORY + ["wizard", "public", "portal"], "title": None},
     "flat.create": {
         "entity": "flat",

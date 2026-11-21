@@ -136,13 +136,21 @@ export function ApplyMany({ flats, onDone }) {
           <div className="flex justify-end gap-2">
             <Button
               variant="quiet"
+              why={
+                !picked.length ? "Pick at least one flat" : !rate ? "Enter the amount" : undefined
+              }
               disabled={!picked.length || !rate}
               onClick={() => run(false)}
               data-testid="fc-apply-preview-btn"
             >
               Preview
             </Button>
-            <Button disabled={!pv} onClick={() => run(true)} data-testid="fc-apply-confirm">
+            <Button
+              why={!pv ? "Preview the change first" : undefined}
+              disabled={!pv}
+              onClick={() => run(true)}
+              data-testid="fc-apply-confirm"
+            >
               Confirm
             </Button>
           </div>

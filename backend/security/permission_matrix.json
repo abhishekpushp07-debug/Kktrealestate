@@ -105,6 +105,9 @@
  "GET /api/admin/reseed/status": [
   "admin.data.reseed"
  ],
+ "GET /api/admin/start-fresh": [
+  "admin.data.backup"
+ ],
  "GET /api/admin/story-marker": [
   "admin.data.reseed"
  ],
@@ -342,6 +345,13 @@
  ],
  "GET /api/files/{file_id}/url": [
   "<authenticated>"
+ ],
+ "GET /api/flat-cost": [
+  "masters.flat.view"
+ ],
+ "GET /api/flat-cost/{flat_id}": [
+  "masters.flat.view",
+  "sales.booking.create"
  ],
  "GET /api/flats": [
   "masters.project.view"
@@ -1191,6 +1201,9 @@
  "POST /api/admin/customers/{customer_id}/erase": [
   "admin.data.erase"
  ],
+ "POST /api/admin/demo-refresh/pause": [
+  "admin.demo_refresh.run"
+ ],
  "POST /api/admin/demo-refresh/run": [
   "admin.demo_refresh.run"
  ],
@@ -1223,6 +1236,9 @@
  ],
  "POST /api/admin/run-dues": [
   "admin.data.recompute"
+ ],
+ "POST /api/admin/start-fresh": [
+  "admin.data.backup"
  ],
  "POST /api/admin/story-marker": [
   "admin.data.reseed"
@@ -1418,6 +1434,13 @@
  ],
  "POST /api/documents": [
   "<authenticated>"
+ ],
+ "POST /api/flat-cost/apply-many": [
+  "masters.flat.edit"
+ ],
+ "POST /api/flat-cost/{flat_id}/price": [
+  "masters.flat.view",
+  "sales.booking.create"
  ],
  "POST /api/flats/bulk-edit": [
   "masters.flat.edit"
@@ -1917,6 +1940,9 @@
  ],
  "PUT /api/blocks/{block_id}/floors/{floor}": [
   "masters.tower.edit"
+ ],
+ "PUT /api/flat-cost/{flat_id}": [
+  "masters.flat.edit"
  ],
  "PUT /api/me/home-layout": [
   "masters.project.view"

@@ -160,6 +160,7 @@ function ParkingTab({ data, reload, canEdit }) {
                       <Button
                         size="compact"
                         variant="quiet"
+                        why={!pick[f.id] ? "Pick a parking slot first" : undefined}
                         disabled={!pick[f.id]}
                         onClick={() => attach(f.id)}
                         data-testid={`fc-attach-${f.flat_number}`}

@@ -33,6 +33,7 @@ EXEMPT_FILES = {
 EXEMPT_ROUTES = {
     "files.py": {"upload_init", "upload_part"},
     "payments.py": {"allocation_preview"},
+    "flat_cost.py": {"price_preview"},  # 3J: computes the price card, writes nothing
     "admin.py": {
         "reseed",
         "reseed_status",

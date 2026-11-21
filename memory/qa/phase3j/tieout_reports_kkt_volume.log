@@ -79,7 +79,7 @@ PASS [construction-vs-plan] subtotals == Σ their stage rows (demanded)         
 PASS [construction-vs-plan] no tower name with leading/trailing space                              report=[] raw=[]
 PASS [construction-vs-plan] GET /payments/demands honours block_id                                 report=[] raw=[]
 PASS [service-sla] tickets == service_requests                                            report=200 raw=200
-PASS [activity] audit actions == audit_logs (live log)                                 report=134110 raw=134110
+PASS [activity] audit actions == audit_logs (live log)                                 report=134756 raw=134756
 PASS [data-quality] open demands on cancelled bookings == 0 (integrity)                    report=0 raw=0
 PASS [data-quality] towers without stage plan excludes inactive towers                     report=0 raw=0
 PASS [data-quality] payment plans not summing 100 == 0                                     report=0 raw=0
@@ -196,7 +196,7 @@ PASS [source-performance] Referral leads / converted == existing Sales & leads  
 PASS [source-performance] Broker leads / converted == existing Sales & leads                     report=(1, 0) raw=(1, 0)
 PASS [source-performance] Campaign leads / converted == existing Sales & leads                   report=(1, 0) raw=(1, 0)
 PASS [lead-register] leads == leads master (live)                                           report=3079 raw=3079
-PASS [follow-ups] overdue == existing Sales & leads follow-ups overdue (all dates)       report=3 raw=3
+PASS [follow-ups] overdue == existing Sales & leads follow-ups overdue (all dates)       report=4 raw=4
 PASS [visit-register] completed / no-show / cancelled (this FY) == existing Site visit conversion report=(2, 1, 0) raw=(2, 1, 0)
 PASS [visit-register] visits (this FY) == existing scheduled                                 report=18 raw=18
 PASS [visit-register] booked after visit (this FY) == existing converted                     report=0 raw=0
@@ -205,7 +205,7 @@ PASS [lost-leads] lost == leads master status Lost                              
 PASS [response-time] responded + not yet == leads this FY (Lead funnel)                     report=3079 raw=3079
 PASS [lead-ageing] open leads == leads master open stages                                 report=7 raw=7
 PASS [team-pipeline] Σ open == Lead ageing open leads                                       report=7 raw=7
-PASS [team-pipeline] Σ follow-ups overdue == Follow-ups overdue                             report=3 raw=3
+PASS [team-pipeline] Σ follow-ups overdue == Follow-ups overdue                             report=4 raw=4
 PASS [response-time] average first response (this FY) == existing Sales & leads avg_response_hours report=-0.8 raw=-0.8
 PASS [service-sla] requests / open / resolved == existing Service requests & SLA          report=(200, 200, 0) raw=(200, 200, 0)
 PASS [bank-receipts] Collections == Bank-wise + Cash (this FY, to the paisa)                report=286885900000 raw=286885900000

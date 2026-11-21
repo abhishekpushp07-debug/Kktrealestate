@@ -27,7 +27,7 @@
 | booking-register | 200 · 44 KB | 200 · 172 KB | 0 |
 | sales-summary | 200 · 7 KB | 200 · 70 KB | 0 |
 | discount-register | 200 · 14 KB | 200 · 90 KB | 0 |
-| plan-position | 200 · 33 KB | 200 · 157 KB | 0 |
+| plan-position | 200 · 33 KB | 200 · 158 KB | 0 |
 | agreements | 200 · 29 KB | 200 · 142 KB | 0 |
 | cancellations | 200 · 5 KB | 200 · 65 KB | 0 |
 | transfers | 200 · 5 KB | 200 · 66 KB | 0 |

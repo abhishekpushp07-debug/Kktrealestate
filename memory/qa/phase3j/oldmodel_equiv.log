@@ -1,23 +1,40 @@
 438 requests dumped
-3439 requests dumped (reports + every booking page + ledger + list)
+717 requests dumped (reports + every booking page + ledger + list)
 438 requests dumped
-3439 requests dumped (reports + every booking page + ledger + list)
-DIFF price-list?{} ['rows']
-DIFF response-time?{} ['rows']
-DIFF transfers?{"as_of": "2026-06-30"} ['cols', 'meta']
-DIFF transfers?{"as_of": "2026-09-30"} ['cols', 'meta']
-DIFF transfers?{"as_of": "2026-10-31"} ['cols', 'meta']
-DIFF transfers?{"group": "customer"} ['cols', 'meta']
-DIFF transfers?{"group": "flat"} ['cols', 'meta']
-DIFF transfers?{"group": "floor"} ['cols', 'meta']
-DIFF transfers?{"group": "project"} ['cols', 'meta']
-DIFF transfers?{"group": "tower"} ['cols', 'meta']
-DIFF transfers?{"period_from": "2025-04-01", "period_to": "2026-03-31"} ['cols', 'meta', 'rows']
-DIFF transfers?{"period_from": "2026-04-01", "period_to": "2026-06-30"} ['cols', 'meta']
-DIFF transfers?{"project": "0f27332e-e81b-4a7c-a5c3-a2c3393102b7"} ['cols', 'meta']
-DIFF transfers?{"project": "40d134fe-edbd-4103-a07e-a7c7b1e24060"} ['cols', 'meta']
-DIFF transfers?{} ['cols', 'meta']
-3439 vs 3439 requests · 15 differences
+717 requests dumped (reports + every booking page + ledger + list)
+SUMMARY lead-register fields=[cols,meta] × 9
+SUMMARY realised-rate fields=[cols,meta] × 13
+SUMMARY sales-velocity fields=[illustration] × 5
+SUMMARY transfers fields=[cols,groups,meta] × 5
+SUMMARY transfers fields=[cols,meta] × 6
+SUMMARY transfers fields=[cols,meta,rows] × 2
+FIGURES (rows / totals / figures) differ in 12 requests
+DIFF lead-register?{"group": "owner"} ['cols', 'meta']
+DIFF lead-register?{"group": "project"} ['cols', 'meta']
+DIFF lead-register?{"group": "source"} ['cols', 'meta']
+DIFF lead-register?{"group": "status"} ['cols', 'meta']
+DIFF lead-register?{"period_from": "2025-04-01", "period_to": "2026-03-31"} ['cols', 'meta']
+DIFF lead-register?{"period_from": "2026-04-01", "period_to": "2026-06-30"} ['cols', 'meta']
+DIFF lead-register?{"project": "2c3129d0-ec03-43e1-b25b-521e174e0755"} ['cols', 'meta']
+DIFF lead-register?{"project": "414ae789-e1cb-446b-ae5f-68ea8d373a4b"} ['cols', 'meta']
+DIFF lead-register?{} ['cols', 'meta']
+DIFF realised-rate?{"as_of": "2026-06-30"} ['cols', 'meta']
+DIFF realised-rate?{"as_of": "2026-09-30"} ['cols', 'meta']
+DIFF realised-rate?{"as_of": "2026-10-31"} ['cols', 'meta']
+DIFF realised-rate?{"group": "customer"} ['cols', 'meta']
+DIFF realised-rate?{"group": "flat"} ['cols', 'meta']
+DIFF realised-rate?{"group": "floor"} ['cols', 'meta']
+DIFF realised-rate?{"group": "project"} ['cols', 'meta']
+DIFF realised-rate?{"group": "tower"} ['cols', 'meta']
+DIFF realised-rate?{"period_from": "2025-04-01", "period_to": "2026-03-31"} ['cols', 'meta']
+DIFF realised-rate?{"period_from": "2026-04-01", "period_to": "2026-06-30"} ['cols', 'meta']
+DIFF realised-rate?{"project": "2c3129d0-ec03-43e1-b25b-521e174e0755"} ['cols', 'meta']
+DIFF realised-rate?{"project": "414ae789-e1cb-446b-ae5f-68ea8d373a4b"} ['cols', 'meta']
+DIFF realised-rate?{} ['cols', 'meta']
+DIFF sales-velocity?{"as_of": "2026-06-30"} ['illustration']
+DIFF sales-velocity?{"as_of": "2026-09-30"} ['illustration']
+DIFF sales-velocity?{"as_of": "2026-10-31"} ['illustration']
+717 vs 717 requests · 40 differences
 DIFF EXIT 1
 { ok: 1, dropped: 'kkt_eqold_b' }
 DONE
