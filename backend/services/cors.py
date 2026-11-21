@@ -40,3 +40,11 @@ class DenyByDefaultCORS(CORSMiddleware):
             await super().simple_response(scope, receive, send, request_headers)
         else:
             await self.app(scope, receive, send)
+
+    def preflight_response(self, request_headers: Headers):
+        """3IR REQ-425: a preflight from a foreign origin is refused with no Access-Control-* header at all."""
+        if self.is_allowed_origin(origin=request_headers["Origin"]):
+            return super().preflight_response(request_headers)
+        from starlette.responses import PlainTextResponse
+
+        return PlainTextResponse("Disallowed CORS origin", status_code=400)

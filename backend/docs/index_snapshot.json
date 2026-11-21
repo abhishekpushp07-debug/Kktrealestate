@@ -845,18 +845,6 @@
    ]
   ]
  },
- "customers.company_id_1_full_name_1": {
-  "key": [
-   [
-    "company_id",
-    1
-   ],
-   [
-    "full_name",
-    1
-   ]
-  ]
- },
  "customers.company_id_1_is_active_1_created_at_-1_id_1": {
   "key": [
    [
@@ -1145,7 +1133,10 @@
   ],
   "partialFilterExpression": {
    "installment_seq": {
-    "$type": "int"
+    "$type": [
+     "int",
+     "long"
+    ]
    },
    "voided": false
   },
@@ -2192,14 +2183,6 @@
    [
     "created_at",
     -1
-   ]
-  ]
- },
- "login_events.email_1": {
-  "key": [
-   [
-    "email",
-    1
    ]
   ]
  },

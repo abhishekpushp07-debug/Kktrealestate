@@ -204,6 +204,23 @@ def latest_manifest(out_dir: str = BACKUP_DIR, db_name: str | None = None) -> di
     return json.load(open(os.path.join(out_dir, files[-1]))) if files else None
 
 
+async def copy_offsite(m: dict, out_dir: str = BACKUP_DIR) -> dict:
+    """Stream one archive to object storage under backups/<archive> and return what System Health shows."""
+    import storage
+
+    path = os.path.join(out_dir, m["archive"])
+    with open(path, "rb") as f:
+        await storage.put_stream(f"{storage.APP_NAME}/backups/{m['archive']}", f, "application/gzip", m["bytes"])
+    return {
+        "archive": m["archive"],
+        "key": f"{storage.APP_NAME}/backups/{m['archive']}",
+        "bytes": m["bytes"],
+        "sha256": m["sha256"],
+        "db": m["db"],
+        "copied_at": datetime.now(timezone.utc).isoformat(),
+    }
+
+
 async def backup_job():
     """Nightly BACKUP job: records a job_run, stores the manifest in settings.last_backup; a low-disk skip is an audited system event, not a crash."""
     from db import db
@@ -220,6 +237,12 @@ async def backup_job():
             await db.settings.update_one({"key": "last_backup_skip"}, {"$set": {"value": m}}, upsert=True)
             return await job_runs.finish(run, m)
         await db.settings.update_one({"key": "last_backup"}, {"$set": {"value": m}}, upsert=True)
+        try:  # 3IR REQ-435: a copy off the database cluster (Emergent Object Storage); the local archive stays
+            m["offsite"] = await copy_offsite(m)
+            m["offsite"]["tieouts"] = await __import__("tools.offsite_drill", fromlist=["x"]).tieouts(db)
+            await db.settings.update_one({"key": "last_offsite_backup"}, {"$set": {"value": m["offsite"]}}, upsert=True)
+        except Exception as e:  # noqa: BLE001
+            await job_runs.item_failed(run, "offsite copy", e)
         return await job_runs.finish(run, m)
     except Exception as e:  # noqa: BLE001
         await job_runs.item_failed(run, "mongodump", e)

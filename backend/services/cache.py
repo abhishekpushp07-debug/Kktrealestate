@@ -31,8 +31,18 @@ if os.environ.get("REDIS_URL"):
 MODE = "redis" if _redis else "mongo"
 TIMEOUT = float(os.environ.get("REDIS_TIMEOUT_MS", "50")) / 1000
 MAX_VALUE = int(os.environ.get("REDIS_MAX_VALUE_BYTES", "900000"))  # Upstash free plan: 1 MB per request
+MONGO_MAX_VALUE = 15 * 1024 * 1024  # under Mongo's 16 MB document limit
 STATE = {"down_until": 0.0, "last_log": 0.0, "last_error": None, "hits": 0, "misses": 0, "errors": 0, "commands": 0}
-_pending = {"n": 0, "at": time.monotonic()}
+TOO_LARGE: dict = {}  # 3IR REQ-432: key family → {bytes, at, count}; shown on System Health
+
+
+def too_large(key: str, size: int):
+    """A result too large for the shared cache is kept in process memory only — recorded, never silent."""
+    fam = ":".join(key.split(":")[:2])[:80]
+    r = TOO_LARGE.setdefault(fam, {"count": 0})
+    r.update(bytes=size, at=datetime.now(UTC).isoformat(), count=r["count"] + 1, limit=MAX_VALUE)
+    if r["count"] == 1:
+        log.warning("cache: %s is %d bytes (> %d) — not kept in the shared cache", fam, size, MAX_VALUE)
 
 
 DAILY_CAP = int(os.environ.get("REDIS_DAILY_COMMANDS", "19000"))  # 500,000 a month ÷ 26 working days
@@ -43,19 +53,35 @@ def redis_on() -> bool:
     return _redis is not None and time.monotonic() >= STATE["down_until"] and STATE.get("capped_day") != clock.today()
 
 
-async def _count(n: int = 1):
-    """Commands this process sent, flushed to Mongo once a minute (System Health: today / month vs 500,000)."""
-    STATE["commands"] += n
-    _pending["n"] += n
-    if time.monotonic() - _pending["at"] < 60:
-        return
-    k, _pending["n"], _pending["at"] = _pending["n"], 0, time.monotonic()
-    day = clock.today().isoformat()
+BLOCK = max(1, DAILY_CAP // 400)  # 3IR REQ-429: reserved before use; ≤ 4 processes × 0.25 % = ≤ 1 % overshoot
+_quota = {"day": None, "left": 0}
+
+
+async def _reserve() -> bool:
+    """Take the next block of today's shared budget from Mongo before spending it; False once the cap is reached."""
+    day = clock.today()
+    if _quota["day"] != day:
+        _quota.update(day=day, left=0)
+    if _quota["left"] > 0:
+        return True
     d = await db.redis_usage.find_one_and_update(
-        {"day": day}, {"$inc": {"commands": k}}, upsert=True, return_document=True
+        {"day": day.isoformat()}, {"$inc": {"commands": BLOCK}}, upsert=True, return_document=True
     )
-    if (d or {}).get("commands", 0) >= DAILY_CAP:
-        STATE["capped_day"] = clock.today()
+    if (d or {}).get("commands", 0) > DAILY_CAP:
+        STATE["capped_day"] = day
+        return False
+    _quota["left"] = BLOCK
+    return True
+
+
+async def _count(n: int = 1):
+    """Commands this process sent (System Health: today / month vs 500,000); the shared count moves by reserved blocks."""
+    STATE["commands"] += n
+    _quota["left"] -= n
+
+
+async def _budget_ok() -> bool:
+    return redis_on() and await _reserve()
 
 
 def _down(e: Exception):
@@ -69,7 +95,7 @@ def _down(e: Exception):
 
 async def rget(key: str):
     """One GET. None on miss, outage or slowness."""
-    if not redis_on():
+    if not await _budget_ok():
         return None
     try:
         v = await asyncio.wait_for(_redis.get(key), TIMEOUT)
@@ -83,10 +109,11 @@ async def rget(key: str):
 
 async def rset(key: str, value, ttl_s: int):
     """One SET with expiry; values over the per-request limit stay local."""
-    if not redis_on():
+    if not await _budget_ok():
         return
     s = json.dumps(value, default=str)
     if len(s) > MAX_VALUE:
+        too_large(key, len(s))
         return
     try:
         await asyncio.wait_for(_redis.set(key, s, ex=max(1, int(ttl_s))), TIMEOUT * 4)
@@ -106,6 +133,10 @@ async def set(key: str, value, ttl_s: int):
     if _redis:
         await rset(key, value, ttl_s)
         return
+    size = len(json.dumps(value, default=str))
+    if size > MONGO_MAX_VALUE:
+        too_large(key, size)
+        return
     await db.cache.update_one(
         {"key": key},
         {"$set": {"value": value, "expires_at": datetime.now(UTC) + timedelta(seconds=ttl_s)}},
@@ -124,8 +155,8 @@ async def health() -> dict:
     """System Health card: state, hit rate, commands today / month vs the 500,000 free-plan budget."""
     day = clock.today().isoformat()
     rows = await db.redis_usage.find({"day": {"$gte": day[:8] + "01"}}, {"_id": 0}).to_list(None)
-    month = sum(r["commands"] for r in rows) + _pending["n"]
-    today = sum(r["commands"] for r in rows if r["day"] == day) + _pending["n"]
+    month = sum(r["commands"] for r in rows)
+    today = sum(r["commands"] for r in rows if r["day"] == day)
     looked = STATE["hits"] + STATE["misses"]
     return {
         "configured": _redis is not None,

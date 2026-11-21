@@ -1,6 +1,7 @@
 import asyncio
 import functools
 import logging
+import os
 import random
 from contextlib import asynccontextmanager
 from contextvars import ContextVar
@@ -11,20 +12,39 @@ from db import client
 from services import txn_ctx
 
 logger = logging.getLogger("kkt.uow")
-STATE = {"transactions": False, "mode": "ordered-writes+compensation"}
+STATE = {"transactions": False, "mode": "not confirmed yet", "confirmed": False, "attempts": 0}
 TXN_ATTEMPTS = 4
 _COMMITTED: ContextVar = ContextVar("kkt_txn_committed", default=None)  # set per transactional() attempt
 
 
-async def detect_transaction_support():
+async def detect_transaction_support() -> bool:
+    """True once the server answered. Until then writes run as ordered writes + compensation (always safe) and health
+    says "not confirmed yet" (3IR REQ-427)."""
+    STATE["attempts"] += 1
     try:
-        hello = await client.admin.command("hello")
-        STATE["transactions"] = bool(hello.get("setName")) or hello.get("msg") == "isdbgrid"
+        hello = await asyncio.wait_for(client.admin.command("hello"), timeout=2)
     except Exception:
         logging.getLogger(__name__).debug("handled error", exc_info=True)
-        STATE["transactions"] = False
+        return False
+    STATE["transactions"] = bool(hello.get("setName")) or hello.get("msg") == "isdbgrid"
     STATE["mode"] = "multi-document-transaction" if STATE["transactions"] else "ordered-writes+compensation"
+    STATE["confirmed"] = True
     logger.info("UoW mode: %s", STATE["mode"])
+    return True
+
+
+async def detect_until_confirmed(first_delay: float = 1.0, max_delay: float = 60.0):
+    """Retry detection with backoff until the database answers (a slow start-up never pins the process to one mode)."""
+    delay = first_delay
+    while not await detect_transaction_support():
+        logger.warning("transaction detection not confirmed yet — retry in %.0f s", delay)
+        await asyncio.sleep(delay)
+        delay = min(delay * 2, max_delay)
+
+
+def expected_mode_ok() -> bool:
+    """KKT_EXPECT_TRANSACTIONS=1 (set on live, off on preview): ready only once running in transaction mode."""
+    return os.environ.get("KKT_EXPECT_TRANSACTIONS") != "1" or STATE["mode"] == "multi-document-transaction"
 
 
 class UnitOfWork:

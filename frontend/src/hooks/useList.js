@@ -89,16 +89,6 @@ export function useFetch(path, deps = []) {
   };
 }
 
-export function usePrefetch() {
-  const qc = useQueryClient();
-  return (path) =>
-    qc.prefetchQuery({
-      queryKey: ["fetch", path],
-      queryFn: () => api.get(path).then((r) => r.data),
-      staleTime: 15_000,
-    });
-}
-
 export function useMasterOptions(kind, map = (x) => ({ value: x.id, label: x.name, sub: x.code })) {
   const { data } = useFetch(kind ? `/master/${kind}?page_size=100` : null);
   return { options: (data?.items || []).map(map), items: data?.items || [] };

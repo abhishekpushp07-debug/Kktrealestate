@@ -4,6 +4,7 @@ second replica can never interleave with the first. A crashed holder's lease exp
 
 import asyncio
 import contextvars
+import logging
 import uuid
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime, timedelta
@@ -14,7 +15,21 @@ from core.errors import ApiError
 from db import db
 
 LEASE_S = 30
+RENEWALS = {"count": 0, "last": None}  # 3IR REQ-431: System Health warning when a money operation outlives half a lease
 _held: contextvars.ContextVar[frozenset] = contextvars.ContextVar("booking_locks_held", default=frozenset())
+
+
+async def _renew(name: str, token: str):
+    """Extend this holder's lease every half lease while the operation runs; a long one is logged and counted."""
+    while True:
+        await asyncio.sleep(LEASE_S / 2)
+        await db.locks.update_one(
+            {"name": name, "owner": token},
+            {"$set": {"expires_at": datetime.now(UTC) + timedelta(seconds=LEASE_S)}},
+        )
+        RENEWALS["count"] += 1
+        RENEWALS["last"] = {"lock": name, "at": datetime.now(UTC).isoformat()}
+        logging.getLogger(__name__).warning("booking lease %s renewed: operation running > %s s", name, LEASE_S / 2)
 
 
 def _me(name: str) -> tuple:
@@ -51,8 +66,10 @@ async def booking_lock(booking_id: str, wait_s: float = 20.0):
         await asyncio.sleep(delay)
         delay = min(delay * 2, 0.1)
     reset = _held.set(_held.get() | {_me(name)})
+    renew = asyncio.create_task(_renew(name, token))
     try:
         yield
     finally:
+        renew.cancel()
         _held.reset(reset)
         await db.locks.delete_one({"name": name, "owner": token})

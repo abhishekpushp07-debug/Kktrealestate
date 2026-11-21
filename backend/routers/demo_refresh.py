@@ -98,6 +98,11 @@ async def mark_interrupted() -> int:
 async def _record(trigger: str, outcome: str, as_of: str, started: datetime, extra: dict | None = None) -> dict:
     """One job_runs row per attempt (job_runs survive the reseed wipe); replaces the attempt's 'running' row."""
     status = outcome.split(":")[0]
+    if status == "done":  # 3IR REQ-437: the reseed deletes + inserts ledger rows; refresh the collection count metadata
+        try:
+            await db.command({"validate": "ledger_entries", "full": False})
+        except Exception:  # noqa: BLE001 — metadata only
+            log.debug("validate skipped", exc_info=True)
     doc = {
         "id": _run_id(started),
         "job": JOB,

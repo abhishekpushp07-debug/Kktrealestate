@@ -166,6 +166,43 @@ function FastCache({ r }) {
   );
 }
 
+function Review3IR({ r }) {
+  if (!r) return null;
+  const tm = r.transaction_mode || {};
+  const off = r.offsite_backup;
+  const big = Object.entries(r.cache_too_large || {});
+  return (
+    <div className="mt-1 space-y-0.5 text-sm text-txt-muted" data-testid="ops-review-3ir">
+      <p data-testid="ops-transaction-mode">
+        Transaction mode: {tm.confirmed ? tm.mode : "not confirmed yet"}
+      </p>
+      <p data-testid="ops-holds-without-expiry">
+        Holds without a future expiry: {(r.holds_without_future_expiry || []).length
+          ? r.holds_without_future_expiry.map((f) => f.flat_number).join(", ")
+          : "none"}
+      </p>
+      {big.map(([k, v]) => (
+        <p key={k} data-testid="ops-report-too-large">
+          Report too large to keep ready: {k} ({Math.round(v.bytes / 1024).toLocaleString("en-IN")} KB)
+        </p>
+      ))}
+      {r.lease_renewals?.count ? (
+        <p data-testid="ops-lease-renewals">
+          Booking lease renewed {r.lease_renewals.count} times (a money operation ran longer than 15 s)
+        </p>
+      ) : null}
+      <p data-testid="ops-offsite-backup">
+        Off-cluster backup:{" "}
+        {off
+          ? `${new Date(off.copied_at).toLocaleString("en-IN")} · ${(off.bytes / 1048576).toFixed(1)} MB`
+          : "not copied yet"}
+      </p>
+      <p data-testid="ops-zero-access-indexes">
+        Indexes with 0 accesses (kept, for review): {(r.zero_access_indexes || []).length}
+      </p>
+    </div>
+  );
+}
 function ReportFigures({ r }) {
   if (!r) return null;
   return (
@@ -430,6 +467,7 @@ export function SystemHealthCard() {
           <UniquenessRules rules={d.uniqueness} />
           <FastCache r={d.caches?.redis} />
           <ReportFigures r={d.report_figures} />
+          <Review3IR r={d.review_3ir} />
           <MemberNumbers m={d.member_numbers} />
           <div className="mt-5 grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
             <OpsJobs d={d} jobs={jobs} />

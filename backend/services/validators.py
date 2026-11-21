@@ -178,6 +178,8 @@ SCHEMAS = {
 MONEY_NN = {"bsonType": ["int", "long"], "minimum": 0}
 
 VALIDATORS = {
+    # 3IR REQ-434: a flat on Hold always carries an expiry (the 15-minute sweep can only release what has one)
+    "flats": {"$expr": {"$or": [{"$ne": ["$status", "Hold"]}, {"$eq": [{"$type": "$hold.expires_at"}, "string"]}]}},
     "bookings": {
         "$jsonSchema": {
             "bsonType": "object",

@@ -71,6 +71,7 @@ async def ops(window: int = 900, user: dict = Depends(require("admin.system_heal
         .get("value", {})
         .get("uniqueness", []),
         "job_runs": await job_runs.health(),
+        "review_3ir": await _review_3ir(),
         "read_models": {"last_full_refresh": (rm or {}).get("value"), "oldest_project_summary_age_s": staleness_s},
         "cache": ttlcache.HITS,
         "db_pool": {
@@ -84,6 +85,43 @@ async def ops(window: int = 900, user: dict = Depends(require("admin.system_heal
             if srv
             else None,
         },
+    }
+
+
+async def _review_3ir() -> dict:
+    """3IR System Health lines: transaction mode confirmed, holds without a future expiry, results too large for the
+    shared cache, booking-lease renewals, 0-access indexes (kept, listed for a later decision), off-cluster backup."""
+    from datetime import UTC, datetime, timedelta
+
+    from services import booking_lock, cache
+    from uow import STATE as UOW
+
+    stale = (datetime.now(UTC) - timedelta(hours=1)).isoformat()
+    holds = await db.flats.find(
+        {
+            "status": "Hold",
+            "$or": [{"hold.expires_at": {"$not": {"$type": "string"}}}, {"hold.expires_at": {"$lt": stale}}],
+        },
+        {"_id": 0, "flat_number": 1, "block_name": 1, "hold.expires_at": 1},
+    ).to_list(50)
+    zero = []
+    for coll in ("payments", "bookings", "customers", "flats", "demands", "audit_logs", "leads"):
+        try:
+            async for s in db[coll].aggregate([{"$indexStats": {}}]):
+                if s["name"] != "_id_" and not s["accesses"]["ops"]:
+                    zero.append(
+                        {"index": f"{coll}.{s['name']}", "accesses": 0, "since": str(s["accesses"]["since"])[:16]}
+                    )
+        except Exception:  # noqa: BLE001 — $indexStats may be refused on some tiers
+            break
+    off = await db.settings.find_one({"key": "last_offsite_backup"}, {"_id": 0, "value": 1})
+    return {
+        "transaction_mode": {"mode": UOW["mode"], "confirmed": UOW["confirmed"], "attempts": UOW["attempts"]},
+        "holds_without_future_expiry": holds,
+        "cache_too_large": cache.TOO_LARGE,
+        "lease_renewals": booking_lock.RENEWALS,
+        "zero_access_indexes": zero,
+        "offsite_backup": (off or {}).get("value"),
     }
 
 

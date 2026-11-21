@@ -34,7 +34,7 @@ from pymongo.errors import (
 )
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from db import client, db, ensure_indexes
+from db import POOL, client, db, ensure_indexes
 from deps import refresh_loadtest_projects, require
 from infra import (
     START_TIME,
@@ -120,7 +120,7 @@ from services.validators import apply_validators, backfill_price_paise
 from startup_phase11 import startup_phase11
 from storage import init_storage_async
 from uow import STATE as UOW_STATE
-from uow import detect_transaction_support
+from uow import detect_transaction_support, detect_until_confirmed, expected_mode_ok
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 logging.getLogger("uvicorn.access").disabled = True
@@ -462,11 +462,9 @@ async def lifespan(app: FastAPI):
         if os.environ.get("KKT_TRACEMALLOC"):
             _spawn(_tracemalloc_loop())
         _spawn(_memory_loop())
-        try:
-            await asyncio.wait_for(detect_transaction_support(), timeout=2)
-        except Exception:
-            logging.getLogger(__name__).debug("handled error", exc_info=True)
-            logger.warning("[startup] transaction detection skipped")
+        if not await detect_transaction_support():  # 3IR REQ-427: retried with backoff until confirmed
+            logger.warning("[startup] transaction detection not confirmed yet — retrying in the background")
+            _spawn(detect_until_confirmed())
     STARTUP["essential_done"] = True
     await refresh_loadtest_projects()  # Phase L: hide load_test projects from reports from the first request
     if STARTUP["db"] == "ok":
@@ -790,6 +788,7 @@ def _health_payload(ping):
         "startup": {"phase": STARTUP["phase"], "done": STARTUP["done"], "started_at": STARTUP["started_at"]},
         "transaction_mode": UOW_STATE["mode"],
         "transactions_supported": UOW_STATE["transactions"],
+        "db_pool": {"max": POOL["maxPoolSize"], "min": POOL["minPoolSize"]},  # 3IR REQ-426 (no secrets)
         "workers": os.environ.get("WEB_CONCURRENCY", "1"),
         "pid": os.getpid(),
         "disk_free_pct": _disk_free_pct(),
@@ -817,7 +816,7 @@ async def health():
 async def ready():
     ping = await _db_ping_ms()
     body = {
-        "ready": ping is not None and STARTUP["essential_done"],
+        "ready": ping is not None and STARTUP["essential_done"] and expected_mode_ok(),  # REQ-428
         "db": STARTUP["db"],
         "startup": {"phase": STARTUP["phase"], "done": STARTUP["done"]},
         "workers_hint": os.environ.get("WEB_CONCURRENCY", "1"),

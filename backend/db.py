@@ -153,7 +153,6 @@ async def _indexes_masters_inventory():
     await _ci(db.rate_limits, [("bucket", ASCENDING), ("slot", ASCENDING)], unique=True)
     await _ci(db.rate_limits, "expires_at", expireAfterSeconds=0)
     await _ci(db.login_events, [("created_at", DESCENDING)])
-    await _ci(db.login_events, "email")
     await _ci(
         db.login_events, [("email", ASCENDING), ("ip", ASCENDING), ("success", ASCENDING), ("created_at", DESCENDING)]
     )
@@ -294,11 +293,18 @@ async def _indexes_business_compound():
     await _ci(db.demands, [("booking_id", ASCENDING), ("posted_at", ASCENDING)])
     await _ci(db.demands, "demand_number", unique=True, name="uniq_demand_number")
     await _ci(db.demands, [("block_id", ASCENDING), ("milestone_seq", ASCENDING)])
+    # 3IR REQ-437: the duplicate-installment guard applies to int AND long (was int only); old filter replaced once
+    seq_filter = {"voided": False, "installment_seq": {"$type": ["int", "long"]}}
+    for name, ix in (await db.demands.index_information()).items():
+        if [k for k, _ in ix["key"]] == ["booking_id", "installment_seq"] and ix.get(
+            "partialFilterExpression"
+        ) != seq_filter:
+            await db.demands.drop_index(name)
     await _ci(
         db.demands,
         [("booking_id", ASCENDING), ("installment_seq", ASCENDING)],
         unique=True,
-        partialFilterExpression={"voided": False, "installment_seq": {"$type": "int"}},
+        partialFilterExpression=seq_filter,
     )
     await _ci(
         db.payment_plan_assignments, [("project_id", ASCENDING), ("block_id", ASCENDING), ("is_active", ASCENDING)]
@@ -367,7 +373,6 @@ async def _indexes_phase11a():
         db.customers,
         [("company_id", ASCENDING), ("is_active", ASCENDING), ("created_at", DESCENDING), ("id", ASCENDING)],
     )
-    await _ci(db.customers, [("company_id", ASCENDING), ("full_name", ASCENDING)])
     await _ci(
         db.customers, [("company_id", ASCENDING), ("lifecycle_stage", ASCENDING), ("engagement_score", DESCENDING)]
     )
@@ -424,6 +429,24 @@ async def _indexes_phase11a():
     await _ci(db.audit_logs, [("company_id", ASCENDING), ("created_at", DESCENDING)])
 
 
+# 3IR REQ-433: strict prefix duplicates of a longer index on the same collection, 0 (or near-0) accesses on preview;
+# every query they could serve is served by the longer index. Dropped here, never re-created.
+REDUNDANT_INDEXES = (
+    ("audit_logs", "entity_type_1_entity_id_1"),  # ⊂ audit_entity_created
+    ("customers", "company_id_1_full_name_1"),  # ⊂ ks_company_full_name_id
+    ("login_events", "email_1"),  # ⊂ email_1_ip_1_success_1_created_at_-1
+)
+
+
+async def drop_redundant_indexes():
+    for coll, name in REDUNDANT_INDEXES:
+        try:
+            if name in await db[coll].index_information():
+                await db[coll].drop_index(name)
+        except Exception:  # noqa: BLE001 — never fatal at start-up
+            logging.getLogger(__name__).warning("could not drop redundant index %s.%s", coll, name, exc_info=True)
+
+
 async def ensure_indexes():
     """Idempotent index set, one helper per collection group (CR-2 C9). Guarded by tests/test_index_snapshot.py."""
     await _indexes_auth()
@@ -433,6 +456,7 @@ async def ensure_indexes():
     await _indexes_business_compound()
     await _indexes_phase11a()
     await _indexes_phase3i()
+    await drop_redundant_indexes()
 
 
 async def _indexes_phase3i():
