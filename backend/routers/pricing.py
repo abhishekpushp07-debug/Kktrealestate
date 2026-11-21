@@ -145,17 +145,19 @@ async def _attach_slots(flat: dict, slot_ids: list[str], user: dict):
         raise ApiError(422, "One or more parking slots are unknown or belong to another project", "VALIDATION_ERROR")
     for s in slots:
         if s.get("flat_id") not in (None, flat["id"]):
-            raise ApiError(409, f"Slot {s['number']} is already attached to another flat", "SLOT_TAKEN")
+            raise ApiError(409, "This parking was just attached to another flat", "SLOT_TAKEN")
         if s["status"] == "Allotted" and s.get("flat_id") != flat["id"]:
             raise ApiError(409, f"Slot {s['number']} is allotted by a booking", "STATUS_LOCKED")
     await db.parking_slots.update_many(
         {"flat_id": flat["id"], "id": {"$nin": slot_ids}, "status": {"$ne": "Allotted"}},
         {"$set": {"flat_id": None, "status": "Available", "updated_at": now_iso()}},
     )
-    await db.parking_slots.update_many(
-        {"id": {"$in": slot_ids}, "status": {"$ne": "Allotted"}},
+    r = await db.parking_slots.update_many(  # 3J REQ-388: guarded — a slot taken meanwhile is refused, never moved
+        {"id": {"$in": slot_ids}, "status": {"$ne": "Allotted"}, "flat_id": {"$in": [None, flat["id"]]}},
         {"$set": {"flat_id": flat["id"], "status": "Attached", "updated_at": now_iso()}},
     )
+    if r.matched_count != len(set(slot_ids)):
+        raise ApiError(409, "This parking was just attached to another flat", "SLOT_TAKEN")
 
 
 @router.patch("/flats/{flat_id}/pricing")

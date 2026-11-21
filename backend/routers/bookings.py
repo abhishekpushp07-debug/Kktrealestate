@@ -9,6 +9,7 @@ from deps import ensure_project_access, project_scope_filter, require
 from models_out import BookingsOut, BookingsOutPage
 from routers.customers import CoApplicant
 from services import booking_rules, clock, definitions
+from routers.flat_cost import PriceIn
 from services import breakdown as BD
 from services import discount as DSC
 from services import pricing as P
@@ -68,9 +69,10 @@ class BookingIn(StrictModel):
     customer_id: str
     co_applicant_customer_ids: list[str] = []
     booking_date: date
-    agreement_value: float = Field(gt=0)
-    cash_agreed: float = Field(ge=0)
-    account_agreed: float = Field(ge=0)
+    agreement_value: float | None = Field(default=None, gt=0)  # 3J: filled by the server from `price` (new model)
+    cash_agreed: float | None = Field(default=None, ge=0)
+    account_agreed: float | None = Field(default=None, ge=0)
+    price: PriceIn | None = None  # 3J: the price card inputs; every figure is recomputed from the flat's saved cost
     other_charges: list[OtherChargeIn] | None = (
         None  # None → the pre-listed lines (project heads + parking per attached slot + maintenance); [] → none
     )
@@ -84,7 +86,10 @@ class BookingIn(StrictModel):
 
     @model_validator(mode="after")
     def _sum(self):
-        if to_paise(self.cash_agreed) + to_paise(self.account_agreed) != to_paise(self.agreement_value):
+        if self.price is None and (
+            None in (self.agreement_value, self.cash_agreed, self.account_agreed)
+            or to_paise(self.cash_agreed) + to_paise(self.account_agreed) != to_paise(self.agreement_value)
+        ):
             raise ValueError("cash_agreed + account_agreed must equal agreement_value exactly")
         if self.booking_date > clock.today():
             raise ValueError("booking_date cannot be in the future")
@@ -331,19 +336,35 @@ async def create_booking(body: BookingIn, request: Request, user: dict = Depends
         raise ApiError(409, "Chosen payment plan is not assigned to this tower", "PLAN_NOT_APPLICABLE")
     if body.payment_plan_id and not plan:
         raise ApiError(404, "Payment plan not found", "NOT_FOUND")
-    charges = (
-        await _charge_lines(body.other_charges, user["company_id"])
-        if body.other_charges is not None
-        else await BD.prelisted_lines(flat, project, to_paise(body.agreement_value))
-    )
-    gst_pct = (
-        body.agreement_gst_percent
-        if body.agreement_gst_percent is not None
-        else P.setup_of(project)["agreement_gst_percent"]
-    )
-    agr_gst = BD.agreement_gst_line(to_paise(body.agreement_value), gst_pct, bool(plan))
-    if agr_gst:
-        charges.append(agr_gst)
+    price = None
+    if flat.get("cost_ready") and body.price is None:
+        raise ApiError(422, "This flat is priced from its Flat cost — send the price card", "PRICE_REQUIRED")
+    if body.price is not None:  # 3J REQ-408: recompute everything; refuse changed locked lines
+        from routers.flat_cost import price_for
+        from services import price_booking
+
+        price = await price_for(flat, body.price)
+        body.agreement_value, body.cash_agreed, body.account_agreed = (
+            price["flat_plus_parking"],
+            price["cash"],
+            price["account"],
+        )
+        charges = await price_booking.charge_lines(price, user["company_id"], bool(plan))
+        gst_pct = price["gst_account"]["percent"]
+    else:
+        charges = (
+            await _charge_lines(body.other_charges, user["company_id"])
+            if body.other_charges is not None
+            else await BD.prelisted_lines(flat, project, to_paise(body.agreement_value))
+        )
+        gst_pct = (
+            body.agreement_gst_percent
+            if body.agreement_gst_percent is not None
+            else P.setup_of(project)["agreement_gst_percent"]
+        )
+        agr_gst = BD.agreement_gst_line(to_paise(body.agreement_value), gst_pct, bool(plan))
+        if agr_gst:
+            charges.append(agr_gst)
     own = [
         s["id"]
         for s in await db.parking_slots.find(
@@ -364,6 +385,8 @@ async def create_booking(body: BookingIn, request: Request, user: dict = Depends
     body.parking_slot_ids = slot_ids
     posted_at = now_iso()
     flat_snap = {"price_paise": flat.get("price_paise"), "price_breakup": flat.get("price_breakup")}
+    if price:  # 3J: list = flat value + parking; agreed = flat + parking after the discount
+        flat_snap["price_paise"] = (price["flat"]["value"] + price["parking"]["value"]) * 100
     disc = DSC.snapshot(
         flat_snap,
         to_paise(body.agreement_value),
@@ -433,7 +456,8 @@ async def create_booking(body: BookingIn, request: Request, user: dict = Depends
         "cancellation": None,
         "agreement_revisions": [],
         "summary": {},
-        "pricing": BD.snapshot(to_paise(body.agreement_value), gst_pct, charges),
+        "pricing": BD.snapshot(to_paise(body.agreement_value), gst_pct, charges)
+        | ({"model": "3j", "price": price} if price else {}),
     }
     lap("doc")
     async with unit_of_work() as uow:

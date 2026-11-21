@@ -757,6 +757,15 @@
     "sales.booking.create"
    ]
   },
+  "bookings:POST /{booking_id}/agreement-signed/correct": {
+   "codes": [
+    "sales.booking.create"
+   ],
+   "fn": "correct_agreement_signed",
+   "legacy": [
+    "sales.booking.create"
+   ]
+  },
   "bookings:POST /{booking_id}/cancel": {
    "codes": [
     "sales.booking.cancel"
@@ -1605,6 +1614,53 @@
    "fn": "patch_file",
    "legacy": [
     "construction.photo.upload"
+   ]
+  },
+  "flat_cost:GET ": {
+   "codes": [
+    "masters.flat.view"
+   ],
+   "fn": "list_costs",
+   "legacy": [
+    "masters.flat.view"
+   ]
+  },
+  "flat_cost:GET /{flat_id}": {
+   "codes": [
+    "masters.flat.view"
+   ],
+   "fn": "get_cost",
+   "legacy": [
+    "masters.flat.view"
+   ]
+  },
+  "flat_cost:POST /apply-many": {
+   "codes": [
+    "masters.flat.edit"
+   ],
+   "fn": "apply_many",
+   "legacy": [
+    "masters.flat.edit"
+   ]
+  },
+  "flat_cost:POST /{flat_id}/price": {
+   "codes": [
+    "sales.booking.create",
+    "masters.flat.view"
+   ],
+   "fn": "price_preview",
+   "legacy": [
+    "sales.booking.create",
+    "masters.flat.view"
+   ]
+  },
+  "flat_cost:PUT /{flat_id}": {
+   "codes": [
+    "masters.flat.edit"
+   ],
+   "fn": "save_cost",
+   "legacy": [
+    "masters.flat.edit"
    ]
   },
   "flats:GET ": {
@@ -2797,7 +2853,8 @@
    ],
    "fn": "delete_preset",
    "legacy": [
-    "reports.collections.view"
+    "reports.collections.view",
+    "reports.outstanding.view"
    ]
   },
   "reports:GET ": {
@@ -2923,7 +2980,8 @@
    ],
    "fn": "list_presets",
    "legacy": [
-    "reports.collections.view"
+    "reports.collections.view",
+    "reports.outstanding.view"
    ]
   },
   "reports:GET /roznamcha-range": {
@@ -2968,7 +3026,8 @@
    ],
    "fn": "rename_preset",
    "legacy": [
-    "reports.collections.view"
+    "reports.collections.view",
+    "reports.outstanding.view"
    ]
   },
   "reports:POST /presets": {
@@ -2977,7 +3036,8 @@
    ],
    "fn": "create_preset",
    "legacy": [
-    "reports.collections.view"
+    "reports.collections.view",
+    "reports.outstanding.view"
    ]
   },
   "reports_i:GET /cash-vs-account": {
