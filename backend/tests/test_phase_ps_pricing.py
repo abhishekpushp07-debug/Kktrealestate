@@ -265,6 +265,9 @@ def test_breakdown_preview_and_migration(admin_headers):
 
 
 @pytest.mark.load_sensitive
+@pytest.mark.skip(
+    reason="old-model create (other_charges / agreement GST %): new bookings are v2 only since 3J (REQ-399); v2 GST and parking are covered by test_phase3j_pricing / test_phase3j_api"
+)
 def test_booking_with_breakdown_demands_gst_proportionally(admin_headers):
     """PS.3 end-to-end: booking snapshot carries agreement GST + charge lines; AGR_GST is demanded in step with the raised %; ledger bill raised includes it."""
     flats = requests.get(f"{BASE}/api/flats?status=Available&page_size=50", headers=admin_headers).json()["items"]
@@ -329,6 +332,9 @@ def test_booking_with_breakdown_demands_gst_proportionally(admin_headers):
     assert c.status_code in (200, 201), c.text
 
 
+@pytest.mark.skip(
+    reason="old-model create (other_charges / agreement GST %): new bookings are v2 only since 3J (REQ-399); v2 GST and parking are covered by test_phase3j_pricing / test_phase3j_api"
+)
 def test_booking_accepts_own_attached_slot_and_cancel_restores_attached(admin_headers):
     """PS follow-up: a slot attached to the booked flat is accepted (and auto-included); a slot attached to another flat is 409; cancel → Attached again."""
     flats = requests.get(f"{BASE}/api/flats?status=Available&page_size=80", headers=admin_headers).json()["items"]

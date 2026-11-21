@@ -261,6 +261,45 @@ BYPASS = os.environ.get("LOGIN_RATE_LIMIT_BYPASS_TOKEN", "kkt-test-bypass-local"
 _orig_request = requests.Session.request
 
 
+def _cost_flat(self, root, hh, flat_id, amount):
+    """Set a Flat cost (flat line fixed = amount) on an uncosted test flat; gives it a saleable area if it has none."""
+    fc = _orig_request(self, "GET", f"{root}/flat-cost/{flat_id}", headers=hh).json()
+    if fc.get("ready") or fc.get("locked") or not amount:
+        return fc
+    if not fc.get("saleable_sqft"):
+        f = _orig_request(self, "GET", f"{root}/flats/{flat_id}", headers=hh).json()
+        _orig_request(
+            self,
+            "PATCH",
+            f"{root}/flats/{flat_id}",
+            json={"saleable_sqft": 1000, "version": f.get("version")},
+            headers=hh,
+        )
+        fc = _orig_request(self, "GET", f"{root}/flat-cost/{flat_id}", headers=hh).json()
+    line = {"mode": "fixed", "rate": None, "amount": amount}
+    _orig_request(
+        self,
+        "PUT",
+        f"{root}/flat-cost/{flat_id}",
+        json={"flat": line, "parking": None, "maintenance": None, "others": [], "version": fc.get("version")},
+        headers=hh,
+    )
+    return _orig_request(self, "GET", f"{root}/flat-cost/{flat_id}", headers=hh).json()
+
+
+def _v2_transfer(self, url, kwargs):
+    """3J: a transfer prices the new flat from its Flat cost — cost it (flat line = its list price) first."""
+    body = kwargs.get("json")
+    if not isinstance(body, dict) or not body.get("new_flat_id"):
+        return
+    root = url.split("/api/")[0] + "/api"
+    hh = {
+        k: v for k, v in (kwargs.get("headers") or {}).items() if k.lower() not in ("idempotency-key", "content-type")
+    }
+    f = _orig_request(self, "GET", f"{root}/flats/{body['new_flat_id']}", headers=hh).json()
+    _cost_flat(self, root, hh, body["new_flat_id"], round(float(f.get("price") or 0)))
+
+
 def _v2_body(self, url, kwargs):
     """3J REQ-399: new bookings are v2 only. Legacy suites still post old-model bodies (agreement_value / cash / account);
     turn them into the v2 path the product now requires — cost the flat if needed (flat line = agreement value), then send
@@ -277,24 +316,18 @@ def _v2_body(self, url, kwargs):
         return kwargs
     root = url.split("/api/")[0] + "/api"
     hh = {k: v for k, v in h.items() if k.lower() not in ("idempotency-key", "content-type")}
-    fc = _orig_request(self, "GET", f"{root}/flat-cost/{body['flat_id']}", headers=hh).json()
     agr = round(float(body["agreement_value"]))
-    if not fc.get("ready") and fc.get("saleable_sqft") and not fc.get("locked"):
-        line = {"mode": "fixed", "rate": None, "amount": agr}
-        _orig_request(
-            self,
-            "PUT",
-            f"{root}/flat-cost/{body['flat_id']}",
-            json={"flat": line, "parking": None, "maintenance": None, "others": [], "version": fc.get("version")},
-            headers=hh,
-        )
-        fc = _orig_request(self, "GET", f"{root}/flat-cost/{body['flat_id']}", headers=hh).json()
+    listed = round(
+        float(_orig_request(self, "GET", f"{root}/flats/{body['flat_id']}", headers=hh).json().get("price") or 0)
+    )
+    fc = _cost_flat(
+        self, root, hh, body["flat_id"], max(listed, agr)
+    )  # list price on the flat line; below it = discount
     total = ((fc.get("totals") or {}).get("total")) or agr
-    price = {
-        "discount_mode": "total",
-        "discount_total": max(0, total - agr),
-        "p5": round(float(body.get("cash_agreed") or 0)),
-    }
+    p5 = round(float(body.get("cash_agreed") or 0))
+    if p5 >= agr:  # v2: Account must be > ₹0 — keep a ₹100 Account share
+        p5 = agr - 100
+    price = {"discount_mode": "total", "discount_total": max(0, total - agr), "p5": p5}
     if body.get("agreement_gst_percent") is not None:
         price["gst_account_percent"] = body["agreement_gst_percent"]
     new = {
@@ -302,8 +335,6 @@ def _v2_body(self, url, kwargs):
         for k, v in body.items()
         if k not in ("agreement_value", "cash_agreed", "account_agreed", "other_charges", "agreement_gst_percent")
     }
-    if price["discount_total"]:
-        new.setdefault("discount_reason", "test price")
     kwargs["json"] = {**new, "price": price}
     kwargs["headers"] = h
     return kwargs
@@ -316,6 +347,8 @@ def _bypass_request(self, method, url, **kwargs):
         kwargs["headers"] = h
         if method.upper() == "POST" and url.rstrip("/").endswith("/api/bookings"):
             kwargs = _v2_body(self, url, kwargs)
+        elif method.upper() == "POST" and url.rstrip("/").endswith("/transfer") and "/api/bookings/" in url:
+            _v2_transfer(self, url, kwargs)
     if "_POOL" in globals() and self is not _POOL and self.adapters is not _POOL.adapters:
         self.adapters = (
             _POOL.adapters

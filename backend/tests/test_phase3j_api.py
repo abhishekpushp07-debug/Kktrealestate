@@ -108,7 +108,7 @@ def test_price_card_tamper_and_zero_account_refused(admin_headers):
     r = requests.post(
         f"{API}/bookings",
         json={**base, "agreement_value": fp, "cash_agreed": 0, "account_agreed": fp},
-        headers={**h, "Idempotency-Key": str(uuid.uuid4())},
+        headers={**h, "Idempotency-Key": str(uuid.uuid4()), "X-Raw-Body": "1"},
         timeout=30,
     )
     assert r.status_code == 422 and r.json()["code"] == "PRICE_REQUIRED"
