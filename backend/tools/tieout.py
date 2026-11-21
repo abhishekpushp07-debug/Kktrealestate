@@ -719,6 +719,24 @@ def main(base):
         rows.append((f"report {l[5:].split(' report=')[0].strip()}", "", "", l[:4], "tools/tieout_reports.py"))
     tie("Phase I report tie-outs all PASS", True, reports_ok, f"{len(rep_lines)} report ties")
 
+    # 3J v2 Q-60: the money-model laws on every new-model booking (stored price snapshot vs the ledger fields)
+    bad = {k: 0 for k in ("split", "agreement", "deal", "gst", "ledger_total", "p5_bucket", "gst_line")}
+    n3j = 0
+    for b in db.bookings.find({"company_id": cid, "pricing.model": "3j-v2"}, {"_id": 0}):
+        n3j += 1
+        p = b["pricing"]["price"]
+        opt = p["gst_parking"]["amount"] + p["gst_maintenance"]["amount"] + sum(o["gst"]["amount"] for o in p["others"])
+        bad["split"] += p["total_before_gst"] != p["p5"] + p["account"]
+        bad["agreement"] += p["total_agreement_value"] != p["account"] + p["total_gst"]
+        bad["deal"] += p["total_deal_value"] != p["total_p5"] + p["total_agreement_value"]
+        bad["gst"] += p["total_gst"] != p["gst_account"]["amount"] + opt
+        bad["ledger_total"] += b["agreement_value_paise"] != p["total_before_gst"] * 100
+        bad["p5_bucket"] += (b["cash_agreed_paise"], b["account_agreed_paise"]) != (p["p5"] * 100, p["account"] * 100)
+        gl = [ln for ln in b.get("other_charges") or [] if ln.get("code") == "AGR_GST"]
+        bad["gst_line"] += bool(p["total_gst"]) and (len(gl) != 1 or gl[0]["total_paise"] < p["total_gst"] * 100)
+    for k, v in bad.items():
+        tie(f"3J v2 law [{k}] holds on every new-model booking", 0, v, f"{n3j} bookings")
+
     os.makedirs("/app/memory/qa/journey", exist_ok=True)
     with open(OUT, "w") as f:
         f.write(
