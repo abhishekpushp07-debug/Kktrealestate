@@ -971,7 +971,7 @@ export default function BookingWizard() {
                       .join(", ") || "None"
                   }
                 />
-                <KV label="Agreement" value={inr(total)} />
+                <KV label="Total (before GST)" value={inr(total)} />
                 <KV label="P5 mode / Account" value={`${inr(cash)} / ${inr(account)}`} />
               </div>
               <div>
@@ -1070,7 +1070,7 @@ export default function BookingWizard() {
               />
               <SRow k="Customer" v={customer?.full_name} sub={customer?.phone} />
               <SRow
-                k="Agreement"
+                k="Total (before GST)"
                 v={total ? inr(total) : null}
                 sub={total ? `P5 mode ${inr(cash)} · Account ${inr(account)}` : null}
                 warn={total > 0 && !sumOk ? "P5 mode + Account ≠ total" : null}

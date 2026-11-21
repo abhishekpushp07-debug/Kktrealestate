@@ -725,7 +725,7 @@ async def cash_vs_account(
         r["variance"] = (
             ""
             if raised == 0 or abs(r["cash_share_raised_pct"] - r["cash_share_agreed_pct"]) < 0.5
-            else ("Cash over" if r["cash_share_raised_pct"] > r["cash_share_agreed_pct"] else "Cash under")
+            else ("P5 over" if r["cash_share_raised_pct"] > r["cash_share_agreed_pct"] else "P5 under")
         )
     rows.sort(key=lambda r: -(r["cash_balance_paise"] + r["account_balance_paise"]))
     keys = [k for k in rows[0] if k.endswith("_paise")] if rows else []
@@ -1036,7 +1036,7 @@ async def receivables_forecast(
             {"label": "Expected Cash", "value_paise": totals["cash_paise"], "kind": "money"},
             {"label": "Expected Account", "value_paise": totals["account_paise"], "kind": "money"},
             {
-                "label": "Agreement total",
+                "label": "Total (before GST)",
                 "value_paise": totals["agreement_paise"],
                 "kind": "money",
                 "hint": f"raised {_pdf.inr(totals['raised_paise'])} · forecast + raised = agreement",

@@ -270,7 +270,7 @@ function Collections({ s, pid }) {
   return (
     <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-4" data-testid="collections-tab">
       {[
-        ["Agreement value", data.agreement_paise],
+        ["Total (before GST)", data.agreement_paise],
         ["Collected", data.paid_paise],
         ["Outstanding · P5 mode", o.cash_paise],
         ["Outstanding · Account", o.account_paise],

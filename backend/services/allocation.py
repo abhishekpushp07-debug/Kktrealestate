@@ -1,5 +1,5 @@
 """Phase S3.1 — automatic receipt allocation: oldest open bill first across instalments and charge lines.
-Instalment share bucket comes from the mode (Cash → Cash bucket, else Account); charge lines are always Account.
+Instalment share bucket comes from the mode (P5 mode → P5 share only, else Account); charge lines (GST included) are Account only.
 Remainder beyond all open bills is recorded as ADVANCE in the instalment bucket (existing advance semantics)."""
 
 from db import db
@@ -43,7 +43,9 @@ async def open_items(booking: dict, bucket: str) -> list[dict]:
                     "open_paise": open_p,
                 }
             )
-    for l in booking.get("other_charges") or []:
+    for l in (
+        booking.get("other_charges") or [] if bucket == "Account" else []
+    ):  # 3J: GST / charges are Account side only
         open_p = (l.get("demanded_paise") or 0) - (l.get("paid_paise") or 0)
         if l.get("demanded_at") and open_p > 0:
             items.append(

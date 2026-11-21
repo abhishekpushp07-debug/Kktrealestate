@@ -379,7 +379,7 @@ async def build_statement_pdf(booking_id: str, user: dict) -> tuple[bytes, str]:
     )
     d.h2("Agreement")
     d.table(
-        ["Agreement value", "Cash component", "Account component", "Revisions"],
+        ["Total (before GST)", "Cash component", "Account component", "Revisions"],
         [
             [
                 _pdf.inr(b["agreement_value_paise"]),
@@ -590,7 +590,7 @@ def _breakdown_section(d, b: dict):
     d.h2("Value breakdown")
     rows = [
         [
-            "Agreement value",
+            "Total (before GST)",
             _pdf.inr(b["agreement_value_paise"]),
             f"{pr.get('agreement_gst_percent') or 0:g}%",
             _pdf.inr(pr.get("agreement_gst_paise", 0)),
@@ -662,7 +662,7 @@ async def build_cost_sheet_pdf(booking_id: str, user: dict) -> tuple[bytes, str]
     _breakdown_section(d, b)
     d.totals(
         [
-            ("Agreement value", _pdf.inr(b["agreement_value_paise"])),
+            ("Total (before GST)", _pdf.inr(b["agreement_value_paise"])),
             (
                 f"GST on agreement ({pr.get('agreement_gst_percent') or 0:g}%)",
                 _pdf.inr(pr.get("agreement_gst_paise", 0)),
@@ -672,7 +672,7 @@ async def build_cost_sheet_pdf(booking_id: str, user: dict) -> tuple[bytes, str]
             ("Total final value", _pdf.inr(pr.get("total_final_value_paise", b["agreement_value_paise"]))),
         ]
     )
-    d.h2("Payment schedule (agreement value, construction-linked)")
+    d.h2("Payment schedule (total before GST, construction-linked)")
     d.table(
         ["#", "Milestone", "Cum %", "Stage %", "Cash", "Account", "Total"],
         [
@@ -692,7 +692,7 @@ async def build_cost_sheet_pdf(booking_id: str, user: dict) -> tuple[bytes, str]
     )
     d.p(
         (
-            "GST on the agreement value is demanded proportionally with each stage; additional charges are demanded at the timing shown (on "
+            "GST is demanded proportionally with each stage; additional charges are demanded at the timing shown (on "
             "booking / on "
             "possession "
             "/ stage / "
@@ -806,7 +806,7 @@ async def build_allotment_pdf(booking_id: str, user: dict) -> tuple[bytes, str]:
         [
             ("Cash component", _pdf.inr(b["cash_agreed_paise"])),
             ("Account component", _pdf.inr(b["account_agreed_paise"])),
-            ("Agreement value", _pdf.inr(b["agreement_value_paise"])),
+            ("Total (before GST)", _pdf.inr(b["agreement_value_paise"])),
         ]
     )
     led = await db.ledger_entries.find({"booking_id": b["id"]}, {"_id": 0}).sort("seq", 1).to_list(None)

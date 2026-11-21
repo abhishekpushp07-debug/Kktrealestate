@@ -144,7 +144,7 @@ export function BreakdownCard({
         <tbody>
           <tr className="border-t" data-testid="breakdown-agreement">
             <td className="py-1.5 font-medium">
-              Agreement value
+              Total (before GST)
               {!canEditAgreement && (
                 <span className="ml-1 text-[10px] text-txt-muted">(locked)</span>
               )}
@@ -292,7 +292,7 @@ export function PriceSummary({ booking, compact }) {
         </div>
       )}
       <dl className="grid grid-cols-2 gap-x-6 gap-y-1">
-        <dt className="text-txt-secondary">Agreement value</dt>
+        <dt className="text-txt-secondary">Total (before GST)</dt>
         <dd className="text-right tabular">{inr(p.agreement_value)}</dd>
         <dt className="text-txt-secondary">GST on agreement ({p.agreement_gst_percent ?? 0}%)</dt>
         <dd className="text-right tabular">{inr(p.agreement_gst)}</dd>

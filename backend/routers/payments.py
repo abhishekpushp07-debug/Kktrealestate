@@ -57,8 +57,6 @@ class PaymentIn(StrictModel):
     def _rules(self):
         if self.allocation == "auto":
             return self
-        if self.against == "FLAT_VALUE" and not self.payment_category:
-            raise ValueError("payment_category (Cash/Account) is required for flat value payments")
         if self.against == "OTHER_CHARGE" and not self.other_charge_line_id:
             raise ValueError("other_charge_line_id is required for other-charge payments")
         if self.payment_date > clock.today():
@@ -467,11 +465,30 @@ async def _post_payment(body: PaymentIn, request: Request, user: dict):
         if body.against == "OTHER_CHARGE"
         else None
     )
+    share = "Cash" if mode["code"] == "CASH" else "Account"  # 3J: the payment method alone decides the share
+    if body.allocation == "manual":
+        if body.against == "OTHER_CHARGE" and share == "Cash":
+            raise ApiError(
+                422,
+                "A P5 mode receipt can settle only P5 bills — GST and other charges are on the Account side. "
+                "Take it by bank, UPI or cheque.",
+                "P5_NOT_FOR_ACCOUNT",
+            )
+        if body.against == "FLAT_VALUE" and body.payment_category and body.payment_category != share:
+            raise ApiError(
+                422,
+                "A P5 mode receipt can settle only P5 bills."
+                if share == "Cash"
+                else "Bank, UPI, cheque and loan receipts settle the Account share — pick P5 mode for P5 money.",
+                "SHARE_MISMATCH",
+            )
+        if body.against == "FLAT_VALUE":
+            body.payment_category = share
     auto = None
     if body.allocation == "auto":
         from services import allocation as ALLOC
 
-        auto = await ALLOC.plan(booking, to_paise(body.amount), "Cash" if mode["code"] == "CASH" else "Account")
+        auto = await ALLOC.plan(booking, to_paise(body.amount), share)
         body.against, body.payment_category, body.other_charge_line_id, line = "FLAT_VALUE", auto["bucket"], None, None
     p = {
         **base_doc(user, user["company_id"]),

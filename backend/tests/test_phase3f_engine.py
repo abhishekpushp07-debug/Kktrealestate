@@ -24,7 +24,7 @@ def test_ten_owner_columns_in_order(admin):
     assert [c["label"] for c in d["cols"]] == [
         "Customer name",
         "Flat code",
-        "Agreement value",
+        "Total (before GST)",
         "P5 mode component",
         "Bills raised till date",
         "Account received",

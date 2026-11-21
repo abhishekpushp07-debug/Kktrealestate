@@ -196,7 +196,7 @@ function kpis(key, d) {
       ["Expected P5 mode", m(t.cash_paise)],
       ["Expected Account", m(t.account_paise)],
       [
-        "Agreement total",
+        "Total (before GST)",
         m(t.agreement_paise),
         `raised ${m(t.raised_paise)} · forecast + raised = agreement`,
         "sage",

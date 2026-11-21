@@ -736,6 +736,19 @@ def main(base):
         bad["gst_line"] += bool(p["total_gst"]) and (len(gl) != 1 or gl[0]["total_paise"] < p["total_gst"] * 100)
     for k, v in bad.items():
         tie(f"3J v2 law [{k}] holds on every new-model booking", 0, v, f"{n3j} bookings")
+    # 3J (root): a P5-mode receipt settles only P5 bills — never Account bills, GST or other-charge lines
+    crossed = 0
+    for p in db.payments.find(
+        {"company_id": cid, "payment_mode_code": "CASH", "status": {"$nin": ["Reversed", "Bounced", "Cancelled"]}},
+        {"_id": 0, "against": 1, "payment_category": 1, "amount_paise": 1, "allocations": 1},
+    ):
+        parts = p.get("allocations") or [
+            {"kind": p.get("against"), "category": p.get("payment_category"), "amount_paise": p["amount_paise"]}
+        ]
+        crossed += sum(
+            a["amount_paise"] for a in parts if a["kind"] == "OTHER_CHARGE" or a.get("category") == "Account"
+        )
+    tie("3J law: Σ P5-mode receipts allocated to Account / GST lines = 0", 0, crossed, "paise")
 
     os.makedirs("/app/memory/qa/journey", exist_ok=True)
     with open(OUT, "w") as f:

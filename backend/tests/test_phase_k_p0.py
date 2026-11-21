@@ -351,11 +351,11 @@ def test_pending_cheque_headroom_warning(admin_headers, anchor_booking):
     cleared = sum(
         p["amount_paise"]
         for p in db.payments.find(
-            {"booking_id": b["id"], "against": "FLAT_VALUE", "payment_category": "Cash", "status": "Cleared"}
+            {"booking_id": b["id"], "against": "FLAT_VALUE", "payment_category": "Account", "status": "Cleared"}
         )
     )
-    headroom = b["cash_agreed_paise"] - cleared
-    assert headroom > 0, "anchor booking has no cash headroom; pick another"
+    headroom = b["account_agreed_paise"] - cleared  # 3J: cheques settle the Account share
+    assert headroom > 0, "anchor booking has no Account headroom; pick another"
     amt = headroom // 100 * 0.6  # each cheque fits the cleared cap; both together exceed it → warning, not a block
     modes = {
         m["code"]: m["id"]
@@ -368,7 +368,7 @@ def test_pending_cheque_headroom_warning(admin_headers, anchor_booking):
         json={
             "booking_id": b["id"],
             "amount": amt,
-            "payment_category": "Cash",
+            "payment_category": "Account",
             "payment_date": datetime.now().date().isoformat(),
             "payment_mode_id": modes["CHEQUE"],
             "bank_account_id": bank["id"],
@@ -384,7 +384,7 @@ def test_pending_cheque_headroom_warning(admin_headers, anchor_booking):
         json={
             "booking_id": b["id"],
             "amount": amt,
-            "payment_category": "Cash",
+            "payment_category": "Account",
             "payment_date": datetime.now().date().isoformat(),
             "payment_mode_id": modes["CHEQUE"],
             "bank_account_id": bank["id"],

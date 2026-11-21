@@ -170,7 +170,7 @@ async def build_schedule_pdf(booking_id: str, user: dict) -> tuple[bytes, str]:
                 "Unit",
                 f"{b.get('project_name', '')} · {b.get('block_name', '')} · {(b.get('flat_snapshot') or {}).get('flat_number', '')}",
             ),
-            ("Agreement value", _pdf.inr(b.get("agreement_value_paise") or 0)),
+            ("Total (before GST)", _pdf.inr(b.get("agreement_value_paise") or 0)),
             ("Plan", (b.get("payment_plan_snapshot") or {}).get("name")),
         ]
     )

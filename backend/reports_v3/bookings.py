@@ -87,7 +87,7 @@ async def live(user, ctx):
 def register_formula(t):
     rate = f" = {inr(t['agreement_value'] / t['area'])} per sq ft" if t.get("area") else ""
     return (
-        f"List {inr(t.get('list_value', 0))} − discount {inr(t.get('discount', 0))} = agreement value {inr(t.get('agreement_value', 0))} "
+        f"List {inr(t.get('list_value', 0))} − discount {inr(t.get('discount', 0))} = total before GST {inr(t.get('agreement_value', 0))} "
         f"over {t.get('area', 0):,.0f} sq ft{rate}"
     )
 
@@ -153,7 +153,7 @@ def rate_totals(t, rows=None):
 
 def sales_formula(t):
     return (
-        f"{t.get('bookings', 0):,} bookings · agreement value {inr(t.get('agreement_value', 0))} ÷ {t.get('area', 0):,.0f} "
+        f"{t.get('bookings', 0):,} bookings · total before GST {inr(t.get('agreement_value', 0))} ÷ {t.get('area', 0):,.0f} "
         f"sq ft = average {inr(t.get('avg_rate', 0))} per sq ft (discount given {inr(t.get('discount', 0))})"
     )
 
@@ -164,7 +164,7 @@ def sales_illus(rows, t):
         by[r["month_label"], r["month"]] = by.get((r["month_label"], r["month"]), 0) + r["agreement_value"]
     return {
         "type": "bars",
-        "title": "Agreement value by month",
+        "title": "Total (before GST) by month",
         "bars": [
             {"label": l, "value": v, "tone": "sapphire"} for (l, _), v in sorted(by.items(), key=lambda x: x[0][1])
         ],
@@ -175,14 +175,14 @@ def plan_formula(t):
     av = t.get("agreement_value", 0)
     pb = f" = {100 * t['bills_raised'] / av:.1f}% billed" if av else ""
     pr = f" = {100 * t['received'] / av:.1f}% received" if av else ""
-    return f"Agreement value {inr(av)} · bills raised {inr(t.get('bills_raised', 0))}{pb} · received (Account + Cash) {inr(t.get('received', 0))}{pr}"
+    return f"Total (before GST) {inr(av)} · bills raised {inr(t.get('bills_raised', 0))}{pb} · received (Account + Cash) {inr(t.get('received', 0))}{pr}"
 
 
 def plan_illus(rows, t):
     av = t.get("agreement_value", 0)
     return {
         "type": "split_bar",
-        "title": "Agreement value — billed and received",
+        "title": "Total (before GST) — billed and received",
         "parts": [
             {"label": "Received", "value": t.get("received", 0), "tone": "sapphire"},
             {
@@ -198,7 +198,7 @@ def plan_illus(rows, t):
 def agreements_formula(t):
     return (
         f"{t.get('signed', 0):,} signed + {t.get('pending', 0):,} pending = {t.get('bookings', 0):,} live bookings "
-        f"· agreement value pending signature {inr(t.get('pending_value', 0))}"
+        f"· total before GST pending signature {inr(t.get('pending_value', 0))}"
     )
 
 
@@ -364,7 +364,7 @@ def rate_formula(t):
     lr, ar = t["list_value"] / t["area"], t["agreement_value"] / t["area"]
     pct = f" ({100 * (ar - lr) / lr:+.2f}%)" if lr else ""
     return (
-        f"Agreement value {inr(t['agreement_value'])} ÷ {t['area']:,.0f} sq ft = realised {inr(ar)} per sq ft vs "
+        f"Total (before GST) {inr(t['agreement_value'])} ÷ {t['area']:,.0f} sq ft = realised {inr(ar)} per sq ft vs "
         f"list {inr(t['list_value'])} ÷ {t['area']:,.0f} = {inr(lr)}{pct}"
     )
 
@@ -389,7 +389,7 @@ def rate_illus(rows, t):
         "type": "split_bar",
         "title": "List value — discount = agreement",
         "parts": [
-            {"label": "Agreement value", "value": t.get("agreement_value", 0), "tone": "sapphire"},
+            {"label": "Total (before GST)", "value": t.get("agreement_value", 0), "tone": "sapphire"},
             {"label": "Discount", "value": t.get("discount", 0), "tone": "steel"},
         ],
     }

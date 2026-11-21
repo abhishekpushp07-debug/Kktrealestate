@@ -3,11 +3,12 @@ import { Link } from "react-router-dom";
 import { ChevronDown } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { ADVANCED_ITEMS } from "@/pages/masters/MastersHub";
+import { StartFresh } from "@/components/admin/StartFresh";
 import { cn } from "@/lib/utils";
 
 /** Admin → Advanced: rarely-touched lists, collapsed by default. */
 export default function AdminAdvanced() {
-  const { can } = useAuth();
+  const { can, user } = useAuth();
   const [open, setOpen] = useState(false);
   const items = ADVANCED_ITEMS.filter(([, , p]) => can(p));
   return (
@@ -54,6 +55,7 @@ export default function AdminAdvanced() {
           </div>
         )}
       </div>
+      {user?.role_name === "Super Admin" && <StartFresh />}
     </div>
   );
 }

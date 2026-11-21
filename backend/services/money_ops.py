@@ -50,7 +50,7 @@ def cancellation_preview(booking: dict, policy: dict, deduction_override_paise: 
     how = (
         "override"
         if deduction_override_paise is not None
-        else {"agreement": f"{dv}% of agreement value", "received": f"{dv}% of amount received", "fixed": "fixed"}[base]
+        else {"agreement": f"{dv}% of total before GST", "received": f"{dv}% of amount received", "fixed": "fixed"}[base]
     )
     gst = " + 18% GST" if pol.get("gst_on_deduction") and deduction_override_paise is None else ""
     lines = [

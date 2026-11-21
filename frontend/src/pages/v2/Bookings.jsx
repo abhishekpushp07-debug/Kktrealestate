@@ -8,7 +8,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useFetch, useList } from "@/hooks/useList";
 import { cn } from "@/lib/utils";
 import { fmtDate } from "@/lib/format";
-import { Card, EmptyState, Money, Skeleton, StatusPill } from "@/components/v2";
+import { Card, EmptyState, Skeleton, StatusPill } from "@/components/v2";
 import { Select } from "@/components/v2/Select";
 import { Avatar, CardBalance } from "@/components/v2/CustomerBits";
 import { KycBadge } from "@/components/common/KycSlots";
@@ -48,7 +48,6 @@ function PlanBar({ k, testId }) {
 }
 
 export function BookingTile({ b }) {
-  const agr = b.agreement_value_paise || 1;
   return (
     <Link
       to={`/bookings/${b.id}`}
@@ -84,9 +83,6 @@ export function BookingTile({ b }) {
         <PlanBar k={b.card} testId={`booking-plan-${b.booking_number}`} />
         <div className="mt-auto flex items-center justify-between gap-3 border-t border-warm-100 pt-3 text-sm">
           <CardBalance k={b.card?.balance} testId={`booking-balance-${b.booking_number}`} />
-          <span className="text-txt-secondary">
-            Agreement <Money value={agr / 100} short className="text-ink-950" />
-          </span>
         </div>
         <ThreeTotals
           t={b.three_totals}

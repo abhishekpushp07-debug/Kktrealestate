@@ -228,6 +228,13 @@ EVENTS = {
             f"{a.get('receipt_number', '')} · {a.get('customer_name', '')} · {a.get('reason', '')}",
         ),
     },
+    "payment.reallocate": {  # 3J: a P5-mode receipt moved off Account / GST lines onto the P5 share (repair tool)
+        "entity": "payment",
+        "surfaces": MONEY,
+        "roles": [],
+        "parties": [],
+        "title": lambda a: None,
+    },
     "payment.reverse": {
         "entity": "payment",
         "surfaces": MONEY + ["cheques", "notifications"],

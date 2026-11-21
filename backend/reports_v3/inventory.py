@@ -75,6 +75,7 @@ async def flats(user: dict, ctx: dict) -> list[dict]:
                 "area": f.get("saleable_sqft") or 0,
                 "rate": round((f.get("rate_per_sqft") or 0) * 100),
                 "price": f.get("price_paise") or 0,
+                **_cost_cols(f),
                 "status": s["status"],
                 "category": s.get("allocation_category_code") or "BUILDER",
                 "customer_id": b.get("customer_id") or "-",
@@ -226,6 +227,31 @@ def stack_illus(rows, t):
     }
 
 
+def _cost_cols(f: dict) -> dict:
+    """3J REQ-415: the flat's saved cost (Masters → Flat cost); blank while the cost is not set."""
+    c = f.get("cost_summary_paise") if f.get("cost_ready") else None
+    keys = (
+        ("flat_value", "flat"),
+        ("parking", "parking"),
+        ("maintenance", "maintenance"),
+        ("other_costs", "others_total"),
+    )
+    return {k: (c or {}).get(src) if c else None for k, src in keys} | {
+        "total_before_gst": c.get("total") if c else None,
+        "cost_set": "Set" if c else "Not set",
+    }
+
+
+def price_totals(t, rows):
+    return status_totals(t, rows) | {"cost_not_set": sum(1 for r in rows if r.get("cost_set") == "Not set")}
+
+
+def price_lines(t):
+    n = t.get("cost_not_set", 0)
+    link = "/reports/v3/price-list?cost_set=Not%20set" if n else None
+    return [{"key": "cost_not_set", "text": f"Cost not set: {n:,}", "link": link, "tone": "due" if n else None}]
+
+
 async def unsold(user, ctx):
     return [r | {"unsold": True} for r in await flats(user, ctx) if r["status"] in ("Available", "Hold")]
 
@@ -234,7 +260,8 @@ def price_formula(t):
     rate = f" = {inr(t['price'] / t['area'])} per sq ft average" if t.get("area") else ""
     return (
         f"{t.get('flats', 0):,} unsold flats ({(t.get('by_status') or {}).get('Available', 0):,} available + {(t.get('by_status') or {}).get('Hold', 0):,} "
-        f"on hold) · list value {inr(t.get('price', 0))} over {t.get('area', 0):,.0f} sq ft{rate}"
+        f"on hold) · list value {inr(t.get('price', 0))} over {t.get('area', 0):,.0f} sq ft{rate} · "
+        f"total before GST {inr(t.get('total_before_gst', 0))} · Cost not set: {t.get('cost_not_set', 0):,}"
     )
 
 

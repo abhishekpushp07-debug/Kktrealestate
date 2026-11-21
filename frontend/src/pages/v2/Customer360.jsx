@@ -371,7 +371,7 @@ export default function Customer360() {
             ) : (
               <>
                 <Tile
-                  label="Agreement"
+                  label="Total (before GST)"
                   value={inrShort(S.agreement_paise / 100)}
                   hint={`${P.counts.bookings} ${inclCancelled ? "" : "live "}${P.counts.bookings === 1 ? "booking" : "bookings"}`}
                   testId="kn-agreement"

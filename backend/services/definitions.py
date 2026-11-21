@@ -298,7 +298,7 @@ DEFINITIONS = [
         "key": "refund_payable",
         "name": "Refund payable (cancellation)",
         "formula": (
-            "Σ cleared receipts − deduction (project policy base: % of agreement value | % of amount received | fixed ₹, ± GST 18 %, capped at "
+            "Σ cleared receipts − deduction (project policy base: % of total before GST | % of amount received | fixed ₹, ± GST 18 %, capped at "
             "received) − "
             "penalty charges "
             "DEMANDED and "

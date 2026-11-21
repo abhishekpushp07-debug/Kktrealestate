@@ -31,12 +31,12 @@ function SplitPart({ label, paid, billed }) {
   );
 }
 
-/** REQ-163: exactly four figures — Agreement, Billed, Received, Balance — plus one P5 mode · Account · Other split line. */
+/** REQ-163: exactly four figures — Total (before GST), Billed, Received, Balance — plus one P5 mode · Account · Other split line. */
 export function MoneyStrip({ agreement, s, testId = "money-strip" }) {
   return (
     <Card testId={testId}>
       <div className="grid grid-cols-2 gap-6 md:grid-cols-4">
-        <Fig label="Agreement" testId={`${testId}-agreement`}>
+        <Fig label="Total (before GST)" testId={`${testId}-agreement`}>
           <Money value={agreement} short />
         </Fig>
         <Fig label="Billed" testId={`${testId}-billed`}>
