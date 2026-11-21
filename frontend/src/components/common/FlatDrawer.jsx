@@ -3,13 +3,12 @@ import { toast } from "sonner";
 import api, { errMsg } from "@/lib/api";
 import { undoToast } from "@/lib/undo";
 import { useAuth } from "@/context/AuthContext";
-import { useMasterOptions } from "@/hooks/useList";
 import { Sheet, SheetContent, SheetTitle } from "@/components/ui/sheet";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ConnectedTo } from "@/components/common/ConnectedTo";
 import { FlatDrawerHeader } from "./flatdrawer/FlatDrawerHeader";
 import { FlatStatusSection } from "./flatdrawer/FlatStatusSection";
-import { FlatPricingSheet } from "./flatdrawer/FlatPricingSheet";
+import { FlatCostReadOnly } from "./flatdrawer/FlatCostReadOnly";
 import { FlatActions, FlatFacts, FlatPrice } from "./flatdrawer/FlatActions";
 
 const MANUAL = ["Available", "Hold", "Blocked"];
@@ -23,7 +22,6 @@ export function FlatDrawer({ flatId, onClose, onChanged }) {
   const [extendTo, setExtendTo] = useState("");
   const [holdUntil, setHoldUntil] = useState("");
   const manualTargets = useMemo(() => MANUAL.filter((s) => s !== flat?.status), [flat?.status]);
-  const { options: ftOptions } = useMasterOptions("flat-types");
 
   useEffect(() => {
     if (!flatId) {
@@ -139,16 +137,7 @@ export function FlatDrawer({ flatId, onClose, onChanged }) {
                 onChange={(s) => run(() => changeStatus(s))}
               />
             )}
-            {can("masters.flat.edit") && (
-              <FlatPricingSheet
-                flatId={flat.id}
-                ftOptions={ftOptions}
-                onChanged={() => {
-                  api.get(`/flats/${flatId}`).then((r) => setFlat(r.data));
-                  onChanged?.();
-                }}
-              />
-            )}
+            <FlatCostReadOnly flatId={flat.id} projectId={flat.project_id} />
             <ConnectedTo entity="flat" id={flat.id} className="mt-6" />
           </>
         )}

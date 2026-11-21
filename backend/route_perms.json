@@ -1489,6 +1489,15 @@
     "admin.system_health.view"
    ]
   },
+  "demo_refresh:POST /demo-refresh/pause": {
+   "codes": [
+    "admin.demo_refresh.run"
+   ],
+   "fn": "pause",
+   "legacy": [
+    "admin.demo_refresh.run"
+   ]
+  },
   "demo_refresh:POST /demo-refresh/run": {
    "codes": [
     "admin.demo_refresh.run"

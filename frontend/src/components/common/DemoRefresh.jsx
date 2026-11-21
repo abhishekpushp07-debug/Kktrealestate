@@ -62,6 +62,11 @@ export function DemoRefresh({ tick }) {
           Last attempt {when(last.finished_at)} · {last.outcome}
         </p>
       )}
+      {d.paused && (
+        <p className="mt-1 text-sm font-semibold text-brick" data-testid="ops-demo-refresh-paused">
+          {d.paused}
+        </p>
+      )}
       <p className="mt-1 text-xs text-txt-muted" data-testid="ops-demo-refresh-guard">
         {d.enabled ? "Nightly refresh on (preview)" : d.guard}
         {d.story_as_of?.as_of ? ` · demo as-of ${d.story_as_of.as_of}` : ""}

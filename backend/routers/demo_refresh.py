@@ -49,6 +49,16 @@ def busy() -> str | None:
     return "skipped: reseed running" if STATE["running"] or admin.RESEED_JOB.get("status") == "running" else None
 
 
+PAUSE_KEY = "demo_refresh_pause"
+
+
+async def paused() -> str | None:
+    """3J: an owner-set pause (e.g. "waiting for new price model") — the nightly / catch-up / manual run records it."""
+    d = await db.settings.find_one({"key": PAUSE_KEY}, {"_id": 0, "value": 1})
+    v = (d or {}).get("value") or {}
+    return v.get("reason") if v.get("paused") else None
+
+
 async def served_hosts() -> list[str]:
     return [d["host"] async for d in db.served_hosts.find({}, {"_id": 0, "host": 1})]
 
@@ -156,6 +166,8 @@ async def _rebuild(as_of: str) -> tuple[str, dict]:
 async def run(trigger: str, hosts: list[str]) -> dict:
     started, as_of = datetime.now(UTC), clock.today_iso()
     reason = guard(hosts) or busy()
+    if not reason and (p := await paused()):
+        reason = f"paused: {p}"
     if reason:
         return await _record(trigger, reason, as_of, started)
     STATE["running"] = True
@@ -226,7 +238,7 @@ async def run_now(body: RunIn, request: Request, user: dict = Depends(require("a
     hosts = sorted(
         {*await served_hosts(), request_host(request), *([body.check_host.lower()] if body.check_host else [])}
     )
-    reason = guard(hosts) or busy()
+    reason = guard(hosts) or busy() or (f"paused: {p}" if (p := await paused()) else None)
     await write_audit(user, "admin.demo_refresh.run", "system", "demo", after={"hosts": hosts, "blocked": reason})
     if reason:
         return await run("manual", hosts)
@@ -250,4 +262,21 @@ async def status(user: dict = Depends(require("admin.system_health.view"))):
         "last": history[0] if history else None,
         "history": history,
         "story_as_of": ((await db.settings.find_one({"key": "story"}, {"_id": 0, "value": 1})) or {}).get("value"),
+        "paused": await paused(),
     }
+
+
+class PauseIn(StrictModel):
+    paused: bool
+    reason: str = Field(default="Demo refresh paused — waiting for new price model", min_length=3, max_length=200)
+
+
+@router.post("/demo-refresh/pause")
+async def pause(body: PauseIn, user: dict = Depends(require("admin.demo_refresh.run"))):
+    """Super Admin: pause / resume the nightly demo refresh (activity-log entry)."""
+    if user.get("role_name") != "Super Admin":
+        raise ApiError(403, "Super Admin only", "FORBIDDEN")
+    v = {"paused": body.paused, "reason": body.reason, "by": user["email"], "at": clock.now().isoformat()}
+    await db.settings.update_one({"key": PAUSE_KEY}, {"$set": {"key": PAUSE_KEY, "value": v}}, upsert=True)
+    await write_audit(user, "admin.demo_refresh.pause", "system", "demo", after=v)
+    return {"paused": await paused()}

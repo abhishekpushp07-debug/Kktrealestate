@@ -127,7 +127,7 @@ def _catch_up_env(monkeypatch, rows, flag="true"):
     from services import clock
 
     runs = _Runs(rows)
-    monkeypatch.setattr(dr, "db", types.SimpleNamespace(job_runs=runs))
+    monkeypatch.setattr(dr, "db", types.SimpleNamespace(job_runs=runs, settings=_Runs([])))
     monkeypatch.setenv("DEMO_AUTO_REFRESH", flag)
     monkeypatch.setattr(dr, "busy", lambda: None)
 
@@ -233,3 +233,27 @@ def test_mark_interrupted_leaves_a_live_run_alone(monkeypatch):
     runs, calls, at = _catch_up_env(monkeypatch, [{"job": dr.JOB, "outcome": "running", "trigger": "manual"}])
     monkeypatch.setitem(dr.STATE, "running", True)
     assert _with_clock(at, dr.mark_interrupted) == 0 and runs.rows[0]["outcome"] == "running"
+
+
+def test_paused_refresh_records_the_pause_and_changes_nothing(monkeypatch):  # 3J hold
+    import asyncio
+
+    async def go():
+        monkeypatch.setattr(dr, "guard", lambda hosts: None)
+        monkeypatch.setattr(dr, "busy", lambda: None)
+
+        async def p():
+            return "Demo refresh paused — waiting for new price model"
+
+        async def rec(trigger, outcome, as_of, started, extra=None):
+            return {"outcome": outcome}
+
+        async def boom(as_of):
+            raise AssertionError("a paused refresh must not rebuild")
+
+        monkeypatch.setattr(dr, "paused", p)
+        monkeypatch.setattr(dr, "_record", rec)
+        monkeypatch.setattr(dr, "_rebuild", boom)
+        return await dr.run("schedule", ["x.preview.emergentagent.com"])
+
+    assert asyncio.run(go())["outcome"] == "paused: Demo refresh paused — waiting for new price model"

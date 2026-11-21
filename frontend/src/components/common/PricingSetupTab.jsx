@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { useCallback, useEffect, useState } from "react";
 import { AmountInput } from "@/components/common/AmountInput";
 import { toast } from "sonner";
@@ -97,9 +98,23 @@ export function PricingSetupTab({ projectId, can }) {
       setBusy(false);
     }
   };
-  const ro = !can("masters.project.edit");
+  const ro = true; // 3J REQ-386: flat cost is set only in Masters → Flat cost & parking
+  void can;
   return (
     <div className="space-y-5" data-testid="pricing-setup-tab">
+      <p
+        className="notice flex flex-wrap items-center justify-between gap-2 text-sm"
+        data-testid="ps-read-only"
+      >
+        Read-only — flat rates, parking, maintenance and other costs are set in Flat cost & parking.
+        <Link
+          to={`/masters/flat-cost?project=${projectId}`}
+          className="text-[var(--accent)] underline"
+          data-testid="ps-open-flat-cost"
+        >
+          Edit in Flat cost
+        </Link>
+      </p>
       {d.pending_pricing > 0 && (
         <p
           className="rounded-xl bg-brick/10 px-4 py-2 text-sm font-semibold text-brick"
