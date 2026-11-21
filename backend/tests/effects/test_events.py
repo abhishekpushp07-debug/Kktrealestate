@@ -44,13 +44,7 @@ def entry(H, etype, eid, action):
     items = g(H, f"/journey/entity/{etype}/{eid}")["items"]
     hit = next((i for i in items if i["action"] == action), None)
     assert hit, (action, [i["action"] for i in items])
-    j = g(H, f"/journey/{hit['id']}")
-    for _ in range(25):  # REQ-111 snapshots land after commit; under a loaded suite the lane can lag past the 5 s drain
-        if j.get("with_before_after") or not any(s["surface"] == "bookings" for s in j["surfaces"]):
-            break
-        time.sleep(1)
-        j = g(H, f"/journey/{hit['id']}")
-    return j
+    return g(H, f"/journey/{hit['id']}")
 
 
 def assert_propagated(j, expected_surfaces):
