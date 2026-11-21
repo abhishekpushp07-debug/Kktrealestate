@@ -492,7 +492,7 @@ async def register(
         data = _assemble(rows, rec, basis, per_group, today)
         one = {r["booking_id"] for r in rows}
         if len(one) == 1:  # 3J REQ-440: the booking view shows the booking's three totals
-            from reports_v3.three import _PROJ
+            from reports_v3.three import PROJ as _PROJ
             from services.price_model import three_totals
 
             b = await db.bookings.find_one({"id": next(iter(one))}, {**_PROJ, "booking_number": 1}) or {}

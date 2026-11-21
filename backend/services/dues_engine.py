@@ -1,3 +1,4 @@
+import asyncio
 import importlib
 import logging
 
@@ -413,27 +414,31 @@ async def finish_raise(
                 lambda ids, bid=booking["id"]: letter_queue.run(bid, ids, who_docs, auto_register),
                 d["id"],
             )
-    for d in created:
-        who = actor or {"id": "system", "name": "Dues engine", "company_id": booking["company_id"]}
-        await write_audit(
-            who,
-            "demand.create",
-            "booking",
-            booking["id"],
-            after={
-                "demand_number": d["demand_number"],
-                "milestone": d["installment_name"],
-                "trigger": d["trigger"],
-                "total_paise": d["total_demand_paise"],
-                "due_date": d["due_date"],
-                "customer_id": booking["customer_id"],
-                "customer_name": booking.get("customer_name"),
-            },
-            ip=None,
-        )
-        from services.portal_notify import notify_booking_parties
+    from services.portal_notify import notify_booking_parties
 
-        await notify_booking_parties(
+    who = actor or {"id": "system", "name": "Dues engine", "company_id": booking["company_id"]}
+
+    async def audits():  # in raise order — the audit trail reads them by time
+        for d in created:
+            await write_audit(
+                who,
+                "demand.create",
+                "booking",
+                booking["id"],
+                after={
+                    "demand_number": d["demand_number"],
+                    "milestone": d["installment_name"],
+                    "trigger": d["trigger"],
+                    "total_paise": d["total_demand_paise"],
+                    "due_date": d["due_date"],
+                    "customer_id": booking["customer_id"],
+                    "customer_name": booking.get("customer_name"),
+                },
+                ip=None,
+            )
+
+    notices = (
+        notify_booking_parties(
             booking,
             "demand.raised",
             f"Payment due: {d['installment_name']}",
@@ -441,6 +446,9 @@ async def finish_raise(
             "demand",
             d["id"],
         )
+        for d in created
+    )
+    await asyncio.gather(audits(), *notices)  # 3J: customer notices beside the audit rows, not after each one
 
 
 async def run_dues_for_all(today: date | None = None, actor: dict | None = None) -> dict:

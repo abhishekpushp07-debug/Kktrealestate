@@ -1,10 +1,12 @@
 """Phase 3F F4 Bookings providers. Read-only: money comes from the Customer status base rows (services.definitions);
 this module only adds booking facts (area, list price, discount, agreement, transfers) for filtering and grouping."""
 
+import asyncio
 from datetime import date
 
 from db import db
 from deps import report_scope_filter
+from reports_v3 import three as THREE
 from reports_v3.customers import customer_status
 from services import clock, ttlcache
 from services import discount as DSC
@@ -19,6 +21,7 @@ _EXTRA |= {
     "cancellation": 1,
     "rate_per_sqft": 1,
 }
+_EXTRA |= {k: 1 for k in THREE.PROJ if k != "_id"}  # 3J REQ-440: the three totals come with the booking facts
 
 
 async def _extras(user: dict, ctx: dict) -> dict:
@@ -37,7 +40,7 @@ def _days(a: str | None, b: date) -> int | None:
 
 async def base(user: dict, ctx: dict) -> list[dict]:
     """Every booking row with booking facts added (one place for all F4 booking-grain reports)."""
-    rows, ex = await customer_status(user, ctx), await _extras(user, ctx)
+    rows, ex = await asyncio.gather(customer_status(user, ctx), _extras(user, ctx))
     out = []
     for r in rows:
         b = ex.get(r["booking_id"]) or {}
@@ -68,6 +71,7 @@ async def base(user: dict, ctx: dict) -> list[dict]:
                 "pct_received": round(100 * received / av, 1) if av else 0,
                 "month": (r["booking_date"] or "")[:7],
             }
+            | (THREE.of(b) if b else {})
         )
     return out
 

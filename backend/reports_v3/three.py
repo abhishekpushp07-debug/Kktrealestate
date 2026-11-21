@@ -9,7 +9,7 @@ COLS = [
     {"key": "total_agreement_value", "label": "Total agreement value", "type": "money", "default": True, "width": 13},
     {"key": "total_p5", "label": "Total P5 mode", "type": "money", "default": True, "width": 12},
 ]
-_PROJ = {
+PROJ = {
     "_id": 0,
     "id": 1,
     "pricing.model": 1,
@@ -36,7 +36,7 @@ def attach(spec: dict, mode: str = "rows") -> dict:
     return spec
 
 
-def _of(b: dict) -> dict:
+def of(b: dict) -> dict:
     t = three_totals(b)
     return {
         "total_deal_value": t["total_deal_value_paise"],
@@ -46,12 +46,13 @@ def _of(b: dict) -> dict:
 
 
 async def enrich(rows: list[dict]) -> None:
-    ids = list({r["booking_id"] for r in rows if r.get("booking_id")})
+    ids = list({r["booking_id"] for r in rows if r.get("booking_id") and KEYS[0] not in r})
     if not ids:
         return
-    by = {b["id"]: _of(b) for b in await db.bookings.find({"id": {"$in": ids}}, _PROJ).to_list(None)}
+    by = {b["id"]: of(b) for b in await db.bookings.find({"id": {"$in": ids}}, PROJ).to_list(None)}
     for r in rows:
-        r.update(by.get(r.get("booking_id")) or dict.fromkeys(KEYS, 0))
+        if KEYS[0] not in r:
+            r.update(by.get(r.get("booking_id")) or dict.fromkeys(KEYS, 0))
 
 
 async def scope_line(company_id: str, rows: list[dict]) -> dict:
@@ -61,8 +62,8 @@ async def scope_line(company_id: str, rows: list[dict]) -> dict:
     if blocks:
         q["block_name"] = {"$in": blocks}
     t = dict.fromkeys(KEYS, 0)
-    for b in await db.bookings.find(q, _PROJ).to_list(None):
-        for k, v in _of(b).items():
+    for b in await db.bookings.find(q, PROJ).to_list(None):
+        for k, v in of(b).items():
             t[k] += v
     from services.pdf import inr
 
