@@ -2,8 +2,10 @@
 test suite and QA tools never write to the real, un-deletable 5 GB. Objects live under KKT_FAKE_STORAGE_DIR (/tmp).
 Counters (bytes / objects written) are readable at GET /stats.  `ensure()` starts it once per machine (port 8095)."""
 
+import io
 import json
 import os
+import re
 import shutil
 import socket
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -75,6 +77,10 @@ class _H(BaseHTTPRequestHandler):
             return self._send(200, json.dumps(STATS).encode())
         f = _file(self._obj())
         if not os.path.isfile(f):
+            if re.search(
+                r"/seed-[^/]*\.(jpe?g|png|webp)$", self._obj()
+            ):  # preview-snapshot seed photos live only in real storage
+                return self._send(200, _placeholder(), "image/jpeg")
             return self._send(404, b'{"detail":"not found"}')
         ctype = open(f + ".ctype").read() if os.path.exists(f + ".ctype") else "application/octet-stream"
         with open(f, "rb") as src:
@@ -86,6 +92,14 @@ class _H(BaseHTTPRequestHandler):
             if os.path.exists(x):
                 os.remove(x)
         self._send(204)
+
+
+def _placeholder() -> bytes:
+    from PIL import Image
+
+    buf = io.BytesIO()
+    Image.new("RGB", (64, 48), (180, 160, 120)).save(buf, "JPEG")
+    return buf.getvalue()
 
 
 def ensure() -> str:

@@ -56,9 +56,13 @@ def main():
             except Exception:
                 pass
             time.sleep(1)
-        tok = requests.post(f"{API}/auth/login", json={"email": "admin@kkt.in", "password": "Kkt@12345"}, timeout=30)
+        tok = requests.post(
+            f"{API}/auth/login",
+            json={"email": "admin@kkt.in", "password": os.environ.get("TEST_PASSWORD") or os.environ["DEMO_PASSWORD"]},
+            timeout=30,
+        )
         j = tok.json()
-        assert j.get('token') or j.get('access_token'), j
+        assert j.get("token") or j.get("access_token"), j
         h = {"Authorization": f"Bearer {j.get('token') or j.get('access_token')}"}
         g = lambda p: requests.get(f"{API}{p}", headers=h, timeout=60).json()  # noqa: E731
         old = [b for b in g("/bookings?page_size=50&status=Active")["items"]]

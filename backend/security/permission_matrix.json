@@ -1222,6 +1222,9 @@
  "POST /api/admin/ops/after-commit/drain": [
   "admin.system_health.view"
  ],
+ "POST /api/admin/ops/offsite-copy": [
+  "admin.data.backup"
+ ],
  "POST /api/admin/recompute-counters": [
   "admin.data.recompute"
  ],

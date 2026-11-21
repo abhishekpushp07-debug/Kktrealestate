@@ -16199,6 +16199,31 @@
     ]
    }
   },
+  "/api/admin/ops/offsite-copy": {
+   "post": {
+    "description": "3S REQ-468: copy the latest local backup off-cluster by hand (skipped if identical to the last copy).",
+    "operationId": "offsite_copy_now_api_admin_ops_offsite_copy_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Offsite Copy Now",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
   "/api/admin/propagation": {
    "get": {
     "operationId": "propagation_health_api_admin_propagation_get",

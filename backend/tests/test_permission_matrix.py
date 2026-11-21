@@ -34,7 +34,13 @@ OPEN_EXACT = {
     "/api/files/variants/{name}",
     "/api/docgen/shared/{token}",
 }  # signed-token download links (15 min)
-ALWAYS_SKIP = ("/api/admin/reseed", "/api/admin/backup", "/api/admin/docs/regenerate", "/api/admin/integrity/repair")
+ALWAYS_SKIP = (
+    "/api/admin/reseed",
+    "/api/admin/backup",
+    "/api/admin/ops/offsite-copy",
+    "/api/admin/docs/regenerate",
+    "/api/admin/integrity/repair",
+)
 
 
 def _route_perms():

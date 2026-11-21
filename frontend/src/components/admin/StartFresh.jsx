@@ -96,8 +96,8 @@ export function StartFresh() {
       <Button
         variant="destructive"
         onClick={run}
-        disabled={!ok || busy}
         why={!ok ? `Type "${d.confirm_text}" exactly and give a reason` : undefined}
+        disabled={!ok || busy}
         data-testid="start-fresh-run"
       >
         {busy ? "Backing up and removing…" : "Start fresh"}

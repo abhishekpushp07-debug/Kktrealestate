@@ -10,6 +10,7 @@ ERRORS: dict[str, tuple[int, ...]] = {
     "AREA_HIERARCHY": (422,),
     "AREA_MISSING": (422,),
     "BACKUP_FAILED": (503,),
+    "NO_BACKUP": (409,),
     "BAD_PARAM": (400,),
     "BAD_PHOTO": (422,),
     "BELOW_PAID": (409,),
