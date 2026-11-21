@@ -366,7 +366,7 @@ def directory_illus(rows, t):
     return {
         "type": "counts",
         "title": "Where these customers came from",
-        "counts": dict(sorted(c.items(), key=lambda x: -x[1])[:8]),
+        "counts": dict(sorted(c.items(), key=lambda x: (-x[1], str(x[0])))[:8]),
     }
 
 

@@ -456,7 +456,7 @@ def velocity_illus(rows, t):
         "title": "Bookings in the last 12 months by tower",
         "bars": [
             {"label": f"{r['project']} · {r['tower']}", "value": r["m12"]}
-            for r in sorted(rows, key=lambda r: -r["m12"])
+            for r in sorted(rows, key=lambda r: (-r["m12"], r["project"], r["tower"]))
         ],
         "count": True,
     }

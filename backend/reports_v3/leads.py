@@ -273,7 +273,9 @@ def sources_illus(rows, t):
     return {
         "type": "counts",
         "title": "Converted by source",
-        "counts": {r["source"]: r["converted"] for r in sorted(rows, key=lambda r: -r["converted"])},
+        "counts": {
+            r["source"]: r["converted"] for r in sorted(rows, key=lambda r: (-r["converted"], str(r["source"])))
+        },
     }
 
 
@@ -407,7 +409,7 @@ def lost_totals(t, rows):
 def lost_formula(t):
     c = t.get("reasons") or {}
     return (
-        " + ".join(f"{v:,} {k.lower()}" for k, v in sorted(c.items(), key=lambda x: -x[1]))
+        " + ".join(f"{v:,} {k.lower()}" for k, v in sorted(c.items(), key=lambda x: (-x[1], str(x[0]))))
         + f" = {t.get('n', 0):,} lost leads"
         if c
         else "No lost leads"
@@ -512,7 +514,7 @@ def team_illus(rows, t):
     return {
         "type": "counts",
         "title": "Open leads per person",
-        "counts": {r["owner"]: r["open"] for r in sorted(rows, key=lambda r: -r["open"])},
+        "counts": {r["owner"]: r["open"] for r in sorted(rows, key=lambda r: (-r["open"], str(r["owner"])))},
     }
 
 
