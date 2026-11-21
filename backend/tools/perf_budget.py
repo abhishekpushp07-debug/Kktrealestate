@@ -244,6 +244,9 @@ def after_save(c, reps=10):
     return out
 
 
+V2 = os.environ.get("PERF_PRICE_MODEL", "3j-v2") == "3j-v2"
+
+
 def writes(c, runs, only=None):
     pay_bk, modes, stage_blk, flats = _pick_write_targets(c)
     today = date.today().isoformat()
@@ -275,6 +278,34 @@ def writes(c, runs, only=None):
     def bk_body(i):
         f = flats[i % len(flats)]
         plans = c.get(f"/api/projects/{f['project_id']}/blocks/{f['block_id']}/payment-plans").json()["items"]
+        if V2:  # 3J: the flat is costed in Flat cost (untimed), the booking goes through the price card (timed)
+            if not f.get("saleable_sqft"):
+                c.patch(f"/api/flats/{f['id']}", json={"saleable_sqft": 1150})
+            t = c.put(
+                f"/api/flat-cost/{f['id']}",
+                json={
+                    "flat": {"mode": "fixed", "amount": int(f["price"])},
+                    "parking": {"mode": "fixed", "amount": 250000},
+                    "maintenance": {"mode": "per_sqft", "rate": 60},
+                    "others": [],
+                },
+            ).json()["totals"]
+            return {
+                "flat_id": f["id"],
+                "customer_id": cust["id"],
+                "booking_date": today,
+                "price": {
+                    "discount_mode": "total",
+                    "discount_rate": 0,
+                    "discount_total": 0,
+                    "p5": round((t["flat"] + t["parking"] + t["maintenance"]) * 0.3, -3),
+                    "gst_parking": {"on": True},
+                    "locked": {"flat_value": t["flat"], "parking": t["parking"], "maintenance": t["maintenance"]}
+                    | {"others_total": t["others_total"]},
+                },
+                "payment_plan_id": plans[0]["id"] if plans else None,
+                "remarks": "perf",
+            }
         pre = c.post(
             "/api/bookings/breakdown-preview",
             json={"flat_id": f["id"], "agreement_value": f["price"], "has_plan": bool(plans)},
