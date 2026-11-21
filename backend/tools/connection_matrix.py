@@ -946,17 +946,23 @@ TRANSFERRED = {
 
 def _revise(w, c):
     b = w.api.get(f"/bookings/{c['bid']}")
-    body = {"cash_agreed": b["cash_agreed"], "account_agreed": b["account_agreed"] + 10000, "reason": "matrix revision"}
+    # 3J: a v2 split revision keeps Total (before GST) — move ₹10,000 from Account to P5 mode
+    body = {
+        "cash_agreed": b["cash_agreed"] + 10000,
+        "account_agreed": b["account_agreed"] - 10000,
+        "reason": "matrix revision",
+    }
     w.api.post(f"/bookings/{c['bid']}/agreement-revisions", body)
 
 
 REVISED = {
-    "booking_page": {"agreement": d(1000000), "bill": ANY, "outstanding": ANY, "advance": ANY},
+    # 3J v2: a split revision moves money between P5 mode and Account; Total (before GST) stays — Δ 0
+    "booking_page": {"agreement": d(0), "bill": ANY, "outstanding": ANY, "advance": ANY},
     "customer_360": {"bill": ANY},
     "ledger": ANY,
     "bills_raised": ANY,
     "demand_register": ANY,
-    "home_widgets": {"agreement": d(1000000), "outstanding": ANY, "advance": ANY},
+    "home_widgets": {"agreement": d(0), "outstanding": ANY, "advance": ANY},
     "home_trends": ANY,
     "outstanding": ANY,
     "project_statement": ANY,

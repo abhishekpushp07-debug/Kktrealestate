@@ -523,8 +523,11 @@ def test_one_parking_slot_cannot_be_allotted_twice(admin_headers):
     pairs = [(a, b) for a in flats for b in flats if a["id"] != b["id"] and a["project_id"] == b["project_id"]]
     if not pairs:
         pytest.skip("need two priced available flats in one project")
-    f1 = claim_flat(flats, lambda f: any(a["id"] == f["id"] for a, _ in pairs))
-    f2 = claim_flat(flats, lambda f: f["project_id"] == f1["project_id"])
+    try:
+        f1 = claim_flat(flats, lambda f: any(a["id"] == f["id"] for a, _ in pairs))
+        f2 = claim_flat(flats, lambda f: f["project_id"] == f1["project_id"])
+    except StopIteration:  # other tests in this session claimed the priced flats of that project
+        pytest.skip("need two unclaimed priced available flats in one project")
     slot = next(
         (
             s
