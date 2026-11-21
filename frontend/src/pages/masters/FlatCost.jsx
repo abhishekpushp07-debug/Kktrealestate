@@ -277,7 +277,9 @@ function CostEditor({ flat, chargeTypes, canEdit, onSaved }) {
             >
               Use it
             </button>
-            <span className="text-txt-muted">Fills the flat rate — nothing is saved until you press Save.</span>
+            <span className="text-txt-muted">
+              Fills the flat rate — nothing is saved until you press Save.
+            </span>
           </p>
         )}
         <CostLineEditor
