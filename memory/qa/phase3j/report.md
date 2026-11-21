@@ -55,7 +55,27 @@ The old-model copies are kept in `/app/backups_oldmodel/kkt_{volume,medium}-oldm
 - **Elite speed** (create booking p95 ≤ 259 ms, plan ≤ 230; reports 50/50 ≤ 300 ms; Home ≤ 200 ms): PENDING (`perf_budget_{1,2,3}.md`, `perf_reports.md`).
 - **Build:** ESLint and build clean; `yarn preview:build` + `check_served_bundle.sh` OK; `/api/openapi.json` reachable.
 
-## 6. Tests added in 3J
+## 6. Finding — REQ-111 snapshot freshness (root ask, test_events payment effects)
+- **Symptom:** in replica-set chunk 0, the payment's journey had no before/after figures after the 5 s wait. Run on its own, the same test failed on the 3IR code too (ff743c2): "before = after = ₹10,000", because the booking-create snapshot already included the payment.
+- **Measured:** the new `snapshot_timing` on every audit row records lane wait, idle wait, batches queued behind, read time, compute time and in-flight requests. On a private replica set, chunk 0 showed up to 21 snapshot batches queued behind one another, about 10.8 s.
+- **Root causes:**
+  1. Snapshots were computed whenever their turn came, not at commit.
+  2. "Before" was the newest snapshot in the booking, even one from a later entry.
+  3. One lane ran one batch at a time, and a request touching many bookings held it for all of them.
+- **Fix:**
+  - The booking's own money rows (booking summary + ledger) are read at commit, before the response leaves (`after_commit.capture` → `events.core`). The later full write keeps them.
+  - "Before" now only comes from entries committed earlier.
+  - Queued snapshots of one context share one read but keep each request's money rows.
+  - Up to 4 snapshots run at once, one task per context.
+  - The journey says `snapshot_pending` (with the lane state) instead of serving a late read.
+- **Proof:**
+  - test_events checks exact amounts with the 5 s bound kept.
+  - Chunk 0 on replica set: 41/41.
+  - `tests/test_snapshot_lane.py` covers coalescing and width.
+  - Still slower than 5 s: 15 of 495 snapshots, all "document generated" entries from one bulk-letter test. Their money figures are exact from the commit; the wider figures show as pending.
+- **Home, Bills raised and Customer 360 were never affected:** they read the booking summary (same transaction) or read models that recompute while an update is pending (3G `shared_pending`), not these audit snapshots.
+
+## 7. Tests added in 3J
 - `test_phase3j_pricing.py`: 41-case table to the rupee (JRN-241 owner ₹92 L → ₹92,42,000 deal, JRN-209/210/211/212/213/242), refusals, locked lines, three totals.
 - `test_phase3j_api.py`: Flat cost save / ready / sales read-only; tamper and zero-Account refused; snapshot; bills per share.
 - `test_phase3j_fresh.py`: Start fresh on a scratch copy (including unit counts), typed confirm and Super Admin only, revision.

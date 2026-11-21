@@ -251,7 +251,7 @@ def test_get_payment_includes_allocations_and_partial_detail(admin_headers):
         "account_paid_paise": 0,
         "account_open_paise": 18375000,
     }
-    assert dem["paid_detail"] == "Cash part paid · Account ₹1,83,750 open"
+    assert dem["paid_detail"] == "P5 mode part paid · Account ₹1,83,750 open"
     reg = _get(h, f"/demands/register?customer={bk['booking_number']}&basis=raised&per_group=100")
 
     def _vals(x):
@@ -265,7 +265,7 @@ def test_get_payment_includes_allocations_and_partial_detail(admin_headers):
         for r in tg["rows"]
         if r["demand_number"] == d["demand_number"]
     )
-    assert row["paid_detail"] == "Cash part paid · Account ₹1,83,750 open"
+    assert row["paid_detail"] == "P5 mode part paid · Account ₹1,83,750 open"
     requests.post(
         f"{BASE}/api/bookings/{bk['id']}/cancel",
         json={"reason": "S3 follow-up cleanup", "version": _get(h, f"/bookings/{bk['id']}")["version"]},

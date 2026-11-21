@@ -1,0 +1,273 @@
+(trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "/root/.venv/lib/python3.11/site-packages/passlib/handlers/bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+index audit_logs.id skipped: An existing index has the same name as the requested index. When index names are not specified, they are auto generated 
+[startup] indexes ensured in 0.11s
+UoW mode: ordered-writes+compensation
+KKT backend serving after 0.13s (uow=ordered-writes+compensation); background startup tasks running
+Object storage initialized
+[startup] system_roles ok in 0.14s
+[startup] owner_bootstrap ok in 0.00s
+[startup] seed_phase7 ok in 0.00s
+{"request_id": "6ff724f43a9f4ca3", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 3.0, "user_id": null}
+{"request_id": "914f765037ad4756", "method": "POST", "path": "/api/auth/login", "status": 200, "duration_ms": 228.0, "user_id": null}
+{"request_id": "5a67c752e0304c96", "method": "POST", "path": "/api/admin/hard-purge", "status": 200, "duration_ms": 96.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+[phase7] integrity: ok=True bookings=79 counts={}
+[startup] integrity_report ok in 0.49s
+{"request_id": "4be4fb891f9c4d5b", "method": "POST", "path": "/api/auth/login", "status": 200, "duration_ms": 287.8, "user_id": null}
+{"request_id": "5da1abbe988a4c56", "method": "GET", "path": "/api/definitions", "status": 200, "duration_ms": 6.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+[startup] inventory_masters ok in 0.03s
+{"request_id": "5e9b955a3fc24625", "method": "GET", "path": "/api/flats", "status": 200, "duration_ms": 103.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+[startup] seed_s1_templates ok in 0.00s
+[startup] migrate_s1_templates ok in 0.00s
+{"request_id": "082b5297b6884f7c", "method": "GET", "path": "/api/customers", "status": 200, "duration_ms": 330.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+[startup] pricing_ps ok in 0.02s
+[startup] schema_validators ok in 0.01s
+[startup] price_paise_backfill ok in 0.00s
+[startup] money_snapshots ok in 0.02s
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "adecdd2001704473", "method": "GET", "path": "/api/reports/demand-vs-collection", "status": 200, "duration_ms": 30.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/demand-vs-collection "HTTP/1.1 200 OK"
+{"request_id": "82ad6f49995e4bd8", "method": "GET", "path": "/api/reports/v3/customer-status", "status": 200, "duration_ms": 99.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/customer-status?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "8839cf9b68e545ce", "method": "GET", "path": "/api/reports/v3/customer-statement", "status": 200, "duration_ms": 9.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/customer-statement?page_size=50 "HTTP/1.1 200 OK"
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "f35abbb0c4e440f1", "method": "GET", "path": "/api/reports/v3/customer-ageing", "status": 200, "duration_ms": 29.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/customer-ageing?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "b6ca7a7ea9744f29", "method": "GET", "path": "/api/reports/v3/advance-holders", "status": 200, "duration_ms": 21.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/advance-holders?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "40eae35720b744ef", "method": "GET", "path": "/api/reports/v3/call-list", "status": 200, "duration_ms": 10.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/call-list?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "c837a4db361b40e4", "method": "GET", "path": "/api/reports/v3/kyc-pending", "status": 200, "duration_ms": 28.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/kyc-pending?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "38021fa712cd471a", "method": "GET", "path": "/api/reports/v3/payment-behaviour", "status": 200, "duration_ms": 43.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/payment-behaviour?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "1db06ecfacc542d0", "method": "GET", "path": "/api/reports/v3/customer-directory", "status": 200, "duration_ms": 30.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/customer-directory?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "6329431989b94888", "method": "GET", "path": "/api/reports/v3/cancelled-customers", "status": 200, "duration_ms": 15.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/cancelled-customers?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "75f7f46450724461", "method": "POST", "path": "/api/bookings", "status": 201, "duration_ms": 858.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796", "slow": true}
+{"request_id": "35b27b684e2547b0", "method": "GET", "path": "/api/master/payment-modes", "status": 200, "duration_ms": 8.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "69cc6176d14c4de2", "method": "GET", "path": "/api/master/bank-accounts", "status": 200, "duration_ms": 9.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "dc3c5c35a71349b6", "method": "GET", "path": "/api/reports/v3/collections", "status": 200, "duration_ms": 58.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/collections?page_size=50 "HTTP/1.1 200 OK"
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "50a8fafd8d9f48e9", "method": "GET", "path": "/api/reports/roznamcha-summary", "status": 200, "duration_ms": 24.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/roznamcha-summary?group_by=day&from_date=2026-04-01&to_date=2026-11-21 "HTTP/1.1 200 OK"
+{"request_id": "2c9671ebb64c4473", "method": "GET", "path": "/api/reports/v3/day-book", "status": 200, "duration_ms": 41.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/day-book?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "c052751be3994b2e", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 95.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "925938fe86dd489e", "method": "GET", "path": "/api/reports/bank-receipts", "status": 200, "duration_ms": 27.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/bank-receipts?from_date=2026-04-01&to_date=2026-11-21 "HTTP/1.1 200 OK"
+{"request_id": "5e447ef6a13a46a2", "method": "GET", "path": "/api/journey/entity/payment/bcfb7f24-00d6-4cef-aa03-efa816061805", "status": 200, "duration_ms": 5.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f2b26a5610554171", "method": "GET", "path": "/api/reports/v3/bank-receipts", "status": 200, "duration_ms": 42.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/bank-receipts?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "469c175ebeaa413c", "method": "GET", "path": "/api/reports/cheques", "status": 200, "duration_ms": 15.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/cheques "HTTP/1.1 200 OK"
+{"request_id": "e90ae22369594d6d", "method": "GET", "path": "/api/reports/v3/cheques", "status": 200, "duration_ms": 31.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/cheques?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "a312c5491d3740db", "method": "GET", "path": "/api/reports/demand-vs-collection", "status": 200, "duration_ms": 26.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/demand-vs-collection?include_cancelled=true "HTTP/1.1 200 OK"
+{"request_id": "7f2191d37aa5430d", "method": "GET", "path": "/api/reports/v3/bills-vs-collection", "status": 200, "duration_ms": 48.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/bills-vs-collection?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "4eb7744295b94399", "method": "GET", "path": "/api/reports/v3/outstanding", "status": 200, "duration_ms": 196.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/outstanding?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "1e7f2ba757d2427f", "method": "GET", "path": "/api/reports/cash-vs-account", "status": 200, "duration_ms": 13.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/cash-vs-account?group_by=booking "HTTP/1.1 200 OK"
+{"request_id": "eff6aba08c284471", "method": "GET", "path": "/api/reports/v3/cash-vs-account", "status": 200, "duration_ms": 37.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/cash-vs-account?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "7fa2be6ab41b4b95", "method": "GET", "path": "/api/reports/other-charges", "status": 200, "duration_ms": 14.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/other-charges?group_by=booking "HTTP/1.1 200 OK"
+{"request_id": "5d3f74400501478b", "method": "GET", "path": "/api/reports/v3/other-charges", "status": 200, "duration_ms": 34.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/other-charges?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "f40de44706704fd7", "method": "GET", "path": "/api/reports/receivables-forecast", "status": 200, "duration_ms": 24.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/receivables-forecast?group_by=booking "HTTP/1.1 200 OK"
+{"request_id": "c556744ea4f1479b", "method": "GET", "path": "/api/reports/v3/receivables-forecast", "status": 200, "duration_ms": 40.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/receivables-forecast?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "fb9e58a30ade41fe", "method": "GET", "path": "/api/reports/waiver-register", "status": 200, "duration_ms": 3.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/waiver-register?from_date=2026-04-01&to_date=2026-11-21 "HTTP/1.1 200 OK"
+{"request_id": "2b4c6ca843f24f42", "method": "GET", "path": "/api/reports/v3/waivers", "status": 200, "duration_ms": 15.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/waivers?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "fb10e66afee84a5a", "method": "GET", "path": "/api/reports/v3/booking-register", "status": 200, "duration_ms": 20.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/booking-register?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "df21a08ecd664e65", "method": "GET", "path": "/api/reports/v3/sales-summary", "status": 200, "duration_ms": 6.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/sales-summary?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "f124a469ad454995", "method": "GET", "path": "/api/reports/discount-register", "status": 200, "duration_ms": 8.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/discount-register?group_by=booking&from_date=2026-04-01&to_date=2026-11-21 "HTTP/1.1 200 OK"
+{"request_id": "2a50fc8279dd41f3", "method": "GET", "path": "/api/reports/v3/discount-register", "status": 200, "duration_ms": 23.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/discount-register?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "22317a8b11f04aa8", "method": "GET", "path": "/api/reports/v3/plan-position", "status": 200, "duration_ms": 8.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/plan-position?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "4ca56af2627f43e5", "method": "GET", "path": "/api/reports/v3/agreements", "status": 200, "duration_ms": 8.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/agreements?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "a0cf4f4dd58b4e5b", "method": "GET", "path": "/api/reports/cancellations", "status": 200, "duration_ms": 5.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/cancellations?from_date=2026-04-01&to_date=2026-11-21 "HTTP/1.1 200 OK"
+{"request_id": "6e7614ddfee641e5", "method": "GET", "path": "/api/reports/v3/cancellations", "status": 200, "duration_ms": 16.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/cancellations?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "8610338808d84b72", "method": "GET", "path": "/api/reports/v3/transfers", "status": 200, "duration_ms": 12.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/transfers?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "dbba5a7a675e4531", "method": "GET", "path": "/api/reports/sales-team", "status": 200, "duration_ms": 40.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/sales-team?from_date=2026-04-01&to_date=2026-11-21 "HTTP/1.1 200 OK"
+{"request_id": "af5f458e55694701", "method": "GET", "path": "/api/reports/v3/sales-team", "status": 200, "duration_ms": 53.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/sales-team?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "6a01e2fde0d546ca", "method": "GET", "path": "/api/reports/v3/realised-rate", "status": 200, "duration_ms": 10.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/realised-rate?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "68153aa051de4669", "method": "GET", "path": "/api/reports/v3/booking-health", "status": 200, "duration_ms": 10.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/booking-health?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "354fe9697ae84ef2", "method": "GET", "path": "/api/reports/v3/project-statement", "status": 200, "duration_ms": 5.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/project-statement?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "2f628c06b34342a6", "method": "GET", "path": "/api/reports/v3/inventory-status", "status": 200, "duration_ms": 30.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/inventory-status?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "00f2627b7b934566", "method": "GET", "path": "/api/reports/v3/stacking-plan", "status": 200, "duration_ms": 9.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/stacking-plan?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "753eb96d93124bca", "method": "GET", "path": "/api/reports/v3/price-list", "status": 200, "duration_ms": 6.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/price-list?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "059a7d9ee61d4b6a", "method": "GET", "path": "/api/reports/v3/hold-register", "status": 200, "duration_ms": 6.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/hold-register?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "6ecebeae9ab84c99", "method": "GET", "path": "/api/reports/v3/landowner", "status": 200, "duration_ms": 4.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/landowner?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "7020365402244b7e", "method": "GET", "path": "/api/reports/v3/parking", "status": 200, "duration_ms": 12.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/parking?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "f6f75f2794f249c3", "method": "GET", "path": "/api/reports/construction-vs-plan", "status": 200, "duration_ms": 25.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/construction-vs-plan "HTTP/1.1 200 OK"
+{"request_id": "209e1ac3ce2a4173", "method": "GET", "path": "/api/reports/v3/construction-vs-plan", "status": 200, "duration_ms": 37.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/construction-vs-plan?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "01f5da34f79c4b1f", "method": "GET", "path": "/api/reports/v3/stage-bills", "status": 200, "duration_ms": 6.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/stage-bills?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "5e545e2d4be64d8f", "method": "GET", "path": "/api/reports/v3/sales-velocity", "status": 200, "duration_ms": 8.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/sales-velocity?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "04ae715324084080", "method": "GET", "path": "/api/reports/v3/lead-funnel", "status": 200, "duration_ms": 35.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/lead-funnel?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "0ae03f43804c4ee5", "method": "GET", "path": "/api/reports/v3/lead-register", "status": 200, "duration_ms": 6.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/lead-register?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "e98010f4adf3490c", "method": "GET", "path": "/api/reports/v3/source-performance", "status": 200, "duration_ms": 5.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/source-performance?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "53402e00dffb4564", "method": "GET", "path": "/api/reports/v3/follow-ups", "status": 200, "duration_ms": 4.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/follow-ups?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "71b681061a6a4b7b", "method": "GET", "path": "/api/reports/v3/visit-register", "status": 200, "duration_ms": 7.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/visit-register?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "cf163e5fd1ed4543", "method": "GET", "path": "/api/reports/site-visits", "status": 200, "duration_ms": 7.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/site-visits?from_date=2026-04-01&to_date=2026-11-21 "HTTP/1.1 200 OK"
+{"request_id": "c22df331aaa34e4b", "method": "GET", "path": "/api/reports/v3/visit-conversion", "status": 200, "duration_ms": 18.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/visit-conversion?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "079841b0ee564479", "method": "GET", "path": "/api/reports/v3/lost-leads", "status": 200, "duration_ms": 4.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/lost-leads?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "31f75eed493f4520", "method": "GET", "path": "/api/reports/v3/response-time", "status": 200, "duration_ms": 5.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/response-time?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "aab1dc02acc84254", "method": "GET", "path": "/api/reports/v3/team-pipeline", "status": 200, "duration_ms": 6.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/team-pipeline?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "bf958920e9f041e3", "method": "GET", "path": "/api/reports/v3/lead-ageing", "status": 200, "duration_ms": 5.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/lead-ageing?page_size=50 "HTTP/1.1 200 OK"
+after-commit task failed
+Traceback (most recent call last):
+  File "/app/backend/services/after_commit.py", line 74, in run
+    await fn(items)
+  File "/app/backend/events.py", line 346, in write
+    await db.audit_logs.update_many(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/services/immutable.py", line 71, in update_many
+    self._check_update(update)
+  File "/app/backend/services/immutable.py", line 62, in _check_update
+    raise ImmutableError(
+services.immutable.ImmutableError: audit_logs is append-only: only $set of metadata fields ['archive_batch', 'archived', 'load_test', 'propagated', 'propagated_at', 'propagated_complete', 'replayed_at', 'snapshot', 'snapshot_before', 'snapshot_core', 'snapshot_ctx', 'snapshot_partial', 'snapshot_timing'] is allowed
+event handler surface_snapshot failed for document.generated
+Traceback (most recent call last):
+  File "/app/backend/events.py", line 56, in _run
+    await h(evt)
+  File "/app/backend/events.py", line 395, in snapshot_subscriber
+    await after_commit.defer(("snapshot", ctx["booking_id"], ctx["flat_id"], ctx["project_id"]), write, evt["audit_id"])
+  File "/app/backend/services/after_commit.py", line 22, in defer
+    await fn([item] if item is not None else [])
+  File "/app/backend/events.py", line 346, in write
+    await db.audit_logs.update_many(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/services/immutable.py", line 71, in update_many
+    self._check_update(update)
+  File "/app/backend/services/immutable.py", line 62, in _check_update
+    raise ImmutableError(
+services.immutable.ImmutableError: audit_logs is append-only: only $set of metadata fields ['archive_batch', 'archived', 'load_test', 'propagated', 'propagated_at', 'propagated_complete', 'replayed_at', 'snapshot', 'snapshot_before', 'snapshot_core', 'snapshot_ctx', 'snapshot_partial', 'snapshot_timing'] is allowed
+{"request_id": "d3f53e73368d4aea", "method": "GET", "path": "/api/reports/service-sla", "status": 200, "duration_ms": 7.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/service-sla?from_date=2026-04-01&to_date=2026-11-21 "HTTP/1.1 200 OK"
+{"request_id": "f4ada8b5d053430d", "method": "GET", "path": "/api/reports/v3/service-sla", "status": 200, "duration_ms": 20.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/service-sla?page_size=50 "HTTP/1.1 200 OK"
+[startup] background tasks complete in 4.3s: {'seed_if_empty': 'skipped (watermark)', 'seed_phase15': 'skipped (watermark)', 'seed_phase3': 'skipped (watermark)', 'system_roles': 0.14, 'seed_marketing_user': 'skipped (watermark)', 'owner_bootstrap': 0.0, 'migrate_phase7': 'skipped (watermark)', 'seed_phase7': 0.0, 'backfill_demand_installments': 'skipped (watermark)', 'migrate_phase_g': 'skipped (watermark)', 'sweep_notifications': 'skipped (watermark)', 'integrity_report': 0.49, 'inventory_masters': 0.03, 'counters': 'skipped (watermark)', 'seed_s1_templates': 0.0, 'migrate_s1_templates': 0.0, 'reconcile': 'skipped (watermark)', 'startup_phase11': 'skipped (watermark)', 'pricing_ps': 0.02, 'schema_validators': 0.01, 'price_paise_backfill': 0.0, 'backfill_paid_parts': 'skipped (watermark)', 'redate_receipt_rows': 'skipped (watermark)', 'money_snapshots': 0.02, 'warm_reports': '1.3s'}
+event handler surface_snapshot failed for document.generated
+Traceback (most recent call last):
+  File "/app/backend/events.py", line 56, in _run
+    await h(evt)
+  File "/app/backend/events.py", line 395, in snapshot_subscriber
+    await after_commit.defer(("snapshot", ctx["booking_id"], ctx["flat_id"], ctx["project_id"]), write, evt["audit_id"])
+  File "/app/backend/services/after_commit.py", line 22, in defer
+    await fn([item] if item is not None else [])
+  File "/app/backend/events.py", line 346, in write
+    await db.audit_logs.update_many(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/services/immutable.py", line 71, in update_many
+    self._check_update(update)
+  File "/app/backend/services/immutable.py", line 62, in _check_update
+    raise ImmutableError(
+services.immutable.ImmutableError: audit_logs is append-only: only $set of metadata fields ['archive_batch', 'archived', 'load_test', 'propagated', 'propagated_at', 'propagated_complete', 'replayed_at', 'snapshot', 'snapshot_before', 'snapshot_core', 'snapshot_ctx', 'snapshot_partial', 'snapshot_timing'] is allowed
+after-commit task failed
+Traceback (most recent call last):
+  File "/app/backend/services/after_commit.py", line 74, in run
+    await fn(items)
+  File "/app/backend/events.py", line 346, in write
+    await db.audit_logs.update_many(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/services/immutable.py", line 71, in update_many
+    self._check_update(update)
+  File "/app/backend/services/immutable.py", line 62, in _check_update
+    raise ImmutableError(
+services.immutable.ImmutableError: audit_logs is append-only: only $set of metadata fields ['archive_batch', 'archived', 'load_test', 'propagated', 'propagated_at', 'propagated_complete', 'replayed_at', 'snapshot', 'snapshot_before', 'snapshot_core', 'snapshot_ctx', 'snapshot_partial', 'snapshot_timing'] is allowed
+event handler surface_snapshot failed for document.generated
+Traceback (most recent call last):
+  File "/app/backend/events.py", line 56, in _run
+    await h(evt)
+  File "/app/backend/events.py", line 395, in snapshot_subscriber
+    await after_commit.defer(("snapshot", ctx["booking_id"], ctx["flat_id"], ctx["project_id"]), write, evt["audit_id"])
+  File "/app/backend/services/after_commit.py", line 22, in defer
+    await fn([item] if item is not None else [])
+  File "/app/backend/events.py", line 346, in write
+    await db.audit_logs.update_many(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/services/immutable.py", line 71, in update_many
+    self._check_update(update)
+  File "/app/backend/services/immutable.py", line 62, in _check_update
+    raise ImmutableError(
+services.immutable.ImmutableError: audit_logs is append-only: only $set of metadata fields ['archive_batch', 'archived', 'load_test', 'propagated', 'propagated_at', 'propagated_complete', 'replayed_at', 'snapshot', 'snapshot_before', 'snapshot_core', 'snapshot_ctx', 'snapshot_partial', 'snapshot_timing'] is allowed
+after-commit task failed
+Traceback (most recent call last):
+  File "/app/backend/services/after_commit.py", line 74, in run
+    await fn(items)
+  File "/app/backend/events.py", line 346, in write
+    await db.audit_logs.update_many(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/services/immutable.py", line 71, in update_many
+    self._check_update(update)
+  File "/app/backend/services/immutable.py", line 62, in _check_update
+    raise ImmutableError(
+services.immutable.ImmutableError: audit_logs is append-only: only $set of metadata fields ['archive_batch', 'archived', 'load_test', 'propagated', 'propagated_at', 'propagated_complete', 'replayed_at', 'snapshot', 'snapshot_before', 'snapshot_core', 'snapshot_ctx', 'snapshot_partial', 'snapshot_timing'] is allowed
+event handler surface_snapshot failed for document.generated
+Traceback (most recent call last):
+  File "/app/backend/events.py", line 56, in _run
+    await h(evt)
+  File "/app/backend/events.py", line 395, in snapshot_subscriber
+    await after_commit.defer(("snapshot", ctx["booking_id"], ctx["flat_id"], ctx["project_id"]), write, evt["audit_id"])
+  File "/app/backend/services/after_commit.py", line 22, in defer
+    await fn([item] if item is not None else [])
+  File "/app/backend/events.py", line 346, in write
+    await db.audit_logs.update_many(
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/services/immutable.py", line 71, in update_many
+    self._check_update(update)
+  File "/app/backend/services/immutable.py", line 62, in _check_update
+    raise ImmutableError(
+services.immutable.ImmutableError: audit_logs is append-only: only $set of metadata fields ['archive_batch', 'archived', 'load_test', 'propagated', 'propagated_at', 'propagated_complete', 'replayed_at', 'snapshot', 'snapshot_before', 'snapshot_core', 'snapshot_ctx', 'snapshot_partial', 'snapshot_timing'] is allowed
+{"request_id": "9f91fea79ed24ec3", "method": "GET", "path": "/api/journey/4e76b6e5-afec-411b-9ed6-ee5645c6682e", "status": 200, "duration_ms": 1279.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796", "slow": true}
+{"request_id": "d146e1ef7dc34d3a", "method": "GET", "path": "/api/bookings/9ba7859d-84c8-4a01-b443-b7742ad00422", "status": 200, "duration_ms": 8.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "ce1955f8c17b45d1", "method": "POST", "path": "/api/bookings/9ba7859d-84c8-4a01-b443-b7742ad00422/cancel", "status": 200, "duration_ms": 135.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}

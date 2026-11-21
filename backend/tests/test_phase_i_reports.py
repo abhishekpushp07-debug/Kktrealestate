@@ -195,7 +195,7 @@ def test_collections_date_basis_and_csv_shape():
         timeout=60,
     ).text.splitlines()
     assert csv[0].startswith("# Collections (Received)") and "Date basis: cleared" in csv[0]
-    assert "Cash received ₹" in csv[1] and "Net received ₹" in csv[1]
+    assert "P5 mode received ₹" in csv[1] and "Net received ₹" in csv[1]
     assert csv[-1].startswith("TOTAL")
 
 
