@@ -67,3 +67,9 @@ at ~10× the heaviest providers grow linearly. Push into the aggregation pipelin
 - Redis gate runs: 41–43 Redis commands per perf run (the per-process cache answers repeats) — Redis is up and used, but
   its effect on these gates is small.
 - ARC-02 full fix (aggregation-side reports) is planned in §3, not built.
+
+## 5 · Follow-up after tester iteration 19
+
+- **Stale served bundle (HIGH):** preview serves the static production build (`PREVIEW_MODE=production`); it was last built 2026-11-20 17:08 UTC, so the 3IR System Health lines were not live. Rebuilt with `yarn preview:build` → `main.f9b8052a.js` (2026-11-21 07:12 UTC); the served index references it and the served chunk `9325.e209848d.chunk.js` contains the new System Health ids.
+- **New standing gate:** after any frontend change run `yarn preview:build`, then `bash memory/qa/check_served_bundle.sh`. It exits 1 if the build is older than the newest file in `frontend/src`/`public`, or if the bundle preview serves differs from `build/`.
+- **System Health polish:** the unused-index line is now a collapsible list, one row per index with name, access count and since (51 on preview; the counters count from the last mongod start). "Report too large to keep ready" and "Booking lease renewed" are always shown ("none" / "0 times"). Prettier, ESLint, format and guard-scan tests are clean; checked by screenshot on preview.

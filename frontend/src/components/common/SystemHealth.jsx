@@ -182,27 +182,36 @@ function Review3IR({ r }) {
           ? r.holds_without_future_expiry.map((f) => f.flat_number).join(", ")
           : "none"}
       </p>
-      {big.map(([k, v]) => (
-        <p key={k} data-testid="ops-report-too-large">
-          Report too large to keep ready: {k} ({Math.round(v.bytes / 1024).toLocaleString("en-IN")}{" "}
-          KB)
-        </p>
-      ))}
-      {r.lease_renewals?.count ? (
-        <p data-testid="ops-lease-extended">
-          Booking lease renewed {r.lease_renewals.count} times (a money operation ran longer than 15
-          s)
-        </p>
-      ) : null}
+      <p data-testid="ops-report-too-large">
+        Report too large to keep ready:{" "}
+        {big.length
+          ? big
+              .map(([k, v]) => `${k} (${Math.round(v.bytes / 1024).toLocaleString("en-IN")} KB)`)
+              .join(", ")
+          : "none"}
+      </p>
+      <p data-testid="ops-lease-extended">
+        Booking lease renewed: {r.lease_renewals?.count || 0} times
+        {r.lease_renewals?.count ? " (a money operation ran longer than 15 s)" : ""}
+      </p>
       <p data-testid="ops-offsite-backup">
         Off-cluster backup:{" "}
         {off
           ? `${new Date(off.copied_at).toLocaleString("en-IN")} · ${(off.bytes / 1048576).toFixed(1)} MB`
           : "not copied yet"}
       </p>
-      <p data-testid="ops-zero-access-indexes">
-        Indexes with 0 accesses (kept, for review): {(r.zero_access_indexes || []).length}
-      </p>
+      <details data-testid="ops-zero-access-indexes">
+        <summary className="cursor-pointer" data-testid="ops-zero-access-indexes-toggle">
+          Indexes with 0 accesses (kept, for review): {(r.zero_access_indexes || []).length}
+        </summary>
+        <ul className="mt-1 ml-4 space-y-0.5 font-mono text-xs" data-testid="ops-zero-access-list">
+          {(r.zero_access_indexes || []).map((x) => (
+            <li key={x.index} data-testid={`ops-zero-access-${x.index}`}>
+              {x.index} · {x.accesses} accesses · since {x.since}
+            </li>
+          ))}
+        </ul>
+      </details>
     </div>
   );
 }
