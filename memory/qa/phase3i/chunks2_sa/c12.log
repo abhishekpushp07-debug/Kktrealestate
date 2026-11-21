@@ -1,0 +1,178 @@
+COMMIT b89de99:3fdd37d files: tests/test_phase_d_perf.py tests/test_phase_i_reports.py tests/test_phase_j4_files.py tests/test_phase_j_exports.py tests/test_phase_k_ops.py tests/test_phase_k_p0.py tests/test_phase_k_p1.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
+rootdir: /app/backend
+configfile: pytest.ini
+plugins: anyio-4.15.1, asyncio-1.4.0, xdist-3.8.0, platformdirs-4.13.5, locust-2.47.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+created: 2/2 workers
+2 workers [50 items]
+
+scheduling tests via LoadScopeScheduling
+
+tests/test_phase_k_p1.py::test_loadshed_sheds_with_prebuilt_503_and_exempts_probes 
+tests/test_phase_i_reports.py::test_registry_lists_every_phase_i_report_with_purpose 
+[gw1] [  2%] PASSED tests/test_phase_k_p1.py::test_loadshed_sheds_with_prebuilt_503_and_exempts_probes 
+tests/test_phase_k_p1.py::test_health_fast_and_ops_shows_shed 
+[gw0] [  4%] PASSED tests/test_phase_i_reports.py::test_registry_lists_every_phase_i_report_with_purpose 
+tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[collections-v2] 
+[gw1] [  6%] PASSED tests/test_phase_k_p1.py::test_health_fast_and_ops_shows_shed 
+tests/test_phase_k_p1.py::test_query_timeout_envelope 
+[gw0] [  8%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[collections-v2] 
+tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[outstanding-v2] 
+[gw1] [ 10%] PASSED tests/test_phase_k_p1.py::test_query_timeout_envelope 
+tests/test_phase_k_p1.py::test_budgets_wired_into_search_and_reports 
+[gw0] [ 12%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[outstanding-v2] 
+tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[cash-vs-account] 
+[gw1] [ 14%] PASSED tests/test_phase_k_p1.py::test_budgets_wired_into_search_and_reports 
+tests/test_phase_k_p1.py::test_transient_db_errors_map_to_retryable_envelopes 
+[gw0] [ 16%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[cash-vs-account] 
+tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[receivables-forecast] 
+[gw1] [ 18%] PASSED tests/test_phase_k_p1.py::test_transient_db_errors_map_to_retryable_envelopes 
+tests/test_phase_k_p1.py::test_frontend_retries_idempotent_get_once_on_503 
+[gw0] [ 20%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[receivables-forecast] 
+tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[other-charges] 
+[gw1] [ 22%] PASSED tests/test_phase_k_p1.py::test_frontend_retries_idempotent_get_once_on_503 
+tests/test_phase_k_p1.py::test_r1_cannot_change_own_roles_or_reset_own_password 
+[gw0] [ 24%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[other-charges] 
+tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[roznamcha-summary] 
+[gw1] [ 26%] PASSED tests/test_phase_k_p1.py::test_r1_cannot_change_own_roles_or_reset_own_password 
+tests/test_phase_k_p1.py::test_r2_r3_r4_escalation_blocked 
+[gw0] [ 28%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[roznamcha-summary] 
+tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[site-visits] 
+[gw1] [ 30%] PASSED tests/test_phase_k_p1.py::test_r2_r3_r4_escalation_blocked 
+tests/test_phase_k_p1.py::test_unknown_vs_known_identifier_same_response_and_timing 
+[gw0] [ 32%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[site-visits] 
+tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[sales-team] 
+[gw1] [ 34%] PASSED tests/test_phase_k_p1.py::test_unknown_vs_known_identifier_same_response_and_timing 
+tests/test_phase_k_p1.py::test_pair_lockout_from_login_events 
+[gw0] [ 36%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[sales-team] 
+tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[construction-vs-plan] 
+[gw1] [ 38%] PASSED tests/test_phase_k_p1.py::test_pair_lockout_from_login_events 
+tests/test_phase_k_p1.py::test_refresh_reuse_and_sessions_exist 
+[gw0] [ 40%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[construction-vs-plan] 
+tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[data-quality] 
+[gw1] [ 42%] PASSED tests/test_phase_k_p1.py::test_refresh_reuse_and_sessions_exist 
+tests/test_phase_k_p0.py::test_poisoned_booking_does_not_stop_dues_run 
+[gw0] [ 44%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[data-quality] 
+tests/test_phase_i_reports.py::test_unknown_param_rejected_and_group_invariant 
+[gw0] [ 46%] PASSED tests/test_phase_i_reports.py::test_unknown_param_rejected_and_group_invariant 
+tests/test_phase_i_reports.py::test_registry_has_no_unregistered_codes 
+[gw0] [ 48%] PASSED tests/test_phase_i_reports.py::test_registry_has_no_unregistered_codes 
+tests/test_phase_i_reports.py::test_demands_honour_block_id_and_planned_date_roundtrip 
+[gw0] [ 50%] PASSED tests/test_phase_i_reports.py::test_demands_honour_block_id_and_planned_date_roundtrip 
+tests/test_phase_i_reports.py::test_collections_date_basis_and_csv_shape 
+[gw0] [ 52%] PASSED tests/test_phase_i_reports.py::test_collections_date_basis_and_csv_shape 
+tests/test_phase_i_reports.py::test_outstanding_three_balances_law 
+[gw0] [ 54%] PASSED tests/test_phase_i_reports.py::test_outstanding_three_balances_law 
+tests/test_phase_i_reports.py::test_manual_bill_counts_in_outstanding_and_ageing 
+[gw1] [ 56%] PASSED tests/test_phase_k_p0.py::test_poisoned_booking_does_not_stop_dues_run 
+tests/test_phase_k_p0.py::test_sweep_marks_stuck_runs_abandoned_and_health_flags_stale 
+[gw0] [ 58%] PASSED tests/test_phase_i_reports.py::test_manual_bill_counts_in_outstanding_and_ageing 
+tests/test_phase_d_perf.py::test_admin_ops 
+[gw0] [ 60%] PASSED tests/test_phase_d_perf.py::test_admin_ops 
+tests/test_phase_d_perf.py::test_integrity_report_cached_fast 
+[gw0] [ 62%] PASSED tests/test_phase_d_perf.py::test_integrity_report_cached_fast 
+tests/test_phase_d_perf.py::test_integrity_report_fresh 
+[gw1] [ 64%] PASSED tests/test_phase_k_p0.py::test_sweep_marks_stuck_runs_abandoned_and_health_flags_stale 
+tests/test_phase_k_p0.py::test_invariant_indexes_and_validators_reject_bad_docs 
+[gw0] [ 66%] PASSED tests/test_phase_d_perf.py::test_integrity_report_fresh 
+tests/test_phase_d_perf.py::test_payments_list_pagination 
+[gw0] [ 68%] PASSED tests/test_phase_d_perf.py::test_payments_list_pagination 
+tests/test_phase_d_perf.py::test_health_fast 
+[gw0] [ 70%] PASSED tests/test_phase_d_perf.py::test_health_fast 
+tests/test_phase_d_perf.py::test_cors_evil_origin 
+[gw0] [ 72%] PASSED tests/test_phase_d_perf.py::test_cors_evil_origin 
+tests/test_phase_d_perf.py::test_stages_forward_only_and_undo_roundtrip 
+[gw1] [ 74%] PASSED tests/test_phase_k_p0.py::test_invariant_indexes_and_validators_reject_bad_docs 
+tests/test_phase_k_p0.py::test_twenty_parallel_bookings_on_one_flat_exactly_one_wins 
+[gw1] [ 76%] PASSED tests/test_phase_k_p0.py::test_twenty_parallel_bookings_on_one_flat_exactly_one_wins 
+tests/test_phase_k_p0.py::test_app_connection_cannot_update_or_delete_audit_rows 
+[gw1] [ 78%] PASSED tests/test_phase_k_p0.py::test_app_connection_cannot_update_or_delete_audit_rows 
+tests/test_phase_k_p0.py::test_idempotency_mismatch_and_reuse 
+[gw1] [ 80%] PASSED tests/test_phase_k_p0.py::test_idempotency_mismatch_and_reuse 
+tests/test_phase_k_p0.py::test_idempotency_in_progress_and_abandoned_claim 
+[gw0] [ 82%] PASSED tests/test_phase_d_perf.py::test_stages_forward_only_and_undo_roundtrip 
+tests/test_phase_j_exports.py::test_smart_count_estimates_above_threshold 
+[gw0] [ 84%] PASSED tests/test_phase_j_exports.py::test_smart_count_estimates_above_threshold 
+tests/test_phase_j_exports.py::test_list_endpoint_reports_total_estimated_flag 
+[gw0] [ 86%] PASSED tests/test_phase_j_exports.py::test_list_endpoint_reports_total_estimated_flag 
+tests/test_phase_j_exports.py::test_paginate_budget_param_exists 
+[gw0] [ 88%] PASSED tests/test_phase_j_exports.py::test_paginate_budget_param_exists 
+tests/test_phase_j_exports.py::test_async_export_job_download_and_limits 
+[gw0] [ 90%] PASSED tests/test_phase_j_exports.py::test_async_export_job_download_and_limits 
+tests/test_phase_j_exports.py::test_sync_csv_carries_export_headers 
+[gw0] [ 92%] PASSED tests/test_phase_j_exports.py::test_sync_csv_carries_export_headers 
+[gw1] [ 94%] PASSED tests/test_phase_k_p0.py::test_idempotency_in_progress_and_abandoned_claim 
+tests/test_phase_k_p0.py::test_idempotency_concurrent_duplicates_create_once 
+[gw1] [ 96%] PASSED tests/test_phase_k_p0.py::test_idempotency_concurrent_duplicates_create_once 
+tests/test_phase_k_p0.py::test_idempotency_secret_replay_rejected 
+[gw1] [ 98%] PASSED tests/test_phase_k_p0.py::test_idempotency_secret_replay_rejected 
+tests/test_phase_k_p0.py::test_pending_cheque_headroom_warning 
+[gw1] [100%] PASSED tests/test_phase_k_p0.py::test_pending_cheque_headroom_warning 
+
+=============================== warnings summary ===============================
+tests/test_phase_k_p1.py::test_loadshed_sheds_with_prebuilt_503_and_exempts_probes
+tests/test_phase_j_exports.py::test_paginate_budget_param_exists
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+tests/test_phase_k_p1.py::test_loadshed_sheds_with_prebuilt_503_and_exempts_probes
+  /root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+tests/test_phase_k_p1.py::test_query_timeout_envelope
+  /root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854: DeprecationWarning: 'crypt' is deprecated and slated for removal in Python 3.13
+    from crypt import crypt as _crypt
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 50 passed, 4 warnings in 26.47s ========================
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
+rootdir: /app/backend
+configfile: pytest.ini
+plugins: anyio-4.15.1, asyncio-1.4.0, xdist-3.8.0, platformdirs-4.13.5, locust-2.47.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+created: 1/1 worker
+1 worker [5 items]
+
+scheduling tests via LoadScopeScheduling
+
+tests/test_phase_j4_files.py::test_200mb_upload_resumes_after_dropped_part 
+[gw0] [ 20%] PASSED tests/test_phase_j4_files.py::test_200mb_upload_resumes_after_dropped_part 
+tests/test_phase_j4_files.py::test_magic_bytes_and_extension_allow_list 
+[gw0] [ 40%] PASSED tests/test_phase_j4_files.py::test_magic_bytes_and_extension_allow_list 
+tests/test_phase_j4_files.py::test_corrupt_image_does_not_stop_variant_batch 
+[gw0] [ 60%] PASSED tests/test_phase_j4_files.py::test_corrupt_image_does_not_stop_variant_batch 
+tests/test_phase_j4_files.py::test_legal_hold_blocks_delete_and_storage_card 
+[gw0] [ 80%] PASSED tests/test_phase_j4_files.py::test_legal_hold_blocks_delete_and_storage_card 
+tests/test_phase_j4_files.py::test_raw_storage_key_never_in_api_responses 
+[gw0] [100%] PASSED tests/test_phase_j4_files.py::test_raw_storage_key_never_in_api_responses 
+
+======================== 5 passed in 143.90s (0:02:23) =========================
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
+rootdir: /app/backend
+configfile: pytest.ini
+plugins: anyio-4.15.1, asyncio-1.4.0, xdist-3.8.0, platformdirs-4.13.5, locust-2.47.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+created: 1/1 worker
+1 worker [3 items]
+
+scheduling tests via LoadScopeScheduling
+
+tests/test_phase_k_ops.py::test_backup_manifest_and_restore_drill_records_job_run 
+[gw0] [ 33%] PASSED tests/test_phase_k_ops.py::test_backup_manifest_and_restore_drill_records_job_run 
+tests/test_phase_k_ops.py::test_ops_has_backup_and_alerts_cards 
+[gw0] [ 66%] PASSED tests/test_phase_k_ops.py::test_ops_has_backup_and_alerts_cards 
+tests/test_phase_k_ops.py::test_each_alert_rule_fires_on_synthetic_data 
+[gw0] [100%] PASSED tests/test_phase_k_ops.py::test_each_alert_rule_fires_on_synthetic_data 
+
+=============================== warnings summary ===============================
+tests/test_phase_k_ops.py::test_each_alert_rule_fires_on_synthetic_data
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=================== 3 passed, 1 warning in 72.62s (0:01:12) ====================
+=================== 3 passed, 1 warning in 72.62s (0:01:12) ====================

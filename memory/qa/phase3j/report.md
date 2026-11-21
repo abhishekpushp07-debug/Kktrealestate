@@ -51,8 +51,17 @@ The old-model copies are kept in `/app/backups_oldmodel/kkt_{volume,medium}-oldm
   - report PDF widths were measured on only the first 2,000 rows;
   - the realised-rate headers and Transfers From/To columns wrapped;
   - sorted reports had no row-identity tie-breaker. Now every sorted report ends with booking / receipt / lead number or id (root ask), and the booking page lists same-time receipts and bills in a fixed order.
-- **Full suite, standalone and replica-set:** PENDING (`phase3i/chunks2_{sa,rs}`).
-- **Elite speed** (create booking p95 ≤ 259 ms, plan ≤ 230; reports 50/50 ≤ 300 ms; Home ≤ 200 ms): PENDING (`perf_budget_{1,2,3}.md`, `perf_reports.md`).
+- **Full suite, standalone and replica-set, on final code b89de99:** both run from scratch, all 22 chunks each (`phase3i/chunks2_{rs,sa}`).
+  - Replica set: 1,971 passed, 8 skipped, 0 failed.
+  - Standalone: 1,967 passed, 12 skipped, 0 failed.
+  - Preview gates on b89de99: tie-out, report tie-outs, as-of replay and exports all exit 0 (`gates.log`).
+  - Medium and volume gates (`gates_mv.log`) and old-model equivalence ran on the earlier 3J code. The changes since are read paths (booking-register read, three-totals projection) and the snapshot capture; the suites cover both.
+- **Elite speed** on a scratch copy of v2 volume, 2 workers pinned to CPUs 0,1, code b89de99 (`perf_budget_{1,2,3}.md`, `perf_reports.md`):
+  - Create booking p95: 239.5 / 236.5 / 244.6 ms. Must ≤ 259 met; Plan ≤ 230 not met. Two earlier runs at 260 and 272 ms overlapped test runs on the same machine and were discarded.
+  - Stage complete (46 bookings): 669.7 / 683.6 / 679.4 ms total, 14.6 / 14.9 / 14.8 ms per booking at p95. Restated Must (root, for 3J): ≤ 15 ms per booking + 60 ms fixed, so ≤ 750 ms here — met. In 3I the block had 33 bookings: 445 ms, 13.5 ms per booking. Cost per booking is level; the commit-time money read (REQ-111 fix) adds about 5 ms after batching.
+  - Reports: 50/50 within budget. Booking register first open 225 ms (was 322): base rows and booking facts are read side by side, and the three totals come from that same read.
+  - Home ≤ 200 ms: met (bundle p95 ≤ 9 ms cached, 98 ms first after a save).
+  - Post payment p95 about 95 ms.
 - **Build:** ESLint and build clean; `yarn preview:build` + `check_served_bundle.sh` OK; `/api/openapi.json` reachable.
 
 ## 6. Finding — REQ-111 snapshot freshness (root ask, test_events payment effects)
@@ -63,7 +72,7 @@ The old-model copies are kept in `/app/backups_oldmodel/kkt_{volume,medium}-oldm
   2. "Before" was the newest snapshot in the booking, even one from a later entry.
   3. One lane ran one batch at a time, and a request touching many bookings held it for all of them.
 - **Fix:**
-  - The booking's own money rows (booking summary + ledger) are read at commit, before the response leaves (`after_commit.capture` → `events.core`). The later full write keeps them.
+  - The booking's own money rows (booking summary + ledger) are read at commit, before the response leaves (`after_commit.capture` → `events.capture_cores`, one read for all bookings of a request). The later full write keeps them.
   - "Before" now only comes from entries committed earlier.
   - Queued snapshots of one context share one read but keep each request's money rows.
   - Up to 4 snapshots run at once, one task per context.
@@ -83,3 +92,8 @@ The old-model copies are kept in `/app/backups_oldmodel/kkt_{volume,medium}-oldm
 - `test_p5_wording.py`, `test_p5_rendered.py`: the Q-68 guards.
 - `test_reports_contract.py::test_report_sort_is_repeatable_on_ties`.
 - `test_demo_refresh.py`: the pause / resume behaviour.
+
+## 8. Next (after deploy)
+- **Stage complete, per-demand work (root, scheduled after deploy):** batch the per-demand audit rows, customer notices and the ledger rebuild for a whole tower, so a 46-booking stage gets back under the old flat 600 ms.
+- **Create booking Plan ≤ 230 ms:** `bk_dues` (raising catch-up demands on blocks with stages already complete) is the biggest span: p50 74 ms, p95 140 ms. Number and insert those demands in one batch, as the stage path does.
+- **REQ-111 tail:** bulk letter generation for many bookings in one request can still queue more than 5 s of aggregate snapshots. Money figures are exact from the commit; only the wider figures show as pending.

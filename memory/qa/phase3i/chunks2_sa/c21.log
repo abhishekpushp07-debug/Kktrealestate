@@ -1,0 +1,23 @@
+COMMIT b89de99:3fdd37d files: tests/test_whole_rupee.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
+rootdir: /app/backend
+configfile: pytest.ini
+plugins: anyio-4.15.1, asyncio-1.4.0, xdist-3.8.0, platformdirs-4.13.5, locust-2.47.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+created: 2/2 workers
+2 workers [4 items]
+
+scheduling tests via LoadScopeScheduling
+
+tests/test_whole_rupee.py::test_pct_of_whole_rupee_and_telescoping 
+[gw0] [ 25%] PASSED tests/test_whole_rupee.py::test_pct_of_whole_rupee_and_telescoping 
+tests/test_whole_rupee.py::test_no_paise_remainders_in_system_amounts[demands-fields0-extra0] 
+[gw0] [ 50%] PASSED tests/test_whole_rupee.py::test_no_paise_remainders_in_system_amounts[demands-fields0-extra0] 
+tests/test_whole_rupee.py::test_no_paise_remainders_in_system_amounts[refunds-fields1-extra1] 
+[gw0] [ 75%] PASSED tests/test_whole_rupee.py::test_no_paise_remainders_in_system_amounts[refunds-fields1-extra1] 
+tests/test_whole_rupee.py::test_bounce_charges_whole_rupee 
+[gw0] [100%] PASSED tests/test_whole_rupee.py::test_bounce_charges_whole_rupee 
+
+============================== 4 passed in 1.12s ===============================
+============================== 4 passed in 1.12s ===============================

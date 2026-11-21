@@ -1,4 +1,4 @@
-COMMIT f613e14:0c302e3 files: tests/test_phase_11f.py tests/test_phase_1_5.py tests/test_phase_2.py tests/test_phase_3.py tests/test_phase_4.py tests/test_phase_4_full.py tests/test_phase_5.py
+COMMIT b89de99:3fdd37d files: tests/test_phase_11f.py tests/test_phase_1_5.py tests/test_phase_2.py tests/test_phase_3.py tests/test_phase_4.py tests/test_phase_4_full.py tests/test_phase_5.py
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
@@ -10,14 +10,14 @@ created: 2/2 workers
 
 scheduling tests via LoadScopeScheduling
 
-tests/test_phase_4_full.py::test_reports_list_has_11 
 tests/test_phase_3.py::test_public_endpoint_200[/public/site] 
+tests/test_phase_4_full.py::test_reports_list_has_11 
 [gw0] [  0%] PASSED tests/test_phase_3.py::test_public_endpoint_200[/public/site] 
 tests/test_phase_3.py::test_public_endpoint_200[/public/home] 
-[gw0] [  1%] PASSED tests/test_phase_3.py::test_public_endpoint_200[/public/home] 
-tests/test_phase_3.py::test_public_endpoint_200[/public/projects] 
-[gw1] [  2%] PASSED tests/test_phase_4_full.py::test_reports_list_has_11 
+[gw1] [  1%] PASSED tests/test_phase_4_full.py::test_reports_list_has_11 
 tests/test_phase_4_full.py::test_report_formats[collections] 
+[gw0] [  2%] PASSED tests/test_phase_3.py::test_public_endpoint_200[/public/home] 
+tests/test_phase_3.py::test_public_endpoint_200[/public/projects] 
 [gw0] [  3%] PASSED tests/test_phase_3.py::test_public_endpoint_200[/public/projects] 
 tests/test_phase_3.py::test_public_endpoint_200[/public/projects/shree-ganesh-heights] 
 [gw0] [  3%] PASSED tests/test_phase_3.py::test_public_endpoint_200[/public/projects/shree-ganesh-heights] 
@@ -39,8 +39,8 @@ tests/test_phase_3.py::test_public_endpoint_200[/public/pages/disclaimer]
 [gw0] [  9%] PASSED tests/test_phase_3.py::test_public_endpoint_200[/public/pages/disclaimer] 
 tests/test_phase_3.py::test_public_endpoint_200[/public/gallery] 
 [gw0] [ 10%] PASSED tests/test_phase_3.py::test_public_endpoint_200[/public/gallery] 
-[gw1] [ 11%] PASSED tests/test_phase_4_full.py::test_report_formats[collections] 
 tests/test_phase_3.py::test_public_endpoint_200[/public/sitemap.xml] 
+[gw1] [ 11%] PASSED tests/test_phase_4_full.py::test_report_formats[collections] 
 tests/test_phase_4_full.py::test_report_formats[outstanding] 
 [gw0] [ 12%] PASSED tests/test_phase_3.py::test_public_endpoint_200[/public/sitemap.xml] 
 tests/test_phase_3.py::test_public_endpoint_200[/public/robots.txt] 
@@ -124,10 +124,10 @@ tests/test_phase_4_full.py::test_demand_letter_pdf
 tests/test_phase_4_full.py::test_report_presets_crud 
 [gw0] [ 42%] PASSED tests/test_phase_3.py::test_enquiry_rate_limit_429 
 tests/test_phase_3.py::test_cms_site_401 
-[gw1] [ 43%] PASSED tests/test_phase_4_full.py::test_report_presets_crud 
 [gw0] [ 43%] PASSED tests/test_phase_3.py::test_cms_site_401 
-tests/test_phase_4_full.py::test_dashboard_admin 
 tests/test_phase_3.py::test_cms_site_403_sales 
+[gw1] [ 43%] PASSED tests/test_phase_4_full.py::test_report_presets_crud 
+tests/test_phase_4_full.py::test_dashboard_admin 
 [gw0] [ 44%] PASSED tests/test_phase_3.py::test_cms_site_403_sales 
 tests/test_phase_3.py::test_cms_site_200_admin 
 [gw0] [ 45%] PASSED tests/test_phase_3.py::test_cms_site_200_admin 
@@ -144,10 +144,10 @@ tests/test_phase_3.py::test_cms_collection_counts[people-3]
 tests/test_phase_3.py::test_testimonial_crud 
 [gw1] [ 50%] PASSED tests/test_phase_4_full.py::test_dashboard_admin 
 tests/test_phase_4_full.py::test_dashboard_accounts 
-[gw0] [ 50%] PASSED tests/test_phase_3.py::test_testimonial_crud 
-tests/test_phase_3.py::test_project_website_get 
-[gw1] [ 51%] PASSED tests/test_phase_4_full.py::test_dashboard_accounts 
+[gw1] [ 50%] PASSED tests/test_phase_4_full.py::test_dashboard_accounts 
 tests/test_phase_4_full.py::test_dashboard_sales 
+[gw0] [ 51%] PASSED tests/test_phase_3.py::test_testimonial_crud 
+tests/test_phase_3.py::test_project_website_get 
 [gw0] [ 52%] PASSED tests/test_phase_3.py::test_project_website_get 
 tests/test_phase_3.py::test_project_website_duplicate_slug 
 [gw0] [ 53%] PASSED tests/test_phase_3.py::test_project_website_duplicate_slug 
@@ -170,110 +170,110 @@ tests/test_phase_3.py::test_post_sgh_tower_a
 tests/test_phase_4.py::test_openapi_all_routes_require_auth 
 [gw1] [ 59%] PASSED tests/test_phase_4_full.py::test_dashboard_project_admin 
 tests/test_phase_4_full.py::test_notifications_website_enquiry 
-[gw0] [ 60%] PASSED tests/test_phase_4.py::test_openapi_all_routes_require_auth 
-tests/test_phase_4.py::test_pdfs_download 
-[gw0] [ 61%] PASSED tests/test_phase_4.py::test_pdfs_download 
-tests/test_phase_4.py::test_collections_report_matches_payments 
-[gw0] [ 62%] PASSED tests/test_phase_4.py::test_collections_report_matches_payments 
-tests/test_phase_4.py::test_backup_rbac 
-[gw1] [ 62%] PASSED tests/test_phase_4_full.py::test_notifications_website_enquiry 
+[gw1] [ 60%] PASSED tests/test_phase_4_full.py::test_notifications_website_enquiry 
 tests/test_phase_4_full.py::test_openapi_available 
-[gw0] [ 63%] PASSED tests/test_phase_4.py::test_backup_rbac 
-tests/test_phase_4.py::test_upload_magic_bytes 
-[gw1] [ 64%] PASSED tests/test_phase_4_full.py::test_openapi_available 
+[gw1] [ 61%] PASSED tests/test_phase_4_full.py::test_openapi_available 
 tests/test_phase_4_full.py::test_backup_rbac_and_zip 
-[gw0] [ 65%] PASSED tests/test_phase_4.py::test_upload_magic_bytes 
-tests/test_phase_11f.py::test_customer_create_with_every_dropdown_persists 
-[gw1] [ 65%] PASSED tests/test_phase_4_full.py::test_backup_rbac_and_zip 
+[gw0] [ 62%] PASSED tests/test_phase_4.py::test_openapi_all_routes_require_auth 
+tests/test_phase_4.py::test_pdfs_download 
+[gw1] [ 62%] PASSED tests/test_phase_4_full.py::test_backup_rbac_and_zip 
 tests/test_phase_4_full.py::test_health_ready 
-[gw1] [ 66%] PASSED tests/test_phase_4_full.py::test_health_ready 
+[gw1] [ 63%] PASSED tests/test_phase_4_full.py::test_health_ready 
 tests/test_phase_4_full.py::test_erasure_full_flow 
-[gw0] [ 67%] PASSED tests/test_phase_11f.py::test_customer_create_with_every_dropdown_persists 
-tests/test_phase_11f.py::test_profile_rejects_unknown_catalogue_id 
-[gw0] [ 68%] PASSED tests/test_phase_11f.py::test_profile_rejects_unknown_catalogue_id 
-tests/test_phase_11f.py::test_project_default_cash_percent_seeded 
-[gw1] [ 68%] PASSED tests/test_phase_4_full.py::test_erasure_full_flow 
+[gw1] [ 64%] PASSED tests/test_phase_4_full.py::test_erasure_full_flow 
 tests/test_phase_4_full.py::test_upload_magic_bytes 
-[gw0] [ 69%] PASSED tests/test_phase_11f.py::test_project_default_cash_percent_seeded 
-tests/test_phase_11f.py::test_cancel_booking_flow 
-[gw1] [ 70%] PASSED tests/test_phase_4_full.py::test_upload_magic_bytes 
+[gw1] [ 65%] PASSED tests/test_phase_4_full.py::test_upload_magic_bytes 
 tests/test_phase_4_full.py::test_marketing_permissions 
-[gw1] [ 71%] PASSED tests/test_phase_4_full.py::test_marketing_permissions 
-tests/test_phase_5.py::TestPortalAuth::test_login_ok 
-[gw1] [ 71%] PASSED tests/test_phase_5.py::TestPortalAuth::test_login_ok 
-tests/test_phase_5.py::TestPortalAuth::test_login_wrong_password 
-[gw1] [ 72%] PASSED tests/test_phase_5.py::TestPortalAuth::test_login_wrong_password 
-tests/test_phase_5.py::TestPortalAuth::test_erp_token_rejected_on_portal 
-[gw1] [ 73%] PASSED tests/test_phase_5.py::TestPortalAuth::test_erp_token_rejected_on_portal 
-tests/test_phase_5.py::TestPortalAuth::test_portal_token_rejected_on_erp 
-[gw1] [ 74%] PASSED tests/test_phase_5.py::TestPortalAuth::test_portal_token_rejected_on_erp 
-tests/test_phase_5.py::TestErpServiceRequests::test_admin_list_and_counts 
-[gw1] [ 75%] PASSED tests/test_phase_5.py::TestErpServiceRequests::test_admin_list_and_counts 
-tests/test_phase_5.py::TestErpServiceRequests::test_marketing_forbidden 
-[gw1] [ 75%] PASSED tests/test_phase_5.py::TestErpServiceRequests::test_marketing_forbidden 
-tests/test_phase_5.py::TestErpServiceRequests::test_filters_and_detail_and_actions 
-[gw1] [ 76%] PASSED tests/test_phase_5.py::TestErpServiceRequests::test_filters_and_detail_and_actions 
-tests/test_phase_1_5.py::TestHealthHeaders::test_health_shape 
-[gw1] [ 77%] PASSED tests/test_phase_1_5.py::TestHealthHeaders::test_health_shape 
-tests/test_phase_1_5.py::TestHealthHeaders::test_auth_me 
-[gw1] [ 78%] PASSED tests/test_phase_1_5.py::TestHealthHeaders::test_auth_me 
-tests/test_phase_5.py::TestServiceRequests::test_categories_and_create_and_reply 
-[gw0] [ 78%] PASSED tests/test_phase_11f.py::test_cancel_booking_flow 
+[gw1] [ 65%] PASSED tests/test_phase_4_full.py::test_marketing_permissions 
+tests/test_phase_11f.py::test_customer_create_with_every_dropdown_persists 
+[gw0] [ 66%] PASSED tests/test_phase_4.py::test_pdfs_download 
+tests/test_phase_4.py::test_collections_report_matches_payments 
+[gw1] [ 67%] PASSED tests/test_phase_11f.py::test_customer_create_with_every_dropdown_persists 
+tests/test_phase_11f.py::test_profile_rejects_unknown_catalogue_id 
+[gw1] [ 68%] PASSED tests/test_phase_11f.py::test_profile_rejects_unknown_catalogue_id 
+tests/test_phase_11f.py::test_project_default_cash_percent_seeded 
+[gw1] [ 68%] PASSED tests/test_phase_11f.py::test_project_default_cash_percent_seeded 
+tests/test_phase_11f.py::test_cancel_booking_flow 
+[gw0] [ 69%] PASSED tests/test_phase_4.py::test_collections_report_matches_payments 
+tests/test_phase_4.py::test_backup_rbac 
+[gw1] [ 70%] PASSED tests/test_phase_11f.py::test_cancel_booking_flow 
 tests/test_phase_2.py::test_documents_upload_download_rbac 
-[gw1] [ 79%] PASSED tests/test_phase_5.py::TestServiceRequests::test_categories_and_create_and_reply 
-tests/test_phase_5.py::TestServiceRequests::test_internal_note_hidden_on_portal 
-[gw0] [ 80%] PASSED tests/test_phase_2.py::test_documents_upload_download_rbac 
+[gw0] [ 71%] PASSED tests/test_phase_4.py::test_backup_rbac 
+tests/test_phase_4.py::test_upload_magic_bytes 
+[gw1] [ 71%] PASSED tests/test_phase_2.py::test_documents_upload_download_rbac 
 tests/test_phase_2.py::test_leads_board_and_crud_and_convert 
-[gw1] [ 81%] PASSED tests/test_phase_5.py::TestServiceRequests::test_internal_note_hidden_on_portal 
-tests/test_phase_5.py::TestErpNotices::test_crud_admin 
-[gw0] [ 81%] PASSED tests/test_phase_2.py::test_leads_board_and_crud_and_convert 
+[gw0] [ 72%] PASSED tests/test_phase_4.py::test_upload_magic_bytes 
+tests/test_phase_5.py::TestPortalAuth::test_login_ok 
+[gw0] [ 73%] PASSED tests/test_phase_5.py::TestPortalAuth::test_login_ok 
+tests/test_phase_5.py::TestPortalAuth::test_login_wrong_password 
+[gw0] [ 74%] PASSED tests/test_phase_5.py::TestPortalAuth::test_login_wrong_password 
+tests/test_phase_5.py::TestPortalAuth::test_erp_token_rejected_on_portal 
+[gw0] [ 75%] PASSED tests/test_phase_5.py::TestPortalAuth::test_erp_token_rejected_on_portal 
+tests/test_phase_5.py::TestPortalAuth::test_portal_token_rejected_on_erp 
+[gw0] [ 75%] PASSED tests/test_phase_5.py::TestPortalAuth::test_portal_token_rejected_on_erp 
+tests/test_phase_5.py::TestErpServiceRequests::test_admin_list_and_counts 
+[gw0] [ 76%] PASSED tests/test_phase_5.py::TestErpServiceRequests::test_admin_list_and_counts 
+tests/test_phase_5.py::TestErpServiceRequests::test_marketing_forbidden 
+[gw0] [ 77%] PASSED tests/test_phase_5.py::TestErpServiceRequests::test_marketing_forbidden 
+tests/test_phase_5.py::TestErpServiceRequests::test_filters_and_detail_and_actions 
+[gw1] [ 78%] PASSED tests/test_phase_2.py::test_leads_board_and_crud_and_convert 
 tests/test_phase_2.py::test_perf_projects_and_blocks 
-[gw0] [ 82%] PASSED tests/test_phase_2.py::test_perf_projects_and_blocks 
+[gw0] [ 78%] PASSED tests/test_phase_5.py::TestErpServiceRequests::test_filters_and_detail_and_actions 
+tests/test_phase_1_5.py::TestHealthHeaders::test_health_shape 
+[gw0] [ 79%] PASSED tests/test_phase_1_5.py::TestHealthHeaders::test_health_shape 
+tests/test_phase_1_5.py::TestHealthHeaders::test_auth_me 
+[gw0] [ 80%] PASSED tests/test_phase_1_5.py::TestHealthHeaders::test_auth_me 
+tests/test_phase_5.py::TestErpNotices::test_crud_admin 
+[gw1] [ 81%] PASSED tests/test_phase_2.py::test_perf_projects_and_blocks 
 tests/test_phase_2.py::test_zzz_cleanup_cancel_bookings 
-[gw0] [ 83%] PASSED tests/test_phase_2.py::test_zzz_cleanup_cancel_bookings 
+[gw1] [ 81%] PASSED tests/test_phase_2.py::test_zzz_cleanup_cancel_bookings 
+tests/test_phase_5.py::TestServiceRequests::test_categories_and_create_and_reply 
+[gw1] [ 82%] PASSED tests/test_phase_5.py::TestServiceRequests::test_categories_and_create_and_reply 
+tests/test_phase_5.py::TestServiceRequests::test_internal_note_hidden_on_portal 
+[gw1] [ 83%] PASSED tests/test_phase_5.py::TestServiceRequests::test_internal_note_hidden_on_portal 
 tests/test_phase_1_5.py::TestIdempotency::test_idempotent_replay 
-[gw1] [ 84%] PASSED tests/test_phase_5.py::TestErpNotices::test_crud_admin 
+[gw0] [ 84%] PASSED tests/test_phase_5.py::TestErpNotices::test_crud_admin 
 tests/test_phase_5.py::TestErpNotices::test_sales_forbidden_post 
-[gw1] [ 84%] PASSED tests/test_phase_5.py::TestErpNotices::test_sales_forbidden_post 
+[gw0] [ 84%] PASSED tests/test_phase_5.py::TestErpNotices::test_sales_forbidden_post 
 tests/test_phase_1_5.py::TestOptimisticConcurrency::test_version_conflict_and_success 
-[gw0] [ 85%] PASSED tests/test_phase_1_5.py::TestIdempotency::test_idempotent_replay 
+[gw1] [ 85%] PASSED tests/test_phase_1_5.py::TestIdempotency::test_idempotent_replay 
 tests/test_phase_1_5.py::TestETag::test_etag_304 
-[gw1] [ 86%] PASSED tests/test_phase_1_5.py::TestOptimisticConcurrency::test_version_conflict_and_success 
+[gw0] [ 86%] PASSED tests/test_phase_1_5.py::TestOptimisticConcurrency::test_version_conflict_and_success 
 tests/test_phase_1_5.py::TestTowerC::test_tower_c_grid 
-[gw0] [ 87%] PASSED tests/test_phase_1_5.py::TestETag::test_etag_304 
+[gw1] [ 87%] PASSED tests/test_phase_1_5.py::TestETag::test_etag_304 
 tests/test_phase_1_5.py::TestCursorPagination::test_cursor 
-[gw0] [ 87%] PASSED tests/test_phase_1_5.py::TestCursorPagination::test_cursor 
+[gw1] [ 87%] PASSED tests/test_phase_1_5.py::TestCursorPagination::test_cursor 
 tests/test_phase_1_5.py::TestImports::test_import_template_preview_confirm 
-[gw1] [ 88%] PASSED tests/test_phase_1_5.py::TestTowerC::test_tower_c_grid 
+[gw0] [ 88%] PASSED tests/test_phase_1_5.py::TestTowerC::test_tower_c_grid 
 tests/test_phase_1_5.py::TestParking::test_parking_list_bulk_patch 
-[gw1] [ 89%] PASSED tests/test_phase_1_5.py::TestParking::test_parking_list_bulk_patch 
+[gw0] [ 89%] PASSED tests/test_phase_1_5.py::TestParking::test_parking_list_bulk_patch 
 tests/test_phase_1_5.py::TestSearchHistory::test_search_and_history 
-[gw0] [ 90%] PASSED tests/test_phase_1_5.py::TestImports::test_import_template_preview_confirm 
+[gw1] [ 90%] PASSED tests/test_phase_1_5.py::TestImports::test_import_template_preview_confirm 
 tests/test_phase_1_5.py::TestMetricsRBAC::test_metrics_admin_ok_employee_forbidden 
-[gw1] [ 90%] PASSED tests/test_phase_1_5.py::TestSearchHistory::test_search_and_history 
+[gw0] [ 90%] PASSED tests/test_phase_1_5.py::TestSearchHistory::test_search_and_history 
 tests/test_phase_1_5.py::TestMFA::test_mfa_enroll_verify_login_disable 
-[gw0] [ 91%] PASSED tests/test_phase_1_5.py::TestMetricsRBAC::test_metrics_admin_ok_employee_forbidden 
+[gw1] [ 91%] PASSED tests/test_phase_1_5.py::TestMetricsRBAC::test_metrics_admin_ok_employee_forbidden 
 tests/test_phase_1_5.py::TestSoftDeleteRestore::test_soft_delete_and_restore 
-[gw0] [ 92%] PASSED tests/test_phase_1_5.py::TestSoftDeleteRestore::test_soft_delete_and_restore 
+[gw1] [ 92%] PASSED tests/test_phase_1_5.py::TestSoftDeleteRestore::test_soft_delete_and_restore 
 tests/test_phase_5.py::TestRefreshRotation::test_refresh_rotate_and_reuse 
-[gw0] [ 93%] PASSED tests/test_phase_5.py::TestRefreshRotation::test_refresh_rotate_and_reuse 
+[gw1] [ 93%] PASSED tests/test_phase_5.py::TestRefreshRotation::test_refresh_rotate_and_reuse 
 tests/test_phase_5.py::TestPortalPDFs::test_pdfs 
-[gw0] [ 93%] PASSED tests/test_phase_5.py::TestPortalPDFs::test_pdfs 
+[gw1] [ 93%] PASSED tests/test_phase_5.py::TestPortalPDFs::test_pdfs 
 tests/test_phase_5.py::TestConstructionAndHiddenPhoto::test_construction_and_hidden 
-[gw1] [ 94%] PASSED tests/test_phase_1_5.py::TestMFA::test_mfa_enroll_verify_login_disable 
+[gw0] [ 94%] PASSED tests/test_phase_1_5.py::TestMFA::test_mfa_enroll_verify_login_disable 
 tests/test_phase_1_5.py::TestSessions::test_list_and_revoke_other 
-[gw0] [ 95%] PASSED tests/test_phase_5.py::TestConstructionAndHiddenPhoto::test_construction_and_hidden 
+[gw1] [ 95%] PASSED tests/test_phase_5.py::TestConstructionAndHiddenPhoto::test_construction_and_hidden 
 tests/test_phase_5.py::TestNotices::test_portal_notices_and_mark_read 
-[gw0] [ 96%] PASSED tests/test_phase_5.py::TestNotices::test_portal_notices_and_mark_read 
+[gw1] [ 96%] PASSED tests/test_phase_5.py::TestNotices::test_portal_notices_and_mark_read 
 tests/test_phase_5.py::TestProfileBank::test_patch_me_and_bank 
-[gw0] [ 96%] PASSED tests/test_phase_5.py::TestProfileBank::test_patch_me_and_bank 
+[gw1] [ 96%] PASSED tests/test_phase_5.py::TestProfileBank::test_patch_me_and_bank 
 tests/test_phase_5.py::TestErpConstructionPhotos::test_upload_valid_and_invalid_and_patch_delete 
-[gw1] [ 97%] PASSED tests/test_phase_1_5.py::TestSessions::test_list_and_revoke_other 
+[gw0] [ 97%] PASSED tests/test_phase_1_5.py::TestSessions::test_list_and_revoke_other 
 tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources 
-[gw1] [ 98%] PASSED tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources 
+[gw0] [ 98%] PASSED tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources 
 tests/test_phase_5.py::TestErpPortalMgmt::test_new_customer_enable_and_temp_password_flow 
-[gw1] [ 99%] PASSED tests/test_phase_5.py::TestErpPortalMgmt::test_new_customer_enable_and_temp_password_flow 
-[gw0] [100%] PASSED tests/test_phase_5.py::TestErpConstructionPhotos::test_upload_valid_and_invalid_and_patch_delete 
+[gw0] [ 99%] PASSED tests/test_phase_5.py::TestErpPortalMgmt::test_new_customer_enable_and_temp_password_flow 
+[gw1] [100%] PASSED tests/test_phase_5.py::TestErpConstructionPhotos::test_upload_valid_and_invalid_and_patch_delete 
 
 =============================== warnings summary ===============================
 tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources
@@ -283,5 +283,5 @@ tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources
     warnings.warn(
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-================== 132 passed, 1 warning in 194.91s (0:03:14) ==================
-================== 132 passed, 1 warning in 194.91s (0:03:14) ==================
+================== 132 passed, 1 warning in 138.46s (0:02:18) ==================
+================== 132 passed, 1 warning in 138.46s (0:02:18) ==================

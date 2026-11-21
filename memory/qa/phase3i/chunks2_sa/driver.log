@@ -1,0 +1,45 @@
+chunk 0 start 17:31:52 b89de99:3fdd37d · /app free 3701 MB
+chunk 0: ================== 41 passed, 2 warnings in 263.91s (0:04:23) ================== 
+chunk 1 start 17:37:00 b89de99:3fdd37d · /app free 3687 MB
+chunk 1: ======================== 13 passed, 2 warnings in 3.14s ======================== ======================== 13 passed, 2 warnings in 2.00s ======================== 
+chunk 2 start 17:38:33 b89de99:3fdd37d · /app free 3608 MB
+chunk 2: ======================= 27 passed, 2 warnings in 46.73s ======================== 
+chunk 3 start 17:40:03 b89de99:3fdd37d · /app free 3694 MB
+chunk 3: ======================= 106 passed, 2 warnings in 28.22s ======================= 
+chunk 4 start 17:41:16 b89de99:3fdd37d · /app free 3704 MB
+chunk 4: ======================== 20 passed, 2 warnings in 2.21s ======================== ============================== 1 skipped in 1.06s ============================== 
+chunk 5 start 17:42:45 b89de99:3fdd37d · /app free 3601 MB
+chunk 5: ======================= 31 passed, 2 warnings in 19.62s ======================== 
+chunk 6 start 17:43:48 b89de99:3fdd37d · /app free 3690 MB
+chunk 6: ================== 103 passed, 4 warnings in 77.50s (0:01:17) ================== 
+chunk 7 start 17:45:49 b89de99:3fdd37d · /app free 3665 MB
+chunk 7: ================== 113 passed, 1 warning in 63.44s (0:01:03) =================== 
+chunk 8 start 17:47:35 b89de99:3fdd37d · /app free 3675 MB
+chunk 8: ================== 28 passed, 2 skipped, 2 warnings in 6.08s =================== 
+chunk 9 start 17:48:26 b89de99:3fdd37d · /app free 3121 MB
+chunk 9: ======================= 88 passed, 2 warnings in 12.66s ======================== 
+chunk 10 start 17:49:24 b89de99:3fdd37d · /app free 3280 MB
+chunk 10: ================== 132 passed, 1 warning in 182.07s (0:03:02) ================== 
+chunk 11 start 17:53:11 b89de99:3fdd37d · /app free 3440 MB
+chunk 11: ================== 60 passed, 2 warnings in 73.26s (0:01:13) =================== 
+chunk 12 start 17:55:08 b89de99:3fdd37d · /app free 3675 MB
+chunk 12: ======================= 50 passed, 4 warnings in 26.47s ======================== ======================== 5 passed in 143.90s (0:02:23) ========================= =================== 3 passed, 1 warning in 72.62s (0:01:12) ==================== 
+chunk 13 start 18:01:18 b89de99:3fdd37d · /app free 2764 MB
+chunk 13: ============================= 34 passed in 12.19s ============================== ============================== 1 passed in 3.55s =============================== 
+chunk 14 start 18:03:00 b89de99:3fdd37d · /app free 3624 MB
+chunk 14: ======================= 44 passed, 12 warnings in 10.22s ======================= 
+chunk 15 start 18:03:55 b89de99:3fdd37d · /app free 3711 MB
+chunk 15: ======================== 14 passed, 2 warnings in 7.67s ======================== ============================== 3 passed in 2.03s =============================== 
+chunk 16 start 18:05:33 b89de99:3fdd37d · /app free 3161 MB
+chunk 16: ============================= 26 passed in 10.67s ============================== 
+chunk 17 start 18:06:28 b89de99:3fdd37d · /app free 3516 MB
+chunk 17: ======================== 11 passed, 1 warning in 6.20s ========================= ======================== 2 passed, 2 warnings in 1.12s ========================= ========================= 4 passed, 1 warning in 2.00s ========================= ============================== 1 passed in 56.58s ============================== 
+chunk 18 start 18:10:22 b89de99:3fdd37d · /app free 3342 MB
+chunk 18: ======================== 42 passed, 2 warnings in 4.42s ======================== 
+chunk 19 start 18:11:11 b89de99:3fdd37d · /app free 3602 MB
+chunk 19: ============ 24 passed, 3 skipped, 2 warnings in 172.55s (0:02:52) ============= 
+chunk 20 start 18:14:48 b89de99:3fdd37d · /app free 3466 MB
+chunk 20: ======================== 17 passed, 5 warnings in 5.09s ======================== 
+chunk 21 start 18:15:37 b89de99:3fdd37d · /app free 3598 MB
+chunk 21: ============================== 4 passed in 1.12s =============================== 
+ALL CHUNKS DONE 18:16:23

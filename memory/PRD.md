@@ -887,3 +887,14 @@ See `/app/memory/prd_phase11c.md`. Tested: `/app/test_reports/iteration_13.json`
 - Round 3 (2026-11-20, final code): 3 consecutive 50-report runs (no Redis ×2, Redis ×1) all 50/50, slowest 229 / 223 / 229 ms (every report ≤ 240 ms); Outstanding-v2 cached 18.7 ms; writes p50 70 / 203 / 469 (3G 111 / 259 / 526); equivalence 411 × 3 DBs only the declared Cancellations flat label (money/count 0). Fixes: read models ignore message/reminder/document noise (two-server freshness test), Redis write off the request path + only results < 256 KB shared, ageing reads in parallel, register gzip level 1, hold-expiry sweep under the leader lease + idempotent release/warn, leader self-fencing + takeover grace (test_phase3i_leader_fence), job runs record owner. Jobs at 1,500 bookings with the 50 % cap: memory/qa/phase3i/job_windows.md. Still above target: Home month first-after-save 221 ms, Bills raised 248 ms (≤ 200).
 
 
+
+## Phase 3J — v2 money model, P5 mode wording, three totals (2026-11-21) — DONE on b89de99 (pending root's independent tester + deploy check)
+- v2 price model: total before GST = flat after discount + parking + maintenance + other costs, split into P5 mode (may be ₹0) and Account (> ₹0). Account GST is 1% up to ₹45 L, otherwise 5%, editable. Parking, maintenance and other-cost GST are opt-in. Old-model bookings stay read-only and are labelled "old model".
+- REQ-441: "P5 mode" everywhere a user reads (UI, backend text, PDFs, CSV/Excel, messages), guarded by `test_p5_wording.py` and `test_p5_rendered.py`.
+- REQ-440: Total deal value / Total agreement value / Total P5 mode on the booking page, list, Customer 360, Bills raised, 5 booking-level reports, Bills vs Collection, CSV and Home.
+- REQ-417: demo, medium and volume rebuilt on v2; old-model copies kept for equivalence.
+- Every sorted report ends with a row-identity tie-breaker, so the same data always returns the same rows.
+- REQ-111 freshness fix: the booking's money rows are read at commit (one batched read per request). The snapshot lane coalesces and runs 4 wide. Journey shows `snapshot_pending` instead of a late read. `snapshot_timing` diagnostics on audit rows.
+- Gates: suites replica set 1,971 passed / 0 failed, standalone 1,967 passed / 0 failed. Preview gates exit 0.
+- Speed: create booking p95 236–245 ms (≤ 259). Stage complete 14.6–14.9 ms per booking (≤ 15 + 60 ms). Reports 50/50, booking register 225 ms. Home ≤ 200 ms.
+- Report: memory/qa/phase3j/report.md. Next: stage-complete per-demand batching, create booking ≤ 230 Plan (`bk_dues`), REQ-111 bulk-letter tail.

@@ -1,4 +1,4 @@
-COMMIT f613e14:0c302e3 files: tests/test_home_bundle.py tests/test_home_layout.py tests/test_import_hygiene.py tests/test_index_audit.py tests/test_index_key_recognition.py tests/test_index_snapshot.py tests/test_kkt_erp.py
+COMMIT b89de99:3fdd37d files: tests/test_home_bundle.py tests/test_home_layout.py tests/test_import_hygiene.py tests/test_index_audit.py tests/test_index_key_recognition.py tests/test_index_snapshot.py tests/test_kkt_erp.py
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
@@ -63,8 +63,8 @@ tests/test_index_audit.py::test_query_uses_index[demands by booking]
 [gw0] [ 23%] PASSED tests/test_index_audit.py::test_query_uses_index[demands by booking] 
 tests/test_index_audit.py::test_query_uses_index[demands by customer] 
 [gw1] [ 24%] PASSED tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[admin@kkt.in-None] 
-tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[accounts@kkt.in-expected1] 
 [gw0] [ 25%] PASSED tests/test_index_audit.py::test_query_uses_index[demands by customer] 
+tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[accounts@kkt.in-expected1] 
 tests/test_index_audit.py::test_query_uses_index[leads list] 
 [gw0] [ 26%] PASSED tests/test_index_audit.py::test_query_uses_index[leads list] 
 tests/test_index_audit.py::test_query_uses_index[leads by phone] 
@@ -78,9 +78,9 @@ tests/test_index_audit.py::test_query_uses_index[flats by project status]
 tests/test_index_audit.py::test_query_uses_index[flats search] 
 [gw0] [ 31%] PASSED tests/test_index_audit.py::test_query_uses_index[flats search] 
 tests/test_index_audit.py::test_query_uses_index[visits calendar] 
-[gw0] [ 32%] PASSED tests/test_index_audit.py::test_query_uses_index[visits calendar] 
+[gw1] [ 32%] PASSED tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[accounts@kkt.in-expected1] 
+[gw0] [ 33%] PASSED tests/test_index_audit.py::test_query_uses_index[visits calendar] 
 tests/test_index_audit.py::test_query_uses_index[visits capacity] 
-[gw1] [ 33%] PASSED tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[accounts@kkt.in-expected1] 
 tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[sales@kkt.in-expected2] 
 [gw0] [ 33%] PASSED tests/test_index_audit.py::test_query_uses_index[visits capacity] 
 tests/test_index_audit.py::test_query_uses_index[visits by lead] 
@@ -105,8 +105,8 @@ tests/test_index_audit.py::test_query_uses_index[communications by customer]
 [gw0] [ 43%] PASSED tests/test_index_audit.py::test_query_uses_index[communications by customer] 
 tests/test_index_audit.py::test_query_uses_index[documents by entity] 
 [gw0] [ 44%] PASSED tests/test_index_audit.py::test_query_uses_index[documents by entity] 
-[gw1] [ 45%] PASSED tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[sales@kkt.in-expected2] 
 tests/test_index_audit.py::test_query_uses_index[brochure stats] 
+[gw1] [ 45%] PASSED tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[sales@kkt.in-expected2] 
 tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[siteengineer@kkt.in-expected3] 
 [gw0] [ 46%] PASSED tests/test_index_audit.py::test_query_uses_index[brochure stats] 
 tests/test_index_audit.py::test_query_uses_index[project summaries] 
@@ -196,10 +196,10 @@ tests/test_kkt_erp.py::TestUsersRoles::test_delete_system_role
 tests/test_kkt_erp.py::TestUsersRoles::test_permissions_groups 
 [gw1] [ 86%] PASSED tests/test_kkt_erp.py::TestUsersRoles::test_permissions_groups 
 tests/test_home_layout.py::test_default_then_save_then_isolation_then_reset 
-[gw0] [ 87%] PASSED tests/test_import_hygiene.py::test_scripts_compile 
-tests/test_import_hygiene.py::test_services_and_core_never_import_routers 
-[gw1] [ 88%] PASSED tests/test_home_layout.py::test_default_then_save_then_isolation_then_reset 
+[gw1] [ 87%] PASSED tests/test_home_layout.py::test_default_then_save_then_isolation_then_reset 
 tests/test_home_layout.py::test_schema_validation_and_permission_filter 
+[gw0] [ 88%] PASSED tests/test_import_hygiene.py::test_scripts_compile 
+tests/test_import_hygiene.py::test_services_and_core_never_import_routers 
 [gw1] [ 89%] PASSED tests/test_home_layout.py::test_schema_validation_and_permission_filter 
 tests/test_kkt_erp.py::TestFlatType::test_create_flat_type_auto_area 
 [gw1] [ 90%] PASSED tests/test_kkt_erp.py::TestFlatType::test_create_flat_type_auto_area 
@@ -208,20 +208,20 @@ tests/test_kkt_erp.py::TestFlatType::test_create_flat_type_invalid_hierarchy
 tests/test_kkt_erp.py::TestMasterDeactivate::test_deactivate_room_type_in_use 
 [gw1] [ 92%] PASSED tests/test_kkt_erp.py::TestMasterDeactivate::test_deactivate_room_type_in_use 
 tests/test_kkt_erp.py::TestMasterDeactivate::test_deactivate_unused_room_type 
-[gw0] [ 93%] PASSED tests/test_import_hygiene.py::test_services_and_core_never_import_routers 
-tests/test_import_hygiene.py::test_no_import_cycles_including_function_level_among_app_layers 
-[gw1] [ 94%] PASSED tests/test_kkt_erp.py::TestMasterDeactivate::test_deactivate_unused_room_type 
+[gw1] [ 93%] PASSED tests/test_kkt_erp.py::TestMasterDeactivate::test_deactivate_unused_room_type 
 tests/test_index_key_recognition.py::test_existing_index_recognised_by_key 
+[gw0] [ 94%] PASSED tests/test_import_hygiene.py::test_services_and_core_never_import_routers 
+tests/test_import_hygiene.py::test_no_import_cycles_including_function_level_among_app_layers 
 [gw1] [ 95%] PASSED tests/test_index_key_recognition.py::test_existing_index_recognised_by_key 
 tests/test_index_snapshot.py::test_index_set_matches_snapshot 
 [gw0] [ 96%] PASSED tests/test_import_hygiene.py::test_no_import_cycles_including_function_level_among_app_layers 
 tests/test_import_hygiene.py::test_server_imports_cleanly 
 [gw1] [ 97%] PASSED tests/test_index_snapshot.py::test_index_set_matches_snapshot 
-tests/test_kkt_erp.py::TestSettings::test_bank_account_masked 
-[gw1] [ 98%] PASSED tests/test_kkt_erp.py::TestSettings::test_bank_account_masked 
-[gw0] [ 99%] PASSED tests/test_import_hygiene.py::test_server_imports_cleanly 
 tests/test_kkt_erp.py::TestLockout::test_lockout_new_user 
-[gw0] [100%] PASSED tests/test_kkt_erp.py::TestLockout::test_lockout_new_user 
+[gw0] [ 98%] PASSED tests/test_import_hygiene.py::test_server_imports_cleanly 
+tests/test_kkt_erp.py::TestSettings::test_bank_account_masked 
+[gw0] [ 99%] PASSED tests/test_kkt_erp.py::TestSettings::test_bank_account_masked 
+[gw1] [100%] PASSED tests/test_kkt_erp.py::TestLockout::test_lockout_new_user 
 
 =============================== warnings summary ===============================
 tests/test_kkt_erp.py::TestBlock::test_create_block_and_generation
@@ -234,5 +234,5 @@ tests/test_kkt_erp.py::TestFlatType::test_create_flat_type_auto_area
     fixturefunc = resolve_fixture_function(fixturedef, request)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================= 106 passed, 2 warnings in 29.80s =======================
-======================= 106 passed, 2 warnings in 29.80s =======================
+======================= 106 passed, 2 warnings in 28.76s =======================
+======================= 106 passed, 2 warnings in 28.76s =======================

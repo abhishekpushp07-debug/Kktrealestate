@@ -1,4 +1,4 @@
-COMMIT f613e14:0c302e3 files: tests/test_ledger_example.py tests/test_ledger_terminology.py tests/test_locality_pincodes.py tests/test_master_links_resolve.py tests/test_memory_scale.py tests/test_no_dynamic_exec.py tests/test_no_hardcoded_credentials.py
+COMMIT b89de99:3fdd37d files: tests/test_ledger_example.py tests/test_ledger_terminology.py tests/test_locality_pincodes.py tests/test_master_links_resolve.py tests/test_memory_scale.py tests/test_no_dynamic_exec.py tests/test_no_hardcoded_credentials.py
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
@@ -10,8 +10,8 @@ created: 2/2 workers
 
 scheduling tests via LoadScopeScheduling
 
-tests/test_ledger_terminology.py::test_frontend_tiles_do_not_say_net_balance 
 tests/test_master_links_resolve.py::test_master_page_has_no_fallback_config 
+tests/test_ledger_terminology.py::test_frontend_tiles_do_not_say_net_balance 
 [gw1] [  5%] PASSED tests/test_master_links_resolve.py::test_master_page_has_no_fallback_config 
 tests/test_master_links_resolve.py::test_every_config_kind_is_a_backend_master_and_unique 
 [gw1] [ 10%] PASSED tests/test_master_links_resolve.py::test_every_config_kind_is_a_backend_master_and_unique 
@@ -58,7 +58,7 @@ tests/test_ledger_terminology.py::test_two_sided_sign_convention[50-50-settled-0
     import multipart
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 20 passed, 2 warnings in 2.24s ========================
+======================== 20 passed, 2 warnings in 2.21s ========================
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
@@ -73,5 +73,5 @@ scheduling tests via LoadScopeScheduling
 tests/test_memory_scale.py::test_idle_rss_on_kkt_scale_under_limit 
 [gw0] [100%] SKIPPED tests/test_memory_scale.py::test_idle_rss_on_kkt_scale_under_limit 
 
-============================== 1 skipped in 1.10s ==============================
-============================== 1 skipped in 1.10s ==============================
+============================== 1 skipped in 1.06s ==============================
+============================== 1 skipped in 1.06s ==============================

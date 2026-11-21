@@ -1,4 +1,4 @@
-COMMIT f613e14:0c302e3 files: tests/test_phase_ps_pricing.py tests/test_phase_q.py tests/test_phase_s1_templates.py tests/test_phase_s2_api.py tests/test_phase_s2_wording.py tests/test_phase_s3_allocation.py tests/test_phase_y.py
+COMMIT b89de99:3fdd37d files: tests/test_phase_ps_pricing.py tests/test_phase_q.py tests/test_phase_s1_templates.py tests/test_phase_s2_api.py tests/test_phase_s2_wording.py tests/test_phase_s3_allocation.py tests/test_phase_y.py
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
@@ -66,14 +66,14 @@ tests/test_phase_s1_templates.py::test_payment_allocation_flag_and_agreement_sig
 tests/test_phase_ps_pricing.py::test_floor_and_structure_edits_never_delete_a_booked_flat 
 [gw1] [ 61%] PASSED tests/test_phase_s1_templates.py::test_payment_allocation_flag_and_agreement_signed 
 tests/test_phase_s2_api.py::TestAgreementSigned::test_mark_whatsapp_then_restore 
-[gw0] [ 63%] PASSED tests/test_phase_ps_pricing.py::test_floor_and_structure_edits_never_delete_a_booked_flat 
-tests/test_phase_ps_pricing.py::test_one_parking_slot_cannot_be_allotted_twice 
-[gw1] [ 65%] PASSED tests/test_phase_s2_api.py::TestAgreementSigned::test_mark_whatsapp_then_restore 
+[gw1] [ 63%] PASSED tests/test_phase_s2_api.py::TestAgreementSigned::test_mark_whatsapp_then_restore 
 tests/test_phase_s2_api.py::TestAgreementSigned::test_invalid_mode_422 
-[gw1] [ 68%] PASSED tests/test_phase_s2_api.py::TestAgreementSigned::test_invalid_mode_422 
+[gw1] [ 65%] PASSED tests/test_phase_s2_api.py::TestAgreementSigned::test_invalid_mode_422 
 tests/test_phase_s2_api.py::TestAgreementSigned::test_unknown_booking_404 
-[gw1] [ 70%] PASSED tests/test_phase_s2_api.py::TestAgreementSigned::test_unknown_booking_404 
+[gw1] [ 68%] PASSED tests/test_phase_s2_api.py::TestAgreementSigned::test_unknown_booking_404 
 tests/test_phase_s2_wording.py::test_user_facing_wording_is_clean 
+[gw0] [ 70%] PASSED tests/test_phase_ps_pricing.py::test_floor_and_structure_edits_never_delete_a_booked_flat 
+tests/test_phase_ps_pricing.py::test_one_parking_slot_cannot_be_allotted_twice 
 [gw1] [ 72%] PASSED tests/test_phase_s2_wording.py::test_user_facing_wording_is_clean 
 tests/test_phase_s2_wording.py::test_sidebar_has_nine_primary_areas 
 [gw1] [ 75%] PASSED tests/test_phase_s2_wording.py::test_sidebar_has_nine_primary_areas 
@@ -97,17 +97,8 @@ tests/test_phase_s3_allocation.py::test_auto_allocation_rejects_bad_flag
 [gw1] [ 95%] PASSED tests/test_phase_s3_allocation.py::test_auto_allocation_rejects_bad_flag 
 tests/test_phase_s3_allocation.py::test_get_payment_includes_allocations_and_partial_detail 
 [gw0] [ 97%] PASSED tests/test_phase_y.py::test_wizard_co_applicants_linked_on_letter_and_idempotent 
-[gw1] [100%] FAILED tests/test_phase_s3_allocation.py::test_get_payment_includes_allocations_and_partial_detail 
+[gw1] [100%] PASSED tests/test_phase_s3_allocation.py::test_get_payment_includes_allocations_and_partial_detail 
 
-=================================== FAILURES ===================================
-[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
-E   AssertionError: assert 'P5 mode part...1,83,750 open' == 'Cash part pa...1,83,750 open'
-      
-      - Cash part paid · Account ₹1,83,750 open
-      ? ^^^^
-      + P5 mode part paid · Account ₹1,83,750 open
-      ? ^^^^^^^
-/app/backend/tests/test_phase_s3_allocation.py:254: AssertionError: assert 'P5 mode part...1,83,750 open' == 'Cash part pa...1,83,750 open'
 =============================== warnings summary ===============================
 tests/test_phase_q.py::test_pick_channel_consent_and_contact
 tests/test_phase_ps_pricing.py::test_legacy_patch_accepts_pricing_fields
@@ -119,7 +110,5 @@ tests/test_phase_q.py: 10 warnings
     self.replace_contents(ContentStream(new_content_array, self.pdf))
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-=========================== short test summary info ============================
-FAILED tests/test_phase_s3_allocation.py::test_get_payment_includes_allocations_and_partial_detail
-================== 1 failed, 43 passed, 12 warnings in 11.42s ==================
-================== 1 failed, 43 passed, 12 warnings in 11.42s ==================
+======================= 44 passed, 12 warnings in 11.25s =======================
+======================= 44 passed, 12 warnings in 11.25s =======================

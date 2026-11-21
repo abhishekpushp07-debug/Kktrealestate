@@ -42,7 +42,7 @@ The owner is an Indian builder (KKT Constructions, Patna). Repeated verdicts acr
 |---|---|
 | Production domain | `https://billpe.com` (CORS allow-list in `backend/.env`; demo logins return `401 DEMO_LOGIN_DISABLED` on that host). **Nothing has been load-tested or reseeded on production.** |
 | Preview | `https://flat-ledger-11--18pq6xp9.preview.emergentagent.com` (frontend `.env` `REACT_APP_BACKEND_URL`), preview DB per `backend/.env` `DB_NAME`. |
-| HEAD | `a659a53` — "tests: mark pagination lossless walkers load_sensitive". Previous milestones: `cbc9806` (CR-4 close), `bf12a24` (index-collision fix), `617c3b4` (deploy check), `a31c346` (S3 follow-ups). 272 commits. |
+| HEAD | `b89de99` (Phase 3J close: v2 money model, P5 mode wording, three totals, REQ-111 commit-time money rows). Suites b89de99: replica set 1,971 passed / 0 failed, standalone 1,967 / 0. Report `memory/qa/phase3j/report.md`. Earlier: `a659a53` — "tests: mark pagination lossless walkers load_sensitive". |
 | `/api/health` | `{"status":"ok","db":"ok","build":"a659a53","version":"11.0.0","transaction_mode":"ordered-writes+compensation"}` — `build` = git short sha (env `BUILD_SHA` → `git rev-parse` → `unknown`). |
 | Tests | ~98 test files, 718 collected. **Phase 1 close (2026-11-14): 3 consecutive `python -m pytest -n 2` runs, 712 passed / 6 skipped / 0 failed each** (`memory/qa/phase1/pytest_final_run{1,2,3}.log`). Every earlier flake was fixed at the root (`memory/qa/phase1/step8_fixes.md`): report/payment-total caches now invalidate on money events, trends serve from source while a flush is pending, a reseed is no longer cancelled by the 60 s timeout, `load_sensitive` covers two-read tie-outs, and booking tests claim flats across workers. The suite runs against a snapshot DB `kkt_test` (conftest), never the preview DB. Conftest refuses to snapshot mid-rebuild. |
 | Deployment agent | PASS at `3a2eef8` (CR-4) and `617c3b4`; not re-run after `cbc9806`/`a659a53` (changes since: frontend null-safety in 3 pages, one test marker). |
@@ -75,6 +75,8 @@ The owner is an Indian builder (KKT Constructions, Patna). Repeated verdicts acr
 ---
 
 ## 3. Domain model & canonical rules
+
+- **3J v2 money model (owner, 2026-11-21):** total before GST = flat after discount + parking + maintenance + other costs, split into P5 mode (may be ₹0) and Account (> ₹0). Account GST is 1% up to ₹45 L, otherwise 5%, editable. Parking, maintenance and other-cost GST are opt-in (normally 18%, 0–28%). Agreement value = Account + enabled GST. Deal value = P5 mode + agreement value. Engine: `services/price_model.py`, `services/price_booking.py` (`pricing.model = "3j-v2"`). Old-model bookings are read-only and mapped by `three_totals()`. Users read "P5 mode", never "cash"; internal `cash_*` field names stay.
 
 **Flat pricing (PS phases):** one area field `saleable_sqft` (legacy `super_builtup_sqft` DB-only alias); `pricing_mode` = `rate` (`rate_per_sqft × saleable` [+ floor rise if project enables] with project rounding) or `lump_sum`; `pricing_status` = `ready | pending | review` (review = type changed on a priced flat → explicit Keep values / Apply type defaults); `maintenance {method per_sqft_months|fixed|none, rate, months, fixed_amount}`; parking slots attach 0–N per flat with own price (`parking_slots.flat_id`, status `Attached`). Real `status` ∈ Available/Hold/Blocked/Booked/Sold/Not for sale; `display_state` (Show as Available/Sold/Hold/Hidden) for the masking layer. Project Pricing Setup: default agreement GST %, enabled charge heads with overrides, maintenance defaults, floor-rise toggle, rounding.
 
@@ -124,6 +126,8 @@ Independent tester reports: `/app/test_reports/iteration_*.json` (latest 29). Ro
 ---
 
 ## 5. Locked owner decisions (do not reopen without the owner)
+
+- **3J:** v2 money rules above; REQ-440 three totals on every booking-level surface and export; REQ-441 no "cash" in any user-read output; stage complete budget ≤ 15 ms per booking + 60 ms fixed (root, 3J); booking register ≤ 300 ms first open; create booking p95 ≤ 259 ms.
 
 1. ERP only; website + portal archived; company = KKT Constructions, receipts `KKT/FY/NNNNN`, bookings `BK-FY-NNNN`.
 2. Masters hub = exactly 13 company-level masters; everything else under Admin → Advanced.

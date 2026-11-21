@@ -1,0 +1,62 @@
+(trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "/root/.venv/lib/python3.11/site-packages/passlib/handlers/bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+index audit_logs.id skipped: An existing index has the same name as the requested index. When index names are not specified, they are auto generated 
+[startup] indexes ensured in 0.40s
+UoW mode: ordered-writes+compensation
+KKT backend serving after 0.42s (uow=ordered-writes+compensation); background startup tasks running
+Object storage initialized
+[startup] system_roles ok in 0.21s
+{"request_id": "cc52eace04b347ff", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 2.6, "user_id": null}
+[startup] owner_bootstrap ok in 0.20s
+{"request_id": "5797cd8c6f524355", "method": "POST", "path": "/api/auth/login", "status": 200, "duration_ms": 366.2, "user_id": null}
+[startup] seed_phase7 ok in 0.00s
+{"request_id": "fde46e66f6bd46fb", "method": "POST", "path": "/api/admin/hard-purge", "status": 200, "duration_ms": 390.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+[phase7] integrity: ok=True bookings=79 counts={}
+[startup] integrity_report ok in 0.41s
+[startup] inventory_masters ok in 0.02s
+[startup] seed_s1_templates ok in 0.00s
+[startup] migrate_s1_templates ok in 0.00s
+{"request_id": "6b52a2dff33142de", "method": "POST", "path": "/api/auth/login", "status": 200, "duration_ms": 383.5, "user_id": null}
+[startup] pricing_ps ok in 0.04s
+{"request_id": "b3bec690f86f4469", "method": "GET", "path": "/api/bookings", "status": 200, "duration_ms": 163.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+[startup] schema_validators ok in 0.03s
+[startup] price_paise_backfill ok in 0.02s
+home widget pipeline
+Traceback (most recent call last):
+  File "/app/backend/routers/home_defs.py", line 826, in guarded
+    return {"ok": True, "data": await fn(*a)}
+                                ^^^^^^^^^^^^
+  File "/app/backend/routers/home_defs.py", line 718, in pipeline
+    "three_totals": await _three(user, f, t, pid),
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/routers/home_defs.py", line 66, in _three
+    from reports_v3.three import _PROJ, KEYS, _of
+ImportError: cannot import name '_PROJ' from 'reports_v3.three' (/app/backend/reports_v3/three.py)
+[startup] money_snapshots ok in 0.00s
+{"request_id": "ba92c7da09a2436a", "method": "GET", "path": "/api/home/bundle", "status": 200, "duration_ms": 539.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796", "slow": true}
+{"request_id": "acdd69de1f7741a4", "method": "GET", "path": "/api/reports/demand-vs-collection", "status": 200, "duration_ms": 41.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/demand-vs-collection "HTTP/1.1 200 OK"
+{"request_id": "a5a8f9a699a34c9e", "method": "GET", "path": "/api/reports/v3/customer-status", "status": 200, "duration_ms": 54.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/customer-status?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "c5089b1412dc43d3", "method": "GET", "path": "/api/reports/v3/customer-statement", "status": 200, "duration_ms": 9.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/customer-statement?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "8c2c33b042fe424f", "method": "GET", "path": "/api/reports/v3/customer-ageing", "status": 200, "duration_ms": 7.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/customer-ageing?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "d9ccfa0320f74df2", "method": "GET", "path": "/api/reports/v3/advance-holders", "status": 200, "duration_ms": 5.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/advance-holders?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "948cd56b0f164ab4", "method": "GET", "path": "/api/reports/v3/call-list", "status": 200, "duration_ms": 9.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/call-list?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "00f4d5979dd64e2d", "method": "GET", "path": "/api/reports/v3/kyc-pending", "status": 200, "duration_ms": 11.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/kyc-pending?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "395063db099b4968", "method": "GET", "path": "/api/reports/v3/payment-behaviour", "status": 200, "duration_ms": 26.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/payment-behaviour?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "875d610e75054d21", "method": "GET", "path": "/api/reports/v3/customer-directory", "status": 200, "duration_ms": 19.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/customer-directory?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "bdd4c0ee96c1486c", "method": "GET", "path": "/api/reports/v3/cancelled-customers", "status": 200, "duration_ms": 25.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/cancelled-customers?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "6469a69651a642d0", "method": "GET", "path": "/api/reports/v3/collections", "status": 200, "duration_ms": 108.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/collections?page_size=50 "HTTP/1.1 200 OK"

@@ -391,3 +391,5 @@ child process started successfully, parent exiting
 2026-11-21T06:57:02 start r_engagement_redis · df=79G · f9f77cd
 2026-11-21T06:58:04 done r_engagement_redis · df=79G · f9f77cd
 2026-11-21T06:58:13 === GATES 3IR DONE · df=80G · f9f77cd
+2026-11-21T15:09:06 collected_rs: 1066 ids
+2026-11-21T18:17:07 collected_rs: 1066 ids

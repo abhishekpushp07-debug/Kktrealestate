@@ -1,4 +1,4 @@
-COMMIT f613e14:0c302e3 files: tests/test_phase_d_perf.py tests/test_phase_i_reports.py tests/test_phase_j4_files.py tests/test_phase_j_exports.py tests/test_phase_k_ops.py tests/test_phase_k_p0.py tests/test_phase_k_p1.py
+COMMIT b89de99:3fdd37d files: tests/test_phase_d_perf.py tests/test_phase_i_reports.py tests/test_phase_j4_files.py tests/test_phase_j_exports.py tests/test_phase_k_ops.py tests/test_phase_k_p0.py tests/test_phase_k_p1.py
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
@@ -16,53 +16,53 @@ tests/test_phase_i_reports.py::test_registry_lists_every_phase_i_report_with_pur
 tests/test_phase_k_p1.py::test_health_fast_and_ops_shows_shed 
 [gw0] [  4%] PASSED tests/test_phase_i_reports.py::test_registry_lists_every_phase_i_report_with_purpose 
 tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[collections-v2] 
-[gw0] [  6%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[collections-v2] 
-tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[outstanding-v2] 
-[gw1] [  8%] PASSED tests/test_phase_k_p1.py::test_health_fast_and_ops_shows_shed 
+[gw1] [  6%] PASSED tests/test_phase_k_p1.py::test_health_fast_and_ops_shows_shed 
 tests/test_phase_k_p1.py::test_query_timeout_envelope 
-[gw0] [ 10%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[outstanding-v2] 
-tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[cash-vs-account] 
-[gw1] [ 12%] PASSED tests/test_phase_k_p1.py::test_query_timeout_envelope 
+[gw0] [  8%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[collections-v2] 
+tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[outstanding-v2] 
+[gw1] [ 10%] PASSED tests/test_phase_k_p1.py::test_query_timeout_envelope 
 tests/test_phase_k_p1.py::test_budgets_wired_into_search_and_reports 
-[gw0] [ 14%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[cash-vs-account] 
-tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[receivables-forecast] 
-[gw1] [ 16%] PASSED tests/test_phase_k_p1.py::test_budgets_wired_into_search_and_reports 
+[gw0] [ 12%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[outstanding-v2] 
+tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[cash-vs-account] 
+[gw1] [ 14%] PASSED tests/test_phase_k_p1.py::test_budgets_wired_into_search_and_reports 
 tests/test_phase_k_p1.py::test_transient_db_errors_map_to_retryable_envelopes 
-[gw0] [ 18%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[receivables-forecast] 
-tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[other-charges] 
-[gw1] [ 20%] PASSED tests/test_phase_k_p1.py::test_transient_db_errors_map_to_retryable_envelopes 
+[gw0] [ 16%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[cash-vs-account] 
+tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[receivables-forecast] 
+[gw1] [ 18%] PASSED tests/test_phase_k_p1.py::test_transient_db_errors_map_to_retryable_envelopes 
 tests/test_phase_k_p1.py::test_frontend_retries_idempotent_get_once_on_503 
-[gw0] [ 22%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[other-charges] 
-tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[roznamcha-summary] 
-[gw1] [ 24%] PASSED tests/test_phase_k_p1.py::test_frontend_retries_idempotent_get_once_on_503 
+[gw0] [ 20%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[receivables-forecast] 
+tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[other-charges] 
+[gw1] [ 22%] PASSED tests/test_phase_k_p1.py::test_frontend_retries_idempotent_get_once_on_503 
 tests/test_phase_k_p1.py::test_r1_cannot_change_own_roles_or_reset_own_password 
-[gw0] [ 26%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[roznamcha-summary] 
-tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[site-visits] 
-[gw1] [ 28%] PASSED tests/test_phase_k_p1.py::test_r1_cannot_change_own_roles_or_reset_own_password 
+[gw0] [ 24%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[other-charges] 
+tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[roznamcha-summary] 
+[gw1] [ 26%] PASSED tests/test_phase_k_p1.py::test_r1_cannot_change_own_roles_or_reset_own_password 
 tests/test_phase_k_p1.py::test_r2_r3_r4_escalation_blocked 
-[gw0] [ 30%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[site-visits] 
-tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[sales-team] 
-[gw1] [ 32%] PASSED tests/test_phase_k_p1.py::test_r2_r3_r4_escalation_blocked 
+[gw0] [ 28%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[roznamcha-summary] 
+tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[site-visits] 
+[gw1] [ 30%] PASSED tests/test_phase_k_p1.py::test_r2_r3_r4_escalation_blocked 
 tests/test_phase_k_p1.py::test_unknown_vs_known_identifier_same_response_and_timing 
-[gw0] [ 34%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[sales-team] 
-tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[construction-vs-plan] 
-[gw1] [ 36%] PASSED tests/test_phase_k_p1.py::test_unknown_vs_known_identifier_same_response_and_timing 
+[gw0] [ 32%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[site-visits] 
+tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[sales-team] 
+[gw1] [ 34%] PASSED tests/test_phase_k_p1.py::test_unknown_vs_known_identifier_same_response_and_timing 
 tests/test_phase_k_p1.py::test_pair_lockout_from_login_events 
-[gw0] [ 38%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[construction-vs-plan] 
-tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[data-quality] 
-[gw1] [ 40%] PASSED tests/test_phase_k_p1.py::test_pair_lockout_from_login_events 
+[gw0] [ 36%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[sales-team] 
+tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[construction-vs-plan] 
+[gw1] [ 38%] PASSED tests/test_phase_k_p1.py::test_pair_lockout_from_login_events 
 tests/test_phase_k_p1.py::test_refresh_reuse_and_sessions_exist 
-[gw0] [ 42%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[data-quality] 
-tests/test_phase_i_reports.py::test_unknown_param_rejected_and_group_invariant 
-[gw1] [ 44%] PASSED tests/test_phase_k_p1.py::test_refresh_reuse_and_sessions_exist 
+[gw0] [ 40%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[construction-vs-plan] 
+tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[data-quality] 
+[gw1] [ 42%] PASSED tests/test_phase_k_p1.py::test_refresh_reuse_and_sessions_exist 
 tests/test_phase_k_p0.py::test_poisoned_booking_does_not_stop_dues_run 
+[gw0] [ 44%] PASSED tests/test_phase_i_reports.py::test_report_json_csv_pdf_and_etag[data-quality] 
+tests/test_phase_i_reports.py::test_unknown_param_rejected_and_group_invariant 
 [gw0] [ 46%] PASSED tests/test_phase_i_reports.py::test_unknown_param_rejected_and_group_invariant 
 tests/test_phase_i_reports.py::test_registry_has_no_unregistered_codes 
 [gw0] [ 48%] PASSED tests/test_phase_i_reports.py::test_registry_has_no_unregistered_codes 
 tests/test_phase_i_reports.py::test_demands_honour_block_id_and_planned_date_roundtrip 
 [gw0] [ 50%] PASSED tests/test_phase_i_reports.py::test_demands_honour_block_id_and_planned_date_roundtrip 
 tests/test_phase_i_reports.py::test_collections_date_basis_and_csv_shape 
-[gw0] [ 52%] FAILED tests/test_phase_i_reports.py::test_collections_date_basis_and_csv_shape 
+[gw0] [ 52%] PASSED tests/test_phase_i_reports.py::test_collections_date_basis_and_csv_shape 
 tests/test_phase_i_reports.py::test_outstanding_three_balances_law 
 [gw0] [ 54%] PASSED tests/test_phase_i_reports.py::test_outstanding_three_balances_law 
 tests/test_phase_i_reports.py::test_manual_bill_counts_in_outstanding_and_ageing 
@@ -111,10 +111,6 @@ tests/test_phase_k_p0.py::test_idempotency_secret_replay_rejected
 tests/test_phase_k_p0.py::test_pending_cheque_headroom_warning 
 [gw1] [100%] PASSED tests/test_phase_k_p0.py::test_pending_cheque_headroom_warning 
 
-=================================== FAILURES ===================================
-[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
-E   AssertionError: assert ('Cash received ₹' in 'Month,Receipts,P5 mode received ₹,Account received ₹,Other charges received ₹,Reversals (incl. in buckets) ₹,Net received ₹')
-/app/backend/tests/test_phase_i_reports.py:198: AssertionError: assert ('Cash received ₹' in 'Month,Receipts,P5 mode received ₹,Account received ₹,Other charges received ₹,Reversals (incl. in buckets) ₹,Net received ₹')
 =============================== warnings summary ===============================
 tests/test_phase_k_p1.py::test_loadshed_sheds_with_prebuilt_503_and_exempts_probes
 tests/test_phase_j_exports.py::test_paginate_budget_param_exists
@@ -130,9 +126,7 @@ tests/test_phase_k_p1.py::test_query_timeout_envelope
     from crypt import crypt as _crypt
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-=========================== short test summary info ============================
-FAILED tests/test_phase_i_reports.py::test_collections_date_basis_and_csv_shape
-================== 1 failed, 49 passed, 4 warnings in 27.03s ===================
+======================= 50 passed, 4 warnings in 26.83s ========================
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
@@ -155,7 +149,7 @@ tests/test_phase_j4_files.py::test_legal_hold_blocks_delete_and_storage_card
 tests/test_phase_j4_files.py::test_raw_storage_key_never_in_api_responses 
 [gw0] [100%] PASSED tests/test_phase_j4_files.py::test_raw_storage_key_never_in_api_responses 
 
-======================== 5 passed in 128.51s (0:02:08) =========================
+======================== 5 passed in 124.38s (0:02:04) =========================
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
@@ -180,5 +174,5 @@ tests/test_phase_k_ops.py::test_each_alert_rule_fires_on_synthetic_data
     import multipart
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-=================== 3 passed, 1 warning in 79.72s (0:01:19) ====================
-=================== 3 passed, 1 warning in 79.72s (0:01:19) ====================
+=================== 3 passed, 1 warning in 79.63s (0:01:19) ====================
+=================== 3 passed, 1 warning in 79.63s (0:01:19) ====================

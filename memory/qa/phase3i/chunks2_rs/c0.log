@@ -1,4 +1,4 @@
-COMMIT f613e14:0c302e3 files: tests/effects/test_events.py tests/test_audit_archive.py tests/test_audit_history.py tests/test_browser_controls_gate.py tests/test_business_day.py tests/test_business_day_guard.py tests/test_connection_matrix.py
+COMMIT b89de99:3fdd37d files: tests/effects/test_events.py tests/test_audit_archive.py tests/test_audit_history.py tests/test_browser_controls_gate.py tests/test_business_day.py tests/test_business_day_guard.py tests/test_connection_matrix.py
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
@@ -36,12 +36,12 @@ tests/test_business_day.py::test_a_picked_date_is_kept
 tests/test_audit_history.py::test_changed_fields_diff_and_masking 
 [gw1] [ 29%] PASSED tests/test_audit_history.py::test_changed_fields_diff_and_masking 
 tests/test_audit_history.py::test_flat_price_edit_produces_money_diff_row 
-[gw0] [ 31%] PASSED tests/effects/test_events.py::test_payment_post_effects 
-tests/effects/test_events.py::test_payment_reverse_effects 
-[gw1] [ 34%] PASSED tests/test_audit_history.py::test_flat_price_edit_produces_money_diff_row 
+[gw1] [ 31%] PASSED tests/test_audit_history.py::test_flat_price_edit_produces_money_diff_row 
 tests/test_audit_history.py::test_no_sensitive_values_in_audit_log 
-[gw1] [ 36%] PASSED tests/test_audit_history.py::test_no_sensitive_values_in_audit_log 
+[gw1] [ 34%] PASSED tests/test_audit_history.py::test_no_sensitive_values_in_audit_log 
 tests/test_audit_history.py::test_views_are_never_logged 
+[gw0] [ 36%] PASSED tests/effects/test_events.py::test_payment_post_effects 
+tests/effects/test_events.py::test_payment_reverse_effects 
 [gw1] [ 39%] PASSED tests/test_audit_history.py::test_views_are_never_logged 
 tests/test_audit_history.py::test_every_mutation_route_writes_audit_or_is_exempt 
 [gw0] [ 41%] PASSED tests/effects/test_events.py::test_payment_reverse_effects 
@@ -54,44 +54,44 @@ tests/effects/test_events.py::test_transfer_effects
 tests/effects/test_events.py::test_customer_rename_fans_out 
 [gw0] [ 51%] PASSED tests/effects/test_events.py::test_customer_rename_fans_out 
 tests/effects/test_events.py::test_cancel_creates_refund_and_payout_posts_contra 
-[gw0] [ 53%] PASSED tests/effects/test_events.py::test_cancel_creates_refund_and_payout_posts_contra 
-tests/effects/test_events.py::test_forfeiture_when_nothing_refundable 
-[gw1] [ 56%] PASSED tests/test_audit_history.py::test_every_mutation_route_writes_audit_or_is_exempt 
+[gw1] [ 53%] PASSED tests/test_audit_history.py::test_every_mutation_route_writes_audit_or_is_exempt 
 tests/test_audit_archive.py::test_archive_moves_only_rows_older_than_retention 
+[gw0] [ 56%] PASSED tests/effects/test_events.py::test_cancel_creates_refund_and_payout_posts_contra 
+tests/effects/test_events.py::test_forfeiture_when_nothing_refundable 
 [gw0] [ 58%] PASSED tests/effects/test_events.py::test_forfeiture_when_nothing_refundable 
 tests/effects/test_events.py::test_one_outstanding_number 
 [gw1] [ 60%] PASSED tests/test_audit_archive.py::test_archive_moves_only_rows_older_than_retention 
 tests/test_audit_archive.py::test_archive_is_idempotent_and_indexed 
 [gw1] [ 63%] PASSED tests/test_audit_archive.py::test_archive_is_idempotent_and_indexed 
 tests/test_audit_archive.py::test_retention_is_configurable 
-[gw0] [ 65%] PASSED tests/effects/test_events.py::test_one_outstanding_number 
-tests/effects/test_events.py::test_customer_events_timeline_has_mixed_kinds 
-[gw0] [ 68%] PASSED tests/effects/test_events.py::test_customer_events_timeline_has_mixed_kinds 
-tests/effects/test_events.py::test_flat_hold_effects 
-[gw1] [ 70%] PASSED tests/test_audit_archive.py::test_retention_is_configurable 
+[gw1] [ 65%] PASSED tests/test_audit_archive.py::test_retention_is_configurable 
 tests/test_audit_archive.py::test_archive_has_no_delete_route 
-[gw1] [ 73%] PASSED tests/test_audit_archive.py::test_archive_has_no_delete_route 
+[gw1] [ 68%] PASSED tests/test_audit_archive.py::test_archive_has_no_delete_route 
 tests/test_business_day_guard.py::test_no_utc_derived_dates_in_server_code 
-[gw0] [ 75%] PASSED tests/effects/test_events.py::test_flat_hold_effects 
-tests/effects/test_events.py::test_outbox_replay_is_idempotent 
-[gw1] [ 78%] PASSED tests/test_business_day_guard.py::test_no_utc_derived_dates_in_server_code 
+[gw1] [ 70%] PASSED tests/test_business_day_guard.py::test_no_utc_derived_dates_in_server_code 
 tests/test_business_day_guard.py::test_guard_catches_a_planted_utc_date 
-[gw1] [ 80%] PASSED tests/test_business_day_guard.py::test_guard_catches_a_planted_utc_date 
+[gw1] [ 73%] PASSED tests/test_business_day_guard.py::test_guard_catches_a_planted_utc_date 
 tests/test_business_day_guard.py::test_no_utc_date_slicing_in_frontend 
-[gw1] [ 82%] PASSED tests/test_business_day_guard.py::test_no_utc_date_slicing_in_frontend 
+[gw1] [ 75%] PASSED tests/test_business_day_guard.py::test_no_utc_date_slicing_in_frontend 
 tests/test_business_day_guard.py::test_frontend_guard_catches_a_planted_utc_slice 
-[gw1] [ 85%] PASSED tests/test_business_day_guard.py::test_frontend_guard_catches_a_planted_utc_slice 
-tests/test_connection_matrix.py::test_connection_matrix_all_green 
-[gw0] [ 87%] PASSED tests/effects/test_events.py::test_outbox_replay_is_idempotent 
-tests/effects/test_events.py::test_propagation_health_clean 
-[gw1] [ 90%] PASSED tests/test_connection_matrix.py::test_connection_matrix_all_green 
-[gw0] [ 92%] PASSED tests/effects/test_events.py::test_propagation_health_clean 
+[gw1] [ 78%] PASSED tests/test_business_day_guard.py::test_frontend_guard_catches_a_planted_utc_slice 
 tests/test_browser_controls_gate.py::test_no_browser_controls_in_active_ui 
-[gw0] [ 95%] PASSED tests/test_browser_controls_gate.py::test_no_browser_controls_in_active_ui 
+[gw1] [ 80%] PASSED tests/test_browser_controls_gate.py::test_no_browser_controls_in_active_ui 
 tests/test_browser_controls_gate.py::test_legacy_plan_forms_retired 
-[gw0] [ 97%] PASSED tests/test_browser_controls_gate.py::test_legacy_plan_forms_retired 
+[gw1] [ 82%] PASSED tests/test_browser_controls_gate.py::test_legacy_plan_forms_retired 
 tests/test_browser_controls_gate.py::test_disabled_buttons_without_reason_only_go_down 
-[gw0] [100%] PASSED tests/test_browser_controls_gate.py::test_disabled_buttons_without_reason_only_go_down 
+[gw1] [ 85%] PASSED tests/test_browser_controls_gate.py::test_disabled_buttons_without_reason_only_go_down 
+tests/test_connection_matrix.py::test_connection_matrix_all_green 
+[gw0] [ 87%] PASSED tests/effects/test_events.py::test_one_outstanding_number 
+tests/effects/test_events.py::test_customer_events_timeline_has_mixed_kinds 
+[gw1] [ 90%] PASSED tests/test_connection_matrix.py::test_connection_matrix_all_green 
+[gw0] [ 92%] PASSED tests/effects/test_events.py::test_customer_events_timeline_has_mixed_kinds 
+tests/effects/test_events.py::test_flat_hold_effects 
+[gw0] [ 95%] PASSED tests/effects/test_events.py::test_flat_hold_effects 
+tests/effects/test_events.py::test_outbox_replay_is_idempotent 
+[gw0] [ 97%] PASSED tests/effects/test_events.py::test_outbox_replay_is_idempotent 
+tests/effects/test_events.py::test_propagation_health_clean 
+[gw0] [100%] PASSED tests/effects/test_events.py::test_propagation_health_clean 
 
 =============================== warnings summary ===============================
 ../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
@@ -100,5 +100,5 @@ tests/test_browser_controls_gate.py::test_disabled_buttons_without_reason_only_g
     import multipart
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-================== 41 passed, 2 warnings in 273.96s (0:04:33) ==================
-================== 41 passed, 2 warnings in 273.96s (0:04:33) ==================
+================== 41 passed, 2 warnings in 272.40s (0:04:32) ==================
+================== 41 passed, 2 warnings in 272.40s (0:04:32) ==================

@@ -1,4 +1,4 @@
-COMMIT f613e14:0c302e3 files: tests/test_p5_wording.py tests/test_pagination_lossless.py tests/test_permission_matrix.py tests/test_phase3_booking_page.py tests/test_phase3e_entry.py tests/test_phase3e_visit_hours.py tests/test_phase3e_waivers.py
+COMMIT b89de99:3fdd37d files: tests/test_p5_wording.py tests/test_pagination_lossless.py tests/test_permission_matrix.py tests/test_phase3_booking_page.py tests/test_phase3e_entry.py tests/test_phase3e_visit_hours.py tests/test_phase3e_waivers.py
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
@@ -50,10 +50,10 @@ tests/test_permission_matrix.py::test_roles_denied_where_permission_missing[Acco
 tests/test_permission_matrix.py::test_roles_denied_where_permission_missing[Employee] 
 [gw1] [ 18%] PASSED tests/test_permission_matrix.py::test_roles_denied_where_permission_missing[Employee] 
 tests/test_phase3e_waivers.py::test_waiver_request_pending_no_money_then_approve_credits_with_gst 
-[gw1] [ 19%] PASSED tests/test_phase3e_waivers.py::test_waiver_request_pending_no_money_then_approve_credits_with_gst 
-tests/test_phase3e_waivers.py::test_reject_and_owner_self_approval 
-[gw0] [ 20%] PASSED tests/test_pagination_lossless.py::test_cursor_walk_is_lossless[1-/payments] 
+[gw0] [ 19%] PASSED tests/test_pagination_lossless.py::test_cursor_walk_is_lossless[1-/payments] 
 tests/test_pagination_lossless.py::test_cursor_walk_is_lossless[1-/payments/demands] 
+[gw1] [ 20%] PASSED tests/test_phase3e_waivers.py::test_waiver_request_pending_no_money_then_approve_credits_with_gst 
+tests/test_phase3e_waivers.py::test_reject_and_owner_self_approval 
 [gw1] [ 21%] PASSED tests/test_phase3e_waivers.py::test_reject_and_owner_self_approval 
 tests/test_phase3e_waivers.py::test_cancellation_refund_counts_received_money_only 
 [gw1] [ 22%] PASSED tests/test_phase3e_waivers.py::test_cancellation_refund_counts_received_money_only 
@@ -229,5 +229,5 @@ tests/test_pagination_lossless.py::test_max_cursor_page_size_is_documented
     from crypt import crypt as _crypt
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-================== 103 passed, 4 warnings in 80.03s (0:01:20) ==================
-================== 103 passed, 4 warnings in 80.03s (0:01:20) ==================
+================== 103 passed, 4 warnings in 78.98s (0:01:18) ==================
+================== 103 passed, 4 warnings in 78.98s (0:01:18) ==================

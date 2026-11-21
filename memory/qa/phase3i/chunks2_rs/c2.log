@@ -1,4 +1,4 @@
-COMMIT f613e14:0c302e3 files: tests/test_format_gate.py tests/test_frontend_guard_scan.py tests/test_frontend_history_scan.py tests/test_fuzz_walker.py tests/test_graph.py tests/test_hardening.py tests/test_hold_expiry_everywhere.py
+COMMIT b89de99:3fdd37d files: tests/test_format_gate.py tests/test_frontend_guard_scan.py tests/test_frontend_history_scan.py tests/test_fuzz_walker.py tests/test_graph.py tests/test_hardening.py tests/test_hold_expiry_everywhere.py
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
@@ -44,10 +44,10 @@ tests/test_format_gate.py::test_gate_fails_on_unformatted_files
 tests/test_graph.py::test_graph_project_booking_customer_shapes 
 [gw1] [ 59%] PASSED tests/test_graph.py::test_graph_project_booking_customer_shapes 
 tests/test_graph.py::test_graph_masks_for_sales_and_hides_privileged_sections 
-[gw0] [ 62%] PASSED tests/test_hold_expiry_everywhere.py::test_flat_status_and_bulk_status_refuse_hold_without_expiry 
-tests/test_hold_expiry_everywhere.py::test_transfer_refuses_old_unit_on_hold_without_expiry 
-[gw1] [ 66%] PASSED tests/test_graph.py::test_graph_masks_for_sales_and_hides_privileged_sections 
+[gw1] [ 62%] PASSED tests/test_graph.py::test_graph_masks_for_sales_and_hides_privileged_sections 
 tests/test_graph.py::test_graph_zero_access_403_and_unknown_entity_422 
+[gw0] [ 66%] PASSED tests/test_hold_expiry_everywhere.py::test_flat_status_and_bulk_status_refuse_hold_without_expiry 
+tests/test_hold_expiry_everywhere.py::test_transfer_refuses_old_unit_on_hold_without_expiry 
 [gw1] [ 70%] PASSED tests/test_graph.py::test_graph_zero_access_403_and_unknown_entity_422 
 tests/test_frontend_history_scan.py::test_every_entity_surface_has_history_control 
 [gw1] [ 74%] PASSED tests/test_frontend_history_scan.py::test_every_entity_surface_has_history_control 
@@ -72,5 +72,5 @@ tests/test_frontend_guard_scan.py::test_mutation_buttons_are_permission_guarded
     import multipart
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================= 27 passed, 2 warnings in 53.31s ========================
-======================= 27 passed, 2 warnings in 53.31s ========================
+======================= 27 passed, 2 warnings in 51.89s ========================
+======================= 27 passed, 2 warnings in 51.89s ========================

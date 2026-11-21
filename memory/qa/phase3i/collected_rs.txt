@@ -55,6 +55,7 @@ tests/test_demo_refresh.py::test_guard_flag_absent_is_disabled
 tests/test_demo_refresh.py::test_guard_preview_with_flag_is_allowed
 tests/test_demo_refresh.py::test_guard_production_host_is_disabled_even_with_flag
 tests/test_demo_refresh.py::test_mark_interrupted_leaves_a_live_run_alone
+tests/test_demo_refresh.py::test_paused_refresh_records_the_pause_and_changes_nothing
 tests/test_demo_refresh.py::test_run_now_needs_its_permission
 tests/test_demo_refresh.py::test_run_now_on_production_host_is_disabled_and_changes_nothing
 tests/test_e8_undo_api.py::test_catalogues_locality_has_pincode_for_kankarbagh
@@ -244,6 +245,12 @@ tests/test_owner_bootstrap.py::test_demo_login_refused_on_production_host
 tests/test_owner_bootstrap.py::test_login_options_follow_host
 tests/test_owner_bootstrap.py::test_owner_login_super_admin
 tests/test_owner_bootstrap.py::test_owner_not_in_test_credentials_file
+tests/test_p5_rendered.py::test_booking_documents_csv_and_payment_methods_have_no_cash_word
+tests/test_p5_rendered.py::test_error_messages_have_no_cash_word
+tests/test_p5_rendered.py::test_every_report_export_has_no_cash_word
+tests/test_p5_rendered.py::test_every_report_screen_has_no_cash_word
+tests/test_p5_rendered.py::test_report_hub_and_catalogue_have_no_cash_word
+tests/test_p5_wording.py::test_no_visible_cash_word_in_the_ui
 tests/test_pagination_lossless.py::test_bookings_sorted_walk_is_lossless[1--booking_date]
 tests/test_pagination_lossless.py::test_bookings_sorted_walk_is_lossless[1--created_at]
 tests/test_pagination_lossless.py::test_bookings_sorted_walk_is_lossless[1-booking_date]
@@ -483,6 +490,63 @@ tests/test_phase3ir.py::test_redundant_prefix_indexes_are_not_in_the_index_set
 tests/test_phase3ir.py::test_result_too_large_for_shared_cache_is_recorded
 tests/test_phase3ir.py::test_system_health_shows_the_3ir_lines
 tests/test_phase3ir.py::test_transaction_detection_retries_until_confirmed
+tests/test_phase3j_api.py::test_booking_stores_snapshot_and_bills_per_share
+tests/test_phase3j_api.py::test_flat_cost_save_ready_and_sales_read_only
+tests/test_phase3j_api.py::test_price_card_tamper_and_zero_account_refused
+tests/test_phase3j_fresh.py::test_3j_revision_moves_split_and_gst_follows
+tests/test_phase3j_fresh.py::test_start_fresh_purge_on_scratch_copy
+tests/test_phase3j_fresh.py::test_start_fresh_refuses_without_typed_confirm_and_non_super
+tests/test_phase3j_pricing.py::test_discount_above_flat_value_refused
+tests/test_phase3j_pricing.py::test_locked_lines_must_match
+tests/test_phase3j_pricing.py::test_per_sqft_needs_area_and_ready
+tests/test_phase3j_pricing.py::test_pricing_case[0 parking]
+tests/test_phase3j_pricing.py::test_pricing_case[2 parking on one fixed line]
+tests/test_phase3j_pricing.py::test_pricing_case[50 / 50 lakh \u2192 5 %]
+tests/test_phase3j_pricing.py::test_pricing_case[60 / 40 lakh \u2192 1 %]
+tests/test_phase3j_pricing.py::test_pricing_case[GST on account set to 0 %]
+tests/test_phase3j_pricing.py::test_pricing_case[GST rounding to the rupee]
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-209 discount + 1 %]
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-210 P5 8 L \u2192 5 %]
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-211 account 45,00,001 \u2192 5 %]
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-211 account exactly 45,00,000 \u2192 1 %]
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-212 typing account fills P5]
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-213 rate set by hand 5 % below threshold]
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-213 set by hand stays through split change]
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-213 use auto \u2192 threshold rule]
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-241 owner \u20b992 L]
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-241 parking 4 L + other 1 L identical]
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-242 + parking GST on 18 %]
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-242 both off \u2192 back]
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-242 maintenance 12 % set by hand]
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-242 maintenance GST on 18 %]
+tests/test_phase3j_pricing.py::test_pricing_case[Masters preset 12 % on parking]
+tests/test_phase3j_pricing.py::test_pricing_case[Masters preset turns maintenance GST on]
+tests/test_phase3j_pricing.py::test_pricing_case[P5 \u20b90 allowed]
+tests/test_phase3j_pricing.py::test_pricing_case[booking switches a preset off]
+tests/test_phase3j_pricing.py::test_pricing_case[discount = flat value, parking remains]
+tests/test_phase3j_pricing.py::test_pricing_case[discount as \u20b9 total]
+tests/test_phase3j_pricing.py::test_pricing_case[fractional area]
+tests/test_phase3j_pricing.py::test_pricing_case[fractional discount rate rounds half up]
+tests/test_phase3j_pricing.py::test_pricing_case[maintenance per sq ft \u20b9240 inside the split]
+tests/test_phase3j_pricing.py::test_pricing_case[no discount]
+tests/test_phase3j_pricing.py::test_pricing_case[optional GST never moves the 1 %/5 % test]
+tests/test_phase3j_pricing.py::test_pricing_case[other-cost GST second line at 5 %]
+tests/test_phase3j_pricing.py::test_pricing_case[other-cost GST switched on per line]
+tests/test_phase3j_pricing.py::test_pricing_case[parking per sq ft \u20b9200]
+tests/test_phase3j_pricing.py::test_pricing_case[per sq ft rounding half up]
+tests/test_phase3j_pricing.py::test_pricing_case[project rounding nearest 1000]
+tests/test_phase3j_pricing.py::test_pricing_refusals[inp0-P5_MISSING]
+tests/test_phase3j_pricing.py::test_pricing_refusals[inp1-ACCOUNT_ZERO]
+tests/test_phase3j_pricing.py::test_pricing_refusals[inp2-SPLIT_MISMATCH]
+tests/test_phase3j_pricing.py::test_pricing_refusals[inp3-SPLIT_MISMATCH]
+tests/test_phase3j_pricing.py::test_pricing_refusals[inp4-VALIDATION_ERROR]
+tests/test_phase3j_pricing.py::test_pricing_refusals[inp5-VALIDATION_ERROR]
+tests/test_phase3j_pricing.py::test_table_has_at_least_30_cases
+tests/test_phase3j_pricing.py::test_three_totals_new_and_old_model
+tests/test_phase3j_three_totals.py::test_booking_level_reports_carry_the_three_totals
+tests/test_phase3j_three_totals.py::test_bookings_csv_and_home_period_carry_the_three_totals
+tests/test_phase3j_three_totals.py::test_list_customer360_and_bills_raised_show_the_same_figures
+tests/test_phase3j_three_totals.py::test_three_totals_hold_their_laws_on_the_booking_page
 tests/test_phase3m_consistency.py::test_cancel_deduction_saved_equals_preview[blank-policy]
 tests/test_phase3m_consistency.py::test_cancel_deduction_saved_equals_preview[explicit-0]
 tests/test_phase3m_consistency.py::test_stage_undo_voids_the_removed_bills_letters
@@ -904,6 +968,7 @@ tests/test_refresh_keeps_setup.py::test_refresh_wipe_keeps_a_custom_entry_in_eve
 tests/test_refund_other_law.py::test_refund_of_other_charge_keeps_the_law[full]
 tests/test_refund_other_law.py::test_refund_of_other_charge_keeps_the_law[partial]
 tests/test_reports_contract.py::test_every_report_returns_what_the_page_reads
+tests/test_reports_contract.py::test_report_sort_is_repeatable_on_ties
 tests/test_reports_contract.py::test_upcoming_dues_days_selector_and_total
 tests/test_reports_contract.py::test_upcoming_dues_has_an_adapter
 tests/test_reseed_counters.py::test_reseed_leaves_every_counter_at_or_above_previous
@@ -949,6 +1014,8 @@ tests/test_session_isolation.py::test_every_cached_read_is_keyed_by_the_signed_i
 tests/test_session_isolation.py::test_logout_and_every_sign_in_switch_the_session
 tests/test_session_isolation.py::test_no_module_level_user_state_left_in_home
 tests/test_session_isolation.py::test_session_switch_wipes_user_caches
+tests/test_snapshot_lane.py::test_queued_snapshots_of_one_context_share_one_read
+tests/test_snapshot_lane.py::test_snapshot_lane_runs_several_batches_at_once
 tests/test_startup_migrations.py::test_startup_idempotent_on_pre_phase7_db
 tests/test_startup_s1_s3_idempotent.py:71
 tests/test_startup_s1_s3_idempotent.py::test_startup_twice_on_db_copy_is_idempotent_and_non_destructive

@@ -1,4 +1,4 @@
-COMMIT f613e14:0c302e3 files: tests/test_phase3f_engine.py tests/test_phase3g_integrity.py tests/test_phase3h_reports.py tests/test_phase3i_fast.py tests/test_phase3i_kept_ready.py tests/test_phase3i_leader_fence.py tests/test_phase3i_money_snapshot.py
+COMMIT b89de99:3fdd37d files: tests/test_phase3f_engine.py tests/test_phase3g_integrity.py tests/test_phase3h_reports.py tests/test_phase3i_fast.py tests/test_phase3i_kept_ready.py tests/test_phase3i_leader_fence.py tests/test_phase3i_money_snapshot.py
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
@@ -95,8 +95,8 @@ tests/test_phase3f_engine.py::test_f2_reports_open_and_export[customer-directory
 [gw0] [ 36%] PASSED tests/test_phase3f_engine.py::test_f2_reports_open_and_export[customer-directory] 
 tests/test_phase3f_engine.py::test_f2_reports_open_and_export[cancelled-customers] 
 [gw0] [ 37%] PASSED tests/test_phase3f_engine.py::test_f2_reports_open_and_export[cancelled-customers] 
-[gw1] [ 38%] PASSED tests/test_phase3h_reports.py::test_bills_vs_collection_default_equals_customer_status 
 tests/test_phase3f_engine.py::test_statement_needs_customer 
+[gw1] [ 38%] PASSED tests/test_phase3h_reports.py::test_bills_vs_collection_default_equals_customer_status 
 tests/test_phase3h_reports.py::test_as_of_future_refused_and_matches_customer_status 
 [gw0] [ 38%] PASSED tests/test_phase3f_engine.py::test_statement_needs_customer 
 tests/test_phase3f_engine.py::test_ageing_bands_sum 
@@ -243,5 +243,5 @@ tests/test_phase3f_engine.py::test_registry_declares_full_filter_standard
     import multipart
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-================== 113 passed, 1 warning in 66.77s (0:01:06) ===================
-================== 113 passed, 1 warning in 66.77s (0:01:06) ===================
+================== 113 passed, 1 warning in 66.17s (0:01:06) ===================
+================== 113 passed, 1 warning in 66.17s (0:01:06) ===================
