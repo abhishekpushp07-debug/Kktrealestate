@@ -10,9 +10,10 @@ from contextvars import ContextVar
 
 PENDING: ContextVar[dict | None] = ContextVar("kkt_after_commit", default=None)
 _TASKS: set[asyncio.Task] = set()
-_LOCK: dict[str, asyncio.Lock] = {}
+_LOCK: dict[str, asyncio.Semaphore] = {}
 _QUEUED: dict[str, int] = {}
-TIMING: dict[str, dict] = {}  # 3J diagnostics: the running batch's spawn → lock → idle times per lane (perf_counter)
+_WAITING: dict = {}  # snapshot lane: context key → [fn, audit ids] not started yet
+TIMING: ContextVar[dict | None] = ContextVar("after_commit_timing", default=None)  # 3J diagnostics
 log = logging.getLogger("kkt.after_commit")
 
 
@@ -26,8 +27,11 @@ async def defer(key, fn, item=None):
     q[key] = (fn, items)
 
 
-def _lock(lane: str) -> asyncio.Lock:
-    return _LOCK.setdefault(lane, asyncio.Lock())
+_WIDTH = {"snapshot": 4}  # 3J: snapshot batches are read-only; 4 at a time keeps a burst of writes inside the 5 s bound
+
+
+def _lock(lane: str) -> asyncio.Semaphore:
+    return _LOCK.setdefault(lane, asyncio.Semaphore(_WIDTH.get(lane, 1)))
 
 
 def _lane(key) -> str:  # 3I: audit surface snapshots are heavy; letters / notifications never queue behind them
@@ -49,10 +53,21 @@ async def capture(q: dict | None):
 def flush(q: dict | None):
     if not q:
         return
-    for lane in ("user", "snapshot"):
-        batch = [v for k, v in q.items() if _lane(k) == lane]
-        if batch:
-            _spawn(lane, batch)
+    batch = [v for k, v in q.items() if _lane(k) == "user"]
+    if batch:
+        _spawn("user", batch)
+    fresh = []
+    for k, (fn, items) in q.items():
+        if _lane(k) != "snapshot":
+            continue
+        if k in _WAITING:  # 3J: a snapshot for this context is still queued — it takes these entries too (one read)
+            _WAITING[k][0] = fn
+            _WAITING[k][1].extend(items)
+        else:
+            _WAITING[k] = [fn, list(items)]
+            fresh.append(k)
+    for k in fresh:  # one task per context: a request touching many contexts cannot hold the lane for all of them
+        _spawn("snapshot", [k])
 
 
 def _spawn(lane: str, batch: list):
@@ -67,9 +82,10 @@ def _spawn(lane: str, batch: list):
         async with _lock(lane):
             locked = time.perf_counter()
             await duty.idle()  # 3I: in-flight requests on this worker finish first (≤ 0.25 s)
-            TIMING[lane] = {"spawned": spawned, "locked": locked, "idle_done": time.perf_counter(), "behind": behind}
+            TIMING.set({"spawned": spawned, "locked": locked, "idle_done": time.perf_counter(), "behind": behind})
             _QUEUED[lane] -= 1
-            for fn, items in batch:
+            for job in batch:
+                fn, items = _WAITING.pop(job) if lane == "snapshot" else job
                 try:
                     await fn(items)
                 except Exception:

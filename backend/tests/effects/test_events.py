@@ -40,6 +40,16 @@ def post(H, p, body=None, ok=(200, 201)):
     return r.json()
 
 
+def _late_timing(H, j):
+    """Diagnostics only (the assertion keeps the 5 s bound): when did the pending snapshot finally land, and why."""
+    for _ in range(30):
+        x = g(H, f"/journey/{j['entry']['id']}") if j.get("entry") else j
+        if x.get("snapshot_timing"):
+            return x["snapshot_timing"]
+        time.sleep(1)
+    return "not written after 30 s"
+
+
 def entry(H, etype, eid, action):
     items = g(H, f"/journey/entity/{etype}/{eid}")["items"]
     hit = next((i for i in items if i["action"] == action), None)
@@ -152,7 +162,8 @@ def test_payment_post_effects(H, registry, booking, modes):
     assert all(s["before_after"] or s["done"] or s["detail"] for s in j["surfaces"]), (
         "every surface shows values or what was done",
         j["snapshot_pending"],
-        j["snapshot_timing"],
+        j["lane"],
+        _late_timing(H, j),
         [s["surface"] for s in j["surfaces"] if not (s["before_after"] or s["done"] or s["detail"])],
     )
     assert g(H, f"/bookings/{b['id']}")["summary"]["cash_paid_paise"] >= 1000000

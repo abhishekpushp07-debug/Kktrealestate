@@ -385,6 +385,17 @@ def _diff(before: dict | None, after: dict | None) -> list[dict]:
     return out
 
 
+def _lane_state() -> dict:
+    """3J diagnostics: what a still-pending snapshot is waiting behind on this worker."""
+    from services import after_commit, duty
+
+    return {
+        "queued": dict(after_commit._QUEUED),
+        "tasks": len(after_commit._TASKS),
+        "inflight": duty.INFLIGHT[0],
+    }
+
+
 @router.get("/journey/{audit_id}")
 async def journey(audit_id: str, user: dict = Depends(require("admin.audit.view"))):
     a = await get_or_404(db.audit_logs, audit_id, "Entry", {"company_id": user["company_id"]})
@@ -465,6 +476,7 @@ async def journey(audit_id: str, user: dict = Depends(require("admin.audit.view"
         "snapshot_available": bool(snap_after),
         "snapshot_timing": a.get("snapshot_timing"),
         "snapshot_pending": bool(a.get("snapshot_partial")),
+        "lane": _lane_state() if a.get("snapshot_partial") else None,
         "committed_at": a.get("created_at"),
     }
 

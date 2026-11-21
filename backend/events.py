@@ -327,7 +327,7 @@ async def snapshot_subscriber(evt: dict):
 
         from services import after_commit as _ac
 
-        lane, t_snap = dict(_ac.TIMING.get("snapshot") or {}), time.perf_counter()
+        lane, t_snap = dict(_ac.TIMING.get() or {}), time.perf_counter()
         snap = await surface_snapshot(company_id, ctx["booking_id"], ctx["flat_id"], ctx["project_id"], day)
         t_done = time.perf_counter()
         timing = {  # 3J diagnostics: how long after the response the figures were read, and what it waited behind
@@ -339,22 +339,37 @@ async def snapshot_subscriber(evt: dict):
             "inflight": __import__("services.duty", fromlist=["INFLIGHT"]).INFLIGHT[0],
             "written_at": clock.now().isoformat(),
         }
-        own = await db.audit_logs.find_one({"id": audit_ids[0]}, {"_id": 0, "snapshot_core": 1})
-        if own and own.get("snapshot_core"):  # the booking's money rows read at commit win over the late read
-            snap |= own["snapshot_core"]
-        prev = await _prev_snapshot(audit_ids)
-        await db.audit_logs.update_many(
-            {"id": {"$in": audit_ids}},
-            {
-                "$set": {
-                    "snapshot": snap,
-                    "snapshot_ctx": ctx,
-                    "snapshot_before": prev,
-                    "snapshot_timing": timing,
-                    "snapshot_partial": False,
-                }
-            },
+        # one aggregate read may serve several requests (coalesced lane); each request keeps its own commit-time money rows,
+        # and its "before" is the request just ahead of it
+        rows = (
+            await db.audit_logs.find(
+                {"id": {"$in": audit_ids}}, {"_id": 0, "id": 1, "snapshot_core": 1, "created_at": 1}
+            )
+            .sort("created_at", 1)
+            .to_list(None)
         )
+        groups: list[list[dict]] = []
+        for r in rows:  # consecutive entries with the same commit-time money rows = one request's entries
+            if groups and groups[-1][0].get("snapshot_core") == r.get("snapshot_core"):
+                groups[-1].append(r)
+            else:
+                groups.append([r])
+        before = await _prev_snapshot(audit_ids)
+        for g in groups:
+            after = snap | (g[0].get("snapshot_core") or {})
+            await db.audit_logs.update_many(
+                {"id": {"$in": [r["id"] for r in g]}},
+                {
+                    "$set": {
+                        "snapshot": after,
+                        "snapshot_ctx": ctx,
+                        "snapshot_before": before,
+                        "snapshot_timing": timing | {"shared_by": len(groups)},
+                        "snapshot_partial": False,
+                    }
+                },
+            )
+            before = after
 
     async def _prev_snapshot(audit_ids: list[str]) -> dict | None:
         """ "before" = the latest snapshot in the same context (booking, else flat/project) committed BEFORE these entries."""
