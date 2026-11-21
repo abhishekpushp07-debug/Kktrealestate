@@ -335,8 +335,9 @@ def _v2_body(self, url, kwargs):
     p5 = round(float(body.get("cash_agreed") or 0))
     if p5 >= agr:  # v2: Account must be > ₹0 — keep a ₹100 Account share
         p5 = agr - 100
-    # a discount = agreed below the flat's list price (an already-costed flat may total more: extras aren't a discount)
-    disc = max(0, listed - agr) if listed else max(0, total - agr)
+    # a discount = agreed below the cost card's flat line (extras on an already-costed flat aren't a discount)
+    flat_line = (fc.get("totals") or {}).get("flat") or listed
+    disc = max(0, flat_line - agr)
     price = {"discount_mode": "total", "discount_total": disc, "p5": p5}
     if body.get("agreement_gst_percent") is not None:
         price["gst_account_percent"] = body["agreement_gst_percent"]
