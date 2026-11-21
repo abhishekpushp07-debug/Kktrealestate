@@ -935,6 +935,46 @@ def _revised_price(price: dict | None, new_c: int, new_a: int) -> dict | None:
     }
 
 
+async def _transfer_price(b: dict, nf: dict, cash_percent: float | None) -> dict:
+    """3J v2: a transfer re-prices from the new flat's Flat cost — same P5 share, same GST settings."""
+    from routers.flat_cost import _setup
+    from services import price_model as PM
+
+    if not nf.get("cost_ready") or not nf.get("cost"):
+        raise ApiError(409, "Cost not set — set it in Masters → Flat cost & parking", "COST_NOT_SET")
+    old = b["pricing"]["price"]
+    pct = cash_percent if cash_percent is not None else old["p5"] * 100 / old["total_before_gst"]
+    rounding = (await _setup(nf)).get("rounding")
+    t = PM.cost_totals(nf["cost"], nf.get("saleable_sqft") or 0, rounding)
+    g = old["gst_account"]
+    sw = lambda k: {"on": old[k]["on"], "percent": old[k]["percent"] if old[k]["source"] == "set" else None}  # noqa: E731
+    price = PM.compute(
+        nf["cost"],
+        nf.get("saleable_sqft") or 0,
+        {
+            "p5": PM.rnd(t["total"] * pct / 100),
+            "gst_account_percent": g["percent"] if g["source"] == "set" else None,
+            "gst_parking": sw("gst_parking"),
+            "gst_maintenance": sw("gst_maintenance"),
+        },
+        rounding,
+    )
+    lines = b.get("other_charges") or []
+    for ln in lines:
+        if ln.get("code") == BD.AGR_GST_CODE:
+            ln["gst_percent"] = price["gst_account"]["percent"]
+            ln["total_paise"] = ln["gst_paise"] = max(price["total_gst"] * 100, ln.get("demanded_paise") or 0)
+    total = price["total_before_gst"] * 100
+    return {
+        "agreement_value_paise": total,
+        "cash_agreed_paise": price["p5"] * 100,
+        "account_agreed_paise": price["account"] * 100,
+        "other_charges": lines,
+        "pricing": BD.snapshot(total, price["gst_account"]["percent"], lines, (b["pricing"].get("version") or 1) + 1)
+        | {"model": "3j-v2", "price": price},
+    }
+
+
 class TransferIn(StrictModel):
     new_flat_id: str
     reason: str = Field(min_length=3, max_length=500)
@@ -1351,7 +1391,9 @@ async def transfer_booking(
         "construction_percent": nb.get("construction_percent", 0),
         "updated_at": ts,
     }
-    if body.price_handling == "revise_agreement" and nf.get("price_paise"):
+    if body.price_handling == "revise_agreement" and (b.get("pricing") or {}).get("model") == "3j-v2":
+        sets.update(await _transfer_price(b, nf, body.cash_percent))
+    elif body.price_handling == "revise_agreement" and nf.get("price_paise"):
         pct = (
             body.cash_percent
             if body.cash_percent is not None

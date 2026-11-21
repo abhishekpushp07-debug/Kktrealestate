@@ -462,35 +462,21 @@ class Story:
         key = next(k for k, fl in self.flats.items() if any(x["id"] == flat["id"] for x in fl))
         b = self.blocks[key]
         price = flat["price"]
-        # Phase PS: the flat sheet is filled explicitly before booking — saleable area / rate confirmed, maintenance
-        # method, a parking slot attached for every 2nd booking
+        # Phase 3J: the flat is costed through Masters → Flat cost & parking before booking (REQ-417)
         pcode = b["project_code"]
-        rate = flat.get("rate_per_sqft") or (
-            b.get("rate_per_sqft") if not price else None
-        )  # unpriced flat → explicit rate from the tower's rate
-        sheet = {
-            "saleable_sqft": flat.get("saleable_sqft") or flat.get("super_builtup_sqft"),
-            "pricing_mode": "rate" if rate else "lump_sum",
-            "maintenance": {"method": "per_sqft_months", "rate_per_sqft": 2.5 if pcode == "SGH" else 2, "months": 24},
-        }
-        if sheet["pricing_mode"] == "rate":
-            sheet["rate_per_sqft"] = rate
-        else:
-            if not price:  # unpriced lump-sum unit → explicit price from the flat type's suggested base price
-                ft = await self.api.get(f"/api/master/flat-types/{flat['flat_type_id']}")
-                price = ft.get("base_price") or 10500000
-            sheet["price"] = price
-        if sheet["saleable_sqft"]:
-            cur = await self.api.get(f"/api/flats/{flat['id']}")
-            upd = await self.api.patch(
-                f"/api/flats/{flat['id']}/pricing", {**sheet, "version": cur["version"]}, as_of=when - timedelta(days=2)
-            )
-            flat["price"] = price = upd.get("price") or price
+        area = flat.get("saleable_sqft") or flat.get("super_builtup_sqft")
+        rate = flat.get("rate_per_sqft") or (b.get("rate_per_sqft") if not price else None)
+        if not price and not rate:
+            ft = await self.api.get(f"/api/master/flat-types/{flat['flat_type_id']}")
+            price = ft.get("base_price") or 10500000
+        n_slots = 0
         if len(self.bookings) % 2 == 0 and self.slots.get(pcode) and archetype != "owner":
-            slot = self.slots[pcode].pop(0)
-            await self.api.post(
-                f"/api/parking/{slot['id']}/attach", {"flat_id": flat["id"]}, as_of=when - timedelta(days=2)
-            )
+            n_slots = 2 if len(self.bookings) == 4 and len(self.slots[pcode]) > 1 else 1  # one flat with 2 parking
+            for _ in range(n_slots):
+                slot = self.slots[pcode].pop(0)
+                await self.api.post(
+                    f"/api/parking/{slot['id']}/attach", {"flat_id": flat["id"]}, as_of=when - timedelta(days=2)
+                )
         plan = next(
             (p for p in self.plans[key] if p.get("is_default")), self.plans[key][0] if self.plans[key] else None
         )
@@ -525,57 +511,38 @@ class Story:
         ):  # home-loan buyers get 45 days per stage bill (plan instalment due_days)
             plan = await self.loan_plan(plan, b, when)
         pct = cash_pct if cash_pct is not None else (60 if b["project_code"] == "SGH" else 0)
-        if not price:
-            raise RuntimeError(
-                (
-                    f"story: flat {flat['flat_number']} has no price after sheet {sheet} "
-                    f"(flat={ {k: flat.get(k) for k in ('saleable_sqft', 'rate_per_sqft', 'price', 'pricing_mode')} })"
-                )
-            )
-        cash = round(price * pct / 100, 2)
-        # Phase PS: pre-listed lines (project heads + parking per attached slot + maintenance) exactly as the wizard
-        # shows them, plus any archetype-specific heads
-        pre = await self.api.post(
-            "/api/bookings/breakdown-preview",
-            {"flat_id": flat["id"], "agreement_value": price, "has_plan": bool(plan)},
-            as_of=when,
-        )
-        oc = [
-            {
-                "charge_type_id": c.get("charge_type_id"),
-                "name": c["name"],
-                "source": c.get("source"),
-                "amount": c["amount"],
-                "gst_percent": c["gst_percent"],
-                "demand_at": c["demand_at"],
-            }
-            for c in pre["charges"]
-            if c.get("code") != "AGR_GST" and archetype != "owner"  # owner's worked example = agreement value only
-        ]
-        for code, mode in charges or []:
-            ct = self.charges[code]
-            if any(c.get("charge_type_id") == ct["id"] for c in oc):
-                continue
-            oc.append(
-                {
-                    "charge_type_id": ct["id"],
-                    "amount": ct.get("default_value") or ct.get("default_amount") or 25000,
-                    "gst_percent": ct.get("default_gst_percent", 18 if ct.get("is_taxable") else 0),
-                    "demand_at": mode,
-                }
-            )
+        price3j, cost = await self.cost_flat(flat, area, rate, price, n_slots, archetype, charges, pcode, when)
+        flat["price"] = price = cost["totals"]["flat"]
+        nb = len(self.bookings)
+        disc = archetype != "owner" and nb % 3 == 1  # every 3rd booking: ₹100 / sq ft festival discount
+        tot = cost["totals"]["total"] - (round(100 * area) if disc and area else 0)  # Total (before GST)
+        p5 = round(tot * pct / 100)
+        if nb == 10 and tot > 4500000:
+            p5 = tot - 4500000  # account exactly ₹45,00,000 → still 1 %
+        pin = {
+            "discount_mode": "per_sqft" if area else "total",
+            "discount_rate": 100 if disc and area else 0,
+            "discount_total": 0,
+            "p5": p5,
+            "gst_account_percent": 0 if archetype == "owner" else (5 if nb == 7 else None),  # set by hand
+            "gst_parking": {"on": True} if nb == 4 else None,  # the 2-parking flat: GST on parking
+            "gst_maintenance": {"on": True} if nb == 5 else None,
+            "locked": {
+                "flat_value": cost["totals"]["flat"],
+                "parking": cost["totals"]["parking"],
+                "maintenance": cost["totals"]["maintenance"],
+                "others_total": cost["totals"]["others_total"],
+            },
+        }
         body = {
             "flat_id": flat["id"],
             "customer_id": cust["id"],
             "booking_date": d2s(when),
-            "agreement_value": price,
-            "cash_agreed": cash,
-            "account_agreed": round(price - cash, 2),
+            "price": pin,
+            "discount_reason": "Festival offer" if disc and area else None,
             "lead_id": ld["id"],
             "sales_user_id": rm["id"],
             "payment_plan_id": plan["id"] if plan else None,
-            "other_charges": oc,
-            "agreement_gst_percent": 0 if archetype == "owner" else 5,  # owner's worked example is agreement-only
             "remarks": remarks or f"story:{archetype}",
             "co_applicant_customer_ids": [co["id"]] if co else [],
         }
@@ -594,6 +561,40 @@ class Story:
         }
         self.bookings.append(rec)
         return rec
+
+    async def cost_flat(self, flat, area, rate, price, n_slots, archetype, charges, pcode, when):
+        """3J: per-sq-ft and fixed lines on purpose — SGH maintenance ₹150/sq ft, elsewhere fixed ₹3,00,000;
+        parking fixed ₹3,00,000 per slot (0 / 1 / 2 slots); other costs from the charge-type master."""
+        owner = archetype == "owner"
+        others = []
+        if not owner:
+            others.append({"charge_type_id": self.charges["LEGAL"]["id"], "mode": "fixed", "amount": 15000})
+            if len(self.bookings) % 2 == 0:
+                others.append({"charge_type_id": self.charges["CLUB"]["id"], "mode": "per_sqft", "rate": 50})
+            for code, _mode in charges or []:
+                if code not in ("PARKING", "MAINT", "MAINT_DEPOSIT", "GST", "BOUNCE", "LEGAL", "CLUB"):
+                    ct = self.charges[code]
+                    others.append(
+                        {"charge_type_id": ct["id"], "mode": "fixed", "amount": int(ct.get("default_amount") or 25000)}
+                    )
+        if owner:
+            flat_line = {"mode": "fixed", "amount": 10000000}
+        elif rate and area:
+            flat_line = {"mode": "per_sqft", "rate": rate}
+        else:
+            flat_line = {"mode": "fixed", "amount": int(price)}
+        body = {
+            "flat": flat_line,
+            "parking": {"mode": "fixed", "amount": 300000 * n_slots} if n_slots else None,
+            "maintenance": None
+            if owner
+            else (
+                {"mode": "per_sqft", "rate": 150} if pcode == "SGH" and area else {"mode": "fixed", "amount": 300000}
+            ),
+            "others": others,
+        }
+        cost = await self.api.put(f"/api/flat-cost/{flat['id']}", body, as_of=when - timedelta(days=2))
+        return body, cost
 
     async def loan_plan(self, base: dict, b: dict, when: date) -> dict:
         """Copy of the tower's default plan with 45 days to pay each stage bill, created + assigned through the API."""
@@ -1047,7 +1048,7 @@ class Story:
         if bk and bk["active"] and not bk.get("revised") and month > bk["booked"].replace(day=1):
             d = await a.get(f"/api/bookings/{bk['id']}", as_of=upto)
             av = d["agreement_value_paise"]
-            cash = round(av * 0.5)
+            cash = round(av / 100 * 0.5) * 100  # 3J: whole rupees inside Flat + parking
             await a.post(
                 f"/api/bookings/{bk['id']}/agreement-revisions",
                 {
@@ -1075,6 +1076,18 @@ class Story:
                 if f["status"] == "Available" and f.get("price") and f["price"] < d["agreement_value_paise"] / 100
             ]
             tgt = sorted(cands, key=lambda f: -f["price"])[0]
+            tb = next(k for k, fl in self.flats.items() if any(x["id"] == tgt["id"] for x in fl))
+            await self.cost_flat(  # 3J: the new flat is costed in the master before the transfer
+                tgt,
+                tgt.get("saleable_sqft") or tgt.get("super_builtup_sqft"),
+                tgt.get("rate_per_sqft") or self.blocks[tb].get("rate_per_sqft"),
+                tgt["price"],
+                0,
+                "transfer",
+                None,
+                self.blocks[tb]["project_code"],
+                bk["booked"] + timedelta(days=60),
+            )
             tgt["status"] = "Booked"
             bk["flat"]["status"] = "Available"
             await a.post(
