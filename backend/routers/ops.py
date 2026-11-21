@@ -67,6 +67,7 @@ async def ops(window: int = 900, user: dict = Depends(require("admin.system_heal
         "alerts": alerts.LAST,
         "backup": await _backup_status(),
         "storage": await storage_usage(),
+        "file_storage": await file_storage_status(),
         "uniqueness": ((await db.settings.find_one({"key": "invariants_v1"}, {"_id": 0, "value.uniqueness": 1})) or {})
         .get("value", {})
         .get("uniqueness", []),
@@ -123,6 +124,54 @@ async def _review_3ir() -> dict:
         "zero_access_indexes": zero,
         "offsite_backup": (off or {}).get("value"),
     }
+
+
+async def file_storage_status() -> dict:
+    """3S REQ-465: File & media storage used of the 5 GB (ledger of every write + the one-time "before 3S" estimate),
+    by purpose; amber ≥ 70 %, red ≥ 90 %; ≥ 95 % pauses optional writes (backups, re-generated copies)."""
+    import storage
+    from tools import backup as BK
+
+    rows = await db.storage_ledger.aggregate(
+        [
+            {"$match": {"real": True}},
+            {"$group": {"_id": "$purpose", "bytes": {"$sum": "$bytes"}, "objects": {"$sum": 1}}},
+        ]
+    ).to_list(None)
+    base = ((await db.settings.find_one({"key": "storage_before_3s"}, {"_id": 0, "value": 1})) or {}).get("value") or {}
+    by = sorted(
+        ({"purpose": r["_id"], "bytes": r["bytes"], "objects": r["objects"]} for r in rows), key=lambda r: -r["bytes"]
+    )
+    if base.get("bytes"):
+        by.append({"purpose": "before 3S (estimate)", "bytes": int(base["bytes"]), "objects": base.get("objects")})
+    used = sum(r["bytes"] for r in by)
+    pct = round(used * 100 / storage.QUOTA_BYTES, 1)
+    last = ((await db.settings.find_one({"key": "last_offsite_backup"}, {"_id": 0, "value": 1})) or {}).get("value")
+    return {
+        "used_bytes": used,
+        "quota_bytes": storage.QUOTA_BYTES,
+        "percent": pct,
+        "tone": "red" if pct >= 90 else "amber" if pct >= 70 else "ok",
+        "optional_writes_paused": pct >= 95,
+        "by_purpose": by,
+        "real_storage": storage.is_real(),
+        "offsite": {
+            "policy": BK.offsite_policy(),
+            "last": {k: (last or {}).get(k) for k in ("copied_at", "bytes", "archive", "why")} if last else None,
+            "next": BK.next_offsite(last) or "by hand (preview)",
+        },
+    }
+
+
+@router.post("/ops/offsite-copy")
+async def offsite_copy_now(user: dict = Depends(require("admin.data.backup"))):
+    """3S REQ-468: copy the latest local backup off-cluster by hand (skipped if identical to the last copy)."""
+    from tools import backup as BK
+
+    m = ((await db.settings.find_one({"key": "last_backup"}, {"_id": 0, "value": 1})) or {}).get("value")
+    if not m:
+        raise ApiError(409, "No local backup yet — run a backup first", "NO_BACKUP")
+    return await BK.offsite_if_due(db, m, "manual")
 
 
 async def _backup_status() -> dict:

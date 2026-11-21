@@ -60,6 +60,9 @@ def start(port, extra=None, cpus=None):
     with socket.socket() as s:  # 3I: a server left from an earlier run would answer instead of this one
         if s.connect_ex(("127.0.0.1", port)) == 0:
             raise RuntimeError(f"port {port} already in use — stop the old drill server first")
+    from tools import fake_storage
+
+    fake_storage.use_fake()  # 3S REQ-467: drills never write to the real File & media storage
     env = {**os.environ, "DB_NAME": SCRATCH, "LOGIN_RATE_LIMIT_BYPASS_TOKEN": BYPASS, "KKT_ROLE": "test",
            "BACKUP_ENABLED": "0", "DEMO_AUTO_REFRESH": "false", "ACCESS_TOKEN_MINUTES": "120", **(extra or {})}  # fmt: skip
     env.pop("REDIS_URL", None) if not (extra or {}).get("REDIS_URL") else None
@@ -305,20 +308,14 @@ def races(label, reps):
         if done >= reps:
             break
         plans = A.get(f"/api/projects/{f['project_id']}/blocks/{f['block_id']}/payment-plans").json().get("items") or []
-        price = f["price_paise"] / 100
-        pre = A.post(
-            "/api/bookings/breakdown-preview",
-            json={"flat_id": f["id"], "agreement_value": price, "has_plan": bool(plans)},
-        )
-        if pre.status_code != 200 or not plans:
+        price = round(f["price_paise"] / 100)
+        if not plans:
             continue
-        oc = [
-            {k: x.get(k) for k in ("charge_type_id", "name", "source", "amount", "gst_percent", "demand_at")}
-            for x in pre.json()["charges"]
-            if x.get("code") != "AGR_GST"
-        ]
-        body = {"flat_id": f["id"], "customer_id": cust["id"], "booking_date": TODAY, "agreement_value": price, "cash_agreed": 0,
-                "account_agreed": price, "payment_plan_id": plans[0]["id"], "other_charges": oc, "agreement_gst_percent": 5, "remarks": "drill"}  # fmt: skip
+        cost = A.put(f"/api/flat-cost/{f['id']}", json={"flat": {"mode": "fixed", "amount": price}})  # 3J v2 card first
+        if cost.status_code != 200:
+            continue
+        body = {"flat_id": f["id"], "customer_id": cust["id"], "booking_date": TODAY, "payment_plan_id": plans[0]["id"],
+                "price": {"discount_mode": "total", "discount_total": 0, "p5": 0}, "remarks": "drill"}  # fmt: skip
         before_d = db.demands.count_documents({"flat_id": f["id"]})
         ra, rb = both(lambda: A.post("/api/bookings", json=body, headers={"Idempotency-Key": uuid.uuid4().hex}),
                       lambda: B.post("/api/bookings", json=body, headers={"Idempotency-Key": uuid.uuid4().hex}))  # fmt: skip

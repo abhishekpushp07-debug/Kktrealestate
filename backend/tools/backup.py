@@ -13,7 +13,7 @@ import shutil
 import subprocess
 import sys
 import time
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
@@ -204,6 +204,42 @@ def latest_manifest(out_dir: str = BACKUP_DIR, db_name: str | None = None) -> di
     return json.load(open(os.path.join(out_dir, files[-1]))) if files else None
 
 
+def offsite_policy() -> str:
+    """3S REQ-468: production copies weekly (and right after Start fresh); preview only by hand. OFFSITE_BACKUP_SCHEDULE
+    = weekly | manual overrides; default from the demo flag (preview runs the demo refresh, production never does)."""
+    v = (os.environ.get("OFFSITE_BACKUP_SCHEDULE") or "").strip().lower()
+    if v in ("weekly", "manual"):
+        return v
+    return "manual" if (os.environ.get("DEMO_AUTO_REFRESH") or "").lower() in ("1", "true", "yes") else "weekly"
+
+
+def next_offsite(last: dict | None) -> str | None:
+    if offsite_policy() != "weekly":
+        return None
+    if not last or not last.get("copied_at"):
+        return "next nightly backup"
+    return (datetime.fromisoformat(last["copied_at"]) + timedelta(days=7)).isoformat()
+
+
+async def offsite_if_due(db, m: dict, why: str) -> dict:
+    """Copy off-cluster when the policy says so; never twice for the same archive content (sha256). why = nightly |
+    start_fresh | manual. Returns the copy, or {"skipped": reason}."""
+    last = ((await db.settings.find_one({"key": "last_offsite_backup"}, {"_id": 0, "value": 1})) or {}).get("value")
+    if why == "nightly":
+        if offsite_policy() != "weekly":
+            return {"skipped": "preview: off-cluster copies by hand only"}
+        nxt = next_offsite(last)
+        if last and nxt and datetime.fromisoformat(nxt) > datetime.now(timezone.utc):
+            return {"skipped": f"weekly: next copy after {nxt[:10]}"}
+    if last and last.get("sha256") == m.get("sha256"):
+        return {"skipped": "identical to the last copy (sha256)"}
+    off = await copy_offsite(m)
+    off["why"] = why
+    off["tieouts"] = await __import__("tools.offsite_drill", fromlist=["x"]).tieouts(db)
+    await db.settings.update_one({"key": "last_offsite_backup"}, {"$set": {"value": off}}, upsert=True)
+    return off
+
+
 async def copy_offsite(m: dict, out_dir: str = BACKUP_DIR) -> dict:
     """Stream one archive to object storage under backups/<archive> and return what System Health shows."""
     import storage
@@ -237,10 +273,8 @@ async def backup_job():
             await db.settings.update_one({"key": "last_backup_skip"}, {"$set": {"value": m}}, upsert=True)
             return await job_runs.finish(run, m)
         await db.settings.update_one({"key": "last_backup"}, {"$set": {"value": m}}, upsert=True)
-        try:  # 3IR REQ-435: a copy off the database cluster (Emergent Object Storage); the local archive stays
-            m["offsite"] = await copy_offsite(m)
-            m["offsite"]["tieouts"] = await __import__("tools.offsite_drill", fromlist=["x"]).tieouts(db)
-            await db.settings.update_one({"key": "last_offsite_backup"}, {"$set": {"value": m["offsite"]}}, upsert=True)
+        try:  # 3IR REQ-435 / 3S REQ-468: off-cluster copy (weekly on production, by hand on preview); local stays
+            m["offsite"] = await offsite_if_due(db, m, "nightly")
         except Exception as e:  # noqa: BLE001
             await job_runs.item_failed(run, "offsite copy", e)
         return await job_runs.finish(run, m)

@@ -355,24 +355,11 @@ class VU:
             M.assertions["journey_without_flat(no inventory left)"] += 1
             await a.call("GET", f"/api/customers/{cu['id']}/panels", accept=(200,))
             return
-        price = flat["price"]
-        pre = await a.call(
-            "POST",
-            "/api/bookings/breakdown-preview",
-            {"flat_id": flat["id"], "agreement_value": price, "has_plan": True},
+        price = round(flat["price"])
+        cost = await a.call(  # 3J v2: a new booking needs the flat's cost card (Masters → Flat cost)
+            "PUT", f"/api/flat-cost/{flat['id']}", {"flat": {"mode": "fixed", "amount": price}}
         )
-        charges = [
-            {
-                "charge_type_id": c.get("charge_type_id"),
-                "name": c["name"],
-                "source": c.get("source"),
-                "amount": c["amount"],
-                "gst_percent": c["gst_percent"],
-                "demand_at": c["demand_at"],
-            }
-            for c in (pre or {}).get("charges", [])
-            if c.get("code") != "AGR_GST"
-        ]
+        total = ((cost or {}).get("totals") or {}).get("total") or price
         plan = S["plans"].get(flat["block_id"])
         bk = await a.call(
             "POST",
@@ -381,13 +368,9 @@ class VU:
                 "flat_id": flat["id"],
                 "customer_id": cu["id"],
                 "booking_date": today,
-                "agreement_value": price,
-                "cash_agreed": round(price * 0.4, 2),
-                "account_agreed": round(price * 0.6, 2),
+                "price": {"discount_mode": "total", "discount_total": 0, "p5": round(total * 0.4)},
                 "lead_id": ld["id"],
                 "payment_plan_id": plan["id"] if plan else None,
-                "other_charges": charges,
-                "agreement_gst_percent": 5,
                 "co_applicant_customer_ids": [co["id"]] if co else [],
                 "remarks": "load_test",
             },
@@ -398,9 +381,9 @@ class VU:
             )
             return
         M.ok(
-            "booking_total_matches_preview",
-            not pre or abs(bk["pricing"]["total_final_value"] - pre["total_final_value"]) < 0.01,
-            f"{bk['pricing']['total_final_value']} vs {pre and pre['total_final_value']}",
+            "booking_on_v2_price_card",
+            (bk.get("pricing") or {}).get("model") == "3j-v2",
+            f"pricing model {(bk.get('pricing') or {}).get('model')}",
         )
         await think()
         amt = round(price * 0.05, 2)

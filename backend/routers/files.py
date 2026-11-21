@@ -230,16 +230,24 @@ async def upload_complete(upload_id: str, request: Request, user: dict = Depends
     mime = _verify(first[:4096], u["filename"], None)
     ext = os.path.splitext(u["filename"])[1].lower()
     key = f"files/{upload_id[:2]}/{upload_id}{ext}"
-    with (
-        tempfile.TemporaryFile() as spool
-    ):  # request-scoped spool: parts live in object storage; the final object is PUT with exact length
+    spool = tempfile.TemporaryFile()  # request-scoped: parts live in object storage; final object PUT with exact length
+    try:
         with _storage_errors("read"):  # 3I: assembled in a worker thread (was blocking network reads on the event loop)
             sha, size = await asyncio.to_thread(_assemble, upload_id, u["parts"], spool)
         if size != u["size"]:
             raise ApiError(422, f"Assembled size {size} ≠ declared {u['size']}", "VALIDATION_ERROR")
+        if mime in VARIANT_MIMES:  # 3S REQ-470: photos kept at ≤ 2,560 px long side (original kept if already smaller)
+            spool, mime, size, sha, ext = await asyncio.to_thread(_fit_photo, spool, mime, size, sha, ext)
+            key = f"files/{upload_id[:2]}/{upload_id}{ext}"
         spool.seek(0)
-        with _storage_errors("upload"):
-            await storage.put_stream(key, spool, mime, size)
+        same = await asyncio.to_thread(storage.find_by_hash, sha)  # 3S REQ-469: same content → stored once
+        if same:
+            key = same
+        else:
+            with _storage_errors("upload"):
+                await storage.put_stream(key, spool, mime, size, sha)
+    finally:
+        spool.close()
     fid = str(uuid.uuid4())
     is_kyc = u.get("kind") in kyc.KYC_KINDS
     doc = {
@@ -294,6 +302,50 @@ async def upload_complete(upload_id: str, request: Request, user: dict = Depends
     if doc["is_image"]:
         asyncio.create_task(variants_job([fid]))
     return present(doc, user)
+
+
+MAX_SIDE = 2560
+
+
+def _fit_photo(spool, mime: str, size: int, sha: str, ext: str):
+    """3S REQ-470: a photo longer than 2,560 px is resized and re-encoded (JPEG q85; WebP stays WebP); the original is
+    kept when it is already within the limit or the re-encode would not be smaller."""
+    from PIL import Image, ImageOps
+
+    spool.seek(0)
+    try:
+        with Image.open(spool) as im:
+            if max(im.size) <= MAX_SIDE:
+                return spool, mime, size, sha, ext
+            im = ImageOps.exif_transpose(im)
+            im.thumbnail((MAX_SIDE, MAX_SIDE))
+            out = io.BytesIO()
+            if mime == "image/webp":
+                im.save(out, "WEBP", quality=82, method=4)
+                new_mime, new_ext = "image/webp", ".webp"
+            else:
+                im.convert("RGB").save(out, "JPEG", quality=85, optimize=True, progressive=True)
+                new_mime, new_ext = "image/jpeg", ".jpg"
+    except Exception:  # noqa: BLE001 — not decodable: store as uploaded
+        return spool, mime, size, sha, ext
+    data = out.getvalue()
+    if len(data) >= size:
+        return spool, mime, size, sha, ext
+    spool.close()
+    new = tempfile.TemporaryFile()
+    new.write(data)
+    return new, new_mime, len(data), hashlib.sha256(data).hexdigest(), new_ext
+
+
+def fit_photo_bytes(data: bytes, mime: str) -> tuple[bytes, str]:
+    """REQ-470 for in-memory photo uploads (project photos): same rule as `_fit_photo`."""
+    spool = tempfile.TemporaryFile()
+    spool.write(data)
+    out, new_mime, _, _, _ = _fit_photo(spool, mime, len(data), "", "")
+    out.seek(0)
+    got = out.read()
+    out.close()
+    return got, new_mime
 
 
 # ---- variants job -----------------------------------------------------------------------------------------------------

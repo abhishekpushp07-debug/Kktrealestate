@@ -956,7 +956,10 @@ async def start_fresh(body: StartFreshIn, request: Request, user: dict = Depends
     m = await asyncio.to_thread(BK.run_backup, BK.BACKUP_DIR, os.environ["DB_NAME"])
     if not m.get("archive"):
         raise ApiError(503, "Backup failed — nothing was removed", "BACKUP_FAILED")
-    off = await BK.copy_offsite(m)
+    try:  # 3S REQ-468: right after Start fresh (unless identical to the last copy / storage ≥ 95 %)
+        off = await BK.offsite_if_due(db, m, "start_fresh")
+    except Exception as e:  # noqa: BLE001
+        off = {"skipped": str(e)[:200]}
     removed = await SF.purge(db)
     await recompute_all()
     await write_audit(

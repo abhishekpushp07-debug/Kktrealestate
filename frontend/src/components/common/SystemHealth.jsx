@@ -4,6 +4,7 @@ import api from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 import { DemoRefresh } from "./DemoRefresh";
+import { FileStorage } from "./FileStorage";
 
 const human = (k) => {
   const t = String(k).replace(/_/g, " ").toLowerCase();
@@ -480,6 +481,7 @@ export function SystemHealthCard() {
           <FastCache r={d.caches?.redis} />
           <ReportFigures r={d.report_figures} />
           <Review3IR r={d.review_3ir} />
+          <FileStorage s={d.file_storage} />
           <MemberNumbers m={d.member_numbers} />
           <div className="mt-5 grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
             <OpsJobs d={d} jobs={jobs} />

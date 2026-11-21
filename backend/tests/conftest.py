@@ -42,6 +42,12 @@ PREVIEW_DB = os.environ.get("KKT_PREVIEW_DB") or os.environ["DB_NAME"]
 os.environ["KKT_PREVIEW_DB"] = (
     PREVIEW_DB  # workers inherit DB_NAME=kkt_test; remember the real preview name for the never-touch assertion
 )
+# 3S REQ-467: the suite (this process, every worker, the private backend) uses the local fake storage server, and the
+# guard refuses any write to the real Emergent File & media storage (KKT_STORAGE_SMOKE=1 allows one ≤ 1 KB check).
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from tools import fake_storage as _fake_storage  # noqa: E402
+
+_fake_storage.use_fake()
 TEST_DB = os.environ.get("KKT_TEST_DB", "kkt_test")
 TEST_PORT = int(os.environ.get("KKT_TEST_PORT", "8021"))
 _server_proc = None
@@ -199,6 +205,8 @@ def _start_private_backend():
         "KKT_JOB_SETTLE_S": "0",  # tests expect the scheduler at once
         "DEMO_AUTO_REFRESH": "false",  # the private test backend never rebuilds its snapshot DB at 03:00 IST
         "ACCESS_TOKEN_MINUTES": "60",  # one cached login per account per session must outlive a slow full run
+        "KKT_STORAGE_URL": os.environ["KKT_STORAGE_URL"],
+        "KKT_STORAGE_GUARD": "1",
     }  # test servers never mongodump (filled the shared volume once)
     with open("/tmp/kkt_test_backend.log", "w") as log:  # the child keeps its own dup of the fd
         _server_proc = subprocess.Popen(
@@ -341,6 +349,8 @@ def _v2_body(self, url, kwargs):
 
 
 def _bypass_request(self, method, url, **kwargs):
+    if isinstance(url, str) and "/objstore/" in url and not url.startswith("http://127.0.0.1:"):
+        raise AssertionError(f"REAL_STORAGE_FORBIDDEN: a test reached the real File & media storage ({url[:80]})")
     if isinstance(url, str) and "/api/" in url:
         h = dict(kwargs.get("headers") or {})
         h.setdefault("X-Rate-Limit-Bypass", BYPASS)
@@ -685,7 +695,15 @@ def pytest_runtest_protocol(item, nextitem):
 
 
 def pytest_sessionfinish(session, exitstatus):
-    """A failed run keeps the private backend's log (next session overwrites /tmp/kkt_test_backend.log)."""
+    """A failed run keeps the private backend's log (next session overwrites /tmp/kkt_test_backend.log).
+    3S REQ-467: the suite fails if any object reached the real File & media storage (ledger rows with real=True)."""
+    if not os.environ.get("PYTEST_XDIST_WORKER"):
+        from pymongo import MongoClient
+
+        n = MongoClient(os.environ["MONGO_URL"])[TEST_DB].storage_ledger.count_documents({"real": True})
+        print(f"\n[3S] real File & media storage writes this suite: {n}")
+        if n:
+            session.exitstatus = 1
     if session.testsfailed and os.path.exists("/tmp/kkt_test_backend.log"):
         import shutil
 

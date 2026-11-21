@@ -1,20 +1,131 @@
 import asyncio
+import hashlib
 import logging
 import os
+import time
+from datetime import UTC, datetime
 
 import requests
 
 logger = logging.getLogger("kkt.storage")
 STORAGE_BASE = (os.environ.get("INTEGRATION_PROXY_URL") or "").strip() or "https://integrations.emergentagent.com"
-STORAGE_URL = STORAGE_BASE.rstrip("/") + "/objstore/api/v1/storage"
+REAL_URL = STORAGE_BASE.rstrip("/") + "/objstore/api/v1/storage"
+# 3S REQ-467: tests / QA tools point this at the local fake storage server (tests/fake_storage.py)
+STORAGE_URL = (os.environ.get("KKT_STORAGE_URL") or "").strip() or REAL_URL
+QUOTA_BYTES = 5 * 1024**3  # 3S: Emergent File & media storage — 5 GB per organisation, objects can't be deleted
+OPTIONAL = {"backup", "generated"}  # stopped first at ≥ 95 % (REQ-466)
 EMERGENT_KEY = os.environ.get("EMERGENT_LLM_KEY")
 APP_NAME = "kkt-erp"
 _state = {"key": None}
 
 
+class StorageFull(RuntimeError):
+    """3S REQ-466: an optional write refused because File & media storage is ≥ 95 % used."""
+
+
+def is_real() -> bool:
+    return STORAGE_URL == REAL_URL
+
+
+def _guard(size: int):
+    """3S REQ-467: with KKT_STORAGE_GUARD=1 (the test suite / QA tools) nothing reaches the real storage — except one
+    ≤ 1 KB smoke check when KKT_STORAGE_SMOKE=1 is set explicitly."""
+    if is_real() and os.environ.get("KKT_STORAGE_GUARD") == "1":
+        if not (os.environ.get("KKT_STORAGE_SMOKE") == "1" and size <= 1024):
+            raise RuntimeError("REAL_STORAGE_FORBIDDEN: tests and QA tools must use the fake storage server")
+
+
+def purpose_of(path: str) -> str:
+    p = path.split("/", 1)[1] if path.startswith(APP_NAME + "/") else path
+    for prefix, purpose in (
+        ("backups/", "backup"),
+        ("uploads/", "upload-part"),  # resumable parts (deleted after complete): never a dedupe target
+        ("files/", "upload"),
+        ("variants/", "photo"),
+        ("kyc/", "kyc"),
+        ("documents/", "document"),
+        ("docs/", "generated"),
+        ("generated/", "generated"),
+        ("photos/", "photo"),
+        ("visits/", "photo"),
+        ("support/", "upload"),
+        ("cms/", "document"),
+        ("projects/", "document"),
+        ("project-photos/", "photo"),
+        ("construction/", "photo"),
+        ("exports/", "generated"),
+        ("brochures/", "generated"),
+    ):
+        if p.startswith(prefix):
+            return purpose
+    return "document"
+
+
+_sync = {"db": None, "usage": (0.0, 0)}
+
+
+def _db():
+    if _sync["db"] is None:
+        from pymongo import MongoClient
+
+        _sync["db"] = MongoClient(os.environ["MONGO_URL"])[os.environ["DB_NAME"]]
+    return _sync["db"]
+
+
+def usage_bytes(fresh: bool = False) -> int:
+    """Real bytes written (storage ledger) + the one-time "before 3S" estimate; cached 30 s."""
+    at, val = _sync["usage"]
+    if fresh or time.monotonic() - at > 30:
+        d = _db()
+        got = list(
+            d.storage_ledger.aggregate([{"$match": {"real": True}}, {"$group": {"_id": None, "b": {"$sum": "$bytes"}}}])
+        )
+        base = (d.settings.find_one({"key": "storage_before_3s"}) or {}).get("value") or {}
+        val = (got[0]["b"] if got else 0) + int(base.get("bytes") or 0)
+        _sync["usage"] = (time.monotonic(), val)
+    return val
+
+
+def _check_quota(path: str, size: int):
+    purpose = purpose_of(path)
+    if is_real() and purpose in OPTIONAL and usage_bytes() + size >= 0.95 * QUOTA_BYTES:
+        raise StorageFull(f"File storage is 95 % full — {purpose} copies are paused; uploads still work")
+
+
+def _ledger(path: str, size: int, content_type: str, sha256: str | None):
+    """3S REQ-464: every object written is recorded (best effort — a ledger hiccup never fails the upload)."""
+    if "PYTEST_CURRENT_TEST" in os.environ:  # a test calling storage directly: no ledger in whatever DB the runner has
+        return
+    try:
+        _db().storage_ledger.insert_one(
+            {
+                "path": path,
+                "bytes": int(size),
+                "purpose": purpose_of(path),
+                "content_type": content_type,
+                "sha256": sha256,
+                "real": is_real(),
+                "created_at": datetime.now(UTC).isoformat(),
+            }
+        )
+        at, val = _sync["usage"]
+        _sync["usage"] = (at, val + (int(size) if is_real() else 0))
+    except Exception:  # noqa: BLE001
+        logger.exception("storage ledger write failed for %s", path)
+
+
+def find_by_hash(sha256: str) -> str | None:
+    """3S REQ-469: an object with the same content already stored → its path (stored once, linked again)."""
+    r = _db().storage_ledger.find_one(
+        {"sha256": sha256, "real": is_real(), "purpose": {"$in": ["upload", "kyc", "document", "photo"]}}, {"path": 1}
+    )
+    return r["path"] if r else None
+
+
 def init_storage(force: bool = False):
     if _state["key"] and not force:
         return _state["key"]
+    _guard(0)
     resp = requests.post(f"{STORAGE_URL}/init", json={"emergent_key": EMERGENT_KEY}, timeout=30)
     resp.raise_for_status()
     _state["key"] = resp.json()["storage_key"]
@@ -30,8 +141,8 @@ def _put(path: str, data: bytes, content_type: str) -> dict:
     3I: a request-sized payload (≤ 16 MB) shares one deadline inside the request budget, so a hung storage connection
     is retried within the request instead of the request being cut at 60 s with no retry. Each attempt gets an equal
     slot of what is left for connect AND read: the gateway can take > 5 s to accept a connection after a large upload."""
-    import time
-
+    _guard(len(data))
+    _check_quota(path, len(data))
     key = init_storage()
     per = 120 + len(data) // (1024 * 1024)
     end = time.monotonic() + REQUEST_BUDGET_S - 8 if len(data) <= SMALL_PUT else None
@@ -62,6 +173,7 @@ def _put(path: str, data: bytes, content_type: str) -> dict:
             if resp.status_code >= 500:
                 raise requests.HTTPError(f"storage {resp.status_code}", response=resp)
             resp.raise_for_status()
+            _ledger(path, len(data), content_type, hashlib.sha256(data).hexdigest())
             return resp.json()
         except (requests.HTTPError, requests.ConnectionError, requests.Timeout) as e:
             if isinstance(e, requests.HTTPError) and e.response is not None and e.response.status_code < 500:
@@ -75,8 +187,6 @@ def _put(path: str, data: bytes, content_type: str) -> dict:
 
 def _transient(fn, what: str):
     """Gateway 5xx / connection reset / timeout under load are retried 3× with backoff (4xx are real answers)."""
-    import time
-
     last = None
     for attempt in range(3):
         try:
@@ -122,7 +232,9 @@ async def init_storage_async():
 
 
 # ---- Phase J4: streaming primitives (no whole-file buffering) ----------------------------------------------------
-def _put_stream(path: str, fileobj, content_type: str, size: int) -> dict:
+def _put_stream(path: str, fileobj, content_type: str, size: int, sha256: str | None = None) -> dict:
+    _guard(size)
+    _check_quota(path, size)
     headers = {"Content-Type": content_type, "Content-Length": str(size)}
 
     def go():
@@ -146,6 +258,7 @@ def _put_stream(path: str, fileobj, content_type: str, size: int) -> dict:
 
     resp = _transient(go, "put_stream")
     resp.raise_for_status()
+    _ledger(path, size, content_type, sha256)
     return resp.json()
 
 
@@ -161,9 +274,9 @@ def _iter_stream(path: str, chunk: int = 1 << 20):
         yield from resp.iter_content(chunk)
 
 
-async def put_stream(path: str, fileobj, content_type: str, size: int) -> dict:
+async def put_stream(path: str, fileobj, content_type: str, size: int, sha256: str | None = None) -> dict:
     """Upload from an open file object (chunked transfer, memory O(chunk))."""
-    return await asyncio.to_thread(_put_stream, path, fileobj, content_type, size)
+    return await asyncio.to_thread(_put_stream, path, fileobj, content_type, size, sha256)
 
 
 def iter_object(path: str, chunk: int = 1 << 20):

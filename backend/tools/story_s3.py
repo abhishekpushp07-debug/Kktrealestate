@@ -247,10 +247,10 @@ def run(keep=False):
         "04_customer360_empty.jpeg",
     )
     # 5. Booking
-    api(
-        "POST",
-        "/bookings/breakdown-preview",
-        {"flat_id": flat["id"], "agreement_value": 6500000, "agreement_gst_percent": 5},
+    cost = api(  # 3J v2: the flat's cost card (Masters → Flat cost) — ₹65,00,000 flat + 3 × 1,250 × 24 maintenance
+        "PUT",
+        f"/flat-cost/{flat['id']}",
+        {"flat": {"mode": "fixed", "amount": 6500000}, "maintenance": {"mode": "fixed", "amount": 90000}},
     )
     bk = api(
         "POST",
@@ -259,11 +259,16 @@ def run(keep=False):
             "flat_id": flat["id"],
             "customer_id": cust["id"],
             "booking_date": date.today().isoformat(),
-            "agreement_value": 6500000,
-            "cash_agreed": 3900000,
-            "account_agreed": 2600000,
-            "agreement_gst_percent": 5,
-            "other_charges": None,
+            "price": {
+                "discount_mode": "total",
+                "discount_total": 0,
+                "p5": 3900000,
+                "gst_account_percent": 5,
+                "locked": {
+                    "flat_value": cost["totals"]["flat"],
+                    **{k: cost["totals"][k] for k in ("parking", "maintenance", "others_total")},
+                },
+            },
             "payment_plan_id": next(p["id"] for p in plans if p["is_default"]),
             "parking_slot_ids": [],
         },

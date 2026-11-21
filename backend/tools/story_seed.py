@@ -708,7 +708,8 @@ class Story:
             headroom["Cash"] -= cash_due
             headroom["Account"] -= acc_due
             if cash_due:
-                await self.pay(bk, pay_on, "Cash", cash_due, R.choice(["CASH", "CASH", "UPI"]))
+                # 3J: only P5 mode settles the P5 share (a UPI receipt is Account money); same rng draw as before
+                await self.pay(bk, pay_on, "Cash", cash_due, R.choice(["CASH", "CASH", "CASH"]))
             if acc_due:
                 if arch == "loan" and dm.get("installment_seq", 1) > 1:
                     half = acc_due // 2

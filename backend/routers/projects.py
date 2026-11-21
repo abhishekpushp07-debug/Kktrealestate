@@ -1,3 +1,4 @@
+import asyncio
 import uuid
 from typing import Literal
 
@@ -482,6 +483,10 @@ async def add_photo(
     if not ext or not data or len(data) > 15 * 1024 * 1024 or not sniff(data, mime):
         raise ApiError(422, PHOTO_MSG, "BAD_PHOTO")
     pid = uuid.uuid4().hex
+    from routers.files import fit_photo_bytes
+
+    data, mime = await asyncio.to_thread(fit_photo_bytes, data, mime)
+    ext = PHOTO_EXT.get(mime, ext)
     try:
         res = await put_object(f"{APP_NAME}/project-photos/{project_id}/{pid}.{ext}", data, mime)
     except Exception as e:

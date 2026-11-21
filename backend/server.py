@@ -471,6 +471,11 @@ async def lifespan(app: FastAPI):
             _spawn(ensure_indexes())
         except Exception:
             logger.exception("[startup] ensure_indexes failed (continuing)")
+        await db.settings.update_one(  # 3S REQ-471: org-wide "before 3S" estimate (tools/storage_estimate.py), once
+            {"key": "storage_before_3s"},
+            {"$setOnInsert": {"value": {"bytes": 569252961, "objects": 56, "basis": "3S one-time estimate"}}},
+            upsert=True,
+        )
         _co = await db.companies.find_one({}, {"_id": 0, "time_zone": 1}, sort=[("created_at", 1)]) or {}
         __import__("services.clock", fromlist=["set_business_tz"]).set_business_tz(_co.get("time_zone"))  # REQ-60
         _spawn(
