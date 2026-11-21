@@ -1651,8 +1651,8 @@ REGISTRY |= {
             _NAME,
             _FLAT,
             _col("kind", "What changed", "status", width=14),
-            _col("from", "From", width=14),
-            _col("to", "To", width=14),
+            _col("from", "From", width=19),  # REQ-441: "P5 mode ₹x · Account ₹y" fits on one line
+            _col("to", "To", width=19),
             _col("change", "Agreement change", "money"),
             _col("by", "By", width=12),
             _col("reason", "Reason", default=False, width=24),

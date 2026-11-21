@@ -531,7 +531,7 @@ def main(base):
     cv = g("/reports/collections-v2", from_date=m0, to_date=t0.isoformat(), group_by="bucket")
     rows_cv = {r["group"]: r.get("total_paise", 0) for r in cv.get("rows", [])}
     cv_split = {
-        "Cash": rows_cv.get("Cash", 0),
+        "Cash": rows_cv.get("P5 mode", rows_cv.get("Cash", 0)),  # REQ-441 label
         "Account": rows_cv.get("Account", 0),
         "Other": rows_cv.get("Other charges", 0),
     }

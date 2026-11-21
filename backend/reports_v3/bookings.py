@@ -284,7 +284,7 @@ async def changes(user, ctx):
         for v in b.get("agreement_revisions") or []:
             bf, af = v.get("before") or {}, v.get("after") or {}
             split = lambda x: (
-                f"Cash {inr(x.get('cash_agreed_paise', 0))} · Account {inr(x.get('account_agreed_paise', 0))}"
+                f"P5 mode {inr(x.get('cash_agreed_paise', 0))} + Account {inr(x.get('account_agreed_paise', 0))}"
             )
             add(
                 bid,

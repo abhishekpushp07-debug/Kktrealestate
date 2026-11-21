@@ -75,7 +75,7 @@ def diff(a: str, b: str):
     from services.p5_label import p5
 
     A = {k: _norm(v, p5) for k, v in json.load(open(a)).items()}
-    B = {k: _norm(v, lambda s: s) for k, v in json.load(open(b)).items()}
+    B = {k: _norm(v, p5) for k, v in json.load(open(b)).items()}  # labels-only: stored "Cash" values also read as P5
     bad = [k for k in sorted(set(A) | set(B)) if A.get(k) != B.get(k)]
     for k in bad[:25]:
         x, y = A.get(k), B.get(k)

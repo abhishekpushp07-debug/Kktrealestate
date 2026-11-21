@@ -11,12 +11,11 @@ mark() { echo "DONE $1" >> $S; log "done $1"; }
 set -a; . ./.env; set +a
 
 while [ "$(cat $O/rebuild.state 2>/dev/null)" != "done" ]; do sleep 30; done
-if step oldmodel; then
-  for d in kkt_volume kkt_medium; do bash $O/oldmodel_equiv.sh $d; cp $O/oldmodel_equiv.log $O/oldmodel_equiv_$d.log; done
-  mark oldmodel
-fi
+for d in kkt_volume kkt_medium; do
+  if step oldmodel_$d; then bash $O/oldmodel_equiv.sh $d; cp $O/oldmodel_equiv.log $O/oldmodel_equiv_$d.log; mark oldmodel_$d; fi
+done
 if step gates_preview; then
-  : > $O/gates.log
+  : > $O/gates.log  # (the connection matrix runs inside the suites: tests/test_connection_matrix.py)
   python tools/tieout.py --base http://localhost:8001 --out $O/tieout_preview.md > $O/tieout_preview.log 2>&1; echo "preview tieout exit $?" >> $O/gates.log
   python tools/tieout_reports.py --base http://localhost:8001 > $O/tieout_reports_preview.log 2>&1; echo "preview tieout_reports exit $?" >> $O/gates.log
   python tools/asof_replay.py --base http://localhost:8001 --out $O/asof_replay_preview.md > /dev/null 2>&1; echo "preview asof_replay exit $?" >> $O/gates.log
@@ -34,7 +33,6 @@ for DB in kkt_medium kkt_volume; do
     DB_NAME=$DB python tools/tieout_reports.py --base http://localhost:8002 > $O/tieout_reports_$DB.log 2>&1; echo "$DB tieout_reports exit $?" >> $O/gates.log
     DB_NAME=$DB python tools/asof_replay.py --base http://localhost:8002 --out $O/asof_replay_$DB.md > /dev/null 2>&1; echo "$DB asof_replay exit $?" >> $O/gates.log
     DB_NAME=$DB python tools/exports_3h.py --base http://localhost:8002 --out $O/exports_$DB.md > /dev/null 2>&1; echo "$DB exports exit $?" >> $O/gates.log
-    DB_NAME=$DB python tools/connection_matrix.py --base http://localhost:8002 --email admin@kkt.in --password "$DEMO_PASSWORD" --out $O/connection_matrix_$DB.md > $O/connection_matrix_$DB.log 2>&1; echo "$DB connection_matrix exit $?" >> $O/gates.log
     kill $P; sleep 3
     mark gates_$DB
   fi
