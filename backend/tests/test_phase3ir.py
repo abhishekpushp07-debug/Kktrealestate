@@ -187,3 +187,12 @@ def test_system_health_shows_the_3ir_lines(admin_headers):
     ):
         assert k in d
     assert time.time() - t < 10
+
+
+def test_process_cache_records_a_result_too_large_to_keep(monkeypatch):  # REQ-432 (ttlcache drop was silent)
+    from services import cache, ttlcache
+
+    monkeypatch.setattr(cache, "TOO_LARGE", {})
+    monkeypatch.setattr(ttlcache, "MAX_BYTES", 4000)
+    ttlcache.put("rep:huge-report:k", ["x" * 100] * 50, ttl=5)
+    assert "rep:huge-report" in cache.TOO_LARGE and ttlcache.get("rep:huge-report:k") is None

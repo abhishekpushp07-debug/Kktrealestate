@@ -69,6 +69,9 @@ def put(key: str, value, ttl: float = 10.0, gen: int | None = None):
         return  # invalidated while the caller computed `value`: it may be stale
     size = approx_size(value)
     if size > MAX_BYTES // 4:
+        from services.cache import too_large  # 3IR REQ-432: recorded for System Health, never silent
+
+        too_large(key, size)
         return  # one result larger than a quarter of the budget is never kept
     _drop(key)
     while _store and (len(_store) >= MAX_ENTRIES or _BYTES[0] + size > MAX_BYTES):
