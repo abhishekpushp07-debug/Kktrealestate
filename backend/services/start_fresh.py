@@ -51,4 +51,10 @@ async def purge(dbx) -> dict:
     )
     await dbx.parking_slots.update_many({"booking_id": {"$nin": [None, ""]}}, {"$set": {"booking_id": None}})
     await dbx.leads.update_many({"booking_id": {"$nin": [None, ""]}}, {"$set": {"booking_id": None}})
+    from services import counters  # banner / tower-chart unit counts follow the flats back to Available
+
+    for b in await dbx.blocks.distinct("id"):
+        await counters.recompute_block_counts(b, dbx)
+    for pr in await dbx.projects.distinct("id"):
+        await counters.recompute_project_counts(pr, dbx)
     return before

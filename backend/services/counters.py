@@ -16,8 +16,9 @@ def _counts_from_rows(rows) -> dict:
     return c
 
 
-async def recompute_block_counts(block_id: str) -> dict:
-    rows = await db.flats.aggregate(
+async def recompute_block_counts(block_id: str, dbx=None) -> dict:
+    d = db if dbx is None else dbx
+    rows = await d.flats.aggregate(
         [
             {"$match": {"block_id": block_id, "is_active": True}},
             {
@@ -31,12 +32,13 @@ async def recompute_block_counts(block_id: str) -> dict:
     ).to_list(None)
     c = _counts_from_rows(rows)
     c["inventory_value"] = round(sum(r["v"] for r in rows), 2)
-    await db.blocks.update_one({"id": block_id}, {"$set": {"unit_counts": c}})
+    await d.blocks.update_one({"id": block_id}, {"$set": {"unit_counts": c}})
     return c
 
 
-async def recompute_project_counts(project_id: str) -> dict:
-    rows = await db.flats.aggregate(
+async def recompute_project_counts(project_id: str, dbx=None) -> dict:
+    d = db if dbx is None else dbx
+    rows = await d.flats.aggregate(
         [
             {"$match": {"project_id": project_id, "is_active": True}},
             {
@@ -50,8 +52,8 @@ async def recompute_project_counts(project_id: str) -> dict:
     ).to_list(None)
     c = _counts_from_rows(rows)
     c["inventory_value"] = round(sum(r["v"] for r in rows), 2)
-    bc = await db.blocks.count_documents({"project_id": project_id, "is_active": True})
-    await db.projects.update_one({"id": project_id}, {"$set": {"unit_counts": c, "block_count": bc}})
+    bc = await d.blocks.count_documents({"project_id": project_id, "is_active": True})
+    await d.projects.update_one({"id": project_id}, {"$set": {"unit_counts": c, "block_count": bc}})
     return c
 
 

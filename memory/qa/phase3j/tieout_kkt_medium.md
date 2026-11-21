@@ -63,7 +63,7 @@
 | Home month Cash·Account·Other == Σ allocation parts | `{'Cash': 2460353200, 'Account': 21169243200, 'Other': 8794000}` | `{'Cash': 2460353200, 'Account': 21169243200, 'Other': 8794000}` | **PASS** |  |
 | Home month total == Cash + Account + Other | `23638390400` | `23638390400` | **PASS** |  |
 | trends current month split == Σ allocation parts | `{'Cash': 2460353200, 'Account': 21169243200, 'Other': 8794000}` | `{'Cash': 2460353200, 'Account': 21169243200, 'Other': 8794000}` | **PASS** |  |
-| collections-v2 (this month, by bucket) == Σ allocation parts | `{'Cash': 0, 'Account': 21169243200, 'Other': 8794000}` | `{'Cash': 2460353200, 'Account': 21169243200, 'Other': 8794000}` | **FAIL** |  |
+| collections-v2 (this month, by bucket) == Σ allocation parts | `{'Cash': 2460353200, 'Account': 21169243200, 'Other': 8794000}` | `{'Cash': 2460353200, 'Account': 21169243200, 'Other': 8794000}` | **PASS** |  |
 | collections FY cash/account/other == Σ allocation parts | `{'Cash': 48641064800, 'Account': 110987132000, 'Other': 522788100}` | `{'Cash': 48641064800, 'Account': 110987132000, 'Other': 522788100}` | **PASS** |  |
 | carried: opening + billed in period − received − waived in period == closing | `-78024512100` | `-78024512100` | **PASS** |  |
 | bridge: received by payment date == Collections net received (receipt basis) | `87045246500` | `87045246500` | **PASS** |  |

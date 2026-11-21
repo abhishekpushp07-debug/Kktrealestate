@@ -1,6 +1,6 @@
 # Exports — 50 reports · `kkt_medium`
 
-**FAIL** — 1 problems
+**PASS** — 0 problems
 
 | Report | Excel | PDF | PDF pages wrapped cells |
 |---|---|---|---:|
@@ -30,7 +30,7 @@
 | plan-position | 200 · 33 KB | 200 · 157 KB | 0 |
 | agreements | 200 · 29 KB | 200 · 142 KB | 0 |
 | cancellations | 200 · 5 KB | 200 · 65 KB | 0 |
-| transfers | 200 · 5 KB | 200 · 66 KB | 3 |
+| transfers | 200 · 5 KB | 200 · 66 KB | 0 |
 | sales-team | 200 · 5 KB | 200 · 66 KB | 0 |
 | realised-rate | 200 · 33 KB | 200 · 158 KB | 0 |
 | booking-health | 200 · 35 KB | 200 · 148 KB | 0 |

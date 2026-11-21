@@ -25,7 +25,18 @@ def test_start_fresh_purge_on_scratch_copy():
     name = f"kkt_sf_{uuid.uuid4().hex[:8]}"
     cli = MongoClient(os.environ["MONGO_URL"])
     assert name != "test_database"
-    for c in ("bookings", "payments", "demands", "ledger_entries", "flats", "parking_slots", "leads", "customers"):
+    for c in (
+        "bookings",
+        "payments",
+        "demands",
+        "ledger_entries",
+        "flats",
+        "parking_slots",
+        "leads",
+        "customers",
+        "blocks",
+        "projects",
+    ):
         docs = list(cli[src][c].find({}).limit(400))
         if docs:
             cli[name][c].insert_many(docs)
@@ -44,6 +55,11 @@ def test_start_fresh_purge_on_scratch_copy():
         assert cli[name].customers.count_documents({}) == min(400, cli[src].customers.count_documents({}))
         assert cli[name].flats.count_documents({"booking_id": {"$nin": [None, ""]}}) == 0
         assert cli[name].leads.count_documents({}) > 0
+        for b in cli[name].blocks.find({}, {"id": 1, "unit_counts": 1}):  # banner counts follow the flats
+            raw = cli[name].flats.count_documents(
+                {"block_id": b["id"], "is_active": True, "status": {"$in": ["Booked", "Sold"]}}
+            )
+            assert (b["unit_counts"].get("booked", 0) + b["unit_counts"].get("sold", 0)) == raw == 0
     finally:
         cli.drop_database(name)
 

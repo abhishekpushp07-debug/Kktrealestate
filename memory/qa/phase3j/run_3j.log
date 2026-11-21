@@ -5,3 +5,8 @@
 2026-11-21T10:03:12 start gates_kkt_medium · df=3.7G · d76c9fd
 2026-11-21T10:04:59 done gates_kkt_medium · df=3.8G · d76c9fd
 2026-11-21T10:04:59 start gates_kkt_volume · df=3.8G · d76c9fd
+2026-11-21T10:08:57 start oldmodel_kkt_volume · df=3.7G · d316b46
+2026-11-21T10:12:46 done oldmodel_kkt_volume · df=3.5G · d316b46
+2026-11-21T10:12:46 start gates_kkt_medium · df=3.5G · d316b46
+2026-11-21T10:14:31 done gates_kkt_medium · df=3.7G · d316b46
+2026-11-21T10:14:31 start gates_kkt_volume · df=3.7G · d316b46

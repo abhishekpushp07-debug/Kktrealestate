@@ -59,7 +59,7 @@ PASS /projects segment counts sum == list total                   report=3 raw=3
 PASS Home month Cash·Account·Other == Σ allocation parts          report={'Cash': 2460353200, 'Account': 21169243 raw={'Cash': 2460353200, 'Account': 21169243 
 PASS Home month total == Cash + Account + Other                   report=23638390400 raw=23638390400 
 PASS trends current month split == Σ allocation parts             report={'Cash': 2460353200, 'Account': 21169243 raw={'Cash': 2460353200, 'Account': 21169243 
-FAIL collections-v2 (this month, by bucket) == Σ allocation parts report={'Cash': 0, 'Account': 21169243200, 'Oth raw={'Cash': 2460353200, 'Account': 21169243 
+PASS collections-v2 (this month, by bucket) == Σ allocation parts report={'Cash': 2460353200, 'Account': 21169243 raw={'Cash': 2460353200, 'Account': 21169243 
 PASS collections FY cash/account/other == Σ allocation parts      report={'Cash': 48641064800, 'Account': 1109871 raw={'Cash': 48641064800, 'Account': 1109871 
 PASS carried: opening + billed in period − received − waived in period == closing report=-78024512100 raw=-78024512100 
 PASS bridge: received by payment date == Collections net received (receipt basis) report=87045246500 raw=87045246500 
@@ -618,4 +618,4 @@ PASS 3J v2 law [gst] holds on every new-model booking             report=0 raw=0
 PASS 3J v2 law [ledger_total] holds on every new-model booking    report=0 raw=0 495 bookings
 PASS 3J v2 law [p5_bucket] holds on every new-model booking       report=0 raw=0 495 bookings
 PASS 3J v2 law [gst_line] holds on every new-model booking        report=0 raw=0 495 bookings
-1 failed
+0 failed
