@@ -347,35 +347,22 @@ async def create_booking(body: BookingIn, request: Request, user: dict = Depends
         raise ApiError(409, "Chosen payment plan is not assigned to this tower", "PLAN_NOT_APPLICABLE")
     if body.payment_plan_id and not plan:
         raise ApiError(404, "Payment plan not found", "NOT_FOUND")
-    price = None
-    if flat.get("cost_ready") and body.price is None:
+    # 3J REQ-399/408: every NEW booking is v2 — priced from the flat's Flat cost; the old model is read / revise only
+    if not flat.get("cost_ready"):
+        raise ApiError(409, "Set this flat's cost in Masters → Flat cost first", "COST_NOT_SET")
+    if body.price is None:
         raise ApiError(422, "This flat is priced from its Flat cost — send the price card", "PRICE_REQUIRED")
-    if body.price is not None:  # 3J REQ-408: recompute everything; refuse changed locked lines
-        from routers.flat_cost import price_for
-        from services import price_booking
+    from routers.flat_cost import price_for
+    from services import price_booking
 
-        price = await price_for(flat, body.price)
-        body.agreement_value, body.cash_agreed, body.account_agreed = (
-            price["total_before_gst"],
-            price["p5"],
-            price["account"],
-        )
-        charges = price_booking.charge_lines(price, bool(plan))
-        gst_pct = price["gst_account"]["percent"]
-    else:
-        charges = (
-            await _charge_lines(body.other_charges, user["company_id"])
-            if body.other_charges is not None
-            else await BD.prelisted_lines(flat, project, to_paise(body.agreement_value))
-        )
-        gst_pct = (
-            body.agreement_gst_percent
-            if body.agreement_gst_percent is not None
-            else P.setup_of(project)["agreement_gst_percent"]
-        )
-        agr_gst = BD.agreement_gst_line(to_paise(body.agreement_value), gst_pct, bool(plan))
-        if agr_gst:
-            charges.append(agr_gst)
+    price = await price_for(flat, body.price)
+    body.agreement_value, body.cash_agreed, body.account_agreed = (
+        price["total_before_gst"],
+        price["p5"],
+        price["account"],
+    )
+    charges = price_booking.charge_lines(price, bool(plan))
+    gst_pct = price["gst_account"]["percent"]
     own = [
         s["id"]
         for s in await db.parking_slots.find(

@@ -261,11 +261,61 @@ BYPASS = os.environ.get("LOGIN_RATE_LIMIT_BYPASS_TOKEN", "kkt-test-bypass-local"
 _orig_request = requests.Session.request
 
 
+def _v2_body(self, url, kwargs):
+    """3J REQ-399: new bookings are v2 only. Legacy suites still post old-model bodies (agreement_value / cash / account);
+    turn them into the v2 path the product now requires — cost the flat if needed (flat line = agreement value), then send
+    the price card with the same P5 mode / total before GST. `X-Raw-Body: 1` sends a body untouched (refusal tests)."""
+    h = dict(kwargs.get("headers") or {})
+    body = kwargs.get("json")
+    if (
+        h.pop("X-Raw-Body", None)
+        or not isinstance(body, dict)
+        or "price" in body
+        or body.get("agreement_value") is None
+    ):
+        kwargs["headers"] = h
+        return kwargs
+    root = url.split("/api/")[0] + "/api"
+    hh = {k: v for k, v in h.items() if k.lower() not in ("idempotency-key", "content-type")}
+    fc = _orig_request(self, "GET", f"{root}/flat-cost/{body['flat_id']}", headers=hh).json()
+    agr = round(float(body["agreement_value"]))
+    if not fc.get("ready") and fc.get("saleable_sqft") and not fc.get("locked"):
+        line = {"mode": "fixed", "rate": None, "amount": agr}
+        _orig_request(
+            self,
+            "PUT",
+            f"{root}/flat-cost/{body['flat_id']}",
+            json={"flat": line, "parking": None, "maintenance": None, "others": [], "version": fc.get("version")},
+            headers=hh,
+        )
+        fc = _orig_request(self, "GET", f"{root}/flat-cost/{body['flat_id']}", headers=hh).json()
+    total = ((fc.get("totals") or {}).get("total")) or agr
+    price = {
+        "discount_mode": "total",
+        "discount_total": max(0, total - agr),
+        "p5": round(float(body.get("cash_agreed") or 0)),
+    }
+    if body.get("agreement_gst_percent") is not None:
+        price["gst_account_percent"] = body["agreement_gst_percent"]
+    new = {
+        k: v
+        for k, v in body.items()
+        if k not in ("agreement_value", "cash_agreed", "account_agreed", "other_charges", "agreement_gst_percent")
+    }
+    if price["discount_total"]:
+        new.setdefault("discount_reason", "test price")
+    kwargs["json"] = {**new, "price": price}
+    kwargs["headers"] = h
+    return kwargs
+
+
 def _bypass_request(self, method, url, **kwargs):
     if isinstance(url, str) and "/api/" in url:
         h = dict(kwargs.get("headers") or {})
         h.setdefault("X-Rate-Limit-Bypass", BYPASS)
         kwargs["headers"] = h
+        if method.upper() == "POST" and url.rstrip("/").endswith("/api/bookings"):
+            kwargs = _v2_body(self, url, kwargs)
     if "_POOL" in globals() and self is not _POOL and self.adapters is not _POOL.adapters:
         self.adapters = (
             _POOL.adapters

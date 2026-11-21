@@ -93,6 +93,14 @@ async def _others(company_id: str, lines: list[OtherLine]) -> list[dict]:
     return out
 
 
+def _old_rate(flat: dict, area: float) -> float | None:
+    """3J: the flat's pre-3J list rate (₹ per sq ft) offered as a suggestion for the Flat rate line — never applied by itself."""
+    r = flat.get("rate_per_sqft")
+    if not r and flat.get("price_paise") and area:
+        r = round(flat["price_paise"] / 100 / area, 2)
+    return r or None
+
+
 def _view(flat: dict, setup: dict) -> dict:
     cost, area = flat.get("cost"), flat.get("saleable_sqft") or 0
     totals = None
@@ -114,6 +122,7 @@ def _view(flat: dict, setup: dict) -> dict:
         "cost": cost,
         "totals": totals,
         "ready": bool(totals and totals["flat"] > 0 and area),
+        "old_rate": _old_rate(flat, area) if not (totals and totals["flat"] > 0) else None,
         "locked": _locked(flat),
         "locked_reason": LOCK_MSG if _locked(flat) else None,
         "version": flat.get("version"),

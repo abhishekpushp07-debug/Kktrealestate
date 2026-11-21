@@ -266,6 +266,20 @@ function CostEditor({ flat, chargeTypes, canEdit, onSaved }) {
             {flat.locked_reason}
           </p>
         )}
+        {!ro && flat.old_rate && (
+          <p className="notice flex flex-wrap items-center gap-2 text-sm" data-testid="fc-old-rate">
+            Old rate <b className="text-ink-950">₹{num(flat.old_rate)} per sq ft</b>
+            <button
+              type="button"
+              className="btn-secondary btn-sm"
+              onClick={() => set("flat")({ mode: "per_sqft", rate: flat.old_rate, amount: null })}
+              data-testid="fc-old-rate-use"
+            >
+              Use it
+            </button>
+            <span className="text-txt-muted">Fills the flat rate — nothing is saved until you press Save.</span>
+          </p>
+        )}
         <CostLineEditor
           n="1"
           title="Flat rate"

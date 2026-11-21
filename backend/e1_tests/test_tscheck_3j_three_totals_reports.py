@@ -52,7 +52,7 @@ def test_no_pre_gst_agreement_value_column():
 def test_price_list_speaks_v2():
     c = admin(); d = c.get("/reports/v3/price-list").json()
     labels = [x["label"] for x in d["meta"]["columns"]]
-    for want in ("Flat value", "Parking", "Maintenance", "Other costs", "Total"):
+    for want in ("Flat value", "Parking", "Maintenance", "Other costs", "Total (before GST)", "Cost"):
         assert want in labels, f"price list columns {labels} miss {want}"
 
 
