@@ -397,6 +397,10 @@ def report(rows, runs, js):
     for kind, name, path, xs, first in rows:
         p50, p95 = pct(xs, 50), pct(xs, 95)
         budget = BUDGET["report_cached"] if kind == "report" else BUDGET[kind]
+        if m := re.match(r"Stage complete \((\d+) bookings\)", name):  # 3J (root): ≤ 15 ms per booking + 60 ms fixed
+            n = int(m.group(1))
+            budget = 15 * n + 60
+            name = f"{name} · {p95 / n:.1f} ms per booking at p95"
         lines.append(
             f"| {kind} | {name} | `{path}` | {p50:.1f} | {p95:.1f} | {'' if first is None else f'{first:.1f}'} | ≤ {budget} | "
             f"{'yes' if p95 <= budget else 'NO'} |"
