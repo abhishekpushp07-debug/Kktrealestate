@@ -1,3 +1,5 @@
+import asyncio
+
 """Canonical event bus + outbox (Phase G).
 
 Every write calls `write_audit(...)` → `bus.publish("entity.changed", evt)`. The audit row *is* the outbox: it is inserted first,
@@ -165,42 +167,94 @@ _CORE_PROJ = {
 }
 
 
-async def _core_rows(b: dict, booking_id: str) -> dict:
+def _core_of(b: dict, rows: int, last_due) -> dict:
     """The booking's own money rows (booking summary + ledger) — cheap, read at commit for the REQ-111 snapshot."""
     sm = b.get("summary") or {}
-    snap = {}
-    snap["bookings"] = {
-        "status": b["status"],
-        "unit": (b.get("flat_snapshot") or {}).get("flat_number"),
-        "agreement_paise": b.get("agreement_value_paise"),
-        "cash_raised_paise": sm.get("cash_order_raised_paise"),
-        "cash_paid_paise": sm.get("cash_paid_paise"),
-        "account_raised_paise": sm.get("account_order_raised_paise"),
-        "account_paid_paise": sm.get("account_paid_paise"),
-        "other_demanded_paise": sm.get("other_charges_demanded_paise"),
-        "other_paid_paise": sm.get("other_charges_paid_paise"),
-        "outstanding_paise": sm.get("outstanding_paise"),
-        "advance_paise": sm.get("advance_paise"),
-        "pending_cheques_paise": sm.get("pending_cheques_paise"),
+    return {
+        "bookings": {
+            "status": b["status"],
+            "unit": (b.get("flat_snapshot") or {}).get("flat_number"),
+            "agreement_paise": b.get("agreement_value_paise"),
+            "cash_raised_paise": sm.get("cash_order_raised_paise"),
+            "cash_paid_paise": sm.get("cash_paid_paise"),
+            "account_raised_paise": sm.get("account_order_raised_paise"),
+            "account_paid_paise": sm.get("account_paid_paise"),
+            "other_demanded_paise": sm.get("other_charges_demanded_paise"),
+            "other_paid_paise": sm.get("other_charges_paid_paise"),
+            "outstanding_paise": sm.get("outstanding_paise"),
+            "advance_paise": sm.get("advance_paise"),
+            "pending_cheques_paise": sm.get("pending_cheques_paise"),
+        },
+        "ledgers": {"rows": rows, "last_due_paise": last_due},
     }
-    snap["ledgers"] = {
-        "rows": await db.ledger_entries.count_documents({"booking_id": booking_id}),
-        "last_due_paise": (
-            (
-                await db.ledger_entries.find({"booking_id": booking_id}, {"_id": 0, "total_due_paise": 1})
-                .sort("seq", -1)
-                .limit(1)
-                .to_list(1)
-            )
-            or [{}]
-        )[0].get("total_due_paise"),
-    }
-    return snap
 
 
-async def money_core(booking_id: str) -> dict:
-    b = await db.bookings.find_one({"id": booking_id}, _CORE_PROJ)
-    return await _core_rows(b, booking_id) if b else {}
+async def _ledger_heads(booking_ids: list[str]) -> dict:
+    """booking_id → (ledger rows, latest total due), one aggregate for any number of bookings."""
+    got = await db.ledger_entries.aggregate(
+        [
+            {"$match": {"booking_id": {"$in": booking_ids}}},
+            {"$sort": {"booking_id": 1, "seq": -1}},
+            {"$group": {"_id": "$booking_id", "n": {"$sum": 1}, "last": {"$first": "$total_due_paise"}}},
+        ]
+    ).to_list(None)
+    return {g["_id"]: (g["n"], g["last"]) for g in got}
+
+
+async def _core_rows(b: dict, booking_id: str) -> dict:
+    n, last = (await _ledger_heads([booking_id])).get(booking_id, (0, None))
+    return _core_of(b, n, last)
+
+
+async def _prev_snapshot(company_id: str, ctx: dict, audit_ids: list[str], first_at: str | None) -> dict | None:
+    """ "before" = the latest snapshot in the same context (booking, else flat/project) committed BEFORE these entries."""
+    key = "booking_id" if ctx["booking_id"] else "flat_id" if ctx["flat_id"] else "project_id"
+    prev_q = {"company_id": company_id, "snapshot": {"$exists": True}, "id": {"$nin": audit_ids}}
+    prev_q[f"snapshot_ctx.{key}"] = ctx[key]
+    if first_at:
+        prev_q["created_at"] = {"$lt": first_at}
+    # 3I: hinted — the planner may otherwise walk every company audit row via (company_id, created_at)
+    prev = (
+        await db.audit_logs.find(prev_q, {"_id": 0, "snapshot": 1})
+        .sort("created_at", -1)
+        .hint([(f"snapshot_ctx.{key}", 1), ("created_at", -1)])
+        .limit(1)
+        .to_list(1)
+    )
+    return prev[0]["snapshot"] if prev else None
+
+
+async def capture_cores(entries: list[tuple[tuple[str, dict], list[str]]]) -> None:
+    """3J (root): every booking's money rows are read at commit, before the response (one read for all bookings of the
+    request), so the before/after figures are exact whatever the after-commit lane's lag; aggregates land after."""
+    bids = list({ctx["booking_id"] for (_, ctx), _ids in entries})
+    ids = [i for _arg, items in entries for i in items]
+    books, heads, made = await asyncio.gather(
+        db.bookings.find({"id": {"$in": bids}}, {**_CORE_PROJ, "id": 1}).to_list(None),
+        _ledger_heads(bids),
+        db.audit_logs.find({"id": {"$in": ids}}, {"_id": 0, "id": 1, "created_at": 1}).to_list(None),
+    )
+    by_b = {b["id"]: b for b in books}
+    at = {r["id"]: r["created_at"] for r in made}
+
+    async def one(company_id: str, ctx: dict, items: list[str]):
+        b = by_b.get(ctx["booking_id"])
+        c = _core_of(b, *heads.get(b["id"], (0, None))) if b else {}
+        prev = await _prev_snapshot(company_id, ctx, items, min((at[i] for i in items if i in at), default=None))
+        await db.audit_logs.update_many(
+            {"id": {"$in": items}, "snapshot": {"$exists": False}},
+            {
+                "$set": {
+                    "snapshot": c,
+                    "snapshot_core": c,
+                    "snapshot_ctx": ctx,
+                    "snapshot_before": prev,
+                    "snapshot_partial": True,
+                }
+            },
+        )
+
+    await asyncio.gather(*(one(co, ctx, items) for (co, ctx), items in entries))
 
 
 async def surface_snapshot(
@@ -354,7 +408,7 @@ async def snapshot_subscriber(evt: dict):
                 groups[-1].append(r)
             else:
                 groups.append([r])
-        before = await _prev_snapshot(audit_ids)
+        before = await _prev_snapshot(company_id, ctx, audit_ids, rows[0]["created_at"] if rows else None)
         for g in groups:
             after = snap | (g[0].get("snapshot_core") or {})
             await db.audit_logs.update_many(
@@ -371,39 +425,8 @@ async def snapshot_subscriber(evt: dict):
             )
             before = after
 
-    async def _prev_snapshot(audit_ids: list[str]) -> dict | None:
-        """ "before" = the latest snapshot in the same context (booking, else flat/project) committed BEFORE these entries."""
-        first = await db.audit_logs.find_one(
-            {"id": {"$in": audit_ids}}, {"_id": 0, "created_at": 1}, sort=[("created_at", 1)]
-        )
-        key = "booking_id" if ctx["booking_id"] else "flat_id" if ctx["flat_id"] else "project_id"
-        prev_q = {"company_id": company_id, "snapshot": {"$exists": True}, "id": {"$nin": audit_ids}}
-        prev_q[f"snapshot_ctx.{key}"] = ctx[key]
-        if first:
-            prev_q["created_at"] = {"$lt": first["created_at"]}
-        # 3I: hinted — the planner may otherwise walk every company audit row via (company_id, created_at)
-        prev = (
-            await db.audit_logs.find(prev_q, {"_id": 0, "snapshot": 1})
-            .sort("created_at", -1)
-            .hint([(f"snapshot_ctx.{key}", 1), ("created_at", -1)])
-            .limit(1)
-            .to_list(1)
-        )
-        return prev[0]["snapshot"] if prev else None
-
-    async def core(audit_ids: list[str]):
-        """3J (root): the booking's money rows are read at commit, before the response, so the before/after figures are
-        exact whatever the after-commit lane's lag; the full snapshot (aggregates) still lands after the response."""
-        c = await money_core(ctx["booking_id"])
-        prev = await _prev_snapshot(audit_ids)
-        await db.audit_logs.update_many(
-            {"id": {"$in": audit_ids}, "snapshot": {"$exists": False}},
-            {"$set": {"snapshot": c, "snapshot_ctx": ctx, "snapshot_before": prev, "snapshot_partial": True}},
-        )
-        await db.audit_logs.update_many({"id": {"$in": audit_ids}}, {"$set": {"snapshot_core": c}})
-
     if ctx["booking_id"]:
-        write.core = core
+        write.core, write.core_arg = capture_cores, (company_id, ctx)
 
     from services import after_commit
 

@@ -41,13 +41,13 @@ def _lane(key) -> str:  # 3I: audit surface snapshots are heavy; letters / notif
 async def capture(q: dict | None):
     """3J: the commit-time part of queued work (e.g. the booking's money rows for a REQ-111 snapshot), run before the
     response leaves, so it can never lag; the rest still runs after the response."""
+    by: dict = {}
     for fn, items in (q or {}).values():
-        c = getattr(fn, "core", None)
-        if c is not None:
-            try:
-                await c(items)
-            except Exception:
-                log.exception("after-commit capture failed")
+        if (c := getattr(fn, "core", None)) is not None:
+            by.setdefault(c, []).append((fn.core_arg, items))
+    for r in await asyncio.gather(*(c(entries) for c, entries in by.items()), return_exceptions=True):
+        if isinstance(r, Exception):
+            log.error("after-commit capture failed: %r", r)
 
 
 def flush(q: dict | None):

@@ -205,8 +205,14 @@ def _pick_write_targets(c):
         st = c.get(f"/api/blocks/{b['id']}/construction").json()["stages"]
         pend = [s for s in st if s["status"] != "Completed"]
         if 0 < len(n) <= 60 and pend:
-            stage_blk = (b, pend[0]["stage_id"], len(n))
-            break
+            # 3J: v2 data has receipts dated today, which block the undo — keep only a block whose undo works (scratch copy)
+            path = f"/api/blocks/{b['id']}/construction/"
+            body = {"stage_id": pend[0]["stage_id"], "completed_on": date.today().isoformat(), "notes": "perf probe"}
+            if c.post(path + "stage", json=body).status_code >= 400:
+                continue
+            if c.post(path + "undo", json={"reason": "perf probe"}).status_code < 400:
+                stage_blk = (b, pend[0]["stage_id"], len(n))
+                break
     flats = [
         f
         for b in blocks
@@ -337,15 +343,22 @@ def writes(c, runs, only=None):
             "write",
             "Create booking",
             "POST /api/bookings",
-            measure(c, "POST", "/api/bookings", min(runs, len(flats)), bk_body, cancel),
+            []
+            if only == "stage-complete"
+            else measure(c, "POST", "/api/bookings", min(runs, len(flats)), bk_body, cancel),
             None,
         )
     )
-    if only:
+    if only == "create-booking":
         return out
     if stage_blk:
         b, sid, n = stage_blk
-        undo = lambda r: c.post(f"/api/blocks/{b['id']}/construction/undo", json={"reason": "perf meter"})
+
+        def undo(r):
+            u = c.post(f"/api/blocks/{b['id']}/construction/undo", json={"reason": "perf meter"})
+            if u.status_code >= 400:
+                raise RuntimeError(f"stage undo → {u.status_code} {u.text[:300]}")
+
         body = lambda i: {"stage_id": sid, "completed_on": today, "notes": "perf"}
         out.append(
             (
@@ -403,7 +416,9 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--runs", type=int, default=30)
     ap.add_argument(
-        "--only", choices=["create-booking"], help="measure one write path and print its Server-Timing spans"
+        "--only",
+        choices=["create-booking", "stage-complete"],
+        help="measure one write path and print its Server-Timing spans",
     )
     ap.add_argument("--source", default=os.environ["DB_NAME"], help="DB to copy into the scratch DB (e.g. kkt_volume)")
     ap.add_argument("--workers", type=int, default=1)
@@ -421,7 +436,7 @@ def main():
         ]
         c.headers["Authorization"] = f"Bearer {tok}"
         rows = (
-            [r for r in writes(c, a.runs, only=a.only) if r[1] == "Create booking"]
+            [r for r in writes(c, a.runs, only=a.only) if r[3]]
             if a.only
             else reads(c, a.runs) + after_save(c) + writes(c, a.runs)
         )
