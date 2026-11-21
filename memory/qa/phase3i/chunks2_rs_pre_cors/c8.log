@@ -1,0 +1,103 @@
+COMMIT ea1e44a:ba0ce60 files: tests/test_phase3i_txn_runner.py tests/test_phase3m_consistency.py tests/test_phase_11a.py tests/test_phase_11b.py tests/test_phase_11c.py tests/test_phase_11e.py tests/test_phase_11f.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
+rootdir: /app/backend
+configfile: pytest.ini
+plugins: anyio-4.15.1, asyncio-1.4.0, xdist-3.8.0, platformdirs-4.13.5, locust-2.47.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+created: 2/2 workers
+2 workers [44 items]
+
+scheduling tests via LoadScopeScheduling
+
+tests/test_phase_11c.py::test_customers_list_filters_and_shape 
+tests/test_phase_11a.py::test_bucket_cap_race_exactly_one_succeeds 
+[gw1] [  2%] PASSED tests/test_phase_11c.py::test_customers_list_filters_and_shape 
+tests/test_phase_11c.py::test_customers_filters_lifecycle_and_has_overdue 
+[gw1] [  4%] PASSED tests/test_phase_11c.py::test_customers_filters_lifecycle_and_has_overdue 
+tests/test_phase_11c.py::test_customers_rm_options 
+[gw1] [  6%] PASSED tests/test_phase_11c.py::test_customers_rm_options 
+tests/test_phase_11c.py::test_payments_demands_open 
+[gw1] [  9%] PASSED tests/test_phase_11c.py::test_payments_demands_open 
+tests/test_phase_11c.py::test_payments_requires_idempotency_key 
+[gw1] [ 11%] PASSED tests/test_phase_11c.py::test_payments_requires_idempotency_key 
+tests/test_phase_11c.py::test_payment_idempotency_replay 
+[gw0] [ 13%] PASSED tests/test_phase_11a.py::test_bucket_cap_race_exactly_one_succeeds 
+tests/test_phase_11a.py::test_last_payment_ignores_reversed 
+[gw1] [ 15%] PASSED tests/test_phase_11c.py::test_payment_idempotency_replay 
+tests/test_phase_11c.py::test_payment_cap_exceeds 
+[gw1] [ 18%] PASSED tests/test_phase_11c.py::test_payment_cap_exceeds 
+tests/test_phase_11c.py::test_customer_ledgers_combined_sum 
+[gw1] [ 20%] PASSED tests/test_phase_11c.py::test_customer_ledgers_combined_sum 
+tests/test_phase_11c.py::test_home_includes_ageing_counts 
+[gw0] [ 22%] PASSED tests/test_phase_11a.py::test_last_payment_ignores_reversed 
+tests/test_phase_11a.py::test_document_project_scope_404 
+[gw1] [ 25%] PASSED tests/test_phase_11c.py::test_home_includes_ageing_counts 
+tests/test_phase_11e.py::test_reports_collections_csv 
+[gw1] [ 27%] PASSED tests/test_phase_11e.py::test_reports_collections_csv 
+tests/test_phase_11e.py::test_reports_presets_crud 
+[gw0] [ 29%] PASSED tests/test_phase_11a.py::test_document_project_scope_404 
+tests/test_phase_11a.py::test_erasure_scrubs_portal_and_tickets 
+[gw1] [ 31%] PASSED tests/test_phase_11e.py::test_reports_presets_crud 
+tests/test_phase_11e.py::test_flat_types_include_usage 
+[gw1] [ 34%] PASSED tests/test_phase_11e.py::test_flat_types_include_usage 
+tests/test_phase_11e.py::test_roles_list 
+[gw1] [ 36%] PASSED tests/test_phase_11e.py::test_roles_list 
+tests/test_phase_11e.py::test_create_and_update_user 
+[gw1] [ 38%] PASSED tests/test_phase_11e.py::test_create_and_update_user 
+tests/test_phase_11e.py::test_service_requests_list 
+[gw0] [ 40%] PASSED tests/test_phase_11a.py::test_erasure_scrubs_portal_and_tickets 
+tests/test_phase_11a.py::test_visit_links_revoked_on_completed 
+[gw1] [ 43%] PASSED tests/test_phase_11e.py::test_service_requests_list 
+tests/test_phase_11e.py::test_quick_customer_create 
+[gw1] [ 45%] PASSED tests/test_phase_11e.py::test_quick_customer_create 
+tests/test_phase_11b.py::TestProjectSetupSave::test_put_stages_idempotent 
+[gw0] [ 47%] PASSED tests/test_phase_11a.py::test_visit_links_revoked_on_completed 
+tests/test_phase_11a.py::test_catalogue_bundle_etag_and_inline_add 
+[gw1] [ 50%] PASSED tests/test_phase_11b.py::TestProjectSetupSave::test_put_stages_idempotent 
+tests/test_phase_11b.py::TestProjectSetupSave::test_put_plans_idempotent 
+[gw0] [ 52%] PASSED tests/test_phase_11a.py::test_catalogue_bundle_etag_and_inline_add 
+tests/test_phase_11a.py::test_project_setup_hierarchy_errors 
+[gw1] [ 54%] PASSED tests/test_phase_11b.py::TestProjectSetupSave::test_put_plans_idempotent 
+tests/test_phase_11b.py::TestProjectSetupSave::test_put_pricing_idempotent 
+[gw0] [ 56%] PASSED tests/test_phase_11a.py::test_project_setup_hierarchy_errors 
+tests/test_phase_11a.py::test_crm_profile_communication_timeline 
+[gw1] [ 59%] PASSED tests/test_phase_11b.py::TestProjectSetupSave::test_put_pricing_idempotent 
+tests/test_phase_11b.py::TestProjectSetupSave::test_put_towers_name_only 
+[gw0] [ 61%] PASSED tests/test_phase_11a.py::test_crm_profile_communication_timeline 
+tests/test_phase_11a.py::test_three_ledgers_and_customer_ledgers 
+[gw1] [ 63%] PASSED tests/test_phase_11b.py::TestProjectSetupSave::test_put_towers_name_only 
+tests/test_phase_11f.py::test_customer_create_with_every_dropdown_persists 
+[gw0] [ 65%] PASSED tests/test_phase_11a.py::test_three_ledgers_and_customer_ledgers 
+tests/test_phase_11a.py::test_bootstrap_include_cursor_snapshot 
+[gw1] [ 68%] PASSED tests/test_phase_11f.py::test_customer_create_with_every_dropdown_persists 
+tests/test_phase_11f.py::test_profile_rejects_unknown_catalogue_id 
+[gw0] [ 70%] PASSED tests/test_phase_11a.py::test_bootstrap_include_cursor_snapshot 
+tests/test_phase3i_txn_runner.py::test_runner_retries_conflict_and_fires_side_effects_once_after_success 
+[gw1] [ 72%] PASSED tests/test_phase_11f.py::test_profile_rejects_unknown_catalogue_id 
+tests/test_phase_11f.py::test_project_default_cash_percent_seeded 
+[gw1] [ 75%] PASSED tests/test_phase_11f.py::test_project_default_cash_percent_seeded 
+tests/test_phase_11f.py::test_cancel_booking_flow 
+[gw0] [ 77%] PASSED tests/test_phase3i_txn_runner.py::test_runner_retries_conflict_and_fires_side_effects_once_after_success 
+tests/test_phase3i_txn_runner.py::test_runner_gives_up_and_fires_nothing_when_every_attempt_aborts 
+[gw0] [ 79%] PASSED tests/test_phase3i_txn_runner.py::test_runner_gives_up_and_fires_nothing_when_every_attempt_aborts 
+tests/test_phase3i_txn_runner.py::test_session_discipline_and_atomic_member_numbers 
+[gw0] [ 81%] PASSED tests/test_phase3i_txn_runner.py::test_session_discipline_and_atomic_member_numbers 
+tests/test_phase_11b.py::TestDashboardHome::test_get_dashboard_home_200 
+[gw0] [ 84%] PASSED tests/test_phase_11b.py::TestDashboardHome::test_get_dashboard_home_200 
+tests/test_phase_11b.py::TestDashboardHome::test_dashboard_home_unauth 
+[gw0] [ 86%] PASSED tests/test_phase_11b.py::TestDashboardHome::test_dashboard_home_unauth 
+tests/test_phase_11b.py::TestProjectSetupBundle::test_get_setup_shape 
+[gw0] [ 88%] PASSED tests/test_phase_11b.py::TestProjectSetupBundle::test_get_setup_shape 
+tests/test_phase_11b.py::TestFlatsPagination::test_flats_page_size_200 
+[gw0] [ 90%] PASSED tests/test_phase_11b.py::TestFlatsPagination::test_flats_page_size_200 
+[gw1] [ 93%] PASSED tests/test_phase_11f.py::test_cancel_booking_flow 
+tests/test_phase3m_consistency.py::test_cancel_deduction_saved_equals_preview[explicit-0] 
+[gw1] [ 95%] PASSED tests/test_phase3m_consistency.py::test_cancel_deduction_saved_equals_preview[explicit-0] 
+tests/test_phase3m_consistency.py::test_cancel_deduction_saved_equals_preview[blank-policy] 
+[gw1] [ 97%] PASSED tests/test_phase3m_consistency.py::test_cancel_deduction_saved_equals_preview[blank-policy] 
+tests/test_phase3m_consistency.py::test_stage_undo_voids_the_removed_bills_letters 
+[gw1] [100%] PASSED tests/test_phase3m_consistency.py::test_stage_undo_voids_the_removed_bills_letters 
+
+============================= 44 passed in 11.29s ==============================
+============================= 44 passed in 11.29s ==============================

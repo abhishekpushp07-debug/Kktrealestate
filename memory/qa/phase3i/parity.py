@@ -16,7 +16,7 @@ for m in ("sa", "rs"):
             d[i] = st
             t[tree] += 1
     R[m], TREES[m] = d, t
-col = {m: {ln.strip() for ln in open(f"{Q}/collected_{m}.txt") if ln.startswith("tests/")} for m in ("sa", "rs")}
+col = {m: {ln.strip() for ln in open(f"{Q}/collected_{m}.txt") if ln.startswith("tests/") and "::" in ln} for m in ("sa", "rs")}
 out = []
 for m, name in (("sa", "standalone"), ("rs", "replica set (KKT_TXN_STRICT=1)")):
     d = R[m]

@@ -1,9 +1,9 @@
-COMMIT ceeac3b files: tests/test_ledger_terminology.py tests/test_locality_pincodes.py tests/test_master_links_resolve.py tests/test_memory_scale.py tests/test_no_dynamic_exec.py tests/test_no_hardcoded_credentials.py tests/test_notify_retract_soft.py tests/test_oc_parts_ageing.py tests/test_one_outstanding.py tests/test_openapi_snapshot.py tests/test_ops.py tests/test_owner_bootstrap.py tests/test_pagination_lossless.py tests/test_permission_matrix.py
+COMMIT 913cc23 files: tests/test_ledger_terminology.py tests/test_locality_pincodes.py tests/test_master_links_resolve.py tests/test_memory_scale.py tests/test_no_dynamic_exec.py tests/test_no_hardcoded_credentials.py tests/test_notify_retract_soft.py tests/test_oc_parts_ageing.py tests/test_one_outstanding.py tests/test_openapi_snapshot.py tests/test_ops.py tests/test_owner_bootstrap.py tests/test_pagination_lossless.py tests/test_permission_matrix.py
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
 configfile: pytest.ini
-plugins: locust-2.47.0, platformdirs-4.13.5, asyncio-1.4.0, anyio-4.15.1, xdist-3.8.0
+plugins: anyio-4.15.1, asyncio-1.4.0, xdist-3.8.0, platformdirs-4.13.5, locust-2.47.0
 asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
 created: 2/2 workers
 2 workers [126 items]
@@ -40,22 +40,22 @@ tests/test_ledger_terminology.py::test_frontend_tiles_do_not_say_net_balance
 tests/test_ledger_terminology.py::test_frontend_has_no_udhar_jama 
 [gw1] [ 11%] PASSED tests/test_ledger_terminology.py::test_frontend_has_no_udhar_jama 
 tests/test_ledger_terminology.py::test_backend_user_facing_strings_have_no_udhar_jama 
-[gw1] [ 11%] PASSED tests/test_ledger_terminology.py::test_backend_user_facing_strings_have_no_udhar_jama 
+[gw0] [ 11%] PASSED tests/test_pagination_lossless.py::test_cursor_walk_is_lossless[1-/bookings] 
+tests/test_pagination_lossless.py::test_cursor_walk_is_lossless[1-/customers] 
+[gw1] [ 12%] PASSED tests/test_ledger_terminology.py::test_backend_user_facing_strings_have_no_udhar_jama 
 tests/test_ledger_terminology.py::test_roznamcha_is_retained 
-[gw1] [ 12%] PASSED tests/test_ledger_terminology.py::test_roznamcha_is_retained 
+[gw1] [ 13%] PASSED tests/test_ledger_terminology.py::test_roznamcha_is_retained 
 tests/test_ledger_terminology.py::test_two_sided_sign_convention[100-40-due--60] 
-[gw1] [ 13%] PASSED tests/test_ledger_terminology.py::test_two_sided_sign_convention[100-40-due--60] 
+[gw1] [ 14%] PASSED tests/test_ledger_terminology.py::test_two_sided_sign_convention[100-40-due--60] 
 tests/test_ledger_terminology.py::test_two_sided_sign_convention[40-100-advance-60] 
-[gw1] [ 14%] PASSED tests/test_ledger_terminology.py::test_two_sided_sign_convention[40-100-advance-60] 
+[gw1] [ 15%] PASSED tests/test_ledger_terminology.py::test_two_sided_sign_convention[40-100-advance-60] 
 tests/test_ledger_terminology.py::test_two_sided_sign_convention[50-50-settled-0] 
 [gw1] [ 15%] PASSED tests/test_ledger_terminology.py::test_two_sided_sign_convention[50-50-settled-0] 
 tests/test_permission_matrix.py::test_every_non_public_route_is_guarded 
-[gw1] [ 15%] PASSED tests/test_permission_matrix.py::test_every_non_public_route_is_guarded 
+[gw1] [ 16%] PASSED tests/test_permission_matrix.py::test_every_non_public_route_is_guarded 
 tests/test_permission_matrix.py::test_matrix_file_matches_runtime 
-[gw1] [ 16%] PASSED tests/test_permission_matrix.py::test_matrix_file_matches_runtime 
+[gw1] [ 17%] PASSED tests/test_permission_matrix.py::test_matrix_file_matches_runtime 
 tests/test_permission_matrix.py::test_anonymous_and_portal_tokens_rejected_everywhere[anonymous] 
-[gw0] [ 17%] PASSED tests/test_pagination_lossless.py::test_cursor_walk_is_lossless[1-/bookings] 
-tests/test_pagination_lossless.py::test_cursor_walk_is_lossless[1-/customers] 
 [gw1] [ 18%] PASSED tests/test_permission_matrix.py::test_anonymous_and_portal_tokens_rejected_everywhere[anonymous] 
 tests/test_permission_matrix.py::test_anonymous_and_portal_tokens_rejected_everywhere[portal] 
 [gw0] [ 19%] PASSED tests/test_pagination_lossless.py::test_cursor_walk_is_lossless[1-/customers] 
@@ -275,4 +275,4 @@ tests/test_pagination_lossless.py::test_max_cursor_page_size_is_documented
     from crypt import crypt as _crypt
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-================= 125 passed, 1 skipped, 4 warnings in 45.75s ==================
+================= 125 passed, 1 skipped, 4 warnings in 45.85s ==================

@@ -21,3 +21,46 @@ chunk 9: ======================== 34 passed, 3 skipped in 16.58s ===============
 ALL CHUNKS DONE 02:38:14
 ALL CHUNKS DONE 03:20:01
 ALL CHUNKS DONE 03:58:35
+chunk 0 start 13:48:30 913cc23
+chunk 0: E   pymongo.errors.ConfigurationError: Empty host (or extra comma in host list)
+chunk 1 start 13:48:33 913cc23
+chunk 1: E   pymongo.errors.ConfigurationError: Empty host (or extra comma in host list)
+chunk 2 start 13:48:35 913cc23
+chunk 2: E   pymongo.errors.ConfigurationError: Empty host (or extra comma in host list)
+chunk 3 start 13:48:38 913cc23
+chunk 3: E   pymongo.errors.ConfigurationError: Empty host (or extra comma in host list)
+chunk 4 start 13:48:40 913cc23
+chunk 4: E   pymongo.errors.ConfigurationError: Empty host (or extra comma in host list)
+chunk 5 start 13:48:43 913cc23
+chunk 5: E   pymongo.errors.ConfigurationError: Empty host (or extra comma in host list)
+chunk 6 start 13:48:45 913cc23
+chunk 6: E   pymongo.errors.ConfigurationError: Empty host (or extra comma in host list)
+chunk 7 start 13:48:47 913cc23
+chunk 7: E   pymongo.errors.ConfigurationError: Empty host (or extra comma in host list)
+chunk 8 start 13:48:50 913cc23
+chunk 8: E   pymongo.errors.ConfigurationError: Empty host (or extra comma in host list)
+chunk 9 start 13:48:52 913cc23
+chunk 9: E   pymongo.errors.ConfigurationError: Empty host (or extra comma in host list)
+ALL CHUNKS DONE 13:48:55
+chunk 0 start 13:52:50 913cc23
+chunk 0: ============ 54 passed, 1 skipped, 4 warnings in 243.85s (0:04:03) =============
+chunk 1 start 13:57:28 913cc23
+chunk 1: ================== 128 passed, 4 warnings in 66.99s (0:01:06) ==================
+chunk 2 start 13:59:11 913cc23
+chunk 2: ================= 125 passed, 1 skipped, 4 warnings in 45.85s ==================
+chunk 3 start 14:00:32 913cc23
+chunk 3: ============ 139 passed, 2 skipped, 2 warnings in 232.48s (0:03:52) ============
+chunk 4 start 14:04:59 913cc23
+chunk 4: ================= 190 passed, 3 warnings in 152.01s (0:02:32) ==================
+chunk 5 start 14:08:06 913cc23
+chunk 5: ================= 101 passed, 3 warnings in 273.16s (0:04:33) ==================
+chunk 6 start 14:13:14 913cc23
+chunk 6: ======================= 81 passed, 10 warnings in 39.22s =======================
+chunk 7 start 14:14:30 913cc23
+chunk 7: ======================= 43 passed, 2 warnings in 18.30s ========================
+chunk 8 start 14:15:25 913cc23
+chunk 8 start 14:41:49 913cc23
+chunk 8: ================== 56 passed, 6 warnings in 217.74s (0:03:37) ==================
+chunk 9 start 14:46:06 913cc23
+chunk 9: ======================== 38 passed, 3 skipped in 16.72s ========================
+ALL CHUNKS DONE 14:47:00

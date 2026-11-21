@@ -1,0 +1,9 @@
+standalone: collected 986 · ran 986 · passed 980 · skipped 6 · failed 0 · results by backend tree {'beedd72:b5e4819': 135, '7431fe8:89c447b': 851}
+replica set (KKT_TXN_STRICT=1): collected 986 · ran 986 · passed 982 · skipped 4 · failed 0 · results by backend tree {'beedd72:b5e4819': 267, '1ac6ac2:d715f86': 719}
+collected ids identical in both modes: True
+outcome differs: tests/test_phase3i_txn_money_rev.py::test_bill_write_in_transaction_keeps_money_rev_consistent[False]: standalone=SKIPPED replica-set=PASSED
+outcome differs: tests/test_phase3i_txn_money_rev.py::test_bill_write_in_transaction_keeps_money_rev_consistent[True]: standalone=SKIPPED replica-set=PASSED
+skipped in both: tests/test_memory_scale.py::test_idle_rss_on_kkt_scale_under_limit
+skipped in both: tests/test_story_headline.py::test_story_ageing_bands_all_populated
+skipped in both: tests/test_story_headline.py::test_story_anchor_bk_2526_0013
+skipped in both: tests/test_story_headline.py::test_story_headline_numbers_unchanged

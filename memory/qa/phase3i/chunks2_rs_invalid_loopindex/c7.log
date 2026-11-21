@@ -1,0 +1,55 @@
+COMMIT 939da5e:5c111e7 files: tests/test_phase3i_fast.py tests/test_phase3i_kept_ready.py tests/test_phase3i_leader_fence.py tests/test_phase3i_money_snapshot.py tests/test_phase3i_noise_surfaces.py tests/test_phase3i_queue_archive.py tests/test_phase3i_txn_money_rev.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
+rootdir: /app/backend
+configfile: pytest.ini
+plugins: anyio-4.15.1, asyncio-1.4.0, xdist-3.8.0, platformdirs-4.13.5, locust-2.47.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+created: 2/2 workers
+2 workers [17 items]
+
+scheduling tests via LoadScopeScheduling
+
+tests/test_phase3i_noise_surfaces.py::test_reminder_sent_shows_in_bills_raised_on_both_servers 
+tests/test_phase3i_money_snapshot.py::test_receipt_keeps_snapshot_valid_and_equal_to_bills 
+[gw0] [  5%] PASSED tests/test_phase3i_money_snapshot.py::test_receipt_keeps_snapshot_valid_and_equal_to_bills 
+tests/test_phase3i_money_snapshot.py::test_reminder_mark_keeps_snapshot_but_due_date_change_invalidates 
+[gw0] [ 11%] PASSED tests/test_phase3i_money_snapshot.py::test_reminder_mark_keeps_snapshot_but_due_date_change_invalidates 
+tests/test_phase3i_money_snapshot.py::test_home_stale_part_paid_equals_register_total 
+[gw0] [ 17%] PASSED tests/test_phase3i_money_snapshot.py::test_home_stale_part_paid_equals_register_total 
+tests/test_phase3i_money_snapshot.py::test_system_health_shows_report_figures_check 
+[gw0] [ 23%] PASSED tests/test_phase3i_money_snapshot.py::test_system_health_shows_report_figures_check 
+tests/test_phase3i_kept_ready.py::test_bills_raised_after_receipt_and_reversal_equals_source_on_both_servers[company] 
+[gw1] [ 29%] PASSED tests/test_phase3i_noise_surfaces.py::test_reminder_sent_shows_in_bills_raised_on_both_servers 
+tests/test_phase3i_noise_surfaces.py::test_generated_letter_shows_on_booking_page_and_customer_360_on_both_servers 
+[gw1] [ 35%] PASSED tests/test_phase3i_noise_surfaces.py::test_generated_letter_shows_on_booking_page_and_customer_360_on_both_servers 
+tests/test_phase3i_noise_surfaces.py::test_notification_bell_counts_on_both_servers 
+[gw1] [ 41%] PASSED tests/test_phase3i_noise_surfaces.py::test_notification_bell_counts_on_both_servers 
+tests/test_phase3i_noise_surfaces.py::test_noise_actions_move_no_figure_but_follow_ups_still_move_the_call_list 
+[gw0] [ 47%] PASSED tests/test_phase3i_kept_ready.py::test_bills_raised_after_receipt_and_reversal_equals_source_on_both_servers[company] 
+tests/test_phase3i_kept_ready.py::test_bills_raised_after_receipt_and_reversal_equals_source_on_both_servers[project] 
+[gw1] [ 52%] PASSED tests/test_phase3i_noise_surfaces.py::test_noise_actions_move_no_figure_but_follow_ups_still_move_the_call_list 
+tests/test_phase3i_queue_archive.py::test_undone_letter_marker_is_replayed_once 
+[gw0] [ 58%] PASSED tests/test_phase3i_kept_ready.py::test_bills_raised_after_receipt_and_reversal_equals_source_on_both_servers[project] 
+tests/test_phase3i_kept_ready.py::test_home_ageing_after_receipt_equals_outstanding_from_source_on_both_servers 
+[gw0] [ 64%] PASSED tests/test_phase3i_kept_ready.py::test_home_ageing_after_receipt_equals_outstanding_from_source_on_both_servers 
+tests/test_phase3i_txn_money_rev.py::test_bill_write_in_transaction_keeps_money_rev_consistent[False] 
+[gw0] [ 70%] PASSED tests/test_phase3i_txn_money_rev.py::test_bill_write_in_transaction_keeps_money_rev_consistent[False] 
+tests/test_phase3i_txn_money_rev.py::test_bill_write_in_transaction_keeps_money_rev_consistent[True] 
+[gw0] [ 76%] PASSED tests/test_phase3i_txn_money_rev.py::test_bill_write_in_transaction_keeps_money_rev_consistent[True] 
+tests/test_phase3i_leader_fence.py::test_a_stalled_leader_never_runs_beside_the_new_one 
+[gw1] [ 82%] PASSED tests/test_phase3i_queue_archive.py::test_undone_letter_marker_is_replayed_once 
+tests/test_phase3i_queue_archive.py::test_old_login_records_and_read_notifications_move_to_archive 
+[gw1] [ 88%] PASSED tests/test_phase3i_queue_archive.py::test_old_login_records_and_read_notifications_move_to_archive 
+tests/test_phase3i_fast.py::test_fast_default_view_equals_full_path 
+[gw1] [ 94%] PASSED tests/test_phase3i_fast.py::test_fast_default_view_equals_full_path 
+[gw0] [100%] PASSED tests/test_phase3i_leader_fence.py::test_a_stalled_leader_never_runs_beside_the_new_one 
+
+=============================== warnings summary ===============================
+tests/test_phase3i_noise_surfaces.py::test_noise_actions_move_no_figure_but_follow_ups_still_move_the_call_list
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 17 passed, 1 warning in 37.64s ========================
+======================== 17 passed, 1 warning in 37.64s ========================

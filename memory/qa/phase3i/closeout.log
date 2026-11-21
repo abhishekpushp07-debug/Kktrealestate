@@ -1,0 +1,271 @@
+2026-11-20T12:46:00 === closeout start · df=52G · d5da81f
+2026-11-20T12:46:00 start budget · df=52G · d5da81f
+2026-11-20T12:47:40 done budget · df=52G · d5da81f
+2026-11-20T12:47:40 start budget_redis · df=52G · d5da81f
+2026-11-20T12:49:19 done budget_redis · df=52G · d5da81f
+2026-11-20T12:49:19 start reports1 · df=52G · d5da81f
+2026-11-20T12:51:06 done reports1 · df=52G · 6293aaf
+2026-11-20T12:51:06 start reports2 · df=52G · 6293aaf
+2026-11-20T12:52:49 done reports2 · df=52G · 6293aaf
+2026-11-20T12:52:49 start reports3_redis · df=52G · 6293aaf
+2026-11-20T12:54:32 done reports3_redis · df=52G · 6293aaf
+2026-11-20T12:54:33 start equiv · df=52G · 6293aaf
+Preparing worktree (detached HEAD 7b2a2b5)
+Updating files:  41% (2471/5989)Updating files:  42% (2516/5989)Updating files:  43% (2576/5989)Updating files:  44% (2636/5989)Updating files:  45% (2696/5989)Updating files:  46% (2755/5989)Updating files:  47% (2815/5989)Updating files:  48% (2875/5989)Updating files:  49% (2935/5989)Updating files:  50% (2995/5989)Updating files:  51% (3055/5989)Updating files:  52% (3115/5989)Updating files:  53% (3175/5989)Updating files:  54% (3235/5989)Updating files:  55% (3294/5989)Updating files:  56% (3354/5989)Updating files:  57% (3414/5989)Updating files:  58% (3474/5989)Updating files:  59% (3534/5989)Updating files:  60% (3594/5989)Updating files:  61% (3654/5989)Updating files:  62% (3714/5989)Updating files:  63% (3774/5989)Updating files:  64% (3833/5989)Updating files:  65% (3893/5989)Updating files:  66% (3953/5989)Updating files:  67% (4013/5989)Updating files:  68% (4073/5989)Updating files:  69% (4133/5989)Updating files:  70% (4193/5989)Updating files:  71% (4253/5989)Updating files:  72% (4313/5989)Updating files:  73% (4372/5989)Updating files:  74% (4432/5989)Updating files:  75% (4492/5989)Updating files:  76% (4552/5989)Updating files:  77% (4612/5989)Updating files:  78% (4672/5989)Updating files:  79% (4732/5989)Updating files:  80% (4792/5989)Updating files:  81% (4852/5989)Updating files:  82% (4911/5989)Updating files:  83% (4971/5989)Updating files:  84% (5031/5989)Updating files:  85% (5091/5989)Updating files:  86% (5151/5989)Updating files:  87% (5211/5989)Updating files:  88% (5271/5989)Updating files:  89% (5331/5989)Updating files:  90% (5391/5989)Updating files:  91% (5450/5989)Updating files:  92% (5510/5989)Updating files:  93% (5570/5989)Updating files:  94% (5630/5989)Updating files:  94% (5645/5989)Updating files:  95% (5690/5989)Updating files:  96% (5750/5989)Updating files:  97% (5810/5989)Updating files:  98% (5870/5989)Updating files:  99% (5930/5989)Updating files: 100% (5989/5989)Updating files: 100% (5989/5989), done.
+HEAD is now at 7b2a2b5 post fork init
+2026-11-20T12:55:03 equiv kkt_medium: DIFF /api/dashboard/home?{} ['greeting_date'] 438 vs 438 requests · 1 differences  · df=51G · 6293aaf
+2026-11-20T12:56:29 equiv kkt_volume: 438 vs 438 requests · 0 differences  · df=51G · 3218e96
+2026-11-20T12:56:48 equiv test_database: 438 vs 438 requests · 0 differences  · df=50G · 3218e96
+2026-11-20T12:56:48 done equiv · df=50G · 3218e96
+2026-11-20T12:56:48 start gates_preview · df=50G · 3218e96
+tieout exit 1
+tieout_reports exit 0
+asof_replay exit 0
+exports exit 0
+DONE
+2026-11-20T12:57:20 done gates_preview · df=49G · 3218e96
+2026-11-20T12:57:20 start gates_mv · df=49G · 3218e96
+kkt_medium tieout exit 0
+kkt_medium tieout_reports exit 0
+kkt_medium asof_replay exit 0
+kkt_medium exports exit 0
+kkt_volume tieout exit 1
+kkt_volume tieout_reports exit 0
+kkt_volume asof_replay exit 0
+kkt_volume exports exit 0
+DONE
+2026-11-20T13:01:40 done gates_mv · df=51G · 3218e96
+2026-11-20T13:01:40 start d_races · df=51G · 3218e96
+2026-11-20T13:02:35 done d_races · df=51G · 3218e96
+2026-11-20T13:02:35 start d_races_redis · df=51G · 3218e96
+2026-11-20T13:03:30 done d_races_redis · df=51G · 864b1c6
+2026-11-20T13:03:30 start d_stale · df=51G · 864b1c6
+2026-11-20T13:06:42 done d_stale · df=51G · bb7e7b3
+2026-11-20T13:06:42 start d_stale_redis · df=51G · bb7e7b3
+2026-11-20T13:09:48 done d_stale_redis · df=51G · bb7e7b3
+2026-11-20T13:09:48 start d_engagement · df=51G · bb7e7b3
+2026-11-20T13:10:45 done d_engagement · df=51G · bb7e7b3
+2026-11-20T13:10:45 start d_engagement_redis · df=51G · bb7e7b3
+2026-11-20T13:11:39 done d_engagement_redis · df=51G · bb7e7b3
+about to fork child process, waiting until server is ready for connections.
+forked process: 12515
+child process started successfully, parent exiting
+{ ok: 1 }
+2026-11-20T13:11:52 start r_races · df=51G · bb7e7b3
+2026-11-20T13:12:52 done r_races · df=50G · bb7e7b3
+2026-11-20T13:12:52 start r_races_redis · df=50G · bb7e7b3
+2026-11-20T13:13:53 done r_races_redis · df=50G · bb7e7b3
+2026-11-20T13:13:53 start r_stale · df=50G · bb7e7b3
+2026-11-20T13:17:06 done r_stale · df=50G · bb7e7b3
+2026-11-20T13:17:06 start r_stale_redis · df=50G · bb7e7b3
+2026-11-20T13:32:53 === pod restart seen at ~13:2x; resume + pass 2 (budget, equivalence, gates re-run on final code bb7e7b3)
+2026-11-20T13:32:53 === closeout start · df=65G · bb7e7b3
+2026-11-20T13:32:53 start budget · df=65G · bb7e7b3
+2026-11-20T13:34:32 done budget · df=65G · bb7e7b3
+2026-11-20T13:34:32 start budget_redis · df=65G · bb7e7b3
+2026-11-20T13:36:25 done budget_redis · df=65G · bb7e7b3
+2026-11-20T13:36:25 start equiv · df=65G · bb7e7b3
+Preparing worktree (detached HEAD 7b2a2b5)
+Updating files:  19% (1147/5989)Updating files:  20% (1198/5989)Updating files:  21% (1258/5989)Updating files:  22% (1318/5989)Updating files:  23% (1378/5989)Updating files:  24% (1438/5989)Updating files:  25% (1498/5989)Updating files:  26% (1558/5989)Updating files:  27% (1618/5989)Updating files:  28% (1677/5989)Updating files:  29% (1737/5989)Updating files:  30% (1797/5989)Updating files:  31% (1857/5989)Updating files:  32% (1917/5989)Updating files:  32% (1934/5989)Updating files:  33% (1977/5989)Updating files:  34% (2037/5989)Updating files:  35% (2097/5989)Updating files:  36% (2157/5989)Updating files:  37% (2216/5989)Updating files:  38% (2276/5989)Updating files:  39% (2336/5989)Updating files:  40% (2396/5989)Updating files:  41% (2456/5989)Updating files:  42% (2516/5989)Updating files:  43% (2576/5989)Updating files:  44% (2636/5989)Updating files:  44% (2675/5989)Updating files:  45% (2696/5989)Updating files:  46% (2755/5989)Updating files:  47% (2815/5989)Updating files:  48% (2875/5989)Updating files:  49% (2935/5989)Updating files:  50% (2995/5989)Updating files:  51% (3055/5989)Updating files:  52% (3115/5989)Updating files:  53% (3175/5989)Updating files:  54% (3235/5989)Updating files:  55% (3294/5989)Updating files:  56% (3354/5989)Updating files:  57% (3414/5989)Updating files:  58% (3474/5989)Updating files:  59% (3534/5989)Updating files:  60% (3594/5989)Updating files:  61% (3654/5989)Updating files:  62% (3714/5989)Updating files:  63% (3774/5989)Updating files:  64% (3833/5989)Updating files:  65% (3893/5989)Updating files:  66% (3953/5989)Updating files:  67% (4013/5989)Updating files:  68% (4073/5989)Updating files:  69% (4133/5989)Updating files:  70% (4193/5989)Updating files:  71% (4253/5989)Updating files:  72% (4313/5989)Updating files:  73% (4372/5989)Updating files:  74% (4432/5989)Updating files:  75% (4492/5989)Updating files:  76% (4552/5989)Updating files:  77% (4612/5989)Updating files:  78% (4672/5989)Updating files:  79% (4732/5989)Updating files:  80% (4792/5989)Updating files:  81% (4852/5989)Updating files:  82% (4911/5989)Updating files:  83% (4971/5989)Updating files:  84% (5031/5989)Updating files:  85% (5091/5989)Updating files:  85% (5116/5989)Updating files:  86% (5151/5989)Updating files:  87% (5211/5989)Updating files:  88% (5271/5989)Updating files:  89% (5331/5989)Updating files:  90% (5391/5989)Updating files:  91% (5450/5989)Updating files:  92% (5510/5989)Updating files:  93% (5570/5989)Updating files:  94% (5630/5989)Updating files:  95% (5690/5989)Updating files:  96% (5750/5989)Updating files:  97% (5810/5989)Updating files:  98% (5870/5989)Updating files:  99% (5930/5989)Updating files: 100% (5989/5989)Updating files: 100% (5989/5989), done.
+HEAD is now at 7b2a2b5 post fork init
+2026-11-20T13:36:59 equiv kkt_medium: 438 vs 438 requests · 0 differences  · df=65G · bb7e7b3
+2026-11-20T13:38:25 equiv kkt_volume: 438 vs 438 requests · 0 differences  · df=65G · bb7e7b3
+2026-11-20T13:38:42 equiv test_database: 438 vs 438 requests · 0 differences  · df=65G · bb7e7b3
+2026-11-20T13:38:42 done equiv · df=65G · bb7e7b3
+2026-11-20T13:38:42 start gates_preview · df=65G · bb7e7b3
+tieout exit 0
+tieout_reports exit 0
+asof_replay exit 0
+exports exit 0
+DONE
+2026-11-20T13:39:13 done gates_preview · df=65G · bb7e7b3
+2026-11-20T13:39:13 start gates_mv · df=65G · bb7e7b3
+kkt_medium tieout exit 1
+kkt_medium tieout_reports exit 0
+kkt_medium asof_replay exit 0
+kkt_medium exports exit 0
+kkt_volume tieout exit 0
+kkt_volume tieout_reports exit 0
+kkt_volume asof_replay exit 0
+kkt_volume exports exit 0
+DONE
+2026-11-20T13:43:31 done gates_mv · df=65G · bb7e7b3
+about to fork child process, waiting until server is ready for connections.
+forked process: 2148
+child process started successfully, parent exiting
+{ ok: 1 }
+2026-11-20T13:43:44 start r_stale_redis · df=65G · bb7e7b3
+2026-11-20T13:46:35 done r_stale_redis · df=65G · bb7e7b3
+2026-11-20T13:46:35 start r_engagement · df=65G · bb7e7b3
+2026-11-20T13:47:29 done r_engagement · df=64G · bb7e7b3
+2026-11-20T13:47:29 start r_engagement_redis · df=64G · bb7e7b3
+2026-11-20T13:48:22 done r_engagement_redis · df=64G · 913cc23
+2026-11-20T13:48:26 start suite_sa · df=65G · 913cc23
+chunk 4 start 13:48:40 913cc23
+chunk 4: E   pymongo.errors.ConfigurationError: Empty host (or extra comma in host list)
+chunk 5 start 13:48:43 913cc23
+chunk 5: E   pymongo.errors.ConfigurationError: Empty host (or extra comma in host list)
+chunk 6 start 13:48:45 913cc23
+chunk 6: E   pymongo.errors.ConfigurationError: Empty host (or extra comma in host list)
+chunk 7 start 13:48:47 913cc23
+chunk 7: E   pymongo.errors.ConfigurationError: Empty host (or extra comma in host list)
+chunk 8 start 13:48:50 913cc23
+chunk 8: E   pymongo.errors.ConfigurationError: Empty host (or extra comma in host list)
+chunk 9 start 13:48:52 913cc23
+chunk 9: E   pymongo.errors.ConfigurationError: Empty host (or extra comma in host list)
+2026-11-20T13:48:55 done suite_sa · df=65G · 913cc23
+2026-11-20T13:48:55 start suite_rs · df=65G · 913cc23
+2026-11-20T13:52:45 === relaunch: suite_sa failed to start (empty MONGO_URL exported after rs drills — script bug, fixed)
+2026-11-20T13:52:45 === closeout start · df=64G · 913cc23
+2026-11-20T13:52:46 start suite_sa · df=64G · 913cc23
+2026-11-20T14:41:44 === pod restart at 14:21 during suite_sa chunk 8; resume
+2026-11-20T14:41:44 === closeout start · df=80G · 913cc23
+2026-11-20T14:41:45 start suite_sa · df=80G · 913cc23
+chunk 4: ================= 190 passed, 3 warnings in 152.01s (0:02:32) ==================
+chunk 5 start 14:08:06 913cc23
+chunk 5: ================= 101 passed, 3 warnings in 273.16s (0:04:33) ==================
+chunk 6 start 14:13:14 913cc23
+chunk 6: ======================= 81 passed, 10 warnings in 39.22s =======================
+chunk 7 start 14:14:30 913cc23
+chunk 7: ======================= 43 passed, 2 warnings in 18.30s ========================
+chunk 8 start 14:15:25 913cc23
+chunk 8 start 14:41:49 913cc23
+chunk 8: ================== 56 passed, 6 warnings in 217.74s (0:03:37) ==================
+chunk 9 start 14:46:06 913cc23
+chunk 9: ======================== 38 passed, 3 skipped in 16.72s ========================
+2026-11-20T14:47:00 done suite_sa · df=80G · 913cc23
+2026-11-20T14:47:00 start suite_rs · df=80G · 913cc23
+2026-11-20T17:16:06 === suites v2 start · mem=4426MB · 6a31159
+2026-11-20T17:16:06 start suite2_rs · mem=4427MB · 6a31159
+2026-11-20T17:17:41 main mongod WT cache capped at runtime 3584MB -> 2048MB for the suites (restore after: cache_size=3584M)
+2026-11-20T17:20:30 main mongod tcmallocAggressiveMemoryDecommit=1 at runtime (restore after: 0)
+2026-11-20T17:26:04 === suites v2 stopped at RS chunk 1: connection-matrix journey 'before' lookup for flat/project context scans all audit rows (no index) — fixing
+2026-11-20T17:29:19 === suites v2 start · mem=4292MB · cdfc170
+2026-11-20T17:29:19 start suite2_rs · mem=4292MB · cdfc170
+2026-11-20T18:04:49 === suites v2 stopped at RS chunk 12: RS mongod died at the 8 GiB pod limit in chunk 11 (200 MB upload + backup concurrently on two xdist workers); relaunch with j4_files / k_ops / z1_backup alone (-n 1), main mongod cache 1.5 GB, RS log kept
+2026-11-20T18:05:03 === suites v2 start · mem=5230MB · 939da5e
+2026-11-20T18:05:03 start suite2_rs · mem=5230MB · 939da5e
+2026-11-20T18:37:01 === suites v2 stopped at RS chunk 12: scratch RS mongod fasserted OutOfDiskSpace — its dbpath was on the 9.8 GB /app volume (shared with the preview mongod, 1.7 GB left). Moved back to /tmp; driver aborts if /app < 1.5 GB
+2026-11-20T18:37:01 === suites v2 start · mem=3073MB · 67b5b73
+2026-11-20T18:37:01 start suite2_rs · mem=3073MB · 67b5b73
+2026-11-20T18:46:44 === suites v2 stopped: found rs_up 'for i' clobbering the chunk loop index (also in run_chunks.sh of the earlier suite_rs runs: after each RS (re)start the chunk ran a shifted file slice). Fixed (local i); RS suite restarted from chunk 0
+2026-11-20T18:46:44 === suites v2 start · mem=3067MB · 0408c16
+2026-11-20T18:46:44 start suite2_rs · mem=3067MB · 0408c16
+2026-11-20T19:43:53 === resume after owner pause: files.py STORAGE_ERROR fix (tree 5934d36). RS chunks 0-9 kept from 5c111e7 unless a file is in affected_by_files_fix.txt (static scans + upload tests)
+2026-11-20T19:43:53 === suites v2 start · mem=7628MB · 3ebc7aa
+2026-11-20T19:43:53 start suite2_rs · mem=7629MB · 3ebc7aa
+2026-11-20T20:07:24 wrapper stopped (RS chunks continue): j4_files fails in RS right after the 200 MB upload — storage refuses new connections for tens of seconds; the 5 s connect timeout × 3 is shorter than that stall. Investigating before SA
+2026-11-20T20:15:44 === storage connect slot fix (tree ba0ce60; j4_files + 4_full 36/36 SA with first-attempt connect timeouts retried). Relaunch: keep chunks from 5934d36 / 5c111e7 with no file in affected_by_storage_and_files_fix.txt
+2026-11-20T20:15:44 === suites v2 start · mem=6633MB · ea1e44a
+2026-11-20T20:15:44 start suite2_rs · mem=6633MB · ea1e44a
+2026-11-20T20:53:57 wrapper stopped (RS chunks 17-19 continue): chunk 15 RS — test_project_cover + test_project_photos ran on two workers at once and both rewrite the SGH demo project's photo set/cover (test isolation race; earlier runs had them on one worker by chance). Fix: shared named lock
+2026-11-20T21:03:09 === RS chunks 0-19 done on ba0ce60 except c15 (photos race). Tree cb95b7d: relaunch RS (keeps chunks with no file in affected_final.txt) then full SA
+2026-11-20T21:03:09 === suites v2 start · mem=3945MB · d004775
+2026-11-20T21:03:09 start suite2_rs · mem=3945MB · d004775
+2026-11-20T21:04:03 === suites v2 start · mem=6045MB · 4e69762
+2026-11-20T21:04:03 start suite2_rs · mem=6045MB · 4e69762
+2026-11-20T21:10:22 done suite2_rs · mem=3974MB · 4e69762
+2026-11-20T21:10:22 start suite2_sa · mem=3974MB · 4e69762
+2026-11-20T21:31:51 done suite2_sa · mem=4454MB · 0254046
+2026-11-20T21:31:51 === suites v2 done · mem=4454MB · 0254046
+2026-11-20T21:45:51 scheduled demo refresh 21:30 FAILED (tieout crash, fixed 113c359); manual refresh as-of 2026-11-21 OK 21:41. SA chunks 11-19 had refused to snapshot mid-reseed (conftest guard) -> rerun
+2026-11-20T21:45:51 final start rs 113c359
+2026-11-20T21:54:00 final done rs
+2026-11-20T21:54:00 final start sa 113c359
+2026-11-20T22:16:43 final done sa
+2026-11-20T22:19:09 owner gate: RS chunks 5,6,7,10 had been kept from 5c111e7/5934d36 (app code storage.py changed since) -> re-run on 113c359; only ba0ce60/cb95b7d reuse allowed (later commits: tests + tools/tieout.py only)
+2026-11-20T22:19:09 final start rs 113c359
+2026-11-20T22:28:17 final done rs
+2026-11-20T22:28:17 final start sa 113c359
+2026-11-20T22:28:17 final done sa
+2026-11-20T22:30:58 parity: tests/effects/test_events.py (17 ids) was never in any chunk manifest (ls tests/test_*.py) — appended as chunk 20; driver now lists tests/*/test_*.py
+2026-11-20T22:30:58 final start rs 113c359
+2026-11-20T22:32:54 final done rs
+2026-11-20T22:32:54 final start sa 113c359
+2026-11-20T22:33:46 final done sa
+2026-11-20T22:35:18 test_cors_deny always skipped (checked 'localhost' but the private backend is 127.0.0.1) — fixed; chunk 0 re-run both modes
+2026-11-20T22:35:18 final start rs 6d7ad5c
+2026-11-20T22:40:57 final done rs
+2026-11-20T22:40:57 final start sa 6d7ad5c
+2026-11-20T22:42:54 === enabling test_cors_deny exposed Allow-Credentials/Expose-Headers on foreign-origin responses; fixed in app (DenyByDefaultCORS) -> tree d715f86: FULL suites both modes, no chunk reused (old dirs *_pre_cors), then gates v2
+2026-11-20T22:42:54 final start rs d715f86
+2026-11-20T23:24:02 RS c12: test_shape_csv_pdf_etag[landowner-share] 200≠304 — a block (with flats) created by test_phase_m_masters on the other worker between the two reads; all 5 two-read ETag tests now load_sensitive (tree 89c447b, test files only). RS chunks 8/9/12 re-run after SA; chain then runs gates v2
+2026-11-20T23:37:00 final done rs
+2026-11-20T23:37:00 final start sa 89c447b
+2026-11-20T23:49:19 SA c0: effects booking fixture took an Own-* tower flat of test_business_day (effects tests never claimed flats; never ran next to others before). Effects/n_inventory/prepublish now claim (tree d496bed)
+2026-11-20T23:55:19 SA c8: test_phase_11a bucket-race / last-payment raced test_phase_11c's ₹1 payment on the same first seeded booking; 11A now books its own flat
+2026-11-21T00:05:41 SA c12: allotment PDF bytes differed between two renders — test_phase_p manual demand on the same first booking on the other worker; both two-render PDF tests now load_sensitive
+2026-11-21T00:17:04 final done sa
+2026-11-21T00:17:20 tail2: RS + SA re-run of chunks whose test files changed since their tree
+2026-11-21T00:41:41 === gates v2 start b5e4819 · df=78G · beedd72
+{ was: 1, ok: 1 }
+2026-11-21T00:41:42 preview mongod restored: 3584 MB cache, decommit 0 · df=78G · beedd72
+2026-11-21T00:41:42 start budget · df=78G · beedd72
+2026-11-21T00:43:41 done budget · df=78G · beedd72
+2026-11-21T00:43:41 start budget_redis · df=78G · beedd72
+2026-11-21T00:45:46 done budget_redis · df=78G · beedd72
+2026-11-21T00:45:46 start reports1 · df=78G · beedd72
+2026-11-21T00:47:49 done reports1 · df=78G · beedd72
+2026-11-21T00:47:49 start reports3_redis · df=78G · beedd72
+2026-11-21T00:49:51 done reports3_redis · df=78G · beedd72
+2026-11-21T00:49:51 start equiv · df=78G · beedd72
+Preparing worktree (detached HEAD 913cc23)
+Updating files:  39% (2395/5998)Updating files:  40% (2400/5998)Updating files:  41% (2460/5998)Updating files:  42% (2520/5998)Updating files:  43% (2580/5998)Updating files:  44% (2640/5998)Updating files:  45% (2700/5998)Updating files:  46% (2760/5998)Updating files:  47% (2820/5998)Updating files:  48% (2880/5998)Updating files:  49% (2940/5998)Updating files:  50% (2999/5998)Updating files:  51% (3059/5998)Updating files:  52% (3119/5998)Updating files:  53% (3179/5998)Updating files:  54% (3239/5998)Updating files:  55% (3299/5998)Updating files:  56% (3359/5998)Updating files:  57% (3419/5998)Updating files:  58% (3479/5998)Updating files:  59% (3539/5998)Updating files:  60% (3599/5998)Updating files:  61% (3659/5998)Updating files:  62% (3719/5998)Updating files:  63% (3779/5998)Updating files:  64% (3839/5998)Updating files:  65% (3899/5998)Updating files:  66% (3959/5998)Updating files:  67% (4019/5998)Updating files:  68% (4079/5998)Updating files:  69% (4139/5998)Updating files:  70% (4199/5998)Updating files:  71% (4259/5998)Updating files:  72% (4319/5998)Updating files:  73% (4379/5998)Updating files:  74% (4439/5998)Updating files:  75% (4499/5998)Updating files:  76% (4559/5998)Updating files:  77% (4619/5998)Updating files:  78% (4679/5998)Updating files:  79% (4739/5998)Updating files:  80% (4799/5998)Updating files:  81% (4859/5998)Updating files:  82% (4919/5998)Updating files:  83% (4979/5998)Updating files:  84% (5039/5998)Updating files:  85% (5099/5998)Updating files:  86% (5159/5998)Updating files:  87% (5219/5998)Updating files:  88% (5279/5998)Updating files:  89% (5339/5998)Updating files:  90% (5399/5998)Updating files:  91% (5459/5998)Updating files:  92% (5519/5998)Updating files:  93% (5579/5998)Updating files:  94% (5639/5998)Updating files:  95% (5699/5998)Updating files:  95% (5709/5998)Updating files:  96% (5759/5998)Updating files:  97% (5819/5998)Updating files:  98% (5879/5998)Updating files:  99% (5939/5998)Updating files: 100% (5998/5998)Updating files: 100% (5998/5998), done.
+HEAD is now at 913cc23 3I close-out: credit-note whole-rupee law applies to GST notes issued from the rule date (earlier notes are issued documents)
+2026-11-21T00:50:20 equiv kkt_medium: 438 vs 438 requests · 0 differences  · df=78G · beedd72
+2026-11-21T00:51:46 equiv kkt_volume: 438 vs 438 requests · 0 differences  · df=78G · beedd72
+2026-11-21T00:52:03 equiv test_database: 438 vs 438 requests · 0 differences  · df=78G · beedd72
+2026-11-21T00:52:03 done equiv · df=78G · beedd72
+2026-11-21T00:52:03 start gates_preview · df=78G · beedd72
+tieout exit 0
+tieout_reports exit 0
+asof_replay exit 0
+exports exit 0
+DONE
+2026-11-21T00:52:33 done gates_preview · df=78G · beedd72
+2026-11-21T00:52:33 start gates_mv · df=78G · beedd72
+kkt_medium tieout exit 0
+kkt_medium tieout_reports exit 0
+kkt_medium asof_replay exit 0
+kkt_medium exports exit 0
+kkt_volume tieout exit 0
+kkt_volume tieout_reports exit 0
+kkt_volume asof_replay exit 0
+kkt_volume exports exit 0
+DONE
+2026-11-21T00:57:14 done gates_mv · df=78G · beedd72
+2026-11-21T00:57:14 start d_races · df=78G · beedd72
+2026-11-21T00:58:06 done d_races · df=78G · beedd72
+2026-11-21T00:58:06 start d_races_redis · df=78G · beedd72
+2026-11-21T00:58:59 done d_races_redis · df=78G · beedd72
+2026-11-21T00:58:59 start d_stale · df=78G · beedd72
+2026-11-21T01:01:58 done d_stale · df=78G · beedd72
+2026-11-21T01:01:58 start d_stale_redis · df=78G · beedd72
+2026-11-21T01:04:48 done d_stale_redis · df=78G · beedd72
+2026-11-21T01:04:48 start d_engagement · df=78G · beedd72
+2026-11-21T01:05:39 done d_engagement · df=78G · beedd72
+2026-11-21T01:05:39 start d_engagement_redis · df=78G · beedd72
+2026-11-21T01:06:30 done d_engagement_redis · df=78G · beedd72
+about to fork child process, waiting until server is ready for connections.
+forked process: 237296
+child process started successfully, parent exiting
+{ ok: 1 }
+2026-11-21T01:06:43 start r_races · df=78G · beedd72
+2026-11-21T01:07:40 done r_races · df=78G · beedd72
+2026-11-21T01:07:40 start r_races_redis · df=78G · beedd72
+2026-11-21T01:08:36 done r_races_redis · df=77G · beedd72
+2026-11-21T01:08:36 start r_stale · df=77G · beedd72
+2026-11-21T01:11:40 done r_stale · df=77G · beedd72
+2026-11-21T01:11:40 start r_stale_redis · df=77G · beedd72
+2026-11-21T01:14:34 done r_stale_redis · df=77G · beedd72
+2026-11-21T01:14:34 start r_engagement · df=77G · beedd72
+2026-11-21T01:15:30 done r_engagement · df=77G · beedd72
+2026-11-21T01:15:30 start r_engagement_redis · df=77G · beedd72
+2026-11-21T01:16:26 done r_engagement_redis · df=77G · beedd72
+2026-11-21T01:16:34 === GATES V2 DONE · df=78G · beedd72
+/app/.eqtmp/bin/redis-server: error while loading shared libraries: liblzf.so.1: cannot open shared object file: No such file or directory
+/app/.eqtmp/bin/redis-cli: error while loading shared libraries: liblzf.so.1: cannot open shared object file: No such file or directory
+/app/.eqtmp/bin/redis-server: error while loading shared libraries: liblzf.so.1: cannot open shared object file: No such file or directory
+/app/.eqtmp/bin/redis-cli: error while loading shared libraries: liblzf.so.1: cannot open shared object file: No such file or directory
+2026-11-21T01:26:10 budget repeats done
+2026-11-21T01:27:42 collected_rs: 986 ids

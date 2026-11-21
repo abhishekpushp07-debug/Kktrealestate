@@ -1,0 +1,70 @@
+COMMIT 67b5b73:5c111e7 files: tests/test_phase_i_reports.py tests/test_phase_j4_files.py tests/test_phase_j_exports.py tests/test_phase_k_ops.py tests/test_phase_k_p0.py tests/test_phase_k_p1.py tests/test_phase_l.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
+rootdir: /app/backend
+configfile: pytest.ini
+plugins: anyio-4.15.1, asyncio-1.4.0, xdist-3.8.0, platformdirs-4.13.5, locust-2.47.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+created: 2/2 workers
+2 workers [24 items]
+
+scheduling tests via LoadScopeScheduling
+
+tests/test_audit_history.py::test_changed_fields_diff_and_masking 
+tests/test_business_day.py::test_today_is_the_india_day_in_the_utc_lag_window[0-30] 
+[gw1] [  4%] PASSED tests/test_audit_history.py::test_changed_fields_diff_and_masking 
+[gw0] [  8%] PASSED tests/test_business_day.py::test_today_is_the_india_day_in_the_utc_lag_window[0-30] 
+tests/test_audit_history.py::test_flat_price_edit_produces_money_diff_row 
+tests/test_business_day.py::test_today_is_the_india_day_in_the_utc_lag_window[5-29] 
+[gw0] [ 12%] PASSED tests/test_business_day.py::test_today_is_the_india_day_in_the_utc_lag_window[5-29] 
+tests/test_business_day.py::test_day_helpers_bounds_and_passthrough 
+[gw0] [ 16%] PASSED tests/test_business_day.py::test_day_helpers_bounds_and_passthrough 
+tests/test_business_day.py::test_financial_year_turns_at_india_midnight_on_1_april 
+[gw0] [ 20%] PASSED tests/test_business_day.py::test_financial_year_turns_at_india_midnight_on_1_april 
+tests/test_business_day.py::test_late_night_entries_land_on_the_india_day[0-30-0] 
+[gw1] [ 25%] PASSED tests/test_audit_history.py::test_flat_price_edit_produces_money_diff_row 
+tests/test_audit_history.py::test_no_sensitive_values_in_audit_log 
+[gw0] [ 29%] PASSED tests/test_business_day.py::test_late_night_entries_land_on_the_india_day[0-30-0] 
+tests/test_business_day.py::test_late_night_entries_land_on_the_india_day[5-29-3] 
+[gw1] [ 33%] PASSED tests/test_audit_history.py::test_no_sensitive_values_in_audit_log 
+tests/test_audit_history.py::test_views_are_never_logged 
+[gw1] [ 37%] PASSED tests/test_audit_history.py::test_views_are_never_logged 
+tests/test_audit_history.py::test_every_mutation_route_writes_audit_or_is_exempt 
+[gw0] [ 41%] PASSED tests/test_business_day.py::test_late_night_entries_land_on_the_india_day[5-29-3] 
+tests/test_business_day.py::test_a_picked_date_is_kept 
+[gw0] [ 45%] PASSED tests/test_business_day.py::test_a_picked_date_is_kept 
+tests/test_business_day_guard.py::test_no_utc_derived_dates_in_server_code 
+[gw0] [ 50%] PASSED tests/test_business_day_guard.py::test_no_utc_derived_dates_in_server_code 
+tests/test_business_day_guard.py::test_guard_catches_a_planted_utc_date 
+[gw0] [ 54%] PASSED tests/test_business_day_guard.py::test_guard_catches_a_planted_utc_date 
+tests/test_business_day_guard.py::test_no_utc_date_slicing_in_frontend 
+[gw0] [ 58%] PASSED tests/test_business_day_guard.py::test_no_utc_date_slicing_in_frontend 
+tests/test_business_day_guard.py::test_frontend_guard_catches_a_planted_utc_slice 
+[gw0] [ 62%] PASSED tests/test_business_day_guard.py::test_frontend_guard_catches_a_planted_utc_slice 
+tests/test_cors_matcher.py::test_parse_explicit_and_single_level_wildcard 
+[gw0] [ 66%] PASSED tests/test_cors_matcher.py::test_parse_explicit_and_single_level_wildcard 
+tests/test_cors_matcher.py::test_matcher_allows_only_intended_origins 
+[gw0] [ 70%] PASSED tests/test_cors_matcher.py::test_matcher_allows_only_intended_origins 
+tests/test_cors_matcher.py::test_star_and_other_wildcards_are_ignored_fail_closed 
+[gw0] [ 75%] PASSED tests/test_cors_matcher.py::test_star_and_other_wildcards_are_ignored_fail_closed 
+tests/test_connection_matrix.py::test_connection_matrix_all_green 
+[gw1] [ 79%] PASSED tests/test_audit_history.py::test_every_mutation_route_writes_audit_or_is_exempt 
+tests/test_browser_controls_gate.py::test_no_browser_controls_in_active_ui 
+[gw0] [ 83%] PASSED tests/test_connection_matrix.py::test_connection_matrix_all_green 
+tests/test_cors_deny.py::test_no_cors_headers_for_foreign_origin 
+[gw0] [ 87%] SKIPPED tests/test_cors_deny.py::test_no_cors_headers_for_foreign_origin 
+[gw1] [ 91%] PASSED tests/test_browser_controls_gate.py::test_no_browser_controls_in_active_ui 
+tests/test_browser_controls_gate.py::test_legacy_plan_forms_retired 
+[gw1] [ 95%] PASSED tests/test_browser_controls_gate.py::test_legacy_plan_forms_retired 
+tests/test_browser_controls_gate.py::test_disabled_buttons_without_reason_only_go_down 
+[gw1] [100%] PASSED tests/test_browser_controls_gate.py::test_disabled_buttons_without_reason_only_go_down 
+
+=============================== warnings summary ===============================
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============ 23 passed, 1 skipped, 2 warnings in 231.25s (0:03:51) =============
+============ 23 passed, 1 skipped, 2 warnings in 231.25s (0:03:51) =============

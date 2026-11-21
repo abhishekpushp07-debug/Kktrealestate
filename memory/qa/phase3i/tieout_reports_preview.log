@@ -1,32 +1,32 @@
-PASS [collections-v2] net Jama (receipt basis, all time) == Σ cleared receipts               report=37502953000 raw=37502953000
-PASS [collections-v2] net Jama == Σ ledger Jama rows (receipts + reversals)                  report=37502953000 raw=37502953000
-PASS [collections-v2] FY total (cleared basis) == raw payments by cleared date               report=17470618500 raw=17470618500
+PASS [collections-v2] net Jama (receipt basis, all time) == Σ cleared receipts               report=37460777900 raw=37460777900
+PASS [collections-v2] net Jama == Σ ledger Jama rows (receipts + reversals)                  report=37460777900 raw=37460777900
+PASS [collections-v2] FY total (cleared basis) == raw payments by cleared date               report=17448455400 raw=17448455400
 PASS [collections-v2] basis label present (cleared)                                          report=Date basis: cleared raw=Date basis: cleared
-PASS [collections-v2] FY total (receipt basis) == raw payments by receipt date               report=17470618500 raw=17470618500
+PASS [collections-v2] FY total (receipt basis) == raw payments by receipt date               report=17448455400 raw=17448455400
 PASS [collections-v2] basis label present (receipt)                                          report=Date basis: receipt raw=Date basis: receipt
-PASS [collections-v2] FY total (clearance basis) == raw payments by clearance date           report=17470618500 raw=17470618500
+PASS [collections-v2] FY total (clearance basis) == raw payments by clearance date           report=17448455400 raw=17448455400
 PASS [collections-v2] basis label present (clearance)                                        report=Date basis: clearance raw=Date basis: clearance
-PASS [collections-v2] cleared basis == legacy collections (both: cheque on its clearing day) report=17470618500 raw=17470618500
-PASS [collections-v2] Σ by project == total (total_paise)                                    report=37502953000 raw=37502953000
-PASS [collections-v2] Σ by block == total (total_paise)                                      report=37502953000 raw=37502953000
-PASS [collections-v2] Σ by bucket == total (total_paise)                                     report=37502953000 raw=37502953000
-PASS [collections-v2] Σ by mode == total (total_paise)                                       report=37502953000 raw=37502953000
-PASS [collections-v2] Σ by bank == total (total_paise)                                       report=37502953000 raw=37502953000
-PASS [collections-v2] Σ by rm == total (total_paise)                                         report=37502953000 raw=37502953000
-PASS [collections-v2] Σ by day == total (total_paise)                                        report=37502953000 raw=37502953000
-PASS [outstanding-v2] outstanding == Σ definitions.outstanding(summary)                      report=4612726700 raw=4612726700
+PASS [collections-v2] cleared basis == legacy collections (both: cheque on its clearing day) report=17448455400 raw=17448455400
+PASS [collections-v2] Σ by project == total (total_paise)                                    report=37460777900 raw=37460777900
+PASS [collections-v2] Σ by block == total (total_paise)                                      report=37460777900 raw=37460777900
+PASS [collections-v2] Σ by bucket == total (total_paise)                                     report=37460777900 raw=37460777900
+PASS [collections-v2] Σ by mode == total (total_paise)                                       report=37460777900 raw=37460777900
+PASS [collections-v2] Σ by bank == total (total_paise)                                       report=37460777900 raw=37460777900
+PASS [collections-v2] Σ by rm == total (total_paise)                                         report=37460777900 raw=37460777900
+PASS [collections-v2] Σ by day == total (total_paise)                                        report=37460777900 raw=37460777900
+PASS [outstanding-v2] outstanding == Σ definitions.outstanding(summary)                      report=4654901800 raw=4654901800
 PASS [outstanding-v2] advance held == Σ definitions.advance                                  report=73622600 raw=73622600
-PASS [outstanding-v2] net == outstanding − advance == Σ Udhar − Σ Jama (received + waived)   report=(4539104100, 4539104100) raw=(4539104100, 4539104100)
+PASS [outstanding-v2] net == outstanding − advance == Σ Udhar − Σ Jama (received + waived)   report=(4581279200, 4581279200) raw=(4581279200, 4581279200)
 PASS [outstanding-v2] per booking: report net == ledger net == summary net; report outstanding == summary outstanding report=[] raw=[]
-PASS [outstanding-v2] outstanding == Home outstanding tile                                   report=4612726700 raw=4612726700
-PASS [outstanding-v2] bands Σ == outstanding                                                 report=4612726700 raw=4612726700
+PASS [outstanding-v2] outstanding == Home outstanding tile                                   report=4654901800 raw=4654901800
+PASS [outstanding-v2] bands Σ == outstanding                                                 report=4654901800 raw=4654901800
 PASS [outstanding-v2] report bands == Σ definitions.ageing_bands                             report={'Not due': 2395812400, '0-30' raw={'Not due': 2395812400, '0-30'
-PASS [outstanding-v2] Σ by customer == total (outstanding_paise)                             report=4612726700 raw=4612726700
-PASS [outstanding-v2] Σ by customer == total (net_balance_paise)                             report=4539104100 raw=4539104100
-PASS [outstanding-v2] Σ by project == total (outstanding_paise)                              report=4612726700 raw=4612726700
-PASS [outstanding-v2] Σ by project == total (net_balance_paise)                              report=4539104100 raw=4539104100
-PASS [outstanding-v2] Σ by block == total (outstanding_paise)                                report=4612726700 raw=4612726700
-PASS [outstanding-v2] Σ by block == total (net_balance_paise)                                report=4539104100 raw=4539104100
+PASS [outstanding-v2] Σ by customer == total (outstanding_paise)                             report=4654901800 raw=4654901800
+PASS [outstanding-v2] Σ by customer == total (net_balance_paise)                             report=4581279200 raw=4581279200
+PASS [outstanding-v2] Σ by project == total (outstanding_paise)                              report=4654901800 raw=4654901800
+PASS [outstanding-v2] Σ by project == total (net_balance_paise)                              report=4581279200 raw=4581279200
+PASS [outstanding-v2] Σ by block == total (outstanding_paise)                                report=4654901800 raw=4654901800
+PASS [outstanding-v2] Σ by block == total (net_balance_paise)                                report=4581279200 raw=4581279200
 PASS [demand-vs-collection] demanded == Σ non-void demands on live bookings + transfer / revision adjustments report=37703997000 raw=37703997000
 PASS [demand-vs-collection] collected == Σ demand.paid (live bookings)                             report=33711827200 raw=33711827200
 PASS [demand-vs-collection] Include cancelled − default == bridge line Cancelled bookings          report=232840000 raw=232840000
@@ -49,12 +49,12 @@ PASS [receivables-forecast] stage grouping: one row per tower·stage, Σ == tota
 PASS [cancellations] rows == Cancelled bookings                                             report=2 raw=2
 PASS [cancellations] refund paid == Σ paid refunds                                          report=42289200 raw=42289200
 PASS [cancellations] ledger REFUND rows == Σ paid refunds                                   report=42289200 raw=42289200
-PASS [bank-receipts] cleared == Σ non-cash receipts received (cleared day) in range         report=28172614900 raw=28172614900
+PASS [bank-receipts] cleared == Σ non-cash receipts received (cleared day) in range         report=28130439800 raw=28130439800
 PASS [bank-receipts] cheques in hand == Σ receipts in hand at range end                     report=23215200 raw=23215200
-PASS [bank-receipts] Bank-wise + Cash == Collections (one identity, to the paisa)           report=37502953000 raw=37502953000
+PASS [bank-receipts] Bank-wise + Cash == Collections (one identity, to the paisa)           report=37460777900 raw=37460777900
 PASS [other-charges] demanded == Σ other_charges.demanded                                   report=4250884100 raw=4250884100
-PASS [other-charges] collected == Σ other_charges.(paid − waived)                           report=3645356800 raw=3645356800
-PASS [other-charges] collected == Σ Other ledger Jama (OTHER_CHARGE_PAYMENT + Other reversals/refunds) report=3645356800 raw=3645356800
+PASS [other-charges] collected == Σ other_charges.(paid − waived)                           report=3603181700 raw=3603181700
+PASS [other-charges] collected == Σ Other ledger Jama (OTHER_CHARGE_PAYMENT + Other reversals/refunds) report=3603181700 raw=3603181700
 PASS [other-charges] Σ by project == total (demanded_paise)                                 report=4250884100 raw=4250884100
 PASS [other-charges] Σ by booking == total (demanded_paise)                                 report=4250884100 raw=4250884100
 PASS [roznamcha-summary] cash received == Σ cleared CASH receipts                               report=9330338100 raw=9330338100
@@ -71,15 +71,15 @@ PASS [site-visits] completed == Completed visits                                
 PASS [site-visits] Σ by project == total (scheduled)                                      report=87 raw=87
 PASS [site-visits] Σ by month == total (scheduled)                                        report=87 raw=87
 PASS [sales-team] sold value == Σ live agreement values                                  report=50201270000 raw=50201270000
-PASS [sales-team] collections == Σ cleared receipts of live bookings                     report=37411077000 raw=37411077000
-PASS [sales-team] overdue == outstanding report overdue                                  report=2216914300 raw=2216914300
+PASS [sales-team] collections == Σ cleared receipts of live bookings                     report=37368901900 raw=37368901900
+PASS [sales-team] overdue == outstanding report overdue                                  report=2259089400 raw=2259089400
 PASS [construction-vs-plan] stage rows == Σ stages of active towers                                report=46 raw=46
 PASS [construction-vs-plan] stage demands == Σ ON_STAGE/ON_POSSESSION demands                      report=31357209900 raw=31357209900
 PASS [construction-vs-plan] subtotals == Σ their stage rows (demanded)                             report=31357209900 raw=31357209900
 PASS [construction-vs-plan] no tower name with leading/trailing space                              report=[] raw=[]
 PASS [construction-vs-plan] GET /payments/demands honours block_id                                 report=[] raw=[]
 PASS [service-sla] tickets == service_requests                                            report=14 raw=14
-PASS [activity] audit actions == audit_logs (live log)                                 report=204017 raw=204017
+PASS [activity] audit actions == audit_logs (live log)                                 report=217372 raw=217372
 PASS [data-quality] open demands on cancelled bookings == 0 (integrity)                    report=0 raw=0
 PASS [data-quality] towers without stage plan excludes inactive towers                     report=0 raw=0
 PASS [data-quality] payment plans not summing 100 == 0                                     report=0 raw=0
@@ -92,17 +92,17 @@ PASS [customer-status] final status kind == customer card, every booking        
 PASS [customer-status] overdue days == customer card, every booking                           report=0 raw=0
 PASS [customer-status] ledger share state today == booking summary (as-of path)               report=0 raw=0
 PASS [customer-status] as of 2026-03-31: instalment net dues == ledger rows dated on / before that day report=1592227100 raw=1592227100
-PASS [customer-status] as of 2026-03-31 instalment net + other-charge net == carried from before at 2026-04-01 report=1977190700 raw=1977190700
+PASS [customer-status] as of 2026-03-31 instalment net + other-charge net == carried from before at 2026-04-01 report=1999353800 raw=1999353800
 PASS [customer-status] Σ project subtotals == total dues                                      report=4007899400 raw=4007899400
 PASS [customer-status] Σ tower subtotals == project subtotal                                  report=2 raw=2
-PASS [customer-ageing] Σ bands == Σ total due                                                 report=4612726700 raw=4612726700
-PASS [customer-ageing] Σ total due == Σ outstanding (definitions) of live bookings            report=4612726700 raw=4612726700
+PASS [customer-ageing] Σ bands == Σ total due                                                 report=4654901800 raw=4654901800
+PASS [customer-ageing] Σ total due == Σ outstanding (definitions) of live bookings            report=4654901800 raw=4654901800
 PASS [customer-ageing] rows == live bookings with dues                                        report=45 raw=45
-PASS [customer-ageing] Σ total due == Outstanding & ageing report total                       report=4612726700 raw=4612726700
-PASS [customer-status] formula bridge: total due == Overdue & ageing total due                report=4612726700 raw=4612726700
+PASS [customer-ageing] Σ total due == Outstanding & ageing report total                       report=4654901800 raw=4654901800
+PASS [customer-status] formula bridge: total due == Overdue & ageing total due                report=4654901800 raw=4654901800
 PASS [advance-holders] Σ advance == Σ booking advance (definitions)                           report=73622600 raw=73622600
-PASS [call-list] Σ due == ageing Σ total due                                            report=4612726700 raw=4612726700
-PASS [call-list] Σ overdue == ageing Σ overdue                                          report=2216914300 raw=2216914300
+PASS [call-list] Σ due == ageing Σ total due                                            report=4654901800 raw=4654901800
+PASS [call-list] Σ overdue == ageing Σ overdue                                          report=2259089400 raw=2259089400
 PASS [call-list] sorted oldest first                                                    report=True raw=True
 PASS [kyc-pending] agreement pending == live bookings without signed agreement            report=0 raw=0
 PASS [payment-behaviour] customers == customers with live bookings                              report=80 raw=80
@@ -116,7 +116,7 @@ PASS [collections] new sheet == collections-v2 (group_by=month): 7 money totals 
 PASS [collections] new sheet == collections-v2 (group_by=receipt): 7 money totals         report={'cash_paise': 9244213600, 'ac raw={'cash_paise': 9244213600, 'ac
 PASS [day-book] new sheet == roznamcha-summary (group_by=month): 5 money totals        report={'cash_in_paise': 6134935000,  raw={'cash_in_paise': 6134935000, 
 PASS [day-book] new sheet == roznamcha-summary (group_by=day): 5 money totals          report={'cash_in_paise': 6134935000,  raw={'cash_in_paise': 6134935000, 
-PASS [bank-receipts] new sheet == bank-receipts: 3 money totals                             report={'cleared_paise': 13897399500, raw={'cleared_paise': 13897399500,
+PASS [bank-receipts] new sheet == bank-receipts: 3 money totals                             report={'cleared_paise': 13877387500, raw={'cleared_paise': 13877387500,
 PASS [cheques] new sheet == cheques: 1 money totals                                   report={'amount_paise': 5381151800} raw={'amount_paise': 5381151800}
 PASS [bills-vs-collection] new sheet == demand-vs-collection: 5 money totals                      report={'cash_demand_paise': 16176265 raw={'cash_demand_paise': 16176265
 PASS [outstanding] new sheet == outstanding-v2 (group_by=project): 7 money totals         report={'udhar_paise': 41954881100, ' raw={'udhar_paise': 41954881100, '
@@ -129,7 +129,7 @@ PASS [receivables-forecast] new sheet == receivables-forecast (group_by=stage): 
 PASS [receivables-forecast] new sheet == receivables-forecast (group_by=booking): 3 money totals   report={'cash_paise': 7261033275, 'ac raw={'cash_paise': 7261033275, 'ac
 PASS [waivers] new sheet == waiver-register: 2 money totals                           report={'amount_paise': 6200000, 'gst raw={'amount_paise': 6200000, 'gst
 PASS [outstanding] filtered by one project == existing report filtered the same way       report=158437200 raw=158437200
-PASS [collections] period 2026-04-01…2026-09-30 == existing report same period            report=15275878500 raw=15275878500
+PASS [collections] period 2026-04-01…2026-09-30 == existing report same period            report=15091749300 raw=15091749300
 PASS [booking-register] Σ agreement value (Active + Completed) == bookings collection          report=50201270000 raw=50201270000
 PASS [sales-summary] Σ bookings this FY == booking register (not cancelled) this FY         report=26 raw=26
 PASS [sales-summary] Σ agreement value this FY == booking register this FY                  report=15056110000 raw=15056110000
@@ -146,12 +146,12 @@ PASS [sales-team] Σ sold (all dates) == existing Sales team report             
 PASS [sales-team] Σ bookings (all dates) == existing Sales team report                   report=80 raw=80
 PASS [realised-rate] Σ agreement value == Plan & stage position                             report=50201270000 raw=50201270000
 PASS [realised-rate] Σ list − Σ agreement == Σ discount                                     report=28630000 raw=28630000
-PASS [booking-health] Σ overdue == Customer status overdue                                   report=2216914300 raw=2216914300
-PASS [booking-health] Σ total due == Customer status total due                               report=4612726700 raw=4612726700
+PASS [booking-health] Σ overdue == Customer status overdue                                   report=2259089400 raw=2259089400
+PASS [booking-health] Σ total due == Customer status total due                               report=4654901800 raw=4654901800
 PASS [booking-health] healthy + watch + at risk == live bookings                             report=80 raw=80
 PASS [project-statement] SGH Σ bill raised == existing Project statement                        report=28840501500 raw=28840501500
-PASS [project-statement] SGH Σ received == existing Project statement                           report=24455134600 raw=24455134600
-PASS [project-statement] SGH Σ balance signed == existing Project statement                     report=-4380666900 raw=-4380666900
+PASS [project-statement] SGH Σ received == existing Project statement                           report=24412959500 raw=24412959500
+PASS [project-statement] SGH Σ balance signed == existing Project statement                     report=-4422842000 raw=-4422842000
 PASS [inventory-status] Available flats (real layer) == existing Inventory control             report=102 raw=102
 PASS [inventory-status] Hold flats (real layer) == existing Inventory control                  report=3 raw=3
 PASS [inventory-status] Blocked flats (real layer) == existing Inventory control               report=1 raw=1
@@ -198,7 +198,7 @@ PASS [source-performance] Referral leads / converted == existing Sales & leads  
 PASS [source-performance] Broker leads / converted == existing Sales & leads                     report=(9, 5) raw=(9, 5)
 PASS [source-performance] Campaign leads / converted == existing Sales & leads                   report=(3, 0) raw=(3, 0)
 PASS [lead-register] leads == leads master (live)                                           report=123 raw=123
-PASS [follow-ups] overdue == existing Sales & leads follow-ups overdue (all dates)       report=1 raw=1
+PASS [follow-ups] overdue == existing Sales & leads follow-ups overdue (all dates)       report=0 raw=0
 PASS [visit-register] completed / no-show / cancelled (this FY) == existing Site visit conversion report=(24, 1, 1) raw=(24, 1, 1)
 PASS [visit-register] visits (this FY) == existing scheduled                                 report=27 raw=27
 PASS [visit-register] booked after visit (this FY) == existing converted                     report=23 raw=23
@@ -207,12 +207,12 @@ PASS [lost-leads] lost == leads master status Lost                              
 PASS [response-time] responded + not yet == leads this FY (Lead funnel)                     report=52 raw=52
 PASS [lead-ageing] open leads == leads master open stages                                 report=34 raw=34
 PASS [team-pipeline] Σ open == Lead ageing open leads                                       report=34 raw=34
-PASS [team-pipeline] Σ follow-ups overdue == Follow-ups overdue                             report=1 raw=1
+PASS [team-pipeline] Σ follow-ups overdue == Follow-ups overdue                             report=0 raw=0
 PASS [response-time] average first response (this FY) == existing Sales & leads avg_response_hours report=160.7 raw=160.7
 PASS [service-sla] requests / open / resolved == existing Service requests & SLA          report=(14, 8, 6) raw=(14, 8, 6)
-PASS [bank-receipts] Collections == Bank-wise + Cash (this FY, to the paisa)                report=20032334500 raw=20032334500
+PASS [bank-receipts] Collections == Bank-wise + Cash (this FY, to the paisa)                report=20012322500 raw=20012322500
 PASS [bank-receipts] identity has no unnamed remainder                                      report=0 raw=0
-PASS [collections] identity: bank modes + cash mode == Collections                        report=20032334500 raw=20032334500
+PASS [collections] identity: bank modes + cash mode == Collections                        report=20012322500 raw=20012322500
 PASS [collections] cheques in hand line == Bank-wise cheques in hand                      report=23215200 raw=23215200
 PASS [bills-vs-collection] default bill raised == Customer status bills raised                    report=37703997000 raw=37703997000
 PASS [bills-vs-collection] default view has no cancelled bookings                                 report=0 raw=0

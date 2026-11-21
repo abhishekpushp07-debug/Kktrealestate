@@ -1,9 +1,9 @@
-COMMIT ceeac3b files: tests/test_locality_pincodes.py tests/test_master_links_resolve.py tests/test_memory_scale.py tests/test_no_dynamic_exec.py tests/test_no_hardcoded_credentials.py tests/test_notify_retract_soft.py tests/test_oc_parts_ageing.py tests/test_one_outstanding.py tests/test_openapi_snapshot.py tests/test_ops.py tests/test_owner_bootstrap.py tests/test_pagination_lossless.py tests/test_permission_matrix.py tests/test_phase3_booking_page.py
+COMMIT 913cc23 files: tests/test_locality_pincodes.py tests/test_master_links_resolve.py tests/test_memory_scale.py tests/test_no_dynamic_exec.py tests/test_no_hardcoded_credentials.py tests/test_notify_retract_soft.py tests/test_oc_parts_ageing.py tests/test_one_outstanding.py tests/test_openapi_snapshot.py tests/test_ops.py tests/test_owner_bootstrap.py tests/test_pagination_lossless.py tests/test_permission_matrix.py tests/test_phase3_booking_page.py
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
 configfile: pytest.ini
-plugins: locust-2.47.0, platformdirs-4.13.5, asyncio-1.4.0, anyio-4.15.1, xdist-3.8.0
+plugins: anyio-4.15.1, asyncio-1.4.0, xdist-3.8.0, platformdirs-4.13.5, locust-2.47.0
 asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
 created: 2/2 workers
 2 workers [123 items]
@@ -50,30 +50,30 @@ tests/test_permission_matrix.py::test_roles_denied_where_permission_missing[Sale
 tests/test_permission_matrix.py::test_roles_denied_where_permission_missing[Accounts] 
 [gw1] [ 15%] PASSED tests/test_permission_matrix.py::test_roles_denied_where_permission_missing[Accounts] 
 tests/test_permission_matrix.py::test_roles_denied_where_permission_missing[Employee] 
-[gw0] [ 16%] PASSED tests/test_pagination_lossless.py::test_cursor_walk_is_lossless[1-/customers] 
-tests/test_pagination_lossless.py::test_cursor_walk_is_lossless[1-/payments] 
-[gw1] [ 17%] PASSED tests/test_permission_matrix.py::test_roles_denied_where_permission_missing[Employee] 
+[gw1] [ 16%] PASSED tests/test_permission_matrix.py::test_roles_denied_where_permission_missing[Employee] 
 tests/test_master_links_resolve.py::test_master_page_has_no_fallback_config 
 [gw1] [ 17%] PASSED tests/test_master_links_resolve.py::test_master_page_has_no_fallback_config 
 tests/test_master_links_resolve.py::test_every_config_kind_is_a_backend_master_and_unique 
-[gw1] [ 18%] PASSED tests/test_master_links_resolve.py::test_every_config_kind_is_a_backend_master_and_unique 
+[gw1] [ 17%] PASSED tests/test_master_links_resolve.py::test_every_config_kind_is_a_backend_master_and_unique 
 tests/test_master_links_resolve.py::test_every_hub_and_advanced_link_resolves_to_its_own_page 
-[gw1] [ 19%] PASSED tests/test_master_links_resolve.py::test_every_hub_and_advanced_link_resolves_to_its_own_page 
+[gw1] [ 18%] PASSED tests/test_master_links_resolve.py::test_every_hub_and_advanced_link_resolves_to_its_own_page 
 tests/test_master_links_resolve.py::test_hold_reasons_and_allocation_categories_have_their_own_config 
-[gw1] [ 20%] PASSED tests/test_master_links_resolve.py::test_hold_reasons_and_allocation_categories_have_their_own_config 
+[gw1] [ 19%] PASSED tests/test_master_links_resolve.py::test_hold_reasons_and_allocation_categories_have_their_own_config 
 tests/test_master_links_resolve.py::test_every_literal_masters_m_link_in_the_app_has_a_config 
-[gw1] [ 21%] PASSED tests/test_master_links_resolve.py::test_every_literal_masters_m_link_in_the_app_has_a_config 
+[gw1] [ 20%] PASSED tests/test_master_links_resolve.py::test_every_literal_masters_m_link_in_the_app_has_a_config 
 tests/test_owner_bootstrap.py::test_owner_login_super_admin 
 [gw1] [ 21%] PASSED tests/test_owner_bootstrap.py::test_owner_login_super_admin 
 tests/test_owner_bootstrap.py::test_demo_login_refused_on_production_host 
-[gw1] [ 22%] PASSED tests/test_owner_bootstrap.py::test_demo_login_refused_on_production_host 
+[gw1] [ 21%] PASSED tests/test_owner_bootstrap.py::test_demo_login_refused_on_production_host 
 tests/test_owner_bootstrap.py::test_demo_login_allowed_on_preview_host 
-[gw1] [ 23%] PASSED tests/test_owner_bootstrap.py::test_demo_login_allowed_on_preview_host 
+[gw1] [ 22%] PASSED tests/test_owner_bootstrap.py::test_demo_login_allowed_on_preview_host 
 tests/test_owner_bootstrap.py::test_login_options_follow_host 
-[gw1] [ 24%] PASSED tests/test_owner_bootstrap.py::test_login_options_follow_host 
+[gw1] [ 23%] PASSED tests/test_owner_bootstrap.py::test_login_options_follow_host 
 tests/test_owner_bootstrap.py::test_owner_not_in_test_credentials_file 
-[gw1] [ 25%] PASSED tests/test_owner_bootstrap.py::test_owner_not_in_test_credentials_file 
+[gw1] [ 24%] PASSED tests/test_owner_bootstrap.py::test_owner_not_in_test_credentials_file 
 tests/test_phase3_booking_page.py::test_actions_endpoint_reasons_match_the_handlers 
+[gw0] [ 25%] PASSED tests/test_pagination_lossless.py::test_cursor_walk_is_lossless[1-/customers] 
+tests/test_pagination_lossless.py::test_cursor_walk_is_lossless[1-/payments] 
 [gw1] [ 26%] PASSED tests/test_phase3_booking_page.py::test_actions_endpoint_reasons_match_the_handlers 
 tests/test_phase3_booking_page.py::test_one_total_and_one_balance_header_overview_ledger 
 [gw1] [ 26%] PASSED tests/test_phase3_booking_page.py::test_one_total_and_one_balance_header_overview_ledger 
@@ -269,4 +269,4 @@ tests/test_pagination_lossless.py::test_max_cursor_page_size_is_documented
     from crypt import crypt as _crypt
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-================= 122 passed, 1 skipped, 4 warnings in 47.27s ==================
+================= 122 passed, 1 skipped, 4 warnings in 57.48s ==================

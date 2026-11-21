@@ -44,3 +44,25 @@ chunk 5 start 04:06:35 ceeac3b
 chunk 5: ================= 103 passed, 4 warnings in 271.91s (0:04:31) ==================
 ALL CHUNKS DONE 04:12:09
 SEQ DONE 04:12:09
+chunk 0 start 13:48:59 913cc23
+about to fork child process, waiting until server is ready for connections.
+forked process: 3634
+child process started successfully, parent exiting
+{ ok: 1 }
+rs up + restored 13:49:29
+chunk 0 start 14:47:04 913cc23
+about to fork child process, waiting until server is ready for connections.
+forked process: 1561
+child process started successfully, parent exiting
+{ ok: 1 }
+rs up + restored 14:47:37
+chunk 0: ============ 51 passed, 1 skipped, 4 warnings in 269.95s (0:04:29) =============
+chunk 1 start 14:53:12 913cc23
+chunk 1: ================== 134 passed, 4 warnings in 81.24s (0:01:21) ==================
+chunk 2 start 14:55:42 913cc23
+chunk 2: ================= 122 passed, 1 skipped, 4 warnings in 57.48s ==================
+chunk 3 start 14:57:48 913cc23
+chunk 3: ================= 140 passed, 2 warnings in 268.92s (0:04:28) ==================
+chunk 4 start 15:03:26 913cc23
+chunk 4: ============ 1 failed, 190 passed, 3 warnings in 247.04s (0:04:07) =============
+chunk 5 start 15:08:42 913cc23

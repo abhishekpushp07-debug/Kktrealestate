@@ -79,7 +79,7 @@ PASS [construction-vs-plan] subtotals == Σ their stage rows (demanded)         
 PASS [construction-vs-plan] no tower name with leading/trailing space                              report=[] raw=[]
 PASS [construction-vs-plan] GET /payments/demands honours block_id                                 report=[] raw=[]
 PASS [service-sla] tickets == service_requests                                            report=200 raw=200
-PASS [activity] audit actions == audit_logs (live log)                                 report=60743 raw=60743
+PASS [activity] audit actions == audit_logs (live log)                                 report=60810 raw=60810
 PASS [data-quality] open demands on cancelled bookings == 0 (integrity)                    report=0 raw=0
 PASS [data-quality] towers without stage plan excludes inactive towers                     report=0 raw=0
 PASS [data-quality] payment plans not summing 100 == 0                                     report=0 raw=0
@@ -181,7 +181,7 @@ PASS [stage-bills] Σ bills raised == Customer status                           
 PASS [stage-bills] Σ received == Customer status Account + Cash                           report=427780700000 raw=427780700000
 PASS [stage-bills] Σ instalment dues == Customer status                                   report=91956640000 raw=91956640000
 PASS [sales-velocity] Σ unsold == Inventory status available + hold                          report=669 raw=669
-PASS [sales-velocity] Σ booked in the last 12 months == booking register same window         report=567 raw=567
+PASS [sales-velocity] Σ booked in the last 12 months == booking register same window         report=566 raw=566
 PASS [lead-funnel] New (this FY) == existing Sales & leads funnel                         report=2 raw=2
 PASS [lead-funnel] Contacted (this FY) == existing Sales & leads funnel                   report=2 raw=2
 PASS [lead-funnel] Site Visit Scheduled (this FY) == existing Sales & leads funnel        report=1 raw=1
@@ -198,9 +198,9 @@ PASS [source-performance] Campaign leads / converted == existing Sales & leads  
 PASS [lead-register] leads == leads master (live)                                           report=1498 raw=1498
 PASS [follow-ups] overdue == existing Sales & leads follow-ups overdue (all dates)       report=3 raw=3
 PASS [visit-register] completed / no-show / cancelled (this FY) == existing Site visit conversion report=(2, 1, 0) raw=(2, 1, 0)
-PASS [visit-register] visits (this FY) == existing scheduled                                 report=15 raw=15
+PASS [visit-register] visits (this FY) == existing scheduled                                 report=18 raw=18
 PASS [visit-register] booked after visit (this FY) == existing converted                     report=0 raw=0
-PASS [visit-conversion] scheduled / completed / booked == existing Site visit conversion       report=(15, 2, 0) raw=(15, 2, 0)
+PASS [visit-conversion] scheduled / completed / booked == existing Site visit conversion       report=(18, 2, 0) raw=(18, 2, 0)
 PASS [lost-leads] lost == leads master status Lost                                       report=1 raw=1
 PASS [response-time] responded + not yet == leads this FY (Lead funnel)                     report=1498 raw=1498
 PASS [lead-ageing] open leads == leads master open stages                                 report=7 raw=7

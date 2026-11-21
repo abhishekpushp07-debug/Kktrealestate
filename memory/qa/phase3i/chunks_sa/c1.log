@@ -1,9 +1,9 @@
-COMMIT ceeac3b files: tests/test_frontend_guard_scan.py tests/test_frontend_history_scan.py tests/test_fuzz_walker.py tests/test_graph.py tests/test_hardening.py tests/test_hold_expiry_everywhere.py tests/test_home_bundle.py tests/test_home_layout.py tests/test_import_hygiene.py tests/test_index_audit.py tests/test_index_key_recognition.py tests/test_index_snapshot.py tests/test_kkt_erp.py tests/test_ledger_example.py
+COMMIT 913cc23 files: tests/test_frontend_guard_scan.py tests/test_frontend_history_scan.py tests/test_fuzz_walker.py tests/test_graph.py tests/test_hardening.py tests/test_hold_expiry_everywhere.py tests/test_home_bundle.py tests/test_home_layout.py tests/test_import_hygiene.py tests/test_index_audit.py tests/test_index_key_recognition.py tests/test_index_snapshot.py tests/test_kkt_erp.py tests/test_ledger_example.py
 ============================= test session starts ==============================
 platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
 rootdir: /app/backend
 configfile: pytest.ini
-plugins: locust-2.47.0, platformdirs-4.13.5, asyncio-1.4.0, anyio-4.15.1, xdist-3.8.0
+plugins: anyio-4.15.1, asyncio-1.4.0, xdist-3.8.0, platformdirs-4.13.5, locust-2.47.0
 asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
 created: 2/2 workers
 2 workers [128 items]
@@ -62,10 +62,10 @@ tests/test_index_audit.py::test_query_uses_index[demands by booking]
 tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[admin@kkt.in-None] 
 [gw0] [ 19%] PASSED tests/test_index_audit.py::test_query_uses_index[demands by booking] 
 tests/test_index_audit.py::test_query_uses_index[demands by customer] 
-[gw0] [ 20%] PASSED tests/test_index_audit.py::test_query_uses_index[demands by customer] 
-tests/test_index_audit.py::test_query_uses_index[leads list] 
-[gw1] [ 21%] PASSED tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[admin@kkt.in-None] 
+[gw1] [ 20%] PASSED tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[admin@kkt.in-None] 
+[gw0] [ 21%] PASSED tests/test_index_audit.py::test_query_uses_index[demands by customer] 
 tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[accounts@kkt.in-expected1] 
+tests/test_index_audit.py::test_query_uses_index[leads list] 
 [gw0] [ 21%] PASSED tests/test_index_audit.py::test_query_uses_index[leads list] 
 tests/test_index_audit.py::test_query_uses_index[leads by phone] 
 [gw0] [ 22%] PASSED tests/test_index_audit.py::test_query_uses_index[leads by phone] 
@@ -78,14 +78,14 @@ tests/test_index_audit.py::test_query_uses_index[flats by project status]
 tests/test_index_audit.py::test_query_uses_index[flats search] 
 [gw0] [ 25%] PASSED tests/test_index_audit.py::test_query_uses_index[flats search] 
 tests/test_index_audit.py::test_query_uses_index[visits calendar] 
-[gw0] [ 26%] PASSED tests/test_index_audit.py::test_query_uses_index[visits calendar] 
+[gw1] [ 26%] PASSED tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[accounts@kkt.in-expected1] 
+[gw0] [ 27%] PASSED tests/test_index_audit.py::test_query_uses_index[visits calendar] 
 tests/test_index_audit.py::test_query_uses_index[visits capacity] 
-[gw0] [ 27%] PASSED tests/test_index_audit.py::test_query_uses_index[visits capacity] 
+tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[sales@kkt.in-expected2] 
+[gw0] [ 28%] PASSED tests/test_index_audit.py::test_query_uses_index[visits capacity] 
 tests/test_index_audit.py::test_query_uses_index[visits by lead] 
 [gw0] [ 28%] PASSED tests/test_index_audit.py::test_query_uses_index[visits by lead] 
 tests/test_index_audit.py::test_query_uses_index[tickets list] 
-[gw1] [ 28%] PASSED tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[accounts@kkt.in-expected1] 
-tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[sales@kkt.in-expected2] 
 [gw0] [ 29%] PASSED tests/test_index_audit.py::test_query_uses_index[tickets list] 
 tests/test_index_audit.py::test_query_uses_index[tickets by customer] 
 [gw0] [ 30%] PASSED tests/test_index_audit.py::test_query_uses_index[tickets by customer] 
@@ -96,90 +96,90 @@ tests/test_index_audit.py::test_query_uses_index[ledger rows]
 tests/test_index_audit.py::test_query_uses_index[audit by entity] 
 [gw0] [ 32%] PASSED tests/test_index_audit.py::test_query_uses_index[audit by entity] 
 tests/test_index_audit.py::test_query_uses_index[audit by company] 
-[gw0] [ 33%] PASSED tests/test_index_audit.py::test_query_uses_index[audit by company] 
+[gw1] [ 33%] PASSED tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[sales@kkt.in-expected2] 
+tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[siteengineer@kkt.in-expected3] 
+[gw0] [ 34%] PASSED tests/test_index_audit.py::test_query_uses_index[audit by company] 
 tests/test_index_audit.py::test_query_uses_index[catalogue bundle] 
-[gw0] [ 34%] PASSED tests/test_index_audit.py::test_query_uses_index[catalogue bundle] 
+[gw0] [ 35%] PASSED tests/test_index_audit.py::test_query_uses_index[catalogue bundle] 
 tests/test_index_audit.py::test_query_uses_index[catalogue type] 
 [gw0] [ 35%] PASSED tests/test_index_audit.py::test_query_uses_index[catalogue type] 
 tests/test_index_audit.py::test_query_uses_index[communications by customer] 
-[gw0] [ 35%] PASSED tests/test_index_audit.py::test_query_uses_index[communications by customer] 
+[gw0] [ 36%] PASSED tests/test_index_audit.py::test_query_uses_index[communications by customer] 
 tests/test_index_audit.py::test_query_uses_index[documents by entity] 
-[gw0] [ 36%] PASSED tests/test_index_audit.py::test_query_uses_index[documents by entity] 
+[gw0] [ 37%] PASSED tests/test_index_audit.py::test_query_uses_index[documents by entity] 
 tests/test_index_audit.py::test_query_uses_index[brochure stats] 
-[gw0] [ 37%] PASSED tests/test_index_audit.py::test_query_uses_index[brochure stats] 
+[gw0] [ 38%] PASSED tests/test_index_audit.py::test_query_uses_index[brochure stats] 
 tests/test_index_audit.py::test_query_uses_index[project summaries] 
-[gw0] [ 38%] PASSED tests/test_index_audit.py::test_query_uses_index[project summaries] 
+[gw0] [ 39%] PASSED tests/test_index_audit.py::test_query_uses_index[project summaries] 
 tests/test_index_audit.py::test_query_uses_index[block summaries] 
 [gw0] [ 39%] PASSED tests/test_index_audit.py::test_query_uses_index[block summaries] 
 tests/test_index_audit.py::test_query_uses_index[customer summaries] 
-[gw0] [ 39%] PASSED tests/test_index_audit.py::test_query_uses_index[customer summaries] 
+[gw0] [ 40%] PASSED tests/test_index_audit.py::test_query_uses_index[customer summaries] 
 tests/test_index_audit.py::test_query_uses_index[rate limits] 
-[gw1] [ 40%] PASSED tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[sales@kkt.in-expected2] 
-tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[siteengineer@kkt.in-expected3] 
-[gw0] [ 41%] PASSED tests/test_index_audit.py::test_query_uses_index[rate limits] 
-tests/test_index_audit.py::test_query_uses_index[idempotency] 
-[gw0] [ 42%] PASSED tests/test_index_audit.py::test_query_uses_index[idempotency] 
-tests/test_index_audit.py::test_query_uses_index[refresh tokens] 
-[gw0] [ 42%] PASSED tests/test_index_audit.py::test_query_uses_index[refresh tokens] 
-tests/test_index_audit.py::test_query_uses_index[users by email] 
-[gw0] [ 43%] PASSED tests/test_index_audit.py::test_query_uses_index[users by email] 
-tests/test_hardening.py::test_idempotency_replay_customer_create 
-[gw1] [ 44%] PASSED tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[siteengineer@kkt.in-expected3] 
+[gw1] [ 41%] PASSED tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[siteengineer@kkt.in-expected3] 
 tests/test_home_bundle.py::test_ageing_widget_equals_outstanding_report_to_the_rupee 
-[gw0] [ 45%] PASSED tests/test_hardening.py::test_idempotency_replay_customer_create 
-tests/test_hardening.py::test_payment_without_idempotency_key_rejected 
-[gw1] [ 46%] PASSED tests/test_home_bundle.py::test_ageing_widget_equals_outstanding_report_to_the_rupee 
+[gw0] [ 42%] PASSED tests/test_index_audit.py::test_query_uses_index[rate limits] 
+tests/test_index_audit.py::test_query_uses_index[idempotency] 
+[gw1] [ 42%] PASSED tests/test_home_bundle.py::test_ageing_widget_equals_outstanding_report_to_the_rupee 
 tests/test_home_bundle.py::test_one_widget_failure_is_isolated 
-[gw1] [ 46%] PASSED tests/test_home_bundle.py::test_one_widget_failure_is_isolated 
+[gw0] [ 43%] PASSED tests/test_index_audit.py::test_query_uses_index[idempotency] 
+tests/test_index_audit.py::test_query_uses_index[refresh tokens] 
+[gw1] [ 44%] PASSED tests/test_home_bundle.py::test_one_widget_failure_is_isolated 
 tests/test_home_bundle.py::test_saved_and_reset_layout_reach_the_bundle_at_once 
+[gw0] [ 45%] PASSED tests/test_index_audit.py::test_query_uses_index[refresh tokens] 
+tests/test_index_audit.py::test_query_uses_index[users by email] 
+[gw0] [ 46%] PASSED tests/test_index_audit.py::test_query_uses_index[users by email] 
+tests/test_hardening.py::test_idempotency_replay_customer_create 
+[gw0] [ 46%] PASSED tests/test_hardening.py::test_idempotency_replay_customer_create 
+tests/test_hardening.py::test_payment_without_idempotency_key_rejected 
 [gw0] [ 47%] PASSED tests/test_hardening.py::test_payment_without_idempotency_key_rejected 
 tests/test_hardening.py::test_version_conflict_409 
-[gw0] [ 48%] PASSED tests/test_hardening.py::test_version_conflict_409 
-tests/test_hardening.py::test_405_uses_error_envelope 
-[gw0] [ 49%] PASSED tests/test_hardening.py::test_405_uses_error_envelope 
-tests/test_hardening.py::test_mongo_validators_reject_bad_docs 
-[gw0] [ 50%] PASSED tests/test_hardening.py::test_mongo_validators_reject_bad_docs 
-tests/test_hardening.py::test_regression_anchor_story 
-[gw0] [ 50%] PASSED tests/test_hardening.py::test_regression_anchor_story 
-tests/test_hardening.py::test_integrity_report_clean 
-[gw1] [ 51%] PASSED tests/test_home_bundle.py::test_saved_and_reset_layout_reach_the_bundle_at_once 
+[gw1] [ 48%] PASSED tests/test_home_bundle.py::test_saved_and_reset_layout_reach_the_bundle_at_once 
 tests/test_home_bundle.py::test_zero_bounced_drill_reads_zero 
-[gw0] [ 52%] PASSED tests/test_hardening.py::test_integrity_report_clean 
-tests/test_hardening.py::test_public_api_leak_scan 
-[gw1] [ 53%] PASSED tests/test_home_bundle.py::test_zero_bounced_drill_reads_zero 
+[gw1] [ 49%] PASSED tests/test_home_bundle.py::test_zero_bounced_drill_reads_zero 
 tests/test_import_hygiene.py::test_no_module_level_import_cycles 
-[gw0] [ 53%] PASSED tests/test_hardening.py::test_public_api_leak_scan 
-tests/test_hardening.py::test_bypass_token_not_in_env_files 
-[gw0] [ 54%] PASSED tests/test_hardening.py::test_bypass_token_not_in_env_files 
-tests/test_kkt_erp.py::TestBlock::test_create_block_and_generation 
-[gw0] [ 55%] PASSED tests/test_kkt_erp.py::TestBlock::test_create_block_and_generation 
-tests/test_kkt_erp.py::TestBlock::test_regenerate_409_on_hold 
-[gw0] [ 56%] PASSED tests/test_kkt_erp.py::TestBlock::test_regenerate_409_on_hold 
-tests/test_kkt_erp.py::TestBlock::test_booked_status_manual_blocked 
-[gw0] [ 57%] PASSED tests/test_kkt_erp.py::TestBlock::test_booked_status_manual_blocked 
-tests/test_kkt_erp.py::TestBlock::test_add_floors_and_bulk_price 
-[gw0] [ 57%] PASSED tests/test_kkt_erp.py::TestBlock::test_add_floors_and_bulk_price 
-tests/test_kkt_erp.py::TestBlock::test_block_grid 
-[gw0] [ 58%] PASSED tests/test_kkt_erp.py::TestBlock::test_block_grid 
-tests/test_kkt_erp.py::TestBlock::test_audit_log_flat_status 
-[gw0] [ 59%] PASSED tests/test_kkt_erp.py::TestBlock::test_audit_log_flat_status 
-tests/test_hold_expiry_everywhere.py::test_flat_status_and_bulk_status_refuse_hold_without_expiry 
-[gw1] [ 60%] PASSED tests/test_import_hygiene.py::test_no_module_level_import_cycles 
+[gw0] [ 50%] PASSED tests/test_hardening.py::test_version_conflict_409 
+tests/test_hardening.py::test_405_uses_error_envelope 
+[gw0] [ 50%] PASSED tests/test_hardening.py::test_405_uses_error_envelope 
+tests/test_hardening.py::test_mongo_validators_reject_bad_docs 
+[gw0] [ 51%] PASSED tests/test_hardening.py::test_mongo_validators_reject_bad_docs 
+tests/test_hardening.py::test_regression_anchor_story 
+[gw0] [ 52%] PASSED tests/test_hardening.py::test_regression_anchor_story 
+tests/test_hardening.py::test_integrity_report_clean 
+[gw1] [ 53%] PASSED tests/test_import_hygiene.py::test_no_module_level_import_cycles 
 tests/test_import_hygiene.py::test_leaf_layers_never_import_upward_even_lazily 
-[gw1] [ 60%] PASSED tests/test_import_hygiene.py::test_leaf_layers_never_import_upward_even_lazily 
+[gw0] [ 53%] PASSED tests/test_hardening.py::test_integrity_report_clean 
+tests/test_hardening.py::test_public_api_leak_scan 
+[gw0] [ 54%] PASSED tests/test_hardening.py::test_public_api_leak_scan 
+tests/test_hardening.py::test_bypass_token_not_in_env_files 
+[gw0] [ 55%] PASSED tests/test_hardening.py::test_bypass_token_not_in_env_files 
+tests/test_kkt_erp.py::TestBlock::test_create_block_and_generation 
+[gw1] [ 56%] PASSED tests/test_import_hygiene.py::test_leaf_layers_never_import_upward_even_lazily 
 tests/test_import_hygiene.py::test_named_review_cycles_are_gone 
+[gw0] [ 57%] PASSED tests/test_kkt_erp.py::TestBlock::test_create_block_and_generation 
+tests/test_kkt_erp.py::TestBlock::test_regenerate_409_on_hold 
+[gw0] [ 57%] PASSED tests/test_kkt_erp.py::TestBlock::test_regenerate_409_on_hold 
+tests/test_kkt_erp.py::TestBlock::test_booked_status_manual_blocked 
+[gw0] [ 58%] PASSED tests/test_kkt_erp.py::TestBlock::test_booked_status_manual_blocked 
+tests/test_kkt_erp.py::TestBlock::test_add_floors_and_bulk_price 
+[gw0] [ 59%] PASSED tests/test_kkt_erp.py::TestBlock::test_add_floors_and_bulk_price 
+tests/test_kkt_erp.py::TestBlock::test_block_grid 
+[gw0] [ 60%] PASSED tests/test_kkt_erp.py::TestBlock::test_block_grid 
+tests/test_kkt_erp.py::TestBlock::test_audit_log_flat_status 
+[gw0] [ 60%] PASSED tests/test_kkt_erp.py::TestBlock::test_audit_log_flat_status 
+tests/test_hold_expiry_everywhere.py::test_flat_status_and_bulk_status_refuse_hold_without_expiry 
 [gw0] [ 61%] PASSED tests/test_hold_expiry_everywhere.py::test_flat_status_and_bulk_status_refuse_hold_without_expiry 
 tests/test_hold_expiry_everywhere.py::test_transfer_refuses_old_unit_on_hold_without_expiry 
-[gw0] [ 62%] PASSED tests/test_hold_expiry_everywhere.py::test_transfer_refuses_old_unit_on_hold_without_expiry 
+[gw1] [ 62%] PASSED tests/test_import_hygiene.py::test_named_review_cycles_are_gone 
+tests/test_import_hygiene.py::test_every_module_imports_in_isolation 
+[gw0] [ 63%] PASSED tests/test_hold_expiry_everywhere.py::test_transfer_refuses_old_unit_on_hold_without_expiry 
 tests/test_hold_expiry_everywhere.py::test_hold_doc_refuses_without_expiry 
-[gw0] [ 63%] PASSED tests/test_hold_expiry_everywhere.py::test_hold_doc_refuses_without_expiry 
+[gw0] [ 64%] PASSED tests/test_hold_expiry_everywhere.py::test_hold_doc_refuses_without_expiry 
 tests/test_hold_expiry_everywhere.py::test_second_reseed_while_one_runs_is_409 
 [gw0] [ 64%] PASSED tests/test_hold_expiry_everywhere.py::test_second_reseed_while_one_runs_is_409 
 tests/test_kkt_erp.py::TestInfra::test_health 
-[gw0] [ 64%] PASSED tests/test_kkt_erp.py::TestInfra::test_health 
+[gw0] [ 65%] PASSED tests/test_kkt_erp.py::TestInfra::test_health 
 tests/test_kkt_erp.py::TestInfra::test_openapi 
-[gw1] [ 65%] PASSED tests/test_import_hygiene.py::test_named_review_cycles_are_gone 
-tests/test_import_hygiene.py::test_every_module_imports_in_isolation 
 [gw0] [ 66%] PASSED tests/test_kkt_erp.py::TestInfra::test_openapi 
 tests/test_kkt_erp.py::TestInfra::test_unauth_projects 
 [gw0] [ 67%] PASSED tests/test_kkt_erp.py::TestInfra::test_unauth_projects 
@@ -256,13 +256,13 @@ tests/test_index_key_recognition.py::test_existing_index_recognised_by_key
 tests/test_index_snapshot.py::test_index_set_matches_snapshot 
 [gw1] [ 95%] PASSED tests/test_import_hygiene.py::test_no_import_cycles_including_function_level_among_app_layers 
 tests/test_import_hygiene.py::test_server_imports_cleanly 
+[gw0] [ 96%] PASSED tests/test_index_snapshot.py::test_index_set_matches_snapshot 
+tests/test_kkt_erp.py::TestLockout::test_lockout_new_user 
 [gw1] [ 96%] PASSED tests/test_import_hygiene.py::test_server_imports_cleanly 
 tests/test_kkt_erp.py::TestFlatType::test_create_flat_type_auto_area 
-[gw1] [ 96%] PASSED tests/test_kkt_erp.py::TestFlatType::test_create_flat_type_auto_area 
+[gw1] [ 97%] PASSED tests/test_kkt_erp.py::TestFlatType::test_create_flat_type_auto_area 
 tests/test_kkt_erp.py::TestFlatType::test_create_flat_type_invalid_hierarchy 
-[gw1] [ 97%] PASSED tests/test_kkt_erp.py::TestFlatType::test_create_flat_type_invalid_hierarchy 
-[gw0] [ 98%] PASSED tests/test_index_snapshot.py::test_index_set_matches_snapshot 
-tests/test_kkt_erp.py::TestLockout::test_lockout_new_user 
+[gw1] [ 98%] PASSED tests/test_kkt_erp.py::TestFlatType::test_create_flat_type_invalid_hierarchy 
 [gw0] [ 99%] PASSED tests/test_kkt_erp.py::TestLockout::test_lockout_new_user 
 tests/test_kkt_erp.py::TestSettings::test_bank_account_masked 
 [gw0] [100%] PASSED tests/test_kkt_erp.py::TestSettings::test_bank_account_masked 
@@ -283,4 +283,4 @@ tests/test_kkt_erp.py::TestFlatType::test_create_flat_type_auto_area
     fixturefunc = resolve_fixture_function(fixturedef, request)
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-================== 128 passed, 4 warnings in 79.86s (0:01:19) ==================
+================== 128 passed, 4 warnings in 66.99s (0:01:06) ==================
