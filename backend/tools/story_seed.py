@@ -1080,8 +1080,8 @@ class Story:
             await self.cost_flat(  # 3J: the new flat is costed in the master before the transfer
                 tgt,
                 tgt.get("saleable_sqft") or tgt.get("super_builtup_sqft"),
-                tgt.get("rate_per_sqft") or self.blocks[tb].get("rate_per_sqft"),
-                tgt["price"],
+                None,  # a cheaper unit (the story's "price difference refunded")
+                ((d.get("pricing") or {}).get("price") or {}).get("flat", {}).get("value", tgt["price"]) - 200000,
                 0,
                 "transfer",
                 None,
