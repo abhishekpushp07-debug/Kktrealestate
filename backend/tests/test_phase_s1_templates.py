@@ -339,8 +339,13 @@ def test_payment_allocation_flag_and_agreement_signed(admin_headers):
     ]
     if not unsigned:  # every active booking already signed (another worker) — nothing to mark
         return
-    bid = unsigned[0]
-    r = requests.post(f"{BASE}/api/bookings/{bid}/agreement-signed", json={"mode": "WhatsApp"}, headers=admin_headers)
+    for bid in unsigned:  # another worker may cancel / sign a booking between the read and the post
+        r = requests.post(
+            f"{BASE}/api/bookings/{bid}/agreement-signed", json={"mode": "WhatsApp"}, headers=admin_headers
+        )
+        if r.status_code == 409 and r.json().get("code") in ("BOOKING_NOT_ACTIVE", "ALREADY_SIGNED"):
+            continue
+        break
     assert r.status_code == 200, r.text
     assert r.json()["plan_acceptance"]["mode"] == "WhatsApp"
     assert (
