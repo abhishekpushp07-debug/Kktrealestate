@@ -1,8 +1,8 @@
-# Phase I reports — tie-out status · DB `test_database` · 2026-11-22T05:52:11+05:30
+# Phase I reports — tie-out status · DB `test_database` · 2026-11-22T10:42:21+05:30
 
 ## collections-v2 — DONE
-- **PASS** net Jama (receipt basis, all time) == Σ cleared receipts · report=`37307808200` raw=`37307808200`
-- **PASS** net Jama == Σ ledger Jama rows (receipts + reversals) · report=`37307808200` raw=`37307808200`
+- **PASS** net Jama (receipt basis, all time) == Σ cleared receipts · report=`37402808200` raw=`37402808200`
+- **PASS** net Jama == Σ ledger Jama rows (receipts + reversals) · report=`37402808200` raw=`37402808200`
 - **PASS** FY total (cleared basis) == raw payments by cleared date · report=`16747114700` raw=`16747114700`
 - **PASS** basis label present (cleared) · report=`Date basis: cleared` raw=`Date basis: cleared`
 - **PASS** FY total (receipt basis) == raw payments by receipt date · report=`16747114700` raw=`16747114700`
@@ -10,40 +10,40 @@
 - **PASS** FY total (clearance basis) == raw payments by clearance date · report=`16747114700` raw=`16747114700`
 - **PASS** basis label present (clearance) · report=`Date basis: clearance` raw=`Date basis: clearance`
 - **PASS** cleared basis == legacy collections (both: cheque on its clearing day) · report=`16747114700` raw=`16747114700`
-- **PASS** Σ by project == total (total_paise) · report=`37307808200` raw=`37307808200`
-- **PASS** Σ by block == total (total_paise) · report=`37307808200` raw=`37307808200`
-- **PASS** Σ by bucket == total (total_paise) · report=`37307808200` raw=`37307808200`
-- **PASS** Σ by mode == total (total_paise) · report=`37307808200` raw=`37307808200`
-- **PASS** Σ by bank == total (total_paise) · report=`37307808200` raw=`37307808200`
-- **PASS** Σ by rm == total (total_paise) · report=`37307808200` raw=`37307808200`
-- **PASS** Σ by day == total (total_paise) · report=`37307808200` raw=`37307808200`
+- **PASS** Σ by project == total (total_paise) · report=`37402808200` raw=`37402808200`
+- **PASS** Σ by block == total (total_paise) · report=`37402808200` raw=`37402808200`
+- **PASS** Σ by bucket == total (total_paise) · report=`37402808200` raw=`37402808200`
+- **PASS** Σ by mode == total (total_paise) · report=`37402808200` raw=`37402808200`
+- **PASS** Σ by bank == total (total_paise) · report=`37402808200` raw=`37402808200`
+- **PASS** Σ by rm == total (total_paise) · report=`37402808200` raw=`37402808200`
+- **PASS** Σ by day == total (total_paise) · report=`37402808200` raw=`37402808200`
 
 ## outstanding-v2 — DONE
-- **PASS** outstanding == Σ definitions.outstanding(summary) · report=`4741239000` raw=`4741239000`
-- **PASS** advance held == Σ definitions.advance · report=`120839200` raw=`120839200`
-- **PASS** net == outstanding − advance == Σ Udhar − Σ Jama (received + waived) · report=`(4620399800, 4620399800)` raw=`(4620399800, 4620399800)`
+- **PASS** outstanding == Σ definitions.outstanding(summary) · report=`4738446600` raw=`4738446600`
+- **PASS** advance held == Σ definitions.advance · report=`213046800` raw=`213046800`
+- **PASS** net == outstanding − advance == Σ Udhar − Σ Jama (received + waived) · report=`(4525399800, 4525399800)` raw=`(4525399800, 4525399800)`
 - **PASS** per booking: report net == ledger net == summary net; report outstanding == summary outstanding · report=`[]` raw=`[]`
-- **PASS** outstanding == Home outstanding tile · report=`4741239000` raw=`4741239000`
-- **PASS** bands Σ == outstanding · report=`4741239000` raw=`4741239000`
-- **PASS** report bands == Σ definitions.ageing_bands · report=`{'Not due': 2219113800, '0-30': 556309600, '31-60': 35851720` raw=`{'Not due': 2219113800, '0-30': 556309600, '31-60': 35851720`
-- **PASS** Σ by customer == total (outstanding_paise) · report=`4741239000` raw=`4741239000`
-- **PASS** Σ by customer == total (net_balance_paise) · report=`4620399800` raw=`4620399800`
-- **PASS** Σ by project == total (outstanding_paise) · report=`4741239000` raw=`4741239000`
-- **PASS** Σ by project == total (net_balance_paise) · report=`4620399800` raw=`4620399800`
-- **PASS** Σ by block == total (outstanding_paise) · report=`4741239000` raw=`4741239000`
-- **PASS** Σ by block == total (net_balance_paise) · report=`4620399800` raw=`4620399800`
+- **PASS** outstanding == Home outstanding tile · report=`4738446600` raw=`4738446600`
+- **PASS** bands Σ == outstanding · report=`4738446600` raw=`4738446600`
+- **PASS** report bands == Σ definitions.ageing_bands · report=`{'Not due': 2217321400, '0-30': 556309600, '31-60': 35851720` raw=`{'Not due': 2217321400, '0-30': 556309600, '31-60': 35851720`
+- **PASS** Σ by customer == total (outstanding_paise) · report=`4738446600` raw=`4738446600`
+- **PASS** Σ by customer == total (net_balance_paise) · report=`4525399800` raw=`4525399800`
+- **PASS** Σ by project == total (outstanding_paise) · report=`4738446600` raw=`4738446600`
+- **PASS** Σ by project == total (net_balance_paise) · report=`4525399800` raw=`4525399800`
+- **PASS** Σ by block == total (outstanding_paise) · report=`4738446600` raw=`4738446600`
+- **PASS** Σ by block == total (net_balance_paise) · report=`4525399800` raw=`4525399800`
 
 ## demand-vs-collection — DONE
 - **PASS** demanded == Σ non-void demands on live bookings + transfer / revision adjustments · report=`41178863000` raw=`41178863000`
-- **PASS** collected == Σ demand.paid (live bookings) · report=`36568010500` raw=`36568010500`
+- **PASS** collected == Σ demand.paid (live bookings) · report=`36569510500` raw=`36569510500`
 - **PASS** Include cancelled − default == bridge line Cancelled bookings · report=`281052000` raw=`281052000`
 
 ## cash-vs-account — DONE
 - **PASS** cash raised == Σ summary.cash_order_raised · report=`18842467200` raw=`18842467200`
-- **PASS** account received == Σ summary.account_paid · report=`20330861200` raw=`20330861200`
+- **PASS** account received == Σ summary.account_paid · report=`20423068800` raw=`20423068800`
 - **PASS** cash agreed == Σ booking.cash_agreed · report=`27046657000` raw=`27046657000`
-- **PASS** Σ by project == total (cash_balance_paise) · report=`2570477300` raw=`2570477300`
-- **PASS** Σ by block == total (cash_balance_paise) · report=`2570477300` raw=`2570477300`
+- **PASS** Σ by project == total (cash_balance_paise) · report=`2568977300` raw=`2568977300`
+- **PASS** Σ by block == total (cash_balance_paise) · report=`2568977300` raw=`2568977300`
 - **PASS** new sheet == cash-vs-account (group_by=project): 8 money totals · report=`{'cash_agreed_paise': 27046657000, 'cash_raised_paise': 1884` raw=`{'cash_agreed_paise': 27046657000, 'cash_raised_paise': 1884`
 - **PASS** new sheet == cash-vs-account (group_by=booking): 8 money totals · report=`{'cash_agreed_paise': 27046657000, 'cash_raised_paise': 1884` raw=`{'cash_agreed_paise': 27046657000, 'cash_raised_paise': 1884`
 
@@ -73,28 +73,28 @@
 - **PASS** Σ refund paid == existing Cancellations report · report=`46541700` raw=`46541700`
 
 ## bank-receipts — DONE
-- **PASS** cleared == Σ non-cash receipts received (cleared day) in range · report=`20888364100` raw=`20888364100`
+- **PASS** cleared == Σ non-cash receipts received (cleared day) in range · report=`20982964100` raw=`20982964100`
 - **PASS** cheques in hand == Σ receipts in hand at range end · report=`4000000` raw=`4000000`
-- **PASS** Bank-wise + Cash == Collections (one identity, to the paisa) · report=`37307808200` raw=`37307808200`
-- **PASS** new sheet == bank-receipts: 3 money totals · report=`{'cleared_paise': 9914795600, 'reversed_paise': 0, 'total_pa` raw=`{'cleared_paise': 9914795600, 'reversed_paise': 0, 'total_pa`
-- **PASS** Collections == Bank-wise + Cash (this FY, to the paisa) · report=`20560693500` raw=`20560693500`
+- **PASS** Bank-wise + Cash == Collections (one identity, to the paisa) · report=`37402808200` raw=`37402808200`
+- **PASS** new sheet == bank-receipts: 3 money totals · report=`{'cleared_paise': 10009395600, 'reversed_paise': -1100000, '` raw=`{'cleared_paise': 10009395600, 'reversed_paise': -1100000, '`
+- **PASS** Collections == Bank-wise + Cash (this FY, to the paisa) · report=`20655693500` raw=`20655693500`
 - **PASS** identity has no unnamed remainder · report=`0` raw=`0`
 
 ## other-charges — DONE
 - **PASS** demanded == Σ other_charges.demanded · report=`627958000` raw=`627958000`
-- **PASS** collected == Σ other_charges.(paid − waived) · report=`511137700` raw=`511137700`
-- **PASS** collected == Σ Other ledger Jama (OTHER_CHARGE_PAYMENT + Other reversals/refunds) · report=`511137700` raw=`511137700`
+- **PASS** collected == Σ other_charges.(paid − waived) · report=`512430100` raw=`512430100`
+- **PASS** collected == Σ Other ledger Jama (OTHER_CHARGE_PAYMENT + Other reversals/refunds) · report=`512430100` raw=`512430100`
 - **PASS** Σ by project == total (demanded_paise) · report=`627958000` raw=`627958000`
 - **PASS** Σ by booking == total (demanded_paise) · report=`627958000` raw=`627958000`
 - **PASS** new sheet == other-charges (group_by=charge): 4 money totals · report=`{'agreed_paise': 690435200, 'demanded_paise': 627958000, 'co` raw=`{'agreed_paise': 690435200, 'demanded_paise': 627958000, 'co`
 - **PASS** new sheet == other-charges (group_by=booking): 4 money totals · report=`{'agreed_paise': 690435200, 'demanded_paise': 627958000, 'co` raw=`{'agreed_paise': 690435200, 'demanded_paise': 627958000, 'co`
 
 ## roznamcha-summary — DONE
-- **PASS** cash received == Σ cleared CASH receipts · report=`16419444100` raw=`16419444100`
+- **PASS** cash received == Σ cleared CASH receipts · report=`16420944100` raw=`16420944100`
 - **PASS** deposits == Σ contra DEPOSIT · report=`16380200000` raw=`16380200000`
-- **PASS** closing == opening + cash in − deposits + withdrawals − cash refunds · report=`39244100` raw=`39244100`
-- **PASS** Σ by month == range total (cash in) · report=`16419444100` raw=`16419444100`
-- **PASS** monthly closing == daily closing · report=`39244100` raw=`39244100`
+- **PASS** closing == opening + cash in − deposits + withdrawals − cash refunds · report=`40744100` raw=`40744100`
+- **PASS** Σ by month == range total (cash in) · report=`16420944100` raw=`16420944100`
+- **PASS** monthly closing == daily closing · report=`40744100` raw=`40744100`
 
 ## inventory — DONE
 - **PASS** units by status == flats · report=`{'Available': 102, 'Blocked': 1, 'Booked': 79, 'Hold': 3, 'S` raw=`{'Available': 102, 'Blocked': 1, 'Booked': 79, 'Hold': 3, 'S`
@@ -112,8 +112,8 @@
 
 ## sales-team — DONE
 - **PASS** sold value == Σ live agreement values · report=`55114080000` raw=`55114080000`
-- **PASS** collections == Σ cleared receipts of live bookings · report=`37181895200` raw=`37181895200`
-- **PASS** overdue == outstanding report overdue · report=`2522125200` raw=`2522125200`
+- **PASS** collections == Σ cleared receipts of live bookings · report=`37276895200` raw=`37276895200`
+- **PASS** overdue == outstanding report overdue · report=`2521125200` raw=`2521125200`
 - **PASS** Σ sold (all dates) == existing Sales team report · report=`55114080000` raw=`55114080000`
 - **PASS** Σ bookings (all dates) == existing Sales team report · report=`80` raw=`80`
 
@@ -124,15 +124,15 @@
 - **PASS** no tower name with leading/trailing space · report=`[]` raw=`[]`
 - **PASS** GET /payments/demands honours block_id · report=`[]` raw=`[]`
 - **PASS** Σ demanded == existing Construction vs plan · report=`34335694000` raw=`34335694000`
-- **PASS** Σ collected == existing Construction vs plan · report=`29742525500` raw=`29742525500`
-- **PASS** Σ balance == existing Construction vs plan · report=`4593168500` raw=`4593168500`
+- **PASS** Σ collected == existing Construction vs plan · report=`29744025500` raw=`29744025500`
+- **PASS** Σ balance == existing Construction vs plan · report=`4591668500` raw=`4591668500`
 
 ## service-sla — DONE
 - **PASS** tickets == service_requests · report=`14` raw=`14`
 - **PASS** requests / open / resolved == existing Service requests & SLA · report=`(14, 8, 6)` raw=`(14, 8, 6)`
 
 ## activity — DONE
-- **PASS** audit actions == audit_logs (live log) · report=`245117` raw=`245117`
+- **PASS** audit actions == audit_logs (live log) · report=`245301` raw=`245301`
 
 ## data-quality — DONE
 - **PASS** open demands on cancelled bookings == 0 (integrity) · report=`0` raw=`0`
@@ -141,32 +141,32 @@
 - **PASS** integrity report ok · report=`True` raw=`True`
 
 ## customer-status — DONE
-- **PASS** Σ Account dues + Σ Cash dues == instalment outstanding · report=`4624944700` raw=`4624944700`
+- **PASS** Σ Account dues + Σ Cash dues == instalment outstanding · report=`4623444700` raw=`4623444700`
 - **PASS** rows == live bookings · report=`80` raw=`80`
 - **PASS** Σ bills raised == Σ Cash + Account order raised · report=`41178863000` raw=`41178863000`
-- **PASS** formula: raised − received − waived + advance == dues · report=`4624944700` raw=`4624944700`
+- **PASS** formula: raised − received − waived + advance == dues · report=`4623444700` raw=`4623444700`
 - **PASS** final status kind == customer card, every booking · report=`0` raw=`0`
 - **PASS** overdue days == customer card, every booking · report=`0` raw=`0`
 - **PASS** ledger share state today == booking summary (as-of path) · report=`0` raw=`0`
 - **PASS** as of 2026-03-31: instalment net dues == ledger rows dated on / before that day · report=`1626025600` raw=`1626025600`
 - **PASS** as of 2026-03-31 instalment net + other-charge net == carried from before at 2026-04-01 · report=`1742802400` raw=`1742802400`
-- **PASS** Σ project subtotals == total dues · report=`4624944700` raw=`4624944700`
+- **PASS** Σ project subtotals == total dues · report=`4623444700` raw=`4623444700`
 - **PASS** Σ tower subtotals == project subtotal · report=`2` raw=`2`
-- **PASS** formula bridge: total due == Overdue & ageing total due · report=`4741239000` raw=`4741239000`
+- **PASS** formula bridge: total due == Overdue & ageing total due · report=`4738446600` raw=`4738446600`
 - **PASS** Customer status bridge line == Bills vs Collection · report=`41178863000` raw=`41178863000`
 
 ## customer-ageing — DONE
-- **PASS** Σ bands == Σ total due · report=`4741239000` raw=`4741239000`
-- **PASS** Σ total due == Σ outstanding (definitions) of live bookings · report=`4741239000` raw=`4741239000`
-- **PASS** rows == live bookings with dues · report=`46` raw=`46`
-- **PASS** Σ total due == Outstanding & ageing report total · report=`4741239000` raw=`4741239000`
+- **PASS** Σ bands == Σ total due · report=`4738446600` raw=`4738446600`
+- **PASS** Σ total due == Σ outstanding (definitions) of live bookings · report=`4738446600` raw=`4738446600`
+- **PASS** rows == live bookings with dues · report=`45` raw=`45`
+- **PASS** Σ total due == Outstanding & ageing report total · report=`4738446600` raw=`4738446600`
 
 ## advance-holders — DONE
-- **PASS** Σ advance == Σ booking advance (definitions) · report=`120839200` raw=`120839200`
+- **PASS** Σ advance == Σ booking advance (definitions) · report=`213046800` raw=`213046800`
 
 ## call-list — DONE
-- **PASS** Σ due == ageing Σ total due · report=`4741239000` raw=`4741239000`
-- **PASS** Σ overdue == ageing Σ overdue · report=`2522125200` raw=`2522125200`
+- **PASS** Σ due == ageing Σ total due · report=`4738446600` raw=`4738446600`
+- **PASS** Σ overdue == ageing Σ overdue · report=`2521125200` raw=`2521125200`
 - **PASS** sorted oldest first · report=`True` raw=`True`
 
 ## kyc-pending — DONE
@@ -188,15 +188,15 @@
 - **PASS** Σ bills == Σ booking Udhar · report=`279375200` raw=`279375200`
 
 ## collections — DONE
-- **PASS** new sheet == collections-v2 (group_by=month): 7 money totals · report=`{'cash_paise': 10645897900, 'account_paise': 9719627200, 'ot` raw=`{'cash_paise': 10645897900, 'account_paise': 9719627200, 'ot`
-- **PASS** new sheet == collections-v2 (group_by=receipt): 7 money totals · report=`{'cash_paise': 10645897900, 'account_paise': 9719627200, 'ot` raw=`{'cash_paise': 10645897900, 'account_paise': 9719627200, 'ot`
+- **PASS** new sheet == collections-v2 (group_by=month): 7 money totals · report=`{'cash_paise': 10647397900, 'account_paise': 9811834800, 'ot` raw=`{'cash_paise': 10647397900, 'account_paise': 9811834800, 'ot`
+- **PASS** new sheet == collections-v2 (group_by=receipt): 7 money totals · report=`{'cash_paise': 10647397900, 'account_paise': 9811834800, 'ot` raw=`{'cash_paise': 10647397900, 'account_paise': 9811834800, 'ot`
 - **PASS** period 2026-04-01…2026-09-30 == existing report same period · report=`14897956700` raw=`14897956700`
-- **PASS** identity: bank modes + cash mode == Collections · report=`20560693500` raw=`20560693500`
+- **PASS** identity: bank modes + cash mode == Collections · report=`20655693500` raw=`20655693500`
 - **PASS** cheques in hand line == Bank-wise cheques in hand · report=`4000000` raw=`4000000`
 
 ## day-book — DONE
-- **PASS** new sheet == roznamcha-summary (group_by=month): 5 money totals · report=`{'cash_in_paise': 10645897900, 'bank_in_paise': 9914795600, ` raw=`{'cash_in_paise': 10645897900, 'bank_in_paise': 9914795600, `
-- **PASS** new sheet == roznamcha-summary (group_by=day): 5 money totals · report=`{'cash_in_paise': 10645897900, 'bank_in_paise': 9914795600, ` raw=`{'cash_in_paise': 10645897900, 'bank_in_paise': 9914795600, `
+- **PASS** new sheet == roznamcha-summary (group_by=month): 5 money totals · report=`{'cash_in_paise': 10647397900, 'bank_in_paise': 10008295600,` raw=`{'cash_in_paise': 10647397900, 'bank_in_paise': 10008295600,`
+- **PASS** new sheet == roznamcha-summary (group_by=day): 5 money totals · report=`{'cash_in_paise': 10647397900, 'bank_in_paise': 10008295600,` raw=`{'cash_in_paise': 10647397900, 'bank_in_paise': 10008295600,`
 
 ## bills-vs-collection — DONE
 - **PASS** new sheet == demand-vs-collection: 5 money totals · report=`{'cash_demand_paise': 18847606200, 'account_demand_paise': 2` raw=`{'cash_demand_paise': 18847606200, 'account_demand_paise': 2`
@@ -204,8 +204,8 @@
 - **PASS** default view has no cancelled bookings · report=`0` raw=`0`
 
 ## outstanding — DONE
-- **PASS** new sheet == outstanding-v2 (group_by=project): 7 money totals · report=`{'udhar_paise': 41806821000, 'jama_paise': 37181895200, 'wai` raw=`{'udhar_paise': 41806821000, 'jama_paise': 37181895200, 'wai`
-- **PASS** new sheet == outstanding-v2 (group_by=booking): 7 money totals · report=`{'udhar_paise': 41806821000, 'jama_paise': 37181895200, 'wai` raw=`{'udhar_paise': 41806821000, 'jama_paise': 37181895200, 'wai`
+- **PASS** new sheet == outstanding-v2 (group_by=project): 7 money totals · report=`{'udhar_paise': 41806821000, 'jama_paise': 37276895200, 'wai` raw=`{'udhar_paise': 41806821000, 'jama_paise': 37276895200, 'wai`
+- **PASS** new sheet == outstanding-v2 (group_by=booking): 7 money totals · report=`{'udhar_paise': 41806821000, 'jama_paise': 37276895200, 'wai` raw=`{'udhar_paise': 41806821000, 'jama_paise': 37276895200, 'wai`
 - **PASS** filtered by one project == existing report filtered the same way · report=`92535000` raw=`92535000`
 
 ## waivers — DONE
@@ -224,7 +224,7 @@
 
 ## plan-position — DONE
 - **PASS** Σ bills raised == Customer status · report=`41178863000` raw=`41178863000`
-- **PASS** Σ received == Customer status Account + Cash received · report=`36670757500` raw=`36670757500`
+- **PASS** Σ received == Customer status Account + Cash received · report=`36764465100` raw=`36764465100`
 
 ## agreements — DONE
 - **PASS** signed + pending == live bookings · report=`80` raw=`80`
@@ -238,14 +238,14 @@
 - **PASS** Σ list − Σ agreement == Σ discount · report=`395100000` raw=`395100000`
 
 ## booking-health — DONE
-- **PASS** Σ overdue == Customer status overdue · report=`2522125200` raw=`2522125200`
-- **PASS** Σ total due == Customer status total due · report=`4741239000` raw=`4741239000`
+- **PASS** Σ overdue == Customer status overdue · report=`2521125200` raw=`2521125200`
+- **PASS** Σ total due == Customer status total due · report=`4738446600` raw=`4738446600`
 - **PASS** healthy + watch + at risk == live bookings · report=`80` raw=`80`
 
 ## project-statement — DONE
 - **PASS** SGH Σ bill raised == existing Project statement · report=`28521783500` raw=`28521783500`
-- **PASS** SGH Σ received == existing Project statement · report=`23989392700` raw=`23989392700`
-- **PASS** SGH Σ balance signed == existing Project statement · report=`-4527864800` raw=`-4527864800`
+- **PASS** SGH Σ received == existing Project statement · report=`24084392700` raw=`24084392700`
+- **PASS** SGH Σ balance signed == existing Project statement · report=`-4432864800` raw=`-4432864800`
 
 ## inventory-status — DONE
 - **PASS** Available flats (real layer) == existing Inventory control · report=`102` raw=`102`
@@ -284,8 +284,8 @@
 
 ## stage-bills — DONE
 - **PASS** Σ bills raised == Customer status · report=`41178863000` raw=`41178863000`
-- **PASS** Σ received == Customer status Account + Cash · report=`36670757500` raw=`36670757500`
-- **PASS** Σ instalment dues == Customer status · report=`4624944700` raw=`4624944700`
+- **PASS** Σ received == Customer status Account + Cash · report=`36764465100` raw=`36764465100`
+- **PASS** Σ instalment dues == Customer status · report=`4623444700` raw=`4623444700`
 
 ## sales-velocity — DONE
 - **PASS** Σ unsold == Inventory status available + hold · report=`105` raw=`105`

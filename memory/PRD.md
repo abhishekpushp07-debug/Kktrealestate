@@ -888,6 +888,14 @@ See `/app/memory/prd_phase11c.md`. Tested: `/app/test_reports/iteration_13.json`
 
 
 
+## Phase R0 — Report foundations (2026-11-22, gates green)
+- R0-A Family: its own collection with add/remove history, customer search, an audit trail, and the shared `is_family(booking|customer)` helper for reports. Drawer item after Documents. Existing customer screens and figures are unchanged.
+- R0-B Project loans: loans, disbursements (General or a tower), and schedules (EMI with moratorium, principal + interest, interest-only + bullet, or by hand). Months can be marked done, and due-soon and late rows show on Home and go out as notifications. "Money from all sources" = customer receipts (P5 mode / Account / home-loan) + family + disbursements. Repayments never touch Roznamcha, collections or customer figures. Start fresh keeps loans.
+- R0-C Elite documents: two gap-free series per financial year, allocated in the receipt's own transaction. The tax invoice-cum-receipt shows SAC 995411, CGST/SGST split, place of supply, any advance part inclusive of GST, the three totals, bank details and a QR. The P5 receipt has no GST and never says "cash". Reversed documents keep their number and print "Cancelled — reversed on D (reason)". PDFs are made on demand, never stored, byte-deterministic, ≤ 110 KB, p95 27 ms. A reusable Elite print style (`services/elite/style.py`) is ready for R1. Settings has PAN, state, SAC and number formats.
+- 3S follow-ups: resumable parts now sit in a 24 h TTL Mongo temp store, and only the final object is written. Pay-then-read drill: 0 stale reads in 900 reads across 2 servers; the 3S event did not come back.
+- Gates: affected files pass in both modes. Full standalone suite: 1,084 passed, 0 failed, 0 real storage writes. Equivalence: 0 differences on preview, medium and volume. Tieout 0 failed, including the R0 laws. Race: 20/20 receipts, series gap-free. Bundle served OK.
+- Report: memory/qa/phaseR0/report.md (includes the tester seed facts).
+
 ## Phase 3S — File & media storage, safe and measured (2026-11-22, gates green)
 - REQ-464: a storage ledger records every write to Emergent File & media storage (path, bytes, purpose, sha256, who, real/test) at the two writers in `storage.py`. A scan test keeps other modules from bypassing it.
 - REQ-465/466: System Health shows "File storage used: X of 5 GB (Y %)" with a breakdown by purpose, amber at ≥ 70 % and red at ≥ 90 %. At ≥ 95 % backups and re-generated copies pause; KYC, document and photo uploads keep working.

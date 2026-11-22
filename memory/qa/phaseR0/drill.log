@@ -1,0 +1,6 @@
+start 02:15:11
+{"n": 500, "stale_reads": 0, "errors": 20, "error_count": 50, "p95_ms": 99}
+drill exit 0
+{"posted": 20, "failed": 0, "unique_numbers": 20, "broken_series": 0, "p95_ms": 27, "max_bytes": 109985, "non_200": 0}
+race exit 0
+end 02:16:29
