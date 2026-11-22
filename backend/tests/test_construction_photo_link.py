@@ -47,7 +47,8 @@ def test_in_app_link_hidden_photo_and_missing_source(admin_headers):
             (p for p in items if p["id"] != pid), None
         )
         if good:
-            assert requests.get(f"{BASE}{good['erp_url']}", timeout=30).status_code in (200, 404)
+            r = requests.get(f"{BASE}{good['erp_url']}", allow_redirects=False, timeout=30)
+            assert r.status_code in (200, 307, 404)  # Emergent bytes / Supabase redirect / not in this test store
     finally:
         DB.construction_photos.delete_one({"id": pid})
 
@@ -70,3 +71,33 @@ def test_migration_reports_missing_source_and_finishes(admin_headers):
         assert not DB.construction_photos.find_one({"id": pid})["storage_key"].startswith("sb:")
     finally:
         DB.construction_photos.delete_one({"id": pid})
+
+
+def test_supabase_photo_redirects_to_signed_link_and_missing_is_clean():
+    """Supabase photos: the staff link redirects (307) to a short-lived signed URL, no proxying; gone → 404."""
+    import asyncio
+
+    import supa
+    from tools.supa_real_smoke import PNG
+
+    path = f"preview/t/photo/{uuid.uuid4().hex}.png"
+    asyncio.run(supa.put("kkt-media", path, PNG, "image/png"))
+    pid, bid = _photo(f"sb:kkt-media/{path}")
+    gone, _ = _photo(f"sb:kkt-media/preview/t/photo/{uuid.uuid4().hex}.png")
+    try:
+        from routers.files import _sign
+
+        for p, want in ((pid, 307), (gone, 404)):
+            exp = int(time.time()) + 600
+            r = requests.get(
+                f"{BASE}/api/photos/{p}/img?exp={exp}&sig={_sign(f'photo:{p}', exp)}", allow_redirects=False, timeout=30
+            )
+            assert r.status_code == want, (p, r.status_code, r.text[:200])
+            if want == 307:
+                assert "/object/sign/kkt-media/" in r.headers["location"]
+                assert requests.get(r.headers["location"], timeout=30).content == PNG
+            else:
+                assert r.json()["code"] == "PHOTO_SOURCE_MISSING"
+    finally:
+        DB.construction_photos.delete_many({"id": {"$in": [pid, gone]}})
+        asyncio.run(supa.delete("kkt-media", [path]))

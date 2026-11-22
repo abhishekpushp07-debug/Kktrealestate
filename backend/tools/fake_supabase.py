@@ -235,6 +235,10 @@ class _H(BaseHTTPRequestHandler):
                 return None
             d = json.loads(self._body() or b"{}")
             b, _, path = p[len("/object/sign/") :].partition("/")
+            if not os.path.isfile(_file(b, unquote(path))):  # as the real project: no link for a missing object
+                return self._send(
+                    400, {"statusCode": "404", "error": "not_found", "message": "Object not found", "code": "NoSuchKey"}
+                )
             tok = secrets.token_urlsafe(24)
             VIEW_TOKENS[tok] = (b, unquote(path), time.time() + int(d.get("expiresIn") or 60))
             return self._send(200, {"signedURL": f"/object/sign/{b}/{path}?token={tok}"})

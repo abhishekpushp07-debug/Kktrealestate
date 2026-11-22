@@ -5,6 +5,7 @@ import logging
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from pydantic import Field
 
+import supa
 from db import db
 from deps import project_scope_filter, require, require_any
 from services.filesig import sniff
@@ -441,6 +442,8 @@ async def photo_img(photo_id: str, exp: int = 0, sig: str = "", size: str | None
     )
     if not m:
         raise ApiError(404, "Not found", "NOT_FOUND")
+    if str(m["storage_key"]).startswith(supa.PREFIX):  # Supabase: redirect to a cached signed link, no proxying
+        return await _sb_photo(m["storage_key"], size if size in SIZES else None)
     try:
         data, ctype = await get_variant(m["storage_key"], size if size in SIZES else None)
     except rq.HTTPError as e:
@@ -452,6 +455,26 @@ async def photo_img(photo_id: str, exp: int = 0, sig: str = "", size: str | None
         media_type=ctype if size in SIZES else (m.get("mime") or ctype),
         headers={"Cache-Control": "private, max-age=600"},
     )
+
+
+async def _sb_photo(key: str, size: str | None):
+    """Signed (cached) Supabase link for the photo or its variant; a missing variant is made once, then linked."""
+    from fastapi.responses import RedirectResponse
+
+    from services.thumbs import get_variant, variant_key
+
+    k = variant_key(key, size) if size else key
+    try:
+        url = await supa.sign_view(*supa.split(k), 600)
+    except (supa.Rejected, ApiError):
+        if not size:
+            raise ApiError(404, "Photo file is missing from storage", "PHOTO_SOURCE_MISSING") from None
+        try:
+            await get_variant(key, size)  # creates the variant in Supabase
+            url = await supa.sign_view(*supa.split(k), 600)
+        except (supa.Rejected, ApiError):
+            url = await supa.sign_view(*supa.split(key), 600)  # cannot make one: show the original
+    return RedirectResponse(url, 307, headers={"Cache-Control": "private, max-age=300"})
 
 
 @router.post("/blocks/{block_id}/milestones/{seq}/photos", status_code=201)
