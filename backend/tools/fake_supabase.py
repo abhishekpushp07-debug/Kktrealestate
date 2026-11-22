@@ -21,7 +21,7 @@ UP_TOKENS: dict = {}
 VIEW_TOKENS: dict = {}
 TUS: dict = {}
 STATS = {"writes": 0, "bytes": 0}
-FAULT = {"n429": 0, "retry_after": "1", "visible_ms": 0, "up_ttl": 7200, "tus_cut": 0}  # POST /fault?…
+FAULT = {"n429": 0, "p429": "", "retry_after": "1", "visible_ms": 0, "up_ttl": 7200, "tus_cut": 0}  # POST /fault?…
 VISIBLE_AT: dict = {}  # read-after-write delay: (bucket, path) → epoch when reads may see it
 DELAY = {"s": float(os.environ.get("KKT_FAKE_SUPABASE_DELAY_MS") or 0) / 1000}  # POST /delay?ms=250 → cross-region RTT
 
@@ -73,7 +73,12 @@ class _H(BaseHTTPRequestHandler):
     def _parts(self):
         if DELAY["s"] and self.headers.get("apikey"):  # server ⇄ Supabase only (browser ⇄ Supabase is near)
             time.sleep(DELAY["s"])
-        if FAULT["n429"] > 0 and self.headers.get("apikey") and not self.path.startswith(("/delay", "/fault")):
+        if (
+            FAULT["n429"] > 0
+            and self.headers.get("apikey")
+            and not self.path.startswith(("/delay", "/fault"))
+            and FAULT["p429"] in self.path  # scoped to one test's object so parallel workers never eat the 429s
+        ):
             FAULT["n429"] -= 1
             self._body()
             self._send(
@@ -209,7 +214,7 @@ class _H(BaseHTTPRequestHandler):
             q = parse_qs(urlparse(self.path).query)
             for k in FAULT:
                 if k in q:
-                    FAULT[k] = q[k][0] if k == "retry_after" else int(q[k][0])
+                    FAULT[k] = q[k][0] if k in ("retry_after", "p429") else int(q[k][0])
             return self._send(200, dict(FAULT))
         if self.path.startswith("/delay"):
             DELAY["s"] = float(parse_qs(urlparse(self.path).query).get("ms", ["0"])[0]) / 1000

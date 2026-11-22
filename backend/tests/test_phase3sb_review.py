@@ -209,17 +209,17 @@ def test_fake_429_retry_after_is_honoured_and_bounded():
     path = f"preview/t/photo/{uuid.uuid4().hex}.png"
     asyncio.run(supa.put("kkt-media", path, _png(seed=3), "image/png"))
     try:
-        _fault(n429=2, retry_after=1)
+        _fault(n429=2, retry_after=1, p429=path)
         t0 = time.time()
         assert asyncio.run(supa.head("kkt-media", path)) is not None
         assert 0.9 <= time.time() - t0 < 10  # waited for Retry-After (1 s), not the 0.15 s backoff
-        _fault(n429=50, retry_after=30)
+        _fault(n429=50, retry_after=30, p429=path)
         t0 = time.time()
         with pytest.raises(Exception):  # noqa: B017 — gives up, bounded
             asyncio.run(supa.head("kkt-media", path))
         assert time.time() - t0 < 30
     finally:
-        _fault(n429=0, retry_after=1)
+        _fault(n429=0, retry_after=1, p429="")
         asyncio.run(supa.delete("kkt-media", [path]))
 
 
