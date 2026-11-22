@@ -2,6 +2,7 @@
 
 import hashlib
 import time
+from types import SimpleNamespace
 
 import pytest
 from fastapi import FastAPI, HTTPException
@@ -50,7 +51,9 @@ def client(monkeypatch):
 
     monkeypatch.setattr(storage, "STORAGE_URL", "http://127.0.0.1:9")  # refused: storage unreachable
     monkeypatch.setitem(storage._state, "key", "k")
-    monkeypatch.setattr(time, "sleep", lambda s: None)  # retry backoff
+    monkeypatch.setattr(
+        storage, "time", SimpleNamespace(sleep=lambda s: None, monotonic=time.monotonic)
+    )  # storage backoff only
     app = FastAPI()
     app.include_router(files.router, prefix="/api")
     app.add_exception_handler(HTTPException, server.http_exc_handler)

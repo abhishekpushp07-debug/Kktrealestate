@@ -5,6 +5,7 @@ set -a && . ./.env && set +a
 O=/app/memory/qa/phaseR0
 FILES="tests/test_phaseR0.py tests/test_phase3s_storage.py tests/test_phase_j4_files.py tests/test_upload_storage_errors.py tests/test_phase3j_iter21.py tests/test_phase3j_fresh.py tests/test_refresh_keeps_setup.py tests/test_static_gates.py tests/test_phase3j_cost_gate.py tests/test_ops.py"
 echo "start $(date -u +%T)" > $O/gates.log
+if [ -z "$SKIP_AFFECTED" ]; then
 timeout 2400 python -m pytest $FILES -n 2 -p no:cacheprovider -q --tb=short -rfE > $O/affected_sa.log 2>&1
 echo "affected_sa exit $?" >> $O/gates.log
 pkill -f "port 8021"
@@ -22,7 +23,8 @@ echo "affected_rs exit $?" >> $O/gates.log
 pkill -f "port 8041"
 mongosh --port $P --quiet --eval 'db.adminCommand({shutdown:1})' >/dev/null 2>&1
 rm -rf $D
-timeout 5400 python -m pytest tests -n 2 -p no:cacheprovider -q --tb=short -rfE > $O/full_sa.log 2>&1
+fi
+timeout 5400 python -m pytest tests -n 2 -p no:cacheprovider -q --tb=short -rfE -o faulthandler_timeout=420 --durations=15 > $O/full_sa.log 2>&1
 echo "full_sa exit $?" >> $O/gates.log
 pkill -f "port 8021"
 python tools/tieout.py --base http://localhost:8001 --out $O/tieout_preview.md > $O/tieout_preview.log 2>&1
