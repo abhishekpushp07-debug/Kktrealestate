@@ -253,7 +253,9 @@ class Setup:
         for f, s in zip(flats[::2], slot_items):
             await a.call("POST", f"/api/parking/{s['id']}/attach", {"flat_id": f["id"]})
         stages = (await self.must("GET", "/api/master/construction-stages", page_size=100))["items"]
-        ids = [s["id"] for s in stages if s.get("code") != "BOOKING"][:5]
+        # 3J v2: other costs are inside the price, so the first bill comes from the plan — start it at BOOKING
+        ids = [s["id"] for s in stages if s.get("code") == "BOOKING"][:1]
+        ids += [s["id"] for s in stages if s.get("code") != "BOOKING"][: 5 - len(ids)]
         plans = []
         for b in towers:
             sp = await self.must(
@@ -310,6 +312,7 @@ class Setup:
             "flats": flats,
             "plans": {pl["block_id"]: pl for pl in plans},
             "modes": modes,
+            "club_id": (heads.get("CLUB") or {}).get("id"),
         }
 
 
@@ -357,7 +360,22 @@ class VU:
             return
         price = round(flat["price"])
         cost = await a.call(  # 3J v2: a new booking needs the flat's cost card (Masters → Flat cost)
-            "PUT", f"/api/flat-cost/{flat['id']}", {"flat": {"mode": "fixed", "amount": price}}
+            "PUT",
+            f"/api/flat-cost/{flat['id']}",
+            {
+                "flat": {"mode": "fixed", "amount": price},
+                "others": [  # v2: the on-booking club charge is an other-cost line on the flat's cost card
+                    {
+                        "mode": "fixed",
+                        "amount": 100000,
+                        "gst_on": True,
+                        "gst_percent": 18,
+                        "charge_type_id": S["club_id"],
+                    }
+                ]
+                if S.get("club_id")
+                else [],
+            },
         )
         total = ((cost or {}).get("totals") or {}).get("total") or price
         plan = S["plans"].get(flat["block_id"])
