@@ -129,7 +129,7 @@ def _probe_env():
     }
 
 
-def test_h2_two_processes_one_migration_and_resume_counts_once():
+def test_h2_two_processes_one_migration_and_resume_counts_once(migration_lock):
     src = _emergent_keys(3)
     DB.mig_probe.drop()
     DB.mig_probe.insert_many([{"id": f"p{i}", "storage_key": k} for i, k in enumerate(src)])

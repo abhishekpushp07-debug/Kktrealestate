@@ -748,3 +748,16 @@ def pytest_sessionfinish(session, exitstatus):
 
         os.makedirs("/app/memory/qa/test_logs", exist_ok=True)
         shutil.copy("/tmp/kkt_test_backend.log", f"/app/memory/qa/test_logs/backend_{int(time.time())}.log")
+
+
+@pytest.fixture
+def migration_lock():
+    """The Supabase migration has one lease and one report per database: tests that drive it take turns across workers."""
+    import fcntl
+
+    with open(Path(__file__).with_name(".migration.lock"), "a+") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        try:
+            yield
+        finally:
+            fcntl.flock(fh, fcntl.LOCK_UN)

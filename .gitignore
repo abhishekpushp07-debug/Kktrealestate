@@ -120,3 +120,4 @@ backups/kkt_test_migtest-20261113T194709Z.archive.gz
 *.env
 .wt_old/
 .eqtmp/
+backend/tests/.migration.lock

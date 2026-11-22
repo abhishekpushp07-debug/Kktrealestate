@@ -315,7 +315,7 @@ def test_supabase_down_is_fast_and_clear(monkeypatch):
     )
 
 
-def test_migration_copies_verifies_and_switches(A):
+def test_migration_copies_verifies_and_switches(A, migration_lock):
     import storage
 
     key = f"construction/p-3sb/b/1/{uuid.uuid4().hex}-old.jpg"
@@ -383,7 +383,7 @@ def test_system_health_line(A):
     assert {b["bucket"] for b in s["by_bucket"]} >= {"kkt-docs", "kkt-media"}
 
 
-def test_switch_on_verifies_buckets_then_migrates(A):
+def test_switch_on_verifies_buckets_then_migrates(A, migration_lock):
     """The start-up path by hand: buckets verified → routing on → migration running or already finished clean."""
     r = requests.post(f"{BASE}/api/media/switch-on", headers=A, timeout=60)
     assert r.status_code == 200 and r.json()["switched_on"] is True, r.text
