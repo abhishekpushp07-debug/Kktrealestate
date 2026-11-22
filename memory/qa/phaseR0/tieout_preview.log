@@ -1,109 +1,109 @@
-PASS collections FY total == Σ cleared receipts                   report=37307808200 raw=37307808200 
+PASS collections FY total == Σ cleared receipts                   report=37403708200 raw=37403708200 
 PASS cheques-in-hand count == Pending payments                    report=1 raw=1 
 PASS cheques-in-hand amount == Σ Pending                          report=4000000 raw=4000000 
 PASS cheque register rows == instrument payments                  report=134 raw=134 raw by status {'Bounced': 2, 'Cleared': 131, 'Pending': 1}
-PASS inventory report by_status == flats                          report={'Available': 102, 'Hold': 3, 'Booked':  raw={'Available': 102, 'Blocked': 1, 'Booked 
-PASS home units/available tiles == flats                          report=(186, 102) raw=(186, 102) 
-PASS legacy dashboard inventory == flats                          report={'Available': 102, 'Hold': 3, 'Booked':  raw={'Available': 102, 'Blocked': 1, 'Booked 
-PASS outstanding total == Σ booking summary dues                  report=4741239000 raw=4741239000 
-PASS home overdue tile == Σ bookings overdue (definitions.ageing_bands) report=2522125200 raw=2522125200 
-PASS report overdue == Σ bookings overdue                         report=2522125200 raw=2522125200 
-PASS dashboard overdue == report overdue                          report=2522125200 raw=2522125200 
-PASS Outstanding by customer: one row per customer id             report=80 raw=80 
-PASS Outstanding by customer Σ net balance == by booking Σ net balance report=4620399800 raw=4620399800 
-PASS Outstanding & Ageing band Not due == Σ bookings band Not due (definitions.ageing_bands) report=2219113800 raw=2219113800 
+PASS inventory report by_status == flats                          report={'Available': 99, 'Hold': 3, 'Booked': 8 raw={'Available': 99, 'Blocked': 1, 'Booked' 
+PASS home units/available tiles == flats                          report=(186, 99) raw=(186, 99) 
+PASS legacy dashboard inventory == flats                          report={'Available': 99, 'Hold': 3, 'Booked': 8 raw={'Available': 99, 'Blocked': 1, 'Booked' 
+PASS outstanding total == Σ booking summary dues                  report=6175805100 raw=6175805100 
+PASS home overdue tile == Σ bookings overdue (definitions.ageing_bands) report=2521125200 raw=2521125200 
+PASS report overdue == Σ bookings overdue                         report=2521125200 raw=2521125200 
+PASS dashboard overdue == report overdue                          report=2521125200 raw=2521125200 
+PASS Outstanding by customer: one row per customer id             report=83 raw=83 
+PASS Outstanding by customer Σ net balance == by booking Σ net balance report=5962758300 raw=5962758300 
+PASS Outstanding & Ageing band Not due == Σ bookings band Not due (definitions.ageing_bands) report=3654679900 raw=3654679900 
 PASS Outstanding & Ageing band 0-30 == Σ bookings band 0-30 (definitions.ageing_bands) report=556309600 raw=556309600 
 PASS Outstanding & Ageing band 31-60 == Σ bookings band 31-60 (definitions.ageing_bands) report=358517200 raw=358517200 
 PASS Outstanding & Ageing band 61-90 == Σ bookings band 61-90 (definitions.ageing_bands) report=744506200 raw=744506200 
-PASS Outstanding & Ageing band 90+ == Σ bookings band 90+ (definitions.ageing_bands) report=862792200 raw=862792200 
-PASS booking card overdue days == definitions.overdue_days (every live booking) report=80 raw=80 
-PASS other-charge parts with bill_day <= due_on                   report=601 raw=601 
-PASS GST-with-stage part bill_day == the day of the instalment bill it was billed with report=599 raw=599 
-PASS other-charge part due_on == its bill's due, else bill_day + days-to-pay report=601 raw=601 
-PASS ageing bands sum == report total outstanding                 report=4741239000 raw=4741239000 
-PASS report bands == Σ booking bands                              report={'Not due': 2219113800, '0-30': 55630960 raw={'Not due': 2219113800, '0-30': 55630960 
-PASS home outstanding tile == Σ booking dues                      report=4741239000 raw=4741239000 
-PASS home outstanding tile == outstanding report due              report=4741239000 raw=4741239000 
-PASS ONE NUMBER: Home outstanding == Outstanding report total     report=4741239000 raw=4741239000 
-PASS ONE NUMBER: Outstanding report total == Σ booking.summary.outstanding_paise report=4741239000 raw=4741239000 
-PASS Home advance held == Σ booking.summary.advance_paise         report=120839200 raw=120839200 
+PASS Outstanding & Ageing band 90+ == Σ bookings band 90+ (definitions.ageing_bands) report=861792200 raw=861792200 
+PASS booking card overdue days == definitions.overdue_days (every live booking) report=83 raw=83 
+PASS other-charge parts with bill_day <= due_on                   report=624 raw=624 
+PASS GST-with-stage part bill_day == the day of the instalment bill it was billed with report=622 raw=622 
+PASS other-charge part due_on == its bill's due, else bill_day + days-to-pay report=624 raw=624 
+PASS ageing bands sum == report total outstanding                 report=6175805100 raw=6175805100 
+PASS report bands == Σ booking bands                              report={'Not due': 3654679900, '0-30': 55630960 raw={'Not due': 3654679900, '0-30': 55630960 
+PASS home outstanding tile == Σ booking dues                      report=6175805100 raw=6175805100 
+PASS home outstanding tile == outstanding report due              report=6175805100 raw=6175805100 
+PASS ONE NUMBER: Home outstanding == Outstanding report total     report=6175805100 raw=6175805100 
+PASS ONE NUMBER: Outstanding report total == Σ booking.summary.outstanding_paise report=6175805100 raw=6175805100 
+PASS Home advance held == Σ booking.summary.advance_paise         report=213046800 raw=213046800 
 PASS refunds API Paid total == Σ paid refunds                     report=46541700 raw=46541700 
 PASS cancellations report refund paid == Σ paid refunds           report=46541700 raw=46541700 
 PASS ledger REFUND contra rows == Σ paid refunds (all buckets)    report=46541700 raw=46541700 
 PASS bounce charges on bookings == bounce-charge audit rows       report=2 raw=2 
 PASS transferred bookings' flats point back to booking            report=3 raw=3 
 PASS cancelled bookings carry no open demands                     report=0 raw=0 
-PASS demand-vs-collection (default: live bookings) + Cancelled bookings line == Σ non-void demands report=41462765000 raw=41462765000 
-PASS legacy dashboard collections.month == Σ cleared this month   report=1426656300 raw=1426656300 month=2026-11
+PASS demand-vs-collection (default: live bookings) + Cancelled bookings line == Σ non-void demands report=42866055500 raw=42866055500 
+PASS legacy dashboard collections.month == Σ cleared this month   report=1522556300 raw=1522556300 month=2026-11
 PASS cancellations rows == Cancelled bookings                     report=2 raw=2 
-PASS sales-leads total == leads                                   report=124 raw=124 
+PASS sales-leads total == leads                                   report=127 raw=127 
 PASS Σ cleared cash receipts == booking.summary.cash_paid (all active) report=0 raw=0 count of bookings that differ
 PASS Σ Udhar − Σ Jama == outstanding − advance (every booking)    report=0 raw=0 two-sided ledger law
 PASS manual bills counted in Outstanding (order = plan % + Σ manual) report=0 raw=0 0 with manual bills
-PASS Σ customer-card Due == Σ live booking outstanding            report=4741239000 raw=4741239000 
-PASS Σ customer-card Advance == Σ live booking advance            report=120839200 raw=120839200 
-PASS Σ customer-card Overdue == ageing report overdue (definitions.ageing_for_bookings, incl. other charges) report=2522125200 raw=2522125200 
-PASS customer segments partition All (overdue + on track + all clear + advance-only + no booking) report=82 raw=82 
-PASS Advance chip == customers holding an advance (raw bookings)  report=6 raw=6 
-PASS KYC pending chip == active customers not Verified (raw)      report=2 raw=2 
+PASS Σ customer-card Due == Σ live booking outstanding            report=6175805100 raw=6175805100 
+PASS Σ customer-card Advance == Σ live booking advance            report=213046800 raw=213046800 
+PASS Σ customer-card Overdue == ageing report overdue (definitions.ageing_for_bookings, incl. other charges) report=2521125200 raw=2521125200 
+PASS customer segments partition All (overdue + on track + all clear + advance-only + no booking) report=89 raw=89 
+PASS Advance chip == customers holding an advance (raw bookings)  report=8 raw=8 
+PASS KYC pending chip == active customers not Verified (raw)      report=9 raw=9 
 PASS customer-card 'agreement pending' == customers with an unsigned live booking (raw) report=0 raw=0 
 PASS GGV banner 'booked or sold' == tower chart == raw flats      report=(12, 12) raw=(12, 12) 
-PASS SGH banner 'booked or sold' == tower chart == raw flats      report=(68, 68) raw=(68, 68) 
+PASS SGH banner 'booked or sold' == tower chart == raw flats      report=(71, 71) raw=(71, 71) 
 PASS YE banner 'booked or sold' == tower chart == raw flats       report=(0, 0) raw=(0, 0) 
-PASS Σ project-card Collected == Σ live booking Jama − waived     report=37181895200 raw=37181895200 
-PASS Σ project-card Outstanding == Σ live booking outstanding     report=4741239000 raw=4741239000 
-PASS booking-card Due == booking outstanding, one plan segment per instalment report=0 raw=0 79 active bookings
+PASS Σ project-card Collected == Σ live booking Jama − waived     report=37277795200 raw=37277795200 
+PASS Σ project-card Outstanding == Σ live booking outstanding     report=6175805100 raw=6175805100 
+PASS booking-card Due == booking outstanding, one plan segment per instalment report=0 raw=0 82 active bookings
 PASS plan-timeline row states == booking-card plan segments       report=0 raw=0 25 bookings
-PASS /bookings segment counts sum == list total                   report=82 raw=82 
+PASS /bookings segment counts sum == list total                   report=85 raw=85 
 PASS /projects segment counts sum == list total                   report=3 raw=3 
-PASS Home month Cash·Account·Other == Σ allocation parts          report={'Cash': 852277000, 'Account': 566518000 raw={'Cash': 852277000, 'Account': 566518000 
-PASS Home month total == Cash + Account + Other                   report=1426656300 raw=1426656300 
-PASS trends current month split == Σ allocation parts             report={'Cash': 852277000, 'Account': 566518000 raw={'Cash': 852277000, 'Account': 566518000 
-PASS collections-v2 (this month, by bucket) == Σ allocation parts report={'Cash': 852277000, 'Account': 566518000 raw={'Cash': 852277000, 'Account': 566518000 
-PASS collections FY cash/account/other == Σ allocation parts      report={'Cash': 16419444100, 'Account': 2037722 raw={'Cash': 16419444100, 'Account': 2037722 
-PASS carried: opening + billed in period − received − waived in period == closing report=4620399800 raw=4620399800 
-PASS bridge: received by payment date == Collections net received (receipt basis) report=20560693500 raw=20560693500 
-PASS bridge: by payment date − not live − dated in, cleared after + dated before, cleared in + refunds == carried received report=20560693500 raw=20560693500 
-PASS bridge from 2025-04-01: by clearance == carried received     report=37181895200 raw=37181895200 
-PASS bridge from 2026-11-06: by clearance == carried received     report=1350643300 raw=1350643300 
-PASS carried: closing == Outstanding report net balance (today)   report=4620399800 raw=4620399800 
-PASS formula: Bills vs Collection cash + account billed == total billed report=41178863000 raw=41178863000 
-PASS bridge: Bills vs Collection (live) + other charges billed == Outstanding bill raised report=41806821000 raw=41806821000 
-PASS formula: Advances cash + account + other charges == total advance report=120839200 raw=120839200 
+PASS Home month Cash·Account·Other == Σ allocation parts          report={'Cash': 854077000, 'Account': 658725600 raw={'Cash': 854077000, 'Account': 658725600 
+PASS Home month total == Cash + Account + Other                   report=1522556300 raw=1522556300 
+PASS trends current month split == Σ allocation parts             report={'Cash': 854077000, 'Account': 658725600 raw={'Cash': 854077000, 'Account': 658725600 
+PASS collections-v2 (this month, by bucket) == Σ allocation parts report={'Cash': 854077000, 'Account': 658725600 raw={'Cash': 854077000, 'Account': 658725600 
+PASS collections FY cash/account/other == Σ allocation parts      report={'Cash': 16421244100, 'Account': 2046943 raw={'Cash': 16421244100, 'Account': 2046943 
+PASS carried: opening + billed in period − received − waived in period == closing report=5962758300 raw=5962758300 
+PASS bridge: received by payment date == Collections net received (receipt basis) report=20656593500 raw=20656593500 
+PASS bridge: by payment date − not live − dated in, cleared after + dated before, cleared in + refunds == carried received report=20656593500 raw=20656593500 
+PASS bridge from 2025-04-01: by clearance == carried received     report=37277795200 raw=37277795200 
+PASS bridge from 2026-11-06: by clearance == carried received     report=1446543300 raw=1446543300 
+PASS carried: closing == Outstanding report net balance (today)   report=5962758300 raw=5962758300 
+PASS formula: Bills vs Collection cash + account billed == total billed report=42582153500 raw=42582153500 
+PASS bridge: Bills vs Collection (live) + other charges billed == Outstanding bill raised report=43245079500 raw=43245079500 
+PASS formula: Advances cash + account + other charges == total advance report=213046800 raw=213046800 
 PASS credit notes: every amount and GST credit in whole rupees    report=[] raw=[] 
-PASS formula: Advances total == Outstanding report advance held   report=120839200 raw=120839200 
+PASS formula: Advances total == Outstanding report advance held   report=213046800 raw=213046800 
 PASS formula: Cheques cleared + bounced + pending == register amount report=4700323400 raw=4700323400 
-PASS formula: Bank-wise sum of banks == total                     report=9914795600 raw=9914795600 
-PASS formula: Bank-wise cleared + reversed == received            report=9914795600 raw=9914795600 
-PASS identity: Bank-wise + Cash == Collections (this FY)          report=20560693500 raw=20560693500 
-PASS Home due ageing == Outstanding report ageing (per band)      report={'Not due': 2219113800, '0-30': 55630960 raw={'Not due': 2219113800, '0-30': 55630960 
-PASS Home due ageing total == report Outstanding                  report=4741239000 raw=4741239000 
+PASS formula: Bank-wise sum of banks == total                     report=10008895600 raw=10008895600 
+PASS formula: Bank-wise cleared + reversed == received            report=10008895600 raw=10008895600 
+PASS identity: Bank-wise + Cash == Collections (this FY)          report=20656593500 raw=20656593500 
+PASS Home due ageing == Outstanding report ageing (per band)      report={'Not due': 3654679900, '0-30': 55630960 raw={'Not due': 3654679900, '0-30': 55630960 
+PASS Home due ageing total == report Outstanding                  report=6175805100 raw=6175805100 
 PASS Home ageing (today) loads                                    report=True raw=True 
-PASS Home ageing (today) /reports/outstanding-v2 ageing[bucket=Not due].amount_paise report=2219113800 raw=2219113800 {}
+PASS Home ageing (today) /reports/outstanding-v2 ageing[bucket=Not due].amount_paise report=3654679900 raw=3654679900 {}
 PASS Home ageing (today) /reports/outstanding-v2 ageing[bucket=0-30].amount_paise report=556309600 raw=556309600 {}
 PASS Home ageing (today) /reports/outstanding-v2 ageing[bucket=31-60].amount_paise report=358517200 raw=358517200 {}
 PASS Home ageing (today) /reports/outstanding-v2 ageing[bucket=61-90].amount_paise report=744506200 raw=744506200 {}
-PASS Home ageing (today) /reports/outstanding-v2 ageing[bucket=90+].amount_paise report=862792200 raw=862792200 {}
-PASS Home ageing (today) /reports/outstanding-v2 totals.outstanding_paise report=4741239000 raw=4741239000 {}
+PASS Home ageing (today) /reports/outstanding-v2 ageing[bucket=90+].amount_paise report=861792200 raw=861792200 {}
+PASS Home ageing (today) /reports/outstanding-v2 totals.outstanding_paise report=6175805100 raw=6175805100 {}
 PASS Home money_today (today) loads                               report=True raw=True 
-PASS Home money_today (today) /reports/collections-v2 totals.cash_paise report=2500000 raw=2500000 {'from_date': '2026-11-22', 'to_date': '2026-11-22'}
-PASS Home money_today (today) /reports/collections-v2 totals.account_paise report=0 raw=0 {'from_date': '2026-11-22', 'to_date': '2026-11-22'}
-PASS Home money_today (today) /reports/collections-v2 totals.other_paise report=1500000 raw=1500000 {'from_date': '2026-11-22', 'to_date': '2026-11-22'}
-PASS Home money_today (today) /reports/collections-v2 totals.total_paise report=4000000 raw=4000000 {'from_date': '2026-11-22', 'to_date': '2026-11-22'}
+PASS Home money_today (today) /reports/collections-v2 totals.cash_paise report=4300000 raw=4300000 {'from_date': '2026-11-22', 'to_date': '2026-11-22'}
+PASS Home money_today (today) /reports/collections-v2 totals.account_paise report=92207600 raw=92207600 {'from_date': '2026-11-22', 'to_date': '2026-11-22'}
+PASS Home money_today (today) /reports/collections-v2 totals.other_paise report=3392400 raw=3392400 {'from_date': '2026-11-22', 'to_date': '2026-11-22'}
+PASS Home money_today (today) /reports/collections-v2 totals.total_paise report=99900000 raw=99900000 {'from_date': '2026-11-22', 'to_date': '2026-11-22'}
 PASS Home money_today (today) /payments/summary Pending.amount_paise report=4000000 raw=4000000 {'status': 'Pending'}
 PASS Home due_vs_received (today) loads                           report=True raw=True 
 PASS Home due_vs_received (today) /demands/register totals.total_paise report=0 raw=0 {'basis': 'due', 'date_from': '2026-11-22', 'date_to': '2026
-PASS Home due_vs_received (today) /reports/collections-v2 totals.total_paise report=4000000 raw=4000000 {'from_date': '2026-11-22', 'to_date': '2026-11-22'}
+PASS Home due_vs_received (today) /reports/collections-v2 totals.total_paise report=99900000 raw=99900000 {'from_date': '2026-11-22', 'to_date': '2026-11-22'}
 PASS Home call_today (today) loads                                report=True raw=True 
 PASS Home call_today (today) /leads total                         report=1 raw=1 {'due_today': True}
 PASS Home call_today (today) /site-visits total                   report=1 raw=1 {'date_from': '2026-11-22', 'date_to': '2026-11-22', 'status
 PASS Home inflow_30 (today) loads                                 report=True raw=True 
-PASS Home inflow_30 (today) /demands/register totals.balance_paise report=2085029000 raw=2085029000 {'basis': 'due', 'date_from': '2026-11-23', 'date_to': '2026
+PASS Home inflow_30 (today) /demands/register totals.balance_paise report=3486519500 raw=3486519500 {'basis': 'due', 'date_from': '2026-11-23', 'date_to': '2026
 PASS Home inflow_30 (today) /payments/summary Pending.amount_paise report=4000000 raw=4000000 {'status': 'Pending'}
 PASS Home next_milestone (today) loads                            report=True raw=True 
 PASS Home next_milestone (today) /blocks/5d2087ec-b20a-4abb-ae11-3a1bf447f158/stages/d60cd0cf-dcdc-4e09-a375-977838cbb1a4/preview total_paise report=0 raw=0 {}
 PASS Home next_milestone (today) /blocks/cabe48b7-d5fe-40ed-ae75-0ab01d693877/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview total_paise report=1571896900 raw=1571896900 {}
-PASS Home next_milestone (today) /blocks/21dca443-0913-4d8f-923f-c23959081b49/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview total_paise report=2997290100 raw=2997290100 {}
+PASS Home next_milestone (today) /blocks/21dca443-0913-4d8f-923f-c23959081b49/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview total_paise report=3221583100 raw=3221583100 {}
 PASS Home next_milestone (today) /blocks/0d220380-bdd3-4202-9769-7a5db753b75a/stages/892b47c6-35c7-42e2-bbca-5734bd291f76/preview total_paise report=0 raw=0 {}
 PASS Home inventory (today) loads                                 report=True raw=True 
 PASS Home inventory (today) /flats total                          report=48 raw=48 {'block_id': '8c8d8d49-1575-45d7-86b0-70f09cc71917', 'status
@@ -111,9 +111,9 @@ PASS Home inventory (today) /flats total                          report=0 raw=0
 PASS Home inventory (today) /flats total                          report=0 raw=0 {'block_id': '8c8d8d49-1575-45d7-86b0-70f09cc71917', 'status
 PASS Home inventory (today) /flats total                          report=0 raw=0 {'block_id': '8c8d8d49-1575-45d7-86b0-70f09cc71917', 'status
 PASS Home inventory (today) /flats total                          report=0 raw=0 {'block_id': '8c8d8d49-1575-45d7-86b0-70f09cc71917', 'status
-PASS Home inventory (today) /flats total                          report=12 raw=12 {'block_id': '5d2087ec-b20a-4abb-ae11-3a1bf447f158', 'status
+PASS Home inventory (today) /flats total                          report=11 raw=11 {'block_id': '5d2087ec-b20a-4abb-ae11-3a1bf447f158', 'status
 PASS Home inventory (today) /flats total                          report=0 raw=0 {'block_id': '5d2087ec-b20a-4abb-ae11-3a1bf447f158', 'status
-PASS Home inventory (today) /flats total                          report=20 raw=20 {'block_id': '5d2087ec-b20a-4abb-ae11-3a1bf447f158', 'status
+PASS Home inventory (today) /flats total                          report=21 raw=21 {'block_id': '5d2087ec-b20a-4abb-ae11-3a1bf447f158', 'status
 PASS Home inventory (today) /flats total                          report=0 raw=0 {'block_id': '5d2087ec-b20a-4abb-ae11-3a1bf447f158', 'status
 PASS Home inventory (today) /flats total                          report=0 raw=0 {'block_id': '5d2087ec-b20a-4abb-ae11-3a1bf447f158', 'status
 PASS Home inventory (today) /flats total                          report=13 raw=13 {'block_id': 'cabe48b7-d5fe-40ed-ae75-0ab01d693877', 'status
@@ -121,9 +121,9 @@ PASS Home inventory (today) /flats total                          report=2 raw=2
 PASS Home inventory (today) /flats total                          report=16 raw=16 {'block_id': 'cabe48b7-d5fe-40ed-ae75-0ab01d693877', 'status
 PASS Home inventory (today) /flats total                          report=0 raw=0 {'block_id': 'cabe48b7-d5fe-40ed-ae75-0ab01d693877', 'status
 PASS Home inventory (today) /flats total                          report=1 raw=1 {'block_id': 'cabe48b7-d5fe-40ed-ae75-0ab01d693877', 'status
-PASS Home inventory (today) /flats total                          report=23 raw=23 {'block_id': '21dca443-0913-4d8f-923f-c23959081b49', 'status
+PASS Home inventory (today) /flats total                          report=21 raw=21 {'block_id': '21dca443-0913-4d8f-923f-c23959081b49', 'status
 PASS Home inventory (today) /flats total                          report=1 raw=1 {'block_id': '21dca443-0913-4d8f-923f-c23959081b49', 'status
-PASS Home inventory (today) /flats total                          report=32 raw=32 {'block_id': '21dca443-0913-4d8f-923f-c23959081b49', 'status
+PASS Home inventory (today) /flats total                          report=34 raw=34 {'block_id': '21dca443-0913-4d8f-923f-c23959081b49', 'status
 PASS Home inventory (today) /flats total                          report=0 raw=0 {'block_id': '21dca443-0913-4d8f-923f-c23959081b49', 'status
 PASS Home inventory (today) /flats total                          report=0 raw=0 {'block_id': '21dca443-0913-4d8f-923f-c23959081b49', 'status
 PASS Home inventory (today) /flats total                          report=6 raw=6 {'block_id': '0d220380-bdd3-4202-9769-7a5db753b75a', 'status
@@ -139,40 +139,40 @@ PASS Home inventory (today) /flats total                          report=0 raw=0
 PASS Home flat_status (today) loads                               report=True raw=True 
 PASS Home construction (today) loads                              report=True raw=True 
 PASS Home pipeline (today) loads                                  report=True raw=True 
-PASS Home pipeline (today) /leads total                           report=3 raw=3 {'created_from': '2026-11-22', 'created_to': '2026-11-22'}
+PASS Home pipeline (today) /leads total                           report=6 raw=6 {'created_from': '2026-11-22', 'created_to': '2026-11-22'}
 PASS Home pipeline (today) /site-visits total                     report=0 raw=0 {'date_from': '2026-11-22', 'date_to': '2026-11-22', 'status
-PASS Home pipeline (today) /bookings total                        report=2 raw=2 {'date_from': '2026-11-22', 'date_to': '2026-11-22', 'status
+PASS Home pipeline (today) /bookings total                        report=5 raw=5 {'date_from': '2026-11-22', 'date_to': '2026-11-22', 'status
 PASS Home pipeline (today) /leads total                           report=0 raw=0 {'created_from': '2026-11-22', 'created_to': '2026-11-22', '
 PASS Home attention (today) loads                                 report=True raw=True 
 PASS Home attention (today) /flats total                          report=1 raw=1 {'hold_expiring': True}
 PASS Home attention (today) /payments/summary Bounced.count       report=0 raw=0 {'status': 'Bounced', 'unreplaced': True}
-PASS Home attention (today) /demands/register totals.count        report=3 raw=3 {'stale_days': 30}
+PASS Home attention (today) /demands/register totals.count        report=2 raw=2 {'stale_days': 30}
 PASS Home ageing (month) loads                                    report=True raw=True 
-PASS Home ageing (month) /reports/outstanding-v2 ageing[bucket=Not due].amount_paise report=2219113800 raw=2219113800 {}
+PASS Home ageing (month) /reports/outstanding-v2 ageing[bucket=Not due].amount_paise report=3654679900 raw=3654679900 {}
 PASS Home ageing (month) /reports/outstanding-v2 ageing[bucket=0-30].amount_paise report=556309600 raw=556309600 {}
 PASS Home ageing (month) /reports/outstanding-v2 ageing[bucket=31-60].amount_paise report=358517200 raw=358517200 {}
 PASS Home ageing (month) /reports/outstanding-v2 ageing[bucket=61-90].amount_paise report=744506200 raw=744506200 {}
-PASS Home ageing (month) /reports/outstanding-v2 ageing[bucket=90+].amount_paise report=862792200 raw=862792200 {}
-PASS Home ageing (month) /reports/outstanding-v2 totals.outstanding_paise report=4741239000 raw=4741239000 {}
+PASS Home ageing (month) /reports/outstanding-v2 ageing[bucket=90+].amount_paise report=861792200 raw=861792200 {}
+PASS Home ageing (month) /reports/outstanding-v2 totals.outstanding_paise report=6175805100 raw=6175805100 {}
 PASS Home money_today (month) loads                               report=True raw=True 
-PASS Home money_today (month) /reports/collections-v2 totals.cash_paise report=2500000 raw=2500000 {'from_date': '2026-11-22', 'to_date': '2026-11-22'}
-PASS Home money_today (month) /reports/collections-v2 totals.account_paise report=0 raw=0 {'from_date': '2026-11-22', 'to_date': '2026-11-22'}
-PASS Home money_today (month) /reports/collections-v2 totals.other_paise report=1500000 raw=1500000 {'from_date': '2026-11-22', 'to_date': '2026-11-22'}
-PASS Home money_today (month) /reports/collections-v2 totals.total_paise report=4000000 raw=4000000 {'from_date': '2026-11-22', 'to_date': '2026-11-22'}
+PASS Home money_today (month) /reports/collections-v2 totals.cash_paise report=4300000 raw=4300000 {'from_date': '2026-11-22', 'to_date': '2026-11-22'}
+PASS Home money_today (month) /reports/collections-v2 totals.account_paise report=92207600 raw=92207600 {'from_date': '2026-11-22', 'to_date': '2026-11-22'}
+PASS Home money_today (month) /reports/collections-v2 totals.other_paise report=3392400 raw=3392400 {'from_date': '2026-11-22', 'to_date': '2026-11-22'}
+PASS Home money_today (month) /reports/collections-v2 totals.total_paise report=99900000 raw=99900000 {'from_date': '2026-11-22', 'to_date': '2026-11-22'}
 PASS Home money_today (month) /payments/summary Pending.amount_paise report=4000000 raw=4000000 {'status': 'Pending'}
 PASS Home due_vs_received (month) loads                           report=True raw=True 
 PASS Home due_vs_received (month) /demands/register totals.total_paise report=1894859000 raw=1894859000 {'basis': 'due', 'date_from': '2026-11-01', 'date_to': '2026
-PASS Home due_vs_received (month) /reports/collections-v2 totals.total_paise report=1426656300 raw=1426656300 {'from_date': '2026-11-01', 'to_date': '2026-11-30'}
+PASS Home due_vs_received (month) /reports/collections-v2 totals.total_paise report=1522556300 raw=1522556300 {'from_date': '2026-11-01', 'to_date': '2026-11-30'}
 PASS Home call_today (month) loads                                report=True raw=True 
 PASS Home call_today (month) /leads total                         report=1 raw=1 {'due_today': True}
 PASS Home call_today (month) /site-visits total                   report=1 raw=1 {'date_from': '2026-11-22', 'date_to': '2026-11-22', 'status
 PASS Home inflow_30 (month) loads                                 report=True raw=True 
-PASS Home inflow_30 (month) /demands/register totals.balance_paise report=2085029000 raw=2085029000 {'basis': 'due', 'date_from': '2026-11-23', 'date_to': '2026
+PASS Home inflow_30 (month) /demands/register totals.balance_paise report=3486519500 raw=3486519500 {'basis': 'due', 'date_from': '2026-11-23', 'date_to': '2026
 PASS Home inflow_30 (month) /payments/summary Pending.amount_paise report=4000000 raw=4000000 {'status': 'Pending'}
 PASS Home next_milestone (month) loads                            report=True raw=True 
 PASS Home next_milestone (month) /blocks/5d2087ec-b20a-4abb-ae11-3a1bf447f158/stages/d60cd0cf-dcdc-4e09-a375-977838cbb1a4/preview total_paise report=0 raw=0 {}
 PASS Home next_milestone (month) /blocks/cabe48b7-d5fe-40ed-ae75-0ab01d693877/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview total_paise report=1571896900 raw=1571896900 {}
-PASS Home next_milestone (month) /blocks/21dca443-0913-4d8f-923f-c23959081b49/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview total_paise report=2997290100 raw=2997290100 {}
+PASS Home next_milestone (month) /blocks/21dca443-0913-4d8f-923f-c23959081b49/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview total_paise report=3221583100 raw=3221583100 {}
 PASS Home next_milestone (month) /blocks/0d220380-bdd3-4202-9769-7a5db753b75a/stages/892b47c6-35c7-42e2-bbca-5734bd291f76/preview total_paise report=0 raw=0 {}
 PASS Home inventory (month) loads                                 report=True raw=True 
 PASS Home inventory (month) /flats total                          report=48 raw=48 {'block_id': '8c8d8d49-1575-45d7-86b0-70f09cc71917', 'status
@@ -180,9 +180,9 @@ PASS Home inventory (month) /flats total                          report=0 raw=0
 PASS Home inventory (month) /flats total                          report=0 raw=0 {'block_id': '8c8d8d49-1575-45d7-86b0-70f09cc71917', 'status
 PASS Home inventory (month) /flats total                          report=0 raw=0 {'block_id': '8c8d8d49-1575-45d7-86b0-70f09cc71917', 'status
 PASS Home inventory (month) /flats total                          report=0 raw=0 {'block_id': '8c8d8d49-1575-45d7-86b0-70f09cc71917', 'status
-PASS Home inventory (month) /flats total                          report=12 raw=12 {'block_id': '5d2087ec-b20a-4abb-ae11-3a1bf447f158', 'status
+PASS Home inventory (month) /flats total                          report=11 raw=11 {'block_id': '5d2087ec-b20a-4abb-ae11-3a1bf447f158', 'status
 PASS Home inventory (month) /flats total                          report=0 raw=0 {'block_id': '5d2087ec-b20a-4abb-ae11-3a1bf447f158', 'status
-PASS Home inventory (month) /flats total                          report=20 raw=20 {'block_id': '5d2087ec-b20a-4abb-ae11-3a1bf447f158', 'status
+PASS Home inventory (month) /flats total                          report=21 raw=21 {'block_id': '5d2087ec-b20a-4abb-ae11-3a1bf447f158', 'status
 PASS Home inventory (month) /flats total                          report=0 raw=0 {'block_id': '5d2087ec-b20a-4abb-ae11-3a1bf447f158', 'status
 PASS Home inventory (month) /flats total                          report=0 raw=0 {'block_id': '5d2087ec-b20a-4abb-ae11-3a1bf447f158', 'status
 PASS Home inventory (month) /flats total                          report=13 raw=13 {'block_id': 'cabe48b7-d5fe-40ed-ae75-0ab01d693877', 'status
@@ -190,9 +190,9 @@ PASS Home inventory (month) /flats total                          report=2 raw=2
 PASS Home inventory (month) /flats total                          report=16 raw=16 {'block_id': 'cabe48b7-d5fe-40ed-ae75-0ab01d693877', 'status
 PASS Home inventory (month) /flats total                          report=0 raw=0 {'block_id': 'cabe48b7-d5fe-40ed-ae75-0ab01d693877', 'status
 PASS Home inventory (month) /flats total                          report=1 raw=1 {'block_id': 'cabe48b7-d5fe-40ed-ae75-0ab01d693877', 'status
-PASS Home inventory (month) /flats total                          report=23 raw=23 {'block_id': '21dca443-0913-4d8f-923f-c23959081b49', 'status
+PASS Home inventory (month) /flats total                          report=21 raw=21 {'block_id': '21dca443-0913-4d8f-923f-c23959081b49', 'status
 PASS Home inventory (month) /flats total                          report=1 raw=1 {'block_id': '21dca443-0913-4d8f-923f-c23959081b49', 'status
-PASS Home inventory (month) /flats total                          report=32 raw=32 {'block_id': '21dca443-0913-4d8f-923f-c23959081b49', 'status
+PASS Home inventory (month) /flats total                          report=34 raw=34 {'block_id': '21dca443-0913-4d8f-923f-c23959081b49', 'status
 PASS Home inventory (month) /flats total                          report=0 raw=0 {'block_id': '21dca443-0913-4d8f-923f-c23959081b49', 'status
 PASS Home inventory (month) /flats total                          report=0 raw=0 {'block_id': '21dca443-0913-4d8f-923f-c23959081b49', 'status
 PASS Home inventory (month) /flats total                          report=6 raw=6 {'block_id': '0d220380-bdd3-4202-9769-7a5db753b75a', 'status
@@ -208,40 +208,40 @@ PASS Home inventory (month) /flats total                          report=0 raw=0
 PASS Home flat_status (month) loads                               report=True raw=True 
 PASS Home construction (month) loads                              report=True raw=True 
 PASS Home pipeline (month) loads                                  report=True raw=True 
-PASS Home pipeline (month) /leads total                           report=10 raw=10 {'created_from': '2026-11-01', 'created_to': '2026-11-30'}
+PASS Home pipeline (month) /leads total                           report=13 raw=13 {'created_from': '2026-11-01', 'created_to': '2026-11-30'}
 PASS Home pipeline (month) /site-visits total                     report=0 raw=0 {'date_from': '2026-11-01', 'date_to': '2026-11-30', 'status
-PASS Home pipeline (month) /bookings total                        report=2 raw=2 {'date_from': '2026-11-01', 'date_to': '2026-11-30', 'status
+PASS Home pipeline (month) /bookings total                        report=5 raw=5 {'date_from': '2026-11-01', 'date_to': '2026-11-30', 'status
 PASS Home pipeline (month) /leads total                           report=1 raw=1 {'created_from': '2026-11-01', 'created_to': '2026-11-30', '
 PASS Home attention (month) loads                                 report=True raw=True 
 PASS Home attention (month) /flats total                          report=1 raw=1 {'hold_expiring': True}
 PASS Home attention (month) /payments/summary Bounced.count       report=0 raw=0 {'status': 'Bounced', 'unreplaced': True}
-PASS Home attention (month) /demands/register totals.count        report=3 raw=3 {'stale_days': 30}
+PASS Home attention (month) /demands/register totals.count        report=2 raw=2 {'stale_days': 30}
 PASS Home ageing (fy) loads                                       report=True raw=True 
-PASS Home ageing (fy) /reports/outstanding-v2 ageing[bucket=Not due].amount_paise report=2219113800 raw=2219113800 {}
+PASS Home ageing (fy) /reports/outstanding-v2 ageing[bucket=Not due].amount_paise report=3654679900 raw=3654679900 {}
 PASS Home ageing (fy) /reports/outstanding-v2 ageing[bucket=0-30].amount_paise report=556309600 raw=556309600 {}
 PASS Home ageing (fy) /reports/outstanding-v2 ageing[bucket=31-60].amount_paise report=358517200 raw=358517200 {}
 PASS Home ageing (fy) /reports/outstanding-v2 ageing[bucket=61-90].amount_paise report=744506200 raw=744506200 {}
-PASS Home ageing (fy) /reports/outstanding-v2 ageing[bucket=90+].amount_paise report=862792200 raw=862792200 {}
-PASS Home ageing (fy) /reports/outstanding-v2 totals.outstanding_paise report=4741239000 raw=4741239000 {}
+PASS Home ageing (fy) /reports/outstanding-v2 ageing[bucket=90+].amount_paise report=861792200 raw=861792200 {}
+PASS Home ageing (fy) /reports/outstanding-v2 totals.outstanding_paise report=6175805100 raw=6175805100 {}
 PASS Home money_today (fy) loads                                  report=True raw=True 
-PASS Home money_today (fy) /reports/collections-v2 totals.cash_paise report=2500000 raw=2500000 {'from_date': '2026-11-22', 'to_date': '2026-11-22'}
-PASS Home money_today (fy) /reports/collections-v2 totals.account_paise report=0 raw=0 {'from_date': '2026-11-22', 'to_date': '2026-11-22'}
-PASS Home money_today (fy) /reports/collections-v2 totals.other_paise report=1500000 raw=1500000 {'from_date': '2026-11-22', 'to_date': '2026-11-22'}
-PASS Home money_today (fy) /reports/collections-v2 totals.total_paise report=4000000 raw=4000000 {'from_date': '2026-11-22', 'to_date': '2026-11-22'}
+PASS Home money_today (fy) /reports/collections-v2 totals.cash_paise report=4300000 raw=4300000 {'from_date': '2026-11-22', 'to_date': '2026-11-22'}
+PASS Home money_today (fy) /reports/collections-v2 totals.account_paise report=92207600 raw=92207600 {'from_date': '2026-11-22', 'to_date': '2026-11-22'}
+PASS Home money_today (fy) /reports/collections-v2 totals.other_paise report=3392400 raw=3392400 {'from_date': '2026-11-22', 'to_date': '2026-11-22'}
+PASS Home money_today (fy) /reports/collections-v2 totals.total_paise report=99900000 raw=99900000 {'from_date': '2026-11-22', 'to_date': '2026-11-22'}
 PASS Home money_today (fy) /payments/summary Pending.amount_paise report=4000000 raw=4000000 {'status': 'Pending'}
 PASS Home due_vs_received (fy) loads                              report=True raw=True 
-PASS Home due_vs_received (fy) /demands/register totals.total_paise report=23452470000 raw=23452470000 {'basis': 'due', 'date_from': '2026-04-01', 'date_to': '2027
-PASS Home due_vs_received (fy) /reports/collections-v2 totals.total_paise report=20560693500 raw=20560693500 {'from_date': '2026-04-01', 'to_date': '2027-03-31'}
+PASS Home due_vs_received (fy) /demands/register totals.total_paise report=24855760500 raw=24855760500 {'basis': 'due', 'date_from': '2026-04-01', 'date_to': '2027
+PASS Home due_vs_received (fy) /reports/collections-v2 totals.total_paise report=20656593500 raw=20656593500 {'from_date': '2026-04-01', 'to_date': '2027-03-31'}
 PASS Home call_today (fy) loads                                   report=True raw=True 
 PASS Home call_today (fy) /leads total                            report=1 raw=1 {'due_today': True}
 PASS Home call_today (fy) /site-visits total                      report=1 raw=1 {'date_from': '2026-11-22', 'date_to': '2026-11-22', 'status
 PASS Home inflow_30 (fy) loads                                    report=True raw=True 
-PASS Home inflow_30 (fy) /demands/register totals.balance_paise   report=2085029000 raw=2085029000 {'basis': 'due', 'date_from': '2026-11-23', 'date_to': '2026
+PASS Home inflow_30 (fy) /demands/register totals.balance_paise   report=3486519500 raw=3486519500 {'basis': 'due', 'date_from': '2026-11-23', 'date_to': '2026
 PASS Home inflow_30 (fy) /payments/summary Pending.amount_paise   report=4000000 raw=4000000 {'status': 'Pending'}
 PASS Home next_milestone (fy) loads                               report=True raw=True 
 PASS Home next_milestone (fy) /blocks/5d2087ec-b20a-4abb-ae11-3a1bf447f158/stages/d60cd0cf-dcdc-4e09-a375-977838cbb1a4/preview total_paise report=0 raw=0 {}
 PASS Home next_milestone (fy) /blocks/cabe48b7-d5fe-40ed-ae75-0ab01d693877/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview total_paise report=1571896900 raw=1571896900 {}
-PASS Home next_milestone (fy) /blocks/21dca443-0913-4d8f-923f-c23959081b49/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview total_paise report=2997290100 raw=2997290100 {}
+PASS Home next_milestone (fy) /blocks/21dca443-0913-4d8f-923f-c23959081b49/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview total_paise report=3221583100 raw=3221583100 {}
 PASS Home next_milestone (fy) /blocks/0d220380-bdd3-4202-9769-7a5db753b75a/stages/892b47c6-35c7-42e2-bbca-5734bd291f76/preview total_paise report=0 raw=0 {}
 PASS Home inventory (fy) loads                                    report=True raw=True 
 PASS Home inventory (fy) /flats total                             report=48 raw=48 {'block_id': '8c8d8d49-1575-45d7-86b0-70f09cc71917', 'status
@@ -249,9 +249,9 @@ PASS Home inventory (fy) /flats total                             report=0 raw=0
 PASS Home inventory (fy) /flats total                             report=0 raw=0 {'block_id': '8c8d8d49-1575-45d7-86b0-70f09cc71917', 'status
 PASS Home inventory (fy) /flats total                             report=0 raw=0 {'block_id': '8c8d8d49-1575-45d7-86b0-70f09cc71917', 'status
 PASS Home inventory (fy) /flats total                             report=0 raw=0 {'block_id': '8c8d8d49-1575-45d7-86b0-70f09cc71917', 'status
-PASS Home inventory (fy) /flats total                             report=12 raw=12 {'block_id': '5d2087ec-b20a-4abb-ae11-3a1bf447f158', 'status
+PASS Home inventory (fy) /flats total                             report=11 raw=11 {'block_id': '5d2087ec-b20a-4abb-ae11-3a1bf447f158', 'status
 PASS Home inventory (fy) /flats total                             report=0 raw=0 {'block_id': '5d2087ec-b20a-4abb-ae11-3a1bf447f158', 'status
-PASS Home inventory (fy) /flats total                             report=20 raw=20 {'block_id': '5d2087ec-b20a-4abb-ae11-3a1bf447f158', 'status
+PASS Home inventory (fy) /flats total                             report=21 raw=21 {'block_id': '5d2087ec-b20a-4abb-ae11-3a1bf447f158', 'status
 PASS Home inventory (fy) /flats total                             report=0 raw=0 {'block_id': '5d2087ec-b20a-4abb-ae11-3a1bf447f158', 'status
 PASS Home inventory (fy) /flats total                             report=0 raw=0 {'block_id': '5d2087ec-b20a-4abb-ae11-3a1bf447f158', 'status
 PASS Home inventory (fy) /flats total                             report=13 raw=13 {'block_id': 'cabe48b7-d5fe-40ed-ae75-0ab01d693877', 'status
@@ -259,9 +259,9 @@ PASS Home inventory (fy) /flats total                             report=2 raw=2
 PASS Home inventory (fy) /flats total                             report=16 raw=16 {'block_id': 'cabe48b7-d5fe-40ed-ae75-0ab01d693877', 'status
 PASS Home inventory (fy) /flats total                             report=0 raw=0 {'block_id': 'cabe48b7-d5fe-40ed-ae75-0ab01d693877', 'status
 PASS Home inventory (fy) /flats total                             report=1 raw=1 {'block_id': 'cabe48b7-d5fe-40ed-ae75-0ab01d693877', 'status
-PASS Home inventory (fy) /flats total                             report=23 raw=23 {'block_id': '21dca443-0913-4d8f-923f-c23959081b49', 'status
+PASS Home inventory (fy) /flats total                             report=21 raw=21 {'block_id': '21dca443-0913-4d8f-923f-c23959081b49', 'status
 PASS Home inventory (fy) /flats total                             report=1 raw=1 {'block_id': '21dca443-0913-4d8f-923f-c23959081b49', 'status
-PASS Home inventory (fy) /flats total                             report=32 raw=32 {'block_id': '21dca443-0913-4d8f-923f-c23959081b49', 'status
+PASS Home inventory (fy) /flats total                             report=34 raw=34 {'block_id': '21dca443-0913-4d8f-923f-c23959081b49', 'status
 PASS Home inventory (fy) /flats total                             report=0 raw=0 {'block_id': '21dca443-0913-4d8f-923f-c23959081b49', 'status
 PASS Home inventory (fy) /flats total                             report=0 raw=0 {'block_id': '21dca443-0913-4d8f-923f-c23959081b49', 'status
 PASS Home inventory (fy) /flats total                             report=6 raw=6 {'block_id': '0d220380-bdd3-4202-9769-7a5db753b75a', 'status
@@ -277,16 +277,16 @@ PASS Home inventory (fy) /flats total                             report=0 raw=0
 PASS Home flat_status (fy) loads                                  report=True raw=True 
 PASS Home construction (fy) loads                                 report=True raw=True 
 PASS Home pipeline (fy) loads                                     report=True raw=True 
-PASS Home pipeline (fy) /leads total                              report=52 raw=52 {'created_from': '2026-04-01', 'created_to': '2027-03-31'}
+PASS Home pipeline (fy) /leads total                              report=55 raw=55 {'created_from': '2026-04-01', 'created_to': '2027-03-31'}
 PASS Home pipeline (fy) /site-visits total                        report=25 raw=25 {'date_from': '2026-04-01', 'date_to': '2027-03-31', 'status
-PASS Home pipeline (fy) /bookings total                           report=26 raw=26 {'date_from': '2026-04-01', 'date_to': '2027-03-31', 'status
+PASS Home pipeline (fy) /bookings total                           report=29 raw=29 {'date_from': '2026-04-01', 'date_to': '2027-03-31', 'status
 PASS Home pipeline (fy) /leads total                              report=5 raw=5 {'created_from': '2026-04-01', 'created_to': '2027-03-31', '
 PASS Home attention (fy) loads                                    report=True raw=True 
 PASS Home attention (fy) /flats total                             report=1 raw=1 {'hold_expiring': True}
 PASS Home attention (fy) /payments/summary Bounced.count          report=0 raw=0 {'status': 'Bounced', 'unreplaced': True}
-PASS Home attention (fy) /demands/register totals.count           report=3 raw=3 {'stale_days': 30}
-PASS Home Overdue by age total == report Outstanding (ONE number) report=4741239000 raw=4741239000 
-PASS Home Money today == Σ today's allocation parts               report=4000000 raw=4000000 
+PASS Home attention (fy) /demands/register totals.count           report=2 raw=2 {'stale_days': 30}
+PASS Home Overdue by age total == report Outstanding (ONE number) report=6175805100 raw=6175805100 
+PASS Home Money today == Σ today's allocation parts               report=99900000 raw=99900000 
 PASS report [collections-v2] net Jama (receipt basis, all time) == Σ cleared receipts report= raw= tools/tieout_reports.py
 PASS report [collections-v2] net Jama == Σ ledger Jama rows (receipts + reversals) report= raw= tools/tieout_reports.py
 PASS report [collections-v2] FY total (cleared basis) == raw payments by cleared date report= raw= tools/tieout_reports.py
@@ -487,7 +487,7 @@ PASS report [source-performance] Walk-in leads / converted == existing Sales & l
 PASS report [source-performance] Broker leads / converted == existing Sales & leads report= raw= tools/tieout_reports.py
 PASS report [source-performance] Campaign leads / converted == existing Sales & leads report= raw= tools/tieout_reports.py
 PASS report [lead-register] leads == leads master (live)          report= raw= tools/tieout_reports.py
-PASS report [follow-ups] overdue == existing Sales & leads follow-ups overdue (all dates) report= raw= tools/tieout_reports.py
+FAIL report [follow-ups] overdue == existing Sales & leads follow-ups overdue (all dates) report= raw= tools/tieout_reports.py
 PASS report [visit-register] completed / no-show / cancelled (this FY) == existing Site visit conversion report= raw= tools/tieout_reports.py
 PASS report [visit-register] visits (this FY) == existing scheduled report= raw= tools/tieout_reports.py
 PASS report [visit-register] booked after visit (this FY) == existing converted report= raw= tools/tieout_reports.py
@@ -506,18 +506,18 @@ PASS report [collections] cheques in hand line == Bank-wise cheques in hand repo
 PASS report [bills-vs-collection] default bill raised == Customer status bills raised report= raw= tools/tieout_reports.py
 PASS report [bills-vs-collection] default view has no cancelled bookings report= raw= tools/tieout_reports.py
 PASS report [customer-status] Customer status bridge line == Bills vs Collection report= raw= tools/tieout_reports.py
-PASS Phase I report tie-outs all PASS                             report=True raw=True 219 report ties
+FAIL Phase I report tie-outs all PASS                             report=True raw=False 219 report ties
 PASS R0 receipt series gap-free (series with a gap)               report=0 raw=0 
 PASS R0 receipt series duplicates                                 report=0 raw=0 
 PASS R0 Σ taxable + CGST + SGST (+ advance) = amount, every invoice report=0 raw=0 
-PASS R0 money from all sources = its parts                        report=37307808200 raw=37307808200 
-PASS R0 money from all sources = raw cleared receipts + disbursements report=37307808200 raw=37307808200 
-PASS 3J v2 law [split] holds on every new-model booking           report=0 raw=0 82 bookings
-PASS 3J v2 law [agreement] holds on every new-model booking       report=0 raw=0 82 bookings
-PASS 3J v2 law [deal] holds on every new-model booking            report=0 raw=0 82 bookings
-PASS 3J v2 law [gst] holds on every new-model booking             report=0 raw=0 82 bookings
-PASS 3J v2 law [ledger_total] holds on every new-model booking    report=0 raw=0 82 bookings
-PASS 3J v2 law [p5_bucket] holds on every new-model booking       report=0 raw=0 82 bookings
-PASS 3J v2 law [gst_line] holds on every new-model booking        report=0 raw=0 82 bookings
+PASS R0 money from all sources = its parts                        report=40433708200 raw=40433708200 
+PASS R0 money from all sources = raw cleared receipts + disbursements report=40433708200 raw=40433708200 
+PASS 3J v2 law [split] holds on every new-model booking           report=0 raw=0 85 bookings
+PASS 3J v2 law [agreement] holds on every new-model booking       report=0 raw=0 85 bookings
+PASS 3J v2 law [deal] holds on every new-model booking            report=0 raw=0 85 bookings
+PASS 3J v2 law [gst] holds on every new-model booking             report=0 raw=0 85 bookings
+PASS 3J v2 law [ledger_total] holds on every new-model booking    report=0 raw=0 85 bookings
+PASS 3J v2 law [p5_bucket] holds on every new-model booking       report=0 raw=0 85 bookings
+PASS 3J v2 law [gst_line] holds on every new-model booking        report=0 raw=0 85 bookings
 PASS 3J law: Σ P5-mode receipts allocated to Account / GST lines = 0 report=0 raw=0 paise
-0 failed
+2 failed

@@ -27,6 +27,7 @@ export default function FamilyPage() {
   const [hits, setHits] = useState(null);
   const [note, setNote] = useState("");
   const [confirm, setConfirm] = useState(null);
+  const [who, setWho] = useState("");
   const edit = can("finance.family.edit");
   const search = async (e) => {
     e.preventDefault();
@@ -158,7 +159,10 @@ export default function FamilyPage() {
                     <Button
                       size="sm"
                       variant="ghost"
-                      onClick={() => setConfirm(m)}
+                      onClick={() => {
+                        setWho(m.name);
+                        setConfirm(m);
+                      }}
                       data-testid={`family-remove-${m.customer_id}`}
                     >
                       <UserMinus className="h-4 w-4" />
@@ -173,7 +177,7 @@ export default function FamilyPage() {
       <AlertDialog open={!!confirm} onOpenChange={(o) => !o && setConfirm(null)}>
         <AlertDialogContent data-testid="family-remove-dialog">
           <AlertDialogHeader>
-            <AlertDialogTitle>Remove {confirm?.name} from Family?</AlertDialogTitle>
+            <AlertDialogTitle>Remove {who} from Family?</AlertDialogTitle>
             <AlertDialogDescription>
               Their bookings and money stay as they are; reports will stop treating them as family.
               The history keeps this change.
