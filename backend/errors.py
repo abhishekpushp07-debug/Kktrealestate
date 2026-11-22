@@ -168,6 +168,7 @@ ERRORS: dict[str, tuple[int, ...]] = {
     "FILE_TYPE_NOT_ALLOWED": (415,),
     "FILE_SIGNATURE_MISMATCH": (415,),
     "FILE_TOO_LARGE": (413,),
+    "IMAGE_TOO_LARGE": (422,),
     "PART_HASH_MISMATCH": (422,),
     "UPLOAD_INCOMPLETE": (409,),
     "FILE_LINK_INVALID": (401, 403),

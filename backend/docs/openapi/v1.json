@@ -14272,6 +14272,17 @@
       "title": "Name",
       "type": "string"
      },
+     "preset": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Preset"
+     },
      "sections": {
       "items": {
        "type": "string"
@@ -27663,6 +27674,16 @@
        ],
        "title": "Sig"
       }
+     },
+     {
+      "in": "query",
+      "name": "c",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "C",
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -40340,6 +40361,16 @@
        ],
        "title": "Sig"
       }
+     },
+     {
+      "in": "query",
+      "name": "c",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "C",
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -44193,6 +44224,16 @@
       "schema": {
        "default": "",
        "title": "Sig",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "c",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "C",
        "type": "string"
       }
      },
@@ -56532,6 +56573,16 @@
       "schema": {
        "default": "",
        "title": "Sig",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "c",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "C",
        "type": "string"
       }
      }

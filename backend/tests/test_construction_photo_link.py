@@ -91,7 +91,9 @@ def test_supabase_photo_redirects_to_signed_link_and_missing_is_clean():
         for p, want in ((pid, 307), (gone, 404)):
             exp = int(time.time()) + 600
             r = requests.get(
-                f"{BASE}/api/photos/{p}/img?exp={exp}&c={co}&sig={_sign(f'photo:{co}:{p}', exp)}", allow_redirects=False, timeout=30
+                f"{BASE}/api/photos/{p}/img?exp={exp}&c={co}&sig={_sign(f'photo:{co}:{p}', exp)}",
+                allow_redirects=False,
+                timeout=30,
             )
             assert r.status_code == want, (p, r.status_code, r.text[:200])
             if want == 307:

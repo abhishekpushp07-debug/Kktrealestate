@@ -81,10 +81,21 @@ def test_h1_cleanup_keeps_an_object_a_migrated_photo_still_uses(A):
         asyncio.run(supa.delete("kkt-media", [path]))
 
 
+def _emergent_keys(n):
+    """Originals still on Emergent: unmigrated photos, or the kept legacy key of migrated ones."""
+    out = []
+    for d in DB.construction_photos.find({}, {"storage_key": 1, "legacy_storage_key": 1}):
+        k = d.get("legacy_storage_key") or d["storage_key"]
+        if not str(k).startswith("sb:") and k not in out:
+            out.append(k)
+        if len(out) == n:
+            break
+    assert len(out) == n, out
+    return out
+
+
 def test_h1_missing_supabase_object_falls_back_to_the_kept_original():
-    legacy = DB.construction_photos.find_one({"storage_key": {"$not": {"$regex": "^sb:"}}, "is_active": True})[
-        "storage_key"
-    ]
+    legacy = _emergent_keys(1)[0]
     pid = _photo(f"sb:kkt-media/preview/t/photo/{uuid.uuid4().hex}.png", legacy=legacy)
     try:
         r = requests.get(_link(pid), allow_redirects=False, timeout=60)
@@ -119,9 +130,7 @@ def _probe_env():
 
 
 def test_h2_two_processes_one_migration_and_resume_counts_once():
-    src = [
-        d["storage_key"] for d in DB.construction_photos.find({"storage_key": {"$not": {"$regex": "^sb:"}}}).limit(3)
-    ]
+    src = _emergent_keys(3)
     DB.mig_probe.drop()
     DB.mig_probe.insert_many([{"id": f"p{i}", "storage_key": k} for i, k in enumerate(src)])
     keep = DB.settings.find_one({"key": "media_migration"})

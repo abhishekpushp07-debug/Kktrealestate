@@ -3,7 +3,6 @@
 import logging
 
 import requests
-
 from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from pydantic import Field
 

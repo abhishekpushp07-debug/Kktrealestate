@@ -46,7 +46,7 @@ def variant_path(path: str, name: str) -> str:
 async def make_variants(bucket: str, path: str, data: bytes) -> dict[str, str]:
     """320 px thumb + 1,600 px display WebP, once, beside the original (KYC variants stay in kkt-kyc)."""
     names = {}
-    from routers.files import DECODE
+    from services.image_guard import DECODE
 
     async with DECODE:
         rendered = await asyncio.to_thread(_render, data)
@@ -125,7 +125,7 @@ async def after_confirm(fid: str) -> None:
         upd = {"hash_state": "verified", "media_verified_at": _now()}
         if f.get("is_image") and f["content_type"] in IMG:
             data, _ = await supa.get(bucket, path)
-            from routers.files import DECODE
+            from services.image_guard import DECODE
 
             try:
                 async with DECODE:

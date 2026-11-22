@@ -29,7 +29,9 @@ CO_B = "co-sec-b"
 
 
 def _hdr(email):
-    r = requests.post(f"{BASE}/api/auth/login", json={"email": email, "password": os.environ["TEST_PASSWORD"]}, timeout=30)
+    r = requests.post(
+        f"{BASE}/api/auth/login", json={"email": email, "password": os.environ["TEST_PASSWORD"]}, timeout=30
+    )
     return {"Authorization": f"Bearer {r.json()['access_token']}"}
 
 
@@ -63,7 +65,9 @@ def _co_a(A):
 
 
 def _get(url, H=None):
-    return requests.get(url if url.startswith("http") else f"{BASE}{url}", headers=H or {}, allow_redirects=False, timeout=30)
+    return requests.get(
+        url if url.startswith("http") else f"{BASE}{url}", headers=H or {}, allow_redirects=False, timeout=30
+    )
 
 
 # ---- SEC-001 ------------------------------------------------------------------------------------------------------
@@ -77,7 +81,9 @@ def test_sec001_company_a_cannot_read_company_b_media(A, other_company):
     assert _get(f"/api/files/{fil}/download?exp={exp}&c={ca}&sig={hsign(f'{ca}:{fil}', exp)}").status_code == 404
     assert _get(f"/api/media/v/{fil}/thumb?exp={exp}&c={ca}&sig={hsign(f'{ca}:{fil}:thumb', exp)}").status_code == 404
     assert _get(f"/api/universal/books/{bok}", A).status_code == 404
-    assert _get(f"/api/universal/books/{bok}/dl?exp={exp}&c={ca}&sig={hsign(f'book:{ca}:{bok}', exp)}").status_code == 404
+    assert (
+        _get(f"/api/universal/books/{bok}/dl?exp={exp}&c={ca}&sig={hsign(f'book:{ca}:{bok}', exp)}").status_code == 404
+    )
     # and swapping the company in the URL breaks the signature
     assert _get(f"/api/photos/{pho}/img?exp={exp}&c={CO_B}&sig={hsign(f'photo:{ca}:{pho}', exp)}").status_code == 403
 
@@ -156,7 +162,11 @@ def _png_header(w, h):
     def chunk(t, d):
         return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xFFFFFFFF)
 
-    return b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(b"\0" * 64))
+    return (
+        b"\x89PNG\r\n\x1a\n"
+        + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0))
+        + chunk(b"IDAT", zlib.compress(b"\0" * 64))
+    )
 
 
 def test_sec003_oversize_dimensions_refused_from_the_header():
@@ -201,7 +211,9 @@ def test_sec004_fresh_project_smoke_never_runs_under_the_guard():
 def test_stored_content_type_is_the_detected_magic_type(A):
     data = _png(seed=41)
     s = _sign(A, "looks.png", data, kind="photo").json()
-    assert requests.put(s["signed_url"], data=data, headers={"Content-Type": "image/jpeg"}, timeout=30).status_code == 200
+    assert (
+        requests.put(s["signed_url"], data=data, headers={"Content-Type": "image/jpeg"}, timeout=30).status_code == 200
+    )
     c = requests.post(f"{BASE}/api/media/uploads/{s['upload_id']}/confirm", headers=A, timeout=30)
     assert c.status_code == 201, c.text
     h = asyncio.run(supa.head(s["bucket"], s["object_name"]))
@@ -210,5 +222,7 @@ def test_stored_content_type_is_the_detected_magic_type(A):
 
 def test_no_builtin_file_link_secret():
     env = {**os.environ, "JWT_SECRET": ""}
-    r = subprocess.run([sys.executable, "-c", "import routers.files"], cwd=HERE, env=env, capture_output=True, text=True)
+    r = subprocess.run(
+        [sys.executable, "-c", "import routers.files"], cwd=HERE, env=env, capture_output=True, text=True
+    )
     assert r.returncode != 0 and "JWT_SECRET" in r.stderr, r.stderr[-300:]

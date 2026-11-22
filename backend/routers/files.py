@@ -26,6 +26,7 @@ from deps import get_current_user, require
 from services import clock
 from services import kyc_files as kyc
 from services.filesig import sniff
+from services.image_guard import DECODE, MAX_PIXELS, check_pixels  # noqa: F401 — SEC-003 (re-exported)
 from utils import ApiError, client_ip, write_audit
 
 log = logging.getLogger("files")
@@ -109,44 +110,11 @@ def present(f: dict, user: dict | None = None, revealed: bool = False) -> dict:
             "version",
         )
         return {**{k: out.get(k) for k in keep}, "filename": "Masked", "locked": True, "variants": {}, "url": None}
-    out["url"] = signed_url(f["id"], KYC_TTL_S if f.get("kind") in kyc.KYC_KINDS else LINK_TTL_S, f.get("company_id") or "")
+    out["url"] = signed_url(
+        f["id"], KYC_TTL_S if f.get("kind") in kyc.KYC_KINDS else LINK_TTL_S, f.get("company_id") or ""
+    )
     out["provider"] = "supabase" if str(f.get("storage_key") or "").startswith("sb:") else "emergent"
     return out
-
-
-MAX_PIXELS = 52_000_000  # SEC-003: a 50 MP camera frame (8,160 × 6,120 = 49.9 MP) passes; a decompression bomb does not
-DECODE = asyncio.Semaphore(2)  # SEC-003: at most 2 image decodes (fit / variants) at a time per worker
-
-
-def _pil_strict() -> None:
-    import warnings
-
-    from PIL import Image
-
-    Image.MAX_IMAGE_PIXELS = MAX_PIXELS
-    warnings.simplefilter("error", Image.DecompressionBombWarning)  # over the limit = refuse, not warn
-
-
-_pil_strict()
-
-
-def check_pixels(head: bytes) -> None:
-    """SEC-003: the dimensions come from the header only (no decode); an oversize image is refused."""
-    from PIL import Image
-
-    try:
-        with Image.open(io.BytesIO(head)) as im:
-            w, h = im.size
-    except (Image.DecompressionBombError, Image.DecompressionBombWarning):
-        w, h = MAX_PIXELS, 2
-    except Exception:  # header not within the bytes read: the decode guard above still applies
-        return
-    if w * h > MAX_PIXELS:
-        raise ApiError(
-            422,
-            f"Image is too large ({w * h / 1e6:.0f} MP); the limit is {MAX_PIXELS // 1_000_000} MP",
-            "IMAGE_TOO_LARGE",
-        )
 
 
 def _verify(head: bytes, filename: str, declared: str) -> str:
@@ -604,7 +572,9 @@ async def download(file_id: str, exp: int | None = None, sig: str | None = None,
         ttl = KYC_TTL_S if f.get("kind") in kyc.KYC_KINDS else LINK_TTL_S
         b, p = supa.split(f["storage_key"])
         try:
-            return RedirectResponse(await supa.sign_view(b, p, ttl, download=safe), 307, headers={"Cache-Control": "no-store"})
+            return RedirectResponse(
+                await supa.sign_view(b, p, ttl, download=safe), 307, headers={"Cache-Control": "no-store"}
+            )
         except (supa.Rejected, ApiError):  # the Supabase object is gone: the kept Emergent original, if any
             if not f.get("legacy_storage_key"):
                 raise ApiError(404, "File is missing from storage", "FILE_SOURCE_MISSING") from None
