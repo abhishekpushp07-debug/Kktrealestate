@@ -296,7 +296,9 @@ def test_flat_type_filter_combines_and_ties(admin_headers):
     m = requests.get(f"{API}/universal/meta", headers=admin_headers, timeout=30).json()
     assert "2BHK" in m["options"]["flat_types"]
     two = [f["id"] for f in DB.flats.find({"flat_type_code": {"$regex": "^2BHK"}}, {"_id": 0, "id": 1})]
-    proj = DB.bookings.find_one({"status": "Active", "flat_id": {"$in": two}})["project_id"]  # a project with 2BHK bookings
+    proj = DB.bookings.find_one({"status": "Active", "flat_id": {"$in": two}})[
+        "project_id"
+    ]  # a project with 2BHK bookings
     d = _run(admin_headers, preset="project", filters={"flat_types": ["2BHK"], "projects": [proj]})
     assert "2BHK flats" in d["scope"]
     rows = d["sections"]["customers"]["regular"] + d["sections"]["customers"]["family"]
