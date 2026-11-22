@@ -1023,6 +1023,7 @@ def _held_setup(seconds):
     def setup(w):
         c = _flat_setup(w)
         w.api.post("/inventory/bulk", _hold_body(w, c["fid"], seconds))
+        c["until"] = time.time() + seconds
         return c
 
     return setup
@@ -1033,7 +1034,9 @@ def _release(w, c):
 
 
 def _expire(w, c):
-    time.sleep(5)  # the hold's own expiry time (set 3 s ahead in setup) must pass, with margin under suite load
+    # the hold's own expiry must pass; it is set far enough ahead that another worker's sweep cannot release it
+    # before the "before" snapshot is read
+    time.sleep(max(0.0, c["until"] - time.time()) + 1)
     w.api.post("/inventory/holds/expire-sweep")
 
 
@@ -1359,7 +1362,7 @@ ACTIONS = {
     "change plan": (_plan_setup, _change_plan, PLAN_CHANGED),
     "hold": (_flat_setup, _hold, _held(1)),
     "release": (_held_setup(86400), _release, _held(-1, released=1)),
-    "hold expiry": (_held_setup(3), _expire, _held(-1, expired=1)),
+    "hold expiry": (_held_setup(20), _expire, _held(-1, expired=1)),
     "unsold flat price change": (_flat_setup, _price, PRICED),
     "lead → visit → booking": (_lead_setup, _lead_to_booking, LEAD_BOOKED),
     "master change (charge head GST %)": (_master_setup, _master_change, MASTER_CHANGED),
