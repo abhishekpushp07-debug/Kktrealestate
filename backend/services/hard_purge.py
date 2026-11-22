@@ -7,7 +7,7 @@ from db import db
 from services.counters import recompute_all
 from utils import ApiError, now_iso
 
-TEST_RE = re.compile(r"\bQA\b|(?i:\btest\b)|(?i:load test)|\bLT CLP\b|^QSH|S1ACC|S1 Acceptance|^Own-T[0-9A-F]{3}$")
+TEST_RE = re.compile(r"\bQA\b|(?i:\btest\b)|(?i:load test)|\bLT CLP\b|^QSH|S1ACC|S1 Acceptance|^Own-T[0-9A-F]{3,6}$")
 TEST_TOWERS = {"QA Tower S1", "Tower M2 (test)", "Tower QA 92712", "QA Tower", "Tower S (setup test)", "Tower Z (test)"}
 EXPLICIT = {"customers": {"CUST-2627-0085"}, "bookings": {"BK-2627-0030"}, "payments": {"KKT/2627/00590"}}
 EXTRA_PLANS = {"M2 Flexi"}

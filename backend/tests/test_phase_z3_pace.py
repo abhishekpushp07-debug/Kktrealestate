@@ -7,7 +7,7 @@ from datetime import date
 import pytest
 import requests
 
-from tests.flat_claims import claim_flat
+from tests.flat_claims import claim_or_own
 
 BASE = os.environ.get("REACT_APP_BACKEND_URL") or "http://127.0.0.1:8001"
 pytestmark = pytest.mark.skipif(not os.environ.get("KKT_TEST_EXTERNAL", "1"), reason="external")
@@ -54,7 +54,9 @@ def test_weekly_series_ties_out_and_cancel_removes_from_week():
     flats = requests.get(
         f"{BASE}/api/flats?project_id={pid}&status=Available&page_size=200", headers=A, timeout=30
     ).json()["items"]
-    flat = claim_flat(flats, lambda f: f.get("bookable") is not False and f["block_id"] in sold_blocks)
+    flat = claim_or_own(
+        f"{BASE}/api", A, flats, lambda f: f.get("bookable") is not False and f["block_id"] in sold_blocks
+    )
     before = sold_blocks[flat["block_id"]]["series"][-1]
     tag = uuid.uuid4().hex[:6]
     cid = requests.post(

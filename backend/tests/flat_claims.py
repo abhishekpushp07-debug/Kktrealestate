@@ -31,6 +31,14 @@ def claim_flat(flats, ok=lambda f: True) -> dict:
             fcntl.flock(fh, fcntl.LOCK_UN)
 
 
+def claim_or_own(api: str, headers: dict, flats, ok=lambda f: True) -> dict:
+    """claim_flat, or — when the shared costed pool is used up in this session — a flat in a fresh own tower."""
+    try:
+        return claim_flat(flats, ok)
+    except StopIteration:
+        return own_flats(api, headers, 1)[0]
+
+
 def _claim_all(ids: list[str]):
     with open(_CLAIMS, "a+") as fh:
         fcntl.flock(fh, fcntl.LOCK_EX)
