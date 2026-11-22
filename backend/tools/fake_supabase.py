@@ -21,6 +21,7 @@ UP_TOKENS: dict = {}
 VIEW_TOKENS: dict = {}
 TUS: dict = {}
 STATS = {"writes": 0, "bytes": 0}
+DELAY = {"s": float(os.environ.get("KKT_FAKE_SUPABASE_DELAY_MS") or 0) / 1000}  # POST /delay?ms=250 → cross-region RTT
 
 
 def _file(bucket: str, path: str) -> str:
@@ -58,6 +59,8 @@ class _H(BaseHTTPRequestHandler):
         return True
 
     def _parts(self):
+        if DELAY["s"] and self.headers.get("apikey"):  # server ⇄ Supabase only (browser ⇄ Supabase is near)
+            time.sleep(DELAY["s"])
         u = urlparse(self.path)
         return u.path[len("/storage/v1") :], parse_qs(u.query)
 
@@ -100,7 +103,9 @@ class _H(BaseHTTPRequestHandler):
             self.send_header("Content-Length", str(meta["size"]))
             self.end_headers()
             return None
-        return self._send(200, data, meta["ctype"])
+        dl = getattr(self, "_dl", None)
+        self._dl = None
+        return self._send(200, data, meta["ctype"], {"Content-Disposition": f'attachment; filename="{dl}"'} if dl else None)
 
     # ---- verbs ----
     def do_OPTIONS(self):
@@ -122,6 +127,7 @@ class _H(BaseHTTPRequestHandler):
             t = VIEW_TOKENS.get((q.get("token") or [""])[0])
             if not t or t[2] < time.time():
                 return self._send(400, {"statusCode": "400", "error": "InvalidJWT", "message": "jwt expired"})
+            self._dl = (q.get("download") or [None])[0]
             return self._read(t[0], t[1])
         if p.startswith("/object/public/"):
             b, _, path = p[len("/object/public/") :].partition("/")
@@ -156,6 +162,10 @@ class _H(BaseHTTPRequestHandler):
         return self._read(b, path, head_only=True)
 
     def do_POST(self):
+        if self.path.startswith("/delay"):
+            DELAY["s"] = float(parse_qs(urlparse(self.path).query).get("ms", ["0"])[0]) / 1000
+            self._body()
+            return self._send(200, {"delay_ms": DELAY["s"] * 1000})
         p, q = self._parts()
         if p in ("/bucket", "/bucket/"):
             if not self._admin():
@@ -174,6 +184,17 @@ class _H(BaseHTTPRequestHandler):
             tok = secrets.token_urlsafe(24)
             UP_TOKENS[tok] = (b, unquote(path), time.time() + 7200)
             return self._send(200, {"url": f"/object/upload/sign/{b}/{path}?token={tok}", "token": tok})
+        if p.startswith("/object/sign/") and "/" not in p[len("/object/sign/") :]:  # batch: {expiresIn, paths}
+            if not self._admin():
+                return None
+            d = json.loads(self._body() or b"{}")
+            b, out = p[len("/object/sign/") :], []
+            for path in d.get("paths", []):
+                tok = secrets.token_urlsafe(24)
+                VIEW_TOKENS[tok] = (b, path, time.time() + int(d.get("expiresIn") or 60))
+                ok = os.path.isfile(_file(b, path))
+                out.append({"path": path, "signedURL": f"/object/sign/{b}/{path}?token={tok}" if ok else None, "error": None if ok else "Either the object does not exist or you do not have access to it"})
+            return self._send(200, out)
         if p.startswith("/object/sign/"):
             if not self._admin():
                 return None
@@ -307,7 +328,6 @@ def ensure() -> str:
 def use_fake() -> str:
     os.environ["KKT_SUPABASE_URL"] = ensure()
     os.environ["KKT_SUPABASE_KEY"] = KEY
-    os.environ.setdefault("MEDIA_ENV", "preview")
     os.environ["KKT_STORAGE_GUARD"] = "1"
     return URL
 

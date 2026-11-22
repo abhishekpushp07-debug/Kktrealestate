@@ -79,16 +79,24 @@ def active() -> bool:
     return bool(url and key)
 
 
+_ready = {"buckets": False}
+
+
+def routing_on() -> bool:
+    """New uploads go to Supabase only once the keys exist AND this process has verified the three private buckets."""
+    return active() and _ready["buckets"]
+
+
 def is_real() -> bool:
     host = urlparse(_cfg()[0]).hostname or ""
     return host not in ("127.0.0.1", "localhost", "")
 
 
 def env_name() -> str:
-    v = (os.environ.get("MEDIA_ENV") or "").strip()
-    if v not in ("preview", "prod"):
-        raise Unavailable("MEDIA_ENV must be preview or prod")
-    return v
+    """Media folder from the deployment's own public URL (ERP_PUBLIC_URL has separate test / live values):
+    a preview.emergentagent.com or localhost host → preview, anything else → prod."""
+    host = (urlparse((os.environ.get("ERP_PUBLIC_URL") or "").strip()).hostname or "").lower()
+    return "preview" if not host or "preview.emergentagent.com" in host or host in ("localhost", "127.0.0.1") else "prod"
 
 
 def _guard(size: int):
@@ -141,14 +149,14 @@ def _aclient() -> httpx.AsyncClient:
     loop = asyncio.get_running_loop()
     c = _clients.get(id(loop))
     if c is None or c.is_closed:
-        c = _clients[id(loop)] = httpx.AsyncClient(limits=_LIMITS, http2=False)
+        c = _clients[id(loop)] = httpx.AsyncClient(limits=_LIMITS, http2=True)  # keep-alive, one TLS per connection
     return c
 
 
 def _sclient() -> httpx.Client:
     c = _clients.get("sync")
     if c is None or c.is_closed:
-        c = _clients["sync"] = httpx.Client(limits=_LIMITS)
+        c = _clients["sync"] = httpx.Client(limits=_LIMITS, http2=True)
     return c
 
 
@@ -233,6 +241,7 @@ async def ensure_buckets() -> list[dict]:
             await req("POST", "/bucket", json={"id": name, "name": name, **body})
         b = (await req("GET", f"/bucket/{name}")).json()
         out.append({"id": name, "public": bool(b.get("public")), "file_size_limit": b.get("file_size_limit")})
+    _ready["buckets"] = all(not b["public"] for b in out) and len(out) == len(buckets())
     return out
 
 
@@ -376,6 +385,30 @@ async def sign_view(bucket: str, path: str, ttl: int, download: str | None = Non
         _view_cache.clear()
     _view_cache[ck] = (u, now + ttl)
     return u
+
+
+def cached_view(bucket: str, path: str, ttl: int) -> bool:
+    hit = _view_cache.get((bucket, path, ttl, None))
+    return bool(hit and hit[1] - time.time() > max(10, ttl * 0.25))
+
+
+async def prewarm(keys: list[str], ttl: int) -> int:
+    """One signing call per bucket for a whole list (cross-region RTT ~250 ms: never one call per file)."""
+    by: dict[str, list[str]] = {}
+    for k in dict.fromkeys(keys):
+        b, p = split(k)
+        if not cached_view(b, p, ttl):
+            by.setdefault(b, []).append(p)
+    now, n = time.time(), 0
+    for b, paths in by.items():
+        for i in range(0, len(paths), 500):
+            got = (await req("POST", f"/object/sign/{b}", json={"expiresIn": ttl, "paths": paths[i : i + 500]})).json()
+            for g in got:
+                u = g.get("signedURL") or g.get("signedUrl")
+                if u and not g.get("error"):
+                    _view_cache[(b, g["path"], ttl, None)] = (_abs(u), now + ttl)
+                    n += 1
+    return n
 
 
 # ---- ledger (3S) --------------------------------------------------------------------------------------------------

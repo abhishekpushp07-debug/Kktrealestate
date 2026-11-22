@@ -170,6 +170,8 @@ async def upload_media(
                 await ensure_thumb(res["path"], data)
             except Exception:
                 logging.getLogger(__name__).debug("ignored non-fatal error", exc_info=True)
+    except ApiError:
+        raise  # 3SB: "Storage unavailable — try again" / refused type or size pass through as they are
     except Exception as e:
         logging.getLogger(__name__).debug("handled error", exc_info=True)
         raise ApiError(502, f"Object storage upload failed: {e}", "STORAGE_ERROR")

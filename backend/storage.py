@@ -239,7 +239,7 @@ def provider_for(path: str) -> str:
     if path.startswith(supa.PREFIX):
         return "supabase"
     p = path.split("/", 1)[1] if path.startswith(APP_NAME + "/") else path
-    return "supabase" if supa.active() and not p.startswith(STAY) else "emergent"
+    return "supabase" if supa.routing_on() and not p.startswith(STAY) else "emergent"
 
 
 async def put_object(path: str, data: bytes, content_type: str) -> dict:

@@ -93,6 +93,8 @@ async def upload(
     path = f"{APP_NAME}/{entity_type}/{entity_id}/{uuid.uuid4()}.{ALLOWED[mime]}"
     try:
         result = await put_object(path, data, mime)
+    except ApiError:
+        raise  # 3SB: "Storage unavailable — try again" / refused type or size pass through as they are
     except Exception as e:
         logging.getLogger(__name__).debug("handled error", exc_info=True)
         raise ApiError(502, f"Object storage upload failed: {e}", "STORAGE_ERROR")

@@ -85,8 +85,9 @@ def test_every_upload_is_in_the_ledger_and_identical_content_is_stored_once(admi
     keys = {f["storage_key"] for f in DB.files.find({"id": {"$in": [a["id"], b["id"]]}})}
     assert len(keys) == 1, keys
     rows = list(DB.storage_ledger.find({"sha256": a["sha256"], "purpose": {"$ne": "upload-part"}}))
-    assert len(rows) == 1 and rows[0]["purpose"] == "upload" and rows[0]["real"] is False
-    assert rows[0]["store"] == "test" and rows[0]["by"] not in (None, "system")
+    assert len(rows) == 1 and rows[0]["real"] is False  # 3SB: uploads now land in (fake) Supabase kkt-docs
+    assert rows[0]["provider"] == "supabase" and rows[0]["bucket"] == "kkt-docs" and rows[0]["purpose"] == "document"
+    assert rows[0]["store"] == "supabase-test" and rows[0]["by"] not in (None, "system")
     assert DB.storage_ledger.count_documents({"purpose": "upload-part"}) == 0  # R0: parts never reach object storage
 
 

@@ -96,7 +96,10 @@ async def after_confirm(fid: str) -> None:
         upd = {"hash_state": "verified", "media_verified_at": _now()}
         if f.get("is_image") and f["content_type"] in IMG:
             data, _ = await supa.get(bucket, path)
-            fit = await asyncio.to_thread(_fit, data, f["content_type"])
+            try:
+                fit = await asyncio.to_thread(_fit, data, f["content_type"])
+            except Exception:  # noqa: BLE001 — not decodable: kept as uploaded, variants below mark it failed
+                fit = None
             if fit:
                 data, mime = fit
                 nsha = hashlib.sha256(data).hexdigest()
@@ -275,11 +278,37 @@ async def nightly_loop():
         await asyncio.sleep(24 * 3600)
 
 
+_jobs: dict = {}
+
+
+def start_migration() -> bool:
+    t = _jobs.get("migrate")
+    if t and not t.done():
+        return False
+    _jobs["migrate"] = asyncio.create_task(migrate())
+    return True
+
+
+async def switch_on() -> dict:
+    """Keys present (start-up or by hand): create / verify the private buckets; only then do new uploads route to
+    Supabase; then start (or resume) the one-time migration in the background unless it already finished clean."""
+    if not supa.active():
+        return {"switched_on": False, "why": "keys not set"}
+    buckets = await supa.ensure_buckets()
+    if not supa.routing_on():
+        return {"switched_on": False, "why": "bucket check failed", "buckets": buckets}
+    rep = ((await db.settings.find_one({"key": "media_migration"}, {"_id": 0, "value": 1})) or {}).get("value") or {}
+    started = False
+    if not (rep.get("state") == "done" and not rep.get("missing")):
+        started = start_migration()
+    return {"switched_on": True, "buckets": buckets, "migration_started": started}
+
+
 # ---- System Health (REQ-523) --------------------------------------------------------------------------------------
 async def status() -> dict:
     if not supa.active():
-        return {"configured": False, "connected": False, "message": "Supabase keys not set — uploads stay on Emergent storage"}
-    out = {"configured": True, "real": supa.is_real(), "plan_bytes": supa.plan_bytes(), "env": os.environ.get("MEDIA_ENV")}
+        return {"configured": False, "connected": False, "message": "not connected — add keys to switch on", "media_folder": supa.env_name()}
+    out = {"configured": True, "routing": supa.routing_on(), "real": supa.is_real(), "plan_bytes": supa.plan_bytes(), "media_folder": supa.env_name()}
     try:
         out["ping_ms"] = await asyncio.wait_for(supa.ping(), 4)
         out["connected"] = True

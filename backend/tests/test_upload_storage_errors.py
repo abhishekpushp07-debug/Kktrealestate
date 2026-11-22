@@ -42,16 +42,24 @@ class _Parts:
         return None
 
 
+class _Ledger:
+    async def find_one(self, *a, **k):
+        return None
+
+
 class _Db:
     def __init__(self, up):
         self.uploads = _Col(up)
         self.upload_parts = _Parts()
+        self.storage_ledger = _Ledger()
 
 
 @pytest.fixture
 def client(monkeypatch):
     import server
 
+    monkeypatch.delenv("KKT_SUPABASE_URL", raising=False)  # this file: the Emergent path (Supabase keys not set)
+    monkeypatch.delenv("SUPABASE_URL", raising=False)
     monkeypatch.setattr(storage, "STORAGE_URL", "http://127.0.0.1:9")  # refused: storage unreachable
     monkeypatch.setitem(storage._state, "key", "k")
     monkeypatch.setattr(
@@ -83,3 +91,21 @@ def test_part_upload_needs_no_object_storage(client):
 def test_complete_with_storage_unreachable_is_502_storage_error(client):
     r = client({**UP, "received": {"1": {"size": len(BODY)}}}).post("/api/uploads/u1/complete")
     _is_storage_error(r, "upload")
+
+
+def test_complete_with_supabase_unreachable_is_503_storage_unavailable(client, monkeypatch):
+    """3SB REQ-524: Supabase down → "Storage unavailable — try again", quickly, nothing written elsewhere."""
+    import supa
+
+    c = client({**UP, "received": {"1": {"size": len(BODY)}}})
+    monkeypatch.setenv("KKT_SUPABASE_URL", "http://127.0.0.1:9")
+    monkeypatch.setenv("KKT_SUPABASE_KEY", "k")
+    monkeypatch.setitem(supa._ready, "buckets", True)  # switched on: buckets verified earlier
+    supa._clients.clear()
+    monkeypatch.setattr(supa, "time", SimpleNamespace(sleep=lambda s: None, time=time.time, perf_counter=time.perf_counter))
+    puts = []
+    monkeypatch.setattr(storage, "_put_stream", lambda *a, **k: puts.append(a))
+    t0 = time.perf_counter()
+    r = c.post("/api/uploads/u1/complete")
+    assert r.status_code == 503 and r.json()["detail"] == "Storage unavailable — try again", r.text
+    assert time.perf_counter() - t0 < 5 and not puts

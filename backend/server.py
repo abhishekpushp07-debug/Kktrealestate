@@ -314,9 +314,10 @@ async def _supabase_buckets():
     """3SB: the three private buckets exist with the policy limits as soon as the Supabase keys are set."""
     import supa
 
+    logger.info("[3SB] media folder: %s (from ERP_PUBLIC_URL) · supabase %s", supa.env_name(), "on" if supa.active() else "off")
     if supa.active():
         try:
-            logger.info("[3SB] supabase buckets: %s", await supa.ensure_buckets())
+            logger.info("[3SB] supabase switch-on: %s", await __import__("services.media", fromlist=["x"]).switch_on())
         except Exception:  # noqa: BLE001
             logger.exception("[3SB] supabase bucket setup failed")
 

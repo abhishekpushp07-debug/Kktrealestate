@@ -30,7 +30,7 @@ def _now() -> datetime:
 @router.get("/limits")
 async def limits(user: dict = Depends(get_current_user)):
     """REQ-521: what the upload control shows (per-file limit of the plan; KYC 10 MB)."""
-    if not supa.active():
+    if not supa.routing_on():
         return {"provider": "emergent", "max_bytes": F.MAX_SIZE, "kyc_max_bytes": kyc.KYC_MAX}
     b = supa.buckets()
     return {
@@ -45,7 +45,7 @@ async def limits(user: dict = Depends(get_current_user)):
 async def sign(body: dict, request: Request, user: dict = Depends(get_current_user)):
     """REQ-517: permission + type + size checked here, then a short-lived signed upload URL (TUS over 6 MB).
     Same content already stored for the company → linked again at once (REQ-520)."""
-    if not supa.active():
+    if not supa.routing_on():
         return {"mode": "server"}  # keys not set: the browser uses the server upload path
     size, ext, kind = F.check_init(body, user)
     mime = F.ALLOWED[ext]
@@ -107,12 +107,19 @@ async def confirm(upload_id: str, request: Request, user: dict = Depends(get_cur
     up = await db.media_uploads.find_one({"id": upload_id, "user_id": user["id"]}, {"_id": 0})
     if not up or up["state"] != "signed":
         raise ApiError(404, "Upload not found or already confirmed", "NOT_FOUND")
-    h = await supa.head(up["bucket"], up["path"])
-    if h is None:
+    h, first = await asyncio.gather(  # one round trip, not two (cross-region)
+        supa.head(up["bucket"], up["path"]),
+        supa.read_range(up["bucket"], up["path"], 0, 4095),
+        return_exceptions=True,
+    )
+    if h is None or isinstance(h, BaseException):
+        if isinstance(h, supa.Unavailable):
+            raise h
         raise ApiError(409, "The file has not arrived yet — resume the upload", "UPLOAD_INCOMPLETE")
+    if isinstance(first, BaseException):
+        raise first
     if h["size"] != up["size"]:
         await _reject(up, ApiError(422, f"Uploaded size {h['size']} ≠ declared {up['size']}", "VALIDATION_ERROR"))
-    first = await supa.read_range(up["bucket"], up["path"], 0, 4095)
     try:
         mime = F._verify(first, up["filename"], None)
     except ApiError as e:
@@ -169,7 +176,14 @@ async def buckets(request: Request, user: dict = Depends(require(ADMIN))):
     return {"buckets": out}
 
 
-_jobs: dict = {}
+@router.post("/switch-on")
+async def switch_on(request: Request, user: dict = Depends(require(ADMIN))):
+    """The start-up switch-on, by hand: verify buckets, then start / resume the one-time migration."""
+    out = await media.switch_on()
+    await write_audit(user, "media.switch_on", "settings", "supabase", after=out, ip=client_ip(request))
+    return out
+
+
 
 
 @router.post("/migrate", status_code=202)
@@ -177,10 +191,8 @@ async def migrate(request: Request, user: dict = Depends(require(ADMIN))):
     """REQ-522: one-time copy from Emergent storage (idempotent, resumable). Poll GET /media/migrate."""
     if not supa.active():
         raise ApiError(409, "Supabase is not connected yet", "SUPABASE_NOT_CONFIGURED")
-    t = _jobs.get("migrate")
-    if t and not t.done():
+    if not media.start_migration():
         raise ApiError(409, "Migration already running", "ALREADY_RUNNING")
-    _jobs["migrate"] = asyncio.create_task(media.migrate())
     await write_audit(user, "media.migrate", "settings", "supabase", after={"started": True}, ip=client_ip(request))
     return {"started": True}
 

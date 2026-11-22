@@ -15,7 +15,7 @@ export function SupabaseStorage({ s }) {
         data-testid="ops-supabase-storage"
         data-state={s.configured ? "down" : "off"}
       >
-        <Cloud className="h-3.5 w-3.5" /> Supabase storage: {s.message}
+        <Cloud className="h-3.5 w-3.5" /> Supabase storage: {s.message}{s.media_folder ? ` · Media folder: ${s.media_folder}` : ""}
       </p>
     );
   const ig = s.integrity;
@@ -33,6 +33,9 @@ export function SupabaseStorage({ s }) {
           </li>
         ))}
       </ul>
+      <p className="text-xs text-txt-muted" data-testid="ops-supabase-media-folder">
+        Media folder: {s.media_folder}
+      </p>
       {s.migration && (
         <p className="text-xs text-txt-muted" data-testid="ops-supabase-migration">
           Move from Emergent storage: {s.migration.state} · {s.migration.copied} copied and verified ·{" "}

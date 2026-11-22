@@ -489,6 +489,8 @@ async def add_photo(
     ext = PHOTO_EXT.get(mime, ext)
     try:
         res = await put_object(f"{APP_NAME}/project-photos/{project_id}/{pid}.{ext}", data, mime)
+    except ApiError:
+        raise  # 3SB: "Storage unavailable — try again" passes through
     except Exception as e:
         raise ApiError(502, f"Object storage upload failed: {e}", "STORAGE_ERROR")
     photos = _seed_photos(before) + [

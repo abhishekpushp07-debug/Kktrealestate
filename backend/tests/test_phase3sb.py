@@ -104,7 +104,23 @@ def test_suite_runs_on_fake_supabase_and_guard_refuses_real(monkeypatch):
     assert supa.tus_endpoint() == "https://abcd.storage.supabase.co/storage/v1/upload/resumable"
 
 
-def test_routing_by_kind():
+def test_media_folder_from_public_url(monkeypatch):
+    for url, want in (
+        ("https://flat-ledger-11.preview.emergentagent.com", "preview"),
+        ("http://localhost:3000", "preview"),
+        ("", "preview"),
+        ("https://erp.kkt.in", "prod"),
+        ("https://kkt-erp.emergent.host", "prod"),
+    ):
+        monkeypatch.setenv("ERP_PUBLIC_URL", url)
+        assert supa.env_name() == want, url
+    monkeypatch.setenv("MEDIA_ENV", "preview")  # never read: the live slot may carry a copied value
+    monkeypatch.setenv("ERP_PUBLIC_URL", "https://erp.kkt.in")
+    assert supa.env_name() == "prod"
+
+
+def test_routing_by_kind(monkeypatch):
+    monkeypatch.setitem(supa._ready, "buckets", True)
     assert supa.bucket_for("kyc_pan", "image/png") == "kkt-kyc"
     assert supa.bucket_for("site_photo", "image/jpeg") == "kkt-media"
     assert supa.bucket_for("agreement", "application/pdf") == "kkt-docs"
@@ -161,11 +177,10 @@ def test_picture_variants_thumb_and_display(A):
 
 def test_same_content_stored_once(A):
     data = _pdf(salt="same-3sb-" + uuid.uuid4().hex)
-    before = _stats()["writes"]
     _, c1 = _upload(A, "a.pdf", data, kind="agreement", entity_type="customer", entity_id="c1-3sb")
     s2, c2 = _upload(A, "b.pdf", data, kind="agreement", entity_type="customer", entity_id="c2-3sb")
     assert c1.status_code == 201 and c2.status_code == 201 and s2["mode"] == "done"
-    assert _stats()["writes"] == before + 1
+    assert DB.storage_ledger.count_documents({"provider": "supabase", "sha256": hashlib.sha256(data).hexdigest()}) == 1
     k = {DB.files.find_one({"id": c["id"]})["storage_key"] for c in (c1.json(), c2.json())}
     assert len(k) == 1
 
@@ -262,15 +277,20 @@ def test_migration_copies_verifies_and_switches(A):
     pid = str(uuid.uuid4())
     co = DB.companies.find_one({}, {"id": 1})["id"]
     DB.construction_photos.insert_one({"id": pid, "company_id": co, "storage_key": key, "mime": "image/jpeg", "created_at": "2026-05-04T10:00:00+00:00", "is_active": True})
-    r = requests.post(f"{BASE}/api/media/migrate", headers=A, timeout=30)
-    assert r.status_code == 202, r.text
-    end = time.time() + 120
-    while time.time() < end:
-        rep = requests.get(f"{BASE}/api/media/migrate", headers=A, timeout=30).json()
-        if rep.get("state") == "done":
+    for _ in range(2):  # the start-up switch-on may still be migrating: wait for it, then run once more
+        r = requests.post(f"{BASE}/api/media/migrate", headers=A, timeout=30)
+        assert r.status_code in (202, 409), r.text
+        end = time.time() + 120
+        while time.time() < end:
+            rep = requests.get(f"{BASE}/api/media/migrate", headers=A, timeout=30).json()
+            if rep.get("state") == "done" and r.status_code == 202:
+                break
+            if rep.get("state") == "done":
+                break
+            time.sleep(0.5)
+        if DB.construction_photos.find_one({"id": pid})["storage_key"].startswith("sb:"):
             break
-        time.sleep(0.5)
-    assert rep["state"] == "done" and rep["verified"] >= 1
+    assert rep["state"] == "done"
     d = DB.construction_photos.find_one({"id": pid})
     assert d["storage_key"].startswith("sb:kkt-media/preview/") and "/2026/05/" in d["storage_key"] and d["legacy_storage_key"] == key
     assert asyncio.run(supa.get(*supa.split(d["storage_key"])))[0] == data
@@ -283,5 +303,25 @@ def test_migration_copies_verifies_and_switches(A):
 
 def test_system_health_line(A):
     s = requests.get(f"{BASE}/api/admin/ops", headers=A, timeout=60).json()["supabase_storage"]
-    assert s["configured"] and s["connected"] and s["plan_bytes"] == 1024**3 and s["tone"] in ("ok", "amber", "red")
+    assert s["configured"] and s["connected"] and s["plan_bytes"] == 1024**3 and s["media_folder"] == "preview" and s["tone"] in ("ok", "amber", "red")
     assert {b["bucket"] for b in s["by_bucket"]} >= {"kkt-docs", "kkt-media"}
+
+
+def test_switch_on_verifies_buckets_then_migrates(A):
+    """The start-up path by hand: buckets verified → routing on → migration running or already finished clean."""
+    r = requests.post(f"{BASE}/api/media/switch-on", headers=A, timeout=60)
+    assert r.status_code == 200 and r.json()["switched_on"] is True, r.text
+    assert all(not b["public"] for b in r.json()["buckets"])
+    s = requests.get(f"{BASE}/api/admin/ops", headers=A, timeout=60).json()["supabase_storage"]
+    assert s["routing"] is True and s["migration"]["state"] in ("running", "done")
+
+
+def test_dormant_without_keys(monkeypatch):
+    """No keys → uploads stay on Emergent exactly as before; System Health says how to switch on."""
+    import storage
+
+    for k in ("KKT_SUPABASE_URL", "KKT_SUPABASE_KEY", "SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"):
+        monkeypatch.delenv(k, raising=False)
+    assert not supa.active() and not supa.routing_on()
+    assert storage.provider_for("kkt-erp/cms/a.png") == "emergent"
+    assert storage.provider_for("files/ab/x.pdf") == "emergent"
