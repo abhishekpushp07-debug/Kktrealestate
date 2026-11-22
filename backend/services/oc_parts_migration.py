@@ -10,7 +10,7 @@ from services import clock
 from services.definitions import days_to_pay, due_on, outstanding
 from utils import now_iso, write_audit
 
-REPORT = os.path.join(tempfile.gettempdir(), "kkt_migration_oc_parts.md")  # D2: no runtime writes under /app
+REPORT = os.path.join(tempfile.gettempdir(), "kkt_migration_oc_parts.md")
 
 
 async def _ledger_totals(ids: list[str]) -> dict:

@@ -66,7 +66,9 @@ async def book_meta(user: dict, title: str, preset: str | None, filters: dict, b
     """R1-V V6: cover carries the full company name, its logo (company settings) and the address line."""
     from services.pdf import company_for_pdf
 
-    co = await company_for_pdf(user["company_id"], {"_id": 0, "name": 1, "legal_name": 1, "address": 1, "logo_file_id": 1})
+    co = await company_for_pdf(
+        user["company_id"], {"_id": 0, "name": 1, "legal_name": 1, "address": 1, "logo_file_id": 1}
+    )
     a = co.get("address") or {}
     addr = ", ".join(str(a[k]) for k in ("line1", "line2", "city", "state", "pincode") if a.get(k))
     return {"title": title, "company": co.get("name", ""), "legal_name": co.get("legal_name") or co.get("name", ""),

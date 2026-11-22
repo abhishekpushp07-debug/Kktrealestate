@@ -181,7 +181,9 @@ def build(user_f: dict, ds: dict, keys: list[str], prev: dict | None = None) -> 
                 else {"Sold": "Booked", "Blocked": "Landowner / blocked"}.get(x["status"], x["status"])
             )
             st[s] += 1
-            grid[x["block_id"]].append({"flat": x["flat_number"], "status": s, "type": x.get("flat_type_code"), "floor": x.get("floor")})
+            grid[x["block_id"]].append(
+                {"flat": x["flat_number"], "status": s, "type": x.get("flat_type_code"), "floor": x.get("floor")}
+            )
         bhk = defaultdict(lambda: [0, 0])
         for x in ds["flats"]:
             k = (x.get("flat_type_code") or "—").split("-")[0]
@@ -218,7 +220,10 @@ def build(user_f: dict, ds: dict, keys: list[str], prev: dict | None = None) -> 
 
 def trend(months: list[dict]) -> dict:
     """R1-V: last 12 months, cumulative — the KPI sparklines (received, P5 mode, account incl. home loan)."""
-    run, out = {"P5 mode": 0, "Account": 0, "Home loan": 0}, {"received": [], "cash_received": [], "account_received": []}
+    run, out = (
+        {"P5 mode": 0, "Account": 0, "Home loan": 0},
+        {"received": [], "cash_received": [], "account_received": []},
+    )
     for m in months[-12:]:
         for n in run:
             run[n] += m.get(n) or 0

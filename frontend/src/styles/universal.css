@@ -644,3 +644,11 @@
     font-size: 1.2rem;
   }
 }
+@media (max-width: 767px) {
+  .u-tile {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 13.5px;
+  }
+}

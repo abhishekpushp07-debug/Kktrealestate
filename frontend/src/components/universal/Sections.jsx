@@ -521,7 +521,11 @@ export function Section({ k, x, label, f }) {
             id={k}
             label="Received from customers"
             value={short(x.lines.All.received)}
-            sub={`of ${short(x.lines.All.bills_raised)} billed · deal value ${short(x.lines.All.total_deal_value)} · balance due ${short(x.lines.All.total_due)}`}
+            sub={[
+              `of ${short(x.lines.All.bills_raised)} billed`,
+              `deal value ${short(x.lines.All.total_deal_value)}`,
+              `balance due ${short(x.lines.All.total_due)}`,
+            ].join(" · ")}
           />
           <Insights items={x.insights} id={k} />
           <Kpis kpis={x.kpis} f={f} trend={x.trend} />
