@@ -1,0 +1,112 @@
+"""V7: audited removal of tester residue — every customer whose name starts 'tscheck', with their bookings, payments,
+receipts, bills and documents, and the tester's saved report views (proj-* / tscheck-* / 'QA view …').
+- Only tscheck-named customers are touched; flats return to Available with their cost unchanged (owner projects kept).
+- Receipt numbers go into number_skips; invoice / P5 document numbers stay in their series marked void (the GST series
+  stays consecutive, nothing is renumbered) and are registered in number_skips too, all with reason 'tester residue'.
+Usage: python tools/purge_tester.py [--dry-run]"""
+
+import asyncio
+import json
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from dotenv import load_dotenv
+
+load_dotenv(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env"))
+
+from db import db
+from reports_universal import engine as E
+from reports_universal import views as V
+from services.counters import recompute_all
+from services.hard_purge import _rebuild_reads
+from utils import now_iso, write_audit
+
+REASON = "tester residue"
+NAME = {"$regex": "^tscheck"}
+VIEWS = {"$regex": r"^(proj-|tscheck|QA view)"}
+KEEP = {"audit_logs", "number_skips", "doc_numbers", "flats", "parking_slots", "counters", "bookings", "customers"}
+COST = {"_id": 0, "flat_number": 1, "status": 1, "price_paise": 1, "cost": 1, "cost_summary_paise": 1}
+
+
+async def snapshot(admin) -> dict:
+    ds = await E.dataset(admin, {})
+    b = V.build({}, ds, ["exec", "inventory"])
+    a = b["sections"]["exec"]["lines"]["All"]
+    don = {d["status"]: d["count"] for d in b["sections"]["inventory"]["donut"]}
+    t = E.totals(ds["rows"])
+    return {"deal": a["total_deal_value"], "agreement": t["total_agreement_value"], "p5": t["total_p5"],
+            "received": a["received"], "balance_due": a["total_due"], "bookings": a["units"],
+            "booked": don.get("Booked", 0) + don.get("Family", 0), "available": don.get("Available", 0)}  # fmt: skip
+
+
+async def skip(number, series, admin, cid) -> int:
+    if await db.number_skips.find_one({"number": number}):
+        return 0
+    row = {"number": number, "series": series, "reason": REASON, "recorded_at": now_iso(), "company_id": cid}
+    await db.number_skips.insert_one(dict(row))
+    await write_audit(admin, "numbering.skip_registered", "number_skip", number, after=row, company_id=cid)
+    return 1
+
+
+async def main(dry: bool) -> dict:
+    admin = await db.users.find_one({"email": "admin@kkt.in"}, {"_id": 0})
+    cid = admin["company_id"]
+    custs = await db.customers.find({"full_name": NAME, "company_id": cid}, {"_id": 0}).to_list(None)
+    cids = [c["id"] for c in custs]
+    books = await db.bookings.find({"customer_id": {"$in": cids}}, {"_id": 0}).to_list(None)
+    bids = [b["id"] for b in books]
+    pays = await db.payments.find({"booking_id": {"$in": bids}}, {"_id": 0, "id": 1, "receipt_number": 1}).to_list(None)
+    pids = [p["id"] for p in pays]
+    docs = await db.doc_numbers.find({"payment_id": {"$in": pids}}, {"_id": 0}).to_list(None)
+    fids = [b["flat_id"] for b in books]
+    before_flats = {f["flat_number"]: f async for f in db.flats.find({"id": {"$in": fids}}, {**COST, "id": 1})}
+    plan = {"customers": [c["customer_code"] for c in custs], "bookings": [b["booking_number"] for b in books],
+            "receipts": [p["receipt_number"] for p in pays], "documents": [d["number"] for d in docs],
+            "views": await db.report_views.count_documents({"name": VIEWS}), "flats": sorted(before_flats)}  # fmt: skip
+    if dry:
+        return plan
+    before = await snapshot(admin)
+    q = {"$or": [{"customer_id": {"$in": cids}}, {"booking_id": {"$in": bids}}, {"payment_id": {"$in": pids}}]}
+    counts = {}
+    for coll in sorted(await db.list_collection_names()):
+        if coll in KEEP or coll.startswith("system."):
+            continue
+        target = db.ledger_entries.raw(f"V7 {REASON}") if coll == "ledger_entries" else db[coll]
+        n = (await target.delete_many(q)).deleted_count
+        if n:
+            counts[coll] = n
+    counts["report_views"] = (await db.report_views.delete_many({"name": VIEWS})).deleted_count
+    counts["bookings"] = (await db.bookings.delete_many({"id": {"$in": bids}})).deleted_count
+    counts["customers"] = (await db.customers.delete_many({"id": {"$in": cids}})).deleted_count
+    await db.doc_numbers.update_many({"payment_id": {"$in": pids}},
+                                     {"$set": {"voided": True, "void_reason": REASON, "voided_at": now_iso()}})  # fmt: skip
+    await db.flats.update_many({"id": {"$in": fids}, "booking_id": {"$in": bids}},
+                               {"$set": {"status": "Available", "booking_id": None, "status_changed_at": now_iso()},
+                                "$inc": {"version": 1}})  # fmt: skip
+    await db.parking_slots.update_many(
+        {"booking_id": {"$in": bids}},
+        [{"$set": {"status": {"$cond": [{"$ifNull": ["$flat_id", False]}, "Attached", "Available"]},
+                   "booking_id": None, "customer_id": None}}],
+    )  # fmt: skip
+    n = 0
+    for kind, series in (("customers", "customer"), ("bookings", "booking"), ("receipts", "receipt")):
+        for num in plan[kind]:
+            n += await skip(num, series, admin, cid)
+    for d in docs:
+        n += await skip(d["number"], d["series"], admin, cid)
+    after_flats = {f["flat_number"]: f async for f in db.flats.find({"id": {"$in": fids}}, COST)}
+    cost_ok = all(before_flats[k]["cost"] == after_flats[k]["cost"] and before_flats[k].get("cost_summary_paise")
+                  == after_flats[k].get("cost_summary_paise") for k in before_flats)  # fmt: skip
+    await write_audit(admin, "admin.tester_residue_purged", "company", cid, before={"plan": plan, "totals": before},
+                      after={"counts": counts, "skips_registered": n}, company_id=cid)  # fmt: skip
+    await recompute_all()
+    await _rebuild_reads()
+    after = await snapshot(admin)
+    return {"plan": plan, "counts": counts, "skips_registered": n, "flats_available": all(
+        f["status"] == "Available" for f in after_flats.values()), "flat_cost_unchanged": cost_ok,
+        "totals_before": before, "totals_after": after}  # fmt: skip
+
+
+if __name__ == "__main__":
+    print(json.dumps(asyncio.run(main("--dry-run" in sys.argv)), indent=1, default=str))
