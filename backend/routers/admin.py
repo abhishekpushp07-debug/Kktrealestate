@@ -395,6 +395,7 @@ STORY_OWNED = frozenset({"cms_testimonials"})  # website content the story itsel
 ALWAYS_KEPT = frozenset(
     {"audit_logs", "audit_logs_archive", "login_events", "counters", "served_hosts", "job_runs", "backups"}
     | {"backup_files.files", "backup_files.chunks"}
+    | {"project_loans", "loan_disbursements", "loan_repayments", "loan_notices"}  # R0 REQ-481: kept by Start fresh
 )
 
 

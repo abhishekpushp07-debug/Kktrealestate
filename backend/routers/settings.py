@@ -41,6 +41,11 @@ class CompanyUpdate(StrictModel):
     legal_name: str | None = None
     address: Address | None = None
     gstin: str | None = None
+    pan: str | None = Field(default=None, pattern=r"^[A-Z]{5}[0-9]{4}[A-Z]$")
+    state: str | None = Field(default=None, max_length=60)
+    sac: str | None = Field(default=None, pattern=r"^\d{4,8}$")
+    invoice_number_format: str | None = Field(default=None, max_length=40, description="Tokens: {PREFIX} {FY} {SEQ}")
+    p5_receipt_number_format: str | None = Field(default=None, max_length=40, description="Tokens: {PREFIX} {FY} {SEQ}")
     rera_registration: str | None = None
     logo_url: str | None = None
     financial_year_start_month: int | None = Field(default=None, ge=1, le=12)

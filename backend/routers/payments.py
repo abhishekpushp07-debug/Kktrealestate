@@ -425,6 +425,9 @@ async def _post_payment(body: PaymentIn, request: Request, user: dict):
     if prior and prior["booking_id"] == booking["id"]:
         # 3G crash recovery: the first attempt stored the receipt but stopped before finishing (ledger, audit) —
         # the retry with the same key finishes it and answers with the original receipt, never a second one
+        from services import doc_series
+
+        await doc_series.allocate(prior, await db.companies.find_one({"id": user["company_id"]}, {"_id": 0}))
         await rebuild(booking["id"])
         if not await db.audit_logs.find_one({"action": "payment.post", "entity_id": prior["id"]}, {"_id": 1}):
             await write_audit(
@@ -541,6 +544,9 @@ async def _post_payment(body: PaymentIn, request: Request, user: dict):
             await _compensate(booking["id"], comp)
         raise
     p.pop("_id", None)
+    from services import doc_series
+
+    await doc_series.allocate(p, company)  # R0 REQ-483: invoice / P5 receipt number, gap-free per FY (own collection)
     await rebuild(booking["id"])
     await write_audit(
         user,

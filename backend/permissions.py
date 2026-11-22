@@ -60,6 +60,8 @@ REGISTRY = {
             "receipt": ("Receipts", ["print", "download"]),
             "ledger": ("Ledger", ["view", "export"]),
             "waiver": ("Waivers", ["view", "request", "approve", "cancel"]),
+            "family": ("Family (related-party customers)", ["view", "edit"]),
+            "project_loan": ("Project loans", ["view", "create", "edit"]),
         },
     ),
     "construction": (

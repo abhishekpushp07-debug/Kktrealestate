@@ -864,7 +864,9 @@ async def metrics(user: dict = Depends(require("admin.system_health.view"))):
 from routers import access as _access
 from routers import demand_register as _demand_register
 from routers import docgen as _docgen
+from routers import elite_docs as _elite_docs
 from routers import exports as _exports
+from routers import family as _family
 from routers import files as _files
 from routers import flat_cost as _flat_cost
 from routers import graph as _graph
@@ -875,6 +877,7 @@ from routers import load_test as _load_test
 from routers import messaging as _messaging
 from routers import ops as _ops
 from routers import pricing as _pricing
+from routers import project_loans as _project_loans
 from routers import project_statement as _project_statement
 from routers import propagation
 from routers import reports_i as _reports_i
@@ -951,6 +954,9 @@ for r in (
     _messaging.router,
     _trends.router,
     _load_test.router,
+    _family.router,
+    _project_loans.router,
+    _elite_docs.router,
 ):
     api_router.include_router(r)
 
