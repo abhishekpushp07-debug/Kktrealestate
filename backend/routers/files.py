@@ -52,7 +52,9 @@ SIGS_EXTRA = {
 }
 VARIANT_MIMES = ("image/jpeg", "image/png", "image/webp")
 VARIANTS = {"thumb": 320, "medium": 1024, "large": 2048}
-_SECRET = (os.environ.get("JWT_SECRET") or "files-dev").encode()
+_SECRET = os.environ["JWT_SECRET"].encode()  # fail closed: no built-in fallback secret
+if not _SECRET:
+    raise RuntimeError("JWT_SECRET is empty: signed file links cannot be issued")
 
 
 def _sign(fid: str, exp: int) -> str:

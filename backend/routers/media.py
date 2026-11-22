@@ -119,6 +119,18 @@ async def confirm(upload_id: str, request: Request, user: dict = Depends(get_cur
         raise
 
 
+RESTAMP_MAX = 50 * 1024 * 1024
+
+
+async def _restamp(up: dict, mime: str) -> None:
+    """The browser chose the Content-Type of the PUT; store the server-detected magic type instead, so an image can
+    never be served as text/html."""
+    if up["size"] > RESTAMP_MAX:
+        await _reject(up, ApiError(415, "Upload the file with its real content type", "FILE_SIGNATURE_MISMATCH"))
+    data, _ = await supa.get(up["bucket"], up["path"])
+    await supa.put(up["bucket"], up["path"], data, mime)
+
+
 async def _confirm(up: dict, request: Request, user: dict):
     upload_id = up["id"]
     h, first = await asyncio.gather(  # one round trip, not two (cross-region)
@@ -138,6 +150,8 @@ async def _confirm(up: dict, request: Request, user: dict):
         mime = F._verify(first, up["filename"], None)
     except ApiError as e:
         await _reject(up, e)
+    if (h["content_type"] or "").split(";")[0].strip().lower() != mime:  # hardening: the stored type is ours
+        await _restamp(up, mime)
     key = supa.key(up["bucket"], up["path"])
     fid = str(uuid.uuid4())
     doc = F.file_doc(up, fid, mime, up["size"], up["sha256"], key, user)
