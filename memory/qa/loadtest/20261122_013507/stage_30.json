@@ -1,0 +1,254 @@
+{
+ "vus": 30,
+ "duration_s": 67,
+ "requests": 1450,
+ "rps": 21.8,
+ "stopped": null,
+ "errors": {
+  "403": 1150,
+  "404": 90,
+  "journeys_cut_at_stage_end": 0
+ },
+ "assertions": {
+  "lead_created:FAIL": 1150,
+  "lead_created:ok": 45,
+  "lead_converted:ok": 45,
+  "booking_created:FAIL": 45,
+  "flat_dropped_from_pool": 45,
+  "integrity_ok_after_stage:ok": 1
+ },
+ "failed_assertions": [
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  },
+  {
+   "assertion": "lead_created",
+   "detail": "lead POST failed"
+  }
+ ],
+ "groups": {
+  "bookings": {
+   "n": 45,
+   "p50": 8.9,
+   "p95": 18.3,
+   "p99": 46.9
+  },
+  "customers": {
+   "n": 90,
+   "p50": 22.5,
+   "p95": 38.1,
+   "p99": 44.5
+  },
+  "leads": {
+   "n": 1240,
+   "p50": 8.9,
+   "p95": 114.9,
+   "p99": 1139.0
+  },
+  "login": {
+   "n": 30,
+   "p50": 216.2,
+   "p95": 221.6,
+   "p99": 225.5
+  },
+  "other": {
+   "n": 45,
+   "p50": 5.9,
+   "p95": 10.5,
+   "p99": 12.8
+  }
+ }
+}

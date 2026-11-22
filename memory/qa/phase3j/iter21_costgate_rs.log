@@ -1,0 +1,49 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 17%]
+........................................................................ [ 35%]
+................................................................ss...... [ 53%]
+........................................................................ [ 70%]
+.....................................................s.................. [ 88%]
+...........................................F..                           [100%]
+=================================== FAILURES ===================================
+_______________________ test_connection_matrix_all_green _______________________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_connection_matrix.py:15: in test_connection_matrix_all_green
+    cells = cm.run(
+tools/connection_matrix.py:1764: in run
+    try:
+         
+tools/connection_matrix.py:1718: in run_action
+    def run_action(api, w, name, setup, act, spec):
+            ^^^^^^^^^
+tools/connection_matrix.py:950: in _revise
+    body = {
+tools/connection_matrix.py:47: in post
+    return self.call("POST", path, body or {}, **params).json()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/connection_matrix.py:40: in call
+    assert r.status_code in ok, (method, path, r.status_code, r.text[:400])
+           ^^^^^^^^^^^^^^^^^^^
+E   AssertionError: ('POST', '/bookings/463df77d-d2b1-49b3-9053-4b498391146f/agreement-revisions', 422, '{"detail":"P5 mode + Account must add up to Total (before GST)","code":"SPLIT_MISMATCH","request_id":"f373070d53274ae0","error":{"code":"SPLIT_MISMATCH","message":"P5 mode + Account must add up to Total (before GST)","details":[],"request_id":"f373070d53274ae0"}}')
+=============================== warnings summary ===============================
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+tests/test_startup_s1_s3_idempotent.py:71
+tests/test_startup_s1_s3_idempotent.py:71
+  /app/backend/tests/test_startup_s1_s3_idempotent.py:71: PytestUnknownMarkWarning: Unknown pytest.mark.timeout - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.timeout(900)
+
+tests/test_phase_q.py: 10 warnings
+  /root/.venv/lib/python3.11/site-packages/pypdf/_page.py:1368: DeprecationWarning: Calling `PageObject.replace_contents()` for pages not assigned to a writer is deprecated and will be removed in pypdf 7.0.0. Attach the page to the writer first or use `PdfWriter(clone_from=...)` directly. The existing approach has proved being unreliable.
+    self.replace_contents(ContentStream(new_content_array, self.pdf))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_connection_matrix.py::test_connection_matrix_all_green - As...
+1 failed, 402 passed, 3 skipped, 14 warnings in 1204.55s (0:20:04)
+RSDONE 1

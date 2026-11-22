@@ -1,52 +1,52 @@
-# Report tie-outs · DB `test_database` · 2026-11-21
+# Report tie-outs · DB `test_database` · 2026-11-22
 
 | Tie-out | Report value | Raw value | Result | Note |
 |---|---|---|---|---|
-| collections FY total == Σ cleared receipts | `36911984900` | `36911984900` | **PASS** |  |
+| collections FY total == Σ cleared receipts | `37307808200` | `37307808200` | **PASS** |  |
 | cheques-in-hand count == Pending payments | `1` | `1` | **PASS** |  |
 | cheques-in-hand amount == Σ Pending | `4000000` | `4000000` | **PASS** |  |
-| cheque register rows == instrument payments | `145` | `145` | **PASS** | raw by status {'Bounced': 2, 'Cleared': 142, 'Pending': 1} |
+| cheque register rows == instrument payments | `134` | `134` | **PASS** | raw by status {'Bounced': 2, 'Cleared': 131, 'Pending': 1} |
 | inventory report by_status == flats | `{'Available': 102, 'Hold': 3, 'Booked': 79, 'Sold': 1, 'Blocked': 1}` | `{'Available': 102, 'Blocked': 1, 'Booked': 79, 'Hold': 3, 'Sold': 1}` | **PASS** |  |
 | home units/available tiles == flats | `(186, 102)` | `(186, 102)` | **PASS** |  |
 | legacy dashboard inventory == flats | `{'Available': 102, 'Hold': 3, 'Booked': 79, 'Sold': 1, 'Blocked': 1}` | `{'Available': 102, 'Blocked': 1, 'Booked': 79, 'Hold': 3, 'Sold': 1}` | **PASS** |  |
-| outstanding total == Σ booking summary dues | `4569826800` | `4569826800` | **PASS** |  |
-| home overdue tile == Σ bookings overdue (definitions.ageing_bands) | `2341361400` | `2341361400` | **PASS** |  |
-| report overdue == Σ bookings overdue | `2341361400` | `2341361400` | **PASS** |  |
-| dashboard overdue == report overdue | `2341361400` | `2341361400` | **PASS** |  |
+| outstanding total == Σ booking summary dues | `4741239000` | `4741239000` | **PASS** |  |
+| home overdue tile == Σ bookings overdue (definitions.ageing_bands) | `2522125200` | `2522125200` | **PASS** |  |
+| report overdue == Σ bookings overdue | `2522125200` | `2522125200` | **PASS** |  |
+| dashboard overdue == report overdue | `2522125200` | `2522125200` | **PASS** |  |
 | Outstanding by customer: one row per customer id | `80` | `80` | **PASS** |  |
-| Outstanding by customer Σ net balance == by booking Σ net balance | `4444750400` | `4444750400` | **PASS** |  |
-| Outstanding & Ageing band Not due == Σ bookings band Not due (definitions.ageing_bands) | `2228465400` | `2228465400` | **PASS** |  |
-| Outstanding & Ageing band 0-30 == Σ bookings band 0-30 (definitions.ageing_bands) | `587028700` | `587028700` | **PASS** |  |
-| Outstanding & Ageing band 31-60 == Σ bookings band 31-60 (definitions.ageing_bands) | `366814100` | `366814100` | **PASS** |  |
-| Outstanding & Ageing band 61-90 == Σ bookings band 61-90 (definitions.ageing_bands) | `307412600` | `307412600` | **PASS** |  |
-| Outstanding & Ageing band 90+ == Σ bookings band 90+ (definitions.ageing_bands) | `1080106000` | `1080106000` | **PASS** |  |
+| Outstanding by customer Σ net balance == by booking Σ net balance | `4620399800` | `4620399800` | **PASS** |  |
+| Outstanding & Ageing band Not due == Σ bookings band Not due (definitions.ageing_bands) | `2219113800` | `2219113800` | **PASS** |  |
+| Outstanding & Ageing band 0-30 == Σ bookings band 0-30 (definitions.ageing_bands) | `556309600` | `556309600` | **PASS** |  |
+| Outstanding & Ageing band 31-60 == Σ bookings band 31-60 (definitions.ageing_bands) | `358517200` | `358517200` | **PASS** |  |
+| Outstanding & Ageing band 61-90 == Σ bookings band 61-90 (definitions.ageing_bands) | `744506200` | `744506200` | **PASS** |  |
+| Outstanding & Ageing band 90+ == Σ bookings band 90+ (definitions.ageing_bands) | `862792200` | `862792200` | **PASS** |  |
 | booking card overdue days == definitions.overdue_days (every live booking) | `80` | `80` | **PASS** |  |
 | other-charge parts with bill_day <= due_on | `601` | `601` | **PASS** |  |
 | GST-with-stage part bill_day == the day of the instalment bill it was billed with | `599` | `599` | **PASS** |  |
 | other-charge part due_on == its bill's due, else bill_day + days-to-pay | `601` | `601` | **PASS** |  |
-| ageing bands sum == report total outstanding | `4569826800` | `4569826800` | **PASS** |  |
-| report bands == Σ booking bands | `{'Not due': 2228465400, '0-30': 587028700, '31-60': 366814100, '61-90'` | `{'Not due': 2228465400, '0-30': 587028700, '31-60': 366814100, '61-90'` | **PASS** |  |
-| home outstanding tile == Σ booking dues | `4569826800` | `4569826800` | **PASS** |  |
-| home outstanding tile == outstanding report due | `4569826800` | `4569826800` | **PASS** |  |
-| ONE NUMBER: Home outstanding == Outstanding report total | `4569826800` | `4569826800` | **PASS** |  |
-| ONE NUMBER: Outstanding report total == Σ booking.summary.outstanding_paise | `4569826800` | `4569826800` | **PASS** |  |
-| Home advance held == Σ booking.summary.advance_paise | `125076400` | `125076400` | **PASS** |  |
-| refunds API Paid total == Σ paid refunds | `65149200` | `65149200` | **PASS** |  |
-| cancellations report refund paid == Σ paid refunds | `65149200` | `65149200` | **PASS** |  |
-| ledger REFUND contra rows == Σ paid refunds (all buckets) | `65149200` | `65149200` | **PASS** |  |
+| ageing bands sum == report total outstanding | `4741239000` | `4741239000` | **PASS** |  |
+| report bands == Σ booking bands | `{'Not due': 2219113800, '0-30': 556309600, '31-60': 358517200, '61-90'` | `{'Not due': 2219113800, '0-30': 556309600, '31-60': 358517200, '61-90'` | **PASS** |  |
+| home outstanding tile == Σ booking dues | `4741239000` | `4741239000` | **PASS** |  |
+| home outstanding tile == outstanding report due | `4741239000` | `4741239000` | **PASS** |  |
+| ONE NUMBER: Home outstanding == Outstanding report total | `4741239000` | `4741239000` | **PASS** |  |
+| ONE NUMBER: Outstanding report total == Σ booking.summary.outstanding_paise | `4741239000` | `4741239000` | **PASS** |  |
+| Home advance held == Σ booking.summary.advance_paise | `120839200` | `120839200` | **PASS** |  |
+| refunds API Paid total == Σ paid refunds | `46541700` | `46541700` | **PASS** |  |
+| cancellations report refund paid == Σ paid refunds | `46541700` | `46541700` | **PASS** |  |
+| ledger REFUND contra rows == Σ paid refunds (all buckets) | `46541700` | `46541700` | **PASS** |  |
 | bounce charges on bookings == bounce-charge audit rows | `2` | `2` | **PASS** |  |
 | transferred bookings' flats point back to booking | `3` | `3` | **PASS** |  |
 | cancelled bookings carry no open demands | `0` | `0` | **PASS** |  |
-| demand-vs-collection (default: live bookings) + Cancelled bookings line == Σ non-void demands | `40948067400` | `40948067400` | **PASS** |  |
-| legacy dashboard collections.month == Σ cleared this month | `1647890400` | `1647890400` | **PASS** | month=2026-11 |
+| demand-vs-collection (default: live bookings) + Cancelled bookings line == Σ non-void demands | `41462765000` | `41462765000` | **PASS** |  |
+| legacy dashboard collections.month == Σ cleared this month | `1426656300` | `1426656300` | **PASS** | month=2026-11 |
 | cancellations rows == Cancelled bookings | `2` | `2` | **PASS** |  |
-| sales-leads total == leads | `123` | `123` | **PASS** |  |
+| sales-leads total == leads | `124` | `124` | **PASS** |  |
 | Σ cleared cash receipts == booking.summary.cash_paid (all active) | `0` | `0` | **PASS** | count of bookings that differ |
 | Σ Udhar − Σ Jama == outstanding − advance (every booking) | `0` | `0` | **PASS** | two-sided ledger law |
 | manual bills counted in Outstanding (order = plan % + Σ manual) | `0` | `0` | **PASS** | 0 with manual bills |
-| Σ customer-card Due == Σ live booking outstanding | `4569826800` | `4569826800` | **PASS** |  |
-| Σ customer-card Advance == Σ live booking advance | `125076400` | `125076400` | **PASS** |  |
-| Σ customer-card Overdue == ageing report overdue (definitions.ageing_for_bookings, incl. other charges) | `2341361400` | `2341361400` | **PASS** |  |
+| Σ customer-card Due == Σ live booking outstanding | `4741239000` | `4741239000` | **PASS** |  |
+| Σ customer-card Advance == Σ live booking advance | `120839200` | `120839200` | **PASS** |  |
+| Σ customer-card Overdue == ageing report overdue (definitions.ageing_for_bookings, incl. other charges) | `2522125200` | `2522125200` | **PASS** |  |
 | customer segments partition All (overdue + on track + all clear + advance-only + no booking) | `82` | `82` | **PASS** |  |
 | Advance chip == customers holding an advance (raw bookings) | `6` | `6` | **PASS** |  |
 | KYC pending chip == active customers not Verified (raw) | `2` | `2` | **PASS** |  |
@@ -54,60 +54,60 @@
 | GGV banner 'booked or sold' == tower chart == raw flats | `(12, 12)` | `(12, 12)` | **PASS** |  |
 | SGH banner 'booked or sold' == tower chart == raw flats | `(68, 68)` | `(68, 68)` | **PASS** |  |
 | YE banner 'booked or sold' == tower chart == raw flats | `(0, 0)` | `(0, 0)` | **PASS** |  |
-| Σ project-card Collected == Σ live booking Jama − waived | `36767571900` | `36767571900` | **PASS** |  |
-| Σ project-card Outstanding == Σ live booking outstanding | `4569826800` | `4569826800` | **PASS** |  |
+| Σ project-card Collected == Σ live booking Jama − waived | `37181895200` | `37181895200` | **PASS** |  |
+| Σ project-card Outstanding == Σ live booking outstanding | `4741239000` | `4741239000` | **PASS** |  |
 | booking-card Due == booking outstanding, one plan segment per instalment | `0` | `0` | **PASS** | 79 active bookings |
 | plan-timeline row states == booking-card plan segments | `0` | `0` | **PASS** | 25 bookings |
 | /bookings segment counts sum == list total | `82` | `82` | **PASS** |  |
 | /projects segment counts sum == list total | `3` | `3` | **PASS** |  |
-| Home month Cash·Account·Other == Σ allocation parts | `{'Cash': 984353200, 'Account': 654743200, 'Other': 8794000}` | `{'Cash': 984353200, 'Account': 654743200, 'Other': 8794000}` | **PASS** |  |
-| Home month total == Cash + Account + Other | `1647890400` | `1647890400` | **PASS** |  |
-| trends current month split == Σ allocation parts | `{'Cash': 984353200, 'Account': 654743200, 'Other': 8794000}` | `{'Cash': 984353200, 'Account': 654743200, 'Other': 8794000}` | **PASS** |  |
-| collections-v2 (this month, by bucket) == Σ allocation parts | `{'Cash': 984353200, 'Account': 654743200, 'Other': 8794000}` | `{'Cash': 984353200, 'Account': 654743200, 'Other': 8794000}` | **PASS** |  |
-| collections FY cash/account/other == Σ allocation parts | `{'Cash': 16015964800, 'Account': 20373232000, 'Other': 522788100}` | `{'Cash': 16015964800, 'Account': 20373232000, 'Other': 522788100}` | **PASS** |  |
-| carried: opening + billed in period − received − waived in period == closing | `4444750400` | `4444750400` | **PASS** |  |
-| bridge: received by payment date == Collections net received (receipt basis) | `20586746500` | `20586746500` | **PASS** |  |
-| bridge: by payment date − not live − dated in, cleared after + dated before, cleared in + refunds == carried received | `20741471500` | `20741471500` | **PASS** |  |
-| bridge from 2025-04-01: by clearance == carried received | `36767571900` | `36767571900` | **PASS** |  |
-| bridge from 2026-11-05: by clearance == carried received | `1468791600` | `1468791600` | **PASS** |  |
-| carried: closing == Outstanding report net balance (today) | `4444750400` | `4444750400` | **PASS** |  |
-| formula: Bills vs Collection cash + account billed == total billed | `40583640500` | `40583640500` | **PASS** |  |
-| bridge: Bills vs Collection (live) + other charges billed == Outstanding bill raised | `41216848300` | `41216848300` | **PASS** |  |
-| formula: Advances cash + account + other charges == total advance | `125076400` | `125076400` | **PASS** |  |
+| Home month Cash·Account·Other == Σ allocation parts | `{'Cash': 852277000, 'Account': 566518000, 'Other': 7861300}` | `{'Cash': 852277000, 'Account': 566518000, 'Other': 7861300}` | **PASS** |  |
+| Home month total == Cash + Account + Other | `1426656300` | `1426656300` | **PASS** |  |
+| trends current month split == Σ allocation parts | `{'Cash': 852277000, 'Account': 566518000, 'Other': 7861300}` | `{'Cash': 852277000, 'Account': 566518000, 'Other': 7861300}` | **PASS** |  |
+| collections-v2 (this month, by bucket) == Σ allocation parts | `{'Cash': 852277000, 'Account': 566518000, 'Other': 7861300}` | `{'Cash': 852277000, 'Account': 566518000, 'Other': 7861300}` | **PASS** |  |
+| collections FY cash/account/other == Σ allocation parts | `{'Cash': 16419444100, 'Account': 20377226400, 'Other': 511137700}` | `{'Cash': 16419444100, 'Account': 20377226400, 'Other': 511137700}` | **PASS** |  |
+| carried: opening + billed in period − received − waived in period == closing | `4620399800` | `4620399800` | **PASS** |  |
+| bridge: received by payment date == Collections net received (receipt basis) | `20560693500` | `20560693500` | **PASS** |  |
+| bridge: by payment date − not live − dated in, cleared after + dated before, cleared in + refunds == carried received | `20560693500` | `20560693500` | **PASS** |  |
+| bridge from 2025-04-01: by clearance == carried received | `37181895200` | `37181895200` | **PASS** |  |
+| bridge from 2026-11-06: by clearance == carried received | `1350643300` | `1350643300` | **PASS** |  |
+| carried: closing == Outstanding report net balance (today) | `4620399800` | `4620399800` | **PASS** |  |
+| formula: Bills vs Collection cash + account billed == total billed | `41178863000` | `41178863000` | **PASS** |  |
+| bridge: Bills vs Collection (live) + other charges billed == Outstanding bill raised | `41806821000` | `41806821000` | **PASS** |  |
+| formula: Advances cash + account + other charges == total advance | `120839200` | `120839200` | **PASS** |  |
 | credit notes: every amount and GST credit in whole rupees | `[]` | `[]` | **PASS** |  |
-| formula: Advances total == Outstanding report advance held | `125076400` | `125076400` | **PASS** |  |
-| formula: Cheques cleared + bounced + pending == register amount | `5375061800` | `5375061800` | **PASS** |  |
-| formula: Bank-wise sum of banks == total | `13715897500` | `13715897500` | **PASS** |  |
-| formula: Bank-wise cleared + reversed == received | `13715897500` | `13715897500` | **PASS** |  |
-| identity: Bank-wise + Cash == Collections (this FY) | `20741471500` | `20741471500` | **PASS** |  |
-| Home due ageing == Outstanding report ageing (per band) | `{'Not due': 2228465400, '0-30': 587028700, '31-60': 366814100, '61-90'` | `{'Not due': 2228465400, '0-30': 587028700, '31-60': 366814100, '61-90'` | **PASS** |  |
-| Home due ageing total == report Outstanding | `4569826800` | `4569826800` | **PASS** |  |
+| formula: Advances total == Outstanding report advance held | `120839200` | `120839200` | **PASS** |  |
+| formula: Cheques cleared + bounced + pending == register amount | `4700323400` | `4700323400` | **PASS** |  |
+| formula: Bank-wise sum of banks == total | `9914795600` | `9914795600` | **PASS** |  |
+| formula: Bank-wise cleared + reversed == received | `9914795600` | `9914795600` | **PASS** |  |
+| identity: Bank-wise + Cash == Collections (this FY) | `20560693500` | `20560693500` | **PASS** |  |
+| Home due ageing == Outstanding report ageing (per band) | `{'Not due': 2219113800, '0-30': 556309600, '31-60': 358517200, '61-90'` | `{'Not due': 2219113800, '0-30': 556309600, '31-60': 358517200, '61-90'` | **PASS** |  |
+| Home due ageing total == report Outstanding | `4741239000` | `4741239000` | **PASS** |  |
 | Home ageing (today) loads | `True` | `True` | **PASS** |  |
-| Home ageing (today) /reports/outstanding-v2 ageing[bucket=Not due].amount_paise | `2228465400` | `2228465400` | **PASS** | {} |
-| Home ageing (today) /reports/outstanding-v2 ageing[bucket=0-30].amount_paise | `587028700` | `587028700` | **PASS** | {} |
-| Home ageing (today) /reports/outstanding-v2 ageing[bucket=31-60].amount_paise | `366814100` | `366814100` | **PASS** | {} |
-| Home ageing (today) /reports/outstanding-v2 ageing[bucket=61-90].amount_paise | `307412600` | `307412600` | **PASS** | {} |
-| Home ageing (today) /reports/outstanding-v2 ageing[bucket=90+].amount_paise | `1080106000` | `1080106000` | **PASS** | {} |
-| Home ageing (today) /reports/outstanding-v2 totals.outstanding_paise | `4569826800` | `4569826800` | **PASS** | {} |
+| Home ageing (today) /reports/outstanding-v2 ageing[bucket=Not due].amount_paise | `2219113800` | `2219113800` | **PASS** | {} |
+| Home ageing (today) /reports/outstanding-v2 ageing[bucket=0-30].amount_paise | `556309600` | `556309600` | **PASS** | {} |
+| Home ageing (today) /reports/outstanding-v2 ageing[bucket=31-60].amount_paise | `358517200` | `358517200` | **PASS** | {} |
+| Home ageing (today) /reports/outstanding-v2 ageing[bucket=61-90].amount_paise | `744506200` | `744506200` | **PASS** | {} |
+| Home ageing (today) /reports/outstanding-v2 ageing[bucket=90+].amount_paise | `862792200` | `862792200` | **PASS** | {} |
+| Home ageing (today) /reports/outstanding-v2 totals.outstanding_paise | `4741239000` | `4741239000` | **PASS** | {} |
 | Home money_today (today) loads | `True` | `True` | **PASS** |  |
-| Home money_today (today) /reports/collections-v2 totals.cash_paise | `2238400` | `2238400` | **PASS** | {'from_date': '2026-11-21', 'to_date': '2026-11-21'} |
-| Home money_today (today) /reports/collections-v2 totals.account_paise | `0` | `0` | **PASS** | {'from_date': '2026-11-21', 'to_date': '2026-11-21'} |
-| Home money_today (today) /reports/collections-v2 totals.other_paise | `2052600` | `2052600` | **PASS** | {'from_date': '2026-11-21', 'to_date': '2026-11-21'} |
-| Home money_today (today) /reports/collections-v2 totals.total_paise | `4291000` | `4291000` | **PASS** | {'from_date': '2026-11-21', 'to_date': '2026-11-21'} |
+| Home money_today (today) /reports/collections-v2 totals.cash_paise | `2500000` | `2500000` | **PASS** | {'from_date': '2026-11-22', 'to_date': '2026-11-22'} |
+| Home money_today (today) /reports/collections-v2 totals.account_paise | `0` | `0` | **PASS** | {'from_date': '2026-11-22', 'to_date': '2026-11-22'} |
+| Home money_today (today) /reports/collections-v2 totals.other_paise | `1500000` | `1500000` | **PASS** | {'from_date': '2026-11-22', 'to_date': '2026-11-22'} |
+| Home money_today (today) /reports/collections-v2 totals.total_paise | `4000000` | `4000000` | **PASS** | {'from_date': '2026-11-22', 'to_date': '2026-11-22'} |
 | Home money_today (today) /payments/summary Pending.amount_paise | `4000000` | `4000000` | **PASS** | {'status': 'Pending'} |
 | Home due_vs_received (today) loads | `True` | `True` | **PASS** |  |
-| Home due_vs_received (today) /demands/register totals.total_paise | `0` | `0` | **PASS** | {'basis': 'due', 'date_from': '2026-11-21', 'date_to': '2026 |
-| Home due_vs_received (today) /reports/collections-v2 totals.total_paise | `4291000` | `4291000` | **PASS** | {'from_date': '2026-11-21', 'to_date': '2026-11-21'} |
+| Home due_vs_received (today) /demands/register totals.total_paise | `0` | `0` | **PASS** | {'basis': 'due', 'date_from': '2026-11-22', 'date_to': '2026 |
+| Home due_vs_received (today) /reports/collections-v2 totals.total_paise | `4000000` | `4000000` | **PASS** | {'from_date': '2026-11-22', 'to_date': '2026-11-22'} |
 | Home call_today (today) loads | `True` | `True` | **PASS** |  |
 | Home call_today (today) /leads total | `1` | `1` | **PASS** | {'due_today': True} |
-| Home call_today (today) /site-visits total | `1` | `1` | **PASS** | {'date_from': '2026-11-21', 'date_to': '2026-11-21', 'status |
+| Home call_today (today) /site-visits total | `1` | `1` | **PASS** | {'date_from': '2026-11-22', 'date_to': '2026-11-22', 'status |
 | Home inflow_30 (today) loads | `True` | `True` | **PASS** |  |
-| Home inflow_30 (today) /demands/register totals.balance_paise | `2071555600` | `2071555600` | **PASS** | {'basis': 'due', 'date_from': '2026-11-22', 'date_to': '2026 |
+| Home inflow_30 (today) /demands/register totals.balance_paise | `2085029000` | `2085029000` | **PASS** | {'basis': 'due', 'date_from': '2026-11-23', 'date_to': '2026 |
 | Home inflow_30 (today) /payments/summary Pending.amount_paise | `4000000` | `4000000` | **PASS** | {'status': 'Pending'} |
 | Home next_milestone (today) loads | `True` | `True` | **PASS** |  |
 | Home next_milestone (today) /blocks/5d2087ec-b20a-4abb-ae11-3a1bf447f158/stages/d60cd0cf-dcdc-4e09-a375-977838cbb1a4/preview total_paise | `0` | `0` | **PASS** | {} |
-| Home next_milestone (today) /blocks/cabe48b7-d5fe-40ed-ae75-0ab01d693877/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview total_paise | `1553374600` | `1553374600` | **PASS** | {} |
-| Home next_milestone (today) /blocks/21dca443-0913-4d8f-923f-c23959081b49/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview total_paise | `2930820100` | `2930820100` | **PASS** | {} |
+| Home next_milestone (today) /blocks/cabe48b7-d5fe-40ed-ae75-0ab01d693877/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview total_paise | `1571896900` | `1571896900` | **PASS** | {} |
+| Home next_milestone (today) /blocks/21dca443-0913-4d8f-923f-c23959081b49/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview total_paise | `2997290100` | `2997290100` | **PASS** | {} |
 | Home next_milestone (today) /blocks/0d220380-bdd3-4202-9769-7a5db753b75a/stages/892b47c6-35c7-42e2-bbca-5734bd291f76/preview total_paise | `0` | `0` | **PASS** | {} |
 | Home inventory (today) loads | `True` | `True` | **PASS** |  |
 | Home inventory (today) /flats total | `48` | `48` | **PASS** | {'block_id': '8c8d8d49-1575-45d7-86b0-70f09cc71917', 'status |
@@ -143,40 +143,40 @@
 | Home flat_status (today) loads | `True` | `True` | **PASS** |  |
 | Home construction (today) loads | `True` | `True` | **PASS** |  |
 | Home pipeline (today) loads | `True` | `True` | **PASS** |  |
-| Home pipeline (today) /leads total | `2` | `2` | **PASS** | {'created_from': '2026-11-21', 'created_to': '2026-11-21'} |
-| Home pipeline (today) /site-visits total | `0` | `0` | **PASS** | {'date_from': '2026-11-21', 'date_to': '2026-11-21', 'status |
-| Home pipeline (today) /bookings total | `2` | `2` | **PASS** | {'date_from': '2026-11-21', 'date_to': '2026-11-21', 'status |
-| Home pipeline (today) /leads total | `0` | `0` | **PASS** | {'created_from': '2026-11-21', 'created_to': '2026-11-21', ' |
+| Home pipeline (today) /leads total | `3` | `3` | **PASS** | {'created_from': '2026-11-22', 'created_to': '2026-11-22'} |
+| Home pipeline (today) /site-visits total | `0` | `0` | **PASS** | {'date_from': '2026-11-22', 'date_to': '2026-11-22', 'status |
+| Home pipeline (today) /bookings total | `2` | `2` | **PASS** | {'date_from': '2026-11-22', 'date_to': '2026-11-22', 'status |
+| Home pipeline (today) /leads total | `0` | `0` | **PASS** | {'created_from': '2026-11-22', 'created_to': '2026-11-22', ' |
 | Home attention (today) loads | `True` | `True` | **PASS** |  |
 | Home attention (today) /flats total | `1` | `1` | **PASS** | {'hold_expiring': True} |
 | Home attention (today) /payments/summary Bounced.count | `0` | `0` | **PASS** | {'status': 'Bounced', 'unreplaced': True} |
-| Home attention (today) /demands/register totals.count | `1` | `1` | **PASS** | {'stale_days': 30} |
+| Home attention (today) /demands/register totals.count | `3` | `3` | **PASS** | {'stale_days': 30} |
 | Home ageing (month) loads | `True` | `True` | **PASS** |  |
-| Home ageing (month) /reports/outstanding-v2 ageing[bucket=Not due].amount_paise | `2228465400` | `2228465400` | **PASS** | {} |
-| Home ageing (month) /reports/outstanding-v2 ageing[bucket=0-30].amount_paise | `587028700` | `587028700` | **PASS** | {} |
-| Home ageing (month) /reports/outstanding-v2 ageing[bucket=31-60].amount_paise | `366814100` | `366814100` | **PASS** | {} |
-| Home ageing (month) /reports/outstanding-v2 ageing[bucket=61-90].amount_paise | `307412600` | `307412600` | **PASS** | {} |
-| Home ageing (month) /reports/outstanding-v2 ageing[bucket=90+].amount_paise | `1080106000` | `1080106000` | **PASS** | {} |
-| Home ageing (month) /reports/outstanding-v2 totals.outstanding_paise | `4569826800` | `4569826800` | **PASS** | {} |
+| Home ageing (month) /reports/outstanding-v2 ageing[bucket=Not due].amount_paise | `2219113800` | `2219113800` | **PASS** | {} |
+| Home ageing (month) /reports/outstanding-v2 ageing[bucket=0-30].amount_paise | `556309600` | `556309600` | **PASS** | {} |
+| Home ageing (month) /reports/outstanding-v2 ageing[bucket=31-60].amount_paise | `358517200` | `358517200` | **PASS** | {} |
+| Home ageing (month) /reports/outstanding-v2 ageing[bucket=61-90].amount_paise | `744506200` | `744506200` | **PASS** | {} |
+| Home ageing (month) /reports/outstanding-v2 ageing[bucket=90+].amount_paise | `862792200` | `862792200` | **PASS** | {} |
+| Home ageing (month) /reports/outstanding-v2 totals.outstanding_paise | `4741239000` | `4741239000` | **PASS** | {} |
 | Home money_today (month) loads | `True` | `True` | **PASS** |  |
-| Home money_today (month) /reports/collections-v2 totals.cash_paise | `2238400` | `2238400` | **PASS** | {'from_date': '2026-11-21', 'to_date': '2026-11-21'} |
-| Home money_today (month) /reports/collections-v2 totals.account_paise | `0` | `0` | **PASS** | {'from_date': '2026-11-21', 'to_date': '2026-11-21'} |
-| Home money_today (month) /reports/collections-v2 totals.other_paise | `2052600` | `2052600` | **PASS** | {'from_date': '2026-11-21', 'to_date': '2026-11-21'} |
-| Home money_today (month) /reports/collections-v2 totals.total_paise | `4291000` | `4291000` | **PASS** | {'from_date': '2026-11-21', 'to_date': '2026-11-21'} |
+| Home money_today (month) /reports/collections-v2 totals.cash_paise | `2500000` | `2500000` | **PASS** | {'from_date': '2026-11-22', 'to_date': '2026-11-22'} |
+| Home money_today (month) /reports/collections-v2 totals.account_paise | `0` | `0` | **PASS** | {'from_date': '2026-11-22', 'to_date': '2026-11-22'} |
+| Home money_today (month) /reports/collections-v2 totals.other_paise | `1500000` | `1500000` | **PASS** | {'from_date': '2026-11-22', 'to_date': '2026-11-22'} |
+| Home money_today (month) /reports/collections-v2 totals.total_paise | `4000000` | `4000000` | **PASS** | {'from_date': '2026-11-22', 'to_date': '2026-11-22'} |
 | Home money_today (month) /payments/summary Pending.amount_paise | `4000000` | `4000000` | **PASS** | {'status': 'Pending'} |
 | Home due_vs_received (month) loads | `True` | `True` | **PASS** |  |
-| Home due_vs_received (month) /demands/register totals.total_paise | `3853745000` | `3853745000` | **PASS** | {'basis': 'due', 'date_from': '2026-11-01', 'date_to': '2026 |
-| Home due_vs_received (month) /reports/collections-v2 totals.total_paise | `1647890400` | `1647890400` | **PASS** | {'from_date': '2026-11-01', 'to_date': '2026-11-30'} |
+| Home due_vs_received (month) /demands/register totals.total_paise | `1894859000` | `1894859000` | **PASS** | {'basis': 'due', 'date_from': '2026-11-01', 'date_to': '2026 |
+| Home due_vs_received (month) /reports/collections-v2 totals.total_paise | `1426656300` | `1426656300` | **PASS** | {'from_date': '2026-11-01', 'to_date': '2026-11-30'} |
 | Home call_today (month) loads | `True` | `True` | **PASS** |  |
 | Home call_today (month) /leads total | `1` | `1` | **PASS** | {'due_today': True} |
-| Home call_today (month) /site-visits total | `1` | `1` | **PASS** | {'date_from': '2026-11-21', 'date_to': '2026-11-21', 'status |
+| Home call_today (month) /site-visits total | `1` | `1` | **PASS** | {'date_from': '2026-11-22', 'date_to': '2026-11-22', 'status |
 | Home inflow_30 (month) loads | `True` | `True` | **PASS** |  |
-| Home inflow_30 (month) /demands/register totals.balance_paise | `2071555600` | `2071555600` | **PASS** | {'basis': 'due', 'date_from': '2026-11-22', 'date_to': '2026 |
+| Home inflow_30 (month) /demands/register totals.balance_paise | `2085029000` | `2085029000` | **PASS** | {'basis': 'due', 'date_from': '2026-11-23', 'date_to': '2026 |
 | Home inflow_30 (month) /payments/summary Pending.amount_paise | `4000000` | `4000000` | **PASS** | {'status': 'Pending'} |
 | Home next_milestone (month) loads | `True` | `True` | **PASS** |  |
 | Home next_milestone (month) /blocks/5d2087ec-b20a-4abb-ae11-3a1bf447f158/stages/d60cd0cf-dcdc-4e09-a375-977838cbb1a4/preview total_paise | `0` | `0` | **PASS** | {} |
-| Home next_milestone (month) /blocks/cabe48b7-d5fe-40ed-ae75-0ab01d693877/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview total_paise | `1553374600` | `1553374600` | **PASS** | {} |
-| Home next_milestone (month) /blocks/21dca443-0913-4d8f-923f-c23959081b49/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview total_paise | `2930820100` | `2930820100` | **PASS** | {} |
+| Home next_milestone (month) /blocks/cabe48b7-d5fe-40ed-ae75-0ab01d693877/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview total_paise | `1571896900` | `1571896900` | **PASS** | {} |
+| Home next_milestone (month) /blocks/21dca443-0913-4d8f-923f-c23959081b49/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview total_paise | `2997290100` | `2997290100` | **PASS** | {} |
 | Home next_milestone (month) /blocks/0d220380-bdd3-4202-9769-7a5db753b75a/stages/892b47c6-35c7-42e2-bbca-5734bd291f76/preview total_paise | `0` | `0` | **PASS** | {} |
 | Home inventory (month) loads | `True` | `True` | **PASS** |  |
 | Home inventory (month) /flats total | `48` | `48` | **PASS** | {'block_id': '8c8d8d49-1575-45d7-86b0-70f09cc71917', 'status |
@@ -212,40 +212,40 @@
 | Home flat_status (month) loads | `True` | `True` | **PASS** |  |
 | Home construction (month) loads | `True` | `True` | **PASS** |  |
 | Home pipeline (month) loads | `True` | `True` | **PASS** |  |
-| Home pipeline (month) /leads total | `9` | `9` | **PASS** | {'created_from': '2026-11-01', 'created_to': '2026-11-30'} |
+| Home pipeline (month) /leads total | `10` | `10` | **PASS** | {'created_from': '2026-11-01', 'created_to': '2026-11-30'} |
 | Home pipeline (month) /site-visits total | `0` | `0` | **PASS** | {'date_from': '2026-11-01', 'date_to': '2026-11-30', 'status |
 | Home pipeline (month) /bookings total | `2` | `2` | **PASS** | {'date_from': '2026-11-01', 'date_to': '2026-11-30', 'status |
 | Home pipeline (month) /leads total | `1` | `1` | **PASS** | {'created_from': '2026-11-01', 'created_to': '2026-11-30', ' |
 | Home attention (month) loads | `True` | `True` | **PASS** |  |
 | Home attention (month) /flats total | `1` | `1` | **PASS** | {'hold_expiring': True} |
 | Home attention (month) /payments/summary Bounced.count | `0` | `0` | **PASS** | {'status': 'Bounced', 'unreplaced': True} |
-| Home attention (month) /demands/register totals.count | `1` | `1` | **PASS** | {'stale_days': 30} |
+| Home attention (month) /demands/register totals.count | `3` | `3` | **PASS** | {'stale_days': 30} |
 | Home ageing (fy) loads | `True` | `True` | **PASS** |  |
-| Home ageing (fy) /reports/outstanding-v2 ageing[bucket=Not due].amount_paise | `2228465400` | `2228465400` | **PASS** | {} |
-| Home ageing (fy) /reports/outstanding-v2 ageing[bucket=0-30].amount_paise | `587028700` | `587028700` | **PASS** | {} |
-| Home ageing (fy) /reports/outstanding-v2 ageing[bucket=31-60].amount_paise | `366814100` | `366814100` | **PASS** | {} |
-| Home ageing (fy) /reports/outstanding-v2 ageing[bucket=61-90].amount_paise | `307412600` | `307412600` | **PASS** | {} |
-| Home ageing (fy) /reports/outstanding-v2 ageing[bucket=90+].amount_paise | `1080106000` | `1080106000` | **PASS** | {} |
-| Home ageing (fy) /reports/outstanding-v2 totals.outstanding_paise | `4569826800` | `4569826800` | **PASS** | {} |
+| Home ageing (fy) /reports/outstanding-v2 ageing[bucket=Not due].amount_paise | `2219113800` | `2219113800` | **PASS** | {} |
+| Home ageing (fy) /reports/outstanding-v2 ageing[bucket=0-30].amount_paise | `556309600` | `556309600` | **PASS** | {} |
+| Home ageing (fy) /reports/outstanding-v2 ageing[bucket=31-60].amount_paise | `358517200` | `358517200` | **PASS** | {} |
+| Home ageing (fy) /reports/outstanding-v2 ageing[bucket=61-90].amount_paise | `744506200` | `744506200` | **PASS** | {} |
+| Home ageing (fy) /reports/outstanding-v2 ageing[bucket=90+].amount_paise | `862792200` | `862792200` | **PASS** | {} |
+| Home ageing (fy) /reports/outstanding-v2 totals.outstanding_paise | `4741239000` | `4741239000` | **PASS** | {} |
 | Home money_today (fy) loads | `True` | `True` | **PASS** |  |
-| Home money_today (fy) /reports/collections-v2 totals.cash_paise | `2238400` | `2238400` | **PASS** | {'from_date': '2026-11-21', 'to_date': '2026-11-21'} |
-| Home money_today (fy) /reports/collections-v2 totals.account_paise | `0` | `0` | **PASS** | {'from_date': '2026-11-21', 'to_date': '2026-11-21'} |
-| Home money_today (fy) /reports/collections-v2 totals.other_paise | `2052600` | `2052600` | **PASS** | {'from_date': '2026-11-21', 'to_date': '2026-11-21'} |
-| Home money_today (fy) /reports/collections-v2 totals.total_paise | `4291000` | `4291000` | **PASS** | {'from_date': '2026-11-21', 'to_date': '2026-11-21'} |
+| Home money_today (fy) /reports/collections-v2 totals.cash_paise | `2500000` | `2500000` | **PASS** | {'from_date': '2026-11-22', 'to_date': '2026-11-22'} |
+| Home money_today (fy) /reports/collections-v2 totals.account_paise | `0` | `0` | **PASS** | {'from_date': '2026-11-22', 'to_date': '2026-11-22'} |
+| Home money_today (fy) /reports/collections-v2 totals.other_paise | `1500000` | `1500000` | **PASS** | {'from_date': '2026-11-22', 'to_date': '2026-11-22'} |
+| Home money_today (fy) /reports/collections-v2 totals.total_paise | `4000000` | `4000000` | **PASS** | {'from_date': '2026-11-22', 'to_date': '2026-11-22'} |
 | Home money_today (fy) /payments/summary Pending.amount_paise | `4000000` | `4000000` | **PASS** | {'status': 'Pending'} |
 | Home due_vs_received (fy) loads | `True` | `True` | **PASS** |  |
-| Home due_vs_received (fy) /demands/register totals.total_paise | `23466188400` | `23466188400` | **PASS** | {'basis': 'due', 'date_from': '2026-04-01', 'date_to': '2027 |
-| Home due_vs_received (fy) /reports/collections-v2 totals.total_paise | `20741471500` | `20741471500` | **PASS** | {'from_date': '2026-04-01', 'to_date': '2027-03-31'} |
+| Home due_vs_received (fy) /demands/register totals.total_paise | `23452470000` | `23452470000` | **PASS** | {'basis': 'due', 'date_from': '2026-04-01', 'date_to': '2027 |
+| Home due_vs_received (fy) /reports/collections-v2 totals.total_paise | `20560693500` | `20560693500` | **PASS** | {'from_date': '2026-04-01', 'to_date': '2027-03-31'} |
 | Home call_today (fy) loads | `True` | `True` | **PASS** |  |
 | Home call_today (fy) /leads total | `1` | `1` | **PASS** | {'due_today': True} |
-| Home call_today (fy) /site-visits total | `1` | `1` | **PASS** | {'date_from': '2026-11-21', 'date_to': '2026-11-21', 'status |
+| Home call_today (fy) /site-visits total | `1` | `1` | **PASS** | {'date_from': '2026-11-22', 'date_to': '2026-11-22', 'status |
 | Home inflow_30 (fy) loads | `True` | `True` | **PASS** |  |
-| Home inflow_30 (fy) /demands/register totals.balance_paise | `2071555600` | `2071555600` | **PASS** | {'basis': 'due', 'date_from': '2026-11-22', 'date_to': '2026 |
+| Home inflow_30 (fy) /demands/register totals.balance_paise | `2085029000` | `2085029000` | **PASS** | {'basis': 'due', 'date_from': '2026-11-23', 'date_to': '2026 |
 | Home inflow_30 (fy) /payments/summary Pending.amount_paise | `4000000` | `4000000` | **PASS** | {'status': 'Pending'} |
 | Home next_milestone (fy) loads | `True` | `True` | **PASS** |  |
 | Home next_milestone (fy) /blocks/5d2087ec-b20a-4abb-ae11-3a1bf447f158/stages/d60cd0cf-dcdc-4e09-a375-977838cbb1a4/preview total_paise | `0` | `0` | **PASS** | {} |
-| Home next_milestone (fy) /blocks/cabe48b7-d5fe-40ed-ae75-0ab01d693877/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview total_paise | `1553374600` | `1553374600` | **PASS** | {} |
-| Home next_milestone (fy) /blocks/21dca443-0913-4d8f-923f-c23959081b49/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview total_paise | `2930820100` | `2930820100` | **PASS** | {} |
+| Home next_milestone (fy) /blocks/cabe48b7-d5fe-40ed-ae75-0ab01d693877/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview total_paise | `1571896900` | `1571896900` | **PASS** | {} |
+| Home next_milestone (fy) /blocks/21dca443-0913-4d8f-923f-c23959081b49/stages/ab5fb388-ca9f-46b0-b260-060d213c1b34/preview total_paise | `2997290100` | `2997290100` | **PASS** | {} |
 | Home next_milestone (fy) /blocks/0d220380-bdd3-4202-9769-7a5db753b75a/stages/892b47c6-35c7-42e2-bbca-5734bd291f76/preview total_paise | `0` | `0` | **PASS** | {} |
 | Home inventory (fy) loads | `True` | `True` | **PASS** |  |
 | Home inventory (fy) /flats total | `48` | `48` | **PASS** | {'block_id': '8c8d8d49-1575-45d7-86b0-70f09cc71917', 'status |
@@ -281,16 +281,16 @@
 | Home flat_status (fy) loads | `True` | `True` | **PASS** |  |
 | Home construction (fy) loads | `True` | `True` | **PASS** |  |
 | Home pipeline (fy) loads | `True` | `True` | **PASS** |  |
-| Home pipeline (fy) /leads total | `53` | `53` | **PASS** | {'created_from': '2026-04-01', 'created_to': '2027-03-31'} |
-| Home pipeline (fy) /site-visits total | `24` | `24` | **PASS** | {'date_from': '2026-04-01', 'date_to': '2027-03-31', 'status |
+| Home pipeline (fy) /leads total | `52` | `52` | **PASS** | {'created_from': '2026-04-01', 'created_to': '2027-03-31'} |
+| Home pipeline (fy) /site-visits total | `25` | `25` | **PASS** | {'date_from': '2026-04-01', 'date_to': '2027-03-31', 'status |
 | Home pipeline (fy) /bookings total | `26` | `26` | **PASS** | {'date_from': '2026-04-01', 'date_to': '2027-03-31', 'status |
 | Home pipeline (fy) /leads total | `5` | `5` | **PASS** | {'created_from': '2026-04-01', 'created_to': '2027-03-31', ' |
 | Home attention (fy) loads | `True` | `True` | **PASS** |  |
 | Home attention (fy) /flats total | `1` | `1` | **PASS** | {'hold_expiring': True} |
 | Home attention (fy) /payments/summary Bounced.count | `0` | `0` | **PASS** | {'status': 'Bounced', 'unreplaced': True} |
-| Home attention (fy) /demands/register totals.count | `1` | `1` | **PASS** | {'stale_days': 30} |
-| Home Overdue by age total == report Outstanding (ONE number) | `4569826800` | `4569826800` | **PASS** |  |
-| Home Money today == Σ today's allocation parts | `4291000` | `4291000` | **PASS** |  |
+| Home attention (fy) /demands/register totals.count | `3` | `3` | **PASS** | {'stale_days': 30} |
+| Home Overdue by age total == report Outstanding (ONE number) | `4741239000` | `4741239000` | **PASS** |  |
+| Home Money today == Σ today's allocation parts | `4000000` | `4000000` | **PASS** |  |
 | report [collections-v2] net Jama (receipt basis, all time) == Σ cleared receipts | `` | `` | **PASS** | tools/tieout_reports.py |
 | report [collections-v2] net Jama == Σ ledger Jama rows (receipts + reversals) | `` | `` | **PASS** | tools/tieout_reports.py |
 | report [collections-v2] FY total (cleared basis) == raw payments by cleared date | `` | `` | **PASS** | tools/tieout_reports.py |
@@ -485,10 +485,10 @@
 | report [lead-funnel] Lost (this FY) == existing Sales & leads funnel | `` | `` | **PASS** | tools/tieout_reports.py |
 | report [lead-funnel] Σ leads (this FY) == existing Sales & leads | `` | `` | **PASS** | tools/tieout_reports.py |
 | report [source-performance] Website leads / converted == existing Sales & leads | `` | `` | **PASS** | tools/tieout_reports.py |
-| report [source-performance] Broker leads / converted == existing Sales & leads | `` | `` | **PASS** | tools/tieout_reports.py |
+| report [source-performance] Brochure leads / converted == existing Sales & leads | `` | `` | **PASS** | tools/tieout_reports.py |
 | report [source-performance] Referral leads / converted == existing Sales & leads | `` | `` | **PASS** | tools/tieout_reports.py |
 | report [source-performance] Walk-in leads / converted == existing Sales & leads | `` | `` | **PASS** | tools/tieout_reports.py |
-| report [source-performance] Brochure leads / converted == existing Sales & leads | `` | `` | **PASS** | tools/tieout_reports.py |
+| report [source-performance] Broker leads / converted == existing Sales & leads | `` | `` | **PASS** | tools/tieout_reports.py |
 | report [source-performance] Campaign leads / converted == existing Sales & leads | `` | `` | **PASS** | tools/tieout_reports.py |
 | report [lead-register] leads == leads master (live) | `` | `` | **PASS** | tools/tieout_reports.py |
 | report [follow-ups] overdue == existing Sales & leads follow-ups overdue (all dates) | `` | `` | **PASS** | tools/tieout_reports.py |
@@ -518,3 +518,4 @@
 | 3J v2 law [ledger_total] holds on every new-model booking | `0` | `0` | **PASS** | 82 bookings |
 | 3J v2 law [p5_bucket] holds on every new-model booking | `0` | `0` | **PASS** | 82 bookings |
 | 3J v2 law [gst_line] holds on every new-model booking | `0` | `0` | **PASS** | 82 bookings |
+| 3J law: Σ P5-mode receipts allocated to Account / GST lines = 0 | `0` | `0` | **PASS** | paise |

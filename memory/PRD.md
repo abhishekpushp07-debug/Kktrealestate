@@ -888,6 +888,18 @@ See `/app/memory/prd_phase11c.md`. Tested: `/app/test_reports/iteration_13.json`
 
 
 
+## Phase 3S — File & media storage, safe and measured (2026-11-22, gates green)
+- REQ-464: a storage ledger records every write to Emergent File & media storage (path, bytes, purpose, sha256, who, real/test) at the two writers in `storage.py`. A scan test keeps other modules from bypassing it.
+- REQ-465/466: System Health shows "File storage used: X of 5 GB (Y %)" with a breakdown by purpose, amber at ≥ 70 % and red at ≥ 90 %. At ≥ 95 % backups and re-generated copies pause; KYC, document and photo uploads keep working.
+- REQ-467: tests and QA tools use a local fake storage server (`tools/fake_storage.py`) with a real-storage guard. The suite fails if the ledger shows any real write.
+- REQ-468: off-cluster backup copies run weekly in production and right after Start fresh; on preview only by hand. A copy identical to the last one (sha256) is skipped. System Health shows the last and next copy.
+- REQ-469/470: identical uploads are stored once; photos are resized to ≤ 2,560 px (JPEG q85 / WebP).
+- REQ-471: evidenced writes before 3S were 569 MB (backups 559 MB + photos 10.6 MB), seeded as the "before 3S" line. Unlogged focused 200 MB test runs aren't counted; the platform figure is the exact number.
+- Fixed on the way: the nightly demo refresh had been broken since 3J iteration 21 (the story seeder paid P5 money by UPI); the preview was rebuilt.
+- QA tools `story_s3`, `db_audit_drills`, `loadtest_journeys` and `demo_3e` now use the v2 price card.
+- Gates: affected files pass in both modes; full standalone suite 1,077 passed / 0 failed with 0 real storage writes; tieout 517/0; bundle served OK. Open: 1 of 80 load-test journeys at 10 VUs read an empty ledger right after paying (not reproduced).
+- Report: memory/qa/phase3s/report.md.
+
 ## Phase 3J — v2 money model, P5 mode wording, three totals (2026-11-21) — DONE on b89de99 (pending root's independent tester + deploy check)
 - v2 price model: total before GST = flat after discount + parking + maintenance + other costs, split into P5 mode (may be ₹0) and Account (> ₹0). Account GST is 1% up to ₹45 L, otherwise 5%, editable. Parking, maintenance and other-cost GST are opt-in. Old-model bookings stay read-only and are labelled "old model".
 - REQ-441: "P5 mode" everywhere a user reads (UI, backend text, PDFs, CSV/Excel, messages), guarded by `test_p5_wording.py` and `test_p5_rendered.py`.

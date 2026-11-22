@@ -1,0 +1,35 @@
+(trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "/root/.venv/lib/python3.11/site-packages/passlib/handlers/bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+index audit_logs.id skipped: An existing index has the same name as the requested index. When index names are not specified, they are auto generated 
+[startup] indexes ensured in 0.11s
+UoW mode: ordered-writes+compensation
+KKT backend serving after 0.12s (uow=ordered-writes+compensation); background startup tasks running
+Object storage initialized
+{"request_id": "bc611a542f7a49c6", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 2.5, "user_id": null}
+{"request_id": "57e19d5189d14447", "method": "POST", "path": "/api/auth/login", "status": 200, "duration_ms": 643.8, "user_id": null, "slow": true}
+{"request_id": "26a24d9debd34886", "method": "POST", "path": "/api/admin/hard-purge", "status": 200, "duration_ms": 70.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+[startup] system_roles ok in 1.13s
+[startup] owner_bootstrap ok in 0.00s
+[startup] seed_phase7 ok in 0.00s
+{"request_id": "8710b67083d14dae", "method": "POST", "path": "/api/auth/login", "status": 200, "duration_ms": 289.6, "user_id": null}
+{"request_id": "7ee27f06bb09488b", "method": "GET", "path": "/api/projects", "status": 200, "duration_ms": 21.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c432416e41e1466d", "method": "GET", "path": "/api/flat-cost", "status": 200, "duration_ms": 12.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "51c04abaf5004670", "method": "GET", "path": "/api/customers", "status": 200, "duration_ms": 45.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "25f0c4624d5d4cdc", "method": "POST", "path": "/api/bookings", "status": 409, "duration_ms": 16.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f2efa4fa82184b43", "method": "POST", "path": "/api/bookings", "status": 409, "duration_ms": 13.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "39d4e00477d0427f", "method": "GET", "path": "/api/flats/050fd11f-4826-468f-8bc2-b87941fa030a", "status": 200, "duration_ms": 12.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a4b5ad136b4a4464", "method": "GET", "path": "/api/projects", "status": 200, "duration_ms": 12.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "134a51465efc49e1", "method": "GET", "path": "/api/flat-cost", "status": 200, "duration_ms": 10.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "50f13f840a334237", "method": "GET", "path": "/api/customers", "status": 200, "duration_ms": 14.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "cf3ed668c17e4b10", "method": "POST", "path": "/api/flats/8462529f-ed4a-4e56-b4bb-729ca6fce860/hold", "status": 404, "duration_ms": 7.6, "user_id": null}
+{"request_id": "be2e933171bd4bd3", "method": "POST", "path": "/api/bookings", "status": 409, "duration_ms": 13.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "17e4986abf9547b7", "method": "GET", "path": "/api/bookings", "status": 200, "duration_ms": 119.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "bdc3a22465704f17", "method": "GET", "path": "/api/projects", "status": 200, "duration_ms": 11.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "306d2cba45d94384", "method": "GET", "path": "/api/flat-cost", "status": 200, "duration_ms": 9.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "abfc7719c47e41fb", "method": "GET", "path": "/api/flat-cost/050fd11f-4826-468f-8bc2-b87941fa030a", "status": 200, "duration_ms": 5.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+[phase7] integrity: ok=True bookings=79 counts={}
+[startup] integrity_report ok in 0.47s

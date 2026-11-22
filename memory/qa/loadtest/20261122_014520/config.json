@@ -1,0 +1,14 @@
+{
+ "ts": "20261122_014520",
+ "base": "http://127.0.0.1:8061",
+ "project": "LOADTEST-20261122_014520",
+ "project_id": "610efd0f-48a1-4b06-8d07-b2cf9903e86f",
+ "flats": 400,
+ "stages": [
+  10,
+  30
+ ],
+ "stage_min": 1.0,
+ "build": "fe7717c",
+ "generator": "preview pod (shared CPU)"
+}

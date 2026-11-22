@@ -1,0 +1,149 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 17%]
+...............................................................F........ [ 35%]
+...............................F.................................F....F. [ 53%]
+........................................F................FF......F...... [ 70%]
+............................................................s........... [ 88%]
+..............F......................F.FF.....                           [100%]
+=================================== FAILURES ===================================
+____________________________ test_transfer_effects _____________________________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/effects/test_events.py:263: in test_transfer_effects
+    r = post(
+tests/effects/test_events.py:39: in post
+    assert r.status_code in ok, (p, r.status_code, r.text[:400])
+E   AssertionError: ('/bookings/3d4aa94c-9b50-4222-be48-4911e62b8cab/transfer', 409, '{"detail":"Cost not set — set it in Masters → Flat c...ET","message":"Cost not set — set it in Masters → Flat cost & parking","details":[],"request_id":"5a9d0b863edf49f4"}}')
+E   assert 409 in (200, 201)
+E    +  where 409 = <Response [409]>.status_code
+________________ test_interrupted_cancel_is_completed_by_retry _________________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_phase3g_integrity.py:283: in test_interrupted_cancel_is_completed_by_retry
+    bk = _call(admin_headers, "POST", "/bookings", {"flat_id": f["id"], "customer_id": cust["id"], "booking_date": date.today().isoformat(),
+tests/test_phase3g_integrity.py:43: in _call
+    assert r.status_code in ok, (method, path, r.status_code, r.text[:300])
+E   AssertionError: ('POST', '/bookings', 422, '{"detail":"Account can\'t be ₹0 — the agreement needs a value","code":"ACCOUNT_ZERO","requ...T_ZERO","message":"Account can\'t be ₹0 — the agreement needs a value","details":[],"request_id":"c95eaad6c8784923"}}')
+E   assert 422 in (200, 201)
+E    +  where 422 = <Response [422]>.status_code
+____________ test_booking_with_breakdown_demands_gst_proportionally ____________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_phase_ps_pricing.py:305: in test_booking_with_breakdown_demands_gst_proportionally
+    assert (
+E   assert (5.0 == 5 and 125000.0 == 250000)
+_____ test_booking_accepts_own_attached_slot_and_cancel_restores_attached ______
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_phase_ps_pricing.py:408: in test_booking_accepts_own_attached_slot_and_cancel_restores_attached
+    assert any((c.get("source") or "").startswith("parking:") for c in b["pricing"]["charges"]) or not mine.get("price")
+E   AssertionError: assert (False or not 350000)
+E    +  where False = any(<generator object test_booking_accepts_own_attached_slot_and_cancel_restores_attached.<locals>.<genexpr> at 0xfd3add7f09e0>)
+E    +  and   350000 = <built-in method get of dict object at 0xfd3aac52a9c0>('price')
+E    +    where <built-in method get of dict object at 0xfd3aac52a9c0> = {'id': '227d82a0-0b0d-4a96-960a-3b6e43d9046e', 'company_id': '182de9cf-682c-4b2b-9ded-57c88e7d418f', 'created_at': '2026-11-16T00:27:12.855481+00:00', 'updated_at': '2026-11-16T00:27:12.855481+00:00', ...}.get
+___________ test_discount_snapshot_reason_rule_and_zero_money_effect ___________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_phase3e_entry.py:257: in test_discount_snapshot_reason_rule_and_zero_money_effect
+    r = api.call("POST", "/bookings", body, ok=(422,))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/connection_matrix.py:40: in call
+    assert r.status_code in ok, (method, path, r.status_code, r.text[:400])
+           ^^^^^^^^^^^^^^^^^^^
+E   AssertionError: ('POST', '/bookings', 201, '{"id":"496cb609-d11b-46c9-a4d0-d6da9930f48e","company_id":"182de9cf-682c-4b2b-9ded-57c88e7d418f","created_at":"2026-11-21T20:00:45.825040+00:00","updated_at":"2026-11-21T20:00:45.846786+00:00","created_by":"339d6c4e-ea55-4f63-b4cf-1b9578080796","is_active":true,"deleted_at":null,"version":1,"from_hold":false,"booking_number":"BK-2627-3247","project_id":"8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a","proje')
+______________________ test_owner_flow_udhar_jama_balance ______________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_phase_m_masters.py:205: in test_owner_flow_udhar_jama_balance
+    b = _book(ctx)
+        ^^^^^^^^^^
+tests/test_phase_m_masters.py:199: in _book
+    assert r.status_code == 201, r.text
+E   AssertionError: {"detail":"Set this flat's cost in Masters → Flat cost first","code":"COST_NOT_SET","request_id":"c316b16e0e324e35","error":{"code":"COST_NOT_SET","message":"Set this flat's cost in Masters → Flat cost first","details":[],"request_id":"c316b16e0e324e35"}}
+E   assert 409 == 201
+E    +  where 409 = <Response [409]>.status_code
+____________________ test_ledger_csv_has_two_sided_columns _____________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_phase_m_masters.py:302: in test_ledger_csv_has_two_sided_columns
+    f"{BASE}/bookings/{ctx['booking']['id']}/ledger", headers=ctx["admin"], params={"format": "csv"}, timeout=30
+                       ^^^^^^^^^^^^^^
+E   KeyError: 'booking'
+______ test_catch_up_gst_attributed_per_stage_and_undo_unwinds_only_last _______
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_phase_m_masters.py:336: in test_catch_up_gst_attributed_per_stage_and_undo_unwinds_only_last
+    b = _book(ctx)
+        ^^^^^^^^^^
+tests/test_phase_m_masters.py:199: in _book
+    assert r.status_code == 201, r.text
+E   AssertionError: {"detail":"Set this flat's cost in Masters → Flat cost first","code":"COST_NOT_SET","request_id":"84f8824d1be14f9a","error":{"code":"COST_NOT_SET","message":"Set this flat's cost in Masters → Flat cost first","details":[],"request_id":"84f8824d1be14f9a"}}
+E   assert 409 == 201
+E    +  where 409 = <Response [409]>.status_code
+_______________ test_price_card_tamper_and_zero_account_refused ________________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_phase3j_api.py:114: in test_price_card_tamper_and_zero_account_refused
+    assert r.status_code == 422 and r.json()["code"] == "PRICE_REQUIRED"
+E   assert (201 == 422)
+E    +  where 201 = <Response [201]>.status_code
+___________________ test_transfer_keeps_the_money_law[False] ___________________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_transfer_money_law.py:110: in test_transfer_keeps_the_money_law
+    call(
+tests/test_transfer_money_law.py:33: in call
+    assert r.status_code in (200, 201), (method, p, r.status_code, r.text[:400])
+E   AssertionError: ('POST', '/bookings/612a7386-3cd2-4a20-bff6-1b3f897054a7/transfer', 409, '{"detail":"Cost not set — set it in Masters ...ET","message":"Cost not set — set it in Masters → Flat cost & parking","details":[],"request_id":"fe729524bc544898"}}')
+E   assert 409 in (200, 201)
+E    +  where 409 = <Response [409]>.status_code
+___________________ test_transfer_keeps_the_money_law[True] ____________________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_transfer_money_law.py:110: in test_transfer_keeps_the_money_law
+    call(
+tests/test_transfer_money_law.py:33: in call
+    assert r.status_code in (200, 201), (method, p, r.status_code, r.text[:400])
+E   AssertionError: ('POST', '/bookings/f6d0c6ec-5870-4b48-a582-09a0a05a5411/transfer', 409, '{"detail":"Cost not set — set it in Masters ...ET","message":"Cost not set — set it in Masters → Flat cost & parking","details":[],"request_id":"d7e529e5f14947e8"}}')
+E   assert 409 in (200, 201)
+E    +  where 409 = <Response [409]>.status_code
+_______________________ test_connection_matrix_all_green _______________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_connection_matrix.py:15: in test_connection_matrix_all_green
+    cells = cm.run(
+tools/connection_matrix.py:1764: in run
+    cells += run_action(api, w, name, setup, act, spec)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/connection_matrix.py:1718: in run_action
+    act(w, c)
+tools/connection_matrix.py:919: in _transfer
+    w.api.post(f"/bookings/{c['bid']}/transfer", body | {"version": w.version(c)})
+tools/connection_matrix.py:47: in post
+    return self.call("POST", path, body or {}, **params).json()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/connection_matrix.py:40: in call
+    assert r.status_code in ok, (method, path, r.status_code, r.text[:400])
+           ^^^^^^^^^^^^^^^^^^^
+E   AssertionError: ('POST', '/bookings/a1c17e16-9fc5-4e81-9d5f-ebb6b9a96502/transfer', 409, '{"detail":"Cost not set — set it in Masters → Flat cost & parking","code":"COST_NOT_SET","request_id":"58514c352b6d4895","error":{"code":"COST_NOT_SET","message":"Cost not set — set it in Masters → Flat cost & parking","details":[],"request_id":"58514c352b6d4895"}}')
+=============================== warnings summary ===============================
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+tests/test_startup_s1_s3_idempotent.py:71
+tests/test_startup_s1_s3_idempotent.py:71
+  /app/backend/tests/test_startup_s1_s3_idempotent.py:71: PytestUnknownMarkWarning: Unknown pytest.mark.timeout - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.timeout(900)
+
+tests/test_phase_q.py: 10 warnings
+  /root/.venv/lib/python3.11/site-packages/pypdf/_page.py:1368: DeprecationWarning: Calling `PageObject.replace_contents()` for pages not assigned to a writer is deprecated and will be removed in pypdf 7.0.0. Attach the page to the writer first or use `PdfWriter(clone_from=...)` directly. The existing approach has proved being unreliable.
+    self.replace_contents(ContentStream(new_content_array, self.pdf))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/effects/test_events.py::test_transfer_effects - AssertionError: ...
+FAILED tests/test_phase3g_integrity.py::test_interrupted_cancel_is_completed_by_retry
+FAILED tests/test_phase_ps_pricing.py::test_booking_with_breakdown_demands_gst_proportionally
+FAILED tests/test_phase_ps_pricing.py::test_booking_accepts_own_attached_slot_and_cancel_restores_attached
+FAILED tests/test_phase3e_entry.py::test_discount_snapshot_reason_rule_and_zero_money_effect
+FAILED tests/test_phase_m_masters.py::test_owner_flow_udhar_jama_balance - As...
+FAILED tests/test_phase_m_masters.py::test_ledger_csv_has_two_sided_columns
+FAILED tests/test_phase_m_masters.py::test_catch_up_gst_attributed_per_stage_and_undo_unwinds_only_last
+FAILED tests/test_phase3j_api.py::test_price_card_tamper_and_zero_account_refused
+FAILED tests/test_transfer_money_law.py::test_transfer_keeps_the_money_law[False]
+FAILED tests/test_transfer_money_law.py::test_transfer_keeps_the_money_law[True]
+FAILED tests/test_connection_matrix.py::test_connection_matrix_all_green - As...
+12 failed, 393 passed, 1 skipped, 14 warnings in 678.48s (0:11:18)
+SADONE 1

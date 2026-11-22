@@ -1,0 +1,57 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 17%]
+........................................................................ [ 35%]
+................................................................ss..s... [ 53%]
+F....................................................................... [ 70%]
+............................................................s........... [ 88%]
+........................................F.....                           [100%]
+=================================== FAILURES ===================================
+________________ test_one_parking_slot_cannot_be_allotted_twice ________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_phase_ps_pricing.py:527: in test_one_parking_slot_cannot_be_allotted_twice
+    f2 = claim_flat(flats, lambda f: f["project_id"] == f1["project_id"])
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/flat_claims.py:21: in claim_flat
+    flat = next(
+E   StopIteration
+_______________________ test_connection_matrix_all_green _______________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_connection_matrix.py:15: in test_connection_matrix_all_green
+    cells = cm.run(
+tools/connection_matrix.py:1764: in run
+    cells += run_action(api, w, name, setup, act, spec)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/connection_matrix.py:1718: in run_action
+    act(w, c)
+tools/connection_matrix.py:950: in _revise
+    w.api.post(f"/bookings/{c['bid']}/agreement-revisions", body)
+tools/connection_matrix.py:47: in post
+    return self.call("POST", path, body or {}, **params).json()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/connection_matrix.py:40: in call
+    assert r.status_code in ok, (method, path, r.status_code, r.text[:400])
+           ^^^^^^^^^^^^^^^^^^^
+E   AssertionError: ('POST', '/bookings/56e5a120-b5c8-438e-845e-83f44f476339/agreement-revisions', 422, '{"detail":"P5 mode + Account must add up to Total (before GST)","code":"SPLIT_MISMATCH","request_id":"b8b5c24aeba84329","error":{"code":"SPLIT_MISMATCH","message":"P5 mode + Account must add up to Total (before GST)","details":[],"request_id":"b8b5c24aeba84329"}}')
+=============================== warnings summary ===============================
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+tests/test_startup_s1_s3_idempotent.py:71
+tests/test_startup_s1_s3_idempotent.py:71
+  /app/backend/tests/test_startup_s1_s3_idempotent.py:71: PytestUnknownMarkWarning: Unknown pytest.mark.timeout - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.timeout(900)
+
+tests/test_phase_q.py: 10 warnings
+  /root/.venv/lib/python3.11/site-packages/pypdf/_page.py:1368: DeprecationWarning: Calling `PageObject.replace_contents()` for pages not assigned to a writer is deprecated and will be removed in pypdf 7.0.0. Attach the page to the writer first or use `PdfWriter(clone_from=...)` directly. The existing approach has proved being unreliable.
+    self.replace_contents(ContentStream(new_content_array, self.pdf))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_phase_ps_pricing.py::test_one_parking_slot_cannot_be_allotted_twice
+FAILED tests/test_connection_matrix.py::test_connection_matrix_all_green - As...
+2 failed, 400 passed, 4 skipped, 14 warnings in 646.74s (0:10:46)
+SADONE 1
