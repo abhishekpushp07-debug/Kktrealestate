@@ -474,6 +474,7 @@ async def _outstanding_v2(request, project_id, block_id, group_by, format, user)
             "promise_to_pay": 1,
         },
     ).to_list(None)
+    bks.sort(key=lambda b: b["booking_number"])  # deterministic rows and "first booking" label per customer
     bands = ["Not due", "0-30", "31-60", "61-90", "90+"]
     rows = []
     for b in bks:

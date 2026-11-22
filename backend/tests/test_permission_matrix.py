@@ -33,6 +33,7 @@ OPEN_EXACT = {
     "/api/files/{file_id}/download",
     "/api/files/variants/{name}",
     "/api/media/v/{file_id}/{name}",
+    "/api/photos/{photo_id}/img",
     "/api/docgen/shared/{token}",
 }  # signed-token download links (15 min)
 ALWAYS_SKIP = (

@@ -652,6 +652,9 @@
  "GET /api/permissions": [
   "<authenticated>"
  ],
+ "GET /api/photos/{photo_id}/img": [
+  "<public>"
+ ],
  "GET /api/portal/auth/me": [
   "<portal>"
  ],

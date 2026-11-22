@@ -16,6 +16,7 @@ PUBLIC_PREFIXES = (
     "/api/public",
     "/api/files/variants/",
     "/api/media/v/",
+    "/api/photos/",
     "/api/files/{file_id}/download",
     "/api/auth/login",
     "/api/auth/refresh",

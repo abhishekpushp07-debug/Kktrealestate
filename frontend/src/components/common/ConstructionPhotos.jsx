@@ -157,7 +157,7 @@ export function ConstructionPhotos({ blockId, milestones, projectId }) {
                   data-testid={`erp-photo-${p.id}`}
                 >
                   <img
-                    src={`${BK}${p.url}?size=thumb`}
+                    src={p.erp_url ? `${BK}${p.erp_url}&size=thumb` : `${BK}${p.url}?size=thumb`}
                     loading="lazy"
                     alt={p.caption}
                     className="aspect-square w-full object-cover"

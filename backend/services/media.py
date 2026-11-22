@@ -302,9 +302,11 @@ async def migrate(limit: int | None = None) -> dict:
             rep["verified"] += 1
             rep["bytes"] += len(data)
             done += 1
-        except Exception as e:  # noqa: BLE001 — listed; the record keeps reading its Emergent copy
-            log.warning("migration %s/%s failed: %s", c, rid, e)
-            rep["failed"].append({"collection": c, "id": rid, "why": str(e)[:160]})
+        except Exception as e:  # noqa: BLE001 — listed once per run; the record keeps reading its Emergent copy
+            gone = getattr(getattr(e, "response", None), "status_code", None) == 404
+            log.warning("migration %s/%s failed: %s", c, rid, "missing source" if gone else e)
+            rep["failed"].append({"collection": c, "id": rid, "why": "missing source" if gone else str(e)[:160]})
+            rep["missing_source"] = rep.get("missing_source", 0) + gone
         if done % 25 == 0:
             await db.settings.update_one({"key": "media_migration"}, {"$set": {"value": rep}})
     rep["missing"] = len(rep["failed"])

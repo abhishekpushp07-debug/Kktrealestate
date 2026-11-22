@@ -397,13 +397,61 @@ async def delete_notice(notice_id: str, request: Request, user: dict = Depends(r
 
 
 # ---------- Construction photos ----------
+PHOTO_LINK_TTL_S = 600
+
+
+def _photo_link(pid: str) -> str:
+    """In-app link for staff (works while the public website / portal are parked, and for hidden photos)."""
+    import time
+
+    from routers.files import _sign
+
+    exp = int(time.time()) + PHOTO_LINK_TTL_S
+    return f"/api/photos/{pid}/img?exp={exp}&sig={_sign(f'photo:{pid}', exp)}"
+
+
 @router.get("/blocks/{block_id}/photos")
 async def list_photos(block_id: str, user: dict = Depends(require("construction.photo.view"))):
-    return {
-        "items": await db.construction_photos.find({"block_id": block_id, "is_active": True}, {"_id": 0})
+    items = (
+        await db.construction_photos.find({"block_id": block_id, "is_active": True}, {"_id": 0, "storage_key": 0})
         .sort([("milestone_seq", 1), ("order", 1)])
         .to_list(500)
-    }
+    )
+    for p in items:
+        p["erp_url"] = _photo_link(p["id"])
+    return {"items": items}
+
+
+@router.get("/photos/{photo_id}/img")
+async def photo_img(photo_id: str, exp: int = 0, sig: str = "", size: str | None = None):
+    """Signed (10 min) staff view of a construction photo; a record whose file is gone answers a clean 404."""
+    import hmac
+    import time
+
+    import requests as rq
+    from fastapi.responses import Response
+
+    from routers.files import _sign
+    from services.thumbs import SIZES, get_variant
+
+    if not exp or exp < time.time() or not hmac.compare_digest(sig, _sign(f"photo:{photo_id}", exp)):
+        raise ApiError(403, "Link expired or invalid; request a fresh one", "FILE_LINK_INVALID")
+    m = await db.construction_photos.find_one(
+        {"id": photo_id, "is_active": True}, {"_id": 0, "storage_key": 1, "mime": 1}
+    )
+    if not m:
+        raise ApiError(404, "Not found", "NOT_FOUND")
+    try:
+        data, ctype = await get_variant(m["storage_key"], size if size in SIZES else None)
+    except rq.HTTPError as e:
+        if e.response is not None and e.response.status_code == 404:
+            raise ApiError(404, "Photo file is missing from storage", "PHOTO_SOURCE_MISSING") from e
+        raise
+    return Response(
+        data,
+        media_type=ctype if size in SIZES else (m.get("mime") or ctype),
+        headers={"Cache-Control": "private, max-age=600"},
+    )
 
 
 @router.post("/blocks/{block_id}/milestones/{seq}/photos", status_code=201)

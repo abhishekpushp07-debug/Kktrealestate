@@ -44144,6 +44144,83 @@
     ]
    }
   },
+  "/api/photos/{photo_id}/img": {
+   "get": {
+    "description": "Signed (10 min) staff view of a construction photo; a record whose file is gone answers a clean 404.",
+    "operationId": "photo_img_api_photos__photo_id__img_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "photo_id",
+      "required": true,
+      "schema": {
+       "title": "Photo Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "exp",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "title": "Exp",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "sig",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Sig",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "size",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Size"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Photo Img",
+    "tags": [
+     "support"
+    ]
+   }
+  },
   "/api/portal/auth/change-password": {
    "post": {
     "operationId": "change_password_api_portal_auth_change_password_post",
