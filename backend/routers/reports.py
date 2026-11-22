@@ -10,7 +10,7 @@ from pymongo import ReturnDocument
 
 from db import db
 from deps import ensure_project_access, report_scope_filter, require, require_any
-from services import clock, definitions
+from services import clock, definitions, follow_up
 from services import pdf as _pdf
 from services.budgets import REPORT_MS  # Phase K.8
 from services.money import present_money
@@ -1345,7 +1345,6 @@ async def sales_leads(
     funnel = [{"stage": s, "count": sum(1 for l in leads if l.get("status") == s)} for s in stages]
     src = {}
     resp = []
-    now = now_iso()
     overdue = 0
     for l in leads:
         e = src.setdefault(
@@ -1359,7 +1358,7 @@ async def sales_leads(
             resp.append(
                 (datetime.fromisoformat(first["at"]) - datetime.fromisoformat(l["created_at"])).total_seconds() / 3600
             )
-        if l.get("next_follow_up_at") and l["next_follow_up_at"] < now and l.get("status") not in ("Converted", "Lost"):
+        if l.get("status") not in follow_up.CLOSED and follow_up.state(l.get("next_follow_up_at")) == "Overdue":
             overdue += 1
     for e in src.values():
         e["conversion_pct"] = round(100 * e["converted"] / e["leads"], 1) if e["leads"] else 0

@@ -2395,6 +2395,7 @@ REGISTRY |= {
         default_sort=("next_follow_up", False),
         unit=("lead", "leads"),
         headline="n",
+        live_clock=True,  # R0: follow-up state moves with time, not data — never served from a result cache
         tieout="overdue = existing Sales & leads follow-ups overdue",
     ),
     "visit-register": _ld(
@@ -2623,6 +2624,7 @@ REGISTRY |= {
         default_sort=("open", True),
         unit=("person", "people"),
         headline="open",
+        live_clock=True,
         tieout="Σ open = open leads in Lead ageing; Σ overdue = Follow-ups overdue",
     ),
     "lead-ageing": _ld(

@@ -8,7 +8,7 @@ from pydantic import Field, field_validator
 from db import db
 from deps import require, require_any
 from models_out import LeadsOut, LeadsOutPage
-from services import clock
+from services import clock, follow_up
 from services.kyc import normalize_phone
 from services.numbering import generate_number
 from utils import (
@@ -109,9 +109,7 @@ async def list_leads(
             **({"$lte": clock.day_end_utc(created_to)} if created_to else {}),
         }
     if due_today:
-        end = clock.day_end_utc()
-        q["next_follow_up_at"] = {"$lte": end}
-        q["status"] = {"$nin": ["Converted", "Lost"]}
+        q |= follow_up.due_by_today_query()
     res = await paginate(
         db.leads,
         q,
@@ -121,8 +119,17 @@ async def list_leads(
     )
     from services.includes import expand
 
-    res["items"] = await expand(res["items"], params.include, "leads")
+    res["items"] = _with_state(await expand(res["items"], params.include, "leads"))
     return res
+
+
+def _with_state(items: list[dict]) -> list[dict]:
+    """R0: the lead page shows the same follow-up state as every report."""
+    for x in items:
+        x["follow_up_state"] = (
+            follow_up.state(x.get("next_follow_up_at")) if x.get("status") not in follow_up.CLOSED else None
+        )
+    return items
 
 
 BOARD_FIELDS = (
@@ -180,7 +187,13 @@ async def board(
         )
         return {
             "columns": [
-                {"stage": stage, "leads": items, "count": total, "page": page, "has_more": page * per_column < total}
+                {
+                    "stage": stage,
+                    "leads": _with_state(items),
+                    "count": total,
+                    "page": page,
+                    "has_more": page * per_column < total,
+                }
             ]
         }
     # one aggregation for the whole board: newest `per_column` per stage + per-stage totals (2 queries → 1)
@@ -203,7 +216,7 @@ async def board(
         "columns": [
             {
                 "stage": st,
-                "leads": by.get(st, {}).get("leads", []),
+                "leads": _with_state(by.get(st, {}).get("leads", [])),
                 "count": by.get(st, {}).get("count", 0),
                 "page": 1,
                 "has_more": by.get(st, {}).get("count", 0) > per_column,

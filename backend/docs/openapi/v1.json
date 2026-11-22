@@ -8133,6 +8133,9 @@
      "flat_type_id": {
       "title": "Flat Type Id"
      },
+     "follow_up_state": {
+      "title": "Follow Up State"
+     },
      "follow_ups": {
       "title": "Follow Ups"
      },

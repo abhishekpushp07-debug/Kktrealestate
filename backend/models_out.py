@@ -588,6 +588,7 @@ class LeadsOut(_Out):
     meta: Any = None
     name: Any = None
     next_follow_up_at: Any = None
+    follow_up_state: Any = None  # R0: services.follow_up
     notes: Any = None
     phone: Any = None
     plan: Any = None

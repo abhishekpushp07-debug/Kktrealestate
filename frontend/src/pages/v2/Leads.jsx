@@ -266,7 +266,7 @@ function LeadForm({ open, onOpenChange, onSaved, initial }) {
 }
 
 function LeadCard({ lead, onDragStart, onOpen, people }) {
-  const due = lead.next_follow_up_at && new Date(lead.next_follow_up_at) <= new Date();
+  const fu = lead.follow_up_state; // R0: one server definition (Overdue / Today / Upcoming)
   const rm = people.find((p) => p.value === lead.assigned_to)?.label;
   return (
     <div
@@ -299,7 +299,15 @@ function LeadCard({ lead, onDragStart, onOpen, people }) {
       <div className="mt-3 flex items-center justify-between text-[11px] text-txt-muted">
         <span>{rm ? `RM · ${rm.split(" ")[0]}` : lead.lead_number}</span>
         {lead.next_follow_up_at && (
-          <span className={cn("flex items-center gap-1", due && "font-semibold text-brick")}>
+          <span
+            className={cn(
+              "flex items-center gap-1",
+              fu === "Overdue" && "font-semibold text-brick",
+              fu === "Today" && "font-semibold text-amber2",
+            )}
+            title={fu ? `Follow-up ${fu.toLowerCase()}` : undefined}
+            data-testid={`lead-card-fu-${lead.id}`}
+          >
             <CalendarClock className="h-3 w-3" />
             {fmtDate(lead.next_follow_up_at)}
           </span>
@@ -739,7 +747,14 @@ export default function Leads() {
         {l.budget_max ? `≤ ${inrShort(l.budget_max)}` : "—"}
       </span>
       <StatusPill status={STAGE_STATUS[l.status] || l.status} />
-      <span className="w-28 text-right text-xs text-txt-secondary">
+      <span
+        className={cn(
+          "w-28 text-right text-xs text-txt-secondary",
+          l.follow_up_state === "Overdue" && "font-semibold text-brick",
+          l.follow_up_state === "Today" && "font-semibold text-amber2",
+        )}
+        data-testid={`lead-row-fu-${l.id}`}
+      >
         {l.next_follow_up_at ? fmtDate(l.next_follow_up_at) : "—"}
       </span>
     </li>

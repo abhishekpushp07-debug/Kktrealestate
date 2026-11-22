@@ -1228,6 +1228,23 @@ def _leads_f6(g, tie, db, cid):
         fu["fu"]["Overdue"],
         g("/reports/sales-leads", **wide)["follow_ups_overdue"],
     )
+    # R0 law: one follow-up definition everywhere — raw leads through services.follow_up == v3 == Home due count
+    from services import follow_up
+
+    raw = {"Overdue": 0, "Today": 0, "Upcoming": 0}
+    for l in db.leads.find(
+        {"company_id": cid, "deleted_at": None, "status": {"$nin": list(follow_up.CLOSED)}},
+        {"next_follow_up_at": 1},
+    ):
+        if s := follow_up.state(l.get("next_follow_up_at")):
+            raw[s] += 1
+    tie("follow-ups", "R0 overdue / today / upcoming == raw leads (one definition)", fu["fu"], raw)
+    tie(
+        "follow-ups",
+        "R0 Home follow-ups due == overdue + today",
+        g("/leads", due_today="true", page_size=1)["total"],
+        fu["fu"]["Overdue"] + fu["fu"]["Today"],
+    )
     vr = g("/reports/v3/visit-register", page_size=1)
     sv = g("/reports/site-visits", from_date=vr["defaults"]["period_from"], to_date=vr["defaults"]["period_to"])[
         "totals"

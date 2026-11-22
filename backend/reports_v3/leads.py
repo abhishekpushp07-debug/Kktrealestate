@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 
 from db import db
 from deps import report_scope_filter
-from services import clock, ttlcache
+from services import clock, follow_up, ttlcache
 from services.pdf import inr
 
 STAGES = ["New", "Contacted", "Site Visit Scheduled", "Site Visit Done", "Negotiation", "Converted", "Lost"]
@@ -87,7 +87,6 @@ async def base(user: dict, stamp: str | None = None) -> list[dict]:
             )
         }
         now = clock.now()
-        today = clock.today().isoformat()
         out = []
         for l in leads:
             hist = l.get("stage_history") or []
@@ -102,10 +101,7 @@ async def base(user: dict, stamp: str | None = None) -> list[dict]:
             last = max([t for t in touches if t] or [l["created_at"]])
             lost = next((h for h in reversed(hist) if h.get("status") == "Lost"), None)
             nf, status = l.get("next_follow_up_at"), l.get("status") or "New"
-            fu = None
-            if nf and status in OPEN:
-                # same rule as the existing Sales & leads report: overdue = the follow-up time has passed
-                fu = "Overdue" if nf < now.isoformat() else "Today" if nf[:10] == today else "Upcoming"
+            fu = follow_up.state(nf) if nf and status in OPEN else None
             v = visits.get(l["id"], {"visits": 0, "visits_done": 0})
             converted = status == "Converted" or bool(l.get("booking_id"))
             age = (now - created).days
@@ -132,7 +128,8 @@ async def base(user: dict, stamp: str | None = None) -> list[dict]:
                     "response_band": _resp_band(resp),
                     "next_follow_up": clock.day_of(nf) if nf else None,
                     "follow_up_state": fu or "None set",
-                    "follow_up_days_late": max((now - _dt(nf)).days, 0) if fu == "Overdue" else 0,
+                    "follow_up_days_late": follow_up.days_late(nf) if fu else 0,
+                    "follow_up_at": nf if fu else None,  # state is re-derived on every read (rows are cached)
                     "last_note": (fus[-1].get("note") if fus else None) or "—",
                     "visits": v["visits"],
                     "visits_done": v["visits_done"],
@@ -148,7 +145,14 @@ async def base(user: dict, stamp: str | None = None) -> list[dict]:
         return out
 
     key = f"rpt3:leads:{ttlcache.scope_key(user)}:{stamp}"
-    return await ttlcache.cached(key, 600 if stamp else 60, load, stamped=bool(stamp), stamp=stamp)
+    rows = await ttlcache.cached(key, 600 if stamp else 60, load, stamped=bool(stamp), stamp=stamp)
+    now = clock.now()  # R0: the cache keeps data, not time — a follow-up turns Overdue when its time passes
+    return [
+        r | {"follow_up_state": follow_up.state(nf, now), "follow_up_days_late": follow_up.days_late(nf, now)}
+        if (nf := r.get("follow_up_at"))
+        else r
+        for r in rows
+    ]
 
 
 async def options(user):
