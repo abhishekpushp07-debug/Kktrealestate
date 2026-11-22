@@ -123,6 +123,10 @@ def test_saved_project_view_restores_r1_proj(page):
     page.fill("[data-testid=u-view-name]", name)
     page.click("[data-testid=u-view-save]")
     page.click("[data-testid=u-preset-finance]")
-    page.wait_for_function("document.querySelector('[data-testid=u-code]').innerText.includes('R1-FINA')", timeout=30000)
+    page.wait_for_function(
+        "document.querySelector('[data-testid=u-code]').innerText.includes('R1-FINA')", timeout=30000
+    )
     page.get_by_role("button", name=name, exact=True).click()
-    page.wait_for_function("document.querySelector('[data-testid=u-code]').innerText.includes('R1-PROJ')", timeout=30000)
+    page.wait_for_function(
+        "document.querySelector('[data-testid=u-code]').innerText.includes('R1-PROJ')", timeout=30000
+    )

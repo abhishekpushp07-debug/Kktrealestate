@@ -401,7 +401,9 @@ def test_money_scale_reaches_excel_and_pdf(admin_headers):
 
     j = _book(admin_headers, preset="finance", format="xlsx", filters={"scale": "cr", "compare": "last_month"})
     assert j["status"] == "done", j
-    wb = load_workbook(io.BytesIO(requests.get(f"{API}/universal/books/{j['id']}/file", headers=admin_headers, timeout=60).content))
+    wb = load_workbook(
+        io.BytesIO(requests.get(f"{API}/universal/books/{j['id']}/file", headers=admin_headers, timeout=60).content)
+    )
     assert "amounts in ₹ Cr" in wb["Summary"]["A2"].value
     ex = wb[wb.sheetnames[1]]
     head = [c.value for c in ex[1]]
@@ -422,8 +424,14 @@ def test_saved_view_restores_its_report_code(admin_headers):
     r = requests.post(f"{API}/universal/views", json={"name": f"proj {uuid.uuid4().hex[:4]}", "filters": {"scale": "l"},
                       "sections": E_PROJ(), "preset": "project"}, headers=admin_headers, timeout=30)  # fmt: skip
     assert r.status_code == 201 and r.json()["code"] == "R1-PROJ", r.text
-    v = next(x for x in requests.get(f"{API}/universal/views", headers=admin_headers, timeout=30).json()["items"] if x["id"] == r.json()["id"])
-    assert v["preset"] == "project" and _run(admin_headers, filters=v["filters"], preset=v["preset"])["code"] == "R1-PROJ"
+    v = next(
+        x
+        for x in requests.get(f"{API}/universal/views", headers=admin_headers, timeout=30).json()["items"]
+        if x["id"] == r.json()["id"]
+    )
+    assert (
+        v["preset"] == "project" and _run(admin_headers, filters=v["filters"], preset=v["preset"])["code"] == "R1-PROJ"
+    )
     requests.delete(f"{API}/universal/views/{v['id']}", headers=admin_headers, timeout=30)
 
 

@@ -156,9 +156,7 @@ function CompareScale({ f, setF }) {
         </button>
       ))}
       {f.compare === "custom" && (
-        <Input
-          type="date"
-          className="w-40"
+        <DateInput
           value={f.compare_date || ""}
           onChange={(e) => put("compare_date", e.target.value)}
           data-testid="u-compare-date"
