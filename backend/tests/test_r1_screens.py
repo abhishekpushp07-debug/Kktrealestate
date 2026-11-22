@@ -143,6 +143,15 @@ def test_company_summary_and_dues_list_show_the_new_columns(page):
     for c in ("Area sold", "Progress %", "Received P5", "Received Account", "Received Home loan", "Refunds owed"):
         assert c.lower() in head, c
     assert "money from all sources" in page.inner_text("[data-testid=u-table-cs-sources]").lower()
+    # iteration_29: the Total row sums every column (Sold / Left filled, Progress is a figure, not "—")
+    cells = page.eval_on_selector_all(
+        "[data-testid=u-table-cs-towers] tbody tr", "rs => rs.map(r => [...r.cells].map(c => c.innerText.trim()))"
+    )
+    body, tot = cells[:-1], cells[-1]
+    num = lambda s: int(s.replace(",", "") or 0)  # noqa: E731
+    assert tot[0] == "Total" and tot[6] != "—"
+    for col in (2, 3, 4):
+        assert num(tot[col]) == sum(num(r[col]) for r in body), col
     assert (
         page.eval_on_selector("[data-testid=u-table-cs-towers] tbody td", "e => getComputedStyle(e).position")
         == "sticky"

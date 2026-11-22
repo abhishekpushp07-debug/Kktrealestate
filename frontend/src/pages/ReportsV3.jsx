@@ -184,7 +184,7 @@ export default function ReportsHubV3() {
                   <small>{purpose}</small>
                   {fig && (
                     <em className="tabular" data-testid={`hub-universal-fig-${k}`}>
-                      {fig} <span>{h.label.toLowerCase()}</span>
+                      {fig} <span>{h.label}</span>
                     </em>
                   )}
                 </Link>

@@ -318,7 +318,6 @@ const csRow = (t) => [
 ];
 /** JRN-290: the company summary tower table with area, progress, the three receipt lanes and refunds owed. */
 export function CsTowerTable({ x }) {
-  const tot = x.rows.reduce((a, t) => a + (t.refunds_owed || 0), 0);
   return (
     <Table
       id="cs-towers"
@@ -326,13 +325,7 @@ export function CsTowerTable({ x }) {
       sticky
       rows={x.rows.map(csRow)}
       money={[7, 8, 9, 10, 11, 12, 13, 14]}
-      total={csRow({
-        ...x.total,
-        project: "Total",
-        tower: "",
-        progress_pct: null,
-        refunds_owed: tot,
-      })}
+      total={csRow({ ...x.total, project: "Total", tower: "All towers" })}
     />
   );
 }
