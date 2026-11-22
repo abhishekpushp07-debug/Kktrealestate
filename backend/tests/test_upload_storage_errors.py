@@ -2,6 +2,7 @@
 
 import hashlib
 import time
+import uuid
 from types import SimpleNamespace
 
 import pytest
@@ -12,9 +13,11 @@ import storage
 from deps import get_current_user
 from routers import files
 
-UP = {"id": "u1", "user_id": "me", "state": "uploading", "parts": 1, "received": {}, "filename": "a.pdf", "size": 13,
+BODY = (
+    b"%PDF-1.4\n%" + uuid.uuid4().hex.encode() + b"\n%EOF"
+)  # unique: identical bytes would dedupe to an existing object
+UP = {"id": "u1", "user_id": "me", "state": "uploading", "parts": 1, "received": {}, "filename": "a.pdf", "size": len(BODY),
       "company_id": "c1", "entity_type": "booking", "entity_id": "b1", "kind": "other", "project_id": None}  # fmt: skip
-BODY = b"%PDF-1.4\n%EOF"
 
 
 class _Col:
@@ -78,5 +81,5 @@ def test_part_upload_needs_no_object_storage(client):
 
 
 def test_complete_with_storage_unreachable_is_502_storage_error(client):
-    r = client({**UP, "received": {"1": {"size": 13}}}).post("/api/uploads/u1/complete")
+    r = client({**UP, "received": {"1": {"size": len(BODY)}}}).post("/api/uploads/u1/complete")
     _is_storage_error(r, "upload")
