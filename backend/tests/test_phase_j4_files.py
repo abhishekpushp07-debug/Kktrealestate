@@ -47,7 +47,9 @@ def _upload(h, filename, data, parts_to_drop=(), **meta):
 def test_200mb_upload_resumes_after_dropped_part(admin_headers):
     """3SB: 200 MB is above the Supabase plan's 50 MB per file → refused at init. 9 × 5 MB parts (45 MB); part 7 is
     dropped, complete() refuses, resume lists exactly the missing part, then completes."""
-    big = requests.post(f"{BASE}/api/uploads/init", json={"filename": "deed.pdf", "size": 200 * 1024 * 1024}, headers=admin_headers)
+    big = requests.post(
+        f"{BASE}/api/uploads/init", json={"filename": "deed.pdf", "size": 200 * 1024 * 1024}, headers=admin_headers
+    )
     assert big.status_code == 413 and "50 MB" in big.json()["detail"]
     body = b"%PDF-1.4\n" + os.urandom(1024) + bytes(45 * 1024 * 1024 - 1024 - 9)
     up = _upload(

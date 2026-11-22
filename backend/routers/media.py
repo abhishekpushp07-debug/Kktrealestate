@@ -131,7 +131,13 @@ async def confirm(upload_id: str, request: Request, user: dict = Depends(get_cur
     await db.files.insert_one({**doc})
     if doc["is_sensitive"]:  # one live KYC file per co-applicant + kind
         await db.files.update_many(
-            {"entity_type": "co_applicant", "entity_id": up["entity_id"], "kind": up["kind"], "is_active": True, "id": {"$ne": fid}},
+            {
+                "entity_type": "co_applicant",
+                "entity_id": up["entity_id"],
+                "kind": up["kind"],
+                "is_active": True,
+                "id": {"$ne": fid},
+            },
             {"$set": {"is_active": False, "deleted_at": doc["created_at"], "replaced_by": fid}},
         )
     await db.media_uploads.update_one({"id": upload_id}, {"$set": {"state": "confirmed", "file_id": fid}})
@@ -142,7 +148,14 @@ async def confirm(upload_id: str, request: Request, user: dict = Depends(get_cur
         "kyc.upload" if doc["is_sensitive"] else "file.upload",
         up.get("entity_type") or "file",
         up.get("entity_id") or fid,
-        after={"file_id": fid, "filename": up["filename"], "size": up["size"], "sha256": up["sha256"], "provider": "supabase", "bucket": up["bucket"]},
+        after={
+            "file_id": fid,
+            "filename": up["filename"],
+            "size": up["size"],
+            "sha256": up["sha256"],
+            "provider": "supabase",
+            "bucket": up["bucket"],
+        },
         ip=client_ip(request),
     )
     asyncio.create_task(media.after_confirm(fid))
@@ -162,7 +175,9 @@ async def variant(file_id: str, name: str, exp: int | None = None, sig: str | No
     if not k or not str(k).startswith(supa.PREFIX):
         raise ApiError(404, "Not found", "NOT_FOUND")
     ttl = F.KYC_TTL_S if f.get("kind") in kyc.KYC_KINDS else F.LINK_TTL_S
-    return RedirectResponse(await supa.sign_view(*supa.split(k), ttl), 307, headers={"Cache-Control": "private, max-age=300"})
+    return RedirectResponse(
+        await supa.sign_view(*supa.split(k), ttl), 307, headers={"Cache-Control": "private, max-age=300"}
+    )
 
 
 # ---- admin ---------------------------------------------------------------------------------------------------------
@@ -184,8 +199,6 @@ async def switch_on(request: Request, user: dict = Depends(require(ADMIN))):
     return out
 
 
-
-
 @router.post("/migrate", status_code=202)
 async def migrate(request: Request, user: dict = Depends(require(ADMIN))):
     """REQ-522: one-time copy from Emergent storage (idempotent, resumable). Poll GET /media/migrate."""
@@ -199,13 +212,17 @@ async def migrate(request: Request, user: dict = Depends(require(ADMIN))):
 
 @router.get("/migrate")
 async def migrate_report(user: dict = Depends(require(ADMIN))):
-    return ((await db.settings.find_one({"key": "media_migration"}, {"_id": 0, "value": 1})) or {}).get("value") or {"state": "never"}
+    return ((await db.settings.find_one({"key": "media_migration"}, {"_id": 0, "value": 1})) or {}).get("value") or {
+        "state": "never"
+    }
 
 
 @router.post("/integrity")
 async def integrity(request: Request, user: dict = Depends(require(ADMIN))):
     out = await media.integrity_check()
-    await write_audit(user, "media.integrity", "settings", "supabase", after={"missing": out["missing_count"]}, ip=client_ip(request))
+    await write_audit(
+        user, "media.integrity", "settings", "supabase", after={"missing": out["missing_count"]}, ip=client_ip(request)
+    )
     return out
 
 

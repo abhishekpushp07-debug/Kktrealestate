@@ -17,6 +17,7 @@ from reports_universal import book as BK
 from reports_universal import engine as E
 from reports_universal import views as V
 from reports_v3.registry import REGISTRY
+from services import clock
 from utils import ApiError, client_ip, now_iso, write_audit
 
 router = APIRouter(prefix="/universal", tags=["universal"])
@@ -185,7 +186,7 @@ async def book_file(book_id: str, user: dict = Depends(require(PERM))):
         if j["format"] == "pdf"
         else ("xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
     )
-    name = f"{j['title'].replace(' ', '-')}-{j['created_at'][:10]}.{ext}"
+    name = f"{j['title'].replace(' ', '-')}-{clock.day_of(j['created_at'])}.{ext}"
     return Response(data, media_type=mt, headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
 

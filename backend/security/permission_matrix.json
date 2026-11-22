@@ -60,6 +60,9 @@
  "DELETE /api/tower-templates/{tid}": [
   "masters.tower.edit"
  ],
+ "DELETE /api/universal/views/{view_id}": [
+  "reports.outstanding.view"
+ ],
  "GET /api/admin/access/registry": [
   "admin.access_control.manage"
  ],
@@ -562,6 +565,15 @@
  "GET /api/me/home-layout": [
   "masters.project.view"
  ],
+ "GET /api/media/limits": [
+  "<authenticated>"
+ ],
+ "GET /api/media/migrate": [
+  "admin.data.backup"
+ ],
+ "GET /api/media/v/{file_id}/{name}": [
+  "<public>"
+ ],
  "GET /api/messaging/channels": [
   "messaging.message.view"
  ],
@@ -1032,6 +1044,18 @@
  "GET /api/trends": [
   "reports.collections.view",
   "sales.customer.view"
+ ],
+ "GET /api/universal/books/{book_id}": [
+  "reports.outstanding.view"
+ ],
+ "GET /api/universal/books/{book_id}/file": [
+  "reports.outstanding.view"
+ ],
+ "GET /api/universal/meta": [
+  "reports.outstanding.view"
+ ],
+ "GET /api/universal/views": [
+  "reports.outstanding.view"
  ],
  "GET /api/uploads/{upload_id}": [
   "<authenticated>"
@@ -1759,6 +1783,27 @@
  "POST /api/master/spec-items/{item_id}/restore": [
   "masters.specification.edit"
  ],
+ "POST /api/media/buckets": [
+  "admin.data.backup"
+ ],
+ "POST /api/media/cleanup": [
+  "admin.data.backup"
+ ],
+ "POST /api/media/integrity": [
+  "admin.data.backup"
+ ],
+ "POST /api/media/migrate": [
+  "admin.data.backup"
+ ],
+ "POST /api/media/switch-on": [
+  "admin.data.backup"
+ ],
+ "POST /api/media/uploads/sign": [
+  "<authenticated>"
+ ],
+ "POST /api/media/uploads/{upload_id}/confirm": [
+  "<authenticated>"
+ ],
  "POST /api/messaging/messages/{message_id}/retry": [
   "messaging.message.send"
  ],
@@ -1973,6 +2018,18 @@
  ],
  "POST /api/tower-templates/{tid}/restore": [
   "masters.project.edit"
+ ],
+ "POST /api/universal/books": [
+  "reports.outstanding.view"
+ ],
+ "POST /api/universal/reports/{key}": [
+  "reports.outstanding.view"
+ ],
+ "POST /api/universal/run": [
+  "reports.outstanding.view"
+ ],
+ "POST /api/universal/views": [
+  "reports.outstanding.view"
  ],
  "POST /api/uploads/init": [
   "<authenticated>"

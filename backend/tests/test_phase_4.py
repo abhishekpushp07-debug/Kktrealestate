@@ -15,6 +15,7 @@ BASE = os.environ["REACT_APP_BACKEND_URL"].rstrip("/")
 PUBLIC_PREFIXES = (
     "/api/public",
     "/api/files/variants/",
+    "/api/media/v/",
     "/api/files/{file_id}/download",
     "/api/auth/login",
     "/api/auth/refresh",

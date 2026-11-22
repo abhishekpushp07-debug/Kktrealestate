@@ -51,7 +51,7 @@ COLORS = [NAVY, GOLD, PALETTE.get("emerald", NAVY), PALETTE.get("gold_soft", GOL
 
 
 def verify_code(sel: dict, stamp: str) -> str:
-    return hashlib.sha256(repr((sorted(sel.items()), stamp)).encode()).hexdigest()[:10].upper()
+    return hashlib.sha256(repr((sorted(sel.items()), stamp)).encode()).hexdigest()[-10:].upper()
 
 
 class Book(BaseDocTemplate):

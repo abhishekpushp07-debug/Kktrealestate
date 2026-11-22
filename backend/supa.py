@@ -56,7 +56,9 @@ def buckets() -> dict:
 
 class Unavailable(ApiError):
     def __init__(self, why: str = ""):
-        super().__init__(503, "Storage unavailable — try again", "STORAGE_UNAVAILABLE", {"why": why[:200]} if why else None)
+        super().__init__(
+            503, "Storage unavailable — try again", "STORAGE_UNAVAILABLE", {"why": why[:200]} if why else None
+        )
 
 
 class Rejected(ApiError):
@@ -96,7 +98,9 @@ def env_name() -> str:
     """Media folder from the deployment's own public URL (ERP_PUBLIC_URL has separate test / live values):
     a preview.emergentagent.com or localhost host → preview, anything else → prod."""
     host = (urlparse((os.environ.get("ERP_PUBLIC_URL") or "").strip()).hostname or "").lower()
-    return "preview" if not host or "preview.emergentagent.com" in host or host in ("localhost", "127.0.0.1") else "prod"
+    return (
+        "preview" if not host or "preview.emergentagent.com" in host or host in ("localhost", "127.0.0.1") else "prod"
+    )
 
 
 def _guard(size: int):
@@ -194,9 +198,7 @@ async def req(method: str, p: str, *, ok404=False, size=0, headers=None, **kw) -
     last = None
     for attempt in range(TRIES):
         try:
-            r = await _aclient().request(
-                method, _url(p), headers=_headers(headers), timeout=_timeout(size), **kw
-            )
+            r = await _aclient().request(method, _url(p), headers=_headers(headers), timeout=_timeout(size), **kw)
             if r.status_code >= 500:
                 raise httpx.HTTPStatusError(f"supabase {r.status_code}", request=r.request, response=r)
             return _check(r, ok404)
@@ -255,7 +257,10 @@ async def ping() -> float:
 async def put(bucket: str, path: str, data: bytes, ctype: str) -> str:
     _guard(len(data))
     await req(
-        "POST", f"/object/{bucket}/{_q(path)}", size=len(data), content=data,
+        "POST",
+        f"/object/{bucket}/{_q(path)}",
+        size=len(data),
+        content=data,
         headers={"Content-Type": ctype, "x-upsert": "true", "cache-control": "31536000"},
     )
     return key(bucket, path)
@@ -264,7 +269,10 @@ async def put(bucket: str, path: str, data: bytes, ctype: str) -> str:
 def put_sync(bucket: str, path: str, data: bytes, ctype: str) -> str:
     _guard(len(data))
     req_sync(
-        "POST", f"/object/{bucket}/{_q(path)}", size=len(data), content=data,
+        "POST",
+        f"/object/{bucket}/{_q(path)}",
+        size=len(data),
+        content=data,
         headers={"Content-Type": ctype, "x-upsert": "true", "cache-control": "31536000"},
     )
     return key(bucket, path)
@@ -273,7 +281,10 @@ def put_sync(bucket: str, path: str, data: bytes, ctype: str) -> str:
 def put_file_sync(bucket: str, path: str, fileobj, ctype: str, size: int) -> str:
     _guard(size)
     req_sync(
-        "POST", f"/object/{bucket}/{_q(path)}", size=size, content=fileobj,
+        "POST",
+        f"/object/{bucket}/{_q(path)}",
+        size=size,
+        content=fileobj,
         headers={"Content-Type": ctype, "x-upsert": "true", "Content-Length": str(size), "cache-control": "31536000"},
     )
     return key(bucket, path)
@@ -341,7 +352,8 @@ async def delete(bucket: str, paths: list[str]) -> None:
 
 async def list_prefix(bucket: str, prefix: str, limit: int = 1000, offset: int = 0) -> list[dict]:
     r = await req(
-        "POST", f"/object/list/{bucket}",
+        "POST",
+        f"/object/list/{bucket}",
         json={"prefix": prefix, "limit": limit, "offset": offset, "sortBy": {"column": "name", "order": "asc"}},
     )
     return r.json()
@@ -439,7 +451,13 @@ async def ledger(db, bucket: str, path: str, size: int, ctype: str, sha: str | N
 async def find_same(db, company: str | None, bucket: str, sha: str) -> str | None:
     """REQ-520: the same content already stored for this company → its path (stored once, linked again)."""
     r = await db.storage_ledger.find_one(
-        {"provider": "supabase", "bucket": bucket, "sha256": sha, "real": is_real(), "path": {"$regex": "^" + re.escape(f"{env_name()}/{company or 'shared'}/")}},
+        {
+            "provider": "supabase",
+            "bucket": bucket,
+            "sha256": sha,
+            "real": is_real(),
+            "path": {"$regex": "^" + re.escape(f"{env_name()}/{company or 'shared'}/")},
+        },
         {"path": 1},
     )
     return r["path"] if r else None

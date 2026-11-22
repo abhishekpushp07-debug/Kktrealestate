@@ -12501,6 +12501,40 @@
     "title": "ScheduleIn",
     "type": "object"
    },
+   "Sel": {
+    "properties": {
+     "filters": {
+      "additionalProperties": true,
+      "title": "Filters",
+      "type": "object"
+     },
+     "format": {
+      "default": "pdf",
+      "title": "Format",
+      "type": "string"
+     },
+     "preset": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Preset"
+     },
+     "sections": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Sections",
+      "type": "array"
+     }
+    },
+    "title": "Sel",
+    "type": "object"
+   },
    "SendNowIn": {
     "additionalProperties": false,
     "properties": {
@@ -14205,6 +14239,33 @@
      "type"
     ],
     "title": "ValidationError",
+    "type": "object"
+   },
+   "ViewIn": {
+    "properties": {
+     "filters": {
+      "additionalProperties": true,
+      "title": "Filters",
+      "type": "object"
+     },
+     "name": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "sections": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Sections",
+      "type": "array"
+     }
+    },
+    "required": [
+     "name"
+    ],
+    "title": "ViewIn",
     "type": "object"
    },
    "VisitIn": {
@@ -39923,6 +39984,372 @@
     ]
    }
   },
+  "/api/media/buckets": {
+   "post": {
+    "operationId": "buckets_api_media_buckets_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Buckets",
+    "tags": [
+     "media"
+    ]
+   }
+  },
+  "/api/media/cleanup": {
+   "post": {
+    "operationId": "cleanup_api_media_cleanup_post",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "hours",
+      "required": false,
+      "schema": {
+       "default": 24,
+       "title": "Hours",
+       "type": "number"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Cleanup",
+    "tags": [
+     "media"
+    ]
+   }
+  },
+  "/api/media/integrity": {
+   "post": {
+    "operationId": "integrity_api_media_integrity_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Integrity",
+    "tags": [
+     "media"
+    ]
+   }
+  },
+  "/api/media/limits": {
+   "get": {
+    "description": "REQ-521: what the upload control shows (per-file limit of the plan; KYC 10 MB).",
+    "operationId": "limits_api_media_limits_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Limits",
+    "tags": [
+     "media"
+    ]
+   }
+  },
+  "/api/media/migrate": {
+   "get": {
+    "operationId": "migrate_report_api_media_migrate_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Migrate Report",
+    "tags": [
+     "media"
+    ]
+   },
+   "post": {
+    "description": "REQ-522: one-time copy from Emergent storage (idempotent, resumable). Poll GET /media/migrate.",
+    "operationId": "migrate_api_media_migrate_post",
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Migrate",
+    "tags": [
+     "media"
+    ]
+   }
+  },
+  "/api/media/switch-on": {
+   "post": {
+    "description": "The start-up switch-on, by hand: verify buckets, then start / resume the one-time migration.",
+    "operationId": "switch_on_api_media_switch_on_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Switch On",
+    "tags": [
+     "media"
+    ]
+   }
+  },
+  "/api/media/uploads/sign": {
+   "post": {
+    "description": "REQ-517: permission + type + size checked here, then a short-lived signed upload URL (TUS over 6 MB).\nSame content already stored for the company \u2192 linked again at once (REQ-520).",
+    "operationId": "sign_api_media_uploads_sign_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Body",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Sign",
+    "tags": [
+     "media"
+    ]
+   }
+  },
+  "/api/media/uploads/{upload_id}/confirm": {
+   "post": {
+    "description": "REQ-517: HEAD (size + type) and the first bytes (magic) \u2014 a wrong or short upload is rejected and removed.\nThe full checksum, the 2,560 px fit and the variants run right after, in the background.",
+    "operationId": "confirm_api_media_uploads__upload_id__confirm_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "upload_id",
+      "required": true,
+      "schema": {
+       "title": "Upload Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Confirm",
+    "tags": [
+     "media"
+    ]
+   }
+  },
+  "/api/media/v/{file_id}/{name}": {
+   "get": {
+    "description": "A picture variant behind a signed link (issued only inside a permission-checked file listing).",
+    "operationId": "variant_api_media_v__file_id___name__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "file_id",
+      "required": true,
+      "schema": {
+       "title": "File Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "name",
+      "required": true,
+      "schema": {
+       "title": "Name",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "exp",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Exp"
+      }
+     },
+     {
+      "in": "query",
+      "name": "sig",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Sig"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Variant",
+    "tags": [
+     "media"
+    ]
+   }
+  },
   "/api/messaging/channels": {
    "get": {
     "description": "Each channel is either really configured or says so \u2014 the UI renders 'Connect provider' with the fields it needs.",
@@ -55887,6 +56314,374 @@
     "summary": "Get Trends",
     "tags": [
      "trends"
+    ]
+   }
+  },
+  "/api/universal/books": {
+   "post": {
+    "operationId": "start_book_api_universal_books_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Sel"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Start Book",
+    "tags": [
+     "universal"
+    ]
+   }
+  },
+  "/api/universal/books/{book_id}": {
+   "get": {
+    "operationId": "book_status_api_universal_books__book_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "book_id",
+      "required": true,
+      "schema": {
+       "title": "Book Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Book Status",
+    "tags": [
+     "universal"
+    ]
+   }
+  },
+  "/api/universal/books/{book_id}/file": {
+   "get": {
+    "operationId": "book_file_api_universal_books__book_id__file_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "book_id",
+      "required": true,
+      "schema": {
+       "title": "Book Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Book File",
+    "tags": [
+     "universal"
+    ]
+   }
+  },
+  "/api/universal/meta": {
+   "get": {
+    "operationId": "meta_api_universal_meta_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Meta",
+    "tags": [
+     "universal"
+    ]
+   }
+  },
+  "/api/universal/reports/{key}": {
+   "post": {
+    "operationId": "report_api_universal_reports__key__post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "key",
+      "required": true,
+      "schema": {
+       "title": "Key",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Sel"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Report",
+    "tags": [
+     "universal"
+    ]
+   }
+  },
+  "/api/universal/run": {
+   "post": {
+    "operationId": "run_api_universal_run_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Sel"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Run",
+    "tags": [
+     "universal"
+    ]
+   }
+  },
+  "/api/universal/views": {
+   "get": {
+    "operationId": "views_api_universal_views_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Views",
+    "tags": [
+     "universal"
+    ]
+   },
+   "post": {
+    "operationId": "save_view_api_universal_views_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ViewIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Save View",
+    "tags": [
+     "universal"
+    ]
+   }
+  },
+  "/api/universal/views/{view_id}": {
+   "delete": {
+    "operationId": "delete_view_api_universal_views__view_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "view_id",
+      "required": true,
+      "schema": {
+       "title": "View Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Delete View",
+    "tags": [
+     "universal"
     ]
    }
   },

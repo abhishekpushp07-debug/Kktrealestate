@@ -707,6 +707,10 @@ def pytest_sessionfinish(session, exitstatus):
 
         n = MongoClient(os.environ["MONGO_URL"])[TEST_DB].storage_ledger.count_documents({"real": True})
         print(f"\n[3S] real File & media storage writes this suite: {n}")
+        sb = MongoClient(os.environ["MONGO_URL"])[TEST_DB].storage_ledger.count_documents(
+            {"provider": "supabase", "real": True}
+        )
+        print(f"[3SB] real Supabase writes this suite: {sb}")
         if n:
             session.exitstatus = 1
     if session.testsfailed and os.path.exists("/tmp/kkt_test_backend.log"):

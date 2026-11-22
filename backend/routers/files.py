@@ -142,7 +142,9 @@ def check_init(body: dict, user: dict) -> tuple[int, str, str]:
     if supa.routing_on():  # 3SB REQ-521: the Supabase plan's per-file limit applies to every upload path
         cap = supa.buckets()[supa.bucket_for(kind, ALLOWED[ext])]["limit"]
         if size > cap:
-            raise ApiError(413, f"File must be {cap // (1024 * 1024)} MB or smaller", "FILE_TOO_LARGE", {"max_bytes": cap})
+            raise ApiError(
+                413, f"File must be {cap // (1024 * 1024)} MB or smaller", "FILE_TOO_LARGE", {"max_bytes": cap}
+            )
     if (
         kind in kyc.KYC_KINDS
     ):  # Z.2: co-applicant KYC — same permission as adding a co-applicant, 10 MB, PDF/JPG/PNG/HEIC only
@@ -315,10 +317,14 @@ async def upload_complete(upload_id: str, request: Request, user: dict = Depends
             spool, mime, size, sha, ext = await asyncio.to_thread(_fit_photo, spool, mime, size, sha, ext)
             key = f"{folder}/{upload_id[:2]}/{upload_id}{ext}"
         spool.seek(0)
-        if supa.routing_on():  # 3SB: uploaded files live in Supabase (content-hash path); this is the server fallback path
+        if (
+            supa.routing_on()
+        ):  # 3SB: uploaded files live in Supabase (content-hash path); this is the server fallback path
             bucket = supa.bucket_for(u.get("kind"), mime)
             same = await supa.find_same(db, u["company_id"], bucket, sha)
-            key = supa.key(bucket, same or supa.object_path(u["company_id"], supa.kind_dir(u.get("kind"), mime), sha, ext))
+            key = supa.key(
+                bucket, same or supa.object_path(u["company_id"], supa.kind_dir(u.get("kind"), mime), sha, ext)
+            )
             if not same:
                 await storage.put_stream(key, spool, mime, size, sha)
         else:
@@ -479,7 +485,13 @@ async def list_files(
     rows = await db.files.find(q, {"_id": 0}).sort([("created_at", -1)]).limit(limit + 1).to_list(limit + 1)
     more = len(rows) > limit
     rows = rows[:limit]
-    sb = [v for f in rows if f.get("kind") not in kyc.KYC_KINDS for v in (f.get("variant_names") or {}).values() if str(v).startswith("sb:")]
+    sb = [
+        v
+        for f in rows
+        if f.get("kind") not in kyc.KYC_KINDS
+        for v in (f.get("variant_names") or {}).values()
+        if str(v).startswith("sb:")
+    ]
     if sb:  # 3SB: one signing call per bucket for the whole page, so each thumbnail redirect is a cache hit
         with contextlib.suppress(ApiError):
             await supa.prewarm(sb, LINK_TTL_S)
@@ -535,12 +547,15 @@ async def download(file_id: str, exp: int | None = None, sig: str | None = None)
         raise ApiError(404, "File not found", "NOT_FOUND")
     safe = f["filename"].replace('"', "")
     if str(f.get("storage_key") or "").startswith("sb:"):  # 3SB: straight from Supabase on a short-lived link
-        import supa
         from fastapi.responses import RedirectResponse
+
+        import supa
 
         ttl = KYC_TTL_S if f.get("kind") in kyc.KYC_KINDS else LINK_TTL_S
         b, p = supa.split(f["storage_key"])
-        return RedirectResponse(await supa.sign_view(b, p, ttl, download=safe), 307, headers={"Cache-Control": "private, no-store"})
+        return RedirectResponse(
+            await supa.sign_view(b, p, ttl, download=safe), 307, headers={"Cache-Control": "private, no-store"}
+        )
     return StreamingResponse(
         storage.iter_object(f["storage_key"]),
         media_type=f["content_type"],

@@ -23,7 +23,9 @@ FAKE = os.environ["KKT_SUPABASE_URL"]
 
 
 def _hdr(email):
-    r = requests.post(f"{BASE}/api/auth/login", json={"email": email, "password": os.environ["TEST_PASSWORD"]}, timeout=30)
+    r = requests.post(
+        f"{BASE}/api/auth/login", json={"email": email, "password": os.environ["TEST_PASSWORD"]}, timeout=30
+    )
     return {"Authorization": f"Bearer {r.json()['access_token']}"}
 
 
@@ -53,14 +55,21 @@ def _tus(s, data, drop_after=None):
     b64 = lambda v: base64.b64encode(v.encode()).decode()  # noqa: E731
     md = f"bucketName {b64(s['bucket'])},objectName {b64(s['object_name'])},contentType {b64(s['content_type'])}"
     th = {"Tus-Resumable": "1.0.0"}
-    r = httpx.post(s["tus_endpoint"], headers={**th, "x-signature": s["token"], "Upload-Length": str(len(data)), "Upload-Metadata": md})
+    r = httpx.post(
+        s["tus_endpoint"],
+        headers={**th, "x-signature": s["token"], "Upload-Length": str(len(data)), "Upload-Metadata": md},
+    )
     assert r.status_code == 201, r.text
     loc, off, cs = r.headers["location"], 0, s["chunk_size"]
     while off < len(data):
         if drop_after is not None and off >= drop_after:  # the network drops: ask the server where we are, resume
             off = int(httpx.head(loc, headers=th).headers["upload-offset"])
             drop_after = None
-        r = httpx.patch(loc, content=data[off : off + cs], headers={**th, "Upload-Offset": str(off), "Content-Type": "application/offset+octet-stream"})
+        r = httpx.patch(
+            loc,
+            content=data[off : off + cs],
+            headers={**th, "Upload-Offset": str(off), "Content-Type": "application/offset+octet-stream"},
+        )
         assert r.status_code == 204, r.text
         off = int(r.headers["upload-offset"])
 
@@ -143,12 +152,19 @@ def test_direct_pdf_upload_ledger_and_signed_open(A):
     data = _pdf()
     s, c = _upload(A, "agreement.pdf", data, kind="agreement", entity_type="project", entity_id="p-3sb")
     assert s["mode"] == "signed" and s["bucket"] == "kkt-docs" and "service" not in str(s).lower()
-    assert s["object_name"].startswith("preview/") and s["object_name"].endswith(hashlib.sha256(data).hexdigest() + ".pdf")
+    assert s["object_name"].startswith("preview/") and s["object_name"].endswith(
+        hashlib.sha256(data).hexdigest() + ".pdf"
+    )
     assert c.status_code == 201, c.text
     f = c.json()
     assert f["provider"] == "supabase" and "storage_key" not in f
     led = DB.storage_ledger.find_one({"provider": "supabase", "path": s["object_name"]})
-    assert led and led["bucket"] == "kkt-docs" and led["bytes"] == len(data) and led["sha256"] == hashlib.sha256(data).hexdigest()
+    assert (
+        led
+        and led["bucket"] == "kkt-docs"
+        and led["bytes"] == len(data)
+        and led["sha256"] == hashlib.sha256(data).hexdigest()
+    )
     assert led["real"] is False
     _wait(f["id"], "hash_state", "verified")
     r = requests.get(f"{BASE}{f['url']}", allow_redirects=False, timeout=30)
@@ -162,7 +178,9 @@ def test_picture_variants_thumb_and_display(A):
     assert s["bucket"] == "kkt-media" and c.status_code == 201, c.text
     f = _wait(c.json()["id"], "variants_state", "ready")
     assert set(f["variant_names"]) == {"thumb", "display"}
-    lst = requests.get(f"{BASE}/api/files", params={"entity_id": "p-3sb", "kind": "site_photo"}, headers=A, timeout=30).json()["items"]
+    lst = requests.get(
+        f"{BASE}/api/files", params={"entity_id": "p-3sb", "kind": "site_photo"}, headers=A, timeout=30
+    ).json()["items"]
     v = next(x for x in lst if x["id"] == f["id"])["variants"]
     from PIL import Image
 
@@ -198,7 +216,8 @@ def test_too_big_and_unconfirmed(A):
     r = requests.post(
         f"{BASE}/api/media/uploads/sign",
         json={"filename": "huge.pdf", "size": 51 * 1024 * 1024, "sha256": "a" * 64, "kind": "agreement"},
-        headers=A, timeout=30,
+        headers=A,
+        timeout=30,
     )
     assert r.status_code == 413 and "50 MB" in r.json()["detail"]
     lim = requests.get(f"{BASE}/api/media/limits", headers=A, timeout=30).json()
@@ -247,7 +266,9 @@ def test_kyc_private_60s_and_permission(A):
 
 
 def test_view_links_expire():
-    k = asyncio.run(supa.put("kkt-docs", f"preview/t/document/2026/11/{uuid.uuid4().hex}.pdf", _pdf(), "application/pdf"))
+    k = asyncio.run(
+        supa.put("kkt-docs", f"preview/t/document/2026/11/{uuid.uuid4().hex}.pdf", _pdf(), "application/pdf")
+    )
     u = asyncio.run(supa.sign_view(*supa.split(k), 1))
     time.sleep(1.3)
     assert httpx.get(u).status_code >= 400
@@ -261,7 +282,11 @@ def test_supabase_down_is_fast_and_clear(monkeypatch):
     t0 = time.perf_counter()
     with pytest.raises(supa.Unavailable) as e:
         asyncio.run(supa.put("kkt-docs", "preview/x/document/2026/11/a.pdf", b"%PDF-", "application/pdf"))
-    assert time.perf_counter() - t0 < 5 and e.value.status_code == 503 and e.value.detail == "Storage unavailable — try again"
+    assert (
+        time.perf_counter() - t0 < 5
+        and e.value.status_code == 503
+        and e.value.detail == "Storage unavailable — try again"
+    )
 
 
 def test_migration_copies_verifies_and_switches(A):
@@ -276,7 +301,20 @@ def test_migration_copies_verifies_and_switches(A):
     storage._put(key, data, "image/jpeg")  # an Emergent copy (fake Emergent server)
     pid = str(uuid.uuid4())
     co = DB.companies.find_one({}, {"id": 1})["id"]
-    DB.construction_photos.insert_one({"id": pid, "company_id": co, "storage_key": key, "mime": "image/jpeg", "created_at": "2026-05-04T10:00:00+00:00", "is_active": True})
+    blk = DB.blocks.find_one({"construction_stages.0": {"$exists": True}}, {"id": 1, "project_id": 1}) or {}
+    DB.construction_photos.insert_one(
+        {
+            "id": pid,
+            "company_id": co,
+            "project_id": blk.get("project_id"),
+            "block_id": blk.get("id"),
+            "milestone_seq": 1,
+            "storage_key": key,
+            "mime": "image/jpeg",
+            "created_at": "2026-05-04T10:00:00+00:00",
+            "is_active": True,
+        }
+    )
     for _ in range(2):  # the start-up switch-on may still be migrating: wait for it, then run once more
         r = requests.post(f"{BASE}/api/media/migrate", headers=A, timeout=30)
         assert r.status_code in (202, 409), r.text
@@ -292,18 +330,29 @@ def test_migration_copies_verifies_and_switches(A):
             break
     assert rep["state"] == "done"
     d = DB.construction_photos.find_one({"id": pid})
-    assert d["storage_key"].startswith("sb:kkt-media/preview/") and "/2026/05/" in d["storage_key"] and d["legacy_storage_key"] == key
+    assert (
+        d["storage_key"].startswith("sb:kkt-media/preview/")
+        and "/2026/05/" in d["storage_key"]
+        and d["legacy_storage_key"] == key
+    )
     assert asyncio.run(supa.get(*supa.split(d["storage_key"])))[0] == data
     again = requests.post(f"{BASE}/api/media/migrate", headers=A, timeout=30)  # idempotent: nothing new to copy
     assert again.status_code in (202, 409)
     integ = requests.post(f"{BASE}/api/media/integrity", headers=A, timeout=120).json()
     assert integ["checked"] >= 1
     assert not [m for m in integ["missing"] if m["id"] == pid]
+    DB.construction_photos.delete_one({"id": pid})
 
 
 def test_system_health_line(A):
     s = requests.get(f"{BASE}/api/admin/ops", headers=A, timeout=60).json()["supabase_storage"]
-    assert s["configured"] and s["connected"] and s["plan_bytes"] == 1024**3 and s["media_folder"] == "preview" and s["tone"] in ("ok", "amber", "red")
+    assert (
+        s["configured"]
+        and s["connected"]
+        and s["plan_bytes"] == 1024**3
+        and s["media_folder"] == "preview"
+        and s["tone"] in ("ok", "amber", "red")
+    )
     assert {b["bucket"] for b in s["by_bucket"]} >= {"kkt-docs", "kkt-media"}
 
 

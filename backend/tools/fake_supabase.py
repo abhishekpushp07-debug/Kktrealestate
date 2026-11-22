@@ -70,11 +70,21 @@ class _H(BaseHTTPRequestHandler):
             self._send(404, {"statusCode": "404", "error": "Bucket not found"})
             return False
         if b.get("file_size_limit") and len(data) > b["file_size_limit"]:
-            self._send(413, {"statusCode": "413", "error": "Payload too large", "message": "The object exceeded the maximum allowed size"})
+            self._send(
+                413,
+                {
+                    "statusCode": "413",
+                    "error": "Payload too large",
+                    "message": "The object exceeded the maximum allowed size",
+                },
+            )
             return False
         mimes = b.get("allowed_mime_types")
         if mimes and ctype.split(";")[0] not in mimes:
-            self._send(415, {"statusCode": "415", "error": "invalid_mime_type", "message": f"mime type {ctype} is not supported"})
+            self._send(
+                415,
+                {"statusCode": "415", "error": "invalid_mime_type", "message": f"mime type {ctype} is not supported"},
+            )
             return False
         f = _file(bucket, path)
         os.makedirs(os.path.dirname(f), exist_ok=True)
@@ -89,7 +99,9 @@ class _H(BaseHTTPRequestHandler):
     def _read(self, bucket: str, path: str, head_only=False):
         f = _file(bucket, path)
         if not os.path.isfile(f):
-            return self._send(404 if head_only else 400, {"statusCode": "404", "error": "not_found", "message": "Object not found"})
+            return self._send(
+                404 if head_only else 400, {"statusCode": "404", "error": "not_found", "message": "Object not found"}
+            )
         meta = json.load(open(f + ".meta"))
         data = open(f, "rb").read()
         rng = self.headers.get("Range")
@@ -105,12 +117,20 @@ class _H(BaseHTTPRequestHandler):
             return None
         dl = getattr(self, "_dl", None)
         self._dl = None
-        return self._send(200, data, meta["ctype"], {"Content-Disposition": f'attachment; filename="{dl}"'} if dl else None)
+        return self._send(
+            200, data, meta["ctype"], {"Content-Disposition": f'attachment; filename="{dl}"'} if dl else None
+        )
 
     # ---- verbs ----
     def do_OPTIONS(self):
-        self._send(204, b"", headers={"Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,HEAD,DELETE",
-                                      "Access-Control-Allow-Headers": "*"})
+        self._send(
+            204,
+            b"",
+            headers={
+                "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,HEAD,DELETE",
+                "Access-Control-Allow-Headers": "*",
+            },
+        )
 
     def do_GET(self):
         if self.path.startswith("/stats"):
@@ -137,7 +157,9 @@ class _H(BaseHTTPRequestHandler):
         if p.startswith("/object/authenticated/") or p.startswith("/object/"):
             if not self._admin():
                 return None
-            rest = p[len("/object/authenticated/") :] if p.startswith("/object/authenticated/") else p[len("/object/") :]
+            rest = (
+                p[len("/object/authenticated/") :] if p.startswith("/object/authenticated/") else p[len("/object/") :]
+            )
             b, _, path = rest.partition("/")
             return self._read(b, path)
         return self._send(404, {"error": "no route"})
@@ -172,9 +194,16 @@ class _H(BaseHTTPRequestHandler):
                 return None
             d = json.loads(self._body() or b"{}")
             if d["id"] in BUCKETS:
-                return self._send(409, {"statusCode": "409", "error": "Duplicate", "message": "The resource already exists"})
-            BUCKETS[d["id"]] = {"id": d["id"], "name": d.get("name", d["id"]), "public": bool(d.get("public")),
-                                "file_size_limit": d.get("file_size_limit"), "allowed_mime_types": d.get("allowed_mime_types")}
+                return self._send(
+                    409, {"statusCode": "409", "error": "Duplicate", "message": "The resource already exists"}
+                )
+            BUCKETS[d["id"]] = {
+                "id": d["id"],
+                "name": d.get("name", d["id"]),
+                "public": bool(d.get("public")),
+                "file_size_limit": d.get("file_size_limit"),
+                "allowed_mime_types": d.get("allowed_mime_types"),
+            }
             return self._send(200, {"name": d["id"]})
         if p.startswith("/object/upload/sign/"):
             if not self._admin():
@@ -193,7 +222,13 @@ class _H(BaseHTTPRequestHandler):
                 tok = secrets.token_urlsafe(24)
                 VIEW_TOKENS[tok] = (b, path, time.time() + int(d.get("expiresIn") or 60))
                 ok = os.path.isfile(_file(b, path))
-                out.append({"path": path, "signedURL": f"/object/sign/{b}/{path}?token={tok}" if ok else None, "error": None if ok else "Either the object does not exist or you do not have access to it"})
+                out.append(
+                    {
+                        "path": path,
+                        "signedURL": f"/object/sign/{b}/{path}?token={tok}" if ok else None,
+                        "error": None if ok else "Either the object does not exist or you do not have access to it",
+                    }
+                )
             return self._send(200, out)
         if p.startswith("/object/sign/"):
             if not self._admin():
@@ -215,7 +250,9 @@ class _H(BaseHTTPRequestHandler):
                     if n.endswith(".meta"):
                         continue
                     full = os.path.join(base, n)
-                    out.append({"name": n, "metadata": json.load(open(full + ".meta")) if os.path.isfile(full) else None})
+                    out.append(
+                        {"name": n, "metadata": json.load(open(full + ".meta")) if os.path.isfile(full) else None}
+                    )
             return self._send(200, out)
         if p in ("/upload/resumable", "/upload/resumable/"):
             tok = self.headers.get("x-signature") or ""
@@ -228,8 +265,13 @@ class _H(BaseHTTPRequestHandler):
             if not t or t[2] < time.time() or (t[0], t[1]) != (meta.get("bucketName"), meta.get("objectName")):
                 return self._send(403, {"error": "invalid signature"})
             uid = secrets.token_hex(8)
-            TUS[uid] = {"bucket": t[0], "path": t[1], "ctype": meta.get("contentType", "application/octet-stream"),
-                        "length": int(self.headers.get("Upload-Length") or 0), "data": bytearray()}
+            TUS[uid] = {
+                "bucket": t[0],
+                "path": t[1],
+                "ctype": meta.get("contentType", "application/octet-stream"),
+                "length": int(self.headers.get("Upload-Length") or 0),
+                "data": bytearray(),
+            }
             first = self._body()
             TUS[uid]["data"] += first
             loc = f"{URL}/storage/v1/upload/resumable/{uid}"
@@ -243,7 +285,9 @@ class _H(BaseHTTPRequestHandler):
         if len(u["data"]) >= u["length"]:
             if not self._store(u["bucket"], u["path"], bytes(u["data"]), u["ctype"]):
                 return None
-        return self._send(code, b"", headers={**headers, "Upload-Offset": str(len(u["data"])), "Tus-Resumable": "1.0.0"})
+        return self._send(
+            code, b"", headers={**headers, "Upload-Offset": str(len(u["data"])), "Tus-Resumable": "1.0.0"}
+        )
 
     def do_PATCH(self):
         p, _ = self._parts()
@@ -262,7 +306,9 @@ class _H(BaseHTTPRequestHandler):
         b, _, path = p[len("/object/") :].partition("/")
         if os.path.exists(_file(b, path)) and self.headers.get("x-upsert") != "true":
             self._body()
-            return self._send(400, {"statusCode": "409", "error": "Duplicate", "message": "The resource already exists"})
+            return self._send(
+                400, {"statusCode": "409", "error": "Duplicate", "message": "The resource already exists"}
+            )
         if self._store(b, path, self._body(), self.headers.get("Content-Type") or "application/octet-stream"):
             return self._send(200, {"Key": f"{b}/{path}"})
         return None
@@ -284,7 +330,9 @@ class _H(BaseHTTPRequestHandler):
             if not t or t[2] < time.time() or (t[0], t[1]) != (b, unquote(path)):
                 self._body()
                 return self._send(400, {"statusCode": "403", "error": "InvalidJWT"})
-            if self._store(b, unquote(path), self._body(), self.headers.get("Content-Type") or "application/octet-stream"):
+            if self._store(
+                b, unquote(path), self._body(), self.headers.get("Content-Type") or "application/octet-stream"
+            ):
                 return self._send(200, {"Key": f"{b}/{path}"})
             return None
         return self._put_admin(p)
@@ -316,8 +364,12 @@ def ensure() -> str:
     import sys
 
     if not _up():
-        subprocess.Popen([sys.executable, os.path.abspath(__file__)], stdout=subprocess.DEVNULL,
-                         stderr=subprocess.DEVNULL, start_new_session=True)
+        subprocess.Popen(
+            [sys.executable, os.path.abspath(__file__)],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+            start_new_session=True,
+        )
         for _ in range(50):
             if _up():
                 break

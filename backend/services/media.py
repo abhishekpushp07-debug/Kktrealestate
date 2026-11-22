@@ -8,8 +8,8 @@ import logging
 import os
 from datetime import UTC, datetime, timedelta
 
-import supa
 import storage
+import supa
 from db import db
 
 log = logging.getLogger("kkt.media")
@@ -89,7 +89,9 @@ async def after_confirm(fid: str) -> None:
     try:
         sha, n = await supa.sha256_of(bucket, path)
         if sha != f["sha256"] or n != f["size"]:
-            await db.files.update_one({"id": fid}, {"$set": {"is_active": False, "hash_state": "mismatch", "deleted_at": _now()}})
+            await db.files.update_one(
+                {"id": fid}, {"$set": {"is_active": False, "hash_state": "mismatch", "deleted_at": _now()}}
+            )
             if not await _still_used(f["storage_key"], fid):
                 await supa.delete(bucket, [path])
             return
@@ -103,11 +105,15 @@ async def after_confirm(fid: str) -> None:
             if fit:
                 data, mime = fit
                 nsha = hashlib.sha256(data).hexdigest()
-                npath = supa.object_path(f["company_id"], supa.kind_dir(f.get("kind"), mime), nsha, "jpg" if mime == "image/jpeg" else "webp")
+                npath = supa.object_path(
+                    f["company_id"], supa.kind_dir(f.get("kind"), mime), nsha, "jpg" if mime == "image/jpeg" else "webp"
+                )
                 await supa.put(bucket, npath, data, mime)
                 await supa.ledger(db, bucket, npath, len(data), mime, nsha)
                 old = f["storage_key"]
-                upd.update({"storage_key": supa.key(bucket, npath), "sha256": nsha, "size": len(data), "content_type": mime})
+                upd.update(
+                    {"storage_key": supa.key(bucket, npath), "sha256": nsha, "size": len(data), "content_type": mime}
+                )
                 await db.files.update_one({"id": fid}, {"$set": upd})
                 if not await _still_used(old):
                     await supa.delete(bucket, [path])
@@ -127,7 +133,9 @@ async def after_confirm(fid: str) -> None:
 async def cleanup_orphans(hours: float = 24) -> dict:
     cut = (datetime.now(UTC) - timedelta(hours=hours)).isoformat()
     removed = 0
-    async for u in db.media_uploads.find({"state": {"$in": ["signed", "rejected"]}, "created_at": {"$lt": cut}}, {"_id": 0}):
+    async for u in db.media_uploads.find(
+        {"state": {"$in": ["signed", "rejected"]}, "created_at": {"$lt": cut}}, {"_id": 0}
+    ):
         k = supa.key(u["bucket"], u["path"])
         if not await _still_used(k) and not await db.media_uploads.find_one(
             {"bucket": u["bucket"], "path": u["path"], "state": "confirmed"}, {"_id": 1}
@@ -146,31 +154,87 @@ async def _items():
     """(collection, record id, field, array, storage key, mime, kind, company, created_at) for every uploaded file."""
     for c in TOP:
         async for d in db[c].find({"storage_key": {"$type": "string"}}, {"_id": 0}):
-            yield c, d["id"], "storage_key", None, d["storage_key"], d.get("content_type") or d.get("mime") or "", d.get("kind"), d.get("company_id"), d.get("created_at")
-    async for p in db.projects.find({"$or": [{"photos.storage_key": {"$type": "string"}}, {"cover_storage_key": {"$type": "string"}}]}, {"_id": 0}):
+            yield (
+                c,
+                d["id"],
+                "storage_key",
+                None,
+                d["storage_key"],
+                d.get("content_type") or d.get("mime") or "",
+                d.get("kind"),
+                d.get("company_id"),
+                d.get("created_at"),
+            )
+    async for p in db.projects.find(
+        {"$or": [{"photos.storage_key": {"$type": "string"}}, {"cover_storage_key": {"$type": "string"}}]}, {"_id": 0}
+    ):
         for ph in p.get("photos") or []:
             if ph.get("storage_key"):
-                yield "projects", p["id"], "photos", ph["id"], ph["storage_key"], ph.get("mime") or "image/jpeg", None, p.get("company_id"), p.get("created_at")
+                yield (
+                    "projects",
+                    p["id"],
+                    "photos",
+                    ph["id"],
+                    ph["storage_key"],
+                    ph.get("mime") or "image/jpeg",
+                    None,
+                    p.get("company_id"),
+                    p.get("created_at"),
+                )
         if p.get("cover_storage_key"):
-            yield "projects", p["id"], "cover_storage_key", None, p["cover_storage_key"], p.get("cover_mime") or "image/jpeg", None, p.get("company_id"), p.get("created_at")
+            yield (
+                "projects",
+                p["id"],
+                "cover_storage_key",
+                None,
+                p["cover_storage_key"],
+                p.get("cover_mime") or "image/jpeg",
+                None,
+                p.get("company_id"),
+                p.get("created_at"),
+            )
     for c in await db.list_collection_names():
         if c in TOP or c == "projects":
             continue
-        async for d in db[c].find({"attachments.storage_key": {"$type": "string"}}, {"_id": 0, "id": 1, "attachments": 1, "company_id": 1, "created_at": 1}):
+        async for d in db[c].find(
+            {"attachments.storage_key": {"$type": "string"}},
+            {"_id": 0, "id": 1, "attachments": 1, "company_id": 1, "created_at": 1},
+        ):
             for i, a in enumerate(d.get("attachments") or []):
                 if a.get("storage_key"):
-                    yield c, d["id"], "attachments", i, a["storage_key"], a.get("mime") or "", None, d.get("company_id"), d.get("created_at")
+                    yield (
+                        c,
+                        d["id"],
+                        "attachments",
+                        i,
+                        a["storage_key"],
+                        a.get("mime") or "",
+                        None,
+                        d.get("company_id"),
+                        d.get("created_at"),
+                    )
 
 
 async def _switch(c, rid, field, arr, new_key, old_key):
     if field == "photos":
-        await db[c].update_one({"id": rid}, {"$set": {"photos.$[p].storage_key": new_key, "photos.$[p].legacy_storage_key": old_key}}, array_filters=[{"p.id": arr}])
+        await db[c].update_one(
+            {"id": rid},
+            {"$set": {"photos.$[p].storage_key": new_key, "photos.$[p].legacy_storage_key": old_key}},
+            array_filters=[{"p.id": arr}],
+        )
     elif field == "attachments":
-        await db[c].update_one({"id": rid, f"attachments.{arr}.storage_key": old_key}, {"$set": {f"attachments.{arr}.storage_key": new_key, f"attachments.{arr}.legacy_storage_key": old_key}})
+        await db[c].update_one(
+            {"id": rid, f"attachments.{arr}.storage_key": old_key},
+            {"$set": {f"attachments.{arr}.storage_key": new_key, f"attachments.{arr}.legacy_storage_key": old_key}},
+        )
     elif field == "cover_storage_key":
-        await db[c].update_one({"id": rid}, {"$set": {"cover_storage_key": new_key, "legacy_cover_storage_key": old_key}})
+        await db[c].update_one(
+            {"id": rid}, {"$set": {"cover_storage_key": new_key, "legacy_cover_storage_key": old_key}}
+        )
     else:
-        await db[c].update_one({"id": rid}, {"$set": {"storage_key": new_key, "legacy_storage_key": old_key, "media_verified_at": _now()}})
+        await db[c].update_one(
+            {"id": rid}, {"$set": {"storage_key": new_key, "legacy_storage_key": old_key, "media_verified_at": _now()}}
+        )
 
 
 def _skip(k: str) -> bool:
@@ -181,7 +245,16 @@ def _skip(k: str) -> bool:
 async def migrate(limit: int | None = None) -> dict:
     """REQ-522: copy each Emergent picture / document to Supabase, verify sha256 by reading it back, switch the record.
     Idempotent (content-hash path, upsert) and resumable (switched records are skipped). Report in settings."""
-    rep = {"state": "running", "started_at": _now(), "copied": 0, "bytes": 0, "verified": 0, "already": 0, "failed": [], "by_collection": {}}
+    rep = {
+        "state": "running",
+        "started_at": _now(),
+        "copied": 0,
+        "bytes": 0,
+        "verified": 0,
+        "already": 0,
+        "failed": [],
+        "by_collection": {},
+    }
     await db.settings.update_one({"key": "media_migration"}, {"$set": {"value": rep}}, upsert=True)
     done = 0
     async for c, rid, field, arr, k, mime, kind, company, created in _items():
@@ -202,7 +275,9 @@ async def migrate(limit: int | None = None) -> dict:
             bucket = supa.bucket_for(kind, mime)
             when = datetime.fromisoformat(created) if isinstance(created, str) else None
             ext = k.rsplit(".", 1)[-1] if "." in k.rsplit("/", 1)[-1] else "bin"
-            path = await supa.find_same(db, company, bucket, sha) or supa.object_path(company, supa.kind_dir(kind, mime), sha, ext[:5], when)
+            path = await supa.find_same(db, company, bucket, sha) or supa.object_path(
+                company, supa.kind_dir(kind, mime), sha, ext[:5], when
+            )
             await supa.put(bucket, path, data, mime)
             got, n = await supa.sha256_of(bucket, path)
             if got != sha or n != len(data):
@@ -212,7 +287,10 @@ async def migrate(limit: int | None = None) -> dict:
             if mime in IMG:
                 if c == "files":
                     names = await make_variants(bucket, path, data)
-                    await db.files.update_one({"id": rid}, {"$set": {"variant_names": names, "variants_state": "ready", "hash_state": "verified"}})
+                    await db.files.update_one(
+                        {"id": rid},
+                        {"$set": {"variant_names": names, "variants_state": "ready", "hash_state": "verified"}},
+                    )
                 else:
                     from services.thumbs import ensure_thumb
 
@@ -253,12 +331,17 @@ async def integrity_check() -> dict:
     async for c, rid, _f, _a, k, _m, _k, _co, _cr in _items():
         if k.startswith(supa.PREFIX):
             jobs.append(one(c, rid, k))
-    async for f in db.files.find({"storage_key": {"$regex": "^sb:"}, "is_active": True}, {"_id": 0, "id": 1, "variant_names": 1, "variants_state": 1, "is_image": 1, "hash_state": 1}):
+    async for f in db.files.find(
+        {"storage_key": {"$regex": "^sb:"}, "is_active": True},
+        {"_id": 0, "id": 1, "variant_names": 1, "variants_state": 1, "is_image": 1, "hash_state": 1},
+    ):
         for v in (f.get("variant_names") or {}).values():
             if str(v).startswith(supa.PREFIX):
                 jobs.append(one("files.variants", f["id"], v))
         if f.get("is_image") and f.get("variants_state") != "ready":
-            missing.append({"collection": "files.variants", "id": f["id"], "object": f"variants {f.get('variants_state')}"})
+            missing.append(
+                {"collection": "files.variants", "id": f["id"], "object": f"variants {f.get('variants_state')}"}
+            )
     await asyncio.gather(*jobs)
     out = {"at": _now(), "checked": checked, "missing_count": len(missing), "missing": missing[:50]}
     await db.settings.update_one({"key": "media_integrity_last"}, {"$set": {"value": out}}, upsert=True)
@@ -307,18 +390,34 @@ async def switch_on() -> dict:
 # ---- System Health (REQ-523) --------------------------------------------------------------------------------------
 async def status() -> dict:
     if not supa.active():
-        return {"configured": False, "connected": False, "message": "not connected — add keys to switch on", "media_folder": supa.env_name()}
-    out = {"configured": True, "routing": supa.routing_on(), "real": supa.is_real(), "plan_bytes": supa.plan_bytes(), "media_folder": supa.env_name()}
+        return {
+            "configured": False,
+            "connected": False,
+            "message": "not connected — add keys to switch on",
+            "media_folder": supa.env_name(),
+        }
+    out = {
+        "configured": True,
+        "routing": supa.routing_on(),
+        "real": supa.is_real(),
+        "plan_bytes": supa.plan_bytes(),
+        "media_folder": supa.env_name(),
+    }
     try:
         out["ping_ms"] = await asyncio.wait_for(supa.ping(), 4)
         out["connected"] = True
     except Exception as e:  # noqa: BLE001
         out.update({"connected": False, "message": "Storage unavailable — " + type(e).__name__})
     rows = await db.storage_ledger.aggregate(
-        [{"$match": {"provider": "supabase", "real": supa.is_real()}},
-         {"$group": {"_id": {"b": "$bucket", "p": "$purpose"}, "bytes": {"$sum": "$bytes"}, "objects": {"$sum": 1}}}]
+        [
+            {"$match": {"provider": "supabase", "real": supa.is_real()}},
+            {"$group": {"_id": {"b": "$bucket", "p": "$purpose"}, "bytes": {"$sum": "$bytes"}, "objects": {"$sum": 1}}},
+        ]
     ).to_list(None)
-    out["by_bucket"] = sorted(({"bucket": r["_id"]["b"], "kind": r["_id"]["p"], "bytes": r["bytes"], "objects": r["objects"]} for r in rows), key=lambda r: -r["bytes"])
+    out["by_bucket"] = sorted(
+        ({"bucket": r["_id"]["b"], "kind": r["_id"]["p"], "bytes": r["bytes"], "objects": r["objects"]} for r in rows),
+        key=lambda r: -r["bytes"],
+    )
     used = sum(r["bytes"] for r in out["by_bucket"])
     pct = round(used * 100 / out["plan_bytes"], 1)
     out.update({"used_bytes": used, "percent": pct, "tone": "red" if pct >= 90 else "amber" if pct >= 70 else "ok"})
@@ -327,5 +426,7 @@ async def status() -> dict:
     if out["integrity"]:
         out["integrity"] = {k: out["integrity"].get(k) for k in ("at", "checked", "missing_count")}
     if out["migration"]:
-        out["migration"] = {k: out["migration"].get(k) for k in ("state", "copied", "bytes", "verified", "missing", "finished_at")}
+        out["migration"] = {
+            k: out["migration"].get(k) for k in ("state", "copied", "bytes", "verified", "missing", "finished_at")
+        }
     return out

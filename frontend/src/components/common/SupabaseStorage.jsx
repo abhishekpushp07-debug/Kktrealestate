@@ -15,15 +15,23 @@ export function SupabaseStorage({ s }) {
         data-testid="ops-supabase-storage"
         data-state={s.configured ? "down" : "off"}
       >
-        <Cloud className="h-3.5 w-3.5" /> Supabase storage: {s.message}{s.media_folder ? ` · Media folder: ${s.media_folder}` : ""}
+        <Cloud className="h-3.5 w-3.5" /> Supabase storage: {s.message}
+        {s.media_folder ? ` · Media folder: ${s.media_folder}` : ""}
       </p>
     );
   const ig = s.integrity;
   return (
-    <div className="mt-2 space-y-1 text-sm" data-testid="ops-supabase-storage" data-state="connected">
-      <p className={`flex items-center gap-1.5 font-medium ${TONE[s.tone]}`} data-testid="ops-supabase-used">
-        <Cloud className="h-3.5 w-3.5" /> Supabase storage: connected · {gb(s.used_bytes)} GB used of{" "}
-        {gb(s.plan_bytes)} GB plan ({s.percent} %) · last integrity check {when(ig?.at)}
+    <div
+      className="mt-2 space-y-1 text-sm"
+      data-testid="ops-supabase-storage"
+      data-state="connected"
+    >
+      <p
+        className={`flex items-center gap-1.5 font-medium ${TONE[s.tone]}`}
+        data-testid="ops-supabase-used"
+      >
+        <Cloud className="h-3.5 w-3.5" /> Supabase storage: connected · {gb(s.used_bytes)} GB used
+        of {gb(s.plan_bytes)} GB plan ({s.percent} %) · last integrity check {when(ig?.at)}
         {ig ? ` (${ig.missing_count ? `${ig.missing_count} missing` : "nothing missing"})` : ""}
       </p>
       <ul className="ml-5 space-y-0.5 text-xs text-txt-muted" data-testid="ops-supabase-breakdown">
@@ -38,8 +46,8 @@ export function SupabaseStorage({ s }) {
       </p>
       {s.migration && (
         <p className="text-xs text-txt-muted" data-testid="ops-supabase-migration">
-          Move from Emergent storage: {s.migration.state} · {s.migration.copied} copied and verified ·{" "}
-          {mb(s.migration.bytes || 0)} MB · {s.migration.missing ?? 0} missing
+          Move from Emergent storage: {s.migration.state} · {s.migration.copied} copied and verified
+          · {mb(s.migration.bytes || 0)} MB · {s.migration.missing ?? 0} missing
         </p>
       )}
     </div>

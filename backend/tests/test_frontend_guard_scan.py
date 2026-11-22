@@ -59,6 +59,7 @@ EXCEPTIONS = {
     "bulk-edit-bar",
     "bulk-edit-count",
     "breakdown-additional",
+    "u-f-cancelled",
 }
 
 

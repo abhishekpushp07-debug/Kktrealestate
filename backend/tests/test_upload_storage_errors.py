@@ -102,7 +102,9 @@ def test_complete_with_supabase_unreachable_is_503_storage_unavailable(client, m
     monkeypatch.setenv("KKT_SUPABASE_KEY", "k")
     monkeypatch.setitem(supa._ready, "buckets", True)  # switched on: buckets verified earlier
     supa._clients.clear()
-    monkeypatch.setattr(supa, "time", SimpleNamespace(sleep=lambda s: None, time=time.time, perf_counter=time.perf_counter))
+    monkeypatch.setattr(
+        supa, "time", SimpleNamespace(sleep=lambda s: None, time=time.time, perf_counter=time.perf_counter)
+    )
     puts = []
     monkeypatch.setattr(storage, "_put_stream", lambda *a, **k: puts.append(a))
     t0 = time.perf_counter()
