@@ -8,8 +8,10 @@ from services.counters import recompute_all
 from utils import ApiError, now_iso
 
 TEST_RE = re.compile(r"\bQA\b|(?i:\btest\b)|(?i:load test)|\bLT CLP\b|^QSH|S1ACC|S1 Acceptance|^Own-T[0-9A-F]{3,6}$")
+LOAN_TEST_RE = re.compile(r"(?i)\btscheck\b")  # tester-made project loans (bank / account "tscheck-…")
 TEST_TOWERS = {"QA Tower S1", "Tower M2 (test)", "Tower QA 92712", "QA Tower", "Tower S (setup test)", "Tower Z (test)"}
-EXPLICIT = {"customers": {"CUST-2627-0085"}, "bookings": {"BK-2627-0030"}, "payments": {"KKT/2627/00590"}}
+EXPLICIT = {"customers": {"CUST-2627-0085"}, "bookings": {"BK-2627-0030"}, "payments": {"KKT/2627/00590"},
+            "loan_accounts": {"CF-E1A3EB"}}  # fmt: skip  # CF-E1A3EB: a tester's script loan (python-requests, 22 Nov)
 EXTRA_PLANS = {"M2 Flexi"}
 NAMED = (
     "payment_plans",
@@ -203,6 +205,17 @@ async def _loose_ends(plan: dict, bids: list):
         if is_test(m.get("subject"), m.get("customer_name"))
     ]
     plan["messages"] = {"$or": [plan["messages"], {"id": {"$in": msgs}}]}
+    loans = [
+        x["id"]
+        for x in await db.project_loans.find(
+            {}, {"_id": 0, "id": 1, "bank": 1, "account_no": 1, "project_id": 1}
+        ).to_list(None)
+        if is_test(x.get("bank"), x.get("account_no"))
+        or LOAN_TEST_RE.search(f"{x.get('bank')} {x.get('account_no')}")
+        or x.get("account_no") in EXPLICIT["loan_accounts"]
+    ]
+    for coll in ("project_loans", "loan_disbursements", "loan_repayments", "loan_notices"):
+        plan[coll] = {"id": {"$in": loans}} if coll == "project_loans" else {"loan_id": {"$in": loans}}
 
 
 async def _select(extra: dict) -> dict:
