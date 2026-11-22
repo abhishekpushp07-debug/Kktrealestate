@@ -719,6 +719,38 @@ def main(base):
         rows.append((f"report {l[5:].split(' report=')[0].strip()}", "", "", l[:4], "tools/tieout_reports.py"))
     tie("Phase I report tie-outs all PASS", True, reports_ok, f"{len(rep_lines)} report ties")
 
+    # R0 laws: document series gap-free / no duplicates · invoice parts = amount · money from all sources = its parts
+    from services.elite.payment_docs import invoice_lines
+
+    broken, dup = 0, 0
+    for grp in db.doc_numbers.aggregate(
+        [{"$match": {"company_id": cid}}, {"$group": {"_id": ["$series", "$fy"], "s": {"$push": "$seq"}}}]
+    ):
+        s = sorted(grp["s"])
+        broken += s != list(range(1, len(s) + 1))
+        dup += len(s) != len(set(s))
+    tie("R0 receipt series gap-free (series with a gap)", broken, 0)
+    tie("R0 receipt series duplicates", dup, 0)
+    inv_bad = 0
+    for n in db.doc_numbers.find({"company_id": cid, "series": "invoice"}, {"payment_id": 1}):
+        p = db.payments.find_one({"id": n["payment_id"]}, {"_id": 0})
+        b = db.bookings.find_one({"id": p["booking_id"]}, {"pricing.agreement_gst_percent": 1}) or {}
+        L = invoice_lines(p, float((b.get("pricing") or {}).get("agreement_gst_percent") or 0))
+        got = sum(r["taxable"] + r["cgst"] + r["sgst"] for r in L["rows"]) + ((L["advance"] or {}).get("amount") or 0)
+        inv_bad += got != p["amount_paise"]
+    tie("R0 Σ taxable + CGST + SGST (+ advance) = amount, every invoice", inv_bad, 0)
+    m = g("/project-loans/money/all-sources")
+    tie(
+        "R0 money from all sources = its parts",
+        m["total_paise"],
+        sum(v for k, v in m.items() if k.endswith("_paise") and k != "total_paise"),
+    )
+    raw_all = sum(
+        p["amount_paise"] for p in db.payments.find({"company_id": cid, "status": "Cleared"}, {"amount_paise": 1})
+    )
+    raw_all += sum(d["amount_paise"] for d in db.loan_disbursements.find({"company_id": cid}, {"amount_paise": 1}))
+    tie("R0 money from all sources = raw cleared receipts + disbursements", m["total_paise"], raw_all)
+
     # 3J v2 Q-60: the money-model laws on every new-model booking (stored price snapshot vs the ledger fields)
     bad = {k: 0 for k in ("split", "agreement", "deal", "gst", "ledger_total", "p5_bucket", "gst_line")}
     n3j = 0

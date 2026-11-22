@@ -43,6 +43,18 @@ def dump(a):
         out["reports"][f"{p}?{json.dumps(q, sort_keys=True)}"] = clean(
             {k: d.get(k) for k in ("rows", "totals", "carried")}
         )
+    if a.block == "auto":  # block with most bookings, its first pending stage
+        mdb = MongoClient(os.environ["MONGO_URL"])[a.db]
+        top = list(
+            mdb.bookings.aggregate([{"$group": {"_id": "$block_id", "n": {"$sum": 1}}}, {"$sort": {"n": -1, "_id": 1}}])
+        )
+        for t in top:
+            st = c.get(f"/api/blocks/{t['_id']}/construction").json().get("stages") or []
+            pend = [s for s in st if s.get("status") != "Completed"]
+            if pend:
+                a.block, a.stage = t["_id"], pend[0]["stage_id"]
+                break
+        out["picked"] = {"block": a.block, "stage": a.stage}
     r = c.post(f"/api/blocks/{a.block}/construction/stage", json={"stage_id": a.stage, "completed_on": "2026-11-17"})
     r.raise_for_status()
     out["stage"] = clean({k: v for k, v in r.json().items() if k not in ("block",)})

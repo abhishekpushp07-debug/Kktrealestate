@@ -439,7 +439,8 @@ class VU:
             M.ok(
                 "ledger_received_equals_payment",
                 received == round(amt * 100),
-                f"received {received} vs {round(amt * 100)}",
+                f"received {received} vs {round(amt * 100)} · booking {bk.get('booking_number')} rows {len(led['rows'])} "
+                f"pay {(pay or {}).get('status')} {(pay or {}).get('receipt_number')}",
             )
             M.ok("ledger_bill_raised_positive", raised > 0, raised)
         else:
