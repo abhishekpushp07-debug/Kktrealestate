@@ -5,7 +5,6 @@ import asyncio
 import hashlib
 import io
 import logging
-import os
 from datetime import UTC, datetime, timedelta
 
 import storage
@@ -121,11 +120,11 @@ async def after_confirm(fid: str) -> None:
             try:
                 upd["variant_names"] = await make_variants(bucket, path, data)
                 upd["variants_state"] = "ready"
-            except Exception:  # noqa: BLE001 — undecodable image: original still opens
+            except Exception:
                 log.exception("variants failed for %s", fid)
                 upd["variants_state"] = "failed"
         await db.files.update_one({"id": fid}, {"$set": upd})
-    except Exception:  # noqa: BLE001 — the nightly integrity check lists what is still unverified
+    except Exception:
         log.exception("after_confirm failed for %s", fid)
 
 
@@ -358,7 +357,7 @@ async def nightly_loop():
             try:
                 await cleanup_orphans()
                 await integrity_check()
-            except Exception:  # noqa: BLE001
+            except Exception:
                 log.exception("media nightly failed")
         await asyncio.sleep(24 * 3600)
 
@@ -374,11 +373,26 @@ def start_migration() -> bool:
     return True
 
 
+async def smoke_gate() -> str | None:
+    """A real project stays off (no buckets, no routing, no migration) until tools/supa_real_smoke.py passed for this URL."""
+    if not supa.is_real():
+        return None
+    from urllib.parse import urlparse
+
+    ok = ((await db.settings.find_one({"key": "supabase_smoke"}, {"_id": 0, "value": 1})) or {}).get("value") or {}
+    host = urlparse(supa._cfg()[0]).hostname
+    if ok.get("ok") and ok.get("host") == host:
+        return None
+    return "waiting for the real smoke (python -m tools.supa_real_smoke)"
+
+
 async def switch_on() -> dict:
     """Keys present (start-up or by hand): create / verify the private buckets; only then do new uploads route to
     Supabase; then start (or resume) the one-time migration in the background unless it already finished clean."""
     if not supa.active():
         return {"switched_on": False, "why": "keys not set"}
+    if why := await smoke_gate():
+        return {"switched_on": False, "why": why}
     buckets = await supa.ensure_buckets()
     if not supa.routing_on():
         return {"switched_on": False, "why": "bucket check failed", "buckets": buckets}

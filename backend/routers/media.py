@@ -186,6 +186,8 @@ ADMIN = "admin.data.backup"
 
 @router.post("/buckets")
 async def buckets(request: Request, user: dict = Depends(require(ADMIN))):
+    if why := await media.smoke_gate():
+        raise ApiError(409, why, "SUPABASE_SMOKE_PENDING")
     out = await supa.ensure_buckets()
     await write_audit(user, "media.buckets", "settings", "supabase", after={"buckets": out}, ip=client_ip(request))
     return {"buckets": out}
@@ -204,6 +206,8 @@ async def migrate(request: Request, user: dict = Depends(require(ADMIN))):
     """REQ-522: one-time copy from Emergent storage (idempotent, resumable). Poll GET /media/migrate."""
     if not supa.active():
         raise ApiError(409, "Supabase is not connected yet", "SUPABASE_NOT_CONFIGURED")
+    if why := await media.smoke_gate():
+        raise ApiError(409, why, "SUPABASE_SMOKE_PENDING")
     if not media.start_migration():
         raise ApiError(409, "Migration already running", "ALREADY_RUNNING")
     await write_audit(user, "media.migrate", "settings", "supabase", after={"started": True}, ip=client_ip(request))

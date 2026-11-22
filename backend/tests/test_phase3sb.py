@@ -374,3 +374,36 @@ def test_dormant_without_keys(monkeypatch):
     assert not supa.active() and not supa.routing_on()
     assert storage.provider_for("kkt-erp/cms/a.png") == "emergent"
     assert storage.provider_for("files/ab/x.pdf") == "emergent"
+
+
+def test_real_project_waits_for_smoke(monkeypatch):
+    """A real project: no buckets / routing / migration until the ≤ 1 KB real smoke passed for this very URL."""
+    import asyncio
+
+    from services import media
+
+    class _S:
+        def __init__(self, v):
+            self.v = v
+
+        async def find_one(self, *a, **k):
+            return self.v
+
+    class _D:
+        settings = None
+
+    monkeypatch.setenv("KKT_SUPABASE_URL", "https://abcdefgh.supabase.co")
+    monkeypatch.setenv("KKT_SUPABASE_KEY", "x")
+    d = _D()
+    monkeypatch.setattr(media, "db", d)
+    for value, gated in (
+        (None, True),
+        ({"value": {"ok": False, "host": "abcdefgh.supabase.co"}}, True),
+        ({"value": {"ok": True, "host": "other.supabase.co"}}, True),
+        ({"value": {"ok": True, "host": "abcdefgh.supabase.co"}}, False),
+    ):
+        d.settings = _S(value)
+        assert (asyncio.run(media.smoke_gate()) is not None) is gated, value
+    d.settings = _S(None)
+    out = asyncio.run(media.switch_on())
+    assert out["switched_on"] is False and "smoke" in out["why"] and not supa.routing_on()
