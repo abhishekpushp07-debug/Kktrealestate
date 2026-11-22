@@ -574,8 +574,15 @@ except ImportError:
     pass
 
 
+_SESSION_T0 = None
+
+
 def pytest_sessionstart(session):
     """Pristine state for one green run: clear QA debris left by interrupted runs (test towers/customers, stray MFA enrolments)."""
+    global _SESSION_T0
+    from datetime import UTC, datetime
+
+    _SESSION_T0 = datetime.now(UTC)
     if not hasattr(session.config, "workerinput"):  # controller only
         try:
             os.remove(_TOKEN_FILE)
@@ -733,12 +740,15 @@ def pytest_sessionfinish(session, exitstatus):
     """A failed run keeps the private backend's log (next session overwrites /tmp/kkt_test_backend.log).
     3S REQ-467: the suite fails if any object reached the real File & media storage (ledger rows with real=True)."""
     if not os.environ.get("PYTEST_XDIST_WORKER"):
+        from bson import ObjectId
         from pymongo import MongoClient
 
-        n = MongoClient(os.environ["MONGO_URL"])[TEST_DB].storage_ledger.count_documents({"real": True})
+        # rows written during this session only (the DB copy carries the source database's own real rows)
+        new = {"real": True, "_id": {"$gte": ObjectId.from_datetime(_SESSION_T0)}}
+        n = MongoClient(os.environ["MONGO_URL"])[TEST_DB].storage_ledger.count_documents(new)
         print(f"\n[3S] real File & media storage writes this suite: {n}")
         sb = MongoClient(os.environ["MONGO_URL"])[TEST_DB].storage_ledger.count_documents(
-            {"provider": "supabase", "real": True}
+            {**new, "provider": "supabase"}
         )
         print(f"[3SB] real Supabase writes this suite: {sb}")
         if n:
