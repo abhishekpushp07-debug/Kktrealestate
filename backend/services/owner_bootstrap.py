@@ -31,6 +31,10 @@ def request_host(request: Request) -> str:
 
 
 def demo_host_allowed(host: str) -> bool:
+    import supa
+
+    if supa.env_name() == "prod" and supa.same_site(host, supa.expected_host()):
+        return False  # D6: the live site (apex or www) never allows demo logins, whatever DEMO_LOGIN_HOSTS says
     extra = [x.strip().lower() for x in os.environ.get("DEMO_LOGIN_HOSTS", "").split(",") if x.strip()]
     return any(fnmatch.fnmatch(host, pat) for pat in _DEFAULT_DEMO_HOSTS + extra)
 

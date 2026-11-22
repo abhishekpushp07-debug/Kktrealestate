@@ -480,3 +480,36 @@ def test_d5_demo_logins_are_host_gated():
     assert demo_login_allowed(req("flat-ledger-11.preview.emergentagent.com"))
     for h in ("kkt.billpe.com", "flat-ledger-11.emergent.host", "evil.preview.emergentagent.com.attacker.io"):
         assert not demo_login_allowed(req(h)), h
+
+
+
+# ---- D6: apex ≡ www for the D4 host match; the live site never allows demo logins ------------------------------
+def test_d6_apex_and_www_are_one_site_nothing_else(monkeypatch):
+    for erp in ("https://www.billpe.com", "https://billpe.com"):
+        for host in ("www.billpe.com", "billpe.com"):
+            calls = _d4(monkeypatch, erp, "liveprojectref0000000")
+            supa.note_host(host, "/api/dashboard")
+            assert supa.active() and supa.host_mismatch() is None and calls == [], (erp, host)
+    for host in ("www.billpe.com.evil.io", "evilbillpe.com", "kkt.billpe.com", "www.www.billpe.com", "app.billpe.com"):
+        _d4(monkeypatch, "https://www.billpe.com", "liveprojectref0000000")
+        supa.note_host(host, "/api/dashboard")
+        assert not supa.active() and supa.host_mismatch() == ("www.billpe.com", host), host
+
+
+def test_d6_demo_logins_refused_on_billpe_apex_and_www(monkeypatch):
+    from types import SimpleNamespace
+
+    from services.owner_bootstrap import demo_login_allowed
+
+    def req(h):
+        return SimpleNamespace(headers={"x-forwarded-host": h})
+
+    monkeypatch.setenv("ERP_PUBLIC_URL", "https://www.billpe.com")
+    for extra in ("", "billpe.com,www.billpe.com,*.billpe.com*"):  # even a live-slot DEMO_LOGIN_HOSTS can't re-open it
+        monkeypatch.setenv("DEMO_LOGIN_HOSTS", extra)
+        for h in ("billpe.com", "www.billpe.com"):
+            assert not demo_login_allowed(req(h)), (extra, h)
+    monkeypatch.setenv("DEMO_LOGIN_HOSTS", "")
+    for h in ("www.billpe.com.evil.io", "billpe.com.evil.io"):
+        assert not demo_login_allowed(req(h)), h
+    assert demo_login_allowed(req("flat-ledger-11.preview.emergentagent.com"))

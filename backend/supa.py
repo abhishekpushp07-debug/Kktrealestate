@@ -97,6 +97,11 @@ def expected_host() -> str:
     return (urlparse((os.environ.get("ERP_PUBLIC_URL") or "").strip()).hostname or "").lower()
 
 
+def same_site(a: str, b: str) -> bool:
+    """D6: apex and www of one host are the same site (billpe.com ≡ www.billpe.com) — nothing else."""
+    return bool(a and b) and a.removeprefix("www.") == b.removeprefix("www.")
+
+
 def note_host(host: str, path: str = "") -> None:
     """D4: Supabase may switch on only after this process served a real request on ERP_PUBLIC_URL's own host. Health
     probes and internal hosts never count."""
@@ -105,7 +110,7 @@ def note_host(host: str, path: str = "") -> None:
         return
     if _INTERNAL.match(host):
         return
-    if host == expected_host():
+    if same_site(host, expected_host()):
         _HOST["match"] = True
     else:
         _HOST["mismatch"] = host
