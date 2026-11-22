@@ -13,6 +13,7 @@ from deps import require
 from services import clock
 from services import family as FAM
 from services.loan_schedule import generate
+from services.pdf import fmt_date, inr
 from utils import ApiError, StrictModel, base_doc, client_ip, get_or_404, now_iso, write_audit
 
 router = APIRouter(prefix="/project-loans", tags=["project-loans"])
@@ -294,7 +295,7 @@ async def reminders(company_id: str) -> list[dict]:
                 "amount_paise": r["amount_paise"],
                 "late": late,
                 "bank": loans.get(r["loan_id"], {}).get("bank"),
-                "text": f"Project loan: ₹{r['amount_paise'] / 100:,.0f} due on {r['due_date']} — not marked done",
+                "text": f"Project loan: {inr(r['amount_paise'])} due on {fmt_date(r['due_date'])} — not marked done",
             }  # fmt: skip
         )
     return out

@@ -49,6 +49,7 @@ import {
 } from "@/components/ui/sheet";
 import { useCatalogues } from "@/hooks/useCatalogues";
 import { Button } from "@/components/ui/button";
+import { eliteDocUrl, useEliteDocs } from "@/components/common/EliteDoc";
 import { businessToday } from "@/lib/businessDay";
 
 const month = () =>
@@ -132,7 +133,7 @@ function ReasonSheet({ item, onClose, onDone }) {
 }
 
 /** One ⋯ per receipt: history, print / share receipt, reverse (permissions + confirm sheet unchanged). */
-function RowMenu({ p, can, onAct }) {
+function RowMenu({ p, can, onAct, docs }) {
   const [hist, setHist] = useState(false);
   return (
     <>
@@ -160,6 +161,14 @@ function RowMenu({ p, can, onAct }) {
               Print / share receipt
             </DropdownMenuItem>
           )}
+          {docs?.[p.id] && can("finance.receipt.download") && (
+            <DropdownMenuItem
+              onSelect={() => window.open(eliteDocUrl(p.id), "_blank")}
+              data-testid={`elite-doc-${p.id}`}
+            >
+              {docs[p.id].kind} {docs[p.id].number}
+            </DropdownMenuItem>
+          )}
           {p.status === "Cleared" && can("finance.payment.reverse") && (
             <DropdownMenuItem
               onSelect={() => onAct({ p, kind: "reverse" })}
@@ -182,7 +191,7 @@ function RowMenu({ p, can, onAct }) {
   );
 }
 
-function Row({ p, can, onAct, nav }) {
+function Row({ p, can, onAct, nav, docs }) {
   return (
     <li
       className="flex flex-wrap items-center gap-3 px-6 py-3 md:flex-nowrap"
@@ -233,7 +242,7 @@ function Row({ p, can, onAct, nav }) {
             </Button>
           </>
         )}
-        <RowMenu p={p} can={can} onAct={onAct} />
+        <RowMenu p={p} can={can} onAct={onAct} docs={docs} />
       </div>
     </li>
   );
@@ -263,6 +272,7 @@ export default function Payments() {
     pageSize: 20,
   });
   const cheques = useFetch("/payments/cheques-in-hand");
+  const docs = useEliteDocs((list.items || []).map((p) => p.id));
   const home = useFetch("/dashboard/home");
   const demands = useList(
     "/payments/demands",
@@ -463,7 +473,7 @@ export default function Payments() {
             () => (
               <ul className="divide-y divide-warm-100" data-testid="receipts-list">
                 {list.items.map((p) => (
-                  <Row key={p.id} p={p} can={can} onAct={setAct} nav={nav} />
+                  <Row key={p.id} p={p} can={can} onAct={setAct} nav={nav} docs={docs} />
                 ))}
               </ul>
             ),

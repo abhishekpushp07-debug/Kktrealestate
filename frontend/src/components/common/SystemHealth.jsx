@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Activity, Database, HardDrive, RefreshCw, Timer } from "lucide-react";
 import api from "@/lib/api";
+import { CompanyDetailsWarning } from "@/components/common/EliteDoc";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 import { DemoRefresh } from "./DemoRefresh";
@@ -481,6 +482,7 @@ export function SystemHealthCard() {
           <FastCache r={d.caches?.redis} />
           <ReportFigures r={d.report_figures} />
           <Review3IR r={d.review_3ir} />
+          <CompanyDetailsWarning testId="health-company-details-warning" />
           <FileStorage s={d.file_storage} />
           <MemberNumbers m={d.member_numbers} />
           <div className="mt-5 grid gap-4 md:grid-cols-2 [&>*]:min-w-0">

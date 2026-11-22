@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { DateInput } from "@/components/common/DateInput";
+import { EliteDocLink, useEliteDocs } from "@/components/common/EliteDoc";
 import { AmountInput } from "@/components/common/AmountInput";
 import {
   ArrowDownToLine,
@@ -61,6 +62,7 @@ export default function Roznamcha({ embedded }) {
     remarks: "",
   });
   const { data: d, loading, reload } = useFetch(`/roznamcha?date=${date}`, [date]);
+  const elite = useEliteDocs((d?.receipts || []).map((p) => p.id));
   const { options: banks } = useMasterOptions("bank-accounts", (b) => ({
     value: b.id,
     label: `${b.bank_name} ${b.account_number_masked || ""}`,
@@ -376,6 +378,11 @@ export default function Roznamcha({ embedded }) {
                       >
                         <td className="px-6 py-2 font-mono text-xs text-txt-secondary">
                           {p.receipt_number}
+                          <EliteDocLink
+                            id={p.id}
+                            docs={elite}
+                            className="ml-1 inline-flex align-middle"
+                          />
                         </td>
                         <td className="px-4 py-2">
                           <div className="flex items-center gap-2">

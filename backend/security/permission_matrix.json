@@ -304,6 +304,12 @@
  "GET /api/doc-series/audit": [
   "finance.payment.view"
  ],
+ "GET /api/doc-series/company-check": [
+  "<authenticated>"
+ ],
+ "GET /api/doc-series/lookup": [
+  "finance.payment.view"
+ ],
  "GET /api/docgen/booking/{booking_id}/pickers": [
   "documents.document.view"
  ],
@@ -668,6 +674,9 @@
   "<portal>"
  ],
  "GET /api/portal/bookings/{booking_id}/payments": [
+  "<portal>"
+ ],
+ "GET /api/portal/bookings/{booking_id}/payments/{payment_id}/document.pdf": [
   "<portal>"
  ],
  "GET /api/portal/bookings/{booking_id}/payments/{payment_id}/receipt.pdf": [

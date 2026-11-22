@@ -689,6 +689,18 @@ async def booking_payments(b: dict = Depends(portal_booking)):
         .sort("payment_date", -1)
         .to_list(None)
     )
+    docs = {
+        d["payment_id"]: d
+        async for d in db.doc_numbers.find(
+            {"payment_id": {"$in": [p["id"] for p in ps]}}, {"_id": 0, "payment_id": 1, "series": 1, "number": 1}
+        )
+    }
+    for p in ps:  # R0: the Elite tax invoice / P5 receipt, same visibility as the classic receipt
+        if d := docs.get(p["id"]):
+            p["document"] = {
+                "number": d["number"],
+                "kind": "P5 receipt" if d["series"] == "p5" else "Tax invoice-cum-receipt",
+            }
     return present_money({"items": ps, "pending_cheques": [p for p in ps if p["status"] == "Pending"]})
 
 
@@ -931,6 +943,17 @@ async def receipt_pdf(payment_id: str, b: dict = Depends(portal_booking), acc: d
     if not await db.payments.find_one({"id": payment_id, "booking_id": b["id"]}, {"_id": 1}):
         raise ApiError(404, "Receipt not found", "NOT_FOUND")
     content, name = await build_receipt_pdf(payment_id, _staff_ctx(acc))
+    return _pdf.pdf_response(content, name)
+
+
+@router.get("/bookings/{booking_id}/payments/{payment_id}/document.pdf")
+async def document_pdf(payment_id: str, b: dict = Depends(portal_booking), acc: dict = Depends(portal_user)):
+    """R0: the same bytes as staff GET /api/payments/{id}/document."""
+    from routers.elite_docs import elite_pdf
+
+    if not await db.payments.find_one({"id": payment_id, "booking_id": b["id"]}, {"_id": 1}):
+        raise ApiError(404, "Receipt not found", "NOT_FOUND")
+    content, name = await elite_pdf(payment_id, b["company_id"])
     return _pdf.pdf_response(content, name)
 
 

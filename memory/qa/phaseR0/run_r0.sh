@@ -3,7 +3,7 @@
 cd /app/backend
 set -a && . ./.env && set +a
 O=/app/memory/qa/phaseR0
-FILES="tests/test_phaseR0.py tests/test_phase3s_storage.py tests/test_phase_j4_files.py tests/test_upload_storage_errors.py tests/test_phase3j_iter21.py tests/test_phase3j_fresh.py tests/test_refresh_keeps_setup.py tests/test_static_gates.py tests/test_phase3j_cost_gate.py tests/test_ops.py"
+FILES="tests/test_phaseR0.py tests/test_phaseR0_fixes.py tests/test_permission_matrix.py tests/test_openapi_snapshot.py tests/test_format_gate.py tests/test_business_day_guard.py tests/test_browser_controls_gate.py tests/test_phase_s2_wording.py tests/test_error_registry.py tests/test_audit_history.py tests/test_price_truth.py tests/test_p5_wording.py tests/test_p5_rendered.py tests/test_phase_5.py tests/test_phase3s_storage.py tests/test_phase_j4_files.py tests/test_upload_storage_errors.py tests/test_phase3j_iter21.py tests/test_phase3j_fresh.py tests/test_refresh_keeps_setup.py tests/test_static_gates.py tests/test_phase3j_cost_gate.py tests/test_ops.py"
 echo "start $(date -u +%T)" > $O/gates.log
 if [ -z "$SKIP_AFFECTED" ]; then
 timeout 2400 python -m pytest $FILES -n 2 -p no:cacheprovider -q --tb=short -rfE > $O/affected_sa.log 2>&1
@@ -24,8 +24,7 @@ pkill -f "port 8041"
 mongosh --port $P --quiet --eval 'db.adminCommand({shutdown:1})' >/dev/null 2>&1
 rm -rf $D
 fi
-timeout 5400 python -m pytest tests -n 2 -p no:cacheprovider -q --tb=short -rfE -o faulthandler_timeout=420 --durations=15 > $O/full_sa.log 2>&1
-echo "full_sa exit $?" >> $O/gates.log
+[ -z "$SKIP_FULL" ] && timeout 5400 python -m pytest tests -n 2 -p no:cacheprovider -q --tb=short -rfE -o faulthandler_timeout=420 --durations=15 > $O/full_sa.log 2>&1 && echo "full_sa exit $?" >> $O/gates.log
 pkill -f "port 8021"
 python tools/tieout.py --base http://localhost:8001 --out $O/tieout_preview.md > $O/tieout_preview.log 2>&1
 echo "tieout exit $?" >> $O/gates.log

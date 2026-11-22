@@ -1,4 +1,5 @@
 import { plural } from "@/lib/format";
+import { CompanyDetailsWarning } from "@/components/common/EliteDoc";
 import { HistoryButton } from "@/components/common/HistoryTimeline";
 import { Link } from "react-router-dom";
 import { MfaCard, SessionsCard, ImportCenter } from "@/components/common/SecurityCards";
@@ -429,6 +430,7 @@ export default function Settings() {
               data-testid="settings-name-input"
             />
           </Field>
+          <CompanyDetailsWarning testId="settings-company-details-warning" />
           <Field label="Legal name">
             <Input
               value={c.legal_name || ""}

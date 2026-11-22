@@ -1,11 +1,13 @@
 """R0-C (REQ-484…487, 490): the Elite tax invoice-cum-receipt and P5 receipt — one page each, generated on demand,
 same bytes for the same data, never stored. Built on services.elite.style (the shared design system)."""
 
+from reportlab.pdfbase import pdfmetrics
+
 from crypto import decrypt_field, mask
 from db import db
 from reports_v3.three import of as three_of
 from services import clock, doc_series
-from services.elite.style import MARGIN, PAGE_H, PAGE_W, TYPE, Page, rupees
+from services.elite.style import FONTS, MARGIN, PAGE_H, PAGE_W, TYPE, Page, rupees
 from services.money import amount_in_words
 from services.pdf import fmt_date, verify_code
 
@@ -109,6 +111,14 @@ async def gather(payment_id: str, company_id: str) -> dict | None:
     }
 
 
+ID_FIELDS = (("GSTIN", "gstin"), ("PAN", "pan"), ("RERA", "rera_registration"))
+
+
+def company_gaps(co: dict, has_bank: bool) -> list[str]:
+    """R0 fix: what a tax invoice needs from Settings → Company and is still missing."""
+    return [k for k, f in ID_FIELDS if not co.get(f)] + ([] if has_bank else ["Bank details"])
+
+
 def _header(pg: Page, co: dict, title: str, number: str, day: str, extra: list[tuple[str, str]]) -> float:
     pg.band(16, PAGE_H - 92, PAGE_W - 32, 76, "navy")
     pg.emblem(MARGIN + 18, PAGE_H - 52, 17)
@@ -116,16 +126,12 @@ def _header(pg: Page, co: dict, title: str, number: str, day: str, extra: list[t
     a = co.get("address") or {}
     addr = ", ".join(x for x in (a.get("line1"), a.get("city"), a.get("state"), a.get("pincode")) if x)
     pg.text(MARGIN + 44, PAGE_H - 59, addr, TYPE["small"], "sans", "gold_soft")
-    ids = " · ".join(
-        x
-        for x in (
-            co.get("gstin") and f"GSTIN {co['gstin']}",
-            co.get("pan") and f"PAN {co['pan']}",
-            co.get("rera_registration") and f"RERA {co['rera_registration']}",
-        )
-        if x
-    )
+    ids = " · ".join(f"{k} {co[f]}" for k, f in ID_FIELDS if co.get(f))
     pg.text(MARGIN + 44, PAGE_H - 70, ids, TYPE["small"], "sans", "gold_soft")
+    gaps = " · ".join(f"{k}: not set" for k, f in ID_FIELDS if not co.get(f))  # never silently omitted
+    if gaps:
+        x = MARGIN + 44 + (pdfmetrics.stringWidth(ids + " · ", FONTS["sans"], TYPE["small"]) if ids else 0)
+        pg.text(x, PAGE_H - 70, gaps, TYPE["small"], "sans", "muted")
     pg.text(PAGE_W - MARGIN, PAGE_H - 44, title, TYPE["h2"] + 1, "serif_b", "gold", "right")
     pg.text(PAGE_W - MARGIN, PAGE_H - 58, number, TYPE["h1"], "sans_b", "white", "right")
     pg.text(PAGE_W - MARGIN, PAGE_H - 70, f"Date {fmt_date(day)}", TYPE["small"], "sans", "gold_soft", "right")
@@ -292,7 +298,9 @@ def render_invoice(j: dict) -> bytes:
         pg.text(MARGIN + i * 133, y - 12, rupees(v), TYPE["h2"], "sans_b", "emerald" if i == 3 else "navy")
     y -= 30
     bk = j["bank"]
-    if bk:
+    if not bk:
+        pg.text(MARGIN, y, "BANK DETAILS: not set", TYPE["small"] - 0.6, "sans_b", "muted")
+    else:
         pg.text(MARGIN, y, "BANK DETAILS", TYPE["small"] - 0.6, "sans_b", "muted")
         pg.text(
             MARGIN,

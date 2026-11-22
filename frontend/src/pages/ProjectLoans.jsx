@@ -7,6 +7,7 @@ import { useAuth } from "@/context/AuthContext";
 import { Card } from "@/components/v2";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { fmtDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { businessToday } from "@/lib/businessDay";
@@ -122,13 +123,16 @@ function Loan({ l, edit, reload }) {
       toast.error(errMsg(err));
     }
   };
-  const done = async (r) => {
+  const [mk, setMk] = useState(null);
+  const done = async () => {
     try {
-      await api.post(`/project-loans/${l.id}/repayments/${r.id}/done`, {
-        paid_on: today(),
-        amount: r.amount_paise / 100,
+      await api.post(`/project-loans/${l.id}/repayments/${mk.row.id}/done`, {
+        paid_on: mk.paid_on,
+        amount: Number(mk.amount),
+        reference: mk.reference || null,
       });
       toast.success("Marked done");
+      setMk(null);
       reload();
     } catch (err) {
       toast.error(errMsg(err));
@@ -213,27 +217,105 @@ function Loan({ l, edit, reload }) {
                 <td
                   className={cn("px-2 py-1", r.status === "Late" && "font-semibold text-red-700")}
                 >
-                  {r.status === "Done" ? (
-                    <span className="text-emerald-700">Done {fmtDate(r.paid_on)}</span>
-                  ) : edit ? (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => done(r)}
-                      data-testid={`loan-done-${r.id}`}
-                    >
-                      <CheckCircle2 className="mr-1 h-3.5 w-3.5" /> Mark done
-                    </Button>
-                  ) : (
-                    r.status
-                  )}
+                  <div className="flex items-center gap-2">
+                    <StatusChip r={r} />
+                    {r.status !== "Done" && edit && (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() =>
+                          setMk({
+                            row: r,
+                            paid_on: today(),
+                            amount: String(r.amount_paise / 100),
+                            reference: "",
+                          })
+                        }
+                        data-testid={`loan-done-${r.id}`}
+                      >
+                        <CheckCircle2 className="mr-1 h-3.5 w-3.5" /> Mark done
+                      </Button>
+                    )}
+                  </div>
                 </td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
+      <MarkDone mk={mk} setMk={setMk} onSave={done} />
     </Card>
+  );
+}
+
+function StatusChip({ r }) {
+  const tone = {
+    Done: "bg-emerald-50 text-emerald-800 border-emerald-200",
+    Late: "bg-red-50 text-red-700 border-red-300 font-semibold",
+  }[r.status];
+  return (
+    <span
+      className={cn(
+        "rounded-full border px-2 py-0.5 text-xs",
+        tone || "border-amber-200 bg-amber-50 text-amber-900",
+      )}
+      data-testid={`loan-status-${r.id}`}
+    >
+      {r.status}
+      {r.status === "Done" && r.paid_on ? ` ${fmtDate(r.paid_on)}` : ""}
+    </span>
+  );
+}
+
+function MarkDone({ mk, setMk, onSave }) {
+  return (
+    <Dialog open={!!mk} onOpenChange={(o) => !o && setMk(null)}>
+      <DialogContent data-testid="loan-done-dialog">
+        <DialogHeader>
+          <DialogTitle>
+            Mark repayment done{mk ? ` — due ${fmtDate(mk.row.due_date)}` : ""}
+          </DialogTitle>
+        </DialogHeader>
+        {mk && (
+          <div className="grid gap-3">
+            <label className="text-sm">
+              Paid on
+              <DateInput
+                value={mk.paid_on}
+                onChange={(e) => setMk({ ...mk, paid_on: e.target.value })}
+                data-testid="loan-done-date"
+              />
+            </label>
+            <label className="text-sm">
+              Amount (₹)
+              <Input
+                type="number"
+                value={mk.amount}
+                onChange={(e) => setMk({ ...mk, amount: e.target.value })}
+                data-testid="loan-done-amount"
+              />
+            </label>
+            <label className="text-sm">
+              Reference
+              <Input
+                value={mk.reference}
+                placeholder="UTR / cheque no."
+                onChange={(e) => setMk({ ...mk, reference: e.target.value })}
+                data-testid="loan-done-reference"
+              />
+            </label>
+            <Button
+              why={"Enter the amount paid"}
+              disabled={!Number(mk.amount)}
+              onClick={onSave}
+              data-testid="loan-done-save"
+            >
+              Save
+            </Button>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
   );
 }
 

@@ -8,6 +8,16 @@ import { Card } from "@/components/v2";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { fmtDate } from "@/lib/format";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 
 /** R0-A REQ-472/473: Family (related-party customers) — list, search any customer, add / remove with a note. */
 export default function FamilyPage() {
@@ -16,6 +26,7 @@ export default function FamilyPage() {
   const [q, setQ] = useState("");
   const [hits, setHits] = useState(null);
   const [note, setNote] = useState("");
+  const [confirm, setConfirm] = useState(null);
   const edit = can("finance.family.edit");
   const search = async (e) => {
     e.preventDefault();
@@ -147,7 +158,7 @@ export default function FamilyPage() {
                     <Button
                       size="sm"
                       variant="ghost"
-                      onClick={() => remove(m)}
+                      onClick={() => setConfirm(m)}
                       data-testid={`family-remove-${m.customer_id}`}
                     >
                       <UserMinus className="h-4 w-4" />
@@ -159,6 +170,29 @@ export default function FamilyPage() {
           </tbody>
         </table>
       </Card>
+      <AlertDialog open={!!confirm} onOpenChange={(o) => !o && setConfirm(null)}>
+        <AlertDialogContent data-testid="family-remove-dialog">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove {confirm?.name} from Family?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Their bookings and money stay as they are; reports will stop treating them as family.
+              The history keeps this change.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel data-testid="family-remove-cancel">Keep</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => {
+                remove(confirm);
+                setConfirm(null);
+              }}
+              data-testid="family-remove-confirm"
+            >
+              Remove
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

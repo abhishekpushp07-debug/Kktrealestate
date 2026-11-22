@@ -3,6 +3,7 @@ import { Landmark } from "lucide-react";
 import { useFetch } from "@/hooks/useList";
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
+import { fmtDate } from "@/lib/format";
 import { rs } from "@/pages/ProjectLoans";
 
 /** R0 REQ-479: project-loan repayments due within 5 days (red when late) until marked done. */
@@ -27,7 +28,7 @@ export function LoanReminders() {
           data-testid={`home-loan-reminder-${r.row_id}`}
         >
           <Landmark className="h-4 w-4" />
-          Project loan ({r.bank}): {rs(r.amount_paise)} due on {r.due_date}
+          Project loan ({r.bank}): {rs(r.amount_paise)} due on {fmtDate(r.due_date)}
           {r.late ? " — late, not marked done" : " — not marked done"}
         </Link>
       ))}

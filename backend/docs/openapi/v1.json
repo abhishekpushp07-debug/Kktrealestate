@@ -25797,6 +25797,78 @@
     ]
    }
   },
+  "/api/doc-series/company-check": {
+   "get": {
+    "description": "R0 fix: \"Complete company details for tax invoices\" \u2014 GSTIN / PAN / RERA / bank details still missing.",
+    "operationId": "company_check_api_doc_series_company_check_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Company Check",
+    "tags": [
+     "elite-docs"
+    ]
+   }
+  },
+  "/api/doc-series/lookup": {
+   "get": {
+    "description": "R0 fix: which of these receipts have an Elite document (for the download button on every payment list).",
+    "operationId": "series_lookup_api_doc_series_lookup_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "ids",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Ids",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Series Lookup",
+    "tags": [
+     "elite-docs"
+    ]
+   }
+  },
   "/api/docgen/booking/{booking_id}/pickers": {
    "get": {
     "operationId": "pickers_api_docgen_booking__booking_id__pickers_get",
@@ -44322,6 +44394,61 @@
      }
     ],
     "summary": "Booking Payments",
+    "tags": [
+     "portal"
+    ]
+   }
+  },
+  "/api/portal/bookings/{booking_id}/payments/{payment_id}/document.pdf": {
+   "get": {
+    "description": "R0: the same bytes as staff GET /api/payments/{id}/document.",
+    "operationId": "document_pdf_api_portal_bookings__booking_id__payments__payment_id__document_pdf_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "payment_id",
+      "required": true,
+      "schema": {
+       "title": "Payment Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "booking_id",
+      "required": true,
+      "schema": {
+       "title": "Booking Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Document Pdf",
     "tags": [
      "portal"
     ]

@@ -12,7 +12,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 
-FONT_DIR = "/usr/share/fonts/truetype/liberation"
+FONT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "docs", "fonts")
 PALETTE = {
     "ivory": HexColor("#FBF7EE"),
     "navy": HexColor("#14213D"),
@@ -27,10 +27,10 @@ PALETTE = {
 TYPE = {"display": 20, "h1": 14, "h2": 10.5, "body": 8.6, "small": 7.2, "hero": 26}
 FONTS = {"serif": "EliteSerif", "serif_b": "EliteSerif-Bold", "sans": "EliteSans", "sans_b": "EliteSans-Bold"}
 _FILES = {
-    "EliteSerif": "LiberationSerif-Regular.ttf",
-    "EliteSerif-Bold": "LiberationSerif-Bold.ttf",
-    "EliteSans": "LiberationSans-Regular.ttf",
-    "EliteSans-Bold": "LiberationSans-Bold.ttf",
+    "EliteSerif": "NotoSerif-Regular.ttf",  # Noto: carries ₹ (U+20B9)
+    "EliteSerif-Bold": "NotoSerif-Bold.ttf",
+    "EliteSans": "NotoSans-Regular.ttf",
+    "EliteSans-Bold": "NotoSans-Bold.ttf",
 }
 PAGE_W, PAGE_H = A4
 MARGIN = 34

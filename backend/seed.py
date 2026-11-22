@@ -59,6 +59,7 @@ async def seed():
             "tagline": "Building trust, delivering homes",
             "address": {"line1": "Boring Road", "city": "Patna", "state": "Bihar", "pincode": "800001"},
             "gstin": "10AABCK1234F1Z5",
+            "pan": "DEMOK1234X",  # demo PAN (R0): tax invoices print it
             "rera_registration": "BRERAP00123",
             "logo_url": None,
             "financial_year_start_month": 4,

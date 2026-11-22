@@ -20,6 +20,7 @@ import {
   NOMINEE_FIELDS,
 } from "@/components/v2/InlineProfile";
 import { Button } from "@/components/ui/button";
+import { EliteDocLink, useEliteDocs } from "@/components/common/EliteDoc";
 import { businessToday } from "@/lib/businessDay";
 
 const KIND_LABEL = {
@@ -439,6 +440,7 @@ export function DemandsTab({ items, loading, can }) {
 }
 
 export function ReceiptsDocsTab({ receipts, docs, can, kyc }) {
+  const elite = useEliteDocs(receipts.map((r) => r.id));
   return (
     <div className="grid gap-5 lg:grid-cols-3" id="c360-profile">
       <Card className="min-w-0 overflow-hidden !p-0 lg:col-span-2" testId="receipts-list">
@@ -488,6 +490,7 @@ export function ReceiptsDocsTab({ receipts, docs, can, kyc }) {
                         testId={`journey-btn-receipt-${r.receipt_number}`}
                       />
                     )}
+                    <EliteDocLink id={r.id} docs={elite} />
                     {can("finance.receipt.download") && (
                       <a
                         href={`${BASE_PATH}/api/payments/${r.id}/receipt.pdf`}
