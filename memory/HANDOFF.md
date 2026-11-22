@@ -342,3 +342,14 @@ archive/                  marketing site, Expo portal, deploy assets (zips)
 - Image guard (`services/image_guard.py`): 52 MP limit read from the header, 2 decodes per worker.
 - Universal reports: Compare with (last month / quarter / FY / custom) + Amounts (Auto / ₹ Cr / ₹ L / Exact) are filters (`compare`, `compare_date`, `scale`), so they flow to books and saved views; saved views keep `preset` + `code`.
 - Hard purge registers purged numbers in `number_skips` (series-aware gap check). Own-T + 6 hex towers are test data.
+
+## R1 complete + deploy close-out (23 Nov 2026)
+- R1 PASSED (iteration_30). Book: `reports_universal/book.py` + `viz.py` (vector charts), customer detail `engine.customer_detail` (stages incl. waivers, receipts + credit notes, documents), page scan `tools/r1_page_scan.py` (fails on objects / raw paise / null words / overflow / missing ties stamp; lists under-filled pages). Screens: `components/universal/Viz.jsx`, teal-tag rail/tiles in `styles/universal.css`. Hub tiles: `GET /api/universal/hub-figures`. Tie-out `tools/r1_tieout.py` (41 laws, needs `R1_BASE=http://localhost`).
+- D1 guard: `supa.dormant()` — folder `prod` + `SUPABASE_URL` project ref == `SUPABASE_PREVIEW_PROJECT_REF` → no Supabase calls at all; System Health amber. D2: exports / migration report write to the temp dir (never under the `--reload` tree). The tester writes `e1_tests/*.py` under /app/backend, which triggers `--reload` (supervisor config is read-only; leave it).
+- Residue tools: `tools/remove_booking.py <BK-…>` (one booking, no payments), `tools/purge_tester.py [--dry-run]` (tscheck-named only; numbers → number_skips, invoice/P5 numbers voided in series).
+
+## Deploy steps (owner, with root)
+1. Publish from Emergent. The FIRST publish copies backend/.env into production; production will then hold the preview Supabase keys → the D1 guard keeps it dormant on Emergent storage (System Health: "Supabase: waiting for the production project keys").
+2. Create a separate Supabase project for production. In Manage Publishes → Secrets set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (and `SUPABASE_PLAN_GB`); confirm `ERP_PUBLIC_URL` is the live URL (folder resolves to `prod`). Keep `SECRET_KEY` / `ENCRYPTION_KEY` set.
+3. Redeploy. The leader runs smoke → creates the 3 private buckets → leader-only resumable migration → routing. System Health turns green.
+4. Later .env edits never overwrite production; change production values only in Manage Publishes → Secrets + Redeploy.

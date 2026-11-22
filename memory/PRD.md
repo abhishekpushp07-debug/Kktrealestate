@@ -942,3 +942,9 @@ See `/app/memory/prd_phase11c.md`. Tested: `/app/test_reports/iteration_13.json`
 ## 22 Nov 2026 — fix round (3SB review, security audit, R1 iteration 27)
 - Done: H1/H2/M1/M2/M3 + fake-fault gaps; SEC-001…004 + hardening; R1 compare-with and money scale (screen, PDF, Excel); saved views restore their report code; tester residue customer removed via audited purge. Details: memory/qa/review_sec/report.md.
 - Backlog: production Supabase project keys (owner, at deploy); verify the production start command has no `--reload` (not visible from the pod).
+
+## R1 complete + deploy close-out (23 Nov 2026)
+- R1 PASSED (root tester iteration_30, no bugs). Universal reports: builder (5 presets, 13 sections), 4 everyday reports, saved views, PDF/Excel books in the Elite language (dividers, hero figures, tone-striped KPI cards with sparklines, waterfall, donuts, stacking plan, heat-map, full customer pages, ties stamp on every page). Hub tiles are fed by `/api/universal/hub-figures` (same engine as the report KPIs). Tie-out: 41 laws on preview / medium / volume.
+- 3SB is live on preview (Supabase project rkipwgdbrcttfvdwsdtw, folder `preview/`). Production must use its own Supabase project; until its keys are set, the D1 guard keeps production on Emergent storage (amber System Health).
+- V7: tester residue purged (tools/purge_tester.py, audited `admin.tester_residue_purged`): 17 tscheck customers, 12 bookings, 20 receipts, 35 saved views; 69 numbers registered in number_skips ("tester residue"); invoice/P5 numbers kept in series as void (doc-series audit broken: []). Project Ye/Orion kept (owner's).
+- Deploy steps: see HANDOFF.md "Deploy steps".
