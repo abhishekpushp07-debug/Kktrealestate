@@ -83,6 +83,7 @@ def test_supabase_photo_redirects_to_signed_link_and_missing_is_clean():
     path = f"preview/t/photo/{uuid.uuid4().hex}.png"
     asyncio.run(supa.put("kkt-media", path, PNG, "image/png"))
     pid, bid = _photo(f"sb:kkt-media/{path}")
+    co = DB.construction_photos.find_one({"id": pid})["company_id"]
     gone, _ = _photo(f"sb:kkt-media/preview/t/photo/{uuid.uuid4().hex}.png")
     try:
         from routers.files import _sign
@@ -90,7 +91,7 @@ def test_supabase_photo_redirects_to_signed_link_and_missing_is_clean():
         for p, want in ((pid, 307), (gone, 404)):
             exp = int(time.time()) + 600
             r = requests.get(
-                f"{BASE}/api/photos/{p}/img?exp={exp}&sig={_sign(f'photo:{p}', exp)}", allow_redirects=False, timeout=30
+                f"{BASE}/api/photos/{p}/img?exp={exp}&c={co}&sig={_sign(f'photo:{co}:{p}', exp)}", allow_redirects=False, timeout=30
             )
             assert r.status_code == want, (p, r.status_code, r.text[:200])
             if want == 307:

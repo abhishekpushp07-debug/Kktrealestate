@@ -404,30 +404,34 @@ async def delete_notice(notice_id: str, request: Request, user: dict = Depends(r
 PHOTO_LINK_TTL_S = 600
 
 
-def _photo_link(pid: str) -> str:
-    """In-app link for staff (works while the public website / portal are parked, and for hidden photos)."""
+def _photo_link(pid: str, company_id: str) -> str:
+    """In-app link for staff (works while the public website / portal are parked, and for hidden photos).
+    SEC-001: the signature binds the company; the route re-checks the record belongs to it."""
     import time
 
     from routers.files import _sign
 
     exp = int(time.time()) + PHOTO_LINK_TTL_S
-    return f"/api/photos/{pid}/img?exp={exp}&sig={_sign(f'photo:{pid}', exp)}"
+    return f"/api/photos/{pid}/img?exp={exp}&c={company_id}&sig={_sign(f'photo:{company_id}:{pid}', exp)}"
 
 
 @router.get("/blocks/{block_id}/photos")
 async def list_photos(block_id: str, user: dict = Depends(require("construction.photo.view"))):
+    await get_or_404(db.blocks, block_id, "Tower", {"company_id": user["company_id"]})  # SEC-001: own company only
     items = (
-        await db.construction_photos.find({"block_id": block_id, "is_active": True}, {"_id": 0, "storage_key": 0})
+        await db.construction_photos.find(
+            {"block_id": block_id, "company_id": user["company_id"], "is_active": True}, {"_id": 0, "storage_key": 0}
+        )
         .sort([("milestone_seq", 1), ("order", 1)])
         .to_list(500)
     )
     for p in items:
-        p["erp_url"] = _photo_link(p["id"])
+        p["erp_url"] = _photo_link(p["id"], user["company_id"])
     return {"items": items}
 
 
 @router.get("/photos/{photo_id}/img")
-async def photo_img(photo_id: str, exp: int = 0, sig: str = "", size: str | None = None):
+async def photo_img(photo_id: str, exp: int = 0, sig: str = "", c: str = "", size: str | None = None):
     """Signed (10 min) staff view of a construction photo; a record whose file is gone answers a clean 404."""
     import hmac
     import time
@@ -438,10 +442,11 @@ async def photo_img(photo_id: str, exp: int = 0, sig: str = "", size: str | None
     from routers.files import _sign
     from services.thumbs import SIZES, get_variant
 
-    if not exp or exp < time.time() or not hmac.compare_digest(sig, _sign(f"photo:{photo_id}", exp)):
+    if not exp or exp < time.time() or not hmac.compare_digest(sig, _sign(f"photo:{c}:{photo_id}", exp)):
         raise ApiError(403, "Link expired or invalid; request a fresh one", "FILE_LINK_INVALID")
     m = await db.construction_photos.find_one(
-        {"id": photo_id, "is_active": True}, {"_id": 0, "storage_key": 1, "mime": 1, "legacy_storage_key": 1}
+        {"id": photo_id, "company_id": c, "is_active": True},
+        {"_id": 0, "storage_key": 1, "mime": 1, "legacy_storage_key": 1},
     )
     if not m:
         raise ApiError(404, "Not found", "NOT_FOUND")

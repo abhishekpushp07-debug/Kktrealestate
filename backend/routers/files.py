@@ -62,20 +62,21 @@ def _sign(fid: str, exp: int) -> str:
 KYC_TTL_S = 60  # 3SB REQ-519: KYC links live 60 s
 
 
-def signed_url(fid: str, ttl: int = LINK_TTL_S) -> str:
+def signed_url(fid: str, ttl: int = LINK_TTL_S, company_id: str = "") -> str:
     exp = int(time.time()) + ttl
-    return f"/api/files/{fid}/download?exp={exp}&sig={_sign(fid, exp)}"
+    return f"/api/files/{fid}/download?exp={exp}&c={company_id}&sig={_sign(f'{company_id}:{fid}', exp)}"
 
 
-def variant_url(fid: str, name: str) -> str:
-    exp = int(time.time()) + LINK_TTL_S
-    return f"/api/media/v/{fid}/{name}?exp={exp}&sig={_sign(f'{fid}:{name}', exp)}"
+def variant_url(fid: str, name: str, company_id: str = "", ttl: int = LINK_TTL_S) -> str:
+    exp = int(time.time()) + ttl
+    return f"/api/media/v/{fid}/{name}?exp={exp}&c={company_id}&sig={_sign(f'{company_id}:{fid}:{name}', exp)}"
 
 
 def _variants(f: dict) -> dict:
     names = f.get("variant_names") or {}
     if any(str(v).startswith("sb:") for v in names.values()):  # 3SB: thumb 320 + display 1,600 behind signed links
-        out = {k: variant_url(f["id"], k) for k in names}
+        ttl = KYC_TTL_S if f.get("kind") in kyc.KYC_KINDS else LINK_TTL_S
+        out = {k: variant_url(f["id"], k, f.get("company_id") or "", ttl) for k in names}
         if "display" in out:
             out.setdefault("medium", out["display"])
             out.setdefault("large", out["display"])
@@ -83,13 +84,14 @@ def _variants(f: dict) -> dict:
     return {k: f"/api/files/variants/{v}" for k, v in names.items()}
 
 
-def present(f: dict, user: dict | None = None) -> dict:
+def present(f: dict, user: dict | None = None, revealed: bool = False) -> dict:
     """Public shape: never the storage key. Variants are addressed by immutable content-hash names.
-    Z.2: KYC files are masked (no url / variants, `locked`) for viewers who may not open them."""
+    Z.2 / SEC-002: a KYC file carries links only when the caller passed kyc.gate (permission + one audited
+    kyc.file_reveal) and says `revealed`; otherwise it is masked (no url / variants, `locked`)."""
     out = {k: v for k, v in f.items() if k not in ("_id", "storage_key", "legacy_storage_key")}
     out["variants"] = _variants(f)
     out.pop("variant_names", None)
-    if f.get("kind") in kyc.KYC_KINDS and user is not None and not kyc.can_open(user):
+    if f.get("kind") in kyc.KYC_KINDS and not revealed:
         # masked entry: id, kind, status, timestamps, links — never filename/size/hash/thumbnail/url
         keep = (
             "id",
@@ -105,7 +107,7 @@ def present(f: dict, user: dict | None = None) -> dict:
             "version",
         )
         return {**{k: out.get(k) for k in keep}, "filename": "Masked", "locked": True, "variants": {}, "url": None}
-    out["url"] = signed_url(f["id"], KYC_TTL_S if f.get("kind") in kyc.KYC_KINDS else LINK_TTL_S)
+    out["url"] = signed_url(f["id"], KYC_TTL_S if f.get("kind") in kyc.KYC_KINDS else LINK_TTL_S, f.get("company_id") or "")
     out["provider"] = "supabase" if str(f.get("storage_key") or "").startswith("sb:") else "emergent"
     return out
 
@@ -467,6 +469,7 @@ async def list_files(
     customer_id: str | None = None,
     cursor: str | None = None,
     limit: int = 60,
+    request: Request = None,
     user: dict = Depends(get_current_user),
 ):
     q = {"company_id": user.get("company_id"), "is_active": True}
@@ -495,7 +498,13 @@ async def list_files(
     if sb:  # 3SB: one signing call per bucket for the whole page, so each thumbnail redirect is a cache hit
         with contextlib.suppress(ApiError):
             await supa.prewarm(sb, LINK_TTL_S)
-    return {"items": [present(f, user) for f in rows], "next_cursor": rows[-1]["created_at"] if more and rows else None}
+    ip, items = client_ip(request), []
+    for f in rows:  # SEC-002: every KYC link issued is gated and audited (one kyc.file_reveal per file listed)
+        shown = f.get("kind") in kyc.KYC_KINDS and kyc.can_open(user)
+        if shown:
+            await kyc.gate(user, f, ip)
+        items.append(present(f, user, revealed=shown))
+    return {"items": items, "next_cursor": rows[-1]["created_at"] if more and rows else None}
 
 
 @router.get("/files/variants/{name}")
@@ -517,9 +526,10 @@ async def file_meta(file_id: str, request: Request, user: dict = Depends(get_cur
     )
     if not f:
         raise ApiError(404, "File not found", "NOT_FOUND")
-    if f.get("kind") in kyc.KYC_KINDS and kyc.can_open(user):
+    shown = f.get("kind") in kyc.KYC_KINDS and kyc.can_open(user)
+    if shown:
         await kyc.gate(user, f, client_ip(request))
-    return present(f, user)  # non-reveal users get the masked shape (kind / status / completeness only)
+    return present(f, user, revealed=shown)  # non-reveal users get the masked shape (kind / status / completeness only)
 
 
 @router.get("/files/{file_id}/url")
@@ -535,14 +545,14 @@ async def file_url(file_id: str, request: Request, user: dict = Depends(get_curr
     ):  # signed links for KYC files are issued only to permitted users, every issue audited
         await kyc.gate(user, f, client_ip(request))
     ttl = KYC_TTL_S if f.get("kind") in kyc.KYC_KINDS else LINK_TTL_S
-    return {"url": signed_url(file_id, ttl), "expires_in_s": ttl}
+    return {"url": signed_url(file_id, ttl, user.get("company_id") or ""), "expires_in_s": ttl}
 
 
 @router.get("/files/{file_id}/download")
-async def download(file_id: str, exp: int | None = None, sig: str | None = None):
-    if not exp or not sig or exp < time.time() or not hmac.compare_digest(sig, _sign(file_id, exp)):
+async def download(file_id: str, exp: int | None = None, sig: str | None = None, c: str = ""):
+    if not exp or not sig or exp < time.time() or not hmac.compare_digest(sig, _sign(f"{c}:{file_id}", exp)):
         raise ApiError(401 if not sig else 403, "Link expired or invalid; request a fresh one", "FILE_LINK_INVALID")
-    f = await db.files.find_one({"id": file_id}, {"_id": 0})
+    f = await db.files.find_one({"id": file_id, "company_id": c}, {"_id": 0})
     if not f:
         raise ApiError(404, "File not found", "NOT_FOUND")
     safe = f["filename"].replace('"', "")
@@ -554,9 +564,7 @@ async def download(file_id: str, exp: int | None = None, sig: str | None = None)
         ttl = KYC_TTL_S if f.get("kind") in kyc.KYC_KINDS else LINK_TTL_S
         b, p = supa.split(f["storage_key"])
         try:
-            return RedirectResponse(
-                await supa.sign_view(b, p, ttl, download=safe), 307, headers={"Cache-Control": "private, no-store"}
-            )
+            return RedirectResponse(await supa.sign_view(b, p, ttl, download=safe), 307, headers={"Cache-Control": "no-store"})
         except (supa.Rejected, ApiError):  # the Supabase object is gone: the kept Emergent original, if any
             if not f.get("legacy_storage_key"):
                 raise ApiError(404, "File is missing from storage", "FILE_SOURCE_MISSING") from None

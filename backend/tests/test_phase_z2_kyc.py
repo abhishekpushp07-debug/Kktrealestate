@@ -88,7 +88,8 @@ def test_kyc_files_linked_on_booking_idempotent_and_gated():
         "aadhaar.png",
         {"entity_type": "co_applicant", "entity_id": co_id, "kind": "kyc_aadhaar", "customer_id": cid},
     )
-    assert pan["is_sensitive"] is True and pan["url"] and "storage_key" not in pan
+    # SEC-002: the upload answer carries no KYC link (links come only from an audited reveal)
+    assert pan["is_sensitive"] is True and pan["url"] is None and pan["locked"] is True and "storage_key" not in pan
     # KYC rules at init: size cap, extension, permission, kind needs a co-applicant
     assert (
         requests.post(

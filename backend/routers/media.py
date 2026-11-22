@@ -175,13 +175,15 @@ async def _confirm(up: dict, request: Request, user: dict):
 
 
 @router.get("/v/{file_id}/{name}")
-async def variant(file_id: str, name: str, exp: int | None = None, sig: str | None = None):
+async def variant(file_id: str, name: str, exp: int | None = None, sig: str | None = None, c: str = ""):
     """A picture variant behind a signed link (issued only inside a permission-checked file listing)."""
     import hmac
 
-    if not exp or not sig or exp < time.time() or not hmac.compare_digest(sig, F._sign(f"{file_id}:{name}", exp)):
+    if not exp or not sig or exp < time.time() or not hmac.compare_digest(sig, F._sign(f"{c}:{file_id}:{name}", exp)):
         raise ApiError(403, "Link expired or invalid; request a fresh one", "FILE_LINK_INVALID")
-    f = await db.files.find_one({"id": file_id}, {"_id": 0, "variant_names": 1, "kind": 1})
+    f = await db.files.find_one({"id": file_id, "company_id": c}, {"_id": 0, "variant_names": 1, "kind": 1})
+    if f and f.get("kind") in kyc.KYC_KINDS and exp - time.time() > F.KYC_TTL_S:  # SEC-002: KYC links ≤ 60 s
+        raise ApiError(403, "Link expired or invalid; request a fresh one", "FILE_LINK_INVALID")
     names = (f or {}).get("variant_names") or {}
     k = names.get(name) or names.get("display" if name in ("medium", "large") else name)
     if not k or not str(k).startswith(supa.PREFIX):

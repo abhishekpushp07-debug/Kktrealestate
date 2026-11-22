@@ -42,8 +42,9 @@ def _fault(**kw):
 def _link(pid):
     from routers.files import _sign as hsign
 
+    co = DB.construction_photos.find_one({"id": pid})["company_id"]
     exp = int(time.time()) + 600
-    return f"{BASE}/api/photos/{pid}/img?exp={exp}&sig={hsign(f'photo:{pid}', exp)}"
+    return f"{BASE}/api/photos/{pid}/img?exp={exp}&c={co}&sig={hsign(f'photo:{co}:{pid}', exp)}"
 
 
 def _photo(key, legacy=None):

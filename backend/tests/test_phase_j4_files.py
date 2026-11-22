@@ -82,7 +82,7 @@ def test_200mb_upload_resumes_after_dropped_part(admin_headers):
     assert f["size"] == len(body) and f["sha256"] == hashlib.sha256(body).hexdigest() and "storage_key" not in f
     # streaming download with correct filename via the signed link only
     hop = requests.get(f"{BASE}{f['url']}", allow_redirects=False)  # 3SB: our check, then a short-lived Supabase link
-    assert hop.status_code == 307 and hop.headers["Cache-Control"] == "private, no-store"
+    assert hop.status_code == 307 and hop.headers["Cache-Control"] == "no-store"
     d = requests.get(f"{BASE}{f['url']}", stream=True)
     assert d.status_code == 200 and 'filename="deed-scan.pdf"' in d.headers["Content-Disposition"]
     got = hashlib.sha256()

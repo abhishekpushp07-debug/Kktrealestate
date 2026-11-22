@@ -42,11 +42,11 @@ class DrillIn(BaseModel):
 BOOK_LINK_TTL_S = 600
 
 
-def _book_link(book_id: str) -> str:
+def _book_link(book_id: str, company_id: str) -> str:
     from routers.files import _sign
 
     exp = int(time.time()) + BOOK_LINK_TTL_S
-    return f"/api/universal/books/{book_id}/dl?exp={exp}&sig={_sign(f'book:{book_id}', exp)}"
+    return f"/api/universal/books/{book_id}/dl?exp={exp}&c={company_id}&sig={_sign(f'book:{company_id}:{book_id}', exp)}"
 
 
 class ViewIn(BaseModel):
@@ -214,7 +214,7 @@ async def book_status(book_id: str, user: dict = Depends(require(PERM))):
     if j["status"] == "stopped":
         j["message"] = "Build stopped — try again"
     if j["status"] == "done":
-        j["download_url"] = _book_link(book_id)  # signed 10 min: a browser <a> carries no Bearer token
+        j["download_url"] = _book_link(book_id, user["company_id"])  # signed 10 min: a browser <a> carries no Bearer token
     return j
 
 
@@ -225,15 +225,15 @@ async def book_file(book_id: str, user: dict = Depends(require(PERM))):
 
 
 @router.get("/books/{book_id}/dl")
-async def book_download(book_id: str, exp: int = 0, sig: str = ""):
+async def book_download(book_id: str, exp: int = 0, sig: str = "", c: str = ""):
     """Signed (10 min) download of a finished book, for the browser link."""
     import hmac
 
     from routers.files import _sign
 
-    if not exp or exp < time.time() or not hmac.compare_digest(sig, _sign(f"book:{book_id}", exp)):
+    if not exp or exp < time.time() or not hmac.compare_digest(sig, _sign(f"book:{c}:{book_id}", exp)):
         raise ApiError(403, "Link expired or invalid; build or open the book again", "FILE_LINK_INVALID")
-    j = await db.report_books.find_one({"id": book_id}, {"_id": 0, "created_at_dt": 0})
+    j = await db.report_books.find_one({"id": book_id, "company_id": c}, {"_id": 0, "created_at_dt": 0})
     if not j:
         raise ApiError(404, "Book not found", "NOT_FOUND")
     return await _file(j)
