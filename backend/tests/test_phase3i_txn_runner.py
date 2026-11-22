@@ -75,9 +75,14 @@ def _rs():
 async def test_session_discipline_and_atomic_member_numbers(monkeypatch):
     """One test (one event loop for the app's motor client): calls inside a transaction join it without session=,
     strict mode rejects an opt-out, member numbers stay unique under concurrent allocation."""
+    import db as dbm
     from db import db
     from services import member_no, txn_ctx
     from uow import STATE, detect_transaction_support, unit_of_work
+
+    dbm.client._io_loop = (
+        None  # 3S: an earlier module on this worker may have bound the shared client to its (closed) loop
+    )
 
     if _rs():
         await detect_transaction_support()
@@ -102,11 +107,11 @@ async def test_session_discipline_and_atomic_member_numbers(monkeypatch):
 
     pid = f"mn-{uuid.uuid4().hex[:8]}"
     ids = [f"{pid}-b{i}" for i in range(8)]
-    await db.bookings.insert_many(
-        [{"id": i, "project_id": pid, "booking_date": "2026-11-19", "booking_number": i} for i in ids],
-        bypass_document_validation=True,
-    )
-    try:
+    try:  # raw docs inside the try: cleanup always runs (leftovers break the integrity report / reconcile)
+        await db.bookings.insert_many(
+            [{"id": i, "project_id": pid, "booking_date": "2026-11-19", "booking_number": i} for i in ids],
+            bypass_document_validation=True,
+        )
         await asyncio.gather(*(member_no.ensure_member_nos({pid}) for _ in range(4)))
         got = [b["member_no"] async for b in db.bookings.find({"project_id": pid}, {"_id": 0, "member_no": 1})]
         assert len(got) == 8 and len(set(got)) == 8, got

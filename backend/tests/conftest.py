@@ -336,7 +336,7 @@ def _v2_body(self, url, kwargs):
         p5 = agr - 100
     # a discount = agreed below the list price the test read (and below the cost card's flat line)
     flat_line = (fc.get("totals") or {}).get("flat") or listed
-    disc = max(0, min(listed or flat_line, flat_line) - agr)
+    disc = max(0, min(listed, flat_line) - agr) if listed else 0  # no list price → nothing to be below
     price = {"discount_mode": "total", "discount_total": disc, "p5": p5}
     if body.get("agreement_gst_percent") is not None:
         price["gst_account_percent"] = body["agreement_gst_percent"]
