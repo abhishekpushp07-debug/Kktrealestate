@@ -7,14 +7,17 @@ from openpyxl import Workbook
 from openpyxl.styles import Font
 from reportlab.graphics.charts.barcharts import VerticalBarChart
 from reportlab.graphics.charts.piecharts import Pie
-from reportlab.graphics.shapes import Drawing, String
+from reportlab.graphics.shapes import Drawing, Rect, String
+from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.styles import ParagraphStyle
+from reportlab.lib.utils import ImageReader
 from reportlab.platypus import (
     BaseDocTemplate,
     CondPageBreak,
+    Flowable,
+    KeepInFrame,
     Frame,
-    KeepTogether,
     NextPageTemplate,
     PageBreak,
     PageTemplate,  # fmt: skip
@@ -26,6 +29,7 @@ from reportlab.platypus import (
 from reportlab.platypus.tableofcontents import TableOfContents
 
 from reports_universal import engine as E
+from reports_universal import viz as V
 from reports_universal.engine import money as inr  # JRN-282: the book follows the view's money scale
 from services.elite.style import FONTS, PALETTE, register_fonts
 from services.pdf import fmt_date
@@ -44,8 +48,8 @@ TICK = f"<font name='{SYM}'>✓</font>"
 SANS, SANS_B, SERIF_B = FONTS["sans"], FONTS["sans_b"], FONTS["serif_b"]
 NAVY, GOLD, IVORY, INK = PALETTE["navy"], PALETTE["gold"], PALETTE["ivory"], PALETTE["ink"]
 MUTED = PALETTE.get("muted", INK)
-H1 = ParagraphStyle("h1", fontName=SERIF_B, fontSize=17, leading=21, textColor=NAVY, spaceAfter=6)
-H2 = ParagraphStyle("h2", fontName=SANS_B, fontSize=10.5, leading=14, textColor=NAVY, spaceBefore=8, spaceAfter=4)
+H1 = ParagraphStyle("h1", fontName=SERIF_B, fontSize=17, leading=21, textColor=NAVY, spaceAfter=6, keepWithNext=1)
+H2 = ParagraphStyle("h2", fontName=SANS_B, fontSize=10.5, leading=14, textColor=NAVY, spaceBefore=8, spaceAfter=4, keepWithNext=1)
 BODY = ParagraphStyle("b", fontName=SANS, fontSize=8.6, leading=12, textColor=INK)
 INS = ParagraphStyle("i", parent=BODY, leftIndent=10, bulletIndent=0, textColor=NAVY)
 COLORS = [NAVY, GOLD, PALETTE.get("emerald", NAVY), PALETTE.get("gold_soft", GOLD), MUTED]
@@ -64,6 +68,8 @@ class Book(BaseDocTemplate):
         lw, lh = landscape(A4)
         l = Frame(36, 48, lw - 72, lh - 106, id="l")
         self.addPageTemplates([PageTemplate("cover", [Frame(0, 0, *A4)], onPage=self._cover),
+                               PageTemplate("divider", [Frame(36, 48, A4[0] - 72, A4[1] - 106, id="d")],
+                                            onPage=self._divider, pagesize=A4),
                                PageTemplate("portrait", [p], onPage=self._hf, pagesize=A4),
                                PageTemplate("landscape", [l], onPage=self._hf, pagesize=landscape(A4))])  # fmt: skip
 
@@ -82,32 +88,52 @@ class Book(BaseDocTemplate):
         c.setStrokeColor(GOLD)
         c.setLineWidth(0.6)
         c.rect(24, 24, w - 48, h - 48, stroke=1, fill=0)
-        cx, cy, r = w / 2, h - 230, 34  # faceted diamond
-        pts = [(cx, cy + r), (cx + r * 0.8, cy + r * 0.25), (cx, cy - r), (cx - r * 0.8, cy + r * 0.25)]
-        p = c.beginPath()
-        p.moveTo(*pts[0])
-        for q in pts[1:]:
-            p.lineTo(*q)
-        p.close()
+        c.setLineWidth(0.3)
+        c.rect(30, 30, w - 60, h - 60, stroke=1, fill=0)
+        cx = w / 2
+        if m.get("logo"):
+            c.drawImage(ImageReader(io.BytesIO(m["logo"])), cx - 40, h - 270, 80, 80, mask="auto", preserveAspectRatio=True)
+        else:
+            _gem(c, cx, h - 230, 34)
         c.setFillColor(GOLD)
-        c.drawPath(p, stroke=0, fill=1)
-        c.setStrokeColor(NAVY)
-        for a, b in ((pts[1], pts[3]), (pts[0], (cx, cy + r * 0.25)), ((cx, cy + r * 0.25), pts[2])):
-            c.line(*a, *b)
+        c.setFont(SANS_B, 9)
+        c.drawCentredString(cx, h - 300, (m.get("legal_name") or m["company"]).upper())
         c.setFillColor(IVORY)
         c.setFont(SERIF_B, 30)
-        c.drawCentredString(cx, h - 330, m["title"])
-        c.setFont(SANS, 11)
-        c.setFillColor(GOLD)
-        c.drawCentredString(cx, h - 356, m["company"])
-        c.setFillColor(IVORY)
+        c.drawCentredString(cx, h - 340, m["title"])
+        c.setStrokeColor(GOLD)
+        c.line(cx - 60, h - 356, cx + 60, h - 356)
         c.setFont(SANS, 9)
+        c.setFillColor(V.CHAMPAGNE)
         for i, line in enumerate(_lines(m["scope"], 90)):
-            c.drawCentredString(cx, h - 390 - i * 13, line)
+            c.drawCentredString(cx, h - 380 - i * 13, line)
+        c.setFillColor(IVORY)
+        c.setFont(SANS, 8.5)
+        if m.get("address"):
+            c.drawCentredString(cx, 130, m["address"])
         txt = f"As of {m['as_of']} · {m['code']} · verify {m['verify']} · Ties to ledger "
         c.drawCentredString(cx - 5, 90, txt)
-        c.setFont(SYM, 9)
-        c.drawString(cx - 5 + c.stringWidth(txt, SANS, 9) / 2, 90, "✓")
+        c.setFont(SYM, 8.5)
+        c.drawString(cx - 5 + c.stringWidth(txt, SANS, 8.5) / 2, 90, "✓")
+
+    def _divider(self, c, doc):
+        """Section divider: navy page, gold faceted diamond, the section title (drawn by the story), page furniture."""
+        m, (w, h) = self.meta, A4
+        c.saveState()
+        c.setFillColor(NAVY)
+        c.rect(0, 0, w, h, stroke=0, fill=1)
+        c.setStrokeColor(GOLD)
+        c.setLineWidth(0.5)
+        c.rect(24, 24, w - 48, h - 48, stroke=1, fill=0)
+        _gem(c, w / 2, h - 280, 30)
+        c.setFont(SANS_B, 8)
+        c.setFillColor(GOLD)
+        c.drawString(36, h - 40, m.get("legal_name") or m["company"])
+        c.setFont(SANS, 7)
+        c.drawRightString(w - 36, h - 40, f"{m['title']} · as of {m['as_of']}")
+        c.drawString(36, 34, f"{m['code']} · verify {m['verify']}")
+        c.drawRightString(w - 36, 34, f"Page {doc.page} of {m.get('pages') or '…'}")
+        c.restoreState()
 
     def _hf(self, c, doc):
         m, (w, h) = self.meta, c._pagesize
@@ -118,7 +144,7 @@ class Book(BaseDocTemplate):
         c.line(36, 38, w - 36, 38)
         c.setFont(SANS_B, 8)
         c.setFillColor(NAVY)
-        c.drawString(36, h - 32, m["company"])
+        c.drawString(36, h - 32, m.get("legal_name") or m["company"])
         c.setFont(SANS, 7)
         c.setFillColor(INK)
         c.drawRightString(w - 36, h - 32, f"{m['title']} · as of {m['as_of']}")
@@ -129,6 +155,21 @@ class Book(BaseDocTemplate):
         c.drawString(36 + c.stringWidth(foot, SANS, 7), 26, "✓")
         c.drawRightString(w - 36, 26, f"Page {doc.page} of {m.get('pages') or '…'}")
         c.restoreState()
+
+
+def _gem(c, cx, cy, r):
+    pts = [(cx, cy + r), (cx + r * 0.8, cy + r * 0.25), (cx, cy - r), (cx - r * 0.8, cy + r * 0.25)]
+    p = c.beginPath()
+    p.moveTo(*pts[0])
+    for q in pts[1:]:
+        p.lineTo(*q)
+    p.close()
+    c.setFillColor(GOLD)
+    c.drawPath(p, stroke=0, fill=1)
+    c.setStrokeColor(NAVY)
+    c.setLineWidth(0.6)
+    for a, b in ((pts[1], pts[3]), (pts[0], (cx, cy + r * 0.25)), ((cx, cy + r * 0.25), pts[2])):
+        c.line(*a, *b)
 
 
 def _lines(s, n):
@@ -142,18 +183,18 @@ def _lines(s, n):
     return out + [cur] if cur else out or [""]
 
 
-def _tbl(head, rows, widths=None, money=()):
-    data = [head] + [[inr(v) if i in money and isinstance(v, int) else ("—" if v in (None, "") else str(v))
+def _tbl(head, rows, widths=None, money=(), size=7.4, pad=2.2):
+    data = [head] + [[inr(v) if i in money and isinstance(v, int) else v if isinstance(v, Flowable) else ("—" if v in (None, "") else str(v))
                       for i, v in enumerate(r)] for r in rows]  # fmt: skip
     card = len(rows) == 1 and widths is None  # one-row figure card: equal columns across the page, all right-aligned
     if card:
         widths = [480 / len(head)] * len(head)
     t = Table(data, colWidths=widths, repeatRows=1, hAlign="LEFT" if card else "CENTER")
     t.setStyle(TableStyle([
-        ("FONT", (0, 0), (-1, 0), SANS_B, 7.4), ("FONT", (0, 1), (-1, -1), SANS, 7.4),
+        ("FONT", (0, 0), (-1, 0), SANS_B, size), ("FONT", (0, 1), (-1, -1), SANS, size),
         ("TEXTCOLOR", (0, 0), (-1, 0), NAVY), ("LINEBELOW", (0, 0), (-1, 0), 0.6, GOLD),
         ("LINEBELOW", (0, 1), (-1, -1), 0.2, GOLD), ("ALIGN", (0 if card else 1, 0), (-1, -1), "RIGHT"),
-        ("TOPPADDING", (0, 0), (-1, -1), 2.2), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.2),
+        ("TOPPADDING", (0, 0), (-1, -1), pad), ("BOTTOMPADDING", (0, 0), (-1, -1), pad),
     ]))  # fmt: skip
     return t
 
@@ -243,10 +284,147 @@ CUST_HEAD = [
     "Days",
 ]
 
+CUST_W = [60, 88, 50, 51, 51, 50, 50, 51, 46, 26]
+
 
 def _crow(r):
-    return [r["booking_number"], r["customer_name"], f"{r['tower']} {r['flat']}", r["total_deal_value"], r["bills_raised"],
+    return [r["booking_number"], (r["customer_name"] or "")[:20], f"{r['tower']} {r['flat']}", r["total_deal_value"], r["bills_raised"],
             r["cash_received"], r["account_received"], r["total_due"], r["advance_total"], r.get("days_overdue") or 0]  # fmt: skip
+
+
+DIVIDERS = {
+    "exec": "Where the company stands today — the figures that matter, at a glance.",
+    "collections": "Money received by month and method, what is still due and how old it is.",
+    "towers": "Each project and tower side by side, from flats to balance due.",
+    "customers": "One page per customer: flat, plan, bills, receipts and balance by share.",
+    "checks": "Every figure in this book read twice, independently — and the words it uses.",
+}
+DIVH = ParagraphStyle("h1", fontName=SERIF_B, fontSize=30, leading=36, textColor=IVORY, alignment=1)
+DIVS = ParagraphStyle("ds", fontName=SANS, fontSize=10, leading=15, textColor=V.CHAMPAGNE, alignment=1)
+KICK = ParagraphStyle("k", fontName=SERIF_B, fontSize=17, leading=21, textColor=NAVY, spaceAfter=4, keepWithNext=1)
+CARD = ParagraphStyle("card", fontName=SANS, fontSize=8, leading=11, textColor=INK)
+
+
+def _cards(k: list[dict], trends: dict) -> Table:
+    cells = []
+    for x in k:
+        chip, up = None, None
+        if x.get("prev") is not None:
+            d = x["change"]
+            chip = f"{'▲' if d > 0 else '▼' if d < 0 else '='} {V.short(abs(d)) if x['kind'] == 'money' else f'{abs(d):,}'} ({abs(x['change_pct'])} %) vs {x['vs']}"
+            up = None if d == 0 else (d > 0) != (x["key"] in ("total_due", "overdue_amount"))
+        cells.append(V.KpiCard(x["label"], _kv(x), chip, up, trends.get(x["key"]), tone=V.TONE.get(x["key"])))
+    rows = [cells[i : i + 4] + [""] * (4 - len(cells[i : i + 4])) for i in range(0, len(cells), 4)]
+    t = Table(rows, colWidths=[131] * 4, rowHeights=[72] * len(rows), hAlign="LEFT")
+    t.setStyle(TableStyle([("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 5),
+                           ("TOPPADDING", (0, 0), (-1, -1), 0), ("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))  # fmt: skip
+    return t
+
+
+def _side(a, b, wa=262, wb=261) -> Table:
+    t = Table([[a, b]], colWidths=[wa, wb], hAlign="LEFT")
+    t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                           ("RIGHTPADDING", (0, 0), (-1, -1), 0)]))  # fmt: skip
+    return t
+
+
+def _heat(heat: list[dict]) -> Table:
+    labels = list(E.BAND_LABEL.values())
+    hi = max((h[b] for h in heat for b in labels), default=0)
+    t = _tbl(["Tower", *labels, "Total"], [[h["tower"], *(h[b] for b in labels), sum(h[b] for b in labels)] for h in heat],
+             widths=[123, 80, 80, 80, 80, 80], money=(1, 2, 3, 4, 5))  # fmt: skip
+    st = []
+    for r, h in enumerate(heat, 1):
+        for c, b in enumerate(labels, 1):
+            st.append(("BACKGROUND", (c, r), (c, r), V.heat_color(h[b], hi)))
+    t.setStyle(TableStyle(st + [("FONT", (5, 1), (5, -1), SANS_B, 7.4)]))
+    return t
+
+
+def _customer(r: dict, det: dict) -> list:
+    """REQ-499: header card, three totals as hero figures, plan stages, receipts, ageing bar, share donut, loan line."""
+    fam = r.get("customer_type") == "Family"
+    head = Paragraph(
+        f"<font name='{SERIF_B}' size=15 color='#14213D'>{r['customer_name']}</font>"
+        f"  <font size=7.5 color='{'#B8964E' if fam else '#0F6B4F'}'><b>{'FAMILY' if fam else 'REGULAR'}</b></font><br/>"
+        f"<font size=8 color='#6B6F7A'>{r['booking_number']} · {r.get('phone') or 'no phone'}</font>", CARD)
+    carpet = f"{det['carpet_sqft']:,} sq ft" if det.get("carpet_sqft") else "—"
+    tw = r["tower"] if str(r["tower"]).startswith("Tower") else f"Tower {r['tower']}"
+    facts = Paragraph(
+        f"<b>{r.get('project') or '—'}</b> · {tw} · Floor {det.get('floor') or '—'} · Flat {r['flat']}"
+        f" · {det.get('type') or '—'} · Carpet {carpet}", CARD)
+    card = Table([[head], [facts]], colWidths=[523])
+    card.setStyle(TableStyle([("BOX", (0, 0), (-1, -1), 0.35, GOLD), ("LINEABOVE", (0, 0), (-1, 0), 1.6, GOLD),
+                              ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FFFDF7")),
+                              ("TOPPADDING", (0, 0), (-1, -1), 6), ("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))  # fmt: skip
+    heroes = Table([[V.hero("Total deal value", V.short(r["total_deal_value"]), "", 170, 46, 22),
+                     V.hero("Total agreement value", V.short(r["total_agreement_value"]), "", 170, 46, 22),
+                     V.hero("Total P5 mode", V.short(r["total_p5"]), "", 170, 46, 22)]], colWidths=[175, 175, 173])  # fmt: skip
+    status = Paragraph(
+        f"<b>Balance due</b> {inr(r['total_due'])} · <b>Advance</b> {inr(r['advance_total'])} · "
+        f"<b>Overdue</b> {r.get('days_overdue') or 0} days · <b>Next due</b> "
+        f"{fmt_date(r['next_due_date']) if r.get('next_due_date') else '—'}<br/>"
+        f"<b>Home loan</b> {inr(det.get('home_loan') or 0) if det.get('home_loan') else 'none received'} · "
+        f"<b>Follow-up</b> {r.get('final_status') or '—'} · <b>Last payment</b> "
+        f"{fmt_date(r['last_payment']) if r.get('last_payment') else '—'}", CARD)
+    viz = _side(V.mini_donut(r.get("cash_dues") or 0, r.get("account_dues") or 0, "P5 mode", "Account",
+                             "Balance by share"),
+                V.band_bar([(E.BAND_LABEL[b].replace(" days", ""), r.get(b) or 0) for b in E.BANDS], "Ageing of the balance"))  # fmt: skip
+    st = [card, Spacer(1, 8), heroes, Spacer(1, 4), status, Spacer(1, 8), viz, Spacer(1, 6)]
+    stages = det.get("stages") or []
+    n = len(stages) + len(det.get("receipts") or [])
+    fs, pd = (6.8, 1.3) if n <= 29 else (6.0, 0.55)  # fit the page: one customer, one page
+    if stages and n <= 16:
+        st += [V.stage_bars(stages), Spacer(1, 4)]
+    st.append(Paragraph(f"Payment plan · {len(stages)} stage{'s' if len(stages) != 1 else ''} billed", H2))
+    st.append(_tbl(["Stage", "%", "Billed", "Received", "Due", "Bill date", "Due date", "Bill no."],
+                   [[s["stage"][:30], f"{s['pct']:g}" if s.get("pct") is not None else "—", s["billed"], s["received"], s["due"],
+                     fmt_date(s["bill_date"]) if s.get("bill_date") else "—", fmt_date(s["due_date"]) if s.get("due_date") else "—",
+                     s.get("bill_no")] for s in stages] or [["No bill raised yet", "", "", "", "", "", "", ""]],
+                   widths=[130, 30, 66, 66, 60, 54, 54, 63], money=(2, 3, 4), size=fs, pad=pd))  # fmt: skip
+    rec = det.get("receipts") or []
+    st.append(Paragraph(f"Receipts · {len(rec)}", H2))
+    st.append(_tbl(["Date", "Method", "Share", "Amount", "Receipt no.", "Invoice / P5 receipt", "Status"],
+                   [[fmt_date(p["date"]) if p.get("date") else "—", p["method"], p["share"], p["amount"], p.get("receipt"),
+                     p.get("document"), p.get("status") or "—"] for p in rec] or [["No receipt yet", "", "", "", "", "", ""]],
+                   widths=[58, 70, 56, 78, 90, 100, 71], money=(3,), size=fs, pad=pd))  # fmt: skip
+    docs = det.get("documents") or []
+    st.append(Paragraph(f"Documents issued · {len(docs)}", H2))
+    st.append(Paragraph(" · ".join(f"{g.get('type_name') or 'Document'} {g.get('number') or ''} "
+                                   f"({fmt_date(g['generated_at'][:10]) if g.get('generated_at') else '—'})" for g in docs[-8:])
+                        or "None issued yet.", CARD))  # fmt: skip
+    return st
+
+
+def _bars_l(cats, series, names, w=523, h=190):
+    """Stacked monthly bars with the stack total written on top and a swatch legend."""
+    d = Drawing(w, h)
+    b = VerticalBarChart()
+    b.x, b.y, b.width, b.height = 46, 34, w - 56, h - 70
+    b.data = series or [[0]]
+    b.categoryAxis.categoryNames = cats or [""]
+    b.categoryAxis.labels.fontName = b.valueAxis.labels.fontName = SANS
+    b.categoryAxis.labels.fontSize = b.valueAxis.labels.fontSize = 6
+    b.valueAxis.labelTextFormat = V.short
+    b.valueAxis.strokeColor = b.categoryAxis.strokeColor = GOLD
+    b.categoryAxis.style = "stacked"
+    for i in range(len(series)):
+        b.bars[i].fillColor = [NAVY, V.EMERALD, GOLD][i % 3]
+        b.bars[i].strokeColor = None
+    d.add(b)
+    tots = [sum(s[j] for s in series) for j in range(len(cats))]
+    hi = b.valueAxis.valueMax if b.valueAxis.valueMax else (max(tots) or 1)
+    b.valueAxis.valueMin = 0
+    hi = max(tots) * 1.15 or 1
+    b.valueAxis.valueMax = hi
+    step = b.width / max(len(cats), 1)
+    for j, tv in enumerate(tots):
+        d.add(String(b.x + step * (j + 0.5), b.y + b.height * tv / hi + 3, V.short(tv), fontName=SANS_B, fontSize=5.8,
+                     fillColor=NAVY, textAnchor="middle"))  # fmt: skip
+    for i, n in enumerate(names):
+        d.add(Rect(46 + i * 96, h - 14, 8, 8, fillColor=[NAVY, V.EMERALD, GOLD][i % 3], strokeColor=None))
+        d.add(String(58 + i * 96, h - 13, f"{n} {V.short(sum(series[i]))}", fontName=SANS, fontSize=7, fillColor=INK))
+    return d
 
 
 def story(b: dict, keys: list[str], progress=None) -> list:
@@ -254,252 +432,145 @@ def story(b: dict, keys: list[str], progress=None) -> list:
     names = dict(E.SECTIONS)
     if "contents" in keys:
         toc = TableOfContents()
-        toc.levelStyles = [ParagraphStyle("t", fontName=SANS, fontSize=9.5, leading=15, textColor=NAVY)]
-        st += [Paragraph("Contents", ParagraphStyle("c", parent=H1)), toc, PageBreak()]
+        toc.levelStyles = [ParagraphStyle("t", fontName=SANS, fontSize=10, leading=19, textColor=NAVY)]
+        st += [Paragraph("Contents", ParagraphStyle("c", parent=KICK, fontSize=22, leading=28, spaceAfter=14)), toc]
 
-    def head(k):
-        return [CondPageBreak(300), Paragraph(names[k], H1)]
+    def head(k, land=False):
+        if k in DIVIDERS:
+            return [NextPageTemplate("divider"), PageBreak(), Spacer(1, 250), Paragraph(names[k], DIVH), Spacer(1, 10),
+                    Paragraph(DIVIDERS[k], DIVS), NextPageTemplate("landscape" if land else "portrait"), PageBreak(),
+                    Paragraph(names[k], KICK)]  # fmt: skip
+        return [CondPageBreak(320), Spacer(1, 16), Paragraph(names[k], H1)]
 
     def ins(lst):
         return [Paragraph(f"<font name='{SYM}' color='#B8954A'>◆</font>  {s}", INS) for s in lst]
 
     MON = (3, 4, 5, 6, 7, 8)
-    for k in keys:
-        if k not in S:
-            continue
-        x = S[k]
+    sec = [k for k in keys if k in S] + (["checks"] if "checks" in keys else [])
+    for k in sec:
+        x = S.get(k)
         if k == "exec":
-            st += head(k) + ins(x["insights"]) + [Spacer(1, 6), _kpis(x["kpis"]), Paragraph("Regular / Family / All", H2),
-                  _tbl(["", "Bookings", "Deal value", "Bills raised", "Received", "Balance due", "Advance"],
-                       [[n, v["units"], v["total_deal_value"], v["bills_raised"], v["received"], v["total_due"], v["advance_total"]]
-                        for n, v in x["lines"].items()], money=(2, 3, 4, 5, 6))]  # fmt: skip
+            ln = x["lines"]["All"]
+            rate = ln["received"] * 100 / ln["bills_raised"] if ln["bills_raised"] else 0
+            st += head(k) + [V.hero("Received from customers", V.short(ln["received"]),
+                             f"of {V.short(ln['bills_raised'])} billed · deal value {V.short(ln['total_deal_value'])} · "
+                             f"balance due {V.short(ln['total_due'])}"), Spacer(1, 6)] + ins(x["insights"]) + [
+                Spacer(1, 10), _cards(x["kpis"], x.get("trend") or {}),
+                Spacer(1, 4),
+                _side(V.ring(rate, "Collection rate", f"Received {V.short(ln['received'])}\nBilled {V.short(ln['bills_raised'])}\n"
+                             f"Balance due {V.short(ln['total_due'])}"),
+                      V.donut([(n, x["lines"][n]["total_deal_value"]) for n in ("Regular", "Family")],
+                              V.short(ln["total_deal_value"]), "deal value", {"Regular": NAVY, "Family": GOLD}, 261, 120,
+                              money=True)),
+                Paragraph("Regular / Family / All", H2),
+                _tbl(["", "Bookings", "Deal value", "Bills raised", "Received", "Balance due", "Advance"],
+                     [[n, v["units"], v["total_deal_value"], v["bills_raised"], v["received"], v["total_due"], v["advance_total"]]
+                      for n, v in x["lines"].items()], money=(2, 3, 4, 5, 6))]
         elif k == "money":
-            st += (
-                head(k)
-                + ins(x["insights"])
-                + [
-                    _bars(
-                        [w["step"] for w in x["waterfall"]],
-                        [[w["value"] for w in x["waterfall"]]],
-                        ["Deal → billed → received → due"],
-                    ),
-                    _tbl(
-                        ["Source", "Amount"],
-                        [[s["source"], s["value"]] for s in x["sources"]] + [["Money from all sources", x["total"]]],
-                        money=(1,),
-                    ),
-                ]
-            )
+            src = [(s["source"].replace("Customers · ", "Customers ").replace(" (self)", " self"), s["value"]) for s in x["sources"]]
+            st += head(k) + [V.hero("Money from all sources", V.short(x["total"]), "customers, family and the bank project loan, combined"),
+                             Spacer(1, 4)] + ins(x["insights"]) + [Spacer(1, 6), V.waterfall(src, "Money from all sources"),
+                _tbl(["Source", "Amount", "Share"], [[n, v, f"{v * 100 / (x['total'] or 1):.1f} %"] for n, v in src]
+                     + [["Money from all sources", x["total"], "100 %"]], widths=[240, 160, 80], money=(1,))]  # fmt: skip
         elif k == "loan":
-            st += head(k) + [
-                _tbl(
-                    ["Bank", "Account", "Sanction", "Rate %"],
-                    [[l["bank"], l["account_no"], l["sanction"], l["rate"]] for l in x["loans"]],
-                    money=(2,),
-                ),
+            sanc = sum(l["sanction"] for l in x["loans"])
+            dis = sum(d["amount"] for d in x["disbursements"])
+            st += head(k) + [V.hero("Project loan disbursed", V.short(dis), f"of {V.short(sanc)} sanctioned across {len(x['loans'])} loan(s)"),
+                _tbl(["Bank", "Account", "Sanction", "Rate %"],
+                     [[l["bank"], l["account_no"], l["sanction"], l["rate"]] for l in x["loans"]], money=(2,)),
                 Paragraph("Disbursements", H2),
-                _tbl(
-                    ["Date", "Tower", "Amount"],
-                    [[fmt_date(d["date"]), d["tower"], d["amount"]] for d in x["disbursements"]],
-                    money=(2,),
-                ),
-            ]
+                _tbl(["Date", "Tower", "Amount"], [[fmt_date(d["date"]), d["tower"], d["amount"]] for d in x["disbursements"]],
+                     money=(2,))]  # fmt: skip
         elif k == "inventory":
-            st += head(k) + [
-                _pie(x["donut"], "status", "count"),
+            tot = sum(d["count"] for d in x["donut"])
+            sold = sum(d["count"] for d in x["donut"] if d["status"] in ("Booked", "Family"))
+            st += head(k) + [V.hero("Flats sold", f"{sold:,} of {tot:,}", f"area sold {x['area_sold']:,} sq ft · realised "
+                             f"{inr(x['rate_per_sqft'])} per sq ft · unsold stock {V.short(x['unsold_value'])}"),
+                V.donut([(d["status"], d["count"]) for d in x["donut"]], f"{tot:,}", "flats", V.STATUS),
                 Paragraph("Flat-type mix", H2),
-                _tbl(["Type", "Flats", "Sold"], [[r["type"], r["flats"], r["sold"]] for r in x["bhk"]]),
-                Paragraph(
-                    f"Area sold {x['area_sold']:,} sq ft · realised {inr(x['rate_per_sqft'])} per sq ft · unsold stock {inr(x['unsold_value'])}",
-                    BODY,
-                ),
-            ]
+                _tbl(["Type", "Flats", "Sold", "Left", "Sold %"], [[r["type"], r["flats"], r["sold"], r["flats"] - r["sold"],
+                      f"{r['sold'] * 100 / (r['flats'] or 1):.0f} %"] for r in x["bhk"]], widths=[120, 80, 80, 80, 80]),
+                Paragraph("Stacking plan · floor × flat", H2)]  # fmt: skip
+            for g in x["grid"]:
+                st += [V.stack_grid(g["tower"], g["flats"]), Spacer(1, 8)]
         elif k == "collections":
             ms = x["months"][-12:]
-            st += head(k) + [
-                _bars(
-                    [m["month"] for m in ms],
-                    [[m[n] for m in ms] for n in ("P5 mode", "Account", "Home loan")],
-                    ["P5 mode", "Account", "Home loan"],
-                ),
-                _tbl(
-                    ["Method", "Receipts", "Amount"],
-                    [[m["method"], m["count"], m["amount"]] for m in x["methods"]],
-                    money=(2,),
-                ),
-            ]
+            st += head(k) + [V.hero("Received in the last 12 months", V.short(sum((m.get("P5 mode") or 0) + (m.get("Account") or 0)
+                             + (m.get("Home loan") or 0) for m in ms)), f"{x['pending_cheques']} cheque(s) pending clearance"),
+                _bars_l([m["month"] for m in ms], [[m[n] for m in ms] for n in ("P5 mode", "Account", "Home loan")],
+                        ["P5 mode", "Account", "Home loan"]),
+                _side(_tbl(["Method", "Receipts", "Amount"], [[m["method"], m["count"], m["amount"]] for m in x["methods"]],
+                           widths=[90, 60, 100], money=(2,)),
+                      V.donut([(m["method"], m["amount"]) for m in x["methods"]], str(sum(m["count"] for m in x["methods"])),
+                              "receipts", None, 261, 130, money=True))]  # fmt: skip
         elif k == "dues":
-            st += head(k) + [
-                _tbl(
-                    ["Tower", *E.BAND_LABEL.values()],
-                    [[h["tower"], *(h[v] for v in E.BAND_LABEL.values())] for h in x["heat"]],
-                    money=(1, 2, 3, 4),
-                ),
-                Paragraph("Top 20 balances due", H2),
-                _tbl(CUST_HEAD, [_crow(r) for r in x["top"]], money=MON),
-            ]
+            due = sum(r["total_due"] for r in x["top"])
+            st += head(k) + [V.hero("Balance due · top 20", V.short(due), "ageing by tower below — darker cells are larger amounts"),
+                Paragraph("Ageing heat-map · tower × band", H2), _heat(x["heat"]),
+                Spacer(1, 8), V.hbars([(f"{r['customer_name']} · {r['tower']} {r['flat']}", r["total_due"]) for r in x["top"]],
+                                      title="Top 20 balances due"),
+                Paragraph("Top 20 balances due", H2), _tbl(CUST_HEAD, [_crow(r) for r in x["top"]], widths=CUST_W, money=MON)]  # fmt: skip
         elif k == "advances":
-            st += head(k) + [
-                _tbl(CUST_HEAD, [_crow(r) for r in x["advances"][:200]], money=MON),
-                Paragraph("Refunds owed", H2),
-                _tbl(
-                    ["Booking", "Customer", "Owed"],
-                    [[r["booking_number"], r["customer_name"], r["owed"]] for r in x["refunds"]],
-                    money=(2,),
-                ),
-            ]
+            adv = sum(r["advance_total"] for r in x["advances"])
+            st += head(k) + [V.hero("Advances held", V.short(adv), f"{len(x['advances'])} customer(s) paid ahead · "
+                             f"{len(x['refunds'])} refund(s) owed"),
+                _tbl(CUST_HEAD, [_crow(r) for r in x["advances"][:200]], widths=CUST_W, money=MON), Paragraph("Refunds owed", H2),
+                _tbl(["Booking", "Customer", "Owed"], [[r["booking_number"], r["customer_name"], r["owed"]] for r in x["refunds"]],
+                     money=(2,))]  # fmt: skip
         elif k == "towers":
-            st += [
-                NextPageTemplate("landscape"),
-                PageBreak(),
-                Paragraph(names[k], H1),
-                _tbl(
-                    [
-                        "Project",
-                        "Tower",
-                        "Flats",
-                        "Regular",
-                        "Family",
-                        "Left",
-                        "Area sqft",
-                        "Deal value",
-                        "Bills raised",
-                        "P5 recd",
-                        "Account (self)",
-                        "Home loan",
-                        "Balance due",
-                        "Advance",
-                    ],
-                    [
-                        [
-                            t["project"],
-                            t["tower"],
-                            t["flats"],
-                            t["sold_regular"],
-                            t["sold_family"],
-                            t["remaining"],
-                            t["area_sqft"],
-                            t["total_deal_value"],
-                            t["bills_raised"],
-                            t["cash_received"],
-                            t["account_self"],
-                            t["home_loan"],
-                            t["total_due"],
-                            t["advance_total"],
-                        ]
-                        for t in x["rows"] + [x["total"]]
-                    ],
-                    money=(7, 8, 9, 10, 11, 12, 13),
-                ),
-            ]
+            rows = x["rows"]
+            st += head(k, land=True) + [V.hero("Balance due · all towers", V.short(x["total"]["total_due"]),
+                                               f"{len(rows)} tower(s) · {sum(t['flats'] or 0 for t in rows):,} flats", 770),
+                _tbl(["Project", "Tower", "Flats", "Regular", "Family", "Left", "Area sqft", "Deal value", "Bills raised",
+                      "P5 recd", "Account (self)", "Home loan", "Balance due", "Advance"],
+                     [[t["project"], t["tower"], t["flats"], t["sold_regular"], t["sold_family"], t["remaining"], t["area_sqft"],
+                       t["total_deal_value"], t["bills_raised"], t["cash_received"], t["account_self"], t["home_loan"],
+                       t["total_due"], t["advance_total"]] for t in rows + [x["total"]]], money=(7, 8, 9, 10, 11, 12, 13)),
+                Spacer(1, 12),
+                _side(V.hbars([(f"{t['project'][:18]} · {t['tower']}", t["total_due"]) for t in sorted(rows, key=lambda t: -t["total_due"])[:24]],
+                              380, title="Balance due by tower"),
+                      V.hbars([(f"{t['project'][:18]} · {t['tower']}", (t["cash_received"] or 0) + (t["account_self"] or 0) + (t["home_loan"] or 0))
+                               for t in sorted(rows, key=lambda t: -t["total_deal_value"])[:24]], 380, title="Received by tower"), 385, 385)]  # fmt: skip
             if x["collapsed"]:
                 st.append(Paragraph(x["collapsed"], BODY))
-            st += [NextPageTemplate("portrait"), PageBreak()]
+            st += [NextPageTemplate("portrait")]
         elif k == "customers":
             st += head(k)
+            det = b.get("detail") or {}
+            first = True
             for label, rows in (("Regular customers", x["regular"]), ("Family customers", x["family"])):
                 if not rows:
                     continue
-                st += [Paragraph(label, H2)]
                 for i, r in enumerate(rows):
-                    st += [
-                        KeepTogether(
-                            [
-                                Paragraph(
-                                    f"{r['customer_name']} · {r['booking_number']} · {r['tower']} {r['flat']}", H2
-                                ),
-                                _tbl(
-                                    ["Total deal value", "Total agreement value", "Total P5 mode", "Bills raised"],
-                                    [
-                                        [
-                                            r["total_deal_value"],
-                                            r["total_agreement_value"],
-                                            r["total_p5"],
-                                            r["bills_raised"],
-                                        ]
-                                    ],
-                                    money=(0, 1, 2, 3),
-                                ),
-                                Spacer(1, 4),
-                                _tbl(
-                                    [
-                                        "Received P5",
-                                        "Received Account",
-                                        "Balance due",
-                                        "Advance",
-                                        "Overdue days",
-                                        "Next due",
-                                    ],
-                                    [
-                                        [
-                                            r["cash_received"],
-                                            r["account_received"],
-                                            r["total_due"],
-                                            r["advance_total"],
-                                            r.get("days_overdue") or 0,
-                                            fmt_date(r.get("next_due_date")) if r.get("next_due_date") else "—",
-                                        ]
-                                    ],
-                                    money=(0, 1, 2, 3),
-                                ),
-                                Spacer(1, 4),
-                                _tbl(
-                                    ["0–30", "31–60", "61–90", "90+", "Status"],
-                                    [[*(r[b] for b in E.BANDS), r["final_status"]]],
-                                    money=(0, 1, 2, 3),
-                                ),
-                                Paragraph(
-                                    f"Balance by share: P5 mode {inr(r['cash_dues'] or 0)} · Account {inr(r['account_dues'] or 0)}",
-                                    BODY,
-                                ),
-                            ]
-                        ),
-                        PageBreak(),
-                    ]
+                    d = det.get(r["booking_id"]) or {}
+                    body = _customer(r, d)
+                    if len(d.get("stages") or []) + len(d.get("receipts") or []) <= 45:  # V2: one customer, one full page
+                        body = [KeepInFrame(523, 728, body, mode="shrink")]
+                    st += ([] if first else [PageBreak()]) + body
+                    first = False
                     if progress and i % 50 == 0:
                         progress(i, len(rows))
-                st += [Paragraph(f"{label}: total", H2)]
-            st += [
-                _tbl(
-                    ["", "Bookings", "Deal value", "Bills raised", "Received", "Balance due", "Advance"],
-                    [
-                        [
-                            n,
-                            v["units"],
-                            v["total_deal_value"],
-                            v["bills_raised"],
-                            v["received"],
-                            v["total_due"],
-                            v["advance_total"],
-                        ]
-                        for n, v in x["lines"].items()
-                    ],
-                    money=(2, 3, 4, 5, 6),
-                )
-            ]
+            st += [CondPageBreak(160), Spacer(1, 16), Paragraph("Customers · totals", H1),
+                   _tbl(["", "Bookings", "Deal value", "Bills raised", "Received", "Balance due", "Advance"],
+                        [[n, v["units"], v["total_deal_value"], v["bills_raised"], v["received"], v["total_due"], v["advance_total"]]
+                         for n, v in x["lines"].items()], money=(2, 3, 4, 5, 6))]  # fmt: skip
+        elif k == "checks":
+            ok = sum(1 for c in b["ties"] if c["ok"])
+            st += head(k) + [V.hero("Checks passing", f"{ok} of {len(b['ties'])}", "each figure compared with an independent read"),
+                _tbl(["Check", "Figure", "Compared with", "Result"],
+                     [[c["check"], _fig(c["a"]), _fig(c["b"]), Paragraph(TICK + " ties" if c["ok"] else
+                       f"<font name='{SYM}'>✗</font> differs", BODY)] for c in b["ties"]], widths=[230, 110, 110, 60])]  # fmt: skip
         elif k == "definitions":
-            st += (
-                head(k)
-                + [Paragraph(f"<b>{a}</b> — {d}", BODY) for a, d in x["items"]]
-                + [
-                    Paragraph(
-                        "Not offered yet (data arrives in a later phase): " + ", ".join(x["not_offered"]) + ".", BODY
-                    )
-                ]
-            )
-    if "checks" in keys:
-        st += [
-            CondPageBreak(200),
-            Paragraph(names["checks"], H1),
-            _tbl(
-                ["Check", "Figure", "Compared with", "Result"],
-                [
-                    [c["check"], c["a"], c["b"], Paragraph(TICK if c["ok"] else f"<font name='{SYM}'>✗</font>", BODY)]
-                    for c in b["ties"]
-                ],
-            ),
-        ]
+            st += head(k) + [Paragraph(f"<b>{a}</b> — {d}", BODY) for a, d in x["items"]] + [
+                Paragraph("Not offered yet (data arrives in a later phase): " + ", ".join(x["not_offered"]) + ".", BODY)]
     return st
+
+
+def _fig(v):
+    """V1: a check's figure is money (paise → ₹) or a yes / no — never a raw integer or a Python object."""
+    if isinstance(v, bool):
+        return "yes" if v else "no"
+    return inr(v) if isinstance(v, int) else str(v)
 
 
 def pdf(b: dict, keys: list[str], meta: dict, progress=None) -> bytes:

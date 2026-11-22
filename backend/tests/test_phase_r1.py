@@ -416,7 +416,7 @@ def test_money_scale_reaches_excel_and_pdf(admin_headers):
     p = _book(admin_headers, preset="project", format="pdf", filters={"scale": "l"})
     assert p["status"] == "done", p
     t = "".join(pg.extract_text() or "" for pg in PdfReader(io.BytesIO(
-        requests.get(f"{API}/universal/books/{p['id']}/file", headers=admin_headers, timeout=60).content)).pages[:3])  # fmt: skip
+        requests.get(f"{API}/universal/books/{p['id']}/file", headers=admin_headers, timeout=60).content)).pages[:5])  # fmt: skip — R1-V: cover, contents, divider, exec
     assert re.search(r"₹[\d,]+\.\d\d L", t)
 
 

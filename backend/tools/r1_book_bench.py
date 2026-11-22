@@ -26,14 +26,11 @@ async def main(a):
     ds = await E.dataset(user, {})
     b = V.build({}, ds, keys)
     t1 = time.perf_counter()
-    meta = {
-        "title": E.PRESETS[a.preset][0],
-        "company": "KKT",
-        "scope": b["scope"],
-        "as_of": b["as_of"],
-        "code": "R1-BENCH",
-        "verify": "BENCH",
-    }
+    from routers.universal import book_meta
+
+    meta = await book_meta(user, E.PRESETS[a.preset][0], a.preset, {}, b, ds)  # V6: the real code / verify id
+    if "customers" in keys and a.format == "pdf":
+        b["detail"] = await E.customer_detail(ds)
     data = BK.pdf(b, keys, meta) if a.format == "pdf" else BK.xlsx(b, "https://example.invalid")
     t2 = time.perf_counter()
     pages = data.count(b"/Type /Page") - data.count(b"/Type /Pages") if a.format == "pdf" else None

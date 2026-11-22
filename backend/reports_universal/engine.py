@@ -156,7 +156,7 @@ async def dataset(user: dict, f: dict) -> dict:
         p["document"] = docs.get(p["id"])
     fq = {"company_id": cid, **({"project_id": {"$in": f["projects"]}} if f.get("projects") else {}),
           **({"block_id": {"$in": f["towers"]}} if f.get("towers") else {})}  # fmt: skip
-    flats = await db.flats.find(fq, {"_id": 0, "id": 1, "flat_number": 1, "floor_id": 1, "block_id": 1, "status": 1,
+    flats = await db.flats.find(fq, {"_id": 0, "id": 1, "flat_number": 1, "floor_id": 1, "floor": 1, "block_id": 1, "status": 1,
                                      "flat_type_code": 1, "saleable_sqft": 1, "price_paise": 1}).to_list(None)  # fmt: skip
     if f.get("flat_types"):
         flats = [x for x in flats if flat_type(x.get("flat_type_code")) in f["flat_types"]]
@@ -182,6 +182,39 @@ async def dataset(user: dict, f: dict) -> dict:
     return {"rows": out, "pays": pays, "flats": flats, "blocks": blocks, "projects": projects, "loans": loans,
             "disb": disb, "cancelled": canc, "family": fam, "progress": progress, "as_of": as_of.isoformat(),
             "stamp": stamp}  # fmt: skip
+
+
+async def customer_detail(ds: dict) -> dict:
+    """R1-V / REQ-499: per booking — flat facts, plan stages (bills), receipts, home loan, documents issued."""
+    bids = [r["booking_id"] for r in ds["rows"]]
+    fids = [r.get("flat_id") for r in ds["rows"]]
+    flats = {x["id"]: x async for x in db.flats.find({"id": {"$in": fids}}, {"_id": 0, "id": 1, "floor": 1,
+             "floor_label": 1, "carpet_sqft": 1, "flat_type_code": 1})}  # fmt: skip
+    out = {b: {"stages": [], "receipts": [], "documents": []} for b in bids}
+    async for d in db.demands.find(
+        {"booking_id": {"$in": bids}, "voided": {"$ne": True}, "status": {"$ne": "Cancelled"}},
+        {"_id": 0, "booking_id": 1, "milestone_name": 1, "installment_name": 1, "percent": 1, "total_demand_paise": 1,
+         "paid_paise": 1, "demand_date": 1, "due_date": 1, "demand_number": 1, "milestone_seq": 1, "installment_seq": 1},
+    ).sort([("milestone_seq", 1), ("installment_seq", 1)]):  # fmt: skip
+        billed, paid = d.get("total_demand_paise") or 0, d.get("paid_paise") or 0
+        out[d["booking_id"]]["stages"].append({"stage": d.get("milestone_name") or d.get("installment_name") or "—",
+            "pct": d.get("percent"), "billed": billed, "received": min(paid, billed), "due": max(billed - paid, 0),
+            "bill_date": d.get("demand_date"), "due_date": d.get("due_date"), "bill_no": d.get("demand_number")})  # fmt: skip
+    for p in sorted(ds["pays"], key=lambda p: p.get("payment_date") or ""):
+        out[p["booking_id"]]["receipts"].append({"date": p.get("payment_date"), "method": METHOD.get(p["payment_mode_code"], "Other"),
+            "share": "P5 mode" if p.get("payment_category") == "Cash" else "Account", "amount": p["amount_paise"],
+            "receipt": p.get("receipt_number"), "document": p.get("document"), "status": p.get("status")})  # fmt: skip
+    async for g in db.generated_documents.find(
+        {"booking_id": {"$in": bids}, "deleted_at": None, "is_active": {"$ne": False}},
+        {"_id": 0, "booking_id": 1, "type_name": 1, "number": 1, "generated_at": 1},
+    ).sort("generated_at", 1):
+        out[g["booking_id"]]["documents"].append(g)
+    hl = _hl(ds)
+    for r in ds["rows"]:
+        f = flats.get(r.get("flat_id")) or {}
+        out[r["booking_id"]] |= {"floor": f.get("floor_label") or f.get("floor"), "carpet_sqft": f.get("carpet_sqft"),
+                                 "type": f.get("flat_type_code") or r.get("flat_type"), "home_loan": hl.get(r["booking_id"], 0)}  # fmt: skip
+    return out
 
 
 def fy_period(f: dict) -> dict:

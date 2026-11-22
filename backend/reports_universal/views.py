@@ -140,7 +140,7 @@ def build(user_f: dict, ds: dict, keys: list[str], prev: dict | None = None) -> 
             _, t0, towers0, disb0 = _head(prev)
             k = _compared(k, kpis(t0, towers0, disb0), out["compare"]["label"])
             ins = [E.compare_insight(t, t0, out["compare"]["label"], fmt_date(prev["as_of"]))] + ins[:4]
-        S["exec"] = {"kpis": k, "insights": ins, "lines": lines}
+        S["exec"] = {"kpis": k, "insights": ins, "lines": lines, "trend": trend(months)}
     if "money" in keys:
         fam = lines["Family"]["received"]
         S["money"] = {
@@ -181,7 +181,7 @@ def build(user_f: dict, ds: dict, keys: list[str], prev: dict | None = None) -> 
                 else {"Sold": "Booked", "Blocked": "Landowner / blocked"}.get(x["status"], x["status"])
             )
             st[s] += 1
-            grid[x["block_id"]].append({"flat": x["flat_number"], "status": s, "type": x.get("flat_type_code")})
+            grid[x["block_id"]].append({"flat": x["flat_number"], "status": s, "type": x.get("flat_type_code"), "floor": x.get("floor")})
         bhk = defaultdict(lambda: [0, 0])
         for x in ds["flats"]:
             k = (x.get("flat_type_code") or "—").split("-")[0]
@@ -213,6 +213,18 @@ def build(user_f: dict, ds: dict, keys: list[str], prev: dict | None = None) -> 
     out["ties"] = checks(ds, t, towers, lines)  # always: the "Ties to ledger" line needs them
     if "definitions" in keys:
         S["definitions"] = {"items": E.DEFINITIONS, "not_offered": E.NOT_OFFERED}
+    return out
+
+
+def trend(months: list[dict]) -> dict:
+    """R1-V: last 12 months, cumulative — the KPI sparklines (received, P5 mode, account incl. home loan)."""
+    run, out = {"P5 mode": 0, "Account": 0, "Home loan": 0}, {"received": [], "cash_received": [], "account_received": []}
+    for m in months[-12:]:
+        for n in run:
+            run[n] += m.get(n) or 0
+        out["cash_received"].append(run["P5 mode"])
+        out["account_received"].append(run["Account"] + run["Home loan"])
+        out["received"].append(sum(run.values()))
     return out
 
 

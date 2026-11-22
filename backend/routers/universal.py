@@ -62,6 +62,18 @@ def _code(preset: str | None) -> str:
     return f"R1-{(preset or 'UNI').upper()[:4]}"
 
 
+async def book_meta(user: dict, title: str, preset: str | None, filters: dict, b: dict, ds: dict) -> dict:
+    """R1-V V6: cover carries the full company name, its logo (company settings) and the address line."""
+    from services.pdf import company_for_pdf
+
+    co = await company_for_pdf(user["company_id"], {"_id": 0, "name": 1, "legal_name": 1, "address": 1, "logo_file_id": 1})
+    a = co.get("address") or {}
+    addr = ", ".join(str(a[k]) for k in ("line1", "line2", "city", "state", "pincode") if a.get(k))
+    return {"title": title, "company": co.get("name", ""), "legal_name": co.get("legal_name") or co.get("name", ""),
+            "address": addr, "logo": co.get("_logo_bytes"), "scope": b["scope"], "as_of": b["as_of"],
+            "code": _code(preset), "verify": BK.verify_code(filters, ds["stamp"])}  # fmt: skip
+
+
 def _keys(sel: Sel) -> list[str]:
     ks = E.PRESETS[sel.preset][1] if sel.preset in E.PRESETS else sel.sections
     return [k for k, _ in E.SECTIONS if k in ks] or [k for k, _ in E.SECTIONS]
@@ -185,9 +197,9 @@ async def _build(job, user, sel, keys, base_url):
         t0 = time.perf_counter()
         ds = await E.dataset(user, sel.filters)
         b = V.build(sel.filters, ds, keys, await E.compare_dataset(user, sel.filters, ds) if "exec" in keys else None)
-        co = await db.companies.find_one({"id": user["company_id"]}, {"_id": 0, "name": 1}) or {}
-        meta = {"title": job["title"], "company": co.get("name", ""), "scope": b["scope"], "as_of": b["as_of"],
-                "code": _code(sel.preset), "verify": BK.verify_code(sel.filters, ds["stamp"])}  # fmt: skip
+        meta = await book_meta(user, job["title"], sel.preset, sel.filters, b, ds)
+        if "customers" in keys and sel.format == "pdf":
+            b["detail"] = await E.customer_detail(ds)
 
         def prog(i, n):
             loop.call_soon_threadsafe(
