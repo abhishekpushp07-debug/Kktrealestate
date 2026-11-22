@@ -396,7 +396,6 @@ def test_pending_cheque_headroom_warning(admin_headers, anchor_booking):
     try:
         assert j["status"] == "Pending"
         assert any(w["code"] == "PENDING_WOULD_EXCEED_CAP" for w in j["warnings"]), j
-    finally:
+    finally:  # bounce (rows stay: deleting issued receipts would punch holes in the gap-free series)
         for pid in (first["id"], j["id"]):
-            db.payments.delete_one({"id": pid})
-            db.ledger_entries.delete_many({"source_id": pid})
+            requests.post(f"{BASE}/api/payments/{pid}/bounce", json={"reason": "test cleanup"}, headers=admin_headers)
