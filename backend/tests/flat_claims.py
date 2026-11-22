@@ -9,7 +9,22 @@ _SESSION = os.environ.get("KKT_TEST_SESSION", "")
 
 
 def claim_flat(flats, ok=lambda f: True) -> dict:
-    """First flat in `flats` passing `ok` that no other test in this session has claimed; the claim is recorded atomically."""
+    """First flat in `flats` passing `ok` that no other test in this session has claimed (recorded atomically); when the
+    shared costed pool is used up, a flat in a fresh own tower."""
+    try:
+        return _claim(flats, ok)
+    except StopIteration:
+        import requests
+
+        from tests.conftest import BASE, TEST_PASSWORD
+
+        r = requests.post(
+            f"{BASE}/api/auth/login", json={"email": "admin@kkt.in", "password": TEST_PASSWORD}, timeout=30
+        )
+        return own_flats(f"{BASE}/api", {"Authorization": f"Bearer {r.json()['access_token']}"}, 1)[0]
+
+
+def _claim(flats, ok) -> dict:
     with open(_CLAIMS, "a+") as fh:
         fcntl.flock(fh, fcntl.LOCK_EX)
         try:
@@ -34,7 +49,7 @@ def claim_flat(flats, ok=lambda f: True) -> dict:
 def claim_or_own(api: str, headers: dict, flats, ok=lambda f: True) -> dict:
     """claim_flat, or — when the shared costed pool is used up in this session — a flat in a fresh own tower."""
     try:
-        return claim_flat(flats, ok)
+        return _claim(flats, ok)
     except StopIteration:
         return own_flats(api, headers, 1)[0]
 

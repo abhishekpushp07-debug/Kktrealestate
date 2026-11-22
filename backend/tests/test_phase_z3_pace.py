@@ -57,7 +57,7 @@ def test_weekly_series_ties_out_and_cancel_removes_from_week():
     flat = claim_or_own(
         f"{BASE}/api", A, flats, lambda f: f.get("bookable") is not False and f["block_id"] in sold_blocks
     )
-    before = sold_blocks[flat["block_id"]]["series"][-1]
+    before = (sold_blocks.get(flat["block_id"]) or {"series": [0]})["series"][-1]  # an own tower starts at 0
     tag = uuid.uuid4().hex[:6]
     cid = requests.post(
         f"{BASE}/api/customers",
