@@ -553,9 +553,15 @@ async def download(file_id: str, exp: int | None = None, sig: str | None = None)
 
         ttl = KYC_TTL_S if f.get("kind") in kyc.KYC_KINDS else LINK_TTL_S
         b, p = supa.split(f["storage_key"])
-        return RedirectResponse(
-            await supa.sign_view(b, p, ttl, download=safe), 307, headers={"Cache-Control": "private, no-store"}
-        )
+        try:
+            return RedirectResponse(
+                await supa.sign_view(b, p, ttl, download=safe), 307, headers={"Cache-Control": "private, no-store"}
+            )
+        except (supa.Rejected, ApiError):  # the Supabase object is gone: the kept Emergent original, if any
+            if not f.get("legacy_storage_key"):
+                raise ApiError(404, "File is missing from storage", "FILE_SOURCE_MISSING") from None
+            log.warning("file %s: Supabase object missing, serving the Emergent original", file_id)
+            f["storage_key"] = f["legacy_storage_key"]
     return StreamingResponse(
         storage.iter_object(f["storage_key"]),
         media_type=f["content_type"],

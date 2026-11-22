@@ -5,11 +5,13 @@ import asyncio
 import hashlib
 import io
 import logging
+import time
 from datetime import UTC, datetime, timedelta
 
 import storage
 import supa
 from db import db
+from services import leader
 
 log = logging.getLogger("kkt.media")
 VARIANTS = {"thumb": 320, "display": 1600}
@@ -71,11 +73,33 @@ def _fit(data: bytes, mime: str) -> tuple[bytes, str] | None:
     return (got, mime) if len(got) < len(data) else None
 
 
-async def _still_used(k: str, but: str | None = None) -> bool:
-    q = {"storage_key": k}
-    if but:
-        q["id"] = {"$ne": but}
-    return bool(await db.files.find_one(q, {"_id": 1}))
+async def in_use(k: str, *, but_file: str | None = None, but_upload: str | None = None) -> bool:
+    """Does ANY record still point at this stored object? Content-hash paths are shared (dedupe, both companies' records,
+    migration), so every collection that stores keys counts — files, documents, CMS, construction photos, project
+    photos / covers, attachments, picture variants — plus uploads still in flight. Never delete when this is True."""
+    for c in TOP:
+        q = {"storage_key": k}
+        if c == "files" and but_file:
+            q["id"] = {"$ne": but_file}
+        if await db[c].find_one(q, {"_id": 1}):
+            return True
+    if await db.projects.find_one({"$or": [{"photos.storage_key": k}, {"cover_storage_key": k}]}, {"_id": 1}):
+        return True
+    for c in await db.list_collection_names():
+        if c not in TOP and c != "projects" and await db[c].find_one({"attachments.storage_key": k}, {"_id": 1}):
+            return True
+    vq = {
+        "$expr": {
+            "$in": [k, {"$map": {"input": {"$objectToArray": {"$ifNull": ["$variant_names", {}]}}, "in": "$$this.v"}}]
+        }
+    }
+    if await db.files.find_one(vq, {"_id": 1}):
+        return True
+    b, path = supa.split(k)
+    uq = {"bucket": b, "path": path, "state": {"$in": ["signed", "confirming", "confirmed"]}}
+    if but_upload:
+        uq["id"] = {"$ne": but_upload}
+    return bool(await db.media_uploads.find_one(uq, {"_id": 1}))
 
 
 async def after_confirm(fid: str) -> None:
@@ -91,7 +115,7 @@ async def after_confirm(fid: str) -> None:
             await db.files.update_one(
                 {"id": fid}, {"$set": {"is_active": False, "hash_state": "mismatch", "deleted_at": _now()}}
             )
-            if not await _still_used(f["storage_key"], fid):
+            if not await in_use(f["storage_key"], but_file=fid):
                 await supa.delete(bucket, [path])
             return
         upd = {"hash_state": "verified", "media_verified_at": _now()}
@@ -99,7 +123,7 @@ async def after_confirm(fid: str) -> None:
             data, _ = await supa.get(bucket, path)
             try:
                 fit = await asyncio.to_thread(_fit, data, f["content_type"])
-            except Exception:  # noqa: BLE001 — not decodable: kept as uploaded, variants below mark it failed
+            except Exception:  # not decodable: kept as uploaded, variants below mark it failed
                 fit = None
             if fit:
                 data, mime = fit
@@ -114,7 +138,7 @@ async def after_confirm(fid: str) -> None:
                     {"storage_key": supa.key(bucket, npath), "sha256": nsha, "size": len(data), "content_type": mime}
                 )
                 await db.files.update_one({"id": fid}, {"$set": upd})
-                if not await _still_used(old):
+                if not await in_use(old):
                     await supa.delete(bucket, [path])
                 path = npath
             try:
@@ -136,9 +160,8 @@ async def cleanup_orphans(hours: float = 24) -> dict:
         {"state": {"$in": ["signed", "rejected"]}, "created_at": {"$lt": cut}}, {"_id": 0}
     ):
         k = supa.key(u["bucket"], u["path"])
-        if not await _still_used(k) and not await db.media_uploads.find_one(
-            {"bucket": u["bucket"], "path": u["path"], "state": "confirmed"}, {"_id": 1}
-        ):
+        # a deduped upload never owned its path; any other referrer (any collection, any company) keeps the object
+        if not u.get("deduped") and not await in_use(k, but_upload=u["id"]):
             await supa.delete(u["bucket"], [u["path"]])
             removed += 1
         await db.media_uploads.update_one({"id": u["id"]}, {"$set": {"state": "expired", "cleaned_at": _now()}})
@@ -244,18 +267,23 @@ def _skip(k: str) -> bool:
 async def migrate(limit: int | None = None) -> dict:
     """REQ-522: copy each Emergent picture / document to Supabase, verify sha256 by reading it back, switch the record.
     Idempotent (content-hash path, upsert) and resumable (switched records are skipped). Report in settings."""
+    prev = await _report()
+    resume = prev.get("state") == "running"  # the last holder stopped mid-way (restart / hot reload): carry on
     rep = {
         "state": "running",
-        "started_at": _now(),
-        "copied": 0,
-        "bytes": 0,
-        "verified": 0,
+        "started_at": prev.get("started_at") if resume else _now(),
+        "copied": prev.get("copied", 0) if resume else 0,
+        "bytes": prev.get("bytes", 0) if resume else 0,
+        "verified": prev.get("verified", 0) if resume else 0,
         "already": 0,
         "failed": [],
         "by_collection": {},
+        "resumed": prev.get("resumed", 0) + 1 if resume else 0,
+        "runner": leader.ME,
     }
-    await db.settings.update_one({"key": "media_migration"}, {"$set": {"value": rep}}, upsert=True)
-    done = 0
+    carried = rep["copied"]  # records the earlier pass switched now read as "already": not counted twice
+    await _write_report(rep)
+    done, beat = 0, time.monotonic()
     async for c, rid, field, arr, k, mime, kind, company, created in _items():
         bc = rep["by_collection"].setdefault(c, {"items": 0, "copied": 0, "bytes": 0, "already": 0})
         bc["items"] += 1
@@ -301,18 +329,55 @@ async def migrate(limit: int | None = None) -> dict:
             rep["verified"] += 1
             rep["bytes"] += len(data)
             done += 1
-        except Exception as e:  # noqa: BLE001 — listed once per run; the record keeps reading its Emergent copy
+        except Exception as e:  # listed once per run; the record keeps reading its Emergent copy
             gone = getattr(getattr(e, "response", None), "status_code", None) == 404
             log.warning("migration %s/%s failed: %s", c, rid, "missing source" if gone else e)
             rep["failed"].append({"collection": c, "id": rid, "why": "missing source" if gone else str(e)[:160]})
             rep["missing_source"] = rep.get("missing_source", 0) + gone
+        if time.monotonic() - beat > leader.RENEW / 2:  # keep the lease; a lost lease stops this pass (another resumes)
+            beat = time.monotonic()
+            if not (await leader.try_acquire(MIG_LOCK))[0]:
+                log.warning("media migration: lease lost, stopping (the new holder resumes)")
+                return rep
         if done % 25 == 0:
-            await db.settings.update_one({"key": "media_migration"}, {"$set": {"value": rep}})
+            await _write_report(rep)
+    rep["already"] = max(0, rep["already"] - carried)
     rep["missing"] = len(rep["failed"])
     rep["state"] = "done"
     rep["finished_at"] = _now()
-    await db.settings.update_one({"key": "media_migration"}, {"$set": {"value": rep}}, upsert=True)
+    await _write_report(rep)
     return rep
+
+
+MIG_LOCK = "media_migration"
+
+
+async def _report() -> dict:
+    return ((await db.settings.find_one({"key": "media_migration"}, {"_id": 0, "value": 1})) or {}).get("value") or {}
+
+
+async def _write_report(rep: dict) -> None:
+    """Single writer: only the lease holder updates the report."""
+    await db.settings.update_one({"key": "media_migration"}, {"$set": {"value": rep}}, upsert=True)
+
+
+async def _migration_runner() -> dict | None:
+    """One migration for every worker and replica (prod: 4 × 2): only the 'media_migration' lease holder runs it.
+    The others wait; they stop when a pass finishes after they started. A holder that dies (hot reload) lets the
+    lease lapse (TTL); the next holder resumes from the running report."""
+    asked = _now()
+    while True:
+        rep = await _report()
+        if rep.get("state") == "done" and (rep.get("finished_at") or "") >= asked:
+            return None
+        if (await leader.try_acquire(MIG_LOCK))[0]:
+            try:
+                return await migrate()
+            finally:
+                await db.locks.update_one(
+                    {"name": MIG_LOCK, "owner": leader.ME}, {"$set": {"expires_at": datetime.now(UTC)}}
+                )
+        await asyncio.sleep(leader.RENEW)
 
 
 # ---- nightly integrity (REQ-523, Q-85) ----------------------------------------------------------------------------
@@ -369,7 +434,7 @@ def start_migration() -> bool:
     t = _jobs.get("migrate")
     if t and not t.done():
         return False
-    _jobs["migrate"] = asyncio.create_task(migrate())
+    _jobs["migrate"] = asyncio.create_task(_migration_runner())
     return True
 
 
@@ -396,7 +461,7 @@ async def switch_on() -> dict:
     buckets = await supa.ensure_buckets()
     if not supa.routing_on():
         return {"switched_on": False, "why": "bucket check failed", "buckets": buckets}
-    rep = ((await db.settings.find_one({"key": "media_migration"}, {"_id": 0, "value": 1})) or {}).get("value") or {}
+    rep = await _report()
     started = False
     if not (rep.get("state") == "done" and not rep.get("missing")):
         started = start_migration()
@@ -425,10 +490,13 @@ async def status() -> dict:
         "plan_bytes": supa.plan_bytes(),
         "media_folder": supa.env_name(),
     }
+    if out["media_folder"] is None:  # not positively known: nothing routes to Supabase
+        out.update({"connected": False, "tone": "red", "message": "media folder unknown — set ERP_PUBLIC_URL"})
+        return out
     try:
         out["ping_ms"] = await asyncio.wait_for(supa.ping(), 4)
         out["connected"] = True
-    except Exception as e:  # noqa: BLE001
+    except Exception as e:
         out.update({"connected": False, "message": "Storage unavailable — " + type(e).__name__})
     rows = await db.storage_ledger.aggregate(
         [

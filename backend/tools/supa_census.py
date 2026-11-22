@@ -27,7 +27,7 @@ async def main():
     assert supa.is_real(), "real keys not set"
     out = {}
     for bucket in ("kkt-media", "kkt-docs", "kkt-kyc"):
-        for folder in ("preview", "prod"):
+        for folder in (supa.env_name(),):  # a preview process may not list prod/ (supa.own_folder); prod has its own project
             out[f"{bucket}/{folder}"] = dict(
                 zip(("objects", "bytes"), await _walk(supa, bucket, folder + "/"), strict=True)
             )

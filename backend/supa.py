@@ -86,7 +86,7 @@ _ready = {"buckets": False}
 
 def routing_on() -> bool:
     """New uploads go to Supabase only once the keys exist AND this process has verified the three private buckets."""
-    return active() and _ready["buckets"]
+    return active() and _ready["buckets"] and env_name() is not None
 
 
 def is_real() -> bool:
@@ -94,13 +94,14 @@ def is_real() -> bool:
     return host not in ("127.0.0.1", "localhost", "")
 
 
-def env_name() -> str:
+def env_name() -> str | None:
     """Media folder from the deployment's own public URL (ERP_PUBLIC_URL has separate test / live values):
-    a preview.emergentagent.com or localhost host → preview, anything else → prod."""
+    a preview.emergentagent.com or localhost host → preview, any other host → prod. No usable host → None: the folder
+    is not positively known, so nothing routes to Supabase (preview and live share one project)."""
     host = (urlparse((os.environ.get("ERP_PUBLIC_URL") or "").strip()).hostname or "").lower()
-    return (
-        "preview" if not host or "preview.emergentagent.com" in host or host in ("localhost", "127.0.0.1") else "prod"
-    )
+    if not host:
+        return None
+    return "preview" if "preview.emergentagent.com" in host or host in ("localhost", "127.0.0.1") else "prod"
 
 
 def _guard(size: int):
@@ -134,6 +135,8 @@ def kind_dir(kind: str | None, mime: str) -> str:
 
 
 def object_path(company: str | None, kind: str, sha: str, ext: str, when: datetime | None = None) -> str:
+    if env_name() is None:
+        raise Unavailable("media folder unknown: ERP_PUBLIC_URL is not set")
     w = when or datetime.now(UTC)
     ext = (ext or "bin").lstrip(".").lower()
     return f"{env_name()}/{company or 'shared'}/{kind}/{w:%Y}/{w:%m}/{sha}.{ext}"
@@ -176,7 +179,20 @@ def _timeout(size: int = 0) -> httpx.Timeout:
     return httpx.Timeout(connect=3.0, read=10.0 + size / (2 * 1024 * 1024), write=10.0 + size / (1024 * 1024), pool=3.0)
 
 
-TRIES = 3
+TRIES = 4
+MAX_WAIT_S = 8.0  # one Retry-After is honoured up to this; the whole call stays bounded (≤ ~3 × 8 s)
+
+
+def _wait(e: Exception, attempt: int) -> float:
+    """Backoff 0.15 s × 3^n; a 429 waits what Retry-After asks (bounded), never less than the backoff."""
+    base = 0.15 * 3**attempt
+    r = getattr(e, "response", None)
+    if r is not None and r.status_code == 429:
+        try:
+            return min(MAX_WAIT_S, max(base, float(r.headers.get("Retry-After") or 1)))
+        except ValueError:
+            return min(MAX_WAIT_S, max(base, 1.0))
+    return base
 
 
 def _missing(r: httpx.Response) -> bool:
@@ -212,14 +228,14 @@ async def req(method: str, p: str, *, ok404=False, size=0, headers=None, **kw) -
     for attempt in range(TRIES):
         try:
             r = await _aclient().request(method, _url(p), headers=_headers(headers), timeout=_timeout(size), **kw)
-            if r.status_code >= 500:
+            if r.status_code >= 500 or r.status_code == 429:
                 raise httpx.HTTPStatusError(f"supabase {r.status_code}", request=r.request, response=r)
             return _check(r, ok404)
         except (httpx.TransportError, httpx.HTTPStatusError) as e:
             last = e
             log.warning("supabase %s %s transient (attempt %d): %s", method, p.split("?")[0], attempt + 1, e)
             if attempt < TRIES - 1:
-                await asyncio.sleep(0.15 * 3**attempt)
+                await asyncio.sleep(_wait(e, attempt))
     raise Unavailable(type(last).__name__)
 
 
@@ -232,14 +248,14 @@ def req_sync(method: str, p: str, *, ok404=False, size=0, headers=None, **kw) ->
             if "content" in kw and hasattr(kw["content"], "seek"):
                 kw["content"].seek(0)
             r = _sclient().request(method, _url(p), headers=_headers(headers), timeout=_timeout(size), **kw)
-            if r.status_code >= 500:
+            if r.status_code >= 500 or r.status_code == 429:
                 raise httpx.HTTPStatusError(f"supabase {r.status_code}", request=r.request, response=r)
             return _check(r, ok404)
         except (httpx.TransportError, httpx.HTTPStatusError) as e:
             last = e
             log.warning("supabase %s transient (attempt %d): %s", method, attempt + 1, e)
             if attempt < TRIES - 1:
-                time.sleep(0.15 * 3**attempt)
+                time.sleep(_wait(e, attempt))
     raise Unavailable(type(last).__name__)
 
 
@@ -267,8 +283,21 @@ async def ping() -> float:
 
 
 # ---- objects ------------------------------------------------------------------------------------------------------
+class WrongFolder(ApiError):
+    def __init__(self, path: str):
+        super().__init__(403, f"A {env_name()} process may not touch {path.split('/', 1)[0]}/", "STORAGE_WRONG_FOLDER")
+
+
+def own_folder(path: str) -> None:
+    """Defence in depth (preview and prod use separate projects, and still): a preview process never writes, deletes,
+    lists or signs anything under prod/."""
+    if env_name() != "prod" and path.lstrip("/").startswith("prod"):
+        raise WrongFolder(path)
+
+
 async def put(bucket: str, path: str, data: bytes, ctype: str) -> str:
     _guard(len(data))
+    own_folder(path)
     await req(
         "POST",
         f"/object/{bucket}/{_q(path)}",
@@ -359,11 +388,14 @@ async def sha256_of(bucket: str, path: str) -> tuple[str, int]:
 
 
 async def delete(bucket: str, paths: list[str]) -> None:
+    for p in paths:
+        own_folder(p)
     if paths:
         await req("DELETE", f"/object/{bucket}", json={"prefixes": paths})
 
 
 async def list_prefix(bucket: str, prefix: str, limit: int = 1000, offset: int = 0) -> list[dict]:
+    own_folder(prefix)
     r = await req(
         "POST",
         f"/object/list/{bucket}",
@@ -378,6 +410,7 @@ def _abs(u: str) -> str:
 
 
 async def sign_upload(bucket: str, path: str) -> dict:
+    own_folder(path)
     d = (await req("POST", f"/object/upload/sign/{bucket}/{_q(path)}", json={}, headers={"x-upsert": "true"})).json()
     return {"signed_url": _abs(d["url"]), "token": d["token"]}
 
@@ -410,6 +443,19 @@ async def sign_view(bucket: str, path: str, ttl: int, download: str | None = Non
         _view_cache.clear()
     _view_cache[ck] = (u, now + ttl)
     return u
+
+
+def link_life(bucket: str, path: str, ttl: int, download: str | None = None) -> int:
+    """Seconds left on the cached signed link (what a browser may cache it for)."""
+    hit = _view_cache.get((bucket, path, ttl, download))
+    return max(0, int(hit[1] - time.time())) if hit else 0
+
+
+def cache_header(bucket: str, path: str, ttl: int, sensitive: bool) -> dict:
+    """A redirect to a signed link is never cached past the link's own life; KYC is never cached."""
+    if sensitive:
+        return {"Cache-Control": "no-store"}
+    return {"Cache-Control": f"private, max-age={max(0, min(300, link_life(bucket, path, ttl) - 5))}"}
 
 
 def cached_view(bucket: str, path: str, ttl: int) -> bool:
@@ -465,7 +511,7 @@ async def ledger(db, bucket: str, path: str, size: int, ctype: str, sha: str | N
             },
             upsert=True,
         )
-    except Exception:  # noqa: BLE001 — a ledger hiccup never fails the upload
+    except Exception:  # a ledger hiccup never fails the upload
         log.exception("supabase ledger write failed for %s", path)
 
 

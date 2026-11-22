@@ -95,7 +95,7 @@ async def sign(body: dict, request: Request, user: dict = Depends(get_current_us
 
 async def _reject(up: dict, err: ApiError):
     await db.media_uploads.update_one({"id": up["id"]}, {"$set": {"state": "rejected", "why": err.detail}})
-    if not up.get("deduped") and not await media._still_used(supa.key(up["bucket"], up["path"])):
+    if not up.get("deduped") and not await media.in_use(supa.key(up["bucket"], up["path"]), but_upload=up["id"]):
         await supa.delete(up["bucket"], [up["path"]])
     raise err
 
@@ -104,9 +104,23 @@ async def _reject(up: dict, err: ApiError):
 async def confirm(upload_id: str, request: Request, user: dict = Depends(get_current_user)):
     """REQ-517: HEAD (size + type) and the first bytes (magic) — a wrong or short upload is rejected and removed.
     The full checksum, the 2,560 px fit and the variants run right after, in the background."""
-    up = await db.media_uploads.find_one({"id": upload_id, "user_id": user["id"]}, {"_id": 0})
-    if not up or up["state"] != "signed":
+    # atomic claim: a second (double-click / retry) confirm finds no "signed" row and cannot create a second file row
+    up = await db.media_uploads.find_one_and_update(
+        {"id": upload_id, "user_id": user["id"], "state": "signed"},
+        {"$set": {"state": "confirming", "confirming_at": datetime.now(UTC).isoformat()}},
+        projection={"_id": 0},
+    )
+    if not up:
         raise ApiError(404, "Upload not found or already confirmed", "NOT_FOUND")
+    try:
+        return await _confirm(up, request, user)
+    except BaseException:
+        await db.media_uploads.update_one({"id": upload_id, "state": "confirming"}, {"$set": {"state": "signed"}})
+        raise
+
+
+async def _confirm(up: dict, request: Request, user: dict):
+    upload_id = up["id"]
     h, first = await asyncio.gather(  # one round trip, not two (cross-region)
         supa.head(up["bucket"], up["path"]),
         supa.read_range(up["bucket"], up["path"], 0, 4095),
@@ -129,16 +143,14 @@ async def confirm(upload_id: str, request: Request, user: dict = Depends(get_cur
     doc = F.file_doc(up, fid, mime, up["size"], up["sha256"], key, user)
     doc["hash_state"] = "verifying"
     await db.files.insert_one({**doc})
-    if doc["is_sensitive"]:  # one live KYC file per co-applicant + kind
+    if doc[
+        "is_sensitive"
+    ]:  # one live KYC file per co-applicant + kind: the newest wins, whatever order confirms finish
+        live = {"entity_type": "co_applicant", "entity_id": up["entity_id"], "kind": up["kind"], "is_active": True}
+        win = await db.files.find_one(live, {"_id": 0, "id": 1}, sort=[("created_at", -1), ("id", -1)])
         await db.files.update_many(
-            {
-                "entity_type": "co_applicant",
-                "entity_id": up["entity_id"],
-                "kind": up["kind"],
-                "is_active": True,
-                "id": {"$ne": fid},
-            },
-            {"$set": {"is_active": False, "deleted_at": doc["created_at"], "replaced_by": fid}},
+            {**live, "id": {"$ne": win["id"]}},
+            {"$set": {"is_active": False, "deleted_at": doc["created_at"], "replaced_by": win["id"]}},
         )
     await db.media_uploads.update_one({"id": upload_id}, {"$set": {"state": "confirmed", "file_id": fid}})
     if not up.get("deduped"):
@@ -174,10 +186,10 @@ async def variant(file_id: str, name: str, exp: int | None = None, sig: str | No
     k = names.get(name) or names.get("display" if name in ("medium", "large") else name)
     if not k or not str(k).startswith(supa.PREFIX):
         raise ApiError(404, "Not found", "NOT_FOUND")
-    ttl = F.KYC_TTL_S if f.get("kind") in kyc.KYC_KINDS else F.LINK_TTL_S
-    return RedirectResponse(
-        await supa.sign_view(*supa.split(k), ttl), 307, headers={"Cache-Control": "private, max-age=300"}
-    )
+    sensitive = f.get("kind") in kyc.KYC_KINDS
+    ttl = F.KYC_TTL_S if sensitive else F.LINK_TTL_S
+    url = await supa.sign_view(*supa.split(k), ttl)
+    return RedirectResponse(url, 307, headers=supa.cache_header(*supa.split(k), ttl, sensitive))
 
 
 # ---- admin ---------------------------------------------------------------------------------------------------------

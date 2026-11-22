@@ -21,7 +21,13 @@ UP_TOKENS: dict = {}
 VIEW_TOKENS: dict = {}
 TUS: dict = {}
 STATS = {"writes": 0, "bytes": 0}
+FAULT = {"n429": 0, "retry_after": "1", "visible_ms": 0, "up_ttl": 7200, "tus_cut": 0}  # POST /fault?…
+VISIBLE_AT: dict = {}  # read-after-write delay: (bucket, path) → epoch when reads may see it
 DELAY = {"s": float(os.environ.get("KKT_FAKE_SUPABASE_DELAY_MS") or 0) / 1000}  # POST /delay?ms=250 → cross-region RTT
+
+
+class _Answered(Exception):
+    """A fault answer was already sent."""
 
 
 def _file(bucket: str, path: str) -> str:
@@ -29,6 +35,12 @@ def _file(bucket: str, path: str) -> str:
 
 
 class _H(BaseHTTPRequestHandler):
+    def handle_one_request(self):
+        try:
+            super().handle_one_request()
+        except _Answered:
+            pass
+
     protocol_version = "HTTP/1.1"
 
     def log_message(self, *a):
@@ -61,6 +73,13 @@ class _H(BaseHTTPRequestHandler):
     def _parts(self):
         if DELAY["s"] and self.headers.get("apikey"):  # server ⇄ Supabase only (browser ⇄ Supabase is near)
             time.sleep(DELAY["s"])
+        if FAULT["n429"] > 0 and self.headers.get("apikey") and not self.path.startswith(("/delay", "/fault")):
+            FAULT["n429"] -= 1
+            self._body()
+            self._send(
+                429, {"statusCode": "429", "error": "too_many_requests"}, headers={"Retry-After": FAULT["retry_after"]}
+            )
+            raise _Answered
         u = urlparse(self.path)
         return u.path[len("/storage/v1") :], parse_qs(u.query)
 
@@ -93,12 +112,14 @@ class _H(BaseHTTPRequestHandler):
         with open(f + ".meta", "w") as m:
             json.dump({"ctype": ctype, "size": len(data)}, m)
         STATS["writes"] += 1
+        if FAULT["visible_ms"]:
+            VISIBLE_AT[(bucket, path)] = time.time() + FAULT["visible_ms"] / 1000
         STATS["bytes"] += len(data)
         return True
 
     def _read(self, bucket: str, path: str, head_only=False):
         f = _file(bucket, path)
-        if not os.path.isfile(f):
+        if not os.path.isfile(f) or VISIBLE_AT.get((bucket, path), 0) > time.time():
             return self._send(  # as the real project: 400 (a HEAD gets no body), NoSuchKey
                 400, {"statusCode": "404", "error": "not_found", "message": "Object not found", "code": "NoSuchKey"}
             )
@@ -184,6 +205,12 @@ class _H(BaseHTTPRequestHandler):
         return self._read(b, path, head_only=True)
 
     def do_POST(self):
+        if self.path.startswith("/fault"):
+            q = parse_qs(urlparse(self.path).query)
+            for k in FAULT:
+                if k in q:
+                    FAULT[k] = q[k][0] if k == "retry_after" else int(q[k][0])
+            return self._send(200, dict(FAULT))
         if self.path.startswith("/delay"):
             DELAY["s"] = float(parse_qs(urlparse(self.path).query).get("ms", ["0"])[0]) / 1000
             self._body()
@@ -211,7 +238,7 @@ class _H(BaseHTTPRequestHandler):
             self._body()
             b, _, path = p[len("/object/upload/sign/") :].partition("/")
             tok = secrets.token_urlsafe(24)
-            UP_TOKENS[tok] = (b, unquote(path), time.time() + 7200)
+            UP_TOKENS[tok] = (b, unquote(path), time.time() + FAULT["up_ttl"])
             return self._send(200, {"url": f"/object/upload/sign/{b}/{path}?token={tok}", "token": tok})
         if p.startswith("/object/sign/") and "/" not in p[len("/object/sign/") :]:  # batch: {expiresIn, paths}
             if not self._admin():
@@ -303,7 +330,10 @@ class _H(BaseHTTPRequestHandler):
             return self._send(404)
         if int(self.headers.get("Upload-Offset") or 0) != len(u["data"]):
             return self._send(409, {"error": "offset mismatch"})
-        u["data"] += self._body()
+        body = self._body()
+        if FAULT["tus_cut"]:
+            body, FAULT["tus_cut"] = body[: FAULT["tus_cut"]], 0
+        u["data"] += body
         return self._finish_tus(uid, 204, {})
 
     def _put_admin(self, p):

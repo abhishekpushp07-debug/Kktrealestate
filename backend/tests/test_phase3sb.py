@@ -117,7 +117,8 @@ def test_media_folder_from_public_url(monkeypatch):
     for url, want in (
         ("https://flat-ledger-11.preview.emergentagent.com", "preview"),
         ("http://localhost:3000", "preview"),
-        ("", "preview"),
+        ("", None),
+        ("not a url", None),
         ("https://erp.kkt.in", "prod"),
         ("https://kkt-erp.emergent.host", "prod"),
     ):
