@@ -181,7 +181,7 @@ class PlanAssignIn(StrictModel):
 
 
 class PlansIn(StrictModel):
-    assignments: list[PlanAssignIn] = Field(max_length=50)
+    assignments: list[PlanAssignIn] = Field(max_length=400)  # ≤ 200 towers per project × default + one more
 
 
 class TowerRate(StrictModel):
@@ -335,9 +335,14 @@ async def save_section(
     blocks = {
         b["id"]: b for b in await db.blocks.find({"project_id": project_id, "is_active": True}, {"_id": 0}).to_list(200)
     }
-    body = await {"stages": _save_stages, "plans": _save_plans, "pricing": _save_pricing, "towers": _save_towers}[
-        section
-    ](p, body, blocks, user)
+    from pydantic import ValidationError
+
+    try:
+        body = await {"stages": _save_stages, "plans": _save_plans, "pricing": _save_pricing, "towers": _save_towers}[
+            section
+        ](p, body, blocks, user)
+    except ValidationError as e:  # a section body that does not fit its model is the caller's error, never a 500
+        raise ApiError(422, e.errors()[0]["msg"], "VALIDATION_ERROR") from None
     await write_audit(
         user,
         f"project.setup.{section}",

@@ -1033,7 +1033,7 @@ def _release(w, c):
 
 
 def _expire(w, c):
-    time.sleep(4)  # the hold's own expiry time (set 3 s ahead in setup) must pass — not a surface wait
+    time.sleep(5)  # the hold's own expiry time (set 3 s ahead in setup) must pass, with margin under suite load
     w.api.post("/inventory/holds/expire-sweep")
 
 
