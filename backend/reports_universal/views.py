@@ -287,10 +287,11 @@ def dues_list(f, ds):
             "groups": groups, "total": sum(r["total_due"] for r in rows)}  # fmt: skip
 
 
-def method_analysis(f, ds, cheques=None):
+def method_analysis(f, ds, cheques=None, cancelled=None):
     """JRN-293: project → month → method for the period (default the current FY); cheque states and home loan on their
     own lines; every receipt with its receipt and document numbers. Σ methods ties to Collections for the same period."""
-    rows = {r["booking_id"]: r for r in ds["rows"]}
+    rows = {r["booking_id"]: r for r in ds["rows"]} | {p["booking_id"]: p["_row"] for p in cancelled or []}
+    ds = {**ds, "pays": ds["pays"] + (cancelled or [])}
     tree = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))
     for p in ds["pays"]:
         pr = rows.get(p["booking_id"], {}).get("project") or "—"

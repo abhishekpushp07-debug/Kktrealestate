@@ -135,7 +135,7 @@ async def report(key: str, sel: Sel, user: dict = Depends(require(PERM))):
     if key == "method-analysis":
         f = E.fy_period(sel.filters)
         ds = await E.dataset(user, f)
-        out = V.method_analysis(f, ds, await E.cheque_status(user, f, ds))
+        out = V.method_analysis(f, ds, await E.cheque_status(user, f, ds), await E.cancelled_pays(user, f, ds))
     else:
         out = V.REPORTS[key](sel.filters, await E.dataset(user, sel.filters))
     return out | {"ms": round((time.perf_counter() - t0) * 1000)}

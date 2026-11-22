@@ -193,9 +193,37 @@ def fy_period(f: dict) -> dict:
     return {**f, "receipt_from": start.isoformat(), "receipt_to": a.isoformat()}
 
 
+async def cancelled_pays(user: dict, f: dict, ds: dict) -> list[dict]:
+    """JRN-293: money received in the period on bookings cancelled since still counts in Collections — the method
+    analysis takes it too, so Σ methods ties to Collections for the same period."""
+    keep = [b for b in ds["cancelled"]
+            if (not f.get("towers") or b.get("block_id") in f["towers"])
+            and (not f.get("projects") or (ds["blocks"].get(b.get("block_id")) or {}).get("project_id") in f["projects"])]  # fmt: skip
+    by = {b["id"]: b for b in keep}
+    pays = await db.payments.find(
+        {"company_id": user["company_id"], "booking_id": {"$in": list(by)},
+         **D.received_match(f.get("receipt_from"), f.get("receipt_to"))},
+        {"_id": 0, "id": 1, "booking_id": 1, "amount_paise": 1, "payment_mode_code": 1, "payment_date": 1,
+         "receipt_number": 1, "instrument": 1}).to_list(None)  # fmt: skip
+    if f.get("methods"):
+        pays = [p for p in pays if METHOD.get(p["payment_mode_code"], "Other") in f["methods"]]
+    docs = {
+        d["payment_id"]: d["number"]
+        async for d in db.doc_numbers.find({"payment_id": {"$in": [p["id"] for p in pays]}})
+    }
+    for p in pays:
+        b = by[p["booking_id"]]
+        blk = ds["blocks"].get(b.get("block_id")) or {}
+        p["document"] = docs.get(p["id"])
+        p["_row"] = {"project": ds["projects"].get(blk.get("project_id")), "customer_name": b.get("customer_name"),
+                     "flat": f"{blk.get('name') or ''} (cancelled {b['booking_number']})"}  # fmt: skip
+    return pays
+
+
 async def cheque_status(user: dict, f: dict, ds: dict) -> list[dict]:
     """Cheque / DD receipts of the period by state (cleared / pending / bounced), by receipt day."""
-    q = {"company_id": user["company_id"], "booking_id": {"$in": [r["booking_id"] for r in ds["rows"]]},
+    ids = [r["booking_id"] for r in ds["rows"]] + [b["id"] for b in ds["cancelled"]]
+    q = {"company_id": user["company_id"], "booking_id": {"$in": ids},
          "payment_mode_code": {"$in": ["CHEQUE", "DD"]},
          "payment_date": {**({"$gte": f["receipt_from"]} if f.get("receipt_from") else {}),
                           **({"$lte": f["receipt_to"]} if f.get("receipt_to") else {})}}  # fmt: skip
