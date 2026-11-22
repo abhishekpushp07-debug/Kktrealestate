@@ -1,6 +1,19 @@
 import { useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { ArrowRight, Bookmark, Sparkles } from "lucide-react";
+import {
+  ArrowRight,
+  Banknote,
+  BookOpen,
+  Bookmark,
+  Building2,
+  CreditCard,
+  Landmark,
+  LayoutGrid,
+  ListChecks,
+  Sparkles,
+  Users,
+} from "lucide-react";
+import "@/styles/universal.css";
 import { useFetch } from "@/hooks/useList";
 import { fmtDate, inrShort } from "@/lib/format";
 import { Skeleton } from "@/components/v2";
@@ -37,6 +50,82 @@ function Tile({ t, head, nav }) {
   );
 }
 
+// R1-V: the nine Universal entry points as tiles — icon, title, one-line purpose, a figure the hub already has
+const UNI_TILES = [
+  [
+    "finance",
+    "Finance book",
+    "Money in, money due and where it came from",
+    Banknote,
+    "collections",
+    "received this FY",
+  ],
+  [
+    "inventory",
+    "Inventory book",
+    "Every flat by status, type and floor",
+    LayoutGrid,
+    "price-list",
+    "unsold at list price",
+  ],
+  [
+    "project",
+    "Whole-project book",
+    "One project, every section, one PDF",
+    BookOpen,
+    "booking-register",
+    "booked value",
+  ],
+  [
+    "company",
+    "Whole-company book",
+    "All projects together, for the owner",
+    Landmark,
+    "outstanding",
+    "balance due incl. other charges",
+  ],
+  [
+    "customer",
+    "Customer book",
+    "One page per customer: plan, bills, receipts",
+    Users,
+    "customer-status",
+    "instalment dues",
+  ],
+  [
+    "company-summary",
+    "Company summary",
+    "Towers, money from all sources and dues",
+    Building2,
+    "bills-vs-collection",
+    "billed so far",
+  ],
+  [
+    "tower-complete",
+    "Tower complete",
+    "One tower: stock, money, every customer",
+    ListChecks,
+    "stage-bills",
+    "instalment dues",
+  ],
+  [
+    "dues-list",
+    "Payment dues list",
+    "Who owes what, with phone, band and next due",
+    CreditCard,
+    "call-list",
+    "balance due incl. other charges",
+  ],
+  [
+    "method-analysis",
+    "Payment method analysis",
+    "Collections by project, month and method",
+    Banknote,
+    "collections",
+    "this FY",
+  ],
+];
+
 /** REQ-274: Customer status one click on top, 5 segments × 10 tiles, saved views, control room. */
 export default function ReportsHubV3() {
   const nav = useNavigate();
@@ -50,7 +139,9 @@ export default function ReportsHubV3() {
   }, [data]);
   const heads = useHeadlines(legacyKeys);
   if (loading || !data) return <Skeleton className="h-96 w-full" />;
-  const one = data.segments.flatMap((s) => s.tiles).find((t) => t.key === data.one_click);
+  const all = data.segments.flatMap((s) => s.tiles);
+  const byKey = Object.fromEntries(all.map((t) => [t.key, t]));
+  const one = all.find((t) => t.key === data.one_click);
   return (
     <div className="space-y-9" data-testid="reports-hub">
       <header>
@@ -62,54 +153,48 @@ export default function ReportsHubV3() {
         </p>
       </header>
       {UNIVERSAL_READY && (
-        <section className="r3-universal" data-testid="hub-universal">
+        <section className="r3-universal u-wrap" data-testid="hub-universal">
           <p className="e-grpcap">
             Universal <span>first</span>
           </p>
-          <div className="flex flex-wrap gap-2">
-            <Link
-              to="/reports/universal"
-              className="r3-oneclick"
-              data-testid="hub-universal-builder"
-            >
-              <Sparkles className="h-5 w-5" />
-              <span className="flex-1 text-left">
-                <b>Universal report builder</b>
-                <small>Every figure, every tower, one book — PDF or Excel</small>
-              </span>
-              <ArrowRight className="h-5 w-5" />
-            </Link>
-            {[
-              ["finance", "Finance book"],
-              ["inventory", "Inventory book"],
-              ["project", "Whole-project book"],
-              ["company", "Whole-company book"],
-              ["customer", "Customer book"],
-            ].map(([k, t]) => (
-              <Link
-                key={k}
-                to={`/reports/universal?preset=${k}`}
-                className="r3-chip"
-                data-testid={`hub-universal-preset-${k}`}
-              >
-                {t}
-              </Link>
-            ))}
-            {[
-              ["company-summary", "Company summary"],
-              ["tower-complete", "Tower complete"],
-              ["dues-list", "Payment dues list"],
-              ["method-analysis", "Payment method analysis"],
-            ].map(([k, t]) => (
-              <Link
-                key={k}
-                to={`/reports/universal?report=${k}`}
-                className="r3-chip"
-                data-testid={`hub-universal-${k}`}
-              >
-                {t}
-              </Link>
-            ))}
+          <Link
+            to="/reports/universal"
+            className="r3-oneclick mb-4"
+            data-testid="hub-universal-builder"
+          >
+            <Sparkles className="h-5 w-5" />
+            <span className="flex-1 text-left">
+              <b>Universal report builder</b>
+              <small>Every figure, every tower, one book — PDF or Excel</small>
+            </span>
+            <ArrowRight className="h-5 w-5" />
+          </Link>
+          <div className="u-hubgrid">
+            {UNI_TILES.map(([k, title, purpose, Icon, src, label]) => {
+              const t = byKey[src];
+              const fig = t
+                ? t.headline_paise != null
+                  ? inrShort(t.headline_paise / 100)
+                  : t.headline
+                : null;
+              return (
+                <Link
+                  key={k}
+                  to={`/reports/universal?${k.includes("-") ? "report" : "preset"}=${k}`}
+                  className="u-hubtile"
+                  data-testid={k.includes("-") ? `hub-universal-${k}` : `hub-universal-preset-${k}`}
+                >
+                  <Icon className="h-5 w-5" />
+                  <b>{title}</b>
+                  <small>{purpose}</small>
+                  {fig && (
+                    <em className="tabular" data-testid={`hub-universal-fig-${k}`}>
+                      {fig} <span>{label || t.caption.split(" · ")[0]}</span>
+                    </em>
+                  )}
+                </Link>
+              );
+            })}
           </div>
         </section>
       )}

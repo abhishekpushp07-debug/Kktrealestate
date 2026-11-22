@@ -250,6 +250,9 @@ def _strip_tree(tree: list[dict], cols, ids: bool = True) -> list[dict]:
     return out
 
 
+INCL_OTHER = {"customer-ageing", "call-list", "outstanding"}
+
+
 @router.get("")
 async def hub(user: dict = Depends(get_current_user)):
     """REQ-274: 5 segments × 10 tiles in order, live headline for engine reports, plus the control-room row."""
@@ -270,7 +273,7 @@ async def hub(user: dict = Depends(get_current_user)):
             out |= {
                 "headline": inr(due),
                 "headline_paise": due,
-                "caption": f"instalment dues · {len(rows):,} live bookings · today",
+                "caption": f"instalment dues (excl. other charges) · {len(rows):,} live bookings · today",
             }
         elif spec:
             sp = {**spec, "key": key}
@@ -303,6 +306,8 @@ async def hub(user: dict = Depends(get_current_user)):
                     "headline": f"{len(rows):,}",
                     "caption": f"{spec['unit'][1]} · " + ("this FY" if dp else "today"),
                 }
+        if key in INCL_OTHER and "caption" in out:  # R1-V #7: label which definition each due figure uses
+            out["caption"] = "balance due incl. other charges · " + out["caption"].split(" · ", 1)[-1]
         return out
 
     segs = []

@@ -42,7 +42,13 @@ DEFINITIONS = [
     ("Total P5 mode", "The P5 part of the deal (no GST)."),
     ("Bills raised", "What has been billed so far by plan and construction stage."),
     ("Received", "Cleared receipts: P5 mode · Account (self) · Home-loan disbursement."),
-    ("Balance due", "Bills raised − received, never below 0."),
+    ("Balance due", "Bills raised − received, never below 0. Includes other charges (with GST)."),
+    (
+        "Instalment dues",
+        "The plan-instalment part of the balance due — what Customer status shows; other charges excluded.",
+    ),
+    ("Bridge", "Balance due incl. other charges = Instalment dues + Other-charges balance (checked in the tie-out)."),
+    ("Waived", "An approved waiver / credit note settles part of a bill; it is not money received and has no receipt."),
     ("Advance", "Received beyond bills raised; never shown as a negative due."),
     ("Refunds owed", "Refund payable on cancelled bookings, not yet refunded."),
     ("Money from all sources", "Customer receipts + family + bank project-loan disbursements."),
@@ -190,17 +196,29 @@ async def customer_detail(ds: dict) -> dict:
     fids = [r.get("flat_id") for r in ds["rows"]]
     flats = {x["id"]: x async for x in db.flats.find({"id": {"$in": fids}}, {"_id": 0, "id": 1, "floor": 1,
              "floor_label": 1, "carpet_sqft": 1, "flat_type_code": 1})}  # fmt: skip
-    out = {b: {"stages": [], "receipts": [], "documents": []} for b in bids}
+    out = {b: {"stages": [], "receipts": [], "documents": [], "paid_total": 0} for b in bids}
+    waived = defaultdict(int)  # demand number → approved waiver / credit note that settled it (not money received)
+    async for w in db.waivers.find({"booking_id": {"$in": bids}, "status": "Approved"},
+                                   {"_id": 0, "booking_id": 1, "settles": 1, "cn_number": 1, "waiver_number": 1,
+                                    "approved_on": 1, "target_label": 1}):  # fmt: skip
+        for s in w.get("settles") or []:
+            waived[s["demand_number"]] += s["amount_paise"]
+            out[w["booking_id"]]["receipts"].append({"date": w.get("approved_on"), "method": "Credit note", "share":
+                (w.get("target_label") or "").replace(" share", "").replace("Cash", "P5 mode"), "amount": s["amount_paise"],
+                "receipt": w.get("waiver_number"), "document": w.get("cn_number"), "status": "Waived", "waiver": True})  # fmt: skip
     async for d in db.demands.find(
         {"booking_id": {"$in": bids}, "voided": {"$ne": True}, "status": {"$ne": "Cancelled"}},
         {"_id": 0, "booking_id": 1, "milestone_name": 1, "installment_name": 1, "percent": 1, "total_demand_paise": 1,
          "paid_paise": 1, "demand_date": 1, "due_date": 1, "demand_number": 1, "milestone_seq": 1, "installment_seq": 1},
     ).sort([("milestone_seq", 1), ("installment_seq", 1)]):  # fmt: skip
         billed, paid = d.get("total_demand_paise") or 0, d.get("paid_paise") or 0
+        wv = min(waived.get(d.get("demand_number"), 0), paid)
+        out[d["booking_id"]]["paid_total"] += min(paid, billed)
         out[d["booking_id"]]["stages"].append({"stage": d.get("milestone_name") or d.get("installment_name") or "—",
-            "pct": d.get("percent"), "billed": billed, "received": min(paid, billed), "due": max(billed - paid, 0),
+            "pct": d.get("percent"), "billed": billed, "received": min(paid, billed) - wv, "waived": wv,
+            "due": max(billed - paid, 0),
             "bill_date": d.get("demand_date"), "due_date": d.get("due_date"), "bill_no": d.get("demand_number")})  # fmt: skip
-    for p in sorted(ds["pays"], key=lambda p: p.get("payment_date") or ""):
+    for p in ds["pays"]:
         out[p["booking_id"]]["receipts"].append({"date": p.get("payment_date"), "method": METHOD.get(p["payment_mode_code"], "Other"),
             "share": "P5 mode" if p.get("payment_category") == "Cash" else "Account", "amount": p["amount_paise"],
             "receipt": p.get("receipt_number"), "document": p.get("document"), "status": p.get("status")})  # fmt: skip
@@ -209,6 +227,8 @@ async def customer_detail(ds: dict) -> dict:
         {"_id": 0, "booking_id": 1, "type_name": 1, "number": 1, "generated_at": 1},
     ).sort("generated_at", 1):
         out[g["booking_id"]]["documents"].append(g)
+    for v in out.values():
+        v["receipts"].sort(key=lambda p: p.get("date") or "")
     hl = _hl(ds)
     for r in ds["rows"]:
         f = flats.get(r.get("flat_id")) or {}
@@ -390,7 +410,29 @@ def compare_insight(t: dict, t0: dict, label: str, when: str) -> str:
     )
 
 
-def insights(t: dict, towers: list[dict], rows: list[dict], months: list[dict]) -> list[str]:
+def mtd_compare(pays: list[dict], as_of: str) -> tuple[str, int, str, int] | None:
+    """R1-V #6: a part month is compared like for like — 1..d of this month vs 1..d of last month."""
+    d = date.fromisoformat(as_of)
+    first = d.replace(day=1)
+    prev_first = (first - timedelta(days=1)).replace(day=1)
+    prev_end = prev_first + timedelta(days=min(d.day, (first - prev_first).days) - 1)
+    a = b = 0
+    for p in pays:
+        pd = p.get("payment_date") or ""
+        if first.isoformat() <= pd <= d.isoformat():
+            b += p["amount_paise"]
+        elif prev_first.isoformat() <= pd <= prev_end.isoformat():
+            a += p["amount_paise"]
+    span = f"1–{d.day}" if d.day > 1 else "1"
+    return (
+        f"{first:%b %Y} so far ({span} {first:%b})",
+        b,
+        f"the same days of {prev_first:%b %Y} ({span} {prev_first:%b})",
+        a,
+    )
+
+
+def insights(t: dict, towers: list[dict], rows: list[dict], months: list[dict], pays=None, as_of=None) -> list[str]:
     """REQ-496: fixed rules → up to five sentences."""
     inr = money
 
@@ -407,7 +449,13 @@ def insights(t: dict, towers: list[dict], rows: list[dict], months: list[dict]) 
     if t["overdue_amount"]:
         old = f"; {inr(t['band_90p'])} of it is more than 90 days old" if t["band_90p"] else ", none older than 90 days"
         s.append(f"{inr(t['overdue_amount'])} is overdue{old}.")
-    if len(months) >= 2:
+    full_month = as_of is None or (date.fromisoformat(as_of) + timedelta(days=1)).day == 1
+    if pays is not None and not full_month:
+        last, b, prev, a = mtd_compare(pays, as_of)
+        if a:
+            way = "above" if b >= a else "below"
+            s.append(f"Collections in {last} were {inr(b)}, {abs(pct(b - a, a))} % {way} {prev}.")
+    elif len(months) >= 2:
         a, b = (sum(v for k, v in m.items() if k != "month") for m in months[-2:])
         if a:
             way = "above" if b >= a else "below"

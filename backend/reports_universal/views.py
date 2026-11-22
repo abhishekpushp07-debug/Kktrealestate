@@ -135,7 +135,7 @@ def build(user_f: dict, ds: dict, keys: list[str], prev: dict | None = None) -> 
     S = out["sections"]
     if "exec" in keys:
         k = kpis(t, towers, disbursed)
-        ins = E.insights(t, towers, rows, months)
+        ins = E.insights(t, towers, rows, months, ds["pays"], ds["as_of"])
         if prev:
             _, t0, towers0, disb0 = _head(prev)
             k = _compared(k, kpis(t0, towers0, disb0), out["compare"]["label"])

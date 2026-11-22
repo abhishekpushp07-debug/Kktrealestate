@@ -401,6 +401,18 @@ function Rail({ steps }) {
     mq.addEventListener("change", fn);
     return () => mq.removeEventListener("change", fn);
   }, []);
+  useEffect(() => {
+    const el = document.querySelector('[data-testid="u-rail"]');
+    if (!el) return undefined;
+    const ro = new ResizeObserver(() =>
+      document.documentElement.style.setProperty(
+        "--u-rail-h",
+        `${Math.ceil(el.getBoundingClientRect().height)}px`,
+      ),
+    );
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [mobile, steps.length]);
   if (!steps.length) return null;
   const go = (i) => {
     setOn(i);

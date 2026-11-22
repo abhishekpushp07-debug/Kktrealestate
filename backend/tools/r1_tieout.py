@@ -111,6 +111,31 @@ async def main(dbname: str):
             sum(d["amount"] for d in csr["disbursements"]),
             ms["project_loan_paise"],
         )
+        # R1-V #7: the bridge between the two due definitions
+        cst = (await c.get("/api/reports/v3/customer-status", params={"page_size": 1}, headers=h)).json()["totals"]
+        oc = (await c.get("/api/reports/v3/other-charges", params={"page_size": 1}, headers=h)).json()["totals"]
+        law(
+            "instalment dues + other-charges balance = balance due incl. other charges",
+            cst["account_dues"] + cst["cash_dues"] + oc["balance_paise"],
+            cst["total_due"],
+        )
+    # R1-V #3: stage received never exceeds that booking's cleared receipts; received + waived = paid on the bills
+    from db import db
+    from reports_universal import engine as E
+
+    admin = await db.users.find_one({"email": "admin@kkt.in"}, {"_id": 0})
+    ds = await E.dataset(admin, {})
+    det = await E.customer_detail(ds)
+    rec = {}
+    for p in ds["pays"]:
+        rec[p["booking_id"]] = rec.get(p["booking_id"], 0) + p["amount_paise"]
+    over = [b for b, d in det.items() if sum(s["received"] for s in d["stages"]) > rec.get(b, 0)]
+    law("bookings whose stage received exceeds their receipts", over[:5], [])
+    law(
+        "Σ stage received + Σ stage waived = Σ paid on bills",
+        sum(s["received"] + s["waived"] for d in det.values() for s in d["stages"]),
+        sum(d["paid_total"] for d in det.values()),
+    )
     print(json.dumps({"db": dbname, "ok": ok, "failed": [x for x in out if not x["ok"]], "laws": len(out)}))
     return ok
 

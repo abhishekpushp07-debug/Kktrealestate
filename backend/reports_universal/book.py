@@ -348,13 +348,53 @@ def _heat(heat: list[dict]) -> Table:
     return t
 
 
+def ind(n) -> str:
+    """Indian digit grouping for counts and areas: 28,800 · 1,23,456."""
+    s = f"{int(n or 0)}"
+    head, tail = s[:-3], s[-3:]
+    while len(head) > 2:
+        tail = f"{head[-2:]},{tail}"
+        head = head[:-2]
+    return f"{head},{tail}" if head else tail
+
+
+SMALL = ParagraphStyle("sm", fontName=SANS, fontSize=7, leading=8.4, textColor=INK)
+
+
+def _tot(rows: list[dict], total: dict) -> dict:
+    """Totals row: counts and area summed from the tower rows (the money totals already come with the section)."""
+    keys = ("flats", "sold_regular", "sold_family", "remaining", "area_sqft")
+    return total | {k: sum(r.get(k) or 0 for r in rows) for k in keys} | {"project": ""}
+
+
+def _ini(name: str) -> str:
+    """Project short code from its initials (Shree Ganesh Heights → SGH)."""
+    w = [x for x in (name or "").split() if x[:1].isalpha()]
+    return "".join(x[0].upper() for x in w)[:5] if len(w) > 1 else (name or "")[:12]
+
+
+def phone(p) -> str:
+    """+91 98350 11221"""
+    d = "".join(c for c in str(p or "") if c.isdigit())
+    if len(d) == 12 and d.startswith("91"):
+        d = d[2:]
+    return f"+91 {d[:5]} {d[5:]}" if len(d) == 10 else (p or "no phone")
+
+
+def _doc_label(g: dict) -> str:
+    """'Allotment letter' + number, never 'Allotment letter Allotment'."""
+    name, num = g.get("type_name") or "Document", (g.get("number") or "").strip()
+    same = not num or num.lower() in name.lower() or name.lower().startswith(num.lower())
+    return name if same else f"{name} {num}"
+
+
 def _customer(r: dict, det: dict) -> list:
     """REQ-499: header card, three totals as hero figures, plan stages, receipts, ageing bar, share donut, loan line."""
     fam = r.get("customer_type") == "Family"
     head = Paragraph(
         f"<font name='{SERIF_B}' size=15 color='#14213D'>{r['customer_name']}</font>"
         f"  <font size=7.5 color='{'#B8964E' if fam else '#0F6B4F'}'><b>{'FAMILY' if fam else 'REGULAR'}</b></font><br/>"
-        f"<font size=8 color='#6B6F7A'>{r['booking_number']} · {r.get('phone') or 'no phone'}</font>",
+        f"<font size=8 color='#6B6F7A'>{r['booking_number']} · {phone(r.get('phone'))}</font>",
         CARD,
     )
     carpet = f"{det['carpet_sqft']:,} sq ft" if det.get("carpet_sqft") else "—"
@@ -390,20 +430,26 @@ def _customer(r: dict, det: dict) -> list:
     if stages and n <= 16:
         st += [V.stage_bars(stages), Spacer(1, 4)]
     st.append(Paragraph(f"Payment plan · {len(stages)} stage{'s' if len(stages) != 1 else ''} billed", H2))
-    st.append(_tbl(["Stage", "%", "Billed", "Received", "Due", "Bill date", "Due date", "Bill no."],
-                   [[s["stage"][:30], f"{s['pct']:g}" if s.get("pct") is not None else "—", s["billed"], s["received"], s["due"],
+    st.append(_tbl(["Stage", "%", "Billed", "Received", "Waived", "Due", "Bill date", "Due date", "Bill no."],
+                   [[s["stage"][:26], f"{s['pct']:g}" if s.get("pct") is not None else "—", s["billed"], s["received"],
+                     s.get("waived") or "—", s["due"],
                      fmt_date(s["bill_date"]) if s.get("bill_date") else "—", fmt_date(s["due_date"]) if s.get("due_date") else "—",
-                     s.get("bill_no")] for s in stages] or [["No bill raised yet", "", "", "", "", "", "", ""]],
-                   widths=[130, 30, 66, 66, 60, 54, 54, 63], money=(2, 3, 4), size=fs, pad=pd))  # fmt: skip
+                     s.get("bill_no")] for s in stages] or [["No bill raised yet", "", "", "", "", "", "", "", ""]],
+                   widths=[104, 26, 62, 62, 50, 58, 52, 52, 57], money=(2, 3, 4, 5), size=fs, pad=pd))  # fmt: skip
     rec = det.get("receipts") or []
-    st.append(Paragraph(f"Receipts · {len(rec)}", H2))
+    nw = sum(1 for p in rec if p.get("waiver"))
+    st.append(
+        Paragraph(
+            f"Receipts · {len(rec) - nw}" + (f" · credit notes · {nw} (waived, not money received)" if nw else ""), H2
+        )
+    )
     st.append(_tbl(["Date", "Method", "Share", "Amount", "Receipt no.", "Invoice / P5 receipt", "Status"],
                    [[fmt_date(p["date"]) if p.get("date") else "—", p["method"], p["share"], p["amount"], p.get("receipt"),
                      p.get("document"), p.get("status") or "—"] for p in rec] or [["No receipt yet", "", "", "", "", "", ""]],
                    widths=[58, 70, 56, 78, 90, 100, 71], money=(3,), size=fs, pad=pd))  # fmt: skip
     docs = det.get("documents") or []
     st.append(Paragraph(f"Documents issued · {len(docs)}", H2))
-    st.append(Paragraph(" · ".join(f"{g.get('type_name') or 'Document'} {g.get('number') or ''} "
+    st.append(Paragraph(" · ".join(f"{_doc_label(g)} "
                                    f"({fmt_date(clock.day_of(g['generated_at'])) if g.get('generated_at') else '—'})" for g in docs[-8:])
                         or "No document issued yet.", CARD))  # fmt: skip
     return st
@@ -577,14 +623,15 @@ def story(b: dict, keys: list[str], progress=None) -> list:
                                                f"{len(rows)} tower(s) · {sum(t['flats'] or 0 for t in rows):,} flats", 770),
                 _tbl(["Project", "Tower", "Flats", "Regular", "Family", "Left", "Area sqft", "Deal value", "Bills raised",
                       "P5 recd", "Account (self)", "Home loan", "Balance due", "Advance"],
-                     [[(t["project"] or "")[:22], t["tower"], t["flats"], t["sold_regular"], t["sold_family"], t["remaining"], t["area_sqft"],
+                     [[Paragraph(t["project"] or "All projects", SMALL), t["tower"] if t["project"] else "All towers", ind(t["flats"]),
+                       ind(t["sold_regular"]), ind(t["sold_family"]), ind(t["remaining"]), ind(t["area_sqft"]),
                        t["total_deal_value"], t["bills_raised"], t["cash_received"], t["account_self"], t["home_loan"],
-                       t["total_due"], t["advance_total"]] for t in rows + [x["total"]]],
+                       t["total_due"], t["advance_total"]] for t in rows + [_tot(rows, x["total"])]],
                      widths=[104, 50, 30, 38, 36, 28, 46, *[62.6] * 7], money=(7, 8, 9, 10, 11, 12, 13)),
                 Spacer(1, 12),
-                _side(V.hbars([(f"{t['project'][:18]} · {t['tower']}", t["total_due"]) for t in sorted(rows, key=lambda t: -t["total_due"])[:24]],
+                _side(V.hbars([(f"{_ini(t['project'])} · {t['tower']}", t["total_due"]) for t in sorted(rows, key=lambda t: -t["total_due"])[:24]],
                               380, title="Balance due by tower"),
-                      V.hbars([(f"{t['project'][:18]} · {t['tower']}", (t["cash_received"] or 0) + (t["account_self"] or 0) + (t["home_loan"] or 0))
+                      V.hbars([(f"{_ini(t['project'])} · {t['tower']}", (t["cash_received"] or 0) + (t["account_self"] or 0) + (t["home_loan"] or 0))
                                for t in sorted(rows, key=lambda t: -t["total_deal_value"])[:24]], 380, title="Received by tower"), 385, 385)]  # fmt: skip
             if x["collapsed"]:
                 st.append(Paragraph(x["collapsed"], BODY))
