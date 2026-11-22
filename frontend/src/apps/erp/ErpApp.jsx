@@ -15,6 +15,8 @@ const Projects = lazy(() => import("@/pages/v2/Projects"));
 const ProjectDetail = lazy(() => import("@/pages/v2/ProjectWorkspace"));
 const Catalogues = lazy(() => import("@/pages/v2/Catalogues"));
 const DocumentsPage = lazy(() => import("@/pages/v2/Documents"));
+const FamilyPage = lazy(() => import("@/pages/Family"));
+const ProjectLoansPage = lazy(() => import("@/pages/ProjectLoans"));
 const DemandsPage = lazy(() => import("@/pages/v2/Demands"));
 const MessagingPage = lazy(() => import("@/pages/v2/Messaging"));
 const TemplatesMaster = lazy(() => import("@/pages/masters/Templates"));
@@ -118,6 +120,8 @@ const R = [
   ["bookings/:id", "sales.booking.view", BookingDetail],
   ["payments", "finance.payment.view", Payments],
   ["documents", "documents.document.view", DocumentsPage],
+  ["family", "finance.family.view", FamilyPage],
+  ["project-loans", "finance.project_loan.view", ProjectLoansPage],
   ["demands", "demands.register.view", DemandsPage],
   ["messaging", "messaging.message.view", MessagingPage],
   ["roznamcha", "finance.roznamcha.view", Roznamcha],

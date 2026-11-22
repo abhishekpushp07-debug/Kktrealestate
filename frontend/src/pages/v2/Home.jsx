@@ -10,6 +10,7 @@ import { HomeCustomize } from "@/components/home/HomeCustomize";
 import { cn } from "@/lib/utils";
 import { MoneyTodayHero } from "@/components/home/HomeElite";
 import { HomeWidgets } from "@/components/home/HomeWidgets";
+import { LoanReminders } from "@/components/home/LoanReminders";
 import { Button } from "@/components/ui/button";
 
 const greet = (h) => pick(h < 12, "good morning", h < 17, "good afternoon", "good evening");
@@ -146,6 +147,7 @@ export default function Home() {
           }}
         />
       )}
+      <LoanReminders />
       {W("money_today") && (
         <MoneyTodayHero
           d={W("money_today")}

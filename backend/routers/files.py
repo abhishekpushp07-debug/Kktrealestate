@@ -15,6 +15,7 @@ import uuid
 from datetime import datetime, timedelta, timezone
 
 import requests
+from bson import Binary
 from fastapi import APIRouter, Depends, Header, Request
 from fastapi.responses import StreamingResponse
 
@@ -51,10 +52,6 @@ SIGS_EXTRA = {
 VARIANT_MIMES = ("image/jpeg", "image/png", "image/webp")
 VARIANTS = {"thumb": 320, "medium": 1024, "large": 2048}
 _SECRET = (os.environ.get("JWT_SECRET") or "files-dev").encode()
-
-
-def _part_key(upload_id: str, n: int) -> str:
-    return f"uploads/{upload_id}/{n:05d}.part"
 
 
 def _sign(fid: str, exp: int) -> str:
@@ -181,13 +178,26 @@ def _storage_errors(what: str):
         raise ApiError(502, f"Object storage {what} failed: {e}", "STORAGE_ERROR") from e
 
 
-def _assemble(upload_id: str, parts: int, spool) -> tuple[str, int]:
+async def _parts_ttl():
+    """R0 (3S follow-up): resumable parts live in a deletable Mongo collection (24 h TTL), never in object storage."""
+    await db.upload_parts.create_index("created_at", expireAfterSeconds=24 * 3600)
+    await db.upload_parts.create_index([("upload_id", 1), ("n", 1)], unique=True)
+
+
+async def _part(upload_id: str, n: int) -> bytes:
+    d = await db.upload_parts.find_one({"upload_id": upload_id, "n": n}, {"data": 1})
+    if not d:
+        raise ApiError(409, f"Part {n} expired or missing — resend it", "UPLOAD_INCOMPLETE", {"missing": [n]})
+    return bytes(d["data"])
+
+
+async def _assemble(upload_id: str, parts: int, spool) -> tuple[str, int]:
     total, size = hashlib.sha256(), 0
     for i in range(1, parts + 1):
-        for chunk in storage.iter_object(_part_key(upload_id, i)):
-            total.update(chunk)
-            size += len(chunk)
-            spool.write(chunk)
+        chunk = await _part(upload_id, i)
+        total.update(chunk)
+        size += len(chunk)
+        await asyncio.to_thread(spool.write, chunk)
     return total.hexdigest(), size
 
 
@@ -210,8 +220,12 @@ async def upload_part(
     size = len(buf)
     if h.hexdigest() != x_part_sha256.lower():
         raise ApiError(422, "Part hash mismatch — resend this part", "PART_HASH_MISMATCH", {"part": n})
-    with _storage_errors("upload"):
-        await storage.put_object(_part_key(upload_id, n), bytes(buf), "application/octet-stream")
+    await _parts_ttl()
+    await db.upload_parts.replace_one(
+        {"upload_id": upload_id, "n": n},
+        {"upload_id": upload_id, "n": n, "data": Binary(bytes(buf)), "created_at": datetime.now(timezone.utc)},
+        upsert=True,
+    )
     del buf
     await db.uploads.update_one({"id": upload_id}, {"$set": {f"received.{n}": {"size": size, "sha256": h.hexdigest()}}})
     return {"part": n, "size": size, "received_parts": sorted(int(k) for k in u["received"]) + [n]}
@@ -225,16 +239,14 @@ async def upload_complete(upload_id: str, request: Request, user: dict = Depends
     missing = [i for i in range(1, u["parts"] + 1) if str(i) not in u["received"]]
     if missing:
         raise ApiError(409, f"{len(missing)} part(s) missing", "UPLOAD_INCOMPLETE", {"missing": missing[:50]})
-    with _storage_errors("read"):
-        first = (await storage.get_object(_part_key(upload_id, 1)))[0]
+    first = await _part(upload_id, 1)
     mime = _verify(first[:4096], u["filename"], None)
     ext = os.path.splitext(u["filename"])[1].lower()
     folder = "kyc" if u.get("kind") in kyc.KYC_KINDS else "photos" if mime in VARIANT_MIMES else "files"  # 3S ledger
     key = f"{folder}/{upload_id[:2]}/{upload_id}{ext}"
-    spool = tempfile.TemporaryFile()  # request-scoped: parts live in object storage; final object PUT with exact length
+    spool = tempfile.TemporaryFile()  # request-scoped: final object PUT with exact length
     try:
-        with _storage_errors("read"):  # 3I: assembled in a worker thread (was blocking network reads on the event loop)
-            sha, size = await asyncio.to_thread(_assemble, upload_id, u["parts"], spool)
+        sha, size = await _assemble(upload_id, u["parts"], spool)  # R0: from the temp part store
         if size != u["size"]:
             raise ApiError(422, f"Assembled size {size} ≠ declared {u['size']}", "VALIDATION_ERROR")
         if mime in VARIANT_MIMES:  # 3S REQ-470: photos kept at ≤ 2,560 px long side (original kept if already smaller)
@@ -290,8 +302,7 @@ async def upload_complete(upload_id: str, request: Request, user: dict = Depends
             {"$set": {"is_active": False, "deleted_at": doc["created_at"], "replaced_by": fid}},
         )
     await db.uploads.update_one({"id": upload_id}, {"$set": {"state": "completed", "file_id": fid}})
-    for i in range(1, u["parts"] + 1):
-        await storage.delete_object(_part_key(upload_id, i))
+    await db.upload_parts.delete_many({"upload_id": upload_id})  # one final object only; parts gone
     await write_audit(
         user,
         "kyc.upload" if is_kyc else "file.upload",

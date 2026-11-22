@@ -333,6 +333,11 @@ export default function Settings() {
         legal_name: c.legal_name || null,
         address: c.address,
         gstin: c.gstin || null,
+        pan: c.pan || null,
+        state: c.state || null,
+        sac: c.sac || null,
+        invoice_number_format: c.invoice_number_format || null,
+        p5_receipt_number_format: c.p5_receipt_number_format || null,
         rera_registration: c.rera_registration || null,
         logo_url: c.logo_url || null,
         financial_year_start_month: Number(c.financial_year_start_month),
@@ -463,6 +468,49 @@ export default function Settings() {
               <Input
                 value={c.rera_registration || ""}
                 onChange={(e) => set("rera_registration", e.target.value)}
+              />
+            </Field>
+          </div>
+          <div
+            className="grid grid-cols-2 gap-3 md:grid-cols-5"
+            data-testid="settings-invoice-fields"
+          >
+            <Field label="PAN">
+              <Input
+                value={c.pan || ""}
+                onChange={(e) => set("pan", e.target.value.toUpperCase())}
+                data-testid="settings-pan-input"
+              />
+            </Field>
+            <Field label="State (from GSTIN if blank)">
+              <Input
+                value={c.state || ""}
+                onChange={(e) => set("state", e.target.value)}
+                data-testid="settings-state-input"
+              />
+            </Field>
+            <Field label="SAC">
+              <Input
+                value={c.sac || ""}
+                placeholder="995411"
+                onChange={(e) => set("sac", e.target.value)}
+                data-testid="settings-sac-input"
+              />
+            </Field>
+            <Field label="Invoice number format">
+              <Input
+                value={c.invoice_number_format || ""}
+                placeholder="{PREFIX}/INV/{FY}/{SEQ}"
+                onChange={(e) => set("invoice_number_format", e.target.value)}
+                data-testid="settings-invoice-format-input"
+              />
+            </Field>
+            <Field label="P5 receipt number format">
+              <Input
+                value={c.p5_receipt_number_format || ""}
+                placeholder="P5/{FY}/{SEQ}"
+                onChange={(e) => set("p5_receipt_number_format", e.target.value)}
+                data-testid="settings-p5-format-input"
               />
             </Field>
           </div>

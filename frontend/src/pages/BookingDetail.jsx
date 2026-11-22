@@ -529,6 +529,15 @@ export default function BookingDetail() {
                     >
                       <FileText className="h-3.5 w-3.5" />
                     </Button>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => openPdf(`/payments/${p.id}/document`)}
+                      title="Tax invoice / P5 receipt (new design)"
+                      data-testid={`elite-doc-${p.id}`}
+                    >
+                      <FileText className="h-3.5 w-3.5 text-gold" />
+                    </Button>
                   </>
                 )}
                 {p.status === "Pending" && can("finance.payment.create") && (

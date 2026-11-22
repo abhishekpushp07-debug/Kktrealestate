@@ -87,7 +87,7 @@ def test_every_upload_is_in_the_ledger_and_identical_content_is_stored_once(admi
     rows = list(DB.storage_ledger.find({"sha256": a["sha256"], "purpose": {"$ne": "upload-part"}}))
     assert len(rows) == 1 and rows[0]["purpose"] == "upload" and rows[0]["real"] is False
     assert rows[0]["store"] == "test" and rows[0]["by"] not in (None, "system")
-    assert DB.storage_ledger.count_documents({"purpose": "upload-part"}) > 0  # resumable parts are recorded too
+    assert DB.storage_ledger.count_documents({"purpose": "upload-part"}) == 0  # R0: parts never reach object storage
 
 
 def test_big_photo_resized_to_2560_small_photo_kept(admin_headers):

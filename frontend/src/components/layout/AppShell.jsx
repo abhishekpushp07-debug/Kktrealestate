@@ -22,6 +22,8 @@ import {
   Settings,
   UserRound,
   X,
+  HeartHandshake,
+  Landmark,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { SectionTabs } from "./SectionTabs";
@@ -102,6 +104,22 @@ const NAV = [
     icon: Files,
     perm: "documents.document.view",
     match: ["/documents"],
+  },
+  {
+    to: "/family",
+    group: "Records",
+    label: "Family",
+    icon: HeartHandshake,
+    perm: "finance.family.view",
+    match: ["/family"],
+  },
+  {
+    to: "/project-loans",
+    group: "Records",
+    label: "Project loans",
+    icon: Landmark,
+    perm: "finance.project_loan.view",
+    match: ["/project-loans"],
   },
   {
     to: "/reports",
