@@ -8,13 +8,13 @@ import os
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from dotenv import load_dotenv  # noqa: E402
+from dotenv import load_dotenv
 
 load_dotenv(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env"))
 
-from db import db  # noqa: E402
-from services.hard_purge import _rebuild_reads, register_purged  # noqa: E402
-from utils import now_iso, write_audit  # noqa: E402
+from db import db
+from services.hard_purge import _rebuild_reads, register_purged
+from utils import now_iso, write_audit
 
 FLAT = {"_id": 0, "flat_number": 1, "status": 1, "booking_id": 1, "price_paise": 1, "cost_summary_paise": 1, "cost": 1}
 
