@@ -3,6 +3,7 @@ link life (M2), unknown media folder (M3), and the fake's real-world faults (429
 read-after-write delay). Against the local fake Supabase only."""
 
 import asyncio
+import hashlib
 import json
 import os
 import subprocess
@@ -209,17 +210,17 @@ def test_fake_429_retry_after_is_honoured_and_bounded():
     path = f"preview/t/photo/{uuid.uuid4().hex}.png"
     asyncio.run(supa.put("kkt-media", path, _png(seed=3), "image/png"))
     try:
-        _fault(n429=2, retry_after=1, p429=path)
+        _fault(n429=2, retry_after=1, scope=path)
         t0 = time.time()
         assert asyncio.run(supa.head("kkt-media", path)) is not None
         assert 0.9 <= time.time() - t0 < 10  # waited for Retry-After (1 s), not the 0.15 s backoff
-        _fault(n429=50, retry_after=30, p429=path)
+        _fault(n429=50, retry_after=30, scope=path)
         t0 = time.time()
         with pytest.raises(Exception):  # noqa: B017 — gives up, bounded
             asyncio.run(supa.head("kkt-media", path))
         assert time.time() - t0 < 30
     finally:
-        _fault(n429=0, retry_after=1, p429="")
+        _fault(n429=0, retry_after=1, scope="")
         asyncio.run(supa.delete("kkt-media", [path]))
 
 
@@ -227,16 +228,19 @@ def test_fake_partial_tus_resumes_from_server_offset(A):
     data = _pdf(n=supa.TUS_MIN + 4096)
     s = _sign(A, "big.pdf", data, kind="document").json()
     assert s["mode"] == "tus", s
-    _fault(tus_cut=1000)  # the first PATCH lands only 1000 bytes (connection dropped)
-    _tus(s, data, drop_after=0)
+    _fault(tus_cut=1000, scope=hashlib.sha256(data).hexdigest())  # the first PATCH lands only 1000 bytes
+    try:
+        _tus(s, data, drop_after=0)
+    finally:
+        _fault(tus_cut=0, scope="")
     r = requests.post(f"{BASE}/api/media/uploads/{s['upload_id']}/confirm", headers=A, timeout=60)
     assert r.status_code == 201, r.text
 
 
 def test_fake_expired_upload_link_and_read_after_write_delay(A):
-    _fault(up_ttl=1)
+    data = _png(seed=21)
+    _fault(up_ttl=1, scope=hashlib.sha256(data).hexdigest())
     try:
-        data = _png(seed=21)
         s = _sign(A, "late.png", data, kind="photo").json()
         time.sleep(2)
         assert httpx.put(s["signed_url"], content=data, headers={"Content-Type": s["content_type"]}).status_code >= 400
@@ -244,10 +248,10 @@ def test_fake_expired_upload_link_and_read_after_write_delay(A):
         assert r.status_code == 409 and r.json()["code"] == "UPLOAD_INCOMPLETE"
         assert DB.media_uploads.find_one({"id": s["upload_id"]})["state"] == "signed"  # may be resumed / re-signed
     finally:
-        _fault(up_ttl=7200)
-    _fault(visible_ms=1500)
+        _fault(up_ttl=7200, scope="")
+    data = _png(seed=22)
+    _fault(visible_ms=1500, scope=hashlib.sha256(data).hexdigest())
     try:
-        data = _png(seed=22)
         s = _sign(A, "slow.png", data, kind="photo").json()
         assert httpx.put(s["signed_url"], content=data, headers={"Content-Type": s["content_type"]}).status_code == 200
         first = requests.post(f"{BASE}/api/media/uploads/{s['upload_id']}/confirm", headers=A, timeout=60)
@@ -258,4 +262,4 @@ def test_fake_expired_upload_link_and_read_after_write_delay(A):
             == 201
         )
     finally:
-        _fault(visible_ms=0)
+        _fault(visible_ms=0, scope="")

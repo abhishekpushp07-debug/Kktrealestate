@@ -21,7 +21,7 @@ UP_TOKENS: dict = {}
 VIEW_TOKENS: dict = {}
 TUS: dict = {}
 STATS = {"writes": 0, "bytes": 0}
-FAULT = {"n429": 0, "p429": "", "retry_after": "1", "visible_ms": 0, "up_ttl": 7200, "tus_cut": 0}  # POST /fault?…
+FAULT = {"n429": 0, "scope": "", "retry_after": "1", "visible_ms": 0, "up_ttl": 7200, "tus_cut": 0}  # POST /fault?…
 VISIBLE_AT: dict = {}  # read-after-write delay: (bucket, path) → epoch when reads may see it
 DELAY = {"s": float(os.environ.get("KKT_FAKE_SUPABASE_DELAY_MS") or 0) / 1000}  # POST /delay?ms=250 → cross-region RTT
 
@@ -77,7 +77,7 @@ class _H(BaseHTTPRequestHandler):
             FAULT["n429"] > 0
             and self.headers.get("apikey")
             and not self.path.startswith(("/delay", "/fault"))
-            and FAULT["p429"] in self.path  # scoped to one test's object so parallel workers never eat the 429s
+            and FAULT["scope"] in self.path  # every fault is scoped to one test's object: parallel workers never see it
         ):
             FAULT["n429"] -= 1
             self._body()
@@ -117,7 +117,7 @@ class _H(BaseHTTPRequestHandler):
         with open(f + ".meta", "w") as m:
             json.dump({"ctype": ctype, "size": len(data)}, m)
         STATS["writes"] += 1
-        if FAULT["visible_ms"]:
+        if FAULT["visible_ms"] and FAULT["scope"] in path:
             VISIBLE_AT[(bucket, path)] = time.time() + FAULT["visible_ms"] / 1000
         STATS["bytes"] += len(data)
         return True
@@ -214,7 +214,7 @@ class _H(BaseHTTPRequestHandler):
             q = parse_qs(urlparse(self.path).query)
             for k in FAULT:
                 if k in q:
-                    FAULT[k] = q[k][0] if k in ("retry_after", "p429") else int(q[k][0])
+                    FAULT[k] = q[k][0] if k in ("retry_after", "scope") else int(q[k][0])
             return self._send(200, dict(FAULT))
         if self.path.startswith("/delay"):
             DELAY["s"] = float(parse_qs(urlparse(self.path).query).get("ms", ["0"])[0]) / 1000
@@ -243,7 +243,8 @@ class _H(BaseHTTPRequestHandler):
             self._body()
             b, _, path = p[len("/object/upload/sign/") :].partition("/")
             tok = secrets.token_urlsafe(24)
-            UP_TOKENS[tok] = (b, unquote(path), time.time() + FAULT["up_ttl"])
+            ttl = FAULT["up_ttl"] if FAULT["scope"] in path else 7200
+            UP_TOKENS[tok] = (b, unquote(path), time.time() + ttl)
             return self._send(200, {"url": f"/object/upload/sign/{b}/{path}?token={tok}", "token": tok})
         if p.startswith("/object/sign/") and "/" not in p[len("/object/sign/") :]:  # batch: {expiresIn, paths}
             if not self._admin():
@@ -336,7 +337,7 @@ class _H(BaseHTTPRequestHandler):
         if int(self.headers.get("Upload-Offset") or 0) != len(u["data"]):
             return self._send(409, {"error": "offset mismatch"})
         body = self._body()
-        if FAULT["tus_cut"]:
+        if FAULT["tus_cut"] and FAULT["scope"] in u["path"]:
             body, FAULT["tus_cut"] = body[: FAULT["tus_cut"]], 0
         u["data"] += body
         return self._finish_tus(uid, 204, {})
