@@ -455,8 +455,16 @@ def ledger_row(bucket: str, path: str, size: int, ctype: str, sha: str | None, b
 
 
 async def ledger(db, bucket: str, path: str, size: int, ctype: str, sha: str | None, by: str | None = None):
-    try:
-        await db.storage_ledger.insert_one(ledger_row(bucket, path, size, ctype, sha, by))
+    row = ledger_row(bucket, path, size, ctype, sha, by)
+    try:  # one row per stored object: a content-hash path put again (dedupe, upsert) is not counted twice
+        await db.storage_ledger.update_one(
+            {"provider": "supabase", "bucket": bucket, "path": path, "real": row["real"]},
+            {
+                "$set": {k: row[k] for k in ("bytes", "purpose", "content_type", "sha256", "store", "company_id")},
+                "$setOnInsert": {"by": row["by"], "created_at": row["created_at"]},
+            },
+            upsert=True,
+        )
     except Exception:  # noqa: BLE001 — a ledger hiccup never fails the upload
         log.exception("supabase ledger write failed for %s", path)
 

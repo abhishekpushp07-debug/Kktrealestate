@@ -443,3 +443,23 @@ def test_plan_bands_follow_the_configured_plan(monkeypatch):
     plan, gb = supa.plan_bytes(), 1024**3
     assert plan == 100 * gb
     assert [media.tone(x * gb, plan) for x in (8, 69, 70, 89, 90)] == ["ok", "ok", "amber", "amber", "red"]
+
+
+def test_ledger_counts_each_stored_object_once():
+    """Content-hash paths are put again on dedupe / migration retries: the usage ledger keeps one row per object."""
+    import asyncio
+
+    from tools.supa_real_smoke import PNG
+
+    from motor.motor_asyncio import AsyncIOMotorClient
+
+    path = f"preview/t/photo/{uuid.uuid4().hex}.png"
+
+    async def put3():
+        mdb = AsyncIOMotorClient(os.environ["MONGO_URL"])[TEST_DB]
+        for _ in range(3):
+            await supa.ledger(mdb, "kkt-media", path, len(PNG), "image/png", "x")
+
+    asyncio.run(put3())
+    assert DB.storage_ledger.count_documents({"bucket": "kkt-media", "path": path}) == 1
+    DB.storage_ledger.delete_many({"path": path})
