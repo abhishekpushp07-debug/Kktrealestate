@@ -83,7 +83,8 @@ async def dataset(user: dict, f: dict) -> dict:
             continue
         if not (_in(r.get("project_id"), f.get("projects")) and _in(r.get("tower_id"), f.get("towers"))
                 and _in(r["customer_type"], f.get("customer_type")) and _in(r.get("sales_id"), f.get("sales"))
-                and _in(r.get("plan_id"), f.get("plans")) and _in(r.get("customer_id"), f.get("customers")) and _in(r["flat_type"], f.get("flat_types"))):  # fmt: skip
+                and _in(r.get("plan_id"), f.get("plans")) and _in(r.get("customer_id"), f.get("customers"))
+                and _in(r["flat_type"], f.get("flat_types"))):  # fmt: skip
             continue
         if f.get("due_above") and r["total_due"] < round(float(f["due_above"]) * 100):
             continue
