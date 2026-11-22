@@ -112,6 +112,41 @@ def present(f: dict, user: dict | None = None, revealed: bool = False) -> dict:
     return out
 
 
+MAX_PIXELS = 52_000_000  # SEC-003: a 50 MP camera frame (8,160 × 6,120 = 49.9 MP) passes; a decompression bomb does not
+DECODE = asyncio.Semaphore(2)  # SEC-003: at most 2 image decodes (fit / variants) at a time per worker
+
+
+def _pil_strict() -> None:
+    import warnings
+
+    from PIL import Image
+
+    Image.MAX_IMAGE_PIXELS = MAX_PIXELS
+    warnings.simplefilter("error", Image.DecompressionBombWarning)  # over the limit = refuse, not warn
+
+
+_pil_strict()
+
+
+def check_pixels(head: bytes) -> None:
+    """SEC-003: the dimensions come from the header only (no decode); an oversize image is refused."""
+    from PIL import Image
+
+    try:
+        with Image.open(io.BytesIO(head)) as im:
+            w, h = im.size
+    except (Image.DecompressionBombError, Image.DecompressionBombWarning):
+        w, h = MAX_PIXELS, 2
+    except Exception:  # header not within the bytes read: the decode guard above still applies
+        return
+    if w * h > MAX_PIXELS:
+        raise ApiError(
+            422,
+            f"Image is too large ({w * h / 1e6:.0f} MP); the limit is {MAX_PIXELS // 1_000_000} MP",
+            "IMAGE_TOO_LARGE",
+        )
+
+
 def _verify(head: bytes, filename: str, declared: str) -> str:
     ext = os.path.splitext(filename or "")[1].lower()
     if ext not in ALLOWED:
@@ -126,6 +161,8 @@ def _verify(head: bytes, filename: str, declared: str) -> str:
     )
     if not ok:
         raise ApiError(415, "File content does not match its extension (magic bytes)", "FILE_SIGNATURE_MISMATCH")
+    if mime.startswith("image/"):
+        check_pixels(head)
     return mime
 
 
@@ -449,7 +486,8 @@ async def variants_job(file_ids: list[str]) -> dict:
     async def one(f):
         data, _ = await storage.get_object(f["storage_key"])  # bounded by one image, not by collection size
         try:
-            names = await asyncio.to_thread(_make_variants, data)
+            async with DECODE:
+                names = await asyncio.to_thread(_make_variants, data)
             await db.files.update_one({"id": f["id"]}, {"$set": {"variant_names": names, "variants_state": "ready"}})
         except Exception:
             await db.files.update_one({"id": f["id"]}, {"$set": {"variants_state": "failed"}})

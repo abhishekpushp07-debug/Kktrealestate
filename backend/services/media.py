@@ -46,7 +46,11 @@ def variant_path(path: str, name: str) -> str:
 async def make_variants(bucket: str, path: str, data: bytes) -> dict[str, str]:
     """320 px thumb + 1,600 px display WebP, once, beside the original (KYC variants stay in kkt-kyc)."""
     names = {}
-    for name, blob in (await asyncio.to_thread(_render, data)).items():
+    from routers.files import DECODE
+
+    async with DECODE:
+        rendered = await asyncio.to_thread(_render, data)
+    for name, blob in rendered.items():
         vp = variant_path(path, name)
         await supa.put(bucket, vp, blob, "image/webp")
         await supa.ledger(db, bucket, vp, len(blob), "image/webp", hashlib.sha256(blob).hexdigest())
@@ -121,8 +125,11 @@ async def after_confirm(fid: str) -> None:
         upd = {"hash_state": "verified", "media_verified_at": _now()}
         if f.get("is_image") and f["content_type"] in IMG:
             data, _ = await supa.get(bucket, path)
+            from routers.files import DECODE
+
             try:
-                fit = await asyncio.to_thread(_fit, data, f["content_type"])
+                async with DECODE:
+                    fit = await asyncio.to_thread(_fit, data, f["content_type"])
             except Exception:  # not decodable: kept as uploaded, variants below mark it failed
                 fit = None
             if fit:

@@ -123,7 +123,7 @@ async def _confirm(up: dict, request: Request, user: dict):
     upload_id = up["id"]
     h, first = await asyncio.gather(  # one round trip, not two (cross-region)
         supa.head(up["bucket"], up["path"]),
-        supa.read_range(up["bucket"], up["path"], 0, 4095),
+        supa.read_range(up["bucket"], up["path"], 0, 65535),  # magic + image header (SEC-003 dimensions)
         return_exceptions=True,
     )
     if h is None or isinstance(h, BaseException):
