@@ -4,7 +4,7 @@ same bytes for the same data, never stored. Built on services.elite.style (the s
 from crypto import decrypt_field, mask
 from db import db
 from reports_v3.three import of as three_of
-from services import doc_series
+from services import clock, doc_series
 from services.elite.style import MARGIN, PAGE_H, PAGE_W, TYPE, Page, rupees
 from services.money import amount_in_words
 from services.pdf import fmt_date, verify_code
@@ -162,7 +162,10 @@ def _party(pg: Page, y: float, j: dict, with_pan: bool) -> float:
         "muted",
     )
     prop = f"{pr.get('name', '')} · {blk.get('name') or b.get('block_code') or ''} · Flat {fs.get('flat_number', '')}"
-    meta = f"Floor {fs.get('floor', '—')} · {fs.get('flat_type_code') or ''} · {fs.get('saleable_sqft') or '—'} sq ft · Booking {b.get('booking_number', '')}"  # noqa: E501
+    meta = (
+        f"Floor {fs.get('floor', '—')} · {fs.get('flat_type_code') or ''} · {fs.get('saleable_sqft') or '—'} sq ft"
+        f" · Booking {b.get('booking_number', '')}"
+    )
     y2 = pg.label_value(PAGE_W / 2 + 10, y, "Property", prop, 240)
     y2 = pg.wrap(PAGE_W / 2 + 10, y2, meta, 240, TYPE["small"], "sans", "muted")
     return min(y1, y2) - 8
@@ -203,7 +206,7 @@ def _cancel(pg: Page, p: dict):
     rv = p.get("reversal") or {}
     if p.get("status") == "Reversed" or rv:
         pg.stamp(
-            f"Cancelled — reversed on {fmt_date((rv.get('at') or '')[:10])} ({rv.get('reason') or 'no reason given'})"
+            f"Cancelled — reversed on {fmt_date(clock.day_of(rv.get('at')))} ({rv.get('reason') or 'no reason given'})"
         )
 
 
@@ -245,7 +248,8 @@ def render_invoice(j: dict) -> bytes:
         y = pg.wrap(
             MARGIN,
             y - 4,
-            f"Advance received — inclusive of GST at {a['pct']:g} % (taxable {rupees(a['taxable'])} + GST {rupees(a['gst'])}) = {rupees(a['amount'])}",  # noqa: E501
+            f"Advance received — inclusive of GST at {a['pct']:g} % (taxable {rupees(a['taxable'])}"
+            f" + GST {rupees(a['gst'])}) = {rupees(a['amount'])}",
             PAGE_W - 2 * MARGIN,
             TYPE["body"],
             "sans_b",
@@ -293,7 +297,8 @@ def render_invoice(j: dict) -> bytes:
         pg.text(
             MARGIN,
             y - 11,
-            f"{bk.get('account_name') or ''} · {bk.get('bank_name') or ''} {bk.get('branch') or ''} · A/c {mask(decrypt_field(bk.get('account_number_enc')))} · IFSC {bk.get('ifsc') or ''}",  # noqa: E501
+            f"{bk.get('account_name') or ''} · {bk.get('bank_name') or ''} {bk.get('branch') or ''}"
+            f" · A/c {mask(decrypt_field(bk.get('account_number_enc')))} · IFSC {bk.get('ifsc') or ''}",
             TYPE["small"],
             "sans",
             "ink",

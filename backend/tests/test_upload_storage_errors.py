@@ -11,7 +11,8 @@ import storage
 from deps import get_current_user
 from routers import files
 
-UP = {"id": "u1", "user_id": "me", "state": "uploading", "parts": 1, "received": {}, "filename": "a.pdf", "size": 13}
+UP = {"id": "u1", "user_id": "me", "state": "uploading", "parts": 1, "received": {}, "filename": "a.pdf", "size": 13,
+      "company_id": "c1", "entity_type": "booking", "entity_id": "b1", "kind": "other"}  # fmt: skip
 BODY = b"%PDF-1.4\n%EOF"
 
 

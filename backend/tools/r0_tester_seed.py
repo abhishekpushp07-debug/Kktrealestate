@@ -27,7 +27,9 @@ def ok(r):
 
 # Family
 fam_ids = {f["customer_id"] for f in db.family_members.find({"active": True}, {"customer_id": 1})}
-cust = next(c for c in db.customers.find({}, {"_id": 0, "id": 1, "full_name": 1}).sort("full_name", 1) if c["id"] not in fam_ids)
+cust = next(
+    c for c in db.customers.find({}, {"_id": 0, "id": 1, "full_name": 1}).sort("full_name", 1) if c["id"] not in fam_ids
+)
 ok(s.post(f"{BASE}/api/family", json={"customer_id": cust["id"], "note": "Owner's cousin (tester seed)"}))
 out["family_member"] = cust["full_name"]
 
@@ -39,25 +41,47 @@ loan = ok(s.post(f"{BASE}/api/project-loans", json={
     "tenure_months": 36, "moratorium_months": 0, "repayment_type": "EMI",
     "first_due_date": (today + timedelta(days=3)).isoformat(), "notes": "Construction finance (tester seed)"}))  # fmt: skip
 lid = loan["id"]
-ok(s.post(f"{BASE}/api/project-loans/{lid}/disbursements", json={"date": (today - timedelta(days=45)).isoformat(), "amount": 1_50_00_000, "reference": "DISB-1"}))  # noqa: E501
-ok(s.post(f"{BASE}/api/project-loans/{lid}/disbursements", json={"date": (today - timedelta(days=15)).isoformat(), "amount": 75_00_000, "block_id": blk["id"], "reference": "DISB-2"}))  # noqa: E501
+ok(
+    s.post(
+        f"{BASE}/api/project-loans/{lid}/disbursements",
+        json={"date": (today - timedelta(days=45)).isoformat(), "amount": 1_50_00_000, "reference": "DISB-1"},
+    )
+)  # noqa: E501
+ok(
+    s.post(
+        f"{BASE}/api/project-loans/{lid}/disbursements",
+        json={
+            "date": (today - timedelta(days=15)).isoformat(),
+            "amount": 75_00_000,
+            "block_id": blk["id"],
+            "reference": "DISB-2",
+        },
+    )
+)  # noqa: E501
 d = ok(s.get(f"{BASE}/api/project-loans/{lid}"))
 first = sorted(d.get("repayments") or d.get("schedule") or [], key=lambda r: r["due_date"])[0]
 out["loan"] = {"bank": "State Bank of India", "account_no": loan.get("account_no"), "sanction": "₹5,00,00,000",
-               "disbursed": "₹2,25,00,000 (₹1.5 Cr General + ₹75 L " + blk["name"] + ")", "rows": len(d.get("repayments") or d.get("schedule") or []),  # noqa: E501
+               "disbursed": "₹2,25,00,000 (₹1.5 Cr General + ₹75 L " + blk["name"] + ")",
+               "rows": len(d.get("repayments") or d.get("schedule") or []),
                "due_soon": {"due_date": first["due_date"], "amount_paise": first["amount_paise"]}}  # fmt: skip
 
 # Receipts
 modes = {m["code"]: m["id"] for m in db.payment_modes.find({}, {"_id": 0, "code": 1, "id": 1})}
 acct = db.bank_accounts.find_one({"is_active": True}, {"_id": 0, "id": 1})["id"]
-bks = [b["id"] for b in db.bookings.find({"status": "Active", "pricing.model": "3j-v2"}, {"id": 1}).sort("booking_number", 1)]
+bks = [
+    b["id"]
+    for b in db.bookings.find({"status": "Active", "pricing.model": "3j-v2"}, {"id": 1}).sort("booking_number", 1)
+]
 
 
 def pay(bid, code, amount):
     body = {"booking_id": bid, "payment_mode_id": modes[code], "amount": amount, "payment_date": today.isoformat(),
             "allocation": "auto", "remarks": "R0 tester seed"}  # fmt: skip
     if code != "CASH":
-        body |= {"bank_account_id": acct, "instrument": {"number": f"UPI{uuid.uuid4().hex[:8]}", "date": today.isoformat()}}  # noqa: E501
+        body |= {
+            "bank_account_id": acct,
+            "instrument": {"number": f"UPI{uuid.uuid4().hex[:8]}", "date": today.isoformat()},
+        }  # noqa: E501
     r = s.post(f"{BASE}/api/payments", json=body, headers={"Idempotency-Key": str(uuid.uuid4())})
     return r.json() if r.status_code in (200, 201) else None
 
@@ -65,7 +89,11 @@ def pay(bid, code, amount):
 def fact(p):
     m = ok(s.get(f"{BASE}/api/payments/{p['id']}/document/meta"))
     b = db.bookings.find_one({"id": p["booking_id"]}, {"booking_number": 1})
-    adv = sum(a["amount_paise"] for a in (db.payments.find_one({"id": p["id"]}).get("allocations") or []) if a.get("kind") == "ADVANCE")  # noqa: E501
+    adv = sum(
+        a["amount_paise"]
+        for a in (db.payments.find_one({"id": p["id"]}).get("allocations") or [])
+        if a.get("kind") == "ADVANCE"
+    )  # noqa: E501
     return {"kind": m["kind"], "number": m["number"], "ref": p["receipt_number"], "booking": b["booking_number"],
             "amount_paise": p["amount_paise"], "advance_paise": adv}  # fmt: skip
 

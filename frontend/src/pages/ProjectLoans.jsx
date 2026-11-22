@@ -9,6 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { fmtDate } from "@/lib/format";
 import { cn } from "@/lib/utils";
+import { businessToday } from "@/lib/businessDay";
+import { DateInput } from "@/components/common/DateInput";
+import { NativeSelect } from "@/components/common/EliteInputs";
 
 export const rs = (p) =>
   ((p || 0) / 100).toLocaleString("en-IN", {
@@ -16,7 +19,7 @@ export const rs = (p) =>
     currency: "INR",
     maximumFractionDigits: 0,
   });
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => businessToday();
 const NEW = {
   bank: "",
   account_no: "",
@@ -101,6 +104,9 @@ function NewLoan({ onDone }) {
 
 function Loan({ l, edit, reload }) {
   const [d, setD] = useState({ date: today(), amount: "", block_id: "" });
+  const { data: towers } = useFetch(
+    edit ? `/blocks?page_size=200${l.project_id ? `&project_id=${l.project_id}` : ""}` : null,
+  );
   const disburse = async () => {
     try {
       const r = await api.post(`/project-loans/${l.id}/disbursements`, {
@@ -142,8 +148,7 @@ function Loan({ l, edit, reload }) {
       </div>
       {edit && (
         <div className="mt-2 flex flex-wrap items-end gap-2" data-testid={`loan-disburse-${l.id}`}>
-          <Input
-            type="date"
+          <DateInput
             value={d.date}
             onChange={(e) => setD({ ...d, date: e.target.value })}
             className="w-40"
@@ -156,17 +161,24 @@ function Loan({ l, edit, reload }) {
             className="w-40"
             data-testid={`loan-disb-amount-${l.id}`}
           />
-          <Input
-            placeholder="Tower id (blank = General)"
+          <NativeSelect
+            className="input w-56"
             value={d.block_id}
             onChange={(e) => setD({ ...d, block_id: e.target.value })}
-            className="w-56"
-          />
+            data-testid={`loan-disb-tower-${l.id}`}
+          >
+            <option value="">General (no tower)</option>
+            {(towers?.items || []).map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </NativeSelect>
           <Button
             size="sm"
             onClick={disburse}
+            why={"Enter an amount"}
             disabled={!d.amount}
-            why="Enter an amount"
             data-testid={`loan-disb-add-${l.id}`}
           >
             <Plus className="mr-1 h-4 w-4" /> Add disbursement

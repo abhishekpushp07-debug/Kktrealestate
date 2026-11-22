@@ -3522,6 +3522,19 @@
       ],
       "title": "Gstin"
      },
+     "invoice_number_format": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Tokens: {PREFIX} {FY} {SEQ}",
+      "title": "Invoice Number Format"
+     },
      "legal_name": {
       "anyOf": [
        {
@@ -3628,6 +3641,31 @@
       ],
       "title": "Name"
      },
+     "p5_receipt_number_format": {
+      "anyOf": [
+       {
+        "maxLength": 40,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "description": "Tokens: {PREFIX} {FY} {SEQ}",
+      "title": "P5 Receipt Number Format"
+     },
+     "pan": {
+      "anyOf": [
+       {
+        "pattern": "^[A-Z]{5}[0-9]{4}[A-Z]$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pan"
+     },
      "receipt_number_format": {
       "anyOf": [
        {
@@ -3662,6 +3700,30 @@
        }
       ],
       "title": "Rera Registration"
+     },
+     "sac": {
+      "anyOf": [
+       {
+        "pattern": "^\\d{4,8}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sac"
+     },
+     "state": {
+      "anyOf": [
+       {
+        "maxLength": 60,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "State"
      },
      "time_zone": {
       "anyOf": [
@@ -5230,6 +5292,62 @@
     "title": "DirectGrant",
     "type": "object"
    },
+   "DisbIn": {
+    "additionalProperties": false,
+    "properties": {
+     "amount": {
+      "exclusiveMinimum": 0.0,
+      "title": "Amount",
+      "type": "number"
+     },
+     "block_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Block Id"
+     },
+     "date": {
+      "format": "date",
+      "title": "Date",
+      "type": "string"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "reference": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reference"
+     }
+    },
+    "required": [
+     "date",
+     "amount"
+    ],
+    "title": "DisbIn",
+    "type": "object"
+   },
    "DocumentTypeIn": {
     "additionalProperties": false,
     "properties": {
@@ -5328,6 +5446,54 @@
      }
     },
     "title": "DocumentTypeUpdate",
+    "type": "object"
+   },
+   "DoneIn": {
+    "additionalProperties": false,
+    "properties": {
+     "amount": {
+      "exclusiveMinimum": 0.0,
+      "title": "Amount",
+      "type": "number"
+     },
+     "paid_on": {
+      "format": "date",
+      "title": "Paid On",
+      "type": "string"
+     },
+     "reference": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reference"
+     }
+    },
+    "required": [
+     "paid_on",
+     "amount"
+    ],
+    "title": "DoneIn",
+    "type": "object"
+   },
+   "DueIn": {
+    "additionalProperties": false,
+    "properties": {
+     "due_date": {
+      "format": "date",
+      "title": "Due Date",
+      "type": "string"
+     }
+    },
+    "required": [
+     "due_date"
+    ],
+    "title": "DueIn",
     "type": "object"
    },
    "EnquiryIn": {
@@ -5456,6 +5622,32 @@
      "reason"
     ],
     "title": "EraseIn",
+    "type": "object"
+   },
+   "FamilyIn": {
+    "additionalProperties": false,
+    "properties": {
+     "customer_id": {
+      "title": "Customer Id",
+      "type": "string"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     }
+    },
+    "required": [
+     "customer_id"
+    ],
+    "title": "FamilyIn",
     "type": "object"
    },
    "FlatLine": {
@@ -8051,6 +8243,140 @@
      "items"
     ],
     "title": "LeadsOutPage",
+    "type": "object"
+   },
+   "LoanIn": {
+    "additionalProperties": false,
+    "properties": {
+     "account_no": {
+      "maxLength": 40,
+      "minLength": 2,
+      "title": "Account No",
+      "type": "string"
+     },
+     "bank": {
+      "maxLength": 80,
+      "minLength": 2,
+      "title": "Bank",
+      "type": "string"
+     },
+     "branch": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Branch"
+     },
+     "first_due_date": {
+      "anyOf": [
+       {
+        "format": "date",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "First Due Date"
+     },
+     "interest_pa": {
+      "maximum": 40.0,
+      "minimum": 0.0,
+      "title": "Interest Pa",
+      "type": "number"
+     },
+     "moratorium_months": {
+      "default": 0,
+      "maximum": 120.0,
+      "minimum": 0.0,
+      "title": "Moratorium Months",
+      "type": "integer"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "project_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Project Id"
+     },
+     "rate_type": {
+      "default": "fixed",
+      "enum": [
+       "fixed",
+       "floating"
+      ],
+      "title": "Rate Type",
+      "type": "string"
+     },
+     "repayment_type": {
+      "default": "EMI",
+      "enum": [
+       "EMI",
+       "PRINCIPAL_INTEREST",
+       "INTEREST_BULLET",
+       "CUSTOM"
+      ],
+      "title": "Repayment Type",
+      "type": "string"
+     },
+     "sanction_amount": {
+      "exclusiveMinimum": 0.0,
+      "title": "Sanction Amount",
+      "type": "number"
+     },
+     "sanction_date": {
+      "format": "date",
+      "title": "Sanction Date",
+      "type": "string"
+     },
+     "sanction_letter_file_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sanction Letter File Id"
+     },
+     "tenure_months": {
+      "maximum": 360.0,
+      "minimum": 1.0,
+      "title": "Tenure Months",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "bank",
+     "account_no",
+     "sanction_amount",
+     "sanction_date",
+     "interest_pa",
+     "tenure_months"
+    ],
+    "title": "LoanIn",
     "type": "object"
    },
    "LogoutIn": {
@@ -11573,6 +11899,25 @@
     "title": "ReminderSettingsIn",
     "type": "object"
    },
+   "RemoveIn": {
+    "additionalProperties": false,
+    "properties": {
+     "reason": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     }
+    },
+    "title": "RemoveIn",
+    "type": "object"
+   },
    "ReorderIn": {
     "additionalProperties": false,
     "properties": {
@@ -11929,6 +12274,49 @@
     "title": "RoomTypeUpdate",
     "type": "object"
    },
+   "RowIn": {
+    "additionalProperties": false,
+    "properties": {
+     "amount": {
+      "exclusiveMinimum": 0.0,
+      "title": "Amount",
+      "type": "number"
+     },
+     "due_date": {
+      "format": "date",
+      "title": "Due Date",
+      "type": "string"
+     },
+     "interest": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Interest"
+     },
+     "principal": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Principal"
+     }
+    },
+    "required": [
+     "due_date",
+     "amount"
+    ],
+    "title": "RowIn",
+    "type": "object"
+   },
    "RunIn": {
     "additionalProperties": false,
     "properties": {
@@ -12087,6 +12475,27 @@
      "status"
     ],
     "title": "SRStatusIn",
+    "type": "object"
+   },
+   "ScheduleIn": {
+    "additionalProperties": false,
+    "properties": {
+     "rows": {
+      "anyOf": [
+       {
+        "items": {
+         "$ref": "#/components/schemas/RowIn"
+        },
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Rows"
+     }
+    },
+    "title": "ScheduleIn",
     "type": "object"
    },
    "SendNowIn": {
@@ -25364,6 +25773,30 @@
     ]
    }
   },
+  "/api/doc-series/audit": {
+   "get": {
+    "operationId": "series_audit_api_doc_series_audit_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Series Audit",
+    "tags": [
+     "elite-docs"
+    ]
+   }
+  },
   "/api/docgen/booking/{booking_id}/pickers": {
    "get": {
     "operationId": "pickers_api_docgen_booking__booking_id__pickers_get",
@@ -26460,6 +26893,249 @@
     "summary": "Download",
     "tags": [
      "exports"
+    ]
+   }
+  },
+  "/api/family": {
+   "get": {
+    "operationId": "list_family_api_family_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Family",
+    "tags": [
+     "family"
+    ]
+   },
+   "post": {
+    "operationId": "add_api_family_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FamilyIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Add",
+    "tags": [
+     "family"
+    ]
+   }
+  },
+  "/api/family/check": {
+   "get": {
+    "operationId": "check_api_family_check_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "booking_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Booking Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "customer_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Customer Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Check",
+    "tags": [
+     "family"
+    ]
+   }
+  },
+  "/api/family/search": {
+   "get": {
+    "operationId": "search_api_family_search_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "q",
+      "required": true,
+      "schema": {
+       "maxLength": 60,
+       "minLength": 2,
+       "title": "Q",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Search",
+    "tags": [
+     "family"
+    ]
+   }
+  },
+  "/api/family/{customer_id}": {
+   "delete": {
+    "operationId": "remove_api_family__customer_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "customer_id",
+      "required": true,
+      "schema": {
+       "title": "Customer Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "anyOf": [
+         {
+          "$ref": "#/components/schemas/RemoveIn"
+         },
+         {
+          "type": "null"
+         }
+        ],
+        "title": "Body"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Remove",
+    "tags": [
+     "family"
     ]
    }
   },
@@ -42589,6 +43265,106 @@
     ]
    }
   },
+  "/api/payments/{payment_id}/document": {
+   "get": {
+    "operationId": "doc_pdf_api_payments__payment_id__document_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "payment_id",
+      "required": true,
+      "schema": {
+       "title": "Payment Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "download",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Download",
+       "type": "boolean"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Doc Pdf",
+    "tags": [
+     "elite-docs"
+    ]
+   }
+  },
+  "/api/payments/{payment_id}/document/meta": {
+   "get": {
+    "operationId": "doc_meta_api_payments__payment_id__document_meta_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "payment_id",
+      "required": true,
+      "schema": {
+       "title": "Payment Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Doc Meta",
+    "tags": [
+     "elite-docs"
+    ]
+   }
+  },
   "/api/payments/{payment_id}/receipt": {
    "get": {
     "operationId": "receipt_api_payments__payment_id__receipt_get",
@@ -44404,6 +45180,428 @@
     "summary": "Reply Request",
     "tags": [
      "portal"
+    ]
+   }
+  },
+  "/api/project-loans": {
+   "get": {
+    "operationId": "list_loans_api_project_loans_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Loans",
+    "tags": [
+     "project-loans"
+    ]
+   },
+   "post": {
+    "operationId": "create_loan_api_project_loans_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LoanIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Create Loan",
+    "tags": [
+     "project-loans"
+    ]
+   }
+  },
+  "/api/project-loans/money/all-sources": {
+   "get": {
+    "description": "REQ-480: customer receipts (P5 mode / Account / home-loan) + family receipts + project-loan disbursements.",
+    "operationId": "money_all_sources_api_project_loans_money_all_sources_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Money All Sources",
+    "tags": [
+     "project-loans"
+    ]
+   }
+  },
+  "/api/project-loans/reminders/home": {
+   "get": {
+    "operationId": "home_reminders_api_project_loans_reminders_home_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Home Reminders",
+    "tags": [
+     "project-loans"
+    ]
+   }
+  },
+  "/api/project-loans/reminders/notify": {
+   "post": {
+    "operationId": "notify_now_api_project_loans_reminders_notify_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Notify Now",
+    "tags": [
+     "project-loans"
+    ]
+   }
+  },
+  "/api/project-loans/{loan_id}": {
+   "get": {
+    "operationId": "get_loan_api_project_loans__loan_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "loan_id",
+      "required": true,
+      "schema": {
+       "title": "Loan Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Get Loan",
+    "tags": [
+     "project-loans"
+    ]
+   }
+  },
+  "/api/project-loans/{loan_id}/disbursements": {
+   "post": {
+    "operationId": "add_disbursement_api_project_loans__loan_id__disbursements_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "loan_id",
+      "required": true,
+      "schema": {
+       "title": "Loan Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DisbIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Add Disbursement",
+    "tags": [
+     "project-loans"
+    ]
+   }
+  },
+  "/api/project-loans/{loan_id}/repayments/{row_id}": {
+   "patch": {
+    "operationId": "move_due_api_project_loans__loan_id__repayments__row_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "loan_id",
+      "required": true,
+      "schema": {
+       "title": "Loan Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "row_id",
+      "required": true,
+      "schema": {
+       "title": "Row Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DueIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Move Due",
+    "tags": [
+     "project-loans"
+    ]
+   }
+  },
+  "/api/project-loans/{loan_id}/repayments/{row_id}/done": {
+   "post": {
+    "operationId": "mark_done_api_project_loans__loan_id__repayments__row_id__done_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "loan_id",
+      "required": true,
+      "schema": {
+       "title": "Loan Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "row_id",
+      "required": true,
+      "schema": {
+       "title": "Row Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DoneIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Mark Done",
+    "tags": [
+     "project-loans"
+    ]
+   }
+  },
+  "/api/project-loans/{loan_id}/schedule": {
+   "put": {
+    "operationId": "put_schedule_api_project_loans__loan_id__schedule_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "loan_id",
+      "required": true,
+      "schema": {
+       "title": "Loan Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ScheduleIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Put Schedule",
+    "tags": [
+     "project-loans"
     ]
    }
   },

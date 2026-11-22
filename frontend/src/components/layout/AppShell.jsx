@@ -106,22 +106,6 @@ const NAV = [
     match: ["/documents"],
   },
   {
-    to: "/family",
-    group: "Records",
-    label: "Family",
-    icon: HeartHandshake,
-    perm: "finance.family.view",
-    match: ["/family"],
-  },
-  {
-    to: "/project-loans",
-    group: "Records",
-    label: "Project loans",
-    icon: Landmark,
-    perm: "finance.project_loan.view",
-    match: ["/project-loans"],
-  },
-  {
     to: "/reports",
     group: "Records",
     label: "Reports",
@@ -144,6 +128,26 @@ const NAV = [
     icon: Settings,
     perm: "admin.settings.view",
     match: ["/settings", "/users", "/roles", "/audit", "/admin", "/messaging", "/service-requests"],
+  },
+];
+
+// R0: added after Documents, outside the nine primary areas
+const RECORDS_EXTRA = [
+  {
+    to: "/family",
+    group: "Records",
+    label: "Family",
+    icon: HeartHandshake,
+    perm: "finance.family.view",
+    match: ["/family"],
+  },
+  {
+    to: "/project-loans",
+    group: "Records",
+    label: "Project loans",
+    icon: Landmark,
+    perm: "finance.project_loan.view",
+    match: ["/project-loans"],
   },
 ];
 // owner-locked "New" menu: exactly these five, each opens its existing flow unchanged
@@ -220,7 +224,10 @@ const CRUMB = {
 function Sidebar({ collapsed, setCollapsed, mobile, onClose }) {
   const { can, company, user, surfaces } = useAuth();
   const navItems = useMemo(
-    () => NAV.filter((n) => can(n.perm) && (!n.surface || surfaces?.[n.surface])),
+    () =>
+      NAV.flatMap((n) => (n.to === "/documents" ? [n, ...RECORDS_EXTRA] : [n])).filter(
+        (n) => can(n.perm) && (!n.surface || surfaces?.[n.surface]),
+      ),
     [can, surfaces],
   );
   const loc = useLocation();

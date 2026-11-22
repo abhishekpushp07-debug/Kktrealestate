@@ -2,6 +2,9 @@
 tests/test_error_registry.py scans the source and fails on unregistered or mismatched codes. Regenerate: python tools/gen_errors.py"""
 
 ERRORS: dict[str, tuple[int, ...]] = {
+    "NO_DOC_NUMBER": (409,),
+    "ALREADY_FAMILY": (409,),
+    "ALREADY_DONE": (409,),
     "ACCOUNT_LOCKED": (423,),
     "ACCOUNT_ZERO": (422,),
     "ACTIVE_BOOKING": (409,),
