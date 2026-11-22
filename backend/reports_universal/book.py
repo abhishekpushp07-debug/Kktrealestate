@@ -405,7 +405,7 @@ def _customer(r: dict, det: dict) -> list:
     st.append(Paragraph(f"Documents issued · {len(docs)}", H2))
     st.append(Paragraph(" · ".join(f"{g.get('type_name') or 'Document'} {g.get('number') or ''} "
                                    f"({fmt_date(clock.day_of(g['generated_at'])) if g.get('generated_at') else '—'})" for g in docs[-8:])
-                        or "None issued yet.", CARD))  # fmt: skip
+                        or "No document issued yet.", CARD))  # fmt: skip
     return st
 
 
@@ -577,9 +577,10 @@ def story(b: dict, keys: list[str], progress=None) -> list:
                                                f"{len(rows)} tower(s) · {sum(t['flats'] or 0 for t in rows):,} flats", 770),
                 _tbl(["Project", "Tower", "Flats", "Regular", "Family", "Left", "Area sqft", "Deal value", "Bills raised",
                       "P5 recd", "Account (self)", "Home loan", "Balance due", "Advance"],
-                     [[t["project"], t["tower"], t["flats"], t["sold_regular"], t["sold_family"], t["remaining"], t["area_sqft"],
+                     [[(t["project"] or "")[:22], t["tower"], t["flats"], t["sold_regular"], t["sold_family"], t["remaining"], t["area_sqft"],
                        t["total_deal_value"], t["bills_raised"], t["cash_received"], t["account_self"], t["home_loan"],
-                       t["total_due"], t["advance_total"]] for t in rows + [x["total"]]], money=(7, 8, 9, 10, 11, 12, 13)),
+                       t["total_due"], t["advance_total"]] for t in rows + [x["total"]]],
+                     widths=[104, 50, 30, 38, 36, 28, 46, *[62.6] * 7], money=(7, 8, 9, 10, 11, 12, 13)),
                 Spacer(1, 12),
                 _side(V.hbars([(f"{t['project'][:18]} · {t['tower']}", t["total_due"]) for t in sorted(rows, key=lambda t: -t["total_due"])[:24]],
                               380, title="Balance due by tower"),
