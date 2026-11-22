@@ -12,7 +12,7 @@ timeout 5400 python -m pytest tests -n 2 -p no:cacheprovider -q --tb=short -rfE 
 echo "full_sa exit $? · $(tail -1 $O/full_sa.log)" >> $G
 pkill -f "port 8021"; pkill -f tools/fake_supabase.py
 disk
-FILES="tests/test_phase3sb.py tests/test_phase3sb_review.py tests/test_sec_audit.py tests/test_construction_photo_link.py tests/test_phase_z2_kyc.py tests/test_phase_j4_files.py tests/test_phase_r1.py tests/test_r1_screens.py tests/test_receipt_split.py tests/test_reports_contract.py"
+FILES="tests/test_phase3sb.py tests/test_phase3sb_review.py tests/test_sec_audit.py tests/test_round3.py tests/test_construction_photo_link.py tests/test_phase_z2_kyc.py tests/test_phase_j4_files.py tests/test_phase_r1.py tests/test_r1_screens.py tests/test_receipt_split.py tests/test_reports_contract.py tests/test_project_cover.py tests/test_phase_5.py"
 P=27019; D=/tmp/kkt_rs_sec
 mongosh --port $P --quiet --eval 'db.adminCommand({shutdown:1})' >/dev/null 2>&1; sleep 2
 rm -rf $D; mkdir -p $D

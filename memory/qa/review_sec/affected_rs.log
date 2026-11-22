@@ -1,8 +1,8 @@
 bringing up nodes...
 bringing up nodes...
 
-...........s............................................................ [ 71%]
-.............................                                            [100%]
+...........s............................................................ [ 52%]
+.................................................................        [100%]
 [3S] real File & media storage writes this suite: 0
 [3SB] real Supabase writes this suite: 0
 
@@ -12,5 +12,11 @@ bringing up nodes...
   /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
     import multipart
 
+tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources
+  /root/.venv/lib/python3.11/site-packages/_pytest/python.py:171: PytestReturnNotNoneWarning: Test functions should return None, but tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources returned <class 'str'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-100 passed, 1 skipped, 2 warnings in 61.96s (0:01:01)
+136 passed, 1 skipped, 3 warnings in 101.05s (0:01:41)

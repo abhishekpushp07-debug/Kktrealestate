@@ -36,3 +36,31 @@ Suite / platform fixes on the way to green: 661666d + 46e0b3a (claim_flat falls 
 (migration tests take turns), 602451c (write guard counts session rows only), 923405d + a1f1061 (fake faults scoped
 to one object), 3c4b81c (setup section → 422 not 500; plan-assignment cap 50 → 400; matrix hold wait margin).
 Preview data: one Own tower a manual check created was removed by the audited purge.
+
+# Round 3 — deploy prep (22 Nov 2026)
+
+| Item | What changed | Commit | Tests |
+|---|---|---|---|
+| R1 JRN-293 method analysis | current FY by default (period filter wins); project → month → method; cheque/DD Cleared / Pending / Bounced; home loan line; receipt no. + document; receipts of later-cancelled bookings counted (as Collections does) | 0a8e0f4, 5f3c1f6 | test_round3::test_method_analysis_defaults_to_the_fy_and_ties_to_collections; test_r1_screens::test_method_analysis_tree_cheques_and_receipt_numbers; tie laws "Σ methods (FY) = Collections (same period)", "Σ project → month = Σ methods" |
+| R1 JRN-290/292 columns | company summary: area sold, progress %, received P5 / Account / Home loan, refunds owed, Money from all sources; dues list: phone, band, last payment, next due, Due P5 / Due Account; sticky first two columns; the PDF book's wide tables were already landscape | 0a8e0f4 | test_round3::test_company_summary_and_dues_list_carry_the_new_columns; test_r1_screens::test_company_summary_and_dues_list_show_the_new_columns |
+| R1 repeated "General" disbursements | test residue, not a join bug: 13 tester loans (12 `tscheck-r0-*` + the `CF-E1A3EB` script loan, python-requests from 127.0.0.1) each with one disbursement. Removed with the audited purge (13 loans, 13 disbursements, 156 repayment rows), which now recognises tester loans | a5719e4 | tie law "Σ disbursement rows = project loans disbursed"; test_round3::test_disbursement_rows_tie_to_project_loans |
+| CR-4 lease heartbeat | time-based heartbeat task renews the lease (RENEW/2) whatever one item takes; a lost lease stops the pass before the next switch; `_write_report` refuses a non-holder | 7d2f6c4 | test_round3::test_heartbeat_keeps_one_runner_through_an_item_longer_than_the_ttl (two processes, 5 s item, 3 s TTL), ::test_report_write_refused_for_a_non_holder |
+| CR-5 bucket race | POST /bucket 409 / "already exists" = success (then PUT to enforce the settings); `switch_on_until_ready` retries a failed bucket check every 60 s, no restart | 7d2f6c4, 9b0ad9d | ::test_bucket_created_by_another_worker_counts_as_success, ::test_switch_on_retries_a_failed_bucket_check |
+| CR-6 confirm rollback | anything failing after the files insert deactivates the row (`rolled_back`) and revives the KYC file it displaced | 7d2f6c4 | ::test_confirm_rollback_removes_the_stray_kyc_row |
+| SEC P3-7 secrets | no `export-dev` / `kkt` fallbacks — fail closed; export link signature binds the company and the download re-loads under it; file-link signing moved to services.signing | 9b0ad9d, b14addc | ::test_no_literal_secret_fallback[exports, pdf], ::test_export_link_is_bound_to_the_company |
+| SEC P3-8 public media | construction photo: show_on_website on a published project; covers / gallery / CMS: published projects only; staff screens keep covers of unpublished projects via a per-project signature (stamped at write, back-filled at start-up); portal photos now use signed in-app links; parked public site unchanged (public_guard) | 9b0ad9d | ::test_public_photo_needs_show_on_website_and_a_published_project, ::test_unpublished_project_cover_needs_the_staff_signature, test_project_cover, test_phase_5 |
+| Suite | hold-expiry matrix step no longer raced by another worker's sweep | 2f9a90e | test_connection_matrix |
+
+## Closing gates (round 3, run 2)
+- Full standalone: **1197 passed, 12 skipped, 0 failed**.
+- Replica set (strict transactions), 13 affected files: **136 passed, 1 skipped**.
+- Tie-out, 35 laws: test_database ✓, kkt_medium ✓, kkt_volume ✓.
+- Equivalence kkt_medium vs edf0524: 5 IDENTICAL, DIFF EXIT 0.
+- Served bundle = built bundle (`main.0d9d7c29.js`, 200). Timing gate ✓.
+- (The first round-3 chain was cut by a pod restart; rerun in full.)
+
+## Deploy readiness (`deploy_check.py`, deployment agent)
+- yarn build clean; deployment agent PASS (no hardcoded secrets/URLs, env-only config).
+- ERP_PUBLIC_URL live host → `prod`; empty → none (Supabase off, red); preview host → `preview`.
+- Start-up twice on a production-like copy (120 collections): the second start-up changes no business collection.
+- Fresh separate project (fake standing in for a new real project): smoke → buckets → migration by the lease holder → routing on.

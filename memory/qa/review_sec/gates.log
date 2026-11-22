@@ -34,3 +34,20 @@ tieout kkt_medium exit 0 · {"db": "kkt_medium", "ok": true, "failed": [], "laws
 tieout kkt_volume exit 0 · {"db": "kkt_volume", "ok": true, "failed": [], "laws": 32}
 timing gate exit 0 · 1 passed, 30 deselected in 3.08s
 end 14:27:43
+---- round 3 (deploy prep)
+start 15:05:15
+full_sa exit 1 · 2 failed, 1194 passed, 13 skipped, 21 warnings in 1278.91s (0:21:18)
+affected_rs exit 0 · 136 passed, 1 skipped, 3 warnings in 100.92s (0:01:40)
+tieout test_database exit 0 · {"db": "test_database", "ok": true, "failed": [], "laws": 35}
+tieout kkt_medium exit 0 · {"db": "kkt_medium", "ok": true, "failed": [], "laws": 35}
+tieout kkt_volume exit 0 · {"db": "kkt_volume", "ok": true, "failed": [], "laws": 35}
+---- round 3, run 2 (after method/cancelled + matrix fixes; previous chain cut by a pod restart)
+start 15:49:42
+full_sa exit 0 · 1197 passed, 12 skipped, 21 warnings in 1330.43s (0:22:10)
+affected_rs exit 0 · 136 passed, 1 skipped, 3 warnings in 101.05s (0:01:41)
+tieout test_database exit 0 · {"db": "test_database", "ok": true, "failed": [], "laws": 35}
+tieout kkt_medium exit 0 · {"db": "kkt_medium", "ok": true, "failed": [], "laws": 35}
+tieout kkt_volume exit 0 · {"db": "kkt_volume", "ok": true, "failed": [], "laws": 35}
+equivalence kkt_medium: DIFF EXIT 0 
+timing gate exit 0 · 1 passed, 30 deselected in 3.33s
+end 16:19:13
