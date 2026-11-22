@@ -63,6 +63,7 @@ class Unavailable(ApiError):
 
 class Rejected(ApiError):
     def __init__(self, status: int, text: str):
+        self.status, self.text = status, text
         super().__init__(
             413 if status == 413 or "size" in text.lower() else 422,
             "Storage refused the file (type or size)",
@@ -269,7 +270,12 @@ async def ensure_buckets() -> list[dict]:
         if name in have:
             await req("PUT", f"/bucket/{name}", json=body)
         else:
-            await req("POST", "/bucket", json={"id": name, "name": name, **body})
+            try:
+                await req("POST", "/bucket", json={"id": name, "name": name, **body})
+            except Rejected as e:  # first boot: another worker created it a moment ago — that is success
+                if e.status != 409 and "already exists" not in e.text.lower():
+                    raise
+                await req("PUT", f"/bucket/{name}", json=body)
         b = (await req("GET", f"/bucket/{name}")).json()
         out.append({"id": name, "public": bool(b.get("public")), "file_size_limit": b.get("file_size_limit")})
     _ready["buckets"] = all(not b["public"] for b in out) and len(out) == len(buckets())

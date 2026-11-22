@@ -5,7 +5,6 @@ import asyncio
 import hashlib
 import io
 import logging
-import time
 from datetime import UTC, datetime, timedelta
 
 import storage
@@ -289,9 +288,21 @@ async def migrate(limit: int | None = None) -> dict:
         "runner": leader.ME,
     }
     carried = rep["copied"]  # records the earlier pass switched now read as "already": not counted twice
-    await _write_report(rep)
-    done, beat = 0, time.monotonic()
+    lost = asyncio.Event()
+    hb = asyncio.create_task(_heartbeat(lost))
+    try:
+        return await _migrate_items(rep, carried, limit, lost)
+    finally:
+        hb.cancel()
+
+
+async def _migrate_items(rep: dict, carried: int, limit: int | None, lost: asyncio.Event) -> dict:
+    if not await _write_report(rep):
+        return rep
+    done = 0
     async for c, rid, field, arr, k, mime, kind, company, created in _items():
+        if lost.is_set():
+            return rep
         bc = rep["by_collection"].setdefault(c, {"items": 0, "copied": 0, "bytes": 0, "already": 0})
         bc["items"] += 1
         if k.startswith(supa.PREFIX):
@@ -329,6 +340,8 @@ async def migrate(limit: int | None = None) -> dict:
                     from services.thumbs import ensure_thumb
 
                     await ensure_thumb(new_key, data)
+            if lost.is_set():
+                return rep
             await _switch(c, rid, field, arr, new_key, k)
             bc["copied"] += 1
             bc["bytes"] += len(data)
@@ -341,11 +354,8 @@ async def migrate(limit: int | None = None) -> dict:
             log.warning("migration %s/%s failed: %s", c, rid, "missing source" if gone else e)
             rep["failed"].append({"collection": c, "id": rid, "why": "missing source" if gone else str(e)[:160]})
             rep["missing_source"] = rep.get("missing_source", 0) + gone
-        if time.monotonic() - beat > leader.RENEW / 2:  # keep the lease; a lost lease stops this pass (another resumes)
-            beat = time.monotonic()
-            if not (await leader.try_acquire(MIG_LOCK))[0]:
-                log.warning("media migration: lease lost, stopping (the new holder resumes)")
-                return rep
+        if lost.is_set():  # the heartbeat lost the lease: this pass stops before switching anything else
+            return rep
         if done % 25 == 0:
             await _write_report(rep)
     rep["already"] = max(0, rep["already"] - carried)
@@ -363,9 +373,22 @@ async def _report() -> dict:
     return ((await db.settings.find_one({"key": "media_migration"}, {"_id": 0, "value": 1})) or {}).get("value") or {}
 
 
-async def _write_report(rep: dict) -> None:
-    """Single writer: only the lease holder updates the report."""
+async def _write_report(rep: dict) -> bool:
+    """Single writer: only the current lease holder updates the report; anyone else is refused."""
+    if not await db.locks.find_one({"name": MIG_LOCK, "owner": leader.ME, "expires_at": {"$gt": datetime.now(UTC)}}):
+        log.warning("media migration: report write refused (%s does not hold the lease)", leader.ME)
+        return False
     await db.settings.update_one({"key": "media_migration"}, {"$set": {"value": rep}}, upsert=True)
+    return True
+
+
+async def _heartbeat(lost: asyncio.Event) -> None:
+    """Renews the migration lease on time, not per item: one slow copy (a big file, a slow region) never lets it lapse."""
+    while not lost.is_set():
+        await asyncio.sleep(leader.RENEW / 2)
+        if not (await leader.try_acquire(MIG_LOCK))[0]:
+            log.warning("media migration: lease lost, stopping (the new holder resumes)")
+            lost.set()
 
 
 async def _migration_runner() -> dict | None:
@@ -488,6 +511,23 @@ async def switch_on() -> dict:
     if not (rep.get("state") == "done" and not rep.get("missing")):
         started = start_migration()
     return {"switched_on": True, "buckets": buckets, "migration_started": started}
+
+
+async def switch_on_until_ready(every: float = 60, tries: int | None = None) -> dict:
+    """Start-up: a failed bucket check (first-boot race, a Supabase blip) is retried here — no restart needed. Stops on
+    success or on a reason a retry cannot fix (no keys, smoke not passed)."""
+    n, out = 0, {}
+    while tries is None or n < tries:
+        n += 1
+        try:
+            out = await switch_on()
+            if out.get("switched_on") or out.get("why") not in ("bucket check failed",):
+                return out
+        except Exception as e:  # noqa: BLE001 — logged; the next round retries
+            log.warning("[3SB] switch-on attempt %d failed: %s", n, e)
+            out = {"switched_on": False, "why": str(e)[:160]}
+        await asyncio.sleep(every)
+    return out
 
 
 def tone(used: int, plan: int) -> str:

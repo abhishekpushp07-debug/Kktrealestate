@@ -17,7 +17,7 @@ from deps import get_current_user, require
 from routers import files as F
 from services import kyc_files as kyc
 from services import media
-from utils import ApiError, client_ip, write_audit
+from utils import ApiError, client_ip, now_iso, write_audit
 
 router = APIRouter(prefix="/media", tags=["media"])
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
@@ -132,7 +132,6 @@ async def _restamp(up: dict, mime: str) -> None:
 
 
 async def _confirm(up: dict, request: Request, user: dict):
-    upload_id = up["id"]
     h, first = await asyncio.gather(  # one round trip, not two (cross-region)
         supa.head(up["bucket"], up["path"]),
         supa.read_range(up["bucket"], up["path"], 0, 65535),  # magic + image header (SEC-003 dimensions)
@@ -157,6 +156,25 @@ async def _confirm(up: dict, request: Request, user: dict):
     doc = F.file_doc(up, fid, mime, up["size"], up["sha256"], key, user)
     doc["hash_state"] = "verifying"
     await db.files.insert_one({**doc})
+    try:
+        return await _after_insert(up, doc, fid, mime, request, user)
+    except BaseException:
+        await _undo_insert(doc)
+        raise
+
+
+async def _undo_insert(doc: dict) -> None:
+    """A confirm that fails after the files row exists leaves no stray live row; a KYC file it displaced is live again."""
+    fid = doc["id"]
+    await db.files.update_one({"id": fid}, {"$set": {"is_active": False, "deleted_at": now_iso(), "rolled_back": True}})
+    if doc["is_sensitive"]:
+        await db.files.update_many(
+            {"replaced_by": fid}, {"$set": {"is_active": True}, "$unset": {"deleted_at": "", "replaced_by": ""}}
+        )
+
+
+async def _after_insert(up: dict, doc: dict, fid: str, mime: str, request: Request, user: dict):
+    upload_id = up["id"]
     if doc[
         "is_sensitive"
     ]:  # one live KYC file per co-applicant + kind: the newest wins, whatever order confirms finish
