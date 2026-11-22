@@ -172,8 +172,11 @@ def test_kyc_files_linked_on_booking_idempotent_and_gated():
     g = requests.get(f"{BASE}/api/graph/booking/{bid}", headers=A, timeout=30).json()
     assert g["sections"]["kyc_files"]["total"] == 2
     lst = requests.get(
-        f"{BASE}/api/bookings", params={"status": "Active", "page_size": 100, "project_id": pid}, headers=A, timeout=30
-    ).json()["items"]
+        f"{BASE}/api/bookings",
+        params={"status": "Active", "page_size": 100, "project_id": pid, "customer_id": cid},
+        headers=A,
+        timeout=30,
+    ).json()["items"]  # by customer: the suite's own SGH bookings can push it past page 1
     assert next(b for b in lst if b["id"] == bid)["kyc_completeness"]["done"] == 2
     # retry under the same idempotency key → no duplicate co-applicant, no duplicate files
     r2 = requests.post(f"{BASE}/api/bookings", json=body, headers={**A, "Idempotency-Key": key}, timeout=60)
