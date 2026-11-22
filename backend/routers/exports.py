@@ -25,16 +25,19 @@ EXPORT_SYNC_MAX = int(os.environ.get("EXPORT_SYNC_MAX", "10000"))
 MAX_INFLIGHT_PER_USER = 3
 RETENTION_DAYS = 7
 LINK_TTL_S = 900
-_SECRET = (os.environ.get("JWT_SECRET") or os.environ.get("SECRET_KEY") or "export-dev").encode()
+_SECRET = (os.environ.get("JWT_SECRET") or os.environ.get("SECRET_KEY") or "").encode()
+if not _SECRET:  # fail closed: no built-in fallback secret
+    raise RuntimeError("JWT_SECRET is empty: export links cannot be signed")
 
 
-def _sign(export_id: str, exp: int) -> str:
-    return hmac.new(_SECRET, f"{export_id}.{exp}".encode(), hashlib.sha256).hexdigest()[:32]
+def _sign(export_id: str, exp: int, company_id: str = "") -> str:
+    return hmac.new(_SECRET, f"{company_id}:{export_id}.{exp}".encode(), hashlib.sha256).hexdigest()[:32]
 
 
-def signed_link(export_id: str) -> str:
+def signed_link(export_id: str, company_id: str) -> str:
+    """The signature binds the company; the download re-loads the export under that company (SEC P3)."""
     exp = int(time.time()) + LINK_TTL_S
-    return f"/api/exports/{export_id}/download?exp={exp}&sig={_sign(export_id, exp)}"
+    return f"/api/exports/{export_id}/download?exp={exp}&c={company_id}&sig={_sign(export_id, exp, company_id)}"
 
 
 def write_csv(path: str, header_line: str, headers: list[str], rows_iter, totals_row: list | None = None) -> int:
@@ -134,7 +137,7 @@ async def purge_expired():
 
 def _present(e: dict) -> dict:
     return {k: v for k, v in e.items() if k != "_id"} | {
-        "download_url": signed_link(e["id"]) if e["status"] == "DONE" else None
+        "download_url": signed_link(e["id"], e.get("company_id") or "") if e["status"] == "DONE" else None
     }
 
 
@@ -161,14 +164,14 @@ async def get_export(export_id: str, user: dict = Depends(get_current_user)):
 
 
 @router.get("/{export_id}/download")
-async def download(export_id: str, request: Request, exp: int | None = None, sig: str | None = None):
-    if not exp or not sig or exp < time.time() or not hmac.compare_digest(sig, _sign(export_id, exp)):
+async def download(export_id: str, request: Request, exp: int | None = None, sig: str | None = None, c: str = ""):
+    if not exp or not sig or exp < time.time() or not hmac.compare_digest(sig, _sign(export_id, exp, c)):
         raise ApiError(
             401 if not sig else 403,
             "Download link expired or invalid; open the Exports page for a fresh link",
             "EXPORT_LINK_INVALID",
         )
-    e = await db.exports.find_one({"id": export_id}, {"_id": 0})
+    e = await db.exports.find_one({"id": export_id, "company_id": c}, {"_id": 0})
     if not e or e["status"] != "DONE":
         raise ApiError(404, "Export not ready", "NOT_FOUND")
     path = os.path.join(EXPORT_DIR, e["file"])

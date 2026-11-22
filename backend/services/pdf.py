@@ -189,7 +189,9 @@ def today_ist() -> str:
 
 def verify_code(doc_type: str, entity_id: str) -> str:
     """Short, stable verification code printed in the footer (HMAC of type+id with the server secret)."""
-    key = (os.environ.get("ENCRYPTION_KEY") or os.environ.get("JWT_SECRET") or "kkt").encode()
+    key = (os.environ.get("ENCRYPTION_KEY") or os.environ.get("JWT_SECRET") or "").encode()
+    if not key:  # fail closed: a guessable built-in key would let anyone forge verification codes
+        raise RuntimeError("ENCRYPTION_KEY / JWT_SECRET not set: PDF verification codes cannot be issued")
     return hmac.new(key, f"{doc_type}:{entity_id}".encode(), hashlib.sha256).hexdigest()[:8].upper()
 
 

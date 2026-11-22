@@ -874,8 +874,11 @@ async def booking_construction(b: dict = Depends(portal_booking)):
         .sort("order", 1)
         .to_list(500)
     )
+    from routers.support import _photo_link
+
     by = {}
     for p in photos:
+        p["url"] = _photo_link(p["id"], b["company_id"]) if b.get("company_id") else p.get("url")
         by.setdefault(p["milestone_seq"], []).append(p)
     ms = [
         {

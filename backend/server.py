@@ -319,7 +319,10 @@ async def _supabase_buckets():
     )
     if supa.active():
         try:
-            logger.info("[3SB] supabase switch-on: %s", await __import__("services.media", fromlist=["x"]).switch_on())
+            logger.info(
+                "[3SB] supabase switch-on: %s",
+                await __import__("services.media", fromlist=["x"]).switch_on_until_ready(),
+            )
         except Exception:  # noqa: BLE001
             logger.exception("[3SB] supabase bucket setup failed")
 
@@ -531,6 +534,7 @@ async def lifespan(app: FastAPI):
     )
     _spawn(init_storage_async())
     _spawn(_supabase_buckets())
+    _spawn(__import__("services.project_media", fromlist=["x"]).backfill())
     logger.info(
         "KKT backend serving after %.2fs (uow=%s); background startup tasks running",
         time.perf_counter() - t0,

@@ -9,6 +9,7 @@ from db import db
 from deps import ensure_project_access, project_scope_filter, require
 from models_out import ProjectsOut, ProjectsOutPage
 from services import inventory as inv
+from services import project_media as pm
 from services.filesig import sniff
 from storage import APP_NAME, put_object
 from utils import (
@@ -415,7 +416,9 @@ def _with_cover(photos: list[dict], cover_id: str | None) -> dict:
         "cover_photo_id": cover["id"],
         "cover_storage_key": cover["storage_key"],
         "cover_mime": cover["mime"],
-        "cover_image_url": f"/api/public/project-cover/{cover['project_id']}?v={cover['id'][:8]}",
+        "cover_image_url": pm.signed(
+            f"/api/public/project-cover/{cover['project_id']}?v={cover['id'][:8]}", cover["project_id"]
+        ),
     }
 
 
@@ -451,7 +454,7 @@ def _seed_photos(p: dict) -> list[dict]:
                 "project_id": p["id"],
                 "storage_key": p["cover_storage_key"],
                 "mime": p.get("cover_mime") or "image/jpeg",
-                "url": f"/api/public/project-photo/{p['id']}/cover",
+                "url": pm.signed(f"/api/public/project-photo/{p['id']}/cover", p["id"]),
             }
         ]
     return photos
@@ -499,7 +502,7 @@ async def add_photo(
             "project_id": project_id,
             "storage_key": res["path"],
             "mime": mime,
-            "url": f"/api/public/project-photo/{project_id}/{pid}",
+            "url": pm.signed(f"/api/public/project-photo/{project_id}/{pid}", project_id),
         }
     ]
     cover = before.get("cover_photo_id") or photos[0]["id"]

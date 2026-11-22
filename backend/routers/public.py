@@ -15,6 +15,7 @@ from db import db
 from deps import enforce_rate_limit
 from routers.cms import get_site
 from services import inventory as inv
+from services import project_media as pm
 from services.kyc import normalize_phone
 from services.numbering import generate_number
 from storage import get_object
@@ -536,13 +537,17 @@ def _media_response(request: Request, data: bytes, ctype: str) -> Response:
     return Response(content=data, media_type=ctype, headers=headers)
 
 
+PUBLISHED = {"website.is_published": True, "is_active": True}
+
+
+async def _published(project_id: str | None) -> bool:
+    return bool(project_id and await db.projects.find_one({"id": project_id, **PUBLISHED}, {"_id": 1}))
+
+
 @router.get("/media/photo/{photo_id}")
 async def construction_photo(photo_id: str, request: Request, size: str | None = None, _=Depends(public_guard)):
-    m = await db.construction_photos.find_one(
-        {"id": photo_id, "is_active": True, "$or": [{"visible_to_customers": True}, {"show_on_website": True}]},
-        {"_id": 0},
-    )
-    if not m:
+    m = await db.construction_photos.find_one({"id": photo_id, "is_active": True, "show_on_website": True}, {"_id": 0})
+    if not m or not await _published(m.get("project_id")):  # website photos of published projects only
         raise ApiError(404, "Not found", "NOT_FOUND")
     from services.thumbs import SIZES, get_variant
 
@@ -552,8 +557,8 @@ async def construction_photo(photo_id: str, request: Request, size: str | None =
 
 @router.get("/media/{media_id}")
 async def media(media_id: str, request: Request, size: str | None = None, _=Depends(public_guard)):
-    m = await db.cms_media.find_one({"id": media_id}, {"_id": 0})
-    if not m:
+    m = await db.cms_media.find_one({"id": media_id, "is_active": {"$ne": False}}, {"_id": 0})
+    if not m or (m.get("project_id") and not await _published(m["project_id"])):
         raise ApiError(404, "Not found", "NOT_FOUND")
     from services.thumbs import SIZES, get_variant
 
@@ -562,8 +567,11 @@ async def media(media_id: str, request: Request, size: str | None = None, _=Depe
 
 
 @router.get("/project-cover/{project_id}")
-async def project_cover(project_id: str, request: Request, _=Depends(public_guard)):
-    p = await db.projects.find_one({"id": project_id}, {"_id": 0, "cover_storage_key": 1, "cover_mime": 1})
+async def project_cover(project_id: str, request: Request, s: str = "", _=Depends(public_guard)):
+    p = await db.projects.find_one(
+        {"id": project_id, **({} if pm.staff_ok(project_id, s) else PUBLISHED)},
+        {"_id": 0, "cover_storage_key": 1, "cover_mime": 1},
+    )
     if not p or not p.get("cover_storage_key"):
         raise ApiError(404, "Not found", "NOT_FOUND")
     data, ctype = await get_object(p["cover_storage_key"])
@@ -571,8 +579,11 @@ async def project_cover(project_id: str, request: Request, _=Depends(public_guar
 
 
 @router.get("/project-photo/{project_id}/{photo_id}")
-async def project_photo(project_id: str, photo_id: str, request: Request, _=Depends(public_guard)):
-    p = await db.projects.find_one({"id": project_id}, {"_id": 0, "photos": 1, "cover_storage_key": 1, "cover_mime": 1})
+async def project_photo(project_id: str, photo_id: str, request: Request, s: str = "", _=Depends(public_guard)):
+    p = await db.projects.find_one(
+        {"id": project_id, **({} if pm.staff_ok(project_id, s) else PUBLISHED)},
+        {"_id": 0, "photos": 1, "cover_storage_key": 1, "cover_mime": 1},
+    )
     ph = next((x for x in (p or {}).get("photos") or [] if x["id"] == photo_id), None)
     if not ph and photo_id == "cover" and p and p.get("cover_storage_key"):
         ph = {"storage_key": p["cover_storage_key"], "mime": p.get("cover_mime")}
