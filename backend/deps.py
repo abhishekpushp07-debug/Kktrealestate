@@ -88,6 +88,7 @@ async def get_current_user(request: Request, creds: HTTPAuthorizationCredentials
     if request.method in ("POST", "PATCH", "PUT", "DELETE"):
         await enforce_rate_limit(f"write:{user['id']}", 120, 60)
     __import__("storage").WHO.set(user.get("id"))  # 3S REQ-464: ledger "uploaded by"
+    __import__("supa").COMPANY.set(user.get("company_id"))  # 3SB: Supabase path {env}/{company}/…
     return user
 
 

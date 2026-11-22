@@ -310,6 +310,17 @@ async def _pricing_ps():
     await migrate_bookings()
 
 
+async def _supabase_buckets():
+    """3SB: the three private buckets exist with the policy limits as soon as the Supabase keys are set."""
+    import supa
+
+    if supa.active():
+        try:
+            logger.info("[3SB] supabase buckets: %s", await supa.ensure_buckets())
+        except Exception:  # noqa: BLE001
+            logger.exception("[3SB] supabase bucket setup failed")
+
+
 async def startup_tasks():
     """Heavy, idempotent work moved out of lifespan: runs once per deploy on the lease holder, never blocks serving."""
     STARTUP["started_at"] = __import__("datetime").datetime.now(__import__("datetime").UTC).isoformat()
@@ -512,9 +523,11 @@ async def lifespan(app: FastAPI):
             _reminders_loop,
             _message_send_loop,
             demo_refresh.nightly_loop,
+            __import__("services.media", fromlist=["x"]).nightly_loop,
         )
     )
     _spawn(init_storage_async())
+    _spawn(_supabase_buckets())
     logger.info(
         "KKT backend serving after %.2fs (uow=%s); background startup tasks running",
         time.perf_counter() - t0,
@@ -866,6 +879,7 @@ from routers import demand_register as _demand_register
 from routers import docgen as _docgen
 from routers import elite_docs as _elite_docs
 from routers import universal as _universal
+from routers import media as _media
 from routers import exports as _exports
 from routers import family as _family
 from routers import files as _files
@@ -959,6 +973,7 @@ for r in (
     _project_loans.router,
     _elite_docs.router,
     _universal.router,
+    _media.router,
 ):
     api_router.include_router(r)
 

@@ -1,0 +1,204 @@
+"""3SB: direct browser uploads to Supabase (permission check → signed upload URL / TUS → confirm), signed variant links,
+admin jobs (buckets, migration, integrity, orphan clean-up). The service key never leaves the backend."""
+
+import asyncio
+import os
+import re
+import time
+import uuid
+from datetime import UTC, datetime, timedelta
+
+from fastapi import APIRouter, Depends, Request
+from fastapi.responses import RedirectResponse
+
+import supa
+from db import db
+from deps import get_current_user, require
+from routers import files as F
+from services import kyc_files as kyc
+from services import media
+from utils import ApiError, client_ip, write_audit
+
+router = APIRouter(prefix="/media", tags=["media"])
+HEX64 = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _now() -> datetime:
+    return datetime.now(UTC)
+
+
+@router.get("/limits")
+async def limits(user: dict = Depends(get_current_user)):
+    """REQ-521: what the upload control shows (per-file limit of the plan; KYC 10 MB)."""
+    if not supa.active():
+        return {"provider": "emergent", "max_bytes": F.MAX_SIZE, "kyc_max_bytes": kyc.KYC_MAX}
+    b = supa.buckets()
+    return {
+        "provider": "supabase",
+        "max_bytes": b["kkt-media"]["limit"],
+        "kyc_max_bytes": b["kkt-kyc"]["limit"],
+        "resumable_over_bytes": supa.TUS_MIN,
+    }
+
+
+@router.post("/uploads/sign", status_code=201)
+async def sign(body: dict, request: Request, user: dict = Depends(get_current_user)):
+    """REQ-517: permission + type + size checked here, then a short-lived signed upload URL (TUS over 6 MB).
+    Same content already stored for the company → linked again at once (REQ-520)."""
+    if not supa.active():
+        return {"mode": "server"}  # keys not set: the browser uses the server upload path
+    size, ext, kind = F.check_init(body, user)
+    mime = F.ALLOWED[ext]
+    bucket = supa.bucket_for(kind, mime)
+    cap = supa.buckets()[bucket]["limit"]
+    if size > cap:
+        raise ApiError(413, f"File must be {cap // (1024 * 1024)} MB or smaller", "FILE_TOO_LARGE", {"max_bytes": cap})
+    sha = str(body.get("sha256") or "").lower()
+    if not HEX64.match(sha):
+        raise ApiError(422, "sha256 of the file is required", "VALIDATION_ERROR")
+    cid = user.get("company_id")
+    meta = {k: body.get(k) for k in ("entity_type", "entity_id", "project_id", "caption", "customer_id", "booking_id")}
+    up = {
+        "id": uuid.uuid4().hex,
+        "user_id": user["id"],
+        "company_id": cid,
+        "filename": body["filename"],
+        "size": size,
+        "sha256": sha,
+        "content_type": mime,
+        "kind": kind,
+        "bucket": bucket,
+        **meta,
+        "created_at": _now().isoformat(),
+        "expires_at": (_now() + timedelta(days=1)).isoformat(),
+    }
+    same = await supa.find_same(db, cid, bucket, sha)
+    if same:
+        up.update({"path": same, "state": "signed", "deduped": True})
+        await db.media_uploads.insert_one({**up})
+        return {"mode": "done", "upload_id": up["id"]}
+    up.update({"path": supa.object_path(cid, supa.kind_dir(kind, mime), sha, ext), "state": "signed"})
+    s = await supa.sign_upload(bucket, up["path"])
+    await db.media_uploads.insert_one({**up})
+    return {
+        "mode": "tus" if size > supa.TUS_MIN else "signed",
+        "upload_id": up["id"],
+        "signed_url": s["signed_url"],
+        "token": s["token"],
+        "tus_endpoint": supa.tus_endpoint(),
+        "bucket": bucket,
+        "object_name": up["path"],
+        "content_type": mime,
+        "chunk_size": supa.TUS_MIN,
+    }
+
+
+async def _reject(up: dict, err: ApiError):
+    await db.media_uploads.update_one({"id": up["id"]}, {"$set": {"state": "rejected", "why": err.detail}})
+    if not up.get("deduped") and not await media._still_used(supa.key(up["bucket"], up["path"])):
+        await supa.delete(up["bucket"], [up["path"]])
+    raise err
+
+
+@router.post("/uploads/{upload_id}/confirm", status_code=201)
+async def confirm(upload_id: str, request: Request, user: dict = Depends(get_current_user)):
+    """REQ-517: HEAD (size + type) and the first bytes (magic) — a wrong or short upload is rejected and removed.
+    The full checksum, the 2,560 px fit and the variants run right after, in the background."""
+    up = await db.media_uploads.find_one({"id": upload_id, "user_id": user["id"]}, {"_id": 0})
+    if not up or up["state"] != "signed":
+        raise ApiError(404, "Upload not found or already confirmed", "NOT_FOUND")
+    h = await supa.head(up["bucket"], up["path"])
+    if h is None:
+        raise ApiError(409, "The file has not arrived yet — resume the upload", "UPLOAD_INCOMPLETE")
+    if h["size"] != up["size"]:
+        await _reject(up, ApiError(422, f"Uploaded size {h['size']} ≠ declared {up['size']}", "VALIDATION_ERROR"))
+    first = await supa.read_range(up["bucket"], up["path"], 0, 4095)
+    try:
+        mime = F._verify(first, up["filename"], None)
+    except ApiError as e:
+        await _reject(up, e)
+    key = supa.key(up["bucket"], up["path"])
+    fid = str(uuid.uuid4())
+    doc = F.file_doc(up, fid, mime, up["size"], up["sha256"], key, user)
+    doc["hash_state"] = "verifying"
+    await db.files.insert_one({**doc})
+    if doc["is_sensitive"]:  # one live KYC file per co-applicant + kind
+        await db.files.update_many(
+            {"entity_type": "co_applicant", "entity_id": up["entity_id"], "kind": up["kind"], "is_active": True, "id": {"$ne": fid}},
+            {"$set": {"is_active": False, "deleted_at": doc["created_at"], "replaced_by": fid}},
+        )
+    await db.media_uploads.update_one({"id": upload_id}, {"$set": {"state": "confirmed", "file_id": fid}})
+    if not up.get("deduped"):
+        await supa.ledger(db, up["bucket"], up["path"], up["size"], mime, up["sha256"], user["id"])
+    await write_audit(
+        user,
+        "kyc.upload" if doc["is_sensitive"] else "file.upload",
+        up.get("entity_type") or "file",
+        up.get("entity_id") or fid,
+        after={"file_id": fid, "filename": up["filename"], "size": up["size"], "sha256": up["sha256"], "provider": "supabase", "bucket": up["bucket"]},
+        ip=client_ip(request),
+    )
+    asyncio.create_task(media.after_confirm(fid))
+    return F.present(doc, user)
+
+
+@router.get("/v/{file_id}/{name}")
+async def variant(file_id: str, name: str, exp: int | None = None, sig: str | None = None):
+    """A picture variant behind a signed link (issued only inside a permission-checked file listing)."""
+    import hmac
+
+    if not exp or not sig or exp < time.time() or not hmac.compare_digest(sig, F._sign(f"{file_id}:{name}", exp)):
+        raise ApiError(403, "Link expired or invalid; request a fresh one", "FILE_LINK_INVALID")
+    f = await db.files.find_one({"id": file_id}, {"_id": 0, "variant_names": 1, "kind": 1})
+    names = (f or {}).get("variant_names") or {}
+    k = names.get(name) or names.get("display" if name in ("medium", "large") else name)
+    if not k or not str(k).startswith(supa.PREFIX):
+        raise ApiError(404, "Not found", "NOT_FOUND")
+    ttl = F.KYC_TTL_S if f.get("kind") in kyc.KYC_KINDS else F.LINK_TTL_S
+    return RedirectResponse(await supa.sign_view(*supa.split(k), ttl), 307, headers={"Cache-Control": "private, max-age=300"})
+
+
+# ---- admin ---------------------------------------------------------------------------------------------------------
+ADMIN = "admin.data.backup"
+
+
+@router.post("/buckets")
+async def buckets(request: Request, user: dict = Depends(require(ADMIN))):
+    out = await supa.ensure_buckets()
+    await write_audit(user, "media.buckets", "settings", "supabase", after={"buckets": out}, ip=client_ip(request))
+    return {"buckets": out}
+
+
+_jobs: dict = {}
+
+
+@router.post("/migrate", status_code=202)
+async def migrate(request: Request, user: dict = Depends(require(ADMIN))):
+    """REQ-522: one-time copy from Emergent storage (idempotent, resumable). Poll GET /media/migrate."""
+    if not supa.active():
+        raise ApiError(409, "Supabase is not connected yet", "SUPABASE_NOT_CONFIGURED")
+    t = _jobs.get("migrate")
+    if t and not t.done():
+        raise ApiError(409, "Migration already running", "ALREADY_RUNNING")
+    _jobs["migrate"] = asyncio.create_task(media.migrate())
+    await write_audit(user, "media.migrate", "settings", "supabase", after={"started": True}, ip=client_ip(request))
+    return {"started": True}
+
+
+@router.get("/migrate")
+async def migrate_report(user: dict = Depends(require(ADMIN))):
+    return ((await db.settings.find_one({"key": "media_migration"}, {"_id": 0, "value": 1})) or {}).get("value") or {"state": "never"}
+
+
+@router.post("/integrity")
+async def integrity(request: Request, user: dict = Depends(require(ADMIN))):
+    out = await media.integrity_check()
+    await write_audit(user, "media.integrity", "settings", "supabase", after={"missing": out["missing_count"]}, ip=client_ip(request))
+    return out
+
+
+@router.post("/cleanup")
+async def cleanup(request: Request, hours: float = 24, user: dict = Depends(require(ADMIN))):
+    out = await media.cleanup_orphans(max(hours, 0 if os.environ.get("KKT_STORAGE_GUARD") == "1" else 24))
+    await write_audit(user, "media.cleanup", "settings", "supabase", after=out, ip=client_ip(request))
+    return out

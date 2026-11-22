@@ -1,0 +1,412 @@
+"""3SB: Supabase Storage — every uploaded picture and PDF / document. Records, text and database backups stay with Emergent.
+The service-role key lives only here (backend env); browsers get short-lived signed upload / view URLs. Pooled httpx
+clients, per-call timeouts inside the request time, retries with backoff; unreachable → STORAGE_UNAVAILABLE (503),
+never a silent write elsewhere. Tests point KKT_SUPABASE_URL at tools/fake_supabase.py (real-write guard below)."""
+
+import asyncio
+import contextvars
+import hashlib
+import logging
+import os
+import re
+import time
+from datetime import UTC, datetime
+from urllib.parse import quote, urlparse
+
+import httpx
+
+from utils import ApiError
+
+log = logging.getLogger("kkt.supabase")
+PREFIX = "sb:"
+KYC_KINDS = ("kyc_pan", "kyc_aadhaar", "kyc_other", "kyc")
+COMPANY = contextvars.ContextVar("storage_company", default=None)  # set per request by deps.get_current_user
+TUS_MIN = 6 * 1024 * 1024
+IMAGE_MIMES = ["image/jpeg", "image/png", "image/webp", "image/heic", "image/svg+xml", "image/x-icon", "image/gif"]
+DOC_MIMES = [
+    "application/pdf",
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    "application/msword",
+    "application/vnd.ms-excel",
+    "video/mp4",
+    "text/csv",
+    "text/plain",
+]
+KYC_MIMES = ["application/pdf", "image/jpeg", "image/png", "image/heic", "image/webp"]
+
+
+def file_limit() -> int:
+    """Per-file limit of the Supabase plan (free plan 50 MB)."""
+    return int(float(os.environ.get("SUPABASE_FILE_LIMIT_MB") or 50) * 1024 * 1024)
+
+
+def plan_bytes() -> int:
+    return int(float(os.environ.get("SUPABASE_PLAN_GB") or 1) * 1024**3)
+
+
+def buckets() -> dict:
+    lim = file_limit()
+    return {
+        "kkt-media": {"mimes": IMAGE_MIMES, "limit": lim},
+        "kkt-docs": {"mimes": DOC_MIMES, "limit": lim},
+        "kkt-kyc": {"mimes": KYC_MIMES, "limit": min(lim, 10 * 1024 * 1024)},
+    }
+
+
+class Unavailable(ApiError):
+    def __init__(self, why: str = ""):
+        super().__init__(503, "Storage unavailable — try again", "STORAGE_UNAVAILABLE", {"why": why[:200]} if why else None)
+
+
+class Rejected(ApiError):
+    def __init__(self, status: int, text: str):
+        super().__init__(
+            413 if status == 413 or "size" in text.lower() else 422,
+            "Storage refused the file (type or size)",
+            "STORAGE_REJECTED",
+        )
+
+
+def _cfg() -> tuple[str, str]:
+    url = (os.environ.get("KKT_SUPABASE_URL") or os.environ.get("SUPABASE_URL") or "").strip().rstrip("/")
+    key = (os.environ.get("KKT_SUPABASE_KEY") or os.environ.get("SUPABASE_SERVICE_ROLE_KEY") or "").strip()
+    return url, key
+
+
+def active() -> bool:
+    url, key = _cfg()
+    return bool(url and key)
+
+
+def is_real() -> bool:
+    host = urlparse(_cfg()[0]).hostname or ""
+    return host not in ("127.0.0.1", "localhost", "")
+
+
+def env_name() -> str:
+    v = (os.environ.get("MEDIA_ENV") or "").strip()
+    if v not in ("preview", "prod"):
+        raise Unavailable("MEDIA_ENV must be preview or prod")
+    return v
+
+
+def _guard(size: int):
+    """With KKT_STORAGE_GUARD=1 (test suite / QA tools) nothing reaches the real Supabase project — except one ≤ 1 KB
+    smoke when KKT_SUPABASE_SMOKE=1 is set explicitly."""
+    if is_real() and os.environ.get("KKT_STORAGE_GUARD") == "1":
+        if not (os.environ.get("KKT_SUPABASE_SMOKE") == "1" and size <= 1024):
+            raise RuntimeError("REAL_SUPABASE_FORBIDDEN: tests and QA tools must use the fake Supabase server")
+
+
+# ---- keys / paths -------------------------------------------------------------------------------------------------
+def key(bucket: str, path: str) -> str:
+    return f"{PREFIX}{bucket}/{path}"
+
+
+def split(k: str) -> tuple[str, str]:
+    b, _, p = k[len(PREFIX) :].partition("/")
+    return b, p
+
+
+def bucket_for(kind: str | None, mime: str) -> str:
+    if (kind or "") in KYC_KINDS:
+        return "kkt-kyc"
+    return "kkt-media" if (mime or "").startswith("image/") else "kkt-docs"
+
+
+def kind_dir(kind: str | None, mime: str) -> str:
+    if (kind or "") in KYC_KINDS:
+        return "kyc"
+    return "photo" if (mime or "").startswith("image/") else "document"
+
+
+def object_path(company: str | None, kind: str, sha: str, ext: str, when: datetime | None = None) -> str:
+    w = when or datetime.now(UTC)
+    ext = (ext or "bin").lstrip(".").lower()
+    return f"{env_name()}/{company or 'shared'}/{kind}/{w:%Y}/{w:%m}/{sha}.{ext}"
+
+
+# ---- HTTP ---------------------------------------------------------------------------------------------------------
+_clients: dict = {}
+_LIMITS = httpx.Limits(max_connections=40, max_keepalive_connections=20, keepalive_expiry=30)
+
+
+def _headers(extra: dict | None = None) -> dict:
+    k = _cfg()[1]
+    return {"apikey": k, "Authorization": f"Bearer {k}", **(extra or {})}
+
+
+def _aclient() -> httpx.AsyncClient:
+    loop = asyncio.get_running_loop()
+    c = _clients.get(id(loop))
+    if c is None or c.is_closed:
+        c = _clients[id(loop)] = httpx.AsyncClient(limits=_LIMITS, http2=False)
+    return c
+
+
+def _sclient() -> httpx.Client:
+    c = _clients.get("sync")
+    if c is None or c.is_closed:
+        c = _clients["sync"] = httpx.Client(limits=_LIMITS)
+    return c
+
+
+def _url(p: str) -> str:
+    return f"{_cfg()[0]}/storage/v1{p}"
+
+
+def _q(path: str) -> str:
+    return quote(path, safe="/")
+
+
+def _timeout(size: int = 0) -> httpx.Timeout:
+    return httpx.Timeout(connect=3.0, read=10.0 + size / (2 * 1024 * 1024), write=10.0 + size / (1024 * 1024), pool=3.0)
+
+
+TRIES = 3
+
+
+def _check(r: httpx.Response, ok404: bool) -> httpx.Response | None:
+    if r.status_code == 404 or (r.status_code == 400 and "not found" in r.text.lower()):
+        if ok404:
+            return None
+        raise ApiError(404, "File not found in storage", "NOT_FOUND")
+    if r.status_code in (400, 409, 413, 415, 422):
+        raise Rejected(r.status_code, r.text)
+    if r.status_code in (401, 403):
+        raise Unavailable(f"auth {r.status_code}")
+    r.raise_for_status()
+    return r
+
+
+async def req(method: str, p: str, *, ok404=False, size=0, headers=None, **kw) -> httpx.Response | None:
+    if not active():
+        raise Unavailable("not configured")
+    last = None
+    for attempt in range(TRIES):
+        try:
+            r = await _aclient().request(
+                method, _url(p), headers=_headers(headers), timeout=_timeout(size), **kw
+            )
+            if r.status_code >= 500:
+                raise httpx.HTTPStatusError(f"supabase {r.status_code}", request=r.request, response=r)
+            return _check(r, ok404)
+        except (httpx.TransportError, httpx.HTTPStatusError) as e:
+            last = e
+            log.warning("supabase %s %s transient (attempt %d): %s", method, p.split("?")[0], attempt + 1, e)
+            if attempt < TRIES - 1:
+                await asyncio.sleep(0.15 * 3**attempt)
+    raise Unavailable(type(last).__name__)
+
+
+def req_sync(method: str, p: str, *, ok404=False, size=0, headers=None, **kw) -> httpx.Response | None:
+    if not active():
+        raise Unavailable("not configured")
+    last = None
+    for attempt in range(TRIES):
+        try:
+            if "content" in kw and hasattr(kw["content"], "seek"):
+                kw["content"].seek(0)
+            r = _sclient().request(method, _url(p), headers=_headers(headers), timeout=_timeout(size), **kw)
+            if r.status_code >= 500:
+                raise httpx.HTTPStatusError(f"supabase {r.status_code}", request=r.request, response=r)
+            return _check(r, ok404)
+        except (httpx.TransportError, httpx.HTTPStatusError) as e:
+            last = e
+            log.warning("supabase %s transient (attempt %d): %s", method, attempt + 1, e)
+            if attempt < TRIES - 1:
+                time.sleep(0.15 * 3**attempt)
+    raise Unavailable(type(last).__name__)
+
+
+# ---- buckets ------------------------------------------------------------------------------------------------------
+async def ensure_buckets() -> list[dict]:
+    """Create the three private buckets (or bring their limits / MIME lists / privacy back to the policy)."""
+    have = {b["id"]: b for b in (await req("GET", "/bucket")).json()}
+    out = []
+    for name, cfg in buckets().items():
+        body = {"public": False, "file_size_limit": cfg["limit"], "allowed_mime_types": cfg["mimes"]}
+        if name in have:
+            await req("PUT", f"/bucket/{name}", json=body)
+        else:
+            await req("POST", "/bucket", json={"id": name, "name": name, **body})
+        b = (await req("GET", f"/bucket/{name}")).json()
+        out.append({"id": name, "public": bool(b.get("public")), "file_size_limit": b.get("file_size_limit")})
+    return out
+
+
+async def ping() -> float:
+    t0 = time.perf_counter()
+    await req("GET", "/bucket")
+    return round((time.perf_counter() - t0) * 1000, 1)
+
+
+# ---- objects ------------------------------------------------------------------------------------------------------
+async def put(bucket: str, path: str, data: bytes, ctype: str) -> str:
+    _guard(len(data))
+    await req(
+        "POST", f"/object/{bucket}/{_q(path)}", size=len(data), content=data,
+        headers={"Content-Type": ctype, "x-upsert": "true", "cache-control": "31536000"},
+    )
+    return key(bucket, path)
+
+
+def put_sync(bucket: str, path: str, data: bytes, ctype: str) -> str:
+    _guard(len(data))
+    req_sync(
+        "POST", f"/object/{bucket}/{_q(path)}", size=len(data), content=data,
+        headers={"Content-Type": ctype, "x-upsert": "true", "cache-control": "31536000"},
+    )
+    return key(bucket, path)
+
+
+def put_file_sync(bucket: str, path: str, fileobj, ctype: str, size: int) -> str:
+    _guard(size)
+    req_sync(
+        "POST", f"/object/{bucket}/{_q(path)}", size=size, content=fileobj,
+        headers={"Content-Type": ctype, "x-upsert": "true", "Content-Length": str(size), "cache-control": "31536000"},
+    )
+    return key(bucket, path)
+
+
+async def head(bucket: str, path: str) -> dict | None:
+    r = await req("HEAD", f"/object/authenticated/{bucket}/{_q(path)}", ok404=True)
+    if r is None:
+        return None
+    return {"size": int(r.headers.get("content-length") or 0), "content_type": r.headers.get("content-type", "")}
+
+
+async def read_range(bucket: str, path: str, start: int, end: int) -> bytes:
+    r = await req("GET", f"/object/authenticated/{bucket}/{_q(path)}", headers={"Range": f"bytes={start}-{end}"})
+    return r.content[: end - start + 1]
+
+
+async def get(bucket: str, path: str) -> tuple[bytes, str]:
+    r = await req("GET", f"/object/authenticated/{bucket}/{_q(path)}", size=8 * 1024 * 1024)
+    return r.content, r.headers.get("content-type", "application/octet-stream")
+
+
+def get_sync(bucket: str, path: str) -> tuple[bytes, str]:
+    r = req_sync("GET", f"/object/authenticated/{bucket}/{_q(path)}", size=8 * 1024 * 1024)
+    return r.content, r.headers.get("content-type", "application/octet-stream")
+
+
+def iter_sync(bucket: str, path: str, chunk: int = 1 << 20):
+    if not active():
+        raise Unavailable("not configured")
+    try:
+        with _sclient().stream(
+            "GET", _url(f"/object/authenticated/{bucket}/{_q(path)}"), headers=_headers(), timeout=_timeout(64 << 20)
+        ) as r:
+            _check(r, False)
+            yield from r.iter_bytes(chunk)
+    except httpx.TransportError as e:
+        raise Unavailable(type(e).__name__) from e
+
+
+async def sha256_of(bucket: str, path: str) -> tuple[str, int]:
+    """Stream the object and hash it (checksum verification; memory O(chunk))."""
+    if not active():
+        raise Unavailable("not configured")
+    h, n = hashlib.sha256(), 0
+    try:
+        async with _aclient().stream(
+            "GET", _url(f"/object/authenticated/{bucket}/{_q(path)}"), headers=_headers(), timeout=_timeout(64 << 20)
+        ) as r:
+            if r.status_code == 404:
+                return "", -1
+            r.raise_for_status()
+            async for b in r.aiter_bytes(1 << 20):
+                h.update(b)
+                n += len(b)
+    except httpx.TransportError as e:
+        raise Unavailable(type(e).__name__) from e
+    return h.hexdigest(), n
+
+
+async def delete(bucket: str, paths: list[str]) -> None:
+    if paths:
+        await req("DELETE", f"/object/{bucket}", json={"prefixes": paths})
+
+
+async def list_prefix(bucket: str, prefix: str, limit: int = 1000, offset: int = 0) -> list[dict]:
+    r = await req(
+        "POST", f"/object/list/{bucket}",
+        json={"prefix": prefix, "limit": limit, "offset": offset, "sortBy": {"column": "name", "order": "asc"}},
+    )
+    return r.json()
+
+
+# ---- signed URLs --------------------------------------------------------------------------------------------------
+def _abs(u: str) -> str:
+    return u if u.startswith("http") else _url(u if u.startswith("/") else "/" + u)
+
+
+async def sign_upload(bucket: str, path: str) -> dict:
+    d = (await req("POST", f"/object/upload/sign/{bucket}/{_q(path)}", json={}, headers={"x-upsert": "true"})).json()
+    return {"signed_url": _abs(d["url"]), "token": d["token"]}
+
+
+def tus_endpoint() -> str:
+    url = _cfg()[0]
+    host = urlparse(url).hostname or ""
+    if host.endswith(".supabase.co") and ".storage." not in host:
+        url = url.replace(".supabase.co", ".storage.supabase.co")
+    return f"{url}/storage/v1/upload/resumable"
+
+
+_view_cache: dict = {}
+
+
+async def sign_view(bucket: str, path: str, ttl: int, download: str | None = None) -> str:
+    """Short-lived view link, cached until shortly before it expires (in-process; the link is per object, not per user —
+    every issue still passes our permission check first)."""
+    ck = (bucket, path, ttl, download)
+    hit = _view_cache.get(ck)
+    now = time.time()
+    if hit and hit[1] - now > max(10, ttl * 0.25):
+        return hit[0]
+    body = {"expiresIn": ttl}
+    d = (await req("POST", f"/object/sign/{bucket}/{_q(path)}", json=body)).json()
+    u = _abs(d.get("signedURL") or d.get("signedUrl"))
+    if download:
+        u += ("&" if "?" in u else "?") + "download=" + quote(download)
+    if len(_view_cache) > 5000:
+        _view_cache.clear()
+    _view_cache[ck] = (u, now + ttl)
+    return u
+
+
+# ---- ledger (3S) --------------------------------------------------------------------------------------------------
+def ledger_row(bucket: str, path: str, size: int, ctype: str, sha: str | None, by: str | None) -> dict:
+    return {
+        "provider": "supabase",
+        "bucket": bucket,
+        "path": path,
+        "bytes": int(size),
+        "purpose": {"kkt-media": "photo", "kkt-kyc": "kyc"}.get(bucket, "document"),
+        "content_type": ctype,
+        "sha256": sha,
+        "real": is_real(),
+        "store": "supabase" if is_real() else "supabase-test",
+        "company_id": COMPANY.get(),
+        "by": by or "system",
+        "created_at": datetime.now(UTC).isoformat(),
+    }
+
+
+async def ledger(db, bucket: str, path: str, size: int, ctype: str, sha: str | None, by: str | None = None):
+    try:
+        await db.storage_ledger.insert_one(ledger_row(bucket, path, size, ctype, sha, by))
+    except Exception:  # noqa: BLE001 — a ledger hiccup never fails the upload
+        log.exception("supabase ledger write failed for %s", path)
+
+
+async def find_same(db, company: str | None, bucket: str, sha: str) -> str | None:
+    """REQ-520: the same content already stored for this company → its path (stored once, linked again)."""
+    r = await db.storage_ledger.find_one(
+        {"provider": "supabase", "bucket": bucket, "sha256": sha, "real": is_real(), "path": {"$regex": "^" + re.escape(f"{env_name()}/{company or 'shared'}/")}},
+        {"path": 1},
+    )
+    return r["path"] if r else None

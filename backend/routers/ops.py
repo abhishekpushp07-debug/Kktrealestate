@@ -68,6 +68,7 @@ async def ops(window: int = 900, user: dict = Depends(require("admin.system_heal
         "backup": await _backup_status(),
         "storage": await storage_usage(),
         "file_storage": await file_storage_status(),
+        "supabase_storage": await __import__("services.media", fromlist=["x"]).status(),
         "uniqueness": ((await db.settings.find_one({"key": "invariants_v1"}, {"_id": 0, "value.uniqueness": 1})) or {})
         .get("value", {})
         .get("uniqueness", []),
@@ -134,7 +135,7 @@ async def file_storage_status() -> dict:
 
     rows = await db.storage_ledger.aggregate(
         [
-            {"$match": {"real": True}},
+            {"$match": {"real": True, "provider": {"$ne": "supabase"}}},
             {"$group": {"_id": "$purpose", "bytes": {"$sum": "$bytes"}, "objects": {"$sum": 1}}},
         ]
     ).to_list(None)

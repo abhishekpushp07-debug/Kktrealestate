@@ -20,6 +20,7 @@ from fastapi import APIRouter, Depends, Header, Request
 from fastapi.responses import StreamingResponse
 
 import storage
+import supa
 from db import db
 from deps import get_current_user, require
 from services import clock
@@ -58,16 +59,35 @@ def _sign(fid: str, exp: int) -> str:
     return hmac.new(_SECRET, f"file.{fid}.{exp}".encode(), hashlib.sha256).hexdigest()[:32]
 
 
-def signed_url(fid: str) -> str:
-    exp = int(time.time()) + LINK_TTL_S
+KYC_TTL_S = 60  # 3SB REQ-519: KYC links live 60 s
+
+
+def signed_url(fid: str, ttl: int = LINK_TTL_S) -> str:
+    exp = int(time.time()) + ttl
     return f"/api/files/{fid}/download?exp={exp}&sig={_sign(fid, exp)}"
+
+
+def variant_url(fid: str, name: str) -> str:
+    exp = int(time.time()) + LINK_TTL_S
+    return f"/api/media/v/{fid}/{name}?exp={exp}&sig={_sign(f'{fid}:{name}', exp)}"
+
+
+def _variants(f: dict) -> dict:
+    names = f.get("variant_names") or {}
+    if any(str(v).startswith("sb:") for v in names.values()):  # 3SB: thumb 320 + display 1,600 behind signed links
+        out = {k: variant_url(f["id"], k) for k in names}
+        if "display" in out:
+            out.setdefault("medium", out["display"])
+            out.setdefault("large", out["display"])
+        return out
+    return {k: f"/api/files/variants/{v}" for k, v in names.items()}
 
 
 def present(f: dict, user: dict | None = None) -> dict:
     """Public shape: never the storage key. Variants are addressed by immutable content-hash names.
     Z.2: KYC files are masked (no url / variants, `locked`) for viewers who may not open them."""
-    out = {k: v for k, v in f.items() if k not in ("_id", "storage_key")}
-    out["variants"] = {k: f"/api/files/variants/{v}" for k, v in (f.get("variant_names") or {}).items()}
+    out = {k: v for k, v in f.items() if k not in ("_id", "storage_key", "legacy_storage_key")}
+    out["variants"] = _variants(f)
     out.pop("variant_names", None)
     if f.get("kind") in kyc.KYC_KINDS and user is not None and not kyc.can_open(user):
         # masked entry: id, kind, status, timestamps, links — never filename/size/hash/thumbnail/url
@@ -85,7 +105,8 @@ def present(f: dict, user: dict | None = None) -> dict:
             "version",
         )
         return {**{k: out.get(k) for k in keep}, "filename": "Masked", "locked": True, "variants": {}, "url": None}
-    out["url"] = signed_url(f["id"])
+    out["url"] = signed_url(f["id"], KYC_TTL_S if f.get("kind") in kyc.KYC_KINDS else LINK_TTL_S)
+    out["provider"] = "supabase" if str(f.get("storage_key") or "").startswith("sb:") else "emergent"
     return out
 
 
@@ -107,8 +128,8 @@ def _verify(head: bytes, filename: str, declared: str) -> str:
 
 
 # ---- resumable upload ---------------------------------------------------------------------------------------------
-@router.post("/uploads/init", status_code=201)
-async def upload_init(body: dict, request: Request, user: dict = Depends(get_current_user)):
+def check_init(body: dict, user: dict) -> tuple[int, str, str]:
+    """Size / type / KYC permission rules shared by the server upload (init) and the 3SB direct upload (sign)."""
     size = int(body.get("size") or 0)
     if size <= 0 or size > MAX_SIZE:
         raise ApiError(413, "File must be between 1 byte and 500 MB", "FILE_TOO_LARGE")
@@ -117,7 +138,6 @@ async def upload_init(body: dict, request: Request, user: dict = Depends(get_cur
         raise ApiError(
             415, f"File type {ext or '(none)'} is not allowed", "FILE_TYPE_NOT_ALLOWED", {"allowed": sorted(ALLOWED)}
         )
-    uid = uuid.uuid4().hex
     kind = body.get("kind", "document")
     if (
         kind in kyc.KYC_KINDS
@@ -134,6 +154,13 @@ async def upload_init(body: dict, request: Request, user: dict = Depends(get_cur
             raise ApiError(
                 415, "KYC files: PDF, JPG, PNG or HEIC", "FILE_TYPE_NOT_ALLOWED", {"allowed": list(kyc.KYC_EXT)}
             )
+    return size, ext, kind
+
+
+@router.post("/uploads/init", status_code=201)
+async def upload_init(body: dict, request: Request, user: dict = Depends(get_current_user)):
+    size, ext, kind = check_init(body, user)
+    uid = uuid.uuid4().hex
     parts = (size + PART_SIZE - 1) // PART_SIZE
     doc = {
         "id": uid,
@@ -231,39 +258,10 @@ async def upload_part(
     return {"part": n, "size": size, "received_parts": sorted(int(k) for k in u["received"]) + [n]}
 
 
-@router.post("/uploads/{upload_id}/complete", status_code=201)
-async def upload_complete(upload_id: str, request: Request, user: dict = Depends(get_current_user)):
-    u = await db.uploads.find_one({"id": upload_id, "user_id": user["id"]}, {"_id": 0})
-    if not u or u["state"] != "uploading":
-        raise ApiError(404, "Upload not found or already completed", "NOT_FOUND")
-    missing = [i for i in range(1, u["parts"] + 1) if str(i) not in u["received"]]
-    if missing:
-        raise ApiError(409, f"{len(missing)} part(s) missing", "UPLOAD_INCOMPLETE", {"missing": missing[:50]})
-    first = await _part(upload_id, 1)
-    mime = _verify(first[:4096], u["filename"], None)
-    ext = os.path.splitext(u["filename"])[1].lower()
-    folder = "kyc" if u.get("kind") in kyc.KYC_KINDS else "photos" if mime in VARIANT_MIMES else "files"  # 3S ledger
-    key = f"{folder}/{upload_id[:2]}/{upload_id}{ext}"
-    spool = tempfile.TemporaryFile()  # request-scoped: final object PUT with exact length
-    try:
-        sha, size = await _assemble(upload_id, u["parts"], spool)  # R0: from the temp part store
-        if size != u["size"]:
-            raise ApiError(422, f"Assembled size {size} ≠ declared {u['size']}", "VALIDATION_ERROR")
-        if mime in VARIANT_MIMES:  # 3S REQ-470: photos kept at ≤ 2,560 px long side (original kept if already smaller)
-            spool, mime, size, sha, ext = await asyncio.to_thread(_fit_photo, spool, mime, size, sha, ext)
-            key = f"{folder}/{upload_id[:2]}/{upload_id}{ext}"
-        spool.seek(0)
-        same = await asyncio.to_thread(storage.find_by_hash, sha)  # 3S REQ-469: same content → stored once
-        if same:
-            key = same
-        else:
-            with _storage_errors("upload"):
-                await storage.put_stream(key, spool, mime, size, sha)
-    finally:
-        spool.close()
-    fid = str(uuid.uuid4())
+def file_doc(u: dict, fid: str, mime: str, size: int, sha: str, key: str, user: dict) -> dict:
+    """One files record shape for the server upload and the 3SB direct upload."""
     is_kyc = u.get("kind") in kyc.KYC_KINDS
-    doc = {
+    return {
         "id": fid,
         "company_id": u["company_id"],
         "entity_type": u["entity_type"],
@@ -289,6 +287,48 @@ async def upload_complete(upload_id: str, request: Request, user: dict = Depends
         "version": 1,
         "is_active": True,
     }
+
+
+@router.post("/uploads/{upload_id}/complete", status_code=201)
+async def upload_complete(upload_id: str, request: Request, user: dict = Depends(get_current_user)):
+    u = await db.uploads.find_one({"id": upload_id, "user_id": user["id"]}, {"_id": 0})
+    if not u or u["state"] != "uploading":
+        raise ApiError(404, "Upload not found or already completed", "NOT_FOUND")
+    missing = [i for i in range(1, u["parts"] + 1) if str(i) not in u["received"]]
+    if missing:
+        raise ApiError(409, f"{len(missing)} part(s) missing", "UPLOAD_INCOMPLETE", {"missing": missing[:50]})
+    first = await _part(upload_id, 1)
+    mime = _verify(first[:4096], u["filename"], None)
+    ext = os.path.splitext(u["filename"])[1].lower()
+    folder = "kyc" if u.get("kind") in kyc.KYC_KINDS else "photos" if mime in VARIANT_MIMES else "files"  # 3S ledger
+    key = f"{folder}/{upload_id[:2]}/{upload_id}{ext}"
+    spool = tempfile.TemporaryFile()  # request-scoped: final object PUT with exact length
+    try:
+        sha, size = await _assemble(upload_id, u["parts"], spool)  # R0: from the temp part store
+        if size != u["size"]:
+            raise ApiError(422, f"Assembled size {size} ≠ declared {u['size']}", "VALIDATION_ERROR")
+        if mime in VARIANT_MIMES:  # 3S REQ-470: photos kept at ≤ 2,560 px long side (original kept if already smaller)
+            spool, mime, size, sha, ext = await asyncio.to_thread(_fit_photo, spool, mime, size, sha, ext)
+            key = f"{folder}/{upload_id[:2]}/{upload_id}{ext}"
+        spool.seek(0)
+        if supa.active():  # 3SB: uploaded files live in Supabase (content-hash path); this is the server fallback path
+            bucket = supa.bucket_for(u.get("kind"), mime)
+            same = await supa.find_same(db, u["company_id"], bucket, sha)
+            key = supa.key(bucket, same or supa.object_path(u["company_id"], supa.kind_dir(u.get("kind"), mime), sha, ext))
+            if not same:
+                await storage.put_stream(key, spool, mime, size, sha)
+        else:
+            same = await asyncio.to_thread(storage.find_by_hash, sha)  # 3S REQ-469: same content → stored once
+            if same:
+                key = same
+            else:
+                with _storage_errors("upload"):
+                    await storage.put_stream(key, spool, mime, size, sha)
+    finally:
+        spool.close()
+    fid = str(uuid.uuid4())
+    is_kyc = u.get("kind") in kyc.KYC_KINDS
+    doc = file_doc(u, fid, mime, size, sha, key, user)
     await db.files.insert_one({**doc})
     if is_kyc:  # one live file per co-applicant + kind: a re-upload replaces (soft) the previous one
         await db.files.update_many(
@@ -311,7 +351,11 @@ async def upload_complete(upload_id: str, request: Request, user: dict = Depends
         after={"file_id": fid, "filename": u["filename"], "size": size, "sha256": sha, "kind": u["kind"]},
         ip=client_ip(request),
     )
-    if doc["is_image"]:
+    if key.startswith("sb:"):
+        from services import media
+
+        asyncio.create_task(media.after_confirm(fid))
+    elif doc["is_image"]:
         asyncio.create_task(variants_job([fid]))
     return present(doc, user)
 
@@ -470,7 +514,8 @@ async def file_url(file_id: str, request: Request, user: dict = Depends(get_curr
         f.get("kind") in kyc.KYC_KINDS
     ):  # signed links for KYC files are issued only to permitted users, every issue audited
         await kyc.gate(user, f, client_ip(request))
-    return {"url": signed_url(file_id), "expires_in_s": LINK_TTL_S}
+    ttl = KYC_TTL_S if f.get("kind") in kyc.KYC_KINDS else LINK_TTL_S
+    return {"url": signed_url(file_id, ttl), "expires_in_s": ttl}
 
 
 @router.get("/files/{file_id}/download")
@@ -481,6 +526,13 @@ async def download(file_id: str, exp: int | None = None, sig: str | None = None)
     if not f:
         raise ApiError(404, "File not found", "NOT_FOUND")
     safe = f["filename"].replace('"', "")
+    if str(f.get("storage_key") or "").startswith("sb:"):  # 3SB: straight from Supabase on a short-lived link
+        import supa
+        from fastapi.responses import RedirectResponse
+
+        ttl = KYC_TTL_S if f.get("kind") in kyc.KYC_KINDS else LINK_TTL_S
+        b, p = supa.split(f["storage_key"])
+        return RedirectResponse(await supa.sign_view(b, p, ttl, download=safe), 307, headers={"Cache-Control": "private, no-store"})
     return StreamingResponse(
         storage.iter_object(f["storage_key"]),
         media_type=f["content_type"],

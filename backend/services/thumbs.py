@@ -29,6 +29,9 @@ def make_thumb(data: bytes) -> bytes:
 
 def variant_key(key: str, size: str = "thumb") -> str:
     base = key.rsplit(".", 1)[0]
+    if key.startswith("sb:"):  # 3SB: a Supabase original keeps its variants beside it in kkt-media
+        _, path = key[3:].split("/", 1)
+        return f"sb:kkt-media/{path.rsplit('.', 1)[0]}.{size}.webp"
     return f"thumbs/{base}.webp" if size == "thumb" else f"{size}/{base}.webp"
 
 

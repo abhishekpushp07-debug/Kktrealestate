@@ -6,6 +6,7 @@ import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 import { DemoRefresh } from "./DemoRefresh";
 import { FileStorage } from "./FileStorage";
+import { SupabaseStorage } from "./SupabaseStorage";
 
 const human = (k) => {
   const t = String(k).replace(/_/g, " ").toLowerCase();
@@ -484,6 +485,7 @@ export function SystemHealthCard() {
           <Review3IR r={d.review_3ir} />
           <CompanyDetailsWarning testId="health-company-details-warning" />
           <FileStorage s={d.file_storage} />
+          <SupabaseStorage s={d.supabase_storage} />
           <MemberNumbers m={d.member_numbers} />
           <div className="mt-5 grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
             <OpsJobs d={d} jobs={jobs} />

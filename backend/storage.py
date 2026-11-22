@@ -80,7 +80,12 @@ def usage_bytes(fresh: bool = False) -> int:
     if fresh or time.monotonic() - at > 30:
         d = _db()
         got = list(
-            d.storage_ledger.aggregate([{"$match": {"real": True}}, {"$group": {"_id": None, "b": {"$sum": "$bytes"}}}])
+            d.storage_ledger.aggregate(
+                [
+                    {"$match": {"real": True, "provider": {"$ne": "supabase"}}},
+                    {"$group": {"_id": None, "b": {"$sum": "$bytes"}}},
+                ]
+            )
         )
         base = (d.settings.find_one({"key": "storage_before_3s"}) or {}).get("value") or {}
         val = (got[0]["b"] if got else 0) + int(base.get("bytes") or 0)
@@ -121,7 +126,13 @@ def _ledger(path: str, size: int, content_type: str, sha256: str | None):
 def find_by_hash(sha256: str) -> str | None:
     """3S REQ-469: an object with the same content already stored → its path (stored once, linked again)."""
     r = _db().storage_ledger.find_one(
-        {"sha256": sha256, "real": is_real(), "purpose": {"$in": ["upload", "kyc", "document", "photo"]}}, {"path": 1}
+        {
+            "sha256": sha256,
+            "real": is_real(),
+            "provider": {"$ne": "supabase"},
+            "purpose": {"$in": ["upload", "kyc", "document", "photo"]},
+        },
+        {"path": 1},
     )
     return r["path"] if r else None
 
@@ -218,11 +229,47 @@ def _get(path: str) -> tuple[bytes, str]:
     return resp.content, resp.headers.get("Content-Type", "application/octet-stream")
 
 
+# ---- 3SB: provider routing — uploaded pictures / documents → Supabase; backups, generated copies, parts → Emergent ----
+STAY = ("backups/", "uploads/", "docs/", "generated/", "exports/", "brochures/", "thumbs/", "medium/", "variants/")
+
+
+def provider_for(path: str) -> str:
+    import supa
+
+    if path.startswith(supa.PREFIX):
+        return "supabase"
+    p = path.split("/", 1)[1] if path.startswith(APP_NAME + "/") else path
+    return "supabase" if supa.active() and not p.startswith(STAY) else "emergent"
+
+
 async def put_object(path: str, data: bytes, content_type: str) -> dict:
-    return await asyncio.to_thread(_put, path, data, content_type)
+    if provider_for(path) == "emergent":
+        return await asyncio.to_thread(_put, path, data, content_type)
+    import supa
+    from db import db
+
+    if path.startswith(supa.PREFIX):
+        bucket, obj = supa.split(path)
+        sha = hashlib.sha256(data).hexdigest()
+    else:
+        kind = "kyc" if purpose_of(path) == "kyc" else None
+        bucket = supa.bucket_for(kind, content_type)
+        sha = hashlib.sha256(data).hexdigest()
+        ext = path.rsplit(".", 1)[-1] if "." in path.rsplit("/", 1)[-1] else "bin"
+        obj = await supa.find_same(db, supa.COMPANY.get(), bucket, sha)  # REQ-520: stored once, linked again
+        if obj:
+            return {"path": supa.key(bucket, obj), "size": len(data), "deduped": True}
+        obj = supa.object_path(supa.COMPANY.get(), supa.kind_dir(kind, content_type), sha, ext)
+    await supa.put(bucket, obj, data, content_type)
+    await supa.ledger(db, bucket, obj, len(data), content_type, sha, WHO.get())
+    return {"path": supa.key(bucket, obj), "size": len(data)}
 
 
 async def get_object(path: str) -> tuple[bytes, str]:
+    import supa
+
+    if path.startswith(supa.PREFIX):
+        return await supa.get(*supa.split(path))
     return await asyncio.to_thread(_get, path)
 
 
@@ -279,12 +326,25 @@ def _iter_stream(path: str, chunk: int = 1 << 20):
 
 
 async def put_stream(path: str, fileobj, content_type: str, size: int, sha256: str | None = None) -> dict:
-    """Upload from an open file object (chunked transfer, memory O(chunk))."""
+    """Upload from an open file object (chunked transfer, memory O(chunk)). An `sb:` key goes to Supabase."""
+    import supa
+
+    if path.startswith(supa.PREFIX):
+        from db import db
+
+        bucket, obj = supa.split(path)
+        await asyncio.to_thread(supa.put_file_sync, bucket, obj, fileobj, content_type, size)
+        await supa.ledger(db, bucket, obj, size, content_type, sha256, WHO.get())
+        return {"path": path, "size": size}
     return await asyncio.to_thread(_put_stream, path, fileobj, content_type, size, sha256)
 
 
 def iter_object(path: str, chunk: int = 1 << 20):
     """Sync generator of bytes for StreamingResponse (run in threadpool by Starlette)."""
+    import supa
+
+    if path.startswith(supa.PREFIX):
+        return supa.iter_sync(*supa.split(path), chunk)
     return _iter_stream(path, chunk)
 
 
@@ -303,4 +363,9 @@ def _delete(path: str) -> None:
 
 
 async def delete_object(path: str) -> None:
+    import supa
+
+    if path.startswith(supa.PREFIX):
+        b, p = supa.split(path)
+        return await supa.delete(b, [p])
     await asyncio.to_thread(_delete, path)

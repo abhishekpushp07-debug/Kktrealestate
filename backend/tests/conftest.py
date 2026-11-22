@@ -48,6 +48,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 from tools import fake_storage as _fake_storage  # noqa: E402
 
 _fake_storage.use_fake()
+from tools import fake_supabase as _fake_supabase  # noqa: E402
+
+_fake_supabase.use_fake()  # 3SB: every upload in the suite goes to the local fake Supabase (0 real writes)
 TEST_DB = os.environ.get("KKT_TEST_DB", "kkt_test")
 TEST_PORT = int(os.environ.get("KKT_TEST_PORT", "8021"))
 _server_proc = None
