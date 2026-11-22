@@ -69,3 +69,14 @@ Preview `test_database`, seeded by `tools/r0_tester_seed.py` (raw output in `see
 
 Gates: affected files 110 passed / 1 skipped in both standalone and replica set; bundle build 0, served 0.
 Tieout: 2 failed, both the same pre-existing timing case — a story lead's follow-up set for today 05:30 UTC (11:00 IST); after that time `/reports/sales-leads` counts it overdue (timestamp) while `/reports/v3/follow-ups` says Today (business day). Not R0 code; all money / R0 laws pass.
+
+## Fix round 2 — one follow-up definition (`7aaa533`)
+
+Root cause of the tie-out disagreement: v3 lead rows (and the v3 provider / result caches) are cached by data stamp for up to 600 s, so a follow-up's state was frozen at cache time. When 11:00 IST passed with no data change, v3 still said "Today" while sales-leads (live) said overdue. Date-only follow-ups were also counted overdue from 00:00 by the old string comparison.
+
+- `services/follow_up.py`: Overdue once the scheduled date-time has passed; Today if later today; Upcoming after today (IST business day); a date-only follow-up is due at the end of that business day. `due_by_today_query()` = Overdue + Today for Home.
+- Used by sales-leads, v3 Follow-ups + team pipeline (state re-derived on every read; both specs `live_clock`, so no result cache), Home (via `/leads?due_today`), and the lead page (lists + board carry `follow_up_state`; card/row colour from it).
+- Tie-out laws: v3 overdue / today / upcoming == raw leads through the helper; Home due == overdue + today (plus the existing v3 == sales-leads).
+- Test `tests/test_follow_up_one_definition.py`: helper rules (incl. date-only), and every surface agrees before and 35 min after the follow-up time (X-As-Of) on cached rows.
+
+Gates: affected files 254 passed / 2 skipped in both standalone and replica set; preview tieout **0 failed**; bundle build 0, served 0.

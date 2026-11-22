@@ -487,7 +487,9 @@ PASS report [source-performance] Walk-in leads / converted == existing Sales & l
 PASS report [source-performance] Broker leads / converted == existing Sales & leads report= raw= tools/tieout_reports.py
 PASS report [source-performance] Campaign leads / converted == existing Sales & leads report= raw= tools/tieout_reports.py
 PASS report [lead-register] leads == leads master (live)          report= raw= tools/tieout_reports.py
-FAIL report [follow-ups] overdue == existing Sales & leads follow-ups overdue (all dates) report= raw= tools/tieout_reports.py
+PASS report [follow-ups] overdue == existing Sales & leads follow-ups overdue (all dates) report= raw= tools/tieout_reports.py
+PASS report [follow-ups] R0 overdue / today / upcoming == raw leads (one definition) report= raw= tools/tieout_reports.py
+PASS report [follow-ups] R0 Home follow-ups due == overdue + today report= raw= tools/tieout_reports.py
 PASS report [visit-register] completed / no-show / cancelled (this FY) == existing Site visit conversion report= raw= tools/tieout_reports.py
 PASS report [visit-register] visits (this FY) == existing scheduled report= raw= tools/tieout_reports.py
 PASS report [visit-register] booked after visit (this FY) == existing converted report= raw= tools/tieout_reports.py
@@ -506,7 +508,7 @@ PASS report [collections] cheques in hand line == Bank-wise cheques in hand repo
 PASS report [bills-vs-collection] default bill raised == Customer status bills raised report= raw= tools/tieout_reports.py
 PASS report [bills-vs-collection] default view has no cancelled bookings report= raw= tools/tieout_reports.py
 PASS report [customer-status] Customer status bridge line == Bills vs Collection report= raw= tools/tieout_reports.py
-FAIL Phase I report tie-outs all PASS                             report=True raw=False 219 report ties
+PASS Phase I report tie-outs all PASS                             report=True raw=True 221 report ties
 PASS R0 receipt series gap-free (series with a gap)               report=0 raw=0 
 PASS R0 receipt series duplicates                                 report=0 raw=0 
 PASS R0 Σ taxable + CGST + SGST (+ advance) = amount, every invoice report=0 raw=0 
@@ -520,4 +522,4 @@ PASS 3J v2 law [ledger_total] holds on every new-model booking    report=0 raw=0
 PASS 3J v2 law [p5_bucket] holds on every new-model booking       report=0 raw=0 85 bookings
 PASS 3J v2 law [gst_line] holds on every new-model booking        report=0 raw=0 85 bookings
 PASS 3J law: Σ P5-mode receipts allocated to Account / GST lines = 0 report=0 raw=0 paise
-2 failed
+0 failed

@@ -491,7 +491,9 @@
 | report [source-performance] Broker leads / converted == existing Sales & leads | `` | `` | **PASS** | tools/tieout_reports.py |
 | report [source-performance] Campaign leads / converted == existing Sales & leads | `` | `` | **PASS** | tools/tieout_reports.py |
 | report [lead-register] leads == leads master (live) | `` | `` | **PASS** | tools/tieout_reports.py |
-| report [follow-ups] overdue == existing Sales & leads follow-ups overdue (all dates) | `` | `` | **FAIL** | tools/tieout_reports.py |
+| report [follow-ups] overdue == existing Sales & leads follow-ups overdue (all dates) | `` | `` | **PASS** | tools/tieout_reports.py |
+| report [follow-ups] R0 overdue / today / upcoming == raw leads (one definition) | `` | `` | **PASS** | tools/tieout_reports.py |
+| report [follow-ups] R0 Home follow-ups due == overdue + today | `` | `` | **PASS** | tools/tieout_reports.py |
 | report [visit-register] completed / no-show / cancelled (this FY) == existing Site visit conversion | `` | `` | **PASS** | tools/tieout_reports.py |
 | report [visit-register] visits (this FY) == existing scheduled | `` | `` | **PASS** | tools/tieout_reports.py |
 | report [visit-register] booked after visit (this FY) == existing converted | `` | `` | **PASS** | tools/tieout_reports.py |
@@ -510,7 +512,7 @@
 | report [bills-vs-collection] default bill raised == Customer status bills raised | `` | `` | **PASS** | tools/tieout_reports.py |
 | report [bills-vs-collection] default view has no cancelled bookings | `` | `` | **PASS** | tools/tieout_reports.py |
 | report [customer-status] Customer status bridge line == Bills vs Collection | `` | `` | **PASS** | tools/tieout_reports.py |
-| Phase I report tie-outs all PASS | `True` | `False` | **FAIL** | 219 report ties |
+| Phase I report tie-outs all PASS | `True` | `True` | **PASS** | 221 report ties |
 | R0 receipt series gap-free (series with a gap) | `0` | `0` | **PASS** |  |
 | R0 receipt series duplicates | `0` | `0` | **PASS** |  |
 | R0 Σ taxable + CGST + SGST (+ advance) = amount, every invoice | `0` | `0` | **PASS** |  |

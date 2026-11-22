@@ -1,0 +1,31 @@
+(trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "/root/.venv/lib/python3.11/site-packages/passlib/handlers/bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+index audit_logs.id skipped: An existing index has the same name as the requested index. When index names are not specified, they are auto generated 
+[startup] indexes ensured in 0.10s
+UoW mode: ordered-writes+compensation
+KKT backend serving after 0.11s (uow=ordered-writes+compensation); background startup tasks running
+Object storage initialized
+{"request_id": "37b530425c214771", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 3.3, "user_id": null}
+{"request_id": "b5f9244aee774451", "method": "POST", "path": "/api/auth/login", "status": 200, "duration_ms": 261.3, "user_id": null}
+{"request_id": "41ebc94e6d454bb5", "method": "POST", "path": "/api/admin/hard-purge", "status": 200, "duration_ms": 62.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+[startup] system_roles ok in 0.15s
+[startup] owner_bootstrap ok in 0.00s
+[startup] seed_phase7 ok in 0.00s
+{"request_id": "fbc4a7358a354f44", "method": "POST", "path": "/api/auth/login", "status": 200, "duration_ms": 209.6, "user_id": null}
+{"request_id": "1d8aeb2cf3314f6f", "method": "POST", "path": "/api/leads", "status": 201, "duration_ms": 36.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f11fad6e4a484958", "method": "POST", "path": "/api/leads/9df3c63c-1ad4-406c-87d6-416bb356a0ec/follow-ups", "status": 200, "duration_ms": 11.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4c4e3aa8ecf549c7", "method": "GET", "path": "/api/reports/v3/follow-ups", "status": 200, "duration_ms": 18.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ad3fc077b08145e1", "method": "GET", "path": "/api/reports/sales-leads", "status": 200, "duration_ms": 18.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "215b3963a0e84ebf", "method": "GET", "path": "/api/leads", "status": 200, "duration_ms": 6.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8ba539137d854103", "method": "GET", "path": "/api/leads", "status": 200, "duration_ms": 12.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1360795569314668", "method": "GET", "path": "/api/reports/v3/follow-ups", "status": 200, "duration_ms": 3.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "efacc7706ffd4600", "method": "GET", "path": "/api/reports/sales-leads", "status": 200, "duration_ms": 14.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b3596def42c44ad9", "method": "GET", "path": "/api/leads", "status": 200, "duration_ms": 4.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "531d142b3eab469a", "method": "GET", "path": "/api/leads", "status": 200, "duration_ms": 8.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+[phase7] integrity: ok=True bookings=82 counts={}
+[startup] integrity_report ok in 0.52s
+[startup] inventory_masters ok in 0.01s

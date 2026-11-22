@@ -1,4 +1,4 @@
-# Phase I reports — tie-out status · DB `test_database` · 2026-11-22T11:03:16+05:30
+# Phase I reports — tie-out status · DB `test_database` · 2026-11-22T11:19:52+05:30
 
 ## collections-v2 — DONE
 - **PASS** net Jama (receipt basis, all time) == Σ cleared receipts · report=`37403708200` raw=`37403708200`
@@ -312,8 +312,10 @@
 ## lead-register — DONE
 - **PASS** leads == leads master (live) · report=`127` raw=`127`
 
-## follow-ups — FAIL
-- **FAIL** overdue == existing Sales & leads follow-ups overdue (all dates) · report=`0` raw=`1`
+## follow-ups — DONE
+- **PASS** overdue == existing Sales & leads follow-ups overdue (all dates) · report=`1` raw=`1`
+- **PASS** R0 overdue / today / upcoming == raw leads (one definition) · report=`{'Overdue': 1, 'Today': 0, 'Upcoming': 0}` raw=`{'Overdue': 1, 'Today': 0, 'Upcoming': 0}`
+- **PASS** R0 Home follow-ups due == overdue + today · report=`1` raw=`1`
 
 ## visit-register — DONE
 - **PASS** completed / no-show / cancelled (this FY) == existing Site visit conversion · report=`(25, 1, 1)` raw=`(25, 1, 1)`
@@ -335,6 +337,6 @@
 
 ## team-pipeline — DONE
 - **PASS** Σ open == Lead ageing open leads · report=`35` raw=`35`
-- **PASS** Σ follow-ups overdue == Follow-ups overdue · report=`0` raw=`0`
+- **PASS** Σ follow-ups overdue == Follow-ups overdue · report=`1` raw=`1`
 
-**218/219 PASS**
+**221/221 PASS**

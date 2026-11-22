@@ -1,8 +1,10 @@
 bringing up nodes...
 bringing up nodes...
 
-.......................................................................s [ 64%]
-.......................................                                  [100%]
+........................................................................ [ 28%]
+........................................................................ [ 56%]
+........................................s.............................s. [ 84%]
+........................................                                 [100%]
 [3S] real File & media storage writes this suite: 0
 
 =============================== warnings summary ===============================
@@ -28,4 +30,4 @@ tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources
     warnings.warn(
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-110 passed, 1 skipped, 7 warnings in 40.62s
+254 passed, 2 skipped, 7 warnings in 114.89s (0:01:54)

@@ -1,7 +1,7 @@
-start 05:29:27
+start 05:43:41
 affected_sa exit 0
 affected_rs exit 0
-tieout exit 1
+tieout exit 0
 build exit 0
 served exit 0
-end 05:33:33
+end 05:50:07
