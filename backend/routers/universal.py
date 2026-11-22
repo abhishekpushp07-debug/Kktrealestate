@@ -155,6 +155,33 @@ async def report(key: str, sel: Sel, user: dict = Depends(require(PERM))):
     return out | {"ms": round((time.perf_counter() - t0) * 1000)}
 
 
+@router.get("/hub-figures")
+async def hub_figures(user: dict = Depends(require(PERM))):
+    """R1: each hub tile's figure comes from the same engine call as the KPI inside the report it opens."""
+    ds = await E.dataset(user, {})
+    b = V.build({}, ds, ["exec", "inventory", "money", "customers"])
+    S = b["sections"]
+    k = {x["key"]: x for x in S["exec"]["kpis"]}
+    dues = V.REPORTS["dues-list"]({}, ds)
+    ma = await report("method-analysis", Sel(), user)
+
+    def fig(v, label):
+        return {"paise": v, "label": label}
+
+    return {
+        "as_of": b["as_of"],
+        "finance": fig(k["received"]["value"], k["received"]["label"]),
+        "inventory": fig(S["inventory"]["unsold_value"], "Unsold stock at list price"),
+        "project": fig(k["total_deal_value"]["value"], k["total_deal_value"]["label"]),
+        "company": fig(k["total_due"]["value"], k["total_due"]["label"]),
+        "customer": fig(S["customers"]["lines"]["All"]["total_due"], k["total_due"]["label"]),
+        "company-summary": fig(S["money"]["total"], "Money from all sources"),
+        "tower-complete": fig(k["total_due"]["value"], k["total_due"]["label"]),
+        "dues-list": fig(dues["total"], k["total_due"]["label"]),
+        "method-analysis": fig(ma["total"], "Σ methods · this FY"),
+    }
+
+
 DISK_MIN = 1.5 * 1024**3  # a book build never takes /app below 1.5 GB free
 
 

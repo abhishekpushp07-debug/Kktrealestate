@@ -25,6 +25,8 @@ for i, pg in enumerate(doc, 1):
         bad.append((i, "negative amount"))
     if i > 1 and (not top.strip() or str(i) not in bottom):
         bad.append((i, "header/footer"))
+    if i > 1 and "Ties to ledger" not in t:  # every non-cover page carries the stamp
+        bad.append((i, "no ties stamp"))
     # V1: no Python objects, raw paise, null words or text past the right margin
     for pat, why in (
         (r"ParaFrag|frags|\{'", "python object"),

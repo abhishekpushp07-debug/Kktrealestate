@@ -50,7 +50,7 @@ function Tile({ t, head, nav }) {
   );
 }
 
-// R1-V: the nine Universal entry points as tiles — icon, title, one-line purpose, a figure the hub already has
+// R1-V: the nine Universal entry points as tiles — icon, title, one-line purpose and the report's headline figure
 const UNI_TILES = [
   [
     "finance",
@@ -130,6 +130,7 @@ const UNI_TILES = [
 export default function ReportsHubV3() {
   const nav = useNavigate();
   const { data, loading } = useFetch("/reports/v3");
+  const { data: figs } = useFetch(UNIVERSAL_READY ? "/universal/hub-figures" : null);
   const legacyKeys = useMemo(() => {
     const keys = new Set();
     for (const s of data?.segments || [])
@@ -139,9 +140,7 @@ export default function ReportsHubV3() {
   }, [data]);
   const heads = useHeadlines(legacyKeys);
   if (loading || !data) return <Skeleton className="h-96 w-full" />;
-  const all = data.segments.flatMap((s) => s.tiles);
-  const byKey = Object.fromEntries(all.map((t) => [t.key, t]));
-  const one = all.find((t) => t.key === data.one_click);
+  const one = data.segments.flatMap((s) => s.tiles).find((t) => t.key === data.one_click);
   return (
     <div className="space-y-9" data-testid="reports-hub">
       <header>
@@ -170,13 +169,9 @@ export default function ReportsHubV3() {
             <ArrowRight className="h-5 w-5" />
           </Link>
           <div className="u-hubgrid">
-            {UNI_TILES.map(([k, title, purpose, Icon, src, label]) => {
-              const t = byKey[src];
-              const fig = t
-                ? t.headline_paise != null
-                  ? inrShort(t.headline_paise / 100)
-                  : t.headline
-                : null;
+            {UNI_TILES.map(([k, title, purpose, Icon]) => {
+              const h = figs?.[k];
+              const fig = h ? inrShort(h.paise / 100) : null;
               return (
                 <Link
                   key={k}
@@ -189,7 +184,7 @@ export default function ReportsHubV3() {
                   <small>{purpose}</small>
                   {fig && (
                     <em className="tabular" data-testid={`hub-universal-fig-${k}`}>
-                      {fig} <span>{label || t.caption.split(" · ")[0]}</span>
+                      {fig} <span>{h.label.toLowerCase()}</span>
                     </em>
                   )}
                 </Link>

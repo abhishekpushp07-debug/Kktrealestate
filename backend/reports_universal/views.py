@@ -207,7 +207,7 @@ def build(user_f: dict, ds: dict, keys: list[str], prev: dict | None = None) -> 
         S["towers"] = {
             "rows": [_trow(x) for x in live],
             "collapsed": collapsed,
-            "total": _trow(t | {"tower": "All", "project": ""}),
+            "total": tower_total(live, t),
         }
     if "customers" in keys:
         S["customers"] = {"regular": [_crow(r) for r in rows if not r["family"]], "family": [_crow(r) for r in rows if r["family"]],
@@ -238,6 +238,23 @@ def _crow(r: dict) -> dict:
             "customer_type", "total_deal_value", "total_agreement_value", "total_p5", "bills_raised", "cash_received",
             "account_received", "total_due", "advance_total", "days_overdue", "last_payment", "next_due_date",
             "final_status", "cash_dues", "account_dues", *E.BANDS)}  # fmt: skip
+
+
+COUNT_COLS = ("flats", "units", "sold_regular", "sold_family", "hold", "remaining", "area_sqft")
+
+
+def tower_total(live: list[dict], t: dict) -> dict:
+    """R1 tie law: the Total row is Σ of the tower rows for every numeric column; progress is the flat-weighted mean."""
+    rows = [_trow(x) for x in live]
+    tot = _trow(t | {"tower": "All", "project": ""})
+    for k in (*COUNT_COLS, "total_deal_value", "bills_raised", "cash_received", "account_self", "home_loan", "received",
+              "total_due", "advance_total", "refunds_owed", "unsold_value"):  # fmt: skip
+        tot[k] = sum(r.get(k) or 0 for r in rows)
+    w = [(r["progress_pct"], r["flats"] or 0) for r in rows if r.get("progress_pct") is not None]
+    tot["progress_pct"] = (
+        round(sum(p * n for p, n in w) / sum(n for _, n in w), 1) if w and sum(n for _, n in w) else None
+    )
+    return tot
 
 
 def _trow(x: dict) -> dict:

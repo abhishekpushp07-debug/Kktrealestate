@@ -26,7 +26,7 @@ mongosh --port $P --quiet --eval 'db.adminCommand({shutdown:1})' >/dev/null 2>&1
 rm -rf $D
 disk
 for DB in test_database kkt_medium kkt_volume; do
-  timeout 900 python -m tools.r1_tieout --db $DB > $O/tieout_$DB.log 2>&1
+  timeout 900 R1_BASE=http://localhost python -m tools.r1_tieout --db $DB > $O/tieout_$DB.log 2>&1
   echo "tieout $DB exit $? · $(tail -1 $O/tieout_$DB.log | cut -c1-160)" >> $G
 done
 disk

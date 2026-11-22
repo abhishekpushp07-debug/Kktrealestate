@@ -151,15 +151,10 @@ async def dataset(user: dict, f: dict) -> dict:
     }
     pays = await db.payments.find(
         pq, {"_id": 0, "id": 1, "booking_id": 1, "amount_paise": 1, "payment_mode_code": 1, "payment_category": 1,
-             "payment_date": 1, "receipt_number": 1, "instrument": 1, "status": 1}).to_list(None)  # fmt: skip
+             "payment_date": 1, "receipt_number": 1, "instrument": 1, "status": 1, "created_at": 1}).to_list(None)  # fmt: skip
     if f.get("methods"):
         pays = [p for p in pays if METHOD.get(p["payment_mode_code"], "Other") in f["methods"]]
-    docs = {
-        d["payment_id"]: d["number"]
-        async for d in db.doc_numbers.find({"payment_id": {"$in": [p["id"] for p in pays]}})
-    }
-    for p in pays:
-        p["document"] = docs.get(p["id"])
+    await attach_documents(cid, pays)
     fq = {"company_id": cid, **({"project_id": {"$in": f["projects"]}} if f.get("projects") else {}),
           **({"block_id": {"$in": f["towers"]}} if f.get("towers") else {})}  # fmt: skip
     flats = await db.flats.find(fq, {"_id": 0, "id": 1, "flat_number": 1, "floor_id": 1, "floor": 1, "block_id": 1, "status": 1,
@@ -237,6 +232,24 @@ async def customer_detail(ds: dict) -> dict:
     return out
 
 
+BEFORE_SERIES = "— (before invoice series)"
+
+
+async def attach_documents(cid: str, pays: list[dict]) -> None:
+    """Invoice / P5 receipt number per receipt. Receipts posted before the company's series began never got one (and are
+    not retro-numbered — that would break the GST series): they read '— (before invoice series)'."""
+    docs, start = {}, None
+    async for d in db.doc_numbers.find(
+        {"company_id": cid}, {"_id": 0, "payment_id": 1, "number": 1, "allocated_at": 1}
+    ):
+        docs[d["payment_id"]] = d["number"]
+        start = min(start or d["allocated_at"], d["allocated_at"])
+    for p in pays:
+        p["document"] = docs.get(p["id"]) or (
+            BEFORE_SERIES if not start or (p.get("created_at") or "") < start else None
+        )
+
+
 def fy_period(f: dict) -> dict:
     """JRN-293: the method analysis defaults to the current FY (Apr 1 → as-of); an explicit period wins."""
     if f.get("receipt_from") or f.get("receipt_to"):
@@ -257,17 +270,13 @@ async def cancelled_pays(user: dict, f: dict, ds: dict) -> list[dict]:
         {"company_id": user["company_id"], "booking_id": {"$in": list(by)},
          **D.received_match(f.get("receipt_from"), f.get("receipt_to"))},
         {"_id": 0, "id": 1, "booking_id": 1, "amount_paise": 1, "payment_mode_code": 1, "payment_date": 1,
-         "receipt_number": 1, "instrument": 1}).to_list(None)  # fmt: skip
+         "receipt_number": 1, "instrument": 1, "created_at": 1}).to_list(None)  # fmt: skip
     if f.get("methods"):
         pays = [p for p in pays if METHOD.get(p["payment_mode_code"], "Other") in f["methods"]]
-    docs = {
-        d["payment_id"]: d["number"]
-        async for d in db.doc_numbers.find({"payment_id": {"$in": [p["id"] for p in pays]}})
-    }
+    await attach_documents(user["company_id"], pays)
     for p in pays:
         b = by[p["booking_id"]]
         blk = ds["blocks"].get(b.get("block_id")) or {}
-        p["document"] = docs.get(p["id"])
         p["_row"] = {"project": ds["projects"].get(blk.get("project_id")), "customer_name": b.get("customer_name"),
                      "flat": f"{blk.get('name') or ''} (cancelled {b['booking_number']})"}  # fmt: skip
     return pays

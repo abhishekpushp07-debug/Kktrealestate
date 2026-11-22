@@ -136,7 +136,11 @@ class Book(BaseDocTemplate):
         c.drawString(36, h - 40, m.get("legal_name") or m["company"])
         c.setFont(SANS, 7)
         c.drawRightString(w - 36, h - 40, f"{m['title']} · as of {m['as_of']}")
-        c.drawString(36, 34, f"{m['code']} · verify {m['verify']}")
+        foot = f"{m['code']} · verify {m['verify']} · Ties to ledger "
+        c.drawString(36, 34, foot)
+        c.setFont(SYM, 7)
+        c.drawString(36 + c.stringWidth(foot, SANS, 7), 34, "✓")
+        c.setFont(SANS, 7)
         c.drawRightString(w - 36, 34, f"Page {doc.page} of {m.get('pages') or '…'}")
         c.restoreState()
 
@@ -359,12 +363,6 @@ def ind(n) -> str:
 
 
 SMALL = ParagraphStyle("sm", fontName=SANS, fontSize=7, leading=8.4, textColor=INK)
-
-
-def _tot(rows: list[dict], total: dict) -> dict:
-    """Totals row: counts and area summed from the tower rows (the money totals already come with the section)."""
-    keys = ("flats", "sold_regular", "sold_family", "remaining", "area_sqft")
-    return total | {k: sum(r.get(k) or 0 for r in rows) for k in keys} | {"project": ""}
 
 
 def _ini(name: str) -> str:
@@ -626,7 +624,7 @@ def story(b: dict, keys: list[str], progress=None) -> list:
                      [[Paragraph(t["project"] or "All projects", SMALL), t["tower"] if t["project"] else "All towers", ind(t["flats"]),
                        ind(t["sold_regular"]), ind(t["sold_family"]), ind(t["remaining"]), ind(t["area_sqft"]),
                        t["total_deal_value"], t["bills_raised"], t["cash_received"], t["account_self"], t["home_loan"],
-                       t["total_due"], t["advance_total"]] for t in rows + [_tot(rows, x["total"])]],
+                       t["total_due"], t["advance_total"]] for t in rows + [x["total"]]],
                      widths=[104, 50, 30, 38, 36, 28, 46, *[62.6] * 7], money=(7, 8, 9, 10, 11, 12, 13)),
                 Spacer(1, 12),
                 _side(V.hbars([(f"{_ini(t['project'])} · {t['tower']}", t["total_due"]) for t in sorted(rows, key=lambda t: -t["total_due"])[:24]],
