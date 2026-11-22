@@ -449,9 +449,9 @@ def test_ledger_counts_each_stored_object_once():
     """Content-hash paths are put again on dedupe / migration retries: the usage ledger keeps one row per object."""
     import asyncio
 
-    from tools.supa_real_smoke import PNG
-
     from motor.motor_asyncio import AsyncIOMotorClient
+
+    from tools.supa_real_smoke import PNG
 
     path = f"preview/t/photo/{uuid.uuid4().hex}.png"
 

@@ -88,6 +88,35 @@ def _refuse_snapshot_mid_rebuild(src):
 _SNAP_LOCK: list = []
 
 
+def _back_to_emergent_originals():
+    """3SB: the preview's migrated records point at the REAL Supabase project, which the suite never touches (fake only).
+    On the test copy, every record goes back to its kept Emergent original, so tests read what they read before."""
+    from pymongo import MongoClient
+
+    d = MongoClient(os.environ["MONGO_URL"])[TEST_DB]
+    for c in d.list_collection_names():
+        d[c].update_many(
+            {"legacy_storage_key": {"$type": "string"}},
+            [{"$set": {"storage_key": "$legacy_storage_key"}}, {"$unset": "legacy_storage_key"}],
+        )
+        d[c].update_many(
+            {"legacy_cover_storage_key": {"$type": "string"}},
+            [{"$set": {"cover_storage_key": "$legacy_cover_storage_key"}}, {"$unset": "legacy_cover_storage_key"}],
+        )
+        for arr in ("photos", "attachments"):
+            for doc in d[c].find({f"{arr}.legacy_storage_key": {"$type": "string"}}, {"_id": 1, arr: 1}):
+                items = [
+                    {
+                        **{k: v for k, v in a.items() if k != "legacy_storage_key"},
+                        "storage_key": a["legacy_storage_key"],
+                    }
+                    if isinstance(a, dict) and a.get("legacy_storage_key")
+                    else a
+                    for a in doc[arr]
+                ]
+                d[c].update_one({"_id": doc["_id"]}, {"$set": {arr: items}})
+
+
 def _snapshot_preview_into_test_db():
     _raise_mongod_fd_limit()
     import fcntl
@@ -259,6 +288,7 @@ else:
         not os.environ.get("PYTEST_XDIST_WORKER") and os.environ.get("DB_NAME") != TEST_DB
     ):  # controller: snapshot + start once
         _snapshot_preview_into_test_db()
+        _back_to_emergent_originals()
         _story_logic_on_snapshot()
         _start_private_backend()
         _purge_scan_on_snapshot()
