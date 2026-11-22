@@ -3,13 +3,14 @@ Writes only `other_charges[].demand_history[].due_on` (and a part for a line tha
 
 import json
 import os
+import tempfile
 
 from db import db
 from services import clock
 from services.definitions import days_to_pay, due_on, outstanding
 from utils import now_iso, write_audit
 
-REPORT = "/app/memory/qa/migration_oc_parts.md"
+REPORT = os.path.join(tempfile.gettempdir(), "kkt_migration_oc_parts.md")  # D2: no runtime writes under /app
 
 
 async def _ledger_totals(ids: list[str]) -> dict:

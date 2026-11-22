@@ -6,6 +6,7 @@ import csv
 import hashlib
 import hmac
 import os
+import tempfile
 import time
 import uuid
 from datetime import datetime, timedelta, timezone
@@ -20,7 +21,7 @@ from services.p5_label import p5
 from utils import ApiError, csv_safe
 
 router = APIRouter(prefix="/exports", tags=["exports"])
-EXPORT_DIR = os.environ.get("EXPORT_DIR", "/app/exports")
+EXPORT_DIR = os.environ.get("EXPORT_DIR") or os.path.join(tempfile.gettempdir(), "kkt_exports")  # D2: outside the --reload tree
 EXPORT_SYNC_MAX = int(os.environ.get("EXPORT_SYNC_MAX", "10000"))
 MAX_INFLIGHT_PER_USER = 3
 RETENTION_DAYS = 7
