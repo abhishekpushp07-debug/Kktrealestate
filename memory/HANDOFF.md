@@ -327,3 +327,10 @@ archive/                  marketing site, Expo portal, deploy assets (zips)
 - Universal: builder (filters, 5 presets, 13 sections), 4 everyday reports, saved views, PDF/Excel books (cap 3 per company, reuse by selection + data stamp, 24 h TTL, low-disk guard 1.5 GB → DISK_LOW).
 - Evidence: tie-out 18 laws on preview/medium/volume; equivalence medium 0 diffs; ≤ 300 ms (volume max 289 ms); volume book 1,514 pp 8.1 s 244 MB; page scan 0 problems. Report: `memory/qa/phaseR1/report.md`.
 - Tester seed facts: admin@kkt.in / Kkt@12345 → Reports → Universal (first). Presets: Finance / Inventory / Whole-project / Whole-company / Customer book. Fixtures from iteration 25 (BK-2627-3261/3262, KKT/2627/51385, 70 B SGH Tower A photo) are left in place.
+
+
+## 3SB live (22 Nov 2026) — Supabase project rkipwgdbrcttfvdwsdtw (shared by preview and live, split by folder)
+- Real smoke passed (gate `settings.supabase_smoke`). The 3 buckets are private. Migration: 53 copied and sha256-verified, 0 missing, 0 failed; Emergent originals kept (`legacy_*storage_key`). Census: `kkt-media/preview` 27 objects 11.08 MB, `prod/` empty.
+- Real-project fixes: missing object = 400/422 NoSuchKey; signed TUS = `/upload/resumable/sign`; no signing of missing objects; ledger one row per object; staff photo link = 307 to a cached signed URL.
+- Test copy of preview: migrated records point back to their Emergent originals (`conftest._back_to_emergent_originals`). Suite: 0 real writes (census and ledger unchanged).
+- Report: `memory/qa/phase3sb/live.md`. Tools: `tools/supa_real_smoke.py`, `tools/supa_census.py`, `memory/qa/phase3sb/live_upload.py`.
