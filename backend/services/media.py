@@ -458,13 +458,28 @@ async def smoke_gate() -> str | None:
     return "waiting for the real smoke (python -m tools.supa_real_smoke)"
 
 
+async def _fresh_project_smoke() -> bool:
+    """SEC-004: production gets its own (fresh) project, where nobody can run the CLI — the deployed leader runs the
+    same ≤ 1 KB smoke itself for this URL before anything routes or migrates. Never under the test/QA guard."""
+    import os
+    from types import SimpleNamespace
+
+    if os.environ.get("KKT_STORAGE_GUARD") == "1":
+        return False
+    from tools import supa_real_smoke
+
+    log.info("[3SB] no smoke recorded for this project URL — running it now")
+    return await supa_real_smoke.main(SimpleNamespace(switch_on=False))
+
+
 async def switch_on() -> dict:
     """Keys present (start-up or by hand): create / verify the private buckets; only then do new uploads route to
     Supabase; then start (or resume) the one-time migration in the background unless it already finished clean."""
     if not supa.active():
         return {"switched_on": False, "why": "keys not set"}
     if why := await smoke_gate():
-        return {"switched_on": False, "why": why}
+        if not await _fresh_project_smoke():
+            return {"switched_on": False, "why": why}
     buckets = await supa.ensure_buckets()
     if not supa.routing_on():
         return {"switched_on": False, "why": "bucket check failed", "buckets": buckets}
