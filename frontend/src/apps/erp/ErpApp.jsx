@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import api from "@/lib/api";
+import { UNIVERSAL_READY } from "@/lib/flags";
 import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import AppShellLoading, { PageSkeleton } from "@/components/layout/AppShellLoading";
@@ -43,6 +44,7 @@ const Notices = lazy(() => import("@/pages/cms/Notices"));
 const Reports = lazy(() => import("@/pages/Reports"));
 const ReportsHubV3 = lazy(() => import("@/pages/ReportsV3"));
 const ReportV3 = lazy(() => import("@/pages/ReportV3"));
+const Universal = lazy(() => import("@/pages/Universal"));
 const Exports = lazy(() => import("@/pages/Exports"));
 const Customers = lazy(() => import("@/pages/v2/Customers"));
 const CustomerDetail = lazy(() => import("@/pages/v2/Customer360"));
@@ -127,6 +129,7 @@ const R = [
   ["roznamcha", "finance.roznamcha.view", Roznamcha],
   ["reports/exports", "reports.*", Exports],
   ["reports", "reports.*|masters.flat.view", ReportsHubV3],
+  ...(UNIVERSAL_READY ? [["reports/universal", "reports.*", Universal]] : []),
   ["reports/v3/:key", "reports.*|masters.flat.view", ReportV3],
   ["reports/:key", "reports.*", Reports],
   ["service-requests", "service.ticket.view", ServiceRequests],

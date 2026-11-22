@@ -1,0 +1,221 @@
+"""R1 Universal reports: builder sections on screen, the four everyday reports, PDF book / Excel jobs, saved views."""
+
+import asyncio
+import hashlib
+import json
+import time
+import uuid
+from datetime import UTC, datetime
+
+from fastapi import APIRouter, Depends, Request
+from fastapi.responses import Response
+from pydantic import BaseModel, Field
+
+from db import db
+from deps import require
+from reports_universal import book as BK
+from reports_universal import engine as E
+from reports_universal import views as V
+from reports_v3.registry import REGISTRY
+from utils import ApiError, client_ip, now_iso, write_audit
+
+router = APIRouter(prefix="/universal", tags=["universal"])
+PERM = REGISTRY["customer-status"]["permission"]
+BOOT = uuid.uuid4().hex  # a job "running" under another boot was cut by a restart → "Build stopped — try again"
+MAX_BUILDS, CHUNK = 3, 4 * 1024 * 1024
+_ix = False
+
+
+class Sel(BaseModel):
+    filters: dict = Field(default_factory=dict)
+    sections: list[str] = Field(default_factory=list)
+    preset: str | None = None
+    format: str = "pdf"
+
+
+class ViewIn(BaseModel):
+    name: str = Field(min_length=1, max_length=80)
+    filters: dict = Field(default_factory=dict)
+    sections: list[str] = Field(default_factory=list)
+
+
+def _keys(sel: Sel) -> list[str]:
+    ks = E.PRESETS[sel.preset][1] if sel.preset in E.PRESETS else sel.sections
+    return [k for k, _ in E.SECTIONS if k in ks] or [k for k, _ in E.SECTIONS]
+
+
+async def _indexes():
+    global _ix
+    if not _ix:
+        await db.report_books.create_index("created_at_dt", expireAfterSeconds=24 * 3600)
+        await db.report_book_chunks.create_index("created_at_dt", expireAfterSeconds=24 * 3600)
+        await db.report_book_chunks.create_index([("book_id", 1), ("n", 1)])
+        _ix = True
+
+
+@router.get("/meta")
+async def meta(user: dict = Depends(require(PERM))):
+    cid = user["company_id"]
+    pick = {"_id": 0, "id": 1, "name": 1}
+    return {
+        "sections": [{"key": k, "label": l} for k, l in E.SECTIONS],
+        "presets": {k: {"title": t, "sections": s} for k, (t, s) in E.PRESETS.items()},
+        "reports": [{"key": k, "title": f.__name__.replace("_", " ").capitalize()} for k, f in V.REPORTS.items()],
+        "not_offered": E.NOT_OFFERED,
+        "options": {
+            "projects": await db.projects.find({"company_id": cid}, pick).to_list(None),
+            "towers": await db.blocks.find({"company_id": cid}, pick | {"project_id": 1}).to_list(None),
+            "sales": await db.users.find(
+                {"company_id": cid, "is_active": True}, {"_id": 0, "id": 1, "name": 1}
+            ).to_list(None),
+            "plans": await db.payment_plans.find({"company_id": cid}, pick).to_list(None),
+            "methods": sorted(set(E.METHOD.values())),
+            "customer_type": ["Regular", "Family"],
+        },
+    }
+
+
+@router.post("/run")
+async def run(sel: Sel, user: dict = Depends(require(PERM))):
+    t0 = time.perf_counter()
+    keys = _keys(sel)
+    out = V.build(sel.filters, await E.dataset(user, sel.filters), keys)
+    n = len(out["sections"].get("customers", {}).get("regular", [])) + len(
+        out["sections"].get("customers", {}).get("family", [])
+    )
+    out["estimate"] = {"pages": 3 + 2 * len(keys) + n, "seconds": max(2, round(n / 40))}
+    out["ms"] = round((time.perf_counter() - t0) * 1000)
+    return out
+
+
+@router.post("/reports/{key}")
+async def report(key: str, sel: Sel, user: dict = Depends(require(PERM))):
+    if key not in V.REPORTS:
+        raise ApiError(404, "Report not found", "NOT_FOUND")
+    t0 = time.perf_counter()
+    out = V.REPORTS[key](sel.filters, await E.dataset(user, sel.filters))
+    return out | {"ms": round((time.perf_counter() - t0) * 1000)}
+
+
+@router.post("/books", status_code=202)
+async def start_book(sel: Sel, request: Request, user: dict = Depends(require(PERM))):
+    await _indexes()
+    cid, keys = user["company_id"], _keys(sel)
+    if sel.format not in ("pdf", "xlsx"):
+        raise ApiError(422, "Format must be pdf or xlsx", "VALIDATION_ERROR")
+    stamp = await E._stamp(cid)
+    key = hashlib.sha256(json.dumps([sel.filters, keys, sel.format, stamp], sort_keys=True).encode()).hexdigest()
+    if hit := await db.report_books.find_one({"company_id": cid, "key": key, "status": "done"}, {"_id": 0}):
+        return hit  # same selection + same data → same bytes, no rebuild
+    running = await db.report_books.count_documents({"company_id": cid, "status": "running", "boot": BOOT})
+    if running >= MAX_BUILDS:
+        raise ApiError(429, "Three books are already building — try again in a minute", "BOOKS_BUSY")
+    title = E.PRESETS[sel.preset][0] if sel.preset in E.PRESETS else "Universal report"
+    job = {"id": str(uuid.uuid4()), "company_id": cid, "key": key, "status": "running", "progress": 0, "boot": BOOT,
+           "title": title, "format": sel.format, "sections": keys, "filters": sel.filters, "stamp": stamp,
+           "created_at": now_iso(), "created_at_dt": datetime.now(UTC), "by": user["id"]}  # fmt: skip
+    await db.report_books.insert_one(dict(job))
+    job.pop("created_at_dt")
+    # a build is a read: no audit row (an audit write would move the data stamp and defeat "same data → same bytes")
+    asyncio.create_task(
+        _build(job, user, sel, keys, request.headers.get("origin") or str(request.base_url).rstrip("/"))
+    )
+    return job
+
+
+async def _build(job, user, sel, keys, base_url):
+    jid = job["id"]
+    loop = asyncio.get_running_loop()
+    try:
+        t0 = time.perf_counter()
+        ds = await E.dataset(user, sel.filters)
+        b = V.build(sel.filters, ds, keys)
+        co = await db.companies.find_one({"id": user["company_id"]}, {"_id": 0, "name": 1}) or {}
+        meta = {"title": job["title"], "company": co.get("name", ""), "scope": b["scope"], "as_of": b["as_of"],
+                "code": f"R1-{(sel.preset or 'UNI').upper()[:4]}", "verify": BK.verify_code(sel.filters, ds["stamp"])}  # fmt: skip
+
+        def prog(i, n):
+            loop.call_soon_threadsafe(
+                asyncio.ensure_future,
+                db.report_books.update_one(
+                    {"id": jid}, {"$set": {"progress": min(95, 20 + round(70 * i / max(n, 1)))}}
+                ),
+            )
+
+        data = (
+            await asyncio.to_thread(BK.pdf, b, keys, meta, prog)
+            if sel.format == "pdf"
+            else await asyncio.to_thread(BK.xlsx, b, base_url)
+        )
+        for n, i in enumerate(range(0, len(data), CHUNK)):
+            await db.report_book_chunks.insert_one(
+                {"book_id": jid, "n": n, "data": data[i : i + CHUNK], "created_at_dt": datetime.now(UTC)}
+            )
+        await db.report_books.update_one({"id": jid}, {"$set": {"status": "done", "progress": 100, "bytes": len(data), "pages": meta.get("pages"),
+                                                                "seconds": round(time.perf_counter() - t0, 1)}})  # fmt: skip
+    except Exception as e:  # noqa: BLE001 — any failure ends as "stopped", never a partial file
+        await db.report_book_chunks.delete_many({"book_id": jid})
+        await db.report_books.update_one({"id": jid}, {"$set": {"status": "stopped", "error": str(e)[:200]}})
+
+
+@router.get("/books/{book_id}")
+async def book_status(book_id: str, user: dict = Depends(require(PERM))):
+    j = await db.report_books.find_one(
+        {"id": book_id, "company_id": user["company_id"]}, {"_id": 0, "created_at_dt": 0}
+    )
+    if not j:
+        raise ApiError(404, "Book not found", "NOT_FOUND")
+    if j["status"] == "running" and j.get("boot") != BOOT:
+        await db.report_books.update_one({"id": book_id}, {"$set": {"status": "stopped"}})
+        await db.report_book_chunks.delete_many({"book_id": book_id})
+        j["status"] = "stopped"
+    if j["status"] == "stopped":
+        j["message"] = "Build stopped — try again"
+    return j
+
+
+@router.get("/books/{book_id}/file")
+async def book_file(book_id: str, user: dict = Depends(require(PERM))):
+    j = await book_status(book_id, user)
+    if j["status"] != "done":
+        raise ApiError(409, "The book is not ready", "NOT_READY")
+    data = b"".join([c["data"] async for c in db.report_book_chunks.find({"book_id": book_id}).sort("n", 1)])
+    ext, mt = (
+        ("pdf", "application/pdf")
+        if j["format"] == "pdf"
+        else ("xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+    )
+    name = f"{j['title'].replace(' ', '-')}-{j['created_at'][:10]}.{ext}"
+    return Response(data, media_type=mt, headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+
+@router.get("/views")
+async def views(user: dict = Depends(require(PERM))):
+    return {
+        "items": await db.report_views.find({"company_id": user["company_id"], "user_id": user["id"]}, {"_id": 0})
+        .sort("name", 1)
+        .to_list(200)
+    }
+
+
+@router.post("/views", status_code=201)
+async def save_view(body: ViewIn, request: Request, user: dict = Depends(require(PERM))):
+    v = {
+        "id": str(uuid.uuid4()),
+        "company_id": user["company_id"],
+        "user_id": user["id"],
+        **body.model_dump(),
+        "created_at": now_iso(),
+    }
+    await db.report_views.insert_one(dict(v))
+    await write_audit(user, "universal.view.save", "report_view", v["id"], {"name": body.name}, client_ip(request))
+    return v
+
+
+@router.delete("/views/{view_id}")
+async def delete_view(view_id: str, request: Request, user: dict = Depends(require(PERM))):
+    r = await db.report_views.delete_one({"id": view_id, "company_id": user["company_id"], "user_id": user["id"]})
+    if not r.deleted_count:
+        raise ApiError(404, "View not found", "NOT_FOUND")
+    await write_audit(user, "universal.view.delete", "report_view", view_id, {}, client_ip(request))
+    return {"ok": True}

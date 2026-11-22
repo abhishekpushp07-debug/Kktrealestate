@@ -865,6 +865,7 @@ from routers import access as _access
 from routers import demand_register as _demand_register
 from routers import docgen as _docgen
 from routers import elite_docs as _elite_docs
+from routers import universal as _universal
 from routers import exports as _exports
 from routers import family as _family
 from routers import files as _files
@@ -957,6 +958,7 @@ for r in (
     _family.router,
     _project_loans.router,
     _elite_docs.router,
+    _universal.router,
 ):
     api_router.include_router(r)
 

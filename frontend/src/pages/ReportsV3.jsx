@@ -5,6 +5,7 @@ import { useFetch } from "@/hooks/useList";
 import { fmtDate, inrShort } from "@/lib/format";
 import { Skeleton } from "@/components/v2";
 import { useHeadlines } from "@/pages/Reports";
+import { UNIVERSAL_READY } from "@/lib/flags";
 
 function Tile({ t, head, nav }) {
   const to = t.live ? `/reports/v3/${t.key}` : t.legacy ? `/reports/${t.legacy}` : null;
@@ -60,6 +61,42 @@ export default function ReportsHubV3() {
           {data.count} reports · as of {fmtDate(data.as_of)} · India time
         </p>
       </header>
+      {UNIVERSAL_READY && (
+        <section className="r3-universal" data-testid="hub-universal">
+          <p className="e-grpcap">
+            Universal <span>first</span>
+          </p>
+          <div className="flex flex-wrap gap-2">
+            <Link
+              to="/reports/universal"
+              className="r3-oneclick"
+              data-testid="hub-universal-builder"
+            >
+              <Sparkles className="h-5 w-5" />
+              <span className="flex-1 text-left">
+                <b>Universal report builder</b>
+                <small>Every figure, every tower, one book — PDF or Excel</small>
+              </span>
+              <ArrowRight className="h-5 w-5" />
+            </Link>
+            {[
+              ["company-summary", "Company summary"],
+              ["tower-complete", "Tower complete"],
+              ["dues-list", "Payment dues list"],
+              ["method-analysis", "Payment method analysis"],
+            ].map(([k, t]) => (
+              <Link
+                key={k}
+                to={`/reports/universal?report=${k}`}
+                className="r3-chip"
+                data-testid={`hub-universal-${k}`}
+              >
+                {t}
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
       {one && (
         <button
           type="button"

@@ -1,0 +1,253 @@
+"""Phase R1 Universal report engine. Every figure is read from the existing report rows (reports_v3 customer-status
+booking rows, three totals, R0 Family helper, cleared receipts, project loans) — no parallel money maths."""
+
+from collections import defaultdict
+from datetime import date
+
+from db import db
+from reports_v3 import three
+from reports_v3.customers import customer_status
+from reports_v3.registry import REGISTRY
+from services import clock
+from services import definitions as D
+from services.family import family_ids
+
+METHOD = {"CASH": "P5 mode", "NEFT_RTGS": "Bank transfer", "UPI": "UPI", "CHEQUE": "Cheque", "DD": "Other",
+          "LOAN_DISBURSEMENT": "Home loan"}  # fmt: skip
+BANDS = ["b_0_30", "b_31_60", "b_61_90", "b_90_plus"]
+BAND_LABEL = {"b_0_30": "0–30 days", "b_31_60": "31–60 days", "b_61_90": "61–90 days", "b_90_plus": "90+ days"}
+SECTIONS = [
+    ("cover", "Cover"), ("contents", "Contents"), ("exec", "Executive summary"), ("money", "Money from all sources"),
+    ("loan", "Bank project loan"), ("inventory", "Inventory"), ("collections", "Collections"),
+    ("dues", "Dues & ageing"), ("advances", "Advances & refunds owed"), ("towers", "Project & tower pages"),
+    ("customers", "Customer pages"), ("checks", "Data quality & checks"), ("definitions", "Definitions"),
+]  # fmt: skip
+NOT_OFFERED = ["GST", "Home loans by bank", "Sales", "Leads & pipeline", "Registration & possession"]
+PRESETS = {
+    "finance": ("Finance book", ["cover", "contents", "exec", "money", "loan", "collections", "dues", "advances", "definitions"]),
+    "inventory": ("Inventory book", ["cover", "contents", "exec", "inventory", "towers", "definitions"]),
+    "project": ("Whole-project book", [k for k, _ in SECTIONS]),
+    "company": ("Whole-company book", [k for k, _ in SECTIONS if k != "customers"]),
+    "customer": ("Customer book", ["cover", "contents", "customers"]),
+}  # fmt: skip
+DEFINITIONS = [
+    ("Total deal value", "Total agreement value + Total P5 mode."),
+    ("Total agreement value", "Account part of the deal plus its GST."),
+    ("Total P5 mode", "The P5 part of the deal (no GST)."),
+    ("Bills raised", "What has been billed so far by plan and construction stage."),
+    ("Received", "Cleared receipts: P5 mode · Account (self) · Home-loan disbursement."),
+    ("Balance due", "Bills raised − received, never below 0."),
+    ("Advance", "Received beyond bills raised; never shown as a negative due."),
+    ("Refunds owed", "Refund payable on cancelled bookings, not yet refunded."),
+    ("Money from all sources", "Customer receipts + family + bank project-loan disbursements."),
+    ("Regular / Family", "Family = customers in the Family list (R0); every summary shows Regular / Family / All."),
+]
+
+
+async def _stamp(cid: str) -> str:
+    from routers.reports_v3 import _data_stamp
+
+    return await _data_stamp(REGISTRY["customer-status"], cid)
+
+
+def _in(v, sel):
+    return not sel or v in sel
+
+
+async def dataset(user: dict, f: dict) -> dict:
+    cid = user["company_id"]
+    as_of = date.fromisoformat(f["as_of"]) if f.get("as_of") else clock.today()
+    stamp = await _stamp(cid)
+    rows = [dict(r) for r in await customer_status(user, {"as_of": as_of, "stamp": stamp})]
+    await three.enrich(rows)
+    fam = await family_ids(cid)
+    out = []
+    for r in rows:
+        r["family"] = r.get("customer_id") in fam
+        r["customer_type"] = "Family" if r["family"] else "Regular"
+        if not r.get("live") and not f.get("include_cancelled"):
+            continue
+        if not (_in(r.get("project_id"), f.get("projects")) and _in(r.get("tower_id"), f.get("towers"))
+                and _in(r["customer_type"], f.get("customer_type")) and _in(r.get("sales_id"), f.get("sales"))
+                and _in(r.get("plan_id"), f.get("plans")) and _in(r.get("customer_id"), f.get("customers"))):  # fmt: skip
+            continue
+        if f.get("due_above") and r["total_due"] < round(float(f["due_above"]) * 100):
+            continue
+        if f.get("overdue_days") and (r.get("days_overdue") or 0) <= int(f["overdue_days"]):
+            continue
+        out.append(r)
+    bids = [r["booking_id"] for r in out]
+    pq = {
+        "company_id": cid,
+        "booking_id": {"$in": bids},
+        **D.received_match(f.get("receipt_from"), f.get("receipt_to")),
+    }
+    pays = await db.payments.find(
+        pq, {"_id": 0, "id": 1, "booking_id": 1, "amount_paise": 1, "payment_mode_code": 1, "payment_category": 1,
+             "payment_date": 1, "receipt_number": 1, "instrument": 1, "status": 1}).to_list(None)  # fmt: skip
+    if f.get("methods"):
+        pays = [p for p in pays if METHOD.get(p["payment_mode_code"], "Other") in f["methods"]]
+    docs = {
+        d["payment_id"]: d["number"]
+        async for d in db.doc_numbers.find({"payment_id": {"$in": [p["id"] for p in pays]}})
+    }
+    for p in pays:
+        p["document"] = docs.get(p["id"])
+    fq = {"company_id": cid, **({"project_id": {"$in": f["projects"]}} if f.get("projects") else {}),
+          **({"block_id": {"$in": f["towers"]}} if f.get("towers") else {})}  # fmt: skip
+    flats = await db.flats.find(fq, {"_id": 0, "id": 1, "flat_number": 1, "floor_id": 1, "block_id": 1, "status": 1,
+                                     "flat_type_code": 1, "saleable_sqft": 1, "price_paise": 1}).to_list(None)  # fmt: skip
+    blocks = {
+        b["id"]: b async for b in db.blocks.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "project_id": 1})
+    }
+    projects = {p["id"]: p["name"] async for p in db.projects.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1})}
+    loans = await db.project_loans.find({"company_id": cid}, {"_id": 0}).to_list(None)
+    disb = await db.loan_disbursements.find({"company_id": cid}, {"_id": 0}).sort("date", 1).to_list(None)
+    canc = [b async for b in db.bookings.find({"company_id": cid, "status": "Cancelled", "id": {"$nin": bids}},
+            {"_id": 0, "id": 1, "booking_number": 1, "customer_name": 1, "block_id": 1, "cancellation": 1, "refund": 1})]  # fmt: skip
+    refunds = {
+        r["booking_id"]: r async for r in db.refunds.find({"booking_id": {"$in": [b["id"] for b in canc]}}, {"_id": 0})
+    }
+    for b in canc:
+        b["refund"] = refunds.get(b["id"]) or {}
+    return {"rows": out, "pays": pays, "flats": flats, "blocks": blocks, "projects": projects, "loans": loans,
+            "disb": disb, "cancelled": canc, "family": fam, "as_of": as_of.isoformat(), "stamp": stamp}  # fmt: skip
+
+
+SUM_KEYS = ["total_deal_value", "total_agreement_value", "total_p5", "bills_raised", "cash_received",
+            "account_received", "total_due", "advance_total", "overdue_amount", *BANDS]  # fmt: skip
+
+
+def totals(rows: list[dict], pays_by_booking: dict | None = None) -> dict:
+    t = {k: sum(r.get(k) or 0 for r in rows) for k in SUM_KEYS}
+    hl = sum((pays_by_booking or {}).get(r["booking_id"], 0) for r in rows)
+    t |= {"units": len(rows), "home_loan": hl, "account_self": t["account_received"] - hl,
+          "received": t["cash_received"] + t["account_received"], "area_sqft": 0}  # fmt: skip
+    return t
+
+
+def three_lines(rows, hl):
+    reg = [r for r in rows if not r["family"]]
+    fam = [r for r in rows if r["family"]]
+    return {"Regular": totals(reg, hl), "Family": totals(fam, hl), "All": totals(rows, hl)}
+
+
+def _hl(ds):
+    m = defaultdict(int)
+    for p in ds["pays"]:
+        if p["payment_mode_code"] == "LOAN_DISBURSEMENT":
+            m[p["booking_id"]] += p["amount_paise"]
+    return m
+
+
+def refunds_owed(ds) -> list[dict]:
+    out = []
+    for b in ds["cancelled"]:
+        c, rf = b.get("cancellation") or {}, b.get("refund") or {}
+        owed = (c.get("refund_paise") or 0) - (rf.get("amount_paise") or 0 if rf.get("status") == "Paid" else 0)
+        if owed > 0:
+            out.append({"booking_number": b["booking_number"], "customer_name": b.get("customer_name"), "owed": owed,
+                        "booking_id": b["id"]})  # fmt: skip
+    return out
+
+
+def by_tower(ds) -> list[dict]:
+    hl, g = _hl(ds), defaultdict(list)
+    for r in ds["rows"]:
+        g[r["tower_id"]].append(r)
+    fl = defaultdict(list)
+    for x in ds["flats"]:
+        fl[x["block_id"]].append(x)
+    out = []
+    for bid in sorted(
+        set(g) | set(fl),
+        key=lambda b: (ds["blocks"].get(b, {}).get("project_id") or "", ds["blocks"].get(b, {}).get("name") or ""),
+    ):
+        rows, flats = g.get(bid, []), fl.get(bid, [])
+        t = totals(rows, hl)
+        booked = {r["flat_id"] for r in rows}
+        blk = ds["blocks"].get(bid, {})
+        t |= {"tower_id": bid, "tower": blk.get("name", "—"), "project_id": blk.get("project_id"),
+              "project": ds["projects"].get(blk.get("project_id"), "—"), "flats": len(flats),
+              "sold_regular": sum(1 for r in rows if not r["family"]), "sold_family": sum(1 for r in rows if r["family"]),
+              "hold": sum(1 for x in flats if x["status"] == "Hold"),
+              "remaining": sum(1 for x in flats if x["status"] == "Available" and x["id"] not in booked),
+              "area_sqft": round(sum(x.get("saleable_sqft") or 0 for x in flats if x["id"] in booked)),
+              "unsold_value": sum(x.get("price_paise") or 0 for x in flats if x["status"] == "Available")}  # fmt: skip
+        out.append(t)
+    return out
+
+
+def collapse(towers: list[dict]) -> tuple[list[dict], str | None]:
+    """REQ-500: towers with nothing booked collapse into one line."""
+    live = [t for t in towers if t["units"]]
+    empty = [t for t in towers if not t["units"]]
+    if not empty:
+        return live, None
+    names = ", ".join(t["tower"] for t in empty)
+    return live, f"{names}: {sum(t['flats'] for t in empty):,} flats, none booked"
+
+
+def by_month(pays) -> list[dict]:
+    m = defaultdict(lambda: {"P5 mode": 0, "Account": 0, "Home loan": 0})
+    for p in pays:
+        k = (p.get("payment_date") or "")[:7]
+        lane = (
+            "Home loan"
+            if p["payment_mode_code"] == "LOAN_DISBURSEMENT"
+            else "P5 mode"
+            if p.get("payment_category") == "Cash"
+            else "Account"
+        )
+        m[k][lane] += p["amount_paise"]
+    return [{"month": k, **v} for k, v in sorted(m.items())]
+
+
+def by_method(pays) -> list[dict]:
+    m = defaultdict(lambda: [0, 0])
+    for p in pays:
+        k = METHOD.get(p["payment_mode_code"], "Other")
+        m[k][0] += 1
+        m[k][1] += p["amount_paise"]
+    return [{"method": k, "count": c, "amount": a} for k, (c, a) in sorted(m.items(), key=lambda x: -x[1][1])]
+
+
+def mon(ym: str) -> str:
+    return date.fromisoformat(ym + "-01").strftime("%b %Y") if len(ym) == 7 else ym
+
+
+def pct(a, b):
+    return round(100 * a / b, 1) if b else 0.0
+
+
+def insights(t: dict, towers: list[dict], rows: list[dict], months: list[dict]) -> list[str]:
+    """REQ-496: fixed rules → up to five sentences."""
+    from services.pdf import inr
+
+    s = []
+    if t["bills_raised"]:
+        s.append(
+            f"Collection rate {pct(t['received'], t['bills_raised'])} %: {inr(t['received'])} received against {inr(t['bills_raised'])} billed."
+        )
+    if t["total_due"]:
+        top = sorted(rows, key=lambda r: -r["total_due"])[:3]
+        s.append(
+            f"{len(top)} customers hold {pct(sum(r['total_due'] for r in top), t['total_due'])} % of the balance due ({inr(t['total_due'])})."
+        )
+    if t["overdue_amount"]:
+        old = (
+            f"; {inr(t['b_90_plus'])} of it is more than 90 days old" if t["b_90_plus"] else ", none older than 90 days"
+        )
+        s.append(f"{inr(t['overdue_amount'])} is overdue{old}.")
+    if len(months) >= 2:
+        a, b = (sum(v for k, v in m.items() if k != "month") for m in months[-2:])
+        if a:
+            way = "above" if b >= a else "below"
+            last, prev = mon(months[-1]["month"]), mon(months[-2]["month"])
+            s.append(f"Collections in {last} were {inr(b)}, {abs(pct(b - a, a))} % {way} {prev}.")
+    unsold = sum(x.get("unsold_value", 0) for x in towers)
+    if unsold:
+        s.append(
+            f"Unsold stock is worth {inr(unsold)} at list price across {sum(x['remaining'] for x in towers):,} available flats."
+        )
+    return s[:5]

@@ -1,0 +1,246 @@
+"""R1 section payloads (screen, PDF book and Excel share these) and the four everyday reports."""
+
+from collections import defaultdict
+
+from reports_universal import engine as E
+from services.pdf import fmt_date, inr
+
+LINK = "/bookings/{booking_id}"
+
+
+def scope_sentence(f: dict, ds: dict) -> str:
+    bits = []
+    if f.get("projects"):
+        bits.append("project " + ", ".join(ds["projects"].get(p, p) for p in f["projects"]))
+    if f.get("towers"):
+        bits.append("tower " + ", ".join(ds["blocks"].get(t, {}).get("name", t) for t in f["towers"]))
+    if f.get("customer_type"):
+        bits.append(" / ".join(f["customer_type"]) + " customers")
+    if f.get("due_above"):
+        bits.append(f"balance due above ₹{float(f['due_above']):,.0f}")
+    if f.get("overdue_days"):
+        bits.append(f"overdue more than {f['overdue_days']} days")
+    if f.get("receipt_from") or f.get("receipt_to"):
+        bits.append(f"receipts {f.get('receipt_from') or '…'} to {f.get('receipt_to') or '…'}")
+    if f.get("methods"):
+        bits.append("paid by " + ", ".join(f["methods"]))
+    if f.get("include_cancelled"):
+        bits.append("including cancelled bookings")
+    return (
+        "All projects, all towers, all customers" if not bits else "; ".join(bits)[:1].upper() + "; ".join(bits)[1:]
+    ) + f" · as of {fmt_date(ds['as_of'])}"
+
+
+def kpis(t: dict, towers: list[dict], loans_disbursed: int) -> list[dict]:
+    flats = sum(x["flats"] for x in towers)
+    return [
+        {"key": "units", "label": "Flats booked", "value": t["units"], "kind": "num", "sub": f"of {flats:,} flats"},
+        {"key": "total_deal_value", "label": "Total deal value", "value": t["total_deal_value"], "kind": "money"},
+        {
+            "key": "total_agreement_value",
+            "label": "Total agreement value",
+            "value": t["total_agreement_value"],
+            "kind": "money",
+        },
+        {"key": "total_p5", "label": "Total P5 mode", "value": t["total_p5"], "kind": "money"},
+        {"key": "bills_raised", "label": "Bills raised", "value": t["bills_raised"], "kind": "money"},
+        {
+            "key": "received",
+            "label": "Received",
+            "value": t["received"],
+            "kind": "money",
+            "sub": f"{E.pct(t['received'], t['bills_raised'])} % of billed",
+        },
+        {"key": "cash_received", "label": "Received · P5 mode", "value": t["cash_received"], "kind": "money"},
+        {
+            "key": "account_received",
+            "label": "Received · Account",
+            "value": t["account_received"],
+            "kind": "money",
+            "sub": f"incl. home loan {inr(t['home_loan'])}",
+        },
+        {"key": "total_due", "label": "Balance due", "value": t["total_due"], "kind": "money"},
+        {"key": "overdue_amount", "label": "Overdue", "value": t["overdue_amount"], "kind": "money"},
+        {"key": "advance_total", "label": "Advance", "value": t["advance_total"], "kind": "money"},
+        {"key": "loans", "label": "Project-loan disbursed", "value": loans_disbursed, "kind": "money"},
+    ]
+
+
+def checks(ds: dict, t: dict, towers: list[dict], lines: dict) -> list[dict]:
+    """ "Ties to ledger ✓": every check compares two independent reads of the same figure."""
+    pays_p5 = sum(p["amount_paise"] for p in ds["pays"] if p.get("payment_category") == "Cash")
+    out = [
+        ("Σ towers = all (balance due)", sum(x["total_due"] for x in towers), t["total_due"]),
+        ("Σ towers = all (received)", sum(x["received"] for x in towers), t["received"]),
+        (
+            "Regular + Family = All (balance due)",
+            lines["Regular"]["total_due"] + lines["Family"]["total_due"],
+            lines["All"]["total_due"],
+        ),
+        (
+            "Regular + Family = All (deal value)",
+            lines["Regular"]["total_deal_value"] + lines["Family"]["total_deal_value"],
+            lines["All"]["total_deal_value"],
+        ),
+        ("No negative balance due", min([r["total_due"] for r in ds["rows"]] or [0]) >= 0, True),
+    ]
+    if not any(k for k in ("receipt_from", "receipt_to", "methods") if ds.get("_f", {}).get(k)) and not ds["_f"].get(
+        "as_of"
+    ):
+        out.append(("Received P5 mode = Σ cleared P5 receipts", t["cash_received"], pays_p5 - _waived_p5(ds)))
+    return [{"check": c, "a": a, "b": b, "ok": a == b} for c, a, b in out]
+
+
+def _waived_p5(ds):
+    return 0
+
+
+def build(user_f: dict, ds: dict, keys: list[str]) -> dict:
+    ds["_f"] = user_f
+    hl = E._hl(ds)
+    rows = ds["rows"]
+    t = E.totals(rows, hl)
+    towers = E.by_tower(ds)
+    t["area_sqft"] = sum(x["area_sqft"] for x in towers)
+    lines = E.three_lines(rows, hl)
+    months = E.by_month(ds["pays"])
+    disbursed = sum(round(d.get("amount_paise") or 0) for d in ds["disb"])
+    live, collapsed = E.collapse(towers)
+    out = {"scope": scope_sentence(user_f, ds), "as_of": ds["as_of"], "stamp": ds["stamp"], "sections": {}}
+    S = out["sections"]
+    if "exec" in keys:
+        S["exec"] = {
+            "kpis": kpis(t, towers, disbursed),
+            "insights": E.insights(t, towers, rows, months),
+            "lines": lines,
+        }
+    if "money" in keys:
+        fam = lines["Family"]["received"]
+        S["money"] = {
+            "waterfall": [
+                {"step": "Total deal value", "value": t["total_deal_value"]},
+                {"step": "Bills raised", "value": t["bills_raised"]},
+                {"step": "Received", "value": t["received"]},
+                {"step": "Balance due", "value": t["total_due"]},
+            ],  # fmt: skip
+            "sources": [
+                {"source": "Customers · P5 mode", "value": lines["Regular"]["cash_received"]},
+                {"source": "Customers · Account (self)", "value": lines["Regular"]["account_self"]},
+                {"source": "Customers · Home loan", "value": lines["Regular"]["home_loan"]},
+                {"source": "Family", "value": fam},
+                {"source": "Bank project loan", "value": disbursed},
+            ],  # fmt: skip
+            "total": t["received"] + disbursed,
+            "insights": [
+                f"Money from all sources {inr(t['received'] + disbursed)}: customers {inr(t['received'] - fam)}, family {inr(fam)}, project loan {inr(disbursed)}."
+            ],
+        }
+    if "loan" in keys:
+        S["loan"] = {"loans": [{"bank": l.get("bank"), "account_no": l.get("account_no"), "sanction": l.get("sanction_paise") or 0,
+                                "rate": l.get("interest_pa")} for l in ds["loans"]],  # fmt: skip
+                     "disbursements": [{"date": d.get("date"), "amount": d.get("amount_paise") or 0,
+                                        "tower": ds["blocks"].get(d.get("block_id"), {}).get("name") or "General"} for d in ds["disb"]]}  # fmt: skip
+    if "inventory" in keys:
+        st = defaultdict(int)
+        fam_flats = {r["flat_id"] for r in rows if r["family"]}
+        grid = defaultdict(list)
+        for x in ds["flats"]:
+            s = (
+                "Family"
+                if x["id"] in fam_flats
+                else {"Sold": "Booked", "Blocked": "Landowner / blocked"}.get(x["status"], x["status"])
+            )
+            st[s] += 1
+            grid[x["block_id"]].append({"flat": x["flat_number"], "status": s, "type": x.get("flat_type_code")})
+        bhk = defaultdict(lambda: [0, 0])
+        for x in ds["flats"]:
+            k = (x.get("flat_type_code") or "—").split("-")[0]
+            bhk[k][0] += 1
+            bhk[k][1] += x["status"] in ("Booked", "Sold")
+        S["inventory"] = {"donut": [{"status": k, "count": v} for k, v in sorted(st.items())],
+                          "grid": [{"tower": ds["blocks"].get(b, {}).get("name", "—"), "flats": sorted(v, key=lambda z: z["flat"])} for b, v in grid.items()],
+                          "bhk": [{"type": k, "flats": a, "sold": b} for k, (a, b) in sorted(bhk.items())],
+                          "area_sold": t["area_sqft"], "unsold_value": sum(x["unsold_value"] for x in towers),
+                          "rate_per_sqft": round(t["total_deal_value"] / t["area_sqft"]) if t["area_sqft"] else 0}  # fmt: skip
+    if "collections" in keys:
+        S["collections"] = {"months": months, "methods": E.by_method(ds["pays"]),
+                            "pending_cheques": sum(1 for p in ds["pays"] if p.get("status") == "Pending")}  # fmt: skip
+    if "dues" in keys:
+        S["dues"] = {"heat": [{"tower": x["tower"], **{E.BAND_LABEL[b]: x[b] for b in E.BANDS}} for x in live],
+                     "top": [_crow(r) for r in sorted(rows, key=lambda r: -r["total_due"])[:20] if r["total_due"]]}  # fmt: skip
+    if "advances" in keys:
+        S["advances"] = {"advances": [_crow(r) for r in sorted(rows, key=lambda r: -r["advance_total"]) if r["advance_total"]],
+                         "refunds": E.refunds_owed(ds)}  # fmt: skip
+    if "towers" in keys:
+        S["towers"] = {
+            "rows": [_trow(x) for x in live],
+            "collapsed": collapsed,
+            "total": _trow(t | {"tower": "All", "project": ""}),
+        }
+    if "customers" in keys:
+        S["customers"] = {"regular": [_crow(r) for r in rows if not r["family"]], "family": [_crow(r) for r in rows if r["family"]],
+                          "lines": {k: _trow(v | {"tower": k, "project": ""}) for k, v in lines.items()}}  # fmt: skip
+    if "checks" in keys or True:
+        out["ties"] = checks(ds, t, towers, lines)
+    if "definitions" in keys:
+        S["definitions"] = {"items": E.DEFINITIONS, "not_offered": E.NOT_OFFERED}
+    return out
+
+
+def _crow(r: dict) -> dict:
+    return {k: r.get(k) for k in ("booking_id", "booking_number", "customer_name", "phone", "project", "tower", "flat",
+            "customer_type", "total_deal_value", "total_agreement_value", "total_p5", "bills_raised", "cash_received",
+            "account_received", "total_due", "advance_total", "days_overdue", "last_payment", "next_due_date",
+            "final_status", "cash_dues", "account_dues", *E.BANDS)}  # fmt: skip
+
+
+def _trow(x: dict) -> dict:
+    return {k: x.get(k) for k in ("tower_id", "tower", "project", "flats", "units", "sold_regular", "sold_family", "hold",
+            "remaining", "area_sqft", "total_deal_value", "bills_raised", "cash_received", "account_self", "home_loan",
+            "received", "total_due", "advance_total", "unsold_value")}  # fmt: skip
+
+
+# ---------------------------------------------------------------- the four everyday reports (REQ-512…515)
+def company_summary(f, ds):
+    b = build(f, ds, ["towers", "loan", "money", "customers"])
+    S = b["sections"]
+    return {"code": "R1-CS", "title": "Company summary", "scope": b["scope"], "as_of": b["as_of"], "ties": b["ties"],
+            "towers": S["towers"], "family": S["customers"]["lines"]["Family"], "lines": S["customers"]["lines"],
+            "disbursements": S["loan"]["disbursements"], "money_total": S["money"]["total"]}  # fmt: skip
+
+
+def tower_complete(f, ds):
+    b = build(f, ds, ["exec", "inventory", "dues", "customers"])
+    S = b["sections"]
+    return {"code": "R1-TC", "title": "Tower complete", "scope": b["scope"], "as_of": b["as_of"], "ties": b["ties"],
+            "kpis": S["exec"]["kpis"], "grid": S["inventory"]["grid"], "ageing": S["dues"]["heat"],
+            "regular": S["customers"]["regular"], "family": S["customers"]["family"], "lines": S["customers"]["lines"]}  # fmt: skip
+
+
+def dues_list(f, ds):
+    rows = [r for r in ds["rows"] if r["total_due"] > 0]
+    g = defaultdict(list)
+    for r in sorted(rows, key=lambda r: (r["project"], r["tower"], -r["total_due"])):
+        g[(r["project"], r["tower"], r["family"])].append(_crow(r))
+    groups = [{"project": p, "tower": t, "family": fam, "rows": v, "subtotal": sum(x["total_due"] for x in v)}
+              for (p, t, fam), v in sorted(g.items(), key=lambda kv: (kv[0][2], kv[0][0], kv[0][1]))]  # fmt: skip
+    return {"code": "R1-DL", "title": "Payment dues list", "scope": scope_sentence(f, ds), "as_of": ds["as_of"],
+            "groups": groups, "total": sum(r["total_due"] for r in rows)}  # fmt: skip
+
+
+def method_analysis(f, ds):
+    names = {r["booking_id"]: r for r in ds["rows"]}
+    m = defaultdict(lambda: defaultdict(int))
+    for p in ds["pays"]:
+        m[(p.get("payment_date") or "")[:7]][E.METHOD.get(p["payment_mode_code"], "Other")] += p["amount_paise"]
+    rec = [{"date": p.get("payment_date"), "customer": names.get(p["booking_id"], {}).get("customer_name"),
+            "flat": names.get(p["booking_id"], {}).get("flat"), "amount": p["amount_paise"],
+            "method": E.METHOD.get(p["payment_mode_code"], "Other"), "document": p.get("document") or p.get("receipt_number"),
+            "reference": (p.get("instrument") or {}).get("number"), "booking_id": p["booking_id"]}
+           for p in sorted(ds["pays"], key=lambda p: p.get("payment_date") or "", reverse=True)]  # fmt: skip
+    return {"code": "R1-PM", "title": "Payment method analysis", "scope": scope_sentence(f, ds), "as_of": ds["as_of"],
+            "months": [{"month": k, **v} for k, v in sorted(m.items())], "methods": E.by_method(ds["pays"]), "receipts": rec}  # fmt: skip
+
+
+REPORTS = {"company-summary": company_summary, "tower-complete": tower_complete, "dues-list": dues_list,
+           "method-analysis": method_analysis}  # fmt: skip

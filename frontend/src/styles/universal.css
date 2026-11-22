@@ -1,0 +1,219 @@
+/* R1 Universal — Elite visual language (ivory / midnight navy / emerald / champagne gold), both themes. */
+.u-wrap {
+  --u-gold: #b8954a;
+  --u-gold-soft: rgba(184, 149, 74, 0.35);
+  --u-navy: #14213d;
+  --u-emerald: #1f6f5c;
+  --u-ivory: #fbf7ee;
+  --u-card: #fffdf8;
+  --u-ink: #1f2430;
+  --u-muted: #6b6455;
+  color: var(--u-ink);
+}
+.dark .u-wrap {
+  --u-navy: #e9dfc7;
+  --u-ivory: #0e1526;
+  --u-card: #121b31;
+  --u-ink: #e7e2d6;
+  --u-muted: #a79d86;
+  --u-gold-soft: rgba(212, 178, 106, 0.35);
+}
+.u-hero {
+  background: var(--u-ivory);
+  border: 1px solid var(--u-gold-soft);
+  border-radius: 14px;
+  padding: 28px 32px;
+}
+.u-title {
+  font-family: "Playfair Display", "Noto Serif", Georgia, serif;
+  font-size: clamp(2rem, 4vw, 3.1rem);
+  letter-spacing: -0.01em;
+  color: var(--u-navy);
+}
+.u-card {
+  background: var(--u-card);
+  border: 1px solid var(--u-gold-soft);
+  border-radius: 12px;
+  padding: 20px 22px;
+  animation: u-rise 0.45s ease-out both;
+}
+.u-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: "Playfair Display", "Noto Serif", Georgia, serif;
+  font-size: 1.15rem;
+  color: var(--u-navy);
+  padding-bottom: 10px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--u-gold-soft);
+}
+.u-gem {
+  width: 11px;
+  height: 11px;
+  background: linear-gradient(135deg, #f3e2b5 0%, var(--u-gold) 55%, #8a6c2c 100%);
+  transform: rotate(45deg);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.6) inset;
+  flex: none;
+}
+.u-kpis {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 0;
+  border: 1px solid var(--u-gold-soft);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.u-kpi {
+  padding: 14px 16px;
+  border-right: 1px solid var(--u-gold-soft);
+  border-bottom: 1px solid var(--u-gold-soft);
+}
+.u-kpi small {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--u-muted);
+}
+.u-kpi b {
+  font-family: "Playfair Display", "Noto Serif", Georgia, serif;
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--u-navy);
+}
+.u-kpi em {
+  display: block;
+  font-style: normal;
+  font-size: 11px;
+  color: var(--u-emerald);
+}
+.u-sparkle {
+  position: relative;
+}
+.u-sparkle::after {
+  content: "";
+  position: absolute;
+  inset: -2px -6px;
+  background: linear-gradient(
+    110deg,
+    transparent 30%,
+    rgba(255, 244, 214, 0.9) 50%,
+    transparent 70%
+  );
+  background-size: 250% 100%;
+  animation: u-sparkle 1.4s ease-out 0.3s 1 both;
+  pointer-events: none;
+  mix-blend-mode: screen;
+}
+.u-chip {
+  border: 1px solid var(--u-gold-soft);
+  border-radius: 999px;
+  padding: 5px 13px;
+  font-size: 12.5px;
+  transition:
+    background-color 0.2s,
+    color 0.2s,
+    border-color 0.2s;
+}
+.u-chip:hover {
+  border-color: var(--u-gold);
+}
+.u-chip[data-on="true"] {
+  background: var(--u-navy);
+  color: var(--u-ivory);
+  border-color: var(--u-navy);
+}
+.u-ties {
+  color: var(--u-emerald);
+  font-weight: 600;
+}
+.u-ins li {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+  padding: 3px 0;
+}
+.u-ins li::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  flex: none;
+  transform: rotate(45deg) translateY(-1px);
+  background: var(--u-gold);
+}
+.u-table {
+  width: 100%;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.u-table th {
+  text-align: right;
+  font-weight: 600;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--u-muted);
+  border-bottom: 1px solid var(--u-gold);
+  padding: 6px 8px;
+  position: sticky;
+  top: 0;
+  background: var(--u-card);
+}
+.u-table td {
+  text-align: right;
+  padding: 5px 8px;
+  border-bottom: 1px solid var(--u-gold-soft);
+}
+.u-table th:first-child,
+.u-table td:first-child,
+.u-table td.l,
+.u-table th.l {
+  text-align: left;
+}
+.u-table tr.tot td {
+  font-weight: 700;
+  border-top: 1px solid var(--u-gold);
+}
+.u-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+.u-flat {
+  width: 26px;
+  height: 18px;
+  border-radius: 3px;
+  font-size: 8px;
+  line-height: 18px;
+  text-align: center;
+  color: #fff;
+}
+@keyframes u-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes u-sparkle {
+  from {
+    background-position: 120% 0;
+    opacity: 1;
+  }
+  to {
+    background-position: -40% 0;
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .u-card {
+    animation: none;
+  }
+  .u-sparkle::after {
+    display: none;
+  }
+}
