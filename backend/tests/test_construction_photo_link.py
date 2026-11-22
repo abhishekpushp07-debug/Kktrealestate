@@ -53,7 +53,7 @@ def test_in_app_link_hidden_photo_and_missing_source(admin_headers):
         DB.construction_photos.delete_one({"id": pid})
 
 
-def test_migration_reports_missing_source_and_finishes(admin_headers):
+def test_migration_reports_missing_source_and_finishes(admin_headers, migration_lock):
     pid, _ = _photo(f"construction/x/{uuid.uuid4().hex}/1/gone.jpg")
     try:
         for _ in range(3):

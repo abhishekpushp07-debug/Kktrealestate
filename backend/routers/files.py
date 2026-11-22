@@ -23,7 +23,7 @@ import storage
 import supa
 from db import db
 from deps import get_current_user, require
-from services import clock
+from services import clock, signing
 from services import kyc_files as kyc
 from services.filesig import sniff
 from services.image_guard import DECODE, MAX_PIXELS, check_pixels  # noqa: F401 — SEC-003 (re-exported)
@@ -53,13 +53,9 @@ SIGS_EXTRA = {
 }
 VARIANT_MIMES = ("image/jpeg", "image/png", "image/webp")
 VARIANTS = {"thumb": 320, "medium": 1024, "large": 2048}
-_SECRET = os.environ["JWT_SECRET"].encode()  # fail closed: no built-in fallback secret
-if not _SECRET:
-    raise RuntimeError("JWT_SECRET is empty: signed file links cannot be issued")
 
 
-def _sign(fid: str, exp: int) -> str:
-    return hmac.new(_SECRET, f"file.{fid}.{exp}".encode(), hashlib.sha256).hexdigest()[:32]
+_sign = signing.sign  # fail closed on a missing secret (services.signing)
 
 
 KYC_TTL_S = 60  # 3SB REQ-519: KYC links live 60 s

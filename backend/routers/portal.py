@@ -874,7 +874,7 @@ async def booking_construction(b: dict = Depends(portal_booking)):
         .sort("order", 1)
         .to_list(500)
     )
-    from routers.support import _photo_link
+    from services.signing import photo_link as _photo_link
 
     by = {}
     for p in photos:

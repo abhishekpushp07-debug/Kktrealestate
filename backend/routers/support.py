@@ -10,6 +10,7 @@ import supa
 from db import db
 from deps import project_scope_filter, require, require_any
 from services.filesig import sniff
+from services.signing import photo_link as _photo_link
 from storage import put_object
 from utils import (
     ApiError,
@@ -400,20 +401,6 @@ async def delete_notice(notice_id: str, request: Request, user: dict = Depends(r
 
 
 # ---------- Construction photos ----------
-PHOTO_LINK_TTL_S = 600
-
-
-def _photo_link(pid: str, company_id: str) -> str:
-    """In-app link for staff (works while the public website / portal are parked, and for hidden photos).
-    SEC-001: the signature binds the company; the route re-checks the record belongs to it."""
-    import time
-
-    from routers.files import _sign
-
-    exp = int(time.time()) + PHOTO_LINK_TTL_S
-    return f"/api/photos/{pid}/img?exp={exp}&c={company_id}&sig={_sign(f'photo:{company_id}:{pid}', exp)}"
-
-
 @router.get("/blocks/{block_id}/photos")
 async def list_photos(block_id: str, user: dict = Depends(require("construction.photo.view"))):
     await get_or_404(db.blocks, block_id, "Tower", {"company_id": user["company_id"]})  # SEC-001: own company only

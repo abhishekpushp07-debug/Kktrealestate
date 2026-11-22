@@ -27033,6 +27033,16 @@
        ],
        "title": "Sig"
       }
+     },
+     {
+      "in": "query",
+      "name": "c",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "C",
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -48612,6 +48622,16 @@
        "title": "Project Id",
        "type": "string"
       }
+     },
+     {
+      "in": "query",
+      "name": "s",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "S",
+       "type": "string"
+      }
      }
     ],
     "responses": {
@@ -48659,6 +48679,16 @@
       "required": true,
       "schema": {
        "title": "Photo Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "s",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "S",
        "type": "string"
       }
      }
