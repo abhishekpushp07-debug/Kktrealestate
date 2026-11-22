@@ -13,7 +13,6 @@ from services import clock
 from services.definitions import receipt_parts
 from services.ledger import CLEAR_IMMEDIATELY, bucket_paid, line_paid, rebuild, share_cap
 from services.money import inr, present_money, to_paise
-from services.numbering import generate_number
 from services.pdf_builders import receipt_data
 from uow import transactional, unit_of_work
 from utils import (
@@ -495,7 +494,7 @@ async def _post_payment(body: PaymentIn, request: Request, user: dict):
         body.against, body.payment_category, body.other_charge_line_id, line = "FLAT_VALUE", auto["bucket"], None, None
     p = {
         **base_doc(user, user["company_id"]),
-        "receipt_number": await generate_number("receipt", company, body.payment_date, 5),
+        "receipt_number": None,  # taken by the insert itself, after every check (services.receipt_series)
         "booking_id": booking["id"],
         "booking_number": booking["booking_number"],
         "customer_id": booking["customer_id"],
@@ -537,9 +536,11 @@ async def _post_payment(body: PaymentIn, request: Request, user: dict):
     else:
         await _check_cap(booking, p)
         comp = await reserve_cap(booking, p) if status == "Cleared" else None
+    from services import receipt_series
+
     try:
-        await db.payments.insert_one(p)
-    except Exception:
+        await receipt_series.insert_numbered(p, company, body.payment_date, 5)
+    except BaseException:
         if comp:
             await _compensate(booking["id"], comp)
         raise

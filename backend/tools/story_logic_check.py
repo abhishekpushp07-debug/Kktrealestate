@@ -173,11 +173,15 @@ GAP_SCOPES = [
 
 
 def gaps(db) -> list[str]:
-    """REQ-38: inside one rebuild every FY sequence is contiguous (counters carry on across rebuilds)."""
+    """REQ-38: inside one rebuild every FY sequence is contiguous (counters carry on across rebuilds). A number in the
+    audited skipped-numbers register (`number_skips`, issued before the gap-free fix) is accepted; any other gap fails."""
     out = []
+    skips = {s["number"] for s in db.number_skips.find({}, {"number": 1})}
     for coll, field in GAP_SCOPES:
         seqs: dict[tuple, list[int]] = {}
-        for d in db[coll].find({field: {"$type": "string"}}, {"_id": 0, field: 1}):
+        for d in list(db[coll].find({field: {"$type": "string"}}, {"_id": 0, field: 1})) + [
+            {field: n} for n in skips if coll == "payments"
+        ]:
             m = re.match(r"^(.*?)(\d{4})\D(\d+)$", d[field])
             if m:
                 seqs.setdefault((m.group(1), m.group(2)), []).append(int(m.group(3)))
