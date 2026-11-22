@@ -171,7 +171,7 @@ export default function ReportsHubV3() {
           <div className="u-hubgrid">
             {UNI_TILES.map(([k, title, purpose, Icon]) => {
               const h = figs?.[k];
-              const fig = h ? inrShort(h.paise / 100) : null;
+              const fig = h ? inrShort(h.amount_paise / 100) : null;
               return (
                 <Link
                   key={k}

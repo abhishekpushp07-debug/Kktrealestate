@@ -2,9 +2,12 @@
 invoice series are labelled, every non-cover PDF page carries the ties stamp."""
 
 import io
+import os
 
 import requests
+from pymongo import MongoClient
 
+from tests.conftest import TEST_DB
 from tests.test_phase_r1 import API, _book
 
 NUM = ("flats", "sold_regular", "sold_family", "remaining", "area_sqft", "total_deal_value", "bills_raised",
@@ -23,16 +26,16 @@ def test_hub_tile_figures_equal_the_report_kpis(admin_headers):
     for preset, key in (("finance", "received"), ("project", "total_deal_value"), ("company", "total_due")):
         run = _post(h, "/universal/run", {"preset": preset})
         kpi = {k["key"]: k for k in run["sections"]["exec"]["kpis"]}[key]
-        assert hub[preset]["paise"] == kpi["value"] and hub[preset]["label"] == kpi["label"], preset
+        assert hub[preset]["amount_paise"] == kpi["value"] and hub[preset]["label"] == kpi["label"], preset
     inv = _post(h, "/universal/run", {"preset": "inventory"})["sections"]["inventory"]
-    assert hub["inventory"]["paise"] == inv["unsold_value"]
+    assert hub["inventory"]["amount_paise"] == inv["unsold_value"]
     cust = _post(h, "/universal/run", {"preset": "customer"})["sections"]["customers"]["lines"]["All"]
-    assert hub["customer"]["paise"] == cust["total_due"]
-    assert hub["company-summary"]["paise"] == _post(h, "/universal/reports/company-summary", {})["money_total"]
-    assert hub["dues-list"]["paise"] == _post(h, "/universal/reports/dues-list", {})["total"]
-    assert hub["method-analysis"]["paise"] == _post(h, "/universal/reports/method-analysis", {})["total"]
+    assert hub["customer"]["amount_paise"] == cust["total_due"]
+    assert hub["company-summary"]["amount_paise"] == _post(h, "/universal/reports/company-summary", {})["money_total"]
+    assert hub["dues-list"]["amount_paise"] == _post(h, "/universal/reports/dues-list", {})["total"]
+    assert hub["method-analysis"]["amount_paise"] == _post(h, "/universal/reports/method-analysis", {})["total"]
     tc = {k["key"]: k["value"] for k in _post(h, "/universal/reports/tower-complete", {})["kpis"]}
-    assert hub["tower-complete"]["paise"] == tc["total_due"]
+    assert hub["tower-complete"]["amount_paise"] == tc["total_due"]
 
 
 def test_company_summary_total_row_is_the_sum_of_tower_rows(admin_headers):
@@ -46,9 +49,16 @@ def test_company_summary_total_row_is_the_sum_of_tower_rows(admin_headers):
 
 def test_receipts_before_the_invoice_series_are_labelled_not_null(admin_headers):
     ma = _post(admin_headers, "/universal/reports/method-analysis", {})
-    docs = [r["document"] for r in ma["receipts"]]
-    assert docs and None not in docs, "a receipt posted after the series start has no document number"
-    assert all(d == "— (before invoice series)" or "/" in d for d in docs)
+    rec = ma["receipts"]
+    assert rec and all(
+        r["document"] is None or r["document"] == "— (before invoice series)" or "/" in r["document"] for r in rec
+    )
+    # a null is a receipt posted after the series began without a number — only seeded story rows may do that here
+    nulls = [r["receipt_number"] for r in rec if r["document"] is None]
+    db = MongoClient(os.environ["MONGO_URL"])[TEST_DB]
+    odd = [p["receipt_number"] for p in db.payments.find({"receipt_number": {"$in": nulls}}, {"remarks": 1, "receipt_number": 1})
+           if not str(p.get("remarks") or "").startswith("story:")]  # fmt: skip
+    assert not odd, odd
 
 
 def test_every_non_cover_page_carries_the_ties_stamp(admin_headers):

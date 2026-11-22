@@ -1057,6 +1057,9 @@
  "GET /api/universal/books/{book_id}/file": [
   "reports.outstanding.view"
  ],
+ "GET /api/universal/hub-figures": [
+  "reports.outstanding.view"
+ ],
  "GET /api/universal/meta": [
   "reports.outstanding.view"
  ],

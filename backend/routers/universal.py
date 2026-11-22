@@ -166,7 +166,7 @@ async def hub_figures(user: dict = Depends(require(PERM))):
     ma = await report("method-analysis", Sel(), user)
 
     def fig(v, label):
-        return {"paise": v, "label": label}
+        return {"amount_paise": v, "label": label}
 
     return {
         "as_of": b["as_of"],

@@ -116,8 +116,8 @@ async def main(dbname: str):
         law("company summary Total row = Σ tower rows (every numeric column)",
             [k for k in cols if tw["total"][k] != sum(r.get(k) or 0 for r in tw["rows"])], [])  # fmt: skip
         hub = (await c.get("/api/universal/hub-figures", headers=h)).json()
-        law("hub Whole-project tile = book Total deal value", hub["project"]["paise"], kpi["total_deal_value"])
-        law("hub Payment dues tile = dues list total", hub["dues-list"]["paise"],
+        law("hub Whole-project tile = book Total deal value", hub["project"]["amount_paise"], kpi["total_deal_value"])
+        law("hub Payment dues tile = dues list total", hub["dues-list"]["amount_paise"],
             (await c.post("/api/universal/reports/dues-list", json={"filters": {}}, headers=h)).json()["total"])  # fmt: skip
         # R1-V #7: the bridge between the two due definitions
         cst = (await c.get("/api/reports/v3/customer-status", params={"page_size": 1}, headers=h)).json()["totals"]

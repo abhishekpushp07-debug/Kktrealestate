@@ -56733,6 +56733,31 @@
     ]
    }
   },
+  "/api/universal/hub-figures": {
+   "get": {
+    "description": "R1: each hub tile's figure comes from the same engine call as the KPI inside the report it opens.",
+    "operationId": "hub_figures_api_universal_hub_figures_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Hub Figures",
+    "tags": [
+     "universal"
+    ]
+   }
+  },
   "/api/universal/meta": {
    "get": {
     "operationId": "meta_api_universal_meta_get",
