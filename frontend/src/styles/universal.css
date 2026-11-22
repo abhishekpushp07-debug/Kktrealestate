@@ -284,3 +284,363 @@
   left: 9rem;
   box-shadow: 1px 0 0 var(--u-gold-soft);
 }
+
+/* R1-V (REQ-492 §2.5): hero figure with one sparkle, KPI cards, ring, donut legend, value labels, top-N bars */
+.u-herofig {
+  position: relative;
+  margin-bottom: 14px;
+}
+.u-herofig small {
+  display: block;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--u-gold);
+}
+.u-herofig b {
+  font-family: "Playfair Display", "Noto Serif", Georgia, serif;
+  font-size: clamp(2rem, 3.4vw, 2.8rem);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  color: var(--u-navy);
+}
+.u-herofig p {
+  font-size: 12.5px;
+  color: var(--u-muted);
+}
+.u-star {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  margin-left: 6px;
+  vertical-align: top;
+  background: var(--u-gold);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+}
+.u-kpis {
+  gap: 10px;
+  border: 0;
+  overflow: visible;
+}
+.u-kpi {
+  position: relative;
+  border: 1px solid var(--u-gold-soft);
+  border-top: 2px solid var(--u-gold);
+  border-radius: 8px;
+  background: var(--u-card);
+}
+.u-kpi small {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.u-gem-s {
+  width: 7px;
+  height: 7px;
+}
+.u-spark {
+  flex: none;
+}
+.u-ring-v {
+  font-family: "Playfair Display", "Noto Serif", Georgia, serif;
+  font-size: 17px;
+  font-weight: 700;
+  fill: var(--u-navy);
+}
+.u-ring-s {
+  font-size: 10px;
+  fill: var(--u-muted);
+}
+.u-legend li {
+  display: grid;
+  grid-template-columns: 12px minmax(7rem, 1fr) auto 4.2rem;
+  gap: 10px;
+  align-items: center;
+  padding: 4px 0;
+  font-size: 13px;
+  color: var(--u-ink);
+}
+.u-legend i {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
+.u-legend b {
+  color: var(--u-navy);
+}
+.u-legend em {
+  font-style: normal;
+  text-align: right;
+  color: var(--u-muted);
+}
+.u-lbl {
+  font-size: 10.5px;
+  font-weight: 700;
+  fill: var(--u-navy);
+}
+.u-hbars li {
+  display: grid;
+  grid-template-columns: minmax(10rem, 16rem) 1fr 6.5rem;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+  padding: 2px 0;
+}
+.u-hbars i {
+  display: block;
+  height: 9px;
+  border-radius: 2px;
+  justify-self: start;
+  transition: width 0.4s ease;
+}
+.u-hbars b {
+  font-variant-numeric: tabular-nums;
+  color: var(--u-navy);
+}
+
+/* R1-V addendum: teal tags for every non-selected item, a strong solid pill for the selected one (AA both themes) */
+.u-wrap {
+  --u-teal: #0d5e58;
+  --u-teal-tint: rgba(13, 148, 136, 0.1);
+  --u-teal-line: rgba(13, 94, 88, 0.45);
+  --u-crimson: #a3242a;
+  --u-good: #0f6b4f;
+  --u-value: #8a6a22;
+  --u-pill: #14213d;
+  --u-pill-ink: #fbf7ee;
+}
+:root[data-theme="night"] .u-wrap {
+  --u-teal: #7fe0d2;
+  --u-teal-tint: rgba(94, 234, 212, 0.1);
+  --u-teal-line: rgba(127, 224, 210, 0.45);
+  --u-crimson: #ff8a80;
+  --u-good: #6fd3a8;
+  --u-value: #e3c27a;
+  --u-pill: #e9dfc7;
+  --u-pill-ink: #0e1526;
+}
+.u-chip,
+.u-step,
+.u-seg button {
+  background: var(--u-teal-tint);
+  color: var(--u-teal);
+  border: 1px solid var(--u-teal-line);
+  border-radius: 999px;
+  font-weight: 600;
+  transition:
+    background-color 0.18s,
+    color 0.18s,
+    border-color 0.18s,
+    transform 0.18s;
+}
+.u-chip:hover,
+.u-step:hover,
+.u-seg button:hover {
+  border-color: var(--u-teal);
+  transform: translateY(-1px);
+}
+.u-chip[data-on="true"],
+.u-step[data-on="true"],
+.u-seg button[data-on="true"] {
+  background: var(--u-pill);
+  color: var(--u-pill-ink);
+  border-color: var(--u-pill);
+  box-shadow: 0 4px 14px rgba(20, 33, 61, 0.18);
+}
+.u-chip:focus-visible,
+.u-step:focus-visible,
+.u-seg button:focus-visible,
+.u-tile:focus-visible {
+  outline: 2px solid var(--u-gold);
+  outline-offset: 2px;
+}
+
+/* Section header: eyebrow → title → one-line subtitle */
+.u-sechead {
+  margin-bottom: 16px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--u-gold-soft);
+}
+.u-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-variant: small-caps;
+  color: var(--u-teal);
+}
+.u-card .u-sechead h3 {
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-weight: 700;
+  border: 0;
+  margin: 4px 0 2px;
+  padding: 0;
+}
+.u-secsub {
+  font-size: 13px;
+  color: var(--u-muted);
+}
+
+/* KPI tiles: thick meaning-coloured stripe ("pipe"), big tabular number in the stripe colour */
+.u-kpis {
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+}
+.u-kpi {
+  --tone: var(--u-teal);
+  border: 1px solid var(--u-gold-soft);
+  border-left: 6px solid var(--tone);
+  border-radius: 10px;
+  padding: 14px 16px 12px 16px;
+  min-height: 108px;
+}
+.u-kpi[data-tone="bad"] {
+  --tone: var(--u-crimson);
+}
+.u-kpi[data-tone="good"] {
+  --tone: var(--u-good);
+}
+.u-kpi[data-tone="value"] {
+  --tone: var(--u-value);
+}
+.u-kpi b {
+  display: block;
+  margin: 6px 0 4px;
+  font-size: 1.6rem;
+  color: var(--tone);
+}
+
+/* Numbered section stepper: top-sticky on desktop, bottom-sticky on mobile */
+.u-rail {
+  position: sticky;
+  top: 72px; /* below the 64 px app bar */
+  z-index: 20;
+  padding: 10px 14px;
+  background: color-mix(in srgb, var(--u-card) 88%, transparent);
+  backdrop-filter: blur(14px);
+  border: 1px solid var(--u-gold-soft);
+  border-radius: 12px;
+}
+.u-rail ol {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.u-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  padding: 5px 12px;
+  font-size: 12.5px;
+}
+.u-step i {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  opacity: 0.8;
+}
+@media (max-width: 767px) {
+  .u-rail {
+    position: fixed;
+    top: auto;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-radius: 14px 14px 0 0;
+  }
+  .u-wrap[data-testid="universal-page"] {
+    padding-bottom: 96px;
+  }
+}
+
+/* Action tiles: big, equal width, 2 columns; primary solid, the rest outlined */
+.u-tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.u-tile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  border: 1.5px solid var(--u-teal-line);
+  background: var(--u-card);
+  color: var(--u-teal);
+  font-weight: 700;
+  font-size: 14.5px;
+  text-align: left;
+  transition:
+    transform 0.18s,
+    box-shadow 0.18s,
+    border-color 0.18s;
+}
+.u-tile small {
+  display: block;
+  font-weight: 500;
+  font-size: 11.5px;
+  color: var(--u-muted);
+}
+.u-tile:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: var(--u-teal);
+  box-shadow: 0 8px 20px rgba(20, 33, 61, 0.12);
+}
+.u-tile:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.u-tile-primary {
+  background: var(--u-pill);
+  border-color: var(--u-pill);
+  color: var(--u-pill-ink);
+}
+.u-tile-primary small {
+  color: var(--u-pill-ink);
+  opacity: 0.8;
+}
+
+/* "This view / Compared" segmented toggle */
+.u-seg {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  border: 1px solid var(--u-teal-line);
+}
+.u-seg button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 16px;
+  font-size: 13px;
+}
+/* the stepper lands a section below the app bar + rail */
+[data-sec] {
+  scroll-margin-top: 170px;
+}
+@media (max-width: 767px) {
+  [data-sec] {
+    scroll-margin-top: 76px;
+  }
+}
+@media (max-width: 767px) {
+  .u-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .u-kpi {
+    min-height: 96px;
+    padding: 10px 10px 10px 12px;
+  }
+  .u-kpi b {
+    font-size: 1.2rem;
+  }
+}

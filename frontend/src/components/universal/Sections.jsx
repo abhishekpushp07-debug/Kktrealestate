@@ -3,10 +3,8 @@ import { Link } from "react-router-dom";
 import {
   Bar,
   BarChart,
-  Cell,
+  LabelList,
   Legend,
-  Pie,
-  PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
@@ -14,6 +12,7 @@ import {
 } from "recharts";
 import { inr, inrShort } from "@/lib/format";
 import { Drill } from "@/components/universal/Drill";
+import { DonutC, HBars, Hero, Ring, Spark, Waterfall } from "@/components/universal/Viz";
 
 export const PAL = ["#14213D", "#B8954A", "#1F6F5C", "#D9C08A", "#8A7A55", "#5B6B8C", "#B03A2E"];
 const STATUS = {
@@ -58,18 +57,54 @@ const mon = (ym) =>
     ? new Date(`${ym}-01T00:00:00`).toLocaleString("en-IN", { month: "short", year: "numeric" })
     : ym;
 
-export function Card({ id, title, children, extra }) {
+// R1-V: eyebrow (small caps) → big title → one plain-English line on what the section answers
+const HEAD = {
+  exec: ["Overview", "Where does the company stand today?"],
+  money: ["Funding", "Where has every rupee come from — customers, family and the bank?"],
+  loan: ["Funding", "What has the bank sanctioned and disbursed, tower by tower?"],
+  inventory: ["Stock", "How many flats are sold, held or still available — and where?"],
+  collections: ["Collections", "How much came in each month, and by which method?"],
+  dues: ["Collections", "Who still owes money, and how old is it?"],
+  advances: ["Collections", "Who has paid ahead, and which refunds are owed?"],
+  towers: ["Projects", "How does each project and tower compare, from flats to balance due?"],
+  customers: ["Customers", "Every customer's deal, bills, receipts and balance."],
+  checks: ["Assurance", "Does every figure tie to an independent read of the ledger?"],
+  definitions: ["Assurance", "What each word in this report means."],
+  cs: ["Report", "The company in one page: towers, sources of money and dues."],
+  tc: ["Report", "One tower, complete: stock, money and every customer."],
+};
+export function Card({ id, title, children, extra, eyebrow, sub }) {
+  const [eb, sb] = HEAD[id] || [];
   return (
-    <section className="u-card" data-testid={`u-section-${id}`}>
-      <h3>
-        <span className="u-gem" />
-        <span className="flex-1">{title}</span>
-        {extra}
-      </h3>
+    <section className="u-card" data-testid={`u-section-${id}`} data-sec={id}>
+      <header className="u-sechead">
+        <p className="u-eyebrow">
+          <span className="u-gem u-gem-s" />
+          {eyebrow || eb || "Report"}
+        </p>
+        <h3>
+          <span className="flex-1">{title}</span>
+          {extra}
+        </h3>
+        {(sub || sb) && <p className="u-secsub">{sub || sb}</p>}
+      </header>
       {children}
     </section>
   );
 }
+
+const TONE = {
+  total_due: "bad",
+  overdue_amount: "bad",
+  received: "good",
+  cash_received: "good",
+  account_received: "good",
+  collection_rate: "good",
+  total_deal_value: "value",
+  total_agreement_value: "value",
+  total_p5: "value",
+  bills_raised: "value",
+};
 
 export function Insights({ items, id }) {
   if (!items?.length) return null;
@@ -82,25 +117,32 @@ export function Insights({ items, id }) {
   );
 }
 
-export function Kpis({ kpis, f }) {
+export function Kpis({ kpis, f, trend }) {
   const [open, setOpen] = useState(null);
   return (
     <div className="u-kpis" data-testid="u-kpis">
       {kpis.map((k, i) => {
         const body = (
           <>
-            <small>{k.label}</small>
+            <small>
+              <span className="u-gem u-gem-s" />
+              {k.label}
+            </small>
             <b className={i === 0 ? "u-sparkle" : ""}>
               {k.kind === "money" ? short(k.value) : k.value.toLocaleString("en-IN")}
             </b>
             {k.sub && <em>{k.sub}</em>}
-            <Change k={k} />
+            <span className="flex items-end justify-between gap-2">
+              <Change k={k} />
+              <Spark vals={trend?.[k.key]} />
+            </span>
           </>
         );
         return k.kind === "money" ? (
           <button
             type="button"
             className="u-kpi u-kpi-link"
+            data-tone={TONE[k.key] || "neutral"}
             key={k.key}
             title="Open the rows behind this figure"
             onClick={() => setOpen(k.key)}
@@ -109,7 +151,12 @@ export function Kpis({ kpis, f }) {
             {body}
           </button>
         ) : (
-          <div className="u-kpi" key={k.key} data-testid={`u-kpi-${k.key}`}>
+          <div
+            className="u-kpi"
+            data-tone={TONE[k.key] || "neutral"}
+            key={k.key}
+            data-testid={`u-kpi-${k.key}`}
+          >
             {body}
           </div>
         );
@@ -302,33 +349,10 @@ export function CustTable({ rows, id }) {
   );
 }
 
-function Donut({ data, k, v }) {
-  return (
-    <ResponsiveContainer width="100%" height={230}>
-      <PieChart>
-        <Pie
-          data={data}
-          dataKey={v}
-          nameKey={k}
-          innerRadius={58}
-          outerRadius={92}
-          paddingAngle={1.5}
-        >
-          {data.map((d, i) => (
-            <Cell key={d[k]} fill={STATUS[d[k]] || PAL[i % PAL.length]} stroke="var(--u-card)" />
-          ))}
-        </Pie>
-        <Tooltip />
-        <Legend iconType="diamond" wrapperStyle={{ fontSize: 12 }} />
-      </PieChart>
-    </ResponsiveContainer>
-  );
-}
-
 function Stacked({ data, x, keys, fmt = short }) {
   return (
     <ResponsiveContainer width="100%" height={250}>
-      <BarChart data={data} margin={{ left: 12 }}>
+      <BarChart data={data} margin={{ left: 12, top: 22 }}>
         <XAxis dataKey={x} tick={{ fontSize: 11 }} tickFormatter={mon} />
         <YAxis tick={{ fontSize: 11 }} tickFormatter={fmt} width={70} />
         <Tooltip formatter={(v) => rs(v)} labelFormatter={mon} />
@@ -340,7 +364,16 @@ function Stacked({ data, x, keys, fmt = short }) {
             stackId="a"
             fill={PAL[i % PAL.length]}
             radius={i === keys.length - 1 ? [3, 3, 0, 0] : 0}
-          />
+          >
+            {i === keys.length - 1 && (
+              <LabelList
+                position="top"
+                className="u-lbl"
+                valueAccessor={(e) => keys.reduce((a, kk) => a + (e.payload?.[kk] || 0), 0)}
+                formatter={fmt}
+              />
+            )}
+          </Bar>
         ))}
       </BarChart>
     </ResponsiveContainer>
@@ -484,8 +517,41 @@ export function Section({ k, x, label, f }) {
     case "exec":
       return (
         <Card id={k} title={label}>
+          <Hero
+            id={k}
+            label="Received from customers"
+            value={short(x.lines.All.received)}
+            sub={`of ${short(x.lines.All.bills_raised)} billed · deal value ${short(x.lines.All.total_deal_value)} · balance due ${short(x.lines.All.total_due)}`}
+          />
           <Insights items={x.insights} id={k} />
-          <Kpis kpis={x.kpis} f={f} />
+          <Kpis kpis={x.kpis} f={f} trend={x.trend} />
+          <div className="mt-5 grid items-center gap-6 lg:grid-cols-2">
+            <Ring
+              id="collection-rate"
+              pct={
+                x.lines.All.bills_raised
+                  ? (x.lines.All.received * 100) / x.lines.All.bills_raised
+                  : 0
+              }
+              label="Collection rate"
+              lines={[
+                `Received ${short(x.lines.All.received)}`,
+                `Billed ${short(x.lines.All.bills_raised)}`,
+                `Balance due ${short(x.lines.All.total_due)}`,
+              ]}
+            />
+            <DonutC
+              id="lines"
+              items={["Regular", "Family"].map((n) => ({
+                name: n,
+                value: x.lines[n].total_deal_value,
+              }))}
+              centre={short(x.lines.All.total_deal_value)}
+              sub="deal value"
+              colors={{ Regular: "#14213D", Family: "#B8954A" }}
+              fmt={short}
+            />
+          </div>
           <div className="mt-4">
             <LinesTable lines={x.lines} />
           </div>
@@ -493,12 +559,15 @@ export function Section({ k, x, label, f }) {
       );
     case "money":
       return (
-        <Card id={k} title={label} extra={<b className="u-sparkle tabular">{short(x.total)}</b>}>
+        <Card id={k} title={label}>
+          <Hero
+            id={k}
+            label="Money from all sources"
+            value={short(x.total)}
+            sub="customers, family and the bank project loan, combined"
+          />
           <Insights items={x.insights} id={k} />
-          <div className="grid gap-6 lg:grid-cols-2">
-            <Stacked data={x.waterfall} x="step" keys={["value"]} />
-            <Donut data={x.sources.filter((s) => s.value > 0)} k="source" v="value" />
-          </div>
+          <Waterfall steps={x.sources} total={x.total} label="Money from all sources" fmt={short} />
         </Card>
       );
     case "loan":
@@ -527,8 +596,24 @@ export function Section({ k, x, label, f }) {
           title={label}
           extra={<span className="text-xs">unsold {short(x.unsold_value)}</span>}
         >
+          <Hero
+            id={k}
+            label="Flats sold"
+            value={`${x.donut
+              .filter((d) => ["Booked", "Family"].includes(d.status))
+              .reduce((a, d) => a + d.count, 0)
+              .toLocaleString(
+                "en-IN",
+              )} of ${x.donut.reduce((a, d) => a + d.count, 0).toLocaleString("en-IN")}`}
+          />
           <div className="grid gap-6 lg:grid-cols-2">
-            <Donut data={x.donut} k="status" v="count" />
+            <DonutC
+              id="inventory"
+              items={x.donut.map((d) => ({ name: d.status, value: d.count }))}
+              centre={x.donut.reduce((a, d) => a + d.count, 0).toLocaleString("en-IN")}
+              sub="flats"
+              colors={STATUS}
+            />
             <Table
               id="bhk"
               head={["Type", "Flats", "Sold"]}
@@ -545,6 +630,19 @@ export function Section({ k, x, label, f }) {
     case "collections":
       return (
         <Card id={k} title={label}>
+          <Hero
+            id={k}
+            label="Received in the last 12 months"
+            value={short(
+              x.months
+                .slice(-12)
+                .reduce(
+                  (a, m) => a + (m["P5 mode"] || 0) + (m.Account || 0) + (m["Home loan"] || 0),
+                  0,
+                ),
+            )}
+            sub={`${x.pending_cheques} cheque(s) pending clearance`}
+          />
           <Stacked
             data={x.months.slice(-12)}
             x="month"
@@ -561,8 +659,22 @@ export function Section({ k, x, label, f }) {
     case "dues":
       return (
         <Card id={k} title={label}>
+          <Hero
+            id={k}
+            label="Balance due · top 20"
+            value={short(x.top.reduce((a, r) => a + r.total_due, 0))}
+            sub="ageing by tower — darker cells are larger amounts"
+          />
           <Heat rows={x.heat} />
           <p className="mb-2 mt-5 text-sm font-semibold">Top 20 balances due</p>
+          <HBars
+            id="top-dues"
+            items={x.top.map((r) => ({
+              name: `${r.customer_name} · ${r.tower} ${r.flat}`,
+              value: r.total_due,
+            }))}
+            fmt={short}
+          />
           <CustTable rows={x.top} id="top-dues" />
         </Card>
       );

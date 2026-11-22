@@ -1,10 +1,19 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useSearchParams } from "react-router-dom";
 import { toast } from "sonner";
-import { Download, FileSpreadsheet, FileText, Save, Trash2 } from "lucide-react";
+import {
+  BarChart3,
+  Download,
+  Eye,
+  FileSpreadsheet,
+  FileText,
+  Save,
+  Share2,
+  Trash2,
+} from "lucide-react";
 import api, { BASE_PATH } from "@/lib/api";
 import { useFetch } from "@/hooks/useList";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/common/EliteInputs";
 import { DateInput } from "@/components/common/DateInput";
@@ -136,6 +145,29 @@ function CompareScale({ f, setF }) {
   const put = (k, v) => setF({ ...f, [k]: v || undefined });
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm" data-testid="u-compare-scale">
+      <div
+        className="u-seg mr-2"
+        role="group"
+        aria-label="This view or compared"
+        data-testid="u-seg-compare"
+      >
+        <button
+          type="button"
+          data-on={!f.compare}
+          onClick={() => setF({ ...f, compare: undefined, compare_date: undefined })}
+          data-testid="u-seg-this"
+        >
+          <Eye className="h-3.5 w-3.5" /> This view
+        </button>
+        <button
+          type="button"
+          data-on={!!f.compare}
+          onClick={() => setF({ ...f, compare: f.compare || "last_month" })}
+          data-testid="u-seg-compared"
+        >
+          <BarChart3 className="h-3.5 w-3.5" /> Compared
+        </button>
+      </div>
       <span className="text-xs uppercase tracking-wider text-[var(--u-muted)]">Compare with</span>
       {COMPARE.map(([k, t]) => (
         <button
@@ -179,7 +211,7 @@ function CompareScale({ f, setF }) {
   );
 }
 
-function BookButtons({ f, keys, preset }) {
+function BookButtons({ f, keys, preset, children }) {
   const [job, setJob] = useState(null);
   useEffect(() => {
     if (!job || job.status !== "running") return undefined;
@@ -203,6 +235,14 @@ function BookButtons({ f, keys, preset }) {
       toast.error(e?.response?.data?.detail || "Could not start the book");
     }
   };
+  const share = async () => {
+    try {
+      await navigator.clipboard.writeText(window.location.href);
+      toast.success("Link copied — it opens this report for anyone with access");
+    } catch {
+      toast.error("Could not copy the link");
+    }
+  };
   // a fresh signed 10-minute link each click (a plain href carries no Bearer token)
   const download = async () => {
     try {
@@ -213,13 +253,38 @@ function BookButtons({ f, keys, preset }) {
     }
   };
   return (
-    <div className="flex flex-wrap items-center gap-2" data-testid="u-book">
-      <Button onClick={() => start("pdf")} data-testid="u-book-pdf">
-        <FileText className="mr-1 h-4 w-4" /> PDF book
-      </Button>
-      <Button variant="outline" onClick={() => start("xlsx")} data-testid="u-book-xlsx">
-        <FileSpreadsheet className="mr-1 h-4 w-4" /> Excel workbook
-      </Button>
+    <div className="space-y-2" data-testid="u-book">
+      <div className="u-tiles">
+        <button
+          type="button"
+          className="u-tile u-tile-primary"
+          onClick={() => start("pdf")}
+          data-testid="u-book-pdf"
+        >
+          <FileText className="h-6 w-6" />
+          <span>
+            Download PDF book<small>Print-ready, every chart and check</small>
+          </span>
+        </button>
+        <button
+          type="button"
+          className="u-tile"
+          onClick={() => start("xlsx")}
+          data-testid="u-book-xlsx"
+        >
+          <FileSpreadsheet className="h-6 w-6" />
+          <span>
+            Download Excel<small>One sheet per section</small>
+          </span>
+        </button>
+        <button type="button" className="u-tile" onClick={share} data-testid="u-share">
+          <Share2 className="h-6 w-6" />
+          <span>
+            Share<small>Copy a link to this view</small>
+          </span>
+        </button>
+        {children}
+      </div>
       {job?.status === "running" && (
         <span className="text-sm" data-testid="u-book-progress">
           Building {job.title}… {job.progress}%
@@ -228,7 +293,7 @@ function BookButtons({ f, keys, preset }) {
       {job?.status === "done" && (
         <button
           type="button"
-          className="u-chip inline-flex items-center gap-1"
+          className="u-chip inline-flex items-center gap-1 px-3 py-1"
           onClick={download}
           data-testid="u-book-download"
         >
@@ -244,7 +309,7 @@ function BookButtons({ f, keys, preset }) {
   );
 }
 
-function Views({ f, keys, preset, load }) {
+function useViews(f, keys, preset) {
   const { data, reload } = useFetch("/universal/views");
   const [name, setName] = useState("");
   const save = async () => {
@@ -253,45 +318,121 @@ function Views({ f, keys, preset, load }) {
     reload();
     toast.success("View saved");
   };
+  return { items: data?.items || [], reload, name, setName, save };
+}
+
+function Views({ v, load }) {
   return (
     <div className="flex flex-wrap items-center gap-2" data-testid="u-views">
-      {(data?.items || []).map((v) => (
-        <span key={v.id} className="u-chip inline-flex items-center gap-1">
-          <button type="button" onClick={() => load(v)} data-testid={`u-view-${v.id}`}>
-            {v.name}
+      {v.items.map((x) => (
+        <span key={x.id} className="u-chip inline-flex items-center gap-1 px-3 py-1">
+          <button type="button" onClick={() => load(x)} data-testid={`u-view-${x.id}`}>
+            {x.name}
           </button>
           <button
             type="button"
             aria-label="Delete view"
             onClick={async () => {
-              await api.delete(`/universal/views/${v.id}`);
-              reload();
+              await api.delete(`/universal/views/${x.id}`);
+              v.reload();
             }}
-            data-testid={`u-view-del-${v.id}`}
+            data-testid={`u-view-del-${x.id}`}
           >
             <Trash2 className="h-3 w-3" />
           </button>
         </span>
       ))}
       <Input
-        className="w-44"
-        placeholder="Save this view as…"
-        value={name}
-        onChange={(e) => setName(e.target.value)}
+        className="w-56"
+        placeholder="Name this view to save it…"
+        value={v.name}
+        onChange={(e) => v.setName(e.target.value)}
         data-testid="u-view-name"
       />
-      <Button
-        size="sm"
-        variant="outline"
-        why={"Name the view first"}
-        disabled={!name.trim()}
-        onClick={save}
-        data-testid="u-view-save"
-      >
-        <Save className="mr-1 h-3.5 w-3.5" /> Save
-      </Button>
     </div>
   );
+}
+
+function SaveTile({ v }) {
+  return (
+    <button
+      type="button"
+      className="u-tile"
+      disabled={!v.name.trim()}
+      title={v.name.trim() ? "" : "Name the view first"}
+      onClick={v.save}
+      data-testid="u-view-save"
+    >
+      <Save className="h-6 w-6" />
+      <span>
+        Save view<small>{v.name.trim() ? `as “${v.name.trim()}”` : "Name it first, below"}</small>
+      </span>
+    </button>
+  );
+}
+
+function Rail({ steps }) {
+  const [on, setOn] = useState(0);
+  const ref = useRef(null);
+  useEffect(() => {
+    const els = steps.map((s) => document.querySelector(`[data-sec="${s.key}"]`)).filter(Boolean);
+    if (!els.length) return undefined;
+    const io = new IntersectionObserver(
+      (es) => {
+        const vis = es
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (vis[0]) setOn(steps.findIndex((s) => s.key === vis[0].target.dataset.sec));
+      },
+      { rootMargin: "-20% 0px -60% 0px" },
+    );
+    els.forEach((e) => io.observe(e));
+    return () => io.disconnect();
+  }, [steps]);
+  useEffect(() => {
+    ref.current
+      ?.querySelector(`[data-on="true"]`)
+      ?.scrollIntoView({ block: "nearest", inline: "center" });
+  }, [on]);
+  const [mobile, setMobile] = useState(() => window.matchMedia("(max-width: 767px)").matches);
+  useEffect(() => {
+    const mq = window.matchMedia("(max-width: 767px)");
+    const fn = (e) => setMobile(e.matches);
+    mq.addEventListener("change", fn);
+    return () => mq.removeEventListener("change", fn);
+  }, []);
+  if (!steps.length) return null;
+  const go = (i) => {
+    setOn(i);
+    document
+      .querySelector(`[data-sec="${steps[i].key}"]`)
+      ?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+  const nav = (
+    <nav className="u-rail" aria-label="Sections" data-testid="u-rail">
+      <p className="u-eyebrow mb-2" data-testid="u-rail-progress">
+        Universal · {on + 1} / {steps.length}
+      </p>
+      <ol ref={ref}>
+        {steps.map((s, i) => (
+          <li key={s.key}>
+            <button
+              type="button"
+              className="u-step"
+              data-on={i === on}
+              aria-current={i === on ? "step" : undefined}
+              onClick={() => go(i)}
+              data-testid={`u-step-${s.key}`}
+            >
+              <i>{i + 1}</i> {s.label}
+            </button>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+  // mobile: bottom-fixed, outside any transformed ancestor (a portal keeps it on the viewport)
+  return mobile ? createPortal(<div className="u-wrap">{nav}</div>, document.body) : nav;
 }
 
 export default function Universal() {
@@ -303,6 +444,7 @@ export default function Universal() {
   const [out, setOut] = useState(null);
   const [busy, setBusy] = useState(false);
   const report = sp.get("report");
+  const v = useViews(f, keys || meta?.presets?.[preset]?.sections || [], keys ? null : preset);
   const sel = useMemo(() => keys || meta?.presets?.[preset]?.sections || [], [keys, meta, preset]);
   useEffect(() => {
     if (!meta || report) return;
@@ -437,24 +579,29 @@ export default function Universal() {
               {out?.estimate &&
                 `Book ≈ ${out.estimate.pages} pages, about ${out.estimate.seconds} s.`}
             </p>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <BookButtons f={f} keys={sel} preset={keys ? null : preset} />
-              <Views
-                f={f}
-                keys={sel}
-                preset={keys ? null : preset}
-                load={(v) => {
-                  setF(v.filters || {});
-                  if (v.preset) {
-                    setPreset(v.preset);
-                    setKeys(null);
-                  } else setKeys(v.sections);
-                }}
-              />
-            </div>
+            <Views
+              v={v}
+              load={(x) => {
+                setF(x.filters || {});
+                if (x.preset) {
+                  setPreset(x.preset);
+                  setKeys(null);
+                } else setKeys(x.sections);
+              }}
+            />
+            <BookButtons f={f} keys={sel} preset={keys ? null : preset}>
+              <SaveTile v={v} />
+            </BookButtons>
           </>
         )}
       </section>
+      {!report && out && (
+        <Rail
+          steps={meta.sections
+            .filter((s) => (s.key === "checks" ? sel.includes("checks") : out.sections?.[s.key]))
+            .map((s) => ({ key: s.key, label: labels[s.key] }))}
+        />
+      )}
       {report ? (
         <Report4 k={report} f={f} title={REPORTS.find((r) => r[0] === report)?.[1]} />
       ) : (
