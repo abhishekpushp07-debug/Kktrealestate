@@ -110,7 +110,7 @@ def test_suite_runs_on_fake_supabase_and_guard_refuses_real(monkeypatch):
     supa._guard(1024)
     with pytest.raises(RuntimeError, match="REAL_SUPABASE_FORBIDDEN"):
         supa._guard(1025)
-    assert supa.tus_endpoint() == "https://abcd.storage.supabase.co/storage/v1/upload/resumable"
+    assert supa.tus_endpoint() == "https://abcd.storage.supabase.co/storage/v1/upload/resumable/sign"
 
 
 def test_media_folder_from_public_url(monkeypatch):
@@ -126,6 +126,31 @@ def test_media_folder_from_public_url(monkeypatch):
     monkeypatch.setenv("MEDIA_ENV", "preview")  # never read: the live slot may carry a copied value
     monkeypatch.setenv("ERP_PUBLIC_URL", "https://erp.kkt.in")
     assert supa.env_name() == "prod"
+
+
+def test_shared_project_keys_split_preview_and_prod_folders(monkeypatch):
+    """Preview and live share one Supabase project: every object path starts with the deployment's own folder."""
+    monkeypatch.setenv("ERP_PUBLIC_URL", "https://flat-ledger-11--18pq6xp9.preview.emergentagent.com")
+    assert supa.object_path("c1", "photo", "ab" * 32, "jpg").startswith("preview/c1/photo/")
+    monkeypatch.setenv("ERP_PUBLIC_URL", "https://erp.kkt.in")
+    assert supa.object_path("c1", "photo", "ab" * 32, "jpg").startswith("prod/c1/photo/")
+
+
+def test_real_missing_object_answers_are_not_found():
+    """Real Supabase: a missing object is 400/422 + NoSuchKey (GET) or a body-less 400 (HEAD) — never a rejection."""
+    import httpx
+
+    def resp(method, code, body=b""):
+        return httpx.Response(
+            code, content=body, request=httpx.Request(method, "https://x.supabase.co/storage/v1/object/a")
+        )
+
+    nf = b'{"statusCode":"404","error":"not_found","message":"Object not found","code":"NoSuchKey"}'
+    assert supa._check(resp("HEAD", 400), ok404=True) is None
+    assert supa._check(resp("HEAD", 422), ok404=True) is None
+    assert supa._check(resp("GET", 400, nf), ok404=True) is None
+    with pytest.raises(supa.Rejected):
+        supa._check(resp("POST", 400, b'{"statusCode":"415","error":"invalid_mime_type"}'), ok404=True)
 
 
 def test_routing_by_kind(monkeypatch):
@@ -349,7 +374,8 @@ def test_system_health_line(A):
     assert (
         s["configured"]
         and s["connected"]
-        and s["plan_bytes"] == 1024**3
+        and s["plan_bytes"]
+        == int(float(os.environ.get("SUPABASE_PLAN_GB") or 1) * 1024**3)  # plan from env (Pro = 100)
         and s["media_folder"] == "preview"
         and s["tone"] in ("ok", "amber", "red")
     )
@@ -407,3 +433,13 @@ def test_real_project_waits_for_smoke(monkeypatch):
     d.settings = _S(None)
     out = asyncio.run(media.switch_on())
     assert out["switched_on"] is False and "smoke" in out["why"] and not supa.routing_on()
+
+
+def test_plan_bands_follow_the_configured_plan(monkeypatch):
+    """SUPABASE_PLAN_GB = 100 (Pro): amber at 70 GB, red at 90 GB; the plan size only colours the line."""
+    from services import media
+
+    monkeypatch.setenv("SUPABASE_PLAN_GB", "100")
+    plan, gb = supa.plan_bytes(), 1024**3
+    assert plan == 100 * gb
+    assert [media.tone(x * gb, plan) for x in (8, 69, 70, 89, 90)] == ["ok", "ok", "amber", "amber", "red"]

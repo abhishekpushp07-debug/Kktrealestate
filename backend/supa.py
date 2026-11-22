@@ -179,8 +179,21 @@ def _timeout(size: int = 0) -> httpx.Timeout:
 TRIES = 3
 
 
+def _missing(r: httpx.Response) -> bool:
+    """Real Supabase answers a missing object with 400/422 + {"statusCode":"404","code":"NoSuchKey"}; a HEAD has no
+    body to read, so a HEAD 400/422 is the same "not found"."""
+    if r.status_code == 404:
+        return True
+    if r.status_code in (400, 422):
+        if r.request.method == "HEAD":
+            return True
+        t = r.text.lower()
+        return "not found" in t or "nosuchkey" in t or '"statuscode":"404"' in t.replace(" ", "")
+    return False
+
+
 def _check(r: httpx.Response, ok404: bool) -> httpx.Response | None:
-    if r.status_code == 404 or (r.status_code == 400 and "not found" in r.text.lower()):
+    if _missing(r):
         if ok404:
             return None
         raise ApiError(404, "File not found in storage", "NOT_FOUND")
@@ -374,7 +387,7 @@ def tus_endpoint() -> str:
     host = urlparse(url).hostname or ""
     if host.endswith(".supabase.co") and ".storage." not in host:
         url = url.replace(".supabase.co", ".storage.supabase.co")
-    return f"{url}/storage/v1/upload/resumable"
+    return f"{url}/storage/v1/upload/resumable/sign"  # signed (x-signature) TUS; the plain endpoint wants a JWT
 
 
 _view_cache: dict = {}

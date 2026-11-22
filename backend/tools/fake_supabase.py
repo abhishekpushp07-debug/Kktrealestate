@@ -99,8 +99,8 @@ class _H(BaseHTTPRequestHandler):
     def _read(self, bucket: str, path: str, head_only=False):
         f = _file(bucket, path)
         if not os.path.isfile(f):
-            return self._send(
-                404 if head_only else 400, {"statusCode": "404", "error": "not_found", "message": "Object not found"}
+            return self._send(  # as the real project: 400 (a HEAD gets no body), NoSuchKey
+                400, {"statusCode": "404", "error": "not_found", "message": "Object not found", "code": "NoSuchKey"}
             )
         meta = json.load(open(f + ".meta"))
         data = open(f, "rb").read()
@@ -254,7 +254,9 @@ class _H(BaseHTTPRequestHandler):
                         {"name": n, "metadata": json.load(open(full + ".meta")) if os.path.isfile(full) else None}
                     )
             return self._send(200, out)
-        if p in ("/upload/resumable", "/upload/resumable/"):
+        if p in ("/upload/resumable", "/upload/resumable/"):  # as the real project: a signature is not a JWT here
+            return self._send(400, {"statusCode": "403", "code": "AccessDenied", "message": "Invalid Compact JWS"})
+        if p in ("/upload/resumable/sign", "/upload/resumable/sign/"):
             tok = self.headers.get("x-signature") or ""
             t = UP_TOKENS.get(tok)
             meta = {}
@@ -274,7 +276,7 @@ class _H(BaseHTTPRequestHandler):
             }
             first = self._body()
             TUS[uid]["data"] += first
-            loc = f"{URL}/storage/v1/upload/resumable/{uid}"
+            loc = f"{URL}/storage/v1/upload/resumable/sign/{uid}"
             return self._finish_tus(uid, 201, {"Location": loc})
         if p.startswith("/object/"):
             return self._put_admin(p)

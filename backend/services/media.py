@@ -403,6 +403,12 @@ async def switch_on() -> dict:
     return {"switched_on": True, "buckets": buckets, "migration_started": started}
 
 
+def tone(used: int, plan: int) -> str:
+    """Amber from 70 % of the plan, red from 90 % (Pro 100 GB → 70 / 90 GB). Display only: nothing blocks on it."""
+    pct = used * 100 / plan
+    return "red" if pct >= 90 else "amber" if pct >= 70 else "ok"
+
+
 # ---- System Health (REQ-523) --------------------------------------------------------------------------------------
 async def status() -> dict:
     if not supa.active():
@@ -436,7 +442,7 @@ async def status() -> dict:
     )
     used = sum(r["bytes"] for r in out["by_bucket"])
     pct = round(used * 100 / out["plan_bytes"], 1)
-    out.update({"used_bytes": used, "percent": pct, "tone": "red" if pct >= 90 else "amber" if pct >= 70 else "ok"})
+    out.update({"used_bytes": used, "percent": pct, "tone": tone(used, out["plan_bytes"])})
     for k, s in (("integrity", "media_integrity_last"), ("migration", "media_migration")):
         out[k] = ((await db.settings.find_one({"key": s}, {"_id": 0, "value": 1})) or {}).get("value")
     if out["integrity"]:
