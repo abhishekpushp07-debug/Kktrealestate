@@ -3,7 +3,9 @@
 from collections import defaultdict
 
 from reports_universal import engine as E
-from services.pdf import fmt_date, inr
+from services.pdf import fmt_date
+
+inr = E.money  # JRN-282: every sentence follows the view's money scale
 
 LINK = "/bookings/{booking_id}"
 
@@ -97,25 +99,48 @@ def _waived_p5(ds):
     return 0
 
 
-def build(user_f: dict, ds: dict, keys: list[str]) -> dict:
-    ds["_f"] = user_f
+def _head(ds: dict):
     hl = E._hl(ds)
-    rows = ds["rows"]
-    t = E.totals(rows, hl)
+    t = E.totals(ds["rows"], hl)
     towers = E.by_tower(ds)
     t["area_sqft"] = sum(x["area_sqft"] for x in towers)
+    return hl, t, towers, sum(round(d.get("amount_paise") or 0) for d in ds["disb"])
+
+
+def _compared(k: list[dict], k0: list[dict], label: str) -> list[dict]:
+    """JRN-282: each KPI carries the compared value and its change (amount and %)."""
+    was = {x["key"]: x["value"] for x in k0}
+    for x in k:
+        if x["key"] in was:
+            d = x["value"] - was[x["key"]]
+            x |= {"prev": was[x["key"]], "change": d, "change_pct": E.pct(d, was[x["key"]]), "vs": label}
+    return k
+
+
+def build(user_f: dict, ds: dict, keys: list[str], prev: dict | None = None) -> dict:
+    E.set_scale(user_f)
+    ds["_f"] = user_f
+    hl, t, towers, disbursed = _head(ds)
+    rows = ds["rows"]
     lines = E.three_lines(rows, hl)
     months = E.by_month(ds["pays"])
-    disbursed = sum(round(d.get("amount_paise") or 0) for d in ds["disb"])
     live, collapsed = E.collapse(towers)
     out = {"scope": scope_sentence(user_f, ds), "as_of": ds["as_of"], "stamp": ds["stamp"], "sections": {}}
+    if user_f.get("scale") in E.SCALES:
+        out["scope"] += f" · amounts in ₹ {E.SCALES[user_f['scale']][1]}"
+    if prev:
+        label = E.COMPARE.get(user_f.get("compare"), "custom date")
+        out["compare"] = {"key": user_f.get("compare"), "label": label, "as_of": prev["as_of"]}
+        out["scope"] += f" · compared with {label} ({fmt_date(prev['as_of'])})"
     S = out["sections"]
     if "exec" in keys:
-        S["exec"] = {
-            "kpis": kpis(t, towers, disbursed),
-            "insights": E.insights(t, towers, rows, months),
-            "lines": lines,
-        }
+        k = kpis(t, towers, disbursed)
+        ins = E.insights(t, towers, rows, months)
+        if prev:
+            _, t0, towers0, disb0 = _head(prev)
+            k = _compared(k, kpis(t0, towers0, disb0), out["compare"]["label"])
+            ins = [E.compare_insight(t, t0, out["compare"]["label"], fmt_date(prev["as_of"]))] + ins[:4]
+        S["exec"] = {"kpis": k, "insights": ins, "lines": lines}
     if "money" in keys:
         fam = lines["Family"]["received"]
         S["money"] = {

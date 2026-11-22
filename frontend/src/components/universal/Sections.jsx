@@ -23,8 +23,36 @@ const STATUS = {
   Family: "#B8954A",
   "Landowner / blocked": "#8A7A55",
 };
-export const rs = (p) => inr((p || 0) / 100);
-const short = (p) => inrShort((p || 0) / 100);
+// JRN-282: one money scale for the whole view (set by the page before its sections render)
+let SCALE = null;
+export const setScale = (s) => {
+  SCALE = s || null;
+};
+const UNIT = { cr: [1e9, "Cr"], l: [1e7, "L"] };
+const scaled = (p) =>
+  `${p < 0 ? "-" : ""}₹${(Math.abs(p) / UNIT[SCALE][0]).toLocaleString("en-IN", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })} ${UNIT[SCALE][1]}`;
+export const rs = (p) => (UNIT[SCALE] ? scaled(p || 0) : inr((p || 0) / 100));
+const short = (p) =>
+  UNIT[SCALE] ? scaled(p || 0) : SCALE === "exact" ? rs(p) : inrShort((p || 0) / 100);
+
+function Change({ k }) {
+  if (k.prev == null) return null;
+  const up = k.change > 0;
+  const amt =
+    k.kind === "money" ? short(Math.abs(k.change)) : Math.abs(k.change).toLocaleString("en-IN");
+  return (
+    <span
+      className={`u-chg ${up ? "u-chg-up" : k.change < 0 ? "u-chg-down" : ""}`}
+      title={`Compared with ${k.vs}`}
+      data-testid={`u-kpi-chg-${k.key}`}
+    >
+      {up ? "▲" : k.change < 0 ? "▼" : "="} {amt} ({Math.abs(k.change_pct)} %) vs {k.vs}
+    </span>
+  );
+}
 const mon = (ym) =>
   ym?.length === 7
     ? new Date(`${ym}-01T00:00:00`).toLocaleString("en-IN", { month: "short", year: "numeric" })
@@ -66,6 +94,7 @@ export function Kpis({ kpis, f }) {
               {k.kind === "money" ? short(k.value) : k.value.toLocaleString("en-IN")}
             </b>
             {k.sub && <em>{k.sub}</em>}
+            <Change k={k} />
           </>
         );
         return k.kind === "money" ? (

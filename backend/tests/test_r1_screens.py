@@ -5,6 +5,7 @@ Reads only (one finance PDF build). Skips if the preview URL or Chromium is not 
 import os
 import pathlib
 import re
+import time
 
 import pytest
 import requests
@@ -97,3 +98,31 @@ def test_pdf_book_downloads_in_the_browser(page):
         page.click("[data-testid=u-book-download]")
     path = d.value.path()
     assert d.value.suggested_filename.endswith(".pdf") and pathlib.Path(path).read_bytes()[:5] == b"%PDF-"
+
+
+def test_compare_chips_and_money_scale_on_screen(page):
+    _builder(page)
+    page.click("[data-testid=u-compare-last_month]")
+    page.wait_for_selector("[data-testid=u-kpi-chg-received]", timeout=30000)
+    assert "vs last month" in page.inner_text("[data-testid=u-kpi-chg-received]")
+    assert page.inner_text("[data-testid=u-insights-exec] li").startswith("Since last month")
+    page.click("[data-testid=u-scale-l]")
+    page.wait_for_function(
+        "document.querySelector('[data-testid=u-scope]').innerText.includes('amounts in ₹ L')", timeout=30000
+    )
+    assert re.search(r"₹[\d,]+\.\d\d L", page.inner_text("[data-testid=u-kpi-received]"))
+    page.click("[data-testid=u-scale-exact]")
+    page.wait_for_function(
+        "!document.querySelector('[data-testid=u-kpi-received]').innerText.match(/ (Cr|L)\\b/)", timeout=30000
+    )
+
+
+def test_saved_project_view_restores_r1_proj(page):
+    _builder(page, "?preset=project")
+    name = f"proj-{int(time.time())}"
+    page.fill("[data-testid=u-view-name]", name)
+    page.click("[data-testid=u-view-save]")
+    page.click("[data-testid=u-preset-finance]")
+    page.wait_for_function("document.querySelector('[data-testid=u-code]').innerText.includes('R1-FINA')", timeout=30000)
+    page.get_by_role("button", name=name, exact=True).click()
+    page.wait_for_function("document.querySelector('[data-testid=u-code]').innerText.includes('R1-PROJ')", timeout=30000)

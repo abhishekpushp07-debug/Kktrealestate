@@ -26,8 +26,9 @@ from reportlab.platypus import (
 from reportlab.platypus.tableofcontents import TableOfContents
 
 from reports_universal import engine as E
+from reports_universal.engine import money as inr  # JRN-282: the book follows the view's money scale
 from services.elite.style import FONTS, PALETTE, register_fonts
-from services.pdf import fmt_date, inr
+from services.pdf import fmt_date
 
 register_fonts()
 import os as _os
@@ -189,7 +190,11 @@ def _bars(cats, series, names, w=480, h=170):
     b.categoryAxis.categoryNames = cats or [""]
     b.categoryAxis.labels.fontName = b.valueAxis.labels.fontName = SANS
     b.categoryAxis.labels.fontSize = b.valueAxis.labels.fontSize = 6
-    b.valueAxis.labelTextFormat = lambda v: f"₹{v / 1e9:,.1f} Cr" if abs(v) >= 1e8 else f"₹{v / 100:,.0f}"
+    b.valueAxis.labelTextFormat = (
+        (lambda v: f"₹{v / 1e9:,.1f} Cr" if abs(v) >= 1e8 else f"₹{v / 100:,.0f}")
+        if E.SCALE.get() == "exact"
+        else (lambda v: inr(int(v)))
+    )
     b.categoryAxis.style = "stacked"
     for i in range(len(series)):
         b.bars[i].fillColor = COLORS[i % len(COLORS)]
@@ -203,10 +208,21 @@ def _kv(x):
     return inr(x["value"]) if x["kind"] == "money" else f"{x['value']:,}"
 
 
+def _chg(x):
+    """JRN-282 change chip under a KPI: ▲ / ▼ amount (%) vs the compared date."""
+    if x.get("prev") is None:
+        return ""
+    d = x["change"]
+    arrow = "▲" if d > 0 else "▼" if d < 0 else "="
+    amt = inr(abs(d)) if x["kind"] == "money" else f"{abs(d):,}"
+    return f"<br/><font size=6.4 color='#1F6F5C'>{arrow} {amt} ({abs(x['change_pct'])} %) vs {x['vs']}</font>"
+
+
 def _kpis(k):
     cells = [[Paragraph(f"<font size=6.6 color='#8A7A55'>{x['label'].upper()}</font><br/><font name='{SERIF_B}' size=11.5>"
                         f"{_kv(x)}</font>"
-                        + (f"<br/><font size=6.4>{x['sub']}</font>" if x.get("sub") else ""), BODY) for x in k[i:i + 4]]
+                        + (f"<br/><font size=6.4>{x['sub']}</font>" if x.get("sub") else "") + _chg(x), BODY)
+              for x in k[i:i + 4]]
              for i in range(0, len(k), 4)]  # fmt: skip
     t = Table(cells, colWidths=[130] * 4)
     t.setStyle(TableStyle([("BOX", (0, 0), (-1, -1), 0.4, GOLD), ("INNERGRID", (0, 0), (-1, -1), 0.3, GOLD),
@@ -503,9 +519,9 @@ XL_CUST = ["Booking", "Customer", "Type", "Tower", "Flat", "Deal value", "Bills 
 
 def _xl_cust(r):
     return [r["booking_number"], r["customer_name"], r["customer_type"], r["tower"], r["flat"],
-            *(r[k] / 100 for k in ("total_deal_value", "bills_raised", "cash_received", "account_received", "total_due",
-                                   "advance_total")),
-            r.get("days_overdue") or 0, *((r.get(b) or 0) / 100 for b in E.BANDS), r["booking_id"]]  # fmt: skip
+            *(r[k] / E.divisor() for k in ("total_deal_value", "bills_raised", "cash_received", "account_received",
+                                           "total_due", "advance_total")),
+            r.get("days_overdue") or 0, *((r.get(b) or 0) / E.divisor() for b in E.BANDS), r["booking_id"]]  # fmt: skip
 
 
 def sheet_names(keys: list[str]) -> list[str]:
@@ -518,7 +534,9 @@ def xlsx(b: dict, base_url: str, keys: list[str]) -> bytes:
     wb = Workbook(write_only=True)
     S = b["sections"]
     lab = dict(E.SECTIONS)
-    money = "[>=10000000]₹##\\,##\\,##\\,##0;[>=100000]₹##\\,##\\,##0;₹##,##0"
+    D = E.divisor()
+    unit = dict(E.SCALES.values()).get(D) if D != 100 else None
+    money = f'"₹"#,##0.00" {unit}"' if unit else "[>=10000000]₹##\\,##\\,##\\,##0;[>=100000]₹##\\,##\\,##0;₹##,##0"
     CM = tuple(range(5, 11)) + (12, 13, 14, 15)
 
     def sheet(name, head, rows, mcols=(), link_col=None, ws=None, totals=True):
@@ -551,7 +569,7 @@ def xlsx(b: dict, base_url: str, keys: list[str]) -> bytes:
 
     ws = wb.create_sheet("Summary")
     ws.append([b["scope"]])
-    ws.append([f"As of {b['as_of']} · Ties to ledger ✓"])
+    ws.append([f"As of {b['as_of']} · Ties to ledger ✓ · amounts in " + (f"₹ {unit}" if unit else "full rupees")])
     for c in b["ties"]:
         ws.append([c["check"], c["a"], c["b"], "✓" if c["ok"] else "✗"])
     for k, _ in E.SECTIONS:
@@ -559,18 +577,22 @@ def xlsx(b: dict, base_url: str, keys: list[str]) -> bytes:
             continue
         name, x = lab[k], S.get(k)
         if k == "exec":
-            sheet(name, ["KPI", "Value"],
-                  [[q["label"], q["value"] / 100 if q["kind"] == "money" else q["value"]] for q in x["kpis"]], totals=False)  # fmt: skip
+            cmp = b.get("compare")
+            sheet(name, ["KPI", "Value"] + ([f"As of {cmp['as_of']} ({cmp['label']})", "Change", "Change %"] if cmp else []),
+                  [[q["label"], *((v / D if q["kind"] == "money" else v) for v in
+                                  ([q["value"], q["prev"], q["change"]] if cmp and "prev" in q else [q["value"]])),
+                    *([q["change_pct"]] if cmp and "prev" in q else [])] for q in x["kpis"]],
+                  mcols=(1, 2, 3) if cmp else (), totals=False)  # fmt: skip
         elif k == "money":
             sheet(name, ["Step / source", "Amount"],
-                  [[w["step"], w["value"] / 100] for w in x["waterfall"]] + [["", None]]
-                  + [[w["source"], w["value"] / 100] for w in x["sources"]] + [["Money from all sources", x["total"] / 100]],
+                  [[w["step"], w["value"] / D] for w in x["waterfall"]] + [["", None]]
+                  + [[w["source"], w["value"] / D] for w in x["sources"]] + [["Money from all sources", x["total"] / D]],
                   mcols=(1,), totals=False)  # fmt: skip
         elif k == "loan":
             ws2 = sheet(name, ["Bank", "Account", "Sanction", "Rate %"],
-                        [[q["bank"], q["account_no"], q["sanction"] / 100, q["rate"]] for q in x["loans"]], mcols=(2,))  # fmt: skip
+                        [[q["bank"], q["account_no"], q["sanction"] / D, q["rate"]] for q in x["loans"]], mcols=(2,))  # fmt: skip
             ws2.append([])
-            sheet(name, ["Date", "Tower", "Disbursed"], [[d["date"], d["tower"], d["amount"] / 100] for d in x["disbursements"]],
+            sheet(name, ["Date", "Tower", "Disbursed"], [[d["date"], d["tower"], d["amount"] / D] for d in x["disbursements"]],
                   mcols=(2,), ws=ws2)  # fmt: skip
         elif k == "inventory":
             ws2 = sheet(name, ["Status", "Flats"], [[d["status"], d["count"]] for d in x["donut"]], totals=False)
@@ -584,22 +606,22 @@ def xlsx(b: dict, base_url: str, keys: list[str]) -> bytes:
             )
         elif k == "collections":
             sheet(name, ["Month", "P5 mode", "Account", "Home loan"],
-                  [[m["month"], m["P5 mode"] / 100, m["Account"] / 100, m["Home loan"] / 100] for m in x["months"]], mcols=(1, 2, 3))  # fmt: skip
+                  [[m["month"], m["P5 mode"] / D, m["Account"] / D, m["Home loan"] / D] for m in x["months"]], mcols=(1, 2, 3))  # fmt: skip
         elif k == "dues":
             ws2 = sheet(name, ["Tower", *E.BAND_LABEL.values()],
-                        [[h["tower"], *(h[v] / 100 for v in E.BAND_LABEL.values())] for h in x["heat"]], mcols=(1, 2, 3, 4))  # fmt: skip
+                        [[h["tower"], *(h[v] / D for v in E.BAND_LABEL.values())] for h in x["heat"]], mcols=(1, 2, 3, 4))  # fmt: skip
             ws2.append([])
             sheet(name, XL_CUST, [_xl_cust(r) for r in x["top"]], mcols=CM, link_col=0, ws=ws2, totals=False)
         elif k == "advances":
             ws2 = sheet(name, XL_CUST, [_xl_cust(r) for r in x["advances"]], mcols=CM, link_col=0)
             ws2.append([])
             sheet(name, ["Booking", "Customer", "Refund owed"],
-                  [[r["booking_number"], r["customer_name"], r["owed"] / 100] for r in x["refunds"]], mcols=(2,), ws=ws2)  # fmt: skip
+                  [[r["booking_number"], r["customer_name"], r["owed"] / D] for r in x["refunds"]], mcols=(2,), ws=ws2)  # fmt: skip
         elif k == "towers":
             sheet(name, ["Project", "Tower", "Flats", "Regular", "Family", "Left", "Deal value", "Bills raised", "Received",
                          "Balance due", "Advance"],
                   [[t["project"], t["tower"], t["flats"], t["sold_regular"], t["sold_family"], t["remaining"],
-                    *(t[q] / 100 for q in ("total_deal_value", "bills_raised", "received", "total_due", "advance_total"))]
+                    *(t[q] / D for q in ("total_deal_value", "bills_raised", "received", "total_due", "advance_total"))]
                    for t in x["rows"]], mcols=(6, 7, 8, 9, 10))  # fmt: skip
         elif k == "customers":
             sheet(name, XL_CUST, [_xl_cust(r) for r in x["regular"] + x["family"]], mcols=CM, link_col=0)

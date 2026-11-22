@@ -2,7 +2,8 @@
 booking rows, three totals, R0 Family helper, cleared receipts, project loans) — no parallel money maths."""
 
 from collections import defaultdict
-from datetime import date
+from contextvars import ContextVar
+from datetime import date, timedelta
 
 from db import db
 from reports_v3 import three
@@ -61,6 +62,51 @@ def flat_type(code: str | None) -> str:
 
 def _in(v, sel):
     return not sel or v in sel
+
+
+# ---- JRN-282: money scale (whole view: screen sentences, PDF, Excel) and compare-with ----------------------------
+SCALE = ContextVar("r1_scale", default="exact")
+SCALES = {"cr": (10**9, "Cr"), "l": (10**7, "L")}  # paise per unit
+COMPARE = {"last_month": "last month", "last_quarter": "last quarter", "last_fy": "last FY", "custom": "custom date"}
+
+
+def set_scale(f: dict) -> None:
+    SCALE.set(f.get("scale") if f.get("scale") in SCALES else "exact")
+
+
+def money(paise, blank_zero=False) -> str:
+    """₹ Cr / ₹ L at two decimals, or exact full rupees (the default)."""
+    from services.pdf import inr
+
+    sc = SCALES.get(SCALE.get())
+    if paise is None or not sc or (blank_zero and not paise):
+        return inr(paise, blank_zero)
+    return f"{'-' if paise < 0 else ''}₹{abs(paise) / sc[0]:,.2f} {sc[1]}"
+
+
+def divisor() -> int:
+    """Excel: paise → the unit shown (rupees for exact)."""
+    return SCALES.get(SCALE.get(), (100,))[0]
+
+
+def compare_date(f: dict, as_of: date) -> date | None:
+    """The as-of date of the comparison: the end of the previous month / quarter / FY (Apr–Mar), or a custom day."""
+    c = f.get("compare")
+    if c == "last_month":
+        return as_of.replace(day=1) - timedelta(days=1)
+    if c == "last_quarter":
+        return date(as_of.year, (as_of.month - 1) // 3 * 3 + 1, 1) - timedelta(days=1)
+    if c == "last_fy":
+        return date(as_of.year if as_of.month >= 4 else as_of.year - 1, 3, 31)
+    if c == "custom" and f.get("compare_date"):
+        d = date.fromisoformat(f["compare_date"])
+        return d if d < as_of else None
+    return None
+
+
+async def compare_dataset(user: dict, f: dict, ds: dict) -> dict | None:
+    d = compare_date(f, date.fromisoformat(ds["as_of"]))
+    return await dataset(user, {**f, "as_of": d.isoformat()}) if d else None
 
 
 async def dataset(user: dict, f: dict) -> dict:
@@ -237,9 +283,22 @@ def pct(a, b):
     return round(100 * a / b, 1) if b else 0.0
 
 
+def compare_insight(t: dict, t0: dict, label: str, when: str) -> str:
+    def move(name, a, b):
+        d = a - b
+        way = "up" if d > 0 else "down" if d < 0 else "unchanged"
+        return f"{name} {way}" + (f" {inr(abs(d))} ({abs(pct(d, b))} %)" if d else "") + f" to {inr(a)}"
+
+    inr = money
+    return (
+        f"Since {label} ({when}): {move('received', t['received'], t0['received'])}; "
+        f"{move('balance due', t['total_due'], t0['total_due'])}; {t['units'] - t0['units']:+,} flats booked."
+    )
+
+
 def insights(t: dict, towers: list[dict], rows: list[dict], months: list[dict]) -> list[str]:
     """REQ-496: fixed rules → up to five sentences."""
-    from services.pdf import inr
+    inr = money
 
     s = []
     if t["bills_raised"]:

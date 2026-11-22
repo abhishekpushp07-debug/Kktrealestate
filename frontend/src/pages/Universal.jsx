@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/common/EliteInputs";
 import { DateInput } from "@/components/common/DateInput";
-import { Section } from "@/components/universal/Sections";
+import { Section, setScale } from "@/components/universal/Sections";
 import { Report4, Ties } from "@/components/universal/Reports4";
 import "@/styles/universal.css";
 
@@ -118,6 +118,69 @@ function Filters({ meta, f, setF }) {
   );
 }
 
+const COMPARE = [
+  ["", "No comparison"],
+  ["last_month", "Last month"],
+  ["last_quarter", "Last quarter"],
+  ["last_fy", "Last FY"],
+  ["custom", "Custom date"],
+];
+const SCALES = [
+  ["", "Auto"],
+  ["cr", "₹ Cr"],
+  ["l", "₹ L"],
+  ["exact", "Exact"],
+];
+
+function CompareScale({ f, setF }) {
+  const put = (k, v) => setF({ ...f, [k]: v || undefined });
+  return (
+    <div className="flex flex-wrap items-center gap-2 text-sm" data-testid="u-compare-scale">
+      <span className="text-xs uppercase tracking-wider text-[var(--u-muted)]">Compare with</span>
+      {COMPARE.map(([k, t]) => (
+        <button
+          key={k || "none"}
+          type="button"
+          className="u-chip"
+          data-on={(f.compare || "") === k}
+          onClick={() =>
+            setF({
+              ...f,
+              compare: k || undefined,
+              compare_date: k === "custom" ? f.compare_date : undefined,
+            })
+          }
+          data-testid={`u-compare-${k || "none"}`}
+        >
+          {t}
+        </button>
+      ))}
+      {f.compare === "custom" && (
+        <Input
+          type="date"
+          className="w-40"
+          value={f.compare_date || ""}
+          onChange={(e) => put("compare_date", e.target.value)}
+          data-testid="u-compare-date"
+        />
+      )}
+      <span className="ml-4 text-xs uppercase tracking-wider text-[var(--u-muted)]">Amounts</span>
+      {SCALES.map(([k, t]) => (
+        <button
+          key={k || "auto"}
+          type="button"
+          className="u-chip"
+          data-on={(f.scale || "") === k}
+          onClick={() => put("scale", k)}
+          data-testid={`u-scale-${k || "auto"}`}
+        >
+          {t}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function BookButtons({ f, keys, preset }) {
   const [job, setJob] = useState(null);
   useEffect(() => {
@@ -183,11 +246,11 @@ function BookButtons({ f, keys, preset }) {
   );
 }
 
-function Views({ f, keys, load }) {
+function Views({ f, keys, preset, load }) {
   const { data, reload } = useFetch("/universal/views");
   const [name, setName] = useState("");
   const save = async () => {
-    await api.post("/universal/views", { name, filters: f, sections: keys });
+    await api.post("/universal/views", { name, filters: f, sections: keys, preset });
     setName("");
     reload();
     toast.success("View saved");
@@ -252,6 +315,7 @@ export default function Universal() {
       .catch(() => toast.error("Could not load the report"))
       .finally(() => setBusy(false));
   }, [meta, f, sel, report, keys, preset]);
+  setScale(f.scale);
   if (!meta) return <div className="p-8 text-sm">Loading…</div>;
   const labels = Object.fromEntries(meta.sections.map((s) => [s.key, s.label]));
   const toggle = (k) => setKeys(sel.includes(k) ? sel.filter((x) => x !== k) : [...sel, k]);
@@ -305,6 +369,7 @@ export default function Universal() {
       </header>
       <section className="u-card space-y-4" data-testid="u-builder">
         <Filters meta={meta} f={f} setF={setF} />
+        <CompareScale f={f} setF={setF} />
         {!report && (
           <>
             <div className="flex flex-wrap gap-2" data-testid="u-presets">
@@ -379,9 +444,13 @@ export default function Universal() {
               <Views
                 f={f}
                 keys={sel}
+                preset={keys ? null : preset}
                 load={(v) => {
                   setF(v.filters || {});
-                  setKeys(v.sections);
+                  if (v.preset) {
+                    setPreset(v.preset);
+                    setKeys(null);
+                  } else setKeys(v.sections);
                 }}
               />
             </div>

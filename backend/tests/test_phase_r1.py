@@ -353,3 +353,81 @@ def test_run_shows_code_and_meta_order(admin_headers):
     m = requests.get(f"{API}/universal/meta", headers=admin_headers, timeout=30).json()
     keys = [s["key"] for s in m["sections"]]
     assert keys.index("checks") < keys.index("definitions")
+
+
+# ---- JRN-282 compare-with + money scale, R1-b saved view code ------------------------------------------------------
+def test_compare_dates_month_quarter_fy_custom():
+    from datetime import date
+
+    from reports_universal import engine as E
+
+    d = date(2026, 11, 22)
+    assert E.compare_date({"compare": "last_month"}, d) == date(2026, 10, 31)
+    assert E.compare_date({"compare": "last_quarter"}, d) == date(2026, 9, 30)
+    assert E.compare_date({"compare": "last_fy"}, d) == date(2026, 3, 31)
+    assert E.compare_date({"compare": "last_fy"}, date(2027, 2, 1)) == date(2026, 3, 31)
+    assert E.compare_date({"compare": "custom", "compare_date": "2026-08-15"}, d) == date(2026, 8, 15)
+    assert E.compare_date({"compare": "custom", "compare_date": "2026-12-01"}, d) is None  # not before as-of
+    assert E.compare_date({}, d) is None
+
+
+@pytest.mark.parametrize("cmp", ["last_month", "last_quarter", "last_fy", "custom"])
+def test_compare_with_uses_the_as_of_figures(admin_headers, cmp):
+    f = {"compare": cmp, **({"compare_date": "2026-09-15"} if cmp == "custom" else {})}
+    d = _run(admin_headers, filters=f, preset="project")
+    c = d["compare"]
+    then = _run(admin_headers, filters={"as_of": c["as_of"]}, preset="project")
+    for k in d["sections"]["exec"]["kpis"]:
+        assert k["prev"] == _kpi(then, k["key"]), (cmp, k["key"])
+        assert k["change"] == k["value"] - k["prev"] and k["vs"] == c["label"]
+    assert d["sections"]["exec"]["insights"][0].startswith(f"Since {c['label']}")
+    assert "compared with" in d["scope"]
+
+
+def test_money_scale_cr_lakh_exact_in_sentences(admin_headers):
+    cr = _run(admin_headers, filters={"scale": "cr"}, preset="project")
+    lk = _run(admin_headers, filters={"scale": "l"}, preset="project")
+    ex = _run(admin_headers, filters={"scale": "exact"}, preset="project")
+    assert all(" Cr" in s or "₹" not in s for s in cr["sections"]["exec"]["insights"])
+    assert any(re.search(r"₹[\d,]+\.\d\d L\b", s) for s in lk["sections"]["exec"]["insights"])
+    assert any(re.search(r"₹\d{1,2}(,\d\d)*,\d{3}\b", s) for s in ex["sections"]["exec"]["insights"])  # full rupees
+    assert not any(re.search(r" (Cr|L)\b", s) for s in ex["sections"]["exec"]["insights"])
+    assert "amounts in ₹ Cr" in cr["scope"]
+
+
+def test_money_scale_reaches_excel_and_pdf(admin_headers):
+    from openpyxl import load_workbook
+    from pypdf import PdfReader
+
+    j = _book(admin_headers, preset="finance", format="xlsx", filters={"scale": "cr", "compare": "last_month"})
+    assert j["status"] == "done", j
+    wb = load_workbook(io.BytesIO(requests.get(f"{API}/universal/books/{j['id']}/file", headers=admin_headers, timeout=60).content))
+    assert "amounts in ₹ Cr" in wb["Summary"]["A2"].value
+    ex = wb[wb.sheetnames[1]]
+    head = [c.value for c in ex[1]]
+    assert head[:2] == ["KPI", "Value"] and "Change" in head
+    rows = {r[0].value: r for r in ex.iter_rows(min_row=2)}
+    d = _run(admin_headers, filters={"scale": "cr"}, preset="finance")
+    v = _kpi(d, "received")
+    cell = rows["Received"][1]
+    assert abs(cell.value - v / 1e9) < 1e-9 and "Cr" in cell.number_format
+    p = _book(admin_headers, preset="project", format="pdf", filters={"scale": "l"})
+    assert p["status"] == "done", p
+    t = "".join(pg.extract_text() or "" for pg in PdfReader(io.BytesIO(
+        requests.get(f"{API}/universal/books/{p['id']}/file", headers=admin_headers, timeout=60).content)).pages[:3])  # fmt: skip
+    assert re.search(r"₹[\d,]+\.\d\d L", t)
+
+
+def test_saved_view_restores_its_report_code(admin_headers):
+    r = requests.post(f"{API}/universal/views", json={"name": f"proj {uuid.uuid4().hex[:4]}", "filters": {"scale": "l"},
+                      "sections": E_PROJ(), "preset": "project"}, headers=admin_headers, timeout=30)  # fmt: skip
+    assert r.status_code == 201 and r.json()["code"] == "R1-PROJ", r.text
+    v = next(x for x in requests.get(f"{API}/universal/views", headers=admin_headers, timeout=30).json()["items"] if x["id"] == r.json()["id"])
+    assert v["preset"] == "project" and _run(admin_headers, filters=v["filters"], preset=v["preset"])["code"] == "R1-PROJ"
+    requests.delete(f"{API}/universal/views/{v['id']}", headers=admin_headers, timeout=30)
+
+
+def E_PROJ():
+    from reports_universal import engine as E
+
+    return E.PRESETS["project"][1]

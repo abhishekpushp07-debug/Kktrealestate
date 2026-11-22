@@ -46,13 +46,20 @@ def _book_link(book_id: str, company_id: str) -> str:
     from routers.files import _sign
 
     exp = int(time.time()) + BOOK_LINK_TTL_S
-    return f"/api/universal/books/{book_id}/dl?exp={exp}&c={company_id}&sig={_sign(f'book:{company_id}:{book_id}', exp)}"
+    return (
+        f"/api/universal/books/{book_id}/dl?exp={exp}&c={company_id}&sig={_sign(f'book:{company_id}:{book_id}', exp)}"
+    )
 
 
 class ViewIn(BaseModel):
     name: str = Field(min_length=1, max_length=80)
     filters: dict = Field(default_factory=dict)
     sections: list[str] = Field(default_factory=list)
+    preset: str | None = None  # R1-b: a view saved from a preset restores that preset (and its report code)
+
+
+def _code(preset: str | None) -> str:
+    return f"R1-{(preset or 'UNI').upper()[:4]}"
 
 
 def _keys(sel: Sel) -> list[str]:
@@ -98,12 +105,13 @@ async def meta(user: dict = Depends(require(PERM))):
 async def run(sel: Sel, user: dict = Depends(require(PERM))):
     t0 = time.perf_counter()
     keys = _keys(sel)
-    out = V.build(sel.filters, await E.dataset(user, sel.filters), keys)
+    ds = await E.dataset(user, sel.filters)
+    out = V.build(sel.filters, ds, keys, await E.compare_dataset(user, sel.filters, ds) if "exec" in keys else None)
     n = len(out["sections"].get("customers", {}).get("regular", [])) + len(
         out["sections"].get("customers", {}).get("family", [])
     )
     out["estimate"] = {"pages": 3 + 2 * len(keys) + n, "seconds": max(2, round(n / 40))}
-    out["code"] = f"R1-{(sel.preset or 'UNI').upper()[:4]}"
+    out["code"] = _code(sel.preset)
     out["ms"] = round((time.perf_counter() - t0) * 1000)
     return out
 
@@ -111,6 +119,7 @@ async def run(sel: Sel, user: dict = Depends(require(PERM))):
 @router.post("/drill")
 async def drill(body: DrillIn, user: dict = Depends(require(PERM))):
     """REQ: every money KPI card opens the rows behind it; the rows add up to the card."""
+    E.set_scale(body.filters)
     out = V.drill(body.kpi, body.filters, await E.dataset(user, body.filters))
     if out is None:
         raise ApiError(404, "No rows behind this figure", "NOT_FOUND")
@@ -122,6 +131,7 @@ async def report(key: str, sel: Sel, user: dict = Depends(require(PERM))):
     if key not in V.REPORTS:
         raise ApiError(404, "Report not found", "NOT_FOUND")
     t0 = time.perf_counter()
+    E.set_scale(sel.filters)
     out = V.REPORTS[key](sel.filters, await E.dataset(user, sel.filters))
     return out | {"ms": round((time.perf_counter() - t0) * 1000)}
 
@@ -169,10 +179,10 @@ async def _build(job, user, sel, keys, base_url):
     try:
         t0 = time.perf_counter()
         ds = await E.dataset(user, sel.filters)
-        b = V.build(sel.filters, ds, keys)
+        b = V.build(sel.filters, ds, keys, await E.compare_dataset(user, sel.filters, ds) if "exec" in keys else None)
         co = await db.companies.find_one({"id": user["company_id"]}, {"_id": 0, "name": 1}) or {}
         meta = {"title": job["title"], "company": co.get("name", ""), "scope": b["scope"], "as_of": b["as_of"],
-                "code": f"R1-{(sel.preset or 'UNI').upper()[:4]}", "verify": BK.verify_code(sel.filters, ds["stamp"])}  # fmt: skip
+                "code": _code(sel.preset), "verify": BK.verify_code(sel.filters, ds["stamp"])}  # fmt: skip
 
         def prog(i, n):
             loop.call_soon_threadsafe(
@@ -214,7 +224,9 @@ async def book_status(book_id: str, user: dict = Depends(require(PERM))):
     if j["status"] == "stopped":
         j["message"] = "Build stopped — try again"
     if j["status"] == "done":
-        j["download_url"] = _book_link(book_id, user["company_id"])  # signed 10 min: a browser <a> carries no Bearer token
+        j["download_url"] = _book_link(
+            book_id, user["company_id"]
+        )  # signed 10 min: a browser <a> carries no Bearer token
     return j
 
 
@@ -269,6 +281,8 @@ async def save_view(body: ViewIn, request: Request, user: dict = Depends(require
         "company_id": user["company_id"],
         "user_id": user["id"],
         **body.model_dump(),
+        "preset": body.preset if body.preset in E.PRESETS else None,
+        "code": _code(body.preset if body.preset in E.PRESETS else None),
         "created_at": now_iso(),
     }
     await db.report_views.insert_one(dict(v))
