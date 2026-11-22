@@ -49,6 +49,9 @@ def test_nightly_loop_fires_at_3am_ist(monkeypatch, frozen, expected_sleep):
         if len(sleeps) > 1:
             raise _Stop
 
+    from services import owner_bootstrap as ob
+
+    monkeypatch.setattr(ob, "_SEEN_HOSTS", {"preview.example"})  # D5: loop waits until this process served a host
     monkeypatch.setattr(dr, "datetime", _frozen(frozen))
     monkeypatch.setattr(dr, "catch_up", no_catch_up)
     monkeypatch.setattr(dr, "mark_interrupted", none)

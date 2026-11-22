@@ -32,6 +32,7 @@ ERRORS: dict[str, tuple[int, ...]] = {
     "COST_NOT_SET": (409,),
     "DB_TIMEOUT": (503,),
     "DEMO_LOGIN_DISABLED": (401,),
+    "DEMO_ONLY": (403,),
     "DISCOUNT_TOO_HIGH": (422,),
     "DOCS_BUILD_FAILED": (500,),
     "DUPLICATE": (409,),

@@ -16,6 +16,7 @@ BACKEND = Path(__file__).resolve().parents[1]
 SCRATCH = os.environ["DB_NAME"] + "_ctrtest"
 PORT = 8032
 BYPASS = os.environ.get("LOGIN_RATE_LIMIT_BYPASS_TOKEN", "kkt-test-bypass-local")
+INGRESS = {"X-Forwarded-Host": "kkt-ctrtest.preview.emergentagent.com"}  # D5: reseed needs a served preview host
 
 
 def _copy_db(url, src):
@@ -69,13 +70,13 @@ def test_reseed_leaves_every_counter_at_or_above_previous():
         tok = httpx.post(
             f"{base}/api/auth/login",
             json={"email": "admin@kkt.in", "password": DEMO_PASSWORD},
-            headers={"X-Rate-Limit-Bypass": BYPASS},
+            headers={"X-Rate-Limit-Bypass": BYPASS, **INGRESS},
             timeout=30,
         ).json()["access_token"]
         r = httpx.post(
             f"{base}/api/admin/reseed",
             json={"confirm": "RESEED"},
-            headers={"Authorization": f"Bearer {tok}"},
+            headers={"Authorization": f"Bearer {tok}", **INGRESS},
             timeout=600,
         )
         assert r.status_code == 200, r.text
