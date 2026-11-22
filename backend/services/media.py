@@ -547,6 +547,26 @@ async def status() -> dict:
             "message": "Supabase: waiting for the production project keys (Manage Publishes → Secrets)",
             "media_folder": supa.env_name(),
         }
+    if (mm := supa.host_mismatch()) and not supa.dormant():
+        return {
+            "configured": False,
+            "connected": False,
+            "dormant": True,
+            "tone": "red",
+            "message": f"ERP_PUBLIC_URL ({mm[0] or 'empty'}) doesn't match this site ({mm[1]}): "
+            "set it in Manage Publishes → Secrets",
+            "media_folder": supa.env_name(),
+        }
+    url, key = supa._cfg()
+    if url and key and not supa.dormant() and not supa.host_ok():
+        return {
+            "configured": False,
+            "connected": False,
+            "dormant": True,
+            "tone": "amber",
+            "message": f"Supabase: waiting for the first request on {supa.expected_host() or 'ERP_PUBLIC_URL'}",
+            "media_folder": supa.env_name(),
+        }
     if not supa.active():
         return {
             "configured": False,

@@ -371,3 +371,112 @@ def test_no_runtime_writes_under_the_reload_tree():
 
     for p in (exports.EXPORT_DIR, oc_parts_migration.REPORT):
         assert not os.path.abspath(p).startswith("/app/"), p
+
+
+# ---- D4: Supabase switches on only after a real request on ERP_PUBLIC_URL's own host -----------------------------
+def _d4(monkeypatch, erp, ref="liveprojectref0000000", real=True):
+    calls = _d1_env(monkeypatch, ref)
+    monkeypatch.setenv("ERP_PUBLIC_URL", erp)
+    monkeypatch.setattr(supa, "is_real", lambda: real)
+    monkeypatch.setattr(supa, "_HOST", {"match": False, "mismatch": None})
+    return calls
+
+
+def _switch_steps(monkeypatch):
+    from services import media
+
+    steps = []
+
+    async def smoke():
+        steps.append("smoke")
+
+    async def buckets():
+        steps.append("buckets")
+        supa._ready["buckets"] = True
+        return []
+
+    async def rep():
+        return {}
+
+    monkeypatch.setattr(media, "smoke_gate", smoke)
+    monkeypatch.setattr(supa, "ensure_buckets", buckets)
+    monkeypatch.setattr(media, "_report", rep)
+    monkeypatch.setattr(media, "start_migration", lambda: steps.append("migration") or True)
+    monkeypatch.setitem(supa._ready, "buckets", False)
+    return media, steps
+
+
+def test_d4_copied_preview_url_on_the_prod_site_stays_dormant_red(monkeypatch):
+    calls = _d4(monkeypatch, "https://flat-ledger-11.preview.emergentagent.com")
+    media, steps = _switch_steps(monkeypatch)
+    for h, p in (("10.0.3.7", "/api/health"), ("localhost:8001", "/api/x"), ("backend.svc.cluster.local", "/api/x")):
+        supa.note_host(h, p)  # probes and internal hosts never count
+    assert not supa.host_ok() and supa.host_mismatch() is None
+    supa.note_host("kkt.billpe.com", "/api/auth/me")
+    assert not supa.active() and supa.host_mismatch() == ("flat-ledger-11.preview.emergentagent.com", "kkt.billpe.com")
+    out = asyncio.run(media.switch_on_until_ready(every=0, tries=2))
+    st = asyncio.run(media.status())
+    assert out["switched_on"] is False and st["tone"] == "red" and "Manage Publishes → Secrets" in st["message"]
+    assert calls == [] and steps == []
+
+
+def test_d4_prod_url_on_the_preview_site_stays_dormant(monkeypatch):
+    calls = _d4(monkeypatch, "https://kkt.billpe.com")
+    supa.note_host("flat-ledger-11.preview.emergentagent.com", "/api/auth/me")
+    assert not supa.active() and supa.host_mismatch()[1] == "flat-ledger-11.preview.emergentagent.com"
+    assert calls == []
+
+
+def test_d4_matching_host_switches_on_preview_and_prod(monkeypatch):
+    for erp, host in (("https://flat-ledger-11.preview.emergentagent.com", "flat-ledger-11.preview.emergentagent.com"),
+                      ("https://kkt.billpe.com", "kkt.billpe.com")):  # fmt: skip
+        ref = "rkipwgdbrcttfvdwsdtw" if "preview" in erp else "liveprojectref0000000"
+        calls = _d4(monkeypatch, erp, ref)
+        media, steps = _switch_steps(monkeypatch)
+        assert not supa.active()  # nothing before the first real request
+        supa.note_host(f"{host}, 10.0.0.1", "/api/dashboard")
+        assert supa.active() and supa.routing_on() is False
+        out = asyncio.run(media.switch_on())
+        assert out["switched_on"] is True and steps == ["smoke", "buckets", "migration"] and calls == [], erp
+
+
+# ---- D5: demo refresh / reseed refused unless preview host + demo DB; demo logins host-gated ----------------------
+def test_d5_demo_refresh_and_reseed_refused_outside_the_preview_demo(monkeypatch):
+    from routers import demo_refresh as DR
+    from services import owner_bootstrap as OB
+
+    async def marked():
+        return True
+
+    async def unmarked():
+        return False
+
+    monkeypatch.setenv("DEMO_AUTO_REFRESH", "true")
+    monkeypatch.setattr(DR, "demo_marked", marked)
+    cases = [
+        (set(), "https://x.preview.emergentagent.com", "not served a request"),
+        ({"kkt.billpe.com"}, "https://x.preview.emergentagent.com", "not a preview host"),
+        ({"x.preview.emergentagent.com"}, "https://kkt.billpe.com", "ERP_PUBLIC_URL"),
+    ]
+    for seen, erp, why in cases:
+        monkeypatch.setattr(OB, "_SEEN_HOSTS", set(seen))
+        monkeypatch.setenv("ERP_PUBLIC_URL", erp)
+        assert why in (asyncio.run(DR.hard_guard()) or ""), (seen, erp)
+    monkeypatch.setattr(OB, "_SEEN_HOSTS", {"x.preview.emergentagent.com"})
+    monkeypatch.setenv("ERP_PUBLIC_URL", "https://x.preview.emergentagent.com")
+    assert asyncio.run(DR.hard_guard()) is None
+    monkeypatch.setattr(DR, "demo_marked", unmarked)
+    assert "not marked" in asyncio.run(DR.hard_guard())
+
+
+def test_d5_demo_logins_are_host_gated():
+    from types import SimpleNamespace
+
+    from services.owner_bootstrap import demo_login_allowed
+
+    def req(h):
+        return SimpleNamespace(headers={"x-forwarded-host": h})
+
+    assert demo_login_allowed(req("flat-ledger-11.preview.emergentagent.com"))
+    for h in ("kkt.billpe.com", "flat-ledger-11.emergent.host", "evil.preview.emergentagent.com.attacker.io"):
+        assert not demo_login_allowed(req(h)), h

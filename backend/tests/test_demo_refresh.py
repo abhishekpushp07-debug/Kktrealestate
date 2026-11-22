@@ -8,6 +8,17 @@ import requests
 
 from routers import demo_refresh as dr
 
+
+@pytest.fixture(autouse=True)
+def _demo_hard_guard_passes(monkeypatch):
+    """These tests drive the refresh logic with a fake db; D5's hard guard has its own tests (test_round3)."""
+
+    async def ok():
+        return None
+
+    monkeypatch.setattr(dr, "hard_guard", ok)
+
+
 PREVIEW = "kkt-homes-1--6y56mq2x.preview.emergentagent.com"
 
 

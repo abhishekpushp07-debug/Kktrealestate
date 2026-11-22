@@ -88,9 +88,41 @@ def dormant() -> bool:
     return bool(ref) and env_name() == "prod" and project_ref() == ref
 
 
+_HOST = {"match": False, "mismatch": None}  # D4: process-local — never trusted from a (possibly copied) database
+_INTERNAL = re.compile(r"^(localhost|127\.0\.0\.1|\d+\.\d+\.\d+\.\d+|[^.]+|.+\.(svc|local|internal|cluster\.local))$")
+HEALTH_PATHS = ("/api/health", "/api/ready", "/api/live", "/health", "/healthz", "/readyz")
+
+
+def expected_host() -> str:
+    return (urlparse((os.environ.get("ERP_PUBLIC_URL") or "").strip()).hostname or "").lower()
+
+
+def note_host(host: str, path: str = "") -> None:
+    """D4: Supabase may switch on only after this process served a real request on ERP_PUBLIC_URL's own host. Health
+    probes and internal hosts never count."""
+    host = (host or "").split(",")[0].strip().split(":")[0].lower()
+    if not host or path in HEALTH_PATHS:
+        return
+    if _INTERNAL.match(host):
+        return
+    if host == expected_host():
+        _HOST["match"] = True
+    else:
+        _HOST["mismatch"] = host
+
+
+def host_ok() -> bool:
+    """A local fake Supabase (dev / test servers, no real files at stake) needs no host proof."""
+    return not is_real() or (_HOST["match"] and not _HOST["mismatch"])
+
+
+def host_mismatch() -> tuple[str, str] | None:
+    return (expected_host(), _HOST["mismatch"]) if _HOST["mismatch"] else None
+
+
 def active() -> bool:
     url, key = _cfg()
-    return bool(url and key) and not dormant()
+    return bool(url and key) and not dormant() and host_ok()
 
 
 _ready = {"buckets": False}

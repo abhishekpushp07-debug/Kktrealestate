@@ -145,6 +145,10 @@ async def reseed(body: ReseedIn, request: Request, user: dict = Depends(require(
         raise ApiError(403, "Super Admin only", "FORBIDDEN")
     if body.confirm != "RESEED":
         raise ApiError(400, 'Body must be {"confirm":"RESEED"}', "CONFIRM_REQUIRED")
+    if why := await __import__(
+        "routers.demo_refresh", fromlist=["x"]
+    ).hard_guard():  # D5: demo data only on preview + demo DB
+        raise ApiError(403, f"Reseed is only for the preview demo — {why}", "DEMO_ONLY")
     _reseed_lock_acquire()
     try:
         return await _reseed(body, request, user)
@@ -195,7 +199,7 @@ async def _reseed(body: ReseedIn, request: Request, user: dict):
     from seed_phase3 import seed_phase3
 
     # numbers are never reused (REQ-28): counters survive every wipe; job history and the demo-refresh host guard too
-    keep = {"audit_logs", "login_events", "counters", "served_hosts", "job_runs"}
+    keep = {"audit_logs", "login_events", "counters", "served_hosts", "job_runs", "demo_marker"}
     ops_keys = ["last_backup", "last_backup_skip", "last_restore_drill"]  # E10: System Health keeps the backup it saw
     ops = await db.settings.find({"key": {"$in": ops_keys}}, {"_id": 0}).to_list(None)
     for c in await db.list_collection_names():
@@ -394,7 +398,16 @@ SETUP_COLLECTIONS = frozenset(
 )  # fmt: skip
 STORY_OWNED = frozenset({"cms_testimonials"})  # website content the story itself writes → rebuilt each refresh
 ALWAYS_KEPT = frozenset(
-    {"audit_logs", "audit_logs_archive", "login_events", "counters", "served_hosts", "job_runs", "backups"}
+    {
+        "audit_logs",
+        "audit_logs_archive",
+        "login_events",
+        "counters",
+        "served_hosts",
+        "job_runs",
+        "backups",
+        "demo_marker",
+    }
     | {"backup_files.files", "backup_files.chunks"}
     | {"project_loans", "loan_disbursements", "loan_repayments", "loan_notices"}  # R0 REQ-481: kept by Start fresh
 )

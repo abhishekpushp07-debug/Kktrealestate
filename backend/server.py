@@ -317,6 +317,13 @@ async def _supabase_buckets():
     logger.info(
         "[3SB] media folder: %s (from ERP_PUBLIC_URL) · supabase %s", supa.env_name(), "on" if supa.active() else "off"
     )
+    url, key = supa._cfg()
+    while url and key and not supa.dormant() and not supa.host_ok():  # D4: wait for a real request on our own host
+        if supa.host_mismatch():
+            logger.error(
+                "[3SB] ERP_PUBLIC_URL %s doesn't match this site %s — staying on Emergent", *supa.host_mismatch()
+            )
+        await asyncio.sleep(5)
     if supa.active():
         try:
             logger.info(

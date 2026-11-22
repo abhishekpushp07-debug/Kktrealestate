@@ -680,6 +680,16 @@ _LOCK_HELD = [False]  # this process already holds the flock (a test is running)
 
 
 @pytest.fixture(autouse=True)
+def _host_verified_in_process():
+    """D4: in-process tests have served no request — treat this pytest process as host-verified (D4 tests override)."""
+    import supa
+
+    supa._HOST.update(match=True, mismatch=None)
+    yield
+    supa._HOST.update(match=True, mismatch=None)
+
+
+@pytest.fixture(autouse=True)
 def _load_sensitive_lock(request):
     import fcntl
 

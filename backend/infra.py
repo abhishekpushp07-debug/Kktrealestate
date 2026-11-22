@@ -273,6 +273,9 @@ class ObservabilityMiddleware(BaseHTTPMiddleware):
         early = _reject_early(request, rid)
         if early is not None:
             return early
+        __import__("supa").note_host(
+            request.headers.get("x-forwarded-host") or request.headers.get("host") or "", request.url.path
+        )  # D4: before the handler, so the first matching request already sees Supabase on
         t0 = time.perf_counter()
         acc = [0.0, 0]
         token = DB_MS.set(acc)

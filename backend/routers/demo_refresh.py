@@ -8,6 +8,7 @@ import os
 import subprocess
 import sys
 from datetime import UTC, datetime, timedelta
+from urllib.parse import urlparse
 
 from fastapi import APIRouter, Depends, Request
 from pydantic import Field
@@ -36,6 +37,27 @@ def guard(hosts: list[str]) -> str | None:
         return "disabled: this server has not served a demo host yet"
     bad = [h for h in hosts if not demo_host_allowed(h)]
     return f"disabled: {bad[0]} is not a demo host" if bad else None
+
+
+async def hard_guard() -> str | None:
+    """D5: whatever the env says, demo data is (re)written only when THIS process has served demo hosts only, ERP_PUBLIC_URL
+    is a demo host and the database carries the demo marker. A copied DB or copied env alone is never enough."""
+    from services.owner_bootstrap import _SEEN_HOSTS
+
+    if not _SEEN_HOSTS:
+        return "refused: this process has not served a request yet"
+    if bad := [h for h in _SEEN_HOSTS if not demo_host_allowed(h)]:
+        return f"refused: this process served {bad[0]}, which is not a preview host"
+    url = (urlparse(os.environ.get("ERP_PUBLIC_URL") or "").hostname or "").lower()
+    if not url or not demo_host_allowed(url):
+        return f"refused: ERP_PUBLIC_URL ({url or 'empty'}) is not a preview host"
+    if not await demo_marked():
+        return "refused: this database is not marked as the demo database"
+    return None
+
+
+async def demo_marked() -> bool:
+    return bool(await db.demo_marker.find_one({"demo": True}, {"_id": 1}))
 
 
 def busy() -> str | None:
@@ -165,7 +187,7 @@ async def _rebuild(as_of: str) -> tuple[str, dict]:
 
 async def run(trigger: str, hosts: list[str]) -> dict:
     started, as_of = datetime.now(UTC), clock.today_iso()
-    reason = guard(hosts) or busy()
+    reason = guard(hosts) or await hard_guard() or busy()
     if not reason and (p := await paused()):
         reason = f"paused: {p}"
     if reason:
@@ -209,6 +231,12 @@ async def nightly_loop():
     """03:00 IST every night (scheduler leader only); on leader start, catch up a missed 03:00 run once."""
     try:
         await mark_interrupted()
+        from services.owner_bootstrap import _SEEN_HOSTS
+
+        for _ in range(120):  # D5: catch-up only once this process has served a request (the hard guard needs it)
+            if _SEEN_HOSTS:
+                break
+            await asyncio.sleep(5)
         await catch_up()
     except Exception:
         log.exception("demo refresh catch-up error")
@@ -238,7 +266,7 @@ async def run_now(body: RunIn, request: Request, user: dict = Depends(require("a
     hosts = sorted(
         {*await served_hosts(), request_host(request), *([body.check_host.lower()] if body.check_host else [])}
     )
-    reason = guard(hosts) or busy() or (f"paused: {p}" if (p := await paused()) else None)
+    reason = guard(hosts) or await hard_guard() or busy() or (f"paused: {p}" if (p := await paused()) else None)
     await write_audit(user, "admin.demo_refresh.run", "system", "demo", after={"hosts": hosts, "blocked": reason})
     if reason:
         return await run("manual", hosts)
