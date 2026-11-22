@@ -322,3 +322,28 @@ async def _rebuild_reads():
     cos = {c["id"] for c in await db.companies.find({}, {"_id": 0, "id": 1}).to_list(None)}
     pids = {p["id"] for p in await db.projects.find({}, {"_id": 0, "id": 1}).to_list(None)}
     await trends.on_dirty(pids, set(), cos)
+
+
+SERIES = {"customers": "customer", "bookings": "booking", "receipts": "receipt"}
+
+
+async def register_purged(numbers: dict, user: dict, company_id: str) -> int:
+    """A purged record's number is never reissued: it goes in the audited skipped-numbers register, so the gap-free
+    check accepts the hole it leaves."""
+    from datetime import UTC, datetime
+
+    from utils import write_audit
+
+    n = 0
+    for kind, series in SERIES.items():
+        for number in numbers.get(kind) or []:
+            if await db.number_skips.find_one({"number": number}):
+                continue
+            row = {"number": number, "series": series, "reason": "hard purge of test data (audited admin.test_data_purged)",
+                   "recorded_at": datetime.now(UTC).isoformat(), "company_id": company_id}  # fmt: skip
+            await db.number_skips.insert_one(dict(row))
+            await write_audit(
+                user, "numbering.skip_registered", "number_skip", number, after=row, company_id=company_id
+            )
+            n += 1
+    return n

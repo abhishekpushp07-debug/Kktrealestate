@@ -65,9 +65,23 @@ async def main(dbname: str, which: str):
     print(f"registered {n} skipped number(s) in {dbname}")
 
 
+async def purged(dbname: str, numbers: list[str]):
+    """Numbers of test records removed by a hard purge before the purge registered them itself."""
+    os.environ["DB_NAME"] = dbname
+    from db import db
+    from services.hard_purge import register_purged
+
+    admin = await db.users.find_one({"email": "admin@kkt.in"}, {"_id": 0})
+    co = await db.companies.find_one({}, {"_id": 0, "id": 1})
+    kinds = {"customers": [n for n in numbers if n.startswith("CUST-")],
+             "bookings": [n for n in numbers if n.startswith("BK-")]}  # fmt: skip
+    print(f"registered {await register_purged(kinds, admin, co['id'])} purged number(s) in {dbname}")
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--db", required=True)
-    ap.add_argument("--set", choices=["preview", "medium"], default="preview")
+    ap.add_argument("--set", choices=["preview", "medium", "purged"], default="preview")
+    ap.add_argument("--numbers", nargs="*", default=[], help="--set purged: numbers already removed by a hard purge")
     a = ap.parse_args()
-    asyncio.run(main(a.db, a.set))
+    asyncio.run(purged(a.db, a.numbers) if a.set == "purged" else main(a.db, a.set))

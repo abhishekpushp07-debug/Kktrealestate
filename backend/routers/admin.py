@@ -37,7 +37,7 @@ class HardPurgeIn(StrictModel):
 @router.post("/hard-purge")
 async def hard_purge_route(body: HardPurgeIn, request: Request, user: dict = Depends(require("admin.data.purge"))):
     """Phase 1 F-5: permanently delete test lineage (dry run first; confirm "HARD-PURGE"). Refuses real data with 409."""
-    from services.hard_purge import hard_purge
+    from services.hard_purge import hard_purge, register_purged
 
     if user.get("role_name") != "Super Admin":
         raise ApiError(403, "Super Admin only", "FORBIDDEN")
@@ -54,6 +54,7 @@ async def hard_purge_route(body: HardPurgeIn, request: Request, user: dict = Dep
             after={"summary": "Test data purged", "counts": out["counts"], "numbers": out["numbers"]},
             ip=client_ip(request),
         )
+        out["numbers_registered"] = await register_purged(out["numbers"], user, user["company_id"])
     return out
 
 
