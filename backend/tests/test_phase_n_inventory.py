@@ -240,8 +240,8 @@ def test_wizard_excludes_landowner_blocked_and_booking_rejects_unsaleable(admin_
             "flat_id": a["id"],
             "customer_id": cust["id"],
             "booking_date": datetime.now(timezone.utc).date().isoformat(),
-            "agreement_value": 1000000,
-            "cash_agreed": 1000000,
+            "agreement_value": 2500000,  # a refused booking: the v2 test adapter still leaves this price on the flat
+            "cash_agreed": 2500000,
             "account_agreed": 0,
         },
         headers=admin_headers,
