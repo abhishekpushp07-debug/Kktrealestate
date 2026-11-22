@@ -334,3 +334,11 @@ archive/                  marketing site, Expo portal, deploy assets (zips)
 - Real-project fixes: missing object = 400/422 NoSuchKey; signed TUS = `/upload/resumable/sign`; no signing of missing objects; ledger one row per object; staff photo link = 307 to a cached signed URL.
 - Test copy of preview: migrated records point back to their Emergent originals (`conftest._back_to_emergent_originals`). Suite: 0 real writes (census and ledger unchanged).
 - Report: `memory/qa/phase3sb/live.md`. Tools: `tools/supa_real_smoke.py`, `tools/supa_census.py`, `memory/qa/phase3sb/live_upload.py`.
+
+## Fix round — 3SB code review + security audit + R1 iteration 27 (22 Nov 2026)
+- Finding-by-finding table, commits and tests: `memory/qa/review_sec/report.md`; gates: `memory/qa/review_sec/gates.log` (`run_gates.sh`).
+- Signed links now bind the company (`&c=` in photo / file / variant / book links); a link without it is refused. KYC links only after `kyc.gate` (one `kyc.file_reveal` row each), ≤ 60 s, `no-store`; upload answers for KYC are masked.
+- Production will use a SEPARATE Supabase project (owner enters URL + key in the live slot at deploy). A deployed leader on a fresh project URL runs the ≤ 1 KB smoke itself, then buckets / routing / migration. A preview process refuses anything under `prod/`.
+- Image guard (`services/image_guard.py`): 52 MP limit read from the header, 2 decodes per worker.
+- Universal reports: Compare with (last month / quarter / FY / custom) + Amounts (Auto / ₹ Cr / ₹ L / Exact) are filters (`compare`, `compare_date`, `scale`), so they flow to books and saved views; saved views keep `preset` + `code`.
+- Hard purge registers purged numbers in `number_skips` (series-aware gap check). Own-T + 6 hex towers are test data.

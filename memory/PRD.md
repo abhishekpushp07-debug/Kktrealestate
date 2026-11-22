@@ -938,3 +938,7 @@ See `/app/memory/prd_phase11c.md`. Tested: `/app/test_reports/iteration_13.json`
 - Real-project fixes: missing object = 400/422 NoSuchKey; signed TUS = `/upload/resumable/sign`; no signing of missing objects; ledger one row per object; staff photo link = 307 to a cached signed URL.
 - Test copy of preview: migrated records point back to their Emergent originals (`conftest._back_to_emergent_originals`). Suite: 0 real writes (census and ledger unchanged).
 - Report: `memory/qa/phase3sb/live.md`. Tools: `tools/supa_real_smoke.py`, `tools/supa_census.py`, `memory/qa/phase3sb/live_upload.py`.
+
+## 22 Nov 2026 — fix round (3SB review, security audit, R1 iteration 27)
+- Done: H1/H2/M1/M2/M3 + fake-fault gaps; SEC-001…004 + hardening; R1 compare-with and money scale (screen, PDF, Excel); saved views restore their report code; tester residue customer removed via audited purge. Details: memory/qa/review_sec/report.md.
+- Backlog: production Supabase project keys (owner, at deploy); verify the production start command has no `--reload` (not visible from the pod).

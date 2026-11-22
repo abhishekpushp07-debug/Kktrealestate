@@ -1,0 +1,51 @@
+(trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "/root/.venv/lib/python3.11/site-packages/passlib/handlers/bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+{"request_id": "f9c1ac0a42f34d4d", "method": "POST", "path": "/api/auth/login", "status": 200, "duration_ms": 244.7, "user_id": null}
+HTTP Request: POST http://localhost/api/auth/login "HTTP/1.1 200 OK"
+{"request_id": "ef79ea05a24e4137", "method": "POST", "path": "/api/universal/run", "status": 200, "duration_ms": 69.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: POST http://localhost/api/universal/run "HTTP/1.1 200 OK"
+{"request_id": "c5f273ab3fa04cb3", "method": "GET", "path": "/api/reports/demand-vs-collection", "status": 200, "duration_ms": 19.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/demand-vs-collection "HTTP/1.1 200 OK"
+{"request_id": "75ddbfbdf19b443c", "method": "GET", "path": "/api/reports/v3/customer-status", "status": 200, "duration_ms": 79.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://localhost/api/reports/v3/customer-status?page_size=1 "HTTP/1.1 200 OK"
+{"request_id": "c41bf94306044f23", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 23.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://localhost/api/reports/outstanding-v2?group_by=tower "HTTP/1.1 200 OK"
+{"request_id": "9a03cb0912174815", "method": "GET", "path": "/api/reports/v3/inventory-status", "status": 200, "duration_ms": 22.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://localhost/api/reports/v3/inventory-status?page_size=1 "HTTP/1.1 200 OK"
+{"request_id": "0e42dd080a8e46f7", "method": "GET", "path": "/api/universal/meta", "status": 200, "duration_ms": 6.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://localhost/api/universal/meta "HTTP/1.1 200 OK"
+{"request_id": "c120a6e2dfd74626", "method": "POST", "path": "/api/universal/run", "status": 200, "duration_ms": 18.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: POST http://localhost/api/universal/run "HTTP/1.1 200 OK"
+{"request_id": "8f9f7f6116674ac3", "method": "POST", "path": "/api/universal/run", "status": 200, "duration_ms": 32.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: POST http://localhost/api/universal/run "HTTP/1.1 200 OK"
+{"request_id": "a294adb011ba4707", "method": "POST", "path": "/api/universal/run", "status": 200, "duration_ms": 14.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: POST http://localhost/api/universal/run "HTTP/1.1 200 OK"
+{"request_id": "0778b6def6194578", "method": "GET", "path": "/api/reports/outstanding-v2", "status": 200, "duration_ms": 14.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://localhost/api/reports/outstanding-v2?group_by=booking "HTTP/1.1 200 OK"
+{"request_id": "6578601c8faa44f2", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 36.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: POST http://localhost/api/universal/drill "HTTP/1.1 200 OK"
+{"request_id": "d9eb4e2b8ca340e3", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 35.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: POST http://localhost/api/universal/drill "HTTP/1.1 200 OK"
+{"request_id": "16dbf99d0d7f4cf9", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 38.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: POST http://localhost/api/universal/drill "HTTP/1.1 200 OK"
+{"request_id": "71889105ea7a4a77", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 35.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: POST http://localhost/api/universal/drill "HTTP/1.1 200 OK"
+{"request_id": "eee209582bcf4705", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 35.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: POST http://localhost/api/universal/drill "HTTP/1.1 200 OK"
+{"request_id": "8950ddfda71f4c09", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 34.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: POST http://localhost/api/universal/drill "HTTP/1.1 200 OK"
+{"request_id": "c5006e0d89424b5d", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 34.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: POST http://localhost/api/universal/drill "HTTP/1.1 200 OK"
+{"request_id": "5f428413acd14fac", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 33.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: POST http://localhost/api/universal/drill "HTTP/1.1 200 OK"
+{"request_id": "eead500deb464cf8", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 33.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: POST http://localhost/api/universal/drill "HTTP/1.1 200 OK"
+{"request_id": "98b47867bb6244f9", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 33.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: POST http://localhost/api/universal/drill "HTTP/1.1 200 OK"
+{"request_id": "8a92ab94016a4902", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 33.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: POST http://localhost/api/universal/drill "HTTP/1.1 200 OK"
+{"db": "test_database", "ok": true, "failed": [], "laws": 32}
