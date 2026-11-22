@@ -56,10 +56,10 @@ export function Report4({ k, f, title }) {
     setD(null);
     api
       .post(`/universal/reports/${k}`, { filters: f })
-      .then((r) => setD(r.data))
+      .then((r) => setD({ ...r.data, _k: k }))
       .catch(() => toast.error("Could not load the report"));
   }, [k, f]);
-  if (!d) return <div className="p-6 text-sm">Loading {title}…</div>;
+  if (!d || d._k !== k) return <div className="p-6 text-sm">Loading {title}…</div>;
   const head = (
     <p className="text-xs text-[var(--u-muted)]" data-testid="u-report-meta">
       {d.code} · {d.scope} · {d.ms} ms

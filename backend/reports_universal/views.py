@@ -122,22 +122,25 @@ def build(user_f: dict, ds: dict, keys: list[str]) -> dict:
                 {"step": "Bills raised", "value": t["bills_raised"]},
                 {"step": "Received", "value": t["received"]},
                 {"step": "Balance due", "value": t["total_due"]},
-            ],  # fmt: skip
+            ],
             "sources": [
                 {"source": "Customers · P5 mode", "value": lines["Regular"]["cash_received"]},
                 {"source": "Customers · Account (self)", "value": lines["Regular"]["account_self"]},
                 {"source": "Customers · Home loan", "value": lines["Regular"]["home_loan"]},
                 {"source": "Family", "value": fam},
                 {"source": "Bank project loan", "value": disbursed},
-            ],  # fmt: skip
+            ],
             "total": t["received"] + disbursed,
             "insights": [
-                f"Money from all sources {inr(t['received'] + disbursed)}: customers {inr(t['received'] - fam)}, family {inr(fam)}, project loan {inr(disbursed)}."
+                (
+                    f"Money from all sources {inr(t['received'] + disbursed)}: customers {inr(t['received'] - fam)}, "
+                    f"family {inr(fam)}, project loan {inr(disbursed)}."
+                )
             ],
         }
     if "loan" in keys:
         S["loan"] = {"loans": [{"bank": l.get("bank"), "account_no": l.get("account_no"), "sanction": l.get("sanction_paise") or 0,
-                                "rate": l.get("interest_pa")} for l in ds["loans"]],  # fmt: skip
+                                "rate": l.get("interest_pa")} for l in ds["loans"]],
                      "disbursements": [{"date": d.get("date"), "amount": d.get("amount_paise") or 0,
                                         "tower": ds["blocks"].get(d.get("block_id"), {}).get("name") or "General"} for d in ds["disb"]]}  # fmt: skip
     if "inventory" in keys:
@@ -180,8 +183,7 @@ def build(user_f: dict, ds: dict, keys: list[str]) -> dict:
     if "customers" in keys:
         S["customers"] = {"regular": [_crow(r) for r in rows if not r["family"]], "family": [_crow(r) for r in rows if r["family"]],
                           "lines": {k: _trow(v | {"tower": k, "project": ""}) for k, v in lines.items()}}  # fmt: skip
-    if "checks" in keys or True:
-        out["ties"] = checks(ds, t, towers, lines)
+    out["ties"] = checks(ds, t, towers, lines)  # always: the "Ties to ledger" line needs them
     if "definitions" in keys:
         S["definitions"] = {"items": E.DEFINITIONS, "not_offered": E.NOT_OFFERED}
     return out

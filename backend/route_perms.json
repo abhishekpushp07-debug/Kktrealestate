@@ -1625,6 +1625,87 @@
    "fn": "upload",
    "legacy": []
   },
+  "elite_docs:GET /doc-series/audit": {
+   "codes": [
+    "finance.payment.view"
+   ],
+   "fn": "series_audit",
+   "legacy": [
+    "finance.payment.view"
+   ]
+  },
+  "elite_docs:GET /doc-series/lookup": {
+   "codes": [
+    "finance.payment.view"
+   ],
+   "fn": "series_lookup",
+   "legacy": [
+    "finance.payment.view"
+   ]
+  },
+  "elite_docs:GET /payments/{payment_id}/document": {
+   "codes": [
+    "finance.receipt.download"
+   ],
+   "fn": "doc_pdf",
+   "legacy": [
+    "finance.receipt.download"
+   ]
+  },
+  "elite_docs:GET /payments/{payment_id}/document/meta": {
+   "codes": [
+    "finance.payment.view"
+   ],
+   "fn": "doc_meta",
+   "legacy": [
+    "finance.payment.view"
+   ]
+  },
+  "family:DELETE /{customer_id}": {
+   "codes": [
+    "finance.family.edit"
+   ],
+   "fn": "remove",
+   "legacy": [
+    "finance.family.edit"
+   ]
+  },
+  "family:GET ": {
+   "codes": [
+    "finance.family.view"
+   ],
+   "fn": "list_family",
+   "legacy": [
+    "finance.family.view"
+   ]
+  },
+  "family:GET /check": {
+   "codes": [
+    "finance.family.view"
+   ],
+   "fn": "check",
+   "legacy": [
+    "finance.family.view"
+   ]
+  },
+  "family:GET /search": {
+   "codes": [
+    "finance.family.view"
+   ],
+   "fn": "search",
+   "legacy": [
+    "finance.family.view"
+   ]
+  },
+  "family:POST ": {
+   "codes": [
+    "finance.family.edit"
+   ],
+   "fn": "add",
+   "legacy": [
+    "finance.family.edit"
+   ]
+  },
   "files:DELETE /files/{file_id}": {
    "codes": [
     "construction.photo.upload"
@@ -2291,6 +2372,15 @@
     "admin.system_health.view"
    ]
   },
+  "ops:POST /ops/offsite-copy": {
+   "codes": [
+    "admin.data.backup"
+   ],
+   "fn": "offsite_copy_now",
+   "legacy": [
+    "admin.data.backup"
+   ]
+  },
   "parking:GET ": {
    "codes": [
     "masters.flat.view"
@@ -2640,6 +2730,96 @@
    "fn": "put_pricing_setup",
    "legacy": [
     "masters.project.edit"
+   ]
+  },
+  "project_loans:GET ": {
+   "codes": [
+    "finance.project_loan.view"
+   ],
+   "fn": "list_loans",
+   "legacy": [
+    "finance.project_loan.view"
+   ]
+  },
+  "project_loans:GET /money/all-sources": {
+   "codes": [
+    "finance.project_loan.view"
+   ],
+   "fn": "money_all_sources",
+   "legacy": [
+    "finance.project_loan.view"
+   ]
+  },
+  "project_loans:GET /reminders/home": {
+   "codes": [
+    "finance.project_loan.view"
+   ],
+   "fn": "home_reminders",
+   "legacy": [
+    "finance.project_loan.view"
+   ]
+  },
+  "project_loans:GET /{loan_id}": {
+   "codes": [
+    "finance.project_loan.view"
+   ],
+   "fn": "get_loan",
+   "legacy": [
+    "finance.project_loan.view"
+   ]
+  },
+  "project_loans:PATCH /{loan_id}/repayments/{row_id}": {
+   "codes": [
+    "finance.project_loan.edit"
+   ],
+   "fn": "move_due",
+   "legacy": [
+    "finance.project_loan.edit"
+   ]
+  },
+  "project_loans:POST ": {
+   "codes": [
+    "finance.project_loan.create"
+   ],
+   "fn": "create_loan",
+   "legacy": [
+    "finance.project_loan.create"
+   ]
+  },
+  "project_loans:POST /reminders/notify": {
+   "codes": [
+    "finance.project_loan.edit"
+   ],
+   "fn": "notify_now",
+   "legacy": [
+    "finance.project_loan.edit"
+   ]
+  },
+  "project_loans:POST /{loan_id}/disbursements": {
+   "codes": [
+    "finance.project_loan.edit"
+   ],
+   "fn": "add_disbursement",
+   "legacy": [
+    "finance.project_loan.edit"
+   ]
+  },
+  "project_loans:POST /{loan_id}/repayments/{row_id}/done": {
+   "codes": [
+    "finance.project_loan.edit"
+   ],
+   "fn": "mark_done",
+   "legacy": [
+    "finance.project_loan.edit"
+   ]
+  },
+  "project_loans:PUT /{loan_id}/schedule": {
+   "codes": [
+    "finance.project_loan.edit"
+   ],
+   "fn": "put_schedule",
+   "legacy": [
+    "finance.project_loan.edit"
    ]
   },
   "project_setup:GET /{project_id}/setup": {

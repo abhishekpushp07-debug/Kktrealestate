@@ -173,6 +173,7 @@ ERRORS: dict[str, tuple[int, ...]] = {
     "FILE_LINK_INVALID": (401, 403),
     "FILE_RETAINED": (409,),
     "ALREADY_RUNNING": (409,),
+    "DISK_LOW": (507,),
     "PHOTO_SOURCE_MISSING": (404,),
     "SUPABASE_NOT_CONFIGURED": (409,),
     "STORAGE_UNAVAILABLE": (503,),

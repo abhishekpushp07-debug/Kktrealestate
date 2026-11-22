@@ -314,7 +314,9 @@ async def _supabase_buckets():
     """3SB: the three private buckets exist with the policy limits as soon as the Supabase keys are set."""
     import supa
 
-    logger.info("[3SB] media folder: %s (from ERP_PUBLIC_URL) · supabase %s", supa.env_name(), "on" if supa.active() else "off")
+    logger.info(
+        "[3SB] media folder: %s (from ERP_PUBLIC_URL) · supabase %s", supa.env_name(), "on" if supa.active() else "off"
+    )
     if supa.active():
         try:
             logger.info("[3SB] supabase switch-on: %s", await __import__("services.media", fromlist=["x"]).switch_on())
@@ -879,8 +881,6 @@ from routers import access as _access
 from routers import demand_register as _demand_register
 from routers import docgen as _docgen
 from routers import elite_docs as _elite_docs
-from routers import universal as _universal
-from routers import media as _media
 from routers import exports as _exports
 from routers import family as _family
 from routers import files as _files
@@ -890,6 +890,7 @@ from routers import home_bundle as _home_bundle
 from routers import home_layout as _home_layout
 from routers import inventory as _inventory
 from routers import load_test as _load_test
+from routers import media as _media
 from routers import messaging as _messaging
 from routers import ops as _ops
 from routers import pricing as _pricing
@@ -902,6 +903,7 @@ from routers import reports_v3 as _reports_v3
 from routers import structure as _structure
 from routers import templates as _templates
 from routers import trends as _trends
+from routers import universal as _universal
 from routers import waivers as _waivers
 
 for r in (

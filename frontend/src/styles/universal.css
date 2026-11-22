@@ -10,7 +10,7 @@
   --u-muted: #6b6455;
   color: var(--u-ink);
 }
-.dark .u-wrap {
+:root[data-theme="night"] .u-wrap {
   --u-navy: #e9dfc7;
   --u-ivory: #0e1526;
   --u-card: #121b31;
@@ -216,4 +216,24 @@
   .u-sparkle::after {
     display: none;
   }
+}
+
+/* Filters and inputs follow the Universal surface in both themes */
+.u-wrap input:not([type="checkbox"]),
+.u-wrap select,
+.u-wrap .input,
+.u-wrap button[role="combobox"],
+.u-wrap [data-testid^="u-f-"] {
+  background-color: var(--u-ivory);
+  color: var(--u-ink);
+  border-color: var(--u-gold-soft);
+}
+.u-wrap input::placeholder {
+  color: var(--u-muted);
+}
+.u-wrap .recharts-legend-item-text {
+  color: var(--u-ink) !important;
+}
+.u-wrap .recharts-cartesian-axis-tick-value {
+  fill: var(--u-muted);
 }

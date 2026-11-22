@@ -245,7 +245,7 @@ export default function Universal() {
           The whole business, one book.
         </h1>
         <p className="mt-2 text-sm" data-testid="u-scope">
-          {out?.scope || "…"}{" "}
+          {out?.scope || (report ? "The same figures as the book, one report at a time" : "…")}{" "}
           {out && (
             <span className={allOk ? "u-ties" : "text-red-700"} data-testid="u-ties">
               · {allOk ? "Ties to ledger ✓" : "A check does not tie — see Data quality"}

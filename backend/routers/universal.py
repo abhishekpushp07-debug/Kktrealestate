@@ -98,9 +98,20 @@ async def report(key: str, sel: Sel, user: dict = Depends(require(PERM))):
     return out | {"ms": round((time.perf_counter() - t0) * 1000)}
 
 
+DISK_MIN = 1.5 * 1024**3  # a book build never takes /app below 1.5 GB free
+
+
+def _disk_ok() -> bool:
+    import shutil
+
+    return shutil.disk_usage("/app").free >= DISK_MIN
+
+
 @router.post("/books", status_code=202)
 async def start_book(sel: Sel, request: Request, user: dict = Depends(require(PERM))):
     await _indexes()
+    if not _disk_ok():
+        raise ApiError(507, "Not enough disk space to build a book — try again later", "DISK_LOW")
     cid, keys = user["company_id"], _keys(sel)
     if sel.format not in ("pdf", "xlsx"):
         raise ApiError(422, "Format must be pdf or xlsx", "VALIDATION_ERROR")
@@ -148,6 +159,8 @@ async def _build(job, user, sel, keys, base_url):
             if sel.format == "pdf"
             else await asyncio.to_thread(BK.xlsx, b, base_url)
         )
+        if not _disk_ok():
+            raise RuntimeError("DISK_LOW: /app below 1.5 GB free")
         for n, i in enumerate(range(0, len(data), CHUNK)):
             await db.report_book_chunks.insert_one(
                 {"book_id": jid, "n": n, "data": data[i : i + CHUNK], "created_at_dt": datetime.now(UTC)}

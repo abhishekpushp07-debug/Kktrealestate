@@ -144,11 +144,14 @@ def _lines(s, n):
 def _tbl(head, rows, widths=None, money=()):
     data = [head] + [[inr(v) if i in money and isinstance(v, int) else ("—" if v in (None, "") else str(v))
                       for i, v in enumerate(r)] for r in rows]  # fmt: skip
-    t = Table(data, colWidths=widths, repeatRows=1)
+    card = len(rows) == 1 and widths is None  # one-row figure card: equal columns across the page, all right-aligned
+    if card:
+        widths = [480 / len(head)] * len(head)
+    t = Table(data, colWidths=widths, repeatRows=1, hAlign="LEFT" if card else "CENTER")
     t.setStyle(TableStyle([
         ("FONT", (0, 0), (-1, 0), SANS_B, 7.4), ("FONT", (0, 1), (-1, -1), SANS, 7.4),
         ("TEXTCOLOR", (0, 0), (-1, 0), NAVY), ("LINEBELOW", (0, 0), (-1, 0), 0.6, GOLD),
-        ("LINEBELOW", (0, 1), (-1, -1), 0.2, GOLD), ("ALIGN", (1, 0), (-1, -1), "RIGHT"),
+        ("LINEBELOW", (0, 1), (-1, -1), 0.2, GOLD), ("ALIGN", (0 if card else 1, 0), (-1, -1), "RIGHT"),
         ("TOPPADDING", (0, 0), (-1, -1), 2.2), ("BOTTOMPADDING", (0, 0), (-1, -1), 2.2),
     ]))  # fmt: skip
     return t

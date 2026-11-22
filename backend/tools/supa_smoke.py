@@ -31,9 +31,16 @@ async def main():
         s = await supa.sign_upload("kkt-docs", "preview/c1/document/2026/11/big.pdf")
         b64 = lambda v: base64.b64encode(v.encode()).decode()  # noqa: E731
         md = f"bucketName {b64('kkt-docs')},objectName {b64('preview/c1/document/2026/11/big.pdf')},contentType {b64('application/pdf')}"
-        r = await c.post(supa.tus_endpoint(), headers={"x-signature": s["token"], "Upload-Length": "10", "Upload-Metadata": md, "Tus-Resumable": "1.0.0"})
+        r = await c.post(
+            supa.tus_endpoint(),
+            headers={"x-signature": s["token"], "Upload-Length": "10", "Upload-Metadata": md, "Tus-Resumable": "1.0.0"},
+        )
         loc = r.headers["location"]
-        r = await c.patch(loc, content=b"%PDF-12345", headers={"Upload-Offset": "0", "Tus-Resumable": "1.0.0", "Content-Type": "application/offset+octet-stream"})
+        r = await c.patch(
+            loc,
+            content=b"%PDF-12345",
+            headers={"Upload-Offset": "0", "Tus-Resumable": "1.0.0", "Content-Type": "application/offset+octet-stream"},
+        )
         print("tus", r.status_code, await supa.head("kkt-docs", "preview/c1/document/2026/11/big.pdf"))
     print("sha", await supa.sha256_of(*supa.split(k)))
 

@@ -158,7 +158,7 @@ function Donut({ data, k, v }) {
           paddingAngle={1.5}
         >
           {data.map((d, i) => (
-            <Cell key={d[k]} fill={STATUS[d[k]] || PAL[i % PAL.length]} stroke="#fffdf8" />
+            <Cell key={d[k]} fill={STATUS[d[k]] || PAL[i % PAL.length]} stroke="var(--u-card)" />
           ))}
         </Pie>
         <Tooltip />
@@ -175,7 +175,7 @@ function Stacked({ data, x, keys, fmt = short }) {
         <XAxis dataKey={x} tick={{ fontSize: 11 }} tickFormatter={mon} />
         <YAxis tick={{ fontSize: 11 }} tickFormatter={fmt} width={70} />
         <Tooltip formatter={(v) => rs(v)} labelFormatter={mon} />
-        <Legend iconType="diamond" wrapperStyle={{ fontSize: 12 }} />
+        {keys.length > 1 && <Legend iconType="diamond" wrapperStyle={{ fontSize: 12 }} />}
         {keys.map((k, i) => (
           <Bar
             key={k}
