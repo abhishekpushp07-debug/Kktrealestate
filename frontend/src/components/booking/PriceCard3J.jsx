@@ -296,7 +296,7 @@ export function PriceCard3J({ flatId, cost, px, setPx, discReason, setDiscReason
         )}
         {(res?.others || []).map((o, i) => (
           <OptGst
-            key={`${o.charge_type_id}-${i}`}
+            key={o.charge_type_id || o.name}
             label={o.name || "other cost"}
             g={o.gst}
             onChange={(v) =>

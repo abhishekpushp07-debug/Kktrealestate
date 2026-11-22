@@ -315,6 +315,7 @@ function CostEditor({ flat, chargeTypes, canEdit, onSaved }) {
         <div className="rounded-xl border border-line p-4" data-testid="fc-others">
           <p className="font-semibold text-ink-950">4 Other costs</p>
           {(c.others || []).map((o, i) => (
+            // eslint-disable-next-line react/no-array-index-key -- unsaved editable rows have no id yet
             <div key={i} className="mt-2 flex flex-wrap items-start gap-2">
               <select
                 className="input !h-9 w-52"
