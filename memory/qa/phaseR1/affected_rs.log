@@ -1,0 +1,27 @@
+bringing up nodes...
+bringing up nodes...
+
+...........................................F................             [100%]
+[3S] real File & media storage writes this suite: 16
+[3SB] real Supabase writes this suite: 0
+
+=================================== FAILURES ===================================
+___________________ test_pdf_book_reuse_fonts_and_page_scan ____________________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_phase_r1.py:140: in test_pdf_book_reuse_fonts_and_page_scan
+    assert again["id"] == j["id"]  # same selection + data stamp → same build
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   AssertionError: assert '6ebb2cb5-d37...-423d144cfc5a' == '409bc521-069...-11354faa7f1a'
+E     
+E     - 409bc521-0695-4777-9aed-11354faa7f1a
+E     + 6ebb2cb5-d375-482f-8808-423d144cfc5a
+=============================== warnings summary ===============================
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_phase_r1.py::test_pdf_book_reuse_fonts_and_page_scan - Asse...
+1 failed, 59 passed, 2 warnings in 96.45s (0:01:36)

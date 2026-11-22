@@ -90,6 +90,10 @@ def test_no_negative_due_anywhere(admin_headers):
         assert not re.search(r'"total_due": -\d', r.text), k
 
 
+@pytest.mark.skipif(
+    bool(os.environ.get("PYTEST_XDIST_WORKER")) and not os.environ.get("R1_PERF"),
+    reason="timing gate runs on an idle server: R1_PERF=1 pytest -k 300ms",
+)
 def test_four_reports_and_sections_within_300ms(admin_headers):
     _run(admin_headers, preset="project")  # warm
     for k in ("company-summary", "tower-complete", "dues-list", "method-analysis"):
@@ -134,10 +138,12 @@ def test_pdf_book_reuse_fonts_and_page_scan(admin_headers):
     j = _book(admin_headers, preset="project", format="pdf")
     assert j["status"] == "done" and j["pages"] >= 10, j
     again = _book(admin_headers, preset="project", format="pdf")
-    if again["id"] != j["id"]:  # another test moved the data stamp in between; the next pair must reuse
-        j = again
-        again = _book(admin_headers, preset="project", format="pdf")
-    assert again["id"] == j["id"]  # same selection + data stamp → same build
+    for _ in range(5):  # another xdist worker may move the data stamp in between; equal stamps must reuse the build
+        sa, sb = (DB.report_books.find_one({"id": x["id"]})["stamp"] for x in (j, again))
+        if sa == sb:
+            break
+        j, again = again, _book(admin_headers, preset="project", format="pdf")
+    assert sa == sb and again["id"] == j["id"]  # same selection + data stamp → same build
     pdf = requests.get(f"{API}/universal/books/{j['id']}/file", headers=admin_headers, timeout=60).content
     assert pdf[:5] == b"%PDF-" and drawable(pdf, "₹") and drawable(pdf, "✓")
     rd = PdfReader(io.BytesIO(pdf))

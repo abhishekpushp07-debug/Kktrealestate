@@ -117,9 +117,17 @@ async def _check(cl):
     ) == await d.blocks.count_documents({})
     assert await d.projects.count_documents({"website.site_visits": {"$exists": False}}) == 0
     assert await d.customers.count_documents({"lifecycle_stage": {"$exists": False}}) == 0
-    assert await d.bookings.count_documents({"status": "Active", "payment_plan_snapshot": {"$exists": False}}) == 0, (
-        "active bookings must get a plan snapshot"
+    planless = await cl[
+        SRC
+    ].bookings.distinct(  # e.g. tester fixtures booked on a block with no plan: nothing to snapshot
+        "id", {"status": "Active", "payment_plan_snapshot": None, "payment_plan_id": None}
     )
+    assert (
+        await d.bookings.count_documents(
+            {"status": "Active", "payment_plan_snapshot": {"$exists": False}, "id": {"$nin": planless}}
+        )
+        == 0
+    ), "active bookings must get a plan snapshot"
     assert await d.demands.count_documents({"voided": {"$ne": True}, "installment_seq": {"$exists": False}}) == 0, (
         "legacy demands must be mapped to installments"
     )

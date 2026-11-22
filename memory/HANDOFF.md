@@ -320,3 +320,10 @@ archive/                  marketing site, Expo portal, deploy assets (zips)
 - Never read `MEDIA_ENV`: the platform copied a preview value into the live slot. The folder comes from `ERP_PUBLIC_URL`.
 - Gate runner `/app/memory/qa/phase3sb/run_3sb.sh` (launch with setsid), equivalence `run_eq.sh`, bundle scan `bundle_scan.sh`.
 - R1 is paused: resume from `/app/memory/qa/phaseR1/state.md` (Universal hidden by `UNIVERSAL_READY=false`).
+
+
+## Phase R1 — Universal reports (22 Nov 2026) — built, gates run, live (UNIVERSAL_READY = true)
+- Pre-R1: outstanding-by-customer sorted by booking number. ERP construction photos use signed `erp_url` links (`/api/photos/{id}/img`) because the public routes stay 404 while surfaces are parked. Missing files return PHOTO_SOURCE_MISSING / migration "missing source". Medium skips 2526/29264 and 2627/50370 registered (volume_seed refused posts).
+- Universal: builder (filters, 5 presets, 13 sections), 4 everyday reports, saved views, PDF/Excel books (cap 3 per company, reuse by selection + data stamp, 24 h TTL, low-disk guard 1.5 GB → DISK_LOW).
+- Evidence: tie-out 18 laws on preview/medium/volume; equivalence medium 0 diffs; ≤ 300 ms (volume max 289 ms); volume book 1,514 pp 8.1 s 244 MB; page scan 0 problems. Report: `memory/qa/phaseR1/report.md`.
+- Tester seed facts: admin@kkt.in / Kkt@12345 → Reports → Universal (first). Presets: Finance / Inventory / Whole-project / Whole-company / Customer book. Fixtures from iteration 25 (BK-2627-3261/3262, KKT/2627/51385, 70 B SGH Tower A photo) are left in place.
