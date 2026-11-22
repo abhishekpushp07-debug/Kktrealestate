@@ -119,10 +119,10 @@ export function Kpis({ kpis, f }) {
   );
 }
 
-export function Table({ head, rows, money = [], total, id, links }) {
+export function Table({ head, rows, money = [], total, id, links, sticky }) {
   return (
     <div className="max-h-[460px] overflow-auto">
-      <table className="u-table" data-testid={`u-table-${id}`}>
+      <table className={`u-table ${sticky ? "u-sticky2" : ""}`} data-testid={`u-table-${id}`}>
         <thead>
           <tr>
             {head.map((h) => (
@@ -183,6 +183,113 @@ export const custRow = (r) => [
   r.advance_total,
   r.days_overdue || 0,
 ];
+const BAND = [
+  ["band_90p", "90+ days"],
+  ["band_61_90", "61–90 days"],
+  ["band_31_60", "31–60 days"],
+  ["band_0_30", "0–30 days"],
+];
+const band = (r) => (BAND.find(([k]) => (r[k] || 0) > 0) || [null, "—"])[1];
+const DH = [
+  "Booking",
+  "Customer",
+  "Phone",
+  "Flat",
+  "Band",
+  "Last payment",
+  "Next due",
+  "Bills raised",
+  "Received P5",
+  "Received Account",
+  "Balance due",
+  "Due P5",
+  "Due Account",
+  "Days",
+];
+/** JRN-292: the dues list on screen — who to call, how late, and the P5 / Account split. */
+export function DuesTable({ rows, id }) {
+  return (
+    <Table
+      id={id}
+      head={DH}
+      sticky
+      rows={rows.map((r) => [
+        r.booking_number,
+        r.customer_name,
+        r.phone,
+        `${r.tower} ${r.flat}`,
+        band(r),
+        r.last_payment,
+        r.next_due_date,
+        r.bills_raised,
+        r.cash_received,
+        r.account_received,
+        r.total_due,
+        r.cash_dues,
+        r.account_dues,
+        r.days_overdue || 0,
+      ])}
+      money={[7, 8, 9, 10, 11, 12]}
+      links={rows.map((r) => `/bookings/${r.booking_id}`)}
+    />
+  );
+}
+
+const CSH = [
+  "Project",
+  "Tower",
+  "Flats",
+  "Sold",
+  "Left",
+  "Area sold (sq ft)",
+  "Progress %",
+  "Deal value",
+  "Bills raised",
+  "Received P5",
+  "Received Account",
+  "Received Home loan",
+  "Received",
+  "Balance due",
+  "Refunds owed",
+];
+const csRow = (t) => [
+  t.project,
+  t.tower,
+  t.flats,
+  (t.sold_regular || 0) + (t.sold_family || 0),
+  t.remaining,
+  (t.area_sqft || 0).toLocaleString("en-IN"),
+  t.progress_pct == null ? "—" : `${t.progress_pct} %`,
+  t.total_deal_value,
+  t.bills_raised,
+  t.cash_received,
+  t.account_self,
+  t.home_loan,
+  t.received,
+  t.total_due,
+  t.refunds_owed || 0,
+];
+/** JRN-290: the company summary tower table with area, progress, the three receipt lanes and refunds owed. */
+export function CsTowerTable({ x }) {
+  const tot = x.rows.reduce((a, t) => a + (t.refunds_owed || 0), 0);
+  return (
+    <Table
+      id="cs-towers"
+      head={CSH}
+      sticky
+      rows={x.rows.map(csRow)}
+      money={[7, 8, 9, 10, 11, 12, 13, 14]}
+      total={csRow({
+        ...x.total,
+        project: "Total",
+        tower: "",
+        progress_pct: null,
+        refunds_owed: tot,
+      })}
+    />
+  );
+}
+
 export function CustTable({ rows, id }) {
   return (
     <Table

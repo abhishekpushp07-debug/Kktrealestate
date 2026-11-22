@@ -3,11 +3,12 @@ import { toast } from "sonner";
 import api from "@/lib/api";
 import {
   Card,
+  CsTowerTable,
   CustTable,
+  DuesTable,
   Kpis,
   LinesTable,
   Table,
-  TowerTable,
   rs,
 } from "@/components/universal/Sections";
 
@@ -74,7 +75,15 @@ export function Report4({ k, f, title }) {
           extra={<b className="u-sparkle tabular">{rs(d.money_total)}</b>}
         >
           {head}
-          <TowerTable x={d.towers} />
+          <CsTowerTable x={d.towers} />
+          <p className="mb-2 mt-5 text-sm font-semibold">Money from all sources</p>
+          <Table
+            id="cs-sources"
+            head={["Source", "Amount"]}
+            rows={(d.money_sources || []).map((m) => [m.source, m.value])}
+            money={[1]}
+            total={["Money from all sources", d.money_total]}
+          />
           <p className="mb-2 mt-5 text-sm font-semibold">Regular / Family / All</p>
           <LinesTable lines={d.lines} />
           <p className="mb-2 mt-5 text-sm font-semibold">Project-loan disbursements</p>
@@ -125,30 +134,87 @@ export function Report4({ k, f, title }) {
                 {g.family ? "Family · " : ""}
                 {g.project} · {g.tower} · {rs(g.subtotal)}
               </p>
-              <CustTable rows={g.rows} id={`dl-${g.tower}-${g.family ? "f" : "r"}`} />
+              <DuesTable rows={g.rows} id={`dl-${g.tower}-${g.family ? "f" : "r"}`} />
             </div>
           ))}
         </Card>
       </div>
     );
+  const order = d.method_order || [];
+  const pmRows = d.groups.flatMap((g) => [
+    ...g.months.map((m) => [g.project, m.month, ...order.map((k) => m[k] || 0), m.total]),
+    [
+      `${g.project} total`,
+      "",
+      ...order.map((k) => g.months.reduce((a, m) => a + (m[k] || 0), 0)),
+      g.total,
+    ],
+  ]);
   return (
     <div className="space-y-6" data-testid="u-report-method-analysis">
-      <Card id="pm" title="Payment method analysis">
+      <Card
+        id="pm"
+        title="Payment method analysis"
+        extra={<b className="u-sparkle tabular">{rs(d.total)}</b>}
+      >
         {head}
+        <p className="mb-2 text-sm font-semibold" data-testid="u-pm-period">
+          {d.period?.from} to {d.period?.to} · project → month → method
+        </p>
+        <Table
+          id="pm-tree"
+          head={["Project", "Month", ...order, "Total"]}
+          rows={pmRows}
+          money={order.map((_, i) => i + 2).concat(order.length + 2)}
+          total={[
+            "All projects",
+            "",
+            ...order.map((k) => d.methods.find((m) => m.method === k)?.amount || 0),
+            d.total,
+          ]}
+          sticky
+        />
+        <p className="mb-2 mt-5 text-sm font-semibold">By method</p>
         <Table
           id="pm-methods"
           head={["Method", "Receipts", "Amount"]}
           rows={d.methods.map((m) => [m.method, m.count, m.amount])}
           money={[2]}
         />
+        <p className="mb-2 mt-5 text-sm font-semibold">Cheques &amp; DDs by state</p>
+        <Table
+          id="pm-cheques"
+          head={["Cheque / DD", "Count", "Amount"]}
+          rows={d.cheques.map((c) => [c.state, c.count, c.amount])}
+          money={[2]}
+        />
         <p className="mb-2 mt-5 text-sm font-semibold">Receipts</p>
         <Table
           id="pm-receipts"
-          head={["Date", "Customer", "Flat", "Method", "Document", "Reference", "Amount"]}
+          head={[
+            "Receipt no.",
+            "Document",
+            "Date",
+            "Customer",
+            "Flat",
+            "Method",
+            "Reference",
+            "Amount",
+          ]}
+          sticky
           rows={d.receipts
             .slice(0, 500)
-            .map((r) => [r.date, r.customer, r.flat, r.method, r.document, r.reference, r.amount])}
-          money={[6]}
+            .map((r) => [
+              r.receipt_number,
+              r.document,
+              r.date,
+              r.customer,
+              r.flat,
+              r.method,
+              r.reference,
+              r.amount,
+            ])}
+          money={[7]}
           links={d.receipts.slice(0, 500).map((r) => `/bookings/${r.booking_id}`)}
         />
       </Card>

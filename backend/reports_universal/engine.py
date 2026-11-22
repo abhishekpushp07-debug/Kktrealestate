@@ -173,8 +173,39 @@ async def dataset(user: dict, f: dict) -> dict:
     }
     for b in canc:
         b["refund"] = refunds.get(b["id"]) or {}
+    progress = {
+        x["block_id"]: (x.get("progress") or {}).get("percent")
+        async for x in db.block_summaries.find(
+            {"block_id": {"$in": list(blocks)}}, {"_id": 0, "block_id": 1, "progress": 1}
+        )
+    }
     return {"rows": out, "pays": pays, "flats": flats, "blocks": blocks, "projects": projects, "loans": loans,
-            "disb": disb, "cancelled": canc, "family": fam, "as_of": as_of.isoformat(), "stamp": stamp}  # fmt: skip
+            "disb": disb, "cancelled": canc, "family": fam, "progress": progress, "as_of": as_of.isoformat(),
+            "stamp": stamp}  # fmt: skip
+
+
+def fy_period(f: dict) -> dict:
+    """JRN-293: the method analysis defaults to the current FY (Apr 1 → as-of); an explicit period wins."""
+    if f.get("receipt_from") or f.get("receipt_to"):
+        return f
+    a = date.fromisoformat(f["as_of"]) if f.get("as_of") else clock.today()
+    start = date(a.year if a.month >= 4 else a.year - 1, 4, 1)
+    return {**f, "receipt_from": start.isoformat(), "receipt_to": a.isoformat()}
+
+
+async def cheque_status(user: dict, f: dict, ds: dict) -> list[dict]:
+    """Cheque / DD receipts of the period by state (cleared / pending / bounced), by receipt day."""
+    q = {"company_id": user["company_id"], "booking_id": {"$in": [r["booking_id"] for r in ds["rows"]]},
+         "payment_mode_code": {"$in": ["CHEQUE", "DD"]},
+         "payment_date": {**({"$gte": f["receipt_from"]} if f.get("receipt_from") else {}),
+                          **({"$lte": f["receipt_to"]} if f.get("receipt_to") else {})}}  # fmt: skip
+    if not q["payment_date"]:
+        q.pop("payment_date")
+    g = defaultdict(lambda: [0, 0])
+    async for p in db.payments.find(q, {"_id": 0, "status": 1, "amount_paise": 1}):
+        g[p.get("status") or "—"][0] += 1
+        g[p.get("status") or "—"][1] += p["amount_paise"]
+    return [{"state": k, "count": g[k][0], "amount": g[k][1]} for k in ("Cleared", "Pending", "Bounced") if k in g]
 
 
 SUM_KEYS = ["total_deal_value", "total_agreement_value", "total_p5", "bills_raised", "cash_received",
@@ -210,7 +241,7 @@ def refunds_owed(ds) -> list[dict]:
         owed = (c.get("refund_paise") or 0) - (rf.get("amount_paise") or 0 if rf.get("status") == "Paid" else 0)
         if owed > 0:
             out.append({"booking_number": b["booking_number"], "customer_name": b.get("customer_name"), "owed": owed,
-                        "booking_id": b["id"]})  # fmt: skip
+                        "booking_id": b["id"], "block_id": b.get("block_id")})  # fmt: skip
     return out
 
 
@@ -236,6 +267,8 @@ def by_tower(ds) -> list[dict]:
               "hold": sum(1 for x in flats if x["status"] == "Hold"),
               "remaining": sum(1 for x in flats if x["status"] == "Available" and x["id"] not in booked),
               "area_sqft": round(sum(x.get("saleable_sqft") or 0 for x in flats if x["id"] in booked)),
+              "progress_pct": (ds.get("progress") or {}).get(bid),
+              "refunds_owed": sum(x["owed"] for x in refunds_owed(ds) if x.get("block_id") == bid),
               "unsold_value": sum(x.get("price_paise") or 0 for x in flats if x["status"] == "Available")}  # fmt: skip
         out.append(t)
     return out

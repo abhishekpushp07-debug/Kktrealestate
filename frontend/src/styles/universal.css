@@ -265,3 +265,22 @@
   transform: translateY(-2px);
   box-shadow: 0 6px 18px rgba(20, 33, 61, 0.12);
 }
+
+/* JRN-290/292: wide tables keep booking + name (or project + tower) in view while scrolling sideways */
+.u-sticky2 th:nth-child(-n + 2),
+.u-sticky2 td:nth-child(-n + 2) {
+  position: sticky;
+  z-index: 1;
+  background: var(--u-card);
+  min-width: 9rem;
+  max-width: 9rem;
+}
+.u-sticky2 th:nth-child(1),
+.u-sticky2 td:nth-child(1) {
+  left: 0;
+}
+.u-sticky2 th:nth-child(2),
+.u-sticky2 td:nth-child(2) {
+  left: 9rem;
+  box-shadow: 1px 0 0 var(--u-gold-soft);
+}

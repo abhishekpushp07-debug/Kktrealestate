@@ -92,6 +92,25 @@ async def main(dbname: str):
             if k["kind"] == "money":
                 dr = (await c.post("/api/universal/drill", json={"kpi": k["key"]}, headers=h)).json()
                 law(f"drill {k['key']} rows sum = card", dr["sum"], k["value"])
+        # JRN-293: Σ methods (default period = current FY) = Collections for the same period
+        pm = (await c.post("/api/universal/reports/method-analysis", json={"filters": {}}, headers=h)).json()
+        cv = (
+            await c.get(
+                "/api/reports/collections-v2",
+                params={"from_date": pm["period"]["from"], "to_date": pm["period"]["to"]},
+                headers=h,
+            )
+        ).json()["totals"]
+        law("Σ methods (FY) = Collections (same period)", pm["total"], cv["total_paise"])
+        law("Σ project → month = Σ methods", sum(g["total"] for g in pm["groups"]), pm["total"])
+        # company summary: Σ disbursement rows = project-loan disbursed total
+        csr = (await c.post("/api/universal/reports/company-summary", json={"filters": {}}, headers=h)).json()
+        ms = (await c.get("/api/project-loans/money/all-sources", headers=h)).json()
+        law(
+            "Σ disbursement rows = project loans disbursed",
+            sum(d["amount"] for d in csr["disbursements"]),
+            ms["project_loan_paise"],
+        )
     print(json.dumps({"db": dbname, "ok": ok, "failed": [x for x in out if not x["ok"]], "laws": len(out)}))
     return ok
 

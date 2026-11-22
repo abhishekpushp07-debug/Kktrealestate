@@ -130,3 +130,32 @@ def test_saved_project_view_restores_r1_proj(page):
     page.wait_for_function(
         "document.querySelector('[data-testid=u-code]').innerText.includes('R1-PROJ')", timeout=30000
     )
+
+
+def _report(page, key):
+    page.goto(f"{URL}/reports/universal?report={key}")
+    page.wait_for_selector(f"[data-testid=u-report-{key}]", timeout=30000)
+
+
+def test_company_summary_and_dues_list_show_the_new_columns(page):
+    _report(page, "company-summary")
+    head = page.inner_text("[data-testid=u-table-cs-towers] thead").lower()
+    for c in ("Area sold", "Progress %", "Received P5", "Received Account", "Received Home loan", "Refunds owed"):
+        assert c.lower() in head, c
+    assert "money from all sources" in page.inner_text("[data-testid=u-table-cs-sources]").lower()
+    assert (
+        page.eval_on_selector("[data-testid=u-table-cs-towers] tbody td", "e => getComputedStyle(e).position")
+        == "sticky"
+    )
+    _report(page, "dues-list")
+    head = page.inner_text("[data-testid=u-report-dues-list] table thead").lower()
+    for c in ("Phone", "Band", "Last payment", "Next due", "Due P5", "Due Account"):
+        assert c.lower() in head, c
+
+
+def test_method_analysis_tree_cheques_and_receipt_numbers(page):
+    _report(page, "method-analysis")
+    assert re.search(r"\d{4}-04-01 to \d{4}-\d\d-\d\d", page.inner_text("[data-testid=u-pm-period]"))
+    assert "home loan" in page.inner_text("[data-testid=u-table-pm-tree] thead").lower()
+    assert "receipt no." in page.inner_text("[data-testid=u-table-pm-receipts] thead").lower()
+    page.wait_for_selector("[data-testid=u-table-pm-cheques]")

@@ -225,8 +225,8 @@ def _crow(r: dict) -> dict:
 
 def _trow(x: dict) -> dict:
     return {k: x.get(k) for k in ("tower_id", "tower", "project", "flats", "units", "sold_regular", "sold_family", "hold",
-            "remaining", "area_sqft", "total_deal_value", "bills_raised", "cash_received", "account_self", "home_loan",
-            "received", "total_due", "advance_total", "unsold_value")}  # fmt: skip
+            "remaining", "area_sqft", "progress_pct", "total_deal_value", "bills_raised", "cash_received", "account_self",
+            "home_loan", "received", "total_due", "advance_total", "refunds_owed", "unsold_value")}  # fmt: skip
 
 
 ROW_KPIS = {"total_deal_value", "total_agreement_value", "total_p5", "bills_raised", "cash_received",
@@ -264,7 +264,8 @@ def company_summary(f, ds):
     S = b["sections"]
     return {"code": "R1-CS", "title": "Company summary", "scope": b["scope"], "as_of": b["as_of"], "ties": b["ties"],
             "towers": S["towers"], "family": S["customers"]["lines"]["Family"], "lines": S["customers"]["lines"],
-            "disbursements": S["loan"]["disbursements"], "money_total": S["money"]["total"]}  # fmt: skip
+            "disbursements": S["loan"]["disbursements"], "money_total": S["money"]["total"],
+            "money_sources": S["money"]["sources"]}  # fmt: skip
 
 
 def tower_complete(f, ds):
@@ -286,18 +287,30 @@ def dues_list(f, ds):
             "groups": groups, "total": sum(r["total_due"] for r in rows)}  # fmt: skip
 
 
-def method_analysis(f, ds):
-    names = {r["booking_id"]: r for r in ds["rows"]}
-    m = defaultdict(lambda: defaultdict(int))
+def method_analysis(f, ds, cheques=None):
+    """JRN-293: project → month → method for the period (default the current FY); cheque states and home loan on their
+    own lines; every receipt with its receipt and document numbers. Σ methods ties to Collections for the same period."""
+    rows = {r["booking_id"]: r for r in ds["rows"]}
+    tree = defaultdict(lambda: defaultdict(lambda: defaultdict(int)))
     for p in ds["pays"]:
-        m[(p.get("payment_date") or "")[:7]][E.METHOD.get(p["payment_mode_code"], "Other")] += p["amount_paise"]
-    rec = [{"date": p.get("payment_date"), "customer": names.get(p["booking_id"], {}).get("customer_name"),
-            "flat": names.get(p["booking_id"], {}).get("flat"), "amount": p["amount_paise"],
-            "method": E.METHOD.get(p["payment_mode_code"], "Other"), "document": p.get("document") or p.get("receipt_number"),
-            "reference": (p.get("instrument") or {}).get("number"), "booking_id": p["booking_id"]}
+        pr = rows.get(p["booking_id"], {}).get("project") or "—"
+        tree[pr][(p.get("payment_date") or "")[:7]][E.METHOD.get(p["payment_mode_code"], "Other")] += p["amount_paise"]
+    groups = [{"project": pr, "months": [{"month": m, **v, "total": sum(v.values())} for m, v in sorted(ms.items())],
+               "total": sum(sum(v.values()) for v in ms.values())} for pr, ms in sorted(tree.items())]  # fmt: skip
+    rec = [{"date": p.get("payment_date"), "receipt_number": p.get("receipt_number"), "document": p.get("document"),
+            "customer": rows.get(p["booking_id"], {}).get("customer_name"), "project": rows.get(p["booking_id"], {}).get("project"),
+            "flat": rows.get(p["booking_id"], {}).get("flat"), "amount": p["amount_paise"],
+            "method": E.METHOD.get(p["payment_mode_code"], "Other"), "reference": (p.get("instrument") or {}).get("number"),
+            "booking_id": p["booking_id"]}
            for p in sorted(ds["pays"], key=lambda p: p.get("payment_date") or "", reverse=True)]  # fmt: skip
+    methods = E.by_method(ds["pays"])
     return {"code": "R1-PM", "title": "Payment method analysis", "scope": scope_sentence(f, ds), "as_of": ds["as_of"],
-            "months": [{"month": k, **v} for k, v in sorted(m.items())], "methods": E.by_method(ds["pays"]), "receipts": rec}  # fmt: skip
+            "period": {"from": f.get("receipt_from"), "to": f.get("receipt_to")}, "method_order": METHOD_ORDER,
+            "groups": groups, "methods": methods, "total": sum(m["amount"] for m in methods),
+            "cheques": cheques or [], "receipts": rec}  # fmt: skip
+
+
+METHOD_ORDER = ["P5 mode", "Bank transfer", "UPI", "Cheque", "Home loan", "Other"]
 
 
 REPORTS = {"company-summary": company_summary, "tower-complete": tower_complete, "dues-list": dues_list,
