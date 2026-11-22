@@ -538,6 +538,15 @@ def tone(used: int, plan: int) -> str:
 
 # ---- System Health (REQ-523) --------------------------------------------------------------------------------------
 async def status() -> dict:
+    if supa.dormant():
+        return {
+            "configured": False,
+            "connected": False,
+            "dormant": True,
+            "tone": "amber",
+            "message": "Supabase: waiting for the production project keys (Manage Publishes → Secrets)",
+            "media_folder": supa.env_name(),
+        }
     if not supa.active():
         return {
             "configured": False,

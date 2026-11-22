@@ -294,3 +294,80 @@ def test_disbursement_rows_tie_to_project_loans(A):
     cs = _rep(A, "company-summary")
     ms = requests.get(f"{API}/project-loans/money/all-sources", headers=A, timeout=30).json()
     assert sum(d["amount"] for d in cs["disbursements"]) == ms["project_loan_paise"]
+
+
+# ---- D1: first publish copies the preview keys into prod → dormant, zero Supabase calls -------------------------
+def _d1_env(monkeypatch, ref):
+    monkeypatch.setenv("ERP_PUBLIC_URL", "https://kkt.billpe.com")
+    monkeypatch.setenv("KKT_SUPABASE_URL", f"https://{ref}.supabase.co")
+    monkeypatch.setenv("KKT_SUPABASE_KEY", "k")
+    monkeypatch.setenv("SUPABASE_PREVIEW_PROJECT_REF", "rkipwgdbrcttfvdwsdtw")
+    calls = []
+
+    async def areq(method, p, **kw):
+        calls.append((method, p))
+        raise AssertionError("no Supabase call allowed")
+
+    def sreq(method, p, **kw):
+        calls.append((method, p))
+        raise AssertionError("no Supabase call allowed")
+
+    monkeypatch.setattr(supa, "req", areq)
+    monkeypatch.setattr(supa, "req_sync", sreq)
+    return calls
+
+
+def test_prod_folder_with_preview_project_stays_dormant(monkeypatch):
+    from services import media
+
+    calls = _d1_env(monkeypatch, "rkipwgdbrcttfvdwsdtw")
+    smoked = []
+
+    async def smoke():
+        smoked.append(1)
+
+    monkeypatch.setattr(media, "smoke_gate", smoke)
+    monkeypatch.setattr(media, "start_migration", lambda: smoked.append("mig") or True)
+    assert supa.env_name() == "prod" and supa.dormant() and not supa.active() and not supa.routing_on()
+    out = asyncio.run(media.switch_on_until_ready(every=0, tries=3))
+    assert out["switched_on"] is False
+    st = asyncio.run(media.status())
+    assert st["tone"] == "amber" and "Manage Publishes → Secrets" in st["message"]
+    assert calls == [] and smoked == []
+
+
+def test_prod_folder_with_another_project_switches_on(monkeypatch):
+    from services import media
+
+    calls = _d1_env(monkeypatch, "liveprojectref0000000")
+    steps = []
+
+    async def smoke():
+        steps.append("smoke")
+
+    async def buckets():
+        steps.append("buckets")
+        supa._ready["buckets"] = True
+        return []
+
+    async def rep():
+        return {}
+
+    monkeypatch.setattr(media, "smoke_gate", smoke)
+    monkeypatch.setattr(supa, "ensure_buckets", buckets)
+    monkeypatch.setattr(media, "_report", rep)
+    monkeypatch.setattr(media, "start_migration", lambda: steps.append("migration") or True)
+    monkeypatch.setitem(supa._ready, "buckets", False)
+    assert not supa.dormant() and supa.active()
+    out = asyncio.run(media.switch_on())
+    assert out["switched_on"] is True and out["migration_started"] is True
+    assert steps == ["smoke", "buckets", "migration"] and supa.routing_on()
+    assert calls == []
+
+
+def test_no_runtime_writes_under_the_reload_tree():
+    from routers import exports
+    from services import oc_parts_migration
+
+    for p in (exports.EXPORT_DIR, oc_parts_migration.REPORT):
+        assert not os.path.abspath(p).startswith("/app/"), p

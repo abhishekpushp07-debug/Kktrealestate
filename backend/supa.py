@@ -77,9 +77,20 @@ def _cfg() -> tuple[str, str]:
     return url, key
 
 
+def project_ref() -> str:
+    return (urlparse(_cfg()[0]).hostname or "").split(".")[0].lower()
+
+
+def dormant() -> bool:
+    """D1: a prod-folder process still holding the PREVIEW project's keys (first publish copies .env) stays on Emergent
+    storage — no smoke, buckets, migration or writes — until the live keys are set in Manage Publishes → Secrets."""
+    ref = (os.environ.get("SUPABASE_PREVIEW_PROJECT_REF") or "").strip().lower()
+    return bool(ref) and env_name() == "prod" and project_ref() == ref
+
+
 def active() -> bool:
     url, key = _cfg()
-    return bool(url and key)
+    return bool(url and key) and not dormant()
 
 
 _ready = {"buckets": False}
