@@ -918,3 +918,9 @@ See `/app/memory/prd_phase11c.md`. Tested: `/app/test_reports/iteration_13.json`
 - Gates: suites replica set 1,971 passed / 0 failed, standalone 1,967 passed / 0 failed. Preview gates exit 0.
 - Speed: create booking p95 236–245 ms (≤ 259). Stage complete 14.6–14.9 ms per booking (≤ 15 + 60 ms). Reports 50/50, booking register 225 ms. Home ≤ 200 ms.
 - Report: memory/qa/phase3j/report.md. Next: stage-complete per-demand batching, create booking ≤ 230 Plan (`bk_dues`), REQ-111 bulk-letter tail.
+
+## Phase 3SB — Supabase media pipeline (22 Nov 2026) — built, dormant until keys
+- Uploaded pictures go to Supabase `kkt-media`, PDFs/documents to `kkt-docs`, KYC to `kkt-kyc` (private, plan limits + MIME lists). Records, text, DB backups and generated PDFs stay with Emergent.
+- Direct browser upload (signed URL, TUS > 6 MB) → server confirm (size, type, magic bytes; sha256 in background) → 320 px thumb + 1,600 px display WebP. Signed view links (10 min, KYC 60 s, audited), batch-signed lists.
+- Switch-on is automatic when `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` exist: buckets verified → uploads routed → one-time migration (resumable, sha-verified) → nightly integrity + orphan clean-up. Media folder preview/prod derived from `ERP_PUBLIC_URL`.
+- QA: `/app/memory/qa/phase3sb/report.md`. Real-project smoke not run (no keys).

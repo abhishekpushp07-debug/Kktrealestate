@@ -312,3 +312,11 @@ archive/                  marketing site, Expo portal, deploy assets (zips)
 - **Ledger law**: an Other-category REFUND rebases the other-charge Udhar (`services/ledger.py two_sided`); guard `tests/test_refund_other_law.py`.
 - **Test-data lineage** (hard purge, `services/hard_purge.py TEST_RE`): whole word "QA", whole word "test" (any case; "TEST_T1" does NOT match, the underscore joins the word), "load test", "LT CLP", names starting "QSH", "S1ACC", "S1 Acceptance"; and bookings must sit in a test project/tower to be purged.
 - **Open**: stage-complete preview shows the instalment bill but not the agreement-GST share raised with it (reported to root in 3-4); cancel with deduction 0 preview vs post (owner-locked); stage undo leaves auto letters; visit-slot settings for a project have no ERP screen (website tab not mounted).
+
+## 3SB — Supabase media (22 Nov 2026)
+- Code: `backend/supa.py` (client, routing, signing, ledger), `services/media.py` (after-confirm, migration, integrity, orphans, status, switch_on), `routers/media.py` (`/api/media/*`), `storage.provider_for`, `files.check_init / file_doc / _variants`, `components/common/ResumableUpload.jsx` (direct upload), `SupabaseStorage.jsx`.
+- Dormant without keys (`supa.active()` false → Emergent, unchanged). `supa.routing_on()` = keys AND buckets verified in this process.
+- Tests: `tools/fake_supabase.py` (port 8096) is used for the whole suite via conftest (`KKT_SUPABASE_URL/KEY` override). `supa._guard` refuses real writes under `KKT_STORAGE_GUARD=1` (except one ≤ 1 KB with `KKT_SUPABASE_SMOKE=1`). Perf: `KKT_MEDIA_PERF=1 pytest tests/test_phase3sb_perf.py -n 0`.
+- Never read `MEDIA_ENV`: the platform copied a preview value into the live slot. The folder comes from `ERP_PUBLIC_URL`.
+- Gate runner `/app/memory/qa/phase3sb/run_3sb.sh` (launch with setsid), equivalence `run_eq.sh`, bundle scan `bundle_scan.sh`.
+- R1 is paused: resume from `/app/memory/qa/phaseR1/state.md` (Universal hidden by `UNIVERSAL_READY=false`).

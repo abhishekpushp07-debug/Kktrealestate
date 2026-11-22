@@ -53,3 +53,38 @@ On the fake: a copied Emergent construction photo is verified by sha256 and swit
 ## Open
 - Real-project smoke (one tiny upload + view + clean-up, `KKT_SUPABASE_SMOKE=1` allows a single ≤ 1 KB write under the guard): **NOT RUN — keys not provided.**
 - Preview receipt-number gaps above: a numbering concern for root (allocation before a failed post?), outside 3SB.
+
+## Receipt-number gap: root cause and fix (22 Nov 2026)
+**Root cause:** `POST /api/payments` took the internal receipt number (`counters` `$inc`) before the cap checks
+(`_check_cap`, `_reserve_split`, `reserve_cap`) and before the insert. When a post was refused after that point
+(HTTP 409 from the cap guard), the number was used up but no payment row existed, so the series had a hole.
+Preview runs standalone (no replica set, no `KKT_TXN_STRICT`).
+
+- **Preview gaps:** 51367, 51369 and 51370 = request ids 734fcd8f9c5b418c, de0692db9bfc4dc7 and 85df28460dfb455b. All three are 409 posts from `tools/r0_tester_seed.py` at 05:11:47 UTC on 22 Nov.
+- **Earlier refusals were not affected:** validation refusals such as P5_NOT_FOR_ACCOUNT and SHARE_MISMATCH (422) happen before numbering, so they never burned numbers.
+- **Tax-invoice / P5-receipt series (`doc_numbers`):** allocated only after the payment row exists (`max+1` with a unique index), so they cannot be burned. The series audit shows no breaks on preview (17 numbers), and medium/volume have none issued.
+- **Other entry points:** none take a receipt number. The portal does not post payments, there is no bulk/import path, and a retry with the same idempotency key returns the prior payment.
+
+**Fix (`services/receipt_series.py`):** the payment insert itself takes the number, after every check, as one write.
+- **Uniqueness:** enforced by a unique index on (company, FY series, seq) plus the existing unique `receipt_number` index.
+- **Races:** a concurrent winner of the same number makes the post retry with the next one.
+- **Counter:** `counters` is now only the never-reset high-water mark, moved forward with `$max` after the insert commits, so reseeds still carry on.
+- **Failures:** a refusal, a busy lock or a write exception leaves no number used (cap compensation unchanged).
+
+**Tests:** `tests/test_receipt_gapfree.py` covers the cap refusal (BUCKET_EXCEEDS_AGREED), P5_NOT_FOR_ACCOUNT / SHARE_MISMATCH, a busy booking lock (BOOKING_BUSY), an exception mid-write (a Mongo validator rejects the insert; the cap is released), and 20 concurrent posts over 2 servers with refusals mixed in (unique and contiguous). Each test also checks the doc-series audit. Results:
+- Standalone: 12 passed (with test_phaseR0, including the 20-concurrent receipts test).
+- Replica set: the first run found one more hole. It came from a test, not the app: `test_phase_k_p0::test_pending_cheque_headroom_warning` deleted the payments it had posted. It now bounces them instead. Replica-set re-run: see `final3.log`.
+
+**Skipped-numbers register:** `number_skips` (audited `numbering.skip_registered`) holds the 3 preview numbers with series, FY, seq, reason, source call and timestamp, written by `tools/register_skips.py`. The gap check (`tools/story_logic_check.gaps`) accepts only registered skips, so any other gap still fails.
+- **Medium** (`kkt_medium`, scratch copy) has 2 unregistered gaps: receipt 2526/29264 and 2627/50370. They were not registered and their source is unknown (older drills on that copy).
+- **Tax-invoice / P5 numbers:** none affected anywhere.
+
+**Equivalence medium:** `outstanding-v2 group_by=customer` differs only in the order of tied rows and in the "unit" label. Per customer, both old and new code pick "the first booking" without a stable order. The 442 rows, ignoring the label, and all totals are identical. This existed before 3SB and is still open (proposal: sort bookings by booking number before choosing the label).
+
+**Supabase plan size:** set `SUPABASE_PLAN_GB` (for example 100 for Pro) in backend env/secrets with no code change; it is read on every status call. The amber 70 % and red 90 % bands are percentages of that value.
+
+## Final gates after the numbering fix (final3.log)
+- **Full standalone suite:** 1113 passed, 11 skipped, 1 failed (17m46s). The failure, `test_phase_p::test_demand_register_grouping_ties_out_to_ledger_udhar`, is a test bug: its If-None-Match request left out `per_group=500`, so once the suite had added demand rows the default page differed and returned 200. Fixed in the test; the file re-ran green. Real writes during the suite: 0 to Emergent File storage, 0 to Supabase.
+- **Replica-set affected files (11 files, KKT_TXN_STRICT):** 78 passed, including the gap-free tests.
+- **Tieout:** 0 failed.
+- **Equivalence:** preview 0 differences, volume 0 differences. Medium differs only in tie order and the "unit" label (above).

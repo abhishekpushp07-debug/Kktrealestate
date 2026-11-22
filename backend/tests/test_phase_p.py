@@ -175,7 +175,10 @@ def test_demand_register_grouping_ties_out_to_ledger_udhar(admin_headers):
     assert (
         requests.get(
             f"{BASE}/api/demands/register",
-            params={"basis": "raised"},
+            params={
+                "basis": "raised",
+                "per_group": 500,
+            },  # same request as above (the default page differs once a group has > its rows)
             headers={**admin_headers, "If-None-Match": r.headers["ETag"]},
         ).status_code
         == 304
