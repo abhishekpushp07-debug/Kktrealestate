@@ -1051,6 +1051,9 @@
  "GET /api/universal/books/{book_id}": [
   "reports.outstanding.view"
  ],
+ "GET /api/universal/books/{book_id}/dl": [
+  "<public>"
+ ],
  "GET /api/universal/books/{book_id}/file": [
   "reports.outstanding.view"
  ],
@@ -2023,6 +2026,9 @@
   "masters.project.edit"
  ],
  "POST /api/universal/books": [
+  "reports.outstanding.view"
+ ],
+ "POST /api/universal/drill": [
   "reports.outstanding.view"
  ],
  "POST /api/universal/reports/{key}": [

@@ -93,7 +93,7 @@ export function Report4({ k, f, title }) {
       <div className="space-y-6" data-testid="u-report-tower-complete">
         <Card id="tc" title="Tower complete">
           {head}
-          <Kpis kpis={d.kpis} />
+          <Kpis kpis={d.kpis} f={f} />
           <div className="mt-5">
             <Grid grid={d.grid} />
           </div>

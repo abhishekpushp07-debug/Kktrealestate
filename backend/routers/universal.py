@@ -34,6 +34,21 @@ class Sel(BaseModel):
     format: str = "pdf"
 
 
+class DrillIn(BaseModel):
+    filters: dict = Field(default_factory=dict)
+    kpi: str
+
+
+BOOK_LINK_TTL_S = 600
+
+
+def _book_link(book_id: str) -> str:
+    from routers.files import _sign
+
+    exp = int(time.time()) + BOOK_LINK_TTL_S
+    return f"/api/universal/books/{book_id}/dl?exp={exp}&sig={_sign(f'book:{book_id}', exp)}"
+
+
 class ViewIn(BaseModel):
     name: str = Field(min_length=1, max_length=80)
     filters: dict = Field(default_factory=dict)
@@ -72,6 +87,9 @@ async def meta(user: dict = Depends(require(PERM))):
             "plans": await db.payment_plans.find({"company_id": cid}, pick).to_list(None),
             "methods": sorted(set(E.METHOD.values())),
             "customer_type": ["Regular", "Family"],
+            "flat_types": sorted(
+                {E.flat_type(t) for t in await db.flats.distinct("flat_type_code", {"company_id": cid}) if t}
+            ),
         },
     }
 
@@ -85,7 +103,17 @@ async def run(sel: Sel, user: dict = Depends(require(PERM))):
         out["sections"].get("customers", {}).get("family", [])
     )
     out["estimate"] = {"pages": 3 + 2 * len(keys) + n, "seconds": max(2, round(n / 40))}
+    out["code"] = f"R1-{(sel.preset or 'UNI').upper()[:4]}"
     out["ms"] = round((time.perf_counter() - t0) * 1000)
+    return out
+
+
+@router.post("/drill")
+async def drill(body: DrillIn, user: dict = Depends(require(PERM))):
+    """REQ: every money KPI card opens the rows behind it; the rows add up to the card."""
+    out = V.drill(body.kpi, body.filters, await E.dataset(user, body.filters))
+    if out is None:
+        raise ApiError(404, "No rows behind this figure", "NOT_FOUND")
     return out
 
 
@@ -157,7 +185,7 @@ async def _build(job, user, sel, keys, base_url):
         data = (
             await asyncio.to_thread(BK.pdf, b, keys, meta, prog)
             if sel.format == "pdf"
-            else await asyncio.to_thread(BK.xlsx, b, base_url)
+            else await asyncio.to_thread(BK.xlsx, b, base_url, keys)
         )
         if not _disk_ok():
             raise RuntimeError("DISK_LOW: /app below 1.5 GB free")
@@ -185,12 +213,34 @@ async def book_status(book_id: str, user: dict = Depends(require(PERM))):
         j["status"] = "stopped"
     if j["status"] == "stopped":
         j["message"] = "Build stopped — try again"
+    if j["status"] == "done":
+        j["download_url"] = _book_link(book_id)  # signed 10 min: a browser <a> carries no Bearer token
     return j
 
 
 @router.get("/books/{book_id}/file")
 async def book_file(book_id: str, user: dict = Depends(require(PERM))):
     j = await book_status(book_id, user)
+    return await _file(j)
+
+
+@router.get("/books/{book_id}/dl")
+async def book_download(book_id: str, exp: int = 0, sig: str = ""):
+    """Signed (10 min) download of a finished book, for the browser link."""
+    import hmac
+
+    from routers.files import _sign
+
+    if not exp or exp < time.time() or not hmac.compare_digest(sig, _sign(f"book:{book_id}", exp)):
+        raise ApiError(403, "Link expired or invalid; build or open the book again", "FILE_LINK_INVALID")
+    j = await db.report_books.find_one({"id": book_id}, {"_id": 0, "created_at_dt": 0})
+    if not j:
+        raise ApiError(404, "Book not found", "NOT_FOUND")
+    return await _file(j)
+
+
+async def _file(j: dict) -> Response:
+    book_id = j["id"]
     if j["status"] != "done":
         raise ApiError(409, "The book is not ready", "NOT_READY")
     data = b"".join([c["data"] async for c in db.report_book_chunks.find({"book_id": book_id}).sort("n", 1)])

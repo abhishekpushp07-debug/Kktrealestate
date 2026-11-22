@@ -13,6 +13,7 @@ import {
   YAxis,
 } from "recharts";
 import { inr, inrShort } from "@/lib/format";
+import { Drill } from "@/components/universal/Drill";
 
 export const PAL = ["#14213D", "#B8954A", "#1F6F5C", "#D9C08A", "#8A7A55", "#5B6B8C", "#B03A2E"];
 const STATUS = {
@@ -53,18 +54,38 @@ export function Insights({ items, id }) {
   );
 }
 
-export function Kpis({ kpis }) {
+export function Kpis({ kpis, f }) {
+  const [open, setOpen] = useState(null);
   return (
     <div className="u-kpis" data-testid="u-kpis">
-      {kpis.map((k, i) => (
-        <div className="u-kpi" key={k.key} data-testid={`u-kpi-${k.key}`}>
-          <small>{k.label}</small>
-          <b className={i === 0 ? "u-sparkle" : ""}>
-            {k.kind === "money" ? short(k.value) : k.value.toLocaleString("en-IN")}
-          </b>
-          {k.sub && <em>{k.sub}</em>}
-        </div>
-      ))}
+      {kpis.map((k, i) => {
+        const body = (
+          <>
+            <small>{k.label}</small>
+            <b className={i === 0 ? "u-sparkle" : ""}>
+              {k.kind === "money" ? short(k.value) : k.value.toLocaleString("en-IN")}
+            </b>
+            {k.sub && <em>{k.sub}</em>}
+          </>
+        );
+        return k.kind === "money" ? (
+          <button
+            type="button"
+            className="u-kpi u-kpi-link"
+            key={k.key}
+            title="Open the rows behind this figure"
+            onClick={() => setOpen(k.key)}
+            data-testid={`u-kpi-${k.key}`}
+          >
+            {body}
+          </button>
+        ) : (
+          <div className="u-kpi" key={k.key} data-testid={`u-kpi-${k.key}`}>
+            {body}
+          </div>
+        );
+      })}
+      <Drill kpi={open} f={f} onClose={() => setOpen(null)} />
     </div>
   );
 }
@@ -322,13 +343,13 @@ export function LinesTable({ lines }) {
   );
 }
 
-export function Section({ k, x, label }) {
+export function Section({ k, x, label, f }) {
   switch (k) {
     case "exec":
       return (
         <Card id={k} title={label}>
           <Insights items={x.insights} id={k} />
-          <Kpis kpis={x.kpis} />
+          <Kpis kpis={x.kpis} f={f} />
           <div className="mt-4">
             <LinesTable lines={x.lines} />
           </div>

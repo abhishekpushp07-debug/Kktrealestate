@@ -76,6 +76,22 @@ async def main(dbname: str):
         rows = run["sections"]["customers"]["regular"] + run["sections"]["customers"]["family"]
         law("no negative due", min([r["total_due"] for r in rows] or [0]) >= 0, True)
         law("built-in ties all pass", all(t["ok"] for t in run["ties"]), True)
+        ov = {
+            x["group"]: x
+            for x in (await c.get("/api/reports/outstanding-v2", params={"group_by": "booking"}, headers=h)).json()[
+                "rows"
+            ]
+        }
+        ob = {"band_0_30": "band_0-30", "band_31_60": "band_31-60", "band_61_90": "band_61-90", "band_90p": "band_90+"}
+        bad = [r["booking_number"] for r in rows if any(r[u] != ov[r["booking_number"]][o] for u, o in ob.items())]
+        law("ageing bands per booking = Outstanding bands (mismatches)", bad[:5], [])
+        heat = sum(sum(v for k, v in x.items() if k != "tower") for x in run["sections"]["dues"]["heat"])
+        law("Σ ageing bands = overdue", heat, kpi["overdue_amount"])
+        law("Σ ageing bands = Outstanding overdue", heat, sum(ov[r["booking_number"]]["overdue_paise"] for r in rows))
+        for k in run["sections"]["exec"]["kpis"]:
+            if k["kind"] == "money":
+                dr = (await c.post("/api/universal/drill", json={"kpi": k["key"]}, headers=h)).json()
+                law(f"drill {k['key']} rows sum = card", dr["sum"], k["value"])
     print(json.dumps({"db": dbname, "ok": ok, "failed": [x for x in out if not x["ok"]], "laws": len(out)}))
     return ok
 

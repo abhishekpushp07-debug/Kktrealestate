@@ -16,6 +16,8 @@ def scope_sentence(f: dict, ds: dict) -> str:
         bits.append("tower " + ", ".join(ds["blocks"].get(t, {}).get("name", t) for t in f["towers"]))
     if f.get("customer_type"):
         bits.append(" / ".join(f["customer_type"]) + " customers")
+    if f.get("flat_types"):
+        bits.append(", ".join(f["flat_types"]) + " flats")
     if f.get("due_above"):
         bits.append(f"balance due above ₹{float(f['due_above']):,.0f}")
     if f.get("overdue_days"):
@@ -200,6 +202,35 @@ def _trow(x: dict) -> dict:
     return {k: x.get(k) for k in ("tower_id", "tower", "project", "flats", "units", "sold_regular", "sold_family", "hold",
             "remaining", "area_sqft", "total_deal_value", "bills_raised", "cash_received", "account_self", "home_loan",
             "received", "total_due", "advance_total", "unsold_value")}  # fmt: skip
+
+
+ROW_KPIS = {"total_deal_value", "total_agreement_value", "total_p5", "bills_raised", "cash_received",
+            "account_received", "total_due", "overdue_amount", "advance_total"}  # fmt: skip
+
+
+def drill(kpi: str, f: dict, ds: dict) -> dict | None:
+    """The rows behind one money KPI card (same rows, same sum as the card); booking rows open the booking."""
+    hl = E._hl(ds)
+    t = E.totals(ds["rows"], hl)
+    card = next((k for k in kpis(t, E.by_tower(ds), sum(round(d.get("amount_paise") or 0) for d in ds["disb"]))
+                 if k["key"] == kpi and k["kind"] == "money"), None)  # fmt: skip
+    if card is None:
+        return None
+    if kpi == "loans":
+        rows = [{"date": d.get("date"), "tower": ds["blocks"].get(d.get("block_id"), {}).get("name") or "General",
+                 "value": round(d.get("amount_paise") or 0)} for d in ds["disb"]]  # fmt: skip
+        return {"kpi": kpi, "label": card["label"], "value": card["value"], "kind": "disbursements", "rows": rows,
+                "sum": sum(r["value"] for r in rows), "scope": scope_sentence(f, ds)}  # fmt: skip
+    val = (lambda r: (r.get("cash_received") or 0) + (r.get("account_received") or 0)) if kpi == "received" else (
+        lambda r: r.get(kpi) or 0)  # fmt: skip
+    if kpi not in ROW_KPIS | {"received"}:
+        return None
+    rows = [{"booking_id": r["booking_id"], "booking_number": r["booking_number"], "customer_name": r.get("customer_name"),
+             "tower": r.get("tower"), "flat": r.get("flat"), "customer_type": r["customer_type"], "value": val(r)}
+            for r in ds["rows"] if val(r)]  # fmt: skip
+    rows.sort(key=lambda r: -r["value"])
+    return {"kpi": kpi, "label": card["label"], "value": card["value"], "kind": "bookings", "rows": rows,
+            "sum": sum(r["value"] for r in rows), "scope": scope_sentence(f, ds)}  # fmt: skip
 
 
 # ---------------------------------------------------------------- the four everyday reports (REQ-512…515)

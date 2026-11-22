@@ -5481,6 +5481,24 @@
     "title": "DoneIn",
     "type": "object"
    },
+   "DrillIn": {
+    "properties": {
+     "filters": {
+      "additionalProperties": true,
+      "title": "Filters",
+      "type": "object"
+     },
+     "kpi": {
+      "title": "Kpi",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kpi"
+    ],
+    "title": "DrillIn",
+    "type": "object"
+   },
    "DueIn": {
     "additionalProperties": false,
     "properties": {
@@ -56483,6 +56501,67 @@
     ]
    }
   },
+  "/api/universal/books/{book_id}/dl": {
+   "get": {
+    "description": "Signed (10 min) download of a finished book, for the browser link.",
+    "operationId": "book_download_api_universal_books__book_id__dl_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "book_id",
+      "required": true,
+      "schema": {
+       "title": "Book Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "exp",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "title": "Exp",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "sig",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Sig",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Book Download",
+    "tags": [
+     "universal"
+    ]
+   }
+  },
   "/api/universal/books/{book_id}/file": {
    "get": {
     "operationId": "book_file_api_universal_books__book_id__file_get",
@@ -56523,6 +56602,51 @@
      }
     ],
     "summary": "Book File",
+    "tags": [
+     "universal"
+    ]
+   }
+  },
+  "/api/universal/drill": {
+   "post": {
+    "description": "REQ: every money KPI card opens the rows behind it; the rows add up to the card.",
+    "operationId": "drill_api_universal_drill_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DrillIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Drill",
     "tags": [
      "universal"
     ]

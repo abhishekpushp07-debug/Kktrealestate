@@ -80,6 +80,22 @@ export default function ReportsHubV3() {
               <ArrowRight className="h-5 w-5" />
             </Link>
             {[
+              ["finance", "Finance book"],
+              ["inventory", "Inventory book"],
+              ["project", "Whole-project book"],
+              ["company", "Whole-company book"],
+              ["customer", "Customer book"],
+            ].map(([k, t]) => (
+              <Link
+                key={k}
+                to={`/reports/universal?preset=${k}`}
+                className="r3-chip"
+                data-testid={`hub-universal-preset-${k}`}
+              >
+                {t}
+              </Link>
+            ))}
+            {[
               ["company-summary", "Company summary"],
               ["tower-complete", "Tower complete"],
               ["dues-list", "Payment dues list"],

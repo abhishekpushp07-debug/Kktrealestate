@@ -237,3 +237,15 @@
 .u-wrap .recharts-cartesian-axis-tick-value {
   fill: var(--u-muted);
 }
+
+.u-kpi-link {
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.u-kpi-link:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(20, 33, 61, 0.12);
+}

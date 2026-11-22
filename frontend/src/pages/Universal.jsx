@@ -24,7 +24,7 @@ function Filters({ meta, f, setF }) {
   const one = (k) => (e) => setF({ ...f, [k]: e.target.value ? [e.target.value] : undefined });
   const towers = o.towers.filter((t) => !f.projects?.length || f.projects.includes(t.project_id));
   return (
-    <div className="grid gap-3 md:grid-cols-4 xl:grid-cols-8" data-testid="u-filters">
+    <div className="grid gap-3 md:grid-cols-4 xl:grid-cols-9" data-testid="u-filters">
       <NativeSelect
         className="input"
         value={f.projects?.[0] || ""}
@@ -60,6 +60,17 @@ function Filters({ meta, f, setF }) {
         <option value="">Regular + Family</option>
         <option value="Regular">Regular only</option>
         <option value="Family">Family only</option>
+      </NativeSelect>
+      <NativeSelect
+        className="input"
+        value={f.flat_types?.[0] || ""}
+        onChange={one("flat_types")}
+        data-testid="u-f-flattype"
+      >
+        <option value="">Every flat type</option>
+        {(o.flat_types || []).map((t) => (
+          <option key={t}>{t}</option>
+        ))}
       </NativeSelect>
       <NativeSelect
         className="input"
@@ -131,6 +142,15 @@ function BookButtons({ f, keys, preset }) {
       toast.error(e?.response?.data?.detail || "Could not start the book");
     }
   };
+  // a fresh signed 10-minute link each click (a plain href carries no Bearer token)
+  const download = async () => {
+    try {
+      const { data } = await api.get(`/universal/books/${job.id}`);
+      window.location.assign(`${BASE_PATH}${data.download_url}`);
+    } catch {
+      toast.error("The book has expired — build it again");
+    }
+  };
   return (
     <div className="flex flex-wrap items-center gap-2" data-testid="u-book">
       <Button onClick={() => start("pdf")} data-testid="u-book-pdf">
@@ -145,15 +165,16 @@ function BookButtons({ f, keys, preset }) {
         </span>
       )}
       {job?.status === "done" && (
-        <a
+        <button
+          type="button"
           className="u-chip inline-flex items-center gap-1"
-          href={`${BASE_PATH}/api/universal/books/${job.id}/file`}
+          onClick={download}
           data-testid="u-book-download"
         >
           <Download className="h-3.5 w-3.5" /> {job.title} ·{" "}
           {job.pages ? `${job.pages} pages · ` : ""}
           {Math.round((job.bytes || 0) / 1024)} KB
-        </a>
+        </button>
       )}
       {job?.status === "stopped" && (
         <span className="text-sm text-red-700">Build stopped — try again</span>
@@ -216,7 +237,7 @@ export default function Universal() {
   const [sp, setSp] = useSearchParams();
   const { data: meta } = useFetch("/universal/meta");
   const [f, setF] = useState({});
-  const [preset, setPreset] = useState("project");
+  const [preset, setPreset] = useState(sp.get("preset") || "project");
   const [keys, setKeys] = useState(null);
   const [out, setOut] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -226,11 +247,11 @@ export default function Universal() {
     if (!meta || report) return;
     setBusy(true);
     api
-      .post("/universal/run", { filters: f, sections: sel })
+      .post("/universal/run", { filters: f, sections: sel, preset: keys ? null : preset })
       .then((r) => setOut(r.data))
       .catch(() => toast.error("Could not load the report"))
       .finally(() => setBusy(false));
-  }, [meta, f, sel, report]);
+  }, [meta, f, sel, report, keys, preset]);
   if (!meta) return <div className="p-8 text-sm">Loading…</div>;
   const labels = Object.fromEntries(meta.sections.map((s) => [s.key, s.label]));
   const toggle = (k) => setKeys(sel.includes(k) ? sel.filter((x) => x !== k) : [...sel, k]);
@@ -245,6 +266,11 @@ export default function Universal() {
           The whole business, one book.
         </h1>
         <p className="mt-2 text-sm" data-testid="u-scope">
+          {out?.code && !report && (
+            <span className="u-code" data-testid="u-code">
+              {out.code} ·{" "}
+            </span>
+          )}
           {out?.scope || (report ? "The same figures as the book, one report at a time" : "…")}{" "}
           {out && (
             <span className={allOk ? "u-ties" : "text-red-700"} data-testid="u-ties">
@@ -298,6 +324,38 @@ export default function Universal() {
                 </button>
               ))}
             </div>
+            <div className="flex flex-wrap items-center gap-2 text-xs">
+              <button
+                type="button"
+                className="u-chip"
+                onClick={() => setKeys(meta.sections.map((s) => s.key))}
+                data-testid="u-select-all"
+              >
+                Select all
+              </button>
+              <button
+                type="button"
+                className="u-chip"
+                onClick={() => setKeys([])}
+                data-testid="u-select-none"
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                className="u-chip"
+                data-on
+                onClick={() =>
+                  document.getElementById("u-results")?.scrollIntoView({ behavior: "smooth" })
+                }
+                data-testid="u-open-on-screen"
+              >
+                Open on screen
+              </button>
+              <span className="text-[var(--u-muted)]">
+                The sections below update as you choose.
+              </span>
+            </div>
             <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm" data-testid="u-sections">
               {meta.sections.map((s) => (
                 <label key={s.key} className="flex items-center gap-1.5">
@@ -333,13 +391,25 @@ export default function Universal() {
       {report ? (
         <Report4 k={report} f={f} title={REPORTS.find((r) => r[0] === report)?.[1]} />
       ) : (
-        <div className={`space-y-6 ${busy ? "opacity-60" : ""}`}>
-          {meta.sections
-            .filter((s) => out?.sections?.[s.key])
-            .map((s) => (
-              <Section key={s.key} k={s.key} x={out.sections[s.key]} label={labels[s.key]} />
-            ))}
-          {out && sel.includes("checks") && <Ties ties={out.ties} />}
+        <div
+          id="u-results"
+          className={`space-y-6 ${busy ? "opacity-60" : ""}`}
+          data-testid="u-results"
+        >
+          {out &&
+            meta.sections.map((s) =>
+              s.key === "checks" ? (
+                sel.includes("checks") && <Ties key="checks" ties={out.ties} />
+              ) : out.sections?.[s.key] ? (
+                <Section
+                  key={s.key}
+                  k={s.key}
+                  x={out.sections[s.key]}
+                  label={labels[s.key]}
+                  f={f}
+                />
+              ) : null,
+            )}
         </div>
       )}
     </div>

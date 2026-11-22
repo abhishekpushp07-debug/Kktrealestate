@@ -1,0 +1,99 @@
+"""R1 screen-level checks in a real browser on the served bundle (preview URL): the journeys JRN-278…287 that API
+tests cannot see — hub tiles, ageing heat, Flat type filter, KPI drill, signed download, code + section order.
+Reads only (one finance PDF build). Skips if the preview URL or Chromium is not available."""
+
+import os
+import pathlib
+import re
+
+import pytest
+import requests
+
+URL = next(
+    (
+        l.split("=", 1)[1].strip()
+        for l in pathlib.Path("/app/frontend/.env").read_text().splitlines()
+        if l.startswith("REACT_APP_BACKEND_URL=")
+    ),
+    "",
+)
+pw = pytest.importorskip("playwright.sync_api")
+
+
+@pytest.fixture(scope="module")
+def page():
+    try:
+        requests.get(f"{URL}/api/health", timeout=10)
+    except Exception:  # noqa: BLE001
+        pytest.skip("preview URL not reachable")
+    with pw.sync_playwright() as p:
+        b = p.chromium.launch()
+        ctx = b.new_context(viewport={"width": 1600, "height": 900}, accept_downloads=True)
+        pg = ctx.new_page()
+        pg.goto(f"{URL}/login")
+        pg.fill("input[type=email]", "admin@kkt.in")
+        pg.fill("input[type=password]", os.environ["TEST_PASSWORD"])
+        pg.keyboard.press("Enter")
+        pg.wait_for_url("**/dashboard", timeout=30000)
+        yield pg
+        b.close()
+
+
+def _builder(page, q=""):
+    page.goto(f"{URL}/reports/universal{q}")
+    page.wait_for_selector("[data-testid=u-section-exec]", timeout=30000)
+
+
+def test_hub_universal_has_ten_tiles_and_presets_open(page):
+    page.goto(f"{URL}/reports")
+    hub = page.wait_for_selector("[data-testid=hub-universal]", timeout=30000)
+    assert len(hub.query_selector_all("a")) == 10
+    page.click("[data-testid=hub-universal-preset-finance]")
+    page.wait_for_selector("[data-testid=u-code]", timeout=30000)
+    assert "R1-FINA" in page.inner_text("[data-testid=u-scope]")
+    assert page.get_attribute("[data-testid=u-preset-finance]", "data-on") == "true"
+
+
+def test_heat_map_shows_overdue_bands(page):
+    _builder(page)
+    cells = page.locator("[data-testid=u-heat] tbody td").all_inner_texts()
+    assert any(re.search(r"₹", c) for c in cells), cells[:12]
+
+
+def test_sections_in_meta_order_and_controls(page):
+    _builder(page)
+    ids = page.eval_on_selector_all(
+        "[data-testid=u-results] [data-testid^=u-section-]", "els => els.map(e => e.dataset.testid)"
+    )
+    assert ids.index("u-section-checks") < ids.index("u-section-definitions")
+    for t in ("u-select-all", "u-select-none", "u-open-on-screen", "u-f-flattype"):
+        assert page.is_visible(f"[data-testid={t}]"), t
+
+
+def test_flat_type_filter_narrows_scope(page):
+    _builder(page)
+    page.click("[data-testid=u-f-flattype-trigger]")
+    page.click("[data-testid=u-f-flattype-opt-2BHK]")
+    page.wait_for_function(
+        "document.querySelector('[data-testid=u-scope]').innerText.includes('2BHK flats')", timeout=30000
+    )
+
+
+def test_balance_due_card_drills_to_rows_that_add_up(page):
+    _builder(page)
+    page.click("[data-testid=u-kpi-total_due]")
+    page.wait_for_selector("[data-testid=u-drill-sum]", timeout=30000)
+    assert "= card ✓" in page.inner_text("[data-testid=u-drill]")
+    first = page.locator("[data-testid^=u-drill-row-]").first
+    first.click()
+    page.wait_for_url("**/bookings/**", timeout=30000)
+
+
+def test_pdf_book_downloads_in_the_browser(page):
+    _builder(page, "?preset=finance")
+    page.click("[data-testid=u-book-pdf]")
+    page.wait_for_selector("[data-testid=u-book-download]", timeout=120000)
+    with page.expect_download(timeout=60000) as d:
+        page.click("[data-testid=u-book-download]")
+    path = d.value.path()
+    assert d.value.suggested_filename.endswith(".pdf") and pathlib.Path(path).read_bytes()[:5] == b"%PDF-"

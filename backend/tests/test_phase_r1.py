@@ -162,17 +162,23 @@ def test_pdf_book_reuse_fonts_and_page_scan(admin_headers):
     assert not bad, bad[:10]
 
 
-def test_excel_book_sheets_frozen_headers(admin_headers):
+@pytest.mark.parametrize("preset", ["finance", "inventory", "project", "company", "customer"])
+def test_excel_book_one_sheet_per_preset_section(admin_headers, preset):
     from openpyxl import load_workbook
 
-    j = _book(admin_headers, preset="finance", format="xlsx")
+    from reports_universal import book as BK
+    from reports_universal import engine as E
+
+    j = _book(admin_headers, preset=preset, format="xlsx")
     assert j["status"] == "done", j
     wb = load_workbook(
         io.BytesIO(requests.get(f"{API}/universal/books/{j['id']}/file", headers=admin_headers, timeout=60).content)
     )
-    assert len(wb.sheetnames) >= 3
-    ws = wb[wb.sheetnames[1]]
-    assert ws.freeze_panes and ws.auto_filter.ref
+    want = BK.sheet_names(E.PRESETS[preset][1])
+    assert wb.sheetnames == want, (preset, wb.sheetnames, want)
+    if len(want) > 1:
+        ws = wb[want[1]]
+        assert ws.freeze_panes and ws.auto_filter.ref
 
 
 def test_restart_cut_build_reads_stopped(admin_headers):
@@ -255,3 +261,93 @@ def test_book_build_writes_no_file_storage(admin_headers):
     j = _book(admin_headers, preset="company", format="pdf", filters={"as_of": "2026-01-04"})
     assert j["status"] == "done", j
     assert DB.storage_ledger.count_documents(q) == before
+
+
+OV_BAND = {"band_0_30": "band_0-30", "band_31_60": "band_31-60", "band_61_90": "band_61-90", "band_90p": "band_90+"}
+
+
+def _ov(h):
+    r = requests.get(f"{API}/reports/outstanding-v2", params={"group_by": "booking"}, headers=h, timeout=60)
+    assert r.status_code == 200, r.text
+    return {x["group"]: x for x in r.json()["rows"]}
+
+
+def test_ageing_bands_tie_to_outstanding_per_booking_and_tower(admin_headers):
+    """JRN-279: the Dues & ageing bands are outstanding-v2's bands, booking by booking; band sum = overdue."""
+    d = _run(admin_headers, preset="project")
+    ov = _ov(admin_headers)
+    rows = d["sections"]["customers"]["regular"] + d["sections"]["customers"]["family"]
+    assert sum(r["band_90p"] + r["band_61_90"] for r in rows) > 0  # the preview story has overdue bookings
+    for r in rows:
+        o = ov[r["booking_number"]]
+        for ub, ob in OV_BAND.items():
+            assert r[ub] == o[ob], (r["booking_number"], ub, r[ub], o[ob])
+    heat = {h["tower"]: h for h in d["sections"]["dues"]["heat"]}
+    for t in d["sections"]["towers"]["rows"]:
+        mine = [r for r in rows if r["tower"] == t["tower"]]
+        assert sum(v for k, v in heat[t["tower"]].items() if k != "tower") == sum(
+            ov[r["booking_number"]]["overdue_paise"] for r in mine
+        )
+    assert sum(sum(v for k, v in h.items() if k != "tower") for h in heat.values()) == _kpi(d, "overdue_amount")
+
+
+def test_flat_type_filter_combines_and_ties(admin_headers):
+    """JRN-280: Flat type filter: every row is that type; due ties to outstanding-v2 for the same bookings."""
+    m = requests.get(f"{API}/universal/meta", headers=admin_headers, timeout=30).json()
+    assert "2BHK" in m["options"]["flat_types"]
+    two = [f["id"] for f in DB.flats.find({"flat_type_code": {"$regex": "^2BHK"}}, {"_id": 0, "id": 1})]
+    proj = DB.bookings.find_one({"status": "Active", "flat_id": {"$in": two}})["project_id"]  # a project with 2BHK bookings
+    d = _run(admin_headers, preset="project", filters={"flat_types": ["2BHK"], "projects": [proj]})
+    assert "2BHK flats" in d["scope"]
+    rows = d["sections"]["customers"]["regular"] + d["sections"]["customers"]["family"]
+    flats = {f["id"]: f for f in DB.flats.find({}, {"_id": 0, "id": 1, "flat_type_code": 1})}
+    bks = {
+        b["booking_number"]: b
+        for b in DB.bookings.find({}, {"_id": 0, "booking_number": 1, "flat_id": 1, "project_id": 1})
+    }
+    assert rows
+    for r in rows:
+        b = bks[r["booking_number"]]
+        assert flats[b["flat_id"]]["flat_type_code"].startswith("2BHK") and b["project_id"] == proj
+    ov = _ov(admin_headers)
+    assert _kpi(d, "total_due") == sum(ov[r["booking_number"]]["outstanding_paise"] for r in rows)
+    inv = d["sections"]["inventory"]
+    assert {b["type"] for b in inv["bhk"]} == {"2BHK"}
+
+
+def test_every_money_kpi_drills_to_rows_that_add_up(admin_headers):
+    """JRN-281: each money KPI card opens the rows behind it; sum = card; booking rows carry the booking link id."""
+    d = _run(admin_headers, preset="project")
+    for k in d["sections"]["exec"]["kpis"]:
+        r = requests.post(
+            f"{API}/universal/drill", json={"kpi": k["key"], "filters": {}}, headers=admin_headers, timeout=60
+        )
+        if k["kind"] != "money":
+            assert r.status_code == 404
+            continue
+        assert r.status_code == 200, (k["key"], r.text)
+        x = r.json()
+        assert x["value"] == k["value"] and x["sum"] == k["value"], (k["key"], x["sum"], k["value"])
+        if x["kind"] == "bookings":
+            assert all(row["booking_id"] for row in x["rows"])
+
+
+def test_book_download_is_a_short_lived_signed_link(admin_headers):
+    """JRN-285/287: the browser link needs no Bearer token, is signed, expires; /file still needs the token."""
+    j = _book(admin_headers, preset="finance", format="pdf")
+    u = j["download_url"]
+    assert u.startswith("/api/universal/books/") and "sig=" in u and "exp=" in u
+    r = requests.get(f"{BASE}{u}", timeout=60)
+    assert r.status_code == 200 and r.content[:5] == b"%PDF-" and "attachment" in r.headers["content-disposition"]
+    assert requests.get(f"{BASE}{u[:-4]}0000", timeout=30).status_code == 403
+    exp_past = u.replace(u.split("exp=")[1].split("&")[0], "1000")
+    assert requests.get(f"{BASE}{exp_past}", timeout=30).status_code == 403
+    assert requests.get(f"{API}/universal/books/{j['id']}/file", timeout=30).status_code == 401
+
+
+def test_run_shows_code_and_meta_order(admin_headers):
+    d = _run(admin_headers, preset="finance")
+    assert d["code"] == "R1-FINA"
+    m = requests.get(f"{API}/universal/meta", headers=admin_headers, timeout=30).json()
+    keys = [s["key"] for s in m["sections"]]
+    assert keys.index("checks") < keys.index("definitions")

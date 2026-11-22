@@ -429,7 +429,7 @@ def story(b: dict, keys: list[str], progress=None) -> list:
                                 Spacer(1, 4),
                                 _tbl(
                                     ["0–30", "31–60", "61–90", "90+", "Status"],
-                                    [[r["b_0_30"], r["b_31_60"], r["b_61_90"], r["b_90_plus"], r["final_status"]]],
+                                    [[*(r[b] for b in E.BANDS), r["final_status"]]],
                                     money=(0, 1, 2, 3),
                                 ),
                                 Paragraph(
@@ -496,15 +496,36 @@ def pdf(b: dict, keys: list[str], meta: dict, progress=None) -> bytes:
     return buf.getvalue()
 
 
-def xlsx(b: dict, base_url: str) -> bytes:
+XLSX_SKIP = ("cover", "contents")  # book furniture: no sheet
+XL_CUST = ["Booking", "Customer", "Type", "Tower", "Flat", "Deal value", "Bills raised", "P5 recd", "Account recd",
+           "Balance due", "Advance", "Days overdue", *E.BAND_LABEL.values()]  # fmt: skip
+
+
+def _xl_cust(r):
+    return [r["booking_number"], r["customer_name"], r["customer_type"], r["tower"], r["flat"],
+            *(r[k] / 100 for k in ("total_deal_value", "bills_raised", "cash_received", "account_received", "total_due",
+                                   "advance_total")),
+            r.get("days_overdue") or 0, *((r.get(b) or 0) / 100 for b in E.BANDS), r["booking_id"]]  # fmt: skip
+
+
+def sheet_names(keys: list[str]) -> list[str]:
+    """One sheet per selected section (after the Summary sheet), in section order."""
+    lab = dict(E.SECTIONS)
+    return ["Summary"] + [lab[k][:31] for k, _ in E.SECTIONS if k in keys and k not in XLSX_SKIP]
+
+
+def xlsx(b: dict, base_url: str, keys: list[str]) -> bytes:
     wb = Workbook(write_only=True)
     S = b["sections"]
+    lab = dict(E.SECTIONS)
     money = "[>=10000000]₹##\\,##\\,##\\,##0;[>=100000]₹##\\,##\\,##0;₹##,##0"
+    CM = tuple(range(5, 11)) + (12, 13, 14, 15)
 
-    def sheet(name, head, rows, mcols=(), link_col=None):
-        ws = wb.create_sheet(name[:31])
-        ws.freeze_panes = "A2"
-        ws.auto_filter.ref = f"A1:{chr(64 + len(head))}{len(rows) + 2}"
+    def sheet(name, head, rows, mcols=(), link_col=None, ws=None, totals=True):
+        if ws is None:
+            ws = wb.create_sheet(name[:31])
+            ws.freeze_panes = "A2"
+            ws.auto_filter.ref = f"A1:{chr(64 + len(head))}{len(rows) + 2}"
         ws.append([_cell(ws, h, bold=True) for h in head])
         for r in rows:
             ws.append(
@@ -518,7 +539,7 @@ def xlsx(b: dict, base_url: str) -> bytes:
                     for i, v in enumerate(r[:-1] if link_col is not None else r)
                 ]
             )
-        if mcols and rows:
+        if totals and mcols and rows:
             ws.append(
                 [_cell(ws, "Total", bold=True)]
                 + [
@@ -526,105 +547,68 @@ def xlsx(b: dict, base_url: str) -> bytes:
                     for i in range(1, len(head))
                 ]
             )
+        return ws
 
     ws = wb.create_sheet("Summary")
     ws.append([b["scope"]])
     ws.append([f"As of {b['as_of']} · Ties to ledger ✓"])
     for c in b["ties"]:
         ws.append([c["check"], c["a"], c["b"], "✓" if c["ok"] else "✗"])
-    if "exec" in S:
-        sheet(
-            "Executive summary",
-            ["KPI", "Value"],
-            [[k["label"], k["value"] / 100 if k["kind"] == "money" else k["value"]] for k in S["exec"]["kpis"]],
-        )
-    if "towers" in S:
-        T = S["towers"]["rows"]
-        sheet(
-            "Towers",
-            [
-                "Project",
-                "Tower",
-                "Flats",
-                "Regular",
-                "Family",
-                "Left",
-                "Deal value",
-                "Bills raised",
-                "Received",
-                "Balance due",
-                "Advance",
-            ],
-            [
-                [
-                    t["project"],
-                    t["tower"],
-                    t["flats"],
-                    t["sold_regular"],
-                    t["sold_family"],
-                    t["remaining"],
-                    *(
-                        t[k] / 100
-                        for k in ("total_deal_value", "bills_raised", "received", "total_due", "advance_total")
-                    ),
-                ]
-                for t in T
-            ],
-            mcols=(6, 7, 8, 9, 10),
-        )
-    for key, name in (("customers", "Customers"), ("dues", "Dues")):
-        if key in S:
-            rows = (S[key]["regular"] + S[key]["family"]) if key == "customers" else S[key]["top"]
+    for k, _ in E.SECTIONS:
+        if k not in keys or k in XLSX_SKIP:
+            continue
+        name, x = lab[k], S.get(k)
+        if k == "exec":
+            sheet(name, ["KPI", "Value"],
+                  [[q["label"], q["value"] / 100 if q["kind"] == "money" else q["value"]] for q in x["kpis"]], totals=False)  # fmt: skip
+        elif k == "money":
+            sheet(name, ["Step / source", "Amount"],
+                  [[w["step"], w["value"] / 100] for w in x["waterfall"]] + [["", None]]
+                  + [[w["source"], w["value"] / 100] for w in x["sources"]] + [["Money from all sources", x["total"] / 100]],
+                  mcols=(1,), totals=False)  # fmt: skip
+        elif k == "loan":
+            ws2 = sheet(name, ["Bank", "Account", "Sanction", "Rate %"],
+                        [[q["bank"], q["account_no"], q["sanction"] / 100, q["rate"]] for q in x["loans"]], mcols=(2,))  # fmt: skip
+            ws2.append([])
+            sheet(name, ["Date", "Tower", "Disbursed"], [[d["date"], d["tower"], d["amount"] / 100] for d in x["disbursements"]],
+                  mcols=(2,), ws=ws2)  # fmt: skip
+        elif k == "inventory":
+            ws2 = sheet(name, ["Status", "Flats"], [[d["status"], d["count"]] for d in x["donut"]], totals=False)
+            ws2.append([])
             sheet(
                 name,
-                [
-                    "Booking",
-                    "Customer",
-                    "Type",
-                    "Tower",
-                    "Flat",
-                    "Deal value",
-                    "Bills raised",
-                    "P5 recd",
-                    "Account recd",
-                    "Balance due",
-                    "Advance",
-                ],
-                [
-                    [
-                        r["booking_number"],
-                        r["customer_name"],
-                        r["customer_type"],
-                        r["tower"],
-                        r["flat"],
-                        *(
-                            r[k] / 100
-                            for k in (
-                                "total_deal_value",
-                                "bills_raised",
-                                "cash_received",
-                                "account_received",
-                                "total_due",
-                                "advance_total",
-                            )
-                        ),
-                        r["booking_id"],
-                    ]
-                    for r in rows
-                ],
-                mcols=(5, 6, 7, 8, 9, 10),
-                link_col=0,
+                ["Type", "Flats", "Sold"],
+                [[q["type"], q["flats"], q["sold"]] for q in x["bhk"]],
+                ws=ws2,
+                totals=False,
             )
-    if "collections" in S:
-        sheet(
-            "Collections",
-            ["Month", "P5 mode", "Account", "Home loan"],
-            [
-                [m["month"], m["P5 mode"] / 100, m["Account"] / 100, m["Home loan"] / 100]
-                for m in S["collections"]["months"]
-            ],
-            mcols=(1, 2, 3),
-        )
+        elif k == "collections":
+            sheet(name, ["Month", "P5 mode", "Account", "Home loan"],
+                  [[m["month"], m["P5 mode"] / 100, m["Account"] / 100, m["Home loan"] / 100] for m in x["months"]], mcols=(1, 2, 3))  # fmt: skip
+        elif k == "dues":
+            ws2 = sheet(name, ["Tower", *E.BAND_LABEL.values()],
+                        [[h["tower"], *(h[v] / 100 for v in E.BAND_LABEL.values())] for h in x["heat"]], mcols=(1, 2, 3, 4))  # fmt: skip
+            ws2.append([])
+            sheet(name, XL_CUST, [_xl_cust(r) for r in x["top"]], mcols=CM, link_col=0, ws=ws2, totals=False)
+        elif k == "advances":
+            ws2 = sheet(name, XL_CUST, [_xl_cust(r) for r in x["advances"]], mcols=CM, link_col=0)
+            ws2.append([])
+            sheet(name, ["Booking", "Customer", "Refund owed"],
+                  [[r["booking_number"], r["customer_name"], r["owed"] / 100] for r in x["refunds"]], mcols=(2,), ws=ws2)  # fmt: skip
+        elif k == "towers":
+            sheet(name, ["Project", "Tower", "Flats", "Regular", "Family", "Left", "Deal value", "Bills raised", "Received",
+                         "Balance due", "Advance"],
+                  [[t["project"], t["tower"], t["flats"], t["sold_regular"], t["sold_family"], t["remaining"],
+                    *(t[q] / 100 for q in ("total_deal_value", "bills_raised", "received", "total_due", "advance_total"))]
+                   for t in x["rows"]], mcols=(6, 7, 8, 9, 10))  # fmt: skip
+        elif k == "customers":
+            sheet(name, XL_CUST, [_xl_cust(r) for r in x["regular"] + x["family"]], mcols=CM, link_col=0)
+        elif k == "checks":
+            sheet(name, ["Check", "Book", "Existing report", "Ties"],
+                  [[c["check"], c["a"], c["b"], "✓" if c["ok"] else "✗"] for c in b["ties"]], totals=False)  # fmt: skip
+        elif k == "definitions":
+            sheet(name, ["Term", "Meaning"], [list(d) for d in x["items"]] + [["Not offered yet", ", ".join(x["not_offered"])]],
+                  totals=False)  # fmt: skip
     buf = io.BytesIO()
     wb.save(buf)
     return buf.getvalue()

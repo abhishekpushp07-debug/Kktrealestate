@@ -14,8 +14,13 @@ from services.family import family_ids
 
 METHOD = {"CASH": "P5 mode", "NEFT_RTGS": "Bank transfer", "UPI": "UPI", "CHEQUE": "Cheque", "DD": "Other",
           "LOAN_DISBURSEMENT": "Home loan"}  # fmt: skip
-BANDS = ["b_0_30", "b_31_60", "b_61_90", "b_90_plus"]
-BAND_LABEL = {"b_0_30": "0–30 days", "b_31_60": "31–60 days", "b_61_90": "61–90 days", "b_90_plus": "90+ days"}
+BANDS = [
+    "band_0_30",
+    "band_31_60",
+    "band_61_90",
+    "band_90p",
+]  # the customer-status row keys (same bands as outstanding-v2)
+BAND_LABEL = {"band_0_30": "0–30 days", "band_31_60": "31–60 days", "band_61_90": "61–90 days", "band_90p": "90+ days"}
 SECTIONS = [
     ("cover", "Cover"), ("contents", "Contents"), ("exec", "Executive summary"), ("money", "Money from all sources"),
     ("loan", "Bank project loan"), ("inventory", "Inventory"), ("collections", "Collections"),
@@ -50,6 +55,10 @@ async def _stamp(cid: str) -> str:
     return await _data_stamp(REGISTRY["customer-status"], cid)
 
 
+def flat_type(code: str | None) -> str:
+    return (code or "—").split("-")[0]
+
+
 def _in(v, sel):
     return not sel or v in sel
 
@@ -61,15 +70,20 @@ async def dataset(user: dict, f: dict) -> dict:
     rows = [dict(r) for r in await customer_status(user, {"as_of": as_of, "stamp": stamp})]
     await three.enrich(rows)
     fam = await family_ids(cid)
+    ftype = {
+        x["id"]: flat_type(x.get("flat_type_code"))
+        async for x in db.flats.find({"company_id": cid}, {"_id": 0, "id": 1, "flat_type_code": 1})
+    }
     out = []
     for r in rows:
         r["family"] = r.get("customer_id") in fam
         r["customer_type"] = "Family" if r["family"] else "Regular"
+        r["flat_type"] = ftype.get(r.get("flat_id"), "—")
         if not r.get("live") and not f.get("include_cancelled"):
             continue
         if not (_in(r.get("project_id"), f.get("projects")) and _in(r.get("tower_id"), f.get("towers"))
                 and _in(r["customer_type"], f.get("customer_type")) and _in(r.get("sales_id"), f.get("sales"))
-                and _in(r.get("plan_id"), f.get("plans")) and _in(r.get("customer_id"), f.get("customers"))):  # fmt: skip
+                and _in(r.get("plan_id"), f.get("plans")) and _in(r.get("customer_id"), f.get("customers")) and _in(r["flat_type"], f.get("flat_types"))):  # fmt: skip
             continue
         if f.get("due_above") and r["total_due"] < round(float(f["due_above"]) * 100):
             continue
@@ -97,6 +111,8 @@ async def dataset(user: dict, f: dict) -> dict:
           **({"block_id": {"$in": f["towers"]}} if f.get("towers") else {})}  # fmt: skip
     flats = await db.flats.find(fq, {"_id": 0, "id": 1, "flat_number": 1, "floor_id": 1, "block_id": 1, "status": 1,
                                      "flat_type_code": 1, "saleable_sqft": 1, "price_paise": 1}).to_list(None)  # fmt: skip
+    if f.get("flat_types"):
+        flats = [x for x in flats if flat_type(x.get("flat_type_code")) in f["flat_types"]]
     blocks = {
         b["id"]: b async for b in db.blocks.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "project_id": 1})
     }
@@ -235,9 +251,7 @@ def insights(t: dict, towers: list[dict], rows: list[dict], months: list[dict]) 
             f"{len(top)} customers hold {pct(sum(r['total_due'] for r in top), t['total_due'])} % of the balance due ({inr(t['total_due'])})."
         )
     if t["overdue_amount"]:
-        old = (
-            f"; {inr(t['b_90_plus'])} of it is more than 90 days old" if t["b_90_plus"] else ", none older than 90 days"
-        )
+        old = f"; {inr(t['band_90p'])} of it is more than 90 days old" if t["band_90p"] else ", none older than 90 days"
         s.append(f"{inr(t['overdue_amount'])} is overdue{old}.")
     if len(months) >= 2:
         a, b = (sum(v for k, v in m.items() if k != "month") for m in months[-2:])
