@@ -45,7 +45,7 @@ REGISTRY = {
             "customer": ("Customers", ["view", "create", "edit", "export"]),
             "kyc": ("KYC", ["view_masked", "reveal", "edit"]),
             "booking": ("Bookings", ["view", "create", "edit", "cancel", "transfer", "export"]),
-            "agreement": ("Agreement", ["view", "revise"]),
+            "agreement": ("Agreement", ["view", "revise", "mark"]),
             "hold": ("Holds / blocks", ["create", "release"]),
         },
     ),

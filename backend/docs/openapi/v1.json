@@ -107,6 +107,115 @@
     "title": "AddFloorsIn",
     "type": "object"
    },
+   "AgreementIn": {
+    "additionalProperties": false,
+    "properties": {
+     "executed_at": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Executed At"
+     },
+     "mode": {
+      "default": "In person",
+      "enum": [
+       "In person",
+       "WhatsApp",
+       "Email",
+       "Courier"
+      ],
+      "title": "Mode",
+      "type": "string"
+     },
+     "notes": {
+      "anyOf": [
+       {
+        "maxLength": 500,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Notes"
+     },
+     "override_reason": {
+      "anyOf": [
+       {
+        "maxLength": 300,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Override Reason"
+     },
+     "paper_file_ids": {
+      "items": {
+       "type": "string"
+      },
+      "minItems": 1,
+      "title": "Paper File Ids",
+      "type": "array"
+     },
+     "preview": {
+      "default": false,
+      "title": "Preview",
+      "type": "boolean"
+     },
+     "registration": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/RegistrationIn"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     },
+     "signed_on": {
+      "title": "Signed On",
+      "type": "string"
+     },
+     "witness1": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Witness1"
+     },
+     "witness2": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Witness2"
+     }
+    },
+    "required": [
+     "signed_on",
+     "paper_file_ids"
+    ],
+    "title": "AgreementIn",
+    "type": "object"
+   },
    "AgreementSignedIn": {
     "properties": {
      "mode": {
@@ -119,6 +228,17 @@
       ],
       "title": "Mode",
       "type": "string"
+     },
+     "override_reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Override Reason"
      },
      "signed_on": {
       "anyOf": [
@@ -669,6 +789,26 @@
      }
     },
     "title": "AreaTypeUpdate",
+    "type": "object"
+   },
+   "AskP5In": {
+    "additionalProperties": false,
+    "properties": {
+     "due_date": {
+      "format": "date",
+      "title": "Due Date",
+      "type": "string"
+     },
+     "preview": {
+      "default": false,
+      "title": "Preview",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "due_date"
+    ],
+    "title": "AskP5In",
     "type": "object"
    },
    "AssignIn": {
@@ -10788,6 +10928,21 @@
       ],
       "title": "Approvals"
      },
+     "billing_rule": {
+      "anyOf": [
+       {
+        "enum": [
+         "p5_first",
+         "proportional"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Billing Rule"
+     },
      "bounce_policy": {
       "anyOf": [
        {
@@ -11851,6 +12006,92 @@
      "mode"
     ],
     "title": "RefundPayIn",
+    "type": "object"
+   },
+   "RegistrationIn": {
+    "additionalProperties": false,
+    "properties": {
+     "paid_by": {
+      "anyOf": [
+       {
+        "enum": [
+         "Customer",
+         "Builder",
+         "Shared"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Paid By"
+     },
+     "registered_on": {
+      "title": "Registered On",
+      "type": "string"
+     },
+     "registration_fee_paise": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Registration Fee Paise"
+     },
+     "registration_file_ids": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Registration File Ids",
+      "type": "array"
+     },
+     "registration_no": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Registration No"
+     },
+     "stamp_duty_paise": {
+      "anyOf": [
+       {
+        "minimum": 0.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Stamp Duty Paise"
+     },
+     "sub_registrar": {
+      "anyOf": [
+       {
+        "maxLength": 120,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sub Registrar"
+     }
+    },
+    "required": [
+     "registered_on"
+    ],
+    "title": "RegistrationIn",
     "type": "object"
    },
    "ReminderSettingsIn": {
@@ -21156,6 +21397,104 @@
     ]
    }
   },
+  "/api/bookings/{booking_id}/agreement": {
+   "get": {
+    "operationId": "agreement_card_api_bookings__booking_id__agreement_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "booking_id",
+      "required": true,
+      "schema": {
+       "title": "Booking Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Agreement Card",
+    "tags": [
+     "agreement"
+    ]
+   },
+   "post": {
+    "operationId": "agreement_done_api_bookings__booking_id__agreement_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "booking_id",
+      "required": true,
+      "schema": {
+       "title": "Booking Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AgreementIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Agreement Done",
+    "tags": [
+     "agreement"
+    ]
+   }
+  },
   "/api/bookings/{booking_id}/agreement-revisions": {
    "post": {
     "operationId": "revise_agreement_api_bookings__booking_id__agreement_revisions_post",
@@ -21320,6 +21659,116 @@
     "summary": "Correct Agreement Signed",
     "tags": [
      "bookings"
+    ]
+   }
+  },
+  "/api/bookings/{booking_id}/agreement/ask-p5": {
+   "post": {
+    "operationId": "ask_full_p5_api_bookings__booking_id__agreement_ask_p5_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "booking_id",
+      "required": true,
+      "schema": {
+       "title": "Booking Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AskP5In"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Ask Full P5",
+    "tags": [
+     "agreement"
+    ]
+   }
+  },
+  "/api/bookings/{booking_id}/agreement/registration": {
+   "post": {
+    "operationId": "agreement_registration_api_bookings__booking_id__agreement_registration_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "booking_id",
+      "required": true,
+      "schema": {
+       "title": "Booking Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RegistrationIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Agreement Registration",
+    "tags": [
+     "agreement"
     ]
    }
   },

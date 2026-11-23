@@ -1031,6 +1031,7 @@ async def booking_refunds(booking_id: str, user: dict = Depends(require("finance
 class AgreementSignedIn(BaseModel):
     mode: Literal["In person", "WhatsApp", "Email", "Courier"] = "In person"
     signed_on: date | None = None
+    override_reason: str | None = None  # 3A: p5_first bookings only (Owner / Super Admin)
 
 
 @router.post("/{booking_id}/agreement-signed")
@@ -1041,6 +1042,12 @@ async def mark_agreement_signed(
     b = await _load(booking_id, user)
     if b["status"] != "Active":
         raise ApiError(409, f"Booking is {b['status']}", "BOOKING_NOT_ACTIVE")
+    if b.get("billing_rule") == "p5_first":  # 3A: the same gate + catch-up as "Agreement done" (no paper yet)
+        from services import agreement as AG
+
+        signed_on = (body.signed_on or clock.today()).isoformat()
+        payload = {"signed_on": signed_on, "mode": body.mode, "override_reason": body.override_reason}
+        return await AG.save(b, user, payload, preview=False)
     if (b.get("plan_acceptance") or {}).get("marked_at"):
         raise ApiError(
             409, "Agreement already marked signed — use “Correct signed date” to change it", "ALREADY_SIGNED"

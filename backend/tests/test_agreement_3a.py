@@ -1,0 +1,142 @@
+"""3A end to end on the private backend: P5-first stage raises, held, "Ask for full P5", the gate, override, catch-up,
+registration and the old "Agreement signed" action (p5_first only — proportional bookings are unchanged)."""
+
+import os
+import sys
+import uuid
+from datetime import date, timedelta
+
+import requests
+from pymongo import MongoClient
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+from services import billing_rule as BR  # noqa: E402
+from tests.conftest import BASE, TEST_DB, TEST_PASSWORD, session_token  # noqa: E402
+from tests.test_phase3j_api import _costed, _get, _price  # noqa: E402
+from tests.test_phase3j_iter21 import _modes, _pay  # noqa: E402
+
+API = f"{BASE}/api"
+DB = MongoClient(os.environ["MONGO_URL"])[TEST_DB]
+
+
+def _post(h, path, body):
+    return requests.post(f"{API}{path}", json=body, headers={**h, "Idempotency-Key": uuid.uuid4().hex}, timeout=90)
+
+
+def _p5_first_booking(h, p5=2925000):
+    """A v2 booking switched to p5_first, re-planned on 10 / 40 / 20 / 20 (all due today) + 10 (future)."""
+    f, _ = _costed(h)
+    cust = _get(h, "/customers?page_size=1")["items"][0]
+    body = {
+        "flat_id": f["id"],
+        "customer_id": cust["id"],
+        "booking_date": date.today().isoformat(),
+        "price": _price(f, f["saleable_sqft"], p5),
+        "remarks": "tscheck-3a",
+        "discount_reason": "Festival offer",
+    }
+    r = _post(h, "/bookings", body)
+    assert r.status_code in (200, 201), r.text
+    bid = r.json()["id"]
+    code = f"P3A{uuid.uuid4().hex[:5].upper()}"
+    ins = (
+        [{"seq": 1, "name": "On booking", "percent": 10, "trigger_type": "ON_BOOKING"}]
+        + [
+            {"seq": i, "name": f"Stage {i}", "percent": p, "trigger_type": "DAYS_AFTER_BOOKING", "trigger_days": 0}
+            for i, p in ((2, 40), (3, 20), (4, 20))
+        ]
+        + [{"seq": 5, "name": "Possession", "percent": 10, "trigger_type": "ON_DATE", "trigger_date": "2099-01-01"}]
+    )
+    plan = _post(h, "/master/payment-plans", {"name": f"3A {code}", "code": code, "installments": ins})
+    assert plan.status_code in (200, 201), plan.text
+    a = {"payment_plan_id": plan.json()["id"], "project_id": f["project_id"], "block_id": f["block_id"]}
+    assert _post(h, "/payment-plan-assignments", a).status_code in (200, 201)
+    DB.bookings.update_one({"id": bid}, {"$set": {"billing_rule": "p5_first"}})  # as if the project ran p5_first
+    r = _post(h, f"/bookings/{bid}/payment-plan", {"payment_plan_id": plan.json()["id"], "reason": "3A test plan"})
+    assert r.status_code == 200, r.text
+    return _get(h, f"/bookings/{bid}")
+
+
+def _plan_bills(bid):
+    q = {"booking_id": bid, "voided": {"$ne": True}}
+    return sorted(DB.demands.find(q, {"_id": 0}), key=lambda d: d["installment_seq"])
+
+
+def test_stage_raises_follow_p5_first_and_hold(admin_headers):
+    h = admin_headers
+    b = _p5_first_booking(h)
+    A, P = b["account_agreed_paise"], b["cash_agreed_paise"]
+    bills = [d for d in _plan_bills(b["id"]) if d["trigger_type"] != "MANUAL"]
+    assert [d["cumulative_percent"] for d in bills] == [10, 50, 70, 90]
+    bc = ba = 0
+    for d in bills:
+        dc, da, _ = BR.step(A, P, d["cumulative_percent"], False, bc, ba)
+        assert (d["cash_demand_paise"], d["account_demand_paise"]) == (dc, da), d["installment_name"]
+        bc, ba = bc + dc, ba + da
+    assert ba <= BR.cap(A) and bc == min(P, bc)
+    card = _get(h, f"/bookings/{b['id']}/agreement")
+    assert card["rule"] == "p5_first" and card["status"] == "Not ready"
+    assert card["held_paise"] == BR.pct_of(A + P, 90) - bc - ba > 0
+    gst = next(l for l in _get(h, f"/bookings/{b['id']}")["other_charges"] if l["code"] == "AGR_GST")
+    assert gst["demanded_paise"] == BR.gst_target(gst["total_paise"], ba, A)  # GST follows the Account billed
+
+
+def test_gate_override_and_catch_up(admin_headers):
+    h = admin_headers
+    b = _p5_first_booking(h)
+    paper = DB.files.find_one({"company_id": b["company_id"], "is_active": {"$ne": False}}, {"_id": 0, "id": 1})
+    body = {"signed_on": date.today().isoformat(), "paper_file_ids": [paper["id"]]}
+    sales = {"Authorization": f"Bearer {session_token('sales@kkt.in', TEST_PASSWORD)}"}
+    r = _post(sales, f"/bookings/{b['id']}/agreement", body)
+    assert r.status_code == 409 and r.json()["code"] == "P5_LEFT", r.text
+    r = _post(sales, f"/bookings/{b['id']}/agreement", {**body, "override_reason": "owner said so"})
+    assert r.status_code == 403 and r.json()["code"] == "P5_LEFT", r.text
+    held = _get(h, f"/bookings/{b['id']}/agreement")["held_paise"]
+    prev = _post(
+        h, f"/bookings/{b['id']}/agreement", {**body, "override_reason": "Bank loan sanctioned", "preview": True}
+    )
+    assert prev.json()["catch_up_account_paise"] == held and prev.json()["p5_bill_paise"] == 0, prev.text
+    r = _post(h, f"/bookings/{b['id']}/agreement", {**body, "override_reason": "Bank loan sanctioned"})
+    assert r.status_code == 200 and r.json()["status"] == "Signed (override)" and len(r.json()["bills"]) == 1, r.text
+    assert _post(h, f"/bookings/{b['id']}/agreement", {**body, "override_reason": "again"}).status_code == 409
+    card = _get(h, f"/bookings/{b['id']}/agreement")
+    assert card["held_paise"] == 0 and card["status"] == "Signed (override)"
+    assert (
+        card["account_billed_paise"]
+        == BR.pct_of(b["account_agreed_paise"] + b["cash_agreed_paise"], 90) - card["p5_billed_paise"]
+    )
+    audit = DB.audit_logs.find_one({"entity_id": b["id"], "action": "booking.agreement_overridden"})
+    assert audit and audit["after"]["agreement"]["override"]["reason"] == "Bank loan sanctioned"
+    reg = {"registered_on": date.today().isoformat(), "registration_no": "REG-3A-1", "paid_by": "Customer"}
+    r = _post(h, f"/bookings/{b['id']}/agreement/registration", reg)
+    assert r.status_code == 200 and _get(h, f"/bookings/{b['id']}/agreement")["status"] == "Registered", r.text
+
+
+def test_ask_full_p5_then_ready_then_signed(admin_headers):
+    h = admin_headers
+    b = _p5_first_booking(h, p5=4425000)  # P5 larger than 90 % of the deal leaves P5 unbilled before the agreement
+    card = _get(h, f"/bookings/{b['id']}/agreement")
+    left = card["p5_net_paise"] - card["p5_billed_paise"]
+    due = (date.today() + timedelta(days=7)).isoformat()
+    if left > 0:
+        p = _post(h, f"/bookings/{b['id']}/agreement/ask-p5", {"due_date": due, "preview": True}).json()
+        assert p["cash_paise"] == left and p["account_paise"] == 0
+        r = _post(h, f"/bookings/{b['id']}/agreement/ask-p5", {"due_date": due})
+        assert r.status_code == 200, r.text
+        assert _post(h, f"/bookings/{b['id']}/agreement/ask-p5", {"due_date": due}).status_code == 409
+    assert _get(h, f"/bookings/{b['id']}/agreement")["p5_billed_paise"] == card["p5_net_paise"]
+    r = _pay(h, b, _modes(h)["CASH"], b["cash_agreed_paise"] // 100, allocation="auto")
+    assert r.status_code in (200, 201), r.text
+    card = _get(h, f"/bookings/{b['id']}/agreement")
+    assert card["status"] == "Ready for agreement" and card["p5_left_paise"] == 0, card
+    # the old "Agreement signed" action goes through the same gate and catch-up for p5_first bookings
+    r = _post(h, f"/bookings/{b['id']}/agreement-signed", {"mode": "In person"})
+    assert r.status_code == 200 and r.json()["status"] == "Signed", r.text
+    card = _get(h, f"/bookings/{b['id']}/agreement")
+    assert card["status"] == "Signed" and card["held_paise"] == 0 and card["paper_missing"]
+
+
+def test_proportional_booking_old_action_unchanged(admin_headers):
+    b = DB.bookings.find_one({"status": "Active", "billing_rule": "proportional"}, {"_id": 0, "id": 1})
+    card = _get(admin_headers, f"/bookings/{b['id']}/agreement")
+    assert card["rule"] == "proportional" and card["held_paise"] == 0 and not card["can_ask_full_p5"]

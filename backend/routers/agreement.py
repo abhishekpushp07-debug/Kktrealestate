@@ -1,0 +1,88 @@
+"""Phase 3A: Agreement card, "Ask for full P5", Agreement done (+ catch-up), registration."""
+
+from datetime import date
+from typing import Literal
+
+from fastapi import APIRouter, Depends, Request
+from pydantic import Field
+
+from db import db
+from deps import ensure_project_access, require_any
+from utils import StrictModel, get_or_404
+from services import agreement as AG
+
+router = APIRouter(prefix="/bookings", tags=["agreement"])
+MARK = ("sales.agreement.mark", "sales.booking.create")  # REQ-539: Sales / Accounts / Admin
+
+
+async def _load(booking_id: str, user: dict) -> dict:
+    b = await get_or_404(db.bookings, booking_id, "Booking", {"company_id": user["company_id"]})
+    ensure_project_access(user, b["project_id"])
+    return b
+
+
+@router.get("/{booking_id}/agreement")
+async def agreement_card(booking_id: str, user: dict = Depends(require_any("sales.agreement.view", *MARK))):
+    b = await _load(booking_id, user)
+    return {**await AG.card(b), "can_override": AG.can_override(user)}
+
+
+class AskP5In(StrictModel):
+    due_date: date
+    preview: bool = False
+
+
+@router.post("/{booking_id}/agreement/ask-p5")
+async def ask_full_p5(booking_id: str, body: AskP5In, request: Request, user: dict = Depends(require_any(*MARK))):
+    return await AG.ask_full_p5(await _load(booking_id, user), user, body.due_date, body.preview)
+
+
+class RegistrationIn(StrictModel):
+    registered_on: str
+    registration_no: str | None = Field(default=None, max_length=80)
+    sub_registrar: str | None = Field(default=None, max_length=120)
+    stamp_duty_paise: int | None = Field(default=None, ge=0)
+    registration_fee_paise: int | None = Field(default=None, ge=0)
+    paid_by: Literal["Customer", "Builder", "Shared"] | None = None
+    registration_file_ids: list[str] = []
+
+
+class AgreementIn(StrictModel):
+    signed_on: str
+    mode: Literal["In person", "WhatsApp", "Email", "Courier"] = "In person"
+    executed_at: str | None = Field(default=None, max_length=120)
+    witness1: str | None = Field(default=None, max_length=120)
+    witness2: str | None = Field(default=None, max_length=120)
+    notes: str | None = Field(default=None, max_length=500)
+    registration: RegistrationIn | None = None
+    paper_file_ids: list[str] = Field(min_length=1)  # REQ-535: the signed agreement copy is required
+    override_reason: str | None = Field(default=None, max_length=300)
+    preview: bool = False
+
+
+@router.post("/{booking_id}/agreement")
+async def agreement_done(
+    booking_id: str, body: AgreementIn, request: Request, user: dict = Depends(require_any(*MARK))
+):
+    b = await _load(booking_id, user)
+    await _papers_exist(b, body.paper_file_ids + (body.registration.registration_file_ids if body.registration else []))
+    return await AG.save(b, user, body.model_dump(), body.preview)
+
+
+@router.post("/{booking_id}/agreement/registration")
+async def agreement_registration(
+    booking_id: str, body: RegistrationIn, request: Request, user: dict = Depends(require_any(*MARK))
+):
+    b = await _load(booking_id, user)
+    await _papers_exist(b, body.registration_file_ids)
+    return await AG.register(b, user, body.model_dump())
+
+
+async def _papers_exist(b: dict, ids: list[str]) -> None:
+    from utils import ApiError
+
+    if not ids:
+        return
+    n = await db.files.count_documents({"id": {"$in": ids}, "company_id": b["company_id"], "is_active": {"$ne": False}})
+    if n != len(set(ids)):
+        raise ApiError(422, "An agreement paper was not found — upload it again", "VALIDATION_ERROR")
