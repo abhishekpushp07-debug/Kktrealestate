@@ -55,6 +55,9 @@ export default function BookingWizard() {
   const [blockId, setBlockId] = useState(sp.get("block") || null);
   const [flat, setFlat] = useState(null);
   const [urlFlatMsg, setUrlFlatMsg] = useState(null);
+  useEffect(() => {
+    if (flat) setUrlFlatMsg(null); // once a flat is picked the link's warning is done
+  }, [flat]);
   const [flatQ, setFlatQ] = useState("");
   const [customer, setCustomer] = useState(null);
   const [coApps, setCoApps] = useState([]);
@@ -1091,9 +1094,9 @@ export default function BookingWizard() {
               <SRow k="Customer" v={customer?.full_name} sub={customer?.phone} />
               <SRow
                 k="Total (before GST)"
-                v={total && flatCost?.ready !== false ? inr(total) : null}
+                v={flat && total && flatCost?.ready !== false ? inr(total) : null}
                 sub={
-                  total && flatCost?.ready !== false
+                  flat && total && flatCost?.ready !== false
                     ? `P5 mode ${inr(cash)} · Account ${inr(account)}`
                     : null
                 }
