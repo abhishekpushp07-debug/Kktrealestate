@@ -21,7 +21,7 @@ export function Drill({ kpi, f, onClose }) {
   const books = d?.kind === "bookings";
   return (
     <Dialog open={!!kpi} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="max-w-3xl" data-testid="u-drill">
+      <DialogContent className="r-royal r-glass r-glass-dialog max-w-3xl" data-testid="u-drill">
         <DialogHeader>
           <DialogTitle data-testid="u-drill-title">
             {d ? `${d.label} · ${rs(d.value)}` : "Loading…"}

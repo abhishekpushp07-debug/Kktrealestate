@@ -1,15 +1,17 @@
-import { useEffect, useRef } from "react";
+import { useCallback, useRef } from "react";
 import { cn } from "@/lib/utils";
 import "@/styles/royal.css";
 
 const WATCH = '.u-rail, [data-testid="u-tabs"], .u-hubgrid, .u-seg, .u-card, .u-tiles, .u-presets';
 
-/** 3R: the Reports scope — pauses the effects when the page is hidden or a block is offscreen. */
+/** 3R: the Reports scope — pauses the effects when the page is hidden or a block is offscreen.
+ *  A callback ref, so it attaches whenever the root appears (after a skeleton or an error state). */
 export function useRoyal() {
-  const ref = useRef(null);
-  useEffect(() => {
-    const root = ref.current;
-    if (!root) return undefined;
+  const stop = useRef(null);
+  return useCallback((root) => {
+    stop.current?.();
+    stop.current = null;
+    if (!root) return;
     const vis = () => root.toggleAttribute("data-r-paused", document.hidden);
     document.addEventListener("visibilitychange", vis);
     const io = new IntersectionObserver((es) =>
@@ -30,14 +32,13 @@ export function useRoyal() {
     });
     scan();
     mo.observe(root, { childList: true, subtree: true });
-    return () => {
+    stop.current = () => {
       document.removeEventListener("visibilitychange", vis);
       io.disconnect();
       mo.disconnect();
       clearTimeout(t);
     };
   }, []);
-  return ref;
 }
 
 export function GlassCard({ as: C = "div", className, ...p }) {
@@ -45,9 +46,7 @@ export function GlassCard({ as: C = "div", className, ...p }) {
 }
 
 export function GlossTab({ on, className, ...p }) {
-  return (
-    <button type="button" data-on={!!on} className={cn("r-gloss r-run", className)} {...p} />
-  );
+  return <button type="button" data-on={!!on} className={cn("r-gloss r-run", className)} {...p} />;
 }
 
 export function RunBorder({ as: C = "div", className, ...p }) {

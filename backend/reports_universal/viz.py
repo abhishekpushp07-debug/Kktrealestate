@@ -97,8 +97,17 @@ class KpiCard(Flowable):
 
     def draw(self):
         c, w, h = self.canv, self.width, self.height
+        # 3R print glass: a vector top-light gradient + a hairline highlight (no blur in print; light enough for B/W)
+        c.saveState()
+        p = c.beginPath()
+        p.rect(0, 0, w, h)
+        c.clipPath(p, stroke=0, fill=0)
+        c.linearGradient(0, h, 0, 0, (HexColor("#FFFFFF"), HexColor("#FFFDF7"), HexColor("#FBF6EA")), (0, 0.45, 1),
+                         extend=False)  # fmt: skip
+        c.restoreState()
         d = Drawing(w, h)
-        d.add(Rect(0, 0, w, h, fillColor=HexColor("#FFFDF7"), strokeColor=GOLD, strokeWidth=0.35))
+        d.add(Rect(0, 0, w, h, fillColor=None, strokeColor=GOLD, strokeWidth=0.35))
+        d.add(Line(4.6, h - 1.1, w - 0.8, h - 1.1, strokeColor=HexColor("#EFE3C4"), strokeWidth=0.5))
         d.add(Rect(0, 0, 4, h, fillColor=self.tone, strokeColor=None))
         for s in diamond(13, h - 13, 4.2):
             d.add(s)
@@ -114,6 +123,30 @@ class KpiCard(Flowable):
             for s in spark(self.trend):
                 d.add(_shift(s, w - 64, 8))
         d.drawOn(c, 0, 0)
+
+
+ROYAL5 = [
+    HexColor(x) for x in ("#2F6FE4", "#1FB5C9", "#2FA865", "#8A63D2", "#E0475B")
+]  # sapphire teal emerald amethyst ruby
+
+
+class Rule5(Flowable):
+    """3R: the five-colour hairline under each section title, with one champagne-gold glint. Zero height."""
+
+    def __init__(self, w=W):
+        super().__init__()
+        self.width, self.height = w, 0
+
+    def draw(self):
+        c, seg = self.canv, self.width / len(ROYAL5)
+        c.saveState()
+        c.setLineWidth(1.1)
+        for i, col in enumerate(ROYAL5):
+            c.setStrokeColor(col)
+            c.line(i * seg, -2, (i + 1) * seg, -2)
+        c.setFillColor(CHAMPAGNE)
+        c.circle(seg * 2.5, -2, 1.3, stroke=0, fill=1)
+        c.restoreState()
 
 
 def _shift(s, dx, dy):

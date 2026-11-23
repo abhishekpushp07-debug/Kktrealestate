@@ -20,6 +20,7 @@ import { DateInput } from "@/components/common/DateInput";
 import { Section, setScale } from "@/components/universal/Sections";
 import { Report4, Ties } from "@/components/universal/Reports4";
 import "@/styles/universal.css";
+import { useRoyal } from "@/components/royal";
 
 const REPORTS = [
   ["company-summary", "Company summary"],
@@ -444,10 +445,11 @@ function Rail({ steps }) {
     </nav>
   );
   // mobile: bottom-fixed, outside any transformed ancestor (a portal keeps it on the viewport)
-  return mobile ? createPortal(<div className="u-wrap">{nav}</div>, document.body) : nav;
+  return mobile ? createPortal(<div className="u-wrap r-royal">{nav}</div>, document.body) : nav;
 }
 
 export default function Universal() {
+  const royal = useRoyal();
   const [sp, setSp] = useSearchParams();
   const { data: meta } = useFetch("/universal/meta");
   const [f, setF] = useState({});
@@ -473,7 +475,7 @@ export default function Universal() {
   const toggle = (k) => setKeys(sel.includes(k) ? sel.filter((x) => x !== k) : [...sel, k]);
   const allOk = out?.ties?.every((t) => t.ok);
   return (
-    <div className="u-wrap space-y-6" data-testid="universal-page">
+    <div className="u-wrap r-royal r-royal-bg space-y-6" ref={royal} data-testid="universal-page">
       <header className="u-hero">
         <p className="text-xs uppercase tracking-[0.2em] text-[var(--u-muted)]">
           Universal reports

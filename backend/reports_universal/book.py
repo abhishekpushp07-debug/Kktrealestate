@@ -4,7 +4,7 @@ import hashlib
 import io
 
 from openpyxl import Workbook
-from openpyxl.styles import Font
+from openpyxl.styles import Font, GradientFill
 from reportlab.graphics.charts.barcharts import VerticalBarChart
 from reportlab.graphics.charts.piecharts import Pie
 from reportlab.graphics.shapes import Drawing, Rect, String
@@ -138,6 +138,9 @@ class Book(BaseDocTemplate):
     def _hf(self, c, doc):
         m, (w, h) = self.meta, c._pagesize
         c.saveState()
+        c.linearGradient(
+            0, h, 0, h - 120, (colors.HexColor("#FBF7EE"), colors.white), (0, 1), extend=False
+        )  # 3R page wash
         c.setStrokeColor(GOLD)
         c.setLineWidth(0.4)
         c.line(36, h - 40, w - 36, h - 40)
@@ -488,7 +491,7 @@ def story(b: dict, keys: list[str], progress=None) -> list:
             return [NextPageTemplate("divider"), PageBreak(), Spacer(1, 250), Paragraph(names[k], DIVH), Spacer(1, 10),
                     Paragraph(DIVIDERS[k], DIVS), NextPageTemplate("landscape" if land else "portrait"), PageBreak(),
                     Paragraph(names[k], KICK)]  # fmt: skip
-        return [CondPageBreak(320), Spacer(1, 16), Paragraph(names[k], H1)]
+        return [CondPageBreak(320), Spacer(1, 16), Paragraph(names[k], H1), V.Rule5()]
 
     def ins(lst):
         return [Paragraph(f"<font name='{SYM}' color='#B8954A'>◆</font>  {s}", INS) for s in lst]
@@ -643,7 +646,7 @@ def story(b: dict, keys: list[str], progress=None) -> list:
                     first = False
                     if progress and i % 50 == 0:
                         progress(i, len(rows))
-            st += [CondPageBreak(160), Spacer(1, 16), Paragraph("Customers · totals", H1),
+            st += [CondPageBreak(160), Spacer(1, 16), Paragraph("Customers · totals", H1), V.Rule5(),
                    _tbl(["", "Bookings", "Deal value", "Bills raised", "Received", "Balance due", "Advance"],
                         [[n, v["units"], v["total_deal_value"], v["bills_raised"], v["received"], v["total_due"], v["advance_total"]]
                          for n, v in x["lines"].items()], money=(2, 3, 4, 5, 6))]  # fmt: skip
@@ -714,9 +717,10 @@ def xlsx(b: dict, base_url: str, keys: list[str]) -> bytes:
     def sheet(name, head, rows, mcols=(), link_col=None, ws=None, totals=True):
         if ws is None:
             ws = wb.create_sheet(name[:31])
+            ws.sheet_properties.tabColor = TABS[len(wb.worksheets) % len(TABS)]  # 3R: the five-colour tabs
             ws.freeze_panes = "A2"
             ws.auto_filter.ref = f"A1:{chr(64 + len(head))}{len(rows) + 2}"
-        ws.append([_cell(ws, h, bold=True) for h in head])
+        ws.append([_cell(ws, h, head=True) for h in head])
         for r in rows:
             ws.append(
                 [
@@ -808,10 +812,17 @@ def xlsx(b: dict, base_url: str, keys: list[str]) -> bytes:
     return buf.getvalue()
 
 
-def _cell(ws, v, fmt=None, bold=False, link=None):
+TABS = ("2F6FE4", "1FB5C9", "2FA865", "8A63D2", "E0475B")
+HEAD_FILL = GradientFill(type="linear", degree=90, stop=("1B2D55", "14213D"))  # 3R header gloss; prints as dark grey
+
+
+def _cell(ws, v, fmt=None, bold=False, link=None, head=False):
     from openpyxl.cell import WriteOnlyCell
 
     c = WriteOnlyCell(ws, value=v)
+    if head:
+        c.fill = HEAD_FILL
+        c.font = Font(bold=True, color="FFFFFF")
     if fmt:
         c.number_format = fmt
     if bold:
