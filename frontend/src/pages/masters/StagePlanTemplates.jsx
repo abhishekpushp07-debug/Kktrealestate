@@ -216,7 +216,7 @@ export default function StagePlanTemplates() {
   return (
     <TemplateList
       title="Stage Plan Templates"
-      subtitle="Ordered construction stages. Applying to a tower gives it an editable copy; the template stays as is."
+      subtitle="Template — for copying. Copy it into a tower's own stage plan (Masters → Stage Plans); the template stays as is."
       items={items}
       testId="stage-plan-templates"
       perm={{

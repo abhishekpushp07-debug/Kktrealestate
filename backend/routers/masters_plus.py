@@ -1,5 +1,7 @@
 """Phase M: Construction Stage Plans (named, per tower), structured Payment Plans (project+tower, % per stage), Where-used, Construction-update preview."""
 
+import re
+
 from fastapi import APIRouter, Depends, Request
 from pydantic import Field
 
@@ -17,6 +19,7 @@ class StagePlanIn(StrictModel):
     project_id: str
     block_id: str
     stage_ids: list[str] = Field(min_length=1)
+    display_name: str | None = Field(default=None, max_length=80)  # 3P: the plan's own name ("Olive stage plan")
     version: int | None = None
 
 
@@ -193,6 +196,24 @@ async def _validate_plan(body: StagePlanIn, user: dict, exclude_id: str | None =
     return block, stages | {"__dup__": dup} if dup else stages
 
 
+async def _guard_stage_edit(block: dict, old_ids: list[str], new_ids: list[str], stages: dict, plan_id: str | None):
+    """3P REQ-562/563: completed stages can't be removed or moved; a stage used by this tower's payment plan can't be removed."""
+    done = [s["stage_id"] for s in block.get("construction_stages") or [] if s.get("status") == "Completed"]
+    if any(sid not in new_ids or new_ids.index(sid) != old_ids.index(sid) for sid in done if sid in old_ids):
+        raise ApiError(409, "Completed stages can't be removed or moved", "STAGE_LOCKED", {"stages": done})
+    for sid in [s for s in old_ids if s not in new_ids]:
+        q = {"is_active": True, "installments.trigger_stage_id": sid}
+        q["$or"] = [{"block_id": block["id"]}] + ([{"stage_plan_id": plan_id}] if plan_id else [])
+        used = await db.payment_plans.find_one(q, {"_id": 0, "name": 1})
+        if used:
+            raise ApiError(
+                409,
+                f"Used by payment plan {used['name']} — change the plan first",
+                "STAGE_IN_USE",
+                {"stages": [stages.get(sid, {}).get("name")], "plan": used["name"]},
+            )
+
+
 @router.post("/stage-plans", status_code=201)
 async def create_stage_plan(
     body: StagePlanIn, request: Request, user: dict = Depends(require("masters.stage_plan.create"))
@@ -201,14 +222,18 @@ async def create_stage_plan(
     if "__dup__" in stages:
         raise ApiError(
             409,
-            f"Tower already has an active stage plan ('{stages['__dup__']['name']}'). Edit it or deactivate it first.",
+            f"{block['name']} already has a stage plan — editing it",
             "STAGE_PLAN_EXISTS",
             {"existing_id": stages["__dup__"]["id"]},
         )
+    await _guard_stage_edit(
+        block, [s["stage_id"] for s in block.get("construction_stages") or []], body.stage_ids, stages, None
+    )
     project = await db.projects.find_one({"id": body.project_id}, {"_id": 0, "name": 1})
     doc = {
         **base_doc(user, user["company_id"]),
         "name": body.name.strip(),
+        **({"display_name": body.display_name.strip()} if body.display_name else {}),
         "project_id": body.project_id,
         "project_name": (project or {}).get("name"),
         "block_id": body.block_id,
@@ -237,31 +262,16 @@ async def update_stage_plan(
     before = await get_or_404(db.construction_stage_plans, plan_id, "Stage plan", {"company_id": user["company_id"]})
     block, stages = await _validate_plan(body, user, exclude_id=plan_id)
     stages.pop("__dup__", None)
-    removed = [s for s in before["stage_ids"] if s not in body.stage_ids]
-    if removed:
-        blk_stages = {s["stage_id"]: s for s in block.get("construction_stages") or []}
-        blocked = [
-            stages[s]["name"]
-            for s in removed
-            if blk_stages.get(s, {}).get("status") == "Completed"
-            or await db.payment_plans.count_documents(
-                {"stage_plan_id": plan_id, "is_active": True, "installments.trigger_stage_id": s}
-            )
-        ]
-        if blocked:
-            raise ApiError(
-                409,
-                (
-                    f"Cannot remove {', '.join(blocked)}: completed on this tower or referenced by a payment plan (see Where used). Append or reorder pending "
-                    f"stages instead."
-                ),
-                "STAGE_IN_USE",
-                {"stages": blocked},
-            )
+    await _guard_stage_edit(block, before["stage_ids"], body.stage_ids, stages, plan_id)
     await db.construction_stage_plans.update_one(
         {"id": plan_id},
         {
-            "$set": {"name": body.name.strip(), "stage_ids": body.stage_ids, "updated_at": now_iso()},
+            "$set": {
+                "name": body.name.strip(),
+                "stage_ids": body.stage_ids,
+                "updated_at": now_iso(),
+                **({"display_name": body.display_name.strip()} if body.display_name else {}),
+            },
             "$inc": {"version": 1},
         },
     )
@@ -370,7 +380,7 @@ async def create_structured(
     if outside:
         raise ApiError(
             422,
-            "Row stage is not part of the selected stage plan",
+            f"Stage {stages.get(outside[0], {}).get('name', outside[0])} is not in {sp.get('block_name')}'s stage plan",
             "VALIDATION_ERROR",
             {"field": "rows", "stage_ids": outside},
         )
@@ -451,6 +461,7 @@ async def create_structured(
         "block_id": body.block_id,
         "stage_plan_id": sp["id"],
         "stage_plan_name": sp["name"],
+        "one_tower": True,  # 3P: belongs to exactly this tower
     }
     await db.payment_plans.insert_one(plan)
     asg = {
@@ -483,6 +494,95 @@ async def create_structured(
         ip=client_ip(request),
     )
     return plan
+
+
+class TowerPlanIn(StrictModel):
+    block_id: str
+    name: str = Field(min_length=2, max_length=80)
+    rows: list[PlanRow] = []
+    advanced: list[dict] = []
+
+
+class TowerPlansIn(StrictModel):
+    project_id: str
+    plans: list[TowerPlanIn] = Field(min_length=1)
+    due_days: int = Field(default=15, ge=0, le=365)
+
+
+@router.post("/tower-payment-plans", status_code=201)
+async def create_tower_plans(
+    body: TowerPlansIn, request: Request, user: dict = Depends(require("masters.payment_plan.create"))
+):
+    """3P REQ-568…579: one separate plan per selected tower, each attached only to that tower; all checked before any save."""
+    ensure_project_access(user, body.project_id)
+    stages = await _stages(user["company_id"])
+    ready = []
+    for t in body.plans:
+        block = await get_or_404(
+            db.blocks, t.block_id, "Tower", {"company_id": user["company_id"], "project_id": body.project_id}
+        )
+        sp = await db.construction_stage_plans.find_one({"block_id": block["id"], "is_active": True}, {"_id": 0})
+        if not sp:
+            raise ApiError(422, f"{block['name']} has no stage plan yet — Create stage plan", "STAGE_PLAN_REQUIRED")
+        bad = [r.stage_id for r in t.rows if r.stage_id not in sp["stage_ids"]]
+        if bad:
+            raise ApiError(
+                422,
+                f"Stage {stages.get(bad[0], {}).get('name', bad[0])} is not in {block['name']}'s stage plan",
+                "STAGE_NOT_IN_PLAN",
+                {"block_id": block["id"]},
+            )
+        total = round(sum(r.percent for r in t.rows) + sum(float(a.get("percent") or 0) for a in t.advanced), 2)
+        if total != 100.0:
+            short = round(100 - total, 2)
+            raise ApiError(
+                422,
+                f"{block['name']}: {total:g} % — {'add' if short > 0 else 'remove'} {abs(short):g} %",
+                "VALIDATION_ERROR",
+                {"block_id": block["id"], "total": total},
+            )
+        if await db.payment_plans.find_one(
+            {
+                "block_id": block["id"],
+                "is_active": True,
+                "name": {"$regex": f"^{re.escape(t.name.strip())}$", "$options": "i"},
+            },
+            {"_id": 1},
+        ):
+            raise ApiError(
+                409,
+                f"{block['name']} already has a plan named {t.name.strip()}",
+                "DUPLICATE_NAME",
+                {"block_id": block["id"]},
+            )
+        ready.append((t, block, sp))
+    if len({t.block_id for t, _, _ in ready}) != len(ready):
+        raise ApiError(422, "Pick each tower once", "VALIDATION_ERROR")
+    out = []
+    for t, block, sp in ready:
+        had_default = await db.payment_plan_assignments.find_one(
+            {"block_id": block["id"], "is_active": True, "is_default": True}, {"_id": 1}
+        )
+        plan = await create_structured(
+            StructuredPlanIn(
+                name=t.name.strip(),
+                project_id=body.project_id,
+                block_id=block["id"],
+                stage_plan_id=sp["id"],
+                rows=[r for r in t.rows if r.percent > 0] or t.rows,
+                advanced=t.advanced,
+                due_days=body.due_days,
+            ),
+            request,
+            user,
+        )
+        if not had_default:
+            await db.payment_plan_assignments.update_one(
+                {"payment_plan_id": plan["id"], "block_id": block["id"], "is_active": True},
+                {"$set": {"is_default": True}},
+            )
+        out.append({**plan, "block_name": block["name"], "is_default": not had_default})
+    return {"items": out, "created": len(out)}
 
 
 @router.get("/payment-plans/{plan_id}/where-used")

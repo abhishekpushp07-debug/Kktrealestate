@@ -604,6 +604,8 @@ async def list_assignments(
 @router.post("/payment-plan-assignments", status_code=201)
 async def assign_plan(body: AssignIn, request: Request, user: dict = Depends(require("masters.payment_plan.assign"))):
     plan = await get_or_404(db.payment_plans, body.payment_plan_id, "Payment plan", {"is_active": True})
+    if plan.get("one_tower") and body.block_id != plan.get("block_id"):
+        raise ApiError(409, "A payment plan belongs to one tower — copy it instead", "PLAN_ONE_TOWER")
     project = await get_or_404(db.projects, body.project_id, "Project", {"company_id": user["company_id"]})
     blocks = (
         [await get_or_404(db.blocks, body.block_id, "Block", {"project_id": body.project_id})]

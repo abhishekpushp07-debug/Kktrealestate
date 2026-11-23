@@ -1001,7 +1001,7 @@ async def project_plans(project_id: str, user: dict = Depends(require("masters.p
     }
     pps = await db.payment_plans.find(
         {"project_id": project_id, "is_active": True},
-        {"_id": 0, "id": 1, "name": 1, "block_id": 1, "template_id": 1, "installments": 1},
+        {"_id": 0, "id": 1, "name": 1, "block_id": 1, "template_id": 1, "installments": 1, "one_tower": 1},
     ).to_list(None)
     asg = await db.payment_plan_assignments.find(
         {"project_id": project_id, "is_active": True}, {"_id": 0, "payment_plan_id": 1, "block_id": 1, "is_default": 1}
@@ -1033,6 +1033,7 @@ async def project_plans(project_id: str, user: dict = Depends(require("masters.p
                 and {
                     "id": sp.get("id"),
                     "name": sp.get("name"),
+                    "display_name": sp.get("display_name"),
                     "template_id": sp.get("template_id"),
                     "count": len(sp.get("stage_ids") or []),
                     "stages": [
@@ -1046,6 +1047,9 @@ async def project_plans(project_id: str, user: dict = Depends(require("masters.p
                         "template_id": p.get("template_id"),
                         "is_default": p["id"] in defaults,
                         "rows": [(i["name"], i["percent"]) for i in p.get("installments") or []],
+                        "one_tower": bool(p.get("one_tower")),
+                        "shared": not p.get("block_id")
+                        or len({a.get("block_id") for a in asg if a["payment_plan_id"] == p["id"]}) > 1,
                     }
                     for p in plans
                 ],

@@ -17,8 +17,10 @@ export const MASTER_GROUPS = [
     label: "Construction & money",
     items: [
       ["Construction Stages", "/masters/m/construction-stages", "masters.construction_stage.view"],
-      ["Stage Plan Templates", "/masters/stage-plan-templates", "masters.stage_plan.view"],
-      ["Payment Plan Templates", "/masters/payment-plan-templates", "masters.payment_plan.view"],
+      ["Stage Plans (per tower)", "/masters/stage-plans", "masters.stage_plan.view"],
+      ["Payment Plans (per tower)", "/masters/payment-plans", "masters.payment_plan.view"],
+      ["Stage Plan Templates — for copying", "/masters/stage-plan-templates", "masters.stage_plan.view"],
+      ["Payment Plan Templates — for copying", "/masters/payment-plan-templates", "masters.payment_plan.view"],
       ["Flat cost & parking", "/masters/flat-cost", "masters.flat.view"],
       ["Charge Heads", "/masters/m/charge-types", "masters.charge_type.view"],
       ["Parking Slot Types", "/masters/m/parking-slot-types", "masters.flat.view"],

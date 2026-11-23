@@ -238,7 +238,7 @@ export default function PaymentPlanTemplates() {
   return (
     <TemplateList
       title="Payment Plan Templates"
-      subtitle="% per installment, triggered on booking, a construction stage, possession or days after booking. Must total 100%."
+      subtitle="Template — for copying. % per installment; copy it into a tower's own payment plan (Masters → Payment Plans)."
       items={items}
       testId="payment-plan-templates"
       perm={{

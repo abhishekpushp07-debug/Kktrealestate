@@ -154,7 +154,7 @@ const ACTIONS = [
     Plus,
     "masters.construction_stage.create",
   ],
-  ["New stage plan", "/masters/stage-plan-templates", Plus, "masters.stage_plan.create"],
+  ["New stage plan", "/masters/stage-plans", Plus, "masters.stage_plan.create"],
   ["New payment plan", "/masters/payment-plan-templates", Plus, "masters.payment_plan.create"],
   ["New site visit", "/site-visits?new=1", Plus, "sales.site_visit.create"],
   ["New user", "/users?new=1", Plus, "admin.user.create"],

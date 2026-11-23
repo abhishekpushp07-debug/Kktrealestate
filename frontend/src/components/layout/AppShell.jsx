@@ -172,6 +172,7 @@ const CRUMB = {
   "floor-templates": "Floor Templates",
   "tower-templates": "Tower Templates",
   "stage-plan-templates": "Stage Plan Templates",
+  "stage-plans": "Stage Plans",
   "payment-plan-templates": "Payment Plan Templates",
   company: "Document Types & Letterhead",
   dashboard: "Home",

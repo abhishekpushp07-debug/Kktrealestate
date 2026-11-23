@@ -30,6 +30,8 @@ const FloorTemplates = lazy(() => import("@/pages/masters/FloorTemplates"));
 const TowerTemplates = lazy(() => import("@/pages/masters/TowerTemplates"));
 const StagePlanTemplates = lazy(() => import("@/pages/masters/StagePlanTemplates"));
 const PaymentPlanTemplates = lazy(() => import("@/pages/masters/PaymentPlanTemplates"));
+const TowerStagePlans = lazy(() => import("@/pages/masters/TowerStagePlans"));
+const TowerPaymentPlans = lazy(() => import("@/pages/masters/TowerPaymentPlans"));
 const AdminAdvanced = lazy(() => import("@/pages/admin/AdminAdvanced"));
 const CompanyMaster = lazy(() => import("@/pages/masters/Company"));
 const ConstructionUpdate = lazy(() => import("@/pages/ConstructionUpdate"));
@@ -245,7 +247,11 @@ export default function ErpApp() {
             />
             <Route
               path="stage-plans"
-              element={<Navigate to="/masters/stage-plan-templates" replace />}
+              element={
+                <Guard perm="masters.stage_plan.view">
+                  <TowerStagePlans />
+                </Guard>
+              }
             />
             <Route
               path="m/floor-plan-templates"
@@ -272,7 +278,11 @@ export default function ErpApp() {
             />
             <Route
               path="payment-plans"
-              element={<Navigate to="/masters/payment-plan-templates" replace />}
+              element={
+                <Guard perm="masters.payment_plan.view">
+                  <TowerPaymentPlans />
+                </Guard>
+              }
             />
             <Route path="rate-cards" element={<Navigate to="/projects" replace />} />
           </Route>
