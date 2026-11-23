@@ -37,6 +37,11 @@ export const STATUS = {
   "In Progress": ["amber", "bg-amber2-50 text-amber2"],
   Resolved: ["sage", "bg-sage-50 text-sage"],
   Closed: ["ink", "bg-warm-100 text-txt-secondary"],
+  "Not ready": ["amber", "bg-amber2-50 text-amber2"], // 3A agreement statuses
+  "Ready for agreement": ["sage", "bg-sage-50 text-sage"],
+  Signed: ["slate", "bg-slate2-50 text-slate2"],
+  "Signed (override)": ["brick", "bg-brick-50 text-brick"],
+  Registered: ["gold", "bg-gold-light text-[var(--accent)]"],
   Scheduled: ["slate", "bg-slate2-50 text-slate2"],
   Draft: ["ink", "bg-warm-100 text-txt-secondary"],
   Voided: ["ink", "bg-warm-100 text-txt-secondary"],

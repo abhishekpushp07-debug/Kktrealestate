@@ -36,6 +36,7 @@ import { shareLabel, inr, inrShort, fmtDate, fmtDateTime } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { Card, Money, Num, StatusPill, Tabs } from "@/components/v2";
 import { MoneyStrip } from "@/components/booking/MoneyStrip";
+import { AgreementCard } from "@/components/booking/AgreementCard";
 import { PlanTimeline } from "@/components/booking/PlanTimeline";
 import { Avatar, ThreeLedgers } from "@/components/v2/CustomerBits";
 import { PostPayment } from "@/components/v2/PostPayment";
@@ -295,6 +296,7 @@ export default function BookingDetail() {
       {tab === "overview" && (
         <div className="space-y-6" data-testid="booking-overview">
           <MoneyStrip agreement={b.agreement_value} s={s} />
+          <AgreementCard b={b} onChanged={load} />
           <OverviewTop b={b} s={s} />
           <PlanTimeline b={b} />
           <div className="grid gap-6 lg:grid-cols-3">
@@ -882,6 +884,7 @@ function AgreementSigned({ b, onDone }) {
         ? "The signing date cannot be before the booking date"
         : null;
   const signed = b.plan_acceptance?.marked_at;
+  if (!signed && b.billing_rule === "p5_first") return null; // 3A: the Agreement card's "Agreement done" form gates it
   if (signed)
     return (
       <span
