@@ -2050,6 +2050,9 @@
  "POST /api/stage-plans/{plan_id}/copy": [
   "masters.stage_plan.create"
  ],
+ "POST /api/tower-payment-plans": [
+  "masters.payment_plan.create"
+ ],
  "POST /api/tower-templates": [
   "masters.tower.create"
  ],

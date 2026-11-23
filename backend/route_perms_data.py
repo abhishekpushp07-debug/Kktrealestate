@@ -2195,6 +2195,15 @@ DATA = json.loads(
     "masters.stage_plan.create"
    ]
   },
+  "masters_plus:POST /tower-payment-plans": {
+   "codes": [
+    "masters.payment_plan.create"
+   ],
+   "fn": "create_tower_plans",
+   "legacy": [
+    "masters.payment_plan.create"
+   ]
+  },
   "messaging:GET /channels": {
    "codes": [
     "messaging.message.view"
