@@ -60,3 +60,14 @@ Logins: `/app/memory/test_credentials.md`. Visual only: every R1 journey (JRN-27
   - expected:
     - The KPI tiles are cut-in cubes or hexagons in their measure colours, with glass, the light ray and the five-colour tab border.
     - The figures are the same as the PDF.
+- **JRN-358 Carved-in boxes with a corner-to-corner light ray and a three-colour running border (owner choice, 2026-11-24)**
+  - steps: Open Reports → Universal, the Whole-company book and the Whole-project book on screen in both themes. Watch for 20 s. Download the same books as PDF.
+  - expected:
+    - On screen:
+      - Every box (KPI cubes, hexagons, inner tiles, tower tiles, section cards) is carved in.
+      - A light ray crosses each box from one corner to the diagonally opposite corner, over its full length and breadth, staggered.
+      - Each box's border runs slowly through three colours that complement its own colour.
+      - Tabs keep the five-colour border.
+    - In the PDF: the same carved-in boxes, with a static diagonal gloss streak and a static three-colour border.
+    - Every figure matches the screen and the ledger.
+    - With reduced motion on, everything is static. Frame rate stays within Q-91.

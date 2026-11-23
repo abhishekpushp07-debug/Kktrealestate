@@ -77,6 +77,18 @@ Requirements:
 - REQ-642 [always] The royal look shall be visible on the preview as soon as each pocket passes its checks, so the owner can judge it. It is merged to main behind a "Royal look" switch, ON by default. Publishing still waits for "Publish now" (interpreted).
 - REQ-643 [always] Royal PDF generation shall not read any file at import time. Fonts come from the lazy path (assets/fonts + the embedded fallback). Shadow rasters are generated in code or embedded, so a trimmed production copy still prints royal PDFs.
 
+### 3R-E Owner's choice, 2026-11-24
+Owner: "Option b but with the lightning effect where light is touching length to breadth, diagonally going from this end to that diagonal and, obviously, diagonally opposite corners, and border movement: mixture of three colours complementing the colours. All the boxes."
+- Option B, **carved in** (pressed into the page), is chosen for every cube, hexagon and box.
+- The background behind the hexagons was not answered. It stays frosted white on a cool wash, as shown (interpreted).
+- REQ-644 [always] Every box shall use the carved-in style on screen and in the PDF: KPI cubes, hexagons, inner breakdown tiles, tower tiles and section cards. The carved-in style is a dark top-left inner edge, a light bottom-right inner edge and a thin white lip.
+- REQ-645 [always] On screen, every box shall carry a diagonal light ray that sweeps from one corner to the diagonally opposite corner and touches the box's full length and breadth. The sweeps are staggered so that no more than 3 boxes sweep at once (interpreted, for calm and speed).
+- REQ-646 [always] On screen, every box's border shall carry a slowly running gradient of three colours that complement that box's own colour. For example, a ruby box gets ruby, rose-gold and champagne; a sapphire box gets sapphire, ice-blue and silver. The loop runs at about 6–10 s.
+- REQ-647 [always] The report tabs shall keep their approved five-colour running border (REQ-547), and boxes shall use the three-colour border (interpreted).
+- REQ-648 [always] In the PDF, every box shall show the static equivalent: a glossy diagonal light streak from corner to opposite corner, and a three-colour complementary gradient border.
+- REQ-649 [state] While reduced motion is on, the screen shall show the light ray as a static sheen and the border as a static three-colour gradient.
+- REQ-650 [always] Animated boxes shall pause when off screen or when the page is hidden, and Q-91 frame-rate limits still hold with every box animated.
+
 ### 3R-C Fast, light, accessible
 - REQ-551 [always] All effects are CSS-only: transforms, opacity, background-position, @property angles. There is no JS animation loop and no new library, and nothing in the effects causes layout shift.
   - Animations pause when offscreen (content-visibility / IntersectionObserver) or when the page is hidden.
