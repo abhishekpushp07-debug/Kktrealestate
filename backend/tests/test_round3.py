@@ -552,7 +552,16 @@ def test_unauthenticated_foreign_host_changes_nothing(admin_headers):
     assert spoof not in json.dumps(ops.get("supabase_storage"))
     db = MongoClient(os.environ["MONGO_URL"])[TEST_DB]
     assert not db.served_hosts.find_one({"host": spoof})
-    authed = f"t{uuid.uuid4().hex[:8]}.preview.emergentagent.com"  # a demo host: recorded, harmless to the D5 guard
+    from dotenv import dotenv_values
+
+    erp = (
+        os.environ.get("ERP_PUBLIC_URL")
+        or dotenv_values(os.path.join(os.path.dirname(__file__), "..", ".env"))["ERP_PUBLIC_URL"]
+    )
+    own = (__import__("urllib.parse").parse.urlparse(erp).hostname or "").lower()
+    authed = f"www.{own}"  # same site as the shared backend (verifies, never turns it red); a demo host for D5
     r = requests.get(f"{BASE}/api/auth/me", headers={**admin_headers, "X-Forwarded-Host": authed}, timeout=15)
     assert r.status_code == 200 and db.served_hosts.find_one({"host": authed})
     db.served_hosts.delete_one({"host": authed})
+    ops = requests.get(f"{BASE}/api/admin/ops", headers=admin_headers, timeout=30).json()
+    assert ops["supabase_storage"]["tone"] != "red", ops["supabase_storage"]
