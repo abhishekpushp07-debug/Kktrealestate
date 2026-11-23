@@ -50,10 +50,15 @@ export const invalidateCatalogues = () => loadCatalogues(true);
 // Returns the whole bundle; `types[type]` is [{id, code, label, parent_id, meta}].
 export function useCatalogues() {
   const [data, setData] = useState(mem);
+  const [isStale, setStale] = useState(stale);
   const mounted = useRef(true);
   useEffect(() => {
     mounted.current = true;
-    const f = (d) => mounted.current && setData(d);
+    const f = (d) => {
+      if (!mounted.current) return;
+      setData(d);
+      setStale(stale);
+    };
     subs.add(f);
     if (!mem) {
       idbGet(KEY).then((c) => {
@@ -85,7 +90,18 @@ export function useCatalogues() {
     opts,
     label,
     version: data?.version,
-    stale,
+    stale: isStale,
     refresh: invalidateCatalogues,
   };
+}
+
+// 3P REQ-556: a refresh failed → the last good list stays, with this line (no fetch of its own)
+export function useCataloguesStale() {
+  const [isStale, setStale] = useState(stale);
+  useEffect(() => {
+    const f = () => setStale(stale);
+    subs.add(f);
+    return () => subs.delete(f);
+  }, []);
+  return isStale;
 }

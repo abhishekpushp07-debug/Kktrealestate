@@ -46,6 +46,7 @@ import { useDensity } from "@/hooks/useDensity";
 import { Button } from "@/components/ui/button";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { PageSkeleton } from "./AppShellLoading";
+import { CataloguesStaleLine } from "@/components/common/CataloguesStaleLine";
 import { MASTERS } from "@/pages/master/masterConfig";
 
 // 3A REQ-541: Bookings sub-areas (the nine primary areas stay nine)
@@ -560,6 +561,7 @@ export default function AppShell() {
           key={`${loc.pathname}${loc.state?.cleared || ""}`}
           className="page-enter mx-auto w-full min-w-0 max-w-[1400px] overflow-x-clip p-4 md:p-8"
         >
+          <CataloguesStaleLine />
           <div className="print-brand">
             <span className="font-display text-xl">KKT · {company?.name || ""}</span>
             <span className="text-xs text-txt-secondary">
