@@ -1,163 +1,29 @@
 {
- "passed": 13,
- "failed": 0,
- "bugs": [],
- "action_items": [
-  {
-   "item": "not_exercised",
-   "severity": "low",
-   "detail": "JRN-346 fallback ('Use the flat type's saleable area (1,500 sq ft)' / 'Saleable area missing — set it for this flat') not exercised: every flat from the New tower form already had 1,500 sq ft, and making an area-less flat from zero isn't possible in the UI without the legacy API."
-  },
-  {
-   "item": "rerun_note",
-   "detail": "Data was purged at the end, so the d3-s2..s10 browser checks and the 2 e1_tests/test_tscheck_3d_* files point at purged ids (project 68f143ec…, bookings f087bba5…/91b712ae…). They are a single-pass Day-1 chain, not safe to re-run in isolation; re-run d3-s1 first and re-thread the ids. Only d3-s1 makes fresh unique names on each run."
-  }
- ],
- "retest_needed": false,
- "checks": [
-  {
-   "criterion": "JRN-342/345/353 masters from zero (booking-stage tip, floor template fill-area default ON, Masters breadcrumb, side panel on screen)",
-   "name": "d3-s1-masters",
-   "lane": "browser",
-   "status": "passed",
-   "evidence": "Run 8IWE: flat type, floor template ('Fill saleable area & rate from flat type' On by default), 4 stages incl 'Olive booking' with tip 'a payment plan row for this stage can be due on the booking date'; breadcrumb 'Masters > Flat types'; stage sheet right edge <=1280 after slide-in."
-  },
-  {
-   "criterion": "JRN-347/349 new tower one-go + What's left",
-   "name": "d3-s2-project-tower",
-   "lane": "browser",
-   "status": "passed",
-   "evidence": "Project tscheck-3d-8IWE-Project (toast 'Project created — now add towers'); New tower form w/ floor template + 3 floors -> toast 'Tower tscheck-3d-8IWE-Olive created — 3 floors, 6 flats'; all flats '1500 sq.ft'; What's left (3): No stage plan / No payment plan / 6 flat(s) without saleable area / price. Upcoming stage '—'."
-  },
-  {
-   "criterion": "JRN-347 Construction screen empty state + stage form empty w/ Copy from / Clear all",
-   "name": "d3-s3-stage-plan",
-   "lane": "browser",
-   "status": "passed",
-   "evidence": "/construction shows 'No stage plan yet … Create stage plan'; link opens /masters/stage-plans prefilled tower, 0 prechecked, tsp-copy-from present, tsp-clear-all appears after picking; toast 'tscheck-3d-8IWE-Olive stage plan saved'."
-  },
-  {
-   "criterion": "JRN-342 payment plan row preselects 'On booking date' for user's booking stage",
-   "name": "d3-s4-payment-plans",
-   "lane": "browser",
-   "status": "passed",
-   "evidence": "tpp-due-O8IW-1 'Due when: On booking date' preselected; Casting row defaults 'When this stage is completed'; toasts '1 payment plan created: tscheck-3d-8IWE-Olive – CLP-A' and '– CLP-B' (Casting set On booking date)."
-  },
-  {
-   "criterion": "JRN-342/350/351 booking at ₹1 Cr bills booking stage immediately; Confirm numbers; customer preselected",
-   "name": "d3-s5-customer-booking",
-   "lane": "browser",
-   "status": "passed",
-   "evidence": "Customer CUST-2627-7987 page > New booking preselects customer; inline price ₹1,00,00,000; Confirm 'P5 mode / Account ₹60,00,000 / ₹40,00,000', 'Total final value ₹1,00,40,000'; BK-2627-3328 page: 'Billed ₹10 L … p5 mode ₹6 L unpaid · account ₹4 L unpaid · other charges ₹4,000 unpaid', row 1 'Billed · DM-2627-25511'. Flat line 'O8IW-101 · tscheck-3d-8IWE-3BHK · 1,500 sq ft'."
-  },
-  {
-   "criterion": "JRN-343 plan with Casting 'On booking date' bills cumulative 40% at booking",
-   "name": "d3-s6-booking-casting-at-booking",
-   "lane": "browser",
-   "status": "passed",
-   "evidence": "BK-2627-3329 (CLP-B): 'Billed ₹40 L', 'p5 mode ₹36 L unpaid · account ₹4 L unpaid · other charges ₹4,000 unpaid'; rows booking 10% DM-2627-25512 + Casting 30% 'on booking' DM-2627-25513."
-  },
-  {
-   "criterion": "JRN-344 stage-complete preview within 3 s; JRN-343 no second bill",
-   "name": "d3-s7-casting-preview",
-   "lane": "browser",
-   "status": "passed",
-   "evidence": "Preview in 87 ms: 'raise dues for 1 booking … total ₹30,00,000 (P5 mode ₹30,00,000 / Account ₹0)' — only BK-2627-3328; BK-2627-3329 (CLP-B) not re-billed. Timeline: Casting 'Completed · 1 bill(s) · ₹30,00,000'."
-  },
-  {
-   "criterion": "JRN-342/343 bills (API)",
-   "name": "test_tscheck_3d_booking_stage_bills.py",
-   "lane": "backend",
-   "status": "passed",
-   "evidence": "GET /api/payments/demands?project_id=<tscheck-3d project> 200: BK-3328 booking DM-25511 cash 600000/acc 400000; Casting DM-25514 cash 3000000 cum 40; BK-3329 booking DM-25512 + Casting DM-25513 (once, cum 40)."
-  },
-  {
-   "criterion": "JRN-352 payment official numbers (UI)",
-   "name": "d3-s8-payments-official-numbers",
-   "lane": "browser",
-   "status": "passed",
-   "evidence": "POST /api/payments 201 x2. Toasts 'Receipt P5/2627/00033 saved', 'Receipt KKT/INV/2627/00030 saved'; receipts list main number + 'ref KKT/2627/5142x'; ledger same; booking bill DM-25511 Paid; outstanding ₹40,04,000 -> ₹30,00,000 (Σ check line)."
-  },
-  {
-   "criterion": "JRN-352 receipt PDFs",
-   "name": "test_tscheck_3d_receipt_numbers.py",
-   "lane": "backend",
-   "status": "passed",
-   "evidence": "GET /api/payments/{id}/receipt.pdf 200; text contains P5/2627/00033 + ₹6,00,000 and KKT/INV/2627/00030 + ₹4,04,000."
-  },
-  {
-   "criterion": "JRN-353 'Ties to ledger ✓' on Payment dues + Universal; booking in both",
-   "name": "d3-s9-dues-universal-ties",
-   "lane": "browser",
-   "status": "passed",
-   "evidence": "Payment dues list: 'Ties to ledger ✓', row BK-2627-3328 … ₹40,00,000 billed, received P5 ₹6,00,000 / Acc ₹4,00,000, due ₹30,00,000. /reports/universal: '… as of 24 Nov 2026 · Ties to ledger ✓ · 38 ms' with BK-2627-3328 and BK-2627-3329."
-  },
-  {
-   "criterion": "JRN-349 What's left ticks off",
-   "name": "d3-s10-whats-left-ticks",
-   "lane": "browser",
-   "status": "passed",
-   "evidence": "After stage plan + payment plans: \"WHAT'S LEFT TO SET UP (1) … 4 flat(s) without saleable area / price · Set area & price\" — stage plan and payment plan items gone."
-  },
-  {
-   "criterion": "JRN-354 Day-1 from zero — friction list",
-   "name": "d3-s1..s10 (chain)",
-   "lane": "browser",
-   "status": "passed",
-   "evidence": "Whole from-zero flow done in the UI (masters > project > New tower w/ template > stage plan > 2 payment plans > 2 customers > 2 bookings > Casting complete > 2 payments > dues/universal). 0 blocker, 0 high; 2 medium + 7 low friction points, listed under friction[]."
-  }
- ],
- "friction": [
-  {
-   "n": 1,
-   "severity": "low",
-   "text": "New flat type form ships an empty Areas row; Save is blocked by a native 'Please fill out this field' popup until the user fills or removes it."
-  },
-  {
-   "n": 2,
-   "severity": "medium",
-   "text": "Project > Construction tab for a tower with no stage plan reads '0 of 0 stages done · 0% · All stages complete' — contradicts the Construction screen's 'No stage plan yet'."
-  },
-  {
-   "n": 3,
-   "severity": "low",
-   "text": "What's left 'Pick stage plan' opens Plans & Pricing (pick an existing plan) — for a brand-new tower with no plans it is a dead end; the useful 'Create stage plan' is only on the Construction screen."
-  },
-  {
-   "n": 4,
-   "severity": "low",
-   "text": "What's left says '6 flat(s) without saleable area / price' although all 6 flats already show 1500 sq.ft — only price is missing."
-  },
-  {
-   "n": 5,
-   "severity": "medium",
-   "text": "Booking step 2: after picking a plan, P5/Account split is empty; Totals/Schedule show '—'/₹0 and the Next hint says 'Pick the payment plan' even though a plan is already picked — the real missing input is the P5/Account split."
-  },
-  {
-   "n": 6,
-   "severity": "low",
-   "text": "Booking page 'Next bill due ₹10 L by 09 Dec 2026' on BK-2627-3329 while two bills (₹10 L + ₹30 L) are due on that date — Balance says Due ₹40 L."
-  },
-  {
-   "n": 7,
-   "severity": "low",
-   "text": "Inline 'Set this flat's price' card in booking step 1 is cramped at 1280 px (label column wraps word by word: 'tscheck-3d-8IWE-Olive · floor 1 · …')."
-  },
-  {
-   "n": 8,
-   "severity": "low",
-   "text": "Ledger mode column for the P5 receipt reads 'Cash(P5 mode)' — the word 'Cash' appears while the rest of the app says 'P5 mode'."
-  },
-  {
-   "n": 9,
-   "severity": "low",
-   "text": "Tower card line reads 'stage plan 2/4 · tscheck-3d-8IWE-Olive – CLP-A, … – CLP-B' — the stage-progress count runs into payment-plan names, so it reads as if the names were stage plans."
-  },
-  {
-   "n": 10,
-   "severity": "low",
-   "text": "(tooling) backend/tools/purge_tester.py needed two runs: the first removed customers/bookings but skipped the project, tower, stages and plans (dry-run lists none). The second run removed them; the project now returns 404."
-  }
- ],
- "summary": "Phase 3D Day-1 from zero: every acceptance criterion passed except the JRN-346 fallback, which was not exercised. No bugs. Friction: 0 blocker / 0 high / 2 medium (#2, #5) / 8 low. No owner or seed data touched; tester data purged."
+  "phase": "3D2",
+  "mode": "generate",
+  "passed": 7,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [
+    {"type": "note", "severity": "low", "item": "Fixture for the fresh 10/30/30/30 case (project tscheck-3d2-proj-473214, BK-2627-3331, buyer tscheck-3d2-buyer-473214) was created through the API, not the screens: project, tower, stage plan, tower payment plan (Booking 10% due on booking date, Foundation 30, 1st Slab 30, 2nd Slab 30), flat cost ₹10,00,000, booking P5 ₹6,00,000 + Account ₹4,00,000. purge_tester.py then removed it all in one run (booking, customer, bill DM-2627-25517, flat, project, tower, plans; nothing tscheck-3d2 left). So test_tscheck_3d2_fresh.py and the browser check fresh-3d2-10-30-30-30-allotment point at a booking that no longer exists. Create a new fixture before running them again."},
+    {"type": "note", "severity": "low", "item": "The new booking defaulted to P5-first. Its allotment letter printed 10/30/30/30 with P5 ₹60,000 + Account ₹40,000, then P5 ₹3,00,000 / ₹2,40,000 / ₹0 with Account ₹0, plus the line 'Account ₹3,60,000 held until agreement'. Billed ₹6,40,000 + held ₹3,60,000 = ₹10,00,000. Every row matches GET /bookings/{id}/schedule and the raised bill. This is expected P5-first behaviour, not a bug."},
+    {"type": "note", "severity": "low", "item": "The PDF opens as a blob in an iframe, so the browser checks confirm the screen path: booking page → More → Allotment letter / Cost sheet → print page → GET .../allotment.pdf and .../cost-sheet.pdf return 200 with a %PDF body → Download works. The row-by-row content was checked in the backend lane by extracting text with pypdf from freshly downloaded PDFs, independent of the builder's pdf_schedule_compare.py. The ₹ symbol is extracted as text and the fonts are embedded DejaVuSans subsets (that font includes U+20B9). No rasteriser (pdftoppm or fitz) was available, so nobody has looked at the rendered glyph. A person should open one PDF to confirm it."}
+  ],
+  "retest_needed": false,
+  "checks": [
+    {"criterion": "Proportional booking PDFs match plan", "name": "test_tscheck_3d2_proportional.py", "lane": "backend", "status": "passed",
+     "evidence": "GET /api/bookings/9a99de5c.../allotment.pdf and cost-sheet.pdf 200. pypdf rows: 10,5,10,5,10,10,10,15,10,15 % (no 9.09%). Row 1 P5 ₹3,19,728 / Account ₹2,13,152 / ₹5,32,880 = schedule = DM-2526-15138. Rows 1-9 equal the raised bills (DM-2526-15138 … DM-2627-24922). Total ₹31,97,280 + ₹21,31,520 = ₹53,28,800 = agreement_value before GST."},
+    {"criterion": "Proportional booking PDFs match plan", "name": "booking-3849-pdfs-from-booking-page", "lane": "browser", "status": "passed",
+     "evidence": "Preview URL: login → /bookings/BK-2526-3849 → More → Allotment letter / Cost sheet → print tab got the PDF (200, %PDF) → Download gave a .pdf file."},
+    {"criterion": "P5-first booking PDFs match plan + held line", "name": "test_tscheck_3d2_p5first.py", "lane": "backend", "status": "passed",
+     "evidence": "Both PDFs: rows 10/40/20/20/10 %. Row 1 ₹3,98,028 + ₹2,88,602 = schedule = DM-2627-25242. Extra row 101 'P5 balance before agreement' ₹35,82,252 = bill DM-2627-25243. Line 'Account ₹25,97,418 held until agreement — billed on agreement' = schedule held_until_agreement_paise 259741800. Billed total ₹42,68,882 + held ₹25,97,418 = ₹68,66,300 = deal total."},
+    {"criterion": "P5-first booking PDFs match plan + held line", "name": "booking-3284-held-line-and-pdfs", "lane": "browser", "status": "passed",
+     "evidence": "The booking page Bills tab (testid schedule-held) shows 'Account ₹25,97,418 held until agreement — billed on agreement', the same figure as in the PDF. Allotment letter and cost sheet both open from More (200, %PDF)."},
+    {"criterion": "Fresh 10/30/30/30 case", "name": "test_tscheck_3d2_fresh.py", "lane": "backend", "status": "passed",
+     "evidence": "BK-2627-3331 allotment.pdf: rows 10/30/30/30 %. Row 1 ₹60,000 + ₹40,000 = schedule = bill (6000000/4000000 paise). Billed ₹6,40,000 + held ₹3,60,000 = ₹10,00,000. ₹ is present in the extracted text; DejaVuSans is embedded. The fixture was purged after the run."},
+    {"criterion": "Fresh 10/30/30/30 case", "name": "fresh-3d2-10-30-30-30-allotment", "lane": "browser", "status": "passed",
+     "evidence": "Preview URL: the tscheck booking page loaded with tscheck-3d2-buyer-473214 → More → Allotment letter → PDF 200 (%PDF) → Download gave a .pdf file."},
+    {"criterion": "Sample sweep + No data changed", "name": "test_tscheck_3d2_sweep.py", "lane": "backend", "status": "passed",
+     "evidence": "10 bookings: BK-2526-3850, 3851 and 3882 (CLP home loan); BK-2627-3285, 3286, 3290 and 3293 (P5-first 3A plans); BK-2526-3900, 3853 (Villa CLP) and 3857 (Villa lump sum). Cost-sheet and allotment rows (%, P5, Account, Total) equal GET /bookings/{id}/schedule to the rupee, and the totals row equals the sum of the rows. For each booking, updated_at, version, every bill (number, status, paid, total, posted_at) and the ledger body were identical before and after generating the PDFs. The suite was run again after the purge: 12/12 passed."}
+  ]
 }
