@@ -6,21 +6,14 @@ import uuid
 import pytest
 import requests
 
-BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "").rstrip("/")
-if not BASE_URL:
-    with open("/app/frontend/.env") as fh:
-        for line in fh:
-            if line.startswith("REACT_APP_BACKEND_URL="):
-                BASE_URL = line.split("=", 1)[1].strip().rstrip("/")
+from tests.conftest import BASE as BASE_URL
+from tests.conftest import session_token
 
 
 @pytest.fixture(scope="module")
 def s():
     ss = requests.Session()
-    r = ss.post(f"{BASE_URL}/api/auth/login", json={"email": "admin@kkt.in", "password": "Kkt@12345"})
-    if r.status_code != 200:
-        pytest.skip("login failed")
-    ss.headers.update({"Authorization": f"Bearer {r.json()['access_token']}"})
+    ss.headers.update({"Authorization": f"Bearer {session_token('admin@kkt.in', os.environ['TEST_PASSWORD'])}"})
     return ss
 
 

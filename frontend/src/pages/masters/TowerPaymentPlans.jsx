@@ -376,6 +376,7 @@ function NewPlanForm({ projectId, rows, templates, meta, onClose, onSaved }) {
       <div className="flex flex-wrap items-start gap-2">
         <Button
           className="bg-ink-950 hover:bg-ink-800"
+          why={reasons.length ? reasons.join(" · ") : undefined}
           disabled={reasons.length > 0 || busy}
           onClick={save}
           data-testid="tpp-save"

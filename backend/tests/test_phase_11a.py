@@ -263,7 +263,9 @@ def test_catalogue_bundle_etag_and_inline_add():
         headers=h,
         timeout=15,
     )  # the preview ingress rewrites Cache-Control
-    assert "max-age=300" in local.headers["Cache-Control"]
+    assert (
+        "max-age=0" in local.headers["Cache-Control"]
+    )  # 3P-A: always revalidate (ETag → 304), never a 5-minute stale list
     types = r.json()["types"]
     for t in (
         "salutation",

@@ -133,6 +133,7 @@ function StagePlanForm({ projectId, rows, start, templates, stages, onClose, onS
       <div className="flex flex-wrap items-center gap-2">
         <Button
           className="bg-ink-950 hover:bg-ink-800"
+          why={why || undefined}
           disabled={!!why || busy}
           onClick={save}
           data-testid="tsp-save"

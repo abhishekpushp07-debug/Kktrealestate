@@ -88,7 +88,7 @@ async def seed_if_empty():
     await seed()
     await db.demo_marker.update_one(
         {"demo": True},
-        {"$setOnInsert": {"demo": True, "db": os.environ.get("DB_NAME"), "marked_at": now_iso()[:10],
+        {"$setOnInsert": {"demo": True, "db": os.environ.get("DB_NAME"), "marked_at": now_iso(),
                           "note": "seeded as the preview demo database"}},
         upsert=True,
     )  # fmt: skip

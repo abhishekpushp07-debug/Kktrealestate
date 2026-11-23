@@ -53,6 +53,7 @@ export function FirstLaunchReset() {
         />
         <Button
           variant="destructive"
+          why={typed !== d.phrase ? `Type ${d.phrase} exactly` : undefined}
           disabled={busy || typed !== d.phrase}
           onClick={run}
           data-testid="first-launch-run"

@@ -4,10 +4,12 @@ import uuid
 from datetime import date
 
 import pytest
+import requests
 
 from services import billing_rule as BR
-from tests.test_agreement_3a import DB, _plan_bills, _post
-from tests.test_phase3j_api import _costed, _get, _price
+from tests.flat_claims import own_flats
+from tests.test_agreement_3a import API, DB, _plan_bills, _post
+from tests.test_phase3j_api import _get, _owner_cost, _price
 
 L = 100_000_00  # ₹1 L in paise
 
@@ -27,7 +29,8 @@ def test_olive_example_on_the_rule():
 
 def test_stage_complete_raises_p5_first_dues_end_to_end(admin_headers):
     h = admin_headers
-    f, _ = _costed(h)
+    f = own_flats(API, h, 1)[0]  # its own tower: completing stages here never touches a shared demo tower
+    assert requests.put(f"{API}/flat-cost/{f['id']}", json=_owner_cost(h), headers=h, timeout=30).status_code == 200
     stages = [s for s in _get(h, f"/blocks/{f['block_id']}/construction")["stages"] if s["status"] != "Completed"]
     if len(stages) < 2:
         pytest.skip("tower has fewer than 2 pending stages")

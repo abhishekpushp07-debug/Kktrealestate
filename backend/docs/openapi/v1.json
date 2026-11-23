@@ -3896,9 +3896,19 @@
    "Consent": {
     "additionalProperties": false,
     "properties": {
+     "email": {
+      "default": true,
+      "title": "Email",
+      "type": "boolean"
+     },
      "marketing": {
       "default": false,
       "title": "Marketing",
+      "type": "boolean"
+     },
+     "sms": {
+      "default": false,
+      "title": "Sms",
       "type": "boolean"
      },
      "whatsapp": {

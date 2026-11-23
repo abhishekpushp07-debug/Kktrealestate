@@ -141,12 +141,17 @@ API_B = f"{_B}/api"
 # test_integrity_report_fresh serialises the two — otherwise the integrity snapshot can land between complete and undo.
 def test_stages_forward_only_and_undo_roundtrip(admin_headers):
     h = admin_headers
-    blk = next(
-        b for b in requests.get(f"{API_B}/blocks?page_size=200", headers=h).json()["items"] if b["code"] == "C"
-    )  # Tower C: mid-construction in the story
-    ms = requests.get(f"{API_B}/blocks/{blk['id']}/milestones", headers=h).json()
-    nxt = ms["next_seq"]
-    assert nxt is not None
+    blocks = requests.get(f"{API_B}/blocks?page_size=200", headers=h).json()["items"]
+    blocks.sort(
+        key=lambda b: b["code"] != "C"
+    )  # Tower C (mid-construction in the story) first, else any tower with 2+ stages left
+    for blk in blocks:
+        ms = requests.get(f"{API_B}/blocks/{blk['id']}/milestones", headers=h).json()
+        nxt = ms.get("next_seq")
+        if nxt is not None and nxt + 1 <= len(ms.get("milestones") or ms.get("items") or []):
+            break
+    else:
+        pytest.skip("no tower with two pending stages on this snapshot")
     # stages are sequential: completing seq+1 catches up seq too (both marked, both audited), undo walks back one at a time
     done = requests.post(
         f"{API_B}/blocks/{blk['id']}/milestones/{nxt + 1}/complete",
