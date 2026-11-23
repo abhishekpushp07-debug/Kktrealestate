@@ -318,13 +318,12 @@
 
 /* RunBorder: a five-colour ring with gold glints on the border only (masked conic gradient) */
 .r-run,
-.r-royal :is(.u-chip, .u-step, .u-seg > button, .u-hubtile, .u-tile, .r3-chip, .r3-tool, .e-chip) {
+.r-royal :is(.u-chip, .u-step, .u-seg > button, .r3-chip, .r3-tool, .e-chip) {
   position: relative;
   border-color: transparent !important;
 }
 .r-run::before,
-.r-royal
-  :is(.u-chip, .u-step, .u-seg > button, .u-hubtile, .u-tile, .r3-chip, .r3-tool, .e-chip)::before {
+.r-royal :is(.u-chip, .u-step, .u-seg > button, .r3-chip, .r3-tool, .e-chip)::before {
   content: "";
   position: absolute;
   inset: var(--r-inset, -1px);
@@ -355,7 +354,7 @@
 /* Q-91: the colours run only on the selected tab / primary tile (and on hover or focus) — a few at once, never every tab;
    the others hold a still five-colour border, so the glass behind never has to be redrawn every frame */
 .r-royal :is(.u-chip, .u-step, .u-seg > button, .e-chip)[data-on="true"]::before,
-.r-royal :is(.u-tile-primary, .r3-tool.on, .e-chip.on)::before,
+.r-royal :is(.r3-tool.on, .e-chip.on)::before,
 .r-run[data-on="true"]::before {
   --r-bw: 2px;
   --r-inset: -1.5px;
@@ -364,7 +363,7 @@
 }
 .r-run:hover::before,
 .r-royal
-  :is(.u-chip, .u-step, .u-seg > button, .u-hubtile, .u-tile, .r3-chip, .r3-tool, .e-chip):is(
+  :is(.u-chip, .u-step, .u-seg > button, .r3-chip, .r3-tool, .e-chip):is(
     :hover,
     :focus-visible
   )::before {
@@ -385,8 +384,7 @@
   ) {
   contain: paint;
 }
-.r-royal
-  :is(.u-chip, .u-step, .u-seg > button, .u-hubtile, .u-tile, .r3-chip, .r3-tool, .e-chip)::before {
+.r-royal :is(.u-chip, .u-step, .u-seg > button, .r3-chip, .r3-tool, .e-chip)::before {
   will-change: filter;
 }
 .r-royal .u-seg {
@@ -472,24 +470,34 @@
   --r-tag-bg: rgba(31, 181, 201, 0.12);
   --r-tag-fg: #0a5a66;
   --r-tag-line: rgba(31, 181, 201, 0.45);
-  --r-pill-bg: #14213d;
+  --r-pill-bg: #0b6c79;
+  --r-pill-fill: linear-gradient(180deg, #0e8796 0%, #0b6c79 55%, #08525d 100%);
   --r-pill-fg: #ffffff;
 }
 :root[data-theme="night"] {
   --r-tag-bg: rgba(31, 181, 201, 0.16);
   --r-tag-fg: #8fe3ee;
   --r-tag-line: rgba(31, 181, 201, 0.5);
-  --r-pill-bg: #1fb5c9;
-  --r-pill-fg: #06121a;
+  --r-pill-bg: #1ba6b8;
+  --r-pill-fill: linear-gradient(180deg, #34cadd 0%, #1ba6b8 55%, #13899a 100%);
+  --r-pill-fg: #04121a;
 }
 .r-royal :is(.u-chip, .u-step, .u-seg > button, .e-chip, .r3-chip):not([data-on="true"]):not(.on) {
   background-color: var(--r-tag-bg);
   color: var(--r-tag-fg);
   border-color: var(--r-tag-line);
 }
-.r-royal :is(.u-chip, .u-step, .u-seg > button, .e-chip)[data-on="true"],
-.r-royal .e-chip.on {
+.r-royal :is(.u-chip, .u-step, .u-seg > button, .e-chip, .r3-tool)[data-on="true"],
+.r-royal :is(.e-chip.on, .r3-tool.on) {
+  /* the selected tab: a glossy teal pill — top sheen over a deep teal fill */
   background-color: var(--r-pill-bg);
+  background-image: var(--r-gloss-on), var(--r-pill-fill);
   color: var(--r-pill-fg);
   border-color: transparent;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
+}
+/* unselected tags: frosted teal with their own top sheen */
+.r-royal :is(.u-chip, .u-step, .u-seg > button, .e-chip, .r3-chip):not([data-on="true"]):not(.on) {
+  background-image: var(--r-gloss),
+    linear-gradient(180deg, rgba(31, 181, 201, 0.06), rgba(31, 181, 201, 0.16));
 }
