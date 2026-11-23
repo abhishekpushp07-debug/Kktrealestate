@@ -189,7 +189,7 @@ function ParkingTab({ data, reload, canEdit }) {
   );
 }
 
-function CostEditor({ flat, chargeTypes, canEdit, onSaved }) {
+export function CostEditor({ flat, chargeTypes, canEdit, onSaved }) {
   const [c, setC] = useState(EMPTY);
   useEffect(
     () =>

@@ -29,6 +29,7 @@ import { useCatalogues } from "@/hooks/useCatalogues";
 import { Button } from "@/components/ui/button";
 import { EMPTY_PRICE, PriceCard3J, priceBody } from "@/components/booking/PriceCard3J";
 import { businessToday } from "@/lib/businessDay";
+import { SetFlatPrice } from "@/components/booking/SetFlatPrice";
 
 const CustomerForm = lazy(() => import("@/components/v2/QuickCustomerSheet"));
 const SchedulePreview = lazy(() =>
@@ -249,7 +250,10 @@ export default function BookingWizard() {
       toast.error(errMsg(e));
     }
   };
-  const { data: flatCost } = useFetch(flat?.id ? `/flat-cost/${flat.id}` : null, [flat?.id]);
+  const { data: flatCost, reload: reloadFlatCost } = useFetch(
+    flat?.id ? `/flat-cost/${flat.id}` : null,
+    [flat?.id],
+  );
   const is3j = !!flatCost?.ready;
   const [px, setPx] = useState(EMPTY_PRICE);
   const [priceRes, setPriceRes] = useState({ res: null, err: null });
@@ -271,7 +275,9 @@ export default function BookingWizard() {
         ? "Pick the flat"
         : !customer
           ? "Pick or add the customer"
-          : "Cost not set — set it in Masters → Flat cost & parking"
+          : flatCost && !flatCost.saleable_sqft
+            ? "Saleable area missing — set it on the flat type"
+            : "This flat has no price yet — set it below"
       : is3j
         ? why3j
         : !sumOk
@@ -1011,6 +1017,7 @@ export default function BookingWizard() {
               </div>
             </div>
           )}
+          {step === 0 && <SetFlatPrice flat={flat} cost={flatCost} onSaved={reloadFlatCost} />}
           <div
             className="sticky bottom-0 z-20 -mx-5 mt-6 flex justify-between gap-3 border-t border-warm-100 bg-white/95 px-5 py-3 backdrop-blur sm:-mx-6 sm:px-6"
             data-testid="wiz-footer"
@@ -1027,7 +1034,7 @@ export default function BookingWizard() {
               Back
             </Button>
             {step < 2 ? (
-              <WhyDisabled reason={nextWhy} className="text-right" testId="wiz-next-why">
+              <WhyDisabled reason={nextWhy} className="text-right" testId="wiz-next-why" visible>
                 <Button
                   type="button"
                   disabled={!canNext}
