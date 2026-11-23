@@ -8,8 +8,8 @@ from pydantic import Field
 
 from db import db
 from deps import ensure_project_access, require_any
-from utils import StrictModel, get_or_404
 from services import agreement as AG
+from utils import StrictModel, get_or_404
 
 router = APIRouter(prefix="/bookings", tags=["agreement"])
 MARK = ("sales.agreement.mark", "sales.booking.create")  # REQ-539: Sales / Accounts / Admin
@@ -86,3 +86,27 @@ async def _papers_exist(b: dict, ids: list[str]) -> None:
     n = await db.files.count_documents({"id": {"$in": ids}, "company_id": b["company_id"], "is_active": {"$ne": False}})
     if n != len(set(ids)):
         raise ApiError(422, "An agreement paper was not found — upload it again", "VALIDATION_ERROR")
+
+
+@router.get("/agreement-desk/list")
+async def agreement_desk(
+    project_id: str | None = None,
+    block_id: str | None = None,
+    status: str | None = None,
+    family: bool | None = None,
+    format: Literal["json", "xlsx", "pdf"] = "json",
+    user: dict = Depends(require_any("sales.agreement.view", *MARK)),
+):
+    """REQ-541: the Agreement desk (Excel / Elite PDF via `format`)."""
+    from fastapi import Response
+
+    d = await AG.desk(user, project_id, block_id, status, family)
+    if format == "xlsx":
+        mt = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+        hdr = {"Content-Disposition": 'attachment; filename="agreement-desk.xlsx"'}
+        return Response(AG.desk_xlsx(d["items"]), media_type=mt, headers=hdr)
+    if format == "pdf":
+        co = await db.companies.find_one({"id": user["company_id"]}, {"_id": 0}) or {}
+        hdr = {"Content-Disposition": 'attachment; filename="agreement-desk.pdf"'}
+        return Response(AG.desk_pdf(d["items"], co, d["counts"]), media_type="application/pdf", headers=hdr)
+    return d

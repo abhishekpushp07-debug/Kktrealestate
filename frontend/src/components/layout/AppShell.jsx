@@ -78,7 +78,7 @@ const NAV = [
     label: "Bookings",
     icon: FileSignature,
     perm: "sales.booking.view",
-    match: ["/bookings"],
+    match: ["/bookings", "/agreement-desk"],
   },
   {
     to: "/payments",

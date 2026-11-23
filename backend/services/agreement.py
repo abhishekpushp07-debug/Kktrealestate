@@ -299,3 +299,205 @@ async def register(b: dict, user: dict, reg: dict) -> dict:
         user, "booking.agreement_registered", "booking", b["id"], before={"agreement": ag}, after={"agreement": new}
     )
     return {"ok": True, "status": "Registered", "agreement": new}
+
+
+READY_PENDING_DAYS, SIGNED_UNREGISTERED_DAYS = 15, 30  # REQ-540 thresholds (settings: agreement_alert_days)
+_B = {
+    "_id": 0,
+    "id": 1,
+    "booking_number": 1,
+    "customer_id": 1,
+    "customer_name": 1,
+    "project_id": 1,
+    "project_name": 1,
+    "block_id": 1,
+    "block_name": 1,
+    "flat_snapshot.flat_number": 1,
+    "cash_agreed_paise": 1,
+    "account_agreed_paise": 1,
+    "summary": 1,
+    "billing_rule": 1,
+    "plan_acceptance": 1,
+    "agreement": 1,
+    "raised_percent": 1,
+    "booking_date": 1,
+    "status": 1,
+    "is_family": 1,
+    "other_charges.code": 1,
+    "other_charges.total_paise": 1,
+}
+
+
+def alerts(b: dict, f: dict, days: int | None, p5_overdue: bool) -> list[dict]:
+    """REQ-540 (pure): the agreement alerts for one booking."""
+    out, st = [], f["status"]
+    if st == "Not ready" and f["rule"] == BR.P5_FIRST and p5_overdue:
+        out.append({"tone": "red", "text": f"P5 {fmt_inr(f['p5_left_paise'])} left before agreement"})
+    if st == "Ready for agreement":
+        if days is not None and days > READY_PENDING_DAYS:
+            out.append({"tone": "amber", "text": f"Ready, agreement pending {days} days"})
+        else:
+            out.append({"tone": "green", "text": "Ready for agreement"})
+    if f["account_above_cap"]:
+        out.append({"tone": "info", "text": "Account above 10 % before agreement"})
+    if f["held_paise"]:
+        out.append({"tone": "info", "text": f"{fmt_inr(f['held_paise'])} held until agreement"})
+    if st.startswith("Signed") and days is not None and days > SIGNED_UNREGISTERED_DAYS:
+        out.append({"tone": "amber", "text": f"Signed, not registered {days} days"})
+    if (
+        st in ("Signed", "Signed (override)", "Registered")
+        and (b.get("agreement") or {})
+        and not (b.get("agreement") or {}).get("paper_file_ids")
+    ):
+        out.append({"tone": "amber", "text": "Agreement paper missing"})
+    return out
+
+
+async def desk(user: dict, project_id=None, block_id=None, status=None, family=None) -> dict:
+    """REQ-541: every active booking's agreement row; one bookings read + one demands aggregate (p5_first only)."""
+    from deps import project_scope_filter
+
+    q = {"company_id": user["company_id"], "status": "Active", **project_scope_filter(user)}
+    if project_id:
+        q["project_id"] = project_id
+    if block_id:
+        q["block_id"] = block_id
+    from services.family import family_ids
+
+    fam = await family_ids(user["company_id"])
+    if family is not None:
+        q["customer_id"] = {"$in": list(fam)} if family else {"$nin": list(fam)}
+    books = await db.bookings.find(q, _B).to_list(None)
+    p5f = [b["id"] for b in books if BR.rule_of(b) == BR.P5_FIRST]
+    billed = {}
+    if p5f:
+        match = {
+            "booking_id": {"$in": p5f},
+            "voided": {"$ne": True},
+            "$or": [{"trigger_type": {"$ne": "MANUAL"}}, {"source": {"$in": list(BR.CATCH_UP_SOURCES)}}],
+        }
+        grp = {"_id": "$booking_id", "c": {"$sum": "$cash_demand_paise"}, "a": {"$sum": "$account_demand_paise"}}
+        async for g in db.demands.aggregate([{"$match": match}, {"$group": grp}]):
+            billed[g["_id"]] = g
+    overdue = (
+        set(
+            await db.demands.distinct(
+                "booking_id",
+                {
+                    "booking_id": {"$in": p5f},
+                    "voided": {"$ne": True},
+                    "status": {"$in": ["Open", "Partially Paid"]},
+                    "cash_demand_paise": {"$gt": 0},
+                    "due_date": {"$lt": clock.today_iso()},
+                },
+            )
+        )
+        if p5f
+        else set()
+    )
+    custs = {
+        c["id"]: c.get("phone")
+        for c in await db.customers.find(
+            {"id": {"$in": list({b["customer_id"] for b in books})}}, {"_id": 0, "id": 1, "phone": 1}
+        ).to_list(None)
+    }
+    today, rows, counts = clock.today(), [], {s: 0 for s in STATUSES}
+    for b in books:
+        g = billed.get(b["id"]) or {}
+        f = figures(b, [{"cash_demand_paise": g.get("c") or 0, "account_demand_paise": g.get("a") or 0}])
+        since = _since(b, f["status"])
+        days = (today - date.fromisoformat(since)).days if since else None
+        counts[f["status"]] += 1
+        if status and f["status"] != status:
+            continue
+        rows.append(
+            {
+                "booking_id": b["id"],
+                "booking_number": b["booking_number"],
+                "project_name": b.get("project_name"),
+                "block_name": b.get("block_name"),
+                "flat_number": (b.get("flat_snapshot") or {}).get("flat_number"),
+                "customer_name": b.get("customer_name"),
+                "phone": custs.get(b["customer_id"]),
+                "is_family": bool(b.get("is_family")),
+                **{
+                    k: f[k]
+                    for k in (
+                        "rule",
+                        "status",
+                        "p5_net_paise",
+                        "p5_received_paise",
+                        "p5_left_paise",
+                        "account_received_paise",
+                        "cap_paise",
+                        "held_paise",
+                        "p5_billed_paise",
+                    )
+                },
+                "days_in_status": days,
+                "can_ask_full_p5": f["rule"] == BR.P5_FIRST
+                and f["status"] == "Not ready"
+                and f["p5_billed_paise"] < f["p5_net_paise"],
+                "alerts": alerts(b, f, days, b["id"] in overdue),
+            }
+        )
+    rows.sort(key=lambda r: (STATUSES.index(r["status"]), -(r["days_in_status"] or 0)))
+    return {"items": rows, "counts": counts, "total": len(rows), "held_total_paise": sum(r["held_paise"] for r in rows)}
+
+
+DESK_COLS = [
+    ("Booking", "booking_number"),
+    ("Project", "project_name"),
+    ("Tower", "block_name"),
+    ("Flat", "flat_number"),
+    ("Customer", "customer_name"),
+    ("Phone", "phone"),
+    ("Status", "status"),
+    ("P5", "p5_net_paise"),
+    ("P5 received", "p5_received_paise"),
+    ("P5 left", "p5_left_paise"),
+    ("Account received", "account_received_paise"),
+    ("Cap", "cap_paise"),
+    ("Held", "held_paise"),
+    ("Days in status", "days_in_status"),
+]
+
+
+def desk_xlsx(rows: list[dict]) -> bytes:
+    import io
+
+    from openpyxl import Workbook
+
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "Agreement desk"
+    ws.append([h for h, _ in DESK_COLS])
+    for r in rows:
+        ws.append([(r[k] or 0) / 100 if k.endswith("_paise") else r[k] for _, k in DESK_COLS])
+    ws.freeze_panes = "A2"
+    buf = io.BytesIO()
+    wb.save(buf)
+    return buf.getvalue()
+
+
+def desk_pdf(rows: list[dict], company: dict, counts: dict) -> bytes:
+    from services.pdf import BrandedDoc
+
+    doc = BrandedDoc(
+        "Agreement desk", company, landscape_mode=True, subtitle=" · ".join(f"{k} {v}" for k, v in counts.items())
+    )
+    money = {k for _, k in DESK_COLS if k.endswith("_paise")}
+    doc.table(
+        [h for h, _ in DESK_COLS if h != "Phone"],
+        [
+            [
+                fmt_inr(r[k] or 0) if k in money else (r[k] if r[k] is not None else "—")
+                for h, k in DESK_COLS
+                if h != "Phone"
+            ]
+            for r in rows
+        ],
+        align_right=list(range(6, 13)),
+        font_size=7,
+    )
+    return doc.build()

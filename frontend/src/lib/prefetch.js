@@ -9,6 +9,7 @@ const LOADERS = {
   "/service-requests": () => import("@/pages/ServiceRequests"),
   "/reports": () => import("@/pages/Reports"),
   "/demands": () => import("@/pages/v2/Demands"),
+  "/agreement-desk": () => import("@/pages/v2/AgreementDesk"),
   "/roznamcha": () => import("@/pages/Roznamcha"),
   "/documents": () => import("@/pages/v2/Documents"),
   "/construction": () => import("@/pages/ConstructionUpdate"),

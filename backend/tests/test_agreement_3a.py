@@ -140,3 +140,25 @@ def test_proportional_booking_old_action_unchanged(admin_headers):
     b = DB.bookings.find_one({"status": "Active", "billing_rule": "proportional"}, {"_id": 0, "id": 1})
     card = _get(admin_headers, f"/bookings/{b['id']}/agreement")
     assert card["rule"] == "proportional" and card["held_paise"] == 0 and not card["can_ask_full_p5"]
+
+
+def test_agreement_desk_json_excel_pdf(admin_headers):
+    r = requests.get(f"{API}/bookings/agreement-desk/list", headers=admin_headers, timeout=60)
+    assert r.status_code == 200, r.text
+    d = r.json()
+    assert set(d["counts"]) == {"Not ready", "Ready for agreement", "Signed", "Signed (override)", "Registered"}
+    assert d["total"] == len(d["items"]) and d["held_total_paise"] >= 0
+    for row in d["items"]:
+        assert row["held_paise"] >= 0 and isinstance(row["alerts"], list)
+        if row["rule"] != BR.P5_FIRST:
+            assert row["held_paise"] == 0
+    one = requests.get(
+        f"{API}/bookings/agreement-desk/list", params={"status": "Not ready"}, headers=admin_headers, timeout=60
+    ).json()
+    assert all(x["status"] == "Not ready" for x in one["items"])
+    x = requests.get(
+        f"{API}/bookings/agreement-desk/list", params={"format": "xlsx"}, headers=admin_headers, timeout=60
+    )
+    assert x.status_code == 200 and x.content[:2] == b"PK"
+    p = requests.get(f"{API}/bookings/agreement-desk/list", params={"format": "pdf"}, headers=admin_headers, timeout=60)
+    assert p.status_code == 200 and p.content[:4] == b"%PDF"
