@@ -54,6 +54,7 @@ export default function BookingWizard() {
   const [projectId, setProjectId] = useState(sp.get("project") || null);
   const [blockId, setBlockId] = useState(sp.get("block") || null);
   const [flat, setFlat] = useState(null);
+  const [urlFlatMsg, setUrlFlatMsg] = useState(null);
   const [flatQ, setFlatQ] = useState("");
   const [customer, setCustomer] = useState(null);
   const [coApps, setCoApps] = useState([]);
@@ -74,7 +75,9 @@ export default function BookingWizard() {
           const f = r.data;
           setProjectId(f.project_id);
           setBlockId(f.block_id);
-          setFlat(f);
+          const taken = { Booked: "booked", Sold: "sold", Blocked: "blocked" }[f.status];
+          if (taken) setUrlFlatMsg(`This flat is already ${taken} — pick another flat`);
+          else setFlat(f); // 3P: a taken flat from the link is never preselected
         })
         .catch((e) => toast.error(errMsg(e)));
   }, [sp]);
@@ -609,6 +612,15 @@ export default function BookingWizard() {
               )}
               <div className="rounded-2xl border border-warm-200 p-4" data-testid="wiz-unit">
                 <p className="label mb-3">Flat</p>
+                {urlFlatMsg && !flat && (
+                  <p
+                    className="mb-2 rounded-md bg-brick-50 px-3 py-2 text-sm text-brick"
+                    role="alert"
+                    data-testid="wiz-url-flat-taken"
+                  >
+                    {urlFlatMsg}
+                  </p>
+                )}
                 {flat ? (
                   <div className="flex items-center gap-3">
                     <p className="text-sm">
@@ -616,7 +628,7 @@ export default function BookingWizard() {
                       {num(flat.saleable_sqft || flatCost?.saleable_sqft)} sq.ft
                       {flatCost?.ready === false ? " · price not set" : ` · ${inr(listPrice)}`}
                     </p>
-                    {!sp.get("flat") && (
+                    {(!sp.get("flat") || urlFlatMsg) && (
                       <Button
                         type="button"
                         variant="quiet"
