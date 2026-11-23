@@ -25,6 +25,7 @@ export function uidFromToken(token) {
 /** Switch the tab to `next` user (null = signed out); clears everything the previous user left behind. */
 export function switchSession(qc, next) {
   if (next && next === uid) return;
+  const pageLoad = uid === null && next; // same tab reloaded: the saved lists carry their owner's id and are checked on read
   uid = next;
   qc.clear();
   resets.forEach((f) => f());
@@ -39,5 +40,7 @@ export function switchSession(qc, next) {
   } catch {
     /* storage unavailable */
   }
-  USER_IDB.forEach((k) => idbDel(k).catch(() => {}));
+  USER_IDB.filter((k) => !(pageLoad && k === "catalogues_v1")).forEach((k) =>
+    idbDel(k).catch(() => {}),
+  );
 }
