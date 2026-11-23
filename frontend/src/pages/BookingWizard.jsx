@@ -932,8 +932,8 @@ export default function BookingWizard() {
                     without automatic dues.
                   </div>
                 ) : (
-                  <div className="grid gap-4 md:grid-cols-[260px_minmax(0,1fr)]">
-                    <Field label="Payment plan" required>
+                  <div className="grid gap-4">
+                    <Field label="Payment plan" required className="max-w-md">
                       <NativeSelect
                         className="input"
                         value={planId}
@@ -957,8 +957,8 @@ export default function BookingWizard() {
                           <Suspense fallback={null}>
                             <SchedulePreview
                               plan={plan}
-                              cash={cash}
-                              account={account}
+                              cash={shown.cash}
+                              account={shown.account}
                               bookingDate={bookingDate}
                             />
                           </Suspense>
