@@ -732,7 +732,7 @@ def main(base):
     tie("R0 receipt series gap-free (series with a gap)", broken, 0)
     tie("R0 receipt series duplicates", dup, 0)
     inv_bad = 0
-    for n in db.doc_numbers.find({"company_id": cid, "series": "invoice"}, {"payment_id": 1}):
+    for n in db.doc_numbers.find({"company_id": cid, "series": "invoice", "voided": {"$ne": True}}, {"payment_id": 1}):
         p = db.payments.find_one({"id": n["payment_id"]}, {"_id": 0})
         b = db.bookings.find_one({"id": p["booking_id"]}, {"pricing.agreement_gst_percent": 1}) or {}
         L = invoice_lines(p, float((b.get("pricing") or {}).get("agreement_gst_percent") or 0))
@@ -781,6 +781,53 @@ def main(base):
             a["amount_paise"] for a in parts if a["kind"] == "OTHER_CHARGE" or a.get("category") == "Account"
         )
     tie("3J law: Σ P5-mode receipts allocated to Account / GST lines = 0", 0, crossed, "paise")
+
+    # 3A REQ-543: the agreement-gate laws, on every P5-first booking (raw bills, read independently)
+    from services.money import pct_of as _pct
+
+    over_cap = off_sum = not_full = signed_left = n3a = n_bal = 0
+    for b in db.bookings.find(
+        {"company_id": cid, "status": "Active", "billing_rule": "p5_first"},
+        {"_id": 0, "id": 1, "account_agreed_paise": 1, "cash_agreed_paise": 1, "raised_percent": 1, "summary": 1}
+        | {"plan_acceptance": 1, "agreement": 1},
+    ):
+        n3a += 1
+        A, P, s = b["account_agreed_paise"], b["cash_agreed_paise"], b.get("raised_percent") or 0
+        live = list(
+            db.demands.find(
+                {
+                    "booking_id": b["id"],
+                    "voided": {"$ne": True},
+                    "$or": [
+                        {"trigger_type": {"$ne": "MANUAL"}},
+                        {"source": {"$in": ["p5_balance", "agreement_catch_up"]}},
+                    ],
+                },
+                {"_id": 0, "cash_demand_paise": 1, "account_demand_paise": 1, "source": 1},
+            )
+        )
+        bc = sum(d.get("cash_demand_paise") or 0 for d in live)
+        ba = sum(d.get("account_demand_paise") or 0 for d in live)
+        ag = b.get("agreement") or {}
+        agreed = bool((b.get("plan_acceptance") or {}).get("marked_at")) or ag.get("status") in ("Signed", "Registered")
+        T = _pct(A + P, s)
+        if not agreed:
+            over_cap += ba > _pct(A, 10)
+            if any(d.get("source") == "p5_balance" for d in live):
+                n_bal += 1  # "Ask for full P5" bills P5 beyond s × D by design
+            else:
+                off_sum += bc + ba + max(0, T - bc - ba) != T
+        else:
+            off_sum += bc + ba != max(T, bc + ba) or (s >= 100 and bc + ba != T)
+            sm = b.get("summary") or {}
+            left = max(0, P - (sm.get("cash_waived_paise") or 0) - (sm.get("cash_paid_paise") or 0))
+            signed_left += left > 0 and not ag.get("override") and ag.get("status") in ("Signed", "Registered")
+        if s >= 100 and agreed:
+            not_full += bc != P or ba != A
+    tie("3A law: Account billed before agreement ≤ 10 % cap", 0, over_cap, f"{n3a} P5-first bookings")
+    tie("3A law: P5 billed + Account billed + held = s × D", 0, off_sum, f"{n_bal} with 'Ask for full P5' skipped")
+    tie("3A law: both shares reach 100 % at the last stage", 0, not_full, "agreed bookings at 100 %")
+    tie("3A law: no agreement Signed with P5 left unless override", 0, signed_left, "")
 
     os.makedirs("/app/memory/qa/journey", exist_ok=True)
     with open(OUT, "w") as f:
