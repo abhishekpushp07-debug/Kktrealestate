@@ -512,3 +512,48 @@ def test_d6_demo_logins_refused_on_billpe_apex_and_www(monkeypatch):
     for h in ("www.billpe.com.evil.io", "billpe.com.evil.io"):
         assert not demo_login_allowed(req(h)), h
     assert demo_login_allowed(req("flat-ledger-11.preview.emergentagent.com"))
+
+
+# ---- iteration_31: only an authenticated staff request can verify / diagnose the host; no latch -------------------
+def test_d4_authenticated_foreign_before_verification_red_then_match_verifies(monkeypatch):
+    from services import media
+
+    calls = _d4(monkeypatch, "https://www.billpe.com")
+    supa.note_host("kkt.billpe.com", "/api/auth/me")
+    assert not supa.active() and supa.host_mismatch() == ("www.billpe.com", "kkt.billpe.com")
+    assert asyncio.run(media.status())["tone"] == "red" and calls == []  # nothing touched Supabase before verification
+    supa.note_host("billpe.com", "/api/dashboard")  # a later matching authenticated request verifies + clears red
+    assert supa.active() and supa.host_mismatch() is None
+    assert asyncio.run(media.status())["tone"] != "red"
+
+
+def test_d4_foreign_host_after_verification_stays_on(monkeypatch):
+    _d4(monkeypatch, "https://www.billpe.com")
+    supa.note_host("www.billpe.com", "/api/auth/me")
+    for h in ("evil.io", "www.billpe.com.evil.io", "flat-ledger-11.preview.emergentagent.com"):
+        supa.note_host(h, "/api/dashboard")
+    assert supa.active() and supa.host_mismatch() is None
+
+
+def test_d4_prod_with_preview_url_and_only_billpe_hosts_stays_dormant(monkeypatch):
+    calls = _d4(monkeypatch, "https://flat-ledger-11.preview.emergentagent.com")
+    for h in ("www.billpe.com", "billpe.com"):
+        supa.note_host(h, "/api/auth/me")
+    assert not supa.active() and supa.host_mismatch()[1] == "billpe.com" and calls == []
+
+
+def test_unauthenticated_foreign_host_changes_nothing(admin_headers):
+    """End to end on the private test backend: anonymous requests on a spoofed host never reach the host state."""
+    spoof = f"spoof-{uuid.uuid4().hex[:8]}.example.com"
+    hdr = {"X-Forwarded-Host": spoof}
+    requests.get(f"{BASE}/api/auth/login-options", headers=hdr, timeout=15)
+    requests.post(f"{BASE}/api/auth/login", json={"email": "nobody@kkt.in", "password": "x"}, headers=hdr, timeout=15)
+    requests.get(f"{BASE}/api/dashboard", headers=hdr, timeout=15)  # no session → 401
+    ops = requests.get(f"{BASE}/api/admin/ops", headers=admin_headers, timeout=30).json()
+    assert spoof not in json.dumps(ops.get("supabase_storage"))
+    db = MongoClient(os.environ["MONGO_URL"])[TEST_DB]
+    assert not db.served_hosts.find_one({"host": spoof})
+    authed = f"t{uuid.uuid4().hex[:8]}.preview.emergentagent.com"  # a demo host: recorded, harmless to the D5 guard
+    r = requests.get(f"{BASE}/api/auth/me", headers={**admin_headers, "X-Forwarded-Host": authed}, timeout=15)
+    assert r.status_code == 200 and db.served_hosts.find_one({"host": authed})
+    db.served_hosts.delete_one({"host": authed})

@@ -89,6 +89,7 @@ def dormant() -> bool:
 
 
 _HOST = {"match": False, "mismatch": None}  # D4: process-local — never trusted from a (possibly copied) database
+_FOREIGN_LOG: dict[str, float] = {}  # foreign host → last warning time (rate-limited log after verification)
 _INTERNAL = re.compile(r"^(localhost|127\.0\.0\.1|\d+\.\d+\.\d+\.\d+|[^.]+|.+\.(svc|local|internal|cluster\.local))$")
 HEALTH_PATHS = ("/api/health", "/api/ready", "/api/live", "/health", "/healthz", "/readyz")
 
@@ -103,26 +104,28 @@ def same_site(a: str, b: str) -> bool:
 
 
 def note_host(host: str, path: str = "") -> None:
-    """D4: Supabase may switch on only after this process served a real request on ERP_PUBLIC_URL's own host. Health
-    probes and internal hosts never count."""
+    """D4: called ONLY for authenticated staff requests (deps.get_current_user). The first one on ERP_PUBLIC_URL's own site
+    verifies this process (and clears any red diagnostic); before that a foreign host only sets the diagnostic; after it
+    a foreign host is logged (rate-limited) and changes nothing. Probes and internal hosts never count."""
     host = (host or "").split(",")[0].strip().split(":")[0].lower()
-    if not host or path in HEALTH_PATHS:
-        return
-    if _INTERNAL.match(host):
+    if not host or path in HEALTH_PATHS or _INTERNAL.match(host):
         return
     if same_site(host, expected_host()):
-        _HOST["match"] = True
-    else:
+        _HOST["match"], _HOST["mismatch"] = True, None
+    elif not _HOST["match"]:
         _HOST["mismatch"] = host
+    elif time.monotonic() - _FOREIGN_LOG.get(host, -1e9) > 600:
+        _FOREIGN_LOG[host] = time.monotonic()
+        log.warning("[3SB] authenticated request on %s, not %s — ignored (already verified)", host, expected_host())
 
 
 def host_ok() -> bool:
     """A local fake Supabase (dev / test servers, no real files at stake) needs no host proof."""
-    return not is_real() or (_HOST["match"] and not _HOST["mismatch"])
+    return not is_real() or _HOST["match"]
 
 
 def host_mismatch() -> tuple[str, str] | None:
-    return (expected_host(), _HOST["mismatch"]) if _HOST["mismatch"] else None
+    return (expected_host(), _HOST["mismatch"]) if _HOST["mismatch"] and not _HOST["match"] else None
 
 
 def active() -> bool:

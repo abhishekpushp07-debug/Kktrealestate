@@ -47,7 +47,8 @@ _SEEN_HOSTS: set[str] = set()
 
 
 async def note_served_host(request: Request) -> None:
-    """Remember every public host (ingress `x-forwarded-host`) this database has served — the demo-refresh host guard."""
+    """Remember every public host (ingress `x-forwarded-host`) an AUTHENTICATED staff request came in on (called from
+    deps.get_current_user only) — the demo-refresh host guard. Anonymous or spoofed requests never add a host."""
     host = (request.headers.get("x-forwarded-host") or "").split(",")[0].strip().split(":")[0].lower()
     if host and host not in _SEEN_HOSTS:
         _SEEN_HOSTS.add(host)

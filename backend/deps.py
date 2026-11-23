@@ -89,7 +89,17 @@ async def get_current_user(request: Request, creds: HTTPAuthorizationCredentials
         await enforce_rate_limit(f"write:{user['id']}", 120, 60)
     __import__("storage").WHO.set(user.get("id"))  # 3S REQ-464: ledger "uploaded by"
     __import__("supa").COMPANY.set(user.get("company_id"))  # 3SB: Supabase path {env}/{company}/…
+    await _note_authenticated_host(request)
     return user
+
+
+async def _note_authenticated_host(request: Request) -> None:
+    """D4/D5: only a valid staff session can verify the site (Supabase) or add to the served-host record (demo guard)."""
+    import supa
+    from services.owner_bootstrap import note_served_host
+
+    supa.note_host(request.headers.get("x-forwarded-host") or request.headers.get("host") or "", request.url.path)
+    await note_served_host(request)
 
 
 def require(permission: str):

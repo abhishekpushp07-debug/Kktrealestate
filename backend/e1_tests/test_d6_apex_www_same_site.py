@@ -11,8 +11,16 @@ from services.owner_bootstrap import demo_login_allowed
 # The public preview ingress overwrites X-Forwarded-Host with the real preview host, so the header checks must go to the
 # backend directly (same as tests/test_owner_bootstrap.py when REACT_APP_BACKEND_URL is not exported).
 BASE = os.environ.get("D6_BACKEND_BASE", "http://localhost:8001").rstrip("/") + "/api"
-LOOKALIKES = ("www.billpe.com.evil.io", "evilbillpe.com", "kkt.billpe.com", "www.www.billpe.com", "app.billpe.com",
-              "billpe.com.evil.io", "billpe.co", "wwwbillpe.com")
+LOOKALIKES = (
+    "www.billpe.com.evil.io",
+    "evilbillpe.com",
+    "kkt.billpe.com",
+    "www.www.billpe.com",
+    "app.billpe.com",
+    "billpe.com.evil.io",
+    "billpe.co",
+    "wwwbillpe.com",
+)
 
 
 def _env(monkeypatch, erp):
@@ -59,11 +67,11 @@ def test_note_host_mismatch(monkeypatch, erp, host):
     assert supa.host_mismatch() == (supa.expected_host(), host)
 
 
-def test_mismatch_sticks_after_match(monkeypatch):
+def test_foreign_host_after_verification_changes_nothing(monkeypatch):
     _env(monkeypatch, "https://www.billpe.com")
     supa.note_host("billpe.com", "/api/x")
-    supa.note_host("www.billpe.com.evil.io", "/api/x")
-    assert not supa.active() and supa.host_mismatch()[1] == "www.billpe.com.evil.io"
+    supa.note_host("www.billpe.com.evil.io", "/api/x")  # no latch (iteration_31): verified stays verified
+    assert supa.active() and supa.host_mismatch() is None
 
 
 def test_health_paths_ignored(monkeypatch):
@@ -100,7 +108,11 @@ def test_live_login_options(h):
 
 def test_live_demo_login_refused_www():
     pw = os.environ.get("DEMO_PASSWORD") or "Kkt@12345"
-    r = requests.post(f"{BASE}/auth/login", json={"email": "admin@kkt.in", "password": pw},
-                      headers={"X-Forwarded-Host": "www.billpe.com"}, timeout=15)
+    r = requests.post(
+        f"{BASE}/auth/login",
+        json={"email": "admin@kkt.in", "password": pw},
+        headers={"X-Forwarded-Host": "www.billpe.com"},
+        timeout=15,
+    )
     assert r.status_code in (401, 403), r.text
     assert r.json().get("code") == "DEMO_LOGIN_DISABLED" or "demo" in r.text.lower()

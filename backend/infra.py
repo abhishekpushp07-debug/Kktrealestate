@@ -22,7 +22,6 @@ from deps import _BYPASS_HDR
 from services import after_commit as _after_commit
 from services import clock, ttlcache
 from services.clock import REQ_CTX
-from services.owner_bootstrap import note_served_host
 
 logger = logging.getLogger("kkt.http")
 
@@ -273,9 +272,6 @@ class ObservabilityMiddleware(BaseHTTPMiddleware):
         early = _reject_early(request, rid)
         if early is not None:
             return early
-        __import__("supa").note_host(
-            request.headers.get("x-forwarded-host") or request.headers.get("host") or "", request.url.path
-        )  # D4: before the handler, so the first matching request already sees Supabase on
         t0 = time.perf_counter()
         acc = [0.0, 0]
         token = DB_MS.set(acc)
@@ -322,7 +318,6 @@ class ObservabilityMiddleware(BaseHTTPMiddleware):
         response.headers.update(_SECURITY_HEADERS)
         if request.url.path.startswith("/api"):
             _record_metrics(request, response, ms, acc, rid)
-            await note_served_host(request)
         return response
 
 

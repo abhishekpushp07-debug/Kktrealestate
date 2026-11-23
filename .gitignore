@@ -121,3 +121,9 @@ backups/kkt_test_migtest-20261113T194709Z.archive.gz
 .wt_old/
 .eqtmp/
 backend/tests/.migration.lock
+
+# large test archives (never auto-commit)
+backups_oldmodel/
+backups/
+*.archive.gz
+*.archive
