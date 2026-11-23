@@ -1,0 +1,54 @@
+{
+ "day": {
+  "hub": {
+   "fps_1x": 37.8,
+   "long_tasks_over_50ms_idle": [],
+   "contrast": {
+    "hub_tile": 19.18,
+    "one_click": 14.11
+   },
+   "fps_4x": 46.8
+  },
+  "universal": {
+   "fps_1x": 38.3,
+   "long_tasks_over_50ms_idle": [],
+   "contrast": {
+    "tab_unselected": 7,
+    "tab_selected": 15.97,
+    "segmented": 15.97,
+    "kpi_value": 7.5,
+    "kpi_label": 5.79
+   },
+   "fps_4x": 36.7
+  }
+ },
+ "night": {
+  "hub": {
+   "fps_1x": 36.5,
+   "long_tasks_over_50ms_idle": [],
+   "contrast": {
+    "hub_tile": 16.82,
+    "one_click": 14.11
+   },
+   "fps_4x": 46.2
+  },
+  "universal": {
+   "fps_1x": 36.2,
+   "long_tasks_over_50ms_idle": [],
+   "contrast": {
+    "tab_unselected": 9.88,
+    "tab_selected": 7.67,
+    "segmented": 7.67,
+    "kpi_value": 11.42,
+    "kpi_label": 6.61
+   },
+   "fps_4x": 34.8
+  }
+ },
+ "book": {
+  "status": "done",
+  "pages": 11,
+  "bytes": 105851,
+  "rupee": true
+ }
+}
