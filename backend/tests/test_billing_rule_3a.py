@@ -98,3 +98,31 @@ def test_waiver_reduces_p_and_reproportion_targets():
     assert (dc, da, held) == (50 * L, 4 * L, 9 * L)  # 70 % of ₹90 L = ₹63 L → ₹50 L P5 + ₹4 L Account + ₹9 L held
     # revision after the agreement (absolute targets from nothing billed): P5 first, then Account
     assert BR.step(A, P, 80, True, 0, 0) == (60 * L, 20 * L, 0)
+
+
+@pytest.mark.parametrize("mode", ["standalone", "replica"])
+def test_random_waivers_revisions_override(mode):
+    """P5 waivers mid-plan, revisions after the agreement, override (billing ignores payment state): never a negative
+    bill, never over a share, held ≥ 0 and 0 once agreed, and both shares reach A / P at 100 % after agreement."""
+    rnd = random.Random(f"3A-w-{mode}")
+    for _ in range(500):
+        stages = _plan(rnd)
+        A = rnd.randint(1, 900) * L + rnd.randint(0, 9999)
+        P = rnd.choice([0, 1, rnd.randint(0, 900) * L + rnd.randint(0, 9999)])
+        waive_at, agree_at = rnd.randrange(len(stages)), rnd.randrange(len(stages))
+        bc = ba = 0
+        for i, s in enumerate(stages):
+            if i == waive_at:  # a waiver can't take P below what is already billed
+                P = max(bc, P - rnd.randint(0, P // 2 + 1))
+            agreed = i >= agree_at
+            if i == agree_at and rnd.random() < 0.5:  # revision after agreement: A changes, never below billed
+                A = max(ba, A + rnd.randint(-A // 4, A // 4))
+            dc, da, held = BR.step(A, P, s, agreed, bc, ba)
+            assert dc >= 0 and da >= 0 and held >= 0
+            bc, ba = bc + dc, ba + da
+            assert bc <= P and ba <= A
+            if agreed:
+                assert held == 0 and bc + ba >= pct_of(A + P, s)
+            else:
+                assert ba <= BR.cap(A)
+        assert (bc, ba) == (P, A), (A, P, stages, waive_at, agree_at)
