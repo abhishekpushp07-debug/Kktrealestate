@@ -201,7 +201,7 @@ export function BookingMore({ b, rules, onRevise, onTransfer, onCancel, onChange
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-72" data-testid="booking-more-menu">
-          {!signed && (
+          {!signed && b.billing_rule !== "p5_first" && (
             <Item
               label="Mark agreement signed"
               reason={r.agreement_signed}

@@ -22,7 +22,7 @@ export function AgreementHome() {
       <span data-testid="home-agreement-ready">{ready} ready for agreement</span>
       <span data-testid="home-agreement-not-ready">{c["Not ready"] || 0} not ready</span>
       <span data-testid="home-agreement-held">
-        Account held {inr((data.held_total_paise || 0) / 100)}
+        Held until agreement {inr((data.held_total_paise || 0) / 100)}
       </span>
     </Link>
   );

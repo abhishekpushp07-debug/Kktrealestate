@@ -212,7 +212,7 @@ export default function AgreementDesk() {
                 <th className="px-3 py-2">Status</th>
                 <th className="px-3 py-2 text-right">P5</th>
                 <th className="px-3 py-2 text-right">Account vs cap</th>
-                <th className="px-3 py-2 text-right">Account held</th>
+                <th className="px-3 py-2 text-right">Held until agreement</th>
                 <th className="px-3 py-2 text-right">Days</th>
                 <th className="px-3 py-2">Alerts</th>
                 <th className="px-3 py-2">Actions</th>

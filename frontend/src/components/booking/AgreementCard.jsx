@@ -30,7 +30,7 @@ function Fact({ label, value, testId, strong }) {
 }
 
 /** 3A REQ-534: the Agreement card on the booking overview. */
-export function AgreementCard({ b, onChanged }) {
+export function AgreementCard({ b, onChanged, label }) {
   const [c, setC] = useState(null);
   const [open, setOpen] = useState(false);
   const [ask, setAsk] = useState(null);
@@ -56,6 +56,11 @@ export function AgreementCard({ b, onChanged }) {
       <Card testId="agreement-card">
         <div className="flex flex-wrap items-center gap-3">
           <h3 className="e-caps-blue">Agreement</h3>
+          {label && (
+            <span className="text-sm font-medium" data-testid="agreement-card-label">
+              {label}
+            </span>
+          )}
           <StatusPill status={c.status} testId="agreement-status" />
           {c.days_in_status != null && (
             <span className="text-xs text-[#8f9ab0]" data-testid="agreement-days">
@@ -177,9 +182,14 @@ function AskFullP5({ b, c, onClose, onDone }) {
               data-testid="ask-full-p5-due"
             />
           </label>
-          <Button onClick={go} data-testid="ask-full-p5-confirm">
-            Raise P5 bill
-          </Button>
+          <div className="flex gap-2">
+            <Button onClick={go} data-testid="ask-full-p5-confirm">
+              Raise P5 bill
+            </Button>
+            <Button variant="outline" onClick={onClose} data-testid="ask-full-p5-cancel">
+              Cancel
+            </Button>
+          </div>
         </div>
       </SheetContent>
     </Sheet>

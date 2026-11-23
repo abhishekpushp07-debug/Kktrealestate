@@ -123,17 +123,17 @@ def test_ask_full_p5_then_ready_then_signed(admin_headers):
         assert p["cash_paise"] == left and p["account_paise"] == 0
         r = _post(h, f"/bookings/{b['id']}/agreement/ask-p5", {"due_date": due})
         assert r.status_code == 200, r.text
-        assert _post(h, f"/bookings/{b['id']}/agreement/ask-p5", {"due_date": due}).status_code == 409
+        again = _post(h, f"/bookings/{b['id']}/agreement/ask-p5", {"due_date": due})
+        assert again.status_code == 409 and again.json()["code"] == "ALREADY_ASKED", again.text
     assert _get(h, f"/bookings/{b['id']}/agreement")["p5_billed_paise"] == card["p5_net_paise"]
     r = _pay(h, b, _modes(h)["CASH"], b["cash_agreed_paise"] // 100, allocation="auto")
     assert r.status_code in (200, 201), r.text
     card = _get(h, f"/bookings/{b['id']}/agreement")
     assert card["status"] == "Ready for agreement" and card["p5_left_paise"] == 0, card
-    # the old "Agreement signed" action goes through the same gate and catch-up for p5_first bookings
+    # the old "Agreement signed" action goes through the same gate: no signed copy → refused (REQ-535)
     r = _post(h, f"/bookings/{b['id']}/agreement-signed", {"mode": "In person"})
-    assert r.status_code == 200 and r.json()["status"] == "Signed", r.text
-    card = _get(h, f"/bookings/{b['id']}/agreement")
-    assert card["status"] == "Signed" and card["held_paise"] == 0 and card["paper_missing"]
+    assert r.status_code == 422, r.text
+    assert _get(h, f"/bookings/{b['id']}/agreement")["status"] == "Ready for agreement"
 
 
 def test_proportional_booking_old_action_unchanged(admin_headers):

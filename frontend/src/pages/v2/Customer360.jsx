@@ -878,7 +878,12 @@ function Overview({ c, P, id, can }) {
           {c.bookings
             .filter((b) => b.status === "Active")
             .map((b) => (
-              <AgreementCard key={b.id} b={b} onChanged={() => {}} />
+              <AgreementCard
+                key={b.id}
+                b={b}
+                label={`${b.booking_number} · ${b.flat_number || ""}`}
+                onChanged={() => {}}
+              />
             ))}
         </div>
       </Card>

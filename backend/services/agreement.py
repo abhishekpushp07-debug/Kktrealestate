@@ -156,6 +156,8 @@ async def ask_full_p5(b: dict, user: dict, due: date, preview: bool) -> dict:
         raise ApiError(409, "This booking bills by the old proportional rule", "RULE_PROPORTIONAL")
     if BR.is_agreed(b):
         raise ApiError(409, "The agreement is already done", "ALREADY_SIGNED")
+    if (b.get("agreement") or {}).get("p5_asked_at"):
+        raise ApiError(409, "P5 balance was already asked for", "ALREADY_ASKED")
     c = await card(b)
     amount = c["p5_net_paise"] - c["p5_billed_paise"]
     if amount <= 0:
@@ -206,6 +208,8 @@ async def save(b: dict, user: dict, body: dict, preview: bool) -> dict:
     ):
         raise ApiError(422, "Signed on must be between the booking date and today", "VALIDATION_ERROR")
     _check_registration(body.get("registration"), signed)
+    if BR.rule_of(b) == BR.P5_FIRST and not body.get("paper_file_ids"):  # REQ-535, also via the old action
+        raise ApiError(422, "Upload the signed agreement copy to mark the agreement done", "VALIDATION_ERROR")
     c = await card(b)
     override = None
     if BR.rule_of(b) == BR.P5_FIRST and c["p5_left_paise"] > 0:
@@ -231,7 +235,7 @@ async def save(b: dict, user: dict, body: dict, preview: bool) -> dict:
         "witnesses": [w for w in (body.get("witness1"), body.get("witness2")) if w],
         "notes": body.get("notes"),
         "paper_file_ids": body.get("paper_file_ids") or [],
-        "registration_file_ids": body.get("registration_file_ids") or [],
+        "registration_file_ids": (reg or {}).get("registration_file_ids") or [],
         "status": "Registered" if reg and reg.get("registered_on") else "Signed",
         "override": override,
         "saved_by": user["id"],
@@ -426,7 +430,8 @@ async def desk(user: dict, project_id=None, block_id=None, status=None, family=N
         f = figures(b, [{"cash_demand_paise": g.get("c") or 0, "account_demand_paise": g.get("a") or 0}])
         since = _since(b, f["status"])
         days = (today - date.fromisoformat(since)).days if since else None
-        counts[f["status"]] += 1
+        if f["rule"] == BR.P5_FIRST:  # the gate's counts / held / alerts are about P5-first bookings only
+            counts[f["status"]] += 1
         if status and f["status"] != status:
             continue
         rows.append(
@@ -455,9 +460,9 @@ async def desk(user: dict, project_id=None, block_id=None, status=None, family=N
                 },
                 "days_in_status": days,
                 "can_ask_full_p5": f["rule"] == BR.P5_FIRST
-                and f["status"] == "Not ready"
+                and not BR.is_agreed(b)
                 and f["p5_billed_paise"] < f["p5_net_paise"],
-                "alerts": alerts(b, f, days, b["id"] in overdue),
+                "alerts": alerts(b, f, days, b["id"] in overdue) if f["rule"] == BR.P5_FIRST else [],
             }
         )
     rows.sort(key=lambda r: (STATUSES.index(r["status"]), -(r["days_in_status"] or 0)))
