@@ -235,6 +235,10 @@ async def _watermark_skip(name: str) -> bool:
     return False
 
 
+DEMO_STEPS = {"seed_phase15", "seed_phase2", "seed_phase3", "seed_marketing_user", "seed_phase5", "seed_phase7",
+              "seed_phase9", "seed_s1_templates"}  # fmt: skip
+
+
 async def _step(name, coro_fn):
     t0 = time.perf_counter()
     STARTUP["phase"] = name
@@ -404,6 +408,8 @@ async def startup_tasks():
         ("redate_receipt_rows", _redate_receipt_rows),
         ("money_snapshots", _money_snapshots),
     ]
+    if not await __import__("seed").demo_seed_allowed():  # production: no demo-data steps, ever
+        steps = [s for s in steps if s[0] not in DEMO_STEPS]
     if await db.settings.find_one(
         {"key": "story_mode", "value": True}
     ):  # demo-data seeds are replaced by the Phase H story (admin/reseed story=true)
@@ -416,6 +422,8 @@ async def startup_tasks():
             await try_acquire("startup")  # renew lease between steps
         except Exception:
             logging.getLogger(__name__).debug("ignored non-fatal error", exc_info=True)
+    if (pf := __import__("services.fonts", fromlist=["x"]).status())["missing"]:  # logged once; PDFs use subsets
+        logger.warning("[startup] %s — PDFs use the embedded subset fonts", pf["label"])
     try:  # 3I: every startup — System Health "Member numbers"
         await __import__("services.member_no", fromlist=["x"]).record_check()
     except Exception:  # noqa: BLE001

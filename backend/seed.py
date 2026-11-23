@@ -10,7 +10,49 @@ from services.flat_generation import generate_flats, unit_floors
 from utils import base_doc, now_iso, write_audit
 
 logger = logging.getLogger("kkt.seed")
-SEED_PASSWORD = os.environ["DEMO_PASSWORD"]  # demo credential lives in backend/.env, never in source
+SEED_PASSWORD = os.environ.get("DEMO_PASSWORD") or ""  # demo credential lives in backend/.env, never in source
+# system reference lists (codes the app relies on): the demo seed and the production shell share them
+ROOM_TYPES = [
+    ("Living Room", "LIVING", "sofa"),
+    ("Dining", "DINING", "utensils"),
+    ("Master Bedroom", "MBED", "bed-double"),
+    ("Bedroom", "BED", "bed"),
+    ("Kitchen", "KITCHEN", "cooking-pot"),
+    ("Bathroom", "BATH", "bath"),
+    ("Balcony", "BALCONY", "sun"),
+    ("Study", "STUDY", "book-open"),
+]
+AREA_TYPES = [
+    ("Carpet Area", "CARPET"),
+    ("Built-up Area", "BUILTUP"),
+    ("Super Built-up Area", "SUPER_BUILTUP"),
+    ("Balcony Area", "BALCONY"),
+    ("Terrace Area", "TERRACE"),
+    ("Parking Area", "PARKING"),
+]
+BLOCK_TYPES = [
+    ("Tower", "TOWER", True),
+    ("Villa", "VILLA", False),
+    ("Row House", "ROWHOUSE", False),
+    ("Duplex", "DUPLEX", True),
+    ("Commercial", "COMMERCIAL", True),
+]
+PAYMENT_MODES = [
+    ("Cash", "CASH", False),
+    ("Cheque", "CHEQUE", True),
+    ("NEFT / RTGS", "NEFT_RTGS", True),
+    ("UPI", "UPI", True),
+    ("Demand Draft", "DD", True),
+    ("Loan Disbursement", "LOAN_DISBURSEMENT", True),
+]
+DOCUMENT_TYPES = [
+    ("PAN Card", "PAN", "customer"),
+    ("Aadhaar Card", "AADHAAR", "customer"),
+    ("Passport Photo", "PHOTO", "customer"),
+    ("Booking Form", "BOOKING_FORM", "booking"),
+    ("Agreement to Sale", "AGREEMENT", "booking"),
+    ("RERA Certificate", "RERA_CERT", "project"),
+]
 
 
 async def _insert(coll: str, company_id: str, data: dict, entity_type: str | None = None) -> dict:
@@ -23,11 +65,62 @@ async def _insert(coll: str, company_id: str, data: dict, entity_type: str | Non
     return doc
 
 
+async def demo_seed_allowed() -> bool:
+    """Demo data only on a preview host (ERP_PUBLIC_URL) AND a demo database (empty now, or carrying the demo marker).
+    Production — any other host, ERP_PUBLIC_URL unset, or a DB without the marker — never gets demo data."""
+    import supa
+
+    if supa.env_name() != "preview":
+        return False
+    if await db.users.count_documents({}) == 0:
+        return True
+    return bool(await db.demo_marker.find_one({"demo": True}, {"_id": 1}))
+
+
 async def seed_if_empty():
     if await db.users.count_documents({}) > 0:
         return
+    if not await demo_seed_allowed():
+        logger.info("Empty production database: company shell + roles + reference lists only (no demo data)")
+        await seed_production_shell()
+        return
     logger.info("Seeding database...")
     await seed()
+    await db.demo_marker.update_one(
+        {"demo": True},
+        {"$setOnInsert": {"demo": True, "db": os.environ.get("DB_NAME"), "marked_at": now_iso()[:10],
+                          "note": "seeded as the preview demo database"}},
+        upsert=True,
+    )  # fmt: skip
+
+
+async def seed_production_shell():
+    """Empty production DB: the company shell (details blank — System Health flags them), the system roles and the
+    reference lists the app's codes rely on. No projects, flats, customers, bookings, payments or demo users;
+    the owner account comes from OWNER_BOOTSTRAP_* (owner_bootstrap step); numbering series start fresh on first use."""
+    company = await _insert(
+        "companies",
+        "",
+        {"name": os.environ.get("COMPANY_NAME") or "KKT Constructions", "brand": "KKT", "short_code": "KKT",
+         "legal_name": None, "address": {}, "gstin": None, "pan": None, "logo_url": None,
+         "financial_year_start_month": 4, "receipt_prefix": "KKT"},
+        "company",
+    )  # fmt: skip
+    cid = company["id"]
+    await db.companies.update_one({"id": cid}, {"$set": {"company_id": cid}})
+    for name, spec in SYSTEM_ROLES.items():
+        await _insert("roles", cid, {"name": name, "description": spec["description"],
+                                     "permissions": spec["permissions"], "is_system": True}, "role")  # fmt: skip
+    for i, (name, code, icon) in enumerate(ROOM_TYPES):
+        await _insert("room_types", cid, {"name": name, "code": code, "icon": icon, "sort_order": i + 1})
+    for i, (name, code) in enumerate(AREA_TYPES):
+        await _insert("area_types", cid, {"name": name, "code": code, "sort_order": i + 1})
+    for name, code, hf in BLOCK_TYPES:
+        await _insert("block_types", cid, {"name": name, "code": code, "has_floors": hf})
+    for name, code, ref in PAYMENT_MODES:
+        await _insert("payment_modes", cid, {"name": name, "code": code, "requires_reference": ref})
+    for name, code, applies in DOCUMENT_TYPES:
+        await _insert("document_types", cid, {"name": name, "code": code, "applies_to": applies})
 
 
 async def _seed_saleable(block: dict) -> None:
@@ -103,41 +196,15 @@ async def seed():
 
     # masters
     room_types = {}
-    for i, (name, code, icon) in enumerate(
-        [
-            ("Living Room", "LIVING", "sofa"),
-            ("Dining", "DINING", "utensils"),
-            ("Master Bedroom", "MBED", "bed-double"),
-            ("Bedroom", "BED", "bed"),
-            ("Kitchen", "KITCHEN", "cooking-pot"),
-            ("Bathroom", "BATH", "bath"),
-            ("Balcony", "BALCONY", "sun"),
-            ("Study", "STUDY", "book-open"),
-        ]
-    ):
+    for i, (name, code, icon) in enumerate(ROOM_TYPES):
         room_types[code] = await _insert(
             "room_types", cid, {"name": name, "code": code, "icon": icon, "sort_order": i + 1}
         )
     area_types = {}
-    for i, (name, code) in enumerate(
-        [
-            ("Carpet Area", "CARPET"),
-            ("Built-up Area", "BUILTUP"),
-            ("Super Built-up Area", "SUPER_BUILTUP"),
-            ("Balcony Area", "BALCONY"),
-            ("Terrace Area", "TERRACE"),
-            ("Parking Area", "PARKING"),
-        ]
-    ):
+    for i, (name, code) in enumerate(AREA_TYPES):
         area_types[code] = await _insert("area_types", cid, {"name": name, "code": code, "sort_order": i + 1})
     block_types = {}
-    for name, code, hf in [
-        ("Tower", "TOWER", True),
-        ("Villa", "VILLA", False),
-        ("Row House", "ROWHOUSE", False),
-        ("Duplex", "DUPLEX", True),
-        ("Commercial", "COMMERCIAL", True),
-    ]:
+    for name, code, hf in BLOCK_TYPES:
         block_types[code] = await _insert("block_types", cid, {"name": name, "code": code, "has_floors": hf})
     amenities = {}
     for name, cat, icon, desc in [
@@ -218,14 +285,7 @@ async def seed():
             cid,
             {"name": name, "code": code, "default_amount": amt, "is_taxable": tax, "sort_order": i + 1},
         )
-    for name, code, ref in [
-        ("Cash", "CASH", False),
-        ("Cheque", "CHEQUE", True),
-        ("NEFT / RTGS", "NEFT_RTGS", True),
-        ("UPI", "UPI", True),
-        ("Demand Draft", "DD", True),
-        ("Loan Disbursement", "LOAN_DISBURSEMENT", True),
-    ]:
+    for name, code, ref in PAYMENT_MODES:
         await _insert("payment_modes", cid, {"name": name, "code": code, "requires_reference": ref})
     await _insert(
         "bank_accounts",
@@ -239,14 +299,7 @@ async def seed():
             "is_default": True,
         },
     )
-    for name, code, applies in [
-        ("PAN Card", "PAN", "customer"),
-        ("Aadhaar Card", "AADHAAR", "customer"),
-        ("Passport Photo", "PHOTO", "customer"),
-        ("Booking Form", "BOOKING_FORM", "booking"),
-        ("Agreement to Sale", "AGREEMENT", "booking"),
-        ("RERA Certificate", "RERA_CERT", "project"),
-    ]:
+    for name, code, applies in DOCUMENT_TYPES:
         await _insert("document_types", cid, {"name": name, "code": code, "applies_to": applies})
 
     def room(code, label, l, w):
