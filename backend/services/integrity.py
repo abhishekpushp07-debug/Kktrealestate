@@ -96,7 +96,8 @@ async def _plan_findings(bk: dict, today: date) -> list[dict]:
                     f"'{ins['name']}' raised but trigger not met ({ins['trigger_type']})",
                 )
             )
-        if not ds and satisfied and ins["seq"] not in absorbed:
+        marked = {m["installment_seq"] for m in bk.get("stage_markers") or []}  # 3A: reached, nothing to bill
+        if not ds and satisfied and ins["seq"] not in absorbed and ins["seq"] not in marked:
             findings.append(
                 {
                     "booking_id": bk["id"],
