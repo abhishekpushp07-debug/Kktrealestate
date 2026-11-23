@@ -766,6 +766,15 @@ async def change_booking_plan(
         },
     )
     snap = await build_snapshot(plan)
+    from services import billing_rule as BR
+
+    # 3A: the agreement is a legal fact — a plan change on an agreed p5_first booking keeps it (targets re-run agreed)
+    keep = BR.rule_of(b) == BR.P5_FIRST and BR.is_agreed(b)
+    acceptance = (
+        b["plan_acceptance"] | {"plan_changed_on": clock.day_of(ts)}
+        if keep
+        else {"accepted_on": clock.day_of(ts), "accepted_by_user_id": user["id"], "mode": body.acceptance_mode}
+    )
     rev = {
         "at": ts,
         "by": user["id"],
@@ -780,16 +789,13 @@ async def change_booking_plan(
             "$set": {
                 "payment_plan_id": plan["id"],
                 "payment_plan_snapshot": snap,
-                "plan_acceptance": {
-                    "accepted_on": clock.day_of(ts),
-                    "accepted_by_user_id": user["id"],
-                    "mode": body.acceptance_mode,
-                },
+                "plan_acceptance": acceptance,
                 "raised_percent": 0,
                 "construction_percent": 0,
                 "updated_at": ts,
             },
             "$push": {"plan_revisions": rev},
+            **({"$unset": {"stage_markers": ""}} if b.get("stage_markers") else {}),
             "$inc": {"version": 1},
         },
     )

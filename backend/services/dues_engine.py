@@ -92,6 +92,7 @@ def schedule(booking: dict, block: dict, demands: list[dict]) -> list[dict]:
     snap = booking.get("payment_plan_snapshot") or {}
     ins_list = sorted(snap.get("installments") or [], key=lambda x: x["seq"])
     by_seq = {d.get("installment_seq"): d for d in demands if not d.get("voided")}
+    marked = {m["installment_seq"]: m for m in booking.get("stage_markers") or []}
     rows, cum = [], 0.0
     today = clock.today().isoformat()
     p5f = BR.rule_of(booking) == BR.P5_FIRST
@@ -119,6 +120,8 @@ def schedule(booking: dict, block: dict, demands: list[dict]) -> list[dict]:
                 if paid
                 else ("Overdue" if d["due_date"] < today else "Raised")
             )
+        elif ins["seq"] in marked:  # 3A: reached, nothing to bill now (P5 billed, Account at its cap)
+            paid, status = 0, "Held until agreement"
         else:
             paid, status = 0, "Not yet due"
         rows.append(
@@ -248,13 +251,17 @@ async def _raised_state(booking: dict, existing: list[dict] | None = None) -> tu
         existing = await db.demands.find(
             {"booking_id": booking["id"], "voided": {"$ne": True}}, _RAISED_FIELDS
         ).to_list(None)
+    marks = booking.get("stage_markers") or []  # 3A: p5_first stages reached with nothing to bill (no ₹0 bill)
     raised = {d.get("installment_seq") for d in existing} | {
         s for d in existing for s in d.get("absorbed_installment_seqs") or []
     }
+    raised |= {m["installment_seq"] for m in marks}
     raised_names = {(d.get("installment_name") or d.get("milestone_name") or "").strip().lower() for d in existing}
-    cum = round(sum(d.get("percent") or 0 for d in existing), 2) if existing else 0.0
-    if existing and any(d.get("percent") is None for d in existing):
-        cum = max(d.get("cumulative_percent") or 0 for d in existing)
+    raised_names |= {m["installment_name"].strip().lower() for m in marks}
+    rows = existing + marks
+    cum = round(sum(d.get("percent") or 0 for d in rows), 2) if rows else 0.0
+    if rows and any(d.get("percent") is None for d in rows):
+        cum = max(d.get("cumulative_percent") or 0 for d in rows)
     return raised, raised_names, cum
 
 
@@ -288,6 +295,8 @@ async def _after_raise(
         company = await _due_days(booking["company_id"])
         due = due_on(clock.day_of(posted_at), days_to_pay(company))
         upd = {"raised_percent": cum, "construction_percent": cum, "updated_at": now_iso()}
+        if booking.get("stage_markers"):
+            upd["stage_markers"] = booking["stage_markers"]
         if possession_hit or (_possession_stage(block) or {}).get("status") == "Completed":
             pos = next((d_ for d_ in created if d_.get("trigger_type") == "ON_POSSESSION"), None)
             if raise_other_charges(
@@ -370,6 +379,11 @@ async def raise_demands(
         if not td or td > today:
             continue
         cash_d, acc_d, cum = rule_raise(booking, cum, ins["percent"], billed)
+        if cash_d + acc_d == 0 and BR.rule_of(booking) == BR.P5_FIRST:  # nothing to bill: a marker, never a ₹0 bill
+            mark = {"installment_seq": ins["seq"], "installment_name": ins["name"], "percent": ins["percent"]}
+            booking.setdefault("stage_markers", []).append(mark | {"cumulative_percent": cum, "at": posted_at})
+            raised.add(ins["seq"])
+            continue
         due_days = days_to_pay(company, ins)
         d = {
             "id": new_id(),

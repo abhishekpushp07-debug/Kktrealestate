@@ -23,9 +23,12 @@ def _post(h, path, body):
     return requests.post(f"{API}{path}", json=body, headers={**h, "Idempotency-Key": uuid.uuid4().hex}, timeout=90)
 
 
-def _p5_first_booking(h, p5=2925000):
+def _p5_first_booking(h, p5=2925000, share=None):
     """A v2 booking switched to p5_first, re-planned on 10 / 40 / 20 / 20 (all due today) + 10 (future)."""
     f, _ = _costed(h)
+    if share:  # P5 as this share of flat value + parking
+        t = _get(h, f"/flat-cost/{f['id']}")["totals"]
+        p5 = round((t["flat"] + t["parking"]) * share)
     cust = _get(h, "/customers?page_size=1")["items"][0]
     body = {
         "flat_id": f["id"],
@@ -67,7 +70,14 @@ def test_stage_raises_follow_p5_first_and_hold(admin_headers):
     b = _p5_first_booking(h)
     A, P = b["account_agreed_paise"], b["cash_agreed_paise"]
     bills = [d for d in _plan_bills(b["id"]) if d["trigger_type"] != "MANUAL"]
-    assert [d["cumulative_percent"] for d in bills] == [10, 50, 70, 90]
+    marks = DB.bookings.find_one({"id": b["id"]}).get("stage_markers") or []
+    assert sorted([d["cumulative_percent"] for d in bills] + [m["cumulative_percent"] for m in marks]) == [
+        10,
+        50,
+        70,
+        90,
+    ]
+    assert all(d["total_demand_paise"] > 0 for d in bills)
     bc = ba = 0
     for d in bills:
         dc, da, _ = BR.step(A, P, d["cumulative_percent"], False, bc, ba)
@@ -172,3 +182,88 @@ def test_p5_first_ledger_orders_are_the_bills_raised(admin_headers):
     assert s["cash_order_raised_paise"] == sum(d["cash_demand_paise"] for d in bills)
     assert s["account_order_raised_paise"] == sum(d["account_demand_paise"] for d in bills)
     assert s["total_udhar_paise"] - s["total_jama_paise"] == s["outstanding_paise"] - s["advance_paise"]
+
+
+def _paper(b):
+    return DB.files.find_one({"company_id": b["company_id"], "is_active": {"$ne": False}}, {"_id": 0, "id": 1})["id"]
+
+
+def test_stage_with_nothing_to_bill_is_a_marker_not_a_zero_bill(admin_headers):
+    """P5 ≈ 60 % of the deal: P5 is fully billed by 70 %, Account sits at its cap, so the 90 % stage bills nothing."""
+    h = admin_headers
+    b = _p5_first_booking(h, share=0.6)
+    A, P = b["account_agreed_paise"], b["cash_agreed_paise"]
+    live = _plan_bills(b["id"])
+    assert all(d["total_demand_paise"] > 0 for d in live), [d["total_demand_paise"] for d in live]
+    doc = DB.bookings.find_one({"id": b["id"]})
+    assert [m["installment_seq"] for m in doc["stage_markers"]] == [4] and doc["raised_percent"] == 90
+    assert not DB.demands.find_one({"booking_id": b["id"], "installment_seq": 4})  # no ₹0 bill, no number
+    bc, ba = sum(d["cash_demand_paise"] for d in live), sum(d["account_demand_paise"] for d in live)
+    card = _get(h, f"/bookings/{b['id']}/agreement")
+    assert bc == P and ba == BR.cap(A) and card["held_paise"] == BR.pct_of(A + P, 90) - bc - ba > 0
+    sched = {r["seq"]: r for r in _get(h, f"/bookings/{b['id']}/schedule")["items"]}
+    assert sched[4]["status"] == "Held until agreement" and sched[5]["status"] == "Not yet due"
+    queued = {i for q in DB.letter_queue.find({"booking_id": b["id"]}) for i in q.get("demand_ids") or []}
+    real = {d["id"] for d in DB.demands.find({"booking_id": b["id"], "total_demand_paise": {"$gt": 0}}, {"id": 1})}
+    assert queued <= real  # letters only for real (non-₹0) bills
+    s = DB.bookings.find_one({"id": b["id"]}, {"summary": 1})["summary"]
+    assert s["total_udhar_paise"] - s["total_jama_paise"] == s["outstanding_paise"] - s["advance_paise"]
+    # re-running the raise is idempotent: no second marker, no new bill
+    r = _post(h, f"/bookings/{b['id']}/agreement/ask-p5", {"due_date": date.today().isoformat(), "preview": True})
+    assert r.status_code == 409  # P5 already fully billed: nothing to ask
+    assert len(DB.bookings.find_one({"id": b["id"]})["stage_markers"]) == 1
+    # after the agreement the catch-up bills exactly the held amount; the marker stays a marker
+    r = _post(
+        h,
+        f"/bookings/{b['id']}/agreement",
+        {"signed_on": date.today().isoformat(), "paper_file_ids": [_paper(b)], "override_reason": "3A test"},
+    )
+    assert r.status_code == 200, r.text
+    assert _get(h, f"/bookings/{b['id']}/agreement")["held_paise"] == 0
+
+
+def test_plan_change_revision_keep_the_agreement(admin_headers):
+    """The agreement is a legal fact: a plan change or a price revision on an agreed p5_first booking keeps it, and the
+    re-raised bills follow agreed targets (billed == s × D, nothing held)."""
+    h = admin_headers
+    b = _p5_first_booking(h)
+    body = {"signed_on": date.today().isoformat(), "paper_file_ids": [_paper(b)], "override_reason": "Bank loan"}
+    assert _post(h, f"/bookings/{b['id']}/agreement", body).status_code == 200
+    signed = DB.bookings.find_one({"id": b["id"]})["plan_acceptance"]["marked_at"]
+    code = f"P3B{uuid.uuid4().hex[:5].upper()}"
+    ins = [{"seq": 1, "name": "On booking", "percent": 30, "trigger_type": "ON_BOOKING"}] + [
+        {"seq": 2, "name": "Later", "percent": 70, "trigger_type": "ON_DATE", "trigger_date": "2099-01-01"}
+    ]
+    plan = _post(h, "/master/payment-plans", {"name": f"3A {code}", "code": code, "installments": ins}).json()
+    a = {"payment_plan_id": plan["id"], "project_id": b["project_id"], "block_id": b["block_id"]}
+    assert _post(h, "/payment-plan-assignments", a).status_code in (200, 201)
+    r = _post(h, f"/bookings/{b['id']}/payment-plan", {"payment_plan_id": plan["id"], "reason": "customer asked"})
+    assert r.status_code == 200, r.text
+    doc = DB.bookings.find_one({"id": b["id"]})
+    assert doc["plan_acceptance"]["marked_at"] == signed and doc["agreement"]["status"] == "Signed"
+    card = _get(h, f"/bookings/{b['id']}/agreement")
+    D = b["account_agreed_paise"] + b["cash_agreed_paise"]
+    assert card["status"] == "Signed (override)" and card["held_paise"] == 0
+    assert card["p5_billed_paise"] + card["account_billed_paise"] == BR.pct_of(D, 30)
+    # price revision on the agreed booking: agreement kept, still nothing held
+    rev = {
+        "cash_agreed": b["cash_agreed_paise"] / 100 - 50000,
+        "account_agreed": b["account_agreed_paise"] / 100 + 50000,
+        "reason": "3A revision test",
+    }
+    r = _post(h, f"/bookings/{b['id']}/agreement-revisions", rev)
+    assert r.status_code in (200, 201), r.text
+    card = _get(h, f"/bookings/{b['id']}/agreement")
+    assert card["status"] == "Signed (override)" and card["held_paise"] == 0
+    assert DB.bookings.find_one({"id": b["id"]})["plan_acceptance"]["marked_at"] == signed
+    # flat transfer on the agreed booking (same agreement): agreement kept, nothing held
+    f2, _ = _costed(h)
+    r = _post(
+        h,
+        f"/bookings/{b['id']}/transfer",
+        {"new_flat_id": f2["id"], "reason": "3A transfer test", "price_handling": "keep_agreement"},
+    )
+    assert r.status_code in (200, 201), r.text
+    card = _get(h, f"/bookings/{b['id']}/agreement")
+    assert card["status"] == "Signed (override)" and card["held_paise"] == 0
+    assert DB.bookings.find_one({"id": b["id"]})["plan_acceptance"]["marked_at"] == signed
