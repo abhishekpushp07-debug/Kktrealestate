@@ -5,43 +5,43 @@ PASS cheque register rows == instrument payments                  report=3817 ra
 PASS inventory report by_status == flats                          report={'Available': 664, 'Booked': 1500, 'Bloc raw={'Available': 664, 'Blocked': 2, 'Booked 
 PASS home units/available tiles == flats                          report=(2166, 664) raw=(2166, 664) 
 PASS legacy dashboard inventory == flats                          report={'Available': 664, 'Booked': 1500, 'Bloc raw={'Available': 664, 'Blocked': 2, 'Booked 
-PASS outstanding total == Σ booking summary dues                  report=102045811700 raw=102045811700 
+PASS outstanding total == Σ booking summary dues                  report=102047032100 raw=102047032100 
 PASS home overdue tile == Σ bookings overdue (definitions.ageing_bands) report=100548885000 raw=100548885000 
 PASS report overdue == Σ bookings overdue                         report=100548885000 raw=100548885000 
 PASS dashboard overdue == report overdue                          report=100548885000 raw=100548885000 
 PASS Outstanding by customer: one row per customer id             report=1500 raw=1500 
-PASS Outstanding by customer Σ net balance == by booking Σ net balance report=-23988003300 raw=-23988003300 
-PASS Outstanding & Ageing band Not due == Σ bookings band Not due (definitions.ageing_bands) report=1496926700 raw=1496926700 
+PASS Outstanding by customer Σ net balance == by booking Σ net balance report=-23783382900 raw=-23783382900 
+PASS Outstanding & Ageing band Not due == Σ bookings band Not due (definitions.ageing_bands) report=1498147100 raw=1498147100 
 PASS Outstanding & Ageing band 0-30 == Σ bookings band 0-30 (definitions.ageing_bands) report=3096154300 raw=3096154300 
 PASS Outstanding & Ageing band 31-60 == Σ bookings band 31-60 (definitions.ageing_bands) report=2880500900 raw=2880500900 
 PASS Outstanding & Ageing band 61-90 == Σ bookings band 61-90 (definitions.ageing_bands) report=3592914100 raw=3592914100 
 PASS Outstanding & Ageing band 90+ == Σ bookings band 90+ (definitions.ageing_bands) report=90979315700 raw=90979315700 
 PASS booking card overdue days == definitions.overdue_days (every live booking) report=1500 raw=1500 
-PASS other-charge parts with bill_day <= due_on                   report=3261 raw=3261 
-PASS GST-with-stage part bill_day == the day of the instalment bill it was billed with report=2729 raw=2729 
-PASS other-charge part due_on == its bill's due, else bill_day + days-to-pay report=3261 raw=3261 
-PASS ageing bands sum == report total outstanding                 report=102045811700 raw=102045811700 
-PASS report bands == Σ booking bands                              report={'Not due': 1496926700, '0-30': 30961543 raw={'Not due': 1496926700, '0-30': 30961543 
-PASS home outstanding tile == Σ booking dues                      report=102045811700 raw=102045811700 
-PASS home outstanding tile == outstanding report due              report=102045811700 raw=102045811700 
-PASS ONE NUMBER: Home outstanding == Outstanding report total     report=102045811700 raw=102045811700 
-PASS ONE NUMBER: Outstanding report total == Σ booking.summary.outstanding_paise report=102045811700 raw=102045811700 
-PASS Home advance held == Σ booking.summary.advance_paise         report=126033815000 raw=126033815000 
+PASS other-charge parts with bill_day <= due_on                   report=3262 raw=3262 
+PASS GST-with-stage part bill_day == the day of the instalment bill it was billed with report=2730 raw=2730 
+PASS other-charge part due_on == its bill's due, else bill_day + days-to-pay report=3262 raw=3262 
+PASS ageing bands sum == report total outstanding                 report=102047032100 raw=102047032100 
+PASS report bands == Σ booking bands                              report={'Not due': 1498147100, '0-30': 30961543 raw={'Not due': 1498147100, '0-30': 30961543 
+PASS home outstanding tile == Σ booking dues                      report=102047032100 raw=102047032100 
+PASS home outstanding tile == outstanding report due              report=102047032100 raw=102047032100 
+PASS ONE NUMBER: Home outstanding == Outstanding report total     report=102047032100 raw=102047032100 
+PASS ONE NUMBER: Outstanding report total == Σ booking.summary.outstanding_paise report=102047032100 raw=102047032100 
+PASS Home advance held == Σ booking.summary.advance_paise         report=125830415000 raw=125830415000 
 PASS refunds API Paid total == Σ paid refunds                     report=0 raw=0 
 PASS cancellations report refund paid == Σ paid refunds           report=0 raw=0 
 PASS ledger REFUND contra rows == Σ paid refunds (all buckets)    report=0 raw=0 
 PASS bounce charges on bookings == bounce-charge audit rows       report=532 raw=532 
 PASS transferred bookings' flats point back to booking            report=0 raw=0 
 PASS cancelled bookings carry no open demands                     report=0 raw=0 
-PASS demand-vs-collection (default: live bookings) + Cancelled bookings line == Σ non-void demands report=441290278000 raw=441290278000 
+PASS demand-vs-collection (default: live bookings) + Cancelled bookings line == Σ non-void demands report=441493678000 raw=441493678000 
 PASS legacy dashboard collections.month == Σ cleared this month   report=87226200000 raw=87226200000 month=2026-11
 PASS cancellations rows == Cancelled bookings                     report=0 raw=0 
 PASS sales-leads total == leads                                   report=3079 raw=3079 
 PASS Σ cleared cash receipts == booking.summary.cash_paid (all active) report=0 raw=0 count of bookings that differ
 PASS Σ Udhar − Σ Jama == outstanding − advance (every booking)    report=0 raw=0 two-sided ledger law
 PASS manual bills counted in Outstanding (order = plan % + Σ manual) report=0 raw=0 0 with manual bills
-PASS Σ customer-card Due == Σ live booking outstanding            report=102045811700 raw=102045811700 
-PASS Σ customer-card Advance == Σ live booking advance            report=126033815000 raw=126033815000 
+PASS Σ customer-card Due == Σ live booking outstanding            report=102047032100 raw=102047032100 
+PASS Σ customer-card Advance == Σ live booking advance            report=125830415000 raw=125830415000 
 PASS Σ customer-card Overdue == ageing report overdue (definitions.ageing_for_bookings, incl. other charges) report=100548885000 raw=100548885000 
 PASS customer segments partition All (overdue + on track + all clear + advance-only + no booking) report=1975 raw=1975 
 PASS Advance chip == customers holding an advance (raw bookings)  report=897 raw=897 
@@ -54,7 +54,7 @@ PASS V03 banner 'booked or sold' == tower chart == raw flats      report=(274, 2
 PASS V06 banner 'booked or sold' == tower chart == raw flats      report=(263, 263) raw=(263, 263) 
 PASS SGH banner 'booked or sold' == tower chart == raw flats      report=(200, 200) raw=(200, 200) 
 PASS Σ project-card Collected == Σ live booking Jama − waived     report=472147400000 raw=472147400000 
-PASS Σ project-card Outstanding == Σ live booking outstanding     report=102045811700 raw=102045811700 
+PASS Σ project-card Outstanding == Σ live booking outstanding     report=102047032100 raw=102047032100 
 PASS booking-card Due == booking outstanding, one plan segment per instalment report=0 raw=0 200 active bookings
 PASS plan-timeline row states == booking-card plan segments       report=0 raw=0 25 bookings
 PASS /bookings segment counts sum == list total                   report=1500 raw=1500 
@@ -64,30 +64,30 @@ PASS Home month total == Cash + Account + Other                   report=8722620
 PASS trends current month split == Σ allocation parts             report={'Cash': 4064800000, 'Account': 83161400 raw={'Cash': 4064800000, 'Account': 83161400 
 PASS collections-v2 (this month, by bucket) == Σ allocation parts report={'Cash': 4064800000, 'Account': 83161400 raw={'Cash': 4064800000, 'Account': 83161400 
 PASS collections FY cash/account/other == Σ allocation parts      report={'Cash': 117326400000, 'Account': 354629 raw={'Cash': 117326400000, 'Account': 354629 
-PASS carried: opening + billed in period − received − waived in period == closing report=-23988003300 raw=-23988003300 
+PASS carried: opening + billed in period − received − waived in period == closing report=-23783382900 raw=-23783382900 
 PASS bridge: received by payment date == Collections net received (receipt basis) report=252616100000 raw=252616100000 
 PASS bridge: by payment date − not live − dated in, cleared after + dated before, cleared in + refunds == carried received report=286885900000 raw=286885900000 
 PASS bridge from 2025-04-01: by clearance == carried received     report=471955500000 raw=471955500000 
 PASS bridge from 2026-11-07: by clearance == carried received     report=83439600000 raw=83439600000 
-PASS carried: closing == Outstanding report net balance (today)   report=-23988003300 raw=-23988003300 
-PASS formula: Bills vs Collection cash + account billed == total billed report=441290278000 raw=441290278000 
-PASS bridge: Bills vs Collection (live) + other charges billed == Outstanding bill raised report=448159396700 raw=448159396700 
-PASS formula: Advances cash + account + other charges == total advance report=126033815000 raw=126033815000 
+PASS carried: closing == Outstanding report net balance (today)   report=-23783382900 raw=-23783382900 
+PASS formula: Bills vs Collection cash + account billed == total billed report=441493678000 raw=441493678000 
+PASS bridge: Bills vs Collection (live) + other charges billed == Outstanding bill raised report=448364017100 raw=448364017100 
+PASS formula: Advances cash + account + other charges == total advance report=125830415000 raw=125830415000 
 PASS credit notes: every amount and GST credit in whole rupees    report=[] raw=[] 
-PASS formula: Advances total == Outstanding report advance held   report=126033815000 raw=126033815000 
+PASS formula: Advances total == Outstanding report advance held   report=125830415000 raw=125830415000 
 PASS formula: Cheques cleared + bounced + pending == register amount report=120220900000 raw=120220900000 
 PASS formula: Bank-wise sum of banks == total                     report=224196000000 raw=224196000000 
 PASS formula: Bank-wise cleared + reversed == received            report=224196000000 raw=224196000000 
 PASS identity: Bank-wise + Cash == Collections (this FY)          report=286885900000 raw=286885900000 
-PASS Home due ageing == Outstanding report ageing (per band)      report={'Not due': 1496926700, '0-30': 30961543 raw={'Not due': 1496926700, '0-30': 30961543 
-PASS Home due ageing total == report Outstanding                  report=102045811700 raw=102045811700 
+PASS Home due ageing == Outstanding report ageing (per band)      report={'Not due': 1498147100, '0-30': 30961543 raw={'Not due': 1498147100, '0-30': 30961543 
+PASS Home due ageing total == report Outstanding                  report=102047032100 raw=102047032100 
 PASS Home ageing (today) loads                                    report=True raw=True 
-PASS Home ageing (today) /reports/outstanding-v2 ageing[bucket=Not due].amount_paise report=1496926700 raw=1496926700 {}
+PASS Home ageing (today) /reports/outstanding-v2 ageing[bucket=Not due].amount_paise report=1498147100 raw=1498147100 {}
 PASS Home ageing (today) /reports/outstanding-v2 ageing[bucket=0-30].amount_paise report=3096154300 raw=3096154300 {}
 PASS Home ageing (today) /reports/outstanding-v2 ageing[bucket=31-60].amount_paise report=2880500900 raw=2880500900 {}
 PASS Home ageing (today) /reports/outstanding-v2 ageing[bucket=61-90].amount_paise report=3592914100 raw=3592914100 {}
 PASS Home ageing (today) /reports/outstanding-v2 ageing[bucket=90+].amount_paise report=90979315700 raw=90979315700 {}
-PASS Home ageing (today) /reports/outstanding-v2 totals.outstanding_paise report=102045811700 raw=102045811700 {}
+PASS Home ageing (today) /reports/outstanding-v2 totals.outstanding_paise report=102047032100 raw=102047032100 {}
 PASS Home money_today (today) loads                               report=True raw=True 
 PASS Home money_today (today) /reports/collections-v2 totals.cash_paise report=0 raw=0 {'from_date': '2026-11-23', 'to_date': '2026-11-23'}
 PASS Home money_today (today) /reports/collections-v2 totals.account_paise report=0 raw=0 {'from_date': '2026-11-23', 'to_date': '2026-11-23'}
@@ -301,12 +301,12 @@ PASS Home attention (today) /flats total                          report=0 raw=0
 PASS Home attention (today) /payments/summary Bounced.count       report=258 raw=258 {'status': 'Bounced', 'unreplaced': True}
 PASS Home attention (today) /demands/register totals.count        report=406 raw=406 {'stale_days': 30}
 PASS Home ageing (month) loads                                    report=True raw=True 
-PASS Home ageing (month) /reports/outstanding-v2 ageing[bucket=Not due].amount_paise report=1496926700 raw=1496926700 {}
+PASS Home ageing (month) /reports/outstanding-v2 ageing[bucket=Not due].amount_paise report=1498147100 raw=1498147100 {}
 PASS Home ageing (month) /reports/outstanding-v2 ageing[bucket=0-30].amount_paise report=3096154300 raw=3096154300 {}
 PASS Home ageing (month) /reports/outstanding-v2 ageing[bucket=31-60].amount_paise report=2880500900 raw=2880500900 {}
 PASS Home ageing (month) /reports/outstanding-v2 ageing[bucket=61-90].amount_paise report=3592914100 raw=3592914100 {}
 PASS Home ageing (month) /reports/outstanding-v2 ageing[bucket=90+].amount_paise report=90979315700 raw=90979315700 {}
-PASS Home ageing (month) /reports/outstanding-v2 totals.outstanding_paise report=102045811700 raw=102045811700 {}
+PASS Home ageing (month) /reports/outstanding-v2 totals.outstanding_paise report=102047032100 raw=102047032100 {}
 PASS Home money_today (month) loads                               report=True raw=True 
 PASS Home money_today (month) /reports/collections-v2 totals.cash_paise report=0 raw=0 {'from_date': '2026-11-23', 'to_date': '2026-11-23'}
 PASS Home money_today (month) /reports/collections-v2 totals.account_paise report=0 raw=0 {'from_date': '2026-11-23', 'to_date': '2026-11-23'}
@@ -520,12 +520,12 @@ PASS Home attention (month) /flats total                          report=0 raw=0
 PASS Home attention (month) /payments/summary Bounced.count       report=258 raw=258 {'status': 'Bounced', 'unreplaced': True}
 PASS Home attention (month) /demands/register totals.count        report=406 raw=406 {'stale_days': 30}
 PASS Home ageing (fy) loads                                       report=True raw=True 
-PASS Home ageing (fy) /reports/outstanding-v2 ageing[bucket=Not due].amount_paise report=1496926700 raw=1496926700 {}
+PASS Home ageing (fy) /reports/outstanding-v2 ageing[bucket=Not due].amount_paise report=1498147100 raw=1498147100 {}
 PASS Home ageing (fy) /reports/outstanding-v2 ageing[bucket=0-30].amount_paise report=3096154300 raw=3096154300 {}
 PASS Home ageing (fy) /reports/outstanding-v2 ageing[bucket=31-60].amount_paise report=2880500900 raw=2880500900 {}
 PASS Home ageing (fy) /reports/outstanding-v2 ageing[bucket=61-90].amount_paise report=3592914100 raw=3592914100 {}
 PASS Home ageing (fy) /reports/outstanding-v2 ageing[bucket=90+].amount_paise report=90979315700 raw=90979315700 {}
-PASS Home ageing (fy) /reports/outstanding-v2 totals.outstanding_paise report=102045811700 raw=102045811700 {}
+PASS Home ageing (fy) /reports/outstanding-v2 totals.outstanding_paise report=102047032100 raw=102047032100 {}
 PASS Home money_today (fy) loads                                  report=True raw=True 
 PASS Home money_today (fy) /reports/collections-v2 totals.cash_paise report=0 raw=0 {'from_date': '2026-11-23', 'to_date': '2026-11-23'}
 PASS Home money_today (fy) /reports/collections-v2 totals.account_paise report=0 raw=0 {'from_date': '2026-11-23', 'to_date': '2026-11-23'}
@@ -533,7 +533,7 @@ PASS Home money_today (fy) /reports/collections-v2 totals.other_paise report=0 r
 PASS Home money_today (fy) /reports/collections-v2 totals.total_paise report=0 raw=0 {'from_date': '2026-11-23', 'to_date': '2026-11-23'}
 PASS Home money_today (fy) /payments/summary Pending.amount_paise report=29803800000 raw=29803800000 {'status': 'Pending'}
 PASS Home due_vs_received (fy) loads                              report=True raw=True 
-PASS Home due_vs_received (fy) /demands/register totals.total_paise report=129936935000 raw=129936935000 {'basis': 'due', 'date_from': '2026-04-01', 'date_to': '2027
+PASS Home due_vs_received (fy) /demands/register totals.total_paise report=130140335000 raw=130140335000 {'basis': 'due', 'date_from': '2026-04-01', 'date_to': '2027
 PASS Home due_vs_received (fy) /reports/collections-v2 totals.total_paise report=286885900000 raw=286885900000 {'from_date': '2026-04-01', 'to_date': '2027-03-31'}
 PASS Home call_today (fy) loads                                   report=True raw=True 
 PASS Home call_today (fy) /leads total                            report=6 raw=6 {'due_today': True}
@@ -738,7 +738,7 @@ PASS Home attention (fy) loads                                    report=True ra
 PASS Home attention (fy) /flats total                             report=0 raw=0 {'hold_expiring': True}
 PASS Home attention (fy) /payments/summary Bounced.count          report=258 raw=258 {'status': 'Bounced', 'unreplaced': True}
 PASS Home attention (fy) /demands/register totals.count           report=406 raw=406 {'stale_days': 30}
-PASS Home Overdue by age total == report Outstanding (ONE number) report=102045811700 raw=102045811700 
+PASS Home Overdue by age total == report Outstanding (ONE number) report=102047032100 raw=102047032100 
 PASS Home Money today == Σ today's allocation parts               report=0 raw=0 
 PASS report [collections-v2] net Jama (receipt basis, all time) == Σ cleared receipts report= raw= tools/tieout_reports.py
 PASS report [collections-v2] net Jama == Σ ledger Jama rows (receipts + reversals) report= raw= tools/tieout_reports.py
@@ -828,7 +828,7 @@ PASS report [data-quality] payment plans not summing 100 == 0     report= raw= t
 PASS report [data-quality] integrity report ok                    report= raw= tools/tieout_reports.py
 PASS report [customer-status] Σ Account dues + Σ Cash dues == instalment outstanding report= raw= tools/tieout_reports.py
 PASS report [customer-status] rows == live bookings               report= raw= tools/tieout_reports.py
-FAIL report [customer-status] Σ bills raised == Σ Cash + Account order raised report= raw= tools/tieout_reports.py
+PASS report [customer-status] Σ bills raised == Σ Cash + Account order raised report= raw= tools/tieout_reports.py
 PASS report [customer-status] formula: raised − received − waived + advance == dues report= raw= tools/tieout_reports.py
 PASS report [customer-status] final status kind == customer card, every booking report= raw= tools/tieout_reports.py
 PASS report [customer-status] overdue days == customer card, every booking report= raw= tools/tieout_reports.py
@@ -838,11 +838,11 @@ PASS report [customer-status] as of 2026-03-31 instalment net + other-charge net
 PASS report [customer-status] Σ project subtotals == total dues   report= raw= tools/tieout_reports.py
 PASS report [customer-status] Σ tower subtotals == project subtotal report= raw= tools/tieout_reports.py
 PASS report [customer-ageing] Σ bands == Σ total due              report= raw= tools/tieout_reports.py
-FAIL report [customer-ageing] Σ total due == Σ outstanding (definitions) of live bookings report= raw= tools/tieout_reports.py
+PASS report [customer-ageing] Σ total due == Σ outstanding (definitions) of live bookings report= raw= tools/tieout_reports.py
 PASS report [customer-ageing] rows == live bookings with dues     report= raw= tools/tieout_reports.py
 PASS report [customer-ageing] Σ total due == Outstanding & ageing report total report= raw= tools/tieout_reports.py
 PASS report [customer-status] formula bridge: total due == Overdue & ageing total due report= raw= tools/tieout_reports.py
-FAIL report [advance-holders] Σ advance == Σ booking advance (definitions) report= raw= tools/tieout_reports.py
+PASS report [advance-holders] Σ advance == Σ booking advance (definitions) report= raw= tools/tieout_reports.py
 PASS report [call-list] Σ due == ageing Σ total due               report= raw= tools/tieout_reports.py
 PASS report [call-list] Σ overdue == ageing Σ overdue             report= raw= tools/tieout_reports.py
 PASS report [call-list] sorted oldest first                       report= raw= tools/tieout_reports.py
@@ -959,7 +959,7 @@ PASS report [collections] cheques in hand line == Bank-wise cheques in hand repo
 PASS report [bills-vs-collection] default bill raised == Customer status bills raised report= raw= tools/tieout_reports.py
 PASS report [bills-vs-collection] default view has no cancelled bookings report= raw= tools/tieout_reports.py
 PASS report [customer-status] Customer status bridge line == Bills vs Collection report= raw= tools/tieout_reports.py
-FAIL Phase I report tie-outs all PASS                             report=True raw=False 219 report ties
+PASS Phase I report tie-outs all PASS                             report=True raw=True 219 report ties
 PASS R0 receipt series gap-free (series with a gap)               report=0 raw=0 
 PASS R0 receipt series duplicates                                 report=0 raw=0 
 PASS R0 Σ taxable + CGST + SGST (+ advance) = amount, every invoice report=0 raw=0 
@@ -977,5 +977,5 @@ PASS 3A law: Account billed before agreement ≤ 10 % cap           report=0 raw
 PASS 3A law: P5 billed + Account billed + held = s × D            report=0 raw=0 0 with 'Ask for full P5' skipped
 PASS 3A law: both shares reach 100 % at the last stage            report=0 raw=0 agreed bookings at 100 %
 PASS 3A law: no agreement Signed with P5 left unless override     report=0 raw=0 
-4 failed
-EXIT 1
+0 failed
+EXIT 0

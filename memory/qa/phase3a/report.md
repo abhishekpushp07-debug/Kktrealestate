@@ -72,3 +72,26 @@ Base: `rc-2026-11-23`. Commits are small pockets, each with targeted tests. Only
   - Afterwards: story check 0 problems, doc-series `broken: []`, preview tie-out 0 failed.
 - The 3 first-run backdated demo bookings (BK-2627-3282, 3283, 3287) were removed with `purge_tester --bookings` (audited, 11 skips) and re-seeded as BK-2627-3288, 3289, 3290.
 - Ye is untouched. `test_credentials.md` is unchanged (no credential changes).
+
+## Round 2 (root decisions 23 Nov)
+1. **No ₹0 bills** (`028e795`).
+   - A p5_first stage with nothing to bill (P5 fully billed, Account at its cap) is now an internal `stage_markers` entry on the booking, never a demand, number, letter or notification.
+   - `raised_percent` and "held" are measured against it.
+   - The schedule shows that stage as "Held until agreement". Reproportion counts it, and integrity treats it as raised (`9fbabaf`).
+   - Proportional bookings never write markers.
+   - Test: `test_stage_with_nothing_to_bill_is_a_marker_not_a_zero_bill`. It checks: no bill for seq 4; held = s × D − billed; letters only for real bills; two-sided ledger law; catch-up after agreement.
+   - Demo BK-2627-3289, which carried a ₹0 bill, was removed with the audited `purge_tester --bookings` (skips registered) and re-seeded as **BK-2627-3293**.
+2. **The agreement is a legal fact** (`028e795`).
+   - A plan change on an agreed p5_first booking keeps `plan_acceptance` (adds `plan_changed_on`) and the agreement status. Bills re-raise with agreed targets (billed = s × D, held 0).
+   - Price revision and flat transfer never touched the agreement; this is now proven in `test_plan_change_revision_keep_the_agreement` (plan change → revision → transfer, agreement kept, held 0).
+3. **Volume tie-out: 4 report failures. Root cause: the harness, not the reports and not wrong seed data.**
+   - The copy server's leader jobs start 60 s after boot (`KKT_JOB_SETTLE_S`). The volume seed is dated 21 Nov and has a DAYS_AFTER_BOOKING instalment that fell due on 23 Nov.
+   - The scheduler raised DM-2627-1543 in the middle of the tie-out. Report reads and raw reads straddled that write, and the copy also tried to send reminder emails.
+   - On a settled server every one of the 4 ties exactly (report = Σ rows = Σ raw).
+   - Fix (`9fbabaf`, `tools/run_tieout_copy.sh`): run the nightly dues job once before serving, and keep leader jobs off during the tie-out.
+   - Volume is now 0 failed. No report code changed.
+4. **Re-check after Round 2.**
+   - Q-88 medium: IDENTICAL.
+   - Q-88 preview: IDENTICAL except BK-2627-3293 (p5_first, excluded by design). On the stage write, rc raises a ₹0 bill for its seq 4 and the new code writes a stage marker; that is decision 1.
+   - Tie-outs: preview, medium and volume each 0 failed.
+   - `yarn build` passes; the served bundle `main.f638f9d2.js` matches the build.
