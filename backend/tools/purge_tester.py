@@ -51,6 +51,25 @@ async def skip(number, series, admin, cid) -> int:
     return 1
 
 
+async def masters(dry: bool, admin, cid) -> dict:
+    """3P: tester-named master records — payment plans (+ their tower attachments) and flat types, never in use by a booking."""
+    plans = [p async for p in db.payment_plans.find({"name": NAME, "company_id": cid}, {"_id": 0, "id": 1, "name": 1})
+             if not await db.bookings.find_one({"payment_plan_id": p["id"]})]  # fmt: skip
+    fts = await db.flat_types.find({"name": NAME}, {"_id": 0, "id": 1, "name": 1}).to_list(None)
+    fts = [f for f in fts if not await db.flats.find_one({"flat_type_id": f["id"]})]
+    out = {"payment_plans": [p["name"] for p in plans], "flat_types": [f["name"] for f in fts]}
+    if dry or not (plans or fts):
+        return out
+    pids = [p["id"] for p in plans]
+    out["assignments_removed"] = (
+        await db.payment_plan_assignments.delete_many({"payment_plan_id": {"$in": pids}})
+    ).deleted_count
+    await db.payment_plans.delete_many({"id": {"$in": pids}})
+    await db.flat_types.delete_many({"id": {"$in": [f["id"] for f in fts]}})
+    await write_audit(admin, "admin.tester_masters_purged", "company", cid, before=out, company_id=cid)
+    return out
+
+
 async def main(dry: bool, numbers: list[str] | None = None) -> dict:
     admin = await db.users.find_one({"email": "admin@kkt.in"}, {"_id": 0})
     cid = admin["company_id"]
@@ -76,8 +95,12 @@ async def main(dry: bool, numbers: list[str] | None = None) -> dict:
             "receipts": [p["receipt_number"] for p in pays], "documents": [d["number"] for d in docs], "bills": bills,
             "views": 0 if numbers else await db.report_views.count_documents({"name": VIEWS}),
             "flats": sorted(before_flats), "leads": len(leads)}  # fmt: skip
+    if not numbers:
+        plan["masters"] = await masters(True, admin, cid)
     if dry:
         return plan
+    if not numbers:
+        plan["masters"] = await masters(False, admin, cid)
     before = await snapshot(admin)
     q = {"$or": [{"customer_id": {"$in": cids}}, {"booking_id": {"$in": bids}}, {"payment_id": {"$in": pids}}]}
     if leads:
