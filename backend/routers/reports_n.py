@@ -1,6 +1,6 @@
 """Phase N reports hub screens: Inventory by Category/Status/Display, Landowner Share, Hold Register, Masked Inventory. Every row ties out to flats."""
 
-from datetime import datetime, timedelta
+from datetime import datetime
 
 from fastapi import APIRouter, Depends, Request
 
@@ -243,7 +243,6 @@ async def hold_register(
         raise ApiError(400, "group_by must be active | expiring | expired", "UNKNOWN_PARAM")
     rows, bl = await _flats(user, project_id, block_id)
     now = clock.now()
-    soon = (now + timedelta(hours=48)).isoformat()
     reasons = {r["id"]: r["name"] for r in await db.hold_reasons.find({}, {"_id": 0, "id": 1, "name": 1}).to_list(None)}
     held = [r for r in rows if r["status"] == "Hold"]
     uids = {(r.get("hold") or {}).get("for_user_id") for r in held} - {None}
@@ -267,7 +266,7 @@ async def hold_register(
             {
                 "group": r["flat_number"],
                 "tower": bl.get(r["block_id"], {}).get("name"),
-                "state": "legacy (no expiry)" if not exp else "expiring" if exp <= soon else "active",
+                "state": "legacy (no expiry)" if not exp else "expiring" if left_h < 48 else "active",  # hours, not mixed-offset ISO strings
                 "expires_at": exp,
                 "hours_left": left_h,
                 "reason": reasons.get(h.get("reason_id")) or "—",
