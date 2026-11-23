@@ -108,7 +108,7 @@ export function AgreementCard({ b, onChanged, label }) {
             testId="agreement-account-received"
           />
           <Fact
-            label="Held until agreement"
+            label="Held now (stages reached)"
             value={r(c.held_paise)}
             testId="agreement-held"
             strong

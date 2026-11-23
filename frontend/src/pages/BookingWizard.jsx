@@ -295,14 +295,15 @@ export default function BookingWizard() {
     (is3j ? price3jOk : sumOk && !discMissing) && (!plans?.length || !!planId),
     true,
   ][step];
+  const p5Missing = priceRes.err?.code === "P5_MISSING";
   const why3j =
-    priceRes.err?.message ||
-    (!priceRes.res
+    (p5Missing ? null : priceRes.err?.message) ||
+    (!priceRes.res || p5Missing
       ? "Enter the P5 mode / Account split"
       : disc3j > 0 && discReason.trim().length < 2
         ? "Pick the discount reason"
         : "Pick the payment plan");
-  const splitPending = is3j && !r3 && !!flat; // 3D1: calm text instead of — / ₹0 until the split is filled
+  const splitPending = is3j && !!flat && (!r3 || p5Missing); // 3D1: calm text instead of — / ₹0 until the split is filled
   const nextWhy = canNext
     ? null
     : step === 0
@@ -1133,7 +1134,7 @@ export default function BookingWizard() {
                       : null
                 }
                 sub={
-                  flat && shown.total && flatCost?.ready !== false
+                  !splitPending && flat && shown.total && flatCost?.ready !== false
                     ? `P5 mode ${inr(shown.cash)} · Account ${inr(shown.account)}`
                     : null
                 }

@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import api, { errMsg } from "@/lib/api";
 import { useFetch } from "@/hooks/useList";
 import { cn } from "@/lib/utils";
-import { fmtDate, initials, inr } from "@/lib/format";
+import { fmtDate, initials, inr, shareLabel } from "@/lib/format";
 import { Card, Field, IconTile, Money, Num, Skeleton } from "@/components/v2";
 import { Select } from "@/components/v2/Select";
 import {
@@ -469,7 +469,7 @@ export function ThreeLedgers({ customerId, bookingId, testId = "ledgers" }) {
                       {ja ? <Num s={inr(ja / 100)} /> : ""}
                     </td>
                     <td className="whitespace-nowrap px-4 py-2 text-xs text-txt-secondary">
-                      {r.mode && r.mode !== "Due" ? r.mode : ""}
+                      {r.mode && r.mode !== "Due" ? shareLabel(r.mode) : ""}
                       {r.instrument ? ` · ${r.instrument}` : ""}
                     </td>
                     <td

@@ -261,8 +261,9 @@ export function CostEditor({ flat, chargeTypes, canEdit, onSaved, stacked = fals
       <div className="space-y-4">
         <p className="text-sm text-txt-secondary" data-testid="fc-flat-head">
           {flat.block_name} · floor {flat.floor} ·{" "}
-          <b className="text-ink-950">{flat.flat_number}</b> · {flat.flat_type_code || "—"} ·
-          saleable <b className="text-ink-950">{area ? `${num(area)} sq ft` : "not set"}</b>
+          <b className="text-ink-950">{flat.flat_number}</b> ·{" "}
+          {flat.flat_type_name || flat.flat_type_code || "—"} · saleable{" "}
+          <b className="text-ink-950">{area ? `${num(area)} sq ft` : "not set"}</b>
         </p>
         {flat.locked && (
           <p className="notice text-sm" data-testid="fc-locked">
