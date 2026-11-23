@@ -17,7 +17,8 @@ onSessionReset(() => {
 });
 export async function loadCatalogues(force = false) {
   if (mem && !force) return mem;
-  if (inflight && !force) return inflight; // dedupe: many fields mount at once on a form
+  if (inflight) return inflight; // dedupe: many fields mount at once on a form (a revalidate too)
+  if (force) memAt = Date.now(); // one revalidate per window, even when it fails
   inflight = _loadCatalogues(force).finally(() => {
     inflight = null;
   });
