@@ -205,6 +205,8 @@ class Story:
         if not sgh or sgh.get("cover_image_url"):
             return
         path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "elite_tower.jpg")
+        if not os.path.isfile(path):  # demo cover photo is optional (a deploy may drop binaries)
+            return
         with open(path, "rb") as fh:
             r = await self.api.c.post(
                 f"/api/projects/{sgh['id']}/photos", files={"file": ("elite_tower.jpg", fh.read(), "image/jpeg")}

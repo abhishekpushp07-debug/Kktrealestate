@@ -19,8 +19,13 @@ LAST: dict = {"evaluated_at": None, "firing": []}
 
 def load_rules() -> list[dict]:
     """Rules are validated against the whitelist grammar at load; a bad rule fails loudly here, never at evaluation."""
-    with open(RULES_PATH) as f:
-        rules = yaml.safe_load(f)["rules"]
+    if os.path.isfile(RULES_PATH):
+        with open(RULES_PATH) as f:
+            rules = yaml.safe_load(f)["rules"]
+    else:  # the yaml did not ship: the embedded copy (same rules)
+        from services.alerts_default import RULES_YAML
+
+        rules = yaml.safe_load(RULES_YAML)["rules"]
     for r in rules:
         compile_rule(r["condition"])
     return rules

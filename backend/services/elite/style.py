@@ -3,16 +3,16 @@ Tokens (palette, type scale, grid), embedded subset TTF fonts (serif headings, t
 faceted-diamond emblem, hairline gold rules, a vector QR, tables and deterministic canvases (same data → same bytes)."""
 
 import io
-import os
 
 import qrcode
 from reportlab.lib.colors import HexColor
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.pdfgen.canvas import Canvas
 
-FONT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "docs", "fonts")
+from services import fonts as _fonts
+
+FONT_DIR = _fonts.font_dir()  # backend/assets/fonts (ship-safe: embedded subsets when absent)
 PALETTE = {
     "ivory": HexColor("#FBF7EE"),
     "navy": HexColor("#14213D"),
@@ -37,9 +37,9 @@ MARGIN = 34
 
 
 def register_fonts():
-    for name, f in _FILES.items():
-        if name not in pdfmetrics.getRegisteredFontNames():
-            pdfmetrics.registerFont(TTFont(name, os.path.join(FONT_DIR, f)))  # reportlab embeds only the used glyphs
+    """Lazy (first PDF build) and fault-tolerant: a missing TTF falls back to its embedded subset."""
+    for name, f in {**_FILES, "EliteSym": "DejaVuSans.ttf"}.items():  # EliteSym: ✓ ◆ (Noto has no dingbats)
+        _fonts.register(name, f)  # reportlab embeds only the used glyphs
 
 
 class Page:

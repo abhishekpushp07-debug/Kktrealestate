@@ -35,15 +35,6 @@ from services import clock
 from services.elite.style import FONTS, PALETTE, register_fonts
 from services.pdf import fmt_date
 
-register_fonts()
-import os as _os
-
-from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
-
-pdfmetrics.registerFont(
-    TTFont("EliteSym", _os.path.join(_os.path.dirname(__file__), "..", "docs", "fonts", "DejaVuSans.ttf"))
-)
 SYM = "EliteSym"  # ✓ ◆ (Noto has no dingbats)
 TICK = f"<font name='{SYM}'>✓</font>"
 SANS, SANS_B, SERIF_B = FONTS["sans"], FONTS["sans_b"], FONTS["serif_b"]
@@ -485,6 +476,7 @@ def _bars_l(cats, series, names, w=523, h=190):
 
 
 def story(b: dict, keys: list[str], progress=None) -> list:
+    register_fonts()
     S, st = b["sections"], [NextPageTemplate("portrait"), PageBreak()]
     names = dict(E.SECTIONS)
     if "contents" in keys:
@@ -684,6 +676,7 @@ def _fig(v):
 
 def pdf(b: dict, keys: list[str], meta: dict, progress=None) -> bytes:
     """Two passes: the first counts pages (and fills the contents), the second prints 'page x of y'."""
+    register_fonts()  # lazy + ship-safe (never at import)
     for _ in range(2):
         buf = io.BytesIO()
         doc = Book(buf, meta)

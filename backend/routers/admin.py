@@ -906,8 +906,12 @@ async def docs_pdf(user: dict = Depends(require("admin.documentation.view"))):
 
 @router.get("/docs/technical.md")
 async def docs_md(user: dict = Depends(require("admin.documentation.view"))):
+    import os
+
     from fastapi.responses import FileResponse
 
+    if not os.path.exists(f"{DOCS_DIR}/KKT_Technical_Documentation.md"):
+        raise ApiError(404, "Documentation not generated yet", "NOT_FOUND")
     return FileResponse(
         f"{DOCS_DIR}/KKT_Technical_Documentation.md",
         media_type="text/markdown",
@@ -921,6 +925,8 @@ async def docs_regenerate(request: Request, user: dict = Depends(require("admin.
     import os
     import sys
 
+    if not os.path.exists("/app/backend/docs/build_docs_pdf.py"):  # docs/ may not ship to production
+        raise ApiError(404, "Documentation builder is not part of this deployment", "NOT_FOUND")
     # Fixed-script subprocess (python docs/build_docs_pdf.py --regen) with constant argv — not code execution.
     proc = await asyncio.create_subprocess_exec(
         sys.executable,

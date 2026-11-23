@@ -11,11 +11,10 @@ import logging
 import os
 from datetime import datetime, timedelta, timezone
 
-from services import clock
+from services import clock, fonts
 from services.p5_label import p5
 
 IST = timezone(timedelta(hours=5, minutes=30))
-FONT_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "docs", "fonts")
 _LAZY = (
     "colors",
     "TA_RIGHT",
@@ -73,7 +72,7 @@ def _load():
             ("Helvetica-Oblique", "DejaVuSans-Oblique.ttf"),
             ("Courier", "DejaVuSansMono.ttf"),
         ]:
-            pdfmetrics.registerFont(TTFont(name, os.path.join(FONT_DIR, file)))  # Unicode (₹) under the standard names
+            fonts.register(name, file, force=True)  # Unicode (₹) under the standard names; ship-safe fallback
         addMapping("Helvetica", 0, 0, "Helvetica")
         addMapping("Helvetica", 1, 0, "Helvetica-Bold")
         addMapping("Helvetica", 0, 1, "Helvetica-Oblique")

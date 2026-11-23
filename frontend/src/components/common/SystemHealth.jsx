@@ -228,6 +228,18 @@ function ReportFigures({ r }) {
   );
 }
 
+function PdfFonts({ f }) {
+  if (!f) return null;
+  return (
+    <p
+      className={`mt-1 text-sm ${f.ok ? "text-txt-muted" : "font-semibold text-brick"}`}
+      data-testid="ops-pdf-fonts"
+    >
+      {f.ok ? "PDF fonts: files present" : `${f.label} — PDFs use the embedded subset`}
+    </p>
+  );
+}
+
 function MemberNumbers({ m }) {
   if (!m) return null;
   return (
@@ -487,6 +499,7 @@ export function SystemHealthCard() {
           <FileStorage s={d.file_storage} />
           <SupabaseStorage s={d.supabase_storage} />
           <MemberNumbers m={d.member_numbers} />
+          <PdfFonts f={d.pdf_fonts} />
           <div className="mt-5 grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
             <OpsJobs d={d} jobs={jobs} />
             <div data-testid="ops-slow">
