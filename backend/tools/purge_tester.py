@@ -79,6 +79,8 @@ async def masters(dry: bool, admin, cid) -> dict:
     await db.payment_plans.delete_many({"id": {"$in": pids}})
     await db.flat_types.delete_many({"id": {"$in": [f["id"] for f in fts]}})
     out["stages"] = await stages(admin, cid)
+    await recompute_all()  # 3D: project/home unit counters follow the removed towers' flats
+    await _rebuild_reads()
     await write_audit(admin, "admin.tester_masters_purged", "company", cid, before=out, company_id=cid)
     return out
 
@@ -125,6 +127,8 @@ async def shells(admin, cid) -> None:
         await db.floor_plan_templates.delete_many({"id": {"$in": [t["id"] for t in fl]}})
     if pr:
         await db.projects.delete_many({"id": {"$in": [p["id"] for p in pr]}})
+        await db.project_summaries.delete_many({"project_id": {"$in": [p["id"] for p in pr]}})
+        await _rebuild_reads()  # Home totals are read models: a removed project must leave them too
     if fl or pr:
         await write_audit(admin, "admin.tester_shells_purged", "company", cid,
                           before={"floor_templates": [t["name"] for t in fl], "projects": [p["name"] for p in pr]}, company_id=cid)  # fmt: skip
