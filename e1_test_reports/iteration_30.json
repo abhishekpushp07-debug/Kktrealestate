@@ -1,0 +1,147 @@
+{
+ "iteration": 30,
+ "passed": 18,
+ "failed": 0,
+ "bugs": [],
+ "action_items": [
+  {
+   "type": "note",
+   "severity": "low",
+   "detail": "Running the r1 suite with xdist (-n auto) causes httpx ConnectError 'Cannot assign requested address' (local port exhaustion from book polling) \u2014 harness issue, not app. Run with -n 0."
+  },
+  {
+   "type": "note",
+   "severity": "low",
+   "detail": "Live figures moved since the seed_facts (deal \u20b963.72 Cr, 92 sold, 84 left, 1,31,460 sq ft, due \u20b99.28 Cr) because tester bookings were added. All surfaces agree with each other."
+  }
+ ],
+ "retest_needed": false,
+ "checks": [
+  {
+   "criterion": "Hub tile figures (JRN-278)",
+   "name": "r1-hub-tile-figures-match",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Finance \u20b936.76 Cr Received = builder; Inventory \u20b955.22 Cr = book unsold \u20b955,22,27,200; Whole-project \u20b963.72 Cr = TOTAL DEAL VALUE; 4 dues tiles \u20b99.28 Cr = dues-list \u20b99,27,91,310; Company \u20b936.76 Cr = money from all sources; Method \u20b920.66 Cr = \u03a3 methods. Check script rewritten for new tile labels"
+  },
+  {
+   "criterion": "Company summary Total row (JRN-290)",
+   "name": "e1_tests/test_tscheck_r1_290_company_summary.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "POST /universal/reports/company-summary 200: every numeric column \u03a3 rows == total, progress_pct=50.3; whole-company PDF 'All towers' row 180 flats, 1,31,460 sq ft, no '\u2014'. 'General' loan assertion dropped per spec_deviation"
+  },
+  {
+   "criterion": "Company summary Total row (JRN-290)",
+   "name": "r1-four-reports-on-screen",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Screen Total row: 180 | 92 | 84 | 1,31,460 | 50.3 % | \u20b963,71,70,526 ...; also covers tower-complete, dues list, method analysis. Bank project loan \u20b90 row"
+  },
+  {
+   "criterion": "Ties to ledger on every page (JRN-285)",
+   "name": "e1_tests/test_tscheck_r1_285_pdf.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "Full book PDF: every non-cover page has 'Ties to ledger', 'Page i of n'; passed serially (iteration 29 failure not reproduced)"
+  },
+  {
+   "criterion": "Ties to ledger on every page (JRN-285)",
+   "name": "r1-builder-pdf-book-download",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Browser download Finance-book-2026-11-23.pdf 95,564 bytes %PDF"
+  },
+  {
+   "criterion": "Method analysis doc numbers (JRN-293)",
+   "name": "e1_tests/test_tscheck_r1_293_methods.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "1061 receipts: all posted before 2026-11-22T05:11Z show '\u2014 (before invoice series)' (incl. KKT/2627/51362 posted 21:50Z 21 Nov); all after show P5/... or KKT/INV/...; \u03a3 methods 20656928500 == collections-v2 total_paise"
+  },
+  {
+   "criterion": "R1 regression",
+   "name": "r1-reports-universal-first",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "re-ran persisted, passed, 0 console errors"
+  },
+  {
+   "criterion": "R1 regression",
+   "name": "r1-stepper-kpi-insights",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "re-ran persisted, passed, 0 console errors"
+  },
+  {
+   "criterion": "R1 regression",
+   "name": "r1-builder-compare-scale",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "re-ran persisted, passed, 0 console errors"
+  },
+  {
+   "criterion": "R1 regression",
+   "name": "r1-builder-family-pages",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "re-ran persisted, passed, 0 console errors"
+  },
+  {
+   "criterion": "R1 regression",
+   "name": "r1-builder-excel-workbook",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "re-ran persisted, passed, 0 console errors"
+  },
+  {
+   "criterion": "R1 regression",
+   "name": "r1-builder-click-through",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "re-ran persisted, passed, 0 console errors"
+  },
+  {
+   "criterion": "R1 regression",
+   "name": "r1-builder-saved-view",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "re-ran persisted, passed, 0 console errors"
+  },
+  {
+   "criterion": "R1 regression",
+   "name": "r1-builder-filters-combine",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "re-ran persisted, passed, 0 console errors"
+  },
+  {
+   "criterion": "R1 regression",
+   "name": "r1-builder-everything-on-screen",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "re-ran persisted, passed, 0 console errors"
+  },
+  {
+   "criterion": "R1 regression",
+   "name": "e1_tests/test_tscheck_r1_289_five_books.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "10/10 (5 books \u00d7 pdf/xlsx) passed when run serially"
+  },
+  {
+   "criterion": "R1 regression",
+   "name": "e1_tests/test_tscheck_r1_292_dues.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "passed serially"
+  },
+  {
+   "criterion": "R1 regression",
+   "name": "e1_tests/test_tscheck_r1_279_run_all/280/282/283/286/287/288/289_rohit/291",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "passed"
+  }
+ ]
+}
