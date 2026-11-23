@@ -23,9 +23,9 @@ def load_rules() -> list[dict]:
         with open(RULES_PATH) as f:
             rules = yaml.safe_load(f)["rules"]
     else:  # the yaml did not ship: the embedded copy (same rules)
-        from services.alerts_default import RULES_YAML
+        from services.alerts_default import RULES
 
-        rules = yaml.safe_load(RULES_YAML)["rules"]
+        rules = RULES["rules"]
     for r in rules:
         compile_rule(r["condition"])
     return rules

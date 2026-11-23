@@ -37,15 +37,24 @@ A = f"http://127.0.0.1:{EMPTY}/api"
 check("empty: /api/health 200", requests.get(A + "/health").status_code == 200)
 r, H = login(EMPTY, os.environ["OWNER_BOOTSTRAP_EMAIL"], os.environ["OWNER_BOOTSTRAP_PASSWORD"])
 check("empty: owner logs in", r.ok, str(r.status_code))
-check("empty: demo admin refused", login(EMPTY, "admin@kkt.in", os.environ.get("DEMO_PASSWORD", "x"))[0].status_code == 401)
+check(
+    "empty: demo admin refused",
+    login(EMPTY, "admin@kkt.in", os.environ.get("DEMO_PASSWORD", "x"))[0].status_code == 401,
+)
 counts = {p: requests.get(A + p, headers=H, params={"page_size": 5}).json() for p in
           ["/projects", "/customers", "/bookings", "/master/flat-types", "/master/bank-accounts", "/master/payment-plans"]}  # fmt: skip
-check("empty: masters + registers empty", all((v.get("total") or len(v.get("items") or [])) == 0 for v in counts.values()))
+check(
+    "empty: masters + registers empty", all((v.get("total") or len(v.get("items") or [])) == 0 for v in counts.values())
+)
 check("empty: reference lists ready", len(requests.get(A + "/master/payment-modes", headers=H).json()["items"]) == 6)
 f, ops = fonts_line(EMPTY, H)
 check("empty: System Health fonts line", f.get("ok") is WANT_OK, f.get("label", ""))
 media = ops.get("supabase_storage") or {}
-check("empty: Supabase dormant, health line clear", media.get("connected") is not True, f"{media.get('tone')}: {media.get('message')}")
+check(
+    "empty: Supabase dormant, health line clear",
+    media.get("connected") is not True,
+    f"{media.get('tone')}: {media.get('message')}",
+)
 
 # 2. a data copy (prod URL, same trimmed files): GST invoice + Universal book PDFs draw ₹
 D = f"http://127.0.0.1:{DATA}/api"
@@ -65,7 +74,11 @@ for _ in range(120):
     if j.get("status") in ("done", "failed"):
         break
     time.sleep(2)
-pdf = requests.get(f"{D}/universal/books/{j['id']}/file", headers=H2, timeout=120).content if j.get("status") == "done" else b""
+pdf = (
+    requests.get(f"{D}/universal/books/{j['id']}/file", headers=H2, timeout=120).content
+    if j.get("status") == "done"
+    else b""
+)
 check("data: Universal book PDF builds", pdf[:4] == b"%PDF", f"{j.get('status')} {len(pdf)} B")
 check("data: book draws ₹", bool(drawable(pdf)) if pdf else False, str(drawable(pdf) if pdf else ""))
 f2, _ = fonts_line(DATA, H2)

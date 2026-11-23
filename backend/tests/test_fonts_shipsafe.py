@@ -53,7 +53,7 @@ def test_shipped_py_copies_equal_their_source_files():
 
     sys.path.insert(0, ROOT)
     from route_perms_data import DATA
-    from services.alerts_default import RULES_YAML
+    from services.alerts_default import RULES
 
     assert DATA == json.loads(open(os.path.join(ROOT, "route_perms.json")).read())
-    assert yaml.safe_load(RULES_YAML) == yaml.safe_load(open(os.path.join(ROOT, "ops", "alerts.yaml")).read())
+    assert RULES == yaml.safe_load(open(os.path.join(ROOT, "ops", "alerts.yaml")).read())
