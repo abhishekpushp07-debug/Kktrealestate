@@ -23,7 +23,9 @@ def login(body):
 
 check("health 200", requests.get(A + "/health").status_code == 200)
 r = login({"email": "admin@kkt.in", "password": os.environ["DEMO_PASSWORD"]})
-check("demo admin refused (lockdown)", r.status_code == 403 and r.json().get("code") == "SETUP_IN_PROGRESS", r.text[:110])
+check(
+    "demo admin refused (lockdown)", r.status_code == 403 and r.json().get("code") == "SETUP_IN_PROGRESS", r.text[:110]
+)
 r = login(OWNER)
 check("owner logs in from the live secrets", r.ok, str(r.status_code))
 H = {**B, "Authorization": "Bearer " + r.json()["access_token"]}
