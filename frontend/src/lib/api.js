@@ -217,6 +217,8 @@ export const errFields = (e) =>
       .map((d) => [d.field, d.message]),
   );
 export const errMsg = (e, fallback = "Something went wrong") => {
+  if (errCode(e) === "IDEMPOTENCY_MISMATCH")
+    return "That save didn't go through — press Save again";
   const base =
     e?.response?.data?.error?.message || e?.response?.data?.detail || e?.message || fallback;
   const f = Object.entries(errFields(e))
@@ -226,6 +228,8 @@ export const errMsg = (e, fallback = "Something went wrong") => {
     ? `${base.split(";")[0]} — ${f.join(" · ")}`
     : base;
 };
-export const errCode = (e) => e?.response?.data?.error?.code || e?.response?.data?.code || null;
+export function errCode(e) {
+  return e?.response?.data?.error?.code || e?.response?.data?.code || null;
+}
 
 export default api;

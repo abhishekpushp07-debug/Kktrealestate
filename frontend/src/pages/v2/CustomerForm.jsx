@@ -90,7 +90,7 @@ export default function CustomerForm() {
   const { user } = useAuth();
   const { label, opts } = useCatalogues();
   const fe = useFieldErrors();
-  const idemKey = useRef(crypto.randomUUID()); // 3P-E: a double press is one customer
+  const idem = useRef({ key: null, body: null }); // 3P-E: the same body (double press / retry) reuses its key
   const [f, setF] = useState({ ...EMPTY, rm_user_id: user?.id || null });
   const coRows = useRowKeys(f.co_applicants);
   const localityPin =
@@ -165,7 +165,10 @@ export default function CustomerForm() {
     );
     return () => clearTimeout(t);
   }, [f.pan, id]);
-  const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
+  const set = (k, v) => {
+    fe.clear(k === "pincode" ? "address_current.pincode" : k);
+    setF((p) => ({ ...p, [k]: v }));
+  };
   const setP = (k, v) => setF((p) => ({ ...p, preferences: { ...p.preferences, [k]: v } }));
   const panErr = f.pan && !PAN.test(f.pan) ? "Format AAAAA9999A" : null;
   const aadErr =
@@ -177,6 +180,11 @@ export default function CustomerForm() {
     [projects],
   );
   const clean = (v) => (v === "" ? null : v);
+  const keyFor = (body) => {
+    const s = JSON.stringify(body);
+    if (idem.current.body !== s) idem.current = { key: crypto.randomUUID(), body: s };
+    return idem.current.key;
+  };
   const submit = async (e) => {
     e.preventDefault();
     if (panErr || aadErr) return toast.error("Fix KYC fields first");
@@ -245,11 +253,13 @@ export default function CustomerForm() {
       // 3P-E: ONE request — the customer and the profile are saved together or not at all
       const r = id
         ? await api.patch(`/customers/${id}`, { ...body, version: existing.version })
-        : await api.post("/customers", body, { headers: { "Idempotency-Key": idemKey.current } });
+        : await api.post("/customers", body, { headers: { "Idempotency-Key": keyFor(body) } });
       const cid = r.data.id;
       toast.success(id ? "Customer updated" : `Customer ${r.data.customer_code} created`);
       nav(`/customers/${cid}`);
     } catch (err) {
+      const st = err?.response?.status;
+      if (st >= 400 && st < 500) idem.current = { key: null, body: null }; // a fixed form is a new request
       const d = err?.response?.data || {};
       const other = d.customer_id || d.error?.customer_id;
       if (err?.response?.status === 409 && other) {

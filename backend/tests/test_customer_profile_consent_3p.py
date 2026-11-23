@@ -67,3 +67,22 @@ class TestCustomerCreateOneSave:
         r = s.post(f"{BASE_URL}/api/customers", json=b, headers={"Idempotency-Key": str(uuid.uuid4())})
         assert r.status_code == 422
         assert any(e["field"] == "address_current.pincode" for e in r.json().get("errors", []))
+
+
+def test_fixed_form_saves_with_a_new_key_and_messages_are_plain(s):
+    key = str(uuid.uuid4())
+    base = _body(_phone())
+    bad = s.post(f"{BASE_URL}/api/customers", json={**base, "email": "nope@", "address_current": {"pincode": "12"}},
+                 headers={"Idempotency-Key": key}, timeout=30)  # fmt: skip
+    assert bad.status_code == 422
+    msgs = {e["field"].split(".")[-1]: e["message"] for e in bad.json().get("errors", [])}
+    assert msgs.get("email") == "Enter a valid email, like name@example.com", msgs
+    assert msgs.get("pincode") == "Pincode must be 6 digits", msgs
+    k2 = str(uuid.uuid4())  # the form makes a new key once the body changes
+    r1 = s.post(
+        f"{BASE_URL}/api/customers", json={**base, "email": "a@b.in"}, headers={"Idempotency-Key": k2}, timeout=30
+    )
+    r2 = s.post(
+        f"{BASE_URL}/api/customers", json={**base, "email": "a@b.in"}, headers={"Idempotency-Key": k2}, timeout=30
+    )
+    assert r1.status_code == 201 and r2.status_code in (200, 201) and r1.json()["id"] == r2.json()["id"]
