@@ -16,10 +16,30 @@ export function pctPaise(amount, pct) {
   return Math.round(amount * pct) / 100;
 }
 
-export function SchedulePreview({ plan, cash, account, bookingDate }) {
+const pctOf = (x, s) => (s >= 100 ? x : Math.round((x * s) / 100));
+
+// 3D: the same split the booking will bill (services/billing_rule.step before agreement for P5-first)
+function splitter(rule, P, A) {
+  let bc = 0,
+    ba = 0;
+  return (s, pct) => {
+    if (rule !== "p5_first") return [pctPaise(P, pct), pctPaise(A, pct)];
+    const T = pctOf(A + P, s);
+    const at = Math.min(pctOf(A, s), pctOf(A, 10));
+    const da = Math.max(0, at - ba);
+    const dc = Math.max(0, Math.min(P, T - Math.max(at, ba)) - bc);
+    bc += dc;
+    ba += da;
+    return [dc, da];
+  };
+}
+
+export function SchedulePreview({ plan, cash, account, bookingDate, rule }) {
   let cum = 0;
+  const split = splitter(rule, cash, account);
   const rows = plan.installments.map((i) => {
     cum += i.percent;
+    const [c, a] = split(cum, i.percent);
     const exp =
       i.trigger_type === "ON_BOOKING"
         ? bookingDate
@@ -30,17 +50,16 @@ export function SchedulePreview({ plan, cash, account, bookingDate }) {
           : i.trigger_type === "ON_DATE"
             ? i.trigger_date
             : null;
-    return { ...i, cum, exp, c: pctPaise(cash, i.percent), a: pctPaise(account, i.percent) };
+    return { ...i, cum, exp, c, a };
   });
   return (
-    <table className="w-full min-w-[520px] text-xs" data-testid="schedule-preview">
+    <table className="w-full text-xs" data-testid="schedule-preview">
       <thead>
         <tr className="text-left text-[10px] uppercase tracking-wide text-txt-secondary">
           <th className="py-1 pr-2">#</th>
           <th className="py-1 pr-2">Installment</th>
           <th className="py-1 pr-2 text-right">%</th>
-          <th className="py-1 pr-2">Trigger</th>
-          <th className="py-1 pr-2">Expected</th>
+          <th className="py-1 pr-2">When</th>
           <th className="py-1 pr-2 text-right">P5 mode</th>
           <th className="py-1 pr-2 text-right">Account</th>
         </tr>
@@ -51,8 +70,9 @@ export function SchedulePreview({ plan, cash, account, bookingDate }) {
             <td className="py-1 pr-2">{r.seq}</td>
             <td className="py-1 pr-2 font-medium text-ink-950">{r.name}</td>
             <td className="py-1 pr-2 text-right tabular">{r.percent}%</td>
-            <td className="py-1 pr-2 text-txt-secondary">{r.trigger_label}</td>
-            <td className="py-1 pr-2">{r.exp ? fmtDate(r.exp) : "on stage"}</td>
+            <td className="py-1 pr-2 text-txt-secondary">
+              {r.exp ? fmtDate(r.exp) : r.trigger_label || "on stage"}
+            </td>
             <td className="py-1 pr-2 text-right tabular">{inr(r.c)}</td>
             <td className="py-1 pr-2 text-right tabular">{inr(r.a)}</td>
           </tr>

@@ -129,7 +129,7 @@ async def build_receipt_pdf(payment_id: str, user: dict) -> tuple[bytes, str]:
     d = _pdf.BrandedDoc(
         "Payment Receipt",
         co,
-        number=p["receipt_number"],
+        number=p.get("document_number") or p["receipt_number"],  # 3D REQ-627: the official number leads
         date=p["payment_date"],
         verify=code,
         subtitle=f"Booking {b.get('booking_number', '')}",

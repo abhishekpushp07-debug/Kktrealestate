@@ -959,6 +959,10 @@ export default function BookingWizard() {
                               plan={plan}
                               cash={shown.cash}
                               account={shown.account}
+                              rule={
+                                (projects?.items || []).find((p) => p.id === projectId)
+                                  ?.billing_rule || "p5_first"
+                              }
                               bookingDate={bookingDate}
                             />
                           </Suspense>
