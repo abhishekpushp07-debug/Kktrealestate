@@ -176,7 +176,7 @@ export function GenericMasterForm({ cfg, item, open, onOpenChange, onSaved, exis
               hint={
                 item && f.name === "account_number"
                   ? `Current: ${item.account_number_masked || "—"} · leave blank to keep`
-                  : f.hint
+                  : f.hintFor?.(form) || f.hint
               }
               error={
                 f.name === nameKey && dupe

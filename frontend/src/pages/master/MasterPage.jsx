@@ -147,12 +147,8 @@ function MasterList({ cfg }) {
         className="flex items-center gap-1.5 text-[13px] text-txt-secondary"
         aria-label="Breadcrumb"
       >
-        <Link to="/settings" className="hover:text-ink-950">
-          Settings
-        </Link>
-        <ChevronRight className="h-3.5 w-3.5" />
-        <Link to="/settings/catalogues" className="hover:text-ink-950">
-          Catalogues
+        <Link to="/masters" className="hover:text-ink-950" data-testid="master-crumb-masters">
+          Masters
         </Link>
         <ChevronRight className="h-3.5 w-3.5" />
         <span className="text-ink-950">{cfg.label}</span>

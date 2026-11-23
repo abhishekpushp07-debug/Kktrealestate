@@ -265,6 +265,29 @@ export default function BookingWizard() {
   const [priceRes, setPriceRes] = useState({ res: null, err: null });
   const onPrice = useCallback((res, err) => setPriceRes({ res, err }), []);
   const disc3j = priceRes.res?.discount?.amount || 0;
+  const r3 = is3j ? priceRes.res : null;
+  const shown = r3
+    ? {
+        total: r3.total_before_gst,
+        cash: r3.p5,
+        account: r3.account,
+        ok: true,
+        final: r3.total_deal_value,
+        extra: r3.total_gst,
+      }
+    : {
+        total,
+        cash,
+        account,
+        ok: sumOk,
+        final: breakdown?.total_final_value || total,
+        extra: breakdown ? Math.max((breakdown.total_final_value || 0) - total, 0) : null,
+      };
+  const typeName = flatCost?.flat_type_name || flat?.flat_type_code;
+  const areaTxt = (f) => {
+    const a = f?.saleable_sqft || flatCost?.saleable_sqft;
+    return a ? `${num(a)} sq ft` : "area not set";
+  };
   const price3jOk =
     !!priceRes.res && !priceRes.err && !(disc3j > 0 && discReason.trim().length < 2);
   const canNext = [
@@ -282,7 +305,7 @@ export default function BookingWizard() {
         : !customer
           ? "Pick or add the customer"
           : flatCost && !flatCost.saleable_sqft
-            ? "Saleable area missing — set it on the flat type"
+            ? "This flat has no saleable area yet — set it below"
             : "This flat has no price yet — set it below"
       : is3j
         ? why3j
@@ -627,8 +650,8 @@ export default function BookingWizard() {
                 {flat ? (
                   <div className="flex items-center gap-3">
                     <p className="text-sm">
-                      <b className="text-ink-950">{flat.flat_number}</b> · {flat.flat_type_code} ·{" "}
-                      {num(flat.saleable_sqft || flatCost?.saleable_sqft)} sq.ft
+                      <b className="text-ink-950">{flat.flat_number}</b> · {typeName} ·{" "}
+                      {areaTxt(flat)}
                       {flatCost?.ready === false ? " · price not set" : ` · ${inr(listPrice)}`}
                     </p>
                     {(!sp.get("flat") || urlFlatMsg) && (
@@ -978,11 +1001,11 @@ export default function BookingWizard() {
               <div>
                 <KV
                   label="Flat"
-                  value={`${flat?.flat_number} · ${flat?.flat_type_code} · ${num(flat?.saleable_sqft)} sq.ft`}
+                  value={`${flat?.flat_number} · ${typeName} · ${areaTxt(flat)}`}
                 />
                 <KV
                   label="Customer"
-                  value={`${customer?.full_name} (${customer?.customer_code})`}
+                  value={`${customer?.full_name} · ${customer?.phone || ""}`}
                 />
                 <KV
                   label="Co-applicants"
@@ -993,8 +1016,11 @@ export default function BookingWizard() {
                       .join(", ") || "None"
                   }
                 />
-                <KV label="Total (before GST)" value={inr(total)} />
-                <KV label="P5 mode / Account" value={`${inr(cash)} / ${inr(account)}`} />
+                <KV label="Total (before GST)" value={inr(shown.total)} />
+                <KV
+                  label="P5 mode / Account"
+                  value={`${inr(shown.cash)} / ${inr(shown.account)}`}
+                />
               </div>
               <div>
                 <KV
@@ -1014,7 +1040,7 @@ export default function BookingWizard() {
                       : "None"
                   }
                 />
-                <KV label="Total final value" value={inr(breakdown?.total_final_value || total)} />
+                <KV label="Total final value" value={inr(shown.final)} />
                 <Field label="Booking date" required>
                   <DateInput
                     value={bookingDate}
@@ -1094,24 +1120,24 @@ export default function BookingWizard() {
               <SRow k="Customer" v={customer?.full_name} sub={customer?.phone} />
               <SRow
                 k="Total (before GST)"
-                v={flat && total && flatCost?.ready !== false ? inr(total) : null}
+                v={flat && shown.total && flatCost?.ready !== false ? inr(shown.total) : null}
                 sub={
-                  flat && total && flatCost?.ready !== false
-                    ? `P5 mode ${inr(cash)} · Account ${inr(account)}`
+                  flat && shown.total && flatCost?.ready !== false
+                    ? `P5 mode ${inr(shown.cash)} · Account ${inr(shown.account)}`
                     : null
                 }
-                warn={total > 0 && !sumOk ? "P5 mode + Account ≠ total" : null}
+                warn={shown.total > 0 && !shown.ok ? "P5 mode + Account ≠ total" : null}
               />
               <SRow k="Payment plan" v={flat ? plan?.name : null} />
               <SRow
                 k="GST + charges"
-                v={breakdown ? inr(Math.max((breakdown.total_final_value || 0) - total, 0)) : null}
+                v={shown.extra != null && flat ? inr(shown.extra) : null}
               />
             </dl>
             <div className="mt-4 border-t border-warm-100 pt-4">
               <p className="label">Total final value</p>
               <p className="mt-1 font-display text-3xl text-ink-950" data-testid="wiz-grand-total">
-                <Num s={inr(breakdown?.total_final_value || total)} />
+                <Num s={inr(shown.final)} />
               </p>
             </div>
           </Card>

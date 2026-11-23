@@ -428,7 +428,12 @@ export default function BookingDetail() {
                 </span>
               </td>
               <td className="px-3 py-2">{d.milestone_name}</td>
-              <td className="px-3 py-2">{d.cumulative_percent}%</td>
+              <td className="px-3 py-2" data-testid={`demand-pct-${d.id}`}>
+                {d.percent != null ? `${d.percent} %` : "—"}
+                <span className="block text-[11px] text-txt-muted">
+                  cumulative {d.cumulative_percent} %
+                </span>
+              </td>
               <td className="px-3 py-2">{fmtDate(d.demand_date)}</td>
               <td className="px-3 py-2">{fmtDate(d.due_date)}</td>
               <td className="px-3 py-2 text-right tabular">{inr(d.cash_demand)}</td>
@@ -498,7 +503,12 @@ export default function BookingDetail() {
               key={p.id}
               className={`border-t ${p.status === "Reversed" ? "line-through opacity-60" : ""}`}
             >
-              <td className="px-3 py-2 font-mono text-xs">{p.receipt_number}</td>
+              <td className="px-3 py-2 font-mono text-xs" data-testid={`bk-receipt-doc-${p.id}`}>
+                <b>{p.document_number || p.receipt_number}</b>
+                {p.document_number && (
+                  <span className="block text-[11px] text-txt-muted">ref {p.receipt_number}</span>
+                )}
+              </td>
               <td className="px-3 py-2">{fmtDate(p.payment_date)}</td>
               <td className="px-3 py-2">
                 {p.against === "FLAT_VALUE"

@@ -54,7 +54,9 @@ def test_generated_flats_have_no_area_or_price(admin_headers):
         for x in f["flats"]
         if x["flat_number"] == new_pos[-1]["flat_number"]
     )
-    assert new["saleable_sqft"] is None and new.get("price") is None and new["pricing_status"] == "pending"
+    assert (
+        new["saleable_sqft"] and new.get("price") is None and new["pricing_status"] == "pending"
+    )  # 3D REQ-609: area from type
     # explicit apply-type-defaults fills from the master (or 422 when the type has no defaults)
     r2 = requests.post(f"{BASE}/api/flats/{new['id']}/apply-type-defaults", headers=admin_headers)
     assert r2.status_code in (200, 422), r2.text

@@ -131,6 +131,16 @@ function StagePlanForm({ projectId, rows, start, templates, stages, onClose, onS
           {row.block_name} already has a stage plan — editing it
         </p>
       )}
+      {blockId && sel.length > 0 && (
+        <button
+          type="button"
+          className="text-xs underline"
+          onClick={() => setSel([])}
+          data-testid="tsp-clear-all"
+        >
+          Clear all
+        </button>
+      )}
       {blockId && <StageOrderEditor stages={stages} value={sel} onChange={setSel} testId="tsp" />}
       {err && (
         <p className="rounded-md bg-brick-50 px-3 py-2 text-sm text-brick" data-testid="tsp-error">

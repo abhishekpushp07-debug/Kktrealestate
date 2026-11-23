@@ -1,5 +1,6 @@
 """Project Setup: the whole project configuration in ONE read (`GET /projects/{id}/setup`) and section writes
-(`PUT /projects/{id}/setup/{section}`). Expresses the hierarchy explicitly: project → towers → stage sequence / plans / pricing."""
+(`PUT /projects/{id}/setup/{section}`). Expresses the hierarchy explicitly: project → towers → stage sequence / plans / pricing.
+"""
 
 import asyncio
 
@@ -72,6 +73,33 @@ async def _tower_view(b: dict, assignments: list[dict], flats_by_block: dict) ->
             if a.get("block_id") in (b["id"], None)
         ],
     }
+
+
+async def _steps(project_id: str, blocks: list[dict]) -> list[dict]:
+    """3D REQ-620/621: the What's-left steps, in order, with honest counts and a link each."""
+    ids = [b["id"] for b in blocks]
+    q = {"project_id": project_id, "is_active": True}
+    flats = await db.flats.count_documents(q)
+    priced = await db.flats.count_documents({**q, "cost_ready": True})
+    floors = await db.flats.aggregate(
+        [{"$match": q}, {"$group": {"_id": {"b": "$block_id", "f": "$floor"}}}, {"$count": "n"}]
+    ).to_list(1)
+    sp = set(await db.construction_stage_plans.distinct("block_id", {"block_id": {"$in": ids}, "is_active": True}))
+    pp = set(await db.payment_plan_assignments.distinct("block_id", {"block_id": {"$in": ids}, "is_active": True}))
+    base = f"/projects/{project_id}"
+    n = len(blocks)
+    return [
+        {"key": "towers", "label": "Towers added", "count": f"{n} tower{'s' if n != 1 else ''}", "done": n > 0,
+         "to": f"{base}?tab=structure"},
+        {"key": "flats", "label": "Floors & flats", "count": f"{(floors[0]['n'] if floors else 0)} floors · {flats} flats",
+         "done": flats > 0, "to": f"{base}?tab=structure"},
+        {"key": "priced", "label": "Flats priced", "count": f"{priced} of {flats}", "done": flats > 0 and priced == flats,
+         "to": f"/masters/flat-cost?project={project_id}"},
+        {"key": "stage_plans", "label": "Stage plan per tower", "count": f"{len(sp)} of {n}", "done": n > 0 and len(sp) == n,
+         "to": f"/masters/stage-plans?project={project_id}"},
+        {"key": "payment_plans", "label": "Payment plan per tower", "count": f"{len(pp)} of {n}",
+         "done": n > 0 and len(pp) == n, "to": f"/masters/payment-plans?project={project_id}"},
+    ]  # fmt: skip
 
 
 @router.get("/{project_id}/setup")
@@ -153,6 +181,7 @@ async def get_setup(project_id: str, user: dict = Depends(require("masters.proje
             "brochure_gate_enabled": bool(web.get("brochure_gate_enabled")),
             "site_visits_enabled": bool((web.get("site_visits") or {}).get("enabled")),
         },
+        "steps": await _steps(project_id, blocks),
         "checklist": {
             "has_towers": bool(blocks),
             "has_units": bool(counts),

@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { useFetch } from "@/hooks/useList";
 import { CostEditor } from "@/pages/masters/FlatCost";
+import { UseTypeArea } from "./UseTypeArea";
 
 const NOT_SOLD_HERE = ["PARKING", "MAINT", "MAINT_DEPOSIT", "GST", "BOUNCE"];
 
@@ -18,11 +19,7 @@ export function SetFlatPrice({ flat, cost, onSaved }) {
     return null;
   const box = "mt-4 rounded-xl border border-amber/40 bg-amber2-50 px-4 py-3 text-sm";
   if (!cost.saleable_sqft)
-    return (
-      <p className={box} data-testid="wiz-price-no-area">
-        Saleable area missing — set it on the flat type
-      </p>
-    );
+    return <UseTypeArea flat={flat} cost={cost} onSaved={onSaved} className={box} />;
   if (!can("masters.flat.edit"))
     return (
       <p className={box} data-testid="wiz-price-no-perm">

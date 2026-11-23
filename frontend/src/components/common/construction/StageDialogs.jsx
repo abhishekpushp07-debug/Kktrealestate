@@ -113,7 +113,11 @@ export function ConfirmStagesDialog({
             </label>
             <div className="rounded-md border bg-warm-50/60 p-3 text-sm" data-testid="cs-preview">
               {!preview && <p className="text-txt-secondary">Calculating dues preview…</p>}
-              {preview?.error && <p className="text-brick">Preview unavailable.</p>}
+              {preview?.error && (
+                <p className="text-brick" data-testid="cs-preview-fallback">
+                  Preview unavailable — completing will still raise the right bills
+                </p>
+              )}
               {preview && !preview.error && preview.no_dues_reason && (
                 <p className="font-semibold text-amber" data-testid="cs-preview-no-dues">
                   {preview.no_dues_reason}

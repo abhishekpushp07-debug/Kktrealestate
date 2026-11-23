@@ -13,7 +13,7 @@ export function FloorDesigner({ blockId, can, onChanged }) {
   const [d, setD] = useState(null);
   const [draft, setDraft] = useState({});
   const [busy, setBusy] = useState(false);
-  const [applyDefaults, setApplyDefaults] = useState(false);
+  const [applyDefaults, setApplyDefaults] = useState(true);
   const [sel, setSel] = useState(new Set());
   const toggleSel = (id) =>
     setSel((s) => {

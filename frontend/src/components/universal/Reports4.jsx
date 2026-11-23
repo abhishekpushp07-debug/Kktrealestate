@@ -63,7 +63,17 @@ export function Report4({ k, f, title }) {
   if (!d || d._k !== k) return <div className="p-6 text-sm">Loading {title}…</div>;
   const head = (
     <p className="text-xs text-[var(--u-muted)]" data-testid="u-report-meta">
-      {d.code} · {d.scope} · {d.ms} ms
+      {d.code} · {d.scope}
+      {d.ties && (
+        <span
+          className={d.ties.every((t) => t.ok) ? "u-ties" : "text-red-700"}
+          data-testid="u-report-ties"
+        >
+          {" "}
+          · {d.ties.every((t) => t.ok) ? "Ties to ledger ✓" : "A check does not tie — see Data quality"}
+        </span>
+      )}{" "}
+      · {d.ms} ms
     </p>
   );
   if (k === "company-summary")

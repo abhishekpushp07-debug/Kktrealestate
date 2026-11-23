@@ -736,6 +736,14 @@ async def get_booking(booking_id: str, user: dict = Depends(require("sales.booki
     )
     for d in b["demands"]:
         d["paid_detail"] = paid_detail(d)
+    nums = {
+        x["payment_id"]: x["number"]
+        async for x in db.doc_numbers.find(
+            {"payment_id": {"$in": [p["id"] for p in b["payments"]]}}, {"_id": 0, "payment_id": 1, "number": 1}
+        )
+    }
+    for p in b["payments"]:
+        p["document_number"] = nums.get(p["id"])  # 3D REQ-627
     if (
         b.get("customer") and "co_applicants" in b["customer"]
     ):  # names only — sealed PII never leaves the customer endpoint
@@ -763,6 +771,17 @@ async def booking_plan_timeline(booking_id: str, user: dict = Depends(require("s
 async def ledger(booking_id: str, format: str | None = None, user: dict = Depends(require("finance.ledger.view"))):
     b = await _load(booking_id, user)
     rows = await db.ledger_entries.find({"booking_id": booking_id}, {"_id": 0}).sort("seq", 1).to_list(1000)
+    pays = await db.payments.find({"booking_id": booking_id}, {"_id": 0, "id": 1, "receipt_number": 1}).to_list(500)
+    nums = {
+        x["payment_id"]: x["number"]
+        async for x in db.doc_numbers.find(
+            {"payment_id": {"$in": [p["id"] for p in pays]}}, {"_id": 0, "payment_id": 1, "number": 1}
+        )
+    }
+    by_ref = {p["receipt_number"]: nums[p["id"]] for p in pays if p["id"] in nums}
+    for r in rows:
+        if r.get("ref") in by_ref:
+            r["document_number"] = by_ref[r["ref"]]  # 3D REQ-627: the official number leads
     out = present_money(rows)
     if format == "csv":
         return Response(

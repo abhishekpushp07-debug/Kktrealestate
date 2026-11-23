@@ -222,7 +222,19 @@ export function LedgerTable({ rows = [], bookingId, bookingNumber, advance }) {
                       {r.tag}
                     </span>
                   )}
-                  {r.ref && <span className="block text-[10px] text-txt-muted">{r.ref}</span>}
+                  {r.document_number && (
+                    <span
+                      className="block font-mono text-[11px] font-semibold text-ink-950"
+                      data-testid={`ledger-doc-${r.seq}`}
+                    >
+                      {r.document_number}
+                    </span>
+                  )}
+                  {r.ref && (
+                    <span className="block text-[10px] text-txt-muted">
+                      {r.document_number ? `ref ${r.ref}` : r.ref}
+                    </span>
+                  )}
                 </td>
                 <td
                   className="px-3 py-1.5 text-right tabular"

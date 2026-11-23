@@ -188,7 +188,14 @@ async def get_cost(flat_id: str, user: dict = Depends(require_any("masters.flat.
         {"flat_id": flat_id, "is_active": True}, {"_id": 0, "id": 1, "number": 1, "type": 1, "status": 1}
     ).to_list(50)
     blk = await db.blocks.find_one({"id": flat["block_id"]}, {"_id": 0, "name": 1})
-    return {**_view(flat, await _setup(flat)), "block_name": (blk or {}).get("name"), "parking_slots": slots}
+    ft = await db.flat_types.find_one({"id": flat.get("flat_type_id")}, {"_id": 0, "area_values": 1, "name": 1})
+    return {
+        **_view(flat, await _setup(flat)),
+        "block_name": (blk or {}).get("name"),
+        "parking_slots": slots,
+        "type_saleable_sqft": ((ft or {}).get("area_values") or {}).get("super_builtup_sqft"),
+        "flat_type_name": (ft or {}).get("name"),
+    }
 
 
 @router.put("/{flat_id}")

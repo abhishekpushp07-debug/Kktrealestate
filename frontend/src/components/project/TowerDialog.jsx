@@ -15,12 +15,14 @@ const PATTERNS = [
 /** THE "+ Tower" dialog (single implementation: Structure tab + QuickCreate). Template → floors, flats and plans in one action. */
 export function TowerDialog({ projectId, onClose, onCreated }) {
   const [tpls, setTpls] = useState(null);
+  const [floorTpls, setFloorTpls] = useState([]);
   const [f, setF] = useState({
     name: "",
     code: "",
     tower_template_id: "",
     floors: 10,
     numbering_pattern: "{block}-{floor}{pos2}",
+    floor_template_id: "",
   });
   const [err, setErr] = useState(null);
   const [busy, setBusy] = useState(false);
@@ -30,6 +32,10 @@ export function TowerDialog({ projectId, onClose, onCreated }) {
       .get("/tower-templates")
       .then((r) => setTpls(r.data.items))
       .catch(() => setTpls([]));
+    api
+      .get("/floor-templates")
+      .then((r) => setFloorTpls((r.data.items || []).filter((t) => t.is_active !== false)))
+      .catch(() => setFloorTpls([]));
   }, []);
   const set = (k, v) => setF((x) => ({ ...x, [k]: v }));
   const tpl = (tpls || []).find((t) => t.id === f.tower_template_id);
@@ -42,7 +48,11 @@ export function TowerDialog({ projectId, onClose, onCreated }) {
       tower_template_id: f.tower_template_id || null,
       ...(f.tower_template_id
         ? {}
-        : { floors: Number(f.floors), numbering_pattern: f.numbering_pattern }),
+        : {
+            floors: Number(f.floors),
+            numbering_pattern: f.numbering_pattern,
+            floor_template_id: f.floor_template_id || null,
+          }),
     };
     try {
       const r = await api.post(`/projects/${projectId}/towers-from-template`, body);
@@ -59,7 +69,9 @@ export function TowerDialog({ projectId, onClose, onCreated }) {
               (d.stage_plan ? ", stage " + "plan" : "") +
               (d.payment_plans.length ? ` and ${d.payment_plans.length} payment plan(s)` : "") +
               " created"
-          : `${d.block.name} created — add floor templates per floor`,
+          : d.flats_created
+            ? `Tower ${d.block.name} created — ${d.floors_applied} floors, ${d.flats_created} flats`
+            : `${d.block.name} created — add floor templates per floor`,
       );
       if (d.warnings?.length) setResult(d);
       else onCreated(d.block);
@@ -154,6 +166,26 @@ export function TowerDialog({ projectId, onClose, onCreated }) {
               </Field>
             </div>
           )}
+          {!f.tower_template_id && (
+            <Field
+              label="Floor template (optional)"
+              hint="Every floor gets these flats in one save; you can still change a floor later."
+            >
+              <NativeSelect
+                className="input !h-10"
+                value={f.floor_template_id}
+                onChange={(e) => set("floor_template_id", e.target.value)}
+                data-testid="tower-floor-template"
+              >
+                <option value="">None — I'll design floors myself</option>
+                {floorTpls.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.name}
+                  </option>
+                ))}
+              </NativeSelect>
+            </Field>
+          )}
           {err && (
             <p
               className="rounded-lg border border-brick/30 bg-brick/5 px-3 py-2 text-xs text-brick"
@@ -214,7 +246,11 @@ export function TowerDialog({ projectId, onClose, onCreated }) {
                   onClick={save}
                   data-testid="tower-save"
                 >
-                  {tpl ? "Create tower with floors & plans" : "Create empty tower"}
+                  {tpl
+                    ? "Create tower with floors & plans"
+                    : f.floor_template_id
+                      ? "Create tower with floors & flats"
+                      : "Create empty tower"}
                 </Button>
               </>
             )}

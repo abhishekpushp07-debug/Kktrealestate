@@ -53,6 +53,10 @@ export function copyTemplate(tpl, towerStages, meta) {
   return { pct, time, notCopied };
 }
 
+const isBuiltinBooking = (m) => m?.code === "BOOKING" || m?.auto_complete_on_booking;
+export const defaultDueWhen = (m) =>
+  isBuiltinBooking(m) || /booking/i.test(m?.name || "") ? "booking" : "stage";
+
 function TowerSection({ row, sec, setSec, templates, meta, projectId }) {
   const sp = row.stage_plan?.id ? row.stage_plan : null;
   if (!sp)
@@ -128,10 +132,23 @@ function TowerSection({ row, sec, setSec, templates, meta, projectId }) {
             <tr key={s.stage_id} className="border-t border-warm-100">
               <td className="w-8 py-1 text-xs text-txt-muted">{i + 1}</td>
               <td className="py-1">{s.name}</td>
-              <td className="py-1 text-xs text-txt-muted">
-                {meta[s.stage_id]?.code === "BOOKING" || meta[s.stage_id]?.auto_complete_on_booking
-                  ? "due on booking date"
-                  : "due when the stage is complete"}
+              <td className="py-1 text-xs">
+                {isBuiltinBooking(meta[s.stage_id]) ? (
+                  <span className="text-txt-muted">Due on booking date</span>
+                ) : (
+                  <NativeSelect
+                    className="input !h-8 !w-auto text-xs"
+                    value={sec.due?.[s.stage_id] || defaultDueWhen(meta[s.stage_id] || s)}
+                    onChange={(e) =>
+                      setSec({ ...sec, due: { ...sec.due, [s.stage_id]: e.target.value } })
+                    }
+                    aria-label="Due when"
+                    data-testid={`tpp-due-${row.block_code}-${i + 1}`}
+                  >
+                    <option value="booking">Due when: On booking date</option>
+                    <option value="stage">Due when: When this stage is completed</option>
+                  </NativeSelect>
+                )}
               </td>
               <td className="w-28 py-1">
                 <Input
@@ -304,7 +321,11 @@ function NewPlanForm({ projectId, rows, templates, meta, onClose, onSaved }) {
             name: sec.name.trim(),
             rows: row.stage_plan.stages
               .filter((s) => num(sec.pct[s.stage_id]) > 0)
-              .map((s) => ({ stage_id: s.stage_id, percent: num(sec.pct[s.stage_id]) })),
+              .map((s) => ({
+                stage_id: s.stage_id,
+                percent: num(sec.pct[s.stage_id]),
+                due_when: sec.due?.[s.stage_id] || defaultDueWhen(meta[s.stage_id] || s),
+              })),
             advanced: sec.time
               .filter((t) => num(t.percent) > 0)
               .map((t) => ({

@@ -35,7 +35,7 @@ class FloorPos(StrictModel):
 class FloorTemplateIn(StrictModel):
     name: str = Field(min_length=1, max_length=80)
     positions: list[FloorPos] = Field(min_length=1, max_length=50)
-    use_type_defaults: bool = False
+    use_type_defaults: bool = True
     version: int | None = None
 
     @model_validator(mode="after")
@@ -649,6 +649,7 @@ class TowerFromTemplateIn(StrictModel):
     floors: int | None = Field(default=None, ge=1, le=200)
     floor_start: int | None = Field(default=None, ge=0)
     numbering_pattern: Pattern | None = None
+    floor_template_id: str | None = None  # 3D REQ-618: no tower template → this floor template on every floor
 
 
 class ApplyAllIn(StrictModel):
@@ -889,6 +890,7 @@ async def tower_from_template(
         "milestone_template_id": project.get("milestone_template_id"),
         "construction_percent": 0,
         "tower_template_id": (tpl or {}).get("id"),
+        "stage_plan_pending": True,  # 3D REQ-614: no stages until its stage plan is saved
     }  # empty tower: floors exist, flats come from floor templates
     await db.blocks.insert_one(created)
     created.pop("_id", None)
@@ -908,6 +910,16 @@ async def tower_from_template(
         "payment_plans": [],
         "warnings": [],
     }
+    if not tpl and body.floor_template_id:
+        ft = await get_or_404(
+            db.floor_plan_templates, body.floor_template_id, "Floor template", {"company_id": user["company_id"]}
+        )
+        for fl in unit_floors(created):
+            block = await db.blocks.find_one({"id": created["id"]}, {"_id": 0})
+            res = await apply_floor_template(block, fl, ft, None, user)
+            out["floors_applied"] += 1
+            out["flats_created"] += res["created"]
+        out["block"] = await db.blocks.find_one({"id": created["id"]}, {"_id": 0})
     if not tpl:
         return out
     block = await db.blocks.find_one({"id": created["id"]}, {"_id": 0})

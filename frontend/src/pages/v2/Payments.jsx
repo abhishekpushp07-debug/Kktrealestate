@@ -201,7 +201,14 @@ function Row({ p, can, onAct, nav, docs }) {
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-ink-950">
           {p.customer_name}{" "}
-          <span className="font-mono text-xs font-normal text-txt-muted">{p.receipt_number}</span>
+          <span className="font-mono text-xs font-semibold text-ink-950" data-testid={`receipt-doc-${p.id}`}>
+            {p.document_number || p.receipt_number}
+          </span>
+          {p.document_number && (
+            <span className="ml-1 font-mono text-[11px] font-normal text-txt-muted">
+              ref {p.receipt_number}
+            </span>
+          )}
         </p>
         <p className="truncate text-xs text-txt-secondary">
           {fmtDate(p.payment_date)} · {p.booking_number} · {p.project_code} {p.flat_number} ·{" "}

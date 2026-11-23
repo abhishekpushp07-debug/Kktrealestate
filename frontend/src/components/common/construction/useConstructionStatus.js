@@ -55,7 +55,7 @@ export function useConstructionStatus(blockId, onChanged) {
     });
     setPreview(null);
     api
-      .get(`/blocks/${blockId}/stages/${t.stage_id}/preview`)
+      .get(`/blocks/${blockId}/stages/${t.stage_id}/preview`, { timeout: 3000 })
       .then((r) => setPreview(r.data))
       .catch(() => setPreview({ error: true }));
   };

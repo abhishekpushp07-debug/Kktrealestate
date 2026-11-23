@@ -45,7 +45,7 @@ def test_templates_end_to_end(admin_headers):
             ],
         },
     )
-    assert f1["flats_per_floor"] == 3 and f1["use_type_defaults"] is False and f1["preview"].startswith("3 flats: ")
+    assert f1["flats_per_floor"] == 3 and f1["use_type_defaults"] is True and f1["preview"].startswith("3 flats: ")
     f2 = _post(
         h,
         "/floor-templates",
@@ -152,7 +152,7 @@ def test_templates_end_to_end(admin_headers):
     assert [p["is_default"] for p in res["payment_plans"]] == [True] and res["warnings"] == []
     bid = res["block"]["id"]
     flats = _get(h, f"/flats?block_id={bid}&page_size=50")["items"]
-    assert len(flats) == 8 and all(f.get("price") in (None, 0) for f in flats), "nothing pre-filled silently"
+    assert len(flats) == 8 and all(f.get("saleable_sqft") for f in flats), "3D REQ-608/609: area from the flat type"
     assert sorted(f["flat_number"] for f in flats if f["floor"] == 3) == ["T-301", "T-302"]
     floor4 = [f for f in flats if f["floor"] == 4]
     assert floor4 == [], "gap in floor map stays empty for custom design later"

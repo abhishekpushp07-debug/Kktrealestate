@@ -318,7 +318,7 @@ export function PostPayment({ open, onOpenChange, bookingId, customerId, onPoste
       setDone(r.data);
       onPosted?.(r.data);
       showNextStep({
-        title: `Receipt ${r.data.receipt_number} saved`,
+        title: `Receipt ${r.data.document_number || r.data.receipt_number} saved`,
         actions: [{ label: "Print / share receipt", to: `/print/receipt/${r.data.id}` }],
       });
     } catch (err) {

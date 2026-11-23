@@ -105,10 +105,29 @@ async def stages(admin, cid) -> list[str]:
     ):
         used |= set(await db[coll].distinct(field, {field: {"$in": ids}}))
     gone = [x for x in cand if x["id"] not in used]
+    await shells(admin, cid)
     if gone:
         await db.construction_stages.delete_many({"id": {"$in": [x["id"] for x in gone]}})
         await write_audit(admin, "admin.tester_stages_purged", "company", cid, before={"stages": [x["name"] for x in gone]}, company_id=cid)  # fmt: skip
     return [x["name"] for x in gone]
+
+
+async def shells(admin, cid) -> None:
+    """3D: tester-named floor templates no tower uses, and tester-named projects with no tower and no booking left."""
+    fl = await db.floor_plan_templates.find({"name": NAME, "company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(
+        None
+    )
+    fl = [t for t in fl if not await db.blocks.find_one({"floor_plans.floor_plan_template_id": t["id"]})]
+    pr = await db.projects.find({"name": NAME, "company_id": cid}, {"_id": 0, "id": 1, "name": 1}).to_list(None)
+    pr = [p for p in pr if not await db.blocks.find_one({"project_id": p["id"]})
+          and not await db.bookings.find_one({"project_id": p["id"]})]  # fmt: skip
+    if fl:
+        await db.floor_plan_templates.delete_many({"id": {"$in": [t["id"] for t in fl]}})
+    if pr:
+        await db.projects.delete_many({"id": {"$in": [p["id"] for p in pr]}})
+    if fl or pr:
+        await write_audit(admin, "admin.tester_shells_purged", "company", cid,
+                          before={"floor_templates": [t["name"] for t in fl], "projects": [p["name"] for p in pr]}, company_id=cid)  # fmt: skip
 
 
 async def main(dry: bool, numbers: list[str] | None = None) -> dict:

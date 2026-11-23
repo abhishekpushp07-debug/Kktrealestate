@@ -318,7 +318,7 @@ def dues_list(f, ds):
     groups = [{"project": p, "tower": t, "family": fam, "rows": v, "subtotal": sum(x["total_due"] for x in v)}
               for (p, t, fam), v in sorted(g.items(), key=lambda kv: (kv[0][2], kv[0][0], kv[0][1]))]  # fmt: skip
     return {"code": "R1-DL", "title": "Payment dues list", "scope": scope_sentence(f, ds), "as_of": ds["as_of"],
-            "groups": groups, "total": sum(r["total_due"] for r in rows)}  # fmt: skip
+            "groups": groups, "total": sum(r["total_due"] for r in rows), "ties": build(f, ds, [])["ties"]}  # fmt: skip
 
 
 def method_analysis(f, ds, cheques=None, cancelled=None):
@@ -342,7 +342,7 @@ def method_analysis(f, ds, cheques=None, cancelled=None):
     return {"code": "R1-PM", "title": "Payment method analysis", "scope": scope_sentence(f, ds), "as_of": ds["as_of"],
             "period": {"from": f.get("receipt_from"), "to": f.get("receipt_to")}, "method_order": METHOD_ORDER,
             "groups": groups, "methods": methods, "total": sum(m["amount"] for m in methods),
-            "cheques": cheques or [], "receipts": rec}  # fmt: skip
+            "cheques": cheques or [], "receipts": rec, "ties": build(f, ds, [])["ties"]}  # fmt: skip
 
 
 METHOD_ORDER = ["P5 mode", "Bank transfer", "UPI", "Cheque", "Home loan", "Other"]

@@ -191,13 +191,22 @@ function Overview({ s, p, onEdit }) {
         <Card testId="project-whats-left">
           <h3 className="e-caps-blue">What's left to set up</h3>
           <ul className="mt-3 space-y-2 text-sm">
-            {Object.entries(s.checklist).map(([k, v]) => (
-              <li key={k} className="flex items-center justify-between">
-                <span className="text-txt-secondary">{CHECK_LABEL[k] || k}</span>
+            {(s.steps || []).map((x) => (
+              <li
+                key={x.key}
+                className="flex items-center justify-between gap-2"
+                data-testid={`whats-left-${x.key}`}
+              >
+                <Link to={x.to} className="min-w-0 text-txt-secondary hover:underline">
+                  {x.label} <span className="text-xs text-txt-muted">· {x.count}</span>
+                </Link>
                 <span
-                  className={cn("pill", v ? "bg-sage-50 text-sage" : "bg-amber2-50 text-amber2")}
+                  className={cn(
+                    "pill",
+                    x.done ? "bg-sage-50 text-sage" : "bg-amber2-50 text-amber2",
+                  )}
                 >
-                  {v ? "Done" : "To do"}
+                  {x.done ? "Done" : "To do"}
                 </span>
               </li>
             ))}
@@ -357,14 +366,6 @@ function BookingsTab({ pid, customers }) {
     </div>
   );
 }
-
-const CHECK_LABEL = {
-  has_towers: "Towers added",
-  has_units: "Flats generated",
-  stages_configured: "Construction stages set",
-  plans_assigned: "Payment plans assigned",
-  pricing_set: "Prices set",
-};
 
 export default function ProjectWorkspace() {
   const { id } = useParams();

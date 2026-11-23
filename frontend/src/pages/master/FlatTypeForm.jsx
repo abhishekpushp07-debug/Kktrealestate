@@ -396,7 +396,7 @@ export function FlatTypeForm({ item, open, onOpenChange, onSaved }) {
             aside={
               sbu ? (
                 <span className="text-sm text-txt-secondary">
-                  Legacy area{" "}
+                  Saleable area (used for booking){" "}
                   <b className="font-display text-base text-ink-950 tabular-nums">{num(sbu)}</b> sq
                   ft
                 </span>

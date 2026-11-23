@@ -468,6 +468,7 @@ class PaymentsOut(_Out):
     project_code: Any = None
     project_id: Any = None
     receipt_cancelled: Any = None
+    document_number: Any = None
     receipt_number: Any = None
     received_by: Any = None
     received_by_name: Any = None

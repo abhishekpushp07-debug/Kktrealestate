@@ -128,7 +128,9 @@ def build_flat(
 ) -> dict:
     """Phase PS: generated flats carry NO area/price (pricing_status=pending) unless the caller explicitly asked to apply flat-type defaults."""
     rate, price, breakup = compute_price(ft, block, floor) if apply_defaults else (None, None, [])
-    sal = ft["area_values"].get("super_builtup_sqft") if apply_defaults else None
+    sal = ft["area_values"].get(
+        "super_builtup_sqft"
+    )  # 3D REQ-609: generated flats always carry the type's saleable area
     pos_meta = pos_meta or {}
     return {
         **base_doc(user, block["company_id"]),

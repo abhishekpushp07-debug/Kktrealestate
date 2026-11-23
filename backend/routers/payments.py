@@ -385,6 +385,14 @@ async def list_payments(
     from services.includes import expand
 
     res["items"] = present_money(await expand(res["items"], params.include, "payments"))
+    nums = {
+        d["payment_id"]: d["number"]
+        async for d in db.doc_numbers.find(
+            {"payment_id": {"$in": [i["id"] for i in res["items"]]}}, {"_id": 0, "payment_id": 1, "number": 1}
+        )
+    }
+    for i in res["items"]:
+        i["document_number"] = nums.get(i["id"])  # 3D REQ-627: the official invoice / P5 receipt number
     if res.pop("_csv", False):
         return Response(
             to_csv(
@@ -552,7 +560,7 @@ async def _post_payment(body: PaymentIn, request: Request, user: dict):
     p.pop("_id", None)
     from services import doc_series
 
-    await doc_series.allocate(p, company)  # R0 REQ-483: invoice / P5 receipt number, gap-free per FY (own collection)
+    doc_no = await doc_series.allocate(p, company)  # R0 REQ-483: invoice / P5 receipt number, gap-free per FY
     await rebuild(booking["id"])
     await write_audit(
         user,
@@ -591,6 +599,7 @@ async def _post_payment(body: PaymentIn, request: Request, user: dict):
         ip=client_ip(request),
     )
     out = present_money(p)
+    out["document_number"] = doc_no["number"]  # 3D REQ-627: the official number leads
     out["warnings"] = await _headroom_warnings(booking, p)
     return out
 

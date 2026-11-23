@@ -1,6 +1,7 @@
 """Phase M: Construction Stage Plans (named, per tower), structured Payment Plans (project+tower, % per stage), Where-used, Construction-update preview."""
 
 import re
+from typing import Literal
 
 from fastapi import APIRouter, Depends, Request
 from pydantic import Field
@@ -30,6 +31,13 @@ class CopyIn(StrictModel):
 class PlanRow(StrictModel):
     stage_id: str
     percent: float = Field(ge=0, le=100)
+    due_when: Literal["booking", "stage"] | None = None  # 3D REQ-604: None = by stage name ("…booking" → on booking)
+
+
+def bills_on_booking(st: dict, due_when: str | None) -> bool:
+    if st.get("auto_complete_on_booking") or st.get("code") == "BOOKING":
+        return True
+    return due_when == "booking" if due_when else "booking" in (st.get("name") or "").lower()
 
 
 class StructuredPlanIn(StrictModel):
@@ -79,6 +87,7 @@ async def _apply_sequence(block: dict, stage_ids: list[str], stages: dict):
                 "construction_percent": round(done * 100 / len(recs)),
                 "updated_at": now_iso(),
             },
+            "$unset": {"stage_plan_pending": ""},
             "$inc": {"version": 1},
         },
     )
@@ -418,7 +427,7 @@ async def create_structured(
             continue
         seq += 1
         st = stages[r.stage_id]
-        booking_stage = bool(st.get("auto_complete_on_booking")) or st.get("code") == "BOOKING"
+        booking_stage = bills_on_booking(st, r.due_when)
         installments.append(
             {
                 "seq": seq,

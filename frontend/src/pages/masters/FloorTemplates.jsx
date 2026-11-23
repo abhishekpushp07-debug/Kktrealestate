@@ -21,7 +21,7 @@ export function FloorTemplateForm({ item, onClose, onSaved }) {
   const [rows, setRows] = useState(
     item.positions?.length ? item.positions : [{ pos: 1, flat_type_id: "", facing: "" }],
   );
-  const [useDefaults, setUseDefaults] = useState(!!item.use_type_defaults);
+  const [useDefaults, setUseDefaults] = useState(item.use_type_defaults ?? true);
   const keyed = useRowKeys(rows);
   const [err, setErr] = useState(null);
   const setRow = (i, k, v) => setRows((a) => a.map((r, j) => (j === i ? { ...r, [k]: v } : r)));

@@ -179,7 +179,16 @@ export const MASTERS = [
     kind: "construction-stages",
     label: "Construction Stages",
     fields: [
-      { name: "name", label: "Stage name", type: "text", required: true },
+      {
+        name: "name",
+        label: "Stage name",
+        type: "text",
+        required: true,
+        hintFor: (v) =>
+          /booking/i.test(v?.name || "")
+            ? "Tip: a payment plan row for this stage can be due on the booking date"
+            : null,
+      },
       { name: "code", label: "Code", type: "text", required: true, upper: true },
       { name: "seq_hint", label: "Default order", type: "number" },
       { name: "is_possession", label: "Possession / handover stage", type: "switch" },

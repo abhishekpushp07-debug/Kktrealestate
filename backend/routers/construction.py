@@ -21,6 +21,8 @@ router = APIRouter(tags=["construction"])
 async def stage_sequence_for_block(block: dict) -> list[dict]:
     """Resolved [{stage_id, seq, name, code, is_possession}] for a block (block override → project → master order)."""
     seq = block.get("construction_stage_sequence")
+    if not seq and block.get("stage_plan_pending"):
+        return []  # 3D REQ-612: a new tower has no stages until its stage plan is saved
     if not seq:
         p = await db.projects.find_one({"id": block["project_id"]}, {"_id": 0, "construction_stage_sequence": 1})
         seq = (p or {}).get("construction_stage_sequence")

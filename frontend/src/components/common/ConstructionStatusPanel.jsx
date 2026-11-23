@@ -1,3 +1,4 @@
+import { Link } from "react-router-dom";
 import { plural } from "@/lib/format";
 import { WhyDisabled } from "@/components/common/WhyDisabled";
 import { NativeSelect } from "@/components/common/EliteInputs";
@@ -38,6 +39,22 @@ export function ConstructionStatusPanel({ blockId, onChanged }) {
   if (!data) return <div className="card p-5 text-sm text-txt-muted">Loading…</div>;
   const canEdit = can("construction.stage.update") || can("construction.update.complete");
   const pending = data.stages.filter((s) => s.status !== "Completed");
+  if (!data.stages.length)
+    return (
+      <div className="card p-5 text-sm" data-testid="cs-no-stage-plan">
+        <p className="font-semibold text-ink-950">No stage plan yet</p>
+        <p className="mt-1 text-txt-secondary">
+          This tower has no construction stages until its stage plan is saved.
+        </p>
+        <Link
+          to={`/masters/stage-plans?project=${data.block?.project_id || ""}&block=${blockId}`}
+          className="mt-3 inline-block underline"
+          data-testid="cs-create-stage-plan"
+        >
+          Create stage plan
+        </Link>
+      </div>
+    );
   return (
     <div className="space-y-5" data-testid="construction-status-panel">
       <JourneyPanel
