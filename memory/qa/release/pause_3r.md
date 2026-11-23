@@ -85,3 +85,31 @@
   - The Supabase line on a fresh prod is amber "waiting for the production project keys" (dormant), not red.
   - Pre-existing, data-dependent: `test_phase3f_engine::test_f5_project_statement_needs_project` fails with or without this round; the first project option has no rows.
 - **3R:** still parked on `wip/3r`, unchanged.
+
+
+## First-launch reset (the first publish copies the preview MongoDB into production)
+- **Detection:** a production host (ERP_PUBLIC_URL not a preview host) AND the demo marker in DB_NAME. That combination means a copied preview database.
+- **Lockdown while that holds:**
+  - Only the OWNER_BOOTSTRAP owner can log in. Bootstrap creates or updates that owner from the live secrets even when users exist.
+  - Every other staff or portal login is refused with "Setup in progress — the owner must finish the first-launch reset". Copied sessions get 401.
+  - No scheduler starts: no leader loops (dues, reminders, emails, demo refresh, media / Supabase migration), no alert loop, no Supabase switch-on.
+  - System Health is red: "This database is a copy of the preview — run First-launch reset".
+  - Extra databases are listed as "safe to delete in the Database tab".
+- **The reset:** Admin → Advanced → "First-launch reset" (Super Admin only), with the typed phrase `RESET TO CLEAN START`.
+  - It drops DB_NAME's collections, re-runs the clean production start, writes an audit row, then removes the marker last.
+  - It is crash-safe and can be re-run. It refuses (409) once the marker is gone or on a preview host.
+- **Simulated first publish** (copy of test_database, billpe URL, trimmed files):
+  - lockdown checks all pass;
+  - the reset dropped 120 collections and 570,960 documents;
+  - the owner logs in again, the demo admin is gone, the action is gone, and the data is clean;
+  - empty-production smoke: 349 requests, 0 errors, 6/6 books.
+- **Scratch databases on the preview Mongo:** none left to drop. Only test_database (478 MB), kkt_medium (435 MB), kkt_test (395 MB) and kkt_volume (225 MB) remain, as instructed; scratch DBs were already dropped after each run.
+
+### Owner steps after publish
+1. Open the live site and sign in with the OWNER_BOOTSTRAP email and password from the live secrets. No other login works yet.
+2. If System Health / Admin → Advanced shows "This database is a copy of the preview":
+   - open Admin → Advanced → First-launch reset;
+   - type `RESET TO CLEAN START` and confirm;
+   - sign in again with the same owner login.
+3. The red line and the action disappear for good. Fill in the company details (GSTIN, PAN, address, logo) and the Masters, then create users for the team.
+4. Optional: delete the extra databases listed in System Health (copies of kkt_medium / kkt_volume / kkt_test / test_database) in the Database tab.
