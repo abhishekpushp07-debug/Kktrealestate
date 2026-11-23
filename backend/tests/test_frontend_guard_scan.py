@@ -29,6 +29,7 @@ ROUTE_GUARDED = {
 }
 # Non-mutation ids that merely match the vocabulary (inputs, containers, dialogs opened by a guarded button, auth flows).
 EXCEPTIONS = {
+    "ask-full-p5-cancel",  # closes the guarded Ask-for-full-P5 sheet
     "new-password-input",
     "add-floors-sheet",
     "add-flat-sheet",

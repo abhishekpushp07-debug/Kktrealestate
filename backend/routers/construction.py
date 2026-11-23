@@ -742,6 +742,21 @@ class PlanChangeIn(StrictModel):
     version: int | None = None
 
 
+def _p5_first_gst_rewound(b: dict) -> dict:
+    """3A: a p5_first plan change also rewinds the agreement-GST line, so the re-raise sets it to the new target
+    (GST × Account billed / A) instead of leaving the old plan's higher increments. Proportional: unchanged."""
+    from services import billing_rule as BR
+    from services.breakdown import AGR_GST_CODE
+
+    if BR.rule_of(b) != BR.P5_FIRST:
+        return {}
+    lines = [dict(l) for l in b.get("other_charges") or []]
+    for l in lines:
+        if l.get("code") == AGR_GST_CODE and l.get("demand_at") == "stage":
+            l.update(demand_history=[], demanded_paise=0, demanded_at=None)
+    return {"other_charges": lines}
+
+
 @router.post("/bookings/{booking_id}/payment-plan")
 async def change_booking_plan(
     booking_id: str, body: PlanChangeIn, request: Request, user: dict = Depends(require("masters.payment_plan.assign"))
@@ -793,6 +808,7 @@ async def change_booking_plan(
                 "raised_percent": 0,
                 "construction_percent": 0,
                 "updated_at": ts,
+                **_p5_first_gst_rewound(b),
             },
             "$push": {"plan_revisions": rev},
             **({"$unset": {"stage_markers": ""}} if b.get("stage_markers") else {}),

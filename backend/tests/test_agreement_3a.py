@@ -230,6 +230,7 @@ def test_plan_change_revision_keep_the_agreement(admin_headers):
     body = {"signed_on": date.today().isoformat(), "paper_file_ids": [_paper(b)], "override_reason": "Bank loan"}
     assert _post(h, f"/bookings/{b['id']}/agreement", body).status_code == 200
     signed = DB.bookings.find_one({"id": b["id"]})["plan_acceptance"]["marked_at"]
+    A0 = b["account_agreed_paise"]
     code = f"P3B{uuid.uuid4().hex[:5].upper()}"
     ins = [{"seq": 1, "name": "On booking", "percent": 30, "trigger_type": "ON_BOOKING"}] + [
         {"seq": 2, "name": "Later", "percent": 70, "trigger_type": "ON_DATE", "trigger_date": "2099-01-01"}
@@ -245,6 +246,8 @@ def test_plan_change_revision_keep_the_agreement(admin_headers):
     D = b["account_agreed_paise"] + b["cash_agreed_paise"]
     assert card["status"] == "Signed (override)" and card["held_paise"] == 0
     assert card["p5_billed_paise"] + card["account_billed_paise"] == BR.pct_of(D, 30)
+    gst = next(l for l in _get(h, f"/bookings/{b['id']}")["other_charges"] if l["code"] == "AGR_GST")
+    assert gst["demanded_paise"] == BR.gst_target(gst["total_paise"], card["account_billed_paise"], A0)  # rewound
     # price revision on the agreed booking: agreement kept, still nothing held
     rev = {
         "cash_agreed": b["cash_agreed_paise"] / 100 - 50000,
