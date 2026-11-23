@@ -63,7 +63,10 @@ async def masters(dry: bool, admin, cid) -> dict:
     fts = await db.flat_types.find({"name": NAME}, {"_id": 0, "id": 1, "name": 1}).to_list(None)
     fts = [f for f in fts if not await db.flats.find_one({"flat_type_id": f["id"], "block_id": {"$nin": bids}})]
     out = {"payment_plans": [p["name"] for p in plans], "flat_types": [f["name"] for f in fts], "towers": [b["name"] for b in blocks]}  # fmt: skip
-    if dry or not (plans or fts or blocks):
+    if dry:
+        return out
+    if not (plans or fts or blocks):
+        out["stages"] = await stages(admin, cid)
         return out
     q = {"block_id": {"$in": bids}}
     for coll in ("flats", "construction_stage_plans", "block_summaries", "payment_plan_assignments"):
@@ -75,8 +78,37 @@ async def masters(dry: bool, admin, cid) -> dict:
     ).deleted_count
     await db.payment_plans.delete_many({"id": {"$in": pids}})
     await db.flat_types.delete_many({"id": {"$in": [f["id"] for f in fts]}})
+    out["stages"] = await stages(admin, cid)
     await write_audit(admin, "admin.tester_masters_purged", "company", cid, before=out, company_id=cid)
     return out
+
+
+async def stages(admin, cid) -> list[str]:
+    """3P: tester-named construction stages that no tower, stage plan, template, payment plan or booking uses."""
+    for coll in ("payment_plan_templates", "stage_plan_templates"):  # tester-named templates (copy sources only)
+        tpl = await db[coll].find({"name": NAME}, {"_id": 0, "id": 1, "name": 1}).to_list(None)
+        if tpl:
+            await db[coll].delete_many({"id": {"$in": [t["id"] for t in tpl]}})
+            await write_audit(admin, "admin.tester_templates_purged", "company", cid, before={coll: [t["name"] for t in tpl]}, company_id=cid)  # fmt: skip
+    cand = await db.construction_stages.find({"name": NAME}, {"_id": 0, "id": 1, "name": 1}).to_list(None)
+    ids = [x["id"] for x in cand]
+    used = set()
+    for coll, field in (
+        ("construction_stage_plans", "stage_ids"),
+        ("stage_plan_templates", "stage_ids"),
+        ("payment_plans", "installments.trigger_stage_id"),
+        ("payment_plan_templates", "installments.stage_id"),
+        ("blocks", "construction_stages.stage_id"),
+        ("blocks", "construction_stage_sequence.stage_id"),
+        ("bookings", "payment_plan_snapshot.installments.trigger_stage_id"),
+        ("demands", "trigger_stage_id"),
+    ):
+        used |= set(await db[coll].distinct(field, {field: {"$in": ids}}))
+    gone = [x for x in cand if x["id"] not in used]
+    if gone:
+        await db.construction_stages.delete_many({"id": {"$in": [x["id"] for x in gone]}})
+        await write_audit(admin, "admin.tester_stages_purged", "company", cid, before={"stages": [x["name"] for x in gone]}, company_id=cid)  # fmt: skip
+    return [x["name"] for x in gone]
 
 
 async def main(dry: bool, numbers: list[str] | None = None) -> dict:
