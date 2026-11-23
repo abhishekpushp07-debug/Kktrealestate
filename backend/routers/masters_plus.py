@@ -265,14 +265,16 @@ async def update_stage_plan(
     block, stages = await _validate_plan(body, user, exclude_id=plan_id)
     stages.pop("__dup__", None)
     await _guard_stage_edit(block, before["stage_ids"], body.stage_ids, stages, plan_id)
+    dn = None if body.display_name is None else body.display_name.strip()  # '' clears it
     await db.construction_stage_plans.update_one(
         {"id": plan_id},
         {
+            **({"$unset": {"display_name": ""}} if dn == "" else {}),
             "$set": {
                 "name": body.name.strip(),
                 "stage_ids": body.stage_ids,
                 "updated_at": now_iso(),
-                **({"display_name": body.display_name.strip()} if body.display_name else {}),
+                **({"display_name": dn} if dn else {}),
             },
             "$inc": {"version": 1},
         },

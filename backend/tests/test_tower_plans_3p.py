@@ -152,8 +152,12 @@ def test_tower_stage_plan_and_tower_payment_plans(admin):  # noqa: F811
     assert stale.status_code == 409 and stale.json()["detail"] == "Changed by someone else — reload"
     okp = _req("PATCH", h, f"/stage-plans/{spid}", {**body, "stage_ids": o_ids + [extra], "version": v})
     assert okp.status_code == 200, okp.text
-    body["display_name"] = "Olive stage plan"
+    body["display_name"] = ""  # '' clears the plan's own name → shown as "<Tower> stage plan" again
     assert _req("PATCH", h, f"/stage-plans/{spid}", {**body, "stage_ids": o_ids, "version": v + 1}).status_code == 200
+    cleared = next(r for r in _get(h, f"/projects/{proj['id']}/plans")["towers"] if r["block_id"] == olive["id"])
+    assert cleared["stage_plan"]["display_name"] is None and cleared["stage_plan"]["name"] == "Olive stage plan"
+    body["display_name"] = "Olive stage plan"
+    assert _req("PATCH", h, f"/stage-plans/{spid}", {**body, "stage_ids": o_ids, "version": v + 2}).status_code == 200
     rows = {r["block_id"]: r for r in _get(h, f"/projects/{proj['id']}/plans")["towers"]}
     assert rows[olive["id"]]["stage_plan"]["display_name"] == "Olive stage plan"
     assert not next(p for p in rows[olive["id"]]["payment_plans"] if p["id"] == op["id"])["shared"]

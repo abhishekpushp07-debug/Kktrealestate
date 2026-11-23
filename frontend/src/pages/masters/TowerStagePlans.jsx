@@ -37,9 +37,11 @@ function StagePlanForm({ projectId, rows, start, templates, stages, onClose, onS
   const save = async () => {
     setErr(null);
     setBusy(true);
+    const label = name.trim();
+    const plain = label === `${row.block_name} stage plan`; // the default label is not stored as a name
     const body = {
-      name: name.trim(),
-      display_name: name.trim(),
+      name: existing ? existing.name : label,
+      display_name: plain ? "" : label,
       project_id: projectId,
       block_id: blockId,
       stage_ids: sel,
@@ -48,7 +50,7 @@ function StagePlanForm({ projectId, rows, start, templates, stages, onClose, onS
       if (existing)
         await api.patch(`/stage-plans/${existing.id}`, { ...body, version: existing.version ?? 1 });
       else await api.post("/stage-plans", body);
-      toast.success(`${name.trim()} saved`);
+      toast.success(`${label} saved`);
       onSaved();
     } catch (e) {
       setErr(
