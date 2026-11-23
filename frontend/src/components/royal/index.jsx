@@ -1,4 +1,4 @@
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 import "@/styles/royal.css";
 
@@ -39,6 +39,59 @@ export function useRoyal() {
       clearTimeout(t);
     };
   }, []);
+}
+
+// 3R REQ-642: the "Royal look" switch — ON by default, remembered per browser
+const KEY = "kkt.royal_look";
+const subs = new Set();
+const read = () => {
+  try {
+    return localStorage.getItem(KEY) !== "off";
+  } catch {
+    return true;
+  }
+};
+export function setRoyalLook(on) {
+  try {
+    localStorage.setItem(KEY, on ? "on" : "off");
+  } catch {
+    /* private mode: the switch lasts for this page only */
+  }
+  subs.forEach((f) => f());
+}
+export function useRoyalLook() {
+  return useSyncExternalStore(
+    (f) => {
+      subs.add(f);
+      return () => subs.delete(f);
+    },
+    read,
+    () => true,
+  );
+}
+/** "r-royal …" when the Royal look is on, else "" — every Reports root uses it. */
+export function useRoyalClass(extra = "") {
+  return useRoyalLook() ? cn("r-royal", extra) : "";
+}
+
+export function RoyalToggle() {
+  const on = useRoyalLook();
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={on}
+      onClick={() => setRoyalLook(!on)}
+      className="inline-flex items-center gap-2 rounded-full border border-current/20 px-3 py-1 text-xs font-semibold"
+      data-testid="royal-look-toggle"
+    >
+      <span
+        className={cn("h-2 w-2 rounded-full", on ? "bg-teal-500" : "bg-slate-400")}
+        aria-hidden="true"
+      />
+      Royal look: {on ? "On" : "Off"}
+    </button>
+  );
 }
 
 export function GlassCard({ as: C = "div", className, ...p }) {

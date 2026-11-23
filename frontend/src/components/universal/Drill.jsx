@@ -3,6 +3,8 @@ import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import api from "@/lib/api";
 import { inr } from "@/lib/format";
+import { useRoyalClass } from "@/components/royal";
+import { cn } from "@/lib/utils";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 const rs = (p) => inr((p || 0) / 100);
@@ -21,7 +23,10 @@ export function Drill({ kpi, f, onClose }) {
   const books = d?.kind === "bookings";
   return (
     <Dialog open={!!kpi} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent className="r-royal r-glass r-glass-dialog max-w-3xl" data-testid="u-drill">
+      <DialogContent
+        className={cn(useRoyalClass("r-glass r-glass-dialog"), "max-w-3xl")}
+        data-testid="u-drill"
+      >
         <DialogHeader>
           <DialogTitle data-testid="u-drill-title">
             {d ? `${d.label} · ${rs(d.value)}` : "Loading…"}

@@ -19,7 +19,8 @@ import { fmtDate, inrShort } from "@/lib/format";
 import { Skeleton } from "@/components/v2";
 import { useHeadlines } from "@/pages/Reports";
 import { UNIVERSAL_READY } from "@/lib/flags";
-import { useRoyal } from "@/components/royal";
+import { RoyalToggle, useRoyal, useRoyalClass } from "@/components/royal";
+import { cn } from "@/lib/utils";
 
 function Tile({ t, head, nav }) {
   const to = t.live ? `/reports/v3/${t.key}` : t.legacy ? `/reports/${t.legacy}` : null;
@@ -130,6 +131,7 @@ const UNI_TILES = [
 /** REQ-274: Customer status one click on top, 5 segments × 10 tiles, saved views, control room. */
 export default function ReportsHubV3() {
   const royal = useRoyal();
+  const rc = useRoyalClass("r-royal-bg");
   const nav = useNavigate();
   const { data, loading } = useFetch("/reports/v3");
   const { data: figs } = useFetch(UNIVERSAL_READY ? "/universal/hub-figures" : null);
@@ -144,14 +146,17 @@ export default function ReportsHubV3() {
   if (loading || !data) return <Skeleton className="h-96 w-full" />;
   const one = data.segments.flatMap((s) => s.tiles).find((t) => t.key === data.one_click);
   return (
-    <div className="r-royal r-royal-bg space-y-9" ref={royal} data-testid="reports-hub">
-      <header>
-        <h1 className="e-title" data-testid="page-title">
-          reports.
-        </h1>
-        <p className="e-sub" data-testid="hub-subtitle">
-          {data.count} reports · as of {fmtDate(data.as_of)} · India time
-        </p>
+    <div className={cn(rc, "space-y-9")} ref={royal} data-testid="reports-hub">
+      <header className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h1 className="e-title" data-testid="page-title">
+            reports.
+          </h1>
+          <p className="e-sub" data-testid="hub-subtitle">
+            {data.count} reports · as of {fmtDate(data.as_of)} · India time
+          </p>
+        </div>
+        <RoyalToggle />
       </header>
       {UNIVERSAL_READY && (
         <section className="r3-universal u-wrap" data-testid="hub-universal">

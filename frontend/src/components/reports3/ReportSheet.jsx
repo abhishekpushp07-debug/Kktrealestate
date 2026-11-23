@@ -21,7 +21,8 @@ import { Illustration } from "@/components/reports3/Illustration";
 import { SavedViews } from "@/components/reports3/SavedViews";
 import { FlatTable, GroupTable, PhoneCards } from "@/components/reports3/ReportTable";
 import { MultiSelect } from "@/components/reports3/MultiSelect";
-import { useRoyal } from "@/components/royal";
+import { useRoyal, useRoyalClass } from "@/components/royal";
+import { cn } from "@/lib/utils";
 
 const UI_ONLY = /_preset$/;
 
@@ -111,6 +112,7 @@ export function ReportSheet({ reportKey }) {
   const phone = usePhone();
   const set = (n) => setSp(n, { replace: true });
   const royal = useRoyal();
+  const rc = useRoyalClass("r-royal-bg");
   const future = sp.get("as_of") && sp.get("as_of") > todayIso();
   useEffect(() => {
     // REQ-340: a future As of in the link is refused in plain words and the report falls back to today
@@ -166,11 +168,7 @@ export function ReportSheet({ reportKey }) {
   if (!d) return <Skeleton className="h-96 w-full" />;
   const pages = Math.ceil(d.count / d.page_size);
   return (
-    <div
-      className="r-royal r-royal-bg space-y-5"
-      ref={royal}
-      data-testid={`report-sheet-${reportKey}`}
-    >
+    <div className={cn(rc, "space-y-5")} ref={royal} data-testid={`report-sheet-${reportKey}`}>
       <header className="r3-head">
         <p className="r3-flab">
           <Link to="/reports" data-testid="report-back-hub">
