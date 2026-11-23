@@ -50,7 +50,7 @@
 - D1/D4/D5/D6 guards and import isolation: included in the suite, plus the targeted run of 135.
 - After the backend restart, System Health shows Supabase connected · preview · routing on.
 - An anonymous login with Host www.billpe.com, and an authenticated request on a foreign host, both leave it connected.
-- `oldmodel_copy_check`: 8/8 on ba659f4. Not re-run on 153f569: since then only the D4/D5 host-noting moved, which doesn't touch start-up migrations.
+- `oldmodel_copy_check`: **8/8 on 153f569**.
 
 ## Earlier gates (on ba659f4)
 - Full standalone suite: **1212 passed / 12 skipped / 0 failed** in 22:20 (`full_sa.log`).
