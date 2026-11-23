@@ -93,6 +93,9 @@
  "GET /api/admin/docs/technical.pdf": [
   "admin.documentation.view"
  ],
+ "GET /api/admin/first-launch": [
+  "<authenticated>"
+ ],
  "GET /api/admin/integrity-report": [
   "admin.system_health.view"
  ],
@@ -1297,6 +1300,9 @@
  ],
  "POST /api/admin/docs/regenerate": [
   "admin.documentation.view"
+ ],
+ "POST /api/admin/first-launch-reset": [
+  "<authenticated>"
  ],
  "POST /api/admin/hard-purge": [
   "admin.data.purge"

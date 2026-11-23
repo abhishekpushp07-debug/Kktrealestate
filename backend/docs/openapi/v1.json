@@ -5808,6 +5808,21 @@
     "title": "FamilyIn",
     "type": "object"
    },
+   "FirstLaunchIn": {
+    "additionalProperties": false,
+    "properties": {
+     "phrase": {
+      "maxLength": 60,
+      "title": "Phrase",
+      "type": "string"
+     }
+    },
+    "required": [
+     "phrase"
+    ],
+    "title": "FirstLaunchIn",
+    "type": "object"
+   },
    "FlatLine": {
     "additionalProperties": false,
     "properties": {
@@ -16621,6 +16636,75 @@
      }
     ],
     "summary": "Docs Pdf",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
+  "/api/admin/first-launch": {
+   "get": {
+    "description": "The action exists only while this is a copied preview database on a production host.",
+    "operationId": "first_launch_status_api_admin_first_launch_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "First Launch Status",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
+  "/api/admin/first-launch-reset": {
+   "post": {
+    "operationId": "first_launch_reset_api_admin_first_launch_reset_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FirstLaunchIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "First Launch Reset",
     "tags": [
      "admin"
     ]
