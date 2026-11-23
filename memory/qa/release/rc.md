@@ -63,3 +63,22 @@
 
 ## Notes
 - `cb4118e` (a platform auto-commit) added about 100 MB of old-model archives to git. The app doesn't need them at runtime, only the check tool does. History was not rewritten.
+
+## Preview data cleanup after iteration_32 (data only; tag stays on 7d431b1)
+- **Bookings:** `tools/purge_tester.py` removed BK-2627-3280/3281 (tscheck-rc-6d27c, tscheck-rc-3e368).
+  - Also removed: 4 customers, 4 payments, receipts KKT/2627/51408–51411, documents P5/2627/00019–00021 and KKT/INV/2627/00023, 2 leads and 2 views.
+  - 14 numbers went into `number_skips` ("tester residue"). Flats OR-504 and OR-903 went back to Available with cost unchanged.
+  - Totals went from ₹576.48 Cr / 82 booked to **₹557.99 Cr / 80 booked**.
+- **Photos on SGH Tower A Foundation (milestone `5d2087ec…:1`):** 5 `tscheck-rc*-dot` file records removed, with their 4 `media_uploads` and 1 legacy `uploads` row.
+  - Stored objects were deleted only where nothing else referred to them (H1): 4 deleted (1 Emergent, 3 Supabase).
+  - 1 kept (`…c414…b6b25bb7fed7ce77.png`), because the older file `tscheck-3sb-dot.png` from 22 Nov still points to it.
+  - Audit entry: `admin.test_data_purged`.
+  - That older `tscheck-3sb-dot.png` would make the 6th dot photo on this milestone. It is not tscheck-rc*, so it was left in place.
+- **served_hosts:** removed www.billpe.com, billpe.com, www.billpe.com.evil.io and x.preview.emergentagent.com (audit `admin.served_hosts_cleaned`). The 5 real preview hosts are kept.
+- **Scripts:** `it32_cleanup_part1.py` (records) and `it32_cleanup_part2.py` (objects, audits, hosts).
+  - In part 1, D4 correctly refused the Supabase delete: that standalone process had never served an authenticated request. Part 2 verified only its own process for the preview host before deleting.
+- **After the cleanup:**
+  - Tie-out: ok, 41 laws.
+  - Doc-series audit: `broken: []` (invoice/2627 23, p5/2627 21, both consecutive).
+  - System Health: connected · ok · preview · routing on.
+  - Ye is kept.
