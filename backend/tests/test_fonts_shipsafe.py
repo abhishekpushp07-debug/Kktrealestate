@@ -57,3 +57,10 @@ def test_shipped_py_copies_equal_their_source_files():
 
     assert DATA == json.loads(open(os.path.join(ROOT, "route_perms.json")).read())
     assert RULES == yaml.safe_load(open(os.path.join(ROOT, "ops", "alerts.yaml")).read())
+
+
+def test_book_bar_chart_on_zero_data():
+    sys.path.insert(0, ROOT)
+    from reports_universal import book
+
+    assert book._bars_l([], [[], [], []], ["P5 mode", "Account", "Home loan"]) is not None

@@ -461,9 +461,8 @@ def _bars_l(cats, series, names, w=523, h=190):
         b.bars[i].strokeColor = None
     d.add(b)
     tots = [sum(s[j] for s in series) for j in range(len(cats))]
-    hi = b.valueAxis.valueMax if b.valueAxis.valueMax else (max(tots) or 1)
     b.valueAxis.valueMin = 0
-    hi = max(tots) * 1.15 or 1
+    hi = max(tots, default=0) * 1.15 or 1  # zero data (a fresh company): no months → an empty, valid chart
     b.valueAxis.valueMax = hi
     step = b.width / max(len(cats), 1)
     for j, tv in enumerate(tots):
