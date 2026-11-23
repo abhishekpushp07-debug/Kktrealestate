@@ -162,3 +162,13 @@ def test_agreement_desk_json_excel_pdf(admin_headers):
     assert x.status_code == 200 and x.content[:2] == b"PK"
     p = requests.get(f"{API}/bookings/agreement-desk/list", params={"format": "pdf"}, headers=admin_headers, timeout=60)
     assert p.status_code == 200 and p.content[:4] == b"%PDF"
+
+
+def test_p5_first_ledger_orders_are_the_bills_raised(admin_headers):
+    """The ledger's order raised for a p5_first booking = Σ its bills (not plan % × share): two-sided law holds."""
+    b = _p5_first_booking(admin_headers)
+    s = DB.bookings.find_one({"id": b["id"]}, {"summary": 1})["summary"]
+    bills = _plan_bills(b["id"])
+    assert s["cash_order_raised_paise"] == sum(d["cash_demand_paise"] for d in bills)
+    assert s["account_order_raised_paise"] == sum(d["account_demand_paise"] for d in bills)
+    assert s["total_udhar_paise"] - s["total_jama_paise"] == s["outstanding_paise"] - s["advance_paise"]

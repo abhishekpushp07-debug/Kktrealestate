@@ -4,6 +4,7 @@ import asyncio
 from datetime import date, timedelta
 
 from db import db
+from services import billing_rule as BR
 from services import clock
 from services.allocation import explode
 from services.money import pct_of
@@ -119,6 +120,13 @@ class _Running:
         self.lines = lines
         self.waived = {"Cash": 0, "Account": 0, "Other": 0}
         self.manual_cash = self.manual_account = 0
+        self.p5_first = BR.rule_of(b) == BR.P5_FIRST  # 3A: orders are the bills raised, not plan % × share
+        self.plan_cash = self.plan_account = 0
+
+    def orders(self) -> tuple[int, int]:
+        if self.p5_first:
+            return self.plan_cash, self.plan_account
+        return _orders(self.cash_agreed, self.account_agreed, self.pct)
 
     def apply(self, kind: str, src: dict) -> tuple:
         return getattr(self, f"_{kind.lower()}")(src)
@@ -141,6 +149,9 @@ class _Running:
         if is_manual_bill(src):
             self.manual_cash += src.get("cash_demand_paise", 0)
             self.manual_account += src.get("account_demand_paise", 0)
+        else:
+            self.plan_cash += src.get("cash_demand_paise", 0)
+            self.plan_account += src.get("account_demand_paise", 0)
         note = f"{src.get('installment_name') or src['milestone_name']} ({src.get('percent') if src.get('percent') is not None else self.pct}%)"
         return src["total_demand_paise"], None, src["demand_number"], note
 
@@ -282,7 +293,7 @@ async def _rebuild(booking_id: str, also_set: dict | None = None) -> list[dict]:
             acc.cash_agreed,
             acc.account_agreed,
         )
-        c_ord, a_ord = (cash_paid, account_paid) if closed else _orders(cash_agreed, account_agreed, pct)
+        c_ord, a_ord = (cash_paid, account_paid) if closed else acc.orders()
         if not closed:
             c_ord, a_ord = c_ord + acc.manual_cash, a_ord + acc.manual_account
         oc_dem, oc_paid = _oc_totals(list(lines.values()))
@@ -320,6 +331,10 @@ async def _rebuild(booking_id: str, also_set: dict | None = None) -> list[dict]:
     # final summary
     pct_now = b.get("raised_percent", b.get("construction_percent", pct))
     c_ord, a_ord = _orders(b["cash_agreed_paise"], b["account_agreed_paise"], pct_now)
+    if BR.rule_of(b) == BR.P5_FIRST:  # 3A: the shares billed so far by the plan bills (manual bills added below)
+        plan = [d for d in demands if not is_manual_bill(d)]
+        c_ord = sum(d.get("cash_demand_paise", 0) for d in plan)
+        a_ord = sum(d.get("account_demand_paise", 0) for d in plan)
     m_cash, m_account = _manual_totals(demands)
     c_ord, a_ord = c_ord + m_cash, a_ord + m_account
     if b.get("status") == "Cancelled":

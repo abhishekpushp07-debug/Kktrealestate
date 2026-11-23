@@ -188,7 +188,7 @@ def main(base):
 
     bills = {}
     for d in db.demands.find(
-        {"company_id": cid, "voided": {"$ne": True}},
+        {"company_id": cid, "voided": {"$ne": True}, "trigger_type": {"$ne": "MANUAL"}},  # instalment bills only
         {"_id": 0, "booking_id": 1, "trigger_stage_id": 1, "demand_date": 1, "due_date": 1, "cumulative_percent": 1},
     ):
         bills.setdefault(d["booking_id"], []).append(d)
