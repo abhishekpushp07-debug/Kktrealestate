@@ -237,7 +237,7 @@ def _crow(r: dict) -> dict:
     return {k: r.get(k) for k in ("booking_id", "booking_number", "customer_name", "phone", "project", "tower", "flat",
             "customer_type", "total_deal_value", "total_agreement_value", "total_p5", "bills_raised", "cash_received",
             "account_received", "total_due", "advance_total", "days_overdue", "last_payment", "next_due_date",
-            "final_status", "cash_dues", "account_dues", *E.BANDS)}  # fmt: skip
+            "final_status", "cash_dues", "account_dues", "agreement_status", "held_until_agreement", *E.BANDS)}  # fmt: skip
 
 
 COUNT_COLS = ("flats", "units", "sold_regular", "sold_family", "hold", "remaining", "area_sqft")

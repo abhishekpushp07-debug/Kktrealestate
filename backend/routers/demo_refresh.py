@@ -176,6 +176,12 @@ async def _rebuild(as_of: str) -> tuple[str, dict]:
         await asyncio.sleep(5)
     if admin.RESEED_JOB.get("status") != "done":
         return f"failed: {admin.RESEED_JOB.get('reason') or 'story rebuild failed'}", extra
+    seed = await asyncio.create_subprocess_exec(
+        sys.executable, "tools/seed_3a_demo.py", cwd=BACKEND, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE
+    )  # 3A REQ-544: the agreement-gate demo bookings, through the normal API paths
+    _, err = await seed.communicate()
+    if seed.returncode != 0:
+        return f"failed: seed_3a_demo {err.decode()[-200:]}", extra
     gen = await asyncio.create_subprocess_exec(
         sys.executable, "tools/demo_journeys.py", cwd=BACKEND, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE
     )  # REQ-59: demo_journeys.md + STORY block for the new as-of

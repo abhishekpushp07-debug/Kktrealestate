@@ -54,7 +54,7 @@ REGISTRY = {
         "row_link": "/bookings/{booking_id}",
         "headline": "account_dues",
         "tieout": "Σ Account dues + Σ Cash dues = instalment outstanding (Outstanding & ageing, Cash + Account shares)",
-        "provider": C.customer_status,
+        "provider": C.customer_status_with_agreement,
         "formula": C.customer_status_formula,
         "illustration": C.customer_status_illustration,
         "date_mode": "as_of",
@@ -80,6 +80,8 @@ REGISTRY = {
             {"key": "stage", "label": "Stage", "type": "text", "width": 8},
             {"key": "booking_number", "label": "Booking no.", "type": "code", "width": 13},
             {"key": "booking_date", "label": "Booking date", "type": "date", "width": 11},
+            {"key": "agreement_status", "label": "Agreement", "type": "text", "width": 14},  # 3A REQ-542
+            {"key": "held_until_agreement", "label": "Held until agreement", "type": M, "width": 12},
         ],
         "totals": [
             "agreement_value",

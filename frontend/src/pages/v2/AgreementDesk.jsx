@@ -16,10 +16,10 @@ const TONE = {
   green: "border-emerald-300 bg-emerald-50 text-emerald-800",
 };
 
-async function download(status, format) {
+async function download(params, format) {
   try {
     const r = await api.get("/bookings/agreement-desk/list", {
-      params: { status: status || undefined, format },
+      params: { ...Object.fromEntries(Object.entries(params).filter(([, v]) => v)), format },
       responseType: "blob",
     });
     const a = document.createElement("a");
@@ -65,11 +65,40 @@ function Row({ r }) {
       <td className="px-3 py-2">
         <StatusPill status={r.status} testId={`agreement-desk-status-${r.booking_id}`} />
       </td>
-      <td className="px-3 py-2 text-right tabular-nums">{inr(r.p5_left_paise / 100)}</td>
+      <td className="px-3 py-2 text-right tabular-nums">
+        {inr(r.p5_net_paise / 100)}
+        <div className="text-xs text-txt-secondary">
+          recd {inr(r.p5_received_paise / 100)} · left {inr(r.p5_left_paise / 100)}
+        </div>
+      </td>
+      <td className="px-3 py-2 text-right tabular-nums">
+        {inr(r.account_received_paise / 100)}
+        {r.rule === "p5_first" && (
+          <div className="text-xs text-txt-secondary">cap {inr(r.cap_paise / 100)}</div>
+        )}
+      </td>
       <td className="px-3 py-2 text-right tabular-nums">{inr(r.held_paise / 100)}</td>
       <td className="px-3 py-2 text-right tabular-nums">{r.days_in_status ?? "—"}</td>
       <td className="px-3 py-2">
         <Alerts items={r.alerts} />
+      </td>
+      <td className="whitespace-nowrap px-3 py-2 text-xs">
+        <Link
+          to={`/bookings/${r.booking_id}`}
+          className="underline"
+          data-testid={`agreement-desk-open-${r.booking_id}`}
+        >
+          Open
+        </Link>
+        {(r.can_ask_full_p5 || r.status === "Ready for agreement") && (
+          <Link
+            to={`/bookings/${r.booking_id}#agreement`}
+            className="ml-2 underline"
+            data-testid={`agreement-desk-act-${r.booking_id}`}
+          >
+            {r.status === "Ready for agreement" ? "Agreement done" : "Ask for full P5"}
+          </Link>
+        )}
       </td>
     </tr>
   );
@@ -77,8 +106,15 @@ function Row({ r }) {
 
 export default function AgreementDesk() {
   const [status, setStatus] = useState("");
-  const q = status ? `?status=${encodeURIComponent(status)}` : "";
-  const { data, loading } = useFetch(`/bookings/agreement-desk/list${q}`, [status]);
+  const [f, setF] = useState({ project_id: "", block_id: "", family: "" });
+  const params = { status, ...f };
+  const q = new URLSearchParams(Object.entries(params).filter(([, v]) => v)).toString();
+  const { data, loading } = useFetch(`/bookings/agreement-desk/list${q ? `?${q}` : ""}`, [q]);
+  const { data: projects } = useFetch("/projects?page_size=100&with_total=false");
+  const { data: blocks } = useFetch(
+    f.project_id ? `/blocks?project_id=${f.project_id}&page_size=200` : null,
+    [f.project_id],
+  );
   const counts = data?.counts || {};
   return (
     <div className="space-y-4" data-testid="agreement-desk-page">
@@ -93,7 +129,7 @@ export default function AgreementDesk() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => download(status, "xlsx")}
+            onClick={() => download(params, "xlsx")}
             data-testid="agreement-desk-excel"
           >
             <Download className="mr-1 h-4 w-4" /> Excel
@@ -101,12 +137,49 @@ export default function AgreementDesk() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => download(status, "pdf")}
+            onClick={() => download(params, "pdf")}
             data-testid="agreement-desk-pdf"
           >
             <FileText className="mr-1 h-4 w-4" /> PDF
           </Button>
         </div>
+      </div>
+      <div className="flex flex-wrap gap-2 text-sm">
+        <select
+          className="rounded-md border px-2 py-1"
+          value={f.project_id}
+          onChange={(e) => setF({ project_id: e.target.value, block_id: "", family: f.family })}
+          data-testid="agreement-desk-project"
+        >
+          <option value="">All projects</option>
+          {(projects?.items || []).map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.name}
+            </option>
+          ))}
+        </select>
+        <select
+          className="rounded-md border px-2 py-1"
+          value={f.block_id}
+          onChange={(e) => setF({ ...f, block_id: e.target.value })}
+          disabled={!f.project_id}
+          data-testid="agreement-desk-tower"
+        >
+          <option value="">All towers</option>
+          {(blocks?.items || []).map((x) => (
+            <option key={x.id} value={x.id}>
+              {x.name}
+            </option>
+          ))}
+        </select>
+        <label className="flex items-center gap-1" data-testid="agreement-desk-family">
+          <input
+            type="checkbox"
+            checked={f.family === "true"}
+            onChange={(e) => setF({ ...f, family: e.target.checked ? "true" : "" })}
+          />
+          Family only
+        </label>
       </div>
       <div className="flex flex-wrap gap-2" data-testid="agreement-desk-filters">
         {["", ...STATUSES].map((s) => (
@@ -137,10 +210,12 @@ export default function AgreementDesk() {
                 <th className="px-3 py-2">Booking</th>
                 <th className="px-3 py-2">Customer</th>
                 <th className="px-3 py-2">Status</th>
-                <th className="px-3 py-2 text-right">P5 left</th>
+                <th className="px-3 py-2 text-right">P5</th>
+                <th className="px-3 py-2 text-right">Account vs cap</th>
                 <th className="px-3 py-2 text-right">Account held</th>
                 <th className="px-3 py-2 text-right">Days</th>
                 <th className="px-3 py-2">Alerts</th>
+                <th className="px-3 py-2">Actions</th>
               </tr>
             </thead>
             <tbody>

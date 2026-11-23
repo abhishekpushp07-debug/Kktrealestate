@@ -52,85 +52,96 @@ export function AgreementCard({ b, onChanged }) {
   };
   const signed = c.status.startsWith("Signed") || c.status === "Registered";
   return (
-    <Card testId="agreement-card">
-      <div className="flex flex-wrap items-center gap-3">
-        <h3 className="e-caps-blue">Agreement</h3>
-        <StatusPill status={c.status} testId="agreement-status" />
-        {c.days_in_status != null && (
-          <span className="text-xs text-[#8f9ab0]" data-testid="agreement-days">
-            {c.days_in_status} days · since {fmtDate(c.since)}
-          </span>
-        )}
-        {c.rule === "proportional" && (
-          <span className="e-tag-teal text-xs" data-testid="agreement-rule">
-            Old rule: proportional
-          </span>
-        )}
-        <div className="ml-auto flex gap-2">
-          {c.can_ask_full_p5 && (
-            <Button variant="outline" onClick={() => setAsk(true)} data-testid="ask-full-p5-btn">
-              Ask for full P5
-            </Button>
+    <div id="agreement">
+      <Card testId="agreement-card">
+        <div className="flex flex-wrap items-center gap-3">
+          <h3 className="e-caps-blue">Agreement</h3>
+          <StatusPill status={c.status} testId="agreement-status" />
+          {c.days_in_status != null && (
+            <span className="text-xs text-[#8f9ab0]" data-testid="agreement-days">
+              {c.days_in_status} days · since {fmtDate(c.since)}
+            </span>
           )}
-          {!signed && b.status === "Active" && (
-            <Button onClick={() => setOpen(true)} data-testid="agreement-done-btn">
-              Agreement done
-            </Button>
+          {c.rule === "proportional" && (
+            <span className="e-tag-teal text-xs" data-testid="agreement-rule">
+              Old rule: proportional
+            </span>
           )}
-          {signed && c.status !== "Registered" && (
-            <Button
-              variant="outline"
-              onClick={() => setOpen("reg")}
-              data-testid="agreement-register-btn"
-            >
-              Add registration
-            </Button>
-          )}
+          <div className="ml-auto flex gap-2">
+            {c.can_ask_full_p5 && (
+              <Button variant="outline" onClick={() => setAsk(true)} data-testid="ask-full-p5-btn">
+                Ask for full P5
+              </Button>
+            )}
+            {!signed && b.status === "Active" && (
+              <Button onClick={() => setOpen(true)} data-testid="agreement-done-btn">
+                Agreement done
+              </Button>
+            )}
+            {signed && c.status !== "Registered" && (
+              <Button
+                variant="outline"
+                onClick={() => setOpen("reg")}
+                data-testid="agreement-register-btn"
+              >
+                Add registration
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
-      <div className="mt-4 flex flex-wrap gap-6">
-        <Fact label="P5 total" value={r(c.p5_net_paise)} testId="agreement-p5-total" />
-        <Fact
-          label="P5 received (cleared)"
-          value={r(c.p5_received_paise)}
-          testId="agreement-p5-received"
-        />
-        <Fact label="P5 left" value={r(c.p5_left_paise)} testId="agreement-p5-left" strong />
-        <Fact
-          label="Account received"
-          value={r(c.account_received_paise)}
-          testId="agreement-account-received"
-        />
-        <Fact label="Held until agreement" value={r(c.held_paise)} testId="agreement-held" strong />
-        <Fact label="Agreement value" value={r(c.agreement_value_paise)} testId="agreement-value" />
-      </div>
-      {c.pending_cheques_paise > 0 && (
-        <p className="mt-3 text-xs text-[#b7791f]" data-testid="agreement-pending-cheques">
-          Cheques still to clear: {r(c.pending_cheques_paise)} — they count once cleared.
-        </p>
-      )}
-      {c.account_above_cap && (
-        <p className="mt-3 text-xs text-[#5b6b85]" data-testid="agreement-above-cap">
-          Account received is above the {r(c.cap_paise)} billed before the agreement — the extra
-          stays as an advance.
-        </p>
-      )}
-      {c.paper_missing && (
-        <p className="mt-3 text-xs text-[#c53030]" data-testid="agreement-paper-missing">
-          Agreement paper missing — upload the signed copy.
-        </p>
-      )}
-      {ask && <AskFullP5 b={b} c={c} onClose={() => setAsk(null)} onDone={done} />}
-      {open && (
-        <AgreementForm
-          b={b}
-          c={c}
-          registrationOnly={open === "reg"}
-          onClose={() => setOpen(false)}
-          onDone={done}
-        />
-      )}
-    </Card>
+        <div className="mt-4 flex flex-wrap gap-6">
+          <Fact label="P5 total" value={r(c.p5_net_paise)} testId="agreement-p5-total" />
+          <Fact
+            label="P5 received (cleared)"
+            value={r(c.p5_received_paise)}
+            testId="agreement-p5-received"
+          />
+          <Fact label="P5 left" value={r(c.p5_left_paise)} testId="agreement-p5-left" strong />
+          <Fact
+            label="Account received"
+            value={r(c.account_received_paise)}
+            testId="agreement-account-received"
+          />
+          <Fact
+            label="Held until agreement"
+            value={r(c.held_paise)}
+            testId="agreement-held"
+            strong
+          />
+          <Fact
+            label="Total agreement value"
+            value={r(c.agreement_value_paise)}
+            testId="agreement-value"
+          />
+        </div>
+        {c.pending_cheques_paise > 0 && (
+          <p className="mt-3 text-xs text-[#b7791f]" data-testid="agreement-pending-cheques">
+            Cheques still to clear: {r(c.pending_cheques_paise)} — they count once cleared.
+          </p>
+        )}
+        {c.account_above_cap && (
+          <p className="mt-3 text-xs text-[#5b6b85]" data-testid="agreement-above-cap">
+            Account received is above the {r(c.cap_paise)} billed before the agreement — the extra
+            stays as an advance.
+          </p>
+        )}
+        {c.paper_missing && (
+          <p className="mt-3 text-xs text-[#c53030]" data-testid="agreement-paper-missing">
+            Agreement paper missing — upload the signed copy.
+          </p>
+        )}
+        {ask && <AskFullP5 b={b} c={c} onClose={() => setAsk(null)} onDone={done} />}
+        {open && (
+          <AgreementForm
+            b={b}
+            c={c}
+            registrationOnly={open === "reg"}
+            onClose={() => setOpen(false)}
+            onDone={done}
+          />
+        )}
+      </Card>
+    </div>
   );
 }
 

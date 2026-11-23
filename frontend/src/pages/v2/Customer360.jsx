@@ -49,6 +49,7 @@ import { SendReminderButton } from "@/components/common/SendReminderButton";
 
 import { ConnectedTo } from "@/components/common/ConnectedTo";
 import { Button } from "@/components/ui/button";
+import { AgreementCard } from "@/components/booking/AgreementCard";
 
 // REQ-119: exactly five tabs; older ?tab= links land on the tab that now holds their content
 const TABS = ["overview", "bookings", "money", "kyc", "activity"];
@@ -872,6 +873,13 @@ function Overview({ c, P, id, can }) {
             </Link>
           ))}
           {c.bookings.length === 0 && <p className="text-sm text-txt-muted">No bookings yet.</p>}
+        </div>
+        <div className="mt-2 space-y-2" data-testid="c360-agreement-cards">
+          {c.bookings
+            .filter((b) => b.status === "Active")
+            .map((b) => (
+              <AgreementCard key={b.id} b={b} onChanged={() => {}} />
+            ))}
         </div>
       </Card>
       <ConnectedTo entity="customer" id={id} defaultOpen={["bookings"]} />

@@ -353,6 +353,31 @@ def alerts(b: dict, f: dict, days: int | None, p5_overdue: bool) -> list[dict]:
     return out
 
 
+async def _billed_map(ids: list[str]) -> dict:
+    """P5 / Account billed per p5_first booking (plan + rule bills), one aggregate."""
+    if not ids:
+        return {}
+    match = {
+        "booking_id": {"$in": ids},
+        "voided": {"$ne": True},
+        "$or": [{"trigger_type": {"$ne": "MANUAL"}}, {"source": {"$in": list(BR.CATCH_UP_SOURCES)}}],
+    }
+    grp = {"_id": "$booking_id", "c": {"$sum": "$cash_demand_paise"}, "a": {"$sum": "$account_demand_paise"}}
+    return {g["_id"]: g async for g in db.demands.aggregate([{"$match": match}, {"$group": grp}])}
+
+
+async def status_map(booking_ids: list[str]) -> dict:
+    """REQ-542: {booking_id: (agreement status, held until agreement paise)} for report rows (read only)."""
+    books = await db.bookings.find({"id": {"$in": booking_ids}}, _B).to_list(None)
+    billed = await _billed_map([b["id"] for b in books if BR.rule_of(b) == BR.P5_FIRST])
+    out = {}
+    for b in books:
+        g = billed.get(b["id"]) or {}
+        f = figures(b, [{"cash_demand_paise": g.get("c") or 0, "account_demand_paise": g.get("a") or 0}])
+        out[b["id"]] = (f["status"], f["held_paise"])
+    return out
+
+
 async def desk(user: dict, project_id=None, block_id=None, status=None, family=None) -> dict:
     """REQ-541: every active booking's agreement row; one bookings read + one demands aggregate (p5_first only)."""
     from deps import project_scope_filter
@@ -369,16 +394,7 @@ async def desk(user: dict, project_id=None, block_id=None, status=None, family=N
         q["customer_id"] = {"$in": list(fam)} if family else {"$nin": list(fam)}
     books = await db.bookings.find(q, _B).to_list(None)
     p5f = [b["id"] for b in books if BR.rule_of(b) == BR.P5_FIRST]
-    billed = {}
-    if p5f:
-        match = {
-            "booking_id": {"$in": p5f},
-            "voided": {"$ne": True},
-            "$or": [{"trigger_type": {"$ne": "MANUAL"}}, {"source": {"$in": list(BR.CATCH_UP_SOURCES)}}],
-        }
-        grp = {"_id": "$booking_id", "c": {"$sum": "$cash_demand_paise"}, "a": {"$sum": "$account_demand_paise"}}
-        async for g in db.demands.aggregate([{"$match": match}, {"$group": grp}]):
-            billed[g["_id"]] = g
+    billed = await _billed_map(p5f)
     overdue = (
         set(
             await db.demands.distinct(
@@ -419,7 +435,7 @@ async def desk(user: dict, project_id=None, block_id=None, status=None, family=N
                 "flat_number": (b.get("flat_snapshot") or {}).get("flat_number"),
                 "customer_name": b.get("customer_name"),
                 "phone": custs.get(b["customer_id"]),
-                "is_family": bool(b.get("is_family")),
+                "is_family": b["customer_id"] in fam,
                 **{
                     k: f[k]
                     for k in (

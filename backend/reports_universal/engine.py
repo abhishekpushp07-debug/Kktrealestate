@@ -144,6 +144,11 @@ async def dataset(user: dict, f: dict) -> dict:
             continue
         out.append(r)
     bids = [r["booking_id"] for r in out]
+    from services.agreement import status_map
+
+    ags = await status_map(bids)  # 3A REQ-542: shown only; no total reads them
+    for r in out:
+        r["agreement_status"], r["held_until_agreement"] = ags.get(r["booking_id"], (None, 0))
     pq = {
         "company_id": cid,
         "booking_id": {"$in": bids},

@@ -185,6 +185,19 @@ async def customer_status(user: dict, ctx: dict) -> list[dict]:
     )
 
 
+async def customer_status_with_agreement(user: dict, ctx: dict) -> list[dict]:
+    """3A REQ-542: the same rows plus the agreement status and held ₹ (shown only; no total reads them)."""
+    from services.agreement import status_map
+
+    rows = await customer_status(user, ctx)
+    ags = await status_map([r["booking_id"] for r in rows])
+    return [
+        dict(r, agreement_status=a[0], held_until_agreement=a[1])
+        for r in rows
+        for a in [ags.get(r["booking_id"], (None, 0))]
+    ]
+
+
 _ROW_MEMO: dict = {}  # booking id → (input fingerprint, row); per process, never trusted without the fingerprint
 
 
