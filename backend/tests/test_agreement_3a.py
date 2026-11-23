@@ -270,3 +270,29 @@ def test_plan_change_revision_keep_the_agreement(admin_headers):
     card = _get(h, f"/bookings/{b['id']}/agreement")
     assert card["status"] == "Signed (override)" and card["held_paise"] == 0
     assert DB.bookings.find_one({"id": b["id"]})["plan_acceptance"]["marked_at"] == signed
+
+
+def test_home_loan_before_agreement_warns_never_blocks(admin_headers):
+    """JRN-313: Loan Disbursement on a p5_first booking not yet signed → amber warning (preview + post); others none."""
+    h, m = admin_headers, _modes(admin_headers)
+    b = _p5_first_booking(h)
+    prev = lambda bid, code: _post(  # noqa: E731
+        h, "/payments/allocation-preview", {"booking_id": bid, "amount": 1000, "payment_mode_id": m[code]}
+    ).json()
+    w = prev(b["id"], "LOAN_DISBURSEMENT").get("warnings") or []
+    assert [x["code"] for x in w] == ["HOME_LOAN_BEFORE_AGREEMENT"] and w[0]["tone"] == "amber"
+    assert not prev(b["id"], "NEFT_RTGS").get("warnings")
+    prop = DB.bookings.find_one({"status": "Active", "billing_rule": "proportional"}, {"_id": 0, "id": 1})
+    assert not prev(prop["id"], "LOAN_DISBURSEMENT").get("warnings")
+    r = _pay(
+        h,
+        b,
+        m["LOAN_DISBURSEMENT"],
+        1000,
+        instrument={"number": "LN123", "bank_name": "SBI"},
+        bank_account_id=_get(h, "/master/bank-accounts")["items"][0]["id"],
+    )
+    assert r.status_code in (200, 201), r.text
+    assert "HOME_LOAN_BEFORE_AGREEMENT" in [x["code"] for x in r.json().get("warnings") or []]
+    al = _get(h, f"/bookings/{b['id']}/agreement").get("alerts") or []
+    assert all("Account above 10 %" not in a["text"] or a["text"].endswith("allowed, noted") for a in al)

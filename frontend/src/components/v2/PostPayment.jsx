@@ -209,6 +209,12 @@ export function PostPayment({ open, onOpenChange, bookingId, customerId, onPoste
   const set = (k, v) => setF((p) => ({ ...p, [k]: v }));
   const mode = modes.find((m) => m.value === f.payment_mode_id);
   const isCash = mode?.code === "CASH";
+  const loanBeforeAgreement =
+    mode?.code === "LOAN_DISBURSEMENT" &&
+    booking?.billing_rule === "p5_first" &&
+    !booking?.plan_acceptance?.marked_at &&
+    !booking?.agreement?.registered_on &&
+    !["Signed", "Registered"].includes(booking?.agreement?.status);
   const needsInst =
     mode &&
     !isCash &&
@@ -359,7 +365,9 @@ export function PostPayment({ open, onOpenChange, bookingId, customerId, onPoste
                 data-testid="pp-headroom-warning"
                 className="rounded-xl border border-amber/40 bg-amber2-50 px-4 py-3 text-left text-sm text-amber"
               >
-                <p className="font-semibold">Pending instruments exceed the agreed amount</p>
+                {done.warnings.some((w) => w.code === "PENDING_WOULD_EXCEED_CAP") && (
+                  <p className="font-semibold">Pending instruments exceed the agreed amount</p>
+                )}
                 {done.warnings.map((w) => (
                   <p key={w.code} className="mt-1">
                     {w.message}
@@ -648,6 +656,19 @@ export function PostPayment({ open, onOpenChange, bookingId, customerId, onPoste
                     </Field>
                   )}
                 </div>
+                {loanBeforeAgreement && (
+                  <div
+                    role="status"
+                    data-testid="pp-loan-before-agreement"
+                    className="rounded-xl border border-amber/40 bg-amber2-50 px-4 py-3 text-sm text-amber"
+                  >
+                    <p className="font-semibold">Home loan before agreement</p>
+                    <p className="mt-1">
+                      The agreement is not signed yet. The loan is recorded as usual — check with
+                      the bank.
+                    </p>
+                  </div>
+                )}
                 {needsInst && (
                   <div className="grid gap-4 md:grid-cols-3">
                     <Field label="Drawn on bank">

@@ -94,9 +94,23 @@ def upload_paper(api, b):
     return api.post(f"/uploads/{init['id']}/complete", {})["id"]
 
 
-def run(base):
+def plans_on_all_towers(api, proj):
+    """3A testers: the 3ADEMO plans assigned on every tower of the project (audited plan-assignment API)."""
+    for blk in api.get("/blocks", project_id=proj["id"], page_size=50)["items"]:
+        for code in ("3ADEMO", *PLANS):
+            if code == "3ADEMO" and not any(
+                p.get("code") == code for p in api.get("/master/payment-plans", page_size=200)["items"]
+            ):
+                continue
+            plan(api, proj["id"], blk["id"], code)
+        print("3ADEMO plans on", blk["name"])
+
+
+def run(base, all_towers=False):
     api = Api(base)
     proj = next(p for p in api.get("/projects", page_size=50)["items"] if p["code"] == "SGH")
+    if all_towers:
+        return plans_on_all_towers(api, proj)
     mine = {b.get("remarks"): b for b in api.get("/bookings", project_id=proj["id"], page_size=200)["items"]}
     custs = [c for c in api.get("/customers", page_size=50)["items"]]
     flats = ready_flats(api, proj["id"])
@@ -155,4 +169,6 @@ def run(base):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="http://localhost:8001")
-    sys.exit(run(ap.parse_args().base))
+    ap.add_argument("--plans-on-all-towers", action="store_true")
+    a = ap.parse_args()
+    sys.exit(run(a.base, a.plans_on_all_towers))

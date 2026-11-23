@@ -126,8 +126,8 @@ export function AgreementCard({ b, onChanged, label }) {
         )}
         {c.account_above_cap && (
           <p className="mt-3 text-xs text-[#5b6b85]" data-testid="agreement-above-cap">
-            Account received is above the {r(c.cap_paise)} billed before the agreement — the extra
-            stays as an advance.
+            Account above 10 % before agreement — allowed, noted. The extra over the{" "}
+            {r(c.cap_paise)} billed stays as an advance.
           </p>
         )}
         {c.paper_missing && (
@@ -253,7 +253,7 @@ function AgreementForm({ b, c, registrationOnly, onClose, onDone }) {
     : !papers.length
       ? "Upload the signed agreement first"
       : blocked && !c.can_override
-        ? `P5 ${r(c.p5_left_paise)} is still to be received — only the Owner can override`
+        ? `P5 ${r(c.p5_left_paise)} is still to be received — the agreement can be done only after the full P5 is cleared`
         : needOverride && "Write why the agreement is done before full P5";
   const save = () =>
     (registrationOnly
@@ -304,8 +304,14 @@ function AgreementForm({ b, c, registrationOnly, onClose, onDone }) {
                 {blocked && (
                   <div className="mt-3 space-y-2" data-testid="agreement-blocked">
                     <p className="text-sm text-[#c53030]">
-                      The agreement can be done only after the full P5 is received.
+                      P5 {r(c.p5_left_paise)} is still to be received — the agreement can be done
+                      only after the full P5 is cleared.
                     </p>
+                    {!c.can_override && (
+                      <p className="text-xs text-[#5b6b85]" data-testid="agreement-override-hint">
+                        The Owner or Super Admin can override with a reason.
+                      </p>
+                    )}
                     {c.can_override && (
                       <Input
                         placeholder="Owner override — why now"

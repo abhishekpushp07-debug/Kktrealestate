@@ -31,6 +31,21 @@ def status_of(b: dict, p5_left: int) -> str:
     return "Ready for agreement" if p5_left <= 0 else "Not ready"
 
 
+def loan_warning(b: dict, mode_code: str | None) -> list[dict]:
+    """3A: amber "Home loan before agreement" (a warning only, never a block) on a p5_first booking not yet agreed."""
+    if mode_code != "LOAN_DISBURSEMENT" or BR.rule_of(b) != BR.P5_FIRST:
+        return []
+    if BR.is_agreed(b) or (b.get("agreement") or {}).get("registered_on"):
+        return []
+    return [
+        {
+            "code": "HOME_LOAN_BEFORE_AGREEMENT",
+            "tone": "amber",
+            "message": "Home loan before agreement — the agreement is not signed yet; the loan is recorded, check with the bank",
+        }
+    ]
+
+
 def figures(b: dict, demands: list[dict]) -> dict:
     """Pure: the card's money facts from the booking summary (cleared receipts only) and its live bills."""
     s = b.get("summary") or {}
@@ -346,7 +361,7 @@ def alerts(b: dict, f: dict, days: int | None, p5_overdue: bool) -> list[dict]:
         else:
             out.append({"tone": "green", "text": "Ready for agreement"})
     if f["account_above_cap"]:
-        out.append({"tone": "info", "text": "Account above 10 % before agreement"})
+        out.append({"tone": "info", "text": "Account above 10 % before agreement — allowed, noted"})
     if f["held_paise"]:
         out.append({"tone": "info", "text": f"{fmt_inr(f['held_paise'])} held until agreement"})
     if st.startswith("Signed") and days is not None and days > SIGNED_UNREGISTERED_DAYS:

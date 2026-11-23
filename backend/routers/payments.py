@@ -212,9 +212,14 @@ async def allocation_preview(body: AllocationPreviewIn, user: dict = Depends(req
     booking = await get_or_404(db.bookings, body.booking_id, "Booking", {"company_id": user["company_id"]})
     ensure_project_access(user, booking["project_id"])
     mode = await get_or_404(db.payment_modes, body.payment_mode_id, "Payment mode", {"is_active": True})
-    return present_money(
+    from services.agreement import loan_warning
+
+    out = present_money(
         await ALLOC.plan(booking, to_paise(body.amount), "Cash" if mode["code"] == "CASH" else "Account")
     )
+    if w := loan_warning(booking, mode["code"]):
+        out["warnings"] = w
+    return out
 
 
 async def _compensate(booking_id: str, comp: dict):
@@ -592,8 +597,11 @@ async def _post_payment(body: PaymentIn, request: Request, user: dict):
 
 async def _headroom_warnings(booking: dict, p: dict) -> list[dict]:
     """Phase K: cap rule unchanged (blocks only when CLEARED would exceed). Warn when cleared + PENDING instruments would exceed the agreed bucket."""
+    from services.agreement import loan_warning
+
+    loan = loan_warning(booking, p.get("payment_mode_code"))
     if p["against"] != "FLAT_VALUE":
-        return []
+        return loan
     cat = p["payment_category"]
     agreed = await share_cap(booking, cat)
     cleared = await bucket_paid(booking["id"], cat)
@@ -632,8 +640,8 @@ async def _headroom_warnings(booking: dict, p: dict) -> list[dict]:
                     f"is revised."
                 ),
             }
-        ]
-    return []
+        ] + loan
+    return loan
 
 
 @router.get("/cheques-in-hand")
