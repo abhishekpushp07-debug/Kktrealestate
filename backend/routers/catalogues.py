@@ -560,7 +560,7 @@ async def get_bundle(request: Request, user: dict = Depends(require("masters.cat
     data = await ttlcache.cached(
         f"bundle:{ttlcache.scope_key(user)}:{await current_version()}", 15, lambda: bundle(user["company_id"], user)
     )
-    return etag_response(request, data)
+    return etag_response(request, data, max_age=0)  # 3P-A: revalidate every time (304 when unchanged)
 
 
 @router.get("/{ctype}")

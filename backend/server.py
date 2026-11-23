@@ -1038,6 +1038,27 @@ if _cors_list or _cors_regex:
             "Content-Disposition",
         ],
     )
+_CATALOGUE_FEEDS = ("/api/master/", "/api/projects", "/api/blocks", "/api/structure", "/api/floor-templates")
+
+
+@app.middleware("http")
+async def _catalogue_bump(request, call_next):
+    """3P-A: any successful master / project / tower write moves the catalogue version → every dropdown refreshes."""
+    resp = await call_next(request)
+    if (
+        request.method in ("POST", "PUT", "PATCH", "DELETE")
+        and resp.status_code < 400
+        and request.url.path.startswith(_CATALOGUE_FEEDS)
+    ):
+        try:
+            from routers.catalogues import bump_version
+
+            await bump_version()
+        except Exception:  # noqa: BLE001 — never fail the write because of the list version
+            logger.warning("catalogue version bump failed", exc_info=True)
+    return resp
+
+
 app.add_middleware(ETagMiddleware)
 app.add_middleware(GZipMiddleware, minimum_size=1024, compresslevel=5)  # 3I: level 9 cost 90 ms per 3 MB
 app.add_middleware(IdempotencyMiddleware)

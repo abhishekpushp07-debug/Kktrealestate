@@ -5,7 +5,10 @@ import { onSessionReset } from "@/lib/session";
 
 const KEY = "catalogues_v1";
 let mem = null;
+let memAt = 0;
+let stale = false;
 const subs = new Set();
+const FRESH_MS = 30000; // 3P-A: another user's change shows within 60 s — a form opened later revalidates
 
 let inflight = null;
 onSessionReset(() => {
@@ -29,11 +32,14 @@ async function _loadCatalogues(force) {
       headers,
       validateStatus: (s) => s === 200 || s === 304,
     });
-    mem = r.status === 304 ? cached.data : r.data;
+    mem = r.status === 304 && cached ? cached.data : r.data;
+    memAt = Date.now();
+    stale = false;
     await idbSet(KEY, { etag: r.headers.etag, version: mem?.version, data: mem });
   } catch (e) {
-    if (cached) mem = cached.data;
-    else throw e;
+    stale = true; // keep the last good list
+    if (cached && !mem) mem = cached.data;
+    else if (!mem) throw e;
   }
   subs.forEach((f) => f(mem));
   return mem;
@@ -54,6 +60,8 @@ export function useCatalogues() {
         if (c?.data && !mem && mounted.current) setData(c.data);
       });
       loadCatalogues().catch(() => {});
+    } else if (Date.now() - memAt > FRESH_MS) {
+      loadCatalogues(true).catch(() => {}); // cheap: ETag → 304 when nothing changed
     }
     return () => {
       mounted.current = false;
@@ -71,5 +79,13 @@ export function useCatalogues() {
         parent_id: i.parent_id,
       }));
   const label = (type, id) => (data?.types?.[type] || []).find((i) => i.id === id)?.label || "";
-  return { catalogues: data, loading: !data, opts, label, version: data?.version };
+  return {
+    catalogues: data,
+    loading: !data,
+    opts,
+    label,
+    version: data?.version,
+    stale,
+    refresh: invalidateCatalogues,
+  };
 }

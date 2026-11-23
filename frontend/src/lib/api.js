@@ -146,8 +146,16 @@ export const restoreSession = () => {
 };
 export const csrfHeaders = () => ({ "X-CSRF-Token": tokens.csrf || "" });
 
+const CATALOGUE_FEEDS = /^\/?(master\/|projects|blocks|structure|floor-templates|catalogues)/;
 api.interceptors.response.use(
-  (r) => r,
+  (r) => {
+    // 3P-A: a saved master / project / tower refreshes every dropdown at once
+    const m = (r.config?.method || "get").toLowerCase();
+    if (m !== "get" && CATALOGUE_FEEDS.test(r.config?.url || "")) {
+      import("@/hooks/useCatalogues").then((h) => h.invalidateCatalogues().catch(() => {}));
+    }
+    return r;
+  },
   async (error) => {
     const { config, response } = error;
     const rid =
