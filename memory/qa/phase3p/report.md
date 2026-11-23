@@ -46,3 +46,29 @@ Tag: `phase-3p` (the final 3P commit). Base: `6fc61d3` (first-launch reset kept 
 - **Browser:**
   - testing agent iteration_57: all journeys pass after the consent fix;
   - own smoke: Payment Plans two-tower form shows "<Tower>: 90 % — add 10 %" with Save disabled.
+
+## Fix round 1 (root: tester iteration_34; our retest: iteration_58)
+- `79fc547` **HIGH-1:**
+  - stage plan edits send `version` (Masters → Stage Plans and Project → Plans tab);
+  - a stale edit gets 409 VERSION_CONFLICT "Changed by someone else — reload".
+- `3667e05` Edit keeps the plan's internal name. The default "<Tower> stage plan" label is not stored, and `display_name: ""` clears it, so a rename can be fully undone.
+- `59002d4` **HIGH-2:**
+  - the Idempotency-Key is tied to the request body: the same body reuses its key (double press or retry), a changed body or any 4xx gets a new key;
+  - IDEMPOTENCY_MISMATCH is never shown raw;
+  - field errors clear on edit.
+- `110d09b` The form has `noValidate`, so the app's own plain email and pincode messages appear inline under the field.
+- `06ad039` Server pattern errors are plain words: "Enter a valid email, like name@example.com", "Pincode must be 6 digits".
+- `53b0adf` **REQ-556:** the "List may be out of date — Refresh" line appears at the top of the page when a list refresh fails.
+- `b92e2d4` One catalogue revalidate per 30 s window (shared in-flight request). The tester saw 21 parallel requests before this.
+- `8e228fd` **REQ-588:** a stage-raised bill has the same amounts on the ERP schedule (Payment dues), the portal schedule and the bill itself (asserted).
+- `84b172d` purge_tester also removes tester-named towers with no bookings.
+  - Purged from the preview: 32 tscheck towers (47 flats, 23 stage plans), 17 tscheck plans, 20 flat types, 15 customers, 4 bookings (with their 14 bills and 18 ledger rows).
+  - These were made 16:52–17:01 by the independent tester, plus 2 customers from iteration_58.
+  - Q-96 still IDENTICAL.
+- **Gates:**
+  - Full suite standalone (`full_sa3.log`): 1247 passed, 13 skipped, 2 failed.
+    - `test_f5`: pre-existing.
+    - `effects/test_events.py::test_transfer_effects` is order-dependent: it needs `test_payment_post_effects` to run first in the same worker. It passes when the module is run on its own (17/17) and passed in every earlier full run.
+  - Targeted run after the last commits: 37 passed (customers, 3P, idempotency, stage plans, masters, templates, format, browser controls, OpenAPI, permission matrix).
+  - Tie-out 0 failed (`tieout3.log`). Old-model 8/8 (`oldmodel3.log`).
+  - Build: served `main.9ac35019.js` = build.
