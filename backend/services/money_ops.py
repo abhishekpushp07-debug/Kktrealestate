@@ -344,6 +344,16 @@ async def reproportion_open_demands(
         pct_of(booking["cash_agreed_paise"], total_pct),
         pct_of(booking["account_agreed_paise"], total_pct),
     )
+    from services import billing_rule as BR
+
+    if BR.rule_of(booking) == BR.P5_FIRST:  # 3A: re-split to the rule's targets (P5 first) instead of the same %
+        demands = [d for d in demands if d.get("trigger_type") != "MANUAL" or d.get("source") in BR.CATCH_UP_SOURCES]
+        open_ = [d for d in open_ if d in demands]
+        total_pct = sum(pct(d) for d in demands if d.get("trigger_type") != "MANUAL")
+        A, P = booking["account_agreed_paise"], booking["cash_agreed_paise"]
+        target_c, target_a, _ = BR.step(A, P, min(total_pct, 100), BR.is_agreed(booking), 0, 0)
+        if any(d.get("source") == "p5_balance" for d in demands):  # "Ask for full P5" already billed all of P5
+            target_c = P
     fixed = [d for d in demands if d["status"] not in OPEN_DEMAND_STATUSES]
     rem_c = target_c - sum(d["cash_demand_paise"] for d in fixed)
     rem_a = target_a - sum(d["account_demand_paise"] for d in fixed)

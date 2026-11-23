@@ -530,7 +530,11 @@ async def _allotment_data(booking_id: str, user: dict, pdf: bool = False):
     b, customer, demands, payments, ledger, company = await _booking_bundle(booking_id, user)
     sched = []
     prev = 0
-    for m in b.get("milestone_template_snapshot") or []:
+    from services import billing_rule as BR
+
+    tmpl = b.get("milestone_template_snapshot") or []
+    rule = BR.projection(b, [m["cumulative_percent"] for m in tmpl]) if BR.rule_of(b) == BR.P5_FIRST else None
+    for i, m in enumerate(tmpl):
         inc = m["cumulative_percent"] - prev
         prev = m["cumulative_percent"]
         sched.append(
@@ -539,8 +543,8 @@ async def _allotment_data(booking_id: str, user: dict, pdf: bool = False):
                 "name": m["name"],
                 "cumulative_percent": m["cumulative_percent"],
                 "incremental_percent": inc,
-                "cash_paise": pct_of(b["cash_agreed_paise"], inc),
-                "account_paise": pct_of(b["account_agreed_paise"], inc),
+                "cash_paise": rule[i][0] if rule else pct_of(b["cash_agreed_paise"], inc),
+                "account_paise": rule[i][1] if rule else pct_of(b["account_agreed_paise"], inc),
                 "total_paise": pct_of(b["agreement_value_paise"], inc),
             }
         )

@@ -6,6 +6,7 @@ import logging
 from datetime import date, timedelta
 
 from db import db
+from services import billing_rule as BR
 from services import clock
 from services.definitions import days_to_pay
 from services.ledger import raise_other_charges, rebuild
@@ -93,6 +94,10 @@ def schedule(booking: dict, block: dict, demands: list[dict]) -> list[dict]:
     by_seq = {d.get("installment_seq"): d for d in demands if not d.get("voided")}
     rows, cum = [], 0.0
     today = clock.today().isoformat()
+    p5f = BR.rule_of(booking) == BR.P5_FIRST
+    if p5f:  # 3A: not-yet-due rows show the rule's split after what is already billed
+        billed = list(BR.billed([d for d in demands if not d.get("voided")]))
+        agreed, A, P = BR.is_agreed(booking), booking["account_agreed_paise"], booking["cash_agreed_paise"]
     for ins in ins_list:
         cum = round(cum + ins["percent"], 2)
         c_exp, a_exp = (
@@ -100,6 +105,9 @@ def schedule(booking: dict, block: dict, demands: list[dict]) -> list[dict]:
             pct_of(booking["account_agreed_paise"], ins["percent"]),
         )
         d = by_seq.get(ins["seq"])
+        if p5f and not d:
+            c_exp, a_exp, _ = BR.step(A, P, min(cum, 100), agreed, *billed)
+            billed[0], billed[1] = billed[0] + c_exp, billed[1] + a_exp
         exp = expected_date(ins, booking, block)
         if d:
             c_exp, a_exp = d["cash_demand_paise"], d["account_demand_paise"]
@@ -157,7 +165,35 @@ def next_raise(booking: dict, cum: float, percent: float) -> tuple[int, int, flo
     )
 
 
-def charges_raised(booking: dict, cum: float, possession: bool) -> int:
+def rule_raise(booking: dict, cum: float, percent: float, billed: list) -> tuple[int, int, float]:
+    """3A: the stage split under the booking's billing rule. `billed` = [P5, Account] billed so far, updated in place.
+    Proportional bookings get next_raise unchanged (byte-identical)."""
+    if BR.rule_of(booking) != BR.P5_FIRST:
+        return next_raise(booking, cum, percent)
+    cum = round(cum + percent, 2)
+    if cum >= 99.995:
+        cum = 100.0
+    dc, da, _ = BR.step(
+        booking["account_agreed_paise"], booking["cash_agreed_paise"], cum, BR.is_agreed(booking), *billed
+    )
+    billed[0], billed[1] = billed[0] + dc, billed[1] + da
+    return dc, da, cum
+
+
+async def _billed(booking: dict) -> list:
+    if BR.rule_of(booking) != BR.P5_FIRST:
+        return [0, 0]
+    return list(
+        BR.billed(
+            await db.demands.find(
+                {"booking_id": booking["id"], "voided": {"$ne": True}},
+                {"_id": 0, "cash_demand_paise": 1, "account_demand_paise": 1, "trigger_type": 1, "source": 1},
+            ).to_list(None)
+        )
+    )
+
+
+def charges_raised(booking: dict, cum: float, possession: bool, billed_a: int | None = None) -> int:
     """Other charges (agreement-GST share, possession charges) that posting raises alongside, on a copy of the lines."""
     import copy
 
@@ -167,18 +203,27 @@ def charges_raised(booking: dict, cum: float, possession: bool) -> int:
     before = sum(line.get("demanded_paise") or 0 for line in b["other_charges"])
     if possession:
         raise_other_charges(b, "on_possession", "preview", None)
-    raise_stage_charges(b, cum, "preview")
+    raise_stage_charges(b, cum, "preview", gst_by=_gst_by(booking, billed_a))
     return sum(line.get("demanded_paise") or 0 for line in b["other_charges"]) - before
+
+
+def _gst_by(booking: dict, billed_a: int | None):
+    """3A: p5_first GST line follows the Account billed (GST total × Account billed / A); None = cumulative % (old)."""
+    if billed_a is None or BR.rule_of(booking) != BR.P5_FIRST:
+        return None
+    return lambda total: BR.gst_target(total, billed_a, booking["account_agreed_paise"])
 
 
 async def preview_raise(booking: dict, installments: list[dict], possession: bool) -> tuple[int, int, int]:
     """(cash, account, other charges) that raising `installments` now will post for this booking."""
     _, _, cum = await _raised_state(booking)
+    billed = await _billed(booking)
     cash = acct = 0
     for ins in sorted(installments, key=lambda x: x["seq"]):
-        c, a, cum = next_raise(booking, cum, ins["percent"])
+        c, a, cum = rule_raise(booking, cum, ins["percent"], billed)
         cash, acct = cash + c, acct + a
-    return cash, acct, charges_raised(booking, cum, possession)
+    p5f = BR.rule_of(booking) == BR.P5_FIRST
+    return cash, acct, charges_raised(booking, cum, possession, billed[1] if p5f else None)
 
 
 _RAISED_FIELDS = {
@@ -190,6 +235,10 @@ _RAISED_FIELDS = {
     "percent": 1,
     "cumulative_percent": 1,
     "absorbed_installment_seqs": 1,
+    "cash_demand_paise": 1,
+    "account_demand_paise": 1,
+    "trigger_type": 1,
+    "source": 1,
 }
 
 
@@ -251,9 +300,13 @@ async def _after_raise(
                 upd["other_charges"] = booking["other_charges"]
         from services.breakdown import raise_stage_charges
 
+        p5f = BR.rule_of(booking) == BR.P5_FIRST
+        run_a = (await _billed(booking))[1] - sum(d_["account_demand_paise"] for d_ in created) if p5f else None
         # CR-3: attribute the agreement-GST increment per stage (catch-up of several stages → one history entry each),
         # so undo of one stage unwinds only its share
         for d_ in created:
+            if p5f:
+                run_a += d_["account_demand_paise"]
             if raise_stage_charges(  # the stage's GST part is due with the stage bill itself
                 booking,
                 d_["cumulative_percent"],
@@ -261,10 +314,11 @@ async def _after_raise(
                 d_.get("trigger_stage_id"),
                 d_.get("due_date") or due,
                 d_.get("demand_date"),
+                gst_by=_gst_by(booking, run_a),
             ):
                 upd["other_charges"] = booking["other_charges"]
         if raise_stage_charges(
-            booking, cum, posted_at, None, due
+            booking, cum, posted_at, None, due, gst_by=_gst_by(booking, run_a)
         ):  # any remainder (e.g. raised_percent drift) stays attributable to no stage
             upd["other_charges"] = booking["other_charges"]
         await rebuild(booking["id"], also_set=upd)  # 3I: one booking write (was: this $set, then the rebuild's)
@@ -304,6 +358,9 @@ async def raise_demands(
     raised, raised_names, cum = await _raised_state(booking, existing)
     created = []
     possession_hit = False
+    billed = list(BR.billed(existing)) if existing is not None else await _billed(booking)
+    if BR.rule_of(booking) != BR.P5_FIRST:
+        billed = [0, 0]
     for ins in sorted(booking["payment_plan_snapshot"]["installments"], key=lambda x: x["seq"]):
         if (
             ins["seq"] in raised or ins["name"].strip().lower() in raised_names
@@ -312,7 +369,7 @@ async def raise_demands(
         td = trigger_date(ins, booking, block)
         if not td or td > today:
             continue
-        cash_d, acc_d, cum = next_raise(booking, cum, ins["percent"])
+        cash_d, acc_d, cum = rule_raise(booking, cum, ins["percent"], billed)
         due_days = days_to_pay(company, ins)
         d = {
             "id": new_id(),

@@ -413,6 +413,8 @@ async def create_booking(body: BookingIn, request: Request, user: dict = Depends
         "customer_phone": customer.get("phone"),
         "co_applicant_customer_ids": body.co_applicant_customer_ids,
         "booking_date": body.booking_date.isoformat(),
+        "billing_rule": project.get("billing_rule")
+        or "p5_first",  # 3A REQ-526: a booking keeps the rule it started with
         "agreement_value_paise": to_paise(body.agreement_value),
         "cash_agreed_paise": to_paise(body.cash_agreed),
         "account_agreed_paise": to_paise(body.account_agreed),

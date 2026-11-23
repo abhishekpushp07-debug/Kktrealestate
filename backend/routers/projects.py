@@ -125,6 +125,7 @@ class ProjectUpdate(StrictModel):
         default=None, min_length=1, max_length=20
     )  # PS.4: editable while the project has no bookings
     default_cash_percent: float | None = Field(default=None, ge=0, le=100)
+    billing_rule: Literal["p5_first", "proportional"] | None = None  # 3A REQ-526: new bookings only
     cancellation_policy: CancellationPolicy | None = None
     bounce_policy: BouncePolicy | None = None
     description: str | None = None

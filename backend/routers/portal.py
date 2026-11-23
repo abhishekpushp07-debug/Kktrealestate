@@ -780,7 +780,11 @@ async def booking_schedule(b: dict = Depends(portal_booking)):
     }
     prev = 0
     rows = []
-    for m in b.get("milestone_template_snapshot") or []:
+    from services import billing_rule as BR
+
+    tmpl = b.get("milestone_template_snapshot") or []
+    rule = BR.projection(b, [m["cumulative_percent"] for m in tmpl]) if BR.rule_of(b) == BR.P5_FIRST else None
+    for i, m in enumerate(tmpl):
         inc = m["cumulative_percent"] - prev
         prev = m["cumulative_percent"]
         d = dem.get(m["seq"])
@@ -789,8 +793,8 @@ async def booking_schedule(b: dict = Depends(portal_booking)):
                 "seq": m["seq"],
                 "name": m["name"],
                 "cumulative_percent": m["cumulative_percent"],
-                "cash_paise": pct_of(b["cash_agreed_paise"], inc),
-                "account_paise": pct_of(b["account_agreed_paise"], inc),
+                "cash_paise": rule[i][0] if rule else pct_of(b["cash_agreed_paise"], inc),
+                "account_paise": rule[i][1] if rule else pct_of(b["account_agreed_paise"], inc),
                 "total_paise": pct_of(b["agreement_value_paise"], inc),
                 "construction_status": done.get(m["seq"], {}).get("status", "Pending"),
                 "completed_on": done.get(m["seq"], {}).get("completed_on"),

@@ -156,6 +156,8 @@ def _snapshot_preview_into_test_db():
                 validationAction=info["options"].get("validationAction", "error"),
             )
     dst.leases.delete_many({})  # let the private backend run its own (idempotent) startup on the copy
+    # 3A: the legacy suite exercises the proportional split; 3A tests switch a project to p5_first explicitly
+    dst.projects.update_many({"billing_rule": {"$exists": False}}, {"$set": {"billing_rule": "proportional"}})
     dst.settings.update_one(
         {"key": "test_db_marker"}, {"$set": {"value": True, "source": PREVIEW_DB, "at": time.time()}}, upsert=True
     )

@@ -427,6 +427,8 @@ async def create_demand(
     """Incremental demand for a booking when construction moves to milestone.cumulative_percent."""
     if booking.get("status") != "Active":  # law: no demands on cancelled / transferred-away bookings
         return None
+    if booking.get("billing_rule") == "p5_first":
+        raise ValueError("ledger.create_demand is the old milestone path; p5_first bookings bill via dues_engine (3A)")
     new_pct = milestone["cumulative_percent"]
     old_pct = booking.get("construction_percent", 0)
     c_old, a_old = _orders(booking["cash_agreed_paise"], booking["account_agreed_paise"], old_pct)

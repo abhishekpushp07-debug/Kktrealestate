@@ -206,14 +206,19 @@ def raise_stage_charges(
     stage_id: str | None = None,
     due: str | None = None,
     bill_day: str | None = None,
+    gst_by=None,
 ) -> list[dict]:
     """Lines with timing 'stage' are demanded proportionally to the cumulative raised %. Each increment is kept in `demand_history`
-    (one ledger row per increment; undo of a stage pops its increment)."""
+    (one ledger row per increment; undo of a stage pops its increment). 3A: `gst_by(total)` gives the agreement-GST line's
+    target for p5_first bookings (it follows the Account billed)."""
     lines, changed = booking.get("other_charges") or [], False
     for l in lines:
         if l.get("demand_at") != "stage":
             continue
-        target = min(l["total_paise"], pct_of(l["total_paise"], cum_percent))
+        if gst_by and l.get("code") == AGR_GST_CODE:
+            target = gst_by(l["total_paise"])
+        else:
+            target = min(l["total_paise"], pct_of(l["total_paise"], cum_percent))
         delta = target - (l.get("demanded_paise") or 0)
         if delta > 0:
             l["demanded_paise"], l["demanded_at"], changed = target, l.get("demanded_at") or at, True

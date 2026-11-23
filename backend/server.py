@@ -308,6 +308,16 @@ async def _pricing_ps():
     await ensure_parking_slot_types()
     await ensure_area_types()
     await migrate_bookings()
+    await _billing_rule_tag()
+
+
+async def _billing_rule_tag():
+    """3A REQ-532: every booking that existed before 3A keeps the old proportional split (additive, once, audited)."""
+    from utils import write_audit
+
+    r = await db.bookings.update_many({"billing_rule": {"$exists": False}}, {"$set": {"billing_rule": "proportional"}})
+    if r.modified_count:
+        await write_audit(None, "booking.billing_rule_tagged", "booking", "*", after={"proportional": r.modified_count})
 
 
 async def _supabase_buckets():
