@@ -9,6 +9,7 @@ from pydantic import Field, field_validator
 from db import db
 from deps import project_scope_filter, require
 from models_out import CustomersOut, CustomersOutPage
+from routers.crm import ProfileIn  # noqa: E402
 from services import clock
 from services.kyc import (
     normalize_phone,
@@ -37,8 +38,6 @@ from utils import (
     to_csv,
     write_audit,
 )
-
-from routers.crm import ProfileIn  # noqa: E402
 
 router = APIRouter(prefix="/customers", tags=["customers"])
 KYC_FIELDS = ("pan", "aadhaar")

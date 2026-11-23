@@ -51,7 +51,9 @@ def test_stage_complete_raises_p5_first_dues_end_to_end(admin_headers):
     bid = r.json()["id"]
     DB.bookings.update_one({"id": bid}, {"$set": {"billing_rule": "p5_first"}})
     assert (
-        _post(h, f"/bookings/{bid}/payment-plan", {"payment_plan_id": plan.json()["id"], "reason": "3P stage chain"}).status_code
+        _post(
+            h, f"/bookings/{bid}/payment-plan", {"payment_plan_id": plan.json()["id"], "reason": "3P stage chain"}
+        ).status_code
         == 200
     )
     b = _get(h, f"/bookings/{bid}")
