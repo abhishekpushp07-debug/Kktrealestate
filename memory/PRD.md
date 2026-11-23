@@ -969,3 +969,15 @@ See `/app/memory/prd_phase11c.md`. Tested: `/app/test_reports/iteration_13.json`
   - Owner decisions: ₹0 stage bills; whether plan change should be guarded on agreed p5_first bookings.
   - Volume report tie-outs: 4 failures that are the same on rc code.
   - Desk filters to shadcn Select.
+
+## Phase 3P — Priority fixes (2026-11-23, tag phase-3p 540a8ce)
+- Master list refresh, per-tower stage/payment plans, stage-complete dues, atomic customer create/edit with idempotency, inline booking price, preview-data safety, tester cleanup. Report: `memory/qa/phase3p/report.md`.
+
+## Phase 3D — Day-1 flow from zero (2026-11-24, tag phase-3d 721b2cf)
+- "Due when" on payment plan rows ("…booking" stages bill at booking); flats always carry the flat type's saleable area; one-click "Use the flat type's area" in booking.
+- New towers (New tower form) start with no stages until their stage plan is saved; one save creates all floors + flats from a floor template; honest What's-left steps with links.
+- Wizard summary/Confirm/schedule use price-card figures, type names, P5-first split, fit at 1280 px.
+- Official document numbers (P5/…, KKT/INV/…) lead on toast, lists, ledger, print, PDF; bills show own % + cumulative; dues preview matches the real bill with a 3 s fallback; "Ties to ledger ✓" in report mode; Masters breadcrumb.
+- Gates: extended Q-96 checksum identical, tie-out 0, old-model 8/8, deployment PASS. Report: `memory/qa/phase3d/report.md`.
+- Phase 3R (Royal finish for reports) parked on `wip/3r` (9c0d786); resumes after 3D.
+- Backlog: show-to-customers default, "held until agreement" hint in the P5-first schedule, type names in booking header, verification record number.
