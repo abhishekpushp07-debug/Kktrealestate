@@ -95,3 +95,32 @@ Base: `rc-2026-11-23`. Commits are small pockets, each with targeted tests. Only
    - Q-88 preview: IDENTICAL except BK-2627-3293 (p5_first, excluded by design). On the stage write, rc raises a ₹0 bill for its seq 4 and the new code writes a stage marker; that is decision 1.
    - Tie-outs: preview, medium and volume each 0 failed.
    - `yarn build` passes; the served bundle `main.f638f9d2.js` matches the build.
+5. **Found by the full suite in Round 2** (`156563d`).
+   - A p5_first plan change voided the bills but left the agreement-GST line at the old plan's higher increments. The raise only ever adds, so GST stayed over-billed. This happens when a booking is created on a tower whose stages are already done (raised above 10 %).
+   - A p5_first plan change now rewinds that line, and the re-raise lands on GST × Account billed / A.
+   - Proportional plan changes are untouched.
+   - The test fails without the fix (GST ₹3,65,175 vs a ₹24,225 target) and passes with it.
+
+## Seed facts for the tester (preview, SGH; created today through the API)
+| Booking | Scenario | s | A | P | P5 billed | Account billed | held | P5 left | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| BK-2627-3288 | at 50 % | 50 | ₹20,10,020 | ₹27,56,280 | ₹21,82,148 | ₹2,01,002 | ₹0 | — | Not ready |
+| **BK-2627-3293** (re-created; replaces 3289) | at 90 % with held — seq 4 is a stage marker, no ₹0 bill | 90 | ₹31,22,000 | ₹42,25,500 | ₹42,25,500 | ₹3,12,200 | ₹20,75,050 | — | Not ready |
+| BK-2627-3284 | Ready (Ask for full P5 + paid) | 10 | ₹28,86,020 | ₹39,80,280 | ₹39,80,280 | ₹2,88,602 | ₹0 | ₹0 | Ready for agreement |
+| BK-2627-3285 | Signed | 10 | ₹21,61,520 | ₹29,04,780 | ₹29,04,780 | ₹2,16,152 | ₹0 | ₹0 | Signed |
+| BK-2627-3286 | Registered | 10 | ₹22,24,520 | ₹29,99,280 | ₹29,99,280 | ₹2,22,452 | ₹0 | ₹0 | Registered |
+| BK-2627-3290 | override | 50 | ₹22,35,000 | ₹30,15,000 | ₹24,01,500 | ₹2,23,500 | ₹0 | ₹30,15,000 | Signed (override) |
+- Old proportional anchor: BK-2526-3849.
+- Login: admin@kkt.in (see `/app/memory/test_credentials.md`, unchanged).
+
+## Round 2 final gates (HEAD after this commit)
+- Full standalone suite (after `156563d`): **1230 passed, 12 skipped, 1 failed**.
+  - The failure was `test_phase3h_reports::test_bills_vs_collection_default_equals_customer_status`: a ₹4,00,000 gap between two report reads taken a moment apart, while another worker was raising bills.
+  - It passes alone (2/2) and alongside the 3A tests (2/2).
+  - A raw scan of kkt_test finds no P5-first booking whose orders ≠ bills. The one such booking is proportional (BK-2526-3874, ₹28,500, test data) and does not explain the ₹4 L gap.
+  - Classed as a load race, not 3A.
+- Targeted tests: test_agreement_3a (8), test_billing_rule_3a (7), ledger / transfer / waiver / allocation / guard-scan — all pass.
+- Tie-out: preview 0 failed, medium 0 failed, volume 0 failed.
+- Q-88: medium IDENTICAL; preview IDENTICAL for proportional bookings.
+- Story check 0 problems; doc-series `broken: []`.
+- `yarn build` passes; the served bundle `main.f638f9d2.js` matches the build.
