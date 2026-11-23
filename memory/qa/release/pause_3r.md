@@ -54,7 +54,7 @@
 
 
 ## Fix round after the failed InitialDeploy (root cause + fixes)
-- **Root cause:** the platform did not ship `backend/docs/fonts/*.ttf`. The backend registered fonts at import (`reportlab_universal/book.py:38` → `services/elite/style.py:42` → `docs/fonts/NotoSerif-Regular.ttf`), so start-up crashed with a TTFError.
+- **Root cause:** the platform did not ship `backend/docs/fonts/*.ttf`. The backend registered fonts at import (`reports_universal/book.py:38` → `services/elite/style.py:42` → `docs/fonts/NotoSerif-Regular.ttf`), so start-up crashed with a TTFError.
 - **Simulation:** with ONLY git-tracked backend files minus `docs/` and all binaries (610 files, 0 ttf), the old code would hit the same missing path. The new code starts cleanly.
 - **Fonts (`4f3e7df`):**
   - moved to `backend/assets/fonts`;
