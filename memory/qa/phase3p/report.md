@@ -85,3 +85,15 @@ Tag: `phase-3p` (the final 3P commit). Base: `6fc61d3` (first-launch reset kept 
   - build: served `main.b22789fe.js` = build;
   - testing agent iteration_59: both checks PASS. 3p-catalogue-stale-line passed both ways. In 3p-book-price-inline-stage-dues, the disabled reason is visible; every SGH flat already has a price, so the inline price panel itself could not be re-tried. The chain itself is covered by `test_stage_dues_3p` and passed in the root tester's rerun.
 - **Purge:** 5 more tscheck towers, plans and flat types left by the root tester. Q-96 IDENTICAL.
+
+## Fix round 3
+- `09530a8` The stage picker loads every stage: `getAll` in lib/api.js pages past the 200-row cap. An order row whose stage is unknown shows "(missing stage)" and can still be removed.
+- `2e73de9` purge_tester now also removes tester-named construction stages that no tower, plan, template, payment plan, booking or bill uses, and tester-named plan templates. Every removal is audited.
+  - Purged from the preview: 192 tscheck stages, 2 tscheck payment plan templates, plus 6 towers, 5 plans and 5 flat types left by the tester.
+  - The 18 real stages remain, including the owner's "BRICK WORK".
+- **Other master pickers:** QuickCreate and QuickCreateSelect also use `page_size=200`. They only fetch the newest rows (`sort=-created_at`) to find a just-created record, so the cap doesn't affect them. Left unchanged.
+- **Gates:**
+  - targeted tests: 24 passed;
+  - build: served `main.4013f93b.js` = build;
+  - iteration_60: 3p-tower-stage-plan rerun 4/4 PASS. The picker lists all 18 stages with no blank rows. A stage was added, saved and reverted. The guard messages still show. The "(missing stage)" row could be removed. Each page sends one `page=1&page_size=200` call.
+- Q-96 IDENTICAL.
