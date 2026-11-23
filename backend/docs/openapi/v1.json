@@ -2359,6 +2359,9 @@
      "flat_snapshot": {
       "title": "Flat Snapshot"
      },
+     "flat_type_name": {
+      "title": "Flat Type Name"
+     },
      "id": {
       "title": "Id"
      },

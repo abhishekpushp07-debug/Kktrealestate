@@ -57,14 +57,22 @@ export function MainAction({ b, rules, onPay, onRefund }) {
 }
 
 function nextDue(b) {
-  return (b.demands || [])
+  const open = (b.demands || [])
     .filter(
       (d) =>
         !d.voided &&
         !["Paid", "Cancelled"].includes(d.status) &&
         (d.total_demand || 0) > (d.paid || 0),
     )
-    .sort((x, y) => String(x.due_date).localeCompare(String(y.due_date)))[0];
+    .sort((x, y) => String(x.due_date).localeCompare(String(y.due_date)));
+  if (!open.length) return null;
+  const same = open.filter((d) => d.due_date === open[0].due_date);
+  // 3D1: the total due on that date, with a count
+  return {
+    ...open[0],
+    due_total: same.reduce((a, d) => a + d.total_demand - (d.paid || 0), 0),
+    count: same.length,
+  };
 }
 
 // demanded-but-unpaid other charges (club, parking …) are bills too
@@ -107,8 +115,13 @@ export function OverviewTop({ b, s }) {
             {d ? (
               <>
                 <p className="mt-1 text-xl font-semibold text-ink-950">
-                  <Money value={(d.total_demand || 0) - (d.paid || 0)} short /> by{" "}
-                  {fmtDate(d.due_date)}
+                  <Money value={d.due_total} short /> due by {fmtDate(d.due_date)}
+                  {d.count > 1 && (
+                    <span className="text-sm font-normal text-txt-secondary">
+                      {" "}
+                      ({d.count} bills)
+                    </span>
+                  )}
                 </p>
                 <p
                   className="mt-1 text-xs text-txt-secondary"

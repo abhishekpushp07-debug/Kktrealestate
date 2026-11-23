@@ -252,9 +252,11 @@ export function LedgerTable({ rows = [], bookingId, bookingNumber, advance }) {
                   {r.received ? inr(r.received) : ""}
                 </td>
                 <td className="px-3 py-1.5 text-txt-secondary whitespace-nowrap">
-                  {r.mode && r.mode !== "Due" ? r.mode : ""}
+                  {r.mode && r.mode !== "Due" ? shareLabel(r.mode) : ""}
                   {r.instrument ? ` · ${r.instrument}` : ""}
-                  {r.category && r.type !== "DEMAND" ? (
+                  {r.category &&
+                  r.type !== "DEMAND" &&
+                  shareLabel(r.category) !== shareLabel(r.mode) ? (
                     <span className="ml-1 text-[10px]">({shareLabel(r.category)})</span>
                   ) : null}
                 </td>

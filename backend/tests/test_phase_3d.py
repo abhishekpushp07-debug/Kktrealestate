@@ -129,3 +129,29 @@ def test_flat_cost_offers_type_area_and_doc_numbers(admin_headers):
     assert any(p["document_number"] for p in pays)
     dl = _ok(_r(h, "POST", "/universal/reports/dues-list", {"filters": {}}))
     assert dl["ties"] and all(t["ok"] for t in dl["ties"])  # REQ-633
+
+
+def test_3d1_guidance_fields(admin_headers):
+    """3D1: exact What's-left labels, tower stage-plan link, held-until-agreement, type names (display only)."""
+    h = admin_headers
+    proj = _ok(_r(h, "GET", "/projects", page_size=50))["items"][0]
+    st = _ok(_r(h, "GET", f"/projects/{proj['id']}/structure"))
+    for t in st["towers"]:
+        for c in t["checks"]:
+            assert "saleable area / price" not in c["label"]
+            if c["code"] == "no_stage_plan":
+                assert c["fix"]["to"] == f"/masters/stage-plans?project={proj['id']}&block={t['id']}"
+    bk = _ok(_r(h, "GET", "/bookings", page_size=1))["items"][0]
+    full = _ok(_r(h, "GET", f"/bookings/{bk['id']}"))
+    assert "flat_type_name" in full
+    sch = _ok(_r(h, "GET", f"/bookings/{bk['id']}/schedule"))
+    assert "held_until_agreement_paise" in sch and sch["held_until_agreement_paise"] >= 0
+
+
+def test_held_total_rule():
+    from services import billing_rule as BR
+
+    b = {"billing_rule": "p5_first", "account_agreed_paise": 40_00_000_00}
+    assert BR.held_total(b) == 36_00_000_00
+    assert BR.held_total({**b, "agreement": {"status": "Signed"}}) == 0
+    assert BR.held_total({**b, "billing_rule": "proportional"}) == 0

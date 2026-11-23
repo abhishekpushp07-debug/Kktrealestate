@@ -237,7 +237,7 @@ export default function BookingDetail() {
             <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-[#aab4c8]">
               <StatusPill status={b.status} />
               <KycBadge k={b.kyc_completeness} testId="booking-kyc-badge" />
-              {b.booking_number} · {b.flat_snapshot.flat_type_code} ·{" "}
+              {b.booking_number} · {b.flat_type_name || b.flat_snapshot.flat_type_code} ·{" "}
               {b.payment_plan_snapshot?.name || "No plan"} · booked {fmtDate(b.booking_date)}
             </p>
           </div>
@@ -324,7 +324,7 @@ export default function BookingDetail() {
               <h3 className="mb-3 e-caps-blue">Unit</h3>
               <KV
                 label="Flat"
-                value={`${b.flat_snapshot.flat_number} · ${b.flat_snapshot.flat_type_code}`}
+                value={`${b.flat_snapshot.flat_number} · ${b.flat_type_name || b.flat_snapshot.flat_type_code}`}
               />
               <KV
                 label="Saleable area"

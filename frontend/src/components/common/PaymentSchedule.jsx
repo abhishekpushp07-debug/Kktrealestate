@@ -52,33 +52,47 @@ export function SchedulePreview({ plan, cash, account, bookingDate, rule }) {
             : null;
     return { ...i, cum, exp, c, a };
   });
+  const held = rule === "p5_first" ? account - pctOf(account, 10) : 0;
   return (
-    <table className="w-full text-xs" data-testid="schedule-preview">
-      <thead>
-        <tr className="text-left text-[10px] uppercase tracking-wide text-txt-secondary">
-          <th className="py-1 pr-2">#</th>
-          <th className="py-1 pr-2">Installment</th>
-          <th className="py-1 pr-2 text-right">%</th>
-          <th className="py-1 pr-2">When</th>
-          <th className="py-1 pr-2 text-right">P5 mode</th>
-          <th className="py-1 pr-2 text-right">Account</th>
-        </tr>
-      </thead>
-      <tbody>
-        {rows.map((r) => (
-          <tr key={r.seq} className="border-t">
-            <td className="py-1 pr-2">{r.seq}</td>
-            <td className="py-1 pr-2 font-medium text-ink-950">{r.name}</td>
-            <td className="py-1 pr-2 text-right tabular">{r.percent}%</td>
-            <td className="py-1 pr-2 text-txt-secondary">
-              {r.exp ? fmtDate(r.exp) : r.trigger_label || "on stage"}
-            </td>
-            <td className="py-1 pr-2 text-right tabular">{inr(r.c)}</td>
-            <td className="py-1 pr-2 text-right tabular">{inr(r.a)}</td>
+    <>
+      <table className="w-full text-xs" data-testid="schedule-preview">
+        <thead>
+          <tr className="text-left text-[10px] uppercase tracking-wide text-txt-secondary">
+            <th className="py-1 pr-2">#</th>
+            <th className="py-1 pr-2">Installment</th>
+            <th className="py-1 pr-2 text-right">%</th>
+            <th className="py-1 pr-2">When</th>
+            <th className="py-1 pr-2 text-right">P5 mode</th>
+            <th className="py-1 pr-2 text-right">Account</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.seq} className="border-t">
+              <td className="py-1 pr-2">{r.seq}</td>
+              <td className="py-1 pr-2 font-medium text-ink-950">{r.name}</td>
+              <td className="py-1 pr-2 text-right tabular">{r.percent}%</td>
+              <td className="py-1 pr-2 text-txt-secondary">
+                {r.exp ? fmtDate(r.exp) : r.trigger_label || "on stage"}
+              </td>
+              <td className="py-1 pr-2 text-right tabular">{inr(r.c)}</td>
+              <td className="py-1 pr-2 text-right tabular">{inr(r.a)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <HeldLine paise={held > 0 ? held * 100 : 0} testId="schedule-preview-held" />
+    </>
+  );
+}
+
+// 3D1: P5-first keeps most of the Account until the agreement — say so, so ₹0 Account rows don't look like a bug
+export function HeldLine({ paise, testId }) {
+  if (!paise) return null;
+  return (
+    <p className="mt-2 text-xs text-txt-secondary" data-testid={testId}>
+      Account {inr(paise / 100)} held until agreement — billed on agreement
+    </p>
   );
 }
 
@@ -181,6 +195,9 @@ export function BookingScheduleTab({ bookingId }) {
             ))}
           </tbody>
         </table>
+        <div className="px-3 pb-3">
+          <HeldLine paise={(d.held_until_agreement || 0) * 100} testId="schedule-held" />
+        </div>
       </div>
     </div>
   );

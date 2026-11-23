@@ -387,6 +387,7 @@ class BookingsOut(_Out):
     parking_slots: Any = None
     payment_plan_id: Any = None
     payment_plan_snapshot: Any = None
+    flat_type_name: Any = None
     payments: Any = None
     plan: Any = None
     plan_acceptance: Any = None

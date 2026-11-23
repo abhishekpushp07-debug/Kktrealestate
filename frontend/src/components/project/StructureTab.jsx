@@ -78,8 +78,8 @@ function FlatChip({ f, onOpen }) {
         {f.flat_number}
       </span>
       <span className="text-[11px] text-txt-muted">
-        {f.flat_type_code}
-        {f.saleable_sqft ? ` · ${f.saleable_sqft} sq.ft` : ""} ·{" "}
+        {f.flat_type_name || f.flat_type_code}
+        {f.saleable_sqft ? ` · ${f.saleable_sqft} sq ft` : ""} ·{" "}
         {f.price != null ? inrShort(f.price) : <span className="text-brick">no price</span>}
       </span>
       {locked && (
@@ -315,12 +315,12 @@ export function StructureTab({ projectId, can, onChanged, initialTower }) {
               <span className="text-xs text-txt-muted" data-testid={`structure-plans-${t.code}`}>
                 ·{" "}
                 {t.stage_plan.total
-                  ? `stage plan ${t.stage_plan.completed}/${t.stage_plan.total}`
-                  : "no stage plan"}{" "}
+                  ? `Stages ${t.stage_plan.completed}/${t.stage_plan.total}`
+                  : "No stage plan yet"}{" "}
                 ·{" "}
                 {t.payment_plans.length
-                  ? t.payment_plans.map((p) => p.name).join(", ")
-                  : "no payment plan"}
+                  ? `Payment plans: ${t.payment_plans.map((p) => p.name).join(", ")}`
+                  : "No payment plan"}
               </span>
               <div className="ml-auto flex gap-1">
                 <HistoryButton entityType="block" entityId={t.id} />

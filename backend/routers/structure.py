@@ -59,6 +59,18 @@ FLAT_FIELDS = {
 }
 
 
+def _pending_label(t: dict) -> str:
+    """3D1: say exactly what is missing ("6 flats without a price")."""
+
+    def n(k: int, what: str) -> str:
+        return f"{k} flat{'s' if k != 1 else ''} without {what}"
+
+    parts = [n(t["pending_area"], "saleable area")] if t.get("pending_area") else []
+    if t.get("pending_price"):
+        parts.append(n(t["pending_price"], "a price"))
+    return " · ".join(parts) or n(t["pending_pricing"], "a price")
+
+
 def _tower_checks(t: dict, pid: str) -> list[dict]:
     out = []
     if not t["floors_list"]:
@@ -81,8 +93,8 @@ def _tower_checks(t: dict, pid: str) -> list[dict]:
         out.append(
             {
                 "code": "no_stage_plan",
-                "label": "No stage plan",
-                "fix": {"label": "Pick stage plan", "to": f"/projects/{pid}?tab=plans"},
+                "label": "No stage plan yet",
+                "fix": {"label": "Create stage plan", "to": f"/masters/stage-plans?project={pid}&block={t['id']}"},
             }
         )
     if not t["payment_plans"]:
@@ -97,7 +109,7 @@ def _tower_checks(t: dict, pid: str) -> list[dict]:
         out.append(
             {
                 "code": "pending_pricing",
-                "label": f"{t['pending_pricing']} flat(s) without saleable area / price",
+                "label": _pending_label(t),
                 "fix": {"label": "Set area & price", "action": "open_tower", "block_id": t["id"]},
             }
         )
@@ -116,8 +128,15 @@ async def project_structure(project_id: str, user: dict = Depends(require("maste
         _active_assignments(project_id),
     )
     real = inv.can_see_real(user)
+    ft_names = {
+        t["id"]: t["name"]
+        async for t in db.flat_types.find(
+            {"id": {"$in": list({f.get("flat_type_id") for f in flats})}}, {"_id": 0, "id": 1, "name": 1}
+        )
+    }
     by_block: dict[str, list] = {}
     for f in flats:
+        f["flat_type_name"] = ft_names.get(f.get("flat_type_id"))  # 3D1: chips show the type name
         shaped = inv.shape(f, user)
         if shaped is not None:
             by_block.setdefault(f["block_id"], []).append(shaped)
@@ -158,6 +177,12 @@ async def project_structure(project_id: str, user: dict = Depends(require("maste
                 if f.get("pricing_status") != "ready"
                 and (f.get("price_paise") is None or not (f.get("saleable_sqft") or f.get("super_builtup_sqft")))
             ),
+            "pending_area": sum(
+                1
+                for f in fl
+                if f.get("pricing_status") != "ready" and not (f.get("saleable_sqft") or f.get("super_builtup_sqft"))
+            ),
+            "pending_price": sum(1 for f in fl if f.get("pricing_status") != "ready" and f.get("price_paise") is None),
             "stage_plan": {
                 "total": len(stages),
                 "completed": sum(1 for s in stages if s.get("status") == "Completed"),

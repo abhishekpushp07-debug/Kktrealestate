@@ -49,7 +49,7 @@ export function FlatTypeForm({ item, open, onOpenChange, onSaved }) {
           facing: null,
           description: "",
           rooms: [newRoom()],
-          areas: [newArea()],
+          areas: [],
           base_rate_per_sqft: "",
           base_price: "",
           spec_item_ids: [],
@@ -58,6 +58,7 @@ export function FlatTypeForm({ item, open, onOpenChange, onSaved }) {
   const roomRows = useRowKeys(form.rooms);
   const areaRows = useRowKeys(form.areas);
   const [busy, setBusy] = useState(false);
+  const [formErr, setFormErr] = useState(null);
   const { options: roomOptions, items: roomTypes } = useMasterOptions("room-types");
   const { options: allAreaOptions, items: areaTypes } = useMasterOptions("area-types");
   const areaOptions = allAreaOptions.filter(
@@ -123,10 +124,18 @@ export function FlatTypeForm({ item, open, onOpenChange, onSaved }) {
 
   const submit = async (e) => {
     e.preventDefault();
-    if (hierarchyError || dupArea) {
-      toast.error(hierarchyError || "Each area type may appear once");
-      return;
-    }
+    // 3D1: empty rows are dropped; half-filled rows get a plain inline message (no browser popups)
+    const areas = form.areas.filter((a) => a.area_type_id || a.value_sqft !== "");
+    const rooms = form.rooms.filter((r) => r.room_type_id || r.label || r.length_ft || r.width_ft);
+    const msg = !form.name.trim()
+      ? "Enter the flat type name"
+      : !form.code.trim()
+        ? "Enter the flat type code"
+        : areas.some((a) => !a.area_type_id || a.value_sqft === "")
+          ? "Each area row needs an area type and sq ft — or remove the row"
+          : hierarchyError || (dupArea ? "Each area type may appear once" : null);
+    setFormErr(msg);
+    if (msg) return;
     setBusy(true);
     const payload = {
       version: item?.version,
@@ -136,14 +145,14 @@ export function FlatTypeForm({ item, open, onOpenChange, onSaved }) {
       facing: form.facing || null,
       description: form.description || null,
       spec_item_ids: form.spec_item_ids,
-      rooms: form.rooms.map((r) => ({
+      rooms: rooms.map((r) => ({
         room_type_id: r.room_type_id,
         label: r.label,
         length_ft: Number(r.length_ft),
         width_ft: Number(r.width_ft),
         area_sqft: Number(r.area_sqft) || null,
       })),
-      areas: form.areas.map((a) => ({
+      areas: areas.map((a) => ({
         area_type_id: a.area_type_id,
         value_sqft: Number(a.value_sqft),
       })),
@@ -185,7 +194,7 @@ export function FlatTypeForm({ item, open, onOpenChange, onSaved }) {
           </SheetTitle>
         </SheetHeader>
         <MasterEditNote item={item} />
-        <form onSubmit={submit} className="mt-6 space-y-6">
+        <form onSubmit={submit} noValidate className="mt-6 space-y-6">
           <Section title="Identity">
             <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
               <Field label="Name" required className="col-span-2">
@@ -436,7 +445,6 @@ export function FlatTypeForm({ item, open, onOpenChange, onSaved }) {
                         form.areas.filter((_, idx) => idx !== i),
                       )
                     }
-                    disabled={form.areas.length === 1}
                     className="grid h-10 w-8 place-items-center text-txt-muted hover:text-brick disabled:opacity-30"
                     aria-label="Remove area"
                     data-testid={`ft-area-${i}-remove`}
@@ -524,6 +532,11 @@ export function FlatTypeForm({ item, open, onOpenChange, onSaved }) {
                   : "—"}
               </p>
             </div>
+            {formErr && (
+              <p className="text-sm font-semibold text-brick" data-testid="ft-form-error">
+                {formErr}
+              </p>
+            )}
             <Button
               type="submit"
               why={hierarchyError || undefined}

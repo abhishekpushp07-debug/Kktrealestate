@@ -33,7 +33,7 @@ export function SetFlatPrice({ flat, cost, onSaved }) {
         Saved to {flat.flat_number}&apos;s Flat cost record (the same as Masters → Flat cost &amp;
         parking).
       </p>
-      <CostEditor flat={cost} chargeTypes={chargeTypes} canEdit onSaved={onSaved} />
+      <CostEditor flat={cost} chargeTypes={chargeTypes} canEdit onSaved={onSaved} stacked />
     </div>
   );
 }

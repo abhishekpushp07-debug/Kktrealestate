@@ -189,7 +189,7 @@ function ParkingTab({ data, reload, canEdit }) {
   );
 }
 
-export function CostEditor({ flat, chargeTypes, canEdit, onSaved }) {
+export function CostEditor({ flat, chargeTypes, canEdit, onSaved, stacked = false }) {
   const [c, setC] = useState(EMPTY);
   useEffect(
     () =>
@@ -254,7 +254,10 @@ export function CostEditor({ flat, chargeTypes, canEdit, onSaved }) {
     );
   const set = (k) => (v) => setC((p) => ({ ...p, [k]: v }));
   return (
-    <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_260px]" data-testid="fc-editor">
+    <div
+      className={cn("grid gap-5", !stacked && "xl:grid-cols-[minmax(0,1fr)_260px]")}
+      data-testid="fc-editor"
+    >
       <div className="space-y-4">
         <p className="text-sm text-txt-secondary" data-testid="fc-flat-head">
           {flat.block_name} · floor {flat.floor} ·{" "}

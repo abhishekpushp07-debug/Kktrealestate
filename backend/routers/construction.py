@@ -8,6 +8,7 @@ from pydantic import Field
 
 from db import db
 from deps import ensure_project_access, require, require_any
+from services import billing_rule as BR
 from services import booking_rules, clock
 from services.dues_engine import raise_due_installments, run_dues_for_all, schedule, schedules_for, trigger_label
 from services.ledger import rebuild
@@ -735,6 +736,7 @@ async def booking_schedule(booking_id: str, user: dict = Depends(require("sales.
             "acceptance": b.get("plan_acceptance"),
             "items": rows,
             "next": next((r for r in rows if r["status"] == "Not yet due"), None),
+            "held_until_agreement_paise": BR.held_total(b),  # 3D1: one explanatory line under the schedule
         }
     )
 

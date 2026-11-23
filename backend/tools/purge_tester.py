@@ -163,8 +163,6 @@ async def main(dry: bool, numbers: list[str] | None = None) -> dict:
         plan["masters"] = await masters(True, admin, cid)
     if dry:
         return plan
-    if not numbers:
-        plan["masters"] = await masters(False, admin, cid)
     before = await snapshot(admin)
     q = {"$or": [{"customer_id": {"$in": cids}}, {"booking_id": {"$in": bids}}, {"payment_id": {"$in": pids}}]}
     if leads:
@@ -190,6 +188,8 @@ async def main(dry: bool, numbers: list[str] | None = None) -> dict:
         [{"$set": {"status": {"$cond": [{"$ifNull": ["$flat_id", False]}, "Attached", "Available"]},
                    "booking_id": None, "customer_id": None}}],
     )  # fmt: skip
+    if not numbers:  # 3D1: after the bookings/bills are gone, so towers, plans and stages go in the same run
+        plan["masters"] = await masters(False, admin, cid)
     n = 0
     for kind, series in (
         ("customers", "customer"),

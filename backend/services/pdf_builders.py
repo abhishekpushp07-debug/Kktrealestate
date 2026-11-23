@@ -5,6 +5,7 @@ import asyncio
 
 from db import db
 from deps import ensure_project_access
+from services import billing_rule as BR
 from services import pdf as _pdf
 from services.money import amount_in_words, pct_of, present_money
 from utils import get_or_404
@@ -701,6 +702,8 @@ async def build_cost_sheet_pdf(booking_id: str, user: dict) -> tuple[bytes, str]
         widths=[0.4, 2, 0.7, 0.7, 1.2, 1.2, 1.2],
         align_right=[4, 5, 6],
     )
+    if BR.held_total(b):
+        d.p(f"Account {_pdf.inr(BR.held_total(b))} held until agreement — billed on agreement.")
     d.p(
         (
             "GST is demanded proportionally with each stage; additional charges are demanded at the timing shown (on "
@@ -812,6 +815,8 @@ async def build_allotment_pdf(booking_id: str, user: dict) -> tuple[bytes, str]:
             _pdf.inr(b["agreement_value_paise"]),
         ],
     )
+    if BR.held_total(b):
+        d.p(f"Account {_pdf.inr(BR.held_total(b))} held until agreement — billed on agreement.")
     _breakdown_section(d, b)
     d.totals(
         [

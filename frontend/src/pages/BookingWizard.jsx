@@ -296,7 +296,13 @@ export default function BookingWizard() {
     true,
   ][step];
   const why3j =
-    priceRes.err?.message || (disc3j > 0 ? "Pick the discount reason" : "Pick the payment plan");
+    priceRes.err?.message ||
+    (!priceRes.res
+      ? "Enter the P5 mode / Account split"
+      : disc3j > 0 && discReason.trim().length < 2
+        ? "Pick the discount reason"
+        : "Pick the payment plan");
+  const splitPending = is3j && !r3 && !!flat; // 3D1: calm text instead of — / ₹0 until the split is filled
   const nextWhy = canNext
     ? null
     : step === 0
@@ -1119,7 +1125,13 @@ export default function BookingWizard() {
               <SRow k="Customer" v={customer?.full_name} sub={customer?.phone} />
               <SRow
                 k="Total (before GST)"
-                v={flat && shown.total && flatCost?.ready !== false ? inr(shown.total) : null}
+                v={
+                  splitPending
+                    ? "Fill the split to see totals"
+                    : flat && shown.total && flatCost?.ready !== false
+                      ? inr(shown.total)
+                      : null
+                }
                 sub={
                   flat && shown.total && flatCost?.ready !== false
                     ? `P5 mode ${inr(shown.cash)} · Account ${inr(shown.account)}`
@@ -1128,12 +1140,24 @@ export default function BookingWizard() {
                 warn={shown.total > 0 && !shown.ok ? "P5 mode + Account ≠ total" : null}
               />
               <SRow k="Payment plan" v={flat ? plan?.name : null} />
-              <SRow k="GST + charges" v={shown.extra != null && flat ? inr(shown.extra) : null} />
+              <SRow
+                k="GST + charges"
+                v={splitPending ? null : shown.extra != null && flat ? inr(shown.extra) : null}
+              />
             </dl>
             <div className="mt-4 border-t border-warm-100 pt-4">
               <p className="label">Total final value</p>
               <p className="mt-1 font-display text-3xl text-ink-950" data-testid="wiz-grand-total">
-                <Num s={inr(shown.final)} />
+                {splitPending ? (
+                  <span
+                    className="text-base font-normal text-txt-muted"
+                    data-testid="wiz-fill-split"
+                  >
+                    Fill the split to see totals
+                  </span>
+                ) : (
+                  <Num s={inr(shown.final)} />
+                )}
               </p>
             </div>
           </Card>

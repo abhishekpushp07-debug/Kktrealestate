@@ -42,6 +42,14 @@ def step(A: int, P: int, s: float, agreed: bool, billed_c: int, billed_a: int) -
     return dc, da, max(0, T - billed_c - dc - billed_a - da)
 
 
+def held_total(booking: dict) -> int:
+    """3D1: Account that waits for the agreement under P5-first (everything above the cap); 0 otherwise."""
+    if rule_of(booking) != P5_FIRST or is_agreed(booking):
+        return 0
+    A = booking.get("account_agreed_paise") or 0
+    return max(0, A - cap(A))
+
+
 def held(booking: dict, s: float, billed_c: int, billed_a: int) -> int:
     """'Held until agreement' right now (0 for proportional or agreed bookings)."""
     if rule_of(booking) != P5_FIRST or is_agreed(booking):

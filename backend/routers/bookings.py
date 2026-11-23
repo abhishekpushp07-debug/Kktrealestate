@@ -744,6 +744,8 @@ async def get_booking(booking_id: str, user: dict = Depends(require("sales.booki
     }
     for p in b["payments"]:
         p["document_number"] = nums.get(p["id"])  # 3D REQ-627
+    ft = await db.flat_types.find_one({"id": (b.get("flat_snapshot") or {}).get("flat_type_id")}, {"_id": 0, "name": 1})
+    b["flat_type_name"] = (ft or {}).get("name")  # 3D1: the header shows the type name, not its code
     if (
         b.get("customer") and "co_applicants" in b["customer"]
     ):  # names only — sealed PII never leaves the customer endpoint

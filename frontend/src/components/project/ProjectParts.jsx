@@ -40,6 +40,25 @@ export function ConstructionTab({ towers, pid, can }) {
     <div className="grid gap-5 lg:grid-cols-2" data-testid="project-construction">
       {towers.map((t) => {
         const c = t.construction;
+        if (!c.total)
+          return (
+            <Card key={t.id} testId={`construction-tower-${t.code}`}>
+              <h3 className="e-caps-blue">{t.name}</h3>
+              <p
+                className="mt-2 text-sm text-txt-secondary"
+                data-testid={`construction-no-plan-${t.code}`}
+              >
+                No stage plan yet —{" "}
+                <Link
+                  to={`/masters/stage-plans?project=${pid}&block=${t.id}`}
+                  className="font-semibold text-ink-950 underline"
+                  data-testid={`construction-create-plan-${t.code}`}
+                >
+                  Create stage plan
+                </Link>
+              </p>
+            </Card>
+          );
         const last = [...c.stages].reverse().find((x) => x.status === "Completed");
         return (
           <Card key={t.id} testId={`construction-tower-${t.code}`}>
