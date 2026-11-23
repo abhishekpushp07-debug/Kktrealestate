@@ -20,7 +20,8 @@ export function useFieldErrors() {
       }),
     [],
   );
-  return { fields, capture, clear, has: (n) => Boolean(fields[n]) };
+  const put = useCallback((name, msg) => setFields((p) => ({ ...p, [name]: msg })), []);
+  return { fields, capture, clear, put, has: (n) => Boolean(fields[n]) };
 }
 
 export function FieldError({ name, fields }) {

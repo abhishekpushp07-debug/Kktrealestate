@@ -188,8 +188,14 @@ export default function CustomerForm() {
   const submit = async (e) => {
     e.preventDefault();
     if (panErr || aadErr) return toast.error("Fix KYC fields first");
-    if (f.pincode && !/^[1-9][0-9]{5}$/.test(f.pincode))
+    if (f.pincode && !/^[1-9][0-9]{5}$/.test(f.pincode)) {
+      fe.put("address_current.pincode", "Pincode must be 6 digits");
       return toast.error("Pincode must be 6 digits");
+    }
+    if (f.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email)) {
+      fe.put("email", "Enter a valid email, like name@example.com");
+      return toast.error("Enter a valid email, like name@example.com");
+    }
     setBusy(true);
     try {
       const base = {
@@ -273,7 +279,7 @@ export default function CustomerForm() {
   };
   if (id && !existing) return <Skeleton className="h-96 rounded-2xl" />;
   return (
-    <form onSubmit={submit} className="space-y-8" data-testid="customer-form">
+    <form onSubmit={submit} noValidate className="space-y-8" data-testid="customer-form">
       <header className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <Link
@@ -372,7 +378,6 @@ export default function CustomerForm() {
             label="Email"
             hint="Ask the customer for an email — payment reminders and receipts go here. Optional, never blocks."
           >
-            <FieldError name="email" fields={fe.fields} />
             <input
               type="email"
               className="input !border-gold/60 !bg-gold-light/30"
@@ -381,6 +386,7 @@ export default function CustomerForm() {
               placeholder="name@example.com"
               data-testid="cust-email"
             />
+            <FieldError name="email" fields={fe.fields} />
           </Field>
           <Field label="Preferred channel &amp; language">
             <div className="flex gap-2">
