@@ -72,3 +72,16 @@ Tag: `phase-3p` (the final 3P commit). Base: `6fc61d3` (first-launch reset kept 
   - Targeted run after the last commits: 37 passed (customers, 3P, idempotency, stage plans, masters, templates, format, browser controls, OpenAPI, permission matrix).
   - Tie-out 0 failed (`tieout3.log`). Old-model 8/8 (`oldmodel3.log`).
   - Build: served `main.9ac35019.js` = build.
+
+## Fix round 2
+- `201dc7c` **REQ-556:**
+  - a failed list load now notifies every listener, so the stale line shows even when no list is loaded yet;
+  - a page reload keeps this user's saved lists (owner id checked when read), so dropdowns stay filled when the refresh fails.
+  - Root cause: `switchSession` cleared the catalogue copy in IndexedDB on every reload.
+- `a0a059e` A Booked, Sold or Blocked flat from `?flat=` is never preselected. The form shows "This flat is already booked — pick another flat". `?customer_id=` preselect works (verified).
+- `HEAD` The warning clears once a flat is picked, and the summary totals hide while no flat is chosen.
+- **Gates:**
+  - targeted tests: 23 passed;
+  - build: served `main.b22789fe.js` = build;
+  - testing agent iteration_59: both checks PASS. 3p-catalogue-stale-line passed both ways. In 3p-book-price-inline-stage-dues, the disabled reason is visible; every SGH flat already has a price, so the inline price panel itself could not be re-tried. The chain itself is covered by `test_stage_dues_3p` and passed in the root tester's rerun.
+- **Purge:** 5 more tscheck towers, plans and flat types left by the root tester. Q-96 IDENTICAL.
