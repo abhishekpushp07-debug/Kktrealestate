@@ -999,14 +999,8 @@ export default function BookingWizard() {
                 </Field>
               </div>
               <div>
-                <KV
-                  label="Flat"
-                  value={`${flat?.flat_number} · ${typeName} · ${areaTxt(flat)}`}
-                />
-                <KV
-                  label="Customer"
-                  value={`${customer?.full_name} · ${customer?.phone || ""}`}
-                />
+                <KV label="Flat" value={`${flat?.flat_number} · ${typeName} · ${areaTxt(flat)}`} />
+                <KV label="Customer" value={`${customer?.full_name} · ${customer?.phone || ""}`} />
                 <KV
                   label="Co-applicants"
                   value={
@@ -1130,10 +1124,7 @@ export default function BookingWizard() {
                 warn={shown.total > 0 && !shown.ok ? "P5 mode + Account ≠ total" : null}
               />
               <SRow k="Payment plan" v={flat ? plan?.name : null} />
-              <SRow
-                k="GST + charges"
-                v={shown.extra != null && flat ? inr(shown.extra) : null}
-              />
+              <SRow k="GST + charges" v={shown.extra != null && flat ? inr(shown.extra) : null} />
             </dl>
             <div className="mt-4 border-t border-warm-100 pt-4">
               <p className="label">Total final value</p>

@@ -14,7 +14,9 @@ export function UseTypeArea({ flat, cost, onSaved, className }) {
     setBusy(true);
     try {
       await api.patch(`/flats/${flat.id}`, { saleable_sqft: area });
-      toast.success(`${flat.flat_number}: saleable area set to ${area.toLocaleString("en-IN")} sq ft`);
+      toast.success(
+        `${flat.flat_number}: saleable area set to ${area.toLocaleString("en-IN")} sq ft`,
+      );
       onSaved?.();
     } catch (e) {
       toast.error(errMsg(e));

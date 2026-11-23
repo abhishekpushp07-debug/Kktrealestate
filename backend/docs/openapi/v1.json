@@ -7205,7 +7205,7 @@
       "type": "array"
      },
      "use_type_defaults": {
-      "default": false,
+      "default": true,
       "title": "Use Type Defaults",
       "type": "boolean"
      },
@@ -9782,6 +9782,9 @@
      "deleted_at": {
       "title": "Deleted At"
      },
+     "document_number": {
+      "title": "Document Number"
+     },
      "flat": {
       "title": "Flat"
      },
@@ -10078,6 +10081,21 @@
    "PlanRow": {
     "additionalProperties": false,
     "properties": {
+     "due_when": {
+      "anyOf": [
+       {
+        "enum": [
+         "booking",
+         "stage"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due When"
+     },
      "percent": {
       "maximum": 100.0,
       "minimum": 0.0,
@@ -13977,6 +13995,17 @@
        }
       ],
       "title": "Floor Start"
+     },
+     "floor_template_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Floor Template Id"
      },
      "floors": {
       "anyOf": [

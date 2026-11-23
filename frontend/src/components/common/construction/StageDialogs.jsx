@@ -133,8 +133,8 @@ export function ConfirmStagesDialog({
                       : ""}
                     : total <span data-testid="cs-preview-total">{inr(preview.total)}</span>{" "}
                     <span className="font-normal text-txt-secondary">
-                      (instalments {inr(preview.installment)} · P5 mode {inr(preview.cash)} / Account{" "}
-                      {inr(preview.account)}
+                      (instalments {inr(preview.installment)} · P5 mode {inr(preview.cash)} /
+                      Account {inr(preview.account)}
                       {preview.other_charges > 0 &&
                         ` + agreement GST & charges ${inr(preview.other_charges)}`}
                       )

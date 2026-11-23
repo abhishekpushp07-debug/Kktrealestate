@@ -305,7 +305,7 @@ class TestBlock:
         full = requests.get(f"{API}/flats/{f3['id']}", headers=h).json()
         assert "rooms_snapshot" in full and "areas_snapshot" in full
         sbu = full.get("saleable_sqft")
-        if sbu:
+        if sbu and full.get("price"):  # 3D REQ-609: area always comes from the type; price only with defaults
             expected = round((4000 + 50 * 2) * sbu, 2)
             assert full["price"] == pytest.approx(expected, abs=0.5)
 

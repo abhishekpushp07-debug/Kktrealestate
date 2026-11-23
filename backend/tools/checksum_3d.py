@@ -12,8 +12,8 @@ base = runpy.run_path(os.path.join(os.path.dirname(__file__), "checksum_3p.py"))
 
 
 async def _seqs():
-    from routers.construction import stage_sequence_for_block
     from db import db
+    from routers.construction import stage_sequence_for_block
 
     out = {}
     async for b in db.blocks.find({}, {"_id": 0}):

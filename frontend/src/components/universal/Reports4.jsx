@@ -70,7 +70,10 @@ export function Report4({ k, f, title }) {
           data-testid="u-report-ties"
         >
           {" "}
-          · {d.ties.every((t) => t.ok) ? "Ties to ledger ✓" : "A check does not tie — see Data quality"}
+          ·{" "}
+          {d.ties.every((t) => t.ok)
+            ? "Ties to ledger ✓"
+            : "A check does not tie — see Data quality"}
         </span>
       )}{" "}
       · {d.ms} ms

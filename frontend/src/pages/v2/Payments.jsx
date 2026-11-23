@@ -201,7 +201,10 @@ function Row({ p, can, onAct, nav, docs }) {
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-semibold text-ink-950">
           {p.customer_name}{" "}
-          <span className="font-mono text-xs font-semibold text-ink-950" data-testid={`receipt-doc-${p.id}`}>
+          <span
+            className="font-mono text-xs font-semibold text-ink-950"
+            data-testid={`receipt-doc-${p.id}`}
+          >
             {p.document_number || p.receipt_number}
           </span>
           {p.document_number && (
