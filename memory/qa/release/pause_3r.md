@@ -1,4 +1,4 @@
-# Safe pause for publish: 2026-11-23 (tag `deploy-2026-11-23`)
+# Safe pause for publish: 2026-11-23 (tag `deploy-2026-11-23`, moved to the font / production-start fix round)
 
 ## HEAD deployed
 - `main` at `06ee6a6`: the 3A fix pocket on top of 3A.
@@ -51,3 +51,37 @@
 ## Open items
 - `test_bills_vs_collection_default_equals_customer_status` flakes under load: two reports are read a moment apart while another worker raises a bill. It passes alone.
 - Lint: the `user` variable in `PostPayment.jsx` (line 160) is unused. The warning predates this work and isn't a blocker.
+
+
+## Fix round after the failed InitialDeploy (root cause + fixes)
+- **Root cause:** the platform did not ship `backend/docs/fonts/*.ttf`. The backend registered fonts at import (`reportlab_universal/book.py:38` → `services/elite/style.py:42` → `docs/fonts/NotoSerif-Regular.ttf`), so start-up crashed with a TTFError.
+- **Simulation:** with ONLY git-tracked backend files minus `docs/` and all binaries (610 files, 0 ttf), the old code would hit the same missing path. The new code starts cleanly.
+- **Fonts (`4f3e7df`):**
+  - moved to `backend/assets/fonts`;
+  - registered lazily (first PDF) and fault-tolerantly (`services/fonts.py`);
+  - embedded subset fallback in `services/elite/_fontdata.py` (6 subsets, 181 KB raw, 268 KB module: Latin, Latin Ext-A, punctuation, ₹, ✓ ✗ ◆ ▲ ▼ → ≤ ≥ №);
+  - System Health shows red "PDF fonts missing: …" when absent, logged once at start-up.
+  - Also fixed: reportlab kept an earlier Type1 "Helvetica" when a canvas had touched it, so the classic PDFs now always get DejaVu (₹).
+- **Other non-.py runtime reads, now ship-safe:**
+  - `permissions.py:4`: route_perms is a .py copy (`route_perms_data.py`); the generator writes both and a test keeps them equal.
+  - `services/alerts.py:16/22`: alerts.yaml has an embedded fallback (`services/alerts_default.py`, test-equal).
+  - `routers/admin.py:887/913/927`: the /app/docs technical docs and `docs/build_docs_pdf.py` are optional and return 404 if absent.
+  - `tools/story_seed.py:207`: the demo cover photo is optional.
+  - `server.py:836` (git sha) and `server.py:872` (backup dir) already had fallbacks.
+  - No runtime read of /app/memory, /app/frontend or /app/scripts.
+- **Production start on an empty DB (`212df1d`):**
+  - It creates the company shell, 8 system roles and the reference lists (payment modes, area/room/block/document types), plus the catalogue system items, settings defaults and the owner from OWNER_BOOTSTRAP_*.
+  - No projects, flats, customers, bookings, payments, plans, bank accounts or demo users, and no demo marker.
+  - The demo seed and the demo steps run only when ERP_PUBLIC_URL is a preview host AND the DB is empty or carries the demo marker.
+- **Zero-data bug found by the smoke (`af5003a`):** the finance and project PDF books failed with `max()` on an empty month list. Fixed.
+- **Legacy hold register (`c711997`):** "expiring" is now decided by hours left, not by comparing ISO strings with mixed offsets. This was the preview tie-out failure.
+- **Evidence:**
+  - Trimmed copy: health 200; owner login 200; demo login 401; masters empty; GST invoice PDF and Universal book PDF draw ₹ via the embedded subsets; System Health "PDF fonts missing".
+  - Full copy: the same, with "PDF fonts: files present".
+  - Empty-production smoke as the owner: 349 requests, 0 errors, 6/6 Universal books.
+  - Gates: tie-out 0 failed, doc-series `broken: []`, story check 0 problems, oldmodel 8/8, 144 targeted tests pass, build OK, served bundle `main.b2af130e.js`, deployment agent PASS.
+- **Open items:**
+  - The deployment agent note says the platform may "migrate MongoDB data" on publish. Confirm the live DB starts empty, as the owner wants.
+  - The Supabase line on a fresh prod is amber "waiting for the production project keys" (dormant), not red.
+  - Pre-existing, data-dependent: `test_phase3f_engine::test_f5_project_statement_needs_project` fails with or without this round; the first project option has no rows.
+- **3R:** still parked on `wip/3r`, unchanged.
