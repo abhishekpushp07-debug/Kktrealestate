@@ -58,6 +58,8 @@ class ProfileIn(StrictModel):
     consent: Consent | None = None
     rm_user_id: str | None = None
     next_follow_up_at: datetime | None = None
+    preferred_channel: str | None = Field(default=None, max_length=30)  # 3P-E: the form sends these
+    preferred_language: str | None = Field(default=None, max_length=30)
     version: int | None = None
 
 

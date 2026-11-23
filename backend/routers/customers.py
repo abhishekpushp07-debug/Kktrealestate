@@ -38,6 +38,8 @@ from utils import (
     write_audit,
 )
 
+from routers.crm import ProfileIn  # noqa: E402
+
 router = APIRouter(prefix="/customers", tags=["customers"])
 KYC_FIELDS = ("pan", "aadhaar")
 
@@ -147,6 +149,22 @@ class CustomerIn(StrictModel):
     def _aad(cls, v):
         return validate_aadhaar(v)
 
+    profile: "ProfileIn | None" = None  # 3P-E: list values saved in the same request
+
+
+async def _profile_fields(company_id: str, profile) -> dict:
+    """3P-E: the profile (list values) is validated BEFORE anything is written — one request, all or nothing."""
+    if profile is None:
+        return {}
+    from routers.crm import _validate_ids
+
+    data = profile.model_dump(exclude_none=True, mode="json")
+    data.pop("version", None)
+    await _validate_ids(company_id, data)
+    if "rm_user_id" in data:
+        data["assigned_sales_user_id"] = data["rm_user_id"]
+    return data
+
 
 class CustomerUpdate(CustomerIn):
     full_name: str | None = Field(default=None, min_length=2, max_length=120)
@@ -193,17 +211,23 @@ async def _dup_check(company_id: str, phone: str | None, pan: str | None, exclud
         q = {"company_id": company_id, "phone": phone, "is_active": True}
         if exclude_id:
             q["id"] = {"$ne": exclude_id}
-        if dup := await db.customers.find_one(q, {"_id": 0, "customer_code": 1, "full_name": 1}):
+        if dup := await db.customers.find_one(q, {"_id": 0, "id": 1, "customer_code": 1, "full_name": 1}):
             raise ApiError(
-                409, f"Phone already registered to {dup['full_name']} ({dup['customer_code']})", "DUPLICATE_PHONE"
+                409,
+                f"Phone already on {dup['customer_code']} ({dup['full_name']}) — Open that profile",
+                "DUPLICATE_PHONE",
+                {"customer_id": dup.get("id"), "customer_code": dup["customer_code"], "field": "phone"},
             )
     if pan:
         q = {"company_id": company_id, "pan_hash": secure_hash(pan)}
         if exclude_id:
             q["id"] = {"$ne": exclude_id}
-        if dup := await db.customers.find_one(q, {"_id": 0, "customer_code": 1, "full_name": 1}):
+        if dup := await db.customers.find_one(q, {"_id": 0, "id": 1, "customer_code": 1, "full_name": 1}):
             raise ApiError(
-                409, f"PAN already registered to {dup['full_name']} ({dup['customer_code']})", "DUPLICATE_PAN"
+                409,
+                f"PAN already on {dup['customer_code']} ({dup['full_name']}) — Open that profile",
+                "DUPLICATE_PAN",
+                {"customer_id": dup.get("id"), "customer_code": dup["customer_code"], "field": "pan"},
             )
 
 
@@ -382,10 +406,12 @@ async def list_customers(
 @router.post("", status_code=201)
 async def create_customer(body: CustomerIn, request: Request, user: dict = Depends(require("sales.customer.create"))):
     await _dup_check(user["company_id"], body.phone, body.pan)
+    prof = await _profile_fields(user["company_id"], body.profile)
     company = await db.companies.find_one({"id": user["company_id"]}, {"_id": 0})
     doc = {
         **base_doc(user, user["company_id"]),
-        **_prepare(body.model_dump()),
+        **_prepare(body.model_dump(exclude={"profile"})),
+        **prof,
         "customer_code": await generate_number("customer", company),
         "kyc_status": "Pending",
         "kyc_verified_by": None,
@@ -922,9 +948,9 @@ async def update_customer(
     customer_id: str, body: CustomerUpdate, request: Request, user: dict = Depends(require("sales.customer.edit"))
 ):
     before = await get_or_404(db.customers, customer_id, "Customer", {"company_id": user["company_id"]})
-    changes = body.model_dump(exclude_unset=True)
+    changes = body.model_dump(exclude_unset=True, exclude={"profile"})
     await _dup_check(user["company_id"], changes.get("phone"), changes.get("pan"), exclude_id=customer_id)
-    changes = _prepare(changes)
+    changes = {**_prepare(changes), **await _profile_fields(user["company_id"], body.profile)}
     if not changes:
         raise ApiError(400, "No changes supplied", "NO_CHANGES")
     after = await apply_update(db.customers, before, changes, expected_version(request, body.version), "Customer")

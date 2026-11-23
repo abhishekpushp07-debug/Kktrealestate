@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { NativeSelect } from "@/components/common/EliteInputs";
 import { DateInput } from "@/components/common/DateInput";
 import { pick } from "@/lib/branch";
@@ -90,6 +90,7 @@ export default function CustomerForm() {
   const { user } = useAuth();
   const { label, opts } = useCatalogues();
   const fe = useFieldErrors();
+  const idemKey = useRef(crypto.randomUUID()); // 3P-E: a double press is one customer
   const [f, setF] = useState({ ...EMPTY, rm_user_id: user?.id || null });
   const coRows = useRowKeys(f.co_applicants);
   const localityPin =
@@ -217,10 +218,6 @@ export default function CustomerForm() {
         ...(f.pan ? { pan: f.pan } : {}),
         ...(f.aadhaar ? { aadhaar: f.aadhaar } : {}),
       };
-      const r = id
-        ? await api.patch(`/customers/${id}`, { ...base, version: existing.version })
-        : await api.post("/customers", base);
-      const cid = r.data.id;
       const prof = {
         salutation_id: f.salutation_id,
         gender_id: f.gender_id,
@@ -239,14 +236,25 @@ export default function CustomerForm() {
         preferred_language: f.preferred_language || null,
         rm_user_id: f.rm_user_id,
       };
-      await api.patch(`/customers/${cid}/profile`, {
-        ...Object.fromEntries(Object.entries(prof).filter(([, v]) => v != null)),
-        version: r.data.version ?? 0,
-      });
+      const body = {
+        ...base,
+        profile: Object.fromEntries(Object.entries(prof).filter(([, v]) => v != null)),
+      };
+      // 3P-E: ONE request — the customer and the profile are saved together or not at all
+      const r = id
+        ? await api.patch(`/customers/${id}`, { ...body, version: existing.version })
+        : await api.post("/customers", body, { headers: { "Idempotency-Key": idemKey.current } });
+      const cid = r.data.id;
       toast.success(id ? "Customer updated" : `Customer ${r.data.customer_code} created`);
       nav(`/customers/${cid}`);
     } catch (err) {
-      toast.error(fe.capture(err));
+      const d = err?.response?.data || {};
+      const other = d.customer_id || d.error?.customer_id;
+      if (err?.response?.status === 409 && other) {
+        toast.error(d.detail, {
+          action: { label: "Open that profile", onClick: () => nav(`/customers/${other}`) },
+        });
+      } else toast.error(fe.capture(err));
     } finally {
       setBusy(false);
     }
