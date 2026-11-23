@@ -1,4 +1,5 @@
 // Tiny IndexedDB KV used for bootstrap/catalogue caches (falls back to localStorage).
+import { readJSON } from "@/lib/storage";
 const DB = "kkt-cache",
   STORE = "kv";
 const open = () =>
@@ -22,7 +23,7 @@ export const idbGet = async (k) => {
   try {
     return await tx("readonly", (s) => s.get(k));
   } catch {
-    return JSON.parse(localStorage.getItem(`idb:${k}`) || "null");
+    return readJSON(`idb:${k}`, null);
   }
 };
 export const idbDel = async (k) => {

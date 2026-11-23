@@ -5,14 +5,19 @@ import api, { errMsg } from "@/lib/api";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
 import { invalidateCatalogues, useCatalogues } from "@/hooks/useCatalogues";
+import { readJSON, writeJSON } from "@/lib/storage";
 
 const RECENT_KEY = "kkt_recent_choices"; // wiped on user change (lib/session.js)
 // localStorage: recently-picked option ids per select — non-sensitive UI convenience (CR-7)
-const recent = (key) => JSON.parse(localStorage.getItem(RECENT_KEY) || "{}")[key] || [];
+const recentAll = () => {
+  const all = readJSON(RECENT_KEY, {});
+  return all && typeof all === "object" && !Array.isArray(all) ? all : {};
+};
+const recent = (key) => (Array.isArray(recentAll()[key]) ? recentAll()[key] : []);
 const remember = (key, v) => {
-  const all = JSON.parse(localStorage.getItem(RECENT_KEY) || "{}");
-  all[key] = [v, ...(all[key] || []).filter((x) => x !== v)].slice(0, 5);
-  localStorage.setItem(RECENT_KEY, JSON.stringify(all));
+  const all = recentAll();
+  all[key] = [v, ...recent(key).filter((x) => x !== v)].slice(0, 5);
+  writeJSON(RECENT_KEY, all);
 };
 
 // Searchable combobox. `options` = [{value,label,sub}] or `type` = catalogue type (bound to the bundle; "+ Add new" when permitted).

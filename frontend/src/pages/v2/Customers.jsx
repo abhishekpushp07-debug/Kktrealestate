@@ -13,6 +13,7 @@ import { EmptyState, Money, Skeleton, StatusPill } from "@/components/v2";
 import { Select } from "@/components/v2/Select";
 import { Avatar, CardBalance, usePeople } from "@/components/v2/CustomerBits";
 import { EliteCustomerCard } from "@/components/customer/EliteCustomerCard";
+import { readChoice } from "@/lib/storage";
 
 const SEGMENTS = [
   ["attention", "Needs attention"],
@@ -50,8 +51,8 @@ export default function Customers() {
   const { label } = useCatalogues();
   const people = usePeople();
   const [sp] = useSearchParams();
-  // localStorage: cards/table view preference — non-sensitive (CR-7)
-  const [view, setView] = useState(() => localStorage.getItem("kkt_cust_view") || "cards");
+  // localStorage: cards/table view preference — non-sensitive (CR-7); unknown values fall back to cards
+  const [view, setView] = useState(() => readChoice("kkt_cust_view", ["cards", "table"], "cards"));
   const [search, setSearch] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [q, setQ] = useState("");
@@ -72,7 +73,11 @@ export default function Customers() {
   const { data: segCounts } = useFetch("/customers/segments");
   const [seg, setSeg] = useState(sp.get("segment") || "attention");
   useEffect(() => {
-    localStorage.setItem("kkt_cust_view", view);
+    try {
+      localStorage.setItem("kkt_cust_view", view);
+    } catch {
+      /* storage unavailable */
+    }
   }, [view]);
   useEffect(() => {
     const t = setTimeout(() => setQ(search), 300);

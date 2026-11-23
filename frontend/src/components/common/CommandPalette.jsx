@@ -25,6 +25,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { GO, useKeyboardNav, usePaletteSearch } from "./palette/usePaletteHooks";
 import { PaletteResults } from "./palette/PaletteResults";
 import { sessionUid } from "@/lib/session";
+import { readJSON, writeJSON } from "@/lib/storage";
 
 export { GO };
 
@@ -161,9 +162,13 @@ const ACTIONS = [
 ];
 // localStorage: recent palette destinations (labels + routes) — non-sensitive (CR-7)
 const recentKey = () => `kkt:recent:${sessionUid()}`; // per user, wiped on user change
+const readRecent = () => {
+  const r = readJSON(recentKey(), []);
+  return Array.isArray(r) ? r.filter((x) => x && typeof x.to === "string") : [];
+};
 const pushRecent = (item) => {
-  const r = JSON.parse(localStorage.getItem(recentKey()) || "[]").filter((x) => x.to !== item.to);
-  localStorage.setItem(recentKey(), JSON.stringify([item, ...r].slice(0, 6)));
+  const r = readRecent().filter((x) => x.to !== item.to);
+  writeJSON(recentKey(), [item, ...r].slice(0, 6));
 };
 
 export function ShortcutsSheet({ open, onOpenChange }) {
@@ -247,7 +252,7 @@ export function CommandPalette() {
     if (label) pushRecent({ to, label });
     navigate(to);
   };
-  const recent = JSON.parse(localStorage.getItem(recentKey()) || "[]");
+  const recent = readRecent();
   return (
     <>
       <CommandDialog open={open} onOpenChange={setOpen} shouldFilter={false}>

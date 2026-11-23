@@ -20,7 +20,11 @@ const subs = new Set();
 function apply(t) {
   cur = t;
   root.dataset.theme = t;
-  localStorage.setItem(KEY, t);
+  try {
+    localStorage.setItem(KEY, t);
+  } catch {
+    /* storage unavailable: the profile still keeps the theme */
+  }
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", META[t]);
   subs.forEach((f) => f(t));
 }
