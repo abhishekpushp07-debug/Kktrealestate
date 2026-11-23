@@ -128,35 +128,59 @@ def _poly(c, pts):
     return p
 
 
-def _face(c, pts, base):
+def _face(c, pts, base, inset=False):
     c.saveState()
     c.clipPath(_poly(c, pts), stroke=0, fill=0)
     xs, ys = [p[0] for p in pts], [p[1] for p in pts]
-    c.linearGradient(min(xs), max(ys), max(xs), min(ys), (light(base, 0.12), dark(base, 0.22)), extend=True)
+    stops = (dark(base, 0.2), light(base, 0.08)) if inset else (light(base, 0.12), dark(base, 0.22))
+    c.linearGradient(min(xs), max(ys), max(xs), min(ys), stops, extend=True)
     c.restoreState()
 
 
-def hexagon(c, cx, cy, R, base, label, value, sub="", fonts=("Helvetica", "Helvetica-Bold"), vsize=None):
+def _bevel(c, outer, inner, base, inset):
+    """Raised: lit top-left edges + drop shadow. Inset (carved in): shading reversed + a light lip on the page."""
+    if inset:
+        c.saveState()
+        c.setStrokeColor(Color(1, 1, 1, 0.95))
+        c.setLineWidth(1.6)
+        c.drawPath(_poly(c, outer), stroke=1, fill=0)
+        c.restoreState()
+    _facets(c, outer, inner, base, lit_dir=(1, -1) if inset else (-1, 1))
+    _face(c, inner, base, inset)
+
+
+def _fit(c, txt, font, size, width):
+    while size > 4.8 and c.stringWidth(txt, font, size) > width:
+        size -= 0.2
+    return size
+
+
+def hexagon(c, cx, cy, R, base, label, value, sub="", fonts=("Helvetica", "Helvetica-Bold"), vsize=None, inset=False):
     """A faceted cut-in hexagon in its measure colour, white numerals."""
     outer = [(cx + R * math.cos(math.radians(a)), cy + R * math.sin(math.radians(a))) for a in range(0, 360, 60)]
     k = 0.84
     inner = [(cx + (x - cx) * k, cy + (y - cy) * k) for x, y in outer]
-    soft_shadow(c, cx - R * 0.8, cy - R * 0.8, R * 1.6, R * 1.6, r=R * 0.6, blur=10, alpha=80, dy=-5)
-    _facets(c, outer, inner, base)
-    _face(c, inner, base)
+    if not inset:
+        soft_shadow(c, cx - R * 0.8, cy - R * 0.8, R * 1.6, R * 1.6, r=R * 0.6, blur=10, alpha=80, dy=-5)
+    _bevel(c, outer, inner, base, inset)
     c.setFillColor(WHITE)
-    c.setFont(fonts[0], max(5.6, R * 0.13))
-    c.drawCentredString(cx, cy + R * 0.3, label.upper())
-    c.setFont(fonts[1], vsize or R * 0.3)
+    lines = label.upper().split("\n")
+    room = R * 1.18  # inner padding: labels stay well inside the facets
+    ls = min(_fit(c, t, fonts[0], max(5.6, R * 0.13), room) for t in lines)
+    c.setFont(fonts[0], ls)
+    for j, t in enumerate(lines):
+        c.drawCentredString(cx, cy + R * 0.3 + (len(lines) - 1 - j) * (ls + 1.6), t)
+    c.setFont(fonts[1], _fit(c, value, fonts[1], vsize or R * 0.3, room))
     c.drawCentredString(cx, cy - R * 0.08, value)
     if sub:
         c.setFont(fonts[0], max(5.4, R * 0.12))
         c.drawCentredString(cx, cy - R * 0.38, sub)
 
 
-def cube(c, x, y, w, h, base, label, value, sub="", fonts=("Helvetica", "Helvetica-Bold"), bevel=6):
+def cube(c, x, y, w, h, base, label, value, sub="", fonts=("Helvetica", "Helvetica-Bold"), bevel=6, inset=False):
     """A faceted cut-in cube tile: light top-left edges, dark bottom-right edges, white numerals."""
-    soft_shadow(c, x, y, w, h, r=6, blur=9, alpha=75, dy=-4)
+    if not inset:
+        soft_shadow(c, x, y, w, h, r=6, blur=9, alpha=75, dy=-4)
     outer = [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
     inner = [
         (x + bevel, y + bevel),
@@ -164,8 +188,7 @@ def cube(c, x, y, w, h, base, label, value, sub="", fonts=("Helvetica", "Helveti
         (x + w - bevel, y + h - bevel),
         (x + bevel, y + h - bevel),
     ]
-    _facets(c, outer, inner, base)
-    _face(c, inner, base)
+    _bevel(c, outer, inner, base, inset)
     c.setFillColor(WHITE)
     c.setFont(fonts[0], 6.4)
     c.drawString(x + bevel + 6, y + h - bevel - 12, label.upper())

@@ -18,6 +18,7 @@ from reports_universal.viz import short
 from services.elite.style import FONTS, register_fonts
 
 M = R.MEASURE
+INSET = "--inset" in sys.argv
 
 
 def tick(c, x, y, txt, size, right=False):
@@ -68,12 +69,14 @@ def page_summary(c, b, meta):
     c.drawString(62, h - 136, "Where the money stands")
     cx, cy, r = w / 2, h - 270, 58
     dx, dy = r * 1.62, r * 0.95
-    R.hexagon(c, cx, cy, r * 1.12, M["due"], "Balance due", short(ln["total_due"]), "to collect", F, vsize=21)
+    R.hexagon(
+        c, cx, cy, r * 1.12, M["due"], "Balance due", short(ln["total_due"]), "to collect", F, vsize=21, inset=INSET
+    )
     for (ox, oy), key, lab, val in [((-dx, dy), "agreement", "Agreement", ln["total_agreement_value"]),
                                      ((dx, dy), "order", "Order value", ln["total_deal_value"]),
-                                     ((-dx, -dy), "p5", "Received · P5 mode", ln["cash_received"]),
-                                     ((dx, -dy), "account", "Received · Account", ln["account_received"])]:  # fmt: skip
-        R.hexagon(c, cx + ox, cy + oy, r * 0.92, M[key], lab, short(val), "", F, vsize=15)
+                                     ((-dx, -dy), "p5", "P5 mode\nreceived", ln["cash_received"]),
+                                     ((dx, -dy), "account", "Account\nreceived", ln["account_received"])]:  # fmt: skip
+        R.hexagon(c, cx + ox, cy + oy, r * 0.92, M[key], lab, short(val), "", F, vsize=15, inset=INSET)
     # cube row
     rate = ln["received"] * 100 / ln["bills_raised"] if ln["bills_raised"] else 0
     cubes = [("navy", "Flats booked", f"{ln['units']:,}", f"of {b['sections']['towers']['total']['flats']} flats"),
@@ -82,7 +85,7 @@ def page_summary(c, b, meta):
              ("due", "Overdue", short(ln["overdue_amount"]), "past due date")]  # fmt: skip
     cw, gap, y0 = (w - 60 - 3 * 12) / 4, 12, h - 520
     for i, (k, lab, val, sub) in enumerate(cubes):
-        R.cube(c, 30 + i * (cw + gap), y0, cw, 74, M[k], lab, val, sub, F)
+        R.cube(c, 30 + i * (cw + gap), y0, cw, 74, M[k], lab, val, sub, F, inset=INSET)
     # project-wise recessed lines
     R.frost_card(c, 30, 56, w - 60, h - 560 - 56)
     R.diamond(c, 50, h - 580, 6, M["agreement"])
@@ -190,7 +193,7 @@ async def main(out):
     c.save()
     ms = round((time.perf_counter() - t0) * 1000)
     os.makedirs(out, exist_ok=True)
-    open(f"{out}/royal_proto.pdf", "wb").write(buf.getvalue())
+    open(f"{out}/royal_proto{'_inset' if INSET else ''}.pdf", "wb").write(buf.getvalue())
     return {"ms": ms, "bytes": len(buf.getvalue()), "line": b["sections"]["exec"]["lines"]["All"]}
 
 
