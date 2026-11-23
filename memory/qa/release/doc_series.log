@@ -1,1 +1,1 @@
-{'series': {'p5/2627': {'count': 12, 'consecutive': True}, 'invoice/2627': {'count': 13, 'consecutive': True}}, 'broken': []}
+{'series': {'invoice/2627': {'count': 22, 'consecutive': True}, 'p5/2627': {'count': 18, 'consecutive': True}}, 'broken': []}

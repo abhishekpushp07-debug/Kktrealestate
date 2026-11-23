@@ -1,6 +1,6 @@
 # Release candidate rc-2026-11-23
 
-- **Code verified at:** `ba659f4`. The tag `rc-2026-11-23` points to the commit that adds this file, which changes docs only.
+- **Code verified at:** `153f569`. The tag `rc-2026-11-23` was moved after the iteration_31 D4 fix and now points to the docs-only commit that updates this file. Its first position was 9b7aa68.
 - **Last known-good commit:** `487cdc1`.
 - **Rollback:** if anything looks wrong after publishing to www.billpe.com, use the platform rollback to the previous deploy.
 
@@ -18,6 +18,19 @@
   - Covers recent choices, palette recents, table columns and the IndexedDB fallback.
   - Nothing changes for valid values.
 
+- `96d4853` D4/D5 fix (iteration_31, HIGH):
+  - Only an authenticated staff request, through `deps.get_current_user`, can verify the site for Supabase or add a served host for the D5 guard. Anonymous, spoofed and probe requests change nothing.
+  - The mismatch no longer latches: the first authenticated request on the `ERP_PUBLIC_URL` site (apex or www) verifies the process and clears the red diagnostic. After verification, a foreign host is only logged (at most once per host per 10 minutes).
+  - `.gitignore` now excludes `backups_oldmodel/`, `backups/`, `*.archive.gz` and `*.archive`. History was not rewritten.
+- `23787dc`, `153f569`: the iteration_31 tests are now stable (one event loop; the end-to-end check uses the shared backend's own site, in www form). Tests only.
+
+## Preview data cleanup (after iteration_31, audited)
+- `tools/purge_tester.py` removed 16 tscheck-* customers (tscheck-rc-*, tscheck-3j-*), including BK-2627-3276…3279, and 10 bookings with their 15 payments, demands, documents and 6 saved views. It also registered 56 numbers in `number_skips` ("tester residue"). Flats went back to Available with cost unchanged.
+  - Totals before: deal ₹627.83 Cr, 88 booked. After: ₹557.99 Cr, 80 booked, which matches the seed facts.
+- Audited hard purge (`admin.test_data_purged`) removed the tester's 4 tscheck-r0 project loans, with 4 disbursements and 36 repayments. A dry run afterwards finds nothing.
+- Project Ye is kept (48 flats).
+- **Still in preview `served_hosts`:** www.billpe.com, billpe.com and www.billpe.com.evil.io (plus x.preview.emergentagent.com), written by earlier unauthenticated tester requests through the hole that is now closed. Because of them, the preview nightly demo refresh stays disabled; root decides whether to clear them.
+
 ## Code-quality triage (from the owner's report)
 | # | Item | Verdict | Action | Commit |
 |---|---|---|---|---|
@@ -30,7 +43,16 @@
 | 7 | exhaustive-deps (Messaging, Leads, Documents, ProjectWorkspace, Home) | False positive. The build config already treats `react-hooks/exhaustive-deps` as an error: 0 findings on these pages and no disable comments on them | None | — |
 | — | `is` → `==`, complexity refactors, hook restructuring | Rejected or deferred, per root | None | — |
 
-## Gates (on ba659f4, run one at a time)
+## Gates (on 153f569, run one at a time, after the purge)
+- Full standalone suite: **1217 passed / 11 skipped / 0 failed** in 21:45.
+- Tie-out: ok, 41 laws. Doc-series audit: `broken: []` (invoice/2627 22, p5/2627 18, both consecutive).
+- Frontend: `yarn build` ok; served bundle = build (`main.fdd1ee10.js`, HTTP 200).
+- D1/D4/D5/D6 guards and import isolation: included in the suite, plus the targeted run of 135.
+- After the backend restart, System Health shows Supabase connected · preview · routing on.
+- An anonymous login with Host www.billpe.com, and an authenticated request on a foreign host, both leave it connected.
+- `oldmodel_copy_check`: 8/8 on ba659f4. Not re-run on 153f569: since then only the D4/D5 host-noting moved, which doesn't touch start-up migrations.
+
+## Earlier gates (on ba659f4)
 - Full standalone suite: **1212 passed / 12 skipped / 0 failed** in 22:20 (`full_sa.log`).
 - R1 tie-out on preview: ok, **41 laws**, 0 failed (`tieout.log`).
 - Doc-series audit: `broken: []`; invoice/2627 has 13 and p5/2627 has 12, both consecutive (`doc_series.log`).
