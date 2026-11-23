@@ -81,17 +81,17 @@ export function SchedulePreview({ plan, cash, account, bookingDate, rule }) {
           ))}
         </tbody>
       </table>
-      <HeldLine paise={held > 0 ? held * 100 : 0} testId="schedule-preview-held" />
+      <HeldLine amount={held > 0 ? held : 0} testId="schedule-preview-held" />
     </>
   );
 }
 
 // 3D1: P5-first keeps most of the Account until the agreement — say so, so ₹0 Account rows don't look like a bug
-export function HeldLine({ paise, testId }) {
-  if (!paise) return null;
+export function HeldLine({ amount, testId }) {
+  if (!amount) return null;
   return (
     <p className="mt-2 text-xs text-txt-secondary" data-testid={testId}>
-      Account {inr(paise / 100)} held until agreement — billed on agreement
+      Account {inr(amount)} held until agreement — billed on agreement
     </p>
   );
 }
@@ -196,7 +196,7 @@ export function BookingScheduleTab({ bookingId }) {
           </tbody>
         </table>
         <div className="px-3 pb-3">
-          <HeldLine paise={(d.held_until_agreement || 0) * 100} testId="schedule-held" />
+          <HeldLine amount={d.held_until_agreement || 0} testId="schedule-held" />
         </div>
       </div>
     </div>
