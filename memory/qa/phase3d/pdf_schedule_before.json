@@ -1,0 +1,2612 @@
+{
+ "total": 88,
+ "differ": [
+  {
+   "booking": "BK-2526-3849",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3850",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3851",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3852",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Villa CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    16.67,
+    16.66,
+    16.67,
+    16.67,
+    16.66,
+    16.67
+   ],
+   "erp_percents": [
+    15.0,
+    15,
+    15,
+    15,
+    15,
+    15,
+    10
+   ]
+  },
+  {
+   "booking": "BK-2526-3853",
+   "status": "Completed",
+   "rule": "proportional",
+   "plan": "Villa CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    16.67,
+    16.66,
+    16.67,
+    16.67,
+    16.66,
+    16.67
+   ],
+   "erp_percents": [
+    15.0,
+    15,
+    15,
+    15,
+    15,
+    15,
+    10
+   ]
+  },
+  {
+   "booking": "BK-2526-3854",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3855",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3856",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Villa CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    16.67,
+    16.66,
+    16.67,
+    16.67,
+    16.66,
+    16.67
+   ],
+   "erp_percents": [
+    15.0,
+    15,
+    15,
+    15,
+    15,
+    15,
+    10
+   ]
+  },
+  {
+   "booking": "BK-2526-3857",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Lump sum (100% on booking)",
+   "old_matches_bills": false,
+   "old_percents": [
+    16.67,
+    16.66,
+    16.67,
+    16.67,
+    16.66,
+    16.67
+   ],
+   "erp_percents": [
+    100.0
+   ]
+  },
+  {
+   "booking": "BK-2526-3858",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3859",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Villa CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    16.67,
+    16.66,
+    16.67,
+    16.67,
+    16.66,
+    16.67
+   ],
+   "erp_percents": [
+    15.0,
+    15,
+    15,
+    15,
+    15,
+    15,
+    10
+   ]
+  },
+  {
+   "booking": "BK-2526-3860",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3861",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3862",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3863",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3864",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3865",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3866",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3867",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3868",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3869",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3870",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Villa CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    16.67,
+    16.66,
+    16.67,
+    16.67,
+    16.66,
+    16.67
+   ],
+   "erp_percents": [
+    15.0,
+    15,
+    15,
+    15,
+    15,
+    15,
+    10
+   ]
+  },
+  {
+   "booking": "BK-2526-3871",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3872",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3873",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3874",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3875",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "CLP home loan (45 days to pay)",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5.0,
+    10.0,
+    5.0,
+    10.0,
+    10.0,
+    10.0,
+    15.0,
+    10.0,
+    15.0
+   ]
+  },
+  {
+   "booking": "BK-2526-3876",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Villa CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    16.67,
+    16.66,
+    16.67,
+    16.67,
+    16.66,
+    16.67
+   ],
+   "erp_percents": [
+    15.0,
+    15,
+    15,
+    15,
+    15,
+    15,
+    10
+   ]
+  },
+  {
+   "booking": "BK-2526-3877",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3878",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3879",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3880",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3881",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3882",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "CLP home loan (45 days to pay)",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5.0,
+    10.0,
+    5.0,
+    10.0,
+    10.0,
+    10.0,
+    15.0,
+    10.0,
+    15.0
+   ]
+  },
+  {
+   "booking": "BK-2526-3883",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3884",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3885",
+   "status": "Cancelled",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3886",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3887",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Villa CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    16.67,
+    16.66,
+    16.67,
+    16.67,
+    16.66,
+    16.67
+   ],
+   "erp_percents": [
+    15.0,
+    15,
+    15,
+    15,
+    15,
+    15,
+    10
+   ]
+  },
+  {
+   "booking": "BK-2526-3888",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3889",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3890",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3891",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3892",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Villa CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    16.67,
+    16.66,
+    16.67,
+    16.67,
+    16.66,
+    16.67
+   ],
+   "erp_percents": [
+    15.0,
+    15,
+    15,
+    15,
+    15,
+    15,
+    10
+   ]
+  },
+  {
+   "booking": "BK-2526-3893",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3894",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3895",
+   "status": "Cancelled",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3896",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3897",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3898",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3899",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3900",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Villa CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    16.67,
+    16.66,
+    16.67,
+    16.67,
+    16.66,
+    16.67
+   ],
+   "erp_percents": [
+    15.0,
+    15,
+    15,
+    15,
+    15,
+    15,
+    10
+   ]
+  },
+  {
+   "booking": "BK-2526-3901",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3902",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Villa CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    16.67,
+    16.66,
+    16.67,
+    16.67,
+    16.66,
+    16.67
+   ],
+   "erp_percents": [
+    15.0,
+    15,
+    15,
+    15,
+    15,
+    15,
+    10
+   ]
+  },
+  {
+   "booking": "BK-2526-3903",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2526-3904",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2627-3231",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2627-3232",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Villa CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    16.67,
+    16.66,
+    16.67,
+    16.67,
+    16.66,
+    16.67
+   ],
+   "erp_percents": [
+    15.0,
+    15,
+    15,
+    15,
+    15,
+    15,
+    10
+   ]
+  },
+  {
+   "booking": "BK-2627-3233",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2627-3234",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2627-3235",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2627-3236",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2627-3237",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2627-3238",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2627-3239",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2627-3240",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2627-3241",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2627-3242",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2627-3243",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2627-3244",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2627-3245",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2627-3246",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2627-3247",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2627-3248",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2627-3249",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2627-3250",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2627-3251",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2627-3252",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2627-3253",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2627-3254",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.1,
+    9.09,
+    9.09,
+    9.09,
+    9.09,
+    9.09
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2627-3255",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2627-3256",
+   "status": "Active",
+   "rule": "proportional",
+   "plan": "Standard CLP",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    5,
+    10,
+    5,
+    10,
+    10,
+    10,
+    15,
+    10,
+    15
+   ]
+  },
+  {
+   "booking": "BK-2627-3284",
+   "status": "Active",
+   "rule": "p5_first",
+   "plan": "3A demo \u00b7 10/40/20/20/10",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    40.0,
+    20.0,
+    20.0,
+    10.0
+   ]
+  },
+  {
+   "booking": "BK-2627-3285",
+   "status": "Active",
+   "rule": "p5_first",
+   "plan": "3A demo \u00b7 10/40/20/20/10",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    40.0,
+    20.0,
+    20.0,
+    10.0
+   ]
+  },
+  {
+   "booking": "BK-2627-3286",
+   "status": "Active",
+   "rule": "p5_first",
+   "plan": "3A demo \u00b7 10/40/20/20/10",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    40.0,
+    20.0,
+    20.0,
+    10.0
+   ]
+  },
+  {
+   "booking": "BK-2627-3288",
+   "status": "Active",
+   "rule": "p5_first",
+   "plan": "3A demo \u00b7 50 % due at booking",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    40.0,
+    20.0,
+    20.0,
+    10.0
+   ]
+  },
+  {
+   "booking": "BK-2627-3290",
+   "status": "Active",
+   "rule": "p5_first",
+   "plan": "3A demo \u00b7 50 % due at booking",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    40.0,
+    20.0,
+    20.0,
+    10.0
+   ]
+  },
+  {
+   "booking": "BK-2627-3293",
+   "status": "Active",
+   "rule": "p5_first",
+   "plan": "3A demo \u00b7 90 % due at booking",
+   "old_matches_bills": false,
+   "old_percents": [
+    11.11,
+    11.11,
+    11.11,
+    11.11,
+    11.12,
+    11.11,
+    11.11,
+    11.11,
+    11.11
+   ],
+   "erp_percents": [
+    10.0,
+    40.0,
+    20.0,
+    20.0,
+    10.0
+   ]
+  }
+ ],
+ "same": []
+}

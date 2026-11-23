@@ -155,3 +155,60 @@ def test_held_total_rule():
     assert BR.held_total(b) == 36_00_000_00
     assert BR.held_total({**b, "agreement": {"status": "Signed"}}) == 0
     assert BR.held_total({**b, "billing_rule": "proportional"}) == 0
+
+
+def _print_vs_erp(rule, plan=None):
+    """One event loop: load an Active booking of this rule, return (printed rows, ERP rows) or None."""
+    import asyncio
+    import os
+
+    from motor.motor_asyncio import AsyncIOMotorClient
+
+    from services import pdf_builders
+    from services.dues_engine import schedule
+
+    async def go():
+        db = AsyncIOMotorClient(os.environ["MONGO_URL"])[os.environ["DB_NAME"]]
+        pdf_builders.db = db
+        b = await db.bookings.find_one({"billing_rule": rule, "status": "Active"}, {"_id": 0})
+        if not b:
+            return None
+        if plan:
+            b = {**b, "payment_plan_snapshot": plan, "stage_markers": []}
+        blk = await db.blocks.find_one({"id": b["block_id"]}, {"_id": 0, "construction_stages": 1}) or {}
+        dem = [] if plan else await db.demands.find({"booking_id": b["id"], "voided": False}, {"_id": 0}).to_list(None)
+        return b, await pdf_builders.print_schedule(b, dem), schedule(b, blk, dem)
+
+    return asyncio.run(go())
+
+
+def test_3d2_printed_schedule_is_the_erp_schedule():
+    """3D2: allotment / cost-sheet rows == dues_engine.schedule rows, for both billing rules."""
+    for rule in ("proportional", "p5_first"):
+        got = _print_vs_erp(rule)
+        if not got:
+            continue
+        _, pr, erp = got
+        pr = [x for x in pr if x["incremental_percent"] is not None]  # bills outside the plan print after it
+        assert [(x["seq"], x["incremental_percent"], x["cash_paise"], x["account_paise"]) for x in pr] == [
+            (r["seq"], r["percent"], r["cash_expected_paise"], r["account_expected_paise"]) for r in erp
+        ], rule
+
+
+def test_3d2_10_30_30_30_prints_as_planned():
+    from services.money import pct_of
+
+    plan = {"name": "tscheck-3d2 10/30/30/30", "installments": [
+        {"seq": i + 1, "name": f"S{i + 1}", "percent": p, "trigger_type": "ON_BOOKING" if i == 0 else "ON_STAGE"}
+        for i, p in enumerate([10, 30, 30, 30])]}  # fmt: skip
+    for rule in ("proportional", "p5_first"):
+        got = _print_vs_erp(rule, plan)
+        if not got:
+            continue
+        b, pr, erp = got
+        assert [x["incremental_percent"] for x in pr] == [10, 30, 30, 30]
+        assert [(x["cash_paise"], x["account_paise"]) for x in pr] == [
+            (r["cash_expected_paise"], r["account_expected_paise"]) for r in erp
+        ]
+        if rule == "proportional":
+            assert pr[1]["cash_paise"] == pct_of(b["cash_agreed_paise"], 30)

@@ -534,28 +534,89 @@ async def build_statement_pdf(booking_id: str, user: dict) -> tuple[bytes, str]:
     return d.build(), f"statement-{b['booking_number'].replace('/', '-')}.pdf"
 
 
-async def _allotment_data(booking_id: str, user: dict, pdf: bool = False):
-    b, customer, demands, payments, ledger, company = await _booking_bundle(booking_id, user)
-    sched = []
-    prev = 0
-    from services import billing_rule as BR
+async def print_schedule(b: dict, demands: list[dict]) -> list[dict]:
+    """3D2: the printed schedule IS the ERP schedule (dues_engine.schedule + billing_rule) — the bills raised or to
+    be raised, row for row. Only bookings without a payment-plan snapshot fall back to the old milestone template."""
+    from services.dues_engine import schedule
 
+    if (b.get("payment_plan_snapshot") or {}).get("installments"):
+        blk = await db.blocks.find_one({"id": b["block_id"]}, {"_id": 0, "construction_stages": 1}) or {}
+        seqs = {i["seq"] for i in b["payment_plan_snapshot"]["installments"]}
+        extra = [  # bills outside the plan (e.g. "P5 balance before agreement") are bills too
+            {
+                "seq": x.get("installment_seq") or "",
+                "name": x.get("installment_name") or "Other bill",
+                "trigger_label": None,
+                "cumulative_percent": None,
+                "incremental_percent": None,
+                "cash_paise": x["cash_demand_paise"],
+                "account_paise": x["account_demand_paise"],
+                "total_paise": x["cash_demand_paise"] + x["account_demand_paise"],
+            }
+            for x in sorted(demands, key=lambda x: (x.get("installment_seq") or 0, x.get("demand_date") or ""))
+            if x.get("installment_seq") not in seqs and not x.get("voided")
+        ]
+        return [
+            {
+                "seq": r["seq"],
+                "name": r["name"],
+                "trigger_label": r["trigger_label"],
+                "cumulative_percent": r["cumulative_percent"],
+                "incremental_percent": r["percent"],
+                "cash_paise": r["cash_expected_paise"],
+                "account_paise": r["account_expected_paise"],
+                "total_paise": r["total_expected_paise"],
+            }
+            for r in schedule(b, blk, demands)
+        ] + extra
+    out, prev = [], 0
     tmpl = b.get("milestone_template_snapshot") or []
     rule = BR.projection(b, [m["cumulative_percent"] for m in tmpl]) if BR.rule_of(b) == BR.P5_FIRST else None
     for i, m in enumerate(tmpl):
         inc = m["cumulative_percent"] - prev
         prev = m["cumulative_percent"]
-        sched.append(
-            {
-                "seq": m["seq"],
-                "name": m["name"],
-                "cumulative_percent": m["cumulative_percent"],
-                "incremental_percent": inc,
-                "cash_paise": rule[i][0] if rule else pct_of(b["cash_agreed_paise"], inc),
-                "account_paise": rule[i][1] if rule else pct_of(b["account_agreed_paise"], inc),
-                "total_paise": pct_of(b["agreement_value_paise"], inc),
-            }
-        )
+        c = rule[i][0] if rule else pct_of(b["cash_agreed_paise"], inc)
+        a = rule[i][1] if rule else pct_of(b["account_agreed_paise"], inc)
+        out.append({"seq": m["seq"], "name": m["name"], "trigger_label": None, "cumulative_percent": m["cumulative_percent"],
+                    "incremental_percent": inc, "cash_paise": c, "account_paise": a, "total_paise": c + a})  # fmt: skip
+    return out
+
+
+def _sched_table(d, b: dict, sched: list[dict]) -> None:
+    d.table(
+        ["#", "Stage", "Stage %", "Cum %", "P5 mode", "Account", "Total"],
+        [
+            [
+                x["seq"],
+                x["name"]
+                + (f" ({x['trigger_label']})" if x.get("trigger_label") and x["trigger_label"] != x["name"] else ""),
+                "—" if x["incremental_percent"] is None else f"{x['incremental_percent']:g}%",
+                "—" if x["cumulative_percent"] is None else f"{x['cumulative_percent']:g}%",
+                _pdf.inr(x["cash_paise"]),
+                _pdf.inr(x["account_paise"]),
+                _pdf.inr(x["total_paise"]),
+            ]
+            for x in sched
+        ],
+        widths=[0.4, 2.4, 0.6, 0.6, 1.1, 1.1, 1.1],
+        align_right=[4, 5, 6],
+        totals=[
+            "",
+            "Total",
+            "",
+            "",
+            _pdf.inr(sum(x["cash_paise"] for x in sched)),
+            _pdf.inr(sum(x["account_paise"] for x in sched)),
+            _pdf.inr(sum(x["total_paise"] for x in sched)),
+        ],
+    )
+    if BR.held_total(b):
+        d.p(f"Account {_pdf.inr(BR.held_total(b))} held until agreement — billed on agreement.")
+
+
+async def _allotment_data(booking_id: str, user: dict, pdf: bool = False):
+    b, customer, demands, payments, ledger, company = await _booking_bundle(booking_id, user)
+    sched = await print_schedule(b, demands)
     terms = company.get("allotment_terms") or (
         "1. The allotment is provisional and subject to execution of the Agreement for Sale under RERA.\n2. "
         "Payments are construction-linked and due within the demand due period from the date of each demand "
@@ -684,26 +745,8 @@ async def build_cost_sheet_pdf(booking_id: str, user: dict) -> tuple[bytes, str]
             ("Total final value", _pdf.inr(pr.get("total_final_value_paise", b["agreement_value_paise"]))),
         ]
     )
-    d.h2("Payment schedule (total before GST, construction-linked)")
-    d.table(
-        ["#", "Milestone", "Cum %", "Stage %", "Cash", "Account", "Total"],
-        [
-            [
-                x["seq"],
-                x["name"],
-                f"{x['cumulative_percent']}%",
-                f"{x['incremental_percent']}%",
-                _pdf.inr(x["cash_paise"]),
-                _pdf.inr(x["account_paise"]),
-                _pdf.inr(x["total_paise"]),
-            ]
-            for x in sched
-        ],
-        widths=[0.4, 2, 0.7, 0.7, 1.2, 1.2, 1.2],
-        align_right=[4, 5, 6],
-    )
-    if BR.held_total(b):
-        d.p(f"Account {_pdf.inr(BR.held_total(b))} held until agreement — billed on agreement.")
+    d.h2("Payment schedule (total before GST, as billed)")
+    _sched_table(d, b, sched)
     d.p(
         (
             "GST is demanded proportionally with each stage; additional charges are demanded at the timing shown (on "
@@ -788,35 +831,8 @@ async def build_allotment_pdf(booking_id: str, user: dict) -> tuple[bytes, str]:
             else "."
         )
     )
-    d.h2("Payment schedule (construction-linked)")
-    d.table(
-        ["#", "Milestone", "Cum %", "Stage %", "Cash", "Account", "Total"],
-        [
-            [
-                x["seq"],
-                x["name"],
-                f"{x['cumulative_percent']}%",
-                f"{x['incremental_percent']}%",
-                _pdf.inr(x["cash_paise"]),
-                _pdf.inr(x["account_paise"]),
-                _pdf.inr(x["total_paise"]),
-            ]
-            for x in sched
-        ],
-        widths=[0.4, 2, 0.7, 0.7, 1.2, 1.2, 1.2],
-        align_right=[4, 5, 6],
-        totals=[
-            "",
-            "Total",
-            "",
-            "",
-            _pdf.inr(b["cash_agreed_paise"]),
-            _pdf.inr(b["account_agreed_paise"]),
-            _pdf.inr(b["agreement_value_paise"]),
-        ],
-    )
-    if BR.held_total(b):
-        d.p(f"Account {_pdf.inr(BR.held_total(b))} held until agreement — billed on agreement.")
+    d.h2("Payment schedule (as billed, before GST)")
+    _sched_table(d, b, sched)
     _breakdown_section(d, b)
     d.totals(
         [
