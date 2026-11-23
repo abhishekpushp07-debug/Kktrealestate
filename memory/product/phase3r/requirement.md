@@ -1,0 +1,64 @@
+# Phase 3R: Royal finish for reports. Glass, glossy light-ray tabs, and running five-colour borders
+
+Version: phase-3R (2026-11-23). It runs after 3A and before the publish.
+
+Owner, 2026-11-23, after seeing R1:
+> "not elegant enough … segmentation, boxes and infographics are good, but not enough … tabs should have a lightning feature going diagonally … a ray that crosses the whole tab, touching length and breadth … glossy. The border should have a running colour movement, a mixture of five colours, only the border of the tabs. The glass effect is not there; my reports had glass effects. Not perfect, not royal."
+
+His sample reports (e.g. DOC-20260130-WA0153.pdf, Company Inventory Analytics) use:
+- frosted translucent glass panels over soft gradient backgrounds, with diffused top/side edge highlights;
+- large rounded cards with soft atmospheric shadows;
+- KPI cards each with their own accent colour: blue #42A5F5 (Agreement), teal #26C6DA (Order), green #66BB6A (P5), purple #9575CD (Account) and red #EF5350 (Due);
+- a small diamond section marker.
+
+Standing rule: this is visual only. No figure, API, permission or behaviour changes. Fast and light.
+
+## Functional requirements
+
+### 3R-A Glossy light-ray tabs
+- REQ-545 [always] Every tab and pill on the report screens shall carry a glossy finish: a soft top-edge highlight and an inner sheen gradient. This covers the Reports tab rail, the Universal section stepper, segmented toggles (This view / Compared, money scale), filter chips and hub tiles.
+  - The selected tab is a solid glossy pill.
+  - Non-selected tabs stay teal tags (the owner's earlier rule). They get the same gloss, never grey.
+- REQ-546 [always] A narrow bright light ray shall sweep diagonally (about 115°) across each tab from one corner to the opposite corner, touching its full length and breadth.
+  - It runs on hover / focus and once when the tab rail first appears, then gently at intervals of about 6–9 s.
+  - The intervals are staggered so tabs never flash all at once, with at most 3 sweeps visible at the same time.
+  - The selected tab's ray is brighter.
+- REQ-547 [always] The BORDER of every tab (only the border) shall show a running five-colour gradient that moves continuously around the tab. The colours are sapphire blue, teal, emerald, amethyst and ruby, matching the owner's sample, with champagne-gold glints.
+  - It runs at about 6–10 s per loop: slow and royal, never flashy.
+  - The selected tab's border is brighter and thicker; non-selected borders are softer.
+
+### 3R-B Glass
+- REQ-548 [always] KPI cards, section panels, the action tiles, the hub tiles, the KPI drill dialog and the sticky stepper shall be frosted glass:
+  - translucent fill with background blur and saturation;
+  - a 1 px light inner edge with a top highlight;
+  - layered soft shadows;
+  - large radii.
+  They sit over a rich background, so the glass reads:
+  - Night Elite: a midnight-navy to deep-teal gradient with faint aurora glows and a very faint faceted-diamond pattern;
+  - Calm Light: ivory to champagne with soft colour glows.
+- REQ-549 [always] Each KPI card keeps its meaning stripe and colour (red attention, emerald good, gold value, teal neutral). Inside the glass it adds the sample's per-measure accent tint. Numbers stay large, tabular and AA-readable on the glass.
+- REQ-550 [always] The PDF and Excel books shall get the print equivalent. A PDF can't blur, so it uses vector gradients:
+  - glossy card fills (a top-light gradient with a hairline highlight);
+  - a subtle gradient page wash;
+  - a five-colour hairline border on the section-tab headers.
+  They stay vector-only and readable when printed in black and white. Size and build-time budgets hold.
+
+### 3R-C Fast, light, accessible
+- REQ-551 [always] All effects are CSS-only: transforms, opacity, background-position, @property angles. There is no JS animation loop and no new library, and nothing in the effects causes layout shift.
+  - Animations pause when offscreen (content-visibility / IntersectionObserver) or when the page is hidden.
+  - `prefers-reduced-motion` shows a static sheen and a static five-colour border.
+  - Devices without backdrop-filter fall back to solid translucent fills.
+- REQ-552 [always] Apply this to the Reports area first: the hub, Universal builder, the 4 reports, the 5 books, the KPI drill dialog, and existing report tabs. Build it as shared, reusable components/classes (GlassCard, GlossTab, RunBorder) so the rest of the app can adopt them later without rework. Don't restyle non-report screens in this phase.
+
+## Quality requirements
+```
+Q-91  Tag: Royal.Perf
+      Scale: added main-thread time and frame drops while tabs animate (Chrome trace, desktop and 4x CPU-throttled mobile); section p95 server time
+      Must: no long tasks > 50 ms from effects; ≥ 55 fps on desktop, ≥ 45 fps throttled; section ≤ 300 ms (unchanged); JS bundle growth ≤ 5 KB gz, CSS ≤ 12 KB gz
+Q-92  Tag: Royal.Contrast
+      Scale: WCAG contrast of every text on glass/gloss surfaces in both themes
+      Must: ≥ 4.5:1 body, ≥ 3:1 large numerals and icons
+Q-93  Tag: Royal.NoRegression
+      Scale: failing R1 checks (iterations 26–32), tie-out laws and figure differences
+      Must: 0
+```
