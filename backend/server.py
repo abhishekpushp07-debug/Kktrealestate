@@ -610,12 +610,22 @@ async def http_exc_handler(request: Request, exc: HTTPException):
     return P5JSONResponse(status_code=exc.status_code, content=content, headers=headers)
 
 
+PLAIN_PATTERN_MSG = {
+    "email": "Enter a valid email, like name@example.com",
+    "pincode": "Pincode must be 6 digits",
+}
+
+
 @app.exception_handler(RequestValidationError)
 async def validation_exc_handler(request: Request, exc: RequestValidationError):
     errors = []
     for e in exc.errors():
         loc = ".".join(str(x) for x in e.get("loc", []) if x not in ("body", "query", "path"))
-        errors.append({"field": loc, "message": e.get("msg", "").replace("Value error, ", "")})
+        msg = e.get("msg", "").replace("Value error, ", "")
+        if e.get("type") == "string_pattern_mismatch":  # 3P: plain words, never a regex
+            last = loc.split(".")[-1]
+            msg = PLAIN_PATTERN_MSG.get(last, msg)
+        errors.append({"field": loc, "message": msg})
     summary = "; ".join(f"{e['field']}: {e['message']}" if e["field"] else e["message"] for e in errors[:5])
     rid = getattr(request.state, "request_id", None)
     msg = summary or "Validation error"
