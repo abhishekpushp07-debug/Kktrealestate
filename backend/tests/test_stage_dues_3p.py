@@ -91,3 +91,13 @@ def test_stage_complete_raises_p5_first_dues_end_to_end(admin_headers):
     )
     assert bills() == expect([(1, 10), (2, 20), (3, 40)])
     assert all(c + a > 0 for _, c, a in bills())  # never a ₹0 bill
+    # REQ-588: Payment dues (ERP schedule) and the customer portal schedule show the same raised amounts
+    from services.dues_engine import schedule
+
+    erp = {r["seq"]: (r["cash_expected_paise"], r["account_expected_paise"]) for r in _get(h, f"/bookings/{bid}/schedule")["items"]}  # fmt: skip
+    bk = DB.bookings.find_one({"id": bid}, {"_id": 0})
+    blk = DB.blocks.find_one({"id": bk["block_id"]}, {"_id": 0, "milestones": 1, "construction_stages": 1})
+    portal = {r["seq"]: (r["cash_expected_paise"], r["account_expected_paise"])  # what /portal/bookings/{id}/schedule serves
+              for r in schedule(bk, blk, list(DB.demands.find({"booking_id": bid}, {"_id": 0})))}  # fmt: skip
+    for seq, c, a in bills():
+        assert erp[seq] == portal[seq] == (c, a), (seq, erp[seq], portal[seq], c, a)
