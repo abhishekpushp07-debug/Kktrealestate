@@ -1,22 +1,22 @@
 {
  "hub_day": {
-  "royal_on_fps": 60.1,
+  "royal_on_fps": 56.7,
   "royal_on_fps_4x_cpu": 60.1,
   "royal_off_fps": 60.1
  },
  "universal_day": {
   "royal_on_fps": 60.1,
-  "royal_on_fps_4x_cpu": 59.5,
+  "royal_on_fps_4x_cpu": 59.1,
   "royal_off_fps": 60.1
  },
  "hub_night": {
-  "royal_on_fps": 60.0,
-  "royal_on_fps_4x_cpu": 60.1,
+  "royal_on_fps": 60.1,
+  "royal_on_fps_4x_cpu": 59.9,
   "royal_off_fps": 60.1
  },
  "universal_night": {
-  "royal_on_fps": 55.7,
-  "royal_on_fps_4x_cpu": 53.2,
-  "royal_off_fps": 60.2
+  "royal_on_fps": 57.7,
+  "royal_on_fps_4x_cpu": 55.5,
+  "royal_off_fps": 60.1
  }
 }

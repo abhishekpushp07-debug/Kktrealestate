@@ -37,3 +37,26 @@ Logins: `/app/memory/test_credentials.md`. Visual only: every R1 journey (JRN-27
   - expected:
     - All R1 checks pass with identical figures. 41+ laws pass.
     - Non-report screens look exactly as before.
+- **JRN-355 Royal PDF matches the owner's samples (human)**
+  - superseded: [JRN-318 (only its "glossy gradient and a highlight … soft gradient wash" level; the figures-unchanged clause stays)]
+  - steps:
+    1. On the preview, download the Whole-company and Whole-project books and a Universal report PDF.
+    2. Open them next to DOC-20260130-WA0153 (Report 5002) and DOC-20260130-WA0006 (Report 5001).
+  - expected:
+    - Every page has a luminous gradient background with large frosted rounded cards on soft shadows.
+    - KPIs are inset "cut-in" cubes or hexagons in sapphire, teal, emerald, amethyst and ruby, with white numerals.
+    - Breakdowns sit in recessed inner tiles, sections have diamond markers, and tables have glossy header bands.
+    - The owner judges it "royal", equal to or better than his samples.
+    - All figures are identical to the screen and the ledger ("Ties to ledger ✓").
+- **JRN-356 Greyscale and trimmed copy**
+  - steps:
+    1. Print one royal PDF page in greyscale.
+    2. Start the trimmed production copy (no docs/fonts files) and download a royal book.
+  - expected:
+    - Every figure and label is readable in greyscale.
+    - The trimmed copy prints the royal book with ₹ and the same look.
+- **JRN-357 Screen cubes**
+  - steps: Open Reports → Universal and the Whole-company book on screen in both themes.
+  - expected:
+    - The KPI tiles are cut-in cubes or hexagons in their measure colours, with glass, the light ray and the five-colour tab border.
+    - The figures are the same as the PDF.

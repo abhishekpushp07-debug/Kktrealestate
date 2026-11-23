@@ -42,6 +42,40 @@ Standing rule: this is visual only. No figure, API, permission or behaviour chan
   - a subtle gradient page wash;
   - a five-colour hairline border on the section-tab headers.
   They stay vector-only and readable when printed in black and white. Size and build-time budgets hold.
+  - **Superseded in part by 3R-D below.** The owner judged this level "average or below average … no royalty" (2026-11-23 night). The print equivalent must now match his sample designs.
+
+### 3R-D Royal PDF books that match the owner's samples (owner feedback, 2026-11-23 night)
+Owner: "I don't see any difference in the downloaded pdf. It is still average or below average. No royalty. No glassy looks, cubes cut inwards like my designs or better."
+
+Orchestrator findings:
+- The 3R work was still on branch `wip/3r`, so the preview served the old PDFs. This is why he saw no change at all.
+- The planned print equivalent (gradient wash + hairline) was far too subtle for his bar.
+- His sample reports (e.g. DOC-20260130-WA0153 "Report 5002", DOC-20260130-WA0006 "Report 5001", DOC-20260129-WA0410 "Report #2006") are HTML pages printed by Chrome (Producer "Skia/PDF"). Their soft shadows are embedded as small raster images; everything else is vector.
+
+Look to reproduce, or better:
+- luminous gradient page backgrounds;
+- large rounded frosted cards that float on soft diffused shadows, with no hard borders;
+- KPI tiles as faceted "cut-in" cubes or hexagons. They are recessed, with a light top-left edge and a dark bottom-right edge (an inset bevel). Each tile is in its measure colour with white numerals:
+  - Agreement: sapphire blue;
+  - Order: teal;
+  - P5 mode: emerald;
+  - Account: amethyst;
+  - Due: ruby.
+- inner breakdown tiles, also recessed, listing the tower-wise / project-wise lines;
+- a 💎 / diamond section marker;
+- big bold numerals in ₹ Cr / ₹ L.
+
+Requirements:
+- REQ-634 [always] Every Universal and report-book PDF shall use the royal print style above on every page: the cover, the KPI pages, the section pages and the table pages.
+- REQ-635 [always] KPI figures in the PDF shall be drawn as inset-bevelled "cut-in" cubes or hexagons in their measure colour, with white numerals and a soft real shadow. The shadow is a pre-blurred raster, as in the owner's samples, and the rest stays vector.
+- REQ-636 [always] Section panels in the PDF shall be large rounded frosted cards on a luminous gradient page, with soft shadows and no hard borders. Each has a diamond marker before its title.
+- REQ-637 [always] Breakdown lists inside a KPI tile (e.g. "Tower A: 38") shall sit in a recessed inner tile, as in Report 5001.
+- REQ-638 [always] Tables in the PDF shall have a glossy header band in the section colour, soft zebra rows, rounded outer corners and right-aligned tabular numerals.
+- REQ-639 [always] On screen, report KPI tiles shall use the same cut-in cube / hexagon language as the PDF, with glass, the light ray and the five-colour border as in 3R-A/B.
+- REQ-640 [unwanted] If a PDF is printed in greyscale, then every figure and label shall stay readable at ≥ 4.5:1 (no colour-only meaning).
+- REQ-641 [event] When the first royal page pair is ready, the system shall go before the owner for approval before all books are restyled. The pair is the company summary KPI page and one section page with tables, shown as PNG next to his sample.
+- REQ-642 [always] The royal look shall be visible on the preview as soon as each pocket passes its checks, so the owner can judge it. It is merged to main behind a "Royal look" switch, ON by default. Publishing still waits for "Publish now" (interpreted).
+- REQ-643 [always] Royal PDF generation shall not read any file at import time. Fonts come from the lazy path (assets/fonts + the embedded fallback). Shadow rasters are generated in code or embedded, so a trimmed production copy still prints royal PDFs.
 
 ### 3R-C Fast, light, accessible
 - REQ-551 [always] All effects are CSS-only: transforms, opacity, background-position, @property angles. There is no JS animation loop and no new library, and nothing in the effects causes layout shift.
