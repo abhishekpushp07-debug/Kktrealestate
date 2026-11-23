@@ -12031,17 +12031,17 @@
       "title": "Registered On",
       "type": "string"
      },
-     "registration_fee_paise": {
+     "registration_fee": {
       "anyOf": [
        {
         "minimum": 0.0,
-        "type": "integer"
+        "type": "number"
        },
        {
         "type": "null"
        }
       ],
-      "title": "Registration Fee Paise"
+      "title": "Registration Fee"
      },
      "registration_file_ids": {
       "default": [],
@@ -12063,17 +12063,17 @@
       ],
       "title": "Registration No"
      },
-     "stamp_duty_paise": {
+     "stamp_duty": {
       "anyOf": [
        {
         "minimum": 0.0,
-        "type": "integer"
+        "type": "number"
        },
        {
         "type": "null"
        }
       ],
-      "title": "Stamp Duty Paise"
+      "title": "Stamp Duty"
      },
      "sub_registrar": {
       "anyOf": [

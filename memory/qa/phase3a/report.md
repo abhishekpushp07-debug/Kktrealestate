@@ -1,0 +1,53 @@
+# Phase 3A — Agreement gate: report
+
+Base: `rc-2026-11-23`. Commits are small pockets, each with targeted tests. Only P5-first bookings change. Untagged and proportional bookings are byte-identical (Q-88 below).
+
+## REQ → commit → test
+| REQ | What | Commit | Test |
+|---|---|---|---|
+| 526–529, 532 | One pure billing rule (`services/billing_rule`) used by raise, preview, schedule, GST line, reproportion and projections. New bookings are `p5_first`; existing bookings stay proportional. Account is capped at 10 % before agreement and P5 bills first; GST = GST total × Account billed / A. `ledger.create_demand` refuses p5_first. | 813596d | tests/test_billing_rule_3a.py (worked example + 2 × 500 random plans + 2 × 500 waiver/revision/override plans), test_proportional_is_untouched |
+| 529 | Ledger "order raised" = bills raised for p5_first, so the two-sided law holds | 397fd12 | test_agreement_3a::test_p5_first_ledger_orders_are_the_bills_raised |
+| 531 | "Ask for full P5" bills the unbilled P5 once (preview, idempotent) | 7151fd5 | test_agreement_3a::test_stage_raises… / ask-p5 path |
+| 533–539 | Agreement card and readiness. Agreement done is idempotent: it bills held Account as a catch-up. Owner / Super Admin override needs a reason. Registration. The old "Agreement signed" action goes through the same gate for p5_first. | 7151fd5, 0304f43, bb09817, fdca5b6 | test_agreement_3a (gate 409 for sales, 403 override for non-owner, override with reason, catch-up, registration, proportional old action unchanged) |
+| 534 | Card on the booking overview and on Customer 360 | 0304f43, 78c81b6 | screenshot, yarn build |
+| 535 | Form in five parts. Upload uses the existing file pipeline with `kind=agreement`. Stamp duty and registration fee are entered in ₹. The agreement value is read-only. | 0304f43, bb09817, fdca5b6 | test_rupees_only, build |
+| 540 | Home agreement card | c445ddc | build, screenshot |
+| 541 | Agreement desk (JSON / Excel / PDF), alerts, status / project / tower / Family filters, actions. It is a Bookings sub-item, so the sidebar keeps nine areas. | c445ddc, 78c81b6, fdca5b6 | test_agreement_3a::test_agreement_desk_json_excel_pdf, test_phase_s2_wording |
+| 542 | Agreement status and held ₹ on the dues list, Customer status and Universal rows. Display only; no total reads them. | 78c81b6 | test_phase_r1, test_phase3f_engine, test_phase3h_reports |
+| 543 | Four tie-out laws: cap; billed + held = s × D; 100 % at the last stage; no Signed with P5 left unless override | 18d1a18 | tools/tieout.py on preview / medium / volume |
+| 544 | Demo bookings created through the normal audited API (`tools/seed_3a_demo.py`). The nightly refresh re-seeds them. | 397fd12, 78c81b6, fdca5b6 | story_logic_check 0 problems, tie-out |
+
+## Seed booking facts (preview, SGH, created today through the API)
+| Booking | Scenario | s | A | P | P5 billed | Account billed | cap | held | Status |
+|---|---|---|---|---|---|---|---|---|---|
+| BK-2627-3288 | at 50 % | 50 | ₹20,10,020 | ₹27,56,280 | ₹21,82,148 | ₹2,01,002 | ₹2,01,002 | ₹0 | Not ready |
+| BK-2627-3289 | at 90 % with held | 90 | ₹31,22,000 | ₹42,25,500 | ₹42,25,500 | ₹3,12,200 | ₹3,12,200 | ₹20,75,050 | Not ready |
+| BK-2627-3284 | Ready | 10 | ₹28,86,020 | ₹39,80,280 | ₹39,80,280 (Ask for full P5) | ₹2,88,602 | ₹2,88,602 | ₹0 | Ready for agreement |
+| BK-2627-3285 | Signed | 10 | ₹21,61,520 | ₹29,04,780 | ₹29,04,780 | ₹2,16,152 | — | ₹0 | Signed |
+| BK-2627-3286 | Registered | 10 | ₹22,24,520 | ₹29,99,280 | ₹29,99,280 | ₹2,22,452 | — | ₹0 | Registered |
+| BK-2627-3290 | override | 50 | ₹22,35,000 | ₹30,15,000 | ₹24,01,500 | ₹2,23,500 | — | ₹0 | Signed (override), P5 left ₹30,15,000 |
+
+## Gates
+- Q-88: old code (`rc-2026-11-23`) and new code compared on fresh copies of preview, medium and volume. Every section is IDENTICAL: reports, stage raise, bills, ledger, audits, reports after the write, allotment letter + cost sheet PDF bytes, and schedules. Bookings switched to p5_first are excluded by design. Logs: `equiv_preview.log`, `equiv_medium.log`, `equiv_volume.log`.
+- Tie-out on preview: 0 failed, including the 4 new 3A laws.
+- Doc-series audit: `broken: []`. Story check: 0 problems.
+- Old-model copy check: 8/8.
+- OpenAPI snapshot and permission matrix regenerated; test_permission_matrix 7/7.
+- Q-89 timings:
+  - Preview: desk p50 15 ms; card 5 ms; booking 8 ms.
+  - Volume, in-process, 1,500 bookings: desk p50 75 ms, max 151 ms; card 1 ms.
+- `yarn build` passes.
+
+## Fixes found on the way (not 3A behaviour)
+- The invoice tie-out law crashed on voided doc numbers, which are registered skips from the 23 Nov purge. It now skips voided numbers.
+- The GST-with-stage part law matched manual bills that carry a plan %. It now matches instalment bills only.
+- The 23 Nov tester purge registered receipt and P5 skips but not bill numbers, which left 95 gaps (DM-2627-25141…25235). Both purge paths now register bill numbers. The 95 numbers were backfilled through the audited skip path; each one was traced to a purged tester booking.
+- The pre-phase-7 startup fixture now drops 3A bookings and frees their flats, just as it drops hand-raised bills.
+
+## Deviations / decisions for the owner
+1. Override is a role check (Owner / Super Admin), not a new permission code. The registry rule requires every code to be used by a route.
+2. The Agreement desk is a Bookings sub-item, not a tenth primary area, because of the nine-area rule.
+3. A p5_first stage with nothing billable (P5 full, Account at its cap) still raises a ₹0 bill. This keeps the stage % record that "held" is measured against. Say if you would rather skip ₹0 bills.
+4. Demo bookings are dated today. The API dates a booking's walk-in lead "now", so backdating breaks chronology. The 50 % and 90 % stages come from demo plans whose stages fall due on the booking date.
+5. The plan-change route rewrites `plan_acceptance`. On an agreed p5_first booking that would clear the signing. This is not guarded in 3A.
+6. The 3 removed backdated demo bookings left one uploaded agreement PDF object in storage. Its DB record was removed; the object was not deleted (H1).
