@@ -84,6 +84,17 @@ One connected chain for an Indian builder — Masters → Project → Tower → 
 | F-67 | **P5-first billing with a 10 % Account cap until agreement** (owner 2026-11-23): stage dues are filled from P5 first; before the agreement, Account is billed at most 10 % of the Account amount; the rest is held and raised on agreement; future bills only; project setting Proportional / P5-first | Owner, Accounts | 3A |
 | F-68 | **"Agreement done" form** in the booking and customer profile: a readiness check (P5 cleared, 10 % Account, cheques, KYC), agreement details, registration (absorbs 3K-B), an agreement-paper upload (Supabase), blocked until P5 is cleared (Owner override with reason) | Sales, Accounts, Owner | 3A |
 | F-69 | **Agreement alerts and desk**: P5 due before agreement, ready for agreement, pending N days, Account above 10 %, held until agreement, signed-not-registered, paper missing, home loan before agreement; Home card + banners + "Agreement desk" report | Owner, Sales | 3A |
+| F-70 | **Master lists refresh instantly**: a new or changed master item (e.g. a new flat type) appears in every dropdown, including floor templates, without a reload | All | 3P |
+| F-71 | **Tower stage plan**: each tower owns exactly one named stage plan (= its construction stages); templates are only for copying | Owner, Project Admin | 3P |
+| F-72 | **Tower payment plan**: one payment plan belongs to exactly one tower. The form asks "Which towers is this for?" and opens each tower's own stages in its own section, where the % is filled separately. Templates only copy %. | Owner, Accounts | 3P |
+| F-73 | **Stage complete → dues proven end to end** (Olive example) under the 3A P5-first rule; no double or zero bills | Owner, Accounts | 3P |
+| F-74 | **Customer create/edit in one clean save**: no half-saved customer, field-level messages, no duplicates; the duplicate GOPAL test customer is removed | Sales | 3P |
+| F-75 | **Booking always reaches the price step**: a visible reason when Next is disabled; an unpriced flat can be priced inside the booking form, saved to Masters → Flat cost | Sales, Owner | 3P |
+| F-76 | **Booking instalment for the user's own booking stage**: every plan row has "Due when: On booking date / When this stage is completed"; a stage named "…booking" defaults to the booking date | Owner, Accounts | 3D |
+| F-77 | **Flats always carry their area** from the flat type by default; one-click fixes inside the booking form; plain area labels | Owner | 3D |
+| F-78 | **A new tower starts clean and is made in one go**: no company stages pre-filled; floor template in the New tower form; a correct "What's left" checklist with links | Owner, Project Admin | 3D |
+| F-79 | **Booking and payment screens show the right numbers**: P5/Account split, names, area, customer preselected, official document numbers, the stage's own %, a dues preview that never hangs | Sales, Accounts | 3D |
+| F-80 | **Day-1 from zero proven in the browser** with 0 blocker/high friction (JRN-341/354) | Owner | 3D |
 
 ## Phases
 1. **Phase 1 — Clean foundation** (readable code, one UI kit, numbers right, test data gone, logical demo by journeys, stable tests) → F-1 … F-8, F-44. Docs: [phase1/requirement.md](phase1/requirement.md), [phase1/journeys.md](phase1/journeys.md)
@@ -105,7 +116,24 @@ Owner 2026-11-22 (night, full authority, asleep): reports strategy APPROVED (`re
    - After the agreement, P5 first, then Account.
    - Staff are blocked; Owner / Super Admin can override with a reason.
    - **Do NOT publish until 3A and the Royal finish are built.**
-3R. **Phase 3R: Royal finish for reports** (owner 2026-11-23: "not elegant enough … not royal"): tabs get a glossy diagonal light-ray sweep across their full length and breadth; tab borders get a running five-colour border; glass effects (frosted, translucent) on cards and panels, as in the owner's sample reports. CSS-only, fast, respects reduced motion. Runs after 3A, before publish.
+3R. **Phase 3R: Royal finish for reports** (owner 2026-11-23: "not elegant enough … not royal"): tabs get a glossy diagonal light-ray sweep across their full length and breadth; tab borders get a running five-colour border; glass effects (frosted, translucent) on cards and panels, as in the owner's sample reports. CSS-only, fast, respects reduced motion. Paused for the publish; parked on branch `wip/3r`. Resumes after 3D, before the publish.
+Owner 2026-11-23 (afternoon), after the first publish attempt failed on missing PDF fonts. The font crash was fixed and proven: fonts load lazily, with an embedded fallback.
+- This app has never been published. www.billpe.com is not in use and has no data.
+- The live database starts COMPLETELY CLEAN: only the company shell, the roles and the owner login (OWNER_BOOTSTRAP_*).
+- The platform copies the preview DB on the first publish. A one-time, Super-Admin "First-launch reset" (typed phrase `RESET TO CLEAN START`) and a lockdown until it runs handle this.
+- www.billpe.com is then pointed at this app.
+- Publish only when the owner sends "Publish now".
+3P. **Phase 3P: Priority fixes from the owner's own preview testing** (2026-11-23 evening) → F-70 … F-75. Docs: [phase3p/requirement.md](phase3p/requirement.md), [phase3p/journeys.md](phase3p/journeys.md). Done: tag `phase-3p` = 540a8ce, independent tester iterations 34/35.
+- Owner decisions:
+  - One stage plan belongs to one tower, and one payment plan belongs to one tower. Two towers with the same plan get two separately named plans.
+  - A template is only for copying.
+  - An unpriced flat is priced inside the booking form.
+  - Remove the duplicate GOPAL.
+- Owner: "Be sensitive to what you have already built. Do not break things while making new ones."
+3D. **Phase 3D: Day-1 flow from zero** (2026-11-23, night) → F-76 … F-80. Docs: [phase3d/requirement.md](phase3d/requirement.md), [phase3d/journeys.md](phase3d/journeys.md).
+- Trigger: the owner asked "why couldn't you test like a person in the proper flow". The from-empty browser test JRN-341 found 17 friction points.
+- Runs before 3R resumes and before the publish.
+- Builder tag `phase-3d` = 721b2cf.
 Owner 2026-11-22 (evening): total stays **100 reports as planned** (existing 50 rebuilt in the new design + 50 new, R1…R10). **Deploy as soon as R1 passes its checks**, then publish each later batch (R2…R10) as it passes. Production uses a SEPARATE Supabase project (Mumbai, Pro); its URL and service_role key go in the Live slot only, and the preview stays on the current project. Standing rule: "the world's most efficient, fastest, lightest, ultra-capable platform, perfect for my needs".
 Owner 2026-11-22 (reports, after sharing 5 sample reports — Veena Vatika Summary 30-09-2025, VV Summary from start to 31-08-2025, Mithilangan #2005 / #5001 / #5002): reports must be "very analytical, very informative, very infographic, very detailed, very powerful, very efficient"; 5 universal reports (Finance, Inventory, Whole project, Whole company, Customer-wise) + segmented detailed reports, ~100 in total in batches of 10 (owner gives the first batches, orchestrator proposes the rest); the universal report has every filter with multi-select and, with everything selected, produces a complete book (100+ pages). More sample reports coming before the strategy is final — no code until the strategy is approved.
 - **Family (related-party) customers:** a new small section in the left drawer, "Family": search and select any customer to add / remove; in every report family customers always come on a separate page after regular customers (and their own totals). Purely additive — no change to existing customer cards or code paths.

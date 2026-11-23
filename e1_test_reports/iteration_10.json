@@ -1,43 +1,163 @@
 {
-  "iteration": 10,
-  "phase": "3",
-  "passed": 7,
-  "failed": 2,
-  "retest_needed": true,
-  "bugs": [
-    {
-      "severity": "high",
-      "criterion": "JRN-79 + JRN-89 Project banners and photos",
-      "title": "Edit project -> Save fails with 409 conflict after you change photos in the same dialog",
-      "evidence": "On QA Photo Test (QAPT) in Edit project -> Photos I added 2 images, reordered them (Move left) and starred a cover. Each change saved to the backend right away (GET /api/projects shows QAPT cover_photo_id updated). Then I clicked project-save and the dialog showed a 409 conflict error and stayed open (screenshot p3-project-banners-photos-failure.png). The likely cause is that each photo change bumps the project version, so the form submits an old version. Separate issue: if you close the dialog with Escape instead, the project page hero keeps the old cover until you reload (seen in an earlier run). The non-image file was refused correctly with 'Photo must be an image under 15 MB'."
-    },
-    {
-      "severity": "medium",
-      "criterion": "JRN-91 Reports hub",
-      "title": "On a 390 phone, a report opens scrolled down instead of at the top",
-      "evidence": "At 390, tapping hub-tile-outstanding-v2 opens the report with window.scrollY=1529. The screenshot shows table cards in the middle of the report, and the sheet header and '‹ all reports' are off screen. It failed the same way on rerun, so it is not flaky. The API works (outstanding-v2 returns 200 and the tile shows ₹7.43 Cr)."
-    }
-  ],
-  "action_items": [
-    {"type": "note", "detail": "Shalini Thakur's customer page says 'Next due: Nothing due — all bills settled' while the same page shows ₹6.4 L due (unpaid other charges). The Record payment form for her shows 'Can accept up to ₹0' with Other charges ₹6.4 L (checked before choosing a Mode)."},
-    {"type": "note", "detail": "One customer card status reads 'DUE NOW', which is not in the specified set (OVERDUE N DAYS / DUE ON / ADVANCE HELD / NEXT ·). The segment chip is labelled 'needs attention', not 'overdue'. The chips still add up: 12+65+1+0+2 = 80 = All."},
-    {"type": "note", "detail": "Record payment shows Booking, Amount, Date, Mode plus a Remarks field. Bank account did not show before a Mode was chosen, so the 5-field rule is unclear."},
-    {"type": "note", "detail": "The empty search result on Receipts says 'No receipts. Post the first payment to see it here.' 'Post' does not match the 'Record payment' wording, and 'first payment' is misleading when the list is only filtered."},
-    {"type": "note", "detail": "The Leads & Visits header is a tagline, not a numbers summary, and has several primary actions (Book visit / New lead / Add / Do next). Leads shows 'Follow-ups due 0' while Admin Home shows '1 follow-ups due'."},
-    {"type": "note", "detail": "The Sales Home inventory widget says '79 of 186 booked or sold' and Admin Home says '78 of 186'."},
-    {"type": "note", "detail": "The Project Statement tile caption 'pick one for its full statement' does not end with this FY / till today / today."},
-    {"type": "note", "detail": "Not exercised: opening the Outstanding report from Home's 90+ band to see 'ageing band 90+ days' in the header."},
-    {"type": "residue", "detail": "I created the project 'QA Photo Test' (QAPT, id 823ceb0a-b48b-4f78-a478-2d22b0c4920b) through the API for the photo test, and its test photos were deleted afterwards. It now shows on /projects and in the report project filters. The admin theme was switched during the theme test and put back to Day. SGH and Ye were not edited."}
-  ],
-  "checks": [
-    {"criterion": "JRN-88 report totals reconcile (API)", "name": "test_tscheck_phase3_reports_reconcile.py", "lane": "backend", "status": "passed", "evidence": "4 passed: in outstanding-v2 the bands add up to the outstanding total, and bills raised minus received equals the net balance; in collections-v2 the carried line (opening + billed - received) equals the closing figure, and closing equals Outstanding's net balance; the segments add up to all (80); calling without a token returns 401/403."},
-    {"criterion": "JRN-93 Home silver hero + widgets", "name": "p3-home-silver-hero-widgets", "lane": "browser", "status": "passed", "evidence": "The group pills match their widget counts (Money 5, Today's work 4, Sales & stock 3, Construction 4). Outstanding ₹7.43 Cr matches the report total. Call today opens a list with WhatsApp. Ready to bill shows towers with Raise, and ₹1.51 Cr + ₹2.61 Cr = ₹4.12 Cr. Layout is 4 per row at 1440 and 2 per row at 390 with no horizontal scroll. Sales and siteengineer Homes show their own widgets."},
-    {"criterion": "JRN-81 + JRN-90 Customer cards and member card", "name": "p3-customer-cards-member-card", "lane": "browser", "status": "passed", "evidence": "Title 'customers.'; chips add up 12+65+1+2 = 80. Shalini's card figures (₹1.06 Cr / ₹1 Cr / ₹6.4 L) match her page. The member card flips to the back, which has the QR or the empty-QR text, and there is one quick-actions set. At 390 there is a Filters button and one scrolling chip row."},
-    {"criterion": "JRN-79 + JRN-89 Project banners and photos", "name": "p3-project-banners-photos", "lane": "browser", "status": "failed", "evidence": "Banners pass: SGH 66 of 120, GGV 12 of 18 with no photo band, photo band at 390. The non-image file is refused with the right message. Adding, reordering and starring photos all work. Clicking Save in Edit project then returns 409."},
-    {"criterion": "JRN-83 / D-16 Booking page", "name": "p3-booking-page-hero-plan", "lane": "browser", "status": "passed", "evidence": "The hero has no Billed or Balance figures and has the history button. The plan bar has one segment per plan row. Ritu Malhotra's timeline marks unbilled rows '(est.)'. No '₹0 of ₹0' and no '₹ ' gap anywhere."},
-    {"criterion": "JRN-88 Report sheet explains its total", "name": "p3-report-sheet-explains-total", "lane": "browser", "status": "passed", "evidence": "There is one print control, a GRAND TOTAL with a formula in words, and no 'rows', 'v2' or Σ. The Collections carried line matches Outstanding's net balance. The Bills vs Collection bridge adds up to ₹41.81 Cr of bills raised."},
-    {"criterion": "JRN-91 Reports hub", "name": "p3-reports-hub-tiles", "lane": "browser", "status": "failed", "evidence": "Group order is Sales, Money, Construction, Inventory, Admin; each pill equals its tile count; all tiles share one surface; Outstanding shows ₹7.43 Cr. At 390 the report opens at scrollY=1529, not at the top (same on rerun)."},
-    {"criterion": "JRN-92 Lists and forms one product", "name": "p3-lists-forms-one-product", "lane": "browser", "status": "passed", "evidence": "The headers are 'payments.', 'bookings.' and 'customers.' with summaries. The Payments sidebar has Received / Bills raised / Roznamcha and the inner tabs are Receipts and Cheques. Each receipt row has one ⋯ menu, and the pending cheque keeps Clear/Bounce. No mm/dd/yyyy anywhere. The empty filtered list shows an empty state. The booking wizard says 'Step 1 of 3'."},
-    {"criterion": "JRN-87 / JRN-84 Night + Day consistency", "name": "p3-night-day-consistency", "lane": "browser", "status": "passed", "evidence": "The switch has 2 choices. All 13 screens × Night/Day × 1440/390 render with the Figtree font, no horizontal scroll and no technical words. Night stays selected after logging in again."}
-  ]
+ "passed": 13,
+ "failed": 0,
+ "bugs": [],
+ "action_items": [
+  {
+   "item": "not_exercised",
+   "severity": "low",
+   "detail": "JRN-346 fallback ('Use the flat type's saleable area (1,500 sq ft)' / 'Saleable area missing — set it for this flat') not exercised: every flat from the New tower form already had 1,500 sq ft, and making an area-less flat from zero isn't possible in the UI without the legacy API."
+  },
+  {
+   "item": "rerun_note",
+   "detail": "Data was purged at the end, so the d3-s2..s10 browser checks and the 2 e1_tests/test_tscheck_3d_* files point at purged ids (project 68f143ec…, bookings f087bba5…/91b712ae…). They are a single-pass Day-1 chain, not safe to re-run in isolation; re-run d3-s1 first and re-thread the ids. Only d3-s1 makes fresh unique names on each run."
+  }
+ ],
+ "retest_needed": false,
+ "checks": [
+  {
+   "criterion": "JRN-342/345/353 masters from zero (booking-stage tip, floor template fill-area default ON, Masters breadcrumb, side panel on screen)",
+   "name": "d3-s1-masters",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Run 8IWE: flat type, floor template ('Fill saleable area & rate from flat type' On by default), 4 stages incl 'Olive booking' with tip 'a payment plan row for this stage can be due on the booking date'; breadcrumb 'Masters > Flat types'; stage sheet right edge <=1280 after slide-in."
+  },
+  {
+   "criterion": "JRN-347/349 new tower one-go + What's left",
+   "name": "d3-s2-project-tower",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Project tscheck-3d-8IWE-Project (toast 'Project created — now add towers'); New tower form w/ floor template + 3 floors -> toast 'Tower tscheck-3d-8IWE-Olive created — 3 floors, 6 flats'; all flats '1500 sq.ft'; What's left (3): No stage plan / No payment plan / 6 flat(s) without saleable area / price. Upcoming stage '—'."
+  },
+  {
+   "criterion": "JRN-347 Construction screen empty state + stage form empty w/ Copy from / Clear all",
+   "name": "d3-s3-stage-plan",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "/construction shows 'No stage plan yet … Create stage plan'; link opens /masters/stage-plans prefilled tower, 0 prechecked, tsp-copy-from present, tsp-clear-all appears after picking; toast 'tscheck-3d-8IWE-Olive stage plan saved'."
+  },
+  {
+   "criterion": "JRN-342 payment plan row preselects 'On booking date' for user's booking stage",
+   "name": "d3-s4-payment-plans",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "tpp-due-O8IW-1 'Due when: On booking date' preselected; Casting row defaults 'When this stage is completed'; toasts '1 payment plan created: tscheck-3d-8IWE-Olive – CLP-A' and '– CLP-B' (Casting set On booking date)."
+  },
+  {
+   "criterion": "JRN-342/350/351 booking at ₹1 Cr bills booking stage immediately; Confirm numbers; customer preselected",
+   "name": "d3-s5-customer-booking",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Customer CUST-2627-7987 page > New booking preselects customer; inline price ₹1,00,00,000; Confirm 'P5 mode / Account ₹60,00,000 / ₹40,00,000', 'Total final value ₹1,00,40,000'; BK-2627-3328 page: 'Billed ₹10 L … p5 mode ₹6 L unpaid · account ₹4 L unpaid · other charges ₹4,000 unpaid', row 1 'Billed · DM-2627-25511'. Flat line 'O8IW-101 · tscheck-3d-8IWE-3BHK · 1,500 sq ft'."
+  },
+  {
+   "criterion": "JRN-343 plan with Casting 'On booking date' bills cumulative 40% at booking",
+   "name": "d3-s6-booking-casting-at-booking",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "BK-2627-3329 (CLP-B): 'Billed ₹40 L', 'p5 mode ₹36 L unpaid · account ₹4 L unpaid · other charges ₹4,000 unpaid'; rows booking 10% DM-2627-25512 + Casting 30% 'on booking' DM-2627-25513."
+  },
+  {
+   "criterion": "JRN-344 stage-complete preview within 3 s; JRN-343 no second bill",
+   "name": "d3-s7-casting-preview",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Preview in 87 ms: 'raise dues for 1 booking … total ₹30,00,000 (P5 mode ₹30,00,000 / Account ₹0)' — only BK-2627-3328; BK-2627-3329 (CLP-B) not re-billed. Timeline: Casting 'Completed · 1 bill(s) · ₹30,00,000'."
+  },
+  {
+   "criterion": "JRN-342/343 bills (API)",
+   "name": "test_tscheck_3d_booking_stage_bills.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "GET /api/payments/demands?project_id=<tscheck-3d project> 200: BK-3328 booking DM-25511 cash 600000/acc 400000; Casting DM-25514 cash 3000000 cum 40; BK-3329 booking DM-25512 + Casting DM-25513 (once, cum 40)."
+  },
+  {
+   "criterion": "JRN-352 payment official numbers (UI)",
+   "name": "d3-s8-payments-official-numbers",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "POST /api/payments 201 x2. Toasts 'Receipt P5/2627/00033 saved', 'Receipt KKT/INV/2627/00030 saved'; receipts list main number + 'ref KKT/2627/5142x'; ledger same; booking bill DM-25511 Paid; outstanding ₹40,04,000 -> ₹30,00,000 (Σ check line)."
+  },
+  {
+   "criterion": "JRN-352 receipt PDFs",
+   "name": "test_tscheck_3d_receipt_numbers.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "GET /api/payments/{id}/receipt.pdf 200; text contains P5/2627/00033 + ₹6,00,000 and KKT/INV/2627/00030 + ₹4,04,000."
+  },
+  {
+   "criterion": "JRN-353 'Ties to ledger ✓' on Payment dues + Universal; booking in both",
+   "name": "d3-s9-dues-universal-ties",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Payment dues list: 'Ties to ledger ✓', row BK-2627-3328 … ₹40,00,000 billed, received P5 ₹6,00,000 / Acc ₹4,00,000, due ₹30,00,000. /reports/universal: '… as of 24 Nov 2026 · Ties to ledger ✓ · 38 ms' with BK-2627-3328 and BK-2627-3329."
+  },
+  {
+   "criterion": "JRN-349 What's left ticks off",
+   "name": "d3-s10-whats-left-ticks",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "After stage plan + payment plans: \"WHAT'S LEFT TO SET UP (1) … 4 flat(s) without saleable area / price · Set area & price\" — stage plan and payment plan items gone."
+  },
+  {
+   "criterion": "JRN-354 Day-1 from zero — friction list",
+   "name": "d3-s1..s10 (chain)",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Whole from-zero flow done in the UI (masters > project > New tower w/ template > stage plan > 2 payment plans > 2 customers > 2 bookings > Casting complete > 2 payments > dues/universal). 0 blocker, 0 high; 2 medium + 7 low friction points, listed under friction[]."
+  }
+ ],
+ "friction": [
+  {
+   "n": 1,
+   "severity": "low",
+   "text": "New flat type form ships an empty Areas row; Save is blocked by a native 'Please fill out this field' popup until the user fills or removes it."
+  },
+  {
+   "n": 2,
+   "severity": "medium",
+   "text": "Project > Construction tab for a tower with no stage plan reads '0 of 0 stages done · 0% · All stages complete' — contradicts the Construction screen's 'No stage plan yet'."
+  },
+  {
+   "n": 3,
+   "severity": "low",
+   "text": "What's left 'Pick stage plan' opens Plans & Pricing (pick an existing plan) — for a brand-new tower with no plans it is a dead end; the useful 'Create stage plan' is only on the Construction screen."
+  },
+  {
+   "n": 4,
+   "severity": "low",
+   "text": "What's left says '6 flat(s) without saleable area / price' although all 6 flats already show 1500 sq.ft — only price is missing."
+  },
+  {
+   "n": 5,
+   "severity": "medium",
+   "text": "Booking step 2: after picking a plan, P5/Account split is empty; Totals/Schedule show '—'/₹0 and the Next hint says 'Pick the payment plan' even though a plan is already picked — the real missing input is the P5/Account split."
+  },
+  {
+   "n": 6,
+   "severity": "low",
+   "text": "Booking page 'Next bill due ₹10 L by 09 Dec 2026' on BK-2627-3329 while two bills (₹10 L + ₹30 L) are due on that date — Balance says Due ₹40 L."
+  },
+  {
+   "n": 7,
+   "severity": "low",
+   "text": "Inline 'Set this flat's price' card in booking step 1 is cramped at 1280 px (label column wraps word by word: 'tscheck-3d-8IWE-Olive · floor 1 · …')."
+  },
+  {
+   "n": 8,
+   "severity": "low",
+   "text": "Ledger mode column for the P5 receipt reads 'Cash(P5 mode)' — the word 'Cash' appears while the rest of the app says 'P5 mode'."
+  },
+  {
+   "n": 9,
+   "severity": "low",
+   "text": "Tower card line reads 'stage plan 2/4 · tscheck-3d-8IWE-Olive – CLP-A, … – CLP-B' — the stage-progress count runs into payment-plan names, so it reads as if the names were stage plans."
+  },
+  {
+   "n": 10,
+   "severity": "low",
+   "text": "(tooling) backend/tools/purge_tester.py needed two runs: the first removed customers/bookings but skipped the project, tower, stages and plans (dry-run lists none). The second run removed them; the project now returns 404."
+  }
+ ],
+ "summary": "Phase 3D Day-1 from zero: every acceptance criterion passed except the JRN-346 fallback, which was not exercised. No bugs. Friction: 0 blocker / 0 high / 2 medium (#2, #5) / 8 low. No owner or seed data touched; tester data purged."
 }
