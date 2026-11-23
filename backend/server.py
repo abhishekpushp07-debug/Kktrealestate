@@ -338,7 +338,7 @@ async def _supabase_buckets():
                 "[3SB] ERP_PUBLIC_URL %s doesn't match this site %s — staying on Emergent", *supa.host_mismatch()
             )
         await asyncio.sleep(5)
-    if supa.active():
+    if supa.active() and not __import__("services.first_launch", fromlist=["x"]).STATE["locked"]:
         try:
             logger.info(
                 "[3SB] supabase switch-on: %s",
@@ -518,6 +518,9 @@ async def lifespan(app: FastAPI):
             {"$setOnInsert": {"value": {"bytes": 569252961, "objects": 56, "basis": "3S one-time estimate"}}},
             upsert=True,
         )
+        if await __import__("services.first_launch", fromlist=["x"]).refresh():
+            logger.error("[first-launch] this database is a copy of the preview — lockdown until First-launch reset")
+            _spawn(__import__("services.first_launch", fromlist=["x"]).watch())
         _co = await db.companies.find_one({}, {"_id": 0, "time_zone": 1}, sort=[("created_at", 1)]) or {}
         __import__("services.clock", fromlist=["set_business_tz"]).set_business_tz(_co.get("time_zone"))  # REQ-60
         _spawn(

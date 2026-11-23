@@ -251,6 +251,11 @@ async def login(body: LoginIn, request: Request, response: Response):
     ip = client_ip(request)
     await enforce_rate_limit(f"login:{ip}", 10, 60)
     email = body.email.lower()
+    from services import first_launch
+
+    if first_launch.login_refused(email):
+        await _login_event(email, False, request, "first_launch_lockdown")
+        raise ApiError(403, first_launch.REFUSED, "SETUP_IN_PROGRESS")
     # Phase K.10: DB-backed lockout per (identifier, IP) and per account — works without Redis
     since = (datetime.now(UTC) - timedelta(minutes=LOCK_MINUTES)).isoformat()
     pair_fails = await db.login_events.count_documents(

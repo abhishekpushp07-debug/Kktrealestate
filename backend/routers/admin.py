@@ -992,3 +992,30 @@ async def start_fresh(body: StartFreshIn, request: Request, user: dict = Depends
         ip=client_ip(request),
     )
     return {"removed": removed, "backup": m.get("archive"), "offsite": off}
+
+
+class FirstLaunchIn(StrictModel):
+    phrase: str = Field(max_length=60)
+
+
+def _owner_only(user: dict):
+    if not user.get("is_super_admin"):
+        raise ApiError(403, "Only the Owner / Super Admin can run the first-launch reset", "FORBIDDEN")
+
+
+@router.get("/first-launch")
+async def first_launch_status(user: dict = Depends(__import__("deps").get_current_user)):
+    """The action exists only while this is a copied preview database on a production host."""
+    from services import first_launch
+
+    _owner_only(user)
+    st = await first_launch.status()
+    return {**st, "available": st["copied"], "phrase": first_launch.PHRASE if st["copied"] else None}
+
+
+@router.post("/first-launch-reset")
+async def first_launch_reset(body: FirstLaunchIn, user: dict = Depends(__import__("deps").get_current_user)):
+    from services import first_launch
+
+    _owner_only(user)
+    return await first_launch.reset(user, body.phrase)

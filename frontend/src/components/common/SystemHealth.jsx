@@ -228,6 +228,21 @@ function ReportFigures({ r }) {
   );
 }
 
+function FirstLaunch({ f }) {
+  if (!f) return null;
+  return (
+    <div data-testid="ops-first-launch">
+      {f.copied && <p className="mt-1 text-sm font-semibold text-brick">{f.message}</p>}
+      {f.extra_databases?.length > 0 && (
+        <p className="mt-1 text-sm text-txt-muted" data-testid="ops-extra-dbs">
+          Extra databases (safe to delete in the Database tab):{" "}
+          {f.extra_databases.map((x) => `${x.name} (${x.size_mb} MB)`).join(", ")}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function PdfFonts({ f }) {
   if (!f) return null;
   return (
@@ -500,6 +515,7 @@ export function SystemHealthCard() {
           <SupabaseStorage s={d.supabase_storage} />
           <MemberNumbers m={d.member_numbers} />
           <PdfFonts f={d.pdf_fonts} />
+          <FirstLaunch f={d.first_launch} />
           <div className="mt-5 grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
             <OpsJobs d={d} jobs={jobs} />
             <div data-testid="ops-slow">

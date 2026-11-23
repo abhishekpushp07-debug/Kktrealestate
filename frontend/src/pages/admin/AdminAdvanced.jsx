@@ -4,6 +4,7 @@ import { ChevronDown } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import { ADVANCED_ITEMS } from "@/pages/masters/MastersHub";
 import { StartFresh } from "@/components/admin/StartFresh";
+import { FirstLaunchReset } from "@/components/admin/FirstLaunchReset";
 import { cn } from "@/lib/utils";
 
 /** Admin → Advanced: rarely-touched lists, collapsed by default. */
@@ -55,6 +56,7 @@ export default function AdminAdvanced() {
           </div>
         )}
       </div>
+      {user?.role_name === "Super Admin" && <FirstLaunchReset />}
       {user?.role_name === "Super Admin" && <StartFresh />}
     </div>
   );

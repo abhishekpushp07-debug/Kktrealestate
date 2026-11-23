@@ -160,9 +160,12 @@ async def evaluate_and_notify() -> list[dict]:
 async def loop():
     import asyncio
 
+    from services import first_launch
+
     while True:
         try:
-            await evaluate_and_notify()
+            if not first_launch.STATE["locked"]:
+                await evaluate_and_notify()
         except Exception:
             log.exception("alert evaluation failed")
         await asyncio.sleep(60)

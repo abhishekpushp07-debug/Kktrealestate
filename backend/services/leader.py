@@ -58,6 +58,11 @@ async def try_acquire(name: str) -> tuple[bool, str | None]:
     return held, (prev if held and prev and prev != ME else None)
 
 
+def _locked() -> bool:
+    """First-launch lockdown (a copied preview DB on production): no scheduler starts until the reset."""
+    return __import__("services.first_launch", fromlist=["x"]).STATE["locked"]
+
+
 async def run_as_leader(name: str, *coros):
     """Runs `coros` (long-lived loops) only while this process holds the lease; cancels them when it may not."""
     tasks: list = []
@@ -87,7 +92,7 @@ async def run_as_leader(name: str, *coros):
                 log.info("[leader] %s took %s over from %s; waiting %ss", ME, name, took_from, GRACE)
                 await asyncio.sleep(GRACE)
                 continue  # renew again before starting anything
-            if not tasks and time.monotonic() >= start_after:
+            if not tasks and time.monotonic() >= start_after and not _locked():
                 log.info("[leader] %s acquired %s", ME, name)
                 LEADER_OF.set(name)  # inherited by the job tasks created below
                 tasks = [asyncio.create_task(c()) for c in coros]

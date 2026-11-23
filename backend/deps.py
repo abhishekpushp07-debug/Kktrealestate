@@ -76,7 +76,10 @@ async def get_current_user(request: Request, creds: HTTPAuthorizationCredentials
     )
     if not user or not user.get("is_active", False):
         raise ApiError(401, "User inactive or not found", "USER_INACTIVE")
-    from services import rbac
+    from services import first_launch, rbac
+
+    if first_launch.login_refused(user.get("email")):  # copied preview sessions die with the lockdown
+        raise ApiError(401, first_launch.REFUSED, "SETUP_IN_PROGRESS")
 
     eff = await rbac.resolve(user, await _current_roles_version(), now_iso())
     user["permissions"] = set(eff["permissions"])

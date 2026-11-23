@@ -101,10 +101,22 @@ async def ensure_owner() -> str:
     password = os.environ.get("OWNER_BOOTSTRAP_PASSWORD") or ""
     if not email or not password:
         return "unset"
-    if await db.users.find_one({"email": email}, {"_id": 0, "id": 1}):
-        return "exists"
     company = await db.companies.find_one({}, {"_id": 0, "id": 1})
     role = await db.roles.find_one({"name": "Super Admin", "is_system": True}, {"_id": 0, "id": 1})
+    if await db.users.find_one({"email": email}, {"_id": 0, "id": 1}):
+        from services import first_launch
+
+        if not (role and await first_launch.copied_preview()):
+            return "exists"
+        # a copied preview DB on production: the live secrets own this login (password, Super Admin, active)
+        await db.users.update_one(
+            {"email": email},
+            {"$set": {"password_hash": hash_password(password), "role_id": role["id"], "role_ids": [role["id"]],
+                      "project_scope": ["*"], "is_active": True, "is_demo": False, "failed_attempts": 0,
+                      "locked_until": None, "must_change_password": False, "mfa_enabled": False}},
+        )  # fmt: skip
+        logger.warning("[owner-bootstrap] copied preview DB: owner %s set from the live secrets", email)
+        return "updated (first-launch)"
     if not company or not role:
         return "deferred"  # fresh DB: seed_if_empty has not run yet; retried after seeding
     try:

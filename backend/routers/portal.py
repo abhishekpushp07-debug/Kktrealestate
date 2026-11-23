@@ -162,6 +162,10 @@ async def _login_event(phone: str, ok: bool, request: Request, reason="", accoun
 async def login(body: LoginIn, request: Request):
     await enforce_rate_limit(f"portal-login:{client_ip(request)}", 10, 60)
     phone = body.phone.strip()[-10:]
+    from services import first_launch
+
+    if first_launch.STATE["locked"]:
+        raise ApiError(403, first_launch.REFUSED, "SETUP_IN_PROGRESS")
     acc = await db.portal_accounts.find_one({"login_phone": phone}, {"_id": 0})
     if not acc or not acc.get("is_active"):
         await _login_event(phone, False, request, "no_account")
