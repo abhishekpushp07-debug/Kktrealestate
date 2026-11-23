@@ -244,6 +244,7 @@ async def _select(extra: dict) -> dict:
         "receipts": sorted(await _ids("payments", {"booking_id": {"$in": bk}}, "receipt_number")),
         "customers": sorted(await _ids("customers", {"id": {"$in": cids}}, "customer_code")),
         "bills": len(await _ids("demands", {"booking_id": {"$in": bk}})),
+        "bill_numbers": sorted(await _ids("demands", {"booking_id": {"$in": bk}}, "demand_number")),
     }
     names = {
         "projects": sorted(await _ids("projects", {"id": {"$in": pids}}, "name")),
@@ -337,7 +338,7 @@ async def _rebuild_reads():
     await trends.on_dirty(pids, set(), cos)
 
 
-SERIES = {"customers": "customer", "bookings": "booking", "receipts": "receipt"}
+SERIES = {"customers": "customer", "bookings": "booking", "receipts": "receipt", "bill_numbers": "demand"}
 
 
 async def register_purged(numbers: dict, user: dict, company_id: str) -> int:

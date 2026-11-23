@@ -285,14 +285,7 @@ async def _rebuild(booking_id: str, also_set: dict | None = None) -> list[dict]:
     rows = []
     for seq, (at, _, kind, src) in enumerate(events, start=1):
         amount, category, ref, note = acc.apply(kind, src)
-        pct, cash_paid, account_paid, closed, cash_agreed, account_agreed = (
-            acc.pct,
-            acc.cash_paid,
-            acc.account_paid,
-            acc.closed,
-            acc.cash_agreed,
-            acc.account_agreed,
-        )
+        pct, cash_paid, account_paid, closed = acc.pct, acc.cash_paid, acc.account_paid, acc.closed
         c_ord, a_ord = (cash_paid, account_paid) if closed else acc.orders()
         if not closed:
             c_ord, a_ord = c_ord + acc.manual_cash, a_ord + acc.manual_account

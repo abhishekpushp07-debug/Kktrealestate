@@ -3,7 +3,9 @@ receipts, bills and documents, and the tester's saved report views (proj-* / tsc
 - Only tscheck-named customers are touched; flats return to Available with their cost unchanged (owner projects kept).
 - Receipt numbers go into number_skips; invoice / P5 document numbers stay in their series marked void (the GST series
   stays consecutive, nothing is renumbered) and are registered in number_skips too, all with reason 'tester residue'.
-Usage: python tools/purge_tester.py [--dry-run]"""
+- `--bookings BK-…,BK-…`: the same audited removal for just those bookings (customers kept; only the walk-in leads those
+  bookings created go, when no other booking uses them).
+Usage: python tools/purge_tester.py [--dry-run] [--bookings BK-…,BK-…]"""
 
 import asyncio
 import json
@@ -49,25 +51,37 @@ async def skip(number, series, admin, cid) -> int:
     return 1
 
 
-async def main(dry: bool) -> dict:
+async def main(dry: bool, numbers: list[str] | None = None) -> dict:
     admin = await db.users.find_one({"email": "admin@kkt.in"}, {"_id": 0})
     cid = admin["company_id"]
-    custs = await db.customers.find({"full_name": NAME, "company_id": cid}, {"_id": 0}).to_list(None)
-    cids = [c["id"] for c in custs]
-    books = await db.bookings.find({"customer_id": {"$in": cids}}, {"_id": 0}).to_list(None)
+    if numbers:
+        custs, cids = [], []
+        books = await db.bookings.find({"booking_number": {"$in": numbers}, "company_id": cid}, {"_id": 0}).to_list(
+            None
+        )
+    else:
+        custs = await db.customers.find({"full_name": NAME, "company_id": cid}, {"_id": 0}).to_list(None)
+        cids = [c["id"] for c in custs]
+        books = await db.bookings.find({"customer_id": {"$in": cids}}, {"_id": 0}).to_list(None)
     bids = [b["id"] for b in books]
+    leads = [b["lead_id"] for b in books if b.get("lead_id") and numbers]
+    leads = [x for x in leads if not await db.bookings.find_one({"lead_id": x, "id": {"$nin": bids}})]
     pays = await db.payments.find({"booking_id": {"$in": bids}}, {"_id": 0, "id": 1, "receipt_number": 1}).to_list(None)
     pids = [p["id"] for p in pays]
     docs = await db.doc_numbers.find({"payment_id": {"$in": pids}}, {"_id": 0}).to_list(None)
+    bills = [d["demand_number"] async for d in db.demands.find({"booking_id": {"$in": bids}}, {"demand_number": 1})]
     fids = [b["flat_id"] for b in books]
     before_flats = {f["flat_number"]: f async for f in db.flats.find({"id": {"$in": fids}}, {**COST, "id": 1})}
     plan = {"customers": [c["customer_code"] for c in custs], "bookings": [b["booking_number"] for b in books],
-            "receipts": [p["receipt_number"] for p in pays], "documents": [d["number"] for d in docs],
-            "views": await db.report_views.count_documents({"name": VIEWS}), "flats": sorted(before_flats)}  # fmt: skip
+            "receipts": [p["receipt_number"] for p in pays], "documents": [d["number"] for d in docs], "bills": bills,
+            "views": 0 if numbers else await db.report_views.count_documents({"name": VIEWS}),
+            "flats": sorted(before_flats), "leads": len(leads)}  # fmt: skip
     if dry:
         return plan
     before = await snapshot(admin)
     q = {"$or": [{"customer_id": {"$in": cids}}, {"booking_id": {"$in": bids}}, {"payment_id": {"$in": pids}}]}
+    if leads:
+        q["$or"] += [{"lead_id": {"$in": leads}}, {"id": {"$in": leads}}]
     counts = {}
     for coll in sorted(await db.list_collection_names()):
         if coll in KEEP or coll.startswith("system."):
@@ -76,7 +90,7 @@ async def main(dry: bool) -> dict:
         n = (await target.delete_many(q)).deleted_count
         if n:
             counts[coll] = n
-    counts["report_views"] = (await db.report_views.delete_many({"name": VIEWS})).deleted_count
+    counts["report_views"] = 0 if numbers else (await db.report_views.delete_many({"name": VIEWS})).deleted_count
     counts["bookings"] = (await db.bookings.delete_many({"id": {"$in": bids}})).deleted_count
     counts["customers"] = (await db.customers.delete_many({"id": {"$in": cids}})).deleted_count
     await db.doc_numbers.update_many({"payment_id": {"$in": pids}},
@@ -90,7 +104,12 @@ async def main(dry: bool) -> dict:
                    "booking_id": None, "customer_id": None}}],
     )  # fmt: skip
     n = 0
-    for kind, series in (("customers", "customer"), ("bookings", "booking"), ("receipts", "receipt")):
+    for kind, series in (
+        ("customers", "customer"),
+        ("bookings", "booking"),
+        ("receipts", "receipt"),
+        ("bills", "demand"),
+    ):
         for num in plan[kind]:
             n += await skip(num, series, admin, cid)
     for d in docs:
@@ -109,4 +128,5 @@ async def main(dry: bool) -> dict:
 
 
 if __name__ == "__main__":
-    print(json.dumps(asyncio.run(main("--dry-run" in sys.argv)), indent=1, default=str))
+    nums = sys.argv[sys.argv.index("--bookings") + 1].split(",") if "--bookings" in sys.argv else None
+    print(json.dumps(asyncio.run(main("--dry-run" in sys.argv, nums)), indent=1, default=str))

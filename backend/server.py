@@ -899,11 +899,11 @@ async def metrics(user: dict = Depends(require("admin.system_health.view"))):
 
 
 from routers import access as _access
+from routers import agreement as _agreement
 from routers import demand_register as _demand_register
 from routers import docgen as _docgen
 from routers import elite_docs as _elite_docs
 from routers import exports as _exports
-from routers import agreement as _agreement
 from routers import family as _family
 from routers import files as _files
 from routers import flat_cost as _flat_cost

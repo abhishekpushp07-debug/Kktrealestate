@@ -12,16 +12,20 @@ from datetime import date, timedelta
 import requests
 
 BYPASS = {"X-Rate-Limit-Bypass": os.environ.get("LOGIN_RATE_LIMIT_BYPASS_TOKEN", "")}
-PLAN_CODE = "3ADEMO"
+# No backdating (the API dates a booking's walk-in lead today): each plan's stages fall due on the booking date
+PLANS = {
+    "3ADEMO50": ("3A demo · 50 % due at booking", (0, 365, 400)),
+    "3ADEMO90": ("3A demo · 90 % due at booking", (0, 0, 0)),
+}
 PDF = b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj 2 0 obj<</Type/Pages/Kids[]/Count 0>>endobj\ntrailer<</Root 1 0 R>>\n%%EOF\n"
-# scenario → (days back for booking_date, steps after booking)
+# scenario → (plan, steps after booking)
 SCENARIOS = {
-    "at 50 %": (40, []),
-    "at 90 % with held": (100, []),
-    "Ready": (0, ["ask", "pay"]),
-    "Signed": (0, ["ask", "pay", "sign"]),
-    "Registered": (0, ["ask", "pay", "sign", "register"]),
-    "override": (40, ["override"]),
+    "at 50 %": ("3ADEMO50", []),
+    "at 90 % with held": ("3ADEMO90", []),
+    "Ready": ("3ADEMO50", ["ask", "pay"]),
+    "Signed": ("3ADEMO50", ["ask", "pay", "sign"]),
+    "Registered": ("3ADEMO50", ["ask", "pay", "sign", "register"]),
+    "override": ("3ADEMO50", ["override"]),
 }
 
 
@@ -46,21 +50,20 @@ class Api:
         return r.json()
 
 
-def plan(api, project_id, block_id):
-    have = [p for p in api.get("/master/payment-plans", page_size=200)["items"] if p.get("code") == PLAN_CODE]
+def plan(api, project_id, block_id, code):
+    have = [p for p in api.get("/master/payment-plans", page_size=200)["items"] if p.get("code") == code]
     if have:
         pl = have[0]
     else:
+        name, days = PLANS[code]
         ins = [{"seq": 1, "name": "On booking", "percent": 10, "trigger_type": "ON_BOOKING"}] + [
             {"seq": i, "name": n, "percent": p, "trigger_type": "DAYS_AFTER_BOOKING", "trigger_days": d}
-            for i, n, p, d in ((2, "Plinth", 40, 30), (3, "Slab 5", 20, 60), (4, "Slab 10", 20, 90))
+            for (i, n, p), d in zip(((2, "Plinth", 40), (3, "Slab 5", 20), (4, "Slab 10", 20)), days)
         ]
         ins.append(
             {"seq": 5, "name": "Possession", "percent": 10, "trigger_type": "ON_DATE", "trigger_date": "2099-01-01"}
         )
-        pl = api.post(
-            "/master/payment-plans", {"name": "3A demo · 10/40/20/20/10", "code": PLAN_CODE, "installments": ins}
-        )
+        pl = api.post("/master/payment-plans", {"name": name, "code": code, "installments": ins})
     try:
         api.post(
             "/payment-plan-assignments", {"payment_plan_id": pl["id"], "project_id": project_id, "block_id": block_id}
@@ -99,18 +102,18 @@ def run(base):
     flats = ready_flats(api, proj["id"])
     modes = {m["code"]: m["id"] for m in api.get("/master/payment-modes")["items"]}
     out = []
-    for i, (name, (back, steps)) in enumerate(SCENARIOS.items()):
+    for i, (name, (code, steps)) in enumerate(SCENARIOS.items()):
         tag = f"3A demo: {name}"
         if tag in mine:
             out.append((name, mine[tag]["booking_number"], "kept"))
             continue
         f, t = next(flats)
-        pid = plan(api, proj["id"], f["block_id"])
+        pid = plan(api, proj["id"], f["block_id"], code)
         total = t["flat"] + t["parking"]
         body = {
             "flat_id": f["id"],
             "customer_id": custs[i % len(custs)]["id"],
-            "booking_date": (date.today() - timedelta(days=back)).isoformat(),
+            "booking_date": date.today().isoformat(),
             "payment_plan_id": pid,
             "remarks": tag,
             "price": {

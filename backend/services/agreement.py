@@ -65,7 +65,7 @@ def _since(b: dict, status: str) -> str | None:
     if status.startswith("Signed"):
         return ag.get("signed_on") or (b.get("plan_acceptance") or {}).get("accepted_on")
     if status == "Ready for agreement":
-        return (s.get("last_payment_at") or "")[:10] or None
+        return clock.day_of(s["last_payment_at"]) if s.get("last_payment_at") else None
     return clock.day_of(b["booking_date"]) if b.get("booking_date") else None
 
 
@@ -173,6 +173,9 @@ async def ask_full_p5(b: dict, user: dict, due: date, preview: bool) -> dict:
         raise ApiError(409, "P5 balance was already asked for", "ALREADY_ASKED")
     d = await _insert_bill(b, user, out["name"], "p5_balance", amount, 0, out["due_date"])
     await _finish(b, [d], user)
+    await write_audit(
+        user, "booking.agreement_p5_asked", "booking", b["id"], after={**out, "demand_number": d["demand_number"]}
+    )
     return {**out, "demand_number": d["demand_number"], "demand_id": d["id"]}
 
 

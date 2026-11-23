@@ -41,8 +41,8 @@ class RegistrationIn(StrictModel):
     registered_on: str
     registration_no: str | None = Field(default=None, max_length=80)
     sub_registrar: str | None = Field(default=None, max_length=120)
-    stamp_duty_paise: int | None = Field(default=None, ge=0)
-    registration_fee_paise: int | None = Field(default=None, ge=0)
+    stamp_duty: float | None = Field(default=None, ge=0)  # ₹ (facts, not bills); stored in paise
+    registration_fee: float | None = Field(default=None, ge=0)
     paid_by: Literal["Customer", "Builder", "Shared"] | None = None
     registration_file_ids: list[str] = []
 
@@ -66,7 +66,9 @@ async def agreement_done(
 ):
     b = await _load(booking_id, user)
     await _papers_exist(b, body.paper_file_ids + (body.registration.registration_file_ids if body.registration else []))
-    return await AG.save(b, user, body.model_dump(), body.preview)
+    d = body.model_dump()
+    d["registration"] = _reg_paise(d["registration"])
+    return await AG.save(b, user, d, body.preview)
 
 
 @router.post("/{booking_id}/agreement/registration")
@@ -75,7 +77,19 @@ async def agreement_registration(
 ):
     b = await _load(booking_id, user)
     await _papers_exist(b, body.registration_file_ids)
-    return await AG.register(b, user, body.model_dump())
+    return await AG.register(b, user, _reg_paise(body.model_dump()))
+
+
+def _reg_paise(reg: dict | None) -> dict | None:
+    """₹ in, paise stored (stamp duty / registration fee are facts, not bills)."""
+    from services.money import to_paise
+
+    if not reg:
+        return reg
+    for k in ("stamp_duty", "registration_fee"):
+        v = reg.pop(k, None)
+        reg[f"{k}_paise"] = to_paise(v) if v is not None else None
+    return reg
 
 
 async def _papers_exist(b: dict, ids: list[str]) -> None:

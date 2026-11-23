@@ -217,12 +217,11 @@ function AgreementForm({ b, c, registrationOnly, onClose, onDone }) {
   const blocked = c.rule === "p5_first" && c.p5_left_paise > 0;
   const needOverride = blocked && !f.override_reason?.trim();
   const regBody = () => {
-    const { stamp_duty, registration_fee, ...rest } = reg;
-    const paise = (v) => (v === undefined || v === "" ? null : Math.round(Number(v) * 100));
+    const num = (v) => (v === undefined || v === "" ? null : Number(v));
     return {
-      ...rest,
-      stamp_duty_paise: paise(stamp_duty),
-      registration_fee_paise: paise(registration_fee),
+      ...reg,
+      stamp_duty: num(reg.stamp_duty),
+      registration_fee: num(reg.registration_fee),
       registration_file_ids: regPapers,
     };
   };

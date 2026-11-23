@@ -121,6 +121,10 @@ EVENTS = {
         ),
     },
     "booking.agreement_signed": {"entity": "booking", "surfaces": ["bookings", "audit"]},
+    "booking.agreement_done": {"entity": "booking", "surfaces": MONEY + ["bookings", "audit"]},  # 3A
+    "booking.agreement_overridden": {"entity": "booking", "surfaces": MONEY + ["bookings", "audit"]},
+    "booking.agreement_registered": {"entity": "booking", "surfaces": ["bookings", "audit"]},
+    "booking.agreement_p5_asked": {"entity": "booking", "surfaces": MONEY + ["bookings", "audit"]},
     "booking.agreement_signed_corrected": {"entity": "booking", "surfaces": ["bookings", "audit"]},
     "booking.agreement_revision": {
         "entity": "booking",

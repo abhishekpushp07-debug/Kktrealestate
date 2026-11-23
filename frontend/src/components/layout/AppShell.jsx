@@ -8,7 +8,6 @@ import {
   Building2,
   ChevronLeft,
   ChevronRight,
-  ClipboardCheck,
   Database,
   Files,
   FileSignature,
@@ -49,6 +48,12 @@ import { ThemeSwitch } from "./ThemeSwitch";
 import { PageSkeleton } from "./AppShellLoading";
 import { MASTERS } from "@/pages/master/masterConfig";
 
+// 3A REQ-541: Bookings sub-areas (the nine primary areas stay nine)
+const BOOKINGS_SUB = [
+  { to: "/bookings", label: "All bookings", perm: "sales.booking.view" },
+  { to: "/agreement-desk", label: "Agreement desk", perm: "sales.agreement.view" },
+];
+
 // Payments sub-areas (owner wording): Received · Bills raised · Roznamcha
 const PAYMENTS_SUB = [
   { to: "/payments", label: "Received", perm: "finance.payment.view" },
@@ -79,15 +84,8 @@ const NAV = [
     label: "Bookings",
     icon: FileSignature,
     perm: "sales.booking.view",
-    match: ["/bookings"],
-  },
-  {
-    to: "/agreement-desk",
-    group: "Sell",
-    label: "Agreement desk",
-    icon: ClipboardCheck,
-    perm: "sales.agreement.view",
-    match: ["/agreement-desk"],
+    match: ["/bookings", "/agreement-desk"],
+    children: BOOKINGS_SUB,
   },
   {
     to: "/payments",
