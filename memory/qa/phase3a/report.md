@@ -29,8 +29,21 @@ Base: `rc-2026-11-23`. Commits are small pockets, each with targeted tests. Only
 
 ## Gates
 - Q-88: old code (`rc-2026-11-23`) and new code compared on fresh copies of preview, medium and volume. Every section is IDENTICAL: reports, stage raise, bills, ledger, audits, reports after the write, allotment letter + cost sheet PDF bytes, and schedules. Bookings switched to p5_first are excluded by design. Logs: `equiv_preview.log`, `equiv_medium.log`, `equiv_volume.log`.
-- Tie-out on preview: 0 failed, including the 4 new 3A laws.
-- Doc-series audit: `broken: []`. Story check: 0 problems.
+- Tie-out with the 4 new 3A laws:
+  - Preview: 0 failed.
+  - Medium copy: 0 failed.
+  - Volume copy: 4 failed, all report-level (customer-status bills vs orders, customer-ageing, advance-holders, and the Phase I roll-up). The **same 4 fail with the old code** (`rc-2026-11-23`) on the same copy (`tieout_volume_rc_baseline.log`), so they predate 3A and 3A does not change them. Logged as a backlog item, not fixed here.
+- Doc-series audit: `broken: []`. Story check: 0 problems (after the purges below).
+- Full standalone suite: 1228 passed, 12 skipped. The 1 failure (stale OpenAPI snapshot) is fixed and the test passes.
+- Independent regression, iteration_56:
+  - Backend 9/10, frontend 8/8 flows.
+  - Every issue it raised is fixed in `2ce2c2a`:
+    - a repeat Ask now returns ALREADY_ASKED;
+    - the old "Mark agreement signed" needs the signed copy for p5_first and is hidden in More;
+    - desk and Home counts and alerts cover P5-first bookings only;
+    - "Held until agreement" wording;
+    - C360 cards carry the booking label;
+    - the Ask sheet has a Cancel button.
 - Old-model copy check: 8/8.
 - OpenAPI snapshot and permission matrix regenerated; test_permission_matrix 7/7.
 - Q-89 timings:
@@ -51,3 +64,11 @@ Base: `rc-2026-11-23`. Commits are small pockets, each with targeted tests. Only
 4. Demo bookings are dated today. The API dates a booking's walk-in lead "now", so backdating breaks chronology. The 50 % and 90 % stages come from demo plans whose stages fall due on the booking date.
 5. The plan-change route rewrites `plan_acceptance`. On an agreed p5_first booking that would clear the signing. This is not guarded in 3A.
 6. The 3 removed backdated demo bookings left one uploaded agreement PDF object in storage. Its DB record was removed; the object was not deleted (H1).
+
+## Test residue
+- Testing agent (iteration_56): 2 `tscheck-3a-*` customers / BK-2627-3291, 3292, with 16 bills, 2 saved views and 1 upload.
+  - Removed with `tools/purge_tester.py` (audited). 20 numbers registered as skips.
+  - Flats are Available again with their cost unchanged.
+  - Afterwards: story check 0 problems, doc-series `broken: []`, preview tie-out 0 failed.
+- The 3 first-run backdated demo bookings (BK-2627-3282, 3283, 3287) were removed with `purge_tester --bookings` (audited, 11 skips) and re-seeded as BK-2627-3288, 3289, 3290.
+- Ye is untouched. `test_credentials.md` is unchanged (no credential changes).

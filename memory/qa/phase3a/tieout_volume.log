@@ -2,9 +2,9 @@ PASS collections FY total == Σ cleared receipts                   report=471955
 PASS cheques-in-hand count == Pending payments                    report=952 raw=952 
 PASS cheques-in-hand amount == Σ Pending                          report=29803800000 raw=29803800000 
 PASS cheque register rows == instrument payments                  report=3817 raw=3817 raw by status {'Bounced': 532, 'Cleared': 2333, 'Pending': 952}
-PASS inventory report by_status == flats                          report={'Available': 664, 'Booked': 1500, 'Bloc raw={'Booked': 1500, 'Available': 664, 'Bloc 
+PASS inventory report by_status == flats                          report={'Available': 664, 'Booked': 1500, 'Bloc raw={'Available': 664, 'Blocked': 2, 'Booked 
 PASS home units/available tiles == flats                          report=(2166, 664) raw=(2166, 664) 
-PASS legacy dashboard inventory == flats                          report={'Available': 664, 'Booked': 1500, 'Bloc raw={'Booked': 1500, 'Available': 664, 'Bloc 
+PASS legacy dashboard inventory == flats                          report={'Available': 664, 'Booked': 1500, 'Bloc raw={'Available': 664, 'Blocked': 2, 'Booked 
 PASS outstanding total == Σ booking summary dues                  report=102045811700 raw=102045811700 
 PASS home overdue tile == Σ bookings overdue (definitions.ageing_bands) report=100548885000 raw=100548885000 
 PASS report overdue == Σ bookings overdue                         report=100548885000 raw=100548885000 
@@ -64,12 +64,12 @@ PASS Home month total == Cash + Account + Other                   report=8722620
 PASS trends current month split == Σ allocation parts             report={'Cash': 4064800000, 'Account': 83161400 raw={'Cash': 4064800000, 'Account': 83161400 
 PASS collections-v2 (this month, by bucket) == Σ allocation parts report={'Cash': 4064800000, 'Account': 83161400 raw={'Cash': 4064800000, 'Account': 83161400 
 PASS collections FY cash/account/other == Σ allocation parts      report={'Cash': 117326400000, 'Account': 354629 raw={'Cash': 117326400000, 'Account': 354629 
-PASS carried: opening + billed in period − received − waived in period == closing report=-24116759500 raw=-24116759500 
+PASS carried: opening + billed in period − received − waived in period == closing report=-23988003300 raw=-23988003300 
 PASS bridge: received by payment date == Collections net received (receipt basis) report=252616100000 raw=252616100000 
-FAIL bridge: by payment date − not live − dated in, cleared after + dated before, cleared in + refunds == carried received report=286885900000 raw=286697200000 
+PASS bridge: by payment date − not live − dated in, cleared after + dated before, cleared in + refunds == carried received report=286885900000 raw=286885900000 
 PASS bridge from 2025-04-01: by clearance == carried received     report=471955500000 raw=471955500000 
 PASS bridge from 2026-11-07: by clearance == carried received     report=83439600000 raw=83439600000 
-FAIL carried: closing == Outstanding report net balance (today)   report=-24116759500 raw=-23988003300 
+PASS carried: closing == Outstanding report net balance (today)   report=-23988003300 raw=-23988003300 
 PASS formula: Bills vs Collection cash + account billed == total billed report=441290278000 raw=441290278000 
 PASS bridge: Bills vs Collection (live) + other charges billed == Outstanding bill raised report=448159396700 raw=448159396700 
 PASS formula: Advances cash + account + other charges == total advance report=126033815000 raw=126033815000 
@@ -825,7 +825,7 @@ PASS report [activity] audit actions == audit_logs (live log)     report= raw= t
 PASS report [data-quality] open demands on cancelled bookings == 0 (integrity) report= raw= tools/tieout_reports.py
 PASS report [data-quality] towers without stage plan excludes inactive towers report= raw= tools/tieout_reports.py
 PASS report [data-quality] payment plans not summing 100 == 0     report= raw= tools/tieout_reports.py
-FAIL report [data-quality] integrity report ok                    report= raw= tools/tieout_reports.py
+PASS report [data-quality] integrity report ok                    report= raw= tools/tieout_reports.py
 PASS report [customer-status] Σ Account dues + Σ Cash dues == instalment outstanding report= raw= tools/tieout_reports.py
 PASS report [customer-status] rows == live bookings               report= raw= tools/tieout_reports.py
 FAIL report [customer-status] Σ bills raised == Σ Cash + Account order raised report= raw= tools/tieout_reports.py
@@ -977,5 +977,5 @@ PASS 3A law: Account billed before agreement ≤ 10 % cap           report=0 raw
 PASS 3A law: P5 billed + Account billed + held = s × D            report=0 raw=0 0 with 'Ask for full P5' skipped
 PASS 3A law: both shares reach 100 % at the last stage            report=0 raw=0 agreed bookings at 100 %
 PASS 3A law: no agreement Signed with P5 left unless override     report=0 raw=0 
-7 failed
+4 failed
 EXIT 1
