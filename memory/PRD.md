@@ -948,3 +948,24 @@ See `/app/memory/prd_phase11c.md`. Tested: `/app/test_reports/iteration_13.json`
 - 3SB is live on preview (Supabase project rkipwgdbrcttfvdwsdtw, folder `preview/`). Production must use its own Supabase project; until its keys are set, the D1 guard keeps production on Emergent storage (amber System Health).
 - V7: tester residue purged (tools/purge_tester.py, audited `admin.tester_residue_purged`): 17 tscheck customers, 12 bookings, 20 receipts, 35 saved views; 69 numbers registered in number_skips ("tester residue"); invoice/P5 numbers kept in series as void (doc-series audit broken: []). Project Ye/Orion kept (owner's).
 - Deploy steps: see HANDOFF.md "Deploy steps".
+
+## Phase 3A — Agreement gate (23 Nov 2026) — built, gates run, independent tester iteration_56 fixed (HEAD 7ef3da9)
+- New bookings bill `p5_first` through one pure rule (`services/billing_rule`):
+  - Account is capped at 10 % before the agreement and P5 bills first.
+  - Anything neither share can take shows as "Held until agreement".
+  - GST = GST total × Account billed / A.
+- Untagged / proportional bookings are byte-identical. Q-88 old-vs-new is IDENTICAL on preview, medium and volume, including allotment and cost-sheet PDF bytes.
+- Agreement card on the booking overview and Customer 360.
+- "Ask for full P5" bills the unbilled P5 once.
+- "Agreement done" form in 5 parts:
+  - needs full P5 and a signed copy, unless the Owner / Super Admin overrides with a reason;
+  - raises an idempotent catch-up for the held amount;
+  - registration can be added later.
+- Agreement desk (JSON / Excel / PDF, Bookings sub-item), Home card, agreement status + held on the dues list, Customer status and Universal rows.
+- 4 new tie-out laws. Demo bookings are seeded through the API and re-seeded nightly.
+- Purges now register bill numbers as skips; 95 old gaps were backfilled.
+- Full report: `memory/qa/phase3a/report.md` (REQ→commit→test, seed facts, gates, deviations).
+- Backlog:
+  - Owner decisions: ₹0 stage bills; whether plan change should be guarded on agreed p5_first bookings.
+  - Volume report tie-outs: 4 failures that are the same on rc code.
+  - Desk filters to shadcn Select.
