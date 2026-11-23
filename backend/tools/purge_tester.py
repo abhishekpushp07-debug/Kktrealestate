@@ -55,11 +55,20 @@ async def masters(dry: bool, admin, cid) -> dict:
     """3P: tester-named master records — payment plans (+ their tower attachments) and flat types, never in use by a booking."""
     plans = [p async for p in db.payment_plans.find({"name": NAME, "company_id": cid}, {"_id": 0, "id": 1, "name": 1})
              if not await db.bookings.find_one({"payment_plan_id": p["id"]})]  # fmt: skip
+    blocks = [b async for b in db.blocks.find({"name": NAME, "company_id": cid}, {"_id": 0, "id": 1, "name": 1})
+              if not await db.bookings.find_one({"block_id": b["id"]})]  # fmt: skip
+    bids = [b["id"] for b in blocks]
+    plans += [p async for p in db.payment_plans.find({"block_id": {"$in": bids}}, {"_id": 0, "id": 1, "name": 1})
+              if p["id"] not in {x["id"] for x in plans}]  # fmt: skip
     fts = await db.flat_types.find({"name": NAME}, {"_id": 0, "id": 1, "name": 1}).to_list(None)
-    fts = [f for f in fts if not await db.flats.find_one({"flat_type_id": f["id"]})]
-    out = {"payment_plans": [p["name"] for p in plans], "flat_types": [f["name"] for f in fts]}
-    if dry or not (plans or fts):
+    fts = [f for f in fts if not await db.flats.find_one({"flat_type_id": f["id"], "block_id": {"$nin": bids}})]
+    out = {"payment_plans": [p["name"] for p in plans], "flat_types": [f["name"] for f in fts], "towers": [b["name"] for b in blocks]}  # fmt: skip
+    if dry or not (plans or fts or blocks):
         return out
+    q = {"block_id": {"$in": bids}}
+    for coll in ("flats", "construction_stage_plans", "block_summaries", "payment_plan_assignments"):
+        out[f"{coll}_removed"] = (await db[coll].delete_many(q)).deleted_count
+    await db.blocks.delete_many({"id": {"$in": bids}})
     pids = [p["id"] for p in plans]
     out["assignments_removed"] = (
         await db.payment_plan_assignments.delete_many({"payment_plan_id": {"$in": pids}})
