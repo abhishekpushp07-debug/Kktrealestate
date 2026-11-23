@@ -20,6 +20,7 @@ function StagePlanInline({ row, stages, onDone }) {
         project_id: row.project_id,
         block_id: row.block_id,
         stage_ids: sel,
+        version: row.stage_plan.version ?? 1,
       });
       toast.success(`${row.block_name}: stage plan updated`);
       onDone();
@@ -90,6 +91,7 @@ function TowerPlansRow({ row, projectId, spTpls, ppTpls, stages, can, onChanged 
         project_id: sp.project_id,
         block_id: sp.block_id,
         stage_ids: [...sp.stage_ids, ...(d.missing || d.error?.details?.[0]?.missing || [])],
+        version: sp.version ?? 1,
       });
       toast.success("Stages added to the tower's stage plan — apply the payment plan again");
       onChanged();

@@ -45,12 +45,17 @@ function StagePlanForm({ projectId, rows, start, templates, stages, onClose, onS
       stage_ids: sel,
     };
     try {
-      if (existing) await api.patch(`/stage-plans/${existing.id}`, body);
+      if (existing)
+        await api.patch(`/stage-plans/${existing.id}`, { ...body, version: existing.version ?? 1 });
       else await api.post("/stage-plans", body);
       toast.success(`${name.trim()} saved`);
       onSaved();
     } catch (e) {
-      setErr(errMsg(e));
+      setErr(
+        e?.response?.data?.code === "VERSION_CONFLICT"
+          ? "Changed by someone else — reload"
+          : errMsg(e),
+      );
     } finally {
       setBusy(false);
     }

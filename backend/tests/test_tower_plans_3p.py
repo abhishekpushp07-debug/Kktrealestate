@@ -138,6 +138,22 @@ def test_tower_stage_plan_and_tower_payment_plans(admin):  # noqa: F811
     mv = _req("PATCH", h, f"/stage-plans/{spid}", {"name": "Olive stage plan", "project_id": proj["id"], "block_id": olive["id"],
               "stage_ids": [o_ids[0], o_ids[2], o_ids[1]] + o_ids[3:]})  # fmt: skip
     assert mv.status_code == 409 and mv.json()["detail"] == "Completed stages can't be removed or moved"
+    # version: a stale edit is refused in plain words; the current version saves (rename + add a stage)
+    ver = _get(h, f"/projects/{proj['id']}/plans")["towers"]
+    v = next(r for r in ver if r["block_id"] == olive["id"])["stage_plan"]["version"]
+    extra = next(s["id"] for s in st if s["id"] not in o_ids)
+    body = {
+        "name": "Olive stage plan",
+        "display_name": "Olive plan 2",
+        "project_id": proj["id"],
+        "block_id": olive["id"],
+    }
+    stale = _req("PATCH", h, f"/stage-plans/{spid}", {**body, "stage_ids": o_ids + [extra], "version": v - 1})
+    assert stale.status_code == 409 and stale.json()["detail"] == "Changed by someone else — reload"
+    okp = _req("PATCH", h, f"/stage-plans/{spid}", {**body, "stage_ids": o_ids + [extra], "version": v})
+    assert okp.status_code == 200, okp.text
+    body["display_name"] = "Olive stage plan"
+    assert _req("PATCH", h, f"/stage-plans/{spid}", {**body, "stage_ids": o_ids, "version": v + 1}).status_code == 200
     rows = {r["block_id"]: r for r in _get(h, f"/projects/{proj['id']}/plans")["towers"]}
     assert rows[olive["id"]]["stage_plan"]["display_name"] == "Olive stage plan"
     assert not next(p for p in rows[olive["id"]]["payment_plans"] if p["id"] == op["id"])["shared"]

@@ -1034,6 +1034,7 @@ async def project_plans(project_id: str, user: dict = Depends(require("masters.p
                     "id": sp.get("id"),
                     "name": sp.get("name"),
                     "display_name": sp.get("display_name"),
+                    "version": sp.get("version", 1),
                     "template_id": sp.get("template_id"),
                     "count": len(sp.get("stage_ids") or []),
                     "stages": [

@@ -260,6 +260,8 @@ async def update_stage_plan(
     plan_id: str, body: StagePlanIn, request: Request, user: dict = Depends(require("masters.stage_plan.edit"))
 ):
     before = await get_or_404(db.construction_stage_plans, plan_id, "Stage plan", {"company_id": user["company_id"]})
+    if body.version is not None and body.version != before.get("version", 1):
+        raise ApiError(409, "Changed by someone else — reload", "VERSION_CONFLICT")
     block, stages = await _validate_plan(body, user, exclude_id=plan_id)
     stages.pop("__dup__", None)
     await _guard_stage_edit(block, before["stage_ids"], body.stage_ids, stages, plan_id)
