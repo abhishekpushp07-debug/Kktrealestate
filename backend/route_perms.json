@@ -532,6 +532,15 @@
     "admin.data.reseed"
    ]
   },
+  "agreement:GET /agreement-desk/list": {
+   "codes": [
+    "sales.agreement.view"
+   ],
+   "fn": "agreement_desk",
+   "legacy": [
+    "sales.agreement.view"
+   ]
+  },
   "agreement:GET /{booking_id}/agreement": {
    "codes": [
     "sales.agreement.view"

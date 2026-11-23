@@ -216,10 +216,20 @@ function AgreementForm({ b, c, registrationOnly, onClose, onDone }) {
   const setR = (k) => (e) => setReg((s) => ({ ...s, [k]: e?.target ? e.target.value : e }));
   const blocked = c.rule === "p5_first" && c.p5_left_paise > 0;
   const needOverride = blocked && !f.override_reason?.trim();
+  const regBody = () => {
+    const { stamp_duty, registration_fee, ...rest } = reg;
+    const paise = (v) => (v === undefined || v === "" ? null : Math.round(Number(v) * 100));
+    return {
+      ...rest,
+      stamp_duty_paise: paise(stamp_duty),
+      registration_fee_paise: paise(registration_fee),
+      registration_file_ids: regPapers,
+    };
+  };
   const body = () => ({
     ...f,
     paper_file_ids: papers,
-    registration: reg.registered_on ? { ...reg, registration_file_ids: regPapers } : null,
+    registration: reg.registered_on ? regBody() : null,
   });
   useEffect(() => {
     if (registrationOnly || !papers.length || (blocked && !c.can_override)) return;
@@ -238,10 +248,7 @@ function AgreementForm({ b, c, registrationOnly, onClose, onDone }) {
         : needOverride && "Write why the agreement is done before full P5";
   const save = () =>
     (registrationOnly
-      ? api.post(`/bookings/${b.id}/agreement/registration`, {
-          ...reg,
-          registration_file_ids: regPapers,
-        })
+      ? api.post(`/bookings/${b.id}/agreement/registration`, regBody())
       : api.post(`/bookings/${b.id}/agreement`, body())
     )
       .then((x) => {
@@ -302,7 +309,12 @@ function AgreementForm({ b, c, registrationOnly, onClose, onDone }) {
                 )}
               </Part>
               <Part n={2} title="Signing">
-                <div className="grid gap-3 sm:grid-cols-2">
+                <Fact
+                  label="Total agreement value (Account + GST)"
+                  value={r(c.agreement_value_paise)}
+                  testId="form-agreement-value"
+                />
+                <div className="mt-3 grid gap-3 sm:grid-cols-2">
                   <DateInput
                     value={f.signed_on}
                     min={String(b.booking_date || "").slice(0, 10)}
@@ -368,6 +380,20 @@ function AgreementForm({ b, c, registrationOnly, onClose, onDone }) {
                 placeholder="Sub-registrar office"
                 onChange={setR("sub_registrar")}
                 data-testid="agreement-sro"
+              />
+              <Input
+                type="number"
+                min="0"
+                placeholder="Stamp duty ₹ (fact, not a bill)"
+                onChange={setR("stamp_duty")}
+                data-testid="agreement-stamp-duty"
+              />
+              <Input
+                type="number"
+                min="0"
+                placeholder="Registration fee ₹ (fact, not a bill)"
+                onChange={setR("registration_fee")}
+                data-testid="agreement-reg-fee"
               />
               <Select
                 options={["Customer", "Builder", "Shared"].map((m) => ({

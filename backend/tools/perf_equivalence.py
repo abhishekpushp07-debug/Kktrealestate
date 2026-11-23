@@ -12,7 +12,18 @@ import httpx
 from _env import DEMO_PASSWORD
 from pymongo import MongoClient
 
-DROP = {"id", "at", "posted_at", "created_at", "updated_at", "ledger_rebuilt_at", "completed_at", "audit_id", "_id"}
+DROP = {
+    "id",
+    "demand_id",
+    "at",
+    "posted_at",
+    "created_at",
+    "updated_at",
+    "ledger_rebuilt_at",
+    "completed_at",
+    "audit_id",
+    "_id",
+}
 REPORTS = [
     ("/api/reports/collections-v2", {"from_date": "2026-04-01", "to_date": "2026-11-17"}),
     ("/api/reports/collections-v2", {"from_date": "2025-04-01", "to_date": "2026-03-31", "group_by": "project"}),
@@ -59,7 +70,8 @@ def dump(a):
     r.raise_for_status()
     out["stage"] = clean({k: v for k, v in r.json().items() if k not in ("block",)})
     db = MongoClient(os.environ["MONGO_URL"])[a.db]
-    bids = sorted(b["id"] for b in db.bookings.find({"block_id": a.block}, {"id": 1}))
+    q = {"block_id": a.block, "billing_rule": {"$ne": "p5_first"}}  # 3A Q-88: bookings not switched to the new rule
+    bids = sorted(b["id"] for b in db.bookings.find(q, {"id": 1}))
     out["bookings"] = {
         bid: clean(
             {
@@ -79,6 +91,16 @@ def dump(a):
     for p, q in REPORTS[:1] + REPORTS[3:4]:  # reports again after the write: the cache must not serve the old answer
         after[p] = clean({k: c.get(p, params=q).json().get(k) for k in ("rows", "totals")})
     out["reports_after_write"] = after
+    import hashlib  # 3A Q-88: allotment letter + cost sheet PDF bytes and the booking schedule, per booking
+
+    docs = {}
+    for bid in bids[:25]:
+        pdfs = {
+            k: hashlib.sha256(c.get(f"/api/bookings/{bid}/{k}.pdf").content).hexdigest()
+            for k in ("allotment", "cost-sheet")
+        }
+        docs[bid] = {**pdfs, "schedule": clean(c.get(f"/api/bookings/{bid}/schedule").json())}
+    out["documents"] = docs
     json.dump(out, open(a.out, "w"), sort_keys=True, default=str)
     print("dumped", a.out, len(out["bookings"]), "bookings")
 
@@ -105,7 +127,7 @@ def _norm(o):
 def diff(a, b):
     x, y = _norm(json.load(open(a))), _norm(json.load(open(b)))
     bad = 0
-    for sec in ("reports", "stage", "bookings", "audits", "reports_after_write"):
+    for sec in ("reports", "stage", "bookings", "audits", "reports_after_write", "documents"):
         if x.get(sec) == y.get(sec):
             print(f"IDENTICAL {sec}")
             continue
