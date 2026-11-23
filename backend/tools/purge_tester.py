@@ -188,8 +188,6 @@ async def main(dry: bool, numbers: list[str] | None = None) -> dict:
         [{"$set": {"status": {"$cond": [{"$ifNull": ["$flat_id", False]}, "Attached", "Available"]},
                    "booking_id": None, "customer_id": None}}],
     )  # fmt: skip
-    if not numbers:  # 3D1: after the bookings/bills are gone, so towers, plans and stages go in the same run
-        plan["masters"] = await masters(False, admin, cid)
     n = 0
     for kind, series in (
         ("customers", "customer"),
@@ -204,6 +202,8 @@ async def main(dry: bool, numbers: list[str] | None = None) -> dict:
     after_flats = {f["flat_number"]: f async for f in db.flats.find({"id": {"$in": fids}}, COST)}
     cost_ok = all(before_flats[k]["cost"] == after_flats[k]["cost"] and before_flats[k].get("cost_summary_paise")
                   == after_flats[k].get("cost_summary_paise") for k in before_flats)  # fmt: skip
+    if not numbers:  # 3D1: after the bookings/bills are gone, so towers, plans and stages go in the same run
+        plan["masters"] = await masters(False, admin, cid)
     await write_audit(admin, "admin.tester_residue_purged", "company", cid, before={"plan": plan, "totals": before},
                       after={"counts": counts, "skips_registered": n}, company_id=cid)  # fmt: skip
     await recompute_all()
