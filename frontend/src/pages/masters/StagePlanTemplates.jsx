@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import api, { errMsg } from "@/lib/api";
+import api, { errMsg, getAll } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -63,7 +63,9 @@ export function StageOrderEditor({ stages, value, onChange, testId = "sp" }) {
               data-testid={`${testId}-order-${i + 1}`}
             >
               <span className="w-5 text-xs font-bold text-txt-secondary">{i + 1}</span>
-              <span className="flex-1">{byId[id]?.name}</span>
+              <span className={byId[id] ? "flex-1" : "flex-1 italic text-brick"}>
+                {byId[id]?.name || "(missing stage)"}
+              </span>
               <button
                 type="button"
                 onClick={() => move(i, -1)}
@@ -102,9 +104,8 @@ export function StageOrderEditor({ stages, value, onChange, testId = "sp" }) {
 export function useStages() {
   const [stages, setStages] = useState([]);
   const load = () =>
-    api
-      .get("/master/construction-stages?page_size=200")
-      .then((r) => setStages(r.data.items.filter((s) => s.is_active)))
+    getAll("/master/construction-stages")
+      .then((items) => setStages(items.filter((s) => s.is_active)))
       .catch((e) => toast.error(errMsg(e)));
   useEffect(() => {
     load();

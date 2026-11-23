@@ -228,6 +228,17 @@ export const errMsg = (e, fallback = "Something went wrong") => {
     ? `${base.split(";")[0]} — ${f.join(" · ")}`
     : base;
 };
+/** Every row of a paged list (the API caps a page at 200). */
+export async function getAll(url, params = {}) {
+  const out = [];
+  for (let page = 1; page < 100; page += 1) {
+    const { data } = await api.get(url, { params: { ...params, page, page_size: 200 } });
+    out.push(...(data.items || []));
+    if ((data.items?.length || 0) < 200) break;
+  }
+  return out;
+}
+
 export function errCode(e) {
   return e?.response?.data?.error?.code || e?.response?.data?.code || null;
 }
