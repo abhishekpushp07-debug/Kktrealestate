@@ -266,7 +266,11 @@ async def hold_register(
             {
                 "group": r["flat_number"],
                 "tower": bl.get(r["block_id"], {}).get("name"),
-                "state": "legacy (no expiry)" if not exp else "expiring" if left_h < 48 else "active",  # hours, not mixed-offset ISO strings
+                "state": "legacy (no expiry)"
+                if not exp
+                else "expiring"
+                if left_h < 48
+                else "active",  # hours, not mixed-offset ISO strings
                 "expires_at": exp,
                 "hours_left": left_h,
                 "reason": reasons.get(h.get("reason_id")) or "—",
