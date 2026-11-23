@@ -482,7 +482,6 @@ def test_d5_demo_logins_are_host_gated():
         assert not demo_login_allowed(req(h)), h
 
 
-
 # ---- D6: apex ≡ www for the D4 host match; the live site never allows demo logins ------------------------------
 def test_d6_apex_and_www_are_one_site_nothing_else(monkeypatch):
     for erp in ("https://www.billpe.com", "https://billpe.com"):
