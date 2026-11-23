@@ -180,6 +180,8 @@ export default function CustomerForm() {
   const submit = async (e) => {
     e.preventDefault();
     if (panErr || aadErr) return toast.error("Fix KYC fields first");
+    if (f.pincode && !/^[1-9][0-9]{5}$/.test(f.pincode))
+      return toast.error("Pincode must be 6 digits");
     setBusy(true);
     try {
       const base = {

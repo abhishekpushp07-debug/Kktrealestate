@@ -39,6 +39,8 @@ class Preferences(StrictModel):
 class Consent(StrictModel):
     marketing: bool = False
     whatsapp: bool = False
+    email: bool = True  # form sends email/sms consent (outbox reads consent.email/sms)
+    sms: bool = False
 
 
 class ProfileIn(StrictModel):

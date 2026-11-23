@@ -34,6 +34,13 @@ export function copyTemplate(tpl, towerStages, meta) {
             ? possession
             : null;
     if (target) pct[target] = r2(num(pct[target]) + i.percent);
+    else if (i.trigger === "on_booking")
+      time.push({
+        k: `${i.label}-${time.length}`,
+        name: i.label || "On booking",
+        days: 0,
+        percent: i.percent,
+      });
     else if (i.trigger === "days_after_booking")
       time.push({
         k: `${i.label}-${time.length}`,

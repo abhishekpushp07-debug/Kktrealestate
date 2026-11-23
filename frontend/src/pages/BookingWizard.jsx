@@ -613,7 +613,8 @@ export default function BookingWizard() {
                   <div className="flex items-center gap-3">
                     <p className="text-sm">
                       <b className="text-ink-950">{flat.flat_number}</b> · {flat.flat_type_code} ·{" "}
-                      {num(flat.saleable_sqft)} sq.ft · {inr(listPrice)}
+                      {num(flat.saleable_sqft || flatCost?.saleable_sqft)} sq.ft
+                      {flatCost?.ready === false ? " · price not set" : ` · ${inr(listPrice)}`}
                     </p>
                     {!sp.get("flat") && (
                       <Button
@@ -1078,11 +1079,15 @@ export default function BookingWizard() {
               <SRow k="Customer" v={customer?.full_name} sub={customer?.phone} />
               <SRow
                 k="Total (before GST)"
-                v={total ? inr(total) : null}
-                sub={total ? `P5 mode ${inr(cash)} · Account ${inr(account)}` : null}
+                v={total && flatCost?.ready !== false ? inr(total) : null}
+                sub={
+                  total && flatCost?.ready !== false
+                    ? `P5 mode ${inr(cash)} · Account ${inr(account)}`
+                    : null
+                }
                 warn={total > 0 && !sumOk ? "P5 mode + Account ≠ total" : null}
               />
-              <SRow k="Payment plan" v={plan?.name} />
+              <SRow k="Payment plan" v={flat ? plan?.name : null} />
               <SRow
                 k="GST + charges"
                 v={breakdown ? inr(Math.max((breakdown.total_final_value || 0) - total, 0)) : null}

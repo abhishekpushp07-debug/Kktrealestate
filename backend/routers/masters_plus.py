@@ -423,6 +423,7 @@ async def create_structured(
                 "trigger_type": "ON_BOOKING" if booking_stage else "ON_STAGE",
                 "trigger_days": None,
                 "trigger_stage_id": None if booking_stage else r.stage_id,
+                "trigger_stage_name": None if booking_stage else st["name"],
                 "trigger_date": None,
                 "due_days": body.due_days,
                 "notes": None,

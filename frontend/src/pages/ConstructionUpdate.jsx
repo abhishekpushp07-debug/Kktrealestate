@@ -98,7 +98,12 @@ export default function ConstructionUpdate() {
           data-testid="cu-stage-plan"
         >
           Stage plan:{" "}
-          <b className="text-ink-950">{plan ? plan.name : "none — create one for this tower"}</b>
+          <b className="text-ink-950">
+            {plan
+              ? plan.display_name ||
+                `${towers.find((t) => t.id === blockId)?.name || plan.block_name} stage plan`
+              : "none — create one for this tower"}
+          </b>
           <QuickAddButton
             kind="stage_plan"
             prefill={{ project_id: projectId, block_id: blockId }}
