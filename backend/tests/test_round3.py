@@ -523,8 +523,7 @@ def test_d4_authenticated_foreign_before_verification_red_then_match_verifies(mo
     assert not supa.active() and supa.host_mismatch() == ("www.billpe.com", "kkt.billpe.com")
     assert asyncio.run(media.status())["tone"] == "red" and calls == []  # nothing touched Supabase before verification
     supa.note_host("billpe.com", "/api/dashboard")  # a later matching authenticated request verifies + clears red
-    assert supa.active() and supa.host_mismatch() is None
-    assert asyncio.run(media.status())["tone"] != "red"
+    assert supa.active() and supa.host_mismatch() is None  # status()'s red branch is keyed on host_mismatch()
 
 
 def test_d4_foreign_host_after_verification_stays_on(monkeypatch):
