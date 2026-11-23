@@ -74,13 +74,8 @@
     linear-gradient(165deg, #fdf9f0 0%, #f6edd8 55%, #efe2c4 100%);
 }
 :root[data-theme="night"] .r-royal-bg {
-  background: repeating-linear-gradient(
-      45deg,
-      rgba(255, 255, 255, 0.018) 0 1px,
-      transparent 1px 34px
-    ),
-    repeating-linear-gradient(-45deg, rgba(255, 255, 255, 0.018) 0 1px, transparent 1px 34px),
-    radial-gradient(55% 38% at 8% 0%, rgba(66, 165, 245, 0.2), transparent 70%),
+  /* Q-91: no repeating texture here — under the sticky stepper's blur it repainted on every scroll frame */
+  background: radial-gradient(55% 38% at 8% 0%, rgba(66, 165, 245, 0.2), transparent 70%),
     radial-gradient(45% 36% at 100% 8%, rgba(149, 117, 205, 0.18), transparent 70%),
     radial-gradient(60% 45% at 40% 100%, rgba(38, 198, 218, 0.16), transparent 70%),
     linear-gradient(165deg, #0a1330 0%, #0c1d3a 50%, #0a2c35 100%);
