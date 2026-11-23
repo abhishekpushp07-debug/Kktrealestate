@@ -1116,6 +1116,7 @@ export default function BookingWizard() {
                     ? `${flat.flat_number} · ${(blocks?.items || []).find((b) => b.id === blockId)?.name || ""}`
                     : null
                 }
+                sub={flat ? `${typeName} · ${areaTxt(flat)}` : null}
               />
               <SRow k="Customer" v={customer?.full_name} sub={customer?.phone} />
               <SRow

@@ -13,6 +13,8 @@ from utils import get_or_404
 async def receipt_data(payment_id: str, user: dict) -> dict:
     p = await get_or_404(db.payments, payment_id, "Payment", {"company_id": user["company_id"]})
     ensure_project_access(user, p["project_id"])
+    dn = await db.doc_numbers.find_one({"payment_id": payment_id}, {"_id": 0, "number": 1})
+    p["document_number"] = (dn or {}).get("number")  # 3D REQ-627: the official invoice / P5 receipt number
     b = await db.bookings.find_one(
         {"id": p["booking_id"]},
         {
@@ -137,6 +139,11 @@ async def build_receipt_pdf(payment_id: str, user: dict) -> tuple[bytes, str]:
     fs = b.get("flat_snapshot") or {}
     d.kv(
         [
+            *(
+                [("Document no.", f"{p['document_number']} (ref {p['receipt_number']})")]
+                if p.get("document_number")
+                else []
+            ),
             ("Received from", f"{c.get('salutation') or ''} {c.get('full_name', '')}".strip()),
             ("Customer code", c.get("customer_code")),
             ("Booking", b.get("booking_number")),

@@ -11,7 +11,7 @@ const KINDS = {
     pdf: ({ id }) => `/payments/${id}/receipt.pdf`,
     meta: ({ id }) => `/payments/${id}/receipt`,
     pick: (d) => ({
-      number: d.payment?.receipt_number,
+      number: d.payment?.document_number || d.payment?.receipt_number,
       customer: d.customer?.full_name,
       booking: d.booking?.booking_number,
     }),

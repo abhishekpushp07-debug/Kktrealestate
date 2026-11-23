@@ -386,7 +386,10 @@ export function PostPayment({ open, onOpenChange, bookingId, customerId, onPoste
                 className="mt-2 font-mono text-sm text-txt-secondary"
                 data-testid="pp-receipt-number"
               >
-                {done.receipt_number}
+                {done.document_number || done.receipt_number}
+                {done.document_number && (
+                  <span className="block text-xs text-txt-muted">ref {done.receipt_number}</span>
+                )}
               </p>
             </div>
             <div className="flex flex-wrap justify-center gap-2">

@@ -136,7 +136,7 @@ export function FloorTemplateForm({ item, onClose, onSaved }) {
         <span>
           Fill saleable area &amp; rate from the flat type when applying
           <span className="block text-xs text-txt-muted">
-            Off by default — flats are created with area and price empty, to be set per flat.
+            On by default — each flat gets the flat type's saleable area and rate; untick to set them per flat.
           </span>
         </span>
       </label>

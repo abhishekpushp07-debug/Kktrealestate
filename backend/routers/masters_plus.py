@@ -641,20 +641,8 @@ async def preview_stage_completion(
 
     possession = (_possession_stage({"construction_stages": stages}) or {}).get("stage_id") in mark_ids
     rows, cash, acct, other = [], 0, 0, 0
-    bks = await db.bookings.find(
-        {"block_id": block_id, "status": "Active"},
-        {
-            "_id": 0,
-            "id": 1,
-            "booking_number": 1,
-            "customer_name": 1,
-            "cash_agreed_paise": 1,
-            "account_agreed_paise": 1,
-            "payment_plan_snapshot": 1,
-            "payment_plan_id": 1,
-            "other_charges": 1,
-        },
-    ).to_list(None)
+    # 3D: the whole booking, so the billing rule (P5-first etc.) is applied exactly as the posting will
+    bks = await db.bookings.find({"block_id": block_id, "status": "Active"}, {"_id": 0}).to_list(None)
     raised_by: dict = {}  # 3I: one read of the tower's bills, not one per booking
     async for d in db.demands.find(
         {"booking_id": {"$in": [b["id"] for b in bks]}, "voided": {"$ne": True}},
