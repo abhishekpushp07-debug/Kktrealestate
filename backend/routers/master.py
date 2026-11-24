@@ -469,7 +469,7 @@ async def validate_flat_type_payload(data: dict):
             raise ApiError(
                 422, f"Carpet area ({carpet}) cannot exceed the largest (legacy) area ({sbu})", "AREA_HIERARCHY"
             )
-    from services.flat_generation import type_area_db
+    from services.flat_area import type_area_db
 
     area = await type_area_db(data)
     if not area or area <= 0:  # 3T REQ-696
@@ -575,7 +575,7 @@ def _list_response(res: dict, request: Request, response: Response, coll_name: s
 
 async def _annotate_type_area(items: list[dict]):
     """3T: the flat-type list shows each type's saleable area (Saleable area, else the old SBU area row)."""
-    from services.flat_generation import sbu_area_ids, type_area
+    from services.flat_area import sbu_area_ids, type_area
 
     sbu = await sbu_area_ids()
     for d in items:

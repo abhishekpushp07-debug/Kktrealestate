@@ -108,9 +108,36 @@ def maintenance_amount(flat: dict, setup: dict) -> float | None:
     return None
 
 
+def default_fields(flat: dict, ft: dict, block: dict, setup: dict, user_id: str | None) -> dict:
+    """3T: the type's defaults for an unbooked flat — its saleable area plus its rate per sq ft or its fixed amount
+    (a Fixed-amount type prices the flat as a fixed line). When the flat has no 3J cost record yet, one is created
+    with the flat line only; price_paise then comes from that record, so the two can never differ."""
+    from services import price_model as PM
+
+    if flat.get("cost"):  # an existing cost record is never overwritten — its price stays the flat's price
+        return {}
+    d = type_defaults(ft)
+    fixed = ft.get("base_price") if d["rate_per_sqft"] is None and ft.get("base_price") else None
+    ch = {k: v for k, v in d.items() if v is not None} | {"pricing_mode": "lump_sum" if fixed else "rate"}
+    if fixed:
+        ch["price_paise"] = PM.rnd(fixed) * 100
+    ch.update(compute({**flat, **ch}, block, setup))
+    area = ch.get("saleable_sqft") or flat.get("saleable_sqft")
+    if not area or not (fixed or d["rate_per_sqft"] is not None):
+        return ch
+    if fixed:
+        line = {"mode": "fixed", "rate": None, "amount": PM.rnd(fixed)}
+    else:
+        rise = (block.get("floor_rise_per_sqft") or 0) if setup.get("floor_rise_enabled") else 0
+        floors = max(0, (flat.get("floor") or 0) - block.get("floor_start", 1))
+        line = {"mode": "per_sqft", "rate": round(d["rate_per_sqft"] + rise * floors, 2), "amount": None}
+    cost = {"flat": line, "parking": None, "maintenance": None, "others": []}
+    return ch | PM.cost_fields(cost, area, setup.get("rounding"), user_id, now_iso())
+
+
 def type_defaults(ft: dict) -> dict:
     """Suggestions from the Flat Type master — used only via 'Apply type defaults'."""
-    from services.flat_generation import type_area
+    from services.flat_area import type_area
 
     return {"saleable_sqft": type_area(ft), "rate_per_sqft": ft.get("base_rate_per_sqft")}
 

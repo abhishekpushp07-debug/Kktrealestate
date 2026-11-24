@@ -132,7 +132,7 @@ async def get_pricing(flat_id: str, user: dict = Depends(require("masters.projec
         {"id": flat["flat_type_id"]},
         {"_id": 0, "default_saleable_sqft": 1, "base_rate_per_sqft": 1, "areas": 1},
     )
-    from services.flat_generation import type_area_db
+    from services.flat_area import type_area_db
 
     flat["type_defaults"] = {**P.type_defaults(ft or {}), "saleable_sqft": await type_area_db(ft)}
     flat["project_setup"] = setup
@@ -216,10 +216,11 @@ async def apply_type_defaults(flat_id: str, request: Request, user: dict = Depen
     P.ensure_unlocked(before)
     ft = (await load_flat_types([before["flat_type_id"]]))[before["flat_type_id"]]
     d = P.type_defaults(ft)
-    if d["saleable_sqft"] is None and d["rate_per_sqft"] is None:
+    if d["saleable_sqft"] is None and d["rate_per_sqft"] is None and not ft.get("base_price"):
         raise ApiError(422, "This flat type has no default saleable area or rate", "NO_DEFAULTS")
-    ch = {k: v for k, v in d.items() if v is not None} | {"pricing_mode": "rate", "pricing_review": None}
-    ch.update(P.compute({**before, **ch}, block, setup))
+    if before.get("cost"):
+        raise ApiError(409, "This flat already has its cost set — change it in Masters → Flat cost", "ALREADY_PRICED")
+    ch = P.default_fields(before, ft, block, setup, user["id"]) | {"pricing_review": None}
     after = await apply_update(db.flats, before, ch, None, "Flat")
     await write_audit(
         user,
@@ -273,13 +274,21 @@ async def bulk_edit(body: BulkEditIn, request: Request, user: dict = Depends(req
         ).to_list(None)
     }
     fts = await load_flat_types([f["flat_type_id"] for f in flats]) if body.apply_type_defaults else {}
-    updated, skipped = 0, []
+    updated, skipped, priced = 0, [], 0
     for f in flats:
-        if P.lock_of(f):
+        if P.lock_of(f) or f.get("booking_id"):
             skipped.append({"id": f["id"], "flat_number": f["flat_number"], "status": f["status"]})
             continue
+        if body.apply_type_defaults and f.get("cost"):  # 3T: never overwrite an existing cost record
+            priced += 1
+            continue
         ch = {}
-        if body.apply_type_defaults:
+        overrides = any(getattr(body, k) is not None for k in ("saleable_sqft", "rate_per_sqft", "maintenance"))
+        if body.apply_type_defaults and not overrides:  # 3T: area + rate / fixed amount + cost record if none yet
+            ch.update(
+                P.default_fields(f, fts[f["flat_type_id"]], blocks[f["block_id"]], setups[f["project_id"]], user["id"])
+            )
+        elif body.apply_type_defaults:
             ch.update({k: v for k, v in P.type_defaults(fts[f["flat_type_id"]]).items() if v is not None})
         if body.saleable_sqft is not None:
             ch["saleable_sqft"] = body.saleable_sqft
@@ -291,7 +300,8 @@ async def bulk_edit(body: BulkEditIn, request: Request, user: dict = Depends(req
             ch["pricing_mode"] = "rate"
         if not ch:
             continue
-        ch.update(P.compute({**f, **ch}, blocks[f["block_id"]], setups[f["project_id"]]))
+        if not body.apply_type_defaults or overrides:
+            ch.update(P.compute({**f, **ch}, blocks[f["block_id"]], setups[f["project_id"]]))
         await db.flats.update_one({"id": f["id"]}, {"$set": {**ch, "updated_at": now_iso()}, "$inc": {"version": 1}})
         updated += 1
     await write_audit(
@@ -307,7 +317,15 @@ async def bulk_edit(body: BulkEditIn, request: Request, user: dict = Depends(req
         },
         ip=client_ip(request),
     )
-    return {"updated": updated, "skipped_locked": skipped}
+    n = len(skipped)
+    notes = [f"{n} booked flat{'s' if n != 1 else ''} skipped"] if n else []
+    notes += [f"{priced} already priced flat{'s' if priced != 1 else ''} kept as they are"] if priced else []
+    return {
+        "updated": updated,
+        "skipped_locked": skipped,
+        "skipped_priced": priced,
+        "skipped_note": " · ".join(notes) or None,
+    }
 
 
 # ---------------- floor-by-floor designer ----------------
@@ -438,11 +456,7 @@ async def _save_floor(
             if p.facing:
                 ch["facing"] = p.facing
             if apply_defaults:
-                ch.update(
-                    {k: v for k, v in P.type_defaults(fts[p.flat_type_id]).items() if v is not None},
-                    pricing_mode="rate",
-                )
-                ch.update(P.compute({**cur, **ch}, block, setup))
+                ch.update(P.default_fields({**cur, **ch}, fts[p.flat_type_id], block, setup, (user or {}).get("id")))
             if any(ch.get(k) != cur.get(k) for k in ch):
                 await db.flats.update_one(
                     {"id": cur["id"]}, {"$set": {**ch, "updated_at": now_iso()}, "$inc": {"version": 1}}
@@ -466,7 +480,7 @@ async def _save_floor(
             )
             doc["flat_number"] = number
             if apply_defaults:
-                doc.update(P.compute(doc, block, setup))
+                doc.update(P.default_fields(doc, fts[p.flat_type_id], block, setup, (user or {}).get("id")))
             builder = await db.allocation_categories.find_one(
                 {"company_id": block["company_id"], "code": "BUILDER"}, {"_id": 0, "id": 1}
             )

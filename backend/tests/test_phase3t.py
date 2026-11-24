@@ -7,7 +7,8 @@ import os
 import requests
 from pymongo import MongoClient
 
-from services.flat_generation import build_flat, type_area
+from services.flat_area import type_area
+from services.flat_generation import build_flat
 
 DB = MongoClient(os.environ["MONGO_URL"])[os.environ.get("KKT_TEST_DB", "kkt_test")]
 
@@ -86,3 +87,32 @@ def test_fill_missing_areas_skips_booked(base_url, admin_headers):
     finally:
         for fid, (s, b) in keep.items():
             DB.flats.update_one({"id": fid}, {"$set": {"saleable_sqft": s, "super_builtup_sqft": b}})
+
+
+def test_apply_type_defaults_creates_cost_record_and_skips_booked(base_url, admin_headers):
+    API = f"{base_url}/api"
+    ft = DB.flat_types.find_one({"is_active": True, "base_rate_per_sqft": {"$gt": 0}}, {"_id": 0, "id": 1})
+    free = DB.flats.find_one(
+        {"is_active": True, "booking_id": {"$in": [None, ""]}, "status": "Available", "flat_type_id": ft["id"]}
+    )
+    booked = DB.flats.find_one({"is_active": True, "booking_id": {"$nin": [None, ""]}})
+    keep = {f["id"]: f for f in (free, booked)}
+    try:
+        DB.flats.update_one({"id": free["id"]}, {"$unset": {"cost": "", "cost_ready": "", "cost_summary_paise": ""}})
+        r = requests.post(
+            f"{API}/flats/bulk-edit",
+            headers=admin_headers,
+            json={"flat_ids": [free["id"], booked["id"]], "apply_type_defaults": True},
+        ).json()
+        assert r["updated"] == 1 and r["skipped_note"] == "1 booked flat skipped", r
+        f = DB.flats.find_one({"id": free["id"]})
+        assert f["cost"]["flat"]["mode"] == "per_sqft" and f["cost_ready"] is True
+        assert f["cost"]["parking"] is None and f["cost"]["others"] == []
+        c = requests.get(f"{API}/flat-cost/{free['id']}", headers=admin_headers).json()
+        assert c["ready"] and c["totals"]["flat"] * 100 == f["price_paise"]  # cost record == price_paise
+        again = requests.post(f"{API}/flats/{free['id']}/apply-type-defaults", headers=admin_headers)
+        assert again.status_code == 409 and again.json()["code"] == "ALREADY_PRICED"  # never overwritten
+        assert DB.flats.find_one({"id": booked["id"]})["version"] == booked["version"]
+    finally:
+        for fid, doc in keep.items():
+            DB.flats.replace_one({"id": fid}, doc)

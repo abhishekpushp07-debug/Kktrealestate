@@ -64,6 +64,19 @@ def cost_totals(cost: dict, area: float, rounding: str | None = None) -> dict:
     }
 
 
+def cost_fields(cost: dict, area: float, rounding: str | None, user_id: str | None, now: str) -> dict:
+    """The flat fields a saved 3J cost record sets — price_paise always comes from the record itself."""
+    t = cost_totals(cost, area, rounding)
+    return {
+        "cost": {**cost, "saved_at": now, "saved_by": user_id},
+        "cost_ready": bool(area and t["flat"] > 0),
+        "price_paise": t["flat"] * 100,
+        "pricing_status": "ready" if area and t["flat"] > 0 else "pending",
+        "cost_summary_paise": {k: (v * 100 if isinstance(v, int) else v) for k, v in t.items() if k != "others"},
+        "updated_at": now,
+    }
+
+
 def is_ready(area: float | None, cost: dict | None, rounding: str | None = None) -> bool:
     if not area or not cost:
         return False

@@ -58,6 +58,7 @@ ERRORS: dict[str, tuple[int, ...]] = {
     "STAGE_PLAN_REQUIRED": (422,),
     "FLOOR_NOT_IN_TOWER": (422,),
     "NO_DEFAULTS": (422,),
+    "ALREADY_PRICED": (409,),  # 3T: Apply type defaults never overwrites a cost record
     "SLOT_TAKEN": (409,),
     "FLOOR_OUT_OF_RANGE": (422,),
     "FLAT_HELD_BY_OTHER": (409,),

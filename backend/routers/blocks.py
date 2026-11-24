@@ -8,7 +8,8 @@ from db import db
 from deps import ensure_project_access, project_scope_filter, require, require_any
 from models_out import BlocksOut, BlocksOutPage
 from routers.projects import STATUSES
-from services.flat_generation import floor_labels, generate_flats, sbu_area_ids, type_area, unit_floors
+from services.flat_area import sbu_area_ids, type_area
+from services.flat_generation import floor_labels, generate_flats, unit_floors
 from utils import (
     ApiError,
     ListParams,

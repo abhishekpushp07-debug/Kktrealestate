@@ -1,4 +1,5 @@
 from db import db
+from services.flat_area import type_area
 from uow import transactional, unit_of_work
 from utils import ApiError, base_doc
 
@@ -89,30 +90,6 @@ async def load_flat_types(flat_type_ids: list[str]) -> dict:
         }
         out[ft["id"]] = ft
     return out
-
-
-def type_area(ft: dict, sbu_ids: set | frozenset = frozenset()) -> float | None:
-    """3T REQ-703: a flat type's saleable area — its Saleable area first, then the old SBU area row."""
-    if ft.get("default_saleable_sqft"):
-        return ft["default_saleable_sqft"]
-    if (ft.get("area_values") or {}).get("super_builtup_sqft"):
-        return ft["area_values"]["super_builtup_sqft"]
-    for a in ft.get("areas_snapshot") or []:
-        if a.get("area_type_code") == "SUPER_BUILTUP":
-            return a.get("value_sqft")
-    for a in ft.get("areas") or []:
-        if a.get("area_type_id") in sbu_ids:
-            return a.get("value_sqft")
-    return None
-
-
-async def sbu_area_ids() -> set:
-    return {a["id"] async for a in db.area_types.find({"code": "SUPER_BUILTUP"}, {"_id": 0, "id": 1})}
-
-
-async def type_area_db(ft: dict | None) -> float | None:
-    """type_area for a flat type read straight from the database (areas carry only the area type id)."""
-    return type_area(ft or {}, await sbu_area_ids()) if ft else None
 
 
 def compute_price(ft: dict, block: dict, floor: int) -> tuple[float | None, float | None, list[dict]]:
@@ -233,6 +210,13 @@ async def generate_flats(
                 )
     if not docs:
         return []
+    if apply_defaults:  # 3T: the type's rate or fixed amount, as a 3J cost record (flat line only)
+        from services import pricing as P
+
+        proj = await db.projects.find_one({"id": block["project_id"]}, {"_id": 0, "pricing_setup": 1})
+        setup = P.setup_of(proj)
+        for d in docs:
+            d.update(P.default_fields(d, fts[d["flat_type_id"]], block, setup, (user or {}).get("id")))
     builder = await db.allocation_categories.find_one(
         {"company_id": block["company_id"], "code": "BUILDER"}, {"_id": 0, "id": 1}
     )  # Phase N: every new flat is Builder-saleable

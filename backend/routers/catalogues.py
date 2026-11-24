@@ -519,7 +519,7 @@ async def bundle(company_id: str, user: dict | None = None) -> dict:
             }
             for r in rows
         ]
-    from services.flat_generation import sbu_area_ids, type_area
+    from services.flat_area import sbu_area_ids, type_area
 
     sbu = await sbu_area_ids()
     for t in types.get("flat_types", []):  # 3T: every flat type's saleable area rides along (pickers, floor templates)

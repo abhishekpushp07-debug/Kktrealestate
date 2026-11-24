@@ -41,12 +41,10 @@ export function BulkEditBar({ selectedIds, onDone, onClear }) {
         };
       const r = await api.post("/flats/bulk-edit", body);
       toast.success(
-        "" +
-          r.data.updated +
-          " flat(s) updated" +
+        `${r.data.updated} flat(s) updated` +
+          (r.data.skipped_note ? ` · ${r.data.skipped_note}` : "") +
           (r.data.skipped_locked.length
-            ? ` · ${r.data.skipped_locked.length} ` +
-              `locked skipped (${r.data.skipped_locked.map((x) => x.flat_number).join(", ")})`
+            ? ` (${r.data.skipped_locked.map((x) => x.flat_number).join(", ")})`
             : ""),
       );
       onDone?.();

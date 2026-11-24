@@ -1,21 +1,21 @@
 {
  "types": [
   {
-   "id": "3b7c9a7e-aaf3-4254-a166-004872053405",
+   "id": "43d4834d-d19e-420b-b828-66fd96a05ff1",
    "name": "T3T 2BHK East",
    "bhk": 2,
    "default_saleable_sqft": 1250,
    "base_rate_per_sqft": 4500
   },
   {
-   "id": "d95693e1-ad98-4d87-b17c-519be8c1face",
+   "id": "715f4c85-267e-430d-a3dc-bdfd7304dc89",
    "name": "T3T 3BHK Corner",
    "bhk": 3,
    "default_saleable_sqft": 1650,
    "base_price": 8200000
   },
   {
-   "id": "23e35b3e-b6b1-4d44-bec9-dcc8ee2e0759",
+   "id": "cba8e631-0892-4296-82cf-13e4714a09ca",
    "name": "T3T Studio",
    "bhk": 1,
    "default_saleable_sqft": 650,
@@ -32,7 +32,7 @@
   "eaf1dfc6-fa8d-4ce8-b0fe-aab507bdb16c": {
    "flat_number": "A-101",
    "booked": false,
-   "saleable_sqft": 1450.0,
+   "saleable_sqft": 1450,
    "super_builtup_sqft": null
   },
   "8f55f13d-e394-4f00-9d5c-276fb76f0138": {
@@ -44,13 +44,13 @@
   "6ca79ca1-3156-4589-a365-a82236622741": {
    "flat_number": "A-201",
    "booked": false,
-   "saleable_sqft": 1450.0,
+   "saleable_sqft": 1450,
    "super_builtup_sqft": null
   },
   "0e3b5fd5-a998-4cb5-b779-34564ce9ada5": {
    "flat_number": "A-202",
    "booked": false,
-   "saleable_sqft": 1450.0,
+   "saleable_sqft": 1450,
    "super_builtup_sqft": null
   },
   "6a89b263-d3f6-4c84-b33a-ba14c1ccee8f": {

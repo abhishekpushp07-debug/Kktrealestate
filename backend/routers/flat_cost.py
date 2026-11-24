@@ -9,7 +9,7 @@ from db import db
 from deps import ensure_project_access, require, require_any
 from services import price_model as PM
 from services import pricing as P
-from services.flat_generation import type_area_db
+from services.flat_area import type_area_db
 from utils import ApiError, StrictModel, get_or_404, now_iso, write_audit
 
 router = APIRouter(prefix="/flat-cost", tags=["flat-cost"])
@@ -131,15 +131,7 @@ def _view(flat: dict, setup: dict) -> dict:
 
 
 def _set_fields(cost: dict, area: float, setup: dict, user: dict) -> dict:
-    t = PM.cost_totals(cost, area, setup.get("rounding"))
-    return {
-        "cost": {**cost, "saved_at": now_iso(), "saved_by": user["id"]},
-        "cost_ready": bool(area and t["flat"] > 0),
-        "price_paise": t["flat"] * 100,
-        "pricing_status": "ready" if area and t["flat"] > 0 else "pending",
-        "cost_summary_paise": {k: (v * 100 if isinstance(v, int) else v) for k, v in t.items() if k != "others"},
-        "updated_at": now_iso(),
-    }
+    return PM.cost_fields(cost, area, setup.get("rounding"), user["id"], now_iso())
 
 
 @router.get("")
