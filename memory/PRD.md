@@ -981,3 +981,7 @@ See `/app/memory/prd_phase11c.md`. Tested: `/app/test_reports/iteration_13.json`
 - Gates: extended Q-96 checksum identical, tie-out 0, old-model 8/8, deployment PASS. Report: `memory/qa/phase3d/report.md`.
 - Phase 3R (Royal finish for reports) parked on `wip/3r` (9c0d786); resumes after 3D.
 - Backlog: show-to-customers default, "held until agreement" hint in the P5-first schedule, type names in booking header, verification record number.
+- 2026-11-24: Phase 3R complete (tag `phase-3r`, b4601a5 on main): Royal look switch (on by default); Option B final across
+  Reports: carved-in boxes, corner-to-corner light ray (≤2 at once), three-colour running borders, measure-colour KPI
+  cubes; royal PDF on every book page (luminous wash, carved frosted card, cubes/hexagons, RoyalTable, diamonds) and
+  Excel (section bands, zebra, coloured totals). Owner review page: /review/royal/index.html. Not published.
