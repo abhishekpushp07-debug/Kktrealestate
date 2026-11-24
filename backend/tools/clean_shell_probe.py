@@ -40,7 +40,9 @@ for _ in range(60):  # the owner appears once start-up (shell seed + owner boots
     time.sleep(2)
 check("owner logs in with the live-like secrets", bool(tok), r.status_code)
 H = {**B, "Authorization": f"Bearer {tok}"}
-demo = requests.post(A + "/auth/login", json={"email": "admin@kkt.in", "password": "Kkt@12345"}, headers=B)
+demo = requests.post(
+    A + "/auth/login", json={"email": "admin@kkt.in", "password": os.environ["DEMO_PASSWORD"]}, headers=B
+)
 check("demo admin refused", demo.status_code in (401, 403), demo.status_code)
 fl = requests.get(A + "/admin/first-launch", headers=H).json()
 check("no lockdown / no first-launch action (no marker)", not fl.get("available") and not fl.get("copied"), fl)

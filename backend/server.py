@@ -570,6 +570,7 @@ async def lifespan(app: FastAPI):
     _spawn(init_storage_async())
     _spawn(_supabase_buckets())
     _spawn(__import__("services.project_media", fromlist=["x"]).backfill())
+    _spawn(_speed.record_boot(time.perf_counter() - t0))  # 5S S0: runtime line (workers, pid, env) + boot sample
     logger.info(
         "KKT backend serving after %.2fs (uow=%s); background startup tasks running",
         time.perf_counter() - t0,
@@ -950,6 +951,7 @@ from routers import propagation
 from routers import reports_i as _reports_i
 from routers import reports_n as _reports_n
 from routers import reports_v3 as _reports_v3
+from routers import speed as _speed
 from routers import structure as _structure
 from routers import templates as _templates
 from routers import trends as _trends
@@ -1028,6 +1030,7 @@ for r in (
     _elite_docs.router,
     _universal.router,
     _media.router,
+    _speed.router,
 ):
     api_router.include_router(r)
 

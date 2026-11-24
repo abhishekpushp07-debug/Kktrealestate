@@ -9,12 +9,19 @@ from pymongo import MongoClient
 
 db = MongoClient(os.environ["MONGO_URL"])[os.environ["DB_NAME"]]
 SKIP = {"_id", "updated_at", "last_seen_at", "version"}
+STABLE = "--stable" in sys.argv  # 5S: also skip what a start-up ledger rebuild regenerates (row ids, rebuild time)
+if STABLE:
+    sys.argv.remove("--stable")
+    SKIP |= {"ledger_rebuilt_at", "created_at"}
 
 
 def _h(docs):
     m = hashlib.sha256()
-    for d in sorted(docs, key=lambda x: str(x.get("id"))):
-        m.update(json.dumps({k: v for k, v in d.items() if k not in SKIP}, sort_keys=True, default=str).encode())
+    led = STABLE and docs and "seq" in docs[0] and "jama_paise" in docs[0]
+    key = (lambda x: (str(x.get("booking_id")), x.get("seq") or 0)) if led else (lambda x: str(x.get("id")))
+    for d in sorted(docs, key=key):
+        m.update(json.dumps({k: v for k, v in d.items() if k not in SKIP and not (led and k == "id")},
+                            sort_keys=True, default=str).encode())  # fmt: skip
     return m.hexdigest()[:16], len(docs)
 
 

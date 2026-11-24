@@ -1042,6 +1042,9 @@
  "GET /api/site-visits/today": [
   "sales.site_visit.view"
  ],
+ "GET /api/speed/summary": [
+  "<authenticated>"
+ ],
  "GET /api/stage-plan-templates": [
   "masters.stage_plan.view"
  ],
@@ -2037,6 +2040,9 @@
   "sales.site_visit.cancel",
   "sales.site_visit.complete",
   "sales.site_visit.edit"
+ ],
+ "POST /api/speed/beacon": [
+  "<authenticated>"
  ],
  "POST /api/stage-plan-templates": [
   "masters.stage_plan.create"

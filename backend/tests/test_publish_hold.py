@@ -75,7 +75,7 @@ def test_preview_hold_writes_nothing_across_three_restarts(scratch):
             assert h.json()["startup"]["phase"] == "publish_hold"
             time.sleep(3)
             a = "http://127.0.0.1:8851/api"
-            for creds in (OWNER, {"email": "admin@kkt.in", "password": "Kkt@12345"}):
+            for creds in (OWNER, {"email": "admin@kkt.in", "password": ENV["DEMO_PASSWORD"]}):
                 r = requests.post(a + "/auth/login", json=creds, timeout=10)
                 assert r.status_code == 503 and r.json()["detail"] == MSG
             assert requests.get(a + "/projects", timeout=10).status_code == 503
@@ -116,7 +116,7 @@ def test_preview_without_hold_demo_seeds_as_today(scratch):
         c = _counts(dbn)
         assert c.get("demo_marker") == 1 and c.get("bookings", 0) > 0 and c.get("projects", 0) > 0
         r = requests.post("http://127.0.0.1:8853/api/auth/login",
-                          json={"email": "admin@kkt.in", "password": ENV.get("DEMO_PASSWORD") or "Kkt@12345"},
+                          json={"email": "admin@kkt.in", "password": ENV["DEMO_PASSWORD"]},
                           timeout=10)  # fmt: skip
         assert r.status_code != 503
     finally:

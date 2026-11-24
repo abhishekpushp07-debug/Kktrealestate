@@ -18,10 +18,12 @@ from pymongo import MongoClient
 
 AS_OF = "2026-11-20"
 DROP = {"generated_at", "stamp", "took_ms", "request_id", "hours_left", "computed_at", "business_hour", "data_age_s",
-        "greeting_date", "server_time", "uptime_s", "cache", "cached", "cache_hit", "etag", "version_stamp",
+        "greeting_date", "unread_notifications", "server_time", "uptime_s", "cache", "cached", "cache_hit", "etag", "version_stamp",
         "data_stamp", "built_at", "started_at", "finished_at", "elapsed_ms", "ms", "as_of_now", "now", "pid",
         "catalogue_version", "ledger_rebuilt_at", "book_id", "job_id", "expires_at", "download_url", "url"}  # fmt: skip
-VOLATILE_TEXT = re.compile(r"(Generated|Printed|Prepared)[^\n]*|\d{1,2}:\d{2}(:\d{2})?\s*(AM|PM|am|pm|IST)?")
+VOLATILE_TEXT = re.compile(
+    r"verify [0-9A-F]{10}|(Generated|Printed|Prepared)[^\n]*|\d{1,2}:\d{2}(:\d{2})?\s*(AM|PM|am|pm|IST)?"
+)
 PAGE_NO = re.compile(r"Page \d+ of \d+")
 MASTERS = ("floor-plan-templates", "plc-types", "spec-categories", "spec-items", "room-types", "area-types",
            "flat-types", "block-types", "amenities", "construction-stages", "payment-plans", "charge-types",
@@ -45,8 +47,9 @@ KNOWN_TIES = (
 
 
 def norm(v):
-    if isinstance(v, dict):
-        return {k: norm(x) for k, x in v.items() if k not in DROP}
+    if isinstance(v, dict):  # ledger rows are rebuilt at start-up with fresh ids: the row's seq is its identity
+        led = "seq" in v and "jama_paise" in v
+        return {k: norm(x) for k, x in v.items() if k not in DROP and not (led and k == "id")}
     if isinstance(v, list):
         return [norm(x) for x in v]
     return v
@@ -160,12 +163,21 @@ def walk(a, b, path, diffs, added):
         diffs.append(f"{path}: {json.dumps(a, default=str)[:120]} -> {json.dumps(b, default=str)[:120]}")
 
 
+def renorm(res):  # the current rules also apply to dumps recorded before a rule was added
+    for v in res.values():
+        if "body" in v:
+            v["body"] = norm(v["body"])
+        if v.get("pages"):
+            v["pages"] = sorted({VOLATILE_TEXT.sub("", ln).strip() for ln in v["pages"]} - {""})
+    return res
+
+
 def shape(d):
     return re.sub(r"\[\d+\]", "[*]", d.split(": ")[0])
 
 
 def diff(fa, fb, noise_file=None):
-    a, b = (json.load(gzip.open(f, "rt")) for f in (fa, fb))
+    a, b = (renorm(json.load(gzip.open(f, "rt"))) for f in (fa, fb))
     diffs, added = [], []
     walk(a, b, "$", diffs, added)
     noise = set(json.load(open(noise_file))) if noise_file and os.path.exists(noise_file) else set()

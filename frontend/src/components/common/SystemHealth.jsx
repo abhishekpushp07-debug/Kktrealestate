@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { DemoRefresh } from "./DemoRefresh";
 import { FileStorage } from "./FileStorage";
 import { SupabaseStorage } from "./SupabaseStorage";
+import { SpeedMonitor } from "./SpeedMonitor";
 
 const human = (k) => {
   const t = String(k).replace(/_/g, " ").toLowerCase();
@@ -506,6 +507,7 @@ export function SystemHealthCard() {
       {d && (
         <>
           <OpsSummary d={d} groups={groups} />
+          <SpeedMonitor tick={tick} />
           <UniquenessRules rules={d.uniqueness} />
           <FastCache r={d.caches?.redis} />
           <ReportFigures r={d.report_figures} />

@@ -5,6 +5,10 @@
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#05070c" />
         <script>
+            /* 5S S1: wake the backend the instant the page opens, in parallel with loading the app */
+            try { window.__kktPing = { t0: performance.now(), p: fetch("/api/health", { cache: "no-store", credentials: "omit" }).then(function () { return performance.now(); }) }; } catch (e) {}
+        </script>
+        <script>
             /* theme before first paint (no flash): cached choice → <html data-theme>; the profile reconciles after login */
             (function () {
                 var t = "night";

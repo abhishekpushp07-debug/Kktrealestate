@@ -1143,6 +1143,23 @@
     "title": "BankAccountUpdate",
     "type": "object"
    },
+   "Beacon": {
+    "properties": {
+     "samples": {
+      "items": {
+       "$ref": "#/components/schemas/Sample"
+      },
+      "maxItems": 200,
+      "title": "Samples",
+      "type": "array"
+     }
+    },
+    "required": [
+     "samples"
+    ],
+    "title": "Beacon",
+    "type": "object"
+   },
    "BlockCreate": {
     "additionalProperties": false,
     "properties": {
@@ -12803,6 +12820,122 @@
      "status"
     ],
     "title": "SRStatusIn",
+    "type": "object"
+   },
+   "Sample": {
+    "properties": {
+     "cold": {
+      "default": false,
+      "title": "Cold",
+      "type": "boolean"
+     },
+     "db": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Db"
+     },
+     "dev": {
+      "default": "",
+      "maxLength": 8,
+      "title": "Dev",
+      "type": "string"
+     },
+     "k": {
+      "pattern": "^(screen|call)$",
+      "title": "K",
+      "type": "string"
+     },
+     "kb": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Kb"
+     },
+     "m": {
+      "default": "GET",
+      "maxLength": 7,
+      "title": "M",
+      "type": "string"
+     },
+     "ms": {
+      "default": 0,
+      "maximum": 600000.0,
+      "minimum": 0.0,
+      "title": "Ms",
+      "type": "number"
+     },
+     "n": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "N"
+     },
+     "net": {
+      "default": "",
+      "maxLength": 8,
+      "title": "Net",
+      "type": "string"
+     },
+     "p": {
+      "default": "",
+      "maxLength": 120,
+      "title": "P",
+      "type": "string"
+     },
+     "q": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Q"
+     },
+     "s": {
+      "default": "",
+      "maxLength": 80,
+      "title": "S",
+      "type": "string"
+     },
+     "st": {
+      "default": 0,
+      "title": "St",
+      "type": "integer"
+     },
+     "sv": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Sv"
+     }
+    },
+    "required": [
+     "k"
+    ],
+    "title": "Sample",
     "type": "object"
    },
    "ScheduleIn": {
@@ -56404,6 +56537,74 @@
     "summary": "Visit Action",
     "tags": [
      "site visits"
+    ]
+   }
+  },
+  "/api/speed/beacon": {
+   "post": {
+    "operationId": "beacon_api_speed_beacon_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/Beacon"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Beacon",
+    "tags": [
+     "speed"
+    ]
+   }
+  },
+  "/api/speed/summary": {
+   "get": {
+    "operationId": "summary_api_speed_summary_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Summary",
+    "tags": [
+     "speed"
     ]
    }
   },
