@@ -1,4 +1,4 @@
-# Phase I reports — tie-out status · DB `kkt_eq_tie` · 2026-11-24T03:33:15+05:30
+# Phase I reports — tie-out status · DB `test_database` · 2026-11-24T05:46:38+05:30
 
 ## collections-v2 — DONE
 - **PASS** net Jama (receipt basis, all time) == Σ cleared receipts · report=`38391242200` raw=`38391242200`
@@ -97,7 +97,7 @@
 - **PASS** monthly closing == daily closing · report=`1029178100` raw=`1029178100`
 
 ## inventory — DONE
-- **PASS** units by status == flats · report=`{'Available': 145, 'Booked': 85, 'Hold': 2, 'Blocked': 1, 'S` raw=`{'Available': 145, 'Booked': 85, 'Hold': 2, 'Blocked': 1, 'S`
+- **PASS** units by status == flats · report=`{'Available': 145, 'Blocked': 1, 'Booked': 85, 'Hold': 2, 'S` raw=`{'Available': 145, 'Blocked': 1, 'Booked': 85, 'Hold': 2, 'S`
 - **PASS** sold value == Σ price of booked/sold flats · report=`55524600000` raw=`55524600000`
 
 ## sales-leads — DONE
@@ -132,7 +132,7 @@
 - **PASS** requests / open / resolved == existing Service requests & SLA · report=`(14, 8, 6)` raw=`(14, 8, 6)`
 
 ## activity — DONE
-- **PASS** audit actions == audit_logs (live log) · report=`248564` raw=`248564`
+- **PASS** audit actions == audit_logs (live log) · report=`248595` raw=`248595`
 
 ## data-quality — DONE
 - **PASS** open demands on cancelled bookings == 0 (integrity) · report=`0` raw=`0`
