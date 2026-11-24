@@ -26,6 +26,17 @@ Version: phase-5S (2026-11-24). Strategy: [../speed_strategy.md](../speed_strate
 | S7 | Logs and audit: diffs, sampling, TTL | the size watchdog |
 | S8 | The equivalence harness + perf gate (built first, used by all) | 0 differences |
 
+### S9 Synthetic load and speed lab (owner, 2026-11-24: "you can't depend on my uses. So use fake load users after creating a company")
+- REQ-689 [always] The system shall have a load lab on the preview side only. It uses scratch databases: the 1,500-booking volume copy, plus a generated "load company" with 3 projects, 12 towers, 1,200 flats, 1,000 customers, 900 bookings, 30k receipts and 500 leads. It runs on its own backend instance with production-like settings. It never touches test_database, and its scratch databases are dropped after each run.
+- REQ-690 [always] The lab shall run virtual staff users in a realistic mix:
+  - 60 % browsing;
+  - 25 % reports, Universal and books;
+  - 15 % writes;
+  - ramped 1 → 10 → 25 → 50 concurrent;
+  - plus 3 throttled phone browsers (Fast 4G, 4× CPU).
+  It reports p50 / p95 / p99 per endpoint and per screen, errors, CPU and memory, and query counts against Q-108…114.
+- REQ-691 [always] The live site shall never receive synthetic data, logins or companies. Only an anonymous, read-only probe of /api/health and the static files may run against billpe.com, to measure RTT, server time and cold starts.
+
 ## Functional requirements
 ### S8 Truth harness (built FIRST, used by every pocket)
 - REQ-658 [always] Before any optimisation, the system shall have a golden-snapshot harness. It records the JSON response of every main read endpoint on the volume DB (Home bundle, bookings list and detail, ledger, customers, Customer 360, Masters lists, Payment dues, every v3 report, every Universal section and book, the portal schedule). It compares a later run field by field and reports every difference.
