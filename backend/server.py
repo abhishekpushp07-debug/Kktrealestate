@@ -868,7 +868,12 @@ def _build_sha() -> str:
 BUILD_SHA = _build_sha()
 
 
+_RT: dict = {}
+
+
 def _health_payload(ping):
+    if not _RT:
+        _RT.update(_speed.runtime())
     return {
         "status": "ok" if ping is not None else "degraded",
         "db": STARTUP["db"],
@@ -883,6 +888,7 @@ def _health_payload(ping):
         "db_pool": {"max": POOL["maxPoolSize"], "min": POOL["minPoolSize"]},  # 3IR REQ-426 (no secrets)
         "workers": os.environ.get("WEB_CONCURRENCY", "1"),
         "pid": os.getpid(),
+        "runtime": {k: _RT[k] for k in ("workers", "reload")},  # 5S: what production really runs (start command)
         "disk_free_pct": _disk_free_pct(),
     }
 

@@ -21,6 +21,7 @@ from _env import DEMO_PASSWORD
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 R = random.Random(42)
+T: dict = {}  # S9 load company: exact targets override the --scale formula
 FIRST = [
     "Amit",
     "Priya",
@@ -138,8 +139,9 @@ async def main(base, scale):
 
     # 1) projects + towers (36 total)
     projects = (await api.get("/api/projects", page_size=50))["items"]
-    want = int(6 * scale)
-    for i in range(len(projects), want):
+    want = T.get("projects") or int(6 * scale)
+    have_n = sum(1 for p in projects if str(p.get("code", "")).startswith("V")) if T else len(projects)
+    for i in range(have_n, want):
         body = {
             "name": f"KKT Volume {CITIES[i % 6]} Heights",
             "code": f"V{i + 1:02d}",
@@ -155,8 +157,10 @@ async def main(base, scale):
     projects = (await api.get("/api/projects", page_size=50))["items"]
     skip_ids = {p["id"] for p in projects if p.get("code") in SKIP_CODES}
     projects = [p for p in projects if p["id"] not in skip_ids]
+    if T:  # load company: only its own projects get towers, flats and bookings (the demo story stays as it is)
+        projects = [p for p in projects if str(p.get("code", "")).startswith("V")]
     blocks = await page_all(api, "/api/blocks")
-    per_project = max(1, round(36 * scale / max(1, len(projects))))
+    per_project = max(1, round((T.get("towers") or 36 * scale) / max(1, len(projects))))
     for p in projects:
         have = [b for b in blocks if b["project_id"] == p["id"]]
         for j in range(len(have), per_project):
@@ -167,7 +171,7 @@ async def main(base, scale):
                 "block_type_id": tower["id"],
                 "name": f"Tower {code}",
                 "code": code,
-                "floors": R.choice([10, 12, 14, 16, 18, 21]),
+                "floors": T.get("floors") or R.choice([10, 12, 14, 16, 18, 21]),
                 "flats_per_floor": 4,
                 "floor_start": 1,
                 "numbering_pattern": "{block}-{floor}{pos2}",
@@ -203,7 +207,7 @@ async def main(base, scale):
 
     # 2) customers
     customers = await page_all(api, "/api/customers")
-    want = int(2000 * scale)
+    want = T.get("customers") or int(2000 * scale)
     sem = asyncio.Semaphore(8)
 
     async def mk_customer(i):
@@ -232,7 +236,7 @@ async def main(base, scale):
 
     # 3) bookings on available flats
     bookings = await page_all(api, "/api/bookings")
-    want = int(1500 * scale)
+    want = T.get("bookings") or int(1500 * scale)
     if len(bookings) < want:
         avail = [f for f in await page_all(api, "/api/flats", status="Available") if f["project_id"] not in skip_ids]
         R.shuffle(avail)
@@ -301,7 +305,7 @@ async def main(base, scale):
 
     # 4) payments: fill each booking's cash/account buckets with several instalments (cheques pending/cleared/bounced)
     paid_total = (await api.get("/api/payments", page_size=1))["total"]
-    want = int(20000 * scale)
+    want = T.get("payments") or int(20000 * scale)
     if paid_total < want:
         per_booking = max(2, round((want - paid_total) / max(1, len(bookings))))
         today = date.today()
@@ -374,7 +378,7 @@ async def main(base, scale):
 
     # 5) leads, visits, service tickets
     leads = (await api.get("/api/leads", page_size=1))["total"]
-    for i in range(leads, int(400 * scale)):
+    for i in range(leads, T.get("leads") or int(400 * scale)):
         body = {
             "name": f"{R.choice(FIRST)} {R.choice(LAST)}",
             "phone": f"8{R.randint(100000000, 999999999)}",
@@ -439,6 +443,15 @@ if __name__ == "__main__":
     ap.add_argument("--db", default="kkt_volume")
     ap.add_argument("--scale", type=float, default=1.0)
     ap.add_argument("--skip-projects", default="")
+    for k in ("projects", "towers", "floors", "customers", "bookings", "payments", "leads"):
+        ap.add_argument(f"--{k}", type=int, default=0)
     a = ap.parse_args()
     SKIP_CODES.update(x for x in a.skip_projects.split(",") if x)
+    T.update(
+        {
+            k: getattr(a, k)
+            for k in ("projects", "towers", "floors", "customers", "bookings", "payments", "leads")
+            if getattr(a, k)
+        }
+    )
     asyncio.run(main(a.base, a.scale))

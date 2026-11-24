@@ -58,3 +58,15 @@ Every journey also needs the S8 proof: harness 0 differences, tie-out 0, oldmode
     - New audit rows store diffs and are ≥ 5× smaller.
     - TTL is active on telemetry collections. Legal and audit rows have no TTL.
     - The size watchdog is visible.
+- **JRN-373 Load lab proves speed without real users**
+  - steps: On the preview side, generate the load company in a scratch DB, start the lab backend with production-like settings, and run the ramp 1 → 10 → 25 → 50 virtual staff (60 % browse, 25 % reports/Universal/books, 15 % writes) plus 3 throttled phone browsers. Then drop the scratch DBs.
+  - expected:
+    - A report per step shows p50 / p95 / p99 per endpoint and per screen, the error rate, CPU and memory, and query counts against Q-108…114, plus the max concurrency before p95 breaks budget.
+    - 0 errors at 25 concurrent users. Writes keep ledger tie-out 0 inside the lab DB.
+    - test_database counts and the Q-96 checksum are identical before and after the run. No lab DB is left behind.
+    - Every later pocket is re-run in the lab, with before/after numbers.
+- **JRN-374 Live site measured safely**
+  - steps: Run the anonymous probe against billpe.com/api/health and the static files every 10 min for 24 h.
+  - expected:
+    - It reports RTT, server time and the count of cold starts (first response > 5 s).
+    - No logins, writes or synthetic data on billpe.com.
