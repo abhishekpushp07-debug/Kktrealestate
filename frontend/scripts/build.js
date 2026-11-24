@@ -13,7 +13,7 @@ if (r.status !== 0) process.exit(r.status || 1);
 
 const fs = require("fs");
 const path = require("path");
-const out = path.resolve(__dirname, "..", "build");
+const out = path.resolve(__dirname, "..", process.env.BUILD_PATH || "build"); // CI gate builds to a temp dir
 if (!fs.existsSync(path.join(out, "index.html")) || !fs.existsSync(path.join(out, "static"))) {
   console.error("[build] build/index.html or build/static missing");
   process.exit(1);

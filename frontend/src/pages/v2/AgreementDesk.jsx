@@ -116,6 +116,7 @@ export default function AgreementDesk() {
     [f.project_id],
   );
   const counts = data?.counts || {};
+  const busy = loading && !data;
   return (
     <div className="space-y-4" data-testid="agreement-desk-page">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -199,11 +200,9 @@ export default function AgreementDesk() {
         ))}
       </div>
       <Card className="overflow-x-auto p-0">
-        {loading && !data ? (
-          <Skeleton className="h-40" />
-        ) : !data?.items?.length ? (
-          <EmptyState title="No bookings here" />
-        ) : (
+        {busy && <Skeleton className="h-40" />}
+        {!busy && !data?.items?.length && <EmptyState title="No bookings here" />}
+        {!busy && !!data?.items?.length && (
           <table className="w-full text-sm" data-testid="agreement-desk-table">
             <thead className="bg-warm-100 text-left text-xs uppercase text-txt-secondary">
               <tr>

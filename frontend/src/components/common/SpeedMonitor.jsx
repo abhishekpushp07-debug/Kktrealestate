@@ -49,8 +49,8 @@ function Calls({ rows, b, testId }) {
         <tr><th>Call</th><th>n</th><th>p50</th><th>p95</th><th>Server p95</th><th>DB p95</th><th>Queries</th><th>KB</th></tr>
       </thead>
       <tbody>
-        {rows.map((c, i) => (
-          <tr key={`${c.method ?? c.m}${c.path ?? c.p}${i}`} className="border-t border-line/40">
+        {rows.map((c) => (
+          <tr key={`${c.method ?? c.m}${c.path ?? c.p}${c.at ?? ""}${c.ms ?? ""}`} className="border-t border-line/40">
             <td className="max-w-[18rem] truncate font-mono">{c.method ?? c.m} {c.path ?? c.p}</td><td>{c.count ?? "1"}</td>
             <td>{n(c.p50_ms ?? c.ms, " ms")}</td><td>{n(c.p95_ms ?? c.ms, " ms")}</td>
             <td><Over bad={(c.p95_server_ms ?? c.sv) > b.server_ms}>{n(c.p95_server_ms ?? c.sv, " ms")}</Over></td>
