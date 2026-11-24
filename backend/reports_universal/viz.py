@@ -104,7 +104,7 @@ class KpiCard(Flowable):
 
     def draw(self):
         c, w, h = self.canv, self.width, self.height
-        R.cube(c, 0, 0, w, h, R.dark(R.MEASURE[self.measure], 0.12), self.label[:25], self.value, "", (SANS, SANS_B), 5)
+        R.cube(c, 0, 0, w, h, R.dark(R.MEASURE[self.measure], 0.26), self.label[:25], self.value, "", (SANS, SANS_B), 5)
         if self.chip:
             c.saveState()
             c.setFillColor(Color(1, 1, 1, 0.18))

@@ -287,7 +287,7 @@ def cube(c, x, y, w, h, base, label, value, sub="", fonts=("Helvetica", "Helveti
     ]
     _bevel(c, outer, inner, base, inset)
     if inset:
-        streak(c, _poly_into(outer), x, y, w, h, 0.3)
+        streak(c, _poly_into(outer), x, y, w, h, 0.22)
         _ring(c, _poly_into(outer), _poly_into([(x + 1.8, y + 1.8), (x + w - 1.8, y + 1.8), (x + w - 1.8, y + h - 1.8),
               (x + 1.8, y + h - 1.8)]), x, y, w, h, trio_for(base))  # fmt: skip
     c.setFillColor(WHITE)
