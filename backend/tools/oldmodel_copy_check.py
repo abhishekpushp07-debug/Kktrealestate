@@ -14,7 +14,7 @@ from dotenv import dotenv_values
 
 HERE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 URL = dotenv_values(os.path.join(HERE, ".env"))["MONGO_URL"]
-ARC = "/app/backups_oldmodel/kkt_volume-oldmodel.archive.gz"
+ARC = "/root/kkt_db_backups/oldmodel/kkt_volume-oldmodel.archive.gz"
 DB, PORT = "kkt_oldcopy", 8053
 API = f"http://127.0.0.1:{PORT}/api"
 OK = []
