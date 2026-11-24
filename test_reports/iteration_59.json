@@ -1,0 +1,26 @@
+{
+  "summary": "Phase 3P fix round 2 (frontend only, admin@kkt.in, desktop 1920x1080). Both fixes PASS. REQ-556 stale line: (a) /customers/new lists loaded (304), route **/api/catalogues* -> 500 + reload -> [data-testid=catalogues-stale-line] at top of the page with text 'List may be out of date — Refresh'; the Salutation dropdown still lists Mr, Mrs, Ms, Dr, Prof, Adv, CA, Er, M/s, Smt, Shri. Un-route + click catalogues-stale-refresh -> 200, line gone. (b) No reload: lists loaded OK, route -> 500, waited 31.5 s (line not shown yet, correct), went Bookings sidebar -> New booking link in the app -> line showed straight away (t+0s, catalogues 500 seen). Booked flat via URL: ?flat=5d753462 (A-102 Booked) -> [wiz-url-flat-taken] 'This flat is already booked — pick another flat'; Booking summary Flat '—'; Project 'Shree Ganesh Heights' / Tower 'Tower A' filled in; unit grid showing; picking A-103 hides the message and picks it. ?flat=eaf1dfc6 (A-101 Available) -> picked (summary 'A-101 · Tower A', ₹60,90,000, Standard CLP), no message, no Change button. ?customer_id=f54b1783 -> 'Amit Kumar Sinha (CUST-2526-3908) · +919431012345' picked. Inline price: every SGH Tower A flat in the grid has a price, so the 'Set this flat's price' panel could not be tried. The reason under Next showed 'Pick the flat' on step 1 before a flat was picked (Next disabled), then 'Pick or add the customer' once a flat was picked. No records created, no bookings completed, no owner data touched.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "BookingWizard flat card", "issue": "Open ?flat=<Booked flat>, pick another flat (A-103), then click Change: the 'This flat is already booked — pick another flat' message comes back, because urlFlatMsg is never cleared once the user picks a flat. Small, but it now names a flat the user has already moved on from. Fix: setUrlFlatMsg(null) when a flat is picked.", "selector": "[data-testid=wiz-url-flat-taken]", "priority": "LOW"},
+      {"component": "BookingWizard Booking summary", "issue": "After Change clears the flat, the summary still shows 'Total (before GST) ₹45,67,500' and 'Total final value ₹45,67,500' while Flat shows '—'. The old totals stay on screen. This was seen with A-103.", "selector": "[data-testid=wiz-summary]", "priority": "LOW"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "Optional: clear urlFlatMsg once the user picks a flat in the grid",
+    "Optional: reset the agreement total and summary totals when the flat is cleared with Change"
+  ],
+  "critical_code_review_comments": [
+    "useCatalogues: loadCatalogues(force) sets memAt=Date.now() before the request, so a failed refresh pushes the next try back 30 s. The Refresh button works around this. This is fine on purpose (one refresh per window)."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "n/a (skipped)", "frontend": "100% of requested checks (inline-price panel not testable — no unpriced SGH flat in Tower A)"},
+  "seed_data_creation": "None",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Stale line lives in AppShell (CataloguesStaleLine). To trigger it: route **/api/catalogues* to 500 and reload, OR wait >30 s and navigate inside the app. Salutation select testid sel-salutation, options sel-salutation-option-<id>. Wizard testids: wiz-unit, wiz-summary, wiz-next, wiz-next-why, wiz-url-flat-taken, wiz-flat-change, wiz-customer-selected. SGH flat ids: A-102 Booked 5d753462-83e7-487b-a65e-746d3cc9c3f4, A-101 Available eaf1dfc6-fa8d-4ce8-b0fe-aab507bdb16c. Amit Kumar Sinha customer id f54b1783-f12b-4c0c-b4c4-214f2ad1ed8b."
+}

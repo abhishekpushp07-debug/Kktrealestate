@@ -1,0 +1,47 @@
+{
+  "summary": "Phase 3P priority fixes: frontend E2E on preview as admin@kkt.in. All 5 journeys plus regression pages pass. One CRITICAL backend bug was found and fixed: every new-customer save returned 422 because the backend Consent model did not accept consent.email / consent.sms. JRN-321 PASS: the new flat type 'tscheck-3p-FT5850' showed up straight away in Floor Templates → New → Flat type dropdown (SPA navigation, no page reload). JRN-334/335 PASS after the fix: exactly one POST /api/customers with an Idempotency-Key and no PATCH /profile. Toast 'Customer CUST-2627-7945 created', then the customer page opened. Pincode '123' → field message, no customer created. Same phone → live dupe card plus toast 'Phone already on CUST-2627-7945 (tscheck-3p-Cust6385) — Open that profile' with an 'Open that profile' action that opens the first customer. Double-click Save → 1 POST, 1 customer (CUST-2627-7946). Edit city Patna→Gaya and language हिन्दी→English → one PATCH, toast 'Customer updated', values persisted. JRN-338 PASS: SGH Tower C flat C-502 has no price, so the 'Set this flat's price' panel shows the same CostEditor (old rate ₹4,550 'Use it', Flat rate / Parking / Maintenance / Other costs, 'Save cost'). Visible lines under Next: 'Pick the flat', 'Pick or add the customer', 'This flat has no price yet — set it below'. Priced flat C-1004 enables Next. Step 2 lines: 'Type the P5 mode amount (0 is allowed)', 'Account can't be ₹0 — the agreement needs a value'. Did not price inline and did not book. JRN-323/326 PASS: Masters hub order is Construction Stages, Stage Plans (per tower), Payment Plans (per tower), 'Stage Plan Templates — for copying', 'Payment Plan Templates — for copying'. SGH list shows 'Tower A/B/C stage plan' with their stages. New stage plan → Tower A shows 'Tower A already has a stage plan — editing it'; cancelled, no write. New payment plan with Tower A and Tower B ticked → two sections with 11 % boxes each, names 'Tower A – CLP' / 'Tower B – CLP'. Line 'Tower A: 90 % — add 10 % | Tower B: 0 % — add 100 %' with Save disabled. Copy 'Flexi 10:40:50' → 'Booking amount: Not copied — stage not in this tower's plan'. Copy 'Standard CLP' → 'Booking: Not copied — stage not in this tower's plan', Possession mapped to Possession/Handover. Saved as 'tscheck-3p-A – CLP' and 'tscheck-3p-B – CLP' → toast '2 payment plans created: tscheck-3p-A – CLP, tscheck-3p-B – CLP'; each plan is listed only under its own tower. Construction screen for SGH Tower A opens (73% · current: Finishing · next: Flooring); no stage marked. Regression: login, dashboard, Bookings list, Payments, a booking detail and Construction all load with no console errors and no 5xx.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "POST /api/customers and PATCH /api/customers/{id} (profile.consent)", "issue": "FIXED BY TESTER. The customer form sends profile.consent = {marketing, whatsapp, email, sms}, but backend/routers/crm.py Consent(StrictModel) only allowed marketing and whatsapp. Result: every create from Customers → New failed with 422 'profile.consent.email: Extra inputs are not permitted; profile.consent.sms: Extra inputs are not permitted', so no customer could be created from the UI. Fix (additive only): added `email: bool = True` and `sms: bool = False` to Consent. These defaults match what services/messaging/outbox.py assumes when a key is missing (email allowed, sms not). The 3P backend tests missed this because they don't send consent.email/sms.", "priority": "CRITICAL"}
+    ],
+    "minor": [
+      {"endpoint": "POST /api/tower-payment-plans", "issue": "Installments are saved without trigger_stage_name, so the booking wizard schedule shows the trigger as 'On stage: stage' instead of 'On stage: Foundation' (dues_engine.trigger_label falls back to the word 'stage'). Older plans like Flexi 10:40:50 also have no stage name."},
+      {"endpoint": "POST /api/tower-payment-plans", "issue": "The first plan created for a tower with no default becomes '★ default'. SGH Tower A/B had no default, so the tscheck plans are now the wizard default for those towers until they are purged. This is by design, but be aware of it."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "CustomerForm pincode", "issue": "Invalid pincode shows the raw backend regex under the field and in the toast: \"String should match pattern '^[1-9][0-9]{5}$'\". It should say something like 'Enter a 6-digit pincode', and the form should check this before sending.", "selector": "[data-testid='cust-pincode']", "priority": "LOW"},
+      {"component": "BookingWizard step 1 (unpriced flat)", "issue": "For C-502 (cost not set) the unit grid tile and the Booking summary still show a price (₹65,97,500, P5 ₹39,58,500 · Account ₹26,39,000), and the flat line shows '— sq.ft' while the panel says saleable 1,450 sq ft. This contradicts 'Cost not set'.", "selector": "[data-testid='wiz-flat-C-502'], booking summary", "priority": "MEDIUM"},
+      {"component": "BookingWizard summary", "issue": "The summary shows 'Payment plan: Standard CLP' before any flat or tower is picked, and for SGH Tower C, which has no tower payment plan.", "selector": "booking summary card", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Stage plan naming", "issue": "Masters → Stage Plans shows 'Tower A stage plan' (display_name), but the Construction screen and the payment plan description show 'SGH Tower A plan' (name). The same plan has two names.", "affected_selectors": ["[data-testid='tsp-label-A']", "[data-testid='cu-stage-plan']"]}
+    ],
+    "design_issues": [
+      {"screen": "Tower payment plans", "issues": ["SGH stage plans have no Booking stage, so a template's 'on booking' row can never be copied. Users can only get a booking amount through 'N days after booking' with 0 days. Consider allowing an 'On booking' row."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/tests/test_customer_profile_consent_3p.py", "/app/test_reports/pytest/pytest_3p_customer.xml"],
+  "action_items": [
+    "Review and keep the tester's fix in backend/routers/crm.py Consent (added email/sms). Add a backend test for it; see tests/test_customer_profile_consent_3p.py.",
+    "Store trigger_stage_name (or resolve it from stage_id) for tower payment plan installments so schedules read 'On stage: <stage>'.",
+    "Show a friendly pincode message and check the pincode in the form before sending.",
+    "Booking wizard: don't show a list price or summary totals for a flat whose cost is not set; show its saleable sq ft on the flat line.",
+    "Use one stage plan name everywhere (display_name 'Tower A stage plan' vs name 'SGH Tower A plan' on Construction).",
+    "Purge the tscheck-3p- records listed under seed_data_creation. The two SGH payment plans are currently the default for Tower A/B."
+  ],
+  "critical_code_review_comments": [
+    "CustomerForm.jsx is 803 lines and BookingWizard.jsx is 1119 lines. Both are above the 700-line guideline; consider splitting.",
+    "CustomerForm double-submit is guarded by the busy state and a stable Idempotency-Key. Verified: a double-click sends 1 POST.",
+    "The 3P-E backend tests should send the same consent shape the form sends ({marketing, whatsapp, email, sms}). A StrictModel mismatch blocked every UI create."
+  ],
+  "updated_files": ["/app/backend/routers/crm.py", "/app/backend/tests/test_customer_profile_consent_3p.py"],
+  "success_rate": {"backend": "100% (2/2 new pytest after fix)", "frontend": "100% of requested journeys pass after the consent fix (customer create was 0% before it)"},
+  "test_credentials": "admin@kkt.in / Kkt@12345 (from /app/memory/test_credentials.md)",
+  "seed_data_creation": "All named with tscheck-3p-: flat type 'tscheck-3p-FT5850' (id 66aedfd6-c32b-4495-a80b-cd76defda5b6, code TS3P5850); customers 'tscheck-3p-Cust6385' CUST-2627-7945 (706f4d91-2527-4aef-86f8-1c59a2ec211c, city Gaya, phone +919864269062), 'tscheck-3p-Cust6385-dbl' CUST-2627-7946 (e5d37cc3-0348-4aea-8e96-603b69b2aa29) and one 'tscheck-3p-PytestNNNN' customer from pytest; SGH payment plans 'tscheck-3p-A – CLP' (4c39b55e-d612-42b5-a0d9-5c5a90145aa7, Tower A, ★ default) and 'tscheck-3p-B – CLP' (7dda753e…, Tower B, ★ default). No Veena Vatika data touched, no flat priced, no booking made, no stage marked, existing SGH stage plans not changed.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Customer selects are custom: NativeSelect/Select use `<testid>-trigger` then `<testid>-opt-<value>`. Flat type create needs a room row (type, label, L, W) and an area row (type, value) filled; the browser enforces required fields. Floor template dropdown: ft-row-type-1-trigger / ft-row-type-1-opt-*. Wizard: wiz-unit-search then wiz-flat-<number>; SGH Tower C unpriced Available flats: C-502, C-604, C-803… Priced: C-1004. POST /flat-cost/{id}/price is preview only (no write).",
+  "rca of the issue": "Customer create 422: in 3P-E CustomerForm.jsx sends the profile inside the POST body, including consent {marketing, whatsapp, email, sms} (consent checkboxes added earlier). crm.ProfileIn.consent is typed as Consent(StrictModel) with only marketing/whatsapp, so extra='forbid' rejected email/sms. Before 3P the profile went in a separate PATCH, and that failure was probably silent. Repro: Customers → New, fill name + phone, Save → 422 toast. Fix: added email and sms bools to Consent. Verified in the UI and with pytest."
+}

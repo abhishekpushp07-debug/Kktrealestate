@@ -127,3 +127,5 @@ backups_oldmodel/
 backups/
 *.archive.gz
 *.archive
+
+memory/qa/test_logs/
