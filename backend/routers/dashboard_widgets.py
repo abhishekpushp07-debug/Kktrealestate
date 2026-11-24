@@ -58,7 +58,7 @@ async def widgets(user: dict = Depends(require("masters.project.view"))):
                     "booking_id": 1,
                 },
             )
-            .sort("instrument.date", 1)
+            .sort([("instrument.date", 1), ("_id", 1)])  # 5S: tiebreaker — the same 20 cheques on every read
             .to_list(20)
         )
         out["pending_cheques"] = {

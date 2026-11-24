@@ -1678,6 +1678,26 @@ async def data_quality(
     request: Request, format: str | None = None, user: dict = Depends(require("reports.data_quality.view"))
 ):
     _strict_params(request, set())
+    import os
+
+    from services import ttlcache
+
+    if format is None and os.environ.get("KKT_FAST_REPORTS", "on") != "off":
+        # 5S: per viewer scope + day + data stamp (cached() appends it: any business write recomputes)
+        key = f"dq:{ttlcache.scope_key(user)}:{clock.today()}"
+        hit = await ttlcache.cached(key, 300, lambda: _dq_parts(user), local=True)
+        payload, cols, rows, totals = ttlcache.own_copy(hit)  # own copy per request
+    else:
+        payload, cols, rows, totals = await _dq_parts(user)
+    return etag_respond(
+        request,
+        await respond(
+            request, format, payload, "Data Quality", await _company(user), cols, rows, totals, "data-quality"
+        ),
+    )
+
+
+async def _dq_parts(user: dict):
     cid = user["company_id"]
     scope = {"company_id": cid, **report_scope_filter(user)}
     inactive_free = [
@@ -1806,12 +1826,7 @@ async def data_quality(
         "as_of": clock.today().isoformat(),
         "integrity": integ,
     }
-    return etag_respond(
-        request,
-        await respond(
-            request, format, payload, "Data Quality", await _company(user), cols, rows, totals, "data-quality"
-        ),
-    )
+    return payload, cols, rows, totals
 
 
 def receipt_parts_bucket(r: dict) -> str:

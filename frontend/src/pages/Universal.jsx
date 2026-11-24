@@ -19,6 +19,7 @@ import { NativeSelect } from "@/components/common/EliteInputs";
 import { DateInput } from "@/components/common/DateInput";
 import { Section, setScale } from "@/components/universal/Sections";
 import { Report4, Ties } from "@/components/universal/Reports4";
+import { LazyMount } from "@/components/universal/LazyMount";
 import "@/styles/universal.css";
 import { RoyalToggle, useRoyal, useRoyalClass } from "@/components/royal";
 import { cn } from "@/lib/utils";
@@ -633,19 +634,17 @@ export default function Universal() {
           data-testid="u-results"
         >
           {out &&
-            meta.sections.map((s) =>
-              s.key === "checks" ? (
-                sel.includes("checks") && <Ties key="checks" ties={out.ties} />
-              ) : out.sections?.[s.key] ? (
-                <Section
-                  key={s.key}
-                  k={s.key}
-                  x={out.sections[s.key]}
-                  label={labels[s.key]}
-                  f={f}
-                />
-              ) : null,
-            )}
+            meta.sections
+              .filter((s) => (s.key === "checks" ? sel.includes("checks") : out.sections?.[s.key]))
+              .map((s, i) =>
+                s.key === "checks" ? (
+                  <Ties key="checks" ties={out.ties} />
+                ) : (
+                  <LazyMount key={s.key} id={s.key} eager={i < 2}>
+                    <Section k={s.key} x={out.sections[s.key]} label={labels[s.key]} f={f} />
+                  </LazyMount>
+                ),
+              )}
         </div>
       )}
     </div>

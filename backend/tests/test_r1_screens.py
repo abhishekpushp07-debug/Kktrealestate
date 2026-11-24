@@ -43,6 +43,8 @@ def page():
 def _builder(page, q=""):
     page.goto(f"{URL}/reports/universal{q}")
     page.wait_for_selector("[data-testid=u-section-exec]", timeout=30000)
+    page.evaluate("() => window.dispatchEvent(new Event('kkt:mount-all'))")  # 5S: as if the whole page was scrolled
+    page.wait_for_function("() => !document.querySelector('[data-testid^=u-lazy-]')", timeout=30000)
 
 
 def test_hub_universal_has_ten_tiles_and_presets_open(page):

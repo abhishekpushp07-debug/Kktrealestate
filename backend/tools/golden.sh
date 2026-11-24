@@ -10,6 +10,7 @@ MODE=$1; REV=${2:-HEAD}
 OUT=/root/kkt_golden; mkdir -p $OUT
 cd /app/backend
 set -a; . ./.env; set +a
+for P in $(pgrep -x mongod); do prlimit --pid $P --nofile=65536:1048576; done  # 1024 fds: extra DBs abort mongod
 export LOGIN_RATE_LIMIT_BYPASS_TOKEN=${LOGIN_RATE_LIMIT_BYPASS_TOKEN:-kkt-test-bypass-local}
 copy() { mongorestore --uri "$MONGO_URL" --gzip --archive=/root/kkt_db_backups/kkt_volume.archive.gz --drop --quiet \
   --nsFrom='kkt_volume.*' --nsTo="$1.*"; }

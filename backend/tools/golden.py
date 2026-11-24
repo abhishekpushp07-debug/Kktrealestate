@@ -39,7 +39,8 @@ BOOKING = ("", "/ledger", "/ledgers", "/schedule", "/plan-timeline", "/actions",
 CUSTOMER = ("", "/panels", "/summary", "/timeline", "/payments", "/ledgers", "/member-cards", "/events")
 PROJECT = ("", "/summary", "/structure", "/tower-sales", "/setup", "/plans", "/pricing-setup")
 ORDER: list[str] = []
-# pre-existing: top-20 Pending cheques sorted by instrument.date only, so tied dates pick a different 20 on each run
+# EXPECTED order change (root-approved, 5S S2): top-20 Pending cheques were sorted by instrument.date only, so tied
+# dates picked a different 20 on each run; a tiebreaker now fixes the 20. Reported as expected, never as a difference.
 KNOWN_TIES = (
     "$./api/dashboard/widgets.body.pending_cheques.items",
     "$./api/dashboard/widgets.body.pending_cheques.amount",
@@ -183,7 +184,9 @@ def diff(fa, fb, noise_file=None):
     noise = set(json.load(open(noise_file))) if noise_file and os.path.exists(noise_file) else set()
     noisy = [d for d in diffs if shape(d) in noise or d.startswith(KNOWN_TIES)]
     diffs = [d for d in diffs if not (shape(d) in noise or d.startswith(KNOWN_TIES))]
-    print(f"known-noisy paths skipped: {len(noise)} ({len(noisy)} values) - listed in {noise_file}")
+    print(
+        f"known-noisy paths skipped: {len(noise)} ({len(noisy)} values incl. expected pending-cheques order) - {noise_file}"
+    )
     for d in diffs[:200]:
         print("DIFF", d)
     for d in added[:50]:

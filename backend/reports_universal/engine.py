@@ -1,6 +1,7 @@
 """Phase R1 Universal report engine. Every figure is read from the existing report rows (reports_v3 customer-status
 booking rows, three totals, R0 Family helper, cleared receipts, project loans) — no parallel money maths."""
 
+import os
 from collections import defaultdict
 from contextvars import ContextVar
 from datetime import date, timedelta
@@ -115,7 +116,29 @@ async def compare_dataset(user: dict, f: dict, ds: dict) -> dict | None:
     return await dataset(user, {**f, "as_of": d.isoformat()}) if d else None
 
 
+FAST = os.environ.get("KKT_FAST_REPORTS", "on") != "off"  # 5S S2-R switch: off = rebuild the dataset on every call
+
+
 async def dataset(user: dict, f: dict) -> dict:
+    """5S S2-R: one dataset per viewer + filters + as-of + data stamps, shared by hub figures, Universal run, the
+    everyday reports and books (single-flight). Each caller gets its own copy, so no caller can change another's."""
+    if not FAST:
+        return await _dataset(user, f)
+    import json
+
+    from services import ttlcache
+    from services.inventory import can_see_real
+
+    stamp = await _stamp(user["company_id"])
+    any_write = await ttlcache.data_stamp()  # moves on every business write (loans, progress, refunds included)
+    layer = "real" if can_see_real(user) else "display"
+    key = (f"udset:{ttlcache.scope_key(user)}:{user['id']}:{layer}:{clock.today()}:{stamp}:{any_write}:"
+           f"{json.dumps(f, sort_keys=True, default=str)}")  # fmt: skip
+    ds = await ttlcache.cached(key, 600, lambda: _dataset(user, f), stamped=True, stamp=stamp, local=True)
+    return ttlcache.own_copy(ds)  # every caller gets its own containers; the cached one is never touched
+
+
+async def _dataset(user: dict, f: dict) -> dict:
     cid = user["company_id"]
     as_of = date.fromisoformat(f["as_of"]) if f.get("as_of") else clock.today()
     stamp = await _stamp(cid)

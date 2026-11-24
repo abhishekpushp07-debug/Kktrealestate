@@ -220,7 +220,7 @@ def _retire(stamp: str, fam: str):
         _drop(k)
 
 
-async def cached(key: str, ttl: float, compute, stamped: bool = False, stamp: str | None = None):
+async def cached(key: str, ttl: float, compute, stamped: bool = False, stamp: str | None = None, local: bool = False):
     """stamped=True: the key already carries a data stamp read before computing, so a write during the compute
     changes the next key — the result is still right for this key and is cached (Phase 3F reports).
     Otherwise (3G) the shared data stamp is appended here, so every cached read is cross-replica safe."""
@@ -235,7 +235,7 @@ async def cached(key: str, ttl: float, compute, stamped: bool = False, stamp: st
 
     fam = key.split(":", 2)[0] + ":" + key.split(":", 2)[1] if key.count(":") >= 2 else key.split("|")[0]
     hit = get(key)  # 3I: process memory first (0 commands), then one Redis GET shared by every replica
-    if hit is None and cache.redis_on() and fam in _SLOW and fam not in _BIG and _worth_redis(fam):
+    if hit is None and not local and cache.redis_on() and fam in _SLOW and fam not in _BIG and _worth_redis(fam):
         hit = await cache.rget("ttl:" + key)
         _FAM_HITS[fam][0] += 1
         if hit is not None:
@@ -267,7 +267,9 @@ async def cached(key: str, ttl: float, compute, stamped: bool = False, stamp: st
         put(key, val, ttl)
         if stamp and key in _store:
             _TAG[key] = (sfam, stamp)
-        if slow and cache.redis_on() and _worth_redis(fam):  # command-frugal: only results worth sharing go to Redis
+        if (
+            slow and not local and cache.redis_on() and _worth_redis(fam)
+        ):  # command-frugal: only results worth sharing go to Redis
             if _SIZE.get(key, 0) > SHARE_MAX:
                 # 3I: too big to ship — (de)serialising it on the event loop costs the requests beside it more than
                 # recomputing saves; it stays in this process and its family never GETs either
@@ -282,6 +284,30 @@ async def cached(key: str, ttl: float, compute, stamped: bool = False, stamp: st
     finally:
         if _inflight.get(key) is fut:
             _inflight.pop(key, None)
+
+
+def own_copy(v, memo: dict | None = None):
+    """5S: a caller's own copy of a cached result — containers copied (shared references stay shared, as deepcopy
+    keeps them), immutable leaves reused, so it costs a fraction of deepcopy."""
+    if memo is None:
+        memo = {}
+    if not isinstance(v, (dict, list, tuple, set)):
+        return v
+    got = memo.get(id(v))
+    if got is not None:
+        return got
+    if isinstance(v, dict):
+        c = memo[id(v)] = v.copy()
+        for k, x in c.items():
+            c[k] = own_copy(x, memo)
+        return c
+    if isinstance(v, list):
+        c = memo[id(v)] = list(v)
+        for i, x in enumerate(c):
+            c[i] = own_copy(x, memo)
+        return c
+    c = memo[id(v)] = type(v)(own_copy(x, memo) for x in v) if isinstance(v, tuple) else set(v)
+    return c
 
 
 def _subscribe():

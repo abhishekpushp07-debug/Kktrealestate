@@ -1,4 +1,5 @@
 import asyncio
+import os
 import uuid
 from datetime import UTC, date, datetime
 from typing import Literal
@@ -10,7 +11,7 @@ from db import db
 from deps import project_scope_filter, require
 from models_out import CustomersOut, CustomersOutPage
 from routers.crm import ProfileIn  # noqa: E402
-from services import clock
+from services import clock, ttlcache
 from services.kyc import (
     normalize_phone,
     seal,
@@ -258,8 +259,15 @@ async def customer_segment_counts(user: dict = Depends(require("sales.customer.v
     """REQ-159 live segment counts (server-side, same membership the list filter uses)."""
     from services.cards import CUSTOMER_SEGMENTS, customer_segments
 
-    seg = await customer_segments(user["company_id"])
-    return {"counts": {k: len(v) for k, v in seg.items()}, "chips": list(CUSTOMER_SEGMENTS)}
+    async def counts():
+        seg = await customer_segments(user["company_id"])
+        return {k: len(v) for k, v in seg.items()}
+
+    if os.environ.get("KKT_FAST_REPORTS", "on") == "off":
+        return {"counts": await counts(), "chips": list(CUSTOMER_SEGMENTS)}
+    # 5S: per company + day + data stamp (cached() appends the stamp, so any customer / booking / payment write recomputes)
+    c = await ttlcache.cached(f"segcounts:{user['company_id']}:{clock.today()}", 300, counts)
+    return {"counts": dict(c), "chips": list(CUSTOMER_SEGMENTS)}
 
 
 @router.get("", response_model=CustomersOutPage, response_model_exclude_unset=True)
