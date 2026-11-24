@@ -2,7 +2,21 @@ import { useCallback, useRef, useSyncExternalStore } from "react";
 import { cn } from "@/lib/utils";
 import "@/styles/royal.css";
 
-const WATCH = '.u-rail, [data-testid="u-tabs"], .u-hubgrid, .u-seg, .u-card, .u-tiles, .u-presets';
+const BOX = ".u-card, .u-kpi, .u-hero, .e-card, .r3-card, .u-hubtile";
+const WATCH = `.u-rail, [data-testid="u-tabs"], .u-hubgrid, .u-seg, .u-tiles, .u-presets, ${BOX}`;
+
+/** 3R-E: one ray + ring layer per box, and a sweep slot so that at most 3 boxes sweep at once. */
+function dressBoxes(root) {
+  root.querySelectorAll(BOX).forEach((el) => {
+    if (el.lastElementChild?.classList.contains("r-fx")) return;
+    el.querySelector(":scope > .r-fx")?.remove();
+    const fx = document.createElement("i");
+    fx.className = "r-fx";
+    fx.setAttribute("aria-hidden", "true");
+    fx.append(document.createElement("i"), document.createElement("i"));
+    el.appendChild(fx);
+  });
+}
 
 /** 3R: the Reports scope — pauses the effects when the page is hidden or a block is offscreen.
  *  A callback ref, so it attaches whenever the root appears (after a skeleton or an error state). */
@@ -18,13 +32,15 @@ export function useRoyal() {
       es.forEach((e) => e.target.toggleAttribute("data-r-off", !e.isIntersecting)),
     );
     const seen = new WeakSet();
-    const scan = () =>
+    const scan = () => {
       root.querySelectorAll(WATCH).forEach((el) => {
         if (!seen.has(el)) {
           seen.add(el);
           io.observe(el);
         }
       });
+      dressBoxes(root);
+    };
     let t;
     const mo = new MutationObserver(() => {
       clearTimeout(t);
@@ -32,7 +48,19 @@ export function useRoyal() {
     });
     scan();
     mo.observe(root, { childList: true, subtree: true });
+    // the sweep slot ticker (not an animation loop): every 1.6 s the next ≤ 2 on-screen boxes get one ray pass
+    let slot = 0;
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    const tick = setInterval(() => {
+      root.querySelectorAll("[data-r-sweep]").forEach((el) => el.removeAttribute("data-r-sweep"));
+      if (document.hidden || calm.matches) return;
+      const on = [...root.querySelectorAll(BOX)].filter((el) => !el.hasAttribute("data-r-off"));
+      const slots = Math.max(3, Math.ceil(on.length / 2));
+      slot = (slot + 1) % slots;
+      on.forEach((el, i) => i % slots === slot && el.setAttribute("data-r-sweep", ""));
+    }, 1600);
     stop.current = () => {
+      clearInterval(tick);
       document.removeEventListener("visibilitychange", vis);
       io.disconnect();
       mo.disconnect();

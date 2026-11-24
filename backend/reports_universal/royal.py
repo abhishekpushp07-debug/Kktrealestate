@@ -9,6 +9,7 @@ from functools import lru_cache
 from reportlab.lib import colors
 from reportlab.lib.colors import Color, HexColor
 from reportlab.lib.utils import ImageReader
+from reportlab.pdfgen.canvas import FILL_EVEN_ODD
 
 MEASURE = {  # the owner's measure colours
     "agreement": HexColor("#1F4FB8"),  # sapphire
@@ -20,6 +21,23 @@ MEASURE = {  # the owner's measure colours
     "navy": HexColor("#14213D"),
 }
 WHITE = colors.white
+# 3R-E REQ-646/648: each box's three complementary border colours (the screen uses the same trios)
+_H = HexColor
+TRIO = {
+    "due": (_H("#E0475B"), _H("#E8A598"), _H("#F3E1B5")),  # ruby, rose-gold, champagne
+    "agreement": (_H("#2F6FE4"), _H("#A8D8F0"), _H("#C9D1DC")),  # sapphire, ice-blue, silver
+    "p5": (_H("#2FA865"), _H("#A6E8C6"), _H("#E3C25A")),  # emerald, mint, gold
+    "order": (_H("#1FB5C9"), _H("#7FE3EC"), _H("#EFE7D6")),  # teal, aqua, pearl
+    "account": (_H("#8A63D2"), _H("#CDB6F0"), _H("#E8A598")),  # amethyst, lilac, rose-gold
+}
+TRIO["navy"] = TRIO["gold"] = TRIO["order"]  # neutral boxes: the brand teal trio
+
+
+def trio_for(base):
+    for k, v in MEASURE.items():
+        if v.hexval() == base.hexval():
+            return TRIO[k]
+    return TRIO["order"]
 
 
 def mix(c: Color, other: Color, t: float) -> Color:
@@ -82,9 +100,81 @@ def page_wash(c, w, h):
     c.restoreState()
 
 
-def frost_card(c, x, y, w, h, r=16, tint=None):
-    """A large rounded frosted card floating on a soft shadow — no hard border, a light top sheen."""
-    soft_shadow(c, x, y, w, h, r)
+def _ring(c, outer, inner, x, y, w, h, trio):
+    """REQ-648: a three-colour gradient border — the even-odd ring between two paths, filled corner to corner."""
+    c.saveState()
+    p = c.beginPath()
+    outer(p)
+    inner(p)
+    c.clipPath(p, stroke=0, fill=0, fillMode=FILL_EVEN_ODD)
+    c.linearGradient(x, y + h, x + w, y, trio, (0, 0.5, 1), extend=True)
+    c.restoreState()
+
+
+def _poly_into(pts):
+    def f(p):
+        p.moveTo(*pts[0])
+        for q in pts[1:]:
+            p.lineTo(*q)
+        p.close()
+
+    return f
+
+
+def _rr_into(x, y, w, h, r):
+    return lambda p: p.roundRect(x, y, w, h, r)
+
+
+def streak(c, clip, x, y, w, h, alpha=0.3, at=0.42):
+    """REQ-648: the still light ray — a soft "/" band across the box from corner to opposite corner (vector)."""
+    c.saveState()
+    p = c.beginPath()
+    clip(p)
+    c.clipPath(p, stroke=0, fill=0)
+    d = math.hypot(w, h)
+    ux, uy = w / d, -h / d  # along the top-left → bottom-right diagonal
+    px, py = -uy, ux  # across it
+    mx, my = x + w * at, y + h * (1 - at)
+    for half, a in ((d * 0.09, alpha * 0.25), (d * 0.05, alpha * 0.45), (d * 0.022, alpha)):
+        pts = [(mx + ux * s1 + px * s2 * d, my + uy * s1 + py * s2 * d) for s1, s2 in
+               ((-half, -1), (half, -1), (half, 1), (-half, 1))]  # fmt: skip
+        c.setFillColor(WHITE)
+        c.setFillAlpha(a)
+        c.drawPath(_poly(c, pts), stroke=0, fill=1)
+    c.restoreState()
+
+
+def carve(c, x, y, w, h, r, depth=0.14):
+    """REQ-644 carved in: a dark top-left inner edge, a light bottom-right inner edge, a thin white lip."""
+    c.saveState()
+    c.clipPath(_rr(c, x, y, w, h, r), stroke=0, fill=0)
+    c.setLineWidth(3.2)
+    c.setStrokeColor(Color(0.05, 0.12, 0.25, depth))
+    c.drawPath(_rr(c, x + 1.3, y - 1.3, w, h, r), stroke=1, fill=0)
+    c.setLineWidth(2.2)
+    c.setStrokeColor(Color(1, 1, 1, 0.9))
+    c.drawPath(_rr(c, x - 1.1, y + 1.1, w, h, r), stroke=1, fill=0)
+    c.restoreState()
+    c.saveState()
+    c.setStrokeColor(Color(1, 1, 1, 0.95))
+    c.setLineWidth(1.3)
+    c.drawPath(_rr(c, x - 0.9, y - 0.9, w + 1.8, h + 1.8, r + 0.9), stroke=1, fill=0)
+    c.restoreState()
+
+
+def royal_box(c, x, y, w, h, r, trio=None, ray=0.22, depth=0.14):
+    """Every non-KPI box: carved in, a still corner-to-corner ray and a three-colour border (REQ-644/648)."""
+    carve(c, x, y, w, h, r, depth)
+    if ray:
+        streak(c, _rr_into(x, y, w, h, r), x, y, w, h, ray)
+    _ring(c, _rr_into(x, y, w, h, r), _rr_into(x + 1.5, y + 1.5, w - 3, h - 3, max(r - 1.5, 0)), x, y, w, h,
+          trio or TRIO["order"])  # fmt: skip
+
+
+def frost_card(c, x, y, w, h, r=16, tint=None, inset=True):
+    """A large rounded frosted card — carved into the page (3R-E) or floating on a soft shadow (raised)."""
+    if not inset:
+        soft_shadow(c, x, y, w, h, r)
     c.saveState()
     c.setFillColor(Color(1, 1, 1, 0.78))
     c.drawPath(_rr(c, x, y, w, h, r), stroke=0, fill=1)
@@ -92,6 +182,9 @@ def frost_card(c, x, y, w, h, r=16, tint=None):
     t = tint or HexColor("#FFFFFF")
     c.linearGradient(x, y + h, x, y, (Color(1, 1, 1, 0.92), Color(t.red, t.green, t.blue, 0.35)), extend=False)
     c.restoreState()
+    if inset:
+        royal_box(c, x, y, w, h, r, ray=0.16, depth=0.1)
+        return
     c.saveState()
     c.setStrokeColor(Color(1, 1, 1, 0.95))
     c.setLineWidth(1.2)
@@ -155,7 +248,7 @@ def _fit(c, txt, font, size, width):
     return size
 
 
-def hexagon(c, cx, cy, R, base, label, value, sub="", fonts=("Helvetica", "Helvetica-Bold"), vsize=None, inset=False):
+def hexagon(c, cx, cy, R, base, label, value, sub="", fonts=("Helvetica", "Helvetica-Bold"), vsize=None, inset=True):
     """A faceted cut-in hexagon in its measure colour, white numerals."""
     outer = [(cx + R * math.cos(math.radians(a)), cy + R * math.sin(math.radians(a))) for a in range(0, 360, 60)]
     k = 0.84
@@ -163,6 +256,10 @@ def hexagon(c, cx, cy, R, base, label, value, sub="", fonts=("Helvetica", "Helve
     if not inset:
         soft_shadow(c, cx - R * 0.8, cy - R * 0.8, R * 1.6, R * 1.6, r=R * 0.6, blur=10, alpha=80, dy=-5)
     _bevel(c, outer, inner, base, inset)
+    if inset:
+        streak(c, _poly_into(outer), cx - R, cy - R, 2 * R, 2 * R, 0.3)
+        ring_in = [(cx + (x - cx) * 0.955, cy + (y - cy) * 0.955) for x, y in outer]
+        _ring(c, _poly_into(outer), _poly_into(ring_in), cx - R, cy - R, 2 * R, 2 * R, trio_for(base))
     c.setFillColor(WHITE)
     lines = label.upper().split("\n")
     room = R * 1.18  # inner padding: labels stay well inside the facets
@@ -177,7 +274,7 @@ def hexagon(c, cx, cy, R, base, label, value, sub="", fonts=("Helvetica", "Helve
         c.drawCentredString(cx, cy - R * 0.38, sub)
 
 
-def cube(c, x, y, w, h, base, label, value, sub="", fonts=("Helvetica", "Helvetica-Bold"), bevel=6, inset=False):
+def cube(c, x, y, w, h, base, label, value, sub="", fonts=("Helvetica", "Helvetica-Bold"), bevel=6, inset=True):
     """A faceted cut-in cube tile: light top-left edges, dark bottom-right edges, white numerals."""
     if not inset:
         soft_shadow(c, x, y, w, h, r=6, blur=9, alpha=75, dy=-4)
@@ -189,6 +286,10 @@ def cube(c, x, y, w, h, base, label, value, sub="", fonts=("Helvetica", "Helveti
         (x + bevel, y + h - bevel),
     ]
     _bevel(c, outer, inner, base, inset)
+    if inset:
+        streak(c, _poly_into(outer), x, y, w, h, 0.3)
+        _ring(c, _poly_into(outer), _poly_into([(x + 1.8, y + 1.8), (x + w - 1.8, y + 1.8), (x + w - 1.8, y + h - 1.8),
+              (x + 1.8, y + h - 1.8)]), x, y, w, h, trio_for(base))  # fmt: skip
     c.setFillColor(WHITE)
     c.setFont(fonts[0], 6.4)
     c.drawString(x + bevel + 6, y + h - bevel - 12, label.upper())
@@ -199,9 +300,12 @@ def cube(c, x, y, w, h, base, label, value, sub="", fonts=("Helvetica", "Helveti
         c.drawString(x + bevel + 6, y + bevel + 5, sub)
 
 
-def recessed(c, x, y, w, h, r=9, tint=HexColor("#EAF2F8")):
-    """A tile pressed into the card: darker top-left inner edge, light bottom-right edge."""
+def recessed(c, x, y, w, h, r=9, tint=HexColor("#EAF2F8"), trio=None):
+    """A tile pressed into the card (carved in, still ray, three-colour border)."""
     grad_rr(c, x, y, w, h, r, mix(tint, colors.black, 0.05), light(tint, 0.5))
+    if trio is not False:
+        royal_box(c, x, y, w, h, r, trio, ray=0.3, depth=0.16)
+        return
     c.saveState()
     c.setLineWidth(1.1)
     c.setStrokeColor(Color(0, 0.1, 0.25, 0.16))
@@ -241,7 +345,6 @@ def table(c, x, y_top, widths, head, rows, base, fonts, money=(), row_h=17, tota
     n = len(rows) + 1 + (1 if total else 0)
     h = n * row_h
     y = y_top - h
-    soft_shadow(c, x, y, w, h, r=r, blur=8, alpha=45, dy=-3)
     c.saveState()
     c.clipPath(_rr(c, x, y, w, h, r), stroke=0, fill=0)
     c.setFillColor(WHITE)
@@ -276,4 +379,5 @@ def table(c, x, y_top, widths, head, rows, base, fonts, money=(), row_h=17, tota
         put(rw, hy - (i + 1) * row_h + 5.5, fonts[0], 7.6, MEASURE["navy"])
     if total:
         put(total, y + 5.5, fonts[1], 7.6, dark(base, 0.35))
+    royal_box(c, x, y, w, h, r, trio_for(base), ray=0.1, depth=0.1)
     return y

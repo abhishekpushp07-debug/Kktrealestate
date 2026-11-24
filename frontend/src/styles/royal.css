@@ -15,6 +15,7 @@
   --r-goldglint: #f3d58c;
   --r-glass: rgba(255, 253, 248, 0.62);
   --r-glass-solid: rgba(255, 253, 248, 0.95);
+  --r-glass-rail: rgba(255, 252, 245, 0.96);
   --r-edge: rgba(255, 255, 255, 0.9);
   --r-edge-2: rgba(255, 255, 255, 0.45);
   --r-shadow: 0 1px 2px rgba(20, 33, 61, 0.06), 0 10px 28px -8px rgba(20, 33, 61, 0.14),
@@ -40,6 +41,7 @@
 :root[data-theme="night"] {
   --r-glass: rgba(18, 27, 49, 0.58);
   --r-glass-solid: rgba(18, 27, 49, 0.95);
+  --r-glass-rail: rgba(16, 25, 46, 0.96);
   --r-edge: rgba(255, 255, 255, 0.16);
   --r-edge-2: rgba(255, 255, 255, 0.07);
   --r-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 12px 30px -10px rgba(0, 0, 0, 0.5),
@@ -88,9 +90,12 @@
   backdrop-filter: blur(16px) saturate(165%);
 }
 .r-royal .u-rail {
-  /* a lighter blur on the sticky stepper: it repaints while the page scrolls (Q-91) */
-  -webkit-backdrop-filter: blur(6px) saturate(140%);
-  backdrop-filter: blur(6px) saturate(140%);
+  /* Q-91 (3R-E): no live blur on the sticky stepper — with every box animated, a backdrop blur is redrawn on each
+     frame; a dense frosted fill with a gloss reads the same and costs nothing */
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background-color: var(--r-glass-rail) !important;
+  background-image: var(--r-gloss);
 }
 .r-glass,
 .r-royal :is(.u-card, .u-kpi, .u-tile:not(.u-tile-primary), .u-rail, .u-hero, .e-card) {
@@ -495,4 +500,225 @@
 .r-royal :is(.u-chip, .u-step, .u-seg > button, .e-chip, .r3-chip):not([data-on="true"]):not(.on) {
   background-image: var(--r-gloss),
     linear-gradient(180deg, rgba(31, 181, 201, 0.06), rgba(31, 181, 201, 0.16));
+}
+
+/* 3R-E (REQ-644…650): every box is CARVED IN, with a corner-to-corner light ray and a three-colour running border.
+   Both live in one injected <i class="r-fx"> per box (useRoyal). The ray is one diagonal pass by transform, given to
+   at most 3 on-screen boxes at a time by a 1.6 s slot ticker; the ring is four stepped edge strips (see below). */
+.r-fx {
+  display: none;
+}
+.r-royal :is(.u-card, .u-kpi, .u-hero, .e-card, .r3-card, .u-hubtile) {
+  --t1: var(--r-teal);
+  --t2: #7fe3ec;
+  --t3: #f1ece1;
+  position: relative;
+  box-shadow:
+    inset 2px 2px 6px rgba(15, 35, 70, 0.16),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.8),
+    0 0 0 1px rgba(255, 255, 255, 0.75);
+}
+:root[data-theme="night"] .r-royal :is(.u-card, .u-kpi, .u-hero, .e-card, .r3-card, .u-hubtile) {
+  box-shadow:
+    inset 2px 2px 7px rgba(0, 0, 0, 0.5),
+    inset -1px -1px 3px rgba(255, 255, 255, 0.07),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+.r-royal .r-fx {
+  display: block;
+  position: absolute;
+  inset: -1px;
+  z-index: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+/* the ray is a narrow "/" band, as long as the box's length plus breadth, carried from the top-left corner to the
+   bottom-right corner — a small layer, so the pass costs little (Q-91) */
+.r-royal .r-fx {
+  container-type: size;
+}
+.r-royal .r-fx::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 64px;
+  height: calc(100cqw + 100cqh);
+  margin: calc((100cqw + 100cqh) / -2) 0 0 -32px;
+  display: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--r-box-ray, rgba(255, 255, 255, 0.2)) 50%,
+    transparent
+  );
+  transform: translate3d(calc(-50cqw - 48px), calc(-50cqh - 48px), 0) rotate(45deg);
+}
+/* Q-91: only the boxes in the current sweep slot (≤ 2, set by useRoyal every 1.6 s) have a ray layer at all */
+.r-royal [data-r-sweep] > .r-fx::before {
+  display: block;
+  animation: r-box-ray 1.6s ease-in-out 1 both;
+}
+@keyframes r-box-ray {
+  from {
+    transform: translate3d(calc(-50cqw - 48px), calc(-50cqh - 48px), 0) rotate(45deg);
+  }
+  to {
+    transform: translate3d(calc(50cqw + 48px), calc(50cqh + 48px), 0) rotate(45deg);
+  }
+}
+/* Q-91: the ring is four 2px edge strips, not layers: each slides its three colours by background-position in
+   10 steps a second (a tiny repaint, no compositor layer), running round the box clockwise; the rounded corners hold
+   the middle colour (a still inset ring on .r-fx) */
+.r-royal .r-fx {
+  box-shadow: inset 0 0 0 2px var(--t2);
+}
+.r-royal .r-fx > i {
+  position: absolute;
+  inset: 0;
+}
+.r-royal .r-fx > i::before,
+.r-royal .r-fx > i::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 2px;
+  background: linear-gradient(90deg, var(--t1), var(--t2), var(--t3), var(--t1)) 0 0 / 50% 100%
+    repeat-x;
+  animation: r-ring-x 8s steps(48) infinite;
+}
+.r-royal .r-fx > i:first-child::after {
+  top: auto;
+  bottom: 0;
+  animation-direction: reverse;
+}
+.r-royal .r-fx > i:last-child::before,
+.r-royal .r-fx > i:last-child::after {
+  width: 2px;
+  height: 100%;
+  background: linear-gradient(180deg, var(--t1), var(--t2), var(--t3), var(--t1)) 0 0 / 100% 50%
+    repeat-y;
+  animation: r-ring-y 8s steps(48) infinite reverse;
+}
+.r-royal .r-fx > i:last-child::after {
+  left: auto;
+  right: 0;
+  animation-direction: normal;
+}
+@keyframes r-ring-x {
+  to {
+    background-position: 200% 0;
+  }
+}
+@keyframes r-ring-y {
+  to {
+    background-position: 0 200%;
+  }
+}
+:root[data-theme="night"] .r-royal :is(.u-card, .u-hero, .e-card, .r3-card, .u-hubtile) {
+  --r-box-ray: rgba(255, 255, 255, 0.1);
+}
+
+/* KPI cubes (REQ-639): carved into the page in their measure colour, white numerals */
+.r-royal .u-kpi {
+  --f1: #1a2740;
+  --f2: #33476b;
+  --r-box-ray: rgba(255, 255, 255, 0.26);
+  border-width: 0 !important;
+  padding: 15px 17px 13px 22px;
+  background: linear-gradient(135deg, var(--f1) 0%, var(--f2) 100%) !important;
+  box-shadow:
+    inset 3px 3px 7px rgba(0, 0, 0, 0.42),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.28),
+    0 0 0 1.5px rgba(255, 255, 255, 0.85) !important;
+}
+:root[data-theme="night"] .r-royal .u-kpi {
+  box-shadow:
+    inset 3px 3px 8px rgba(0, 0, 0, 0.55),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.18),
+    0 0 0 1px rgba(255, 255, 255, 0.14) !important;
+}
+.r-royal .u-kpi > .r-fx {
+  inset: 0;
+}
+.r-royal .u-kpi :is(small, b, em, .u-chg, span) {
+  color: #fff !important;
+}
+.r-royal .u-kpi .u-chg {
+  background: rgba(255, 255, 255, 0.16);
+}
+.r-royal .u-kpi .u-spark polyline {
+  stroke: rgba(255, 255, 255, 0.9);
+}
+.r-royal .u-kpi[data-testid$="agreement_value"] {
+  --f1: #163a8c;
+  --f2: #2a5fcc;
+  --t1: #2f6fe4;
+  --t2: #a8d8f0;
+  --t3: #d9dee6;
+}
+.r-royal
+  .u-kpi:is(
+    [data-testid$="bills_raised"],
+    [data-testid$="order_raised"],
+    [data-testid$="deal_value"]
+  ) {
+  --f1: #07545d;
+  --f2: #0d7f8b;
+}
+.r-royal .u-kpi:is([data-testid$="cash_received"], [data-testid$="received"]) {
+  --f1: #0d5e3a;
+  --f2: #188a57;
+  --t1: #2fa865;
+  --t2: #a6e8c6;
+  --t3: #e3c25a;
+}
+.r-royal .u-kpi[data-testid$="account_received"] {
+  --f1: #4f2c8a;
+  --f2: #7149b8;
+  --t1: #8a63d2;
+  --t2: #cdb6f0;
+  --t3: #e8a598;
+}
+.r-royal .u-kpi:is([data-testid$="total_due"], [data-testid$="overdue_amount"]) {
+  --f1: #7d1030;
+  --f2: #b0244b;
+  --t1: #e0475b;
+  --t2: #e8a598;
+  --t3: #f3e1b5;
+}
+.r-royal
+  :is(.u-card, .u-kpi, .u-hero, .e-card, .r3-card, .u-hubtile)[data-r-off]
+  .r-fx
+  :is(*, *::before),
+.r-royal :is(.u-card, .u-kpi, .u-hero, .e-card, .r3-card, .u-hubtile)[data-r-off] .r-fx::before,
+.r-royal[data-r-paused] .r-fx :is(*, *::before, *::after),
+.r-royal[data-r-paused] .r-fx::before {
+  animation-play-state: paused !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .r-royal .r-fx::before,
+  .r-royal .r-fx > i::before,
+  .r-royal .r-fx > i::after {
+    animation: none !important;
+  }
+  .r-royal .r-fx::before {
+    display: block;
+    inset: 0;
+    width: auto;
+    height: auto;
+    margin: 0;
+    transform: none;
+    background: linear-gradient(
+      135deg,
+      transparent 0 35%,
+      var(--r-box-ray, rgba(255, 255, 255, 0.2)) 50%,
+      transparent 65% 100%
+    );
+    opacity: 0.6;
+  }
 }

@@ -18,7 +18,8 @@ from reports_universal.viz import short
 from services.elite.style import FONTS, register_fonts
 
 M = R.MEASURE
-INSET = "--inset" in sys.argv
+FINAL = "--final" in sys.argv
+INSET = "--inset" in sys.argv or FINAL
 
 
 def tick(c, x, y, txt, size, right=False):
@@ -193,7 +194,9 @@ async def main(out):
     c.save()
     ms = round((time.perf_counter() - t0) * 1000)
     os.makedirs(out, exist_ok=True)
-    open(f"{out}/royal_proto{'_inset' if INSET else ''}.pdf", "wb").write(buf.getvalue())
+    open(f"{out}/{'royal_final' if FINAL else 'royal_proto' + ('_inset' if INSET else '')}.pdf", "wb").write(
+        buf.getvalue()
+    )
     return {"ms": ms, "bytes": len(buf.getvalue()), "line": b["sections"]["exec"]["lines"]["All"]}
 
 
