@@ -4,10 +4,10 @@ import { cn } from "@/lib/utils";
 
 export function coverOf(p) {
   if (p.cover_image_url) return p.cover_image_url;
-  if (/plan/i.test(p.status || "")) return "/covers/planning.jpg";
+  if (/plan/i.test(p.status || "")) return "/covers/planning.webp";
   if (/villa|plot|row/i.test(`${p.project_type || ""} ${p.name || ""}`))
-    return "/covers/villas.jpg";
-  return "/covers/towers.jpg";
+    return "/covers/villas.webp";
+  return "/covers/towers.webp";
 }
 
 const short = (minor) => inrShort((minor || 0) / 100);

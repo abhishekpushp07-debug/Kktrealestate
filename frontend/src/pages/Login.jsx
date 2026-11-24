@@ -69,7 +69,7 @@ export default function Login() {
     <div className="v2 grid min-h-screen lg:grid-cols-[1.15fr_1fr]" data-testid="login-page">
       <div
         className="relative hidden overflow-hidden bg-cover bg-center lg:block"
-        style={{ backgroundImage: "url(/brand/elite_gate.jpg)" }}
+        style={{ backgroundImage: "url(/brand/elite_gate.webp)" }}
         data-testid="login-photo"
       >
         <div

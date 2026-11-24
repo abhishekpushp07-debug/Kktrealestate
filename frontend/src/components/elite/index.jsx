@@ -142,7 +142,7 @@ export function KktLogo({ className, testId, night }) {
   const [theme] = useTheme();
   return (
     <img
-      src={night || theme === "night" ? "/brand/kkt_logo_night.png" : "/brand/kkt_logo_day.png"}
+      src={night || theme === "night" ? "/brand/kkt_logo_night.webp" : "/brand/kkt_logo_day.webp"}
       alt="KKT Constructions"
       className={cn("w-auto", className)}
       data-testid={testId}

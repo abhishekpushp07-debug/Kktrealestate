@@ -18,4 +18,6 @@ if (!fs.existsSync(path.join(out, "index.html")) || !fs.existsSync(path.join(out
   console.error("[build] build/index.html or build/static missing");
   process.exit(1);
 }
+// 5S S3: the owner-review pages (14 MB of PNG/PDF/video) stay on the preview only; the live build never ships them
+if (!process.env.KKT_KEEP_REVIEW) fs.rmSync(path.join(out, "review"), { recursive: true, force: true });
 console.log("[build] ok: build/index.html + static/");

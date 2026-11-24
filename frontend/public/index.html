@@ -89,14 +89,31 @@
                     }),
                     (e.__SV = 1));
             })(document, window.posthog || []);
-            posthog.init("phc_DbsPb39SRc8z3EiQ6Dhj6ikv4H4rTKcht9d4sZSesceP", {
-                api_host: "https://ap.emergent.sh",
-                person_profiles: "identified_only",
-                session_recording: {
-                    recordCrossOriginIframes: true,
-                    capturePerformance: false,
-                },
-            });
+            /* 5S S3: same init and config, started at the first idle moment or 5 s after load (whichever comes first),
+               so the ~245 KB of analytics never competes with the first screen */
+            (function () {
+                var started = false;
+                function start() {
+                    if (started) return;
+                    started = true;
+                    window.__kktPosthogAt = Math.round(performance.now());
+                    posthog.init("phc_DbsPb39SRc8z3EiQ6Dhj6ikv4H4rTKcht9d4sZSesceP", {
+                        api_host: "https://ap.emergent.sh",
+                        person_profiles: "identified_only",
+                        session_recording: {
+                            recordCrossOriginIframes: true,
+                            capturePerformance: false,
+                        },
+                    });
+                }
+                window.addEventListener("load", function () {
+                    setTimeout(start, 5000);
+                    // the first idle moment once the first screen has had 2 s to load its own chunks and data
+                    setTimeout(function () {
+                        if (window.requestIdleCallback) requestIdleCallback(start, { timeout: 3000 });
+                    }, 2000);
+                });
+            })();
         </script>
     </body>
 </html>
