@@ -31,7 +31,7 @@ async def main(a):
     meta = await book_meta(user, E.PRESETS[a.preset][0], a.preset, {}, b, ds)  # V6: the real code / verify id
     if "customers" in keys and a.format == "pdf":
         b["detail"] = await E.customer_detail(ds)
-    data = BK.pdf(b, keys, meta) if a.format == "pdf" else BK.xlsx(b, "https://example.invalid")
+    data = BK.pdf(b, keys, meta) if a.format == "pdf" else BK.xlsx(b, "https://example.invalid", keys)
     t2 = time.perf_counter()
     pages = data.count(b"/Type /Page") - data.count(b"/Type /Pages") if a.format == "pdf" else None
     out = {"db": a.db, "preset": a.preset, "format": a.format, "bookings": len(ds["rows"]), "pages": pages, "bytes": len(data),

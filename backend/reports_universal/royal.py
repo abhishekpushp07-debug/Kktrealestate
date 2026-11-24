@@ -293,7 +293,7 @@ def cube(c, x, y, w, h, base, label, value, sub="", fonts=("Helvetica", "Helveti
     c.setFillColor(WHITE)
     c.setFont(fonts[0], 6.4)
     c.drawString(x + bevel + 6, y + h - bevel - 12, label.upper())
-    c.setFont(fonts[1], 15)
+    c.setFont(fonts[1], _fit(c, value, fonts[1], 15, w - 2 * bevel - 12))
     c.drawString(x + bevel + 6, y + h / 2 - 9, value)
     if sub:
         c.setFont(fonts[0], 6.4)

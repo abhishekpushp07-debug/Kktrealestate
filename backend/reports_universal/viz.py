@@ -6,6 +6,7 @@ from reportlab.graphics.shapes import Circle, Drawing, Line, Polygon, PolyLine, 
 from reportlab.lib.colors import Color, HexColor
 from reportlab.platypus import Flowable
 
+from reports_universal import royal as R
 from services.elite.style import FONTS, PALETTE
 
 SANS, SANS_B, SERIF_B = FONTS["sans"], FONTS["sans_b"], FONTS["serif_b"]
@@ -77,13 +78,19 @@ TONE = {"total_due": RED, "overdue_amount": RED, "received": EMERALD, "cash_rece
         "account_received": EMERALD, "total_deal_value": HexColor("#8A6A22"), "total_agreement_value": HexColor("#8A6A22"),
         "total_p5": HexColor("#8A6A22"), "bills_raised": HexColor("#8A6A22")}  # fmt: skip
 TEAL = HexColor("#0D5E58")
+# 3R-E: each KPI's measure colour (sapphire / teal / emerald / amethyst / ruby; others navy)
+MEASURE_OF = {"total_agreement_value": "agreement", "agreement_value": "agreement", "total_deal_value": "order",
+              "bills_raised": "order", "order_raised": "order", "total_p5": "p5", "cash_received": "p5",
+              "received": "p5", "account_received": "account", "total_due": "due", "overdue_amount": "due"}  # fmt: skip
 
 
 class KpiCard(Flowable):
-    """Hairline gold border, diamond marker, label, value, change chip vs the comparison, tiny trend sparkline."""
+    """3R-E: a carved-in cube in its measure colour — still light streak, three-colour border, white numerals, the
+    change chip vs the comparison and a tiny trend sparkline."""
 
-    def __init__(self, label, value, chip=None, up=None, trend=None, w=126, h=66, tone=None):
+    def __init__(self, label, value, chip=None, up=None, trend=None, w=126, h=66, tone=None, measure="navy"):
         super().__init__()
+        self.measure = measure
         self.tone = tone or TEAL
         self.label, self.value, self.chip, self.up, self.trend, self.width, self.height = (
             label,
@@ -97,32 +104,25 @@ class KpiCard(Flowable):
 
     def draw(self):
         c, w, h = self.canv, self.width, self.height
-        # 3R print glass: a vector top-light gradient + a hairline highlight (no blur in print; light enough for B/W)
-        c.saveState()
-        p = c.beginPath()
-        p.rect(0, 0, w, h)
-        c.clipPath(p, stroke=0, fill=0)
-        c.linearGradient(0, h, 0, 0, (HexColor("#FFFFFF"), HexColor("#FFFDF7"), HexColor("#FBF6EA")), (0, 0.45, 1),
-                         extend=False)  # fmt: skip
-        c.restoreState()
-        d = Drawing(w, h)
-        d.add(Rect(0, 0, w, h, fillColor=None, strokeColor=GOLD, strokeWidth=0.35))
-        d.add(Line(4.6, h - 1.1, w - 0.8, h - 1.1, strokeColor=HexColor("#EFE3C4"), strokeWidth=0.5))
-        d.add(Rect(0, 0, 4, h, fillColor=self.tone, strokeColor=None))
-        for s in diamond(13, h - 13, 4.2):
-            d.add(s)
-        d.add(String(21, h - 15.5, self.label.upper()[:25], fontName=SANS_B, fontSize=6, fillColor=MUTED))
-        d.add(String(11, h - 36, self.value, fontName=SERIF_B, fontSize=12.5 if len(self.value) < 16 else 10.5,
-                     fillColor=self.tone))  # fmt: skip
+        R.cube(c, 0, 0, w, h, R.dark(R.MEASURE[self.measure], 0.12), self.label[:25], self.value, "", (SANS, SANS_B), 5)
         if self.chip:
-            col = EMERALD if self.up else RED if self.up is False else MUTED
-            d.add(Rect(11, 7, min(len(self.chip) * 3.5 + 8, w - 72), 11, rx=5.5, ry=5.5, fillColor=Color(col.red, col.green,
-                       col.blue, 0.12), strokeColor=None))  # fmt: skip
-            d.add(String(15, 10, self.chip, fontName=SANS_B, fontSize=6, fillColor=col))
+            c.saveState()
+            c.setFillColor(Color(1, 1, 1, 0.18))
+            c.roundRect(10, 8, min(len(self.chip) * 3.5 + 8, w - 72), 11, 5.5, stroke=0, fill=1)
+            c.setFillColor(HexColor("#FFFFFF"))
+            c.setFont(SANS_B, 6)
+            c.drawString(14, 11, self.chip)
+            c.restoreState()
         if self.trend:
+            d = Drawing(w, h)
             for s in spark(self.trend):
-                d.add(_shift(s, w - 64, 8))
-        d.drawOn(c, 0, 0)
+                s = _shift(s, w - 66, 9)
+                if isinstance(s, PolyLine):
+                    s.strokeColor = HexColor("#FFFFFF")
+                else:
+                    s.fillColor = HexColor("#FFFFFF")
+                d.add(s)
+            d.drawOn(c, 0, 0)
 
 
 ROYAL5 = [
@@ -133,12 +133,14 @@ ROYAL5 = [
 class Rule5(Flowable):
     """3R: the five-colour hairline under each section title, with one champagne-gold glint. Zero height."""
 
-    def __init__(self, w=W):
+    def __init__(self, w=W, gem=15):
         super().__init__()
-        self.width, self.height = w, 0
+        self.width, self.height, self.gem = w, 0, gem
 
     def draw(self):
         c, seg = self.canv, self.width / len(ROYAL5)
+        if self.gem:  # 3R-E REQ-636: the faceted diamond before the section title (the title is indented for it)
+            R.diamond(self.canv, 7, self.gem, 6.5)
         c.saveState()
         c.setLineWidth(1.1)
         for i, col in enumerate(ROYAL5):

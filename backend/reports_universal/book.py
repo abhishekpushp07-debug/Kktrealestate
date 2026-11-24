@@ -4,7 +4,7 @@ import hashlib
 import io
 
 from openpyxl import Workbook
-from openpyxl.styles import Font, GradientFill
+from openpyxl.styles import Font, GradientFill, PatternFill
 from reportlab.graphics.charts.barcharts import VerticalBarChart
 from reportlab.graphics.charts.piecharts import Pie
 from reportlab.graphics.shapes import Drawing, Rect, String
@@ -29,6 +29,7 @@ from reportlab.platypus import (
 from reportlab.platypus.tableofcontents import TableOfContents
 
 from reports_universal import engine as E
+from reports_universal import royal as R
 from reports_universal import viz as V
 from reports_universal.engine import money as inr  # JRN-282: the book follows the view's money scale
 from services import clock
@@ -40,7 +41,9 @@ TICK = f"<font name='{SYM}'>✓</font>"
 SANS, SANS_B, SERIF_B = FONTS["sans"], FONTS["sans_b"], FONTS["serif_b"]
 NAVY, GOLD, IVORY, INK = PALETTE["navy"], PALETTE["gold"], PALETTE["ivory"], PALETTE["ink"]
 MUTED = PALETTE.get("muted", INK)
-H1 = ParagraphStyle("h1", fontName=SERIF_B, fontSize=17, leading=21, textColor=NAVY, spaceAfter=6, keepWithNext=1)
+H1 = ParagraphStyle(
+    "h1", fontName=SERIF_B, fontSize=17, leading=21, textColor=NAVY, spaceAfter=6, keepWithNext=1, leftIndent=19
+)
 H2 = ParagraphStyle(
     "h2", fontName=SANS_B, fontSize=10.5, leading=14, textColor=NAVY, spaceBefore=8, spaceAfter=4, keepWithNext=1
 )
@@ -79,18 +82,14 @@ class Book(BaseDocTemplate):
         m, (w, h) = self.meta, A4
         c.setFillColor(NAVY)
         c.rect(0, 0, w, h, stroke=0, fill=1)
-        c.setStrokeColor(GOLD)
-        c.setLineWidth(0.6)
-        c.rect(24, 24, w - 48, h - 48, stroke=1, fill=0)
-        c.setLineWidth(0.3)
-        c.rect(30, 30, w - 60, h - 60, stroke=1, fill=0)
+        _royal_frame(c, w, h)
         cx = w / 2
         if m.get("logo"):
             c.drawImage(
                 ImageReader(io.BytesIO(m["logo"])), cx - 40, h - 270, 80, 80, mask="auto", preserveAspectRatio=True
             )
         else:
-            _gem(c, cx, h - 230, 34)
+            R.diamond(c, cx, h - 230, 34, R.MEASURE["agreement"])
         c.setFillColor(GOLD)
         c.setFont(SANS_B, 9)
         c.drawCentredString(cx, h - 300, (m.get("legal_name") or m["company"]).upper())
@@ -118,10 +117,8 @@ class Book(BaseDocTemplate):
         c.saveState()
         c.setFillColor(NAVY)
         c.rect(0, 0, w, h, stroke=0, fill=1)
-        c.setStrokeColor(GOLD)
-        c.setLineWidth(0.5)
-        c.rect(24, 24, w - 48, h - 48, stroke=1, fill=0)
-        _gem(c, w / 2, h - 280, 30)
+        _royal_frame(c, w, h)
+        R.diamond(c, w / 2, h - 280, 30, R.MEASURE["agreement"])
         c.setFont(SANS_B, 8)
         c.setFillColor(GOLD)
         c.drawString(36, h - 40, m.get("legal_name") or m["company"])
@@ -138,9 +135,8 @@ class Book(BaseDocTemplate):
     def _hf(self, c, doc):
         m, (w, h) = self.meta, c._pagesize
         c.saveState()
-        c.linearGradient(
-            0, h, 0, h - 120, (colors.HexColor("#FBF7EE"), colors.white), (0, 1), extend=False
-        )  # 3R page wash
+        R.page_wash(c, w, h)  # 3R-E: the luminous page and one large carved-in frosted card behind the content
+        R.frost_card(c, 24, 40, w - 48, h - 102, r=18)
         c.setStrokeColor(GOLD)
         c.setLineWidth(0.4)
         c.line(36, h - 40, w - 36, h - 40)
@@ -160,19 +156,50 @@ class Book(BaseDocTemplate):
         c.restoreState()
 
 
-def _gem(c, cx, cy, r):
-    pts = [(cx, cy + r), (cx + r * 0.8, cy + r * 0.25), (cx, cy - r), (cx - r * 0.8, cy + r * 0.25)]
-    p = c.beginPath()
-    p.moveTo(*pts[0])
-    for q in pts[1:]:
-        p.lineTo(*q)
-    p.close()
-    c.setFillColor(GOLD)
-    c.drawPath(p, stroke=0, fill=1)
-    c.setStrokeColor(NAVY)
-    c.setLineWidth(0.6)
-    for a, b in ((pts[1], pts[3]), (pts[0], (cx, cy + r * 0.25)), ((cx, cy + r * 0.25), pts[2])):
-        c.line(*a, *b)
+def _royal_frame(c, w, h):
+    """Cover / divider: a still light streak and a three-colour frame on the navy page (REQ-648)."""
+    R.streak(c, R._rr_into(24, 24, w - 48, h - 48, 18), 24, 24, w - 48, h - 48, 0.06)
+    R._ring(c, R._rr_into(24, 24, w - 48, h - 48, 18), R._rr_into(25.6, 25.6, w - 51.2, h - 51.2, 16.4), 24, 24,
+            w - 48, h - 48, R.TRIO["order"])  # fmt: skip
+
+
+class RoyalTable(Table):
+    """REQ-638 + 3R-E: rounded, a glossy header band in the section colour, soft zebra rows; the box is carved in
+    with a still streak and a three-colour border. Splits keep the class (platypus rebuilds with __class__)."""
+
+    base = R.MEASURE["order"]
+    head = True
+
+    def draw(self):
+        super().draw()
+        c, w, h = self.canv, self._width, self._height
+        if self.head and len(self._rowpositions) > 1:
+            hy = self._rowpositions[1] - self._rowpositions[-1]
+            c.saveState()
+            c.clipPath(R._rr(c, 0, 0, w, h, 8), stroke=0, fill=0)
+            c.setFillColor(colors.white)
+            c.setFillAlpha(0.13)
+            c.rect(0, hy + (h - hy) * 0.6, w, (h - hy) * 0.4, stroke=0, fill=1)
+            c.restoreState()
+        R.royal_box(c, 0, 0, w, h, 8, R.trio_for(self.base), ray=0.08, depth=0.08)
+
+
+TEXT_COLS = {"Customer", "Flat", "Booking", "Tower", "Project", "Bank", "Account", "Date", "Method", "Share", "Stage",
+             "Receipt no.", "Invoice / P5 receipt", "Status", "Check", "Type", "Source", "Bill no."}  # fmt: skip
+
+
+def royal_style(size, pad, card=False, head=True, cols=()):
+    band = R.dark(RoyalTable.base, 0.22)
+    st = [("FONT", (0, 0), (-1, 0), SANS_B, size), ("FONT", (0, 1), (-1, -1), SANS, size),
+          ("ALIGN", (0 if card else 1, 0), (-1, -1), "RIGHT"),
+          ("TOPPADDING", (0, 0), (-1, -1), pad + 1), ("BOTTOMPADDING", (0, 0), (-1, -1), pad + 1),
+          ("LEFTPADDING", (0, 0), (-1, -1), 4), ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+          ("ROWBACKGROUNDS", (0, 1 if head else 0), (-1, -1), [colors.white, R.light(RoyalTable.base, 0.93)]),
+          ("ROUNDEDCORNERS", [8, 8, 8, 8])]  # fmt: skip
+    st += [("ALIGN", (i, 0), (i, -1), "LEFT") for i, h in enumerate(cols) if i and h in TEXT_COLS]
+    if head:
+        st += [("BACKGROUND", (0, 0), (-1, 0), band), ("TEXTCOLOR", (0, 0), (-1, 0), colors.white)]
+    return TableStyle(st)
 
 
 def _lines(s, n):
@@ -192,13 +219,8 @@ def _tbl(head, rows, widths=None, money=(), size=7.4, pad=2.2):
     card = len(rows) == 1 and widths is None  # one-row figure card: equal columns across the page, all right-aligned
     if card:
         widths = [480 / len(head)] * len(head)
-    t = Table(data, colWidths=widths, repeatRows=1, hAlign="LEFT" if card else "CENTER")
-    t.setStyle(TableStyle([
-        ("FONT", (0, 0), (-1, 0), SANS_B, size), ("FONT", (0, 1), (-1, -1), SANS, size),
-        ("TEXTCOLOR", (0, 0), (-1, 0), NAVY), ("LINEBELOW", (0, 0), (-1, 0), 0.6, GOLD),
-        ("LINEBELOW", (0, 1), (-1, -1), 0.2, GOLD), ("ALIGN", (0 if card else 1, 0), (-1, -1), "RIGHT"),
-        ("TOPPADDING", (0, 0), (-1, -1), pad), ("BOTTOMPADDING", (0, 0), (-1, -1), pad),
-    ]))  # fmt: skip
+    t = RoyalTable(data, colWidths=widths, repeatRows=1, hAlign="LEFT" if card else "CENTER")
+    t.setStyle(royal_style(size, pad, card, cols=head))
     return t
 
 
@@ -268,9 +290,9 @@ def _kpis(k):
                         + (f"<br/><font size=6.4>{x['sub']}</font>" if x.get("sub") else "") + _chg(x), BODY)
               for x in k[i:i + 4]]
              for i in range(0, len(k), 4)]  # fmt: skip
-    t = Table(cells, colWidths=[130] * 4)
-    t.setStyle(TableStyle([("BOX", (0, 0), (-1, -1), 0.4, GOLD), ("INNERGRID", (0, 0), (-1, -1), 0.3, GOLD),
-                           ("TOPPADDING", (0, 0), (-1, -1), 6), ("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))  # fmt: skip
+    t = RoyalTable(cells, colWidths=[130] * 4)
+    t.head = False
+    t.setStyle(royal_style(8, 5, head=False))
     return t
 
 
@@ -304,7 +326,9 @@ DIVIDERS = {
 }
 DIVH = ParagraphStyle("h1", fontName=SERIF_B, fontSize=30, leading=36, textColor=IVORY, alignment=1)
 DIVS = ParagraphStyle("ds", fontName=SANS, fontSize=10, leading=15, textColor=V.CHAMPAGNE, alignment=1)
-KICK = ParagraphStyle("k", fontName=SERIF_B, fontSize=17, leading=21, textColor=NAVY, spaceAfter=4, keepWithNext=1)
+KICK = ParagraphStyle(
+    "k", fontName=SERIF_B, fontSize=17, leading=21, textColor=NAVY, spaceAfter=4, keepWithNext=1, leftIndent=19
+)
 CARD = ParagraphStyle("card", fontName=SANS, fontSize=8, leading=11, textColor=INK)
 
 
@@ -318,7 +342,8 @@ def _cards(k: list[dict], trends: dict) -> Table:
             amt = V.short(abs(d)) if x["kind"] == "money" else f"{abs(d):,}"
             chip = f"{arrow} {amt} ({abs(x['change_pct'])} %) vs {x['vs']}"
             up = None if d == 0 else (d > 0) != (x["key"] in ("total_due", "overdue_amount"))
-        cells.append(V.KpiCard(x["label"], _kv(x), chip, up, trends.get(x["key"]), tone=V.TONE.get(x["key"])))
+        cells.append(V.KpiCard(x["label"], _kv(x), chip, up, trends.get(x["key"]), tone=V.TONE.get(x["key"]),
+                               measure=V.MEASURE_OF.get(x["key"], "navy")))  # fmt: skip
     rows = [cells[i : i + 4] + [""] * (4 - len(cells[i : i + 4])) for i in range(0, len(cells), 4)]
     t = Table(rows, colWidths=[131] * 4, rowHeights=[72] * len(rows), hAlign="LEFT")
     t.setStyle(TableStyle([("LEFTPADDING", (0, 0), (-1, -1), 0), ("RIGHTPADDING", (0, 0), (-1, -1), 5),
@@ -396,9 +421,10 @@ def _customer(r: dict, det: dict) -> list:
         f" · {det.get('type') or '—'} · Carpet {carpet}",
         CARD,
     )
-    card = Table([[head], [facts]], colWidths=[523])
-    card.setStyle(TableStyle([("BOX", (0, 0), (-1, -1), 0.35, GOLD), ("LINEABOVE", (0, 0), (-1, 0), 1.6, GOLD),
-                              ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FFFDF7")),
+    card = RoyalTable([[head], [facts]], colWidths=[523])
+    card.head = False
+    card.setStyle(TableStyle([("BACKGROUND", (0, 0), (-1, -1), R.light(R.MEASURE["order"], 0.95)),
+                              ("ROUNDEDCORNERS", [8, 8, 8, 8]), ("LEFTPADDING", (0, 0), (-1, -1), 9),
                               ("TOPPADDING", (0, 0), (-1, -1), 6), ("BOTTOMPADDING", (0, 0), (-1, -1), 6)]))  # fmt: skip
     heroes = Table([[V.hero("Total deal value", V.short(r["total_deal_value"]), "", 170, 46, 22),
                      V.hero("Total agreement value", V.short(r["total_agreement_value"]), "", 170, 46, 22),
@@ -484,13 +510,14 @@ def story(b: dict, keys: list[str], progress=None) -> list:
     if "contents" in keys:
         toc = TableOfContents()
         toc.levelStyles = [ParagraphStyle("t", fontName=SANS, fontSize=10, leading=19, textColor=NAVY)]
-        st += [Paragraph("Contents", ParagraphStyle("c", parent=KICK, fontSize=22, leading=28, spaceAfter=14)), toc]
+        st += [Paragraph("Contents", ParagraphStyle("c", parent=KICK, fontSize=22, leading=28, spaceAfter=14)),
+               V.Rule5(gem=24), toc]  # fmt: skip
 
     def head(k, land=False):
         if k in DIVIDERS:
             return [NextPageTemplate("divider"), PageBreak(), Spacer(1, 250), Paragraph(names[k], DIVH), Spacer(1, 10),
                     Paragraph(DIVIDERS[k], DIVS), NextPageTemplate("landscape" if land else "portrait"), PageBreak(),
-                    Paragraph(names[k], KICK)]  # fmt: skip
+                    Paragraph(names[k], KICK), V.Rule5(gem=13)]  # fmt: skip
         return [CondPageBreak(320), Spacer(1, 16), Paragraph(names[k], H1), V.Rule5()]
 
     def ins(lst):
@@ -720,8 +747,9 @@ def xlsx(b: dict, base_url: str, keys: list[str]) -> bytes:
             ws.sheet_properties.tabColor = TABS[len(wb.worksheets) % len(TABS)]  # 3R: the five-colour tabs
             ws.freeze_panes = "A2"
             ws.auto_filter.ref = f"A1:{chr(64 + len(head))}{len(rows) + 2}"
-        ws.append([_cell(ws, h, head=True) for h in head])
-        for r in rows:
+        tone = ws.sheet_properties.tabColor.rgb[-6:]  # 3R-E: the sheet's section colour drives its bands
+        ws.append([_cell(ws, h, head=True, tone=tone) for h in head])
+        for n, r in enumerate(rows):
             ws.append(
                 [
                     _cell(
@@ -729,15 +757,18 @@ def xlsx(b: dict, base_url: str, keys: list[str]) -> bytes:
                         v,
                         fmt=money if i in mcols else None,
                         link=(base_url + f"/bookings/{r[-1]}" if i == link_col else None),
+                        zebra=tone if n % 2 else None,
                     )
                     for i, v in enumerate(r[:-1] if link_col is not None else r)
                 ]
             )
         if totals and mcols and rows:
             ws.append(
-                [_cell(ws, "Total", bold=True)]
+                [_cell(ws, "Total", bold=True, total=tone)]
                 + [
-                    _cell(ws, sum((r[i] or 0) for r in rows), fmt=money, bold=True) if i in mcols else None
+                    _cell(ws, sum((r[i] or 0) for r in rows), fmt=money, bold=True, total=tone)
+                    if i in mcols
+                    else _cell(ws, None, total=tone)
                     for i in range(1, len(head))
                 ]
             )
@@ -816,17 +847,41 @@ TABS = ("2F6FE4", "1FB5C9", "2FA865", "8A63D2", "E0475B")
 HEAD_FILL = GradientFill(type="linear", degree=90, stop=("1B2D55", "14213D"))  # 3R header gloss; prints as dark grey
 
 
-def _cell(ws, v, fmt=None, bold=False, link=None, head=False):
+def _mixhex(h: str, other: str, t: float) -> str:
+    a, b = (int(h[i : i + 2], 16) for i in (0, 2, 4)), (int(other[i : i + 2], 16) for i in (0, 2, 4))
+    return "".join(f"{round(x + (y - x) * t):02X}" for x, y in zip(a, b))
+
+
+def _bands(tone: str):
+    """3R-E Excel: a glossy header band in the section colour (darkened for white text ≥ 4.5:1), a soft zebra tint
+    and a colour-coded total row. Cached per colour."""
+    if tone not in _BANDS:
+        deep = _mixhex(tone, "000000", 0.42)
+        _BANDS[tone] = (GradientFill(type="linear", degree=90, stop=(_mixhex(deep, "FFFFFF", 0.12), deep)),
+                        PatternFill("solid", fgColor=_mixhex(tone, "FFFFFF", 0.92)),
+                        PatternFill("solid", fgColor=_mixhex(tone, "FFFFFF", 0.78)),
+                        Font(bold=True, color=_mixhex(tone, "000000", 0.55)))  # fmt: skip
+    return _BANDS[tone]
+
+
+_BANDS: dict = {}
+
+
+def _cell(ws, v, fmt=None, bold=False, link=None, head=False, tone=None, zebra=None, total=None):
     from openpyxl.cell import WriteOnlyCell
 
     c = WriteOnlyCell(ws, value=v)
     if head:
-        c.fill = HEAD_FILL
+        c.fill = _bands(tone)[0] if tone else HEAD_FILL
         c.font = Font(bold=True, color="FFFFFF")
+    if zebra:
+        c.fill = _bands(zebra)[1]
     if fmt:
         c.number_format = fmt
     if bold:
         c.font = Font(bold=True)
+    if total:
+        c.fill, c.font = _bands(total)[2], _bands(total)[3]
     if link:
         c.hyperlink = link
         c.font = Font(color="1F4E79", underline="single")
