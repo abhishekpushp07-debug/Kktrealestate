@@ -129,3 +129,4 @@ backups/
 *.archive
 
 memory/qa/test_logs/
+backups_oldmodel/
