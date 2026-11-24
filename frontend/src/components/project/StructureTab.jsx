@@ -13,6 +13,7 @@ import { TowerStructureEditor } from "@/components/structure/TowerStructureEdito
 import { FloorDesigner } from "@/components/structure/FloorDesigner";
 import { FlatDrawer } from "@/components/common/FlatDrawer";
 import { HistoryButton } from "@/components/common/HistoryTimeline";
+import { FillAreasButton } from "@/components/structure/FillAreasButton";
 import { Button } from "@/components/ui/button";
 
 function WhatsLeft({ r, towers, onFix }) {
@@ -324,6 +325,9 @@ export function StructureTab({ projectId, can, onChanged, initialTower }) {
               </span>
               <div className="ml-auto flex gap-1">
                 <HistoryButton entityType="block" entityId={t.id} />
+                {can("masters.flat.edit") && t.units.total > 0 && (
+                  <FillAreasButton key={t.id} blockId={t.id} onDone={refresh} />
+                )}
                 {can("masters.tower.edit") && (
                   <>
                     <Button

@@ -80,8 +80,17 @@ export const MASTERS = [
       { key: "name", label: "Name", sortable: true },
       { key: "code", label: "Code" },
       { key: "bhk", label: "BHK", className: "tabular" },
+      {
+        key: "saleable_sqft",
+        label: "Saleable area",
+        className: "tabular",
+        render: (r) =>
+          r.saleable_sqft
+            ? `${new Intl.NumberFormat("en-IN").format(r.saleable_sqft)} sq ft`
+            : "Not set",
+      },
       { key: "facing", label: "Facing" },
-      { key: "rooms", label: "Rooms", render: (r) => r.rooms?.length },
+      { key: "rooms", label: "Rooms", render: (r) => r.rooms?.length || "—" },
       { key: "areas", label: "Areas", render: (r) => r.areas?.length },
       {
         key: "base_rate_per_sqft",

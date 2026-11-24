@@ -34,8 +34,8 @@ const chargeDefault = (r) => {
 const summary = (kind, r) => {
   if (kind === "flat-types")
     return (
-      `${r.bhk} BHK · ${r.rooms?.length || 0} rooms · ${r.areas?.length || 0} ` +
-      `areas${r.base_rate_per_sqft ? ` · ₹${r.base_rate_per_sqft}/sq ft` : ""}`
+      `${r.bhk} BHK · ${r.saleable_sqft ? `${new Intl.NumberFormat("en-IN").format(r.saleable_sqft)} sq ft` : "area not set"}` +
+      `${r.base_rate_per_sqft ? ` · ₹${r.base_rate_per_sqft}/sq ft` : r.base_price ? ` · ₹${new Intl.NumberFormat("en-IN").format(r.base_price)}` : ""}`
     );
   if (kind === "floor-plan-templates")
     return `${r.flats_per_floor} flats / floor · ${r.positions?.filter((p) => p.is_corner).length || 0} corners`;

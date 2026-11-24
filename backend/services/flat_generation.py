@@ -91,8 +91,32 @@ async def load_flat_types(flat_type_ids: list[str]) -> dict:
     return out
 
 
+def type_area(ft: dict, sbu_ids: set | frozenset = frozenset()) -> float | None:
+    """3T REQ-703: a flat type's saleable area — its Saleable area first, then the old SBU area row."""
+    if ft.get("default_saleable_sqft"):
+        return ft["default_saleable_sqft"]
+    if (ft.get("area_values") or {}).get("super_builtup_sqft"):
+        return ft["area_values"]["super_builtup_sqft"]
+    for a in ft.get("areas_snapshot") or []:
+        if a.get("area_type_code") == "SUPER_BUILTUP":
+            return a.get("value_sqft")
+    for a in ft.get("areas") or []:
+        if a.get("area_type_id") in sbu_ids:
+            return a.get("value_sqft")
+    return None
+
+
+async def sbu_area_ids() -> set:
+    return {a["id"] async for a in db.area_types.find({"code": "SUPER_BUILTUP"}, {"_id": 0, "id": 1})}
+
+
+async def type_area_db(ft: dict | None) -> float | None:
+    """type_area for a flat type read straight from the database (areas carry only the area type id)."""
+    return type_area(ft or {}, await sbu_area_ids()) if ft else None
+
+
 def compute_price(ft: dict, block: dict, floor: int) -> tuple[float | None, float | None, list[dict]]:
-    sbu = ft["area_values"].get("super_builtup_sqft")
+    sbu = type_area(ft)
     if ft.get("base_price"):
         return (
             None,
@@ -126,11 +150,10 @@ def build_flat(
     pos_meta: dict | None = None,
     apply_defaults: bool = False,
 ) -> dict:
-    """Phase PS: generated flats carry NO area/price (pricing_status=pending) unless the caller explicitly asked to apply flat-type defaults."""
+    """Every generated flat carries its type's saleable area (3T REQ-703: Saleable area, else the old SBU area
+    row). Rate and price stay empty (pricing_status=pending) unless the caller asked to apply the type's defaults."""
     rate, price, breakup = compute_price(ft, block, floor) if apply_defaults else (None, None, [])
-    sal = ft["area_values"].get(
-        "super_builtup_sqft"
-    )  # 3D REQ-609: generated flats always carry the type's saleable area
+    sal = type_area(ft)
     pos_meta = pos_meta or {}
     return {
         **base_doc(user, block["company_id"]),

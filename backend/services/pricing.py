@@ -110,12 +110,9 @@ def maintenance_amount(flat: dict, setup: dict) -> float | None:
 
 def type_defaults(ft: dict) -> dict:
     """Suggestions from the Flat Type master — used only via 'Apply type defaults'."""
-    sal = ft.get("default_saleable_sqft")
-    if sal is None:
-        for a in ft.get("areas_snapshot") or []:
-            if a.get("area_type_code") == "SUPER_BUILTUP":
-                sal = a["value_sqft"]
-    return {"saleable_sqft": sal, "rate_per_sqft": ft.get("base_rate_per_sqft")}
+    from services.flat_generation import type_area
+
+    return {"saleable_sqft": type_area(ft), "rate_per_sqft": ft.get("base_rate_per_sqft")}
 
 
 async def migrate_saleable():

@@ -156,6 +156,9 @@
  "GET /api/blocks/{block_id}/construction": [
   "construction.stage.view"
  ],
+ "GET /api/blocks/{block_id}/fill-areas": [
+  "masters.flat.edit"
+ ],
  "GET /api/blocks/{block_id}/floors": [
   "masters.project.view"
  ],
@@ -1390,6 +1393,9 @@
  "POST /api/blocks/{block_id}/construction/undo": [
   "construction.stage.undo",
   "construction.update.undo"
+ ],
+ "POST /api/blocks/{block_id}/fill-areas": [
+  "masters.flat.edit"
  ],
  "POST /api/blocks/{block_id}/flats": [
   "masters.flat.create"

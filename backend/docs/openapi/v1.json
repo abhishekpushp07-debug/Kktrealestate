@@ -6166,10 +6166,16 @@
       "type": "number"
      },
      "code": {
-      "maxLength": 30,
-      "minLength": 1,
-      "title": "Code",
-      "type": "string"
+      "anyOf": [
+       {
+        "maxLength": 30,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Code"
      },
      "default_saleable_sqft": {
       "anyOf": [
@@ -6222,10 +6228,10 @@
       "type": "string"
      },
      "rooms": {
+      "default": [],
       "items": {
        "$ref": "#/components/schemas/FlatTypeRoom"
       },
-      "minItems": 1,
       "title": "Rooms",
       "type": "array"
      },
@@ -6240,9 +6246,7 @@
     },
     "required": [
      "name",
-     "code",
-     "bhk",
-     "rooms"
+     "bhk"
     ],
     "title": "FlatTypeIn",
     "type": "object"
@@ -7137,6 +7141,11 @@
      "flat_type_id": {
       "title": "Flat Type Id",
       "type": "string"
+     },
+     "is_corner": {
+      "default": false,
+      "title": "Is Corner",
+      "type": "boolean"
      },
      "pos": {
       "maximum": 50.0,
@@ -20154,6 +20163,95 @@
     "summary": "Undo Stage",
     "tags": [
      "construction"
+    ]
+   }
+  },
+  "/api/blocks/{block_id}/fill-areas": {
+   "get": {
+    "operationId": "fill_areas_preview_api_blocks__block_id__fill_areas_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "block_id",
+      "required": true,
+      "schema": {
+       "title": "Block Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Fill Areas Preview",
+    "tags": [
+     "blocks"
+    ]
+   },
+   "post": {
+    "description": "Fills only unbooked flats that still have no area; booked / sold flats are never touched. One audit entry.",
+    "operationId": "fill_areas_api_blocks__block_id__fill_areas_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "block_id",
+      "required": true,
+      "schema": {
+       "title": "Block Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Fill Areas",
+    "tags": [
+     "blocks"
     ]
    }
   },

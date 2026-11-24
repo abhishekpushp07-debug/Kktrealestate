@@ -19,6 +19,8 @@ ROUTE_GUARDED = {
     "components/project/TowerDialog.jsx": "opened only behind can(masters.tower.create)",
     "components/project/ProjectDialog.jsx": "opened only behind can(masters.project.create/edit)",
     "pages/master/FlatTypeForm.jsx": "master.read",
+    "pages/master/FlatTypeMore.jsx": "rendered only inside FlatTypeForm.jsx (master.read)",
+    "components/structure/FillAreasButton.jsx": "rendered only behind can(masters.flat.edit) in StructureTab.jsx",
     "pages/master/PaymentPlanForm.jsx": "master.read",
     "pages/cms/ProjectWebsiteTab.jsx": "cms.read",
     "pages/AccessControl.jsx": "users.manage",

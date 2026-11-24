@@ -1,6 +1,7 @@
 import hashlib
 import json
 import logging
+import re
 from typing import Literal, Optional
 
 from fastapi import APIRouter, Depends, Request, Response
@@ -72,11 +73,11 @@ class FlatTypeArea(StrictModel):
 
 class FlatTypeIn(StrictModel):
     name: str = Field(min_length=1, max_length=80)
-    code: str = Field(min_length=1, max_length=30)
+    code: str | None = Field(default=None, max_length=30)  # 3T REQ-693: filled from the name when left empty
     bhk: float = Field(ge=0)
     facing: Facing | None = None
     description: str | None = None
-    rooms: list[FlatTypeRoom] = Field(min_length=1)
+    rooms: list[FlatTypeRoom] = []  # 3T REQ-695: rooms are optional details
     areas: list[FlatTypeArea] = []  # legacy area breakdown (optional) — the ERP shows one Saleable area per flat
     default_saleable_sqft: float | None = Field(
         default=None, gt=0
@@ -84,6 +85,12 @@ class FlatTypeIn(StrictModel):
     base_rate_per_sqft: float | None = Field(default=None, ge=0)
     base_price: float | None = Field(default=None, ge=0)
     spec_item_ids: list[str] = []
+
+    @model_validator(mode="after")
+    def _code_from_name(self):
+        if not (self.code or "").strip():
+            self.code = re.sub(r"[^A-Z0-9]+", "-", self.name.upper()).strip("-")[:30] or "FT"
+        return self
 
     @field_validator("areas")
     @classmethod
@@ -462,6 +469,11 @@ async def validate_flat_type_payload(data: dict):
             raise ApiError(
                 422, f"Carpet area ({carpet}) cannot exceed the largest (legacy) area ({sbu})", "AREA_HIERARCHY"
             )
+    from services.flat_generation import type_area_db
+
+    area = await type_area_db(data)
+    if not area or area <= 0:  # 3T REQ-696
+        raise ApiError(422, "Enter the saleable area (sq ft)", "SALEABLE_REQUIRED", {"field": "default_saleable_sqft"})
     if data.get("spec_item_ids"):
         n = await db.spec_items.count_documents({"id": {"$in": data["spec_item_ids"]}, "is_active": True})
         if n != len(set(data["spec_item_ids"])):
@@ -561,6 +573,15 @@ def _list_response(res: dict, request: Request, response: Response, coll_name: s
     return res
 
 
+async def _annotate_type_area(items: list[dict]):
+    """3T: the flat-type list shows each type's saleable area (Saleable area, else the old SBU area row)."""
+    from services.flat_generation import sbu_area_ids, type_area
+
+    sbu = await sbu_area_ids()
+    for d in items:
+        d["saleable_sqft"] = type_area(d, sbu)
+
+
 def _register(kind: str, coll_name: str, InModel, search_fields: list[str], usage_fn, label: str):
     feat = MASTER_FEATURE[kind]
     P_VIEW, P_CREATE, P_EDIT, P_DELETE = (f"masters.{feat}.{a}" for a in ("view", "create", "edit", "delete"))
@@ -593,6 +614,8 @@ def _register(kind: str, coll_name: str, InModel, search_fields: list[str], usag
         res["items"] = [present(d) for d in res["items"]]
         if include_usage and usage_fn:
             await _annotate_usage(res["items"], usage_fn)
+        if is_flat_type:
+            await _annotate_type_area(res["items"])
         return _list_response(res, request, response, coll_name)
 
     async def create_item(body: InModel, request: Request, user: dict = Depends(require(P_CREATE))):

@@ -8,7 +8,7 @@ from db import db
 from deps import ensure_project_access, project_scope_filter, require, require_any
 from models_out import BlocksOut, BlocksOutPage
 from routers.projects import STATUSES
-from services.flat_generation import floor_labels, generate_flats, unit_floors
+from services.flat_generation import floor_labels, generate_flats, sbu_area_ids, type_area, unit_floors
 from utils import (
     ApiError,
     ListParams,
@@ -463,6 +463,77 @@ async def bulk_price(
         ip=client_ip(request),
     )
     return {"flats_updated": len(ops)}
+
+
+async def _fill_plan(block_id: str) -> tuple[list[dict], int, int]:
+    """3T REQ-707…709: flats with no saleable area → (unbooked ones to fill from their type, booked/sold skipped,
+    flats whose type has no area either)."""
+    flats = await db.flats.find(
+        {"block_id": block_id, "is_active": True, "saleable_sqft": None, "super_builtup_sqft": None},
+        {"_id": 0, "id": 1, "flat_number": 1, "status": 1, "booking_id": 1, "flat_type_id": 1, "price_paise": 1},
+    ).to_list(None)
+    ids = list({f.get("flat_type_id") for f in flats})
+    fts = {t["id"]: t for t in await db.flat_types.find({"id": {"$in": ids}}, {"_id": 0}).to_list(None)}
+    sbu = await sbu_area_ids()
+    fill, booked, no_type_area = [], 0, 0
+    for f in flats:
+        if f.get("booking_id") or f.get("status") in ("Booked", "Sold"):
+            booked += 1
+            continue
+        area = type_area(fts.get(f.get("flat_type_id")) or {}, sbu)
+        if not area:
+            no_type_area += 1
+            continue
+        fill.append({**f, "area": area})
+    return fill, booked, no_type_area
+
+
+@router.get("/{block_id}/fill-areas")
+async def fill_areas_preview(block_id: str, user: dict = Depends(require("masters.flat.edit"))):
+    await _load_block(block_id, user)
+    fill, booked, none = await _fill_plan(block_id)
+    return {
+        "will_fill": len(fill),
+        "booked_skipped": booked,
+        "type_without_area": none,
+        "message": f"{len(fill)} flats will get their area from their flat type · {booked} booked flats skipped · "
+        f"{none} flats have a type with no area",
+        "flats": [{"flat_number": f["flat_number"], "area": f["area"]} for f in fill],
+    }
+
+
+@router.post("/{block_id}/fill-areas")
+async def fill_areas(block_id: str, request: Request, user: dict = Depends(require("masters.flat.edit"))):
+    """Fills only unbooked flats that still have no area; booked / sold flats are never touched. One audit entry."""
+    await _load_block(block_id, user)
+    fill, booked, none = await _fill_plan(block_id)
+    done = []
+    for f in fill:
+        q = {
+            "id": f["id"],
+            "saleable_sqft": None,
+            "booking_id": {"$in": [None, ""]},
+            "status": {"$nin": ["Booked", "Sold"]},
+        }
+        st = "ready" if f.get("price_paise") else "pending"
+        r = await db.flats.update_one(
+            q,
+            {
+                "$set": {"saleable_sqft": f["area"], "pricing_status": st, "updated_at": now_iso()},
+                "$inc": {"version": 1},
+            },
+        )
+        if r.modified_count:
+            done.append({"flat_id": f["id"], "flat_number": f["flat_number"], "saleable_sqft": f["area"]})
+    await write_audit(
+        user,
+        "block.fill_saleable_areas",
+        "block",
+        block_id,
+        after={"filled": done, "booked_skipped": booked, "type_without_area": none},
+        ip=client_ip(request),
+    )
+    return {"filled": len(done), "booked_skipped": booked, "type_without_area": none}
 
 
 @router.post("/{block_id}/bulk-status")

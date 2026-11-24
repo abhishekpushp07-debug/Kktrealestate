@@ -1,18 +1,23 @@
 import { inr } from "@/lib/format";
+import { mulRound } from "@/lib/money";
 import { AmountInput } from "@/components/common/AmountInput";
 import { Input } from "@/components/ui/input";
 
+/** Same rule as the server's price_model.line_amount: per sq ft → rate × area to the rupee (half-up). */
 export const lineTotal = (l, area) => {
   if (!l) return 0;
   if (l.mode === "per_sqft")
-    return area && l.rate !== "" && l.rate != null ? Math.round(Number(l.rate) * area) : 0;
+    return area && l.rate !== "" && l.rate != null ? mulRound(l.rate, area) : 0;
   return Math.round(Number(l.amount) || 0);
 };
+
+const NO_AREA = "Add the saleable area to calculate";
 
 /** One cost line: Per sq ft ⇄ Fixed amount. Typing the rate fills the total; typing the total fills the rate (2 decimals). */
 export function CostLineEditor({ n, title, sub, line, area, ro, onChange, testId, compact, gst }) {
   const l = line || { mode: "fixed" };
   const total = lineTotal(l, area);
+  const waiting = l.mode === "per_sqft" && !area && l.rate !== "" && l.rate != null; // 3T REQ-716: never ₹0
   const typeTotal = (v) => onChange({ ...l, mode: "fixed", amount: v });
   const typeRate = (v) => onChange({ ...l, mode: "per_sqft", rate: v });
   const body = (
@@ -24,8 +29,7 @@ export function CostLineEditor({ n, title, sub, line, area, ro, onChange, testId
           min="0"
           step="0.01"
           className="mt-0.5 !h-9 w-28"
-          disabled={ro || !area}
-          title={!area ? "Add the saleable area first" : undefined}
+          disabled={ro}
           value={
             l.mode === "per_sqft" ? (l.rate ?? "") : area && total ? (total / area).toFixed(2) : ""
           }
@@ -44,7 +48,11 @@ export function CostLineEditor({ n, title, sub, line, area, ro, onChange, testId
         />
       </label>
       <span className="text-xs text-txt-muted" data-testid={`${testId}-mode`}>
-        {l.mode === "per_sqft" ? "stored per sq ft" : "stored as a fixed amount"}
+        {l.mode === "per_sqft"
+          ? area && total
+            ? `₹${l.rate}/sq ft × ${area} sq ft = ${inr(total)}`
+            : "stored per sq ft"
+          : "stored as a fixed amount"}
       </span>
       {gst && (
         <label
@@ -82,7 +90,7 @@ export function CostLineEditor({ n, title, sub, line, area, ro, onChange, testId
       )}
       {!area && (
         <span className="text-xs text-brick" data-testid={`${testId}-no-area`}>
-          Add the saleable area first
+          {NO_AREA}
         </span>
       )}
     </div>
@@ -96,7 +104,7 @@ export function CostLineEditor({ n, title, sub, line, area, ro, onChange, testId
           {sub && <span className="ml-2 text-xs font-normal text-txt-muted">{sub}</span>}
         </p>
         <span className="font-mono text-sm" data-testid={`${testId}-total`}>
-          {inr(total)}
+          {waiting ? NO_AREA : inr(total)}
         </span>
       </div>
       {body}

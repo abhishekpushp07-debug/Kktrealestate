@@ -358,7 +358,16 @@ SIMPLE = {
 STRUCTURED = {
     "flat_types": (
         db.flat_types,
-        {"id": 1, "name": 1, "code": 1, "bhk": 1, "super_builtup_sqft": 1, "base_rate_per_sqft": 1},
+        {
+            "id": 1,
+            "name": 1,
+            "code": 1,
+            "bhk": 1,
+            "base_rate_per_sqft": 1,
+            "base_price": 1,
+            "default_saleable_sqft": 1,
+            "areas": 1,
+        },
     ),
     "block_types": (db.block_types, {"id": 1, "name": 1, "code": 1}),
     "amenities": (db.amenities, {"id": 1, "name": 1, "code": 1}),
@@ -510,6 +519,13 @@ async def bundle(company_id: str, user: dict | None = None) -> dict:
             }
             for r in rows
         ]
+    from services.flat_generation import sbu_area_ids, type_area
+
+    sbu = await sbu_area_ids()
+    for t in types.get("flat_types", []):  # 3T: every flat type's saleable area rides along (pickers, floor templates)
+        m = t["meta"]
+        m["saleable_sqft"] = type_area(m, sbu)
+        m.pop("areas", None)
     pf = project_scope_filter(user, "id") if user else {}
     projects = (
         await db.projects.find(

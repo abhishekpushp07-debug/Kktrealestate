@@ -30,6 +30,7 @@ class FloorPos(StrictModel):
     pos: int = Field(ge=1, le=50)
     flat_type_id: str
     facing: str | None = Field(default=None, max_length=10)
+    is_corner: bool = False  # 3T: optional, under "More" on the floor template screen
 
 
 class FloorTemplateIn(StrictModel):
@@ -109,7 +110,12 @@ def _floor_tpl_out(t: dict, fts: dict) -> dict:
     return {
         **{k: v for k, v in t.items() if k != "positions"},
         "positions": [
-            {"pos": p.get("position") or p.get("pos"), "flat_type_id": p["flat_type_id"], "facing": p.get("facing")}
+            {
+                "pos": p.get("position") or p.get("pos"),
+                "flat_type_id": p["flat_type_id"],
+                "facing": p.get("facing"),
+                "is_corner": bool(p.get("is_corner")),
+            }
             for p in pos
         ],
         "flats_per_floor": len(pos),
@@ -233,7 +239,7 @@ async def _floor_tpl_doc(body: FloorTemplateIn, user: dict) -> dict:
         "flats_per_floor": len(body.positions),
         "use_type_defaults": body.use_type_defaults,
         "positions": [
-            {"position": p.pos, "flat_type_id": p.flat_type_id, "facing": p.facing, "is_corner": False}
+            {"position": p.pos, "flat_type_id": p.flat_type_id, "facing": p.facing, "is_corner": p.is_corner}
             for p in sorted(body.positions, key=lambda x: x.pos)
         ],
     }

@@ -129,9 +129,11 @@ async def get_pricing(flat_id: str, user: dict = Depends(require("masters.projec
     flat, block, setup = await _flat(flat_id, user)
     ft = await db.flat_types.find_one(
         {"id": flat["flat_type_id"]},
-        {"_id": 0, "default_saleable_sqft": 1, "base_rate_per_sqft": 1, "areas_snapshot": 1},
+        {"_id": 0, "default_saleable_sqft": 1, "base_rate_per_sqft": 1, "areas": 1},
     )
-    flat["type_defaults"] = P.type_defaults(ft or {})
+    from services.flat_generation import type_area_db
+
+    flat["type_defaults"] = {**P.type_defaults(ft or {}), "saleable_sqft": await type_area_db(ft)}
     flat["project_setup"] = setup
     return await _enrich(flat, setup)
 

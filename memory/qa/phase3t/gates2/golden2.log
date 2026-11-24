@@ -1,0 +1,34 @@
+dumped 302 responses -> /root/kkt_golden/new.json.gz; non-200: ['v3/bank-receipts?project0', 'v3/bills-vs-collection?project0', 'v3/customer-statement?project0', 'v3/day-book?project0', 'v3/sales-team?project0', 'v3/service-sla?project0', 'v3/visit-conversion?project0']
+golden from 7a8dfad vs working tree:
+known-noisy paths skipped: 4 (0 values incl. expected pending-cheques order) - /root/kkt_golden/noise.json
+ADDED $./api/catalogues.body.types.flat_types[0].meta.base_price
+ADDED $./api/catalogues.body.types.flat_types[0].meta.saleable_sqft
+ADDED $./api/catalogues.body.types.flat_types[1].meta.base_price
+ADDED $./api/catalogues.body.types.flat_types[1].meta.saleable_sqft
+ADDED $./api/catalogues.body.types.flat_types[2].meta.base_price
+ADDED $./api/catalogues.body.types.flat_types[2].meta.saleable_sqft
+ADDED $./api/catalogues.body.types.flat_types[3].meta.base_price
+ADDED $./api/catalogues.body.types.flat_types[3].meta.saleable_sqft
+ADDED $./api/catalogues.body.types.flat_types[4].meta.base_price
+ADDED $./api/catalogues.body.types.flat_types[4].meta.saleable_sqft
+ADDED $./api/master/flat-types.body.items[0].saleable_sqft
+ADDED $./api/master/flat-types.body.items[1].saleable_sqft
+ADDED $./api/master/flat-types.body.items[2].saleable_sqft
+ADDED $./api/master/flat-types.body.items[3].saleable_sqft
+ADDED $./api/master/flat-types.body.items[4].saleable_sqft
+ORDER-ONLY (same rows, tied sort keys) $./api/bookings/agreement-desk/list.body.items
+ORDER-ONLY (same rows, tied sort keys) $./api/reports/demand-vs-collection.body.rows
+ORDER-ONLY (same rows, tied sort keys) $./api/reports/upcoming-dues.body.items
+ORDER-ONLY (same rows, tied sort keys) $.universal/report:tower-complete.body.grid
+ORDER-ONLY (same rows, tied sort keys) $.universal/run:company.body.sections.inventory.grid
+ORDER-ONLY (same rows, tied sort keys) $.universal/run:inventory.body.sections.inventory.grid
+ORDER-ONLY (same rows, tied sort keys) $.universal/run:project.body.sections.inventory.grid
+ORDER-ONLY (same rows, tied sort keys) $.universal/section:inventory.body.sections.inventory.grid
+ORDER-ONLY (same rows, tied sort keys) $.v3/bills-vs-collection.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.v3/cash-vs-account.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.v3/cash-vs-account?project0.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.v3/other-charges.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.v3/other-charges?project0.body.rows
+302 responses compared: 0 differences, 15 added fields, 13 order-only lists
+EXIT 0
+['admin', 'config', 'local', 'test_database']

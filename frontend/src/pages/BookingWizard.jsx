@@ -286,7 +286,7 @@ export default function BookingWizard() {
   const typeName = flatCost?.flat_type_name || flat?.flat_type_code;
   const areaTxt = (f) => {
     const a = f?.saleable_sqft || flatCost?.saleable_sqft;
-    return a ? `${num(a)} sq ft` : "area not set";
+    return a ? `${num(a)} sq ft saleable` : "area not set";
   };
   const price3jOk =
     !!priceRes.res && !priceRes.err && !(disc3j > 0 && discReason.trim().length < 2);

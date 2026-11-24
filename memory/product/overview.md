@@ -96,6 +96,10 @@ One connected chain for an Indian builder — Masters → Project → Tower → 
 | F-79 | **Booking and payment screens show the right numbers**: P5/Account split, names, area, customer preselected, official document numbers, the stage's own %, a dues preview that never hangs | Sales, Accounts | 3D |
 | F-80 | **Day-1 from zero proven in the browser** with 0 blocker/high friction (JRN-341/354) | Owner | 3D |
 | F-81 | **Account overflow before agreement**: once P5 is fully billed, the rest of each stage bills to Account even without the agreement, marked "Agreement pending — complete it immediately" on staff screens, the demand letter and the portal; "held until agreement" is retired | Owner, Accounts | 3O |
+| F-83 | **Simple flat types**: only Name, BHK, Saleable area (+ optional rate / fixed amount); rooms optional under "More details" | Owner, Project Admin | 3T |
+| F-84 | **Saleable area flows everywhere**: generated flats carry the type's area; the booking always shows it; one-click fill for missing areas (unbooked only) | Owner, Sales | 3T |
+| F-85 | **Rate × area = lump sum, live, everywhere**, identical on screen and server | Owner, Sales, Accounts | 3T |
+| F-86 | **Storage proof**: every file upload/download path and every saved record proven end to end, failure-safe, private, routed to the live storage on billpe.com | Owner | 3V |
 | F-82 | **Speed: ultra fast and light, measured on the live site** (Speed monitor, no cold-start waits, one call per screen, small payloads, reports fast path, light frontend, workers, indexes, event-driven read models, canonical dates, layered cache incl. Redis, slim logs), all proven output-identical by the truth harness | All | 5S |
 
 ## Phases
@@ -136,6 +140,8 @@ Owner 2026-11-23 (afternoon), after the first publish attempt failed on missing 
 - Runs before 3O resumes (owner: "Let us complete this first").
 - Permanent owner RULE: every pocket gets a written plan and a before measurement first, then an after measurement and proof of equal output. Never break what is built.
 - The app went LIVE at https://billpe.com on 2026-11-24 (clean start).
+3T. **Phase 3T: Simple flat types + saleable area everywhere + rate × area** (owner 2026-11-25, reported from billpe.com) → F-83, F-84, F-85. Docs: [phase3t/requirement.md](phase3t/requirement.md), [phase3t/journeys.md](phase3t/journeys.md). Takes priority over the rest of 5S (S2 and S4 pause at a safe point). Owner: "be sensitive to what we have built … small pockets."
+3V. **Phase 3V: Storage proof** (owner 2026-11-25: "take care that storage pipeline works perfectly" — files AND saved records) → F-86. Docs written at kickoff, after 3T.
 3O. **Phase 3O: Account overflow before agreement** (2026-11-24) → F-81. Docs: [phase3o/requirement.md](phase3o/requirement.md), [phase3o/journeys.md](phase3o/journeys.md). This changes the 3A rule; the owner confirmed the worked table "exactly this". Build before the publish.
 3D. **Phase 3D: Day-1 flow from zero** (2026-11-23, night) → F-76 … F-80. Docs: [phase3d/requirement.md](phase3d/requirement.md), [phase3d/journeys.md](phase3d/journeys.md).
 - Trigger: the owner asked "why couldn't you test like a person in the proper flow". The from-empty browser test JRN-341 found 17 friction points.

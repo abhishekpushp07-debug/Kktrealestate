@@ -1,22 +1,24 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
 import { toast } from "sonner";
 import api, { errMsg } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
-/** 3D REQ-610: the flat has no saleable area → one click copies the flat type's, else a correct message + link. */
+const fmt = (a) => Number(a).toLocaleString("en-IN");
+
+/** 3T REQ-712…713: no saleable area → one click copies the flat type's; no area anywhere → type it here. */
 export function UseTypeArea({ flat, cost, onSaved, className }) {
   const { can } = useAuth();
   const [busy, setBusy] = useState(false);
+  const [typed, setTyped] = useState("");
   const area = cost?.type_saleable_sqft;
-  const use = async () => {
+  const typeName = cost?.flat_type_name || flat.flat_type_code;
+  const save = async (v) => {
     setBusy(true);
     try {
-      await api.patch(`/flats/${flat.id}`, { saleable_sqft: area });
-      toast.success(
-        `${flat.flat_number}: saleable area set to ${area.toLocaleString("en-IN")} sq ft`,
-      );
+      await api.patch(`/flats/${flat.id}`, { saleable_sqft: Number(v) });
+      toast.success(`${flat.flat_number}: saleable area set to ${fmt(v)} sq ft`);
       onSaved?.();
     } catch (e) {
       toast.error(errMsg(e));
@@ -24,30 +26,54 @@ export function UseTypeArea({ flat, cost, onSaved, className }) {
       setBusy(false);
     }
   };
-  if (area && can("masters.flat.edit"))
+  if (!can("masters.flat.edit"))
+    return (
+      <p className={className} data-testid="wiz-price-no-area">
+        This flat has no saleable area yet — ask Accounts or the Owner to set it.
+      </p>
+    );
+  if (area)
     return (
       <div className={className} data-testid="wiz-price-no-area">
-        <p>{flat.flat_number} has no saleable area yet.</p>
+        <p>This flat has no saleable area yet.</p>
         <Button
           size="compact"
           className="mt-2 bg-ink-950 hover:bg-ink-800"
           disabled={busy}
-          onClick={use}
+          onClick={() => save(area)}
           data-testid="wiz-use-type-area"
         >
-          Use the flat type&apos;s saleable area ({area.toLocaleString("en-IN")} sq ft)
+          Use {fmt(area)} sq ft from flat type {typeName}
         </Button>
       </div>
     );
   return (
-    <p className={className} data-testid="wiz-price-no-area">
-      {area
-        ? `${flat.flat_number} has no saleable area — ask Accounts or the Owner to set it`
-        : "Saleable area missing — set it for this flat"}{" "}
-      ·{" "}
-      <Link to={`/flats/${flat.id}?edit=area`} className="underline" data-testid="wiz-area-link">
-        Set this flat&apos;s area
-      </Link>
-    </p>
+    <div className={className} data-testid="wiz-price-no-area">
+      <p>This flat and its flat type have no saleable area yet.</p>
+      <div className="mt-2 flex flex-wrap items-end gap-2">
+        <label className="text-xs text-txt-muted">
+          Saleable area (sq ft)
+          <Input
+            type="number"
+            min="0"
+            step="0.01"
+            className="mt-0.5 !h-9 w-36"
+            value={typed}
+            onChange={(e) => setTyped(e.target.value)}
+            data-testid="wiz-area-input"
+          />
+        </label>
+        <Button
+          size="compact"
+          className="bg-ink-950 hover:bg-ink-800"
+          why={!(Number(typed) > 0) ? "Type the saleable area first" : undefined}
+          disabled={busy || !(Number(typed) > 0)}
+          onClick={() => save(typed)}
+          data-testid="wiz-area-save"
+        >
+          Save area to {flat.flat_number}
+        </Button>
+      </div>
+    </div>
   );
 }
