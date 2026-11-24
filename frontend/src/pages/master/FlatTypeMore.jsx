@@ -127,7 +127,10 @@ function Rooms({ form, set, setForm }) {
 function Areas({ form, set, onHierarchy }) {
   const rows = useRowKeys(form.areas);
   const { options: all, items: areaTypes } = useMasterOptions("area-types");
-  const options = all.filter((o) => !areaTypes.find((t) => t.id === o.value)?.hidden);
+  const used = new Set(form.areas.map((a) => a.area_type_id)); // an older type's hidden area type still shows
+  const options = all.filter(
+    (o) => used.has(o.value) || !areaTypes.find((t) => t.id === o.value)?.hidden,
+  );
   const setArea = (i, k, v) =>
     set(
       "areas",

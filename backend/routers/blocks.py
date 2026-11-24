@@ -465,6 +465,10 @@ async def bulk_price(
     return {"flats_updated": len(ops)}
 
 
+def _n(k: int, word: str) -> str:
+    return f"{k} {word}{'' if k == 1 else 's'}"
+
+
 async def _fill_plan(block_id: str) -> tuple[list[dict], int, int]:
     """3T REQ-707…709: flats with no saleable area → (unbooked ones to fill from their type, booked/sold skipped,
     flats whose type has no area either)."""
@@ -496,8 +500,8 @@ async def fill_areas_preview(block_id: str, user: dict = Depends(require("master
         "will_fill": len(fill),
         "booked_skipped": booked,
         "type_without_area": none,
-        "message": f"{len(fill)} flats will get their area from their flat type · {booked} booked flats skipped · "
-        f"{none} flats have a type with no area",
+        "message": f"{_n(len(fill), 'flat')} will get their area from their flat type · {_n(booked, 'booked flat')} "
+        f"skipped · {_n(none, 'flat')} {'has' if none == 1 else 'have'} a type with no area",
         "flats": [{"flat_number": f["flat_number"], "area": f["area"]} for f in fill],
     }
 

@@ -667,7 +667,10 @@ class ApplyAllIn(StrictModel):
 async def apply_floor_template(block: dict, floor: int, tpl: dict, use_defaults: bool | None, user: dict) -> dict:
     positions = [
         FloorPosition(
-            position=p.get("position") or p.get("pos"), flat_type_id=p["flat_type_id"], facing=p.get("facing") or None
+            position=p.get("position") or p.get("pos"),
+            flat_type_id=p["flat_type_id"],
+            facing=p.get("facing") or None,
+            is_corner=bool(p.get("is_corner")),
         )
         for p in tpl["positions"]
     ]

@@ -88,7 +88,7 @@ export function CostLineEditor({ n, title, sub, line, area, ro, onChange, testId
           {l.gst_on && "%"}
         </label>
       )}
-      {!area && (
+      {!area && l.mode === "per_sqft" && (
         <span className="text-xs text-brick" data-testid={`${testId}-no-area`}>
           {NO_AREA}
         </span>

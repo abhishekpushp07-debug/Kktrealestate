@@ -985,3 +985,11 @@ See `/app/memory/prd_phase11c.md`. Tested: `/app/test_reports/iteration_13.json`
   Reports: carved-in boxes, corner-to-corner light ray (≤2 at once), three-colour running borders, measure-colour KPI
   cubes; royal PDF on every book page (luminous wash, carved frosted card, cubes/hexagons, RoyalTable, diamonds) and
   Excel (section bands, zebra, coloured totals). Owner review page: /review/royal/index.html. Not published.
+
+## Phase 3T — Simple flat types, saleable area everywhere, rate × area (2026-11-24, tag phase-3t)
+- Flat type form: Name, Code (from name), BHK, Saleable area (required), price as Rate per sq ft or Fixed amount with live lump sum; rooms/areas/facing/specs optional under "More details". Backend accepts a type with no rooms.
+- One area rule (type_area): Saleable area first, then the old SBU row — generated flats, booking "Use <area> sq ft from flat type", pricing defaults, catalogue, flat-type list.
+- Floor template: Add N × type, area per row, facing/corner under More (kept through tower generation), live "N flats · X sq ft total".
+- Tower "Fill missing saleable areas": preview → fills unbooked flats only, one audit entry.
+- Booking: area input saved to the flat when no area anywhere; exact half-up rate × area (frontend parity with price_model.line_amount, 50-pair test); "Add the saleable area to calculate" instead of ₹0.
+- Gates: S8 0 differences, tie-out 0, oldmodel 8/8, Q-96 identical, suite 0 new failures (single + replica set), CI clean, deployment pass.

@@ -398,7 +398,9 @@ export function CostEditor({ flat, chargeTypes, canEdit, onSaved, stacked = fals
             data-testid={`fc-sum-${l.toLowerCase().replace(" ", "-")}`}
           >
             <span>{l}</span>
-            <span className="font-mono">{inr(v)}</span>
+            <span className="font-mono">
+              {!area && l === "Flat" && !v ? "Add the saleable area to calculate" : inr(v)}
+            </span>
           </div>
         ))}
         <div

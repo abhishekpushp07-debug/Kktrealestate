@@ -1,0 +1,69 @@
+{
+  "summary": "Phase 3T was tested in the browser on the preview URL as admin@kkt.in (desktop 1920 and 1280, plus a 390 px phone check). Results: 7 of the 8 requested items PASS. 1 item FAILS with a CRITICAL bug: in the booking wizard, 'Use <area> sq ft from flat type' gives an error toast and saves nothing, because UseTypeArea sends PATCH /flats without a version. The Day-1 journey (JRN-341/354) was completed from empty using only 'tscheck' records. It found 1 high-friction point and 2 medium bugs in tower generation.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "Tower create from a floor template (routers/pricing.py about line 456, build_flat called with {'facing': p.facing})", "issue": "The template row's is_corner is lost. Template rows 1 and 4 were saved with corner=true and that persisted, but every generated flat has is_corner=False. Line 497 also hard-codes is_corner False when it writes back the floor_plans."},
+      {"endpoint": "Tower create from a floor template with 'Fill the rate from the flat type' ticked", "issue": "A flat type priced as a fixed amount ('tscheck 3BHK Corner', base_price ₹82,00,000) gives flats with no price (OLV-103/104/203/204/303/304 price_paise None). Types priced per sq ft do get rate × area. P.type_defaults / P.compute seem to ignore base_price."},
+      {"endpoint": "GET /api/flats list", "issue": "Returns saleable_sqft=1650 for OLV-204 while the database has null (it seems to fall back to the type). The booking wizard then shows '1,650 sq ft saleable' and 'This flat has no saleable area yet' on the same screen."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "components/booking/UseTypeArea.jsx save()", "issue": "CRITICAL. The PATCH /flats/{id} body is only {saleable_sqft} with no 'version', so the server rejects it with the toast 'PATCH /flats/<id> requires a version (optimistic concurrency)'. Nothing is saved and the user is stuck. Reproduced on A-103 (before Fill) and on OLV-204. The 'Save area to <flat>' path (wiz-area-save) uses the same save() and will fail the same way. Fix: send version (fetch GET /flats/{id} first, or make sure the wizard flat object carries version), as FlatRow.jsx does.", "selector": "[data-testid='wiz-use-type-area'], [data-testid='wiz-area-save']", "priority": "CRITICAL"},
+      {"component": "FlatTypeMore Areas (pages/master/FlatTypeMore.jsx line 130)", "issue": "On an older type (2BHK-A), the Carpet Area and Built-up Area rows show the empty 'Area type' placeholder. Those area types are hidden=true and are filtered out of the options, so the selected value cannot render. The data is kept (save left the areas identical), but the user sees blank rows. Keep the options whose value is already used.", "selector": "[data-testid='ft-area-0-type'], [data-testid='ft-area-1-type']", "priority": "MEDIUM"},
+      {"component": "FlatTypeForm", "issue": "After the 'Enter the saleable area (sq ft)' error, the error stays on screen after the user types the area, until the next submit.", "selector": "[data-testid='ft-form-error']", "priority": "LOW"},
+      {"component": "Flat cost summary (Masters > Flat cost) for a flat with no area", "issue": "The line correctly says 'Add the saleable area to calculate', but the right summary card still shows Flat ₹0 / Total ₹0. The Parking and Maintenance lines also repeat 'Add the saleable area to calculate' when no rate was typed.", "selector": "[data-testid='fc-summary']", "priority": "LOW"}
+    ],
+    "integration_issues": [
+      {"flow": "Day-1: tower generated with 'Fill the rate from the flat type' -> booking", "issue": "HIGH friction. Structure chips and the wizard grid show OLV-301 at ₹56,25,000 (price_paise is set), but the wizard unit line says 'price not set' and opens 'Set this flat's price' with Flat rate ₹0 and 'Old rate ₹4,500 per sq ft · Use it'. The user has to price the flat again. Generated flats get price_paise but no cost record, so cost.ready is false.", "affected_selectors": ["wiz-unit", "wiz-set-price", "fc-old-rate-use"]}
+    ],
+    "design_issues": [
+      {"screen": "Flat type cards", "issues": ["The rate has no grouping: '₹4500/sq ft' and '₹5200.25/sq ft' (other amounts use en-IN, e.g. ₹82,00,000)."]},
+      {"screen": "Flat cost header", "issues": ["The header shows 'saleable 1,235 sq ft' while the line shows '× 1234.56 sq ft'. The rounded header can confuse."]},
+      {"screen": "Structure tab Fill preview", "issues": ["The preview box is squeezed between History and 'Edit tower' in the tower header row. It is readable but cramped. The text '1 booked flats skipped' is not singular."]},
+      {"screen": "Floor template card", "issues": ["It says 'Used in 0 tower template(s)' although a tower was built from it (the count only covers tower templates)."]}
+    ]
+  },
+  "passed": [
+    "Flat Types > New: the main section has only Name, Code (auto 'TSCHECK-2BHK-EAST'), BHK, Saleable area *, Rate per sq ft / Fixed amount. 'More details (optional)' is collapsed.",
+    "1250 × 4500 shows live 'Lump sum ₹56,25,000 (rate × saleable area)'. Fixed 60,00,000 shows '≈ ₹4,800 per sq ft'. With no area, 'Enter the saleable area (sq ft)' is shown and nothing is saved. A type with 0 rooms saves ('Flat type created').",
+    "Card: '2 BHK · 1,250 sq ft · ₹4500/sq ft'. The T3T seed cards are correct (3BHK Corner shows ₹82,00,000).",
+    "Edit 2BHK-A: saleable area shows 1050 (old SBU value). Saving with no change keeps rooms and areas identical (only default_saleable_sqft 1050, version and updated_at changed). Toast: 'Existing flats keep their area and price. New flats will use 1,050 sq ft.' Flat C-103 is identical before and after.",
+    "Edit tscheck 2BHK East 1250 -> 1300: toast 'New flats will use 1,300 sq ft.' The existing OLV flats stay at 1250 with prices unchanged, and the booking snapshot stays at 1250.",
+    "REQ-700 mismatch, read-only on type '5': 'Saved price ₹5,55,55,555 differs from rate × area ₹3,08,58,025. Saving will use ₹3,08,58,025.'",
+    "Floor template: count 2 + type picker + 'Add 2 × tscheck 2BHK East' adds 2 rows. Each row shows its type and area. The summary reads '4 flats · 5,800 sq ft total'. Facing and Corner sit under More. Save works, and after reopening facing E/NW and corner are kept.",
+    "Fill missing saleable areas, Tower A: the preview message matches the spec exactly and lists A-101/A-103/A-201/A-202/A-204. 'Fill 5 flats' gives the toast '5 flats now have their saleable area'. A-102 (booked) stays None. The second press previews 0 and Fill is disabled.",
+    "Booking wizard: the unit line shows '<area> sq ft saleable'. A flat with no area shows 'This flat has no saleable area yet' + 'Use 1,050 sq ft from flat type 2BHK-A'. The button renders, but saving fails (see the critical bug).",
+    "Flat cost: 1234.56 × 4567.89 -> '₹4567.89/sq ft × 1234.56 sq ft = ₹56,39,334'. Saved price_paise 563933400, the same to the rupee. A rate on a flat with no area -> 'Add the saleable area to calculate', not ₹0, on the line. Inline SetFlatPrice on OLV-301/302: '₹4500/sq ft × 1250 sq ft = ₹56,25,000'.",
+    "Day-1 from empty: type -> floor template -> 4 stages -> project -> tower 'tscheck-3t-Olive' from the template, 12 flats all carrying the type area (no 'Not set') -> stage plan -> payment plan 10/30/30/30 -> customer -> booking BK-2627-3332 -> Casting complete (bill ₹14,62,500) -> payments P5/2627/00035 + KKT/INV/2627/00031 -> Payment dues and the Universal report show the booking with 'Ties to ledger ✓'.",
+    "390 px: the flat type form and the floor template form have no horizontal scroll, and the lump sum and areas are readable."
+  ],
+  "not_reached": [
+    "'No area on flat or type' path (wiz-area-input / wiz-area-save): every active flat type has an area, and the UI cannot create a type without one. The code shares the broken save() with wiz-use-type-area.",
+    "JRN-380 'lump sum ₹56,25,000 on the booking': my reused 3D2 script typed ₹1,00,00,000 in the inline Set price, so BK-2627-3332 is booked at ₹1 Cr. The ₹56,25,000 line itself was verified in SetFlatPrice.",
+    "JRN-384 'a new tower uses 1,300 sq ft' was not run. Only the toast and 'existing unchanged' were checked."
+  ],
+  "test_report_links": ["/app/tests/e2e_3t/h.py", "/app/tests/e2e_3t/s2_floor_stages.py", "/app/tests/e2e_3t/s0_project.py", "/app/tests/e2e_3t/s3_project_tower.py", "/app/tests/e2e_3t/s5_stage_plan.py", "/app/tests/e2e_3t/s6_payment_plan.py", "/app/tests/e2e_3t/s7_customer.py", "/app/tests/e2e_3t/s8_booking.py", "/app/tests/e2e_3t/s9_casting.py", "/app/tests/e2e_3t/s10_payment.py", "/app/tests/e2e_3t/s11_universal.py"],
+  "action_items": [
+    "CRITICAL: UseTypeArea.jsx: send version with PATCH /flats/{id} (both wiz-use-type-area and wiz-area-save), then retest JRN-381/382 on OLV-204 (no area in the database, type has 1650).",
+    "Tower generation from a floor template: carry is_corner from the template positions (pricing.py build_flat pos_meta, and line 497).",
+    "Tower generation with type defaults: apply the type's fixed base_price, not only the per-sq-ft rate.",
+    "Make template-generated prices count as 'ready' in the wizard, or stop showing a price on chips/grid while the wizard says 'price not set'.",
+    "FlatTypeMore Areas: keep hidden area types in the options when a row already uses them.",
+    "/api/flats list must not report a type-fallback saleable_sqft when the flat's own value is null (or the wizard must use one source).",
+    "Minor: the Flat cost summary shows ₹0 when there is no area; stale ft-form-error; en-IN grouping for the rate on flat type cards."
+  ],
+  "critical_code_review_comments": [
+    "UseTypeArea.save omits optimistic-concurrency 'version'. Every other flats PATCH (FlatRow.jsx) sends it.",
+    "pricing.py tower/floor generation passes {'facing': p.facing} only, so is_corner is dropped, and hard-codes is_corner False in the floor_plans write-back.",
+    "FlatTypeMore Areas filters hidden area types out of the Combobox options without keeping the selected ones."
+  ],
+  "updated_files": ["/app/tests/e2e_3t/* (copied from e2e_3d2 and adapted: prefix tscheck-3t, new block id, P5 split 16,25,000, test phone 9999900301; s2 now creates stages only). No app code was changed."],
+  "success_rate": {"backend": "not tested (frontend only)", "frontend": "about 85% (7 of 8 requested items pass; 1 critical failure)"},
+  "seed_data_creation": "Created (all named tscheck): flat types 'tscheck 2BHK East' (UI; later edited to 1300 sq ft) and 'tscheck 3BHK Corner' (API, fixed ₹82L); floor template 'tscheck Floor 4' (c44b07a8); stages tscheck-3t-Olive booking/Casting/Slab 1/Slab 2; project tscheck-3t-Project (666f945f, code T3TCPRJ); tower tscheck-3t-Olive (f47ab6ac, 12 flats OLV-101..304); stage plan; payment plan tscheck-3t-Olive – tscheck-3t-CLP; customer tscheck-3t-Cust (CUST-2627-7991, phone 9999900301); booking BK-2627-3332 on OLV-301 (₹1 Cr); Casting completed on that tower; payments P5/2627/00035 and KKT/INV/2627/00031. Through the API on my own flats: OLV-104 saleable 1234.56 (then priced ₹56,39,334), OLV-204 saleable set to null. Changes to non-tscheck data, as the request asked: 2BHK-A re-saved (version 1->2, default_saleable_sqft None->1050); Fill on SGH Tower A set areas on A-101/103/201/202/204. Wizard drafts may remain for A-103 and OLV-204. Nothing was deleted, and no booking, payment or customer outside tscheck was touched.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run the scripts from /app/tests/e2e_3t (python3 sX.py; login state /tmp/3t_state.json, project URL /tmp/3t_project_url, customer /tmp/3t_cust_url, booking /tmp/3t_booking_url). s1/s4/s12/s13/s14 are copies from 3D2 and were NOT adapted or run. To retest the UseTypeArea fix, use /bookings/new?flat=e69772d2-d02a-4abe-a761-066e595ab839 (OLV-204: no area in the database, type 1650). SGH Tower A is already filled, so the Fill preview there now shows 0. For JRN-380 use OLV-302 (unbooked, rate ₹4,500 'Old rate' -> 'Use it' -> ₹56,25,000).",
+  "rca of the issue": "Repro: login admin -> /bookings/new?flat=<unbooked flat with null saleable_sqft whose type has an area> -> click 'Use N sq ft from flat type X' -> error toast 'PATCH /flats/<id> requires a version (optimistic concurrency)'; the flat is unchanged. Root cause: UseTypeArea.jsx line 20 calls api.patch(`/flats/${flat.id}`, { saleable_sqft }) with no version, and the flats PATCH requires one. Mitigation: include version (GET /flats/{id} first or pass the flat's version) and refresh the wizard flat after saving."
+}

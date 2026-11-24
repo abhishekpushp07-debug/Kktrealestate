@@ -17,7 +17,8 @@ export function UseTypeArea({ flat, cost, onSaved, className }) {
   const save = async (v) => {
     setBusy(true);
     try {
-      await api.patch(`/flats/${flat.id}`, { saleable_sqft: Number(v) });
+      const { version } = (await api.get(`/flats/${flat.id}`)).data; // the flats PATCH needs the current version
+      await api.patch(`/flats/${flat.id}`, { saleable_sqft: Number(v), version });
       toast.success(`${flat.flat_number}: saleable area set to ${fmt(v)} sq ft`);
       onSaved?.();
     } catch (e) {

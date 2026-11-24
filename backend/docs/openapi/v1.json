@@ -7201,6 +7201,11 @@
       "title": "Flat Type Id",
       "type": "string"
      },
+     "is_corner": {
+      "default": false,
+      "title": "Is Corner",
+      "type": "boolean"
+     },
      "position": {
       "maximum": 50.0,
       "minimum": 1.0,

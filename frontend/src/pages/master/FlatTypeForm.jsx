@@ -53,7 +53,10 @@ export function FlatTypeForm({ item, open, onOpenChange, onSaved }) {
   const [busy, setBusy] = useState(false);
   const [formErr, setFormErr] = useState(null);
   const [hierarchyError, setHierarchyError] = useState(null);
-  const set = (k, v) => setForm((f) => ({ ...f, [k]: v }));
+  const set = (k, v) => {
+    setFormErr(null);
+    setForm((f) => ({ ...f, [k]: v }));
+  };
   const area = Number(form.default_saleable_sqft) || 0;
   const rateMode = form.price_mode === "rate";
   const lump = rateMode ? lumpSum(form.base_rate_per_sqft, area) : null;

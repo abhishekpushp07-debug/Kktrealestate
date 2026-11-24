@@ -31,12 +31,17 @@ const chargeDefault = (r) => {
   if (!v) return "No default";
   return `Default ${r.calc_method === "percent_of_agreement" ? `${r.default_value}%` : inrWhole(v)}`;
 };
+const enIN = (n) => new Intl.NumberFormat("en-IN").format(n);
 const summary = (kind, r) => {
-  if (kind === "flat-types")
-    return (
-      `${r.bhk} BHK · ${r.saleable_sqft ? `${new Intl.NumberFormat("en-IN").format(r.saleable_sqft)} sq ft` : "area not set"}` +
-      `${r.base_rate_per_sqft ? ` · ₹${r.base_rate_per_sqft}/sq ft` : r.base_price ? ` · ₹${new Intl.NumberFormat("en-IN").format(r.base_price)}` : ""}`
-    );
+  if (kind === "flat-types") {
+    const area = r.saleable_sqft ? `${enIN(r.saleable_sqft)} sq ft` : "area not set";
+    const price = r.base_rate_per_sqft
+      ? ` · ₹${enIN(r.base_rate_per_sqft)}/sq ft`
+      : r.base_price
+        ? ` · ₹${enIN(r.base_price)}`
+        : "";
+    return `${r.bhk} BHK · ${area}${price}`;
+  }
   if (kind === "floor-plan-templates")
     return `${r.flats_per_floor} flats / floor · ${r.positions?.filter((p) => p.is_corner).length || 0} corners`;
   if (kind === "payment-plans")

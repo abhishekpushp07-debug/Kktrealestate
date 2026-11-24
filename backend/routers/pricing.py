@@ -65,6 +65,7 @@ class FloorPosition(StrictModel):
     flat_type_id: str
     flat_number: str | None = Field(default=None, max_length=20)
     facing: Facing | None = None
+    is_corner: bool = False  # 3T: kept from the floor template row
 
 
 class FloorIn(StrictModel):
@@ -460,7 +461,7 @@ async def _save_floor(
                 p.position,
                 seq_base + p.position,
                 user,
-                {"facing": p.facing},
+                {"facing": p.facing, "is_corner": p.is_corner},
                 apply_defaults=apply_defaults,
             )
             doc["flat_number"] = number
@@ -494,7 +495,7 @@ async def _save_floor(
             "to_floor": floor,
             "floor_plan_template_id": None,
             "positions": [
-                {"position": p.position, "flat_type_id": p.flat_type_id, "facing": p.facing, "is_corner": False}
+                {"position": p.position, "flat_type_id": p.flat_type_id, "facing": p.facing, "is_corner": p.is_corner}
                 for p in positions
             ],
         }
@@ -601,7 +602,7 @@ async def copy_floor(
     src = (
         await db.flats.find(
             {"block_id": block_id, "floor": floor, "is_active": True},
-            {"_id": 0, "position": 1, "flat_type_id": 1, "facing": 1},
+            {"_id": 0, "position": 1, "flat_type_id": 1, "facing": 1, "is_corner": 1},
         )
         .sort("position", 1)
         .to_list(None)
@@ -609,7 +610,10 @@ async def copy_floor(
     if not src:
         raise ApiError(422, f"Floor {floor} has no flats to copy", "VALIDATION_ERROR")
     positions = [
-        FloorPosition(position=i + 1, flat_type_id=s["flat_type_id"], facing=s.get("facing")) for i, s in enumerate(src)
+        FloorPosition(
+            position=i + 1, flat_type_id=s["flat_type_id"], facing=s.get("facing"), is_corner=bool(s.get("is_corner"))
+        )
+        for i, s in enumerate(src)
     ]
     results = []
     for target in body.to_floors:
