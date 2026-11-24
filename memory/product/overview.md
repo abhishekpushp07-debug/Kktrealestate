@@ -96,6 +96,7 @@ One connected chain for an Indian builder — Masters → Project → Tower → 
 | F-79 | **Booking and payment screens show the right numbers**: P5/Account split, names, area, customer preselected, official document numbers, the stage's own %, a dues preview that never hangs | Sales, Accounts | 3D |
 | F-80 | **Day-1 from zero proven in the browser** with 0 blocker/high friction (JRN-341/354) | Owner | 3D |
 | F-81 | **Account overflow before agreement**: once P5 is fully billed, the rest of each stage bills to Account even without the agreement, marked "Agreement pending — complete it immediately" on staff screens, the demand letter and the portal; "held until agreement" is retired | Owner, Accounts | 3O |
+| F-82 | **Speed: ultra fast and light, measured on the live site** (Speed monitor, no cold-start waits, one call per screen, small payloads, reports fast path, light frontend, workers, indexes, event-driven read models, canonical dates, layered cache incl. Redis, slim logs), all proven output-identical by the truth harness | All | 5S |
 
 ## Phases
 1. **Phase 1 — Clean foundation** (readable code, one UI kit, numbers right, test data gone, logical demo by journeys, stable tests) → F-1 … F-8, F-44. Docs: [phase1/requirement.md](phase1/requirement.md), [phase1/journeys.md](phase1/journeys.md)
@@ -131,6 +132,10 @@ Owner 2026-11-23 (afternoon), after the first publish attempt failed on missing 
   - An unpriced flat is priced inside the booking form.
   - Remove the duplicate GOPAL.
 - Owner: "Be sensitive to what you have already built. Do not break things while making new ones."
+5S. **Phase 5S: Speed** (2026-11-24) → F-82. Docs: [phase5s/requirement.md](phase5s/requirement.md), [phase5s/journeys.md](phase5s/journeys.md), [speed_strategy.md](speed_strategy.md).
+- Runs before 3O resumes (owner: "Let us complete this first").
+- Permanent owner RULE: every pocket gets a written plan and a before measurement first, then an after measurement and proof of equal output. Never break what is built.
+- The app went LIVE at https://billpe.com on 2026-11-24 (clean start).
 3O. **Phase 3O: Account overflow before agreement** (2026-11-24) → F-81. Docs: [phase3o/requirement.md](phase3o/requirement.md), [phase3o/journeys.md](phase3o/journeys.md). This changes the 3A rule; the owner confirmed the worked table "exactly this". Build before the publish.
 3D. **Phase 3D: Day-1 flow from zero** (2026-11-23, night) → F-76 … F-80. Docs: [phase3d/requirement.md](phase3d/requirement.md), [phase3d/journeys.md](phase3d/journeys.md).
 - Trigger: the owner asked "why couldn't you test like a person in the proper flow". The from-empty browser test JRN-341 found 17 friction points.
