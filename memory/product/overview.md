@@ -95,6 +95,7 @@ One connected chain for an Indian builder — Masters → Project → Tower → 
 | F-78 | **A new tower starts clean and is made in one go**: no company stages pre-filled; floor template in the New tower form; a correct "What's left" checklist with links | Owner, Project Admin | 3D |
 | F-79 | **Booking and payment screens show the right numbers**: P5/Account split, names, area, customer preselected, official document numbers, the stage's own %, a dues preview that never hangs | Sales, Accounts | 3D |
 | F-80 | **Day-1 from zero proven in the browser** with 0 blocker/high friction (JRN-341/354) | Owner | 3D |
+| F-81 | **Account overflow before agreement**: once P5 is fully billed, the rest of each stage bills to Account even without the agreement, marked "Agreement pending — complete it immediately" on staff screens, the demand letter and the portal; "held until agreement" is retired | Owner, Accounts | 3O |
 
 ## Phases
 1. **Phase 1 — Clean foundation** (readable code, one UI kit, numbers right, test data gone, logical demo by journeys, stable tests) → F-1 … F-8, F-44. Docs: [phase1/requirement.md](phase1/requirement.md), [phase1/journeys.md](phase1/journeys.md)
@@ -130,6 +131,7 @@ Owner 2026-11-23 (afternoon), after the first publish attempt failed on missing 
   - An unpriced flat is priced inside the booking form.
   - Remove the duplicate GOPAL.
 - Owner: "Be sensitive to what you have already built. Do not break things while making new ones."
+3O. **Phase 3O: Account overflow before agreement** (2026-11-24) → F-81. Docs: [phase3o/requirement.md](phase3o/requirement.md), [phase3o/journeys.md](phase3o/journeys.md). This changes the 3A rule; the owner confirmed the worked table "exactly this". Build before the publish.
 3D. **Phase 3D: Day-1 flow from zero** (2026-11-23, night) → F-76 … F-80. Docs: [phase3d/requirement.md](phase3d/requirement.md), [phase3d/journeys.md](phase3d/journeys.md).
 - Trigger: the owner asked "why couldn't you test like a person in the proper flow". The from-empty browser test JRN-341 found 17 friction points.
 - Runs before 3R resumes and before the publish.
