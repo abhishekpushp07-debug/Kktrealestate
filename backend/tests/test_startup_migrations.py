@@ -41,6 +41,8 @@ STRIP = {
     "notifications": ["withdrawn"],
 }
 DROP = [
+    "publish_hold",
+    "publish_note",
     "migrations",
     "payment_plans",
     "payment_plan_assignments",

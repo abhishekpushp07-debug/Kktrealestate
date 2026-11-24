@@ -97,6 +97,7 @@ from seed_phase3 import seed_marketing_user, seed_phase3
 from seed_phase5 import seed_phase5
 from services import inventory as inv
 from services import job_runs as _jr
+from services import publish_hold
 from services.alerts import evaluate_and_notify
 from services.audit_archive import archive_old_rows
 from services.audit_archive import ensure_indexes as ensure_audit_archive_indexes
@@ -504,6 +505,12 @@ async def lifespan(app: FastAPI):
         logging.getLogger(__name__).debug("handled error", exc_info=True)
         STARTUP["db"] = "unreachable"
         logger.error("[startup] MongoDB unreachable at boot (%s); serving health only until it recovers", e)
+    if STARTUP["db"] == "ok" and await publish_hold.check():
+        STARTUP.update(phase="publish_hold", done=True, essential_done=True)
+        logger.warning("[startup] publish hold on the preview: nothing runs, nothing is written, logins refused")
+        yield
+        client.close()
+        return
     if STARTUP["db"] == "ok":
         try:
             await asyncio.wait_for(ensure_indexes(), timeout=float(os.environ.get("INDEX_BUDGET_S", "30")))
@@ -1076,6 +1083,7 @@ app.add_middleware(ObservabilityMiddleware)
 app.add_middleware(
     __import__("services.loadshed", fromlist=["LoadShedMiddleware"]).LoadShedMiddleware
 )  # Phase K.7: outermost — sheds before any work
+app.add_middleware(publish_hold.PublishHoldMiddleware)  # outermost of all: a paused preview does no work at all
 
 
 async def _trim_loop():

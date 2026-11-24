@@ -26,7 +26,7 @@ async def _clone():
     await cl.drop_database(DST)
     src, dst = cl[SRC], cl[DST]
     for name in await src.list_collection_names():
-        if name.startswith("system.") or name in ("locks",):
+        if name.startswith("system.") or name in ("locks", "publish_hold", "publish_note"):
             continue
         batch = []  # bounded memory (audit_logs > 500 MB)
         async for d in src[name].find({}).batch_size(1000):

@@ -131,6 +131,8 @@ def _snapshot_preview_into_test_db():
     _SNAP_LOCK.append(snap_lock)
     cli.drop_database(TEST_DB)
     for name in src.list_collection_names():
+        if name in ("publish_hold", "publish_note"):  # a paused preview's hold must not pause the test backend
+            continue
         batch = []  # streamed in bounded batches: audit_logs alone is > 500 MB (a whole-collection list OOM-killed the pod)
         for doc in src[name].find({}).batch_size(1000):
             batch.append(doc)
