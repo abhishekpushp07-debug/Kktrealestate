@@ -475,7 +475,16 @@ async def _fill_plan(block_id: str) -> tuple[list[dict], int, int]:
     flats whose type has no area either)."""
     flats = await db.flats.find(
         {"block_id": block_id, "is_active": True, "saleable_sqft": None, "super_builtup_sqft": None},
-        {"_id": 0, "id": 1, "flat_number": 1, "status": 1, "booking_id": 1, "flat_type_id": 1, "price_paise": 1},
+        {
+            "_id": 0,
+            "id": 1,
+            "flat_number": 1,
+            "status": 1,
+            "booking_id": 1,
+            "flat_type_id": 1,
+            "price_paise": 1,
+            "pricing_status": 1,
+        },
     ).to_list(None)
     ids = list({f.get("flat_type_id") for f in flats})
     fts = {t["id"]: t for t in await db.flat_types.find({"id": {"$in": ids}}, {"_id": 0}).to_list(None)}
@@ -491,6 +500,12 @@ async def _fill_plan(block_id: str) -> tuple[list[dict], int, int]:
             continue
         fill.append({**f, "area": area})
     return fill, booked, no_type_area
+
+
+def fill_status(f: dict) -> str | None:
+    """3T: only 'pending' (missing area) may move, and only to 'ready' when a price already exists; 'review' and the rest
+    stay as they are. Price, cost and cost summary are never written by the fill."""
+    return "ready" if f.get("pricing_status") in (None, "pending") and f.get("price_paise") else f.get("pricing_status")
 
 
 @router.get("/{block_id}/fill-areas")
@@ -519,12 +534,12 @@ async def fill_areas(block_id: str, request: Request, user: dict = Depends(requi
             "saleable_sqft": None,
             "booking_id": {"$in": [None, ""]},
             "status": {"$nin": ["Booked", "Sold"]},
+            "pricing_status": f.get("pricing_status"),
         }
-        st = "ready" if f.get("price_paise") else "pending"
         r = await db.flats.update_one(
             q,
             {
-                "$set": {"saleable_sqft": f["area"], "pricing_status": st, "updated_at": now_iso()},
+                "$set": {"saleable_sqft": f["area"], "pricing_status": fill_status(f), "updated_at": now_iso()},
                 "$inc": {"version": 1},
             },
         )

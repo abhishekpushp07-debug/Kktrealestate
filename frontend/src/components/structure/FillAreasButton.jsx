@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { toast } from "sonner";
 import api, { errMsg } from "@/lib/api";
-import { num } from "@/lib/format";
+import { num2 } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 
 /** 3T REQ-707…708: preview first, then fill only unbooked flats that have no saleable area (one audit entry). */
@@ -55,7 +55,7 @@ export function FillAreasButton({ blockId, onDone }) {
         <p className="mt-1 text-xs text-txt-muted" data-testid="fill-areas-list">
           {plan.flats
             .slice(0, 12)
-            .map((f) => `${f.flat_number}: ${num(f.area)} sq ft`)
+            .map((f) => `${f.flat_number}: ${num2(f.area)} sq ft`)
             .join(" · ")}
           {plan.flats.length > 12 ? ` · +${plan.flats.length - 12} more` : ""}
         </p>

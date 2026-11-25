@@ -31,7 +31,7 @@ const chargeDefault = (r) => {
   if (!v) return "No default";
   return `Default ${r.calc_method === "percent_of_agreement" ? `${r.default_value}%` : inrWhole(v)}`;
 };
-const enIN = (n) => new Intl.NumberFormat("en-IN").format(n);
+const enIN = (n) => new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(n);
 const summary = (kind, r) => {
   if (kind === "flat-types") {
     const area = r.saleable_sqft ? `${enIN(r.saleable_sqft)} sq ft` : "area not set";

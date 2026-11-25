@@ -18,7 +18,7 @@ import { Select as Combobox, Select } from "@/components/v2/Select";
 import { Card, Num, Stepper } from "@/components/v2";
 import { Avatar, usePeople } from "@/components/v2/CustomerBits";
 import { WhyDisabled } from "@/components/common/WhyDisabled";
-import { inr, num, fmtRelative } from "@/lib/format";
+import { inr, num2, fmtRelative } from "@/lib/format";
 import { useUnsavedGuard } from "@/hooks/useUnsavedGuard";
 import { cn } from "@/lib/utils";
 import { useRowKeys } from "@/hooks/useRowKeys";
@@ -286,7 +286,7 @@ export default function BookingWizard() {
   const typeName = flatCost?.flat_type_name || flat?.flat_type_code;
   const areaTxt = (f) => {
     const a = f?.saleable_sqft || flatCost?.saleable_sqft;
-    return a ? `${num(a)} sq ft saleable` : "area not set";
+    return a ? `${num2(a)} sq ft saleable` : "area not set";
   };
   const price3jOk =
     !!priceRes.res && !priceRes.err && !(disc3j > 0 && discReason.trim().length < 2);

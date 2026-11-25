@@ -9,7 +9,10 @@ export const inrShort = (n) => {
   return inr(n);
 };
 
-export const sqft = (n) => (n == null ? "—" : `${fmt.format(n)} sq.ft.`);
+const fmt2 = new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 });
+/** 3T: an area or a rate exactly as stored (up to 2 decimals) — 1,234.56, never 1,235. */
+export const num2 = (n) => (n == null ? "—" : fmt2.format(n));
+export const sqft = (n) => (n == null ? "—" : `${fmt2.format(n)} sq.ft.`);
 
 export const num = (n) => (n == null ? "—" : fmt.format(n));
 

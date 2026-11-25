@@ -3,14 +3,14 @@ import { useSearchParams } from "react-router-dom";
 import { Lock, Plus, X } from "lucide-react";
 import { toast } from "sonner";
 import api, { errMsg } from "@/lib/api";
-import { inr, num } from "@/lib/format";
+import { inr, num2 } from "@/lib/format";
 import { useAuth } from "@/context/AuthContext";
 import { useFetch } from "@/hooks/useList";
 import { Card } from "@/components/v2";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
-import { CostLineEditor, lineTotal } from "@/pages/masters/CostLine";
+import { CostLineEditor, lineTotal, roundedNote } from "@/pages/masters/CostLine";
 import { ApplyMany } from "@/pages/masters/ApplyMany";
 
 const EMPTY = {
@@ -110,7 +110,7 @@ function ParkingTab({ data, reload, canEdit }) {
               <td className="py-2 font-semibold">
                 {f.block_name} · {f.flat_number}
               </td>
-              <td>{f.saleable_sqft ? `${num(f.saleable_sqft)} sq ft` : "—"}</td>
+              <td>{f.saleable_sqft ? `${num2(f.saleable_sqft)} sq ft` : "—"}</td>
               <td className="flex flex-wrap gap-1 py-2">
                 {f.parking_slots.length ? (
                   f.parking_slots.map((s) => (
@@ -206,9 +206,10 @@ export function CostEditor({ flat, chargeTypes, canEdit, onSaved, stacked = fals
     [flat],
   );
   const area = flat?.saleable_sqft || 0;
+  const rounding = flat?.rounding;
   const ro = !canEdit || flat?.locked;
   const t = {
-    flat: lineTotal(c.flat, area),
+    flat: lineTotal(c.flat, area, rounding),
     parking: lineTotal(c.parking, area),
     maintenance: lineTotal(c.maintenance, area),
     others: (c.others || []).reduce((s, o) => s + lineTotal(o, area), 0),
@@ -263,7 +264,7 @@ export function CostEditor({ flat, chargeTypes, canEdit, onSaved, stacked = fals
           {flat.block_name} · floor {flat.floor} ·{" "}
           <b className="text-ink-950">{flat.flat_number}</b> ·{" "}
           {flat.flat_type_name || flat.flat_type_code || "—"} · saleable{" "}
-          <b className="text-ink-950">{area ? `${num(area)} sq ft` : "not set"}</b>
+          <b className="text-ink-950">{area ? `${num2(area)} sq ft` : "not set"}</b>
         </p>
         {flat.locked && (
           <p className="notice text-sm" data-testid="fc-locked">
@@ -272,7 +273,7 @@ export function CostEditor({ flat, chargeTypes, canEdit, onSaved, stacked = fals
         )}
         {!ro && flat.old_rate && (
           <p className="notice flex flex-wrap items-center gap-2 text-sm" data-testid="fc-old-rate">
-            Old rate <b className="text-ink-950">₹{num(flat.old_rate)} per sq ft</b>
+            Old rate <b className="text-ink-950">₹{num2(flat.old_rate)} per sq ft</b>
             <button
               type="button"
               className="btn-secondary btn-sm"
@@ -294,6 +295,7 @@ export function CostEditor({ flat, chargeTypes, canEdit, onSaved, stacked = fals
           ro={ro}
           onChange={set("flat")}
           testId="fc-flat"
+          rounding={rounding}
         />
         <CostLineEditor
           n="2"
@@ -410,6 +412,11 @@ export function CostEditor({ flat, chargeTypes, canEdit, onSaved, stacked = fals
           <span>Total</span>
           <span className="font-mono">{inr(t.flat + t.parking + t.maintenance + t.others)}</span>
         </div>
+        {roundedNote(lineTotal(c.flat, area), t.flat, rounding) && (
+          <p className="mt-1 text-xs text-txt-muted" data-testid="fc-sum-rounded">
+            Flat: {roundedNote(lineTotal(c.flat, area), t.flat, rounding)}
+          </p>
+        )}
         <p
           className={cn("mt-3 text-sm", flat.ready ? "text-moss" : "text-brick")}
           data-testid="fc-ready"

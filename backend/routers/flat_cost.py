@@ -122,6 +122,7 @@ def _view(flat: dict, setup: dict) -> dict:
         "status": flat.get("status"),
         "cost": cost,
         "totals": totals,
+        "rounding": setup.get("rounding") or "none",  # 3T: the screen applies the same round_rule as the save
         "ready": bool(totals and totals["flat"] > 0 and area),
         "old_rate": _old_rate(flat, area) if not (totals and totals["flat"] > 0) else None,
         "locked": _locked(flat),

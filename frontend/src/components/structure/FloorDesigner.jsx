@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Copy, Lock, Plus, Trash2, X } from "lucide-react";
 import api, { errMsg } from "@/lib/api";
-import { inrShort, num } from "@/lib/format";
+import { inrShort, num2 } from "@/lib/format";
 import { useMasterOptions } from "@/hooks/useList";
 import { Combobox } from "@/components/common/Combobox";
 import { BulkEditBar } from "./BulkEditBar";
@@ -282,7 +282,7 @@ export function FloorDesigner({ blockId, can, onChanged }) {
                     {x.id && (
                       <p className="mt-1 text-[11px] text-txt-muted">
                         {x.saleable_sqft ? (
-                          `${num(x.saleable_sqft)} sq ft`
+                          `${num2(x.saleable_sqft)} sq ft`
                         ) : (
                           <span className="text-brick">no area</span>
                         )}{" "}

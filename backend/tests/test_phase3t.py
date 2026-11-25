@@ -89,6 +89,44 @@ def test_fill_missing_areas_skips_booked(base_url, admin_headers):
             DB.flats.update_one({"id": fid}, {"$set": {"saleable_sqft": s, "super_builtup_sqft": b}})
 
 
+def test_fill_keeps_non_default_status_and_never_prices(base_url, admin_headers):
+    """'review' stays 'review'; 'pending' with no price stays 'pending'; 'pending' with a price → 'ready'.
+    price_paise / cost / cost_summary_paise are byte-identical after the fill."""
+    API = f"{base_url}/api"
+    booked = DB.flats.find_one({"is_active": True, "booking_id": {"$nin": [None, ""]}, "flat_type_id": {"$ne": None}})
+    bid = booked["block_id"]
+    free = list(
+        DB.flats.find(
+            {"block_id": bid, "is_active": True, "booking_id": {"$in": [None, ""]}, "status": "Available"}, {"_id": 0}
+        ).limit(3)
+    )
+    assert len(free) == 3
+    keys = ("saleable_sqft", "super_builtup_sqft", "pricing_status", "price_paise", "cost", "cost_summary_paise")
+    keep = {f["id"]: {k: f.get(k) for k in keys} for f in free}
+    review, unpriced, priced = free
+    try:
+        DB.flats.update_many({"id": {"$in": list(keep)}}, {"$set": {"saleable_sqft": None, "super_builtup_sqft": None}})
+        DB.flats.update_one({"id": review["id"]}, {"$set": {"pricing_status": "review", "price_paise": 500000000}})
+        DB.flats.update_one(
+            {"id": unpriced["id"]},
+            {"$set": {"pricing_status": "pending", "price_paise": None, "cost": None, "cost_summary_paise": None}},
+        )
+        DB.flats.update_one({"id": priced["id"]}, {"$set": {"pricing_status": "pending", "price_paise": 400000000}})
+        money = {i: {k: DB.flats.find_one({"id": i}).get(k) for k in keys[3:]} for i in keep}
+        r = requests.post(f"{API}/blocks/{bid}/fill-areas", headers=admin_headers)
+        assert r.status_code == 200, r.text
+        after = {i: DB.flats.find_one({"id": i}) for i in keep}
+        assert all(after[i]["saleable_sqft"] for i in keep)
+        assert after[review["id"]]["pricing_status"] == "review"
+        assert after[unpriced["id"]]["pricing_status"] == "pending"  # no price, no cost → never ready
+        assert after[priced["id"]]["pricing_status"] == "ready"
+        for i in keep:
+            assert {k: after[i].get(k) for k in keys[3:]} == money[i]
+    finally:
+        for fid, v in keep.items():
+            DB.flats.update_one({"id": fid}, {"$set": v})
+
+
 def test_apply_type_defaults_creates_cost_record_and_skips_booked(base_url, admin_headers):
     API = f"{base_url}/api"
     ft = DB.flat_types.find_one({"is_active": True, "base_rate_per_sqft": {"$gt": 0}}, {"_id": 0, "id": 1})

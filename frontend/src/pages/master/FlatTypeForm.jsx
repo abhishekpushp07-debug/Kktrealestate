@@ -4,7 +4,7 @@ import { AmountInput } from "@/components/common/AmountInput";
 import { AlertTriangle } from "lucide-react";
 import { toast } from "sonner";
 import api, { errMsg } from "@/lib/api";
-import { inr, num } from "@/lib/format";
+import { inr, num2 } from "@/lib/format";
 import { lumpSum } from "@/lib/money";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Field } from "@/components/v2";
@@ -110,7 +110,7 @@ export function FlatTypeForm({ item, open, onOpenChange, onSaved }) {
         : await api.post("/master/flat-types", payload);
       toast.success(
         item
-          ? `Existing flats keep their area and price. New flats will use ${num(area)} sq ft.`
+          ? `Existing flats keep their area and price. New flats will use ${num2(area)} sq ft.`
           : "Flat type created",
       );
       onSaved();

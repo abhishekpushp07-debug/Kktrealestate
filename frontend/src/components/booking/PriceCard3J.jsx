@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Lock } from "lucide-react";
 import api, { errMsg } from "@/lib/api";
-import { inr, num } from "@/lib/format";
+import { inr, num2 } from "@/lib/format";
 import { AmountInput } from "@/components/common/AmountInput";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { lineTotal, roundedNote } from "@/pages/masters/CostLine";
 
 /** Phase 3J v2 — the booking price card. Every figure comes from the server (`POST /flat-cost/{id}/price`); locked
  * lines are the flat's saved cost; only the discount, the P5 mode / Account split and the GST settings are editable. */
@@ -164,20 +165,27 @@ export function PriceCard3J({ flatId, cost, px, setPx, discReason, setDiscReason
   return (
     <div className="space-y-4" data-testid="price-card">
       <p className="text-sm text-txt-secondary" data-testid="price-area">
-        Saleable area <b className="text-ink-950">{num(area)} sq ft</b>
+        Saleable area <b className="text-ink-950">{num2(area)} sq ft</b>
       </p>
       <div className="rounded-xl border border-line p-4">
         <Row
           label="Flat value"
           sub={
             cost?.cost?.flat?.mode === "per_sqft"
-              ? `₹${num(cost.cost.flat.rate)} × ${num(area)} sq ft`
+              ? `₹${num2(cost.cost.flat.rate)} × ${num2(area)} sq ft`
               : "fixed"
           }
           value={t.flat}
           locked
           testId="price-flat-value"
         />
+        {cost?.cost?.flat?.mode === "per_sqft" &&
+          area > 0 &&
+          roundedNote(lineTotal(cost.cost.flat, area), t.flat, cost.rounding) && (
+            <p className="text-xs text-txt-muted" data-testid="price-flat-rounded">
+              {roundedNote(lineTotal(cost.cost.flat, area), t.flat, cost.rounding)}
+            </p>
+          )}
         <div
           className="flex flex-wrap items-center justify-between gap-2 py-1.5"
           data-testid="price-discount"

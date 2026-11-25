@@ -12,7 +12,7 @@ import { TemplateList } from "./TemplateList";
 import { useRowKeys } from "@/hooks/useRowKeys";
 
 const FACINGS = ["", "N", "S", "E", "W", "NE", "NW", "SE", "SW"];
-const sq = (n) => new Intl.NumberFormat("en-IN").format(n);
+const sq = (n) => new Intl.NumberFormat("en-IN", { maximumFractionDigits: 2 }).format(n);
 
 /** One flat on the floor: its type + area; facing and corner sit under "More". */
 function FlatRowLine({ i, r, ft, onSet, onRemove, canRemove }) {

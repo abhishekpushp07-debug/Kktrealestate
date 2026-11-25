@@ -2,7 +2,7 @@ import { useEffect, useMemo } from "react";
 import { NativeSelect } from "@/components/common/EliteInputs";
 import { Plus, Trash2, AlertTriangle, ChevronDown } from "lucide-react";
 import { useMasterOptions } from "@/hooks/useList";
-import { num } from "@/lib/format";
+import { num2 } from "@/lib/format";
 import { Combobox } from "@/components/common/Combobox";
 import { Field } from "@/components/v2";
 import { cn } from "@/lib/utils";
@@ -45,7 +45,7 @@ function Rooms({ form, set, setForm }) {
         Rooms · {form.rooms.length}
         {total > 0 && (
           <span className="ml-2 normal-case text-txt-muted" data-testid="ft-rooms-total">
-            total {num(total)} sq ft
+            total {num2(total)} sq ft
           </span>
         )}
       </p>

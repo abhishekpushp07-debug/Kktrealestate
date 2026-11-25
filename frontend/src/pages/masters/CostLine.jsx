@@ -1,22 +1,43 @@
-import { inr } from "@/lib/format";
-import { mulRound } from "@/lib/money";
+import { inr, num2 } from "@/lib/format";
+import { mulRound, roundRule, ROUND_LABEL } from "@/lib/money";
 import { AmountInput } from "@/components/common/AmountInput";
 import { Input } from "@/components/ui/input";
 
-/** Same rule as the server's price_model.line_amount: per sq ft → rate × area to the rupee (half-up). */
-export const lineTotal = (l, area) => {
+/** Same rule as the server's price_model.line_amount (+ round_rule for the flat line when `rounding` is passed). */
+export const lineTotal = (l, area, rounding) => {
   if (!l) return 0;
   if (l.mode === "per_sqft")
-    return area && l.rate !== "" && l.rate != null ? mulRound(l.rate, area) : 0;
+    return area && l.rate !== "" && l.rate != null
+      ? roundRule(mulRound(l.rate, area), rounding)
+      : 0;
   return Math.round(Number(l.amount) || 0);
 };
+
+/** 3T: "Rounded to nearest ₹100 (project setting) from ₹56,39,334" when the project rounding changed the amount. */
+export const roundedNote = (raw, saved, rounding) =>
+  raw != null && saved !== raw && ROUND_LABEL[rounding]
+    ? `Rounded to ${ROUND_LABEL[rounding]} (project setting) from ${inr(raw)}`
+    : null;
 
 const NO_AREA = "Add the saleable area to calculate";
 
 /** One cost line: Per sq ft ⇄ Fixed amount. Typing the rate fills the total; typing the total fills the rate (2 decimals). */
-export function CostLineEditor({ n, title, sub, line, area, ro, onChange, testId, compact, gst }) {
+export function CostLineEditor({
+  n,
+  title,
+  sub,
+  line,
+  area,
+  ro,
+  onChange,
+  testId,
+  compact,
+  gst,
+  rounding,
+}) {
   const l = line || { mode: "fixed" };
-  const total = lineTotal(l, area);
+  const total = lineTotal(l, area, rounding);
+  const note = roundedNote(lineTotal(l, area), total, rounding);
   const waiting = l.mode === "per_sqft" && !area && l.rate !== "" && l.rate != null; // 3T REQ-716: never ₹0
   const typeTotal = (v) => onChange({ ...l, mode: "fixed", amount: v });
   const typeRate = (v) => onChange({ ...l, mode: "per_sqft", rate: v });
@@ -50,7 +71,7 @@ export function CostLineEditor({ n, title, sub, line, area, ro, onChange, testId
       <span className="text-xs text-txt-muted" data-testid={`${testId}-mode`}>
         {l.mode === "per_sqft"
           ? area && total
-            ? `₹${l.rate}/sq ft × ${area} sq ft = ${inr(total)}`
+            ? `₹${num2(l.rate)}/sq ft × ${num2(area)} sq ft = ${inr(total)}`
             : "stored per sq ft"
           : "stored as a fixed amount"}
       </span>
@@ -87,6 +108,11 @@ export function CostLineEditor({ n, title, sub, line, area, ro, onChange, testId
           )}
           {l.gst_on && "%"}
         </label>
+      )}
+      {note && (
+        <span className="w-full text-xs text-txt-muted" data-testid={`${testId}-rounded`}>
+          {note}
+        </span>
       )}
       {!area && l.mode === "per_sqft" && (
         <span className="text-xs text-brick" data-testid={`${testId}-no-area`}>

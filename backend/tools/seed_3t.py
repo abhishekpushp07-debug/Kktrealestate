@@ -1,7 +1,7 @@
 """3T tester seed (preview only, reversible). Creates three simple flat types and, in one demo tower, clears the
 saleable area of 5 unbooked flats + 1 booked flat so "Fill missing saleable areas" and the booking's
 "Use <area> sq ft from flat type" can be tried. `--undo` puts every area back and deletes the T3T types if unused.
-Usage: python tools/seed_3t.py [BASE] [--undo]"""
+Usage: python tools/seed_3t.py [BASE] [--undo | --reblank]"""
 
 import json
 import os
@@ -61,19 +61,38 @@ def seed():
     print(json.dumps(out, indent=1))
 
 
-def undo():
+def _filled_by_tower_fill(st: dict) -> dict:
+    """Area each seeded flat got from "Fill missing saleable areas" (the block.fill_saleable_areas audit entries)."""
+    out = {}
+    for a in db.audit_logs.find({"action": "block.fill_saleable_areas", "entity_id": st["tower"]["id"]}, {"_id": 0}):
+        for f in (a.get("after") or {}).get("filled") or []:
+            out[f["flat_id"]] = (f["saleable_sqft"], a["id"])
+    return out
+
+
+def undo(reblank: bool = False):
+    """Puts each seeded flat back (--undo: its real area; --reblank: empty again, so the tester can Confirm again).
+    A flat is touched only if its area is still empty or still the one the tower fill wrote — any other edit is kept.
+    The fill's audit entry stays (the audit trail is append-only); its id is printed as the one reversed."""
     with open(STATE) as fh:
         st = json.load(fh)
+    filled, reversed_audits, kept = _filled_by_tower_fill(st), set(), []
     for fid, v in st["flats"].items():
-        if v["booked"] or db.flats.find_one({"id": fid, "saleable_sqft": None}):
-            db.flats.update_one(
-                {"id": fid},
-                {"$set": {"saleable_sqft": v["saleable_sqft"], "super_builtup_sqft": v["super_builtup_sqft"]}},
-            )
-    for t in st["types"]:
-        if not db.flats.count_documents({"flat_type_id": t["id"]}):
-            db.flat_types.delete_one({"id": t["id"]})
-    print("undone", len(st["flats"]), "flats,", len(st["types"]), "types checked")
+        cur = db.flats.find_one({"id": fid}, {"_id": 0, "saleable_sqft": 1})
+        by_fill = filled.get(fid)
+        if cur["saleable_sqft"] in (None, v["saleable_sqft"]) or (by_fill and cur["saleable_sqft"] == by_fill[0]):
+            area = (None, None) if reblank else (v["saleable_sqft"], v["super_builtup_sqft"])
+            db.flats.update_one({"id": fid}, {"$set": {"saleable_sqft": area[0], "super_builtup_sqft": area[1]}})
+            if by_fill:
+                reversed_audits.add(by_fill[1])
+        else:
+            kept.append(v["flat_number"])
+    if not reblank:
+        for t in st["types"]:
+            if not db.flats.count_documents({"flat_type_id": t["id"]}):
+                db.flat_types.delete_one({"id": t["id"]})
+    print("reblanked" if reblank else "undone", len(st["flats"]) - len(kept), "flats; kept (edited by hand):", kept)
+    print("fill audit entries reversed (kept in the trail):", sorted(reversed_audits))
 
 
-undo() if UNDO else seed()
+undo(reblank="--reblank" in sys.argv) if UNDO or "--reblank" in sys.argv else seed()

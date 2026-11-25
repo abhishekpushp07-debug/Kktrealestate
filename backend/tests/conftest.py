@@ -80,6 +80,24 @@ def _refuse_snapshot_mid_rebuild(src):
         raise RuntimeError(
             "a reseed is running on the preview DB — wait for it to finish, then run the suite"
         ) from None
+    # 3T: tester lineage (tscheck customers / towers / projects / types / plans) in the copy makes story checks fail
+    if os.environ.get("KKT_ALLOW_TSCHECK") != "1":
+        ts = {"$regex": "^tscheck"}
+        left = {
+            c: n
+            for c, f in (
+                ("customers", "full_name"),
+                ("blocks", "name"),
+                ("projects", "name"),
+                ("flat_types", "name"),
+                ("payment_plans", "name"),
+            )  # fmt: skip
+            if (n := src[c].count_documents({f: ts}))
+        }
+        if left:
+            raise RuntimeError(
+                f"tester lineage on the preview DB {left} — run tools/purge_tester.py first (or KKT_ALLOW_TSCHECK=1)"
+            )
     story = src.settings.find_one({"key": "story"}, {"_id": 0, "value": 1})
     if story is not None and not story.get("value"):
         raise RuntimeError("preview story rebuild has not finished (settings.story marker unset) — wait, then rerun")

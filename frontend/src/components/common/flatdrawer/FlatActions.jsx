@@ -2,7 +2,7 @@ import { useState } from "react";
 import { ContextActions } from "@/components/common/ContextActions";
 import { InventoryActions } from "@/components/common/InventoryActions";
 import { useAuth } from "@/context/AuthContext";
-import { inr, inrShort, sqft, num } from "@/lib/format";
+import { inr, inrShort, sqft, num2 } from "@/lib/format";
 import { KV } from "../Bits";
 import { HistoryTimeline } from "../HistoryTimeline";
 import { Button } from "@/components/ui/button";
@@ -92,7 +92,7 @@ export function FlatPrice({ flat }) {
       <p className="text-xs text-txt-muted">
         {inr(flat.price)}
         {flat.rate_per_sqft
-          ? ` · ₹${num(flat.rate_per_sqft)}/sq.ft × ${num(flat.saleable_sqft)} sq.ft saleable`
+          ? ` · ₹${num2(flat.rate_per_sqft)}/sq.ft × ${num2(flat.saleable_sqft)} sq.ft saleable`
           : " · lump sum"}
         {flat.rate_card?.name ? ` · ${flat.rate_card.name}` : ""}
       </p>
@@ -155,7 +155,7 @@ export function FlatFacts({ flat }) {
                   {r.length_ft} × {r.width_ft} ft
                 </td>
                 <td className="py-1.5 text-right font-semibold tabular">
-                  {num(r.area_sqft)} sq.ft
+                  {num2(r.area_sqft)} sq.ft
                 </td>
               </tr>
             ))}
@@ -168,7 +168,7 @@ export function FlatFacts({ flat }) {
               key={a.area_type_name || a.label}
               className="rounded-md border bg-warm-50 px-2 py-1 text-xs"
             >
-              <b className="text-ink-950">{a.area_type_name}</b> {num(a.value_sqft)}
+              <b className="text-ink-950">{a.area_type_name}</b> {num2(a.value_sqft)}
             </span>
           ))}
         </div>
