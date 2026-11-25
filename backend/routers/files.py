@@ -589,9 +589,14 @@ async def file_url(file_id: str, request: Request, user: dict = Depends(get_curr
 
 
 @router.get("/files/{file_id}/download")
-async def download(file_id: str, exp: int | None = None, sig: str | None = None, c: str = ""):
+async def download(file_id: str, request: Request, exp: int | None = None, sig: str | None = None, c: str = ""):
     if not exp or not sig or exp < time.time() or not hmac.compare_digest(sig, _sign(f"{c}:{file_id}", exp)):
         raise ApiError(401 if not sig else 403, "Link expired or invalid; request a fresh one", "FILE_LINK_INVALID")
+    __import__("supa").note_host(  # 3V-D r2: a valid signed link on the allowed host verifies the site
+        request.headers.get("x-forwarded-host") or request.headers.get("host") or "",
+        request.url.path,
+        "signed link on host",
+    )
     f = await db.files.find_one({"id": file_id, "company_id": c}, {"_id": 0})
     if not f:
         raise ApiError(404, "File not found", "NOT_FOUND")

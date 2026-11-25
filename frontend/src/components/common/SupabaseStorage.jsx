@@ -5,6 +5,20 @@ const gb = (b) => (b / 1024 ** 3).toFixed(2);
 const mb = (b) => (b / 1048576).toFixed(1);
 const when = (iso) => (iso ? new Date(iso).toLocaleString("en-IN") : "never");
 
+/** 3V-D r2: how routing came on (self-check / request on host) or why it is off. */
+function RoutingVia({ r }) {
+  if (!r) return null;
+  return (
+    <span
+      className={`block text-xs ${r.on ? "text-txt-secondary" : "text-amber-700"}`}
+      data-testid="ops-supabase-routing-via"
+      data-state={r.on ? "on" : "off"}
+    >
+      Routing: {r.on ? `on — ${r.via}${r.at ? ` (${when(r.at)})` : ""}` : `off — ${r.reason}`}
+    </span>
+  );
+}
+
 /** 3SB REQ-523: Supabase storage — connected · used of plan · last integrity check, by bucket and kind. */
 export function SupabaseStorage({ s }) {
   if (!s) return null;
@@ -17,6 +31,7 @@ export function SupabaseStorage({ s }) {
       >
         <Cloud className="h-3.5 w-3.5" /> Supabase storage: {s.message}
         {s.media_folder ? ` · Media folder: ${s.media_folder}` : ""}
+        <RoutingVia r={s.routing_via} />
       </p>
     );
   const ig = s.integrity;
@@ -34,6 +49,7 @@ export function SupabaseStorage({ s }) {
         of {gb(s.plan_bytes)} GB plan ({s.percent} %) · last integrity check {when(ig?.at)}
         {ig ? ` (${ig.missing_count ? `${ig.missing_count} missing` : "nothing missing"})` : ""}
       </p>
+      <RoutingVia r={s.routing_via} />
       {ig?.without_record_count > 0 && (
         <p className="text-xs text-amber-700" data-testid="ops-supabase-without-record">
           {ig.without_record_count} stored file{ig.without_record_count === 1 ? "" : "s"} with no

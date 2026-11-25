@@ -9,7 +9,6 @@ import secrets
 import subprocess
 import sys
 import time
-import uuid
 
 import pytest
 import requests
@@ -226,3 +225,97 @@ def test_host_proof_answers_only_for_its_own_nonce(base_url):
 
 
 _ = io
+
+
+# ---- 3V-D r2: the self-check can fail (no hairpin egress / DNS / proxy) — a request on the host still verifies -----
+NOHOST = "kkt-r2-nohost.preview.emergentagent.com"  # resolves nowhere useful: the self-check can never succeed
+
+
+def _fresh(port: int, log: str):
+    proc = subprocess.Popen(
+        [sys.executable, "-m", "uvicorn", "server:app", "--host", "127.0.0.1", "--port", str(port)],
+        cwd=HERE,
+        env=_env(ERP_PUBLIC_URL=f"https://{NOHOST}", KKT_SELF_BASE=f"http://127.0.0.1:{port}"),
+        stdout=open(log, "w"),
+        stderr=subprocess.STDOUT,
+    )
+    for _ in range(90):
+        try:
+            if requests.get(f"http://127.0.0.1:{port}/api/health", timeout=2).status_code == 200:
+                return proc
+        except requests.RequestException:
+            pass
+        time.sleep(1)
+    proc.kill()
+    raise RuntimeError(f"fresh backend did not start: {log}")
+
+
+def _shared_doc(base_url, admin_headers, bk):
+    from tests.test_phase3v_d import _pdf
+
+    body = _pdf()
+    up = requests.post(
+        f"{base_url}/api/documents",
+        files={"file": ("r2.pdf", body, "application/pdf")},
+        data={"entity_type": "booking", "entity_id": bk["id"]},
+        headers=admin_headers,
+        timeout=60,
+    )
+    assert up.status_code == 201, up.text
+    DB.documents.update_one({"id": up.json()["id"]}, {"$set": {"shared_with_customer": True}})
+    return up.json()["id"], body
+
+
+def _login(b, path, body):
+    r = requests.post(f"{b}{path}", json=body, headers={"X-Rate-Limit-Bypass": BYPASS}, timeout=30)
+    assert r.status_code == 200, r.text
+    return {"Authorization": f"Bearer {r.json()['access_token']}"}
+
+
+def test_self_check_unreachable_then_portal_request_on_host_serves_the_file(base_url, admin_headers):
+    ph = _portal(base_url)
+    bk = requests.get(f"{base_url}/api/portal/bookings", headers=ph, timeout=30).json()["items"][0]
+    did, body = _shared_doc(base_url, admin_headers, bk)
+    port = 8014
+    proc = _fresh(port, "/tmp/kkt_r2_portal.log")
+    b = f"http://127.0.0.1:{port}"
+    try:
+        tok = _login(b, "/api/portal/auth/login", {"phone": "9431023456", "password": "Buyer@12345"})
+        got = requests.get(
+            f"{b}/api/portal/bookings/{bk['id']}/documents/{did}/download",
+            headers={**tok, "X-Forwarded-Host": NOHOST},
+            timeout=60,
+        )
+        assert got.status_code == 200 and got.content == body, (got.status_code, got.text[:300])
+        staff = _login(b, "/api/auth/login", {"email": "admin@kkt.in", "password": os.environ["TEST_PASSWORD"]})
+        for _ in range(20):  # reads need only the host proof; the bucket check (for uploads) follows within seconds
+            via = requests.get(f"{b}/api/admin/ops", headers=staff, timeout=60).json()["supabase_storage"]
+            if (via := via["routing_via"])["on"]:
+                break
+            time.sleep(1)
+        assert via["on"] is True and via["via"] == "portal request on host", via
+    finally:
+        proc.kill()
+        DB.documents.delete_one({"id": did})
+
+
+def test_self_check_unreachable_then_staff_request_on_host_serves_the_file(base_url, admin_headers):
+    ph = _portal(base_url)
+    bk = requests.get(f"{base_url}/api/portal/bookings", headers=ph, timeout=30).json()["items"][0]
+    did, body = _shared_doc(base_url, admin_headers, bk)
+    port = 8015
+    proc = _fresh(port, "/tmp/kkt_r2_staff.log")
+    b = f"http://127.0.0.1:{port}"
+    try:
+        staff = _login(b, "/api/auth/login", {"email": "admin@kkt.in", "password": os.environ["TEST_PASSWORD"]})
+        off = requests.get(f"{b}/api/admin/ops", headers=staff, timeout=60).json()["supabase_storage"]["routing_via"]
+        assert off["on"] is False and "self-check" in off["reason"], off  # internal host: not a proof
+        got = requests.get(
+            f"{b}/api/documents/{did}/download", headers={**staff, "X-Forwarded-Host": NOHOST}, timeout=60
+        )
+        assert got.status_code == 200 and got.content == body, (got.status_code, got.text[:300])
+        via = requests.get(f"{b}/api/admin/ops", headers=staff, timeout=60).json()["supabase_storage"]["routing_via"]
+        assert via["via"] == "staff request on host", via
+    finally:
+        proc.kill()
+        DB.documents.delete_one({"id": did})
