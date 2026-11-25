@@ -16,6 +16,67 @@ from utils import ApiError, StrictModel, client_ip, now_iso, write_audit
 router = APIRouter(prefix="/admin", tags=["admin"])
 
 
+@router.post("/backup/now", status_code=202)
+async def backup_now(request: Request, user: dict = Depends(require("admin.data.backup"))):
+    """3V-A REQ-738: a fresh verified backup (both copies); poll GET /admin/backup/now/{id} for the link."""
+    from services import backup_py
+
+    rid = await backup_py.start_manual(user)
+    await write_audit(user, "admin.backup.start", "backup", rid, ip=client_ip(request))
+    return {"id": rid, "state": "running"}
+
+
+@router.get("/backup/now/{rid}")
+async def backup_now_status(rid: str, request: Request, user: dict = Depends(require("admin.data.backup"))):
+    import time
+
+    from services import backup_py, signing
+
+    r = await db.backup_runs.find_one({"id": rid}, {"_id": 0})
+    if not r:
+        raise ApiError(404, "Backup not found", "NOT_FOUND")
+    out = backup_py.public(r)
+    if r["state"] == "done" and r["verified"]:
+        exp = int(time.time()) + 900
+        out["url"] = f"/api/admin/backup/dl/{rid}?exp={exp}&sig={signing.sign('backup.' + rid, exp)}"
+        out["expires_at"] = exp
+        await write_audit(
+            user,
+            "admin.backup.download",
+            "backup",
+            rid,
+            after={k: r.get(k) for k in ("size", "sha256", "total")},
+            ip=client_ip(request),
+        )
+    return out
+
+
+@router.get("/backup/dl/{rid}")
+async def backup_download(rid: str, exp: int = 0, sig: str = ""):
+    import hmac
+    import time
+
+    from fastapi.responses import StreamingResponse
+
+    import storage
+    from services import signing
+
+    if exp < time.time() or not hmac.compare_digest(sig, signing.sign("backup." + rid, exp)):
+        raise ApiError(403, "Link expired or invalid; request a fresh one", "FILE_LINK_INVALID")
+    r = await db.backup_runs.find_one({"id": rid, "verified": True, "pruned": False}, {"_id": 0})
+    if not r:
+        raise ApiError(404, "Backup not found", "NOT_FOUND")
+    return StreamingResponse(
+        storage.iter_object(r["primary"]["path"]),
+        media_type="application/gzip",
+        headers={
+            "Content-Disposition": f'attachment; filename="kkt-backup-{r["date"]}-{rid}.bson.gz"',
+            "Content-Length": str(r["size"]),
+            "Cache-Control": "private, no-store",
+        },
+    )
+
+
 @router.post("/recompute-counters")
 async def recompute_counters(user: dict = Depends(require("admin.data.recompute"))):
     return await recompute_all()

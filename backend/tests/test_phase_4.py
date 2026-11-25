@@ -19,6 +19,7 @@ PUBLIC_PREFIXES = (
     "/api/photos/",
     "/api/universal/books/{book_id}/dl",  # R1: signed 10-min book download (403 without a valid signature)
     "/api/files/{file_id}/download",
+    "/api/admin/backup/dl/{rid}",  # 3V-A: signed 15-min backup download
     "/api/auth/login",
     "/api/auth/refresh",
     "/api/auth/forgot",

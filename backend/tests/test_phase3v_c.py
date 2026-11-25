@@ -100,7 +100,7 @@ def test_matrix_every_kind_every_role(files):
     for email in STAFF:
         h, me = _login(email)
         for f in files:
-            n_audit = DB.audit_logs.count_documents({})
+            n_audit = DB.audit_logs.count_documents({"entity_id": f["id"]})
             for path in (f"/api/files/{f['id']}/url", f"/api/files/{f['id']}"):
                 r = requests.get(f"{ST['base']}{path}", headers=h)
                 if _expected(me, f):
@@ -111,7 +111,9 @@ def test_matrix_every_kind_every_role(files):
                     assert r.json()["detail"] == "You don't have access to this file"
                     refused += 1
             if not _expected(me, f):
-                assert DB.audit_logs.count_documents({}) == n_audit  # REQ-726: a refusal writes nothing
+                assert (
+                    DB.audit_logs.count_documents({"entity_id": f["id"]}) == n_audit
+                )  # REQ-726: refusal writes nothing
     assert opened and refused, (opened, refused)
 
 

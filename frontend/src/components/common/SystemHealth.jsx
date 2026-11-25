@@ -8,6 +8,7 @@ import { DemoRefresh } from "./DemoRefresh";
 import { FileStorage } from "./FileStorage";
 import { SupabaseStorage } from "./SupabaseStorage";
 import { SpeedMonitor } from "./SpeedMonitor";
+import { NightlyBackup } from "./NightlyBackup";
 
 const human = (k) => {
   const t = String(k).replace(/_/g, " ").toLowerCase();
@@ -443,6 +444,7 @@ function OpsBackup({ b }) {
           : "No restore drill yet"}{" "}
         · {d.backup.note}
       </p>
+      <NightlyBackup py={d.backup.py} />
     </div>
   );
 }

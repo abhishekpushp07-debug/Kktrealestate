@@ -185,10 +185,13 @@ async def _backup_status() -> dict:
 
     lb = await db.settings.find_one({"key": "last_backup"}, {"_id": 0, "value": 1})
     rd = await db.settings.find_one({"key": "last_restore_drill"}, {"_id": 0, "value": 1})
+    py = ((await db.settings.find_one({"key": "backup_status"}, {"_id": 0, "value": 1})) or {}).get("value")
+    good = await db.backup_runs.find_one({"verified": True}, {"_id": 0, "finished_at": 1}, sort=[("at", -1)])
     v = (lb or {}).get("value")
+    last_at = max(filter(None, [(v or {}).get("created_at"), (good or {}).get("finished_at")]), default=None)
     age_h = (
-        round((datetime.now(timezone.utc) - datetime.fromisoformat(v["created_at"])).total_seconds() / 3600, 1)
-        if v
+        round((datetime.now(timezone.utc) - datetime.fromisoformat(last_at)).total_seconds() / 3600, 1)
+        if last_at
         else None
     )
     return {
@@ -196,6 +199,7 @@ async def _backup_status() -> dict:
         "age_h": age_h,
         "stale": age_h is None or age_h > 26,
         "last_restore_drill": (rd or {}).get("value"),
+        "py": py,  # 3V-A: nightly Python backup, both copies
         "note": "App-level mongodump export; managed Atlas snapshots are separate",
     }
 

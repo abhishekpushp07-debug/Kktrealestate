@@ -32,6 +32,8 @@ DOC_MIMES = [
     "video/mp4",
     "text/csv",
     "text/plain",
+    "application/gzip",  # 3V-A: the second backup copy ({env}/_backups/)
+    "application/json",  # and its manifest
 ]
 KYC_MIMES = ["application/pdf", "image/jpeg", "image/png", "image/heic", "image/webp"]
 

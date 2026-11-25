@@ -11,7 +11,6 @@ try:  # Phase J.2: cap glibc malloc arenas (motor thread pool → one arena per 
     _ct.CDLL("libc.so.6").mallopt(-8, 2)  # M_ARENA_MAX = 2
 except Exception:  # noqa: BLE001
     logging.getLogger(__name__).debug("ignored non-fatal error", exc_info=True)
-import importlib
 import os
 import subprocess
 import time
@@ -757,10 +756,11 @@ async def _dues_loop():
             await _jr.sweep()
             await _jr.notify_stale_if_needed()
             if os.environ.get("BACKUP_ENABLED", "1") == "1":
-                backup_job = importlib.import_module(
-                    "tools.backup"
-                ).backup_job  # lazy: tools/ is a script package (pulls pymongo dump deps)
-                await backup_job()
+                # 3V-A: Python backup with two verified copies replaces the mongodump job on the schedule
+                # (tools/backup.py stays for manual preview use). Runs as its own task: retries may take an hour.
+                from services import backup_py
+
+                backup_py.RUNNING["nightly"] = asyncio.create_task(backup_py.nightly())
             await evaluate_and_notify()
             logger.info("[phase7] nightly integrity: ok=%s counts=%s", ir["ok"], ir["counts"])
             if ir["findings"]:

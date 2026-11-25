@@ -31,6 +31,7 @@ OPEN_EXACT = {
     "/api/admin/backups/{backup_id}/download",
     "/api/exports/{export_id}/download",
     "/api/files/{file_id}/download",
+    "/api/admin/backup/dl/{rid}",  # 3V-A: signed 15-min backup download
     "/api/files/variants/{name}",
     "/api/media/v/{file_id}/{name}",
     "/api/photos/{photo_id}/img",

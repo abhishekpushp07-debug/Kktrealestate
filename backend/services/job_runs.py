@@ -19,6 +19,7 @@ BUDGET_S = {
     "NIGHTLY_INTEGRITY": 600,
     "JOB_RUN_SWEEP": 60,
     "BACKUP": 1800,
+    "BACKUP_PY": 1800,
     "RESTORE_DRILL": 1800,
     "ALERTS": 60,
 }

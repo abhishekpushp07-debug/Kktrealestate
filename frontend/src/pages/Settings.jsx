@@ -266,7 +266,7 @@ function DataPanel() {
             onClick={() => run(false)}
             data-testid="backup-btn"
           >
-            Download full backup
+            Export (JSON)
           </Button>
           <Button
             variant="ghost"
