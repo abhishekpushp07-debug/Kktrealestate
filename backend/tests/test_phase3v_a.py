@@ -59,11 +59,25 @@ def test_download_link_streams_the_verified_archive_and_audits(base_url, made):
     assert requests.get(f"{base_url}{bad}").status_code == 403
 
 
-def test_backup_needs_permission(base_url):
+def test_backup_needs_permission(base_url, made):
+    """Owner / admin.data.backup only, end to end: start, status and the signed link; a link dies after 15 min."""
+    from services import signing
+
     pw = os.environ.get("TEST_PASSWORD") or os.environ["DEMO_PASSWORD"]
-    t = requests.post(f"{base_url}/api/auth/login", json={"email": "sales@kkt.in", "password": pw}).json()
-    h = {"Authorization": f"Bearer {t['access_token']}"}
-    assert requests.post(f"{base_url}/api/admin/backup/now", headers=h).status_code == 403
+    for email in ("sales@kkt.in", "accounts@kkt.in", "projectadmin@kkt.in"):
+        t = requests.post(f"{base_url}/api/auth/login", json={"email": email, "password": pw}).json()
+        h = {"Authorization": f"Bearer {t['access_token']}"}
+        assert requests.post(f"{base_url}/api/admin/backup/now", headers=h).status_code == 403, email
+        assert requests.get(f"{base_url}/api/admin/backup/now/{made['id']}", headers=h).status_code == 403, email
+    assert 890 <= made["expires_at"] - time.time() <= 900  # the link the Owner got lives 15 minutes
+    rid = made["id"]
+    old = int(time.time()) - 1  # a correctly signed link whose 15 minutes are over
+    r = requests.get(f"{base_url}/api/admin/backup/dl/{rid}?exp={old}&sig={signing.sign('backup.' + rid, old)}")
+    assert r.status_code == 403
+    later = int(time.time()) + 900  # a signature for a different backup id can't open this one
+    other = signing.sign("backup.someone-else", later)
+    assert requests.get(f"{base_url}/api/admin/backup/dl/{rid}?exp={later}&sig={other}").status_code == 403
+    assert requests.get(f"{base_url}/api/admin/backup/dl/{rid}").status_code == 403  # no signature at all
 
 
 def test_temp_file_never_in_app_folder():

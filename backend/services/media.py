@@ -610,4 +610,8 @@ async def status() -> dict:
         out["migration"] = {
             k: out["migration"].get(k) for k in ("state", "copied", "bytes", "verified", "missing", "finished_at")
         }
+    from services import storage_test
+
+    out["storage_test"] = ((await db.settings.find_one({"key": "storage_test_last"}, {"_id": 0})) or {}).get("value")
+    out["cross_env_count"] = (await storage_test.cross_env(limit=0))["count"]  # 3V-B: live should show 0
     return out

@@ -91,7 +91,7 @@ def _refuse_snapshot_mid_rebuild(src):
                 ("projects", "name"),
                 ("flat_types", "name"),
                 ("payment_plans", "name"),
-            )  # fmt: skip
+            )
             if (n := src[c].count_documents({f: ts}))
         }
         if left:
@@ -792,14 +792,32 @@ def pytest_sessionfinish(session, exitstatus):
         shutil.copy("/tmp/kkt_test_backend.log", f"/app/memory/qa/test_logs/backend_{int(time.time())}.log")
 
 
+def _migration_idle(timeout: float = 180) -> None:
+    """A test that starts the server-side migration (switch-on, POST /media/migrate) may return while the test
+    backend is still copying; its report would then land in the next test's window. Wait for no live lease."""
+    from datetime import UTC, datetime
+
+    from pymongo import MongoClient
+
+    db = MongoClient(os.environ["MONGO_URL"])[TEST_DB]
+    end = time.time() + timeout
+    while db.locks.find_one({"name": "media_migration", "expires_at": {"$gt": datetime.now(UTC)}}):
+        if time.time() > end:
+            raise RuntimeError("server-side media migration still holds its lease after 180 s")
+        time.sleep(0.5)
+
+
 @pytest.fixture
 def migration_lock():
-    """The Supabase migration has one lease and one report per database: tests that drive it take turns across workers."""
+    """The Supabase migration has one lease and one report per database: tests that drive it take turns across workers,
+    and each turn starts and ends with the server-side migration idle (3V: the round3 flake)."""
     import fcntl
 
     with open(Path(__file__).with_name(".migration.lock"), "a+") as fh:
         fcntl.flock(fh, fcntl.LOCK_EX)
         try:
+            _migration_idle()
             yield
+            _migration_idle()
         finally:
             fcntl.flock(fh, fcntl.LOCK_UN)

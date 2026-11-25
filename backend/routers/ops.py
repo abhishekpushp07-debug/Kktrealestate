@@ -168,6 +168,28 @@ async def file_storage_status() -> dict:
     }
 
 
+@router.post("/ops/storage/test")
+async def storage_test_now(request: Request, user: dict = Depends(require("admin.data.backup"))):
+    """3V-B REQ-722…723: round-trip on every bucket (Owner / Super Admin). Probes are removed whatever happens."""
+    from services import storage_test
+
+    if user.get("role_name") not in ("Owner", "Super Admin"):
+        raise ApiError(403, "Only the Owner or a Super Admin can test storage", "FORBIDDEN")
+    out = await storage_test.run()
+    await write_audit(
+        user, "admin.storage.test", "storage", out["folder"], after={"ok": out["ok"]}, ip=client_ip(request)
+    )
+    return out
+
+
+@router.get("/ops/storage/cross-env")
+async def storage_cross_env(user: dict = Depends(require("admin.data.backup"))):
+    """Root (3V-C follow-up): files pointing to the other environment's folder — the Owner's list."""
+    from services import storage_test
+
+    return await storage_test.cross_env()
+
+
 @router.post("/ops/offsite-copy")
 async def offsite_copy_now(user: dict = Depends(require("admin.data.backup"))):
     """3S REQ-468: copy the latest local backup off-cluster by hand (skipped if identical to the last copy)."""

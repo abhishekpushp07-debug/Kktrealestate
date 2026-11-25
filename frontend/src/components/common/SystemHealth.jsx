@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { DemoRefresh } from "./DemoRefresh";
 import { FileStorage } from "./FileStorage";
 import { SupabaseStorage } from "./SupabaseStorage";
+import { StorageTest } from "./StorageTest";
 import { SpeedMonitor } from "./SpeedMonitor";
 import { NightlyBackup } from "./NightlyBackup";
 
@@ -517,6 +518,7 @@ export function SystemHealthCard() {
           <CompanyDetailsWarning testId="health-company-details-warning" />
           <FileStorage s={d.file_storage} />
           <SupabaseStorage s={d.supabase_storage} />
+          <StorageTest s={d.supabase_storage} />
           <MemberNumbers m={d.member_numbers} />
           <PdfFonts f={d.pdf_fonts} />
           <FirstLaunch f={d.first_launch} />
