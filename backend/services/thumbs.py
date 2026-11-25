@@ -13,6 +13,10 @@ SIZES = {"thumb": 480, "medium": 1080}
 def make_variant(data: bytes, width: int) -> bytes:
     from PIL import Image, ImageOps
 
+    from services import heic
+
+    heic.ready()  # 3V-D r1: a HEIC photo gets the same WebP thumbs (opener registered once)
+
     im = Image.open(io.BytesIO(data))
     im = ImageOps.exif_transpose(im)
     if im.mode not in ("RGB", "RGBA"):

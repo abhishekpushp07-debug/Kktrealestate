@@ -1027,21 +1027,17 @@ async def start_fresh_counts(user: dict = Depends(require("admin.data.backup")))
 @router.post("/start-fresh")
 async def start_fresh(body: StartFreshIn, request: Request, user: dict = Depends(require("admin.data.backup"))):
     """3J REQ-418: Super Admin only; full backup (+ off-cluster copy) first; typed confirmation; activity-log entry."""
-    import os
 
+    from services import backup_py
     from services import start_fresh as SF
-    from tools import backup as BK
 
     _super_only(user)
     if body.confirm != SF.CONFIRM:
         raise ApiError(422, f'Type "{SF.CONFIRM}" to confirm', "CONFIRM_MISMATCH")
-    m = await asyncio.to_thread(BK.run_backup, BK.BACKUP_DIR, os.environ["DB_NAME"])
-    if not m.get("archive"):
+    b = await backup_py.run("before start fresh", user)  # 3V-D r1 / REQ-735: the Python backup (two copies)
+    if not b.get("verified"):
         raise ApiError(503, "Backup failed — nothing was removed", "BACKUP_FAILED")
-    try:  # 3S REQ-468: right after Start fresh (unless identical to the last copy / storage ≥ 95 %)
-        off = await BK.offsite_if_due(db, m, "start_fresh")
-    except Exception as e:  # noqa: BLE001
-        off = {"skipped": str(e)[:200]}
+    off = {k: (b.get("secondary") or {}).get(k) for k in ("state", "reason")}  # copy 2 = the off-cluster copy
     removed = await SF.purge(db)
     await recompute_all()
     await write_audit(
@@ -1049,10 +1045,10 @@ async def start_fresh(body: StartFreshIn, request: Request, user: dict = Depends
         "admin.start_fresh",
         "company",
         user["company_id"],
-        after={"removed": removed, "backup": m.get("archive"), "offsite": off.get("key"), "reason": body.reason},
+        after={"removed": removed, "backup": b["id"], "offsite": off["state"], "reason": body.reason},
         ip=client_ip(request),
     )
-    return {"removed": removed, "backup": m.get("archive"), "offsite": off}
+    return {"removed": removed, "backup": b["id"], "offsite": off}
 
 
 class FirstLaunchIn(StrictModel):

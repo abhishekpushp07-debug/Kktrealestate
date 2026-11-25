@@ -156,12 +156,12 @@ async def _record(trigger: str, outcome: str, as_of: str, started: datetime, ext
 
 async def _rebuild(as_of: str) -> tuple[str, dict]:
     """Backup first (REQ-54), then the existing reseed path; done only when chronology, integrity and tie-outs pass."""
-    backup_job = __import__("importlib").import_module("tools.backup").backup_job  # tools/ pulls mongodump deps
-    b = await backup_job()
-    m = b.get("result") or {}
-    if b.get("status") != "OK" or m.get("skipped"):
-        return f"failed: backup {m.get('reason') or m.get('error') or b.get('status')}", {}
-    extra = {"backup": m.get("archive") or m.get("file") or m.get("name")}
+    from services import backup_py  # 3V-D r1 / REQ-735: the Python backup, never mongodump
+
+    b = await backup_py.run("before demo refresh")
+    if not b.get("verified"):
+        return f"failed: backup {b.get('reason') or b.get('state')}", {}
+    extra = {"backup": b["id"]}
     try:
         admin._reseed_lock_acquire()
     except ApiError:

@@ -38,6 +38,9 @@ def _render(data: bytes) -> dict[str, bytes]:
     return out
 
 
+HEIC_VARIANTS = {"thumb": 320, "display": heic.DISPLAY_PX}
+
+
 async def heic_display(bucket: str, path: str) -> dict:
     """REQ-730: the HEIC original stays; a 1,600 px JPEG `display` variant is put beside it (once)."""
     if not heic.ready():
@@ -47,14 +50,17 @@ async def heic_display(bucket: str, path: str) -> dict:
     data, _ = await supa.get(bucket, path)
     try:
         async with DECODE:
-            jpg = await asyncio.to_thread(heic.to_jpeg, data)
+            out = {n: await asyncio.to_thread(heic.to_jpeg, data, px) for n, px in HEIC_VARIANTS.items()}
     except Exception:
         log.exception("HEIC display version failed for %s", path)
         return {"variants_state": "failed"}
-    vp = f"{path.rsplit('.', 1)[0]}.display.jpg"
-    await supa.put(bucket, vp, jpg, "image/jpeg")
-    await supa.ledger(db, bucket, vp, len(jpg), "image/jpeg", hashlib.sha256(jpg).hexdigest())
-    return {"variant_names": {"display": supa.key(bucket, vp)}, "variants_state": "ready"}
+    names = {}
+    for n, jpg in out.items():
+        vp = f"{path.rsplit('.', 1)[0]}.{n}.jpg"
+        await supa.put(bucket, vp, jpg, "image/jpeg")
+        await supa.ledger(db, bucket, vp, len(jpg), "image/jpeg", hashlib.sha256(jpg).hexdigest())
+        names[n] = supa.key(bucket, vp)
+    return {"variant_names": names, "variants_state": "ready"}
 
 
 def variant_path(path: str, name: str) -> str:
@@ -508,7 +514,7 @@ async def nightly_loop():
     """Leader-only: orphan clean-up + integrity check once a day (first run 10 min after start)."""
     await asyncio.sleep(600)
     while True:
-        if supa.active():
+        if supa.active() or await ensure_routing():
             try:
                 await cleanup_orphans()
                 await integrity_check()
@@ -571,6 +577,31 @@ async def switch_on() -> dict:
     if not (rep.get("state") == "done" and not rep.get("missing")):
         started = start_migration()
     return {"switched_on": True, "buckets": buckets, "migration_started": started}
+
+
+_WAKE: dict = {"task": None}
+
+
+async def ensure_routing(timeout: float = 8.0) -> bool:
+    """3V-D r1: background jobs (nightly backup, integrity, Test storage) never wait for a staff request — they wake
+    routing the same safe way (host proof, then the bucket check), bounded, one shared attempt per process."""
+    if supa.routing_on():
+        return True
+    if not supa._wakeable() or __import__("services.first_launch", fromlist=["x"]).STATE["locked"]:
+        return False
+
+    async def wake():
+        if await supa.self_verify():
+            await switch_on()
+
+    t = _WAKE["task"]
+    if t is None or t.done():
+        t = _WAKE["task"] = asyncio.create_task(wake())
+    try:
+        await asyncio.wait_for(asyncio.shield(t), timeout)
+    except Exception:  # noqa: BLE001 — timeout / failure: the caller decides with routing still off
+        log.info("[3SB] routing not ready within %.0f s", timeout)
+    return supa.routing_on()
 
 
 async def switch_on_until_ready(every: float = 60, tries: int | None = None) -> dict:

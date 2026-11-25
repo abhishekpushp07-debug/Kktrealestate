@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { ResumableUpload } from "@/components/common/ResumableUpload";
 import { FileGallery } from "@/components/common/FileGallery";
 import { businessToday } from "@/lib/businessDay";
-import { checkUpload, withRetry } from "@/lib/upload";
+import { checkUpload, withRetry, PHOTO_ACCEPT } from "@/lib/upload";
 
 const BK = process.env.REACT_APP_BACKEND_URL;
 
@@ -115,7 +115,7 @@ export function ConstructionPhotos({ blockId, milestones, projectId }) {
             <input
               ref={fileRef}
               type="file"
-              accept="image/*"
+              accept={PHOTO_ACCEPT}
               multiple
               className="hidden"
               onChange={(e) => upload(e.target.files)}

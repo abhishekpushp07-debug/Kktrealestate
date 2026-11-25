@@ -9,6 +9,7 @@ from pydantic import Field
 import supa
 from db import db
 from deps import project_scope_filter, require, require_any
+from services import heic
 from services.filesig import sniff
 from services.signing import photo_link as _photo_link
 from storage import kept_if_saved, put_object
@@ -420,7 +421,8 @@ async def list_photos(block_id: str, user: dict = Depends(require("construction.
     await get_or_404(db.blocks, block_id, "Tower", {"company_id": user["company_id"]})  # SEC-001: own company only
     items = (
         await db.construction_photos.find(
-            {"block_id": block_id, "company_id": user["company_id"], "is_active": True}, {"_id": 0, "storage_key": 0}
+            {"block_id": block_id, "company_id": user["company_id"], "is_active": True},
+            {"_id": 0, "storage_key": 0, "display_key": 0},
         )
         .sort([("milestone_seq", 1), ("order", 1)])
         .to_list(500)
@@ -446,10 +448,12 @@ async def photo_img(photo_id: str, exp: int = 0, sig: str = "", c: str = "", siz
         raise ApiError(403, "Link expired or invalid; request a fresh one", "FILE_LINK_INVALID")
     m = await db.construction_photos.find_one(
         {"id": photo_id, "company_id": c, "is_active": True},
-        {"_id": 0, "storage_key": 1, "mime": 1, "legacy_storage_key": 1},
+        {"_id": 0, "storage_key": 1, "mime": 1, "legacy_storage_key": 1, "display_key": 1, "display_mime": 1},
     )
     if not m:
         raise ApiError(404, "Not found", "NOT_FOUND")
+    if m.get("display_key") and size not in SIZES:  # 3V-D r1: a HEIC original is shown as its JPEG display version
+        m.update(storage_key=m["display_key"], mime=m["display_mime"], legacy_storage_key=None)
     if str(m["storage_key"]).startswith(supa.PREFIX):  # Supabase: redirect to a cached signed link, no proxying
         out = await _sb_photo(m["storage_key"], size if size in SIZES else None)
         if out is not None:
@@ -513,17 +517,19 @@ async def upload_photos(
     n = await db.construction_photos.count_documents({"block_id": block_id, "milestone_seq": seq})
     for f in files:
         data = await f.read()
+        is_heic = heic.is_heic(data)  # 3V-D r1: phone photos (HEIC/HEIF) keep the original + a JPEG display version
+        mime = heic.HEIC if is_heic else f.content_type
         if (
             not data
             or len(data) > 10 * 1024 * 1024
-            or not (f.content_type or "").startswith("image/")
-            or not sniff(data, f.content_type)
+            or not (is_heic or ((f.content_type or "").startswith("image/") and sniff(data, f.content_type)))
         ):
-            raise ApiError(422, "Images only (JPG/PNG/WEBP), max 10 MB", "UNSUPPORTED_MEDIA")
+            raise ApiError(422, "Images only (JPG/PNG/WEBP/HEIC), max 10 MB", "UNSUPPORTED_MEDIA")
         import secrets
 
         key = f"construction/{blk['project_id']}/{block_id}/{seq}/{secrets.token_hex(10)}-{f.filename}"
-        res = await put_object(key, data, f.content_type)
+        disp = await heic.store_display(key, data) if is_heic else None
+        res = await put_object(key, data, mime)
         n += 1
         doc = {
             **base_doc(user, user["company_id"]),
@@ -531,8 +537,9 @@ async def upload_photos(
             "block_id": block_id,
             "milestone_seq": seq,
             "storage_key": res["path"],
-            "mime": f.content_type,
+            "mime": mime,
             "size": len(data),
+            **({"display_key": disp["path"], "display_mime": "image/jpeg"} if disp else {}),
             "caption": caption,
             "taken_on": taken_on,
             "visible_to_customers": visible_to_customers,
@@ -540,7 +547,7 @@ async def upload_photos(
             "order": n,
         }
         doc["url"] = f"/api/public/media/photo/{doc['id']}"
-        async with kept_if_saved(res):
+        async with kept_if_saved(res, *([disp] if disp else [])):
             await db.construction_photos.insert_one(doc)
         try:  # after the record: a thumbnail never outlives a failed save
             from services.thumbs import ensure_thumb

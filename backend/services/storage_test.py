@@ -97,7 +97,7 @@ async def run() -> dict:
     env = supa.env_name() or "unknown"
     t0 = time.perf_counter()
     jobs = [_emergent(env)]
-    if supa.routing_on():
+    if await __import__("services.media", fromlist=["x"]).ensure_routing():
         jobs += [_supabase(b, env) for b in supa.buckets()]
     rows = list(await asyncio.gather(*jobs))
     ms = round((time.perf_counter() - t0) * 1000)

@@ -24,6 +24,29 @@ def ready() -> bool:
     return _state["ok"]
 
 
+BRANDS = (b"heic", b"heix", b"hevc", b"hevx", b"heim", b"heis", b"mif1", b"msf1")
+
+
+def is_heic(data: bytes) -> bool:
+    """HEIC / HEIF by magic (phones and desktop browsers often send no or a generic content type)."""
+    return len(data) >= 12 and data[4:8] == b"ftyp" and data[8:12] in BRANDS
+
+
+async def store_display(key: str, data: bytes, side: int = DISPLAY_PX) -> dict | None:
+    """The JPEG display version of a HEIC photo, stored beside the original ({key}.display.jpg). None without the library."""
+    import asyncio
+
+    from storage import put_object
+
+    if not ready():
+        return None
+    from services.image_guard import DECODE
+
+    async with DECODE:
+        jpg = await asyncio.to_thread(to_jpeg, data, side)
+    return await put_object(f"{key.rsplit('.', 1)[0]}.display.jpg", jpg, "image/jpeg")
+
+
 def to_jpeg(data: bytes, side: int = DISPLAY_PX) -> bytes:
     from PIL import Image, ImageOps
 

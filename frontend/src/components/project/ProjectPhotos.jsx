@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight, Star, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import api, { errMsg } from "@/lib/api";
 import { cn } from "@/lib/utils";
-import { checkUpload, withRetry } from "@/lib/upload";
+import { checkUpload, withRetry, PHOTO_ACCEPT } from "@/lib/upload";
 
 /** REQ-181/183: several project photos — add, reorder, remove, pick one as the cover (Emergent Object Storage). */
 export function ProjectPhotos({ project, onChange }) {
@@ -138,7 +138,7 @@ export function ProjectPhotos({ project, onChange }) {
           <input
             type="file"
             multiple
-            accept="image/*"
+            accept={PHOTO_ACCEPT}
             className="hidden"
             disabled={busy}
             onChange={(e) => {

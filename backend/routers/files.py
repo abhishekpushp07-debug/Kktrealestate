@@ -80,7 +80,11 @@ def _variants(f: dict) -> dict:
             out.setdefault("medium", out["display"])
             out.setdefault("large", out["display"])
         return out
-    return {k: f"/api/files/variants/{v}" for k, v in names.items()}
+    out = {k: f"/api/files/variants/{v}" for k, v in names.items()}
+    if "display" in out:  # 3V-D r1: a HEIC's JPEG display version stands in for medium / large
+        out.setdefault("medium", out["display"])
+        out.setdefault("large", out["display"])
+    return out
 
 
 def present(f: dict, user: dict | None = None, revealed: bool = False) -> dict:
@@ -90,6 +94,8 @@ def present(f: dict, user: dict | None = None, revealed: bool = False) -> dict:
     out = {k: v for k, v in f.items() if k not in ("_id", "storage_key", "legacy_storage_key")}
     out["variants"] = _variants(f)
     out.pop("variant_names", None)
+    if f.get("content_type") == heic.HEIC and "display" in (f.get("variant_names") or {}):
+        out["is_image"] = True  # 3V-D r1: galleries show the JPEG display version of a HEIC photo
     if f.get("kind") in kyc.KYC_KINDS and not revealed:
         # masked entry: id, kind, status, timestamps, links — never filename/size/hash/thumbnail/url
         keep = (
@@ -441,11 +447,14 @@ def _make_variants(data: bytes) -> dict:
 
 
 def _heic_display(data: bytes) -> dict:
-    """REQ-730: the HEIC original stays; one 1,600 px JPEG `display` variant (content-hash name)."""
-    jpg = heic.to_jpeg(data)
-    fname = f"{hashlib.sha256(jpg).hexdigest()}.jpg"
-    storage._put(f"variants/{fname}", jpg, "image/jpeg")
-    return {"display": fname}
+    """REQ-730: the HEIC original stays; JPEG `thumb` (320 px) + `display` (1,600 px) variants (content-hash names)."""
+    names = {}
+    for n, px in (("thumb", 320), ("display", heic.DISPLAY_PX)):
+        jpg = heic.to_jpeg(data, px)
+        fname = f"{hashlib.sha256(jpg).hexdigest()}.jpg"
+        storage._put(f"variants/{fname}", jpg, "image/jpeg")
+        names[n] = fname
+    return names
 
 
 async def variants_job(file_ids: list[str]) -> dict:

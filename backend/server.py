@@ -332,7 +332,9 @@ async def _supabase_buckets():
         "[3SB] media folder: %s (from ERP_PUBLIC_URL) · supabase %s", supa.env_name(), "on" if supa.active() else "off"
     )
     url, key = supa._cfg()
-    while url and key and not supa.dormant() and not supa.host_ok():  # D4: wait for a real request on our own host
+    while url and key and not supa.dormant() and not supa.host_ok():  # D4 / 3V-D r1: prove the host ourselves
+        if await supa.self_verify():
+            break
         if supa.host_mismatch():
             logger.error(
                 "[3SB] ERP_PUBLIC_URL %s doesn't match this site %s — staying on Emergent", *supa.host_mismatch()
@@ -896,8 +898,8 @@ def _health_payload(ping):
 def _disk_free_pct():
     try:
         u = shutil.disk_usage(
-            os.environ.get("BACKUP_DIR", "/app/backups")
-            if os.path.isdir(os.environ.get("BACKUP_DIR", "/app/backups"))
+            os.environ.get("BACKUP_DIR", "/root/kkt_db_backups")
+            if os.path.isdir(os.environ.get("BACKUP_DIR", "/root/kkt_db_backups"))
             else "/app"
         )
         return round(100 * u.free / u.total, 1)
@@ -908,6 +910,13 @@ def _disk_free_pct():
 @api_router.get("/health", tags=["system"])
 async def health():
     return _health_payload(await _db_ping_ms())
+
+
+@api_router.get("/health/host-proof", include_in_schema=False)
+async def host_proof(n: str = ""):
+    """3V-D r1: answers only "is this one-time nonce in MY database" — see supa.self_verify_sync. Reveals nothing else."""
+    ok = len(n) == 32 and await db.host_proofs.find_one({"nonce": n}, {"_id": 1}) is not None
+    return {"ok": ok}
 
 
 @api_router.get("/ready", tags=["system"])

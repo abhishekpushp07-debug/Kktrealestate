@@ -121,9 +121,68 @@ def note_host(host: str, path: str = "") -> None:
         log.warning("[3SB] authenticated request on %s, not %s — ignored (already verified)", host, expected_host())
 
 
+def _assume_real() -> bool:
+    """Test backends only: treat the local fake like a real project, so the host proof is exercised end to end."""
+    return os.environ.get("KKT_ROLE") == "test" and os.environ.get("KKT_SUPABASE_ASSUME_REAL") == "1"
+
+
 def host_ok() -> bool:
     """A local fake Supabase (dev / test servers, no real files at stake) needs no host proof."""
-    return not is_real() or _HOST["match"]
+    return (not is_real() and not _assume_real()) or _HOST["match"]
+
+
+_PROOF = {"failed_at": -1e9}
+_PROOF_LOCK = __import__("threading").Lock()
+PROOF_PATH = "/api/health/host-proof"
+
+
+def self_verify_sync(timeout: float = 5.0) -> bool:
+    """3V-D r1 (no dormancy): prove, without waiting for a staff request, that ERP_PUBLIC_URL reaches a copy of THIS
+    deployment. A one-time nonce goes into this process's own database, then GET {ERP_PUBLIC_URL}/api/health/host-proof
+    asks whichever copy answers there whether its database holds that nonce. Live copies share the live database → yes.
+    A fork (its own copied database, copied .env) asks the real site, which has never seen the fork's nonce → no, and the
+    fork stays on Emergent storage. Concurrent callers share one attempt; a failure is retried at most every 10 s."""
+    import secrets
+
+    import requests
+
+    if host_ok():
+        return True
+    u = urlparse((os.environ.get("ERP_PUBLIC_URL") or "").strip())
+    if not (u.scheme and u.hostname) or not _cfg()[0] or dormant():
+        return False
+    with _PROOF_LOCK:
+        if host_ok():
+            return True
+        if time.monotonic() - _PROOF["failed_at"] < 10:
+            return False
+        from storage import _db
+
+        d, nonce = _db(), secrets.token_hex(16)
+        d.host_proofs.insert_one({"nonce": nonce, "created_at": datetime.now(UTC).isoformat()})
+        ok = False
+        try:
+            r = requests.get(f"{u.scheme}://{u.netloc}{PROOF_PATH}", params={"n": nonce}, timeout=timeout)
+            ok = r.status_code == 200 and r.json().get("ok") is True
+        except Exception as e:  # noqa: BLE001 — not reachable yet (cold start): retried
+            log.info("[3SB] host proof via %s not answered yet: %s", u.netloc, type(e).__name__)
+        finally:
+            d.host_proofs.delete_one({"nonce": nonce})
+        if ok:
+            _HOST["match"], _HOST["mismatch"] = True, None
+            log.info("[3SB] site verified by host proof: %s reaches this deployment", u.netloc)
+        else:
+            _PROOF["failed_at"] = time.monotonic()
+        return ok
+
+
+async def self_verify(timeout: float = 5.0) -> bool:
+    return host_ok() or await asyncio.to_thread(self_verify_sync, timeout)
+
+
+def _wakeable() -> bool:
+    url, key = _cfg()
+    return bool(url and key) and not dormant()
 
 
 def host_mismatch() -> tuple[str, str] | None:
@@ -276,7 +335,7 @@ def _check(r: httpx.Response, ok404: bool) -> httpx.Response | None:
 
 
 async def req(method: str, p: str, *, ok404=False, size=0, headers=None, **kw) -> httpx.Response | None:
-    if not active():
+    if not active() and not (_wakeable() and await self_verify()):  # 3V-D r1: wake in-line, bounded
         raise Unavailable("not configured")
     last = None
     for attempt in range(TRIES):
@@ -294,7 +353,7 @@ async def req(method: str, p: str, *, ok404=False, size=0, headers=None, **kw) -
 
 
 def req_sync(method: str, p: str, *, ok404=False, size=0, headers=None, **kw) -> httpx.Response | None:
-    if not active():
+    if not active() and not (_wakeable() and self_verify_sync()):  # 3V-D r1: wake in-line, bounded
         raise Unavailable("not configured")
     last = None
     for attempt in range(TRIES):

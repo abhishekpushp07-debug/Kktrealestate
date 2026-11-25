@@ -551,6 +551,9 @@ async def construction_photo(photo_id: str, request: Request, size: str | None =
         raise ApiError(404, "Not found", "NOT_FOUND")
     from services.thumbs import SIZES, get_variant
 
+    if m.get("display_key") and size not in SIZES:  # 3V-D r1: HEIC → its JPEG display version
+        data, _ = await get_object(m["display_key"])
+        return _media_response(request, data, "image/jpeg")
     data, ctype = await get_variant(m["storage_key"], size)
     return _media_response(request, data, ctype if size in SIZES else (m["mime"] or ctype))
 
@@ -570,10 +573,13 @@ async def media(media_id: str, request: Request, size: str | None = None, _=Depe
 async def project_cover(project_id: str, request: Request, s: str = "", _=Depends(public_guard)):
     p = await db.projects.find_one(
         {"id": project_id, **({} if pm.staff_ok(project_id, s) else PUBLISHED)},
-        {"_id": 0, "cover_storage_key": 1, "cover_mime": 1},
+        {"_id": 0, "cover_storage_key": 1, "cover_mime": 1, "cover_display_key": 1},
     )
     if not p or not p.get("cover_storage_key"):
         raise ApiError(404, "Not found", "NOT_FOUND")
+    if p.get("cover_display_key"):  # 3V-D r1: HEIC cover → its JPEG display version
+        data, _ = await get_object(p["cover_display_key"])
+        return _media_response(request, data, "image/jpeg")
     data, ctype = await get_object(p["cover_storage_key"])
     return _media_response(request, data, p.get("cover_mime") or ctype)
 
@@ -589,6 +595,9 @@ async def project_photo(project_id: str, photo_id: str, request: Request, s: str
         ph = {"storage_key": p["cover_storage_key"], "mime": p.get("cover_mime")}
     if not ph:
         raise ApiError(404, "Not found", "NOT_FOUND")
+    if ph.get("display_key"):  # 3V-D r1: HEIC photo → its JPEG display version
+        data, _ = await get_object(ph["display_key"])
+        return _media_response(request, data, "image/jpeg")
     data, ctype = await get_object(ph["storage_key"])
     return _media_response(request, data, ph.get("mime") or ctype)
 

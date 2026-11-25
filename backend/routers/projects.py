@@ -8,6 +8,7 @@ from pydantic import Field, field_validator
 from db import db
 from deps import ensure_project_access, project_scope_filter, require
 from models_out import ProjectsOut, ProjectsOutPage
+from services import heic
 from services import inventory as inv
 from services import project_media as pm
 from services.filesig import sniff
@@ -410,6 +411,7 @@ def _with_cover(photos: list[dict], cover_id: str | None) -> dict:
             "cover_photo_id": None,
             "cover_storage_key": None,
             "cover_mime": None,
+            "cover_display_key": None,
             "cover_image_url": None,
         }
     return {
@@ -417,6 +419,7 @@ def _with_cover(photos: list[dict], cover_id: str | None) -> dict:
         "cover_photo_id": cover["id"],
         "cover_storage_key": cover["storage_key"],
         "cover_mime": cover["mime"],
+        "cover_display_key": cover.get("display_key"),
         "cover_image_url": pm.signed(
             f"/api/public/project-cover/{cover['project_id']}?v={cover['id'][:8]}", cover["project_id"]
         ),
@@ -482,17 +485,23 @@ async def add_photo(
     ensure_project_access(user, project_id)
     before = await get_or_404(db.projects, project_id, "Project", {"company_id": user["company_id"]})
     mime = (file.content_type or "").split(";")[0]
-    ext = PHOTO_EXT.get(mime)
     data = await file.read()
-    if not ext or not data or len(data) > 15 * 1024 * 1024 or not sniff(data, mime):
+    is_heic = heic.is_heic(data)  # 3V-D r1: a phone photo (HEIC) keeps its original + a JPEG display version
+    mime = heic.HEIC if is_heic else mime
+    ext = "heic" if is_heic else PHOTO_EXT.get(mime)
+    if not ext or not data or len(data) > 15 * 1024 * 1024 or not (is_heic or sniff(data, mime)):
         raise ApiError(422, PHOTO_MSG, "BAD_PHOTO")
     pid = uuid.uuid4().hex
     from routers.files import fit_photo_bytes
 
-    data, mime = await asyncio.to_thread(fit_photo_bytes, data, mime)
-    ext = PHOTO_EXT.get(mime, ext)
+    if not is_heic:
+        data, mime = await asyncio.to_thread(fit_photo_bytes, data, mime)
+        ext = PHOTO_EXT.get(mime, ext)
+    key = f"{APP_NAME}/project-photos/{project_id}/{pid}.{ext}"
+    disp = None
     try:
-        res = await put_object(f"{APP_NAME}/project-photos/{project_id}/{pid}.{ext}", data, mime)
+        disp = await heic.store_display(key, data, 2048) if is_heic else None
+        res = await put_object(key, data, mime)
     except ApiError:
         raise  # 3SB: "Storage unavailable — try again" passes through
     except Exception as e:
@@ -503,11 +512,12 @@ async def add_photo(
             "project_id": project_id,
             "storage_key": res["path"],
             "mime": mime,
+            **({"display_key": disp["path"]} if disp else {}),
             "url": pm.signed(f"/api/public/project-photo/{project_id}/{pid}", project_id),
         }
     ]
     cover = before.get("cover_photo_id") or photos[0]["id"]
-    async with kept_if_saved(res):
+    async with kept_if_saved(res, *([disp] if disp else [])):
         return await _save_photos(project_id, before, photos, cover, user, request, "project.photo.add")
 
 

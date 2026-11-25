@@ -20,14 +20,24 @@ const list = (t) => {
 export const SURFACES = {
   documents: { max: 15 * MB, types: ["pdf", "jpg", "png", "webp"] },
   cms: { max: 15 * MB, types: ["jpg", "png", "webp", "svg", "ico", "pdf"] },
-  projectPhoto: { max: 15 * MB, types: ["jpg", "png", "webp"] },
-  construction: { max: 10 * MB, types: ["jpg", "png", "webp"] },
+  projectPhoto: { max: 15 * MB, types: ["jpg", "png", "webp", "heic"] },
+  construction: { max: 10 * MB, types: ["jpg", "png", "webp", "heic"] },
   kyc: { max: 10 * MB, types: ["pdf", "jpg", "png", "heic"] },
   logo: { max: 500 * MB, types: ["jpg", "png", "webp"] },
   files: { max: 500 * MB, types: ["jpg", "png", "webp", "pdf", "heic", "mp4", "docx", "xlsx"] },
 };
 
-const EXT = { jpeg: "jpg", jpg: "jpg", png: "png", webp: "webp", pdf: "pdf", heic: "heic" };
+const EXT = {
+  jpeg: "jpg",
+  jpg: "jpg",
+  png: "png",
+  webp: "webp",
+  pdf: "pdf",
+  heic: "heic",
+  heif: "heic",
+};
+/** Phone photos: HEIC/HEIF is often not covered by "image/*" on desktop pickers. */
+export const PHOTO_ACCEPT = "image/*,.heic,.heif";
 const EXT_EXTRA = { svg: "svg", ico: "ico", mp4: "mp4", docx: "docx", xlsx: "xlsx" };
 
 function magic(b, name) {

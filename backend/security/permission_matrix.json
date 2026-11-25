@@ -428,6 +428,9 @@
  "GET /api/health": [
   "<public>"
  ],
+ "GET /api/health/host-proof": [
+  "<public>"
+ ],
  "GET /api/home/bundle": [
   "masters.project.view"
  ],

@@ -155,9 +155,8 @@ async def run(why: str, by: dict | None = None, rid: str | None = None) -> dict:
             prim["reason"] = f"primary copy failed: {type(e).__name__}: {str(e)[:120]}"
         prim["verified"] = prim["reason"] is None
         prim["state"] = "ok" if prim["verified"] else "failed"
-        state, why2 = secondary_plan(
-            supa.routing_on(), await _supabase_used(), supa.plan_bytes(), d["size"], supa.file_limit()
-        )
+        routed = await __import__("services.media", fromlist=["x"]).ensure_routing()  # 3V-D r1: no request needed
+        state, why2 = secondary_plan(routed, await _supabase_used(), supa.plan_bytes(), d["size"], supa.file_limit())
         sec = {"state": state, "reason": why2, "verified": False}
         if state == "write":
             sp = f"{env}/_backups/{date}/{rid}"

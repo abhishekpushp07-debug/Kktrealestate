@@ -118,7 +118,7 @@ export async function uploadResumable(file, meta, onProgress) {
 
 export function ResumableUpload({
   meta,
-  accept = "image/*,.pdf,.docx,.xlsx,.mp4",
+  accept = "image/*,.heic,.heif,.pdf,.docx,.xlsx,.mp4",
   multiple = true,
   onDone,
   label = "Upload",

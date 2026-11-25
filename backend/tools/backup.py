@@ -19,7 +19,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 log = logging.getLogger("backup")
-BACKUP_DIR = os.environ.get("BACKUP_DIR", "/app/backups")
+BACKUP_DIR = os.environ.get("BACKUP_DIR", "/root/kkt_db_backups")  # 3V-D r1: never inside /app (manual use only)
 _TEST_RE = re.compile(r"(_test|^test_|_scale|^kkt_scale)", re.I)
 
 

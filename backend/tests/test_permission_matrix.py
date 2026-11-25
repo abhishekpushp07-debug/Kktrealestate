@@ -17,6 +17,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 OPEN_EXACT = {
     "/api/health",
+    "/api/health/host-proof",
     "/api/ready",
     "/api/messaging/webhooks/resend",
     "/api/auth/login",
