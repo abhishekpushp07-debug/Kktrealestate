@@ -17494,6 +17494,56 @@
     ]
    }
   },
+  "/api/admin/ops/storage/cross-env": {
+   "get": {
+    "description": "Root (3V-C follow-up): files pointing to the other environment's folder \u2014 the Owner's list.",
+    "operationId": "storage_cross_env_api_admin_ops_storage_cross_env_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Storage Cross Env",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
+  "/api/admin/ops/storage/test": {
+   "post": {
+    "description": "3V-B REQ-722\u2026723: round-trip on every bucket (Owner / Super Admin). Probes are removed whatever happens.",
+    "operationId": "storage_test_now_api_admin_ops_storage_test_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Storage Test Now",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
   "/api/admin/propagation": {
    "get": {
     "operationId": "propagation_health_api_admin_propagation_get",

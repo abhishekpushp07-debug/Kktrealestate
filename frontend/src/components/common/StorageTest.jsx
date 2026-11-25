@@ -32,7 +32,13 @@ export function StorageTest({ s }) {
   return (
     <div className="mt-2 space-y-1 text-sm" data-testid="ops-storage-test">
       {owner && (
-        <Button size="sm" variant="outline" disabled={busy} onClick={run} data-testid="ops-storage-test-btn">
+        <Button
+          size="sm"
+          variant="outline"
+          disabled={busy}
+          onClick={run}
+          data-testid="ops-storage-test-btn"
+        >
           {busy ? "Testing storage…" : "Test storage"}
         </Button>
       )}
@@ -45,10 +51,18 @@ export function StorageTest({ s }) {
         </p>
       )}
       {s && (
-        <p className={`text-xs ${n ? "text-amber-700" : "text-txt-muted"}`} data-testid="ops-storage-cross-env">
+        <p
+          className={`text-xs ${n ? "text-amber-700" : "text-txt-muted"}`}
+          data-testid="ops-storage-cross-env"
+        >
           Files pointing to the other environment: {n}
           {n > 0 && owner && (
-            <button type="button" className="ml-2 underline" onClick={list} data-testid="ops-storage-cross-env-list">
+            <button
+              type="button"
+              className="ml-2 underline"
+              onClick={list}
+              data-testid="ops-storage-cross-env-list"
+            >
               show
             </button>
           )}

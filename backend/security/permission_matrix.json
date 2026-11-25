@@ -114,6 +114,9 @@
  "GET /api/admin/ops": [
   "admin.system_health.view"
  ],
+ "GET /api/admin/ops/storage/cross-env": [
+  "admin.data.backup"
+ ],
  "GET /api/admin/propagation": [
   "admin.system_health.view"
  ],
@@ -1332,6 +1335,9 @@
   "admin.system_health.view"
  ],
  "POST /api/admin/ops/offsite-copy": [
+  "admin.data.backup"
+ ],
+ "POST /api/admin/ops/storage/test": [
   "admin.data.backup"
  ],
  "POST /api/admin/recompute-counters": [
