@@ -281,6 +281,9 @@ async def build_demand_pdf(booking_id: str, demand_id: str, user: dict) -> tuple
         ]
     )
     d.p(f"<b>Amount in words:</b> {j['amount_in_words']}")
+    if dm.get("agreement_remark"):  # 3O REQ-652: the overflow remark on the customer's letter
+        d.p(f"<b>Remark:</b> {dm['agreement_remark']} — Account {_pdf.inr(dm['account_demand_paise'])} is billed "
+            "beyond 10 % before the agreement.")  # fmt: skip
     if bank:
         d.h2("Bank details for account payments")
         d.kv(
@@ -610,8 +613,8 @@ def _sched_table(d, b: dict, sched: list[dict]) -> None:
             _pdf.inr(sum(x["total_paise"] for x in sched)),
         ],
     )
-    if BR.held_total(b):
-        d.p(f"Account {_pdf.inr(BR.held_total(b))} held until agreement — billed on agreement.")
+    if BR.before_agreement_line(b):  # 3O REQ-654: replaces the 3D1/3D2 "held until agreement" line
+        d.p(BR.before_agreement_line(b) + ".")
 
 
 async def _allotment_data(booking_id: str, user: dict, pdf: bool = False):

@@ -360,17 +360,20 @@ async def reproportion_open_demands(
     rem_a = target_a - sum(d["account_demand_paise"] for d in fixed)
     open_pct = sum(pct(d) for d in open_) or 1
     changed, acc_c, acc_a = 0, 0, 0
+    fixed_a = sum(d["account_demand_paise"] for d in fixed)
     for i, d in enumerate(open_):
         last = i == len(open_) - 1
         c = rem_c - acc_c if last else rupees_whole(rem_c * pct(d) / open_pct)
         a = rem_a - acc_a if last else rupees_whole(rem_a * pct(d) / open_pct)
         c, a = max(c, d.get("cash_paid_paise", 0) or 0), max(a, d.get("account_paid_paise", 0) or 0)
+        note = BR.remark(booking, fixed_a + acc_a, a) if BR.rule_of(booking) == BR.P5_FIRST else None
         acc_c, acc_a = acc_c + c, acc_a + a
         if (c, a) != (d["cash_demand_paise"], d["account_demand_paise"]):
             await db.demands.update_one(
                 {"id": d["id"]},
                 {
                     "$set": {
+                        **({"agreement_remark": note} if note else {}),
                         "cash_demand_paise": c,
                         "account_demand_paise": a,
                         "total_demand_paise": c + a,

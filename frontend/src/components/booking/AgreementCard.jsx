@@ -108,12 +108,6 @@ export function AgreementCard({ b, onChanged, label }) {
             testId="agreement-account-received"
           />
           <Fact
-            label="Held now (stages reached)"
-            value={r(c.held_paise)}
-            testId="agreement-held"
-            strong
-          />
-          <Fact
             label="Total agreement value"
             value={r(c.agreement_value_paise)}
             testId="agreement-value"
@@ -122,6 +116,14 @@ export function AgreementCard({ b, onChanged, label }) {
         {c.pending_cheques_paise > 0 && (
           <p className="mt-3 text-xs text-[#b7791f]" data-testid="agreement-pending-cheques">
             Cheques still to clear: {r(c.pending_cheques_paise)} — they count once cleared.
+          </p>
+        )}
+        {c.account_billed_above_cap && (
+          <p
+            className="mt-3 rounded-md bg-brick-50 px-3 py-2 text-sm font-semibold text-brick"
+            data-testid="agreement-beyond-cap-banner"
+          >
+            Account billing beyond 10 % — agreement pending. Complete the agreement immediately.
           </p>
         )}
         {c.account_above_cap && (
@@ -294,7 +296,6 @@ function AgreementForm({ b, c, registrationOnly, onClose, onDone }) {
               <Part n={1} title="Readiness">
                 <div className="flex flex-wrap gap-6">
                   <Fact label="P5 left" value={r(c.p5_left_paise)} testId="form-p5-left" strong />
-                  <Fact label="Held until agreement" value={r(c.held_paise)} testId="form-held" />
                   <Fact
                     label="PAN on file"
                     value={c.kyc_pan_on_file ? "Yes" : "No"}
@@ -437,7 +438,7 @@ function AgreementForm({ b, c, registrationOnly, onClose, onDone }) {
                       its GST
                     </li>
                   ) : (
-                    <li>Nothing held — no catch-up bill</li>
+                    <li>Nothing outstanding — no catch-up bill</li>
                   )}
                 </ul>
               ) : (

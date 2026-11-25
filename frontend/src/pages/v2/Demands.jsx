@@ -15,6 +15,7 @@ import api, { errMsg, BASE_PATH } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
 import { fmtDate, inr, inrShort } from "@/lib/format";
+import { AgreementRemark } from "@/components/common/AgreementRemark";
 import { Card, EmptyState, Skeleton, StatusPill } from "@/components/v2";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import { Button } from "@/components/ui/button";
@@ -633,6 +634,10 @@ function GroupT({ tk, t, to, toggle, can, onVoid, onRemind, today }) {
                 <span className={cn("font-semibold text-ink-950", r.voided && "line-through")}>
                   {r.demand_number}
                 </span>
+                <AgreementRemark
+                  text={r.agreement_remark}
+                  testId={`demand-remark-${r.demand_number}`}
+                />
                 <span className="text-txt-muted">
                   {fmtDate(r.demand_date)} → due {fmtDate(r.due_date)}
                 </span>

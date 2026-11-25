@@ -77,7 +77,6 @@ function Row({ r }) {
           <div className="text-xs text-txt-secondary">cap {inr(r.cap_paise / 100)}</div>
         )}
       </td>
-      <td className="px-3 py-2 text-right tabular-nums">{inr(r.held_paise / 100)}</td>
       <td className="px-3 py-2 text-right tabular-nums">{r.days_in_status ?? "—"}</td>
       <td className="px-3 py-2">
         <Alerts items={r.alerts} />
@@ -123,8 +122,17 @@ export default function AgreementDesk() {
         <div>
           <h1 className="text-2xl font-semibold">Agreement desk</h1>
           <p className="text-sm text-txt-secondary">
-            Who is ready to sign, who still has P5 left, and how much Account billing is held.
+            Who is ready to sign, who still has P5 left, and whose Account billing has gone beyond
+            10 %.
           </p>
+          {data?.account_beyond_cap_count > 0 && (
+            <p
+              className="mt-2 rounded-md bg-brick-50 px-3 py-1.5 text-sm font-semibold text-brick"
+              data-testid="desk-beyond-cap-count"
+            >
+              Account billing beyond 10 % — agreement pending: {data.account_beyond_cap_count}
+            </p>
+          )}
         </div>
         <div className="flex gap-2">
           <Button
@@ -211,7 +219,6 @@ export default function AgreementDesk() {
                 <th className="px-3 py-2">Status</th>
                 <th className="px-3 py-2 text-right">P5</th>
                 <th className="px-3 py-2 text-right">Account vs cap</th>
-                <th className="px-3 py-2 text-right">Held until agreement</th>
                 <th className="px-3 py-2 text-right">Days</th>
                 <th className="px-3 py-2">Alerts</th>
                 <th className="px-3 py-2">Actions</th>

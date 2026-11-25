@@ -171,7 +171,7 @@ async def _dataset(user: dict, f: dict) -> dict:
 
     ags = await status_map(bids)  # 3A REQ-542: shown only; no total reads them
     for r in out:
-        r["agreement_status"], r["held_until_agreement"] = ags.get(r["booking_id"], (None, 0))
+        r["agreement_status"] = ags.get(r["booking_id"])
     pq = {
         "company_id": cid,
         "booking_id": {"$in": bids},

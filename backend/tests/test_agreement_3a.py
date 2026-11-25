@@ -1,4 +1,4 @@
-"""3A end to end on the private backend: P5-first stage raises, held, "Ask for full P5", the gate, override, catch-up,
+"""3A end to end on the private backend: P5-first stage raises, 3O overflow (nothing held), "Ask for full P5", the gate, override, catch-up,
 registration and the old "Agreement signed" action (p5_first only — proportional bookings are unchanged)."""
 
 import os
@@ -65,7 +65,8 @@ def _plan_bills(bid):
     return sorted(DB.demands.find(q, {"_id": 0}), key=lambda d: d["installment_seq"])
 
 
-def test_stage_raises_follow_p5_first_and_hold(admin_headers):
+def test_stage_raises_follow_p5_first_and_overflow(admin_headers):
+    """3O (supersedes JRN-304 'held'): once P5 is fully billed the rest of each stage is Account, with the remark."""
     h = admin_headers
     b = _p5_first_booking(h)
     A, P = b["account_agreed_paise"], b["cash_agreed_paise"]
@@ -78,15 +79,17 @@ def test_stage_raises_follow_p5_first_and_hold(admin_headers):
         90,
     ]
     assert all(d["total_demand_paise"] > 0 for d in bills)
+    doc = DB.bookings.find_one({"id": b["id"]}, {"_id": 0})  # the stored rule (the API view omits billing_rule)
     bc = ba = 0
     for d in bills:
-        dc, da, _ = BR.step(A, P, d["cumulative_percent"], False, bc, ba)
+        dc, da, held = BR.step(A, P, d["cumulative_percent"], False, bc, ba)
         assert (d["cash_demand_paise"], d["account_demand_paise"]) == (dc, da), d["installment_name"]
+        assert held == 0 and d.get("agreement_remark") == BR.remark(doc, ba, da), d["installment_name"]
         bc, ba = bc + dc, ba + da
-    assert ba <= BR.cap(A) and bc == min(P, bc)
+    assert bc + ba == BR.pct_of(A + P, 90)  # REQ-657: billed = s × D, nothing held
     card = _get(h, f"/bookings/{b['id']}/agreement")
-    assert card["rule"] == "p5_first" and card["status"] == "Not ready"
-    assert card["held_paise"] == BR.pct_of(A + P, 90) - bc - ba > 0
+    assert card["rule"] == "p5_first" and card["status"] == "Not ready" and "held_paise" not in card
+    assert card["account_billed_above_cap"] == (ba > BR.cap(A))
     gst = next(l for l in _get(h, f"/bookings/{b['id']}")["other_charges"] if l["code"] == "AGR_GST")
     assert gst["demanded_paise"] == BR.gst_target(gst["total_paise"], ba, A)  # GST follows the Account billed
 
@@ -101,16 +104,17 @@ def test_gate_override_and_catch_up(admin_headers):
     assert r.status_code == 409 and r.json()["code"] == "P5_LEFT", r.text
     r = _post(sales, f"/bookings/{b['id']}/agreement", {**body, "override_reason": "owner said so"})
     assert r.status_code == 403 and r.json()["code"] == "P5_LEFT", r.text
-    held = _get(h, f"/bookings/{b['id']}/agreement")["held_paise"]
     prev = _post(
         h, f"/bookings/{b['id']}/agreement", {**body, "override_reason": "Bank loan sanctioned", "preview": True}
-    )
-    assert prev.json()["catch_up_account_paise"] == held and prev.json()["p5_bill_paise"] == 0, prev.text
+    ).json()
+    # 3O (supersedes the JRN-309 catch-up clause): nothing is held, so no Account catch-up (REQ-655)
+    assert prev["catch_up_account_paise"] == 0 and prev["p5_bill_paise"] == 0, prev
+    n = 1 if prev["catch_up_cash_paise"] else 0  # only a P5 shortfall (if any) is still caught up
     r = _post(h, f"/bookings/{b['id']}/agreement", {**body, "override_reason": "Bank loan sanctioned"})
-    assert r.status_code == 200 and r.json()["status"] == "Signed (override)" and len(r.json()["bills"]) == 1, r.text
+    assert r.status_code == 200 and r.json()["status"] == "Signed (override)" and len(r.json()["bills"]) == n, r.text
     assert _post(h, f"/bookings/{b['id']}/agreement", {**body, "override_reason": "again"}).status_code == 409
     card = _get(h, f"/bookings/{b['id']}/agreement")
-    assert card["held_paise"] == 0 and card["status"] == "Signed (override)"
+    assert not card["account_billed_above_cap"] and card["status"] == "Signed (override)"
     assert (
         card["account_billed_paise"]
         == BR.pct_of(b["account_agreed_paise"] + b["cash_agreed_paise"], 90) - card["p5_billed_paise"]
@@ -149,7 +153,7 @@ def test_ask_full_p5_then_ready_then_signed(admin_headers):
 def test_proportional_booking_old_action_unchanged(admin_headers):
     b = DB.bookings.find_one({"status": "Active", "billing_rule": "proportional"}, {"_id": 0, "id": 1})
     card = _get(admin_headers, f"/bookings/{b['id']}/agreement")
-    assert card["rule"] == "proportional" and card["held_paise"] == 0 and not card["can_ask_full_p5"]
+    assert card["rule"] == "proportional" and not card["account_billed_above_cap"] and not card["can_ask_full_p5"]
 
 
 def test_agreement_desk_json_excel_pdf(admin_headers):
@@ -157,11 +161,12 @@ def test_agreement_desk_json_excel_pdf(admin_headers):
     assert r.status_code == 200, r.text
     d = r.json()
     assert set(d["counts"]) == {"Not ready", "Ready for agreement", "Signed", "Signed (override)", "Registered"}
-    assert d["total"] == len(d["items"]) and d["held_total_paise"] >= 0
+    assert d["total"] == len(d["items"]) and "held_total_paise" not in d
+    assert d["account_beyond_cap_count"] == sum(1 for r in d["items"] if r["account_billed_above_cap"])
     for row in d["items"]:
-        assert row["held_paise"] >= 0 and isinstance(row["alerts"], list)
+        assert "held_paise" not in row and isinstance(row["alerts"], list)
         if row["rule"] != BR.P5_FIRST:
-            assert row["held_paise"] == 0
+            assert not row["account_billed_above_cap"]
     one = requests.get(
         f"{API}/bookings/agreement-desk/list", params={"status": "Not ready"}, headers=admin_headers, timeout=60
     ).json()
@@ -188,21 +193,28 @@ def _paper(b):
     return DB.files.find_one({"company_id": b["company_id"], "is_active": {"$ne": False}}, {"_id": 0, "id": 1})["id"]
 
 
-def test_stage_with_nothing_to_bill_is_a_marker_not_a_zero_bill(admin_headers):
-    """P5 ≈ 60 % of the deal: P5 is fully billed by 70 %, Account sits at its cap, so the 90 % stage bills nothing."""
+def test_overflow_stage_bills_account_with_remark(admin_headers):
+    """3O (supersedes the 3A marker case): P5 ≈ 60 % of the deal is fully billed by 70 %, so the 90 % stage bills
+    Account beyond the cap, with the remark, the alert, and no marker."""
     h = admin_headers
     b = _p5_first_booking(h, share=0.6)
     A, P = b["account_agreed_paise"], b["cash_agreed_paise"]
     live = _plan_bills(b["id"])
     assert all(d["total_demand_paise"] > 0 for d in live), [d["total_demand_paise"] for d in live]
     doc = DB.bookings.find_one({"id": b["id"]})
-    assert [m["installment_seq"] for m in doc["stage_markers"]] == [4] and doc["raised_percent"] == 90
-    assert not DB.demands.find_one({"booking_id": b["id"], "installment_seq": 4})  # no ₹0 bill, no number
+    assert not doc.get("stage_markers") and doc["raised_percent"] == 90
+    s4 = DB.demands.find_one({"booking_id": b["id"], "installment_seq": 4})
+    assert s4["cash_demand_paise"] == 0 and s4["account_demand_paise"] > 0 and s4["agreement_remark"] == BR.REMARK
     bc, ba = sum(d["cash_demand_paise"] for d in live), sum(d["account_demand_paise"] for d in live)
     card = _get(h, f"/bookings/{b['id']}/agreement")
-    assert bc == P and ba == BR.cap(A) and card["held_paise"] == BR.pct_of(A + P, 90) - bc - ba > 0
-    sched = {r["seq"]: r for r in _get(h, f"/bookings/{b['id']}/schedule")["items"]}
-    assert sched[4]["status"] == "Held until agreement" and sched[5]["status"] == "Not yet due"
+    assert bc == P and ba == BR.pct_of(A + P, 90) - P > BR.cap(A) and card["account_billed_above_cap"]
+    desk = _get(h, "/bookings/agreement-desk/list?page_size=500")["items"]
+    row = next((x for x in desk if x["booking_id"] == b["id"]), None)
+    assert row is None or any(a["text"] == BR.OVERFLOW_ALERT for a in row["alerts"])  # REQ-653 on the desk
+    sch = _get(h, f"/bookings/{b['id']}/schedule")
+    sched = {r["seq"]: r for r in sch["items"]}
+    assert sched[4]["remark"] == BR.REMARK and sched[5]["status"] == "Not yet due"
+    assert sch["before_agreement_line"].startswith("Before agreement: Account stays at ")
     queued = {i for q in DB.letter_queue.find({"booking_id": b["id"]}) for i in q.get("demand_ids") or []}
     real = {d["id"] for d in DB.demands.find({"booking_id": b["id"], "total_demand_paise": {"$gt": 0}}, {"id": 1})}
     assert queued <= real  # letters only for real (non-₹0) bills
@@ -211,15 +223,15 @@ def test_stage_with_nothing_to_bill_is_a_marker_not_a_zero_bill(admin_headers):
     # re-running the raise is idempotent: no second marker, no new bill
     r = _post(h, f"/bookings/{b['id']}/agreement/ask-p5", {"due_date": date.today().isoformat(), "preview": True})
     assert r.status_code == 409  # P5 already fully billed: nothing to ask
-    assert len(DB.bookings.find_one({"id": b["id"]})["stage_markers"]) == 1
-    # after the agreement the catch-up bills exactly the held amount; the marker stays a marker
+    assert not DB.bookings.find_one({"id": b["id"]}).get("stage_markers")
+    # agreement after overflow: nothing outstanding → no catch-up bill (REQ-655); the alert clears
     r = _post(
         h,
         f"/bookings/{b['id']}/agreement",
         {"signed_on": date.today().isoformat(), "paper_file_ids": [_paper(b)], "override_reason": "3A test"},
     )
-    assert r.status_code == 200, r.text
-    assert _get(h, f"/bookings/{b['id']}/agreement")["held_paise"] == 0
+    assert r.status_code == 200 and r.json()["bills"] == [], r.text
+    assert not _get(h, f"/bookings/{b['id']}/agreement")["account_billed_above_cap"]
 
 
 def test_plan_change_revision_keep_the_agreement(admin_headers):
@@ -244,7 +256,7 @@ def test_plan_change_revision_keep_the_agreement(admin_headers):
     assert doc["plan_acceptance"]["marked_at"] == signed and doc["agreement"]["status"] == "Signed"
     card = _get(h, f"/bookings/{b['id']}/agreement")
     D = b["account_agreed_paise"] + b["cash_agreed_paise"]
-    assert card["status"] == "Signed (override)" and card["held_paise"] == 0
+    assert card["status"] == "Signed (override)" and not card["account_billed_above_cap"]
     assert card["p5_billed_paise"] + card["account_billed_paise"] == BR.pct_of(D, 30)
     gst = next(l for l in _get(h, f"/bookings/{b['id']}")["other_charges"] if l["code"] == "AGR_GST")
     assert gst["demanded_paise"] == BR.gst_target(gst["total_paise"], card["account_billed_paise"], A0)  # rewound
@@ -257,7 +269,7 @@ def test_plan_change_revision_keep_the_agreement(admin_headers):
     r = _post(h, f"/bookings/{b['id']}/agreement-revisions", rev)
     assert r.status_code in (200, 201), r.text
     card = _get(h, f"/bookings/{b['id']}/agreement")
-    assert card["status"] == "Signed (override)" and card["held_paise"] == 0
+    assert card["status"] == "Signed (override)" and not card["account_billed_above_cap"]
     assert DB.bookings.find_one({"id": b["id"]})["plan_acceptance"]["marked_at"] == signed
     # flat transfer on the agreed booking (same agreement): agreement kept, nothing held
     f2, _ = _costed(h)
@@ -268,7 +280,7 @@ def test_plan_change_revision_keep_the_agreement(admin_headers):
     )
     assert r.status_code in (200, 201), r.text
     card = _get(h, f"/bookings/{b['id']}/agreement")
-    assert card["status"] == "Signed (override)" and card["held_paise"] == 0
+    assert card["status"] == "Signed (override)" and not card["account_billed_above_cap"]
     assert DB.bookings.find_one({"id": b["id"]})["plan_acceptance"]["marked_at"] == signed
 
 

@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import { FileSignature } from "lucide-react";
 import { useFetch } from "@/hooks/useList";
 import { useAuth } from "@/context/AuthContext";
-import { inr } from "@/lib/format";
 
 /** 3A REQ-540: agreement counts on Home, linking to the Agreement desk. */
 export function AgreementHome() {
@@ -21,9 +20,11 @@ export function AgreementHome() {
       <FileSignature className="h-4 w-4" />
       <span data-testid="home-agreement-ready">{ready} ready for agreement</span>
       <span data-testid="home-agreement-not-ready">{c["Not ready"] || 0} not ready</span>
-      <span data-testid="home-agreement-held">
-        Held until agreement {inr((data.held_total_paise || 0) / 100)}
-      </span>
+      {data.account_beyond_cap_count > 0 && (
+        <span className="font-semibold text-brick" data-testid="home-agreement-beyond-cap">
+          Account billing beyond 10 % — agreement pending: {data.account_beyond_cap_count}
+        </span>
+      )}
     </Link>
   );
 }

@@ -219,7 +219,6 @@ const CH = [
   "Advance",
   "Days",
   "Agreement",
-  "Held until agreement",
 ];
 export const custRow = (r) => [
   r.booking_number,
@@ -232,7 +231,6 @@ export const custRow = (r) => [
   r.advance_total,
   r.days_overdue || 0,
   r.agreement_status || "—",
-  r.held_until_agreement || 0,
 ];
 const BAND = [
   ["band_90p", "90+ days"],
@@ -257,7 +255,6 @@ const DH = [
   "Due Account",
   "Days",
   "Agreement",
-  "Held until agreement",
 ];
 /** JRN-292: the dues list on screen — who to call, how late, and the P5 / Account split. */
 export function DuesTable({ rows, id }) {
@@ -282,9 +279,8 @@ export function DuesTable({ rows, id }) {
         r.account_dues,
         r.days_overdue || 0,
         r.agreement_status || "—",
-        r.held_until_agreement || 0,
       ])}
-      money={[7, 8, 9, 10, 11, 12, 15]}
+      money={[7, 8, 9, 10, 11, 12]}
       links={rows.map((r) => `/bookings/${r.booking_id}`)}
     />
   );

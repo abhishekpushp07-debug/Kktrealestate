@@ -81,7 +81,6 @@ REGISTRY = {
             {"key": "booking_number", "label": "Booking no.", "type": "code", "width": 13},
             {"key": "booking_date", "label": "Booking date", "type": "date", "width": 11},
             {"key": "agreement_status", "label": "Agreement", "type": "text", "width": 14},  # 3A REQ-542
-            {"key": "held_until_agreement", "label": "Held until agreement", "type": M, "width": 12},
         ],
         "totals": [
             "agreement_value",

@@ -736,7 +736,7 @@ async def booking_schedule(booking_id: str, user: dict = Depends(require("sales.
             "acceptance": b.get("plan_acceptance"),
             "items": rows,
             "next": next((r for r in rows if r["status"] == "Not yet due"), None),
-            "held_until_agreement_paise": BR.held_total(b),  # 3D1: one explanatory line under the schedule
+            "before_agreement_line": BR.before_agreement_line(b),  # 3O REQ-654 (replaces the held line)
         }
     )
 

@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import api, { errMsg } from "@/lib/api";
 import { fmtDate, inr } from "@/lib/format";
+import { AgreementRemark } from "@/components/common/AgreementRemark";
 
 export const STATUS_TONE = {
   "Not yet due": "bg-warm-50 text-txt-secondary",
@@ -25,7 +26,7 @@ function splitter(rule, P, A) {
   return (s, pct) => {
     if (rule !== "p5_first") return [pctPaise(P, pct), pctPaise(A, pct)];
     const T = pctOf(A + P, s);
-    const at = Math.min(pctOf(A, s), pctOf(A, 10));
+    const at = Math.min(Math.max(Math.min(pctOf(A, s), pctOf(A, 10)), T - P), A); // 3O overflow
     const da = Math.max(0, at - ba);
     const dc = Math.max(0, Math.min(P, T - Math.max(at, ba)) - bc);
     bc += dc;
@@ -52,7 +53,6 @@ export function SchedulePreview({ plan, cash, account, bookingDate, rule }) {
             : null;
     return { ...i, cum, exp, c, a };
   });
-  const held = rule === "p5_first" ? account - pctOf(account, 10) : 0;
   return (
     <>
       <table className="w-full text-xs" data-testid="schedule-preview">
@@ -81,17 +81,25 @@ export function SchedulePreview({ plan, cash, account, bookingDate, rule }) {
           ))}
         </tbody>
       </table>
-      <HeldLine amount={held > 0 ? held : 0} testId="schedule-preview-held" />
+      {rule === "p5_first" && (
+        <BeforeAgreementLine
+          text={
+            `Before agreement: Account stays at ${inr(pctOf(account, 10))} until P5 is fully billed; ` +
+            "after that, Account bills continue marked 'Agreement pending'"
+          }
+          testId="schedule-preview-before-agreement"
+        />
+      )}
     </>
   );
 }
 
-// 3D1: P5-first keeps most of the Account until the agreement — say so, so ₹0 Account rows don't look like a bug
-export function HeldLine({ amount, testId }) {
-  if (!amount) return null;
+// 3O REQ-654: the one line that explains P5-first before the agreement (replaces "held until agreement")
+export function BeforeAgreementLine({ text, testId }) {
+  if (!text) return null;
   return (
     <p className="mt-2 text-xs text-txt-secondary" data-testid={testId}>
-      Account {inr(amount)} held until agreement — billed on agreement
+      {text}
     </p>
   );
 }
@@ -167,6 +175,7 @@ export function BookingScheduleTab({ bookingId }) {
                       {r.demand_number}
                     </span>
                   )}
+                  <AgreementRemark text={r.remark} testId={`schedule-remark-${r.seq}`} />
                 </td>
                 <td className="px-3 py-2 text-right tabular">{r.percent}%</td>
                 <td className="px-3 py-2 text-txt-secondary">{r.trigger_label}</td>
@@ -196,7 +205,7 @@ export function BookingScheduleTab({ bookingId }) {
           </tbody>
         </table>
         <div className="px-3 pb-3">
-          <HeldLine amount={d.held_until_agreement || 0} testId="schedule-held" />
+          <BeforeAgreementLine text={d.before_agreement_line} testId="schedule-before-agreement" />
         </div>
       </div>
     </div>

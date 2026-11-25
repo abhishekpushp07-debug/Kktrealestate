@@ -33,6 +33,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { shareLabel, inr, inrShort, fmtDate, fmtDateTime } from "@/lib/format";
+import { AgreementRemark } from "@/components/common/AgreementRemark";
 import { cn } from "@/lib/utils";
 import { Card, Money, Num, StatusPill, Tabs } from "@/components/v2";
 import { MoneyStrip } from "@/components/booking/MoneyStrip";
@@ -427,7 +428,13 @@ export default function BookingDetail() {
                   <HistoryButton entityType="demand" entityId={d.id} label={d.demand_number} />
                 </span>
               </td>
-              <td className="px-3 py-2">{d.milestone_name}</td>
+              <td className="px-3 py-2">
+                {d.milestone_name}
+                <AgreementRemark
+                  text={d.agreement_remark}
+                  testId={`booking-demand-remark-${d.demand_number}`}
+                />
+              </td>
               <td className="px-3 py-2" data-testid={`demand-pct-${d.id}`}>
                 {d.percent != null ? `${d.percent} %` : "—"}
                 <span className="block text-[11px] text-txt-muted">

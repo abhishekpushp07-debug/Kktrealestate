@@ -788,8 +788,8 @@ def pytest_sessionfinish(session, exitstatus):
     if session.testsfailed and os.path.exists("/tmp/kkt_test_backend.log"):
         import shutil
 
-        os.makedirs("/app/memory/qa/test_logs", exist_ok=True)
-        shutil.copy("/tmp/kkt_test_backend.log", f"/app/memory/qa/test_logs/backend_{int(time.time())}.log")
+        os.makedirs("/root/kkt_qa_archive/test_logs", exist_ok=True)  # outside /app: never shipped
+        shutil.copy("/tmp/kkt_test_backend.log", f"/root/kkt_qa_archive/test_logs/backend_{int(time.time())}.log")
 
 
 def _migration_idle(timeout: float = 180) -> None:

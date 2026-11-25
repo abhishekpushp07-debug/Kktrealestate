@@ -8,6 +8,7 @@ import { useFetch } from "@/hooks/useList";
 import { BASE_PATH } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import { shareLabel, actionLabel, fmtDate, fmtDateTime, inr, inrShort } from "@/lib/format";
+import { AgreementRemark } from "@/components/common/AgreementRemark";
 import { Card, EmptyState, Skeleton, StatusPill } from "@/components/v2";
 import { SendReminderButton } from "@/components/common/SendReminderButton";
 import { PriceSummary } from "@/components/common/BreakdownCard";
@@ -380,6 +381,10 @@ export function DemandsTab({ items, loading, can }) {
                     ]
                       .filter(Boolean)
                       .join(" · ")}
+                    <AgreementRemark
+                      text={d.agreement_remark}
+                      testId={`c360-demand-remark-${d.demand_number}`}
+                    />
                   </td>
                   <td className="px-4 py-2">{fmtDate(d.demand_date)}</td>
                   <td className="px-4 py-2">

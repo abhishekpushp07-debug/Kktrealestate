@@ -54,7 +54,6 @@ def figures(b: dict, demands: list[dict]) -> dict:
     recv_c, recv_a = s.get("cash_paid_paise") or 0, s.get("account_paid_paise") or 0
     bc, ba = BR.billed(demands)
     p5_left = max(0, p_net - recv_c)
-    held = BR.held(b, b.get("raised_percent") or 0, bc, ba)
     return {
         "rule": BR.rule_of(b),
         "p5_total_paise": P,
@@ -67,7 +66,7 @@ def figures(b: dict, demands: list[dict]) -> dict:
         "account_billed_paise": ba,
         "cap_paise": BR.cap(A),
         "account_above_cap": BR.rule_of(b) == BR.P5_FIRST and not BR.is_agreed(b) and recv_a > BR.cap(A),
-        "held_paise": held,
+        "account_billed_above_cap": BR.overflowing(b, ba),  # 3O REQ-653 (3O retired "held until agreement")
         "pending_cheques_paise": s.get("pending_cheques_paise") or 0,
         "status": status_of(b, p5_left),
     }
@@ -241,7 +240,7 @@ async def save(b: dict, user: dict, body: dict, preview: bool) -> dict:
     due = (signed + timedelta(days=CATCH_UP_DUE_DAYS)).isoformat()
     plan = {"p5_bill_paise": p5_bill, "catch_up_cash_paise": dc, "catch_up_account_paise": da, "due_date": due}
     if preview:
-        return {"preview": True, **plan, "override": bool(override), "held_paise": c["held_paise"]}
+        return {"preview": True, **plan, "override": bool(override)}
     reg = body.get("registration") or None
     ag = {
         "signed_on": signed.isoformat(),
@@ -286,7 +285,7 @@ async def save(b: dict, user: dict, body: dict, preview: bool) -> dict:
         "booking.agreement_overridden" if override else "booking.agreement_done",
         "booking",
         b["id"],
-        before={"plan_acceptance": None, "p5_left_paise": c["p5_left_paise"], "held_paise": c["held_paise"]},
+        before={"plan_acceptance": None, "p5_left_paise": c["p5_left_paise"]},
         after={
             "agreement": ag,
             "booking_number": b["booking_number"],
@@ -362,8 +361,8 @@ def alerts(b: dict, f: dict, days: int | None, p5_overdue: bool) -> list[dict]:
             out.append({"tone": "green", "text": "Ready for agreement"})
     if f["account_above_cap"]:
         out.append({"tone": "info", "text": "Account above 10 % before agreement — allowed, noted"})
-    if f["held_paise"]:
-        out.append({"tone": "info", "text": f"{fmt_inr(f['held_paise'])} held until agreement"})
+    if f["account_billed_above_cap"]:
+        out.append({"tone": "red", "text": BR.OVERFLOW_ALERT, "code": "ACCOUNT_BEYOND_CAP"})
     if st.startswith("Signed") and days is not None and days > SIGNED_UNREGISTERED_DAYS:
         out.append({"tone": "amber", "text": f"Signed, not registered {days} days"})
     if (
@@ -389,14 +388,14 @@ async def _billed_map(ids: list[str]) -> dict:
 
 
 async def status_map(booking_ids: list[str]) -> dict:
-    """REQ-542: {booking_id: (agreement status, held until agreement paise)} for report rows (read only)."""
+    """REQ-542: {booking_id: agreement status} for report rows (read only; 3O retired the held figure)."""
     books = await db.bookings.find({"id": {"$in": booking_ids}}, _B).to_list(None)
     billed = await _billed_map([b["id"] for b in books if BR.rule_of(b) == BR.P5_FIRST])
     out = {}
     for b in books:
         g = billed.get(b["id"]) or {}
         f = figures(b, [{"cash_demand_paise": g.get("c") or 0, "account_demand_paise": g.get("a") or 0}])
-        out[b["id"]] = (f["status"], f["held_paise"])
+        out[b["id"]] = f["status"]
     return out
 
 
@@ -469,7 +468,7 @@ async def desk(user: dict, project_id=None, block_id=None, status=None, family=N
                         "p5_left_paise",
                         "account_received_paise",
                         "cap_paise",
-                        "held_paise",
+                        "account_billed_above_cap",
                         "p5_billed_paise",
                     )
                 },
@@ -481,7 +480,8 @@ async def desk(user: dict, project_id=None, block_id=None, status=None, family=N
             }
         )
     rows.sort(key=lambda r: (STATUSES.index(r["status"]), -(r["days_in_status"] or 0)))
-    return {"items": rows, "counts": counts, "total": len(rows), "held_total_paise": sum(r["held_paise"] for r in rows)}
+    beyond = sum(1 for r in rows if r["account_billed_above_cap"])  # 3O REQ-653: the desk / Home count
+    return {"items": rows, "counts": counts, "total": len(rows), "account_beyond_cap_count": beyond}
 
 
 DESK_COLS = [
@@ -497,7 +497,6 @@ DESK_COLS = [
     ("P5 left", "p5_left_paise"),
     ("Account received", "account_received_paise"),
     ("Cap", "cap_paise"),
-    ("Held", "held_paise"),
     ("Days in status", "days_in_status"),
 ]
 

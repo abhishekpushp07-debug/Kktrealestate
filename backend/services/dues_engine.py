@@ -106,8 +106,10 @@ def schedule(booking: dict, block: dict, demands: list[dict]) -> list[dict]:
             pct_of(booking["account_agreed_paise"], ins["percent"]),
         )
         d = by_seq.get(ins["seq"])
+        note = (d or {}).get("agreement_remark")
         if p5f and not d:
             c_exp, a_exp, _ = BR.step(A, P, min(cum, 100), agreed, *billed)
+            note = BR.remark(booking, billed[1], a_exp)  # 3O: the planned overflow rows show the remark too
             billed[0], billed[1] = billed[0] + c_exp, billed[1] + a_exp
         exp = expected_date(ins, booking, block)
         if d:
@@ -120,8 +122,8 @@ def schedule(booking: dict, block: dict, demands: list[dict]) -> list[dict]:
                 if paid
                 else ("Overdue" if d["due_date"] < today else "Raised")
             )
-        elif ins["seq"] in marked:  # 3A: reached, nothing to bill now (P5 billed, Account at its cap)
-            paid, status = 0, "Held until agreement"
+        elif ins["seq"] in marked:  # 3A marker (reached, nothing billed); 3O bills it with the next stage raise
+            paid, status = 0, "Reached — billed with the next stage"
         else:
             paid, status = 0, "Not yet due"
         rows.append(
@@ -150,6 +152,7 @@ def schedule(booking: dict, block: dict, demands: list[dict]) -> list[dict]:
                 ),
                 "demand_id": d["id"] if d else None,
                 "demand_number": d["demand_number"] if d else None,
+                "remark": note,
             }
         )
     return rows
@@ -378,6 +381,7 @@ async def raise_demands(
         td = trigger_date(ins, booking, block)
         if not td or td > today:
             continue
+        billed_a_before = billed[1]
         cash_d, acc_d, cum = rule_raise(booking, cum, ins["percent"], billed)
         if cash_d + acc_d == 0 and BR.rule_of(booking) == BR.P5_FIRST:  # nothing to bill: a marker, never a ₹0 bill
             mark = {"installment_seq": ins["seq"], "installment_name": ins["name"], "percent": ins["percent"]}
@@ -415,6 +419,9 @@ async def raise_demands(
             "posted_at": posted_at,
             "created_at": now_iso(),
         }
+        note = BR.remark(booking, billed_a_before, acc_d)
+        if note:  # 3O REQ-652: additive field, only on overflow bills
+            d["agreement_remark"] = note
         if collect is not None:
             collect.append((d, td, created))
         else:
