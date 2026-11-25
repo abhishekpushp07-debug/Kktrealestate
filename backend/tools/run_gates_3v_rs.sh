@@ -5,7 +5,7 @@
 cd /app/backend; set -a && . ./.env && set +a
 O=$1; mkdir -p $O
 for P in $(pgrep -x mongod); do prlimit --pid $P --nofile=65536:1048576; done
-( while true; do awk '/MemTotal/{t=$2}/MemAvailable/{a=$2}END{print int((t-a)/1024)}' /proc/meminfo; sleep 5; done | awk -v f=$O/peak_mem_rs_mb.txt '{if($1>m){m=$1; print m > f; close(f)}}' ) &
+( m=0; while true; do c=$(( $(cat /sys/fs/cgroup/memory.current) / 1048576 )); [ $c -gt $m ] && m=$c && echo $m > $O/peak_mem_rs_mb.txt; sleep 5; done ) &  # cgroup (container) memory, not the host's
 SAMPLER=$!
 python tools/checksum_3p.py --stable > $O/q96_rs_before.json 2>&1
 pkill -f "port 8021"; sleep 2
