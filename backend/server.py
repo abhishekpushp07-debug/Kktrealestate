@@ -570,6 +570,7 @@ async def lifespan(app: FastAPI):
     )
     _spawn(init_storage_async())
     _spawn(_supabase_buckets())
+    _spawn(__import__("supa").keep_warm())  # Q-126: every copy keeps one warm Supabase connection (no key sent)
     _spawn(__import__("services.project_media", fromlist=["x"]).backfill())
     _spawn(_speed.record_boot(time.perf_counter() - t0))  # 5S S0: runtime line (workers, pid, env) + boot sample
     logger.info(

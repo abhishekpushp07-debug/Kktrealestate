@@ -319,3 +319,41 @@ def test_self_check_unreachable_then_staff_request_on_host_serves_the_file(base_
     finally:
         proc.kill()
         DB.documents.delete_one({"id": did})
+
+
+def test_self_check_unreachable_then_signed_link_on_host_serves_the_file(base_url, admin_headers):
+    """r2: a copy that can't reach its own URL and has had no session yet — the first request is a signed file link."""
+    import hashlib
+
+    from tests.test_phase3v_d import _pdf
+
+    proj = requests.get(f"{base_url}/api/projects", headers=admin_headers, timeout=30).json()["items"][0]
+    body = _pdf()
+    u = requests.post(
+        f"{base_url}/api/uploads/init",
+        json={"filename": "link.pdf", "size": len(body), "entity_type": "project", "entity_id": proj["id"]},
+        headers=admin_headers,
+        timeout=30,
+    ).json()
+    requests.put(
+        f"{base_url}/api/uploads/{u['id']}/parts/1",
+        data=body,
+        headers={
+            **admin_headers,
+            "Content-Type": "application/octet-stream",
+            "X-Part-Sha256": hashlib.sha256(body).hexdigest(),
+        },
+        timeout=30,
+    ).raise_for_status()
+    fid = requests.post(f"{base_url}/api/uploads/{u['id']}/complete", headers=admin_headers, timeout=60).json()["id"]
+    link = requests.get(f"{base_url}/api/files/{fid}/url", headers=admin_headers, timeout=30).json()["url"]
+    port = 8016
+    proc = _fresh(port, "/tmp/kkt_r2_link.log")
+    try:
+        got = requests.get(f"http://127.0.0.1:{port}{link}", headers={"X-Forwarded-Host": NOHOST}, timeout=60)
+        if got.status_code in (302, 307):
+            got = requests.get(got.headers["location"], timeout=60)
+        assert got.status_code == 200 and got.content == body, (got.status_code, got.text[:300])
+        assert "site verified (signed link on host)" in open("/tmp/kkt_r2_link.log").read()
+    finally:
+        proc.kill()

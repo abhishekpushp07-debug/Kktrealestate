@@ -188,6 +188,7 @@ export function FileGallery({ query, canEdit, columns = 6, pageSize = 60, refres
   const [large, setLarge] = useState(false);
   const queryKey = JSON.stringify(query);
   const cursorRef = useRef(null);
+  const polls = useRef(0);
   cursorRef.current = cursor;
   const load = useCallback(
     async (reset) => {
@@ -208,10 +209,13 @@ export function FileGallery({ query, canEdit, columns = 6, pageSize = 60, refres
     [queryKey, pageSize],
   );
   useEffect(() => {
+    polls.current = 0;
     load(true);
   }, [load, refreshKey]);
   useEffect(() => {
-    if (!items.some((f) => f.is_image && f.variants_state === "pending")) return;
+    // 3V-D r2: any row still making variants (a HEIC lists as a file row until its JPEG exists) → refetch until ready
+    if (!items.some((f) => f.variants_state === "pending") || polls.current >= 30) return;
+    polls.current += 1;
     const t = setTimeout(() => load(true), 2000);
     return () => clearTimeout(t);
   }, [items, load]);

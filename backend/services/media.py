@@ -562,6 +562,12 @@ async def _fresh_project_smoke() -> bool:
 
 
 async def switch_on() -> dict:
+    out = await _switch_on()
+    await supa.warm()  # Q-126: the pool is warm the moment routing comes on
+    return out
+
+
+async def _switch_on() -> dict:
     """Keys present (start-up or by hand): create / verify the private buckets; only then do new uploads route to
     Supabase; then start (or resume) the one-time migration in the background unless it already finished clean."""
     if not supa.active():

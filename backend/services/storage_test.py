@@ -70,13 +70,15 @@ async def _round(name, put, get, sign, delete, data) -> dict:
     try:
         await put()
         written, step = True, "read"
-        got = await get()
+        got, signed = await asyncio.gather(get(), sign(), return_exceptions=True)  # Q-126: read ∥ sign
+        if isinstance(got, BaseException):
+            raise got
         step = "hash"
         body = got[0] if isinstance(got, tuple) else got
         if hashlib.sha256(body).hexdigest() != hashlib.sha256(data).hexdigest():
             raise _Step
         step = "sign"
-        if not await sign():
+        if isinstance(signed, BaseException) or not signed:
             raise _Step
     except Exception:  # noqa: BLE001 — the step decides the plain words
         fail = step

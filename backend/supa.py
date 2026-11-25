@@ -143,7 +143,7 @@ _PROOF_LOCK = __import__("threading").Lock()
 PROOF_PATH = "/api/health/host-proof"
 
 
-def self_verify_sync(timeout: float = 5.0) -> bool:
+def self_verify_sync(timeout: float = 5.0, every: float = 10.0) -> bool:
     """3V-D r1 (no dormancy): prove, without waiting for a staff request, that ERP_PUBLIC_URL reaches a copy of THIS
     deployment. A one-time nonce goes into this process's own database, then GET {ERP_PUBLIC_URL}/api/health/host-proof
     asks whichever copy answers there whether its database holds that nonce. Live copies share the live database → yes.
@@ -161,7 +161,9 @@ def self_verify_sync(timeout: float = 5.0) -> bool:
     with _PROOF_LOCK:
         if host_ok():
             return True
-        if time.monotonic() - _PROOF["failed_at"] < 10:
+        if (
+            time.monotonic() - _PROOF["failed_at"] < every
+        ):  # a rightful request retries after 1 s, background after 10 s
             return False
         from storage import _db
 
@@ -210,8 +212,8 @@ def routing_how() -> dict:
     return out | ({"via": _HOST["how"], "at": _HOST["at"]} if _HOST["match"] else {})
 
 
-async def self_verify(timeout: float = 5.0) -> bool:
-    return host_ok() or await asyncio.to_thread(self_verify_sync, timeout)
+async def self_verify(timeout: float = 5.0, every: float = 10.0) -> bool:
+    return host_ok() or await asyncio.to_thread(self_verify_sync, timeout, every)
 
 
 def _wakeable() -> bool:
@@ -291,7 +293,28 @@ def object_path(company: str | None, kind: str, sha: str, ext: str, when: dateti
 
 # ---- HTTP ---------------------------------------------------------------------------------------------------------
 _clients: dict = {}
-_LIMITS = httpx.Limits(max_connections=40, max_keepalive_connections=20, keepalive_expiry=30)
+_LIMITS = httpx.Limits(max_connections=40, max_keepalive_connections=20, keepalive_expiry=120)
+WARM_EVERY_S = 90  # Q-126: keep one warm HTTP/2 connection so the first Test storage / file open pays no TLS set-up
+
+
+async def warm() -> bool:
+    """Open (or keep) the pooled connection to the Supabase host. Sends no key and touches no storage — a bare GET on
+    the API root; any answer (even 401/404) leaves a live TLS + HTTP/2 connection in the pool."""
+    url = _cfg()[0]
+    if not url:
+        return False
+    try:
+        await _aclient().get(f"{url}/storage/v1/version", timeout=httpx.Timeout(5.0))
+        return True
+    except Exception as e:  # noqa: BLE001 — warming is best-effort
+        log.info("[3SB] warm-up not answered: %s", type(e).__name__)
+        return False
+
+
+async def keep_warm() -> None:
+    while True:
+        await warm()
+        await asyncio.sleep(WARM_EVERY_S)
 
 
 def _headers(extra: dict | None = None) -> dict:
@@ -369,7 +392,7 @@ def _check(r: httpx.Response, ok404: bool) -> httpx.Response | None:
 
 
 async def req(method: str, p: str, *, ok404=False, size=0, headers=None, **kw) -> httpx.Response | None:
-    if not active() and not (_wakeable() and await self_verify()):  # 3V-D r1: wake in-line, bounded
+    if not active() and not (_wakeable() and await self_verify(every=1.0)):  # 3V-D r1: wake in-line, bounded
         raise Unavailable("not configured")
     last = None
     for attempt in range(TRIES):
@@ -387,7 +410,7 @@ async def req(method: str, p: str, *, ok404=False, size=0, headers=None, **kw) -
 
 
 def req_sync(method: str, p: str, *, ok404=False, size=0, headers=None, **kw) -> httpx.Response | None:
-    if not active() and not (_wakeable() and self_verify_sync()):  # 3V-D r1: wake in-line, bounded
+    if not active() and not (_wakeable() and self_verify_sync(every=1.0)):  # 3V-D r1: wake in-line, bounded
         raise Unavailable("not configured")
     last = None
     for attempt in range(TRIES):
