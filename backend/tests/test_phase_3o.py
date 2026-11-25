@@ -122,6 +122,19 @@ def test_agreement_after_overflow_no_catch_up_and_letter_remark(admin_headers):
     assert not _get(h, f"/bookings/{b['id']}/agreement")["account_billed_above_cap"]
 
 
+def test_portal_schedule_carries_the_remark(admin_headers):
+    """REQ-652: the customer's portal schedule shows the remark on the overflow stage (in-process, as the portal calls it)."""
+    import asyncio
+
+    from routers.portal import booking_schedule
+    from tests.test_agreement_3a import DB
+
+    b = _overflowed(admin_headers)
+    doc = DB.bookings.find_one({"id": b["id"]}, {"_id": 0})
+    items = asyncio.run(booking_schedule(doc))["items"]
+    assert BR.REMARK in [i["remark"] for i in items], items
+
+
 # ---- root's money proof: ₹1 Cr / P5 ₹60 L / Account ₹40 L through the real raise path, preview and print --------------
 WORKED = [(10, 6, 4), (50, 46, 4), (64, 60, 4), (70, 60, 10), (80, 60, 20), (100, 60, 40)]  # s, P5 L, Account L
 

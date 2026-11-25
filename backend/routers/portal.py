@@ -775,6 +775,7 @@ async def booking_schedule(b: dict = Depends(portal_booking)):
                         "status": r["status"],
                         "trigger_label": r["trigger_label"],
                         "expected_date": r["expected_date"],
+                        "remark": r.get("remark"),  # 3O REQ-652: "Agreement pending" on overflow Account bills
                     }
                     for r in rows
                 ],

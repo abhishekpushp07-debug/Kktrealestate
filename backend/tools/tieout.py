@@ -812,11 +812,13 @@ def main(base):
         agreed = bool((b.get("plan_acceptance") or {}).get("marked_at")) or ag.get("status") in ("Signed", "Registered")
         T = _pct(A + P, s)
         if not agreed:
-            over_cap += ba > _pct(A, 10)
+            over_cap += ba > _pct(A, 10) and bc < P  # 3O: Account passes Cap only once P5 is fully billed
             if any(d.get("source") == "p5_balance" for d in live):
                 n_bal += 1  # "Ask for full P5" bills P5 beyond s × D by design
             else:
-                off_sum += bc + ba + max(0, T - bc - ba) != T
+                off_sum += (
+                    bc + ba > T
+                )  # 3O: never billed past s × D; an old-rule shortfall clears at the next raise (REQ-656)
         else:
             off_sum += bc + ba != max(T, bc + ba) or (s >= 100 and bc + ba != T)
             sm = b.get("summary") or {}
@@ -824,8 +826,13 @@ def main(base):
             signed_left += left > 0 and not ag.get("override") and ag.get("status") in ("Signed", "Registered")
         if s >= 100 and agreed:
             not_full += bc != P or ba != A
-    tie("3A law: Account billed before agreement ≤ 10 % cap", 0, over_cap, f"{n3a} P5-first bookings")
-    tie("3A law: P5 billed + Account billed + held = s × D", 0, off_sum, f"{n_bal} with 'Ask for full P5' skipped")
+    tie("3O law: Account above Cap before agreement only once P5 fully billed", 0, over_cap, f"{n3a} P5-first bookings")
+    tie(
+        "3O law: P5 billed + Account billed ≤ s × D before agreement",
+        0,
+        off_sum,
+        f"{n_bal} with 'Ask for full P5' skipped",
+    )
     tie("3A law: both shares reach 100 % at the last stage", 0, not_full, "agreed bookings at 100 %")
     tie("3A law: no agreement Signed with P5 left unless override", 0, signed_left, "")
 
