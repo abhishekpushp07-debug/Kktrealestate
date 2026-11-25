@@ -84,3 +84,24 @@ or because rows have tied sort keys.
 - conftest: failed-test backend logs now go to `/root/kkt_qa_archive/test_logs`. Verified: new logs appear there.
 - 5S: the production runtime is recorded in `memory/qa/phase5s/production_runtime.md`: 1 worker, reload off,
   multi-document transactions.
+
+## Retest fix (iteration_42)
+- **Stale preview build.** `scripts/dev.js` rebuilt only when `build/index.html` was missing. It now also rebuilds when any
+  source file (src, public, package.json, yarn.lock, .env, configs, plugins) is newer than the build. The frontend restart
+  rebuilt it: served `main.00ad91f8.js` at HEAD a5ed635.
+- **Gate check.** The new `tools/served_build_check.sh` builds HEAD exactly as the preview does and compares the result
+  with `frontend/build` and with what :3000 serves. It printed `SERVED == FRESH`. It now runs in every
+  `run_gates_3v_lowpar.sh` run (`served_build.log`), and every "ready" report must quote its last line.
+- **Browser check (admin):**
+  - Home strip: "Account billing beyond 10 % — agreement pending: 7".
+  - BK-2627-3354: the booking banner is shown, and the remark sits on bill rows DM-2627-25590 / 25592.
+  - Agreement desk: the alert is shown.
+  - No "held until agreement" or "HELD NOW" text on any of them. The only src hit is a code comment.
+- **Portal 404 — nothing was flipped.**
+  - The portal is parked by design since Phase C (`PUBLIC_SURFACES_ENABLED=false` in backend/.env; it is an env switch,
+    not a company setting).
+  - It answers only requests that carry `X-Rate-Limit-Bypass: <LOGIN_RATE_LIMIT_BYPASS_TOKEN>`. The supervisor preview
+    backend sets that token.
+  - The 3V tester script sent the header; the 3O script (`test_tscheck_3o_remark_everywhere.py`) did not.
+  - With the header, `POST /api/portal/auth/login` for 9431023456 / Buyer@12345 returns 200 now.
+  - No test or purge writes this switch.

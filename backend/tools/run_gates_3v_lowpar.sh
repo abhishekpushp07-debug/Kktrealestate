@@ -13,6 +13,7 @@ bash tools/golden.sh compare > $O/golden.log 2>&1
 bash tools/run_tieout_copy.sh kkt_volume 8071 $O/tieout.log > /dev/null 2>&1
 python tools/oldmodel_copy_check.py > $O/oldmodel.log 2>&1; echo "EXIT $?" >> $O/oldmodel.log
 bash tools/ci_build_check.sh > $O/ci_build.log 2>&1
+bash tools/served_build_check.sh > $O/served_build.log 2>&1  # 3O: every gate run proves served build == fresh build of HEAD
 timeout 3000 python -m pytest tests -n 2 -p no:cacheprovider -q --tb=short -rfE > $O/full_sa.log 2>&1
 echo "EXIT $?" >> $O/full_sa.log
 python tools/checksum_3p.py --stable > $O/q96_after.json 2>&1

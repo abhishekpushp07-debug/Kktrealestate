@@ -12,9 +12,25 @@ const PROD = process.env.PREVIEW_MODE === "production";
 const PORT = process.env.PORT || 3000;
 const BUILD_ENV = { PUBLIC_URL: "/", REACT_APP_BASE_PATH: "/", GENERATE_SOURCEMAP: "false", INLINE_RUNTIME_CHUNK: "false", DISABLE_ESLINT_PLUGIN: "true" };
 
+const SOURCES = ["src", "public", "package.json", "yarn.lock", ".env", "craco.config.js", "tailwind.config.js", "postcss.config.js", "plugins"];
+
+function newest(p) {
+  if (!fs.existsSync(p)) return 0;
+  const st = fs.statSync(p);
+  if (!st.isDirectory()) return st.mtimeMs;
+  return fs.readdirSync(p).reduce((m, f) => (f === "node_modules" ? m : Math.max(m, newest(path.join(p, f)))), st.mtimeMs);
+}
+
+// 3O: a build older than any source is stale, so rebuild instead of serving old screens
+function stale(out) {
+  if (!fs.existsSync(out)) return true;
+  const src = Math.max(...SOURCES.map((f) => newest(path.join(root, f))));
+  return src > fs.statSync(out).mtimeMs;
+}
+
 function build(force) {
   const out = path.join(root, "build", "index.html");
-  if (force || !fs.existsSync(out)) {
+  if (force || stale(out)) {
     console.log("[preview] building ERP bundle…");
     const r = spawnSync("yarn", ["craco", "build"], { cwd: root, stdio: "inherit", env: { ...process.env, ...BUILD_ENV } });
     if (r.status) process.exit(r.status);
