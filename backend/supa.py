@@ -90,7 +90,7 @@ def dormant() -> bool:
     return bool(ref) and env_name() == "prod" and project_ref() == ref
 
 
-_HOST = {"match": False, "mismatch": None}  # D4: process-local — never trusted from a (possibly copied) database
+_HOST = {"match": False, "mismatch": None, "how": None, "at": None}  # D4: process-local, never from a (copied) database
 _FOREIGN_LOG: dict[str, float] = {}  # foreign host → last warning time (rate-limited log after verification)
 _INTERNAL = re.compile(r"^(localhost|127\.0\.0\.1|\d+\.\d+\.\d+\.\d+|[^.]+|.+\.(svc|local|internal|cluster\.local))$")
 HEALTH_PATHS = ("/api/health", "/api/ready", "/api/live", "/health", "/healthz", "/readyz")
@@ -105,7 +105,14 @@ def same_site(a: str, b: str) -> bool:
     return bool(a and b) and a.removeprefix("www.") == b.removeprefix("www.")
 
 
-def note_host(host: str, path: str = "") -> None:
+def _verified(how: str) -> None:
+    if not _HOST["match"]:
+        _HOST.update(how=how, at=datetime.now(UTC).isoformat())
+        log.info("[3SB] site verified (%s)", how)
+    _HOST["match"], _HOST["mismatch"] = True, None
+
+
+def note_host(host: str, path: str = "", via: str = "staff request on host") -> None:
     """D4: called ONLY for authenticated staff requests (deps.get_current_user). The first one on ERP_PUBLIC_URL's own site
     verifies this process (and clears any red diagnostic); before that a foreign host only sets the diagnostic; after it
     a foreign host is logged (rate-limited) and changes nothing. Probes and internal hosts never count."""
@@ -113,7 +120,7 @@ def note_host(host: str, path: str = "") -> None:
     if not host or path in HEALTH_PATHS or _INTERNAL.match(host):
         return
     if same_site(host, expected_host()):
-        _HOST["match"], _HOST["mismatch"] = True, None
+        _verified(via)
     elif not _HOST["match"]:
         _HOST["mismatch"] = host
     elif time.monotonic() - _FOREIGN_LOG.get(host, -1e9) > 600:
@@ -131,7 +138,7 @@ def host_ok() -> bool:
     return (not is_real() and not _assume_real()) or _HOST["match"]
 
 
-_PROOF = {"failed_at": -1e9}
+_PROOF = {"failed_at": -1e9, "error": None, "tried_at": None}
 _PROOF_LOCK = __import__("threading").Lock()
 PROOF_PATH = "/api/health/host-proof"
 
@@ -160,20 +167,47 @@ def self_verify_sync(timeout: float = 5.0) -> bool:
 
         d, nonce = _db(), secrets.token_hex(16)
         d.host_proofs.insert_one({"nonce": nonce, "created_at": datetime.now(UTC).isoformat()})
-        ok = False
+        ok, err = False, None
+        _PROOF["tried_at"] = datetime.now(UTC).isoformat()
         try:
             r = requests.get(f"{u.scheme}://{u.netloc}{PROOF_PATH}", params={"n": nonce}, timeout=timeout)
             ok = r.status_code == 200 and r.json().get("ok") is True
-        except Exception as e:  # noqa: BLE001 — not reachable yet (cold start): retried
-            log.info("[3SB] host proof via %s not answered yet: %s", u.netloc, type(e).__name__)
+            if not ok:
+                err = "answered by another deployment" if r.status_code == 200 else f"HTTP {r.status_code}"
+        except Exception as e:  # noqa: BLE001 — not reachable (cold start, no hairpin egress, DNS, proxy): retried
+            err = f"{u.netloc} not reachable from here ({type(e).__name__})"
         finally:
             d.host_proofs.delete_one({"nonce": nonce})
         if ok:
-            _HOST["match"], _HOST["mismatch"] = True, None
-            log.info("[3SB] site verified by host proof: %s reaches this deployment", u.netloc)
+            _verified(f"self-check via {u.netloc}")
         else:
-            _PROOF["failed_at"] = time.monotonic()
+            _PROOF.update(failed_at=time.monotonic(), error=err)
+            log.info(
+                "[3SB] host self-check failed: %s (a staff / portal / signed-link request on the host still verifies)",
+                err,
+            )
         return ok
+
+
+def routing_how() -> dict:
+    """System Health → Storage: how routing came on, or why it is off (3V-D r2)."""
+    url, key = _cfg()
+    if routing_on():
+        return {"on": True, "via": _HOST["how"] or "local test storage (no host proof needed)", "at": _HOST["at"]}
+    why = (
+        "no Supabase keys"
+        if not (url and key)
+        else "live process still holds the preview project's keys (D1)"
+        if dormant()
+        else "media folder unknown (ERP_PUBLIC_URL)"
+        if env_name() is None
+        else f"waiting for the host proof — self-check: {_PROOF['error'] or 'not tried yet'}; "
+        f"or a staff / portal / signed-link request on {expected_host() or 'ERP_PUBLIC_URL'}"
+        if not host_ok()
+        else "bucket check not finished"
+    )
+    out = {"on": False, "reason": why, "self_check_error": _PROOF["error"], "self_check_at": _PROOF["tried_at"]}
+    return out | ({"via": _HOST["how"], "at": _HOST["at"]} if _HOST["match"] else {})
 
 
 async def self_verify(timeout: float = 5.0) -> bool:

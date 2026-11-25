@@ -433,7 +433,7 @@ async def list_photos(block_id: str, user: dict = Depends(require("construction.
 
 
 @router.get("/photos/{photo_id}/img")
-async def photo_img(photo_id: str, exp: int = 0, sig: str = "", c: str = "", size: str | None = None):
+async def photo_img(photo_id: str, request: Request, exp: int = 0, sig: str = "", c: str = "", size: str | None = None):
     """Signed (10 min) staff view of a construction photo; a record whose file is gone answers a clean 404."""
     import hmac
     import time
@@ -446,6 +446,11 @@ async def photo_img(photo_id: str, exp: int = 0, sig: str = "", c: str = "", siz
 
     if not exp or exp < time.time() or not hmac.compare_digest(sig, _sign(f"photo:{c}:{photo_id}", exp)):
         raise ApiError(403, "Link expired or invalid; request a fresh one", "FILE_LINK_INVALID")
+    __import__("supa").note_host(  # 3V-D r2: a valid signed link on the allowed host verifies the site
+        request.headers.get("x-forwarded-host") or request.headers.get("host") or "",
+        request.url.path,
+        "signed link on host",
+    )
     m = await db.construction_photos.find_one(
         {"id": photo_id, "company_id": c, "is_active": True},
         {"_id": 0, "storage_key": 1, "mime": 1, "legacy_storage_key": 1, "display_key": 1, "display_mime": 1},

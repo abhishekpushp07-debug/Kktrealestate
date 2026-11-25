@@ -629,6 +629,10 @@ def tone(used: int, plan: int) -> str:
 
 # ---- System Health (REQ-523) --------------------------------------------------------------------------------------
 async def status() -> dict:
+    return {**await _status(), "routing_via": supa.routing_how()}  # 3V-D r2: how routing came on / why it is off
+
+
+async def _status() -> dict:
     if supa.dormant():
         return {
             "configured": False,

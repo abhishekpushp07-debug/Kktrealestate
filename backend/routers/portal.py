@@ -9,6 +9,7 @@ import jwt
 from fastapi import APIRouter, Depends, File, Form, Request, Response, UploadFile
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
+import supa
 from crypto import decrypt_field, mask
 from db import db
 from deps import JWT_ALG, JWT_SECRET, enforce_rate_limit, require
@@ -67,6 +68,11 @@ async def portal_user(request: Request, creds: HTTPAuthorizationCredentials | No
         raise ApiError(401, "Customer not found", "USER_INACTIVE")
     acc["customer"] = cust
     request.state.user_id = f"customer:{cust['id']}"
+    supa.note_host(  # 3V-D r2: a portal session on the allowed host verifies the site too (fallback to the self-check)
+        request.headers.get("x-forwarded-host") or request.headers.get("host") or "",
+        request.url.path,
+        "portal request on host",
+    )
     if request.method in ("POST", "PATCH", "PUT", "DELETE"):
         await enforce_rate_limit(f"portal-write:{acc['id']}", 60, 60)
     return acc

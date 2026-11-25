@@ -209,12 +209,19 @@ async def _after_insert(up: dict, doc: dict, fid: str, mime: str, request: Reque
 
 
 @router.get("/v/{file_id}/{name}")
-async def variant(file_id: str, name: str, exp: int | None = None, sig: str | None = None, c: str = ""):
+async def variant(
+    file_id: str, name: str, request: Request, exp: int | None = None, sig: str | None = None, c: str = ""
+):
     """A picture variant behind a signed link (issued only inside a permission-checked file listing)."""
     import hmac
 
     if not exp or not sig or exp < time.time() or not hmac.compare_digest(sig, F._sign(f"{c}:{file_id}:{name}", exp)):
         raise ApiError(403, "Link expired or invalid; request a fresh one", "FILE_LINK_INVALID")
+    __import__("supa").note_host(  # 3V-D r2: a valid signed link on the allowed host verifies the site
+        request.headers.get("x-forwarded-host") or request.headers.get("host") or "",
+        request.url.path,
+        "signed link on host",
+    )
     f = await db.files.find_one({"id": file_id, "company_id": c}, {"_id": 0, "variant_names": 1, "kind": 1})
     if f and f.get("kind") in kyc.KYC_KINDS and exp - time.time() > F.KYC_TTL_S:  # SEC-002: KYC links ≤ 60 s
         raise ApiError(403, "Link expired or invalid; request a fresh one", "FILE_LINK_INVALID")
