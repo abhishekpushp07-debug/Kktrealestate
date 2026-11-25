@@ -9,6 +9,7 @@ from datetime import UTC, datetime, timedelta
 
 import storage
 import supa
+from services import heic
 from db import db
 from services import leader
 
@@ -36,6 +37,25 @@ def _render(data: bytes) -> dict[str, bytes]:
             v.save(buf, "WEBP", quality=80 if px <= 320 else 82, method=4)
             out[name] = buf.getvalue()
     return out
+
+
+async def heic_display(bucket: str, path: str) -> dict:
+    """REQ-730: the HEIC original stays; a 1,600 px JPEG `display` variant is put beside it (once)."""
+    if not heic.ready():
+        return {"variants_state": "original_only"}
+    from services.image_guard import DECODE
+
+    data, _ = await supa.get(bucket, path)
+    try:
+        async with DECODE:
+            jpg = await asyncio.to_thread(heic.to_jpeg, data)
+    except Exception:
+        log.exception("HEIC display version failed for %s", path)
+        return {"variants_state": "failed"}
+    vp = f"{path.rsplit('.', 1)[0]}.display.jpg"
+    await supa.put(bucket, vp, jpg, "image/jpeg")
+    await supa.ledger(db, bucket, vp, len(jpg), "image/jpeg", hashlib.sha256(jpg).hexdigest())
+    return {"variant_names": {"display": supa.key(bucket, vp)}, "variants_state": "ready"}
 
 
 def variant_path(path: str, name: str) -> str:
@@ -91,6 +111,8 @@ async def in_use(k: str, *, but_file: str | None = None, but_upload: str | None 
     for c in await db.list_collection_names():
         if c not in TOP and c != "projects" and await db[c].find_one({"attachments.storage_key": k}, {"_id": 1}):
             return True
+    if await db.service_requests.find_one({"thread.attachments.storage_key": k}, {"_id": 1}):
+        return True
     vq = {
         "$expr": {
             "$in": [k, {"$map": {"input": {"$objectToArray": {"$ifNull": ["$variant_names", {}]}}, "in": "$$this.v"}}]
@@ -153,6 +175,8 @@ async def after_confirm(fid: str) -> None:
             except Exception:
                 log.exception("variants failed for %s", fid)
                 upd["variants_state"] = "failed"
+        elif f["content_type"] == heic.HEIC:
+            upd.update(await heic_display(bucket, path))
         await db.files.update_one({"id": fid}, {"$set": upd})
     except Exception:
         log.exception("after_confirm failed for %s", fid)
@@ -410,6 +434,33 @@ async def _migration_runner() -> dict | None:
         await asyncio.sleep(leader.RENEW)
 
 
+# ---- 3V-D REQ-729: stored files that no record points at (read-only list; nothing is ever deleted) ---------------
+SKIP_PURPOSE = ("backup", "upload-part", "generated")
+DERIVED = ("variants/", "thumbs/", "medium/", "_healthcheck", "_backups/")
+
+
+async def _pointers() -> set[str]:
+    keys = {k async for _c, _r, _f, _a, k, _m, _k, _co, _cr in _items()}
+    async for sr in db.service_requests.find({"thread.attachments.storage_key": {"$type": "string"}}, {"_id": 0}):
+        keys |= {a["storage_key"] for m in sr.get("thread") or [] for a in m.get("attachments") or []}
+    async for f in db.files.find({"variant_names": {"$ne": {}}}, {"_id": 0, "variant_names": 1}):
+        keys |= {str(v) for v in (f.get("variant_names") or {}).values()}
+    async for u in db.media_uploads.find({"state": {"$in": ["signed", "confirming"]}}, {"_id": 0}):
+        keys.add(supa.key(u["bucket"], u["path"]))
+    return keys
+
+
+async def files_without_record() -> list[dict]:
+    keys = await _pointers()
+    out = []
+    async for r in db.storage_ledger.find({"purpose": {"$nin": list(SKIP_PURPOSE)}}, {"_id": 0}):
+        k = supa.key(r["bucket"], r["path"]) if r.get("provider") == "supabase" else r["path"]
+        if k in keys or any(d in k for d in DERIVED) or ".thumb." in k or ".display." in k:
+            continue
+        out.append({"object": k, "bytes": r.get("bytes"), "purpose": r.get("purpose"), "created_at": r.get("created_at")})
+    return out
+
+
 # ---- nightly integrity (REQ-523, Q-85) ----------------------------------------------------------------------------
 async def integrity_check() -> dict:
     sem = asyncio.Semaphore(8)
@@ -439,7 +490,15 @@ async def integrity_check() -> dict:
                 {"collection": "files.variants", "id": f["id"], "object": f"variants {f.get('variants_state')}"}
             )
     await asyncio.gather(*jobs)
-    out = {"at": _now(), "checked": checked, "missing_count": len(missing), "missing": missing[:50]}
+    stray = await files_without_record()
+    out = {
+        "at": _now(),
+        "checked": checked,
+        "missing_count": len(missing),
+        "missing": missing[:50],
+        "without_record_count": len(stray),
+        "without_record": stray[:50],
+    }
     await db.settings.update_one({"key": "media_integrity_last"}, {"$set": {"value": out}}, upsert=True)
     return out
 

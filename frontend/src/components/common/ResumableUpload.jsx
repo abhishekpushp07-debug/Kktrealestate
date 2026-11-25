@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useRowKeys } from "@/hooks/useRowKeys";
 import { useFetch } from "@/hooks/useList";
 import * as tus from "tus-js-client";
+import { checkUpload, withRetry, RETRYING } from "../../lib/upload";
 
 const PART = 5 * 1024 * 1024;
 const fp = (f) => `kkt.upload.${f.name}.${f.size}.${f.lastModified}`;
@@ -72,6 +73,13 @@ export async function uploadDirect(file, meta, onProgress) {
   return res;
 }
 
+/** REQ-731/732: checked before sending (one plain message), then retried on a dropped connection / failing storage. */
+export async function uploadChecked(file, meta, onProgress, { surface, maxBytes, onRetry } = {}) {
+  const bad = await checkUpload(file, surface || "files", maxBytes);
+  if (bad) throw new Error(bad);
+  return withRetry(() => uploadResumable(file, meta, onProgress), onRetry);
+}
+
 export async function uploadResumable(file, meta, onProgress) {
   const direct = await uploadDirect(file, meta, onProgress);
   if (direct) return direct;
@@ -126,10 +134,13 @@ export function ResumableUpload({
     setRows(list.map((f) => ({ name: f.name, pct: 0, state: "uploading" })));
     for (let k = 0; k < list.length; k++) {
       const f = list[k];
+      const set = (patch) => setRows((r) => r.map((x, i) => (i === k ? { ...x, ...patch } : x)));
       try {
-        await uploadResumable(f, meta, (pct) =>
-          setRows((r) => r.map((x, i) => (i === k ? { ...x, pct } : x))),
-        );
+        await uploadChecked(f, meta, (pct) => set({ pct }), {
+          surface: isKyc ? "kyc" : "files",
+          maxBytes: lim && (isKyc ? lim.kyc_max_bytes : lim.max_bytes),
+          onRetry: () => set({ state: "retrying" }),
+        });
         setRows((r) => r.map((x, i) => (i === k ? { ...x, pct: 100, state: "done" } : x)));
       } catch (e) {
         setRows((r) =>
@@ -176,7 +187,11 @@ export function ResumableUpload({
               <div className="flex items-center justify-between gap-2">
                 <span className="truncate">{r.name}</span>
                 <span className="tabular-nums">
-                  {r.state === "failed" ? "failed" : `${r.pct}%`}
+                  {r.state === "failed"
+                    ? "failed"
+                    : r.state === "retrying"
+                      ? RETRYING
+                      : `${r.pct}%`}
                 </span>
                 {r.state === "failed" && (
                   <button

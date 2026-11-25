@@ -23,7 +23,7 @@ import storage
 import supa
 from db import db
 from deps import get_current_user, require
-from services import clock, file_access, signing
+from services import clock, file_access, heic, signing
 from services import kyc_files as kyc
 from services.filesig import sniff
 from services.image_guard import DECODE, MAX_PIXELS, check_pixels  # noqa: F401 — SEC-003 (re-exported)
@@ -290,7 +290,7 @@ def file_doc(u: dict, fid: str, mime: str, size: int, sha: str, key: str, user: 
         "storage_key": key,
         "is_image": mime in VARIANT_MIMES,
         "variant_names": {},
-        "variants_state": "pending" if mime in VARIANT_MIMES else "n/a",
+        "variants_state": "pending" if mime in VARIANT_MIMES or mime == heic.HEIC else "n/a",
         "legal_hold": False,
         "retention_until": None,
         "uploaded_by": user["id"],
@@ -344,7 +344,8 @@ async def upload_complete(upload_id: str, request: Request, user: dict = Depends
     fid = str(uuid.uuid4())
     is_kyc = u.get("kind") in kyc.KYC_KINDS
     doc = file_doc(u, fid, mime, size, sha, key, user)
-    await db.files.insert_one({**doc})
+    async with storage.kept_if_saved({"path": key, "deduped": bool(same)}):
+        await db.files.insert_one({**doc})
     if is_kyc:  # one live file per co-applicant + kind: a re-upload replaces (soft) the previous one
         await db.files.update_many(
             {
@@ -370,7 +371,7 @@ async def upload_complete(upload_id: str, request: Request, user: dict = Depends
         from services import media
 
         asyncio.create_task(media.after_confirm(fid))
-    elif doc["is_image"]:
+    elif doc["is_image"] or mime == heic.HEIC:
         asyncio.create_task(variants_job([fid]))
     return present(doc, user)
 
@@ -439,6 +440,14 @@ def _make_variants(data: bytes) -> dict:
     return names
 
 
+def _heic_display(data: bytes) -> dict:
+    """REQ-730: the HEIC original stays; one 1,600 px JPEG `display` variant (content-hash name)."""
+    jpg = heic.to_jpeg(data)
+    fname = f"{hashlib.sha256(jpg).hexdigest()}.jpg"
+    storage._put(f"variants/{fname}", jpg, "image/jpeg")
+    return {"display": fname}
+
+
 async def variants_job(file_ids: list[str]) -> dict:
     """Per-file isolation: a corrupt image marks that file failed and the batch continues (job_runs record)."""
     from services import job_runs
@@ -450,10 +459,14 @@ async def variants_job(file_ids: list[str]) -> dict:
                 yield f
 
     async def one(f):
+        if f.get("content_type") == heic.HEIC and not heic.ready():
+            await db.files.update_one({"id": f["id"]}, {"$set": {"variants_state": "original_only"}})
+            return 1
         data, _ = await storage.get_object(f["storage_key"])  # bounded by one image, not by collection size
         try:
             async with DECODE:
-                names = await asyncio.to_thread(_make_variants, data)
+                make = _heic_display if f.get("content_type") == heic.HEIC else _make_variants
+                names = await asyncio.to_thread(make, data)
             await db.files.update_one({"id": f["id"]}, {"$set": {"variant_names": names, "variants_state": "ready"}})
         except Exception:
             await db.files.update_one({"id": f["id"]}, {"$set": {"variants_state": "failed"}})
@@ -516,11 +529,12 @@ async def list_files(
 @router.get("/files/variants/{name}")
 async def variant(name: str):
     """Immutable content-hash name → cache forever. Variants carry no EXIF and are public-safe renditions."""
-    if not name.endswith(".webp") or len(name) != 69 or "/" in name:
+    jpg = name.endswith(".jpg") and len(name) == 68  # 3V-D: HEIC display version
+    if not (jpg or (name.endswith(".webp") and len(name) == 69)) or "/" in name:
         raise ApiError(404, "Not found", "NOT_FOUND")
     return StreamingResponse(
         storage.iter_object(f"variants/{name}"),
-        media_type="image/webp",
+        media_type="image/jpeg" if jpg else "image/webp",
         headers={"Cache-Control": "public, max-age=31536000, immutable"},
     )
 

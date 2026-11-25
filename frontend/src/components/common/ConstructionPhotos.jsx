@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { ResumableUpload } from "@/components/common/ResumableUpload";
 import { FileGallery } from "@/components/common/FileGallery";
 import { businessToday } from "@/lib/businessDay";
+import { checkUpload, withRetry } from "@/lib/upload";
 
 const BK = process.env.REACT_APP_BACKEND_URL;
 
@@ -33,12 +34,19 @@ export function ConstructionPhotos({ blockId, milestones, projectId }) {
   const done = (milestones || []).filter((m) => m.status === "Completed");
   const upload = async (files) => {
     if (!files.length || seq == null) return;
+    for (const f of files) {
+      const bad = await checkUpload(f, "construction");
+      if (bad) return toast.error(`${f.name}: ${bad}`);
+    }
     const fd = new FormData();
     [...files].forEach((f) => fd.append("files", f));
     fd.append("caption", window.prompt("Caption (optional)") || "");
     fd.append("taken_on", businessToday());
     try {
-      await api.post(`/blocks/${blockId}/milestones/${seq}/photos`, fd);
+      await withRetry(
+        () => api.post(`/blocks/${blockId}/milestones/${seq}/photos`, fd),
+        "construction-retry",
+      );
       toast.success("Photos uploaded");
       load();
     } catch (e) {

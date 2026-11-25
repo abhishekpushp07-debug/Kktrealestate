@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Star, Trash2, Upload } from "lucide-react";
 import { toast } from "sonner";
 import api, { errMsg } from "@/lib/api";
 import { cn } from "@/lib/utils";
+import { checkUpload, withRetry } from "@/lib/upload";
 
 /** REQ-181/183: several project photos — add, reorder, remove, pick one as the cover (Emergent Object Storage). */
 export function ProjectPhotos({ project, onChange }) {
@@ -25,9 +26,16 @@ export function ProjectPhotos({ project, onChange }) {
       async () => {
         let r;
         for (const f of files) {
+          const bad = await checkUpload(f, "projectPhoto");
+          if (bad) throw new Error(bad);
+        }
+        for (const f of files) {
           const fd = new FormData();
           fd.append("file", f);
-          r = await api.post(`/projects/${project.id}/photos`, fd);
+          r = await withRetry(
+            () => api.post(`/projects/${project.id}/photos`, fd),
+            "project-photo-retry",
+          );
         }
         return r;
       },

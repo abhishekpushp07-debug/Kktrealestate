@@ -17,7 +17,7 @@ from services import pdf as _pdf
 from services.filesig import sniff
 from services.kyc import mask_aadhaar, mask_pan
 from services.money import pct_of, present_money
-from storage import put_object
+from storage import discard, kept_if_saved, put_object
 from utils import ApiError, StrictModel, base_doc, client_ip, now_iso, public_url, write_audit
 
 router = APIRouter(prefix="/portal", tags=["portal"])
@@ -1162,30 +1162,35 @@ async def my_request(sr_id: str, acc: dict = Depends(portal_user)):
 
 
 async def _upload_attachments(files: list[UploadFile], prefix: str) -> list[dict]:
-    out = []
-    for f in files or []:
-        data = await f.read()
-        if not data:
-            continue
-        kind = (
-            sniff(data, f.content_type or "")
-            or sniff(data, "image/jpeg")
-            or sniff(data, "image/png")
-            or sniff(data, "image/webp")
-            or sniff(data, "application/pdf")
-        )
-        if len(data) > 8 * 1024 * 1024 or not kind:
-            raise ApiError(422, "Only JPG/PNG/WEBP/PDF up to 8 MB", "UNSUPPORTED_MEDIA")
-        key = f"{prefix}/{secrets.token_hex(12)}-{f.filename}"
-        res = await put_object(key, data, f.content_type)
-        out.append(
-            {
-                "name": f.filename or f"upload-{secrets.token_hex(3)}",
-                "storage_key": res["path"],
-                "mime": kind if kind.startswith(("image/", "application/")) else f.content_type,
-                "size": len(data),
-            }
-        )
+    out: list[dict] = []
+    try:
+        for f in files or []:
+            data = await f.read()
+            if not data:
+                continue
+            kind = (
+                sniff(data, f.content_type or "")
+                or sniff(data, "image/jpeg")
+                or sniff(data, "image/png")
+                or sniff(data, "image/webp")
+                or sniff(data, "application/pdf")
+            )
+            if len(data) > 8 * 1024 * 1024 or not kind:
+                raise ApiError(422, "Only JPG/PNG/WEBP/PDF up to 8 MB", "UNSUPPORTED_MEDIA")
+            key = f"{prefix}/{secrets.token_hex(12)}-{f.filename}"
+            res = await put_object(key, data, f.content_type)
+            out.append(
+                {
+                    "name": f.filename or f"upload-{secrets.token_hex(3)}",
+                    "storage_key": res["path"],
+                    "mime": kind if kind.startswith(("image/", "application/")) else f.content_type,
+                    "size": len(data),
+                }
+            )
+    except BaseException:  # REQ-728: a later attachment refused or failed — the ones already stored go too
+        for x in out:
+            await discard({"path": x["storage_key"]})
+        raise
     return out
 
 
@@ -1307,19 +1312,20 @@ async def create_request(
     if not await db.service_categories.find_one({"name": category, "is_active": True}):
         raise ApiError(422, "Unknown category", "VALIDATION_ERROR")
     atts = await _upload_attachments(files, f"service/{acc['company_id']}")
-    sr = await create_service_request(
-        acc["company_id"],
-        acc["customer"],
-        b,
-        category,
-        priority,
-        subject,
-        description,
-        atts,
-        "customer",
-        acc["customer"]["full_name"],
-        None,
-    )
+    async with kept_if_saved(*[{"path": a["storage_key"]} for a in atts]):
+        sr = await create_service_request(
+            acc["company_id"],
+            acc["customer"],
+            b,
+            category,
+            priority,
+            subject,
+            description,
+            atts,
+            "customer",
+            acc["customer"]["full_name"],
+            None,
+        )
     return _sr_public(sr)
 
 
@@ -1347,13 +1353,14 @@ async def reply_request(
         "internal": False,
     }
     new_status = "In Progress" if sr["status"] == "Awaiting Customer" else sr["status"]
-    await db.service_requests.update_one(
-        {"id": sr_id},
-        {
-            "$push": {"thread": msg},
-            "$set": {"status": new_status, "updated_at": now_iso(), "last_customer_reply_at": now_iso()},
-        },
-    )
+    async with kept_if_saved(*[{"path": a["storage_key"]} for a in atts]):
+        await db.service_requests.update_one(
+            {"id": sr_id},
+            {
+                "$push": {"thread": msg},
+                "$set": {"status": new_status, "updated_at": now_iso(), "last_customer_reply_at": now_iso()},
+            },
+        )
     await write_audit(
         {"id": f"customer:{acc['customer_id']}", "name": acc["customer"]["full_name"], "company_id": acc["company_id"]},
         "service.customer_reply",

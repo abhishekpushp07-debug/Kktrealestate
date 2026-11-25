@@ -34,6 +34,12 @@ export function SupabaseStorage({ s }) {
         of {gb(s.plan_bytes)} GB plan ({s.percent} %) · last integrity check {when(ig?.at)}
         {ig ? ` (${ig.missing_count ? `${ig.missing_count} missing` : "nothing missing"})` : ""}
       </p>
+      {ig?.without_record_count > 0 && (
+        <p className="text-xs text-amber-700" data-testid="ops-supabase-without-record">
+          {ig.without_record_count} stored file{ig.without_record_count === 1 ? "" : "s"} with no
+          record (listed only, nothing deleted)
+        </p>
+      )}
       <ul className="ml-5 space-y-0.5 text-xs text-txt-muted" data-testid="ops-supabase-breakdown">
         {s.by_bucket.map((r) => (
           <li key={`${r.bucket}-${r.kind}`} data-testid={`ops-supabase-${r.bucket}-${r.kind}`}>

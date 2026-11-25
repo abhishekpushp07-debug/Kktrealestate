@@ -4,7 +4,7 @@ import { toast } from "sonner";
 import api, { errMsg } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { cn } from "@/lib/utils";
-import { uploadResumable } from "@/components/common/ResumableUpload";
+import { uploadChecked } from "@/components/common/ResumableUpload";
 
 export const KYC_KINDS = [
   ["kyc_pan", "PAN"],
@@ -68,10 +68,9 @@ function Slot({
   const [pct, setPct] = useState(null);
   const pick = async (file) => {
     if (!file) return;
-    if (file.size > 10 * 1024 * 1024) return toast.error(`${label}: file must be 10 MB or smaller`);
     setPct(0);
     try {
-      const f = await uploadResumable(
+      const f = await uploadChecked(
         file,
         {
           entity_type: "co_applicant",
@@ -81,6 +80,7 @@ function Slot({
           booking_id: bookingId || undefined,
         },
         setPct,
+        { surface: "kyc", onRetry: `kyc-retry-${kind}` },
       );
       onUploaded?.(f);
       toast.success(`${label} uploaded`);

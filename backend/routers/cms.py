@@ -13,7 +13,7 @@ from db import db
 from deps import ensure_project_access, require, require_any
 from services import ttlcache
 from services.filesig import sniff
-from storage import APP_NAME, put_object
+from storage import APP_NAME, kept_if_saved, put_object
 from utils import (
     ApiError,
     ListParams,
@@ -163,13 +163,6 @@ async def upload_media(
     path = f"{APP_NAME}/cms/{uuid.uuid4()}.{ext}"
     try:
         res = await put_object(path, data, mime)
-        if mime.startswith("image/"):
-            try:
-                from services.thumbs import ensure_thumb
-
-                await ensure_thumb(res["path"], data)
-            except Exception:
-                logging.getLogger(__name__).debug("ignored non-fatal error", exc_info=True)
     except ApiError:
         raise  # 3SB: "Storage unavailable — try again" / refused type or size pass through as they are
     except Exception as e:
@@ -183,7 +176,15 @@ async def upload_media(
         "storage_key": res["path"],
         "caption": caption,
     }
-    await db.cms_media.insert_one(doc)
+    async with kept_if_saved(res):
+        await db.cms_media.insert_one(doc)
+    if mime.startswith("image/"):  # after the record: a thumbnail never outlives a failed save
+        try:
+            from services.thumbs import ensure_thumb
+
+            await ensure_thumb(res["path"], data)
+        except Exception:
+            logging.getLogger(__name__).debug("ignored non-fatal error", exc_info=True)
     doc.pop("_id", None)
     doc["url"] = f"/api/public/media/{doc['id']}"
     ttlcache.invalidate("pub:")

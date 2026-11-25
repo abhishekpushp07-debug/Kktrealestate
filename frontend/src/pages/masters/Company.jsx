@@ -5,7 +5,7 @@ import api, { errMsg, API } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { Field } from "@/components/common/Bits";
 import { HistoryButton } from "@/components/common/HistoryTimeline";
-import { uploadResumable } from "@/components/common/ResumableUpload";
+import { uploadChecked } from "@/components/common/ResumableUpload";
 import { ReminderSettings } from "@/components/common/ReminderSettings";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -42,7 +42,10 @@ function LogoControl({ fileId, onChange, canEdit }) {
     e.target.value = "";
     if (!f) return;
     try {
-      const res = await uploadResumable(f, { entity_type: "company", kind: "logo" }, setPct);
+      const res = await uploadChecked(f, { entity_type: "company", kind: "logo" }, setPct, {
+        surface: "logo",
+        onRetry: "logo-retry",
+      });
       onChange(res.id);
       toast.success("Logo uploaded — WebP variants are generated in the background");
     } catch (err) {

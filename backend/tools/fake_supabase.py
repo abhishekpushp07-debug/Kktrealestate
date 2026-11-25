@@ -1,5 +1,6 @@
 """3SB: a local stand-in for Supabase Storage (REST subset + signed upload / view URLs + TUS resumable), so the suite and
-QA tools never write to the real project. Objects live under KKT_FAKE_SUPABASE_DIR (/tmp). GET /stats → write counters.
+QA tools never write to the real project. Objects and bucket settings live on disk under KKT_FAKE_SUPABASE_DIR (/tmp), so a
+restart of the fake keeps every stored object. GET /stats → write counters.
 `use_fake()` points this process (and the backends it spawns) at it, with the real-storage guard on."""
 
 import base64
@@ -28,6 +29,17 @@ DELAY = {"s": float(os.environ.get("KKT_FAKE_SUPABASE_DELAY_MS") or 0) / 1000}  
 
 class _Answered(Exception):
     """A fault answer was already sent."""
+
+
+def _save_buckets():
+    with open(os.path.join(ROOT, "_buckets.json"), "w") as f:
+        json.dump(BUCKETS, f)
+
+
+def _load_buckets():
+    f = os.path.join(ROOT, "_buckets.json")
+    if os.path.isfile(f):
+        BUCKETS.update(json.load(open(f)))
 
 
 def _file(bucket: str, path: str) -> str:
@@ -236,6 +248,7 @@ class _H(BaseHTTPRequestHandler):
                 "file_size_limit": d.get("file_size_limit"),
                 "allowed_mime_types": d.get("allowed_mime_types"),
             }
+            _save_buckets()
             return self._send(200, {"name": d["id"]})
         if p.startswith("/object/upload/sign/"):
             if not self._admin():
@@ -365,6 +378,7 @@ class _H(BaseHTTPRequestHandler):
             if not b:
                 return self._send(404, {"error": "Bucket not found"})
             b.update({k: d[k] for k in ("public", "file_size_limit", "allowed_mime_types") if k in d})
+            _save_buckets()
             return self._send(200, {"message": "Successfully updated"})
         if p.startswith("/object/upload/sign/"):
             t = UP_TOKENS.get((q.get("token") or [""])[0])
@@ -427,8 +441,10 @@ def use_fake() -> str:
 
 
 def serve():
-    shutil.rmtree(ROOT, ignore_errors=True)
+    if os.environ.get("KKT_FAKE_SUPABASE_FRESH") == "1":
+        shutil.rmtree(ROOT, ignore_errors=True)
     os.makedirs(ROOT, exist_ok=True)
+    _load_buckets()
     try:
         ThreadingHTTPServer(("127.0.0.1", PORT), _H).serve_forever()
     except OSError:

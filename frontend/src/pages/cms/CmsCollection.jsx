@@ -27,6 +27,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { fmtDate } from "@/lib/format";
+import { checkUpload, withRetry } from "@/lib/upload";
 
 export function ImageUpload({ value, onChange }) {
   const ref = useRef();
@@ -37,9 +38,12 @@ export function ImageUpload({ value, onChange }) {
     const fd = new FormData();
     fd.append("file", f);
     try {
-      const r = await api.post("/cms/media", fd, {
-        headers: { "Content-Type": "multipart/form-data" },
-      });
+      const bad = await checkUpload(f, "cms");
+      if (bad) throw new Error(bad);
+      const r = await withRetry(
+        () => api.post("/cms/media", fd, { headers: { "Content-Type": "multipart/form-data" } }),
+        "cms-retry",
+      );
       onChange(r.data.url);
       toast.success("Uploaded");
     } catch (e) {

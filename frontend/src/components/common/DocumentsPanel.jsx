@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Combobox } from "./Combobox";
 import { EmptyState } from "./Bits";
 import { fmtDateTime } from "@/lib/format";
+import { checkUpload, withRetry } from "@/lib/upload";
 
 function DocUploadBar({ types, docType, setDocType, drag, setDrag, busy, upload, inputRef }) {
   return (
@@ -152,7 +153,12 @@ export function DocumentsPanel({ entityType, entityId, canWrite = true, initial 
       fd.append("entity_id", entityId);
       if (docType) fd.append("document_type_id", docType);
       try {
-        await api.post("/documents", fd, { headers: { "Content-Type": "multipart/form-data" } });
+        const bad = await checkUpload(f, "documents");
+        if (bad) throw new Error(bad);
+        await withRetry(
+          () => api.post("/documents", fd, { headers: { "Content-Type": "multipart/form-data" } }),
+          `doc-retry-${f.name}`,
+        );
         toast.success(`${f.name} uploaded`);
       } catch (e) {
         toast.error(errMsg(e));

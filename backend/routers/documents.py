@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, File, Form, Query, Request, Response, Up
 from db import db
 from deps import ensure_project_access, get_current_user
 from services.filesig import sniff
-from storage import APP_NAME, get_object, put_object
+from storage import APP_NAME, get_object, kept_if_saved, put_object
 from utils import ApiError, base_doc, client_ip, get_or_404, now_iso, write_audit
 
 router = APIRouter(prefix="/documents", tags=["documents"])
@@ -113,7 +113,8 @@ async def upload(
         "uploaded_at": now_iso(),
         "is_sensitive": is_sensitive,
     }
-    await db.documents.insert_one(doc)
+    async with kept_if_saved(result):
+        await db.documents.insert_one(doc)
     doc.pop("_id", None)
     await write_audit(
         user,

@@ -11,7 +11,7 @@ from db import db
 from deps import project_scope_filter, require, require_any
 from services.filesig import sniff
 from services.signing import photo_link as _photo_link
-from storage import put_object
+from storage import kept_if_saved, put_object
 from utils import (
     ApiError,
     ListParams,
@@ -510,12 +510,6 @@ async def upload_photos(
 
         key = f"construction/{blk['project_id']}/{block_id}/{seq}/{secrets.token_hex(10)}-{f.filename}"
         res = await put_object(key, data, f.content_type)
-        try:
-            from services.thumbs import ensure_thumb
-
-            await ensure_thumb(res["path"], data)
-        except Exception:  # thumbnails are best-effort; full image still served
-            logging.getLogger(__name__).debug("ignored non-fatal error", exc_info=True)
         n += 1
         doc = {
             **base_doc(user, user["company_id"]),
@@ -532,7 +526,14 @@ async def upload_photos(
             "order": n,
         }
         doc["url"] = f"/api/public/media/photo/{doc['id']}"
-        await db.construction_photos.insert_one(doc)
+        async with kept_if_saved(res):
+            await db.construction_photos.insert_one(doc)
+        try:  # after the record: a thumbnail never outlives a failed save
+            from services.thumbs import ensure_thumb
+
+            await ensure_thumb(res["path"], data)
+        except Exception:  # thumbnails are best-effort; full image still served
+            logging.getLogger(__name__).debug("ignored non-fatal error", exc_info=True)
         doc.pop("_id", None)
         out.append(doc)
     await write_audit(

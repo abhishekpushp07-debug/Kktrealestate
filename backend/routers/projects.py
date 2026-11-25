@@ -11,7 +11,7 @@ from models_out import ProjectsOut, ProjectsOutPage
 from services import inventory as inv
 from services import project_media as pm
 from services.filesig import sniff
-from storage import APP_NAME, put_object
+from storage import APP_NAME, kept_if_saved, put_object
 from utils import (
     ApiError,
     ListParams,
@@ -507,7 +507,8 @@ async def add_photo(
         }
     ]
     cover = before.get("cover_photo_id") or photos[0]["id"]
-    return await _save_photos(project_id, before, photos, cover, user, request, "project.photo.add")
+    async with kept_if_saved(res):
+        return await _save_photos(project_id, before, photos, cover, user, request, "project.photo.add")
 
 
 class PhotoOrderIn(StrictModel):

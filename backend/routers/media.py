@@ -11,6 +11,7 @@ from datetime import UTC, datetime, timedelta
 from fastapi import APIRouter, Depends, Request
 from fastapi.responses import RedirectResponse
 
+import storage
 import supa
 from db import db
 from deps import get_current_user, require
@@ -155,7 +156,8 @@ async def _confirm(up: dict, request: Request, user: dict):
     fid = str(uuid.uuid4())
     doc = F.file_doc(up, fid, mime, up["size"], up["sha256"], key, user)
     doc["hash_state"] = "verifying"
-    await db.files.insert_one({**doc})
+    async with storage.kept_if_saved({"path": key, "deduped": up.get("deduped"), "upload_id": up["id"]}):
+        await db.files.insert_one({**doc})
     try:
         return await _after_insert(up, doc, fid, mime, request, user)
     except BaseException:

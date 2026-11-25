@@ -1,4 +1,5 @@
 import asyncio
+import contextlib
 import contextvars
 import hashlib
 import logging
@@ -348,7 +349,7 @@ def iter_object(path: str, chunk: int = 1 << 20):
     return _iter_stream(path, chunk)
 
 
-def _delete(path: str) -> None:
+def _delete(path: str) -> int:
     resp = _transient(
         lambda: requests.delete(f"{STORAGE_URL}/objects/{path}", headers={"X-Storage-Key": init_storage()}, timeout=60),
         "delete",
@@ -360,12 +361,60 @@ def _delete(path: str) -> None:
         405,
     ):  # 405: gateway without delete → parts are orphaned, listed by upload record for GC
         resp.raise_for_status()
+    return resp.status_code
 
 
-async def delete_object(path: str) -> None:
+async def delete_object(path: str) -> int | None:
     import supa
 
     if path.startswith(supa.PREFIX):
         b, p = supa.split(path)
         return await supa.delete(b, [p])
-    await asyncio.to_thread(_delete, path)
+    return await asyncio.to_thread(_delete, path)
+
+
+# ---- 3V-D REQ-728: a stored file whose record could not be saved is removed again (no orphans) ------------------------
+async def _test_fault() -> None:
+    """Q-122 fault injection, test backends only: settings `test_fault_record_save` = N fails the next N record saves."""
+    if os.environ.get("KKT_ROLE") != "test":
+        return
+    from db import db
+
+    if await db.settings.find_one_and_update(
+        {"key": "test_fault_record_save", "value": {"$gt": 0}}, {"$inc": {"value": -1}}
+    ):
+        raise RuntimeError("TEST_FAULT: record save failed")
+
+
+async def discard(res: dict) -> None:
+    """Remove a just-stored object and its ledger row — unless it was linked again (dedupe) or a record points at it."""
+    import supa
+    from db import db
+    from services import media
+
+    k = res.get("path") or ""
+    if not k or res.get("deduped") or await media.in_use(k, but_upload=res.get("upload_id")):
+        return
+    try:
+        if await delete_object(k) == 405:  # gateway without delete: the object stays, so does its usage row
+            logger.warning("unsaved upload %s could not be deleted (gateway 405); listed by the nightly report", k)
+            return
+        if k.startswith(supa.PREFIX):
+            b, p = supa.split(k)
+            await db.storage_ledger.delete_many({"provider": "supabase", "bucket": b, "path": p})
+        else:
+            await db.storage_ledger.delete_many({"path": k, "provider": {"$ne": "supabase"}})
+    except Exception:  # noqa: BLE001 — the original failure is what the user sees; the nightly report lists leftovers
+        logger.exception("could not remove unsaved upload %s", k)
+
+
+@contextlib.asynccontextmanager
+async def kept_if_saved(*results: dict):
+    """Wrap "save the record" after put_object: if the save fails, the stored file(s) go, then the error is raised."""
+    try:
+        await _test_fault()
+        yield
+    except BaseException:
+        for r in results:
+            await discard(r)
+        raise
