@@ -130,3 +130,4 @@ backups/
 
 memory/qa/test_logs/
 backups_oldmodel/
+.rs_gate_tmp/

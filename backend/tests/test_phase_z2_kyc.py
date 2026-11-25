@@ -207,9 +207,8 @@ def test_kyc_files_linked_on_booking_idempotent_and_gated():
     # access: employee (no sales.customer.edit / kyc.reveal) → masked list entries, 403 on signed-link issuance
     assert requests.get(f"{BASE}/api/files/{aad['id']}/url", headers=E, timeout=30).status_code == 403
     em = requests.get(f"{BASE}/api/files/{aad['id']}", headers=E, timeout=30)
-    assert (
-        em.status_code == 200 and em.json()["locked"] is True and em.json()["url"] is None and "size" not in em.json()
-    )
+    # 3V-C REQ-725: no sales.customer.view → the parent (customer) is not viewable, so not even the masked shape
+    assert em.status_code == 403 and em.json()["detail"] == "You don't have access to this file"
     S = _hdr("sales@kkt.in")  # sales.customer.edit but no sales.kyc.reveal → may upload, may NOT view
     assert requests.get(f"{BASE}/api/files/{aad['id']}/url", headers=S, timeout=30).status_code == 403
     meta = requests.get(f"{BASE}/api/files/{aad['id']}", headers=S, timeout=30).json()

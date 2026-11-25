@@ -23,7 +23,7 @@ import storage
 import supa
 from db import db
 from deps import get_current_user, require
-from services import clock, signing
+from services import clock, file_access, signing
 from services import kyc_files as kyc
 from services.filesig import sniff
 from services.image_guard import DECODE, MAX_PIXELS, check_pixels  # noqa: F401 — SEC-003 (re-exported)
@@ -492,6 +492,8 @@ async def list_files(
     rows = await db.files.find(q, {"_id": 0}).sort([("created_at", -1)]).limit(limit + 1).to_list(limit + 1)
     more = len(rows) > limit
     rows = rows[:limit]
+    next_cursor = rows[-1]["created_at"] if more and rows else None
+    rows = [f for f in rows if await file_access.can_view(user, f)]  # 3V-C: links only for viewable parents
     sb = [
         v
         for f in rows
@@ -508,7 +510,7 @@ async def list_files(
         if shown:
             await kyc.gate(user, f, ip)
         items.append(present(f, user, revealed=shown))
-    return {"items": items, "next_cursor": rows[-1]["created_at"] if more and rows else None}
+    return {"items": items, "next_cursor": next_cursor}
 
 
 @router.get("/files/variants/{name}")
@@ -530,6 +532,7 @@ async def file_meta(file_id: str, request: Request, user: dict = Depends(get_cur
     )
     if not f:
         raise ApiError(404, "File not found", "NOT_FOUND")
+    await file_access.ensure_view(user, f)  # 3V-C REQ-725: the parent record's own view rule
     shown = f.get("kind") in kyc.KYC_KINDS and kyc.can_open(user)
     if shown:
         await kyc.gate(user, f, client_ip(request))
@@ -540,10 +543,20 @@ async def file_meta(file_id: str, request: Request, user: dict = Depends(get_cur
 async def file_url(file_id: str, request: Request, user: dict = Depends(get_current_user)):
     f = await db.files.find_one(
         {"id": file_id, "company_id": user.get("company_id")},
-        {"_id": 0, "id": 1, "kind": 1, "entity_id": 1, "customer_id": 1},
+        {
+            "_id": 0,
+            "id": 1,
+            "kind": 1,
+            "entity_id": 1,
+            "customer_id": 1,
+            "entity_type": 1,
+            "project_id": 1,
+            "company_id": 1,
+        },
     )
     if not f:
         raise ApiError(404, "File not found", "NOT_FOUND")
+    await file_access.ensure_view(user, f)  # 3V-C REQ-725: a signed link only after the parent record's view rule
     if (
         f.get("kind") in kyc.KYC_KINDS
     ):  # signed links for KYC files are issued only to permitted users, every issue audited

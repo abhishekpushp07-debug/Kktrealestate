@@ -183,6 +183,7 @@ ERRORS: dict[str, tuple[int, ...]] = {
     "PART_HASH_MISMATCH": (422,),
     "UPLOAD_INCOMPLETE": (409,),
     "FILE_LINK_INVALID": (401, 403),
+    "FILE_FORBIDDEN": (403,),
     "FILE_RETAINED": (409,),
     "ALREADY_RUNNING": (409,),
     "DISK_LOW": (507,),
