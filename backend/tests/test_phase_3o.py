@@ -169,3 +169,28 @@ def test_req656_held_booking_is_billed_at_its_next_stage_raise_only():
     dc, da, cum = DE.rule_raise(b, 70.0, 10, billed)
     assert (cum, dc, da) == (80.0, 0, 16 * L) and BR.remark(b, 4 * L, da) == BR.REMARK
     assert billed == [60 * L, 20 * L]
+
+
+def _rows_of(o, bid):
+    if isinstance(o, dict):
+        if o.get("booking_id") == bid or o.get("booking_number") == bid:
+            yield o
+        for v in o.values():
+            yield from _rows_of(v, bid)
+    elif isinstance(o, list):
+        for v in o:
+            yield from _rows_of(v, bid)
+
+
+def test_payment_dues_register_and_upcoming_carry_the_remark(admin_headers):
+    """iteration_43: Payment dues → Bills raised (/demands/register) rows carry the stored remark; Upcoming dues too."""
+    h = admin_headers
+    b = _overflowed(h)
+    full = _get(h, f"/bookings/{b['id']}")
+    reg = _get(h, f"/demands/register?project_id={full['project_id']}&per_group=500")
+    rows = [r for r in _rows_of(reg, b["id"]) if "demand_number" in r]
+    stored = {d["demand_number"]: d.get("agreement_remark") for d in _plan_bills(b["id"])}
+    assert rows and {r["demand_number"]: r.get("agreement_remark") for r in rows} == stored
+    assert BR.REMARK in stored.values()
+    up = _get(h, f"/reports/upcoming-dues?project_id={full['project_id']}&days=36500")
+    assert all("remark" in r for r in up["items"])

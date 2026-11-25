@@ -109,6 +109,7 @@ def _row(d: dict, today: str) -> dict:
         "voided": bool(d.get("voided")) or d.get("status") == "Cancelled",
         "void_reason": d.get("void_reason"),
         "reminder_sent_at": d.get("reminder_sent_at"),
+        "agreement_remark": d.get("agreement_remark"),  # 3O REQ-652: the stored remark, as every other screen shows it
     }
 
 
@@ -119,7 +120,7 @@ _ROW_FIELDS = dict.fromkeys(
         "booking_number", "flat_number", "project_id", "project_name", "block_id", "block_name", "plan_name",
         "milestone_name", "installment_name", "percent", "trigger", "trigger_type", "installment_seq", "source",
         "cash_demand_paise", "account_demand_paise", "other_demand_paise", "total_demand_paise", "paid_paise",
-        "paid_parts", "voided", "status", "void_reason", "reminder_sent_at",
+        "paid_parts", "voided", "status", "void_reason", "reminder_sent_at", "agreement_remark",
     ),
     1,
 ) | {"_id": 0}  # fmt: skip

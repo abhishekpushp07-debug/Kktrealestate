@@ -867,6 +867,7 @@ async def upcoming_dues(
                         "cash_paise": r["cash_expected_paise"],
                         "account_paise": r["account_expected_paise"],
                         "total_paise": r["total_expected_paise"],
+                        "remark": r.get("remark"),  # 3O REQ-652: the planned overflow stage shows the remark
                     }
                 )
     rows.sort(key=lambda x: (x["expected_date"] is None, x["expected_date"] or ""))
