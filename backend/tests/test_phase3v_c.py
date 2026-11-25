@@ -146,16 +146,34 @@ def test_switch_off_restores_company_rule(monkeypatch):
 
 
 def test_folder_guard_both_ways(monkeypatch):
+    monkeypatch.setattr(supa, "CROSS_READS", {})
+    for env, own, other in (("prod", "prod", "preview"), ("preview", "preview", "prod")):
+        monkeypatch.setattr(supa, "env_name", lambda e=env: e)
+        supa.own_folder(f"{own}/x/a.pdf")
+        with pytest.raises(supa.WrongFolder):  # write / overwrite / delete into the other folder: refused
+            supa.own_folder(f"{other}/x/a.pdf")
+        with pytest.raises(supa.WrongFolder):
+            asyncio_run(supa.delete("kkt-media", [f"{other}/x/a.pdf"]))
+        supa.own_folder(f"{other}/x/a.pdf", write=False)  # a read of an existing record: allowed, counted
+        supa.own_folder(f"{other}/x/a.pdf", write=False)
+        assert supa.CROSS_READS[f"{other}/x/a.pdf"] == 2
+    assert set(supa.CROSS_READS) == {"preview/x/a.pdf", "prod/x/a.pdf"}
+
+
+def test_prod_sim_emergent_store_record_from_before_routing_still_opens(monkeypatch, base_url, admin_headers, files):
+    """Live files made before Supabase routing sit on the Emergent store (key without "sb:"). The folder guard is
+    Supabase-only, so it never sees them; reads go by the key prefix, never by today's routing."""
+    import storage
+
+    calls = []
     monkeypatch.setattr(supa, "env_name", lambda: "prod")
-    with pytest.raises(supa.WrongFolder):
-        supa.own_folder("preview/x/a.pdf")
-    supa.own_folder("prod/x/a.pdf")
-    monkeypatch.setattr(supa, "env_name", lambda: "preview")
-    with pytest.raises(supa.WrongFolder):
-        supa.own_folder("prod/x/a.pdf")
-    supa.own_folder("preview/x/a.pdf")
-    with pytest.raises(supa.WrongFolder):  # reads and signs are guarded too, before any network call
-        asyncio_run(supa.sign_view("kkt-media", "prod/x/a.pdf", 60))
+    monkeypatch.setattr(supa, "routing_on", lambda: True)
+    monkeypatch.setattr(supa, "own_folder", lambda *a, **k: calls.append(a))
+    monkeypatch.setattr(storage, "_iter_stream", lambda p, chunk=0: iter([b"ok"]))
+    assert list(storage.iter_object("erp/uploads/old.pdf")) == [b"ok"] and calls == []
+    f = next(x for x in files if x["entity_type"] == "booking")  # storage_key "erp/test/a.pdf" = Emergent store
+    r = requests.get(f"{base_url}/api/files/{f['id']}/url", headers=admin_headers)
+    assert r.status_code == 200 and r.json()["url"]
 
 
 def asyncio_run(coro):

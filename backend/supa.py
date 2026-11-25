@@ -345,12 +345,21 @@ class WrongFolder(ApiError):
         super().__init__(403, f"A {env_name()} process may not touch {path.split('/', 1)[0]}/", "STORAGE_WRONG_FOLDER")
 
 
-def own_folder(path: str) -> None:
-    """Defence in depth, both ways (3V-C REQ-727): a preview process never writes, reads, deletes, lists or signs
-    anything under prod/, and a prod process never does so under preview/."""
+CROSS_READS: dict[str, int] = {}  # key → reads of a record stored under the other environment's folder (3V-B shows it)
+
+
+def own_folder(path: str, write: bool = True) -> None:
+    """Defence in depth, both ways (3V-C REQ-727): a process never writes, overwrites, deletes or lists under the
+    other environment's folder. A READ (view / sign_view / get / stream / head) of an existing record there is allowed —
+    never break a file a record points at — logged once per key and counted in CROSS_READS."""
     p, env = path.lstrip("/"), env_name()
-    if (env != "prod" and p.startswith("prod")) or (env == "prod" and p.startswith("preview")):
+    if not ((env != "prod" and p.startswith("prod")) or (env == "prod" and p.startswith("preview"))):
+        return
+    if write:
         raise WrongFolder(path)
+    if p not in CROSS_READS:
+        log.warning("[3V-C] %s process read a file under the other folder: %s", env, p)
+    CROSS_READS[p] = CROSS_READS.get(p, 0) + 1
 
 
 async def put(bucket: str, path: str, data: bytes, ctype: str) -> str:
@@ -393,7 +402,7 @@ def put_file_sync(bucket: str, path: str, fileobj, ctype: str, size: int) -> str
 
 
 async def head(bucket: str, path: str) -> dict | None:
-    own_folder(path)
+    own_folder(path, write=False)
     r = await req("HEAD", f"/object/authenticated/{bucket}/{_q(path)}", ok404=True)
     if r is None:
         return None
@@ -401,25 +410,25 @@ async def head(bucket: str, path: str) -> dict | None:
 
 
 async def read_range(bucket: str, path: str, start: int, end: int) -> bytes:
-    own_folder(path)
+    own_folder(path, write=False)
     r = await req("GET", f"/object/authenticated/{bucket}/{_q(path)}", headers={"Range": f"bytes={start}-{end}"})
     return r.content[: end - start + 1]
 
 
 async def get(bucket: str, path: str) -> tuple[bytes, str]:
-    own_folder(path)
+    own_folder(path, write=False)
     r = await req("GET", f"/object/authenticated/{bucket}/{_q(path)}", size=8 * 1024 * 1024)
     return r.content, r.headers.get("content-type", "application/octet-stream")
 
 
 def get_sync(bucket: str, path: str) -> tuple[bytes, str]:
-    own_folder(path)
+    own_folder(path, write=False)
     r = req_sync("GET", f"/object/authenticated/{bucket}/{_q(path)}", size=8 * 1024 * 1024)
     return r.content, r.headers.get("content-type", "application/octet-stream")
 
 
 def iter_sync(bucket: str, path: str, chunk: int = 1 << 20):
-    own_folder(path)
+    own_folder(path, write=False)
     if not active():
         raise Unavailable("not configured")
     try:
@@ -434,7 +443,7 @@ def iter_sync(bucket: str, path: str, chunk: int = 1 << 20):
 
 async def sha256_of(bucket: str, path: str) -> tuple[str, int]:
     """Stream the object and hash it (checksum verification; memory O(chunk))."""
-    own_folder(path)
+    own_folder(path, write=False)
     if not active():
         raise Unavailable("not configured")
     h, n = hashlib.sha256(), 0
@@ -495,7 +504,7 @@ _view_cache: dict = {}
 async def sign_view(bucket: str, path: str, ttl: int, download: str | None = None) -> str:
     """Short-lived view link, cached until shortly before it expires (in-process; the link is per object, not per user —
     every issue still passes our permission check first)."""
-    own_folder(path)
+    own_folder(path, write=False)
     ck = (bucket, path, ttl, download)
     hit = _view_cache.get(ck)
     now = time.time()
