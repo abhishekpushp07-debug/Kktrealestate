@@ -31,6 +31,13 @@ SR_STATUSES = ["New", "In Progress", "Awaiting Customer", "Resolved", "Closed"]
 
 
 # ---------- Service requests ----------
+def _no_keys(sr: dict) -> dict:
+    """Attachments are opened through /attachments/{idx}: the storage key never leaves the server."""
+    for a in [*(sr.get("attachments") or []), *(x for m in sr.get("thread") or [] for x in m.get("attachments") or [])]:
+        a.pop("storage_key", None)
+    return sr
+
+
 @router.get("/service-requests")
 async def list_sr(
     params: ListParams = Depends(),
@@ -73,6 +80,8 @@ async def list_sr(
         ]
     ).to_list(None)
     res["status_counts"] = {c["_id"]: c["n"] for c in counts}
+    for sr in res.get("items") or []:
+        _no_keys(sr)
     return res
 
 
@@ -87,8 +96,13 @@ async def sr_categories(user: dict = Depends(require("service.ticket.view"))):
 
 @router.get("/service-requests/{sr_id}")
 async def get_sr(sr_id: str, user: dict = Depends(require("service.ticket.view"))):
-    return await get_or_404(
-        db.service_requests, sr_id, "Service request", {"company_id": user["company_id"], **project_scope_filter(user)}
+    return _no_keys(
+        await get_or_404(
+            db.service_requests,
+            sr_id,
+            "Service request",
+            {"company_id": user["company_id"], **project_scope_filter(user)},
+        )
     )
 
 
@@ -207,7 +221,7 @@ async def reply_sr(sr_id: str, body: SRReplyIn, request: Request, user: dict = D
         },
         ip=client_ip(request),
     )
-    return await db.service_requests.find_one({"id": sr_id}, {"_id": 0})
+    return _no_keys(await db.service_requests.find_one({"id": sr_id}, {"_id": 0}))
 
 
 class SRAssignIn(StrictModel):
@@ -237,7 +251,7 @@ async def assign_sr(
         },
         ip=client_ip(request),
     )
-    return await db.service_requests.find_one({"id": sr_id}, {"_id": 0})
+    return _no_keys(await db.service_requests.find_one({"id": sr_id}, {"_id": 0}))
 
 
 class SRStatusIn(StrictModel):
@@ -290,7 +304,7 @@ async def status_sr(
         after={"status": body.status, "ticket_number": sr["ticket_number"], "customer_id": sr["customer_id"]},
         ip=client_ip(request),
     )
-    return await db.service_requests.find_one({"id": sr_id}, {"_id": 0})
+    return _no_keys(await db.service_requests.find_one({"id": sr_id}, {"_id": 0}))
 
 
 async def sla_breach_job():

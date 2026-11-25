@@ -105,7 +105,11 @@ def _paths(base_url, h):
         requests.put(
             f"{api}/uploads/{u['id']}/parts/1",
             data=data,
-            headers={**h, "Content-Type": "application/octet-stream", "X-Part-Sha256": hashlib.sha256(data).hexdigest()},
+            headers={
+                **h,
+                "Content-Type": "application/octet-stream",
+                "X-Part-Sha256": hashlib.sha256(data).hexdigest(),
+            },
             timeout=30,
         ).raise_for_status()
         return requests.post(f"{api}/uploads/{u['id']}/complete", headers=h, timeout=60)
@@ -142,7 +146,9 @@ def _paths(base_url, h):
             timeout=30,
         ).json()
         if s.get("mode") == "signed":
-            requests.put(s["signed_url"], data=data, headers={"Content-Type": "image/png"}, timeout=30).raise_for_status()
+            requests.put(
+                s["signed_url"], data=data, headers={"Content-Type": "image/png"}, timeout=30
+            ).raise_for_status()
         return requests.post(f"{api}/media/uploads/{s['upload_id']}/confirm", headers=h, timeout=60)
 
     out = {
@@ -193,7 +199,13 @@ def test_later_attachment_refused_removes_the_earlier_one(base_url):
     before = _objects()
     r = requests.post(
         f"{base_url}/api/portal/service-requests",
-        data={"booking_id": bk["id"], "category": "Payment query", "subject": "x", "description": "y", "priority": "Low"},
+        data={
+            "booking_id": bk["id"],
+            "category": "Payment query",
+            "subject": "x",
+            "description": "y",
+            "priority": "Low",
+        },
         files=[("files", ("a.png", _png(), "image/png")), ("files", ("b.txt", b"plain text", "text/plain"))],
         headers={**ph, "Idempotency-Key": str(uuid.uuid4())},
         timeout=60,
@@ -263,6 +275,7 @@ def test_files_without_record_listed_never_deleted(monkeypatch):
     path = f"kkt-erp/documents/stray-{secrets.token_hex(6)}.pdf"
     DB.storage_ledger.insert_one({"path": path, "bytes": 9, "purpose": "document", "real": False, "store": "test"})
     try:
+
         async def go():
             monkeypatch.setattr(media, "db", AsyncIOMotorClient(os.environ["MONGO_URL"])[DB.name])
             return await media.files_without_record()

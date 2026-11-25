@@ -9,9 +9,8 @@ from datetime import UTC, datetime, timedelta
 
 import storage
 import supa
-from services import heic
 from db import db
-from services import leader
+from services import heic, leader
 
 log = logging.getLogger("kkt.media")
 VARIANTS = {"thumb": 320, "display": 1600}
@@ -457,7 +456,9 @@ async def files_without_record() -> list[dict]:
         k = supa.key(r["bucket"], r["path"]) if r.get("provider") == "supabase" else r["path"]
         if k in keys or any(d in k for d in DERIVED) or ".thumb." in k or ".display." in k:
             continue
-        out.append({"object": k, "bytes": r.get("bytes"), "purpose": r.get("purpose"), "created_at": r.get("created_at")})
+        out.append(
+            {"object": k, "bytes": r.get("bytes"), "purpose": r.get("purpose"), "created_at": r.get("created_at")}
+        )
     return out
 
 
