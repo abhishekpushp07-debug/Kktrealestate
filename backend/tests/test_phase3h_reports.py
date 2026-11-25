@@ -4,6 +4,7 @@ manual bills paid beyond the agreed share, presentation rules."""
 import uuid
 from datetime import date, timedelta
 
+import pytest
 import requests
 
 from services import definitions as D
@@ -53,6 +54,7 @@ def test_collections_identity_and_named_lines(admin_headers):
     assert hand["link"].startswith("/reports/v3/cheques") and "cheque" in hand["text"]
 
 
+@pytest.mark.load_sensitive  # two report reads must see one state: no other worker raises a bill in between
 def test_bills_vs_collection_default_equals_customer_status(admin_headers):
     """REQ-328/330: default leaves cancelled out and equals Customer status bills raised; the switch adds a line."""
     bv = _call(admin_headers, "GET", "/reports/v3/bills-vs-collection")["totals"]

@@ -131,7 +131,6 @@ def test_fresh_backend_first_request_is_a_portal_file_open(base_url, admin_heade
     assert up.status_code == 201, up.text
     did = up.json()["id"]
     DB.documents.update_one({"id": did}, {"$set": {"shared_with_customer": True}})
-    src = {"size": len(body)}
     port = 8013
     proc = subprocess.Popen(
         [sys.executable, "-m", "uvicorn", "server:app", "--host", "127.0.0.1", "--port", str(port)],
