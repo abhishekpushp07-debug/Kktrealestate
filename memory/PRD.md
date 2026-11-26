@@ -1,5 +1,18 @@
 # KKT Constructions — Real Estate ERP · PRD
 
+## Owner's 5 golden rules (2026-11-26) — read BEFORE and AFTER every piece of work. Source: `memory/product/golden_rules.md`
+1. **Protect what is built, and its data.** Never break anything that already exists.
+2. **Small pieces, phase by phase.** Build each piece properly, prove it, then move on.
+3. **Design for 10,000 concurrent users** (architecture, DB, server, caching, Redis, logging). Claim capacity only with lab evidence.
+4. **Never stop working.** Park a blocked piece safely, do other work, tell the owner early about needed resources.
+5. **Best every time.** Think deeply, quality first; never call unfinished or untested work done.
+- Checklist: Before = re-read rules, read phase docs, record baseline (golden harness, Q-96, tie-out), list what could break. During = one small pocket, rollback switch for risky changes, no startup writes to live data. After = harness 0 unexplained diffs, tie-out 0, oldmodel, Q-96, both suite modes, CI build, served == fresh, deployment check, independent tester, then report proven vs not proven. Capacity claims quote a lab run (users, p95, errors, workers/copies).
+- Phase order: A = Reports (plan v3 `memory/product/reports_plan_v3.md`; visual plan first) · B = staff sign-in redesign · C = CA Audit.
+
+## Phase A step 1 (2026-11-27) — visual plan only, no report code
+- Review-only gallery `frontend/public/review/reports-plan/` (9 mock-ups: FIN-1…5, CUS-1, INV-1, PRJ-2, ENQ-1 + FIN-1 royal PDF sample + ledger tie-out). Data = read-only snapshot `backend/tools/lab/reports_mock_snapshot.py`; shots `backend/tools/lab/reports_mock_shots.py`. Proof `memory/qa/phase-a/fin1_tieout.md`. Excluded from live build (S3 rule). Waiting for owner approval before any report code.
+
+
 ## Phase 3IR (2026-11-21) — Independent review fixes (REQ-425…438, JRN-230…240)
 - **Final code:** commit `f9f77cd`, backend tree `8bd4da2`. Report: `memory/qa/phase3ir/report.md`.
 - Fixed: foreign-origin preflight gets no CORS headers (app level); `/api/health` shows pool max/min; transaction detection retries until confirmed ("not confirmed yet" shown, `KKT_EXPECT_TRANSACTIONS=1` for live readiness); Redis day budget reserved before use across processes (≤1 %); dead `usePrefetch` removed; booking lease renewed every half lease + System Health line; too-large report results recorded and shown; 3 unused strict-prefix indexes dropped, 0-access indexes listed; Hold needs a future expiry down to the DB validator, invalid Holds listed; nightly off-cluster backup to Object Storage + scratch restore drill (0 differences); audit_logs growth explained (nightly demo refresh history, nothing deleted); demand guard covers int + long, ledger metadata refreshed after demo refresh.
