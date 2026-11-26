@@ -8,7 +8,7 @@ from motor.motor_asyncio import AsyncIOMotorClient
 from pymongo import ASCENDING, DESCENDING
 from pymongo.errors import OperationFailure
 
-load_dotenv(Path(__file__).parent / ".env")
+load_dotenv(Path(__file__).parent / ".env", override=False)  # the platform's env always wins
 
 # Connection pool (Atlas-compatible; all tunable via env, documented in memory/qa/perf/load_report.md):
 #   MONGO_MAX_POOL (40)  max sockets per process      MONGO_MIN_POOL (2)   warm sockets kept open
