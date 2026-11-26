@@ -46,6 +46,7 @@ import { useDensity } from "@/hooks/useDensity";
 import { Button } from "@/components/ui/button";
 import { ThemeSwitch } from "./ThemeSwitch";
 import { PageSkeleton } from "./AppShellLoading";
+import { ChunkBoundary } from "@/components/common/ChunkBoundary";
 import { CataloguesStaleLine } from "@/components/common/CataloguesStaleLine";
 import { MASTERS } from "@/pages/master/masterConfig";
 
@@ -570,9 +571,11 @@ export default function AppShell() {
           </div>
           <SectionTabs />
           <HomeDrillBar />
-          <Suspense fallback={<PageSkeleton />}>
-            <Outlet />
-          </Suspense>
+          <ChunkBoundary key={loc.pathname}>
+            <Suspense fallback={<PageSkeleton />}>
+              <Outlet />
+            </Suspense>
+          </ChunkBoundary>
         </main>
       </div>
       <CommandPalette />

@@ -1,7 +1,7 @@
 import { plural } from "@/lib/format";
 import { TypedMasterInput } from "@/components/common/TypedMasterInput";
 import { NativeSelect } from "@/components/common/EliteInputs";
-import { useCallback, useEffect, useMemo, useState, lazy, Suspense } from "react";
+import { useCallback, useEffect, useMemo, useState, Suspense } from "react";
 import { showNextStep } from "@/components/common/NextStep";
 import { AmountInput } from "@/components/common/AmountInput";
 import { useNavigate, useSearchParams } from "react-router-dom";
@@ -30,12 +30,13 @@ import { Button } from "@/components/ui/button";
 import { EMPTY_PRICE, PriceCard3J, priceBody } from "@/components/booking/PriceCard3J";
 import { businessToday } from "@/lib/businessDay";
 import { SetFlatPrice } from "@/components/booking/SetFlatPrice";
+import { lazyRetry } from "@/lib/lazyRetry";
 
-const CustomerForm = lazy(() => import("@/components/v2/QuickCustomerSheet"));
-const SchedulePreview = lazy(() =>
+const CustomerForm = lazyRetry(() => import("@/components/v2/QuickCustomerSheet"));
+const SchedulePreview = lazyRetry(() =>
   import("@/components/common/PaymentSchedule").then((m) => ({ default: m.SchedulePreview })),
 );
-const UnitGrid = lazy(() => import("@/components/booking/UnitGrid"));
+const UnitGrid = lazyRetry(() => import("@/components/booking/UnitGrid"));
 
 /** Phase S2.1 — three steps: Who · Price & Plan · Confirm. Flat known (Flat → Book) or customer known (Customer → New booking). */
 const STEPS = ["Who", "Price & Plan", "Confirm"];

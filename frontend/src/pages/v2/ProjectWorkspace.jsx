@@ -1,6 +1,6 @@
 import { coverOf } from "@/components/project/ProjectCard";
 import { HistoryButton } from "@/components/common/HistoryTimeline";
-import { lazy, Suspense, useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { StructureTab } from "@/components/project/StructureTab";
 import { PlansTab } from "@/components/project/PlansTab";
@@ -30,8 +30,9 @@ import { TowerSalesChart } from "@/components/common/TowerSalesChart";
 import { ConnectedTo } from "@/components/common/ConnectedTo";
 import { PricingSetupTab } from "@/components/common/PricingSetupTab";
 import { Button } from "@/components/ui/button";
+import { lazyRetry } from "@/lib/lazyRetry";
 
-const FlatsTable = lazy(() => import("@/components/common/FlatsTable"));
+const FlatsTable = lazyRetry(() => import("@/components/common/FlatsTable"));
 // REQ-123: five tabs; older ?tab= links land where their content now lives
 const TABS = [
   ["overview", "Overview"],

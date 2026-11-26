@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react";
+import { Suspense, useState } from "react";
 import { toast } from "sonner";
 import { useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/context/AuthContext";
@@ -6,8 +6,9 @@ import { Select } from "@/components/v2/Select";
 import { FlatTypeForm } from "@/pages/master/FlatTypeForm";
 import { PaymentPlanForm } from "@/pages/master/PaymentPlanForm";
 import api from "@/lib/api";
+import { lazyRetry } from "@/lib/lazyRetry";
 
-const QuickCustomerSheet = lazy(() => import("@/components/v2/QuickCustomerSheet"));
+const QuickCustomerSheet = lazyRetry(() => import("@/components/v2/QuickCustomerSheet"));
 
 /** kind → { perm, list endpoint used to find the newly created row, form } */
 const KINDS = {

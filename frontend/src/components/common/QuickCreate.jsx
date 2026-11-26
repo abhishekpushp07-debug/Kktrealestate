@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
 import { Plus } from "lucide-react";
 import { toast } from "sonner";
 import api, { errMsg } from "@/lib/api";
@@ -12,8 +12,9 @@ import { FlatTypeForm } from "@/pages/master/FlatTypeForm";
 import { GenericMasterForm } from "@/pages/master/GenericMasterForm";
 import { MASTERS } from "@/pages/master/masterConfig";
 import { AddFlatSheet } from "@/components/structure/StructureSheets";
+import { lazyRetry } from "@/lib/lazyRetry";
 
-const QuickCustomerSheet = lazy(() => import("@/components/v2/QuickCustomerSheet"));
+const QuickCustomerSheet = lazyRetry(() => import("@/components/v2/QuickCustomerSheet"));
 
 /** Every inline-creatable entity: permission (same as the normal create path) + human label. */
 export const QUICK_KINDS = {

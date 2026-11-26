@@ -24,6 +24,23 @@ export default function Login() {
   const [demoAllowed, setDemoAllowed] = useState(false);
   const [demoPassword, setDemoPassword] = useState("");
   useEffect(() => {
+    // 5S S3b: warm Home's shell + page chunks only once the form is up and the user starts (or 2.5 s pass)
+    const warm = () => {
+      import("@/components/layout/AppShell");
+      import("@/pages/v2/Home");
+      cancel();
+    };
+    const t = setTimeout(warm, 2500);
+    const cancel = () => {
+      clearTimeout(t);
+      window.removeEventListener("keydown", warm);
+      window.removeEventListener("pointerdown", warm);
+    };
+    window.addEventListener("keydown", warm, { once: true });
+    window.addEventListener("pointerdown", warm, { once: true });
+    return cancel;
+  }, []);
+  useEffect(() => {
     api
       .get("/auth/login-options")
       .then((r) => {

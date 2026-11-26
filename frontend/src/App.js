@@ -1,4 +1,4 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import { BrowserRouter } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
@@ -6,6 +6,8 @@ import { lastError } from "@/lib/api";
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BASE_PATH } from "@/lib/api";
+import { lazyRetry } from "@/lib/lazyRetry";
+import { ChunkBoundary } from "@/components/common/ChunkBoundary";
 
 // Every error toast carries the correlating request id (matches the backend JSON log line) in its "details".
 const _toastError = toast.error.bind(toast);
@@ -19,15 +21,15 @@ toast.error = (msg, opts = {}) => {
   );
 };
 
-const ErpApp = lazy(() => import("@/apps/erp/ErpApp"));
-// Home is the landing screen: fetch its shell + page chunks in parallel with the session restore, or while the
-// login form is being filled in, so nothing waits for them after sign-in (first content ≤ 1 s)
-if (["/", "/dashboard", "/login"].includes(window.location.pathname)) {
+const ErpApp = lazyRetry(() => import("@/apps/erp/ErpApp"));
+// Home is the landing screen: with a session, fetch its shell + page chunks in parallel with the session restore so
+// nothing waits for them after sign-in. On /login, Login warms them once the form is up (5S S3b: login ≤ 200 KB gz).
+if (["/", "/dashboard"].includes(window.location.pathname)) {
   import("@/apps/erp/ErpApp");
   import("@/components/layout/AppShell");
   import("@/pages/v2/Home");
 }
-const PortalRedirect = lazy(() => import("@/apps/erp/PortalRedirect"));
+const PortalRedirect = lazyRetry(() => import("@/apps/erp/PortalRedirect"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -46,9 +48,11 @@ export default function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter basename={isPortal ? "/" : BASE_PATH || "/"}>
-        <Suspense fallback={<div className="min-h-screen bg-warm-50" />}>
-          {isPortal ? <PortalRedirect /> : <ErpApp />}
-        </Suspense>
+        <ChunkBoundary>
+          <Suspense fallback={<div className="min-h-screen bg-warm-50" />}>
+            {isPortal ? <PortalRedirect /> : <ErpApp />}
+          </Suspense>
+        </ChunkBoundary>
         <Toaster
           position="bottom-right"
           richColors
