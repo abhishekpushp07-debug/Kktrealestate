@@ -14,11 +14,17 @@ from tests.conftest import BASE, TEST_DB
 
 pytestmark = pytest.mark.load_sensitive  # the nightly step scans every booking
 HERE = os.path.join(os.path.dirname(__file__), "..")
-NIGHTLY = "import asyncio, json, sys\nsys.path.insert(0, '.')\nfrom services import integrity_heal\nir = asyncio.run(integrity_heal.nightly())\nprint(json.dumps({'ok': ir['ok']}))"
+NIGHTLY = (
+    "import asyncio, json, sys\nsys.path.insert(0, '.')\nfrom services import integrity_heal\n"
+    "ir = asyncio.run(integrity_heal.nightly())\nprint(json.dumps({'ok': ir['ok']}))"
+)
 
 
 def _nightly():
-    out = subprocess.run([sys.executable, "-c", NIGHTLY], cwd=HERE, capture_output=True, text=True, timeout=280, env={**os.environ, "DB_NAME": TEST_DB})  # fmt: skip
+    env = {**os.environ, "DB_NAME": TEST_DB}
+    out = subprocess.run(
+        [sys.executable, "-c", NIGHTLY], cwd=HERE, capture_output=True, text=True, timeout=280, env=env
+    )
     assert out.returncode == 0, out.stderr[-2000:]
 
 
