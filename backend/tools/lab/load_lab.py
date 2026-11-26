@@ -303,10 +303,14 @@ async def main(a):
                 summary.append({"users": users, "requests": n, "rps": round(n / a.secs, 1), "errors": sum(lab.errs.values()),
                                 "err_detail": dict(lab.errs), **res, "screens_over_budget": over,
                                 "screens": {k: [len(v), pct(v, .5), pct(v, .95), pct(v, .99)] for k, v in sorted(lab.scr.items())},
+                                "screens_raw": {k: [round(x, 1) for x in v] for k, v in sorted(lab.scr.items())},  # pooling A/B runs
                                 "endpoints": {k: [len(v), pct(v, .5), pct(v, .95), pct(v, .99), pct(lab.sv[k], .95), pct(lab.dbq[k], .95)]
                                               for k, v in sorted(lab.ep.items())}})  # fmt: skip
                 print(
-                    json.dumps({k: v for k, v in summary[-1].items() if k not in ("screens", "endpoints")}), flush=True
+                    json.dumps(
+                        {k: v for k, v in summary[-1].items() if k not in ("screens", "endpoints", "screens_raw")}
+                    ),
+                    flush=True,
                 )
             r = subprocess.run(
                 ["bash", os.path.join(TOOLS, "run_tieout_copy.sh"), DB, "8072", f"{a.out}.tieout.log"],
@@ -375,7 +379,9 @@ if __name__ == "__main__":
     ap.add_argument("--copies", type=int, default=1)  # several backends on one DB, requests spread across them
     ap.add_argument("--redis", default=None)  # e.g. redis://127.0.0.1:6390/0 (local lab Redis only)
     ap.add_argument("--s2", action="store_true")
-    ap.add_argument("--home-extras", default="on", choices=["on", "off"])  # 5S S2: open Home / bookings / booking the one-call way
+    ap.add_argument(
+        "--home-extras", default="on", choices=["on", "off"]
+    )  # 5S S2: open Home / bookings / booking the one-call way
     ap.add_argument("--backend", default=BACKEND)  # a git worktree gives the before-numbers
     a = ap.parse_args()
     a.steps = [int(x) for x in a.steps.split(",")]
