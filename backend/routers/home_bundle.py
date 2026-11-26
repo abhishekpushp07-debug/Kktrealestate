@@ -2,6 +2,7 @@
 (a failure returns {ok: false} for that widget only) and only widgets the user's role may see are ever computed."""
 
 import asyncio
+import os
 
 from fastapi import APIRouter, Depends, Query, Request
 
@@ -15,6 +16,7 @@ from services.money import present_money
 router = APIRouter(prefix="/home", tags=["home"])
 STATIC = ("next_milestone", "inventory", "flat_status", "construction", "pipeline")
 STATIC_DEPS = ("bills", "bookings", "inventory", "leads", "other")
+EXTRAS = os.environ.get("KKT_HOME_EXTRAS", "on") != "off"  # 5S S2 switch: off = Home strips fetch on their own
 
 
 @router.get("/bundle")
@@ -106,6 +108,7 @@ async def bundle(
             with span(f"hb_{name}"):
                 return await aw
 
+        ex_task = asyncio.ensure_future(_extras(user, perms)) if EXTRAS else None  # 5S S2: beside the widgets
         res, m, s, ct = await asyncio.gather(
             timed("age", age_task), timed("money", money()), timed("static", static_widgets()), timed("call", call())
         )
@@ -129,10 +132,9 @@ async def bundle(
             .sort("name", 1)
             .to_list(50)
         )
-        extras = await _extras(user, perms)
         return present_money(
             {
-                "extras": extras,
+                **({"extras": await ex_task} if ex_task else {}),
                 "business_day": today.isoformat(),
                 "business_hour": clock.now(clock.business_tz()).hour,
                 "computed_at": clock.now().isoformat(),

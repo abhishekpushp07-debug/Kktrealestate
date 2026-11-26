@@ -3,9 +3,15 @@ import { Landmark } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { fmtDate } from "@/lib/format";
 import { rs } from "@/pages/ProjectLoans";
+import { useFetch } from "@/hooks/useList";
+import { useAuth } from "@/context/AuthContext";
 
 /** R0 REQ-479: project-loan repayments due within 5 days (red when late) until marked done (5S: from the Home bundle). */
-export function LoanReminders({ data }) {
+export function LoanReminders({ data: pre }) {
+  const { can } = useAuth();
+  const own = pre === undefined && can("finance.project_loan.view"); // no bundle extras (switch off) → own call
+  const { data: fetched } = useFetch(own ? "/project-loans/reminders/home" : null);
+  const data = pre === undefined ? fetched : pre;
   const items = data?.items || [];
   if (!items.length) return null;
   return (

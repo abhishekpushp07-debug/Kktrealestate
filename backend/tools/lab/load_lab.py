@@ -26,6 +26,7 @@ from _env import DEMO_PASSWORD  # noqa: E402
 
 R = random.Random(7)
 S2 = False  # --s2
+HOME_EXTRAS = "on"  # --home-extras on|off (5S S2 A/B): off = Home fetches loan reminders + pinned views itself
 S2_SCREENS = {
     "home": lambda b: [("home/bundle", "GET", "/api/home/bundle?period=month"),
                        ("agreement-desk/counts", "GET", "/api/bookings/agreement-desk/list?counts_only=true"),
@@ -67,7 +68,7 @@ def q96():
 def start(workers, backend=BACKEND, port=PORT, redis=None):
     env = {**os.environ, "DB_NAME": DB, "ERP_PUBLIC_URL": "http://localhost", "LOGIN_RATE_LIMIT_BYPASS_TOKEN": BYPASS,
            "KKT_STORAGE_GUARD": "1", "BACKUP_ENABLED": "0", "DEMO_AUTO_REFRESH": "false",
-           **({"REDIS_URL": redis} if redis else {})}  # fmt: skip
+           "KKT_HOME_EXTRAS": HOME_EXTRAS, **({"REDIS_URL": redis} if redis else {})}  # fmt: skip
     log = open(f"/tmp/lab_backend_{workers}.log", "w")  # noqa: SIM115
     p = subprocess.Popen([sys.executable, "-m", "uvicorn", "server:app", "--host", "127.0.0.1", "--port", str(port),
                           "--workers", str(workers), "--no-access-log"], cwd=backend, env=env, stdout=log,
@@ -134,7 +135,9 @@ class Lab:
         if kind == "browse":
             w = R.choice(["home", "bookings", "booking", "customers", "customer", "dues"])
             if S2 and w in S2_SCREENS:  # 5S S2: the one-call screens, as the new frontend opens them
-                return await s.screen(w, S2_SCREENS[w](b))
+                own = [("project-loans/reminders", "GET", "/api/project-loans/reminders/home"),
+                       ("reports/presets", "GET", "/api/reports/presets")] if w == "home" and HOME_EXTRAS == "off" else []  # fmt: skip
+                return await s.screen(w, S2_SCREENS[w](b) + own)
             await s.screen(w, {
                 "home": [("home/bundle", "GET", "/api/home/bundle?period=month"),
                          ("notifications/unread", "GET", "/api/notifications/unread-count"),
@@ -371,9 +374,10 @@ if __name__ == "__main__":
     ap.add_argument("--writes", type=int, default=15)
     ap.add_argument("--copies", type=int, default=1)  # several backends on one DB, requests spread across them
     ap.add_argument("--redis", default=None)  # e.g. redis://127.0.0.1:6390/0 (local lab Redis only)
-    ap.add_argument("--s2", action="store_true")  # 5S S2: open Home / bookings / booking the one-call way
+    ap.add_argument("--s2", action="store_true")
+    ap.add_argument("--home-extras", default="on", choices=["on", "off"])  # 5S S2: open Home / bookings / booking the one-call way
     ap.add_argument("--backend", default=BACKEND)  # a git worktree gives the before-numbers
     a = ap.parse_args()
     a.steps = [int(x) for x in a.steps.split(",")]
-    WRITES, S2 = a.writes, a.s2
+    WRITES, S2, HOME_EXTRAS = a.writes, a.s2, a.home_extras
     asyncio.run(main(a))

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { extra } from "@/components/home/PinnedViews";
 import { NativeSelect } from "@/components/common/EliteInputs";
 import { pick } from "@/lib/branch";
 import { Settings2 } from "lucide-react";
@@ -148,7 +149,7 @@ export default function Home() {
           }}
         />
       )}
-      <LoanReminders data={data?.extras?.loan_reminders} />
+      <LoanReminders data={extra(data, "loan_reminders")} />
       <AgreementHome />
       {W("money_today") && (
         <MoneyTodayHero

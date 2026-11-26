@@ -1,4 +1,4 @@
-import { PinnedViews } from "@/components/home/PinnedViews";
+import { PinnedViews, extra } from "@/components/home/PinnedViews";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import {
@@ -309,7 +309,7 @@ export function HomeWidgets({ data, on, reload }) {
   }));
   return (
     <div data-testid="home-grid">
-      <PinnedViews data={data?.extras?.pinned_views} />
+      <PinnedViews data={extra(data, "pinned_views")} />
       {groups.map(([name, ws], gi) => {
         const list = ws.filter(Boolean).concat(gi === 0 ? errW : []);
         if (!list.length) return null;
