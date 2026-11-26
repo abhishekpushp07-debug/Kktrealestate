@@ -398,6 +398,14 @@ async def bump_version() -> int:
     return doc["value"]
 
 
+async def catalogue_stamp(company_id: str | None) -> str:
+    """5S S4: Masters are keyed by their own version (+ the data epoch, new on restore / reseed), not by the shared
+    data stamp — a receipt or bill no longer throws the dropdown bundle away. e.g. "e3f9a1-cat41"."""
+    from services import stamps
+
+    return f"{await stamps.read(company_id, ())}cat{await current_version()}"
+
+
 async def current_version() -> int:
     doc = await db.settings.find_one({"key": "catalogues_version"}, {"_id": 0, "value": 1})
     return (doc or {}).get("value", 0)
@@ -573,8 +581,9 @@ def etag_response(request: Request, payload: dict, max_age: int = 300) -> Respon
 async def get_bundle(request: Request, user: dict = Depends(require("masters.catalogue.view"))):
     from services import ttlcache
 
+    st = await catalogue_stamp(user["company_id"])
     data = await ttlcache.cached(
-        f"bundle:{ttlcache.scope_key(user)}:{await current_version()}", 15, lambda: bundle(user["company_id"], user)
+        f"bundle:{ttlcache.scope_key(user)}:{st}", 15, lambda: bundle(user["company_id"], user), stamped=True, stamp=st
     )
     return etag_response(request, data, max_age=0)  # 3P-A: revalidate every time (304 when unchanged)
 

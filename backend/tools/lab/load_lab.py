@@ -102,8 +102,8 @@ class Lab:
             defaultdict(int),
         )
 
-    async def call(s, name, m, path, body=None):
-        hh = s.h | ({"Idempotency-Key": os.urandom(8).hex()} if m != "GET" else {})
+    async def call(s, name, m, path, body=None, key=None):
+        hh = s.h | ({"Idempotency-Key": key or os.urandom(8).hex()} if m != "GET" else {})
         t = time.perf_counter()
         try:
             r = await R.choice(s.c).request(m, path, json=body, headers=hh)  # load balancer: any copy
@@ -192,7 +192,13 @@ class Lab:
             if w == "payment":
                 body = {"booking_id": b, "amount": R.choice([1000, 2500, 5000]), "payment_date": date.today().isoformat(),
                         "payment_mode_id": x["mode"], "allocation": "auto", "remarks": "S9 load lab"}  # fmt: skip
-                await s.screen("write payment", [("payments create", "POST", "/api/payments", body)])
+                key = os.urandom(8).hex()  # 5S S4: a 503 (shed / timeout) is retried with the SAME key, as the app does
+                for _ in range(4):
+                    r, _n = await s.call("payments create", "POST", "/api/payments", body, key)
+                    if r is None or r.status_code != 503:
+                        break
+                    s.errs["payments 503 retried"] += 1
+                    await asyncio.sleep(float(r.headers.get("retry-after", "2")))
             elif w == "customer":
                 body = {"salutation": "Mr", "full_name": f"Lab User {R.randint(1, 10**6)}", "phone": f"9{R.randint(10**8, 10**9 - 1)}",
                         "email": f"lab{R.randint(1, 10**9)}@example.in"}  # fmt: skip
@@ -317,6 +323,7 @@ async def main(a):
                 capture_output=True,
                 text=True,
             )
+            dups = duplicates()
             tie = (
                 open(f"{a.out}.tieout.log").read().strip().splitlines()[-2:]
                 if os.path.exists(f"{a.out}.tieout.log")
@@ -331,7 +338,24 @@ async def main(a):
         time.sleep(3)
         MC.drop_database(DB)
     after = q96()
-    write(a, counts, summary, tie, before, after)
+    write(a, counts, summary, tie + [f"Duplicates (must all be 0): {dups}"], before, after)
+
+
+def duplicates() -> dict:
+    """5S S4: after the writes (with 503 retries) — no receipt or bill was made twice."""
+    d = MC[DB]
+
+    def n(coll, keys, match):
+        g = {k: f"${k}" for k in keys}
+        return len(list(d[coll].aggregate([{"$match": match}, {"$group": {"_id": g, "n": {"$sum": 1}}}, {"$match": {"n": {"$gt": 1}}}])))  # fmt: skip
+
+    return {
+        "receipt idempotency keys": n("payments", ["idempotency_key"], {"idempotency_key": {"$type": "string"}}),
+        "receipt numbers": n("payments", ["receipt_number"], {"receipt_number": {"$type": "string"}}),
+        "bill numbers": n("demands", ["demand_number"], {"demand_number": {"$type": "string"}}),
+        "bills per booking + stage": n("demands", ["booking_id", "installment_seq", "trigger_stage_id"],
+                                       {"voided": {"$ne": True}, "trigger_stage_id": {"$type": "string"}}),
+    }  # fmt: skip
 
 
 def write(a, counts, summary, tie, before, after):
