@@ -333,7 +333,9 @@ async def notify_due(company_id: str) -> int:
 @router.post("/reminders/notify")
 async def notify_now(request: Request, user: dict = Depends(require("finance.project_loan.edit"))):
     sent = await notify_due(user["company_id"])
-    await write_audit(user, "project_loan.notify", "project_loan", "reminders", {"sent": sent}, client_ip(request))
+    await write_audit(
+        user, "project_loan.notify", "project_loan", "reminders", after={"sent": sent}, ip=client_ip(request)
+    )
     return {"sent": sent}
 
 

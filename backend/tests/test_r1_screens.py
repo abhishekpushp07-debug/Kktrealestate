@@ -128,10 +128,25 @@ def test_saved_project_view_restores_r1_proj(page):
     page.wait_for_function(
         "document.querySelector('[data-testid=u-code]').innerText.includes('R1-FINA')", timeout=30000
     )
-    page.get_by_role("button", name=name, exact=True).click()
-    page.wait_for_function(
-        "document.querySelector('[data-testid=u-code]').innerText.includes('R1-PROJ')", timeout=30000
-    )
+    try:
+        page.get_by_role("button", name=name, exact=True).click()
+        page.wait_for_function(
+            "document.querySelector('[data-testid=u-code]').innerText.includes('R1-PROJ')", timeout=30000
+        )
+    finally:  # 5S: this runs against the preview DB, so remove the view it saved
+        _delete_preview_views(name)
+
+
+def _delete_preview_views(name):
+    tok = requests.post(
+        f"{URL}/api/auth/login",
+        json={"email": "admin@kkt.in", "password": os.environ["TEST_PASSWORD"]},
+        timeout=20,
+    ).json()["access_token"]
+    h = {"Authorization": f"Bearer {tok}"}
+    for v in requests.get(f"{URL}/api/universal/views", headers=h, timeout=20).json()["items"]:
+        if re.fullmatch(r"proj-\d+", v["name"]) and v["name"] <= name:
+            requests.delete(f"{URL}/api/universal/views/{v['id']}", headers=h, timeout=20)
 
 
 def _report(page, key):

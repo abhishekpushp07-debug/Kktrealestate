@@ -332,7 +332,9 @@ async def save_view(body: ViewIn, request: Request, user: dict = Depends(require
         "created_at": now_iso(),
     }
     await db.report_views.insert_one(dict(v))
-    await write_audit(user, "universal.view.save", "report_view", v["id"], {"name": body.name}, client_ip(request))
+    await write_audit(
+        user, "universal.view.save", "report_view", v["id"], after={"name": body.name}, ip=client_ip(request)
+    )
     return v
 
 
@@ -341,5 +343,5 @@ async def delete_view(view_id: str, request: Request, user: dict = Depends(requi
     r = await db.report_views.delete_one({"id": view_id, "company_id": user["company_id"], "user_id": user["id"]})
     if not r.deleted_count:
         raise ApiError(404, "View not found", "NOT_FOUND")
-    await write_audit(user, "universal.view.delete", "report_view", view_id, {}, client_ip(request))
+    await write_audit(user, "universal.view.delete", "report_view", view_id, ip=client_ip(request))
     return {"ok": True}
