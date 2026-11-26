@@ -21667,6 +21667,20 @@
      },
      {
       "in": "query",
+      "name": "view",
+      "required": false,
+      "schema": {
+       "default": "full",
+       "enum": [
+        "full",
+        "compact"
+       ],
+       "title": "View",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
       "name": "page",
       "required": false,
       "schema": {
@@ -21927,7 +21941,7 @@
   },
   "/api/bookings/agreement-desk/list": {
    "get": {
-    "description": "REQ-541: the Agreement desk (Excel / Elite PDF via `format`).",
+    "description": "REQ-541: the Agreement desk (Excel / Elite PDF via `format`). counts_only: just the Home strip's figures (5S S2).",
     "operationId": "agreement_desk_api_bookings_agreement_desk_list_get",
     "parameters": [
      {
@@ -22007,6 +22021,16 @@
        ],
        "title": "Format",
        "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "counts_only",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Counts Only",
+       "type": "boolean"
       }
      }
     ],
@@ -22606,6 +22630,52 @@
     "summary": "Allotment Pdf",
     "tags": [
      "pdf"
+    ]
+   }
+  },
+  "/api/bookings/{booking_id}/bundle": {
+   "get": {
+    "description": "5S S2 REQ-667: the booking page in one call \u2014 exactly what GET /{id}, /{id}/ledger, /{id}/actions,\n/{id}/plan-timeline and /{id}/agreement return (agreement only for a user that endpoint allows, else None).",
+    "operationId": "booking_bundle_api_bookings__booking_id__bundle_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "booking_id",
+      "required": true,
+      "schema": {
+       "title": "Booking Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Booking Bundle",
+    "tags": [
+     "bookings"
     ]
    }
   },

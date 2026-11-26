@@ -41,7 +41,9 @@ def test_home_bundle_extras_equal_their_endpoints(admin_headers):
     desk = _get(h, "/bookings/agreement-desk/list")
     small = _get(h, "/bookings/agreement-desk/list?counts_only=true")
     assert small == {"counts": desk["counts"], "account_beyond_cap_count": desk["account_beyond_cap_count"]}
-    assert ex["loan_reminders"] == _get(h, "/project-loans/reminders/home")
+    from services.money import present_money  # the bundle adds rupee twins to every *_paise key, as all of Home
+
+    assert ex["loan_reminders"] == present_money(_get(h, "/project-loans/reminders/home"))
     assert ex["pinned_views"] == _get(h, "/reports/presets")
 
 
