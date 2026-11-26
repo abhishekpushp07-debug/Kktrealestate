@@ -1859,6 +1859,15 @@
    ]
   ]
  },
+ "job_runs.ttl_job_runs": {
+  "expireAfterSeconds": 2592000,
+  "key": [
+   [
+    "ttl_dt",
+    1
+   ]
+  ]
+ },
  "leads.company_id_1_assigned_to_1_next_follow_up_at_1": {
   "key": [
    [
@@ -2206,6 +2215,15 @@
    ]
   ]
  },
+ "login_events.ttl_login_events": {
+  "expireAfterSeconds": 7776000,
+  "key": [
+   [
+    "ttl_dt",
+    1
+   ]
+  ]
+ },
  "milestone_templates.company_id_1_is_active_1_name_1": {
   "key": [
    [
@@ -2251,6 +2269,15 @@
    ],
    [
     "user_id",
+    1
+   ]
+  ]
+ },
+ "notifications.ttl_notifications": {
+  "expireAfterSeconds": 7776000,
+  "key": [
+   [
+    "ttl_dt",
     1
    ]
   ]
