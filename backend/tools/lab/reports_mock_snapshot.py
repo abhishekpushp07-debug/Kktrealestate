@@ -65,7 +65,7 @@ def tower(b):
 # ---------- FIN-1 Money Position ----------
 def fin1():
     rows, ledger_sum = [], {"udhar": 0, "jama": 0}
-    ledger_month = {m: {"udhar": 0, "jama": 0} for m in months_back(2)}
+    ledger_month = {m: {"udhar": 0, "jama": 0} for m in months_back(12)}
     for b in bookings:
         s = b.get("summary") or {}
         oc_total = sum((ln.get("total_paise") or 0) for ln in (b.get("other_charges") or []))
@@ -101,12 +101,22 @@ def fin1():
         if m in ledger_month:
             ledger_month[m]["udhar"] += e.get("udhar_paise") or 0
             ledger_month[m]["jama"] += e.get("jama_paise") or 0
-    keys = ["deal", "billed", "received", "p5", "account", "other", "waived", "due", "advance", "notbilled"]
+    loans = Counter()
+    for pm in db.payments.find(
+        {"booking_id": {"$in": list(bk_by_id)}, "status": "Cleared", "payment_mode_code": "LOAN_DISBURSEMENT"},
+        {"booking_id": 1, "amount_paise": 1},
+    ):
+        loans[pm["booking_id"]] += pm["amount_paise"]
+    for r, b in zip(rows, bookings):
+        r["loan"] = loans.get(b["id"], 0)
+        r["project"] = projects[b["project_id"]]["name"]
+    keys = ["deal", "billed", "received", "p5", "account", "other", "waived", "due", "advance", "notbilled", "loan"]
     tot = {k: sum(r[k] for r in rows) for k in keys}
     towers = defaultdict(lambda: {k: 0 for k in keys} | {"n": 0})
     for r in rows:
         t = towers[r["tower"]]
         t["n"] += 1
+        t["project"] = r["project"]
         for k in keys:
             t[k] += r[k]
     refunds_owed = sum(
@@ -510,6 +520,8 @@ def enq1():
     lost = 0
     by_proj = defaultdict(Counter)
     src = Counter()
+    src_booked = Counter()
+    src_visit = Counter()
     for ld in leads:
         seen = {h["status"] for h in ld.get("stage_history") or []} | {ld["status"], "New"}
         top = max((order.index(s) for s in seen if s in order), default=0)
@@ -518,6 +530,8 @@ def enq1():
             by_proj[projects.get(ld.get("project_id"), {}).get("code", "—")][order[i]] += 1
         lost += ld["status"] == "Lost"
         src[ld.get("source") or "—"] += 1
+        src_booked[ld.get("source") or "—"] += ld["status"] == "Converted"
+        src_visit[ld.get("source") or "—"] += top >= 3
     half = (TODAY - timedelta(days=90)).isoformat()
     cur = [ld for ld in leads if (ld.get("created_at") or "") >= half]
     prv = [ld for ld in leads if (TODAY - timedelta(days=180)).isoformat() <= (ld.get("created_at") or "") < half]
@@ -527,6 +541,8 @@ def enq1():
         "total": len(leads),
         "by_project": {k: [v[s] for s in order] for k, v in by_proj.items()},
         "sources": dict(src.most_common()),
+        "src_booked": dict(src_booked),
+        "src_visit": dict(src_visit),
         "this_q": len(cur),
         "last_q": len(prv),
         "this_q_booked": sum(1 for ld in cur if ld["status"] == "Converted"),
@@ -554,7 +570,10 @@ def api_tie(f1):
         per[p["code"]] = {k: gr.get(k, 0) for k in g}
         for k in g:
             g[k] += gr.get(k, 0)
-    return g, per, base
+    cs = requests.post(
+        f"{base}/universal/reports/company-summary", json={"filters": {}}, headers={"Authorization": f"Bearer {tok}"}, timeout=60
+    ).json()
+    return g, per, base, {"rows": cs["towers"]["rows"], "total": cs["towers"]["total"], "scope": cs["scope"]}
 
 
 def rs(p):
@@ -578,7 +597,7 @@ def main():
         "projects": {p["code"]: p["name"] for p in projects.values()},
     }
     data["FIN3"]["fin1_due"] = f1["totals"]["due"]
-    g, per, base = api_tie(f1)
+    g, per, base, data["CS"] = api_tie(f1)
     t, L = f1["totals"], f1["ledger"]
     checks = [
         ("Bills raised = Σ ledger Udhar", t["billed"], L["udhar"]),

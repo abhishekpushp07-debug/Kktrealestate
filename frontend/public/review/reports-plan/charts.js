@@ -113,7 +113,7 @@ function waterfall(steps, o = {}) {
     g += `<rect x="${x}" y="${Y(y1)}" width="${bw}" height="${Math.max(Y(y0) - Y(y1), 1.5)}" rx="3" fill="${col}"><title>${esc(s.label)}: ${exact(s.value)}</title></rect>`;
     if (prevTop !== null) g += `<line x1="${x - (step - bw)}" x2="${x}" y1="${Y(prevTop)}" y2="${Y(prevTop)}" stroke="#9aa2b2" stroke-dasharray="3 3"/>`;
     prevTop = s.kind === "minus" ? y0 : y1;
-    g += `<text x="${x + bw / 2}" y="${Y(y1) - 6}" font-size="12" font-weight="700" text-anchor="middle" fill="#1b2233">${s.kind === "minus" ? "−" : ""}${inr(s.value)}</text>`;
+    g += `<text x="${x + bw / 2}" y="${Y(y1) - 6}" font-size="${NARROW ? 10.5 : 12}" font-weight="700" text-anchor="middle" fill="#1b2233">${s.kind === "minus" ? "−" : ""}${inr(s.value, NARROW ? 1 : 2)}</text>`;
     s.label.split("|").forEach((ln, k) => (g += `<text x="${x + bw / 2}" y="${H - B + 17 + k * 14}" font-size="11.5" text-anchor="middle" fill="#4a5468">${esc(ln)}</text>`));
   });
   return `<svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;

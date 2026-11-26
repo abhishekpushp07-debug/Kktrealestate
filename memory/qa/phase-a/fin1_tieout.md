@@ -1,4 +1,4 @@
-# FIN-1 Money Position — ledger tie-out (27 Nov 2026, 00:55 IST)
+# FIN-1 Money Position — ledger tie-out (27 Nov 2026, 02:01 IST)
 
 Source: read-only snapshot of https://flat-ledger-11--18pq6xp9.preview.emergentagent.com/api · 86 live bookings.
 
