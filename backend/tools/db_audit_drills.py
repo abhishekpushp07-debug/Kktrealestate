@@ -187,19 +187,19 @@ def booking_checks(bid) -> list[str]:
         or s.get("account_paid_paise", 0) > b["account_agreed_paise"]
     ):
         bad.append("bucket paid above agreed")
+    # 5S S4: same rule as System Health (services.integrity): split receipts count per allocation, and an approved
+    # waiver settles a share like a receipt (REQ-249), so summary paid = Σ cleared flat-value allocations + waived.
+    from services.allocation import explode
+
     cleared = sum(
-        p["amount_paise"]
-        for p in db.payments.find(
-            {"booking_id": bid, "status": "Cleared", "against": "FLAT_VALUE"}, {"amount_paise": 1}
-        )
+        x["amount_paise"]
+        for p0 in db.payments.find({"booking_id": bid, "status": "Cleared"}, {"_id": 0})
+        for x in explode(p0)
+        if x["against"] == "FLAT_VALUE"
     )
-    if (
-        b["status"] == "Active"
-        and s.get("paid_paise") is not None
-        and abs(s["paid_paise"] - cleared) > 0
-        and not db.payments.find_one({"booking_id": bid, "allocations.kind": "OTHER_CHARGE"})
-    ):
-        bad.append(f"summary paid {s['paid_paise']} != Σ cleared {cleared}")
+    waived = s.get("cash_waived_paise", 0) + s.get("account_waived_paise", 0)
+    if b["status"] == "Active" and s.get("paid_paise") is not None and s["paid_paise"] != cleared + waived:
+        bad.append(f"summary paid {s['paid_paise']} != Σ cleared {cleared} + waived {waived}")
     return bad
 
 

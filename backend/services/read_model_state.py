@@ -21,6 +21,34 @@ def pending() -> bool:
     return has_marks() or bool(t and not t.done())
 
 
+ME = __import__("uuid").uuid4().hex  # this process, as a lease holder
+LEASE_S = 120
+
+
+async def lease(keys) -> set:
+    """5S S4: per-scope DB lease, so two copies never flush the same scope at once. Returns the keys this process got."""
+    from pymongo.errors import DuplicateKeyError
+
+    now = datetime.now(UTC)
+    got = set()
+    for k in keys:
+        try:
+            await db.read_model_leases.find_one_and_update(
+                {"_id": k, "$or": [{"exp": {"$lt": now}}, {"holder": ME}]},
+                {"$set": {"holder": ME, "exp": now + __import__("datetime").timedelta(seconds=LEASE_S)}},
+                upsert=True,
+            )
+            got.add(k)
+        except DuplicateKeyError:  # held by another copy and not expired
+            pass
+    return got
+
+
+async def release(keys):
+    if keys:
+        await db.read_model_leases.delete_many({"_id": {"$in": list(keys)}, "holder": ME})
+
+
 async def persist(project_id=None, block_id=None, customer_id=None, all_=False):
     now = datetime.now(UTC)
     ids = [f"p:{project_id}" if project_id else None, f"b:{block_id}" if block_id else None,

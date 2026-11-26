@@ -71,14 +71,37 @@ async def flush():
 
 async def _flush():
     started = datetime.now(UTC)
+    held = set()
     try:
         if _dirty["all"]:
             _dirty.update({"all": False, "projects": set(), "blocks": set(), "customers": set()})
+            held = await _state.lease(["all"])
+            if not held:  # 5S S4: another copy is recomputing everything; keep the mark for the sweep
+                await _state.persist(all_=True)
+                return
             await recompute_all()
             await _state.clear({"all": True}, started)
             return
         ps, bs, cs = _dirty["projects"], _dirty["blocks"], _dirty["customers"]
         _dirty.update({"projects": set(), "blocks": set(), "customers": set()})
+        ps = ps | {
+            b["project_id"]
+            for b in await db.blocks.find({"id": {"$in": list(bs)}}, {"_id": 0, "project_id": 1}).to_list(None)
+        }
+        cos = set(await db.projects.distinct("company_id", {"id": {"$in": list(ps)}})) | set(
+            await db.customers.distinct("company_id", {"id": {"$in": list(cs)}})
+        )
+        # 5S S4: a scope another copy is flushing right now is left marked (readers serve it from source) for the sweep
+        want = {f"b:{x}" for x in bs} | {f"p:{x}" for x in ps} | {f"c:{x}" for x in cs} | {f"co:{x}" for x in cos}
+        held = await _state.lease(want)
+        for k in want - held:
+            kind, x = k.split(":", 1)
+            if kind != "co":
+                await _state.persist(**{{"b": "block_id", "p": "project_id", "c": "customer_id"}[kind]: x})
+        bs = {x for x in bs if f"b:{x}" in held}
+        ps = {x for x in ps if f"p:{x}" in held}
+        cs = {x for x in cs if f"c:{x}" in held}
+        skipped_co = {x for x in cos if f"co:{x}" not in held}
         from services import duty
 
         await duty.idle()
@@ -86,10 +109,7 @@ async def _flush():
         for bid in bs:
             await refresh_block(bid)
             t0 = await duty.breathe(t0)
-        for pid in ps | {
-            b["project_id"]
-            for b in await db.blocks.find({"id": {"$in": list(bs)}}, {"_id": 0, "project_id": 1}).to_list(None)
-        }:
+        for pid in ps:
             await refresh_project(pid)
             t0 = await duty.breathe(t0)
         for cid in cs:
@@ -104,26 +124,28 @@ async def _flush():
             try:
                 from services import trends as _trends
 
-                allp = ps | {
-                    b["project_id"]
-                    for b in await db.blocks.find({"id": {"$in": list(bs)}}, {"_id": 0, "project_id": 1}).to_list(None)
-                }
+                if skipped_co:  # another copy holds a company's trends: leave our scopes marked so it is redone
+                    raise _Busy
                 # 3I: only the companies that own a touched project / customer (was every company on every write)
-                cos = set(await db.projects.distinct("company_id", {"id": {"$in": list(allp)}})) | set(
-                    await db.customers.distinct("company_id", {"id": {"$in": list(cs)}})
-                )
                 await _trends.on_dirty(set(ps), set(cs), cos)
-            except Exception:  # noqa: BLE001
-                __import__("logging").getLogger("kkt").exception("trends refresh")
+            except Exception as e:  # noqa: BLE001
+                if not isinstance(e, _Busy):
+                    __import__("logging").getLogger("kkt").exception("trends refresh")
                 # 5S S4: the marks were already cleared above, so a failed trends refresh (e.g. a query timeout under
                 # load) used to leave monthly buckets stale with nothing pending. Mark again: readers serve trends from
                 # source meanwhile (shared_pending) and the sweep retries.
-                for pid in allp:
+                for pid in ps:
                     await _state.persist(project_id=pid)
                 for cu in cs:
                     await _state.persist(customer_id=cu)
     except Exception:
         log.exception("read model refresh failed")
+    finally:
+        await _state.release(held)
+
+
+class _Busy(Exception):
+    pass
 
 
 ENTITY_LOOKUP = {
