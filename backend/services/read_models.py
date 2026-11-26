@@ -46,6 +46,10 @@ async def _flush_later():
         await flush()  # marked while this flush ran (no new task was scheduled): never left for the 60 s sweep
 
 
+_FLUSH_LOCK = asyncio.Lock()  # 5S S4: the debounced flush and the 60 s sweep must not interleave in one process —
+# an older trends compute writing after a newer one left the month's buckets short of the latest receipt.
+
+
 async def _invalidate_read_caches():
     """F-42: Home / dashboard / bootstrap responses are cached off these read models — drop them once the models are
     rebuilt (the event-time invalidation runs before this debounced rebuild, so a read in between cached stale totals)."""
@@ -61,6 +65,11 @@ async def _invalidate_read_caches():
 
 
 async def flush():
+    async with _FLUSH_LOCK:
+        await _flush()
+
+
+async def _flush():
     started = datetime.now(UTC)
     try:
         if _dirty["all"]:
@@ -106,6 +115,13 @@ async def flush():
                 await _trends.on_dirty(set(ps), set(cs), cos)
             except Exception:  # noqa: BLE001
                 __import__("logging").getLogger("kkt").exception("trends refresh")
+                # 5S S4: the marks were already cleared above, so a failed trends refresh (e.g. a query timeout under
+                # load) used to leave monthly buckets stale with nothing pending. Mark again: readers serve trends from
+                # source meanwhile (shared_pending) and the sweep retries.
+                for pid in allp:
+                    await _state.persist(project_id=pid)
+                for cu in cs:
+                    await _state.persist(customer_id=cu)
     except Exception:
         log.exception("read model refresh failed")
 
