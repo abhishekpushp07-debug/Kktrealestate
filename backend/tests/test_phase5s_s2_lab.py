@@ -41,7 +41,7 @@ def test_s2_lab(base_url, admin_headers):
         "Home": (
             ["/home/bundle?period=month", "/bookings/agreement-desk/list", "/project-loans/reminders/home"]
             + ["/reports/presets"],
-            ["/home/bundle?period=fy"],  # another period: not served from the first one's 10 s cache
+            ["/home/bundle?period=fy", "/bookings/agreement-desk/list?counts_only=true"],  # fy: not the 10 s cache
         ),
         "Bookings list (24 tiles)": (
             ["/bookings?status=Active&page_size=24&sort=-booking_date"],

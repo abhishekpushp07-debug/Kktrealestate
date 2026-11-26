@@ -109,12 +109,15 @@ async def agreement_desk(
     status: str | None = None,
     family: bool | None = None,
     format: Literal["json", "xlsx", "pdf"] = "json",
+    counts_only: bool = False,
     user: dict = Depends(require_any("sales.agreement.view", *MARK)),
 ):
-    """REQ-541: the Agreement desk (Excel / Elite PDF via `format`)."""
+    """REQ-541: the Agreement desk (Excel / Elite PDF via `format`). counts_only: just the Home strip's figures (5S S2)."""
     from fastapi import Response
 
     d = await AG.desk(user, project_id, block_id, status, family)
+    if counts_only:
+        return {"counts": d["counts"], "account_beyond_cap_count": d.get("account_beyond_cap_count", 0)}
     if format == "xlsx":
         mt = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         hdr = {"Content-Disposition": 'attachment; filename="agreement-desk.xlsx"'}

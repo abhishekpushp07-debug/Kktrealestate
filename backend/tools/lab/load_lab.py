@@ -28,6 +28,7 @@ R = random.Random(7)
 S2 = False  # --s2
 S2_SCREENS = {
     "home": lambda b: [("home/bundle", "GET", "/api/home/bundle?period=month"),
+                       ("agreement-desk/counts", "GET", "/api/bookings/agreement-desk/list?counts_only=true"),
                        ("notifications/unread", "GET", "/api/notifications/unread-count"),
                        ("universal/views", "GET", "/api/universal/views")],
     "bookings": lambda b: [("bookings list", "GET", "/api/bookings?page=1&page_size=24&sort=-booking_date&view=compact"),

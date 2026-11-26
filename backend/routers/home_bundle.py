@@ -149,18 +149,12 @@ async def bundle(
 
 
 async def _extras(user: dict, perms: set) -> dict:
-    """5S S2 REQ-667: the Home strips that used to be 3 extra calls (agreement counts, loan reminders, pinned views),
+    """5S S2 REQ-667: the Home strips that used to be extra calls (loan reminders, pinned views; the agreement counts
+    stay a parallel counts-only call so the whole desk compute never holds the bundle back),
     each computed by the same function as its own endpoint and only for a user that endpoint would allow."""
     from permissions import canonical
     from routers.project_loans import reminders
     from routers.reports import list_presets
-    from services import agreement as AG
-
-    async def agreement():
-        if not perms & {canonical("sales.agreement.view"), canonical("sales.agreement.mark")}:  # as the Home card asked
-            return None
-        d = await AG.desk(user, None, None, None, None)
-        return {"counts": d["counts"], "account_beyond_cap_count": d.get("account_beyond_cap_count", 0)}
 
     async def loans():
         return (
@@ -172,5 +166,5 @@ async def _extras(user: dict, perms: set) -> dict:
             return None
         return await list_presets(None, user)
 
-    a, l, p = await asyncio.gather(agreement(), loans(), pins())
-    return {"agreement": a, "loan_reminders": l, "pinned_views": p}
+    l, p = await asyncio.gather(loans(), pins())
+    return {"loan_reminders": l, "pinned_views": p}

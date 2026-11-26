@@ -1,8 +1,13 @@
 import { Link } from "react-router-dom";
 import { FileSignature } from "lucide-react";
+import { useFetch } from "@/hooks/useList";
+import { useAuth } from "@/context/AuthContext";
 
-/** 3A REQ-540: agreement counts on Home, linking to the Agreement desk (5S: from the Home bundle, no own call). */
-export function AgreementHome({ data }) {
+/** 3A REQ-540: agreement counts on Home, linking to the Agreement desk (5S S2: counts only, not the 1,500 desk rows). */
+export function AgreementHome() {
+  const { can } = useAuth();
+  const ok = can("sales.agreement.view") || can("sales.agreement.mark");
+  const { data } = useFetch(ok ? "/bookings/agreement-desk/list?counts_only=true" : null);
   if (!data) return null;
   const c = data.counts || {};
   const ready = c["Ready for agreement"] || 0;

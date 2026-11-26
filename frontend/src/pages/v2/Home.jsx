@@ -149,7 +149,7 @@ export default function Home() {
         />
       )}
       <LoanReminders data={data?.extras?.loan_reminders} />
-      <AgreementHome data={data?.extras?.agreement} />
+      <AgreementHome />
       {W("money_today") && (
         <MoneyTodayHero
           d={W("money_today")}

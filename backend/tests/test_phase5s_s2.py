@@ -39,7 +39,8 @@ def test_home_bundle_extras_equal_their_endpoints(admin_headers):
     h = admin_headers
     ex = _get(h, "/home/bundle?period=month")["extras"]
     desk = _get(h, "/bookings/agreement-desk/list")
-    assert ex["agreement"] == {"counts": desk["counts"], "account_beyond_cap_count": desk["account_beyond_cap_count"]}
+    small = _get(h, "/bookings/agreement-desk/list?counts_only=true")
+    assert small == {"counts": desk["counts"], "account_beyond_cap_count": desk["account_beyond_cap_count"]}
     assert ex["loan_reminders"] == _get(h, "/project-loans/reminders/home")
     assert ex["pinned_views"] == _get(h, "/reports/presets")
 
