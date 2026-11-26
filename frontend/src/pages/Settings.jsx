@@ -130,9 +130,50 @@ const MONTHS = [
   "December",
 ];
 
+function HealNotice({ heal }) {
+  // 5S S4: the nightly heal is never silent — amber when it rewrote any summary, red when it could not
+  if (!heal || (!heal.healed.length && !heal.unhealed.length)) return null;
+  return (
+    <div className="mt-3 text-sm" data-testid="integrity-heal-notice">
+      {heal.healed.length > 0 && (
+        <p className="font-semibold text-amber2" data-testid="integrity-heal-count">
+          Last night: {plural(heal.healed.length, "summary", "summaries")} healed
+        </p>
+      )}
+      <ul className="mt-1 max-h-40 divide-y overflow-y-auto" data-testid="integrity-heal-list">
+        {heal.healed.map((h) => (
+          <li
+            key={h.booking_id}
+            className="py-1"
+            data-testid={`integrity-healed-${h.booking_number}`}
+          >
+            <span className="font-mono text-xs">{h.booking_number}</span> · {h.fields.join(", ")}
+          </li>
+        ))}
+        {heal.unhealed.map((h) => (
+          <li
+            key={h.booking_id}
+            className="py-1 text-red-700"
+            data-testid={`integrity-unhealed-${h.booking_number}`}
+          >
+            <span className="font-mono text-xs">{h.booking_number}</span> · not healed: {h.why}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 function IntegrityPanel() {
   const [rep, setRep] = useState(null);
+  const [heal, setHeal] = useState(null);
   const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    api
+      .get("/admin/integrity-report")
+      .then((r) => setHeal(r.data.last_heal))
+      .catch(() => {});
+  }, []);
   const run = async () => {
     setBusy(true);
     try {
@@ -193,6 +234,7 @@ function IntegrityPanel() {
           )}
         </div>
       </div>
+      <HealNotice heal={rep?.last_heal || heal} />
       {rep && (
         <div className="mt-4 text-sm" data-testid="integrity-result">
           <p className={`font-semibold ${rep.ok ? "text-sage" : "text-amber2"}`}>

@@ -923,13 +923,14 @@ async def integrity_report_route(
         raise ApiError(403, "Super Admin only", "FORBIDDEN")
     from services.integrity import integrity_report
 
+    heal = (await db.settings.find_one({"key": "integrity_last_heal"}, {"_id": 0, "value": 1}) or {}).get("value")
     cached = await db.settings.find_one({"key": "integrity_last_report"}, {"_id": 0, "value": 1})
     if not fresh and not as_of and cached and cached.get("value"):
-        return present_money({**cached["value"], "cached": True})
+        return present_money({**cached["value"], "cached": True, "last_heal": heal})
     rep = await integrity_report(as_of)
     if not as_of:
         await db.settings.update_one({"key": "integrity_last_report"}, {"$set": {"value": rep}}, upsert=True)
-    return present_money(rep)
+    return present_money({**rep, "last_heal": heal})  # 5S S4: "Last night: N summaries healed"
 
 
 class RepairIn(StrictModel):

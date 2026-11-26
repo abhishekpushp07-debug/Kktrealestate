@@ -739,10 +739,7 @@ async def _dues_loop():
                 logger.info("Dues engine raised %s demands", res["demands_raised"])
             _run = await _jr.start("NIGHTLY_INTEGRITY")
             try:
-                ir = await integrity_report()
-                # 5S S4: System Health reads this row; it was only written at start-up, so a live server that runs for
-                # weeks showed the start-up result, not last night's
-                await db.settings.update_one({"key": "integrity_last_report"}, {"$set": {"value": ir}}, upsert=True)
+                ir = await __import__("services.integrity_heal", fromlist=["x"]).nightly()  # 5S S4: check + heal
                 await _jr.finish(_run, {"ok": ir["ok"], "counts": ir["counts"]})
             except Exception as e:  # noqa: BLE001
                 await _jr.item_failed(_run, "integrity_report", e)

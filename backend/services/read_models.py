@@ -84,24 +84,7 @@ async def _flush():
             return
         ps, bs, cs = _dirty["projects"], _dirty["blocks"], _dirty["customers"]
         _dirty.update({"projects": set(), "blocks": set(), "customers": set()})
-        ps = ps | {
-            b["project_id"]
-            for b in await db.blocks.find({"id": {"$in": list(bs)}}, {"_id": 0, "project_id": 1}).to_list(None)
-        }
-        cos = set(await db.projects.distinct("company_id", {"id": {"$in": list(ps)}})) | set(
-            await db.customers.distinct("company_id", {"id": {"$in": list(cs)}})
-        )
-        # 5S S4: a scope another copy is flushing right now is left marked (readers serve it from source) for the sweep
-        want = {f"b:{x}" for x in bs} | {f"p:{x}" for x in ps} | {f"c:{x}" for x in cs} | {f"co:{x}" for x in cos}
-        held = await _state.lease(want)
-        for k in want - held:
-            kind, x = k.split(":", 1)
-            if kind != "co":
-                await _state.persist(**{{"b": "block_id", "p": "project_id", "c": "customer_id"}[kind]: x})
-        bs = {x for x in bs if f"b:{x}" in held}
-        ps = {x for x in ps if f"p:{x}" in held}
-        cs = {x for x in cs if f"c:{x}" in held}
-        skipped_co = {x for x in cos if f"co:{x}" not in held}
+        ps, bs, cs, cos, held, skipped_co = await _lease_scopes(ps, bs, cs)
         from services import duty
 
         await duty.idle()
@@ -146,6 +129,26 @@ async def _flush():
 
 class _Busy(Exception):
     pass
+
+
+async def _lease_scopes(ps: set, bs: set, cs: set):
+    """5S S4: lease every touched scope; one another copy is flushing right now stays marked (readers serve it from
+    source) for the sweep. Returns the scopes this copy got, the companies, the held keys and the busy companies."""
+    ps = ps | {
+        b["project_id"]
+        for b in await db.blocks.find({"id": {"$in": list(bs)}}, {"_id": 0, "project_id": 1}).to_list(None)
+    }
+    cos = set(await db.projects.distinct("company_id", {"id": {"$in": list(ps)}})) | set(
+        await db.customers.distinct("company_id", {"id": {"$in": list(cs)}})
+    )
+    want = {f"b:{x}" for x in bs} | {f"p:{x}" for x in ps} | {f"c:{x}" for x in cs} | {f"co:{x}" for x in cos}
+    held = await _state.lease(want)
+    for k in want - held:
+        kind, x = k.split(":", 1)
+        if kind != "co":
+            await _state.persist(**{{"b": "block_id", "p": "project_id", "c": "customer_id"}[kind]: x})
+    got = lambda pfx, xs: {x for x in xs if f"{pfx}:{x}" in held}  # noqa: E731
+    return got("p", ps), got("b", bs), got("c", cs), cos, held, {x for x in cos if f"co:{x}" not in held}
 
 
 ENTITY_LOOKUP = {

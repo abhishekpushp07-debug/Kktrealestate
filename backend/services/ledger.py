@@ -248,6 +248,11 @@ class _Running:
 _REBUILD_LOCKS: dict[str, asyncio.Lock] = {}
 
 
+async def compute(booking_id: str) -> dict:
+    """The summary, ledger rows and bill-status writes a rebuild would make, from source; writes nothing (caller locks)."""
+    return await _rebuild(booking_id, None, dry=True) or {}
+
+
 async def rebuild(booking_id: str, also_set: dict | None = None) -> list[dict]:
     """Serialised per booking across processes (3G: Mongo lease) and within one (asyncio lock): two overlapping
     rebuilds must not interleave delete + insert (duplicate seqs) or let the older read land last.
@@ -263,7 +268,7 @@ async def rebuild(booking_id: str, also_set: dict | None = None) -> list[dict]:
             _REBUILD_LOCKS.pop(booking_id, None)
 
 
-async def _rebuild(booking_id: str, also_set: dict | None = None) -> list[dict]:
+async def _rebuild(booking_id: str, also_set: dict | None = None, dry: bool = False):
     also_set = also_set or {}
     b = await db.bookings.find_one({"id": booking_id}, {"_id": 0, "money_snapshot": 0})
     if not b:
@@ -408,6 +413,8 @@ async def _rebuild(booking_id: str, also_set: dict | None = None) -> list[dict]:
         snap.append(money_snapshot.bill(d, status=status, paid_paise=paid))
         if (d.get("status") != status) or d.get("paid_paise") != paid or d.get("paid_parts") != parts:
             writes.append((d["id"], {"status": status, "paid_paise": paid, "paid_parts": parts}))
+    if dry:  # 5S S4 nightly heal: what a rebuild would write, nothing written
+        return {"rows": rows, "summary": summary, "bill_writes": writes}
     rev0 = b.get("money_rev") or 0
     if writes:  # 3I: rebuild's own bill writes do not invalidate; the final update below moves the rev once
         tok = money_snapshot.SKIP.set(True)
