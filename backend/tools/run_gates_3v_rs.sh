@@ -9,7 +9,7 @@ for P in $(pgrep -x mongod); do prlimit --pid $P --nofile=65536:1048576; done
 SAMPLER=$!
 python tools/checksum_3p.py --stable > $O/q96_rs_before.json 2>&1
 pkill -f "port 8021"; sleep 2
-P=27019; D=/app/.rs_gate_tmp
+P=27019; D=/tmp/rs_gate_tmp  # big overlay disk: on /app the replica data pushed free space under the 1.5 GB book guard (507)
 mongosh --port $P --quiet --eval 'db.adminCommand({shutdown:1})' >/dev/null 2>&1; sleep 2
 rm -rf $D; mkdir -p $D
 mongod --replSet rs9 --port $P --dbpath $D --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --logpath $D/mongod.log > /dev/null
