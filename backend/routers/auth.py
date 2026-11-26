@@ -48,6 +48,7 @@ async def _login_event(email: str, ok: bool, request: Request, reason: str = "",
     await db.login_events.insert_one(
         {
             "id": new_id(),
+            "ttl_dt": datetime.now(UTC),  # 5S S7: TTL 90 days (db.py)
             "email": email,
             "user_id": user_id,
             "success": ok,

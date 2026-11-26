@@ -786,10 +786,19 @@ def pytest_sessionfinish(session, exitstatus):
         if n:
             session.exitstatus = 1
     if session.testsfailed and os.path.exists("/tmp/kkt_test_backend.log"):
+        import glob
+        import gzip
         import shutil
 
-        os.makedirs("/root/kkt_qa_archive/test_logs", exist_ok=True)  # outside /app: never shipped
-        shutil.copy("/tmp/kkt_test_backend.log", f"/root/kkt_qa_archive/test_logs/backend_{int(time.time())}.log")
+        d = "/root/kkt_qa_archive/test_logs"  # outside /app: never shipped. Same 9.8 GB disk as /app, so gzip + cap
+        os.makedirs(d, exist_ok=True)
+        with (
+            open("/tmp/kkt_test_backend.log", "rb") as src,
+            gzip.open(f"{d}/backend_{int(time.time())}.log.gz", "wb") as dst,
+        ):
+            shutil.copyfileobj(src, dst)
+        for old in sorted(glob.glob(f"{d}/**/backend_*.log*", recursive=True), key=os.path.getmtime)[:-40]:
+            os.remove(old)  # 5S S7: keep the newest 40 failed-run logs
 
 
 def _migration_idle(timeout: float = 180) -> None:

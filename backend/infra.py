@@ -4,6 +4,7 @@ import hashlib
 import json
 import logging
 import os
+import random
 import time
 import uuid
 from collections import defaultdict
@@ -65,6 +66,7 @@ METRICS: dict[str, dict] = defaultdict(
 # ---- Ops ring buffer (rolling 15 min, in-process) + background job registry (Phase D5) ----
 from collections import deque  # noqa: E402
 
+LOG_SUCCESS_SAMPLE = float(os.environ.get("LOG_SUCCESS_SAMPLE") or 0.1)  # 5S S7: share of fast 2xx GETs logged
 RING: deque = deque(maxlen=20000)  # (ts, route_group, status, ms, db_ms, rid, path, dbq)
 SLOW: deque = deque(maxlen=50)
 ERRORS: dict[str, int] = defaultdict(int)
@@ -252,7 +254,10 @@ def _record_metrics(request: Request, response, ms: float, acc: list, rid: str) 
         "duration_ms": round(ms, 1),
         "user_id": getattr(request.state, "user_id", None),
     }
-    (logger.warning if ms > 500 else logger.info)(json.dumps({**entry, "slow": True} if ms > 500 else entry))
+    if ms > 500:
+        logger.warning(json.dumps({**entry, "slow": True}))
+    elif response.status_code >= 400 or request.method != "GET" or random.random() < LOG_SUCCESS_SAMPLE:
+        logger.info(json.dumps(entry))  # 5S S7 REQ-687: errors, slow and writes in full; fast successful reads sampled
 
 
 class ObservabilityMiddleware(BaseHTTPMiddleware):

@@ -124,6 +124,8 @@ from uow import detect_transaction_support, detect_until_confirmed, expected_mod
 
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 logging.getLogger("uvicorn.access").disabled = True
+for _n in ("httpx", "httpcore"):  # 5S S7: one INFO line per outbound call (storage, email) carried full URLs
+    logging.getLogger(_n).setLevel(logging.WARNING)
 logger = logging.getLogger("kkt")
 VERSION = "11.0.0"
 

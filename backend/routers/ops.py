@@ -65,6 +65,7 @@ async def ops(window: int = 900, user: dict = Depends(require("admin.system_heal
         "report_figures": await db.system_checks.find_one({"name": "report_figures"}, {"_id": 0}),  # 3I REQ-360
         "member_numbers": await db.system_checks.find_one({"name": "member_numbers"}, {"_id": 0}),  # 3I
         "pdf_fonts": __import__("services.fonts", fromlist=["x"]).status(),
+        "db_size": await __import__("services.db_size", fromlist=["x"]).status(),  # 5S S7 REQ-688
         "first_launch": await __import__(
             "services.first_launch", fromlist=["x"]
         ).status(),  # red when a TTF did not ship

@@ -153,6 +153,10 @@ async def _indexes_masters_inventory():
     await _ci(db.rate_limits, [("bucket", ASCENDING), ("slot", ASCENDING)], unique=True)
     await _ci(db.rate_limits, "expires_at", expireAfterSeconds=0)
     await _ci(db.login_events, [("created_at", DESCENDING)])
+    # 5S S7 (REQ-687): telemetry carries a Date and expires; legal and audit rows never do. Older rows without ttl_dt stay.
+    await _ci(db.login_events, "ttl_dt", expireAfterSeconds=90 * 86400, name="ttl_login_events")
+    await _ci(db.job_runs, "ttl_dt", expireAfterSeconds=30 * 86400, name="ttl_job_runs")
+    await _ci(db.notifications, "ttl_dt", expireAfterSeconds=90 * 86400, name="ttl_notifications")
     await _ci(
         db.login_events, [("email", ASCENDING), ("ip", ASCENDING), ("success", ASCENDING), ("created_at", DESCENDING)]
     )

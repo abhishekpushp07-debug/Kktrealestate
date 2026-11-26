@@ -1,5 +1,7 @@
 """In-app notifications fan-out (leaf service: no routers imports)."""
 
+from datetime import UTC, datetime
+
 from db import db
 from utils import base_doc, now_iso
 
@@ -63,6 +65,7 @@ async def notify_roles(
         [
             {
                 **base_doc(None, company_id),
+                "ttl_dt": datetime.now(UTC),  # 5S S7: TTL 90 days (db.py)
                 "user_id": u["id"],
                 "title": title,
                 "body": body,
@@ -96,6 +99,7 @@ async def notify_users(
         [
             {
                 **base_doc(None, company_id),
+                "ttl_dt": datetime.now(UTC),  # 5S S7: TTL 90 days (db.py)
                 "user_id": u,
                 "title": title,
                 "body": body,

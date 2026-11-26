@@ -48,7 +48,7 @@ async def start(job: str, meta: dict | None = None) -> dict:
         "owner": _ME,  # 3I: which server process ran it (single-leader proof)
         **(meta or {}),
     }
-    await db.job_runs.insert_one({**run})
+    await db.job_runs.insert_one({**run, "ttl_dt": _now()})  # 5S S7: TTL 30 days (db.py)
     return run
 
 

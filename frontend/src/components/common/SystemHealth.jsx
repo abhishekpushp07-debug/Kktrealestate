@@ -246,6 +246,29 @@ function FirstLaunch({ f }) {
   );
 }
 
+function DbSize({ s }) {
+  // 5S S7 (REQ-688): the size watchdog — amber above 70 % of the plan's database budget
+  if (!s) return null;
+  return (
+    <div className="mt-1 text-sm" data-testid="ops-db-size">
+      <p
+        className={s.warn ? "font-semibold text-amber2" : "text-txt-muted"}
+        data-testid="ops-db-size-total"
+      >
+        Database: {s.total_mb} MB of {s.budget_mb} MB ({s.pct} %)
+        {s.warn ? " — above 70 % of the budget" : ""}
+      </p>
+      <p className="text-xs text-txt-muted" data-testid="ops-db-size-top">
+        Largest:{" "}
+        {s.top
+          .slice(0, 5)
+          .map((r) => `${r.name} ${r.mb} MB`)
+          .join(" · ")}
+      </p>
+    </div>
+  );
+}
+
 function PdfFonts({ f }) {
   if (!f) return null;
   return (
@@ -520,6 +543,7 @@ export function SystemHealthCard() {
           <SupabaseStorage s={d.supabase_storage} />
           <StorageTest s={d.supabase_storage} />
           <MemberNumbers m={d.member_numbers} />
+          <DbSize s={d.db_size} />
           <PdfFonts f={d.pdf_fonts} />
           <FirstLaunch f={d.first_launch} />
           <div className="mt-5 grid gap-4 md:grid-cols-2 [&>*]:min-w-0">

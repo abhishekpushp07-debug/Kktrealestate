@@ -115,7 +115,7 @@ async def ensure_owner() -> str:
                       "project_scope": ["*"], "is_active": True, "is_demo": False, "failed_attempts": 0,
                       "locked_until": None, "must_change_password": False, "mfa_enabled": False}},
         )  # fmt: skip
-        logger.warning("[owner-bootstrap] copied preview DB: owner %s set from the live secrets", email)
+        logger.warning("[owner-bootstrap] copied preview DB: owner set from the live secrets")  # 5S S7: no PII in logs
         return "updated (first-launch)"
     if not company or not role:
         return "deferred"  # fresh DB: seed_if_empty has not run yet; retried after seeding
@@ -150,5 +150,5 @@ async def ensure_owner() -> str:
     except Exception as e:  # noqa: BLE001 — duplicate on a concurrent replica is fine
         logger.info("[owner-bootstrap] insert skipped: %s", e)
         return "exists"
-    logger.info("[owner-bootstrap] created Super Admin %s", email)
+    logger.info("[owner-bootstrap] created Super Admin")  # 5S S7: no PII in logs
     return "created"

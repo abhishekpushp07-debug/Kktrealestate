@@ -2,6 +2,7 @@
 
 import logging
 import re
+from datetime import UTC, datetime
 
 from db import db
 from utils import new_id, now_iso
@@ -36,6 +37,7 @@ def _customer_doc(
 ) -> dict:
     return {
         "id": new_id(),
+        "ttl_dt": datetime.now(UTC),  # 5S S7: TTL 90 days (db.py)
         "company_id": company_id,
         "user_id": f"customer:{customer_id}",
         "type": ntype,

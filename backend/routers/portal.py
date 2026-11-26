@@ -152,6 +152,7 @@ async def _issue_refresh(acc: dict, request: Request) -> str:
 async def _login_event(phone: str, ok: bool, request: Request, reason="", account_id=None):
     await db.login_events.insert_one(
         {
+            "ttl_dt": datetime.now(UTC),  # 5S S7: TTL 90 days (db.py)
             "email": f"portal:{phone}",
             "actor_type": "customer",
             "account_id": account_id,
