@@ -46,3 +46,20 @@ How to read it:
 - **At 25 users the one worker is CPU-saturated** (~100 %) in both runs. Pocket 3 (CPU off the loop) is the one that
   targets the tail.
 - Ledger tie-out inside both lab DBs: 0 failed. The test DB was untouched.
+
+## Gates (`/root/kkt_qa_archive/gates_5s_s2`, base 45d199c)
+- SERVED == FRESH (HEAD e191567, main.0db44883.js). Q-96 IDENTICAL on both suites. Tie-out 0 failed; CI build clean.
+- Harness: **0 differences**. The only addition is `/api/home/bundle .body.extras`, plus 8 order-only lists (tied sort keys).
+- Standalone: 1326 passed, 14 skipped, 3 failed.
+  - The known baseline `test_f5_project_statement_needs_project`.
+  - Two that this pocket caused, both fixed in e191567 and passing there:
+    - The OpenAPI snapshot was stale (new routes and params); regenerated.
+    - My Home-extras test compared without the rupee twins that the Home bundle adds to every `*_paise` key.
+- Replica-set (at e191567): 1329 passed, 13 skipped, 1 failed (the known baseline).
+  - Peak memory 8,192 MB, at the 8 GB container limit, but `oom_kill 0`.
+- Browser check (admin, preview):
+  - **Home:** the screen's own calls are `/home/bundle` and the agreement counts, plus the shell's bootstrap,
+    catalogues, settings and notifications. The agreement strip and pinned views render.
+  - **Bookings list:** one `view=compact` call; tiles show the plan bar, stage, due and the three totals.
+  - **Booking page:** one `/bookings/{id}/bundle` call. The hero, the agreement card and the payment-plan stepper all
+    render.
