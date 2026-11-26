@@ -65,6 +65,17 @@ def q96():
     }  # business data, not live logs
 
 
+def quiesce(timeout_s: float = 180) -> bool:
+    """True once the lab DB has had no pending read-model mark for 3 s in a row (every flush has landed)."""
+    t_end, calm = time.time() + timeout_s, 0
+    while time.time() < t_end:
+        calm = calm + 1 if MC[DB].read_model_marks.count_documents({"_id": {"$ne": "__v"}}) == 0 else 0
+        if calm >= 3:
+            return True
+        time.sleep(1)
+    return False
+
+
 def start(workers, backend=BACKEND, port=PORT, redis=None):
     env = {**os.environ, "DB_NAME": DB, "ERP_PUBLIC_URL": "http://localhost", "LOGIN_RATE_LIMIT_BYPASS_TOKEN": BYPASS,
            "KKT_STORAGE_GUARD": "1", "BACKUP_ENABLED": "0", "DEMO_AUTO_REFRESH": "false",
@@ -321,6 +332,10 @@ async def main(a):
                     ),
                     flush=True,
                 )
+            settled = (
+                quiesce()
+            )  # 5S S4: never copy a DB whose read-model flush is still landing (mongodump is not a snapshot)
+            print(f"read models settled before the tie-out copy: {settled}", flush=True)
             r = subprocess.run(
                 ["bash", os.path.join(TOOLS, "run_tieout_copy.sh"), DB, "8072", f"{a.out}.tieout.log"],
                 capture_output=True,
