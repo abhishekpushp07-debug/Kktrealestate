@@ -63,3 +63,50 @@ How to read it:
   - **Bookings list:** one `view=compact` call; tiles show the plan bar, stage, due and the three totals.
   - **Booking page:** one `/bookings/{id}/bundle` call. The hero, the agreement card and the payment-plan stepper all
     render.
+
+## Home A/B (root's request after S2) — `ab_pooled.md`, raw samples pooled over 2 runs per arm
+Lab: 1 worker, kkt_volume copy, 10 then 25 users × 300 s per step, 6 runs in one session.
+Arms:
+- **pre**: phase-3o code and the old Home calls (bundle + full desk + loans + presets).
+- **off**: S2 code with `KKT_HOME_EXTRAS=off` (bundle + counts-only desk + loans + presets, each its own call).
+- **on**: S2 default (bundle with loans + pins inside, run beside the widgets, plus counts-only desk).
+
+Fix before the A/B (2d995fa): the extras used to run *after* the widget gather; they now run beside it.
+
+| Users | Home arm | n | p50 | p95 | p99 | shed 503 (whole step, both runs) |
+|---|---|---|---|---|---|---|
+| 10 | pre | 226 | 283 | 1101 | 2281 | 0 |
+| 10 | off | 243 | 172 | 641 | 1294 | 0 |
+| 10 | on | 236 | 184 | 639 | 1308 | 0 |
+| 25 | pre | 372 | 1526 | 5487 | 7242 | 263 |
+| 25 | off | 367 | 1190 | 4426 | 5991 | 198 |
+| 25 | on | 374 | 1244 | 4630 | 5725 | 125 |
+
+Per-run Home p95 at 25 users, to show the spread:
+- pre: 4018 / 5838
+- off: 4836 / 3613
+- on: 4630 / 4282
+
+Booking page at 25 users, p95 / p99:
+- pre: 1567 / 2338
+- on: 1436 / 1823
+
+**Decision: keep "on".**
+- Home is better than pre at p50, p95 and p99 in both steps. At 10 users p95 is 1101 → 639 ms; at 25 users it is
+  5487 → 4630 ms.
+- On and off are within run-to-run spread of each other: equal at 10 users, 4630 vs 4426 ms at 25, where off's own two
+  runs differ by 1.2 s.
+- On sends 2 fewer requests per Home open and sheds the fewest requests at 25 users.
+- The earlier 90 s comparison that made Home look worse (825 / 5122) had about 30 samples per step, and it ran the
+  extras serially after the widgets. Both are fixed here.
+
+## Full standalone suite at the S2 Home HEAD (2d995fa, `/root/kkt_qa_archive/gates_5s_s2b`)
+- 1327 passed, 14 skipped, 2 failed.
+  - The known baseline `test_f5_project_statement_needs_project`.
+  - `test_backend_ruff_format_clean`: the new lab helper `tools/lab/ab_pool.py` was unformatted. It is now formatted,
+    and `ruff format --check` is clean.
+- Q-96 IDENTICAL; tie-out 0 failed. Peak memory 8,191 MB (oom_kill 0).
+- Harness: 0 differences. The only addition is `extras`, plus 7 order-only lists.
+- **The served-build guard worked.** The gate printed `SERVED STALE`, because the frontend had not been restarted after
+  the Home change. I restarted it, which rebuilt the bundle, and the re-check printed `SERVED == FRESH`
+  (HEAD 2d995fa, main.787e9d75.js).
