@@ -125,13 +125,24 @@ def test_agreement_after_overflow_no_catch_up_and_letter_remark(admin_headers):
 def test_portal_schedule_carries_the_remark(admin_headers):
     """REQ-652: the customer's portal schedule shows the remark on the overflow stage (in-process, as the portal calls it)."""
     import asyncio
+    import os
 
-    from routers.portal import booking_schedule
+    from motor.motor_asyncio import AsyncIOMotorClient
+
+    import routers.portal as portal
     from tests.test_agreement_3a import DB
 
     b = _overflowed(admin_headers)
     doc = DB.bookings.find_one({"id": b["id"]}, {"_id": 0})
-    items = asyncio.run(booking_schedule(doc))["items"]
+
+    async def run():  # a Motor client bound to this loop (the module one may belong to another test's loop)
+        saved, portal.db = portal.db, AsyncIOMotorClient(os.environ["MONGO_URL"])[DB.name]
+        try:
+            return await portal.booking_schedule(doc)
+        finally:
+            portal.db = saved
+
+    items = asyncio.run(run())["items"]
     assert BR.REMARK in [i["remark"] for i in items], items
 
 

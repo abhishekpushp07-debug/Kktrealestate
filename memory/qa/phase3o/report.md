@@ -105,3 +105,19 @@ or because rows have tied sort keys.
   - The 3V tester script sent the header; the 3O script (`test_tscheck_3o_remark_everywhere.py`) did not.
   - With the header, `POST /api/portal/auth/login` for 9431023456 / Buyer@12345 returns 200 now.
   - No test or purge writes this switch.
+
+## iteration_43 fix and final gates (`/root/kkt_qa_archive/gates_3o_3`, base a5ed635)
+- `/api/demands/register` rows (Payment dues → Bills raised) now carry `agreement_remark`, the stored field that every other
+  screen reads. `/api/reports/upcoming-dues` rows carry `remark` (the planned overflow stage).
+- The aggregate reports need nothing: bills-vs-collection / demand-vs-collection is per stage, and customer-status is per
+  booking. Their drill-downs open the booking page, which already shows the remark.
+- Harness: **0 differences**. The only additions are `agreement_remark` on 2,729 register rows and `remark` on 5,978
+  upcoming-dues rows, plus 8 order-only lists (tied sort keys).
+- SERVED == FRESH (HEAD 926d353, main.00ad91f8.js). Q-96 IDENTICAL on both suites. Tie-out 0 failed; CI build clean.
+- Standalone: 1322 passed, 14 skipped, 2 failed. Replica-set: 1325 passed, 10 skipped, 3 failed.
+  - Known baseline: `test_f5_project_statement_needs_project`.
+  - `test_story_chronology_zero_problems`: it reads the preview DB, which still holds the tester's tscheck-3o/3p bookings
+    BK-2627-3345…3359 (booked 25 Nov, lead dated 26 Nov). The purge is held until root's retest. All of them are tscheck.
+  - Replica only: `test_portal_schedule_carries_the_remark`, my in-process test. The Motor client was bound to another
+    test's event loop. I fixed the test to use its own client and re-ran it with -n 2 next to the loop-using tests:
+    26 passed.
