@@ -157,8 +157,11 @@ class Lab:
                          ("demands/kpis", "GET", "/api/demands/kpis")],
             }[w])  # fmt: skip
         elif kind == "report":
-            w = R.choices(["hub", "v3", "universal", "book"], weights=[30, 45, 20, 5])[0]
-            if w == "hub":
+            w = R.choices(["hub", "v3", "universal", "book", "pdf"], weights=[30, 40, 15, 5, 10])[0]
+            if w == "pdf":  # 5S S4 pocket 3: booking PDFs (statement / cost sheet / allotment) are CPU builds
+                bk, doc = R.choice(x["bks"]), R.choice(["statement", "cost-sheet", "allotment"])
+                await s.screen("booking pdf", [(f"{doc}.pdf", "GET", f"/api/bookings/{bk}/{doc}.pdf")])
+            elif w == "hub":
                 await s.screen("reports hub", [("universal/hub-figures", "GET", "/api/universal/hub-figures"),
                                                ("reports/data-quality", "GET", "/api/reports/data-quality"),
                                                ("reports/activity", "GET", "/api/reports/activity")])  # fmt: skip
