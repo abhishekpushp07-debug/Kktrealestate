@@ -12,7 +12,7 @@ SKIP = {"_id", "updated_at", "last_seen_at", "version"}
 STABLE = "--stable" in sys.argv  # 5S: also skip what a start-up ledger rebuild regenerates (row ids, rebuild time)
 if STABLE:
     sys.argv.remove("--stable")
-    SKIP |= {"ledger_rebuilt_at", "created_at"}
+    SKIP |= {"ledger_rebuilt_at", "created_at", "ledger_rev"}  # ledger_rev: bumped by every start-up reconcile rebuild
 
 
 def _h(docs):
