@@ -208,6 +208,9 @@
  "GET /api/bookings/{booking_id}/allotment.pdf": [
   "sales.booking.export"
  ],
+ "GET /api/bookings/{booking_id}/bundle": [
+  "sales.booking.view"
+ ],
  "GET /api/bookings/{booking_id}/cancellation-preview": [
   "sales.booking.cancel"
  ],

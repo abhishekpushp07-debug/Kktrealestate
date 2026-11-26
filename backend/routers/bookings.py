@@ -146,6 +146,26 @@ def _present(b: dict) -> dict:
     return present_money(b)
 
 
+_TILE = ("id", "booking_number", "booking_date", "customer_name", "status", "kyc_completeness", "project_code")
+_TILE += ("block_code", "block_name", "three_totals")
+
+
+def _compact(i: dict) -> dict:
+    fs, card = i.get("flat_snapshot") or {}, i.get("card") or {}
+    return {k: i[k] for k in _TILE if k in i} | {
+        "flat_snapshot": {k: fs[k] for k in ("flat_number", "flat_type_code") if k in fs},
+        "card": {k: card[k] for k in ("balance",) if k in card}
+        | ({"plan": _tight(card["plan"])} if card.get("plan") else {}),
+    }
+
+
+def _tight(plan: dict) -> dict:
+    """Plan bar segments as [seq, name, percent, status] rows (the tile's only use), the rest of the plan as is."""
+    return {k: v for k, v in plan.items() if k != "segments"} | {
+        "segs": [[x["seq"], x["name"], x["percent"], x["status"]] for x in plan.get("segments") or []]
+    }
+
+
 @router.get("", response_model=BookingsOutPage, response_model_exclude_unset=True)
 async def list_bookings(
     params: ListParams = Depends(),
@@ -155,6 +175,7 @@ async def list_bookings(
     customer_id: str | None = None,
     date_from: str | None = None,
     date_to: str | None = None,
+    view: Literal["full", "compact"] = "full",
     user: dict = Depends(require("sales.booking.view")),
 ):
     q = {
@@ -194,6 +215,8 @@ async def list_bookings(
     for i in res["items"]:
         i["card"] = cards.get(i["id"])
         i["three_totals"] = three_totals(byid.get(i["id"]) or i)  # 3J REQ-440
+    if view == "compact":  # 5S S2 REQ-668: only what a booking tile shows
+        res["items"] = [_compact(i) for i in res["items"]]
     cq = {k: v for k, v in q.items() if k != "status"}
     res["status_counts"] = {
         r["_id"]: r["n"]
@@ -836,6 +859,37 @@ async def ledger(booking_id: str, format: str | None = None, user: dict = Depend
         ),
         "rows": out,
         "total": len(out),
+    }
+
+
+@router.get("/{booking_id}/bundle")
+async def booking_bundle(booking_id: str, user: dict = Depends(require("sales.booking.view"))):
+    """5S S2 REQ-667: the booking page in one call — exactly what GET /{id}, /{id}/ledger, /{id}/actions,
+    /{id}/plan-timeline and /{id}/agreement return (agreement only for a user that endpoint allows, else None)."""
+    import asyncio
+
+    from fastapi.encoders import jsonable_encoder
+
+    from permissions import canonical
+
+    if canonical("finance.ledger.view") not in user["permissions"]:  # the page needs the ledger, as before
+        raise ApiError(403, "Missing permission: finance.ledger.view", "PERMISSION_DENIED")
+    from routers.agreement import MARK, agreement_card
+
+    can_ag = any(canonical(p) in user["permissions"] for p in ("sales.agreement.view", *MARK))
+    b, led, act, tl, ag = await asyncio.gather(
+        get_booking(booking_id, user),
+        ledger(booking_id, None, user),
+        booking_actions(booking_id, user),
+        booking_plan_timeline(booking_id, user),
+        agreement_card(booking_id, user) if can_ag else asyncio.sleep(0),
+    )
+    return {
+        "booking": jsonable_encoder(BookingsOut.model_validate(b), exclude_unset=True),
+        "ledger": led,
+        "actions": act,
+        "plan_timeline": tl,
+        "agreement": ag,
     }
 
 

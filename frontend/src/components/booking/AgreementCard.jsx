@@ -30,7 +30,7 @@ function Fact({ label, value, testId, strong }) {
 }
 
 /** 3A REQ-534: the Agreement card on the booking overview. */
-export function AgreementCard({ b, onChanged, label }) {
+export function AgreementCard({ b, onChanged, label, pre }) {
   const [c, setC] = useState(null);
   const [open, setOpen] = useState(false);
   const [ask, setAsk] = useState(null);
@@ -43,11 +43,12 @@ export function AgreementCard({ b, onChanged, label }) {
     [b.id],
   );
   useEffect(() => {
-    load();
-  }, [load, b.summary]);
+    if (pre === undefined) load();
+    else setC(pre); // 5S S2: the booking bundle hands it in (and hands in a fresh one on every reload)
+  }, [load, b.summary, pre]);
   if (!c) return null;
   const done = () => {
-    load();
+    if (pre === undefined) load();
     onChanged();
   };
   const signed = c.status.startsWith("Signed") || c.status === "Registered";

@@ -129,8 +129,10 @@ async def bundle(
             .sort("name", 1)
             .to_list(50)
         )
+        extras = await _extras(user, perms)
         return present_money(
             {
+                "extras": extras,
                 "business_day": today.isoformat(),
                 "business_hour": clock.now(clock.business_tz()).hour,
                 "computed_at": clock.now().isoformat(),
@@ -144,3 +146,31 @@ async def bundle(
         )
 
     return etag_response(request, await ttlcache.cached(key, 10, compute), max_age=0)
+
+
+async def _extras(user: dict, perms: set) -> dict:
+    """5S S2 REQ-667: the Home strips that used to be 3 extra calls (agreement counts, loan reminders, pinned views),
+    each computed by the same function as its own endpoint and only for a user that endpoint would allow."""
+    from permissions import canonical
+    from routers.project_loans import reminders
+    from routers.reports import list_presets
+    from services import agreement as AG
+
+    async def agreement():
+        if not perms & {canonical("sales.agreement.view"), canonical("sales.agreement.mark")}:  # as the Home card asked
+            return None
+        d = await AG.desk(user, None, None, None, None)
+        return {"counts": d["counts"], "account_beyond_cap_count": d.get("account_beyond_cap_count", 0)}
+
+    async def loans():
+        return (
+            {"items": await reminders(user["company_id"])} if canonical("finance.project_loan.view") in perms else None
+        )
+
+    async def pins():
+        if not perms & {canonical("reports.collections.view"), canonical("reports.outstanding.view")}:
+            return None
+        return await list_presets(None, user)
+
+    a, l, p = await asyncio.gather(agreement(), loans(), pins())
+    return {"agreement": a, "loan_reminders": l, "pinned_views": p}

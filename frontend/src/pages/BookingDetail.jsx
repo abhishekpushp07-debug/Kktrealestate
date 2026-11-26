@@ -120,17 +120,16 @@ export default function BookingDetail() {
   const [sp0] = useSearchParams();
   const [tab, setTab] = useState(TAB_KEYS.includes(sp0.get("tab")) ? sp0.get("tab") : "overview");
   const [rules, setRules] = useState(null);
+  const [pre, setPre] = useState({});
   const load = useCallback(
     () =>
-      Promise.all([
-        api.get(`/bookings/${id}`),
-        api.get(`/bookings/${id}/ledger`),
-        api.get(`/bookings/${id}/actions`).catch(() => ({ data: null })),
-      ])
-        .then(([r1, r2, r3]) => {
-          setB(r1.data);
-          setLedger(r2.data.rows);
-          setRules(r3.data);
+      api
+        .get(`/bookings/${id}/bundle`) // 5S S2: one call for the page
+        .then(({ data }) => {
+          setB(data.booking);
+          setLedger(data.ledger.rows);
+          setRules(data.actions);
+          setPre({ timeline: data.plan_timeline, agreement: data.agreement });
         })
         .catch((e) => toast.error(errMsg(e))),
     [id],
@@ -297,9 +296,9 @@ export default function BookingDetail() {
       {tab === "overview" && (
         <div className="space-y-6" data-testid="booking-overview">
           <MoneyStrip agreement={b.agreement_value} s={s} />
-          <AgreementCard b={b} onChanged={load} />
+          <AgreementCard b={b} onChanged={load} pre={pre.agreement} />
           <OverviewTop b={b} s={s} />
-          <PlanTimeline b={b} />
+          <PlanTimeline b={b} pre={pre.timeline} />
           <div className="grid gap-6 lg:grid-cols-3">
             <Card>
               <h3 className="mb-3 e-caps-blue">Customer</h3>

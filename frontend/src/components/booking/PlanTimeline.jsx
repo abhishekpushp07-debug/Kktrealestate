@@ -102,8 +102,9 @@ function OtherLine({ l }) {
 }
 
 /** REQ-160/162: plan stepper from GET /bookings/{id}/plan-timeline (row stage + bill state from the server). */
-export function PlanTimeline({ b }) {
-  const { data } = useFetch(`/bookings/${b.id}/plan-timeline`);
+export function PlanTimeline({ b, pre }) {
+  const { data: own } = useFetch(pre === undefined ? `/bookings/${b.id}/plan-timeline` : null);
+  const data = pre === undefined ? own : pre; // 5S S2: the booking bundle hands it in
   const rows = data?.rows || [];
   if (!rows.length) return null;
   const oc = (b.other_charges || []).filter((l) => (l.total || 0) > 0);

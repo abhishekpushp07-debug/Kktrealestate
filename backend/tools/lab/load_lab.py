@@ -25,6 +25,15 @@ sys.path.insert(0, TOOLS)
 from _env import DEMO_PASSWORD  # noqa: E402
 
 R = random.Random(7)
+S2 = False  # --s2
+S2_SCREENS = {
+    "home": lambda b: [("home/bundle", "GET", "/api/home/bundle?period=month"),
+                       ("notifications/unread", "GET", "/api/notifications/unread-count"),
+                       ("universal/views", "GET", "/api/universal/views")],
+    "bookings": lambda b: [("bookings list", "GET", "/api/bookings?page=1&page_size=24&sort=-booking_date&view=compact"),
+                           ("projects", "GET", "/api/projects?page_size=100&with_total=false")],
+    "booking": lambda b: [("booking/bundle", "GET", f"/api/bookings/{b}/bundle")],
+}  # fmt: skip
 WRITES = 15  # % of actions that write (REQ-690); --writes overrides
 DB = "kkt_lab_run"
 PORT, PROXY = 8093, 8094
@@ -123,6 +132,8 @@ class Lab:
         kind = R.choices(["browse", "report", "write"], weights=[75 - WRITES, 25, WRITES])[0]
         if kind == "browse":
             w = R.choice(["home", "bookings", "booking", "customers", "customer", "dues"])
+            if S2 and w in S2_SCREENS:  # 5S S2: the one-call screens, as the new frontend opens them
+                return await s.screen(w, S2_SCREENS[w](b))
             await s.screen(w, {
                 "home": [("home/bundle", "GET", "/api/home/bundle?period=month"),
                          ("notifications/unread", "GET", "/api/notifications/unread-count"),
@@ -359,8 +370,9 @@ if __name__ == "__main__":
     ap.add_argument("--writes", type=int, default=15)
     ap.add_argument("--copies", type=int, default=1)  # several backends on one DB, requests spread across them
     ap.add_argument("--redis", default=None)  # e.g. redis://127.0.0.1:6390/0 (local lab Redis only)
+    ap.add_argument("--s2", action="store_true")  # 5S S2: open Home / bookings / booking the one-call way
     ap.add_argument("--backend", default=BACKEND)  # a git worktree gives the before-numbers
     a = ap.parse_args()
     a.steps = [int(x) for x in a.steps.split(",")]
-    WRITES = a.writes
+    WRITES, S2 = a.writes, a.s2
     asyncio.run(main(a))

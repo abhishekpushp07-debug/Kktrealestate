@@ -309,7 +309,7 @@ export function HomeWidgets({ data, on, reload }) {
   }));
   return (
     <div data-testid="home-grid">
-      <PinnedViews />
+      <PinnedViews data={data?.extras?.pinned_views} />
       {groups.map(([name, ws], gi) => {
         const list = ws.filter(Boolean).concat(gi === 0 ? errW : []);
         if (!list.length) return null;

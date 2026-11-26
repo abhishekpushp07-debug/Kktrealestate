@@ -25,7 +25,13 @@ const SEG = {
 };
 
 function PlanBar({ k, testId }) {
-  const p = k?.plan;
+  const p0 = k?.plan;
+  const p = p0?.segs // 5S S2: compact rows send [seq, name, percent, status]
+    ? {
+        ...p0,
+        segments: p0.segs.map(([seq, name, percent, status]) => ({ seq, name, percent, status })),
+      }
+    : p0;
   if (!p?.segments?.length) return null;
   return (
     <div className="my-4" data-testid={testId}>
@@ -106,7 +112,12 @@ export default function Bookings() {
     : {};
   const list = useList(
     "/bookings",
-    { status: f.status || undefined, project_id: f.project_id || undefined, ...range },
+    {
+      status: f.status || undefined,
+      project_id: f.project_id || undefined,
+      view: "compact", // 5S S2: tile fields only
+      ...range,
+    },
     { sort: "-booking_date", pageSize: 24 },
   );
   const { data: projects } = useFetch("/projects?page_size=100&with_total=false");
