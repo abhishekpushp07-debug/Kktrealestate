@@ -156,7 +156,8 @@ def pay_body(bid, md, amount=1000, mode="CASH"):
 
 def active_bookings(n):
     db = mdb()
-    q = {"status": "Active", "summary.outstanding_paise": {"$gt": 5_000_000}, "load_test": {"$ne": True}}
+    q = {"status": "Active", "summary.outstanding_paise": {"$gt": 5_000_000}, "load_test": {"$ne": True},
+         "cash_agreed_paise": {"$gt": 10_000_000}}  # 5S: CASH drills need room in the P5 bucket  # fmt: skip
     return [b["id"] for b in db.bookings.find(q, {"_id": 0, "id": 1}).limit(n)]
 
 
