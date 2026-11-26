@@ -62,3 +62,12 @@ Same lab, `--workers 2`, 2 runs (`w2_pooled.md`). p95 in ms:
 - One 1-worker **before** run (`ab_before_2`) failed "trends current month split" by ₹97,500. That happened on main, which already has the pocket 2 flush lock and the triage lease.
 - Cause: the lab copied the DB for the tie-out while the server's last debounced flush was still landing. mongodump is not a point-in-time snapshot across collections, so the copy can hold new payments, the old buckets and an already-cleared mark.
 - The harness now waits until every mark has cleared ("read models settled before the tie-out copy: True"). Both 2-worker runs since then: tie-out 0 failed.
+
+## Gates (main `37c7ec6`, then `26b2262` for the format fix)
+- Golden 302 responses, 0 differences. Tie-out EXIT 0. Old-model EXIT 0. CI build clean. Served == fresh (`main.23169db7.js`).
+- Q-96 IDENTICAL, both standalone and replica set.
+- Standalone suite: 1331 passed, 2 failed.
+  - Known baseline `test_f5_project_statement_needs_project`.
+  - `test_format_gate::test_no_source_line_over_160_chars`: two lines in the new heal test. Fixed in `26b2262`; the format gate then passed alone (6 passed).
+- Replica-set suite (it ran on `26b2262`): 1334 passed, 13 skipped, **1 failed = the known baseline only**. Not a clean pass. Peak memory 8191 MB.
+- UI check on preview: Settings → Integrity "Clean · 85 bookings checked · 0 findings". No heal notice, because nothing was healed.
