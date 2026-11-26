@@ -100,6 +100,7 @@ One connected chain for an Indian builder — Masters → Project → Tower → 
 | F-84 | **Saleable area flows everywhere**: generated flats carry the type's area; the booking always shows it; one-click fill for missing areas (unbooked only) | Owner, Sales | 3T |
 | F-85 | **Rate × area = lump sum, live, everywhere**, identical on screen and server | Owner, Sales, Accounts | 3T |
 | F-86 | **Storage proof**: every file upload/download path and every saved record proven end to end, failure-safe, private, routed to the live storage on billpe.com | Owner | 3V |
+| F-87 | **CA Audit dashboard (PLANNED — not built; plan to be discussed with the owner first)**: Account-only (never P5), everything received into the bank, segmented, drill-down to every Account bill and receipt, GST/TDS, CA exports. Recorded in `queued_2026-11-24.md` §4 | Owner, CA | later |
 | F-82 | **Speed: ultra fast and light, measured on the live site** (Speed monitor, no cold-start waits, one call per screen, small payloads, reports fast path, light frontend, workers, indexes, event-driven read models, canonical dates, layered cache incl. Redis, slim logs), all proven output-identical by the truth harness | All | 5S |
 
 ## Phases
@@ -141,7 +142,20 @@ Owner 2026-11-23 (afternoon), after the first publish attempt failed on missing 
 - Permanent owner RULE: every pocket gets a written plan and a before measurement first, then an after measurement and proof of equal output. Never break what is built.
 - The app went LIVE at https://billpe.com on 2026-11-24 (clean start).
 3T. **Phase 3T: Simple flat types + saleable area everywhere + rate × area** (owner 2026-11-25, reported from billpe.com) → F-83, F-84, F-85. Docs: [phase3t/requirement.md](phase3t/requirement.md), [phase3t/journeys.md](phase3t/journeys.md). Takes priority over the rest of 5S (S2 and S4 pause at a safe point). Owner: "be sensitive to what we have built … small pockets."
-3V. **Phase 3V: Storage proof** (owner 2026-11-25: "take care that storage pipeline works perfectly" — files AND saved records) → F-86. Docs written at kickoff, after 3T.
+3V. **Phase 3V: Storage proof** (owner 2026-11-25: "take care that storage pipeline works perfectly", meaning files AND saved records) → F-86. Docs: [phase3v/requirement.md](phase3v/requirement.md), [phase3v/journeys.md](phase3v/journeys.md). Includes the approved nightly verified backup and "Download backup now".
+
+**Owner's overnight authority (2026-11-25):**
+- His words: "I'm going to sleep … keep building … Do not ask me to publish … Do not ask me any question. I authorise you to take each and every decision."
+- Overnight order:
+  1. 3T, finished and tested independently;
+  2. 3V;
+  3. 3O, from `wip/3o`, the confirmed P5-first Account overflow;
+  4. 5S S2/S4, from `wip/5s-s2s4`.
+- Not built overnight:
+  - the CA Audit dashboard, because the owner said "do not build before … discuss it with me". The draft is in [ca_audit_plan_draft.md](ca_audit_plan_draft.md).
+  - Reports v2, whose plan he had rejected.
+  - Staff access, which needs his clarifications.
+- Production is changed only by his Republish.
 3O. **Phase 3O: Account overflow before agreement** (2026-11-24) → F-81. Docs: [phase3o/requirement.md](phase3o/requirement.md), [phase3o/journeys.md](phase3o/journeys.md). This changes the 3A rule; the owner confirmed the worked table "exactly this". Build before the publish.
 3D. **Phase 3D: Day-1 flow from zero** (2026-11-23, night) → F-76 … F-80. Docs: [phase3d/requirement.md](phase3d/requirement.md), [phase3d/journeys.md](phase3d/journeys.md).
 - Trigger: the owner asked "why couldn't you test like a person in the proper flow". The from-empty browser test JRN-341 found 17 friction points.

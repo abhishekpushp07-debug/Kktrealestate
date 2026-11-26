@@ -993,3 +993,48 @@ See `/app/memory/prd_phase11c.md`. Tested: `/app/test_reports/iteration_13.json`
 - Tower "Fill missing saleable areas": preview → fills unbooked flats only, one audit entry.
 - Booking: area input saved to the flat when no area anywhere; exact half-up rate × area (frontend parity with price_model.line_amount, 50-pair test); "Add the saleable area to calculate" instead of ₹0.
 - Gates: S8 0 differences, tie-out 0, oldmodel 8/8, Q-96 identical, suite 0 new failures (single + replica set), CI clean, deployment pass.
+
+## 2026-11-25 — Phase 3V-D (tag `phase-3v-d` at `d3c8a9b`)
+- No orphans: every upload path removes the stored file if the record save fails (Q-122: 20 forced failures → 0 objects left).
+- Nightly files-without-record report (read-only); HEIC keeps original + JPEG display version (pillow-heif, lazy).
+- Client-side type/size messages per surface; upload retry ("Uploading… retrying" / "Upload failed — nothing was saved").
+- Staff SR responses no longer carry attachment storage keys. Fake Supabase persists on disk; RS suite is its own gate step.
+- Report: `memory/qa/phase3v/d_report.md`. Next: independent tester on JRN-391…407; Phase 5S remains parked.
+
+## 2026-11-25 — Phase 3V-D r1 (tag `phase-3v-d-r1` at `aadd846`)
+- HEIC on construction strip, project photos/cover, stage gallery: original kept + JPEG display/thumb; galleries show the JPEG.
+- No Supabase dormancy: host proof via own public URL (nonce in own DB) at start-up, in-line on file requests, and for background jobs; forks still refused.
+- Demo refresh + Start fresh use the Python backup (no mongodump); old archives moved to /root/kkt_db_backups; BACKUP_DIR outside /app.
+- Tester residue purged. Report: `memory/qa/phase3v/d_r1_report.md`.
+
+## Phase 5S S2/S4 (Nov 2026)
+- S2: booking page one-call bundle, compact booking list, Home bundle with concurrent extras (tags `phase-5s-s2`, `phase-5s-s2-home`).
+- S4 pocket 2 (`phase-5s-s4-p2`):
+  - Masters has its own data stamp.
+  - Stale-money test.
+  - Read-model flushes serialized in-process, and a failed trends refresh re-marks its scopes.
+- S4 triage:
+  - The drill's paid check now follows the System Health rule.
+  - Per-scope DB lease for read-model flushes across copies.
+  - The nightly integrity job writes the System Health row.
+  - The R1 screen test cleans up the Universal views it saves on preview.
+  - Audit `ip` is filed correctly.
+- S4 pocket 3 (`phase-5s-s4-p3`):
+  - Nightly auto-heal of derived summaries only: audited, shown amber/red on System Health, never writes source records.
+  - The thread offload is NOT merged (GIL, p95 worse).
+  - Lab shows 2 workers win clearly. Changing the live worker count is an owner/platform setting.
+- Backlog:
+  - Set live workers = 2 (operational).
+  - Optional process-pool PDF builds.
+  - Known baseline failure `test_f5_project_statement_needs_project`.
+- 5S S3b (`phase-5s-s3b`):
+  - Login first load cut from 270 to 172 KB gzipped: Home's chunks now load once the form is up.
+  - Lazy screens retry their code chunk when back online; one that still fails shows "A new version is available — reload".
+- 5S S7 (`phase-5s-s7`):
+  - Expiry on telemetry: login events and notifications 90 days, job runs 30 days. The audit log never expires.
+  - Request log samples fast successful reads at 10 %; errors, slow requests and writes are logged in full.
+  - No PII in logs.
+  - System Health shows the database size, amber above 70 % of the budget.
+  - Failed-test logs are gzipped and capped at 40.
+- Audit diffs (REQ-686) are deferred: the outbox replay reads the audit row's before/after.
+- Freeze SHA `45a4bc4`, SAFE TO REPUBLISH sent to root.

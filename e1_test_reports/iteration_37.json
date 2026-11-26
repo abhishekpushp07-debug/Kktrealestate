@@ -1,0 +1,46 @@
+{
+  "iteration": 37,
+  "phase": "3t",
+  "passed": 10,
+  "failed": 1,
+  "retest_needed": true,
+  "bugs": [
+    {
+      "severity": "medium",
+      "criterion": "JRN-385/386 Rate x area in Masters -> Flat cost",
+      "title": "Flat cost editor shows the unrounded line total, but the server saves a different, rounded amount (screen and saved amount don't match)",
+      "evidence": "Shree Ganesh Heights has pricing_setup.rounding = 'nearest_100' (GET /api/projects/8e4e.../pricing-setup). Own tscheck flat C890-101, area 1234.56, rate 4567.89: the screen line shows '₹4567.89/sq ft × 1234.56 sq ft = ₹56,39,334' (summary also ₹56,39,334, and still ₹56,39,334 after save). PUT /api/flat-cost/{id} returns 200, then GET totals = {flat: 5639300, parking: 246912}. So the screen and the saved amount differ by ₹34. The cause is that frontend CostLine.jsx mulRound ignores the project rounding, while backend price_model.cost_totals applies round_rule. Same result on the rerun, so it is not flaky. The criterion assumed rounding is off, so on a project with rounding off the screen value ₹56,39,334 would be right. Also minor: the editor header shows 'saleable 1,235 sq ft' for 1,234.56."
+    }
+  ],
+  "action_items": [
+    {
+      "type": "note",
+      "detail": "JRN-383: on Tower A only the preview was tested (5 to fill A-101/A-103/A-201/A-202/A-204, 1 booked skipped), then cancelled. Confirm was NOT pressed because those are pre-existing (non-tscheck) flats and fixture rules forbid changing them. A human or the main agent needs to check the confirm step itself (fills 5, A-102 unchanged, 1 audit entry, prices untouched)."
+    },
+    {
+      "type": "note",
+      "detail": "JRN-381/382: A-101 (real) shows 'This flat has no saleable area yet' and 'Use 1,450 sq ft from flat type ...'. The button was not clicked. The click and the typed-area paths were tested on own tscheck flats, with the /api/flat-cost GET response edited so it reports no area (page.route; no seed flat or type has no area anywhere). The PATCH /api/flats/{id} calls were real and returned 200, and the typed 1,111 sq ft is stored on the flat."
+    },
+    {
+      "type": "note",
+      "detail": "JRN-384/387/388 were tested on a tscheck copy of the older type 2BHK-A (rooms + super built-up 1,050, rate 4,000, saved price ₹50,00,000), not by editing the real 'T3T 2BHK East'. That type was left untouched, so nothing needs restoring."
+    },
+    {
+      "type": "note",
+      "detail": "The old Day-1 browser checks (day1-s3-stage-plan, day1-s4-payment-plan) are out of date: their tscheck-day1-Project was purged, so they can't run now. They are not counted. JRN-389/390 Day-1 is covered by the backend test test_tscheck_3t_day1_from_empty.py, plus the 3T browser checks for type, template, tower, booking and phone width."
+    }
+  ],
+  "checks": [
+    {"criterion": "JRN-375/376/377 Simple flat type form", "name": "t3-flat-type-simple-form", "lane": "browser", "status": "passed", "evidence": "Main section shows Name/Code/BHK/Saleable/price only, and rooms sit under 'More details (optional)'. Code fills in by itself. Saving with no area shows 'Enter the saleable area (sq ft)'. Fixed ₹60,00,000 shows ≈ ₹4,800/sq ft. 1250×4500 shows ₹56,25,000. POST 201 with rooms=[]."},
+    {"criterion": "JRN-375/376/377 + REQ-719/720 + JRN-384 (API)", "name": "test_tscheck_3t_simple_types.py", "lane": "backend", "status": "passed", "evidence": "6 passed: 201 with no rooms and code auto-filled; 422 SALEABLE_REQUIRED and nothing saved; tower from template: every flat has 1250 sq ft, rate type per_sqft = 5625000, fixed type = 6000000; GET fill-areas Tower A will_fill=5 booked_skipped=1; flat-cost parking per sq ft = 246912; PATCH type to 1300 leaves flats at 1250."},
+    {"criterion": "JRN-378/379 Floor template + tower carries area", "name": "t3-floor-template-tower-area", "lane": "browser", "status": "passed", "evidence": "'Add 2 × T3T 2BHK East' and 'Add 2 × T3T 3BHK Corner' each add their rows in one step. Each row shows its area. Summary reads '4 flats · 5,800 sq ft total'. Facing is under More. Template POST 201, tower POST 201, and no 'Not set' appears on the tower floors."},
+    {"criterion": "JRN-380 Booking shows area and multiplies", "name": "t3-booking-area-multiplies", "lane": "browser", "status": "passed", "evidence": "Flat pick and summary show '1,250 sq ft saleable' and ₹56,25,000 (no 'price not set'). Price step shows 1,250 sq ft and 4,500 × 1,250 = ₹56,25,000. After the booking was saved, three_totals deal and agreement equal the screen and agreement_value = 5625000. Wording note: the price step label reads 'Saleable area 1,250 sq ft'."},
+    {"criterion": "JRN-381/382 Booking on a flat with no area", "name": "t3-booking-no-area-flat", "lane": "browser", "status": "passed", "evidence": "A-101 shows 'This flat has no saleable area yet' and 'Use 1,450 sq ft from flat type'. On an own flat, one click sends PATCH 200 and the no-area panel goes away. With no area on the flat or the type, the area input appears, PATCH 200 is sent, and GET /flats saleable_sqft = 1111. (Flat-cost GET response edited for this test, see action_items.)"},
+    {"criterion": "JRN-383 Fill missing saleable areas", "name": "t3-fill-areas-preview-tower-a", "lane": "browser", "status": "passed", "evidence": "Preview: '5 flats will get their area from their flat type' and '1 booked flat' skipped. The list shows A-101/A-103/A-201/A-202/A-204. Cancelled without confirming (see action_items)."},
+    {"criterion": "JRN-384/387/388 Type edits / older types", "name": "t3-older-type-opens-safely", "lane": "browser", "status": "passed", "evidence": "The older-type copy opens with saleable area 1050 (from super built-up) and shows 'Saved price ₹50,00,000 differs from rate × area ₹42,00,000. Saving will use ₹42,00,000.' Changed the area to 1100 and saved: PATCH 200, message 'Existing flats keep their area and price. New flats will use 1,100 sq ft.' Rooms (7) and areas survived."},
+    {"criterion": "JRN-385/386 Rate x area in Masters -> Flat cost", "name": "t3-flat-cost-rate-times-area", "lane": "browser", "status": "failed", "evidence": "Screen shows ₹56,39,334, parking ₹2,46,912 (OK). With no area, the line reads 'Add the saleable area to calculate' (OK). After PUT 200 the saved flat amount is 5639300, not the on-screen 5639334, because the project rounds to the nearest 100. Failed again on rerun."},
+    {"criterion": "JRN-389/390 Phone 390 px", "name": "t3-phone-390-no-hscroll", "lane": "browser", "status": "passed", "evidence": "At 390 px, scrollWidth equals clientWidth (390) on the flat type form, the floor template and the booking price step (₹56,25,000)."},
+    {"criterion": "JRN-389/390 Day-1 from empty", "name": "test_tscheck_3t_day1_from_empty.py", "lane": "backend", "status": "passed", "evidence": "Full chain works: new project, simple type with no rooms, floor template, tower (1250 sq ft), stage plan, tower plan 20/80, customer. Booking priced from type defaults (flat-cost 5625000, agreement 5625000). Stage completion raises a second demand. A ₹1,00,000 payment is allocated, and remaining dues = billed − paid."},
+    {"criterion": "JRN-389/390 Day-1 (customer step regression)", "name": "day1-s5-customer", "lane": "browser", "status": "passed", "evidence": "Re-ran the existing check: customer CUST-2627-7995 created through the UI."}
+  ]
+}

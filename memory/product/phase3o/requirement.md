@@ -60,7 +60,10 @@ Unchanged:
   - the 3D1 schedule line "Account ₹X held until agreement — billed on agreement" (booking form, booking page, allotment and cost-sheet PDFs).
   Where a line is needed, it shall read: "Before agreement: Account stays at ₹<Cap> until P5 is fully billed; after that, Account bills continue marked 'Agreement pending'".
 - REQ-655 [event] When the agreement is signed, the system shall raise no catch-up bill if nothing is outstanding. The existing idempotent catch-up stays, for any shortfall.
-- REQ-656 [always] Existing P5-first bookings that today show a held amount (preview only; the live site starts clean) shall have it billed at their next stage raise, under the new rule and with the remark (interpreted). Nothing is back-billed on deploy, and no existing bill, receipt or ledger row changes.
+- REQ-656 [always] Existing P5-first bookings that today show a held amount shall have it billed at their next stage raise, under the new rule and with the remark (interpreted).
+  - This now applies on the live site too, which has the owner's real entries since 2026-11-24.
+  - Nothing is back-billed on deploy, and no existing bill, receipt or ledger row changes.
+  - Nothing runs at startup.
 - REQ-657 [always] Every other total shall stay the same, and the tie-out laws shall hold. Account billed + P5 billed = s × D for every P5-first booking, whether agreed or not.
 
 ## Quality requirements

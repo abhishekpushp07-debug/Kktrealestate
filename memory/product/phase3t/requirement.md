@@ -57,6 +57,13 @@ The owner sets up a flat type with only its name, BHK and saleable area, plus an
 - REQ-717 [always] Existing bookings, bills, receipts, ledgers, deal values and flat prices shall stay unchanged. Proof: truth harness 0 differences, tie-out 0, oldmodel 8/8, Q-96 identical, full suite with 0 new failures, CI build clean.
 - REQ-718 [always] Nothing shall run automatically at startup that changes flats or flat types on the live database. (interpreted)
 
+### Orchestrator decisions 2026-11-25 (new or unbooked flats only)
+- REQ-719 [event] When a tower is generated with "fill rate from the flat type" ticked and the type uses Fixed amount, the system shall give each generated flat that fixed amount as its flat price.
+- REQ-720 [event] When flats are priced from type defaults, whether by generation or by "Apply type defaults", the system shall create the flat-cost record (flat line only), so that the booking shows the price instead of "price not set".
+- REQ-721 [unwanted] If a flat already has a flat-cost record, or is booked or sold, then the system shall leave it unchanged and report "N booked flats skipped".
+- Confirmed: when an older type is saved in rate mode, its stale saved price is cleared, and only future flats use rate × area (REQ-700).
+- Superseded (builder): JRN-341 step 1 (rooms are now optional) and the JRN-339 no-area message.
+
 ## Quality requirements
 ```
 Q-115  Tag: Setup.Learnability
