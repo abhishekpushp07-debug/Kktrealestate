@@ -16,6 +16,11 @@ export const FIN5_TABS = [
   ["stages", "Stages"],
 ];
 const RATE_COLORS = { 1: "#0f5c3d", 5: "#1d3557", 18: "#a83a5e", 12: "#c8733a", 0: "#8a93a3" };
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const mon = (ym) => {
+  const [y, m] = ym.split("-");
+  return m === "01" ? `Jan ${y.slice(2)}` : MON[Number(m) - 1];
+};
 const money = (k, l, cls) => ({ k, l, r: true, f: (v) => exact(v), pf: (v) => inr(v, 2), cls });
 const GST_COLS = [
   money("taxable", "Taxable"),
@@ -55,7 +60,7 @@ function Fin4Overview({ r, onDrill }) {
           <Html
             html={
               stackedBars(
-                r.months.map((m) => m.month),
+                r.months.map((m) => mon(m.month)),
                 series,
                 { top: true },
               ) + legend(series.map((s) => [s.label, s.color]))
@@ -244,7 +249,7 @@ export function Fin5({ tab, r, onDrill }) {
         <Html
           html={
             stackedBars(
-              months.map((m) => m.bucket),
+              months.map((m) => mon(m.bucket)),
               [
                 { label: "Billed, unpaid", color: "#c0392b", values: months.map((m) => m.billed) },
                 { label: "Expected", color: "#1d3557", values: months.map((m) => m.expected) },
