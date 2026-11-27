@@ -1051,3 +1051,18 @@ See `/app/memory/prd_phase11c.md`. Tested: `/app/test_reports/iteration_13.json`
   - Failed-test logs are gzipped and capped at 40.
 - Audit diffs (REQ-686) are deferred: the outbox replay reads the audit row's before/after.
 - Freeze SHA `45a4bc4`, SAFE TO REPUBLISH sent to root.
+
+
+## Phase A — Powerful reports (Nov 2026)
+- Gallery v1, v2 and v3 are static review pages (`/review/reports-plan/`). The owner approved v3: 12 jewel themes, a fixed project/tower mapping, and fixed meaning colours.
+- A1-a (`59a0c3a`, tagged `phase-a1-a` once the gates pass):
+  - Reports → Powerful → Financials shell. Pages: `/reports/powerful` and `/reports/powerful/FIN-1`.
+  - Shell parts: crown band, sticky segmented tabs, filter row, phone filter sheet (real-data multi-selects), saved views (`/api/powerful/views`), segment cards, royal table (phone card rows), drill sheet.
+  - Jewel themes are stored in `jewel_assignments` with a unique index (company, kind, ref). A theme is assigned lazily on first use, never at startup, and never reassigned. It is seeded from the gallery v3 mapping.
+  - P5 → Account-only is enforced on the server: staff without `bookings.cash_vs_account.view` get Account figures only, and P5 keys are stripped from JSON.
+  - FIN-1 Money Position tabs: Overview, By project & tower, P5 vs Account, Table, Insights. Ledger tie-out (5 checks) and As-of are included. Money comes only from the ledger and definitions services.
+  - Classic Reports and Universal are unchanged. Old report links are not redirected yet.
+- Next pockets:
+  - A1-b: FIN-2 and FIN-3, then seed tester facts.
+  - A1-c: FIN-4 (Account-only for everyone) and FIN-5 (no invented dates).
+  - A1-d: royal PDF, Excel, data-stamp caching, load lab, P5 leak scan, then seed tester facts.
