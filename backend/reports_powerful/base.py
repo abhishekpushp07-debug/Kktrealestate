@@ -47,6 +47,9 @@ async def bookings(user: dict, f: dict) -> list[dict]:
     """Live (or chosen-status) bookings in the viewer's filters, each with its flat and customer type."""
     cid = user["company_id"]
     statuses = f.get("statuses") or D.LIVE_BOOKING_STATUSES
+    day = f.get("as_of") if f.get("as_of") and f["as_of"] < clock.today().isoformat() else None
+    if day and not f.get("statuses"):  # REQ-759: as it stood that day — a booking cancelled later was still live
+        statuses = [*statuses, "Cancelled"]
     q = {"company_id": cid, "status": {"$in": statuses}}
     if f.get("projects"):
         q["project_id"] = {"$in": f["projects"]}
@@ -72,8 +75,11 @@ async def bookings(user: dict, f: dict) -> list[dict]:
             "agreement_value_paise": 1,
             "other_charges.total_paise": 1,
             "flat_snapshot.flat_number": 1,
+            "cancellation.at": 1,
         },
     ).to_list(None)
+    if day:
+        rows = [r for r in rows if (r.get("booking_date") or "") <= day and not _gone_by(r, day, f)]
     flats = {
         x["id"]: x
         async for x in db.flats.find(
@@ -100,6 +106,101 @@ async def bookings(user: dict, f: dict) -> list[dict]:
         ):
             out.append(r)
     return out
+
+
+def _gone_by(r: dict, day: str, f: dict) -> bool:
+    if f.get("statuses") or r.get("status") != "Cancelled":
+        return False
+    return (clock.day_of((r.get("cancellation") or {}).get("at")) or "") <= day
+
+
+def is_past(f: dict) -> bool:
+    return bool(f.get("as_of")) and f["as_of"] < clock.today().isoformat()
+
+
+async def ledger_summaries(ids: list[str], day: str) -> dict:
+    """REQ-759: each booking's ledger totals from its rows dated on or before `day` — the same sums services.ledger
+    writes into booking.summary (equal to it for today, every booking checked)."""
+    out: dict = defaultdict(lambda: defaultdict(int))
+    proj = {"_id": 0, "booking_id": 1, "type": 1, "category": 1, "udhar_paise": 1, "jama_paise": 1}
+    proj |= {"udhar_cash_paise": 1, "udhar_account_paise": 1}
+    async for r in db.ledger_entries.find({"booking_id": {"$in": ids}, "date": {"$lte": day}}, proj):
+        s, u, j, c = out[r["booking_id"]], r.get("udhar_paise") or 0, r.get("jama_paise") or 0, r.get("category")
+        s["total_udhar_paise"] += u
+        s["total_jama_paise"] += j
+        s["cash_udhar_paise"] += r.get("udhar_cash_paise") or 0
+        s["account_udhar_paise"] += r.get("udhar_account_paise") or 0
+        if c in ("Cash", "Account"):
+            s[f"{c.lower()}_jama_paise"] += j
+        if r["type"] == "OTHER_CHARGE_DEMAND":
+            s["other_udhar_paise"] += u
+        if r["type"] == "OTHER_CHARGE_PAYMENT":
+            s["other_jama_paise"] += j
+        if r["type"] in ("WAIVER", "WAIVER_REVERSAL"):
+            s[{"Cash": "cash", "Account": "account"}.get(c, "other") + "_waived_paise"] += j - u
+    for s in out.values():
+        s["waived_paise"] = s["cash_waived_paise"] + s["account_waived_paise"] + s["other_waived_paise"]
+    return out
+
+
+async def apply_as_of(rows: list[dict], f: dict) -> None:
+    """Swap each booking's ledger totals for the ones dated on or before the As-of day (deal stays the agreement)."""
+    if not is_past(f):
+        return
+    sums = await ledger_summaries([r["id"] for r in rows], f["as_of"])
+    zero = dict.fromkeys(LEDGER_KEYS, 0)
+    for r in rows:
+        r["summary"] = {**(r.get("summary") or {}), **zero, **sums.get(r["id"], {})}
+
+
+LEDGER_KEYS = (
+    "total_udhar_paise",
+    "total_jama_paise",
+    "cash_udhar_paise",
+    "account_udhar_paise",
+    "cash_jama_paise",
+    "account_jama_paise",
+    "other_udhar_paise",
+    "other_jama_paise",
+    "cash_waived_paise",
+    "account_waived_paise",
+    "other_waived_paise",
+    "waived_paise",
+)
+
+
+async def refunds_owed(user: dict, f: dict, p5: bool) -> dict:
+    """Refunds still to pay on cancelled bookings (refund payable − refunds paid, as the classic Cancelled report).
+    Account-only: the Account + Other part of each refund's split; a refund with no split yet is counted, not valued."""
+    day = f.get("as_of") or clock.today().isoformat()
+    q = {"company_id": user["company_id"], "status": "Cancelled"}
+    if f.get("projects"):
+        q["project_id"] = {"$in": f["projects"]}
+    if f.get("towers"):
+        q["block_id"] = {"$in": f["towers"]}
+    bks = await db.bookings.find(q, {"_id": 0, "id": 1, "cancellation.at": 1, "cancellation.refund_paise": 1}).to_list(
+        None
+    )
+    bks = [b for b in bks if (clock.day_of((b.get("cancellation") or {}).get("at")) or "9999") <= day]
+    recs = defaultdict(list)
+    async for r in db.refunds.find({"booking_id": {"$in": [b["id"] for b in bks]}}, {"_id": 0}):
+        recs[r["booking_id"]].append(r)
+    owed, n, unsplit = 0, 0, 0
+    for b in bks:
+        rs = recs.get(b["id"], [])
+        paid = [r for r in rs if r.get("status") == "Paid" and (r.get("paid_date") or "9999") <= day]
+        if p5:
+            left = max((b["cancellation"].get("refund_paise") or 0) - sum(r.get("amount_paise") or 0 for r in paid), 0)
+        else:
+            split = next((r["split"] for r in rs if r.get("split")), None)
+            if split is None:
+                unsplit += 1 if b["cancellation"].get("refund_paise") else 0
+                continue
+            mine = sum(r.get("amount_paise") or 0 for r in paid if r.get("bucket") in ("Account", "Other"))
+            left = max((split.get("Account") or 0) + (split.get("Other") or 0) - mine, 0)
+        owed += left
+        n += 1 if left else 0
+    return {"paise": owed, "bookings": n, "unsplit": unsplit}
 
 
 def money_of(b: dict, p5: bool) -> dict:
@@ -158,10 +259,11 @@ def add(into: dict, m: dict) -> None:
         into[k] = into.get(k, 0) + m.get(k, 0)
 
 
-async def home_loans(bids: list[str]) -> dict:
+async def home_loans(bids: list[str], day: str | None = None) -> dict:
     out = defaultdict(int)
+    q = {"booking_id": {"$in": bids}, "status": D.CLEARED, "payment_mode_code": "LOAN_DISBURSEMENT"}
     async for p in db.payments.find(
-        {"booking_id": {"$in": bids}, "status": D.CLEARED, "payment_mode_code": "LOAN_DISBURSEMENT"},
+        q | ({"payment_date": {"$lte": day}} if day else {}),
         {"_id": 0, "booking_id": 1, "amount_paise": 1},
     ):
         out[p["booking_id"]] += p["amount_paise"]

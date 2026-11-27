@@ -1,8 +1,10 @@
 """Phase A1-a: Powerful reports foundation + FIN-1 Money Position."""
 
+import fcntl
 import json
 import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
 
 import requests
 from pymongo import MongoClient
@@ -117,14 +119,25 @@ def test_saved_views_are_per_user(admin_headers):
     assert requests.delete(f"{API}/powerful/views/{v['id']}", headers=admin_headers, timeout=30).status_code == 200
 
 
+@contextmanager
+def account_only_login():
+    """The Accounts role without P5 for the length of the block; one test at a time (parallel workers share the role)."""
+    db, perm = _db(), "reports.cash_vs_account.view"
+    with open("/tmp/kkt_a1_accounts_role.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        db.roles.update_one({"name": "Accounts"}, {"$pull": {"permissions": perm}})
+        db.settings.update_one({"key": "roles_version"}, {"$inc": {"value": 1}}, upsert=True)
+        try:
+            time.sleep(3)
+            yield {"Authorization": f"Bearer {session_token('accounts@kkt.in', TEST_PASSWORD)}"}
+        finally:
+            db.roles.update_one({"name": "Accounts"}, {"$addToSet": {"permissions": perm}})
+            db.settings.update_one({"key": "roles_version"}, {"$inc": {"value": 1}}, upsert=True)
+            time.sleep(3)
+
+
 def test_without_p5_permission_account_figures_only(admin_headers):
-    db = _db()
-    perm = "reports.cash_vs_account.view"
-    db.roles.update_one({"name": "Accounts"}, {"$pull": {"permissions": perm}})
-    db.settings.update_one({"key": "roles_version"}, {"$inc": {"value": 1}}, upsert=True)
-    try:
-        time.sleep(3)
-        h = {"Authorization": f"Bearer {session_token('accounts@kkt.in', TEST_PASSWORD)}"}
+    with account_only_login() as h:
         assert requests.get(f"{API}/powerful/meta", headers=h, timeout=60).json()["account_only"] is True
         r = _fin1(h)
         assert r["account_only"] and '"p5"' not in json.dumps(r) and r["months"] is None
@@ -137,7 +150,3 @@ def test_without_p5_permission_account_figures_only(admin_headers):
             f"{API}/powerful/fin/FIN-1/drill", json={"filters": {}, "by": "all"}, headers=h, timeout=60
         ).json()
         assert '"p5"' not in json.dumps(d)
-    finally:
-        db.roles.update_one({"name": "Accounts"}, {"$addToSet": {"permissions": perm}})
-        db.settings.update_one({"key": "roles_version"}, {"$inc": {"value": 1}}, upsert=True)
-        time.sleep(3)

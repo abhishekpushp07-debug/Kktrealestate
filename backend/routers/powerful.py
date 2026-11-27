@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from db import db
 from deps import require_any
 from reports_powerful import base as B
-from reports_powerful import fin1
+from reports_powerful import fin1, fin2, fin3
 from services import jewels
 from utils import ApiError, client_ip, now_iso, write_audit
 
@@ -21,9 +21,9 @@ REPORTS = [
         "code": "FIN-2",
         "name": "Collections",
         "question": "How much came in, when, how, and into which bank?",
-        "ready": False,
+        "ready": True,
     },
-    {"code": "FIN-3", "name": "Dues & Ageing", "question": "Who owes what, and for how long?", "ready": False},
+    {"code": "FIN-3", "name": "Dues & Ageing", "question": "Who owes what, and for how long?", "ready": True},
     {"code": "FIN-4", "name": "GST Register", "question": "What GST did we bill, by rate and month?", "ready": False},
     {
         "code": "FIN-5",
@@ -32,7 +32,8 @@ REPORTS = [
         "ready": False,
     },
 ]
-BUILDERS = {"FIN-1": fin1.build}
+BUILDERS = {"FIN-1": fin1.build, "FIN-2": fin2.build, "FIN-3": fin3.build}
+DAY = r"^\d{4}-\d{2}-\d{2}$"
 
 
 class Filters(BaseModel):
@@ -44,7 +45,13 @@ class Filters(BaseModel):
     customer_type: list[str] = []
     sales: list[str] = []
     statuses: list[str] = []
-    as_of: str | None = None
+    modes: list[str] = []
+    banks: list[str] = []
+    clearing: list[str] = []
+    received_by: list[str] = []
+    as_of: str | None = Field(default=None, pattern=DAY)
+    from_date: str | None = Field(default=None, pattern=DAY)
+    to_date: str | None = Field(default=None, pattern=DAY)
 
 
 class RunBody(BaseModel):
@@ -52,7 +59,7 @@ class RunBody(BaseModel):
 
 
 class DrillBody(RunBody):
-    by: str = Field(pattern="^(tower|project|all)$")
+    by: str = Field(pattern="^(tower|project|all|day|bank|mode|kind|band|booking)$")
     id: str | None = None
 
 
@@ -81,6 +88,15 @@ async def meta(user: dict = Depends(VIEW)):
     ja = await jewels.assignments(cid)
     flats = await db.flats.find({"company_id": cid}, {"_id": 0, "flat_type_code": 1, "facing": 1}).to_list(None)
     sales = await db.bookings.distinct("sales_user_id", {"company_id": cid})
+    modes = await db.payments.aggregate(
+        [
+            {"$match": {"company_id": cid}},
+            {"$group": {"_id": "$payment_mode_code", "name": {"$first": "$payment_mode_name"}}},
+            {"$sort": {"_id": 1}},
+        ]
+    ).to_list(None)
+    banks = await db.payments.distinct("bank_account_name", {"company_id": cid, "payment_mode_code": {"$ne": "CASH"}})
+    receivers = await db.payments.distinct("received_by", {"company_id": cid})
     return {
         "reports": REPORTS,
         "account_only": not B.sees_p5(user),
@@ -107,6 +123,10 @@ async def meta(user: dict = Depends(VIEW)):
         "customer_type": ["Regular", "Family"],
         "statuses": ["Active", "Completed", "Cancelled"],
         "sales": [{"id": s, "name": lk["users"].get(s, "—")} for s in sales if s],
+        "modes": [{"id": m["_id"], "name": m["name"]} for m in modes if m["_id"]],
+        "banks": sorted({b or "Unassigned" for b in banks}),
+        "clearing": list(fin2.CLEARING),
+        "received_by": [{"id": u, "name": lk["users"].get(u, "—")} for u in receivers if u],
     }
 
 
@@ -114,8 +134,11 @@ async def _run(code: str, user: dict, f: Filters) -> dict:
     if code not in BUILDERS:
         raise ApiError(404, f"{code} is not built yet", "NOT_FOUND")
     fd = f.model_dump()
-    if not fin1.as_of_ok(fd):
+    today = fin1.clock.today().isoformat()
+    if any((fd.get(k) or "") > today for k in ("as_of", "to_date")):
         raise ApiError(422, "As-of date cannot be in the future", "VALIDATION_ERROR")
+    if fd.get("from_date") and fd.get("to_date") and fd["from_date"] > fd["to_date"]:
+        raise ApiError(422, "From date is after the to date", "VALIDATION_ERROR")
     return await BUILDERS[code](user, fd)
 
 
@@ -130,9 +153,10 @@ async def run(code: str, body: RunBody, user: dict = Depends(VIEW)):
 async def drill(code: str, body: DrillBody, user: dict = Depends(VIEW)):
     """The booking rows behind a card, tower or project figure (same rows the totals were summed from)."""
     out = await _run(code, user, body.filters)
-    key = {"tower": "tower_id", "project": "project_id"}.get(body.by)
-    rows = [r for r in out["items"] if not key or r[key] == body.id]
-    return _strip_p5({"rows": sorted(rows, key=lambda r: -r["due"]), "count": len(rows)}, out["account_only"])
+    key = {"tower": "tower_id", "project": "project_id", "all": None}.get(body.by, f"k_{body.by}")
+    rows = [r for r in out["items"] if not key or r.get(key) == body.id]
+    rows.sort(key=lambda r: -r.get("_sort", r.get("due", 0)))
+    return _strip_p5({"rows": rows, "count": len(rows)}, out["account_only"])
 
 
 @router.get("/views")

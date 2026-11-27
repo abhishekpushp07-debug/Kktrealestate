@@ -24,7 +24,7 @@ function Group({ label, opts, sel, onToggle, testid }) {
 }
 
 // one Filters button + active chips; the sheet holds every multi-select with real options from /powerful/meta
-export function FilterBar({ meta, filters, onApply, saved }) {
+export function FilterBar({ meta, filters, onApply, saved, extra = [] }) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(filters);
   const groups = [
@@ -42,6 +42,7 @@ export function FilterBar({ meta, filters, onApply, saved }) {
     ["customer_type", "Customer type", meta.customer_type.map((x) => ({ id: x, name: x }))],
     ["sales", "Sales person", meta.sales],
     ["statuses", "Booking status", meta.statuses.map((x) => ({ id: x, name: x }))],
+    ...extra,
   ];
   const toggle = (k) => (id) =>
     setDraft((d) => ({

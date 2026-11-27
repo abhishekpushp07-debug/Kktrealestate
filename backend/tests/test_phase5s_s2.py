@@ -49,9 +49,13 @@ def test_home_bundle_extras_equal_their_endpoints(admin_headers):
 
 def test_compact_booking_rows_are_a_subset_and_small(admin_headers):
     h = admin_headers
-    full = _get(h, "/bookings?page_size=50&status=Active")
-    r = requests.get(f"{API}/bookings?page_size=50&status=Active&view=compact", headers=h, timeout=120)
-    small = r.json()
+    for _ in range(5):  # a parallel test may add a booking between the reads: compare reads of the same data
+        full = _get(h, "/bookings?page_size=50&status=Active")
+        r = requests.get(f"{API}/bookings?page_size=50&status=Active&view=compact", headers=h, timeout=120)
+        small = r.json()
+        again = _get(h, "/bookings?page_size=50&status=Active")
+        if (again["total"], again["status_counts"]) == (full["total"], full["status_counts"]):
+            break
     per50 = len(json.dumps(small["items"]).encode()) * 50 / max(1, len(small["items"]))
     assert per50 <= 60_000, per50  # REQ-668: ≤ 60 KB per 50 rows (measured before the comparison below rebuilds rows)
     assert [i["id"] for i in small["items"]] == [i["id"] for i in full["items"]]

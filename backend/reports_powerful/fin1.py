@@ -19,11 +19,13 @@ DEFS = [
     ("Not yet billed", "Total deal − bills raised: stages still to come."),
     ("P5 / Account", "The two shares; staff without P5 permission see the Account share only."),
     ("Home loan", "Disbursements by the customer's bank (part of the Account share)."),
+    ("Refunds owed", "Refund payable on cancelled bookings − refunds already paid (as the classic Cancelled report)."),
+    ("As of", "A past date shows every figure from the ledger lines dated on or before that day."),
 ]
 
 
-def _months(n: int) -> list[str]:
-    t = clock.today()
+def _months(n: int, end: date | None = None) -> list[str]:
+    t = end or clock.today()
     y, m, out = t.year, t.month, []
     for _ in range(n):
         out.append(f"{y:04d}-{m:02d}")
@@ -31,12 +33,13 @@ def _months(n: int) -> list[str]:
     return out[::-1]
 
 
-async def _ledger(bids: list[str]) -> tuple[dict, dict]:
-    """Σ bills / payments of the same bookings' ledger lines (tie-out) and the last 12 months' movement."""
-    tot, months = {"billed": 0, "paid": 0}, {m: {"billed": 0, "paid": 0} for m in _months(12)}
-    async for e in db.ledger_entries.find(
-        {"booking_id": {"$in": bids}}, {"_id": 0, "udhar_paise": 1, "jama_paise": 1, "date": 1}
-    ):
+async def _ledger(bids: list[str], day: str | None = None) -> tuple[dict, dict]:
+    """Σ bills / payments of the same bookings' ledger lines dated up to the As-of day (tie-out) and the 12 months'
+    movement ending that month."""
+    end = date.fromisoformat(day) if day else None
+    tot, months = {"billed": 0, "paid": 0}, {m: {"billed": 0, "paid": 0} for m in _months(12, end)}
+    q = {"booking_id": {"$in": bids}} | ({"date": {"$lte": day}} if day else {})
+    async for e in db.ledger_entries.find(q, {"_id": 0, "udhar_paise": 1, "jama_paise": 1, "date": 1}):
         u, j = e.get("udhar_paise") or 0, e.get("jama_paise") or 0
         tot["billed"] += u
         tot["paid"] += j
@@ -50,7 +53,9 @@ async def build(user: dict, f: dict) -> dict:
     p5 = B.sees_p5(user)
     lk = await B.lookups(user["company_id"])
     rows = await B.bookings(user, f)
-    loans = await B.home_loans([r["id"] for r in rows])
+    day = f["as_of"] if B.is_past(f) else None
+    await B.apply_as_of(rows, f)
+    loans = await B.home_loans([r["id"] for r in rows], day)
     towers, projects, items, tot = defaultdict(dict), defaultdict(dict), [], {}
     for r in rows:
         m = B.money_of(r, p5) | {"loan": loans.get(r["id"], 0), "n": 1}
@@ -86,7 +91,9 @@ async def build(user: dict, f: dict) -> dict:
         B.add(tot, m)
     for k in B.MONEY_KEYS:
         tot.setdefault(k, 0)
-    led, months = await _ledger([r["id"] for r in rows])
+    led, months = await _ledger([r["id"] for r in rows], day)
+    tot["refunds_owed"] = (ro := await B.refunds_owed(user, f, p5))["paise"]
+    tot["refunds_n"], tot["refunds_unsplit"] = ro["bookings"], ro["unsplit"]
     full = tot
     if not p5:  # the ledger lines hold both shares: tie the full figures server-side, show only the result
         full = {}
@@ -164,7 +171,3 @@ def insights(t: dict, towers: list[dict], p5: bool) -> list[str]:
     else:
         out.append("You see the Account share only.")
     return out
-
-
-def as_of_ok(f: dict) -> bool:
-    return not f.get("as_of") or date.fromisoformat(f["as_of"]) <= clock.today()

@@ -11,6 +11,8 @@ import { SavedViews } from "@/components/powerful/SavedViews";
 import { Drill } from "@/components/powerful/Drill";
 import { SECTION, makeJewels, secVars } from "@/components/powerful/theme";
 import { FIN1_TABS, Fin1 } from "./Fin1";
+import { FIN2_TABS, Fin2 } from "./Fin2";
+import { FIN3_TABS, Fin3 } from "./Fin3";
 
 const EMPTY = {
   projects: [],
@@ -21,10 +23,24 @@ const EMPTY = {
   customer_type: [],
   sales: [],
   statuses: [],
+  modes: [],
+  banks: [],
+  clearing: [],
+  received_by: [],
   as_of: null,
+  from_date: null,
+  to_date: null,
 };
-const TABS = { "FIN-1": FIN1_TABS };
-const VIEWS = { "FIN-1": Fin1 };
+const TABS = { "FIN-1": FIN1_TABS, "FIN-2": FIN2_TABS, "FIN-3": FIN3_TABS };
+const VIEWS = { "FIN-1": Fin1, "FIN-2": Fin2, "FIN-3": Fin3 };
+const EXTRA = {
+  "FIN-2": (m) => [
+    ["modes", "Mode", m.modes],
+    ["banks", "Bank", m.banks.map((x) => ({ id: x, name: x }))],
+    ["clearing", "Cleared / in hand / bounced", m.clearing.map((x) => ({ id: x, name: x }))],
+    ["received_by", "Received by", m.received_by],
+  ],
+};
 
 function Hub({ meta }) {
   return (
@@ -87,7 +103,17 @@ function Report({ code, meta }) {
         <Crown
           r={{ ...r, today: businessToday() }}
           asOf={filters.as_of || r.as_of}
-          onAsOf={(v) => setFilters({ ...filters, as_of: v || null })}
+          onAsOf={(v) =>
+            setFilters(
+              code === "FIN-2"
+                ? {
+                    ...filters,
+                    to_date: v || null,
+                    from_date: filters.from_date > v ? null : filters.from_date,
+                  }
+                : { ...filters, as_of: v || null },
+            )
+          }
         />
       ) : (
         <div className="pw-crown">
@@ -101,6 +127,7 @@ function Report({ code, meta }) {
       )}
       <FilterBar
         meta={meta}
+        extra={EXTRA[code]?.(meta) || []}
         filters={filters}
         onApply={setFilters}
         saved={
@@ -122,7 +149,15 @@ function Report({ code, meta }) {
             Could not load this report.
           </div>
         ) : r ? (
-          <View tab={tab} r={r} J={J} ao={r.account_only} onDrill={setDrill} />
+          <View
+            tab={tab}
+            r={r}
+            J={J}
+            ao={r.account_only}
+            onDrill={setDrill}
+            filters={filters}
+            setFilters={setFilters}
+          />
         ) : (
           <div className="pw-panel">Loading…</div>
         )}

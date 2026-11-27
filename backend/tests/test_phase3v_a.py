@@ -29,7 +29,7 @@ def made(base_url, admin_headers):
     for _ in range(120):
         s = requests.get(f"{base_url}/api/admin/backup/now/{rid}", headers=admin_headers).json()
         if s["state"] != "running":
-            return s
+            return s | {"_seen_at": time.time()}  # when the Owner got the link (later tests run after a delay)
         time.sleep(1)
     raise AssertionError("backup did not finish in 120 s")
 
@@ -69,7 +69,7 @@ def test_backup_needs_permission(base_url, made):
         h = {"Authorization": f"Bearer {t['access_token']}"}
         assert requests.post(f"{base_url}/api/admin/backup/now", headers=h).status_code == 403, email
         assert requests.get(f"{base_url}/api/admin/backup/now/{made['id']}", headers=h).status_code == 403, email
-    assert 890 <= made["expires_at"] - time.time() <= 900  # the link the Owner got lives 15 minutes
+    assert 890 <= made["expires_at"] - made["_seen_at"] <= 900  # the link the Owner got lives 15 minutes
     rid = made["id"]
     old = int(time.time()) - 1  # a correctly signed link whose 15 minutes are over
     r = requests.get(f"{base_url}/api/admin/backup/dl/{rid}?exp={old}&sig={signing.sign('backup.' + rid, old)}")

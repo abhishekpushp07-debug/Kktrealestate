@@ -26,36 +26,64 @@ export function Drill({ code, filters, target, onClose }) {
         ) : (
           <div className="pw-rrows">
             <div className="sub" data-testid="pw-drill-count">
-              {d.count} bookings
+              {d.count} {code === "FIN-1" ? "bookings" : "rows"}
             </div>
-            {d.rows.map((r) => (
-              <Link
-                key={r.booking_id}
-                to={`/bookings/${r.booking_id}`}
-                className="pw-rrow"
-                style={{ textDecoration: "none", color: "inherit" }}
-                data-testid={`pw-drill-row-${r.booking}`}
-              >
-                <div className="rh">
-                  {r.customer} · {r.flat}{" "}
-                  <small style={{ color: "var(--ink3)" }}>{r.booking}</small>
-                </div>
-                <div className="k3">
-                  <div>
-                    <small>Billed</small>
-                    <b>{inr(r.billed)}</b>
+            {d.rows.map((r, i) =>
+              r._d ? (
+                <Link
+                  key={[
+                    r.id || r.booking_id,
+                    r.bill || r.kind,
+                    r.share,
+                    r.due_date || r.day,
+                    r.open,
+                  ].join("|")}
+                  to={r._d.link}
+                  className="pw-rrow"
+                  style={{ textDecoration: "none", color: "inherit" }}
+                  data-testid={`pw-drill-row-${i}`}
+                >
+                  <div className="rh">
+                    {r._d.title} <small style={{ color: "var(--ink3)" }}>{r._d.sub}</small>
                   </div>
-                  <div>
-                    <small>✓ Received</small>
-                    <b className="pos">{inr(r.received)}</b>
+                  <div className="k3">
+                    {r._d.figs.map(([l, v, cls]) => (
+                      <div key={l}>
+                        <small>{l}</small>
+                        <b className={cls}>{inr(v)}</b>
+                      </div>
+                    ))}
                   </div>
-                  <div>
-                    <small>⚑ Due</small>
-                    <b className="neg">{inr(r.due)}</b>
+                </Link>
+              ) : (
+                <Link
+                  key={r.booking_id}
+                  to={`/bookings/${r.booking_id}`}
+                  className="pw-rrow"
+                  style={{ textDecoration: "none", color: "inherit" }}
+                  data-testid={`pw-drill-row-${r.booking}`}
+                >
+                  <div className="rh">
+                    {r.customer} · {r.flat}{" "}
+                    <small style={{ color: "var(--ink3)" }}>{r.booking}</small>
                   </div>
-                </div>
-              </Link>
-            ))}
+                  <div className="k3">
+                    <div>
+                      <small>Billed</small>
+                      <b>{inr(r.billed)}</b>
+                    </div>
+                    <div>
+                      <small>✓ Received</small>
+                      <b className="pos">{inr(r.received)}</b>
+                    </div>
+                    <div>
+                      <small>⚑ Due</small>
+                      <b className="neg">{inr(r.due)}</b>
+                    </div>
+                  </div>
+                </Link>
+              ),
+            )}
           </div>
         )}
       </div>

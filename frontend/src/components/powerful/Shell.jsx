@@ -8,7 +8,9 @@ export const Html = ({ html, testid }) => (
 export function Crown({ r, asOf, onAsOf }) {
   return (
     <div className="pw-crown" data-testid="pw-crown">
-      <div className="rc">{r.code} · Financials</div>
+      <div className="rc">
+        {r.code} · Financials <Account on={r.account_only} />
+      </div>
       <h1 data-testid="pw-report-title">{r.name}</h1>
       <div className="q">“{r.question}”</div>
       <div className="meta">
@@ -29,11 +31,19 @@ export function Crown({ r, asOf, onAsOf }) {
   );
 }
 
-export function Cubes({ list }) {
+// every cube drills (REQ-751): onPick(id) opens the rows behind it
+export function Cubes({ list, onPick }) {
   return (
     <div className="pw-cubes">
       {list.map((k, i) => (
-        <div key={k.id} className="pw-cube" style={{ "--i": i }} data-testid={`pw-kpi-${k.id}`}>
+        <button
+          type="button"
+          key={k.id}
+          className="pw-cube"
+          style={{ "--i": i }}
+          onClick={() => onPick?.(k.id)}
+          data-testid={`pw-kpi-${k.id}`}
+        >
           <div className="l">
             {GLYPH[k.cls] || ""}
             {k.l}
@@ -41,11 +51,31 @@ export function Cubes({ list }) {
           <div className={`v ${k.cls || ""}`}>{k.v}</div>
           {k.s && <div className="s">{k.s}</div>}
           {k.d && <div className={`d ${k.d.dir}`}>{k.d.text}</div>}
-        </div>
+        </button>
       ))}
     </div>
   );
 }
+
+export function Ties({ r }) {
+  return (
+    <Panel title="Tie-out" testid="pw-ties">
+      {r.ties.map((x) => (
+        <div key={x.check} className="pw-tie" data-testid="pw-tie-row">
+          <span>{x.check}</span>
+          <b className={x.ok ? "pos" : "neg"}>{x.ok ? "Ties ✓" : "Differs"}</b>
+        </div>
+      ))}
+    </Panel>
+  );
+}
+
+export const Account = ({ on }) =>
+  on ? (
+    <span className="pw-badge" data-testid="pw-account-badge">
+      Account figures
+    </span>
+  ) : null;
 
 export function Tabs({ tabs, on, onTab }) {
   return (

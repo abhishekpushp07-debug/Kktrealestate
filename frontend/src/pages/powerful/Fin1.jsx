@@ -52,7 +52,7 @@ function moneyCard(t, j, ao, M) {
   };
 }
 
-function Overview({ r }) {
+function Overview({ r, onDrill }) {
   const t = r.totals,
     ms = r.months,
     [m1, m2] = ms ? ms.slice(-2) : [];
@@ -63,6 +63,11 @@ function Overview({ r }) {
   return (
     <>
       <Cubes
+        onPick={(id) =>
+          id === "refunds"
+            ? null
+            : onDrill({ by: "all", id: null, title: "Every booking behind these figures" })
+        }
         list={[
           { id: "total-deal", l: "Total deal", v: inr(t.deal), s: `${t.n} live bookings` },
           {
@@ -89,6 +94,16 @@ function Overview({ r }) {
           },
           { id: "not-billed", l: "Not yet billed", v: inr(t.notbilled), s: "stages to come" },
           { id: "advance", l: "Advance held", v: inr(t.advance) },
+          {
+            id: "refunds",
+            l: "Refunds owed",
+            v: inr(t.refunds_owed),
+            s: t.refunds_n
+              ? `${t.refunds_n} cancelled bookings`
+              : t.refunds_unsplit
+                ? `${t.refunds_unsplit} refunds not split yet`
+                : "nothing pending",
+          },
         ]}
       />
       <Panel
@@ -347,5 +362,5 @@ export function Fin1({ tab, r, J, ao, onDrill }) {
   if (tab === "p5acc") return <P5Acc r={r} ao={ao} />;
   if (tab === "table") return <Table r={r} J={J} onDrill={onDrill} />;
   if (tab === "insights") return <Insights r={r} />;
-  return <Overview r={r} />;
+  return <Overview r={r} onDrill={onDrill} />;
 }

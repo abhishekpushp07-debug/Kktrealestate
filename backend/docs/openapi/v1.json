@@ -5674,7 +5674,7 @@
    "DrillBody": {
     "properties": {
      "by": {
-      "pattern": "^(tower|project|all)$",
+      "pattern": "^(tower|project|all|day|bank|mode|kind|band|booking)$",
       "title": "By",
       "type": "string"
      },
@@ -5891,6 +5891,7 @@
      "as_of": {
       "anyOf": [
        {
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
         "type": "string"
        },
        {
@@ -5898,6 +5899,22 @@
        }
       ],
       "title": "As Of"
+     },
+     "banks": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Banks",
+      "type": "array"
+     },
+     "clearing": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Clearing",
+      "type": "array"
      },
      "customer_type": {
       "default": [],
@@ -5931,12 +5948,40 @@
       "title": "Floor Bands",
       "type": "array"
      },
+     "from_date": {
+      "anyOf": [
+       {
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "From Date"
+     },
+     "modes": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Modes",
+      "type": "array"
+     },
      "projects": {
       "default": [],
       "items": {
        "type": "string"
       },
       "title": "Projects",
+      "type": "array"
+     },
+     "received_by": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Received By",
       "type": "array"
      },
      "sales": {
@@ -5954,6 +5999,18 @@
       },
       "title": "Statuses",
       "type": "array"
+     },
+     "to_date": {
+      "anyOf": [
+       {
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "To Date"
      },
      "towers": {
       "default": [],

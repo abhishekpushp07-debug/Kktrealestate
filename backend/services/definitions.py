@@ -375,17 +375,26 @@ def band_of(due_date: str | None, as_of: date) -> str:
     return "Not due" if d <= 0 else "0-30" if d <= 30 else "31-60" if d <= 60 else "61-90" if d <= 90 else "90+"
 
 
-def _allocate(lines: list[tuple[str, int]], bucket_outstanding: int, as_of: date, bands: dict) -> None:
-    """Oldest lines are considered paid first; whatever remains unpaid (= bucket outstanding) sits on the newest lines."""
+def open_lines(lines: list[tuple], bucket_outstanding: int) -> tuple[list[tuple], int]:
+    """Oldest lines are considered paid first; whatever remains unpaid (= bucket outstanding) sits on the newest lines.
+    Returns ([(line, unpaid part)], unpaid left over with no line). A line is (due, paise, …extra)."""
     lines = sorted(lines, key=lambda x: x[0] or "")
-    paid = max(sum(a for _, a in lines) - bucket_outstanding, 0)
-    left = bucket_outstanding
-    for due, amt in lines:
+    paid = max(sum(x[1] for x in lines) - bucket_outstanding, 0)
+    left, out = bucket_outstanding, []
+    for ln in lines:
+        amt = ln[1]
         take = max(amt - paid, 0)
         paid = max(paid - amt, 0)
         take = min(take, left)
-        bands[band_of(due, as_of)] += take
+        out.append((ln, take))
         left -= take
+    return out, max(left, 0)
+
+
+def _allocate(lines: list[tuple[str, int]], bucket_outstanding: int, as_of: date, bands: dict) -> None:
+    got, left = open_lines(lines, bucket_outstanding)
+    for (due, _), take in got:
+        bands[band_of(due, as_of)] += take
     if left > 0:
         bands["Not due"] += left
 
