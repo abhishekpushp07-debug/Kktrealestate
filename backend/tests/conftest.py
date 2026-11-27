@@ -840,3 +840,13 @@ def publish_lock():
     with open("/tmp/kkt_project_publish.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         yield
+
+
+@pytest.fixture
+def role_lock():
+    """Held while a test switches a role's permissions (A1 Account-only) or relies on Masters staying unchanged."""
+    import fcntl
+
+    with open("/tmp/kkt_a1_accounts_role.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield

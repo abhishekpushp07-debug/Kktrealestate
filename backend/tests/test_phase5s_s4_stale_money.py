@@ -29,7 +29,7 @@ def _surfaces(h, b):
     }
 
 
-def test_receipt_is_on_every_money_surface_at_once(admin_headers, base_url):
+def test_receipt_is_on_every_money_surface_at_once(admin_headers, base_url, role_lock):
     h = admin_headers
     b = _p5_first_booking(h)
     cat0 = requests.get(f"{base_url}/api/catalogues", headers=h, timeout=60)

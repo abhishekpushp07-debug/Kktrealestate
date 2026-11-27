@@ -1,6 +1,7 @@
 """Phase A1-b: FIN-2 Collections + FIN-3 Dues & Ageing, FIN-1 Refunds owed and As-of."""
 
 import json
+import time
 import uuid
 
 import requests
@@ -42,33 +43,51 @@ def test_fin2_ties_and_equals_classic_bank_receipts(admin_headers):
         assert not ids & {x["id"] for x in r["in_hand"] + r["bounced"]}
 
 
+def _quiet(check, tries: int = 6):
+    """Parallel tests write receipts and bills: a comparison of two reads is retried until no write fell between them."""
+    for k in range(tries):
+        try:
+            return check()
+        except AssertionError:
+            if k == tries - 1:
+                raise
+            time.sleep(1)
+
+
 def test_fin2_filters_and_drill(admin_headers):
     f = {"from_date": "2025-04-01", "to_date": clock.today().isoformat()}
-    full = _run(admin_headers, "FIN-2", f)
-    m = full["modes"][0]
-    one = _run(admin_headers, "FIN-2", f | {"modes": [m["mode_code"]]})
-    assert one["totals"]["collected"] == m["amount"] and {x["mode_code"] for x in one["modes"]} == {m["mode_code"]}
-    d = _drill(admin_headers, "FIN-2", "mode", m["mode_code"], f)
-    assert sum(x["amount"] for x in d["rows"]) == m["amount"]
-    day = full["days"][-1]
-    assert sum(x["amount"] for x in _drill(admin_headers, "FIN-2", "day", day["day"], f)["rows"]) == day["amount"]
-    only = _run(admin_headers, "FIN-2", f | {"clearing": ["In hand"]})
-    assert only["totals"]["collected"] == 0 and only["totals"]["in_hand"] == full["totals"]["in_hand"]
+
+    def check():
+        full = _run(admin_headers, "FIN-2", f)
+        m = full["modes"][0]
+        one = _run(admin_headers, "FIN-2", f | {"modes": [m["mode_code"]]})
+        assert one["totals"]["collected"] == m["amount"] and {x["mode_code"] for x in one["modes"]} == {m["mode_code"]}
+        d = _drill(admin_headers, "FIN-2", "mode", m["mode_code"], f)
+        assert sum(x["amount"] for x in d["rows"]) == m["amount"]
+        day = full["days"][-1]
+        assert sum(x["amount"] for x in _drill(admin_headers, "FIN-2", "day", day["day"], f)["rows"]) == day["amount"]
+        only = _run(admin_headers, "FIN-2", f | {"clearing": ["In hand"]})
+        assert only["totals"]["collected"] == 0 and only["totals"]["in_hand"] == full["totals"]["in_hand"]
+
+    _quiet(check)
 
 
 def test_fin3_total_due_equals_fin1_and_bands_drill(admin_headers):
-    r3, r1 = _run(admin_headers, "FIN-3"), _run(admin_headers, "FIN-1")
-    assert r3["ties_ok"], r3["ties"]
-    assert r3["totals"]["due"] == r1["totals"]["due"]
-    assert sum(b["amount"] for b in r3["bands"]) == r3["totals"]["gross"]
-    for b in r3["bands"]:
-        if b["amount"]:
-            rows = _drill(admin_headers, "FIN-3", "band", b["band"])["rows"]
-            assert sum(x["open"] for x in rows) == b["amount"] and all(x["band"] == b["band"] for x in rows)
-    x = r3["debtors"][0]
-    assert {"oldest_bill", "oldest_age", "last_payment", "next_due", "phone", "agreement"} <= set(x)
-    assert sum(c["due"] for c in r3["customers"]) == r3["totals"]["due"]
-    assert len(r3["trend"]) == 6 and r3["trend"][-1]["due"] == r3["totals"]["gross"]
+    def check():
+        r3, r1 = _run(admin_headers, "FIN-3"), _run(admin_headers, "FIN-1")
+        assert r3["ties_ok"], r3["ties"]
+        assert r3["totals"]["due"] == r1["totals"]["due"]
+        assert sum(b["amount"] for b in r3["bands"]) == r3["totals"]["gross"]
+        for b in r3["bands"]:
+            if b["amount"]:
+                rows = _drill(admin_headers, "FIN-3", "band", b["band"])["rows"]
+                assert sum(x["open"] for x in rows) == b["amount"] and all(x["band"] == b["band"] for x in rows)
+        x = r3["debtors"][0]
+        assert {"oldest_bill", "oldest_age", "last_payment", "next_due", "phone", "agreement"} <= set(x)
+        assert sum(c["due"] for c in r3["customers"]) == r3["totals"]["due"]
+        assert len(r3["trend"]) == 6 and r3["trend"][-1]["due"] == r3["totals"]["gross"]
+
+    _quiet(check)
 
 
 def test_as_of_past_day_ties_and_fin3_matches_fin1(admin_headers):
@@ -88,30 +107,32 @@ def test_fin1_refunds_owed_matches_classic_cancelled_report(admin_headers):
     assert t["refunds_owed"] == c["refund_pending"]
 
 
+def _booking_view(h, bid: str) -> tuple[int, int, int]:
+    """(FIN-1 received, FIN-1 due, FIN-3 due) of one booking: only writes to this booking move them."""
+    f1 = next(x for x in _drill(h, "FIN-1", "all")["rows"] if x["booking_id"] == bid)
+    f3 = next((x for x in _run(h, "FIN-3")["debtors"] if x["booking_id"] == bid), {"due": 0})
+    return f1["received"], f1["due"], f3["due"]
+
+
 def test_a_receipt_shows_at_once_in_fin1_fin2_fin3(admin_headers):
     owing = [x for x in _drill(admin_headers, "FIN-1", "all")["rows"] if x["due"] >= 500000]
     bid = owing[-1]["booking_id"]  # JRN-420 on a booking that owes: its due must drop by the receipt
-    before = [_run(admin_headers, c) for c in ("FIN-1", "FIN-2", "FIN-3")]
+    before = _booking_view(admin_headers, bid)
     modes = requests.get(f"{API}/catalogues", headers=admin_headers, timeout=30).json()["types"]["payment_modes"]
     upi = next(m for m in modes if m.get("code") == "UPI")
+    bank = requests.get(f"{API}/master/bank-accounts", headers=admin_headers, timeout=30).json()["items"][0]["id"]
     pay = {"booking_id": bid, "against": "FLAT_VALUE", "payment_category": "Account", "amount": 1234}
-    pay |= {
-        "payment_date": clock.today().isoformat(),
-        "payment_mode_id": upi["id"],
-        "instrument": {"number": f"A1B{uuid.uuid4().hex[:8]}"},
-    }
-    pay["bank_account_id"] = requests.get(f"{API}/master/bank-accounts", headers=admin_headers, timeout=30).json()[
-        "items"
-    ][0]["id"]
+    pay |= {"payment_date": clock.today().isoformat(), "payment_mode_id": upi["id"], "bank_account_id": bank}
+    pay["instrument"] = {"number": f"A1B{uuid.uuid4().hex[:8]}"}
     h = {**admin_headers, "Idempotency-Key": str(uuid.uuid4())}
     r = requests.post(f"{API}/payments", headers=h, json=pay, timeout=60)
     assert r.status_code in (200, 201), r.text
-    after = [_run(admin_headers, c) for c in ("FIN-1", "FIN-2", "FIN-3")]
-    assert after[0]["totals"]["received"] - before[0]["totals"]["received"] == 123400
-    assert after[1]["totals"]["collected"] - before[1]["totals"]["collected"] == 123400
-    assert before[0]["totals"]["due"] - after[0]["totals"]["due"] == 123400
-    assert before[2]["totals"]["due"] - after[2]["totals"]["due"] == 123400
-    assert all(x["ties_ok"] for x in after)
+    pid = (r.json().get("payment") or r.json()).get("id")
+    after = _booking_view(admin_headers, bid)  # no wait: the next read already shows it
+    assert after[0] - before[0] == 123400 and before[1] - after[1] == 123400 and before[2] - after[2] == 123400
+    got = [x for x in _run(admin_headers, "FIN-2")["receipts"] if x["id"] == pid]
+    assert [x["amount"] for x in got] == [123400]
+    assert all(_run(admin_headers, c)["ties_ok"] for c in ("FIN-1", "FIN-2", "FIN-3"))
 
 
 def test_fin2_fin3_account_only_have_no_p5(admin_headers):
