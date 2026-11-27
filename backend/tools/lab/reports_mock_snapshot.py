@@ -465,7 +465,11 @@ def prj2(f1):
         x["billed_pct"].append(rp)
         x["n"] += 1
         x["billed"] += r["billed"]
-        rule = (b.get("billing_rule") or {}).get("mode") if isinstance(b.get("billing_rule"), dict) else b.get("billing_rule")
+        rule = (
+            (b.get("billing_rule") or {}).get("mode")
+            if isinstance(b.get("billing_rule"), dict)
+            else b.get("billing_rule")
+        )
         if rule and rule != "proportional":
             x["special"] = x.get("special", 0) + 1
             x["special_levels"] = sorted(set(x.get("special_levels", [])) | {rp})
@@ -566,7 +570,20 @@ JEWELS = [
     ("Champagne-gold", "#634b12", "#7d5f1a", "#f3d58c", ["#d9b45a", "#fff1c9", "#634b12"], "#fbf7e8", "#634b12"),
 ]
 PROJECT_PICK = ["Champagne-gold", "Sapphire", "Burgundy", "Jade"]
-TOWER_ORDER = ["Emerald", "Amethyst", "Topaz", "Royal Teal", "Ruby", "Indigo", "Copper", "Rose-gold", "Sapphire", "Jade", "Champagne-gold", "Burgundy"]
+TOWER_ORDER = [
+    "Emerald",
+    "Amethyst",
+    "Topaz",
+    "Royal Teal",
+    "Ruby",
+    "Indigo",
+    "Copper",
+    "Rose-gold",
+    "Sapphire",
+    "Jade",
+    "Champagne-gold",
+    "Burgundy",
+]
 MEANING = {"received": "#146c47", "due": "#c0392b", "notbilled": "#8a93a3"}
 
 
@@ -607,11 +624,20 @@ def jewel_data():
     for n, g1, g2, ring, triad, tint, acc in JEWELS:
         js.append(
             {
-                "name": n, "g1": g1, "g2": g2, "ring": ring, "triad": triad, "tint": tint, "acc": acc,
+                "name": n,
+                "g1": g1,
+                "g2": g2,
+                "ring": ring,
+                "triad": triad,
+                "tint": tint,
+                "acc": acc,
                 "cr": {
-                    "white_on_g1": contrast("#ffffff", g1), "white_on_g2": contrast("#ffffff", g2),
-                    "accent_on_tint": contrast(acc, tint), "due_on_tint": contrast(MEANING["due"], tint),
-                    "received_on_tint": contrast(MEANING["received"], tint), "due_on_white": contrast(MEANING["due"], "#ffffff"),
+                    "white_on_g1": contrast("#ffffff", g1),
+                    "white_on_g2": contrast("#ffffff", g2),
+                    "accent_on_tint": contrast(acc, tint),
+                    "due_on_tint": contrast(MEANING["due"], tint),
+                    "received_on_tint": contrast(MEANING["received"], tint),
+                    "due_on_white": contrast(MEANING["due"], "#ffffff"),
                 },
             }
         )
@@ -639,7 +665,10 @@ def api_tie(f1):
         for k in g:
             g[k] += gr.get(k, 0)
     cs = requests.post(
-        f"{base}/universal/reports/company-summary", json={"filters": {}}, headers={"Authorization": f"Bearer {tok}"}, timeout=60
+        f"{base}/universal/reports/company-summary",
+        json={"filters": {}},
+        headers={"Authorization": f"Bearer {tok}"},
+        timeout=60,
     ).json()
     return g, per, base, {"rows": cs["towers"]["rows"], "total": cs["towers"]["total"], "scope": cs["scope"]}
 

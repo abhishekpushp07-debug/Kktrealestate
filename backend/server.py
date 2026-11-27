@@ -962,6 +962,7 @@ from routers import load_test as _load_test
 from routers import media as _media
 from routers import messaging as _messaging
 from routers import ops as _ops
+from routers import powerful as _powerful
 from routers import pricing as _pricing
 from routers import project_loans as _project_loans
 from routers import project_statement as _project_statement
@@ -973,7 +974,6 @@ from routers import speed as _speed
 from routers import structure as _structure
 from routers import templates as _templates
 from routers import trends as _trends
-from routers import powerful as _powerful
 from routers import universal as _universal
 from routers import waivers as _waivers
 

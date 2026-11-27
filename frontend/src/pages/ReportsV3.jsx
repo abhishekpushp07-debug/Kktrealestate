@@ -159,8 +159,14 @@ export default function ReportsHubV3() {
         <RoyalToggle />
       </header>
       <section className="r3-universal u-wrap" data-testid="hub-powerful">
-        <p className="e-grpcap">Powerful <span>new</span></p>
-        <Link to="/reports/powerful" className="r3-oneclick mb-4" data-testid="hub-powerful-financials">
+        <p className="e-grpcap">
+          Powerful <span>new</span>
+        </p>
+        <Link
+          to="/reports/powerful"
+          className="r3-oneclick mb-4"
+          data-testid="hub-powerful-financials"
+        >
           Financials — Money Position, Collections, Dues, GST, Forecast →
         </Link>
       </section>

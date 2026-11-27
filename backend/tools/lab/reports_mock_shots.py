@@ -50,7 +50,9 @@ with sync_playwright() as p:
                 errors.append(f"{name} {h}: page wider than viewport ({w}px)")
         pg.evaluate("location.hash = 'start'")
         pg.wait_for_timeout(300)
-        pg.locator('[data-testid="colour-key"]').screenshot(path=f"{OUT}/colour_key_{name}.jpg", type="jpeg", quality=80)
+        pg.locator('[data-testid="colour-key"]').screenshot(
+            path=f"{OUT}/colour_key_{name}.jpg", type="jpeg", quality=80
+        )
         if name == "m390":
             pg.evaluate("location.hash = 'start'")
             pg.locator('[data-testid="seg-ba-before"]').click()

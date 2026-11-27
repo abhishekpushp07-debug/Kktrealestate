@@ -134,7 +134,11 @@ const R = [
   ["messaging", "messaging.message.view", MessagingPage],
   ["roznamcha", "finance.roznamcha.view", Roznamcha],
   ["reports/exports", "reports.*", Exports],
-  ["reports/powerful/:code", "reports.project_statement.view|reports.outstanding.view", PowerfulReports],
+  [
+    "reports/powerful/:code",
+    "reports.project_statement.view|reports.outstanding.view",
+    PowerfulReports,
+  ],
   ["reports/powerful", "reports.project_statement.view|reports.outstanding.view", PowerfulReports],
   ["reports", "reports.*|masters.flat.view", ReportsHubV3],
   ...(UNIVERSAL_READY ? [["reports/universal", "reports.*", Universal]] : []),

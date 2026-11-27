@@ -23,9 +23,19 @@ def floor_band(floor) -> str:
 
 
 async def lookups(cid: str) -> dict:
-    projects = {p["id"]: p async for p in db.projects.find({"company_id": cid}, {"_id": 0, "id": 1, "code": 1, "name": 1})}
-    blocks = {b["id"]: b async for b in db.blocks.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "project_id": 1, "position": 1})}
-    users = {u["id"]: u.get("name") or u.get("email") async for u in db.users.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "email": 1})}
+    projects = {
+        p["id"]: p async for p in db.projects.find({"company_id": cid}, {"_id": 0, "id": 1, "code": 1, "name": 1})
+    }
+    blocks = {
+        b["id"]: b
+        async for b in db.blocks.find(
+            {"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "project_id": 1, "position": 1}
+        )
+    }
+    users = {
+        u["id"]: u.get("name") or u.get("email")
+        async for u in db.users.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "email": 1})
+    }
     return {"projects": projects, "blocks": blocks, "users": users}
 
 
@@ -44,11 +54,33 @@ async def bookings(user: dict, f: dict) -> list[dict]:
         q["block_id"] = {"$in": f["towers"]}
     if f.get("sales"):
         q["sales_user_id"] = {"$in": f["sales"]}
-    rows = await db.bookings.find(q, {"_id": 0, "id": 1, "booking_number": 1, "customer_id": 1, "customer_name": 1, "project_id": 1,
-                                      "block_id": 1, "flat_id": 1, "status": 1, "booking_date": 1, "sales_user_id": 1, "summary": 1,
-                                      "agreement_value_paise": 1, "other_charges.total_paise": 1, "flat_snapshot.flat_number": 1}).to_list(None)  # fmt: skip
-    flats = {x["id"]: x async for x in db.flats.find({"id": {"$in": [r["flat_id"] for r in rows]}},
-                                                     {"_id": 0, "id": 1, "floor": 1, "facing": 1, "flat_type_code": 1})}  # fmt: skip
+    rows = await db.bookings.find(
+        q,
+        {
+            "_id": 0,
+            "id": 1,
+            "booking_number": 1,
+            "customer_id": 1,
+            "customer_name": 1,
+            "project_id": 1,
+            "block_id": 1,
+            "flat_id": 1,
+            "status": 1,
+            "booking_date": 1,
+            "sales_user_id": 1,
+            "summary": 1,
+            "agreement_value_paise": 1,
+            "other_charges.total_paise": 1,
+            "flat_snapshot.flat_number": 1,
+        },
+    ).to_list(None)
+    flats = {
+        x["id"]: x
+        async for x in db.flats.find(
+            {"id": {"$in": [r["flat_id"] for r in rows]}},
+            {"_id": 0, "id": 1, "floor": 1, "facing": 1, "flat_type_code": 1},
+        )
+    }
     fam = await family_ids(cid)
     out = []
     for r in rows:
@@ -57,8 +89,15 @@ async def bookings(user: dict, f: dict) -> list[dict]:
         r["floor_band"] = floor_band(fl.get("floor"))
         r["facing"] = fl.get("facing") or "—"
         r["customer_type"] = "Family" if r.get("customer_id") in fam else "Regular"
-        if all(_sel(r[k], f.get(fk)) for k, fk in (("flat_type", "flat_types"), ("floor_band", "floor_bands"), ("facing", "facing"),
-                                                    ("customer_type", "customer_type"))):  # fmt: skip
+        if all(
+            _sel(r[k], f.get(fk))
+            for k, fk in (
+                ("flat_type", "flat_types"),
+                ("floor_band", "floor_bands"),
+                ("facing", "facing"),
+                ("customer_type", "customer_type"),
+            )
+        ):
             out.append(r)
     return out
 
@@ -82,13 +121,36 @@ def money_of(b: dict, p5: bool) -> dict:
     received = flat_recd + other
     ts = D.two_sided(billed, received, waived)
     bal = ts["balance_signed_paise"]
-    return {"deal": deal, "billed": billed, "received": received, "flat_received": flat_recd, "other_received": other,
-            "p5": p5r, "account": acct, "waived": waived, "due": max(-bal, 0), "advance": max(bal, 0),
-            "notbilled": max(deal - billed, 0)}  # fmt: skip
+    return {
+        "deal": deal,
+        "billed": billed,
+        "received": received,
+        "flat_received": flat_recd,
+        "other_received": other,
+        "p5": p5r,
+        "account": acct,
+        "waived": waived,
+        "due": max(-bal, 0),
+        "advance": max(bal, 0),
+        "notbilled": max(deal - billed, 0),
+    }
 
 
-MONEY_KEYS = ["deal", "billed", "received", "flat_received", "other_received", "p5", "account", "waived", "due", "advance", "notbilled",
-              "loan", "n"]  # fmt: skip
+MONEY_KEYS = [
+    "deal",
+    "billed",
+    "received",
+    "flat_received",
+    "other_received",
+    "p5",
+    "account",
+    "waived",
+    "due",
+    "advance",
+    "notbilled",
+    "loan",
+    "n",
+]
 
 
 def add(into: dict, m: dict) -> None:
@@ -98,8 +160,10 @@ def add(into: dict, m: dict) -> None:
 
 async def home_loans(bids: list[str]) -> dict:
     out = defaultdict(int)
-    async for p in db.payments.find({"booking_id": {"$in": bids}, "status": D.CLEARED, "payment_mode_code": "LOAN_DISBURSEMENT"},
-                                    {"_id": 0, "booking_id": 1, "amount_paise": 1}):  # fmt: skip
+    async for p in db.payments.find(
+        {"booking_id": {"$in": bids}, "status": D.CLEARED, "payment_mode_code": "LOAN_DISBURSEMENT"},
+        {"_id": 0, "booking_id": 1, "amount_paise": 1},
+    ):
         out[p["booking_id"]] += p["amount_paise"]
     return out
 

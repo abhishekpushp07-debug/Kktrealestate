@@ -22,16 +22,44 @@ JEWELS = [
     ("Burgundy", "#561229", "#701a38", "#f0aac2", ["#a83a5e", "#e8c3cf", "#561229"], "#f9eff3", "#6e1a3a"),
     ("Champagne-gold", "#634b12", "#7d5f1a", "#f3d58c", ["#d9b45a", "#fff1c9", "#634b12"], "#fbf7e8", "#634b12"),
 ]
-PALETTE = [{"name": n, "g1": a, "g2": b, "ring": r, "triad": t, "tint": ti, "acc": ac} for n, a, b, r, t, ti, ac in JEWELS]
+PALETTE = [
+    {"name": n, "g1": a, "g2": b, "ring": r, "triad": t, "tint": ti, "acc": ac} for n, a, b, r, t, ti, ac in JEWELS
+]
 PROJECT_PICK = ["Champagne-gold", "Sapphire", "Burgundy", "Jade"]
-TOWER_ORDER = ["Emerald", "Amethyst", "Topaz", "Royal Teal", "Ruby", "Indigo", "Copper", "Rose-gold", "Sapphire", "Jade",
-               "Champagne-gold", "Burgundy"]  # fmt: skip
+TOWER_ORDER = [
+    "Emerald",
+    "Amethyst",
+    "Topaz",
+    "Royal Teal",
+    "Ruby",
+    "Indigo",
+    "Copper",
+    "Rose-gold",
+    "Sapphire",
+    "Jade",
+    "Champagne-gold",
+    "Burgundy",
+]
+# the approved gallery v3 mapping (preview): seeded first, by project code and (project code, tower name)
+GALLERY_V3 = {"2022-01": "Champagne-gold", "GGV": "Sapphire", "SGH": "Burgundy", "YE": "Jade"}
+GALLERY_V3_TOWERS = {
+    ("2022-01", "Block A"): "Emerald",
+    ("2022-01", "TOWER B"): "Amethyst",
+    ("GGV", "Villa Block P (Premium)"): "Topaz",
+    ("GGV", "Villa Block V"): "Royal Teal",
+    ("SGH", "Tower A"): "Ruby",
+    ("SGH", "Tower B"): "Indigo",
+    ("SGH", "Tower C"): "Copper",
+    ("YE", "Orion"): "Rose-gold",
+}
 MEANING = {"received": "#146c47", "due": "#c0392b", "notbilled": "#8a93a3"}
 
 
 async def _insert(cid: str, kind: str, ref: str, jewel: str) -> None:
     try:
-        await db.jewel_assignments.insert_one({"company_id": cid, "kind": kind, "ref_id": ref, "jewel": jewel, "assigned_at": now_iso()})
+        await db.jewel_assignments.insert_one(
+            {"company_id": cid, "kind": kind, "ref_id": ref, "jewel": jewel, "assigned_at": now_iso()}
+        )
     except DuplicateKeyError:
         pass  # another copy assigned it first — that stored one wins
 
@@ -47,19 +75,27 @@ async def assignments(cid: str) -> dict:
     """{project: {project_id: jewel}, tower: {block_id: jewel}} — missing ones are assigned now, in the fixed order."""
     st = await _stored(cid)
     projects = await db.projects.find({"company_id": cid}, {"_id": 0, "id": 1, "code": 1}).sort("code", 1).to_list(None)
-    blocks = await db.blocks.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "project_id": 1, "position": 1}).to_list(None)
+    blocks = await db.blocks.find(
+        {"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "project_id": 1, "position": 1}
+    ).to_list(None)
     if all(p["id"] in st["project"] for p in projects) and all(b["id"] in st["tower"] for b in blocks):
         return st
     for i, p in enumerate(projects):
         if p["id"] not in st["project"]:
-            await _insert(cid, "project", p["id"], PROJECT_PICK[i % len(PROJECT_PICK)])
+            await _insert(cid, "project", p["id"], GALLERY_V3.get(p["code"]) or PROJECT_PICK[i % len(PROJECT_PICK)])
     st = await _stored(cid)
     code = {p["id"]: p["code"] for p in projects}
-    used = set(st["tower"].values())
+    used = set(st["tower"].values()) | {
+        GALLERY_V3_TOWERS[k] for b in blocks if (k := (code.get(b["project_id"]), b["name"])) in GALLERY_V3_TOWERS
+    }
     for b in sorted(blocks, key=lambda b: (code.get(b["project_id"], ""), b.get("position") or 0, b["name"])):
         if b["id"] in st["tower"]:
             continue
         own = st["project"].get(b["project_id"])
+        seed = GALLERY_V3_TOWERS.get((code.get(b["project_id"]), b["name"]))
+        if seed and seed != own:
+            await _insert(cid, "tower", b["id"], seed)
+            continue
         free = [t for t in TOWER_ORDER if t not in used and t != own] or [t for t in TOWER_ORDER if t != own]
         await _insert(cid, "tower", b["id"], free[0])
         used.add(free[0])

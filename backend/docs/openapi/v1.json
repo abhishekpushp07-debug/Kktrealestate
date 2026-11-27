@@ -5671,6 +5671,34 @@
     "title": "DoneIn",
     "type": "object"
    },
+   "DrillBody": {
+    "properties": {
+     "by": {
+      "pattern": "^(tower|project|all)$",
+      "title": "By",
+      "type": "string"
+     },
+     "filters": {
+      "$ref": "#/components/schemas/Filters"
+     },
+     "id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Id"
+     }
+    },
+    "required": [
+     "by"
+    ],
+    "title": "DrillBody",
+    "type": "object"
+   },
    "DrillIn": {
     "properties": {
      "filters": {
@@ -5856,6 +5884,87 @@
      "customer_id"
     ],
     "title": "FamilyIn",
+    "type": "object"
+   },
+   "Filters": {
+    "properties": {
+     "as_of": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "As Of"
+     },
+     "customer_type": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Customer Type",
+      "type": "array"
+     },
+     "facing": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Facing",
+      "type": "array"
+     },
+     "flat_types": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Flat Types",
+      "type": "array"
+     },
+     "floor_bands": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Floor Bands",
+      "type": "array"
+     },
+     "projects": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Projects",
+      "type": "array"
+     },
+     "sales": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Sales",
+      "type": "array"
+     },
+     "statuses": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Statuses",
+      "type": "array"
+     },
+     "towers": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Towers",
+      "type": "array"
+     }
+    },
+    "title": "Filters",
     "type": "object"
    },
    "FirstLaunchIn": {
@@ -12676,6 +12785,15 @@
     "title": "RowIn",
     "type": "object"
    },
+   "RunBody": {
+    "properties": {
+     "filters": {
+      "$ref": "#/components/schemas/Filters"
+     }
+    },
+    "title": "RunBody",
+    "type": "object"
+   },
    "RunIn": {
     "additionalProperties": false,
     "properties": {
@@ -14802,6 +14920,42 @@
      "type"
     ],
     "title": "ValidationError",
+    "type": "object"
+   },
+   "ViewBody": {
+    "properties": {
+     "filters": {
+      "$ref": "#/components/schemas/Filters"
+     },
+     "name": {
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+     },
+     "report": {
+      "pattern": "^FIN-[1-5]$",
+      "title": "Report",
+      "type": "string"
+     },
+     "tab": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Tab"
+     }
+    },
+    "required": [
+     "report",
+     "name",
+     "filters"
+    ],
+    "title": "ViewBody",
     "type": "object"
    },
    "ViewIn": {
@@ -47184,6 +47338,274 @@
     "summary": "Reply Request",
     "tags": [
      "portal"
+    ]
+   }
+  },
+  "/api/powerful/fin/{code}": {
+   "post": {
+    "operationId": "run_api_powerful_fin__code__post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "code",
+      "required": true,
+      "schema": {
+       "title": "Code",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RunBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Run",
+    "tags": [
+     "powerful-reports"
+    ]
+   }
+  },
+  "/api/powerful/fin/{code}/drill": {
+   "post": {
+    "description": "The booking rows behind a card, tower or project figure (same rows the totals were summed from).",
+    "operationId": "drill_api_powerful_fin__code__drill_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "code",
+      "required": true,
+      "schema": {
+       "title": "Code",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DrillBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Drill",
+    "tags": [
+     "powerful-reports"
+    ]
+   }
+  },
+  "/api/powerful/meta": {
+   "get": {
+    "description": "Filter options from real data, the stored jewel of every project and tower, and the viewer's P5 rule.",
+    "operationId": "meta_api_powerful_meta_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Meta",
+    "tags": [
+     "powerful-reports"
+    ]
+   }
+  },
+  "/api/powerful/views": {
+   "get": {
+    "operationId": "list_views_api_powerful_views_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "report",
+      "required": true,
+      "schema": {
+       "title": "Report",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Views",
+    "tags": [
+     "powerful-reports"
+    ]
+   },
+   "post": {
+    "operationId": "save_view_api_powerful_views_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ViewBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Save View",
+    "tags": [
+     "powerful-reports"
+    ]
+   }
+  },
+  "/api/powerful/views/{view_id}": {
+   "delete": {
+    "operationId": "delete_view_api_powerful_views__view_id__delete",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "view_id",
+      "required": true,
+      "schema": {
+       "title": "View Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Delete View",
+    "tags": [
+     "powerful-reports"
     ]
    }
   },

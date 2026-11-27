@@ -33,6 +33,7 @@ EXEMPT_FILES = {
 EXEMPT_ROUTES = {
     "files.py": {"upload_init", "upload_part"},
     "universal.py": {"run", "report", "start_book", "drill"},  # R1: computes / renders reports, writes no business data
+    "powerful.py": {"run", "drill"},  # A1: computes reports, writes nothing
     "payments.py": {"allocation_preview"},
     "flat_cost.py": {"price_preview"},  # 3J: computes the price card, writes nothing
     "admin.py": {

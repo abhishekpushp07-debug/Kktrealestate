@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import api from "@/lib/api";
+import { businessToday } from "@/lib/businessDay";
 import { useFetch } from "@/hooks/useList";
 import "@/styles/powerful.css";
 import { Crown, Tabs } from "@/components/powerful/Shell";
@@ -11,23 +12,53 @@ import { Drill } from "@/components/powerful/Drill";
 import { SECTION, makeJewels, secVars } from "@/components/powerful/theme";
 import { FIN1_TABS, Fin1 } from "./Fin1";
 
-const EMPTY = { projects: [], towers: [], flat_types: [], floor_bands: [], facing: [], customer_type: [], sales: [], statuses: [], as_of: null };
+const EMPTY = {
+  projects: [],
+  towers: [],
+  flat_types: [],
+  floor_bands: [],
+  facing: [],
+  customer_type: [],
+  sales: [],
+  statuses: [],
+  as_of: null,
+};
 const TABS = { "FIN-1": FIN1_TABS };
 const VIEWS = { "FIN-1": Fin1 };
-const today = () => new Date(Date.now() + 5.5 * 3600e3).toISOString().slice(0, 10);
 
 function Hub({ meta }) {
   return (
     <div className="pw" style={secVars(SECTION.fin)} data-testid="pw-hub">
-      <div className="pw-crown"><div className="rc">Reports · Powerful</div><h1>Financials</h1><div className="q">“Where is our money, who owes it, and what comes next?”</div></div>
+      <div className="pw-crown">
+        <div className="rc">Reports · Powerful</div>
+        <h1>Financials</h1>
+        <div className="q">“Where is our money, who owes it, and what comes next?”</div>
+      </div>
       <div className="pw-hub">
         {meta.reports.map((r) => (
-          <Link key={r.code} to={`/reports/powerful/${r.code}`} className="pw-hcard" aria-disabled={!r.ready} data-testid={`pw-hub-${r.code}`}>
-            <div><b className="code">{r.code}{r.ready ? "" : " · coming next"}</b><b style={{ fontFamily: "var(--serif)", fontSize: 22 }}>{r.name}</b><div className="sub">{r.question}</div></div>
+          <Link
+            key={r.code}
+            to={`/reports/powerful/${r.code}`}
+            className="pw-hcard"
+            aria-disabled={!r.ready}
+            data-testid={`pw-hub-${r.code}`}
+          >
+            <div>
+              <b className="code">
+                {r.code}
+                {r.ready ? "" : " · coming next"}
+              </b>
+              <b style={{ fontFamily: "var(--serif)", fontSize: 22 }}>{r.name}</b>
+              <div className="sub">{r.question}</div>
+            </div>
           </Link>
         ))}
       </div>
-      <p className="sub" style={{ marginTop: 14 }}><Link to="/reports" data-testid="pw-classic-link">Classic reports and Universal stay as they are →</Link></p>
+      <p className="sub" style={{ marginTop: 14 }}>
+        <Link to="/reports" data-testid="pw-classic-link">
+          Classic reports and Universal stay as they are →
+        </Link>
+      </p>
     </div>
   );
 }
@@ -38,22 +69,67 @@ function Report({ code, meta }) {
   const [drill, setDrill] = useState(null);
   const tab = sp.get("tab") || TABS[code][0][0];
   const J = useMemo(() => makeJewels(meta), [meta]);
-  const q = useQuery({ queryKey: ["powerful", code, filters], queryFn: () => api.post(`/powerful/fin/${code}`, { filters }).then((r) => r.data), staleTime: 30_000 });
+  const q = useQuery({
+    queryKey: ["powerful", code, filters],
+    queryFn: () => api.post(`/powerful/fin/${code}`, { filters }).then((r) => r.data),
+    staleTime: 30_000,
+  });
   const r = q.data;
   const View = VIEWS[code];
   return (
     <div className="pw" style={secVars(SECTION.fin)} data-testid={`pw-report-${code}`}>
-      <p className="sub" style={{ margin: "0 0 8px" }}><Link to="/reports/powerful" data-testid="pw-back">← Financials</Link></p>
-      {r ? <Crown r={{ ...r, today: today() }} asOf={filters.as_of || r.as_of} onAsOf={(v) => setFilters({ ...filters, as_of: v || null })} /> : <div className="pw-crown"><h1>Loading…</h1></div>}
-      {meta.account_only && <div className="pw-ao" data-testid="pw-account-only-banner">Account figures only — your role does not include P5.</div>}
-      <FilterBar meta={meta} filters={filters} onApply={setFilters}
-        saved={<SavedViews report={code} filters={filters} tab={tab} onPick={(v) => { setFilters({ ...EMPTY, ...v.filters }); if (v.tab) setSp({ tab: v.tab }); }} />} />
+      <p className="sub" style={{ margin: "0 0 8px" }}>
+        <Link to="/reports/powerful" data-testid="pw-back">
+          ← Financials
+        </Link>
+      </p>
+      {r ? (
+        <Crown
+          r={{ ...r, today: businessToday() }}
+          asOf={filters.as_of || r.as_of}
+          onAsOf={(v) => setFilters({ ...filters, as_of: v || null })}
+        />
+      ) : (
+        <div className="pw-crown">
+          <h1>Loading…</h1>
+        </div>
+      )}
+      {meta.account_only && (
+        <div className="pw-ao" data-testid="pw-account-only-banner">
+          Account figures only — your role does not include P5.
+        </div>
+      )}
+      <FilterBar
+        meta={meta}
+        filters={filters}
+        onApply={setFilters}
+        saved={
+          <SavedViews
+            report={code}
+            filters={filters}
+            tab={tab}
+            onPick={(v) => {
+              setFilters({ ...EMPTY, ...v.filters });
+              if (v.tab) setSp({ tab: v.tab });
+            }}
+          />
+        }
+      />
       <Tabs tabs={TABS[code]} on={tab} onTab={(k) => setSp({ tab: k })} />
       <div className="pw-pane" key={tab} data-testid={`pw-pane-${tab}`}>
-        {q.isError ? <div className="pw-panel" data-testid="pw-error">Could not load this report.</div>
-          : r ? <View tab={tab} r={r} J={J} ao={r.account_only} onDrill={setDrill} /> : <div className="pw-panel">Loading…</div>}
+        {q.isError ? (
+          <div className="pw-panel" data-testid="pw-error">
+            Could not load this report.
+          </div>
+        ) : r ? (
+          <View tab={tab} r={r} J={J} ao={r.account_only} onDrill={setDrill} />
+        ) : (
+          <div className="pw-panel">Loading…</div>
+        )}
       </div>
-      {drill && <Drill code={code} filters={filters} target={drill} onClose={() => setDrill(null)} />}
+      {drill && (
+        <Drill code={code} filters={filters} target={drill} onClose={() => setDrill(null)} />
+      )}
     </div>
   );
 }
@@ -61,7 +137,17 @@ function Report({ code, meta }) {
 export default function PowerfulReports() {
   const { code } = useParams();
   const { data: meta, error } = useFetch("/powerful/meta");
-  if (error) return <div className="pw" data-testid="pw-denied">You do not have access to Powerful reports.</div>;
-  if (!meta) return <div className="pw" data-testid="pw-loading">Loading…</div>;
+  if (error)
+    return (
+      <div className="pw" data-testid="pw-denied">
+        You do not have access to Powerful reports.
+      </div>
+    );
+  if (!meta)
+    return (
+      <div className="pw" data-testid="pw-loading">
+        Loading…
+      </div>
+    );
   return code && TABS[code] ? <Report code={code} meta={meta} /> : <Hub meta={meta} />;
 }

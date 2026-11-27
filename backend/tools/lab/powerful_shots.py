@@ -10,7 +10,11 @@ from _env import DEMO_PASSWORD  # noqa: E402
 
 BASE = open("/app/frontend/.env").read().split("REACT_APP_BACKEND_URL=")[1].split()[0].rstrip("/")
 OUT = sys.argv[1] if len(sys.argv) > 1 else "/root/kkt_qa_archive/phase-a1/shots"
-PAGES = sys.argv[2].split(",") if len(sys.argv) > 2 else ["FIN-1:overview", "FIN-1:bytower", "FIN-1:p5acc", "FIN-1:table", "FIN-1:insights"]
+PAGES = (
+    sys.argv[2].split(",")
+    if len(sys.argv) > 2
+    else ["FIN-1:overview", "FIN-1:bytower", "FIN-1:p5acc", "FIN-1:table", "FIN-1:insights"]
+)
 os.makedirs(OUT, exist_ok=True)
 errors = []
 with sync_playwright() as p:
@@ -33,7 +37,9 @@ with sync_playwright() as p:
             pg.wait_for_selector(f'[data-testid="pw-pane-{tab}"]', timeout=30000)
             pg.wait_for_timeout(1200)
             pg.add_style_tag(content=".pw-tabs{position:static!important}")
-            pg.locator(f'[data-testid="pw-report-{code}"]').screenshot(path=f"{OUT}/{code}_{tab}_{name}.jpg", type="jpeg", quality=70, animations="disabled")
+            pg.locator(f'[data-testid="pw-report-{code}"]').screenshot(
+                path=f"{OUT}/{code}_{tab}_{name}.jpg", type="jpeg", quality=70, animations="disabled"
+            )
             w = pg.evaluate("document.documentElement.scrollWidth")
             if w > vp["width"] + 1:
                 errors.append(f"{name} {spec}: wider than viewport ({w})")

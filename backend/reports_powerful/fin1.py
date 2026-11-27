@@ -1,6 +1,7 @@
 """FIN-1 Money Position: where is all our money right now? Sums of the ledger booking summary per booking (base.money_of),
 grouped project → tower → booking; tie-out against the ledger lines of the same bookings."""
 
+import heapq
 from collections import defaultdict
 from datetime import date
 
@@ -10,8 +11,8 @@ from services import clock
 
 DEFS = [
     ("Total deal", "Agreement value plus every other charge agreed on the booking."),
-    ("Bills raised", "Every demand, other-charge demand and agreement increase posted to the ledger (Udhar)."),
-    ("Received", "Flat value received + other charges received = total received (cleared Jama, less waivers)."),
+    ("Bills raised", "Every demand, other-charge demand and agreement increase posted to the ledger."),
+    ("Received", "Flat value received + other charges received = total received (cleared payments, less waivers)."),
     ("Waived", "Approved waivers; they settle a bill like money received."),
     ("Balance due", "Bills raised − received − waived, where the customer still owes."),
     ("Advance", "Money received beyond the bills raised so far."),
@@ -31,15 +32,17 @@ def _months(n: int) -> list[str]:
 
 
 async def _ledger(bids: list[str]) -> tuple[dict, dict]:
-    """Σ Udhar / Jama of the same bookings' ledger lines (tie-out) and the last 12 months' movement."""
-    tot, months = {"udhar": 0, "jama": 0}, {m: {"udhar": 0, "jama": 0} for m in _months(12)}
-    async for e in db.ledger_entries.find({"booking_id": {"$in": bids}}, {"_id": 0, "udhar_paise": 1, "jama_paise": 1, "date": 1}):
+    """Σ bills / payments of the same bookings' ledger lines (tie-out) and the last 12 months' movement."""
+    tot, months = {"billed": 0, "paid": 0}, {m: {"billed": 0, "paid": 0} for m in _months(12)}
+    async for e in db.ledger_entries.find(
+        {"booking_id": {"$in": bids}}, {"_id": 0, "udhar_paise": 1, "jama_paise": 1, "date": 1}
+    ):
         u, j = e.get("udhar_paise") or 0, e.get("jama_paise") or 0
-        tot["udhar"] += u
-        tot["jama"] += j
+        tot["billed"] += u
+        tot["paid"] += j
         if (e.get("date") or "")[:7] in months:
-            months[e["date"][:7]]["udhar"] += u
-            months[e["date"][:7]]["jama"] += j
+            months[e["date"][:7]]["billed"] += u
+            months[e["date"][:7]]["paid"] += j
     return tot, months
 
 
@@ -53,11 +56,29 @@ async def build(user: dict, f: dict) -> dict:
         m = B.money_of(r, p5) | {"loan": loans.get(r["id"], 0), "n": 1}
         blk = lk["blocks"].get(r["block_id"], {})
         prj = lk["projects"].get(r["project_id"], {})
-        items.append({"booking_id": r["id"], "booking": r["booking_number"], "customer": r.get("customer_name"), "flat": (r.get("flat_snapshot") or {}).get("flat_number"),
-                      "tower_id": r["block_id"], "tower": blk.get("name", "—"), "project_id": r["project_id"], "project": prj.get("name", "—"), **m})  # fmt: skip
+        items.append(
+            {
+                "booking_id": r["id"],
+                "booking": r["booking_number"],
+                "customer": r.get("customer_name"),
+                "flat": (r.get("flat_snapshot") or {}).get("flat_number"),
+                "tower_id": r["block_id"],
+                "tower": blk.get("name", "—"),
+                "project_id": r["project_id"],
+                "project": prj.get("name", "—"),
+                **m,
+            }
+        )
         t = towers[r["block_id"]]
-        t.update({"tower_id": r["block_id"], "tower": blk.get("name", "—"), "project_id": r["project_id"], "project": prj.get("name", "—"),
-                  "code": prj.get("code", "")})  # fmt: skip
+        t.update(
+            {
+                "tower_id": r["block_id"],
+                "tower": blk.get("name", "—"),
+                "project_id": r["project_id"],
+                "project": prj.get("name", "—"),
+                "code": prj.get("code", ""),
+            }
+        )
         B.add(t, m)
         p = projects[r["project_id"]]
         p.update({"project_id": r["project_id"], "project": prj.get("name", "—"), "code": prj.get("code", "")})
@@ -72,25 +93,50 @@ async def build(user: dict, f: dict) -> dict:
         for r in rows:
             B.add(full, B.money_of(r, True))
         months = None
-    tw = sorted(towers.values(), key=lambda t: (t["code"], lk["blocks"].get(t["tower_id"], {}).get("position") or 0, t["tower"]))
+    tw = sorted(
+        towers.values(), key=lambda t: (t["code"], lk["blocks"].get(t["tower_id"], {}).get("position") or 0, t["tower"])
+    )
     ties = [
-        {"check": "Bills raised = Σ ledger Udhar", "a": full.get("billed", 0), "b": led["udhar"], "ledger": True},
-        {"check": "Received + Waived = Σ ledger Jama", "a": full.get("received", 0) + full.get("waived", 0), "b": led["jama"], "ledger": True},
-        {"check": "Received = flat value + other charges", "a": tot["received"], "b": tot["flat_received"] + tot["other_received"]},
-        {"check": "Billed = Received + Waived + Due − Advance", "a": tot["billed"], "b": tot["received"] + tot["waived"] + tot["due"] - tot["advance"]},
+        {"check": "Bills raised = Σ ledger bills", "a": full.get("billed", 0), "b": led["billed"], "ledger": True},
+        {
+            "check": "Received + Waived = Σ ledger payments",
+            "a": full.get("received", 0) + full.get("waived", 0),
+            "b": led["paid"],
+            "ledger": True,
+        },
+        {
+            "check": "Received = flat value + other charges",
+            "a": tot["received"],
+            "b": tot["flat_received"] + tot["other_received"],
+        },
+        {
+            "check": "Billed = Received + Waived + Due − Advance",
+            "a": tot["billed"],
+            "b": tot["received"] + tot["waived"] + tot["due"] - tot["advance"],
+        },
         {"check": "Σ towers = total (Bills raised)", "a": sum(t["billed"] for t in tw), "b": tot["billed"]},
-    ]  # fmt: skip
+    ]
     for x in ties:
         x["ok"] = x["a"] == x["b"]
         if x.pop("ledger", False) and not p5:
             x["a"] = x["b"] = None
     return {
-        "code": "FIN-1", "name": "Money Position", "question": "Where is all our money right now?", "account_only": not p5,
-        "as_of": f.get("as_of") or clock.today().isoformat(), "totals": tot, "towers": tw,
-        "projects": sorted(projects.values(), key=lambda p: p["code"]), "top_due": sorted(items, key=lambda r: -r["due"])[:10],
-        "months": [{"m": k, **v} for k, v in months.items()] if months else None, "ties": ties, "ties_ok": all(x["ok"] for x in ties),
-        "insights": insights(tot, tw, p5), "definitions": [{"term": a, "text": b} for a, b in DEFS], "items": items,
-    }  # fmt: skip
+        "code": "FIN-1",
+        "name": "Money Position",
+        "question": "Where is all our money right now?",
+        "account_only": not p5,
+        "as_of": f.get("as_of") or clock.today().isoformat(),
+        "totals": tot,
+        "towers": tw,
+        "projects": sorted(projects.values(), key=lambda p: p["code"]),
+        "top_due": heapq.nlargest(10, items, key=lambda r: r["due"]),
+        "months": [{"m": k, **v} for k, v in months.items()] if months else None,
+        "ties": ties,
+        "ties_ok": all(x["ok"] for x in ties),
+        "insights": insights(tot, tw, p5),
+        "definitions": [{"term": a, "text": b} for a, b in DEFS],
+        "items": items,
+    }
 
 
 def _pct(a, b, d=1):
@@ -112,7 +158,9 @@ def insights(t: dict, towers: list[dict], p5: bool) -> list[str]:
         f"Flat value received {_cr(t['flat_received'])} + other charges {_cr(t['other_received'])} = {_cr(t['received'])}.",
     ]
     if p5:
-        out.append(f"P5 is {_pct(t['p5'], t['received'], 0)} of money received; Account is {_pct(t['account'], t['received'], 0)}.")
+        out.append(
+            f"P5 is {_pct(t['p5'], t['received'], 0)} of money received; Account is {_pct(t['account'], t['received'], 0)}."
+        )
     else:
         out.append("You see the Account share only.")
     return out

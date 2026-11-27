@@ -41,6 +41,10 @@
  "DELETE /api/photos/{photo_id}": [
   "construction.photo.delete"
  ],
+ "DELETE /api/powerful/views/{view_id}": [
+  "reports.outstanding.view",
+  "reports.project_statement.view"
+ ],
  "DELETE /api/projects/{project_id}/photos/{photo_id}": [
   "masters.project.edit"
  ],
@@ -760,6 +764,14 @@
  ],
  "GET /api/portal/service-requests/{sr_id}/attachments/{idx}": [
   "<portal>"
+ ],
+ "GET /api/powerful/meta": [
+  "reports.outstanding.view",
+  "reports.project_statement.view"
+ ],
+ "GET /api/powerful/views": [
+  "reports.outstanding.view",
+  "reports.project_statement.view"
  ],
  "GET /api/project-loans": [
   "finance.project_loan.view"
@@ -1972,6 +1984,18 @@
  ],
  "POST /api/portal/service-requests/{sr_id}/reply": [
   "<portal>"
+ ],
+ "POST /api/powerful/fin/{code}": [
+  "reports.outstanding.view",
+  "reports.project_statement.view"
+ ],
+ "POST /api/powerful/fin/{code}/drill": [
+  "reports.outstanding.view",
+  "reports.project_statement.view"
+ ],
+ "POST /api/powerful/views": [
+  "reports.outstanding.view",
+  "reports.project_statement.view"
  ],
  "POST /api/project-loans": [
   "finance.project_loan.create"

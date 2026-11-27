@@ -32,7 +32,9 @@ def test_jewels_lazy_stable_concurrent_and_match_gallery_v3(admin_headers):
     db = _db()
     db.jewel_assignments.delete_many({})
     with ThreadPoolExecutor(6) as ex:  # six copies asking at once must converge on one stored jewel each
-        metas = list(ex.map(lambda _: requests.get(f"{API}/powerful/meta", headers=admin_headers, timeout=60).json(), range(6)))
+        metas = list(
+            ex.map(lambda _: requests.get(f"{API}/powerful/meta", headers=admin_headers, timeout=60).json(), range(6))
+        )
     n_ref = db.projects.count_documents({}) + db.blocks.count_documents({})
     assert db.jewel_assignments.count_documents({}) == n_ref
     m = metas[0]
@@ -44,7 +46,9 @@ def test_jewels_lazy_stable_concurrent_and_match_gallery_v3(admin_headers):
     proj_j = {p["id"]: p["jewel"] for p in m["projects"]}
     assert all(t["jewel"] != proj_j[t["project_id"]] for t in m["towers"])
     assert len({t["jewel"] for t in m["towers"]}) == len(m["towers"])
-    db.jewel_assignments.update_one({"kind": "tower"}, {"$set": {"jewel": "Ruby-test"}})  # stored wins: never reassigned
+    db.jewel_assignments.update_one(
+        {"kind": "tower"}, {"$set": {"jewel": "Ruby-test"}}
+    )  # stored wins: never reassigned
     again = requests.get(f"{API}/powerful/meta", headers=admin_headers, timeout=60).json()
     assert "Ruby-test" in {t["jewel"] for t in again["towers"]}
     db.jewel_assignments.delete_many({})
@@ -58,10 +62,19 @@ def test_fin1_ties_to_ledger_and_project_statement(admin_headers):
     assert t["billed"] == sum(x["billed"] for x in r["towers"]) == sum(x["billed"] for x in r["projects"])
     g = {"bill_raised_paise": 0, "received_paise": 0, "balance_signed_paise": 0}
     for p in r["projects"]:
-        ps = requests.get(f"{API}/reports/project-statement", params={"project_id": p["project_id"]}, headers=admin_headers, timeout=60).json()
+        ps = requests.get(
+            f"{API}/reports/project-statement",
+            params={"project_id": p["project_id"]},
+            headers=admin_headers,
+            timeout=60,
+        ).json()
         for k in g:
             g[k] += (ps.get("grand") or ps.get("totals") or {}).get(k, 0)
-    assert (t["billed"], t["received"], t["advance"] - t["due"]) == (g["bill_raised_paise"], g["received_paise"], g["balance_signed_paise"])
+    assert (t["billed"], t["received"], t["advance"] - t["due"]) == (
+        g["bill_raised_paise"],
+        g["received_paise"],
+        g["balance_signed_paise"],
+    )
 
 
 def test_fin1_filters_drill_and_as_of(admin_headers):
@@ -69,9 +82,16 @@ def test_fin1_filters_drill_and_as_of(admin_headers):
     tw = max(full["towers"], key=lambda x: x["due"])
     one = _fin1(admin_headers, {"towers": [tw["tower_id"]]})
     assert one["totals"]["billed"] == tw["billed"] and len(one["towers"]) == 1
-    d = requests.post(f"{API}/powerful/fin/FIN-1/drill", json={"filters": {}, "by": "tower", "id": tw["tower_id"]}, headers=admin_headers, timeout=60).json()
+    d = requests.post(
+        f"{API}/powerful/fin/FIN-1/drill",
+        json={"filters": {}, "by": "tower", "id": tw["tower_id"]},
+        headers=admin_headers,
+        timeout=60,
+    ).json()
     assert d["count"] == tw["n"] and sum(x["due"] for x in d["rows"]) == tw["due"]
-    bad = requests.post(f"{API}/powerful/fin/FIN-1", json={"filters": {"as_of": "2999-01-01"}}, headers=admin_headers, timeout=30)
+    bad = requests.post(
+        f"{API}/powerful/fin/FIN-1", json={"filters": {"as_of": "2999-01-01"}}, headers=admin_headers, timeout=30
+    )
     assert bad.status_code == 422
     assert requests.post(f"{API}/powerful/fin/FIN-9", json={}, headers=admin_headers, timeout=30).status_code == 404
 
@@ -79,9 +99,14 @@ def test_fin1_filters_drill_and_as_of(admin_headers):
 def test_saved_views_are_per_user(admin_headers):
     v = requests.post(f"{API}/powerful/views", json={"report": "FIN-1", "name": "SGH dues", "filters": {"projects": []}, "tab": "table"},
                       headers=admin_headers, timeout=30).json()  # fmt: skip
-    assert any(x["id"] == v["id"] for x in requests.get(f"{API}/powerful/views?report=FIN-1", headers=admin_headers, timeout=30).json())
+    assert any(
+        x["id"] == v["id"]
+        for x in requests.get(f"{API}/powerful/views?report=FIN-1", headers=admin_headers, timeout=30).json()
+    )
     acc = {"Authorization": f"Bearer {session_token('accounts@kkt.in', TEST_PASSWORD)}"}
-    assert not any(x["id"] == v["id"] for x in requests.get(f"{API}/powerful/views?report=FIN-1", headers=acc, timeout=30).json())
+    assert not any(
+        x["id"] == v["id"] for x in requests.get(f"{API}/powerful/views?report=FIN-1", headers=acc, timeout=30).json()
+    )
     assert requests.delete(f"{API}/powerful/views/{v['id']}", headers=acc, timeout=30).status_code == 404
     assert requests.delete(f"{API}/powerful/views/{v['id']}", headers=admin_headers, timeout=30).status_code == 200
 
@@ -102,7 +127,9 @@ def test_without_p5_permission_account_figures_only(admin_headers):
         assert r["ties_ok"] and all(x["a"] is None for x in r["ties"][:2])  # tied server-side, full figures never sent
         full = _fin1(admin_headers)["totals"]
         assert t["received"] < full["received"] and t["billed"] < full["billed"]
-        d = requests.post(f"{API}/powerful/fin/FIN-1/drill", json={"filters": {}, "by": "all"}, headers=h, timeout=60).json()
+        d = requests.post(
+            f"{API}/powerful/fin/FIN-1/drill", json={"filters": {}, "by": "all"}, headers=h, timeout=60
+        ).json()
         assert '"p5"' not in json.dumps(d)
     finally:
         db.roles.update_one({"name": "Accounts"}, {"$addToSet": {"permissions": perm}})
