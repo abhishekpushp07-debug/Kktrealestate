@@ -1,4 +1,4 @@
-# Phase I reports — tie-out status · DB `kkt_eq_tie` · 2026-11-27T22:58:44+05:30
+# Phase I reports — tie-out status · DB `kkt_eq_tie` · 2026-11-28T00:58:16+05:30
 
 ## collections-v2 — DONE
 - **PASS** net Jama (receipt basis, all time) == Σ cleared receipts · report=`3480535000` raw=`3480535000`
@@ -184,8 +184,8 @@
 - **PASS** Σ refund paid == Σ refunds paid on cancelled bookings · report=`0` raw=`0`
 
 ## customer-statement — DONE
-- **PASS** bills − received − waived == Σ last running balance · report=`120000000` raw=`120000000`
-- **PASS** Σ bills == Σ booking Udhar · report=`240000000` raw=`240000000`
+- **PASS** bills − received − waived == Σ last running balance · report=`14750000` raw=`14750000`
+- **PASS** Σ bills == Σ booking Udhar · report=`389500000` raw=`389500000`
 
 ## collections — DONE
 - **PASS** new sheet == collections-v2 (group_by=month): 7 money totals · report=`{'cash_paise': 370000000, 'account_paise': 240000000, 'other` raw=`{'cash_paise': 370000000, 'account_paise': 240000000, 'other`
@@ -311,8 +311,8 @@
 - **PASS** leads == leads master (live) · report=`8` raw=`8`
 
 ## follow-ups — DONE
-- **PASS** overdue == existing Sales & leads follow-ups overdue (all dates) · report=`3` raw=`3`
-- **PASS** R0 overdue / today / upcoming == raw leads (one definition) · report=`{'Overdue': 3, 'Today': 0, 'Upcoming': 4}` raw=`{'Overdue': 3, 'Today': 0, 'Upcoming': 4}`
+- **PASS** overdue == existing Sales & leads follow-ups overdue (all dates) · report=`0` raw=`0`
+- **PASS** R0 overdue / today / upcoming == raw leads (one definition) · report=`{'Overdue': 0, 'Today': 3, 'Upcoming': 4}` raw=`{'Overdue': 0, 'Today': 3, 'Upcoming': 4}`
 - **PASS** R0 Home follow-ups due == overdue + today · report=`3` raw=`3`
 
 ## visit-register — DONE
@@ -328,13 +328,13 @@
 
 ## response-time — DONE
 - **PASS** responded + not yet == leads this FY (Lead funnel) · report=`8` raw=`8`
-- **PASS** average first response (this FY) == existing Sales & leads avg_response_hours · report=`-415.5` raw=`-415.5`
+- **PASS** average first response (this FY) == existing Sales & leads avg_response_hours · report=`-393.5` raw=`-393.5`
 
 ## lead-ageing — DONE
 - **PASS** open leads == leads master open stages · report=`7` raw=`7`
 
 ## team-pipeline — DONE
 - **PASS** Σ open == Lead ageing open leads · report=`7` raw=`7`
-- **PASS** Σ follow-ups overdue == Follow-ups overdue · report=`3` raw=`3`
+- **PASS** Σ follow-ups overdue == Follow-ups overdue · report=`0` raw=`0`
 
 **219/219 PASS**

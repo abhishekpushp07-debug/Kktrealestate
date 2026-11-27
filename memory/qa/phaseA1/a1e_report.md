@@ -1,4 +1,4 @@
-# Phase A1-e report: Home due fix, per-booking FIN rows, Q-128 re-run (commits 437a30e → 22a32e2)
+# Phase A1-e report: one definition of due, per-booking FIN rows, Q-128 re-run (commits 437a30e → 4bf5a16)
 
 ## Golden-rule checklist (read before and after)
 - **Protect what is built:** the harness shows exactly one intended change (below). Nothing else differs.
@@ -14,19 +14,31 @@
   - Result: 297 responses, **2 differences, both in this widget**: `due_vs_received.data.due.amount_paise` 33,428,597,600 → 33,273,587,600, and the same value in rupees.
   - The −₹15,50,100 is exactly the FY bills on cancelled BK-2526-3886. Everything else shows 0 differences.
 - **Harness on the volume copy:** 0 differences. That copy has no cancelled booking with bills in the period, so the change cannot show there.
-- **Audit of every "due" figure** (`tools/lab/due_audit.py`, live preview):
+- **Your rulings, applied (4bf5a16):**
+  1. **Balance due is gross, per share**, in every Powerful report.
+     - `base.money_of` adds up the positive per-share dues (P5 / Account / other charges) as Balance due, and the negative ones as **Advance held**. **Net position** = due − advance.
+     - For an as-of day, the per-share dues come from `shares_as_of` (the ledger as of that day).
+     - FIN-1 shows an Advance held cube (with the net position under it) and a waterfall that still closes: Bills raised − Received − Waived = Net position, + Advance held = Balance due. The line under it reads "Net position (due − advance)".
+     - New FIN-1 tie: **Net position = classic project-statement Balance**.
+     - FIN-3's tie is now Σ bands = Balance due, and its "Advance on another share" cube is now Advance held.
+     - FIN-5 Billed, unpaid is gross, with no offset line.
+  2. **Customers list:**
+     - `total_due = summary.due_paise` only, which already holds other charges.
+     - All live bookings count (Active and Completed). A Completed booking that still owes now shows; one with 0 due stays hidden, as today.
+     - **The same bug, found by grep and fixed:** the customer portal `total_due_paise` (`routers/portal.py`) and the booking statement PDF "Total due" (3 places in `services/pdf_builders.py`).
+     - Not a bug: `PostPayment.jsx` adds account_due + other_charges_due. Those are separate buckets.
+- **Harness, before → after this commit, on a copy of preview data** (`/api/customers?page_size=100` added to the screens): 157 differences, all explained:
+  - `/api/customers` lists: `total_due` and `total_due_paise` on **45 customers**, which are the 50 bookings. Each new value = Σ that customer's live outstanding. (90 differences on page_size=100; 28 on page 1 and 20 on page 2 repeat the same rows.)
+  - `booking[0]/statement.pdf`: "Total due" ₹35,18,574 → ₹35,04,612 (other charges of ₹13,962 no longer counted twice). Because of that, the words line and later text lines move by one row (19 differences).
+  - **0 differences anywhere else**, including Home, Outstanding and Payment dues.
+- **Due audit now (`tools/lab/due_audit.py`, live preview): every group agrees.**
 
-| Figure | Surfaces | Value | Result |
-|---|---|---|---|
-| FY bills due | Home Due vs received; Dues register (basis due) | ₹33,27,35,876 both | **agree** (fixed) |
-| Overdue | Payment dues (demands/kpis); Outstanding report; FIN-3 Overdue | ₹2,52,11,252 all | **agree** |
-| Balance due | FIN-1 Balance due; FIN-3 Total due; FIN-5 Billed, unpaid | ₹1,36,59,47,920 all | **agree** |
-| Balance due | Home ageing total; Outstanding report | ₹1,36,70,77,140 | differs by ₹1,12,922 |
-| Balance due | Customers list (Σ total due) | ₹1,38,20,11,210 | differs |
-
-The two remaining differences are **not the cancelled-booking bug**, so I left them alone as you asked:
-1. **Home ageing and the Outstanding report count gross dues per share.** FIN-1, FIN-3 and FIN-5 net off an advance sitting on the booking's other share. The ₹1,12,922 comes from 3 bookings that have an advance on one share and a due on the other: BK-2526-3862, 3868 and 3874. This is two definitions, both labelled "due". It needs your call.
-2. **The Customers list double-counts other charges.** `total_due_paise = summary.due_paise + summary.other_charges_due_paise`, but `due_paise` already includes other charges. For example, BK-2526-3856 shows ₹4,90,000 + ₹4,90,000. The list also skips Completed bookings. 50 bookings are affected. This is a real Classic bug of a different kind, and it needs your approval to fix.
+| Figure | Surfaces | Value |
+|---|---|---|
+| Balance due | Home ageing = Outstanding report = FIN-1 = FIN-3 = FIN-5 Billed = Customers (Σ total due) | ₹1,36,70,77,140 |
+| Net position | FIN-1 = FIN-3 = Σ project-statement Balance | ₹1,35,47,43,220 |
+| Overdue | Payment dues (kpis) = Outstanding report = FIN-3 | ₹2,52,11,252 |
+| FY bills due | Home Due vs received = Dues register | ₹33,27,35,876 |
 
 ## Decision 1: A1-e, incremental FIN read model
 - **Per-booking rows:** `base.per_booking(kind, rows, key, compute)` keeps each booking's contribution.
@@ -82,5 +94,19 @@ What a rebuild still costs: reading all booking markers and summaries (one `book
 - At 25 users the baseline is already saturated: about 83 % CPU, and 41–73 errors (503 / RemoteProtocolError) **without** FIN.
 - Q-128 needs a lab that can measure it: longer steps (≥ 5 min, n ≥ 150 per screen) and several pairs with pooled samples. That is a tooling change for your approval. FIN itself now costs about 60–80 ms of CPU per rebuild.
 
-## Gates (22a32e2)
-See the end of this file once they finish.
+## Gates (4bf5a16)
+- Harness on the volume copy: 304 responses, 0 differences. The harness on the preview copy shows only the changes explained above.
+- Tie-out: 0 failed. oldmodel: 8/8. Q-96: IDENTICAL. CI build: CLEAN. Served == fresh. Due audit: all 4 groups agree.
+- Standalone suite: 1356 passed, 1 failed (baseline `test_phase3f_engine::test_f5_project_statement_needs_project`).
+- Replica-set suite: 1357 passed, 1 failed (the same baseline). It was re-run on its own because the pod restarted at about 20:12 during the gate run.
+- `test_phase5s_s4_stale_money` passed in both parallel suites at 4536e2f and at 4bf5a16. `test_fuzz_walker` passed once disk was freed: my profiling copies had pushed `/app` below its 1.5 GB guard, and they are now removed.
+
+## Ready for the tester: seed facts (re-printed by `python3 tools/lab/seed_a1_tester.py`, idempotent)
+- Logins: admin@kkt.in and accounts.ao@kkt.in (Account only). The password is in `memory/test_credentials.md`.
+- FIN-2, 2026-02-01 → today:
+  - In hand: KKT/2627/51364 (Deepak Thakur C-801, ₹40,000).
+  - Bounced: KKT/2526/29585 (Meera Thakur B-803, ₹1,03,900) and KKT/2526/29587 (Sanjay Jha A-501, ₹2,93,900).
+- FIN-3 90+ debtors: 11 bookings, ₹1.37 Cr, including Vikash Jha B-601, Ritu Malhotra A-802 and Nisha Thakur A-702.
+- FIN-1 Refunds owed: BK-2526-3886 (Madhu Thakur · B-304, cancelled 2026-11-27), ₹28,01,341.
+- FIN-2 Home-loan money: October 2026, ₹19,20,716.
+- The `X-Fin-Rows` response header shows how many booking rows a build recomputed.
