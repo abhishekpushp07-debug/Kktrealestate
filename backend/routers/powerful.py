@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from db import db
 from deps import report_scope_filter, require_any
 from reports_powerful import base as B
-from reports_powerful import cus1, cus2, cus3, export, export_pool, fin1, fin2, fin3, fin4, fin5
+from reports_powerful import cus1, cus2, cus3, cus4, cus5, export, export_pool, fin1, fin2, fin3, fin4, fin5
 from services import jewels, ttlcache
 from utils import ApiError, client_ip, now_iso, write_audit
 
@@ -47,10 +47,15 @@ CUS_REPORTS: list[dict] = [  # A2: filled pocket by pocket; a section appears on
      "ready": True},
     {"code": "CUS-3", "name": "Today's Collection Call List", "question": "Whom do we call today, and about what?",
      "ready": True},
+    {"code": "CUS-4", "name": "KYC & Documents Readiness", "question": "Whose papers are complete, and what is missing?",
+     "ready": True},
+    {"code": "CUS-5", "name": "Cancellations, Transfers, Refunds & Waivers",
+     "question": "What did we lose, move or give away, and what do we still owe back?", "ready": True},
 ]  # fmt: skip
 SECTIONS = [("fin", "Financials", REPORTS), ("cus", "Customers", CUS_REPORTS)]
 BUILDERS = {"FIN-1": fin1.build, "FIN-2": fin2.build, "FIN-3": fin3.build, "FIN-4": fin4.build, "FIN-5": fin5.build,
-            "CUS-1": cus1.build, "CUS-2": cus2.build, "CUS-3": cus3.build}  # fmt: skip
+            "CUS-1": cus1.build, "CUS-2": cus2.build, "CUS-3": cus3.build, "CUS-4": cus4.build,
+            "CUS-5": cus5.build}  # fmt: skip
 
 
 def _perms(code: str) -> tuple:
