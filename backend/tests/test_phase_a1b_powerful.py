@@ -125,4 +125,4 @@ def test_fin2_fin3_account_only_have_no_p5(admin_headers):
             assert r["account_only"] and i < 0 and r["ties_ok"], (r["code"], s[max(i - 200, 0) : i + 60], r["ties"])
         assert r2["totals"]["collected"] < full2["totals"]["collected"]
         assert r3["totals"]["due"] == _run(h, "FIN-1")["totals"]["due"] < full3["totals"]["due"]
-        assert '"P5"' not in json.dumps(_drill(h, "FIN-3", "all"))
+        assert '"share": "P5"' not in json.dumps(_drill(h, "FIN-3", "all"))

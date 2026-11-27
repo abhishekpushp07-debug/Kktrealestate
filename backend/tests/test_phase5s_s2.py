@@ -54,7 +54,7 @@ def test_compact_booking_rows_are_a_subset_and_small(admin_headers):
         r = requests.get(f"{API}/bookings?page_size=50&status=Active&view=compact", headers=h, timeout=120)
         small = r.json()
         again = _get(h, "/bookings?page_size=50&status=Active")
-        if (again["total"], again["status_counts"]) == (full["total"], full["status_counts"]):
+        if again == full:  # nothing changed around the compact read
             break
     per50 = len(json.dumps(small["items"]).encode()) * 50 / max(1, len(small["items"]))
     assert per50 <= 60_000, per50  # REQ-668: ≤ 60 KB per 50 rows (measured before the comparison below rebuilds rows)
