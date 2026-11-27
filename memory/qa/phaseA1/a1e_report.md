@@ -35,8 +35,8 @@
 
 | Figure | Surfaces | Value |
 |---|---|---|
-| Balance due | Home ageing = Outstanding report = FIN-1 = FIN-3 = FIN-5 Billed = Customers (Σ total due) | ₹1,36,70,77,140 |
-| Net position | FIN-1 = FIN-3 = Σ project-statement Balance | ₹1,35,47,43,220 |
+| Balance due | Home ageing = Outstanding report = FIN-1 = FIN-3 = FIN-5 Billed = Customers (Σ total due) | ₹13,67,07,714 (13,670,771,400 paise; ₹13,67,06,714 at the iteration-48 re-run) |
+| Net position | FIN-1 = FIN-3 = Σ project-statement Balance | ₹13,54,74,322 (13,547,432,200 paise; ₹13,54,73,322 at the re-run) |
 | Overdue | Payment dues (kpis) = Outstanding report = FIN-3 | ₹2,52,11,252 |
 | FY bills due | Home Due vs received = Dues register | ₹33,27,35,876 |
 
@@ -110,3 +110,17 @@ What a rebuild still costs: reading all booking markers and summaries (one `book
 - FIN-1 Refunds owed: BK-2526-3886 (Madhu Thakur · B-304, cancelled 2026-11-27), ₹28,01,341.
 - FIN-2 Home-loan money: October 2026, ₹19,20,716.
 - The `X-Fin-Rows` response header shows how many booking rows a build recomputed.
+
+## Iteration 48 correction (figures)
+- **Two figures were 10× too large.** I hand-converted the tool's raw paise to rupees and shifted the grouping by one digit:
+  - Balance due: ₹1,36,70,77,140 → **₹13,67,07,714**.
+  - Net position: ₹1,35,47,43,220 → **₹13,54,74,322**.
+  - The superseded draft's ₹1,36,59,47,920 (FIN-1, old net definition) and ₹1,38,20,11,210 (Customers, before the fix) had the same error. They were ₹13,65,94,792 and ₹13,82,01,121.
+- **Re-checked and correct:**
+  - ₹1,12,922 gross/net gap (11,292,200 paise).
+  - ₹15,50,100 Home widget change (155,010,000 paise).
+  - ₹13,962 statement change (taken from PDF rupee text).
+  - ₹33,27,35,876 FY bills (33,273,587,600 paise).
+  - ₹2,52,11,252 overdue (2,521,125,200 paise).
+  - From A1-c/d: ₹28,01,341 refund, ₹19,20,716 home loan, ₹1.37 Cr 90+ dues.
+- `tools/lab/due_audit.py` now prints ₹ with Indian grouping next to the raw paise. `tests/test_a1_due_audit_format.py` covers the formatting.

@@ -111,9 +111,15 @@ def _sym(s):
     return s.replace("&", "&amp;") if "<font" not in s else s
 
 
-def pdf(code: str, out: dict) -> bytes:
+def pdf(code: str, out: dict, filters: str = "") -> bytes:
+    """Two passes: the first counts the pages, so every footer can say "Page x of y" (iteration 48)."""
     register_fonts()
-    buf = io.BytesIO()
+    pages = _pdf(code, out, filters, None)[1]
+    return _pdf(code, out, filters, pages)[0]
+
+
+def _pdf(code: str, out: dict, filters: str, total: int | None) -> tuple[bytes, int]:
+    buf, seen = io.BytesIO(), [0]
     head = f"{code} · {out['name']}"
 
     def page(c, doc):
@@ -125,15 +131,17 @@ def pdf(code: str, out: dict) -> bytes:
         c.drawString(36, h - 40, head)
         c.setFont(SANS, 8)
         c.drawString(36, h - 54, f"{out['question']}  ·  {_scope(out)}")
+        c.drawString(36, h - 66, filters)
         foot = f"KKT Powerful Reports · {code} · " + ("Ties to ledger " if out.get("ties_ok") else "Tie-out failed ")
         c.drawString(36, 24, foot)
         c.setFont(SYM, 8)
         c.drawString(36 + c.stringWidth(foot, SANS, 8), 24, "✓" if out.get("ties_ok") else "✗")
         c.setFont(SANS, 8)
-        c.drawRightString(w - 36, 24, f"Page {doc.page}")
+        seen[0] = doc.page
+        c.drawRightString(w - 36, 24, f"Page {doc.page} of {total or '…'}")
         c.restoreState()
 
-    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=36, rightMargin=36, topMargin=70, bottomMargin=44,
+    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=36, rightMargin=36, topMargin=82, bottomMargin=44,
                             title=head, author="KKT ERP")  # fmt: skip
     h2 = ParagraphStyle("h2", fontName=SANS_B, fontSize=10.5, spaceBefore=10, spaceAfter=5)
     body = ParagraphStyle("b", fontName=SANS, fontSize=8.2, leading=11)
@@ -157,7 +165,7 @@ def pdf(code: str, out: dict) -> bytes:
     story.append(Paragraph("Definitions", h2))
     story += [Paragraph(f"<b>{d['term']}</b> — {d['text']}", body) for d in out.get("definitions") or []]
     doc.build(story, onFirstPage=page, onLaterPages=page)
-    return buf.getvalue()
+    return buf.getvalue(), seen[0]
 
 
 RUPEE = "[>=10000000]₹##\\,##\\,##\\,##0.00;[>=100000]₹##\\,##\\,##0.00;₹##,##0.00"
@@ -177,7 +185,7 @@ def _sheet(ws, head, rows, kinds):
         ws.column_dimensions[ws.cell(1, i + 1).column_letter].width = max(12, min(44, len(h) + 6))
 
 
-def xlsx(code: str, out: dict) -> bytes:
+def xlsx(code: str, out: dict, filters: str = "") -> bytes:
     wb = Workbook()
     ws = wb.active
     ws.title = "Summary"
@@ -185,7 +193,7 @@ def xlsx(code: str, out: dict) -> bytes:
     ws["A1"].font = Font(bold=True, size=14)
     ws.append([out["question"]])
     ws.append([_scope(out)])
-    ws.append([])
+    ws.append([filters])
     _sheet(ws, ["Figure", "Value"], [[lbl, v] for lbl, v, _ in _cubes(code, out)], [T, T])
     for i, (_, v, cnt) in enumerate(_cubes(code, out)):
         c = ws.cell(6 + i, 2, v if cnt else v / 100)
@@ -216,3 +224,36 @@ def xlsx(code: str, out: dict) -> bytes:
     buf = io.BytesIO()
     wb.save(buf)
     return buf.getvalue()
+
+
+def _day(d: str) -> str:
+    y, m, dd = d.split("-")
+    return f"{int(dd)} {MONTHS[int(m) - 1]} {y}"
+
+
+MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+
+
+def filter_line(f: dict, names: dict, today: str) -> str:
+    """The applied filters in plain words, e.g. "Filters: Shree Ganesh Heights · Tower A, B · BHK 2, 3 · Regular ·
+    1 Apr 2026 – 28 Nov 2026"; "All projects, all towers" when none are set. `names` maps ids to names."""
+    nm = lambda ids: ", ".join(names.get(i, i) for i in ids)
+    bits = [nm(f["projects"]) if f.get("projects") else "All projects"]
+    if f.get("towers"):
+        ts = [names.get(i, i) for i in f["towers"]]
+        bits.append("Tower " + ", ".join(t.removeprefix("Tower ").strip() for t in ts))
+    else:
+        bits.append("all towers")
+    if f.get("flat_types"):
+        bits.append("BHK " + ", ".join(x.upper().replace("BHK", "").strip() or x for x in f["flat_types"]))
+    for k, lbl in (("floor_bands", "Floors"), ("facing", "Facing"), ("customer_type", ""), ("sales", ""),
+                   ("statuses", "Status"), ("modes", "Mode"), ("banks", "Bank"), ("clearing", ""),
+                   ("received_by", "Received by")):  # fmt: skip
+        if f.get(k):
+            bits.append((f"{lbl} " if lbl else "") + nm(f[k]))
+    if f.get("from_date") or f.get("to_date"):
+        bits.append(f"{_day(f.get('from_date') or today)} – {_day(f.get('to_date') or today)}")
+    else:
+        bits.append(f"As of {_day(f.get('as_of') or today)}")
+    first = ", ".join(bits[:2]) if not f.get("projects") and not f.get("towers") else " · ".join(bits[:2])
+    return "Filters: " + " · ".join([first, *bits[2:]])

@@ -584,6 +584,7 @@ async def lifespan(app: FastAPI):
     from services import after_commit
 
     await after_commit.drain(10)  # REQ-111: let queued snapshots / auto documents finish before closing the DB client
+    __import__("reports_powerful.export_pool", fromlist=["x"]).shutdown(5)  # iteration 48: never hang a stop/reload
     for t in list(_BG_TASKS):
         t.cancel()
     client.close()

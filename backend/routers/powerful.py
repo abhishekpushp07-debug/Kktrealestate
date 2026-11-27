@@ -1,13 +1,10 @@
 """Phase A1: Powerful reports · Financials API. Read-only: every figure comes from reports_powerful (ledger summary +
 services.definitions). Saved views are the only write (the viewer's own filter sets)."""
 
-import asyncio
 import hashlib
 import json
-import multiprocessing
 import re
 import uuid
-from concurrent.futures import ProcessPoolExecutor
 
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, Field
@@ -15,7 +12,7 @@ from pydantic import BaseModel, Field
 from db import db
 from deps import report_scope_filter, require_any
 from reports_powerful import base as B
-from reports_powerful import export, fin1, fin2, fin3, fin4, fin5
+from reports_powerful import export, export_pool, fin1, fin2, fin3, fin4, fin5
 from services import jewels, ttlcache
 from utils import ApiError, client_ip, now_iso, write_audit
 
@@ -206,7 +203,11 @@ async def export_file(code: str, fmt: str, body: RunBody, request: Request, user
     out = _public(await _run(code, user, body.filters))
     fd, today = body.filters.model_dump(), fin1.clock.today().isoformat()
     build = export.pdf if fmt == "pdf" else export.xlsx
-    data = await ttlcache.cached(_key(code, user, fd, today, f":{fmt}"), CACHE_S, _async(build, code, out), local=True)
+    per = {"from_date": out["from_date"], "to_date": out["to_date"]} if out.get("from_date") else {}
+    line = await _filter_line(user, fd | per, today)  # the period the report actually used (FIN-4 defaults to the FY)
+    data = await ttlcache.cached(
+        _key(code, user, fd, today, f":{fmt}"), CACHE_S, _async(build, code, out, line), local=True
+    )
     await write_audit(
         user, "report.powerful.export", "powerful_report", code, after={"format": fmt}, ip=client_ip(request)
     )
@@ -218,20 +219,20 @@ async def export_file(code: str, fmt: str, body: RunBody, request: Request, user
     )
 
 
-_POOL = None
-
-
 def _async(fn, *a):
-    """A1-e: PDF / Excel are pure-Python CPU (reportlab, openpyxl); a thread would hold the GIL and stall every other
-    request on this worker, so they are built in one separate process."""
-
     async def run_():
-        global _POOL
-        if _POOL is None:
-            _POOL = ProcessPoolExecutor(max_workers=1, mp_context=multiprocessing.get_context("spawn"))
-        return await asyncio.get_running_loop().run_in_executor(_POOL, fn, *a)
+        return await export_pool.run(fn, *a)
 
     return run_
+
+
+async def _filter_line(user: dict, fd: dict, today: str) -> str:
+    lk = await B.lookups(user["company_id"])
+    names = {k: v["name"] for k, v in (lk["projects"] | lk["blocks"]).items()} | lk["users"]
+    if fd.get("banks"):
+        names |= {b["id"]: b.get("bank_name") or b.get("name") or b["id"]
+                  async for b in db.bank_accounts.find({"id": {"$in": fd["banks"]}}, {"_id": 0})}  # fmt: skip
+    return export.filter_line(fd, names, today)
 
 
 @router.post("/fin/{code}/drill")

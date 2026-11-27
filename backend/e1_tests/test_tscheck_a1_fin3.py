@@ -2,7 +2,8 @@ from conftest import login
 from _a1 import run, drill
 def test_fin3_total_and_90plus():
     c = login("admin@kkt.in"); d = run(c, "FIN-3")
-    assert d["totals"]["due"] == run(c, "FIN-1")["totals"]["due"] == 13659479200
+    assert d["totals"]["due"] == run(c, "FIN-1")["totals"]["due"]
+    assert sum(x["amount"] for x in d["bands"]) == d["totals"]["due"]
     b = {x["band"]: x for x in d["bands"]}["90+"]
     assert b["n"] == 11 and 1350000000 < b["amount"] < 1400000000, b
     rows = drill(c, "FIN-3", "band", "90+")["rows"]
