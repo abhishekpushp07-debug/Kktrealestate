@@ -40,7 +40,8 @@ def test_jewels_lazy_stable_concurrent_and_match_gallery_v3(admin_headers):
     m = metas[0]
     assert all(x["projects"] == m["projects"] and x["towers"] == m["towers"] for x in metas)
     code = {p["id"]: p["code"] for p in m["projects"]}
-    assert {p["code"]: p["jewel"] for p in m["projects"]} == V3
+    got_p = {p["code"]: p["jewel"] for p in m["projects"]}
+    assert {k: got_p.get(k) for k in V3} == V3  # parallel tests may add projects; the gallery ones keep v3
     got = {(code[t["project_id"]], t["name"]): t["jewel"] for t in m["towers"]}
     assert all(got[k] == v for k, v in V3_TOWERS.items() if k in got)
     proj_j = {p["id"]: p["jewel"] for p in m["projects"]}
