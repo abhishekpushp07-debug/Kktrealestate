@@ -550,6 +550,74 @@ def enq1():
     }
 
 
+# Royal jewel palette: name, crest gradient (g1, g2), ring, running-border triad, card tint, text-safe accent
+JEWELS = [
+    ("Emerald", "#0b5d40", "#127a55", "#8fe3bb", ["#2fa865", "#d9b45a", "#0b5d40"], "#eef7f2", "#0b6b47"),
+    ("Sapphire", "#143b8c", "#2350b8", "#a9c6ff", ["#2f6fe4", "#c9d2de", "#143b8c"], "#eef2fb", "#1d4fb8"),
+    ("Amethyst", "#4b2a8a", "#6340ab", "#d3bfff", ["#8a63d2", "#e2c7ff", "#4b2a8a"], "#f4effb", "#5b37a3"),
+    ("Ruby", "#8e1630", "#ab1f3d", "#ffb8c5", ["#e0475b", "#f3d58c", "#8e1630"], "#fcf0f2", "#9e1a36"),
+    ("Topaz", "#7d4704", "#9a5a08", "#ffd28a", ["#e29a2a", "#f0dcaa", "#7d4704"], "#fbf4e6", "#7d4704"),
+    ("Royal Teal", "#0a5a60", "#0e737a", "#8fe6ea", ["#1fb5c9", "#efe7d6", "#0a5a60"], "#ecf6f6", "#0b6a70"),
+    ("Rose-gold", "#86453a", "#9c5747", "#f6c6b6", ["#e2a790", "#f3d58c", "#86453a"], "#fbf2ee", "#86453a"),
+    ("Indigo", "#2a2d78", "#3a40a0", "#bcc0ff", ["#5b62d6", "#c9cbf2", "#2a2d78"], "#f0f0fa", "#343a96"),
+    ("Copper", "#743810", "#8f4818", "#f3bb8e", ["#c8733a", "#f0d2b0", "#743810"], "#faf1e9", "#743810"),
+    ("Jade", "#2f5e1c", "#3f7427", "#c6eaa9", ["#6fae45", "#dcefc9", "#2f5e1c"], "#f1f7ec", "#2f6a1f"),
+    ("Burgundy", "#561229", "#701a38", "#f0aac2", ["#a83a5e", "#e8c3cf", "#561229"], "#f9eff3", "#6e1a3a"),
+    ("Champagne-gold", "#634b12", "#7d5f1a", "#f3d58c", ["#d9b45a", "#fff1c9", "#634b12"], "#fbf7e8", "#634b12"),
+]
+PROJECT_PICK = ["Champagne-gold", "Sapphire", "Burgundy", "Jade"]
+TOWER_ORDER = ["Emerald", "Amethyst", "Topaz", "Royal Teal", "Ruby", "Indigo", "Copper", "Rose-gold", "Sapphire", "Jade", "Champagne-gold", "Burgundy"]
+MEANING = {"received": "#146c47", "due": "#c0392b", "notbilled": "#8a93a3"}
+
+
+def _lum(h):
+    c = [int(h[i : i + 2], 16) / 255 for i in (1, 3, 5)]
+    c = [x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4 for x in c]
+    return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
+
+
+def contrast(a, b):
+    la, lb = sorted((_lum(a), _lum(b)), reverse=True)
+    return round((la + 0.05) / (lb + 0.05), 2)
+
+
+def theme_map():
+    """Fixed, documented mapping: projects by code order -> PROJECT_PICK; towers by (project code, tower order)
+    -> next unused TOWER_ORDER theme that differs from its project's theme."""
+    codes = sorted(projects.values(), key=lambda p: p["code"])
+    pmap = {p["code"]: PROJECT_PICK[i % len(PROJECT_PICK)] for i, p in enumerate(codes)}
+    blks = sorted(blocks.values(), key=lambda b: (projects[b["project_id"]]["code"], b.get("position") or 0, b["name"]))
+    for off in range(len(TOWER_ORDER)):
+        order, used, tmap = TOWER_ORDER[off:] + TOWER_ORDER[:off], set(), {}
+        for b in blks:
+            code = projects[b["project_id"]]["code"]
+            pick = next((t for t in order if t not in used and t != pmap[code]), None)
+            if pick is None:
+                break
+            used.add(pick)
+            tmap[f"{code} · {b['name']}"] = pick
+        else:
+            return pmap, tmap
+    raise SystemExit("no theme assignment")
+
+
+def jewel_data():
+    pmap, tmap = theme_map()
+    js = []
+    for n, g1, g2, ring, triad, tint, acc in JEWELS:
+        js.append(
+            {
+                "name": n, "g1": g1, "g2": g2, "ring": ring, "triad": triad, "tint": tint, "acc": acc,
+                "cr": {
+                    "white_on_g1": contrast("#ffffff", g1), "white_on_g2": contrast("#ffffff", g2),
+                    "accent_on_tint": contrast(acc, tint), "due_on_tint": contrast(MEANING["due"], tint),
+                    "received_on_tint": contrast(MEANING["received"], tint), "due_on_white": contrast(MEANING["due"], "#ffffff"),
+                },
+            }
+        )
+    return {"jewels": js, "projects": pmap, "towers": tmap, "meaning": MEANING}
+
+
 def api_tie(f1):
     with open("/app/frontend/.env") as fh:
         base = fh.read().split("REACT_APP_BACKEND_URL=")[1].split()[0].rstrip("/") + "/api"
@@ -595,6 +663,7 @@ def main():
         "PRJ2": prj2(f1),
         "ENQ1": enq1(),
         "projects": {p["code"]: p["name"] for p in projects.values()},
+        "THEMES": jewel_data(),
     }
     data["FIN3"]["fin1_due"] = f1["totals"]["due"]
     g, per, base, data["CS"] = api_tie(f1)

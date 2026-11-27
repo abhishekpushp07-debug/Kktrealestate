@@ -6,12 +6,18 @@ import sys
 from playwright.sync_api import sync_playwright
 
 BASE = sys.argv[1].rstrip("/")
-OUT = sys.argv[2] if len(sys.argv) > 2 else "/root/kkt_qa_archive/phase-a/shots_v2"
+OUT = sys.argv[2] if len(sys.argv) > 2 else "/root/kkt_qa_archive/phase-a/shots_v3"
 PAGE = sys.argv[3] if len(sys.argv) > 3 else "index.html"
 SHOTS = (
     [("start", "before-after", "after")]
-    + [(f"FIN-1/{t}", "mock-FIN-1", None) for t in ("overview", "bytower", "p5acc", "table", "insights")]
+    + [(f"FIN-1/{t}", "mock-FIN-1", None) for t in ("bytower",)]
     + [
+        ("FIN-1/table", "mock-FIN-1", None),
+        ("INV-1/board", "mock-INV-1", None),
+        ("PRJ-2/overview", "mock-PRJ-2", None),
+        ("CUS-1/directory", "mock-CUS-1", None),
+        ("ENQ-1/project", "mock-ENQ-1", None),
+        ("FIN-5/project", "mock-FIN-5", None),
         ("FIN-2/daybook", "mock-FIN-2", None),
         ("FIN-3/bands", "mock-FIN-3", None),
         ("FIN-4/rates", "mock-FIN-4", None),
@@ -42,6 +48,9 @@ with sync_playwright() as p:
             w = pg.evaluate("document.documentElement.scrollWidth")
             if w > vp["width"] + 1:
                 errors.append(f"{name} {h}: page wider than viewport ({w}px)")
+        pg.evaluate("location.hash = 'start'")
+        pg.wait_for_timeout(300)
+        pg.locator('[data-testid="colour-key"]').screenshot(path=f"{OUT}/colour_key_{name}.jpg", type="jpeg", quality=80)
         if name == "m390":
             pg.evaluate("location.hash = 'start'")
             pg.locator('[data-testid="seg-ba-before"]').click()

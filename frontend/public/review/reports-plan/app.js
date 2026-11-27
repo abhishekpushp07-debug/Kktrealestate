@@ -12,6 +12,15 @@ const S = {
 const MODE = { CASH: ["P5 / Cash", "#17694a"], NEFT_RTGS: ["NEFT / RTGS", "#2f6fe4"], UPI: ["UPI", "#1fb5c9"], CHEQUE: ["Cheque", "#d9b45a"], DD: ["DD", "#8a63d2"], LOAN_DISBURSEMENT: ["Home loan", "#e0475b"] };
 const ST = { Available: "#2fa865", Hold: "#e29a2a", Booked: "#2f6fe4", Sold: "#173a8a", Blocked: "#7a8396", Landowner: "#8a63d2" };
 const T = (n) => Number(n || 0).toLocaleString("en-IN");
+/* jewel themes: fixed, documented mapping from the snapshot (projects by code order, towers by project + tower order) */
+const TH = D.THEMES, JW = Object.fromEntries(TH.jewels.map((j) => [j.name, j])), M = TH.meaning;
+const PCODE = Object.fromEntries(Object.entries(D.projects).map(([c, n]) => [n, c]));
+const jT = (key) => JW[TH.towers[key]] || null;
+const jP = (p) => JW[TH.projects[p] || TH.projects[PCODE[p]]] || null;
+const jv = (j) => (j ? `--g1:${j.g1};--g2:${j.g2};--ring:${j.ring};--t1:${j.triad[0]};--t2:${j.triad[1]};--t3:${j.triad[2]};--tint:${j.tint};--c1:${j.acc};--c2:${j.ring};--c2s:${j.tint};--c2a:${j.ring}66` : "");
+const jdot = (j) => (j ? `<i class="jdot" style="background:linear-gradient(135deg,${j.g1},${j.g2})" title="${j.name}"></i>` : "");
+const tdot = (key) => jdot(jT(key)) + esc(key);
+const GLY = (l) => (/^(Received|Recd)/i.test(l) ? "✓ " : /^Due/i.test(l) ? "⚑ " : /^Not billed/i.test(l) ? "○ " : "");
 const vars = (s) => `--c1:${s.c1};--c2:${s.c2};--c2a:${s.c2a};--c2s:${s.c2s};--t1:${s.t[0]};--t2:${s.t[1]};--t3:${s.t[2]};--sc:${s.c1}`;
 const tid = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const short = (t) => t.replace(/^[^·]+· /, "");
@@ -29,11 +38,11 @@ function ring(p, col = "#fff") {
 }
 function card(o, i = 0) {
   const tot = o.bar ? o.bar.reduce((a, b) => a + Math.max(b[0], 0), 0) || 1 : 1;
-  return `<article class="scard" style="--i:${i}" data-testid="card-${tid(o.title)}">
-    <header class="crest"><div><div class="ct">${esc(o.title)}</div><div class="cs">${o.sub || ""}</div></div>${o.ring != null ? ring(o.ring, "var(--c2)") : ""}</header>
-    <div class="body"><div class="tiles">${o.tiles.map(([l, v, c]) => `<div class="tile3"><div class="l">${esc(l)}</div><div class="v num ${c || ""}">${v}</div></div>`).join("")}</div>
-    ${o.bar ? `<div class="sbar">${o.bar.map(([v, c, l]) => `<i style="width:${(Math.max(v, 0) * 100) / tot}%;background:${c}" title="${esc(l)}"></i>`).join("")}</div><div class="sbar-l">${o.bar.map(([v, c, l]) => `<span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${c};margin-right:4px"></i>${esc(l)} ${pct(v, tot, 0)}</span>`).join("")}</div>` : ""}
-    ${o.chips ? `<div class="chips3">${o.chips.map(([l, v]) => `<span><em>${esc(l)}</em>${v}</span>`).join("")}</div>` : ""}
+  return `<article class="scard" style="--i:${i};${jv(o.j)}" data-testid="card-${tid(o.title)}">
+    <header class="crest"><div>${o.j ? `<div class="jtag">◆ ${o.j.name}</div>` : ""}<div class="ct">${esc(o.title)}</div><div class="cs">${o.sub || ""}</div></div>${o.ring != null ? ring(o.ring, "var(--ring, var(--c2))") : ""}</header>
+    <div class="body"><div class="tiles">${o.tiles.map(([l, v, c]) => `<div class="tile3"><div class="l">${c === "pos" ? "✓ " : c === "neg" ? "⚑ " : ""}${esc(l)}</div><div class="v num ${c || ""}">${v}</div></div>`).join("")}</div>
+    ${o.bar ? `<div class="sbar">${o.bar.map(([v, c, l]) => `<i style="width:${(Math.max(v, 0) * 100) / tot}%;background:${c}" title="${esc(l)}"></i>`).join("")}</div><div class="sbar-l">${o.bar.map(([v, c, l]) => `<span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${c};margin-right:4px"></i>${GLY(l)}${esc(l)} ${pct(v, tot, 0)}</span>`).join("")}</div>` : ""}
+    ${o.chips ? `<div class="chips3">${o.chips.map(([l, v, st]) => `<span class="ch-${tid(l)}" ${st ? `style="${st}"` : ""}><em>${esc(l)}</em>${v}</span>`).join("")}</div>` : ""}
     ${o.more ? `<details class="more"><summary data-testid="card-more-${tid(o.title)}">More · ${o.more.length} measures</summary><div class="mgrid">${o.more.map(([l, v]) => `<div><small>${esc(l)}</small><b>${v}</b></div>`).join("")}</div></details>` : ""}</div></article>`;
 }
 function totband(title, items) {
@@ -55,7 +64,9 @@ function rtable(cols, rows, tot, o = {}) {
 }
 const money = (k, l, x = {}) => ({ k, l, r: true, f: (v) => (v === undefined || v === "" ? "" : exact(v)), pf: (v) => (v === undefined || v === "" ? "" : inr(v, 2)), ...x });
 const seg = (name, opts, on) => `<div class="seg" role="tablist" data-seg="${name}">${opts.map(([k, l]) => `<button data-k="${k}" data-on="${k === on}" data-testid="seg-${name}-${k}">${esc(l)}</button>`).join("")}</div>`;
-const carouselByProject = (groups) => groups.map(([p, cs]) => `<div class="proj-h">${esc(p)} <small>${cs.length} card${cs.length > 1 ? "s" : ""}${cs.length > 1 ? '<span class="swipe"> · swipe</span>' : ""}</small></div><div class="carousel">${cs.join("")}</div>`).join("");
+const pband = (p, n) => { const j = jP(p); return `<div class="pband" style="${jv(j)}" data-testid="project-band-${tid(p)}"><div><div class="jtag">◆ ${j ? j.name : ""} · project</div><b>${esc(p)}</b></div><small>${n} tower${n > 1 ? "s" : ""}${n > 1 ? '<span class="swipe"> · swipe</span>' : ""}</small></div>`; };
+const ptot = (p, items) => { const j = jP(p); return `<div class="ptot" style="${jv(j)}" data-testid="project-total-${tid(p)}"><div class="tt">All towers · ${esc(p)}</div>${items.map(([l, v]) => `<div><small>${GLY(l)}${esc(l)}</small><b class="num">${v}</b></div>`).join("")}</div>`; };
+const carouselByProject = (groups) => groups.map(([p, cs, tot]) => `<div class="pgroup">${pband(p, cs.length)}<div class="carousel">${cs.join("")}</div>${tot ? ptot(p, tot) : ""}</div>`).join("");
 const groupBy = (arr, f) => { const m = new Map(); arr.forEach((x) => { const k = f(x); m.set(k, [...(m.get(k) || []), x]); }); return [...m.entries()]; };
 
 /* ---------- filters ---------- */
@@ -95,27 +106,27 @@ function shell(m) {
 /* ---------- FIN-1 ---------- */
 const F1 = D.FIN1, F1T = F1.totals;
 function towerCard(t, i) {
-  return card({ title: short(t.tower), sub: `${esc(t.project)} · ${t.n} bookings`, ring: (t.received * 100) / (t.billed || 1),
+  return card({ j: t.pj ? jP(t.tower) : jT(t.tower), title: short(t.tower), sub: `${esc(t.project)} · ${t.n} bookings`, ring: (t.received * 100) / (t.billed || 1),
     tiles: [["Deal", inr(t.deal, 1)], ["Received", inr(t.received, 1), "pos"], ["Due", inr(t.due, 1), t.due ? "neg" : ""]],
-    bar: [[t.received, "#2fa865", "Received"], [t.due, "#c0392b", "Due"], [t.notbilled, "#c9d2de", "Not billed"]],
+    bar: [[t.received, M.received, "Received"], [t.due, M.due, "Due"], [t.notbilled, M.notbilled, "Not billed"]],
     chips: [["P5", inr(t.p5, 1)], ["Account", inr(t.account, 1)], ["Home loan", inr(t.loan, 1)]],
     more: [["Bills raised", exact(t.billed)], ["Not yet billed", exact(t.notbilled)], ["Advance held", exact(t.advance)], ["Waived", exact(t.waived)], ["Other charges recd", exact(t.other)], ["% collected", pct(t.received, t.billed)], ["Bookings", T(t.n)], ["Avg deal / booking", inr(Math.round(t.deal / t.n), 1)]] }, i);
 }
 function projAgg() {
   return groupBy(F1.towers, (t) => t.project).map(([p, ts]) => {
-    const a = { tower: p, project: `${ts.length} tower${ts.length > 1 ? "s" : ""}` };
+    const a = { tower: p, pj: true, project: `${ts.length} tower${ts.length > 1 ? "s" : ""}` };
     ["deal", "billed", "received", "p5", "account", "other", "waived", "due", "advance", "notbilled", "loan", "n"].forEach((k) => (a[k] = ts.reduce((x, t) => x + t[k], 0)));
     return a;
   });
 }
 const GROUPS = {
-  tower: () => carouselByProject(groupBy(F1.towers, (t) => t.project).map(([p, ts]) => [p, ts.map(towerCard)])),
+  tower: () => carouselByProject(groupBy(F1.towers, (t) => t.project).map(([p, ts]) => [p, ts.map(towerCard), [["Deal", inr(ts.reduce((a, t) => a + t.deal, 0))], ["Received", inr(ts.reduce((a, t) => a + t.received, 0))], ["Due", inr(ts.reduce((a, t) => a + t.due, 0))]]])),
   project: () => `<div class="cards">${projAgg().map((p, i) => towerCard({ ...p, tower: p.tower }, i).replace(/data-testid="card-[^"]+"/, `data-testid="card-project-${tid(p.tower)}"`)).join("")}</div>`,
-  customer: () => `<div class="sub">Top 10 bookings by balance due</div><div class="cards">${F1.rows.map((r, i) => card({ title: r.customer, sub: `${esc(r.flat)} · ${esc(r.tower)}`, ring: (r.received * 100) / (r.billed || 1),
-    tiles: [["Deal", inr(r.deal, 1)], ["Received", inr(r.received, 1), "pos"], ["Due", inr(r.due, 1), "neg"]], bar: [[r.received, "#2fa865", "Received"], [r.due, "#c0392b", "Due"], [r.notbilled, "#c9d2de", "Not billed"]],
+  customer: () => `<div class="sub">Top 10 bookings by balance due · each card wears its tower's jewel</div><div class="cards">${F1.rows.map((r, i) => card({ j: jT(r.tower), title: r.customer, sub: `${esc(r.flat)} · ${esc(r.tower)}`, ring: (r.received * 100) / (r.billed || 1),
+    tiles: [["Deal", inr(r.deal, 1)], ["Received", inr(r.received, 1), "pos"], ["Due", inr(r.due, 1), "neg"]], bar: [[r.received, M.received, "Received"], [r.due, M.due, "Due"], [r.notbilled, M.notbilled, "Not billed"]],
     chips: [["P5", inr(r.p5, 1)], ["Account", inr(r.account, 1)], ["Home loan", inr(r.loan, 1)]], more: [["Booking", esc(r.booking)], ["Bills raised", exact(r.billed)], ["Advance", exact(r.advance)], ["Not yet billed", exact(r.notbilled)]] }, i)).join("")}</div>`,
   month: () => `<div class="sub">Ledger movement per month (all projects)</div><div class="cards">${Object.entries(F1.ledger_month).reverse().map(([m, v], i) => card({ title: mlabel(m), sub: "bills raised vs money in", ring: (v.jama * 100) / (v.udhar || 1),
-    tiles: [["Billed", inr(v.udhar, 1)], ["Received", inr(v.jama, 1), "pos"], ["Net", inr(v.udhar - v.jama, 1), v.udhar > v.jama ? "neg" : "pos"]], bar: [[v.jama, "#2fa865", "Received"], [Math.max(v.udhar - v.jama, 0), "#c0392b", "Still open"]] }, i)).join("")}</div>`,
+    tiles: [["Billed", inr(v.udhar, 1)], ["Received", inr(v.jama, 1), "pos"], ["Net", inr(v.udhar - v.jama, 1), v.udhar > v.jama ? "neg" : "pos"]], bar: [[v.jama, M.received, "Received"], [Math.max(v.udhar - v.jama, 0), "#c0392b", "Still open"]] }, i)).join("")}</div>`,
 };
 function FIN1() {
   const t = F1T, lm = F1.ledger_month, ms = Object.keys(lm), [m1, m2] = ms.slice(-2), big = [...F1.towers].sort((a, b) => b.due - a.due)[0];
@@ -143,7 +154,7 @@ function FIN1() {
       { k: "p5acc", l: "P5 vs Account", html: `<div class="two">${panel("Received, by share", donut([{ label: "P5", value: t.p5, color: "#17694a" }, { label: "Account", value: t.account, color: "#d9b45a" }, { label: "Other charges", value: t.other, color: "#8a63d2" }], inr(t.received), "received"), "", "hero-FIN-1-p5acc")}
         ${panel("Share per tower", hStacked(F1.towers.map((x) => short(x.tower)), [{ label: "P5", color: "#17694a", values: F1.towers.map((x) => x.p5) }, { label: "Account", color: "#d9b45a", values: F1.towers.map((x) => x.account) }, { label: "Other", color: "#8a63d2", values: F1.towers.map((x) => x.other) }], { L: 110 }) + legend([["P5", "#17694a"], ["Account", "#d9b45a"], ["Other charges", "#8a63d2"]]))}</div>` +
         cubes([{ id: "p5", l: "P5 received", v: inr(t.p5), s: pct(t.p5, t.received, 0) }, { id: "account", l: "Account received", v: inr(t.account), s: pct(t.account, t.received, 0) + ` · home loan ${inr(t.loan)}` }, { id: "other", l: "Other charges", v: inr(t.other), s: pct(t.other, t.received, 1) }]) },
-      { k: "table", l: "Table", html: panel("Project → tower", rtable([{ k: "tower", l: "Project · Tower", f: (v) => esc(v) }, money("deal", "Total deal"), money("received", "Received", { cls: () => "pos" }), money("due", "Balance due", { cls: () => "neg" }), { k: "n", l: "Bookings", r: true }, money("billed", "Bills raised"), money("advance", "Advance"), money("notbilled", "Not yet billed"), { k: "pc", l: "% collected", r: true }], trows, ttot, { tools: ["Group: Project → Tower", "Columns ▾", "Sort: Due ↓"] }), "Totals band = the whole company", "table-FIN-1") },
+      { k: "table", l: "Table", html: panel("Project → tower", rtable([{ k: "tower", l: "Project · Tower", f: (v, r) => (r.project === "" ? esc(v) : tdot(v)) }, money("deal", "Total deal"), money("received", "Received", { cls: () => "pos" }), money("due", "Balance due", { cls: () => "neg" }), { k: "n", l: "Bookings", r: true }, money("billed", "Bills raised"), money("advance", "Advance"), money("notbilled", "Not yet billed"), { k: "pc", l: "% collected", r: true }], trows, ttot, { tools: ["Group: Project → Tower", "Columns ▾", "Sort: Due ↓"] }), "Totals band = the whole company", "table-FIN-1") },
       { k: "insights", l: "Insights", html: tells([
         `We have collected <b>${pct(t.received, t.billed)}</b> of everything billed (${inr(t.received)} of ${inr(t.billed)}).`,
         `<b>${esc(big.tower)}</b> holds <b>${pct(big.due, t.due, 0)}</b> of all dues — ${inr(big.due)} across ${big.n} bookings.`,
@@ -194,9 +205,9 @@ function FIN3() {
         panel("Ageing per tower", hStacked(rows.map((r) => short(r.tower)), all.map(([k, c]) => ({ label: k, color: c, values: rows.map((r) => r[k]) })), { L: 100 }) + legend(all.map(([k, c]) => [k === "other" ? "Other bills" : k === "Not yet due" ? k : k + " days", c])), "bars add up to FIN-1 balance due", "hero-FIN-3-overview") +
         tells([`${inr(tot.total)} is due; ${inr(overdue)} is past its due date.`, `${inr(tot["90+"])} is more than 90 days late.`, `${f.customers_overdue} customers are overdue, on average ${f.avg_late} days on their oldest bill.`]) },
       { k: "bands", l: "Ageing bands", html: `<div class="cards">${all.map(([k, c], i) => card({ title: k === "other" ? "Other bills" : k === "Not yet due" ? k : `${k} days`, sub: k === "other" ? "charges & agreement changes" : "by due date", ring: (tot[k] * 100) / tot.total,
-        tiles: rows.slice(0, 3).map((r) => [short(r.tower), inr(r[k], 1), r[k] && k !== "Not yet due" ? "neg" : ""]), bar: rows.map((r, j) => [r[k], ["#17694a", "#2f6fe4", "#d9b45a", "#c0392b"][j % 4], short(r.tower)]), more: rows.slice(3).map((r) => [r.tower, exact(r[k])]).concat([["Band total", exact(tot[k])]]) }, i)).join("")}</div>` + totband("All bands", [["Total due", inr(tot.total)], ["Overdue", inr(overdue)], ["90+", inr(tot["90+"])]]) },
+        tiles: rows.slice(0, 3).map((r) => [short(r.tower), inr(r[k], 1), r[k] && k !== "Not yet due" ? "neg" : ""]), bar: rows.map((r) => [r[k], jT(r.tower).g2, short(r.tower)]), more: rows.slice(3).map((r) => [r.tower, exact(r[k])]).concat([["Band total", exact(tot[k])]]) }, i)).join("")}</div>` + totband("All bands", [["Total due", inr(tot.total)], ["Overdue", inr(overdue)], ["90+", inr(tot["90+"])]]) },
       { k: "debtors", l: "Top debtors", html: panel("Top 10 debtors", hbars(top.map((r) => [`${r.customer} · ${r.flat}`, r.due]), "#c0392b", { L: 190 }), "bill-wise amount due", "hero-FIN-3-debtors") },
-      { k: "customers", l: "Customers", html: panel(`Customers who owe · top 10 of ${f.debtors.length}`, rtable([{ k: "customer", l: "Customer" }, money("due", "Due", { cls: () => "neg" }), money("overdue", "Overdue"), { k: "oldest", l: "Oldest (days)", r: true }, { k: "flat", l: "Flat" }, { k: "tower", l: "Tower" }, { k: "last_paid", l: "Last paid" }, { k: "phone", l: "Phone" }], top, { customer: "Σ top 10", due: top.reduce((a, r) => a + r.due, 0), overdue: top.reduce((a, r) => a + r.overdue, 0) }, { sub: "flat" })) },
+      { k: "customers", l: "Customers", html: panel(`Customers who owe · top 10 of ${f.debtors.length}`, rtable([{ k: "customer", l: "Customer" }, money("due", "Due", { cls: () => "neg" }), money("overdue", "Overdue"), { k: "oldest", l: "Oldest (days)", r: true }, { k: "flat", l: "Flat" }, { k: "tower", l: "Tower", f: (v) => (v ? tdot(v) : "") }, { k: "last_paid", l: "Last paid" }, { k: "phone", l: "Phone" }], top, { customer: "Σ top 10", due: top.reduce((a, r) => a + r.due, 0), overdue: top.reduce((a, r) => a + r.overdue, 0) }, { sub: "flat" })) },
       { k: "trend", l: "Trend", html: panel("Overdue at each month-end", line(tr.map((x) => mlabel(x.m)), [{ label: "Overdue", color: "#c0392b", values: tr.map((x) => x.v) }]), "today's unpaid bills, by when they fell overdue", "hero-FIN-3-trend") + tells([`Overdue grew from ${inr(tr[0].v)} at the end of ${mlabel(tr[0].m)} to ${inr(tr[5].v)} now.`]) },
     ],
     defs: [["Overdue", "due where the bill's due date has passed."], ["Age band", "days since the bill's due date."], ["Other bills", "other charges and agreement-change lines due; no instalment date."], ["Promised", "promise dates start with CUS-3; shown as — until recorded."]],
@@ -231,7 +242,7 @@ function FIN5() {
       { k: "overview", l: "Overview", html: cubes([{ id: "n30", l: "Next 30 days", v: inr(f.next30), s: "bills already due" }, { id: "n90", l: "Next 90 days", v: inr(f.next90) }, { id: "n365", l: "Next 12 months", v: inr(f.next365) }, { id: "exp", l: "Expected from stages", v: inr(f.expected12), s: "= FIN-1 not yet billed" }]) +
         panel("Already due vs expected stage bills", stackedBars(cats, [{ label: "Already due", color: "#c0392b", values: ms.map((m) => m.due) }, { label: "Expected", color: "#17694a", values: ms.map((m) => m.exp) }], { top: true }) + legend([["Already due", "#c0392b"], ["Expected from stages", "#17694a"]]), "", "hero-FIN-5-overview") },
       { k: "month", l: "By month", html: panel("Month by month", rtable([{ k: "m", l: "Month" }, money("tot", "Total"), money("due", "Already due"), money("exp", "Expected"), ...pp.map(([k]) => money(k, D.projects[k] || k))], rows, { m: "12 months", due: f.already, exp: f.expected12, tot: f.next365, ...Object.fromEntries(pp.map(([k, v]) => [k, v.reduce((a, b) => a + b, 0)])) })) },
-      { k: "project", l: "By project", html: `<div class="cards">${pp.map(([k, v], i) => { const s = v.reduce((a, b) => a + b, 0); return card({ title: D.projects[k] || k, sub: "next 12 months", ring: (s * 100) / f.next365, tiles: [["12 months", inr(s, 1)], ["Next 90 d", inr(v.slice(0, 3).reduce((a, b) => a + b, 0), 1)], ["Share", pct(s, f.next365, 0)]] }, i); }).join("")}</div>` + panel("Per project, month by month", line(cats.map((c, i) => (i % 2 ? "" : c)), pp.map(([k, v], i) => ({ label: k, color: ["#17694a", "#d9b45a"][i % 2], values: v }))) + legend(pp.map(([k], i) => [D.projects[k] || k, ["#17694a", "#d9b45a"][i % 2]])), "", "hero-FIN-5-project") },
+      { k: "project", l: "By project", html: `<div class="cards">${pp.map(([k, v], i) => { const s = v.reduce((a, b) => a + b, 0); return card({ j: jP(k), title: D.projects[k] || k, sub: "next 12 months", ring: (s * 100) / f.next365, tiles: [["12 months", inr(s, 1)], ["Next 90 d", inr(v.slice(0, 3).reduce((a, b) => a + b, 0), 1)], ["Share", pct(s, f.next365, 0)]] }, i); }).join("")}</div>` + panel("Per project, month by month", line(cats.map((c, i) => (i % 2 ? "" : c)), pp.map(([k, v]) => ({ label: k, color: jP(k).g2, values: v }))) + legend(pp.map(([k]) => [D.projects[k] || k, jP(k).g2])), "", "hero-FIN-5-project") },
       { k: "stages", l: "Stages", html: `<div class="note" data-testid="hero-FIN-5-stages">No construction stage has a planned date in the demo data yet. This mock-up therefore spreads each booking's remaining bills in 10 % steps every two months (the usual rhythm in the ledger). Once planned dates are entered, the forecast follows them, and this tab lists every stage still without a date.</div>` },
     ],
     defs: [["Already due", "FIN-1 balance due, counted in the first month."], ["Expected from stages", "the not-yet-billed part of each deal, placed in the month its stage should bill."]],
@@ -247,16 +258,16 @@ function CUS1() {
     sec: "cus", code: "CUS-1", name: "Customer 360 Statement Book", q: "Everything about one customer, or all of them, one page each", money: true, merges: "customer-statement, customer-status, customer-directory",
     chips: [`${b.customer} · ${b.flat}`, "Regular first, then Family"], extra: ["Customer", "Has dues"], extraOpts: { Customer: c.directory.map((d) => d.customer), "Has dues": ["Yes", "No"] },
     tabs: [
-      { k: "statement", l: "Statement", html: `<div class="cards" style="grid-template-columns:1fr">${card({ title: b.customer, sub: `${esc(b.flat)} · ${esc(b.tower)} · ${esc(b.booking)} · ${esc(c.phone)}`, ring: (b.received * 100) / b.billed,
+      { k: "statement", l: "Statement", html: `<div class="cards" style="grid-template-columns:1fr">${card({ j: jT(b.tower), title: b.customer, sub: `${esc(b.booking)} · ${esc(c.phone)}`, ring: (b.received * 100) / b.billed,
         tiles: [["Billed", inr(b.billed, 2)], ["Received", inr(b.received, 2), "pos"], ["Balance", b.due ? inr(-b.due, 2) : "Settled ✓", b.due ? "neg" : "pos"]],
-        bar: [[c.p5_paid, "#2350b8", "P5 recd"], [c.acct_paid, "#c9a24a", "Account recd"], [c.oc_paid, "#8a63d2", "Other recd"], [c.oc_due + c.p5_due + c.acct_due, "#c0392b", "Due"]],
-        chips: [["Plan billed", c.plan_pct + " %"], ["Construction", c.constr_pct + " %"], ["Other charges due", inr(c.oc_due)]],
+        bar: [[c.p5_paid, "#2350b8", "P5 recd"], [c.acct_paid, "#c9a24a", "Account recd"], [c.oc_paid, "#8a63d2", "Other recd"], [c.oc_due + c.p5_due + c.acct_due, M.due, "Due"]],
+        chips: [["Project", esc(D.projects[b.tower.split(" · ")[0]] || ""), `background:linear-gradient(135deg,${jP(b.tower.split(" · ")[0]).g1},${jP(b.tower.split(" · ")[0]).g2});color:#fff`], ["Flat", `${esc(b.flat)} · ${esc(short(b.tower))}`, `background:linear-gradient(135deg,${jT(b.tower).g1},${jT(b.tower).g2});color:#fff`], ["Plan billed", c.plan_pct + " %"], ["Construction", c.constr_pct + " %"], ["Other charges due", inr(c.oc_due)]],
         more: [["P5 received", exact(c.p5_paid)], ["P5 due", exact(c.p5_due)], ["Account received", exact(c.acct_paid)], ["Account due", exact(c.acct_due)], ["Other charges received", exact(c.oc_paid)], ["Other charges due", exact(c.oc_due)], ["Ledger lines", T(L.length)], ["Total deal", exact(b.deal)]] })}</div>` +
         panel("Running balance", line(L.map((l, i) => (i % 6 ? "" : l.date.slice(2, 7))), [{ label: "Balance", color: "#2350b8", values: L.map((l) => Math.max(l.bal, 0)) }]), "after each ledger line", "hero-CUS-1-statement") +
         tells([`${esc(b.customer)} has been billed ${inr(b.billed)} and has paid ${inr(b.received)}; ${b.due ? `${inr(b.due)} is still due, all of it other charges` : "fully settled"}.`, `Construction ${c.constr_pct} % and plan billed ${c.plan_pct} %: billing is in step.`]) },
       { k: "bills", l: "Bills", html: panel(`Bills · ${bills.length} lines`, rtable(lcols("udhar", "Bill"), bills, { note: "All bills", udhar: U }, { key: ["udhar", "date", "type"] }), `Σ = ${exact(U)} = billed`) },
       { k: "receipts", l: "Receipts", html: panel(`Receipts · ${recs.length} lines`, rtable(lcols("jama", "Received"), recs, { note: "All receipts", jama: J }, { key: ["jama", "date", "type"] }), `Σ = ${exact(J)} = received + waived`) },
-      { k: "directory", l: "Directory", html: `<div class="sub">${c.customers} customers · ${c.active} live bookings · most due first</div><div class="cards">${c.directory.map((r, i) => card({ title: r.customer, sub: `${esc(r.flat)} · ${esc(short(r.tower))}`, ring: (r.received * 100) / (r.billed || 1), tiles: [["Deal", inr(r.deal, 1)], ["Received", inr(r.received, 1), "pos"], ["Due", inr(r.due, 1), "neg"]] }, i)).join("")}</div>` },
+      { k: "directory", l: "Directory", html: `<div class="sub">${c.customers} customers · ${c.active} live bookings · most due first</div><div class="cards">${c.directory.map((r, i) => card({ j: jT(r.tower), title: r.customer, sub: `${esc(r.flat)} · ${esc(short(r.tower))}`, ring: (r.received * 100) / (r.billed || 1), tiles: [["Deal", inr(r.deal, 1)], ["Received", inr(r.received, 1), "pos"], ["Due", inr(r.due, 1), "neg"]] }, i)).join("")}</div>` },
     ],
     defs: [["Statement book", "one page per customer."], ["Udhar / Jama", "bill raised / money received or waived."], ["Family", "family members, listed after Regular customers."]],
   };
@@ -265,18 +276,18 @@ function CUS1() {
 /* ---------- INV-1 ---------- */
 function INV1() {
   const v = D.INV1, cnt = v.counts, order = ["Available", "Hold", "Booked", "Sold", "Blocked", "Landowner"];
-  const board = v.board.map((tw) => `<div class="btower"><h4>${esc(tw.tower)}</h4>${tw.floors.map((f) => `<div class="bfloor"><em>${f.floor}</em>${f.flats.map((x) => `<div class="ftile" style="background:${ST[x.s]}" title="${esc(x.n)} · ${esc(x.s)}">${esc(x.n)}<small>${esc(x.t)}${x.a ? " · " + x.a : ""}</small></div>`).join("")}</div>`).join("")}</div>`).join("");
+  const board = v.board.map((tw) => `<div class="btower" style="${jv(jT(tw.tower))}"><div class="bcrest"><span class="jtag">◆ ${jT(tw.tower).name}</span><b>${esc(short(tw.tower))}</b><small>${esc(D.projects[tw.tower.split(" · ")[0]] || "")}</small></div>${tw.floors.map((f) => `<div class="bfloor"><em>${f.floor}</em>${f.flats.map((x) => `<div class="ftile" style="background:${ST[x.s]}" title="${esc(x.n)} · ${esc(x.s)}">${esc(x.n)}<small>${esc(x.t)}${x.a ? " · " + x.a : ""}</small></div>`).join("")}</div>`).join("")}</div>`).join("");
   const sold = (c) => (c.Booked || 0) + (c.Sold || 0);
   const tc = Object.entries(v.towers).map(([t, c]) => ({ t, c, n: order.reduce((a, s) => a + (c[s] || 0), 0) }));
   const types = {}; v.board.forEach((tw) => tw.floors.forEach((f) => f.flats.forEach((x) => { const k = x.t || "—"; types[k] = types[k] || {}; types[k][x.s] = (types[k][x.s] || 0) + 1; })));
-  const statusCard = (title, sub, c, n, i) => card({ title, sub, ring: (sold(c) * 100) / (n || 1), tiles: [["Total", T(n)], ["Free", T(c.Available || 0), "pos"], ["Sold", T(sold(c))]], bar: order.map((s) => [c[s] || 0, ST[s], s]).filter((x) => x[0]), more: order.map((s) => [s, T(c[s] || 0)]) }, i);
+  const statusCard = (title, sub, c, n, i, j) => card({ j, title, sub, ring: (sold(c) * 100) / (n || 1), tiles: [["Total", T(n)], ["Free", T(c.Available || 0), "pos"], ["Sold", T(sold(c))]], bar: order.map((s) => [c[s] || 0, ST[s], s]).filter((x) => x[0]), more: order.map((s) => [s, T(c[s] || 0)]) }, i);
   return {
     sec: "inv", code: "INV-1", name: "Flat Status Board", q: "What is sold, held and free, flat by flat?", money: false, land: true, merges: "inventory-status, stacking-plan",
     chips: ["All projects", "Every tower", "All statuses"], extra: ["Status", "Allocation"], extraOpts: { Status: order, Allocation: ["Builder", "Landowner"] },
     tabs: [
       { k: "board", l: "Board", html: cubes([{ id: "total", l: "Total flats", v: T(v.total) }, { id: "available", l: "Available", v: T(cnt.Available), s: pct(cnt.Available, v.total, 0) }, { id: "booked", l: "Booked", v: T(cnt.Booked), d: { dir: arrow(F1.new30, F1.prev30), text: `${sym[arrow(F1.new30, F1.prev30)]} ${F1.new30} in 30 days · ${F1.prev30} before` } }, { id: "hold", l: "Hold · Blocked", v: `${T(cnt.Hold || 0)} · ${T(cnt.Blocked || 0)}` }]) +
         panel("Every flat, tower by tower", `<div class="board" data-testid="status-board">${board}</div>` + legend(order.map((s) => [s, ST[s]])), "tile = flat no. · type · super built-up sq ft", "hero-INV-1-board") },
-      { k: "tower", l: "By tower", html: `<div class="cards">${tc.map((x, i) => statusCard(short(x.t), D.projects[x.t.split(" · ")[0]] || x.t.split(" · ")[0], x.c, x.n, i)).join("")}</div>` + totband("All towers", [["Flats", T(v.total)], ["Free", T(cnt.Available)], ["Sold", T(sold(cnt))]]) },
+      { k: "tower", l: "By tower", html: `<div class="cards">${tc.map((x, i) => statusCard(short(x.t), D.projects[x.t.split(" · ")[0]] || x.t.split(" · ")[0], x.c, x.n, i, jT(x.t))).join("")}</div>` + totband("All towers", [["Flats", T(v.total)], ["Free", T(cnt.Available)], ["Sold", T(sold(cnt))]]) },
       { k: "type", l: "By type", html: `<div class="cards">${Object.entries(types).map(([k, c], i) => statusCard(k, "flat type", c, Object.values(c).reduce((a, b) => a + b, 0), i)).join("")}</div>` },
     ],
     defs: [["Available", "free to book."], ["Hold", "kept for a buyer briefly; expires."], ["Booked / Sold", "live / completed booking."], ["Blocked", "kept out of sale."], ["Landowner", "landowner's share."]],
@@ -287,7 +298,7 @@ function INV1() {
 function PRJ2() {
   const p = D.PRJ2, rows = p.rows, inStep = rows.filter((r) => !r.unbilled_n).length;
   const unb = rows.reduce((a, r) => a + r.unbilled_n, 0), billed = rows.reduce((a, r) => a + r.billed, 0);
-  const dual = rows.map((r) => `<div style="margin:12px 0"><b style="font-size:14px">${esc(r.tower)}</b><div style="font-size:12px;color:var(--ink-3)">stage ${r.constr} % · billed ${r.billed_pct} % avg${r.special ? ` · ${r.special} on P5-first rule (${r.special_levels.join(" / ")} %)` : ""}</div><div class="bar2"><i style="width:${r.constr}%;background:#e2a790"></i></div><div class="bar2"><i style="width:${r.billed_pct}%;background:#6a45b5"></i></div></div>`).join("");
+  const dual = rows.map((r) => `<div style="margin:12px 0"><b style="font-size:14px">${tdot(r.tower)}</b><div style="font-size:12px;color:var(--ink-3)">stage ${r.constr} % · billed ${r.billed_pct} % avg${r.special ? ` · ${r.special} on P5-first rule (${r.special_levels.join(" / ")} %)` : ""}</div><div class="bar2"><i style="width:${r.constr}%;background:#e2a790"></i></div><div class="bar2"><i style="width:${r.billed_pct}%;background:#6a45b5"></i></div></div>`).join("");
   return {
     sec: "prj", code: "PRJ-2", name: "Construction vs Billing", q: "Have we billed every completed stage?", money: true, merges: "construction-vs-plan, stage-bills",
     chips: ["All projects", "Towers with bookings"], extra: ["Stage", "Billing rule"], extraOpts: { "Billing rule": ["Proportional", "P5-first"] },
@@ -295,7 +306,7 @@ function PRJ2() {
       { k: "overview", l: "Overview", html: cubes([{ id: "done", l: "Stages done", v: T(p.done), d: { dir: "up", text: `▲ ${p.done30} in the last 30 days` } }, { id: "instep", l: "Towers in step", v: `${inStep} / ${rows.length}` }, { id: "unbilled", l: "Unbilled completed", v: T(unb), s: "must be 0 ✓" }, { id: "billed", l: "Billed so far", v: inr(billed), s: "= FIN-1 bills raised" }]) +
         panel("Tower stage vs billed %", dual + legend([["Tower stage %", "#e2a790"], ["Billed % (avg)", "#6a45b5"]]), "", "hero-PRJ-2-overview") +
         tells([`All ${inStep} of ${rows.length} towers are billed up to the stage each booking has reached.`, ...rows.filter((r) => r.special).map((r) => `${esc(r.tower)} averages ${r.billed_pct} % because ${r.special} bookings follow the P5-first rule; each is fully billed for its rule.`)]) },
-      { k: "tower", l: "Per tower", html: `<div class="cards">${rows.map((r, i) => card({ title: short(r.tower), sub: `${r.tower.split(" · ")[0]} · ${r.n} bookings`, ring: r.constr, tiles: [["Stage", r.constr + " %"], ["Billed avg", r.billed_pct + " %"], ["Unbilled", inr(r.unbilled, 0), "pos"]], bar: [[r.billed_pct, "#6a45b5", "Billed"], [100 - r.billed_pct, "#eee6d6", "Plan left"]], chips: [["P5-first", T(r.special)], ["Behind", T(r.unbilled_n)], ["Billed vs own stage", "100 % ✓"]], more: [["Bills raised", exact(r.billed)], ["Bookings", T(r.n)]] }, i)).join("")}</div>` + totband("All towers", [["Bills raised", inr(billed)], ["Unbilled", inr(0)], ["Behind", T(unb)]]) },
+      { k: "tower", l: "Per tower", html: `<div class="cards">${rows.map((r, i) => card({ j: jT(r.tower), title: short(r.tower), sub: `${esc(D.projects[r.tower.split(" · ")[0]] || "")} · ${r.n} bookings`, ring: r.constr, tiles: [["Stage", r.constr + " %"], ["Billed avg", r.billed_pct + " %"], ["Unbilled", inr(r.unbilled, 0), "pos"]], bar: [[r.billed_pct, "#6a45b5", "Billed"], [100 - r.billed_pct, "#eee6d6", "Plan left"]], chips: [["P5-first", T(r.special)], ["Behind", T(r.unbilled_n)], ["Billed vs own stage", "100 % ✓"]], more: [["Bills raised", exact(r.billed)], ["Bookings", T(r.n)]] }, i)).join("")}</div>` + totband("All towers", [["Bills raised", inr(billed)], ["Unbilled", inr(0)], ["Behind", T(unb)]]) },
       { k: "unbilled", l: "Unbilled stages", html: `<div class="okbox" data-testid="hero-PRJ-2-unbilled">None — every completed stage is billed ✓</div>` + panel("Latest completed stages", `<ul class="list">${p.stages.slice(0, 8).map((s) => `<li><span>${esc(s.tower)} · ${esc(s.stage)}</span><b>${esc(s.on)}</b></li>`).join("")}</ul>`) },
     ],
     defs: [["Tower stage %", "highest stage reached by the tower's bookings."], ["Billed %", "share of the payment plan billed, averaged."], ["P5-first rule", "bills P5 first while the agreement is pending."], ["Unbilled completed", "a completed stage not billed. Must be 0."]],
@@ -305,7 +316,7 @@ function PRJ2() {
 /* ---------- ENQ-1 ---------- */
 function ENQ1() {
   const e = D.ENQ1, s = e.steps, names = ["New", "Contacted", "Visit scheduled", "Visit done", "Negotiation", "Booked"];
-  const rows = Object.entries(e.by_project).map(([k, v]) => ({ p: D.projects[k] || "No project", ...Object.fromEntries(names.map((n, i) => [n, v[i]])), conv: pct(v[5], v[0], 0) }));
+  const rows = Object.entries(e.by_project).map(([k, v]) => ({ p: jdot(jP(k)) + esc(D.projects[k] || "No project"), ...Object.fromEntries(names.map((n, i) => [n, v[i]])), conv: pct(v[5], v[0], 0) }));
   const tot = { p: "Total", ...Object.fromEntries(names.map((n, i) => [n, s[i].n])), conv: pct(s[5].n, s[0].n, 0) };
   return {
     sec: "enq", code: "ENQ-1", name: "Inquiry Funnel", q: "How many inquiries turn into bookings?", money: false, merges: "lead-funnel",
@@ -315,7 +326,7 @@ function ENQ1() {
         panel("From first call to booking", funnel(names.map((n, i) => ({ s: n, n: s[i].n })), "#b36a0c", "#d9902a", e.lost), "each lead at the furthest step it reached", "hero-ENQ-1-funnel") +
         tells([`${pct(s[5].n, e.total, 0)} of ${e.total} inquiries became bookings.`, `Biggest drop: New → Contacted, ${s[0].n - s[1].n} never reached.`, `After a visit, ${pct(s[5].n, s[3].n, 0)} book.`]) },
       { k: "source", l: "By source", html: `<div class="cards">${Object.entries(e.sources).map(([k, n], i) => card({ title: k, sub: "lead source", ring: ((e.src_booked[k] || 0) * 100) / n, tiles: [["Inquiries", T(n)], ["Visited", T(e.src_visit[k] || 0)], ["Booked", T(e.src_booked[k] || 0), "pos"]], bar: [[e.src_booked[k] || 0, "#b36a0c", "Booked"], [(e.src_visit[k] || 0) - (e.src_booked[k] || 0), "#e29a2a", "Visited, not booked"], [n - (e.src_visit[k] || 0), "#f0dcaa", "No visit"]] }, i)).join("")}</div>` },
-      { k: "project", l: "By project", html: panel("Step counts by project", rtable([{ k: "p", l: "Project" }, { k: "New", l: "Inquiries", r: true }, { k: "Booked", l: "Booked", r: true }, { k: "conv", l: "Booked %", r: true }, ...names.slice(1, 5).map((n) => ({ k: n, l: n, r: true }))], rows, tot), "", "hero-ENQ-1-project") },
+      { k: "project", l: "By project", html: `<div class="cards">${Object.entries(e.by_project).map(([k, v], i) => card({ j: jP(k), title: D.projects[k] || "No project yet", sub: "inquiries by project", ring: (v[5] * 100) / (v[0] || 1), tiles: [["Inquiries", T(v[0])], ["Visited", T(v[3])], ["Booked", T(v[5]), "pos"]], bar: [[v[5], "#b36a0c", "Booked"], [v[3] - v[5], "#e29a2a", "Visited, not booked"], [v[0] - v[3], "#f0dcaa", "No visit"]] }, i)).join("")}</div>` + panel("Step counts by project", rtable([{ k: "p", l: "Project" }, { k: "New", l: "Inquiries", r: true }, { k: "Booked", l: "Booked", r: true }, { k: "conv", l: "Booked %", r: true }, ...names.slice(1, 5).map((n) => ({ k: n, l: n, r: true }))], rows, tot), "", "hero-ENQ-1-project") },
     ],
     defs: [["Inquiry", "a lead from staff, the website or a broker."], ["Visited", "site visit completed."], ["Booked", "turned into a booking."], ["Lost", "closed without a booking; reason kept."]],
   };
@@ -326,12 +337,12 @@ function START() {
   const cs = D.CS, rows = cs.rows, t = cs.total;
   const kv = (r) => [["Flats", T(r.flats)], ["Sold", T((r.sold_regular || 0) + (r.sold_family || 0))], ["Left", T(r.remaining)], ["Area sold (sq ft)", T(r.area_sqft)], ["Progress %", r.progress_pct == null ? "—" : r.progress_pct + " %"], ["Deal value", exact(r.total_deal_value)], ["Bills raised", exact(r.bills_raised)], ["Received P5", exact(r.cash_received)], ["Received Account", exact(r.account_self)], ["Received Home loan", exact(r.home_loan)], ["Received", exact(r.received)], ["Balance due", exact(r.total_due)], ["Advance", exact(r.advance_total)], ["Refunds owed", exact(r.refunds_owed)]];
   const before = `<div class="phone plain" data-testid="before-list"><div style="font-weight:700;font-size:16px">Company summary</div><div class="pt">R1-CS · ${esc(cs.scope)} · Ties to ledger ✓</div>${[...rows, { ...t, project: "Total", tower: "All towers" }].map((r) => `<div class="grp"><h4>${esc(r.project)} · ${esc(r.tower)}</h4>${kv(r).map(([l, v]) => `<div class="kv"><span>${l}</span><span>${v}</span></div>`).join("")}</div>`).join("")}</div>`;
-  const csCard = (r, i) => card({ title: r.tower, sub: `${esc(r.project)} · ${T(r.flats)} flats · ${r.progress_pct ?? "—"} % built`, ring: (r.received * 100) / (r.bills_raised || 1),
+  const csCard = (r, i) => card({ j: jT(`${PCODE[r.project]} · ${r.tower}`), title: r.tower, sub: `${esc(r.project)} · ${T(r.flats)} flats · ${r.progress_pct ?? "—"} % built`, ring: (r.received * 100) / (r.bills_raised || 1),
     tiles: [["Deal", inr(r.total_deal_value, 1)], ["Received", inr(r.received, 1), "pos"], ["Due", inr(r.total_due, 1), r.total_due ? "neg" : ""]],
-    bar: [[r.received, "#2fa865", "Received"], [r.total_due, "#c0392b", "Due"], [Math.max(r.total_deal_value - r.bills_raised, 0), "#c9d2de", "Not billed"]],
+    bar: [[r.received, M.received, "Received"], [r.total_due, M.due, "Due"], [Math.max(r.total_deal_value - r.bills_raised, 0), M.notbilled, "Not billed"]],
     chips: [["P5", inr(r.cash_received, 1)], ["Account", inr(r.account_self, 1)], ["Home loan", inr(r.home_loan, 1)]],
     more: kv(r).filter(([l]) => !["Deal value", "Received", "Balance due", "Received P5", "Received Account", "Received Home loan"].includes(l)) }, i);
-  const after = carouselByProject(groupBy(rows, (r) => r.project).map(([p, rs]) => [p, rs.map(csCard)])) + totband("Total · all towers", [["Deal", inr(t.total_deal_value)], ["Received", inr(t.received)], ["Due", inr(t.total_due)], ["Flats", T(t.flats)], ["Sold", T(t.sold_regular + t.sold_family)], ["Refunds owed", inr(t.refunds_owed)]]);
+  const after = carouselByProject(groupBy(rows, (r) => r.project).map(([p, rs]) => [p, rs.map(csCard), [["Deal", inr(rs.reduce((a, r) => a + r.total_deal_value, 0))], ["Received", inr(rs.reduce((a, r) => a + r.received, 0))], ["Due", inr(rs.reduce((a, r) => a + r.total_due, 0))]]])) + totband("Total · all towers", [["Deal", inr(t.total_deal_value)], ["Received", inr(t.received)], ["Due", inr(t.total_due)], ["Flats", T(t.flats)], ["Sold", T(t.sold_regular + t.sold_family)], ["Refunds owed", inr(t.refunds_owed)]]);
   return `<section class="rep" data-testid="before-after" style="${vars(S.fin)}">
     <div class="crown"><div class="rc">Before → After · the same numbers</div><h2>Company summary, redone the royal way</h2><div class="q">Today's Universal R1-CS on a phone, then the same figures as segment cards</div><div class="meta"><span class="seal">Ties to ledger ✓</span><span class="asof">As of ${esc(D.as_of)}</span></div></div>
     <div style="margin-top:14px">${seg("ba", [["before", "Before · today"], ["after", "After · royal"]], "after").replace('class="seg"', 'class="seg baseg"')}</div>
@@ -370,6 +381,10 @@ function setTab(k) {
   document.querySelectorAll(".pane").forEach((p) => (p.dataset.on = String(p.dataset.pane === k)));
 }
 document.getElementById("asof").textContent = D.as_of;
+document.getElementById("ckey").innerHTML = `<div class="ck-h"><b>Colour key</b><span>Every project and tower always wears the same jewel, in every report, tab, PDF and Excel.</span></div>` +
+  Object.keys(D.projects).sort().map((c) => { const j = jP(c); const ts = Object.keys(TH.towers).filter((k) => k.startsWith(c + " · "));
+    return `<div class="ck-row"><span class="ck-p" style="background:linear-gradient(135deg,${j.g1},${j.g2})" data-testid="ckey-project-${tid(c)}">${esc(D.projects[c])} <em>◆ ${j.name}</em></span>${ts.map((k) => { const t = jT(k); return `<span class="ck-t" data-testid="ckey-tower-${tid(k)}"><i class="jdot" style="background:linear-gradient(135deg,${t.g1},${t.g2})"></i>${esc(short(k))} <em>${t.name}</em></span>`; }).join("")}</div>`; }).join("") +
+  `<div class="ck-row ck-m"><span><i class="jdot" style="background:${M.received}"></i>✓ Received</span><span><i class="jdot" style="background:${M.due}"></i>⚑ Due</span><span><i class="jdot" style="background:${M.notbilled}"></i>○ Not billed</span><span class="ch-p5"><em>P5</em></span><span class="ch-account"><em>Account</em></span><span class="ch-home-loan"><em>Home loan</em></span><span style="color:#146c47">▲ up</span><span style="color:#c0392b">▼ down</span><span class="ck-note">Meaning colours never change with the jewel.</span></div>`;
 document.getElementById("stabs").innerHTML = Object.entries(S).map(([k, s]) => `<button class="stab" data-sec="${k}" data-testid="section-${k}" style="--sc:${s.c1}">${s.name}</button>`).join("");
 document.addEventListener("click", (e) => {
   const b = e.target.closest("button, [data-close]");

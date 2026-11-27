@@ -49,9 +49,9 @@ svg { width: 100%; height: auto; display: block; }
   <div class="foot"><span>FIN-1 Money Position · KKT Constructions</span><span>Page 1 of 6</span></div></div>
 <div class="page" id="content"><div class="mock">MOCK-UP · PREVIEW DEMO DATA · NOT LIVE</div>
   <div class="hdr"><div class="t">FIN-1 · Money Position</div><span id="asof2"></span></div>
-  <div class="cubes" id="pcubes"></div><div id="pwf"></div><div style="display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-top:10px;font-size:11px"><div id="ptower"></div><div id="pdonut"></div></div><div style="margin-top:12px" id="ptable"></div><div class="ins" id="pins"></div><div class="defs" id="pdefs"></div>
+  <div class="cubes" id="pcubes"></div><div id="pwf"></div><div id="pcrests" style="display:flex;gap:8px;margin-top:10px"></div><div style="display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-top:10px;font-size:11px"><div id="ptower"></div><div id="pdonut"></div></div><div style="margin-top:12px" id="ptable"></div><div class="ins" id="pins"></div><div class="defs" id="pdefs"></div>
   <div class="foot"><span>FIN-1 Money Position · Ties to ledger ✓</span><span>Page 2 of 6</span></div></div>
-<script src="data.js"></script><script src="charts.js"></script>
+<script src="data.js?v=3"></script><script src="charts.js?v=3"></script>
 <script>
 const f = DATA.FIN1, t = f.totals;
 document.getElementById("asof").textContent = DATA.as_of;
@@ -64,9 +64,12 @@ document.getElementById("pwf").innerHTML = waterfall([
   { label: "Waived", value: t.waived, kind: "minus", color: "#d9b45a" }, { label: "Net balance|due", value: t.due - t.advance, kind: "sub", color: "#c0392b" }], { w: 700, h: 280 });
 document.getElementById("ptower").innerHTML = "<b>Per tower: received · due · not billed</b>" + hStacked(f.towers.map((x) => x.tower), [{ label: "Received", color: "#2fa865", values: f.towers.map((x) => x.received) }, { label: "Due", color: "#c0392b", values: f.towers.map((x) => x.due) }, { label: "Not billed", color: "#c9d2de", values: f.towers.map((x) => x.notbilled) }]) + legend([["Received", "#2fa865"], ["Due", "#c0392b"], ["Not billed", "#c9d2de"]]);
 document.getElementById("pdonut").innerHTML = "<b>Received: P5 vs Account</b>" + donut([{ label: "P5", value: t.p5, color: "#17694a" }, { label: "Account", value: t.account, color: "#d9b45a" }, { label: "Other charges", value: t.other, color: "#8a63d2" }], inr(t.received), "received");
+const TH = DATA.THEMES, JW = Object.fromEntries(TH.jewels.map((j) => [j.name, j]));
+const jd = (k) => { const j = JW[TH.towers[k]]; return j ? `<i style="display:inline-block;width:9px;height:9px;border-radius:2px;transform:rotate(45deg);margin-right:6px;background:linear-gradient(135deg,${j.g1},${j.g2})"></i>` : ""; };
+document.getElementById("pcrests").innerHTML = f.towers.map((x) => { const j = JW[TH.towers[x.tower]]; return `<div style="flex:1;border-radius:8px;overflow:hidden;background:${j.tint};font-size:10px"><div style="padding:5px 8px;color:#fff;background:linear-gradient(135deg,${j.g1},${j.g2})"><span style="font-size:8px;letter-spacing:.12em;color:${j.ring}">◆ ${j.name.toUpperCase()}</span><br><b style="font-family:Cormorant Garamond,serif;font-size:14px">${x.tower.split(" · ")[1]}</b></div><div style="padding:5px 8px">✓ ${inr(x.received)}<br><span style="color:#c0392b">⚑ ${inr(x.due)}</span></div></div>`; }).join("");
 const r = (x) => `<td class="r">${exact(x)}</td>`;
 document.getElementById("ptable").innerHTML = `<table><thead><tr><th>Project · Tower</th><th class="r">Bookings</th><th class="r">Total deal</th><th class="r">Bills raised</th><th class="r">Received</th><th class="r">Balance due</th><th class="r">Advance</th></tr></thead><tbody>${f.towers
-  .map((x) => `<tr><td>${x.tower}</td><td class="r">${x.n}</td>${r(x.deal)}${r(x.billed)}${r(x.received)}${r(x.due)}${r(x.advance)}</tr>`).join("")}<tr class="tot"><td>Total</td><td class="r">${f.bookings}</td>${r(t.deal)}${r(t.billed)}${r(t.received)}${r(t.due)}${r(t.advance)}</tr></tbody></table>`;
+  .map((x) => `<tr><td>${jd(x.tower)}${x.tower}</td><td class="r">${x.n}</td>${r(x.deal)}${r(x.billed)}${r(x.received)}${r(x.due)}${r(x.advance)}</tr>`).join("")}<tr class="tot"><td>Total</td><td class="r">${f.bookings}</td>${r(t.deal)}${r(t.billed)}${r(t.received)}${r(t.due)}${r(t.advance)}</tr></tbody></table>`;
 const big = [...f.towers].sort((a, b) => b.due - a.due)[0];
 document.getElementById("pins").innerHTML = `<b>What this tells you</b><ol><li>We have collected ${pct(t.received, t.billed)} of everything billed.</li><li>${big.tower} holds ${pct(big.due, t.due, 0)} of all dues (${inr(big.due)}).</li><li>${inr(t.notbilled)} is not billed yet; it becomes bills as stages complete.</li></ol>`;
 document.getElementById("pdefs").innerHTML = "<b>Definitions.</b> Total deal = agreement value + other charges · Bills raised = demands + other-charge demands + agreement increases · Received = cleared receipts less waivers, reversals and refunds negative · Balance due = bills − received − waived where the customer owes · Advance = paid beyond bills · Not yet billed = total deal − bills raised.";
