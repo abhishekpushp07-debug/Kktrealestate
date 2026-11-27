@@ -7,13 +7,13 @@
 # Scratch DBs are dropped at the end (the publish copies every database).
 set -u
 MODE=$1; REV=${2:-HEAD}
-OUT=/root/kkt_golden; mkdir -p $OUT
+OUT=${GOLDEN_OUT:-/root/kkt_golden}; mkdir -p $OUT  # A1-e: GOLDEN_ARCHIVE / GOLDEN_SRC pick another data copy
 cd /app/backend
 set -a; . ./.env; set +a
 for P in $(pgrep -x mongod); do prlimit --pid $P --nofile=65536:1048576; done  # 1024 fds: extra DBs abort mongod
 export LOGIN_RATE_LIMIT_BYPASS_TOKEN=${LOGIN_RATE_LIMIT_BYPASS_TOKEN:-kkt-test-bypass-local}
-copy() { mongorestore --uri "$MONGO_URL" --gzip --archive=/root/kkt_db_backups/kkt_volume.archive.gz --drop --quiet \
-  --nsFrom='kkt_volume.*' --nsTo="$1.*"; }
+copy() { mongorestore --uri "$MONGO_URL" --gzip --archive=${GOLDEN_ARCHIVE:-/root/kkt_db_backups/kkt_volume.archive.gz} --drop --quiet \
+  --nsFrom="${GOLDEN_SRC:-kkt_volume}.*" --nsTo="$1.*"; }
 serve() {  # dir db port
   (cd $1 && DB_NAME=$2 ERP_PUBLIC_URL=http://localhost KKT_STORAGE_GUARD=1 KKT_JOB_SETTLE_S=86400 SEEDER_AS_OF_ENABLED=true \
     /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port $3 > /tmp/golden_$3.log 2>&1 & echo $! > /tmp/golden_$3.pid)

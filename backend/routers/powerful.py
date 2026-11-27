@@ -182,8 +182,12 @@ def _public(out):
 
 
 @router.post("/fin/{code}")
-async def run(code: str, body: RunBody, user: dict = Depends(VIEW)):
-    return _public(await _run(code, user, body.filters))
+async def run(code: str, body: RunBody, response: Response, user: dict = Depends(VIEW)):
+    c = [0, 0]
+    B.RECOMPUTED.set(c)
+    out = _public(await _run(code, user, body.filters))
+    response.headers["X-Fin-Rows"] = f"{c[0]}/{c[1]}"  # A1-e: booking rows recomputed / read by this build (0/0 = cached)
+    return out
 
 
 @router.post("/fin/{code}/export/{fmt}")

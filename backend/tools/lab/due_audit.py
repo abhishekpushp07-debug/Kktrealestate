@@ -1,0 +1,63 @@
+"""A1-e: every "due" figure on one definition. Prints each surface's total due / overdue; exit 1 if any disagree."""
+
+import sys
+
+import requests
+
+sys.path.insert(0, __file__.rsplit("/lab/", 1)[0])
+from _env import DEMO_PASSWORD  # noqa: E402
+
+with open("/app/frontend/.env") as fh:
+    BASE = fh.read().split("REACT_APP_BACKEND_URL=")[1].split()[0].rstrip("/") + "/api"
+tok = requests.post(f"{BASE}/auth/login", json={"email": "admin@kkt.in", "password": DEMO_PASSWORD}, timeout=30)
+H = {"Authorization": f"Bearer {tok.json()['access_token']}"}
+
+
+def get(p, **kw):
+    return requests.get(f"{BASE}{p}", headers=H, params=kw, timeout=120).json()
+
+
+def fin(code):
+    return requests.post(f"{BASE}/powerful/fin/{code}", json={"filters": {}}, headers=H, timeout=120).json()["totals"]
+
+
+def customers_due():
+    tot, page = 0, 1
+    while True:
+        r = get("/customers", page=page, page_size=100)
+        items = r.get("items") or r.get("data") or []
+        for c in items:
+            tot += c.get("total_due_paise") or 0
+        if len(items) < 100:
+            return tot
+        page += 1
+
+
+home = get("/home/bundle", period="fy")["widgets"]
+ov2 = get("/reports/outstanding-v2")["totals"]
+f1, f3, f5 = fin("FIN-1"), fin("FIN-3"), fin("FIN-5")
+dvr = home["due_vs_received"]["data"]["due"]["amount_paise"]
+reg = get("/demands/register", basis="due", date_from="2026-04-01", date_to="2027-03-31")["totals"]["total_paise"]
+due = {
+    "Home ageing total": home["ageing"]["data"]["total"]["amount_paise"],
+    "Outstanding report": ov2["outstanding_paise"],
+    "FIN-1 Balance due": f1["due"],
+    "FIN-3 Total due": f3["due"],
+    "FIN-5 Billed, unpaid": f5["billed"],
+    "Customers (Σ outstanding)": customers_due(),
+}
+over = {
+    "Payment dues overdue (demands/kpis)": get("/demands/kpis")["overdue_paise"],
+    "Outstanding report overdue": ov2["overdue_paise"],
+    "FIN-3 Overdue": f3["overdue"],
+}
+fy = {"Home Due vs received (FY due)": dvr, "Dues register (FY, basis due)": reg}
+bad = 0
+for name, grp in (("Balance due", due), ("Overdue", over), ("FY bills due", fy)):
+    vals = set(grp.values())
+    ok = len(vals) == 1
+    bad += not ok
+    print(f"{'OK ' if ok else 'OFF'} {name}")
+    for k, v in grp.items():
+        print(f"     {k:38} {v}")
+sys.exit(1 if bad else 0)

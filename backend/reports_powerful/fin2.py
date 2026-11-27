@@ -152,10 +152,10 @@ async def build(user: dict, f: dict) -> dict:
     rows = await collected(q, fr, t, p5) if "Cleared" in cl else []
     hand = []
     if "In hand" in cl:
-        for p in await D.cheques_in_hand(q, t):
-            if p["payment_date"] >= fr:
-                full = await db.payments.find_one({"id": p["id"]}, PROJ)
-                hand.append(_row(full, p["payment_date"], _shown(full, p5), "In hand"))
+        held = [p for p in await D.cheques_in_hand(q, t) if p["payment_date"] >= fr]
+        full = {x["id"]: x async for x in db.payments.find({"id": {"$in": [p["id"] for p in held]}}, PROJ)}  # A1-e: one read
+        for p in held:
+            hand.append(_row(full[p["id"]], p["payment_date"], _shown(full[p["id"]], p5), "In hand"))
     bounced = []
     if "Bounced" in cl:
         async for p in db.payments.find({**q, "status": "Bounced", "bounced_at": clock.day_range(fr, t)}, PROJ):

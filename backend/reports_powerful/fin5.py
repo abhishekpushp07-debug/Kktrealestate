@@ -3,6 +3,8 @@
 their percent and placed on the stage plan's date. With no planned date they go to "Not yet scheduled" — no date is
 invented (REQ-764)."""
 
+import hashlib
+import json
 from collections import defaultdict
 from datetime import date
 
@@ -46,71 +48,38 @@ async def build(user: dict, f: dict) -> dict:
     today = clock.today()
     t, months = today.isoformat(), _months(today)
     rows = await B.bookings(user, f)
-    ids = [r["id"] for r in rows]
-    dem, ex = await _inputs(ids)
-    plans = {
-        b["id"]: b
-        async for b in db.bookings.find(
-            {"id": {"$in": ids}}, {"_id": 0, "id": 1, "payment_plan_snapshot": 1, "booking_date": 1}
-        )
-    }
     blocks = {
         b["id"]: b async for b in db.blocks.find({"company_id": cid}, {"_id": 0, "id": 1, "construction_stages": 1})
     }
-    raised = defaultdict(set)
-    for bid, ds in dem.items():
-        raised[bid] = {d.get("installment_seq") for d in ds}
+    sig = hashlib.sha1(json.dumps(blocks, sort_keys=True, default=str).encode()).hexdigest()  # stage plan dates
+    key = (t, p5, sig, await B.masters_stamp(cid))
+    per = await B.per_booking("fin5", rows, key, lambda miss: _compute(miss, blocks, today, months, p5))
     buckets = defaultdict(lambda: {"billed": 0, "expected": 0})
     by_project = defaultdict(lambda: {"billed": 0, "expected": 0, "unscheduled": 0})
     stages = defaultdict(lambda: {"expected": 0, "n": 0, "basis": None})  # (stage, planned day) — one date per row
     items, billed_all, exp_all, offset_all = [], 0, 0, 0
     for r in rows:
-        m = B.money_of(r, p5)
-        oc = (ex.get(r["id"]) or {}).get("other_charges") or []
-        _, bills, adv = _age(r, r.get("summary") or {}, dem.get(r["id"], []), oc, today, None, p5)
+        x = per[r["id"]]
         pname = lk["projects"].get(r["project_id"], {}).get("name", "—")
-        gross = sum(x["open"] for x in bills)
-        off = min(adv, gross)
-        for x in bills:
-            k = _bucket(x["due_date"] or None, months, t) if x["due_date"] else NOW
-            buckets[k]["billed"] += x["open"]
-            items.append(_item(r, "Billed", x["open"], k, x["bill"], x["due_date"]))
-        if off:
-            buckets[NOW]["billed"] -= off
-        billed_all += gross - off
-        offset_all += off
-        by_project[pname]["billed"] += gross - off
-        nb = m["notbilled"]
-        plan = plans.get(r["id"]) or {}
-        pend = [
-            i
-            for i in (plan.get("payment_plan_snapshot") or {}).get("installments") or []
-            if i["seq"] not in raised[r["id"]]
-        ]
-        pct = sum(i["percent"] for i in pend)
-        given = 0
-        for n, i in enumerate(pend if pct else []):
-            amt = nb - given if n == len(pend) - 1 else round(nb * i["percent"] / pct)
-            given += amt
-            day, basis = _expected_date(i, {"booking_date": plan.get("booking_date")}, blocks.get(r["block_id"]), today)
-            k = _bucket(day, months, t)
+        for it in x["items"]:
+            k, amt = it["bucket"], it["amount"]
+            items.append(it)
+            if it["kind"] == "Billed":
+                buckets[k]["billed"] += amt
+                continue
             buckets[k]["expected"] += amt
             by_project[pname]["expected"] += amt
             by_project[pname]["unscheduled"] += amt if k == NOSCHED else 0
-            st = stages[(i.get("name") or f"Stage {i['seq']}", day if k != NOSCHED else None)]
+            st = stages[(it["stage"], it["date"] if k != NOSCHED else None)]
             st["expected"] += amt
             st["n"] += 1
-            st["basis"] = basis
-            items.append(_item(r, "Expected", amt, k, i.get("name") or "Stage", day))
-        if not pct and nb:
-            buckets[NOSCHED]["expected"] += nb
-            by_project[pname]["expected"] += nb
-            by_project[pname]["unscheduled"] += nb
-            items.append(_item(r, "Expected", nb, NOSCHED, "No pending plan stage", None))
-            st = stages[("No pending plan stage", None)]
-            st["expected"] += nb
-            st["n"] += 1
-        exp_all += nb
+            st["basis"] = it["basis"]
+        if x["off"]:
+            buckets[NOW]["billed"] -= x["off"]
+        billed_all += x["gross"] - x["off"]
+        offset_all += x["off"]
+        by_project[pname]["billed"] += x["gross"] - x["off"]
+        exp_all += x["nb"]
     order = [NOW, *months, LATER, NOSCHED]
     month_rows = [{"bucket": k, **buckets[k], "total": buckets[k]["billed"] + buckets[k]["expected"]} for k in order]
     due = sum(B.money_of(r, p5)["due"] for r in rows)
@@ -151,6 +120,46 @@ async def build(user: dict, f: dict) -> dict:
         "definitions": [{"term": a, "text": b} for a, b in DEFS],
         "items": items,
     }
+
+
+async def _compute(miss: list[dict], blocks: dict, today, months: list[str], p5: bool) -> dict:
+    """One booking's FIN-5 entries: its open bills on their due dates and its unbilled stages on the plan's dates."""
+    t, ids = today.isoformat(), [r["id"] for r in miss]
+    dem, ex = await _inputs(ids)
+    plans = {
+        b["id"]: b
+        async for b in db.bookings.find(
+            {"id": {"$in": ids}}, {"_id": 0, "id": 1, "payment_plan_snapshot": 1, "booking_date": 1}
+        )
+    }
+    out = {}
+    for r in miss:
+        m = B.money_of(r, p5)
+        oc = (ex.get(r["id"]) or {}).get("other_charges") or []
+        ds = dem.get(r["id"], [])
+        _, bills, adv = _age(r, r.get("summary") or {}, ds, oc, today, None, p5)
+        gross = sum(x["open"] for x in bills)
+        its = []
+        for x in bills:
+            k = _bucket(x["due_date"] or None, months, t) if x["due_date"] else NOW
+            its.append(_item(r, "Billed", x["open"], k, x["bill"], x["due_date"]))
+        nb, plan = m["notbilled"], plans.get(r["id"]) or {}
+        raised = {d.get("installment_seq") for d in ds}
+        pend = [
+            i for i in (plan.get("payment_plan_snapshot") or {}).get("installments") or [] if i["seq"] not in raised
+        ]
+        pct, given = sum(i["percent"] for i in pend), 0
+        for n, i in enumerate(pend if pct else []):
+            amt = nb - given if n == len(pend) - 1 else round(nb * i["percent"] / pct)
+            given += amt
+            day, basis = _expected_date(i, {"booking_date": plan.get("booking_date")}, blocks.get(r["block_id"]), today)
+            it = _item(r, "Expected", amt, _bucket(day, months, t), i.get("name") or "Stage", day)
+            its.append(it | {"stage": i.get("name") or f"Stage {i['seq']}", "basis": basis})
+        if not pct and nb:
+            it = _item(r, "Expected", nb, NOSCHED, "No pending plan stage", None)
+            its.append(it | {"stage": "No pending plan stage", "basis": None})
+        out[r["id"]] = {"items": its, "gross": gross, "off": min(adv, gross), "nb": nb}
+    return out
 
 
 def _item(r: dict, kind: str, amt: int, bucket: str, what: str, day: str | None) -> dict:

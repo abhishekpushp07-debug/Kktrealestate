@@ -33,19 +33,34 @@ def _months(n: int, end: date | None = None) -> list[str]:
     return out[::-1]
 
 
-async def _ledger(bids: list[str], day: str | None = None) -> tuple[dict, dict]:
+async def _ledger(rows: list[dict], day: str | None = None) -> tuple[dict, dict]:
     """Σ bills / payments of the same bookings' ledger lines dated up to the As-of day (tie-out) and the 12 months'
-    movement ending that month."""
+    movement ending that month. A1-e: summed from per-booking rows; only bookings whose ledger moved are re-read."""
     end = date.fromisoformat(day) if day else None
-    tot, months = {"billed": 0, "paid": 0}, {m: {"billed": 0, "paid": 0} for m in _months(12, end)}
-    q = {"booking_id": {"$in": bids}} | ({"date": {"$lte": day}} if day else {})
-    async for e in db.ledger_entries.find(q, {"_id": 0, "udhar_paise": 1, "jama_paise": 1, "date": 1}):
-        u, j = e.get("udhar_paise") or 0, e.get("jama_paise") or 0
+    ms = _months(12, end)
+
+    async def compute(miss):
+        per = {r["id"]: [0, 0, {}] for r in miss}
+        q = {"booking_id": {"$in": list(per)}} | ({"date": {"$lte": day}} if day else {})
+        proj = {"_id": 0, "booking_id": 1, "udhar_paise": 1, "jama_paise": 1, "date": 1}
+        async for e in db.ledger_entries.find(q, proj):
+            x, u, j = per[e["booking_id"]], e.get("udhar_paise") or 0, e.get("jama_paise") or 0
+            x[0] += u
+            x[1] += j
+            m = (e.get("date") or "")[:7]
+            if m in ms:
+                b, p = x[2].get(m, (0, 0))
+                x[2][m] = (b + u, p + j)
+        return per
+
+    per = await B.per_booking("fin1-ledger", rows, (day, ms[-1]), compute)
+    tot, months = {"billed": 0, "paid": 0}, {m: {"billed": 0, "paid": 0} for m in ms}
+    for u, j, mm in per.values():
         tot["billed"] += u
         tot["paid"] += j
-        if (e.get("date") or "")[:7] in months:
-            months[e["date"][:7]]["billed"] += u
-            months[e["date"][:7]]["paid"] += j
+        for m, (b, p) in mm.items():
+            months[m]["billed"] += b
+            months[m]["paid"] += p
     return tot, months
 
 
@@ -91,7 +106,7 @@ async def build(user: dict, f: dict) -> dict:
         B.add(tot, m)
     for k in B.MONEY_KEYS:
         tot.setdefault(k, 0)
-    led, months = await _ledger([r["id"] for r in rows], day)
+    led, months = await _ledger(rows, day)
     tot["refunds_owed"] = (ro := await B.refunds_owed(user, f, p5))["paise"]
     tot["refunds_n"], tot["refunds_unsplit"] = ro["bookings"], ro["unsplit"]
     full = tot

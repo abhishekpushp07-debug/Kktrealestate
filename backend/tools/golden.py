@@ -29,7 +29,7 @@ MASTERS = ("floor-plan-templates", "plc-types", "spec-categories", "spec-items",
            "flat-types", "block-types", "amenities", "construction-stages", "payment-plans", "charge-types",
            "parking-slot-types", "payment-modes", "bank-accounts", "document-types", "allocation-categories",
            "hold-reasons")  # fmt: skip
-SCREENS = ["/api/home/bundle", "/api/dashboard/home", "/api/dashboard", "/api/dashboard/widgets", "/api/bootstrap",
+SCREENS = ["/api/home/bundle", "/api/home/bundle?period=fy", "/api/dashboard/home", "/api/dashboard", "/api/dashboard/widgets", "/api/bootstrap",
            "/api/catalogues", "/api/projects", "/api/customers", "/api/customers?page=2", "/api/customers/segments",
            "/api/bookings", "/api/bookings?page=2", "/api/payments/demands", "/api/demands/register",
            "/api/demands/kpis", "/api/bookings/agreement-desk/list", "/api/reports/upcoming-dues",

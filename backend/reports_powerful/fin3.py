@@ -123,21 +123,19 @@ async def build(user: dict, f: dict) -> dict:
     rows = await B.bookings(user, f)
     ids = [r["id"] for r in rows]
     await B.apply_as_of(rows, f)
-    shares = await D.shares_as_of(ids, day) if past else {}
-    dem, ex = await _inputs(ids)
     custs = {
         c["id"]: c
         async for c in db.customers.find(
             {"id": {"$in": list({r.get("customer_id") for r in rows})}}, {"_id": 0, "id": 1, "phone": 1}
         )
     }
-    last = await _last_paid(ids, day.isoformat(), p5)
+    key = (day.isoformat(), today.isoformat(), p5, await B.masters_stamp(user["company_id"]))
+    per = await B.per_booking("fin3", rows, key, lambda miss: _compute(miss, day, past, p5))
     bands, bills, debtors = dict.fromkeys(BANDS, 0), [], []
     gross_all = adv_all = net_all = 0
     for r in rows:
-        s = shares.get(r["id"], {}) if past else (r.get("summary") or {})
-        oc = (ex.get(r["id"]) or {}).get("other_charges") or []
-        b, bl, adv = _age(r, s, dem.get(r["id"], []), oc, day, day if past else None, p5)
+        x = per[r["id"]]
+        b, bl, adv = x["b"], x["bl"], x["adv"]
         due = B.money_of(r, p5)["due"]
         gross = sum(b.values())
         gross_all, adv_all, net_all = gross_all + gross, adv_all + min(adv, gross), net_all + max(gross - adv, 0)
@@ -167,9 +165,9 @@ async def build(user: dict, f: dict) -> dict:
                 "oldest_bill": oldest["bill"] if oldest else None,
                 "oldest_due": oldest["due_date"] if oldest else None,
                 "oldest_age": oldest["age"] if oldest else None,
-                "last_payment": last.get(r["id"]),
+                "last_payment": x["last"],
                 "next_due": nxt,
-                "agreement": ((ex.get(r["id"]) or {}).get("agreement") or {}).get("status") or "Not signed",
+                "agreement": x["agreement"],
             }
         )
     debtors.sort(key=lambda x: -x["due"])
@@ -181,7 +179,11 @@ async def build(user: dict, f: dict) -> dict:
         for k in ("due", "overdue", "d90"):
             c[k] += x[k]
         c["bookings"] += 1
-    trend = await _trend(rows, dem, ex, day, p5) if ids else []
+    trend = [
+        {"m": me.isoformat()[:7], "day": me.isoformat(), "due": sum(per[i]["trend"][n][0] for i in ids),
+         "overdue": sum(per[i]["trend"][n][1] for i in ids)}
+        for n, me in enumerate(_month_ends(day, 6))
+    ] if ids else []  # fmt: skip
     overdue = sum(v for k, v in bands.items() if k not in ("Not due", "Other bills"))
     totals = {
         "due": tot_due,
@@ -224,20 +226,30 @@ async def build(user: dict, f: dict) -> dict:
     }
 
 
-async def _trend(rows: list[dict], dem: dict, ex: dict, day: date, p5: bool) -> list[dict]:
-    """Month-end dues for the last 6 months (the share state of each month's last day)."""
-    out, ends = [], _month_ends(day, 6)
-    many = await D.shares_as_of_many([r["id"] for r in rows], ends)
-    for me in ends:
-        live = [r for r in rows if (r.get("booking_date") or "") <= me.isoformat()]
-        sh = many[me]
-        g = o = 0
-        for r in live:
-            oc = (ex.get(r["id"]) or {}).get("other_charges") or []
-            b, _, _ = _age(r, sh.get(r["id"], {}), dem.get(r["id"], []), oc, me, me, p5)
-            g += sum(b.values())
-            o += sum(v for k, v in b.items() if k not in ("Not due", "Other bills"))
-        out.append({"m": me.isoformat()[:7], "day": me.isoformat(), "due": g, "overdue": o})
+async def _compute(miss: list[dict], day: date, past: bool, p5: bool) -> dict:
+    """One booking's FIN-3 row: ageing bands, open bills, advance, last payment, agreement and its 6 month-end dues
+    (the share state of each month's last day). Only bookings whose marker moved come here (A1-e)."""
+    ids = [r["id"] for r in miss]
+    shares = await D.shares_as_of(ids, day) if past else {}
+    dem, ex = await _inputs(ids)
+    last = await _last_paid(ids, day.isoformat(), p5)
+    ends = _month_ends(day, 6)
+    many = await D.shares_as_of_many(ids, ends)
+    out = {}
+    for r in miss:
+        s = shares.get(r["id"], {}) if past else (r.get("summary") or {})
+        oc = (ex.get(r["id"]) or {}).get("other_charges") or []
+        ds = dem.get(r["id"], [])
+        b, bl, adv = _age(r, s, ds, oc, day, day if past else None, p5)
+        trend = []
+        for me in ends:
+            if (r.get("booking_date") or "") > me.isoformat():
+                trend.append((0, 0))
+                continue
+            mb, _, _ = _age(r, many[me].get(r["id"], {}), ds, oc, me, me, p5)
+            trend.append((sum(mb.values()), sum(v for k, v in mb.items() if k not in ("Not due", "Other bills"))))
+        agr = ((ex.get(r["id"]) or {}).get("agreement") or {}).get("status") or "Not signed"
+        out[r["id"]] = {"b": b, "bl": bl, "adv": adv, "last": last.get(r["id"]), "agreement": agr, "trend": trend}
     return out
 
 

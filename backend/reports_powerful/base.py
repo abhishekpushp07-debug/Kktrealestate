@@ -1,11 +1,13 @@
 """Phase A1: Powerful reports · Financials. Money truth is the ledger's own booking summary (the same lines the classic
 project-statement and the ledger tie-out read) plus services.definitions — no new money maths, only sums of those fields."""
 
+import contextvars
 from collections import defaultdict
 
 from db import db
 from services import clock
 from services import definitions as D
+from services.booking_marks import Memo, mark
 from services.family import family_ids
 
 P5_PERM = "reports.cash_vs_account.view"  # REQ-748: without it every figure is the Account share only
@@ -76,6 +78,7 @@ async def bookings(user: dict, f: dict) -> list[dict]:
             "other_charges.total_paise": 1,
             "flat_snapshot.flat_number": 1,
             "cancellation.at": 1,
+            **{k: 1 for k in ("ledger_rev", "money_rev", "version", "updated_at")},  # A1-e: the row's change marker
         },
     ).to_list(None)
     if day:
@@ -288,3 +291,41 @@ async def home_loans(bids: list[str], day: str | None = None) -> dict:
 
 def as_of_label() -> str:
     return clock.today().isoformat()
+
+
+_ROWS = Memo(300000)  # A1-e: per-booking contribution rows, reused only under the marker they were computed at
+
+
+async def per_booking(kind: str, rows: list[dict], key: tuple, compute) -> dict:
+    """{booking_id: value}: each booking's FIN contribution, recomputed only for bookings whose marker (ledger_rev,
+    money_rev, version, updated_at — read in the same document as the row) moved since. `key` carries the rest the
+    value depends on (day, P5 rule, masters stamp). The marker lives in the database, so every copy agrees; a value is
+    always computed from data read after its marker, so it is never older than the marker it is stored under."""
+    out, miss = {}, []
+    for r in rows:
+        hit = _ROWS.get((kind, r["id"], key), mark(r))
+        if hit is None:
+            miss.append(r)
+        else:
+            out[r["id"]] = hit
+    STATS[kind] = STATS.get(kind, 0) + len(miss)
+    c = RECOMPUTED.get()
+    if c is not None:
+        c[0] += len(miss)
+        c[1] += len(rows)
+    if miss:
+        got = await compute(miss)
+        for r in miss:
+            _ROWS.put((kind, r["id"], key), mark(r), got[r["id"]])
+            out[r["id"]] = got[r["id"]]
+    return out
+
+
+RECOMPUTED: contextvars.ContextVar = contextvars.ContextVar("pw_recomputed", default=None)  # [recomputed, rows]
+STATS: dict = {}  # bookings recomputed per kind, since start (lab / profile evidence)
+
+
+async def masters_stamp(cid: str) -> str:
+    from routers.catalogues import catalogue_stamp
+
+    return await catalogue_stamp(cid)
