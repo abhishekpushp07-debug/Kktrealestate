@@ -1,4 +1,4 @@
-# Phase A1-c + A1-d report (commits cf29738, 8c8b335)
+# Phase A1-c + A1-d report (commits cf29738 → 8dfbe8a, tag `phase-a1-d`)
 
 ## Golden-rule checklist (read before and after)
 - **Protect what is built:**
@@ -100,10 +100,29 @@
 - **FIN-5 Not yet scheduled:** ₹1.95 Cr.
 - `python3 tools/lab/seed_a1_tester.py` prints all of these again. It is idempotent.
 
-## Gates (8c8b335)
-- Harness: 302 responses, 0 differences. Tie-out: 0 failed. oldmodel: 8/8. CI: CLEAN.
-- Q-96: SEE_Q96
-- Standalone suite: SEE_SA
-- Replica-set suite: SEE_RS
-- Served == fresh: SEE_SERVED
-- Deployment check: SEE_DEPLOY
+## Gates
+- **Harness (8c8b335):** 302 responses, 0 differences.
+- **Tie-out:** 0 failed. **oldmodel:** 8/8. **Q-96:** IDENTICAL.
+- **CI build:** CLEAN, re-run at 8dfbe8a.
+- **Served == fresh:** 8dfbe8a, main.f6c544f9.js.
+- **Deployment check:** PASS.
+- **Standalone suite (8c8b335):** 1348 passed, 8 failed.
+  - Fixed in 775916f: prettier on two files, the stale permission matrix (new export route), the guard scan (the read-only export buttons are now allowed), and one lab line over 160 characters. After the fix, the format, guard and matrix tests and all A1 tests pass: 33 passed.
+  - Still failing (see below): home_bundle fy ×2 and stale_money.
+  - Baseline f5.
+- **Replica-set suite (775916f):** 1355 passed, 4 failed.
+  - The pod restarted at 15:06 during the first replica-set run, so it was run again by itself.
+  - Failures:
+    - Baseline f5.
+    - `test_home_bundle::…[fy-admin]` and `…[fy-accounts]`.
+    - `test_phase5s_s4_stale_money`.
+- **`test_phase5s_s4_stale_money`:**
+  - It asserts that the Masters ETag is unchanged. It passes alone (2 of 2 runs).
+  - In parallel it fails because other tests bump `catalogues_version`. This race was already known (catalogue ETag, see the r1 report). No A1 code touches catalogues.
+- **`test_home_bundle` fy (NEW, caused by my seed data, not by code):**
+  - The Home "Due vs received" widget counts the FY bills of cancelled bookings. The Dues register does not: "their demands never count — even Paid ones belong to the cancellation record". The difference is ₹15,50,100, exactly the FY bills on BK-2526-3886.
+  - The two surfaces were always inconsistent. No earlier cancellation had FY bills, so it never showed.
+  - I have **not** changed Home (Classic, out of scope). **Your decision:**
+    - (a) Fix the widget's match to exclude non-live bookings, like the register. A one-line Classic fix.
+    - (b) Seed the refund fact differently.
+  - The nightly 03:00 demo rebuild also resets the booking. `seed_a1_tester.py` re-creates it.
