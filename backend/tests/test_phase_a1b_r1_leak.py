@@ -1,9 +1,12 @@
 """Phase A1-b r1 · Q-131: an Account-only viewer gets zero P5 hint from any Powerful response (keys or values)."""
 
+import io
 import json
 import re
 
+import pypdf
 import requests
+from openpyxl import load_workbook
 
 from services import clock
 from tests.conftest import BASE
@@ -15,6 +18,8 @@ DRILLS = {
     "FIN-1": [("all", None)],
     "FIN-2": [("all", None), ("flow", "collected"), ("flow", "prev"), ("kind", "In hand"), ("kind", "Bounced")],
     "FIN-3": [("all", None)],
+    "FIN-4": [("all", None)],
+    "FIN-5": [("all", None), ("kind", "Billed"), ("kind", "Expected")],
 }
 
 
@@ -45,6 +50,23 @@ def _walk(x, where: str, names: set[str], bad: list):
             bad.append(f"{where}: {x[:80]}")
 
 
+def _file_text(code, f, h) -> list[str]:
+    """A1-d: every PDF page's text and every Excel cell, for the same scan."""
+    out = []
+    pdf = requests.post(f"{API}/powerful/fin/{code}/export/pdf", json={"filters": f}, headers=h, timeout=120)
+    assert pdf.status_code == 200 and pdf.content[:4] == b"%PDF", pdf.text[:200]
+    out += [pg.extract_text() for pg in pypdf.PdfReader(io.BytesIO(pdf.content)).pages]
+    md = pypdf.PdfReader(io.BytesIO(pdf.content)).metadata or {}
+    out += [str(v) for v in md.values()]
+    x = requests.post(f"{API}/powerful/fin/{code}/export/xlsx", json={"filters": f}, headers=h, timeout=120)
+    assert x.status_code == 200, x.text[:200]
+    wb = load_workbook(io.BytesIO(x.content))
+    out += wb.sheetnames + [str(wb.properties.title)]
+    for ws in wb.worksheets:
+        out += [str(c) for row in ws.iter_rows(values_only=True) for c in row if c is not None]
+    return out
+
+
 def test_account_only_responses_carry_no_p5_hint():
     names, bad = _data_names(), []
     fy = {"from_date": "2025-04-01", "to_date": clock.today().isoformat()}
@@ -52,7 +74,14 @@ def test_account_only_responses_carry_no_p5_hint():
         meta = requests.get(f"{API}/powerful/meta", headers=h, timeout=60).json()
         assert meta["account_only"] is True
         _walk(meta, "meta", names, bad)
-        for code, fs in (("FIN-1", [{}, {"as_of": "2026-03-31"}]), ("FIN-2", [{}, fy]), ("FIN-3", [{}])):
+        runs = (
+            ("FIN-1", [{}, {"as_of": "2026-03-31"}]),
+            ("FIN-2", [{}, fy]),
+            ("FIN-3", [{}]),
+            ("FIN-4", [fy]),
+            ("FIN-5", [{}]),
+        )
+        for code, fs in runs:
             for f in fs:
                 r = requests.post(f"{API}/powerful/fin/{code}", json={"filters": f}, headers=h, timeout=120)
                 assert r.status_code == 200, r.text
@@ -61,6 +90,7 @@ def test_account_only_responses_carry_no_p5_hint():
                     body = {"filters": f, "by": by, "id": id_}
                     d = requests.post(f"{API}/powerful/fin/{code}/drill", json=body, headers=h, timeout=120).json()
                     _walk(d, f"{code} drill {by}={id_}", names, bad)
+                _walk(_file_text(code, f, h), f"{code} files", names, bad)
         forced = {"filters": fy | {"modes": ["CASH"]}}
         r = requests.post(f"{API}/powerful/fin/FIN-2", json=forced, headers=h, timeout=120).json()
         assert r["totals"]["receipts"] == 0 and not r["receipts"]  # asking for P5 mode by code returns nothing

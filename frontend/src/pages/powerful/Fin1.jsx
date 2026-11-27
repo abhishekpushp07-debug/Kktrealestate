@@ -65,7 +65,7 @@ function Overview({ r, onDrill }) {
       <Cubes
         onPick={(id) =>
           id === "refunds"
-            ? null
+            ? onDrill({ by: "flow", id: "refund", title: "Cancelled bookings still awaiting a refund" })
             : onDrill({ by: "all", id: null, title: "Every booking behind these figures" })
         }
         list={[

@@ -5674,7 +5674,7 @@
    "DrillBody": {
     "properties": {
      "by": {
-      "pattern": "^(tower|project|all|day|bank|mode|kind|band|booking|flow)$",
+      "pattern": "^(tower|project|all|day|bank|mode|kind|band|booking|flow|month|rate|bucket)$",
       "title": "By",
       "type": "string"
      },
@@ -47504,6 +47504,71 @@
      }
     ],
     "summary": "Drill",
+    "tags": [
+     "powerful-reports"
+    ]
+   }
+  },
+  "/api/powerful/fin/{code}/export/{fmt}": {
+   "post": {
+    "description": "Royal PDF / Excel of exactly the JSON the screen shows (P5 keys already stripped for Account-only).",
+    "operationId": "export_file_api_powerful_fin__code__export__fmt__post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "code",
+      "required": true,
+      "schema": {
+       "title": "Code",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "fmt",
+      "required": true,
+      "schema": {
+       "title": "Fmt",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RunBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Export File",
     "tags": [
      "powerful-reports"
     ]

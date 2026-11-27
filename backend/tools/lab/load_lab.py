@@ -37,6 +37,7 @@ S2_SCREENS = {
     "booking": lambda b: [("booking/bundle", "GET", f"/api/bookings/{b}/bundle")],
 }  # fmt: skip
 WRITES = 15  # % of actions that write (REQ-690); --writes overrides
+FIN = 20  # A1-d: weight of Powerful Financials inside the report share; --fin 0 = the before run
 DB = "kkt_lab_run"
 PORT, PROXY = 8093, 8094
 BYPASS = os.environ.get("LOGIN_RATE_LIMIT_BYPASS_TOKEN", "kkt-test-bypass-local")
@@ -168,8 +169,16 @@ class Lab:
                          ("demands/kpis", "GET", "/api/demands/kpis")],
             }[w])  # fmt: skip
         elif kind == "report":
-            w = R.choices(["hub", "v3", "universal", "book", "pdf"], weights=[30, 40, 15, 5, 10])[0]
-            if w == "pdf":  # 5S S4 pocket 3: booking PDFs (statement / cost sheet / allotment) are CPU builds
+            w = R.choices(["hub", "v3", "universal", "book", "pdf", "fin"], weights=[24, 32, 12, 4, 8, FIN])[0]
+            if w == "fin":  # A1-d (Q-128): Powerful Financials, as the screen opens them, plus the odd PDF / Excel
+                code = R.choice(["FIN-1", "FIN-2", "FIN-3", "FIN-4", "FIN-5"])
+                f = R.choice([{}, {"as_of": "2026-09-30"} if code in ("FIN-1", "FIN-3") else {}])
+                calls = [(f"powerful {code}", "POST", f"/api/powerful/fin/{code}", {"filters": f})]
+                if R.random() < 0.15:
+                    fmt = R.choice(["pdf", "xlsx"])
+                    calls.append((f"powerful {fmt}", "POST", f"/api/powerful/fin/{code}/export/{fmt}", {"filters": f}))
+                await s.screen("powerful fin", [("powerful/meta", "GET", "/api/powerful/meta"), *calls])
+            elif w == "pdf":  # 5S S4 pocket 3: booking PDFs (statement / cost sheet / allotment) are CPU builds
                 bk, doc = R.choice(x["bks"]), R.choice(["statement", "cost-sheet", "allotment"])
                 await s.screen("booking pdf", [(f"{doc}.pdf", "GET", f"/api/bookings/{bk}/{doc}.pdf")])
             elif w == "hub":
@@ -378,7 +387,7 @@ def duplicates() -> dict:
 
 def write(a, counts, summary, tie, before, after):
     L = [f"# S9 load lab — {a.label} — workers={a.workers}",
-         f"Data: `{a.src}` copy → {counts}. Steps {a.steps} × {a.secs} s, think 1–4 s, mix 60 % browse / 25 % reports / 15 % writes; "
+         f"Data: `{a.src}` copy → {counts}. Steps {a.steps} × {a.secs} s, think 1–4 s, mix 60 % browse / 25 % reports (one in five Powerful Financials) / 15 % writes; "
          f"3 phones (Fast 4G, 4× CPU) at {a.phones_at} users. Host CPUs: {os.cpu_count()} (unpinned).", "",
          "| Users | req/s | errors | CPU avg / max % | RSS max MB | Mongo ops/s (q / ins / upd / cmd) | screens p95 over 1.5 s |",
          "|---|---|---|---|---|---|---|"]  # fmt: skip
@@ -418,6 +427,7 @@ if __name__ == "__main__":
     ap.add_argument("--phones-at", type=int, default=25)
     ap.add_argument("--out", required=True)
     ap.add_argument("--writes", type=int, default=15)
+    ap.add_argument("--fin", type=int, default=20)
     ap.add_argument("--copies", type=int, default=1)  # several backends on one DB, requests spread across them
     ap.add_argument("--redis", default=None)  # e.g. redis://127.0.0.1:6390/0 (local lab Redis only)
     ap.add_argument("--s2", action="store_true")
@@ -427,5 +437,5 @@ if __name__ == "__main__":
     ap.add_argument("--backend", default=BACKEND)  # a git worktree gives the before-numbers
     a = ap.parse_args()
     a.steps = [int(x) for x in a.steps.split(",")]
-    WRITES, S2, HOME_EXTRAS = a.writes, a.s2, a.home_extras
+    WRITES, S2, HOME_EXTRAS, FIN = a.writes, a.s2, a.home_extras, a.fin
     asyncio.run(main(a))

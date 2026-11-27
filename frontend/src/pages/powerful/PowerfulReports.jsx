@@ -9,10 +9,12 @@ import { Crown, Tabs } from "@/components/powerful/Shell";
 import { FilterBar } from "@/components/powerful/FilterBar";
 import { SavedViews } from "@/components/powerful/SavedViews";
 import { Drill } from "@/components/powerful/Drill";
+import { Exports } from "@/components/powerful/Exports";
 import { SECTION, makeJewels, secVars } from "@/components/powerful/theme";
 import { FIN1_TABS, Fin1 } from "./Fin1";
 import { FIN2_TABS, Fin2 } from "./Fin2";
 import { FIN3_TABS, Fin3 } from "./Fin3";
+import { FIN4_TABS, FIN5_TABS, Fin4, Fin5 } from "./Fin45";
 
 const EMPTY = {
   projects: [],
@@ -31,8 +33,8 @@ const EMPTY = {
   from_date: null,
   to_date: null,
 };
-const TABS = { "FIN-1": FIN1_TABS, "FIN-2": FIN2_TABS, "FIN-3": FIN3_TABS };
-const VIEWS = { "FIN-1": Fin1, "FIN-2": Fin2, "FIN-3": Fin3 };
+const TABS = { "FIN-1": FIN1_TABS, "FIN-2": FIN2_TABS, "FIN-3": FIN3_TABS, "FIN-4": FIN4_TABS, "FIN-5": FIN5_TABS };
+const VIEWS = { "FIN-1": Fin1, "FIN-2": Fin2, "FIN-3": Fin3, "FIN-4": Fin4, "FIN-5": Fin5 };
 const EXTRA = {
   "FIN-2": (m) => [
     ["modes", "Mode", m.modes],
@@ -100,13 +102,14 @@ function Report({ code, meta }) {
           ← Financials
         </Link>
       </p>
+      <Exports code={code} filters={filters} />
       {r ? (
         <Crown
           r={{ ...r, today: businessToday() }}
           asOf={filters.as_of || r.as_of}
           onAsOf={(v) =>
             setFilters(
-              code === "FIN-2"
+              ["FIN-2", "FIN-4"].includes(code)
                 ? {
                     ...filters,
                     to_date: v || null,

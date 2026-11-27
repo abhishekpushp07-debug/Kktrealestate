@@ -50,3 +50,11 @@ Above all: "the ultra-capable, ultra-fast, lightning-speed, ultra-powerful, and 
 **Authority (owner, 2026-11-27):** "Technical फैसले मैं लूँगा, बार-बार सवाल नहीं करूँगा. तुम्हारा भरोसा और authority लेकर काम जारी रखूँगा. नया खर्च या irreversible कदम ही अलग approval के लिए आएगा."
 - Meaning: the orchestrator takes the technical decisions without repeated questions, and keeps working under the owner's trust and authority.
 - Only NEW COST or IRREVERSIBLE steps go to the owner for separate approval.
+
+## Owner communication preference (2026-11-27)
+- No regular progress reports. Owner: "No i dont want that i will ask when i need to."
+- Keep working quietly, and answer fully whenever he asks.
+- Message him only for:
+  - a new cost or an irreversible step;
+  - "Safe to deploy" (Republish);
+  - a blocker that only he can clear.

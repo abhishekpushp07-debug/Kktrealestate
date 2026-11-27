@@ -46,6 +46,34 @@ def main():
     print("FIN-3 total due", r3["totals"]["due"], "90+", r3["totals"]["d90"], "bookings", len(d90))
     for x in sorted(d90, key=lambda x: -x["d90"])[:3]:
         print("  ", x["customer"], x["flat"], x["tower"], "90+", x["d90"], "oldest", x["oldest_bill"], x["oldest_due"])
+    refund_awaiting(h)
+    r5 = requests.post(f"{BASE}/powerful/fin/FIN-2", json={"filters": {"from_date": "2026-10-01", "to_date": "2026-10-31"}},
+                       headers=h, timeout=120).json()  # fmt: skip
+    print("Home-loan money, October 2026 (FIN-2 period 2026-10-01 → 2026-10-31):", r5["totals"]["loan"])
+
+
+REASON = "A1 tester: cancelled, refund awaiting"
+
+
+def refund_awaiting(h):
+    """A1-c: one cancelled booking whose refund is still to be paid (FIN-1 Refunds owed drill). Idempotent by reason."""
+    r1 = requests.post(f"{BASE}/powerful/fin/FIN-1/drill", json={"by": "flow", "id": "refund", "filters": {}},
+                       headers=h, timeout=120).json()  # fmt: skip
+    if not r1["count"]:
+        r3 = requests.post(f"{BASE}/powerful/fin/FIN-3", json={"filters": {}}, headers=h, timeout=120).json()
+        owing = {x["booking_id"] for x in r3["debtors"]}
+        top = requests.post(f"{BASE}/powerful/fin/FIN-1/drill", json={"by": "all", "id": None, "filters": {}},
+                            headers=h, timeout=120).json()["rows"]  # fmt: skip
+        pick = next(x for x in sorted(top, key=lambda x: x.get("received", 0))
+                    if x.get("received", 0) > 0 and x["booking_id"] not in owing)  # fmt: skip
+        r = requests.post(
+            f"{BASE}/bookings/{pick['booking_id']}/cancel", json={"reason": REASON}, headers=h, timeout=60
+        )
+        assert r.status_code == 200, r.text
+        r1 = requests.post(f"{BASE}/powerful/fin/FIN-1/drill", json={"by": "flow", "id": "refund", "filters": {}},
+                           headers=h, timeout=120).json()  # fmt: skip
+    for x in r1["rows"]:
+        print("Refund awaiting:", x["_d"]["title"], x["_d"]["sub"], "owed", x["due"])
 
 
 if __name__ == "__main__":

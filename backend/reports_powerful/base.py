@@ -178,14 +178,14 @@ async def refunds_owed(user: dict, f: dict, p5: bool) -> dict:
         q["project_id"] = {"$in": f["projects"]}
     if f.get("towers"):
         q["block_id"] = {"$in": f["towers"]}
-    bks = await db.bookings.find(q, {"_id": 0, "id": 1, "cancellation.at": 1, "cancellation.refund_paise": 1}).to_list(
-        None
-    )
+    proj = {"_id": 0, "id": 1, "cancellation.at": 1, "cancellation.refund_paise": 1, "customer_name": 1}
+    proj |= {"booking_number": 1, "flat_snapshot.flat_number": 1}
+    bks = await db.bookings.find(q, proj).to_list(None)
     bks = [b for b in bks if (clock.day_of((b.get("cancellation") or {}).get("at")) or "9999") <= day]
     recs = defaultdict(list)
     async for r in db.refunds.find({"booking_id": {"$in": [b["id"] for b in bks]}}, {"_id": 0}):
         recs[r["booking_id"]].append(r)
-    owed, n, unsplit = 0, 0, 0
+    owed, n, unsplit, rows = 0, 0, 0, []
     for b in bks:
         rs = recs.get(b["id"], [])
         paid = [r for r in rs if r.get("status") == "Paid" and (r.get("paid_date") or "9999") <= day]
@@ -200,7 +200,23 @@ async def refunds_owed(user: dict, f: dict, p5: bool) -> dict:
             left = max((split.get("Account") or 0) + (split.get("Other") or 0) - mine, 0)
         owed += left
         n += 1 if left else 0
-    return {"paise": owed, "bookings": n, "unsplit": unsplit}
+        if left:
+            flat = (b.get("flat_snapshot") or {}).get("flat_number") or ""
+            rows.append(
+                {
+                    "booking_id": b["id"],
+                    "k_flow": "refund",
+                    "due": left,
+                    "_sort": left,
+                    "_d": {
+                        "title": f"{b.get('customer_name') or '—'} · {flat}",
+                        "sub": f"{b.get('booking_number')} · cancelled {clock.day_of(b['cancellation'].get('at'))}",
+                        "link": f"/bookings/{b['id']}",
+                        "figs": [["Refund owed", left, "neg"]],
+                    },
+                }
+            )
+    return {"paise": owed, "bookings": n, "unsplit": unsplit, "rows": rows}
 
 
 def money_of(b: dict, p5: bool) -> dict:

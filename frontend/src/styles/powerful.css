@@ -1052,3 +1052,30 @@ button.pw-cube:focus-visible {
   color: var(--ink);
   background: #fff;
 }
+
+.pw-exports {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin: -30px 0 10px;
+}
+.pw-exports .pw-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.pw-exports .spin {
+  animation: pw-spin 0.9s linear infinite;
+}
+@keyframes pw-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@media (max-width: 640px) {
+  .pw-exports {
+    margin: 0 0 10px;
+    justify-content: flex-start;
+  }
+}

@@ -1,0 +1,151 @@
+[preview] building ERP bundle…
+yarn run v1.22.22
+$ /app/frontend/node_modules/.bin/craco build
+Cannot find ESLint plugin (ESLintWebpackPlugin).
+(node:9359) [DEP0176] DeprecationWarning: fs.F_OK is deprecated, use fs.constants.F_OK instead
+(Use `node --trace-deprecation ...` to show where the warning was created)
+Creating an optimized production build...
+Compiled successfully.
+
+File sizes after gzip:
+
+  138.12 kB         build/static/js/6310.1a2276e7.chunk.js
+  117.95 kB (+1 B)  build/static/js/main.0b2a7658.js
+  105.06 kB         build/static/js/8917.eb0526f4.chunk.js
+  35.27 kB          build/static/js/8354.8963f90b.chunk.js
+  25.34 kB          build/static/css/main.90489f2f.css
+  23.68 kB          build/static/js/466.91210a9b.chunk.js
+  22.78 kB          build/static/js/8579.1ec35d17.chunk.js
+  21.81 kB          build/static/js/2662.20708738.chunk.js
+  21.69 kB          build/static/js/2224.51a0ea77.chunk.js
+  19.38 kB          build/static/js/750.e97346c5.chunk.js
+  19.02 kB          build/static/js/5327.93303306.chunk.js
+  18.3 kB           build/static/js/4900.bf118231.chunk.js
+  16.12 kB          build/static/js/3457.115d4afc.chunk.js
+  15.68 kB          build/static/js/6919.8e0835bc.chunk.js
+  15.65 kB          build/static/js/4991.35a8395c.chunk.js
+  15.48 kB          build/static/js/3768.f0de0ca0.chunk.js
+  14.97 kB          build/static/js/9623.37f6efd2.chunk.js
+  13.92 kB          build/static/js/1118.19ca7a0d.chunk.js
+  13.7 kB           build/static/js/81.f6d542fb.chunk.js
+  13.6 kB           build/static/js/9176.edd027c6.chunk.js
+  13.24 kB          build/static/js/5632.ab87a495.chunk.js
+  12.89 kB          build/static/js/8446.69593cc7.chunk.js
+  12.21 kB          build/static/js/7667.59db9e61.chunk.js
+  11.44 kB          build/static/js/4096.0c98888c.chunk.js
+  11.42 kB          build/static/js/7640.63f5b9fe.chunk.js
+  11.3 kB           build/static/js/9031.11a8f815.chunk.js
+  11.27 kB          build/static/js/1829.06567aef.chunk.js
+  10.95 kB          build/static/js/6815.c50a79b9.chunk.js
+  10.66 kB          build/static/js/7209.760a3820.chunk.js
+  10.33 kB          build/static/js/4192.570a7e4d.chunk.js
+  10.29 kB          build/static/js/1311.04a94405.chunk.js
+  9.9 kB            build/static/js/1356.5336a780.chunk.js
+  9.65 kB           build/static/js/859.6f67090b.chunk.js
+  9.57 kB           build/static/js/1415.99bab6a2.chunk.js
+  9 kB              build/static/js/8016.4941b3a8.chunk.js
+  8.88 kB           build/static/js/4060.7bce8a68.chunk.js
+  8.87 kB           build/static/js/3341.eb8e6990.chunk.js
+  8.55 kB           build/static/js/1578.93153847.chunk.js
+  8.36 kB           build/static/js/275.47ce75a5.chunk.js
+  8.06 kB           build/static/js/7955.6dff3c0e.chunk.js
+  7.76 kB           build/static/js/8490.aa1e268d.chunk.js
+  7.36 kB           build/static/js/7500.20a8ba16.chunk.js
+  7.19 kB           build/static/js/4640.5d4741da.chunk.js
+  7.12 kB           build/static/js/3723.90744286.chunk.js
+  7.09 kB           build/static/js/7458.b1b2ec38.chunk.js
+  7.04 kB           build/static/js/9273.8a0b4dd3.chunk.js
+  7.01 kB           build/static/js/8167.fa628a8f.chunk.js
+  6.99 kB           build/static/js/1353.66010a57.chunk.js
+  6.92 kB           build/static/js/9212.b50a7f77.chunk.js
+  6.89 kB           build/static/js/2626.73eeff9c.chunk.js
+  6.86 kB           build/static/js/5828.90c1be63.chunk.js
+  6.72 kB           build/static/js/768.2e4e5d17.chunk.js
+  6.68 kB           build/static/js/1545.51f7f1f5.chunk.js
+  6.59 kB           build/static/js/5640.bcf2423a.chunk.js
+  6.52 kB           build/static/js/7008.3c737ea9.chunk.js
+  6.3 kB            build/static/js/7648.b9d57ee3.chunk.js
+  6.13 kB           build/static/js/8867.ea67bbe6.chunk.js
+  5.95 kB           build/static/js/1735.e4a0eb66.chunk.js
+  5.92 kB           build/static/js/9148.ac75597a.chunk.js
+  5.9 kB            build/static/js/7260.0535d99c.chunk.js
+  5.76 kB           build/static/js/1691.51ab8b58.chunk.js
+  5.76 kB           build/static/js/3788.c873d746.chunk.js
+  5.71 kB           build/static/js/4687.36236ab4.chunk.js
+  5.64 kB           build/static/js/1056.d9f31a7e.chunk.js
+  5.64 kB           build/static/js/8675.b210f9aa.chunk.js
+  5.55 kB           build/static/js/2523.6fcc48cb.chunk.js
+  5.53 kB           build/static/js/6441.00b804a2.chunk.js
+  5.51 kB           build/static/js/9164.f504f5cb.chunk.js
+  5.44 kB           build/static/js/5764.6615daf5.chunk.js
+  5.43 kB           build/static/js/8258.23011392.chunk.js
+  5.41 kB           build/static/js/4390.8811ee03.chunk.js
+  5.4 kB            build/static/js/9384.746612aa.chunk.js
+  5.37 kB           build/static/js/225.429e056b.chunk.js
+  5.11 kB           build/static/js/3620.4549afce.chunk.js
+  5.06 kB           build/static/js/483.745135de.chunk.js
+  4.93 kB           build/static/js/1636.40f114e9.chunk.js
+  4.72 kB           build/static/js/5573.cfb69012.chunk.js
+  4.69 kB           build/static/js/286.9ea69405.chunk.js
+  4.52 kB           build/static/js/1675.ccad9263.chunk.js
+  4.5 kB            build/static/js/4893.ab4b80a7.chunk.js
+  4.44 kB           build/static/js/3960.4632f567.chunk.js
+  4.39 kB           build/static/js/2859.68043009.chunk.js
+  4.05 kB           build/static/js/4719.df849097.chunk.js
+  4 kB              build/static/js/3797.98e45e80.chunk.js
+  3.99 kB           build/static/js/3498.a476db76.chunk.js
+  3.98 kB           build/static/js/8945.b1721654.chunk.js
+  3.82 kB           build/static/js/1397.7b680b30.chunk.js
+  3.81 kB           build/static/js/3545.353471fc.chunk.js
+  3.81 kB           build/static/js/5926.05175717.chunk.js
+  3.81 kB           build/static/js/688.39b3a294.chunk.js
+  3.73 kB           build/static/js/348.657b202e.chunk.js
+  3.7 kB            build/static/js/923.3a2c9334.chunk.js
+  3.49 kB           build/static/css/3576.9429dac8.chunk.css
+  3.42 kB           build/static/js/7113.2c711225.chunk.js
+  3.31 kB           build/static/js/5011.19d92cf7.chunk.js
+  3.29 kB           build/static/js/5769.94bb6192.chunk.js
+  3.27 kB           build/static/js/9935.f06d2e65.chunk.js
+  3.24 kB           build/static/css/2224.bc3dc551.chunk.css
+  3.24 kB           build/static/css/9148.bc3dc551.chunk.css
+  3.22 kB           build/static/js/1989.9d7c723d.chunk.js
+  3.21 kB           build/static/js/5677.567b7e54.chunk.js
+  2.89 kB           build/static/js/2737.207ad38f.chunk.js
+  2.78 kB           build/static/js/6724.32c1db56.chunk.js
+  2.67 kB           build/static/js/5026.3a06ca0e.chunk.js
+  2.59 kB           build/static/js/9465.9f12a355.chunk.js
+  2.15 kB           build/static/js/4208.4ee23486.chunk.js
+  2.14 kB           build/static/js/6196.1cf46bb9.chunk.js
+  2.08 kB           build/static/js/4495.494ef5ac.chunk.js
+  2.03 kB           build/static/js/610.d1a9aac1.chunk.js
+  1.9 kB            build/static/js/2519.9b94d210.chunk.js
+  1.84 kB           build/static/js/8229.33b5c963.chunk.js
+  1.74 kB           build/static/js/2243.ba6ea1a0.chunk.js
+  1.71 kB           build/static/js/9131.91023e67.chunk.js
+  1.63 kB           build/static/js/1137.35b16b85.chunk.js
+  1.57 kB           build/static/js/3666.101d1e2f.chunk.js
+  1.47 kB           build/static/js/6620.01c31476.chunk.js
+  1.31 kB           build/static/js/1539.b5bc4404.chunk.js
+  1.18 kB           build/static/js/4499.9150e9ed.chunk.js
+  1.16 kB           build/static/js/9590.8ff68b58.chunk.js
+  644 B             build/static/js/1568.f5fc548a.chunk.js
+  591 B             build/static/js/2698.e6d1ad50.chunk.js
+  591 B             build/static/js/5079.06e83e94.chunk.js
+  591 B             build/static/js/7460.2177eff3.chunk.js
+  591 B             build/static/js/317.08b7b681.chunk.js
+  448 B             build/static/js/9219.780fc4e6.chunk.js
+
+The project was built assuming it is hosted at /.
+You can control this with the homepage field in your package.json.
+
+The build folder is ready to be deployed.
+You may serve it with a static server:
+
+  yarn global add serve
+  serve -s build
+
+Find out more about deployment here:
+
+  https://cra.link/deployment
+
+Done in 13.37s.

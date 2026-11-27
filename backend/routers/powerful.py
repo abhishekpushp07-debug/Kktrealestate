@@ -1,17 +1,20 @@
 """Phase A1: Powerful reports · Financials API. Read-only: every figure comes from reports_powerful (ledger summary +
 services.definitions). Saved views are the only write (the viewer's own filter sets)."""
 
+import asyncio
+import hashlib
+import json
 import re
 import uuid
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, Field
 
 from db import db
-from deps import require_any
+from deps import report_scope_filter, require_any
 from reports_powerful import base as B
-from reports_powerful import fin1, fin2, fin3
-from services import jewels
+from reports_powerful import export, fin1, fin2, fin3, fin4, fin5
+from services import jewels, ttlcache
 from utils import ApiError, client_ip, now_iso, write_audit
 
 router = APIRouter(prefix="/powerful", tags=["powerful-reports"])
@@ -25,15 +28,15 @@ REPORTS = [
         "ready": True,
     },
     {"code": "FIN-3", "name": "Dues & Ageing", "question": "Who owes what, and for how long?", "ready": True},
-    {"code": "FIN-4", "name": "GST Register", "question": "What GST did we bill, by rate and month?", "ready": False},
+    {"code": "FIN-4", "name": "GST Register", "question": "What GST did we bill, by rate and month?", "ready": True},
     {
         "code": "FIN-5",
-        "name": "Cash-flow Forecast",
+        "name": "Forecast",
         "question": "What money should come in over the next 12 months?",
-        "ready": False,
+        "ready": True,
     },
 ]
-BUILDERS = {"FIN-1": fin1.build, "FIN-2": fin2.build, "FIN-3": fin3.build}
+BUILDERS = {"FIN-1": fin1.build, "FIN-2": fin2.build, "FIN-3": fin3.build, "FIN-4": fin4.build, "FIN-5": fin5.build}
 DAY = r"^\d{4}-\d{2}-\d{2}$"
 
 
@@ -60,7 +63,7 @@ class RunBody(BaseModel):
 
 
 class DrillBody(RunBody):
-    by: str = Field(pattern="^(tower|project|all|day|bank|mode|kind|band|booking|flow)$")
+    by: str = Field(pattern="^(tower|project|all|day|bank|mode|kind|band|booking|flow|month|rate|bucket)$")
     id: str | None = None
 
 
@@ -149,14 +152,54 @@ async def _run(code: str, user: dict, f: Filters) -> dict:
         raise ApiError(422, "As-of date cannot be in the future", "VALIDATION_ERROR")
     if fd.get("from_date") and fd.get("to_date") and fd["from_date"] > fd["to_date"]:
         raise ApiError(422, "From date is after the to date", "VALIDATION_ERROR")
-    return await BUILDERS[code](user, fd)
+    return await ttlcache.cached(_key(code, user, fd, today), CACHE_S, lambda: BUILDERS[code](user, fd))
+
+
+CACHE_S = 600  # A1-d: keyed on the shared data stamp, so any write gives a fresh build; repeats are instant
+MEDIA = {
+    "pdf": "application/pdf",
+    "xlsx": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+}
+
+
+def _key(code, user, fd, today, tail=""):
+    """Same figures for the same company, P5 rule, report scope, filters and day — never across viewers' rules."""
+    scope = json.dumps([B.sees_p5(user), report_scope_filter(user), fd], sort_keys=True, default=str)
+    return f"pw:{code}:{user['company_id']}:{hashlib.sha1(scope.encode()).hexdigest()}:{today}{tail}"
+
+
+def _public(out):
+    return _strip_p5({k: v for k, v in out.items() if k != "items"}, out["account_only"])
 
 
 @router.post("/fin/{code}")
 async def run(code: str, body: RunBody, user: dict = Depends(VIEW)):
-    out = await _run(code, user, body.filters)
-    out.pop("items", None)
-    return _strip_p5(out, out["account_only"])
+    return _public(await _run(code, user, body.filters))
+
+
+@router.post("/fin/{code}/export/{fmt}")
+async def export_file(code: str, fmt: str, body: RunBody, request: Request, user: dict = Depends(VIEW)):
+    """Royal PDF / Excel of exactly the JSON the screen shows (P5 keys already stripped for Account-only)."""
+    if fmt not in MEDIA:
+        raise ApiError(404, "Format must be pdf or xlsx", "NOT_FOUND")
+    out = _public(await _run(code, user, body.filters))
+    fd, today = body.filters.model_dump(), fin1.clock.today().isoformat()
+    build = export.pdf if fmt == "pdf" else export.xlsx
+    data = await ttlcache.cached(_key(code, user, fd, today, f":{fmt}"), CACHE_S, _async(build, code, out), local=True)
+    await write_audit(user, "report.powerful.export", "powerful_report", code, after={"format": fmt}, ip=client_ip(request))
+    name = (
+        f"{code}-{out['name'].replace(' ', '-').replace('&', 'and')}-{out.get('to_date') or out.get('as_of') or today}"
+    )
+    return Response(
+        data, media_type=MEDIA[fmt], headers={"Content-Disposition": f'attachment; filename="{name}.{fmt}"'}
+    )
+
+
+def _async(fn, *a):
+    async def run_():
+        return await asyncio.to_thread(fn, *a)
+
+    return run_
 
 
 @router.post("/fin/{code}/drill")
@@ -164,7 +207,11 @@ async def drill(code: str, body: DrillBody, user: dict = Depends(VIEW)):
     """The booking rows behind a card, tower or project figure (same rows the totals were summed from)."""
     out = await _run(code, user, body.filters)
     key = {"tower": "tower_id", "project": "project_id", "all": None}.get(body.by, f"k_{body.by}")
-    rows = [r for r in out["items"] if not key or r.get(key) == body.id]
+    rows = [
+        r
+        for r in out["items"]
+        if (r.get(key) == body.id if key else r.get("k_flow") not in ("prev", "refund"))  # "all" = this period's rows
+    ]
     rows.sort(key=lambda r: -r.get("_sort", r.get("due", 0)))
     return _strip_p5({"rows": rows, "count": len(rows)}, out["account_only"])
 
