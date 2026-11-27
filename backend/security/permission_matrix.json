@@ -1993,6 +1993,10 @@
   "reports.outstanding.view",
   "reports.project_statement.view"
  ],
+ "POST /api/powerful/fin/{code}/export/{fmt}": [
+  "reports.outstanding.view",
+  "reports.project_statement.view"
+ ],
  "POST /api/powerful/views": [
   "reports.outstanding.view",
   "reports.project_statement.view"

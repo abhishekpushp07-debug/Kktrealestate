@@ -53,6 +53,7 @@ EXCEPTIONS = {
     "more-edit",
     "add-floor-plan-range",
     "pw-add-hero",
+    "pw-exports",  # A1-d: read-only PDF / Excel downloads
     "tower-structure-editor",
     "tower-dialog",
     "project-dialog",

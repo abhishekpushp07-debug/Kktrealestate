@@ -387,7 +387,8 @@ def duplicates() -> dict:
 
 def write(a, counts, summary, tie, before, after):
     L = [f"# S9 load lab — {a.label} — workers={a.workers}",
-         f"Data: `{a.src}` copy → {counts}. Steps {a.steps} × {a.secs} s, think 1–4 s, mix 60 % browse / 25 % reports (one in five Powerful Financials) / 15 % writes; "
+         f"Data: `{a.src}` copy → {counts}. Steps {a.steps} × {a.secs} s, think 1–4 s, mix 60 % browse / 25 % reports "
+         f"(one in five Powerful Financials) / 15 % writes; "
          f"3 phones (Fast 4G, 4× CPU) at {a.phones_at} users. Host CPUs: {os.cpu_count()} (unpinned).", "",
          "| Users | req/s | errors | CPU avg / max % | RSS max MB | Mongo ops/s (q / ins / upd / cmd) | screens p95 over 1.5 s |",
          "|---|---|---|---|---|---|---|"]  # fmt: skip

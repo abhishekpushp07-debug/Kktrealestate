@@ -33,7 +33,13 @@ const EMPTY = {
   from_date: null,
   to_date: null,
 };
-const TABS = { "FIN-1": FIN1_TABS, "FIN-2": FIN2_TABS, "FIN-3": FIN3_TABS, "FIN-4": FIN4_TABS, "FIN-5": FIN5_TABS };
+const TABS = {
+  "FIN-1": FIN1_TABS,
+  "FIN-2": FIN2_TABS,
+  "FIN-3": FIN3_TABS,
+  "FIN-4": FIN4_TABS,
+  "FIN-5": FIN5_TABS,
+};
 const VIEWS = { "FIN-1": Fin1, "FIN-2": Fin2, "FIN-3": Fin3, "FIN-4": Fin4, "FIN-5": Fin5 };
 const EXTRA = {
   "FIN-2": (m) => [
