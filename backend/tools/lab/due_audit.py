@@ -44,8 +44,13 @@ due = {
     "FIN-1 Balance due": f1["due"],
     "FIN-3 Total due": f3["due"],
     "FIN-5 Billed, unpaid": f5["billed"],
-    "Customers (Σ outstanding)": customers_due(),
+    "Customers (Σ total due)": customers_due(),
 }
+ps = 0
+for p in requests.post(f"{BASE}/powerful/fin/FIN-1", json={"filters": {}}, headers=H, timeout=120).json()["projects"]:
+    g = get("/reports/project-statement", project_id=p["project_id"])
+    ps -= (g.get("grand") or g.get("totals") or {}).get("balance_signed_paise", 0)
+net = {"FIN-1 Net position": f1["net"], "FIN-3 Net position": f3["net"], "Project statement Balance (Σ, due sign)": ps}
 over = {
     "Payment dues overdue (demands/kpis)": get("/demands/kpis")["overdue_paise"],
     "Outstanding report overdue": ov2["overdue_paise"],
@@ -53,7 +58,7 @@ over = {
 }
 fy = {"Home Due vs received (FY due)": dvr, "Dues register (FY, basis due)": reg}
 bad = 0
-for name, grp in (("Balance due", due), ("Overdue", over), ("FY bills due", fy)):
+for name, grp in (("Balance due", due), ("Net position", net), ("Overdue", over), ("FY bills due", fy)):
     vals = set(grp.values())
     ok = len(vals) == 1
     bad += not ok

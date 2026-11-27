@@ -1081,3 +1081,10 @@ See `/app/memory/prd_phase11c.md`. Tested: `/app/test_reports/iteration_13.json`
     - The load lab mix now includes FIN (`--fin`).
     - The P5 leak test now also scans PDF text, PDF metadata and every Excel cell.
   - The tester residue from iterations 46/47 was removed with an audited purge (`tools/lab/purge_a1_tester.py`).
+  - A1-e (2026-11-27, `437a30e` → `4536e2f`):
+    - The Home "Due vs received" widget now uses the Dues register's definition: bills on cancelled bookings no longer count. The harness on a copy of preview data shows only that widget's value changing.
+    - `tools/lab/due_audit.py` checks that every "due" figure agrees. It lists two figures that still disagree, which need the owner's decision: Home ageing and the Outstanding report count dues gross per share, and the Customers list counts other charges twice.
+    - FIN-1, FIN-3 and FIN-5 now add up per-booking rows. Each row is cached by that booking's change marker, so a write on one booking recomputes only that booking. The `X-Fin-Rows` header shows how many rows were recomputed.
+    - FIN-2 now reads cheques in hand in one query. Meta options are keyed on the Masters stamp. PDF and Excel files are built in a separate process.
+    - The stale-money test now covers FIN-1…5 and isolates its Masters check on (epoch, catalogues_version).
+    - Q-128 is still not met: the lab is too noisy at about 30 samples per screen. Details are in `memory/qa/phaseA1/a1e_report.md`.

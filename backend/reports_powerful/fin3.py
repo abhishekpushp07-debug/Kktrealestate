@@ -132,13 +132,13 @@ async def build(user: dict, f: dict) -> dict:
     key = (day.isoformat(), today.isoformat(), p5, await B.masters_stamp(user["company_id"]))
     per = await B.per_booking("fin3", rows, key, lambda miss: _compute(miss, day, past, p5))
     bands, bills, debtors = dict.fromkeys(BANDS, 0), [], []
-    gross_all = adv_all = net_all = 0
+    gross_all = adv_all = 0
     for r in rows:
         x = per[r["id"]]
-        b, bl, adv = x["b"], x["bl"], x["adv"]
-        due = B.money_of(r, p5)["due"]
-        gross = sum(b.values())
-        gross_all, adv_all, net_all = gross_all + gross, adv_all + min(adv, gross), net_all + max(gross - adv, 0)
+        b, bl = x["b"], x["bl"]
+        m = B.money_of(r, p5)
+        due, gross = m["due"], sum(b.values())
+        gross_all, adv_all = gross_all + gross, adv_all + m["advance"]
         for k in BANDS:
             bands[k] += b[k]
         bills += bl
@@ -188,7 +188,8 @@ async def build(user: dict, f: dict) -> dict:
     totals = {
         "due": tot_due,
         "gross": gross_all,
-        "advance_offset": adv_all,
+        "advance": adv_all,
+        "net": tot_due - adv_all,
         "overdue": overdue,
         "d90": bands["90+"],
         "other_bills": bands["Other bills"],
@@ -198,7 +199,7 @@ async def build(user: dict, f: dict) -> dict:
     }
     ties = [
         {"check": "Σ bands = Σ open bills", "a": sum(bands.values()), "b": sum(x["open"] for x in bills)},
-        {"check": "Σ bands − advance on another share = Balance due (FIN-1)", "a": net_all, "b": tot_due},
+        {"check": "Σ bands = Balance due (FIN-1, per share)", "a": gross_all, "b": tot_due},
         {"check": "Σ customers = Total due", "a": sum(c["due"] for c in customers.values()), "b": tot_due},
     ]
     for x in ties:

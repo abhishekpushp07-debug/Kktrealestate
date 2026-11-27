@@ -8,6 +8,7 @@ import requests
 
 from services import clock
 from tests.conftest import BASE
+from tests.test_phase_a1a_powerful import _db
 
 API = f"{BASE}/api"
 
@@ -115,8 +116,9 @@ def _booking_view(h, bid: str) -> tuple[int, int, int]:
 
 
 def test_a_receipt_shows_at_once_in_fin1_fin2_fin3(admin_headers):
-    owing = [x for x in _drill(admin_headers, "FIN-1", "all")["rows"] if x["due"] >= 500000]
-    bid = owing[-1]["booking_id"]  # JRN-420 on a booking that owes: its due must drop by the receipt
+    acc = {b["id"] for b in _db().bookings.find({"summary.account_due_paise": {"$gte": 500000}}, {"id": 1})}
+    owing = [x for x in _drill(admin_headers, "FIN-1", "all")["rows"] if x["booking_id"] in acc]
+    bid = owing[-1]["booking_id"]  # JRN-420: its Account share owes, so an Account receipt lowers the per-share due
     before = _booking_view(admin_headers, bid)
     modes = requests.get(f"{API}/catalogues", headers=admin_headers, timeout=30).json()["types"]["payment_modes"]
     upi = next(m for m in modes if m.get("code") == "UPI")

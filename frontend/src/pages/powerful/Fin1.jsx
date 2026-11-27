@@ -94,10 +94,10 @@ function Overview({ r, onDrill }) {
             l: "Balance due",
             v: inr(t.due),
             cls: "neg",
-            s: "customers still owe",
+            s: "customers still owe, share by share",
           },
           { id: "not-billed", l: "Not yet billed", v: inr(t.notbilled), s: "stages to come" },
-          { id: "advance", l: "Advance held", v: inr(t.advance) },
+          { id: "advance", l: "Advance held", v: inr(t.advance), s: `net position ${inr(t.net)}` },
           {
             id: "refunds",
             l: "Refunds owed",
@@ -122,12 +122,14 @@ function Overview({ r, onDrill }) {
             { label: "Bills|raised", value: t.billed, kind: "sub", color: "#17694a" },
             { label: "Received", value: t.received, kind: "minus", color: "#2fa865" },
             { label: "Waived", value: t.waived, kind: "minus", color: "#d9b45a" },
-            { label: "Net|due", value: t.due - t.advance, kind: "sub", color: "#c0392b" },
+            { label: "Net|position", value: t.net, kind: "sub", color: "#7a4a8c" },
+            { label: "Advance|held", value: t.advance, kind: "plus", color: "#d9b45a" },
+            { label: "Balance|due", value: t.due, kind: "sub", color: "#c0392b" },
           ])}
         />
-        <div className="legend">
+        <div className="legend" data-testid="pw-net-position">
           <span>
-            Net due {exact(t.due - t.advance)} = Balance due {exact(t.due)} − Advance{" "}
+            Net position (due − advance) {exact(t.net)} = Balance due {exact(t.due)} − Advance held{" "}
             {exact(t.advance)}
           </span>
         </div>

@@ -10,8 +10,9 @@ from pydantic import Field, field_validator
 from db import db
 from deps import project_scope_filter, require
 from models_out import CustomersOut, CustomersOutPage
-from routers.crm import ProfileIn  # noqa: E402
+from routers.crm import ProfileIn
 from services import clock, ttlcache
+from services import definitions as D
 from services.kyc import (
     normalize_phone,
     seal,
@@ -329,20 +330,9 @@ async def list_customers(
         d["_id"]: d["due"]
         for d in await db.bookings.aggregate(
             [
-                {"$match": {"customer_id": {"$in": ids}, "status": "Active"}},
-                {
-                    "$group": {
-                        "_id": "$customer_id",
-                        "due": {
-                            "$sum": {
-                                "$add": [
-                                    {"$ifNull": ["$summary.due_paise", 0]},
-                                    {"$ifNull": ["$summary.other_charges_due_paise", 0]},
-                                ]
-                            }
-                        },
-                    }
-                },
+                # A1-e: due_paise already holds other charges (= outstanding); every live booking that still owes
+                {"$match": {"customer_id": {"$in": ids}, "status": {"$in": D.LIVE_BOOKING_STATUSES}}},
+                {"$group": {"_id": "$customer_id", "due": {"$sum": {"$ifNull": ["$summary.due_paise", 0]}}}},
             ]
         ).to_list(None)
     }

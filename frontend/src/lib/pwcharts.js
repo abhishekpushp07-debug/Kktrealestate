@@ -165,6 +165,11 @@ export function waterfall(steps, o = {}) {
       y1 = s.value;
       lvl = s.value;
       col = s.color;
+    } else if (s.kind === "plus") {
+      y0 = lvl;
+      y1 = lvl + s.value;
+      lvl = y1;
+      col = s.color;
     } else {
       y0 = lvl - s.value;
       y1 = lvl;
@@ -179,7 +184,7 @@ export function waterfall(steps, o = {}) {
     prevTop = s.kind === "minus" ? y0 : y1;
     g +=
       `<text x="${x + bw / 2}" y="${Y(y1) - 6}" font-size="${isNarrow() ? 10.5 : 12}" font-weight="700" text-anchor="middle"` +
-      ` fill="#1b2233">${s.kind === "minus" ? "−" : ""}${inr(s.value, isNarrow() ? 1 : 2)}</text>`;
+      ` fill="#1b2233">${s.kind === "minus" ? "−" : s.kind === "plus" ? "+" : ""}${inr(s.value, isNarrow() ? 1 : 2)}</text>`;
     s.label
       .split("|")
       .forEach(

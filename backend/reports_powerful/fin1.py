@@ -8,14 +8,16 @@ from datetime import date
 from db import db
 from reports_powerful import base as B
 from services import clock
+from services import definitions as D
 
 DEFS = [
     ("Total deal", "Agreement value plus every other charge agreed on the booking."),
     ("Bills raised", "Every demand, other-charge demand and agreement increase posted to the ledger."),
     ("Received", "Flat value received + other charges received = total received (cleared payments, less waivers)."),
     ("Waived", "Approved waivers; they settle a bill like money received."),
-    ("Balance due", "Bills raised − received − waived, where the customer still owes."),
-    ("Advance", "Money received beyond the bills raised so far."),
+    ("Balance due", "What customers still owe, share by share (as Home ageing and the Outstanding report)."),
+    ("Advance held", "Money received beyond the bills raised, share by share; it never settles another share's bill."),
+    ("Net position", "Balance due − Advance held (= the classic project statement's Balance)."),
     ("Not yet billed", "Total deal − bills raised: stages still to come."),
     ("P5 / Account", "The two shares; staff without P5 permission see the Account share only."),
     ("Home loan", "Disbursements by the customer's bank (part of the Account share)."),
@@ -135,6 +137,14 @@ async def build(user: dict, f: dict) -> dict:
             "check": "Billed = Received + Waived + Due − Advance",
             "a": tot["billed"],
             "b": tot["received"] + tot["waived"] + tot["due"] - tot["advance"],
+        },
+        {
+            "check": "Net position = classic project-statement Balance",
+            "a": full.get("net", 0),
+            "b": -D.two_sided(full.get("billed", 0), full.get("received", 0), full.get("waived", 0))[
+                "balance_signed_paise"
+            ],  # the statement's own two-sided balance of the same bookings
+            "ledger": True,
         },
         {"check": "Σ towers = total (Bills raised)", "a": sum(t["billed"] for t in tw), "b": tot["billed"]},
     ]

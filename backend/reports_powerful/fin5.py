@@ -57,7 +57,7 @@ async def build(user: dict, f: dict) -> dict:
     buckets = defaultdict(lambda: {"billed": 0, "expected": 0})
     by_project = defaultdict(lambda: {"billed": 0, "expected": 0, "unscheduled": 0})
     stages = defaultdict(lambda: {"expected": 0, "n": 0, "basis": None})  # (stage, planned day) — one date per row
-    items, billed_all, exp_all, offset_all = [], 0, 0, 0
+    items, billed_all, exp_all = [], 0, 0
     for r in rows:
         x = per[r["id"]]
         pname = lk["projects"].get(r["project_id"], {}).get("name", "—")
@@ -74,11 +74,8 @@ async def build(user: dict, f: dict) -> dict:
             st["expected"] += amt
             st["n"] += 1
             st["basis"] = it["basis"]
-        if x["off"]:
-            buckets[NOW]["billed"] -= x["off"]
-        billed_all += x["gross"] - x["off"]
-        offset_all += x["off"]
-        by_project[pname]["billed"] += x["gross"] - x["off"]
+        billed_all += x["gross"]
+        by_project[pname]["billed"] += x["gross"]
         exp_all += x["nb"]
     order = [NOW, *months, LATER, NOSCHED]
     month_rows = [{"bucket": k, **buckets[k], "total": buckets[k]["billed"] + buckets[k]["expected"]} for k in order]
@@ -99,7 +96,6 @@ async def build(user: dict, f: dict) -> dict:
         "next3": nxt3,
         "next12": sum(x["total"] for x in month_rows[1:13]),
         "unscheduled": buckets[NOSCHED]["expected"],
-        "offset": offset_all,
     }
     return {
         "code": "FIN-5",
@@ -137,7 +133,7 @@ async def _compute(miss: list[dict], blocks: dict, today, months: list[str], p5:
         m = B.money_of(r, p5)
         oc = (ex.get(r["id"]) or {}).get("other_charges") or []
         ds = dem.get(r["id"], [])
-        _, bills, adv = _age(r, r.get("summary") or {}, ds, oc, today, None, p5)
+        _, bills, _ = _age(r, r.get("summary") or {}, ds, oc, today, None, p5)
         gross = sum(x["open"] for x in bills)
         its = []
         for x in bills:
@@ -158,7 +154,7 @@ async def _compute(miss: list[dict], blocks: dict, today, months: list[str], p5:
         if not pct and nb:
             it = _item(r, "Expected", nb, NOSCHED, "No pending plan stage", None)
             its.append(it | {"stage": "No pending plan stage", "basis": None})
-        out[r["id"]] = {"items": its, "gross": gross, "off": min(adv, gross), "nb": nb}
+        out[r["id"]] = {"items": its, "gross": gross, "nb": nb}
     return out
 
 

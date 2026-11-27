@@ -65,10 +65,10 @@ function Overview({ r, onDrill }) {
           { id: "not-due", l: "Not due yet", v: inr(t.not_due) },
           { id: "other", l: "Other bills", v: inr(t.other_bills), s: "no due date" },
           {
-            id: "offset",
-            l: "Advance on another share",
-            v: inr(t.advance_offset),
-            s: "lowers the same booking's due",
+            id: "advance",
+            l: "Advance held",
+            v: inr(t.advance),
+            s: `net position ${inr(t.net)}`,
           },
         ]}
       />

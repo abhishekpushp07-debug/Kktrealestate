@@ -451,7 +451,7 @@ def _card(b: dict, blk: dict | None, proj: dict | None) -> dict:
         "cash_due_paise": s.get("cash_due_paise", 0),
         "account_due_paise": s.get("account_due_paise", 0),
         "other_charges_due_paise": s.get("other_charges_due_paise", 0),
-        "total_due_paise": s.get("due_paise", 0) + s.get("other_charges_due_paise", 0),
+        "total_due_paise": s.get("due_paise", 0),  # A1-e: due_paise already includes other charges
         "pending_cheques_paise": s.get("pending_cheques_paise", 0),
         "is_primary": True,
     }

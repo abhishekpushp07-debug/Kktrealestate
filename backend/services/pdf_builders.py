@@ -511,7 +511,7 @@ async def build_statement_pdf(booking_id: str, user: dict) -> tuple[bytes, str]:
                 _pdf.inr(s.get("cash_due_paise")),
                 _pdf.inr(s.get("account_due_paise")),
                 _pdf.inr(s.get("other_charges_due_paise")),
-                _pdf.inr(s.get("due_paise", 0) + s.get("other_charges_due_paise", 0)),
+                _pdf.inr(s.get("due_paise", 0)),
                 _pdf.inr(s.get("pending_cheques_paise")),
             ]
         ],
@@ -521,12 +521,12 @@ async def build_statement_pdf(booking_id: str, user: dict) -> tuple[bytes, str]:
         [
             ("Total paid", _pdf.inr(s.get("paid_paise"))),
             ("Pending cheques", _pdf.inr(s.get("pending_cheques_paise"))),
-            ("Total due", _pdf.inr(s.get("due_paise", 0) + s.get("other_charges_due_paise", 0))),
+            ("Total due", _pdf.inr(s.get("due_paise", 0))),
         ]
     )
     d.small(
         (
-            f"Total due in words: {amount_in_words(s.get('due_paise', 0) + s.get('other_charges_due_paise', 0))}. This is a system generated "
+            f"Total due in words: {amount_in_words(s.get('due_paise', 0))}. This is a system generated "
             f"statement; "
             f"errors and "
             f"omissions "

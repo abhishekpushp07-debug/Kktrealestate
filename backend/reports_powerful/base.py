@@ -3,6 +3,7 @@ project-statement and the ledger tie-out read) plus services.definitions — no 
 
 import contextvars
 from collections import defaultdict
+from datetime import date
 
 from db import db
 from services import clock
@@ -150,12 +151,16 @@ async def apply_as_of(rows: list[dict], f: dict) -> None:
     """Swap each booking's ledger totals for the ones dated on or before the As-of day (deal stays the agreement)."""
     if not is_past(f):
         return
-    sums = await ledger_summaries([r["id"] for r in rows], f["as_of"])
-    zero = dict.fromkeys(LEDGER_KEYS, 0)
+    ids = [r["id"] for r in rows]
+    sums = await ledger_summaries(ids, f["as_of"])
+    shares = await D.shares_as_of(ids, date.fromisoformat(f["as_of"]))  # per-share dues as of that day (A1-e)
+    zero = dict.fromkeys(LEDGER_KEYS + SHARE_KEYS, 0)
     for r in rows:
-        r["summary"] = {**(r.get("summary") or {}), **zero, **sums.get(r["id"], {})}
+        sh = {k: v for k, v in (shares.get(r["id"]) or {}).items() if k in SHARE_KEYS}
+        r["summary"] = {**(r.get("summary") or {}), **zero, **sums.get(r["id"], {}), **sh}
 
 
+SHARE_KEYS = ("cash_due_paise", "account_due_paise", "other_charges_due_paise")
 LEDGER_KEYS = (
     "total_udhar_paise",
     "total_jama_paise",
@@ -239,8 +244,15 @@ def money_of(b: dict, p5: bool) -> dict:
         deal = s.get("account_order_raised_paise", 0) + oc_total
         flat_recd, p5r = acct, 0
     received = flat_recd + other
-    ts = D.two_sided(billed, received, waived)
-    bal = ts["balance_signed_paise"]
+    keys = (
+        ("cash_due_paise", "account_due_paise", "other_charges_due_paise")
+        if p5
+        else ("account_due_paise", "other_charges_due_paise")
+    )
+    due = sum(
+        max(s.get(k, 0), 0) for k in keys
+    )  # A1-e (owner): per share, gross — one share's advance never settles another's bill
+    adv = sum(max(-s.get(k, 0), 0) for k in keys)
     return {
         "deal": deal,
         "billed": billed,
@@ -250,8 +262,9 @@ def money_of(b: dict, p5: bool) -> dict:
         "p5": p5r,
         "account": acct,
         "waived": waived,
-        "due": max(-bal, 0),
-        "advance": max(bal, 0),
+        "due": due,
+        "advance": adv,
+        "net": due - adv,
         "notbilled": max(deal - billed, 0),
     }
 
@@ -267,6 +280,7 @@ MONEY_KEYS = [
     "waived",
     "due",
     "advance",
+    "net",
     "notbilled",
     "loan",
     "n",
