@@ -1,5 +1,5 @@
 """A1-e: dump FIN-1..5 (several filter sets) from a code tree on a DB copy, to prove an optimisation changes no figure.
-  python fin_dump.py <backend_dir> <db> <out.json> [--twice]"""
+python fin_dump.py <backend_dir> <db> <out.json> [--twice]"""
 
 import asyncio
 import json

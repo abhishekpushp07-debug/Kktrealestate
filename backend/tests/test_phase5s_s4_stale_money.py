@@ -78,7 +78,11 @@ def test_receipt_is_on_every_money_surface_at_once(admin_headers, base_url, role
         cat1 = requests.get(f"{base_url}/api/catalogues", headers={**h, "If-None-Match": cat0.headers["etag"]})
         t1 = _db().audit_logs.find_one({}, {"created_at": 1}, sort=[("created_at", -1)])["created_at"]
         if attempt == 0:
-            rid, after, fin1 = r.json()["id"], _surfaces(h, b), _fin_of(h, b["id"])  # no wait at all: the next read must already be right
+            rid, after, fin1 = (
+                r.json()["id"],
+                _surfaces(h, b),
+                _fin_of(h, b["id"]),
+            )  # no wait at all: the next read must already be right
             rows = [_fin(h, c).headers["X-Fin-Rows"] for c in ("FIN-1", "FIN-3", "FIN-5")]
         if _masters_quiet(t0, t1, {b["id"], r.json()["id"]}):
             assert cat1.status_code == 304  # Masters unchanged by the receipt

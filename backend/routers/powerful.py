@@ -96,7 +96,9 @@ async def meta(user: dict = Depends(VIEW)):
     cid, p5 = user["company_id"], B.sees_p5(user)
     lk = await B.lookups(cid)
     ja = await jewels.assignments(cid)  # live: a stored jewel always wins
-    ms = await B.masters_stamp(cid)  # A1-e: options move with Masters, not with every receipt (a new receiver: ≤ 10 min)
+    ms = await B.masters_stamp(
+        cid
+    )  # A1-e: options move with Masters, not with every receipt (a new receiver: ≤ 10 min)
     opts = await ttlcache.cached(f"pw:meta:{cid}:{ms}", CACHE_S, lambda: _options(cid), stamped=True)
     flats, sales, modes, banks, receivers = opts
     return _meta(lk, ja, p5, flats, sales, modes, banks, receivers)
@@ -190,7 +192,9 @@ async def run(code: str, body: RunBody, response: Response, user: dict = Depends
     c = [0, 0]
     B.RECOMPUTED.set(c)
     out = _public(await _run(code, user, body.filters))
-    response.headers["X-Fin-Rows"] = f"{c[0]}/{c[1]}"  # A1-e: booking rows recomputed / read by this build (0/0 = cached)
+    response.headers["X-Fin-Rows"] = (
+        f"{c[0]}/{c[1]}"  # A1-e: booking rows recomputed / read by this build (0/0 = cached)
+    )
     return out
 
 

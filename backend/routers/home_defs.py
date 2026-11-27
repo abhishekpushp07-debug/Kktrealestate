@@ -191,8 +191,15 @@ async def due_vs_received(user, base, pid, rng):
     from routers.demand_register import _live_only
 
     due = 0
-    m = {**base, "voided": {"$ne": True}, "status": {"$nin": ["Voided", "Cancelled"]}, "due_date": {"$gte": f, "$lte": t}}
-    m = await _live_only(m, user["company_id"])  # A1-e: the register's definition — a cancelled booking's bills never count
+    m = {
+        **base,
+        "voided": {"$ne": True},
+        "status": {"$nin": ["Voided", "Cancelled"]},
+        "due_date": {"$gte": f, "$lte": t},
+    }
+    m = await _live_only(
+        m, user["company_id"]
+    )  # A1-e: the register's definition — a cancelled booking's bills never count
     async for x in db.demands.aggregate(
         [
             {"$match": m},
