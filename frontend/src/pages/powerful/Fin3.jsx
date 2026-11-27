@@ -136,7 +136,7 @@ function Debtors({ rows, onDrill, testid, title }) {
       <RoyalTable
         testid={testid}
         cols={DEBTOR_COLS}
-        keys={["due", "oldest_age", "phone"]}
+        keys={["due", "oldest_age", "next_due", "last_payment", "phone", "agreement"]}
         rows={rows}
         onRow={(x) =>
           onDrill({ by: "booking", id: x.booking_id, title: `${x.customer} · ${x.flat}` })

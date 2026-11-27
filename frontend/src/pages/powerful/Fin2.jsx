@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { donut, exact, inr, legend, stackedBars } from "@/lib/pwcharts";
 import { addDays, businessToday } from "@/lib/businessDay";
+import { DateInput } from "@/components/common/DateInput";
 import { Cubes, Html, Panel, Seg, Tells, Ties } from "@/components/powerful/Shell";
 import { RoyalTable } from "@/components/powerful/RoyalTable";
 
@@ -12,6 +13,14 @@ export const FIN2_TABS = [
   ["modes", "Modes"],
 ];
 const MODE_COLORS = ["#0f5c3d", "#1d3557", "#c8733a", "#8a63d2", "#2fa865", "#d9b45a", "#a83a5e"];
+const CUBE_DRILL = {
+  collected: { by: "flow", id: "collected", title: "Every receipt collected in the period" },
+  "vs-last": { by: "flow", id: "prev", title: "Receipts collected in the last period" },
+  receipts: { by: "flow", id: "collected", title: "Receipts in the period" },
+  avg: { by: "flow", id: "collected", title: "Receipts behind the average" },
+  "in-hand": { by: "kind", id: "In hand", title: "Cheques in hand" },
+  loan: { by: "mode", id: "LOAN_DISBURSEMENT", title: "Home-loan money" },
+};
 const money = (k, l, cls) => ({ k, l, r: true, f: (v) => exact(v), pf: (v) => inr(v, 2), cls });
 
 function presets() {
@@ -29,26 +38,70 @@ function presets() {
   };
 }
 
+// presets + a Custom From / To range on the shared date picker (REQ-747)
 export function Period({ r, setFilters, filters }) {
   const P = presets();
-  const on =
-    Object.keys(P).find((k) => P[k][0] === r.from_date && P[k][1] === r.to_date) || "custom";
+  const preset = Object.keys(P).find((k) => P[k][0] === r.from_date && P[k][1] === r.to_date);
+  const [custom, setCustom] = useState(!preset);
+  const on = custom ? "custom" : preset || "custom";
+  const pick = (k) => {
+    if (k === "custom") return setCustom(true);
+    setCustom(false);
+    setFilters({ ...filters, from_date: P[k][0], to_date: P[k][1] });
+  };
+  const today = businessToday();
   return (
     <div className="pw-period" data-testid="pw-period">
       <Seg
         name="period"
         on={on}
-        onPick={(k) => setFilters({ ...filters, from_date: P[k][0], to_date: P[k][1] })}
+        onPick={pick}
         opts={[
           ["month", "This month"],
           ["last", "Last month"],
           ["q3", "Last 3 months"],
           ["fy", "This FY"],
+          ["custom", "Custom"],
         ]}
       />
-      <span className="sub" data-testid="pw-period-label">
-        {r.from_date} → {r.to_date}
-      </span>
+      {on === "custom" ? (
+        <div className="pw-range" data-testid="pw-range">
+          <label>
+            From
+            <DateInput
+              value={r.from_date}
+              max={r.to_date}
+              required
+              onChange={(e) =>
+                e.target.value &&
+                setFilters({ ...filters, from_date: e.target.value, to_date: r.to_date })
+              }
+              data-testid="pw-range-from"
+            />
+          </label>
+          <label>
+            To
+            <DateInput
+              value={r.to_date}
+              max={today}
+              required
+              onChange={(e) =>
+                e.target.value &&
+                setFilters({
+                  ...filters,
+                  to_date: e.target.value,
+                  from_date: r.from_date > e.target.value ? e.target.value : r.from_date,
+                })
+              }
+              data-testid="pw-range-to"
+            />
+          </label>
+        </div>
+      ) : (
+        <span className="sub" data-testid="pw-period-label">
+          {r.from_date} → {r.to_date}
+        </span>
+      )}
     </div>
   );
 }
@@ -78,9 +131,7 @@ function Overview({ r, onDrill }) {
   return (
     <>
       <Cubes
-        onPick={(id) =>
-          id === "in-hand" && onDrill({ by: "kind", id: "In hand", title: "Cheques in hand" })
-        }
+        onPick={(id) => onDrill(CUBE_DRILL[id])}
         list={[
           {
             id: "collected",
@@ -224,15 +275,19 @@ function BankWise({ r, onDrill }) {
         onRow={(x) => onDrill({ by: "bank", id: x.bank, title: x.bank })}
       />
       <div className="pw-totband" data-testid="pw-bank-cash">
-        <span className="tt">Banks + counter receipts = Collected</span>
+        <span className="tt">
+          {r.account_only ? "Banks = Collected" : "Banks + P5 mode = Collected"}
+        </span>
         <div>
           <small>Banks</small>
           <b>{exact(tot)}</b>
         </div>
-        <div>
-          <small>Counter receipts</small>
-          <b>{exact(r.totals.cash)}</b>
-        </div>
+        {!r.account_only && (
+          <div>
+            <small>P5 mode</small>
+            <b>{exact(r.totals.cash)}</b>
+          </div>
+        )}
         <div>
           <small>Collected</small>
           <b className="pos">{exact(r.totals.collected)}</b>

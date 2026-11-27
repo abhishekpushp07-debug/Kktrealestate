@@ -141,7 +141,7 @@ async def build(user: dict, f: dict) -> dict:
         "ties": ties,
         "ties_ok": all(x["ok"] for x in ties),
         "insights": insights(tot, tw, p5),
-        "definitions": [{"term": a, "text": b} for a, b in DEFS],
+        "definitions": [{"term": a, "text": b} for a, b in DEFS if p5 or "P5" not in a + b],
         "items": items,
     }
 

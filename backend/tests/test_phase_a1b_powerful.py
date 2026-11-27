@@ -88,8 +88,9 @@ def test_fin1_refunds_owed_matches_classic_cancelled_report(admin_headers):
     assert t["refunds_owed"] == c["refund_pending"]
 
 
-def test_a_receipt_shows_at_once_in_fin1_fin2_fin3(admin_headers, work_booking):
-    bid = work_booking["id"] if isinstance(work_booking, dict) else work_booking
+def test_a_receipt_shows_at_once_in_fin1_fin2_fin3(admin_headers):
+    owing = [x for x in _drill(admin_headers, "FIN-1", "all")["rows"] if x["due"] >= 500000]
+    bid = owing[-1]["booking_id"]  # JRN-420 on a booking that owes: its due must drop by the receipt
     before = [_run(admin_headers, c) for c in ("FIN-1", "FIN-2", "FIN-3")]
     modes = requests.get(f"{API}/catalogues", headers=admin_headers, timeout=30).json()["types"]["payment_modes"]
     upi = next(m for m in modes if m.get("code") == "UPI")
@@ -108,7 +109,8 @@ def test_a_receipt_shows_at_once_in_fin1_fin2_fin3(admin_headers, work_booking):
     after = [_run(admin_headers, c) for c in ("FIN-1", "FIN-2", "FIN-3")]
     assert after[0]["totals"]["received"] - before[0]["totals"]["received"] == 123400
     assert after[1]["totals"]["collected"] - before[1]["totals"]["collected"] == 123400
-    assert before[2]["totals"]["due"] - after[2]["totals"]["due"] <= 123400
+    assert before[0]["totals"]["due"] - after[0]["totals"]["due"] == 123400
+    assert before[2]["totals"]["due"] - after[2]["totals"]["due"] == 123400
     assert all(x["ties_ok"] for x in after)
 
 

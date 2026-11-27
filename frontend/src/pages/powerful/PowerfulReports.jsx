@@ -83,7 +83,8 @@ function Report({ code, meta }) {
   const [sp, setSp] = useSearchParams();
   const [filters, setFilters] = useState(EMPTY);
   const [drill, setDrill] = useState(null);
-  const tab = sp.get("tab") || TABS[code][0][0];
+  const tabs = TABS[code].filter(([k]) => !(meta.account_only && k === "p5acc"));
+  const tab = tabs.some(([k]) => k === sp.get("tab")) ? sp.get("tab") : tabs[0][0];
   const J = useMemo(() => makeJewels(meta), [meta]);
   const q = useQuery({
     queryKey: ["powerful", code, filters],
@@ -122,7 +123,7 @@ function Report({ code, meta }) {
       )}
       {meta.account_only && (
         <div className="pw-ao" data-testid="pw-account-only-banner">
-          Account figures only — your role does not include P5.
+          Account figures
         </div>
       )}
       <FilterBar
@@ -142,7 +143,7 @@ function Report({ code, meta }) {
           />
         }
       />
-      <Tabs tabs={TABS[code]} on={tab} onTab={(k) => setSp({ tab: k })} />
+      <Tabs tabs={tabs} on={tab} onTab={(k) => setSp({ tab: k })} />
       <div className="pw-pane" key={tab} data-testid={`pw-pane-${tab}`}>
         {q.isError ? (
           <div className="pw-panel" data-testid="pw-error">

@@ -1,6 +1,7 @@
 """Phase A1: Powerful reports · Financials API. Read-only: every figure comes from reports_powerful (ledger summary +
 services.definitions). Saved views are the only write (the viewer's own filter sets)."""
 
+import re
 import uuid
 
 from fastapi import APIRouter, Depends, Request
@@ -59,7 +60,7 @@ class RunBody(BaseModel):
 
 
 class DrillBody(RunBody):
-    by: str = Field(pattern="^(tower|project|all|day|bank|mode|kind|band|booking)$")
+    by: str = Field(pattern="^(tower|project|all|day|bank|mode|kind|band|booking|flow)$")
     id: str | None = None
 
 
@@ -70,11 +71,15 @@ class ViewBody(BaseModel):
     tab: str | None = None
 
 
+P5_KEY = re.compile(r"p5|cash", re.IGNORECASE)
+
+
 def _strip_p5(x, account_only: bool):
+    """Q-131: an Account-only viewer gets no P5 / cash key at all, not even a zero."""
     if not account_only:
         return x
     if isinstance(x, dict):
-        return {k: _strip_p5(v, True) for k, v in x.items() if k != "p5"}
+        return {k: _strip_p5(v, True) for k, v in x.items() if not P5_KEY.search(k)}
     if isinstance(x, list):
         return [_strip_p5(v, True) for v in x]
     return x
@@ -84,6 +89,7 @@ def _strip_p5(x, account_only: bool):
 async def meta(user: dict = Depends(VIEW)):
     """Filter options from real data, the stored jewel of every project and tower, and the viewer's P5 rule."""
     cid = user["company_id"]
+    p5 = B.sees_p5(user)
     lk = await B.lookups(cid)
     ja = await jewels.assignments(cid)
     flats = await db.flats.find({"company_id": cid}, {"_id": 0, "flat_type_code": 1, "facing": 1}).to_list(None)
@@ -99,7 +105,7 @@ async def meta(user: dict = Depends(VIEW)):
     receivers = await db.payments.distinct("received_by", {"company_id": cid})
     return {
         "reports": REPORTS,
-        "account_only": not B.sees_p5(user),
+        "account_only": not p5,
         "palette": jewels.PALETTE,
         "meaning": jewels.MEANING,
         "projects": [
@@ -123,7 +129,11 @@ async def meta(user: dict = Depends(VIEW)):
         "customer_type": ["Regular", "Family"],
         "statuses": ["Active", "Completed", "Cancelled"],
         "sales": [{"id": s, "name": lk["users"].get(s, "—")} for s in sales if s],
-        "modes": [{"id": m["_id"], "name": m["name"]} for m in modes if m["_id"]],
+        "modes": [
+            {"id": m["_id"], "name": "P5 mode" if m["_id"] == fin2.P5_MODE else m["name"]}
+            for m in modes
+            if m["_id"] and (p5 or m["_id"] != fin2.P5_MODE)
+        ],
         "banks": sorted({b or "Unassigned" for b in banks}),
         "clearing": list(fin2.CLEARING),
         "received_by": [{"id": u, "name": lk["users"].get(u, "—")} for u in receivers if u],

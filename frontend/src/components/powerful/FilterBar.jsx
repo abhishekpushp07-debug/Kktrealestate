@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
+import { SECTION, secVars } from "./theme";
 
 const COUNT = (f) => Object.values(f).filter((v) => Array.isArray(v) && v.length).length;
 
@@ -84,48 +86,51 @@ export function FilterBar({ meta, filters, onApply, saved, extra = [] }) {
         </div>
         {saved}
       </div>
-      {open && (
-        <>
-          <div className="pw-sheet-bg" onClick={() => setOpen(false)} />
-          <div className="pw-sheet" data-testid="pw-filter-sheet">
-            <h3>Filters</h3>
-            {groups.map(([k, l, opts]) => (
-              <Group
-                key={k}
-                label={l}
-                opts={opts}
-                sel={draft[k]}
-                onToggle={toggle(k)}
-                testid={`pw-f-${k}`}
-              />
-            ))}
-            <div className="pw-acts">
-              <button
-                onClick={() =>
-                  setDraft(
-                    Object.fromEntries(
-                      Object.entries(draft).map(([k, v]) => [k, Array.isArray(v) ? [] : v]),
-                    ),
-                  )
-                }
-                data-testid="pw-filters-clear"
-              >
-                Clear all
-              </button>
-              <button
-                className="go"
-                onClick={() => {
-                  onApply(draft);
-                  setOpen(false);
-                }}
-                data-testid="pw-filters-apply"
-              >
-                Apply · show results
-              </button>
+      {open &&
+        createPortal(
+          // on document.body: an ancestor with a transform (page-enter) would pin a fixed sheet to itself
+          <div className="pw pw-portal" style={secVars(SECTION.fin)}>
+            <div className="pw-sheet-bg" onClick={() => setOpen(false)} />
+            <div className="pw-sheet" data-testid="pw-filter-sheet">
+              <h3>Filters</h3>
+              {groups.map(([k, l, opts]) => (
+                <Group
+                  key={k}
+                  label={l}
+                  opts={opts}
+                  sel={draft[k]}
+                  onToggle={toggle(k)}
+                  testid={`pw-f-${k}`}
+                />
+              ))}
+              <div className="pw-acts">
+                <button
+                  onClick={() =>
+                    setDraft(
+                      Object.fromEntries(
+                        Object.entries(draft).map(([k, v]) => [k, Array.isArray(v) ? [] : v]),
+                      ),
+                    )
+                  }
+                  data-testid="pw-filters-clear"
+                >
+                  Clear all
+                </button>
+                <button
+                  className="go"
+                  onClick={() => {
+                    onApply(draft);
+                    setOpen(false);
+                  }}
+                  data-testid="pw-filters-apply"
+                >
+                  Apply · show results
+                </button>
+              </div>
             </div>
-          </div>
-        </>
-      )}
+          </div>,
+          document.body,
+        )}
     </>
   );
 }

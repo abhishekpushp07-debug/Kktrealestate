@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import api from "@/lib/api";
 import { inr } from "@/lib/pwcharts";
+import { SECTION, secVars } from "./theme";
 
 // the booking rows behind a card / tower / project figure — the same rows the totals were summed from
 export function Drill({ code, filters, target, onClose }) {
@@ -11,8 +13,8 @@ export function Drill({ code, filters, target, onClose }) {
       .post(`/powerful/fin/${code}/drill`, { filters, by: target.by, id: target.id })
       .then((r) => setD(r.data));
   }, [code, filters, target]);
-  return (
-    <>
+  return createPortal(
+    <div className="pw pw-portal" style={secVars(SECTION.fin)}>
       <div className="pw-sheet-bg" onClick={onClose} />
       <div className="pw-drill" data-testid="pw-drill">
         <button className="pw-x" onClick={onClose} data-testid="pw-drill-close">
@@ -87,6 +89,7 @@ export function Drill({ code, filters, target, onClose }) {
           </div>
         )}
       </div>
-    </>
+    </div>,
+    document.body,
   );
 }

@@ -11,6 +11,7 @@ from reports_powerful import base as B
 from services import clock
 from services import definitions as D
 
+P5_MODE = "CASH"  # the payment mode the app labels "P5 mode"
 BOOKING_KEYS = ("flat_types", "floor_bands", "facing", "customer_type", "sales", "statuses")
 CLEARING = ("Cleared", "In hand", "Bounced")
 PROJ = {
@@ -59,7 +60,7 @@ def period(f: dict) -> tuple[str, str]:
     return f.get("from_date") or f"{t[:8]}01", t
 
 
-async def base_match(user: dict, f: dict) -> dict:
+async def base_match(user: dict, f: dict, p5: bool = True) -> dict:
     q = {"company_id": user["company_id"], **report_scope_filter(user)}
     if f.get("projects"):
         q["project_id"] = {"$in": f["projects"]}
@@ -68,7 +69,9 @@ async def base_match(user: dict, f: dict) -> dict:
     if any(f.get(k) for k in BOOKING_KEYS):
         q["booking_id"] = {"$in": [r["id"] for r in await B.bookings(user, f)]}
     if f.get("modes"):
-        q["payment_mode_code"] = {"$in": f["modes"]}
+        q["payment_mode_code"] = {"$in": [m for m in f["modes"] if p5 or m != P5_MODE]}
+    elif not p5:  # Q-131: an Account-only viewer never sees P5-mode receipts
+        q["payment_mode_code"] = {"$ne": P5_MODE}
     if f.get("banks"):
         q["bank_account_name"] = {"$in": [None if b == "Unassigned" else b for b in f["banks"]]}
     if f.get("received_by"):
@@ -84,9 +87,9 @@ def _shown(p: dict, p5: bool) -> int:
 
 
 def _row(p: dict, day: str, amt: int, kind: str) -> dict:
-    cash = p.get("payment_mode_code") == "CASH"
-    bank = "Counter (no bank)" if cash else (p.get("bank_account_name") or "Unassigned")
-    mode = p.get("payment_mode_name") or p.get("payment_mode_code") or "—"
+    cash = p.get("payment_mode_code") == P5_MODE
+    bank = "P5 mode" if cash else (p.get("bank_account_name") or "Unassigned")
+    mode = "P5 mode" if cash else (p.get("payment_mode_name") or p.get("payment_mode_code") or "—")
     return {
         "id": p["id"],
         "receipt": p.get("receipt_number"),
@@ -108,6 +111,7 @@ def _row(p: dict, day: str, amt: int, kind: str) -> dict:
         "k_bank": bank if kind in ("Cleared", "Reversed") else None,
         "k_mode": p.get("payment_mode_code") if kind in ("Cleared", "Reversed") else None,
         "k_kind": kind,
+        "k_flow": "collected" if kind in ("Cleared", "Reversed") else None,
         "_sort": abs(amt),
         "_d": {
             "title": f"{p.get('customer_name') or '—'} · {p.get('flat_number') or ''}",
@@ -143,7 +147,7 @@ def _group(rows: list[dict], key) -> dict:
 async def build(user: dict, f: dict) -> dict:
     p5 = B.sees_p5(user)
     fr, t = period(f)
-    q = await base_match(user, f)
+    q = await base_match(user, f, p5)
     cl = set(f.get("clearing") or CLEARING)
     rows = await collected(q, fr, t, p5) if "Cleared" in cl else []
     hand = []
@@ -159,7 +163,10 @@ async def build(user: dict, f: dict) -> dict:
     hand, bounced = [r for r in hand if r["amount"]], [r for r in bounced if r["amount"]]
     d0, d1 = date.fromisoformat(fr), date.fromisoformat(t)
     pt, pf = d0 - timedelta(days=1), d0 - timedelta(days=(d1 - d0).days + 1)
-    prev = _sum(await collected(q, pf.isoformat(), pt.isoformat(), p5)) if "Cleared" in cl else 0
+    prev_rows = await collected(q, pf.isoformat(), pt.isoformat(), p5) if "Cleared" in cl else []
+    for x in prev_rows:
+        x.update(k_day=None, k_bank=None, k_mode=None, k_flow="prev")
+    prev = _sum(prev_rows)
     total = _sum(rows)
     n = sum(1 for r in rows if r["kind"] == "Cleared")
     days = _group(rows, lambda r: r["day"])
@@ -188,7 +195,7 @@ async def build(user: dict, f: dict) -> dict:
     zero = {"n": 0, "amount": 0}
     bank_rows = [
         {"bank": b, "mode": m, **banks.get((b, m), zero), "in_hand": hand_bank.get((b, m), zero)["amount"]}
-        for (b, m) in sorted(set(banks) | {k for k in hand_bank if k[0] != "Counter (no bank)"})
+        for (b, m) in sorted(set(banks) | {k for k in hand_bank if k[0] != "P5 mode"})
     ]
     mode_rows = sorted(
         ({"mode_code": k, "mode": mode_names.get(k, k), **v} for k, v in modes.items()), key=lambda x: -x["amount"]
@@ -197,7 +204,7 @@ async def build(user: dict, f: dict) -> dict:
     ties = [
         {"check": "Σ day-book days = Collected", "a": sum(x["amount"] for x in day_rows), "b": total},
         {
-            "check": "Σ banks + counter receipts = Collected",
+            "check": "Σ banks + P5 mode = Collected" if p5 else "Σ banks = Collected",
             "a": sum(x["amount"] for x in bank_rows) + cash,
             "b": total,
         },
@@ -231,7 +238,7 @@ async def build(user: dict, f: dict) -> dict:
         "ties_ok": all(x["ok"] for x in ties),
         "insights": insights(totals, mode_rows, bank_rows, p5),
         "definitions": [{"term": a, "text": b} for a, b in DEFS],
-        "items": rows + hand + bounced,
+        "items": rows + hand + bounced + prev_rows,
     }
 
 
