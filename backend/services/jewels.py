@@ -96,7 +96,13 @@ async def assignments(cid: str) -> dict:
         if seed and seed != own:
             await _insert(cid, "tower", b["id"], seed)
             continue
-        free = [t for t in TOWER_ORDER if t not in used and t != own] or [t for t in TOWER_ORDER if t != own]
+        mine = {st["tower"].get(x["id"]) for x in blocks if x["project_id"] == b["project_id"]}
+        free = (
+            [t for t in TOWER_ORDER if t not in used and t != own]
+            or [t for t in TOWER_ORDER if t not in mine and t != own]  # all 12 in use: still unique inside the project
+            or [t for t in TOWER_ORDER if t != own]
+        )
         await _insert(cid, "tower", b["id"], free[0])
         used.add(free[0])
+        st["tower"][b["id"]] = free[0]
     return await _stored(cid)
