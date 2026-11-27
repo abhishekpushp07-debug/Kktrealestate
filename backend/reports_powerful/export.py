@@ -1,6 +1,7 @@
 """A1-d: Royal PDF and Excel for the five Financial reports, built from the same JSON the screen shows."""
 
 import io
+import re
 
 from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
@@ -145,7 +146,8 @@ def _pdf(code: str, out: dict, filters: str, total: int | None) -> tuple[bytes, 
                             title=head, author="KKT ERP")  # fmt: skip
     h2 = ParagraphStyle("h2", fontName=SANS_B, fontSize=10.5, spaceBefore=10, spaceAfter=5)
     body = ParagraphStyle("b", fontName=SANS, fontSize=8.2, leading=11)
-    story = [_CubeRow(_cubes(code, out)), Spacer(1, 6), Paragraph("What this tells you", h2)]
+    story = [Paragraph(_sym(filters), body), Spacer(1, 4)] if filters else []  # on the cover too, not only the header
+    story += [_CubeRow(_cubes(code, out)), Spacer(1, 6), Paragraph("What this tells you", h2)]
     story += [Paragraph("• " + _sym(x), body) for x in out.get("insights") or []]
     for title, key, cols in TABLES[code]:
         rows = out.get(key) or []
@@ -234,26 +236,28 @@ def _day(d: str) -> str:
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 
-def filter_line(f: dict, names: dict, today: str) -> str:
-    """The applied filters in plain words, e.g. "Filters: Shree Ganesh Heights · Tower A, B · BHK 2, 3 · Regular ·
-    1 Apr 2026 – 28 Nov 2026"; "All projects, all towers" when none are set. `names` maps ids to names."""
-    nm = lambda ids: ", ".join(names.get(i, i) for i in ids)
-    bits = [nm(f["projects"]) if f.get("projects") else "All projects"]
-    if f.get("towers"):
-        ts = [names.get(i, i) for i in f["towers"]]
-        bits.append("Tower " + ", ".join(t.removeprefix("Tower ").strip() for t in ts))
-    else:
-        bits.append("all towers")
-    if f.get("flat_types"):
-        bits.append("BHK " + ", ".join(x.upper().replace("BHK", "").strip() or x for x in f["flat_types"]))
-    for k, lbl in (("floor_bands", "Floors"), ("facing", "Facing"), ("customer_type", ""), ("sales", ""),
-                   ("statuses", "Status"), ("modes", "Mode"), ("banks", "Bank"), ("clearing", ""),
-                   ("received_by", "Received by")):  # fmt: skip
-        if f.get(k):
-            bits.append((f"{lbl} " if lbl else "") + nm(f[k]))
+CHIPS = [("projects", "Project"), ("towers", "Tower"), ("flat_types", "BHK"), ("floor_bands", "Floors"),
+         ("facing", "Facing"), ("customer_type", "Customer type"), ("sales", "Sale type"), ("statuses", "Status"),
+         ("modes", "Mode"), ("banks", "Bank"), ("clearing", "Clearing"), ("received_by", "Received by")]  # fmt: skip
+P5_WORD = re.compile(r"p5|cash|counter", re.IGNORECASE)
+
+
+def filter_line(f: dict, names: dict, p5: bool) -> str:
+    """The filters the viewer applied, in plain words: "Filters: Project = Shree Ganesh Heights · Tower = A, B".
+    "Filters: none (all data)" when none are set. An Account-only viewer never gets a P5 chip or value."""
+    chips = []
+    for k, label in CHIPS:
+        vals = [names.get(v, v) for v in f.get(k) or []]
+        if not p5:
+            vals = [v for v in vals if not P5_WORD.search(str(v))]
+        if k == "towers":
+            vals = [str(v).removeprefix("Tower ").strip() for v in vals]
+        if vals:
+            chips.append(f"{label} = {', '.join(map(str, vals))}")
     if f.get("from_date") or f.get("to_date"):
-        bits.append(f"{_day(f.get('from_date') or today)} – {_day(f.get('to_date') or today)}")
-    else:
-        bits.append(f"As of {_day(f.get('as_of') or today)}")
-    first = ", ".join(bits[:2]) if not f.get("projects") and not f.get("towers") else " · ".join(bits[:2])
-    return "Filters: " + " · ".join([first, *bits[2:]])
+        chips.append(
+            f"Period = {_day(f.get('from_date') or f['to_date'])} – {_day(f.get('to_date') or f['from_date'])}"
+        )
+    if f.get("as_of"):
+        chips.append(f"As of = {_day(f['as_of'])}")
+    return "Filters: " + (" · ".join(chips) if chips else "none (all data)")

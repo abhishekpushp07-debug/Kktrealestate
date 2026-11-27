@@ -203,8 +203,7 @@ async def export_file(code: str, fmt: str, body: RunBody, request: Request, user
     out = _public(await _run(code, user, body.filters))
     fd, today = body.filters.model_dump(), fin1.clock.today().isoformat()
     build = export.pdf if fmt == "pdf" else export.xlsx
-    per = {"from_date": out["from_date"], "to_date": out["to_date"]} if out.get("from_date") else {}
-    line = await _filter_line(user, fd | per, today)  # the period the report actually used (FIN-4 defaults to the FY)
+    line = await _filter_line(user, fd)  # only what the viewer set; the scope line already names the period
     data = await ttlcache.cached(
         _key(code, user, fd, today, f":{fmt}"), CACHE_S, _async(build, code, out, line), local=True
     )
@@ -226,13 +225,15 @@ def _async(fn, *a):
     return run_
 
 
-async def _filter_line(user: dict, fd: dict, today: str) -> str:
+async def _filter_line(user: dict, fd: dict) -> str:
     lk = await B.lookups(user["company_id"])
     names = {k: v["name"] for k, v in (lk["projects"] | lk["blocks"]).items()} | lk["users"]
     if fd.get("banks"):
         names |= {b["id"]: b.get("bank_name") or b.get("name") or b["id"]
                   async for b in db.bank_accounts.find({"id": {"$in": fd["banks"]}}, {"_id": 0})}  # fmt: skip
-    return export.filter_line(fd, names, today)
+    if fd.get("modes"):
+        names |= {m["code"]: m["name"] async for m in db.payment_modes.find({"code": {"$in": fd["modes"]}}, {"_id": 0})}
+    return export.filter_line(fd, names, B.sees_p5(user))
 
 
 @router.post("/fin/{code}/drill")

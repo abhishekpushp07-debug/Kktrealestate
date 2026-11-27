@@ -26,10 +26,13 @@ def test_rupees_indian_grouping_from_paise():
 
 
 def test_filter_line_in_plain_words():
-    names = {"p1": "Shree Ganesh Heights", "b1": "Tower A", "b2": "Tower B"}
-    f = {"projects": ["p1"], "towers": ["b1", "b2"], "flat_types": ["2BHK", "3BHK"], "sales": ["Regular"],
+    names = {"p1": "Shree Ganesh Heights", "b1": "Tower A", "b2": "Tower B", "CASH": "P5 mode", "UPI": "UPI"}
+    f = {"projects": ["p1"], "towers": ["b1", "b2"], "flat_types": ["2BHK"], "modes": ["CASH", "UPI"],
          "from_date": "2026-04-01", "to_date": "2026-11-28"}  # fmt: skip
-    assert filter_line(f, names, "2026-11-28") == (
-        "Filters: Shree Ganesh Heights · Tower A, B · BHK 2, 3 · Regular · 1 Apr 2026 – 28 Nov 2026"
+    assert filter_line(f, names, True) == (
+        "Filters: Project = Shree Ganesh Heights · Tower = A, B · BHK = 2BHK · Mode = P5 mode, UPI · "
+        "Period = 1 Apr 2026 – 28 Nov 2026"
     )
-    assert filter_line({}, names, "2026-11-28") == "Filters: All projects, all towers · As of 28 Nov 2026"
+    ao = filter_line(f, names, False)
+    assert "P5" not in ao and "Mode = UPI" in ao  # never a P5 chip or value for an Account-only viewer
+    assert filter_line({}, names, True) == "Filters: none (all data)"
