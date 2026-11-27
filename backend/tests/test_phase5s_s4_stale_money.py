@@ -7,7 +7,6 @@ from datetime import date
 
 import requests
 
-from services.ttlcache import _NOISE as NOISE
 from tests.conftest import BASE
 from tests.test_agreement_3a import _get, _p5_first_booking
 from tests.test_phase3j_iter21 import _modes
@@ -51,10 +50,11 @@ def _fin_of(h, bid):
     }
 
 
-def _masters_quiet(t0: str, t1: str, mine: set) -> bool:
-    """No one else wrote between t0 and t1 (parallel tests): only then can a moved Masters stamp be blamed on us."""
-    q = {"created_at": {"$gte": t0, "$lte": t1}, "entity_id": {"$nin": list(mine)}}
-    return not [a for a in _db().audit_logs.find(q, {"action": 1}) if not NOISE.match(a.get("action") or "")]
+def _masters_version():
+    """The Masters ETag is a pure function of (data epoch, catalogues_version) — see catalogue_stamp."""
+    db = _db()
+    v = (db.settings.find_one({"key": "catalogues_version"}) or {}).get("value", 0)
+    return v, [d.get("epoch") for d in db.cache_stamps.find({}, {"epoch": 1}).sort("_id")]
 
 
 def test_receipt_is_on_every_money_surface_at_once(admin_headers, base_url, role_lock):
@@ -66,7 +66,7 @@ def test_receipt_is_on_every_money_surface_at_once(admin_headers, base_url, role
     before = _surfaces(h, b)
     for attempt in range(6):  # isolation: retry until no parallel test wrote during our window
         cat0 = requests.get(f"{base_url}/api/catalogues", headers=h, timeout=60)
-        t0 = _db().audit_logs.find_one({}, {"created_at": 1}, sort=[("created_at", -1)])["created_at"]
+        v0 = _masters_version()
         r = requests.post(
             f"{base_url}/api/payments",
             json={"booking_id": b["id"], "amount": AMT, "payment_date": date.today().isoformat(),
@@ -76,7 +76,7 @@ def test_receipt_is_on_every_money_surface_at_once(admin_headers, base_url, role
         )  # fmt: skip
         assert r.status_code in (200, 201), r.text[:300]
         cat1 = requests.get(f"{base_url}/api/catalogues", headers={**h, "If-None-Match": cat0.headers["etag"]})
-        t1 = _db().audit_logs.find_one({}, {"created_at": 1}, sort=[("created_at", -1)])["created_at"]
+        v1 = _masters_version()
         if attempt == 0:
             rid, after, fin1 = (
                 r.json()["id"],
@@ -84,11 +84,11 @@ def test_receipt_is_on_every_money_surface_at_once(admin_headers, base_url, role
                 _fin_of(h, b["id"]),
             )  # no wait at all: the next read must already be right
             rows = [_fin(h, c).headers["X-Fin-Rows"] for c in ("FIN-1", "FIN-3", "FIN-5")]
-        if _masters_quiet(t0, t1, {b["id"], r.json()["id"]}):
+        if v0 == v1:  # isolation: no parallel test moved Masters in our window, so the ETag must hold
             assert cat1.status_code == 304  # Masters unchanged by the receipt
             break
-    else:
-        raise AssertionError("no quiet window in 6 tries")
+    else:  # a receipt that bumped Masters itself would land here every time
+        raise AssertionError("Masters moved in each of 6 receipt windows")
     p = AMT * 100
     assert after["booking received"] - before["booking received"] == p
     assert after["bundle received"] - before["bundle received"] == p
