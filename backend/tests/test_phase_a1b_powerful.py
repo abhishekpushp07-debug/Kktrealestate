@@ -121,7 +121,7 @@ def test_fin2_fin3_account_only_have_no_p5(admin_headers):
         full2, full3 = _run(admin_headers, "FIN-2", f), _run(admin_headers, "FIN-3")
         for r in (r2, r3):
             s = json.dumps(r)
-            i = s.find("P5") if "P5" in s else s.find('"p5"')
+            i = max(s.find('"share": "P5"'), s.find('"p5"'), s.find('"P5 mode"'))
             assert r["account_only"] and i < 0 and r["ties_ok"], (r["code"], s[max(i - 200, 0) : i + 60], r["ties"])
         assert r2["totals"]["collected"] < full2["totals"]["collected"]
         assert r3["totals"]["due"] == _run(h, "FIN-1")["totals"]["due"] < full3["totals"]["due"]

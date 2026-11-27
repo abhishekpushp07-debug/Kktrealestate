@@ -830,3 +830,13 @@ def migration_lock():
             _migration_idle()
         finally:
             fcntl.flock(fh, fcntl.LOCK_UN)
+
+
+@pytest.fixture
+def publish_lock():
+    """Tests that unpublish / republish a project website run one at a time (parallel workers share the projects)."""
+    import fcntl
+
+    with open("/tmp/kkt_project_publish.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield

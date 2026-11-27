@@ -224,13 +224,13 @@ function BankWise({ r, onDrill }) {
         onRow={(x) => onDrill({ by: "bank", id: x.bank, title: x.bank })}
       />
       <div className="pw-totband" data-testid="pw-bank-cash">
-        <span className="tt">Banks + cash = Collected</span>
+        <span className="tt">Banks + counter receipts = Collected</span>
         <div>
           <small>Banks</small>
           <b>{exact(tot)}</b>
         </div>
         <div>
-          <small>Cash</small>
+          <small>Counter receipts</small>
           <b>{exact(r.totals.cash)}</b>
         </div>
         <div>

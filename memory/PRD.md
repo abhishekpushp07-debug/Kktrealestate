@@ -1063,6 +1063,12 @@ See `/app/memory/prd_phase11c.md`. Tested: `/app/test_reports/iteration_13.json`
   - FIN-1 Money Position tabs: Overview, By project & tower, P5 vs Account, Table, Insights. Ledger tie-out (5 checks) and As-of are included. Money comes only from the ledger and definitions services.
   - Classic Reports and Universal are unchanged. Old report links are not redirected yet.
 - Next pockets:
+  - A1-b (`b452e31`):
+    - FIN-2 Collections: period presets, day book, bank-wise (equals the classic Bank-wise Receipts), cheques in hand / bounced on their own lines, modes, and mode/bank/clearing/received-by filters.
+    - FIN-3 Dues & Ageing: bands including "Other bills", top debtors, customers with oldest bill / age / last payment / next due / phone / agreement, a 6-month trend, and band drill to the bills. Total due ties to the FIN-1 Balance due.
+    - FIN-1 adds the Refunds owed cube and a real As-of (ledger lines dated on or before the day).
+    - Every cube drills. `definitions.open_lines` is shared by `_allocate`.
+    - Account-only login for the tester: accounts.ao@kkt.in.
   - A1-b: FIN-2 and FIN-3, then seed tester facts.
   - A1-c: FIN-4 (Account-only for everyone) and FIN-5 (no invented dates).
   - A1-d: royal PDF, Excel, data-stamp caching, load lab, P5 leak scan, then seed tester facts.

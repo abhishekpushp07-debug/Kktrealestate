@@ -229,7 +229,7 @@ def test_public_photo_needs_show_on_website_and_a_published_project():
         )
 
 
-def test_unpublished_project_cover_needs_the_staff_signature(A):
+def test_unpublished_project_cover_needs_the_staff_signature(A, publish_lock):
     from tests.locks import shared_record
     from tests.test_project_cover import JPG
 

@@ -357,7 +357,7 @@ def test_project_website_duplicate_slug(admin, sgh_id):
     assert "DUPLICATE_SLUG" in r.text
 
 
-def test_project_website_unpublish_republish(admin, sgh_id):
+def test_project_website_unpublish_republish(admin, sgh_id, publish_lock):
     cur = requests.get(f"{API}/cms/projects/{sgh_id}/website", headers=H(admin), timeout=15).json()
     v = cur["version"]
     # Unpublish

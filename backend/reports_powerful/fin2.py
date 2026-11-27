@@ -85,7 +85,7 @@ def _shown(p: dict, p5: bool) -> int:
 
 def _row(p: dict, day: str, amt: int, kind: str) -> dict:
     cash = p.get("payment_mode_code") == "CASH"
-    bank = "Cash" if cash else (p.get("bank_account_name") or "Unassigned")
+    bank = "Counter (no bank)" if cash else (p.get("bank_account_name") or "Unassigned")
     mode = p.get("payment_mode_name") or p.get("payment_mode_code") or "—"
     return {
         "id": p["id"],
@@ -104,9 +104,9 @@ def _row(p: dict, day: str, amt: int, kind: str) -> dict:
         "by": p.get("received_by_name") or "—",
         "amount": amt,
         "kind": kind,
-        "k_day": day,
-        "k_bank": bank,
-        "k_mode": p.get("payment_mode_code"),
+        "k_day": day if kind in ("Cleared", "Reversed") else None,  # day / bank / mode drills = money collected
+        "k_bank": bank if kind in ("Cleared", "Reversed") else None,
+        "k_mode": p.get("payment_mode_code") if kind in ("Cleared", "Reversed") else None,
         "k_kind": kind,
         "_sort": abs(amt),
         "_d": {
@@ -188,7 +188,7 @@ async def build(user: dict, f: dict) -> dict:
     zero = {"n": 0, "amount": 0}
     bank_rows = [
         {"bank": b, "mode": m, **banks.get((b, m), zero), "in_hand": hand_bank.get((b, m), zero)["amount"]}
-        for (b, m) in sorted(set(banks) | {k for k in hand_bank if k[0] != "Cash"})
+        for (b, m) in sorted(set(banks) | {k for k in hand_bank if k[0] != "Counter (no bank)"})
     ]
     mode_rows = sorted(
         ({"mode_code": k, "mode": mode_names.get(k, k), **v} for k, v in modes.items()), key=lambda x: -x["amount"]
@@ -196,7 +196,11 @@ async def build(user: dict, f: dict) -> dict:
     collected_ids = {r["id"] for r in rows if r["kind"] == "Cleared"}
     ties = [
         {"check": "Σ day-book days = Collected", "a": sum(x["amount"] for x in day_rows), "b": total},
-        {"check": "Σ banks + cash = Collected", "a": sum(x["amount"] for x in bank_rows) + cash, "b": total},
+        {
+            "check": "Σ banks + counter receipts = Collected",
+            "a": sum(x["amount"] for x in bank_rows) + cash,
+            "b": total,
+        },
         {"check": "Σ modes = Collected", "a": sum(x["amount"] for x in mode_rows), "b": total},
         {
             "check": "Cheques in hand / bounced are not in Collected",
