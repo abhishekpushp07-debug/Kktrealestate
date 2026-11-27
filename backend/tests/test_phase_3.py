@@ -337,7 +337,7 @@ def sgh_id(admin):
     pytest.fail("SGH project not found")
 
 
-def test_project_website_get(admin, sgh_id):
+def test_project_website_get(admin, sgh_id, publish_lock):
     r = requests.get(f"{API}/cms/projects/{sgh_id}/website", headers=H(admin), timeout=15)
     assert r.status_code == 200
     data = r.json()
