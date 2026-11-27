@@ -101,6 +101,8 @@ One connected chain for an Indian builder — Masters → Project → Tower → 
 | F-85 | **Rate × area = lump sum, live, everywhere**, identical on screen and server | Owner, Sales, Accounts | 3T |
 | F-86 | **Storage proof**: every file upload/download path and every saved record proven end to end, failure-safe, private, routed to the live storage on billpe.com | Owner | 3V |
 | F-87 | **CA Audit dashboard (PLANNED — not built; plan to be discussed with the owner first)**: Account-only (never P5), everything received into the bank, segmented, drill-down to every Account bill and receipt, GST/TDS, CA exports. Recorded in `queued_2026-11-24.md` §4 | Owner, CA | later |
+| F-88 | **Powerful reports · Financials** FIN-1…5 (Money Position, Collections, Dues & Ageing, GST Register, Forecast) | Owner, Accounts | A1 |
+| F-89 | **Powerful reports · Customers** CUS-1…5 (Customer 360 Statement Book, Payment Behaviour Scorecard, Today's Collection Call List, KYC & Documents Readiness, Cancellations/Transfers/Refunds/Waivers) | Owner, Accounts, Sales | A2 |
 | F-82 | **Speed: ultra fast and light, measured on the live site** (Speed monitor, no cold-start waits, one call per screen, small payloads, reports fast path, light frontend, workers, indexes, event-driven read models, canonical dates, layered cache incl. Redis, slim logs), all proven output-identical by the truth harness | All | 5S |
 
 ## Phases
@@ -146,6 +148,19 @@ Owner 2026-11-23 (afternoon), after the first publish attempt failed on missing 
 
 **Owner's phase order (2026-11-26):**
 - A = Reports. Plan: [reports_plan_v3.md](reports_plan_v3.md), plus the visual gallery at /review/reports-plan/v3.html. **A1 Financials approved 2026-11-27.** Docs: [phaseA1/requirement.md](phaseA1/requirement.md), [phaseA1/journeys.md](phaseA1/journeys.md).
+  - **A2 Customers (CUS-1…5) was ordered 2026-11-27 (night).** The owner was going to sleep. His words: "do not stop. Build the next five reports also, so in the morning I will see all ten reports at once … small pockets, the perfect pockets … Do not rush … plan the best, then execute."
+    - Docs: [phaseA2/requirement.md](phaseA2/requirement.md), [phaseA2/journeys.md](phaseA2/journeys.md).
+    - Order: close the A1 findings (PDF footer and filters, hot-reload hang, gallery lint) → independent retest → then A2, in pockets:
+      1. multi-section shell, with zero Financials change;
+      2. CUS-1;
+      3. CUS-2 + CUS-3;
+      4. CUS-4 + CUS-5;
+      5. exports, pooled speed lab (Q-128 + Q-135 together) and gates.
+    - Orchestrator decisions, made under the owner's authority:
+      - Promise dates and amounts are not recorded today. The cubes say so honestly, and no promise-entry feature is added.
+      - Scores A–E and call bands follow fixed rules (REQ-787/793).
+      - Transfers are flat moves within the same customer.
+      - Classic reports stay; there are no redirects yet.
 - B = Staff sign-in redesign.
 - C = CA Audit.
 

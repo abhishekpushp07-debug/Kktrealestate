@@ -1,0 +1,24 @@
+run 1: export 200 (92606 bytes), export workers before reload 2, /api/health 200 after 3.0 s, stale workers left 0
+run 2: export 200 (92606 bytes), export workers before reload 2, /api/health 200 after 2.9 s, stale workers left 0
+run 3: export 200 (92606 bytes), export workers before reload 2, /api/health 200 after 2.8 s, stale workers left 0
+admin@kkt.in FIN-1 filters={}: 2 pages, Page x of y on every page=True, filter line on every page=True, cover lines=['Filters: none (all data)', 'Filters: none (all data)'], P5 words=n/a (full access)
+admin@kkt.in FIN-1 filters={'modes': ['CASH', 'UPI'], 'towers': []}: 2 pages, Page x of y on every page=True, filter line on every page=True, cover lines=['Filters: Mode = Cash, UPI', 'Filters: Mode = Cash, UPI'], P5 words=n/a (full access)
+admin@kkt.in FIN-2 filters={}: 4 pages, Page x of y on every page=True, filter line on every page=True, cover lines=['Filters: none (all data)', 'Filters: none (all data)'], P5 words=n/a (full access)
+admin@kkt.in FIN-2 filters={'modes': ['CASH', 'UPI'], 'towers': []}: 2 pages, Page x of y on every page=True, filter line on every page=True, cover lines=['Filters: Mode = Cash, UPI', 'Filters: Mode = Cash, UPI'], P5 words=n/a (full access)
+admin@kkt.in FIN-3 filters={}: 4 pages, Page x of y on every page=True, filter line on every page=True, cover lines=['Filters: none (all data)', 'Filters: none (all data)'], P5 words=n/a (full access)
+admin@kkt.in FIN-3 filters={'modes': ['CASH', 'UPI'], 'towers': []}: 4 pages, Page x of y on every page=True, filter line on every page=True, cover lines=['Filters: Mode = Cash, UPI', 'Filters: Mode = Cash, UPI'], P5 words=n/a (full access)
+admin@kkt.in FIN-4 filters={}: 2 pages, Page x of y on every page=True, filter line on every page=True, cover lines=['Filters: none (all data)', 'Filters: none (all data)'], P5 words=n/a (full access)
+admin@kkt.in FIN-4 filters={'modes': ['CASH', 'UPI'], 'towers': []}: 2 pages, Page x of y on every page=True, filter line on every page=True, cover lines=['Filters: Mode = Cash, UPI', 'Filters: Mode = Cash, UPI'], P5 words=n/a (full access)
+admin@kkt.in FIN-5 filters={}: 4 pages, Page x of y on every page=True, filter line on every page=True, cover lines=['Filters: none (all data)', 'Filters: none (all data)'], P5 words=n/a (full access)
+admin@kkt.in FIN-5 filters={'modes': ['CASH', 'UPI'], 'towers': []}: 4 pages, Page x of y on every page=True, filter line on every page=True, cover lines=['Filters: Mode = Cash, UPI', 'Filters: Mode = Cash, UPI'], P5 words=n/a (full access)
+accounts.ao@kkt.in FIN-1 filters={}: 2 pages, Page x of y on every page=True, filter line on every page=True, cover lines=['Filters: none (all data)', 'Filters: none (all data)'], P5 words=[]
+accounts.ao@kkt.in FIN-1 filters={'modes': ['CASH', 'UPI'], 'towers': []}: 2 pages, Page x of y on every page=True, filter line on every page=True, cover lines=['Filters: Mode = UPI', 'Filters: Mode = UPI'], P5 words=[]
+accounts.ao@kkt.in FIN-2 filters={}: 3 pages, Page x of y on every page=True, filter line on every page=True, cover lines=['Filters: none (all data)', 'Filters: none (all data)'], P5 words=[]
+accounts.ao@kkt.in FIN-2 filters={'modes': ['CASH', 'UPI'], 'towers': []}: 2 pages, Page x of y on every page=True, filter line on every page=True, cover lines=['Filters: Mode = UPI', 'Filters: Mode = UPI'], P5 words=[]
+accounts.ao@kkt.in FIN-3 filters={}: 4 pages, Page x of y on every page=True, filter line on every page=True, cover lines=['Filters: none (all data)', 'Filters: none (all data)'], P5 words=[]
+accounts.ao@kkt.in FIN-3 filters={'modes': ['CASH', 'UPI'], 'towers': []}: 4 pages, Page x of y on every page=True, filter line on every page=True, cover lines=['Filters: Mode = UPI', 'Filters: Mode = UPI'], P5 words=[]
+accounts.ao@kkt.in FIN-4 filters={}: 2 pages, Page x of y on every page=True, filter line on every page=True, cover lines=['Filters: none (all data)', 'Filters: none (all data)'], P5 words=[]
+accounts.ao@kkt.in FIN-4 filters={'modes': ['CASH', 'UPI'], 'towers': []}: 2 pages, Page x of y on every page=True, filter line on every page=True, cover lines=['Filters: Mode = UPI', 'Filters: Mode = UPI'], P5 words=[]
+accounts.ao@kkt.in FIN-5 filters={}: 4 pages, Page x of y on every page=True, filter line on every page=True, cover lines=['Filters: none (all data)', 'Filters: none (all data)'], P5 words=[]
+accounts.ao@kkt.in FIN-5 filters={'modes': ['CASH', 'UPI'], 'towers': []}: 4 pages, Page x of y on every page=True, filter line on every page=True, cover lines=['Filters: Mode = UPI', 'Filters: Mode = UPI'], P5 words=[]
+ALL OK=True

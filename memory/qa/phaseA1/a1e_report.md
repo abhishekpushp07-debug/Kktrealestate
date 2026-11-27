@@ -124,3 +124,32 @@ What a rebuild still costs: reading all booking markers and summaries (one `book
   - ₹2,52,11,252 overdue (2,521,125,200 paise).
   - From A1-c/d: ₹28,01,341 refund, ₹19,20,716 home loan, ₹1.37 Cr 90+ dues.
 - `tools/lab/due_audit.py` now prints ₹ with Indian grouping next to the raw paise. `tests/test_a1_due_audit_format.py` covers the formatting.
+
+## Q-128 plan (orchestrator, 2026-11-28)
+- The pooled Q-128 lab does **not** run in A1. It runs **once, at the end of A2**, in a quiet window with no suites or builds running in parallel.
+- The protocol: 300 s steps, alternating before/after pairs, 10 and 25 users, pooling until every screen has n ≥ 150 per arm, and a report of pooled p50/p95/p99/n per screen.
+- FIN-1…5 and CUS-1…5 will both be in the mix, so one lab covers Q-128 and the new Q-135 together. Nothing that worsens an existing screen is released.
+
+## A1-f (iteration 48 findings closed; commits 3576ca1 → 5f09845, tag phase-a1-f)
+- Golden rules re-read before and after this pocket. Only export presentation, export-process lifecycle and a review-page lint changed. No money logic changed, no new cost, and live is untouched.
+- **(a) PDF footer and filters.**
+  - Every FIN PDF prints "Page x of y" on every page. It is a two-pass build: the first pass counts the pages.
+  - The applied filters appear in plain words on the cover (the first body line) and in every page header, for example "Filters: Project = Shree Ganesh Heights · Tower = A, B". With no filters the line reads "Filters: none (all data)".
+  - The Excel Summary sheet carries the same line.
+  - Account-only viewers never get a P5 chip or value. Asked for Mode = Cash, UPI, the line says "Mode = UPI".
+  - Proof is in `a1f/reload_and_pdf_proof.txt`: 5 reports × {no filter, Mode filter} × {admin, accounts.ao}, all 20 PDFs passed. On every page, "Page x of y" is right and the filter line is present, and the Account-only text contains no P5/Cash/Counter word.
+  - `tests/test_a1_due_audit_format.py` covers the chip wording and the P5 drop.
+- **(b) Hot-reload hang.**
+  - The export pool (spawn context, 1 daemonic worker) is terminated in the lifespan shutdown, and its join is bounded at 5 s.
+  - Proof, 3 runs in a row: run a PDF export → touch a .py file → `/api/health` 200 after 3.0 / 2.9 / 2.8 s, with 0 stale workers left.
+  - `tests/test_a1_export_shutdown.py` proves shutdown after an export takes under 10 s.
+  - Exports still run in the separate process.
+  - Output was rendered from the same report JSON with the a1-e `export.py` and with the a1-f one (`a1f/bytes_vs_a1e.txt`):
+    - Excel: identical except the filter line.
+    - PDF: every figure and row is identical. The only differences are the new filter line, the page labels, and row reflow at page breaks, because the cover line pushes some rows to the next page.
+- **(c) Review gallery lint.** `public/review/reports-plan/app.js` declares its chart globals and calls `window.donut`. ESLint `no-undef` passes on app.js and charts.js. There is no visual change and no app change.
+- **(d) Gates (5f09845, one suite mode as ordered).**
+  - Harness: 304 responses, 0 differences, 0 added fields. There are 9 order-only lists (rows tied on their sort key); the same 3 from i48 are among them, and nothing in this pocket touches them.
+  - Tie-out: 0 failed. oldmodel: 8/8. Q-96: IDENTICAL. CI build: CLEAN. Served == fresh (main.e8cf050f.js).
+  - Standalone suite: 1358 passed, 1 failed. The failure is the known, unrelated baseline `test_phase3f_engine::test_f5_project_statement_needs_project`.
+  - The replica-set suite was not run this pocket (orchestrator: one mode is enough).
