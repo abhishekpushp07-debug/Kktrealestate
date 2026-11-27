@@ -4,8 +4,10 @@ services.definitions). Saved views are the only write (the viewer's own filter s
 import asyncio
 import hashlib
 import json
+import multiprocessing
 import re
 import uuid
+from concurrent.futures import ProcessPoolExecutor
 
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import BaseModel, Field
@@ -212,9 +214,18 @@ async def export_file(code: str, fmt: str, body: RunBody, request: Request, user
     )
 
 
+_POOL = None
+
+
 def _async(fn, *a):
+    """A1-e: PDF / Excel are pure-Python CPU (reportlab, openpyxl); a thread would hold the GIL and stall every other
+    request on this worker, so they are built in one separate process."""
+
     async def run_():
-        return await asyncio.to_thread(fn, *a)
+        global _POOL
+        if _POOL is None:
+            _POOL = ProcessPoolExecutor(max_workers=1, mp_context=multiprocessing.get_context("spawn"))
+        return await asyncio.get_running_loop().run_in_executor(_POOL, fn, *a)
 
     return run_
 
