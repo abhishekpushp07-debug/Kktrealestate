@@ -460,6 +460,9 @@ async def ensure_indexes():
     await _indexes_business_compound()
     await _indexes_phase11a()
     await _indexes_phase3i()
+    await _ci(db.jewel_assignments, [("company_id", ASCENDING), ("kind", ASCENDING), ("ref_id", ASCENDING)], name="company_kind_ref",
+              unique=True)  # fmt: skip
+    await _safe_index(db.powerful_views, [("company_id", ASCENDING), ("user_id", ASCENDING), ("report", ASCENDING)], "company_user_report")
     await drop_redundant_indexes()
 
 

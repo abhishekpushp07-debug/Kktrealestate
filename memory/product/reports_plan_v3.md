@@ -154,3 +154,31 @@ Screen layout, top to bottom:
    - (c) leave them out for now (40 reports).
 2. **P5 visibility.** Should staff without P5 permission see Financials with Account only (P5 hidden), or not see Financials at all?
 3. **The visual gallery.** Approve the look from the mock-ups, or ask for changes.
+
+## 7. Owner feedback, 2026-11-27 02:12 (phone)
+- His words: "Look and feel starting is good, but the inner content is not royal at all. No segmentation, no tabbing, बेकार है."
+- His screenshot was today's Universal R1-CS "Company summary" on a phone: a plain label: value list per tower.
+- Gallery v2 has been ordered:
+  - tabs per report;
+  - royal segment cards per project → tower (progress ring, 3 big figure tiles, stacked bar, chips, "More" in a 2-column grid);
+  - a "Filters · N active" bottom sheet on the phone;
+  - card rows instead of tiny tables on the phone;
+  - a "Before → After" panel using his screenshot's data;
+  - phone first.
+- Universal upgrade: the owner will "decide after seeing the new samples". Until then Universal stays untouched.
+- Questions 1–3 of §6 are still open; ask them with gallery v2.
+
+## 8. Owner feedback, 2026-11-27 (gallery v2)
+- His words: "Far better, but all towers are in the same colour theme. Use multiple colour themes … all projects also different colour themes … Everywhere, you can't just put teal and be happy."
+- Gallery v3 has been ordered:
+  - A **royal jewel palette** of 12 themes: Emerald, Sapphire, Amethyst, Ruby, Topaz, Royal Teal, Rose-gold, Indigo, Copper, Jade, Burgundy, Champagne-gold.
+  - Every project and every tower gets its own theme. It is deterministic and stable across every report, PDF and Excel. No two towers on screen share a theme.
+  - **Meaning colours are fixed** (received green, due crimson, not billed grey, fixed P5/Account/Home-loan chip colours), with labels or icons, so meaning never depends on the theme.
+  - The section colour stays on the crown band and tabs; project and tower themes go on the cards.
+  - A colour key strip in the gallery.
+
+## 9. Owner approval, 2026-11-27 (gallery v3)
+1. "Approved, build the whole Financials section now."
+2. Universal's look will be discussed after Financials is built. Universal stays untouched until then.
+3. Stocks and Budgets are REPLACED by **Service & Possession** and **Team & Activity**. service-sla moves to Service & Possession.
+4. Staff without P5 permission see **Account figures only** in Financials.

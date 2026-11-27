@@ -49,6 +49,7 @@ const Reports = lazyRetry(() => import("@/pages/Reports"));
 const ReportsHubV3 = lazyRetry(() => import("@/pages/ReportsV3"));
 const ReportV3 = lazyRetry(() => import("@/pages/ReportV3"));
 const Universal = lazyRetry(() => import("@/pages/Universal"));
+const PowerfulReports = lazyRetry(() => import("@/pages/powerful/PowerfulReports"));
 const Exports = lazyRetry(() => import("@/pages/Exports"));
 const Customers = lazyRetry(() => import("@/pages/v2/Customers"));
 const CustomerDetail = lazyRetry(() => import("@/pages/v2/Customer360"));
@@ -133,6 +134,8 @@ const R = [
   ["messaging", "messaging.message.view", MessagingPage],
   ["roznamcha", "finance.roznamcha.view", Roznamcha],
   ["reports/exports", "reports.*", Exports],
+  ["reports/powerful/:code", "reports.project_statement.view|reports.outstanding.view", PowerfulReports],
+  ["reports/powerful", "reports.project_statement.view|reports.outstanding.view", PowerfulReports],
   ["reports", "reports.*|masters.flat.view", ReportsHubV3],
   ...(UNIVERSAL_READY ? [["reports/universal", "reports.*", Universal]] : []),
   ["reports/v3/:key", "reports.*|masters.flat.view", ReportV3],

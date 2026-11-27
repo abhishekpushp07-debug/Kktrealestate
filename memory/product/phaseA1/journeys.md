@@ -1,0 +1,89 @@
+# Phase A1: Journeys (acceptance criteria)
+
+Every journey also carries the golden-rule proof:
+- truth harness 0 differences on classic reports and Universal;
+- tie-out 0, oldmodel 8/8, Q-96 identical, both suite modes 0 new failures, CI clean, served == fresh.
+
+- **JRN-408 Open Financials**
+  - steps: Owner → Reports → Powerful → Financials → FIN-1.
+  - expected:
+    - It looks like gallery v3: crown band with question, chips, as-of and "Ties to ledger ✓"; the tab bar; cubes; the waterfall.
+    - Classic reports and Universal are still in place and unchanged.
+- **JRN-409 FIN-1 ties to the ledger**
+  - steps: Read FIN-1 for all projects, then for each project and each tower.
+  - expected:
+    - Bills raised = Σ ledger debits.
+    - Received + waived = Σ ledger credits.
+    - Every figure equals today's project-statement to the paisa.
+    - The waterfall closes and tower cards add up to the totals band.
+- **JRN-410 Multi-select filters**
+  - steps: Choose 2 projects, 2 towers, BHK 2 and 3, and Regular only. Apply, save as "Test view", reopen it.
+  - expected:
+    - Every cube, chart and row reflects exactly the filter set.
+    - The saved view restores all filters and the tab.
+    - Options are real data.
+- **JRN-411 Phone filters and cards**
+  - steps: At 390 px open FIN-1 → By project & tower, then Filters.
+  - expected:
+    - One "Filters · N active" button opens the bottom sheet.
+    - Tower cards show jewel crests, rings, 3 tiles, the bar and chips, and swipe per project.
+    - "More" opens the 2-column grid.
+    - No sideways scroll.
+- **JRN-412 Jewels are stable**
+  - steps: Note every tower's jewel. Add a new tower to a project. Reopen FIN-1, FIN-3 and the PDF.
+  - expected:
+    - Existing towers keep their jewels.
+    - The new tower gets an unused jewel, different from its project's.
+    - The same jewels appear in the PDF and Excel.
+- **JRN-413 Account figures only**
+  - steps: Log in as a user without P5 permission and open FIN-1…5, then the PDF and Excel.
+  - expected:
+    - Only Account figures appear, with the "Account figures" badge.
+    - No P5 amount, count, column or label appears in the JSON, the PDF text or the Excel cells (leak scan 0).
+- **JRN-414 FIN-2 Collections**
+  - steps: Open FIN-2 for this month. Visit Day book, Bank-wise, Cheques and Modes. Filter Mode = Cheque and Bank = one bank.
+  - expected:
+    - Day-book daily totals add up to the period total.
+    - Cheques in hand and bounced cheques are separate and not counted as collected.
+    - Bank-wise equals today's bank-receipts report.
+- **JRN-415 FIN-3 Dues & Ageing**
+  - steps: Open FIN-3 → Ageing bands → tap the 90+ band → open a customer.
+  - expected:
+    - Total due = FIN-1 Balance due.
+    - The band rows list the bills behind the number.
+    - The customer row shows oldest bill and age, last payment, next due, phone and agreement status.
+- **JRN-416 FIN-4 GST Register**
+  - steps: Open FIN-4 → Invoices, Rates, Series check.
+  - expected:
+    - It is Account-only for everyone.
+    - CGST + SGST = GST, and totals = Σ invoice GST.
+    - The 1/5/18 % split is shown month-wise.
+    - Every gap or skip is listed with its reason.
+- **JRN-417 FIN-5 Forecast without invented dates**
+  - steps: Open FIN-5 on data without planned stage dates.
+  - expected:
+    - Billed-unpaid is placed by due date.
+    - Unbilled stage amounts sit in "Not yet scheduled — no planned date".
+    - Billed-unpaid = FIN-1 Balance due, and Expected = FIN-1 Not yet billed.
+- **JRN-418 Drill everywhere**
+  - steps: Tap a cube, a bar segment and a table row on each FIN report.
+  - expected: Each opens the rows behind it, and a row opens its booking, customer, bill or receipt.
+- **JRN-419 Royal PDF and Excel**
+  - steps: Export FIN-1 and FIN-2 to PDF and Excel. Open the files.
+  - expected:
+    - The PDF has a cover, contents, cubes, charts, tables, insights, definitions, ₹ and jewels, page x of y, and the filters.
+    - The Excel has a crown band, a sheet per table plus Data, frozen headers, totals and ₹ formats.
+    - Both have the same figures as the screen.
+    - A repeat export of unchanged data is instant.
+- **JRN-420 A payment refreshes Financials**
+  - steps: Record a receipt on a booking, then reopen FIN-1, FIN-2 and FIN-3.
+  - expected:
+    - All three show it at once; no money figure is stale.
+    - Masters and other unrelated caches are not invalidated.
+- **JRN-421 Speed and nothing old changed**
+  - steps: Run the lab with FIN-1…5 in the mix at 10 and 25 users. Run all gates.
+  - expected:
+    - FIN API p95 is within Q-127.
+    - No existing screen is worse than +10 %.
+    - Gates are green.
+    - Classic reports and Universal give byte-identical figures.

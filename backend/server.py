@@ -973,6 +973,7 @@ from routers import speed as _speed
 from routers import structure as _structure
 from routers import templates as _templates
 from routers import trends as _trends
+from routers import powerful as _powerful
 from routers import universal as _universal
 from routers import waivers as _waivers
 
@@ -1047,6 +1048,7 @@ for r in (
     _project_loans.router,
     _elite_docs.router,
     _universal.router,
+    _powerful.router,
     _media.router,
     _speed.router,
 ):

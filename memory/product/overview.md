@@ -144,6 +144,13 @@ Owner 2026-11-23 (afternoon), after the first publish attempt failed on missing 
 3T. **Phase 3T: Simple flat types + saleable area everywhere + rate × area** (owner 2026-11-25, reported from billpe.com) → F-83, F-84, F-85. Docs: [phase3t/requirement.md](phase3t/requirement.md), [phase3t/journeys.md](phase3t/journeys.md). Takes priority over the rest of 5S (S2 and S4 pause at a safe point). Owner: "be sensitive to what we have built … small pockets."
 3V. **Phase 3V: Storage proof** (owner 2026-11-25: "take care that storage pipeline works perfectly", meaning files AND saved records) → F-86. Docs: [phase3v/requirement.md](phase3v/requirement.md), [phase3v/journeys.md](phase3v/journeys.md). Includes the approved nightly verified backup and "Download backup now".
 
+**Owner's phase order (2026-11-26):**
+- A = Reports. Plan: [reports_plan_v3.md](reports_plan_v3.md), plus the visual gallery at /review/reports-plan/v3.html. **A1 Financials approved 2026-11-27.** Docs: [phaseA1/requirement.md](phaseA1/requirement.md), [phaseA1/journeys.md](phaseA1/journeys.md).
+- B = Staff sign-in redesign.
+- C = CA Audit.
+
+**Golden rules:** [golden_rules.md](golden_rules.md). Read it before and after every piece of work.
+
 **Owner's overnight authority (2026-11-25):**
 - His words: "I'm going to sleep … keep building … Do not ask me to publish … Do not ask me any question. I authorise you to take each and every decision."
 - Overnight order:

@@ -38,3 +38,15 @@ Above all: "the ultra-capable, ultra-fast, lightning-speed, ultra-powerful, and 
 - **Phase A:** Reports. 50 reports, the 25 most important first. A deeper visual plan comes first, for approval. Universal Reports stay untouched.
 - **Phase B:** Staff sign-in redesign: company code signup, phone + PIN, approval by the Owner or Super Admin, section-level access.
 - **Phase C:** CA Audit dashboard (see `ca_audit_plan_draft.md`, `queued_2026-11-24.md` §4/4a).
+
+## Owner's refined rules (2026-11-27). These supersede the wording above where they differ
+1. Protect what is built and break nothing. Use the original as the base and don't rebuild without reason. **Nothing may affect live (billpe.com)** except through the owner's Republish.
+   - Original: जो बन चुका है, उसे बचाकर चलना. कुछ तोड़ना नहीं. Original को आधार बनाना, बेवजह दोबारा नहीं बनाना. Live पर कोई असर नहीं.
+2. Always work in small phases. Test and review each phase before moving on.
+3. Be ready, at the level of 10,000 people opening the app at once, in architecture, database, server, cache, Redis and logging. Claim capacity only once tests pass.
+4. Don't stop work. If stuck on a permission, a failing test or storage, keep working on another safe part. Put necessary cost or storage decisions in front of the owner in time.
+5. Give your best: the fastest, lightest, most capable and powerful, but never at the cost of quality and safety.
+
+**Authority (owner, 2026-11-27):** "Technical फैसले मैं लूँगा, बार-बार सवाल नहीं करूँगा. तुम्हारा भरोसा और authority लेकर काम जारी रखूँगा. नया खर्च या irreversible कदम ही अलग approval के लिए आएगा."
+- Meaning: the orchestrator takes the technical decisions without repeated questions, and keeps working under the owner's trust and authority.
+- Only NEW COST or IRREVERSIBLE steps go to the owner for separate approval.
