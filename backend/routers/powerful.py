@@ -14,7 +14,7 @@ from pydantic import BaseModel, Field
 from db import db
 from deps import report_scope_filter, require_any
 from reports_powerful import base as B
-from reports_powerful import cus1, export, export_pool, fin1, fin2, fin3, fin4, fin5
+from reports_powerful import cus1, cus2, cus3, export, export_pool, fin1, fin2, fin3, fin4, fin5
 from services import jewels, ttlcache
 from utils import ApiError, client_ip, now_iso, write_audit
 
@@ -43,10 +43,14 @@ REPORTS = [
 CUS_REPORTS: list[dict] = [  # A2: filled pocket by pocket; a section appears only once one of its reports is built
     {"code": "CUS-1", "name": "Customer 360 Statement Book",
      "question": "Everything about one customer, or all of them, one page each.", "ready": True},
+    {"code": "CUS-2", "name": "Payment Behaviour Scorecard", "question": "Who pays on time and who doesn't?",
+     "ready": True},
+    {"code": "CUS-3", "name": "Today's Collection Call List", "question": "Whom do we call today, and about what?",
+     "ready": True},
 ]  # fmt: skip
 SECTIONS = [("fin", "Financials", REPORTS), ("cus", "Customers", CUS_REPORTS)]
 BUILDERS = {"FIN-1": fin1.build, "FIN-2": fin2.build, "FIN-3": fin3.build, "FIN-4": fin4.build, "FIN-5": fin5.build,
-            "CUS-1": cus1.build}  # fmt: skip
+            "CUS-1": cus1.build, "CUS-2": cus2.build, "CUS-3": cus3.build}  # fmt: skip
 
 
 def _perms(code: str) -> tuple:

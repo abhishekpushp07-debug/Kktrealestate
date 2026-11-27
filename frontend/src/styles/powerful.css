@@ -1185,3 +1185,29 @@ button.pw-cube:focus-visible {
   margin: 18px 0 4px;
   color: var(--c1);
 }
+
+/* A2 CUS-3 call cards */
+.pw-calls {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.pw-call .pw-kv b {
+  text-align: left;
+  font-variant-numeric: normal;
+}
+.pw-call a.pw-chip {
+  margin-left: auto;
+  text-decoration: none;
+}
+.pw-call a.pw-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.pw-call a.pw-chip svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}

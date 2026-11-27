@@ -93,3 +93,22 @@ def test_cus1_book_pages_filters_and_background_job(admin_headers):
 
 def test_powerful_entry_needs_login():
     assert requests.get(f"{API}/powerful/meta", timeout=30).status_code in (401, 403)
+
+
+def _codes_everywhere(h) -> tuple[set, set, set]:
+    from openpyxl import load_workbook
+
+    scr = {c["code"] for c in _cus1(h)["customers"]}
+    pdf = requests.post(f"{API}/powerful/cus/CUS-1/export/pdf", json={"filters": {}}, headers=h, timeout=300)
+    text = "".join(p.extract_text() or "" for p in pypdf.PdfReader(io.BytesIO(pdf.content)).pages)
+    xl = requests.post(f"{API}/powerful/cus/CUS-1/export/xlsx", json={"filters": {}}, headers=h, timeout=300)
+    ws = load_workbook(io.BytesIO(xl.content))["Customers"]
+    return scr, {c for c in scr if c in text}, {r[1] for r in ws.iter_rows(min_row=2, values_only=True) if r[1]}
+
+
+def test_cus1_every_customer_for_both_visibilities(admin_headers):
+    """Root A2: an Account-only viewer sees EVERY customer (Account figures) — screen, Statement Book and Excel."""
+    a = _codes_everywhere(admin_headers)
+    with account_only_login() as h:
+        o = _codes_everywhere(h)
+    assert a[0] and a[0] == a[1] == a[2] == o[0] == o[1] == o[2], [len(x) for x in a + o]
