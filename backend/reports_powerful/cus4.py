@@ -75,6 +75,7 @@ async def build(user: dict, f: dict) -> dict:
             "checks": {k: ("✓" if v else "✗") for k, v in fl.items()}, "present": have, "required": len(fl),
             "complete_pct": round(100 * have / len(fl)), "complete": done,
             "missing": [k for k, v in fl.items() if not v], "k_missing": None,
+            "missing_text": ", ".join(k for k, v in fl.items() if not v) or "—",
             "days_pending": (day - date.fromisoformat(bd[:10])).days if (bd and not done) else 0,
             "_sort": -have,
         })  # fmt: skip

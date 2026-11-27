@@ -208,7 +208,9 @@ function Report({ code, meta }) {
       <div className="pw-pane" key={tab} data-testid={`pw-pane-${tab}`}>
         {q.isError ? (
           <div className="pw-panel" data-testid="pw-error">
-            Could not load this report.
+            {sec === "fin"
+              ? "Could not load this report."
+              : "This report could not load — try again"}
           </div>
         ) : r ? (
           <View

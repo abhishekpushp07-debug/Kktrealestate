@@ -110,3 +110,67 @@ Golden rules (`memory/product/golden_rules.md`) re-read before and after every p
   - **Waivers:** the `target.share` is recorded. P5-share waivers are hidden from Account-only, and "P5" is removed from the target label.
   - **Transfers:** have no amounts.
 - **Tests.** `tests/test_phase_a2_cus45.py`: 3 passed.
+
+## Correction inside P5 (root): CUS-2 and CUS-3 for viewers without P5 (A1 REQ-756)
+- **CUS-2, without P5 access.** Every figure is computed on the Account share alone (`cus2.settle_days`):
+  - on-time %, average days late, bills due and paid late come from Account bill lines (`account_demand_paise`) against Account paid-to-date (`account_paid_cum_paise`, oldest first);
+  - bounces count Account receipts only;
+  - waivers exclude P5-share waivers;
+  - score and trend use the same Account-only rule.
+- **CUS-2, full access.** Unchanged: it uses `definitions.bill_settle_days` and still matches the classic report (that tie test is admin-only).
+- **Tests.**
+  - `test_cus2_account_only_is_computed_on_account_lines_alone` recomputes bills due, on time, late, average days late and waivers from the database independently, for every customer.
+  - `test_cus3_account_only_cards_come_from_fin3_account_lines` checks three things. First, every Account-only CUS-3 card's overdue, due and next due equal FIN-3's Account-only debtor row. Second, the oldest-bill age and "about" come from FIN-3's Account-only open bills. Third, the band follows from them.
+  - Both pass.
+
+## Deviations (accepted by root)
+1. **CUS-3 "Later" band.** Shown under All only. It holds money due with no bill due within 30 days, so that every booking sits in exactly one band.
+2. **CUS-4, no co-applicants.** With no co-applicant recorded, the customer's PAN Card / Aadhaar Card Masters documents count as the PAN / Aadhaar files.
+3. **Seeded promise note.** There is no promise-note API, so the seed writes the note directly to the booking. It is tagged `tscheck-a2` and removed by `seed_a2_tester.py --purge`.
+4. **CUS-5 for Account-only.** Cancellation amounts and forfeitures are hidden (the record does not split them by share).
+5. **CUS-5 waivers.** P5-share waivers are hidden from Account-only viewers.
+
+## P5 · Exports, freshness, leak scan and tie-out (commit below)
+- **Exports.** Royal PDF and Excel for CUS-2…5, generic layouts in `export.py`. CUS columns that no row carries (amounts not sent to Account-only) are left out; FIN layouts are unchanged. Every page carries "Page x of y" and the filter line (checked for admin and accounts.ao).
+- **REQ-813 freshness.** Every CUS build is cached on the shared data stamp, which moves on every audited write (receipt, bill, waiver, refund, cancellation, transfer, KYC, document). The money rows come from the ledger summary. `tests/test_phase_a2_fresh.py` passes, with no wait, for three writes:
+  - a document upload moves CUS-4, and deleting it moves CUS-4 back;
+  - a KYC status change moves CUS-1;
+  - a receipt moves CUS-1 received and CUS-3 due by exactly 100000 paise = ₹1,000.
+- **Q-138 / Q-139 leak scan** (`tests/test_phase_a2_leak_tie.py`). Checked for accounts.ao over JSON for 3 filter sets, the CUS-1 timelines, and PDF text + Excel cells for CUS-1…5:
+  - **0** P5 hints;
+  - **0** full PAN / 12-digit Aadhaar, also checked in the admin files.
+- **Q-137 tie-out matrix.** Cells: all, project, two towers, and Regular / Family. Each cell is checked as admin and as accounts.ao. Paisa differences: **0**.
+  - CUS-1 due, advance and net = FIN-1.
+  - CUS-3 call-now = FIN-3 overdue; CUS-3 due = FIN-3 due.
+  - The CUS-2/4/5 internal ties hold.
+  - Customer 360, classic statement and statement PDF: `tools/lab/cus1_tie.py` found 0 differences over 79 customers × 8 checks.
+- **REQ-814.** If a CUS tab fails, it reads "This report could not load — try again". FIN keeps its A1 copy.
+
+## Files
+- `backend/routers/powerful.py`
+- `backend/reports_powerful/cus1.py`
+- `backend/reports_powerful/cus2.py`
+- `backend/reports_powerful/cus3.py`
+- `backend/reports_powerful/cus4.py`
+- `backend/reports_powerful/cus5.py`
+- `backend/reports_powerful/export.py`
+- `backend/tools/fin_golden.py`
+- `backend/tools/fin_golden.sh`
+- `backend/tools/lab/cus1_tie.py`
+- `backend/tools/lab/seed_a2_tester.py`
+- `backend/tools/lab/load_lab.py`
+- `backend/tools/lab/ab_pool.py`
+- `backend/tests/test_phase_a2_cus1.py`
+- `backend/tests/test_phase_a2_cus23.py`
+- `backend/tests/test_phase_a2_cus45.py`
+- `backend/tests/test_phase_a2_fresh.py`
+- `backend/tests/test_phase_a2_leak_tie.py`
+- `frontend/src/pages/powerful/Cus1.jsx`
+- `frontend/src/pages/powerful/Cus2.jsx`
+- `frontend/src/pages/powerful/Cus3.jsx`
+- `frontend/src/pages/powerful/Cus45.jsx`
+- `frontend/src/pages/powerful/PowerfulReports.jsx`
+- `frontend/src/components/powerful/Exports.jsx`
+- `frontend/src/components/powerful/Shell.jsx`
+- `frontend/src/components/powerful/theme.js`
+- `frontend/src/styles/powerful.css`

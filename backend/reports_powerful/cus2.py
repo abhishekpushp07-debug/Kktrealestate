@@ -21,6 +21,7 @@ DEFS = [
                "due. A = Prompt, B/C = Mostly on time, D/E = Often late in the classic report.")),
     ("Average days late", "The average days past the due date over the bills that were late."),
     ("Bounced cheques", "Receipts marked Bounced up to the as-of day."),
+    ("Account-only view", "You see the Account share only: every figure is computed on Account bill lines and Account receipts."),
     ("Reminders sent", "Payment reminders sent from the reminder screen."),
     ("Broken promises", "Promise dates are not recorded yet: a promise is only a free-text note on the booking."),
     ("Trend", "Each month's on-time % as it stood at that month's end, from data dated up to that day only."),
@@ -42,6 +43,37 @@ async def _counts(coll, match: dict) -> dict:
     return {x["_id"]: x["n"] async for x in coll.aggregate(pipe)}
 
 
+async def settle_days(ids: list[str], as_of: date, p5: bool) -> dict:
+    """Full access: the classic rule as is (both shares). Account-only (A1 REQ-756): the same rule on the Account
+    share alone — Account bill lines against Account paid-to-date (receipts + waivers, oldest first)."""
+    if p5:
+        return await D.bill_settle_days(ids, as_of)
+    cut, bills, paid = as_of.isoformat(), {}, {}
+    q = {"booking_id": {"$in": ids}, "voided": {"$ne": True}, "status": {"$ne": "Cancelled"}}
+    async for d in db.demands.find(
+        q, {"_id": 0, "booking_id": 1, "due_date": 1, "demand_date": 1, "account_demand_paise": 1}
+    ):
+        if (d.get("demand_date") or "") <= cut and d.get("due_date") and d.get("account_demand_paise"):
+            bills.setdefault(d["booking_id"], []).append((d["due_date"][:10], d["account_demand_paise"]))
+    proj = {"_id": 0, "booking_id": 1, "date": 1, "account_paid_cum_paise": 1}
+    cur = db.ledger_entries.find({"booking_id": {"$in": list(bills)}, "date": {"$lte": cut}}, proj)
+    async for e in cur.sort([("booking_id", 1), ("seq", 1)]).batch_size(5000):
+        paid.setdefault(e["booking_id"], []).append((e["date"], e.get("account_paid_cum_paise") or 0))
+    out = {}
+    for bid, bl in bills.items():
+        rows, cum, i, late = paid.get(bid, []), 0, 0, []
+        for due, amt in sorted(bl):
+            cum += amt
+            while i < len(rows) and rows[i][1] < cum:
+                i += 1
+            if i < len(rows):
+                late.append((date.fromisoformat(rows[i][0][:10]) - date.fromisoformat(due)).days)
+            elif due < cut:
+                late.append((as_of - date.fromisoformat(due)).days)
+        out[bid] = late
+    return out
+
+
 async def _bounces(ids: list[str], day: date, p5: bool) -> dict:
     out: dict = {}
     q = {"booking_id": {"$in": ids}, "status": "Bounced", "bounced_at": {"$lte": clock.day_end_utc(day)}}
@@ -49,7 +81,7 @@ async def _bounces(ids: list[str], day: date, p5: bool) -> dict:
             "payment_category": 1}  # fmt: skip
     async for p in db.payments.find(q, proj):
         parts = D.receipt_parts(p)
-        if p5 or parts["Account"] + parts["Other"]:
+        if p5 or parts["Account"]:  # Account-only: Account receipts only
             out[p["booking_id"]] = out.get(p["booking_id"], 0) + 1
     return out
 
@@ -68,12 +100,12 @@ async def build(user: dict, f: dict) -> dict:
     q = {"company_id": cid, "booking_id": {"$in": ids}}
     ends = _month_ends(day)
     settle, bounces, waivers, reminders, last, *trend = await asyncio.gather(
-        D.bill_settle_days(ids, day),
+        settle_days(ids, day, p5),
         _bounces(ids, day, p5),
-        _counts(db.waivers, q | {"status": "Approved"}),
+        _counts(db.waivers, q | {"status": "Approved"} | ({} if p5 else {"target.share": {"$ne": "Cash"}})),
         _counts(db.reminders, q | {"deleted_at": None, "as_of": {"$lte": day.isoformat()}}),
         fin3._last_paid(ids, day.isoformat(), p5),
-        *[D.bill_settle_days(ids, e) for e in ends],
+        *[settle_days(ids, e, p5) for e in ends],
     )
     per: dict = {}
     for r in rows:
@@ -144,7 +176,7 @@ async def build(user: dict, f: dict) -> dict:
         "ties": ties,
         "ties_ok": all(t["ok"] for t in ties),
         "insights": insights(totals, custs, best, worst, p5),
-        "definitions": [{"term": a, "text": b} for a, b in DEFS],
+        "definitions": [{"term": a, "text": b} for a, b in DEFS if not p5 or a != "Account-only view"],
         "items": [{**c, "booking_id": c["booking_ids"][0], "_sort": -(c["on_time_pct"] or 0)} for c in custs],
     }
 

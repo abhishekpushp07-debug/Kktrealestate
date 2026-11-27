@@ -71,3 +71,59 @@ def test_cus23_account_only_no_p5_and_same_overdue_rule():
         f3 = requests.post(f"{API}/powerful/fin/FIN-3", json={"filters": {}}, headers=h, timeout=120).json()
         assert _run(h, "CUS-3")["totals"]["call_now_amount"] == f3["totals"]["overdue"]
         assert not bad, bad[:10]
+
+
+def _independent_account_behaviour(db, ids: list[str], cut: str) -> dict:
+    """Account-only on-time, written separately from cus2: per booking, walk the Account bills by due date and find
+    the first ledger day whose Account paid-to-date covers them."""
+    from datetime import date
+
+    out = {}
+    for bid in ids:
+        bills = sorted(
+            (d["due_date"][:10], d["account_demand_paise"])
+            for d in db.demands.find({"booking_id": bid, "voided": {"$ne": True}, "status": {"$ne": "Cancelled"}})
+            if d.get("due_date") and d.get("account_demand_paise") and (d.get("demand_date") or "") <= cut
+        )
+        led = [(e["date"], e.get("account_paid_cum_paise") or 0)
+               for e in db.ledger_entries.find({"booking_id": bid, "date": {"$lte": cut}}).sort("seq", 1)]  # fmt: skip
+        need, late = 0, []
+        for due, amt in bills:
+            need += amt
+            hit = next((d for d, c in led if c >= need), None)
+            if hit:
+                late.append((date.fromisoformat(hit[:10]) - date.fromisoformat(due)).days)
+            elif due < cut:
+                late.append((date.fromisoformat(cut) - date.fromisoformat(due)).days)
+        out[bid] = late
+    return out
+
+
+def test_cus2_account_only_is_computed_on_account_lines_alone():
+    """Root A2 / A1 REQ-756: without P5, on-time, days late, bills due, late, bounces and waivers use the Account share."""
+    from tests.test_phase_a1a_powerful import _db
+
+    db = _db()
+    with account_only_login() as h:
+        r = _run(h, "CUS-2")
+    for c in r["customers"]:
+        st = _independent_account_behaviour(db, c["booking_ids"], r["as_of"])
+        ls = [x for b in c["booking_ids"] for x in st.get(b, [])]
+        on, late = sum(1 for x in ls if x <= 0), [x for x in ls if x > 0]
+        assert (c["bills_due"], c["on_time"], c["late"]) == (len(ls), on, len(late)), c["customer"]
+        assert c["avg_days_late"] == (round(sum(late) / len(late)) if late else 0), c["customer"]
+        w = db.waivers.count_documents({"booking_id": {"$in": c["booking_ids"]}, "status": "Approved",
+                                        "target.share": {"$ne": "Cash"}})  # fmt: skip
+        assert c["waivers"] == w, c["customer"]
+    assert "P5" not in str(r)
+
+
+def test_cus3_account_only_cards_come_from_fin3_account_lines():
+    with account_only_login() as h:
+        r = _run(h, "CUS-3")
+        f3 = requests.post(f"{API}/powerful/fin/FIN-3", json={"filters": {}}, headers=h, timeout=120).json()
+    deb = {d["booking_id"]: d for d in f3["debtors"]}
+    for c in r["cards"]:
+        d = deb[c["booking_id"]]
+        assert (c["overdue"], c["due"], c["next_due"]) == (d["overdue"], d["due"], d["next_due"])
+        assert (c["band"] == "Call now") == (d["overdue"] > 0)

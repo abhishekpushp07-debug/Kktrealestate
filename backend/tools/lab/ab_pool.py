@@ -25,7 +25,7 @@ for f in sorted(glob.glob(f"{D}/ab_*_*.json")):
 print("| Users | Screen | arm | n | p50 | p95 | p99 | p95 vs first arm |")
 print("|---|---|---|---|---|---|---|---|")
 for (u, scr), by in sorted(arms.items()):
-    if scr not in ("home", "booking", "bookings", "customer", "customers", "dues"):
+    if scr not in ("home", "booking", "bookings", "customer", "customers", "dues") and "all" not in sys.argv[3:]:
         continue
     for arm in ARMS:
         if arm in by:

@@ -31,7 +31,21 @@ CUBES = {
     "CUS-1": [("customers", "Customers"), ("bookings", "Bookings"), ("due", "Total due"), ("advance", "Advance held"),
               ("net", "Net position"), ("advance_holders", "Advance holders"), ("family", "Family customers")],
 }  # fmt: skip
-COUNT |= {"customers", "bookings", "advance_holders", "family", "active"}
+COUNT |= {"customers", "bookings", "advance_holders", "family", "active", "score_A", "score_B", "score_C", "score_D",
+          "score_E", "on_time_pct", "avg_days_late", "bounced", "call_now", "this_week", "watch", "later", "promises",
+          "complete_pct", "complete", "missing_kyc", "missing_docs", "avg_days_pending", "cancellations", "transfers",
+          "waivers_n"}  # fmt: skip
+CUBES |= {
+    "CUS-2": [("score_A", "Score A"), ("score_B", "Score B"), ("score_C", "Score C"), ("score_D", "Score D"),
+              ("score_E", "Score E"), ("on_time_pct", "On-time %"), ("avg_days_late", "Average days late"),
+              ("bounced", "Bounced cheques")],
+    "CUS-3": [("call_now", "Call now"), ("call_now_amount", "Call-now overdue"), ("this_week", "This week"),
+              ("this_week_amount", "Due this week"), ("watch", "Watch"), ("promises", "Promises noted")],
+    "CUS-4": [("complete_pct", "Complete %"), ("complete", "Complete bookings"), ("missing_kyc", "Missing KYC"),
+              ("missing_docs", "Missing documents"), ("avg_days_pending", "Average days pending")],
+    "CUS-5": [("cancellations", "Cancellations"), ("refunds_owed", "Refunds owed"), ("refunds_paid", "Refunds paid"),
+              ("forfeited", "Forfeited"), ("transfers", "Flat transfers"), ("waivers", "Waivers ₹")],
+}  # fmt: skip
 M, T, N = "m", "t", "n"
 TABLES = {
     "FIN-1": [("Projects", "projects", [("project", "Project", T), ("n", "Bookings", N), ("deal", "Total deal", M),
@@ -80,6 +94,52 @@ TABLES["CUS-1"] = [
                                ("tower", "Tower", T), ("agreement", "Agreement", T), ("billed", "Billed", M),
                                ("received", "Received", M), ("due", "Balance due", M), ("advance", "Advance", M)]),
 ]  # fmt: skip
+TABLES |= {
+    "CUS-2": [
+        ("Customers", "customers", [("customer", "Customer", T), ("customer_type", "Type", T), ("score", "Score", T),
+                                    ("on_time_pct", "On time %", N), ("avg_days_late", "Avg days late", N),
+                                    ("bills_due", "Bills due", N), ("late", "Paid late", N), ("bounces", "Bounces", N),
+                                    ("waivers", "Waivers", N), ("reminders", "Reminders", N),
+                                    ("last_payment", "Last payment", T)]),
+        ("Trend", "trend", [("m", "Month", T), ("bills", "Bills due", N), ("on_time_pct", "On time %", N)]),
+    ],
+    "CUS-3": [
+        ("Call list", "cards", [("band", "Band", T), ("customer", "Customer", T), ("flat", "Flat", T),
+                                ("phone", "Phone", T), ("overdue", "Overdue", M), ("due", "Due", M),
+                                ("oldest_age", "Oldest bill (days)", N), ("about", "About", T),
+                                ("promise_note", "Promise note", T), ("last_contact", "Last contact", T),
+                                ("sales", "Sales person", T)]),
+    ],
+    "CUS-4": [
+        ("Bookings", "rows", [("customer", "Customer", T), ("flat", "Flat", T), ("booking", "Booking", T),
+                              ("complete_pct", "Complete %", N), ("missing_text", "Missing", T),
+                              ("days_pending", "Days pending", N)]),
+        ("Items", "by_item", [("item", "Item", T), ("missing", "Missing", N), ("required", "Required", N)]),
+        ("Projects", "projects", [("project", "Project", T), ("bookings", "Bookings", N), ("complete", "Complete", N),
+                                  ("complete_pct", "Complete %", N)]),
+    ],
+    "CUS-5": [
+        ("Cancellations", "cancellations", [("booking", "Booking", T), ("customer", "Customer", T), ("date", "Date", T),
+                                            ("reason", "Reason", T), ("deal", "Deal", M), ("received", "Received", M),
+                                            ("forfeited", "Forfeited", M), ("refund_owed", "Refund owed", M),
+                                            ("refund_paid", "Refund paid", M), ("by", "Cancelled by", T)]),
+        ("Refunds", "refunds", [("number", "Refund no.", T), ("booking", "Booking", T), ("kind", "Type", T),
+                                ("status", "Status", T), ("amount", "Amount", M), ("due_by", "Due by", T),
+                                ("paid_date", "Paid on", T), ("approved_by", "Approved by", T)]),
+        ("Transfers", "transfers", [("label", "What", T), ("booking", "Booking", T), ("customer", "Customer", T),
+                                    ("date", "Date", T), ("move", "From → to flat", T), ("by", "By", T)]),
+        ("Waivers", "waivers", [("number", "Waiver no.", T), ("cn", "Credit note", T), ("booking", "Booking", T),
+                                ("amount", "Amount", M), ("reason", "Reason", T), ("status", "Status", T),
+                                ("requested_by", "Requested by", T), ("approved_by", "Approved by", T)]),
+    ],
+}  # fmt: skip
+
+
+def _cols(code: str, cols: list, rows: list) -> list:
+    """CUS: a column no row carries (an amount not sent to an Account-only viewer) is left out. FIN unchanged."""
+    return [c for c in cols if not code.startswith("CUS") or any(c[0] in r for r in rows)]
+
+
 SAPPHIRE = colors.HexColor("#143b8c")
 JEWELS = [R.MEASURE[k] for k in R.MEASURE]
 PDF_ROWS = 400  # the PDF is a reading copy; Excel always carries every row
@@ -168,6 +228,7 @@ def _pdf(code: str, out: dict, filters: str, total: int | None) -> tuple[bytes, 
         rows = out.get(key) or []
         if not rows:
             continue
+        cols = _cols(code, cols, rows)
         story.append(
             Paragraph(
                 title + (f" (first {PDF_ROWS} of {len(rows)} — every row is in Excel)" if len(rows) > PDF_ROWS else ""),
@@ -232,6 +293,7 @@ def xlsx(code: str, out: dict, filters: str = "") -> bytes:
         for c in row:
             c.alignment = Alignment(wrap_text=False, vertical="top")
     for title, key, cols in TABLES[code]:
+        cols = _cols(code, cols, out.get(key) or [])
         s = wb.create_sheet(title[:31])
         _sheet(
             s, [c[1] for c in cols], [[r.get(k) for k, _, _ in cols] for r in out.get(key) or []], [c[2] for c in cols]
