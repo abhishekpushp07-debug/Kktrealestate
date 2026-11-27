@@ -226,10 +226,11 @@ async def build(user: dict, f: dict) -> dict:
 
 async def _trend(rows: list[dict], dem: dict, ex: dict, day: date, p5: bool) -> list[dict]:
     """Month-end dues for the last 6 months (the share state of each month's last day)."""
-    out = []
-    for me in _month_ends(day, 6):
+    out, ends = [], _month_ends(day, 6)
+    many = await D.shares_as_of_many([r["id"] for r in rows], ends)
+    for me in ends:
         live = [r for r in rows if (r.get("booking_date") or "") <= me.isoformat()]
-        sh = await D.shares_as_of([r["id"] for r in live], me)
+        sh = many[me]
         g = o = 0
         for r in live:
             oc = (ex.get(r["id"]) or {}).get("other_charges") or []

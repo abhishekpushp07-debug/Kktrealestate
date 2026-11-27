@@ -91,10 +91,15 @@ def _strip_p5(x, account_only: bool):
 @router.get("/meta")
 async def meta(user: dict = Depends(VIEW)):
     """Filter options from real data, the stored jewel of every project and tower, and the viewer's P5 rule."""
-    cid = user["company_id"]
-    p5 = B.sees_p5(user)
+    cid, p5 = user["company_id"], B.sees_p5(user)
     lk = await B.lookups(cid)
-    ja = await jewels.assignments(cid)
+    ja = await jewels.assignments(cid)  # live: a stored jewel always wins
+    flats, sales, modes, banks, receivers = await ttlcache.cached(f"pw:meta:{cid}", CACHE_S, lambda: _options(cid))
+    return _meta(lk, ja, p5, flats, sales, modes, banks, receivers)
+
+
+async def _options(cid: str):
+    """The filter options read from data (cached on the shared data stamp)."""
     flats = await db.flats.find({"company_id": cid}, {"_id": 0, "flat_type_code": 1, "facing": 1}).to_list(None)
     sales = await db.bookings.distinct("sales_user_id", {"company_id": cid})
     modes = await db.payments.aggregate(
@@ -106,6 +111,10 @@ async def meta(user: dict = Depends(VIEW)):
     ).to_list(None)
     banks = await db.payments.distinct("bank_account_name", {"company_id": cid, "payment_mode_code": {"$ne": "CASH"}})
     receivers = await db.payments.distinct("received_by", {"company_id": cid})
+    return [flats, sales, modes, banks, receivers]
+
+
+def _meta(lk, ja, p5, flats, sales, modes, banks, receivers) -> dict:
     return {
         "reports": REPORTS,
         "account_only": not p5,
@@ -186,7 +195,9 @@ async def export_file(code: str, fmt: str, body: RunBody, request: Request, user
     fd, today = body.filters.model_dump(), fin1.clock.today().isoformat()
     build = export.pdf if fmt == "pdf" else export.xlsx
     data = await ttlcache.cached(_key(code, user, fd, today, f":{fmt}"), CACHE_S, _async(build, code, out), local=True)
-    await write_audit(user, "report.powerful.export", "powerful_report", code, after={"format": fmt}, ip=client_ip(request))
+    await write_audit(
+        user, "report.powerful.export", "powerful_report", code, after={"format": fmt}, ip=client_ip(request)
+    )
     name = (
         f"{code}-{out['name'].replace(' ', '-').replace('&', 'and')}-{out.get('to_date') or out.get('as_of') or today}"
     )

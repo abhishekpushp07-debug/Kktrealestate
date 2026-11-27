@@ -1070,5 +1070,14 @@ See `/app/memory/prd_phase11c.md`. Tested: `/app/test_reports/iteration_13.json`
     - Every cube drills. `definitions.open_lines` is shared by `_allocate`.
     - Account-only login for the tester: accounts.ao@kkt.in.
   - A1-b: FIN-2 and FIN-3, then seed tester facts.
-  - A1-c: FIN-4 (Account-only for everyone) and FIN-5 (no invented dates).
-  - A1-d: royal PDF, Excel, data-stamp caching, load lab, P5 leak scan, then seed tester facts.
+  - A1-b r1 (`444dbe8`, tag `phase-a1-b-r1`): tester iteration_46 fixes. Root's retest iteration_47 passed 14/14, and A1-a/b is accepted.
+  - A1-c (`cf29738`, 2026-11-27):
+    - FIN-4 GST Register shows Account figures for everyone. It covers KKT/INV tax invoices from `doc_numbers` × `payment_docs.invoice_lines`: rate, month, CGST/SGST, and a series check listing gaps and voided numbers with their reasons.
+    - FIN-5 Forecast: billed-but-unpaid bills sit on their due dates (= FIN-1 Balance due). Unbilled stages are placed on the stage plan's own date (= FIN-1 Not yet billed). Anything without a date shows "Not yet scheduled — no planned date".
+    - The FIN-1 Refunds owed cube now drills to the cancelled bookings still awaiting a refund.
+  - A1-d:
+    - `POST /api/powerful/fin/{code}/export/{pdf|xlsx}` builds a Royal PDF (reportlab, royal cubes and tables) and an Excel file (Summary plus one sheet per table) from the same stripped JSON.
+    - Builds are cached on the shared data stamp, so a repeat of the same data is instant.
+    - The load lab mix now includes FIN (`--fin`).
+    - The P5 leak test now also scans PDF text, PDF metadata and every Excel cell.
+  - The tester residue from iterations 46/47 was removed with an audited purge (`tools/lab/purge_a1_tester.py`).

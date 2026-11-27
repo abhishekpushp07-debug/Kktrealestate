@@ -571,10 +571,15 @@ async def shares_as_of(booking_ids: list[str], as_of: date) -> dict:
     dated on or before that day (a row's step = its running raised / paid-to-date / due minus the row posted before
     it). A row posted earlier but dated after the day (a back-dated bill, a later price revision or waiver) never
     leaks in. Waived-to-date per share from the waiver rows' paid-to-date steps. Received = paid − waived."""
+    return (await shares_as_of_many(booking_ids, [as_of]))[as_of]
+
+
+async def shares_as_of_many(booking_ids: list[str], days: list[date]) -> dict:
+    """shares_as_of for several days in ONE ledger read (A1-d: FIN-3's 6-month trend was six full reads)."""
     from db import db
 
-    out, prev = {}, {}
-    day = as_of.isoformat()
+    outs, prev = {d: {} for d in days}, {}
+    isos = [(d, d.isoformat()) for d in days]
     proj = {
         "_id": 0,
         "booking_id": 1,
@@ -589,9 +594,10 @@ async def shares_as_of(booking_ids: list[str], as_of: date) -> dict:
         b = e["booking_id"]
         p = prev.get(b) or {}
         prev[b] = e
-        if (e.get("date") or "") > day:
+        ed = e.get("date") or ""
+        hit = [d for d, iso in isos if ed <= iso]
+        if not hit:
             continue
-        s = out.setdefault(b, {"cash_waived_paise": 0, "account_waived_paise": 0, **dict.fromkeys(_LINEAR, 0)})
         step = {k: (e.get(k) or 0) - (p.get(k) or 0) for k in _LINEAR}
         # the running other_charges_due on a row counts every other-charge line agreed (billed or not); as of a past
         # day only other-charge bills raised by then count (Udhar − Jama of the other-charge rows) — REQ-338
@@ -599,18 +605,22 @@ async def shares_as_of(booking_ids: list[str], as_of: date) -> dict:
             step["other_charges_due_paise"] = (e.get("udhar_paise") or 0) - (e.get("jama_paise") or 0)
         elif e.get("type") not in ("WAIVER", "WAIVER_REVERSAL", "REVERSAL"):  # waiver / reversed receipt step it
             step["other_charges_due_paise"] = 0
-        for k, v in step.items():
-            s[k] += v
-        if e.get("type") in ("WAIVER", "WAIVER_REVERSAL"):
+        waiver = e.get("type") in ("WAIVER", "WAIVER_REVERSAL")
+        for d in hit:
+            s = outs[d].setdefault(b, {"cash_waived_paise": 0, "account_waived_paise": 0, **dict.fromkeys(_LINEAR, 0)})
+            for k, v in step.items():
+                s[k] += v
+            if waiver:
+                for k in ("cash", "account"):
+                    s[f"{k}_waived_paise"] += step[f"{k}_paid_cum_paise"]
+    for out in outs.values():
+        for s in out.values():
             for k in ("cash", "account"):
-                s[f"{k}_waived_paise"] += step[f"{k}_paid_cum_paise"]
-    for s in out.values():
-        for k in ("cash", "account"):
-            s[f"{k}_paid_paise"] = s[f"{k}_paid_cum_paise"]
-        dues = [s[k] for k in ("cash_due_paise", "account_due_paise", "other_charges_due_paise")]
-        s["outstanding_paise"] = sum(max(v, 0) for v in dues)
-        s["advance_paise"] = sum(max(-v, 0) for v in dues)
-    return out
+                s[f"{k}_paid_paise"] = s[f"{k}_paid_cum_paise"]
+            dues = [s[k] for k in ("cash_due_paise", "account_due_paise", "other_charges_due_paise")]
+            s["outstanding_paise"] = sum(max(v, 0) for v in dues)
+            s["advance_paise"] = sum(max(-v, 0) for v in dues)
+    return outs
 
 
 def overdue_of(bands: dict) -> int:
