@@ -15,6 +15,7 @@ import { FIN1_TABS, Fin1 } from "./Fin1";
 import { FIN2_TABS, Fin2 } from "./Fin2";
 import { FIN3_TABS, Fin3 } from "./Fin3";
 import { FIN4_TABS, FIN5_TABS, Fin4, Fin5 } from "./Fin45";
+import { CUS1_TABS, Cus1 } from "./Cus1";
 
 const EMPTY = {
   projects: [],
@@ -39,8 +40,16 @@ const TABS = {
   "FIN-3": FIN3_TABS,
   "FIN-4": FIN4_TABS,
   "FIN-5": FIN5_TABS,
+  "CUS-1": CUS1_TABS,
 };
-const VIEWS = { "FIN-1": Fin1, "FIN-2": Fin2, "FIN-3": Fin3, "FIN-4": Fin4, "FIN-5": Fin5 };
+const VIEWS = {
+  "FIN-1": Fin1,
+  "FIN-2": Fin2,
+  "FIN-3": Fin3,
+  "FIN-4": Fin4,
+  "FIN-5": Fin5,
+  "CUS-1": Cus1,
+};
 const HUB = {
   fin: ["Financials", "Where is our money, who owes it, and what comes next?"],
   cus: ["Customers", "Who are our customers, how do they pay, and whom do we call today?"],

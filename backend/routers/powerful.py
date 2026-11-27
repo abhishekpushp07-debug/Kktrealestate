@@ -5,14 +5,16 @@ import hashlib
 import json
 import re
 import uuid
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, Request, Response
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from db import db
 from deps import report_scope_filter, require_any
 from reports_powerful import base as B
-from reports_powerful import export, export_pool, fin1, fin2, fin3, fin4, fin5
+from reports_powerful import cus1, export, export_pool, fin1, fin2, fin3, fin4, fin5
 from services import jewels, ttlcache
 from utils import ApiError, client_ip, now_iso, write_audit
 
@@ -38,9 +40,13 @@ REPORTS = [
         "ready": True,
     },
 ]
-CUS_REPORTS: list[dict] = []  # A2: filled pocket by pocket; a section appears only once one of its reports is built
+CUS_REPORTS: list[dict] = [  # A2: filled pocket by pocket; a section appears only once one of its reports is built
+    {"code": "CUS-1", "name": "Customer 360 Statement Book",
+     "question": "Everything about one customer, or all of them, one page each.", "ready": True},
+]  # fmt: skip
 SECTIONS = [("fin", "Financials", REPORTS), ("cus", "Customers", CUS_REPORTS)]
-BUILDERS = {"FIN-1": fin1.build, "FIN-2": fin2.build, "FIN-3": fin3.build, "FIN-4": fin4.build, "FIN-5": fin5.build}
+BUILDERS = {"FIN-1": fin1.build, "FIN-2": fin2.build, "FIN-3": fin3.build, "FIN-4": fin4.build, "FIN-5": fin5.build,
+            "CUS-1": cus1.build}  # fmt: skip
 
 
 def _perms(code: str) -> tuple:
@@ -88,7 +94,9 @@ class RunBody(BaseModel):
 
 
 class DrillBody(RunBody):
-    by: str = Field(pattern="^(tower|project|all|day|bank|mode|kind|band|booking|flow|month|rate|bucket)$")
+    by: str = Field(
+        pattern="^(tower|project|all|day|bank|mode|kind|band|booking|flow|month|rate|bucket|customer|type)$"
+    )
     id: str | None = None
 
 
@@ -223,7 +231,7 @@ async def run(code: str, body: RunBody, response: Response, user: dict = Depends
 
 @router.post("/fin/{code}/export/{fmt}")
 async def export_file(code: str, fmt: str, body: RunBody, request: Request, user: dict = Depends(VIEW)):
-    return await export_section("fin", code, fmt, body, request, user)
+    return await export_section("fin", code, fmt, body, request, False, user)
 
 
 @router.post("/fin/{code}/drill")
@@ -245,7 +253,13 @@ async def run_section(section: str, code: str, body: RunBody, response: Response
 
 @router.post("/{section}/{code}/export/{fmt}")
 async def export_section(
-    section: str, code: str, fmt: str, body: RunBody, request: Request, user: dict = Depends(VIEW)
+    section: str,
+    code: str,
+    fmt: str,
+    body: RunBody,
+    request: Request,
+    background: bool = False,
+    user: dict = Depends(VIEW),
 ):
     """Royal PDF / Excel of exactly the JSON the screen shows (P5 keys already stripped for Account-only)."""
     _allow(user, code, section)
@@ -255,9 +269,20 @@ async def export_section(
     fd, today = body.filters.model_dump(), fin1.clock.today().isoformat()
     build = export.pdf if fmt == "pdf" else export.xlsx
     line = await _filter_line(user, fd)  # only what the viewer set; the scope line already names the period
-    data = await ttlcache.cached(
-        _key(code, user, fd, today, f":{fmt}"), CACHE_S, _async(build, code, out, line), local=True
-    )
+    if code == "CUS-1" and fmt == "pdf":
+        if (
+            background or len(out["customers"]) > BOOK_SYNC
+        ):  # REQ-784: a big book builds in the background, with progress
+            return await _book_job(user, fd, out, line)
+        data = await ttlcache.cached(
+            _key(code, user, fd, today, ":book"), CACHE_S, _async_book(user, fd, out, line), local=True
+        )
+    else:
+        if code == "CUS-1":
+            out["book_rows"] = [{**b, "customer": c["customer"]} for c in out["customers"] for b in c["bookings"]]
+        data = await ttlcache.cached(
+            _key(code, user, fd, today, f":{fmt}"), CACHE_S, _async(build, code, out, line), local=True
+        )
     await write_audit(
         user, "report.powerful.export", "powerful_report", code, after={"format": fmt}, ip=client_ip(request)
     )
@@ -266,6 +291,101 @@ async def export_section(
     )
     return Response(
         data, media_type=MEDIA[fmt], headers={"Content-Disposition": f'attachment; filename="{name}.{fmt}"'}
+    )
+
+
+BOOK_SYNC = 150
+
+
+async def _book_lines(user: dict, fd: dict, out: dict) -> dict:
+    lines: dict = {}
+    own = {b["booking_id"]: c["customer_id"] for c in out["customers"] for b in c["bookings"]}
+    for x in await cus1.timeline(user, fd, own):
+        lines.setdefault(x["customer_id"], []).append(x)
+    return _strip_p5(lines, out["account_only"])
+
+
+def _async_book(user, fd, out, line):
+    async def run_():
+        return await export_pool.run(export.book_pdf, out, await _book_lines(user, fd, out), line)
+
+    return run_
+
+
+async def _book_job(user: dict, fd: dict, out: dict, line: str) -> Response:
+    """The existing report_books store (Universal books): one job row + chunks, status polled by the screen."""
+    import asyncio
+
+    from routers.universal import BOOT, CHUNK, _disk_ok
+
+    n = len(out["customers"])
+    job = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "kind": "powerful", "key": f"CUS-1:{uuid.uuid4()}",
+           "status": "running", "progress": 5, "boot": BOOT, "title": "Customer 360 Statement Book", "format": "pdf",
+           "customers": n, "by": user["id"], "created_at": now_iso(), "created_at_dt": datetime.now(UTC)}  # fmt: skip
+    await db.report_books.insert_one(dict(job))
+
+    async def build():
+        jid = job["id"]
+        try:
+            lines = await _book_lines(user, fd, out)
+            await db.report_books.update_one({"id": jid}, {"$set": {"progress": 30}})
+            data = await export_pool.run(export.book_pdf, out, lines, line)
+            if not _disk_ok():
+                raise RuntimeError("DISK_LOW: /app below 1.5 GB free")
+            for k, i in enumerate(range(0, len(data), CHUNK)):
+                await db.report_book_chunks.insert_one({"book_id": jid, "n": k, "data": data[i : i + CHUNK],
+                                                        "created_at_dt": datetime.now(UTC)})  # fmt: skip
+            await db.report_books.update_one(
+                {"id": jid}, {"$set": {"status": "done", "progress": 100, "bytes": len(data)}}
+            )
+        except Exception as e:  # noqa: BLE001 — any failure ends as "stopped", never a partial file
+            await db.report_book_chunks.delete_many({"book_id": jid})
+            await db.report_books.update_one({"id": jid}, {"$set": {"status": "stopped", "error": str(e)[:200]}})
+
+    TASKS.add(t := asyncio.create_task(build()))
+    t.add_done_callback(TASKS.discard)
+    job.pop("created_at_dt")
+    job["message"] = f"Preparing {n} statements…"
+    return JSONResponse(job, status_code=202)
+
+
+TASKS: set = set()
+
+
+async def _book(book_id: str, user: dict) -> dict:
+    from routers.universal import BOOT
+
+    j = await db.report_books.find_one({"id": book_id, "company_id": user["company_id"], "kind": "powerful"},
+                                       {"_id": 0, "created_at_dt": 0})  # fmt: skip
+    if not j:
+        raise ApiError(404, "Book not found", "NOT_FOUND")
+    if j["status"] == "running" and j.get("boot") != BOOT:
+        await db.report_books.update_one({"id": book_id}, {"$set": {"status": "stopped"}})
+        j["status"] = "stopped"
+    return j
+
+
+@router.get("/books/{book_id}")
+async def book_status(book_id: str, user: dict = Depends(VIEW)):
+    _allow(user, "CUS-1")
+    j = await _book(book_id, user)
+    if j["status"] == "stopped":
+        j["message"] = "Build stopped — try again"
+    return j
+
+
+@router.get("/books/{book_id}/file")
+async def book_file(book_id: str, user: dict = Depends(VIEW)):
+    _allow(user, "CUS-1")
+    j = await _book(book_id, user)
+    if j["status"] != "done":
+        raise ApiError(409, "The book is not ready yet", "NOT_READY")
+    parts = [
+        c["data"] async for c in db.report_book_chunks.find({"book_id": book_id}, {"_id": 0, "data": 1}).sort("n", 1)
+    ]
+    name = f"CUS-1-Customer-360-Statement-Book-{fin1.clock.today().isoformat()}.pdf"
+    return Response(
+        b"".join(parts), media_type=MEDIA["pdf"], headers={"Content-Disposition": f'attachment; filename="{name}"'}
     )
 
 
@@ -291,6 +411,10 @@ async def _filter_line(user: dict, fd: dict) -> str:
 async def drill_section(section: str, code: str, body: DrillBody, user: dict = Depends(VIEW)):
     """The booking rows behind a card, tower or project figure (same rows the totals were summed from)."""
     out = await _run(code, user, body.filters, section)
+    if code == "CUS-1" and body.by == "customer":  # the card's bills-and-receipts timeline
+        own = {r["booking_id"]: body.id for r in out["items"] if r["customer_id"] == body.id}
+        rows = await cus1.timeline(user, body.filters.model_dump(), own)
+        return _strip_p5({"rows": rows, "count": len(rows)}, out["account_only"])
     key = {"tower": "tower_id", "project": "project_id", "all": None}.get(body.by, f"k_{body.by}")
     rows = [
         r

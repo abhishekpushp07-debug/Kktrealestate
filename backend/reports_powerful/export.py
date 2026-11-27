@@ -28,7 +28,10 @@ CUBES = {
               ("total", "Invoice total"), ("invoices", "Invoices"), ("gaps", "Series gaps")],
     "FIN-5": [("billed", "Billed, unpaid"), ("expected", "Expected"), ("now", "Past due"), ("next3", "Next 3 months"),
               ("next12", "Next 12 months"), ("unscheduled", "Not yet scheduled")],
+    "CUS-1": [("customers", "Customers"), ("bookings", "Bookings"), ("due", "Total due"), ("advance", "Advance held"),
+              ("net", "Net position"), ("advance_holders", "Advance holders"), ("family", "Family customers")],
 }  # fmt: skip
+COUNT |= {"customers", "bookings", "advance_holders", "family", "active"}
 M, T, N = "m", "t", "n"
 TABLES = {
     "FIN-1": [("Projects", "projects", [("project", "Project", T), ("n", "Bookings", N), ("deal", "Total deal", M),
@@ -66,6 +69,18 @@ TABLES = {
               ("Stages", "stages", [("stage", "Stage", T), ("n", "Bookings", N), ("date", "Date", T),
                                     ("expected", "Expected", M)])],
 }  # fmt: skip
+TABLES["CUS-1"] = [
+    ("Customers", "customers", [("customer", "Customer", T), ("code", "Code", T), ("customer_type", "Type", T),
+                                ("kyc", "KYC", T), ("billed", "Billed", M), ("received", "Received", M),
+                                ("waived", "Waived", M), ("due", "Balance due", M), ("advance", "Advance", M),
+                                ("net", "Net position", M)]),
+    ("Blocks", "blocks", [("type", "Type", T), ("customers", "Customers", N), ("billed", "Billed", M),
+                          ("received", "Received", M), ("due", "Balance due", M), ("advance", "Advance", M)]),
+    ("Bookings", "book_rows", [("customer", "Customer", T), ("booking", "Booking", T), ("flat", "Flat", T),
+                               ("tower", "Tower", T), ("agreement", "Agreement", T), ("billed", "Billed", M),
+                               ("received", "Received", M), ("due", "Balance due", M), ("advance", "Advance", M)]),
+]  # fmt: skip
+SAPPHIRE = colors.HexColor("#143b8c")
 JEWELS = [R.MEASURE[k] for k in R.MEASURE]
 PDF_ROWS = 400  # the PDF is a reading copy; Excel always carries every row
 
@@ -237,7 +252,7 @@ MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", 
 
 
 CHIPS = [("projects", "Project"), ("towers", "Tower"), ("flat_types", "BHK"), ("floor_bands", "Floors"),
-         ("facing", "Facing"), ("customer_type", "Customer type"), ("sales", "Sale type"), ("statuses", "Status"),
+         ("facing", "Facing"), ("customer_type", "Customer type"), ("sales", "Sales person"), ("statuses", "Status"),
          ("modes", "Mode"), ("banks", "Bank"), ("clearing", "Clearing"), ("received_by", "Received by")]  # fmt: skip
 P5_WORD = re.compile(r"p5|cash|counter", re.IGNORECASE)
 
@@ -261,3 +276,101 @@ def filter_line(f: dict, names: dict, p5: bool) -> str:
     if f.get("as_of"):
         chips.append(f"As of = {_day(f['as_of'])}")
     return "Filters: " + (" · ".join(chips) if chips else "none (all data)")
+
+
+class _Mark(Flowable):
+    """Zero-size marker: records the page a customer's statement starts on (for the contents)."""
+
+    def __init__(self, key, pages):
+        super().__init__()
+        self.key, self.pages = key, pages
+
+    def wrap(self, *_):
+        return 0, 0
+
+    def draw(self):
+        self.pages[self.key] = self.canv.getPageNumber()
+
+
+def book_pdf(out: dict, lines: dict, filters: str = "") -> bytes:
+    """CUS-1 Statement Book: cover + contents, then one statement per customer on a new page (Regular, then
+    Family); "Page x of y" and the filters on every page. Two passes: page count and contents page numbers."""
+    register_fonts()
+    pages: dict = {}
+    _, total = _book(out, lines, filters, None, pages)
+    return _book(out, lines, filters, total, dict(pages))[0]
+
+
+def _book(out, lines, filters, total, pages):
+    from reportlab.platypus import PageBreak
+
+    buf, seen, ao = io.BytesIO(), [0], out.get("account_only")
+    head = "CUS-1 · Customer 360 Statement Book"
+
+    def page(c, doc):
+        w, h = A4
+        c.saveState()
+        R.page_wash(c, w, h)
+        c.setFillColor(SAPPHIRE)
+        c.rect(0, h - 10, w, 10, stroke=0, fill=1)
+        c.setFont(SERIF_B, 14)
+        c.drawString(36, h - 40, head)
+        c.setFont(SANS, 8)
+        c.drawString(36, h - 54, f"Customers  ·  {_scope(out)}")
+        c.drawString(36, h - 66, filters)
+        c.drawString(
+            36,
+            24,
+            "KKT Powerful Reports · Customers · " + ("Ties to ledger ✓" if out.get("ties_ok") else "Tie-out failed"),
+        )
+        seen[0] = doc.page
+        c.drawRightString(w - 36, 24, f"Page {doc.page} of {total or '…'}")
+        c.restoreState()
+
+    doc = SimpleDocTemplate(buf, pagesize=A4, leftMargin=36, rightMargin=36, topMargin=82, bottomMargin=44,
+                            title=head, author="KKT ERP")  # fmt: skip
+    h1 = ParagraphStyle("h1", fontName=SERIF_B, fontSize=22, leading=26, textColor=SAPPHIRE, spaceAfter=6)
+    h2 = ParagraphStyle("h2", fontName=SANS_B, fontSize=10.5, spaceBefore=10, spaceAfter=5)
+    body = ParagraphStyle("b", fontName=SANS, fontSize=8.2, leading=11)
+    story = [Paragraph("Customer 360 Statement Book", h1), Paragraph(_sym(filters), body), Spacer(1, 6),
+             _CubeRow(_cubes("CUS-1", out)), Spacer(1, 6), Paragraph("Contents", h2)]  # fmt: skip
+    con = []
+    for c in out["customers"]:
+        con.append(
+            [
+                c["customer"],
+                c["customer_type"],
+                c.get("code") or "",
+                inr(c["due"]),
+                str(pages.get(c["customer_id"], "…")),
+            ]
+        )
+    story.append(_tbl(["Customer", "Type", "Code", "Balance due", "Page"], con, money={3}, size=7))
+    for c in out["customers"]:
+        story += [PageBreak(), _Mark(c["customer_id"], pages)]
+        story.append(
+            Paragraph(f"{_sym(c['customer'])} <font size=9>· {c.get('code') or ''} · {c['customer_type']}</font>", h1)
+        )
+        story.append(Paragraph(_sym(f"KYC {c['kyc']} · Sales {c['sales']} · Phone {c.get('phone') or '—'}"), body))
+        cols = [("flat", "Flat", T), ("booking", "Booking", T), ("agreement", "Agreement", T)]
+        cols += [] if ao else [("deal_value", "Total deal", M), ("p5_mode", "P5 mode", M)]
+        cols += [("agreement_value", "Agreement value", M), ("billed", "Billed", M), ("received", "Received", M),
+                 ("due", "Balance due", M), ("advance", "Advance", M)]  # fmt: skip
+        money = {i for i, x in enumerate(cols) if x[2] == M}
+        story.append(Paragraph("Bookings", h2))
+        story.append(_tbl([x[1] for x in cols], [[b.get(k) if kd == M else _fmt(b.get(k), kd) for k, _, kd in cols]
+                                                 for b in c["bookings"]], money=money, size=7))  # fmt: skip
+        tl = lines.get(c["customer_id"]) or []
+        story.append(Paragraph(f"Bills and receipts ({len(tl)})", h2))
+        if tl:
+            story.append(_tbl(["Date", "Line", "Ref", "Bill", "Received", "Balance"],
+                              [[x["date"], x["_d"]["title"].split(" ")[0], x.get("ref") or "—", x["bill"], x["received"],
+                                x["balance"]] for x in tl], money={3, 4, 5}, size=7))  # fmt: skip
+        story.append(
+            Paragraph(
+                _sym(f"Balance due {inr(c['due'])} · Advance held {inr(c['advance'])} · Net position {inr(c['net'])}"),
+                body,
+            )
+        )
+    doc.build(story, onFirstPage=page, onLaterPages=page)
+    return buf.getvalue(), seen[0]

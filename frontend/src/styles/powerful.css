@@ -1109,3 +1109,79 @@ button.pw-cube:focus-visible {
   color: #fff;
   border-color: var(--c2);
 }
+
+/* A2 CUS-1: blocks, statement cards, plan bar */
+.pw-blocks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.pw-kv {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 14px;
+  font-size: 13px;
+}
+.pw-kv b {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.pw-ccard {
+  margin-top: 12px;
+}
+.pw-ccard-h {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+  margin-bottom: 8px;
+}
+.pw-cbk {
+  border-top: 1px solid var(--c2a);
+  padding: 8px 0;
+}
+.pw-link {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  font-family: var(--serif);
+  font-size: 20px;
+  color: var(--c1);
+}
+.pw-plan {
+  position: relative;
+  height: 8px;
+  border-radius: 99px;
+  background: var(--c2s);
+  margin: 8px 0 4px;
+  overflow: hidden;
+}
+.pw-plan i,
+.pw-plan b {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  border-radius: 99px;
+}
+.pw-plan i {
+  background: var(--c2a);
+}
+.pw-plan b {
+  background: #146c47;
+}
+.pw-search {
+  width: 100%;
+  max-width: 360px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--c2a);
+  margin: 8px 0;
+}
+.pw-blockh {
+  font-family: var(--serif);
+  margin: 18px 0 4px;
+  color: var(--c1);
+}
