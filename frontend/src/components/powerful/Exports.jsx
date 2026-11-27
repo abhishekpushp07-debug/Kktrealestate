@@ -2,6 +2,7 @@ import { useState } from "react";
 import { FileSpreadsheet, FileText, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import api from "@/lib/api";
+import { secOf } from "./theme";
 
 const FORMATS = [
   ["pdf", "PDF", FileText],
@@ -14,7 +15,7 @@ export function Exports({ code, filters }) {
     setBusy(fmt);
     try {
       const r = await api.post(
-        `/powerful/fin/${code}/export/${fmt}`,
+        `/powerful/${secOf(code)}/${code}/export/${fmt}`,
         { filters },
         { responseType: "blob" },
       );

@@ -5,11 +5,11 @@ export const Html = ({ html, testid }) => (
   <div data-testid={testid} dangerouslySetInnerHTML={{ __html: html }} />
 );
 
-export function Crown({ r, asOf, onAsOf }) {
+export function Crown({ r, asOf, onAsOf, section = "Financials" }) {
   return (
     <div className="pw-crown" data-testid="pw-crown">
       <div className="rc">
-        {r.code} · Financials <Account on={r.account_only} />
+        {r.code} · {section} <Account on={r.account_only} />
       </div>
       <h1 data-testid="pw-report-title">{r.name}</h1>
       <div className="q">“{r.question}”</div>

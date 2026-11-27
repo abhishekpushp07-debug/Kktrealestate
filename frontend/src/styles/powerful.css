@@ -1079,3 +1079,33 @@ button.pw-cube:focus-visible {
     justify-content: flex-start;
   }
 }
+
+/* A2: section switcher (Financials · Customers), each in its own section colour */
+.pw-secs {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+}
+.pw-sec {
+  border: 1px solid var(--c2a);
+  cursor: pointer;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: var(--card, #fff);
+  color: var(--c1);
+  font-weight: 650;
+  font-size: 13.5px;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    transform 0.2s ease;
+}
+.pw-sec:hover {
+  transform: translateY(-1px);
+}
+.pw-sec[data-on="true"] {
+  background: linear-gradient(135deg, var(--c1), var(--t1));
+  color: #fff;
+  border-color: var(--c2);
+}

@@ -17,7 +17,10 @@ from services import jewels, ttlcache
 from utils import ApiError, client_ip, now_iso, write_audit
 
 router = APIRouter(prefix="/powerful", tags=["powerful-reports"])
-VIEW = require_any("reports.project_statement.view", "reports.outstanding.view")
+FIN_PERMS = ("reports.project_statement.view", "reports.outstanding.view")
+CUS_PERMS = ("reports.outstanding.view",)
+CUS5_PERMS = ("reports.cancellations_refunds.view",)
+VIEW = require_any(*FIN_PERMS, *CUS5_PERMS)  # A2: the Powerful area opens if the viewer can see ANY Powerful report
 REPORTS = [
     {"code": "FIN-1", "name": "Money Position", "question": "Where is all our money right now?", "ready": True},
     {
@@ -35,7 +38,30 @@ REPORTS = [
         "ready": True,
     },
 ]
+CUS_REPORTS: list[dict] = []  # A2: filled pocket by pocket; a section appears only once one of its reports is built
+SECTIONS = [("fin", "Financials", REPORTS), ("cus", "Customers", CUS_REPORTS)]
 BUILDERS = {"FIN-1": fin1.build, "FIN-2": fin2.build, "FIN-3": fin3.build, "FIN-4": fin4.build, "FIN-5": fin5.build}
+
+
+def _perms(code: str) -> tuple:
+    return FIN_PERMS if code.startswith("FIN") else CUS5_PERMS if code == "CUS-5" else CUS_PERMS
+
+
+def _may(user: dict, code: str) -> bool:
+    from permissions import canonical
+
+    return any(canonical(p) in user["permissions"] for p in _perms(code))
+
+
+def _allow(user: dict, code: str, section: str | None = None) -> None:
+    """REQ-771/772: each report keeps the permission of the classic report it replaces; a wrong section is a 404."""
+    sec = "fin" if code.startswith("FIN") else "cus" if code.startswith("CUS") else None
+    if code not in BUILDERS or (section is not None and section != sec):
+        raise ApiError(404, f"{code} is not built yet", "NOT_FOUND")
+    if not _may(user, code):
+        raise ApiError(403, "You do not have access to this report", "FORBIDDEN")
+
+
 DAY = r"^\d{4}-\d{2}-\d{2}$"
 
 
@@ -67,7 +93,7 @@ class DrillBody(RunBody):
 
 
 class ViewBody(BaseModel):
-    report: str = Field(pattern="^FIN-[1-5]$")
+    report: str = Field(pattern="^(FIN|CUS)-[1-5]$")
     name: str = Field(min_length=1, max_length=60)
     filters: Filters
     tab: str | None = None
@@ -98,7 +124,14 @@ async def meta(user: dict = Depends(VIEW)):
     )  # A1-e: options move with Masters, not with every receipt (a new receiver: ≤ 10 min)
     opts = await ttlcache.cached(f"pw:meta:{cid}:{ms}", CACHE_S, lambda: _options(cid), stamped=True)
     flats, sales, modes, banks, receivers = opts
-    return _meta(lk, ja, p5, flats, sales, modes, banks, receivers)
+    out = _meta(lk, ja, p5, flats, sales, modes, banks, receivers)
+    out["reports"] = [r for r in REPORTS if _may(user, r["code"])]
+    out["sections"] = [
+        {"key": k, "name": n, "reports": [r for r in rs if _may(user, r["code"])]}
+        for k, n, rs in SECTIONS
+        if any(_may(user, r["code"]) for r in rs)
+    ]
+    return out
 
 
 async def _options(cid: str):
@@ -155,9 +188,8 @@ def _meta(lk, ja, p5, flats, sales, modes, banks, receivers) -> dict:
     }
 
 
-async def _run(code: str, user: dict, f: Filters) -> dict:
-    if code not in BUILDERS:
-        raise ApiError(404, f"{code} is not built yet", "NOT_FOUND")
+async def _run(code: str, user: dict, f: Filters, section: str | None = None) -> dict:
+    _allow(user, code, section)
     fd = f.model_dump()
     today = fin1.clock.today().isoformat()
     if any((fd.get(k) or "") > today for k in ("as_of", "to_date")):
@@ -186,21 +218,40 @@ def _public(out):
 
 @router.post("/fin/{code}")
 async def run(code: str, body: RunBody, response: Response, user: dict = Depends(VIEW)):
+    return await run_section("fin", code, body, response, user)
+
+
+@router.post("/fin/{code}/export/{fmt}")
+async def export_file(code: str, fmt: str, body: RunBody, request: Request, user: dict = Depends(VIEW)):
+    return await export_section("fin", code, fmt, body, request, user)
+
+
+@router.post("/fin/{code}/drill")
+async def drill(code: str, body: DrillBody, user: dict = Depends(VIEW)):
+    return await drill_section("fin", code, body, user)
+
+
+@router.post("/{section}/{code}")
+async def run_section(section: str, code: str, body: RunBody, response: Response, user: dict = Depends(VIEW)):
+    """A2: one route per section (`/powerful/cus/CUS-1`); `/powerful/fin/FIN-n` stays exactly as it was."""
     c = [0, 0]
     B.RECOMPUTED.set(c)
-    out = _public(await _run(code, user, body.filters))
+    out = _public(await _run(code, user, body.filters, section))
     response.headers["X-Fin-Rows"] = (
         f"{c[0]}/{c[1]}"  # A1-e: booking rows recomputed / read by this build (0/0 = cached)
     )
     return out
 
 
-@router.post("/fin/{code}/export/{fmt}")
-async def export_file(code: str, fmt: str, body: RunBody, request: Request, user: dict = Depends(VIEW)):
+@router.post("/{section}/{code}/export/{fmt}")
+async def export_section(
+    section: str, code: str, fmt: str, body: RunBody, request: Request, user: dict = Depends(VIEW)
+):
     """Royal PDF / Excel of exactly the JSON the screen shows (P5 keys already stripped for Account-only)."""
+    _allow(user, code, section)
     if fmt not in MEDIA:
         raise ApiError(404, "Format must be pdf or xlsx", "NOT_FOUND")
-    out = _public(await _run(code, user, body.filters))
+    out = _public(await _run(code, user, body.filters, section))
     fd, today = body.filters.model_dump(), fin1.clock.today().isoformat()
     build = export.pdf if fmt == "pdf" else export.xlsx
     line = await _filter_line(user, fd)  # only what the viewer set; the scope line already names the period
@@ -236,10 +287,10 @@ async def _filter_line(user: dict, fd: dict) -> str:
     return export.filter_line(fd, names, B.sees_p5(user))
 
 
-@router.post("/fin/{code}/drill")
-async def drill(code: str, body: DrillBody, user: dict = Depends(VIEW)):
+@router.post("/{section}/{code}/drill")
+async def drill_section(section: str, code: str, body: DrillBody, user: dict = Depends(VIEW)):
     """The booking rows behind a card, tower or project figure (same rows the totals were summed from)."""
-    out = await _run(code, user, body.filters)
+    out = await _run(code, user, body.filters, section)
     key = {"tower": "tower_id", "project": "project_id", "all": None}.get(body.by, f"k_{body.by}")
     rows = [
         r
@@ -252,6 +303,8 @@ async def drill(code: str, body: DrillBody, user: dict = Depends(VIEW)):
 
 @router.get("/views")
 async def list_views(report: str, user: dict = Depends(VIEW)):
+    if report in BUILDERS:
+        _allow(user, report)
     return await db.powerful_views.find(
         {"company_id": user["company_id"], "user_id": user["id"], "report": report}, {"_id": 0}
     ).to_list(50)
@@ -259,6 +312,7 @@ async def list_views(report: str, user: dict = Depends(VIEW)):
 
 @router.post("/views")
 async def save_view(body: ViewBody, request: Request, user: dict = Depends(VIEW)):
+    _allow(user, body.report)
     doc = {
         "id": str(uuid.uuid4()),
         "company_id": user["company_id"],

@@ -8,7 +8,18 @@ export const SECTION = {
     c2s: "#f4eedc",
     t: ["#2fa865", "#d9b45a", "#0f5c3d"],
   },
+  cus: {
+    c1: "#143b8c",
+    c2: "#c9d2de",
+    c2a: "rgba(201,210,222,.6)",
+    c2s: "#eef2fb",
+    t: ["#2f6fe4", "#c9d2de", "#143b8c"],
+  },
 };
+
+// A2: a report's section from its code; FIN keeps its /powerful/fin/... API path
+export const secOf = (code) => (String(code).startsWith("CUS") ? "cus" : "fin");
+export const SEC_NAME = { fin: "Financials", cus: "Customers" };
 
 export const secVars = (s) => ({
   "--c1": s.c1,

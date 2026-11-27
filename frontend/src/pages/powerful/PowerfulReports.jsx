@@ -10,7 +10,7 @@ import { FilterBar } from "@/components/powerful/FilterBar";
 import { SavedViews } from "@/components/powerful/SavedViews";
 import { Drill } from "@/components/powerful/Drill";
 import { Exports } from "@/components/powerful/Exports";
-import { SECTION, makeJewels, secVars } from "@/components/powerful/theme";
+import { SECTION, SEC_NAME, makeJewels, secOf, secVars } from "@/components/powerful/theme";
 import { FIN1_TABS, Fin1 } from "./Fin1";
 import { FIN2_TABS, Fin2 } from "./Fin2";
 import { FIN3_TABS, Fin3 } from "./Fin3";
@@ -41,6 +41,10 @@ const TABS = {
   "FIN-5": FIN5_TABS,
 };
 const VIEWS = { "FIN-1": Fin1, "FIN-2": Fin2, "FIN-3": Fin3, "FIN-4": Fin4, "FIN-5": Fin5 };
+const HUB = {
+  fin: ["Financials", "Where is our money, who owes it, and what comes next?"],
+  cus: ["Customers", "Who are our customers, how do they pay, and whom do we call today?"],
+};
 const EXTRA = {
   "FIN-2": (m) => [
     ["modes", "Mode", m.modes],
@@ -50,16 +54,39 @@ const EXTRA = {
   ],
 };
 
-function Hub({ meta }) {
+function Sections({ meta, on, onPick }) {
   return (
-    <div className="pw" style={secVars(SECTION.fin)} data-testid="pw-hub">
+    <nav className="pw-secs" data-testid="pw-sections">
+      {meta.sections.map((s) => (
+        <button
+          key={s.key}
+          className="pw-sec"
+          data-on={s.key === on}
+          style={secVars(SECTION[s.key])}
+          onClick={() => onPick(s.key)}
+          data-testid={`pw-section-${s.key}`}
+        >
+          {s.name}
+        </button>
+      ))}
+    </nav>
+  );
+}
+
+function Hub({ meta }) {
+  const [sp, setSp] = useSearchParams();
+  const secs = meta.sections || [{ key: "fin", name: "Financials", reports: meta.reports }];
+  const sec = secs.find((s) => s.key === sp.get("s")) || secs[0];
+  return (
+    <div className="pw" style={secVars(SECTION[sec.key])} data-testid="pw-hub">
+      <Sections meta={{ sections: secs }} on={sec.key} onPick={(k) => setSp({ s: k })} />
       <div className="pw-crown">
         <div className="rc">Reports · Powerful</div>
-        <h1>Financials</h1>
-        <div className="q">“Where is our money, who owes it, and what comes next?”</div>
+        <h1 data-testid="pw-hub-title">{HUB[sec.key][0]}</h1>
+        <div className="q">“{HUB[sec.key][1]}”</div>
       </div>
       <div className="pw-hub">
-        {meta.reports.map((r) => (
+        {sec.reports.map((r) => (
           <Link
             key={r.code}
             to={`/reports/powerful/${r.code}`}
@@ -94,23 +121,28 @@ function Report({ code, meta }) {
   const tabs = TABS[code].filter(([k]) => !(meta.account_only && k === "p5acc"));
   const tab = tabs.some(([k]) => k === sp.get("tab")) ? sp.get("tab") : tabs[0][0];
   const J = useMemo(() => makeJewels(meta), [meta]);
+  const sec = secOf(code);
   const q = useQuery({
     queryKey: ["powerful", code, filters],
-    queryFn: () => api.post(`/powerful/fin/${code}`, { filters }).then((r) => r.data),
+    queryFn: () => api.post(`/powerful/${sec}/${code}`, { filters }).then((r) => r.data),
     staleTime: 30_000,
   });
   const r = q.data;
   const View = VIEWS[code];
   return (
-    <div className="pw" style={secVars(SECTION.fin)} data-testid={`pw-report-${code}`}>
+    <div className="pw" style={secVars(SECTION[sec])} data-testid={`pw-report-${code}`}>
       <p className="sub" style={{ margin: "0 0 8px" }}>
-        <Link to="/reports/powerful" data-testid="pw-back">
-          ← Financials
+        <Link
+          to={sec === "fin" ? "/reports/powerful" : `/reports/powerful?s=${sec}`}
+          data-testid="pw-back"
+        >
+          ← {SEC_NAME[sec]}
         </Link>
       </p>
       <Exports code={code} filters={filters} />
       {r ? (
         <Crown
+          section={SEC_NAME[sec]}
           r={{ ...r, today: businessToday() }}
           asOf={filters.as_of || r.as_of}
           onAsOf={(v) =>
@@ -194,5 +226,7 @@ export default function PowerfulReports() {
         Loading…
       </div>
     );
-  return code && TABS[code] ? <Report code={code} meta={meta} /> : <Hub meta={meta} />;
+  const ok =
+    code && TABS[code] && (meta.sections || []).some((s) => s.reports.some((x) => x.code === code));
+  return ok ? <Report code={code} meta={meta} /> : <Hub meta={meta} />;
 }
