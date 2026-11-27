@@ -94,7 +94,9 @@ async def meta(user: dict = Depends(VIEW)):
     cid, p5 = user["company_id"], B.sees_p5(user)
     lk = await B.lookups(cid)
     ja = await jewels.assignments(cid)  # live: a stored jewel always wins
-    flats, sales, modes, banks, receivers = await ttlcache.cached(f"pw:meta:{cid}", CACHE_S, lambda: _options(cid))
+    ms = await B.masters_stamp(cid)  # A1-e: options move with Masters, not with every receipt (a new receiver: ≤ 10 min)
+    opts = await ttlcache.cached(f"pw:meta:{cid}:{ms}", CACHE_S, lambda: _options(cid), stamped=True)
+    flats, sales, modes, banks, receivers = opts
     return _meta(lk, ja, p5, flats, sales, modes, banks, receivers)
 
 
