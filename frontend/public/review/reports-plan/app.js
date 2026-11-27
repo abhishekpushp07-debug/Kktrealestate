@@ -1,3 +1,4 @@
+/* global inr, exact, pct, esc, mlabel, stackedBars, hStacked, hbars, donut, waterfall, funnel, line, grouped, legend */
 /* Gallery v2 — review only. Phone-first royal reports: tabbed, segmented, carded. Data: window.DATA (read-only preview snapshot). */
 const D = window.DATA;
 const S = {
