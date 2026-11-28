@@ -313,3 +313,48 @@ About the `test_cus45_account_only_req811_and_no_p5` failure in run 1:
 - I have not found what restored it this time. The only other role writers I found (reseed tests and startup copies) are `load_sensitive` or work on DB copies.
 - Server-side P5 enforcement is unchanged.
 - This is an open flake for the retest to watch.
+
+## Pocket R — release readiness
+Golden rules re-read before and after each sub-pocket.
+
+### R1 · The Account-only flake was a real P5 leak, and it is fixed (dbdffdf, 2aa1ada, 2c4f…)
+- **The writer.** I turned on the Mongo profiler for `kkt_test.roles` during a full run. Server startups on the test DB rewrote every system role with `$set: {permissions: <code default>}` at 09:21:29, 09:22:38 and 09:25:35.
+  - The rewrites come from `server._system_roles`, `seed_phase2` and `seed_phase5`.
+  - The spawning test was `test_phase3i_noise_surfaces`: its module-scoped `second_server` starts before the function-scoped `load_sensitive` lock, so it ran alongside Account-only blocks.
+- **The same thing happens in production.** An Owner can edit system-role permissions in Roles (only Super Admin is locked). Every restart or deploy then reset Accounts to the code default, which **put P5 back**. The pod restarts about every 2 h.
+- **Fix.** New `rbac.sync_system_roles()` tracks `defaults_applied` per system role:
+  - defaults the code adds are granted;
+  - defaults the code drops are removed;
+  - anything the Owner removed stays removed.
+  - Super Admin stays locked to the code. On the first sync, the old rule (reset to the code) is applied one last time.
+  - Startup, `seed_phase2` and `seed_phase5` all use it.
+- **Immediate effect of a role change.** Powerful's VIEW dependency now re-reads `roles_version` on every request (`require_any(..., fresh=True)` → `deps.fresh_permissions`), instead of up to 2 s late per process.
+  - The Powerful cache keys take the P5 flag, report scope, filters and, for CUS-5, waiver_register, all from those fresh permissions. So a role change gives a new key on the very next request.
+- **Cache key audit.** The builders read three permission/visibility inputs:
+  - `sees_p5` (all reports);
+  - `report_scope_filter` (all reports);
+  - `reports.waiver_register.view` (CUS-5).
+  All three are in `_key`. The inner caches the builders call (`reports_v3` scope caches) return full-share rows that the builders then reduce, so no share-dependent result is cached under a share-less key.
+- **Tests** (`tests/test_pocket_r1.py`):
+  - Owner PATCH removes P5 → the very next FIN-1 and CUS-5 request (no sleep) is Account-only with no money keys. Restore → full.
+  - The startup sync keeps the Owner's removal, grants a newly added default and drops a removed default.
+- **Loop.** `test_cus45_account_only…` ran 50× inside a full-suite run (temporary `test_zz_r1_loop.py`, since deleted), with diagnostics on any miss:
+  - before the fix: 50/50 loop passes, but the original test failed once again in its normal slot;
+  - after the fix: **50/50 loop passes and the original passed**;
+  - diagnostics file: no entries.
+  - That run had 2 other failures: the Phase 3F baseline, and `test_phase3sb::test_real_project_waits_for_smoke`. The second appeared only in the two runs that included the loop file (test-order flake from the extra tests); it passes alone and in the normal suite.
+
+### R2 · Booking-save 500 under concurrent saves (replica set, strict transactions)
+- **Deterministic repro.** `tools/lab/save_race.py` sends N booking saves plus N receipts at once to one server on a throwaway replica set. `KKT_TXN_STRICT=1`, copied DB, run by `/root/r2_drill.sh`.
+  - Before (dbdffdf): **8–10 × 500 out of 40 in every round** (3/3 rounds), and 13–14 × 500 out of 50 at N=25.
+  - Traceback: "Write conflict" on the **tower/project unit-count doc** (`counters.apply_status_delta` in `create_booking`), plus the report stamp seen in the suite. Both are hot shared docs written inside every booking transaction; with retries exhausted (TXN_ATTEMPTS=4), the save aborted.
+- **Fix** (no booking business logic changed). New `after_commit.at_commit(key, fn, item)`:
+  - Both the report stamp (`stamps.bump`) and the display unit counts (`counters.apply_status_delta`) move **right after the commit**, before the response leaves (after-commit "core"), or by the transaction runner outside a request.
+  - Exactly once; an aborted attempt's queue is dropped with it, so a retried transaction applies it once.
+  - Outside transactions nothing changes.
+  - The counts are display-only (projects/blocks/public site); money and ledger never read them.
+- **After the fix:**
+  - **0 errors in 3/3 rounds of 40 concurrent saves, and 2/2 rounds of 50 concurrent saves (25 bookings + 25 receipts)**. All 201.
+  - Money and audit identical: every race booking in both arms has the same signature (agreement 4,00,00,000 paise = ₹40,00,000; Account 1,60,00,000 paise = ₹16,00,000; 2 ledger entries; audit `booking.create` + `demand.create`).
+  - The race tower's unit counts match its flats exactly. The 5 mismatched blocks are pre-existing in the copied DB, identical in both arms.
+- **Race drills in replica mode** (`tools/rs_targeted.sh`): `test_pocket_r2` (12 concurrent saves in one tower: all succeed, counts exact, stamp moves), `test_receipt_gapfree`, `test_phase_y`, `test_ttlcache_race`, `test_pocket_r1`, `test_phase_a2_fresh`, `test_phase5s_s4_stale_money` → **15 passed**.
