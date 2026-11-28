@@ -231,3 +231,24 @@ Golden rules (`memory/product/golden_rules.md`) re-read before and after every p
   - In the control, v3 report at 10 users is +28 % and home +14 %. At 25 users both are faster than before: v3 −6 %, home −22 %.
   - At 10 users, after's p95 is higher than before's in several of 5 pairs for v3, universal, reports hub and book pdf. With only 5 pairs (2 for the control), this is not enough evidence to call it noise.
 - **Verdict.** Q-128/Q-135 are **NOT cleanly met**. Bookings at 10 users is the one large, consistent over-budget screen, so a release decision should wait for its profile.
+
+## P5 · Final gates at `phase-a2-final` (archive `/root/kkt_qa_archive/phase-a2/gates_final4`)
+| Gate | Result |
+|---|---|
+| Harness golden vs phase-a1-f | 303 responses: 0 differences, 0 added fields (6 order-only lists) |
+| FIN golden (Q-140) | 0 differences |
+| Tie-out | 0 failed |
+| Oldmodel | 8/8 PASS |
+| CI build | CI BUILD CLEAN · served == fresh |
+| Q-96 checksum | IDENTICAL before/after |
+| Standalone full suite | 1 failed, 1379 passed, 14 skipped — the failure is the known Phase 3F baseline `test_f5_project_statement_needs_project` |
+| Replica full suite | 3 failed, 1378 passed, 13 skipped — see below |
+
+Replica failures, honestly:
+1. `test_phase3f_engine::test_f5_project_statement_needs_project` — the known Phase 3F baseline.
+2. `test_business_day::test_a_picked_date_is_kept` — 422 "Pick the discount reason": the test books a flat at a price it read earlier, and a parallel test re-priced that flat. The same failure was seen before A2 (`phase-a1/a1b_r1_gates/full_rs_run1.log`). It passes when run alone.
+3. `test_phase_y::test_wizard_co_applicants_linked_on_letter_and_idempotent` — 500 on POST /bookings. Traceback (archived `test_logs/backend_1795849980.log.gz`): Mongo "Write conflict during plan execution" on `cache_stamps.update_one` (`services/stamps.bump`, called from audit). The error is labelled TransientTransactionError, but `uow.run` had already used up its retries (6 retries logged in that run). `stamps.py`, `events.py` and `uow.py` have not changed since `45a4bc4`, and A2 does not write money. This is an existing hot spot under replica-set parallel load. It passes when run alone. I have not fixed it, because A2 must not change write paths. Candidate fix for root to decide: move the stamp bump after the commit, or retry the bump alone.
+
+Gate-run fixes made at the final tag (see `a2_final_fixes.md`): lint/format, the permission matrix and OpenAPI snapshots, audit exemption for the read-only `run_section`/`drill_section`, a CUS-2 list slice the business-day guard misread, and CUS-1 "Agreement value (Account + GST)" labels. Test isolation: the export-shutdown test spawns a server whose startup resets system role permissions, so it now holds `role_lock`. Without the lock, Account-only tests could see P5 for a moment; the product enforcement is unchanged. The KYC scan now ignores UUID digit tails, the P5 word scan ignores a flat literally named "P5", and the two multi-read tie tests plus the A2 money-writing freshness test now run `load_sensitive`.
+
+Environment note: the pod restarted supervisor services about every 2 h (01:48, 04:02, 06:02). This killed two gate runs and one lab arm, which was re-run. Only complete runs are reported.
