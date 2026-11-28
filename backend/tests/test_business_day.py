@@ -89,7 +89,9 @@ def call(H, method, p, body=None, as_of=None, **params):
 
 
 def _book(H, ctx, flat, booking_date, T):
-    price = flat.get("price") or 5000000
+    # read the list price now: a SGH rate-card apply (test_story_behaviours, between this module's tests) re-prices
+    # every Available SGH flat, own towers included, so the price the fixture saw can be stale by booking time
+    price = call(H, "GET", f"/flats/{flat['id']}").get("price") or 5000000
     return call(
         H,
         "POST",
