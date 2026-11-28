@@ -358,3 +358,21 @@ Golden rules re-read before and after each sub-pocket.
   - Money and audit identical: every race booking in both arms has the same signature (agreement 4,00,00,000 paise = ₹40,00,000; Account 1,60,00,000 paise = ₹16,00,000; 2 ledger entries; audit `booking.create` + `demand.create`).
   - The race tower's unit counts match its flats exactly. The 5 mismatched blocks are pre-existing in the copied DB, identical in both arms.
 - **Race drills in replica mode** (`tools/rs_targeted.sh`): `test_pocket_r2` (12 concurrent saves in one tower: all succeed, counts exact, stamp moves), `test_receipt_gapfree`, `test_phase_y`, `test_ttlcache_race`, `test_pocket_r1`, `test_phase_a2_fresh`, `test_phase5s_s4_stale_money` → **15 passed**.
+
+### R1b · The first sync adopts the DB, with no reset (root question b)
+- **Chosen:** the first sync no longer resets anything.
+  - When a role has no `defaults_applied` yet, its baseline is the defaults the **live release 45a4bc4 shipped**, frozen in `services/rbac_baseline.py`.
+  - The role keeps its DB permissions as they are, including any Owner edit made since the last restart.
+  - It gains only defaults the code added since 45a4bc4 and loses only defaults the code dropped since then. Today both lists are empty: the current defaults equal live's for every system role.
+  - Super Admin is locked to the code, as before.
+- **Why:** the alternative ("reset to the code one last time") would have wiped, on billpe.com's first start, every system-role edit the Owner made since the last restart, including a P5 removal.
+- **Test:** `test_first_sync_adopts_the_db_and_keeps_an_owner_edit`. Accounts with P5 removed and no `defaults_applied`, after sync: P5 still absent, every other permission unchanged.
+
+### Root question (a) · Live 45a4bc4: are custom roles rewritten at startup? (code reading)
+- Every startup writer that touches role permissions is `{"is_system": True}`-scoped: `server._system_roles` ($set), `seed_phase2` and `seed_phase5` ($set), and `owner_bootstrap` (Accounts `$addToSet demands.register.view`, plus a Site Engineer insert).
+- `seed.py` inserts roles only into an empty DB. `seed_phase15` backfills only version/deleted_at. Demo refresh keeps `roles` (SETUP_COLLECTIONS).
+- **The one startup step that touches any role:** `rbac.migrate_legacy_codes`.
+  - It rewrites a custom role only if the role holds a **legacy coarse code**, expanded to the equivalent specific set.
+  - The only legacy code that expands to P5 (`reports.cash_vs_account.view`) is `report.view`.
+- So the workaround is **safe on live**: a custom role such as "Accounts (no P5)", built in Roles from specific codes, without `reports.cash_vs_account.view` and without the legacy `report.view`, is never rewritten at startup.
+  - At request time P5 visibility is exactly `reports.cash_vs_account.view` in the effective set. `expand` is identity for specific codes, and export does not imply view.
