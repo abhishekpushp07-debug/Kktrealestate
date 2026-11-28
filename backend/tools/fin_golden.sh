@@ -18,12 +18,12 @@ serve() {
 }
 stop() { P=$(cat /tmp/fingold_$1.pid); kill $P 2>/dev/null; pkill -f "port $1" 2>/dev/null; for i in $(seq 1 30); do kill -0 $P 2>/dev/null || return 0; sleep 1; done; kill -9 $P; }
 drop() { /root/.venv/bin/python -c "from pymongo import MongoClient;import os;MongoClient(os.environ['MONGO_URL']).drop_database('$1')"; }
-dumpat() { copy $2 && serve $1 $2 $3 && /root/.venv/bin/python tools/fin_golden.py --base http://127.0.0.1:$3 --out $4; stop $3; drop $2; }
+dumpat() { copy $2 && serve $1 $2 $3 && /root/.venv/bin/python tools/fin_golden.py --base http://127.0.0.1:$3 --db $2 --out $4; stop $3; drop $2; }
 case $MODE in
   snapshot) mongodump --uri "$MONGO_URL" --db "$DB_NAME" --gzip --archive=$ARCH --quiet && ls -la $ARCH ;;
   record)
     rm -rf /tmp/finrev && git -C /app worktree add -q -f /tmp/finrev "$REV" && cp .env /tmp/finrev/backend/.env \
-      && cp tools/fin_golden.py tools/golden.py /tmp/finrev/backend/tools/
+      && cp tools/fin_golden.py tools/golden.py tools/_env.py /tmp/finrev/backend/tools/
     dumpat /tmp/finrev/backend kkt_fingold_a 8065 $OUT/fin_base.json.gz
     dumpat /tmp/finrev/backend kkt_fingold_a 8065 $OUT/fin_base2.json.gz
     /root/.venv/bin/python tools/golden.py noise $(/root/.venv/bin/python -c "import sys;sys.path.insert(0,'tools');import fin_golden as f;print(f.wrapped('$OUT/fin_base.json.gz'), f.wrapped('$OUT/fin_base2.json.gz'))") $OUT/fin_noise.json

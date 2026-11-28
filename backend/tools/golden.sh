@@ -34,7 +34,7 @@ case $MODE in
   record)
     if [ "$REV" = HEAD ] && [ -z "$(git status --porcelain -- . ':!tools/golden.*')" ]; then DIR=/app/backend
     else rm -rf /tmp/goldrev && git -C /app worktree add -q -f /tmp/goldrev "$REV" && cp .env /tmp/goldrev/backend/.env \
-      && cp tools/golden.py /tmp/goldrev/backend/tools/ && DIR=/tmp/goldrev/backend; fi
+      && cp tools/golden.py tools/_env.py /tmp/goldrev/backend/tools/ && DIR=/tmp/goldrev/backend; fi
     dumpat $DIR kkt_golden_a 8061 $OUT/base.json.gz
     dumpat $DIR kkt_golden_a 8061 $OUT/base2.json.gz  # second run of the same code: calibrates the known noise
     /root/.venv/bin/python tools/golden.py noise $OUT/base.json.gz $OUT/base2.json.gz $OUT/noise.json

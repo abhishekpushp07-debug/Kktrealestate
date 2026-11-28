@@ -13,7 +13,7 @@ import sys
 import time
 
 import httpx
-from _env import DEMO_PASSWORD
+from _env import DEMO_PASSWORD, scratch_only
 from pymongo import MongoClient
 
 AS_OF = "2026-11-20"
@@ -250,4 +250,6 @@ if __name__ == "__main__":
         json.dump(sorted({shape(y) for y in d}), open(x.files[2], "w"), indent=1)
         print(f"noise: {len({shape(y) for y in d})} paths ({len(d)} values) -> {x.files[2]}")
         sys.exit(0)
+    if x.cmd == "dump":
+        scratch_only(x.base, x.db)
     sys.exit(dump(x.base, x.db, x.out) if x.cmd == "dump" else diff(*x.files))

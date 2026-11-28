@@ -40,11 +40,11 @@ mine = {f["id"]: f for f in db.flats.find({"block_id": blk["id"], "$or": [{"stat
 if "--purge" in sys.argv:
     ids = list(mine)
     if ids:
-        post(admin, "/inventory/status", {"flat_ids": ids, "status": "Available", "reason": f"{TAG} purge"})
+        post(admin, "/inventory/status", {"flat_ids": ids, "status": "Available", "reason": "a3 fixture purge"})
         land = [i for i, f in mine.items() if f.get("allocation_category_code") == "LANDOWNER"]
         if land:
             post(admin, "/inventory/bulk", {"flat_ids": land, "action": "set_category", "category_id": cats["BUILDER"],
-                                            "note": f"{TAG} purge"})  # fmt: skip
+                                            "note": "a3 fixture purge"})  # fmt: skip
         db.flats.update_many({"id": {"$in": ids}}, {"$unset": {"a3_landowner_note": ""}})
     print(json.dumps({"purged": len(ids)}))
     sys.exit(0)

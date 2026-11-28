@@ -1,6 +1,7 @@
 """Phase A3-1: the one flat status rule set (REQ-839…843) and the Q-149 race drill."""
 
 import concurrent.futures as cf
+import os
 import uuid
 from datetime import date
 
@@ -159,3 +160,15 @@ def test_wizard_picker_shows_unavailable_with_holder_and_release_makes_pickable(
     assert _post(admin_headers, "/inventory/status", {"flat_ids": ids, "status": "Available"}).json()["changed"]
     after = grid(sales)
     assert after[ids[0]]["pickable"] and after[ids[1]]["pickable"]
+
+
+def test_harness_probes_refuse_the_preview_api_and_db():
+    import subprocess
+
+    for args in (["golden.py", "dump", "--base", "http://localhost:8001", "--db", "kkt_x", "--out", "/tmp/g.gz"],
+                 ["golden.py", "dump", "--base", "http://127.0.0.1:8061", "--db", os.environ["DB_NAME"], "--out", "/tmp/g.gz"],
+                 ["fin_golden.py", "--base", f"{BASE}", "--out", "/tmp/f.gz"],
+                 ["fin_golden.py", "--base", "http://127.0.0.1:8062", "--db", os.environ["DB_NAME"], "--out", "/tmp/f.gz"]):  # fmt: skip
+        r = subprocess.run(["python", *args], cwd=os.path.join(os.path.dirname(__file__), "..", "tools"),
+                           capture_output=True, text=True, timeout=60)  # fmt: skip
+        assert r.returncode != 0 and "REFUSED" in r.stderr, (args, r.stderr[-300:])

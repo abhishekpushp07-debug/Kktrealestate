@@ -11,7 +11,7 @@ import sys
 
 import httpx
 import openpyxl
-from _env import DEMO_PASSWORD
+from _env import DEMO_PASSWORD, scratch_only
 from golden import AS_OF, norm, pdf_text
 
 CODES = ("FIN-1", "FIN-2", "FIN-3", "FIN-4", "FIN-5")
@@ -84,6 +84,7 @@ def wrapped(f: str) -> str:
 if __name__ == "__main__":
     a = argparse.ArgumentParser()
     a.add_argument("--base")
+    a.add_argument("--db")
     a.add_argument("--out")
     a.add_argument("--diff", nargs=2)
     a.add_argument("--noise")
@@ -92,4 +93,5 @@ if __name__ == "__main__":
         import golden
 
         sys.exit(golden.diff(wrapped(x.diff[0]), wrapped(x.diff[1]), x.noise))
+    scratch_only(x.base, x.db)
     dump(x.base, x.out)
