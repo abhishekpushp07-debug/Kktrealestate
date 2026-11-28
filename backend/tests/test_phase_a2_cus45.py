@@ -1,6 +1,5 @@
 """Phase A2 P4: CUS-4 KYC & Documents Readiness and CUS-5 Cancellations, Transfers, Refunds & Waivers."""
 
-import json
 import re
 
 import requests
@@ -11,7 +10,8 @@ from tests.test_phase_a1b_r1_leak import _data_names, _walk
 
 API = f"{BASE}/api"
 PAN = re.compile(r"\b[A-Z]{5}[0-9]{4}[A-Z]\b")
-AADHAAR = re.compile(r"(?<!\d)\d{4}\s?\d{4}\s?\d{4}(?!\d)")
+AADHAAR = re.compile(r"(?<![\w-])\d{4}\s?\d{4}\s?\d{4}(?![\w-])")  # not the digit tail of a UUID
+NAME_KEYS = {"flat", "flats", "flat_no", "flat_number", "unit"}
 
 
 def _run(h, code, f=None):
@@ -44,6 +44,15 @@ def kyc_hits(x, key="") -> list:
     return []
 
 
+def says_p5(x) -> bool:
+    """The word P5 anywhere except a flat's own name (another test may create a flat literally called "P5")."""
+    if isinstance(x, dict):
+        return any(says_p5(v) for k, v in x.items() if k not in NAME_KEYS) or any("p5" in k.lower() for k in x)
+    if isinstance(x, list):
+        return any(says_p5(v) for v in x)
+    return isinstance(x, str) and re.search(r"\bP5\b", x) is not None
+
+
 def test_cus5_ties_to_classic_cancelled_and_waiver_register(admin_headers):
     d = _run(admin_headers, "CUS-5").json()
     assert d["ties_ok"], d["ties"]
@@ -74,4 +83,4 @@ def test_cus45_account_only_req811_and_no_p5():
             assert not {"deal", "received", "forfeited", "refund_owed", "refund_paid"} & set(c), c
         assert "forfeited" not in d["totals"]
         assert not bad, bad[:10]
-        assert "P5" not in json.dumps(d)
+        assert not says_p5(d)

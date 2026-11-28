@@ -5,6 +5,7 @@ import requests
 from tests.conftest import BASE
 from tests.test_phase_a1a_powerful import account_only_login
 from tests.test_phase_a1b_r1_leak import _data_names, _walk
+from tests.test_phase_a2_cus45 import says_p5
 
 API = f"{BASE}/api"
 NO_PROMISE = "Promise dates are not recorded yet"
@@ -115,7 +116,7 @@ def test_cus2_account_only_is_computed_on_account_lines_alone():
         w = db.waivers.count_documents({"booking_id": {"$in": c["booking_ids"]}, "status": "Approved",
                                         "target.share": {"$ne": "Cash"}})  # fmt: skip
         assert c["waivers"] == w, c["customer"]
-    assert "P5" not in str(r)
+    assert not says_p5(r)
 
 
 def test_cus3_account_only_cards_come_from_fin3_account_lines():
