@@ -83,7 +83,9 @@ def start(workers, backend=BACKEND, port=PORT, redis=None):
            "KKT_STORAGE_GUARD": "1", "BACKUP_ENABLED": "0", "DEMO_AUTO_REFRESH": "false",
            "KKT_HOME_EXTRAS": HOME_EXTRAS, **({"REDIS_URL": redis} if redis else {})}  # fmt: skip
     log = open(f"/tmp/lab_backend_{workers}.log", "w")  # noqa: SIM115
-    p = subprocess.Popen([sys.executable, "-m", "uvicorn", "server:app", "--host", "127.0.0.1", "--port", str(port),
+    if os.environ.get("KKT_LAB_APP"):  # R3: a profiling wrapper module (lab only)
+        env["PYTHONPATH"] = os.environ.get("KKT_LAB_PATH", "")
+    p = subprocess.Popen([sys.executable, "-m", "uvicorn", os.environ.get("KKT_LAB_APP", "server:app"), "--host", "127.0.0.1", "--port", str(port),
                           "--workers", str(workers), "--no-access-log"], cwd=backend, env=env, stdout=log,
                          stderr=subprocess.STDOUT, start_new_session=True)  # fmt: skip
     for _ in range(600):

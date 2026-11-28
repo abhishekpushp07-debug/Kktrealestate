@@ -376,3 +376,26 @@ Golden rules re-read before and after each sub-pocket.
   - The only legacy code that expands to P5 (`reports.cash_vs_account.view`) is `report.view`.
 - So the workaround is **safe on live**: a custom role such as "Accounts (no P5)", built in Roles from specific codes, without `reports.cash_vs_account.view` and without the legacy `report.view`, is never rewritten at startup.
   - At request time P5 visibility is exactly `reports.cash_vs_account.view` in the effective set. `expand` is identity for specific codes, and export does not imply view.
+
+### R3 · Bookings list p95 at 10 users: profiled on both versions
+- **Method.** A lab-only wrapper (`tools/lab/r3_prof_app.py`, never shipped) runs the unchanged app with:
+  - a pymongo command listener per request (Mongo command count and Mongo time);
+  - per-request wall time and main-thread CPU;
+  - event-loop lag (50 ms ticker), GC pauses by generation, RSS, process CPU.
+- **Runs:** both versions under **identical traffic** (`--fin 0`), 10 users × 300 s, 3 alternating pairs. before = live 45a4bc4; after = 514eeb3. Same volume DB copy, quiet window. Archive `/root/kkt_qa_archive/phase-a2/r3`; analysis `tools/lab/r3_an.py`.
+
+| `/api/bookings` list, 10 users | live 45a4bc4 | A2 514eeb3 |
+|---|---|---|
+| n | 285 | 318 |
+| p50 / p95 / p99 ms | 54 / 424 / 1307 | 61 / **400** / 886 |
+| Mongo commands per request | 10.9 | 10.8 |
+| Mongo ms p50 / mean in the p95 tail | 16.5 / 329 | 17.7 / 230 |
+| event-loop lag p95 / p99 / max ms | 52 / 163 / 426 | 50 / 160 / 457 |
+| GC ms per 300 s run / gen-2 collections / worst pause ms | 6123 / 31.7 / 109 | 5861 / 30 / 103 |
+| process CPU ms per request | 82.6 | 80.5 |
+
+- **Finding:** the A2 code adds nothing to the bookings list.
+  - Same query count, same Mongo time, same CPU per request, same loop lag and GC.
+  - With the same traffic, A2's p95 is 6 % lower and its p99 32 % lower.
+  - The +41 % in the P5 lab was not our code path. It is the tail of a 5-pair sample: before's per-pair p95 ranged 386–952 ms.
+- No fix needed. The ≥15-pair pooled evidence is in R4 below, with per-pair spreads.
