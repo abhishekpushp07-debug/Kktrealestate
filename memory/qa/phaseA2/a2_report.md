@@ -420,3 +420,27 @@ after: requests 8274, errors 13, cpu_avg 77 %
   - **booking (detail) is +10 %** at p95 (984 → 1085 ms, n 577/642), right at the threshold; its p50 is lower (86 → 71 ms). The A2 per-pair p95 range (633–1832) overlaps live's (613–1583).
   - With R3 (same Mongo count, CPU, loop lag and GC per request for the shared paths), I read it as tail spread, not added cost. I did not extend the run to settle it.
   - Errors are the lab's 503 sheds and 507 book-guards, both arms: live 18 / 8110 requests, A2 13 / 8274. CPU 79 % vs 77 %.
+
+### R5 · Final gates at fb669bf (product code = phase-a2-rc 197caf2; after rc only two lab tools were reformatted)
+Logs: `/root/kkt_qa_archive/phase-a2/gates_ready/`.
+
+| gate | result |
+|---|---|
+| Full suite, standalone | 1387 passed, 3 failed. Then the 3 were re-run after the fixes below: 2 pass. Left: historic `test_phase3f_engine::test_f5_project_statement_needs_project` (known, on the baseline too, unrelated) |
+| Full suite, replica set (KKT_TXN_STRICT) | Run 1 was cut at 92 % by a preview restart (16:11), so it was re-run in full: 1390 passed, 2 failed. Left: historic 3F, plus fuzz `POST /api/universal/books` 507 DISK_LOW (the disk guard, see below). Fuzz re-run on a fresh replica set after freeing disk: 2 passed |
+| Harness golden vs phase-a2-r1 | 304 responses: 0 differences, 0 added fields (9 order-only lists) |
+| FIN golden | 396 responses: 0 differences, 0 added fields (9 order-only lists) |
+| Tie-out | 0 failed |
+| Oldmodel | 8/8 |
+| Q-96 | IDENTICAL before/after |
+| CI build | CLEAN |
+| Served == fresh | fb669bf · main.02fc5830.js both |
+| Deployment check | PASS (warnings only: the existing guarded admin reseed and start-fresh, unchanged) |
+
+**Fixes found by the gates (none of them touch product code):**
+- **Format gate:** my R4 `--focus` edit to `tools/lab/load_lab.py` and `tools/lab/r3_prof_app.py` weren't ruff-formatted. Fixed in fb669bf.
+- **Purge scan:** a leftover test tower `Own-T8991BB` (4 flats, no bookings, receipts or customers) from a test run that the 10:22 restart cut off. I removed it with the guarded hard purge, scoped to that one block id. A dry run before and after confirmed only test data, and the company scan is now empty.
+- **Fuzz 507:** the replica copy plus the two lab worktrees took `/app`'s shared volume below the 1.5 GB book guard. The guard worked as designed. I removed the lab worktrees (R4 is done, and they can be recreated from the tags): 2.8 → 4.1 GB free.
+- **Resource note for the owner:** the shared volume is 9.8 GB, with about 3.5 GB free during normal work. Gate runs need about 2 GB of it.
+
+**Decision:** every gate is green apart from the historic 3F test, which is disclosed as in every earlier tag. Tagged `phase-a2-ready`.
