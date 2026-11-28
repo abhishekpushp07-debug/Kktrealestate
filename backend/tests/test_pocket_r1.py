@@ -3,14 +3,14 @@
 - The startup system-role sync keeps the Owner's removals, still grants defaults the code adds and drops defaults the
   code removes (the old sync reset every system role to the code on every start, which put P5 back)."""
 
-import asyncio
-
-_LOOP = asyncio.new_event_loop()  # motor binds to one loop; both syncs share it
 import fcntl
+import os
+import subprocess
+import sys
 
 import requests
 
-from tests.conftest import BASE, TEST_PASSWORD, session_token
+from tests.conftest import BASE, TEST_DB, TEST_PASSWORD, session_token
 from tests.test_phase_a1a_powerful import _db
 
 API = f"{BASE}/api"
@@ -53,14 +53,22 @@ def test_removing_p5_from_a_role_reaches_the_very_next_request(admin_headers):
         assert _ao_flags(h) == (False, False, True)
 
 
+def _sync():
+    """The startup sync in its own process (this worker's motor client may belong to another event loop)."""
+    code = "import asyncio; from services.rbac import sync_system_roles; asyncio.run(sync_system_roles())"
+    env = {**os.environ, "DB_NAME": TEST_DB}
+    r = subprocess.run([sys.executable, "-c", code], cwd=os.path.join(os.path.dirname(__file__), ".."), env=env,
+                       capture_output=True, text=True, timeout=120)  # fmt: skip
+    assert r.returncode == 0, r.stderr[-800:]
+
+
 def test_startup_sync_keeps_the_owners_removal_and_follows_the_code():
     from permissions import SYSTEM_ROLES
-    from services.rbac import sync_system_roles
 
     db, want = _db(), SYSTEM_ROLES["Accounts"]["permissions"]
     with open(LOCK, "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        _LOOP.run_until_complete(sync_system_roles())
+        _sync()
         before = db.roles.find_one({"name": "Accounts"}, {"_id": 0, "permissions": 1, "defaults_applied": 1})
         new_default = next(p for p in want if p != P5)
         db.roles.update_one({"name": "Accounts"}, {
@@ -70,7 +78,7 @@ def test_startup_sync_keeps_the_owners_removal_and_follows_the_code():
             {"name": "Accounts"}, {"$push": {"defaults_applied": "x.dropped.view", "permissions": "x.dropped.view"}}
         )  # code "dropped" one
         try:
-            _LOOP.run_until_complete(sync_system_roles())
+            _sync()
             after = db.roles.find_one({"name": "Accounts"}, {"_id": 0, "permissions": 1, "defaults_applied": 1})
             assert P5 not in after["permissions"]  # the Owner's removal survives the restart
             assert new_default in after["permissions"]  # a default the code added is granted
