@@ -11,6 +11,8 @@ import { SavedViews } from "@/components/powerful/SavedViews";
 import { Drill } from "@/components/powerful/Drill";
 import { Exports } from "@/components/powerful/Exports";
 import { SECTION, SEC_NAME, makeJewels, secOf, secVars } from "@/components/powerful/theme";
+import { Bookmark } from "@/components/rc/Bookmark";
+import { inr } from "@/lib/pwcharts";
 import { FIN1_TABS, Fin1 } from "./Fin1";
 import { FIN2_TABS, Fin2 } from "./Fin2";
 import { FIN3_TABS, Fin3 } from "./Fin3";
@@ -97,6 +99,22 @@ function Hub({ meta }) {
   const [sp, setSp] = useSearchParams();
   const secs = meta.sections || [{ key: "fin", name: "Financials", reports: meta.reports }];
   const sec = secs.find((s) => s.key === sp.get("s")) || secs[0];
+  // RC REQ-818/821: names render at once; live figures fade in, and on a slow or failed call the name stays
+  const hl = useQuery({
+    queryKey: ["powerful", "headlines"],
+    queryFn: () => api.get("/powerful/headlines", { timeout: 4000 }).then((r) => r.data.cards),
+    staleTime: 30_000,
+    retry: false,
+  });
+  const figOf = (c) => {
+    const x = hl.data?.[c];
+    if (!x) return null;
+    return x.unit === "paise"
+      ? inr(x.value)
+      : x.unit === "pct"
+        ? `${x.value} %`
+        : x.value.toLocaleString("en-IN");
+  };
   return (
     <div className="pw" style={secVars(SECTION[sec.key])} data-testid="pw-hub">
       <Sections meta={{ sections: secs }} on={sec.key} onPick={(k) => setSp({ s: k })} />
@@ -105,25 +123,23 @@ function Hub({ meta }) {
         <h1 data-testid="pw-hub-title">{HUB[sec.key][0]}</h1>
         <div className="q">“{HUB[sec.key][1]}”</div>
       </div>
-      <div className="pw-hub">
-        {sec.reports.map((r) => (
-          <Link
-            key={r.code}
-            to={`/reports/powerful/${r.code}`}
-            className="pw-hcard"
-            aria-disabled={!r.ready}
-            data-testid={`pw-hub-${r.code}`}
-          >
-            <div>
-              <b className="code">
-                {r.code}
-                {r.ready ? "" : " · coming next"}
-              </b>
-              <b style={{ fontFamily: "var(--serif)", fontSize: 22 }}>{r.name}</b>
-              <div className="sub">{r.question}</div>
-            </div>
-          </Link>
-        ))}
+      <div className="rc-row" style={{ marginTop: 14 }}>
+        {sec.reports.map((r) => {
+          const fig = r.ready && figOf(r.code);
+          return (
+            <Bookmark
+              key={r.code}
+              to={r.ready ? `/reports/powerful/${r.code}` : null}
+              tone={sec.key}
+              label={SEC_NAME[sec.key]}
+              caption={r.question}
+              head={r.name}
+              fig={fig && <span data-testid={`pw-hub-fig-${r.code}`}>{fig}</span>}
+              sub={fig ? `${hl.data[r.code].label} · ${r.code} ${r.name}` : r.code}
+              testid={`pw-hub-${r.code}`}
+            />
+          );
+        })}
       </div>
       <p className="sub" style={{ marginTop: 14 }}>
         <Link to="/reports" data-testid="pw-classic-link">

@@ -1,6 +1,7 @@
 """Phase A1: Powerful reports · Financials API. Read-only: every figure comes from reports_powerful (ledger summary +
 services.definitions). Saved views are the only write (the viewer's own filter sets)."""
 
+import asyncio
 import hashlib
 import json
 import re
@@ -149,6 +150,30 @@ async def meta(user: dict = Depends(VIEW)):
         if any(_may(user, r["code"]) for r in rs)
     ]
     return out
+
+
+HEADLINES = [  # RC REQ-818: (report, card label, totals key, unit), each the report's own no-filter figure
+    ("FIN-1", "Balance due", "due", "paise"),
+    ("FIN-2", "Received this month", "collected", "paise"),
+    ("FIN-3", "Overdue", "overdue", "paise"),
+    ("CUS-2", "On-time %", "on_time_pct", "pct"),
+    ("CUS-3", "Customers to call now", "call_now", "count"),
+    ("CUS-4", "KYC complete %", "complete_pct", "pct"),
+]
+
+
+@router.get("/headlines")
+async def headlines(user: dict = Depends(VIEW)):
+    """RC REQ-819/821: live card figures from the same cached no-filter build each report opens on; only the
+    reports this user may open are built, and a failed one is left out (its card keeps the report name)."""
+    mine = [h for h in HEADLINES if _may(user, h[0])]
+    outs = await asyncio.gather(*(_run(h[0], user, Filters()) for h in mine), return_exceptions=True)
+    cards = {}
+    for (code, label, key, unit), out in zip(mine, outs, strict=True):
+        v = None if isinstance(out, BaseException) else out["totals"].get(key)
+        if isinstance(v, int | float) and not isinstance(v, bool):
+            cards[code] = {"label": label, "value": v, "unit": unit}
+    return {"as_of": fin1.clock.today().isoformat(), "cards": cards}
 
 
 async def _options(cid: str):

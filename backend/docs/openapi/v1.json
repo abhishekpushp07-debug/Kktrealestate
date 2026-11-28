@@ -47662,6 +47662,31 @@
     ]
    }
   },
+  "/api/powerful/headlines": {
+   "get": {
+    "description": "RC REQ-819/821: live card figures from the same cached no-filter build each report opens on; only the\nreports this user may open are built, and a failed one is left out (its card keeps the report name).",
+    "operationId": "headlines_api_powerful_headlines_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Headlines",
+    "tags": [
+     "powerful-reports"
+    ]
+   }
+  },
   "/api/powerful/meta": {
    "get": {
     "description": "Filter options from real data, the stored jewel of every project and tower, and the viewer's P5 rule.",

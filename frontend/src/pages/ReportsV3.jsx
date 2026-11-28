@@ -1,19 +1,8 @@
 import { useMemo } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import {
-  ArrowRight,
-  Banknote,
-  BookOpen,
-  Bookmark,
-  Building2,
-  CreditCard,
-  Landmark,
-  LayoutGrid,
-  ListChecks,
-  Sparkles,
-  Users,
-} from "lucide-react";
+import { Link } from "react-router-dom";
+import { Bookmark as BookmarkIcon } from "lucide-react";
 import "@/styles/universal.css";
+import { Bookmark } from "@/components/rc/Bookmark";
 import { useFetch } from "@/hooks/useList";
 import { fmtDate, inrShort } from "@/lib/format";
 import { Skeleton } from "@/components/v2";
@@ -22,43 +11,48 @@ import { UNIVERSAL_READY } from "@/lib/flags";
 import { RoyalToggle, useRoyal, useRoyalClass } from "@/components/royal";
 import { cn } from "@/lib/utils";
 
-function Tile({ t, head, nav }) {
+// RC REQ-816: each Classic segment takes its section colour (reports_plan_v3.md)
+const SEG_TONE = {
+  Customers: "cus",
+  Finance: "fin",
+  Bookings: "book",
+  "Project & inventory": "inv",
+  Leads: "lead",
+};
+
+function Tile({ t, head, tone, label }) {
   const to = t.live ? `/reports/v3/${t.key}` : t.legacy ? `/reports/${t.legacy}` : null;
   const fig = t.headline_paise != null ? inrShort(t.headline_paise / 100) : t.headline;
   const h = t.live ? { value: fig, caption: t.caption } : head;
   return (
-    <button
-      type="button"
-      onClick={() => to && nav(to)}
-      disabled={!to}
+    <Bookmark
+      to={to}
+      tone={tone}
+      label={label}
+      caption={t.purpose}
+      head={t.title}
       title={to ? t.purpose : "Coming soon"}
-      className={`e-rtile ${to ? "" : "opacity-60"}`}
-      data-testid={`hub-tile-${t.key}`}
-    >
-      <b data-testid={`hub-figure-${t.key}`}>
-        {!to ? "soon" : h === undefined ? "…" : h ? h.value : "—"}
-      </b>
-      <span className="e-rname">{t.title}</span>
-      <small data-testid={`hub-caption-${t.key}`}>
-        {!to
-          ? t.purpose
-          : h
-            ? h.caption
-            : h === null
-              ? "figure unavailable · tap to open"
-              : t.purpose}
-      </small>
-    </button>
+      testid={`hub-tile-${t.key}`}
+      foot={
+        <>
+          <b data-testid={`hub-figure-${t.key}`}>
+            {!to ? "soon" : h === undefined ? "…" : h ? h.value : "—"}
+          </b>
+          <small data-testid={`hub-caption-${t.key}`}>
+            {!to ? "coming soon" : h ? h.caption : h === null ? "figure unavailable" : ""}
+          </small>
+        </>
+      }
+    />
   );
 }
 
-// R1-V: the nine Universal entry points as tiles — icon, title, one-line purpose and the report's headline figure
+// R1-V: the nine Universal entry points — title, one-line purpose and the report's headline figure
 const UNI_TILES = [
   [
     "finance",
     "Finance book",
     "Money in, money due and where it came from",
-    Banknote,
     "collections",
     "received this FY",
   ],
@@ -66,7 +60,6 @@ const UNI_TILES = [
     "inventory",
     "Inventory book",
     "Every flat by status, type and floor",
-    LayoutGrid,
     "price-list",
     "unsold at list price",
   ],
@@ -74,7 +67,6 @@ const UNI_TILES = [
     "project",
     "Whole-project book",
     "One project, every section, one PDF",
-    BookOpen,
     "booking-register",
     "booked value",
   ],
@@ -82,7 +74,6 @@ const UNI_TILES = [
     "company",
     "Whole-company book",
     "All projects together, for the owner",
-    Landmark,
     "outstanding",
     "balance due incl. other charges",
   ],
@@ -90,7 +81,6 @@ const UNI_TILES = [
     "customer",
     "Customer book",
     "One page per customer: plan, bills, receipts",
-    Users,
     "customer-status",
     "instalment dues",
   ],
@@ -98,7 +88,6 @@ const UNI_TILES = [
     "company-summary",
     "Company summary",
     "Towers, money from all sources and dues",
-    Building2,
     "bills-vs-collection",
     "billed so far",
   ],
@@ -106,7 +95,6 @@ const UNI_TILES = [
     "tower-complete",
     "Tower complete",
     "One tower: stock, money, every customer",
-    ListChecks,
     "stage-bills",
     "instalment dues",
   ],
@@ -114,7 +102,6 @@ const UNI_TILES = [
     "dues-list",
     "Payment dues list",
     "Who owes what, with phone, band and next due",
-    CreditCard,
     "call-list",
     "balance due incl. other charges",
   ],
@@ -122,7 +109,6 @@ const UNI_TILES = [
     "method-analysis",
     "Payment method analysis",
     "Collections by project, month and method",
-    Banknote,
     "collections",
     "this FY",
   ],
@@ -132,7 +118,6 @@ const UNI_TILES = [
 export default function ReportsHubV3() {
   const royal = useRoyal();
   const rc = useRoyalClass("r-royal-bg");
-  const nav = useNavigate();
   const { data, loading } = useFetch("/reports/v3");
   const { data: figs } = useFetch(UNIVERSAL_READY ? "/universal/hub-figures" : null);
   const legacyKeys = useMemo(() => {
@@ -158,78 +143,73 @@ export default function ReportsHubV3() {
         </div>
         <RoyalToggle />
       </header>
-      <section className="r3-universal u-wrap" data-testid="hub-powerful">
-        <p className="e-grpcap">
-          Powerful <span>new</span>
-        </p>
-        <Link
-          to="/reports/powerful"
-          className="r3-oneclick mb-4"
-          data-testid="hub-powerful-financials"
-        >
-          Financials — Money Position, Collections, Dues, GST, Forecast →
-        </Link>
-      </section>
       {UNIVERSAL_READY && (
-        <section className="r3-universal u-wrap" data-testid="hub-universal">
-          <p className="e-grpcap">
-            Universal <span>first</span>
-          </p>
-          <Link
+        <section data-testid="hub-universal">
+          <p className="rc-grpcap">Universal</p>
+          <Bookmark
             to="/reports/universal"
-            className="r3-oneclick mb-4"
-            data-testid="hub-universal-builder"
-          >
-            <Sparkles className="h-5 w-5" />
-            <span className="flex-1 text-left">
-              <b>Universal report builder</b>
-              <small>Every figure, every tower, one book — PDF or Excel</small>
-            </span>
-            <ArrowRight className="h-5 w-5" />
-          </Link>
-          <div className="u-hubgrid">
-            {UNI_TILES.map(([k, title, purpose, Icon]) => {
+            tone="uni"
+            hero
+            label="Universal"
+            caption="Every figure, every tower, one book — PDF or Excel"
+            head="Universal report builder"
+            testid="hub-universal-builder"
+          />
+          <div className="rc-row">
+            {UNI_TILES.map(([k, title, purpose]) => {
               const h = figs?.[k];
               const fig = h ? inrShort(h.amount_paise / 100) : null;
               return (
-                <Link
+                <Bookmark
                   key={k}
                   to={`/reports/universal?${k.includes("-") ? "report" : "preset"}=${k}`}
-                  className="u-hubtile"
-                  data-testid={k.includes("-") ? `hub-universal-${k}` : `hub-universal-preset-${k}`}
-                >
-                  <Icon className="h-5 w-5" />
-                  <b>{title}</b>
-                  <small>{purpose}</small>
-                  {fig && (
-                    <em className="tabular" data-testid={`hub-universal-fig-${k}`}>
-                      {fig} <span>{h.label}</span>
-                    </em>
-                  )}
-                </Link>
+                  tone="uni"
+                  label="Universal"
+                  caption={purpose}
+                  head={title}
+                  testid={k.includes("-") ? `hub-universal-${k}` : `hub-universal-preset-${k}`}
+                  foot={
+                    fig && (
+                      <span data-testid={`hub-universal-fig-${k}`}>
+                        <b>{fig}</b>
+                        {h.label}
+                      </span>
+                    )
+                  }
+                />
               );
             })}
           </div>
         </section>
       )}
-      {one && (
-        <button
-          type="button"
-          className="r3-oneclick"
-          onClick={() => nav(`/reports/v3/${one.key}`)}
-          data-testid="hub-one-click"
-        >
-          <Sparkles className="h-5 w-5" />
-          <span className="flex-1 text-left">
-            <b>Customer status · one click</b>
-            <small>{one.caption}</small>
-          </span>
-          <em className="tabular">
-            {one.headline_paise != null ? inrShort(one.headline_paise / 100) : one.headline}
-          </em>
-          <ArrowRight className="h-5 w-5" />
-        </button>
-      )}
+      <section data-testid="hub-powerful">
+        <p className="rc-grpcap">Powerful</p>
+        <div className="rc-row">
+          <Bookmark
+            to="/reports/powerful"
+            tone="fin"
+            label="Powerful"
+            caption="Financials — Money Position, Collections, Dues, GST, Forecast"
+            head="Powerful reports"
+            testid="hub-powerful-financials"
+          />
+          {one && (
+            <Bookmark
+              to={`/reports/v3/${one.key}`}
+              tone="cus"
+              label="One click"
+              caption={one.caption}
+              head="Customer status"
+              testid="hub-one-click"
+              foot={
+                <b>
+                  {one.headline_paise != null ? inrShort(one.headline_paise / 100) : one.headline}
+                </b>
+              }
+            />
+          )}
+        </div>
+      </section>
       {data.views.length > 0 && (
         <section data-testid="hub-views">
           <p className="e-grpcap">
@@ -243,7 +223,7 @@ export default function ReportsHubV3() {
                 className="r3-chip"
                 data-testid={`hub-view-${v.id}`}
               >
-                <Bookmark className="h-3 w-3" /> {v.name}
+                <BookmarkIcon className="h-3 w-3" /> {v.name}
               </Link>
             ))}
           </div>
@@ -264,9 +244,15 @@ export default function ReportsHubV3() {
               {s.figure ? ` · ${s.figure.label} ${inrShort(s.figure.amount_paise / 100)}` : ""}
             </small>
           </p>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+          <div className="rc-row">
             {s.tiles.map((t) => (
-              <Tile key={t.key} t={t} head={heads[t.legacy]} nav={nav} />
+              <Tile
+                key={t.key}
+                t={t}
+                head={heads[t.legacy]}
+                tone={SEG_TONE[s.segment] || "ctrl"}
+                label={s.segment}
+              />
             ))}
           </div>
         </section>
@@ -274,9 +260,9 @@ export default function ReportsHubV3() {
       {data.control_room.length > 0 && (
         <section data-testid="hub-control-room">
           <p className="e-grpcap">Control room</p>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+          <div className="rc-row">
             {data.control_room.map((t) => (
-              <Tile key={t.key} t={t} head={heads[t.legacy]} nav={nav} />
+              <Tile key={t.key} t={t} head={heads[t.legacy]} tone="ctrl" label="Control room" />
             ))}
           </div>
         </section>

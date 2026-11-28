@@ -1,0 +1,54 @@
+"""Phase RC: the live card figures. Each equals its report's own no-filter figure, with no P5 word for Account-only."""
+
+import json
+
+import requests
+
+from tests.conftest import BASE, TEST_PASSWORD, session_token
+from tests.test_phase_a1b_r1_leak import LEAK
+
+API = f"{BASE}/api/powerful"
+KEYS = {"FIN-1": "due", "FIN-2": "collected", "FIN-3": "overdue", "CUS-2": "on_time_pct", "CUS-3": "call_now",
+        "CUS-4": "complete_pct"}  # fmt: skip
+
+
+def _ao() -> dict:
+    return {"Authorization": f"Bearer {session_token('accounts.ao@kkt.in', TEST_PASSWORD)}"}
+
+
+def _cards(h) -> dict:
+    r = requests.get(f"{API}/headlines", headers=h, timeout=300)
+    assert r.status_code == 200, r.text[:300]
+    return r.json()
+
+
+def _report(h, code) -> dict:
+    sec = "fin" if code.startswith("FIN") else "cus"
+    r = requests.post(f"{API}/{sec}/{code}", json={"filters": {}}, headers=h, timeout=300)
+    assert r.status_code == 200, r.text[:300]
+    return r.json()
+
+
+def test_headline_equals_the_report_no_filter_figure(admin_headers):
+    for who, h in (("admin", admin_headers), ("accounts.ao", _ao())):
+        cards = _cards(h)["cards"]
+        assert set(cards) == set(KEYS), (who, sorted(cards))
+        for code, key in KEYS.items():
+            r = _report(h, code)
+            assert cards[code]["value"] == r["totals"][key], (who, code, cards[code], r["totals"][key])
+            assert r["account_only"] is (who == "accounts.ao"), (who, code)
+
+
+def test_account_only_headlines_carry_no_p5_word():
+    out = _cards(_ao())
+    assert not LEAK.search(json.dumps(out)), out
+
+
+def test_account_only_figures_differ_from_full_where_p5_exists(admin_headers):
+    full, ao = _cards(admin_headers)["cards"], _cards(_ao())["cards"]
+    assert ao["FIN-1"]["value"] <= full["FIN-1"]["value"] and ao["FIN-2"]["value"] <= full["FIN-2"]["value"]
+
+
+def test_headlines_only_for_reports_the_user_may_open():
+    emp = {"Authorization": f"Bearer {session_token('employee@kkt.in', TEST_PASSWORD)}"}
+    assert requests.get(f"{API}/headlines", headers=emp, timeout=60).status_code == 403
