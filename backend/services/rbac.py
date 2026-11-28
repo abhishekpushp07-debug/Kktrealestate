@@ -28,7 +28,8 @@ async def sync_system_roles() -> int:
     """Pocket R1: bring system roles up to the code defaults WITHOUT undoing the Owner's edits. Only defaults the code
     added since the last sync are granted and only defaults the code dropped are taken away (tracked in
     defaults_applied); a code the Owner removed (e.g. P5 from Accounts) stays removed across every restart.
-    Super Admin is locked to the code. Returns how many roles changed."""
+    Super Admin is locked to the code. The first sync (no defaults_applied yet) changes nothing the Owner set: its
+    baseline is the live release's defaults (services/rbac_baseline.py). Returns how many roles changed."""
     from permissions import SYSTEM_ROLES
 
     changed = 0
@@ -38,14 +39,18 @@ async def sync_system_roles() -> int:
         if not role:
             continue
         want, applied = list(spec["permissions"]), role.get("defaults_applied")
-        if name == SUPER or applied is None:  # first sync: the old rule (reset to the code) one last time
+        if applied is None:  # first sync: adopt the DB as it is; the baseline = what the live release shipped
+            from services.rbac_baseline import DEFAULTS
+
+            applied = DEFAULTS.get(name, want)
+        if name == SUPER:
             perms = want
         else:
             have = list(role.get("permissions") or [])
             perms = [p for p in have if p in want or p not in applied] + [
                 p for p in want if p not in applied and p not in have
             ]
-        if perms != role.get("permissions") or applied != want:
+        if perms != role.get("permissions") or role.get("defaults_applied") != want:
             await db.roles.update_one({"id": role["id"]}, {"$set": {"permissions": perms, "defaults_applied": want}})
             changed += 1
     await bump_version()

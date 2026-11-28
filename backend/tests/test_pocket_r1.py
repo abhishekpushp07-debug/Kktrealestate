@@ -88,3 +88,22 @@ def test_startup_sync_keeps_the_owners_removal_and_follows_the_code():
             db.roles.update_one({"name": "Accounts"}, {"$set": {"permissions": before["permissions"],
                                                                 "defaults_applied": before["defaults_applied"]}})  # fmt: skip
             db.settings.update_one({"key": "roles_version"}, {"$inc": {"value": 1}}, upsert=True)
+
+
+def test_first_sync_adopts_the_db_and_keeps_an_owner_edit():
+    """billpe.com's first start on this release: no defaults_applied yet — the Owner's P5 removal must survive it."""
+    db = _db()
+    with open(LOCK, "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        before = db.roles.find_one({"name": "Accounts"}, {"_id": 0, "permissions": 1, "defaults_applied": 1})
+        db.roles.update_one({"name": "Accounts"}, {"$pull": {"permissions": P5}, "$unset": {"defaults_applied": 1}})
+        try:
+            _sync()
+            after = db.roles.find_one({"name": "Accounts"}, {"_id": 0, "permissions": 1, "defaults_applied": 1})
+            assert P5 not in after["permissions"]
+            assert sorted(after["permissions"]) == sorted(p for p in before["permissions"] if p != P5)
+            assert after["defaults_applied"]
+        finally:
+            db.roles.update_one({"name": "Accounts"}, {"$set": {"permissions": before["permissions"],
+                                                                "defaults_applied": before["defaults_applied"]}})  # fmt: skip
+            db.settings.update_one({"key": "roles_version"}, {"$inc": {"value": 1}}, upsert=True)
