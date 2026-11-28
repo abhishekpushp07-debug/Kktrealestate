@@ -5,7 +5,6 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   BarChart3,
-  Building,
   Building2,
   ChevronLeft,
   ChevronRight,
@@ -52,6 +51,12 @@ import { CataloguesStaleLine } from "@/components/common/CataloguesStaleLine";
 import { MASTERS } from "@/pages/master/masterConfig";
 
 // 3A REQ-541: Bookings sub-areas (the nine primary areas stay nine)
+// A3-2: the Building view sits under Projects, keeping nine primary areas
+const PROJECTS_SUB = [
+  { to: "/projects", label: "All projects", perm: "masters.project.view" },
+  { to: "/inventory/building", label: "Building view", perm: "masters.flat.view" },
+];
+
 const BOOKINGS_SUB = [
   { to: "/bookings", label: "All bookings", perm: "sales.booking.view" },
   { to: "/agreement-desk", label: "Agreement desk", perm: "sales.agreement.view" },
@@ -71,14 +76,8 @@ const NAV = [
     label: "Projects",
     icon: Building2,
     perm: "masters.project.view",
-    match: ["/projects", "/blocks", "/flats"],
-  },
-  {
-    to: "/inventory/building",
-    group: "Sell",
-    label: "Building view",
-    icon: Building,
-    perm: "masters.flat.view",
+    match: ["/projects", "/blocks", "/flats", "/inventory/building"],
+    children: PROJECTS_SUB,
   },
   {
     to: "/customers",

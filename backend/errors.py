@@ -232,6 +232,7 @@ ERRORS: dict[str, tuple[int, ...]] = {
     "STALE_PHOTOS": (422,),
     "VALIDATION_ERROR": (422,),
     "SALEABLE_REQUIRED": (422,),  # 3T REQ-696
+    "UNDO_EXPIRED": (410,),  # A3-1 REQ-841
     "VERSION_CONFLICT": (409,),
     "VISITS_DISABLED": (409,),
 }

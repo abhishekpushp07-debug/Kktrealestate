@@ -553,7 +553,11 @@ export default function ProjectWorkspace() {
                   role="tab"
                   aria-selected={(sp.get("view") || "grid") === k}
                   onClick={() => setSp({ tab: "inventory", view: k })}
-                  className={`rounded-full border px-3 py-1 text-xs font-semibold ${(sp.get("view") || "grid") === k ? "border-ink-950 bg-ink-950 text-white" : "bg-white"}`}
+                  className={`rounded-full border px-3 py-1 text-xs font-semibold ${
+                    (sp.get("view") || "grid") === k
+                      ? "border-ink-950 bg-ink-950 text-white"
+                      : "bg-white"
+                  }`}
                   data-testid={`inv-view-${k}`}
                 >
                   {l}

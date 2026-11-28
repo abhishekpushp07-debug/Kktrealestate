@@ -137,6 +137,9 @@ export function StatusPanel({ flats, open, onClose, onDone, initial = "Hold", cu
               </Button>
               <Button
                 onClick={submit}
+                why={
+                  !busy && !allowed.includes(f.status) ? "You may not set this status" : undefined
+                }
                 disabled={busy || !allowed.includes(f.status)}
                 data-testid="status-panel-apply"
               >

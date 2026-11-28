@@ -141,6 +141,7 @@ REGISTRY = {
 }
 # UI-only codes the frontend checks before showing a control (no dedicated backend route) — part of the registry, counted as used.
 UI_ONLY = {
+    "inventory.hold.release_any": "Change anyone's hold (checked by the flat status rule set, A3-1)",
     "masters.company.view": "Open Masters → Company & letterhead",
     "sales.kyc.view_masked": "Show masked KYC",
     "sales.kyc.reveal": "Reveal KYC",

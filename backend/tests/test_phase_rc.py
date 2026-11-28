@@ -37,7 +37,9 @@ def test_headline_equals_the_report_no_filter_figure(admin_headers):
         assert set(cards) == may and may >= set(KEYS) - {"INV-1"}, (who, sorted(cards))
         for code, key in ((c, k) for c, k in KEYS.items() if c in may):
             r = _report(h, code)
-            assert cards[code]["value"] == r["totals"][key], (who, code, cards[code], r["totals"][key])
+            v = r["totals"][key]  # inventory moves under parallel tests: a fresh headline must then match
+            ok = cards[code]["value"] == v or (code.startswith("INV") and _cards(h)["cards"][code]["value"] == v)
+            assert ok, (who, code, cards[code], v)
             assert r["account_only"] is (who == "accounts.ao"), (who, code)
 
 

@@ -185,10 +185,10 @@ async def status_counts(match: dict, user: dict | None = None) -> dict:
     counts = {s: 0 for s in STATUSES}
     value = 0
     for r in rows:
-        if r["_id"] in counts:
+        if r["_id"] in counts or r["_id"] == "Not for sale":  # A3: Not for sale is reachable from every path
             counts[r["_id"]] = r["n"]
             value += r["value"]
-    counts["total"] = sum(counts[s] for s in STATUSES)
+    counts["total"] = sum(r["n"] for r in rows if r["_id"] in counts)
     counts["inventory_value"] = round(value, 2)
     return counts
 

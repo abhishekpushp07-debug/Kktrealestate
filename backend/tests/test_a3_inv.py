@@ -102,7 +102,9 @@ def test_no_p5_viewer_gets_no_deal_figure_on_screen_drill_or_excel():
         assert "Data" in wb.sheetnames, wb.sheetnames
         heads = [c for ws in wb for row in ws.iter_rows(max_row=3, values_only=True) for c in row]
         labels = [r[0] for r in wb.worksheets[0].iter_rows(values_only=True)]  # summary figure names
-        flats = {str(c) for ws in wb for r in ws.iter_rows(values_only=True) for c in r if re.fullmatch(r"P\d+", str(c))}
+        flats = {
+            str(c) for ws in wb for r in ws.iter_rows(values_only=True) for c in r if re.fullmatch(r"P\d+", str(c))
+        }
         text = " ".join(str(c) for c in heads + labels if c is not None and str(c) not in flats)
         assert not re.search(r"(?i)\bp5\b|cash|realised ₹|discount", text), code
 
@@ -141,14 +143,15 @@ def test_inventories_section_and_headlines(admin_headers):
     meta = requests.get(f"{API}/powerful/meta", headers=admin_headers, timeout=60).json()
     inv = next(s for s in meta["sections"] if s["key"] == "inv")
     assert [r["code"] for r in inv["reports"]] == [f"INV-{i}" for i in range(1, 6)]
+    # other tests change flats in parallel: the headline must equal the report just before or just after it
+    b1, b2 = _inv(admin_headers, "INV-1")["totals"]["available"], _inv(admin_headers, "INV-2")["totals"]["value"]
     cards = requests.get(f"{API}/powerful/headlines", headers=admin_headers, timeout=300).json()["cards"]
-    assert cards["INV-1"] == {
-        "label": "Available",
-        "value": _inv(admin_headers, "INV-1")["totals"]["available"],
-        "kind": "count",
-    }
-    assert cards["INV-2"] == {
-        "label": "Unsold",
-        "value": _inv(admin_headers, "INV-2")["totals"]["value"],
-        "kind": "money",
-    }
+    a1, a2 = _inv(admin_headers, "INV-1")["totals"]["available"], _inv(admin_headers, "INV-2")["totals"]["value"]
+    assert (cards["INV-1"]["label"], cards["INV-1"]["kind"]) == ("Available", "count") and cards["INV-1"]["value"] in (
+        b1,
+        a1,
+    )
+    assert (cards["INV-2"]["label"], cards["INV-2"]["kind"]) == ("Unsold", "money") and cards["INV-2"]["value"] in (
+        b2,
+        a2,
+    )

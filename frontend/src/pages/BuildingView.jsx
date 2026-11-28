@@ -222,6 +222,7 @@ export default function BuildingView({ projectId: fixed }) {
               <Button
                 variant="outline"
                 size="sm"
+                why={active === 0 ? "This is the first tower" : undefined}
                 disabled={active === 0}
                 onClick={() => go(-1)}
                 data-testid="bv-prev-tower"
@@ -234,6 +235,7 @@ export default function BuildingView({ projectId: fixed }) {
               <Button
                 variant="outline"
                 size="sm"
+                why={active >= grids.length - 1 ? "This is the last tower" : undefined}
                 disabled={active >= grids.length - 1}
                 onClick={() => go(1)}
                 data-testid="bv-next-tower"
