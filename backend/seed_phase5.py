@@ -30,11 +30,9 @@ async def seed_phase5():
         return
     cid = company["id"]
     logger.info("Applying Phase 5 seed...")
-    from permissions import SYSTEM_ROLES
+    from services.rbac import sync_system_roles
 
-    for name, spec in SYSTEM_ROLES.items():
-        await db.roles.update_one({"name": name, "is_system": True}, {"$set": {"permissions": spec["permissions"]}})
-    await db.settings.update_one({"key": "roles_version"}, {"$inc": {"value": 1}}, upsert=True)
+    await sync_system_roles()  # R1: code defaults in, the Owner's own removals kept
     from core.passwords import hash_password
 
     pw = hash_password("Buyer@12345")

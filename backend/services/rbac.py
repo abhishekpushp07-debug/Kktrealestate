@@ -24,6 +24,34 @@ async def bump_version():
     await db.settings.update_one({"key": "roles_version"}, {"$inc": {"value": 1}}, upsert=True)
 
 
+async def sync_system_roles() -> int:
+    """Pocket R1: bring system roles up to the code defaults WITHOUT undoing the Owner's edits. Only defaults the code
+    added since the last sync are granted and only defaults the code dropped are taken away (tracked in
+    defaults_applied); a code the Owner removed (e.g. P5 from Accounts) stays removed across every restart.
+    Super Admin is locked to the code. Returns how many roles changed."""
+    from permissions import SYSTEM_ROLES
+
+    changed = 0
+    for name, spec in SYSTEM_ROLES.items():
+        role = await db.roles.find_one({"name": name, "is_system": True}, {"_id": 0, "id": 1, "permissions": 1,
+                                                                          "defaults_applied": 1})  # fmt: skip
+        if not role:
+            continue
+        want, applied = list(spec["permissions"]), role.get("defaults_applied")
+        if name == SUPER or applied is None:  # first sync: the old rule (reset to the code) one last time
+            perms = want
+        else:
+            have = list(role.get("permissions") or [])
+            perms = [p for p in have if p in want or p not in applied] + [
+                p for p in want if p not in applied and p not in have
+            ]
+        if perms != role.get("permissions") or applied != want:
+            await db.roles.update_one({"id": role["id"]}, {"$set": {"permissions": perms, "defaults_applied": want}})
+            changed += 1
+    await bump_version()
+    return changed
+
+
 async def resolve(user: dict, roles_version: int, now_iso: str) -> dict:
     """Returns {permissions:set, role_names:[], is_super:bool, sources:{code:[...]}}."""
     hit = _cache.get(user["id"])

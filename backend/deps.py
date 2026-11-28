@@ -34,9 +34,9 @@ def create_access_token(user: dict, token_type: str = "access", minutes: int | N
     return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALG)
 
 
-async def _current_roles_version() -> int:
+async def _current_roles_version(fresh: bool = False) -> int:
     now = time.time()
-    if now - _roles_version["checked"] > 2:
+    if fresh or now - _roles_version["checked"] > 2:  # R1: fresh = read now (P5-sensitive surfaces)
         doc = await db.settings.find_one({"key": "roles_version"}, {"_id": 0, "value": 1})
         _roles_version["value"] = doc["value"] if doc else 0
         _roles_version["checked"] = now
@@ -54,6 +54,22 @@ async def _resolve_role(role_id: str) -> dict:
     }
     _perm_cache[role_id] = (time.time() + PERM_TTL, rv, role)
     return role
+
+
+def _apply_perms(user: dict, eff: dict):
+    user["permissions"] = set(eff["permissions"])
+    user["role_name"] = eff["role_names"][0] if eff["role_names"] else None
+    user["role_names"] = eff["role_names"]
+    user["role_ids"] = eff["role_ids"]
+    user["is_super_admin"] = eff["is_super"]
+
+
+async def fresh_permissions(user: dict) -> dict:
+    """R1: re-check the role version now (not up to 2 s late) — a role change reaches the very next request."""
+    from services import rbac
+
+    _apply_perms(user, await rbac.resolve(user, await _current_roles_version(fresh=True), now_iso()))
+    return user
 
 
 async def get_current_user(request: Request, creds: HTTPAuthorizationCredentials | None = Depends(bearer)) -> dict:
@@ -82,11 +98,7 @@ async def get_current_user(request: Request, creds: HTTPAuthorizationCredentials
         raise ApiError(401, first_launch.REFUSED, "SETUP_IN_PROGRESS")
 
     eff = await rbac.resolve(user, await _current_roles_version(), now_iso())
-    user["permissions"] = set(eff["permissions"])
-    user["role_name"] = eff["role_names"][0] if eff["role_names"] else None
-    user["role_names"] = eff["role_names"]
-    user["role_ids"] = eff["role_ids"]
-    user["is_super_admin"] = eff["is_super"]
+    _apply_perms(user, eff)
     request.state.user_id = user["id"]
     if request.method in ("POST", "PATCH", "PUT", "DELETE"):
         await enforce_rate_limit(f"write:{user['id']}", 120, 60)
@@ -109,13 +121,15 @@ def require(permission: str):
     return require_any(permission)
 
 
-def require_any(*permissions: str):
+def require_any(*permissions: str, fresh: bool = False):
     """Route guard: the user needs ANY of the listed specific codes. Codes are recorded on the dependency for registry auto-registration."""
     from permissions import canonical
 
     codes = [canonical(p) for p in permissions]
 
     async def dep(request: Request, user: dict = Depends(get_current_user)) -> dict:
+        if fresh:  # R1: P5-sensitive surfaces see a role change on the very next request
+            await fresh_permissions(user)
         if not any(c in user["permissions"] for c in codes):
             raise ApiError(
                 403,

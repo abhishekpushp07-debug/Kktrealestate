@@ -22,7 +22,7 @@ router = APIRouter(prefix="/powerful", tags=["powerful-reports"])
 FIN_PERMS = ("reports.project_statement.view", "reports.outstanding.view")
 CUS_PERMS = ("reports.outstanding.view",)
 CUS5_PERMS = ("reports.cancellations_refunds.view",)
-VIEW = require_any(*FIN_PERMS, *CUS5_PERMS)  # A2: the Powerful area opens if the viewer can see ANY Powerful report
+VIEW = require_any(*FIN_PERMS, *CUS5_PERMS, fresh=True)  # A2: opens on ANY Powerful report · R1: perms read now
 REPORTS = [
     {"code": "FIN-1", "name": "Money Position", "question": "Where is all our money right now?", "ready": True},
     {

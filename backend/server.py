@@ -173,9 +173,7 @@ async def _system_roles():
                     "is_system": True,
                 }
             )
-        else:
-            await db.roles.update_one({"name": name, "is_system": True}, {"$set": {"permissions": spec["permissions"]}})
-    await db.settings.update_one({"key": "roles_version"}, {"$inc": {"value": 1}}, upsert=True)
+    await __import__("services.rbac", fromlist=["rbac"]).sync_system_roles()  # R1: keeps the Owner's role edits
     STARTUP["unregistered_permissions"] = await register_routes(app)
     STARTUP["rbac_migrated"] = await migrate_legacy_codes()
 

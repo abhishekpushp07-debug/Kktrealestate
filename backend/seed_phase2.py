@@ -49,11 +49,9 @@ async def seed_phase2():
         },
     )
     # role permission sync (Sales loses kyc_view; Accounts/Project Admin gain)
-    from permissions import SYSTEM_ROLES
+    from services.rbac import sync_system_roles
 
-    for name, spec in SYSTEM_ROLES.items():
-        await db.roles.update_one({"name": name, "is_system": True}, {"$set": {"permissions": spec["permissions"]}})
-    await db.settings.update_one({"key": "roles_version"}, {"$inc": {"value": 1}}, upsert=True)
+    await sync_system_roles()  # R1: code defaults in, the Owner's own removals kept
     # housekeeping from tester leftovers
     a103 = await db.flats.find_one({"flat_number": "A-103"}, {"_id": 0})
     if a103 and a103["status"] in ("Hold", "Blocked"):
