@@ -198,6 +198,15 @@ export default function ReportsHubV3() {
             head="Powerful reports"
             testid="hub-powerful-financials"
           />
+          <Bookmark
+            to="/reports/powerful?s=inv"
+            tone="inv"
+            photo={photoFor("powerful-inv", "Inventories")}
+            label="Powerful"
+            caption="Inventories — Status board, Unsold stock, Type mix, Holds, Parking"
+            head="Powerful Inventories"
+            testid="hub-powerful-inventories"
+          />
           {one && (
             <Bookmark
               to={`/reports/v3/${one.key}`}

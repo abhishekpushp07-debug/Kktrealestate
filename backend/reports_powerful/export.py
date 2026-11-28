@@ -135,9 +135,46 @@ TABLES |= {
 }  # fmt: skip
 
 
+COUNT |= {"total", "available", "hold", "booked", "sold", "blocked", "not_for_sale", "landowner", "units", "area",
+          "avg_days", "types", "area_sold", "on_hold", "expiring_7d", "slots", "allotted", "free"}  # fmt: skip
+CUBES |= {
+    "INV-1": [("total", "Total"), ("available", "Available"), ("hold", "Hold"), ("booked", "Booked"), ("sold", "Sold"),
+              ("blocked", "Blocked"), ("not_for_sale", "Not for sale"), ("landowner", "Landowner")],
+    "INV-2": [("units", "Unsold units"), ("area", "Sq ft"), ("value", "Value at list price"),
+              ("avg_rate", "Average ₹/sq ft"), ("avg_days", "Average days unsold")],
+    "INV-3": [("types", "Types"), ("sold", "Sold"), ("area_sold", "Area sold"),
+              ("avg_realised_rate", "Average realised ₹/sq ft"), ("avg_discount", "Average discount")],
+    "INV-4": [("on_hold", "On hold"), ("expiring_7d", "Expiring in 7 days"), ("blocked", "Blocked"),
+              ("not_for_sale", "Not for sale"), ("landowner", "Landowner")],
+    "INV-5": [("slots", "Slots"), ("allotted", "Allotted"), ("free", "Free"), ("blocked", "Blocked"), ("value", "Value")],
+}  # fmt: skip
+TABLES |= {
+    "INV-1": [("Towers", "towers", [("project", "Project", T), ("tower", "Tower", T), ("total", "Total", N),
+                                    ("Available", "Available", N), ("Hold", "Hold", N), ("Booked", "Booked", N),
+                                    ("Sold", "Sold", N), ("Blocked", "Blocked", N), ("Not for sale", "Not for sale", N)]),
+              ("Flats", "rows", [("flat_code", "Flat", T), ("flat_type", "Type", T), ("area", "Area sq ft", N),
+                                 ("status", "Status", T), ("category", "Owner share", T)])],
+    "INV-2": [("Price list", "rows", [("flat_code", "Flat", T), ("flat_type", "Type", T), ("area", "Area sq ft", N),
+                                      ("status", "Status", T), ("flat_value", "Flat value", M), ("parking", "Parking", M),
+                                      ("maintenance", "Maintenance", M), ("other_costs", "Other costs", M),
+                                      ("price", "List price", M), ("days_unsold", "Days unsold", N)]),
+              ("Days unsold", "bands", [("band", "Band", T), ("n", "Flats", N)])],
+    "INV-3": [("Types", "types", [("type", "Type", T), ("units", "Units", N), ("sold", "Sold", N),
+                                  ("sold_pct", "Sold %", N), ("area_sold", "Area sold", N), ("list_rate", "List ₹/sq ft", M),
+                                  ("realised_rate", "Realised ₹/sq ft", M), ("discount", "Discount", M)])],
+    "INV-4": [("Holds", "holds", [("flat_code", "Flat", T), ("held_by", "Held by", T), ("customer_name", "For", T),
+                                  ("since", "Since", T), ("expires_on", "Expires", T), ("reason", "Reason", T)]),
+              ("Blocked & Not for sale", "blocked", [("flat_code", "Flat", T), ("status", "Status", T)]),
+              ("Landowner", "landowner", [("flat_code", "Flat", T), ("status", "Status", T)])],
+    "INV-5": [("Slots", "rows", [("number", "Slot", T), ("type", "Type", T), ("tower", "Tower", T),
+                                 ("status", "Status", T), ("allotted_to", "Allotted to", T), ("price", "Value", M)]),
+              ("Add-ons", "addons", [("charge", "Charge", T), ("n", "Bookings", N), ("amount", "Amount", M)])],
+}  # fmt: skip
+
+
 def _cols(code: str, cols: list, rows: list) -> list:
     """CUS: a column no row carries (an amount not sent to an Account-only viewer) is left out. FIN unchanged."""
-    return [c for c in cols if not code.startswith("CUS") or any(c[0] in r for r in rows)]
+    return [c for c in cols if not code.startswith(("CUS", "INV")) or any(c[0] in r for r in rows)]
 
 
 SAPPHIRE = colors.HexColor("#143b8c")

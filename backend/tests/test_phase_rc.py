@@ -9,7 +9,7 @@ from tests.test_phase_a1b_r1_leak import LEAK
 
 API = f"{BASE}/api/powerful"
 KEYS = {"FIN-1": "due", "FIN-2": "collected", "FIN-3": "overdue", "CUS-2": "on_time_pct", "CUS-3": "call_now",
-        "CUS-4": "complete_pct"}  # fmt: skip
+        "CUS-4": "complete_pct", "INV-1": "available", "INV-2": "value"}  # fmt: skip
 
 
 def _ao() -> dict:
@@ -23,7 +23,7 @@ def _cards(h) -> dict:
 
 
 def _report(h, code) -> dict:
-    sec = "fin" if code.startswith("FIN") else "cus"
+    sec = code[:3].lower()
     r = requests.post(f"{API}/{sec}/{code}", json={"filters": {}}, headers=h, timeout=300)
     assert r.status_code == 200, r.text[:300]
     return r.json()
@@ -32,8 +32,10 @@ def _report(h, code) -> dict:
 def test_headline_equals_the_report_no_filter_figure(admin_headers):
     for who, h in (("admin", admin_headers), ("accounts.ao", _ao())):
         cards = _cards(h)["cards"]
-        assert set(cards) == set(KEYS), (who, sorted(cards))
-        for code, key in KEYS.items():
+        may = {c for c in KEYS if requests.post(f"{API}/{c[:3].lower()}/{c}", json={"filters": {}}, headers=h,
+                                                timeout=300).status_code == 200}  # fmt: skip
+        assert set(cards) == may and may >= set(KEYS) - {"INV-1"}, (who, sorted(cards))
+        for code, key in ((c, k) for c, k in KEYS.items() if c in may):
             r = _report(h, code)
             assert cards[code]["value"] == r["totals"][key], (who, code, cards[code], r["totals"][key])
             assert r["account_only"] is (who == "accounts.ao"), (who, code)

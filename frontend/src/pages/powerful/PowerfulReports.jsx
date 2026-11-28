@@ -22,6 +22,18 @@ import { CUS1_TABS, Cus1 } from "./Cus1";
 import { CUS2_TABS, Cus2 } from "./Cus2";
 import { CUS3_TABS, Cus3 } from "./Cus3";
 import { CUS4_TABS, CUS5_TABS, Cus4, Cus5 } from "./Cus45";
+import {
+  INV1_TABS,
+  INV2_TABS,
+  INV3_TABS,
+  INV4_TABS,
+  INV5_TABS,
+  Inv1,
+  Inv2,
+  Inv3,
+  Inv4,
+  Inv5,
+} from "./Inv";
 
 const EMPTY = {
   projects: [],
@@ -51,6 +63,11 @@ const TABS = {
   "CUS-3": CUS3_TABS,
   "CUS-4": CUS4_TABS,
   "CUS-5": CUS5_TABS,
+  "INV-1": INV1_TABS,
+  "INV-2": INV2_TABS,
+  "INV-3": INV3_TABS,
+  "INV-4": INV4_TABS,
+  "INV-5": INV5_TABS,
 };
 const VIEWS = {
   "FIN-1": Fin1,
@@ -63,10 +80,16 @@ const VIEWS = {
   "CUS-3": Cus3,
   "CUS-4": Cus4,
   "CUS-5": Cus5,
+  "INV-1": Inv1,
+  "INV-2": Inv2,
+  "INV-3": Inv3,
+  "INV-4": Inv4,
+  "INV-5": Inv5,
 };
 const HUB = {
   fin: ["Financials", "Where is our money, who owes it, and what comes next?"],
   cus: ["Customers", "Who are our customers, how do they pay, and whom do we call today?"],
+  inv: ["Inventories", "What is sold, held and free, and what is the rest worth?"],
 };
 const EXTRA = {
   "FIN-2": (m) => [

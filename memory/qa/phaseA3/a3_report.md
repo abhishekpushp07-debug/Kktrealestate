@@ -51,3 +51,32 @@ The golden rules were read before and after each pocket. Baseline: phase-release
   - `pickable` follows `bookable_filter` exactly.
 - UnitGrid: units that can't be picked show their status and holder. Users allowed to change status can tap such a unit to open the shared panel; once the unit is released, the grid reloads and it becomes pickable at once. Available units have a "Hold for this customer" link, which opens the panel preset to Hold with the customer filled in.
 - Pricing, quote and save code is untouched. Booking money golden: 0 differences. Inventory old-path golden: 0 differences; the only additions are the 50 `created_at` grid fields. FIN/CUS golden: 0 differences over 396 responses. Replica subset: 16 passed.
+
+## A3-4 INV-1…5 Powerful Inventories
+- `reports_powerful/inv.py`. Every figure is summed from the rows of the classic provider it merges, using that classic report's own data stamp and inventory layer:
+  - INV-1 ← inventory-status / stacking-plan rows;
+  - INV-2 ← price-list `unsold`;
+  - INV-3 ← realised-rate `BK.realised` plus the flats list;
+  - INV-4 ← hold-register `holds`, landowner `special`, and Blocked/Not-for-sale flats;
+  - INV-5 ← parking.
+  Served on the existing `/powerful/{section}/{code}` routes under section `inv` (run, drill, export, views). No new route paths.
+- Permissions follow the classic report each INV replaces (REQ-853):
+  - INV-1: `reports.inventory_control.view`;
+  - INV-2, INV-4, INV-5: `reports.inventory.view`;
+  - INV-3: `reports.sales_team.view`.
+  A wrong section returns 404. accounts.ao gets INV-2 to INV-5 and is refused INV-1, the same as for the classic Inventory status report.
+- REQ-854: for a no-P5 viewer, INV-3 drops `agreement_value`, `realised_rate`, `agreed_rate`, `discount` and `list_value`, plus the related cubes, cube ids, definitions and ties. Booking rows are trimmed to a fixed whitelist. The leak scan covers screen keys, labels, drill rows and the Excel headers and figure names. The only "P5" hit is a villa whose flat number is P5; it is data, not a label, and is excluded explicitly.
+- Tie-out against the live classic endpoints, admin, no filter:
+  - INV-1: 234 flats = classic 234, and each status count matches (Available 148, Booked 84, Sold 1, Blocked 1).
+  - INV-2: 148 units, ₹969,421,600.00 (96942160000 paise), 201,150 sq ft = classic price-list.
+  - INV-3: area sold 122,000 = classic. Σ total before GST ₹580,494,000.00 (58049400000 paise) = classic. Σ discount ₹3,839,000.00 (383900000 paise) = classic.
+  - INV-4: holds 0 and landowner 0 = classic.
+  - INV-5: 132 slots, ₹34,000,000.00 (3400000000 paise), free 92 = classic.
+- Freshness: tested. A status change moves the INV-1 and INV-4 counts at once, using the existing stamp from audited writes.
+- Exports: Royal PDF with Page x of y (tested); Excel with a Data sheet (tested). Both run in the existing export pool.
+- Hub and landing:
+  - Powerful landing gains an Inventories section in Teal & pearl, with RC photos tower, pricetag, keys, hourglass and parking.
+  - The Classic hub gains a "Powerful Inventories" card.
+  - Headlines: INV-1 "Available" (count) and INV-2 "Unsold" (money, paise). The RC headline test was extended; each viewer gets exactly the cards for the reports they may open.
+- The permission matrix and OpenAPI were regenerated. `test_phase_a2_cus1` now expects the third section.
+- Note: `test_hub_tiles_tie` needs `PYTHONPATH=tools` (`_env` import); it fails the same way at the A3-3 commit without it.

@@ -15,7 +15,7 @@ from pydantic import BaseModel, Field
 from db import db
 from deps import report_scope_filter, require_any
 from reports_powerful import base as B
-from reports_powerful import cus1, cus2, cus3, cus4, cus5, export, export_pool, fin1, fin2, fin3, fin4, fin5
+from reports_powerful import cus1, cus2, cus3, cus4, cus5, export, export_pool, fin1, fin2, fin3, fin4, fin5, inv
 from services import jewels, ttlcache
 from utils import ApiError, client_ip, now_iso, write_audit
 
@@ -23,7 +23,16 @@ router = APIRouter(prefix="/powerful", tags=["powerful-reports"])
 FIN_PERMS = ("reports.project_statement.view", "reports.outstanding.view")
 CUS_PERMS = ("reports.outstanding.view",)
 CUS5_PERMS = ("reports.cancellations_refunds.view",)
-VIEW = require_any(*FIN_PERMS, *CUS5_PERMS, fresh=True)  # A2: opens on ANY Powerful report · R1: perms read now
+INV_PERMS = {  # A3-4 REQ-853: each INV report keeps the permission of the classic report it merges
+    "INV-1": ("reports.inventory_control.view",),
+    "INV-2": ("reports.inventory.view",),
+    "INV-3": ("reports.sales_team.view",),
+    "INV-4": ("reports.inventory.view",),
+    "INV-5": ("reports.inventory.view",),
+}
+VIEW = require_any(
+    *FIN_PERMS, *CUS5_PERMS, *{p for ps in INV_PERMS.values() for p in ps}, fresh=True
+)  # A2: opens on ANY Powerful report · R1: perms read now
 REPORTS = [
     {"code": "FIN-1", "name": "Money Position", "question": "Where is all our money right now?", "ready": True},
     {
@@ -53,13 +62,26 @@ CUS_REPORTS: list[dict] = [  # A2: filled pocket by pocket; a section appears on
     {"code": "CUS-5", "name": "Cancellations, Transfers, Refunds & Waivers",
      "question": "What did we lose, move or give away, and what do we still owe back?", "ready": True},
 ]  # fmt: skip
-SECTIONS = [("fin", "Financials", REPORTS), ("cus", "Customers", CUS_REPORTS)]
+INV_REPORTS: list[dict] = [
+    {"code": "INV-1", "name": "Flat Status Board", "question": "What is sold, held and free, flat by flat?", "ready": True},
+    {"code": "INV-2", "name": "Unsold Stock & Price List", "question": "What is the unsold stock worth, and at what price?",
+     "ready": True},
+    {"code": "INV-3", "name": "Flat-type Mix & Rate Realisation", "question": "Which flat types sell, and at what real rate?",
+     "ready": True},
+    {"code": "INV-4", "name": "Holds, Blocks & Landowner Units", "question": "Which flats are out of sale, and until when?",
+     "ready": True},
+    {"code": "INV-5", "name": "Parking & Add-ons", "question": "Parking and extras: allotted, free, and their value",
+     "ready": True},
+]  # fmt: skip
+SECTIONS = [("fin", "Financials", REPORTS), ("cus", "Customers", CUS_REPORTS), ("inv", "Inventories", INV_REPORTS)]
 BUILDERS = {"FIN-1": fin1.build, "FIN-2": fin2.build, "FIN-3": fin3.build, "FIN-4": fin4.build, "FIN-5": fin5.build,
             "CUS-1": cus1.build, "CUS-2": cus2.build, "CUS-3": cus3.build, "CUS-4": cus4.build,
-            "CUS-5": cus5.build}  # fmt: skip
+            "CUS-5": cus5.build, **inv.BUILDERS}  # fmt: skip
 
 
 def _perms(code: str) -> tuple:
+    if code in INV_PERMS:
+        return INV_PERMS[code]
     return FIN_PERMS if code.startswith("FIN") else CUS5_PERMS if code == "CUS-5" else CUS_PERMS
 
 
@@ -71,7 +93,7 @@ def _may(user: dict, code: str) -> bool:
 
 def _allow(user: dict, code: str, section: str | None = None) -> None:
     """REQ-771/772: each report keeps the permission of the classic report it replaces; a wrong section is a 404."""
-    sec = "fin" if code.startswith("FIN") else "cus" if code.startswith("CUS") else None
+    sec = {"FIN": "fin", "CUS": "cus", "INV": "inv"}.get(code[:3])
     if code not in BUILDERS or (section is not None and section != sec):
         raise ApiError(404, f"{code} is not built yet", "NOT_FOUND")
     if not _may(user, code):
@@ -111,7 +133,7 @@ class DrillBody(RunBody):
 
 
 class ViewBody(BaseModel):
-    report: str = Field(pattern="^(FIN|CUS)-[1-5]$")
+    report: str = Field(pattern="^(FIN|CUS|INV)-[1-5]$")
     name: str = Field(min_length=1, max_length=60)
     filters: Filters
     tab: str | None = None
@@ -159,6 +181,8 @@ HEADLINES = [  # RC REQ-818: (report, card label, totals key, kind), each the re
     ("CUS-2", "On-time %", "on_time_pct", "percent"),
     ("CUS-3", "Customers to call now", "call_now", "count"),
     ("CUS-4", "KYC complete %", "complete_pct", "percent"),
+    ("INV-1", "Available", "available", "count"),
+    ("INV-2", "Unsold", "value", "money"),
 ]
 
 

@@ -1211,3 +1211,40 @@ button.pw-cube:focus-visible {
   height: 13px;
   flex: none;
 }
+
+/* A3-4 INV-1 status board: every flat a tile by tower → floor */
+.pw-board {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  overflow-x: auto;
+}
+.pw-board-t b {
+  display: block;
+  font-family: var(--serif);
+  font-size: 16px;
+  margin-bottom: 4px;
+}
+.pw-board-f {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  margin-bottom: 3px;
+}
+.pw-board-f span {
+  width: 22px;
+  font-size: 10px;
+  text-align: right;
+  color: #6b7280;
+}
+.pw-board-f i {
+  width: 18px;
+  height: 16px;
+  border-radius: 3px;
+  font-size: 9px;
+  font-style: normal;
+  color: #fff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
