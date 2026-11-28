@@ -1,6 +1,6 @@
 """Phase N — inventory control API: bulk actions (category / hold / extend / release / block / unblock / display override), counters, reports."""
 
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Literal
 
 from fastapi import APIRouter, Depends, Request
@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 from db import db
 from deps import project_scope_filter, require, require_any
 from services import inventory as inv
-from utils import ApiError, client_ip, now_iso, write_audit
+from utils import ApiError, StrictModel, client_ip, now_iso, write_audit
 
 router = APIRouter(prefix="/inventory", tags=["inventory"])
 
@@ -177,6 +177,121 @@ def _plan(f: dict, body, user: dict, cat: dict | None, exp, now: str) -> tuple[d
     return upd, why
 
 
+_STATUS_ACTION = {
+    "hold": "Hold",
+    "extend_hold": "Hold",
+    "release": "Available",
+    "block": "Blocked",
+    "unblock": "Available",
+}
+_FROM = {"release": ("Hold", "not on hold"), "unblock": ("Blocked", "not blocked")}
+
+
+async def _status_bulk(body, user: dict, flats: list[dict], exp, request: Request) -> dict:
+    from services import flat_status
+
+    pre, go = [], []
+    for f in flats:
+        need = _FROM.get(body.action)
+        if need and f["status"] != need[0]:
+            pre.append({"flat_id": f["id"], "flat_number": f["flat_number"], "code": "NO_CHANGE", "reason": need[1]})
+        else:
+            go.append(f)
+    hold = None
+    if body.action in ("hold", "extend_hold"):
+        hold = {"expires_at": exp}
+        if body.action == "hold":
+            hold |= {
+                "reason_id": body.reason_id,
+                "for_customer_id": body.for_customer_id,
+                "for_user_id": body.for_user_id,
+            }
+    res = await flat_status.change(
+        user,
+        go,
+        _STATUS_ACTION[body.action],
+        hold=hold,
+        reason=body.reason if body.action == "block" else None,
+        note=body.note,
+        extend=body.action == "extend_hold",
+        event=_EVENT[body.action],
+        ip=client_ip(request),
+    )
+    done = [c["flat_id"] for c in res["changed"]]
+    return {"done": len(done), "skipped": pre + res["skipped"], "flat_ids": done} | {
+        k: res[k] for k in ("batch_id", "undo_token", "undo_expires_at")
+    }
+
+
+class StatusIn(StrictModel):
+    flat_ids: list[str] = Field(min_length=1, max_length=500)
+    status: Literal["Available", "Hold", "Blocked", "Not for sale"]
+    expires_at: str | None = None
+    hold_days: int | None = Field(default=None, ge=1, le=365)
+    reason_id: str | None = None
+    reason: str | None = None
+    note: str | None = None
+    for_customer_id: str | None = None
+    for_user_id: str | None = None
+    versions: dict[str, int] | None = None
+
+
+class UndoIn(StrictModel):
+    token: str
+
+
+_STATUS_PERMS = ("inventory.hold.create", "inventory.hold.release", "inventory.block.set")
+
+
+@router.post("/status")
+async def set_status(body: StatusIn, request: Request, user: dict = Depends(require_any(*_STATUS_PERMS))):
+    """A3-1 REQ-839…842: any-to-any among the manual statuses for a selection, per-flat skips, batch + undo."""
+    from services import flat_status
+
+    flats = await db.flats.find(
+        {"id": {"$in": body.flat_ids}, "is_active": True, **project_scope_filter(user)}, {"_id": 0}
+    ).to_list(None)
+    if len(flats) != len(set(body.flat_ids)):
+        raise ApiError(404, "One or more flats not found in your projects", "NOT_FOUND")
+    hold, reason = None, (body.reason or "").strip() or None
+    if body.status == "Hold":
+        if body.hold_days:
+            exp = (datetime.now(timezone.utc) + timedelta(days=body.hold_days)).isoformat()
+        else:
+            exp = flat_status.expiry(body.expires_at)
+        hr = body.reason_id and await db.hold_reasons.find_one({"id": body.reason_id, "is_active": True}, {"_id": 0})
+        if not hr and not (body.note or "").strip():
+            raise ApiError(422, "A hold reason is required (pick one, or Other with a note)", "VALIDATION_ERROR")
+        reason = (hr or {}).get("name") or body.note
+        hold = {
+            "reason_id": body.reason_id if hr else None,
+            "for_customer_id": body.for_customer_id,
+            "for_user_id": body.for_user_id,
+            "expires_at": exp,
+        }
+    if body.status in ("Blocked", "Not for sale") and not reason:
+        raise ApiError(422, "A reason is required", "VALIDATION_ERROR")
+    res = await flat_status.change(
+        user,
+        flats,
+        body.status,
+        hold=hold,
+        reason=reason,
+        note=body.note,
+        versions=body.versions,
+        check_perms=True,
+        ip=client_ip(request),
+    )
+    return res | {"summary": {"changed": len(res["changed"]), "skipped": len(res["skipped"])}}
+
+
+@router.post("/status/undo")
+async def undo_status(body: UndoIn, request: Request, user: dict = Depends(require_any(*_STATUS_PERMS))):
+    from services import flat_status
+
+    return await flat_status.undo(user, body.token, client_ip(request))
+
+
 @router.post("/holds/expire-sweep")
 async def hold_expiry_sweep(user: dict = Depends(require("inventory.hold.release"))):
     """Runs the hold-expiry sweep now (the same job the backend runs every 15 min): releases holds past their expiry."""
@@ -223,6 +338,8 @@ async def bulk(
         raise ApiError(422, f"display_state must be one of {list(inv.DISPLAY_STATES)}", "VALIDATION_ERROR")
     if body.action in ("set_display", "block") and not (body.reason or "").strip():
         raise ApiError(422, "A reason is required", "VALIDATION_ERROR")
+    if body.action in _STATUS_ACTION:  # A3-1: every status change goes through the one rule set
+        return await _status_bulk(body, user, flats, exp, request)
     for f in flats:
         upd, why = _plan(f, body, user, cat, exp, now)
         if why:

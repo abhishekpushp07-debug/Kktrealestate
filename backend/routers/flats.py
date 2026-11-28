@@ -8,7 +8,7 @@ from deps import ensure_project_access, project_scope_filter, require, require_a
 from models_out import FlatsOut, FlatsOutPage
 from services import inventory as inv
 from services import pricing as P
-from services.counters import apply_status_delta, refresh_counts
+from services.counters import refresh_counts
 from services.flat_generation import resnapshot_flat
 from utils import (
     ApiError,
@@ -28,7 +28,7 @@ from utils import (
 
 router = APIRouter(prefix="/flats", tags=["flats"])
 
-MANUAL_STATUSES = {"Available", "Hold", "Blocked"}
+MANUAL_STATUSES = {"Available", "Hold", "Blocked", "Not for sale"}
 
 
 class FlatUpdate(StrictModel):
@@ -48,7 +48,7 @@ class FlatUpdate(StrictModel):
 
 
 class FlatStatusIn(StrictModel):
-    status: Literal["Available", "Hold", "Blocked", "Booked", "Sold"]
+    status: Literal["Available", "Hold", "Blocked", "Not for sale", "Booked", "Sold"]
     reason: str | None = None
     expires_at: str | None = None  # required when status is Hold
     version: int | None = None
@@ -362,31 +362,25 @@ async def change_status(
     if before["status"] == body.status:
         raise ApiError(409, f"Flat is already {body.status}", "NO_CHANGE")
     from routers.inventory import hold_doc
+    from services import flat_status
 
     hold = hold_doc(body.expires_at, user, body.reason) if body.status == "Hold" else None
-    await db.flats.update_one(
-        {"id": flat_id},
-        {
-            "$set": {
-                "status": body.status,
-                "hold": hold,
-                "status_reason": body.reason,
-                "status_changed_at": now_iso(),
-                "status_changed_by": user["id"],
-                "updated_at": now_iso(),
-            },
-            "$inc": {"version": 1},
-        },
-    )
-    await apply_status_delta(before["block_id"], before["project_id"], before["status"], body.status)
-    after = await db.flats.find_one({"id": flat_id}, {"_id": 0})
-    await write_audit(
+    res = await flat_status.change(
         user,
-        "flat.status",
-        "flat",
-        flat_id,
-        before={"id": flat_id, "flat_number": before["flat_number"], "status": before["status"]},
-        after={"id": flat_id, "flat_number": after["flat_number"], "status": after["status"], "reason": body.reason},
+        [before],
+        body.status,
+        hold=hold,
+        reason=body.reason,
+        versions={flat_id: body.version} if body.version is not None else None,
+        event="flat.status",
         ip=client_ip(request),
+        undo=False,
     )
+    if res["skipped"]:
+        sk = res["skipped"][0]
+        code = {"VERSION": (409, "VERSION_CONFLICT"), "NOT_YOUR_HOLD": (403, "NOT_YOUR_HOLD")}.get(
+            sk["code"], (409, sk["code"])
+        )
+        raise ApiError(code[0], f"{before['flat_number']}: {sk['reason']}", code[1])
+    after = await db.flats.find_one({"id": flat_id}, {"_id": 0})
     return with_price((await _enrich([after]))[0])

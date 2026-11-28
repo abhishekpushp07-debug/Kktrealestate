@@ -139,7 +139,7 @@ class BulkPriceIn(StrictModel):
 
 class BulkStatusIn(StrictModel):
     flat_ids: list[str] = Field(min_length=1, max_length=500)
-    status: Literal["Available", "Hold", "Blocked"]
+    status: Literal["Available", "Hold", "Blocked", "Not for sale"]
     reason: str | None = None
     expires_at: str | None = None  # required when status is Hold
 
@@ -571,40 +571,25 @@ async def bulk_status(
         {
             "block_id": block_id,
             "id": {"$in": body.flat_ids},
-            "status": {"$in": ["Available", "Hold", "Blocked"], "$ne": body.status},
+            "status": {"$in": ["Available", "Hold", "Blocked", "Not for sale"], "$ne": body.status},
         },
-        {"_id": 0, "id": 1, "flat_number": 1, "status": 1},
+        {"_id": 0},
     ).to_list(None)
     if not flats:
         return {"flats_updated": 0, "skipped": len(body.flat_ids)}
-    await db.flats.update_many(
-        {"id": {"$in": [f["id"] for f in flats]}},
-        {
-            "$set": {
-                "status": body.status,
-                "hold": hold,
-                "status_reason": body.reason,
-                "status_changed_at": now_iso(),
-                "status_changed_by": user["id"],
-                "updated_at": now_iso(),
-            },
-            "$inc": {"version": 1},
-        },
-    )
+    from services import flat_status
     from services.counters import refresh_counts
 
+    res = await flat_status.change(
+        user, flats, body.status, hold=hold, reason=body.reason, event="flat.status", ip=client_ip(request)
+    )
     await refresh_counts(block_id)
-    for f in flats:
-        await write_audit(
-            user,
-            "flat.status",
-            "flat",
-            f["id"],
-            before={"id": f["id"], "flat_number": f["flat_number"], "status": f["status"]},
-            after={"id": f["id"], "flat_number": f["flat_number"], "status": body.status, "reason": body.reason},
-            ip=client_ip(request),
-        )
-    return {"flats_updated": len(flats), "skipped": len(body.flat_ids) - len(flats)}
+    n = len(res["changed"])
+    return (
+        {"flats_updated": n, "skipped": len(body.flat_ids) - n}
+        | {k: res[k] for k in ("batch_id", "undo_token", "undo_expires_at")}
+        | {"skipped_detail": res["skipped"]}
+    )
 
 
 @router.get("/{block_id}/grid")

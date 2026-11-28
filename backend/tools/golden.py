@@ -102,14 +102,44 @@ def dump(base, dbn, out):
     for i, pid in enumerate(prj):
         for s in PROJECT:
             get(f"/api/projects/{pid}{s}", key=f"project[{i}]{s}")
+    # A3-0: inventory API golden (old paths) over a filter matrix
+    for i, pid in enumerate(prj):
+        get(f"/api/inventory/summary?project_id={pid}", key=f"inv/summary[{i}]")
+        for st in ("", "&status=Available", "&status=Hold", "&status=Booked", "&status=Blocked", "&hold_expiring=true"):
+            get(f"/api/flats?project_id={pid}&page_size=200{st}", key=f"inv/flats[{i}]{st}")
+        for j, b in enumerate(db.blocks.find({"project_id": pid}, {"id": 1}).sort("id", 1).limit(3)):
+            get(f"/api/blocks/{b['id']}/grid", key=f"inv/grid[{i}][{j}]")
+            get(f"/api/flats?block_id={b['id']}&page_size=200", key=f"inv/flats-block[{i}][{j}]")
+    for k in ("hold-register", "landowner-share"):
+        get(f"/api/inventory/reports/{k}", key=f"inv/{k}")
+    # A3-0: booking money golden: the wizard's price quote and save for a fixed set of flats (scratch DB copy)
+    cust = db.customers.find_one({}, {"id": 1}, sort=[("id", 1)])
+    for i, f in enumerate(
+        db.flats.find({"status": "Available", "is_active": True, "cost": {"$type": "object"}}, {"id": 1})
+        .sort("id", 1)
+        .limit(4)
+    ):
+        cost = c.get(f"/api/flat-cost/{f['id']}").json()
+        res[f"money/cost[{i}]"] = {"status": 200, "body": norm(cost)}
+        t = (cost or {}).get("totals") or {}
+        body = {"discount_mode": "total", "discount_total": 0, "p5": 0}
+        if isinstance(t.get("flat"), int):
+            body["locked"] = {"flat_value": t["flat"]}
+        get(f"/api/flat-cost/{f['id']}/price", key=f"money/quote[{i}]", method="POST", body=body)
+        r, _ = get("/api/bookings", key=f"money/save[{i}]", method="POST",
+                   body={"flat_id": f["id"], "customer_id": cust["id"], "booking_date": AS_OF, "price": body})  # fmt: skip
+        bid = r.json().get("id") if r.status_code in (200, 201) else None
+        if bid:
+            for s in ("/ledger", "/schedule"):
+                get(f"/api/bookings/{bid}{s}", key=f"money/booking[{i}]{s}")
     get("/api/reports/v3", key="v3/hub")
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     from reports_v3.registry import REGISTRY
 
     for k in sorted(REGISTRY):
-        get(f"/api/reports/v3/{k}?page_size=5000", key=f"v3/{k}")
+        get(f"/api/reports/v3/{k}?page_size=2000", key=f"v3/{k}")
         if prj:
-            get(f"/api/reports/v3/{k}?project={prj[0]}&page_size=5000", key=f"v3/{k}?project0")
+            get(f"/api/reports/v3/{k}?project={prj[0]}&page_size=2000", key=f"v3/{k}?project0")
     meta = c.get("/api/universal/meta").json()
     for pk in meta.get("presets", {}):
         get("/api/universal/run", key=f"universal/run:{pk}", method="POST", body={"preset": pk, "filters": {}})

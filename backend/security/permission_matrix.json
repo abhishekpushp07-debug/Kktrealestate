@@ -1645,6 +1645,16 @@
  "POST /api/inventory/holds/expire-sweep": [
   "inventory.hold.release"
  ],
+ "POST /api/inventory/status": [
+  "inventory.block.set",
+  "inventory.hold.create",
+  "inventory.hold.release"
+ ],
+ "POST /api/inventory/status/undo": [
+  "inventory.block.set",
+  "inventory.hold.create",
+  "inventory.hold.release"
+ ],
  "POST /api/leads": [
   "sales.lead.create"
  ],

@@ -85,7 +85,7 @@ REGISTRY = {
         {
             "real_status": ("Real inventory status (vs display)", ["view"]),
             "category": ("Allocation category", ["set"]),
-            "hold": ("Holds", ["create", "release"]),
+            "hold": ("Holds", ["create", "release", "release_any"]),
             "block": ("Blocks", ["set"]),
             "display": ("Display status override", ["set"]),
         },

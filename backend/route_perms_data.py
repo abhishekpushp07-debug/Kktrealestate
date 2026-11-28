@@ -368,6 +368,15 @@ DATA = json.loads(
     "admin.audit.view"
    ]
   },
+  "admin:GET /backup/now/{rid}": {
+   "codes": [
+    "admin.data.backup"
+   ],
+   "fn": "backup_now_status",
+   "legacy": [
+    "admin.data.backup"
+   ]
+  },
   "admin:GET /backups": {
    "codes": [
     "admin.data.backup"
@@ -452,6 +461,15 @@ DATA = json.loads(
     "admin.data.backup"
    ],
    "fn": "create_backup",
+   "legacy": [
+    "admin.data.backup"
+   ]
+  },
+  "admin:POST /backup/now": {
+   "codes": [
+    "admin.data.backup"
+   ],
+   "fn": "backup_now",
    "legacy": [
     "admin.data.backup"
    ]
@@ -625,6 +643,15 @@ DATA = json.loads(
     "masters.project.view"
    ]
   },
+  "blocks:GET /{block_id}/fill-areas": {
+   "codes": [
+    "masters.flat.edit"
+   ],
+   "fn": "fill_areas_preview",
+   "legacy": [
+    "masters.flat.edit"
+   ]
+  },
   "blocks:GET /{block_id}/grid": {
    "codes": [
     "masters.project.view"
@@ -672,6 +699,15 @@ DATA = json.loads(
     "sales.hold.release"
    ]
   },
+  "blocks:POST /{block_id}/fill-areas": {
+   "codes": [
+    "masters.flat.edit"
+   ],
+   "fn": "fill_areas",
+   "legacy": [
+    "masters.flat.edit"
+   ]
+  },
   "blocks:POST /{block_id}/floors": {
    "codes": [
     "masters.tower.edit"
@@ -713,6 +749,15 @@ DATA = json.loads(
     "sales.booking.view"
    ],
    "fn": "booking_actions",
+   "legacy": [
+    "sales.booking.view"
+   ]
+  },
+  "bookings:GET /{booking_id}/bundle": {
+   "codes": [
+    "sales.booking.view"
+   ],
+   "fn": "booking_bundle",
    "legacy": [
     "sales.booking.view"
    ]
@@ -2386,6 +2431,15 @@ DATA = json.loads(
     "admin.system_health.view"
    ]
   },
+  "ops:GET /ops/storage/cross-env": {
+   "codes": [
+    "admin.data.backup"
+   ],
+   "fn": "storage_cross_env",
+   "legacy": [
+    "admin.data.backup"
+   ]
+  },
   "ops:POST /alerts/{alert_id}/ack": {
    "codes": [
     "admin.system_health.view"
@@ -2409,6 +2463,15 @@ DATA = json.loads(
     "admin.data.backup"
    ],
    "fn": "offsite_copy_now",
+   "legacy": [
+    "admin.data.backup"
+   ]
+  },
+  "ops:POST /ops/storage/test": {
+   "codes": [
+    "admin.data.backup"
+   ],
+   "fn": "storage_test_now",
    "legacy": [
     "admin.data.backup"
    ]

@@ -2927,7 +2927,8 @@
       "enum": [
        "Available",
        "Hold",
-       "Blocked"
+       "Blocked",
+       "Not for sale"
       ],
       "title": "Status",
       "type": "string"
@@ -6247,6 +6248,7 @@
        "Available",
        "Hold",
        "Blocked",
+       "Not for sale",
        "Booked",
        "Sold"
       ],
@@ -13977,6 +13979,129 @@
     "title": "StartFreshIn",
     "type": "object"
    },
+   "StatusIn": {
+    "additionalProperties": false,
+    "properties": {
+     "expires_at": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Expires At"
+     },
+     "flat_ids": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 500,
+      "minItems": 1,
+      "title": "Flat Ids",
+      "type": "array"
+     },
+     "for_customer_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "For Customer Id"
+     },
+     "for_user_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "For User Id"
+     },
+     "hold_days": {
+      "anyOf": [
+       {
+        "maximum": 365.0,
+        "minimum": 1.0,
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Hold Days"
+     },
+     "note": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Note"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     },
+     "reason_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason Id"
+     },
+     "status": {
+      "enum": [
+       "Available",
+       "Hold",
+       "Blocked",
+       "Not for sale"
+      ],
+      "title": "Status",
+      "type": "string"
+     },
+     "versions": {
+      "anyOf": [
+       {
+        "additionalProperties": {
+         "type": "integer"
+        },
+        "type": "object"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Versions"
+     }
+    },
+    "required": [
+     "flat_ids",
+     "status"
+    ],
+    "title": "StatusIn",
+    "type": "object"
+   },
    "StructureIn": {
     "additionalProperties": false,
     "properties": {
@@ -16074,6 +16199,20 @@
      "action"
     ],
     "title": "BulkIn",
+    "type": "object"
+   },
+   "routers__inventory__UndoIn": {
+    "additionalProperties": false,
+    "properties": {
+     "token": {
+      "title": "Token",
+      "type": "string"
+     }
+    },
+    "required": [
+     "token"
+    ],
+    "title": "UndoIn",
     "type": "object"
    },
    "routers__milestones__CompleteIn": {
@@ -31240,6 +31379,95 @@
      }
     ],
     "summary": "Report Masked",
+    "tags": [
+     "inventory"
+    ]
+   }
+  },
+  "/api/inventory/status": {
+   "post": {
+    "description": "A3-1 REQ-839\u2026842: any-to-any among the manual statuses for a selection, per-flat skips, batch + undo.",
+    "operationId": "set_status_api_inventory_status_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StatusIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Set Status",
+    "tags": [
+     "inventory"
+    ]
+   }
+  },
+  "/api/inventory/status/undo": {
+   "post": {
+    "operationId": "undo_status_api_inventory_status_undo_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/routers__inventory__UndoIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Undo Status",
     "tags": [
      "inventory"
     ]
