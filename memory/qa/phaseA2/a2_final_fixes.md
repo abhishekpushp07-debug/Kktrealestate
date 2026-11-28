@@ -1,6 +1,5 @@
-# A2 final-gate fixes (phase-a2 → phase-a2-final): lint, snapshots, label, tie-out retry, export-shutdown role_lock
+# A2 final-gate fixes (phase-a2 → phase-a2-final): lint/labels/test isolation only
 
-## Files
 - `backend/docs/openapi/v1.json`
 - `backend/reports_powerful/cus2.py`
 - `backend/reports_powerful/export.py`
@@ -8,7 +7,12 @@
 - `backend/tests/test_a1_export_shutdown.py`
 - `backend/tests/test_audit_history.py`
 - `backend/tests/test_frontend_guard_scan.py`
+- `backend/tests/test_phase3_booking_page.py`
+- `backend/tests/test_phase_a2_cus23.py`
+- `backend/tests/test_phase_a2_cus45.py`
+- `backend/tests/test_phase_a2_fresh.py`
 - `backend/tests/test_phase_a2_leak_tie.py`
+- `backend/tests/test_r1_final.py`
 - `backend/tools/fin_golden.py`
 - `backend/tools/fin_golden.sh`
 - `backend/tools/lab/bytes_cmp.py`
