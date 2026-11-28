@@ -21,7 +21,8 @@ def _port() -> int:
         return s.getsockname()[1]
 
 
-def test_app_exits_within_10s_after_an_export():
+def test_app_exits_within_10s_after_an_export(role_lock):
+    """role_lock: a server start resets system roles (Accounts gets P5 back) — never under an Account-only test."""
     port = _port()
     env = {**os.environ, "STARTUP_TASKS": "off", "KKT_LEADER": "off"}
     proc = subprocess.Popen(
