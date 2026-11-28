@@ -41,33 +41,74 @@ export function shape(w, h, t, tw, r = 16, j = 16) {
 }
 
 const hash = (s) => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7);
+const PHOTO = "/brand/elite_card.webp"; // RC-r1 REQ-825: one shared 720 px derivative of the sign-in photo
+// the owner's gate close-up, by its public URL (not copied into the app), for the Universal hero only, lazily
+const HERO_PHOTO =
+  "https://customer-assets-0z36b82j.emergentagent.net/job_flat-ledger-11--18pq6xp9/artifacts/2b8c14906ac23f57_IMG-20260822-WA0229%286%29.jpg";
 
-// procedural silk ribbon: parallel cubic lines that twist across the panel
-function ribbon(x, y, w, h, seed) {
-  const s = (hash(seed) % 628) / 100,
-    n = 22,
-    amp = h * 0.42;
-  return Array.from({ length: n }, (_, i) => {
-    const f = i / (n - 1),
-      y0 = y + h * (0.12 + 0.62 * f + 0.12 * Math.sin(s));
-    const c1 = y0 - amp * Math.sin(s + f * 2.1),
-      c2 = y0 + amp * Math.cos(s * 1.3 + f * 1.6);
-    const y1 = y + h * (0.3 + 0.5 * f) + h * 0.1 * Math.sin(s + f);
-    const p = (a, b) => `${a.toFixed(1)} ${b.toFixed(1)}`;
-    return `M${p(x - 4, y0)}C${p(x + w * 0.34, c1)} ${p(x + w * 0.66, c2)} ${p(x + w + 4, y1)}`;
-  });
+// one shared IntersectionObserver: a card asks for the photo only once it is near the screen
+let io;
+const seen = new WeakMap();
+function onSeen(el, fn) {
+  io ||= new IntersectionObserver(
+    (es) =>
+      es.forEach((e) => {
+        if (!e.isIntersecting) return;
+        seen.get(e.target)?.();
+        io.unobserve(e.target);
+      }),
+    { rootMargin: "300px" },
+  );
+  seen.set(el, fn);
+  io.observe(el);
+  return () => io.unobserve(el);
 }
 
-function Art({ w, h, hero, seed }) {
-  const id = useId().replace(/:/g, "");
-  const t = hero ? 30 : 26;
-  const wide = hero && w > 560;
+// tab height, tab width and the inset panel [x, y, w, h] for a card of w × h
+function layout(w, h, hero) {
+  const t = hero ? 30 : 26,
+    p = 12,
+    wide = hero && w > 560;
   const tw = Math.min(wide ? w * 0.3 : w * 0.48, 300);
-  const p = 12;
   const panel = wide
     ? [w * 0.46, t + p, w * 0.54 - p, h - 2 * t - 2 * p]
-    : [p, t + p, w - 2 * p, Math.max(70, h * (hero ? 0.4 : 0.33))];
+    : [p, t + p, w - 2 * p, hero ? 170 : Math.max(70, h * 0.3)];
+  return { t, tw, panel };
+}
+
+function HeroPhoto({ panel }) {
   const [px, py, pw, ph] = panel;
+  const [on, setOn] = useState(false);
+  return (
+    <span
+      className="rc-hphoto"
+      style={{ left: px, top: py, width: pw, height: ph }}
+      aria-hidden="true"
+    >
+      <img
+        src={HERO_PHOTO}
+        alt=""
+        loading="lazy"
+        decoding="async"
+        fetchPriority="low"
+        data-on={on}
+        onLoad={() => setOn(true)}
+        data-testid="rc-hero-photo"
+      />
+      <i />
+    </span>
+  );
+}
+
+function Art({ w, h, hero, seed, show }) {
+  const id = useId().replace(/:/g, "");
+  const { t, tw, panel } = layout(w, h, hero);
+  const [px, py, pw, ph] = panel;
+  // a different crop per card: the photo is drawn larger than the panel and shifted by the card's seed
+  const k = 1.7,
+    n = hash(seed);
+  const fx = (n % 101) / 100,
+    fy = ((n >> 3) % 101) / 100;
   return (
     <svg className="rc-svg" width={w} height={h} aria-hidden="true">
       <defs>
@@ -75,10 +116,9 @@ function Art({ w, h, hero, seed }) {
           <stop offset="0" style={{ stopColor: "var(--g1)" }} />
           <stop offset="1" style={{ stopColor: "var(--g2)" }} />
         </linearGradient>
-        <linearGradient id={`m${id}`} x1="0" y1="0" x2="1" y2="0.2">
-          <stop offset="0" style={{ stopColor: "var(--ac)", stopOpacity: 0.15 }} />
-          <stop offset="0.45" style={{ stopColor: "var(--ac2)", stopOpacity: 0.95 }} />
-          <stop offset="1" style={{ stopColor: "var(--ac)", stopOpacity: 0.25 }} />
+        <linearGradient id={`s${id}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0.35" style={{ stopColor: "var(--g1)", stopOpacity: 0 }} />
+          <stop offset="1" style={{ stopColor: "var(--g1)", stopOpacity: 0.7 }} />
         </linearGradient>
         <clipPath id={`c${id}`}>
           <rect x={px} y={py} width={pw} height={ph} rx="12" />
@@ -92,10 +132,21 @@ function Art({ w, h, hero, seed }) {
           className="rc-inner"
         />
       )}
-      <rect x={px} y={py} width={pw} height={ph} rx="12" className="rc-panel" />
-      <g clipPath={`url(#c${id})`} stroke={`url(#m${id})`} fill="none" strokeWidth="0.9">
-        <path d={ribbon(px, py, pw, ph, seed).join("")} />
+      <g clipPath={`url(#c${id})`} className="rc-photo">
+        {show && !hero && (
+          <image
+            href={PHOTO}
+            x={px - (k - 1) * pw * fx}
+            y={py - (k - 1) * ph * fy}
+            width={pw * k}
+            height={ph * k}
+            preserveAspectRatio="xMidYMid slice"
+          />
+        )}
+        <rect x={px} y={py} width={pw} height={ph} className="rc-tint" />
+        <rect x={px} y={py} width={pw} height={ph} fill={`url(#s${id})`} />
       </g>
+      <rect x={px} y={py} width={pw} height={ph} rx="12" className="rc-panel" />
     </svg>
   );
 }
@@ -117,10 +168,13 @@ export function Bookmark({
 }) {
   const ref = useRef(null);
   const { w, h } = useSize(ref);
+  const [show, setShow] = useState(false);
+  useLayoutEffect(() => onSeen(ref.current, () => setShow(true)), []);
   const body = (
     <>
       <span className="rc-glow" aria-hidden="true" />
-      <Art w={w} h={h} hero={hero} seed={seed || testid} />
+      <Art w={w} h={h} hero={hero} seed={seed || testid} show={show} />
+      {hero && show && <HeroPhoto panel={layout(w, h, true).panel} />}
       <span className="rc-label">— {label}</span>
       <span className="rc-text">
         {caption && <span className="rc-cap">{caption}</span>}

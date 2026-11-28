@@ -52,3 +52,25 @@ def test_account_only_figures_differ_from_full_where_p5_exists(admin_headers):
 def test_headlines_only_for_reports_the_user_may_open():
     emp = {"Authorization": f"Bearer {session_token('employee@kkt.in', TEST_PASSWORD)}"}
     assert requests.get(f"{API}/headlines", headers=emp, timeout=60).status_code == 403
+
+
+def test_account_only_hub_text_has_no_p5_cash_or_counter():
+    """RC-r1 REQ-828: every hub card text and headline a no-P5 viewer receives (Classic hub, Universal, Powerful)."""
+    h, base = _ao(), f"{BASE}/api"
+    for path in ("/reports/v3", "/universal/hub-figures", "/powerful/headlines", "/powerful/meta"):
+        r = requests.get(f"{base}{path}", headers=h, timeout=300)
+        assert r.status_code == 200, (path, r.text[:200])
+        body = r.json()
+        if path == "/powerful/meta":
+            body = body["sections"]
+        assert not LEAK.search(json.dumps(body)), (path, LEAK.findall(json.dumps(body))[:5])
+
+
+def test_p5_viewer_keeps_todays_hub_text(admin_headers):
+    tiles = {
+        t["key"]: t
+        for s in requests.get(f"{BASE}/api/reports/v3", headers=admin_headers, timeout=300).json()["segments"]
+        for t in s["tiles"]
+    }
+    assert tiles["collections"]["purpose"] == "P5 mode / Account / Other by period, mode and bank"
+    assert tiles["day-book"]["caption"].startswith("P5 mode in · ")

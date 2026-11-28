@@ -10,6 +10,7 @@ from fastapi import APIRouter, Depends, Request, Response
 
 from db import db
 from deps import get_current_user
+from reports_powerful.base import sees_p5
 from reports_v3 import engine as E
 from reports_v3 import fast as FAST
 from reports_v3 import three as THREE
@@ -253,6 +254,9 @@ def _strip_tree(tree: list[dict], cols, ids: bool = True) -> list[dict]:
 INCL_OTHER = {"customer-ageing", "call-list", "outstanding"}
 
 
+NO_P5_PURPOSE = {"Cash / Account / Other by period, mode and bank": "Account / Other by period, mode and bank"}
+
+
 @router.get("")
 async def hub(user: dict = Depends(get_current_user)):
     """REQ-274: 5 segments × 10 tiles in order, live headline for engine reports, plus the control-room row."""
@@ -308,6 +312,10 @@ async def hub(user: dict = Depends(get_current_user)):
                 }
         if key in INCL_OTHER and "caption" in out:  # R1-V #7: label which definition each due figure uses
             out["caption"] = "balance due incl. other charges · " + out["caption"].split(" · ", 1)[-1]
+        if not sees_p5(user):  # RC REQ-828: a viewer without P5 gets the same tile worded without it
+            out["purpose"] = NO_P5_PURPOSE.get(out["purpose"], out["purpose"])
+            if str(out.get("caption", "")).lower().startswith("cash in · "):  # shown as "P5 mode in" by the label layer
+                out["caption"] = out["caption"].split(" · ", 1)[1]
         return out
 
     segs = []

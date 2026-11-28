@@ -11,7 +11,8 @@ import { UNIVERSAL_READY } from "@/lib/flags";
 import { RoyalToggle, useRoyal, useRoyalClass } from "@/components/royal";
 import { cn } from "@/lib/utils";
 
-// RC REQ-816: each Classic segment takes its section colour (reports_plan_v3.md)
+// RC REQ-816: each Classic segment takes its section colour (reports_plan_v3.md); RC-r1 REQ-827: Universal is
+// rose & gold (hero: deepest "royal" rose) and only the Booking register card takes amethyst & gold
 const SEG_TONE = {
   Customers: "cus",
   Finance: "fin",
@@ -148,7 +149,7 @@ export default function ReportsHubV3() {
           <p className="rc-grpcap">Universal</p>
           <Bookmark
             to="/reports/universal"
-            tone="uni"
+            tone="royal"
             hero
             label="Universal"
             caption="Every figure, every tower, one book — PDF or Excel"
@@ -163,7 +164,7 @@ export default function ReportsHubV3() {
                 <Bookmark
                   key={k}
                   to={`/reports/universal?${k.includes("-") ? "report" : "preset"}=${k}`}
-                  tone="uni"
+                  tone="book"
                   label="Universal"
                   caption={purpose}
                   head={title}
@@ -250,7 +251,7 @@ export default function ReportsHubV3() {
                 key={t.key}
                 t={t}
                 head={heads[t.legacy]}
-                tone={SEG_TONE[s.segment] || "ctrl"}
+                tone={t.key === "booking-register" ? "uni" : SEG_TONE[s.segment] || "ctrl"}
                 label={s.segment}
               />
             ))}
