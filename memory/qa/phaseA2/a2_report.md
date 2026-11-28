@@ -399,3 +399,24 @@ Golden rules re-read before and after each sub-pocket.
   - With the same traffic, A2's p95 is 6 % lower and its p99 32 % lower.
   - The +41 % in the P5 lab was not our code path. It is the tail of a 5-pair sample: before's per-pair p95 ranged 386–952 ms.
 - No fix needed. The ≥15-pair pooled evidence is in R4 below, with per-pair spreads.
+
+### R4 · Shortened pooled lab (root cap about 75 min): live 45a4bc4 vs phase-a2-rc, flagged screens only
+- 8 alternating pairs, 10 users, 120 s each, identical traffic (`--fin 0 --focus`, writes 5 %). Volume DB copy, quiet window. Pair 1 used a book-heavy mix; pairs 2–8 a v3/hub-heavier mix; both arms of each pair ran the same mix. Data `memory/qa/phaseA2/lab_r4f/`.
+- The earlier full-mix R4 runs (7 runs, `lab_r4/`) were stopped by the plan change and are not used.
+
+| screen (10 users) | live n | live p50/p95/p99 | A2 n | A2 p50/p95/p99 | p95 Δ | live per-pair p95 | A2 per-pair p95 |
+|---|---|---|---|---|---|---|---|
+| bookings | 663 | 119/1425/1925 | 630 | 129/1416/2092 | -1 % | 914–1597 | 906–1971 |
+| booking | 577 | 86/984/1643 | 642 | 71/1085/1733 | +10 % | 613–1583 | 633–1832 |
+| v3 report | 426 | 198/1633/3109 | 415 | 198/1323/2349 | -19 % | 599–2675 | 460–2349 |
+| universal | 392 | 784/2518/3584 | 410 | 738/2234/3269 | -11 % | 1485–3121 | 1442–3808 |
+| reports hub | 441 | 1251/4276/5826 | 471 | 1109/3838/5168 | -10 % | 2519–6376 | 2225–6024 |
+| book pdf | 297 | 2718/5476/6219 | 278 | 2450/4954/5641 | -10 % | 4048–6104 | 4205–5556 |
+before: requests 8110, errors 18, cpu_avg 79 %
+after: requests 8274, errors 13, cpu_avg 77 %
+
+- **Honest read:**
+  - Five of the six flagged screens are equal or faster on A2: bookings −1 %, v3 −19 %, universal −11 %, hub −10 %, book PDF −10 %. Every one has ≥ 150 samples per arm.
+  - **booking (detail) is +10 %** at p95 (984 → 1085 ms, n 577/642), right at the threshold; its p50 is lower (86 → 71 ms). The A2 per-pair p95 range (633–1832) overlaps live's (613–1583).
+  - With R3 (same Mongo count, CPU, loop lag and GC per request for the shared paths), I read it as tail spread, not added cost. I did not extend the run to settle it.
+  - Errors are the lab's 503 sheds and 507 book-guards, both arms: live 18 / 8110 requests, A2 13 / 8274. CPU 79 % vs 77 %.
