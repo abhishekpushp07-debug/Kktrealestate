@@ -1,0 +1,216 @@
+/* Phase A3-2 Building view: pure SVG/CSS; motion uses transform and opacity only. */
+.bv {
+  --sky1: #cfe6f3;
+  --sky2: #f6efe2;
+  --facade: #efe9df;
+  --slab: #c9bfae;
+  --crown1: #0c5256;
+  --crown2: #021e20;
+  --gold: #d9b45a;
+  --ink: #1f2933;
+  --tile-text: #fff;
+  --serif: "Cormorant Garamond", Georgia, serif;
+}
+:root[data-theme="night"] .bv {
+  --sky1: #050b1c;
+  --sky2: #13213f;
+  --facade: #1b2333;
+  --slab: #2d3a52;
+  --ink: #e6edf7;
+}
+.bv-sky {
+  background: linear-gradient(180deg, var(--sky1), var(--sky2));
+  border-radius: 18px;
+  position: relative;
+  overflow: hidden;
+}
+:root[data-theme="night"] .bv-sky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(1px 1px at 12% 18%, #fff8, transparent),
+    radial-gradient(1px 1px at 68% 9%, #fff6, transparent),
+    radial-gradient(1px 1px at 84% 26%, #fff7, transparent);
+  pointer-events: none;
+}
+.bv-scroll {
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+.bv-tower {
+  display: block;
+  margin: 0 auto;
+  touch-action: pan-x pan-y;
+  user-select: none;
+  max-width: none;
+}
+.bv-facade {
+  fill: var(--facade);
+  stroke: var(--slab);
+}
+.bv-crown {
+  fill: var(--crown1);
+  stroke: var(--gold);
+  stroke-width: 1.5;
+}
+.bv-crown-t {
+  font-family: var(--serif);
+  font-size: 17px;
+  font-weight: 700;
+  fill: var(--gold);
+  cursor: pointer;
+  letter-spacing: 0.04em;
+}
+.bv-slab {
+  stroke: var(--slab);
+  stroke-width: 1;
+}
+.bv-fl,
+.bv-stack {
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--ink);
+  cursor: pointer;
+}
+.bv-band {
+  fill: url(#bv-hatch) var(--slab);
+  opacity: 0.55;
+}
+.bv-band-t {
+  font-size: 10px;
+  fill: var(--ink);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.bv-tile {
+  cursor: pointer;
+  transition: opacity 0.15s;
+}
+.bv-glass {
+  stroke: rgb(255 255 255 / 0.55);
+  stroke-width: 1;
+}
+:root[data-theme="night"] .bv-glass {
+  filter: drop-shadow(0 0 4px rgb(255 214 140 / 0.45));
+}
+.bv-shine {
+  fill: rgb(255 255 255 / 0.28);
+  pointer-events: none;
+}
+.bv-num {
+  font-size: 10px;
+  font-weight: 700;
+  fill: var(--tile-text);
+  pointer-events: none;
+  paint-order: stroke;
+  stroke: rgb(0 0 0 / 0.25);
+  stroke-width: 2px;
+}
+.bv-tile.is-dim {
+  opacity: 0.22;
+}
+.bv-tile.is-sel .bv-glass {
+  stroke: var(--gold);
+  stroke-width: 3.5;
+}
+.bv-plinth {
+  fill: var(--crown2);
+}
+.bv-plinth .bv-stack,
+.bv-plinth-t {
+  font-size: 10px;
+  fill: var(--gold);
+  font-weight: 600;
+}
+.bv-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  border-radius: 999px;
+  border: 1px solid var(--line, #d0d5dd);
+  padding: 4px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--surface, #fff);
+  transition:
+    transform 0.15s,
+    background-color 0.15s;
+}
+.bv-chip:hover {
+  transform: translateY(-1px);
+}
+.bv-chip.is-on {
+  background: #0c5256;
+  color: #fff;
+  border-color: #0c5256;
+}
+.bv-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  display: inline-block;
+}
+.bv-sky-strip {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 14px 16px 0;
+  min-height: 110px;
+}
+.bv-mini {
+  width: 44px;
+  border-radius: 6px 6px 0 0;
+  background: linear-gradient(180deg, #0c5256, #16877b);
+  border: 1px solid #d9b45a66;
+  transition:
+    transform 0.2s,
+    opacity 0.2s;
+  position: relative;
+}
+:root[data-theme="night"] .bv-mini {
+  background: repeating-linear-gradient(180deg, #1b2a44 0 6px, #f6d27a55 6px 8px);
+}
+.bv-mini.is-on {
+  transform: translateY(-6px);
+  outline: 2px solid #d9b45a;
+}
+.bv-mini span {
+  position: absolute;
+  bottom: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.bv-ground {
+  height: 22px;
+  background: linear-gradient(180deg, #7c8a6a, #59654a);
+  margin-top: 18px;
+}
+:root[data-theme="night"] .bv-ground {
+  background: #0b1222;
+}
+.bv-enter {
+  animation: bv-rise 0.35s ease-out both;
+}
+@keyframes bv-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@media (max-width: 639px) {
+  .bv-tower .bv-fl {
+    display: none;
+  }
+  .bv-fl {
+    paint-order: stroke;
+    stroke: var(--sky2);
+    stroke-width: 3px;
+  }
+}

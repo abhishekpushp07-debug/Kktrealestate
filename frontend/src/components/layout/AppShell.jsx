@@ -5,6 +5,7 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
   BarChart3,
+  Building,
   Building2,
   ChevronLeft,
   ChevronRight,
@@ -71,6 +72,13 @@ const NAV = [
     icon: Building2,
     perm: "masters.project.view",
     match: ["/projects", "/blocks", "/flats"],
+  },
+  {
+    to: "/inventory/building",
+    group: "Sell",
+    label: "Building view",
+    icon: Building,
+    perm: "masters.flat.view",
   },
   {
     to: "/customers",

@@ -628,6 +628,7 @@ async def block_grid(
                 "bookable": 1,
                 "hold": 1,
                 "block": 1,
+                "created_at": 1,
             },
         )
         .sort([("floor", -1), ("position", 1)])

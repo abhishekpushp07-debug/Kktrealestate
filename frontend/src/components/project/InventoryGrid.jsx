@@ -5,6 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import { inrShort } from "@/lib/format";
 import { Card, Skeleton, UNIT_COLORS } from "@/components/v2";
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { StatusPanel } from "@/components/building/StatusPanel";
 
 const ORDER = ["Available", "Hold", "Booked", "Sold", "Blocked"];
 const CHIP =
@@ -24,8 +25,11 @@ async function allFlats(projectId) {
   return out;
 }
 
-function FlatDrawer({ f, onClose }) {
+function FlatDrawer({ f, onClose, onStatus }) {
   const { can } = useAuth();
+  const manual = ["Available", "Hold", "Blocked", "Not for sale"].includes(f?.status);
+  const canChange =
+    can("inventory.hold.create") || can("inventory.hold.release") || can("inventory.block.set");
   return (
     <Sheet open={Boolean(f)} onOpenChange={(o) => !o && onClose()}>
       <SheetContent side="right" className="w-full sm:max-w-md" data-testid="flat-drawer">
@@ -74,6 +78,16 @@ function FlatDrawer({ f, onClose }) {
                 >
                   Book this flat
                 </Link>
+              )}
+              {manual && canChange && (
+                <button
+                  type="button"
+                  onClick={() => onStatus(f)}
+                  className="btn btn-secondary btn-sm"
+                  data-testid="flat-drawer-change-status"
+                >
+                  Change status
+                </button>
               )}
             </div>
           </>
@@ -149,11 +163,14 @@ function TowerGrid({ name, flats, onPick }) {
 export function InventoryGrid({ projectId }) {
   const [flats, setFlats] = useState(null);
   const [pick, setPick] = useState(null);
-  useEffect(() => {
+  const [status, setStatus] = useState(null);
+  const load = () =>
     allFlats(projectId)
       .then(setFlats)
       .catch(() => setFlats([]));
-  }, [projectId]);
+  useEffect(() => {
+    load();
+  }, [projectId]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!flats) return <Skeleton className="h-64 rounded-2xl" />;
   if (!flats.length)
     return (
@@ -172,7 +189,20 @@ export function InventoryGrid({ projectId }) {
           onPick={setPick}
         />
       ))}
-      <FlatDrawer f={pick} onClose={() => setPick(null)} />
+      <FlatDrawer
+        f={pick}
+        onClose={() => setPick(null)}
+        onStatus={(f) => {
+          setPick(null);
+          setStatus(f);
+        }}
+      />
+      <StatusPanel
+        flats={status ? [status] : []}
+        open={Boolean(status)}
+        onClose={() => setStatus(null)}
+        onDone={load}
+      />
     </div>
   );
 }

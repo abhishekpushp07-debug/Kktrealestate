@@ -1,6 +1,6 @@
 import { coverOf } from "@/components/project/ProjectCard";
 import { HistoryButton } from "@/components/common/HistoryTimeline";
-import { Suspense, useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { StructureTab } from "@/components/project/StructureTab";
 import { PlansTab } from "@/components/project/PlansTab";
@@ -31,6 +31,8 @@ import { ConnectedTo } from "@/components/common/ConnectedTo";
 import { PricingSetupTab } from "@/components/common/PricingSetupTab";
 import { Button } from "@/components/ui/button";
 import { lazyRetry } from "@/lib/lazyRetry";
+
+const BuildingView = lazy(() => import("@/pages/BuildingView"));
 
 const FlatsTable = lazyRetry(() => import("@/components/common/FlatsTable"));
 // REQ-123: five tabs; older ?tab= links land where their content now lives
@@ -540,7 +542,31 @@ export default function ProjectWorkspace() {
         )}
         {tab === "inventory" && (
           <div className="space-y-6">
-            <InventoryGrid projectId={id} />
+            <div className="flex gap-1.5" role="tablist" aria-label="Inventory view">
+              {[
+                ["building", "Building"],
+                ["grid", "Grid"],
+              ].map(([k, l]) => (
+                <button
+                  key={k}
+                  type="button"
+                  role="tab"
+                  aria-selected={(sp.get("view") || "grid") === k}
+                  onClick={() => setSp({ tab: "inventory", view: k })}
+                  className={`rounded-full border px-3 py-1 text-xs font-semibold ${(sp.get("view") || "grid") === k ? "border-ink-950 bg-ink-950 text-white" : "bg-white"}`}
+                  data-testid={`inv-view-${k}`}
+                >
+                  {l}
+                </button>
+              ))}
+            </div>
+            {sp.get("view") === "building" ? (
+              <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-warm-100" />}>
+                <BuildingView projectId={id} />
+              </Suspense>
+            ) : (
+              <InventoryGrid projectId={id} />
+            )}
             <Card className="!p-4">
               <FlatsTable fixed={fixedInventory} blocks={p.blocks} />
             </Card>

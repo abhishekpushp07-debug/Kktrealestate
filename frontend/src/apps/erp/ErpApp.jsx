@@ -14,6 +14,7 @@ const PrintDocument = lazyRetry(() => import("@/pages/PrintDocument"));
 
 const Dashboard = lazyRetry(() => import("@/pages/v2/Home"));
 const Projects = lazyRetry(() => import("@/pages/v2/Projects"));
+const BuildingView = lazyRetry(() => import("@/pages/BuildingView"));
 const ProjectDetail = lazyRetry(() => import("@/pages/v2/ProjectWorkspace"));
 const Catalogues = lazyRetry(() => import("@/pages/v2/Catalogues"));
 const DocumentsPage = lazyRetry(() => import("@/pages/v2/Documents"));
@@ -140,6 +141,7 @@ const R = [
     PowerfulReports,
   ],
   ["reports/powerful", "reports.project_statement.view|reports.outstanding.view", PowerfulReports],
+  ["inventory/building", "masters.flat.view", BuildingView],
   ["reports", "reports.*|masters.flat.view", ReportsHubV3],
   ...(UNIVERSAL_READY ? [["reports/universal", "reports.*", Universal]] : []),
   ["reports/v3/:key", "reports.*|masters.flat.view", ReportV3],
