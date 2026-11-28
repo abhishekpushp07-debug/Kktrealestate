@@ -4,6 +4,7 @@ import io
 import uuid
 from datetime import date
 
+import pytest
 import requests
 
 from tests.conftest import BASE
@@ -19,6 +20,7 @@ def _run(h, code):
     return r.json()
 
 
+@pytest.mark.load_sensitive  # writes money; run alone so readers elsewhere never see it mid-check
 def test_document_and_kyc_changes_show_at_once(admin_headers):
     h = admin_headers
     row = next(x for x in _run(h, "CUS-4")["rows"] if "Booking Form" in x["missing"])
@@ -48,6 +50,7 @@ def test_document_and_kyc_changes_show_at_once(admin_headers):
     assert next(x for x in _run(h, "CUS-1")["customers"] if x["customer_id"] == c["customer_id"])["kyc"] == "Verified"
 
 
+@pytest.mark.load_sensitive  # writes money; run alone so readers elsewhere never see it mid-check
 def test_receipt_moves_cus1_and_cus3_at_once(admin_headers, role_lock):
     h = admin_headers
     card = _run(h, "CUS-3")["cards"][0]

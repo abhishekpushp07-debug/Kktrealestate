@@ -4,6 +4,7 @@ invoice series are labelled, every non-cover PDF page carries the ties stamp."""
 import io
 import os
 
+import pytest
 import requests
 from pymongo import MongoClient
 
@@ -20,6 +21,7 @@ def _post(h, path, body):
     return r.json()
 
 
+@pytest.mark.load_sensitive  # compares several reads; a parallel writer between them is not a defect
 def test_hub_tile_figures_equal_the_report_kpis(admin_headers):
     h = admin_headers
     hub = requests.get(f"{API}/universal/hub-figures", headers=h, timeout=120).json()

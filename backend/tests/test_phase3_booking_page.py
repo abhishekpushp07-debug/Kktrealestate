@@ -1,6 +1,7 @@
 """Phase 3 chunk 3-1 (REQ-116/117, header fix): the booking page's More menu explains refusals with the server's own
 rule, and the header, Overview and Ledger foot use one total and one Balance."""
 
+import pytest
 import requests
 
 from tests.conftest import BASE
@@ -34,6 +35,7 @@ def test_actions_endpoint_reasons_match_the_handlers(admin_headers):
         assert a["record_payment"] == f"Booking is {b['status']}" and a["cancel"] == f"Booking is {b['status']}"
 
 
+@pytest.mark.load_sensitive  # compares several reads; a parallel writer between them is not a defect
 def test_one_total_and_one_balance_header_overview_ledger(admin_headers):
     for b in _get(admin_headers, "/bookings", status="Active", page_size=15)["items"]:
         s = _get(admin_headers, f"/bookings/{b['id']}")["summary"]
