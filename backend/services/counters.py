@@ -81,9 +81,26 @@ async def apply_status_delta(block_id: str, project_id: str, old: str | None, ne
     inc = {k: v for k, v in inc.items() if v}
     if not inc:
         return
+    from services import after_commit, txn_ctx
+
+    if session is not None and txn_ctx.SESSION.get() is not None and after_commit.PENDING.get() is not None:
+        # R2: display counts move right after the commit — two saves in one tower no longer conflict on its doc
+        await after_commit.at_commit(("unit_counts", block_id), lambda incs: _apply(block_id, project_id, incs), inc)
+        return
     kw = {"session": session} if session else {}
     await db.blocks.update_one({"id": block_id}, {"$inc": inc}, **kw)
     await db.projects.update_one({"id": project_id}, {"$inc": inc}, **kw)
+
+
+async def _apply(block_id: str, project_id: str, incs: list[dict]):
+    tot: dict = {}
+    for i in incs:
+        for k, v in i.items():
+            tot[k] = tot.get(k, 0) + v
+    tot = {k: v for k, v in tot.items() if v}
+    if tot:
+        await db.blocks.update_one({"id": block_id}, {"$inc": tot})
+        await db.projects.update_one({"id": project_id}, {"$inc": tot})
 
 
 async def recompute_all() -> dict:

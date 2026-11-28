@@ -29,9 +29,27 @@ def domains_of(action: str) -> tuple:
 
 
 async def bump(company_id: str | None, action: str):
-    await db.cache_stamps.update_one(
-        {"_id": company_id or "-"}, {"$inc": {d: 1 for d in domains_of(action)}}, upsert=True
-    )
+    """R2: inside a transaction the stamp no longer joins it — every audited write of every concurrent save hit this
+    one doc, a write conflict that aborted whole saves once the retries ran out. It moves right after the commit."""
+    from services import after_commit, txn_ctx
+
+    if txn_ctx.SESSION.get() is not None and after_commit.PENDING.get() is not None:
+        await after_commit.at_commit(("stamps", company_id or "-"), lambda acts: _inc(company_id, acts), action)
+        return
+    await _inc(company_id, [action])
+
+
+async def _inc(company_id: str | None, actions: list):
+    from pymongo.errors import DuplicateKeyError
+
+    doms = {d: 1 for a in actions for d in domains_of(a)}
+    for attempt in range(3):  # bounded: two first-ever upserts of one company can race on the _id
+        try:
+            await db.cache_stamps.update_one({"_id": company_id or "-"}, {"$inc": doms}, upsert=True)
+            return
+        except DuplicateKeyError:
+            if attempt == 2:
+                raise
 
 
 async def read(company_id: str | None, deps: tuple) -> str:

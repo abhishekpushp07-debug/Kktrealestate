@@ -27,6 +27,28 @@ async def defer(key, fn, item=None):
     q[key] = (fn, items)
 
 
+async def at_commit(key, fn, item):
+    """R2: run fn(items) right AFTER the commit instead of inside the transaction (hot shared docs — report stamps,
+    tower/project unit counts — made concurrent saves abort on write conflicts). It runs before the response leaves
+    (capture's "core" step) or, outside a request, by the transaction runner itself; exactly once either way. An
+    aborted attempt's queue is dropped with it, so a retried transaction still applies it once."""
+    box = {"item": item, "done": False}
+
+    async def core(entries):
+        for f, boxes in entries:
+            todo = [b for b in boxes if not b["done"]]
+            if todo:
+                await f([b["item"] for b in todo])
+                for b in todo:
+                    b["done"] = True
+
+    async def run(boxes):
+        await core([(fn, boxes)])
+
+    run.core, run.core_arg = core, fn
+    await defer(key, run, box)
+
+
 _WIDTH = {"snapshot": 4}  # 3J: snapshot batches are read-only; 4 at a time keeps a burst of writes inside the 5 s bound
 
 
