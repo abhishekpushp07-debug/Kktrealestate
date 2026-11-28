@@ -252,3 +252,64 @@ Replica failures, honestly:
 Gate-run fixes made at the final tag (see `a2_final_fixes.md`): lint/format, the permission matrix and OpenAPI snapshots, audit exemption for the read-only `run_section`/`drill_section`, a CUS-2 list slice the business-day guard misread, and CUS-1 "Agreement value (Account + GST)" labels. Test isolation: the export-shutdown test spawns a server whose startup resets system role permissions, so it now holds `role_lock`. Without the lock, Account-only tests could see P5 for a moment; the product enforcement is unchanged. The KYC scan now ignores UUID digit tails, the P5 word scan ignores a flat literally named "P5", and the two multi-read tie tests plus the A2 money-writing freshness test now run `load_sensitive`.
 
 Environment note: the pod restarted supervisor services about every 2 h (01:48, 04:02, 06:02). This killed two gate runs and one lab arm, which was re-run. Only complete runs are reported.
+
+## A2-r1 (iteration 50 fixes) — tag `phase-a2-r1`
+Golden rules re-read before and after.
+
+1. **CUS-2 score drill (HIGH).**
+   - `DrillBody.by` now accepts `score` and `cube`.
+   - New `test_every_drill_by_the_screens_send_is_accepted` reads every `by:` value in `frontend/src/pages/powerful/*.jsx` and `components/powerful/*.jsx`, and fails if any is missing from the server pattern.
+   - The audited values are: all, band, bank, booking, bucket, customer, day, flow, kind, mode, rate, score, tower, type and cube. All are accepted.
+2. **Every cube drills (REQ-751).**
+   - Each row now carries `k_cube`, the list of cubes it sums into, and the drill matches by membership. The `_d` cards show counts as plain numbers (fig kind "n").
+   - **CUS-2:** Score A–E, plus On-time %, Average days late and Bounced cheques. The drill rows add up: Σ bills_due, Σ on_time, Σ late_days ÷ Σ late, Σ bounces.
+   - **CUS-3:**
+     - Call now: count and Σ overdue.
+     - This week: count and Σ due-in-7-days.
+     - Watch and Promises noted: counts.
+   - **CUS-4:**
+     - Complete %: Σ present ÷ Σ required over every booking.
+     - Missing KYC and Missing documents: counts.
+     - Average days pending: the average over the incomplete bookings.
+   - **CUS-5:**
+     - Cancellations and Flat transfers: counts.
+     - Refunds owed and Refunds paid: Σ per cancellation for admin; for Account-only, Σ of the Account refund records.
+     - Forfeited: admin only. Account-only gets 403.
+     - Waivers ₹: Σ and count of approved waivers. Without `reports.waiver_register.view` the drill gets 403.
+   - Tested for admin and Account-only. The Account-only drill rows are scanned for P5 and KYC.
+   - **Found and fixed:** the Powerful cache key did not include waiver_register. A viewer without that permission could get a CUS-5 copy cached for a viewer who has it, waiver rows included. The CUS-5 key now includes that rule. FIN keys are unchanged.
+3. **"Data" sheet on every Powerful Excel (A1 REQ-766 / A2 REQ-812).**
+   - One row per detail row (the report's `items`), every column.
+   - `_`/`k_` internal keys are dropped, dicts are spread into "key · sub" columns, and lists are joined.
+   - No merged cells, autofilter over the sheet, header frozen at A2, ₹ cells as numbers with the ₹ format.
+   - P5-stripped for Account-only, through the same `_strip_p5` as the screen.
+   - **FIN proof:**
+     - `tools/lab/xlsx_cmp.py` compared 40 workbooks: FIN-1…5 and CUS-1…5 × admin / Account-only × 2 filter sets, before and after. Result: **0 differences outside the new Data sheet** in cells, number formats, merges and freeze panes.
+     - FIN golden before re-recording: 396 responses, 0 differences. The only additions were 20 × `xlsx.body.Data`, plus the 2 `meta.sections` already known from P1.
+     - The FIN golden was then re-recorded at 6e42470. The old base is kept as `/root/kkt_golden/fin_base.pre_a2r1.json.gz`. Re-compare: 0 differences, 0 added fields.
+4. **Leak scans.**
+   - The CUS and FIN Excel scans already walk every sheet, so they now cover Data.
+   - New Account-only tests scan every Data sheet (column names and cells) and every new cube drill, for P5 words/keys and full PAN/Aadhaar.
+   - Tests: `tests/test_phase_a2_r1.py`, 6 tests.
+5. The booking-save write path and the bookings list were not touched; they are the next pocket.
+
+### A2-r1 gates (archive `/root/kkt_qa_archive/phase-a2/gates_r1`, `gates_r1b`)
+| Gate | Result |
+|---|---|
+| Harness golden vs phase-a2-final | 304 responses: 0 differences, 0 added fields (8 order-only lists) |
+| FIN golden | before re-recording: 0 differences; the only additions were the 20 Data sheets. Re-recorded at 6e42470, then 0 / 0 |
+| Excel compare (`xlsx_cmp`, 40 workbooks) | 0 differences outside "Data" |
+| Tie-out | 0 failed |
+| Oldmodel | 8/8 |
+| Q-96 | IDENTICAL |
+| CI build | CLEAN; served == fresh |
+| Standalone full suite, run 1 | 3 failed: the Phase 3F baseline; the OpenAPI snapshot (stale after the DrillBody change, now re-written and committed); `test_cus45_account_only_req811_and_no_p5` |
+| Standalone full suite, run 2 (after the snapshot fix) | **1 failed, 1384 passed** (the Phase 3F baseline only) |
+
+About the `test_cus45_account_only_req811_and_no_p5` failure in run 1:
+- Account-only CUS-5 cancellation rows came back with money keys.
+- It did not happen in two targeted parallel runs (this file plus the other Accounts-role tests, 19/19 each time), nor in the full run 2.
+- The pattern matches the role race fixed at phase-a2-final: something gives the Accounts role back its P5 permission while an Account-only block is running.
+- I have not found what restored it this time. The only other role writers I found (reseed tests and startup copies) are `load_sensitive` or work on DB copies.
+- Server-side P5 enforcement is unchanged.
+- This is an open flake for the retest to watch.
