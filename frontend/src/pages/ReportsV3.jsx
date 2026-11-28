@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Bookmark as BookmarkIcon } from "lucide-react";
 import "@/styles/universal.css";
 import { Bookmark } from "@/components/rc/Bookmark";
+import { photoFor } from "@/components/rc/photos";
 import { useFetch } from "@/hooks/useList";
 import { fmtDate, inrShort } from "@/lib/format";
 import { Skeleton } from "@/components/v2";
@@ -29,6 +30,7 @@ function Tile({ t, head, tone, label }) {
     <Bookmark
       to={to}
       tone={tone}
+      photo={photoFor(t.key, label)}
       label={label}
       caption={t.purpose}
       head={t.title}
@@ -165,6 +167,7 @@ export default function ReportsHubV3() {
                   key={k}
                   to={`/reports/universal?${k.includes("-") ? "report" : "preset"}=${k}`}
                   tone="book"
+                  photo={photoFor(`uni:${k}`, "Universal")}
                   label="Universal"
                   caption={purpose}
                   head={title}
@@ -189,6 +192,7 @@ export default function ReportsHubV3() {
           <Bookmark
             to="/reports/powerful"
             tone="fin"
+            photo={photoFor("powerful-entry", "Financials")}
             label="Powerful"
             caption="Financials — Money Position, Collections, Dues, GST, Forecast"
             head="Powerful reports"
@@ -198,6 +202,7 @@ export default function ReportsHubV3() {
             <Bookmark
               to={`/reports/v3/${one.key}`}
               tone="cus"
+              photo={photoFor(one.key, "Customers")}
               label="One click"
               caption={one.caption}
               head="Customer status"

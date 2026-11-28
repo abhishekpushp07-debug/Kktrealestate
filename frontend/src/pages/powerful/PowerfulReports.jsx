@@ -12,6 +12,7 @@ import { Drill } from "@/components/powerful/Drill";
 import { Exports } from "@/components/powerful/Exports";
 import { SECTION, SEC_NAME, makeJewels, secOf, secVars } from "@/components/powerful/theme";
 import { Bookmark } from "@/components/rc/Bookmark";
+import { photoFor } from "@/components/rc/photos";
 import { inr } from "@/lib/pwcharts";
 import { FIN1_TABS, Fin1 } from "./Fin1";
 import { FIN2_TABS, Fin2 } from "./Fin2";
@@ -131,6 +132,7 @@ function Hub({ meta }) {
               key={r.code}
               to={r.ready ? `/reports/powerful/${r.code}` : null}
               tone={sec.key}
+              photo={photoFor(r.code, SEC_NAME[sec.key])}
               label={SEC_NAME[sec.key]}
               caption={r.question}
               head={r.name}

@@ -121,11 +121,11 @@
   isolation: isolate;
 }
 .rc-photo image {
-  filter: grayscale(1) contrast(1.08) brightness(0.92);
+  filter: saturate(0.85) brightness(0.9);
 }
 .rc-tint {
   fill: var(--g2);
-  mix-blend-mode: color;
+  opacity: 0.35;
 }
 .rc-hphoto {
   position: absolute;

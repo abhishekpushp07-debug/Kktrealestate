@@ -41,7 +41,6 @@ export function shape(w, h, t, tw, r = 16, j = 16) {
 }
 
 const hash = (s) => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7);
-const PHOTO = "/brand/elite_card.webp"; // RC-r1 REQ-825: one shared 720 px derivative of the sign-in photo
 // the owner's gate close-up, by its public URL (not copied into the app), for the Universal hero only, lazily
 const HERO_PHOTO =
   "https://customer-assets-0z36b82j.emergentagent.net/job_flat-ledger-11--18pq6xp9/artifacts/2b8c14906ac23f57_IMG-20260822-WA0229%286%29.jpg";
@@ -57,7 +56,7 @@ function onSeen(el, fn) {
         seen.get(e.target)?.();
         io.unobserve(e.target);
       }),
-    { rootMargin: "300px" },
+    { rootMargin: "0px 0px 80px 0px" },
   );
   seen.set(el, fn);
   io.observe(el);
@@ -100,12 +99,12 @@ function HeroPhoto({ panel }) {
   );
 }
 
-function Art({ w, h, hero, seed, show }) {
+function Art({ w, h, hero, seed, show, photo }) {
   const id = useId().replace(/:/g, "");
   const { t, tw, panel } = layout(w, h, hero);
   const [px, py, pw, ph] = panel;
-  // a different crop per card: the photo is drawn larger than the panel and shifted by the card's seed
-  const k = 1.7,
+  // RC-r2: each card's related photo, a gentle crop shifted by the card's seed ("wide" shows it whole)
+  const k = photo?.wide ? 1 : 1.18,
     n = hash(seed);
   const fx = (n % 101) / 100,
     fy = ((n >> 3) % 101) / 100;
@@ -133,9 +132,9 @@ function Art({ w, h, hero, seed, show }) {
         />
       )}
       <g clipPath={`url(#c${id})`} className="rc-photo">
-        {show && !hero && (
+        {show && photo && !hero && (
           <image
-            href={PHOTO}
+            href={photo.src}
             x={px - (k - 1) * pw * fx}
             y={py - (k - 1) * ph * fy}
             width={pw * k}
@@ -154,6 +153,7 @@ function Art({ w, h, hero, seed, show }) {
 /** REQ-815: the royal bookmark card. Only the look: `to` is the route the old button opened. */
 export function Bookmark({
   to,
+  photo,
   tone,
   hero = false,
   label,
@@ -173,7 +173,7 @@ export function Bookmark({
   const body = (
     <>
       <span className="rc-glow" aria-hidden="true" />
-      <Art w={w} h={h} hero={hero} seed={seed || testid} show={show} />
+      <Art w={w} h={h} hero={hero} seed={seed || testid} show={show} photo={photo} />
       {hero && show && <HeroPhoto panel={layout(w, h, true).panel} />}
       <span className="rc-label">— {label}</span>
       <span className="rc-text">
