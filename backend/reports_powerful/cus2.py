@@ -12,6 +12,7 @@ from services import clock
 from services import definitions as D
 
 NO_PROMISE = "Promise dates are not recorded yet"
+TOP = 10  # top & bottom 10
 SCORES = ["A", "B", "C", "D", "E", "Nothing due yet"]
 CLASSIC = {"A": "Prompt", "B": "Mostly on time", "C": "Mostly on time", "D": "Often late", "E": "Often late"}
 DEFS = [
@@ -153,8 +154,8 @@ async def build(user: dict, f: dict) -> dict:
         tr.append({"m": e.isoformat()[:7], "day": e.isoformat(), "bills": len(ls),
                    "on_time_pct": _pct(sum(1 for x in ls if x <= 0), len(ls))})  # fmt: skip
     graded = [c for c in custs if c["on_time_pct"] is not None]
-    best = sorted(graded, key=lambda c: (-c["on_time_pct"], c["avg_days_late"], c["customer"] or ""))[:10]
-    worst = sorted(graded, key=lambda c: (c["on_time_pct"], -c["avg_days_late"], c["customer"] or ""))[:10]
+    best = sorted(graded, key=lambda c: (-c["on_time_pct"], c["avg_days_late"], c["customer"] or ""))[:TOP]
+    worst = sorted(graded, key=lambda c: (c["on_time_pct"], -c["avg_days_late"], c["customer"] or ""))[:TOP]
     ties = [
         {"check": "Σ score bands = customers", "a": sum(b["n"] for b in bands), "b": len(custs)},
         {"check": "on time + late = bills due", "a": on + late_n, "b": n},

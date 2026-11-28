@@ -1089,3 +1089,12 @@ See `/app/memory/prd_phase11c.md`. Tested: `/app/test_reports/iteration_13.json`
     - The stale-money test now covers FIN-1…5 and isolates its Masters check on (epoch, catalogues_version).
     - Q-128 is still not met: the lab is too noisy at about 30 samples per screen. Details are in `memory/qa/phaseA1/a1e_report.md`.
   - A1-f (2026-11-28, `5f09845`, tag `phase-a1-f`): every FIN PDF prints "Page x of y" and the filters in plain words (on the cover and in each header; "Filters: none (all data)"). The Excel Summary has the same line. P5 is hidden from Account-only viewers. The export pool shuts down in the lifespan (health returns within 3 s after a reload, 3 times out of 3). The review-gallery lint is fixed. The pooled Q-128 lab is deferred to the end of A2, together with Q-135. The golden-rule checklist was applied (see `memory/qa/phaseA1/a1e_report.md` §A1-f).
+- A2 Customers (2026-11-28, tag `phase-a2` 6a8a727; report `memory/qa/phaseA2/a2_report.md`):
+  - P0: FIN-5 85/85 = a cold per-process memo after a reload. No change.
+  - P1: multi-section Powerful shell. `/api/powerful/{section}/{code}` aliases; per-report permissions; Sapphire Customers section. Q-140 FIN golden: 0 differences.
+  - P2: CUS-1 Customer 360 Statement Book. Cards, directory, timeline; Statement Book PDF with contents and a background job over 150 customers; ties to Customer 360 / classic statement / statement PDF: 79×8 checks, 0 differences.
+  - P3: CUS-2 Payment Behaviour Scorecard (classic `bill_settle_days` for full access; Account lines only without P5). CUS-3 Collection Call List (FIN-3-based; Call-now = FIN-3 Overdue).
+  - P4: CUS-4 KYC & Documents Readiness. CUS-5 Cancellations, Transfers, Refunds & Waivers (classic cancelled rows; REQ-811 share split).
+  - P5: Royal PDF/Excel for CUS-2…5; freshness, P5/KYC leak and tie-out tests; pooled quiet-window lab. Q-128/Q-135 not cleanly met: bookings at 10 users p95 +41 % (+56 % with no Powerful traffic, same bookings code). See the report.
+  - Seed: `tools/lab/seed_a2_tester.py` (tscheck-a2, `--purge`).
+  - Golden-rule checklist applied per pocket.

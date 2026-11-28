@@ -37,11 +37,15 @@ def main():
         c360 = {
             "billed": sum(s["total_udhar_paise"] for s in ss),
             "received+waived": sum(s["total_jama_paise"] for s in ss),
-            "due": sum(max(s[k], 0) for s in ss for k in ("cash_due_paise", "account_due_paise", "other_charges_due_paise")),
+            "due": sum(
+                max(s[k], 0) for s in ss for k in ("cash_due_paise", "account_due_paise", "other_charges_due_paise")
+            ),
         }
         st = requests.get(f"{B}/reports/v3/customer-statement", params={"customer": cid}, headers=h, timeout=60).json()
         tt = st["totals"]
-        pdf = requests.get(f"{B}/reports/v3/customer-statement/export.pdf", params={"customer": cid}, headers=h, timeout=120)
+        pdf = requests.get(
+            f"{B}/reports/v3/customer-statement/export.pdf", params={"customer": cid}, headers=h, timeout=120
+        )
         text = "".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(pdf.content)).pages)
         mine_cus = {"billed": c["billed"], "received+waived": c["received"] + c["waived"], "due": c["due"]}
         checks = [(f"{k} vs Customer 360", mine_cus[k], c360[k]) for k in c360] + [

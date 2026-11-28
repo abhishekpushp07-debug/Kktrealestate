@@ -54,6 +54,7 @@ EXCEPTIONS = {
     "add-floor-plan-range",
     "pw-add-hero",
     "pw-exports",  # A1-d: read-only PDF / Excel downloads
+    "pw-export-progress",  # A2: the read-only "Preparing N statements…" note
     "tower-structure-editor",
     "tower-dialog",
     "project-dialog",

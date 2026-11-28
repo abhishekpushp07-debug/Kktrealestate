@@ -174,3 +174,60 @@ Golden rules (`memory/product/golden_rules.md`) re-read before and after every p
 - `frontend/src/components/powerful/Shell.jsx`
 - `frontend/src/components/powerful/theme.js`
 - `frontend/src/styles/powerful.css`
+
+## P5 · Pooled quiet-window lab (Q-128 + Q-135), tag phase-a2 (6a8a727)
+- **Arms.**
+  - before = live baseline 45a4bc4, with no Powerful traffic (`--fin 0`).
+  - after = phase-a2, with FIN-1…5 + CUS-1…5 as 20 % of report traffic (`--fin 20 --cus`).
+- **Protocol.**
+  - Volume DB copy (kkt_volume); 1 worker.
+  - Each run = a 300 s step at 10 users, then one at 25 users; before/after runs alternate. 5 pairs (the script's cap).
+  - Nothing else CPU-heavy ran during the lab. A leftover replica-set mongod and an old worktree were removed before it started.
+  - The supervisor restarted all services once, at about 01:48. That killed run after-4 part-way, so it was discarded and re-run.
+- **Raw data.** `memory/qa/phaseA2/lab/ab_{before,after}_{1..5}.json`; pooled table `lab/pooled.md`, from `tools/lab/ab_pool.py … all`.
+- **CPU and errors** (per step, pooled):
+
+| Users | Arm | Avg CPU | Errors / requests |
+|---|---|---|---|
+| 10 | before | 60 % | 3 / 12996 (0.02 %) |
+| 10 | after | 60 % | 0 / 13006 (0.00 %) |
+| 25 | before | 98 % | 563 / 20518 (2.74 %) |
+| 25 | after | 102 % | 567 / 21732 (2.61 %) |
+
+  - The errors at 25 users are 503 load-shedding, and they appear in both arms.
+- **n ≥ 150 per screen per arm: met for every screen except four.**
+  - book pdf: 58 / 51 at 10 users, 105 / 99 at 25.
+  - booking pdf: 136 / 93 at 10 users.
+  - write stage: 16–35.
+  - universal: 211 / 156 at 10 users, fine.
+  - These screens are rare in the mix. Reaching 150 would take about 15 pairs, and the script stopped at its 5-pair cap.
+- **New screens (after arm only).**
+
+| Users | Screen | n | p50 | p95 | p99 (ms) |
+|---|---|---|---|---|---|
+| 10 | powerful cus | 121 | 636 | 2040 | 2690 |
+| 10 | powerful fin | 137 | 575 | 1910 | 2517 |
+| 25 | powerful cus | 199 | 2346 | 5664 | 7483 |
+| 25 | powerful fin | 211 | 2080 | 5996 | 8942 |
+
+- **Existing screens worse than +10 % at p95 (pooled), reported as-is:**
+
+| Users | Screen | before p95 | after p95 | Change | n before / after |
+|---|---|---|---|---|---|
+| 10 | bookings | 444 | 624 | **+41 %** | 532 / 498 |
+| 10 | book pdf | 3804 | 4390 | +15 % | 58 / 51 (under 150) |
+| 10 | v3 report | 559 | 638 | +14 % | 529 / 405 |
+| 10 | universal | 1316 | 1460 | +11 % | 211 / 156 |
+| 25 | booking | 1684 | 1894 | +12 % | 863 / 891 |
+
+  - reports hub at 10 users is exactly +10 %.
+  - Every other existing screen is within +10 % or faster. Examples: dues −20 %, home −11 % / −20 %, customer −16 % / −8 %.
+- **Cause analysis: a control arm (2 extra runs) separates new code from the new screens' load.**
+  - Control = phase-a2 code with NO Powerful traffic; table in `lab/pooled_control.md`.
+  - **Bookings at 10 users is +56 % in the control too**, with no Powerful traffic at all. It is −4 % (after) and −12 % (control) at 25 users.
+  - The bookings list route (`GET /api/bookings … view=compact`, `routers/bookings.py`) is byte-identical between 45a4bc4 and phase-a2.
+  - Per-pair p95 at 10 users: before [414, 386, 425, 952, 444], after [516, 941, 491, 553, 761]. The two arms' spreads overlap, but after is higher in 4 of 5 pairs.
+  - **This is not explained by code, and not proven to be noise.** It needs a profile of the 10-user bookings tail before anything is published.
+  - In the control, v3 report at 10 users is +28 % and home +14 %. At 25 users both are faster than before: v3 −6 %, home −22 %.
+  - At 10 users, after's p95 is higher than before's in several of 5 pairs for v3, universal, reports hub and book pdf. With only 5 pairs (2 for the control), this is not enough evidence to call it noise.
+- **Verdict.** Q-128/Q-135 are **NOT cleanly met**. Bookings at 10 users is the one large, consistent over-budget screen, so a release decision should wait for its profile.

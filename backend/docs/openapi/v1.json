@@ -5674,7 +5674,7 @@
    "DrillBody": {
     "properties": {
      "by": {
-      "pattern": "^(tower|project|all|day|bank|mode|kind|band|booking|flow|month|rate|bucket)$",
+      "pattern": "^(tower|project|all|day|bank|mode|kind|band|booking|flow|month|rate|bucket|customer|type)$",
       "title": "By",
       "type": "string"
      },
@@ -14991,7 +14991,7 @@
       "type": "string"
      },
      "report": {
-      "pattern": "^FIN-[1-5]$",
+      "pattern": "^(FIN|CUS)-[1-5]$",
       "title": "Report",
       "type": "string"
      },
@@ -47398,6 +47398,96 @@
     ]
    }
   },
+  "/api/powerful/books/{book_id}": {
+   "get": {
+    "operationId": "book_status_api_powerful_books__book_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "book_id",
+      "required": true,
+      "schema": {
+       "title": "Book Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Book Status",
+    "tags": [
+     "powerful-reports"
+    ]
+   }
+  },
+  "/api/powerful/books/{book_id}/file": {
+   "get": {
+    "operationId": "book_file_api_powerful_books__book_id__file_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "book_id",
+      "required": true,
+      "schema": {
+       "title": "Book Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Book File",
+    "tags": [
+     "powerful-reports"
+    ]
+   }
+  },
   "/api/powerful/fin/{code}": {
    "post": {
     "operationId": "run_api_powerful_fin__code__post",
@@ -47455,7 +47545,6 @@
   },
   "/api/powerful/fin/{code}/drill": {
    "post": {
-    "description": "The booking rows behind a card, tower or project figure (same rows the totals were summed from).",
     "operationId": "drill_api_powerful_fin__code__drill_post",
     "parameters": [
      {
@@ -47511,7 +47600,6 @@
   },
   "/api/powerful/fin/{code}/export/{fmt}": {
    "post": {
-    "description": "Royal PDF / Excel of exactly the JSON the screen shows (P5 keys already stripped for Account-only).",
     "operationId": "export_file_api_powerful_fin__code__export__fmt__post",
     "parameters": [
      {
@@ -47726,6 +47814,220 @@
      }
     ],
     "summary": "Delete View",
+    "tags": [
+     "powerful-reports"
+    ]
+   }
+  },
+  "/api/powerful/{section}/{code}": {
+   "post": {
+    "description": "A2: one route per section (`/powerful/cus/CUS-1`); `/powerful/fin/FIN-n` stays exactly as it was.",
+    "operationId": "run_section_api_powerful__section___code__post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "section",
+      "required": true,
+      "schema": {
+       "title": "Section",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "code",
+      "required": true,
+      "schema": {
+       "title": "Code",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RunBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Run Section",
+    "tags": [
+     "powerful-reports"
+    ]
+   }
+  },
+  "/api/powerful/{section}/{code}/drill": {
+   "post": {
+    "description": "The booking rows behind a card, tower or project figure (same rows the totals were summed from).",
+    "operationId": "drill_section_api_powerful__section___code__drill_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "section",
+      "required": true,
+      "schema": {
+       "title": "Section",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "code",
+      "required": true,
+      "schema": {
+       "title": "Code",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DrillBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Drill Section",
+    "tags": [
+     "powerful-reports"
+    ]
+   }
+  },
+  "/api/powerful/{section}/{code}/export/{fmt}": {
+   "post": {
+    "description": "Royal PDF / Excel of exactly the JSON the screen shows (P5 keys already stripped for Account-only).",
+    "operationId": "export_section_api_powerful__section___code__export__fmt__post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "section",
+      "required": true,
+      "schema": {
+       "title": "Section",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "code",
+      "required": true,
+      "schema": {
+       "title": "Code",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "fmt",
+      "required": true,
+      "schema": {
+       "title": "Fmt",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "background",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "Background",
+       "type": "boolean"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RunBody"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Export Section",
     "tags": [
      "powerful-reports"
     ]

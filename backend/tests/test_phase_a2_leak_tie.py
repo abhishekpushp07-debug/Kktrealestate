@@ -73,15 +73,23 @@ def test_tie_out_matrix_project_tower_share_type(admin_headers):
     with account_only_login() as ao:
         for who, h in (("admin", admin_headers), ("accounts.ao", ao)):
             for f in cells:
-                c1, c3 = (_post(h, c, {"filters": f}).json() for c in ("CUS-1", "CUS-3"))
-                f1 = requests.post(f"{API}/powerful/fin/FIN-1", json={"filters": f}, headers=h, timeout=120).json()
-                f3 = requests.post(f"{API}/powerful/fin/FIN-3", json={"filters": f}, headers=h, timeout=120).json()
-                pairs = [("CUS-1 due", c1["totals"]["due"], f1["totals"]["due"]),
+                for _ in range(6):  # the suite writes in parallel: a pair only counts if it differs on a still DB
+                    pairs = _pairs(h, f)
+                    if all(x[1] == x[2] for x in pairs):
+                        break
+                bad += [(who, f, *x) for x in pairs if x[1] != x[2]]
+    assert not bad, bad[:10]
+
+
+def _pairs(h, f) -> list:
+    c1, c3 = (_post(h, c, {"filters": f}).json() for c in ("CUS-1", "CUS-3"))
+    f1 = requests.post(f"{API}/powerful/fin/FIN-1", json={"filters": f}, headers=h, timeout=120).json()
+    f3 = requests.post(f"{API}/powerful/fin/FIN-3", json={"filters": f}, headers=h, timeout=120).json()
+    pairs = [("CUS-1 due", c1["totals"]["due"], f1["totals"]["due"]),
                          ("CUS-1 advance", c1["totals"]["advance"], f1["totals"]["advance"]),
                          ("CUS-1 net", c1["totals"]["net"], f1["totals"]["net"]),
                          ("CUS-3 call-now", c3["totals"]["call_now_amount"], f3["totals"]["overdue"]),
                          ("CUS-3 due", c3["totals"]["due"], f3["totals"]["due"])]  # fmt: skip
-                for code in ("CUS-2", "CUS-4", "CUS-5"):
-                    pairs.append((f"{code} ties", _post(h, code, {"filters": f}).json()["ties_ok"], True))
-                bad += [(who, f, *x) for x in pairs if x[1] != x[2]]
-    assert not bad, bad[:10]
+    for code in ("CUS-2", "CUS-4", "CUS-5"):
+        pairs.append((f"{code} ties", _post(h, code, {"filters": f}).json()["ties_ok"], True))
+    return pairs

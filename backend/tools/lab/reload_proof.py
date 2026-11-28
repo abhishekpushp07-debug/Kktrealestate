@@ -1,10 +1,9 @@
+import io
 import os
 import pathlib
 import subprocess
 import sys
 import time
-
-import io
 
 import pypdf
 import requests
@@ -48,8 +47,10 @@ for i in range(3):
     time.sleep(1.5)  # let the reloader notice the change before polling
     up = wait_up(t0)
     w_after = workers()
-    log.append(f"run {i + 1}: export 200 ({len(r.content)} bytes), export workers before reload {len(w_before)}, "
-               f"/api/health 200 after {up:.1f} s, stale workers left {len([w for w in w_after if w in w_before])}")
+    log.append(
+        f"run {i + 1}: export 200 ({len(r.content)} bytes), export workers before reload {len(w_before)}, "
+        f"/api/health 200 after {up:.1f} s, stale workers left {len([w for w in w_after if w in w_before])}"
+    )
     print(log[-1], flush=True)
     assert up is not None and up < 10
     time.sleep(3)
@@ -74,8 +75,10 @@ for who in ("admin@kkt.in", "accounts.ao@kkt.in"):
             ao = who.startswith("accounts.ao")
             bad = (not pages_ok) or (not every) or (ao and leak)
             ok &= not bad
-            log.append(f"{who} {code} filters={f or '{}'}: {n} pages, Page x of y on every page={pages_ok}, "
-                       f"filter line on every page={every}, cover lines={filt[:2]}, P5 words={leak if ao else 'n/a (full access)'}")
+            log.append(
+                f"{who} {code} filters={f or '{}'}: {n} pages, Page x of y on every page={pages_ok}, "
+                f"filter line on every page={every}, cover lines={filt[:2]}, P5 words={leak if ao else 'n/a (full access)'}"
+            )
             print(log[-1], flush=True)
 (out / "reload_and_pdf_proof.txt").write_text("\n".join(log) + f"\nALL OK={ok}\n")
 print("ALL OK", ok)

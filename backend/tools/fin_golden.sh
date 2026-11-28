@@ -16,7 +16,7 @@ serve() {
   for i in $(seq 1 300); do curl -s -m 2 localhost:$3/api/health | grep -q '"done":true' && return 0; sleep 1; done
   echo "backend on $3 did not start"; return 1
 }
-stop() { P=$(cat /tmp/fingold_$1.pid); kill $P 2>/dev/null; for i in $(seq 1 30); do kill -0 $P 2>/dev/null || return 0; sleep 1; done; kill -9 $P; }
+stop() { P=$(cat /tmp/fingold_$1.pid); kill $P 2>/dev/null; pkill -f "port $1" 2>/dev/null; for i in $(seq 1 30); do kill -0 $P 2>/dev/null || return 0; sleep 1; done; kill -9 $P; }
 drop() { /root/.venv/bin/python -c "from pymongo import MongoClient;import os;MongoClient(os.environ['MONGO_URL']).drop_database('$1')"; }
 dumpat() { copy $2 && serve $1 $2 $3 && /root/.venv/bin/python tools/fin_golden.py --base http://127.0.0.1:$3 --out $4; stop $3; drop $2; }
 case $MODE in

@@ -35,7 +35,10 @@ def matrix(meta: dict) -> list[dict]:
 
 
 def dump(base: str, out: str):
-    h = {"X-Rate-Limit-Bypass": os.environ.get("LOGIN_RATE_LIMIT_BYPASS_TOKEN", "kkt-test-bypass-local"), "x-as-of": AS_OF}
+    h = {
+        "X-Rate-Limit-Bypass": os.environ.get("LOGIN_RATE_LIMIT_BYPASS_TOKEN", "kkt-test-bypass-local"),
+        "x-as-of": AS_OF,
+    }
     res = {}
     for who in USERS:
         c = httpx.Client(base_url=base, timeout=300, headers=h)
@@ -49,7 +52,11 @@ def dump(base: str, out: str):
         for code in CODES:
             for i, f in enumerate(fs):
                 r = c.post(f"/api/powerful/fin/{code}", json={"filters": f})
-                res[f"{who}/{code}/{i}"] = {"status": r.status_code, "body": norm(r.json()), "rows": r.headers.get("X-Fin-Rows") is not None}
+                res[f"{who}/{code}/{i}"] = {
+                    "status": r.status_code,
+                    "body": norm(r.json()),
+                    "rows": r.headers.get("X-Fin-Rows") is not None,
+                }
                 if i > 1:
                     continue
                 for by in BYS:

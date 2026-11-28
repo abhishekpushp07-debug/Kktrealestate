@@ -107,7 +107,7 @@ function Card({ c, ao, onDrill }) {
                 <b>{inr(b.deal_value)}</b>
               </>
             )}
-            <span>Agreement value</span>
+            <span>Agreement value (Account + GST)</span>
             <b>{inr(b.agreement_value)}</b>
             {!ao && (
               <>

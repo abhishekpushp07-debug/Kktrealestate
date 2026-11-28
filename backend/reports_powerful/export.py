@@ -416,7 +416,7 @@ def _book(out, lines, filters, total, pages):
         story.append(Paragraph(_sym(f"KYC {c['kyc']} · Sales {c['sales']} · Phone {c.get('phone') or '—'}"), body))
         cols = [("flat", "Flat", T), ("booking", "Booking", T), ("agreement", "Agreement", T)]
         cols += [] if ao else [("deal_value", "Total deal", M), ("p5_mode", "P5 mode", M)]
-        cols += [("agreement_value", "Agreement value", M), ("billed", "Billed", M), ("received", "Received", M),
+        cols += [("agreement_value", "Agreement value (Account + GST)", M), ("billed", "Billed", M), ("received", "Received", M),
                  ("due", "Balance due", M), ("advance", "Advance", M)]  # fmt: skip
         money = {i for i, x in enumerate(cols) if x[2] == M}
         story.append(Paragraph("Bookings", h2))
