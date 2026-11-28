@@ -147,9 +147,13 @@ class Lab:
 
     async def act(s):
         x, b, cu = s.x, R.choice(s.x["bks"]), R.choice(s.x["cus"])
-        kind = R.choices(["browse", "report", "write"], weights=[45 - WRITES, 55, WRITES] if FOCUS else [75 - WRITES, 25, WRITES])[0]
+        kind = R.choices(
+            ["browse", "report", "write"], weights=[45 - WRITES, 55, WRITES] if FOCUS else [75 - WRITES, 25, WRITES]
+        )[0]
         if kind == "browse":
-            w = R.choice(["bookings", "booking"] if FOCUS else ["home", "bookings", "booking", "customers", "customer", "dues"])
+            w = R.choice(
+                ["bookings", "booking"] if FOCUS else ["home", "bookings", "booking", "customers", "customer", "dues"]
+            )
             if S2 and w in S2_SCREENS:  # 5S S2: the one-call screens, as the new frontend opens them
                 own = [("project-loans/reminders", "GET", "/api/project-loans/reminders/home"),
                        ("reports/presets", "GET", "/api/reports/presets")] if w == "home" and HOME_EXTRAS == "off" else []  # fmt: skip
@@ -173,8 +177,10 @@ class Lab:
                          ("demands/kpis", "GET", "/api/demands/kpis")],
             }[w])  # fmt: skip
         elif kind == "report":
-            w = R.choices(["hub", "v3", "universal", "book", "pdf", "fin"],
-                          weights=[30, 30, 25, 15, 0, 0] if FOCUS else [24, 32, 12, 4, 8, FIN])[0]  # R4: --focus
+            w = R.choices(
+                ["hub", "v3", "universal", "book", "pdf", "fin"],
+                weights=[30, 30, 25, 15, 0, 0] if FOCUS else [24, 32, 12, 4, 8, FIN],
+            )[0]  # R4: --focus
             if w == "fin":  # A1-d (Q-128) + A2 (Q-135): Powerful FIN and CUS as the screen opens them, + odd PDF/Excel
                 code = R.choice(["FIN-1", "FIN-2", "FIN-3", "FIN-4", "FIN-5", *(CUS and
                                  ["CUS-1", "CUS-2", "CUS-3", "CUS-4", "CUS-5"] or [])])  # fmt: skip
@@ -439,7 +445,9 @@ if __name__ == "__main__":
     ap.add_argument("--writes", type=int, default=15)
     ap.add_argument("--fin", type=int, default=20)
     ap.add_argument("--cus", action="store_true")
-    ap.add_argument("--focus", action="store_true")  # R4: only the flagged screens (bookings, booking, hub, v3, universal, book pdf)
+    ap.add_argument(
+        "--focus", action="store_true"
+    )  # R4: only the flagged screens (bookings, booking, hub, v3, universal, book pdf)
     ap.add_argument("--copies", type=int, default=1)  # several backends on one DB, requests spread across them
     ap.add_argument("--redis", default=None)  # e.g. redis://127.0.0.1:6390/0 (local lab Redis only)
     ap.add_argument("--s2", action="store_true")

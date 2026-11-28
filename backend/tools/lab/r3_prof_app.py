@@ -93,5 +93,3 @@ async def _prof(request, call_next):
             REQ.append([p + ("?compact" if "view=compact" in str(request.url.query) else ""),
                         round((time.perf_counter() - t) * 1000, 1), st[0], round(st[1], 1),
                         round((time.thread_time() - c) * 1000, 1), round(time.time(), 2)])  # fmt: skip
-
-
