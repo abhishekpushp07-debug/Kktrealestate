@@ -110,9 +110,9 @@ function Hub({ meta }) {
   const figOf = (c) => {
     const x = hl.data?.[c];
     if (!x) return null;
-    return x.unit === "paise"
+    return x.kind === "money"
       ? inr(x.value)
-      : x.unit === "pct"
+      : x.kind === "percent"
         ? `${x.value} %`
         : x.value.toLocaleString("en-IN");
   };

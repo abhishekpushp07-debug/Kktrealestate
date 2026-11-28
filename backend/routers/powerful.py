@@ -152,13 +152,13 @@ async def meta(user: dict = Depends(VIEW)):
     return out
 
 
-HEADLINES = [  # RC REQ-818: (report, card label, totals key, unit), each the report's own no-filter figure
-    ("FIN-1", "Balance due", "due", "paise"),
-    ("FIN-2", "Received this month", "collected", "paise"),
-    ("FIN-3", "Overdue", "overdue", "paise"),
-    ("CUS-2", "On-time %", "on_time_pct", "pct"),
+HEADLINES = [  # RC REQ-818: (report, card label, totals key, kind), each the report's own no-filter figure; money in paise
+    ("FIN-1", "Balance due", "due", "money"),
+    ("FIN-2", "Received this month", "collected", "money"),
+    ("FIN-3", "Overdue", "overdue", "money"),
+    ("CUS-2", "On-time %", "on_time_pct", "percent"),
     ("CUS-3", "Customers to call now", "call_now", "count"),
-    ("CUS-4", "KYC complete %", "complete_pct", "pct"),
+    ("CUS-4", "KYC complete %", "complete_pct", "percent"),
 ]
 
 
@@ -169,10 +169,10 @@ async def headlines(user: dict = Depends(VIEW)):
     mine = [h for h in HEADLINES if _may(user, h[0])]
     outs = await asyncio.gather(*(_run(h[0], user, Filters()) for h in mine), return_exceptions=True)
     cards = {}
-    for (code, label, key, unit), out in zip(mine, outs, strict=True):
+    for (code, label, key, kind), out in zip(mine, outs, strict=True):
         v = None if isinstance(out, BaseException) else out["totals"].get(key)
         if isinstance(v, int | float) and not isinstance(v, bool):
-            cards[code] = {"label": label, "value": v, "unit": unit}
+            cards[code] = {"label": label, "value": v, "kind": kind}
     return {"as_of": fin1.clock.today().isoformat(), "cards": cards}
 
 

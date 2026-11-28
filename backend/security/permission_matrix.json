@@ -776,6 +776,11 @@
   "reports.outstanding.view",
   "reports.project_statement.view"
  ],
+ "GET /api/powerful/headlines": [
+  "reports.cancellations_refunds.view",
+  "reports.outstanding.view",
+  "reports.project_statement.view"
+ ],
  "GET /api/powerful/meta": [
   "reports.cancellations_refunds.view",
   "reports.outstanding.view",
