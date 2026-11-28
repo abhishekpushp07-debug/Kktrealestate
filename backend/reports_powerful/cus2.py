@@ -178,8 +178,18 @@ async def build(user: dict, f: dict) -> dict:
         "ties_ok": all(t["ok"] for t in ties),
         "insights": insights(totals, custs, best, worst, p5),
         "definitions": [{"term": a, "text": b} for a, b in DEFS if not p5 or a != "Account-only view"],
-        "items": [{**c, "booking_id": c["booking_ids"][0], "_sort": -(c["on_time_pct"] or 0)} for c in custs],
+        "items": [_item(c) for c in custs],
     }
+
+
+def _item(c: dict) -> dict:
+    """The drill row (REQ-751): k_cube = the cubes this customer counts in; _d = how the drill shows it."""
+    cube = [k for k, ok in (("ontime", c["bills_due"]), ("late", c["late"]), ("bounced", c["bounces"])) if ok]
+    figs = [["Bills due", c["bills_due"], "", "n"], ["On time", c["on_time"], "pos", "n"],
+            ["Paid late", c["late"], "neg", "n"], ["Bounces", c["bounces"], "", "n"]]  # fmt: skip
+    return {**c, "booking_id": c["booking_ids"][0], "_sort": -(c["on_time_pct"] or 0), "k_cube": cube,
+            "_d": {"title": c["customer"] or "—", "sub": f"Score {c['score']} · {c['flats']}",
+                   "link": f"/customers/{c['customer_id']}", "figs": figs}}  # fmt: skip
 
 
 def insights(t: dict, custs: list, best: list, worst: list, p5: bool) -> list[str]:

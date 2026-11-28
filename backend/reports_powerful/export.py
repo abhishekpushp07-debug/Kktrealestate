@@ -263,6 +263,40 @@ def _sheet(ws, head, rows, kinds):
         ws.column_dimensions[ws.cell(1, i + 1).column_letter].width = max(12, min(44, len(h) + 6))
 
 
+def _flat(r: dict) -> dict:
+    """A detail row as plain cells: internal _/k_ keys dropped, a dict spread to "key · sub", a list joined."""
+    o: dict = {}
+    for k, v in r.items():
+        if k.startswith(("_", "k_")):
+            continue
+        if isinstance(v, dict):
+            o |= {f"{k} · {s}": x for s, x in v.items()}
+        elif isinstance(v, list):
+            o[k] = ", ".join(str(x) for x in v)
+        else:
+            o[k] = v
+    return o
+
+
+DATA_MONEY = {c[0] for ts in TABLES.values() for _, _, cols in ts for c in cols if c[2] == M} | {
+    "flat_received", "other_received", "p5", "account", "loan", "open", "igst", "agreement_value", "deal_value",
+    "p5_mode", "account_received", "account_due", "other_due", "p5_received", "p5_due", "due_soon", "refund_payable",
+}  # fmt: skip
+
+
+def _data_sheet(wb, rows):
+    """A1 REQ-766 / A2 REQ-812: one row per detail row, every column, no merges, autofilter, frozen header, ₹ format."""
+    if rows is None:
+        return
+    flat = [_flat(r) for r in rows]
+    cols = list(dict.fromkeys(k for r in flat for k in r))
+    ws = wb.create_sheet("Data")
+    _sheet(ws, cols, [[r.get(k) for k in cols] for r in flat], [M if k in DATA_MONEY else T for k in cols])
+    ws.freeze_panes = "A2"
+    if cols:
+        ws.auto_filter.ref = ws.dimensions
+
+
 def xlsx(code: str, out: dict, filters: str = "") -> bytes:
     wb = Workbook()
     ws = wb.active
@@ -299,6 +333,7 @@ def xlsx(code: str, out: dict, filters: str = "") -> bytes:
             s, [c[1] for c in cols], [[r.get(k) for k, _, _ in cols] for r in out.get(key) or []], [c[2] for c in cols]
         )
         s.freeze_panes = "A2"
+    _data_sheet(wb, out.get("data_rows"))
     wb.properties.title, wb.properties.creator = f"{code} · {out['name']}", "KKT ERP"
     buf = io.BytesIO()
     wb.save(buf)

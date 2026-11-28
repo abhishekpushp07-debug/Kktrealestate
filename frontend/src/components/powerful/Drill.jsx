@@ -35,6 +35,7 @@ export function Drill({ code, filters, target, onClose }) {
                 <Link
                   key={[
                     r.id || r.booking_id,
+                    r.number || r.customer_id,
                     r.bill || r.kind,
                     r.share,
                     r.due_date || r.day,
@@ -49,10 +50,10 @@ export function Drill({ code, filters, target, onClose }) {
                     {r._d.title} <small style={{ color: "var(--ink3)" }}>{r._d.sub}</small>
                   </div>
                   <div className="k3">
-                    {r._d.figs.map(([l, v, cls]) => (
+                    {r._d.figs.map(([l, v, cls, kind]) => (
                       <div key={l}>
                         <small>{l}</small>
-                        <b className={cls}>{inr(v)}</b>
+                        <b className={cls}>{kind === "n" ? v : inr(v)}</b>
                       </div>
                     ))}
                   </div>

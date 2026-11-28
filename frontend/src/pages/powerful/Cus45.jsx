@@ -35,7 +35,22 @@ function Book({ rows, cols, testid, keys, to }) {
   );
 }
 
-export function Cus4({ tab, r }) {
+const CUBE4 = {
+  pct: "Every booking's papers",
+  kyc: "Bookings missing KYC",
+  docs: "Bookings missing documents",
+  days: "Incomplete bookings, days pending",
+};
+const CUBE5 = {
+  cancel: "Cancellations",
+  owed: "Refunds owed",
+  paid: "Refunds paid",
+  forfeit: "Forfeited",
+  transfers: "Flat transfers",
+  waivers: "Approved waivers",
+};
+
+export function Cus4({ tab, r, onDrill }) {
   const t = r.totals;
   const [item, setItem] = useState(r.by_item.find((x) => x.missing)?.item || r.items_list[0]);
   if (tab === "projects")
@@ -99,6 +114,7 @@ export function Cus4({ tab, r }) {
   return (
     <>
       <Cubes
+        onPick={(id) => onDrill({ by: "cube", id, title: CUBE4[id] })}
         list={[
           {
             id: "pct",
@@ -118,7 +134,7 @@ export function Cus4({ tab, r }) {
   );
 }
 
-export function Cus5({ tab, r, ao }) {
+export function Cus5({ tab, r, ao, onDrill }) {
   const t = r.totals;
   const bk = (x) => `/bookings/${x.booking_id}`;
   if (tab === "cancellations")
@@ -219,6 +235,7 @@ export function Cus5({ tab, r, ao }) {
   return (
     <>
       <Cubes
+        onPick={(id) => onDrill({ by: "cube", id, title: CUBE5[id] })}
         list={[
           { id: "cancel", l: "Cancellations", v: t.cancellations },
           { id: "owed", l: "Refunds owed", v: inr(t.refunds_owed), cls: "neg" },

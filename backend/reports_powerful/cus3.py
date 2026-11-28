@@ -10,6 +10,7 @@ from reports_powerful import fin3
 from reports_powerful.cus2 import NO_PROMISE
 
 BANDS = ["Call now", "This week", "Watch", "Later"]
+CUBE = {"Call now": "now", "This week": "week", "Watch": "watch", "Later": "later"}  # the screen's cube ids
 NO_CONTACT = "No contact recorded"
 DEFS = [
     ("Call now", "Any amount past its due date (= FIN-3 Overdue for the same filters)."),
@@ -66,6 +67,8 @@ async def build(user: dict, f: dict) -> dict:
         about = late[0] if late else min((x for x in bl if x["due_date"]), key=lambda x: x["due_date"], default=None)
         r, c = rows.get(d["booking_id"], {}), contact.get(d["customer_id"]) or {}
         pr = promises.get(d["booking_id"])
+        due_soon = (sum(x["open"] for x in bl if x["due_date"] and day.isoformat() <= x["due_date"] <= w7)
+                    if band == "This week" else 0)  # fmt: skip
         cards.append({
             "booking_id": d["booking_id"], "booking": d["booking"], "customer_id": d["customer_id"],
             "customer": d["customer"], "customer_type": r.get("customer_type"), "flat": d["flat"], "tower": d["tower"],
@@ -73,16 +76,17 @@ async def build(user: dict, f: dict) -> dict:
             "overdue": d["overdue"], "due": d["due"],
             "oldest_age": late[0]["age"] if late else None,
             "about": f"{about['name']} ({about['bill']})" if about else "Unpaid balance",
-            "due_soon": (sum(x["open"] for x in bl if x["due_date"] and day.isoformat() <= x["due_date"] <= w7)
-                         if band == "This week" else 0),
+            "due_soon": due_soon,
             "next_due": nxt,
             "promise_note": pr.get("note") if pr else None,
             "last_contact": c.get("last"), "contact_note": c.get("note") or (None if c.get("last") else NO_CONTACT),
             "next_follow_up": c.get("next"),
             "sales": lk["users"].get(r.get("sales_user_id"), "—"),
             "_sort": d["overdue"],
+            "k_cube": [CUBE[band], *(["promises"] if pr and pr.get("note") else [])],
             "_d": {"title": f"{d['customer'] or '—'} · {d['flat'] or ''}", "sub": band, "link": f"/bookings/{d['booking_id']}",
-                   "figs": [["Overdue", d["overdue"], "neg"], ["Due", d["due"], ""]]},
+                   "figs": [["Overdue", d["overdue"], "neg"], ["Due", d["due"], ""],
+                            *([["Due in 7 days", due_soon, ""]] if band == "This week" else [])]},
         })  # fmt: skip
     cards.sort(key=lambda x: (BANDS.index(x["band"]), -x["overdue"], -(x["oldest_age"] or 0), x["customer"] or ""))
     by = {b: [x for x in cards if x["band"] == b] for b in BANDS}

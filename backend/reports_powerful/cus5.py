@@ -30,6 +30,30 @@ def _account_part(r: dict) -> int | None:
     return sp.get("Account", 0) if sp else None
 
 
+def _cubes5(cancels: list, transfers: list, refunds: list, waivers: list, p5: bool) -> None:
+    """REQ-751: each row names the cubes it sums into (k_cube) and how the drill shows it (_d)."""
+    link = lambda x, tab="": f"/bookings/{x['booking_id']}" + (f"?tab={tab}" if tab else "")
+    for c in cancels:
+        c["k_cube"] = ["cancel"] + ([k for k, f in (("owed", "refund_owed"), ("paid", "refund_paid"),
+                                                     ("forfeit", "forfeited")) if c.get(f)] if p5 else [])  # fmt: skip
+        figs = [["Received", c["received"], "pos"], ["Forfeited", c["forfeited"], ""],
+                ["Refund owed", c["refund_owed"], "neg"], ["Refund paid", c["refund_paid"], "pos"]] if p5 else []  # fmt: skip
+        c["_d"] = {"title": f"{c['customer'] or '—'} · {c['flat'] or ''}", "sub": f"Cancelled {c['date']} · {c['booking']}",
+                   "link": link(c), "figs": figs}  # fmt: skip
+    for t in transfers:
+        t["k_cube"] = ["transfers"]
+        t["_d"] = {"title": f"{t['customer'] or '—'} · {t['flat'] or ''}", "sub": f"{t['date']} · to {t['move']}",
+                   "link": link(t), "figs": []}  # fmt: skip
+    for r in refunds:
+        r["k_cube"] = [] if p5 else {"Pending": ["owed"], "Paid": ["paid"]}.get(r["status"], [])
+        r["_d"] = {"title": f"{r['customer'] or '—'} · {r['number']}", "sub": f"{r['kind']} · {r['status']}",
+                   "link": link(r, "refunds"), "figs": [["Amount", r["amount"], ""]]}  # fmt: skip
+    for w in waivers:
+        w["k_cube"] = ["waivers"] if w["status"] == "Approved" else []
+        w["_d"] = {"title": f"{w['customer'] or '—'} · {w['number']}", "sub": f"{w['status']} · {w['cn']}",
+                   "link": link(w, "bills"), "figs": [["Amount", w["amount"], ""]]}  # fmt: skip
+
+
 async def build(user: dict, f: dict) -> dict:
     p5, cid = B.sees_p5(user), user["company_id"]
     day = date.fromisoformat(f["as_of"]) if f.get("as_of") else clock.today()
@@ -89,6 +113,7 @@ async def build(user: dict, f: dict) -> dict:
                             "k_kind": "waiver"})  # fmt: skip
     pend = [r for r in refunds if r["status"] == "Pending"]
     paid = [r for r in refunds if r["status"] == "Paid"]
+    _cubes5(cancels, transfers, refunds, waivers, p5)
     totals = {"cancellations": len(cancels), "transfers": len(transfers),
               "waivers": sum(w["amount"] for w in waivers if w["status"] == "Approved") if see_w else None,
               "waivers_n": sum(1 for w in waivers if w["status"] == "Approved")}  # fmt: skip

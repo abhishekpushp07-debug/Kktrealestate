@@ -104,7 +104,7 @@ class RunBody(BaseModel):
 
 class DrillBody(RunBody):
     by: str = Field(
-        pattern="^(tower|project|all|day|bank|mode|kind|band|booking|flow|month|rate|bucket|customer|type)$"
+        pattern="^(tower|project|all|day|bank|mode|kind|band|booking|flow|month|rate|bucket|customer|type|score|cube)$"
     )
     id: str | None = None
 
@@ -225,7 +225,10 @@ MEDIA = {
 
 def _key(code, user, fd, today, tail=""):
     """Same figures for the same company, P5 rule, report scope, filters and day — never across viewers' rules."""
-    scope = json.dumps([B.sees_p5(user), report_scope_filter(user), fd], sort_keys=True, default=str)
+    rules = [B.sees_p5(user), report_scope_filter(user), fd]
+    if code == "CUS-5":  # A2-r1: waivers show only with waiver_register.view, so a cached copy must not cross that rule
+        rules.append("reports.waiver_register.view" in user["permissions"])
+    scope = json.dumps(rules, sort_keys=True, default=str)
     return f"pw:{code}:{user['company_id']}:{hashlib.sha1(scope.encode()).hexdigest()}:{today}{tail}"
 
 
@@ -274,7 +277,10 @@ async def export_section(
     _allow(user, code, section)
     if fmt not in MEDIA:
         raise ApiError(404, "Format must be pdf or xlsx", "NOT_FOUND")
-    out = _public(await _run(code, user, body.filters, section))
+    raw = await _run(code, user, body.filters, section)
+    out = _public(raw)
+    if fmt == "xlsx":  # A1 REQ-766 / A2 REQ-812: the "Data" sheet = the detail rows behind every figure, P5-stripped
+        out["data_rows"] = _strip_p5(raw["items"], raw["account_only"])
     fd, today = body.filters.model_dump(), fin1.clock.today().isoformat()
     build = export.pdf if fmt == "pdf" else export.xlsx
     line = await _filter_line(user, fd)  # only what the viewer set; the scope line already names the period
@@ -424,11 +430,18 @@ async def drill_section(section: str, code: str, body: DrillBody, user: dict = D
         own = {r["booking_id"]: body.id for r in out["items"] if r["customer_id"] == body.id}
         rows = await cus1.timeline(user, body.filters.model_dump(), own)
         return _strip_p5({"rows": rows, "count": len(rows)}, out["account_only"])
+    hidden = (body.id == "waivers" and not out.get("waivers_visible")) or (body.id == "forfeit" and out["account_only"])
+    if code == "CUS-5" and body.by == "cube" and hidden:  # REQ-811 / waiver_register.view: a hidden cube has no rows
+        raise ApiError(403, "You don't have access to this figure", "FORBIDDEN")
     key = {"tower": "tower_id", "project": "project_id", "all": None}.get(body.by, f"k_{body.by}")
+
+    def hit(v):  # k_cube carries every cube a row sits under
+        return body.id in v if isinstance(v, list) else v == body.id
+
     rows = [
         r
         for r in out["items"]
-        if (r.get(key) == body.id if key else r.get("k_flow") not in ("prev", "refund"))  # "all" = this period's rows
+        if (hit(r.get(key)) if key else r.get("k_flow") not in ("prev", "refund"))  # "all" = this period's rows
     ]
     rows.sort(key=lambda r: -r.get("_sort", r.get("due", 0)))
     return _strip_p5({"rows": rows, "count": len(rows)}, out["account_only"])

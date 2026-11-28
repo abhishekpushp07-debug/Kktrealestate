@@ -76,10 +76,18 @@ const List = ({ cards, empty }) =>
     <Panel title={empty} testid="pw-calls-empty" />
   );
 
-export function Cus3({ tab, r }) {
+const CUBE3 = {
+  now: "Call now",
+  week: "Due this week",
+  watch: "Watch",
+  promises: "Promise notes",
+};
+
+export function Cus3({ tab, r, onDrill }) {
   const t = r.totals;
   const head = (
     <Cubes
+      onPick={(id) => CUBE3[id] && onDrill({ by: "cube", id, title: CUBE3[id] })}
       list={[
         { id: "now", l: "Call now", v: t.call_now, s: inr(t.call_now_amount), cls: "neg" },
         { id: "week", l: "This week", v: t.this_week, s: inr(t.this_week_amount) },

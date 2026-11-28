@@ -78,6 +78,14 @@ async def build(user: dict, f: dict) -> dict:
             "missing_text": ", ".join(k for k, v in fl.items() if not v) or "—",
             "days_pending": (day - date.fromisoformat(bd[:10])).days if (bd and not done) else 0,
             "_sort": -have,
+            "k_cube": ["pct", *(["kyc"] if not fl["KYC verified"] else []),
+                       *(["docs"] if any(not v for k, v in fl.items() if k != "KYC verified") else []),
+                       *(["days"] if not done else [])],
+            "_d": {"title": f"{r.get('customer_name') or '—'} · {(r.get('flat_snapshot') or {}).get('flat_number') or ''}",
+                   "sub": ", ".join(k for k, v in fl.items() if not v) or "Complete",
+                   "link": f"/bookings/{r['id']}?tab=documents",
+                   "figs": [["Present", have, "pos", "n"], ["Required", len(fl), "", "n"],
+                            ["Days pending", (day - date.fromisoformat(bd[:10])).days if (bd and not done) else 0, "", "n"]]},
         })  # fmt: skip
     out_rows.sort(
         key=lambda x: (x["customer_type"] != "Regular", x["complete_pct"], -x["days_pending"], x["customer"] or "")

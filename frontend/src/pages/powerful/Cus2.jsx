@@ -25,13 +25,21 @@ const COLS = [
   { k: "last_payment", l: "Last payment", f: (v) => v || "—" },
 ];
 
+const CUBE2 = {
+  ontime: "Customers with bills due",
+  late: "Customers who paid late",
+  bounced: "Customers with a bounced cheque",
+};
+
 function Overview({ r, onDrill }) {
   const t = r.totals;
   return (
     <>
       <Cubes
         onPick={(id) =>
-          id.length === 1 && onDrill({ by: "score", id, title: `Customers scoring ${id}` })
+          id.length === 1
+            ? onDrill({ by: "score", id, title: `Customers scoring ${id}` })
+            : CUBE2[id] && onDrill({ by: "cube", id, title: CUBE2[id] })
         }
         list={[
           ...r.bands
