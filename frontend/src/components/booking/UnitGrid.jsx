@@ -1,11 +1,25 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import { useAuth } from "@/context/AuthContext";
+import { StatusPanel } from "@/components/building/StatusPanel";
 import { inr } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { CELL, UNIT_COLORS } from "@/components/v2";
 
 const LEGEND = ["Available", "Hold", "Booked", "Sold"];
 
-export default function UnitGrid({ grid, flat, setFlat, flatQ, setFlatQ }) {
+export default function UnitGrid({
+  grid,
+  flat,
+  setFlat,
+  flatQ,
+  setFlatQ,
+  customerId,
+  onStatusChanged,
+}) {
+  const { can } = useAuth();
+  const [panel, setPanel] = useState(null);
+  const canChange =
+    can("inventory.hold.create") || can("inventory.hold.release") || can("inventory.block.set");
   const unitFloors = useMemo(() => (grid?.floors || []).filter((f) => f.kind === "units"), [grid]);
   if (!grid)
     return (
@@ -47,32 +61,70 @@ export default function UnitGrid({ grid, flat, setFlat, flatQ, setFlatQ }) {
                 (f) => !flatQ || String(f.flat_number).toLowerCase().includes(flatQ.toLowerCase()),
               )
               .map((f) => {
-                const ok = ["Available", "Hold"].includes(f.status);
+                const ok = f.pickable ?? ["Available", "Hold"].includes(f.status);
+                const fixable = !ok && canChange;
                 return (
-                  <button
-                    key={f.id}
-                    type="button"
-                    disabled={!ok}
-                    onClick={() => setFlat(f)}
-                    className={cn(
-                      "min-w-[96px] rounded-[10px] px-2.5 py-2 text-left text-xs transition-all",
-                      CELL[f.status] || "bg-warm-100 text-txt-muted",
-                      ok && "hover:-translate-y-0.5 hover:shadow-warm",
-                      !ok && "cursor-not-allowed opacity-60",
-                      flat?.id === f.id && "ring-2 ring-gold ring-offset-2 ring-offset-white",
-                    )}
-                    data-testid={`wiz-flat-${f.flat_number}`}
-                  >
-                    <p className="font-semibold">{f.flat_number}</p>
-                    <p className="text-[10px] opacity-80">
-                      {f.flat_type_code} · {inr(f.price)}
-                    </p>
-                  </button>
+                  <div key={f.id} className="flex flex-col gap-1">
+                    <button
+                      type="button"
+                      disabled={!ok && !fixable}
+                      onClick={() => (ok ? setFlat(f) : setPanel({ f, initial: "Available" }))}
+                      title={
+                        ok
+                          ? undefined
+                          : `${f.status}${f.holder ? ` · ${f.holder}` : ""}${fixable ? " · tap to change status" : ""}`
+                      }
+                      className={cn(
+                        "min-w-[96px] rounded-[10px] px-2.5 py-2 text-left text-xs transition-all",
+                        CELL[f.status] || "bg-warm-100 text-txt-muted",
+                        ok && "hover:-translate-y-0.5 hover:shadow-warm",
+                        !ok && !fixable && "cursor-not-allowed opacity-60",
+                        fixable && "opacity-75 hover:opacity-100",
+                        flat?.id === f.id && "ring-2 ring-gold ring-offset-2 ring-offset-white",
+                      )}
+                      data-testid={`wiz-flat-${f.flat_number}`}
+                    >
+                      <p className="font-semibold">{f.flat_number}</p>
+                      <p className="text-[10px] opacity-80">
+                        {f.flat_type_code} · {inr(f.price)}
+                      </p>
+                      {!ok && (
+                        <p
+                          className="truncate text-[10px] font-semibold"
+                          data-testid={`wiz-flat-status-${f.flat_number}`}
+                        >
+                          {f.status}
+                          {f.holder ? ` · ${f.holder}` : ""}
+                        </p>
+                      )}
+                    </button>
+                    {ok &&
+                      f.status === "Available" &&
+                      customerId &&
+                      can("inventory.hold.create") && (
+                        <button
+                          type="button"
+                          onClick={() => setPanel({ f, initial: "Hold" })}
+                          className="text-left text-[10px] font-semibold text-txt-secondary underline-offset-2 hover:underline"
+                          data-testid={`wiz-hold-${f.flat_number}`}
+                        >
+                          Hold for this customer
+                        </button>
+                      )}
+                  </div>
                 );
               })}
           </div>
         ))}
       </div>
+      <StatusPanel
+        flats={panel ? [panel.f] : []}
+        open={Boolean(panel)}
+        initial={panel?.initial}
+        customerId={customerId}
+        onClose={() => setPanel(null)}
+        onDone={onStatusChanged}
+      />
     </div>
   );
 }

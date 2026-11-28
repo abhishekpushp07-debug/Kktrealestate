@@ -102,6 +102,8 @@ One connected chain for an Indian builder — Masters → Project → Tower → 
 | F-86 | **Storage proof**: every file upload/download path and every saved record proven end to end, failure-safe, private, routed to the live storage on billpe.com | Owner | 3V |
 | F-87 | **CA Audit dashboard (PLANNED — not built; plan to be discussed with the owner first)**: Account-only (never P5), everything received into the bank, segmented, drill-down to every Account bill and receipt, GST/TDS, CA exports. Recorded in `queued_2026-11-24.md` §4 | Owner, CA | later |
 | F-88 | **Powerful reports · Financials** FIN-1…5 (Money Position, Collections, Dues & Ageing, GST Register, Forecast) | Owner, Accounts | A1 |
+| F-91 | **Flexible inventory + Building View**: one-step status changes for one flat, a floor, a stack or a tower, with Undo; a building elevation, project skyline and lenses | Owner, Sales | A3 |
+| F-92 | **Powerful reports · Inventories, Projects, Inquiries, Sales & Bookings** (INV, PRJ, ENQ, SAL; 20 reports) | Owner, Accounts, Sales | A3–A6 |
 | F-90 | **Royal Report Cards**: every report button (Financials, Customers, Universal hero, Classic) as a bookmark card; live figure on 6 cards. Look only; the reports are unchanged. Approved from samples 2026-11-28, and the owner approves the real build before publishing. Docs: [phaseRC/requirement.md](phaseRC/requirement.md) | Owner, all report users | RC |
 | F-89 | **Powerful reports · Customers** CUS-1…5 (Customer 360 Statement Book, Payment Behaviour Scorecard, Today's Collection Call List, KYC & Documents Readiness, Cancellations/Transfers/Refunds/Waivers) | Owner, Accounts, Sales | A2 |
 | F-82 | **Speed: ultra fast and light, measured on the live site** (Speed monitor, no cold-start waits, one call per screen, small payloads, reports fast path, light frontend, workers, indexes, event-driven read models, canonical dates, layered cache incl. Redis, slim logs), all proven output-identical by the truth harness | All | 5S |
@@ -149,6 +151,20 @@ Owner 2026-11-23 (afternoon), after the first publish attempt failed on missing 
 
 **Owner's phase order (2026-11-26):**
 - A = Reports. Plan: [reports_plan_v3.md](reports_plan_v3.md), plus the visual gallery at /review/reports-plan/v3.html. **A1 Financials approved 2026-11-27.** Docs: [phaseA1/requirement.md](phaseA1/requirement.md), [phaseA1/journeys.md](phaseA1/journeys.md).
+  - **2026-11-29, release-1 published to billpe.com.** It contains A1 + A2 + R1/R2 + RC.
+  - **The owner's next order (night of 2026-11-29):** make inventory "very flexible", "show a building … a new way of showing inventory", and "build at least 20 reports … Deploy". The 20 reports are Inventories INV-1…5, Projects PRJ-1…5, Inquiries ENQ-1…5 and Sales & Bookings SAL-1…5. SAL is planned now, since the owner asked for 20.
+    - Pockets:
+      - **A3:** the flexible status engine + Building View + INV-1…5 ([phaseA3](phaseA3/requirement.md));
+      - **A4:** PRJ-1…5;
+      - **A5:** ENQ-1…5;
+      - **A6:** SAL-1…5;
+      - then the release-2 gate.
+    - Each phase's docs are written right before it starts.
+    - Orchestrator decisions:
+      - Booked and Sold stay locked to their bookings.
+      - The new permission `inventory.hold.release_any` defaults to Owner and Super Admin.
+      - The hold default preset is 7 days.
+      - Figures derived from the total deal are hidden for no-P5 users (the REQ-811 rule).
   - **A2 Customers (CUS-1…5) was ordered 2026-11-27 (night).** The owner was going to sleep. His words: "do not stop. Build the next five reports also, so in the morning I will see all ten reports at once … small pockets, the perfect pockets … Do not rush … plan the best, then execute."
     - Docs: [phaseA2/requirement.md](phaseA2/requirement.md), [phaseA2/journeys.md](phaseA2/journeys.md).
     - Order: close the A1 findings (PDF footer and filters, hot-reload hang, gallery lint) → independent retest → then A2, in pockets:

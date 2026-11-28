@@ -133,3 +133,29 @@ def test_race_status_changes_and_bookings_on_the_same_flats(admin_headers):
     blk = db.blocks.find_one({"id": flats[0]["block_id"]}, {"_id": 0, "unit_counts": 1})["unit_counts"]
     sts = [f["status"] for f in db.flats.find({"block_id": flats[0]["block_id"]}, {"_id": 0, "status": 1})]
     assert blk.get("booked", 0) == sts.count("Booked") and blk.get("available", 0) == sts.count("Available"), blk
+
+
+def test_wizard_picker_shows_unavailable_with_holder_and_release_makes_pickable(admin_headers):
+    sales = {"Authorization": f"Bearer {session_token('sales@kkt.in', TEST_PASSWORD)}"}
+    f = own_flats(API, admin_headers, 2)
+    ids = [x["id"] for x in f]
+    _post(admin_headers, "/inventory/status", {"flat_ids": [ids[0]], "status": "Hold", "hold_days": 3, "note": "other"})
+    _post(admin_headers, "/inventory/status", {"flat_ids": [ids[1]], "status": "Blocked", "reason": "A3 picker"})
+    block = _st(ids)[ids[0]]["block_id"]
+
+    def grid(h, extra=True):
+        q = {"bookable_for": "", **({"with_unavailable": "true"} if extra else {})}
+        g = requests.get(f"{API}/blocks/{block}/grid", headers=h, params=q, timeout=30).json()
+        return {x["id"]: x for fl in g["floors"] for x in fl["flats"]}
+
+    old = grid(sales, extra=False)
+    assert ids[0] not in old and ids[1] not in old  # the old picker contract is unchanged
+    new = grid(sales)
+    assert new[ids[0]]["pickable"] is False and new[ids[0]]["holder"], new[ids[0]]
+    assert new[ids[1]]["pickable"] is False  # display masking unchanged: sales may see it as "Sold"
+    real = _st(list(new))
+    assert all(real[i]["status"] not in ("Booked", "Sold") for i in new)
+    assert grid(admin_headers)[ids[1]]["status"] == "Blocked"
+    assert _post(admin_headers, "/inventory/status", {"flat_ids": ids, "status": "Available"}).json()["changed"]
+    after = grid(sales)
+    assert after[ids[0]]["pickable"] and after[ids[1]]["pickable"]

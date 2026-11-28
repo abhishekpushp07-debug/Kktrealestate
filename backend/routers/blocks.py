@@ -592,9 +592,38 @@ async def bulk_status(
     )
 
 
+async def _mark_pickable(flats: list, customer_id: str | None, user: dict) -> None:
+    """A3-3 (REQ-847): pickable mirrors bookable_filter; others carry status + holder name."""
+    holds = [f.get("hold") or {} for f in flats]
+    uids = {h.get("for_user_id") for h in holds if h.get("for_user_id")}
+    cids = {h.get("for_customer_id") for h in holds if h.get("for_customer_id")}
+    users = {
+        u["id"]: u.get("name")
+        for u in await db.users.find({"id": {"$in": list(uids)}}, {"_id": 0, "id": 1, "name": 1}).to_list(None)
+    }
+    custs = {
+        c["id"]: c.get("full_name")
+        for c in await db.customers.find({"id": {"$in": list(cids)}}, {"_id": 0, "id": 1, "full_name": 1}).to_list(None)
+    }
+    for f in flats:
+        h = f.get("hold") or {}
+        mine = (
+            h.get("for_customer_id") == customer_id if h.get("for_customer_id") else h.get("for_user_id") == user["id"]
+        )
+        f["pickable"] = f["status"] == "Available" or (
+            f["status"] == "Hold" and bool(customer_id or not h.get("for_customer_id")) and mine
+        )
+        if f["status"] == "Hold":
+            f["holder"] = custs.get(h.get("for_customer_id")) or users.get(h.get("for_user_id"))
+            f["holder_user"] = users.get(h.get("for_user_id"))
+
+
 @router.get("/{block_id}/grid")
 async def block_grid(
-    block_id: str, bookable_for: str | None = None, user: dict = Depends(require("masters.project.view"))
+    block_id: str,
+    bookable_for: str | None = None,
+    with_unavailable: bool = False,
+    user: dict = Depends(require("masters.project.view")),
 ):
     block = await _load_block(block_id, user)
     from services import inventory as _inv
@@ -603,7 +632,15 @@ async def block_grid(
     if (
         bookable_for is not None
     ):  # booking wizard: server-side saleability filter (saleable + Available / held for this customer or RM)
-        _q.update(_inv.bookable_filter(bookable_for or None, user))
+        _bf = _inv.bookable_filter(bookable_for or None, user)
+        if with_unavailable:  # A3-3: also show held/blocked/not-for-sale units (status + holder), never booked
+            _q["$or"] = [
+                {"$or": _bf["$or"]},
+                {"status": {"$in": ["Hold", "Blocked", "Not for sale"]}},
+            ]
+            _q.update({"bookable": True, "$nor": _bf["$nor"]})
+        else:
+            _q.update(_bf)
     flats = (
         await db.flats.find(
             _q,
@@ -637,6 +674,8 @@ async def block_grid(
     from services import inventory as inv
 
     flats = inv.shape_list(flats, user)  # Phase N: display layer for non-privileged viewers (server-side)
+    if bookable_for is not None and with_unavailable:
+        await _mark_pickable(flats, bookable_for or None, user)
     by_floor: dict[int, list] = {}
     for f in flats:
         with_price(f)

@@ -181,9 +181,9 @@ export default function BookingWizard() {
     projectId ? `/blocks?project_id=${projectId}&page_size=50` : null,
     [projectId],
   );
-  const { data: grid } = useFetch(
+  const { data: grid, reload: reloadGrid } = useFetch(
     blockId && !flat
-      ? `/blocks/${blockId}/grid?bookable_for=${encodeURIComponent(customer?.id || "")}`
+      ? `/blocks/${blockId}/grid?bookable_for=${encodeURIComponent(customer?.id || "")}&with_unavailable=true`
       : null,
     [blockId, customer?.id, flat],
   );
@@ -717,6 +717,8 @@ export default function BookingWizard() {
                           setFlat={setFlat}
                           flatQ={flatQ}
                           setFlatQ={setFlatQ}
+                          customerId={customer?.id || ""}
+                          onStatusChanged={reloadGrid}
                         />
                       </Suspense>
                     )}

@@ -21326,6 +21326,16 @@
        ],
        "title": "Bookable For"
       }
+     },
+     {
+      "in": "query",
+      "name": "with_unavailable",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "With Unavailable",
+       "type": "boolean"
+      }
      }
     ],
     "responses": {

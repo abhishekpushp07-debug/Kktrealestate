@@ -34,3 +34,20 @@ The golden rules were read before and after each pocket. Baseline: phase-release
 | Old-path tests (inventory, holds, publish hold, audit, undo, structure, phase 5) | 84 passed, 0 failed |
 | Inventory + booking money golden vs phase-release-1 | 0 differences. The only harness differences (172) are the admin `permissions` list in `/api/bootstrap` gaining `inventory.hold.release_any` (one new code) |
 | FIN/CUS golden | 396 responses: 0 differences |
+
+## A3-2 Building view (commit 3bd6224)
+- `/inventory/building` route plus a "Building view" nav entry under Sell, with a project picker. The Project Inventory tab gets a "Building | Grid" toggle (`?view=building`); Grid stays the default and is unchanged. FlatDrawer gets one new "Change status" button. The Flats list is unchanged.
+- The view is a lazy chunk written in pure SVG/CSS, with no new library. Measured gzip: page chunk 10.2 KB, shared panel chunk 3.8 KB, CSS 1.4 KB, about 15.4 KB in total (budget 25 KB).
+- Each tower is one SVG with a single delegated pointer handler. Lenses are memoised. All grids load once per project with `GET /blocks/{id}/grid` (one call per tower), never per tile.
+- Status colours always come with a glyph (● ◐ ■ ★ ✕ ⊘). Lenses: Status, Type, ₹/sq ft (only when the grid reports `privileged`), Days unsold, Facing. Legend chips show counts and highlight on click.
+- Selection works by tile, drag, floor label, stack number or tower crown. The shared StatusPanel offers 1/3/7/15/30/custom-day hold presets, a reason, customer and salesperson. It shows a result summary, a Done button and a 15-second Undo (in a toast and in the panel).
+- Measured at 390px: no page-level horizontal scroll (scrollWidth 390 = innerWidth), tiles 41×31, sticky floor rail, one tower per screen with Prev/Next and swipe, and a bottom-sheet panel.
+- The grid gains one additive field, `created_at`, used by the Days-unsold lens. The golden shows it as added fields only.
+
+## A3-3 Wizard picker
+- `GET /blocks/{id}/grid?bookable_for=…&with_unavailable=true` is additive; without the flag the response is unchanged (tested). With the flag:
+  - The response also includes bookable-category units that are Hold, Blocked or Not for sale, each with `pickable`, `holder` and `holder_user`.
+  - Booked, Sold, landowner and masked units still never appear.
+  - `pickable` follows `bookable_filter` exactly.
+- UnitGrid: units that can't be picked show their status and holder. Users allowed to change status can tap such a unit to open the shared panel; once the unit is released, the grid reloads and it becomes pickable at once. Available units have a "Hold for this customer" link, which opens the panel preset to Hold with the customer filled in.
+- Pricing, quote and save code is untouched. Booking money golden: 0 differences. Inventory old-path golden: 0 differences; the only additions are the 50 `created_at` grid fields. FIN/CUS golden: 0 differences over 396 responses. Replica subset: 16 passed.
