@@ -53,7 +53,8 @@ function ribbon(x, y, w, h, seed) {
     const c1 = y0 - amp * Math.sin(s + f * 2.1),
       c2 = y0 + amp * Math.cos(s * 1.3 + f * 1.6);
     const y1 = y + h * (0.3 + 0.5 * f) + h * 0.1 * Math.sin(s + f);
-    return `M${x - 4} ${y0.toFixed(1)}C${(x + w * 0.34).toFixed(1)} ${c1.toFixed(1)} ${(x + w * 0.66).toFixed(1)} ${c2.toFixed(1)} ${x + w + 4} ${y1.toFixed(1)}`;
+    const p = (a, b) => `${a.toFixed(1)} ${b.toFixed(1)}`;
+    return `M${p(x - 4, y0)}C${p(x + w * 0.34, c1)} ${p(x + w * 0.66, c2)} ${p(x + w + 4, y1)}`;
   });
 }
 
@@ -93,9 +94,7 @@ function Art({ w, h, hero, seed }) {
       )}
       <rect x={px} y={py} width={pw} height={ph} rx="12" className="rc-panel" />
       <g clipPath={`url(#c${id})`} stroke={`url(#m${id})`} fill="none" strokeWidth="0.9">
-        {ribbon(px, py, pw, ph, seed).map((d, i) => (
-          <path key={i} d={d} />
-        ))}
+        <path d={ribbon(px, py, pw, ph, seed).join("")} />
       </g>
     </svg>
   );
