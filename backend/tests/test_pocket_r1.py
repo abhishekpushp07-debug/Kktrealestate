@@ -57,7 +57,7 @@ def _sync():
     """The startup sync in its own process (this worker's motor client may belong to another event loop)."""
     code = "import asyncio; from services.rbac import sync_system_roles; asyncio.run(sync_system_roles())"
     env = {**os.environ, "DB_NAME": TEST_DB}
-    r = subprocess.run([sys.executable, "-c", code], cwd=os.path.join(os.path.dirname(__file__), ".."), env=env,
+    r = subprocess.run([sys.executable, "-c", code], check=False, cwd=os.path.join(os.path.dirname(__file__), ".."), env=env,
                        capture_output=True, text=True, timeout=120)  # fmt: skip
     assert r.returncode == 0, r.stderr[-800:]
 
