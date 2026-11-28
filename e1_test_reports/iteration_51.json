@@ -1,0 +1,207 @@
+{
+ "iteration": 51,
+ "phase": "A2",
+ "code_tag": "phase-a2-r1 (85cdbe2)",
+ "passed": 27,
+ "failed": 0,
+ "bugs": [],
+ "notes": [
+  "The builder's flaky Account-only CUS-5 money-key leak did not reproduce in 5 x 196 interleaved parallel requests.",
+  "The login and report endpoints rate-limit (429) under bursty test load. Tests now retry. This is not a bug.",
+  "The FIN-1 Data sheet has 86 rows for 85 bookings (probably includes the cancelled booking with a refund). Flagged for a look; not asserted.",
+  "Tester residue: receipt KKT/2627/51467 (Rs 1,000 UPI, BK-2526-3868), role tscheck-a2r1-nowaiver-* and its user (see e1_tests/tscheck_a2r1_*.json). No seed rows were modified."
+ ],
+ "action_items": [],
+ "retest_needed": false,
+ "checks": [
+  {
+   "criterion": "CUS-2 score drill (iteration-50 HIGH)",
+   "name": "test_tscheck_a2_cus2_promises.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "POST /powerful/cus/CUS-2/drill by=score A..E -> 200, row set == customers with that score, count == band n (was 422 in it50)"
+  },
+  {
+   "criterion": "CUS-2 score drill + REQ-751 cube drills",
+   "name": "test_tscheck_a2r1_cube_drills.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "admin+accounts.ao: CUS-2 A..E count==score_X; ontime rows sum bills_due 550/on_time 229; late avg==33; bounced==2; CUS-3 now 23/\u03a3overdue==call_now_amount, week 20/\u03a3due_soon==this_week_amount; CUS-4 pct/kyc 2/docs 84/days avg 303; CUS-5 \u03a3refund_owed/paid/forfeited/waivers==totals; accounts.ao forfeit drill 403; new role tscheck-a2r1-nowaiver-* (no reports.waiver_register.view): CUS-5 200 with no waiver rows, waivers drill 403, cancel drill 200"
+  },
+  {
+   "criterion": "CUS-2 score drill + REQ-751 cube drills (UI)",
+   "name": "a2r1-cube-drills-click",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Clicked 18 cubes, all drills 200: CUS-2 late 65 rows, bounced 2, ontime 77, B 8; CUS-3 now 23, week 20, watch 9, promises 1; CUS-4 pct 85, kyc 2, docs 84, days 84; CUS-5 cancel 3, owed 1, paid 1, forfeit 3, transfers 3, waivers 3; count cubes equal the KPI value; Score A row -> /customers/:id opened"
+  },
+  {
+   "criterion": "CUS-2 score drill (iteration-50 HIGH)",
+   "name": "a2-cus2-score-band-drill",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Previously failed with 422; now drill 200, 'Customers scoring A \u00b7 12 rows'"
+  },
+  {
+   "criterion": "Excel Data sheet on all 10 Powerful reports",
+   "name": "test_tscheck_a2r1_data_sheet.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "FIN-1..5 + CUS-1..5 xlsx x admin/accounts.ao: 'Data' sheet present, freeze A2, autofilter set, no merges, money cells numeric with a \u20b9 format; accounts.ao has no P5/Cash/Counter header or cell and no PAN/Aadhaar (UUIDs and +91 phones excluded from the matcher). Rows e.g. FIN-2 299 admin / 202 AO, CUS-5 16 / 13"
+  },
+  {
+   "criterion": "P5 leak race probe",
+   "name": "test_tscheck_a2r1_p5_race.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "196 parallel requests (8 workers) of CUS-5/CUS-1 JSON+drills+4 xlsx exports as admin, accounts.ao and the no-waiver user; 0 leaks in 5 separate runs. Runs 1-2 failed only on HTTP 429 rate limits (not leaks); the probe now retries on 429"
+  },
+  {
+   "criterion": "JRN-437 freshness on Account due",
+   "name": "test_tscheck_a2r1_fresh_account.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "Rs 1,000 UPI Account receipt KKT/2627/51467 on BK-2526-3868 (had account_due and overdue): CUS-1 due and account_due -100000 paise, CUS-3 card due and overdue -100000, FIN-1 totals.due -100000, all right after the write"
+  },
+  {
+   "criterion": "Regression: iteration-50 passing checks + Financials unchanged",
+   "name": "test_tscheck_a2_cus1_ties.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "passed"
+  },
+  {
+   "criterion": "Regression: iteration-50 passing checks + Financials unchanged",
+   "name": "test_tscheck_a2_cus3_bands.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "passed"
+  },
+  {
+   "criterion": "Regression: iteration-50 passing checks + Financials unchanged",
+   "name": "test_tscheck_a2_cus45.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "passed"
+  },
+  {
+   "criterion": "Regression: iteration-50 passing checks + Financials unchanged",
+   "name": "test_tscheck_a2_exports.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "passed (failed in it50, now green)"
+  },
+  {
+   "criterion": "Regression: iteration-50 passing checks + Financials unchanged",
+   "name": "test_tscheck_a2_account_only.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "passed"
+  },
+  {
+   "criterion": "Regression: iteration-50 passing checks + Financials unchanged",
+   "name": "test_tscheck_a2_fresh.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "passed"
+  },
+  {
+   "criterion": "Regression: iteration-50 passing checks + Financials unchanged",
+   "name": "test_tscheck_a2_shell_fin.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "passed"
+  },
+  {
+   "criterion": "Regression: iteration-50 passing checks + Financials unchanged",
+   "name": "test_tscheck_a1_fin2.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "Updated for tester receipts: collected 2510290300 = 2510090300 + 2 x 100000 (KKT/2627/51465 a1, 51466 a2) [+51467 a2r1]; daybook == totals; ties_ok"
+  },
+  {
+   "criterion": "Regression: iteration-50 passing checks + Financials unchanged",
+   "name": "test_tscheck_a1_fin4_gst.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "Updated to exclude the a1/a2/a2r1 tscheck receipt invoices; 4 seed invoices, GST 22162, CGST+SGST==GST, 40 voids"
+  },
+  {
+   "criterion": "Regression: iteration-50 passing checks + Financials unchanged",
+   "name": "a2-sections-cus1-tabs",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed"
+  },
+  {
+   "criterion": "Regression: iteration-50 passing checks + Financials unchanged",
+   "name": "a2-cus3-call-cards",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed: Call now 23 \u00b7 \u20b92.52 Cr"
+  },
+  {
+   "criterion": "Regression: iteration-50 passing checks + Financials unchanged",
+   "name": "a2-cus4-cus5-and-exports",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed"
+  },
+  {
+   "criterion": "Regression: iteration-50 passing checks + Financials unchanged",
+   "name": "a2-account-only-and-cus5-gate",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed (the 2 console 403s are the expected gate responses)"
+  },
+  {
+   "criterion": "Regression: iteration-50 passing checks + Financials unchanged",
+   "name": "a2-phone-390-cus-tabs",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed"
+  },
+  {
+   "criterion": "Regression: iteration-50 passing checks + Financials unchanged",
+   "name": "a1-fin1-opens-ties-ledger",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed"
+  },
+  {
+   "criterion": "Regression: iteration-50 passing checks + Financials unchanged",
+   "name": "a1-fin1-filters-saved-view",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed"
+  },
+  {
+   "criterion": "Regression: iteration-50 passing checks + Financials unchanged",
+   "name": "a1-fin2-collections-cheques",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "First run failed on the hard-coded daybook total \u20b92,51,03,903 (moved by tester receipt 51467, expected drift); pattern updated, re-run passed"
+  },
+  {
+   "criterion": "Regression: iteration-50 passing checks + Financials unchanged",
+   "name": "a1-fin3-dues-ageing",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed"
+  },
+  {
+   "criterion": "Regression: iteration-50 passing checks + Financials unchanged",
+   "name": "a1-fin4-gst-register",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed"
+  },
+  {
+   "criterion": "Regression: iteration-50 passing checks + Financials unchanged",
+   "name": "a1-fin5-forecast",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "passed"
+  }
+ ]
+}

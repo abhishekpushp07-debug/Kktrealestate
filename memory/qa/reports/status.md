@@ -1,4 +1,4 @@
-# Phase I reports — tie-out status · DB `kkt_eq_tie` · 2026-11-28T04:03:49+05:30
+# Phase I reports — tie-out status · DB `kkt_eq_tie` · 2026-11-29T01:24:56+05:30
 
 ## collections-v2 — DONE
 - **PASS** net Jama (receipt basis, all time) == Σ cleared receipts · report=`3480535000` raw=`3480535000`
@@ -184,8 +184,8 @@
 - **PASS** Σ refund paid == Σ refunds paid on cancelled bookings · report=`0` raw=`0`
 
 ## customer-statement — DONE
-- **PASS** bills − received − waived == Σ last running balance · report=`32670000` raw=`32670000`
-- **PASS** Σ bills == Σ booking Udhar · report=`363570000` raw=`363570000`
+- **PASS** bills − received − waived == Σ last running balance · report=`885000` raw=`885000`
+- **PASS** Σ bills == Σ booking Udhar · report=`77770000` raw=`77770000`
 
 ## collections — DONE
 - **PASS** new sheet == collections-v2 (group_by=month): 7 money totals · report=`{'cash_paise': 370000000, 'account_paise': 240000000, 'other` raw=`{'cash_paise': 370000000, 'account_paise': 240000000, 'other`
@@ -328,7 +328,7 @@
 
 ## response-time — DONE
 - **PASS** responded + not yet == leads this FY (Lead funnel) · report=`8` raw=`8`
-- **PASS** average first response (this FY) == existing Sales & leads avg_response_hours · report=`-396.6` raw=`-396.6`
+- **PASS** average first response (this FY) == existing Sales & leads avg_response_hours · report=`-393.9` raw=`-393.9`
 
 ## lead-ageing — DONE
 - **PASS** open leads == leads master open stages · report=`7` raw=`7`
