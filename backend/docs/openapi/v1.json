@@ -5674,7 +5674,7 @@
    "DrillBody": {
     "properties": {
      "by": {
-      "pattern": "^(tower|project|all|day|bank|mode|kind|band|booking|flow|month|rate|bucket|customer|type)$",
+      "pattern": "^(tower|project|all|day|bank|mode|kind|band|booking|flow|month|rate|bucket|customer|type|score|cube)$",
       "title": "By",
       "type": "string"
      },
