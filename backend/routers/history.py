@@ -31,6 +31,7 @@ FILTERS = (
 )
 EXPORT_CAP = 20000
 TASKS: set = set()
+USER_PROJ = {"_id": 0, "id": 1, "name": 1, "role_id": 1, "phone": 1, "employee_code": 1}
 
 
 def _filters(people=None, modules=None, kinds=None, entity_types=None, fields=None, project_id=None,
@@ -53,7 +54,7 @@ async def list_history(
     try:
         return await H.shaped_page(user, f, cursor, limit, _archive(f, archive))
     except (ValueError, TypeError) as e:
-        raise ApiError(400, "That page link is no longer valid — start again from the first page", "BAD_CURSOR") from e
+        raise ApiError(400, "That page link is no longer valid — start again from the first page", "BAD_PARAM") from e
 
 
 @router.get("/count")
@@ -75,7 +76,7 @@ async def options(user: dict = Depends(VIEW)):
     cid = user["company_id"]
     roles = {r["id"]: r["name"] async for r in db.roles.find({}, {"_id": 0, "id": 1, "name": 1})}
     people = [{"id": u["id"], "name": u["name"], "role": roles.get(u.get("role_id")), "phone": u.get("phone"), "code": H.person_code(u)}
-              async for u in db.users.find({"company_id": cid}, {"_id": 0, "id": 1, "name": 1, "role_id": 1, "phone": 1, "employee_code": 1}).sort("name", 1)]  # fmt: skip
+              async for u in db.users.find({"company_id": cid}, USER_PROJ).sort("name", 1)]  # fmt: skip
     mods = set(MODULES.values()) | set(await db.audit_logs.distinct("module_name", {"company_id": cid})) - {None}
     if not H.sees_p5(user):
         mods = {m for m in mods if not H.LEAK.search(m)}

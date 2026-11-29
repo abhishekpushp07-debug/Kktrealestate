@@ -48,7 +48,6 @@ from migrate_phase_g import migrate_phase_g
 from routers import (
     admin,
     audit,
-    history,
     auth,
     blocks,
     bookings,
@@ -63,6 +62,7 @@ from routers import (
     demo_refresh,
     documents,
     flats,
+    history,
     home,
     imports,
     leads,
