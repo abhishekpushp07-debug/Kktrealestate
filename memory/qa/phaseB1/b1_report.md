@@ -69,7 +69,13 @@ Baseline: phase-release-2. Evidence: /root/kkt_qa_archive/phase-b1/. Screenshots
 - **FIN golden vs phase-release-2:** 396 responses, 0 differences, 17 order-only lists.
 - **Permission matrix:** only the 3 new routes were added; 0 changed or removed. The OpenAPI snapshot was regenerated, with no breaking diff.
 - **Other gates:** oldmodel 8/8, CI BUILD CLEAN, SERVED == FRESH.
-- **Standalone full suite:** see the shards section below.
+- **Standalone full suite** at 1a92644 (4 shards, -n 1): 330 + 399 + 298 + 416 = 1,443 passed. The only failure is the historic f5. Q-96 IDENTICAL, peak memory 7,527 MB, no pod restart.
+- **Gate fixes made during the first suite run:**
+  - the mapping moved from services/ to routers/, because services must never import routers;
+  - the self-lockout reuses the registered `SELF_ACCESS_CHANGE` code;
+  - the summary route is audit-exempt, because it writes nothing;
+  - one lab tool needed formatting.
+- **Final-HEAD reruns:** harness 0 differences, FIN golden 0 differences, CI clean, SERVED == FRESH.
 
 ## What did not change
 - No role's permissions: no startup sync change, and no write unless a role is saved with a real change.
@@ -85,6 +91,7 @@ Baseline: phase-release-2. Evidence: /root/kkt_qa_archive/phase-b1/. Screenshots
 
 ## Files
 - `backend/routers/access_sections.py`
+- `backend/tests/test_audit_history.py`
 - `backend/routers/roles.py`
 - `backend/routers/powerful.py`
 - `backend/tests/test_b1_sections.py`
