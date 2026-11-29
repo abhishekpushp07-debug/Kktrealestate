@@ -557,18 +557,22 @@ export function EnqPeriod({ filters, setFilters }) {
       <button className="pw-fbtn" onClick={() => set(l0, l1)} data-testid="enq-period-last">
         Last month
       </button>
-      <DateInput
-        value={filters.from_date || ""}
-        max={filters.to_date || today}
-        onChange={(e) => set(e.target.value || null, filters.to_date)}
-        data-testid="enq-period-from"
-      />
-      <DateInput
-        value={filters.to_date || ""}
-        max={today}
-        onChange={(e) => set(filters.from_date, e.target.value || null)}
-        data-testid="enq-period-to"
-      />
+      <span className="enq-date">
+        <DateInput
+          value={filters.from_date || ""}
+          max={filters.to_date || today}
+          onChange={(e) => set(e.target.value || null, filters.to_date)}
+          data-testid="enq-period-from"
+        />
+      </span>
+      <span className="enq-date">
+        <DateInput
+          value={filters.to_date || ""}
+          max={today}
+          onChange={(e) => set(filters.from_date, e.target.value || null)}
+          data-testid="enq-period-to"
+        />
+      </span>
     </div>
   );
 }

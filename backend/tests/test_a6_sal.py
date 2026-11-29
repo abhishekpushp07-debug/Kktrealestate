@@ -64,9 +64,17 @@ def test_no_p5_req_891():
         assert d["account_only"] is True and not LEAK.search(json.dumps(d)), (code, LEAK.findall(json.dumps(d))[:5])
     s3 = _run(ao, "SAL-3").json()
     assert "discounts" not in s3 and s3["price_changes"]
+    names = {
+        v
+        for r in _run(ao, "SAL-1").json()["register"]
+        for k in ("customer_name", "broker", "sales_person", "flat")
+        if (v := r.get(k))
+    }  # fmt: skip  (user-entered names are data, not P5 labels)
     x = _run(ao, "SAL-1", path="/export/xlsx")
     wb = load_workbook(io.BytesIO(x.content))
-    text = " ".join(str(c.value) for ws in wb for row in ws.iter_rows() for c in row if c.value is not None)
+    text = " ".join(
+        str(c.value) for ws in wb for row in ws.iter_rows() for c in row if c.value is not None and c.value not in names
+    )
     assert not re.search(r"\bP5\b|List value|Discount", text)
 
 

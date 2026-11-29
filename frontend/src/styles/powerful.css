@@ -1383,3 +1383,15 @@ button.pw-cube:focus-visible {
   background: #fbe9e1;
   color: #7c2d12;
 }
+
+/* A5 Inquiries period bar: keep the shared DateInput compact */
+.enq-date {
+  display: inline-block;
+  width: 168px;
+  max-width: 46%;
+}
+.enq-date svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}

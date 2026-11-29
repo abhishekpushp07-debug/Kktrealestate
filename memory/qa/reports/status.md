@@ -1,4 +1,4 @@
-# Phase I reports — tie-out status · DB `kkt_eq_tie` · 2026-11-29T12:35:17+05:30
+# Phase I reports — tie-out status · DB `kkt_eq_tie` · 2026-11-29T13:15:11+05:30
 
 ## collections-v2 — DONE
 - **PASS** net Jama (receipt basis, all time) == Σ cleared receipts · report=`472147400000` raw=`472147400000`
@@ -184,8 +184,8 @@
 - **PASS** Σ refund paid == Σ refunds paid on cancelled bookings · report=`0` raw=`0`
 
 ## customer-statement — DONE
-- **PASS** bills − received − waived == Σ last running balance · report=`-62437000` raw=`-62437000`
-- **PASS** Σ bills == Σ booking Udhar · report=`240363000` raw=`240363000`
+- **PASS** bills − received − waived == Σ last running balance · report=`169985800` raw=`169985800`
+- **PASS** Σ bills == Σ booking Udhar · report=`492085800` raw=`492085800`
 
 ## collections — DONE
 - **PASS** new sheet == collections-v2 (group_by=month): 7 money totals · report=`{'cash_paise': 62689900000, 'account_paise': 224196000000, '` raw=`{'cash_paise': 62689900000, 'account_paise': 224196000000, '`
