@@ -14,6 +14,11 @@ Release-2 is Phases A3 (Inventories), A4 (Projects), A5 (Inquiries) and A6 (Sale
   - **Sales & Bookings** SAL-1…5 (Rose & gold): bookings, sales velocity, price changes and the rate-card timeline ("recorded by", not "approved by"), sales-person performance, and booking health.
 - **Account-only users** (no P5 permission) see only the Account share. They never see deal-based rates, discounts, list value or P5 words, on screen or in PDF/Excel. Phone numbers show only where the classic lead register already shows them.
 
+## Fixed in this publish: "storage not configured" right after a restart
+- **What happened (rare, live):** in about the first second after the server restarted, a customer opening a file in the portal could get "Storage unavailable — try again" (storage not configured). Opening it again a moment later worked.
+- **Why:** on startup the server checks its own web address. That check can run before the server is accepting requests, so it fails. The failure then made the server wait a short while before checking again, and a portal file open in that window was refused.
+- **Now:** a check that fails before the server has answered any request counts as "not checked yet". The first real staff, portal or file-link request checks again at once and the file opens. Nothing else about storage changes.
+
 ## Intentional correction: flat totals now count "Not for sale" flats
 - **What changes:** every total that counts flats now also counts flats marked Not for sale:
   - the inventory total on **Home**;

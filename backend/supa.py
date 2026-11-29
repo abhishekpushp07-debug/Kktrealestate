@@ -139,6 +139,7 @@ def host_ok() -> bool:
 
 
 _PROOF = {"failed_at": -1e9, "error": None, "tried_at": None}
+SERVING = {"on": False}  # set by infra.ObservabilityMiddleware on the first request this process handles
 _PROOF_LOCK = __import__("threading").Lock()
 PROOF_PATH = "/api/health/host-proof"
 
@@ -183,7 +184,9 @@ def self_verify_sync(timeout: float = 5.0, every: float = 10.0) -> bool:
         if ok:
             _verified(f"self-check via {u.netloc}")
         else:
-            _PROOF.update(failed_at=time.monotonic(), error=err)
+            # R2: a failure before this process has answered any request (not listening yet) is "not yet proven" —
+            # it must not hold the next real request back for the retry window
+            _PROOF.update(error=err, **({"failed_at": time.monotonic()} if SERVING["on"] else {}))
             log.info(
                 "[3SB] host self-check failed: %s (a staff / portal / signed-link request on the host still verifies)",
                 err,

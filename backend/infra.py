@@ -263,6 +263,7 @@ def _record_metrics(request: Request, response, ms: float, acc: list, rid: str) 
 class ObservabilityMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request, call_next):
         rid = request.headers.get("x-request-id") or uuid.uuid4().hex[:16]
+        __import__("supa").SERVING["on"] = True  # R2: the host self-check now knows the process is listening
         _BYPASS_HDR.set(request.headers.get("x-rate-limit-bypass"))
         clock.set_as_of(
             request.headers.get("x-as-of")
