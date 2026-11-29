@@ -423,6 +423,7 @@ def test_real_project_waits_for_smoke(monkeypatch):
     monkeypatch.setenv("KKT_SUPABASE_KEY", "x")
     d = _D()
     monkeypatch.setattr(media, "db", d)
+    monkeypatch.setitem(supa._ready, "buckets", False)  # earlier in-process fake-Supabase tests may leave it True
     for value, gated in (
         (None, True),
         ({"value": {"ok": False, "host": "abcdefgh.supabase.co"}}, True),
