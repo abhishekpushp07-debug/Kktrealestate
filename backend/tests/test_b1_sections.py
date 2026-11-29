@@ -202,7 +202,7 @@ def test_locks_version_and_permission(admin_headers, data, tmp_role):
         keep = [p for p in mine["permissions"] if p != "admin.role.view"]
         r = requests.put(f"{API}/roles/{mine['id']}/sections", json={"permissions": keep, "version": mine["version"]},
                          headers=admin_headers)  # fmt: skip
-        assert r.status_code == 409 and r.json()["code"] == "SELF_LOCKOUT", r.text
+        assert r.status_code == 409 and r.json()["code"] == "SELF_ACCESS_CHANGE", r.text
     cur = requests.get(f"{API}/roles/{tmp_role['id']}", headers=admin_headers).json()
     r = requests.put(f"{API}/roles/{tmp_role['id']}/sections",
                      json={"permissions": ["masters.project.view"], "version": cur["version"] - 1},

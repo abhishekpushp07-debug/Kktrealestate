@@ -139,7 +139,7 @@ ROLES_ACCESS = {"admin.role.view", "admin.role.edit", "admin.access_control.mana
 @router.get("/access/sections")
 async def section_tree(user: dict = Depends(require("admin.role.view"))):
     """B1 REQ-896/903: the one mapping (sections → subsections → reports) + Special powers + advanced-only codes."""
-    from services import access_sections
+    from routers import access_sections
 
     return access_sections.payload()
 
@@ -147,7 +147,7 @@ async def section_tree(user: dict = Depends(require("admin.role.view"))):
 @router.post("/roles/{role_id}/sections/summary")
 async def section_summary(role_id: str, body: SectionSave, user: dict = Depends(require("admin.role.view"))):
     """B1 REQ-899: "You are adding … / removing …" in section words, before saving."""
-    from services import access_sections
+    from routers import access_sections
 
     role = await get_or_404(db.roles, role_id, "Role", {"company_id": user["company_id"]})
     old, new = set(role.get("permissions") or []), set(body.permissions)
@@ -159,7 +159,7 @@ async def section_save(
     role_id: str, body: SectionSave, request: Request, user: dict = Depends(require("admin.role.edit"))
 ):
     """B1 REQ-899/900/902/906: same set → nothing written (byte-identical); stale version → refused; locks kept."""
-    from services import access_sections
+    from routers import access_sections
 
     before = await get_or_404(db.roles, role_id, "Role", {"company_id": user["company_id"]})
     if int(before.get("version") or 0) != body.version:
@@ -175,7 +175,7 @@ async def section_save(
     from services.rbac import user_role_ids
 
     if role_id in (user.get("role_ids") or user_role_ids(user)) and (old - new) & ROLES_ACCESS:
-        raise ApiError(409, "You cannot remove your own access to Roles", "SELF_LOCKOUT")
+        raise ApiError(409, "You cannot remove your own access to Roles", "SELF_ACCESS_CHANGE")
     try:
         after = await apply_update(
             db.roles, before, {"permissions": sorted(new)}, body.version if "version" in before else None, "Role"

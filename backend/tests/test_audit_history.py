@@ -54,6 +54,7 @@ EXEMPT_ROUTES = {
     "structure.py": {"floors_preview"},
     "documents.py": {"download", "presign"},
     "support.py": set(),
+    "roles.py": {"section_summary"},  # B1: computes the "adding / removing" words, writes nothing
 }
 
 
