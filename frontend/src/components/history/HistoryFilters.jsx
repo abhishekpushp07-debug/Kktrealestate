@@ -1,6 +1,8 @@
 import { useMemo, useState } from "react";
 import { X } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { NativeSelect } from "@/components/common/EliteInputs";
+import { DateInput } from "@/components/common/DateInput";
 
 export const FILTER_KEYS = [
   "people",
@@ -110,7 +112,7 @@ export function HistoryFilters({ opts, filters, archive, setFilter }) {
         className="h-9 w-64"
         data-testid="history-record-search"
       />
-      <select
+      <NativeSelect
         className={sel}
         value={filters.modules || ""}
         onChange={(e) => setFilter("modules", e.target.value)}
@@ -123,8 +125,8 @@ export function HistoryFilters({ opts, filters, archive, setFilter }) {
             {m}
           </option>
         ))}
-      </select>
-      <select
+      </NativeSelect>
+      <NativeSelect
         className={sel}
         value={filters.kinds || ""}
         onChange={(e) => setFilter("kinds", e.target.value)}
@@ -136,8 +138,8 @@ export function HistoryFilters({ opts, filters, archive, setFilter }) {
             {k.label}
           </option>
         ))}
-      </select>
-      <select
+      </NativeSelect>
+      <NativeSelect
         className={sel}
         value={filters.project_id || ""}
         onChange={(e) => {
@@ -152,8 +154,8 @@ export function HistoryFilters({ opts, filters, archive, setFilter }) {
             {p.name}
           </option>
         ))}
-      </select>
-      <select
+      </NativeSelect>
+      <NativeSelect
         className={sel}
         value={filters.tower_id || ""}
         onChange={(e) => setFilter("tower_id", e.target.value)}
@@ -165,11 +167,10 @@ export function HistoryFilters({ opts, filters, archive, setFilter }) {
             {t.name}
           </option>
         ))}
-      </select>
+      </NativeSelect>
       <label className="flex items-center gap-1 text-xs text-txt-secondary">
         From
-        <Input
-          type="date"
+        <DateInput
           value={filters.date_from || ""}
           onChange={(e) => setFilter("date_from", e.target.value)}
           className="h-9 w-36"
@@ -178,8 +179,7 @@ export function HistoryFilters({ opts, filters, archive, setFilter }) {
       </label>
       <label className="flex items-center gap-1 text-xs text-txt-secondary">
         To
-        <Input
-          type="date"
+        <DateInput
           value={filters.date_to || ""}
           onChange={(e) => setFilter("date_to", e.target.value)}
           className="h-9 w-36"
