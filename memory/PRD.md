@@ -1098,3 +1098,19 @@ See `/app/memory/prd_phase11c.md`. Tested: `/app/test_reports/iteration_13.json`
   - P5: Royal PDF/Excel for CUS-2…5; freshness, P5/KYC leak and tie-out tests; pooled quiet-window lab. Q-128/Q-135 not cleanly met: bookings at 10 users p95 +41 % (+56 % with no Powerful traffic, same bookings code). See the report.
   - Seed: `tools/lab/seed_a2_tester.py` (tscheck-a2, `--purge`).
   - Golden-rule checklist applied per pocket.
+
+## Phase A3 — Flexible inventory, Building view, Powerful Inventories (2026-11-29, tag `phase-a3`)
+- A3-1: `services/flat_status.py` is the single rule set behind `PATCH /flats/{id}/status`, `POST /inventory/bulk` and `POST /blocks/{id}/bulk-status`, plus the new `POST /inventory/status` and `POST /inventory/status/undo`.
+  - Any manual status can change to any other in one step. Booked and Sold are never changed.
+  - Each flat is checked against its own version, and the batch reports what it skipped.
+  - Undo is open for 15 seconds.
+  - New permission `inventory.hold.release_any`; without it a user can change only their own holds.
+- A3-2: Building view at `/inventory/building` (under Projects), plus a Building|Grid toggle on the project Inventory tab. Lazy chunk in pure SVG, about 15 KB gzip.
+- A3-3: the wizard picker shows held, blocked and not-for-sale units with their holder, gives access to the status panel, and offers "Hold for this customer".
+- A3-4: INV-1 to INV-5 Powerful Inventories. Each ties to the classic report it merges and keeps that report's permission. No-P5 viewers get no deal-based figures. Exports, hub cards and headlines added.
+- A3-5: gates green except the historic 3F failure.
+  - Approved preview purge of the mistaken probe booking.
+  - Golden probes are now limited to scratch copies.
+  - Inventory totals now count Not-for-sale flats; see memory/qa/release2/owner_notes.md.
+- Evidence: memory/qa/phaseA3/a3_report.md.
+- Backlog: Q-146 skyline Plan (≤900 ms, measured 1480 ms); INV seal wording.
