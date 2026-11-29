@@ -93,3 +93,21 @@ Preview figures (admin, all data; paise · ₹):
 - **Screenshots** (`tools/lab/a4_shots.py`): every tab of PRJ-1…5 and the Projects hub, for admin (day + night × 1440, day × 390 every tab, night × 390 overview) and accounts.ao (PRJ-1/4 show the no-access state). No page errors.
 - Gates: see the section below.
 EOF
+## Gate (archive: phase-a4/gate, base phase-a3-r2)
+| Gate | Result |
+|---|---|
+| Harness golden (384 responses, includes the Inventory sections and the INV golden) | **0 differences, 0 added fields** (7 order-only lists) |
+| FIN/CUS golden (396 entries) | 2 differences, both the intended additive `meta.sections` 3 → 4 rows (the new Projects section) for admin and accounts.ao; 0 added fields |
+| Tie-out (`run_tieout_copy.sh`, now on the re-seeded volume copy: 2,170 flats, 1,500 bookings) | 0 failed |
+| oldmodel · CI · served==fresh | 8/8 · CI BUILD CLEAN · SERVED == FRESH (re-checked at e7c297f) |
+| Q-96 | before/after recorded in the gate archive |
+| Standalone full suite (e1790f7) | 1413 passed, 15 skipped, 5 failed |
+
+The 5 full-suite failures:
+1. The historic `test_f5_project_statement_needs_project` (accepted).
+2. `test_no_pre_gst_total_labelled_agreement`: a bare "Agreement value" JSX label. It now reads "Agreement value (Account)".
+3. `test_sections_in_meta_and_aliases`: the expected section list now includes `prj`.
+4. `test_format_gate`: one line in prj.py over 160 characters, now split.
+5. `test_a_receipt_shows_at_once_in_fin1_fin2_fin3`: a FIN ties read under full-suite concurrency. It passes alone (15 passed with the three fixed tests) and touches no A4 code.
+
+2–4 were fixed in e7c297f and re-run green: A4, RC and permission-matrix tests 21 passed.
