@@ -126,3 +126,32 @@ def test_exports_with_data_sheet(admin_headers):
             f"{API}/powerful/prj/{code}/export/pdf", json={"filters": {}}, headers=admin_headers, timeout=120
         )
         assert p.status_code == 200 and p.content[:4] == b"%PDF"
+
+
+def test_no_p5_with_project_statement_prj1_prj4():
+    """A4-r1 REQ-863 on PRJ-1/PRJ-4: the tscheck no-P5 tester (tools/lab/seed_a4_nop5.py) has project_statement.view."""
+    h = _h("tscheck.nop5@kkt.in")
+    adm = _h("admin@kkt.in")
+    for code in ("PRJ-1", "PRJ-4"):
+        r = _run(h, code)
+        assert r.status_code == 200, r.text[:200]
+        d = r.json()
+        text = str(d)
+        assert d["account_only"] is True and "avg_rate" not in text
+        assert not re.search(r"p5|cash|total deal|\bdeal\b", text, re.I), re.findall(
+            r".{20}(?:p5|cash|deal).{20}", text, re.I
+        )[:3]
+        assert (
+            d["totals"]["value_sold"] < _run(adm, code).json()["totals"]["value_sold"]
+        )  # Agreement value < total deal
+    assert [x["term"] for x in _run(h, "PRJ-1").json()["definitions"]][0] == "Agreement value"
+
+
+def test_prj2_names_the_reconciling_item(admin_headers):
+    d = _run(admin_headers, "PRJ-2").json()
+    rec = d["reconciling"]
+    assert rec["total"] == sum(r["amount"] for r in rec["rows"]) == d["totals"]["reconciling"]
+    assert rec["text"].startswith("Classic Construction-vs-plan also counts unvoided stage bills of cancelled bookings")
+    assert any(x["term"] == "Reconciling item" for x in d["definitions"])
+    ao = _run(_h("accounts.ao@kkt.in"), "PRJ-2").json()["reconciling"]
+    assert ao["total"] <= rec["total"] and ao["text"].endswith("Account share.")

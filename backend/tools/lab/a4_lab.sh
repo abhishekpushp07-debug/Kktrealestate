@@ -10,7 +10,8 @@ if [ "$2" = "timing" ]; then
   mongosh -quiet "$MONGO_URL/$DST" --eval 'db.dropDatabase()' > /dev/null 2>&1
   exit 0
 fi
-mongodump --uri "$MONGO_URL" --db kkt_volume --archive --quiet | mongorestore --uri "$MONGO_URL" --archive --drop --quiet --nsFrom="kkt_volume.*" --nsTo="$DST.*"
+# A4-r1: from the canonical archive (the gate's post-suite cleanup drops the kkt_volume database)
+mongorestore --uri "$MONGO_URL" --gzip --archive=/root/kkt_db_backups/kkt_volume.archive.gz --quiet --nsFrom="kkt_volume.*" --nsTo="$DST.*" --drop || mongodump --uri "$MONGO_URL" --db kkt_volume --archive --quiet | mongorestore --uri "$MONGO_URL" --archive --drop --quiet --nsFrom="kkt_volume.*" --nsTo="$DST.*"
 DB_NAME=$DST python -c "import asyncio; from services.dues_engine import run_dues_for_all; print('dues', asyncio.run(run_dues_for_all()))" > $O/pre.log 2>&1
 (DB_NAME=$DST SEEDER_AS_OF_ENABLED=false KKT_JOB_SETTLE_S=86400 python -m uvicorn server:app --host 127.0.0.1 --port $PORT > /tmp/a4_$PORT.log 2>&1 &)
 for i in $(seq 1 150); do grep -q "background tasks complete" /tmp/a4_$PORT.log && break; sleep 2; done

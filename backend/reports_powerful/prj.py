@@ -12,7 +12,7 @@ from reports_powerful import base as B
 from reports_powerful import fin1
 from reports_powerful import inv as INV
 from services import billing_rule as BR
-from services import clock
+from services import clock, ttlcache
 from services import dues_engine as DE
 
 STAGE_TRIGGERS = ("ON_STAGE", "ON_POSSESSION")
@@ -96,6 +96,40 @@ async def instalments(
     return out
 
 
+async def _fin1(user: dict, f: dict) -> dict:
+    """A4-r1 Q-155: FIN-1 through FIN-1's own cache entry (same key as the router's), so PRJ-1/PRJ-4 and FIN-1 share one
+    build per data stamp. The INV-1 flat list is already shared the same way (reports_v3 rpt3:flats, its domain stamp)."""
+    from routers.powerful import CACHE_S, _key
+
+    return await ttlcache.cached(
+        _key("FIN-1", user, f, clock.today().isoformat()), CACHE_S, lambda: fin1.build(user, f)
+    )
+
+
+async def reconciling(user: dict, towers: dict) -> dict:
+    """A4-r1: the classic Construction-vs-plan also counts unvoided stage bills of Cancelled bookings (PRJ-2 counts
+    live bookings only). Named live, per tower; a no-P5 viewer gets the Account part only."""
+    p5 = B.sees_p5(user)
+    done = {tid: {s["stage_id"] for s in t["stages"] if s.get("status") == "Completed"} for tid, t in towers.items()}
+    ids = [
+        b["id"] async for b in db.bookings.find({"block_id": {"$in": list(towers)}, "status": "Cancelled"}, {"id": 1})
+    ]
+    per: dict = defaultdict(int)
+    async for d in db.demands.find({"booking_id": {"$in": ids}, "voided": {"$ne": True},
+                                    "trigger_type": {"$in": list(STAGE_TRIGGERS)}},
+                                   {"_id": 0, "block_id": 1, "trigger_stage_id": 1, "total_demand_paise": 1,
+                                    "account_demand_paise": 1}):  # fmt: skip
+        if d.get("trigger_stage_id") in done.get(d["block_id"], ()):
+            per[d["block_id"]] += d["total_demand_paise"] if p5 else d["account_demand_paise"]
+    rows = sorted(({"tower_id": k, "tower": towers[k]["tower"], "project_id": towers[k]["project_id"], "amount": v}
+                   for k, v in per.items() if v), key=lambda r: -r["amount"])  # fmt: skip
+    total = sum(r["amount"] for r in rows)
+    parts = ", ".join(f"{r['tower']} {inr(r['amount'])}" for r in rows)
+    text = (f"Classic Construction-vs-plan also counts unvoided stage bills of cancelled bookings: {inr(total)}"
+            + (f" ({parts})." if rows else ".") + ("" if p5 else " Account share."))  # fmt: skip
+    return {"total": total, "rows": rows, "text": text}
+
+
 def _bills(acc: dict, bk: dict, t: dict, live: list, p5: bool):
     """From the same live (non-voided) bills: the classic Construction-vs-plan rule sum, and bills > 90 days overdue."""
     cut = acc.setdefault("cut", (clock.today() - timedelta(days=90)).isoformat())
@@ -174,7 +208,7 @@ async def prj1(user: dict, f: dict) -> dict:
     towers = await _towers(user, f)
     pend_agr: list = []
     acc: dict = {}
-    fin, flats, ins, i4 = await asyncio.gather(fin1.build(user, f), INV._flats(user, f),
+    fin, flats, ins, i4 = await asyncio.gather(_fin1(user, f), INV._flats(user, f),
                                                instalments(user, f, towers, pend_agr, acc), INV.inv4(user, f))  # fmt: skip
     rows90 = acc.get("over90", [])
     over90 = {"rows": rows90, "total": sum(r["amount"] for r in rows90)}
@@ -264,7 +298,7 @@ def _ins1(t, facts):
 async def prj2(user: dict, f: dict) -> dict:
     towers = await _towers(user, f)
     acc: dict = {}
-    ins = await instalments(user, f, towers, acc=acc)
+    ins, rec = await asyncio.gather(instalments(user, f, towers, acc=acc), reconciling(user, towers))
     stage_dem = acc.get("stage_bills", 0)
     by_t = defaultdict(lambda: {"billed": 0, "unbilled": 0, "pending": 0, "unbilled_n": 0})
     stages = defaultdict(lambda: {"billed": 0, "unbilled": 0, "bookings": set()})
@@ -296,8 +330,10 @@ async def prj2(user: dict, f: dict) -> dict:
     billed = sum(r["billed"] for r in trows)
     totals = {"stages_done": sum(t["done"] for t in towers.values()), "stages": sum(t["n_stages"] for t in towers.values()),
               "billed": billed, "unbilled_n": len(unb), "unbilled": sum(i["amount"] for i in unb)}  # fmt: skip
-    return _shell("PRJ-2", "Construction vs Billing", "Have we billed every completed stage?", user, DEFS2,
-                  totals=totals, towers=trows, stages=srows, unbilled=unb, items=items, insights=_ins2(totals),
+    totals["reconciling"] = rec["total"]
+    return _shell("PRJ-2", "Construction vs Billing", "Have we billed every completed stage?", user,
+                  [*DEFS2, ("Reconciling item", rec["text"])], totals=totals, towers=trows, stages=srows, unbilled=unb,
+                  items=items, insights=[*_ins2(totals), rec["text"]], reconciling=rec, reconciling_rows=rec["rows"],
                   pairs=[("Σ billed stage instalments (engine) = Σ live stage bills (Construction vs plan rule)",
                           billed, stage_dem)])  # fmt: skip
 
@@ -368,7 +404,7 @@ DEFS3 = [("₹ to bill", "The dues engine's own preview of each not-yet-billed s
 async def prj4(user: dict, f: dict) -> dict:
     p5 = B.sees_p5(user)
     towers = await _towers(user, f)
-    fin_all, flats = await asyncio.gather(fin1.build(user, f), INV._flats(user, f))
+    fin_all, flats = await asyncio.gather(_fin1(user, f), INV._flats(user, f))
     rows, money = _measures(user, towers, fin_all, flats)
     for r in rows:
         r["_area"] = sum(x.get("area") or 0 for x in flats if x["tower_id"] == r["tower_id"] and x["status"] in SOLD)

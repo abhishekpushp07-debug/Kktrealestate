@@ -291,6 +291,11 @@ export function Prj2({ tab, r, onDrill }) {
           { id: "unbilled_amt", l: "₹ unbilled", v: t.unbilled ? inr(t.unbilled) : "All billed ✓" },
         ]}
       />
+      {r.reconciling && (
+        <p className="sub pw-recon" data-testid="prj2-reconciling">
+          ⓘ {r.reconciling.text}
+        </p>
+      )}
       <Panel title="Construction vs billed, per tower">
         <Dual rows={r.towers} />
       </Panel>

@@ -28,12 +28,12 @@ def p95(xs):
     return round(xs[max(0, int(0.95 * len(xs)) - 1)], 1)
 
 
-for code in ("PRJ-1", "PRJ-2", "PRJ-3", "PRJ-4", "PRJ-5"):
+# A4-r1: DOMAINS=money times "cold after a receipt" (only the money stamp moves); default = every stamp moves
+DOMAINS = os.environ.get("DOMAINS", "money,bookings,leads,inventory,service,other,bills").split(",")
+for code in os.environ.get("CODES", "PRJ-1,PRJ-2,PRJ-3,PRJ-4,PRJ-5").split(","):
     cold, warm = [], []
     for _ in range(30):
-        db.cache_stamps.update_many(
-            {}, {"$inc": dict.fromkeys(("money", "bookings", "leads", "inventory", "service", "other"), 1)}
-        )
+        db.cache_stamps.update_many({}, {"$inc": dict.fromkeys(DOMAINS, 1)})
         time.sleep(1.1)  # past the 1 s stamp memo
         r = requests.post(f"{API}/powerful/prj/{code}", json={"filters": {}}, headers=H, timeout=120)
         assert r.status_code == 200, r.text[:200]
