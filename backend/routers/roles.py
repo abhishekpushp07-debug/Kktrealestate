@@ -128,6 +128,75 @@ async def update_role(
     return after
 
 
+class SectionSave(StrictModel):
+    permissions: list[str]
+    version: int
+
+
+ROLES_ACCESS = {"admin.role.view", "admin.role.edit", "admin.access_control.manage"}
+
+
+@router.get("/access/sections")
+async def section_tree(user: dict = Depends(require("admin.role.view"))):
+    """B1 REQ-896/903: the one mapping (sections → subsections → reports) + Special powers + advanced-only codes."""
+    from services import access_sections
+
+    return access_sections.payload()
+
+
+@router.post("/roles/{role_id}/sections/summary")
+async def section_summary(role_id: str, body: SectionSave, user: dict = Depends(require("admin.role.view"))):
+    """B1 REQ-899: "You are adding … / removing …" in section words, before saving."""
+    from services import access_sections
+
+    role = await get_or_404(db.roles, role_id, "Role", {"company_id": user["company_id"]})
+    old, new = set(role.get("permissions") or []), set(body.permissions)
+    return access_sections.words(new - old, old - new) | {"changed": old != new}
+
+
+@router.put("/roles/{role_id}/sections")
+async def section_save(
+    role_id: str, body: SectionSave, request: Request, user: dict = Depends(require("admin.role.edit"))
+):
+    """B1 REQ-899/900/902/906: same set → nothing written (byte-identical); stale version → refused; locks kept."""
+    from services import access_sections
+
+    before = await get_or_404(db.roles, role_id, "Role", {"company_id": user["company_id"]})
+    if int(before.get("version") or 0) != body.version:
+        raise ApiError(409, "Changed by someone — reload", "VERSION_CONFLICT", {"current": before.get("version")})
+    old, new = set(before.get("permissions") or []), set(body.permissions)
+    if old == new:
+        return {"changed": False, "role": before}
+    bad = sorted(new - old - PERMISSION_SET)  # codes already held (even legacy ones) are kept as they are
+    if bad:
+        raise ApiError(422, f"Unknown permission codes: {', '.join(bad)}", "VALIDATION_ERROR")
+    if before.get("name") == "Super Admin":
+        raise ApiError(409, "Super Admin permissions cannot be changed", "SYSTEM_ROLE")
+    from services.rbac import user_role_ids
+
+    if role_id in (user.get("role_ids") or user_role_ids(user)) and (old - new) & ROLES_ACCESS:
+        raise ApiError(409, "You cannot remove your own access to Roles", "SELF_LOCKOUT")
+    try:
+        after = await apply_update(
+            db.roles, before, {"permissions": sorted(new)}, body.version if "version" in before else None, "Role"
+        )
+    except ApiError as e:
+        if e.code != "VERSION_CONFLICT":
+            raise
+        raise ApiError(409, "Changed by someone — reload", "VERSION_CONFLICT") from None
+    summary = access_sections.words(new - old, old - new)
+    await write_audit(
+        user,
+        "role.section_access",
+        "role",
+        role_id,
+        before={"permissions": before.get("permissions")},
+        after={"permissions": after["permissions"], **summary},
+        ip=client_ip(request),
+    )
+    return {"changed": True, "role": after, **summary}
+
+
 @router.delete("/roles/{role_id}")
 async def delete_role(role_id: str, request: Request, user: dict = Depends(require("admin.role.delete"))):
     before = await get_or_404(db.roles, role_id, "Role", {"company_id": user["company_id"]})

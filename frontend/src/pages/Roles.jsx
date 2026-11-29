@@ -1,4 +1,5 @@
 import { HistoryButton } from "@/components/common/HistoryTimeline";
+import { SectionAccess } from "@/components/access/SectionAccess";
 import { useAuth } from "@/context/AuthContext";
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -31,10 +32,12 @@ const ACTIONS = [
 ];
 const actionOf = (code) => code.split(".").pop();
 
-function RoleEditor({ role, groups, onSaved }) {
+function RoleEditor({ role, groups, sections, onSaved }) {
   const { can } = useAuth();
   const isNew = !role.id;
   const locked = role.is_system && role.name === "Super Admin";
+  const [tab, setTab] = useState("sections");
+  const [words, setWords] = useState(null);
   const [form, setForm] = useState({
     name: role.name || "",
     description: role.description || "",
@@ -80,9 +83,35 @@ function RoleEditor({ role, groups, onSaved }) {
     removed.length ||
     form.name !== (role.name || "") ||
     form.description !== (role.description || "");
+  const permsOnly =
+    !isNew && form.name === (role.name || "") && form.description === (role.description || "");
+  const review = async () => {
+    setWords(null);
+    setPreview(true);
+    if (!permsOnly) return;
+    try {
+      const r = await api.post(`/roles/${role.id}/sections/summary`, {
+        permissions: form.permissions,
+        version: role.version ?? 0,
+      });
+      setWords(r.data);
+    } catch (e) {
+      toast.error(errMsg(e));
+    }
+  };
   const save = async () => {
     setBusy(true);
     try {
+      if (permsOnly) {
+        await api.put(`/roles/${role.id}/sections`, {
+          permissions: form.permissions,
+          version: role.version ?? 0,
+        });
+        toast.success("Role saved");
+        setPreview(false);
+        onSaved(role);
+        return;
+      }
       const payload = role.is_system
         ? { version: role.version, description: form.description, permissions: form.permissions }
         : { ...form, version: role.version };
@@ -135,108 +164,143 @@ function RoleEditor({ role, groups, onSaved }) {
           Super Admin always has every permission — the matrix is read-only.
         </p>
       )}
-      <div className="flex flex-wrap items-center gap-3 px-6 pt-5">
-        <label className="relative min-w-[200px] max-w-xs flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-txt-muted" />
-          <input
-            className="input !h-9 !pl-9 text-sm"
-            placeholder="Search areas or permissions…"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            data-testid="perm-search"
+      <div className="flex flex-wrap gap-2 px-6 pt-5" role="tablist" data-testid="role-tabs">
+        {[
+          ["sections", "Section access"],
+          ["advanced", "Advanced"],
+        ].map(([k, l]) => (
+          <button
+            key={k}
+            type="button"
+            role="tab"
+            aria-selected={tab === k}
+            onClick={() => setTab(k)}
+            className={cn(
+              "min-h-[44px] rounded-full px-4 text-sm font-semibold",
+              tab === k ? "bg-ink-950 text-warm-50" : "bg-warm-100 text-txt-secondary",
+            )}
+            data-testid={`role-tab-${k}`}
+          >
+            {l}
+          </button>
+        ))}
+      </div>
+      {tab === "sections" && sections && (
+        <div className="px-3 py-5 sm:px-6">
+          <SectionAccess
+            data={sections}
+            value={form.permissions}
+            locked={locked}
+            onChange={(p) => setForm((f) => ({ ...f, permissions: p }))}
           />
-        </label>
-        <span className="text-xs text-txt-secondary" data-testid="perm-count">
-          {form.permissions.length} of {groups.reduce((a, g) => a + g.permissions.length, 0)}{" "}
-          permissions
-        </span>
-      </div>
-      <div className="overflow-x-auto px-6 py-5">
-        <table className="w-full min-w-[640px] text-sm" data-testid="permission-groups">
-          <thead>
-            <tr className="text-[11px] font-semibold uppercase tracking-wider text-txt-muted">
-              <th className="pb-3 text-left">Area</th>
-              {cols.map((c) => (
-                <th key={c} className="pb-3 text-center">
-                  {c}
-                </th>
-              ))}
-              <th className="pb-3 text-right">All</th>
-            </tr>
-          </thead>
-          <tbody>
-            {visible.map((g, i) => {
-              const codes = g.permissions.map((p) => p.code);
-              const n = codes.filter(has).length;
-              return (
-                <tr
-                  key={g.group}
-                  className={cn("h-12 border-t border-warm-100", i % 2 && "bg-warm-50/60")}
-                  data-testid={`perm-group-${g.group.replace(/\s+/g, "-").toLowerCase()}`}
-                >
-                  <td className="pr-4 font-semibold text-ink-950">
-                    {g.group}
-                    <span className="ml-2 text-xs font-normal text-txt-muted">
-                      {n}/{codes.length}
-                    </span>
-                  </td>
-                  {cols.map((a) => {
-                    const ps = g.permissions.filter((p) => actionOf(p.code) === a);
-                    return (
-                      <td key={a} className="text-center">
-                        {ps.map((p) => (
-                          <button
-                            key={p.code}
-                            type="button"
-                            title={p.label}
-                            onClick={() => toggle(p.code)}
-                            disabled={locked}
-                            className={cn(
-                              "mx-0.5 inline-grid h-7 w-7 place-items-center rounded-lg border transition-colors",
-                              has(p.code)
-                                ? "border-ink-950 bg-ink-950 text-warm-50"
-                                : "border-warm-200 bg-white text-transparent hover:border-gold",
-                              locked && "cursor-not-allowed",
-                            )}
-                            aria-pressed={has(p.code)}
-                            aria-label={p.label}
-                            data-testid={`perm-${p.code}`}
-                          >
-                            <Check className="h-3.5 w-3.5" />
-                          </button>
-                        ))}
-                      </td>
-                    );
-                  })}
-                  <td className="text-right">
-                    <button
-                      type="button"
-                      onClick={() => toggleGroup(g)}
-                      disabled={locked}
-                      className={cn(
-                        "inline-grid h-7 w-7 place-items-center rounded-lg border",
-                        n === codes.length
-                          ? "border-gold bg-gold text-on-accent"
-                          : n
-                            ? "border-warm-300 bg-warm-100 text-ink-950"
-                            : "border-warm-200 bg-white text-txt-muted",
-                      )}
-                      aria-label={`Toggle all ${g.group}`}
-                      data-testid={`perm-group-toggle-${g.group.replace(/\s+/g, "-").toLowerCase()}`}
-                    >
-                      {n === codes.length ? (
-                        <Check className="h-3.5 w-3.5" />
-                      ) : (
-                        <Minus className="h-3.5 w-3.5" />
-                      )}
-                    </button>
-                  </td>
+        </div>
+      )}
+      {tab === "advanced" && (
+        <>
+          <div className="flex flex-wrap items-center gap-3 px-6 pt-5">
+            <label className="relative min-w-[200px] max-w-xs flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-txt-muted" />
+              <input
+                className="input !h-9 !pl-9 text-sm"
+                placeholder="Search areas or permissions…"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                data-testid="perm-search"
+              />
+            </label>
+            <span className="text-xs text-txt-secondary" data-testid="perm-count">
+              {form.permissions.length} of {groups.reduce((a, g) => a + g.permissions.length, 0)}{" "}
+              permissions
+            </span>
+          </div>
+          <div className="overflow-x-auto px-6 py-5">
+            <table className="w-full min-w-[640px] text-sm" data-testid="permission-groups">
+              <thead>
+                <tr className="text-[11px] font-semibold uppercase tracking-wider text-txt-muted">
+                  <th className="pb-3 text-left">Area</th>
+                  {cols.map((c) => (
+                    <th key={c} className="pb-3 text-center">
+                      {c}
+                    </th>
+                  ))}
+                  <th className="pb-3 text-right">All</th>
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+              </thead>
+              <tbody>
+                {visible.map((g, i) => {
+                  const codes = g.permissions.map((p) => p.code);
+                  const n = codes.filter(has).length;
+                  return (
+                    <tr
+                      key={g.group}
+                      className={cn("h-12 border-t border-warm-100", i % 2 && "bg-warm-50/60")}
+                      data-testid={`perm-group-${g.group.replace(/\s+/g, "-").toLowerCase()}`}
+                    >
+                      <td className="pr-4 font-semibold text-ink-950">
+                        {g.group}
+                        <span className="ml-2 text-xs font-normal text-txt-muted">
+                          {n}/{codes.length}
+                        </span>
+                      </td>
+                      {cols.map((a) => {
+                        const ps = g.permissions.filter((p) => actionOf(p.code) === a);
+                        return (
+                          <td key={a} className="text-center">
+                            {ps.map((p) => (
+                              <button
+                                key={p.code}
+                                type="button"
+                                title={p.label}
+                                onClick={() => toggle(p.code)}
+                                disabled={locked}
+                                className={cn(
+                                  "mx-0.5 inline-grid h-7 w-7 place-items-center rounded-lg border transition-colors",
+                                  has(p.code)
+                                    ? "border-ink-950 bg-ink-950 text-warm-50"
+                                    : "border-warm-200 bg-white text-transparent hover:border-gold",
+                                  locked && "cursor-not-allowed",
+                                )}
+                                aria-pressed={has(p.code)}
+                                aria-label={p.label}
+                                data-testid={`perm-${p.code}`}
+                              >
+                                <Check className="h-3.5 w-3.5" />
+                              </button>
+                            ))}
+                          </td>
+                        );
+                      })}
+                      <td className="text-right">
+                        <button
+                          type="button"
+                          onClick={() => toggleGroup(g)}
+                          disabled={locked}
+                          className={cn(
+                            "inline-grid h-7 w-7 place-items-center rounded-lg border",
+                            n === codes.length
+                              ? "border-gold bg-gold text-on-accent"
+                              : n
+                                ? "border-warm-300 bg-warm-100 text-ink-950"
+                                : "border-warm-200 bg-white text-txt-muted",
+                          )}
+                          aria-label={`Toggle all ${g.group}`}
+                          data-testid={`perm-group-toggle-${g.group.replace(/\s+/g, "-").toLowerCase()}`}
+                        >
+                          {n === codes.length ? (
+                            <Check className="h-3.5 w-3.5" />
+                          ) : (
+                            <Minus className="h-3.5 w-3.5" />
+                          )}
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        </>
+      )}
       <div className="flex items-center justify-between gap-3 border-t border-warm-100 bg-warm-50/60 px-6 py-4">
         {!isNew && <HistoryButton entityType="role" entityId={role.id} label={role.name} />}
         {!role.is_system && !isNew && can("admin.role.edit") ? (
@@ -264,7 +328,7 @@ function RoleEditor({ role, groups, onSaved }) {
             variant="primary"
             why={!dirty && !isNew ? "No changes to save" : undefined}
             disabled={busy || (!dirty && !isNew)}
-            onClick={() => (isNew && !added.length ? save() : setPreview(true))}
+            onClick={() => (isNew && !added.length ? save() : review())}
             data-testid="role-save-btn"
           >
             {isNew ? "Create role" : "Review & save"}
@@ -279,6 +343,34 @@ function RoleEditor({ role, groups, onSaved }) {
             </DialogTitle>
           </DialogHeader>
           <div className="space-y-4 text-sm">
+            {words && (
+              <div className="space-y-3" data-testid="section-summary">
+                {words.adding.length > 0 && (
+                  <div>
+                    <p className="label text-sage">You are adding</p>
+                    <ul className="mt-1 space-y-1" data-testid="section-summary-adding">
+                      {words.adding.map((w) => (
+                        <li key={w} className="break-words text-ink-950">
+                          + {w}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+                {words.removing.length > 0 && (
+                  <div>
+                    <p className="label text-brick">You are removing</p>
+                    <ul className="mt-1 space-y-1" data-testid="section-summary-removing">
+                      {words.removing.map((w) => (
+                        <li key={w} className="break-words text-ink-950">
+                          − {w}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+            )}
             {added.length > 0 && (
               <div>
                 <p className="label text-sage">Granting {added.length}</p>
@@ -339,6 +431,7 @@ export default function Roles() {
   const { can } = useAuth();
   const { data: roles, loading, reload } = useFetch("/roles?page_size=100");
   const { data: perms } = useFetch("/permissions");
+  const { data: sections } = useFetch(can("admin.role.view") ? "/access/sections" : null);
   const [qs] = useSearchParams();
   const [selected, setSelected] = useState(qs.get("new") === "1" ? "new" : null);
   const items = roles?.items || [];
@@ -420,6 +513,7 @@ export default function Roles() {
           key={current.id || "new"}
           role={current}
           groups={perms.groups}
+          sections={sections}
           onSaved={(r) => {
             reload();
             setSelected(r?.id || null);

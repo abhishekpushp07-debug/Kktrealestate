@@ -11,6 +11,7 @@ import { useHeadlines } from "@/pages/Reports";
 import { UNIVERSAL_READY } from "@/lib/flags";
 import { RoyalToggle, useRoyal, useRoyalClass } from "@/components/royal";
 import { cn } from "@/lib/utils";
+import { useAuth } from "@/context/AuthContext";
 
 // RC REQ-816: each Classic segment takes its section colour (reports_plan_v3.md); RC-r1 REQ-827: Universal is
 // rose & gold (hero: deepest "royal" rose) and only the Booking register card takes amethyst & gold
@@ -121,8 +122,12 @@ const UNI_TILES = [
 export default function ReportsHubV3() {
   const royal = useRoyal();
   const rc = useRoyalClass("r-royal-bg");
+  const { can } = useAuth();
+  const universal = UNIVERSAL_READY && can("reports.outstanding.view"); // B1: the hub card follows the Universal tick
+  const { data: pws } = useFetch(can("reports.*") ? "/powerful/sections" : null);
+  const pw = new Set(pws?.sections || []);
   const { data, loading } = useFetch("/reports/v3");
-  const { data: figs } = useFetch(UNIVERSAL_READY ? "/universal/hub-figures" : null);
+  const { data: figs } = useFetch(universal ? "/universal/hub-figures" : null);
   const legacyKeys = useMemo(() => {
     const keys = new Set();
     for (const s of data?.segments || [])
@@ -146,7 +151,7 @@ export default function ReportsHubV3() {
         </div>
         <RoyalToggle />
       </header>
-      {UNIVERSAL_READY && (
+      {universal && (
         <section data-testid="hub-universal">
           <p className="rc-grpcap">Universal</p>
           <Bookmark
@@ -189,51 +194,61 @@ export default function ReportsHubV3() {
       <section data-testid="hub-powerful">
         <p className="rc-grpcap">Powerful</p>
         <div className="rc-row">
-          <Bookmark
-            to="/reports/powerful"
-            tone="fin"
-            photo={photoFor("powerful-entry", "Financials")}
-            label="Powerful"
-            caption="Financials — Money Position, Collections, Dues, GST, Forecast"
-            head="Powerful reports"
-            testid="hub-powerful-financials"
-          />
-          <Bookmark
-            to="/reports/powerful?s=inv"
-            tone="inv"
-            photo={photoFor("powerful-inv", "Inventories")}
-            label="Powerful"
-            caption="Inventories — Status board, Unsold stock, Type mix, Holds, Parking"
-            head="Powerful Inventories"
-            testid="hub-powerful-inventories"
-          />
-          <Bookmark
-            to="/reports/powerful?s=prj"
-            tone="prj"
-            photo={photoFor("powerful-prj", "Projects")}
-            label="Powerful"
-            caption="Projects — Snapshot, Construction vs billing, Next demands, Comparison, Milestones"
-            head="Powerful Projects"
-            testid="hub-powerful-projects"
-          />
-          <Bookmark
-            to="/reports/powerful?s=enq"
-            tone="enq"
-            photo={photoFor("powerful-enq", "Inquiries")}
-            label="Powerful"
-            caption="Inquiries — Funnel, Sources, Follow-ups, Site visits, Team pipeline"
-            head="Powerful Inquiries"
-            testid="hub-powerful-inquiries"
-          />
-          <Bookmark
-            to="/reports/powerful?s=sal"
-            tone="sal"
-            photo={photoFor("powerful-sal", "Sales & Bookings")}
-            label="Powerful"
-            caption="Sales & Bookings — Register, Velocity, Discounts, Team, Health"
-            head="Powerful Sales & Bookings"
-            testid="hub-powerful-sales"
-          />
+          {pw.has("fin") && (
+            <Bookmark
+              to="/reports/powerful"
+              tone="fin"
+              photo={photoFor("powerful-entry", "Financials")}
+              label="Powerful"
+              caption="Financials — Money Position, Collections, Dues, GST, Forecast"
+              head="Powerful reports"
+              testid="hub-powerful-financials"
+            />
+          )}
+          {pw.has("inv") && (
+            <Bookmark
+              to="/reports/powerful?s=inv"
+              tone="inv"
+              photo={photoFor("powerful-inv", "Inventories")}
+              label="Powerful"
+              caption="Inventories — Status board, Unsold stock, Type mix, Holds, Parking"
+              head="Powerful Inventories"
+              testid="hub-powerful-inventories"
+            />
+          )}
+          {pw.has("prj") && (
+            <Bookmark
+              to="/reports/powerful?s=prj"
+              tone="prj"
+              photo={photoFor("powerful-prj", "Projects")}
+              label="Powerful"
+              caption="Projects — Snapshot, Construction vs billing, Next demands, Comparison, Milestones"
+              head="Powerful Projects"
+              testid="hub-powerful-projects"
+            />
+          )}
+          {pw.has("enq") && (
+            <Bookmark
+              to="/reports/powerful?s=enq"
+              tone="enq"
+              photo={photoFor("powerful-enq", "Inquiries")}
+              label="Powerful"
+              caption="Inquiries — Funnel, Sources, Follow-ups, Site visits, Team pipeline"
+              head="Powerful Inquiries"
+              testid="hub-powerful-inquiries"
+            />
+          )}
+          {pw.has("sal") && (
+            <Bookmark
+              to="/reports/powerful?s=sal"
+              tone="sal"
+              photo={photoFor("powerful-sal", "Sales & Bookings")}
+              label="Powerful"
+              caption="Sales & Bookings — Register, Velocity, Discounts, Team, Health"
+              head="Powerful Sales & Bookings"
+              testid="hub-powerful-sales"
+            />
+          )}
           {one && (
             <Bookmark
               to={`/reports/v3/${one.key}`}

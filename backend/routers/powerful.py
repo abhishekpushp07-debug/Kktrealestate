@@ -225,6 +225,12 @@ def _strip_p5(x, account_only: bool):
     return x
 
 
+@router.get("/sections")
+async def sections(user: dict = Depends(VIEW)):
+    """B1: the Powerful sections this user may open (same _may rule as the landing) — the hub cards follow it."""
+    return {"sections": [k for k, _n, rs in SECTIONS if any(_may(user, r["code"]) for r in rs)]}
+
+
 @router.get("/meta")
 async def meta(user: dict = Depends(VIEW)):
     """Filter options from real data, the stored jewel of every project and tower, and the viewer's P5 rule."""

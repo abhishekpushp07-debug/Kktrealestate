@@ -75,6 +75,9 @@
  "DELETE /api/universal/views/{view_id}": [
   "reports.outstanding.view"
  ],
+ "GET /api/access/sections": [
+  "admin.role.view"
+ ],
  "GET /api/admin/access/registry": [
   "admin.access_control.manage"
  ],
@@ -825,6 +828,18 @@
   "reports.site_visit_conversion.view"
  ],
  "GET /api/powerful/meta": [
+  "reports.cancellations_refunds.view",
+  "reports.construction_vs_plan.view",
+  "reports.discount_register.view",
+  "reports.inventory.view",
+  "reports.inventory_control.view",
+  "reports.lead_funnel.view",
+  "reports.outstanding.view",
+  "reports.project_statement.view",
+  "reports.sales_team.view",
+  "reports.site_visit_conversion.view"
+ ],
+ "GET /api/powerful/sections": [
   "reports.cancellations_refunds.view",
   "reports.construction_vs_plan.view",
   "reports.discount_register.view",
@@ -2212,6 +2227,9 @@
  "POST /api/roles": [
   "admin.role.create"
  ],
+ "POST /api/roles/{role_id}/sections/summary": [
+  "admin.role.view"
+ ],
  "POST /api/roznamcha/contra": [
   "finance.roznamcha.deposit"
  ],
@@ -2335,6 +2353,9 @@
  ],
  "PUT /api/projects/{project_id}/setup/{section}": [
   "masters.project.edit"
+ ],
+ "PUT /api/roles/{role_id}/sections": [
+  "admin.role.edit"
  ],
  "PUT /api/uploads/{upload_id}/parts/{n}": [
   "<authenticated>"

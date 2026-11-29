@@ -13158,6 +13158,28 @@
     "title": "ScheduleIn",
     "type": "object"
    },
+   "SectionSave": {
+    "additionalProperties": false,
+    "properties": {
+     "permissions": {
+      "items": {
+       "type": "string"
+      },
+      "title": "Permissions",
+      "type": "array"
+     },
+     "version": {
+      "title": "Version",
+      "type": "integer"
+     }
+    },
+    "required": [
+     "permissions",
+     "version"
+    ],
+    "title": "SectionSave",
+    "type": "object"
+   },
    "Sel": {
     "properties": {
      "filters": {
@@ -16547,6 +16569,31 @@
  },
  "openapi": "3.1.0",
  "paths": {
+  "/api/access/sections": {
+   "get": {
+    "description": "B1 REQ-896/903: the one mapping (sections \u2192 subsections \u2192 reports) + Special powers + advanced-only codes.",
+    "operationId": "section_tree_api_access_sections_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Section Tree",
+    "tags": [
+     "roles"
+    ]
+   }
+  },
   "/api/admin/access/registry": {
    "get": {
     "operationId": "registry_api_admin_access_registry_get",
@@ -48029,6 +48076,31 @@
     ]
    }
   },
+  "/api/powerful/sections": {
+   "get": {
+    "description": "B1: the Powerful sections this user may open (same _may rule as the landing) \u2014 the hub cards follow it.",
+    "operationId": "sections_api_powerful_sections_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Sections",
+    "tags": [
+     "powerful-reports"
+    ]
+   }
+  },
   "/api/powerful/views": {
    "get": {
     "operationId": "list_views_api_powerful_views_get",
@@ -56074,6 +56146,118 @@
      }
     ],
     "summary": "Update Role",
+    "tags": [
+     "roles"
+    ]
+   }
+  },
+  "/api/roles/{role_id}/sections": {
+   "put": {
+    "description": "B1 REQ-899/900/902/906: same set \u2192 nothing written (byte-identical); stale version \u2192 refused; locks kept.",
+    "operationId": "section_save_api_roles__role_id__sections_put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "role_id",
+      "required": true,
+      "schema": {
+       "title": "Role Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SectionSave"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Section Save",
+    "tags": [
+     "roles"
+    ]
+   }
+  },
+  "/api/roles/{role_id}/sections/summary": {
+   "post": {
+    "description": "B1 REQ-899: \"You are adding \u2026 / removing \u2026\" in section words, before saving.",
+    "operationId": "section_summary_api_roles__role_id__sections_summary_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "role_id",
+      "required": true,
+      "schema": {
+       "title": "Role Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SectionSave"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Section Summary",
     "tags": [
      "roles"
     ]
