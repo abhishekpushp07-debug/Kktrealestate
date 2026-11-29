@@ -123,6 +123,8 @@ def test_jrn507_sign_in_rows_unknown_masked_never_a_password(owner):
     blob = json.dumps(rows)
     assert "Wrong-pass-123" not in blob and TEST_PASSWORD not in blob and not SECRET.search(blob)
     assert all(r["changes"][0]["label"] == "IP" for r in rows)
+    c = requests.get(f"{API}/history/count", params={"modules": "Sign-in"}, headers=owner).json()["count"]
+    assert c == DB.login_events.count_documents({"account_id": {"$exists": False}})
     old = requests.get(f"{API}/audit-logs/login-events?page_size=100", headers=owner).json()["items"]
     assert not [x for x in old if x.get("event") == "sign_out"]  # the old page is unchanged
 

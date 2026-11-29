@@ -59,10 +59,14 @@ async def list_history(
 @router.get("/count")
 async def count_history(f: dict = Depends(_filters), archive: bool | None = None, user: dict = Depends(VIEW)):
     """How many rows match (capped at 100,000 so a count never scans forever)."""
-    q = await H.build_query(user, f)
-    n = await db.audit_logs.count_documents(q, limit=100000)
-    if _archive(f, archive) and n < 100000:
-        n += await db.audit_logs_archive.count_documents(q, limit=100000 - n)
+    q, lq = await H.build_query(user, f), await H.build_login_query(user, f)
+    n = 0
+    for ph, coll, lcoll in H.PHASES:
+        if ph == "arch" and not _archive(f, archive):
+            break
+        for name, qq in ((coll, q), (lcoll, lq)):
+            if qq is not None and n < 100000:
+                n += await db[name].count_documents(qq, limit=100000 - n)
     return {"count": n, "capped": n >= 100000}
 
 
