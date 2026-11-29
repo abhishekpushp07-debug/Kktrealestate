@@ -34,6 +34,18 @@ import {
   Inv4,
   Inv5,
 } from "./Inv";
+import {
+  PRJ1_TABS,
+  PRJ2_TABS,
+  PRJ3_TABS,
+  PRJ4_TABS,
+  PRJ5_TABS,
+  Prj1,
+  Prj2,
+  Prj3,
+  Prj4,
+  Prj5,
+} from "./Prj";
 
 const EMPTY = {
   projects: [],
@@ -68,6 +80,11 @@ const TABS = {
   "INV-3": INV3_TABS,
   "INV-4": INV4_TABS,
   "INV-5": INV5_TABS,
+  "PRJ-1": PRJ1_TABS,
+  "PRJ-2": PRJ2_TABS,
+  "PRJ-3": PRJ3_TABS,
+  "PRJ-4": PRJ4_TABS,
+  "PRJ-5": PRJ5_TABS,
 };
 const VIEWS = {
   "FIN-1": Fin1,
@@ -85,11 +102,17 @@ const VIEWS = {
   "INV-3": Inv3,
   "INV-4": Inv4,
   "INV-5": Inv5,
+  "PRJ-1": Prj1,
+  "PRJ-2": Prj2,
+  "PRJ-3": Prj3,
+  "PRJ-4": Prj4,
+  "PRJ-5": Prj5,
 };
 const HUB = {
   fin: ["Financials", "Where is our money, who owes it, and what comes next?"],
   cus: ["Customers", "Who are our customers, how do they pay, and whom do we call today?"],
   inv: ["Inventories", "What is sold, held and free, and what is the rest worth?"],
+  prj: ["Projects", "How is each project doing, what is billed, and what comes next?"],
 };
 const EXTRA = {
   "FIN-2": (m) => [
@@ -133,6 +156,7 @@ function Hub({ meta }) {
   const figOf = (c) => {
     const x = hl.data?.[c];
     if (!x) return null;
+    if (c === "PRJ-2" && x.value === 0) return "All billed ✓"; // REQ-865: a 0 here is good news
     return x.kind === "money"
       ? inr(x.value)
       : x.kind === "percent"

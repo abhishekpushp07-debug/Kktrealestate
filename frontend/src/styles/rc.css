@@ -35,6 +35,12 @@
   --ac: #e9e4d8;
   --ac2: #ffffff;
 }
+[data-tone="prj"] {
+  --g1: #1a0b2b;
+  --g2: #4a2370;
+  --ac: #e7b9a6;
+  --ac2: #fbe9e1;
+}
 [data-tone="lead"] {
   --g1: #261603;
   --g2: #6b450c;

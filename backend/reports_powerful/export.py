@@ -172,9 +172,54 @@ TABLES |= {
 }  # fmt: skip
 
 
+COUNT |= {"units", "sold", "stages_done", "stages", "unbilled_n", "towers_pending", "agreement_pending", "towers",
+          "projects", "on_time", "delayed", "running_late", "avg_delay", "not_scheduled", "replanned", "bookings",
+          "done", "n_stages", "delay_days", "replans", "bookings_billed", "score"}  # fmt: skip
+PCT = {"sold_pct", "collected_pct", "construction_pct", "billed_pct", "next_stage"}  # next_stage: text, not ₹
+COUNT |= PCT
+CUBES |= {
+    "PRJ-1": [("sold_pct", "Sold %"), ("value_sold", "₹ sold"), ("collected_pct", "Collected %"), ("due", "Due"),
+              ("construction_pct", "Construction %"), ("next_stage", "Next stage"), ("agreement_pending", "Agreement pending")],
+    "PRJ-2": [("stages_done", "Stages done"), ("billed", "Billed ₹"), ("unbilled_n", "Unbilled completed"),
+              ("unbilled", "₹ unbilled")],
+    "PRJ-3": [("towers_pending", "Towers with a next stage"), ("next_amount", "₹ to bill on the next stage"),
+              ("next_account", "Account share"), ("next_p5", "P5 share"), ("agreement_pending", "Agreement pending")],
+    "PRJ-4": [("towers", "Towers"), ("projects", "Projects"), ("value_sold", "₹ sold"), ("due", "Due")],
+    "PRJ-5": [("on_time", "On time"), ("delayed", "Delayed"), ("running_late", "Running late"),
+              ("avg_delay", "Average delay days"), ("waiting", "₹ waiting on delay")],
+}  # fmt: skip
+_PT = [("project", "Project", T), ("tower", "Tower", T)]
+TABLES |= {
+    "PRJ-1": [("Towers", "towers", [*_PT, ("sold_pct", "Sold %", N), ("value_sold", "₹ sold", M),
+                                    ("collected_pct", "Collected %", N), ("due", "Due", M),
+                                    ("construction_pct", "Construction %", N), ("next_stage", "Next stage", T)])],
+    "PRJ-2": [("Towers", "towers", [*_PT, ("done", "Stages done", N), ("n_stages", "Stages", N),
+                                    ("construction_pct", "Construction %", N), ("billed_pct", "Billed %", N),
+                                    ("billed", "Billed", M), ("unbilled_n", "Unbilled", N), ("unbilled", "₹ unbilled", M)]),
+              ("Unbilled", "unbilled", [("booking", "Booking", T), ("tower", "Tower", T), ("stage", "Stage", T),
+                                        ("instalment", "Instalment", T), ("amount", "Expected", M)]),
+              ("Stages", "stages", [("tower", "Tower", T), ("stage", "Stage", T), ("completed_on", "Completed", T),
+                                    ("bookings_billed", "Bookings billed", N), ("billed", "Billed", M),
+                                    ("unbilled", "Unbilled", M)])],
+    "PRJ-3": [("Next stage", "table", [*_PT, ("next_stage", "Next stage", T), ("planned", "Planned", T),
+                                       ("bookings", "Bookings", N), ("amount", "₹ to bill", M), ("account", "Account", M),
+                                       ("p5", "P5", M), ("agreement_pending", "Agreement pending", N)]),
+              ("Months", "months", [("month", "Month", T), ("amount", "₹ to bill", M)])],
+    "PRJ-4": [("Towers", "towers", [*_PT, ("sold_pct", "Sold %", N), ("value_sold", "₹ sold", M),
+                                    ("avg_rate", "Average rate", M), ("collected_pct", "Collected %", N),
+                                    ("due", "Due", M), ("construction_pct", "Construction %", N), ("score", "Ahead on", N)]),
+              ("Projects", "projects", [("project", "Project", T), ("sold_pct", "Sold %", N), ("value_sold", "₹ sold", M),
+                                        ("avg_rate", "Average rate", M), ("collected_pct", "Collected %", N),
+                                        ("due", "Due", M), ("construction_pct", "Construction %", N)])],
+    "PRJ-5": [("Stages", "rows", [*_PT, ("stage", "Stage", T), ("state", "State", T), ("baseline", "Baseline", T),
+                                  ("planned", "Planned", T), ("actual", "Actual", T), ("delay_days", "Delay days", N),
+                                  ("replanned", "Re-planned", T), ("waiting", "₹ waiting", M)])],
+}  # fmt: skip
+
+
 def _cols(code: str, cols: list, rows: list) -> list:
     """CUS: a column no row carries (an amount not sent to an Account-only viewer) is left out. FIN unchanged."""
-    return [c for c in cols if not code.startswith(("CUS", "INV")) or any(c[0] in r for r in rows)]
+    return [c for c in cols if not code.startswith(("CUS", "INV", "PRJ")) or any(c[0] in r for r in rows)]
 
 
 SAPPHIRE = colors.HexColor("#143b8c")

@@ -92,7 +92,12 @@ def _refuse_snapshot_mid_rebuild(src):
                 ("flat_types", "name"),
                 ("payment_plans", "name"),
             )
-            if (n := src[c].count_documents({f: ts}))
+            # A4: the approved, idempotent tscheck-a4 fixture tower (tools/seed_a4.py) is not tester lineage
+            if (
+                n := src[c].count_documents(
+                    {f: ts} if c != "blocks" else {"$and": [{f: ts}, {f: {"$ne": "tscheck-a4 Tower"}}]}
+                )
+            )
         }
         if left:
             raise RuntimeError(

@@ -22,11 +22,24 @@ export const SECTION = {
     c2s: "#eef6f5",
     t: ["#0c7c78", "#e9e4d8", "#0c5256"],
   },
+  prj: {
+    c1: "#4a2370",
+    c2: "#d8a48f",
+    c2a: "rgba(216,164,143,.55)",
+    c2s: "#f5eef8",
+    t: ["#6b3fa0", "#d8a48f", "#3d1f5c"],
+  },
 };
 
 // A2: a report's section from its code; FIN keeps its /powerful/fin/... API path
-export const secOf = (code) => ({ CUS: "cus", INV: "inv" })[String(code).slice(0, 3)] || "fin";
-export const SEC_NAME = { fin: "Financials", cus: "Customers", inv: "Inventories" };
+export const secOf = (code) =>
+  ({ CUS: "cus", INV: "inv", PRJ: "prj" })[String(code).slice(0, 3)] || "fin";
+export const SEC_NAME = {
+  fin: "Financials",
+  cus: "Customers",
+  inv: "Inventories",
+  prj: "Projects",
+};
 
 export const secVars = (s) => ({
   "--c1": s.c1,

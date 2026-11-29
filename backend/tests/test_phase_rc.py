@@ -10,7 +10,8 @@ from tests.test_phase_a1b_r1_leak import LEAK
 
 API = f"{BASE}/api/powerful"
 KEYS = {"FIN-1": "due", "FIN-2": "collected", "FIN-3": "overdue", "CUS-2": "on_time_pct", "CUS-3": "call_now",
-        "CUS-4": "complete_pct", "INV-1": "available", "INV-2": "value"}  # fmt: skip
+        "CUS-4": "complete_pct", "INV-1": "available", "INV-2": "value", "PRJ-1": "sold_pct",
+        "PRJ-2": "unbilled"}  # fmt: skip
 
 
 def _ao() -> dict:
@@ -35,7 +36,7 @@ def test_headline_equals_the_report_no_filter_figure(admin_headers):
         cards = _cards(h)["cards"]
         may = {c for c in KEYS if requests.post(f"{API}/{c[:3].lower()}/{c}", json={"filters": {}}, headers=h,
                                                 timeout=300).status_code == 200}  # fmt: skip
-        assert set(cards) == may and may >= set(KEYS) - {"INV-1"}, (who, sorted(cards))
+        assert set(cards) == may and may >= set(KEYS) - {"INV-1", "PRJ-1"}, (who, sorted(cards))
         for code, key in ((c, k) for c, k in KEYS.items() if c in may):
             r = _report(h, code)
             v = r["totals"][key]  # other tests move money and inventory in parallel: a fresh headline must then match

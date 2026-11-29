@@ -207,6 +207,15 @@ export default function ReportsHubV3() {
             head="Powerful Inventories"
             testid="hub-powerful-inventories"
           />
+          <Bookmark
+            to="/reports/powerful?s=prj"
+            tone="prj"
+            photo={photoFor("powerful-prj", "Projects")}
+            label="Powerful"
+            caption="Projects — Snapshot, Construction vs billing, Next demands, Comparison, Milestones"
+            head="Powerful Projects"
+            testid="hub-powerful-projects"
+          />
           {one && (
             <Bookmark
               to={`/reports/v3/${one.key}`}

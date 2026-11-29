@@ -43,6 +43,7 @@
  ],
  "DELETE /api/powerful/views/{view_id}": [
   "reports.cancellations_refunds.view",
+  "reports.construction_vs_plan.view",
   "reports.inventory.view",
   "reports.inventory_control.view",
   "reports.outstanding.view",
@@ -774,6 +775,7 @@
  ],
  "GET /api/powerful/books/{book_id}": [
   "reports.cancellations_refunds.view",
+  "reports.construction_vs_plan.view",
   "reports.inventory.view",
   "reports.inventory_control.view",
   "reports.outstanding.view",
@@ -782,6 +784,7 @@
  ],
  "GET /api/powerful/books/{book_id}/file": [
   "reports.cancellations_refunds.view",
+  "reports.construction_vs_plan.view",
   "reports.inventory.view",
   "reports.inventory_control.view",
   "reports.outstanding.view",
@@ -790,6 +793,7 @@
  ],
  "GET /api/powerful/headlines": [
   "reports.cancellations_refunds.view",
+  "reports.construction_vs_plan.view",
   "reports.inventory.view",
   "reports.inventory_control.view",
   "reports.outstanding.view",
@@ -798,6 +802,7 @@
  ],
  "GET /api/powerful/meta": [
   "reports.cancellations_refunds.view",
+  "reports.construction_vs_plan.view",
   "reports.inventory.view",
   "reports.inventory_control.view",
   "reports.outstanding.view",
@@ -806,6 +811,7 @@
  ],
  "GET /api/powerful/views": [
   "reports.cancellations_refunds.view",
+  "reports.construction_vs_plan.view",
   "reports.inventory.view",
   "reports.inventory_control.view",
   "reports.outstanding.view",
@@ -2036,6 +2042,7 @@
  ],
  "POST /api/powerful/fin/{code}": [
   "reports.cancellations_refunds.view",
+  "reports.construction_vs_plan.view",
   "reports.inventory.view",
   "reports.inventory_control.view",
   "reports.outstanding.view",
@@ -2044,6 +2051,7 @@
  ],
  "POST /api/powerful/fin/{code}/drill": [
   "reports.cancellations_refunds.view",
+  "reports.construction_vs_plan.view",
   "reports.inventory.view",
   "reports.inventory_control.view",
   "reports.outstanding.view",
@@ -2052,6 +2060,7 @@
  ],
  "POST /api/powerful/fin/{code}/export/{fmt}": [
   "reports.cancellations_refunds.view",
+  "reports.construction_vs_plan.view",
   "reports.inventory.view",
   "reports.inventory_control.view",
   "reports.outstanding.view",
@@ -2060,6 +2069,7 @@
  ],
  "POST /api/powerful/views": [
   "reports.cancellations_refunds.view",
+  "reports.construction_vs_plan.view",
   "reports.inventory.view",
   "reports.inventory_control.view",
   "reports.outstanding.view",
@@ -2068,6 +2078,7 @@
  ],
  "POST /api/powerful/{section}/{code}": [
   "reports.cancellations_refunds.view",
+  "reports.construction_vs_plan.view",
   "reports.inventory.view",
   "reports.inventory_control.view",
   "reports.outstanding.view",
@@ -2076,6 +2087,7 @@
  ],
  "POST /api/powerful/{section}/{code}/drill": [
   "reports.cancellations_refunds.view",
+  "reports.construction_vs_plan.view",
   "reports.inventory.view",
   "reports.inventory_control.view",
   "reports.outstanding.view",
@@ -2084,6 +2096,7 @@
  ],
  "POST /api/powerful/{section}/{code}/export/{fmt}": [
   "reports.cancellations_refunds.view",
+  "reports.construction_vs_plan.view",
   "reports.inventory.view",
   "reports.inventory_control.view",
   "reports.outstanding.view",

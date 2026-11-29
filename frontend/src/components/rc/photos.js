@@ -87,6 +87,12 @@ export const PHOTO_OF = {
   "INV-4": "hourglass",
   "INV-5": "parking",
   "powerful-inv": "tower",
+  "PRJ-1": "aerial",
+  "PRJ-2": "construction",
+  "PRJ-3": "forecast",
+  "PRJ-4": "tower",
+  "PRJ-5": "hourglass",
+  "powerful-prj": "aerial",
 };
 
 const GROUP_PHOTO = {
@@ -99,6 +105,7 @@ const GROUP_PHOTO = {
   Universal: "aerial",
   Financials: "money",
   Inventories: "tower",
+  Projects: "aerial",
 };
 
 export function photoFor(key, group) {
