@@ -25,14 +25,15 @@ def main():
     a.add_argument("--limit", type=int, default=0)
     x = a.parse_args()
     B = x.base + "/api"
-    t = requests.post(f"{B}/auth/login", json={"email": "admin@kkt.in", "password": os.environ["DEMO_PASSWORD"]})
+    s = requests.Session()
+    t = s.post(f"{B}/auth/login", json={"email": "admin@kkt.in", "password": os.environ["DEMO_PASSWORD"]})
     h = {"Authorization": f"Bearer {t.json()['access_token']}"}
-    r = requests.post(f"{B}/powerful/cus/CUS-1", json={"filters": {}}, headers=h, timeout=120).json()
+    r = s.post(f"{B}/powerful/cus/CUS-1", json={"filters": {}}, headers=h, timeout=120).json()
     bad, n = [], 0
     for c in r["customers"][: x.limit or None]:
         n += 1
         cid = c["customer_id"]
-        mine = {b["id"]: b for b in requests.get(f"{B}/customers/{cid}", headers=h, timeout=60).json()["bookings"]}
+        mine = {b["id"]: b for b in s.get(f"{B}/customers/{cid}", headers=h, timeout=60).json()["bookings"]}
         ss = [mine[b["booking_id"]]["summary"] for b in c["bookings"]]
         c360 = {
             "billed": sum(s["total_udhar_paise"] for s in ss),
@@ -41,9 +42,9 @@ def main():
                 max(s[k], 0) for s in ss for k in ("cash_due_paise", "account_due_paise", "other_charges_due_paise")
             ),
         }
-        st = requests.get(f"{B}/reports/v3/customer-statement", params={"customer": cid}, headers=h, timeout=60).json()
+        st = s.get(f"{B}/reports/v3/customer-statement", params={"customer": cid}, headers=h, timeout=60).json()
         tt = st["totals"]
-        pdf = requests.get(
+        pdf = s.get(
             f"{B}/reports/v3/customer-statement/export.pdf", params={"customer": cid}, headers=h, timeout=120
         )
         text = "".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(pdf.content)).pages)
