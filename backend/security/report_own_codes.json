@@ -1,0 +1,699 @@
+{
+ "CUS-1": {
+  "own_view": "reports.cus1.view",
+  "shared_view": [
+   "reports.outstanding.view"
+  ]
+ },
+ "CUS-2": {
+  "own_view": "reports.cus2.view",
+  "shared_view": [
+   "reports.outstanding.view"
+  ]
+ },
+ "CUS-3": {
+  "own_view": "reports.cus3.view",
+  "shared_view": [
+   "reports.outstanding.view"
+  ]
+ },
+ "CUS-4": {
+  "own_view": "reports.cus4.view",
+  "shared_view": [
+   "reports.outstanding.view"
+  ]
+ },
+ "CUS-5": {
+  "own_view": "reports.cus5.view",
+  "shared_view": [
+   "reports.cancellations_refunds.view"
+  ]
+ },
+ "ENQ-1": {
+  "own_view": "reports.enq1.view",
+  "shared_view": [
+   "reports.lead_funnel.view"
+  ]
+ },
+ "ENQ-2": {
+  "own_view": "reports.enq2.view",
+  "shared_view": [
+   "reports.lead_funnel.view"
+  ]
+ },
+ "ENQ-3": {
+  "own_view": "reports.enq3.view",
+  "shared_view": [
+   "reports.lead_funnel.view"
+  ]
+ },
+ "ENQ-4": {
+  "own_view": "reports.enq4.view",
+  "shared_view": [
+   "reports.site_visit_conversion.view"
+  ]
+ },
+ "ENQ-5": {
+  "own_view": "reports.enq5.view",
+  "shared_view": [
+   "reports.lead_funnel.view"
+  ]
+ },
+ "FIN-1": {
+  "own_view": "reports.fin1.view",
+  "shared_view": [
+   "reports.project_statement.view",
+   "reports.outstanding.view"
+  ]
+ },
+ "FIN-2": {
+  "own_view": "reports.fin2.view",
+  "shared_view": [
+   "reports.project_statement.view",
+   "reports.outstanding.view"
+  ]
+ },
+ "FIN-3": {
+  "own_view": "reports.fin3.view",
+  "shared_view": [
+   "reports.project_statement.view",
+   "reports.outstanding.view"
+  ]
+ },
+ "FIN-4": {
+  "own_view": "reports.fin4.view",
+  "shared_view": [
+   "reports.project_statement.view",
+   "reports.outstanding.view"
+  ]
+ },
+ "FIN-5": {
+  "own_view": "reports.fin5.view",
+  "shared_view": [
+   "reports.project_statement.view",
+   "reports.outstanding.view"
+  ]
+ },
+ "INV-1": {
+  "own_view": "reports.inv1.view",
+  "shared_view": [
+   "reports.inventory_control.view"
+  ]
+ },
+ "INV-2": {
+  "own_view": "reports.inv2.view",
+  "shared_view": [
+   "reports.inventory.view"
+  ]
+ },
+ "INV-3": {
+  "own_view": "reports.inv3.view",
+  "shared_view": [
+   "reports.sales_team.view"
+  ]
+ },
+ "INV-4": {
+  "own_view": "reports.inv4.view",
+  "shared_view": [
+   "reports.inventory.view"
+  ]
+ },
+ "INV-5": {
+  "own_view": "reports.inv5.view",
+  "shared_view": [
+   "reports.inventory.view"
+  ]
+ },
+ "PRJ-1": {
+  "own_view": "reports.prj1.view",
+  "shared_view": [
+   "reports.project_statement.view"
+  ]
+ },
+ "PRJ-2": {
+  "own_view": "reports.prj2.view",
+  "shared_view": [
+   "reports.construction_vs_plan.view"
+  ]
+ },
+ "PRJ-3": {
+  "own_view": "reports.prj3.view",
+  "shared_view": [
+   "reports.outstanding.view"
+  ]
+ },
+ "PRJ-4": {
+  "own_view": "reports.prj4.view",
+  "shared_view": [
+   "reports.project_statement.view"
+  ]
+ },
+ "PRJ-5": {
+  "own_view": "reports.prj5.view",
+  "shared_view": [
+   "reports.construction_vs_plan.view"
+  ]
+ },
+ "SAL-1": {
+  "own_view": "reports.sal1.view",
+  "shared_view": [
+   "reports.sales_team.view"
+  ]
+ },
+ "SAL-2": {
+  "own_view": "reports.sal2.view",
+  "shared_view": [
+   "reports.sales_team.view"
+  ]
+ },
+ "SAL-3": {
+  "own_view": "reports.sal3.view",
+  "shared_view": [
+   "reports.discount_register.view"
+  ]
+ },
+ "SAL-4": {
+  "own_view": "reports.sal4.view",
+  "shared_view": [
+   "reports.sales_team.view"
+  ]
+ },
+ "SAL-5": {
+  "own_view": "reports.sal5.view",
+  "shared_view": [
+   "reports.outstanding.view"
+  ]
+ },
+ "advance-holders": {
+  "own_export": "reports.r_advance_holders.export",
+  "own_view": "reports.r_advance_holders.view",
+  "shared_export": [
+   "reports.outstanding.export"
+  ],
+  "shared_view": [
+   "reports.outstanding.view"
+  ]
+ },
+ "agreements": {
+  "own_export": "reports.r_agreements.export",
+  "own_view": "reports.r_agreements.view",
+  "shared_export": [
+   "reports.sales_team.export"
+  ],
+  "shared_view": [
+   "reports.sales_team.view"
+  ]
+ },
+ "bank-receipts": {
+  "own_export": "reports.r_bank_receipts.export",
+  "own_view": "reports.r_bank_receipts.view",
+  "shared_export": [
+   "reports.bank_wise.export"
+  ],
+  "shared_view": [
+   "reports.bank_wise.view"
+  ]
+ },
+ "bills-vs-collection": {
+  "own_export": "reports.r_bills_vs_collection.export",
+  "own_view": "reports.r_bills_vs_collection.view",
+  "shared_export": [
+   "reports.demand_vs_collection.export"
+  ],
+  "shared_view": [
+   "reports.demand_vs_collection.view"
+  ]
+ },
+ "booking-health": {
+  "own_export": "reports.r_booking_health.export",
+  "own_view": "reports.r_booking_health.view",
+  "shared_export": [
+   "reports.outstanding.export"
+  ],
+  "shared_view": [
+   "reports.outstanding.view"
+  ]
+ },
+ "booking-register": {
+  "own_export": "reports.r_booking_register.export",
+  "own_view": "reports.r_booking_register.view",
+  "shared_export": [
+   "reports.sales_team.export"
+  ],
+  "shared_view": [
+   "reports.sales_team.view"
+  ]
+ },
+ "call-list": {
+  "own_export": "reports.r_call_list.export",
+  "own_view": "reports.r_call_list.view",
+  "shared_export": [
+   "reports.outstanding.export"
+  ],
+  "shared_view": [
+   "reports.outstanding.view"
+  ]
+ },
+ "cancellations": {
+  "own_export": "reports.r_cancellations.export",
+  "own_view": "reports.r_cancellations.view",
+  "shared_export": [
+   "reports.cancellations_refunds.export"
+  ],
+  "shared_view": [
+   "reports.cancellations_refunds.view"
+  ]
+ },
+ "cancelled-customers": {
+  "own_export": "reports.r_cancelled_customers.export",
+  "own_view": "reports.r_cancelled_customers.view",
+  "shared_export": [
+   "reports.cancellations_refunds.export"
+  ],
+  "shared_view": [
+   "reports.cancellations_refunds.view"
+  ]
+ },
+ "cash-vs-account": {
+  "own_export": null,
+  "own_view": null,
+  "shared_export": [
+   "reports.cash_vs_account.export"
+  ],
+  "shared_view": [
+   "reports.cash_vs_account.view"
+  ]
+ },
+ "cheques": {
+  "own_export": "reports.r_cheques.export",
+  "own_view": "reports.r_cheques.view",
+  "shared_export": [
+   "reports.cheque_register.export"
+  ],
+  "shared_view": [
+   "reports.cheque_register.view"
+  ]
+ },
+ "collections": {
+  "own_export": "reports.r_collections.export",
+  "own_view": "reports.r_collections.view",
+  "shared_export": [
+   "reports.collections.export"
+  ],
+  "shared_view": [
+   "reports.collections.view"
+  ]
+ },
+ "construction-vs-plan": {
+  "own_export": "reports.r_construction_vs_plan.export",
+  "own_view": "reports.r_construction_vs_plan.view",
+  "shared_export": [
+   "reports.construction_vs_plan.export"
+  ],
+  "shared_view": [
+   "reports.construction_vs_plan.view"
+  ]
+ },
+ "customer-ageing": {
+  "own_export": "reports.r_customer_ageing.export",
+  "own_view": "reports.r_customer_ageing.view",
+  "shared_export": [
+   "reports.outstanding.export"
+  ],
+  "shared_view": [
+   "reports.outstanding.view"
+  ]
+ },
+ "customer-directory": {
+  "own_export": "reports.r_customer_directory.export",
+  "own_view": "reports.r_customer_directory.view",
+  "shared_export": [
+   "reports.outstanding.export"
+  ],
+  "shared_view": [
+   "reports.outstanding.view"
+  ]
+ },
+ "customer-statement": {
+  "own_export": "reports.r_customer_statement.export",
+  "own_view": "reports.r_customer_statement.view",
+  "shared_export": [
+   "reports.outstanding.export"
+  ],
+  "shared_view": [
+   "reports.outstanding.view"
+  ]
+ },
+ "customer-status": {
+  "own_export": "reports.r_customer_status.export",
+  "own_view": "reports.r_customer_status.view",
+  "shared_export": [
+   "reports.outstanding.export"
+  ],
+  "shared_view": [
+   "reports.outstanding.view"
+  ]
+ },
+ "day-book": {
+  "own_export": "reports.r_day_book.export",
+  "own_view": "reports.r_day_book.view",
+  "shared_export": [
+   "reports.roznamcha.export"
+  ],
+  "shared_view": [
+   "reports.roznamcha.view"
+  ]
+ },
+ "discount-register": {
+  "own_export": "reports.r_discount_register.export",
+  "own_view": "reports.r_discount_register.view",
+  "shared_export": [
+   "reports.discount_register.export"
+  ],
+  "shared_view": [
+   "reports.discount_register.view"
+  ]
+ },
+ "follow-ups": {
+  "own_export": "reports.r_follow_ups.export",
+  "own_view": "reports.r_follow_ups.view",
+  "shared_export": [
+   "reports.lead_funnel.export"
+  ],
+  "shared_view": [
+   "reports.lead_funnel.view"
+  ]
+ },
+ "hold-register": {
+  "own_export": "reports.r_hold_register.export",
+  "own_view": "reports.r_hold_register.view",
+  "shared_export": [
+   "reports.inventory.export"
+  ],
+  "shared_view": [
+   "reports.inventory.view",
+   "masters.flat.view"
+  ]
+ },
+ "inventory-status": {
+  "own_export": "reports.r_inventory_status.export",
+  "own_view": "reports.r_inventory_status.view",
+  "shared_export": [
+   "reports.inventory.export"
+  ],
+  "shared_view": [
+   "reports.inventory.view",
+   "masters.flat.view"
+  ]
+ },
+ "kyc-pending": {
+  "own_export": "reports.r_kyc_pending.export",
+  "own_view": "reports.r_kyc_pending.view",
+  "shared_export": [
+   "reports.outstanding.export"
+  ],
+  "shared_view": [
+   "reports.outstanding.view"
+  ]
+ },
+ "landowner": {
+  "own_export": "reports.r_landowner.export",
+  "own_view": "reports.r_landowner.view",
+  "shared_export": [
+   "reports.inventory_control.export"
+  ],
+  "shared_view": [
+   "reports.inventory_control.view"
+  ]
+ },
+ "lead-ageing": {
+  "own_export": "reports.r_lead_ageing.export",
+  "own_view": "reports.r_lead_ageing.view",
+  "shared_export": [
+   "reports.lead_funnel.export"
+  ],
+  "shared_view": [
+   "reports.lead_funnel.view"
+  ]
+ },
+ "lead-funnel": {
+  "own_export": "reports.r_lead_funnel.export",
+  "own_view": "reports.r_lead_funnel.view",
+  "shared_export": [
+   "reports.lead_funnel.export"
+  ],
+  "shared_view": [
+   "reports.lead_funnel.view"
+  ]
+ },
+ "lead-register": {
+  "own_export": "reports.r_lead_register.export",
+  "own_view": "reports.r_lead_register.view",
+  "shared_export": [
+   "reports.lead_funnel.export"
+  ],
+  "shared_view": [
+   "reports.lead_funnel.view"
+  ]
+ },
+ "lost-leads": {
+  "own_export": "reports.r_lost_leads.export",
+  "own_view": "reports.r_lost_leads.view",
+  "shared_export": [
+   "reports.lead_funnel.export"
+  ],
+  "shared_view": [
+   "reports.lead_funnel.view"
+  ]
+ },
+ "other-charges": {
+  "own_export": "reports.r_other_charges.export",
+  "own_view": "reports.r_other_charges.view",
+  "shared_export": [
+   "reports.other_charges.export"
+  ],
+  "shared_view": [
+   "reports.other_charges.view"
+  ]
+ },
+ "outstanding": {
+  "own_export": "reports.r_outstanding.export",
+  "own_view": "reports.r_outstanding.view",
+  "shared_export": [
+   "reports.outstanding.export"
+  ],
+  "shared_view": [
+   "reports.outstanding.view"
+  ]
+ },
+ "parking": {
+  "own_export": "reports.r_parking.export",
+  "own_view": "reports.r_parking.view",
+  "shared_export": [
+   "reports.inventory.export"
+  ],
+  "shared_view": [
+   "reports.inventory.view",
+   "masters.flat.view"
+  ]
+ },
+ "payment-behaviour": {
+  "own_export": "reports.r_payment_behaviour.export",
+  "own_view": "reports.r_payment_behaviour.view",
+  "shared_export": [
+   "reports.outstanding.export"
+  ],
+  "shared_view": [
+   "reports.outstanding.view"
+  ]
+ },
+ "plan-position": {
+  "own_export": "reports.r_plan_position.export",
+  "own_view": "reports.r_plan_position.view",
+  "shared_export": [
+   "reports.outstanding.export"
+  ],
+  "shared_view": [
+   "reports.outstanding.view"
+  ]
+ },
+ "price-list": {
+  "own_export": "reports.r_price_list.export",
+  "own_view": "reports.r_price_list.view",
+  "shared_export": [
+   "reports.inventory.export"
+  ],
+  "shared_view": [
+   "reports.inventory.view",
+   "masters.flat.view"
+  ]
+ },
+ "project-statement": {
+  "own_export": "reports.r_project_statement.export",
+  "own_view": "reports.r_project_statement.view",
+  "shared_export": [
+   "reports.project_statement.export"
+  ],
+  "shared_view": [
+   "reports.project_statement.view"
+  ]
+ },
+ "realised-rate": {
+  "own_export": "reports.r_realised_rate.export",
+  "own_view": "reports.r_realised_rate.view",
+  "shared_export": [
+   "reports.sales_team.export"
+  ],
+  "shared_view": [
+   "reports.sales_team.view"
+  ]
+ },
+ "receivables-forecast": {
+  "own_export": "reports.r_receivables_forecast.export",
+  "own_view": "reports.r_receivables_forecast.view",
+  "shared_export": [
+   "reports.receivables_forecast.export"
+  ],
+  "shared_view": [
+   "reports.receivables_forecast.view"
+  ]
+ },
+ "response-time": {
+  "own_export": "reports.r_response_time.export",
+  "own_view": "reports.r_response_time.view",
+  "shared_export": [
+   "reports.lead_funnel.export"
+  ],
+  "shared_view": [
+   "reports.lead_funnel.view"
+  ]
+ },
+ "sales-summary": {
+  "own_export": "reports.r_sales_summary.export",
+  "own_view": "reports.r_sales_summary.view",
+  "shared_export": [
+   "reports.sales_team.export"
+  ],
+  "shared_view": [
+   "reports.sales_team.view"
+  ]
+ },
+ "sales-team": {
+  "own_export": "reports.r_sales_team.export",
+  "own_view": "reports.r_sales_team.view",
+  "shared_export": [
+   "reports.sales_team.export"
+  ],
+  "shared_view": [
+   "reports.sales_team.view"
+  ]
+ },
+ "sales-velocity": {
+  "own_export": "reports.r_sales_velocity.export",
+  "own_view": "reports.r_sales_velocity.view",
+  "shared_export": [
+   "reports.inventory.export"
+  ],
+  "shared_view": [
+   "reports.inventory.view",
+   "masters.flat.view"
+  ]
+ },
+ "service-sla": {
+  "own_export": "reports.r_service_sla.export",
+  "own_view": "reports.r_service_sla.view",
+  "shared_export": [
+   "reports.service_sla.export"
+  ],
+  "shared_view": [
+   "reports.service_sla.view"
+  ]
+ },
+ "source-performance": {
+  "own_export": "reports.r_source_performance.export",
+  "own_view": "reports.r_source_performance.view",
+  "shared_export": [
+   "reports.lead_funnel.export"
+  ],
+  "shared_view": [
+   "reports.lead_funnel.view"
+  ]
+ },
+ "stacking-plan": {
+  "own_export": "reports.r_stacking_plan.export",
+  "own_view": "reports.r_stacking_plan.view",
+  "shared_export": [
+   "reports.inventory.export"
+  ],
+  "shared_view": [
+   "reports.inventory.view",
+   "masters.flat.view"
+  ]
+ },
+ "stage-bills": {
+  "own_export": "reports.r_stage_bills.export",
+  "own_view": "reports.r_stage_bills.view",
+  "shared_export": [
+   "reports.outstanding.export"
+  ],
+  "shared_view": [
+   "reports.outstanding.view"
+  ]
+ },
+ "team-pipeline": {
+  "own_export": "reports.r_team_pipeline.export",
+  "own_view": "reports.r_team_pipeline.view",
+  "shared_export": [
+   "reports.lead_funnel.export"
+  ],
+  "shared_view": [
+   "reports.lead_funnel.view"
+  ]
+ },
+ "transfers": {
+  "own_export": "reports.r_transfers.export",
+  "own_view": "reports.r_transfers.view",
+  "shared_export": [
+   "reports.sales_team.export"
+  ],
+  "shared_view": [
+   "reports.sales_team.view"
+  ]
+ },
+ "universal": {
+  "own_view": "reports.universal.view",
+  "shared_view": [
+   "reports.outstanding.view"
+  ]
+ },
+ "visit-conversion": {
+  "own_export": "reports.r_visit_conversion.export",
+  "own_view": "reports.r_visit_conversion.view",
+  "shared_export": [
+   "reports.site_visit_conversion.export"
+  ],
+  "shared_view": [
+   "reports.site_visit_conversion.view"
+  ]
+ },
+ "visit-register": {
+  "own_export": "reports.r_visit_register.export",
+  "own_view": "reports.r_visit_register.view",
+  "shared_export": [
+   "reports.site_visit_conversion.export"
+  ],
+  "shared_view": [
+   "reports.site_visit_conversion.view"
+  ]
+ },
+ "waivers": {
+  "own_export": "reports.r_waivers.export",
+  "own_view": "reports.r_waivers.view",
+  "shared_export": [
+   "reports.waiver_register.export"
+  ],
+  "shared_view": [
+   "reports.waiver_register.view"
+  ]
+ }
+}

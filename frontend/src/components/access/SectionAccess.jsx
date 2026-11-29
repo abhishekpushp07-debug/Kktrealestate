@@ -2,22 +2,36 @@ import { useState } from "react";
 import { Check, ChevronDown, Minus, ShieldAlert } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const codesOf = (n, kind) =>
-  n.children ? n.children.flatMap((k) => codesOf(k, kind)) : n[kind] || [];
+const leavesOf = (n) => (n.children ? n.children.flatMap(leavesOf) : [n]);
+const ALT = { see: "any", change: "change_any" };
+const codeState = (codes, has) => {
+  if (!codes.length) return null;
+  const k = codes.filter(has).length;
+  return k === codes.length ? "on" : k ? "partial" : "off";
+};
+// B1b: a report leaf is on when its own code is held OR any of today's shared codes is
+const leafState = (n, kind, has) =>
+  (n[kind] || []).length && (n[ALT[kind]] || []).some(has) ? "on" : codeState(n[kind] || [], has);
+const nodeState = (n, kind, has) => {
+  const st = leavesOf(n)
+    .map((l) => leafState(l, kind, has))
+    .filter(Boolean);
+  if (!st.length) return null;
+  if (st.every((s) => s === "on")) return "on";
+  return st.some((s) => s !== "off") ? "partial" : "off";
+};
 
-function Tick({ codes, has, onSet, locked, testId, label }) {
-  if (!codes.length)
+function Tick({ state, onClick, locked, testId, label }) {
+  if (!state)
     return <span className="inline-block shrink-0" style={{ width: 44, height: 44 }} aria-hidden />;
-  const n = codes.filter(has).length;
-  const state = n === codes.length ? "on" : n ? "partial" : "off";
   return (
     <button
       type="button"
       disabled={locked}
-      onClick={() => onSet(codes, state !== "on")}
+      onClick={() => onClick(state !== "on")}
       aria-pressed={state === "on" ? "true" : state === "partial" ? "mixed" : "false"}
       aria-label={label}
-      title={state === "partial" ? `Partial: ${n} of ${codes.length}` : label}
+      title={state === "partial" ? `Partial: ${label}` : label}
       style={{ width: 44, height: 44, minWidth: 44 }}
       className={cn(
         "grid h-11 w-11 shrink-0 place-items-center rounded-xl border transition-colors",
@@ -34,12 +48,16 @@ function Tick({ codes, has, onSet, locked, testId, label }) {
   );
 }
 
-function Row({ node, depth, has, onSet, locked }) {
+function Row({ node, depth, ctx }) {
+  const { has, toggle, locked } = ctx;
   const [open, setOpen] = useState(false);
-  const see = codesOf(node, "see");
-  const change = codesOf(node, "change");
-  const missing = [...see, ...change].filter((c) => !has(c));
-  const held = [...see, ...change].length - missing.length;
+  const missing = node.children
+    ? []
+    : ["see", "change"].flatMap((k) =>
+        (node[ALT[k]] || []).some(has) ? [] : (node[k] || []).filter((c) => !has(c)),
+      );
+  const held = ["see", "change"].some((k) => ["on", "partial"].includes(leafState(node, k, has)));
+  const via = node.children ? [] : (node.any || []).filter(has);
   const id = node.id.replace(/[^a-z0-9]+/gi, "-");
   return (
     <div className={cn(depth === 0 && "rounded-2xl border border-warm-100 bg-white")}>
@@ -71,31 +89,35 @@ function Row({ node, depth, has, onSet, locked }) {
             </p>
             {node.note ? (
               <p className="text-[11px] text-[var(--accent)]">{node.note}</p>
-            ) : held > 0 && missing.length > 0 ? (
+            ) : held && missing.length > 0 ? (
               <p className="text-[11px] text-txt-muted" data-testid={`sec-missing-${id}`}>
                 Partial · missing {missing.join(", ")}
               </p>
             ) : null}
+            {via.length > 0 && (
+              <p className="text-[11px] text-txt-muted" data-testid={`sec-via-${id}`}>
+                Open through the shared access “{via.map((c) => ctx.labels?.[c] || c).join("”, “")}”
+              </p>
+            )}
             {node.shares?.length > 0 && (
               <p className="text-[11px] text-txt-muted" data-testid={`sec-shares-${id}`}>
-                Same See tick also opens: {node.shares.slice(0, 5).join(", ")}
+                {node.id.startsWith("reports.shared.") ? "Opens" : "Its shared code also opens"}:{" "}
+                {node.shares.slice(0, 5).join(", ")}
                 {node.shares.length > 5 ? ` +${node.shares.length - 5} more` : ""}
               </p>
             )}
           </div>
         )}
         <Tick
-          codes={see}
-          has={has}
-          onSet={onSet}
+          state={nodeState(node, "see", has)}
+          onClick={(on) => toggle(node, "see", on)}
           locked={locked}
           label={`See ${node.label}`}
           testId={`sec-see-${id}`}
         />
         <Tick
-          codes={change}
-          has={has}
-          onSet={onSet}
+          state={nodeState(node, "change", has)}
+          onClick={(on) => toggle(node, "change", on)}
           locked={locked}
           label={`Can change ${node.label}`}
           testId={`sec-change-${id}`}
@@ -104,7 +126,7 @@ function Row({ node, depth, has, onSet, locked }) {
       {node.children && open && (
         <div className={cn(depth === 0 && "border-t border-warm-100 pb-1")}>
           {node.children.map((k) => (
-            <Row key={k.id} node={k} depth={depth + 1} has={has} onSet={onSet} locked={locked} />
+            <Row key={k.id} node={k} depth={depth + 1} ctx={ctx} />
           ))}
         </div>
       )}
@@ -135,9 +157,8 @@ function Specials({ data, has, onSet, locked }) {
               </p>
             </div>
             <Tick
-              codes={s.codes}
-              has={has}
-              onSet={onSet}
+              state={codeState(s.codes, has)}
+              onClick={(on) => onSet(s.codes, on)}
               locked={locked}
               label={s.label}
               testId={`special-${s.id}`}
@@ -157,11 +178,34 @@ function Specials({ data, has, onSet, locked }) {
 export function SectionAccess({ data, value, onChange, locked }) {
   const set = new Set(value);
   const has = (c) => set.has(c);
+  const emit = (n) =>
+    onChange(value.filter((c) => n.has(c)).concat([...n].filter((c) => !value.includes(c))));
   const onSet = (codes, on) => {
     const n = new Set(value);
     codes.forEach((c) => (on ? n.add(c) : n.delete(c)));
-    onChange(value.filter((c) => n.has(c)).concat([...n].filter((c) => !value.includes(c))));
+    emit(n);
   };
+  const all = data.tree.flatMap(leavesOf);
+  // B1b REQ-909: unticking a report that is open through a shared code swaps that code for the own codes of the
+  // other reports it opened, so they stay open
+  const toggle = (node, kind, on) => {
+    const n = new Set(value);
+    const mine = leavesOf(node);
+    mine.forEach((l) => {
+      (l[kind] || []).forEach((c) => (on ? n.add(c) : n.delete(c)));
+      if (on) return;
+      (l[ALT[kind]] || [])
+        .filter((c) => n.has(c))
+        .forEach((c) => {
+          n.delete(c);
+          all
+            .filter((o) => !mine.includes(o) && (o[ALT[kind]] || []).includes(c))
+            .forEach((o) => (o[kind] || []).forEach((x) => n.add(x)));
+        });
+    });
+    emit(n);
+  };
+  const ctx = { has, toggle, locked, labels: data.code_labels };
   const extra = data.advanced_only.filter(has);
   return (
     <div className="space-y-4" data-testid="section-access">
@@ -171,7 +215,7 @@ export function SectionAccess({ data, value, onChange, locked }) {
       </div>
       <div className="space-y-2">
         {data.tree.map((n) => (
-          <Row key={n.id} node={n} depth={0} has={has} onSet={onSet} locked={locked} />
+          <Row key={n.id} node={n} depth={0} ctx={ctx} />
         ))}
       </div>
       <Specials data={data} has={has} onSet={onSet} locked={locked} />

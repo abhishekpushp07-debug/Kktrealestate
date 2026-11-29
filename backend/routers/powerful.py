@@ -39,41 +39,15 @@ from services import jewels, ttlcache
 from utils import ApiError, client_ip, now_iso, write_audit
 
 router = APIRouter(prefix="/powerful", tags=["powerful-reports"])
-FIN_PERMS = ("reports.project_statement.view", "reports.outstanding.view")
-CUS_PERMS = ("reports.outstanding.view",)
-CUS5_PERMS = ("reports.cancellations_refunds.view",)
-INV_PERMS = {  # A3-4 REQ-853: each INV report keeps the permission of the classic report it merges
-    "INV-1": ("reports.inventory_control.view",),
-    "INV-2": ("reports.inventory.view",),
-    "INV-3": ("reports.sales_team.view",),
-    "INV-4": ("reports.inventory.view",),
-    "INV-5": ("reports.inventory.view",),
-}
-PRJ_PERMS = {  # A4 REQ-862
-    "PRJ-1": ("reports.project_statement.view",),
-    "PRJ-2": ("reports.construction_vs_plan.view",),
-    "PRJ-3": ("reports.outstanding.view",),
-    "PRJ-4": ("reports.project_statement.view",),
-    "PRJ-5": ("reports.construction_vs_plan.view",),
-}
-ENQ_PERMS = {  # A5 REQ-878
-    "ENQ-1": ("reports.lead_funnel.view",),
-    "ENQ-2": ("reports.lead_funnel.view",),
-    "ENQ-3": ("reports.lead_funnel.view",),
-    "ENQ-4": ("reports.site_visit_conversion.view",),
-    "ENQ-5": ("reports.lead_funnel.view",),
-}
-SAL_PERMS = {  # A6 REQ-892 (SAL-2's Velocity tab also needs reports.inventory.view: checked in the builder)
-    "SAL-1": ("reports.sales_team.view",),
-    "SAL-2": ("reports.sales_team.view",),
-    "SAL-3": ("reports.discount_register.view",),
-    "SAL-4": ("reports.sales_team.view",),
-    "SAL-5": ("reports.outstanding.view",),
-}
-SEC_PERMS = INV_PERMS | PRJ_PERMS | ENQ_PERMS | SAL_PERMS
-VIEW = require_any(
-    *FIN_PERMS, *CUS5_PERMS, *{p for ps in SEC_PERMS.values() for p in ps}, fresh=True
-)  # A2: opens on ANY Powerful report · R1: perms read now
+from services.report_access import (  # noqa: E402  B1b: ONE report gate (own code OR today's shared code)
+    ENQ_PERMS,
+    all_view_codes,
+    may_open,
+    opened_as,
+    powerful_shared,
+)
+
+VIEW = require_any(*sorted(all_view_codes()), fresh=True)  # A2: opens on ANY Powerful report · R1: perms read now
 REPORTS = [
     {"code": "FIN-1", "name": "Money Position", "question": "Where is all our money right now?", "ready": True},
     {
@@ -150,16 +124,11 @@ BUILDERS = {"FIN-1": fin1.build, "FIN-2": fin2.build, "FIN-3": fin3.build, "FIN-
             "CUS-5": cus5.build, **inv.BUILDERS, **prj.BUILDERS, **enq.BUILDERS, **sal.BUILDERS}  # fmt: skip
 
 
-def _perms(code: str) -> tuple:
-    if code in SEC_PERMS:
-        return SEC_PERMS[code]
-    return FIN_PERMS if code.startswith("FIN") else CUS5_PERMS if code == "CUS-5" else CUS_PERMS
+_perms = powerful_shared
 
 
 def _may(user: dict, code: str) -> bool:
-    from permissions import canonical
-
-    return any(canonical(p) in user["permissions"] for p in _perms(code))
+    return may_open(user, code)
 
 
 def _allow(user: dict, code: str, section: str | None = None) -> None:
@@ -357,7 +326,8 @@ async def _run(code: str, user: dict, f: Filters, section: str | None = None) ->
         raise ApiError(422, "From date is after the to date", "VALIDATION_ERROR")
     # A5: follow-up state moves with the clock, so ENQ-3/ENQ-5 builds are keyed to the minute as well
     tail = f":{int(time.time() // 60)}" if code in enq.LIVE else ""  # a minute bucket, not a date
-    return await ttlcache.cached(_key(code, user, fd, today, tail), CACHE_S, lambda: BUILDERS[code](user, fd))
+    async with opened_as(user, code) as u:  # B1b: own-code opens build as today's shared-code holder
+        return await ttlcache.cached(_key(code, user, fd, today, tail), CACHE_S, lambda: BUILDERS[code](u, fd))
 
 
 CACHE_S = 600  # A1-d: keyed on the shared data stamp, so any write gives a fresh build; repeats are instant
@@ -572,7 +542,8 @@ async def drill_section(section: str, code: str, body: DrillBody, user: dict = D
     out = await _run(code, user, body.filters, section)
     if code == "CUS-1" and body.by == "customer":  # the card's bills-and-receipts timeline
         own = {r["booking_id"]: body.id for r in out["items"] if r["customer_id"] == body.id}
-        rows = await cus1.timeline(user, body.filters.model_dump(), own)
+        async with opened_as(user, code) as u:
+            rows = await cus1.timeline(u, body.filters.model_dump(), own)
         return _strip_p5({"rows": rows, "count": len(rows)}, out["account_only"])
     hidden = (body.id == "waivers" and not out.get("waivers_visible")) or (body.id == "forfeit" and out["account_only"])
     if code == "CUS-5" and body.by == "cube" and hidden:  # REQ-811 / waiver_register.view: a hidden cube has no rows

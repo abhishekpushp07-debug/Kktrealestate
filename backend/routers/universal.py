@@ -12,7 +12,8 @@ from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
 from db import db
-from deps import require
+from deps import require_any
+from report_codes import UNIVERSAL
 from reports_universal import book as BK
 from reports_universal import engine as E
 from reports_universal import views as V
@@ -22,6 +23,7 @@ from utils import ApiError, client_ip, now_iso, write_audit
 
 router = APIRouter(prefix="/universal", tags=["universal"])
 PERM = REGISTRY["customer-status"]["permission"]
+UNI = require_any(PERM, UNIVERSAL)  # B1b: the own code OR today's shared code (services.report_access)
 BOOT = uuid.uuid4().hex  # a job "running" under another boot was cut by a restart → "Build stopped — try again"
 MAX_BUILDS, CHUNK = 3, 4 * 1024 * 1024
 _ix = False
@@ -91,7 +93,7 @@ async def _indexes():
 
 
 @router.get("/meta")
-async def meta(user: dict = Depends(require(PERM))):
+async def meta(user: dict = Depends(UNI)):
     cid = user["company_id"]
     pick = {"_id": 0, "id": 1, "name": 1}
     return {
@@ -116,7 +118,7 @@ async def meta(user: dict = Depends(require(PERM))):
 
 
 @router.post("/run")
-async def run(sel: Sel, user: dict = Depends(require(PERM))):
+async def run(sel: Sel, user: dict = Depends(UNI)):
     t0 = time.perf_counter()
     keys = _keys(sel)
     ds = await E.dataset(user, sel.filters)
@@ -131,7 +133,7 @@ async def run(sel: Sel, user: dict = Depends(require(PERM))):
 
 
 @router.post("/drill")
-async def drill(body: DrillIn, user: dict = Depends(require(PERM))):
+async def drill(body: DrillIn, user: dict = Depends(UNI)):
     """REQ: every money KPI card opens the rows behind it; the rows add up to the card."""
     E.set_scale(body.filters)
     out = V.drill(body.kpi, body.filters, await E.dataset(user, body.filters))
@@ -141,7 +143,7 @@ async def drill(body: DrillIn, user: dict = Depends(require(PERM))):
 
 
 @router.post("/reports/{key}")
-async def report(key: str, sel: Sel, user: dict = Depends(require(PERM))):
+async def report(key: str, sel: Sel, user: dict = Depends(UNI)):
     if key not in V.REPORTS:
         raise ApiError(404, "Report not found", "NOT_FOUND")
     t0 = time.perf_counter()
@@ -156,7 +158,7 @@ async def report(key: str, sel: Sel, user: dict = Depends(require(PERM))):
 
 
 @router.get("/hub-figures")
-async def hub_figures(user: dict = Depends(require(PERM))):
+async def hub_figures(user: dict = Depends(UNI)):
     """R1: each hub tile's figure comes from the same engine call as the KPI inside the report it opens."""
     ds = await E.dataset(user, {})
     b = V.build({}, ds, ["exec", "inventory", "money", "customers"])
@@ -192,7 +194,7 @@ def _disk_ok() -> bool:
 
 
 @router.post("/books", status_code=202)
-async def start_book(sel: Sel, request: Request, user: dict = Depends(require(PERM))):
+async def start_book(sel: Sel, request: Request, user: dict = Depends(UNI)):
     await _indexes()
     if not _disk_ok():
         raise ApiError(507, "Not enough disk space to build a book — try again later", "DISK_LOW")
@@ -257,7 +259,7 @@ async def _build(job, user, sel, keys, base_url):
 
 
 @router.get("/books/{book_id}")
-async def book_status(book_id: str, user: dict = Depends(require(PERM))):
+async def book_status(book_id: str, user: dict = Depends(UNI)):
     j = await db.report_books.find_one(
         {"id": book_id, "company_id": user["company_id"]}, {"_id": 0, "created_at_dt": 0}
     )
@@ -277,7 +279,7 @@ async def book_status(book_id: str, user: dict = Depends(require(PERM))):
 
 
 @router.get("/books/{book_id}/file")
-async def book_file(book_id: str, user: dict = Depends(require(PERM))):
+async def book_file(book_id: str, user: dict = Depends(UNI)):
     j = await book_status(book_id, user)
     return await _file(j)
 
@@ -312,7 +314,7 @@ async def _file(j: dict) -> Response:
 
 
 @router.get("/views")
-async def views(user: dict = Depends(require(PERM))):
+async def views(user: dict = Depends(UNI)):
     return {
         "items": await db.report_views.find({"company_id": user["company_id"], "user_id": user["id"]}, {"_id": 0})
         .sort("name", 1)
@@ -321,7 +323,7 @@ async def views(user: dict = Depends(require(PERM))):
 
 
 @router.post("/views", status_code=201)
-async def save_view(body: ViewIn, request: Request, user: dict = Depends(require(PERM))):
+async def save_view(body: ViewIn, request: Request, user: dict = Depends(UNI)):
     v = {
         "id": str(uuid.uuid4()),
         "company_id": user["company_id"],
@@ -339,7 +341,7 @@ async def save_view(body: ViewIn, request: Request, user: dict = Depends(require
 
 
 @router.delete("/views/{view_id}")
-async def delete_view(view_id: str, request: Request, user: dict = Depends(require(PERM))):
+async def delete_view(view_id: str, request: Request, user: dict = Depends(UNI)):
     r = await db.report_views.delete_one({"id": view_id, "company_id": user["company_id"], "user_id": user["id"]})
     if not r.deleted_count:
         raise ApiError(404, "View not found", "NOT_FOUND")

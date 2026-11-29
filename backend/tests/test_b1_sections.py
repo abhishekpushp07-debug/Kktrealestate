@@ -172,7 +172,9 @@ def test_q165_random_tick_sets_take_effect_on_the_next_request(admin_headers, da
             checked += 1
             if (got.status_code == 200) != want:
                 mismatches.append((n["id"], got.status_code, want))
-        hub = requests.get(f"{API}/reports/v3", headers=h).json()
+        hub = requests.get(f"{API}/reports/v3", headers=h)
+        assert hub.status_code == 200, (hub.status_code, perms)
+        hub = hub.json()
         r = requests.get(f"{API}/powerful/sections", headers=h)
         secs = set(r.json()["sections"]) if r.status_code == 200 else set()
         for g in next(n for n in _walk(data["tree"]) if n["id"] == "reports.powerful")["children"]:

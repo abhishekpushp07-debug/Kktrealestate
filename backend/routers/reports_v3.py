@@ -18,22 +18,23 @@ from reports_v3.registry import CATALOGUE, CONTROL_ROOM, REDIRECTS, REGISTRY, SE
 from services import clock, ttlcache
 from services.p5_label import p5_json_bytes
 from services.pdf import company_for_pdf, inr
+from services.report_access import may_export, may_open, opened_as
 from utils import ApiError
 
 router = APIRouter(prefix="/reports/v3", tags=["reports-v3"])
 RESERVED = {"as_of", "group", "sort", "dir", "page", "page_size", "cols"}
 
 
-def can_open(spec: dict, perms) -> bool:
-    """The report's own permission, or any of its alternates (e.g. Sales opens display-layer inventory reports)."""
-    return spec["permission"] in perms or any(p in perms for p in spec.get("permission_any", ()))
+def can_open(spec: dict, perms, key: str) -> bool:
+    """B1b: the report's own code OR today's permission / alternates (one gate: services.report_access)."""
+    return may_open(perms, key, spec)
 
 
 def _spec(key: str, user: dict) -> dict:
     spec = REGISTRY.get(REDIRECTS.get(key, key))
     if not spec:
         raise ApiError(404, "Unknown report", "NOT_FOUND")
-    if not can_open(spec, user["permissions"]):
+    if not can_open(spec, user["permissions"], REDIRECTS.get(key, key)):
         raise ApiError(
             403, f"Missing permission: {spec['permission']}", "PERMISSION_DENIED", {"missing": spec["permission"]}
         )
@@ -151,9 +152,10 @@ async def _rows(spec: dict, user: dict, as_of: date, p: dict | None = None) -> l
     layer = "real" if can_see_real(user) else f"display:{user['id']}"
     key = f"rpt3:{spec['key']}:{ttlcache.scope_key(user)}:{layer}:{as_of}:{clock.today()}:{stamp}:{json.dumps(push, default=str)}"
     ctx = {"as_of": as_of, "stamp": stamp, "params": push}
-    if spec.get("live_clock"):  # R0: rows depend on the time of day (follow-ups); base lead rows stay cached
-        return await spec["provider"](user, ctx)
-    return await ttlcache.cached(key, 600, lambda: spec["provider"](user, ctx), stamped=True, stamp=stamp)
+    async with opened_as(user, spec["key"], spec) as u:  # B1b: own-code opens build as today's shared-code holder
+        if spec.get("live_clock"):  # R0: rows depend on the time of day (follow-ups); base lead rows stay cached
+            return await spec["provider"](u, ctx)
+        return await ttlcache.cached(key, 600, lambda: spec["provider"](u, ctx), stamped=True, stamp=stamp)
 
 
 async def _run(spec: dict, user: dict, p: dict) -> dict:
@@ -226,8 +228,7 @@ def _meta(spec: dict, user: dict) -> dict:
         "columns": E.allowed_columns(spec, user),
         "filters": [{k: v for k, v in f.items() if k not in ("field", "label_field")} for f in spec["filters"]],
         "groups": [{"key": g["key"], "label": g["label"]} for g in spec["groups"]],
-        "can_export": spec["export_permission"] in user["permissions"]
-        or any(p in user["permissions"] for p in spec.get("export_any", ())),
+        "can_export": may_export(user, spec["key"], spec),
     }
 
 
@@ -265,7 +266,7 @@ async def hub(user: dict = Depends(get_current_user)):
 
     async def tile(t):
         key, title, purpose, legacy, perm = t
-        if not (can_open(REGISTRY[key], perms) if key in REGISTRY else perm in perms):
+        if not (can_open(REGISTRY[key], perms, key) if key in REGISTRY else perm in perms):
             return None
         out = {"key": key, "title": title, "purpose": purpose, "legacy": legacy, "live": key in REGISTRY}
         spec = REGISTRY.get(key)
@@ -413,9 +414,7 @@ async def report(key: str, request: Request, user: dict = Depends(get_current_us
 
 async def _export(key: str, request: Request, user: dict, fmt: str) -> Response:
     spec = _spec(key, user)
-    if spec["export_permission"] not in user["permissions"] and not any(
-        p in user["permissions"] for p in spec.get("export_any", ())
-    ):
+    if not may_export(user, spec["key"], spec):
         raise ApiError(
             403,
             f"Missing permission: {spec['export_permission']}",

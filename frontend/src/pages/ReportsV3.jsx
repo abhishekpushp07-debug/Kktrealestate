@@ -123,7 +123,7 @@ export default function ReportsHubV3() {
   const royal = useRoyal();
   const rc = useRoyalClass("r-royal-bg");
   const { can } = useAuth();
-  const universal = UNIVERSAL_READY && can("reports.outstanding.view"); // B1: the hub card follows the Universal tick
+  const universal = UNIVERSAL_READY && can("reports.outstanding.view|reports.universal.view"); // B1/B1b: follows the Universal tick
   const { data: pws } = useFetch(can("reports.*") ? "/powerful/sections" : null);
   const pw = new Set(pws?.sections || []);
   const { data, loading } = useFetch("/reports/v3");

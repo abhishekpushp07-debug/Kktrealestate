@@ -56,8 +56,13 @@ async def _resolve_role(role_id: str) -> dict:
     return role
 
 
+REPORT_GRANT: ContextVar[tuple] = ContextVar(
+    "report_grant", default=()
+)  # B1b: set only around an in-process report build
+
+
 def _apply_perms(user: dict, eff: dict):
-    user["permissions"] = set(eff["permissions"])
+    user["permissions"] = set(eff["permissions"]) | set(REPORT_GRANT.get())
     user["role_name"] = eff["role_names"][0] if eff["role_names"] else None
     user["role_names"] = eff["role_names"]
     user["role_ids"] = eff["role_ids"]

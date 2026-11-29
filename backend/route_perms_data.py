@@ -1960,6 +1960,15 @@ DATA = json.loads(
     "masters.project.view"
    ]
   },
+  "inventory:GET /flat-card/{flat_id}": {
+   "codes": [
+    "masters.project.view"
+   ],
+   "fn": "flat_card",
+   "legacy": [
+    "masters.project.view"
+   ]
+  },
   "inventory:GET /reports/by-category": {
    "codes": [
     "reports.inventory_control.view"
@@ -3452,6 +3461,15 @@ DATA = json.loads(
     "admin.role.delete"
    ]
   },
+  "roles:GET /access/sections": {
+   "codes": [
+    "admin.role.view"
+   ],
+   "fn": "section_tree",
+   "legacy": [
+    "admin.role.view"
+   ]
+  },
   "roles:GET /permissions": {
    "codes": [
     "admin.role.view"
@@ -3494,6 +3512,24 @@ DATA = json.loads(
    "fn": "create_role",
    "legacy": [
     "admin.role.create"
+   ]
+  },
+  "roles:POST /roles/{role_id}/sections/summary": {
+   "codes": [
+    "admin.role.view"
+   ],
+   "fn": "section_summary",
+   "legacy": [
+    "admin.role.view"
+   ]
+  },
+  "roles:PUT /roles/{role_id}/sections": {
+   "codes": [
+    "admin.role.edit"
+   ],
+   "fn": "section_save",
+   "legacy": [
+    "admin.role.edit"
    ]
   },
   "roznamcha:GET ": {

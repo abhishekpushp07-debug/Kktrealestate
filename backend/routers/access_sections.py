@@ -4,7 +4,7 @@ never inside a node (Q-166); codes no node covers stay "advanced only" and are k
 
 from functools import lru_cache
 
-from permissions import LEGACY_EXPANSION, PERMISSION_GROUPS, PERMISSION_SET
+from permissions import LABELS, LEGACY_EXPANSION, PERMISSION_GROUPS, PERMISSION_SET
 
 SPECIALS = [
     ("p5_view", "P5 visibility", "Sees P5 figures everywhere: the cash vs account split, P5 shares and P5 words.",
@@ -63,26 +63,32 @@ def _masters() -> list[dict]:
 def _reports() -> list[dict]:
     from reports_v3.registry import CONTROL_ROOM, REGISTRY, SEGMENTS
     from routers import powerful as pw
+    from services.report_access import gate  # B1b REQ-908: the one report gate
 
-    def rep(id_, label, codes):
-        codes = list(dict.fromkeys(codes))
-        if set(codes) & SPECIAL_CODES:
+    def rep(id_, label, rid, spec=None):
+        shared, own = gate(rid, spec)
+        if own is None:
             return _n(id_, label, note="Needs the Special power: P5 visibility")
-        exp = codes[0].replace(".view", ".export")
-        out = _n(id_, label, codes[:1], [exp] if exp in PERMISSION_SET and exp not in SPECIAL_CODES else [])
-        if codes[1:]:
-            out["any"] = codes[
-                1:
-            ]  # the report also opens with any of these (today's any-of gate); a tick adds only see
+        change, change_any = [], []
+        if spec is not None:
+            change = [own.rsplit(".", 1)[0] + ".export"]
+            change_any = [c for c in (spec["export_permission"], *spec.get("export_any", ())) if c not in SPECIAL_CODES]
+        out = _n(id_, label, [own], change)
+        out["any"] = list(shared)  # B1b: today's shared code(s) — the report also opens with any of them
+        if change_any:
+            out["change_any"] = change_any
         return out
+
+    def shared_leaf(code):
+        exp = code.replace(".view", ".export")
+        return _n(f"reports.shared.{code}", f"Shared: {LABELS.get(code, code)} — opens every report that uses it", [code],
+                  [exp] if exp in PERMISSION_SET and exp not in SPECIAL_CODES else [])  # fmt: skip
 
     powerful = [
         _n(
             f"reports.powerful.{k}",
             name,
-            children=[
-                rep(f"reports.powerful.{r['code']}", f"{r['code']} {r['name']}", pw._perms(r["code"])) for r in rs
-            ],
+            children=[rep(f"reports.powerful.{r['code']}", f"{r['code']} {r['name']}", r["code"]) for r in rs],
         )  # fmt: skip
         for k, name, rs in pw.SECTIONS
     ]
@@ -91,19 +97,27 @@ def _reports() -> list[dict]:
             f"reports.classic.{seg}",
             seg,
             children=[
-                rep(f"reports.classic.{key}", spec["title"], [spec["permission"], *spec.get("permission_any", ())])
+                rep(f"reports.classic.{key}", spec["title"], key, spec)
                 for key, spec in REGISTRY.items()
                 if spec["segment"] == seg
             ],
         )  # fmt: skip
         for seg in SEGMENTS
     ]
-    control = [rep(f"reports.control.{k}", t, [p]) for k, t, _d, _l, p in CONTROL_ROOM]
+    control = [_n(f"reports.control.{k}", t, [p]) for k, t, _d, _l, p in CONTROL_ROOM]
+    leaves_ = [x for g in powerful + classic for x in g["children"]] + [rep("reports.universal", "Universal reports",
+                                                                             "universal")]  # fmt: skip
+    shared = sorted({c for x in leaves_ for c in x.get("any", [])} - SPECIAL_CODES)
     return [
         _n("reports.powerful", "Powerful reports", children=powerful),
-        rep("reports.universal", "Universal reports", [pw_universal_perm()]),
+        leaves_[-1],
         _n("reports.classic", "Classic reports", children=classic),
         _n("reports.control", "Control room", children=control),
+        _n(
+            "reports.shared",
+            "Shared report codes (each opens a whole family, and older screens)",
+            children=[shared_leaf(c) for c in shared],
+        ),  # fmt: skip
     ]
 
 
@@ -272,18 +286,27 @@ def advanced_only() -> list[str]:
     return sorted(PERMISSION_SET - covered() - SPECIAL_CODES)
 
 
+def family() -> dict[str, list[str]]:
+    """Code → labels of the report leaves it opens (own see codes and today's shared codes)."""
+    out: dict[str, list[str]] = {}
+    for n in leaves():
+        if n["id"].startswith("reports.shared."):
+            continue
+        for c in n["see"] + n.get("any", []):
+            out.setdefault(c, []).append(n["label"])
+    return out
+
+
 def payload() -> dict:
-    labels: dict[str, list[str]] = {}
+    fam = family()
     for n in leaves():
-        for c in n["see"]:
-            labels.setdefault(c, []).append(n["label"])
-    for n in leaves():
-        n["shares"] = sorted({lbl for c in n["see"] for lbl in labels[c] if lbl != n["label"]})
+        n["shares"] = sorted({lbl for c in n["see"] + n.get("any", []) for lbl in fam.get(c, []) if lbl != n["label"]})
     return {
         "tree": tree(),
         "specials": [{"id": i, "label": lbl, "warning": w, "codes": cs} for i, lbl, w, cs in SPECIALS],
         "not_a_code": [{"label": lbl, "why": w} for lbl, w in NOT_A_CODE],
         "advanced_only": advanced_only(),
+        "code_labels": {c: LABELS.get(c, c) for n in leaves() for c in n.get("any", []) + n.get("change_any", [])},
     }
 
 
@@ -311,8 +334,23 @@ def words(added: set[str], removed: set[str]) -> dict:
                 hit = [c for c in n[kind] if c in codes]
                 if hit:
                     lines.append(f"{path} ({'See' if kind == 'see' else 'Can change'}: {len(hit)} of {len(n[kind])})")
+        fam = family()
+        lines += [f"Shared access “{LABELS.get(c, c)}”: it opens {', '.join(fam[c][:6])}{' …' if len(fam[c]) > 6 else ''}"
+                  for c in sorted(codes) if c in fam and len(fam[c]) > 1]  # fmt: skip
         lines += [f"Special power: {lbl}" for _i, lbl, _w, cs in SPECIALS if set(cs) & codes]
         lines += [f"Advanced: {c}" for c in sorted(codes & set(advanced_only()))]
         return lines
 
-    return {"adding": side(added), "removing": side(removed)}
+    out = {"adding": side(added), "removing": side(removed)}
+    fam, notes = family(), []
+    for c in sorted(removed):
+        if c in fam and len(fam[c]) > 1 and added:
+            kept = [n["label"] for _p, n in path_of().values() if c in n.get("any", []) and set(n["see"]) & added]
+            gone = [x for x in fam[c] if x not in kept]
+            notes.append(
+                f"“{LABELS.get(c, c)}” was shared by {len(fam[c])} reports, so it is swapped: "
+                f"{', '.join(kept) or 'none'} stay open with their own access; {', '.join(gone) or 'none'} close."
+            )
+    if notes:
+        out["note"] = " ".join(notes)
+    return out

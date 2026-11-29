@@ -345,6 +345,11 @@ function RoleEditor({ role, groups, sections, onSaved }) {
           <div className="space-y-4 text-sm">
             {words && (
               <div className="space-y-3" data-testid="section-summary">
+                {words.note && (
+                  <p className="text-xs text-txt-secondary" data-testid="section-summary-note">
+                    {words.note}
+                  </p>
+                )}
                 {words.adding.length > 0 && (
                   <div>
                     <p className="label text-sage">You are adding</p>

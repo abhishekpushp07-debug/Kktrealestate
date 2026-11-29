@@ -6,6 +6,7 @@ import time
 
 from db import db
 from permissions import ALL_PERMISSIONS, canonical, expand, registry_rows
+from report_codes import OWN_CODES
 
 logger = logging.getLogger("rbac")
 _cache: dict[str, tuple[float, int, dict]] = {}
@@ -124,9 +125,9 @@ async def register_routes(app) -> list[str]:
                 [d.call.perm_code] if getattr(d.call, "perm_code", None) else []
             ):
                 refs.setdefault(canonical(code), set()).add(f"{'/'.join(sorted(r.methods))} {r.path}")
-                if code.startswith("reports.") and code.endswith(
-                    ".view"
-                ):  # format=csv|pdf on the same route is gated by the sibling export code (reports.respond)
+                if (
+                    code.startswith("reports.") and code.endswith(".view") and code not in OWN_CODES
+                ):  # format=csv|pdf on the same route is gated by the sibling export code (reports.respond); B1b own codes have none
                     refs.setdefault(code.rsplit(".", 1)[0] + ".export", set()).add(
                         f"{'/'.join(sorted(r.methods))} {r.path}?format=csv|pdf"
                     )
@@ -169,13 +170,13 @@ async def register_routes(app) -> list[str]:
 
 async def migrate_legacy_codes() -> int:
     """Idempotent: roles / direct grants still holding coarse codes get the equivalent specific set (behavioural equivalence)."""
-    from permissions import LEGACY_EXPANSION, PERMISSION_SET
+    from permissions import LEGACY_EXPANSION, SYSTEM_ROLES
 
     n = 0
     async for r in db.roles.find({}, {"_id": 0, "id": 1, "permissions": 1, "name": 1, "is_system": 1}).batch_size(500):
         perms = r.get("permissions") or []
         if r.get("name") == SUPER and r.get("is_system"):
-            new = sorted(PERMISSION_SET)
+            new = sorted(SYSTEM_ROLES[SUPER]["permissions"])  # B1b: = every code but the per-report own codes
         elif any(c in LEGACY_EXPANSION for c in perms):
             new = expand(perms)
         else:
