@@ -22,7 +22,7 @@ def _cus1(h, f=None):
 
 def test_sections_in_meta_and_aliases(admin_headers):
     m = requests.get(f"{API}/powerful/meta", headers=admin_headers, timeout=60).json()
-    assert [s["key"] for s in m["sections"]] == ["fin", "cus", "inv"]  # A3-4 adds Inventories
+    assert [s["key"] for s in m["sections"]] == ["fin", "cus", "inv", "prj"]  # A3-4 adds Inventories, A4 Projects
     assert [r["code"] for r in m["reports"]] == ["FIN-1", "FIN-2", "FIN-3", "FIN-4", "FIN-5"]  # FIN list unchanged
     a = requests.post(f"{API}/powerful/fin/FIN-1", json={"filters": {}}, headers=admin_headers, timeout=60)
     assert a.status_code == 200 and a.json()["code"] == "FIN-1"

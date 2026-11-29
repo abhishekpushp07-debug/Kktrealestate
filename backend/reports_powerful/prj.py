@@ -212,12 +212,12 @@ async def prj1(user: dict, f: dict) -> dict:
                       "_d": {"title": f"{t['tower']} · {s['name']}", "sub": f"{days} days late (planned {s['planned_date']})",
                              "link": f"/construction?block={t['tower_id']}", "figs": []}})  # fmt: skip
     facts = [
-        {"id": "unbilled", "n": len(unb), "text": f"{len(unb)} completed-stage instalments not billed"
+        {"id": "unbilled", "n": len(unb), "text": f"{_n(len(unb), 'completed-stage instalment')} not billed"
          + (f" ({inr(sum(i['amount'] for i in unb))})" if unb else " — all billed ✓")},
         {"id": "over90", "n": len(over90["rows"]), "text": f"{inr(over90['total'])} overdue more than 90 days"},
-        {"id": "holds", "n": len(holds), "text": f"{len(holds)} holds expire this week"},
-        {"id": "agreement", "n": len(pend_agr), "text": f"{len(pend_agr)} agreements pending beyond 10 %"},
-        {"id": "late", "n": len(late), "text": f"{len(late)} stages past their planned date"},
+        {"id": "holds", "n": len(holds), "text": f"{_n(len(holds), 'hold')} expiring this week"},
+        {"id": "agreement", "n": len(pend_agr), "text": f"{_n(len(pend_agr), 'agreement')} pending beyond 10 %"},
+        {"id": "late", "n": len(late), "text": f"{_n(len(late), 'stage')} past the planned date"},
     ]  # fmt: skip
     nxt = sorted((t["next"] | {"tower": t["tower"]} for t in towers.values() if t["next"]),
                  key=lambda s: (s.get("planned_date") or "9999", s["seq"]))  # fmt: skip
@@ -243,6 +243,10 @@ DEFS1 = [("₹ sold", "The total deal of live bookings (FIN-1)."),
 
 
 DEFS1_AO = [("Agreement value", "The Agreement value of live bookings (FIN-1)."), *DEFS1[1:]]
+
+
+def _n(n: int, word: str) -> str:
+    return f"{n} {word}{'' if n == 1 else 's'}"
 
 
 def _item(r, cubes, title, sub, link, amount):
@@ -447,7 +451,8 @@ async def prj5(user: dict, f: dict) -> dict:
     key = {"On time": "ontime", "Delayed": "delayed", "Running late": "late", "Not yet scheduled": "nosched"}
     items = [{"k_cube": [key.get(r["state"], "other"), *(["replanned"] if r["replans"] else [])], "tower_id": r["tower_id"],
               "project_id": r["project_id"],
-              "_d": {"title": f"{r['tower']} · {r['stage']}", "sub": f"{r['state']}" + (f" · {r['delay_days']} days" if r["delay_days"] else "") + (f" · {r['replanned']}" if r["replanned"] else ""),
+              "_d": {"title": f"{r['tower']} · {r['stage']}",
+                     "sub": " · ".join(x for x in (r["state"], r["delay_days"] and f"{r['delay_days']} days", r["replanned"]) if x),
                      "link": f"/construction?block={r['tower_id']}", "figs": [["₹ waiting", r["waiting"], "", "m"]] if r["waiting"] else []}}
              for r in rows]  # fmt: skip
     dl = [r["delay_days"] for r in rows if r["state"] in ("Delayed", "Running late")]

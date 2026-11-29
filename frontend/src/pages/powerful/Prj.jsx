@@ -128,7 +128,7 @@ function Facts({ facts, onDrill }) {
 const TOWER_COLS = (ao) => [
   ...PT,
   num("sold_pct", "Sold %", " %"),
-  money("value_sold", ao ? "Agreement value" : "₹ sold"),
+  money("value_sold", ao ? "Agreement value (Account)" : "₹ sold"),
   num("collected_pct", "Collected %", " %"),
   money("due", "Due"),
   num("construction_pct", "Construction %", " %"),
@@ -174,7 +174,7 @@ export function Prj1({ tab, r, ao, onDrill }) {
         }
         list={[
           { id: "sold", l: "Sold %", v: `${t.sold_pct} %` },
-          { id: "value", l: ao ? "Agreement value" : "₹ sold", v: inr(t.value_sold) },
+          { id: "value", l: ao ? "Agreement value (Account)" : "₹ sold", v: inr(t.value_sold) },
           { id: "collected", l: "Collected %", v: `${t.collected_pct} %` },
           { id: "due", l: "Due", v: inr(t.due) },
           { id: "construction", l: "Construction %", v: `${t.construction_pct} %` },
@@ -427,7 +427,7 @@ const M4 = {
 const fmt4 = (k, v) => (["value_sold", "due", "avg_rate"].includes(k) ? inr(v, 1) : `${v} %`);
 
 export function Prj4({ tab, r, ao, onDrill }) {
-  const label = (k) => (k === "value_sold" && ao ? "Agreement value" : M4[k]);
+  const label = (k) => (k === "value_sold" && ao ? "Agreement value (Account)" : M4[k]);
   if (tab === "measures")
     return (
       <>
@@ -510,7 +510,11 @@ export function Prj4({ tab, r, ao, onDrill }) {
         list={[
           { id: "towers", l: "Towers", v: r.totals.towers },
           { id: "projects", l: "Projects", v: r.totals.projects },
-          { id: "value", l: ao ? "Agreement value" : "₹ sold", v: inr(r.totals.value_sold) },
+          {
+            id: "value",
+            l: ao ? "Agreement value (Account)" : "₹ sold",
+            v: inr(r.totals.value_sold),
+          },
           { id: "due", l: "Due", v: inr(r.totals.due) },
         ]}
       />
