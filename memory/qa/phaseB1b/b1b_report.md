@@ -65,3 +65,12 @@ frontend: `components/access/SectionAccess.jsx`, `pages/Roles.jsx`, `pages/Repor
 
 ## Full suite
 Standalone, run at c3f8b0d in 4 shards with -n 1: 432 + 318 + 396 + 301 = **1,447 passed**, 13 skipped. The only failure is the historic f5 (`test_f5_project_statement_needs_project`). Q-96 IDENTICAL. Peak memory 8,128 MB, no pod restart. Logs are in `gates/sa/`.
+
+## B1b-r1 (iteration 58 fixes) — tag phase-b1b-r1
+- **Review dialog (Roles → Section access).** `role-diff-dialog` is capped at 85vh. The summary body (`role-diff-body`) scrolls (overflow-y auto). The header and the Back / Save role buttons stay pinned. Checked with the long FIN-3 untick from the project-statement family on tscheck-b1 Collections, without saving:
+  - 1280×720: dialog 612 px, Save role at y 604–644;
+  - 1366×768: dialog 653 px, Save role at y 648–688;
+  - 390×800: dialog 680 px, Save role at y 638–678.
+  - In all three the body scrolls (scrollHeight 820 vs clientHeight 476–516).
+- **No calls that can only 403.** The 4 calls were not report fetches. They were `/notifications/unread-count` (×2, bell) and `/home/bundle` (×2, Home warm-up at sign-in), and both require `masters.project.view`. The bell now queries only when the user holds that code, and sign-in warms Home only for such users. Gating is unchanged. The own-code tester's Reports hub and Powerful landing now make 0 calls returning 4xx.
+- Gates: B1b + Section access + rbac + matrix tests pass (25). CI BUILD CLEAN. SERVED == FRESH (main.0f42e4f7.js). Only frontend changed: no backend or gating change, so no full suite was run.
