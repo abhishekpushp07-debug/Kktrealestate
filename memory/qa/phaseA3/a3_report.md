@@ -179,3 +179,16 @@ All ties true.
   - Removed through `purge_tester`: 4 customers, 2 bookings, 4 payments, 6 ledger entries, 4 generated documents, 4 customer summaries, 2 tester leads, 2 notifications. OR-902/OR-904 are back to Available.
   - The 24 audit rows were kept, and a `preview.purge_tester_residue` audit was written.
   - Afterwards: story 0 problems, preview tie-out 0 failed. db_audit has the same findings as before the purge (96 duplicate generated-document numbers, broken monthly_buckets references); read-only verified.
+
+**A3-r1 gate** (archive: a3-r1/gate, base phase-a3)
+| Gate | Result |
+|---|---|
+| Harness golden vs phase-a3 (384 responses) | 0 differences, 0 added fields (7 order-only lists) |
+| FIN/CUS golden vs phase-a3 (396 entries) | 0 differences, 0 added fields (17 order-only lists) |
+| Tie-out (volume copy) / oldmodel / CI / served==fresh / Q-96 | 0 failed / 8/8 / CI BUILD CLEAN / SERVED == FRESH (188ba1c) / IDENTICAL |
+| Standalone full suite (188ba1c) | 1408 passed, 14 skipped, 3 failed. (1) The historic `test_phase3f_engine::test_f5_project_statement_needs_project`. (2) Ruff format of the new lab tool, fixed. (3) `test_phase_7` Tower A lookup: the A3-5 paging fix used `limit`, which is cursor mode and ignores `page`. It now pages with `page_size`. Both fixes re-run green. |
+| Replica subset (rs9 txn-strict: A3-r1, A3 status, A3 inv, RC, Phase 7, Phase N inventory, hold expiry, format) | 54 passed (rs_subset5) |
+
+The full replica-set run (`run_gates_3v_rs.sh`) was cut off at 96 % because the background shell was stopped; that was not a test failure. The replica proof is therefore the subset run in the foreground, as in A3-5g. Two test-only fixes came out of it:
+- **`test_phase_rc` headline = report.** The lab trace showed the real INV-2 value moving for about 3 s after earlier modules' teardown writes (112.2 → 102.6 → 101.0 → 101.8 Cr). The headline and the report agree on every read once those writes stop, and the cache is correct. The test now polls for up to 10 s instead of retrying once.
+- **`test_phase_n_inventory` masked = sold.** Its `_all` helper stopped at the first short page. The display layer drops hidden flats from a page, so Sales saw 198 of 234 rows. It now pages by `total`, and the masked flat is picked from those Sales can see.

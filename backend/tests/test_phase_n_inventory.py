@@ -32,7 +32,7 @@ def _sales_headers():
         return None
 
 
-def _avail_flats(h, n):
+def _avail_flats(h, n, only=None):
     import random
 
     rows = requests.get(f"{BASE}/api/flats", params={"status": "Available", "page_size": 200}, headers=h).json()[
@@ -45,6 +45,7 @@ def _avail_flats(h, n):
         and not f.get("masked")
         and f.get("saleable_sqft")
         and not str(f.get("block_name") or "").startswith("Own-")  # another worker's own_flats() tower
+        and (only is None or f["id"] in only)
     ]  # fully set-up flats only (setup-test towers have no areas yet)
     assert len(rows) >= n, len(rows)
     rows = (
@@ -96,7 +97,12 @@ def test_hold_requires_expiry_and_reason(admin_headers):
 
 def test_masked_flat_indistinguishable_from_sold_for_non_privileged(admin_headers):
     sales = _sales_headers()
-    f = _avail_flats(admin_headers, 1)[0]
+    f = None
+    if sales:  # the random pick must sit in a project the Sales user can see, or the cross-company check has nothing
+        seen = {x["id"] for x in requests.get(f"{BASE}/api/flats", params={"status": "Available", "page_size": 200},
+                                               headers=sales).json()["items"]}  # fmt: skip
+        f = _avail_flats(admin_headers, 1, only=seen)[0]
+    f = f or _avail_flats(admin_headers, 1)[0]
     r = _bulk(admin_headers, flat_ids=[f["id"]], action="set_display", display_state="Show as Sold", reason="hold back")
     assert r.status_code == 200 and r.json()["done"] == 1
     priv = requests.get(f"{BASE}/api/flats/{f['id']}", headers=admin_headers).json()
@@ -129,7 +135,8 @@ def test_masked_flat_indistinguishable_from_sold_for_non_privileged(admin_header
             while True:
                 r = requests.get(f"{BASE}/api/flats", params={"page_size": 200, "page": page}, headers=h).json()
                 out += r["items"]
-                if len(r["items"]) < 200:
+                # page by `total`: the display layer can drop hidden flats from a page, so a short page is not the last
+                if not r["items"] or page * 200 >= r.get("total", 0):
                     return out
                 page += 1
 

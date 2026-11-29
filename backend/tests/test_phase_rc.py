@@ -1,6 +1,7 @@
 """Phase RC: the live card figures. Each equals its report's own no-filter figure, with no P5 word for Account-only."""
 
 import json
+import time
 
 import requests
 
@@ -38,7 +39,12 @@ def test_headline_equals_the_report_no_filter_figure(admin_headers):
         for code, key in ((c, k) for c, k in KEYS.items() if c in may):
             r = _report(h, code)
             v = r["totals"][key]  # other tests move money and inventory in parallel: a fresh headline must then match
-            ok = cards[code]["value"] == v or _cards(h)["cards"][code]["value"] == _report(h, code)["totals"][key]
+            ok = cards[code]["value"] == v
+            for _ in range(20):  # A3-r1: teardown writes of earlier modules settle within ~3 s (lab: rs9 copy)
+                if ok:
+                    break
+                time.sleep(0.5)
+                ok = _cards(h)["cards"][code]["value"] == _report(h, code)["totals"][key]
             assert ok, (who, code, cards[code], v)
             assert r["account_only"] is (who == "accounts.ao"), (who, code)
 
