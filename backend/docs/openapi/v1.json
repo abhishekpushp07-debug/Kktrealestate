@@ -5861,6 +5861,37 @@
     "title": "EraseIn",
     "type": "object"
    },
+   "ExportIn": {
+    "properties": {
+     "archive": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Archive"
+     },
+     "filters": {
+      "additionalProperties": true,
+      "default": {},
+      "title": "Filters",
+      "type": "object"
+     },
+     "format": {
+      "pattern": "^(xlsx|pdf)$",
+      "title": "Format",
+      "type": "string"
+     }
+    },
+    "required": [
+     "format"
+    ],
+    "title": "ExportIn",
+    "type": "object"
+   },
    "FamilyIn": {
     "additionalProperties": false,
     "properties": {
@@ -30827,6 +30858,662 @@
     "summary": "Health",
     "tags": [
      "system"
+    ]
+   }
+  },
+  "/api/history": {
+   "get": {
+    "operationId": "list_history_api_history_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "cursor",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Cursor"
+      }
+     },
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 100,
+       "minimum": 1,
+       "title": "Limit",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "archive",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Archive"
+      }
+     },
+     {
+      "in": "query",
+      "name": "people",
+      "required": false,
+      "schema": {
+       "title": "People"
+      }
+     },
+     {
+      "in": "query",
+      "name": "modules",
+      "required": false,
+      "schema": {
+       "title": "Modules"
+      }
+     },
+     {
+      "in": "query",
+      "name": "kinds",
+      "required": false,
+      "schema": {
+       "title": "Kinds"
+      }
+     },
+     {
+      "in": "query",
+      "name": "entity_types",
+      "required": false,
+      "schema": {
+       "title": "Entity Types"
+      }
+     },
+     {
+      "in": "query",
+      "name": "fields",
+      "required": false,
+      "schema": {
+       "title": "Fields"
+      }
+     },
+     {
+      "in": "query",
+      "name": "project_id",
+      "required": false,
+      "schema": {
+       "title": "Project Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "tower_id",
+      "required": false,
+      "schema": {
+       "title": "Tower Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "title": "Q"
+      }
+     },
+     {
+      "in": "query",
+      "name": "date_from",
+      "required": false,
+      "schema": {
+       "title": "Date From"
+      }
+     },
+     {
+      "in": "query",
+      "name": "date_to",
+      "required": false,
+      "schema": {
+       "title": "Date To"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List History",
+    "tags": [
+     "history"
+    ]
+   }
+  },
+  "/api/history/count": {
+   "get": {
+    "description": "How many rows match (capped at 100,000 so a count never scans forever).",
+    "operationId": "count_history_api_history_count_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "archive",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "boolean"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Archive"
+      }
+     },
+     {
+      "in": "query",
+      "name": "people",
+      "required": false,
+      "schema": {
+       "title": "People"
+      }
+     },
+     {
+      "in": "query",
+      "name": "modules",
+      "required": false,
+      "schema": {
+       "title": "Modules"
+      }
+     },
+     {
+      "in": "query",
+      "name": "kinds",
+      "required": false,
+      "schema": {
+       "title": "Kinds"
+      }
+     },
+     {
+      "in": "query",
+      "name": "entity_types",
+      "required": false,
+      "schema": {
+       "title": "Entity Types"
+      }
+     },
+     {
+      "in": "query",
+      "name": "fields",
+      "required": false,
+      "schema": {
+       "title": "Fields"
+      }
+     },
+     {
+      "in": "query",
+      "name": "project_id",
+      "required": false,
+      "schema": {
+       "title": "Project Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "tower_id",
+      "required": false,
+      "schema": {
+       "title": "Tower Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "title": "Q"
+      }
+     },
+     {
+      "in": "query",
+      "name": "date_from",
+      "required": false,
+      "schema": {
+       "title": "Date From"
+      }
+     },
+     {
+      "in": "query",
+      "name": "date_to",
+      "required": false,
+      "schema": {
+       "title": "Date To"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Count History",
+    "tags": [
+     "history"
+    ]
+   }
+  },
+  "/api/history/exports": {
+   "post": {
+    "description": "REQ-918: built in the background with progress; the export itself is written to history.",
+    "operationId": "start_export_api_history_exports_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ExportIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Start Export",
+    "tags": [
+     "history"
+    ]
+   }
+  },
+  "/api/history/exports/{jid}": {
+   "get": {
+    "operationId": "export_status_api_history_exports__jid__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "jid",
+      "required": true,
+      "schema": {
+       "title": "Jid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Export Status",
+    "tags": [
+     "history"
+    ]
+   }
+  },
+  "/api/history/exports/{jid}/file": {
+   "get": {
+    "operationId": "export_file_api_history_exports__jid__file_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "jid",
+      "required": true,
+      "schema": {
+       "title": "Jid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Export File",
+    "tags": [
+     "history"
+    ]
+   }
+  },
+  "/api/history/options": {
+   "get": {
+    "operationId": "options_api_history_options_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Options",
+    "tags": [
+     "history"
+    ]
+   }
+  },
+  "/api/history/people/{pid}/activity": {
+   "get": {
+    "description": "B2b REQ-928: one person's last sign-in and change counts; their timeline is GET /history?people=<id>.",
+    "operationId": "employee_activity_api_history_people__pid__activity_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "pid",
+      "required": true,
+      "schema": {
+       "title": "Pid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Employee Activity",
+    "tags": [
+     "history"
+    ]
+   }
+  },
+  "/api/history/record": {
+   "get": {
+    "description": "REQ-915: the record's whole life story, oldest first, hot + archive.",
+    "operationId": "record_history_api_history_record_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "entity_type",
+      "required": true,
+      "schema": {
+       "title": "Entity Type",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "entity_id",
+      "required": true,
+      "schema": {
+       "title": "Entity Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Record History",
+    "tags": [
+     "history"
+    ]
+   }
+  },
+  "/api/history/{row_id}": {
+   "get": {
+    "operationId": "detail_api_history__row_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "row_id",
+      "required": true,
+      "schema": {
+       "title": "Row Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Detail",
+    "tags": [
+     "history"
+    ]
+   }
+  },
+  "/api/history/{row_id}/around": {
+   "get": {
+    "description": "REQ-915: everything the same person did within \u00b130 minutes of this change.",
+    "operationId": "around_api_history__row_id__around_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "row_id",
+      "required": true,
+      "schema": {
+       "title": "Row Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "minutes",
+      "required": false,
+      "schema": {
+       "default": 30,
+       "maximum": 120,
+       "minimum": 1,
+       "title": "Minutes",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Around",
+    "tags": [
+     "history"
     ]
    }
   },

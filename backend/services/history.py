@@ -309,6 +309,10 @@ def device(ua: str | None) -> str:
     return f"{b} on {o}" if ua else "—"
 
 
+def _short(v: str | None) -> str | None:
+    return f"#{v[:8]}" if v and UUID.match(v) else v
+
+
 def _who(r: dict, look: dict) -> dict:
     pid = r.get("actor_id") or r.get("user_id")
     if p := look["people"].get(pid):
@@ -363,7 +367,7 @@ def shape(r: dict, viewer: dict, look: dict, full: bool = False) -> dict | None:
         "record": {
             "type": r.get("entity_type"),
             "id": r.get("entity_id"),
-            "label": r.get("record_label") or look["names"].get(r.get("entity_id")) or r.get("entity_id"),
+            "label": r.get("record_label") or look["names"].get(r.get("entity_id")) or _short(r.get("entity_id")),
         },  # fmt: skip
         "changes": changes if full else changes[:3],
         "changes_total": len(changes),

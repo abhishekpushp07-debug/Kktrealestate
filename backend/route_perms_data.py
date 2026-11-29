@@ -1914,6 +1914,13 @@ DATA = json.loads(
    "fn": "options",
    "legacy": []
   },
+  "history:GET /people/{pid}/activity": {
+   "codes": [
+    "admin.history.view"
+   ],
+   "fn": "employee_activity",
+   "legacy": []
+  },
   "history:GET /record": {
    "codes": [
     "admin.history.view"

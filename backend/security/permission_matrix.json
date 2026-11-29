@@ -480,6 +480,33 @@
  "GET /api/health/host-proof": [
   "<public>"
  ],
+ "GET /api/history": [
+  "admin.history.view"
+ ],
+ "GET /api/history/count": [
+  "admin.history.view"
+ ],
+ "GET /api/history/exports/{jid}": [
+  "admin.history.export"
+ ],
+ "GET /api/history/exports/{jid}/file": [
+  "admin.history.export"
+ ],
+ "GET /api/history/options": [
+  "admin.history.view"
+ ],
+ "GET /api/history/people/{pid}/activity": [
+  "admin.history.view"
+ ],
+ "GET /api/history/record": [
+  "admin.history.view"
+ ],
+ "GET /api/history/{row_id}": [
+  "admin.history.view"
+ ],
+ "GET /api/history/{row_id}/around": [
+  "admin.history.view"
+ ],
  "GET /api/home/bundle": [
   "masters.project.view"
  ],
@@ -1946,6 +1973,9 @@
  ],
  "POST /api/floor-templates/{tid}/restore": [
   "masters.project.edit"
+ ],
+ "POST /api/history/exports": [
+  "admin.history.export"
  ],
  "POST /api/imports/{kind}/confirm": [
   "masters.flat.create"
