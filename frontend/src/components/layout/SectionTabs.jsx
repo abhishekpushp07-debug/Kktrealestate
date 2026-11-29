@@ -20,12 +20,22 @@ const SECTIONS = [
     ],
   },
   {
-    match: ["/settings", "/users", "/roles", "/audit", "/admin", "/messaging", "/service-requests"],
+    match: [
+      "/settings",
+      "/users",
+      "/roles",
+      "/audit",
+      "/history",
+      "/admin",
+      "/messaging",
+      "/service-requests",
+    ],
     tabs: [
       ["Settings", "/settings", "admin.settings.view"],
       ["Users", "/users", "admin.user.view"],
       ["Roles", "/roles", "admin.role.view"],
       ["Audit", "/audit", "admin.audit.view"],
+      ["Global history", "/history", "admin.history.view"],
       ["System", "/settings/definitions", "admin.settings.view"],
       ["Messaging", "/messaging", "messaging.message.view"],
       ["Service requests", "/service-requests", "service.ticket.view"],

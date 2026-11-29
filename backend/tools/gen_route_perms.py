@@ -277,6 +277,8 @@ def rule(key, legacy, method, path):
         return (f"reports.{REPORT[path.split('/')[2]]}.view",)
     if f == "audit":
         return ("admin.audit.view",)
+    if f == "history":
+        return ("admin.history.export",) if path.startswith("/exports") else ("admin.history.view",)
     act = {"GET": "view", "POST": "create", "PATCH": "edit", "PUT": "edit", "DELETE": "delete"}[m2]
     for lg in legacy:
         base = lg.split(".")[0]

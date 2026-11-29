@@ -40,6 +40,7 @@ const ConstructionUpdate = lazyRetry(() => import("@/pages/ConstructionUpdate"))
 const Users = lazyRetry(() => import("@/pages/Users"));
 const Roles = lazyRetry(() => import("@/pages/Roles"));
 const AuditLog = lazyRetry(() => import("@/pages/AuditLog"));
+const GlobalHistory = lazyRetry(() => import("@/pages/GlobalHistory"));
 const AccessControl = lazyRetry(() => import("@/pages/AccessControl"));
 const Settings = lazyRetry(() => import("@/pages/Settings"));
 const Definitions = lazyRetry(() => import("@/pages/Definitions"));
@@ -116,6 +117,7 @@ const R = [
   ["admin/audit-logs", "admin.audit.view", AuditLog],
   ["roles", "admin.role.view", Roles],
   ["audit", "admin.audit.view", AuditLog],
+  ["history", "admin.history.view", GlobalHistory],
   ["settings", "admin.settings.view", Settings],
   ["settings/definitions", "masters.project.view", Definitions],
   ["customers", "sales.customer.view", Customers],

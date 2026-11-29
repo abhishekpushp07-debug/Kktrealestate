@@ -338,6 +338,17 @@ async def _indexes_business_compound():
     # 3I: flat / project context "before" lookup scanned every company audit row (2.2 s on preview) without these
     await _ci(db.audit_logs, [("snapshot_ctx.flat_id", ASCENDING), ("created_at", DESCENDING)])
     await _ci(db.audit_logs, [("snapshot_ctx.project_id", ASCENDING), ("created_at", DESCENDING)])
+    for coll in (db.audit_logs, db.audit_logs_archive):  # B2 Global history: additive, cursor order + filters
+        await _ci(
+            coll, [("company_id", ASCENDING), ("created_at", DESCENDING), ("id", DESCENDING)], name="hist_cid_at_id"
+        )
+        await _ci(coll, [("actor_id", ASCENDING), ("created_at", DESCENDING)], name="hist_actor_at")
+        await _ci(coll, [("module_name", ASCENDING), ("created_at", DESCENDING)], name="hist_module_at")
+        await _ci(coll, "record_label", name="hist_record_label")
+    for k in ("snapshot_ctx.booking_id", "snapshot_ctx.flat_id"):
+        await _ci(db.audit_logs_archive, [(k, ASCENDING), ("created_at", DESCENDING)])
+    await _ci(db.history_exports, "id", unique=True)
+    await _ci(db.history_export_chunks, [("export_id", ASCENDING), ("n", ASCENDING)])
     await _ci(db.refunds, [("booking_id", ASCENDING), ("status", ASCENDING)])
     await _ci(db.refunds, [("company_id", ASCENDING), ("paid_date", ASCENDING)])
     await _ci(db.demands, [("company_id", ASCENDING), ("status", ASCENDING), ("due_date", ASCENDING)])

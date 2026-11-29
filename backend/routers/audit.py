@@ -152,7 +152,10 @@ async def login_events(
     success: bool | None = None,
     user: dict = Depends(require("admin.audit.view")),
 ):
-    q = {**search_filter(params.search, ["email", "ip", "reason"])}
+    q = {
+        **search_filter(params.search, ["email", "ip", "reason"]),
+        "event": {"$ne": "sign_out"},
+    }  # B2b rows stay off this page
     if email:
         q["email"] = email.lower()
     if success is not None:

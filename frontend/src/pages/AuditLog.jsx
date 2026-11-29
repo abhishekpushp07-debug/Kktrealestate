@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { useSearchParams, Link } from "react-router-dom";
+import { useSearchParams, Link, Navigate } from "react-router-dom";
+import { useAuth } from "@/context/AuthContext";
 import { Download, Route } from "lucide-react";
 import { useList, useFetch } from "@/hooks/useList";
 import api from "@/lib/api";
@@ -34,7 +35,27 @@ const LINK = {
   ticket: (id) => `/service-requests/${id}`,
 };
 
+// B2 REQ-930: a Global history viewer is taken there with the same filters; everyone else keeps this page as before.
+const TO_HISTORY = {
+  module: "modules",
+  user: "people",
+  record: "q",
+  from: "date_from",
+  to: "date_to",
+  field: "fields",
+  archive: "archive",
+};
+
 export default function AuditLog() {
+  const { can } = useAuth();
+  const [sp] = useSearchParams();
+  if (!can("admin.history.view")) return <AuditLogPage />;
+  const n = new URLSearchParams();
+  Object.entries(TO_HISTORY).forEach(([a, b]) => sp.get(a) && n.set(b, sp.get(a)));
+  return <Navigate to={`/history?${n}`} replace />;
+}
+
+function AuditLogPage() {
   const [sp, setSp] = useSearchParams();
   const get = (k) => sp.get(k) || "";
   const set = (k, v) => {

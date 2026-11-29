@@ -1879,6 +1879,69 @@ DATA = json.loads(
     "sales.hold.release"
    ]
   },
+  "history:GET ": {
+   "codes": [
+    "admin.history.view"
+   ],
+   "fn": "list_history",
+   "legacy": []
+  },
+  "history:GET /count": {
+   "codes": [
+    "admin.history.view"
+   ],
+   "fn": "count_history",
+   "legacy": []
+  },
+  "history:GET /exports/{jid}": {
+   "codes": [
+    "admin.history.export"
+   ],
+   "fn": "export_status",
+   "legacy": []
+  },
+  "history:GET /exports/{jid}/file": {
+   "codes": [
+    "admin.history.export"
+   ],
+   "fn": "export_file",
+   "legacy": []
+  },
+  "history:GET /options": {
+   "codes": [
+    "admin.history.view"
+   ],
+   "fn": "options",
+   "legacy": []
+  },
+  "history:GET /record": {
+   "codes": [
+    "admin.history.view"
+   ],
+   "fn": "record_history",
+   "legacy": []
+  },
+  "history:GET /{row_id}": {
+   "codes": [
+    "admin.history.view"
+   ],
+   "fn": "detail",
+   "legacy": []
+  },
+  "history:GET /{row_id}/around": {
+   "codes": [
+    "admin.history.view"
+   ],
+   "fn": "around",
+   "legacy": []
+  },
+  "history:POST /exports": {
+   "codes": [
+    "admin.history.export"
+   ],
+   "fn": "start_export",
+   "legacy": []
+  },
   "home:GET /dashboard/home": {
    "codes": [
     "masters.project.view"

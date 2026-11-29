@@ -248,6 +248,7 @@ def tree() -> list[dict]:
                 f("admin", "user", "Users"),
                 _n("admin.role", "Roles", ["admin.role.view"]),
                 f("admin", "audit", "Audit log"),
+                _n("admin.history", "Global history", ["admin.history.view"], ["admin.history.export"]),  # B2
                 f("admin", "system_health", "System health"),
                 f("admin", "definitions", "Definitions"),
                 f("admin", "documentation", "Documentation"),

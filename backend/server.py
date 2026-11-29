@@ -48,6 +48,7 @@ from migrate_phase_g import migrate_phase_g
 from routers import (
     admin,
     audit,
+    history,
     auth,
     blocks,
     bookings,
@@ -996,6 +997,7 @@ for r in (
     parking.router,
     settings.router,
     audit.router,
+    history.router,
     dashboard.router,
     search.router,
     imports.router,

@@ -56,6 +56,7 @@ const PAGES = [
   ["Users", "/users", Users, "admin.user.view"],
   ["Roles", "/roles", ShieldCheck, "admin.role.edit"],
   ["Audit Log", "/audit", History, "admin.audit.view"],
+  ["Global history", "/history", History, "admin.history.view"],
   ["Settings", "/settings", Settings, "admin.settings.edit"],
   [
     "Report · Collections (Received)",

@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import logging
 import os
@@ -42,6 +43,25 @@ MAX_FAILED, LOCK_MINUTES, PASSWORD_HISTORY = 5, 15, 5
 
 def _hash_token(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
+
+
+def _sign_out_event(user: dict, request: Request):
+    """B2b REQ-925/927: "Signed out" for Global history, written off the request path; a failure never touches logout."""
+    row = {"id": new_id(), "ttl_dt": datetime.now(UTC), "email": user.get("email"), "user_id": user["id"],
+           "success": True, "reason": "sign_out", "event": "sign_out", "ip": client_ip(request),
+           "user_agent": request.headers.get("user-agent", "")[:300], "created_at": now_iso()}  # fmt: skip
+
+    async def write():
+        try:
+            await db.login_events.insert_one(row)
+        except Exception:  # noqa: BLE001
+            logging.getLogger("kkt.auth").warning("sign-out history not written", exc_info=True)
+
+    _EVENT_TASKS.add(t := asyncio.create_task(write()))
+    t.add_done_callback(_EVENT_TASKS.discard)
+
+
+_EVENT_TASKS: set = set()
 
 
 async def _login_event(email: str, ok: bool, request: Request, reason: str = "", user_id: str | None = None):
@@ -380,6 +400,7 @@ async def refresh(request: Request, response: Response, body: RefreshBodyIn | No
 async def logout(
     request: Request, response: Response, body: LogoutIn | None = None, user: dict = Depends(get_current_user)
 ):
+    _sign_out_event(user, request)
     rt = body.refresh_token if body else None
     if not rt and request.cookies.get(RT_COOKIE):
         rt = request.cookies.get(RT_COOKIE)

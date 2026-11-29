@@ -143,7 +143,16 @@ const NAV = [
     label: "Admin",
     icon: Settings,
     perm: "admin.settings.view",
-    match: ["/settings", "/users", "/roles", "/audit", "/admin", "/messaging", "/service-requests"],
+    match: [
+      "/settings",
+      "/users",
+      "/roles",
+      "/audit",
+      "/history",
+      "/admin",
+      "/messaging",
+      "/service-requests",
+    ],
   },
 ];
 
@@ -201,6 +210,7 @@ const CRUMB = {
   users: "Users",
   roles: "Roles",
   audit: "Audit log",
+  history: "Global history",
   master: "Catalogues",
   blocks: "Tower",
   flats: "Inventory",

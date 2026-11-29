@@ -132,6 +132,7 @@ REGISTRY = {
             "role": ("Roles", ["view", "create", "edit", "delete"]),
             "access_control": ("Access control", ["manage"]),
             "audit": ("Audit history", ["view", "export", "archive"]),
+            "history": ("Global history", ["view", "export"]),  # B2: no system role gets it by default
             "settings": ("Company settings", ["view", "edit"]),
             "definitions": ("Definitions", ["view"]),
             "system_health": ("System health", ["view"]),
@@ -319,21 +320,22 @@ _LEGACY_ROLES = {
     },
     "Employee": {"description": "No access until granted", "permissions": []},
 }
+NO_DEFAULT = _report_codes.OWN_CODES | {"admin.history.view", "admin.history.export"}  # B1b own codes, B2 history
 SYSTEM_ROLES = {
     name: {
         "description": spec["description"],
         "permissions": (
-            [c for c in ALL_PERMISSIONS if c not in _report_codes.OWN_CODES]  # B1b: own codes are never a default
+            [c for c in ALL_PERMISSIONS if c not in NO_DEFAULT]
             if name == "Super Admin"
             else [
                 c
                 for c in ALL_PERMISSIONS
                 if not c.startswith("admin.role.")
                 and c not in ("admin.access_control.manage", "finance.waiver.approve", "finance.waiver.cancel")
-                and c not in _report_codes.OWN_CODES
+                and c not in NO_DEFAULT
             ]
             if name == "Admin"
-            else expand(spec["permissions"])
+            else [c for c in expand(spec["permissions"]) if c not in NO_DEFAULT]
         ),
     }
     for name, spec in _LEGACY_ROLES.items()
