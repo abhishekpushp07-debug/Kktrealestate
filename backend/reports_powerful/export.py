@@ -188,6 +188,55 @@ CUBES |= {
     "PRJ-5": [("on_time", "On time"), ("delayed", "Delayed"), ("running_late", "Running late"),
               ("avg_delay", "Average delay days"), ("waiting", "₹ waiting on delay")],
 }  # fmt: skip
+# A5 ENQ-1…5 Inquiries
+ENQ_MONEY = {"booked_value", "pipeline_value"}  # A5: every other ENQ cube is a count, kept out of the shared COUNT
+CUBES |= {
+    "ENQ-1": [("inquiries", "Inquiries"), ("contacted_pct", "Contacted %"), ("visit_pct", "Visit %"),
+              ("booked_pct", "Booked %"), ("lost_pct", "Lost %")],
+    "ENQ-2": [("best", "Best source"), ("bookings", "Bookings"), ("booked_value", "₹ booked"), ("leads", "Leads")],
+    "ENQ-3": [("median_h", "Median first reply (h)"), ("due_today", "Due today"), ("overdue", "Overdue"),
+              ("missed", "Missed"), ("on_time_pct", "On-time %")],
+    "ENQ-4": [("visits", "Visits"), ("completed", "Completed"), ("no_show", "No-show"),
+              ("conversion_pct", "Visit → booking %"), ("repeat", "Repeat visits")],
+    "ENQ-5": [("open", "Open leads"), ("pipeline_value", "Pipeline value (stated budgets)"), ("booked", "Booked"),
+              ("lost", "Lost"), ("avg_age", "Average age (days)")],
+}  # fmt: skip
+_LD = [("lead_number", "Lead no.", T), ("name", "Lead", T), ("phone", "Phone", T), ("project", "Project", T),
+       ("source", "Source", T), ("owner", "Sales person", T), ("status", "Stage", T)]  # fmt: skip
+TABLES |= {
+    "ENQ-1": [("Funnel", "steps", [("label", "Step", T), ("reached", "Reached", N), ("pct", "% of inquiries", N),
+                                   ("step_pct", "From previous step", N), ("now", "Now in stage", N)]),
+              ("By project", "projects", [("project", "Project", T), ("inquiries", "Inquiries", N), ("Contacted", "Contacted", N),
+                                          ("Visit done", "Visit done", N), ("Booked", "Booked", N), ("lost", "Lost", N)]),
+              ("Period compare", "compare", [("period", "Period", T), ("from", "From", T), ("to", "To", T),
+                                             ("inquiries", "Inquiries", N), ("booked", "Booked", N), ("lost", "Lost", N)])],
+    "ENQ-2": [("Sources", "sources", [("source", "Source", T), ("leads", "Inquiries", N), ("visited", "Visited", N),
+                                      ("converted", "Bookings", N), ("lost", "Lost", N), ("conversion_pct", "Conversion %", N),
+                                      ("booking_value", "₹ booked", M)])],
+    "ENQ-3": [("Response bands", "bands", [("band", "First reply", T), ("n", "Leads", N)]),
+              ("Due and overdue", "due", [*_LD[:3], ("owner", "Sales person", T), ("next_follow_up", "Due", T),
+                                          ("follow_up_days_late", "Days overdue", N), ("last_note", "Last note", T)]),
+              ("On time vs late per person", "people", [("owner", "Sales person", T), ("on_time", "On time", N),
+                                                        ("late", "Late", N), ("on_time_pct", "On-time %", N)]),
+              ("Logged follow-ups", "discipline", [("lead_number", "Lead no.", T), ("owner", "Sales person", T),
+                                                   ("promised", "Promised", T), ("logged", "Logged", T), ("result", "Result", T)])],
+    "ENQ-4": [("Weekly", "weekly", [("week", "Week of", T), ("visits", "Visits", N), ("completed", "Completed", N),
+                                    ("converted", "Booked", N), ("conversion_pct", "Visit → booking %", N)]),
+              ("By project & person", "groups", [("project", "Project", T), ("owner", "Sales person", T), ("visits", "Visits", N),
+                                                 ("completed", "Completed", N), ("no_show", "No-show", N),
+                                                 ("conversion_pct", "Visit → booking %", N)]),
+              ("Visit register", "visits", [("visit_number", "Visit", T), ("date", "Date", T), ("name", "Visitor", T),
+                                            ("project", "Project", T), ("status", "Status", T), ("outcome", "Outcome", T),
+                                            ("owner", "Sales person", T), ("converted", "Booked", T)])],
+    "ENQ-5": [("Pipeline per person", "team", [("owner", "Sales person", T), ("open", "Open", N), ("new", "New", N),
+                                               ("contacted", "Contacted", N), ("visit_scheduled", "Visit booked", N),
+                                               ("visit_done", "Visited", N), ("negotiation", "Negotiating", N),
+                                               ("converted", "Booked", N), ("lost", "Lost", N)]),
+              ("Ageing bands", "bands", [("band", "Age", T), ("n", "Open leads", N)]),
+              ("Lost reasons", "reasons", [("reason", "Reason", T), ("n", "Leads", N)]),
+              ("Lead register", "register", [*_LD, ("created_on", "Enquiry", T), ("age_days", "Age (days)", N),
+                                             ("next_follow_up", "Next follow-up", T)])],
+}  # fmt: skip
 _PT = [("project", "Project", T), ("tower", "Tower", T)]
 TABLES |= {
     "PRJ-1": [("Towers", "towers", [*_PT, ("sold_pct", "Sold %", N), ("value_sold", "₹ sold", M),
@@ -236,7 +285,8 @@ def _scope(out):
 
 def _cubes(code, out):
     t = out["totals"]
-    return [(lbl, t[k], k in COUNT) for k, lbl in CUBES[code] if k in t]
+    cnt = (lambda k: k not in ENQ_MONEY) if code.startswith("ENQ") else (lambda k: k in COUNT)
+    return [(lbl, t[k], cnt(k)) for k, lbl in CUBES[code] if k in t]
 
 
 def _fmt(v, kind):
@@ -292,7 +342,8 @@ def _pdf(code: str, out: dict, filters: str, total: int | None) -> tuple[bytes, 
         c.setFont(SANS, 8)
         c.drawString(36, h - 54, f"{out['question']}  ·  {_scope(out)}")
         c.drawString(36, h - 66, filters)
-        foot = f"KKT Powerful Reports · {code} · " + ("Ties to ledger " if out.get("ties_ok") else "Tie-out failed ")
+        seal = {"INV": "Ties to inventory ", "ENQ": "Ties to lead reports "}.get(code[:3], "Ties to ledger ")
+        foot = f"KKT Powerful Reports · {code} · " + (seal if out.get("ties_ok") else "Tie-out failed ")
         c.drawString(36, 24, foot)
         c.setFont(SYM, 8)
         c.drawString(36 + c.stringWidth(foot, SANS, 8), 24, "✓" if out.get("ties_ok") else "✗")
@@ -504,7 +555,9 @@ def _book(out, lines, filters, total, pages):
             24,
             "KKT Powerful Reports · Customers · "
             + (
-                ("Ties to inventory ✓" if str(out.get("code", "")).startswith("INV") else "Ties to ledger ✓")
+                {"INV": "Ties to inventory ✓", "ENQ": "Ties to lead reports ✓"}.get(
+                    str(out.get("code", ""))[:3], "Ties to ledger ✓"
+                )
                 if out.get("ties_ok")
                 else "Tie-out failed"
             ),

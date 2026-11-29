@@ -46,6 +46,19 @@ import {
   Prj4,
   Prj5,
 } from "./Prj";
+import {
+  ENQ1_TABS,
+  ENQ2_TABS,
+  ENQ3_TABS,
+  ENQ4_TABS,
+  ENQ5_TABS,
+  Enq1,
+  Enq2,
+  Enq3,
+  Enq4,
+  Enq5,
+  EnqPeriod,
+} from "./Enq";
 
 const EMPTY = {
   projects: [],
@@ -60,6 +73,7 @@ const EMPTY = {
   banks: [],
   clearing: [],
   received_by: [],
+  sources: [],
   as_of: null,
   from_date: null,
   to_date: null,
@@ -85,6 +99,11 @@ const TABS = {
   "PRJ-3": PRJ3_TABS,
   "PRJ-4": PRJ4_TABS,
   "PRJ-5": PRJ5_TABS,
+  "ENQ-1": ENQ1_TABS,
+  "ENQ-2": ENQ2_TABS,
+  "ENQ-3": ENQ3_TABS,
+  "ENQ-4": ENQ4_TABS,
+  "ENQ-5": ENQ5_TABS,
 };
 const VIEWS = {
   "FIN-1": Fin1,
@@ -107,12 +126,18 @@ const VIEWS = {
   "PRJ-3": Prj3,
   "PRJ-4": Prj4,
   "PRJ-5": Prj5,
+  "ENQ-1": Enq1,
+  "ENQ-2": Enq2,
+  "ENQ-3": Enq3,
+  "ENQ-4": Enq4,
+  "ENQ-5": Enq5,
 };
 const HUB = {
   fin: ["Financials", "Where is our money, who owes it, and what comes next?"],
   cus: ["Customers", "Who are our customers, how do they pay, and whom do we call today?"],
   inv: ["Inventories", "What is sold, held and free, and what is the rest worth?"],
   prj: ["Projects", "How is each project doing, what is billed, and what comes next?"],
+  enq: ["Inquiries", "How do inquiries turn into bookings, and who follows up on time?"],
 };
 const EXTRA = {
   "FIN-2": (m) => [
@@ -214,6 +239,14 @@ function Report({ code, meta }) {
   });
   const r = q.data;
   const View = VIEWS[code];
+  const lo = useFetch(sec === "enq" ? "/powerful/lead-options" : null).data;
+  const extra =
+    sec === "enq" && lo
+      ? [
+          ["sources", "Source", lo.source],
+          ["sales", "Sales person", lo.owner],
+        ]
+      : EXTRA[code]?.(meta) || [];
   return (
     <div className="pw" style={secVars(SECTION[sec])} data-testid={`pw-report-${code}`}>
       <p className="sub" style={{ margin: "0 0 8px" }}>
@@ -254,7 +287,10 @@ function Report({ code, meta }) {
       )}
       <FilterBar
         meta={meta}
-        extra={EXTRA[code]?.(meta) || []}
+        extra={extra}
+        scope={
+          sec === "enq" ? "All projects · all sources · all sales people · all leads" : undefined
+        }
         filters={filters}
         onApply={setFilters}
         saved={
@@ -269,6 +305,7 @@ function Report({ code, meta }) {
           />
         }
       />
+      {sec === "enq" && <EnqPeriod filters={filters} setFilters={setFilters} />}
       <Tabs tabs={tabs} on={tab} onTab={(k) => setSp({ tab: k })} />
       <div className="pw-pane" key={tab} data-testid={`pw-pane-${tab}`}>
         {q.isError ? (

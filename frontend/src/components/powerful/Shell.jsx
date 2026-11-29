@@ -15,13 +15,11 @@ export function Crown({ r, asOf, onAsOf, section = "Financials" }) {
       <div className="q">“{r.question}”</div>
       <div className="meta">
         <span className={`pw-seal ${r.ties_ok === false ? "bad" : ""}`} data-testid="pw-seal">
-          {String(r.code).startsWith("INV")
-            ? r.ties_ok === false
-              ? "Does not tie to inventory ✗"
-              : "Ties to inventory ✓"
-            : r.ties_ok === false
-              ? "Does not tie to ledger ✗"
-              : "Ties to ledger ✓"}
+          {(() => {
+            const to =
+              { INV: "inventory", ENQ: "lead reports" }[String(r.code).slice(0, 3)] || "ledger";
+            return r.ties_ok === false ? `Does not tie to ${to} ✗` : `Ties to ${to} ✓`;
+          })()}
         </span>
         <span className="pw-asofl">As of</span>
         <DateInput

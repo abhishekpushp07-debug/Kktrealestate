@@ -11,7 +11,7 @@ from tests.test_phase_a1b_r1_leak import LEAK
 API = f"{BASE}/api/powerful"
 KEYS = {"FIN-1": "due", "FIN-2": "collected", "FIN-3": "overdue", "CUS-2": "on_time_pct", "CUS-3": "call_now",
         "CUS-4": "complete_pct", "INV-1": "available", "INV-2": "value", "PRJ-1": "sold_pct",
-        "PRJ-2": "unbilled"}  # fmt: skip
+        "PRJ-2": "unbilled", "ENQ-1": "this_month", "ENQ-3": "overdue"}  # fmt: skip
 
 
 def _ao() -> dict:

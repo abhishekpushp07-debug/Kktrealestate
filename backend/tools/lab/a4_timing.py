@@ -29,6 +29,7 @@ def p95(xs):
 
 
 # A4-r1: DOMAINS=money times "cold after a receipt" (only the money stamp moves); default = every stamp moves
+SECTION = os.environ.get("SECTION", "prj")
 DOMAINS = os.environ.get("DOMAINS", "money,bookings,leads,inventory,service,other,bills").split(",")
 for code in os.environ.get("CODES", "PRJ-1,PRJ-2,PRJ-3,PRJ-4,PRJ-5").split(","):
     cold, warm = [], []
@@ -39,9 +40,9 @@ for code in os.environ.get("CODES", "PRJ-1,PRJ-2,PRJ-3,PRJ-4,PRJ-5").split(","):
             requests.post(f"{API}/powerful/fin/FIN-1", json={"filters": {}}, headers=H, timeout=120)
         if os.environ.get("AFTER_INV1"):  # ... and the INV-1 flat list of the same stamp
             requests.post(f"{API}/powerful/inv/INV-1", json={"filters": {}}, headers=H, timeout=120)
-        r = requests.post(f"{API}/powerful/prj/{code}", json={"filters": {}}, headers=H, timeout=120)
+        r = requests.post(f"{API}/powerful/{SECTION}/{code}", json={"filters": {}}, headers=H, timeout=120)
         assert r.status_code == 200, r.text[:200]
         cold.append(ms(r))
-        warm.append(ms(requests.post(f"{API}/powerful/prj/{code}", json={"filters": {}}, headers=H, timeout=120)))
+        warm.append(ms(requests.post(f"{API}/powerful/{SECTION}/{code}", json={"filters": {}}, headers=H, timeout=120)))
     print(f"{code} cold p50 {statistics.median(cold):.1f} p95 {p95(cold)} max {max(cold):.1f} · "
           f"warm p50 {statistics.median(warm):.1f} p95 {p95(warm)} ms (n=30)")  # fmt: skip

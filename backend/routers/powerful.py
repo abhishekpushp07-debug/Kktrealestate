@@ -15,7 +15,24 @@ from pydantic import BaseModel, Field
 from db import db
 from deps import report_scope_filter, require_any
 from reports_powerful import base as B
-from reports_powerful import cus1, cus2, cus3, cus4, cus5, export, export_pool, fin1, fin2, fin3, fin4, fin5, inv, prj
+from reports_powerful import (
+    cus1,
+    cus2,
+    cus3,
+    cus4,
+    cus5,
+    enq,
+    export,
+    export_pool,
+    fin1,
+    fin2,
+    fin3,
+    fin4,
+    fin5,
+    inv,
+    prj,
+)
+from reports_v3 import leads as LD
 from services import jewels, ttlcache
 from utils import ApiError, client_ip, now_iso, write_audit
 
@@ -37,8 +54,16 @@ PRJ_PERMS = {  # A4 REQ-862
     "PRJ-4": ("reports.project_statement.view",),
     "PRJ-5": ("reports.construction_vs_plan.view",),
 }
+ENQ_PERMS = {  # A5 REQ-878
+    "ENQ-1": ("reports.lead_funnel.view",),
+    "ENQ-2": ("reports.lead_funnel.view",),
+    "ENQ-3": ("reports.lead_funnel.view",),
+    "ENQ-4": ("reports.site_visit_conversion.view",),
+    "ENQ-5": ("reports.lead_funnel.view",),
+}
+SEC_PERMS = INV_PERMS | PRJ_PERMS | ENQ_PERMS
 VIEW = require_any(
-    *FIN_PERMS, *CUS5_PERMS, *{p for ps in (INV_PERMS | PRJ_PERMS).values() for p in ps}, fresh=True
+    *FIN_PERMS, *CUS5_PERMS, *{p for ps in SEC_PERMS.values() for p in ps}, fresh=True
 )  # A2: opens on ANY Powerful report · R1: perms read now
 REPORTS = [
     {"code": "FIN-1", "name": "Money Position", "question": "Where is all our money right now?", "ready": True},
@@ -90,16 +115,25 @@ PRJ_REPORTS: list[dict] = [
     {"code": "PRJ-5", "name": "Milestones & Delays", "question": "Are stages on time, and what does delay cost in collections?",
      "ready": True},
 ]  # fmt: skip
+ENQ_REPORTS: list[dict] = [
+    {"code": "ENQ-1", "name": "Inquiry Funnel", "question": "How many inquiries turn into bookings?", "ready": True},
+    {"code": "ENQ-2", "name": "Source Performance", "question": "Which sources bring real buyers?", "ready": True},
+    {"code": "ENQ-3", "name": "Follow-up Discipline & Response Time", "question": "Do we reply fast and follow up on time?",
+     "ready": True},
+    {"code": "ENQ-4", "name": "Site Visits & Conversion", "question": "Do visits turn into bookings?", "ready": True},
+    {"code": "ENQ-5", "name": "Team Pipeline, Lead Ageing & Lost Reasons",
+     "question": "What is each person's pipeline, and why do we lose?", "ready": True},
+]  # fmt: skip
 SECTIONS = [("fin", "Financials", REPORTS), ("cus", "Customers", CUS_REPORTS), ("inv", "Inventories", INV_REPORTS),
-            ("prj", "Projects", PRJ_REPORTS)]  # fmt: skip
+            ("prj", "Projects", PRJ_REPORTS), ("enq", "Inquiries", ENQ_REPORTS)]  # fmt: skip
 BUILDERS = {"FIN-1": fin1.build, "FIN-2": fin2.build, "FIN-3": fin3.build, "FIN-4": fin4.build, "FIN-5": fin5.build,
             "CUS-1": cus1.build, "CUS-2": cus2.build, "CUS-3": cus3.build, "CUS-4": cus4.build,
-            "CUS-5": cus5.build, **inv.BUILDERS, **prj.BUILDERS}  # fmt: skip
+            "CUS-5": cus5.build, **inv.BUILDERS, **prj.BUILDERS, **enq.BUILDERS}  # fmt: skip
 
 
 def _perms(code: str) -> tuple:
-    if code in INV_PERMS | PRJ_PERMS:
-        return (INV_PERMS | PRJ_PERMS)[code]
+    if code in SEC_PERMS:
+        return SEC_PERMS[code]
     return FIN_PERMS if code.startswith("FIN") else CUS5_PERMS if code == "CUS-5" else CUS_PERMS
 
 
@@ -111,7 +145,7 @@ def _may(user: dict, code: str) -> bool:
 
 def _allow(user: dict, code: str, section: str | None = None) -> None:
     """REQ-771/772: each report keeps the permission of the classic report it replaces; a wrong section is a 404."""
-    sec = {"FIN": "fin", "CUS": "cus", "INV": "inv", "PRJ": "prj"}.get(code[:3])
+    sec = {"FIN": "fin", "CUS": "cus", "INV": "inv", "PRJ": "prj", "ENQ": "enq"}.get(code[:3])
     if code not in BUILDERS or (section is not None and section != sec):
         raise ApiError(404, f"{code} is not built yet", "NOT_FOUND")
     if not _may(user, code):
@@ -134,6 +168,7 @@ class Filters(BaseModel):
     banks: list[str] = []
     clearing: list[str] = []
     received_by: list[str] = []
+    sources: list[str] = []  # A5: lead source
     as_of: str | None = Field(default=None, pattern=DAY)
     from_date: str | None = Field(default=None, pattern=DAY)
     to_date: str | None = Field(default=None, pattern=DAY)
@@ -151,7 +186,7 @@ class DrillBody(RunBody):
 
 
 class ViewBody(BaseModel):
-    report: str = Field(pattern="^(FIN|CUS|INV|PRJ)-[1-5]$")
+    report: str = Field(pattern="^(FIN|CUS|INV|PRJ|ENQ)-[1-5]$")
     name: str = Field(min_length=1, max_length=60)
     filters: Filters
     tab: str | None = None
@@ -203,7 +238,18 @@ HEADLINES = [  # RC REQ-818: (report, card label, totals key, kind), each the re
     ("INV-2", "Unsold", "value", "money"),
     ("PRJ-1", "Sold", "sold_pct", "percent"),
     ("PRJ-2", "Unbilled", "unbilled", "money"),
+    ("ENQ-1", "Inquiries this month", "this_month", "count"),
+    ("ENQ-3", "Overdue follow-ups", "overdue", "count"),
 ]
+
+
+@router.get("/lead-options")
+async def lead_options(user: dict = Depends(VIEW)):
+    """A5: Inquiries filter options (project, source, sales person) from the classic lead rows."""
+    if not any(_may(user, c) for c in ENQ_PERMS):
+        raise ApiError(403, "You do not have access to this report", "FORBIDDEN")
+    o = await LD.options(user)
+    return {k: [{"id": x["value"], "name": x["label"]} for x in o[k]] for k in ("source", "owner")}
 
 
 @router.get("/headlines")
@@ -282,7 +328,9 @@ async def _run(code: str, user: dict, f: Filters, section: str | None = None) ->
         raise ApiError(422, "As-of date cannot be in the future", "VALIDATION_ERROR")
     if fd.get("from_date") and fd.get("to_date") and fd["from_date"] > fd["to_date"]:
         raise ApiError(422, "From date is after the to date", "VALIDATION_ERROR")
-    return await ttlcache.cached(_key(code, user, fd, today), CACHE_S, lambda: BUILDERS[code](user, fd))
+    # A5: follow-up state moves with the clock, so ENQ-3/ENQ-5 builds are keyed to the minute as well
+    tail = fin1.clock.now().strftime(":%H%M") if code in enq.LIVE else ""
+    return await ttlcache.cached(_key(code, user, fd, today, tail), CACHE_S, lambda: BUILDERS[code](user, fd))
 
 
 CACHE_S = 600  # A1-d: keyed on the shared data stamp, so any write gives a fresh build; repeats are instant

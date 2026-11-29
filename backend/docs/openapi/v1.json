@@ -5993,6 +5993,14 @@
       "title": "Sales",
       "type": "array"
      },
+     "sources": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Sources",
+      "type": "array"
+     },
      "statuses": {
       "default": [],
       "items": {
@@ -15116,7 +15124,7 @@
       "type": "string"
      },
      "report": {
-      "pattern": "^(FIN|CUS|INV|PRJ)-[1-5]$",
+      "pattern": "^(FIN|CUS|INV|PRJ|ENQ)-[1-5]$",
       "title": "Report",
       "type": "string"
      },
@@ -47966,6 +47974,31 @@
      }
     ],
     "summary": "Headlines",
+    "tags": [
+     "powerful-reports"
+    ]
+   }
+  },
+  "/api/powerful/lead-options": {
+   "get": {
+    "description": "A5: Inquiries filter options (project, source, sales person) from the classic lead rows.",
+    "operationId": "lead_options_api_powerful_lead_options_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Lead Options",
     "tags": [
      "powerful-reports"
     ]

@@ -46,9 +46,11 @@
   "reports.construction_vs_plan.view",
   "reports.inventory.view",
   "reports.inventory_control.view",
+  "reports.lead_funnel.view",
   "reports.outstanding.view",
   "reports.project_statement.view",
-  "reports.sales_team.view"
+  "reports.sales_team.view",
+  "reports.site_visit_conversion.view"
  ],
  "DELETE /api/projects/{project_id}/photos/{photo_id}": [
   "masters.project.edit"
@@ -778,45 +780,66 @@
   "reports.construction_vs_plan.view",
   "reports.inventory.view",
   "reports.inventory_control.view",
+  "reports.lead_funnel.view",
   "reports.outstanding.view",
   "reports.project_statement.view",
-  "reports.sales_team.view"
+  "reports.sales_team.view",
+  "reports.site_visit_conversion.view"
  ],
  "GET /api/powerful/books/{book_id}/file": [
   "reports.cancellations_refunds.view",
   "reports.construction_vs_plan.view",
   "reports.inventory.view",
   "reports.inventory_control.view",
+  "reports.lead_funnel.view",
   "reports.outstanding.view",
   "reports.project_statement.view",
-  "reports.sales_team.view"
+  "reports.sales_team.view",
+  "reports.site_visit_conversion.view"
  ],
  "GET /api/powerful/headlines": [
   "reports.cancellations_refunds.view",
   "reports.construction_vs_plan.view",
   "reports.inventory.view",
   "reports.inventory_control.view",
+  "reports.lead_funnel.view",
   "reports.outstanding.view",
   "reports.project_statement.view",
-  "reports.sales_team.view"
+  "reports.sales_team.view",
+  "reports.site_visit_conversion.view"
+ ],
+ "GET /api/powerful/lead-options": [
+  "reports.cancellations_refunds.view",
+  "reports.construction_vs_plan.view",
+  "reports.inventory.view",
+  "reports.inventory_control.view",
+  "reports.lead_funnel.view",
+  "reports.outstanding.view",
+  "reports.project_statement.view",
+  "reports.sales_team.view",
+  "reports.site_visit_conversion.view"
  ],
  "GET /api/powerful/meta": [
   "reports.cancellations_refunds.view",
   "reports.construction_vs_plan.view",
   "reports.inventory.view",
   "reports.inventory_control.view",
+  "reports.lead_funnel.view",
   "reports.outstanding.view",
   "reports.project_statement.view",
-  "reports.sales_team.view"
+  "reports.sales_team.view",
+  "reports.site_visit_conversion.view"
  ],
  "GET /api/powerful/views": [
   "reports.cancellations_refunds.view",
   "reports.construction_vs_plan.view",
   "reports.inventory.view",
   "reports.inventory_control.view",
+  "reports.lead_funnel.view",
   "reports.outstanding.view",
   "reports.project_statement.view",
-  "reports.sales_team.view"
+  "reports.sales_team.view",
+  "reports.site_visit_conversion.view"
  ],
  "GET /api/project-loans": [
   "finance.project_loan.view"
@@ -2045,63 +2068,77 @@
   "reports.construction_vs_plan.view",
   "reports.inventory.view",
   "reports.inventory_control.view",
+  "reports.lead_funnel.view",
   "reports.outstanding.view",
   "reports.project_statement.view",
-  "reports.sales_team.view"
+  "reports.sales_team.view",
+  "reports.site_visit_conversion.view"
  ],
  "POST /api/powerful/fin/{code}/drill": [
   "reports.cancellations_refunds.view",
   "reports.construction_vs_plan.view",
   "reports.inventory.view",
   "reports.inventory_control.view",
+  "reports.lead_funnel.view",
   "reports.outstanding.view",
   "reports.project_statement.view",
-  "reports.sales_team.view"
+  "reports.sales_team.view",
+  "reports.site_visit_conversion.view"
  ],
  "POST /api/powerful/fin/{code}/export/{fmt}": [
   "reports.cancellations_refunds.view",
   "reports.construction_vs_plan.view",
   "reports.inventory.view",
   "reports.inventory_control.view",
+  "reports.lead_funnel.view",
   "reports.outstanding.view",
   "reports.project_statement.view",
-  "reports.sales_team.view"
+  "reports.sales_team.view",
+  "reports.site_visit_conversion.view"
  ],
  "POST /api/powerful/views": [
   "reports.cancellations_refunds.view",
   "reports.construction_vs_plan.view",
   "reports.inventory.view",
   "reports.inventory_control.view",
+  "reports.lead_funnel.view",
   "reports.outstanding.view",
   "reports.project_statement.view",
-  "reports.sales_team.view"
+  "reports.sales_team.view",
+  "reports.site_visit_conversion.view"
  ],
  "POST /api/powerful/{section}/{code}": [
   "reports.cancellations_refunds.view",
   "reports.construction_vs_plan.view",
   "reports.inventory.view",
   "reports.inventory_control.view",
+  "reports.lead_funnel.view",
   "reports.outstanding.view",
   "reports.project_statement.view",
-  "reports.sales_team.view"
+  "reports.sales_team.view",
+  "reports.site_visit_conversion.view"
  ],
  "POST /api/powerful/{section}/{code}/drill": [
   "reports.cancellations_refunds.view",
   "reports.construction_vs_plan.view",
   "reports.inventory.view",
   "reports.inventory_control.view",
+  "reports.lead_funnel.view",
   "reports.outstanding.view",
   "reports.project_statement.view",
-  "reports.sales_team.view"
+  "reports.sales_team.view",
+  "reports.site_visit_conversion.view"
  ],
  "POST /api/powerful/{section}/{code}/export/{fmt}": [
   "reports.cancellations_refunds.view",
   "reports.construction_vs_plan.view",
   "reports.inventory.view",
   "reports.inventory_control.view",
+  "reports.lead_funnel.view",
   "reports.outstanding.view",
   "reports.project_statement.view",
-  "reports.sales_team.view"
+  "reports.sales_team.view",
+  "reports.site_visit_conversion.view"
  ],
  "POST /api/project-loans": [
   "finance.project_loan.create"

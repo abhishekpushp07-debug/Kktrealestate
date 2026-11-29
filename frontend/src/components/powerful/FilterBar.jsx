@@ -26,10 +26,18 @@ function Group({ label, opts, sel, onToggle, testid }) {
 }
 
 // one Filters button + active chips; the sheet holds every multi-select with real options from /powerful/meta
-export function FilterBar({ meta, filters, onApply, saved, extra = [] }) {
+export function FilterBar({
+  meta,
+  filters,
+  onApply,
+  saved,
+  extra = [],
+  scope = "All projects · all towers · live bookings",
+  only = null,
+}) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(filters);
-  const groups = [
+  const all = [
     ["projects", "Project", meta.projects.map((p) => ({ id: p.id, name: p.name }))],
     [
       "towers",
@@ -44,8 +52,11 @@ export function FilterBar({ meta, filters, onApply, saved, extra = [] }) {
     ["customer_type", "Customer type", meta.customer_type.map((x) => ({ id: x, name: x }))],
     ["sales", "Sales person", meta.sales],
     ["statuses", "Booking status", meta.statuses.map((x) => ({ id: x, name: x }))],
-    ...extra,
   ];
+  // A5: a section may keep only some of the shared groups (Inquiries: project + its own source / sales person)
+  const groups = only
+    ? [...all.filter(([k]) => only.includes(k) && !extra.some(([e]) => e === k)), ...extra]
+    : [...all, ...extra];
   const toggle = (k) => (id) =>
     setDraft((d) => ({
       ...d,
@@ -81,7 +92,7 @@ export function FilterBar({ meta, filters, onApply, saved, extra = [] }) {
               </button>
             ))
           ) : (
-            <span className="pw-chip">All projects · all towers · live bookings</span>
+            <span className="pw-chip">{scope}</span>
           )}
         </div>
         {saved}

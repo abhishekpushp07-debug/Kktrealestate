@@ -216,6 +216,15 @@ export default function ReportsHubV3() {
             head="Powerful Projects"
             testid="hub-powerful-projects"
           />
+          <Bookmark
+            to="/reports/powerful?s=enq"
+            tone="enq"
+            photo={photoFor("powerful-enq", "Inquiries")}
+            label="Powerful"
+            caption="Inquiries — Funnel, Sources, Follow-ups, Site visits, Team pipeline"
+            head="Powerful Inquiries"
+            testid="hub-powerful-inquiries"
+          />
           {one && (
             <Bookmark
               to={`/reports/v3/${one.key}`}

@@ -195,7 +195,7 @@ export function waterfall(steps, o = {}) {
   return `<svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
 }
 
-export function funnel(steps, c1, c2, lost) {
+export function funnel(steps, c1, c2, lost, o = {}) {
   const W = isNarrow() ? 520 : 760,
     rh = 46,
     H = steps.length * rh + 12,
@@ -205,7 +205,7 @@ export function funnel(steps, c1, c2, lost) {
     const w = 140 + (s.n / top) * (W - 340),
       x = (W - 120 - w) / 2,
       y = 6 + i * rh;
-    const op = 1 - i * 0.11;
+    const op = o.solid ? 1 : 1 - i * 0.11; // solid keeps white labels ≥ 4.5:1 on every step
     g += `<rect x="${x}" y="${y}" width="${w}" height="${rh - 8}" rx="8" fill="${i % 2 ? c2 : c1}" opacity="${op}"/>`;
     g += `<text x="${x + w / 2}" y="${y + 24}" font-size="13.5" font-weight="700" text-anchor="middle" fill="#fff">${esc(s.s)} · ${s.n}</text>`;
     g += `<text x="${W - 110}" y="${y + 18}" font-size="12" fill="#1b2233" font-weight="700">${pct(s.n, top, 0)}</text>`;

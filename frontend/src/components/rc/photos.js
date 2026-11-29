@@ -93,6 +93,12 @@ export const PHOTO_OF = {
   "PRJ-4": "tower",
   "PRJ-5": "hourglass",
   "powerful-prj": "aerial",
+  "ENQ-1": "leads",
+  "ENQ-2": "aerial",
+  "ENQ-3": "phone",
+  "ENQ-4": "visit",
+  "ENQ-5": "medal",
+  "powerful-enq": "leads",
 };
 
 const GROUP_PHOTO = {
