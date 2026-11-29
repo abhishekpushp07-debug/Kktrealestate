@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bell, CheckCheck } from "lucide-react";
 import api from "@/lib/api";
+import { useAuth } from "@/context/AuthContext";
 import { fmtRelative, fmtDateTime } from "@/lib/format";
 import {
   DropdownMenu,
@@ -15,7 +16,10 @@ export function NotificationBell() {
   const [open, setOpen] = useState(false);
   const nav = useNavigate();
   const qc = useQueryClient();
+  const { can } = useAuth();
+  const allowed = can("masters.project.view"); // same code the API checks: no call that can only 403
   const count = useQuery({
+    enabled: allowed,
     queryKey: ["notif-unread"],
     queryFn: () => api.get("/notifications/unread-count").then((r) => r.data.unread),
     refetchInterval: 30000,
@@ -24,7 +28,7 @@ export function NotificationBell() {
   const list = useQuery({
     queryKey: ["notif-list"],
     queryFn: () => api.get("/notifications", { params: { limit: 20 } }).then((r) => r.data),
-    enabled: open,
+    enabled: open && allowed,
     staleTime: 10000,
   });
   const refresh = () => {

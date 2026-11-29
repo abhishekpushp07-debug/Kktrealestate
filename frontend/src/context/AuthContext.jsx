@@ -92,7 +92,8 @@ export function AuthProvider({ children }) {
     (data) => {
       tokens.set(data.access_token, data.csrf_token);
       switchSession(qc, data.user?.id || uidFromToken(data.access_token)); // new user → nothing of the last one survives
-      warmHome(qc);
+      if (data.user?.is_super_admin || data.user?.permissions?.includes("masters.project.view"))
+        warmHome(qc);
       setUser(data.user);
       reconcileTheme(data.user?.ui_theme);
       api

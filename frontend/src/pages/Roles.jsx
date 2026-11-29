@@ -336,13 +336,19 @@ function RoleEditor({ role, groups, sections, onSaved }) {
         </div>
       </div>
       <Dialog open={preview} onOpenChange={setPreview}>
-        <DialogContent className="v2 max-w-lg" data-testid="role-diff-dialog">
+        <DialogContent
+          className="v2 max-h-[85vh] max-w-lg grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden"
+          data-testid="role-diff-dialog"
+        >
           <DialogHeader>
             <DialogTitle className="font-display text-xl">
               Confirm changes to {form.name}
             </DialogTitle>
           </DialogHeader>
-          <div className="space-y-4 text-sm">
+          <div
+            className="-mr-2 min-h-0 space-y-4 overflow-y-auto overscroll-contain pr-2 text-sm"
+            data-testid="role-diff-body"
+          >
             {words && (
               <div className="space-y-3" data-testid="section-summary">
                 {words.note && (
