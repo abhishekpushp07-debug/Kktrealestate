@@ -718,6 +718,7 @@ export default function BookingWizard() {
                           flatQ={flatQ}
                           setFlatQ={setFlatQ}
                           customerId={customer?.id || ""}
+                          customerName={customer?.full_name || ""}
                           onStatusChanged={reloadGrid}
                         />
                       </Suspense>

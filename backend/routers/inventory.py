@@ -588,3 +588,41 @@ async def report_masked(
         },
         "tie_out": {"overrides": sum(1 for r in rows if r.get("display_override"))},
     }
+
+
+@router.get("/flat-card/{flat_id}")
+async def flat_card(flat_id: str, user: dict = Depends(require("masters.project.view"))):
+    """A3-r1 REQ-834: the Building-view flat card. Display layer first; hold/block/booking detail only when the viewer
+    sees the real status (a masked flat never reveals why it is masked)."""
+    f = await db.flats.find_one({"id": flat_id, "company_id": user["company_id"], "is_active": True}, {"_id": 0})
+    if not f:
+        raise ApiError(404, "Flat not found", "NOT_FOUND")
+    shown = inv.shape(f, user)
+    if shown is None:
+        raise ApiError(404, "Flat not found", "NOT_FOUND")
+    real = inv.can_see_real(user)
+    blk = await db.blocks.find_one({"id": f["block_id"]}, {"_id": 0, "name": 1})
+    out = {k: shown.get(k) for k in ("id", "flat_number", "floor", "floor_label", "flat_type_code", "facing", "is_corner",
+                                     "status", "version", "block_id", "project_id")}  # fmt: skip
+    out |= {"tower": (blk or {}).get("name"), "area": f.get("saleable_sqft") or f.get("super_builtup_sqft"),
+            "price_paise": f.get("price_paise") if real else None, "detail": None, "booking": None}  # fmt: skip
+    if not real:
+        return out
+    h, b = f.get("hold") or {}, f.get("block") or {}
+    ids = [x for x in (h.get("for_user_id"), h.get("created_by"), b.get("created_by")) if x]
+    names = {u["id"]: u.get("name") async for u in db.users.find({"id": {"$in": ids}}, {"_id": 0, "id": 1, "name": 1})}
+    if f["status"] == "Hold":
+        cust = (
+            await db.customers.find_one({"id": h.get("for_customer_id")}, {"_id": 0, "full_name": 1})
+            if h.get("for_customer_id")
+            else None
+        )
+        out["detail"] = {"by": names.get(h.get("for_user_id") or h.get("created_by")), "for": (cust or {}).get("full_name"),
+                         "since": h.get("created_at"), "expires": h.get("expires_at"), "reason": f.get("status_reason") or h.get("note")}  # fmt: skip
+    elif f["status"] in ("Blocked", "Not for sale"):
+        out["detail"] = {"by": names.get(b.get("created_by")), "since": b.get("created_at") or f.get("status_changed_at"),
+                         "reason": b.get("reason") or f.get("status_reason")}  # fmt: skip
+    elif f["status"] in ("Booked", "Sold") and f.get("booking_id"):
+        bk = await db.bookings.find_one({"id": f["booking_id"]}, {"_id": 0, "id": 1, "booking_number": 1})
+        out["booking"] = bk
+    return out

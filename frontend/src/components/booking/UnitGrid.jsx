@@ -14,6 +14,7 @@ export default function UnitGrid({
   flatQ,
   setFlatQ,
   customerId,
+  customerName,
   onStatusChanged,
 }) {
   const { can } = useAuth();
@@ -122,6 +123,7 @@ export default function UnitGrid({
         open={Boolean(panel)}
         initial={panel?.initial}
         customerId={customerId}
+        customerName={customerName}
         onClose={() => setPanel(null)}
         onDone={onStatusChanged}
       />

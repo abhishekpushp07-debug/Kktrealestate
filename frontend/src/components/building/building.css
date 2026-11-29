@@ -214,3 +214,54 @@
     stroke-width: 3px;
   }
 }
+.bv-mini-n {
+  position: absolute;
+  top: 3px;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-style: normal;
+  font-size: 9px;
+  line-height: 11px;
+  font-weight: 700;
+  color: #fffaf0;
+  pointer-events: none;
+}
+.bv-mini-n i {
+  font-style: normal;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+.bv-mini-n i::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 1px;
+}
+.bv-mini-n i[data-k="a"]::before {
+  background: #3fd69a;
+}
+.bv-mini-n i[data-k="h"]::before {
+  background: #f2b440;
+}
+.bv-mini-n i[data-k="b"]::before {
+  background: #6c9cf0;
+}
+.bv-mini-n i[data-k="s"]::before {
+  background: #c9b3f5;
+}
+.bv-mini {
+  min-height: 56px;
+}
+.bv-card {
+  background: var(--paper, #fffdf8);
+  color: var(--ink);
+  border: 1px solid #d9b45a66;
+}
+:root[data-theme="night"] .bv-card {
+  background: #121c2e;
+  color: #f3ead8;
+}

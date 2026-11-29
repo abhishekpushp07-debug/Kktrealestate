@@ -451,6 +451,9 @@
  "GET /api/inventory/definitions": [
   "masters.project.view"
  ],
+ "GET /api/inventory/flat-card/{flat_id}": [
+  "masters.project.view"
+ ],
  "GET /api/inventory/reports/by-category": [
   "reports.inventory_control.view"
  ],

@@ -53,6 +53,7 @@ async def run(br, user, w, h):
         await pg.click("[data-testid=bv-lens-status]")
         tile = pg.locator(f"[data-testid=bv-tower-{BID}] [data-testid^=bv-tile-]").first
         await tile.click()
+        await pg.click("[data-testid=flat-card-select]")  # A3-r1: a tap opens the card; Select adds it
         if await pg.locator("[data-testid=bv-change-status]").count():
             await pg.click("[data-testid=bv-change-status]")
             await pg.wait_for_selector("[data-testid=status-panel-apply]", timeout=10000)

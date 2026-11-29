@@ -14,7 +14,8 @@ function tileAt(e) {
 }
 
 // One SVG per tower; a single delegated pointer handler for every tile (Q-146).
-function TowerSvg({ grid, lens, selected, highlight, onPick }) {
+// A3-r1: a tap opens the flat card; long-press (450 ms) or a drag across tiles selects.
+function TowerSvg({ grid, lens, selected, highlight, onPick, onOpen }) {
   const drag = useRef(null);
   const b = grid.block;
   const pos = grid.positions;
@@ -27,8 +28,19 @@ function TowerSvg({ grid, lens, selected, highlight, onPick }) {
     const fid = tileAt(e);
     const grp = e.target.closest?.("[data-sel]")?.getAttribute("data-sel");
     if (fid) {
-      drag.current = { mode: !selected.has(fid), seen: new Set([fid]) };
-      onPick([fid], drag.current.mode);
+      const d = {
+        fid,
+        mode: !selected.has(fid),
+        seen: new Set([fid]),
+        selecting: false,
+        x: e.clientX,
+        y: e.clientY,
+      };
+      d.timer = setTimeout(() => {
+        d.selecting = true;
+        onPick([fid], d.mode);
+      }, 450);
+      drag.current = d;
     } else if (grp) {
       const [kind, v] = grp.split(":");
       const ids = floors.flatMap((fl) =>
@@ -44,11 +56,26 @@ function TowerSvg({ grid, lens, selected, highlight, onPick }) {
     }
   };
   const over = (e) => {
-    const fid = drag.current && e.buttons ? tileAt(e) : null;
-    if (fid && !drag.current.seen.has(fid)) {
-      drag.current.seen.add(fid);
-      onPick([fid], drag.current.mode);
+    const d = drag.current;
+    const fid = d && e.buttons ? tileAt(e) : null;
+    if (fid && !d.seen.has(fid)) {
+      clearTimeout(d.timer);
+      if (!d.selecting) onPick([d.fid], d.mode);
+      d.selecting = true;
+      d.seen.add(fid);
+      onPick([fid], d.mode);
     }
+  };
+  const up = (e) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d) return;
+    clearTimeout(d.timer);
+    if (!d.selecting) onOpen?.(d.fid, e.clientX, e.clientY);
+  };
+  const cancel = () => {
+    if (drag.current) clearTimeout(drag.current.timer);
+    drag.current = null;
   };
   const total = floors.reduce((n, fl) => n + fl.flats.length, 0);
   const avail = floors.reduce(
@@ -65,8 +92,10 @@ function TowerSvg({ grid, lens, selected, highlight, onPick }) {
       aria-label={`${b.name} elevation`}
       onPointerDown={down}
       onPointerOver={over}
-      onPointerUp={() => (drag.current = null)}
-      onPointerLeave={() => (drag.current = null)}
+      onPointerUp={up}
+      onPointerLeave={cancel}
+      onPointerCancel={cancel}
+      onContextMenu={(e) => e.preventDefault()}
       data-testid={`bv-tower-${b.id}`}
     >
       <rect

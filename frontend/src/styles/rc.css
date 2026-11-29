@@ -231,6 +231,12 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+/* A3-r1: a soft shadow keeps figures and captions ≥ 4.5:1 over the lightest photo/tone patch */
+.rc-fig,
+.rc-cap,
+.rc-sub {
+  text-shadow: 0 1px 2px rgb(0 0 0 / 0.45);
+}
 .rc-fig {
   font-size: 38px;
   font-variant-numeric: tabular-nums;

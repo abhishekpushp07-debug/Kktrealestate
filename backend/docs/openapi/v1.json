@@ -31097,6 +31097,52 @@
     ]
    }
   },
+  "/api/inventory/flat-card/{flat_id}": {
+   "get": {
+    "description": "A3-r1 REQ-834: the Building-view flat card. Display layer first; hold/block/booking detail only when the viewer\nsees the real status (a masked flat never reveals why it is masked).",
+    "operationId": "flat_card_api_inventory_flat_card__flat_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "flat_id",
+      "required": true,
+      "schema": {
+       "title": "Flat Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Flat Card",
+    "tags": [
+     "inventory"
+    ]
+   }
+  },
   "/api/inventory/holds/expire-sweep": {
    "post": {
     "description": "Runs the hold-expiry sweep now (the same job the backend runs every 15 min): releases holds past their expiry.",

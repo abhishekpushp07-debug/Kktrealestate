@@ -7,6 +7,7 @@ import { NativeSelect } from "@/components/common/EliteInputs";
 import { Button } from "@/components/ui/button";
 import { Tower } from "@/components/building/Tower";
 import { StatusPanel } from "@/components/building/StatusPanel";
+import { FlatCard } from "@/components/building/FlatCard";
 import { buildLens, LENSES } from "@/components/building/lenses";
 
 function useGrids(projectId) {
@@ -51,6 +52,28 @@ function ProjectPicker({ value, onChange }) {
   );
 }
 
+const SKY_KEYS = [
+  ["Available", "a"],
+  ["Hold", "h"],
+  ["Booked", "b"],
+  ["Sold", "s"],
+];
+
+// REQ-832: each skyline tower carries its own available / hold / booked / sold counts.
+function TowerCounts({ grid }) {
+  const n = {};
+  grid.floors.forEach((fl) => fl.flats.forEach((f) => (n[f.status] = (n[f.status] || 0) + 1)));
+  return (
+    <em className="bv-mini-n" data-testid={`bv-skyline-counts-${grid.block.id}`}>
+      {SKY_KEYS.map(([k, l]) => (
+        <i key={k} title={k} data-k={l}>
+          {n[k] || 0}
+        </i>
+      ))}
+    </em>
+  );
+}
+
 function Skyline({ grids, active, onPick }) {
   const max = Math.max(1, ...grids.map((g) => g.floors.length));
   return (
@@ -66,6 +89,7 @@ function Skyline({ grids, active, onPick }) {
           data-testid={`bv-skyline-${g.block.id}`}
         >
           <span>{g.block.name}</span>
+          <TowerCounts grid={g} />
         </button>
       ))}
     </div>
@@ -130,6 +154,7 @@ export default function BuildingView({ projectId: fixed }) {
   const [highlight, setHighlight] = useState(null);
   const [selected, setSelected] = useState(() => new Set());
   const [panel, setPanel] = useState(false);
+  const [card, setCard] = useState(null);
   const touch = useRef(null);
   const g = grids[Math.min(active, grids.length - 1)];
   const flats = useMemo(() => grids.flatMap((x) => x.floors.flatMap((fl) => fl.flats)), [grids]);
@@ -157,7 +182,11 @@ export default function BuildingView({ projectId: fixed }) {
   );
   const canChange =
     can("inventory.hold.create") || can("inventory.hold.release") || can("inventory.block.set");
-  const picked = flats.filter((f) => selected.has(f.id));
+  const picked =
+    panel && panel !== true
+      ? flats.filter((f) => f.id === panel)
+      : flats.filter((f) => selected.has(f.id));
+  const onOpen = useCallback((id, x, y) => setCard({ id, x, y }), []);
   const go = (d) => {
     setActive((a) => Math.max(0, Math.min(grids.length - 1, a + d)));
   };
@@ -258,14 +287,25 @@ export default function BuildingView({ projectId: fixed }) {
           <div
             className="bv-sky bv-scroll bv-enter flex py-4"
             key={all ? "all" : g.block.id}
-            onTouchStart={(e) => (touch.current = e.touches[0].clientX)}
+            onTouchStart={(e) =>
+              (touch.current = {
+                x: e.touches[0].clientX,
+                y: e.touches[0].clientY,
+                sl: e.currentTarget.scrollLeft,
+              })
+            }
             onTouchEnd={(e) => {
-              const dx = e.changedTouches[0].clientX - (touch.current ?? 0);
-              if (
-                Math.abs(dx) > 80 &&
-                e.currentTarget.scrollWidth <= e.currentTarget.clientWidth + 4
-              )
-                go(dx < 0 ? 1 : -1);
+              const t = touch.current;
+              touch.current = null;
+              if (!t || all) return;
+              const el = e.currentTarget;
+              const dx = e.changedTouches[0].clientX - t.x;
+              const dy = e.changedTouches[0].clientY - t.y;
+              const atEnd = t.sl + el.clientWidth >= el.scrollWidth - 4;
+              // A3-r1: swipe flips towers once the elevation is already panned to that edge
+              if (Math.abs(dx) > 60 && Math.abs(dx) > 1.5 * Math.abs(dy))
+                if (dx < 0 && atEnd) go(1);
+                else if (dx > 0 && t.sl <= 4) go(-1);
             }}
             data-testid="bv-elevation"
           >
@@ -279,6 +319,7 @@ export default function BuildingView({ projectId: fixed }) {
                   selected={selected}
                   highlight={highlight}
                   onPick={onPick}
+                  onOpen={onOpen}
                 />
               ))}
             </div>
@@ -311,12 +352,26 @@ export default function BuildingView({ projectId: fixed }) {
           </div>
         </div>
       )}
+      <FlatCard
+        at={card}
+        onClose={() => setCard(null)}
+        selected={card ? selected.has(card.id) : false}
+        canChange={canChange}
+        onSelect={() => {
+          onPick([card.id], !selected.has(card.id));
+          setCard(null);
+        }}
+        onChange={() => {
+          setPanel(card.id);
+          setCard(null);
+        }}
+      />
       <StatusPanel
         flats={picked}
         open={panel}
         onClose={() => {
+          if (panel === true) setSelected(new Set());
           setPanel(false);
-          setSelected(new Set());
         }}
         onDone={reload}
       />

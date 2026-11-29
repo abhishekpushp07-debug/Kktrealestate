@@ -36,7 +36,15 @@ export async function undoChange(token, onDone) {
 }
 
 // Shared Change-status panel (REQ-845): Building view, drawer and booking picker all use it.
-export function StatusPanel({ flats, open, onClose, onDone, initial = "Hold", customerId = "" }) {
+export function StatusPanel({
+  flats,
+  open,
+  onClose,
+  onDone,
+  initial = "Hold",
+  customerId = "",
+  customerName = "",
+}) {
   const { can } = useAuth();
   const m = useMasters(open);
   const mobile = typeof window !== "undefined" && window.innerWidth < 640;
@@ -130,7 +138,14 @@ export function StatusPanel({ flats, open, onClose, onDone, initial = "Hold", cu
                 </button>
               ))}
             </div>
-            <Fields f={f} set={set} setF={setF} m={m} other={other} />
+            <Fields
+              f={f}
+              set={set}
+              setF={setF}
+              m={m}
+              other={other}
+              customer={[customerId, customerName]}
+            />
             <div className="mt-6 flex justify-end gap-2">
               <Button variant="outline" onClick={onClose} data-testid="status-panel-cancel">
                 Cancel
@@ -153,7 +168,7 @@ export function StatusPanel({ flats, open, onClose, onDone, initial = "Hold", cu
   );
 }
 
-function Fields({ f, set, setF, m, other }) {
+function Fields({ f, set, setF, m, other, customer: [customerId, customerName] }) {
   if (f.status === "Hold")
     return (
       <div className="mt-4 space-y-3 text-sm">
@@ -218,6 +233,9 @@ function Fields({ f, set, setF, m, other }) {
             data-testid="hold-customer"
           >
             <option value="">—</option>
+            {customerId && !m.customers.some((c) => c.id === customerId) && (
+              <option value={customerId}>{customerName || "This customer"}</option>
+            )}
             {m.customers.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.full_name}

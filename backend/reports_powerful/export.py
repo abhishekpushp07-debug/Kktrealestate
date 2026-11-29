@@ -455,7 +455,12 @@ def _book(out, lines, filters, total, pages):
         c.drawString(
             36,
             24,
-            "KKT Powerful Reports · Customers · " + ("Ties to ledger ✓" if out.get("ties_ok") else "Tie-out failed"),
+            "KKT Powerful Reports · Customers · "
+            + (
+                ("Ties to inventory ✓" if str(out.get("code", "")).startswith("INV") else "Ties to ledger ✓")
+                if out.get("ties_ok")
+                else "Tie-out failed"
+            ),
         )
         seen[0] = doc.page
         c.drawRightString(w - 36, 24, f"Page {doc.page} of {total or '…'}")

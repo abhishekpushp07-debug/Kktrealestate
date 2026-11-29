@@ -286,7 +286,7 @@ async def inv4(user: dict, f: dict) -> dict:
     items = holds + out_sale + land
     return _shell("INV-4", "Holds, Blocks & Landowner Units", "Which flats are out of sale, and until when?", user,
                   [("On hold", "Flats on hold now, in your inventory view (the classic Hold register)."),
-                   ("Expiring in 7 days", "Holds whose expiry falls within the next 7 days."),
+                   ("Expiring within 7 days", "Holds whose expiry falls within the next 7 days (INV-4 window; the classic Hold register uses its own).",),
                    ("Landowner", "Flats in the Landowner owner-share category (the classic Landowner report).")],
                   totals=totals, holds=holds, blocked=out_sale, landowner=land,
                   reasons=sorted(({"reason": k, "n": v} for k, v in reasons.items()), key=lambda x: -x["n"]),
