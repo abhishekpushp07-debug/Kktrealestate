@@ -158,7 +158,7 @@ async def change(
             "flat",
             f["id"],
             before={k: f.get(k) for k in ("id", "flat_number", *_KEEP)},
-            after={k: after.get(k) for k in ("id", "flat_number", *_KEEP)}
+            after={k: after.get(k) for k in ("id", "flat_number", "version", *_KEEP)}
             | {"reason": reason or note, "batch_id": batch},
             ip=ip,
         )

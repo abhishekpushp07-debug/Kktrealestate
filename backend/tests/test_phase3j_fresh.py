@@ -25,6 +25,7 @@ def test_start_fresh_purge_on_scratch_copy():
     name = f"kkt_sf_{uuid.uuid4().hex[:8]}"
     cli = MongoClient(os.environ["MONGO_URL"])
     assert name != "test_database"
+    copied = {}
     for c in (
         "bookings",
         "payments",
@@ -38,6 +39,7 @@ def test_start_fresh_purge_on_scratch_copy():
         "projects",
     ):
         docs = list(cli[src][c].find({}).limit(400))
+        copied[c] = len(docs)  # what was copied (other tests may add customers to the source meanwhile)
         if docs:
             cli[name][c].insert_many(docs)
     try:
@@ -52,7 +54,7 @@ def test_start_fresh_purge_on_scratch_copy():
         assert before["bookings"] > 0
         assert after["bookings"] == 0 and after["flats_to_available"] == 0
         assert all(v == 0 for k, v in after.items())
-        assert cli[name].customers.count_documents({}) == min(400, cli[src].customers.count_documents({}))
+        assert cli[name].customers.count_documents({}) == copied["customers"]
         assert cli[name].flats.count_documents({"booking_id": {"$nin": [None, ""]}}) == 0
         assert cli[name].leads.count_documents({}) > 0
         for b in cli[name].blocks.find({}, {"id": 1, "unit_counts": 1}):  # banner counts follow the flats
