@@ -571,7 +571,7 @@ function Bars5({ rows }) {
                   title={`${r.stage} · ${r.state}${r.delay_days ? ` · ${r.delay_days} days` : ""}${r.replanned ? ` · ${r.replanned}` : ""}`}
                 >
                   <small>{r.stage}</small>
-                  <em>{r.baseline || "Not yet scheduled"}</em>
+                  <em>{r.baseline || (r.actual ? "No planned date" : "Not yet scheduled")}</em>
                   <em>{r.actual ? `done ${r.actual.slice(0, 10)}` : r.state}</em>
                 </span>
               ))}

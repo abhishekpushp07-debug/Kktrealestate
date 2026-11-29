@@ -28,7 +28,9 @@ async def main():
         o = _public(await BUILDERS[code](ao, {}))
         text = json.dumps(o, default=str)
         words = sorted({m.group(0).lower() for m in WORDS.finditer(text)})
-        p5_vals = {v for k, v in _walk(a) if re.search("p5", k, re.I) and isinstance(v, int) and v > 0}
+        # P5-only figures: values the admin sees under a P5 key that are not also an Account / shared figure
+        shared = {v for k, v in _walk(a) if not re.search("p5", k, re.I) and isinstance(v, int)}
+        p5_vals = {v for k, v in _walk(a) if re.search("p5", k, re.I) and isinstance(v, int) and v > 0} - shared
         same = sorted(v for k, v in _walk(o) if isinstance(v, int) and v in p5_vals and v > 1000)
         hits += len(words) + len(same)
         print(f"{code}: account_only={o['account_only']} P5 words {words or 0} · P5 figures {same[:5] or 0}")
