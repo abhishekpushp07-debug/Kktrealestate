@@ -55,7 +55,9 @@ print(json.dumps([c for c in calls if c[0] == "{bid}"]))
         env={**os.environ},
     )
     assert out.returncode == 0, out.stderr[-1500:]
-    assert json.loads(out.stdout.strip().splitlines()[-1]) == [[bid, [did]]]
+    calls = json.loads(out.stdout.strip().splitlines()[-1])
+    # the test backend's own 60 s sweep may replay the marker first: then this process must not replay it again
+    assert calls in ([[bid, [did]]], []), calls
     row = mongo.letter_queue.find_one({"booking_id": bid})
     assert row["done_at"] and row["replayed"] is True
 

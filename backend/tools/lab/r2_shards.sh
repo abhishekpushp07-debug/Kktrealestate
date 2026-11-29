@@ -6,7 +6,7 @@ MODE=$1; O=$2; mkdir -p $O
 ( m=0; [ -f $O/peak_mem_mb.txt ] && m=$(cat $O/peak_mem_mb.txt); while true; do c=$(( $(cat /sys/fs/cgroup/memory.current) / 1048576 )); [ $c -gt $m ] && m=$c && echo $m > $O/peak_mem_mb.txt; sleep 5; done ) &
 SAMPLER=$!
 [ -f $O/q96_before.json ] || python tools/checksum_3p.py --stable > $O/q96_before.json 2>&1
-[ -f $O/files.txt ] || ls tests/test_*.py | sort > $O/files.txt
+[ -f $O/files.txt ] || find tests -name "test_*.py" | sort > $O/files.txt
 [ -f $O/shard_1.txt ] || split -n r/4 -d --additional-suffix=.txt $O/files.txt $O/s_ && for i in 0 1 2 3; do mv $O/s_0$i.txt $O/shard_$((i + 1)).txt; done
 EXTRA=()
 if [ "$MODE" = rs ]; then
