@@ -4,9 +4,12 @@ Manual statuses change any-to-any in one step; Booked/Sold are never touched; ea
 (status, version), so a racing booking or edit makes it skip ("changed by someone — refresh"), never lose an update.
 """
 
+import asyncio
 import secrets
 import uuid
 from datetime import datetime, timedelta, timezone
+
+from pymongo import ReturnDocument
 
 from db import db
 from services.counters import apply_status_delta
@@ -130,22 +133,25 @@ async def change(
         )
     batch, now = uuid.uuid4().hex[:12], now_iso()
     changed, skipped, undo_items = [], [], []
-    for f in flats:
+
+    async def one(f: dict):
         why = _check(f, target, user, versions, extend, check_perms)
         if why:
-            skipped.append(why)
-            continue
+            return why, None
         upd = _update(f, target, user, now, hold, reason, note, extend)
         v = f.get("version", 1)
         q = {"id": f["id"], "status": f["status"], "version": v} if "version" in f else {
             "id": f["id"], "status": f["status"], "version": {"$exists": False}}  # fmt: skip
-        r = await db.flats.update_one(q, {"$set": {**upd, "updated_at": now}, "$inc": {"version": 1}})
-        if not r.modified_count:
-            skipped.append(_skip(f, "VERSION", "changed by someone — refresh"))
-            continue
+        after = await db.flats.find_one_and_update(
+            q,
+            {"$set": {**upd, "updated_at": now}, "$inc": {"version": 1}},
+            {"_id": 0},
+            return_document=ReturnDocument.AFTER,
+        )
+        if after is None:  # conditional on status + version: a racing booking or change wins, nothing is lost
+            return _skip(f, "VERSION", "changed by someone — refresh"), None
         if not extend:
             await apply_status_delta(f["block_id"], f["project_id"], f["status"], target)
-        after = await db.flats.find_one({"id": f["id"]}, {"_id": 0})
         await write_audit(
             user,
             event or _event(f["status"], target, extend),
@@ -156,8 +162,18 @@ async def change(
             | {"reason": reason or note, "batch_id": batch},
             ip=ip,
         )
-        changed.append({"flat_id": f["id"], "flat_number": f.get("flat_number"), "from": f["status"], "to": target})
-        undo_items.append({"flat_id": f["id"], "version": after.get("version"), "prev": {k: f.get(k) for k in _KEEP}})
+        return None, (f, after)
+
+    for i in range(0, len(flats), 16):  # Q-148: flats are independent (per-flat conditional writes), 16 at a time
+        for why, done in await asyncio.gather(*(one(f) for f in flats[i : i + 16])):
+            if why:
+                skipped.append(why)
+                continue
+            f, after = done
+            changed.append({"flat_id": f["id"], "flat_number": f.get("flat_number"), "from": f["status"], "to": target})
+            undo_items.append(
+                {"flat_id": f["id"], "version": after.get("version"), "prev": {k: f.get(k) for k in _KEEP}}
+            )
     out = {"batch_id": batch, "changed": changed, "skipped": skipped, "undo_token": None, "undo_expires_at": None}
     if undo and undo_items:
         exp = datetime.now(timezone.utc) + timedelta(seconds=UNDO_SECONDS)

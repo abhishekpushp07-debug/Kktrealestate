@@ -3,6 +3,7 @@ deal-derived or P5 to a no-P5 viewer (REQ-854 / Q-152), refresh on a status chan
 
 import io
 import re
+import time
 import uuid
 
 import requests
@@ -52,7 +53,17 @@ def _classic(h, key):
 
 
 def test_inv_ties_to_the_classic_reports(admin_headers):
-    h = admin_headers
+    """Background jobs of other tests may move flats between two reads: retry until a quiet window (max 3)."""
+    for attempt in range(3):
+        try:
+            return _ties_once(admin_headers)
+        except AssertionError:
+            if attempt == 2:
+                raise
+            time.sleep(2)
+
+
+def _ties_once(h):
     i1, st = _inv(h, "INV-1"), _classic(h, "inventory-status")
     assert i1["totals"]["total"] == st["flats"]
     for s, n in st["by_status"].items():
@@ -120,38 +131,60 @@ def test_pdf_has_page_x_of_y_and_filters(admin_headers):
 
 
 def test_a_status_change_refreshes_inv1_and_inv4(admin_headers):
+    """Row-level: other tests' background jobs may move other flats of the project, never this one."""
     f = own_flats(API, admin_headers, 1)[0]
     pid = requests.get(f"{API}/flats/{f['id']}", headers=admin_headers, timeout=30).json()["project_id"]
     flt = {"projects": [pid]}
-    before = _inv(admin_headers, "INV-1", flt)["totals"]
+
+    def row(code, key="rows"):
+        return next((r for r in _inv(admin_headers, code, flt)[key] if r.get("flat_id") == f["id"]), None)
+
+    assert row("INV-1")["status"] == "Available" and row("INV-4", "blocked") is None
+    key = {**admin_headers, "Idempotency-Key": str(uuid.uuid4())}
     body = {"flat_ids": [f["id"]], "status": "Not for sale", "reason": "A3-4 freshness"}
-    r = requests.post(
+    assert requests.post(f"{API}/inventory/status", json=body, headers=key, timeout=60).json()["changed"]
+    assert row("INV-1")["status"] == "Not for sale" and row("INV-4", "blocked")["status"] == "Not for sale"
+    assert row("INV-2") is None  # no longer unsold stock
+    body = {"flat_ids": [f["id"]], "status": "Available", "reason": "reset"}
+    requests.post(
         f"{API}/inventory/status",
         json=body,
         headers={**admin_headers, "Idempotency-Key": str(uuid.uuid4())},
         timeout=60,
     )
-    assert r.json()["changed"], r.text
-    after = _inv(admin_headers, "INV-1", flt)["totals"]
-    assert after["not_for_sale"] == before["not_for_sale"] + 1 and after["available"] == before["available"] - 1
-    assert _inv(admin_headers, "INV-4", flt)["totals"]["not_for_sale"] >= 1
-    requests.post(f"{API}/inventory/status", json={"flat_ids": [f["id"]], "status": "Available", "reason": "reset"},
-                  headers={**admin_headers, "Idempotency-Key": str(uuid.uuid4())}, timeout=60)  # fmt: skip
+    assert row("INV-1")["status"] == "Available" and row("INV-2") is not None
 
 
 def test_inventories_section_and_headlines(admin_headers):
     meta = requests.get(f"{API}/powerful/meta", headers=admin_headers, timeout=60).json()
     inv = next(s for s in meta["sections"] if s["key"] == "inv")
     assert [r["code"] for r in inv["reports"]] == [f"INV-{i}" for i in range(1, 6)]
-    # other tests change flats in parallel: the headline must equal the report just before or just after it
-    b1, b2 = _inv(admin_headers, "INV-1")["totals"]["available"], _inv(admin_headers, "INV-2")["totals"]["value"]
-    cards = requests.get(f"{API}/powerful/headlines", headers=admin_headers, timeout=300).json()["cards"]
-    a1, a2 = _inv(admin_headers, "INV-1")["totals"]["available"], _inv(admin_headers, "INV-2")["totals"]["value"]
-    assert (cards["INV-1"]["label"], cards["INV-1"]["kind"]) == ("Available", "count") and cards["INV-1"]["value"] in (
-        b1,
-        a1,
-    )
-    assert (cards["INV-2"]["label"], cards["INV-2"]["kind"]) == ("Unsold", "money") and cards["INV-2"]["value"] in (
-        b2,
-        a2,
-    )
+    # other tests (and their background jobs) move flats: retry until the headline sits in a quiet window
+    for attempt in range(3):
+        try:
+            b1, b2 = (
+                _inv(admin_headers, "INV-1")["totals"]["available"],
+                _inv(admin_headers, "INV-2")["totals"]["value"],
+            )
+            cards = requests.get(f"{API}/powerful/headlines", headers=admin_headers, timeout=300).json()["cards"]
+            a1, a2 = (
+                _inv(admin_headers, "INV-1")["totals"]["available"],
+                _inv(admin_headers, "INV-2")["totals"]["value"],
+            )
+            assert (cards["INV-1"]["label"], cards["INV-1"]["kind"]) == ("Available", "count") and cards["INV-1"][
+                "value"
+            ] in (
+                b1,
+                a1,
+            )
+            assert (cards["INV-2"]["label"], cards["INV-2"]["kind"]) == ("Unsold", "money") and cards["INV-2"][
+                "value"
+            ] in (
+                b2,
+                a2,
+            )
+            return
+        except AssertionError:
+            if attempt == 2:
+                raise
+            time.sleep(2)

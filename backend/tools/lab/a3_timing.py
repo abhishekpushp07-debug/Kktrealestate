@@ -34,6 +34,7 @@ pdoc = requests.get(f"{API}/projects/{proj['id']}", headers=H).json()
 tz = next((b for b in pdoc["blocks"] if b["name"] == "Tower Z"), None)
 if not tz:
     bt = requests.get(f"{API}/blocks/{pdoc['blocks'][0]['id']}", headers=H).json()["block_type_id"]
+    ft = requests.get(f"{API}/master/flat-types", headers=H, params={"page_size": 100}).json()["items"][0]["id"]
     body = {
         "project_id": proj["id"],
         "block_type_id": bt,
@@ -41,6 +42,7 @@ if not tz:
         "code": "Z",
         "floors": 30,
         "flats_per_floor": 8,
+        "position_flat_types": [{"position": i, "flat_type_id": ft} for i in range(1, 9)],
     }
     r = requests.post(f"{API}/blocks", json=body, headers={**H, "Idempotency-Key": str(uuid.uuid4())})
     assert r.status_code in (200, 201), r.text[:300]
