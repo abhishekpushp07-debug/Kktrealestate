@@ -461,7 +461,9 @@ def main(base):
     raw = {}
     for f in db.flats.find({"company_id": cid, "is_active": {"$ne": False}}, {"status": 1}):
         raw[f["status"]] = raw.get(f["status"], 0) + 1
-    tie("inventory", "units by status == flats", {k: inv_r["totals"].get(k.lower()) for k in raw}, raw)
+    tie(
+        "inventory", "units by status == flats", {k: inv_r["totals"].get(k.lower().replace(" ", "_")) for k in raw}, raw
+    )
     tie(
         "inventory",
         "sold value == Σ price of booked/sold flats",

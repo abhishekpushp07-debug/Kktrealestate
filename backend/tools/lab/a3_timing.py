@@ -103,8 +103,9 @@ async def phone():
             sky.append((time.perf_counter() - t) * 1000)
             t = time.perf_counter()
             await pg.click(f"[data-testid=bv-skyline-{tz['id']}]")
-            await pg.wait_for_function(f"document.querySelectorAll('[data-testid=bv-tower-{tz['id']}] [data-testid^=bv-tile-]').length >= 240", timeout=60000)  # fmt: skip
-            tower.append((time.perf_counter() - t) * 1000 + 0)
+            sel = f"[data-testid=bv-tower-{tz['id']}] [data-testid^=bv-tile-]"
+            await pg.wait_for_function(f"document.querySelectorAll('{sel}').length >= 240", timeout=60000)
+            tower.append((time.perf_counter() - t) * 1000)
         await br.close()
     return {
         "Q-146 skyline (load → all towers + first elevation drawn)": summary(sky),

@@ -1024,6 +1024,7 @@ async def inventory(
                         s.lower(): {"$sum": {"$cond": [{"$eq": ["$status", s]}, 1, 0]}}
                         for s in ("Available", "Hold", "Booked", "Sold", "Blocked")
                     },
+                    "not_for_sale": {"$sum": {"$cond": [{"$eq": ["$status", "Not for sale"]}, 1, 0]}},  # A3
                     "available_value": {
                         "$sum": {
                             "$cond": [
@@ -1078,6 +1079,7 @@ async def inventory(
             "booked": r["booked"],
             "sold": r["sold"],
             "blocked": r["blocked"],
+            "not_for_sale": r["not_for_sale"],
             "available_value_paise": int(r["available_value"] * 100),
             "sold_value_paise": int(r["sold_value"] * 100),
         }
@@ -1144,6 +1146,7 @@ async def inventory(
             "hold",
             "booked",
             "sold",
+            "not_for_sale",
             "blocked",
             "available_value_paise",
             "sold_value_paise",

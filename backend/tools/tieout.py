@@ -88,6 +88,7 @@ def main(base):
         "Booked": t.get("booked"),
         "Sold": t.get("sold"),
         "Blocked": t.get("blocked"),
+        "Not for sale": t.get("not_for_sale"),
     }
     tie(
         "inventory report by_status == flats",
