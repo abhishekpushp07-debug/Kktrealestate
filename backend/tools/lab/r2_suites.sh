@@ -6,8 +6,10 @@ O=$1; mkdir -p $O
 ( m=0; while true; do c=$(( $(cat /sys/fs/cgroup/memory.current) / 1048576 )); [ $c -gt $m ] && m=$c && echo $m > $O/peak_mem_mb.txt; sleep 5; done ) &
 SAMPLER=$!
 python tools/checksum_3p.py --stable > $O/q96_before.json 2>&1
+if [ -z "$SKIP_SA" ]; then
 timeout 7200 python -m pytest tests -n 1 -p no:cacheprovider -q --tb=short -rfE > $O/full_sa.log 2>&1
 echo "EXIT $?" >> $O/full_sa.log
+fi
 echo "peak used memory MB: $(cat $O/peak_mem_mb.txt)" >> $O/full_sa.log
 pkill -f "port 8021"; sleep 2
 P=27019; D=/tmp/rs_gate_tmp
