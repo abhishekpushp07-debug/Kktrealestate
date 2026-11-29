@@ -1,41 +1,52 @@
-# Release-2 gate report (current tag phase-a6 + gate-only commits; NOT tagged phase-release-2)
+# Release-2 gate report: phase-release-2
 
-Evidence: /root/kkt_qa_archive/phase-release-2/
+Evidence: /root/kkt_qa_archive/phase-release-2/ (final run in final/).
 
-## 1. Volume tie-outs on archive-restored kkt_volume (1,500 bookings · 2,166 flats · 3,079 leads): ALL GREEN, 0 paise
-- Classic tie-out matrix: 979 PASS, 0 failed.
-- FIN/CUS tie matrix (Q-137) + INV ties (Q-151): 2/2 passed, against a served volume copy.
-- CUS-1 per customer: 1,500 customers × 8 checks, 0 differences.
-- PRJ Q-153: 136/136. Q-154: symmetric difference 0. Q-156: leaks 0.
-- ENQ Q-157: 2181/2181 over 81 filter sets.
-- SAL Q-160: 312/312 over 36 filter sets.
-- No FIN/CUS tie failed on real data, so the release-1 figures are re-proven on real volume.
+## Fix 1: host self-check race (product code, 2 lines)
+- `supa.py`: a host self-check that fails before this process has answered any request now counts as "not yet proven". It records the error (System Health and the log line are unchanged) but no longer starts the 1 s / 10 s retry window, so the first real staff, portal or signed-link request re-proves at once.
+- `infra.py` (ObservabilityMiddleware): the first request sets `supa.SERVING["on"]`.
+- Routing decisions, env guards, the ERP_PUBLIC_URL proof, fallbacks and System Health fields are unchanged.
+- Proof:
+  - v_d_r1 on an idle pod: before the fix it failed every time, at the current tag and at phase-release-1. After the fix it passes 10/10 from a fresh start and 10/10 in suite order (3v_c, 3v_d, 3v_d_r1).
+  - All 10 3V/3SB storage files (106 tests): pass in standalone and in replica-set strict.
+  - Harness vs release-1: no new differences.
 
-## 2. Harness vs phase-release-1: only intended differences
+## 1. Volume tie-outs on archive-restored kkt_volume, 0 paise (no money code changed since)
+- Classic tie-out matrix: 979/979.
+- FIN/CUS tie matrix (Q-137) and INV ties (Q-151): 2/2.
+- CUS-1 per customer: 1,500 × 8 checks, 0 differences.
+- PRJ: Q-153 136/136, Q-154 symmetric difference 0, Q-156 leaks 0.
+- ENQ Q-157: 2181/2181.
+- SAL Q-160: 312/312.
+
+## 2. Harness vs phase-release-1, at the final HEAD: only intended differences
 - 384 responses compared.
-- /api/bootstrap permissions go from 251 to 252 entries: + inventory.hold.release_any, nothing removed. The 171 positional DIFF lines are that one insertion in a sorted list.
+- /api/bootstrap permissions: + inventory.hold.release_any, nothing removed. The 171 DIFF lines are positional shifts in a sorted list.
 - 1090 added fields, all inv/grid…flats[].created_at.
-- 2 order-only lists (tied sort keys, same rows; release-1's own run had 14).
+- 8 order-only lists (tied sort keys, same rows; all are among release-1's own 14).
 - Not-for-sale count: no difference, because the golden data has no Not-for-sale flats.
-- FIN golden vs release-1: meta.sections only.
+- FIN golden vs release-1: 2 differences, both meta.sections (2 → 6 sections), and 40 order-only lists (release-1's own run had 40).
 
-## 3. Other gates: green
-- oldmodel: 8/8.
-- Q-96: IDENTICAL, before and after each suite run.
+## 3. Other gates, at the final HEAD 0fe1bdd
 - CI: BUILD CLEAN.
 - SERVED == FRESH.
+- oldmodel: 8/8.
+- Q-96: IDENTICAL, before and after each mode.
 
-## 4. Full suites: NOT green
-- Standalone, -n 2: the pod restarted at 94% (cgroup peak 8182 MB of 8192). The rerun used -n 1.
-- Standalone, -n 1, at 88b8618: f5, plus 3sb test_real_project_waits_for_smoke (test-order leak: earlier fake-Supabase tests leave supa._ready["buckets"] True), plus ruff format of my lab tool. Both fixed in 03c0880. The 3sb fix is proven in the failing order: old test 1 failed, fixed test 56/56 passed.
-- Replica-set (strict transactions), -n 1, at 88b8618: 2 failed, 1434 passed: f5 + the same 3sb leak.
-- Standalone, -n 1, at final 7d887a8: 2 failed, 1433 passed:
-  - f5;
-  - test_phase3v_d_r1::test_fresh_backend_first_request_is_a_portal_file_open (503 STORAGE_UNAVAILABLE "not configured").
-- Cause of that 503: the fresh backend's startup host self-check runs before its port listens, fails, and sets the retry stamp. The first portal request lands within the 1 s in-line retry window, so it does not re-prove and returns 503. It passed in both earlier loaded runs. It now fails every time on an idle pod, at the current tag AND at phase-release-1 (2/2 each, in isolation). So it was already there and is timing-dependent, not a release-2 regression. Code unchanged since release-1.
-- Replica-set rerun at final HEAD: the first attempt failed at setup (admin login 401 on the RS copy, before any test ran; the preview admin login is fine). The second attempt was cut at 94% by another pod restart (8 GB limit).
+## 4. Full suites, sharded (4 shards by sorted file list, -n 1, resumable)
+| mode | shard 1 | shard 2 | shard 3 | shard 4 |
+|---|---|---|---|---|
+| standalone | 301 passed | 413 passed | 314 passed | 390 passed, f5 only |
+| replica-set strict | 303 passed | 413 passed | 314 passed | 407 passed, f5 only |
+- Standalone also ran a shard 5 for tests/effects/test_events.py (17 tests, missed by the first file list) plus the fixed queue-archive test: 19 passed.
+- Peak memory: standalone 6,992 MB, replica-set 8,191 MB (page cache included). No pod restart.
+- Three test-only fixes, each a pre-existing timing or order issue in tests only:
+  - test_phase3sb::test_real_project_waits_for_smoke now pins supa._ready. Earlier in-process fake-Supabase tests could leave it True.
+  - test_phase3i_queue_archive::test_undone_letter_marker_is_replayed_once accepts the test backend's own 60 s sweep replaying first. It still fails on a double replay.
+  - ruff format of a lab tool.
+- RS-copy setup 401: it did not recur. Every shard now restores a fresh preview copy and logs its user count (16 users, admin present).
 
-## 5. Speed check: 10 users, alternating pairs, volume data, release-1 vs current
+## 5. Speed check: 10 users, alternating pairs, release-1 vs current
 | screen | pass 1 (n 200/arm) p50 / p95 change | pass 2 (n 400/arm) p50 / p95 change |
 |---|---|---|
 | bookings list | -1.4% / -2.0% | +0.0% / +0.1% |
@@ -46,21 +57,26 @@ Evidence: /root/kkt_qa_archive/phase-release-2/
 | reports hub | -6.8% / -1.2% | -0.9% / -0.1% |
 | booking wizard grid | -2.5% / -4.8% | -2.7% / +5.4% |
 - 0 errors in either pass.
-- Home isolated (10 users, cache expired each round, n 160/arm): p50 165.9 → 164.4, p95 221.2 → 214.5, so no change. The mixed-burst Home delta is cache-timing and queueing noise; home_bundle.py is byte-identical to release-1.
+- Home isolated (cache expired every round, n 160/arm): p50 165.9 → 164.4, p95 221.2 → 214.5, so no change. home_bundle.py is byte-identical to release-1.
+- Fix 1 adds one dict write per request.
 
 ## 6. Deployment health
-- The deployment agent flagged the nightly demo reseed as a blocker. It is a false positive: demo_refresh.py, admin.py and server.py are byte-identical to the live release-1. The reseed also needs DEMO_AUTO_REFRESH=true (unset), demo hosts only, a demo ERP_PUBLIC_URL and the demo DB marker. All other checks passed.
-- Role sync, simulated from release-1 defaults: it adds only inventory.hold.release_any, to Admin and Super Admin (Owner), as a new default. Nothing else changes, and a user's edit to an existing default is preserved.
-
-## 7. Owner notes
-- memory/qa/release2/owner_notes.md is updated.
+- The deployment agent's only blocker is the nightly demo reseed. It is a false positive: the code is identical to live release-1 and is guarded by DEMO_AUTO_REFRESH (unset), demo hosts only, a demo ERP_PUBLIC_URL and the demo DB marker.
+- Role sync, simulated from release-1 defaults: it adds only inventory.hold.release_any, to Admin and Super Admin (Owner), as a new default. Nothing else changes.
 
 ## Files
+- `backend/supa.py`
+- `backend/infra.py`
+- `backend/tests/test_phase3sb.py`
+- `backend/tests/test_phase3i_queue_archive.py`
 - `backend/tools/lab/r2_volume_ties.sh`
 - `backend/tools/lab/r2_volume_ties2.sh`
 - `backend/tools/lab/r2_speed_ab.py`
 - `backend/tools/lab/r2_suites.sh`
+- `backend/tools/lab/r2_shards.sh`
+- `backend/tools/lab/r2_storage_subset.sh`
+- `backend/tools/lab/r2_vdr1_order.sh`
+- `backend/tools/lab/r2_final.sh`
 - `backend/tools/lab/cus1_tie.py`
-- `backend/tests/test_phase3sb.py`
 - `memory/qa/release2/owner_notes.md`
 - `memory/qa/release2/release2_report.md`
