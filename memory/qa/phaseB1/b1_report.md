@@ -98,5 +98,4 @@ Baseline: phase-release-2. Evidence: /root/kkt_qa_archive/phase-b1/. Screenshots
 - `frontend/src/components/access/SectionAccess.jsx`
 - `frontend/src/pages/Roles.jsx`
 - `frontend/src/pages/ReportsV3.jsx`
-- `memory/test_credentials.md`
 - `memory/qa/phaseB1/b1_report.md`
