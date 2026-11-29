@@ -15,8 +15,8 @@ FAILS, N = [], [0]
 
 
 def H(email):
-    t = requests.post(f"{API}/auth/login", json={"email": email, "password": PW}).json()["access_token"]
-    return {"Authorization": f"Bearer {t}"}
+    t = requests.post(f"{API}/auth/login", json={"email": email, "password": PW}).json().get("access_token")
+    return {"Authorization": f"Bearer {t}"} if t else None
 
 
 def pw(h, sec, code, f):
@@ -87,6 +87,9 @@ def main():
     adm, ao = H("admin@kkt.in"), H("accounts.ao@kkt.in")
     meta = requests.get(f"{API}/powerful/meta", headers=adm).json()
     for who, h in (("admin", adm), ("accounts.ao", ao)):
+        if h is None:
+            print(who, "has no login on this database — skipped")
+            continue
         m = requests.get(f"{API}/powerful/meta", headers=h).json()
         may = {r["code"] for sec in m["sections"] for r in sec["reports"]}
         print(who, "may open", sorted(x for x in may if x[:3] in ("PRJ", "FIN")))

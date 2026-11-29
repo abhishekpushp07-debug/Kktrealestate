@@ -2,6 +2,7 @@
 the dues engine's own state: dues_engine.schedule() (the 3O/3A rule preview for not-yet-billed rows) and
 dues_engine._raised_state() (billed, absorbed, reached-and-billed-with-next). Nothing is re-implemented here."""
 
+import asyncio
 from collections import defaultdict
 from datetime import date, timedelta
 
@@ -45,23 +46,38 @@ async def _towers(user: dict, f: dict) -> dict:
     return out
 
 
-async def instalments(user: dict, f: dict, towers: dict) -> list[dict]:
+BK_PROJ = {"_id": 0, "money_snapshot": 0, "summary": 0, "milestone_template_snapshot": 0, "pricing": 0}
+
+
+async def _chunk(chunk):
+    dem = defaultdict(list)
+    bks, ds = await asyncio.gather(db.bookings.find({"id": {"$in": chunk}}, BK_PROJ).to_list(None),
+                                   db.demands.find({"booking_id": {"$in": chunk}}, {"_id": 0}).to_list(None))  # fmt: skip
+    for d in ds:
+        dem[d["booking_id"]].append(d)
+    return bks, dem
+
+
+async def instalments(
+    user: dict, f: dict, towers: dict, agr: list | None = None, acc: dict | None = None
+) -> list[dict]:
     """Every stage-triggered instalment of every live booking in the filters, in the engine's own state:
     billed (raised, absorbed or reached-and-billed-with-next) · unbilled (stage Completed, not raised) · pending."""
     p5 = B.sees_p5(user)
     ids = [r["id"] for r in await B.bookings(user, f) if r["block_id"] in towers]
     out = []
-    for i in range(0, len(ids), 500):
-        chunk = ids[i : i + 500]
-        dem = defaultdict(list)
-        async for d in db.demands.find({"booking_id": {"$in": chunk}}, {"_id": 0}):
-            dem[d["booking_id"]].append(d)
-        async for bk in db.bookings.find({"id": {"$in": chunk}}, {"_id": 0, "money_snapshot": 0}):
+    for bks, dem in await asyncio.gather(*(_chunk(ids[i : i + 250]) for i in range(0, len(ids), 250))):
+        for bk in bks:
             t = towers[bk["block_id"]]
             stages = {s["stage_id"]: s for s in t["stages"]}
             rows = {r["seq"]: r for r in DE.schedule(bk, {"construction_stages": t["stages"]}, dem[bk["id"]])}
             raised, _, _ = await DE._raised_state(bk, [d for d in dem[bk["id"]] if not d.get("voided")])
             agreed = BR.is_agreed(bk)
+            if acc is not None:
+                _bills(acc, bk, t, [d for d in dem[bk["id"]] if not d.get("voided")], p5)
+            if agr is not None and not agreed and (bk.get("raised_percent") or 0) > 10:
+                agr.append({"booking_id": bk["id"], "booking": bk["booking_number"], "raised_percent": bk.get("raised_percent"),
+                            "tower_id": bk["block_id"], "project_id": bk["project_id"]})  # fmt: skip
             for ins in (bk.get("payment_plan_snapshot") or {}).get("installments") or []:
                 sid = ins.get("trigger_stage_id")
                 if ins.get("trigger_type") not in STAGE_TRIGGERS or sid not in stages:
@@ -80,6 +96,28 @@ async def instalments(user: dict, f: dict, towers: dict) -> list[dict]:
     return out
 
 
+def _bills(acc: dict, bk: dict, t: dict, live: list, p5: bool):
+    """From the same live (non-voided) bills: the classic Construction-vs-plan rule sum, and bills > 90 days overdue."""
+    cut = acc.setdefault("cut", (clock.today() - timedelta(days=90)).isoformat())
+    acc.setdefault("over90", [])
+    for d in live:
+        if d.get("trigger_type") in STAGE_TRIGGERS:
+            acc["stage_bills"] = acc.get("stage_bills", 0) + (
+                d["total_demand_paise"] if p5 else d["account_demand_paise"]
+            )
+        if (d.get("due_date") or "9999") < cut:
+            paid = d.get("paid_paise", 0)
+            left = (
+                d["total_demand_paise"] - paid
+                if p5
+                else d["account_demand_paise"] - max(paid - d["cash_demand_paise"], 0)
+            )
+            if left > 0:
+                acc["over90"].append({"booking_id": bk["id"], "booking": bk["booking_number"], "demand": d["demand_number"],
+                                      "due_date": d["due_date"], "amount": left, "tower_id": bk["block_id"],
+                                      "project_id": bk["project_id"], "tower": t["tower"]})  # fmt: skip
+
+
 def _sold(flats: list) -> dict:
     agg = defaultdict(lambda: {"units": 0, "sold": 0, "area_sold": 0})
     for r in flats:
@@ -95,12 +133,11 @@ def _pct(a, b):
     return round(100 * a / b, 1) if b else 0
 
 
-async def _measures(user: dict, f: dict):
+def _measures(user: dict, towers: dict, fin: dict, flats: list):
     """PRJ-1/PRJ-4 per-tower measures: money = FIN-1 towers, units = INV-1 flats, construction = stage counts."""
     p5 = B.sees_p5(user)
-    towers = await _towers(user, f)
-    money = {t["tower_id"]: t for t in (await fin1.build(user, f))["towers"]}
-    sold = _sold(await INV._flats(user, f))
+    money = {t["tower_id"]: t for t in fin["towers"]}
+    sold = _sold(flats)
     rows = []
     for tid, t in towers.items():
         m, s = money.get(tid, {}), sold.get(tid, {"units": 0, "sold": 0, "area_sold": 0})
@@ -112,7 +149,7 @@ async def _measures(user: dict, f: dict):
         if p5:
             r["avg_rate"] = round(m.get("deal", 0) / s["area_sold"]) if s["area_sold"] else 0
         rows.append(r)
-    return towers, sorted(rows, key=lambda r: (r["project"], r["tower"])), money
+    return sorted(rows, key=lambda r: (r["project"], r["tower"])), money
 
 
 def _roll(rows: list, key: str, p5: bool) -> list[dict]:
@@ -134,11 +171,15 @@ def _roll(rows: list, key: str, p5: bool) -> list[dict]:
 # ---------- PRJ-1 Project Snapshot (merges project-statement) ----------
 async def prj1(user: dict, f: dict) -> dict:
     p5 = B.sees_p5(user)
-    towers, rows, money = await _measures(user, f)
-    ins = await instalments(user, f, towers)
-    fin = await fin1.build(user, f)
+    towers = await _towers(user, f)
+    pend_agr: list = []
+    acc: dict = {}
+    fin, flats, ins, i4 = await asyncio.gather(fin1.build(user, f), INV._flats(user, f),
+                                               instalments(user, f, towers, pend_agr, acc), INV.inv4(user, f))  # fmt: skip
+    rows90 = acc.get("over90", [])
+    over90 = {"rows": rows90, "total": sum(r["amount"] for r in rows90)}
+    rows, money = _measures(user, towers, fin, flats)
     ft = fin["totals"]
-    flats = await INV._flats(user, f)
     units, sold = len(flats), sum(1 for r in flats if r["status"] in SOLD)
     done = sum(t["done"] for t in towers.values())
     n_st = sum(t["n_stages"] for t in towers.values())
@@ -146,13 +187,11 @@ async def prj1(user: dict, f: dict) -> dict:
     unb = [i for i in ins if i["state"] == "unbilled"]
     late = [(t, s) for t in towers.values() for s in t["stages"]
             if s.get("status") != "Completed" and s.get("planned_date") and s["planned_date"] < today.isoformat()]  # fmt: skip
-    over90 = await _over90(user, f, today)
-    holds = [h for h in (await INV.inv4(user, f))["holds"] if h.get("in_7d")]
+    holds = [h for h in i4["holds"] if h.get("in_7d")]
     bk_raised = {}
     for i in ins:
         if i["state"] == "billed":
             bk_raised.setdefault(i["booking_id"], i)
-    pend_agr = await _agreement_pending(user, f, towers)
     items = []
     for i in unb:
         items.append(_item(i, ["unbilled"], f"{i['booking']} · {i['stage']}", f"Not billed · {i['instalment']}",
@@ -211,36 +250,6 @@ def _item(r, cubes, title, sub, link, amount):
             "_d": {"title": title, "sub": sub, "link": link, "figs": [["Amount", amount, "", "m"]] if amount is not None else []}}  # fmt: skip
 
 
-async def _over90(user: dict, f: dict, today: date) -> dict:
-    p5 = B.sees_p5(user)
-    lk = await B.lookups(user["company_id"])
-    bks = {r["id"]: r for r in await B.bookings(user, f)}
-    cut = (today - timedelta(days=90)).isoformat()
-    rows = []
-    async for d in db.demands.find({"booking_id": {"$in": list(bks)}, "voided": {"$ne": True}, "due_date": {"$lt": cut}},
-                                   {"_id": 0}):  # fmt: skip
-        paid = d.get("paid_paise", 0)
-        left = (
-            d["total_demand_paise"] - paid if p5 else d["account_demand_paise"] - max(paid - d["cash_demand_paise"], 0)
-        )
-        if left > 0:
-            b = bks[d["booking_id"]]
-            rows.append({"booking_id": b["id"], "booking": b["booking_number"], "demand": d["demand_number"],
-                         "due_date": d["due_date"], "amount": left, "tower_id": b["block_id"], "project_id": b["project_id"],
-                         "tower": lk["blocks"].get(b["block_id"], {}).get("name")})  # fmt: skip
-    return {"rows": rows, "total": sum(r["amount"] for r in rows)}
-
-
-async def _agreement_pending(user: dict, f: dict, towers: dict) -> list[dict]:
-    ids = [r["id"] for r in await B.bookings(user, f) if r["block_id"] in towers]
-    out = []
-    async for b in db.bookings.find({"id": {"$in": ids}}, {"_id": 0, "money_snapshot": 0}):
-        if not BR.is_agreed(b) and (b.get("raised_percent") or 0) > 10:
-            out.append({"booking_id": b["id"], "booking": b["booking_number"], "raised_percent": b.get("raised_percent"),
-                        "tower_id": b["block_id"], "project_id": b["project_id"]})  # fmt: skip
-    return out
-
-
 def _ins1(t, facts):
     out = [f"{t['sold_pct']} % of units sold; {t['collected_pct']} % of billed money collected."]
     out += [x["text"] for x in facts if x["n"]]
@@ -250,8 +259,9 @@ def _ins1(t, facts):
 # ---------- PRJ-2 Construction vs Billing (merges construction-vs-plan, stage-bills) ----------
 async def prj2(user: dict, f: dict) -> dict:
     towers = await _towers(user, f)
-    ins = await instalments(user, f, towers)
-    stage_dem = await _stage_demands(user, f, towers)
+    acc: dict = {}
+    ins = await instalments(user, f, towers, acc=acc)
+    stage_dem = acc.get("stage_bills", 0)
     by_t = defaultdict(lambda: {"billed": 0, "unbilled": 0, "pending": 0, "unbilled_n": 0})
     stages = defaultdict(lambda: {"billed": 0, "unbilled": 0, "bookings": set()})
     for i in ins:
@@ -292,18 +302,6 @@ DEFS2 = [("Billed", "Stage instalments the dues engine shows as raised, absorbed
          ("Unbilled completed", "A Completed stage while a live booking's instalment on it has no live bill, by the "
           "dues engine's own instalment state. It should be 0."),
          ("Billed %", "Billed ÷ all stage instalments of the tower's live bookings.")]  # fmt: skip
-
-
-async def _stage_demands(user, f, towers) -> int:
-    """The classic Construction-vs-plan rule (live, non-voided ON_STAGE/ON_POSSESSION bills), for live bookings."""
-    p5 = B.sees_p5(user)
-    ids = [r["id"] for r in await B.bookings(user, f) if r["block_id"] in towers]
-    tot = 0
-    async for d in db.demands.find({"booking_id": {"$in": ids}, "voided": {"$ne": True},
-                                    "trigger_type": {"$in": list(STAGE_TRIGGERS)}},
-                                   {"_id": 0, "total_demand_paise": 1, "account_demand_paise": 1}):  # fmt: skip
-        tot += d["total_demand_paise"] if p5 else d["account_demand_paise"]
-    return tot
 
 
 def _ins2(t):
@@ -365,8 +363,9 @@ DEFS3 = [("₹ to bill", "The dues engine's own preview of each not-yet-billed s
 # ---------- PRJ-4 Tower & Project Comparison (new) ----------
 async def prj4(user: dict, f: dict) -> dict:
     p5 = B.sees_p5(user)
-    towers, rows, money = await _measures(user, f)
-    flats = await INV._flats(user, f)
+    towers = await _towers(user, f)
+    fin_all, flats = await asyncio.gather(fin1.build(user, f), INV._flats(user, f))
+    rows, money = _measures(user, towers, fin_all, flats)
     for r in rows:
         r["_area"] = sum(x.get("area") or 0 for x in flats if x["tower_id"] == r["tower_id"] and x["status"] in SOLD)
     projects = _roll(rows, "project_id", p5)
@@ -387,7 +386,7 @@ async def prj4(user: dict, f: dict) -> dict:
               "_d": {"title": r["tower"], "sub": f"{r['sold_pct']} % sold · {r['construction_pct']} % built",
                      "link": f"/construction?block={r['tower_id']}", "figs": [["₹ sold", r["value_sold"], "", "m"]]}}
              for r in rows]  # fmt: skip
-    fin = (await fin1.build(user, f))["totals"]
+    fin = fin_all["totals"]
     totals = {"towers": len(rows), "projects": len(projects), "value_sold": sum(r["value_sold"] for r in rows),
               "due": sum(r["due"] for r in rows)}  # fmt: skip
     return _shell("PRJ-4", "Tower & Project Comparison", "Which tower or project is ahead, and which is behind?", user,
