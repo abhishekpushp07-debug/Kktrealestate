@@ -1,6 +1,6 @@
 # Connection matrix (F-42, REQ-67…73)
 
-Generated 2026-11-29 00:55 UTC on the private test copy · 30 actions × 26 surfaces = 780 cells · **780 green, 0 red**
+Generated 2026-11-29 02:29 UTC on the private test copy · 30 actions × 26 surfaces = 780 cells · **780 green, 0 red**
 
 Direct reads checked immediately; read models / after-commit surfaces within 5 s. Unlisted metrics must be unchanged.
 
@@ -48,32 +48,32 @@ Informational ("any") metrics remaining: 17
 ## Cells (before → after)
 
 ### create booking
-- 🟢 **booking_page** — advance null → 0; agreement null → 420000000; bill null → 42210000; flat null → "5d66c31b-f01a-4bb3-b232-4f09c647df33"; outstanding null → 42210000; pending_cheques null → 0; plan null → "b00e6509-91aa-424f-b4f3-122560648d61"; received null → 0; status null → "Active"
+- 🟢 **booking_page** — advance null → 0; agreement null → 420000000; bill null → 42210000; flat null → "5aa3a97d-0348-4be9-b1e7-b3ffac273f47"; outstanding null → 42210000; pending_cheques null → 0; plan null → "b00e6509-91aa-424f-b4f3-122560648d61"; received null → 0; status null → "Active"
 - 🟢 **customer_360** — bill null → 42210000; bookings 0 → 1; received null → 0; status null → "Active"
 - 🟢 **ledger** — jama null → 0; rows null → 2; udhar null → 42210000
 - 🟢 **bills_raised** — count null → 1; raised null → 42000000
 - 🟢 **received** — bounced null → 0; cleared null → 0; count null → 0; pending null → 0; reversed null → 0
 - 🟢 **cheque_register** — unchanged
 - 🟢 **roznamcha** — unchanged
-- 🟢 **demand_register** — balance 19767604500 → 19809604500; raised_today 9392075000 → 9434075000; raised_today_n 96 → 97; rows 701 → 702; total 44866420600 → 44908420600
-- 🟢 **home_widgets** — agreement 83314900000 → 83734900000; available 701 → 700; bookings 137 → 138; outstanding 23811087000 → 23853297000
-- 🟢 **home_command** — l:ageing 39720203200 → 39804623200; l:inflow_30 16160281000 → 16202281000; l:pipeline 139 → 141; w:ageing 39720203200 → 39804623200; w:inflow_30 16160281000 → 16202281000; w:pipeline 139 → 141
-- 🟢 **home_trends** — bookings 60 → 61; demands 18689764600 → 18731764600
+- 🟢 **demand_register** — balance 18457354500 → 18499354500; raised_today 9384025000 → 9426025000; raised_today_n 90 → 91; rows 691 → 692; total 43556170600 → 43598170600
+- 🟢 **home_widgets** — agreement 82642900000 → 83062900000; available 703 → 702; bookings 134 → 135; outstanding 23784592000 → 23826802000
+- 🟢 **home_command** — l:ageing 37095848200 → 37180268200; l:inflow_30 14799781000 → 14841781000; l:pipeline 130 → 132; w:ageing 37095848200 → 37180268200; w:inflow_30 14799781000 → 14841781000; w:pipeline 130 → 132
+- 🟢 **home_trends** — bookings 55 → 56; demands 17329264600 → 17371264600
 - 🟢 **collections** — unchanged
-- 🟢 **outstanding** — bill_raised 45041079300 → 45083289300; bookings 111 → 112; outstanding 19860101600 → 19902311600
+- 🟢 **outstanding** — bill_raised 43728901800 → 43771111800; bookings 107 → 108; outstanding 18547924100 → 18590134100
 - 🟢 **project_statement** — bill 0 → 42210000; count 0 → 1
 - 🟢 **cancellations** — unchanged
 - 🟢 **hold_register** — unchanged
-- 🟢 **lead_funnel** — Converted 102 → 103
-- 🟢 **status_counters** — fid_status "Available" → "Booked"; project_bookings 111 → 112; tower_bookings 0 → 1
-- 🟢 **inventory_value** — available 580 → 579; available_value 239706875000 → 239286875000; booked 111 → 112; sold_value 59448000000 → 59868000000
-- 🟢 **pdfs** — last_demand_pdf null → "DM-2627-25874:200"; statement_pdf null → true; statement_rows null → 2
+- 🟢 **lead_funnel** — Converted 99 → 100
+- 🟢 **status_counters** — fid_status "Available" → "Booked"; project_bookings 107 → 108; tower_bookings 0 → 1
+- 🟢 **inventory_value** — available 583 → 582; available_value 240906875000 → 240486875000; booked 107 → 108; sold_value 57748000000 → 58168000000
+- 🟢 **pdfs** — last_demand_pdf null → "DM-2627-25866:200"; statement_pdf null → true; statement_rows null → 2
 - 🟢 **documents** — docs null → 3
 - 🟢 **journey** — entries null → 5; last null → "booking.create"; last_has_values null → true
-- 🟢 **notifications** — newest "2026-11-29T00:46:51.995535+00:00" → "2026-11-29T00:47:24.102997+00:00"; unread 246 → 254
+- 🟢 **notifications** — newest "2026-11-29T02:20:59.759258+00:00" → "2026-11-29T02:21:41.574130+00:00"; unread 208 → 218
 - 🟢 **customer_card** — advance null → 0; billed null → 42210000; due null → 42210000; received null → 0
 - 🟢 **booking_card** — advance null → 0; billed null → 42210000; due null → 42210000; received null → 0
-- 🟢 **project_card** — outstanding 19860101600 → 19902311600
+- 🟢 **project_card** — outstanding 18547924100 → 18590134100
 
 ### manual bill raised
 - 🟢 **booking_page** — bill 42210000 → 44210000; outstanding 42210000 → 44210000
@@ -83,25 +83,25 @@ Informational ("any") metrics remaining: 17
 - 🟢 **received** — unchanged
 - 🟢 **cheque_register** — unchanged
 - 🟢 **roznamcha** — unchanged
-- 🟢 **demand_register** — balance 19851604500 → 19853604500; raised_today 9476075000 → 9478075000; raised_today_n 98 → 99; rows 703 → 704; total 44950420600 → 44952420600
-- 🟢 **home_widgets** — outstanding 23895507000 → 23897507000
-- 🟢 **home_command** — l:ageing 39889043200 → 39893043200; l:due_vs_received 6459752300 → 6461752300; w:ageing 39889043200 → 39893043200; w:due_vs_received 6459802300 → 6461802300
-- 🟢 **home_trends** — demands 18773764600 → 18775764600
+- 🟢 **demand_register** — balance 18541354500 → 18543354500; raised_today 9468025000 → 9470025000; raised_today_n 92 → 93; rows 693 → 694; total 43640170600 → 43642170600
+- 🟢 **home_widgets** — outstanding 23869012000 → 23871012000
+- 🟢 **home_command** — l:ageing 37264688200 → 37268688200; l:due_vs_received 6459752300 → 6461752300; w:ageing 37264688200 → 37268688200; w:due_vs_received 6459802300 → 6461802300
+- 🟢 **home_trends** — demands 17413264600 → 17415264600
 - 🟢 **collections** — unchanged
-- 🟢 **outstanding** — bill_raised 45125499300 → 45127499300; outstanding 19944521600 → 19946521600
+- 🟢 **outstanding** — bill_raised 43813321800 → 43815321800; outstanding 18632344100 → 18634344100
 - 🟢 **project_statement** — bill 84420000 → 86420000
 - 🟢 **cancellations** — unchanged
 - 🟢 **hold_register** — unchanged
 - 🟢 **lead_funnel** — unchanged
 - 🟢 **status_counters** — unchanged
 - 🟢 **inventory_value** — unchanged
-- 🟢 **pdfs** — last_demand_pdf "DM-2627-25875:200" → "DM-2627-25876:200"; statement_rows 2 → 3
+- 🟢 **pdfs** — last_demand_pdf "DM-2627-25867:200" → "DM-2627-25868:200"; statement_rows 2 → 3
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — entries 6 → 8; last "booking.create" → "demand.create"
-- 🟢 **notifications** — newest "2026-11-29T00:47:28.284041+00:00" → "2026-11-29T00:47:39.590707+00:00"; unread 268 → 270
+- 🟢 **notifications** — newest "2026-11-29T02:21:45.654634+00:00" → "2026-11-29T02:21:57.079786+00:00"; unread 230 → 232
 - 🟢 **customer_card** — billed 42210000 → 44210000; due 42210000 → 44210000
 - 🟢 **booking_card** — billed 42210000 → 44210000; due 42210000 → 44210000
-- 🟢 **project_card** — outstanding 19944521600 → 19946521600
+- 🟢 **project_card** — outstanding 18632344100 → 18634344100
 
 ### manual bill paid
 - 🟢 **booking_page** — outstanding 44210000 → 43960000; received 0 → 250000
@@ -110,26 +110,26 @@ Informational ("any") metrics remaining: 17
 - 🟢 **bills_raised** — unchanged
 - 🟢 **received** — cleared 0 → 250000; count 0 → 1
 - 🟢 **cheque_register** — unchanged
-- 🟢 **roznamcha** — receipts 1081568400 → 1081818400
-- 🟢 **demand_register** — balance 19897604500 → 19897354500
-- 🟢 **home_widgets** — outstanding 23941717000 → 23941467000; paid 38890017500 → 38890267500; today_collections 1081568400 → 1081818400
-- 🟢 **home_command** — l:ageing 39981463200 → 39980963200; l:due_vs_received 6463752300 → 6464002300; l:inflow_30 16286281000 → 16286031000; l:money_today 2105024800 → 2105524800; w:ageing 39981463200 → 39980963200; w:due_vs_received 6463802300 → 6464052300; w:inflow_30 16286281000 → 16286031000; w:money_today 2105124800 → 2105624800
+- 🟢 **roznamcha** — receipts 1079068400 → 1079318400
+- 🟢 **demand_register** — balance 18587354500 → 18587104500
+- 🟢 **home_widgets** — outstanding 23915222000 → 23914972000; paid 38887517500 → 38887767500; today_collections 1079068400 → 1079318400
+- 🟢 **home_command** — l:ageing 37357108200 → 37356608200; l:due_vs_received 6463752300 → 6464002300; l:inflow_30 14925781000 → 14925531000; l:money_today 2105024800 → 2105524800; w:ageing 37357108200 → 37356608200; w:due_vs_received 6463802300 → 6464052300; w:inflow_30 14925781000 → 14925531000; w:money_today 2105124800 → 2105624800
 - 🟢 **home_trends** — collections 3565252700 → 3565502700
 - 🟢 **collections** — account 534028400 → 534278400; count 65 → 66; total 1050512400 → 1050762400
-- 🟢 **outstanding** — outstanding 19990731600 → 19990481600; received 25659509000 → 25659759000
+- 🟢 **outstanding** — outstanding 18678554100 → 18678304100; received 25659509000 → 25659759000
 - 🟢 **project_statement** — received 0 → 250000
 - 🟢 **cancellations** — unchanged
 - 🟢 **hold_register** — unchanged
 - 🟢 **lead_funnel** — unchanged
 - 🟢 **status_counters** — project_paid 25659509000 → 25659759000; tower_paid 0 → 250000
 - 🟢 **inventory_value** — unchanged
-- 🟢 **pdfs** — last_receipt_pdf null → "KKT/2627/51566:200"; statement_rows 3 → 4
+- 🟢 **pdfs** — last_receipt_pdf null → "KKT/2627/51569:200"; statement_rows 3 → 4
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — entries 8 → 9; last "demand.create" → "payment.post"
 - 🟢 **notifications** — unchanged
 - 🟢 **customer_card** — due 44210000 → 43960000; received 0 → 250000
 - 🟢 **booking_card** — due 44210000 → 43960000; received 0 → 250000
-- 🟢 **project_card** — collected 25659509000 → 25659759000; outstanding 19990731600 → 19990481600
+- 🟢 **project_card** — collected 25659509000 → 25659759000; outstanding 18678554100 → 18678304100
 
 ### payment Cash
 - 🟢 **booking_page** — outstanding 42210000 → 41960000; received 0 → 250000
@@ -138,26 +138,26 @@ Informational ("any") metrics remaining: 17
 - 🟢 **bills_raised** — unchanged
 - 🟢 **received** — cleared 0 → 250000; count 0 → 1
 - 🟢 **cheque_register** — unchanged
-- 🟢 **roznamcha** — closing 1833035100 → 1833285100; receipts 1081818400 → 1082068400
-- 🟢 **demand_register** — balance 19939354500 → 19939104500
-- 🟢 **home_widgets** — outstanding 23983677000 → 23983427000; paid 38890267500 → 38890517500; today_collections 1081818400 → 1082068400
-- 🟢 **home_command** — l:ageing 40065383200 → 40064883200; l:due_vs_received 6464002300 → 6464252300; l:inflow_30 16328031000 → 16327781000; l:money_today 2105524800 → 2106024800; w:ageing 40065383200 → 40064883200; w:due_vs_received 6464052300 → 6464302300; w:inflow_30 16328031000 → 16327781000; w:money_today 2105624800 → 2106124800
+- 🟢 **roznamcha** — closing 1830535100 → 1830785100; receipts 1079318400 → 1079568400
+- 🟢 **demand_register** — balance 18629104500 → 18628854500
+- 🟢 **home_widgets** — outstanding 23957182000 → 23956932000; paid 38887767500 → 38888017500; today_collections 1079318400 → 1079568400
+- 🟢 **home_command** — l:ageing 37441028200 → 37440528200; l:due_vs_received 6464002300 → 6464252300; l:inflow_30 14967531000 → 14967281000; l:money_today 2105524800 → 2106024800; w:ageing 37441028200 → 37440528200; w:due_vs_received 6464052300 → 6464302300; w:inflow_30 14967531000 → 14967281000; w:money_today 2105624800 → 2106124800
 - 🟢 **home_trends** — collections 3565502700 → 3565752700
 - 🟢 **collections** — cash 512759000 → 513009000; count 66 → 67; total 1050762400 → 1051012400
-- 🟢 **outstanding** — outstanding 20032691600 → 20032441600; received 25659759000 → 25660009000
+- 🟢 **outstanding** — outstanding 18720514100 → 18720264100; received 25659759000 → 25660009000
 - 🟢 **project_statement** — received 250000 → 500000
 - 🟢 **cancellations** — unchanged
 - 🟢 **hold_register** — unchanged
 - 🟢 **lead_funnel** — unchanged
 - 🟢 **status_counters** — project_paid 25659759000 → 25660009000; tower_paid 250000 → 500000
 - 🟢 **inventory_value** — unchanged
-- 🟢 **pdfs** — last_receipt_pdf null → "KKT/2627/51567:200"; statement_rows 2 → 3
+- 🟢 **pdfs** — last_receipt_pdf null → "KKT/2627/51570:200"; statement_rows 2 → 3
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — entries 6 → 7; last "booking.create" → "payment.post"
 - 🟢 **notifications** — unchanged
 - 🟢 **customer_card** — due 42210000 → 41960000; received 0 → 250000
 - 🟢 **booking_card** — due 42210000 → 41960000; received 0 → 250000
-- 🟢 **project_card** — collected 25659759000 → 25660009000; outstanding 20032691600 → 20032441600
+- 🟢 **project_card** — collected 25659759000 → 25660009000; outstanding 18720514100 → 18720264100
 
 ### payment Cheque
 - 🟢 **booking_page** — pending_cheques 0 → 250000
@@ -169,7 +169,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **roznamcha** — pending 0 → 250000
 - 🟢 **demand_register** — unchanged
 - 🟢 **home_widgets** — pending_cheques 4000000 → 4250000
-- 🟢 **home_command** — l:inflow_30 16369781000 → 16370031000; l:money_today 2106024800 → 2106274800; w:inflow_30 16369781000 → 16370031000; w:money_today 2106124800 → 2106374800
+- 🟢 **home_command** — l:inflow_30 15009281000 → 15009531000; l:money_today 2106024800 → 2106274800; w:inflow_30 15009281000 → 15009531000; w:money_today 2106124800 → 2106374800
 - 🟢 **home_trends** — unchanged
 - 🟢 **collections** — in_hand 4000000 → 4250000; pending 4000000 → 4250000
 - 🟢 **outstanding** — unchanged
@@ -179,7 +179,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **lead_funnel** — unchanged
 - 🟢 **status_counters** — unchanged
 - 🟢 **inventory_value** — unchanged
-- 🟢 **pdfs** — last_receipt_pdf null → "KKT/2627/51568:200"
+- 🟢 **pdfs** — last_receipt_pdf null → "KKT/2627/51571:200"
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — entries 6 → 7; last "booking.create" → "payment.post"
 - 🟢 **notifications** — unchanged
@@ -194,26 +194,26 @@ Informational ("any") metrics remaining: 17
 - 🟢 **bills_raised** — unchanged
 - 🟢 **received** — cleared 0 → 250000; count 0 → 1
 - 🟢 **cheque_register** — unchanged
-- 🟢 **roznamcha** — receipts 1082068400 → 1082318400
-- 🟢 **demand_register** — balance 20023104500 → 20022854500
-- 🟢 **home_widgets** — outstanding 24067847000 → 24067597000; paid 38890517500 → 38890767500; today_collections 1082068400 → 1082318400
-- 🟢 **home_command** — l:ageing 40233723200 → 40233223200; l:due_vs_received 6464252300 → 6464502300; l:inflow_30 16412031000 → 16411781000; l:money_today 2106274800 → 2106774800; w:ageing 40233723200 → 40233223200; w:due_vs_received 6464302300 → 6464552300; w:inflow_30 16412031000 → 16411781000; w:money_today 2106374800 → 2106874800
+- 🟢 **roznamcha** — receipts 1079568400 → 1079818400
+- 🟢 **demand_register** — balance 18712854500 → 18712604500
+- 🟢 **home_widgets** — outstanding 24041352000 → 24041102000; paid 38888017500 → 38888267500; today_collections 1079568400 → 1079818400
+- 🟢 **home_command** — l:ageing 37609368200 → 37608868200; l:due_vs_received 6464252300 → 6464502300; l:inflow_30 15051531000 → 15051281000; l:money_today 2106274800 → 2106774800; w:ageing 37609368200 → 37608868200; w:due_vs_received 6464302300 → 6464552300; w:inflow_30 15051531000 → 15051281000; w:money_today 2106374800 → 2106874800
 - 🟢 **home_trends** — collections 3565752700 → 3566002700
 - 🟢 **collections** — account 534278400 → 534528400; count 67 → 68; total 1051012400 → 1051262400
-- 🟢 **outstanding** — outstanding 20116861600 → 20116611600; received 25660009000 → 25660259000
+- 🟢 **outstanding** — outstanding 18804684100 → 18804434100; received 25660009000 → 25660259000
 - 🟢 **project_statement** — received 500000 → 750000
 - 🟢 **cancellations** — unchanged
 - 🟢 **hold_register** — unchanged
 - 🟢 **lead_funnel** — unchanged
 - 🟢 **status_counters** — project_paid 25660009000 → 25660259000; tower_paid 500000 → 750000
 - 🟢 **inventory_value** — unchanged
-- 🟢 **pdfs** — last_receipt_pdf null → "KKT/2627/51569:200"; statement_rows 2 → 3
+- 🟢 **pdfs** — last_receipt_pdf null → "KKT/2627/51572:200"; statement_rows 2 → 3
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — entries 6 → 7; last "booking.create" → "payment.post"
 - 🟢 **notifications** — unchanged
 - 🟢 **customer_card** — due 42210000 → 41960000; received 0 → 250000
 - 🟢 **booking_card** — due 42210000 → 41960000; received 0 → 250000
-- 🟢 **project_card** — collected 25660009000 → 25660259000; outstanding 20116861600 → 20116611600
+- 🟢 **project_card** — collected 25660009000 → 25660259000; outstanding 18804684100 → 18804434100
 
 ### payment UPI
 - 🟢 **booking_page** — outstanding 42210000 → 41960000; received 0 → 250000
@@ -222,26 +222,26 @@ Informational ("any") metrics remaining: 17
 - 🟢 **bills_raised** — unchanged
 - 🟢 **received** — cleared 0 → 250000; count 0 → 1
 - 🟢 **cheque_register** — unchanged
-- 🟢 **roznamcha** — receipts 1082318400 → 1082568400
-- 🟢 **demand_register** — balance 20064854500 → 20064604500
-- 🟢 **home_widgets** — outstanding 24109807000 → 24109557000; paid 38890767500 → 38891017500; today_collections 1082318400 → 1082568400
-- 🟢 **home_command** — l:ageing 40317643200 → 40317143200; l:due_vs_received 6464502300 → 6464752300; l:inflow_30 16453781000 → 16453531000; l:money_today 2106774800 → 2107274800; w:ageing 40317643200 → 40317143200; w:due_vs_received 6464552300 → 6464802300; w:inflow_30 16453781000 → 16453531000; w:money_today 2106874800 → 2107374800
+- 🟢 **roznamcha** — receipts 1079818400 → 1080068400
+- 🟢 **demand_register** — balance 18754604500 → 18754354500
+- 🟢 **home_widgets** — outstanding 24083312000 → 24083062000; paid 38888267500 → 38888517500; today_collections 1079818400 → 1080068400
+- 🟢 **home_command** — l:ageing 37693288200 → 37692788200; l:due_vs_received 6464502300 → 6464752300; l:inflow_30 15093281000 → 15093031000; l:money_today 2106774800 → 2107274800; w:ageing 37693288200 → 37692788200; w:due_vs_received 6464552300 → 6464802300; w:inflow_30 15093281000 → 15093031000; w:money_today 2106874800 → 2107374800
 - 🟢 **home_trends** — collections 3566002700 → 3566252700
 - 🟢 **collections** — account 534528400 → 534778400; count 68 → 69; total 1051262400 → 1051512400
-- 🟢 **outstanding** — outstanding 20158821600 → 20158571600; received 25660259000 → 25660509000
+- 🟢 **outstanding** — outstanding 18846644100 → 18846394100; received 25660259000 → 25660509000
 - 🟢 **project_statement** — received 750000 → 1000000
 - 🟢 **cancellations** — unchanged
 - 🟢 **hold_register** — unchanged
 - 🟢 **lead_funnel** — unchanged
 - 🟢 **status_counters** — project_paid 25660259000 → 25660509000; tower_paid 750000 → 1000000
 - 🟢 **inventory_value** — unchanged
-- 🟢 **pdfs** — last_receipt_pdf null → "KKT/2627/51570:200"; statement_rows 2 → 3
+- 🟢 **pdfs** — last_receipt_pdf null → "KKT/2627/51573:200"; statement_rows 2 → 3
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — entries 6 → 7; last "booking.create" → "payment.post"
 - 🟢 **notifications** — unchanged
 - 🟢 **customer_card** — due 42210000 → 41960000; received 0 → 250000
 - 🟢 **booking_card** — due 42210000 → 41960000; received 0 → 250000
-- 🟢 **project_card** — collected 25660259000 → 25660509000; outstanding 20158821600 → 20158571600
+- 🟢 **project_card** — collected 25660259000 → 25660509000; outstanding 18846644100 → 18846394100
 
 ### cheque clear
 - 🟢 **booking_page** — outstanding 42210000 → 41960000; pending_cheques 250000 → 0; received 0 → 250000
@@ -250,13 +250,13 @@ Informational ("any") metrics remaining: 17
 - 🟢 **bills_raised** — unchanged
 - 🟢 **received** — cleared 0 → 250000; pending 250000 → 0
 - 🟢 **cheque_register** — amount 4500000 → 4250000; count 3 → 2
-- 🟢 **roznamcha** — pending 500000 → 250000; receipts 1082568400 → 1082818400
-- 🟢 **demand_register** — balance 20106604500 → 20106354500
-- 🟢 **home_widgets** — outstanding 24151767000 → 24151517000; paid 38891017500 → 38891267500; pending_cheques 4500000 → 4250000; today_collections 1082568400 → 1082818400
-- 🟢 **home_command** — l:ageing 40401563200 → 40401063200; l:due_vs_received 6464752300 → 6465002300; l:inflow_30 16495781000 → 16495281000; l:money_today 2107524800 → 2107774800; w:ageing 40401563200 → 40401063200; w:due_vs_received 6464802300 → 6465052300; w:inflow_30 16495781000 → 16495281000; w:money_today 2107624800 → 2107874800
+- 🟢 **roznamcha** — pending 500000 → 250000; receipts 1080068400 → 1080318400
+- 🟢 **demand_register** — balance 18796354500 → 18796104500
+- 🟢 **home_widgets** — outstanding 24125272000 → 24125022000; paid 38888517500 → 38888767500; pending_cheques 4500000 → 4250000; today_collections 1080068400 → 1080318400
+- 🟢 **home_command** — l:ageing 37777208200 → 37776708200; l:due_vs_received 6464752300 → 6465002300; l:inflow_30 15135281000 → 15134781000; l:money_today 2107524800 → 2107774800; w:ageing 37777208200 → 37776708200; w:due_vs_received 6464802300 → 6465052300; w:inflow_30 15135281000 → 15134781000; w:money_today 2107624800 → 2107874800
 - 🟢 **home_trends** — collections 3566252700 → 3566502700
 - 🟢 **collections** — account 534778400 → 535028400; count 69 → 70; in_hand 4500000 → 4250000; pending 4500000 → 4250000; total 1051512400 → 1051762400
-- 🟢 **outstanding** — outstanding 20200781600 → 20200531600; received 25660509000 → 25660759000
+- 🟢 **outstanding** — outstanding 18888604100 → 18888354100; received 25660509000 → 25660759000
 - 🟢 **project_statement** — received 1000000 → 1250000
 - 🟢 **cancellations** — unchanged
 - 🟢 **hold_register** — unchanged
@@ -269,7 +269,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **notifications** — unchanged
 - 🟢 **customer_card** — due 42210000 → 41960000; received 0 → 250000
 - 🟢 **booking_card** — due 42210000 → 41960000; received 0 → 250000
-- 🟢 **project_card** — collected 25660509000 → 25660759000; outstanding 20200781600 → 20200531600
+- 🟢 **project_card** — collected 25660509000 → 25660759000; outstanding 18888604100 → 18888354100
 
 ### cheque bounce
 - 🟢 **booking_page** — bill 42210000 → 42260000; outstanding 42210000 → 42260000; pending_cheques 250000 → 0
@@ -280,11 +280,11 @@ Informational ("any") metrics remaining: 17
 - 🟢 **cheque_register** — amount 4500000 → 4250000; count 3 → 2
 - 🟢 **roznamcha** — pending 500000 → 250000
 - 🟢 **demand_register** — unchanged
-- 🟢 **home_widgets** — outstanding 24193727000 → 24193777000; pending_cheques 4500000 → 4250000
-- 🟢 **home_command** — l:ageing 40485483200 → 40485583200; l:attention 14 → 15; l:inflow_30 16537531000 → 16537281000; l:money_today 2108024800 → 2107774800; w:ageing 40485483200 → 40485583200; w:attention 14 → 15; w:inflow_30 16537531000 → 16537281000; w:money_today 2108124800 → 2107874800
+- 🟢 **home_widgets** — outstanding 24167232000 → 24167282000; pending_cheques 4500000 → 4250000
+- 🟢 **home_command** — l:ageing 37861128200 → 37861228200; l:attention 8 → 9; l:inflow_30 15177031000 → 15176781000; l:money_today 2108024800 → 2107774800; w:ageing 37861128200 → 37861228200; w:attention 8 → 9; w:inflow_30 15177031000 → 15176781000; w:money_today 2108124800 → 2107874800
 - 🟢 **home_trends** — unchanged
 - 🟢 **collections** — in_hand 4500000 → 4250000; pending 4500000 → 4250000
-- 🟢 **outstanding** — bill_raised 45424969300 → 45425019300; outstanding 20242741600 → 20242791600
+- 🟢 **outstanding** — bill_raised 44112791800 → 44112841800; outstanding 18930564100 → 18930614100
 - 🟢 **project_statement** — bill 383890000 → 383940000
 - 🟢 **cancellations** — unchanged
 - 🟢 **hold_register** — unchanged
@@ -294,10 +294,10 @@ Informational ("any") metrics remaining: 17
 - 🟢 **pdfs** — statement_rows 2 → 3
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — entries 7 → 9; last "payment.post" → "payment.bounce"
-- 🟢 **notifications** — newest "2026-11-29T00:49:19.612872+00:00" → "2026-11-29T00:49:31.033461+00:00"; unread 349 → 351
+- 🟢 **notifications** — newest "2026-11-29T02:23:38.200647+00:00" → "2026-11-29T02:23:49.705955+00:00"; unread 311 → 313
 - 🟢 **customer_card** — billed 42210000 → 42260000; due 42210000 → 42260000
 - 🟢 **booking_card** — billed 42210000 → 42260000; due 42210000 → 42260000
-- 🟢 **project_card** — outstanding 20242741600 → 20242791600
+- 🟢 **project_card** — outstanding 18930564100 → 18930614100
 
 ### receipt reversal
 - 🟢 **booking_page** — outstanding 41960000 → 42210000; received 250000 → 0
@@ -306,13 +306,13 @@ Informational ("any") metrics remaining: 17
 - 🟢 **bills_raised** — unchanged
 - 🟢 **received** — cleared 250000 → 0; reversed 0 → 1
 - 🟢 **cheque_register** — unchanged
-- 🟢 **roznamcha** — cash_out 170000500 → 170250500; closing 1833535100 → 1833285100; receipts 1083068400 → 1082818400
-- 🟢 **demand_register** — balance 20190104500 → 20190354500
-- 🟢 **home_widgets** — outstanding 24235737000 → 24235987000; paid 38891517500 → 38891267500; today_collections 1083068400 → 1082818400
-- 🟢 **home_command** — l:ageing 40569503200 → 40570003200; l:due_vs_received 6465252300 → 6465002300; l:inflow_30 16579031000 → 16579281000; l:money_today 2108274800 → 2107774800; w:ageing 40569503200 → 40570003200; w:due_vs_received 6465302300 → 6465052300; w:inflow_30 16579031000 → 16579281000; w:money_today 2108374800 → 2107874800
+- 🟢 **roznamcha** — cash_out 170000500 → 170250500; closing 1831035100 → 1830785100; receipts 1080568400 → 1080318400
+- 🟢 **demand_register** — balance 18879854500 → 18880104500
+- 🟢 **home_widgets** — outstanding 24209242000 → 24209492000; paid 38889017500 → 38888767500; today_collections 1080568400 → 1080318400
+- 🟢 **home_command** — l:ageing 37945148200 → 37945648200; l:due_vs_received 6465252300 → 6465002300; l:inflow_30 15218531000 → 15218781000; l:money_today 2108274800 → 2107774800; w:ageing 37945148200 → 37945648200; w:due_vs_received 6465302300 → 6465052300; w:inflow_30 15218531000 → 15218781000; w:money_today 2108374800 → 2107874800
 - 🟢 **home_trends** — collections 3566752700 → 3566502700
 - 🟢 **collections** — cash 513259000 → 513009000; count 71 → 72; total 1052012400 → 1051762400
-- 🟢 **outstanding** — outstanding 20284751600 → 20285001600; received 25661009000 → 25660759000
+- 🟢 **outstanding** — outstanding 18972574100 → 18972824100; received 25661009000 → 25660759000
 - 🟢 **project_statement** — received 1500000 → 1250000
 - 🟢 **cancellations** — unchanged
 - 🟢 **hold_register** — unchanged
@@ -322,10 +322,10 @@ Informational ("any") metrics remaining: 17
 - 🟢 **pdfs** — statement_rows 3 → 4
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — entries 7 → 8; last "payment.post" → "payment.reverse"
-- 🟢 **notifications** — newest "2026-11-29T00:49:35.758966+00:00" → "2026-11-29T00:49:47.167511+00:00"; unread 362 → 363
+- 🟢 **notifications** — newest "2026-11-29T02:23:54.549907+00:00" → "2026-11-29T02:24:06.091710+00:00"; unread 324 → 325
 - 🟢 **customer_card** — due 41960000 → 42210000; received 250000 → 0
 - 🟢 **booking_card** — due 41960000 → 42210000; received 250000 → 0
-- 🟢 **project_card** — collected 25661009000 → 25660759000; outstanding 20284751600 → 20285001600
+- 🟢 **project_card** — collected 25661009000 → 25660759000; outstanding 18972574100 → 18972824100
 
 ### stage complete → bills
 - 🟢 **booking_page** — bill 42210000 → 63315000; outstanding 42210000 → 63315000
@@ -335,25 +335,25 @@ Informational ("any") metrics remaining: 17
 - 🟢 **received** — unchanged
 - 🟢 **cheque_register** — unchanged
 - 🟢 **roznamcha** — unchanged
-- 🟢 **demand_register** — balance 20232354500 → 20463354500; raised_today 9858075000 → 10089075000; raised_today_n 109 → 120; rows 714 → 725; total 45332420600 → 45563420600
-- 🟢 **home_widgets** — outstanding 24278197000 → 24510352000
-- 🟢 **home_command** — l:ageing 40654423200 → 41118733200; l:inflow_30 16621281000 → 16852281000; l:next_milestone 2256281800 → 2488436800; w:ageing 40654423200 → 41118733200; w:inflow_30 16621281000 → 16852281000; w:next_milestone 2256281800 → 2488436800
-- 🟢 **home_trends** — demands 19155764600 → 19386764600
+- 🟢 **demand_register** — balance 18922104500 → 19153104500; raised_today 9850025000 → 10081025000; raised_today_n 103 → 114; rows 704 → 715; total 44022170600 → 44253170600
+- 🟢 **home_widgets** — outstanding 24251702000 → 24483857000
+- 🟢 **home_command** — l:ageing 38030068200 → 38494378200; l:inflow_30 15260781000 → 15491781000; l:next_milestone 2171240500 → 2403395500; w:ageing 38030068200 → 38494378200; w:inflow_30 15260781000 → 15491781000; w:next_milestone 2171240500 → 2403395500
+- 🟢 **home_trends** — demands 17795264600 → 18026264600
 - 🟢 **collections** — unchanged
-- 🟢 **outstanding** — bill_raised 45509439300 → 45741594300; outstanding 20327211600 → 20559366600
+- 🟢 **outstanding** — bill_raised 44197261800 → 44429416800; outstanding 19015034100 → 19247189100
 - 🟢 **project_statement** — bill 468360000 → 700515000
 - 🟢 **cancellations** — unchanged
 - 🟢 **hold_register** — unchanged
 - 🟢 **lead_funnel** — unchanged
 - 🟢 **status_counters** — unchanged
 - 🟢 **inventory_value** — unchanged
-- 🟢 **pdfs** — last_demand_pdf "DM-2627-25886:200" → "DM-2627-25897:200"; statement_rows 2 → 4
+- 🟢 **pdfs** — last_demand_pdf "DM-2627-25878:200" → "DM-2627-25889:200"; statement_rows 2 → 4
 - 🟢 **documents** — docs 4 → 5
 - 🟢 **journey** — entries 6 → 8; last "booking.create" → "demand.create"
-- 🟢 **notifications** — newest "2026-11-29T00:49:51.698472+00:00" → "2026-11-29T00:50:03.935026+00:00"; unread 374 → 391
+- 🟢 **notifications** — newest "2026-11-29T02:24:10.771508+00:00" → "2026-11-29T02:24:23.277129+00:00"; unread 336 → 352
 - 🟢 **customer_card** — billed 42210000 → 63315000; due 42210000 → 63315000
 - 🟢 **booking_card** — billed 42210000 → 63315000; due 42210000 → 63315000
-- 🟢 **project_card** — outstanding 20327211600 → 20559366600
+- 🟢 **project_card** — outstanding 19015034100 → 19247189100
 
 ### stage undo
 - 🟢 **booking_page** — bill 105525000 → 63315000; outstanding 105525000 → 63315000
@@ -363,25 +363,25 @@ Informational ("any") metrics remaining: 17
 - 🟢 **received** — unchanged
 - 🟢 **cheque_register** — unchanged
 - 🟢 **roznamcha** — unchanged
-- 🟢 **demand_register** — balance 21030354500 → 20526354500; raised_today 10656075000 → 10152075000; raised_today_n 134 → 122; rows 739 → 727; total 46130420600 → 45626420600
-- 🟢 **home_widgets** — outstanding 25080187000 → 24573667000
-- 🟢 **home_command** — l:ageing 42258403200 → 41245363200; l:inflow_30 17419281000 → 16915281000; l:next_milestone 2277386800 → 2530646800; w:ageing 42258403200 → 41245363200; w:inflow_30 17419281000 → 16915281000; w:next_milestone 2277386800 → 2530646800
-- 🟢 **home_trends** — demands 19953764600 → 19449764600
+- 🟢 **demand_register** — balance 19720104500 → 19216104500; raised_today 10648025000 → 10144025000; raised_today_n 128 → 116; rows 729 → 717; total 44820170600 → 44316170600
+- 🟢 **home_widgets** — outstanding 25053692000 → 24547172000
+- 🟢 **home_command** — l:ageing 39634048200 → 38621008200; l:inflow_30 16058781000 → 15554781000; l:next_milestone 2192345500 → 2445605500; w:ageing 39634048200 → 38621008200; w:inflow_30 16058781000 → 15554781000; w:next_milestone 2192345500 → 2445605500
+- 🟢 **home_trends** — demands 18593264600 → 18089264600
 - 🟢 **collections** — unchanged
-- 🟢 **outstanding** — bill_raised 46311429300 → 45804909300; outstanding 21129201600 → 20622681600
+- 🟢 **outstanding** — bill_raised 44999251800 → 44492731800; outstanding 19817024100 → 19310504100
 - 🟢 **project_statement** — bill 1270350000 → 763830000
 - 🟢 **cancellations** — unchanged
 - 🟢 **hold_register** — unchanged
 - 🟢 **lead_funnel** — unchanged
 - 🟢 **status_counters** — unchanged
 - 🟢 **inventory_value** — unchanged
-- 🟢 **pdfs** — last_demand_pdf "DM-2627-25911:200" → "DM-2627-25899:200"; statement_rows 6 → 4
+- 🟢 **pdfs** — last_demand_pdf "DM-2627-25903:200" → "DM-2627-25891:200"; statement_rows 6 → 4
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — unchanged
-- 🟢 **notifications** — unread 455 → 443
+- 🟢 **notifications** — unread 417 → 405
 - 🟢 **customer_card** — billed 105525000 → 63315000; due 105525000 → 63315000
 - 🟢 **booking_card** — billed 105525000 → 63315000; due 105525000 → 63315000
-- 🟢 **project_card** — outstanding 21129201600 → 20622681600
+- 🟢 **project_card** — outstanding 19817024100 → 19310504100
 
 ### cancel → refund
 - 🟢 **booking_page** — bill 63315000 → 250000; outstanding 63065000 → 0; status "Active" → "Cancelled"
@@ -391,25 +391,25 @@ Informational ("any") metrics remaining: 17
 - 🟢 **received** — unchanged
 - 🟢 **cheque_register** — unchanged
 - 🟢 **roznamcha** — unchanged
-- 🟢 **demand_register** — balance 20589104500 → 20526354500; raised_today 10215075000 → 10152075000; raised_today_n 124 → 122; rows 729 → 727; total 45689420600 → 45626420600
-- 🟢 **home_widgets** — agreement 88774900000 → 88354900000; available 688 → 689; bookings 150 → 149; outstanding 24636732000 → 24573667000; paid 38891517500 → 38891267500
-- 🟢 **home_command** — l:ageing 41371493200 → 41245363200; l:inflow_30 16978031000 → 16915281000; l:next_milestone 2572856800 → 2530646800; w:ageing 41371493200 → 41245363200; w:inflow_30 16978031000 → 16915281000; w:next_milestone 2572856800 → 2530646800
-- 🟢 **home_trends** — demands 19512764600 → 19449764600
+- 🟢 **demand_register** — balance 19278854500 → 19216104500; raised_today 10207025000 → 10144025000; raised_today_n 118 → 116; rows 719 → 717; total 44379170600 → 44316170600
+- 🟢 **home_widgets** — agreement 88102900000 → 87682900000; available 690 → 691; bookings 147 → 146; outstanding 24610237000 → 24547172000; paid 38889017500 → 38888767500
+- 🟢 **home_command** — l:ageing 38747138200 → 38621008200; l:inflow_30 15617531000 → 15554781000; l:next_milestone 2487815500 → 2445605500; w:ageing 38747138200 → 38621008200; w:inflow_30 15617531000 → 15554781000; w:next_milestone 2487815500 → 2445605500
+- 🟢 **home_trends** — demands 18152264600 → 18089264600
 - 🟢 **collections** — unchanged
-- 🟢 **outstanding** — bill_raised 45868224300 → 45804909300; bookings 124 → 123; outstanding 20685746600 → 20622681600; received 25661009000 → 25660759000
+- 🟢 **outstanding** — bill_raised 44556046800 → 44492731800; bookings 120 → 119; outstanding 19373569100 → 19310504100; received 25661009000 → 25660759000
 - 🟢 **project_statement** — bill 827145000 → 763830000; count 13 → 12; received 1500000 → 1250000
 - 🟢 **cancellations** — bvc_cancelled_line 1929215500 → 1992215500; refund 475285700 → 475535700; rows 21 → 22
 - 🟢 **hold_register** — unchanged
-- 🟢 **lead_funnel** — Converted 115 → 114; Lost 35 → 36
-- 🟢 **status_counters** — fid_status "Booked" → "Available"; project_bookings 124 → 123; project_paid 25661009000 → 25660759000; tower_bookings 13 → 12; tower_paid 1500000 → 1250000
-- 🟢 **inventory_value** — available 567 → 568; available_value 234246875000 → 234666875000; booked 124 → 123; sold_value 64908000000 → 64488000000
-- 🟢 **pdfs** — last_demand_pdf "DM-2627-25913:200" → null; statement_rows 5 → 6
+- 🟢 **lead_funnel** — Converted 112 → 111; Lost 34 → 35
+- 🟢 **status_counters** — fid_status "Booked" → "Available"; project_bookings 120 → 119; project_paid 25661009000 → 25660759000; tower_bookings 13 → 12; tower_paid 1500000 → 1250000
+- 🟢 **inventory_value** — available 570 → 571; available_value 235446875000 → 235866875000; booked 120 → 119; sold_value 63208000000 → 62788000000
+- 🟢 **pdfs** — last_demand_pdf "DM-2627-25905:200" → null; statement_rows 5 → 6
 - 🟢 **documents** — docs 4 → 5
 - 🟢 **journey** — entries 8 → 10; last "payment.post" → "booking.cancel"
-- 🟢 **notifications** — newest "2026-11-29T00:50:26.703205+00:00" → "2026-11-29T00:50:38.222447+00:00"; unread 455 → 459
+- 🟢 **notifications** — newest "2026-11-29T02:24:46.612309+00:00" → "2026-11-29T02:24:58.265175+00:00"; unread 417 → 421
 - 🟢 **customer_card** — advance 0 → null; billed 63315000 → null; due 63065000 → null; received 250000 → null
 - 🟢 **booking_card** — billed 63315000 → 250000; due 63065000 → 0
-- 🟢 **project_card** — collected 25661009000 → 25660759000; outstanding 20685746600 → 20622681600
+- 🟢 **project_card** — collected 25661009000 → 25660759000; outstanding 19373569100 → 19310504100
 
 ### cancel → forfeit
 - 🟢 **booking_page** — bill 63315000 → 250000; outstanding 63065000 → 0; status "Active" → "Cancelled"
@@ -419,25 +419,25 @@ Informational ("any") metrics remaining: 17
 - 🟢 **received** — unchanged
 - 🟢 **cheque_register** — unchanged
 - 🟢 **roznamcha** — unchanged
-- 🟢 **demand_register** — balance 20589104500 → 20526354500; raised_today 10215075000 → 10152075000; raised_today_n 124 → 122; rows 729 → 727; total 45689420600 → 45626420600
-- 🟢 **home_widgets** — agreement 88774900000 → 88354900000; available 688 → 689; bookings 150 → 149; outstanding 24636732000 → 24573667000; paid 38891517500 → 38891267500
-- 🟢 **home_command** — l:ageing 41371493200 → 41245363200; l:inflow_30 16978031000 → 16915281000; l:next_milestone 2572856800 → 2530646800; w:ageing 41371493200 → 41245363200; w:inflow_30 16978031000 → 16915281000; w:next_milestone 2572856800 → 2530646800
-- 🟢 **home_trends** — demands 19512764600 → 19449764600
+- 🟢 **demand_register** — balance 19278854500 → 19216104500; raised_today 10207025000 → 10144025000; raised_today_n 118 → 116; rows 719 → 717; total 44379170600 → 44316170600
+- 🟢 **home_widgets** — agreement 88102900000 → 87682900000; available 690 → 691; bookings 147 → 146; outstanding 24610237000 → 24547172000; paid 38889017500 → 38888767500
+- 🟢 **home_command** — l:ageing 38747138200 → 38621008200; l:inflow_30 15617531000 → 15554781000; l:next_milestone 2487815500 → 2445605500; w:ageing 38747138200 → 38621008200; w:inflow_30 15617531000 → 15554781000; w:next_milestone 2487815500 → 2445605500
+- 🟢 **home_trends** — demands 18152264600 → 18089264600
 - 🟢 **collections** — unchanged
-- 🟢 **outstanding** — bill_raised 45868224300 → 45804909300; bookings 124 → 123; outstanding 20685746600 → 20622681600; received 25661009000 → 25660759000
+- 🟢 **outstanding** — bill_raised 44556046800 → 44492731800; bookings 120 → 119; outstanding 19373569100 → 19310504100; received 25661009000 → 25660759000
 - 🟢 **project_statement** — bill 827145000 → 763830000; count 13 → 12; received 1500000 → 1250000
 - 🟢 **cancellations** — bvc_cancelled_line 1992215500 → 2055215500; forfeit 121607400 → 121857400; rows 22 → 23
 - 🟢 **hold_register** — unchanged
-- 🟢 **lead_funnel** — Converted 115 → 114; Lost 36 → 37
-- 🟢 **status_counters** — fid_status "Booked" → "Available"; project_bookings 124 → 123; project_paid 25661009000 → 25660759000; tower_bookings 13 → 12; tower_paid 1500000 → 1250000
-- 🟢 **inventory_value** — available 567 → 568; available_value 234246875000 → 234666875000; booked 124 → 123; sold_value 64908000000 → 64488000000
-- 🟢 **pdfs** — last_demand_pdf "DM-2627-25915:200" → null; statement_rows 5 → 6
+- 🟢 **lead_funnel** — Converted 112 → 111; Lost 35 → 36
+- 🟢 **status_counters** — fid_status "Booked" → "Available"; project_bookings 120 → 119; project_paid 25661009000 → 25660759000; tower_bookings 13 → 12; tower_paid 1500000 → 1250000
+- 🟢 **inventory_value** — available 570 → 571; available_value 235446875000 → 235866875000; booked 120 → 119; sold_value 63208000000 → 62788000000
+- 🟢 **pdfs** — last_demand_pdf "DM-2627-25907:200" → null; statement_rows 5 → 6
 - 🟢 **documents** — docs 4 → 5
 - 🟢 **journey** — entries 8 → 10; last "payment.post" → "booking.cancel"
-- 🟢 **notifications** — newest "2026-11-29T00:50:43.080438+00:00" → "2026-11-29T00:50:54.654274+00:00"; unread 471 → 475
+- 🟢 **notifications** — newest "2026-11-29T02:25:03.220959+00:00" → "2026-11-29T02:25:14.954733+00:00"; unread 433 → 437
 - 🟢 **customer_card** — advance 0 → null; billed 63315000 → null; due 63065000 → null; received 250000 → null
 - 🟢 **booking_card** — billed 63315000 → 250000; due 63065000 → 0
-- 🟢 **project_card** — collected 25661009000 → 25660759000; outstanding 20685746600 → 20622681600
+- 🟢 **project_card** — collected 25661009000 → 25660759000; outstanding 19373569100 → 19310504100
 
 ### refund paid (cash)
 - 🟢 **booking_page** — bill 15000000 → 0; received 15000000 → 0
@@ -446,7 +446,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **bills_raised** — unchanged
 - 🟢 **received** — unchanged
 - 🟢 **cheque_register** — unchanged
-- 🟢 **roznamcha** — cash_out 170250500 → 185250500; closing 1848785100 → 1833785100; refund_rows 4 → 5; refund_rows_out 16669900 → 31669900; refunds 16669900 → 31669900
+- 🟢 **roznamcha** — cash_out 170250500 → 185250500; closing 1846285100 → 1831285100; refund_rows 4 → 5; refund_rows_out 16669900 → 31669900; refunds 16669900 → 31669900
 - 🟢 **demand_register** — unchanged
 - 🟢 **home_widgets** — refunds_paid 64411600 → 79411600
 - 🟢 **home_command** — unchanged
@@ -462,7 +462,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **pdfs** — statement_rows 6 → 7
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — unchanged
-- 🟢 **notifications** — newest "2026-11-29T00:50:59.628733+00:00" → "2026-11-29T00:51:11.036561+00:00"; unread 491 → 492
+- 🟢 **notifications** — newest "2026-11-29T02:25:20.065470+00:00" → "2026-11-29T02:25:31.594309+00:00"; unread 453 → 454
 - 🟢 **customer_card** — unchanged
 - 🟢 **booking_card** — billed 15000000 → 0; received 15000000 → 0
 - 🟢 **project_card** — unchanged
@@ -474,7 +474,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **bills_raised** — unchanged
 - 🟢 **received** — unchanged
 - 🟢 **cheque_register** — unchanged
-- 🟢 **roznamcha** — cash_out 185250500 → 185880500; closing 1833785100 → 1833155100; refund_rows 5 → 6; refund_rows_out 31669900 → 32299900; refunds 31669900 → 32299900
+- 🟢 **roznamcha** — cash_out 185250500 → 185880500; closing 1831285100 → 1830655100; refund_rows 5 → 6; refund_rows_out 31669900 → 32299900; refunds 31669900 → 32299900
 - 🟢 **demand_register** — unchanged
 - 🟢 **home_widgets** — refunds_paid 79411600 → 80041600
 - 🟢 **home_command** — unchanged
@@ -490,13 +490,13 @@ Informational ("any") metrics remaining: 17
 - 🟢 **pdfs** — statement_rows 6 → 8
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — unchanged
-- 🟢 **notifications** — newest "2026-11-29T00:51:15.726790+00:00" → "2026-11-29T00:51:27.286481+00:00"; unread 508 → 509
+- 🟢 **notifications** — newest "2026-11-29T02:25:36.396745+00:00" → "2026-11-29T02:25:47.906839+00:00"; unread 470 → 471
 - 🟢 **customer_card** — unchanged
 - 🟢 **booking_card** — billed 630000 → 0; received 630000 → 0
 - 🟢 **project_card** — unchanged
 
 ### transfer
-- 🟢 **booking_page** — flat "81e909b1-2ae5-4ece-bee7-332de141ebf7" → "309f7e15-7812-4d24-8fb1-eaac09054633"
+- 🟢 **booking_page** — flat "108dc62d-31b5-4058-bbd9-82ca68791438" → "83d76a4b-b0ff-4e96-8a23-777f82fbe3e0"
 - 🟢 **customer_360** — unchanged
 - 🟢 **ledger** — rows 5 → 6
 - 🟢 **bills_raised** — unchanged
@@ -518,7 +518,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **pdfs** — statement_rows 5 → 6
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — entries 8 → 10; last "payment.post" → "booking.transfer"
-- 🟢 **notifications** — newest "2026-11-29T00:51:31.914251+00:00" → "2026-11-29T00:51:43.456790+00:00"; unread 521 → 522
+- 🟢 **notifications** — newest "2026-11-29T02:25:52.640549+00:00" → "2026-11-29T02:26:04.356030+00:00"; unread 483 → 484
 - 🟢 **customer_card** — unchanged
 - 🟢 **booking_card** — unchanged
 - 🟢 **project_card** — unchanged
@@ -533,7 +533,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **roznamcha** — unchanged
 - 🟢 **demand_register** — unchanged
 - 🟢 **home_widgets** — unchanged
-- 🟢 **home_command** — l:next_milestone 2615066800 → 2615064300; w:next_milestone 2615066800 → 2615064300
+- 🟢 **home_command** — l:next_milestone 2530025500 → 2530023000; w:next_milestone 2530025500 → 2530023000
 - 🟢 **home_trends** — unchanged
 - 🟢 **collections** — unchanged
 - 🟢 **outstanding** — unchanged
@@ -546,7 +546,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **pdfs** — statement_rows 5 → 6
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — entries 8 → 10; last "payment.post" → "booking.agreement_revision"
-- 🟢 **notifications** — newest "2026-11-29T00:51:48.285356+00:00" → "2026-11-29T00:51:59.821068+00:00"; unread 534 → 535
+- 🟢 **notifications** — newest "2026-11-29T02:26:09.324511+00:00" → "2026-11-29T02:26:20.987164+00:00"; unread 496 → 497
 - 🟢 **customer_card** — unchanged
 - 🟢 **booking_card** — unchanged
 - 🟢 **project_card** — unchanged
@@ -559,25 +559,25 @@ Informational ("any") metrics remaining: 17
 - 🟢 **received** — unchanged
 - 🟢 **cheque_register** — unchanged
 - 🟢 **roznamcha** — unchanged
-- 🟢 **demand_register** — balance 20714854500 → 21071854500; raised_today 10341075000 → 10698075000; raised_today_n 128 → 127; rows 733 → 732; total 45815420600 → 46172420600
-- 🟢 **home_widgets** — outstanding 24763112000 → 25121897000
-- 🟢 **home_command** — l:ageing 41624253200 → 42341823200; l:inflow_30 17103781000 → 17460781000; l:next_milestone 2657274300 → 2615064300; w:ageing 41624253200 → 42341823200; w:inflow_30 17103781000 → 17460781000; w:next_milestone 2657274300 → 2615064300
-- 🟢 **home_trends** — demands 19638764600 → 19995764600
+- 🟢 **demand_register** — balance 19404604500 → 19761604500; raised_today 10333025000 → 10690025000; raised_today_n 122 → 121; rows 723 → 722; total 44505170600 → 44862170600
+- 🟢 **home_widgets** — outstanding 24736617000 → 25095402000
+- 🟢 **home_command** — l:ageing 38999898200 → 39717468200; l:inflow_30 15743281000 → 16100281000; l:next_milestone 2572233000 → 2530023000; w:ageing 38999898200 → 39717468200; w:inflow_30 15743281000 → 16100281000; w:next_milestone 2572233000 → 2530023000
+- 🟢 **home_trends** — demands 18278264600 → 18635264600
 - 🟢 **collections** — unchanged
-- 🟢 **outstanding** — bill_raised 45994854300 → 46353639300; outstanding 20812126600 → 21170911600
+- 🟢 **outstanding** — bill_raised 44682676800 → 45041461800; outstanding 19499949100 → 19858734100
 - 🟢 **project_statement** — bill 953775000 → 1312560000
 - 🟢 **cancellations** — unchanged
 - 🟢 **hold_register** — unchanged
 - 🟢 **lead_funnel** — unchanged
 - 🟢 **status_counters** — unchanged
 - 🟢 **inventory_value** — unchanged
-- 🟢 **pdfs** — last_demand_pdf "DM-2627-25925:200" → "DM-2627-25926:200"
+- 🟢 **pdfs** — last_demand_pdf "DM-2627-25917:200" → "DM-2627-25918:200"
 - 🟢 **documents** — docs 4 → 5
 - 🟢 **journey** — entries 7 → 10; last "booking.create" → "booking.plan_change"
-- 🟢 **notifications** — newest "2026-11-29T00:52:04.649455+00:00" → "2026-11-29T00:52:16.396233+00:00"; unread 547 → 551
+- 🟢 **notifications** — newest "2026-11-29T02:26:25.903639+00:00" → "2026-11-29T02:26:37.715151+00:00"; unread 509 → 513
 - 🟢 **customer_card** — billed 63315000 → 422100000; due 63315000 → 422100000
 - 🟢 **booking_card** — billed 63315000 → 422100000; due 63315000 → 422100000
-- 🟢 **project_card** — outstanding 20812126600 → 21170911600
+- 🟢 **project_card** — outstanding 19499949100 → 19858734100
 
 ### hold
 - 🟢 **booking_page** — unchanged
@@ -588,17 +588,17 @@ Informational ("any") metrics remaining: 17
 - 🟢 **cheque_register** — unchanged
 - 🟢 **roznamcha** — unchanged
 - 🟢 **demand_register** — unchanged
-- 🟢 **home_widgets** — available 686 → 685
-- 🟢 **home_command** — l:attention 15 → 16; w:attention 15 → 16
+- 🟢 **home_widgets** — available 688 → 687
+- 🟢 **home_command** — l:attention 9 → 10; w:attention 9 → 10
 - 🟢 **home_trends** — unchanged
 - 🟢 **collections** — unchanged
 - 🟢 **outstanding** — unchanged
 - 🟢 **project_statement** — unchanged
 - 🟢 **cancellations** — unchanged
-- 🟢 **hold_register** — active 10 → 11; held_total 199 → 200; on_hold 10 → 11
+- 🟢 **hold_register** — active 5 → 6; held_total 231 → 232; on_hold 5 → 6
 - 🟢 **lead_funnel** — unchanged
 - 🟢 **status_counters** — fid_status "Available" → "Hold"
-- 🟢 **inventory_value** — available 565 → 564; available_value 233406875000 → 232986875000; hold 10 → 11
+- 🟢 **inventory_value** — available 568 → 567; available_value 234606875000 → 234186875000; hold 5 → 6
 - 🟢 **pdfs** — unchanged
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — unchanged
@@ -616,17 +616,17 @@ Informational ("any") metrics remaining: 17
 - 🟢 **cheque_register** — unchanged
 - 🟢 **roznamcha** — unchanged
 - 🟢 **demand_register** — unchanged
-- 🟢 **home_widgets** — available 684 → 685
-- 🟢 **home_command** — l:attention 17 → 16; w:attention 17 → 16
+- 🟢 **home_widgets** — available 686 → 687
+- 🟢 **home_command** — l:attention 11 → 10; w:attention 11 → 10
 - 🟢 **home_trends** — unchanged
 - 🟢 **collections** — unchanged
 - 🟢 **outstanding** — unchanged
 - 🟢 **project_statement** — unchanged
 - 🟢 **cancellations** — unchanged
-- 🟢 **hold_register** — active 12 → 11; on_hold 12 → 11; released 47 → 48
+- 🟢 **hold_register** — active 7 → 6; on_hold 7 → 6; released 55 → 56
 - 🟢 **lead_funnel** — unchanged
 - 🟢 **status_counters** — fid_status "Hold" → "Available"
-- 🟢 **inventory_value** — available 563 → 564; available_value 232566875000 → 232986875000; hold 12 → 11
+- 🟢 **inventory_value** — available 566 → 567; available_value 233766875000 → 234186875000; hold 7 → 6
 - 🟢 **pdfs** — unchanged
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — unchanged
@@ -644,21 +644,21 @@ Informational ("any") metrics remaining: 17
 - 🟢 **cheque_register** — unchanged
 - 🟢 **roznamcha** — unchanged
 - 🟢 **demand_register** — unchanged
-- 🟢 **home_widgets** — available 684 → 685
-- 🟢 **home_command** — l:attention 17 → 16; w:attention 17 → 16
+- 🟢 **home_widgets** — available 686 → 687
+- 🟢 **home_command** — l:attention 11 → 10; w:attention 11 → 10
 - 🟢 **home_trends** — unchanged
 - 🟢 **collections** — unchanged
 - 🟢 **outstanding** — unchanged
 - 🟢 **project_statement** — unchanged
 - 🟢 **cancellations** — unchanged
-- 🟢 **hold_register** — active 12 → 11; expired 7 → 8; on_hold 12 → 11
+- 🟢 **hold_register** — active 7 → 6; expired 7 → 8; on_hold 7 → 6
 - 🟢 **lead_funnel** — unchanged
 - 🟢 **status_counters** — fid_status "Hold" → "Available"
-- 🟢 **inventory_value** — available 563 → 564; available_value 232566875000 → 232986875000; hold 12 → 11
+- 🟢 **inventory_value** — available 566 → 567; available_value 233766875000 → 234186875000; hold 7 → 6
 - 🟢 **pdfs** — unchanged
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — unchanged
-- 🟢 **notifications** — newest "2026-11-29T00:52:16.396233+00:00" → "2026-11-29T00:53:10.927976+00:00"; unread 551 → 553
+- 🟢 **notifications** — newest "2026-11-29T02:26:37.715151+00:00" → "2026-11-29T02:27:32.428470+00:00"; unread 513 → 515
 - 🟢 **customer_card** — unchanged
 - 🟢 **booking_card** — unchanged
 - 🟢 **project_card** — unchanged
@@ -682,7 +682,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **hold_register** — unchanged
 - 🟢 **lead_funnel** — unchanged
 - 🟢 **status_counters** — fid_price 4200000.0 → 4300000.0
-- 🟢 **inventory_value** — available_value 232986875000 → 232996875000
+- 🟢 **inventory_value** — available_value 234186875000 → 234196875000
 - 🟢 **pdfs** — unchanged
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — unchanged
@@ -692,32 +692,32 @@ Informational ("any") metrics remaining: 17
 - 🟢 **project_card** — unchanged
 
 ### lead → visit → booking
-- 🟢 **booking_page** — advance null → 0; agreement null → 420000000; bill null → 63315000; flat null → "0c200cc8-8b95-4bf2-a442-87b3ab9d2b66"; outstanding null → 63315000; pending_cheques null → 0; plan null → "b00e6509-91aa-424f-b4f3-122560648d61"; received null → 0; status null → "Active"
+- 🟢 **booking_page** — advance null → 0; agreement null → 420000000; bill null → 63315000; flat null → "c9be5e65-43e8-4e42-a4a2-9c0a94c4eb6c"; outstanding null → 63315000; pending_cheques null → 0; plan null → "b00e6509-91aa-424f-b4f3-122560648d61"; received null → 0; status null → "Active"
 - 🟢 **customer_360** — bill null → 63315000; bookings null → 1; received null → 0; status null → "Active"
 - 🟢 **ledger** — jama null → 0; rows null → 4; udhar null → 63315000
 - 🟢 **bills_raised** — count null → 2; raised null → 63000000
 - 🟢 **received** — bounced null → 0; cleared null → 0; count null → 0; pending null → 0; reversed null → 0
 - 🟢 **cheque_register** — unchanged
 - 🟢 **roznamcha** — unchanged
-- 🟢 **demand_register** — balance 21071854500 → 21134854500; raised_today 10698075000 → 10761075000; raised_today_n 127 → 129; rows 732 → 734; total 46172420600 → 46235420600
-- 🟢 **home_widgets** — agreement 89614900000 → 90034900000; available 685 → 684; bookings 152 → 153; leads_open 67 → 66; outstanding 25121897000 → 25185212000
-- 🟢 **home_command** — l:ageing 42341823200 → 42468453200; l:inflow_30 17460781000 → 17523781000; l:next_milestone 2615064300 → 2657274300; l:pipeline 178 → 179; w:ageing 42341823200 → 42468453200; w:inflow_30 17460781000 → 17523781000; w:next_milestone 2615064300 → 2657274300; w:pipeline 178 → 179
-- 🟢 **home_trends** — bookings 79 → 80; demands 19995764600 → 20058764600
+- 🟢 **demand_register** — balance 19761604500 → 19824604500; raised_today 10690025000 → 10753025000; raised_today_n 121 → 123; rows 722 → 724; total 44862170600 → 44925170600
+- 🟢 **home_widgets** — agreement 88942900000 → 89362900000; available 687 → 686; bookings 149 → 150; leads_open 63 → 62; outstanding 25095402000 → 25158717000
+- 🟢 **home_command** — l:ageing 39717468200 → 39844098200; l:inflow_30 16100281000 → 16163281000; l:next_milestone 2530023000 → 2572233000; l:pipeline 169 → 170; w:ageing 39717468200 → 39844098200; w:inflow_30 16100281000 → 16163281000; w:next_milestone 2530023000 → 2572233000; w:pipeline 169 → 170
+- 🟢 **home_trends** — bookings 74 → 75; demands 18635264600 → 18698264600
 - 🟢 **collections** — unchanged
-- 🟢 **outstanding** — bill_raised 46353639300 → 46416954300; bookings 126 → 127; outstanding 21170911600 → 21234226600
+- 🟢 **outstanding** — bill_raised 45041461800 → 45104776800; bookings 122 → 123; outstanding 19858734100 → 19922049100
 - 🟢 **project_statement** — bill 1312560000 → 1375875000; count 15 → 16
 - 🟢 **cancellations** — unchanged
 - 🟢 **hold_register** — unchanged
-- 🟢 **lead_funnel** — Converted 117 → 118; New 37 → 36
-- 🟢 **status_counters** — fid_status "Available" → "Booked"; project_bookings 126 → 127; tower_bookings 15 → 16
-- 🟢 **inventory_value** — available 564 → 563; available_value 232996875000 → 232576875000; booked 126 → 127; sold_value 65748000000 → 66168000000
-- 🟢 **pdfs** — last_demand_pdf null → "DM-2627-25928:200"; statement_pdf null → true; statement_rows null → 4
-- 🟢 **documents** — docs null → 2
-- 🟢 **journey** — entries null → 5; last null → "booking.create"; last_has_values null → true
-- 🟢 **notifications** — newest "2026-11-29T00:53:29.469592+00:00" → "2026-11-29T00:53:41.597187+00:00"; unread 554 → 563
+- 🟢 **lead_funnel** — Converted 114 → 115; New 34 → 33
+- 🟢 **status_counters** — fid_status "Available" → "Booked"; project_bookings 122 → 123; tower_bookings 15 → 16
+- 🟢 **inventory_value** — available 567 → 566; available_value 234196875000 → 233776875000; booked 122 → 123; sold_value 64048000000 → 64468000000
+- 🟢 **pdfs** — last_demand_pdf null → "DM-2627-25920:200"; statement_pdf null → true; statement_rows null → 4
+- 🟢 **documents** — docs null → 3
+- 🟢 **journey** — entries null → 6; last null → "booking.create"; last_has_values null → true
+- 🟢 **notifications** — newest "2026-11-29T02:27:50.930106+00:00" → "2026-11-29T02:28:02.834087+00:00"; unread 516 → 525
 - 🟢 **customer_card** — advance null → 0; billed null → 63315000; due null → 63315000; received null → 0
 - 🟢 **booking_card** — advance null → 0; billed null → 63315000; due null → 63315000; received null → 0
-- 🟢 **project_card** — outstanding 21170911600 → 21234226600
+- 🟢 **project_card** — outstanding 19858734100 → 19922049100
 
 ### master change (charge head GST %)
 - 🟢 **booking_page** — unchanged
@@ -748,32 +748,32 @@ Informational ("any") metrics remaining: 17
 - 🟢 **project_card** — unchanged
 
 ### booking with discount
-- 🟢 **booking_page** — advance null → 0; agreement null → 415000000; bill null → 62561300; flat null → "c423b703-d490-4234-bae2-69374914abd7"; outstanding null → 62561300; pending_cheques null → 0; plan null → "b00e6509-91aa-424f-b4f3-122560648d61"; received null → 0; status null → "Active"
+- 🟢 **booking_page** — advance null → 0; agreement null → 415000000; bill null → 62561300; flat null → "06cc98c2-1101-49e2-ae39-3637a2891bad"; outstanding null → 62561300; pending_cheques null → 0; plan null → "b00e6509-91aa-424f-b4f3-122560648d61"; received null → 0; status null → "Active"
 - 🟢 **customer_360** — bill null → 62561300; bookings 0 → 1; received null → 0; status null → "Active"
 - 🟢 **ledger** — jama null → 0; rows null → 4; udhar null → 62561300
 - 🟢 **bills_raised** — count null → 2; raised null → 62250000
 - 🟢 **received** — bounced null → 0; cleared null → 0; count null → 0; pending null → 0; reversed null → 0
 - 🟢 **cheque_register** — unchanged
 - 🟢 **roznamcha** — unchanged
-- 🟢 **demand_register** — balance 21197604500 → 21259854500; raised_today 10824075000 → 10886325000; raised_today_n 131 → 133; rows 736 → 738; total 46298420600 → 46360670600
-- 🟢 **home_widgets** — agreement 90454900000 → 90869900000; available 683 → 682; bookings 154 → 155; outstanding 25248277000 → 25310838300
-- 🟢 **home_command** — l:ageing 42594583200 → 42719705800; l:inflow_30 17586531000 → 17648781000; l:next_milestone 2699484300 → 2741191800; l:pipeline 181 → 183; w:ageing 42594583200 → 42719705800; w:inflow_30 17586531000 → 17648781000; w:next_milestone 2699484300 → 2741191800; w:pipeline 181 → 183
-- 🟢 **home_trends** — bookings 81 → 82; demands 20121764600 → 20184014600
+- 🟢 **demand_register** — balance 19887354500 → 19949604500; raised_today 10816025000 → 10878275000; raised_today_n 125 → 127; rows 726 → 728; total 44988170600 → 45050420600
+- 🟢 **home_widgets** — agreement 89782900000 → 90197900000; available 685 → 684; bookings 151 → 152; outstanding 25221782000 → 25284343300
+- 🟢 **home_command** — l:ageing 39970228200 → 40095350800; l:inflow_30 16226031000 → 16288281000; l:next_milestone 2614443000 → 2656150500; l:pipeline 172 → 174; w:ageing 39970228200 → 40095350800; w:inflow_30 16226031000 → 16288281000; w:next_milestone 2614443000 → 2656150500; w:pipeline 172 → 174
+- 🟢 **home_trends** — bookings 76 → 77; demands 18761264600 → 18823514600
 - 🟢 **collections** — unchanged
-- 🟢 **outstanding** — bill_raised 46480269300 → 46542830600; bookings 128 → 129; outstanding 21297291600 → 21359852900
+- 🟢 **outstanding** — bill_raised 45168091800 → 45230653100; bookings 124 → 125; outstanding 19985114100 → 20047675400
 - 🟢 **project_statement** — bill 1439190000 → 1501751300; count 17 → 18
 - 🟢 **cancellations** — unchanged
 - 🟢 **hold_register** — unchanged
-- 🟢 **lead_funnel** — Converted 119 → 120
-- 🟢 **status_counters** — fid_status "Available" → "Booked"; project_bookings 128 → 129; tower_bookings 17 → 18
-- 🟢 **inventory_value** — available 562 → 561; available_value 232156875000 → 231736875000; booked 128 → 129; sold_value 66588000000 → 67008000000
-- 🟢 **pdfs** — last_demand_pdf null → "DM-2627-25932:200"; statement_pdf null → true; statement_rows null → 4
-- 🟢 **documents** — docs null → 3
-- 🟢 **journey** — entries null → 6; last null → "booking.create"; last_has_values null → true
-- 🟢 **notifications** — newest "2026-11-29T00:53:45.767847+00:00" → "2026-11-29T00:54:13.327468+00:00"; unread 578 → 587
+- 🟢 **lead_funnel** — Converted 116 → 117
+- 🟢 **status_counters** — fid_status "Available" → "Booked"; project_bookings 124 → 125; tower_bookings 17 → 18
+- 🟢 **inventory_value** — available 565 → 564; available_value 233356875000 → 232936875000; booked 124 → 125; sold_value 64888000000 → 65308000000
+- 🟢 **pdfs** — last_demand_pdf null → "DM-2627-25924:200"; statement_pdf null → true; statement_rows null → 4
+- 🟢 **documents** — docs null → 2
+- 🟢 **journey** — entries null → 5; last null → "booking.create"; last_has_values null → true
+- 🟢 **notifications** — newest "2026-11-29T02:28:07.380564+00:00" → "2026-11-29T02:28:35.313372+00:00"; unread 540 → 548
 - 🟢 **customer_card** — advance null → 0; billed null → 62561300; due null → 62561300; received null → 0
 - 🟢 **booking_card** — advance null → 0; billed null → 62561300; due null → 62561300; received null → 0
-- 🟢 **project_card** — outstanding 21297291600 → 21359852900
+- 🟢 **project_card** — outstanding 19985114100 → 20047675400
 
 ### waiver approved (Account share)
 - 🟢 **booking_page** — outstanding 65315000 → 64310000
@@ -783,12 +783,12 @@ Informational ("any") metrics remaining: 17
 - 🟢 **received** — unchanged
 - 🟢 **cheque_register** — unchanged
 - 🟢 **roznamcha** — unchanged
-- 🟢 **demand_register** — balance 21324854500 → 21323854500
-- 🟢 **home_widgets** — outstanding 25376153300 → 25375148300
-- 🟢 **home_command** — l:ageing 42850335800 → 42848325800; l:attention 16 → 17; l:inflow_30 17711781000 → 17710781000; w:ageing 42850335800 → 42848325800; w:attention 16 → 17; w:inflow_30 17711781000 → 17710781000
+- 🟢 **demand_register** — balance 20014604500 → 20013604500
+- 🟢 **home_widgets** — outstanding 25349658300 → 25348653300
+- 🟢 **home_command** — l:ageing 40225980800 → 40223970800; l:attention 10 → 11; l:inflow_30 16351281000 → 16350281000; w:ageing 40225980800 → 40223970800; w:attention 10 → 11; w:inflow_30 16351281000 → 16350281000
 - 🟢 **home_trends** — unchanged
 - 🟢 **collections** — unchanged
-- 🟢 **outstanding** — outstanding 21425167900 → 21424162900
+- 🟢 **outstanding** — outstanding 20112990400 → 20111985400
 - 🟢 **project_statement** — unchanged
 - 🟢 **cancellations** — unchanged
 - 🟢 **hold_register** — unchanged
@@ -801,7 +801,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **notifications** — unchanged
 - 🟢 **customer_card** — due 65315000 → 64310000
 - 🟢 **booking_card** — due 65315000 → 64310000
-- 🟢 **project_card** — outstanding 21425167900 → 21424162900
+- 🟢 **project_card** — outstanding 20112990400 → 20111985400
 
 ### waiver requested (pending)
 - 🟢 **booking_page** — unchanged
@@ -826,7 +826,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **pdfs** — unchanged
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — entries 9 → 10; last "demand.create" → "waiver.request"
-- 🟢 **notifications** — newest "2026-11-29T00:54:33.794977+00:00" → "2026-11-29T00:54:45.272085+00:00"; unread 618 → 619
+- 🟢 **notifications** — newest "2026-11-29T02:28:56.541813+00:00" → "2026-11-29T02:29:08.204984+00:00"; unread 580 → 581
 - 🟢 **customer_card** — unchanged
 - 🟢 **booking_card** — unchanged
 - 🟢 **project_card** — unchanged
@@ -854,7 +854,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **pdfs** — unchanged
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — entries 9 → 11; last "demand.create" → "waiver.reject"
-- 🟢 **notifications** — newest "2026-11-29T00:54:49.896795+00:00" → "2026-11-29T00:55:01.363329+00:00"; unread 633 → 634
+- 🟢 **notifications** — newest "2026-11-29T02:29:13.020367+00:00" → "2026-11-29T02:29:24.719884+00:00"; unread 595 → 596
 - 🟢 **customer_card** — unchanged
 - 🟢 **booking_card** — unchanged
 - 🟢 **project_card** — unchanged

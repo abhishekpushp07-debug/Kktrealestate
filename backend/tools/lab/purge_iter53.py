@@ -64,8 +64,14 @@ async def main():
                               "audit_rows_kept": [a.get("id") for a in export["audit_logs_kept"]]},
                       after={"reason": "iteration-53 independent tester residue on preview; approved purge",
                              "purge": res["counts"]}, company_id=admin["company_id"])  # fmt: skip
-    flats = await db.flats.find({"id": {"$in": fids}}, {"_id": 0, "flat_number": 1, "status": 1, "booking_id": 1}).to_list(None)
-    print(json.dumps({"counts": res["counts"], "flats_available": res.get("flats_available"), "flats": flats}, default=str))
+    flats = await db.flats.find(
+        {"id": {"$in": fids}}, {"_id": 0, "flat_number": 1, "status": 1, "booking_id": 1}
+    ).to_list(None)
+    print(
+        json.dumps(
+            {"counts": res["counts"], "flats_available": res.get("flats_available"), "flats": flats}, default=str
+        )
+    )
 
 
 asyncio.run(main())

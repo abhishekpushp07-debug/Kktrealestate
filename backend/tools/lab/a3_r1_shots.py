@@ -80,7 +80,11 @@ async def swipe(br):
     await cdp.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
     await pg.wait_for_timeout(800)
     after = await pg.inner_text("[data-testid=bv-active-tower]")
-    check("touch swipe left → next tower", before != after and "2 of" in after, f"{before!r} → {after!r} (scrollLeft {sl})")
+    check(
+        "touch swipe left → next tower",
+        before != after and "2 of" in after,
+        f"{before!r} → {after!r} (scrollLeft {sl})",
+    )
     await pg.screenshot(path=os.path.join(OUT, "swipe-390.png"))
     await ctx.close()
 

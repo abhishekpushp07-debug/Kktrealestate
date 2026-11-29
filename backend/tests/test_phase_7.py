@@ -181,13 +181,14 @@ class TestPaymentPlanAssignments:
             None,
         )
         assert proj, f"project {project_code} not found"
-        rb = requests.get(f"{API}/blocks?project_id={proj['id']}&limit=50", headers=H, timeout=10)
+        rb = requests.get(f"{API}/blocks?project_id={proj['id']}&page_size=200", headers=H, timeout=10)
         blocks = rb.json().get("items") or rb.json()
         # other tests' throwaway Own-T towers can fill the first page: read every page before giving up
+        # (page paging, not `limit`: limit is cursor mode and ignores `page`)
         page = 2
         while not any(block_name_fragment.lower() in (b.get("name") or "").lower() for b in blocks) and page < 20:
             more = requests.get(
-                f"{API}/blocks?project_id={proj['id']}&limit=50&page={page}", headers=H, timeout=10
+                f"{API}/blocks?project_id={proj['id']}&page_size=200&page={page}", headers=H, timeout=10
             ).json()
             more = more.get("items") if isinstance(more, dict) else more
             if not more:

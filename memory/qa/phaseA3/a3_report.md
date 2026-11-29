@@ -149,3 +149,33 @@ All ties true.
 **Not met / notes**
 - Q-146 skyline Plan, 900 ms: measured 1480 ms (Must met).
 - The INV PDF/Excel use the shared shell's "Ties to ledger" seal wording.
+
+## A3-r1 fix pocket (iteration 53: 11 passed, 1 failed). Archive: /root/kkt_qa_archive/phase-a3/a3-r1
+1. **Flat card (REQ-834 / JRN-449).**
+   - A tap now opens the card: a popover on desktop, a bottom sheet under 640 px.
+   - New `GET /api/inventory/flat-card/{id}` (masters.project.view). The display layer comes first. List price and hold/block/booking detail appear only for viewers who see the real status, so a masked flat never says why it is masked.
+   - The card shows: number, tower, floor, type, saleable area, facing, corner, list price, status; for holds and blocks: by, for, since, expires, reason. Booked/Sold cards say "Booked under BK-… — open the booking to cancel or transfer", with a link to /bookings/{id}.
+   - Actions: Select/Unselect, plus Change status (single flat) for permitted users.
+   - Multi-select still works by long-press (450 ms), drag across tiles, floor label, stack header, tower, and the floor rail.
+2. **Skyline counts (REQ-832).** Each skyline tower shows its available / hold / booked / sold counts (`bv-skyline-counts-{block}`).
+3. **Hub contrast.** Re-measured with `tools/lab/hub_contrast.py`, the worst case against the lightest 10 % of background pixels behind each text box, day and night:
+   - INV fig 8.94:1, caption 9.21:1, sub 8.32:1;
+   - FIN ≥ 8.62:1;
+   - CUS ≥ 9.78:1.
+   - The dark figure the tester saw is the 0.6 s fade-in (opacity animation). A text shadow now keeps the figure, caption and sub readable during it.
+   - Tone sets, #fffaf0 on --g2: fin 8.87, cus 10.06, inv 8.56, book 10.01, lead 8.13, ctrl 10.13, uni 12.48, royal 12.04. Accent on --g2 is ≥ 4.67 for all. PRJ/ENQ/SAL tones must be measured the same way when they are added.
+4. **Wizard Hold for this customer.** The panel prefills the wizard's selected customer by id and name even when the customer is outside the first page of 50.
+   - Proven in the UI: with Manoj Malhotra (page 2), the POST was intercepted and aborted, so nothing was written, and it carried that `for_customer_id`.
+   - Proven in the API: `test_a3_r1` stores and reads back a page-2 customer.
+5. **Touch swipe.** Touch events now flip towers once the elevation is panned to that edge, so it also works when the tower is wider than the screen; horizontal dominance is 1.5×. Proven with CDP touch emulation at 390 px: "Tower A · 1 of 3" → "Tower B · 2 of 3".
+6. **INV seal.** It now reads "Ties to inventory ✓" (or "Does not tie to inventory ✗") on screen, PDF and Excel. FIN/CUS still read "Ties to ledger".
+7. **INV-4 definitions.** "Expiring within 7 days (INV-4 window; the classic Hold register uses its own)."
+
+**Proof**
+- `tools/lab/a3_r1_shots.py`: 19/19. Cards Available/Held/Booked × day/night × 1440/390, Select adds to the selection, swipe, wizard prefill and id.
+- Tests: `test_a3_r1` (card Available/Held with a far customer/Booked with BK link; 404) plus A3 status, A3 inv, RC, permission matrix: 28 passed. OpenAPI and permission matrix regenerated.
+- **Approved purge of the iteration-53 tester residue** (`tools/lab/purge_iter53.py`).
+  - The exact approved ids were asserted before any write, and every row was exported to /root/kkt_qa_archive/phase-a3/purge_iteration53.json.
+  - Removed through `purge_tester`: 4 customers, 2 bookings, 4 payments, 6 ledger entries, 4 generated documents, 4 customer summaries, 2 tester leads, 2 notifications. OR-902/OR-904 are back to Available.
+  - The 24 audit rows were kept, and a `preview.purge_tester_residue` audit was written.
+  - Afterwards: story 0 problems, preview tie-out 0 failed. db_audit has the same findings as before the purge (96 duplicate generated-document numbers, broken monthly_buckets references); read-only verified.
