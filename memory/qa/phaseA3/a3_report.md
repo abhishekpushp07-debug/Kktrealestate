@@ -192,3 +192,8 @@ All ties true.
 The full replica-set run (`run_gates_3v_rs.sh`) was cut off at 96 % because the background shell was stopped; that was not a test failure. The replica proof is therefore the subset run in the foreground, as in A3-5g. Two test-only fixes came out of it:
 - **`test_phase_rc` headline = report.** The lab trace showed the real INV-2 value moving for about 3 s after earlier modules' teardown writes (112.2 → 102.6 → 101.0 → 101.8 Cr). The headline and the report agree on every read once those writes stop, and the cache is correct. The test now polls for up to 10 s instead of retrying once.
 - **`test_phase_n_inventory` masked = sold.** Its `_all` helper stopped at the first short page. The display layer drops hidden flats from a page, so Sales saw 198 of 234 rows. It now pages by `total`, and the masked flat is picked from those Sales can see.
+
+## A3-r2 (iteration 54: the one real defect, on the desktop flat card). Archive: a3-r2/shots
+- The card is portalled to `<body>`, so no transformed ancestor can shift a `position: fixed` box. After render it is measured, flipped to the left of the pointer when it would overflow on the right, and clamped inside the viewport with 8 px margins. Its max height is the viewport, with its own scroll.
+- Escape closes the card. The card is never in history: it closes when the booking link is clicked and on every route change (`location.key`), so browser Back never reopens it.
+- `tools/lab/a3_r2_shots.py`: 22/22. Edge tiles B-801/B-804/B-101/B-104/B-202 were clicked at the tile's far corner at 1280×800 and 1440×900. In every case the card, its Close and its action button lie inside the viewport, Escape closes it, and Back from the booking leaves it closed.

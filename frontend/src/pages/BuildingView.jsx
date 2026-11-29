@@ -1,6 +1,6 @@
 import "@/components/building/building.css";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "react-router-dom";
+import { useLocation, useSearchParams } from "react-router-dom";
 import api from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { NativeSelect } from "@/components/common/EliteInputs";
@@ -155,6 +155,9 @@ export default function BuildingView({ projectId: fixed }) {
   const [selected, setSelected] = useState(() => new Set());
   const [panel, setPanel] = useState(false);
   const [card, setCard] = useState(null);
+  const loc = useLocation();
+  useEffect(() => setCard(null), [loc.key]); // A3-r2: the card is never part of history (Back never reopens it)
+  const closeCard = useCallback(() => setCard(null), []);
   const touch = useRef(null);
   const g = grids[Math.min(active, grids.length - 1)];
   const flats = useMemo(() => grids.flatMap((x) => x.floors.flatMap((fl) => fl.flats)), [grids]);
@@ -354,7 +357,7 @@ export default function BuildingView({ projectId: fixed }) {
       )}
       <FlatCard
         at={card}
-        onClose={() => setCard(null)}
+        onClose={closeCard}
         selected={card ? selected.has(card.id) : false}
         canChange={canChange}
         onSelect={() => {

@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import api, { errMsg } from "@/lib/api";
 import { inr } from "@/lib/format";
@@ -30,7 +31,7 @@ function Row({ k, v, id }) {
   );
 }
 
-function Body({ c, selected, canChange, onSelect, onChange }) {
+function Body({ c, selected, canChange, onSelect, onChange, onClose }) {
   const d = c.detail;
   const done = c.status === "Booked" || c.status === "Sold";
   const meta = { fill: (STATUS_META[c.status] || [])[0] };
@@ -75,6 +76,7 @@ function Body({ c, selected, canChange, onSelect, onChange }) {
           <Link
             className="font-semibold underline"
             to={`/bookings/${c.booking.id}`}
+            onClick={onClose}
             data-testid="flat-card-booking-link"
           >
             {c.booking.booking_number}
@@ -103,6 +105,25 @@ export function FlatCard({ at, onClose, ...rest }) {
   const [c, setC] = useState(null);
   const [err, setErr] = useState(null);
   const mobile = window.innerWidth < 640;
+  const box = useRef(null);
+  const [pos, setPos] = useState(null);
+  useEffect(() => {
+    if (!at) return undefined;
+    const esc = (e) => e.key === "Escape" && onClose();
+    window.addEventListener("keydown", esc);
+    return () => window.removeEventListener("keydown", esc);
+  }, [at, onClose]);
+  // A3-r2: measured, flipped and clamped so the whole card (Close, Change status) stays inside the viewport
+  useLayoutEffect(() => {
+    if (!at || mobile || !box.current) return;
+    const { width: w, height: h } = box.current.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth;
+    const vh = window.innerHeight;
+    const clamp = (v, max) => Math.max(8, Math.min(v, max - 8));
+    const left = at.x + 12 + w > vw - 8 ? at.x - 12 - w : at.x + 12;
+    const top = at.y - 40 + h > vh - 8 ? vh - 8 - h : at.y - 40;
+    setPos({ left: clamp(left, vw - w), top: clamp(top, vh - h) });
+  }, [at, c, err, mobile]);
   useEffect(() => {
     setC(null);
     setErr(null);
@@ -120,7 +141,7 @@ export function FlatCard({ at, onClose, ...rest }) {
   ) : !c ? (
     <div className="h-40 animate-pulse rounded-xl bg-warm-100" data-testid="flat-card-loading" />
   ) : (
-    <Body c={c} {...rest} />
+    <Body c={c} onClose={onClose} {...rest} />
   );
   if (mobile)
     return (
@@ -133,16 +154,15 @@ export function FlatCard({ at, onClose, ...rest }) {
         </SheetContent>
       </Sheet>
     );
-  const left = Math.min(Math.max(8, at.x + 12), window.innerWidth - 320);
-  const top = Math.min(Math.max(8, at.y - 40), window.innerHeight - 480);
-  return (
+  return createPortal(
     <>
       <div className="fixed inset-0 z-40" onClick={onClose} data-testid="flat-card-backdrop" />
       <div
         role="dialog"
         aria-label="Flat card"
         className="bv-card fixed z-50 max-h-[calc(100vh-16px)] w-[300px] overflow-y-auto rounded-2xl p-4 shadow-xl"
-        style={{ left, top: Math.max(8, top) }}
+        ref={box}
+        style={pos || { left: -9999, top: 0 }}
         data-testid="flat-card"
       >
         <button
@@ -156,6 +176,7 @@ export function FlatCard({ at, onClose, ...rest }) {
         </button>
         <div className="pt-3">{inner}</div>
       </div>
-    </>
+    </>,
+    document.body,
   );
 }
