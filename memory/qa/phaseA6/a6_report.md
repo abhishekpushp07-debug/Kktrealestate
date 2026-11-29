@@ -63,3 +63,17 @@ No money moved on preview in A5 or A6. Purge: `tools/seed_a5.py --purge`, `tools
 - SAL-4 leads → booked uses the ENQ-5 team pipeline (all leads, not period-bound), so it equals ENQ-5 for the same person (tested in Q-160).
 - Freshness (REQ-895) uses the same data-stamp cache key as every Powerful report; the A5 test proves a write shows at once. The JRN-487 ₹1,000 tscheck receipt was not recorded on preview (it would move money); it is left for the tester.
 - Rate cards whose rates are not per sq ft (villa card) show "—" for the rate.
+
+## Gate (standalone full suite at the end of A6, `phase-a6/gate2`)
+- Full suite on a replica-set copy: **1434 passed, 2 failed, 13 skipped** (25 min).
+  1. `test_phase3f_engine::test_f5_project_statement_needs_project`: the historic known failure, unchanged.
+  2. `test_a6_sal::test_no_p5_req_891`: a false positive. A customer *named* with "P5" in the suite's data sat in the Excel Data sheet. The test now ignores user-entered names (b1b5684) and passes (20/20 with the gate tests).
+- First gate run (`phase-a6/gate`) also found 7 static-gate misses in the new code, all fixed in 36d5426:
+  - a ruff format miss;
+  - a demo password literal in 4 lab tools (they now read DEMO_PASSWORD);
+  - a date slice and a `now().strftime` in the ENQ minute bucket;
+  - `toISOString` and native `type="date"` in the ENQ period bar (now `@/lib/businessDay` + DateInput);
+  - a bare "Agreement value" label (now "Agreement value (Account share)");
+  - the section list in test_phase_a2_cus1.
+- Gate tie-out on kkt_volume restored from the archive (the A4-r1 fix): all PASS. Old-model check EXIT 0. Harness golden 384 responses, 0 differences.
+- Served build: SERVED == FRESH at b1b5684 (re-checked after the last frontend commit).
