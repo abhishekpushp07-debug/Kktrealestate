@@ -10,6 +10,7 @@ SAMPLER=$!
 python tools/checksum_3p.py --stable > $O/q96_before.json 2>&1
 bash tools/golden.sh record $REV > $O/golden_record.log 2>&1
 bash tools/golden.sh compare > $O/golden.log 2>&1
+mongorestore --uri "$MONGO_URL" --gzip --archive=/root/kkt_db_backups/kkt_volume.archive.gz --drop --quiet  # A4-r1: the gate drops kkt_volume after the suite; tie out on the real volume
 bash tools/run_tieout_copy.sh kkt_volume 8071 $O/tieout.log > /dev/null 2>&1
 python tools/oldmodel_copy_check.py > $O/oldmodel.log 2>&1; echo "EXIT $?" >> $O/oldmodel.log
 bash tools/ci_build_check.sh > $O/ci_build.log 2>&1

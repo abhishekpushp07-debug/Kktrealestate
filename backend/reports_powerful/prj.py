@@ -59,29 +59,45 @@ async def _chunk(chunk):
 
 
 async def instalments(
-    user: dict, f: dict, towers: dict, agr: list | None = None, acc: dict | None = None
+    user: dict,
+    f: dict,
+    towers: dict,
+    agr: list | None = None,
+    acc: dict | None = None,
+    only_unbilled: bool = False,
+    ids: list | None = None,
 ) -> list[dict]:
     """Every stage-triggered instalment of every live booking in the filters, in the engine's own state:
     billed (raised, absorbed or reached-and-billed-with-next) · unbilled (stage Completed, not raised) · pending."""
     p5 = B.sees_p5(user)
-    ids = [r["id"] for r in await B.bookings(user, f) if r["block_id"] in towers]
+    ids = ids if ids is not None else [r["id"] for r in await B.bookings(user, f) if r["block_id"] in towers]
     out = []
     for bks, dem in await asyncio.gather(*(_chunk(ids[i : i + 250]) for i in range(0, len(ids), 250))):
         for bk in bks:
             t = towers[bk["block_id"]]
             stages = {s["stage_id"]: s for s in t["stages"]}
-            rows = {r["seq"]: r for r in DE.schedule(bk, {"construction_stages": t["stages"]}, dem[bk["id"]])}
             raised, _, _ = await DE._raised_state(bk, [d for d in dem[bk["id"]] if not d.get("voided")])
+            plan = [ins for ins in (bk.get("payment_plan_snapshot") or {}).get("installments") or []
+                    if ins.get("trigger_type") in STAGE_TRIGGERS and ins.get("trigger_stage_id") in stages]  # fmt: skip
+            if only_unbilled:  # PRJ-1: the engine preview is only needed where a Completed stage is not billed
+                plan = [
+                    i
+                    for i in plan
+                    if i["seq"] not in raised and stages[i["trigger_stage_id"]].get("status") == "Completed"
+                ]
+            rows = (
+                {r["seq"]: r for r in DE.schedule(bk, {"construction_stages": t["stages"]}, dem[bk["id"]])}
+                if plan
+                else {}
+            )
             agreed = BR.is_agreed(bk)
             if acc is not None:
                 _bills(acc, bk, t, [d for d in dem[bk["id"]] if not d.get("voided")], p5)
             if agr is not None and not agreed and (bk.get("raised_percent") or 0) > 10:
                 agr.append({"booking_id": bk["id"], "booking": bk["booking_number"], "raised_percent": bk.get("raised_percent"),
                             "tower_id": bk["block_id"], "project_id": bk["project_id"]})  # fmt: skip
-            for ins in (bk.get("payment_plan_snapshot") or {}).get("installments") or []:
-                sid = ins.get("trigger_stage_id")
-                if ins.get("trigger_type") not in STAGE_TRIGGERS or sid not in stages:
-                    continue
+            for ins in plan:
+                sid = ins["trigger_stage_id"]
                 r, s = rows[ins["seq"]], stages[sid]
                 state = (
                     "billed" if ins["seq"] in raised else "unbilled" if s.get("status") == "Completed" else "pending"
@@ -102,7 +118,9 @@ async def _fin1(user: dict, f: dict) -> dict:
     from routers.powerful import CACHE_S, _key
 
     return await ttlcache.cached(
-        _key("FIN-1", user, f, clock.today().isoformat()), CACHE_S, lambda: fin1.build(user, f)
+        _key("FIN-1", user, f, clock.today().isoformat()),
+        CACHE_S,
+        lambda: fin1.build(user, f),
     )
 
 
@@ -208,8 +226,8 @@ async def prj1(user: dict, f: dict) -> dict:
     towers = await _towers(user, f)
     pend_agr: list = []
     acc: dict = {}
-    fin, flats, ins, i4 = await asyncio.gather(_fin1(user, f), INV._flats(user, f),
-                                               instalments(user, f, towers, pend_agr, acc), INV.inv4(user, f))  # fmt: skip
+    fin, flats, ins, holds = await asyncio.gather(_fin1(user, f), INV._flats(user, f),
+                                                  instalments(user, f, towers, pend_agr, acc, True), INV.holds_7d(user, f))  # fmt: skip
     rows90 = acc.get("over90", [])
     over90 = {"rows": rows90, "total": sum(r["amount"] for r in rows90)}
     rows, money = _measures(user, towers, fin, flats)
@@ -221,11 +239,6 @@ async def prj1(user: dict, f: dict) -> dict:
     unb = [i for i in ins if i["state"] == "unbilled"]
     late = [(t, s) for t in towers.values() for s in t["stages"]
             if s.get("status") != "Completed" and s.get("planned_date") and s["planned_date"] < today.isoformat()]  # fmt: skip
-    holds = [h for h in i4["holds"] if h.get("in_7d")]
-    bk_raised = {}
-    for i in ins:
-        if i["state"] == "billed":
-            bk_raised.setdefault(i["booking_id"], i)
     items = []
     for i in unb:
         items.append(_item(i, ["unbilled"], f"{i['booking']} · {i['stage']}", f"Not billed · {i['instalment']}",

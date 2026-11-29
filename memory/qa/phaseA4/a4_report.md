@@ -44,14 +44,14 @@ Preview figures (admin, all data; paise · ₹):
 
 | Report | Figure | Paise | ₹ |
 |---|---|---|---|
-| PRJ-1 | ₹ sold (= FIN-1 deal) | 58,747,370,900 | ₹587.47 Cr |
-| PRJ-1 | Due (= FIN-1 due) | 13,670,571,400 | ₹136.71 Cr |
+| PRJ-1 | ₹ sold (= FIN-1 deal) | 58,747,370,900 | ₹58.75 Cr |
+| PRJ-1 | Due (= FIN-1 due) | 13,670,571,400 | ₹13.67 Cr |
 | PRJ-1 | Sold % · Collected % · Construction % | — | 35.7 % · 73.7 % · 45.3 % |
 | PRJ-1 | > 90 days overdue | 127,… (fact line) | ₹1.27 Cr |
-| PRJ-2 | Billed stage instalments | 41,882,593,000 | ₹418.83 Cr |
+| PRJ-2 | Billed stage instalments | 41,882,593,000 | ₹41.88 Cr |
 | PRJ-2 | Unbilled completed | 0 | ₹0, "All billed ✓" |
-| PRJ-3 | Next stage ₹ to bill (Account · P5) | 1,488,052,500 (602,929,500 · 885,123,000) | ₹14.88 Cr (₹6.03 Cr · ₹8.85 Cr) |
-| PRJ-3 | All pending stage instalments | 5,768,149,000 | ₹57.68 Cr, all "Not yet scheduled" (no stage carries a planned date except the fixture) |
+| PRJ-3 | Next stage ₹ to bill (Account · P5) | 1,488,052,500 (602,929,500 · 885,123,000) | ₹1.49 Cr (₹60.29 L · ₹88.51 L) |
+| PRJ-3 | All pending stage instalments | 5,768,149,000 | ₹5.77 Cr, all "Not yet scheduled" (no stage carries a planned date except the fixture) |
 | PRJ-5 | On time 1 · Running late 1 · Re-planned 1 · Not scheduled 40 | — | — |
 
 ## Proof
@@ -69,7 +69,7 @@ Preview figures (admin, all data; paise · ₹):
 - **Q-153 tie-out** (`tools/lab/a4_tieout.py`, volume copy, dues run first): 136/136 ties hold, 0 paise. Preview: 74/74.
   - PRJ-1/PRJ-4 ₹ sold, due and received = FIN-1, for all data and for each project.
   - PRJ-3 pending ₹ per tower = classic Construction-vs-plan expected.
-  - PRJ-2 billed per tower + the named reconciling item = classic Construction-vs-plan demanded. The reconciling item is the unvoided stage bills of Cancelled bookings, which the classic report counts and PRJ-2 (live bookings) does not: Villa Block V 630,000,000 paise (₹6.30 Cr) on the volume copy; Tower A 155,139,000 paise (₹1.55 Cr) on preview.
+  - PRJ-2 billed per tower + the named reconciling item = classic Construction-vs-plan demanded. The reconciling item is the unvoided stage bills of Cancelled bookings, which the classic report counts and PRJ-2 (live bookings) does not: Villa Block V 630,000,000 paise (₹63.00 L) on the volume copy. On preview it is two towers, not one: see the A4-r1 section (corrected; the first version named only Tower A and converted paise to ₹ 10× too high).
   - Every report's own ties.
   - accounts.ao has no login on the volume copy, so the Account-only side was checked on preview (74/74).
 - **Q-154** (`tools/lab/a4_q154.py`): PRJ-2 vs the engine's own `_raised_state()` per booking, over all live bookings.
@@ -111,3 +111,26 @@ The 5 full-suite failures:
 5. `test_a_receipt_shows_at_once_in_fin1_fin2_fin3`: a FIN ties read under full-suite concurrency. It passes alone (15 passed with the three fixed tests) and touches no A4 code.
 
 2–4 were fixed in e7c297f and re-run green: A4, RC and permission-matrix tests 21 passed.
+
+## A4-r1 (iteration 55 follow-up), tag phase-a4-r1, not frozen
+
+1. **PRJ-2 reconciling item, now named** on screen (Definitions, an ⓘ line under the Billed cube, Insights), in the API (`reconciling {total, rows[], text}`, `totals.reconciling`) and in both exports (a PDF/Excel table "Reconciling item"). It is computed live: cancelled bookings, unvoided stage-triggered demands, stage Completed, summed per tower.
+   - Preview, admin: **Tower B 258,350,000 paise (₹25.84 L) + Tower A 155,139,000 paise (₹15.51 L) = 413,489,000 paise (₹41.35 L)**.
+   - Correction: my first report named only Tower A and wrote "₹1.55 Cr". 155,139,000 paise is ₹15.51 lakh, not ₹1.55 crore. The orchestrator's ₹1.55 Cr / ₹2.58 Cr / ₹4.13 Cr came from that same 10× slip. The earlier ₹ column of this report was 10× too high too; it has been corrected above (e.g. PRJ-1 ₹ sold 58,747,370,900 paise = ₹58.75 Cr). The app's own `inr()` was always right; only my hand conversions were wrong.
+   - No-P5 user: the amount includes P5 share, so only the Account part shows, labelled "Account share": Tower B 103,340,000 (₹10.33 L) + Tower A 62,055,600 (₹6.21 L) = 165,395,600 paise (₹16.54 L).
+2. **REQ-863 tester.** `tools/lab/seed_a4_nop5.py` (idempotent, via the API) creates the role "tscheck-a4 No-P5 Projects" (the Accounts role's permissions plus reports.project_statement.view, no P5) and the user **tscheck.nop5@kkt.in / Kkt@12345** (in test_credentials.md). PRJ-1/PRJ-4 for that user: 200, account_only true, ₹ sold reads "Agreement value" (26,373,667,500 paise = ₹26.37 Cr), no Average rate key or column. API leak scan over PRJ-1…5 for that user: P5 words 0, avg_rate 0 (`r1-lab/q156_nop5_api.log`). New test `test_no_p5_with_project_statement_sees_agreement_value`.
+3. **Q-155.**
+   - PRJ-1 now reads FIN-1 through FIN-1's own cache entry (`routers.powerful._key("FIN-1", …)`, same TTL, same data stamp), so it never runs a second FIN-1 build. The INV-1 flat list was already shared (reports_v3 `rpt3:flats` per inventory stamp).
+   - Two speed changes: PRJ-1 asks the engine's `schedule()` only where a Completed stage is not billed (the billed set comes from `_raised_state`), and it reads INV-4's "expiring within 7 days" rule (`inv.holds_7d`, one shared `_in_7d`) instead of building all of INV-4. FIN-1 now reads lookups and bookings together.
+   - Volume copy (restored from the canonical archive), 30 trials each:
+
+     | Protocol | Cold p50 | Cold p95 | Warm p95 |
+     |---|---|---|---|
+     | Every stamp moves, PRJ-1 first | 306.6 | **320.0** | 9.8 |
+     | Only the money stamp moves (a receipt) | 311.2 | 326.3 | 11.1 |
+     | Change → FIN-1 opened first (shared memo hit) | 265.9 | **303.3** | 11.5 |
+     | Change → hub (FIN-1 + INV-1 built) → PRJ-1 | 209.4 | **245.8** | — |
+
+   - **Deviation:** a fully cold PRJ-1, opened first after a change, is p95 320 ms against Must ≤ 300. The rest is Mongo reads (flats about 240 ms, bookings and demands about 250 ms, running in parallel on one mongod). On the hub path (headlines build FIN-1 and INV-1 first) it is 246 ms.
+   - Goldens after the change: harness 384 responses, 0 differences. FIN/CUS 396, only the 2 intended A4 `meta.sections` rows. Ties 136/136, Q-154 0, Q-156 0.
+4. **Volume tie-outs on the wrong data.** `tools/run_gates_3v_lowpar.sh` drops every non-preview database after the full suite, kkt_volume included. `run_tieout_copy.sh` then copied whatever kkt_volume was left. Every archived `tieout.log` whose flats total reads 3,480,535,000 paise (a tiny leftover set, not the 4,719 Cr volume) ran on that. I re-ran this pocket's checks on kkt_volume freshly restored from `/root/kkt_db_backups/kkt_volume.archive.gz`. For the release-2 gate, the FIN/CUS/INV/PRJ tie-outs need re-running after a restore from the archive.

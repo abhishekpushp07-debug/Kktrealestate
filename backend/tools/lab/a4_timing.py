@@ -35,6 +35,10 @@ for code in os.environ.get("CODES", "PRJ-1,PRJ-2,PRJ-3,PRJ-4,PRJ-5").split(","):
     for _ in range(30):
         db.cache_stamps.update_many({}, {"$inc": dict.fromkeys(DOMAINS, 1)})
         time.sleep(1.1)  # past the 1 s stamp memo
+        if os.environ.get("AFTER_FIN1"):  # Q-155 hub flow: FIN-1 already built on this stamp, PRJ-1 must reuse it
+            requests.post(f"{API}/powerful/fin/FIN-1", json={"filters": {}}, headers=H, timeout=120)
+        if os.environ.get("AFTER_INV1"):  # ... and the INV-1 flat list of the same stamp
+            requests.post(f"{API}/powerful/inv/INV-1", json={"filters": {}}, headers=H, timeout=120)
         r = requests.post(f"{API}/powerful/prj/{code}", json={"filters": {}}, headers=H, timeout=120)
         assert r.status_code == 200, r.text[:200]
         cold.append(ms(r))

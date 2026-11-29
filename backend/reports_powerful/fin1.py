@@ -1,6 +1,7 @@
 """FIN-1 Money Position: where is all our money right now? Sums of the ledger booking summary per booking (base.money_of),
 grouped project → tower → booking; tie-out against the ledger lines of the same bookings."""
 
+import asyncio
 import heapq
 from collections import defaultdict
 from datetime import date
@@ -68,8 +69,7 @@ async def _ledger(rows: list[dict], day: str | None = None) -> tuple[dict, dict]
 
 async def build(user: dict, f: dict) -> dict:
     p5 = B.sees_p5(user)
-    lk = await B.lookups(user["company_id"])
-    rows = await B.bookings(user, f)
+    lk, rows = await asyncio.gather(B.lookups(user["company_id"]), B.bookings(user, f))
     day = f["as_of"] if B.is_past(f) else None
     await B.apply_as_of(rows, f)
     loans = await B.home_loans([r["id"] for r in rows], day)

@@ -254,6 +254,18 @@ def _ins3(types: dict, p5: bool) -> list[str]:
 
 
 # ---------- INV-4 Holds, Blocks & Landowner Units (merges hold-register, landowner) ----------
+def _in_7d(r: dict, now) -> bool:
+    exp = datetime.fromisoformat(r["hold_expires"]) if r["hold_expires"] else None
+    return bool(exp and (exp - now).total_seconds() < 7 * 86400)
+
+
+async def holds_7d(user: dict, f: dict) -> list[dict]:
+    """INV-4's 'Expiring within 7 days' rows, without the rest of INV-4 (PRJ-1 top facts)."""
+    now = clock.now()
+    return [r | {"in_7d": True} for r in await IV.holds(user, await _ctx(user, "hold-register"))
+            if _keep(f)(r) and _in_7d(r, now)]  # fmt: skip
+
+
 async def inv4(user: dict, f: dict) -> dict:
     holds = [r for r in await IV.holds(user, await _ctx(user, "hold-register")) if _keep(f)(r)]
     special = [r for r in await IV.special(user, await _ctx(user, "landowner")) if _keep(f)(r)]
@@ -262,9 +274,8 @@ async def inv4(user: dict, f: dict) -> dict:
              async for x in db.flats.find({"id": {"$in": [r["flat_id"] for r in holds]}}, {"_id": 0, "id": 1, "hold.created_at": 1})}  # fmt: skip
     now = clock.now()
     for r in holds:
-        exp = datetime.fromisoformat(r["hold_expires"]) if r["hold_expires"] else None
         r["since"] = clock.day_of(since[r["flat_id"]]) if since.get(r["flat_id"]) else None
-        r["in_7d"] = bool(exp and (exp - now).total_seconds() < 7 * 86400)
+        r["in_7d"] = _in_7d(r, now)
         r["k_cube"] = ["hold", *(["expiring"] if r["in_7d"] else [])]
         r["_d"] = {"title": r["flat_code"], "sub": f"Held by {r['held_by']} · expires {r['expires_on'] or '—'}",
                    "link": _link(r), "figs": [["Hours left", r["hours_left"] or 0, "", "n"]]}  # fmt: skip
