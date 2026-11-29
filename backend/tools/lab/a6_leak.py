@@ -1,6 +1,7 @@
 """A6 Q-162: P5 or deal-derived values, counts or labels in SAL-1…5 JSON, PDF and Excel for no-P5 users."""
 
 import io
+import os
 import re
 import sys
 
@@ -8,14 +9,14 @@ import requests
 from openpyxl import load_workbook
 
 API = sys.argv[1].rstrip("/") + "/api"
-WORDS = re.compile(
-    r"\bP5\b|\bcash\b|\bdeal\b|List value|list_value|Discount|discount|Average rate|avg_rate", re.I
-)
+WORDS = re.compile(r"\bP5\b|\bcash\b|\bdeal\b|List value|list_value|Discount|discount|Average rate|avg_rate", re.I)
 leaks = 0
 
 
 def tok(email):
-    r = requests.post(f"{API}/auth/login", json={"email": email, "password": "Kkt@12345"}, timeout=30).json()
+    r = requests.post(
+        f"{API}/auth/login", json={"email": email, "password": os.environ["DEMO_PASSWORD"]}, timeout=30
+    ).json()
     return {"Authorization": f"Bearer {r['access_token']}"}
 
 

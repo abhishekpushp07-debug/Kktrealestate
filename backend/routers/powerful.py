@@ -5,6 +5,7 @@ import asyncio
 import hashlib
 import json
 import re
+import time
 import uuid
 from datetime import UTC, datetime
 
@@ -349,7 +350,7 @@ async def _run(code: str, user: dict, f: Filters, section: str | None = None) ->
     if fd.get("from_date") and fd.get("to_date") and fd["from_date"] > fd["to_date"]:
         raise ApiError(422, "From date is after the to date", "VALIDATION_ERROR")
     # A5: follow-up state moves with the clock, so ENQ-3/ENQ-5 builds are keyed to the minute as well
-    tail = fin1.clock.now().strftime(":%H%M") if code in enq.LIVE else ""
+    tail = f":{int(time.time() // 60)}" if code in enq.LIVE else ""  # a minute bucket, not a date
     return await ttlcache.cached(_key(code, user, fd, today, tail), CACHE_S, lambda: BUILDERS[code](user, fd))
 
 

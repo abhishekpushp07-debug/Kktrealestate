@@ -2,6 +2,7 @@
 python tools/lab/a5_tieout.py BASE_URL  (admin login; read-only)."""
 
 import itertools
+import os
 import sys
 import time
 from datetime import date, timedelta
@@ -10,7 +11,9 @@ import requests
 
 BASE = sys.argv[1].rstrip("/")
 API = f"{BASE}/api"
-tok = requests.post(f"{API}/auth/login", json={"email": "admin@kkt.in", "password": "Kkt@12345"}, timeout=30).json()
+tok = requests.post(
+    f"{API}/auth/login", json={"email": "admin@kkt.in", "password": os.environ["DEMO_PASSWORD"]}, timeout=30
+).json()
 H = {"Authorization": f"Bearer {tok['access_token']}"}
 TODAY = date.today()
 

@@ -2,6 +2,7 @@
 booking-health (and SAL-4 leads → booked against ENQ-5) over a filter matrix. Usage: a6_tieout.py BASE_URL"""
 
 import itertools
+import os
 import sys
 import time
 from datetime import date
@@ -9,7 +10,9 @@ from datetime import date
 import requests
 
 API = sys.argv[1].rstrip("/") + "/api"
-tok = requests.post(f"{API}/auth/login", json={"email": "admin@kkt.in", "password": "Kkt@12345"}, timeout=30).json()
+tok = requests.post(
+    f"{API}/auth/login", json={"email": "admin@kkt.in", "password": os.environ["DEMO_PASSWORD"]}, timeout=30
+).json()
 H = {"Authorization": f"Bearer {tok['access_token']}"}
 TODAY = date.today()
 

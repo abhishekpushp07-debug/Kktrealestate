@@ -1,5 +1,6 @@
 """A5 Q-159: P5 words in ENQ-1…5 for no-P5 users, and lead phones shown to a user the classic lead-register would not show."""
 
+import os
 import re
 import sys
 
@@ -12,7 +13,9 @@ leaks = 0
 for email in ("tscheck.nop5@kkt.in", "accounts.ao@kkt.in", "tscheck.novisit@kkt.in", "admin@kkt.in"):
     h = {
         "Authorization": "Bearer "
-        + requests.post(f"{API}/auth/login", json={"email": email, "password": "Kkt@12345"}).json()["access_token"]
+        + requests.post(f"{API}/auth/login", json={"email": email, "password": os.environ["DEMO_PASSWORD"]}).json()[
+            "access_token"
+        ]
     }
     reg = requests.get(f"{API}/reports/v3/lead-register", params={"page_size": 500, "cols": "phone,lead_number",
                        "period_from": "2000-01-01"}, headers=h)  # fmt: skip

@@ -89,7 +89,7 @@ const REG_COLS = (p5) => [
   txt("project", "Project"),
   txt("flat", "Flat"),
   txt("flat_type", "Type"),
-  money("value", p5 ? "₹ booked" : "Agreement value"),
+  money("value", p5 ? "₹ booked" : "Agreement value (Account share)"),
   ...(p5 ? [money("list_value", "List value"), money("discount", "Discount")] : []),
   txt("agreement_state", "Agreement"),
   txt("booking_status", "Status"),
@@ -378,7 +378,7 @@ export function Sal3({ tab, r, onDrill }) {
 const PEOPLE = (p5) => [
   txt("sales_person", "Sales person"),
   num("bookings", "Bookings"),
-  money("booked", p5 ? "₹ booked" : "Agreement value"),
+  money("booked", p5 ? "₹ booked" : "Agreement value (Account share)"),
   ...(p5 ? [num("avg_discount_pct", "Avg discount %", " %")] : []),
   num("cancelled", "Cancelled"),
   num("leads", "Leads"),

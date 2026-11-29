@@ -35,7 +35,7 @@ def _keep(rows: list, f: dict, day: str = "booking_date") -> list[dict]:
     a, b = _period(f)
     return [r for r in rows if (not f.get("projects") or r.get("project_id") in f["projects"])
             and (not f.get("towers") or r.get("tower_id") in f["towers"])
-            and (not f.get("sales") or r.get("sales_id") in f["sales"]) and a <= (r.get(day) or "")[:10] <= b]  # fmt: skip
+            and (not f.get("sales") or r.get("sales_id") in f["sales"]) and a <= (r.get(day) or "") <= b]  # fmt: skip
 
 
 def _value(p5: bool, ex: dict):

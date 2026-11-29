@@ -2,6 +2,8 @@ import { useNavigate } from "react-router-dom";
 import { donut, funnel, grouped, hbars, inr, legend, line, stackedBars } from "@/lib/pwcharts";
 import { Cubes, Html, Panel, Tells, Ties } from "@/components/powerful/Shell";
 import { RoyalTable } from "@/components/powerful/RoyalTable";
+import { DateInput } from "@/components/common/DateInput";
+import { addDays, addMonths, businessToday, monthStart } from "@/lib/businessDay";
 
 // A5 ENQ-1…5 Powerful Inquiries · Topaz & champagne
 const tabs = (...t) => t.map((x) => [x.toLowerCase().replace(/[^a-z]+/g, "_"), x]);
@@ -537,12 +539,11 @@ export function Enq5({ tab, r, onDrill }) {
   );
 }
 
-const iso = (d) => d.toISOString().slice(0, 10);
 export function EnqPeriod({ filters, setFilters }) {
-  const t = new Date();
-  const m0 = new Date(Date.UTC(t.getFullYear(), t.getMonth(), 1));
-  const l0 = new Date(Date.UTC(t.getFullYear(), t.getMonth() - 1, 1));
-  const l1 = new Date(Date.UTC(t.getFullYear(), t.getMonth(), 0));
+  const today = businessToday();
+  const m0 = monthStart(today);
+  const l0 = addMonths(m0.slice(0, 7), -1) + "-01";
+  const l1 = addDays(m0, -1);
   const set = (a, b) => setFilters({ ...filters, from_date: a, to_date: b });
   return (
     <div className="pw-fl" style={{ flexWrap: "wrap", gap: 8 }} data-testid="enq-period">
@@ -550,31 +551,21 @@ export function EnqPeriod({ filters, setFilters }) {
       <button className="pw-fbtn" onClick={() => set(null, null)} data-testid="enq-period-all">
         All
       </button>
-      <button
-        className="pw-fbtn"
-        onClick={() => set(iso(m0), iso(t))}
-        data-testid="enq-period-month"
-      >
+      <button className="pw-fbtn" onClick={() => set(m0, today)} data-testid="enq-period-month">
         This month
       </button>
-      <button
-        className="pw-fbtn"
-        onClick={() => set(iso(l0), iso(l1))}
-        data-testid="enq-period-last"
-      >
+      <button className="pw-fbtn" onClick={() => set(l0, l1)} data-testid="enq-period-last">
         Last month
       </button>
-      <input
-        type="date"
+      <DateInput
         value={filters.from_date || ""}
-        max={filters.to_date || iso(t)}
+        max={filters.to_date || today}
         onChange={(e) => set(e.target.value || null, filters.to_date)}
         data-testid="enq-period-from"
       />
-      <input
-        type="date"
+      <DateInput
         value={filters.to_date || ""}
-        max={iso(t)}
+        max={today}
         onChange={(e) => set(filters.from_date, e.target.value || null)}
         data-testid="enq-period-to"
       />
