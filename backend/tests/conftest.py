@@ -83,7 +83,11 @@ def _refuse_snapshot_mid_rebuild(src):
     # 3T: tester lineage (tscheck customers / towers / projects / types / plans) in the copy makes story checks fail
     if os.environ.get("KKT_ALLOW_TSCHECK") != "1":
         ts = {"$regex": "^tscheck"}
-        FIXTURE = {"blocks": "tscheck-a4 Tower", "customers": "tscheck-a5 Visited"}  # approved A4/A5 fixtures
+        FIXTURE = {
+            "blocks": "tscheck-a4 Tower",
+            "customers": "tscheck-a5 Visited",
+            "projects": "tscheck-a6 Project",
+        }  # approved A4/A5 fixtures
         left = {
             c: n
             for c, f in (

@@ -17,7 +17,9 @@ export function Crown({ r, asOf, onAsOf, section = "Financials" }) {
         <span className={`pw-seal ${r.ties_ok === false ? "bad" : ""}`} data-testid="pw-seal">
           {(() => {
             const to =
-              { INV: "inventory", ENQ: "lead reports" }[String(r.code).slice(0, 3)] || "ledger";
+              { INV: "inventory", ENQ: "lead reports", SAL: "booking reports" }[
+                String(r.code).slice(0, 3)
+              ] || "ledger";
             return r.ties_ok === false ? `Does not tie to ${to} ✗` : `Ties to ${to} ✓`;
           })()}
         </span>

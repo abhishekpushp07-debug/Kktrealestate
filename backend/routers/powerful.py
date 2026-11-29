@@ -31,6 +31,7 @@ from reports_powerful import (
     fin5,
     inv,
     prj,
+    sal,
 )
 from reports_v3 import leads as LD
 from services import jewels, ttlcache
@@ -61,7 +62,14 @@ ENQ_PERMS = {  # A5 REQ-878
     "ENQ-4": ("reports.site_visit_conversion.view",),
     "ENQ-5": ("reports.lead_funnel.view",),
 }
-SEC_PERMS = INV_PERMS | PRJ_PERMS | ENQ_PERMS
+SAL_PERMS = {  # A6 REQ-892 (SAL-2's Velocity tab also needs reports.inventory.view: checked in the builder)
+    "SAL-1": ("reports.sales_team.view",),
+    "SAL-2": ("reports.sales_team.view",),
+    "SAL-3": ("reports.discount_register.view",),
+    "SAL-4": ("reports.sales_team.view",),
+    "SAL-5": ("reports.outstanding.view",),
+}
+SEC_PERMS = INV_PERMS | PRJ_PERMS | ENQ_PERMS | SAL_PERMS
 VIEW = require_any(
     *FIN_PERMS, *CUS5_PERMS, *{p for ps in SEC_PERMS.values() for p in ps}, fresh=True
 )  # A2: opens on ANY Powerful report · R1: perms read now
@@ -124,11 +132,21 @@ ENQ_REPORTS: list[dict] = [
     {"code": "ENQ-5", "name": "Team Pipeline, Lead Ageing & Lost Reasons",
      "question": "What is each person's pipeline, and why do we lose?", "ready": True},
 ]  # fmt: skip
+SAL_REPORTS: list[dict] = [
+    {"code": "SAL-1", "name": "Booking Register", "question": "What did we book, and are the agreements signed?", "ready": True},
+    {"code": "SAL-2", "name": "Sales Summary & Velocity", "question": "How fast are we selling, and how long will the stock last?",
+     "ready": True},
+    {"code": "SAL-3", "name": "Discounts & Price Changes", "question": "How much do we give away, and how have prices moved?",
+     "ready": True},
+    {"code": "SAL-4", "name": "Sales Team Performance", "question": "Who sells, converts and collects best?", "ready": True},
+    {"code": "SAL-5", "name": "Booking Health", "question": "Which bookings are healthy, on watch or at risk, and why?", "ready": True},
+]  # fmt: skip
 SECTIONS = [("fin", "Financials", REPORTS), ("cus", "Customers", CUS_REPORTS), ("inv", "Inventories", INV_REPORTS),
-            ("prj", "Projects", PRJ_REPORTS), ("enq", "Inquiries", ENQ_REPORTS)]  # fmt: skip
+            ("prj", "Projects", PRJ_REPORTS), ("enq", "Inquiries", ENQ_REPORTS),
+            ("sal", "Sales & Bookings", SAL_REPORTS)]  # fmt: skip
 BUILDERS = {"FIN-1": fin1.build, "FIN-2": fin2.build, "FIN-3": fin3.build, "FIN-4": fin4.build, "FIN-5": fin5.build,
             "CUS-1": cus1.build, "CUS-2": cus2.build, "CUS-3": cus3.build, "CUS-4": cus4.build,
-            "CUS-5": cus5.build, **inv.BUILDERS, **prj.BUILDERS, **enq.BUILDERS}  # fmt: skip
+            "CUS-5": cus5.build, **inv.BUILDERS, **prj.BUILDERS, **enq.BUILDERS, **sal.BUILDERS}  # fmt: skip
 
 
 def _perms(code: str) -> tuple:
@@ -145,7 +163,7 @@ def _may(user: dict, code: str) -> bool:
 
 def _allow(user: dict, code: str, section: str | None = None) -> None:
     """REQ-771/772: each report keeps the permission of the classic report it replaces; a wrong section is a 404."""
-    sec = {"FIN": "fin", "CUS": "cus", "INV": "inv", "PRJ": "prj", "ENQ": "enq"}.get(code[:3])
+    sec = {"FIN": "fin", "CUS": "cus", "INV": "inv", "PRJ": "prj", "ENQ": "enq", "SAL": "sal"}.get(code[:3])
     if code not in BUILDERS or (section is not None and section != sec):
         raise ApiError(404, f"{code} is not built yet", "NOT_FOUND")
     if not _may(user, code):
@@ -186,7 +204,7 @@ class DrillBody(RunBody):
 
 
 class ViewBody(BaseModel):
-    report: str = Field(pattern="^(FIN|CUS|INV|PRJ|ENQ)-[1-5]$")
+    report: str = Field(pattern="^(FIN|CUS|INV|PRJ|ENQ|SAL)-[1-5]$")
     name: str = Field(min_length=1, max_length=60)
     filters: Filters
     tab: str | None = None
@@ -240,6 +258,8 @@ HEADLINES = [  # RC REQ-818: (report, card label, totals key, kind), each the re
     ("PRJ-2", "Unbilled", "unbilled", "money"),
     ("ENQ-1", "Inquiries this month", "this_month", "count"),
     ("ENQ-3", "Overdue follow-ups", "overdue", "count"),
+    ("SAL-1", "Bookings this month", "this_month", "count"),
+    ("SAL-5", "At risk", "at_risk", "count"),
 ]
 
 

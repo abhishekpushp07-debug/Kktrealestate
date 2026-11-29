@@ -41,6 +41,12 @@
   --ac: #e7b9a6;
   --ac2: #fbe9e1;
 }
+[data-tone="sal"] {
+  --g1: #2a0a15;
+  --g2: #6d1f38;
+  --ac: #e3c77d;
+  --ac2: #fff1d6;
+}
 [data-tone="enq"] {
   --g1: #2b1702;
   --g2: #7a4206;

@@ -15124,7 +15124,7 @@
       "type": "string"
      },
      "report": {
-      "pattern": "^(FIN|CUS|INV|PRJ|ENQ)-[1-5]$",
+      "pattern": "^(FIN|CUS|INV|PRJ|ENQ|SAL)-[1-5]$",
       "title": "Report",
       "type": "string"
      },

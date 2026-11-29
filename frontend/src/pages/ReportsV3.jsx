@@ -225,6 +225,15 @@ export default function ReportsHubV3() {
             head="Powerful Inquiries"
             testid="hub-powerful-inquiries"
           />
+          <Bookmark
+            to="/reports/powerful?s=sal"
+            tone="sal"
+            photo={photoFor("powerful-sal", "Sales & Bookings")}
+            label="Powerful"
+            caption="Sales & Bookings — Register, Velocity, Discounts, Team, Health"
+            head="Powerful Sales & Bookings"
+            testid="hub-powerful-sales"
+          />
           {one && (
             <Bookmark
               to={`/reports/v3/${one.key}`}

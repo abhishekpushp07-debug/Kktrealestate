@@ -59,6 +59,19 @@ import {
   Enq5,
   EnqPeriod,
 } from "./Enq";
+import {
+  SAL1_TABS,
+  SAL2_TABS,
+  SAL3_TABS,
+  SAL3_TABS_AO,
+  SAL4_TABS,
+  SAL5_TABS,
+  Sal1,
+  Sal2,
+  Sal3,
+  Sal4,
+  Sal5,
+} from "./Sal";
 
 const EMPTY = {
   projects: [],
@@ -104,6 +117,11 @@ const TABS = {
   "ENQ-3": ENQ3_TABS,
   "ENQ-4": ENQ4_TABS,
   "ENQ-5": ENQ5_TABS,
+  "SAL-1": SAL1_TABS,
+  "SAL-2": SAL2_TABS,
+  "SAL-3": SAL3_TABS,
+  "SAL-4": SAL4_TABS,
+  "SAL-5": SAL5_TABS,
 };
 const VIEWS = {
   "FIN-1": Fin1,
@@ -131,6 +149,11 @@ const VIEWS = {
   "ENQ-3": Enq3,
   "ENQ-4": Enq4,
   "ENQ-5": Enq5,
+  "SAL-1": Sal1,
+  "SAL-2": Sal2,
+  "SAL-3": Sal3,
+  "SAL-4": Sal4,
+  "SAL-5": Sal5,
 };
 const HUB = {
   fin: ["Financials", "Where is our money, who owes it, and what comes next?"],
@@ -138,6 +161,10 @@ const HUB = {
   inv: ["Inventories", "What is sold, held and free, and what is the rest worth?"],
   prj: ["Projects", "How is each project doing, what is billed, and what comes next?"],
   enq: ["Inquiries", "How do inquiries turn into bookings, and who follows up on time?"],
+  sal: [
+    "Sales & Bookings",
+    "What did we sell, at what price, by whom, and which bookings need care?",
+  ],
 };
 const EXTRA = {
   "FIN-2": (m) => [
@@ -228,7 +255,10 @@ function Report({ code, meta }) {
   const [sp, setSp] = useSearchParams();
   const [filters, setFilters] = useState(EMPTY);
   const [drill, setDrill] = useState(null);
-  const tabs = TABS[code].filter(([k]) => !(meta.account_only && k === "p5acc"));
+  // REQ-891: a no-P5 viewer sees only SAL-3's Price changes tab
+  const tabs = (code === "SAL-3" && meta.account_only ? SAL3_TABS_AO : TABS[code]).filter(
+    ([k]) => !(meta.account_only && k === "p5acc"),
+  );
   const tab = tabs.some(([k]) => k === sp.get("tab")) ? sp.get("tab") : tabs[0][0];
   const J = useMemo(() => makeJewels(meta), [meta]);
   const sec = secOf(code);

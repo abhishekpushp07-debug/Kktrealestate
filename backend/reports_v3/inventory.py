@@ -432,14 +432,15 @@ async def velocity(user, ctx):
     """Per tower: units booked in the last 3 / 6 / 12 months, average per month over 6, unsold, months of stock left."""
     as_of = ctx["as_of"]
     back = {m: (as_of - timedelta(days=round(30.44 * m))).isoformat() for m in (3, 6, 12)}
-    fl = await flats(user, ctx)
     q = {
         "company_id": user["company_id"],
         "status": {"$in": ["Active", "Completed"]},
         "booking_date": {"$lte": as_of.isoformat()},
         **report_scope_filter(user),
     }
-    bks = await db.bookings.find(q, {"_id": 0, "block_id": 1, "booking_date": 1}).to_list(None)
+    fl, bks = await asyncio.gather(  # A6: the two reads are independent
+        flats(user, ctx), db.bookings.find(q, {"_id": 0, "block_id": 1, "booking_date": 1}).to_list(None)
+    )
     agg = {}
     for r in fl:
         a = agg.setdefault(

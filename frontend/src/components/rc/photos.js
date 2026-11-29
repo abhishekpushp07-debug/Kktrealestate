@@ -99,6 +99,12 @@ export const PHOTO_OF = {
   "ENQ-4": "visit",
   "ENQ-5": "medal",
   "powerful-enq": "leads",
+  "SAL-1": "keys",
+  "SAL-2": "forecast",
+  "SAL-3": "pricetag",
+  "SAL-4": "medal",
+  "SAL-5": "agreement",
+  "powerful-sal": "keys",
 };
 
 const GROUP_PHOTO = {

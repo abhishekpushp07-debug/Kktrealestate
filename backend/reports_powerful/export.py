@@ -237,6 +237,54 @@ TABLES |= {
               ("Lead register", "register", [*_LD, ("created_on", "Enquiry", T), ("age_days", "Age (days)", N),
                                              ("next_follow_up", "Next follow-up", T)])],
 }  # fmt: skip
+# A6 SAL-1…5 Sales & Bookings (cube kinds scoped like ENQ: only the money keys are ₹)
+SAL_MONEY = {"booked", "avg_ticket", "value_month", "value", "discount", "received", "list", "agreed", "list_value",
+             "this_month_value", "avg_rate"}  # fmt: skip
+CUBES |= {
+    "SAL-1": [("bookings", "Bookings"), ("booked", "₹ booked"), ("avg_ticket", "Average ticket"),
+              ("signed_pct", "Agreement signed %"), ("cancelled", "Cancelled")],
+    "SAL-2": [("units_month", "Units this month"), ("value_month", "₹ this month"), ("per_month", "Units per month"),
+              ("months_left", "Months of stock left"), ("avg_rate", "Average rate")],
+    "SAL-3": [("discount", "Discount ₹"), ("avg_pct", "Average discount %"), ("with_discount", "Bookings with discount"),
+              ("rate_changes", "Rate-card changes")],
+    "SAL-4": [("top", "Top seller"), ("bookings", "Bookings"), ("booked", "₹ booked"), ("conv_pct", "Leads → booked %"),
+              ("received", "Received ₹")],
+    "SAL-5": [("healthy", "Healthy"), ("watch", "Watch"), ("at_risk", "At risk"), ("agreement_pending", "Agreement pending"),
+              ("kyc_incomplete", "KYC incomplete")],
+}  # fmt: skip
+_BK = [("booking_number", "Booking", T), ("customer_name", "Customer", T)]
+TABLES |= {
+    "SAL-1": [("Monthly", "monthly", [("month", "Month", T), ("units", "Bookings", N), ("value", "₹ booked", M)]),
+              ("Register", "register", [*_BK, ("booking_date", "Booked", T), ("project", "Project", T), ("flat", "Flat", T),
+                                        ("flat_type", "Type", T), ("value", "₹ booked", M), ("list_value", "List value", M),
+                                        ("discount", "Discount", M), ("agreement_state", "Agreement", T),
+                                        ("booking_status", "Status", T), ("sales_person", "Sales person", T)]),
+              ("Agreements pending", "pending", [*_BK, ("booking_date", "Booked", T), ("days_pending", "Days pending", N)])],
+    "SAL-2": [("12-month trend", "trend", [("month", "Month", T), ("units", "Units", N), ("value", "₹", M)]),
+              ("By project & type", "by_project_type", [("project", "Project", T), ("flat_type", "Type", T),
+                                                        ("bookings", "Units", N), ("value", "₹", M), ("area", "Area sq ft", N),
+                                                        ("avg_rate", "Average rate", M)]),
+              ("Velocity", "velocity", [("project", "Project", T), ("tower", "Tower", T), ("flats", "Flats", N),
+                                        ("unsold", "Unsold", N), ("m3", "Last 3 m", N), ("m6", "Last 6 m", N),
+                                        ("m12", "Last 12 m", N), ("per_month", "Per month", N), ("months_left", "Months left", N)])],
+    "SAL-3": [("Discounts", "discounts", [*_BK, ("booking_date", "Booked", T), ("sales_person", "Sales person", T),
+                                          ("list", "List", M), ("agreed", "Agreed", M), ("discount", "Discount", M),
+                                          ("pct", "Discount %", N), ("reason", "Reason", T), ("recorded_by", "Recorded by", T),
+                                          ("later_changes", "Later changes", T)]),
+              ("By reason & person", "groups", [("by", "By", T), ("group", "Group", T), ("bookings", "Bookings", N),
+                                                ("discount", "Discount", M), ("pct", "Discount %", N)]),
+              ("Price changes", "price_lines", [("project", "Project", T), ("name", "Rate card", T), ("activated_on", "Activated", T),
+                                                ("flat_type", "Type", T), ("rate", "Rate / sq ft", N), ("change", "Change ₹", N),
+                                                ("change_pct", "Change %", N), ("applied_on", "Applied", T),
+                                                ("applied_count", "Flats applied", N)])],
+    "SAL-4": [("People", "people", [("sales_person", "Sales person", T), ("bookings", "Bookings", N), ("booked", "₹ booked", M),
+                                    ("avg_discount_pct", "Avg discount %", N), ("cancelled", "Cancelled", N),
+                                    ("leads", "Leads", N), ("conv_pct", "Leads → booked %", N), ("received", "Received ₹", M)])],
+    "SAL-5": [("Bands by tower", "bands", [("project", "Project", T), ("tower", "Tower", T), ("Healthy", "Healthy", N),
+                                           ("Watch", "Watch", N), ("At risk", "At risk", N)]),
+              ("Bookings", "rows", [*_BK, ("project", "Project", T), ("flat", "Flat", T), ("health", "Health", T),
+                                    ("why", "Why", T), ("days_overdue", "Days overdue", N), ("kyc", "KYC", T)])],
+}  # fmt: skip
 _PT = [("project", "Project", T), ("tower", "Tower", T)]
 TABLES |= {
     "PRJ-1": [("Towers", "towers", [*_PT, ("sold_pct", "Sold %", N), ("value_sold", "₹ sold", M),
@@ -270,7 +318,7 @@ TABLES |= {
 
 def _cols(code: str, cols: list, rows: list) -> list:
     """CUS: a column no row carries (an amount not sent to an Account-only viewer) is left out. FIN unchanged."""
-    return [c for c in cols if not code.startswith(("CUS", "INV", "PRJ")) or any(c[0] in r for r in rows)]
+    return [c for c in cols if not code.startswith(("CUS", "INV", "PRJ", "ENQ", "SAL")) or any(c[0] in r for r in rows)]
 
 
 SAPPHIRE = colors.HexColor("#143b8c")
@@ -285,7 +333,8 @@ def _scope(out):
 
 def _cubes(code, out):
     t = out["totals"]
-    cnt = (lambda k: k not in ENQ_MONEY) if code.startswith("ENQ") else (lambda k: k in COUNT)
+    cnt = ((lambda k: k not in ENQ_MONEY) if code.startswith("ENQ") else (lambda k: k not in SAL_MONEY)
+           if code.startswith("SAL") else (lambda k: k in COUNT))  # fmt: skip
     return [(lbl, t[k], cnt(k)) for k, lbl in CUBES[code] if k in t]
 
 
@@ -342,7 +391,9 @@ def _pdf(code: str, out: dict, filters: str, total: int | None) -> tuple[bytes, 
         c.setFont(SANS, 8)
         c.drawString(36, h - 54, f"{out['question']}  ·  {_scope(out)}")
         c.drawString(36, h - 66, filters)
-        seal = {"INV": "Ties to inventory ", "ENQ": "Ties to lead reports "}.get(code[:3], "Ties to ledger ")
+        seal = {"INV": "Ties to inventory ", "ENQ": "Ties to lead reports ", "SAL": "Ties to booking reports "}.get(
+            code[:3], "Ties to ledger "
+        )
         foot = f"KKT Powerful Reports · {code} · " + (seal if out.get("ties_ok") else "Tie-out failed ")
         c.drawString(36, 24, foot)
         c.setFont(SYM, 8)
@@ -555,7 +606,7 @@ def _book(out, lines, filters, total, pages):
             24,
             "KKT Powerful Reports · Customers · "
             + (
-                {"INV": "Ties to inventory ✓", "ENQ": "Ties to lead reports ✓"}.get(
+                {"INV": "Ties to inventory ✓", "ENQ": "Ties to lead reports ✓", "SAL": "Ties to booking reports ✓"}.get(
                     str(out.get("code", ""))[:3], "Ties to ledger ✓"
                 )
                 if out.get("ties_ok")
