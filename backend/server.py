@@ -167,7 +167,7 @@ async def _owner_bootstrap():
 async def _system_roles():
     for name, spec in __import__("permissions").SYSTEM_ROLES.items():
         if not await db.roles.find_one({"name": name}):
-            c = await db.companies.find_one({}, {"_id": 0, "id": 1})
+            c = await __import__("services.company_home", fromlist=["x"]).home_company({"_id": 0, "id": 1})
             await db.roles.insert_one(
                 {
                     **__import__("utils").base_doc(None, c["id"]),
@@ -539,7 +539,12 @@ async def lifespan(app: FastAPI):
         if await __import__("services.first_launch", fromlist=["x"]).refresh():
             logger.error("[first-launch] this database is a copy of the preview — lockdown until First-launch reset")
             _spawn(__import__("services.first_launch", fromlist=["x"]).watch())
-        _co = await db.companies.find_one({}, {"_id": 0, "time_zone": 1}, sort=[("created_at", 1)]) or {}
+        _co = (
+            await __import__("services.company_home", fromlist=["x"]).home_company(
+                {"_id": 0, "time_zone": 1}, sort=[("created_at", 1)]
+            )
+            or {}
+        )
         __import__("services.clock", fromlist=["set_business_tz"]).set_business_tz(_co.get("time_zone"))  # REQ-60
         _spawn(
             __import__("services.invariants", fromlist=["ensure_invariants"]).ensure_invariants()

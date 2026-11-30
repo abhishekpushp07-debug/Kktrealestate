@@ -445,7 +445,7 @@ async def _snapshot_bookings_and_verify_ledgers(cid: str, plan_by_template: dict
 async def migrate_phase7() -> dict:
     if await db.settings.find_one({"key": "migration_phase7_done"}):
         return {}
-    company = await db.companies.find_one({}, {"_id": 0})
+    company = await __import__("services.company_home", fromlist=["x"]).home_company({"_id": 0})
     if not company:
         return {}
     cid = company["id"]
@@ -476,7 +476,7 @@ async def seed_phase7():
     """Additional plans + one booking on Flexi. Idempotent."""
     if await db.settings.find_one({"key": "seed_phase7_done"}):
         return
-    company = await db.companies.find_one({}, {"_id": 0})
+    company = await __import__("services.company_home", fromlist=["x"]).home_company({"_id": 0})
     if not company or not await db.payment_plans.find_one({}):
         return
     cid = company["id"]

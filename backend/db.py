@@ -244,9 +244,6 @@ async def _indexes_list_sorts():
     ]:
         await _safe_index(db[coll], spec, name)
 
-    await _ci(db.counters, [("scope", ASCENDING), ("key", ASCENDING)], unique=True)
-    await _ci(db.settings, "key", unique=True)
-
 
 async def _indexes_catalogues():
     """catalogue collections."""
@@ -275,16 +272,13 @@ async def _indexes_business_compound():
         partialFilterExpression={"is_active": True},
     )
     await _ci(db.customers, "pan_hash")
-    await _ci(db.customers, "customer_code", unique=True)
     await _ci(db.customers, [("full_name", "text"), ("phone", "text"), ("customer_code", "text")])
     await _ci(db.leads, [("company_id", ASCENDING), ("status", ASCENDING)])
     await _ci(db.leads, "next_follow_up_at")
-    await _ci(db.bookings, "booking_number", unique=True)
     await _ci(db.bookings, [("project_id", ASCENDING), ("status", ASCENDING)])
     await _ci(db.bookings, [("block_id", ASCENDING), ("status", ASCENDING)])
     await _ci(db.bookings, "customer_id")
     await _ci(db.bookings, "flat_id")
-    await _ci(db.payments, "receipt_number", unique=True)
     await _ci(db.payments, [("booking_id", ASCENDING), ("status", ASCENDING)])
     await _ci(db.payments, [("company_id", ASCENDING), ("payment_date", DESCENDING)])
     await _ci(db.payments, [("project_id", ASCENDING), ("payment_date", DESCENDING)])
@@ -304,7 +298,6 @@ async def _indexes_business_compound():
         name="payments_totals_by_category",
     )
     await _ci(db.demands, [("booking_id", ASCENDING), ("posted_at", ASCENDING)])
-    await _ci(db.demands, "demand_number", unique=True, name="uniq_demand_number")
     await _ci(db.demands, [("block_id", ASCENDING), ("milestone_seq", ASCENDING)])
     # 3IR REQ-437: the duplicate-installment guard applies to int AND long (was int only); old filter replaced once
     seq_filter = {"voided": False, "installment_seq": {"$type": ["int", "long"]}}
@@ -322,7 +315,6 @@ async def _indexes_business_compound():
     await _ci(
         db.payment_plan_assignments, [("project_id", ASCENDING), ("block_id", ASCENDING), ("is_active", ASCENDING)]
     )
-    await _ci(db.construction_stages, "name", unique=True)
     try:
         await db.payment_plans.drop_index("name_1")  # Phase M: names are unique per project+tower, not globally
     except Exception:
@@ -488,6 +480,8 @@ async def ensure_indexes():
         "company_user_report",
     )
     await drop_redundant_indexes()
+    # MC1c: number series (counters, booking / receipt / demand … numbers, stage names, setting keys) unique per company
+    await importlib.import_module("services.company_indexes").ensure()
 
 
 async def _indexes_phase3i():

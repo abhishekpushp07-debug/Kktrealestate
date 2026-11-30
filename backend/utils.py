@@ -219,7 +219,8 @@ async def paginate(
 
         from services import ttlcache
 
-        ck = f"list:{coll.name}:{hashlib.sha256(repr((query, sort, proj, params.page_size, params.with_total)).encode()).hexdigest()}"
+        co = __import__("core.company_scope", fromlist=["x"]).COMPANY.get()  # MC1c: the company is in every list key
+        ck = f"list:{coll.name}:{co}:{hashlib.sha256(repr((query, sort, proj, params.page_size, params.with_total)).encode()).hexdigest()}"
         return copy.deepcopy(
             await ttlcache.cached(ck, 5, lambda: _page(coll, query, params, sort, proj, budget_ms))
         )  # callers shape/enrich in place; never leak one viewer's shaping to another

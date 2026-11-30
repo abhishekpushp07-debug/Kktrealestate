@@ -40,7 +40,7 @@ async def main(dbname: str, which: str):
     from db import db
     from utils import write_audit
 
-    await db.number_skips.create_index("number", unique=True)
+    await db.number_skips.create_index([("number", 1), ("company_id", 1)], unique=True, name="co_number_1")
     admin = await db.users.find_one({"email": "admin@kkt.in"}, {"_id": 0})
     co = await db.companies.find_one({}, {"_id": 0, "id": 1})
     n = 0

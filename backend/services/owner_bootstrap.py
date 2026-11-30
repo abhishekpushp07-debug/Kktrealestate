@@ -64,7 +64,7 @@ async def ensure_site_engineer_demo() -> str:
     demo = await db.users.find_one(
         {"email": "admin@kkt.in", "is_demo": True}, {"_id": 0, "company_id": 1, "password_hash": 1}
     )
-    company = await db.companies.find_one({}, {"_id": 0, "id": 1})
+    company = await __import__("services.company_home", fromlist=["x"]).home_company({"_id": 0, "id": 1})
     if not company:
         return "deferred"
     spec = SYSTEM_ROLES["Site Engineer"]
@@ -101,9 +101,11 @@ async def ensure_owner() -> str:
     password = os.environ.get("OWNER_BOOTSTRAP_PASSWORD") or ""
     if not email or not password:
         return "unset"
-    company = await db.companies.find_one({}, {"_id": 0, "id": 1})
+    company = await __import__("services.company_home", fromlist=["x"]).home_company({"_id": 0, "id": 1})
     role = await db.roles.find_one({"name": "Super Admin", "is_system": True}, {"_id": 0, "id": 1})
-    if await db.users.find_one({"email": email}, {"_id": 0, "id": 1}):
+    with __import__("core.company_scope", fromlist=["x"]).platform("an email is one login across the platform"):
+        taken = await db.users.find_one({"email": email}, {"_id": 0, "id": 1})
+    if taken:
         from services import first_launch
 
         if not (role and await first_launch.copied_preview()):

@@ -26,7 +26,7 @@ def _aadhaar(prefix11: str) -> str:
 async def seed_phase2():
     if await db.settings.find_one({"key": "seed_phase2_done"}):
         return
-    company = await db.companies.find_one({}, {"_id": 0})
+    company = await __import__("services.company_home", fromlist=["x"]).home_company({"_id": 0})
     if not company:
         return
     cid = company["id"]

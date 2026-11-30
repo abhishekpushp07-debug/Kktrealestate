@@ -18,23 +18,30 @@ from services.validators import SCHEMAS, VALIDATORS  # noqa: F401 — VALIDATORS
 
 log = logging.getLogger("invariants")
 
+# MC1c: number series are unique per company (services.company_indexes builds them first, then drops the old)
 # 3G (REQ-290/307): money business keys the database itself must refuse to repeat. A rule that meets existing
 # duplicates (e.g. on an old production copy) is skipped and shown on System Health; the app keeps starting.
 BUSINESS_KEYS = [
     (
         "waiver number",
         "waivers",
-        [("waiver_number", ASCENDING)],
-        "uniq_waiver_number",
+        [("waiver_number", ASCENDING), ("company_id", ASCENDING)],
+        "co_uniq_waiver_number",
         {"waiver_number": {"$type": "string"}},
     ),
-    ("credit-note number", "waivers", [("cn_number", ASCENDING)], "uniq_cn_number", {"cn_number": {"$type": "string"}}),
+    (
+        "credit-note number",
+        "waivers",
+        [("cn_number", ASCENDING), ("company_id", ASCENDING)],
+        "co_uniq_cn_number",
+        {"cn_number": {"$type": "string"}},
+    ),
     # a Mixed payout keeps one number across its per-bucket rows (parent = Cash, children = Account / Other)
     (
         "refund number",
         "refunds",
-        [("refund_number", ASCENDING), ("bucket", ASCENDING)],
-        "uniq_refund_number_bucket",
+        [("refund_number", ASCENDING), ("bucket", ASCENDING), ("company_id", ASCENDING)],
+        "co_uniq_refund_number_bucket",
         None,
     ),
     (
@@ -54,19 +61,25 @@ BUSINESS_KEYS = [
     ),
     # 3I M-01: the remaining serials (0 duplicates on preview / medium / volume). generated_documents.number is a label
     # ("Cost sheet") on per-booking sheets, so it is not a serial key and stays unenforced.
-    ("lead number", "leads", [("lead_number", ASCENDING)], "uniq_lead_number", {"lead_number": {"$type": "string"}}),
+    (
+        "lead number",
+        "leads",
+        [("lead_number", ASCENDING), ("company_id", ASCENDING)],
+        "co_uniq_lead_number",
+        {"lead_number": {"$type": "string"}},
+    ),
     (
         "site-visit number",
         "site_visits",
-        [("visit_number", ASCENDING)],
-        "uniq_visit_number",
+        [("visit_number", ASCENDING), ("company_id", ASCENDING)],
+        "co_uniq_visit_number",
         {"visit_number": {"$type": "string"}},
     ),
     (
         "service ticket number",
         "service_requests",
-        [("ticket_number", ASCENDING)],
-        "uniq_ticket_number",
+        [("ticket_number", ASCENDING), ("company_id", ASCENDING)],
+        "co_uniq_ticket_number",
         {"ticket_number": {"$type": "string"}},
     ),
     # 3I M-01 round 3 (0 duplicates on preview / medium / volume). Not keys by design: doc_verifications.number (one
@@ -75,8 +88,8 @@ BUSINESS_KEYS = [
     (
         "document verification code",
         "doc_verifications",
-        [("code", ASCENDING)],
-        "uniq_doc_verification_code",
+        [("code", ASCENDING), ("company_id", ASCENDING)],
+        "co_uniq_doc_verification_code",
         {"code": {"$type": "string"}},
     ),
     (

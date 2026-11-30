@@ -413,7 +413,7 @@ async def current_version() -> int:
 
 async def seed_catalogues():
     """Idempotent: inserts missing system items only; never touches user edits."""
-    company = await db.companies.find_one({}, {"_id": 0, "id": 1})
+    company = await __import__("services.company_home", fromlist=["x"]).home_company({"_id": 0, "id": 1})
     if not company:
         return
     cid = company["id"]

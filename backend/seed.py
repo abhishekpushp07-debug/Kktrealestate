@@ -677,7 +677,7 @@ async def seed_phase15():
     """Idempotent Phase 1.5 additions: floor plans, Tower C, PLC + rate cards, parking, specifications."""
     if await db.settings.find_one({"key": "seed_phase15_done"}):
         return
-    company = await db.companies.find_one({}, {"_id": 0})
+    company = await __import__("services.company_home", fromlist=["x"]).home_company({"_id": 0})
     if not company:
         return
     cid = company["id"]

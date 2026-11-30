@@ -1192,7 +1192,7 @@ async def seed_s1_templates() -> dict:
     """
     if await db.settings.find_one({"key": "seed_s1_templates_done"}, {"_id": 1}):
         return {"skipped": True}
-    company = await db.companies.find_one({}, {"_id": 0, "id": 1})
+    company = await __import__("services.company_home", fromlist=["x"]).home_company({"_id": 0, "id": 1})
     if not company:
         return {"skipped": "no company"}
     cid = company["id"]

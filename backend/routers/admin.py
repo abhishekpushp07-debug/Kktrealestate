@@ -280,7 +280,11 @@ def _reseed_lock_release():
 
 
 async def _reseed(body: ReseedIn, request: Request, user: dict):
-    if body.story and await db.companies.find_one({}) and await db.projects.find_one({}):
+    if (
+        body.story
+        and await __import__("services.company_home", fromlist=["x"]).home_company()
+        and await db.projects.find_one({})
+    ):
         return await _story_refresh_keep_setup(body, request, user)
     from seed import seed, seed_phase15
     from seed_phase2 import seed_phase2
@@ -293,7 +297,7 @@ async def _reseed(body: ReseedIn, request: Request, user: dict):
     for c in await db.list_collection_names():
         if c not in keep and not c.startswith("system."):
             coll = db[c]
-            await (coll.raw("admin reseed wipe") if isinstance(coll, GuardedCollection) else coll).delete_many({})
+            await _wipe(coll, c, "admin reseed wipe")
     for s in ops:
         await db.settings.update_one({"key": s["key"]}, {"$set": s}, upsert=True)
     await db.settings.update_one({"key": "story"}, {"$set": {"value": None}}, upsert=True)
@@ -317,7 +321,7 @@ async def _reseed(body: ReseedIn, request: Request, user: dict):
     from seed_phase3 import seed_marketing_user
     from utils import base_doc
 
-    company = await db.companies.find_one({}, {"_id": 0, "id": 1})
+    company = await __import__("services.company_home", fromlist=["x"]).home_company({"_id": 0, "id": 1})
     for name, spec in SYSTEM_ROLES.items():
         if not await db.roles.find_one({"name": name}):
             await db.roles.insert_one(
@@ -459,6 +463,14 @@ STORY_WIPE = [
 ]
 
 
+async def _wipe(coll, name: str, reason: str) -> None:
+    """A demo wipe: this company's rows; for settings also the platform-wide rows (no company), as before MC1."""
+    await (coll.raw(reason) if isinstance(coll, GuardedCollection) else coll).delete_many({})
+    if name == "settings":
+        with __import__("core.company_scope", fromlist=["x"]).platform(reason):
+            await coll.delete_many({"company_id": None})
+
+
 async def _wipe_business_records():
     for c in STORY_WIPE:
         coll = db[c]
@@ -561,7 +573,7 @@ async def wipe_transactional(dbx) -> list[str]:
         if c in SETUP_COLLECTIONS or c in ALWAYS_KEPT or c.startswith("system."):
             continue
         coll = dbx[c]
-        await (coll.raw("story refresh wipe") if isinstance(coll, GuardedCollection) else coll).delete_many({})
+        await _wipe(coll, c, "story refresh wipe")
         wiped.append(c)
     await _reset_setup_state(dbx)
     return wiped

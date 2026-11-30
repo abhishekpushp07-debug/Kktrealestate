@@ -39,7 +39,7 @@ async def public_guard(request: Request):
 
 
 async def _company_id() -> str:
-    c = await db.companies.find_one({}, {"_id": 0, "id": 1})
+    c = await __import__("services.company_home", fromlist=["x"]).home_company({"_id": 0, "id": 1})
     return c["id"] if c else ""
 
 
@@ -51,7 +51,8 @@ def memo_public(fn):
     @functools.wraps(fn)
     async def wrapper(*args, **kwargs):
         request: Request = kwargs.get("request") or next(a for a in args if isinstance(a, Request))
-        key = "pub:" + request.headers.get("host", "") + str(request.url.path) + "?" + str(request.url.query)
+        co = __import__("core.company_scope", fromlist=["x"]).COMPANY.get()  # MC1c: the site's company is in the key
+        key = f"pub:{co}:" + request.headers.get("host", "") + str(request.url.path) + "?" + str(request.url.query)
         hit = ttlcache.get(key)
         if hit is not None:
             return cached(request, hit)

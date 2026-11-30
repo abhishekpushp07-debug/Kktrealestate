@@ -59,6 +59,7 @@ async def portal_user(request: Request, creds: HTTPAuthorizationCredentials | No
     if p.get("type") != "access":
         raise ApiError(401, "Invalid token type", "INVALID_TOKEN")
     __import__("core.company_scope", fromlist=["x"]).set_company(p.get("cid"))  # MC1: the portal customer's company
+    supa.COMPANY.set(p.get("cid"))  # MC1c: portal uploads go under the company folder too
     acc = await db.portal_accounts.find_one({"id": p["sub"], "is_active": True}, {"_id": 0, "password_hash": 0})
     if not acc:
         raise ApiError(401, "Account inactive", "USER_INACTIVE")
@@ -103,7 +104,7 @@ async def portal_config(request: Request):
     """Public branding for the portal/Expo login screen (no auth)."""
     from routers.cms import get_site
 
-    company = await db.companies.find_one({}, {"_id": 0, "id": 1})
+    company = await __import__("services.company_home", fromlist=["x"]).home_company({"_id": 0, "id": 1})
     s = await get_site(company["id"]) if company else {}
     return {
         "brand_name": s.get("brand_name"),

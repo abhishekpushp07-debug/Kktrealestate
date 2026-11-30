@@ -257,7 +257,7 @@ class MfaDisableIn(StrictModel):
 async def login_options(request: Request):
     from services.owner_bootstrap import demo_login_allowed
 
-    c = await db.companies.find_one({}, {"_id": 0, "name": 1})
+    c = await __import__("services.company_home", fromlist=["x"]).home_company({"_id": 0, "name": 1})
     demo = demo_login_allowed(request)
     # demo password is served only on demo-gated hosts (preview/localhost); production never sees it
     return {
@@ -287,7 +287,14 @@ async def login(body: LoginIn, request: Request, response: Response):
         raise ApiError(
             423, f"Too many failed attempts from this device. Try again after {LOCK_MINUTES} minutes.", "ACCOUNT_LOCKED"
         )
-    user = await db.users.find_one({"email": email}, {"_id": 0})
+    with __import__("core.company_scope", fromlist=["x"]).platform(
+        "sign-in: an email is one login across the platform"
+    ):
+        user = await db.users.find_one({"email": email}, {"_id": 0})
+    if user:
+        __import__("core.company_scope", fromlist=["x"]).set_company(
+            user.get("company_id")
+        )  # MC1: the rest of sign-in runs as the user's company
     if not user or not user.get("is_active"):
         verify_password(body.password, _DUMMY_HASH)  # constant-time: same bcrypt cost as a real verify
         await _login_event(email, False, request, "invalid_credentials")
@@ -355,6 +362,9 @@ async def login_mfa(body: MfaLoginIn, request: Request, response: Response):
     except Exception:
         logging.getLogger(__name__).debug("handled error", exc_info=True)
         raise ApiError(401, "Invalid or expired MFA token", "INVALID_TOKEN")
+    __import__("core.company_scope", fromlist=["x"]).set_company(
+        payload.get("cid")
+    )  # MC1: the MFA step runs as the token's company
     user = await db.users.find_one({"id": payload["sub"]}, {"_id": 0})
     if not user or not user.get("mfa_enabled") or not pyotp.TOTP(user["mfa_secret"]).verify(body.code, valid_window=1):
         await _login_event(user["email"] if user else "?", False, request, "mfa_failed", payload["sub"])
@@ -371,7 +381,10 @@ async def refresh(request: Request, response: Response, body: RefreshBodyIn | No
     if not raw:
         raise ApiError(401, "Refresh token required", "INVALID_REFRESH_TOKEN")
     th = _hash_token(raw)
-    stored = await db.refresh_tokens.find_one({"token_hash": th}, {"_id": 0})
+    with __import__("core.company_scope", fromlist=["x"]).platform("refresh: the token row names its company"):
+        stored = await db.refresh_tokens.find_one({"token_hash": th}, {"_id": 0})
+    if stored:
+        __import__("core.company_scope", fromlist=["x"]).set_company(stored.get("company_id"))
     if from_cookie:
         _check_csrf(request, stored)
     if not stored:

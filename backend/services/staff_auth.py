@@ -70,7 +70,10 @@ async def company_by_code(code: str | None) -> dict | None:
     c = norm_code(code)
     if not CODE_RX.match(c):
         return None
-    return await db.companies.find_one({"company_code": c}, {"_id": 0, "id": 1, "name": 1, "company_code": 1})
+    doc = await db.companies.find_one({"company_code": c}, {"_id": 0, "id": 1, "name": 1, "company_code": 1})
+    if doc:  # MC1: a company code names the company — the staff request / PIN sign-in runs as it
+        __import__("core.company_scope", fromlist=["x"]).set_company(doc["id"])
+    return doc
 
 
 def owner_email() -> str:

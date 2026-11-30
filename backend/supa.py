@@ -300,6 +300,7 @@ def object_path(company: str | None, kind: str, sha: str, ext: str, when: dateti
         raise Unavailable("media folder unknown: ERP_PUBLIC_URL is not set")
     w = when or datetime.now(UTC)
     ext = (ext or "bin").lstrip(".").lower()
+    company = company or __import__("core.company_scope", fromlist=["x"]).COMPANY.get()  # MC1c: jobs / portal too
     return f"{env_name()}/{company or 'shared'}/{kind}/{w:%Y}/{w:%m}/{sha}.{ext}"
 
 
@@ -700,7 +701,7 @@ def ledger_row(bucket: str, path: str, size: int, ctype: str, sha: str | None, b
         "sha256": sha,
         "real": is_real(),
         "store": "supabase" if is_real() else "supabase-test",
-        "company_id": COMPANY.get(),
+        "company_id": COMPANY.get() or __import__("core.company_scope", fromlist=["x"]).COMPANY.get(),
         "by": by or "system",
         "created_at": datetime.now(UTC).isoformat(),
     }

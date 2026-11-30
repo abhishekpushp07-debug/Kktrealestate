@@ -45,7 +45,7 @@ TOUR = "https://www.youtube.com/embed/1La4QzGeaaQ"
 async def seed_phase3():
     if await db.settings.find_one({"key": "seed_phase3_done"}):
         return
-    company = await db.companies.find_one({}, {"_id": 0})
+    company = await __import__("services.company_home", fromlist=["x"]).home_company({"_id": 0})
     if not company:
         return
     cid = company["id"]
@@ -711,7 +711,7 @@ async def _seed_brochure(sgh: dict):
 
 
 async def seed_marketing_user():
-    company = await db.companies.find_one({}, {"_id": 0, "id": 1})
+    company = await __import__("services.company_home", fromlist=["x"]).home_company({"_id": 0, "id": 1})
     if not company:
         return
     cid = company["id"]

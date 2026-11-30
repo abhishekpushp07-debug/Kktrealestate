@@ -95,7 +95,7 @@ async def reset(user: dict, phrase: str) -> dict:
     await server.startup_tasks()  # clean production seed: company shell, roles, owner, reference lists, defaults
     from utils import write_audit
 
-    co = await db.companies.find_one({}, {"_id": 0, "id": 1})
+    co = await __import__("services.company_home", fromlist=["x"]).home_company({"_id": 0, "id": 1})
     await write_audit(
         None,
         "system.first_launch_reset",

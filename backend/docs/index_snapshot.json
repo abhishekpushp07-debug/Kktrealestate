@@ -448,15 +448,6 @@
    ]
   ]
  },
- "bookings.booking_number_1": {
-  "key": [
-   [
-    "booking_number",
-    1
-   ]
-  ],
-  "unique": true
- },
  "bookings.c360_bookings": {
   "key": [
    [
@@ -468,6 +459,19 @@
     -1
    ]
   ]
+ },
+ "bookings.co_booking_number_1": {
+  "key": [
+   [
+    "booking_number",
+    1
+   ],
+   [
+    "company_id",
+    1
+   ]
+  ],
+  "unique": true
  },
  "bookings.company_id_1_customer_id_1_booking_date_-1": {
   "key": [
@@ -903,10 +907,14 @@
   },
   "unique": true
  },
- "construction_stages.name_1": {
+ "construction_stages.co_name_1": {
   "key": [
    [
     "name",
+    1
+   ],
+   [
+    "company_id",
     1
    ]
   ],
@@ -929,7 +937,7 @@
   ],
   "unique": true
  },
- "counters.scope_1_key_1": {
+ "counters.co_scope_1_key_1": {
   "key": [
    [
     "scope",
@@ -937,6 +945,10 @@
    ],
    [
     "key",
+    1
+   ],
+   [
+    "company_id",
     1
    ]
   ],
@@ -958,6 +970,19 @@
   "key": [
    [
     "customer_id",
+    1
+   ]
+  ],
+  "unique": true
+ },
+ "customers.co_customer_code_1": {
+  "key": [
+   [
+    "customer_code",
+    1
+   ],
+   [
+    "company_id",
     1
    ]
   ],
@@ -1026,15 +1051,6 @@
     1
    ]
   ]
- },
- "customers.customer_code_1": {
-  "key": [
-   [
-    "customer_code",
-    1
-   ]
-  ],
-  "unique": true
  },
  "customers.full_name_text_phone_text_customer_code_text": {
   "key": [
@@ -1304,6 +1320,19 @@
    ]
   ]
  },
+ "demands.co_uniq_demand_number": {
+  "key": [
+   [
+    "demand_number",
+    1
+   ],
+   [
+    "company_id",
+    1
+   ]
+  ],
+  "unique": true
+ },
  "demands.company_id_1_status_1_due_date_1": {
   "key": [
    [
@@ -1473,13 +1502,22 @@
    }
   }
  },
- "demands.uniq_demand_number": {
+ "doc_verifications.co_uniq_doc_verification_code": {
   "key": [
    [
-    "demand_number",
+    "code",
+    1
+   ],
+   [
+    "company_id",
     1
    ]
   ],
+  "partialFilterExpression": {
+   "code": {
+    "$type": "string"
+   }
+  },
   "unique": true
  },
  "doc_verifications.code": {
@@ -2040,6 +2078,24 @@
    ]
   ]
  },
+ "leads.co_uniq_lead_number": {
+  "key": [
+   [
+    "lead_number",
+    1
+   ],
+   [
+    "company_id",
+    1
+   ]
+  ],
+  "partialFilterExpression": {
+   "lead_number": {
+    "$type": "string"
+   }
+  },
+  "unique": true
+ },
  "leads.company_id_1_assigned_to_1_next_follow_up_at_1": {
   "key": [
    [
@@ -2486,6 +2542,19 @@
    ]
   ]
  },
+ "number_skips.co_number_1": {
+  "key": [
+   [
+    "number",
+    1
+   ],
+   [
+    "company_id",
+    1
+   ]
+  ],
+  "unique": true
+ },
  "parking_slots.id_1": {
   "key": [
    [
@@ -2628,6 +2697,19 @@
     -1
    ]
   ]
+ },
+ "payments.co_receipt_number_1": {
+  "key": [
+   [
+    "receipt_number",
+    1
+   ],
+   [
+    "company_id",
+    1
+   ]
+  ],
+  "unique": true
  },
  "payments.company_id_1_payment_date_-1": {
   "key": [
@@ -2876,15 +2958,6 @@
     -1
    ]
   ]
- },
- "payments.receipt_number_1": {
-  "key": [
-   [
-    "receipt_number",
-    1
-   ]
-  ],
-  "unique": true
  },
  "payments.received_instrument": {
   "key": [
@@ -3156,6 +3229,23 @@
    ]
   ]
  },
+ "refunds.co_uniq_refund_number_bucket": {
+  "key": [
+   [
+    "refund_number",
+    1
+   ],
+   [
+    "bucket",
+    1
+   ],
+   [
+    "company_id",
+    1
+   ]
+  ],
+  "unique": true
+ },
  "refunds.company_id_1_paid_date_1": {
   "key": [
    [
@@ -3233,6 +3323,24 @@
     1
    ]
   ],
+  "unique": true
+ },
+ "service_requests.co_uniq_ticket_number": {
+  "key": [
+   [
+    "ticket_number",
+    1
+   ],
+   [
+    "company_id",
+    1
+   ]
+  ],
+  "partialFilterExpression": {
+   "ticket_number": {
+    "$type": "string"
+   }
+  },
   "unique": true
  },
  "service_requests.company_id_1_status_1_created_at_-1": {
@@ -3331,13 +3439,35 @@
    ]
   ]
  },
- "settings.key_1": {
+ "settings.co_key_1": {
   "key": [
    [
     "key",
     1
+   ],
+   [
+    "company_id",
+    1
    ]
   ],
+  "unique": true
+ },
+ "site_visits.co_uniq_visit_number": {
+  "key": [
+   [
+    "visit_number",
+    1
+   ],
+   [
+    "company_id",
+    1
+   ]
+  ],
+  "partialFilterExpression": {
+   "visit_number": {
+    "$type": "string"
+   }
+  },
   "unique": true
  },
  "site_visits.company_id_1_date_1_slot_start_1": {
@@ -3552,6 +3682,42 @@
   ],
   "partialFilterExpression": {
    "pin_phone": {
+    "$type": "string"
+   }
+  },
+  "unique": true
+ },
+ "waivers.co_uniq_cn_number": {
+  "key": [
+   [
+    "cn_number",
+    1
+   ],
+   [
+    "company_id",
+    1
+   ]
+  ],
+  "partialFilterExpression": {
+   "cn_number": {
+    "$type": "string"
+   }
+  },
+  "unique": true
+ },
+ "waivers.co_uniq_waiver_number": {
+  "key": [
+   [
+    "waiver_number",
+    1
+   ],
+   [
+    "company_id",
+    1
+   ]
+  ],
+  "partialFilterExpression": {
+   "waiver_number": {
     "$type": "string"
    }
   },

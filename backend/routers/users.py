@@ -98,7 +98,9 @@ async def list_users(params: ListParams = Depends(), user: dict = Depends(requir
 @router.post("", status_code=201)
 async def create_user(body: UserCreate, request: Request, user: dict = Depends(require("admin.user.create"))):
     email = body.email.lower()
-    if await db.users.find_one({"email": email}):
+    with __import__("core.company_scope", fromlist=["x"]).platform("an email is one login across the platform"):
+        taken = await db.users.find_one({"email": email}, {"_id": 1})
+    if taken:
         raise ApiError(409, "A user with this email already exists", "DUPLICATE_EMAIL")
     role_ids = body.role_ids or ([body.role_id] if body.role_id else [])
     if not role_ids:  # R1: new users default to Employee (= no access) until granted

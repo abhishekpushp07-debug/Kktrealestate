@@ -11,7 +11,7 @@ DEFAULT_RETENTION_MONTHS = 24
 
 
 async def retention_months() -> int:
-    c = await db.companies.find_one({}, {"_id": 0, "audit_retention_months": 1})
+    c = await __import__("services.company_home", fromlist=["x"]).home_company({"_id": 0, "audit_retention_months": 1})
     return int((c or {}).get("audit_retention_months") or DEFAULT_RETENTION_MONTHS)
 
 
