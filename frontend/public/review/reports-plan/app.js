@@ -21,7 +21,7 @@ const jT = (key) => JW[TH.towers[key]] || null;
 const jP = (p) => JW[TH.projects[p] || TH.projects[PCODE[p]]] || null;
 const jv = (j) => (j ? `--g1:${j.g1};--g2:${j.g2};--ring:${j.ring};--t1:${j.triad[0]};--t2:${j.triad[1]};--t3:${j.triad[2]};--tint:${j.tint};--c1:${j.acc};--c2:${j.ring};--c2s:${j.tint};--c2a:${j.ring}66` : "");
 const jdot = (j) => (j ? `<i class="jdot" style="background:linear-gradient(135deg,${j.g1},${j.g2})" title="${j.name}"></i>` : "");
-const tdot = (key) => jdot(jT(key)) + esc(key);
+const tdot = (key) => jdot(jT(key)) + window.esc(key);
 const GLY = (l) => (/^(Received|Recd)/i.test(l) ? "✓ " : /^Due/i.test(l) ? "⚑ " : /^Not billed/i.test(l) ? "○ " : "");
 const vars = (s) => `--c1:${s.c1};--c2:${s.c2};--c2a:${s.c2a};--c2s:${s.c2s};--t1:${s.t[0]};--t2:${s.t[1]};--t3:${s.t[2]};--sc:${s.c1}`;
 const tid = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -31,8 +31,8 @@ const sym = { up: "▲", dn: "▼", eq: "■" };
 const dl = (a, b, f, tail = "last month") => ({ dir: arrow(a, b), text: `${sym[arrow(a, b)]} ${f(a)} this month · ${f(b)} ${tail}` });
 
 /* ---------- building blocks ---------- */
-const cubes = (l) => `<div class="cubes">${l.map((k, i) => `<div class="cube ${k.cls || ""}" style="--i:${i}" data-testid="kpi-${k.id}"><div class="l">${esc(k.l)}</div><div class="v num">${k.v}</div>${k.s ? `<div class="s">${k.s}</div>` : ""}${k.d ? `<div class="d ${k.d.dir}">${k.d.text}</div>` : ""}</div>`).join("")}</div>`;
-const panel = (t, body, sub = "", id = "") => `<div class="panel" ${id ? `data-testid="${id}"` : ""}><h3>${esc(t)}</h3>${sub ? `<div class="sub">${sub}</div>` : ""}${body}</div>`;
+const cubes = (l) => `<div class="cubes">${l.map((k, i) => `<div class="cube ${k.cls || ""}" style="--i:${i}" data-testid="kpi-${k.id}"><div class="l">${window.esc(k.l)}</div><div class="v num">${k.v}</div>${k.s ? `<div class="s">${k.s}</div>` : ""}${k.d ? `<div class="d ${k.d.dir}">${k.d.text}</div>` : ""}</div>`).join("")}</div>`;
+const panel = (t, body, sub = "", id = "") => `<div class="panel" ${id ? `data-testid="${id}"` : ""}><h3>${window.esc(t)}</h3>${sub ? `<div class="sub">${sub}</div>` : ""}${body}</div>`;
 const tells = (l) => `<div class="tells" data-testid="tells"><h3>What this tells you</h3><ol>${l.map((x) => `<li>${x}</li>`).join("")}</ol></div>`;
 function ring(p, col = "#fff") {
   const r = 23, c = 2 * Math.PI * r, v = Math.max(0, Math.min(100, p));
@@ -41,33 +41,33 @@ function ring(p, col = "#fff") {
 function card(o, i = 0) {
   const tot = o.bar ? o.bar.reduce((a, b) => a + Math.max(b[0], 0), 0) || 1 : 1;
   return `<article class="scard" style="--i:${i};${jv(o.j)}" data-testid="card-${tid(o.title)}">
-    <header class="crest"><div>${o.j ? `<div class="jtag">◆ ${o.j.name}</div>` : ""}<div class="ct">${esc(o.title)}</div><div class="cs">${o.sub || ""}</div></div>${o.ring != null ? ring(o.ring, "var(--ring, var(--c2))") : ""}</header>
-    <div class="body"><div class="tiles">${o.tiles.map(([l, v, c]) => `<div class="tile3"><div class="l">${c === "pos" ? "✓ " : c === "neg" ? "⚑ " : ""}${esc(l)}</div><div class="v num ${c || ""}">${v}</div></div>`).join("")}</div>
-    ${o.bar ? `<div class="sbar">${o.bar.map(([v, c, l]) => `<i style="width:${(Math.max(v, 0) * 100) / tot}%;background:${c}" title="${esc(l)}"></i>`).join("")}</div><div class="sbar-l">${o.bar.map(([v, c, l]) => `<span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${c};margin-right:4px"></i>${GLY(l)}${esc(l)} ${pct(v, tot, 0)}</span>`).join("")}</div>` : ""}
-    ${o.chips ? `<div class="chips3">${o.chips.map(([l, v, st]) => `<span class="ch-${tid(l)}" ${st ? `style="${st}"` : ""}><em>${esc(l)}</em>${v}</span>`).join("")}</div>` : ""}
-    ${o.more ? `<details class="more"><summary data-testid="card-more-${tid(o.title)}">More · ${o.more.length} measures</summary><div class="mgrid">${o.more.map(([l, v]) => `<div><small>${esc(l)}</small><b>${v}</b></div>`).join("")}</div></details>` : ""}</div></article>`;
+    <header class="crest"><div>${o.j ? `<div class="jtag">◆ ${o.j.name}</div>` : ""}<div class="ct">${window.esc(o.title)}</div><div class="cs">${o.sub || ""}</div></div>${o.ring != null ? ring(o.ring, "var(--ring, var(--c2))") : ""}</header>
+    <div class="body"><div class="tiles">${o.tiles.map(([l, v, c]) => `<div class="tile3"><div class="l">${c === "pos" ? "✓ " : c === "neg" ? "⚑ " : ""}${window.esc(l)}</div><div class="v num ${c || ""}">${v}</div></div>`).join("")}</div>
+    ${o.bar ? `<div class="sbar">${o.bar.map(([v, c, l]) => `<i style="width:${(Math.max(v, 0) * 100) / tot}%;background:${c}" title="${window.esc(l)}"></i>`).join("")}</div><div class="sbar-l">${o.bar.map(([v, c, l]) => `<span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${c};margin-right:4px"></i>${GLY(l)}${window.esc(l)} ${pct(v, tot, 0)}</span>`).join("")}</div>` : ""}
+    ${o.chips ? `<div class="chips3">${o.chips.map(([l, v, st]) => `<span class="ch-${tid(l)}" ${st ? `style="${st}"` : ""}><em>${window.esc(l)}</em>${v}</span>`).join("")}</div>` : ""}
+    ${o.more ? `<details class="more"><summary data-testid="card-more-${tid(o.title)}">More · ${o.more.length} measures</summary><div class="mgrid">${o.more.map(([l, v]) => `<div><small>${window.esc(l)}</small><b>${v}</b></div>`).join("")}</div></details>` : ""}</div></article>`;
 }
 function totband(title, items) {
-  return `<div class="totband" data-testid="total-band"><div class="tt">${esc(title)}</div>${items.map(([l, v]) => `<div><small>${esc(l)}</small><b class="num">${v}</b></div>`).join("")}</div>`;
+  return `<div class="totband" data-testid="total-band"><div class="tt">${window.esc(title)}</div>${items.map(([l, v]) => `<div><small>${window.esc(l)}</small><b class="num">${v}</b></div>`).join("")}</div>`;
 }
 /* royal table: desktop table (sticky head + first column, gold rules, zebra, totals band); phone card rows (3 key figures + expand) */
 function rtable(cols, rows, tot, o = {}) {
-  const val = (c, r) => (c.f ? c.f(r[c.k], r) : esc(r[c.k] ?? ""));
+  const val = (c, r) => (c.f ? c.f(r[c.k], r) : window.esc(r[c.k] ?? ""));
   const cls = (c, r) => (c.r ? "r " : "") + (c.cls ? c.cls(r[c.k], r) : "");
-  const head = `<tr>${cols.map((c) => `<th class="${c.r ? "r" : ""}">${esc(c.l)}</th>`).join("")}</tr>`;
+  const head = `<tr>${cols.map((c) => `<th class="${c.r ? "r" : ""}">${window.esc(c.l)}</th>`).join("")}</tr>`;
   const tr = (r, t) => `<tr class="${t ? "tot" : ""}">${cols.map((c) => `<td class="${cls(c, r)}">${val(c, r)}</td>`).join("")}</tr>`;
   const keys = (o.key || cols.slice(1, 4).map((c) => c.k)).map((k) => cols.find((c) => c.k === k));
   const rest = cols.slice(1).filter((c) => !keys.includes(c) && c.k !== o.sub);
   const sub = o.sub ? cols.find((c) => c.k === o.sub) : null;
-  const card = (r, t) => `<div class="rrow ${t ? "tot" : ""}"><div class="rh"><span>${val(cols[0], r)}</span>${sub ? `<small>${val(sub, r)}</small>` : ""}</div><div class="k3">${keys.map((c) => `<div><small>${esc(c.l)}</small><b class="${c.cls ? c.cls(r[c.k], r) : ""}">${c.pf ? c.pf(r[c.k], r) : val(c, r)}</b></div>`).join("")}</div>${rest.length && !t ? `<details class="more"><summary>More</summary><div class="mgrid">${rest.map((c) => `<div><small>${esc(c.l)}</small><b>${val(c, r)}</b></div>`).join("")}</div></details>` : ""}</div>`;
-  return `${o.tools ? `<div class="ttools">${o.tools.map((x) => `<span>${esc(x)}</span>`).join("")}</div>` : ""}
+  const card = (r, t) => `<div class="rrow ${t ? "tot" : ""}"><div class="rh"><span>${val(cols[0], r)}</span>${sub ? `<small>${val(sub, r)}</small>` : ""}</div><div class="k3">${keys.map((c) => `<div><small>${window.esc(c.l)}</small><b class="${c.cls ? c.cls(r[c.k], r) : ""}">${c.pf ? c.pf(r[c.k], r) : val(c, r)}</b></div>`).join("")}</div>${rest.length && !t ? `<details class="more"><summary>More</summary><div class="mgrid">${rest.map((c) => `<div><small>${window.esc(c.l)}</small><b>${val(c, r)}</b></div>`).join("")}</div></details>` : ""}</div>`;
+  return `${o.tools ? `<div class="ttools">${o.tools.map((x) => `<span>${window.esc(x)}</span>`).join("")}</div>` : ""}
   <div class="rt-desk"><div class="rtable-wrap"><table class="rt"><thead>${head}</thead><tbody>${rows.map((r) => tr(r)).join("")}${tot ? tr(tot, true) : ""}</tbody></table></div></div>
   <div class="rt-phone"><div class="rrows">${rows.map((r) => card(r)).join("")}${tot ? card(tot, true) : ""}</div></div>`;
 }
 const money = (k, l, x = {}) => ({ k, l, r: true, f: (v) => (v === undefined || v === "" ? "" : exact(v)), pf: (v) => (v === undefined || v === "" ? "" : inr(v, 2)), ...x });
-const seg = (name, opts, on) => `<div class="seg" role="tablist" data-seg="${name}">${opts.map(([k, l]) => `<button data-k="${k}" data-on="${k === on}" data-testid="seg-${name}-${k}">${esc(l)}</button>`).join("")}</div>`;
-const pband = (p, n) => { const j = jP(p); return `<div class="pband" style="${jv(j)}" data-testid="project-band-${tid(p)}"><div><div class="jtag">◆ ${j ? j.name : ""} · project</div><b>${esc(p)}</b></div><small>${n} tower${n > 1 ? "s" : ""}${n > 1 ? '<span class="swipe"> · swipe</span>' : ""}</small></div>`; };
-const ptot = (p, items) => { const j = jP(p); return `<div class="ptot" style="${jv(j)}" data-testid="project-total-${tid(p)}"><div class="tt">All towers · ${esc(p)}</div>${items.map(([l, v]) => `<div><small>${GLY(l)}${esc(l)}</small><b class="num">${v}</b></div>`).join("")}</div>`; };
+const seg = (name, opts, on) => `<div class="seg" role="tablist" data-seg="${name}">${opts.map(([k, l]) => `<button data-k="${k}" data-on="${k === on}" data-testid="seg-${name}-${k}">${window.esc(l)}</button>`).join("")}</div>`;
+const pband = (p, n) => { const j = jP(p); return `<div class="pband" style="${jv(j)}" data-testid="project-band-${tid(p)}"><div><div class="jtag">◆ ${j ? j.name : ""} · project</div><b>${window.esc(p)}</b></div><small>${n} tower${n > 1 ? "s" : ""}${n > 1 ? '<span class="swipe"> · swipe</span>' : ""}</small></div>`; };
+const ptot = (p, items) => { const j = jP(p); return `<div class="ptot" style="${jv(j)}" data-testid="project-total-${tid(p)}"><div class="tt">All towers · ${window.esc(p)}</div>${items.map(([l, v]) => `<div><small>${GLY(l)}${window.esc(l)}</small><b class="num">${v}</b></div>`).join("")}</div>`; };
 const carouselByProject = (groups) => groups.map(([p, cs, tot]) => `<div class="pgroup">${pband(p, cs.length)}<div class="carousel">${cs.join("")}</div>${tot ? ptot(p, tot) : ""}</div>`).join("");
 const groupBy = (arr, f) => { const m = new Map(); arr.forEach((x) => { const k = f(x); m.set(k, [...(m.get(k) || []), x]); }); return [...m.entries()]; };
 
@@ -81,13 +81,13 @@ const BASEF = () => [
 function filters(m) {
   const n = 12 + m.extra.length;
   const chips = [...m.chips, ...m.extra.map((e) => `${e}: all`)];
-  return `<div class="fl only-phone"><button class="fbtn" data-sheet="${m.code}" data-testid="filters-button">Filters <i>${n} active</i></button><div class="fchips" data-testid="active-chips">${chips.map((c) => `<span class="fchip">${esc(c)}</span>`).join("")}</div></div>
+  return `<div class="fl only-phone"><button class="fbtn" data-sheet="${m.code}" data-testid="filters-button">Filters <i>${n} active</i></button><div class="fchips" data-testid="active-chips">${chips.map((c) => `<span class="fchip">${window.esc(c)}</span>`).join("")}</div></div>
   <div class="fl only-desk" data-testid="filter-row">${[["Project", "4 of 4"], ["Tower", "All"], ["Date", "FY 2026-27"], ["Compare", "Previous period"], ["Money", "Both"], ["Scale", "₹ Cr"]].map(([l, v]) => `<button class="fpill" data-sheet="${m.code}">${l} <b>${v}</b> ▾</button>`).join("")}<button class="fbtn" data-sheet="${m.code}" data-testid="more-filters">More filters <i>${n - 6 + 6} active</i></button><button class="fpill" style="background:var(--ink);color:#f3d58c">★ Saved views ▾</button></div>`;
 }
 function sheetHTML(m) {
   const groups = [...BASEF(), ...m.extra.map((e) => [e, m.extraOpts?.[e] || ["All"], "all"])];
-  return `<div class="grab"></div><h3>Filters <small>${m.code} · ${groups.length} active</small></h3>${groups.map(([l, opts, on]) => `<div class="fg"><b>${esc(l)} · multi-select</b><div class="opts">${opts.map((o) => `<button class="opt" data-on="${on === "all" || on.includes(o)}">${esc(o)}</button>`).join("")}</div></div>`).join("")}
-  <div class="fg"><b>As-of date</b><div class="opts"><button class="opt" data-on="true">${esc(D.as_of.split(",")[0])}</button></div></div>
+  return `<div class="grab"></div><h3>Filters <small>${m.code} · ${groups.length} active</small></h3>${groups.map(([l, opts, on]) => `<div class="fg"><b>${window.esc(l)} · multi-select</b><div class="opts">${opts.map((o) => `<button class="opt" data-on="${on === "all" || on.includes(o)}">${window.esc(o)}</button>`).join("")}</div></div>`).join("")}
+  <div class="fg"><b>As-of date</b><div class="opts"><button class="opt" data-on="true">${window.esc(D.as_of.split(",")[0])}</button></div></div>
   <div class="acts"><button class="btn-clear" data-close>Clear all</button><button class="btn-apply" data-close data-testid="filters-apply">Apply · show results</button></div>`;
 }
 
@@ -95,20 +95,20 @@ function sheetHTML(m) {
 function shell(m) {
   const s = S[m.sec];
   return `<section class="rep" data-testid="mock-${m.code}" style="${vars(s)}">
-  <div class="crown" data-testid="crown-${m.code}"><div class="rc">${m.code} · ${s.name}</div><h2>${esc(m.name)}</h2><div class="q">“${esc(m.q)}”</div>
-    <div class="meta">${m.money ? `<span class="seal" data-testid="seal-${m.code}">Ties to ledger ✓</span>` : `<span class="seal na">Counts from records</span>`}<span class="asof">As of ${esc(D.as_of)}</span></div></div>
+  <div class="crown" data-testid="crown-${m.code}"><div class="rc">${m.code} · ${s.name}</div><h2>${window.esc(m.name)}</h2><div class="q">“${window.esc(m.q)}”</div>
+    <div class="meta">${m.money ? `<span class="seal" data-testid="seal-${m.code}">Ties to ledger ✓</span>` : `<span class="seal na">Counts from records</span>`}<span class="asof">As of ${window.esc(D.as_of)}</span></div></div>
   ${filters(m)}
-  <nav class="rtabs" data-testid="report-tabs">${m.tabs.map((t, i) => `<button class="rtab ring5" data-tab="${t.k}" data-on="${i === 0}" data-testid="tab-${m.code}-${t.k}">${esc(t.l)}</button>`).join("")}</nav>
+  <nav class="rtabs" data-testid="report-tabs">${m.tabs.map((t, i) => `<button class="rtab ring5" data-tab="${t.k}" data-on="${i === 0}" data-testid="tab-${m.code}-${t.k}">${window.esc(t.l)}</button>`).join("")}</nav>
   ${m.tabs.map((t, i) => `<div class="pane" data-pane="${t.k}" data-on="${i === 0}" data-testid="pane-${m.code}-${t.k}">${t.html}</div>`).join("")}
-  <details class="defbox" data-testid="defs-${m.code}"><summary>Definitions · ${m.defs.length} terms</summary><div class="panel"><div class="defs">${m.defs.map(([a, b]) => `<div><b>${esc(a)}</b> — ${esc(b)}</div>`).join("")}</div>
+  <details class="defbox" data-testid="defs-${m.code}"><summary>Definitions · ${m.defs.length} terms</summary><div class="panel"><div class="defs">${m.defs.map(([a, b]) => `<div><b>${window.esc(a)}</b> — ${window.esc(b)}</div>`).join("")}</div>
   <div class="exports"><span>Royal PDF</span><span>Excel</span><span>Print A4 ${m.land ? "landscape" : "portrait"}</span></div></div></details>
-  <div class="sub" style="font-size:12px;color:var(--ink-3)">Replaces today's: ${esc(m.merges)}</div></section>`;
+  <div class="sub" style="font-size:12px;color:var(--ink-3)">Replaces today's: ${window.esc(m.merges)}</div></section>`;
 }
 
 /* ---------- FIN-1 ---------- */
 const F1 = D.FIN1, F1T = F1.totals;
 function towerCard(t, i) {
-  return card({ j: t.pj ? jP(t.tower) : jT(t.tower), title: short(t.tower), sub: `${esc(t.project)} · ${t.n} bookings`, ring: (t.received * 100) / (t.billed || 1),
+  return card({ j: t.pj ? jP(t.tower) : jT(t.tower), title: short(t.tower), sub: `${window.esc(t.project)} · ${t.n} bookings`, ring: (t.received * 100) / (t.billed || 1),
     tiles: [["Deal", inr(t.deal, 1)], ["Received", inr(t.received, 1), "pos"], ["Due", inr(t.due, 1), t.due ? "neg" : ""]],
     bar: [[t.received, M.received, "Received"], [t.due, M.due, "Due"], [t.notbilled, M.notbilled, "Not billed"]],
     chips: [["P5", inr(t.p5, 1)], ["Account", inr(t.account, 1)], ["Home loan", inr(t.loan, 1)]],
@@ -124,9 +124,9 @@ function projAgg() {
 const GROUPS = {
   tower: () => carouselByProject(groupBy(F1.towers, (t) => t.project).map(([p, ts]) => [p, ts.map(towerCard), [["Deal", inr(ts.reduce((a, t) => a + t.deal, 0))], ["Received", inr(ts.reduce((a, t) => a + t.received, 0))], ["Due", inr(ts.reduce((a, t) => a + t.due, 0))]]])),
   project: () => `<div class="cards">${projAgg().map((p, i) => towerCard({ ...p, tower: p.tower }, i).replace(/data-testid="card-[^"]+"/, `data-testid="card-project-${tid(p.tower)}"`)).join("")}</div>`,
-  customer: () => `<div class="sub">Top 10 bookings by balance due · each card wears its tower's jewel</div><div class="cards">${F1.rows.map((r, i) => card({ j: jT(r.tower), title: r.customer, sub: `${esc(r.flat)} · ${esc(r.tower)}`, ring: (r.received * 100) / (r.billed || 1),
+  customer: () => `<div class="sub">Top 10 bookings by balance due · each card wears its tower's jewel</div><div class="cards">${F1.rows.map((r, i) => card({ j: jT(r.tower), title: r.customer, sub: `${window.esc(r.flat)} · ${window.esc(r.tower)}`, ring: (r.received * 100) / (r.billed || 1),
     tiles: [["Deal", inr(r.deal, 1)], ["Received", inr(r.received, 1), "pos"], ["Due", inr(r.due, 1), "neg"]], bar: [[r.received, M.received, "Received"], [r.due, M.due, "Due"], [r.notbilled, M.notbilled, "Not billed"]],
-    chips: [["P5", inr(r.p5, 1)], ["Account", inr(r.account, 1)], ["Home loan", inr(r.loan, 1)]], more: [["Booking", esc(r.booking)], ["Bills raised", exact(r.billed)], ["Advance", exact(r.advance)], ["Not yet billed", exact(r.notbilled)]] }, i)).join("")}</div>`,
+    chips: [["P5", inr(r.p5, 1)], ["Account", inr(r.account, 1)], ["Home loan", inr(r.loan, 1)]], more: [["Booking", window.esc(r.booking)], ["Bills raised", exact(r.billed)], ["Advance", exact(r.advance)], ["Not yet billed", exact(r.notbilled)]] }, i)).join("")}</div>`,
   month: () => `<div class="sub">Ledger movement per month (all projects)</div><div class="cards">${Object.entries(F1.ledger_month).reverse().map(([m, v], i) => card({ title: mlabel(m), sub: "bills raised vs money in", ring: (v.jama * 100) / (v.udhar || 1),
     tiles: [["Billed", inr(v.udhar, 1)], ["Received", inr(v.jama, 1), "pos"], ["Net", inr(v.udhar - v.jama, 1), v.udhar > v.jama ? "neg" : "pos"]], bar: [[v.jama, M.received, "Received"], [Math.max(v.udhar - v.jama, 0), "#c0392b", "Still open"]] }, i)).join("")}</div>`,
 };
@@ -146,7 +146,7 @@ function FIN1() {
         { id: "not-billed", l: "Not yet billed", v: inr(t.notbilled), s: "stages to come" },
         { id: "advance", l: "Advance held", v: inr(t.advance), s: `${D.CUS1.advance_holders} bookings` },
         { id: "refunds", l: "Refunds owed", v: inr(F1.refunds_owed), d: { dir: "eq", text: "■ nothing pending" } },
-      ]) + panel("From the total deal to what is still due", waterfall([
+      ]) + panel("From the total deal to what is still due", window.waterfall([
         { label: "Total deal", value: t.deal, kind: "total", color: "#0f5c3d" }, { label: "Not yet|billed", value: t.notbilled, kind: "minus", color: "#c9d2de" },
         { label: "Bills|raised", value: t.billed, kind: "sub", color: "#17694a" }, { label: "Received", value: t.received, kind: "minus", color: "#2fa865" },
         { label: "Waived", value: t.waived, kind: "minus", color: "#d9b45a" }, { label: "Net|due", value: t.due - t.advance, kind: "sub", color: "#c0392b" }]) +
@@ -156,10 +156,10 @@ function FIN1() {
       { k: "p5acc", l: "P5 vs Account", html: `<div class="two">${panel("Received, by share", window.donut([{ label: "P5", value: t.p5, color: "#17694a" }, { label: "Account", value: t.account, color: "#d9b45a" }, { label: "Other charges", value: t.other, color: "#8a63d2" }], inr(t.received), "received"), "", "hero-FIN-1-p5acc")}
         ${panel("Share per tower", hStacked(F1.towers.map((x) => short(x.tower)), [{ label: "P5", color: "#17694a", values: F1.towers.map((x) => x.p5) }, { label: "Account", color: "#d9b45a", values: F1.towers.map((x) => x.account) }, { label: "Other", color: "#8a63d2", values: F1.towers.map((x) => x.other) }], { L: 110 }) + legend([["P5", "#17694a"], ["Account", "#d9b45a"], ["Other charges", "#8a63d2"]]))}</div>` +
         cubes([{ id: "p5", l: "P5 received", v: inr(t.p5), s: pct(t.p5, t.received, 0) }, { id: "account", l: "Account received", v: inr(t.account), s: pct(t.account, t.received, 0) + ` · home loan ${inr(t.loan)}` }, { id: "other", l: "Other charges", v: inr(t.other), s: pct(t.other, t.received, 1) }]) },
-      { k: "table", l: "Table", html: panel("Project → tower", rtable([{ k: "tower", l: "Project · Tower", f: (v, r) => (r.project === "" ? esc(v) : tdot(v)) }, money("deal", "Total deal"), money("received", "Received", { cls: () => "pos" }), money("due", "Balance due", { cls: () => "neg" }), { k: "n", l: "Bookings", r: true }, money("billed", "Bills raised"), money("advance", "Advance"), money("notbilled", "Not yet billed"), { k: "pc", l: "% collected", r: true }], trows, ttot, { tools: ["Group: Project → Tower", "Columns ▾", "Sort: Due ↓"] }), "Totals band = the whole company", "table-FIN-1") },
+      { k: "table", l: "Table", html: panel("Project → tower", rtable([{ k: "tower", l: "Project · Tower", f: (v, r) => (r.project === "" ? window.esc(v) : tdot(v)) }, money("deal", "Total deal"), money("received", "Received", { cls: () => "pos" }), money("due", "Balance due", { cls: () => "neg" }), { k: "n", l: "Bookings", r: true }, money("billed", "Bills raised"), money("advance", "Advance"), money("notbilled", "Not yet billed"), { k: "pc", l: "% collected", r: true }], trows, ttot, { tools: ["Group: Project → Tower", "Columns ▾", "Sort: Due ↓"] }), "Totals band = the whole company", "table-FIN-1") },
       { k: "insights", l: "Insights", html: tells([
         `We have collected <b>${pct(t.received, t.billed)}</b> of everything billed (${inr(t.received)} of ${inr(t.billed)}).`,
-        `<b>${esc(big.tower)}</b> holds <b>${pct(big.due, t.due, 0)}</b> of all dues — ${inr(big.due)} across ${big.n} bookings.`,
+        `<b>${window.esc(big.tower)}</b> holds <b>${pct(big.due, t.due, 0)}</b> of all dues — ${inr(big.due)} across ${big.n} bookings.`,
         `${inr(t.notbilled)} (${pct(t.notbilled, t.deal, 0)} of the total deal) is not billed yet; it becomes bills as stages complete.`,
         `P5 is ${pct(t.p5, t.received, 0)} of money received; Account is ${pct(t.account, t.received, 0)}, of which home loans ${inr(t.loan)}.`,
         `${D.CUS1.advance_holders} bookings have paid ahead and hold ${inr(t.advance)} in advance.`]) },
@@ -180,7 +180,7 @@ function FIN2() {
         { id: "collected", l: "Collected · 12 mo", v: inr(f.total), s: `${T(f.count)} receipts` }, { id: "this-month", l: "This month", v: inr(f.this_month), d: dl(f.this_month, f.last_month, inr) },
         { id: "average", l: "Average receipt", v: inr(Math.round(f.total / f.count)) }, { id: "loan", l: "Home-loan money", v: inr(f.loan), s: pct(f.loan, f.total, 0) }]) +
         panel("Money in, month by month", stackedBars(f.months.map(mlabel), keys.map((k) => ({ label: MODE[k][0], color: MODE[k][1], values: f.by_month.map((m) => m[k] || 0) })), { top: true }) + legend(keys.map((k) => MODE[k])), "stacked by mode", "hero-FIN-2-overview") },
-      { k: "daybook", l: "Day book", html: panel("Day book (Roznamcha) · latest 12", rtable([{ k: "customer", l: "Customer" }, money("amt", "Amount"), { k: "mode", l: "Mode" }, { k: "date", l: "Date" }, { k: "no", l: "Receipt no." }, { k: "flat", l: "Flat" }, { k: "bank", l: "Bank" }, { k: "share", l: "Share", f: (v) => (v === "Cash" ? "P5" : esc(v)) }], reg, { customer: `Σ these ${reg.length}`, amt: reg.reduce((a, r) => a + r.amt, 0) }, { key: ["amt", "mode", "date"], sub: "no" }), `The full day book has ${T(f.count)} receipts = ${exact(f.total)}`) },
+      { k: "daybook", l: "Day book", html: panel("Day book (Roznamcha) · latest 12", rtable([{ k: "customer", l: "Customer" }, money("amt", "Amount"), { k: "mode", l: "Mode" }, { k: "date", l: "Date" }, { k: "no", l: "Receipt no." }, { k: "flat", l: "Flat" }, { k: "bank", l: "Bank" }, { k: "share", l: "Share", f: (v) => (v === "Cash" ? "P5" : window.esc(v)) }], reg, { customer: `Σ these ${reg.length}`, amt: reg.reduce((a, r) => a + r.amt, 0) }, { key: ["amt", "mode", "date"], sub: "no" }), `The full day book has ${T(f.count)} receipts = ${exact(f.total)}`) },
       { k: "bank", l: "Bank-wise", html: `<div class="cards">${banks.map(([b, v], i) => card({ title: b.replace(/\*+/, "··"), sub: "12 months", ring: (v * 100) / f.total, tiles: [["Received", inr(v, 1), "pos"], ["Share", pct(v, f.total, 0)], ["Of total", inr(f.total, 1)]] }, i)).join("")}</div>` + totband("All banks and cash", [["Received", inr(f.total)], ["Receipts", T(f.count)], ["Avg", inr(Math.round(f.total / f.count))]]) },
       { k: "cheques", l: "Cheques", html: `<div class="cards">${card({ title: "Cheques in hand", sub: "received, not yet cleared", tiles: [["Amount", inr(f.cheques_in_hand, 1)], ["Count", T(f.cheques_in_hand_n)], ["Bounced", "0"]] })}${card({ title: "Cheques cleared", sub: "12 months", tiles: [["Cheque", inr(f.modes.CHEQUE || 0, 1), "pos"], ["DD", inr(f.modes.DD || 0, 1), "pos"], ["Share", pct((f.modes.CHEQUE || 0) + (f.modes.DD || 0), f.total, 0)]] }, 1)}</div>` },
       { k: "modes", l: "Modes", html: `<div class="two">${panel("By mode", window.donut(keys.filter((k) => f.modes[k]).map((k) => ({ label: MODE[k][0], value: f.modes[k], color: MODE[k][1] })), inr(f.total), "12 months"), "", "hero-FIN-2-modes")}${panel("Top 10 payers", hbars(f.top_payers, "#17694a", { L: 140 }))}</div>` },
@@ -260,16 +260,16 @@ function CUS1() {
     sec: "cus", code: "CUS-1", name: "Customer 360 Statement Book", q: "Everything about one customer, or all of them, one page each", money: true, merges: "customer-statement, customer-status, customer-directory",
     chips: [`${b.customer} · ${b.flat}`, "Regular first, then Family"], extra: ["Customer", "Has dues"], extraOpts: { Customer: c.directory.map((d) => d.customer), "Has dues": ["Yes", "No"] },
     tabs: [
-      { k: "statement", l: "Statement", html: `<div class="cards" style="grid-template-columns:1fr">${card({ j: jT(b.tower), title: b.customer, sub: `${esc(b.booking)} · ${esc(c.phone)}`, ring: (b.received * 100) / b.billed,
+      { k: "statement", l: "Statement", html: `<div class="cards" style="grid-template-columns:1fr">${card({ j: jT(b.tower), title: b.customer, sub: `${window.esc(b.booking)} · ${window.esc(c.phone)}`, ring: (b.received * 100) / b.billed,
         tiles: [["Billed", inr(b.billed, 2)], ["Received", inr(b.received, 2), "pos"], ["Balance", b.due ? inr(-b.due, 2) : "Settled ✓", b.due ? "neg" : "pos"]],
         bar: [[c.p5_paid, "#2350b8", "P5 recd"], [c.acct_paid, "#c9a24a", "Account recd"], [c.oc_paid, "#8a63d2", "Other recd"], [c.oc_due + c.p5_due + c.acct_due, M.due, "Due"]],
-        chips: [["Project", esc(D.projects[b.tower.split(" · ")[0]] || ""), `background:linear-gradient(135deg,${jP(b.tower.split(" · ")[0]).g1},${jP(b.tower.split(" · ")[0]).g2});color:#fff`], ["Flat", `${esc(b.flat)} · ${esc(short(b.tower))}`, `background:linear-gradient(135deg,${jT(b.tower).g1},${jT(b.tower).g2});color:#fff`], ["Plan billed", c.plan_pct + " %"], ["Construction", c.constr_pct + " %"], ["Other charges due", inr(c.oc_due)]],
+        chips: [["Project", window.esc(D.projects[b.tower.split(" · ")[0]] || ""), `background:linear-gradient(135deg,${jP(b.tower.split(" · ")[0]).g1},${jP(b.tower.split(" · ")[0]).g2});color:#fff`], ["Flat", `${window.esc(b.flat)} · ${window.esc(short(b.tower))}`, `background:linear-gradient(135deg,${jT(b.tower).g1},${jT(b.tower).g2});color:#fff`], ["Plan billed", c.plan_pct + " %"], ["Construction", c.constr_pct + " %"], ["Other charges due", inr(c.oc_due)]],
         more: [["P5 received", exact(c.p5_paid)], ["P5 due", exact(c.p5_due)], ["Account received", exact(c.acct_paid)], ["Account due", exact(c.acct_due)], ["Other charges received", exact(c.oc_paid)], ["Other charges due", exact(c.oc_due)], ["Ledger lines", T(L.length)], ["Total deal", exact(b.deal)]] })}</div>` +
         panel("Running balance", line(L.map((l, i) => (i % 6 ? "" : l.date.slice(2, 7))), [{ label: "Balance", color: "#2350b8", values: L.map((l) => Math.max(l.bal, 0)) }]), "after each ledger line", "hero-CUS-1-statement") +
-        tells([`${esc(b.customer)} has been billed ${inr(b.billed)} and has paid ${inr(b.received)}; ${b.due ? `${inr(b.due)} is still due, all of it other charges` : "fully settled"}.`, `Construction ${c.constr_pct} % and plan billed ${c.plan_pct} %: billing is in step.`]) },
+        tells([`${window.esc(b.customer)} has been billed ${inr(b.billed)} and has paid ${inr(b.received)}; ${b.due ? `${inr(b.due)} is still due, all of it other charges` : "fully settled"}.`, `Construction ${c.constr_pct} % and plan billed ${c.plan_pct} %: billing is in step.`]) },
       { k: "bills", l: "Bills", html: panel(`Bills · ${bills.length} lines`, rtable(lcols("udhar", "Bill"), bills, { note: "All bills", udhar: U }, { key: ["udhar", "date", "type"] }), `Σ = ${exact(U)} = billed`) },
       { k: "receipts", l: "Receipts", html: panel(`Receipts · ${recs.length} lines`, rtable(lcols("jama", "Received"), recs, { note: "All receipts", jama: J }, { key: ["jama", "date", "type"] }), `Σ = ${exact(J)} = received + waived`) },
-      { k: "directory", l: "Directory", html: `<div class="sub">${c.customers} customers · ${c.active} live bookings · most due first</div><div class="cards">${c.directory.map((r, i) => card({ j: jT(r.tower), title: r.customer, sub: `${esc(r.flat)} · ${esc(short(r.tower))}`, ring: (r.received * 100) / (r.billed || 1), tiles: [["Deal", inr(r.deal, 1)], ["Received", inr(r.received, 1), "pos"], ["Due", inr(r.due, 1), "neg"]] }, i)).join("")}</div>` },
+      { k: "directory", l: "Directory", html: `<div class="sub">${c.customers} customers · ${c.active} live bookings · most due first</div><div class="cards">${c.directory.map((r, i) => card({ j: jT(r.tower), title: r.customer, sub: `${window.esc(r.flat)} · ${window.esc(short(r.tower))}`, ring: (r.received * 100) / (r.billed || 1), tiles: [["Deal", inr(r.deal, 1)], ["Received", inr(r.received, 1), "pos"], ["Due", inr(r.due, 1), "neg"]] }, i)).join("")}</div>` },
     ],
     defs: [["Statement book", "one page per customer."], ["Udhar / Jama", "bill raised / money received or waived."], ["Family", "family members, listed after Regular customers."]],
   };
@@ -278,7 +278,7 @@ function CUS1() {
 /* ---------- INV-1 ---------- */
 function INV1() {
   const v = D.INV1, cnt = v.counts, order = ["Available", "Hold", "Booked", "Sold", "Blocked", "Landowner"];
-  const board = v.board.map((tw) => `<div class="btower" style="${jv(jT(tw.tower))}"><div class="bcrest"><span class="jtag">◆ ${jT(tw.tower).name}</span><b>${esc(short(tw.tower))}</b><small>${esc(D.projects[tw.tower.split(" · ")[0]] || "")}</small></div>${tw.floors.map((f) => `<div class="bfloor"><em>${f.floor}</em>${f.flats.map((x) => `<div class="ftile" style="background:${ST[x.s]}" title="${esc(x.n)} · ${esc(x.s)}">${esc(x.n)}<small>${esc(x.t)}${x.a ? " · " + x.a : ""}</small></div>`).join("")}</div>`).join("")}</div>`).join("");
+  const board = v.board.map((tw) => `<div class="btower" style="${jv(jT(tw.tower))}"><div class="bcrest"><span class="jtag">◆ ${jT(tw.tower).name}</span><b>${window.esc(short(tw.tower))}</b><small>${window.esc(D.projects[tw.tower.split(" · ")[0]] || "")}</small></div>${tw.floors.map((f) => `<div class="bfloor"><em>${f.floor}</em>${f.flats.map((x) => `<div class="ftile" style="background:${ST[x.s]}" title="${window.esc(x.n)} · ${window.esc(x.s)}">${window.esc(x.n)}<small>${window.esc(x.t)}${x.a ? " · " + x.a : ""}</small></div>`).join("")}</div>`).join("")}</div>`).join("");
   const sold = (c) => (c.Booked || 0) + (c.Sold || 0);
   const tc = Object.entries(v.towers).map(([t, c]) => ({ t, c, n: order.reduce((a, s) => a + (c[s] || 0), 0) }));
   const types = {}; v.board.forEach((tw) => tw.floors.forEach((f) => f.flats.forEach((x) => { const k = x.t || "—"; types[k] = types[k] || {}; types[k][x.s] = (types[k][x.s] || 0) + 1; })));
@@ -307,9 +307,9 @@ function PRJ2() {
     tabs: [
       { k: "overview", l: "Overview", html: cubes([{ id: "done", l: "Stages done", v: T(p.done), d: { dir: "up", text: `▲ ${p.done30} in the last 30 days` } }, { id: "instep", l: "Towers in step", v: `${inStep} / ${rows.length}` }, { id: "unbilled", l: "Unbilled completed", v: T(unb), s: "must be 0 ✓" }, { id: "billed", l: "Billed so far", v: inr(billed), s: "= FIN-1 bills raised" }]) +
         panel("Tower stage vs billed %", dual + legend([["Tower stage %", "#e2a790"], ["Billed % (avg)", "#6a45b5"]]), "", "hero-PRJ-2-overview") +
-        tells([`All ${inStep} of ${rows.length} towers are billed up to the stage each booking has reached.`, ...rows.filter((r) => r.special).map((r) => `${esc(r.tower)} averages ${r.billed_pct} % because ${r.special} bookings follow the P5-first rule; each is fully billed for its rule.`)]) },
-      { k: "tower", l: "Per tower", html: `<div class="cards">${rows.map((r, i) => card({ j: jT(r.tower), title: short(r.tower), sub: `${esc(D.projects[r.tower.split(" · ")[0]] || "")} · ${r.n} bookings`, ring: r.constr, tiles: [["Stage", r.constr + " %"], ["Billed avg", r.billed_pct + " %"], ["Unbilled", inr(r.unbilled, 0), "pos"]], bar: [[r.billed_pct, "#6a45b5", "Billed"], [100 - r.billed_pct, "#eee6d6", "Plan left"]], chips: [["P5-first", T(r.special)], ["Behind", T(r.unbilled_n)], ["Billed vs own stage", "100 % ✓"]], more: [["Bills raised", exact(r.billed)], ["Bookings", T(r.n)]] }, i)).join("")}</div>` + totband("All towers", [["Bills raised", inr(billed)], ["Unbilled", inr(0)], ["Behind", T(unb)]]) },
-      { k: "unbilled", l: "Unbilled stages", html: `<div class="okbox" data-testid="hero-PRJ-2-unbilled">None — every completed stage is billed ✓</div>` + panel("Latest completed stages", `<ul class="list">${p.stages.slice(0, 8).map((s) => `<li><span>${esc(s.tower)} · ${esc(s.stage)}</span><b>${esc(s.on)}</b></li>`).join("")}</ul>`) },
+        tells([`All ${inStep} of ${rows.length} towers are billed up to the stage each booking has reached.`, ...rows.filter((r) => r.special).map((r) => `${window.esc(r.tower)} averages ${r.billed_pct} % because ${r.special} bookings follow the P5-first rule; each is fully billed for its rule.`)]) },
+      { k: "tower", l: "Per tower", html: `<div class="cards">${rows.map((r, i) => card({ j: jT(r.tower), title: short(r.tower), sub: `${window.esc(D.projects[r.tower.split(" · ")[0]] || "")} · ${r.n} bookings`, ring: r.constr, tiles: [["Stage", r.constr + " %"], ["Billed avg", r.billed_pct + " %"], ["Unbilled", inr(r.unbilled, 0), "pos"]], bar: [[r.billed_pct, "#6a45b5", "Billed"], [100 - r.billed_pct, "#eee6d6", "Plan left"]], chips: [["P5-first", T(r.special)], ["Behind", T(r.unbilled_n)], ["Billed vs own stage", "100 % ✓"]], more: [["Bills raised", exact(r.billed)], ["Bookings", T(r.n)]] }, i)).join("")}</div>` + totband("All towers", [["Bills raised", inr(billed)], ["Unbilled", inr(0)], ["Behind", T(unb)]]) },
+      { k: "unbilled", l: "Unbilled stages", html: `<div class="okbox" data-testid="hero-PRJ-2-unbilled">None — every completed stage is billed ✓</div>` + panel("Latest completed stages", `<ul class="list">${p.stages.slice(0, 8).map((s) => `<li><span>${window.esc(s.tower)} · ${window.esc(s.stage)}</span><b>${window.esc(s.on)}</b></li>`).join("")}</ul>`) },
     ],
     defs: [["Tower stage %", "highest stage reached by the tower's bookings."], ["Billed %", "share of the payment plan billed, averaged."], ["P5-first rule", "bills P5 first while the agreement is pending."], ["Unbilled completed", "a completed stage not billed. Must be 0."]],
   };
@@ -318,14 +318,14 @@ function PRJ2() {
 /* ---------- ENQ-1 ---------- */
 function ENQ1() {
   const e = D.ENQ1, s = e.steps, names = ["New", "Contacted", "Visit scheduled", "Visit done", "Negotiation", "Booked"];
-  const rows = Object.entries(e.by_project).map(([k, v]) => ({ p: jdot(jP(k)) + esc(D.projects[k] || "No project"), ...Object.fromEntries(names.map((n, i) => [n, v[i]])), conv: pct(v[5], v[0], 0) }));
+  const rows = Object.entries(e.by_project).map(([k, v]) => ({ p: jdot(jP(k)) + window.esc(D.projects[k] || "No project"), ...Object.fromEntries(names.map((n, i) => [n, v[i]])), conv: pct(v[5], v[0], 0) }));
   const tot = { p: "Total", ...Object.fromEntries(names.map((n, i) => [n, s[i].n])), conv: pct(s[5].n, s[0].n, 0) };
   return {
     sec: "enq", code: "ENQ-1", name: "Inquiry Funnel", q: "How many inquiries turn into bookings?", money: false, merges: "lead-funnel",
     chips: ["All projects", "All sources", "All time"], extra: ["Source", "Lead owner"], extraOpts: { Source: Object.keys(e.sources) },
     tabs: [
       { k: "funnel", l: "Funnel", html: cubes([{ id: "inq", l: "Inquiries", v: T(e.total), d: { dir: arrow(e.this_q, e.last_q), text: `${sym[arrow(e.this_q, e.last_q)]} ${e.this_q} last 90 d · ${e.last_q} before` } }, { id: "visit", l: "Visited", v: pct(s[3].n, e.total, 0) }, { id: "booked", l: "Booked", v: pct(s[5].n, e.total, 0) }, { id: "lost", l: "Lost", v: pct(e.lost, e.total, 0), cls: "due" }]) +
-        panel("From first call to booking", funnel(names.map((n, i) => ({ s: n, n: s[i].n })), "#b36a0c", "#d9902a", e.lost), "each lead at the furthest step it reached", "hero-ENQ-1-funnel") +
+        panel("From first call to booking", window.funnel(names.map((n, i) => ({ s: n, n: s[i].n })), "#b36a0c", "#d9902a", e.lost), "each lead at the furthest step it reached", "hero-ENQ-1-funnel") +
         tells([`${pct(s[5].n, e.total, 0)} of ${e.total} inquiries became bookings.`, `Biggest drop: New → Contacted, ${s[0].n - s[1].n} never reached.`, `After a visit, ${pct(s[5].n, s[3].n, 0)} book.`]) },
       { k: "source", l: "By source", html: `<div class="cards">${Object.entries(e.sources).map(([k, n], i) => card({ title: k, sub: "lead source", ring: ((e.src_booked[k] || 0) * 100) / n, tiles: [["Inquiries", T(n)], ["Visited", T(e.src_visit[k] || 0)], ["Booked", T(e.src_booked[k] || 0), "pos"]], bar: [[e.src_booked[k] || 0, "#b36a0c", "Booked"], [(e.src_visit[k] || 0) - (e.src_booked[k] || 0), "#e29a2a", "Visited, not booked"], [n - (e.src_visit[k] || 0), "#f0dcaa", "No visit"]] }, i)).join("")}</div>` },
       { k: "project", l: "By project", html: `<div class="cards">${Object.entries(e.by_project).map(([k, v], i) => card({ j: jP(k), title: D.projects[k] || "No project yet", sub: "inquiries by project", ring: (v[5] * 100) / (v[0] || 1), tiles: [["Inquiries", T(v[0])], ["Visited", T(v[3])], ["Booked", T(v[5]), "pos"]], bar: [[v[5], "#b36a0c", "Booked"], [v[3] - v[5], "#e29a2a", "Visited, not booked"], [v[0] - v[3], "#f0dcaa", "No visit"]] }, i)).join("")}</div>` + panel("Step counts by project", rtable([{ k: "p", l: "Project" }, { k: "New", l: "Inquiries", r: true }, { k: "Booked", l: "Booked", r: true }, { k: "conv", l: "Booked %", r: true }, ...names.slice(1, 5).map((n) => ({ k: n, l: n, r: true }))], rows, tot), "", "hero-ENQ-1-project") },
@@ -338,15 +338,15 @@ function ENQ1() {
 function START() {
   const cs = D.CS, rows = cs.rows, t = cs.total;
   const kv = (r) => [["Flats", T(r.flats)], ["Sold", T((r.sold_regular || 0) + (r.sold_family || 0))], ["Left", T(r.remaining)], ["Area sold (sq ft)", T(r.area_sqft)], ["Progress %", r.progress_pct == null ? "—" : r.progress_pct + " %"], ["Deal value", exact(r.total_deal_value)], ["Bills raised", exact(r.bills_raised)], ["Received P5", exact(r.cash_received)], ["Received Account", exact(r.account_self)], ["Received Home loan", exact(r.home_loan)], ["Received", exact(r.received)], ["Balance due", exact(r.total_due)], ["Advance", exact(r.advance_total)], ["Refunds owed", exact(r.refunds_owed)]];
-  const before = `<div class="phone plain" data-testid="before-list"><div style="font-weight:700;font-size:16px">Company summary</div><div class="pt">R1-CS · ${esc(cs.scope)} · Ties to ledger ✓</div>${[...rows, { ...t, project: "Total", tower: "All towers" }].map((r) => `<div class="grp"><h4>${esc(r.project)} · ${esc(r.tower)}</h4>${kv(r).map(([l, v]) => `<div class="kv"><span>${l}</span><span>${v}</span></div>`).join("")}</div>`).join("")}</div>`;
-  const csCard = (r, i) => card({ j: jT(`${PCODE[r.project]} · ${r.tower}`), title: r.tower, sub: `${esc(r.project)} · ${T(r.flats)} flats · ${r.progress_pct ?? "—"} % built`, ring: (r.received * 100) / (r.bills_raised || 1),
+  const before = `<div class="phone plain" data-testid="before-list"><div style="font-weight:700;font-size:16px">Company summary</div><div class="pt">R1-CS · ${window.esc(cs.scope)} · Ties to ledger ✓</div>${[...rows, { ...t, project: "Total", tower: "All towers" }].map((r) => `<div class="grp"><h4>${window.esc(r.project)} · ${window.esc(r.tower)}</h4>${kv(r).map(([l, v]) => `<div class="kv"><span>${l}</span><span>${v}</span></div>`).join("")}</div>`).join("")}</div>`;
+  const csCard = (r, i) => card({ j: jT(`${PCODE[r.project]} · ${r.tower}`), title: r.tower, sub: `${window.esc(r.project)} · ${T(r.flats)} flats · ${r.progress_pct ?? "—"} % built`, ring: (r.received * 100) / (r.bills_raised || 1),
     tiles: [["Deal", inr(r.total_deal_value, 1)], ["Received", inr(r.received, 1), "pos"], ["Due", inr(r.total_due, 1), r.total_due ? "neg" : ""]],
     bar: [[r.received, M.received, "Received"], [r.total_due, M.due, "Due"], [Math.max(r.total_deal_value - r.bills_raised, 0), M.notbilled, "Not billed"]],
     chips: [["P5", inr(r.cash_received, 1)], ["Account", inr(r.account_self, 1)], ["Home loan", inr(r.home_loan, 1)]],
     more: kv(r).filter(([l]) => !["Deal value", "Received", "Balance due", "Received P5", "Received Account", "Received Home loan"].includes(l)) }, i);
   const after = carouselByProject(groupBy(rows, (r) => r.project).map(([p, rs]) => [p, rs.map(csCard), [["Deal", inr(rs.reduce((a, r) => a + r.total_deal_value, 0))], ["Received", inr(rs.reduce((a, r) => a + r.received, 0))], ["Due", inr(rs.reduce((a, r) => a + r.total_due, 0))]]])) + totband("Total · all towers", [["Deal", inr(t.total_deal_value)], ["Received", inr(t.received)], ["Due", inr(t.total_due)], ["Flats", T(t.flats)], ["Sold", T(t.sold_regular + t.sold_family)], ["Refunds owed", inr(t.refunds_owed)]]);
   return `<section class="rep" data-testid="before-after" style="${vars(S.fin)}">
-    <div class="crown"><div class="rc">Before → After · the same numbers</div><h2>Company summary, redone the royal way</h2><div class="q">Today's Universal R1-CS on a phone, then the same figures as segment cards</div><div class="meta"><span class="seal">Ties to ledger ✓</span><span class="asof">As of ${esc(D.as_of)}</span></div></div>
+    <div class="crown"><div class="rc">Before → After · the same numbers</div><h2>Company summary, redone the royal way</h2><div class="q">Today's Universal R1-CS on a phone, then the same figures as segment cards</div><div class="meta"><span class="seal">Ties to ledger ✓</span><span class="asof">As of ${window.esc(D.as_of)}</span></div></div>
     <div style="margin-top:14px">${seg("ba", [["before", "Before · today"], ["after", "After · royal"]], "after").replace('class="seg"', 'class="seg baseg"')}</div>
     <div class="ba"><div class="ba-col" data-col="before" hidden><span class="tag b">Before</span><h3>A label: value list</h3><div class="sub" style="color:var(--ink-3);font-size:13px">${rows.length + 1} blocks × 14 lines = ${(rows.length + 1) * 14} lines to scroll</div>${before}</div>
     <div class="ba-col" data-col="after"><span class="tag a">After</span><h3>Royal segment cards</h3><div class="sub" style="color:var(--ink-3);font-size:13px;margin-bottom:8px">Crest + collected ring · 3 carved figures · received / due / not billed bar · P5 / Account / Home-loan chips · “More” opens the other 8 measures</div>${after}</div></div></section>`;
@@ -385,7 +385,7 @@ function setTab(k) {
 document.getElementById("asof").textContent = D.as_of;
 document.getElementById("ckey").innerHTML = `<div class="ck-h"><b>Colour key</b><span>Every project and tower always wears the same jewel, in every report, tab, PDF and Excel.</span></div>` +
   Object.keys(D.projects).sort().map((c) => { const j = jP(c); const ts = Object.keys(TH.towers).filter((k) => k.startsWith(c + " · "));
-    return `<div class="ck-row"><span class="ck-p" style="background:linear-gradient(135deg,${j.g1},${j.g2})" data-testid="ckey-project-${tid(c)}">${esc(D.projects[c])} <em>◆ ${j.name}</em></span>${ts.map((k) => { const t = jT(k); return `<span class="ck-t" data-testid="ckey-tower-${tid(k)}"><i class="jdot" style="background:linear-gradient(135deg,${t.g1},${t.g2})"></i>${esc(short(k))} <em>${t.name}</em></span>`; }).join("")}</div>`; }).join("") +
+    return `<div class="ck-row"><span class="ck-p" style="background:linear-gradient(135deg,${j.g1},${j.g2})" data-testid="ckey-project-${tid(c)}">${window.esc(D.projects[c])} <em>◆ ${j.name}</em></span>${ts.map((k) => { const t = jT(k); return `<span class="ck-t" data-testid="ckey-tower-${tid(k)}"><i class="jdot" style="background:linear-gradient(135deg,${t.g1},${t.g2})"></i>${window.esc(short(k))} <em>${t.name}</em></span>`; }).join("")}</div>`; }).join("") +
   `<div class="ck-row ck-m"><span><i class="jdot" style="background:${M.received}"></i>✓ Received</span><span><i class="jdot" style="background:${M.due}"></i>⚑ Due</span><span><i class="jdot" style="background:${M.notbilled}"></i>○ Not billed</span><span class="ch-p5"><em>P5</em></span><span class="ch-account"><em>Account</em></span><span class="ch-home-loan"><em>Home loan</em></span><span style="color:#146c47">▲ up</span><span style="color:#c0392b">▼ down</span><span class="ck-note">Meaning colours never change with the jewel.</span></div>`;
 document.getElementById("stabs").innerHTML = Object.entries(S).map(([k, s]) => `<button class="stab" data-sec="${k}" data-testid="section-${k}" style="--sc:${s.c1}">${s.name}</button>`).join("");
 document.addEventListener("click", (e) => {

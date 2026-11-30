@@ -13,6 +13,7 @@ function exact(p) {
 }
 const pct = (a, b, d = 1) => (b ? ((a * 100) / b).toFixed(d) : "0.0") + " %";
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+window.esc = esc; // app.js calls window.esc (lint: no-undef across script files)
 const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const mlabel = (m) => `${MON[+m.slice(5) - 1]} ${m.slice(2, 4)}`;
 
