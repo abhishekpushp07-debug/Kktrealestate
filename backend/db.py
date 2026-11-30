@@ -41,13 +41,13 @@ _db_raw = client.get_database(
     if os.environ.get("MONGO_WRITE_MAJORITY", "1") == "1"
     else None,
 )
-db = __import__("services.immutable", fromlist=["GuardedDatabase"]).GuardedDatabase(
-    _db_raw
+db = __import__("core.company_scope", fromlist=["wrap"]).wrap(  # MC1: the company guard
+    __import__("services.immutable", fromlist=["GuardedDatabase"]).GuardedDatabase(_db_raw)
 )  # Phase K: audit_logs / ledger_entries append-only guard
 # reads: primary (default) for transactional truth; `db_ro` below for derived read models
 # derived read models may be served from secondaries when a replica set exists (standalone ignores the preference)
-db_ro = client.get_database(
-    os.environ["DB_NAME"], read_preference=__import__("pymongo").ReadPreference.SECONDARY_PREFERRED
+db_ro = __import__("core.company_scope", fromlist=["wrap"]).wrap(
+    client.get_database(os.environ["DB_NAME"], read_preference=__import__("pymongo").ReadPreference.SECONDARY_PREFERRED)
 )
 
 MASTER_COLLECTIONS = [

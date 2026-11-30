@@ -290,3 +290,29 @@ async def ack_alert(
         ip=client_ip(request),
     )
     return {"ok": True, "alert_id": alert_id, "ack": ack}
+
+
+@router.get("/scope")
+async def scope_status(user: dict = Depends(require("admin.system_health.view"))):
+    """MC1: the company guard — per-collection mode, stamping state and what observe mode recorded."""
+    from services import company_home
+
+    return await company_home.summary()
+
+
+@router.post("/scope/mode")
+async def scope_mode(body: dict, request: Request, user: dict = Depends(require("admin.access_control.manage"))):
+    """REQ-1017: flip one collection between observe and enforce — instant, no data change."""
+    from core import company_scope as cs
+    from services import company_home
+
+    coll, mode = body.get("collection"), body.get("mode")
+    if coll not in cs.SCOPED or mode not in ("observe", "enforce"):
+        raise ApiError(400, "Unknown collection or mode", "BAD_PARAM")
+    if mode == "enforce" and not await company_home.verified(coll):
+        raise ApiError(409, "This collection is not verified yet — it stays in observe", "NOT_READY")
+    before = cs.mode(coll)
+    modes = await company_home.set_mode(coll, mode, user["id"])
+    await write_audit(user, "admin.scope.mode", "scope", coll, before={"mode": before}, after={"mode": mode},
+                      ip=client_ip(request))  # fmt: skip
+    return {"collection": coll, "mode": cs.mode(coll), "enforced": sorted(modes)}

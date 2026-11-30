@@ -58,6 +58,7 @@ async def portal_user(request: Request, creds: HTTPAuthorizationCredentials | No
         raise ApiError(401, "Invalid token", "INVALID_TOKEN")
     if p.get("type") != "access":
         raise ApiError(401, "Invalid token type", "INVALID_TOKEN")
+    __import__("core.company_scope", fromlist=["x"]).set_company(p.get("cid"))  # MC1: the portal customer's company
     acc = await db.portal_accounts.find_one({"id": p["sub"], "is_active": True}, {"_id": 0, "password_hash": 0})
     if not acc:
         raise ApiError(401, "Account inactive", "USER_INACTIVE")

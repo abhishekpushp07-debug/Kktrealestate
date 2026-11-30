@@ -33,8 +33,8 @@
   {
    "name": "audit_logs",
    "kind": "business",
-   "rows": 24778,
-   "with_company_id": 24680,
+   "rows": 24784,
+   "with_company_id": 24686,
    "pct_company_id": 99.6,
    "in_db": true,
    "query_sites": 34,
@@ -73,7 +73,7 @@
   {
    "name": "backup_runs",
    "kind": "ops",
-   "rows": 15,
+   "rows": 16,
    "with_company_id": 0,
    "pct_company_id": 0.0,
    "in_db": true,
@@ -297,7 +297,7 @@
    "with_company_id": 1,
    "pct_company_id": 100.0,
    "in_db": true,
-   "query_sites": 85,
+   "query_sites": 91,
    "unscoped_sites": 0
   },
   {
@@ -378,7 +378,7 @@
    "pct_company_id": 100.0,
    "in_db": true,
    "query_sites": 77,
-   "unscoped_sites": 17
+   "unscoped_sites": 16
   },
   {
    "name": "dashboard_snapshots",
@@ -593,7 +593,7 @@
   {
    "name": "idempotency_claims",
    "kind": "ops",
-   "rows": 570,
+   "rows": 582,
    "with_company_id": 0,
    "pct_company_id": 0.0,
    "in_db": true,
@@ -643,7 +643,7 @@
   {
    "name": "job_runs",
    "kind": "ops",
-   "rows": 18837,
+   "rows": 19000,
    "with_company_id": 0,
    "pct_company_id": 0.0,
    "in_db": true,
@@ -713,7 +713,7 @@
   {
    "name": "locks",
    "kind": "ops",
-   "rows": 8,
+   "rows": 9,
    "with_company_id": 0,
    "pct_company_id": 0.0,
    "in_db": true,
@@ -723,7 +723,7 @@
   {
    "name": "login_events",
    "kind": "ops",
-   "rows": 13790,
+   "rows": 13797,
    "with_company_id": 0,
    "pct_company_id": 0.0,
    "in_db": true,
@@ -773,7 +773,7 @@
   {
    "name": "migrations",
    "kind": "platform",
-   "rows": 13,
+   "rows": 14,
    "with_company_id": 0,
    "pct_company_id": 0.0,
    "in_db": true,
@@ -813,8 +813,8 @@
   {
    "name": "notifications",
    "kind": "business",
-   "rows": 12118,
-   "with_company_id": 12118,
+   "rows": 12124,
+   "with_company_id": 12124,
    "pct_company_id": 100.0,
    "in_db": true,
    "query_sites": 29,
@@ -921,6 +921,16 @@
    "unscoped_sites": 0
   },
   {
+   "name": "platform_settings",
+   "kind": "platform",
+   "rows": 1,
+   "with_company_id": 0,
+   "pct_company_id": 0.0,
+   "in_db": true,
+   "query_sites": 3,
+   "unscoped_sites": 0
+  },
+  {
    "name": "plc_types",
    "kind": "business",
    "rows": 6,
@@ -938,7 +948,7 @@
    "pct_company_id": 100.0,
    "in_db": true,
    "query_sites": 25,
-   "unscoped_sites": 9
+   "unscoped_sites": 8
   },
   {
    "name": "portal_refresh_tokens",
@@ -1043,8 +1053,8 @@
   {
    "name": "refresh_tokens",
    "kind": "business",
-   "rows": 4912,
-   "with_company_id": 4906,
+   "rows": 4839,
+   "with_company_id": 4833,
    "pct_company_id": 99.9,
    "in_db": true,
    "query_sites": 14,
@@ -1073,7 +1083,7 @@
   {
    "name": "report_book_chunks",
    "kind": "read-model",
-   "rows": 20,
+   "rows": 21,
    "with_company_id": 0,
    "pct_company_id": 0.0,
    "in_db": true,
@@ -1083,8 +1093,8 @@
   {
    "name": "report_books",
    "kind": "business",
-   "rows": 20,
-   "with_company_id": 20,
+   "rows": 21,
+   "with_company_id": 21,
    "pct_company_id": 100.0,
    "in_db": true,
    "query_sites": 15,
@@ -1141,6 +1151,26 @@
    "unscoped_sites": 4
   },
   {
+   "name": "scope_modes",
+   "kind": "platform",
+   "rows": null,
+   "with_company_id": null,
+   "pct_company_id": null,
+   "in_db": false,
+   "query_sites": 3,
+   "unscoped_sites": 0
+  },
+  {
+   "name": "scope_observations",
+   "kind": "ops",
+   "rows": 337,
+   "with_company_id": 0,
+   "pct_company_id": 0.0,
+   "in_db": true,
+   "query_sites": 2,
+   "unscoped_sites": 0
+  },
+  {
    "name": "served_hosts",
    "kind": "platform",
    "rows": 5,
@@ -1188,7 +1218,7 @@
    "pct_company_id": 0.0,
    "in_db": true,
    "query_sites": 105,
-   "unscoped_sites": 84
+   "unscoped_sites": 83
   },
   {
    "name": "site_settings",
@@ -1233,7 +1263,7 @@
   {
    "name": "speed_samples",
    "kind": "ops",
-   "rows": 32272,
+   "rows": 32657,
    "with_company_id": 0,
    "pct_company_id": 0.0,
    "in_db": true,
@@ -1263,9 +1293,9 @@
   {
    "name": "storage_ledger",
    "kind": "ops",
-   "rows": 141,
+   "rows": 144,
    "with_company_id": 26,
-   "pct_company_id": 18.4,
+   "pct_company_id": 18.1,
    "in_db": true,
    "query_sites": 13,
    "unscoped_sites": 0
@@ -1358,7 +1388,7 @@
    "pct_company_id": 100.0,
    "in_db": true,
    "query_sites": 103,
-   "unscoped_sites": 39
+   "unscoped_sites": 38
   },
   {
    "name": "waivers",
@@ -1418,7 +1448,7 @@
   },
   {
    "file": "deps.py",
-   "line": 243,
+   "line": 245,
    "function": "refresh_loadtest_projects",
    "collection": "projects",
    "kind": "business",
@@ -1429,18 +1459,18 @@
   },
   {
    "file": "deps.py",
-   "line": 100,
+   "line": 101,
    "function": "get_current_user",
    "collection": "users",
    "kind": "business",
    "op": "find_one",
    "rw": "read",
-   "status": "not scoped",
-   "risk": "High"
+   "status": "scoped (company set earlier in the function)",
+   "risk": "Low"
   },
   {
    "file": "deps.py",
-   "line": 193,
+   "line": 195,
    "function": "enforce_rate_limit",
    "collection": "rate_limits",
    "kind": "ops",
@@ -12682,29 +12712,29 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 61,
+   "line": 62,
    "function": "portal_user",
    "collection": "portal_accounts",
    "kind": "business",
    "op": "find_one",
    "rw": "read",
-   "status": "not scoped",
-   "risk": "High"
+   "status": "scoped (company set earlier in the function)",
+   "risk": "Low"
   },
   {
    "file": "routers/portal.py",
-   "line": 66,
+   "line": 67,
    "function": "portal_user",
    "collection": "customers",
    "kind": "business",
    "op": "find_one",
    "rw": "read",
-   "status": "not scoped",
-   "risk": "High"
+   "status": "scoped (company set earlier in the function)",
+   "risk": "Low"
   },
   {
    "file": "routers/portal.py",
-   "line": 87,
+   "line": 88,
    "function": "portal_booking",
    "collection": "bookings",
    "kind": "business",
@@ -12715,7 +12745,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 96,
+   "line": 97,
    "function": "_rm",
    "collection": "users",
    "kind": "business",
@@ -12726,7 +12756,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 105,
+   "line": 106,
    "function": "portal_config",
    "collection": "companies",
    "kind": "platform",
@@ -12737,7 +12767,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 135,
+   "line": 136,
    "function": "_issue_refresh",
    "collection": "portal_refresh_tokens",
    "kind": "business",
@@ -12748,7 +12778,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 153,
+   "line": 154,
    "function": "_login_event",
    "collection": "login_events",
    "kind": "ops",
@@ -12759,7 +12789,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 176,
+   "line": 177,
    "function": "login",
    "collection": "portal_accounts",
    "kind": "business",
@@ -12770,7 +12800,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 190,
+   "line": 191,
    "function": "login",
    "collection": "portal_accounts",
    "kind": "business",
@@ -12781,7 +12811,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 202,
+   "line": 203,
    "function": "login",
    "collection": "customers",
    "kind": "business",
@@ -12792,7 +12822,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 221,
+   "line": 222,
    "function": "refresh",
    "collection": "portal_refresh_tokens",
    "kind": "business",
@@ -12803,7 +12833,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 227,
+   "line": 228,
    "function": "refresh",
    "collection": "portal_accounts",
    "kind": "business",
@@ -12814,7 +12844,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 230,
+   "line": 231,
    "function": "refresh",
    "collection": "portal_refresh_tokens",
    "kind": "business",
@@ -12825,7 +12855,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 232,
+   "line": 233,
    "function": "refresh",
    "collection": "portal_refresh_tokens",
    "kind": "business",
@@ -12836,7 +12866,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 250,
+   "line": 251,
    "function": "logout",
    "collection": "portal_refresh_tokens",
    "kind": "business",
@@ -12847,7 +12877,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 258,
+   "line": 259,
    "function": "logout_all",
    "collection": "portal_refresh_tokens",
    "kind": "business",
@@ -12858,7 +12888,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 267,
+   "line": 268,
    "function": "change_password",
    "collection": "portal_accounts",
    "kind": "business",
@@ -12869,7 +12899,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 271,
+   "line": 272,
    "function": "change_password",
    "collection": "portal_accounts",
    "kind": "business",
@@ -12880,7 +12910,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 281,
+   "line": 282,
    "function": "change_password",
    "collection": "portal_refresh_tokens",
    "kind": "business",
@@ -12891,7 +12921,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 330,
+   "line": 331,
    "function": "me",
    "collection": "companies",
    "kind": "platform",
@@ -12902,7 +12932,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 333,
+   "line": 334,
    "function": "me",
    "collection": "notices",
    "kind": "business",
@@ -12913,7 +12943,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 367,
+   "line": 368,
    "function": "update_me",
    "collection": "customers",
    "kind": "business",
@@ -12924,7 +12954,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 533,
+   "line": 534,
    "function": "booking_detail",
    "collection": "blocks",
    "kind": "business",
@@ -12935,7 +12965,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 534,
+   "line": 535,
    "function": "booking_detail",
    "collection": "projects",
    "kind": "business",
@@ -12946,7 +12976,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 537,
+   "line": 538,
    "function": "booking_detail",
    "collection": "flats",
    "kind": "business",
@@ -12957,7 +12987,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 855,
+   "line": 856,
    "function": "booking_document_download",
    "collection": "documents",
    "kind": "business",
@@ -12968,7 +12998,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1024,
+   "line": 1025,
    "function": "portal_read_all",
    "collection": "notifications",
    "kind": "business",
@@ -12979,7 +13009,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1030,
+   "line": 1031,
    "function": "portal_read_one",
    "collection": "notifications",
    "kind": "business",
@@ -12990,7 +13020,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1079,
+   "line": 1080,
    "function": "read_notice",
    "collection": "portal_accounts",
    "kind": "business",
@@ -13001,7 +13031,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1166,
+   "line": 1167,
    "function": "my_request",
    "collection": "service_requests",
    "kind": "business",
@@ -13012,7 +13042,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1224,
+   "line": 1225,
    "function": "create_service_request",
    "collection": "settings",
    "kind": "business",
@@ -13023,7 +13053,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1263,
+   "line": 1264,
    "function": "create_service_request",
    "collection": "service_requests",
    "kind": "business",
@@ -13034,7 +13064,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1287,
+   "line": 1288,
    "function": "my_request_attachment",
    "collection": "service_requests",
    "kind": "business",
@@ -13045,7 +13075,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1315,
+   "line": 1316,
    "function": "create_request",
    "collection": "bookings",
    "kind": "business",
@@ -13056,7 +13086,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1349,
+   "line": 1350,
    "function": "reply_request",
    "collection": "service_requests",
    "kind": "business",
@@ -13067,7 +13097,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1395,
+   "line": 1396,
    "function": "rate_request",
    "collection": "service_requests",
    "kind": "business",
@@ -13078,7 +13108,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1400,
+   "line": 1401,
    "function": "rate_request",
    "collection": "service_requests",
    "kind": "business",
@@ -13089,7 +13119,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1425,
+   "line": 1426,
    "function": "reopen_request",
    "collection": "service_requests",
    "kind": "business",
@@ -13100,7 +13130,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1428,
+   "line": 1429,
    "function": "reopen_request",
    "collection": "service_requests",
    "kind": "business",
@@ -13111,7 +13141,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1480,
+   "line": 1481,
    "function": "portal_status",
    "collection": "portal_accounts",
    "kind": "business",
@@ -13122,7 +13152,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1486,
+   "line": 1487,
    "function": "portal_status",
    "collection": "portal_refresh_tokens",
    "kind": "business",
@@ -13133,7 +13163,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1494,
+   "line": 1495,
    "function": "portal_enable",
    "collection": "customers",
    "kind": "business",
@@ -13144,7 +13174,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1501,
+   "line": 1502,
    "function": "portal_enable",
    "collection": "portal_accounts",
    "kind": "business",
@@ -13155,7 +13185,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1547,
+   "line": 1548,
    "function": "portal_toggle",
    "collection": "portal_accounts",
    "kind": "business",
@@ -13166,7 +13196,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1569,
+   "line": 1570,
    "function": "portal_revoke",
    "collection": "portal_accounts",
    "kind": "business",
@@ -13177,7 +13207,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1574,
+   "line": 1575,
    "function": "portal_revoke",
    "collection": "portal_refresh_tokens",
    "kind": "business",
@@ -13188,7 +13218,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1591,
+   "line": 1592,
    "function": "portal_bulk_enable",
    "collection": "bookings",
    "kind": "business",
@@ -13199,7 +13229,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 187,
+   "line": 188,
    "function": "login",
    "collection": "portal_accounts",
    "kind": "business",
@@ -13210,7 +13240,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 225,
+   "line": 226,
    "function": "refresh",
    "collection": "portal_refresh_tokens",
    "kind": "business",
@@ -13221,7 +13251,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 380,
+   "line": 381,
    "function": "update_me",
    "collection": "customers",
    "kind": "business",
@@ -13232,7 +13262,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 482,
+   "line": 483,
    "function": "my_bookings",
    "collection": "demands",
    "kind": "business",
@@ -13243,7 +13273,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 544,
+   "line": 545,
    "function": "booking_detail",
    "collection": "flat_types",
    "kind": "business",
@@ -13254,7 +13284,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 551,
+   "line": 552,
    "function": "booking_detail",
    "collection": "floor_plan_templates",
    "kind": "business",
@@ -13265,7 +13295,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 705,
+   "line": 706,
    "function": "booking_payments",
    "collection": "doc_numbers",
    "kind": "business",
@@ -13276,7 +13306,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 746,
+   "line": 747,
    "function": "booking_schedule",
    "collection": "blocks",
    "kind": "business",
@@ -13287,7 +13317,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 880,
+   "line": 881,
    "function": "booking_construction",
    "collection": "blocks",
    "kind": "business",
@@ -13298,7 +13328,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 962,
+   "line": 963,
    "function": "receipt_pdf",
    "collection": "payments",
    "kind": "business",
@@ -13309,7 +13339,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 973,
+   "line": 974,
    "function": "document_pdf",
    "collection": "payments",
    "kind": "business",
@@ -13320,22 +13350,11 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 983,
+   "line": 984,
    "function": "demand_pdf",
    "collection": "demands",
    "kind": "business",
    "op": "find_one",
-   "rw": "read",
-   "status": "not scoped",
-   "risk": "High"
-  },
-  {
-   "file": "routers/portal.py",
-   "line": 1010,
-   "function": "portal_notifications",
-   "collection": "notifications",
-   "kind": "business",
-   "op": "count_documents",
    "rw": "read",
    "status": "not scoped",
    "risk": "High"
@@ -13353,7 +13372,18 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1019,
+   "line": 1012,
+   "function": "portal_notifications",
+   "collection": "notifications",
+   "kind": "business",
+   "op": "count_documents",
+   "rw": "read",
+   "status": "not scoped",
+   "risk": "High"
+  },
+  {
+   "file": "routers/portal.py",
+   "line": 1020,
    "function": "portal_unread",
    "collection": "notifications",
    "kind": "business",
@@ -13364,7 +13394,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1036,
+   "line": 1037,
    "function": "portal_read_one",
    "collection": "notifications",
    "kind": "business",
@@ -13375,7 +13405,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1221,
+   "line": 1222,
    "function": "create_service_request",
    "collection": "companies",
    "kind": "platform",
@@ -13386,7 +13416,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1320,
+   "line": 1321,
    "function": "create_request",
    "collection": "service_categories",
    "kind": "business",
@@ -13397,7 +13427,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1365,
+   "line": 1366,
    "function": "reply_request",
    "collection": "service_requests",
    "kind": "business",
@@ -13408,7 +13438,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1385,
+   "line": 1386,
    "function": "reply_request",
    "collection": "service_requests",
    "kind": "business",
@@ -13419,7 +13449,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1420,
+   "line": 1421,
    "function": "rate_request",
    "collection": "service_requests",
    "kind": "business",
@@ -13430,7 +13460,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1464,
+   "line": 1465,
    "function": "reopen_request",
    "collection": "service_requests",
    "kind": "business",
@@ -13441,7 +13471,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1503,
+   "line": 1504,
    "function": "portal_enable",
    "collection": "portal_accounts",
    "kind": "business",
@@ -13452,7 +13482,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1516,
+   "line": 1517,
    "function": "portal_enable",
    "collection": "portal_refresh_tokens",
    "kind": "business",
@@ -13463,7 +13493,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1519,
+   "line": 1520,
    "function": "portal_enable",
    "collection": "portal_accounts",
    "kind": "business",
@@ -13474,7 +13504,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1521,
+   "line": 1522,
    "function": "portal_enable",
    "collection": "portal_accounts",
    "kind": "business",
@@ -13485,7 +13515,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1554,
+   "line": 1555,
    "function": "portal_toggle",
    "collection": "portal_accounts",
    "kind": "business",
@@ -13496,7 +13526,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1555,
+   "line": 1556,
    "function": "portal_toggle",
    "collection": "portal_refresh_tokens",
    "kind": "business",
@@ -13507,7 +13537,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1592,
+   "line": 1593,
    "function": "portal_bulk_enable",
    "collection": "portal_accounts",
    "kind": "business",
@@ -13518,7 +13548,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1612,
+   "line": 1613,
    "function": "portal_bulk_enable",
    "collection": "portal_accounts",
    "kind": "business",
@@ -13529,7 +13559,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 319,
+   "line": 320,
    "function": "me",
    "collection": "bookings",
    "kind": "business",
@@ -13540,7 +13570,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 385,
+   "line": 386,
    "function": "bank_details",
    "collection": "bank_accounts",
    "kind": "business",
@@ -13551,7 +13581,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 559,
+   "line": 560,
    "function": "booking_detail",
    "collection": "parking_slots",
    "kind": "business",
@@ -13562,7 +13592,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 629,
+   "line": 630,
    "function": "booking_detail",
    "collection": "blocks",
    "kind": "business",
@@ -13573,7 +13603,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1594,
+   "line": 1595,
    "function": "portal_bulk_enable",
    "collection": "customers",
    "kind": "business",
@@ -13584,7 +13614,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1598,
+   "line": 1599,
    "function": "portal_bulk_enable",
    "collection": "portal_accounts",
    "kind": "business",
@@ -13595,7 +13625,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 500,
+   "line": 501,
    "function": "my_bookings",
    "collection": "blocks",
    "kind": "business",
@@ -13606,7 +13636,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 326,
+   "line": 327,
    "function": "me",
    "collection": "customers",
    "kind": "business",
@@ -13617,7 +13647,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 462,
+   "line": 463,
    "function": "my_bookings",
    "collection": "bookings",
    "kind": "business",
@@ -13628,7 +13658,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 465,
+   "line": 466,
    "function": "my_bookings",
    "collection": "blocks",
    "kind": "business",
@@ -13639,7 +13669,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 472,
+   "line": 473,
    "function": "my_bookings",
    "collection": "projects",
    "kind": "business",
@@ -13650,7 +13680,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 557,
+   "line": 558,
    "function": "booking_detail",
    "collection": "room_types",
    "kind": "business",
@@ -13661,7 +13691,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 558,
+   "line": 559,
    "function": "booking_detail",
    "collection": "area_types",
    "kind": "business",
@@ -13672,7 +13702,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 630,
+   "line": 631,
    "function": "booking_detail",
    "collection": "demands",
    "kind": "business",
@@ -13683,7 +13713,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 646,
+   "line": 647,
    "function": "booking_ledger",
    "collection": "ledger_entries",
    "kind": "business",
@@ -13694,7 +13724,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 683,
+   "line": 684,
    "function": "booking_payments",
    "collection": "payments",
    "kind": "business",
@@ -13705,7 +13735,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 721,
+   "line": 722,
    "function": "booking_demands",
    "collection": "demands",
    "kind": "business",
@@ -13716,7 +13746,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 750,
+   "line": 751,
    "function": "booking_schedule",
    "collection": "demands",
    "kind": "business",
@@ -13727,7 +13757,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 788,
+   "line": 789,
    "function": "booking_schedule",
    "collection": "demands",
    "kind": "business",
@@ -13738,7 +13768,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 825,
+   "line": 826,
    "function": "booking_documents",
    "collection": "documents",
    "kind": "business",
@@ -13749,7 +13779,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 886,
+   "line": 887,
    "function": "booking_construction",
    "collection": "construction_photos",
    "kind": "business",
@@ -13760,7 +13790,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1042,
+   "line": 1043,
    "function": "notices",
    "collection": "bookings",
    "kind": "business",
@@ -13771,7 +13801,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1046,
+   "line": 1047,
    "function": "notices",
    "collection": "notices",
    "kind": "business",
@@ -13782,7 +13812,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1157,
+   "line": 1158,
    "function": "my_requests",
    "collection": "service_requests",
    "kind": "business",
@@ -13793,7 +13823,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1146,
+   "line": 1147,
    "function": "sr_categories",
    "collection": "service_categories",
    "kind": "business",
@@ -13804,7 +13834,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 1003,
+   "line": 1004,
    "function": "portal_notifications",
    "collection": "notifications",
    "kind": "business",
@@ -13815,7 +13845,7 @@
   },
   {
    "file": "routers/portal.py",
-   "line": 505,
+   "line": 506,
    "function": "my_bookings",
    "collection": "demands",
    "kind": "business",
@@ -22406,7 +22436,7 @@
   },
   {
    "file": "server.py",
-   "line": 296,
+   "line": 299,
    "function": "_inventory_masters",
    "collection": "companies",
    "kind": "platform",
@@ -22417,7 +22447,7 @@
   },
   {
    "file": "server.py",
-   "line": 197,
+   "line": 199,
    "function": "_integrity",
    "collection": "settings",
    "kind": "business",
@@ -22428,7 +22458,7 @@
   },
   {
    "file": "server.py",
-   "line": 324,
+   "line": 327,
    "function": "_billing_rule_tag",
    "collection": "bookings",
    "kind": "business",
@@ -22439,7 +22469,7 @@
   },
   {
    "file": "server.py",
-   "line": 417,
+   "line": 421,
    "function": "startup_tasks",
    "collection": "settings",
    "kind": "business",
@@ -22450,7 +22480,7 @@
   },
   {
    "file": "server.py",
-   "line": 435,
+   "line": 439,
    "function": "startup_tasks",
    "collection": "locks",
    "kind": "ops",
@@ -22461,7 +22491,7 @@
   },
   {
    "file": "server.py",
-   "line": 448,
+   "line": 452,
    "function": "_money_snapshots",
    "collection": "bookings",
    "kind": "business",
@@ -22472,19 +22502,8 @@
   },
   {
    "file": "server.py",
-   "line": 489,
+   "line": 493,
    "function": "_migrate_phase_g",
-   "collection": "settings",
-   "kind": "business",
-   "op": "find_one",
-   "rw": "read",
-   "status": "not scoped",
-   "risk": "High"
-  },
-  {
-   "file": "server.py",
-   "line": 184,
-   "function": "_counters_once",
    "collection": "settings",
    "kind": "business",
    "op": "find_one",
@@ -22498,6 +22517,17 @@
    "function": "_counters_once",
    "collection": "settings",
    "kind": "business",
+   "op": "find_one",
+   "rw": "read",
+   "status": "not scoped",
+   "risk": "High"
+  },
+  {
+   "file": "server.py",
+   "line": 188,
+   "function": "_counters_once",
+   "collection": "settings",
+   "kind": "business",
    "op": "update_one",
    "rw": "write",
    "status": "not scoped",
@@ -22505,7 +22535,7 @@
   },
   {
    "file": "server.py",
-   "line": 235,
+   "line": 238,
    "function": "_watermark_skip",
    "collection": "migrations",
    "kind": "platform",
@@ -22516,7 +22546,7 @@
   },
   {
    "file": "server.py",
-   "line": 368,
+   "line": 371,
    "function": "startup_tasks",
    "collection": "locks",
    "kind": "ops",
@@ -22527,7 +22557,7 @@
   },
   {
    "file": "server.py",
-   "line": 468,
+   "line": 472,
    "function": "_warm_reports",
    "collection": "roles",
    "kind": "business",
@@ -22538,7 +22568,7 @@
   },
   {
    "file": "server.py",
-   "line": 470,
+   "line": 474,
    "function": "_warm_reports",
    "collection": "users",
    "kind": "business",
@@ -22549,18 +22579,18 @@
   },
   {
    "file": "server.py",
-   "line": 526,
+   "line": 534,
    "function": "lifespan",
    "collection": "settings",
    "kind": "business",
    "op": "update_one",
    "rw": "write",
-   "status": "not scoped",
-   "risk": "Medium"
+   "status": "scoped (company set earlier in the function)",
+   "risk": "Low"
   },
   {
    "file": "server.py",
-   "line": 167,
+   "line": 169,
    "function": "_system_roles",
    "collection": "roles",
    "kind": "business",
@@ -22571,7 +22601,7 @@
   },
   {
    "file": "server.py",
-   "line": 168,
+   "line": 170,
    "function": "_system_roles",
    "collection": "companies",
    "kind": "platform",
@@ -22582,7 +22612,7 @@
   },
   {
    "file": "server.py",
-   "line": 169,
+   "line": 171,
    "function": "_system_roles",
    "collection": "roles",
    "kind": "business",
@@ -22593,7 +22623,7 @@
   },
   {
    "file": "server.py",
-   "line": 233,
+   "line": 236,
    "function": "_watermark_skip",
    "collection": "migrations",
    "kind": "platform",
@@ -22604,7 +22634,7 @@
   },
   {
    "file": "server.py",
-   "line": 254,
+   "line": 257,
    "function": "_step",
    "collection": "migrations",
    "kind": "platform",
@@ -22615,7 +22645,7 @@
   },
   {
    "file": "server.py",
-   "line": 449,
+   "line": 453,
    "function": "_money_snapshots",
    "collection": "system_checks",
    "kind": "ops",
@@ -22626,7 +22656,7 @@
   },
   {
    "file": "server.py",
-   "line": 534,
+   "line": 542,
    "function": "lifespan",
    "collection": "companies",
    "kind": "platform",
@@ -22637,7 +22667,7 @@
   },
   {
    "file": "server.py",
-   "line": 922,
+   "line": 942,
    "function": "host_proof",
    "collection": "host_proofs",
    "kind": "platform",
@@ -22648,7 +22678,7 @@
   },
   {
    "file": "server.py",
-   "line": 722,
+   "line": 734,
    "function": "_dues_loop",
    "collection": "job_runs",
    "kind": "ops",
@@ -22659,7 +22689,7 @@
   },
   {
    "file": "server.py",
-   "line": 774,
+   "line": 794,
    "function": "_dues_loop",
    "collection": "companies",
    "kind": "platform",
@@ -23755,6 +23785,160 @@
    "op": "aggregate",
    "rw": "read",
    "status": "scoped by company",
+   "risk": "Low"
+  },
+  {
+   "file": "services/company_home.py",
+   "line": 47,
+   "function": "company_profile_defaults",
+   "collection": "companies",
+   "kind": "platform",
+   "op": "find",
+   "rw": "read",
+   "status": "platform-level by design",
+   "risk": "Low"
+  },
+  {
+   "file": "services/company_home.py",
+   "line": 18,
+   "function": "load_home",
+   "collection": "platform_settings",
+   "kind": "platform",
+   "op": "find_one",
+   "rw": "read",
+   "status": "platform-level by design",
+   "risk": "Low"
+  },
+  {
+   "file": "services/company_home.py",
+   "line": 66,
+   "function": "home_company",
+   "collection": "companies",
+   "kind": "platform",
+   "op": "find_one",
+   "rw": "read",
+   "status": "platform-level by design",
+   "risk": "Low"
+  },
+  {
+   "file": "services/company_home.py",
+   "line": 136,
+   "function": "refresh_modes",
+   "collection": "platform_settings",
+   "kind": "platform",
+   "op": "find_one",
+   "rw": "read",
+   "status": "platform-level by design",
+   "risk": "Low"
+  },
+  {
+   "file": "services/company_home.py",
+   "line": 146,
+   "function": "verified",
+   "collection": "scope_modes",
+   "kind": "platform",
+   "op": "find_one",
+   "rw": "read",
+   "status": "platform-level by design",
+   "risk": "Low"
+  },
+  {
+   "file": "services/company_home.py",
+   "line": 153,
+   "function": "set_mode",
+   "collection": "scope_modes",
+   "kind": "platform",
+   "op": "update_one",
+   "rw": "write",
+   "status": "platform-level by design",
+   "risk": "Low"
+  },
+  {
+   "file": "services/company_home.py",
+   "line": 49,
+   "function": "company_profile_defaults",
+   "collection": "companies",
+   "kind": "platform",
+   "op": "update_one",
+   "rw": "write",
+   "status": "platform-level by design",
+   "risk": "Low"
+  },
+  {
+   "file": "services/company_home.py",
+   "line": 170,
+   "function": "flush_observations",
+   "collection": "scope_observations",
+   "kind": "ops",
+   "op": "update_one",
+   "rw": "write",
+   "status": "platform-level by design",
+   "risk": "Low"
+  },
+  {
+   "file": "services/company_home.py",
+   "line": 20,
+   "function": "load_home",
+   "collection": "companies",
+   "kind": "platform",
+   "op": "find_one",
+   "rw": "read",
+   "status": "platform-level by design",
+   "risk": "Low"
+  },
+  {
+   "file": "services/company_home.py",
+   "line": 26,
+   "function": "load_home",
+   "collection": "platform_settings",
+   "kind": "platform",
+   "op": "update_one",
+   "rw": "write",
+   "status": "platform-level by design",
+   "risk": "Low"
+  },
+  {
+   "file": "services/company_home.py",
+   "line": 135,
+   "function": "refresh_modes",
+   "collection": "scope_modes",
+   "kind": "platform",
+   "op": "find",
+   "rw": "read",
+   "status": "platform-level by design",
+   "risk": "Low"
+  },
+  {
+   "file": "services/company_home.py",
+   "line": 192,
+   "function": "summary",
+   "collection": "scope_observations",
+   "kind": "ops",
+   "op": "aggregate",
+   "rw": "read",
+   "status": "platform-level by design",
+   "risk": "Low"
+  },
+  {
+   "file": "services/company_home.py",
+   "line": 76,
+   "function": "company_ids",
+   "collection": "companies",
+   "kind": "platform",
+   "op": "find",
+   "rw": "read",
+   "status": "platform-level by design",
+   "risk": "Low"
+  },
+  {
+   "file": "services/company_home.py",
+   "line": 23,
+   "function": "load_home",
+   "collection": "companies",
+   "kind": "platform",
+   "op": "find",
+   "rw": "read",
+   "status": "platform-level by design",
    "risk": "Low"
   },
   {
@@ -28742,6 +28926,17 @@
   },
   {
    "file": "services/read_models.py",
+   "line": 543,
+   "function": "_sweep_once",
+   "collection": "project_summaries",
+   "kind": "read-model",
+   "op": "find",
+   "rw": "read",
+   "status": "not scoped",
+   "risk": "High"
+  },
+  {
+   "file": "services/read_models.py",
    "line": 346,
    "function": "refresh_customer",
    "collection": "payments",
@@ -28783,17 +28978,6 @@
    "rw": "read",
    "status": "scoped by company",
    "risk": "Low"
-  },
-  {
-   "file": "services/read_models.py",
-   "line": 547,
-   "function": "sweep_loop",
-   "collection": "project_summaries",
-   "kind": "read-model",
-   "op": "find",
-   "rw": "read",
-   "status": "not scoped",
-   "risk": "High"
   },
   {
    "file": "services/read_models.py",
@@ -30052,6 +30236,11 @@
  ],
  "counters": [
   {
+   "file": "backend/core/company_scope.py",
+   "line": 22,
+   "text": "[\"allocation_categories\", \"amenities\", \"area_types\", \"audit_logs\", \"audit_logs_archive\", \"bank_accounts\", \"block_types\", \"blocks\", \"bookings\", \"brochure_downloads\", \"brochure_token"
+  },
+  {
    "file": "backend/db.py",
    "line": 247,
    "text": "await _ci(db.counters, [(\"scope\", ASCENDING), (\"key\", ASCENDING)], unique=True)"
@@ -30203,17 +30392,17 @@
   },
   {
    "file": "backend/routers/portal.py",
-   "line": 705,
+   "line": 706,
    "text": "async for d in db.doc_numbers.find("
   },
   {
    "file": "backend/routers/portal.py",
-   "line": 1219,
+   "line": 1220,
    "text": "from utils import next_number"
   },
   {
    "file": "backend/routers/portal.py",
-   "line": 1223,
+   "line": 1224,
    "text": "seq = await next_number(\"service_request_number\", fy)"
   },
   {
@@ -30283,17 +30472,17 @@
   },
   {
    "file": "backend/server.py",
-   "line": 107,
+   "line": 109,
    "text": "from services.counters import recompute_all"
   },
   {
    "file": "backend/server.py",
-   "line": 216,
+   "line": 218,
    "text": "\"counters\","
   },
   {
    "file": "backend/server.py",
-   "line": 403,
+   "line": 406,
    "text": "(\"counters\", _counters_once),"
   },
   {
@@ -31708,7 +31897,7 @@
   },
   {
    "file": "backend/routers/portal.py",
-   "line": 1224,
+   "line": 1225,
    "text": "settings = await db.settings.find_one({\"key\": \"sla_hours\"}, {\"_id\": 0, \"value\": 1})"
   },
   {
@@ -31798,32 +31987,32 @@
   },
   {
    "file": "backend/server.py",
-   "line": 184,
+   "line": 186,
    "text": "if not await db.settings.find_one({\"key\": \"counters_v1\"}):"
   },
   {
    "file": "backend/server.py",
-   "line": 186,
+   "line": 188,
    "text": "await db.settings.update_one({\"key\": \"counters_v1\"}, {\"$set\": {\"value\": True}}, upsert=True)"
   },
   {
    "file": "backend/server.py",
-   "line": 197,
+   "line": 199,
    "text": "await db.settings.update_one({\"key\": \"integrity_last_report\"}, {\"$set\": {\"value\": ir}}, upsert=True)"
   },
   {
    "file": "backend/server.py",
-   "line": 417,
+   "line": 421,
    "text": "if await db.settings.find_one("
   },
   {
    "file": "backend/server.py",
-   "line": 489,
+   "line": 493,
    "text": "if await db.settings.find_one({\"key\": \"migration_phase_g\"}, {\"_id\": 1}):"
   },
   {
    "file": "backend/server.py",
-   "line": 526,
+   "line": 534,
    "text": "await db.settings.update_one(  # 3S REQ-471: org-wide \"before 3S\" estimate (tools/storage_estimate.py), once"
   },
   {
@@ -32060,32 +32249,32 @@
   },
   {
    "file": "backend/routers/portal.py",
-   "line": 869,
+   "line": 870,
    "text": "data, mime = await get_object(d[\"storage_key\"])"
   },
   {
    "file": "backend/routers/portal.py",
-   "line": 1193,
+   "line": 1194,
    "text": "\"storage_key\": res[\"path\"],"
   },
   {
    "file": "backend/routers/portal.py",
-   "line": 1200,
+   "line": 1201,
    "text": "await discard({\"path\": x[\"storage_key\"]})"
   },
   {
    "file": "backend/routers/portal.py",
-   "line": 1294,
+   "line": 1295,
    "text": "data, mime = await get_object(a[\"storage_key\"])"
   },
   {
    "file": "backend/routers/portal.py",
-   "line": 1323,
+   "line": 1324,
    "text": "async with kept_if_saved(*[{\"path\": a[\"storage_key\"]} for a in atts]):"
   },
   {
    "file": "backend/routers/portal.py",
-   "line": 1364,
+   "line": 1365,
    "text": "async with kept_if_saved(*[{\"path\": a[\"storage_key\"]} for a in atts]):"
   },
   {
@@ -32553,134 +32742,139 @@
   "sites": [
    {
     "file": "backend/server.py",
-    "line": 196,
-    "text": "ir = await timed_job(\"integrity\", integrity_report)"
+    "line": 198,
+    "text": "ir = await timed_job(\"integrity\", _ch.each_company, \"integrity\", integrity_report)"
    },
    {
     "file": "backend/server.py",
-    "line": 740,
-    "text": "res = {\"demands_raised\": 0} if reseed_running() else await timed_job(\"dues_engine\", run_dues_for_all)"
+    "line": 755,
+    "text": "else await timed_job(\"dues_engine\", _ch.each_company, \"dues_engine\", run_dues_for_all)"
    },
    {
     "file": "backend/server.py",
-    "line": 804,
-    "text": "await timed_job(\"audit_archive\", archive_old_rows)"
+    "line": 824,
+    "text": "await timed_job(\"audit_archive\", _ch.each_company, \"audit_archive\", archive_old_rows)"
    },
    {
     "file": "backend/server.py",
-    "line": 815,
-    "text": "await timed_job(\"overdue_reminders\", run_overdue_reminders)"
+    "line": 835,
+    "text": "await timed_job(\"overdue_reminders\", _ch.each_company, \"overdue_reminders\", run_overdue_reminders)"
    },
    {
     "file": "backend/server.py",
-    "line": 839,
-    "text": "await timed_job(\"overdue_notifications\", overdue_demand_job)"
+    "line": 859,
+    "text": "await timed_job(\"overdue_notifications\", _ch.each_company, \"overdue_notifications\", overdue_demand_job)"
    },
    {
     "file": "backend/services/read_models.py",
-    "line": 544,
+    "line": 540,
     "text": "await timed_job(\"read_model_flush\", flush)"
    },
    {
     "file": "backend/services/read_models.py",
-    "line": 545,
+    "line": 541,
     "text": "await timed_job(\"outbox_reconcile\", reconcile_outbox)"
    },
    {
     "file": "backend/services/read_models.py",
-    "line": 546,
+    "line": 542,
     "text": "await timed_job(\"letter_reconcile\", _reconcile_letters)"
    }
   ],
   "startup_tasks": [
    {
     "file": "backend/server.py",
-    "line": 494,
+    "line": 498,
     "text": "def _spawn(coro):"
    },
    {
     "file": "backend/server.py",
-    "line": 523,
+    "line": 531,
     "text": "_spawn(ensure_indexes())"
    },
    {
     "file": "backend/server.py",
-    "line": 533,
+    "line": 541,
     "text": "_spawn(__import__(\"services.first_launch\", fromlist=[\"x\"]).watch())"
    },
    {
     "file": "backend/server.py",
-    "line": 536,
+    "line": 544,
     "text": "_spawn("
    },
    {
     "file": "backend/server.py",
-    "line": 539,
+    "line": 547,
     "text": "_spawn(__import__(\"services.money_ops\", fromlist=[\"x\"]).repair_interrupted_refunds())  # 3G crash recovery"
    },
    {
     "file": "backend/server.py",
-    "line": 540,
+    "line": 548,
     "text": "_spawn(__import__(\"services.loadshed\", fromlist=[\"lag_probe\"]).lag_probe())  # Phase K.7: event-loop lag probe"
    },
    {
     "file": "backend/server.py",
-    "line": 541,
+    "line": 549,
     "text": "_spawn(__import__(\"services.alerts\", fromlist=[\"loop\"]).loop())  # Phase K.13: alert rules every minute"
    },
    {
     "file": "backend/server.py",
-    "line": 542,
+    "line": 550,
     "text": "_spawn(_trim_loop())"
    },
    {
     "file": "backend/server.py",
-    "line": 544,
+    "line": 552,
     "text": "_spawn(_tracemalloc_loop())"
    },
    {
     "file": "backend/server.py",
-    "line": 545,
+    "line": 553,
     "text": "_spawn(_memory_loop())"
    },
    {
     "file": "backend/server.py",
-    "line": 548,
+    "line": 556,
     "text": "_spawn(detect_until_confirmed())"
    },
    {
     "file": "backend/server.py",
-    "line": 557,
+    "line": 565,
     "text": "_spawn(startup_tasks())"
    },
    {
     "file": "backend/server.py",
-    "line": 558,
+    "line": 566,
+    "text": "_spawn(_ch.loop())  # MC1: per-collection observe / enforce switch + observation log"
+   },
+   {
+    "file": "backend/server.py",
+    "line": 567,
     "text": "_spawn("
    },
    {
     "file": "backend/server.py",
-    "line": 573,
+    "line": 585,
     "text": "_spawn(init_storage_async())"
    },
    {
     "file": "backend/server.py",
-    "line": 574,
+    "line": 586,
     "text": "_spawn(_supabase_buckets())"
    },
    {
     "file": "backend/server.py",
-    "line": 575,
+    "line": 587,
     "text": "_spawn(__import__(\"supa\").keep_warm())  # Q-126: every copy keeps one warm Supabase connection (no key sent)"
    },
    {
     "file": "backend/server.py",
-    "line": 576,
+    "line": 588,
     "text": "_spawn(__import__(\"services.project_media\", fromlist=[\"x\"]).backfill())"
    },
    {
     "file": "backend/server.py",
-    "line": 577,
+    "line": 589,
     "text": "_spawn(_speed.record_boot(time.perf_counter() - t0))  # 5S S0: runtime line (workers, pid, env) + boot sample"
    }
   ]
@@ -32920,19 +33114,9 @@
    "text": "await db.notifications.insert_one("
   },
   {
-   "file": "backend/server.py",
-   "line": 770,
-   "text": "await evaluate_and_notify()"
-  },
-  {
    "file": "backend/services/alerts.py",
    "line": 123,
    "text": "async def evaluate_and_notify() -> list[dict]:"
-  },
-  {
-   "file": "backend/services/alerts.py",
-   "line": 168,
-   "text": "await evaluate_and_notify()"
   },
   {
    "file": "backend/services/notify.py",
@@ -33023,7 +33207,7 @@
   },
   {
    "file": "backend/routers/portal.py",
-   "line": 105,
+   "line": 106,
    "text": "company = await db.companies.find_one({}, {\"_id\": 0, \"id\": 1})"
   },
   {
@@ -33173,27 +33357,27 @@
   },
   {
    "file": "backend/server.py",
-   "line": 168,
+   "line": 170,
    "text": "c = await db.companies.find_one({}, {\"_id\": 0, \"id\": 1})"
   },
   {
    "file": "backend/server.py",
-   "line": 534,
+   "line": 542,
    "text": "_co = await db.companies.find_one({}, {\"_id\": 0, \"time_zone\": 1}, sort=[(\"created_at\", 1)]) or {}"
   },
   {
    "file": "backend/server.py",
-   "line": 579,
+   "line": 591,
    "text": "\"KKT backend serving after %.2fs (uow=%s); background startup tasks running\","
   },
   {
    "file": "backend/server.py",
-   "line": 597,
+   "line": 609,
    "text": "title=\"KKT Real Estate ERP\","
   },
   {
    "file": "backend/server.py",
-   "line": 712,
+   "line": 724,
    "text": "ist = timezone(timedelta(hours=5, minutes=30))"
   },
   {
@@ -33220,6 +33404,21 @@
    "file": "backend/services/clock.py",
    "line": 15,
    "text": "DEFAULT_TZ = \"Asia/Kolkata\""
+  },
+  {
+   "file": "backend/services/company_home.py",
+   "line": 16,
+   "text": "\"\"\"platform.home_company_id (the KKT company) \u2014 replaces every companies.find_one({}).\"\"\""
+  },
+  {
+   "file": "backend/services/company_home.py",
+   "line": 38,
+   "text": "\"time_zone\": \"Asia/Kolkata\","
+  },
+  {
+   "file": "backend/services/company_home.py",
+   "line": 39,
+   "text": "\"wording_profile\": \"KKT classic\","
   },
   {
    "file": "backend/services/doc_series.py",
@@ -33305,7 +33504,7 @@
   },
   {
    "file": "backend/deps.py",
-   "line": 143,
+   "line": 145,
    "text": "if fresh:  # R1: P5-sensitive surfaces see a role change on the very next request"
   },
   {
@@ -33750,12 +33949,12 @@
   },
   {
    "file": "backend/routers/portal.py",
-   "line": 709,
+   "line": 710,
    "text": "for p in ps:  # R0: the Elite tax invoice / P5 receipt, same visibility as the classic receipt"
   },
   {
    "file": "backend/routers/portal.py",
-   "line": 713,
+   "line": 714,
    "text": "\"kind\": \"P5 receipt\" if d[\"series\"] == \"p5\" else \"Tax invoice-cum-receipt\","
   },
   {
@@ -33915,12 +34114,12 @@
   },
   {
    "file": "backend/server.py",
-   "line": 579,
+   "line": 591,
    "text": "\"KKT backend serving after %.2fs (uow=%s); background startup tasks running\","
   },
   {
    "file": "backend/server.py",
-   "line": 597,
+   "line": 609,
    "text": "title=\"KKT Real Estate ERP\","
   },
   {
@@ -34062,6 +34261,21 @@
    "file": "backend/services/billing_rule.py",
    "line": 90,
    "text": "\"\"\"p5_first planned (P5, Account) per stage from nothing billed, before the agreement (allotment letter, portal).\"\"\""
+  },
+  {
+   "file": "backend/services/company_home.py",
+   "line": 16,
+   "text": "\"\"\"platform.home_company_id (the KKT company) \u2014 replaces every companies.find_one({}).\"\"\""
+  },
+  {
+   "file": "backend/services/company_home.py",
+   "line": 39,
+   "text": "\"wording_profile\": \"KKT classic\","
+  },
+  {
+   "file": "backend/services/company_home.py",
+   "line": 44,
+   "text": "\"\"\"REQ-1001: company profile fields with the KKT defaults (field-only, once; IST code paths are not changed).\"\"\""
   },
   {
    "file": "backend/services/doc_series.py",
@@ -35184,6 +35398,18 @@
    "path": "/api/admin/alerts/{alert_id}/ack",
    "module": "routers.ops",
    "name": "ack_alert"
+  },
+  {
+   "method": "GET",
+   "path": "/api/admin/scope",
+   "module": "routers.ops",
+   "name": "scope_status"
+  },
+  {
+   "method": "POST",
+   "path": "/api/admin/scope/mode",
+   "module": "routers.ops",
+   "name": "scope_mode"
   },
   {
    "method": "POST",
@@ -39651,20 +39877,20 @@
   }
  ],
  "summary": {
-  "collections": 137,
+  "collections": 140,
   "business": 102,
   "read_models": 10,
-  "ops": 19,
-  "platform": 6,
-  "query_sites": 2577,
-  "unscoped": 981,
-  "unscoped_high": 711,
+  "ops": 20,
+  "platform": 8,
+  "query_sites": 2591,
+  "unscoped": 977,
+  "unscoped_high": 708,
   "caches": 41,
   "caches_unkeyed": 3,
   "unique_indexes": 96,
   "unique_number_series": 13,
   "unique_platform_wide": 3,
-  "routes": 759,
+  "routes": 761,
   "jobs": 8,
   "business_rows_without_company": [
    "audit_logs",

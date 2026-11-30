@@ -1,4 +1,4 @@
-"""MC0 REQ-993/994, Q-188/189: the scope check (REPORT-ONLY in MC0 — never fails; its count is the MC1 baseline) and
+"""MC0 REQ-993/994, Q-188/189: the scope check (MC1: a ratchet — fails if the count rises above tests/mc1_scope_ratchet.json) and
 the data-map completeness cross-check (every collection, route and background job is in data_map.json)."""
 
 import json
@@ -15,16 +15,22 @@ MAP = json.loads(mc0_map.OUT.read_text())
 TEST_ONLY = {"fence_beats"}  # tests/test_phase3i_leader_fence.py's own rows
 
 
-def test_scope_check_report_only():
+RATCHET = mc0_map.BACKEND / "tests" / "mc1_scope_ratchet.json"
+
+
+def test_scope_check_ratchet():
+    """MC1 REQ-1000 (Q-190): the unscoped business query count may only go down — never above the recorded number."""
     sites, _ = mc0_map.scan_queries()
     bad = [s for s in sites if s["status"] == "not scoped"]
     lines = [f"{s['risk']:6} {s['file']}:{s['line']} {s['collection']}.{s['op']} ({s['function']})" for s in bad]
+    allowed = json.loads(RATCHET.read_text())["unscoped"]
     out = "/tmp/mc0_unscoped_queries.txt"
     with open(out, "w") as f:
-        f.write(f"unscoped business query sites: {len(bad)} (MC1 baseline {MAP['summary']['unscoped']})\n")
+        f.write(f"unscoped business query sites: {len(bad)} (ratchet {allowed}, MC0 baseline {MAP['summary']['unscoped']})\n")
         f.write("\n".join(sorted(lines)) + "\n")
-    print(f"MC0 scope check (report only): {len(bad)} unscoped business query sites — list in {out}")
-    assert sites  # the scanner ran; the count itself never fails the suite in MC0
+    print(f"MC1 scope check: {len(bad)} unscoped business query sites (ratchet {allowed}) — list in {out}")
+    assert sites
+    assert len(bad) <= allowed, f"unscoped business queries rose to {len(bad)} (ratchet {allowed}) — see {out}"
 
 
 def test_q188_every_collection_route_and_job_is_in_the_map():

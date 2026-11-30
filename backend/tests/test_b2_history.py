@@ -212,7 +212,8 @@ def test_jrn508_employee_activity_counts_equal_a_direct_count(owner):
         sum(v for m, v in by.items() if m != "Sign-in") == direct and sum(by.values()) == a["counts"]["month"]["total"]
     )
     assert by.get("Sign-in", 0) == DB.login_events.count_documents({"user_id": me["id"], "created_at": {"$gte": month}})
-    assert a["counts"]["today"]["total"] <= a["counts"]["week"]["total"] <= a["counts"]["month"]["total"]
+    c = {k: a["counts"][k]["total"] for k in ("today", "week", "month")}
+    assert c["today"] <= c["week"] and c["today"] <= c["month"]  # a week may start before the month (1st of a month)
     assert a["person"]["name"] == me["name"]
 
 

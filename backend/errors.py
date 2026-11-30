@@ -3,6 +3,7 @@ tests/test_error_registry.py scans the source and fails on unregistered or misma
 
 ERRORS: dict[str, tuple[int, ...]] = {
     "NOT_READY": (409,),
+    "NO_COMPANY_CONTEXT": (403,),
     "BOOKS_BUSY": (429,),
     "NO_DOC_NUMBER": (409,),
     "ALREADY_FAMILY": (409,),

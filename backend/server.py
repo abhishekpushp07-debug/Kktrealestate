@@ -98,12 +98,14 @@ from seed_phase3 import seed_marketing_user, seed_phase3
 from seed_phase5 import seed_phase5
 from services import inventory as inv
 from services import job_runs as _jr
+from services import company_home as _ch
 from services import publish_hold
 from services.alerts import evaluate_and_notify
 from services.audit_archive import archive_old_rows
 from services.audit_archive import ensure_indexes as ensure_audit_archive_indexes
 from services.breakdown import migrate_bookings
 from services.cors import DenyByDefaultCORS
+from core import company_scope as _cs
 from services.counters import recompute_all
 from services.dues_engine import run_dues_for_all
 from services.integrity import backfill_demand_installments, integrity_report
@@ -193,7 +195,7 @@ async def _reconcile():
 
 
 async def _integrity():
-    ir = await timed_job("integrity", integrity_report)
+    ir = await timed_job("integrity", _ch.each_company, "integrity", integrity_report)
     await db.settings.update_one({"key": "integrity_last_report"}, {"$set": {"value": ir}}, upsert=True)
     logging.getLogger("kkt.integrity").info(
         "[phase7] integrity: ok=%s bookings=%s counts=%s", ir["ok"], ir["bookings_checked"], ir["counts"]
@@ -218,6 +220,7 @@ ONE_TIME_STEPS = {
     "backfill_price_paise",
     "backfill_paid_parts",
     "redate_receipt_rows",
+    "mc1_company_profile",
 }
 DAILY_STEPS = {
     "integrity",
@@ -301,7 +304,7 @@ async def _inventory_masters():
 async def _hold_expiry_loop():
     while True:
         try:
-            await inv.expire_holds()
+            await _ch.each_company("hold_expiry", inv.expire_holds)
         except Exception:  # noqa: BLE001
             logger.exception("[hold-expiry] sweep failed")
         await asyncio.sleep(900)
@@ -411,6 +414,7 @@ async def startup_tasks():
         ("backfill_paid_parts", _backfill_paid_parts),
         ("redate_receipt_rows", _redate_receipt_rows),
         ("money_snapshots", _money_snapshots),
+        ("mc1_company_profile", _ch.company_profile_defaults),
     ]
     if not await __import__("seed").demo_seed_allowed():  # production: no demo-data steps, ever
         steps = [s for s in steps if s[0] not in DEMO_STEPS]
@@ -429,7 +433,7 @@ async def startup_tasks():
     if (pf := __import__("services.fonts", fromlist=["x"]).status())["missing"]:  # logged once; PDFs use subsets
         logger.warning("[startup] %s — PDFs use the embedded subset fonts", pf["label"])
     try:  # 3I: every startup — System Health "Member numbers"
-        await __import__("services.member_no", fromlist=["x"]).record_check()
+        await _ch.each_company("member_no_check", __import__("services.member_no", fromlist=["x"]).record_check)
     except Exception:  # noqa: BLE001
         logger.exception("member number check failed")
     await db.locks.update_one(
@@ -508,6 +512,10 @@ async def lifespan(app: FastAPI):
         logging.getLogger(__name__).debug("handled error", exc_info=True)
         STARTUP["db"] = "unreachable"
         logger.error("[startup] MongoDB unreachable at boot (%s); serving health only until it recovers", e)
+    if STARTUP["db"] == "ok":
+        await _ch.load_home()  # MC1: platform.home_company_id; start-up work runs as the home company
+        _cs.COMPANY.set(_cs.HOME["id"])
+        _cs.WHERE.set("startup")
     if STARTUP["db"] == "ok" and await publish_hold.check():
         STARTUP.update(phase="publish_hold", done=True, essential_done=True)
         logger.warning("[startup] publish hold on the preview: nothing runs, nothing is written, logins refused")
@@ -555,19 +563,23 @@ async def lifespan(app: FastAPI):
         except Exception:
             logger.exception("[startup] owner bootstrap failed (will retry after seeding)")
     _spawn(startup_tasks())
+    _spawn(_ch.loop())  # MC1: per-collection observe / enforce switch + observation log
     _spawn(
-        run_as_leader(
+        _ch.without_company(  # REQ-998: every scheduled business job sets its own company
             "scheduler",
-            _overdue_loop,
-            _hold_expiry_loop,  # Phase N: HOLD_EXPIRY_SWEEP every 15 min (3I: leader only — not on every server)
-            _dues_loop,
-            nudge_loop,
-            sweep_loop,
-            _audit_archive_loop,
-            _reminders_loop,
-            _message_send_loop,
-            demo_refresh.nightly_loop,
-            __import__("services.media", fromlist=["x"]).nightly_loop,
+            run_as_leader(
+                "scheduler",
+                _overdue_loop,
+                _hold_expiry_loop,  # Phase N: HOLD_EXPIRY_SWEEP every 15 min (3I: leader only — not on every server)
+                _dues_loop,
+                nudge_loop,
+                sweep_loop,
+                _audit_archive_loop,
+                _reminders_loop,
+                _message_send_loop,
+                demo_refresh.nightly_loop,
+                __import__("services.media", fromlist=["x"]).nightly_loop,
+            ),
         )
     )
     _spawn(init_storage_async())
@@ -737,12 +749,18 @@ async def _dues_loop():
 
             # a demo refresh replays history with its own clock and raises dues itself — a real-time run mid-story
             # would stamp a February stage as today's bill (ledger/summary mismatch)
-            res = {"demands_raised": 0} if reseed_running() else await timed_job("dues_engine", run_dues_for_all)
+            res = (
+                {"demands_raised": 0}
+                if reseed_running()
+                else await timed_job("dues_engine", _ch.each_company, "dues_engine", run_dues_for_all)
+            )
             if res["demands_raised"]:
                 logger.info("Dues engine raised %s demands", res["demands_raised"])
             _run = await _jr.start("NIGHTLY_INTEGRITY")
             try:
-                ir = await __import__("services.integrity_heal", fromlist=["x"]).nightly()  # 5S S4: check + heal
+                ir = await _ch.each_company(
+                    "nightly_integrity", __import__("services.integrity_heal", fromlist=["x"]).nightly
+                )  # 5S S4: check + heal
                 await _jr.finish(_run, {"ok": ir["ok"], "counts": ir["counts"]})
             except Exception as e:  # noqa: BLE001
                 await _jr.item_failed(_run, "integrity_report", e)
@@ -750,13 +768,15 @@ async def _dues_loop():
                 raise
             _run = await _jr.start("REPORT_FIGURES_CHECK")  # 3I REQ-360: kept-ready figures vs recompute
             try:
-                rf = await __import__("services.money_snapshot", fromlist=["x"]).in_step_check()
+                rf = await _ch.each_company(
+                    "report_figures", __import__("services.money_snapshot", fromlist=["x"]).in_step_check
+                )
                 await _jr.finish(_run, {"differences": rf["differences"], "checked": rf["checked"]})
             except Exception as e:  # noqa: BLE001
                 await _jr.item_failed(_run, "report_figures", e)
                 await _jr.finish(_run)
             try:  # 3I: System Health "Member numbers" (duplicates listed, never renumbered)
-                await __import__("services.member_no", fromlist=["x"]).record_check()
+                await _ch.each_company("member_no_check", __import__("services.member_no", fromlist=["x"]).record_check)
             except Exception:  # noqa: BLE001
                 logger.exception("member number check failed")
             await _jr.sweep()
@@ -767,7 +787,7 @@ async def _dues_loop():
                 from services import backup_py
 
                 backup_py.RUNNING["nightly"] = asyncio.create_task(backup_py.nightly())
-            await evaluate_and_notify()
+            await _ch.each_company("alerts", evaluate_and_notify)
             logger.info("[phase7] nightly integrity: ok=%s counts=%s", ir["ok"], ir["counts"])
             if ir["findings"]:
                 for cid in {f["booking_id"] for f in ir["findings"]} and {
@@ -801,7 +821,7 @@ async def _audit_archive_loop():
         nxt = (now.replace(day=1, hour=2, minute=0, second=0, microsecond=0) + timedelta(days=32)).replace(day=1)
         await asyncio.sleep((nxt - now).total_seconds())
         try:
-            await timed_job("audit_archive", archive_old_rows)
+            await timed_job("audit_archive", _ch.each_company, "audit_archive", archive_old_rows)
         except Exception:
             logging.getLogger("kkt").exception("audit archive job failed")
 
@@ -812,7 +832,7 @@ async def _reminders_loop():
     """
     while True:
         try:
-            await timed_job("overdue_reminders", run_overdue_reminders)
+            await timed_job("overdue_reminders", _ch.each_company, "overdue_reminders", run_overdue_reminders)
         except Exception:
             logging.getLogger("kkt").exception("reminders job failed")
         await asyncio.sleep(3600)
@@ -827,7 +847,7 @@ async def _message_send_loop():
         logging.getLogger("kkt").exception("messaging indexes / trends backfill failed")
     while True:
         try:
-            await run_message_send()
+            await _ch.each_company("message_send", run_message_send)
         except Exception:
             logging.getLogger("kkt").exception("message send job failed")
         await asyncio.sleep(60)
@@ -836,7 +856,7 @@ async def _message_send_loop():
 async def _overdue_loop():
     while True:
         try:
-            await timed_job("overdue_notifications", overdue_demand_job)
+            await timed_job("overdue_notifications", _ch.each_company, "overdue_notifications", overdue_demand_job)
         except Exception:
             logging.getLogger("kkt").exception("overdue job failed")
         await asyncio.sleep(24 * 3600)
@@ -1110,6 +1130,7 @@ app.add_middleware(ObservabilityMiddleware)
 app.add_middleware(
     __import__("services.loadshed", fromlist=["LoadShedMiddleware"]).LoadShedMiddleware
 )  # Phase K.7: outermost — sheds before any work
+app.add_middleware(_ch.CompanyContextMiddleware)  # MC1: the host's company for every request
 app.add_middleware(publish_hold.PublishHoldMiddleware)  # outermost of all: a paused preview does no work at all
 
 

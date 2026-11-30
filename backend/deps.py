@@ -97,6 +97,7 @@ async def get_current_user(request: Request, creds: HTTPAuthorizationCredentials
         raise ApiError(401, "Invalid token", "INVALID_TOKEN")
     if payload.get("type") != "access":
         raise ApiError(401, "Invalid token type", "INVALID_TOKEN")
+    __import__("core.company_scope", fromlist=["x"]).set_company(payload.get("cid"))  # MC1: the signed-in company
     user = await db.users.find_one(
         {"id": payload["sub"]}, {"_id": 0, "password_hash": 0, "mfa_secret": 0, "password_history": 0, "pin_hash": 0}
     )
@@ -115,6 +116,7 @@ async def get_current_user(request: Request, creds: HTTPAuthorizationCredentials
     if request.method in ("POST", "PATCH", "PUT", "DELETE"):
         await enforce_rate_limit(f"write:{user['id']}", 120, 60)
     __import__("storage").WHO.set(user.get("id"))  # 3S REQ-464: ledger "uploaded by"
+    __import__("core.company_scope", fromlist=["x"]).set_company(user.get("company_id"))
     __import__("supa").COMPANY.set(user.get("company_id"))  # 3SB: Supabase path {env}/{company}/…
     await _note_authenticated_host(request)
     return user

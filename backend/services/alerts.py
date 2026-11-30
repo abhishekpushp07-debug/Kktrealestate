@@ -165,7 +165,7 @@ async def loop():
     while True:
         try:
             if not first_launch.STATE["locked"]:
-                await evaluate_and_notify()
+                await __import__("services.company_home", fromlist=["x"]).each_company("alerts", evaluate_and_notify)
         except Exception:
             log.exception("alert evaluation failed")
         await asyncio.sleep(60)

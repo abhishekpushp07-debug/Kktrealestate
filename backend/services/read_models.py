@@ -535,20 +535,25 @@ async def _reconcile_letters():
     return await letter_queue.reconcile(auto_register)
 
 
+async def _sweep_once():
+    """One company's sweep (MC1: runs inside that company's context)."""
+    await timed_job("read_model_flush", flush)
+    await timed_job("outbox_reconcile", reconcile_outbox)
+    await timed_job("letter_reconcile", _reconcile_letters)
+    for p in await db.project_summaries.find(
+        {"computed_at": {"$lt": (clock.now() - timedelta(minutes=10)).isoformat()}}, {"_id": 0, "project_id": 1}
+    ).to_list(50):
+        await refresh_project(p["project_id"])
+    await refresh_dashboards()
+
+
 async def sweep_loop():
     while True:
         await asyncio.sleep(60)
         try:
             stale = now_iso()
             await _state.load_shared(older_than_s=DEBOUNCE_S + 3)  # marks of a crashed process / another replica
-            await timed_job("read_model_flush", flush)
-            await timed_job("outbox_reconcile", reconcile_outbox)
-            await timed_job("letter_reconcile", _reconcile_letters)
-            for p in await db.project_summaries.find(
-                {"computed_at": {"$lt": (clock.now() - timedelta(minutes=10)).isoformat()}}, {"_id": 0, "project_id": 1}
-            ).to_list(50):
-                await refresh_project(p["project_id"])
-            await refresh_dashboards()
+            await importlib.import_module("services.company_home").each_company("read_model_sweep", _sweep_once)
             log.debug("[readmodels] sweep ok %s", stale)
         except Exception:
             log.exception("read model sweep failed")
