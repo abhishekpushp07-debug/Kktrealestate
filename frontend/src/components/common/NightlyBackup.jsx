@@ -10,6 +10,7 @@ const COPY = {
   ok: ["verified ✓", "text-sage-700"],
   off: ["off (Supabase routing is off)", "text-txt-muted"],
   amber: ["skipped", "text-amber-700"],
+  skipped: ["skipped", "text-amber-700"],
   failed: ["failed", "text-brick"],
 };
 

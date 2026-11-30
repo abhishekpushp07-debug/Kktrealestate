@@ -43,8 +43,17 @@ def file_limit() -> int:
     return int(float(os.environ.get("SUPABASE_FILE_LIMIT_MB") or 50) * 1024 * 1024)
 
 
+def plan_gb() -> tuple[float, str]:
+    """B4: SUPABASE_PLAN_GB wins; else production's own project is Pro (100 GB), preview the free plan (1 GB)."""
+    if v := (os.environ.get("SUPABASE_PLAN_GB") or "").strip():
+        return float(v), "set by SUPABASE_PLAN_GB"
+    return (
+        (100.0, "default for production") if env_name() == "prod" else (1.0, f"default for {env_name() or 'preview'}")
+    )
+
+
 def plan_bytes() -> int:
-    return int(float(os.environ.get("SUPABASE_PLAN_GB") or 1) * 1024**3)
+    return int(plan_gb()[0] * 1024**3)
 
 
 def buckets() -> dict:

@@ -377,6 +377,15 @@ DATA = json.loads(
     "admin.data.backup"
    ]
   },
+  "admin:GET /backup/supabase/{rid}/links": {
+   "codes": [
+    "admin.data.backup"
+   ],
+   "fn": "backup_supabase_links",
+   "legacy": [
+    "admin.data.backup"
+   ]
+  },
   "admin:GET /backups": {
    "codes": [
     "admin.data.backup"
@@ -470,6 +479,15 @@ DATA = json.loads(
     "admin.data.backup"
    ],
    "fn": "backup_now",
+   "legacy": [
+    "admin.data.backup"
+   ]
+  },
+  "admin:POST /backup/supabase-now": {
+   "codes": [
+    "admin.data.backup"
+   ],
+   "fn": "backup_supabase_now",
    "legacy": [
     "admin.data.backup"
    ]

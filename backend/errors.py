@@ -239,6 +239,7 @@ ERRORS: dict[str, tuple[int, ...]] = {
     "BAD_CODE": (422,),  # B3
     "BAD_PHONE": (422,),  # B3
     "CODE_TAKEN": (409,),  # B3
+    "BACKUP_RUNNING": (409,),  # B4
     "CONFIRM_CODE_CHANGE": (409,),  # B3
     "NO_PHONE": (409,),  # B3
     "NO_PIN": (409,),  # B3

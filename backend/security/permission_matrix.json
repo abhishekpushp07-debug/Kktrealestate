@@ -130,6 +130,9 @@
  "GET /api/admin/backup/now/{rid}": [
   "admin.data.backup"
  ],
+ "GET /api/admin/backup/supabase/{rid}/links": [
+  "admin.data.backup"
+ ],
  "GET /api/admin/backups": [
   "admin.data.backup"
  ],
@@ -1701,6 +1704,9 @@
   "admin.data.backup"
  ],
  "POST /api/admin/backup/now": [
+  "admin.data.backup"
+ ],
+ "POST /api/admin/backup/supabase-now": [
   "admin.data.backup"
  ],
  "POST /api/admin/backups/prune": [

@@ -10,6 +10,7 @@ import { SupabaseStorage } from "./SupabaseStorage";
 import { StorageTest } from "./StorageTest";
 import { SpeedMonitor } from "./SpeedMonitor";
 import { NightlyBackup } from "./NightlyBackup";
+import { SupabaseBackup } from "./SupabaseBackup";
 
 const human = (k) => {
   const t = String(k).replace(/_/g, " ").toLowerCase();
@@ -491,6 +492,7 @@ function OpsBackup({ b }) {
         · {d.backup.note}
       </p>
       <NightlyBackup py={d.backup.py} />
+      <SupabaseBackup off={d.backup.offsite} sec={d.backup.py?.secondary} />
     </div>
   );
 }

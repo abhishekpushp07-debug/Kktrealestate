@@ -26,6 +26,33 @@ async def backup_now(request: Request, user: dict = Depends(require("admin.data.
     return {"id": rid, "state": "running"}
 
 
+@router.post("/backup/supabase-now", status_code=202)
+async def backup_supabase_now(request: Request, user: dict = Depends(require("admin.data.backup"))):
+    """B4 REQ-981/982: one verified backup to both stores, single-flight; poll GET /admin/backup/now/{id}."""
+    from services import backup_py
+
+    rid = await backup_py.start_supabase_now(user)
+    await write_audit(user, "admin.backup.supabase_now", "backup", rid, ip=client_ip(request))
+    return {"id": rid, "state": "running"}
+
+
+@router.get("/backup/supabase/{rid}/links")
+async def backup_supabase_links(rid: str, request: Request, user: dict = Depends(require("admin.data.backup"))):
+    """B4 REQ-986: signed links (10 min) to a verified Supabase copy's parts + manifest — permitted users only."""
+    import supa
+    from services import backup_offsite
+
+    r = await db.backup_runs.find_one({"id": rid}, {"_id": 0, "secondary": 1})
+    sec = (r or {}).get("secondary") or {}
+    if not sec.get("verified") or sec.get("pruned") or not sec.get("parts"):
+        raise ApiError(404, "No verified Supabase copy for this backup", "NOT_FOUND")
+    ttl, b = 600, backup_offsite.BUCKET
+    parts = [{"n": p["n"], "size": p["size"], "sha256": p["sha256"], "url": await supa.sign_view(b, p["path"], ttl)}
+             for p in sec["parts"]]  # fmt: skip
+    await write_audit(user, "admin.backup.supabase_links", "backup", rid, ip=client_ip(request))
+    return {"manifest": await supa.sign_view(b, sec["manifest"], ttl), "parts": parts, "expires_in": ttl}
+
+
 @router.get("/backup/now/{rid}")
 async def backup_now_status(rid: str, request: Request, user: dict = Depends(require("admin.data.backup"))):
     import time

@@ -37,7 +37,7 @@ def made(base_url, admin_headers):
 def test_backup_verified_with_counts_equal_to_db(made):
     assert made["state"] == "done" and made["verified"] is True, made
     assert made["primary"]["verified"] is True
-    assert made["secondary"]["state"] in ("off", "ok", "amber")  # the suite runs with Supabase guarded
+    assert made["secondary"]["state"] in ("off", "ok", "skipped")  # the suite runs with Supabase guarded
     run = DB.backup_runs.find_one({"id": made["id"]})
     for c, n in run["db_counts"].items():  # counted just before its stream; a write in between is listed as drift
         assert run["counts"][c] == n or run["db_drift"][c] == [n, run["counts"][c]], c
@@ -89,14 +89,6 @@ def test_temp_file_never_in_app_folder():
         os.unlink(d["path"])
 
 
-def test_secondary_plan_rules():
-    mb = 1 << 20
-    assert backup_py.secondary_plan(False, 0, 100, 1, 50 * mb)[0] == "off"
-    assert backup_py.secondary_plan(True, 81, 100, 1, 50 * mb)[0] == "amber"
-    assert backup_py.secondary_plan(True, 80, 100, 1, 50 * mb)[0] == "write"
-    assert backup_py.secondary_plan(True, 0, 100, 51 * mb, 50 * mb)[0] == "amber"
-
-
 def _with_db(monkeypatch, coro_fn):
     async def go():
         c = AsyncIOMotorClient(os.environ["MONGO_URL"])
@@ -133,7 +125,8 @@ def test_one_backup_per_night_and_retry_within_the_hour(monkeypatch):
         DB.locks.delete_one({"name": f"backup:{date}"})
 
 
-def test_prune_both_copies_after_30_days(monkeypatch):
+def test_prune_primary_after_30_days(monkeypatch):
+    """B4: the Emergent copy exactly as before; the Supabase copy has its own rule (tests/test_b4_backup.py)."""
     now = datetime.now(UTC)
     rows = [
         {"id": "t3va-old", "at": (now - timedelta(days=31)).isoformat(), "pruned": False},
@@ -155,7 +148,7 @@ def test_prune_both_copies_after_30_days(monkeypatch):
     monkeypatch.setattr(backup_py.supa, "delete", del_sb)
     try:
         assert _with_db(monkeypatch, lambda: backup_py.prune(now)) >= 1
-        assert "kkt-erp/backups/x/t3va-old.bson.gz" in gone and "kkt-docs:preview/_backups/t3va-old.bson.gz" in gone
+        assert "kkt-erp/backups/x/t3va-old.bson.gz" in gone and "m-t3va-old" in gone
         assert not any("t3va-new" in g for g in gone)
         assert DB.backup_runs.find_one({"id": "t3va-old"})["pruned"] is True
         assert DB.backup_runs.find_one({"id": "t3va-new"})["pruned"] is False

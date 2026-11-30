@@ -240,8 +240,32 @@ async def _backup_status() -> dict:
         "stale": age_h is None or age_h > 26,
         "last_restore_drill": (rd or {}).get("value"),
         "py": py,  # 3V-A: nightly Python backup, both copies
+        "offsite": await _offsite_status(),  # B4: the last verified Supabase copy (Q-183) + days kept
         "note": "App-level mongodump export; managed Atlas snapshots are separate",
     }
+
+
+async def _offsite_status() -> dict:
+    from datetime import UTC, datetime
+
+    import supa
+    from services import backup_offsite
+
+    q = {"secondary.verified": True, "secondary.pruned": {"$ne": True}}
+    last = await db.backup_runs.find_one(
+        q, {"_id": 0, "id": 1, "secondary": 1, "finished_at": 1, "size": 1}, sort=[("at", -1)]
+    )
+    sec = (last or {}).get("secondary") or {}
+    if last and not sec.get("at"):  # 3V-A single-file copy: one part, the run's own size and time
+        sec = sec | {"at": last.get("finished_at"), "size": last.get("size"), "n_parts": 1}
+    at = sec.get("at")
+    age = round((datetime.now(UTC) - datetime.fromisoformat(at)).total_seconds() / 3600, 1) if at else None
+    days, (gb, src) = await backup_offsite.kept_days(), supa.plan_gb()
+    used = await backup_offsite.used_bytes()
+    return {"last": backup_offsite.public(sec) | {"id": last["id"]} if last else None, "age_h": age}  | {
+        "stale": age is None or age > 26, "kept_days": days, "kept_short": days is not None and days < 7,
+        "plan": f"plan {gb:g} GB ({src})", "storage_pct": round(used * 100 / supa.plan_bytes()),
+    }  # fmt: skip
 
 
 @router.post("/alerts/{alert_id}/ack")

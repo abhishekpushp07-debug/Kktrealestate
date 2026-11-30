@@ -119,4 +119,5 @@ def main():
             subprocess.run(f'mongosh -quiet "{os.environ["MONGO_URL"]}/{db}" --eval "db.dropDatabase()"', shell=True)
 
 
-main()
+if __name__ == "__main__":
+    main()
