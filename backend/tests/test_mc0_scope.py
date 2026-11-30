@@ -3,6 +3,8 @@ the data-map completeness cross-check (every collection, route and background jo
 
 import json
 import os
+import subprocess
+import sys
 
 from pymongo import MongoClient
 
@@ -31,6 +33,14 @@ def test_q188_every_collection_route_and_job_is_in_the_map():
     dbn = set(MongoClient(os.environ["MONGO_URL"])[TEST_DB].list_collection_names()) - TEST_ONLY
     missing_c = sorted(((code - {"*dynamic*"}) | {c for c in dbn if not c.startswith("system.")}) - names)
     have_r = {(r["method"], r["path"]) for r in MAP["routes"]}
-    missing_r = sorted({(r["method"], r["path"]) for r in mc0_map.routes()} - have_r)
+    run = subprocess.run(
+        [sys.executable, "tools/mc0_map.py", "--routes-only"],
+        cwd=mc0_map.BACKEND,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )  # fmt: skip — own process: no app import here
+    now = json.loads(run.stdout.strip().splitlines()[-1])
+    missing_r = sorted({(r["method"], r["path"]) for r in now} - have_r)
     missing_j = sorted(set(mc0_map.jobs()["named"]) - set(MAP["jobs"]["named"]))
     assert not (missing_c or missing_r or missing_j), {"collections": missing_c, "routes": missing_r, "jobs": missing_j}

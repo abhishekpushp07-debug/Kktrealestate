@@ -303,6 +303,12 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(OUT))
     ap.add_argument("--no-db", action="store_true")
+    ap.add_argument(
+        "--routes-only", action="store_true", help="print the app's routes as JSON (used by the Q-188 test)"
+    )
     a = ap.parse_args()
     routes_cache = routes()
+    if a.routes_only:
+        print(json.dumps(routes_cache))
+        sys.exit(0)
     main(Path(a.out), a.no_db)

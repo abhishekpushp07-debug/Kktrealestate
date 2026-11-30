@@ -93,6 +93,7 @@ def _with_db(monkeypatch, coro_fn):
     async def go():
         c = AsyncIOMotorClient(os.environ["MONGO_URL"])
         monkeypatch.setattr(backup_py, "db", c[TEST_DB])
+        monkeypatch.setattr(backup_py.backup_offsite, "db", c[TEST_DB])  # B4: prune also reaches the Supabase rule
         try:
             return await coro_fn()
         finally:
