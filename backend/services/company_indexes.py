@@ -30,6 +30,7 @@ SERIES = [
     ("number_skips", "number_1", ["number"], None),
     ("construction_stages", "name_1", ["name"], None),  # decision 2026-11-30: stage names per company
     ("settings", "key_1", ["key"], None),  # company setting keys per company; platform keys keep company_id absent
+    ("cache", "key_1", ["key"], None),  # MC1d: the shared Mongo cache (when Redis is off) is per company too
 ]
 
 

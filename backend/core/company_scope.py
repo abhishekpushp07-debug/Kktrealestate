@@ -156,7 +156,7 @@ COMPANY_SETTINGS = frozenset(  # fmt: skip
     }
 )  # pre-cutover company-less rows read as the home company's
 
-LOCK_PHASE = "observe"  # MC1d: "enforce" — verified collections lock automatically (the static scope check reads it)
+LOCK_PHASE = "enforce"  # MC1d: "enforce" — verified collections lock automatically (the static scope check reads it)
 GUARD = os.environ.get("COMPANY_GUARD", "on")  # "off" = lab A/B only (no wrapper at all)
 MODES: dict[str, str] = {}  # collection → "enforce" | "observe"; absent = observe (refreshed from scope_modes)
 STAMP = {"on": False}  # MC1b: stamp the context company on new rows that lack one

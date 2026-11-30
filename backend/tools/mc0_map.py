@@ -53,6 +53,26 @@ READ_MODELS = {
 }  # fmt: skip
 
 
+def _lock_phase() -> str:
+    sys.path.insert(0, str(BACKEND))
+    from core import company_scope
+
+    return company_scope.LOCK_PHASE
+
+
+ALLOW_RAW = {  # MC1d: files that hold a raw (unguarded) database handle on purpose
+    "services/backup_py.py": "the backup copies every company's data",
+    "services/backup_child.py": "the backup copies every company's data",
+}
+GUARDED = None  # set on each scan: MC1d — every business / read-model query through `db` gets the company added
+
+
+def _guarded(node) -> bool:
+    """db.X / db["X"] / d.X … go through the guard; only the explicit raw handles (`_db_raw`, `storage._db()`) are not."""
+    base = node.value
+    return not (isinstance(base, ast.Call) or getattr(base, "id", None) == "_db_raw")
+
+
 def kind(c: str) -> str:
     if c in PLATFORM:
         return "platform"
@@ -100,6 +120,8 @@ class Funcs(ast.NodeVisitor):
 
 
 def scan_queries():
+    global GUARDED
+    GUARDED = _lock_phase() == "enforce"
     out, names = [], set()
     for p, rel in py_files():
         src = p.read_text()
@@ -124,6 +146,10 @@ def scan_queries():
             k = kind(c) if c != "*dynamic*" else "dynamic"
             if k in ("platform", "ops"):
                 st = "platform-level by design"
+            elif GUARDED and rel in ALLOW_RAW:
+                st = f"platform (allow-listed: {ALLOW_RAW[rel]})"
+            elif GUARDED and k in ("business", "read-model", "dynamic") and _guarded(n.func.value):
+                st = "scoped by the company guard"  # a dynamic name is wrapped by the guard when it is a business one
             elif SCOPE_RX.search(call):
                 st = "scoped by company"
             elif SCOPE_RX.search(body):

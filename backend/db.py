@@ -380,7 +380,6 @@ async def _indexes_phase11a():
     await _ci(db.customer_summaries, "customer_id", unique=True)
     await _ci(db.customer_summaries, [("company_id", ASCENDING), ("engagement_score", DESCENDING)])
     await _ci(db.dashboard_snapshots, [("company_id", ASCENDING), ("scope_hash", ASCENDING)], unique=True)
-    await _ci(db.cache, "key", unique=True)
     await _ci(db.cache, "expires_at", expireAfterSeconds=0)
     await _ci(db.locks, "name", unique=True)
     await _ci(db.report_cache, "expires_at", expireAfterSeconds=0)

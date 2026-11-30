@@ -122,7 +122,14 @@ async def rset(key: str, value, ttl_s: int):
         _down(e)
 
 
+def _k(key: str) -> str:
+    """MC1d (REQ-1010): the company is in every shared-cache key."""
+    co = __import__("core.company_scope", fromlist=["x"]).COMPANY.get()
+    return f"co:{co}:{key}" if co else key
+
+
 async def get(key: str):
+    key = _k(key)
     if _redis:
         return await rget(key)
     doc = await db.cache.find_one({"key": key, "expires_at": {"$gt": datetime.now(UTC)}}, {"_id": 0, "value": 1})
@@ -130,6 +137,7 @@ async def get(key: str):
 
 
 async def set(key: str, value, ttl_s: int):
+    key = _k(key)
     if _redis:
         await rset(key, value, ttl_s)
         return
@@ -146,6 +154,7 @@ async def set(key: str, value, ttl_s: int):
 
 async def delete(prefix: str):
     """Keys carry the shared data stamp, so a write never needs a Redis delete (old keys just expire)."""
+    prefix = _k(prefix)
     if _redis:
         return
     await db.cache.delete_many({"key": {"$regex": f"^{prefix}"}})
