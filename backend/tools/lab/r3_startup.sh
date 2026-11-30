@@ -2,14 +2,14 @@
 # Release-3 startup check on a production-like copy (release-2 kkt_volume archive): dbHash per collection before/after
 # booting this build (jobs parked), new indexes + build time, company code / staff fixtures on the copy. Usage: OUTDIR
 cd /app/backend; set -a && . ./.env && set +a
-O=$1; mkdir -p $O; DST=kkt_r3_boot; PORT=8079
+O=$1; BASE=${2:-phase-release-2}; WT=/tmp/wt_$BASE; mkdir -p $O; DST=kkt_r3_boot; PORT=8079
 mongorestore --uri "$MONGO_URL" --gzip --archive=/root/kkt_db_backups/kkt_volume.archive.gz --quiet --nsFrom="kkt_volume.*" --nsTo="$DST.*" --drop
 H='const h=db.runCommand({dbHash:1}).collections; const ix={}; db.getCollectionNames().forEach(c=>ix[c]=db[c].getIndexes().map(i=>i.name)); print(JSON.stringify({h, ix}))'
 boot() { (cd $1 && DB_NAME=$DST SEEDER_AS_OF_ENABLED=false KKT_JOB_SETTLE_S=86400 python -m uvicorn server:app --host 127.0.0.1 --port $PORT > $2 2>&1 &)
   for i in $(seq 1 150); do grep -q "background tasks complete" $2 && break; sleep 2; done; sleep 5; pkill -f "port $PORT"; sleep 2; }
 MIG='print(JSON.stringify(db.migrations.find({}, {_id:0}).toArray().map(m => m.name || m.id || m.key || JSON.stringify(m)).sort()))'
-[ -d /tmp/wt_r2 ] || git -C /app worktree add -f /tmp/wt_r2 phase-release-2 > /dev/null 2>&1; cp .env /tmp/wt_r2/backend/.env
-boot /tmp/wt_r2/backend $O/boot_r2.log  # live today = release-2 has booted on this data
+[ -d $WT ] || { git -C /app worktree prune; git -C /app worktree add -f $WT $BASE > /dev/null 2>&1; }; cp .env $WT/backend/.env
+boot $WT/backend $O/boot_base.log  # live today: the base release has booted on this data
 mongosh --quiet "$MONGO_URL/$DST" --eval "$H" > $O/before.json; mongosh --quiet "$MONGO_URL/$DST" --eval "$MIG" > $O/mig_before.json
 boot /app/backend $O/boot.log
 mongosh --quiet "$MONGO_URL/$DST" --eval "$MIG" > $O/mig_after.json
