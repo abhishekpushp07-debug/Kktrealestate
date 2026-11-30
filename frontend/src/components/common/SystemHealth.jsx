@@ -295,6 +295,28 @@ function MemberNumbers({ m }) {
   );
 }
 
+const IP_SOURCE = { cf: "Cloudflare header", hops: "ingress hops", peer: "TCP peer" };
+
+// B3-r2: proves per-client sign-in limits work on this host (check right after Republish)
+function ClientIpCheck({ c }) {
+  if (!c) return null;
+  return (
+    <div
+      className={`mt-4 rounded-xl px-4 py-3 text-sm ${c.warning ? "bg-brick-50 text-brick" : "bg-warm-100 text-ink-950"}`}
+      data-testid="client-ip-check"
+    >
+      <b>Client IP check</b> · source {IP_SOURCE[c.source] || c.source} (hops {c.hops}) ·{" "}
+      {c.distinct_last_50} distinct IPs in the last {c.sign_ins_seen} sign-ins
+      {c.warning && (
+        <span className="mt-1 block font-semibold" data-testid="client-ip-warning">
+          {c.warning}
+          {c.proxy_ips_seen?.length ? ` (${c.proxy_ips_seen.join(", ")})` : ""}
+        </span>
+      )}
+    </div>
+  );
+}
+
 function OpsSummary({ d, groups }) {
   return (
     <>
@@ -546,6 +568,7 @@ export function SystemHealthCard() {
           <DbSize s={d.db_size} />
           <PdfFonts f={d.pdf_fonts} />
           <FirstLaunch f={d.first_launch} />
+          <ClientIpCheck c={d.client_ip} />
           <div className="mt-5 grid gap-4 md:grid-cols-2 [&>*]:min-w-0">
             <OpsJobs d={d} jobs={jobs} />
             <div data-testid="ops-slow">

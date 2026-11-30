@@ -24,8 +24,24 @@ async def after_commit_drain(user: dict = Depends(require("admin.system_health.v
     return {"pending": await after_commit.drain(30)}
 
 
+async def _client_ip_check(request: Request) -> dict:
+    """B3-r2: which source gave this request's client IP, how many distinct IPs the last 50 sign-ins came from, and a
+    red warning when the derived IP is a proxy (Cloudflare / Google LB) — i.e. the hop count is wrong on this host."""
+    from utils import IP_STATS, TRUSTED_PROXY_HOPS, client_ip_info, is_proxy_ip
+
+    ip, src = client_ip_info(request)
+    rows = await db.login_events.find({}, {"_id": 0, "ip": 1}).sort("created_at", -1).limit(50).to_list(50)
+    ips = {r["ip"] for r in rows if r.get("ip")}
+    proxied = sorted(i for i in ips if is_proxy_ip(i))
+    bad = is_proxy_ip(ip) or bool(proxied) or bool(IP_STATS["proxy_skipped"])
+    return {"source": src, "hops": TRUSTED_PROXY_HOPS, "your_ip": ip, "distinct_last_50": len(ips),
+            "sign_ins_seen": len(rows), "proxy_ips_seen": proxied, "stats": dict(IP_STATS),
+            "warning": "Client IP looks like a proxy address — per-IP limits are off; set TRUSTED_PROXY_HOPS" if bad
+            else None}  # fmt: skip
+
+
 @router.get("/ops")
-async def ops(window: int = 900, user: dict = Depends(require("admin.system_health.view"))):
+async def ops(request: Request, window: int = 900, user: dict = Depends(require("admin.system_health.view"))):
     from infra import START_TIME, ops_snapshot
     from server import STARTUP
 
@@ -70,6 +86,7 @@ async def ops(window: int = 900, user: dict = Depends(require("admin.system_heal
             "services.first_launch", fromlist=["x"]
         ).status(),  # red when a TTF did not ship
         "alerts": alerts.LAST,
+        "client_ip": await _client_ip_check(request),  # B3-r2
         "backup": await _backup_status(),
         "storage": await storage_usage(),
         "file_storage": await file_storage_status(),

@@ -1,3 +1,4 @@
+import logging
 import os
 import time
 from contextvars import ContextVar
@@ -10,6 +11,8 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from core.errors import ApiError
 from core.types import now_iso
 from db import db
+
+logger = logging.getLogger("kkt.deps")
 
 bearer = HTTPBearer(auto_error=False)
 
@@ -164,9 +167,26 @@ def _bypass_active() -> bool:
     return bool(tok) and _BYPASS_HDR.get() == tok
 
 
+def _proxy_bucket(bucket: str) -> bool:
+    """A per-IP bucket whose IP is a Cloudflare / Google LB address means the hop count is wrong: skip that limit
+    (per-account and per-company+phone locks still apply) and record a warning for System Health."""
+    from utils import IP_STATS, is_proxy_ip
+
+    parts = bucket.split(":")
+    ip = next((":".join(parts[i:]) for i in range(1, len(parts)) if is_proxy_ip(":".join(parts[i:]))), None)
+    if not ip:
+        return False
+    IP_STATS["proxy_skipped"] += 1
+    IP_STATS["last_proxy_ip"], IP_STATS["last_proxy_at"] = ip, datetime.now(UTC).isoformat()
+    logger.warning("client IP %s is a proxy address — per-IP limit %s skipped; check TRUSTED_PROXY_HOPS", ip, parts[0])
+    return True
+
+
 async def enforce_rate_limit(bucket: str, limit: int, window_s: int):
     """Multi-worker safe sliding window in Mongo (TTL-indexed)."""
     if bucket.split(":")[0] in ("login", "portal-login", "write", "portal-write", "public") and _bypass_active():
+        return
+    if _proxy_bucket(bucket):  # B3-r2 fail-safe: never one shared bucket for everyone behind a proxy hop
         return
     now = datetime.now(UTC)
     slot = int(now.timestamp() // window_s)
