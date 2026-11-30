@@ -1,4 +1,4 @@
-# Phase I reports — tie-out status · DB `kkt_eq_tie` · 2026-11-29T13:15:11+05:30
+# Phase I reports — tie-out status · DB `kkt_eq_tie` · 2026-11-30T10:47:34+05:30
 
 ## collections-v2 — DONE
 - **PASS** net Jama (receipt basis, all time) == Σ cleared receipts · report=`472147400000` raw=`472147400000`
@@ -25,7 +25,7 @@
 - **PASS** per booking: report net == ledger net == summary net; report outstanding == summary outstanding · report=`[]` raw=`[]`
 - **PASS** outstanding == Home outstanding tile · report=`102063119300` raw=`102063119300`
 - **PASS** bands Σ == outstanding · report=`102063119300` raw=`102063119300`
-- **PASS** report bands == Σ definitions.ageing_bands · report=`{'Not due': 1172706700, '0-30': 2807618000, '31-60': 3153965` raw=`{'Not due': 1172706700, '0-30': 2807618000, '31-60': 3153965`
+- **PASS** report bands == Σ definitions.ageing_bands · report=`{'Not due': 1011876100, '0-30': 2960385400, '31-60': 3043373` raw=`{'Not due': 1011876100, '0-30': 2960385400, '31-60': 3043373`
 - **PASS** Σ by customer == total (outstanding_paise) · report=`102063119300` raw=`102063119300`
 - **PASS** Σ by customer == total (net_balance_paise) · report=`-23163935700` raw=`-23163935700`
 - **PASS** Σ by project == total (outstanding_paise) · report=`102063119300` raw=`102063119300`
@@ -97,7 +97,7 @@
 - **PASS** monthly closing == daily closing · report=`117348500000` raw=`117348500000`
 
 ## inventory — DONE
-- **PASS** units by status == flats · report=`{'Available': 664, 'Blocked': 2, 'Booked': 1500}` raw=`{'Available': 664, 'Blocked': 2, 'Booked': 1500}`
+- **PASS** units by status == flats · report=`{'Booked': 1500, 'Available': 664, 'Blocked': 2}` raw=`{'Booked': 1500, 'Available': 664, 'Blocked': 2}`
 - **PASS** sold value == Σ price of booked/sold flats · report=`689931000000` raw=`689931000000`
 
 ## sales-leads — DONE
@@ -113,7 +113,7 @@
 ## sales-team — DONE
 - **PASS** sold value == Σ live agreement values · report=`749843960000` raw=`749843960000`
 - **PASS** collections == Σ cleared receipts of live bookings · report=`472147400000` raw=`472147400000`
-- **PASS** overdue == outstanding report overdue · report=`100890412600` raw=`100890412600`
+- **PASS** overdue == outstanding report overdue · report=`101051243200` raw=`101051243200`
 - **PASS** Σ sold (all dates) == existing Sales team report · report=`749843960000` raw=`749843960000`
 - **PASS** Σ bookings (all dates) == existing Sales team report · report=`1500` raw=`1500`
 
@@ -166,7 +166,7 @@
 
 ## call-list — DONE
 - **PASS** Σ due == ageing Σ total due · report=`102063119300` raw=`102063119300`
-- **PASS** Σ overdue == ageing Σ overdue · report=`100890412600` raw=`100890412600`
+- **PASS** Σ overdue == ageing Σ overdue · report=`101051243200` raw=`101051243200`
 - **PASS** sorted oldest first · report=`True` raw=`True`
 
 ## kyc-pending — DONE
@@ -238,7 +238,7 @@
 - **PASS** Σ list − Σ agreement == Σ discount · report=`0` raw=`0`
 
 ## booking-health — DONE
-- **PASS** Σ overdue == Customer status overdue · report=`100890412600` raw=`100890412600`
+- **PASS** Σ overdue == Customer status overdue · report=`101051243200` raw=`101051243200`
 - **PASS** Σ total due == Customer status total due · report=`102063119300` raw=`102063119300`
 - **PASS** healthy + watch + at risk == live bookings · report=`1500` raw=`1500`
 
@@ -317,11 +317,11 @@
 
 ## visit-register — DONE
 - **PASS** completed / no-show / cancelled (this FY) == existing Site visit conversion · report=`(2, 1, 0)` raw=`(2, 1, 0)`
-- **PASS** visits (this FY) == existing scheduled · report=`68` raw=`68`
+- **PASS** visits (this FY) == existing scheduled · report=`72` raw=`72`
 - **PASS** booked after visit (this FY) == existing converted · report=`0` raw=`0`
 
 ## visit-conversion — DONE
-- **PASS** scheduled / completed / booked == existing Site visit conversion · report=`(68, 2, 0)` raw=`(68, 2, 0)`
+- **PASS** scheduled / completed / booked == existing Site visit conversion · report=`(72, 2, 0)` raw=`(72, 2, 0)`
 
 ## lost-leads — DONE
 - **PASS** lost == leads master status Lost · report=`1` raw=`1`

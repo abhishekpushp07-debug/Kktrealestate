@@ -107,6 +107,15 @@ One connected chain for an Indian builder — Masters → Project → Tower → 
 | F-90 | **Royal Report Cards**: every report button (Financials, Customers, Universal hero, Classic) as a bookmark card; live figure on 6 cards. Look only; the reports are unchanged. Approved from samples 2026-11-28, and the owner approves the real build before publishing. Docs: [phaseRC/requirement.md](phaseRC/requirement.md) | Owner, all report users | RC |
 | F-89 | **Powerful reports · Customers** CUS-1…5 (Customer 360 Statement Book, Payment Behaviour Scorecard, Today's Collection Call List, KYC & Documents Readiness, Cancellations/Transfers/Refunds/Waivers) | Owner, Accounts, Sales | A2 |
 | F-82 | **Speed: ultra fast and light, measured on the live site** (Speed monitor, no cold-start waits, one call per screen, small payloads, reports fast path, light frontend, workers, indexes, event-driven read models, canonical dates, layered cache incl. Redis, slim logs), all proven output-identical by the truth harness | All | 5S |
+| F-93 | **Section-wise + per-report access**: Owner/Super Admin tick sections → subsections → report groups → single reports; each report has its own code (B1 tester 11/11, B1b retest 10/10, preview only) | Owner, Super Admin | B1, B1b |
+| F-94 | **Global history**: every change in the app with who (name · role · phone · person ID), when, the record's ID/number, field-by-field before → after; sign-in / sign-out / failed sign-in; Employee activity view; multi-select filters; read-only; own access codes | Owner, Super Admin | B2 |
+| F-95 | **Company code** = first 2 letters of the company name's first word + 4 digits chosen by the Owner (e.g. KKT Constructions + 5524 → **KK5524**); unique across the platform; set/changed by Owner/Super Admin in Settings, every change in history | Owner | B3 |
+| F-96 | **Staff signup and sign-in with company code + phone + PIN**: request → "Waiting for approval" → Owner/Super Admin approve (with role/sections) or reject (with reason); Owner/Super Admin set/reset an employee's PIN when forgotten; no self-service "Forgot PIN" on the sign-up/sign-in page (it says to ask the Owner); every request, approval, PIN change and sign-in in Global history; existing email logins keep working | Owner, staff | B3 |
+| F-97 | **Auto backup to Supabase**: the nightly verified backup always also lands in Supabase (split into parts so size limits never skip it), visible on System Health, restore drill proven | Owner | B4 |
+| F-98 | **Multi-company from the sign-up/sign-in page with strict isolation**: "Create a new company" → its own company code → starts immediately (owner 2026-11-30) → an empty company with standard masters; zero data shared between companies, proven by an every-endpoint leak scan (absorbs F-21 … F-28 core) | Owner, new builders | MC0–MC3 |
+| F-99 | **Platform console** for the Platform Owner: companies list (name, code, owner, staff count, storage, created, status), suspend/reactivate, reset a company Owner's PIN. No access to any company's business data | Platform Owner | MC2 |
+| F-100 | **Other-company wording**: "Cash" instead of P5, professional English, ₹2 lakh government cash-limit band, "Include cash component in agreement value?" pop-up (Include / Ignore, default option). KKT unchanged | Other companies | MC4 |
+| F-101 | **Capacity for 10,000 staff at once**: measured load test, sign-in burst design, platform scaling plan | All | S1 |
 
 ## Phases
 1. **Phase 1 — Clean foundation** (readable code, one UI kit, numbers right, test data gone, logical demo by journeys, stable tests) → F-1 … F-8, F-44. Docs: [phase1/requirement.md](phase1/requirement.md), [phase1/journeys.md](phase1/journeys.md)
@@ -151,6 +160,21 @@ Owner 2026-11-23 (afternoon), after the first publish attempt failed on missing 
 
 **Owner's phase order (2026-11-26):**
 - A = Reports. Plan: [reports_plan_v3.md](reports_plan_v3.md), plus the visual gallery at /review/reports-plan/v3.html. **A1 Financials approved 2026-11-27.** Docs: [phaseA1/requirement.md](phaseA1/requirement.md), [phaseA1/journeys.md](phaseA1/journeys.md).
+  - **2026-11-29, release-2 published to billpe.com** (A3–A6 + portal storage fix).
+  - **Next plan, approved by the owner on 2026-11-29 ("Start"):**
+    - B1 section-wise access ([phaseB1](phaseB1/requirement.md));
+    - B2 global edit history with record IDs;
+    - multi-select filters everywhere, with date presets;
+    - Agreement Status (5);
+    - Service & Possession (3) + Team & Activity (4);
+    - Taxes & Loans: GST payment entry + GST Payable & Paid, and the Project Loan report;
+    - B3 staff signup (company code, phone + PIN, owner approval).
+    - GST decisions:
+      - No input credit in real estate, so GST collected from customers = GST to pay.
+      - Liability follows Account receipts (invoice per receipt).
+      - Excess paid carries forward.
+      - Deal-wise GST: collected vs yet to collect.
+    - Customer TDS is deducted and deposited by the customer (Form 141 / certificate Form 132 from 1 April 2026). The app has no TDS data. TDS goes to Phase C with the owner.
   - **2026-11-29, release-1 published to billpe.com.** It contains A1 + A2 + R1/R2 + RC.
   - **The owner's next order (night of 2026-11-29):** make inventory "very flexible", "show a building … a new way of showing inventory", and "build at least 20 reports … Deploy". The 20 reports are Inventories INV-1…5, Projects PRJ-1…5, Inquiries ENQ-1…5 and Sales & Bookings SAL-1…5. SAL is planned now, since the owner asked for 20.
     - Pockets:
@@ -180,6 +204,38 @@ Owner 2026-11-23 (afternoon), after the first publish attempt failed on missing 
       - Classic reports stay; there are no redirects yet.
 - B = Staff sign-in redesign.
 - C = CA Audit.
+
+**Owner's order, night of 2026-11-30 (asleep, full authority, "do not ask me any questions … do not stop"):** role access, global history of every activity with the employee's phone tag, company code (2 letters + 4 digits, KK5524), staff signup with phone + PIN and Owner/Super Admin approval, PIN reset by Owner/Super Admin, every activity incl. PIN changes tracked, no forgot-PIN on the signup page, multi-company creation on the sign-up/sign-in page with strictly no data shared ("very sensitive"), auto backup connected to Supabase ("if problem make it tomorrow"). Small, isolated pockets; never disturb what is built.
+- Pocket order (orchestrator decision):
+  1. **B2 + B2b** Global history (in build) → F-94.
+  2. **B3** company code + staff phone/PIN signup, approval, PIN reset → F-95, F-96. Single-company safe: the code resolves only to the existing company.
+  3. **B4** Supabase auto backup proof → F-97. Done BEFORE any multi-company migration so a verified offsite copy exists first.
+  4. **Release-3 gate** (B1 + B1b + B2 + B3 + B4) → owner Republish.
+  5. **MC0** isolation inventory (read-only): every collection, query, cache key, unique index, settings doc, counter, file path, job and export, plus a scope linter. No behaviour change.
+  6. **MC1** fail-closed company scoping + per-company caches/counters/settings/files + idempotent, money-neutral KKT stamping (backup first, tie-out identical); company creation still switched off.
+  7. **MC2** "Create a new company" on the sign-up/sign-in page + Platform Owner approval console + standard masters template (never copied from KKT data).
+  8. **MC3** isolation proof: tagged test company "QA Builders — test", every endpoint × other company's token, files, caches, exports, search, notifications, jobs, numbering; independent tester; then release-4 gate.
+  9. Then the already-approved list: multi-select filters everywhere, the 12 reports, GST payment entry + GST Payable & Paid, Project Loan report.
+- Orchestrator decisions (2026-11-30):
+  - PIN = 6 digits (money data; 4 digits is only 10,000 combinations). Trivial PINs (000000, 123456, repeated, phone digits) refused. 5 wrong tries → 15-minute lock per company + phone, plus the existing IP rate limit. Stored as a slow hash, never shown.
+  - "Not forget pin on signup page" read as: no self-service Forgot PIN; the page says "Forgot PIN? Ask your Owner or Super Admin to reset it." (interpreted)
+  - A reset PIN is temporary: the employee must set a new PIN at the next sign-in; all their sessions end on reset.
+  - Super Admin PINs can be reset only by the Owner; the Owner's own PIN only by the Owner.
+  - Phone numbers are not SMS-verified (SMS is not configured, MOCKED by design); the Owner's approval is the check.
+  - Phone is unique per company; the same person in two companies has two separate logins (company code + phone + PIN).
+  - New companies need Platform Owner approval before use (abuse and cost protection on billpe.com; matches F-27/F-28).
+  - Global history shows changes, sign-ins and exports, not page views (speed and storage at 10,000 users).
+
+**Owner decisions, 2026-11-30 (day), after Release 3 went live:**
+- A new company is created by anyone from the sign-up page and **starts immediately**; it does not wait for Platform Owner approval. This supersedes the approval decision above and F-27/F-28 for creation. The creator becomes that company's Owner, picks the code digits, sets their own phone + PIN, adds staff or approves staff requests made with the code.
+- A new company Owner who forgets their PIN can reset it **both ways**: an email link (the Owner's email is verified by code at creation) or the Platform Owner resetting it from the Platform console, with that company's history showing it.
+- Scale goal: thousands of companies across India (north, south, northeast) and later the world. Orchestrator plan: India-first launch; each company stores country, currency, time zone, state and a wording profile from day one, so a worldwide phase later needs no data rework. Worldwide support (currencies, non-GST tax, non-PAN/Aadhaar IDs, phone formats, local laws) is a separate later phase.
+- **No more reports for now.** The 12-report batch is parked. Focus: platform power and capability (multi-company, isolation, scale).
+- Wording: **KKT keeps "P5" and everything exactly as today.** Every other company sees "Cash" instead of P5, in professional English everywhere. A band shows cash received against the government cash limit of ₹2,00,000 (Income-tax Act 2025 s.186, old s.269ST). The Section 185 (old 269SS) ₹20,000 rule for property advances is mentioned to the owner.
+- Other companies, booking last step: after entering a cash component, a pop-up asks "Include cash component in agreement value?" with "Include" (greyish white) and "Ignore" (red). Ignore then asks "Make this your default always?". Closing the pop-up without a choice = Ignore. Include applies to that booking only. KKT gets no pop-up.
+- English check: the screens are English. Hindi appears only where deliberately offered (the Hindi language option for customer messages and its templates). KKT-specific words are mapped to standard English for other companies in MC4.
+- 10,000 staff at once is **not proven**. Production runs 1 backend worker, and bcrypt sign-in bursts would queue. A capacity pocket S1 (load test on a production-like copy, sign-in burst design, platform tier/autoscale/dedicated DB per Emergent support) is added.
+- Revised pocket order after Release 4: MC0 data map → MC1 company lock + per-company settings → MC2 create company (instant), owner email verify, owner PIN reset both ways, Platform console, limits → MC3 isolation proof → MC4 other-company wording + Cash band + cash pop-up → S1 capacity → Release.
 
 **Golden rules:** [golden_rules.md](golden_rules.md). Read it before and after every piece of work.
 
