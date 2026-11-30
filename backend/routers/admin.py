@@ -487,6 +487,9 @@ SETUP_COLLECTIONS = frozenset(
 STORY_OWNED = frozenset({"cms_testimonials"})  # website content the story itself writes → rebuilt each refresh
 ALWAYS_KEPT = frozenset(
     {
+        "platform_settings",  # MC1: home company, stamping watermark
+        "scope_modes",  # MC1: the per-collection company lock switches
+        "scope_observations",
         "audit_logs",
         "audit_logs_archive",
         "login_events",
