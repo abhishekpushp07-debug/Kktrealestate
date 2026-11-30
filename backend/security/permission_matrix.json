@@ -172,6 +172,9 @@
  "GET /api/admin/reseed/status": [
   "admin.data.reseed"
  ],
+ "GET /api/admin/scope": [
+  "admin.system_health.view"
+ ],
  "GET /api/admin/start-fresh": [
   "admin.data.backup"
  ],
@@ -1759,6 +1762,9 @@
  ],
  "POST /api/admin/run-dues": [
   "admin.data.recompute"
+ ],
+ "POST /api/admin/scope/mode": [
+  "admin.access_control.manage"
  ],
  "POST /api/admin/start-fresh": [
   "admin.data.backup"
