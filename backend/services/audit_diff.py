@@ -31,6 +31,7 @@ MODULES = {
     "ticket": "Service Request",
     "service_request": "Service Request",
     "user": "User",
+    "staff_request": "Staff access",
     "role": "Role",
     "catalogue": "Catalogue",
     "settings": "Settings",

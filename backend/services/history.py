@@ -129,7 +129,10 @@ async def build_query(user: dict, f: dict) -> dict:
     if not sees_p5(user):
         ands.append({"$nor": P5_NOR})
     if people := _csv(f.get("people")):
-        ors = [{"actor_id": {"$in": [p for p in people if p != "system"]}}]
+        ors = [
+            {"actor_id": {"$in": [p for p in people if p != "system"]}},
+            {"entity_id": {"$in": people}, "action": {"$regex": "^staff\\."}},
+        ]  # B3: approvals / PIN rows about them
         if "system" in people:
             ors.append({"actor_id": {"$in": [None, "system"]}})
         ands.append({"$or": ors})
@@ -162,6 +165,15 @@ REASONS = {
     "wrong_password": "wrong password", "invalid_credentials": "no such account", "locked": "account locked",
     "locked_now": "locked after too many tries", "locked_pair": "too many tries from this place",
     "demo_disabled": "demo sign-in is off", "first_launch_lockdown": "first-launch lock", "mfa_failed": "wrong code",
+    "pin_wrong": "wrong PIN", "pin_unknown": "no such staff login", "pin_locked": "PIN locked",
+    "pin_locked_now": "locked after 5 wrong PINs", "pin_pending": "request waiting for approval",
+    "pin_rejected": "request not approved", "pin_inactive": "login deactivated",
+}  # fmt: skip
+PLAIN = {  # B3 REQ-969: staff access rows in plain words
+    "staff.request": "Requested staff access", "staff.approve": "Approved staff request",
+    "staff.reject": "Rejected staff request", "staff.pin_set": "PIN set", "staff.pin_reset": "PIN reset",
+    "staff.pin_change": "PIN changed", "staff.locked": "Locked after 5 wrong PINs", "staff.unlock": "Unlocked",
+    "company.code_set": "Company code set", "company.code_change": "Company code changed",
 }  # fmt: skip
 NON_LOGIN = ("entity_types", "fields", "project_id", "tower_id")
 
@@ -282,6 +294,8 @@ def _value(c: dict, v, names: dict):
 
 
 def _plain_action(r: dict) -> str:
+    if r["action"] in PLAIN:
+        return PLAIN[r["action"]]
     verb = r["action"].rsplit(".", 1)[-1]
     noun = (r.get("module_name") or MODULES.get(r.get("entity_type") or "", "")) or (r.get("entity_type") or "record")
     return f"{VERBS.get(verb, verb.replace('_', ' '))} {noun.lower()}".strip()
@@ -344,7 +358,8 @@ def job_name(r: dict) -> str:
 def shape_login(r: dict, look: dict, full: bool) -> dict:
     ok, reason, ev = r.get("success"), r.get("reason") or "", r.get("event")
     act = ("Signed out" if ev == "sign_out" else "Signed in (waiting for the code)" if reason.endswith("mfa_pending")
-           else "Signed in" if ok else "Sign-in failed")  # fmt: skip
+           else "Signed in (must set a new PIN)" if reason == "pin_temp_ok" else "Signed in" if ok
+           else "Sign-in failed")  # fmt: skip
     changes = [{"field": "ip", "label": "IP", "old": None, "new": r.get("ip") or "—"},
                {"field": "device", "label": "Device", "old": None, "new": device(r.get("user_agent"))}]  # fmt: skip
     if not ok:
@@ -452,7 +467,7 @@ async def activity(user: dict, pid: str) -> dict:
         counts[k] = {"total": sum(agg.values()), "by_module": dict(sorted(agg.items(), key=lambda x: -x[1])),
                      "date_from": f["date_from"]}  # fmt: skip
     last = await db.login_events.find_one({"user_id": pid, "success": True, "event": {"$ne": "sign_out"},
-                                           "reason": "ok"}, LOGIN_PROJ, sort=[("created_at", -1)])  # fmt: skip
+                                           "reason": {"$in": ["ok", "ok_pin"]}}, LOGIN_PROJ, sort=[("created_at", -1)])  # fmt: skip
     look = await lookups(user["company_id"], [{"actor_id": pid}])
     return {"person": {"id": pid, **(look["people"].get(pid) or {"name": "Unknown"})}, "counts": counts,
             "last_sign_in": last and {"at": last["created_at"], "at_ist": ist(last["created_at"]), "ip": last.get("ip"),

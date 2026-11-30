@@ -4,6 +4,7 @@ import { HistoryButton } from "@/components/common/HistoryTimeline";
 import { Link } from "react-router-dom";
 import { MfaCard, SessionsCard, ImportCenter } from "@/components/common/SecurityCards";
 import { SystemHealthCard } from "@/components/common/SystemHealth";
+import { CompanyCodeCard } from "@/components/staff/CompanyCodeCard";
 import { PropagationHealthCard } from "@/components/common/PropagationHealth";
 import { useEffect, useState } from "react";
 import { ShieldCheck } from "lucide-react";
@@ -338,7 +339,7 @@ function DataPanel() {
 }
 
 export default function Settings() {
-  const { setCompany } = useAuth();
+  const { setCompany, user } = useAuth();
   const [c, setC] = useState(null);
   const [acct, setAcct] = useState("");
   const [busy, setBusy] = useState(false);
@@ -461,6 +462,7 @@ export default function Settings() {
       <IntegrityPanel />
       <SystemHealthCard />
       <PropagationHealthCard />
+      {user?.is_super_admin && <CompanyCodeCard />}
       <form onSubmit={save} className="grid gap-5 lg:grid-cols-2">
         <div className="card space-y-4 p-5">
           <h3 className="text-base font-bold text-ink-950">Company identity</h3>

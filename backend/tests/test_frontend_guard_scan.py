@@ -29,6 +29,8 @@ ROUTE_GUARDED = {
     "pages/Roles.jsx": "roles.manage",
     "components/common/flatdrawer/FlatStatusSection.jsx": "rendered only behind can(sales.hold.create) / can(masters.flat.edit) in FlatDrawer.jsx",
     "components/common/PaymentPlanMatrix.jsx": "master.read",
+    "components/staff/StaffRequests.jsx": "B3: only for the Owner / Super Admins in Users.jsx; /staff/* refuses everyone else",
+    "components/staff/SetPinDialog.jsx": "B3: opened only for the Owner / Super Admins in Users.jsx; /staff/* refuses everyone else",
 }
 # Non-mutation ids that merely match the vocabulary (inputs, containers, dialogs opened by a guarded button, auth flows).
 EXCEPTIONS = {

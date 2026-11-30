@@ -5,7 +5,9 @@ receipts, bills and documents, and the tester's saved report views (proj-* / tsc
   stays consecutive, nothing is renumbered) and are registered in number_skips too, all with reason 'tester residue'.
 - `--bookings BK-…,BK-…`: the same audited removal for just those bookings (customers kept; only the walk-in leads those
   bookings created go, when no other booking uses them).
-Usage: python tools/purge_tester.py [--dry-run] [--bookings BK-…,BK-…]"""
+- `--ids CUST-…,CUST-…`: only those tscheck customers (any id that is not a tscheck customer refuses the whole run);
+  masters and saved views are kept. Every removed document is archived first (`--archive` path, gzip JSON).
+Usage: python tools/purge_tester.py [--dry-run] [--bookings BK-…,BK-…] [--ids CUST-…,CUST-…]"""
 
 import asyncio
 import json
@@ -134,10 +136,17 @@ async def shells(admin, cid) -> None:
                           before={"floor_templates": [t["name"] for t in fl], "projects": [p["name"] for p in pr]}, company_id=cid)  # fmt: skip
 
 
-async def main(dry: bool, numbers: list[str] | None = None) -> dict:
+async def main(dry: bool, numbers: list[str] | None = None, ids: list[str] | None = None) -> dict:
     admin = await db.users.find_one({"email": "admin@kkt.in"}, {"_id": 0})
     cid = admin["company_id"]
-    if numbers:
+    if ids:
+        custs = await db.customers.find({"customer_code": {"$in": ids}, "full_name": NAME, "company_id": cid},
+                                        {"_id": 0}).to_list(None)  # fmt: skip
+        if missing := sorted(set(ids) - {c["customer_code"] for c in custs}):
+            raise SystemExit(f"refused: not tscheck customers of this company: {missing}")
+        cids = [c["id"] for c in custs]
+        books = await db.bookings.find({"customer_id": {"$in": cids}}, {"_id": 0}).to_list(None)
+    elif numbers:
         custs, cids = [], []
         books = await db.bookings.find({"booking_number": {"$in": numbers}, "company_id": cid}, {"_id": 0}).to_list(
             None
@@ -157,9 +166,9 @@ async def main(dry: bool, numbers: list[str] | None = None) -> dict:
     before_flats = {f["flat_number"]: f async for f in db.flats.find({"id": {"$in": fids}}, {**COST, "id": 1})}
     plan = {"customers": [c["customer_code"] for c in custs], "bookings": [b["booking_number"] for b in books],
             "receipts": [p["receipt_number"] for p in pays], "documents": [d["number"] for d in docs], "bills": bills,
-            "views": 0 if numbers else await db.report_views.count_documents({"name": VIEWS}),
+            "views": 0 if (numbers or ids) else await db.report_views.count_documents({"name": VIEWS}),
             "flats": sorted(before_flats), "leads": len(leads)}  # fmt: skip
-    if not numbers:
+    if not (numbers or ids):
         plan["masters"] = await masters(True, admin, cid)
     if dry:
         return plan
@@ -167,6 +176,8 @@ async def main(dry: bool, numbers: list[str] | None = None) -> dict:
     q = {"$or": [{"customer_id": {"$in": cids}}, {"booking_id": {"$in": bids}}, {"payment_id": {"$in": pids}}]}
     if leads:
         q["$or"] += [{"lead_id": {"$in": leads}}, {"id": {"$in": leads}}]
+    if ids:
+        plan["archive"] = await archive(q, cids, bids)
     counts = {}
     for coll in sorted(await db.list_collection_names()):
         if coll in KEEP or coll.startswith("system."):
@@ -175,7 +186,9 @@ async def main(dry: bool, numbers: list[str] | None = None) -> dict:
         n = (await target.delete_many(q)).deleted_count
         if n:
             counts[coll] = n
-    counts["report_views"] = 0 if numbers else (await db.report_views.delete_many({"name": VIEWS})).deleted_count
+    counts["report_views"] = (
+        0 if (numbers or ids) else (await db.report_views.delete_many({"name": VIEWS})).deleted_count
+    )
     counts["bookings"] = (await db.bookings.delete_many({"id": {"$in": bids}})).deleted_count
     counts["customers"] = (await db.customers.delete_many({"id": {"$in": cids}})).deleted_count
     await db.doc_numbers.update_many({"payment_id": {"$in": pids}},
@@ -202,7 +215,7 @@ async def main(dry: bool, numbers: list[str] | None = None) -> dict:
     after_flats = {f["flat_number"]: f async for f in db.flats.find({"id": {"$in": fids}}, COST)}
     cost_ok = all(before_flats[k]["cost"] == after_flats[k]["cost"] and before_flats[k].get("cost_summary_paise")
                   == after_flats[k].get("cost_summary_paise") for k in before_flats)  # fmt: skip
-    if not numbers:  # 3D1: after the bookings/bills are gone, so towers, plans and stages go in the same run
+    if not (numbers or ids):  # 3D1: after the bookings/bills are gone, so towers, plans and stages go in the same run
         plan["masters"] = await masters(False, admin, cid)
     await write_audit(admin, "admin.tester_residue_purged", "company", cid, before={"plan": plan, "totals": before},
                       after={"counts": counts, "skips_registered": n}, company_id=cid)  # fmt: skip
@@ -214,6 +227,34 @@ async def main(dry: bool, numbers: list[str] | None = None) -> dict:
         "totals_before": before, "totals_after": after}  # fmt: skip
 
 
+async def archive(q: dict, cids: list[str], bids: list[str]) -> str:
+    """Everything the run will delete, written to a gzip JSON before the first delete."""
+    import gzip
+    from datetime import UTC, datetime
+
+    out = {}
+    for coll in sorted(await db.list_collection_names()):
+        if coll.startswith("system.") or coll in ("audit_logs", "audit_logs_archive"):
+            continue
+        qq = {"id": {"$in": cids}} if coll == "customers" else {"id": {"$in": bids}} if coll == "bookings" else q
+        if coll in KEEP and coll not in ("customers", "bookings"):
+            continue
+        if rows := await db[coll].find(qq, {"_id": 0}).to_list(None):
+            out[coll] = rows
+    path = ARCHIVE or f"/root/kkt_db_backups/tester_purge_{datetime.now(UTC):%Y%m%dT%H%M%SZ}.json.gz"
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with gzip.open(path, "wt") as f:
+        json.dump(out, f, default=str)
+    return path
+
+
+def _arg(name: str) -> str | None:
+    return sys.argv[sys.argv.index(name) + 1] if name in sys.argv else None
+
+
+ARCHIVE = _arg("--archive")
+
 if __name__ == "__main__":
-    nums = sys.argv[sys.argv.index("--bookings") + 1].split(",") if "--bookings" in sys.argv else None
-    print(json.dumps(asyncio.run(main("--dry-run" in sys.argv, nums)), indent=1, default=str))
+    nums = _arg("--bookings").split(",") if _arg("--bookings") else None
+    ids = _arg("--ids").split(",") if _arg("--ids") else None
+    print(json.dumps(asyncio.run(main("--dry-run" in sys.argv, nums, ids)), indent=1, default=str))

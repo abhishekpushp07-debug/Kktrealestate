@@ -119,6 +119,22 @@ export function AuthProvider({ children }) {
     [signIn],
   );
 
+  const loginPin = useCallback(
+    async (code, phone, pin) => {
+      const { data } = await api.post("/auth/staff/login", { code, phone, pin });
+      return data.mfa_required || data.pin_change_required ? data : signIn(data);
+    },
+    [signIn],
+  );
+
+  const firstPin = useCallback(
+    async (pin_token, new_pin, confirm_pin) => {
+      const { data } = await api.post("/auth/staff/first-pin", { pin_token, new_pin, confirm_pin });
+      return data.mfa_required ? data : signIn(data);
+    },
+    [signIn],
+  );
+
   const loginMfa = useCallback(
     async (mfa_token, code) =>
       signIn((await api.post("/auth/login/mfa", { mfa_token, code })).data),
@@ -170,8 +186,8 @@ export function AuthProvider({ children }) {
     [user],
   );
   const actions = useMemo(
-    () => ({ login, loginMfa, logout, setCompany, refreshMe, can, canAny }),
-    [login, loginMfa, logout, refreshMe, can, canAny],
+    () => ({ login, loginPin, firstPin, loginMfa, logout, setCompany, refreshMe, can, canAny }),
+    [login, loginPin, firstPin, loginMfa, logout, refreshMe, can, canAny],
   );
   const value = useMemo(
     () => ({ user, company, surfaces, loading, ...actions }),

@@ -8,6 +8,43 @@ import { useAuth } from "@/context/AuthContext";
 import api, { errMsg } from "@/lib/api";
 import { Field } from "@/components/v2";
 import { Button } from "@/components/ui/button";
+import { StaffSignIn } from "@/components/staff/StaffSignIn";
+import { RequestAccess } from "@/components/staff/RequestAccess";
+
+const TAB_KEY = "kkt.login.tab";
+const TABS = [
+  ["staff", "Staff: company code + phone + PIN"],
+  ["email", "Email"],
+];
+
+function LoginTabs({ tab, setTab }) {
+  return (
+    <div
+      className="mt-6 grid grid-cols-2 gap-1 rounded-[14px] bg-warm-100 p-1"
+      role="tablist"
+      data-testid="login-tabs"
+    >
+      {TABS.map(([k, label]) => (
+        <button
+          key={k}
+          type="button"
+          role="tab"
+          aria-selected={tab === k}
+          onClick={() => setTab(k)}
+          className={
+            "min-h-[44px] rounded-[11px] px-2 text-[13px] font-semibold leading-tight transition-colors " +
+            (tab === k
+              ? "bg-white text-ink-950 shadow-sm"
+              : "text-txt-secondary hover:text-ink-950")
+          }
+          data-testid={`login-tab-${k}`}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
 
 const DEMO = [
   ["Super Admin", "admin@kkt.in"],
@@ -56,6 +93,22 @@ export default function Login() {
   const [show, setShow] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [tab, setTabState] = useState(() => localStorage.getItem(TAB_KEY) || "email");
+  const [asking, setAsking] = useState(false);
+  const setTab = (t) => {
+    localStorage.setItem(TAB_KEY, t);
+    setTabState(t);
+    setAsking(false);
+    setError("");
+  };
+  const done = (d) => {
+    if (d.must_change_password)
+      toast.warning("Please change your password (Profile menu → Change password).");
+    toast.success("Signed in");
+    navigate(loc.state?.from || "/dashboard", { replace: true });
+  };
+  const staff = tab === "staff" && !mfa;
+  const Outer = staff ? "div" : "form";
 
   const submit = async (e) => {
     e.preventDefault();
@@ -104,20 +157,32 @@ export default function Login() {
         </div>
       </div>
       <div className="flex items-center justify-center p-6 md:p-16">
-        <form onSubmit={submit} className="w-full max-w-[392px]" data-testid="login-form">
+        <Outer
+          onSubmit={staff ? undefined : submit}
+          className="w-full min-w-0 max-w-[392px]"
+          data-testid="login-form"
+        >
           <KktLogo className="h-[84px]" testId="login-monogram" />
           <p className="sr-only" data-testid="login-eyebrow">
             {mfa ? "Security" : "Sign in"}
           </p>
           <h2 className="mt-3 text-[34px] font-extrabold tracking-[-0.02em] text-ink-950">
-            {mfa ? "two-step verification." : "welcome back."}
+            {mfa ? "two-step verification." : asking && staff ? "request access." : "welcome back."}
           </h2>
           <p className="e-sub">
-            {mfa ? "Enter the 6-digit code from your authenticator app." : "sign in to your ERP"}
+            {mfa
+              ? "Enter the 6-digit code from your authenticator app."
+              : asking && staff
+                ? "your Owner or Super Admin approves new staff"
+                : "sign in to your ERP"}
           </p>
-          <div className="mt-8 space-y-5">
+          {!mfa && <LoginTabs tab={tab} setTab={setTab} />}
+          <div className={staff ? "hidden" : "mt-8 space-y-5"}>
             {mfa ? (
-              <Field label={`Authenticator code for ${mfa.user.email}`} required>
+              <Field
+                label={`Authenticator code for ${mfa.user.email?.endsWith("@phone-login.local") ? mfa.user.name : mfa.user.email}`}
+                required
+              >
                 <input
                   autoFocus
                   inputMode="numeric"
@@ -191,8 +256,14 @@ export default function Login() {
               {busy ? "Signing in…" : mfa ? "Verify" : "Sign in"}
             </Button>
           </div>
+          {staff &&
+            (asking ? (
+              <RequestAccess onBack={() => setAsking(false)} />
+            ) : (
+              <StaffSignIn onDone={done} onMfa={setMfa} onRequest={() => setAsking(true)} />
+            ))}
           <ThemeSwitch className="mt-5" />
-          {demoAllowed && !mfa && (
+          {demoAllowed && !mfa && !staff && (
             <div className="mt-12 border-t border-warm-200 pt-8" data-testid="login-demo-accounts">
               <p className="label !text-ink-950/70">
                 Demo accounts{" "}
@@ -225,7 +296,7 @@ export default function Login() {
               </div>
             </div>
           )}
-        </form>
+        </Outer>
       </div>
     </div>
   );

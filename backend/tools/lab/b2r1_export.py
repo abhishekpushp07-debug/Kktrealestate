@@ -14,7 +14,10 @@ from pypdf import PdfReader
 API = "http://localhost:8001/api"
 PW = os.environ["DEMO_PASSWORD"]
 DB = MongoClient(os.environ["MONGO_URL"])[os.environ["DB_NAME"]]
-h = {"Authorization": "Bearer " + requests.post(f"{API}/auth/login", json={"email": "tscheck.b2owner@kkt.in", "password": PW}).json()["access_token"]}  # fmt: skip
+_tok = requests.post(f"{API}/auth/login", json={"email": "tscheck.b2owner@kkt.in", "password": PW}).json()[
+    "access_token"
+]
+h = {"Authorization": "Bearer " + _tok}
 
 
 def worker() -> str:

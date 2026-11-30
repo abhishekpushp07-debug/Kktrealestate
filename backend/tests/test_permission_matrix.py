@@ -38,6 +38,10 @@ OPEN_EXACT = {
     "/api/photos/{photo_id}/img",
     "/api/universal/books/{book_id}/dl",
     "/api/docgen/shared/{token}",
+    "/api/auth/staff/company",  # B3: public staff sign-up / sign-in (rate-limited like /auth/login)
+    "/api/auth/staff/request",
+    "/api/auth/staff/login",
+    "/api/auth/staff/first-pin",  # carries its own short pin_change token
 }  # signed-token download links (15 min)
 ALWAYS_SKIP = (
     "/api/admin/reseed",
@@ -72,8 +76,10 @@ def _route_perms():
                 authed = True
             elif name in ("portal_user", "portal_booking", "portal_account"):
                 portal = True
-            elif name in ("get_current_user", "require_super_admin"):
+            elif name in ("get_current_user", "require_super_admin", "owner_or_super_admin"):
                 authed = True
+                if name == "owner_or_super_admin":  # B3 special power, checked in code, never a grantable code
+                    perms.add("<owner-or-super-admin>")
             for sub in dep.dependencies:
                 if getattr(sub.call, "__name__", "") in ("portal_user", "portal_account"):
                     portal = True

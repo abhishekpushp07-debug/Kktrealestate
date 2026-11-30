@@ -235,6 +235,24 @@ ERRORS: dict[str, tuple[int, ...]] = {
     "UNDO_EXPIRED": (410,),  # A3-1 REQ-841
     "VERSION_CONFLICT": (409,),
     "VISITS_DISABLED": (409,),
+    "ALREADY_DECIDED": (409,),  # B3
+    "BAD_CODE": (422,),  # B3
+    "BAD_PHONE": (422,),  # B3
+    "CODE_TAKEN": (409,),  # B3
+    "CONFIRM_CODE_CHANGE": (409,),  # B3
+    "NO_PHONE": (409,),  # B3
+    "NO_PIN": (409,),  # B3
+    "NO_SUCH_COMPANY_CODE": (404,),  # B3
+    "OWNER_ONLY": (403,),  # B3
+    "OWNER_OR_SUPER_ADMIN_ONLY": (403,),  # B3
+    "PHONE_HAS_LOGIN": (409,),  # B3
+    "PIN_MISMATCH": (422,),  # B3
+    "PIN_REUSED": (422,),  # B3
+    "REQUEST_PENDING": (409,),  # B3
+    "WEAK_PIN": (422,),  # B3
+    "BAD_PIN": (422,),  # B3
+    "PIN_LOCKED": (423,),  # B3
+    "SIGN_IN_REFUSED": (403,),  # B3
 }
 
 

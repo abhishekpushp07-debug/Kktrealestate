@@ -889,6 +889,20 @@
   ],
   "unique": true
  },
+ "companies.uniq_company_code": {
+  "key": [
+   [
+    "company_code",
+    1
+   ]
+  ],
+  "partialFilterExpression": {
+   "company_code": {
+    "$type": "string"
+   }
+  },
+  "unique": true
+ },
  "construction_stages.name_1": {
   "key": [
    [
@@ -3424,6 +3438,47 @@
   ],
   "unique": true
  },
+ "staff_requests.company_id_1_status_1_created_at_-1": {
+  "key": [
+   [
+    "company_id",
+    1
+   ],
+   [
+    "status",
+    1
+   ],
+   [
+    "created_at",
+    -1
+   ]
+  ]
+ },
+ "staff_requests.id_1": {
+  "key": [
+   [
+    "id",
+    1
+   ]
+  ],
+  "unique": true
+ },
+ "staff_requests.uniq_pending_staff_request": {
+  "key": [
+   [
+    "company_id",
+    1
+   ],
+   [
+    "phone",
+    1
+   ]
+  ],
+  "partialFilterExpression": {
+   "status": "pending"
+  },
+  "unique": true
+ },
  "uploads.created_at_1": {
   "expireAfterSeconds": 172800,
   "key": [
@@ -3483,5 +3538,23 @@
     1
    ]
   ]
+ },
+ "users.uniq_company_pin_phone": {
+  "key": [
+   [
+    "company_id",
+    1
+   ],
+   [
+    "pin_phone",
+    1
+   ]
+  ],
+  "partialFilterExpression": {
+   "pin_phone": {
+    "$type": "string"
+   }
+  },
+  "unique": true
  }
 }

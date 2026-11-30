@@ -264,6 +264,10 @@ def strip_private(doc: dict | None) -> dict | None:
             "mfa_secret",
             "mfa_temp_secret",
             "password_history",
+            "pin_hash",  # B3 REQ-970: a PIN hash never leaves the server
+            "pin_failed",
+            "pin_fail_since",
+            "pin_locked_until",
         )
     }
 

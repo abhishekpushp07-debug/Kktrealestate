@@ -38,6 +38,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { ChangePasswordDialog } from "@/components/common/ChangePasswordDialog";
+import { ChangePinDialog } from "@/components/staff/ChangePinDialog";
 import { CommandPalette } from "@/components/common/CommandPalette";
 import { VersionConflictDialog } from "@/components/common/VersionConflictDialog";
 import { NotificationBell } from "@/components/common/NotificationBell";
@@ -426,6 +427,7 @@ function TopBar({ onMenu }) {
   const quickItems = useMemo(() => QUICK.filter((q) => can(q[2])), [can]);
   const navigate = useNavigate();
   const [pwOpen, setPwOpen] = useState(false);
+  const [pinOpen, setPinOpen] = useState(false);
   return (
     <header
       className="sticky top-0 z-20 flex h-16 items-center gap-3 border-b border-warm-200 bg-warm-50/90 px-4 backdrop-blur-md md:px-8"
@@ -520,6 +522,10 @@ function TopBar({ onMenu }) {
               <KeyRound className="mr-2 h-4 w-4" />
               Change password
             </DropdownMenuItem>
+            <DropdownMenuItem onClick={() => setPinOpen(true)} data-testid="menu-change-pin">
+              <KeyRound className="mr-2 h-4 w-4" />
+              Change PIN
+            </DropdownMenuItem>
             <DropdownMenuItem
               onClick={async () => {
                 await logout();
@@ -534,6 +540,7 @@ function TopBar({ onMenu }) {
         </DropdownMenu>
       </div>
       <ChangePasswordDialog open={pwOpen} onOpenChange={setPwOpen} />
+      <ChangePinDialog open={pinOpen} onOpenChange={setPinOpen} />
     </header>
   );
 }

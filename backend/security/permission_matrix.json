@@ -202,6 +202,12 @@
  "GET /api/auth/sessions": [
   "<authenticated>"
  ],
+ "GET /api/auth/staff/company": [
+  "<public>"
+ ],
+ "GET /api/auth/staff/me": [
+  "<authenticated>"
+ ],
  "GET /api/blocks": [
   "masters.project.view"
  ],
@@ -1433,6 +1439,18 @@
  "GET /api/speed/summary": [
   "<authenticated>"
  ],
+ "GET /api/staff/company-code": [
+  "<owner-or-super-admin>"
+ ],
+ "GET /api/staff/company-code/check": [
+  "<owner-or-super-admin>"
+ ],
+ "GET /api/staff/pin-status": [
+  "<owner-or-super-admin>"
+ ],
+ "GET /api/staff/requests": [
+  "<owner-or-super-admin>"
+ ],
  "GET /api/stage-plan-templates": [
   "masters.stage_plan.view"
  ],
@@ -1764,6 +1782,18 @@
   "<authenticated>"
  ],
  "POST /api/auth/refresh": [
+  "<public>"
+ ],
+ "POST /api/auth/staff/change-pin": [
+  "<authenticated>"
+ ],
+ "POST /api/auth/staff/first-pin": [
+  "<public>"
+ ],
+ "POST /api/auth/staff/login": [
+  "<public>"
+ ],
+ "POST /api/auth/staff/request": [
   "<public>"
  ],
  "POST /api/blocks": [
@@ -2756,6 +2786,18 @@
  "POST /api/speed/beacon": [
   "<authenticated>"
  ],
+ "POST /api/staff/requests/{req_id}/approve": [
+  "<owner-or-super-admin>"
+ ],
+ "POST /api/staff/requests/{req_id}/reject": [
+  "<owner-or-super-admin>"
+ ],
+ "POST /api/staff/users/{user_id}/pin": [
+  "<owner-or-super-admin>"
+ ],
+ "POST /api/staff/users/{user_id}/unlock": [
+  "<owner-or-super-admin>"
+ ],
  "POST /api/stage-plan-templates": [
   "masters.stage_plan.create"
  ],
@@ -2847,6 +2889,9 @@
  ],
  "PUT /api/roles/{role_id}/sections": [
   "admin.role.edit"
+ ],
+ "PUT /api/staff/company-code": [
+  "<owner-or-super-admin>"
  ],
  "PUT /api/uploads/{upload_id}/parts/{n}": [
   "<authenticated>"

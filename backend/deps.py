@@ -93,7 +93,7 @@ async def get_current_user(request: Request, creds: HTTPAuthorizationCredentials
     if payload.get("type") != "access":
         raise ApiError(401, "Invalid token type", "INVALID_TOKEN")
     user = await db.users.find_one(
-        {"id": payload["sub"]}, {"_id": 0, "password_hash": 0, "mfa_secret": 0, "password_history": 0}
+        {"id": payload["sub"]}, {"_id": 0, "password_hash": 0, "mfa_secret": 0, "password_history": 0, "pin_hash": 0}
     )
     if not user or not user.get("is_active", False):
         raise ApiError(401, "User inactive or not found", "USER_INACTIVE")

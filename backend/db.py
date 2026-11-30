@@ -111,6 +111,15 @@ async def _indexes_auth():
     await _ci(db.portal_refresh_tokens, "expires_dt", expireAfterSeconds=0, name="ttl_expires_dt")
     await _ci(db.roles, "id", unique=True)
     await _ci(db.roles, [("company_id", ASCENDING), ("name", ASCENDING)])
+    # B3: company code unique platform-wide; a PIN phone unique per company; one pending request per company + phone
+    await _ci(db.companies, "company_code", unique=True, name="uniq_company_code",
+              partialFilterExpression={"company_code": {"$type": "string"}})  # fmt: skip
+    await _ci(db.users, [("company_id", ASCENDING), ("pin_phone", ASCENDING)], unique=True, name="uniq_company_pin_phone",
+              partialFilterExpression={"pin_phone": {"$type": "string"}})  # fmt: skip
+    await _ci(db.staff_requests, "id", unique=True)
+    await _ci(db.staff_requests, [("company_id", ASCENDING), ("phone", ASCENDING)], unique=True,
+              name="uniq_pending_staff_request", partialFilterExpression={"status": "pending"})  # fmt: skip
+    await _ci(db.staff_requests, [("company_id", ASCENDING), ("status", ASCENDING), ("created_at", DESCENDING)])
 
 
 async def _indexes_masters_inventory():

@@ -685,6 +685,31 @@
     "title": "Approval",
     "type": "object"
    },
+   "ApproveIn": {
+    "additionalProperties": false,
+    "properties": {
+     "project_scope": {
+      "default": [
+       "*"
+      ],
+      "items": {
+       "type": "string"
+      },
+      "title": "Project Scope",
+      "type": "array"
+     },
+     "role_id": {
+      "minLength": 1,
+      "title": "Role Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "role_id"
+    ],
+    "title": "ApproveIn",
+    "type": "object"
+   },
    "AreaTypeIn": {
     "additionalProperties": false,
     "properties": {
@@ -3005,6 +3030,33 @@
     "title": "ChangePasswordIn",
     "type": "object"
    },
+   "ChangePinIn": {
+    "additionalProperties": false,
+    "properties": {
+     "confirm_pin": {
+      "maxLength": 6,
+      "title": "Confirm Pin",
+      "type": "string"
+     },
+     "current_pin": {
+      "maxLength": 6,
+      "title": "Current Pin",
+      "type": "string"
+     },
+     "new_pin": {
+      "maxLength": 6,
+      "title": "New Pin",
+      "type": "string"
+     }
+    },
+    "required": [
+     "current_pin",
+     "new_pin",
+     "confirm_pin"
+    ],
+    "title": "ChangePinIn",
+    "type": "object"
+   },
    "ChangePwIn": {
     "additionalProperties": false,
     "properties": {
@@ -3403,6 +3455,26 @@
      "name"
     ],
     "title": "CoApplicant",
+    "type": "object"
+   },
+   "CodeIn": {
+    "additionalProperties": false,
+    "properties": {
+     "confirm": {
+      "default": false,
+      "title": "Confirm",
+      "type": "boolean"
+     },
+     "digits": {
+      "maxLength": 4,
+      "title": "Digits",
+      "type": "string"
+     }
+    },
+    "required": [
+     "digits"
+    ],
+    "title": "CodeIn",
     "type": "object"
    },
    "CommIn": {
@@ -6077,6 +6149,32 @@
      "phrase"
     ],
     "title": "FirstLaunchIn",
+    "type": "object"
+   },
+   "FirstPinIn": {
+    "additionalProperties": false,
+    "properties": {
+     "confirm_pin": {
+      "maxLength": 6,
+      "title": "Confirm Pin",
+      "type": "string"
+     },
+     "new_pin": {
+      "maxLength": 6,
+      "title": "New Pin",
+      "type": "string"
+     },
+     "pin_token": {
+      "title": "Pin Token",
+      "type": "string"
+     }
+    },
+    "required": [
+     "pin_token",
+     "new_pin",
+     "confirm_pin"
+    ],
+    "title": "FirstPinIn",
     "type": "object"
    },
    "FlatLine": {
@@ -10282,6 +10380,33 @@
     "title": "PhotoPatchIn",
     "type": "object"
    },
+   "PinLoginIn": {
+    "additionalProperties": false,
+    "properties": {
+     "code": {
+      "maxLength": 12,
+      "title": "Code",
+      "type": "string"
+     },
+     "phone": {
+      "maxLength": 20,
+      "title": "Phone",
+      "type": "string"
+     },
+     "pin": {
+      "maxLength": 12,
+      "title": "Pin",
+      "type": "string"
+     }
+    },
+    "required": [
+     "code",
+     "phone",
+     "pin"
+    ],
+    "title": "PinLoginIn",
+    "type": "object"
+   },
    "PlanChangeIn": {
     "additionalProperties": false,
     "properties": {
@@ -12398,6 +12523,22 @@
     "title": "RegistrationIn",
     "type": "object"
    },
+   "RejectIn": {
+    "additionalProperties": false,
+    "properties": {
+     "reason": {
+      "maxLength": 200,
+      "minLength": 3,
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "reason"
+    ],
+    "title": "RejectIn",
+    "type": "object"
+   },
    "ReminderSettingsIn": {
     "additionalProperties": false,
     "properties": {
@@ -12513,6 +12654,46 @@
      "confirm"
     ],
     "title": "RepairIn",
+    "type": "object"
+   },
+   "RequestIn": {
+    "additionalProperties": false,
+    "properties": {
+     "code": {
+      "maxLength": 12,
+      "title": "Code",
+      "type": "string"
+     },
+     "confirm_pin": {
+      "maxLength": 6,
+      "title": "Confirm Pin",
+      "type": "string"
+     },
+     "name": {
+      "maxLength": 80,
+      "minLength": 2,
+      "title": "Name",
+      "type": "string"
+     },
+     "phone": {
+      "maxLength": 20,
+      "title": "Phone",
+      "type": "string"
+     },
+     "pin": {
+      "maxLength": 6,
+      "title": "Pin",
+      "type": "string"
+     }
+    },
+    "required": [
+     "code",
+     "name",
+     "phone",
+     "pin",
+     "confirm_pin"
+    ],
+    "title": "RequestIn",
     "type": "object"
    },
    "RescheduleIn": {
@@ -13324,6 +13505,30 @@
      "construction_stage_sequence"
     ],
     "title": "SeqIn",
+    "type": "object"
+   },
+   "SetPinIn": {
+    "additionalProperties": false,
+    "properties": {
+     "generate": {
+      "default": false,
+      "title": "Generate",
+      "type": "boolean"
+     },
+     "pin": {
+      "anyOf": [
+       {
+        "maxLength": 6,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Pin"
+     }
+    },
+    "title": "SetPinIn",
     "type": "object"
    },
    "ShareIn": {
@@ -19961,6 +20166,233 @@
      }
     ],
     "summary": "Revoke Session",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/auth/staff/change-pin": {
+   "post": {
+    "description": "REQ-967: own PIN; the other sessions end, this one stays.",
+    "operationId": "change_pin_api_auth_staff_change_pin_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ChangePinIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Change Pin",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/auth/staff/company": {
+   "get": {
+    "description": "REQ-940: \"You are joining <Company name>\".",
+    "operationId": "company_for_code_api_auth_staff_company_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "code",
+      "required": true,
+      "schema": {
+       "title": "Code",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Company For Code",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/auth/staff/first-pin": {
+   "post": {
+    "operationId": "first_pin_api_auth_staff_first_pin_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/FirstPinIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "First Pin",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/auth/staff/login": {
+   "post": {
+    "operationId": "pin_login_api_auth_staff_login_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PinLoginIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Pin Login",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/auth/staff/me": {
+   "get": {
+    "operationId": "my_pin_api_auth_staff_me_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "My Pin",
+    "tags": [
+     "auth"
+    ]
+   }
+  },
+  "/api/auth/staff/request": {
+   "post": {
+    "operationId": "request_access_api_auth_staff_request_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RequestIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Request Access",
     "tags": [
      "auth"
     ]
@@ -59017,6 +59449,403 @@
     "summary": "Summary",
     "tags": [
      "speed"
+    ]
+   }
+  },
+  "/api/staff/company-code": {
+   "get": {
+    "operationId": "get_code_api_staff_company_code_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Get Code",
+    "tags": [
+     "staff"
+    ]
+   },
+   "put": {
+    "operationId": "set_code_api_staff_company_code_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CodeIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Set Code",
+    "tags": [
+     "staff"
+    ]
+   }
+  },
+  "/api/staff/company-code/check": {
+   "get": {
+    "operationId": "check_code_api_staff_company_code_check_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "digits",
+      "required": true,
+      "schema": {
+       "title": "Digits",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Check Code",
+    "tags": [
+     "staff"
+    ]
+   }
+  },
+  "/api/staff/pin-status": {
+   "get": {
+    "operationId": "pin_status_api_staff_pin_status_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Pin Status",
+    "tags": [
+     "staff"
+    ]
+   }
+  },
+  "/api/staff/requests": {
+   "get": {
+    "operationId": "list_requests_api_staff_requests_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "default": "pending",
+       "enum": [
+        "pending",
+        "approved",
+        "rejected",
+        "all"
+       ],
+       "title": "Status",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "List Requests",
+    "tags": [
+     "staff"
+    ]
+   }
+  },
+  "/api/staff/requests/{req_id}/approve": {
+   "post": {
+    "operationId": "approve_api_staff_requests__req_id__approve_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "req_id",
+      "required": true,
+      "schema": {
+       "title": "Req Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ApproveIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Approve",
+    "tags": [
+     "staff"
+    ]
+   }
+  },
+  "/api/staff/requests/{req_id}/reject": {
+   "post": {
+    "operationId": "reject_api_staff_requests__req_id__reject_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "req_id",
+      "required": true,
+      "schema": {
+       "title": "Req Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RejectIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Reject",
+    "tags": [
+     "staff"
+    ]
+   }
+  },
+  "/api/staff/users/{user_id}/pin": {
+   "post": {
+    "operationId": "set_pin_api_staff_users__user_id__pin_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "user_id",
+      "required": true,
+      "schema": {
+       "title": "User Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SetPinIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Set Pin",
+    "tags": [
+     "staff"
+    ]
+   }
+  },
+  "/api/staff/users/{user_id}/unlock": {
+   "post": {
+    "operationId": "unlock_api_staff_users__user_id__unlock_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "user_id",
+      "required": true,
+      "schema": {
+       "title": "User Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Unlock",
+    "tags": [
+     "staff"
     ]
    }
   },

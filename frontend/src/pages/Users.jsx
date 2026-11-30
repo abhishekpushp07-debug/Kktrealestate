@@ -31,8 +31,10 @@ import {
 import { cn } from "@/lib/utils";
 import { ContextActions } from "@/components/common/ContextActions";
 import { Button } from "@/components/ui/button";
+import { StaffRequests } from "@/components/staff/StaffRequests";
+import { SetPinDialog } from "@/components/staff/SetPinDialog";
 
-function UserSheet({ item, roles, projects, onClose, onSaved, onReset }) {
+function UserSheet({ item, roles, projects, onClose, onSaved, onReset, onPin }) {
   const [form, setForm] = useState(
     item
       ? { ...item, password: "" }
@@ -250,6 +252,17 @@ function UserSheet({ item, roles, projects, onClose, onSaved, onReset }) {
                 Reset password
               </Button>
             )}
+            {item && onPin && (
+              <Button
+                type="button"
+                variant="soft"
+                onClick={() => onPin(item)}
+                data-testid="user-set-pin-btn"
+              >
+                <KeyRound className="h-4 w-4" />
+                Set PIN
+              </Button>
+            )}
           </div>
         </form>
       </SheetContent>
@@ -267,6 +280,16 @@ export default function Users() {
   const [editing, setEditing] = useState(undefined);
   const [resetFor, setResetFor] = useState(null);
   const [newPw, setNewPw] = useState("");
+  const power = !!me?.is_super_admin; // B3: Owner / Super Admin special power (server-enforced, not a tick)
+  const [reqOpen, setReqOpen] = useState(
+    () => power && new URLSearchParams(window.location.search).get("tab") === "requests",
+  );
+  const [pinFor, setPinFor] = useState(null);
+  const { data: reqData, reload: reloadReq } = useFetch(
+    power ? "/staff/requests?status=pending" : null,
+  );
+  const { data: pinData, reload: reloadPins } = useFetch(power ? "/staff/pin-status" : null);
+  const pins = pinData?.items || {};
   const roles = rolesData?.items || [],
     projects = projData?.items || [];
   const users = (list.items || []).filter(
@@ -309,6 +332,15 @@ export default function Users() {
           >
             Access control
           </Link>
+          {power && (
+            <Button
+              variant="soft"
+              onClick={() => setReqOpen(true)}
+              data-testid="staff-requests-btn"
+            >
+              Staff requests ({reqData?.pending ?? 0})
+            </Button>
+          )}
           <Link to="/roles" className="btn btn-secondary" data-testid="roles-link">
             Roles & permissions
           </Link>
@@ -410,7 +442,9 @@ export default function Users() {
                 <Avatar name={u.name} size={44} />
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[15px] font-semibold text-ink-950">{u.name}</p>
-                  <p className="truncate text-xs text-txt-secondary">{u.email}</p>
+                  <p className="truncate text-xs text-txt-secondary">
+                    {u.email?.endsWith("@phone-login.local") ? `Phone login · ${u.phone}` : u.email}
+                  </p>
                 </div>
                 <StatusPill status={u.role_name} />
               </div>
@@ -438,6 +472,14 @@ export default function Users() {
                       No MFA
                     </span>
                   )}
+                  {pins[u.id]?.has_pin && (
+                    <span
+                      className="pill bg-warm-100 text-txt-secondary"
+                      data-testid={`user-pin-chip-${u.id}`}
+                    >
+                      {pins[u.id].locked ? "PIN locked" : pins[u.id].temporary ? "Temp PIN" : "PIN"}
+                    </span>
+                  )}
                   {!u.is_active && <StatusPill status="Inactive" />}
                 </span>
               </div>
@@ -457,6 +499,33 @@ export default function Users() {
             setEditing(undefined);
             setResetFor(u);
           }}
+          onPin={
+            power
+              ? (u) => {
+                  setEditing(undefined);
+                  setPinFor(u);
+                }
+              : undefined
+          }
+        />
+      )}
+      {power && (
+        <StaffRequests
+          open={reqOpen}
+          onOpenChange={setReqOpen}
+          roles={roles}
+          onChanged={() => {
+            reloadReq();
+            list.reload();
+          }}
+        />
+      )}
+      {pinFor && (
+        <SetPinDialog
+          user={pinFor}
+          status={pins[pinFor.id]}
+          onClose={() => setPinFor(null)}
+          onDone={reloadPins}
         />
       )}
       <Dialog open={!!resetFor} onOpenChange={(o) => !o && setResetFor(null)}>
