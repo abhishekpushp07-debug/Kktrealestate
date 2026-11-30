@@ -27,7 +27,7 @@ async def after_commit_drain(user: dict = Depends(require("admin.system_health.v
 async def _client_ip_check(request: Request) -> dict:
     """B3-r2: which source gave this request's client IP, how many distinct IPs the last 50 sign-ins came from, and a
     red warning when the derived IP is a proxy (Cloudflare / Google LB) — i.e. the hop count is wrong on this host."""
-    from utils import IP_STATS, TRUSTED_PROXY_HOPS, client_ip_info, is_proxy_ip
+    from core.client_ip import IP_STATS, TRUSTED_PROXY_HOPS, client_ip_info, is_proxy_ip
 
     ip, src = client_ip_info(request)
     rows = await db.login_events.find({}, {"_id": 0, "ip": 1}).sort("created_at", -1).limit(50).to_list(50)

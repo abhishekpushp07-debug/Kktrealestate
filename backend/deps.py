@@ -170,7 +170,7 @@ def _bypass_active() -> bool:
 def _proxy_bucket(bucket: str) -> bool:
     """A per-IP bucket whose IP is a Cloudflare / Google LB address means the hop count is wrong: skip that limit
     (per-account and per-company+phone locks still apply) and record a warning for System Health."""
-    from utils import IP_STATS, is_proxy_ip
+    from core.client_ip import IP_STATS, is_proxy_ip
 
     parts = bucket.split(":")
     ip = next((":".join(parts[i:]) for i in range(1, len(parts)) if is_proxy_ip(":".join(parts[i:]))), None)
