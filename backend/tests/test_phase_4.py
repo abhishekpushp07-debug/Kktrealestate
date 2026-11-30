@@ -21,6 +21,10 @@ PUBLIC_PREFIXES = (
     "/api/files/{file_id}/download",
     "/api/admin/backup/dl/{rid}",  # 3V-A: signed 15-min backup download
     "/api/auth/login",
+    "/api/auth/staff/company",  # B3: public staff sign-up / sign-in (rate-limited)
+    "/api/auth/staff/request",
+    "/api/auth/staff/login",
+    "/api/auth/staff/first-pin",
     "/api/auth/refresh",
     "/api/auth/forgot",
     "/api/auth/reset",

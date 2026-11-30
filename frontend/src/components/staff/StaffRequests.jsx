@@ -48,8 +48,8 @@ function RequestRow({ r, roles, onDone }) {
             <Button
               variant="soft"
               className="h-11 flex-1"
-              disabled={busy || reason.trim().length < 3}
               why={reason.trim().length < 3 ? "A reason is needed" : undefined}
+              disabled={busy || reason.trim().length < 3}
               onClick={() => act("reject", { reason }, "Request rejected")}
               data-testid={`staff-request-reject-confirm-${r.id}`}
             >
@@ -84,8 +84,8 @@ function RequestRow({ r, roles, onDone }) {
           <Button
             variant="primary"
             className="h-11"
-            disabled={busy || !role}
             why={!role ? "Choose a role first" : undefined}
+            disabled={busy || !role}
             onClick={() => act("approve", { role_id: role }, `${r.name} can sign in now`)}
             data-testid={`staff-request-approve-${r.id}`}
           >

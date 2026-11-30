@@ -39,7 +39,7 @@ def rss():
 for fmt, filters in (("pdf", {}), ("pdf", {"kinds": "edited"}), ("xlsx", {})):
     base, peak, stop = rss(), [0], [False]
 
-    def sample():
+    def sample(stop=stop, peak=peak):
         while not stop[0]:
             peak[0] = max(peak[0], rss())
             time.sleep(0.2)

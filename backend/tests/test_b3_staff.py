@@ -253,7 +253,7 @@ def test_q182_two_approvers_one_login(owner, sa, fin2_role):
         _request("tscheck-b3 Race", phone, pin)
         rid, out = _req_id(phone), []
 
-        def go(h):
+        def go(h, rid=rid, out=out):
             out.append(requests.post(f"{API}/staff/requests/{rid}/approve", json={"role_id": fin2_role}, headers=h))
 
         ts = [threading.Thread(target=go, args=(h,)) for h in (owner, sa)]

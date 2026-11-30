@@ -110,8 +110,8 @@ export function SetPinDialog({ user, status, onClose, onDone }) {
               <Button
                 variant="primary"
                 className="h-11"
-                disabled={busy || pin.length !== 6}
                 why={pin.length !== 6 ? "Enter 6 digits" : undefined}
+                disabled={busy || pin.length !== 6}
                 onClick={() => run({ pin })}
                 data-testid="set-pin-save"
               >

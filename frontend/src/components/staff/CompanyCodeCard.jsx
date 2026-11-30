@@ -87,8 +87,8 @@ export function CompanyCodeCard() {
         <Button
           variant="primary"
           className="h-11"
-          disabled={busy || !!why}
           why={why}
+          disabled={busy || !!why}
           onClick={save}
           data-testid="company-code-save"
         >
