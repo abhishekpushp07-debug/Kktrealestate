@@ -31,6 +31,8 @@ def create_access_token(user: dict, token_type: str = "access", minutes: int | N
         "iat": int(now.timestamp()),
         "exp": int((now + timedelta(minutes=minutes or ACCESS_MINUTES)).timestamp()),
     }
+    if user.get("session_epoch"):  # B3-r1: only users whose sessions were ended carry an epoch
+        payload["sep"] = user["session_epoch"]
     return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALG)
 
 
@@ -97,6 +99,8 @@ async def get_current_user(request: Request, creds: HTTPAuthorizationCredentials
     )
     if not user or not user.get("is_active", False):
         raise ApiError(401, "User inactive or not found", "USER_INACTIVE")
+    if (user.get("session_epoch") or 0) > (payload.get("sep") or 0):  # B3-r1: Set PIN / Change PIN ended this session
+        raise ApiError(401, "Your session ended — sign in again", "SESSION_ENDED")
     from services import first_launch, rbac
 
     if first_launch.login_refused(user.get("email")):  # copied preview sessions die with the lockdown

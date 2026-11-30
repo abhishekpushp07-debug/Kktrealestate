@@ -4,6 +4,7 @@ import { UNIVERSAL_READY } from "@/lib/flags";
 import { Navigate, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { AuthProvider, useAuth } from "@/context/AuthContext";
 import AppShellLoading, { PageSkeleton } from "@/components/layout/AppShellLoading";
+import { Landing } from "@/components/layout/landing";
 import Login from "@/pages/Login";
 import { EmptyState } from "@/components/common/Bits";
 import { ShieldAlert } from "lucide-react";
@@ -93,7 +94,7 @@ function Guard({ perm, children }) {
 function PublicOnly({ children }) {
   const { user, loading } = useAuth();
   if (loading) return null;
-  return user ? <Navigate to="/dashboard" replace /> : children;
+  return user ? <Navigate to="/" replace /> : children;
 }
 
 function PrintGuard({ children }) {
@@ -181,7 +182,7 @@ export default function ErpApp() {
           }
         />
         <Route element={<Protected />}>
-          <Route path="/" element={<Navigate to="/dashboard" replace />} />
+          <Route path="/" element={<Landing />} />
           <Route path="/master" element={<Navigate to="/masters" replace />} />
           <Route path="/master/:kind" element={<MasterKindRedirect />} />
           <Route path="/projects/new" element={<Navigate to="/projects?new=1" replace />} />
@@ -358,7 +359,7 @@ export default function ErpApp() {
           }
         />
         <Route path="/*" element={<Protected />}>
-          <Route path="*" element={<Navigate to="/dashboard" replace />} />
+          <Route path="*" element={<Landing />} />
         </Route>
       </Routes>
     </AuthProvider>

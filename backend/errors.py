@@ -253,6 +253,7 @@ ERRORS: dict[str, tuple[int, ...]] = {
     "BAD_PIN": (422,),  # B3
     "PIN_LOCKED": (423,),  # B3
     "SIGN_IN_REFUSED": (403,),  # B3
+    "SESSION_ENDED": (401,),  # B3-r1
 }
 
 

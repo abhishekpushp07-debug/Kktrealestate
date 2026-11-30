@@ -201,7 +201,7 @@ async def _save_pin(user_id: str, pin: str, temp: bool, phone: str | None = None
            "pin_changed_at": now_iso(), "updated_at": now_iso()}  # fmt: skip
     if phone:
         upd["pin_phone"] = phone
-    await db.users.update_one({"id": user_id}, {"$set": upd})
+    await db.users.update_one({"id": user_id}, {"$set": upd, "$inc": {"session_epoch": 1}})  # old access tokens die now
     q = {"user_id": user_id, "revoked": False, **({"token_hash": {"$ne": _hash_token(keep_rt)}} if keep_rt else {})}
     await db.refresh_tokens.update_many(q, {"$set": {"revoked": True, "revoked_at": now_iso(), "reason": "pin_change"}})
 
@@ -226,7 +226,8 @@ async def change_pin(body: ChangePinIn, request: Request, user: dict = Depends(g
         raise ApiError(422, "PINs do not match", "PIN_MISMATCH")
     await _save_pin(user["id"], body.new_pin, temp=False, keep_rt=request.cookies.get(RT_COOKIE))
     await write_audit(user, "staff.pin_change", "user", user["id"], after={"pin": "changed"}, ip=client_ip(request))
-    return {"ok": True}
+    fresh = await db.users.find_one({"id": user["id"]}, {"_id": 0, "id": 1, "company_id": 1, "session_epoch": 1})
+    return {"ok": True, "access_token": create_access_token(fresh)}  # this session goes on; every other one ends
 
 
 @auth_router.get("/me")

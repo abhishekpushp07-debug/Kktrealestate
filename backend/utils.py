@@ -63,11 +63,20 @@ def public_url(request: Request, configured: str | None, path: str) -> str | Non
     return f"{origin}{path}"
 
 
+TRUSTED_PROXY_HOPS = int(
+    os.environ.get("TRUSTED_PROXY_HOPS", "2")
+)  # B3-r1: entries our ingress appends after the client
+
+
 def client_ip(request: Request) -> str:
-    fwd = request.headers.get("x-forwarded-for")
-    if fwd:
-        return fwd.split(",")[0].strip()
-    return request.client.host if request.client else ""
+    """B3-r1: the client is the entry our trusted ingress appended, counted from the RIGHT of X-Forwarded-For.
+    Preview/production chain: "<anything the client sent>, <client>, <Cloudflare edge>, <Google LB>" → hops = 2.
+    The left entries are client-controlled and never used; a chain shorter than the ingress makes → the TCP peer."""
+    peer = request.client.host if request.client else ""
+    parts = [p.strip() for p in (request.headers.get("x-forwarded-for") or "").split(",") if p.strip()]
+    if TRUSTED_PROXY_HOPS <= 0 or len(parts) < TRUSTED_PROXY_HOPS + 1:
+        return peer
+    return parts[-(TRUSTED_PROXY_HOPS + 1)]
 
 
 class ListParams:

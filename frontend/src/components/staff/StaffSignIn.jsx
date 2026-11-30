@@ -4,7 +4,7 @@ import { errMsg } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
 import { CodeField, ErrorLine, ForgotLine, PhoneField, PinField } from "./StaffFields";
 
-const CTA = "e-cta h-[54px] w-full !rounded-[14px] !text-white text-base";
+const CTA = "e-cta !h-[54px] !min-h-[48px] w-full !rounded-[14px] !text-white text-base";
 const BLUE = { background: "linear-gradient(180deg,#3f78f0,#2a5bd6)" };
 const LAST_CODE = "kkt.staff.code";
 
@@ -83,7 +83,7 @@ export function StaffSignIn({ onDone, onMfa, onRequest }) {
         <button
           type="button"
           onClick={onRequest}
-          className="h-11 text-sm font-semibold text-azure hover:underline"
+          className="inline-flex min-h-[44px] items-center text-sm font-semibold text-azure hover:underline"
           data-testid="staff-request-access-link"
         >
           New staff? Request access

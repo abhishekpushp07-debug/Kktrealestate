@@ -190,7 +190,8 @@ api.interceptors.response.use(
       response?.status === 401 &&
       !config._retry &&
       !config.url.includes("/auth/login") &&
-      !config.url.includes("/auth/refresh")
+      !config.url.includes("/auth/refresh") &&
+      !config.url.includes("/auth/staff/") // B3-r1: a wrong PIN must never be sent twice
     ) {
       config._retry = true;
       try {

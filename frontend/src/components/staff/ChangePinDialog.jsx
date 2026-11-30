@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import api, { errMsg } from "@/lib/api";
+import api, { errMsg, tokens } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -22,7 +22,8 @@ export function ChangePinDialog({ open, onOpenChange }) {
     if (f.new_pin !== f.confirm_pin) return toast.error("PINs do not match");
     setBusy(true);
     try {
-      await api.post("/auth/staff/change-pin", f);
+      const r = await api.post("/auth/staff/change-pin", f);
+      tokens.set(r.data.access_token, tokens.csrf); // this session goes on; the others ended
       toast.success("PIN changed. Your other sessions have ended.");
       setF(EMPTY);
       onOpenChange(false);
@@ -62,7 +63,7 @@ export function ChangePinDialog({ open, onOpenChange }) {
               type="submit"
               disabled={busy}
               variant="primary"
-              className="h-11"
+              className="!h-12 !min-h-[48px]"
               data-testid="change-pin-submit"
             >
               Save PIN

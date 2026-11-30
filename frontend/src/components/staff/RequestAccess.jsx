@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import api, { errMsg } from "@/lib/api";
 import { CodeField, ErrorLine, ForgotLine, Labeled, PhoneField, PinField } from "./StaffFields";
 
-const CTA = "e-cta h-[54px] w-full !rounded-[14px] !text-white text-base";
+const CTA = "e-cta !h-[54px] !min-h-[48px] w-full !rounded-[14px] !text-white text-base";
 const BLUE = { background: "linear-gradient(180deg,#3f78f0,#2a5bd6)" };
 
 export function RequestAccess({ onBack }) {
@@ -93,7 +93,7 @@ export function RequestAccess({ onBack }) {
       <button
         type="button"
         onClick={onBack}
-        className="h-11 text-sm font-semibold text-azure"
+        className="inline-flex min-h-[44px] items-center text-sm font-semibold text-azure"
         data-testid="staff-request-back"
       >
         Already approved? Sign in

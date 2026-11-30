@@ -71,7 +71,7 @@ export function CompanyCodeCard() {
         <label className="block">
           <span className="label">4 digits you choose</span>
           <div className="mt-2 flex items-center gap-2">
-            <span className="grid h-11 place-items-center rounded-xl bg-warm-100 px-3 font-mono text-lg tracking-[.15em]">
+            <span className="grid h-12 place-items-center rounded-xl bg-warm-100 px-3 font-mono text-lg tracking-[.15em]">
               {data.prefix}
             </span>
             <input
@@ -79,14 +79,14 @@ export function CompanyCodeCard() {
               value={d4}
               onChange={(e) => setD4(digits(e.target.value, 4))}
               placeholder="5524"
-              className="input !h-11 w-28 font-mono text-lg tracking-[.3em]"
+              className="input !h-12 !min-h-[48px] w-28 font-mono text-lg tracking-[.3em]"
               data-testid="company-code-digits"
             />
           </div>
         </label>
         <Button
           variant="primary"
-          className="h-11"
+          className="!h-12 !min-h-[48px]"
           why={why}
           disabled={busy || !!why}
           onClick={save}

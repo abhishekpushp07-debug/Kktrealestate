@@ -41,7 +41,9 @@ def _pin():
 
 
 def _ip():
-    return {"X-Forwarded-For": f"10.{random.randint(0, 255)}.{random.randint(0, 255)}.{random.randint(1, 254)}"}
+    """The ingress chain as preview sees it: <client>, <Cloudflare edge>, <Google LB> (TRUSTED_PROXY_HOPS = 2)."""
+    c = f"10.{random.randint(0, 255)}.{random.randint(0, 255)}.{random.randint(1, 254)}"
+    return {"X-Forwarded-For": f"{c}, 172.69.59.121, 34.149.9.106"}
 
 
 def _request(name, phone, pin, code=CODE, confirm=None):
@@ -322,3 +324,75 @@ def test_q178_staff_sign_in_p95(owner, fin2_role):
     p95 = sorted(ms)[int(0.95 * len(ms)) - 1]
     print(f"Q-178 staff sign-in p50 {sorted(ms)[14]:.0f} ms, p95 {p95:.0f} ms (n=30)")
     assert p95 <= 700
+
+
+def test_r1_client_ip_ignores_client_supplied_entries():
+    from types import SimpleNamespace
+
+    from utils import client_ip
+
+    def ip(xff):
+        return client_ip(
+            SimpleNamespace(headers={"x-forwarded-for": xff} if xff else {}, client=SimpleNamespace(host="10.64.128.6"))
+        )
+
+    real = "35.193.209.116, 172.69.59.121, 34.149.9.106"
+    assert ip(real) == "35.193.209.116"
+    assert ip("1.2.3.4, " + real) == "35.193.209.116" and ip("1.2.3.4, 5.6.7.8, " + real) == "35.193.209.116"
+    assert ip("1.2.3.4") == "10.64.128.6" and ip(None) == "10.64.128.6"  # too short for our ingress → the TCP peer
+
+
+def test_r1_fake_xff_cannot_dodge_the_request_limit():
+    real = f"10.{random.randint(0, 255)}.{random.randint(0, 255)}.7, 172.69.59.121, 34.149.9.106"
+    pin = _pin()
+    codes = [requests.post(f"{API}/auth/staff/request", headers={"X-Rate-Limit-Bypass": "off",
+             "X-Forwarded-For": f"9.9.9.{i}, {real}"}, json={"code": CODE, "name": "tscheck-b3 Spoof", "phone": _phone(),
+             "pin": pin, "confirm_pin": pin}).status_code for i in range(6)]  # fmt: skip
+    assert codes[:5] == [201] * 5 and codes[5] == 429, codes  # a new fake left entry each time is still one client
+
+
+def test_r1_set_pin_and_change_pin_end_old_access_tokens(owner, fin2_role):
+    phone, pin, uid = _approved(owner, fin2_role, "tscheck-b3 Epoch")
+    old = {"Authorization": f"Bearer {_login(phone, pin).json()['access_token']}"}
+    assert requests.get(f"{API}/auth/me", headers=old).status_code == 200
+    new = _pin()
+    r = requests.post(
+        f"{API}/auth/staff/change-pin", json={"current_pin": pin, "new_pin": new, "confirm_pin": new}, headers=old
+    )
+    assert r.status_code == 200
+    assert requests.get(f"{API}/auth/me", headers=old).json()["code"] == "SESSION_ENDED"  # every other session ended
+    cur = {"Authorization": f"Bearer {r.json()['access_token']}"}
+    assert requests.get(f"{API}/auth/me", headers=cur).status_code == 200  # this one goes on
+    assert requests.post(f"{API}/staff/users/{uid}/pin", json={"generate": True}, headers=owner).ok
+    assert requests.get(f"{API}/auth/me", headers=cur).json()["code"] == "SESSION_ENDED"  # Set PIN ends them at once
+    email = requests.post(f"{API}/auth/login", json={"email": "accounts@kkt.in", "password": TEST_PASSWORD}).json()
+    assert "sep" not in __import__("jwt").decode(email["access_token"], options={"verify_signature": False})
+
+
+def test_r1_taken_code_in_any_case_with_a_second_company(owner):
+    DB.companies.insert_one({"id": "tscheck-b3-second-co", "name": "tscheck Second Co", "company_code": "KK4242"})
+    try:
+        for digits in ("4242",):
+            r = requests.get(f"{API}/staff/company-code/check", params={"digits": digits}, headers=owner).json()
+            assert r["available"] is False
+            assert requests.put(f"{API}/staff/company-code", json={"digits": digits, "confirm": True},
+                                headers=owner).status_code == 409  # fmt: skip
+        for code in ("KK4242", "kk4242", "Kk4242", " kK4242 "):
+            assert (
+                requests.get(f"{API}/auth/staff/company", params={"code": code}).json()["company_name"]
+                == "tscheck Second Co"
+            )
+        assert _request("tscheck-b3 Second", _phone(), _pin(), "kk4242").json()["company_name"] == "tscheck Second Co"
+        assert DB.staff_requests.find_one({"company_id": "tscheck-b3-second-co"})  # created with the code's company
+    finally:
+        DB.companies.delete_one({"id": "tscheck-b3-second-co"})
+        DB.staff_requests.delete_many({"company_id": "tscheck-b3-second-co"})
+
+
+def test_r1_super_admin_refused_set_pin_on_the_owner(sa):
+    assert os.environ.get("OWNER_BOOTSTRAP_EMAIL")
+    own = DB.users.find_one({"email": os.environ["OWNER_BOOTSTRAP_EMAIL"].strip().lower()})
+    r = requests.post(f"{API}/staff/users/{own['id']}/pin", json={"generate": True}, headers=sa)
+    assert r.status_code == 403 and r.json()["detail"] == "Only the Owner can set the Owner's PIN"
+    r = requests.post(f"{API}/staff/users/{own['id']}/pin", json={"pin": _pin()}, headers=sa)
+    assert r.status_code == 403

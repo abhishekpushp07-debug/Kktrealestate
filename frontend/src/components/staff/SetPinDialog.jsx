@@ -64,7 +64,7 @@ export function SetPinDialog({ user, status, onClose, onDone }) {
             <DialogFooter>
               <Button
                 variant="primary"
-                className="h-11"
+                className="!h-12 !min-h-[48px]"
                 onClick={onClose}
                 data-testid="set-pin-done"
               >
@@ -89,7 +89,7 @@ export function SetPinDialog({ user, status, onClose, onDone }) {
               {status?.locked && (
                 <Button
                   variant="soft"
-                  className="h-11"
+                  className="!h-12 !min-h-[48px]"
                   onClick={unlock}
                   data-testid="set-pin-unlock"
                 >
@@ -99,7 +99,7 @@ export function SetPinDialog({ user, status, onClose, onDone }) {
               )}
               <Button
                 variant="soft"
-                className="h-11"
+                className="!h-12 !min-h-[48px]"
                 disabled={busy}
                 onClick={() => run({ generate: true })}
                 data-testid="set-pin-generate"
@@ -109,7 +109,7 @@ export function SetPinDialog({ user, status, onClose, onDone }) {
               </Button>
               <Button
                 variant="primary"
-                className="h-11"
+                className="!h-12 !min-h-[48px]"
                 why={pin.length !== 6 ? "Enter 6 digits" : undefined}
                 disabled={busy || pin.length !== 6}
                 onClick={() => run({ pin })}

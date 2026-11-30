@@ -105,7 +105,7 @@ export default function Login() {
     if (d.must_change_password)
       toast.warning("Please change your password (Profile menu → Change password).");
     toast.success("Signed in");
-    navigate(loc.state?.from || "/dashboard", { replace: true });
+    navigate(loc.state?.from || "/", { replace: true }); // B3-r1: "/" lands on the first page the role opens
   };
   const staff = tab === "staff" && !mfa;
   const Outer = staff ? "div" : "form";
@@ -127,7 +127,7 @@ export default function Login() {
           toast.warning("Please change your password (Profile menu → Change password).");
       }
       toast.success("Signed in");
-      navigate(loc.state?.from || "/dashboard", { replace: true });
+      navigate(loc.state?.from || "/", { replace: true }); // B3-r1: "/" lands on the first page the role opens
     } catch (err) {
       setError(errMsg(err, "Login failed"));
     } finally {

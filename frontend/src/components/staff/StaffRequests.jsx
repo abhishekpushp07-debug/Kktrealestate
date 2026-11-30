@@ -47,7 +47,7 @@ function RequestRow({ r, roles, onDone }) {
           <div className="flex gap-2">
             <Button
               variant="soft"
-              className="h-11 flex-1"
+              className="!h-12 !min-h-[48px] flex-1"
               why={reason.trim().length < 3 ? "A reason is needed" : undefined}
               disabled={busy || reason.trim().length < 3}
               onClick={() => act("reject", { reason }, "Request rejected")}
@@ -57,7 +57,7 @@ function RequestRow({ r, roles, onDone }) {
             </Button>
             <Button
               variant="ghost"
-              className="h-11"
+              className="!h-12 !min-h-[48px]"
               onClick={() => setRejecting(false)}
               data-testid={`staff-request-reject-back-${r.id}`}
             >
@@ -69,7 +69,7 @@ function RequestRow({ r, roles, onDone }) {
         <div className="flex flex-wrap gap-2">
           <NativeSelect
             value={role}
-            onChange={setRole}
+            onChange={(e) => setRole(e.target.value)}
             className="!h-11 min-w-0 flex-1 basis-48"
             aria-label="Role"
             data-testid={`staff-request-role-${r.id}`}
@@ -83,7 +83,7 @@ function RequestRow({ r, roles, onDone }) {
           </NativeSelect>
           <Button
             variant="primary"
-            className="h-11"
+            className="!h-12 !min-h-[48px]"
             why={!role ? "Choose a role first" : undefined}
             disabled={busy || !role}
             onClick={() => act("approve", { role_id: role }, `${r.name} can sign in now`)}
@@ -94,7 +94,7 @@ function RequestRow({ r, roles, onDone }) {
           </Button>
           <Button
             variant="soft"
-            className="h-11"
+            className="!h-12 !min-h-[48px]"
             onClick={() => setRejecting(true)}
             data-testid={`staff-request-reject-${r.id}`}
           >
