@@ -26,7 +26,9 @@ def test_scope_check_ratchet():
     allowed = json.loads(RATCHET.read_text())["unscoped"]
     out = "/tmp/mc0_unscoped_queries.txt"
     with open(out, "w") as f:
-        f.write(f"unscoped business query sites: {len(bad)} (ratchet {allowed}, MC0 baseline {MAP['summary']['unscoped']})\n")
+        f.write(
+            f"unscoped business query sites: {len(bad)} (ratchet {allowed}, MC0 baseline {MAP['summary']['unscoped']})\n"
+        )
         f.write("\n".join(sorted(lines)) + "\n")
     print(f"MC1 scope check: {len(bad)} unscoped business query sites (ratchet {allowed}) — list in {out}")
     assert sites

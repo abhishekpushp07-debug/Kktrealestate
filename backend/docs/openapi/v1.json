@@ -18474,6 +18474,78 @@
     ]
    }
   },
+  "/api/admin/scope": {
+   "get": {
+    "description": "MC1: the company guard \u2014 per-collection mode, stamping state and what observe mode recorded.",
+    "operationId": "scope_status_api_admin_scope_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Scope Status",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
+  "/api/admin/scope/mode": {
+   "post": {
+    "description": "REQ-1017: flip one collection between observe and enforce \u2014 instant, no data change.",
+    "operationId": "scope_mode_api_admin_scope_mode_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Body",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Scope Mode",
+    "tags": [
+     "admin"
+    ]
+   }
+  },
   "/api/admin/start-fresh": {
    "get": {
     "description": "3J REQ-418: what \"Start fresh \u2014 remove all bookings\" would remove (nothing is removed here).",

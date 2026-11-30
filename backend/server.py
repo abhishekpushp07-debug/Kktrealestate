@@ -33,6 +33,7 @@ from pymongo.errors import (
 )
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
+from core import company_scope as _cs
 from db import POOL, client, db, ensure_indexes
 from deps import refresh_loadtest_projects, require
 from infra import (
@@ -96,16 +97,15 @@ from seed import seed_if_empty, seed_phase15
 from seed_phase2 import seed_phase2
 from seed_phase3 import seed_marketing_user, seed_phase3
 from seed_phase5 import seed_phase5
+from services import company_home as _ch
 from services import inventory as inv
 from services import job_runs as _jr
-from services import company_home as _ch
 from services import publish_hold
 from services.alerts import evaluate_and_notify
 from services.audit_archive import archive_old_rows
 from services.audit_archive import ensure_indexes as ensure_audit_archive_indexes
 from services.breakdown import migrate_bookings
 from services.cors import DenyByDefaultCORS
-from core import company_scope as _cs
 from services.counters import recompute_all
 from services.dues_engine import run_dues_for_all
 from services.integrity import backfill_demand_installments, integrity_report

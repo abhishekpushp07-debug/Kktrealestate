@@ -31,7 +31,16 @@ OPS = READ | FIND_MOD | WRITE
 SCOPE_RX = re.compile(r"company_id|scope_key\(|company_filter|\bcid\b")
 
 # Classification: platform = one copy for the whole platform by design; ops = telemetry / plumbing (no customer data).
-PLATFORM = {"companies", "permissions", "migrations", "served_hosts", "host_proofs", "demo_marker", "platform_settings", "scope_modes"}
+PLATFORM = {
+    "companies",
+    "permissions",
+    "migrations",
+    "served_hosts",
+    "host_proofs",
+    "demo_marker",
+    "platform_settings",
+    "scope_modes",
+}
 OPS_C = {
     "locks", "rate_limits", "speed_samples", "system_checks", "job_runs", "read_model_leases", "read_model_marks",
     "idempotency_claims", "idempotency_keys", "upload_parts", "backup_files.chunks", "backup_files.files", "backups",
