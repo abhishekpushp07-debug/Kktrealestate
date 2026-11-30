@@ -157,3 +157,30 @@ Built on `phase-b2-r1`, preview only, nothing deployed. It covers REQ-931…972,
   - **Standalone sharded suite:** 415 + 305 + 428 + 333 = 1,481 passed. Only the historic f5. Q-96 IDENTICAL.
   - **Replica-set sharded suite:** 415 + 307 + 428 + 333 = 1,483 passed. Only the historic f5. Q-96 IDENTICAL.
   - CI BUILD CLEAN · SERVED == FRESH (main.93120ece.js).
+
+## B3-r2 (client-IP safety before the tester)
+- **a) CF-Connecting-IP.**
+  - **Probe on preview** (temporary, now removed): `cf-connecting-ip` is **not forwarded** to the backend. The chain is `35.193.209.116, 104.22.64.107 (Cloudflare edge), 34.149.9.106 (Google LB)`.
+  - **Client-sent header:** Cloudflare **refuses** a request carrying its own `CF-Connecting-IP` (HTTP 403), so the client cannot forge it.
+  - **Order the code now uses:**
+    1. `CF-Connecting-IP`, only when the hop before our LB really is a Cloudflare address.
+    2. Otherwise the X-Forwarded-For entry counted from the right, using `TRUSTED_PROXY_HOPS` (2).
+    3. Otherwise the TCP peer.
+  - **On preview** the source is "ingress hops".
+- **b) Fail-safe.**
+  - If a per-IP rate-limit bucket's IP falls in a Cloudflare range (the published list) or a Google LB range (35.191.0.0/16, 130.211.0.0/22, 34.149.9.106), that limit is skipped. The per-account and per-company+phone locks still apply.
+  - Each skip logs a warning and is counted in `IP_STATS` (proxy_skipped, last_proxy_ip / at).
+  - Private and loopback peers are not treated as proxies, so local tests and the email-login lock behave as before.
+- **c) System Health → "Client IP check".** It shows the source used for this request (Cloudflare header / ingress hops / TCP peer), the hop count, and how many distinct IPs the last 50 sign-ins came from. A red warning appears if the derived IP, any of those 50, or any skipped bucket is a proxy address.
+  - Preview now shows: source ingress hops (hops 2), 16 distinct IPs in the last 50 sign-ins, no warning.
+  - To check billpe.com right after Republish, open Settings → System Health.
+- **d) Tests.** `tests/test_b3_client_ip.py` (5 tests) uses simulated chains: Cloudflare present via a real edge, Cloudflare header without a Cloudflare hop (ignored), Cloudflare absent, a short chain, proxy ranges, and a proxy-IP bucket being skipped with a warning.
+- **Tester requests purged.** Iteration 62 left **8** pending tscheck requests, not 7. All were created 03:23–03:28 UTC: 2 named "tscheck-b3 req", 3 "tscheck-b3 uiappr …", 2 "tscheck-b3 uirej …" and 1 "tscheck-b3 ui 2549".
+  - Removed with the new `tools/purge_staff_requests.py --ids …`: dry-run first, archive first, refuses non-tscheck ids, audit kept.
+  - Archive: `/root/kkt_db_backups/staff_request_purge_20261130T045512Z.json.gz`. Exact ids are in `memory/qa/phaseB3/purge_staff_requests.json`.
+- **Housekeeping.** `backend/ruff.toml` gains `force-exclude = true`, so the tester-owned `e1_tests/` stays excluded even when a checker passes those paths explicitly.
+- **Gates (at 509da57):**
+  - B3 + client-IP + auth/session/k_p1/owner-bootstrap/hardening/static/format/error/OpenAPI/matrix tests: 60 + 43 passed.
+  - Harness vs phase-b3-r1: 384 responses, 0 differences.
+  - CI BUILD CLEAN · SERVED == FRESH (main.2e8076f2.js).
+  - Full suite not re-run: the changes are limited to `client_ip`, the per-IP fail-safe in `enforce_rate_limit`, and ops health.
