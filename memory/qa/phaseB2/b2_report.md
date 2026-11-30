@@ -82,4 +82,16 @@ Built on `phase-b1b-r1`. Tag: `phase-b2`. Preview only; not deployed.
 All use password Kkt@12345. Seed: `tools/seed_b2.py`; `--purge` deactivates them.
 
 ## Gates
-(pending)
+Run at fc93f12 with the B2 report and fixes.
+- **Harness vs phase-b1b-r1:** 384 responses. All 369 differences are in `/api/bootstrap` `permissions`, the Super Admin list, 381 → 383. As a set, the new list = the old list + exactly `admin.history.view` and `admin.history.export`, with nothing removed; apart from those two inserted codes the order is unchanged. 0 added fields. **Additive only.**
+- **FIN golden:** 396 responses, **0 differences**.
+- **CI BUILD CLEAN · SERVED == FRESH.**
+- **Standalone sharded full suite:** 317 + 420 + 323 + 399 = **1,459 passed**, 13 skipped. The **only failure is the historic f5** (`test_f5_project_statement_needs_project`). Q-96 IDENTICAL. Peak memory 8,189 MB. Logs are in `gates2/sa/`.
+- **Earlier run (`gates/`).** The first full run also caught real gate issues, which I fixed:
+  - backend import order and one line over 160 characters;
+  - a new error code `BAD_CURSOR`, replaced by the registered `BAD_PARAM`;
+  - the index snapshot was missing the 8 new history indexes;
+  - the frontend guard scan needed a note for the export button, which renders only behind `can(admin.history.export)`;
+  - history filters had raw `<select>` / date inputs, now the Elite `NativeSelect` / `DateInput`.
+
+  Its shard-2 failures came from a test run I started at the same time on the shared test DB. That run was discarded and the suite re-run cleanly (above).
