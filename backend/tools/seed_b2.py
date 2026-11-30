@@ -41,3 +41,26 @@ for email, name, phone, role_name, perms in USERS:
                                                 "role_id": roles[role_name]["id"]}, headers=h)  # fmt: skip
         assert r.status_code in (200, 201), r.text
     print(email, "role", role_name, roles[role_name]["id"])
+
+# B2-r1: one tscheck-owned flat (status reason tagged) for the flat-status fresh-change check; changed by tscheck.b2owner.
+if "--purge" not in sys.argv:
+    from pymongo import MongoClient
+
+    db = MongoClient(os.environ["MONGO_URL"])[os.environ["DB_NAME"]]
+    flat = db.flats.find_one({"status_reason": {"$regex": "^tscheck-b2"}}, {"_id": 0, "id": 1, "flat_number": 1})
+    if not flat:
+        flat = db.flats.find_one({"status": "Available", "display_override": {"$ne": True},
+                                  "allocation_category_code": {"$in": [None, "BUILDER"]}}, {"_id": 0, "id": 1, "flat_number": 1},
+                                 sort=[("flat_number", -1)])  # fmt: skip
+        o = {
+            "Authorization": "Bearer "
+            + requests.post(f"{BASE}/auth/login", json={"email": "tscheck.b2owner@kkt.in", "password": PW}).json()[
+                "access_token"
+            ]
+        }
+        for st, why in (("Blocked", "tscheck-b2 owned flat (blocked)"), ("Available", "tscheck-b2 owned flat")):
+            r = requests.post(
+                f"{BASE}/inventory/status", json={"flat_ids": [flat["id"]], "status": st, "reason": why}, headers=o
+            )
+            assert r.status_code == 200, r.text
+    print("tscheck-b2 flat", flat)

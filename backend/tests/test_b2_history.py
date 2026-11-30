@@ -207,7 +207,11 @@ def test_jrn508_employee_activity_counts_equal_a_direct_count(owner):
     direct = DB.audit_logs.count_documents(
         {"company_id": me["company_id"], "actor_id": me["id"], "created_at": {"$gte": month}}
     )
-    assert a["counts"]["month"]["total"] == direct and sum(a["counts"]["month"]["by_module"].values()) == direct
+    by = a["counts"]["month"]["by_module"]
+    assert (
+        sum(v for m, v in by.items() if m != "Sign-in") == direct and sum(by.values()) == a["counts"]["month"]["total"]
+    )
+    assert by.get("Sign-in", 0) == DB.login_events.count_documents({"user_id": me["id"], "created_at": {"$gte": month}})
     assert a["counts"]["today"]["total"] <= a["counts"]["week"]["total"] <= a["counts"]["month"]["total"]
     assert a["person"]["name"] == me["name"]
 
@@ -238,3 +242,41 @@ def test_exports_background_filtered_private_and_audited(viewer):
     n = len(PdfReader(io.BytesIO(pdf)).pages)
     assert f"Page 1 of {n}" in txt and "Modules: Payment" in txt and not LEAK.search(txt)
     assert DB.audit_logs.find_one({"action": "history.export", "entity_id": jid})
+
+
+def test_r1_pdf_never_too_large_for_a_page():
+    """B2-r1 bug 1: a row with huge values / many changes still fits; pages numbered "Page x of y"."""
+    from pypdf import PdfReader
+
+    from routers.history import _pdf
+
+    big = {"at_ist": "01 Jan 2026, 10:00 AM", "person": {"name": "tscheck " + "x" * 3000, "role": "R"}, "action": "edited booking",
+           "module": "Booking", "record": {"label": "B" * 2000},
+           "changes": [{"label": f"Field {i}", "old": "o" * 5000, "new": ["n"] * 900} for i in range(3)], "changes_total": 40}  # fmt: skip
+    pdf = _pdf([big] * 700, "Filters — none", False)
+    pages = PdfReader(io.BytesIO(pdf)).pages
+    assert (
+        f"Page {len(pages)} of {len(pages)}" in pages[-1].extract_text() and "Filters — none" in pages[3].extract_text()
+    )
+
+
+def test_r1_employee_activity_equals_history_count(owner):
+    me = DB.users.find_one({"email": "tscheck.b2view2@kkt.in"})
+    a = requests.get(f"{API}/history/people/{me['id']}/activity", headers=owner).json()
+    for k in ("today", "week", "month"):
+        c = requests.get(
+            f"{API}/history/count", params={"people": me["id"], "date_from": a["counts"][k]["date_from"]}, headers=owner
+        ).json()
+        assert a["counts"][k]["total"] == c["count"], (k, a["counts"][k], c)
+
+
+def test_r1_system_rows_name_the_job(owner):
+    rows = _pages(owner, {"people": "system"}, n=3, limit=100)
+    assert rows and all(
+        r["person"]["name"].startswith("System — ") and r["person"]["name"] != "System — " for r in rows
+    )
+    from services.history import job_name
+
+    assert job_name({"actor_name": "System", "action": "flat.hold_expired"}) == "Hold expiry"
+    assert job_name({"actor_name": "SLA job", "action": "service.sla_breach"}) == "SLA job"
+    assert job_name({"actor_name": "System", "action": "reminder.skipped"}) == "Reminder automation"

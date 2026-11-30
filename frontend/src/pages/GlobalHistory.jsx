@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useInfiniteQuery } from "@tanstack/react-query";
-import { History } from "lucide-react";
+import { History, SlidersHorizontal } from "lucide-react";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 import api from "@/lib/api";
 import { useFetch } from "@/hooks/useList";
 import { useAuth } from "@/context/AuthContext";
@@ -49,7 +50,7 @@ export default function GlobalHistory() {
         actions={can("admin.history.export") && <HistoryExport filters={clean(params)} />}
         testId="global-history-header"
       />
-      <HistoryFilters opts={opts} filters={filters} archive={!!archive} setFilter={setFilter} />
+      <Filters opts={opts} filters={filters} archive={!!archive} setFilter={setFilter} />
       {person.length === 1 && person[0] !== "system" && <EmployeeActivity personId={person[0]} />}
       <p className="text-xs text-txt-secondary" data-testid="history-count">
         {count
@@ -87,3 +88,57 @@ export default function GlobalHistory() {
 
 export const clean = (o) =>
   Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined && v !== ""));
+
+const useNarrow = () => {
+  const q = "(max-width: 639px)";
+  const [narrow, setNarrow] = useState(() => window.matchMedia(q).matches);
+  useEffect(() => {
+    const m = window.matchMedia(q);
+    const on = () => setNarrow(m.matches);
+    m.addEventListener("change", on);
+    return () => m.removeEventListener("change", on);
+  }, []);
+  return narrow;
+};
+
+// REQ-921: on a phone the filters live in a bottom sheet behind "Filters (N)".
+function Filters(props) {
+  const narrow = useNarrow();
+  const [open, setOpen] = useState(false);
+  if (!narrow) return <HistoryFilters {...props} />;
+  const n = Object.values(props.filters).filter(Boolean).length + (props.archive ? 1 : 0);
+  return (
+    <>
+      <Button
+        variant="outline"
+        className="h-11 w-full"
+        onClick={() => setOpen(true)}
+        data-testid="history-filters-open"
+      >
+        <SlidersHorizontal className="mr-2 h-4 w-4" />
+        Filters ({n})
+      </Button>
+      <Sheet open={open} onOpenChange={setOpen}>
+        <SheetContent
+          side="bottom"
+          className="max-h-[85vh] overflow-y-auto"
+          data-testid="history-filters-sheet"
+        >
+          <SheetHeader>
+            <SheetTitle>Filters</SheetTitle>
+          </SheetHeader>
+          <div className="mt-3">
+            <HistoryFilters {...props} />
+          </div>
+          <Button
+            className="mt-3 h-11 w-full"
+            onClick={() => setOpen(false)}
+            data-testid="history-filters-done"
+          >
+            Show results
+          </Button>
+        </SheetContent>
+      </Sheet>
+    </>
+  );
+}

@@ -4,7 +4,7 @@ cursor pages (never a full load), privacy that follows the viewer (P5 / KYC / se
 import base64
 import json
 import re
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta
 
 from db import db
 from services import clock
@@ -319,8 +319,26 @@ def _who(r: dict, look: dict) -> dict:
         return {"id": pid, **p}
     if r.get("_src") == "login":
         return {"id": None, "name": "Unknown", "role": None, "phone": None, "code": mask_id(r.get("email"))}
-    nm = r.get("user_name") or r.get("actor_name") or "System"
-    return {"id": pid, "name": nm, "role": "System" if pid in (None, "system") else None, "phone": None, "code": None}
+    if pid in (None, "system"):
+        return {"id": "system", "name": f"System — {job_name(r)}", "role": "System", "phone": None, "code": None}
+    return {"id": pid, "name": r.get("user_name") or r.get("actor_name") or "Former user", "role": None, "phone": None,
+            "code": None}  # fmt: skip
+
+
+JOBS = [  # REQ-922: display only — which automatic job wrote a System row (stored actor_name wins when it is specific)
+    (r"^reminder\.", "Reminder automation"), (r"^message\.", "Messaging queue"), (r"\.sla_breach$", "SLA job"),
+    (r"hold_expired$|^hold\.", "Hold expiry"), (r"^document\.generated$", "Document generator"),
+    (r"^tester\.", "Test clean-up"), (r"^flat\.status$", "Inventory automation"), (r"^audit\.archive", "Audit archive"),
+    (r"^(numbering|payment_modes|bank_accounts)\.", "Company setup"),
+    (r"\.(create|bulk_generate|generate_flats)$", "Company setup"),
+]  # fmt: skip
+
+
+def job_name(r: dict) -> str:
+    nm = (r.get("actor_name") or r.get("user_name") or "").strip()
+    if nm and nm.lower() not in ("system", "system job"):
+        return nm
+    return next((j for rx, j in JOBS if re.search(rx, r.get("action") or "")), "Automatic job")
 
 
 def shape_login(r: dict, look: dict, full: bool) -> dict:
@@ -420,17 +438,19 @@ async def activity(user: dict, pid: str) -> dict:
     now = datetime.now(clock.IST)
     today = now.replace(hour=0, minute=0, second=0, microsecond=0)
     starts = {"today": today, "week": today - timedelta(days=today.weekday()), "month": today.replace(day=1)}
-    base = await build_query(user, {"people": pid})
     counts = {}
     for k, st in starts.items():
-        since = st.astimezone(UTC).isoformat()
+        f = {"people": pid, "date_from": st.date().isoformat()}  # the same filters /history/count gets
+        q, lq = await build_query(user, f), await build_login_query(user, f)
         agg: dict = {}
-        for _ph, coll, _l in PHASES:
-            pipe = [{"$match": {"$and": [base, {"created_at": {"$gte": since}}]}},
-                    {"$group": {"_id": "$module_name", "n": {"$sum": 1}}}]  # fmt: skip
+        for _ph, coll, lcoll in PHASES:
+            pipe = [{"$match": q}, {"$group": {"_id": "$module_name", "n": {"$sum": 1}}}]
             async for g in db[coll].aggregate(pipe):
                 agg[g["_id"] or "Other"] = agg.get(g["_id"] or "Other", 0) + g["n"]
-        counts[k] = {"total": sum(agg.values()), "by_module": dict(sorted(agg.items(), key=lambda x: -x[1]))}
+            if lq is not None and (n := await db[lcoll].count_documents(lq)):
+                agg["Sign-in"] = agg.get("Sign-in", 0) + n
+        counts[k] = {"total": sum(agg.values()), "by_module": dict(sorted(agg.items(), key=lambda x: -x[1])),
+                     "date_from": f["date_from"]}  # fmt: skip
     last = await db.login_events.find_one({"user_id": pid, "success": True, "event": {"$ne": "sign_out"},
                                            "reason": "ok"}, LOGIN_PROJ, sort=[("created_at", -1)])  # fmt: skip
     look = await lookups(user["company_id"], [{"actor_id": pid}])

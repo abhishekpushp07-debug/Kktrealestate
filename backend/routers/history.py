@@ -219,11 +219,18 @@ async def export_file(jid: str, user: dict = Depends(EXPORT)):
 COLS = ["When (IST)", "Person", "Role", "What happened", "Module", "Record", "Changes"]
 
 
-def _cells(r: dict) -> list:
-    ch = "; ".join(f"{c['label']}: {c['old']} → {c['new']}" for c in r["changes"])
+def _cut(v, n: int) -> str:
+    v = str(v)
+    return v if len(v) <= n else v[: n - 1] + "…"
+
+
+def _cells(r: dict, n: int = 8_000) -> list:
+    """n caps every value (the PDF uses 90 per value / 400 per cell so no row is ever taller than a page)."""
+    ch = "; ".join(f"{_cut(c['label'], n)}: {_cut(c['old'], n)} → {_cut(c['new'], n)}" for c in r["changes"])
     more = r["changes_total"] - len(r["changes"])
-    return [r["at_ist"], r["person"]["name"], r["person"].get("role") or "", r["action"], r["module"] or "",
-            r["record"]["label"] or "", ch + (f" (+{more} more)" if more > 0 else "")]  # fmt: skip
+    out = [r["at_ist"], r["person"]["name"], r["person"].get("role") or "", r["action"], r["module"] or "",
+           r["record"]["label"] or "", ch + (f" (+{more} more)" if more > 0 else "")]  # fmt: skip
+    return [_cut(x, 4 * n) for x in out]
 
 
 def _xlsx(rows: list[dict], line: str, capped: bool) -> bytes:
@@ -251,45 +258,64 @@ def _xlsx(rows: list[dict], line: str, capped: bool) -> bytes:
     return buf.getvalue()
 
 
+PDF_CHUNK = 300
+
+
 def _pdf(rows: list[dict], line: str, capped: bool) -> bytes:
-    """Two passes so every footer can say "Page x of y"; filters on every page header."""
+    """One pass: pages are kept as canvas states and numbered at the end ("Page x of y"); the table is built in
+    300-row chunks that split by row (header repeated), and every value is capped so no row outgrows a page."""
     from xml.sax.saxutils import escape
 
     from reportlab.lib.pagesizes import A4, landscape
     from reportlab.lib.styles import ParagraphStyle
+    from reportlab.pdfgen.canvas import Canvas
     from reportlab.platypus import LongTable, Paragraph, SimpleDocTemplate, TableStyle
 
     from reports_universal.book import SANS, SANS_B
     from services.elite.style import register_fonts
 
     register_fonts()
+    w, h = landscape(A4)
     body = ParagraphStyle("b", fontName=SANS, fontSize=7, leading=9)
-    data = [[Paragraph(f"<b>{c}</b>", body) for c in COLS]]
-    data += [[Paragraph(escape(str(x)), body) for x in _cells(r)] for r in rows]
+    head = [Paragraph(f"<b>{c}</b>", body) for c in COLS]
+    style = TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LINEBELOW", (0, 0), (-1, 0), 0.6, "#0E8796"),
+                        ("ROWBACKGROUNDS", (0, 1), (-1, -1), ["#FFFFFF", "#F4F7F8"])])  # fmt: skip
+    foot = f"{len(rows)} rows" + (f" · first {EXPORT_CAP:,} only" if capped else "") + " · KKT ERP"
 
-    def run(total):
-        buf, seen = io.BytesIO(), [0]
+    class Numbered(Canvas):
+        def __init__(self, *a, **k):
+            super().__init__(*a, **k)
+            self._pages = []
 
-        def page(c, doc):
-            w, h = landscape(A4)
-            c.saveState()
-            c.setFont(SANS_B, 13)
-            c.drawString(30, h - 34, "Global history")
-            c.setFont(SANS, 7.5)
-            c.drawString(30, h - 48, line[:220])
-            c.drawString(
-                30, 20, f"{len(rows)} rows" + (f" · first {EXPORT_CAP:,} only" if capped else "") + " · KKT ERP"
-            )
-            seen[0] = doc.page
-            c.drawRightString(w - 30, 20, f"Page {doc.page} of {total or '…'}")
-            c.restoreState()
+        def showPage(self):  # noqa: N802 — ReportLab API
+            self._pages.append(dict(self.__dict__))
+            self._startPage()
 
-        doc = SimpleDocTemplate(buf, pagesize=landscape(A4), leftMargin=30, rightMargin=30, topMargin=60, bottomMargin=36,
-                                title="Global history", author="KKT ERP")  # fmt: skip
-        t = LongTable(data, colWidths=[78, 78, 58, 120, 66, 92, 290], repeatRows=1)
-        t.setStyle(TableStyle([("VALIGN", (0, 0), (-1, -1), "TOP"), ("LINEBELOW", (0, 0), (-1, 0), 0.6, "#0E8796"),
-                               ("ROWBACKGROUNDS", (0, 1), (-1, -1), ["#FFFFFF", "#F4F7F8"])]))  # fmt: skip
-        doc.build([t], onFirstPage=page, onLaterPages=page)
-        return buf.getvalue(), seen[0]
+        def save(self):
+            for st in self._pages:
+                self.__dict__.update(st)
+                self.setFont(SANS, 7.5)
+                self.drawRightString(w - 30, 20, f"Page {self._pageNumber} of {len(self._pages)}")
+                super().showPage()
+            super().save()
 
-    return run(run(None)[1])[0]
+    def page(c, _doc):
+        c.saveState()
+        c.setFont(SANS_B, 13)
+        c.drawString(30, h - 34, "Global history")
+        c.setFont(SANS, 7.5)
+        c.drawString(30, h - 48, _cut(line, 220))
+        c.drawString(30, 20, foot)
+        c.restoreState()
+
+    story = []
+    for i in range(0, max(len(rows), 1), PDF_CHUNK):
+        data = [head] + [[Paragraph(escape(x), body) for x in _cells(r, 90)] for r in rows[i : i + PDF_CHUNK]]
+        t = LongTable(data, colWidths=[78, 78, 58, 120, 66, 92, 290], repeatRows=1, splitByRow=1)
+        t.setStyle(style)
+        story.append(t)
+    buf = io.BytesIO()
+    doc = SimpleDocTemplate(buf, pagesize=landscape(A4), leftMargin=30, rightMargin=30, topMargin=60, bottomMargin=36,
+                            title="Global history", author="KKT ERP")  # fmt: skip
+    doc.build(story, onFirstPage=page, onLaterPages=page, canvasmaker=Numbered)
+    return buf.getvalue()

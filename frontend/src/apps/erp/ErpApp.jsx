@@ -116,7 +116,7 @@ const R = [
   ["admin/access-control", "admin.access_control.manage", AccessControl],
   ["admin/audit-logs", "admin.audit.view", AuditLog],
   ["roles", "admin.role.view", Roles],
-  ["audit", "admin.audit.view", AuditLog],
+  ["audit", "admin.audit.view|admin.history.view", AuditLog], // B2-r1: history holders reach the REQ-930 redirect
   ["history", "admin.history.view", GlobalHistory],
   ["settings", "admin.settings.view", Settings],
   ["settings/definitions", "masters.project.view", Definitions],
