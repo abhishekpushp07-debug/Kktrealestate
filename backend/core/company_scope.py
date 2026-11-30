@@ -338,6 +338,10 @@ class ScopedCollection:
     def __getattr__(self, item):
         return getattr(self._c, item)
 
+    @property
+    def __class__(self):  # isinstance(x, GuardedCollection) keeps working through the wrapper (raw() is wrapped too)
+        return type(self._c)
+
     def __getitem__(self, item):
         return self._c[item]
 
