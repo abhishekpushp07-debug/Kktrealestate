@@ -1,6 +1,6 @@
 # Release-3 gate — candidate `phase-release-3` (2026-11-30)
 
-**Result: PASS. Ready to publish.** One defect turned up during the gate and is fixed (§3). Everything below was run on the final candidate, `e41ddb0`, except where a step says otherwise. The tag sits on the commit that adds this report; that commit only adds lab tools and notes.
+**Result: PASS. Ready to publish.** One defect turned up during the gate and is fixed (§3). Everything below was run on the final candidate, `e41ddb0`, except where a step says otherwise. The tag sits on `03517d1`. The commits after `e41ddb0` change no product code. They add lab tools, these notes, and lint-only fixes for the static review page (`public/review/reports-plan`, chart helpers now called via `window`) and for the tester's `e1_tests` (star-import noqa). The front end was rebuilt and re-checked on `03517d1`: main.2e8076f2.js, **SERVED == FRESH**.
 
 Contents: B1, B1b (+r1), B2 (+r1), B3 (+r1, +r2). B4 and MC are **not** included. Compared against `phase-release-2`, which is live.
 Evidence folder: `/root/kkt_qa_archive/phase-release-3/`.
