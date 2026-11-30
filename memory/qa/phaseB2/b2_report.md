@@ -95,3 +95,24 @@ Run at fc93f12 with the B2 report and fixes.
   - history filters had raw `<select>` / date inputs, now the Elite `NativeSelect` / `DateInput`.
 
   Its shard-2 failures came from a test run I started at the same time on the shared test DB. That run was discarded and the suite re-run cleanly (above).
+
+## B2-r1 (iteration 60: 4 bugs + 2 asks)
+1. **PDF export (high).** Each cell is capped: up to 3 changes, then "+N more", and long values cut with "…". Tables split by row and repeat their header. They are built in 400-row chunks, and "Page x of y" plus the filters go on every page in one pass (a numbered canvas). Excel cells are capped at 32,000 characters (Excel's own limit). Proof on preview (`tools/lab/b2r1_export.py`, log `b2r1_export.log`):
+   - PDF, unfiltered: 20,000 rows, 18.6 s, 2.1 MB, 1,083 pages. Backend worker memory went from 177 to 382 MB at peak (+205 MB). Every page shows "Page x of 1083" and the filters. The history.export row is written.
+   - PDF, `{kinds: edited}`: 4,702 rows, 4.4 s, 256 pages, all pages correct. The export row is written.
+   - Excel, unfiltered: 20,000 data rows, 5.3 s. The export row is written. Unchanged.
+2. **/audit redirect (medium).** The route guard now admits `admin.audit.view` **or** `admin.history.view`. AuditLog.jsx's REQ-930 redirect runs before anything renders:
+   - tscheck.b2view2 goes to /history with the filters carried over.
+   - accounts@ (audit view only) still gets the old page.
+   - Users with neither code are still restricted.
+3. **System — <job> (medium).** This is a read-time label in `services/history._who` and `job_name()`; audit rows and the write path are untouched. A specific stored actor name wins. Otherwise the action maps to a job: SLA job, Reminder automation, Hold expiry, Messaging queue, Document generator, Inventory automation, Company setup, Test clean-up, Audit archive. Anything left over reads "Automatic job". No row reads bare "System".
+4. **390 px (low).** Phones show a "Filters (N)" button that opens a bottom sheet with the filters. Desktop keeps the filters inline. Only one copy is ever in the page, so test IDs are not duplicated.
+- **Activity = count.** Employee activity today/week/month now runs the same filters `/history/count` gets (`people` + `date_from`), including sign-ins as a "Sign-in" module. A new test asserts equality for all three ranges.
+- **tscheck flat.** Flat TA4-202 has status_reason "tscheck-b2 owned flat" and was changed by tscheck.b2owner. It is noted in test_credentials.
+- **Gates.**
+  - B2 tests + leak scans + guard/format/control gates: 34 + 7 passed.
+  - Harness vs phase-b2: 384 responses, 0 differences, 0 added fields.
+  - FIN golden vs phase-b2: 396 responses, 0 differences.
+  - CI BUILD CLEAN · SERVED == FRESH.
+  - Full suite not re-run: the backend changes are only the history export and labels in `routers/history.py` / `services/history.py`, plus the seed and tests.
+- **Note.** Preview holds 7 tscheck customers from the iteration-60 tester. I left them alone; my runs used KKT_ALLOW_TSCHECK=1.
