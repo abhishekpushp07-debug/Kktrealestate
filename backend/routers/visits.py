@@ -79,7 +79,7 @@ def unsign(token: str) -> dict:
 
 # ---------- lead helpers ----------
 async def _company_id() -> str:
-    c = await db.companies.find_one({}, {"_id": 0, "id": 1})
+    c = await __import__("services.company_home", fromlist=["x"]).home_company({"_id": 0, "id": 1})
     return c["id"]
 
 
@@ -1121,26 +1121,31 @@ async def visit_notes(visit_id: str, body: NoteIn, user: dict = Depends(require(
 async def nudge_loop():
     while True:
         try:
-            today = clock.today_iso()
-            async for v in db.site_visits.find(
-                {"date": {"$lt": today}, "status": {"$in": ["Confirmed", "Rescheduled"]}, "nudged_on": {"$ne": today}},
-                {"_id": 0},
-            ).batch_size(500):
-                await notify_user(
-                    v["company_id"],
-                    v.get("assigned_to"),
-                    "Mark outcome",
-                    f"{v['visit_number']} · {v['name']} · {v['project_name']} · {fmt_date(v['date'])} — mark Completed or No-show",
-                    "visit.nudge",
-                    "site_visit",
-                    v["id"],
-                    "/site-visits",
-                )
-                await db.site_visits.update_one({"id": v["id"]}, {"$set": {"nudged_on": today}})
+            await __import__("services.company_home", fromlist=["x"]).each_company("visit_nudge", _nudge_once)
         except Exception as e:  # pragma: no cover
             logging.getLogger(__name__).debug("handled error", exc_info=True)
             log.warning("nudge loop: %s", e)
         await asyncio.sleep(6 * 3600)
+
+
+async def _nudge_once():
+    """One company's daily nudge (MC1: inside that company's context)."""
+    today = clock.today_iso()
+    async for v in db.site_visits.find(
+        {"date": {"$lt": today}, "status": {"$in": ["Confirmed", "Rescheduled"]}, "nudged_on": {"$ne": today}},
+        {"_id": 0},
+    ).batch_size(500):
+        await notify_user(
+            v["company_id"],
+            v.get("assigned_to"),
+            "Mark outcome",
+            f"{v['visit_number']} · {v['name']} · {v['project_name']} · {fmt_date(v['date'])} — mark Completed or No-show",
+            "visit.nudge",
+            "site_visit",
+            v["id"],
+            "/site-visits",
+        )
+        await db.site_visits.update_one({"id": v["id"]}, {"$set": {"nudged_on": today}})
 
 
 # ---------- seed ----------

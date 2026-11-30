@@ -4,6 +4,7 @@ and the observation log. Platform rows live in platform_settings / scope_modes /
 import asyncio
 import hashlib
 import logging
+import os
 from datetime import UTC, datetime
 
 from core import company_scope as cs
@@ -58,12 +59,18 @@ async def home_company_id() -> str | None:
     return cs.HOME["id"] or await load_home()
 
 
-async def home_company(projection: dict | None = None) -> dict | None:
-    cid = await home_company_id()
-    if not cid:
-        return None
-    with cs.platform("home company"):
-        return await db.companies.find_one({"id": cid}, projection or {"_id": 0})
+async def home_company(projection: dict | None = None, sort=None) -> dict | None:
+    """The home company's document (`sort` accepted for the old call shape; there is one home company)."""
+    for _ in range(2):
+        cid = await home_company_id()
+        if not cid:
+            return None
+        with cs.platform("home company"):
+            doc = await db.companies.find_one({"id": cid}, projection or {"_id": 0})
+        if doc is not None:
+            return doc
+        cs.HOME["id"] = None  # re-seeded database: reload once
+    return None
 
 
 def host_company(host: str | None) -> str | None:
@@ -147,15 +154,48 @@ async def verified(collection: str) -> bool:
     return bool((doc or {}).get("verified"))
 
 
+async def missing_now(collection: str) -> int:
+    """Live count of rows the lock would hide (audit: only rows since the cutover; settings: company keys only)."""
+    with cs.platform("scope switch"):
+        q: dict = {"company_id": None}
+        if collection in cs.AUDIT:
+            st = await db.platform_settings.find_one({"key": "mc1_stamping"}, {"_id": 0, "cutover": 1})
+            if not (st or {}).get("cutover"):
+                return -1
+            q["created_at"] = {"$gte": st["cutover"]}
+        elif collection == "settings":
+            q["key"] = {"$in": sorted(cs.COMPANY_SETTINGS)}
+        return await db[collection].count_documents(q)
+
+
 async def set_mode(collection: str, mode: str, by: str) -> dict:
-    """REQ-1017: per-collection switch — instant rollback, no data change."""
+    """REQ-1017: per-collection switch — instant rollback, no data change. A person's choice is pinned (auto never
+    overrides an observe set by hand)."""
     with cs.platform("scope switch"):
         await db.scope_modes.update_one(
             {"collection": collection},
-            {"$set": {"mode": mode, "at": datetime.now(UTC).isoformat(), "by": by}},
+            {"$set": {"mode": mode, "at": datetime.now(UTC).isoformat(), "by": by, "pinned": by != "auto"}},
             upsert=True,
         )
     return await refresh_modes()
+
+
+async def auto_enforce() -> list[str]:
+    """MC1d (REQ-1013): each verified collection moves to enforce after a live re-check finds 0 rows it would hide."""
+    if cs.LOCK_PHASE != "enforce" or os.environ.get("MC1_ENFORCE", "auto") == "off":
+        return []
+    on = []
+    with cs.platform("scope switch"):
+        rows = await db.scope_modes.find({"verified": True}, {"_id": 0}).to_list(None)
+    for r in rows:
+        if r.get("pinned") or r.get("mode") == "enforce":
+            continue
+        if await missing_now(r["collection"]) != 0:
+            continue
+        await set_mode(r["collection"], "enforce", "auto")
+        on.append(r["collection"])
+    await refresh_modes()
+    return on
 
 
 async def flush_observations() -> int:
@@ -179,6 +219,7 @@ async def flush_observations() -> int:
 async def loop() -> None:
     while True:
         try:
+            await load_home(persist=False)  # a re-seeded database gets its new home company within seconds
             await refresh_modes()
             await flush_observations()
         except Exception:

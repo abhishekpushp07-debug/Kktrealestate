@@ -10,6 +10,7 @@ import { SupabaseStorage } from "./SupabaseStorage";
 import { StorageTest } from "./StorageTest";
 import { SpeedMonitor } from "./SpeedMonitor";
 import { NightlyBackup } from "./NightlyBackup";
+import { CompanyLock } from "./CompanyLock";
 import { SupabaseBackup } from "./SupabaseBackup";
 
 const human = (k) => {
@@ -561,6 +562,7 @@ export function SystemHealthCard() {
           <UniquenessRules rules={d.uniqueness} />
           <FastCache r={d.caches?.redis} />
           <ReportFigures r={d.report_figures} />
+          <CompanyLock c={d.company_lock} />
           <Review3IR r={d.review_3ir} />
           <CompanyDetailsWarning testId="health-company-details-warning" />
           <FileStorage s={d.file_storage} />

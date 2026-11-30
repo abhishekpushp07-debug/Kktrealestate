@@ -516,8 +516,9 @@ async def nightly_loop():
     while True:
         if supa.active() or await ensure_routing():
             try:
-                await cleanup_orphans()
-                await integrity_check()
+                with __import__("core.company_scope", fromlist=["x"]).platform("storage: one bucket for every company"):
+                    await cleanup_orphans()
+                    await integrity_check()
             except Exception:
                 log.exception("media nightly failed")
         await asyncio.sleep(24 * 3600)

@@ -139,8 +139,24 @@ READ_MODELS = frozenset(  # fmt: skip
     }
 )
 SCOPED = BUSINESS | READ_MODELS
-AUDIT = frozenset({"audit_logs", "audit_logs_archive"})  # pre-cutover company-less rows read as the home company's
+AUDIT = frozenset({"audit_logs", "audit_logs_archive"})
+# settings holds both: these keys belong to a company (REQ-1009); every other key is platform-wide (backup, migration,
+# seed, integrity, storage …) and is never scoped or stamped
+COMPANY_SETTINGS = frozenset(  # fmt: skip
+    {
+        "alerts_notified",
+        "catalogues_version",
+        "density_default",
+        "example_booking_id",
+        "roles_version",
+        "sla_hours",
+        "story",
+        "story_mode",
+        "visit_settings",
+    }
+)  # pre-cutover company-less rows read as the home company's
 
+LOCK_PHASE = "observe"  # MC1d: "enforce" — verified collections lock automatically (the static scope check reads it)
 GUARD = os.environ.get("COMPANY_GUARD", "on")  # "off" = lab A/B only (no wrapper at all)
 MODES: dict[str, str] = {}  # collection → "enforce" | "observe"; absent = observe (refreshed from scope_modes)
 STAMP = {"on": False}  # MC1b: stamp the context company on new rows that lack one
@@ -240,10 +256,17 @@ def mode(coll: str) -> str:
     return MODES.get(coll, "observe")
 
 
+def platform_setting(x) -> bool:
+    k = x.get("key") if isinstance(x, dict) else None
+    if isinstance(k, dict) and isinstance(k.get("$in"), list):
+        return all(isinstance(v, str) and v not in COMPANY_SETTINGS for v in k["$in"])
+    return isinstance(k, str) and k not in COMPANY_SETTINGS
+
+
 def scope_filter(coll: str, op: str, flt):
     """The one decision point: returns the filter to send (observe: unchanged)."""
     STATS["checked"] += 1
-    if PLATFORM.get() is not None:
+    if PLATFORM.get() is not None or (coll == "settings" and platform_setting(flt)):
         STATS["platform"] += 1
         return flt
     cid = COMPANY.get()
@@ -266,6 +289,8 @@ def stamp(coll: str, doc: dict) -> dict:
     """New rows carry the company (MC1b on; enforce always)."""
     if not isinstance(doc, dict) or "company_id" in doc or PLATFORM.get() is not None:
         return doc
+    if coll == "settings" and platform_setting(doc):
+        return doc
     cid = COMPANY.get()
     if MODES.get(coll) == "enforce":
         if cid is None:
@@ -282,9 +307,11 @@ def stamp(coll: str, doc: dict) -> dict:
     return doc
 
 
-def _upsert_stamp(coll: str, update, kw: dict):
+def _upsert_stamp(coll: str, update, kw: dict, flt=None):
     """An upsert whose filter has no company gets it on insert ($setOnInsert), once stamping is on."""
     if not kw.get("upsert") or not isinstance(update, dict) or PLATFORM.get() is not None:
+        return update
+    if coll == "settings" and platform_setting(flt):
         return update
     cid = COMPANY.get()
     if cid is None or not (STAMP["on"] or MODES.get(coll) == "enforce"):
@@ -395,9 +422,9 @@ class ScopedCollection:
     def _w(self, meth: str, a, k, upd: bool):
         a, k = self._f(meth, a, k)
         if upd and len(a) > 1:
-            a = (a[0], _upsert_stamp(self._n, a[1], k), *a[2:])
+            a = (a[0], _upsert_stamp(self._n, a[1], k, a[0]), *a[2:])
         elif upd and "update" in k:
-            k = {**k, "update": _upsert_stamp(self._n, k["update"], k)}
+            k = {**k, "update": _upsert_stamp(self._n, k["update"], k, a[0] if a else k.get("filter"))}
         return getattr(self._c, meth)(*a, **k)
 
     def update_one(self, *a, **k):
@@ -442,7 +469,7 @@ class ScopedCollection:
                 r._filter = scope_filter(self._n, f"bulk.{type(r).__name__}", r._filter)
                 if getattr(r, "_upsert", False) and hasattr(r, "_doc") and isinstance(r._doc, dict):
                     if any(x.startswith("$") for x in r._doc):
-                        r._doc = _upsert_stamp(self._n, r._doc, {"upsert": True})
+                        r._doc = _upsert_stamp(self._n, r._doc, {"upsert": True}, r._filter)
                     else:
                         r._doc = stamp(self._n, r._doc)
         return self._c.bulk_write(reqs, *a, **k)

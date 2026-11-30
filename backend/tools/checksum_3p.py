@@ -13,6 +13,7 @@ STABLE = "--stable" in sys.argv  # 5S: also skip what a start-up ledger rebuild 
 if STABLE:
     sys.argv.remove("--stable")
     SKIP |= {"ledger_rebuilt_at", "created_at", "ledger_rev"}  # ledger_rev: bumped by every start-up reconcile rebuild
+    SKIP |= {"company_id"}  # MC1b: stamping adds the company to rows that had none — a field, not a money figure
 
 
 def _h(docs):

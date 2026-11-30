@@ -564,6 +564,7 @@ async def lifespan(app: FastAPI):
             logger.exception("[startup] owner bootstrap failed (will retry after seeding)")
     _spawn(startup_tasks())
     _spawn(_ch.loop())  # MC1: per-collection observe / enforce switch + observation log
+    _spawn(__import__("services.company_stamp", fromlist=["x"]).after_boot(STARTUP))  # MC1b: once, in the background
     _spawn(
         _ch.without_company(  # REQ-998: every scheduled business job sets its own company
             "scheduler",

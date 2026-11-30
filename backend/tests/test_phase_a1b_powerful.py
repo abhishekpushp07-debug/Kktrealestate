@@ -3,6 +3,7 @@
 import json
 import time
 import uuid
+from datetime import timedelta
 
 import requests
 
@@ -25,8 +26,11 @@ def _drill(h, code, by, id_=None, filters=None):
 
 
 def test_fin2_ties_and_equals_classic_bank_receipts(admin_headers):
-    for fr, to in (("2025-04-01", clock.today().isoformat()), (None, None)):
-        f = {"from_date": fr, "to_date": to} if fr else {}
+    # calendar-independent (MC1a): both windows start before any receipt, so a cheque in hand is inside both sides'
+    # windows — on the 1st of a month the default "this month" window left FIN-2's in-hand list empty (backlog.md)
+    mid_prev = (clock.today().replace(day=1) - timedelta(days=16)).isoformat()
+    for fr, to in (("2025-04-01", clock.today().isoformat()), ("2025-04-01", mid_prev)):
+        f = {"from_date": fr, "to_date": to}
         r = _run(admin_headers, "FIN-2", f)
         assert r["ties_ok"], r["ties"]
         t = r["totals"]

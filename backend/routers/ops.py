@@ -88,6 +88,7 @@ async def ops(request: Request, window: int = 900, user: dict = Depends(require(
         "alerts": alerts.LAST,
         "client_ip": await _client_ip_check(request),  # B3-r2
         "backup": await _backup_status(),
+        "company_lock": await __import__("services.company_stamp", fromlist=["x"]).status(),  # MC1b
         "storage": await storage_usage(),
         "file_storage": await file_storage_status(),
         "supabase_storage": await __import__("services.media", fromlist=["x"]).status(),
@@ -309,7 +310,7 @@ async def scope_mode(body: dict, request: Request, user: dict = Depends(require(
     coll, mode = body.get("collection"), body.get("mode")
     if coll not in cs.SCOPED or mode not in ("observe", "enforce"):
         raise ApiError(400, "Unknown collection or mode", "BAD_PARAM")
-    if mode == "enforce" and not await company_home.verified(coll):
+    if mode == "enforce" and not (await company_home.verified(coll) and await company_home.missing_now(coll) == 0):
         raise ApiError(409, "This collection is not verified yet — it stays in observe", "NOT_READY")
     before = cs.mode(coll)
     modes = await company_home.set_mode(coll, mode, user["id"])
