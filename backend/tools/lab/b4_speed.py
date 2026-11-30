@@ -87,7 +87,8 @@ def main(out_path: str) -> None:
         last = c.get(f"/api/admin/backup/now/{runs[-1]}").json()
         lines = [f"Q-185/186 on the volume copy · {N} trials each · backups run: {len(runs)}"]
         lines.append(
-            f"backup: {last.get('size')} bytes · Supabase {last.get('secondary', {}).get('n_parts')} parts · verified {last.get('verified')} / {last.get('secondary', {}).get('verified')}"
+            f"backup: {last.get('size')} bytes · Supabase {last.get('secondary', {}).get('n_parts')} parts"
+            f" · verified {last.get('verified')} / {last.get('secondary', {}).get('verified')}"
         )
         worst = 0.0
         for k in idle:
@@ -102,7 +103,8 @@ def main(out_path: str) -> None:
         )
         lines.append(f"Q-185 worst p95 increase: {worst:+.1f}% (Must ≤ 30, Plan ≤ 10)")
         lines.append(
-            f"Q-186 backend RSS {base_rss:.0f} MB → peak {peak[0]:.0f} MB: extra {peak[0] - base_rss:.0f} MB · backup child process peak {kid[0]:.0f} MB (Must ≤ 400, Plan ≤ 200 extra)"
+            f"Q-186 backend RSS {base_rss:.0f} MB → peak {peak[0]:.0f} MB: extra {peak[0] - base_rss:.0f} MB"
+            f" · backup child process peak {kid[0]:.0f} MB (Must ≤ 400, Plan ≤ 200 extra)"
         )
         open(out_path, "w").write("\n".join(lines) + "\n")
         print("\n".join(lines))
