@@ -133,7 +133,7 @@ async def booking_cards(bookings: list[dict], today: date | None = None) -> dict
         s = b.get("summary") or {}
         opn = sorted(
             (d for d in ds if d.get("status") in ("Open", "Partially Paid") and demand_balance(d)),
-            key=lambda d: d.get("due_date") or "9999",
+            key=lambda d: (d.get("due_date") or "9999", d.get("installment_seq") or 0),  # MC1d: ties → plan order
         )
         plan = plan_status(b, ds, stages.get(b["block_id"], []), today)
         nxt = (

@@ -588,7 +588,9 @@ async def customer_panels(
     }
     # next due: earliest unpaid demand, else next planned installment of an active booking
     nxt = None
-    unpaid = sorted([d for d in live if d["status"] != "Paid"], key=lambda d: d["due_date"])
+    unpaid = sorted(
+        [d for d in live if d["status"] != "Paid"], key=lambda d: (d["due_date"], d.get("installment_seq") or 0)
+    )
     if unpaid:
         d = unpaid[0]
         nxt = {

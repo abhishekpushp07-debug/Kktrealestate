@@ -177,3 +177,31 @@ def test_backup_not_verified_stamps_nothing(scratch, monkeypatch):
     res, row = run(go())
     assert res["state"] == "backup failed"
     assert row.get("company_id") is None
+
+
+def test_mc1d_auto_enforce_rollback_and_pinned_observe(scratch, monkeypatch):
+    """REQ-1013/1017: only a verified collection with 0 rows it would hide locks; a hand switch back to observe is
+    instant, changes no data and is never overridden by the automatic lock."""
+    from services import company_home
+
+    async def go():
+        raw, db = handles()
+        monkeypatch.setattr(company_home, "db", db)
+        await raw.bookings.insert_many([{"id": "1", "company_id": A}, {"id": "2", "company_id": B}])
+        await raw.leads.insert_many([{"id": "l1", "company_id": A}, {"id": "l2"}])  # one row has no company yet
+        await raw.scope_modes.insert_many([{"collection": c, "verified": True} for c in ("bookings", "leads")])
+        on = await company_home.auto_enforce()
+        with cs.use_company(A):
+            locked = await db.bookings.count_documents({})
+        before = await raw.bookings.find({}, {"_id": 0}).sort("id").to_list(None)
+        await company_home.set_mode("bookings", "observe", "owner")
+        with cs.use_company(A):
+            rolled = await db.bookings.count_documents({})
+        again = await company_home.auto_enforce()
+        after = await raw.bookings.find({}, {"_id": 0}).sort("id").to_list(None)
+        return on, locked, rolled, again, before, after, dict(cs.MODES)
+
+    on, locked, rolled, again, before, after, modes = run(go())
+    assert on == ["bookings"] and locked == 1  # leads still has a company-less row: it stays in observe
+    assert rolled == 2 and again == [] and modes.get("bookings") is None  # pinned observe holds
+    assert before == after  # the switch changes no data
