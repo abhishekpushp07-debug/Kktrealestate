@@ -353,6 +353,18 @@ def _put(flt, a: tuple, k: dict, src, pos: int = 0):
     return a, k
 
 
+async def _retry_upsert(fn, a, k):
+    """Two concurrent upserts of a new key: the loser gets a duplicate-key error. MongoDB retries that itself only when
+    the filter names every field of the unique index; per-company indexes add company_id, which an observe-mode filter
+    does not carry yet — so retry once here (the row exists now, the retry matches it)."""
+    from pymongo.errors import DuplicateKeyError
+
+    try:
+        return await fn(*a, **k)
+    except DuplicateKeyError:
+        return await fn(*a, **k)
+
+
 class ScopedCollection:
     """Wraps a motor / pymongo collection (or a Guarded / Demands wrapper). Everything else passes through."""
 
@@ -425,6 +437,8 @@ class ScopedCollection:
             a = (a[0], _upsert_stamp(self._n, a[1], k, a[0]), *a[2:])
         elif upd and "update" in k:
             k = {**k, "update": _upsert_stamp(self._n, k["update"], k, a[0] if a else k.get("filter"))}
+        if upd and k.get("upsert"):
+            return _retry_upsert(getattr(self._c, meth), a, k)
         return getattr(self._c, meth)(*a, **k)
 
     def update_one(self, *a, **k):
