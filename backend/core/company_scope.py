@@ -302,11 +302,14 @@ def scope_filter(coll: str, op: str, flt):
 
 def stamp(coll: str, doc: dict) -> dict:
     """New rows carry the company (MC1b on; enforce always)."""
-    if not isinstance(doc, dict) or "company_id" in doc or PLATFORM.get() is not None:
+    if not isinstance(doc, dict) or doc.get("company_id") is not None or PLATFORM.get() is not None:
         return doc
     if coll == "settings" and platform_setting(doc):
         return doc
     cid = COMPANY.get()
+    if "company_id" in doc and cid is None:  # explicitly company-less with no context: written as asked, recorded
+        _note(coll, "insert", "no-context")
+        return doc
     if MODES.get(coll) == "enforce":
         if cid is None:
             STATS["refused"] += 1

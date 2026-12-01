@@ -169,69 +169,78 @@ async def ensure_area_types():
 
 async def dedupe_charge_heads():
     """PS.4: legacy 'Maintenance Deposit' merges into Maintenance (advance); standalone 'GST' head retired (GST is per line now)."""
-    for cid in [c["id"] for c in await db.companies.find({}, {"_id": 0, "id": 1}).to_list(None)]:
-        maint = await db.charge_types.find_one({"company_id": cid, "code": "MAINT"}, {"_id": 0, "id": 1})
-        legacy = await db.charge_types.find_one(
-            {"company_id": cid, "code": {"$in": ["MAINT_DEPOSIT", "MAINTENANCE"]}, "is_active": True},
-            {"_id": 0, "id": 1, "default_amount": 1},
-        )
-        if maint and legacy:
-            await db.charge_types.update_one(
-                {"id": legacy["id"]},
-                {"$set": {"is_active": False, "merged_into": maint["id"], "updated_at": now_iso()}},
+    for cid in await __import__("services.company_home", fromlist=["x"]).company_ids():
+        with __import__("core.company_scope", fromlist=["x"]).use_company(
+            cid, "startup:dedupe_charge_heads"
+        ):  # MC1d: own context
+            maint = await db.charge_types.find_one({"company_id": cid, "code": "MAINT"}, {"_id": 0, "id": 1})
+            legacy = await db.charge_types.find_one(
+                {"company_id": cid, "code": {"$in": ["MAINT_DEPOSIT", "MAINTENANCE"]}, "is_active": True},
+                {"_id": 0, "id": 1, "default_amount": 1},
             )
-            await db.charge_types.update_one(
-                {"id": maint["id"], "default_value": None}, {"$set": {"default_value": legacy.get("default_amount")}}
+            if maint and legacy:
+                await db.charge_types.update_one(
+                    {"id": legacy["id"]},
+                    {"$set": {"is_active": False, "merged_into": maint["id"], "updated_at": now_iso()}},
+                )
+                await db.charge_types.update_one(
+                    {"id": maint["id"], "default_value": None},
+                    {"$set": {"default_value": legacy.get("default_amount")}},
+                )
+            await db.charge_types.update_many(
+                {"company_id": cid, "code": "GST", "is_active": True},
+                {"$set": {"is_active": False, "retired_reason": "GST is applied per line", "updated_at": now_iso()}},
             )
-        await db.charge_types.update_many(
-            {"company_id": cid, "code": "GST", "is_active": True},
-            {"$set": {"is_active": False, "retired_reason": "GST is applied per line", "updated_at": now_iso()}},
-        )
 
 
 async def ensure_charge_heads():
     """Seed the charge-head catalogue fields on charge_types (name, code, GST %, calc type, default value, timing) — editable by the owner."""
-    for cid in [c["id"] for c in await db.companies.find({}, {"_id": 0, "id": 1}).to_list(None)]:
-        ewc = await db.charge_types.find_one({"company_id": cid, "code": "EWC"}, {"_id": 0, "id": 1})
-        if ewc:  # legacy code for the same head — retire the duplicate, never delete (bookings may reference it)
-            await db.charge_types.update_many(
-                {"company_id": cid, "code": "ELEC_WATER", "is_active": True},
-                {"$set": {"is_active": False, "merged_into": ewc["id"], "updated_at": now_iso()}},
-            )
-        for i, (name, code, calc, val, gst, timing) in enumerate(SEED_CHARGE_HEADS):
-            if code == "ELEC_WATER" and await db.charge_types.find_one(
-                {"company_id": cid, "code": "EWC"}, {"_id": 0, "id": 1}
-            ):
-                continue
-            ex = await db.charge_types.find_one({"company_id": cid, "code": code}, {"_id": 0, "id": 1, "calc_type": 1})
-            if ex and ex.get("calc_type"):
-                continue
-            if ex:
-                await db.charge_types.update_one(
-                    {"id": ex["id"]},
-                    {
-                        "$set": {
-                            "calc_type": calc,
-                            "default_gst_percent": gst,
-                            "default_demand_timing": timing,
-                            "updated_at": now_iso(),
-                        }
-                    },
+    for cid in await __import__("services.company_home", fromlist=["x"]).company_ids():
+        with __import__("core.company_scope", fromlist=["x"]).use_company(
+            cid, "startup:ensure_charge_heads"
+        ):  # MC1d: own context
+            ewc = await db.charge_types.find_one({"company_id": cid, "code": "EWC"}, {"_id": 0, "id": 1})
+            if ewc:  # legacy code for the same head — retire the duplicate, never delete (bookings may reference it)
+                await db.charge_types.update_many(
+                    {"company_id": cid, "code": "ELEC_WATER", "is_active": True},
+                    {"$set": {"is_active": False, "merged_into": ewc["id"], "updated_at": now_iso()}},
                 )
-            else:
-                from utils import base_doc
+            for i, (name, code, calc, val, gst, timing) in enumerate(SEED_CHARGE_HEADS):
+                if code == "ELEC_WATER" and await db.charge_types.find_one(
+                    {"company_id": cid, "code": "EWC"}, {"_id": 0, "id": 1}
+                ):
+                    continue
+                ex = await db.charge_types.find_one(
+                    {"company_id": cid, "code": code}, {"_id": 0, "id": 1, "calc_type": 1}
+                )
+                if ex and ex.get("calc_type"):
+                    continue
+                if ex:
+                    await db.charge_types.update_one(
+                        {"id": ex["id"]},
+                        {
+                            "$set": {
+                                "calc_type": calc,
+                                "default_gst_percent": gst,
+                                "default_demand_timing": timing,
+                                "updated_at": now_iso(),
+                            }
+                        },
+                    )
+                else:
+                    from utils import base_doc
 
-                await db.charge_types.insert_one(
-                    {
-                        **base_doc(None, cid),
-                        "name": name,
-                        "code": code,
-                        "default_amount": val,
-                        "default_value": val,
-                        "is_taxable": gst > 0,
-                        "default_gst_percent": gst,
-                        "calc_type": calc,
-                        "default_demand_timing": timing,
-                        "sort_order": 100 + i,
-                    }
-                )
+                    await db.charge_types.insert_one(
+                        {
+                            **base_doc(None, cid),
+                            "name": name,
+                            "code": code,
+                            "default_amount": val,
+                            "default_value": val,
+                            "is_taxable": gst > 0,
+                            "default_gst_percent": gst,
+                            "calc_type": calc,
+                            "default_demand_timing": timing,
+                            "sort_order": 100 + i,
+                        }
+                    )

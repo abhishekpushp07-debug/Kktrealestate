@@ -293,10 +293,20 @@ async def ack_alert(
     return {"ok": True, "alert_id": alert_id, "ack": ack}
 
 
+def _platform_operator(user: dict) -> None:
+    """MC1d: the lock's switches are platform-wide — only the home company's people see or flip them."""
+    from core import company_scope as cs
+
+    if user.get("company_id") != cs.HOME["id"]:
+        raise ApiError(403, "Only the platform's own company manages the company lock", "FORBIDDEN")
+
+
 @router.get("/scope")
 async def scope_status(user: dict = Depends(require("admin.system_health.view"))):
     """MC1: the company guard — per-collection mode, stamping state and what observe mode recorded."""
     from services import company_home
+
+    _platform_operator(user)
 
     return await company_home.summary()
 
@@ -307,6 +317,7 @@ async def scope_mode(body: dict, request: Request, user: dict = Depends(require(
     from core import company_scope as cs
     from services import company_home
 
+    _platform_operator(user)
     coll, mode = body.get("collection"), body.get("mode")
     if coll not in cs.SCOPED or mode not in ("observe", "enforce"):
         raise ApiError(400, "Unknown collection or mode", "BAD_PARAM")

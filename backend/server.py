@@ -296,9 +296,10 @@ def _trim_memory():
 
 async def _inventory_masters():
     """Phase N: allocation categories + hold reasons seeded per company; flats backfilled to Builder saleable."""
-    async for c in db.companies.find({}, {"_id": 0, "id": 1}):
-        await inv.ensure_masters(c["id"])
-        await inv.backfill(c["id"])
+    for cid in await _ch.company_ids():
+        with _cs.use_company(cid, "startup:inventory_masters"):  # MC1d: each company in its own context
+            await inv.ensure_masters(cid)
+            await inv.backfill(cid)
 
 
 async def _hold_expiry_loop():
@@ -799,16 +800,18 @@ async def _dues_loop():
                 for cid in {f["booking_id"] for f in ir["findings"]} and {
                     c["id"] for c in await db.companies.find({}, {"_id": 0, "id": 1}).to_list(None)
                 }:
-                    await notify_roles(
-                        cid,
-                        ["Super Admin", "Accounts"],
-                        "Dues integrity findings",
-                        f"{len(ir['findings'])} finding(s): " + ", ".join(f"{k} {v}" for k, v in ir["counts"].items()),
-                        "integrity.findings",
-                        "system",
-                        "dues",
-                        "/settings",
-                    )
+                    with _cs.use_company(cid, "job:integrity_findings"):  # MC1d: own context
+                        await notify_roles(
+                            cid,
+                            ["Super Admin", "Accounts"],
+                            "Dues integrity findings",
+                            f"{len(ir['findings'])} finding(s): "
+                            + ", ".join(f"{k} {v}" for k, v in ir["counts"].items()),
+                            "integrity.findings",
+                            "system",
+                            "dues",
+                            "/settings",
+                        )
         except Exception as e:
             logging.getLogger(__name__).debug("handled error", exc_info=True)
             logger.warning("dues loop error: %s", e)

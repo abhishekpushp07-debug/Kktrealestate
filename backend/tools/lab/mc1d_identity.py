@@ -100,11 +100,11 @@ def main():
            "enforced_by_stamp_run": len(st.get("enforced_now") or [])}  # fmt: skip
     rep["not_enforced"] = sorted(r["collection"] for r in db.scope_modes.find({"mode": {"$ne": "enforce"}}))
     rep["not_enforced_detail"] = list(db.scope_modes.find({"mode": {"$ne": "enforce"}}, {"_id": 0}))
-    q_before = checksum(a.dst)
     p = serve(a.dst)
     try:
         base = f"http://127.0.0.1:{PORT}"
         h = login(base)
+        q_before = checksum(a.dst)  # after start-up's own back-fills (a copy's first boot rebuilds some rows)
         sc = httpx.get(f"{base}/api/admin/scope", headers=h, timeout=60).json()
         on = sorted(c for c, m in sc["modes"].items() if m == "enforce")
         rep["enforced_at_boot"] = len(on)
@@ -129,10 +129,12 @@ def main():
         rep["enforce_vs_enforce_again_diff"] = diff(e1, e2)
         rep["observe_vs_enforce_again_diff"] = diff(o, e2)
         rep["refused"] = db.scope_observations.count_documents({"kind": "refused"})
+        q_after = checksum(a.dst)
     finally:
         os.killpg(p.pid, 15)
         p.wait(30)
-    rep["q96_identical"] = q_before == checksum(a.dst)
+    rep["q96_identical"] = q_before == q_after == checksum(a.dst)
+    rep["q96"] = q_before
     rep["audit_switches"] = db.audit_logs.count_documents({"action": "admin.scope.mode"})
     json.dump(rep, open(a.out, "w"), indent=1, default=str)
     print(json.dumps(rep, default=str)[:3000])

@@ -184,14 +184,20 @@ async def get(company_id: str, scope: str, sid: str | None, months: int = 12) ->
 async def backfill_once() -> dict:
     """Watermarked: runs once per company (trends_watermarks), then buckets are maintained by read-model flushes."""
     out = {"companies": 0}
-    for co in await db.companies.find({}, {"_id": 0, "id": 1}).to_list(None):
-        if await db.trends_watermarks.find_one({"company_id": co["id"], "kind": "monthly_buckets_v2"}):
-            continue
-        await refresh(co["id"], "company", None)
-        for p in await db.projects.find({"company_id": co["id"]}, {"_id": 0, "id": 1}).to_list(None):
-            await refresh(co["id"], "project", p["id"])
-        await db.trends_watermarks.insert_one({"company_id": co["id"], "kind": "monthly_buckets_v2", "at": now_iso()})
-        out["companies"] += 1
+    for cid in await __import__("services.company_home", fromlist=["x"]).company_ids():
+        with __import__("core.company_scope", fromlist=["x"]).use_company(
+            cid, "job:trends_backfill"
+        ):  # MC1d: own context
+            co = {"id": cid}
+            if await db.trends_watermarks.find_one({"company_id": co["id"], "kind": "monthly_buckets_v2"}):
+                continue
+            await refresh(co["id"], "company", None)
+            for p in await db.projects.find({"company_id": co["id"]}, {"_id": 0, "id": 1}).to_list(None):
+                await refresh(co["id"], "project", p["id"])
+            await db.trends_watermarks.insert_one(
+                {"company_id": co["id"], "kind": "monthly_buckets_v2", "at": now_iso()}
+            )
+            out["companies"] += 1
     await db.monthly_buckets.create_index([("company_id", 1), ("scope", 1), ("scope_id", 1), ("month", 1)], unique=True)
     return out
 

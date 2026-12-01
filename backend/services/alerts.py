@@ -138,9 +138,9 @@ async def evaluate_and_notify() -> list[dict]:
         sent = set((marker or {}).get("value", {}).get(today, []))
         new = [f for f in firing if f["id"] not in sent]
         if new:
-            for c in await db.companies.find({}, {"_id": 0, "id": 1}).to_list(None):
+            for cid in [__import__("core.company_scope", fromlist=["x"]).COMPANY.get()]:  # MC1d: runs per company
                 await notify_roles(
-                    c["id"],
+                    cid,
                     ["Super Admin"],
                     "Ops alert",
                     "; ".join(f"[{f['severity']}] {f['message']}" for f in new),

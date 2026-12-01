@@ -35,12 +35,15 @@ async def _check_type(company_id: str, t: str | None):
 async def ensure_parking_slot_types():
     from utils import base_doc
 
-    for cid in [c["id"] for c in await db.companies.find({}, {"_id": 0, "id": 1}).to_list(None)]:
-        for i, n in enumerate(["Covered", "Open", "Stilt", "Basement"]):
-            if not await db.parking_slot_types.find_one({"company_id": cid, "name": n}, {"_id": 0, "id": 1}):
-                await db.parking_slot_types.insert_one(
-                    {**base_doc(None, cid), "name": n, "code": n.upper(), "sort_order": i}
-                )
+    for cid in await __import__("services.company_home", fromlist=["x"]).company_ids():
+        with __import__("core.company_scope", fromlist=["x"]).use_company(
+            cid, "startup:parking_slot_types"
+        ):  # MC1d: own context
+            for i, n in enumerate(["Covered", "Open", "Stilt", "Basement"]):
+                if not await db.parking_slot_types.find_one({"company_id": cid, "name": n}, {"_id": 0, "id": 1}):
+                    await db.parking_slot_types.insert_one(
+                        {**base_doc(None, cid), "name": n, "code": n.upper(), "sort_order": i}
+                    )
 
 
 router = APIRouter(prefix="/parking", tags=["parking"])

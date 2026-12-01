@@ -158,8 +158,12 @@ async def purge(body: PurgeIn, request: Request, user: dict = Depends(require("a
     try:
         from services import trends
 
-        for co in await db.companies.find({}, {"_id": 0, "id": 1}).to_list(None):
-            await trends.refresh(co["id"], "company", None)
+        for cid in await __import__("services.company_home", fromlist=["x"]).company_ids():
+            with __import__("core.company_scope", fromlist=["x"]).use_company(
+                cid, "load_test:trends"
+            ):  # MC1d: own context
+                co = {"id": cid}
+                await trends.refresh(co["id"], "company", None)
     except Exception:  # noqa: BLE001
         logging.getLogger(__name__).debug("ignored non-fatal error", exc_info=True)
     res = {

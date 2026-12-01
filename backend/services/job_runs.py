@@ -154,16 +154,18 @@ async def notify_stale_if_needed():
     today = clock.today_iso()
     if (marker or {}).get("value") == today:
         return h
-    for c in await db.companies.find({}, {"_id": 0, "id": 1}).to_list(None):
-        await notify_roles(
-            c["id"],
-            ["Super Admin"],
-            "Scheduled job stale",
-            f"No successful run in {STALE_AFTER_H} h: {', '.join(h['stale'])}",
-            "job.stale",
-            "system",
-            "jobs",
-            "/settings/system-health",
-        )
+    for cid in await __import__("services.company_home", fromlist=["x"]).company_ids():
+        with __import__("core.company_scope", fromlist=["x"]).use_company(cid, "job:stale_jobs"):  # MC1d: own context
+            c = {"id": cid}
+            await notify_roles(
+                c["id"],
+                ["Super Admin"],
+                "Scheduled job stale",
+                f"No successful run in {STALE_AFTER_H} h: {', '.join(h['stale'])}",
+                "job.stale",
+                "system",
+                "jobs",
+                "/settings/system-health",
+            )
     await db.settings.update_one({"key": "job_stale_notified"}, {"$set": {"value": today}}, upsert=True)
     return h

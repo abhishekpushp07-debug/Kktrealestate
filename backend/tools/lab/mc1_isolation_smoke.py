@@ -21,7 +21,7 @@ sys.path.insert(0, os.path.join(BACKEND, "tools", "lab"))
 from mc1_stamp_lab import PORT, env_for, restore, stamp_proc  # noqa: E402
 
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
-EMAIL, PW = "lab2.owner@lab2.test", "Lab2@Smoke-12345"
+EMAIL, PW = "owner@lab2-builders.in", "Lab2@Smoke-12345"
 SKIP = ("/api/admin/backup", "/api/load-test", "/api/admin/reseed", "/api/demo", "/api/ops/offsite")
 
 
@@ -46,7 +46,7 @@ def second_company(db) -> dict:
     pid, bid, cust, lead = (str(uuid.uuid4()) for _ in range(4))
     base = {"company_id": cid, "created_at": now, "updated_at": now, "is_active": True}
     db.projects.insert_one({**base, "id": pid, "name": "Lab Two Residency", "code": "L2R", "status": "Planning"})
-    db.blocks.insert_one({**base, "id": bid, "project_id": pid, "name": "Tower L", "code": "TL"})
+    db.blocks.insert_one({**base, "id": bid, "project_id": pid, "name": "Tower L", "code": "TL", "block_type_id": None})
     db.customers.insert_one(
         {**base, "id": cust, "full_name": "Lab Two Buyer", "phone": "9000000002", "customer_code": "CUST-2627-0001"}
     )
@@ -106,7 +106,7 @@ def main():
         r = httpx.post(f"{base}/api/auth/login", json={"email": EMAIL, "password": PW}, headers=bypass, timeout=30)
         assert r.status_code == 200, r.text[:300]
         h = {"Authorization": f"Bearer {r.json()['access_token']}", **bypass}
-        rep["scope"] = httpx.get(f"{base}/api/admin/scope", headers=h, timeout=30).json()
+        rep["scope_switch_status"] = httpx.get(f"{base}/api/admin/scope", headers=h, timeout=30).status_code  # 403
         paths = httpx.get(f"{base}/api/openapi.json", timeout=30).json()["paths"]
         param = re.compile(r"\{([^}]+)\}")
         with httpx.Client(base_url=base, headers=h, timeout=120) as c:
@@ -126,7 +126,9 @@ def main():
                     continue
                 rep["status"].setdefault(str(resp.status_code), 0)
                 rep["status"][str(resp.status_code)] += 1
-                found = set(UUID.findall(resp.text)) & kids
+                found = (set(UUID.findall(resp.text)) & kids) - set(UUID.findall(url))  # an id echoed back is no data
+                if resp.status_code >= 500:
+                    rep.setdefault("errors_5xx", []).append({"url": url, "body": resp.text[:200]})
                 if found and resp.status_code < 400:
                     rep["leaks"].append(
                         {"path": path, "url": url, "status": resp.status_code, "kkt_ids": sorted(found)[:5]}
@@ -140,7 +142,8 @@ def main():
         p.wait(30)
     rep["q196_kkt_records_visible"] = len(rep["leaks"])
     json.dump(rep, open(a.out, "w"), indent=1, default=str)
-    print(json.dumps({k: rep[k] for k in ("routes", "q196_kkt_records_visible", "own_seen", "status")}, default=str))
+    print(json.dumps({k: rep.get(k) for k in ("routes", "q196_kkt_records_visible", "own_seen", "status", "errors_5xx")},
+                     default=str))  # fmt: skip
     for x in rep["leaks"][:30]:
         print("LEAK", x)
     cli.drop_database(a.dst)
