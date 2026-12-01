@@ -4,6 +4,7 @@ nothing) or `enforce` (add the company to every filter / $match / insert, refuse
 is explicit: `with platform("reason")`. No project imports except core."""
 
 import contextvars
+import functools
 import logging
 import os
 import sys
@@ -197,6 +198,20 @@ def platform(reason: str):
         yield
     finally:
         PLATFORM.reset(t)
+
+
+def as_platform(reason: str):
+    """Decorator form of platform() for a coroutine that must see every company (one storage bucket for all)."""
+
+    def wrap(fn):
+        @functools.wraps(fn)
+        async def run(*a, **kw):
+            with platform(reason):
+                return await fn(*a, **kw)
+
+        return run
+
+    return wrap
 
 
 def set_company(company_id: str | None) -> None:

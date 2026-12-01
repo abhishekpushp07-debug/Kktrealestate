@@ -8,6 +8,7 @@ import pathlib
 import re
 import time
 from contextlib import contextmanager
+from datetime import date
 
 import requests
 from openpyxl import load_workbook
@@ -32,8 +33,14 @@ def _run(h, code):
     return r.json()
 
 
+def _wide(code):
+    """Calendar-independent (MC1d gate, backlog.md): FIN codes over a window that already has rows — on the 1st of a
+    month the default "this month" window is empty and a Data sheet with no rows has no header to check."""
+    return {"from_date": "2025-04-01", "to_date": date.today().isoformat()} if code.startswith("FIN") else {}
+
+
 def _drill(h, code, by, id_):
-    return requests.post(f"{API}/powerful/{_sec(code)}/{code}/drill", json={"filters": {}, "by": by, "id": id_},
+    return requests.post(f"{API}/powerful/{_sec(code)}/{code}/drill", json={"filters": _wide(code), "by": by, "id": id_},
                          headers=h, timeout=300)  # fmt: skip
 
 
@@ -147,7 +154,9 @@ def test_waiver_cube_needs_waiver_register_view():
 
 
 def _data(h, code):
-    x = requests.post(f"{API}/powerful/{_sec(code)}/{code}/export/xlsx", json={"filters": {}}, headers=h, timeout=300)
+    x = requests.post(
+        f"{API}/powerful/{_sec(code)}/{code}/export/xlsx", json={"filters": _wide(code)}, headers=h, timeout=300
+    )
     assert x.status_code == 200, x.text[:200]
     wb = load_workbook(io.BytesIO(x.content))
     assert wb.sheetnames[-1] == "Data", wb.sheetnames

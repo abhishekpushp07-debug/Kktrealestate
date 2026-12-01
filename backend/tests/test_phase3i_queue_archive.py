@@ -66,8 +66,11 @@ def test_old_login_records_and_read_notifications_move_to_archive(admin_headers,
     old_at = (date.today() - timedelta(days=30 * 30)).isoformat() + "T10:00:00+00:00"
     lid, nid, uid = (f"arch3i-{x}-{uuid.uuid4().hex[:6]}" for x in ("l", "n", "u"))
     mongo.login_events.insert_one({"id": lid, "email": "x@kkt.in", "success": True, "created_at": old_at})
-    mongo.notifications.insert_one({"id": nid, "read": True, "title": "old", "created_at": old_at})
-    mongo.notifications.insert_one({"id": uid, "read": False, "title": "old unread", "created_at": old_at})
+    co = mongo.companies.find_one({}, sort=[("created_at", 1)])["id"]  # MC1d: app rows carry their company
+    mongo.notifications.insert_one({"id": nid, "read": True, "title": "old", "created_at": old_at, "company_id": co})
+    mongo.notifications.insert_one(
+        {"id": uid, "read": False, "title": "old unread", "created_at": old_at, "company_id": co}
+    )
     r = requests.post(f"{API}/admin/audit/archive", headers=admin_headers, timeout=60)
     assert r.status_code == 200, r.text[:200]
     assert not mongo.login_events.find_one({"id": lid}) and mongo.login_events_archive.find_one({"id": lid})

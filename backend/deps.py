@@ -21,7 +21,7 @@ JWT_ALG = os.environ.get("JWT_ALGORITHM", "HS256")
 ACCESS_MINUTES = int(os.environ.get("ACCESS_TOKEN_MINUTES", "15"))
 PERM_TTL = 30
 _perm_cache: dict[str, tuple[float, int, dict]] = {}
-_roles_version = {"value": -1, "checked": 0.0}
+_roles_version: dict = {}  # MC1d: per company — company → {"value", "checked"}
 
 
 def create_access_token(user: dict, token_type: str = "access", minutes: int | None = None) -> str:
@@ -41,11 +41,14 @@ def create_access_token(user: dict, token_type: str = "access", minutes: int | N
 
 async def _current_roles_version(fresh: bool = False) -> int:
     now = time.time()
-    if fresh or now - _roles_version["checked"] > 2:  # R1: fresh = read now (P5-sensitive surfaces)
+    rv = _roles_version.setdefault(
+        __import__("core.company_scope", fromlist=["x"]).COMPANY.get(), {"value": -1, "checked": 0.0}
+    )
+    if fresh or now - rv["checked"] > 2:  # R1: fresh = read now (P5-sensitive surfaces)
         doc = await db.settings.find_one({"key": "roles_version"}, {"_id": 0, "value": 1})
-        _roles_version["value"] = doc["value"] if doc else 0
-        _roles_version["checked"] = now
-    return _roles_version["value"]
+        rv["value"] = doc["value"] if doc else 0
+        rv["checked"] = now
+    return rv["value"]
 
 
 async def _resolve_role(role_id: str) -> dict:

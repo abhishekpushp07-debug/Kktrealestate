@@ -138,13 +138,15 @@ async def _seed_saleable(block: dict) -> None:
             await db.flats.update_one({"id": f["id"]}, {"$set": {"saleable_sqft": sal, "pricing_mode": "rate"}})
 
 
-async def seed():
+async def seed(company_id: str | None = None):
+    """company_id: a full reseed keeps the company's id — its counters (never reset, REQ-28) stay its own (MC1d)."""
     from core.passwords import hash_password
 
     company = await _insert(
         "companies",
         "",
         {
+            **({"id": company_id} if company_id else {}),
             "name": "KKT Constructions",
             "brand": "KKT",
             "legal_name": "KKT Constructions Pvt. Ltd.",

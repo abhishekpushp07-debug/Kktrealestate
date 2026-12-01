@@ -131,7 +131,7 @@ def test_stamping_run_idempotent_and_failed_collection_stays_open(scratch, monke
         await raw.letter_queue.insert_many([{"id": "q1"}, {"id": "q2", "company_id": A}])
         cs.HOME["id"] = None
         first = await company_stamp.run(backup=ok_backup, fail={"letter_queue"})
-        lock = await company_stamp.status()
+        lock = {**await company_stamp.status(), "modes": dict(cs.MODES)}
         await raw.platform_settings.delete_one({"key": "mc1_stamp"})
         again = await company_stamp.run(backup=ok_backup)
         skipped = await company_stamp.run(backup=ok_backup)
@@ -147,9 +147,13 @@ def test_stamping_run_idempotent_and_failed_collection_stays_open(scratch, monke
     )
     assert first["state"] == "partial" and first["failed"] == ["letter_queue"]
     assert (
-        lock["red"] and [f["collection"] for f in lock["failed"]] == ["letter_queue"] and "letter_queue" not in cs.MODES
+        lock["red"]
+        and [f["collection"] for f in lock["failed"]] == ["letter_queue"]
+        and "letter_queue" not in lock["modes"]
     )
+    assert lock["modes"].get("ledger_entries") == "enforce"  # MC1d: a verified collection locks on its own
     assert again["state"] == "done" and again["stamped"] == 0  # second pass over the data changes nothing
+    assert cs.MODES.get("letter_queue") == "enforce"  # verified on the re-run → locks too
     assert skipped.get("skipped") == "watermark"
     assert left == 0
 

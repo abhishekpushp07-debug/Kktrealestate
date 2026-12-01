@@ -45,7 +45,7 @@ def second_company(db) -> dict:
                          "session_epoch": 0, "is_demo": False})  # fmt: skip
     pid, bid, cust, lead = (str(uuid.uuid4()) for _ in range(4))
     base = {"company_id": cid, "created_at": now, "updated_at": now, "is_active": True}
-    db.projects.insert_one({**base, "id": pid, "name": "Lab Two Residency", "code": "L2R", "status": "Active"})
+    db.projects.insert_one({**base, "id": pid, "name": "Lab Two Residency", "code": "L2R", "status": "Planning"})
     db.blocks.insert_one({**base, "id": bid, "project_id": pid, "name": "Tower L", "code": "TL"})
     db.customers.insert_one(
         {**base, "id": cust, "full_name": "Lab Two Buyer", "phone": "9000000002", "customer_code": "CUST-2627-0001"}

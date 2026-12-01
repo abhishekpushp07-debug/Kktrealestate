@@ -291,9 +291,20 @@ async def _reseed(body: ReseedIn, request: Request, user: dict):
     from seed_phase3 import seed_phase3
 
     # numbers are never reused (REQ-28): counters survive every wipe; job history and the demo-refresh host guard too
-    keep = {"audit_logs", "login_events", "counters", "served_hosts", "job_runs", "demo_marker"}
+    keep = {
+        "audit_logs",
+        "login_events",
+        "counters",
+        "served_hosts",
+        "job_runs",
+        "demo_marker",
+        "platform_settings",
+        "scope_modes",
+        "scope_observations",
+    }  # MC1: the company lock (stamp watermark, per-collection modes) survives
     ops_keys = ["last_backup", "last_backup_skip", "last_restore_drill"]  # E10: System Health keeps the backup it saw
     ops = await db.settings.find({"key": {"$in": ops_keys}}, {"_id": 0}).to_list(None)
+    home = await __import__("services.company_home", fromlist=["x"]).home_company_id()
     for c in await db.list_collection_names():
         if c not in keep and not c.startswith("system."):
             coll = db[c]
@@ -302,7 +313,7 @@ async def _reseed(body: ReseedIn, request: Request, user: dict):
         await db.settings.update_one({"key": s["key"]}, {"$set": s}, upsert=True)
     await db.settings.update_one({"key": "story"}, {"$set": {"value": None}}, upsert=True)
     await db.settings.update_one({"key": "story_mode"}, {"$set": {"value": True}}, upsert=True)
-    await seed()
+    await seed(home)
     await seed_phase15()
     await seed_phase2()
     await seed_phase3()

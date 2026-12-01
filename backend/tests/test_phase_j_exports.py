@@ -69,7 +69,8 @@ def test_async_export_job_download_and_limits(admin_headers):
     import jwt
 
     db = _sync_db()
-    uid = jwt.decode(admin_headers["Authorization"][7:], options={"verify_signature": False})["sub"]
+    claims = jwt.decode(admin_headers["Authorization"][7:], options={"verify_signature": False})
+    uid, cid = claims["sub"], claims["cid"]  # MC1d: the job belongs to the admin's own company
     # force async path on a small report by lowering the threshold via query (async=1 is default) — use a synthetic
     # export via the service for determinism
     import subprocess
@@ -85,7 +86,7 @@ from routers import exports as ex
 async def go():
     async def produce():
         return [[f"row {{i}}", i] for i in range(12_000)]
-    owner = {{"id": {uid!r}, "company_id": "c"}}
+    owner = {{"id": {uid!r}, "company_id": {cid!r}}}
     job = await ex.start_export(owner, "collections", "Collections", "as of today", ["Name", "Amount"], produce, ["TOTAL", 12000])
     await asyncio.sleep(2)
     print(json.dumps(job, default=str))

@@ -754,6 +754,19 @@
    ]
   ]
  },
+ "cache.co_key_1": {
+  "key": [
+   [
+    "key",
+    1
+   ],
+   [
+    "company_id",
+    1
+   ]
+  ],
+  "unique": true
+ },
  "cache.expires_at_1": {
   "expireAfterSeconds": 0,
   "key": [
@@ -762,15 +775,6 @@
     1
    ]
   ]
- },
- "cache.key_1": {
-  "key": [
-   [
-    "key",
-    1
-   ]
-  ],
-  "unique": true
  },
  "catalogue_items.company_id_1_type_1_code_1": {
   "key": [

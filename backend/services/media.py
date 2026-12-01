@@ -9,6 +9,7 @@ from datetime import UTC, datetime, timedelta
 
 import storage
 import supa
+from core.company_scope import as_platform
 from db import db
 from services import heic, leader
 
@@ -101,6 +102,7 @@ def _fit(data: bytes, mime: str) -> tuple[bytes, str] | None:
     return (got, mime) if len(got) < len(data) else None
 
 
+@as_platform("storage: one bucket for every company")
 async def in_use(k: str, *, but_file: str | None = None, but_upload: str | None = None) -> bool:
     """Does ANY record still point at this stored object? Content-hash paths are shared (dedupe, both companies' records,
     migration), so every collection that stores keys counts — files, documents, CMS, construction photos, project
@@ -188,6 +190,7 @@ async def after_confirm(fid: str) -> None:
 
 
 # ---- 24 h orphan clean-up (REQ-525) -------------------------------------------------------------------------------
+@as_platform("storage: one bucket for every company")
 async def cleanup_orphans(hours: float = 24) -> dict:
     cut = (datetime.now(UTC) - timedelta(hours=hours)).isoformat()
     removed = 0
@@ -299,6 +302,7 @@ def _skip(k: str) -> bool:
     return k.startswith(supa.PREFIX) or p.startswith(storage.STAY)
 
 
+@as_platform("storage: one bucket for every company")
 async def migrate(limit: int | None = None) -> dict:
     """REQ-522: copy each Emergent picture / document to Supabase, verify sha256 by reading it back, switch the record.
     Idempotent (content-hash path, upsert) and resumable (switched records are skipped). Report in settings."""
@@ -455,6 +459,7 @@ async def _pointers() -> set[str]:
     return keys
 
 
+@as_platform("storage: one bucket for every company")
 async def files_without_record() -> list[dict]:
     keys = await _pointers()
     out = []
@@ -469,6 +474,7 @@ async def files_without_record() -> list[dict]:
 
 
 # ---- nightly integrity (REQ-523, Q-85) ----------------------------------------------------------------------------
+@as_platform("storage: one bucket for every company")
 async def integrity_check() -> dict:
     sem = asyncio.Semaphore(8)
     missing, checked = [], 0
@@ -639,6 +645,7 @@ async def status() -> dict:
     return {**await _status(), "routing_via": supa.routing_how()}  # 3V-D r2: how routing came on / why it is off
 
 
+@as_platform("storage: one bucket for every company")
 async def _status() -> dict:
     if supa.dormant():
         return {
