@@ -120,7 +120,14 @@ def test_notification_bell_counts_on_both_servers(admin_headers, mongo, second_s
     before = [x["unread"] for x in _both(second_server, "/notifications/unread-count", admin_headers)]
     nid = f"t3i-{uuid.uuid4().hex[:8]}"
     mongo.notifications.insert_one(  # what the overdue / reminder jobs write
-        {"id": nid, "user_id": me["id"], "read": False, "title": "3I noise check", "created_at": "2099-01-01T00:00:00"}
+        {
+            "id": nid,
+            "user_id": me["id"],
+            "read": False,
+            "title": "3I noise check",
+            "created_at": "2099-01-01T00:00:00",
+            "company_id": mongo.users.find_one({"id": me["id"]})["company_id"],
+        }  # MC1d: rows carry the company
     )
     try:
         assert [x["unread"] for x in _both(second_server, "/notifications/unread-count", admin_headers)] == [

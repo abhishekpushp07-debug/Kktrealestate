@@ -17,10 +17,12 @@ def seeded():
     cli = MongoClient(os.environ["MONGO_URL"])
     coll = cli[TEST_DB].notifications
     uid, tag = f"test:{uuid.uuid4().hex[:8]}", uuid.uuid4().hex
+    co = cli[TEST_DB].companies.find_one({}, sort=[("created_at", 1)])["id"]
     rows = [
         {
             "id": uuid.uuid4().hex,
             "user_id": uid,
+            "company_id": co,  # MC1d: app rows carry their company
             "kind": "demand.raised",
             "type": "demand.raised",
             "title": "t",
