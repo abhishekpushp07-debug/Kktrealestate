@@ -13,6 +13,7 @@ import requests
 from pymongo import MongoClient
 from pymongo.errors import DuplicateKeyError
 
+from tests.app_process import PRELUDE
 from tests.conftest import BASE
 from tests.flat_claims import own_flats
 
@@ -30,7 +31,7 @@ def _py(script: str):
     import subprocess
     import sys
 
-    out = subprocess.run([sys.executable, "-c", "import asyncio, json, sys\nsys.path.insert(0, '.')\n" + script],
+    out = subprocess.run([sys.executable, "-c", "import asyncio, json, sys\nsys.path.insert(0, '.')\n" + PRELUDE + script],
                          cwd=os.path.join(os.path.dirname(__file__), ".."), capture_output=True, text=True, timeout=180, env={**os.environ})  # fmt: skip
     assert out.returncode == 0, out.stderr[-2000:]
     return json.loads(out.stdout.strip().splitlines()[-1]) if out.stdout.strip() else None
@@ -187,9 +188,18 @@ except Exception as e:
 def test_interrupted_mixed_refund_payout_is_completed_once():
     db = _db()
     pid = f"t3g-{uuid.uuid4().hex}"
-    parent = {"id": pid, "refund_number": f"RF-T3G-{pid[-6:]}", "booking_id": f"t3g-none-{pid}", "status": "Paid", "bucket": "Cash",
-              "amount_paise": 300, "amount_total_paise": 1000, "split": {"Cash": 300, "Account": 500, "Other": 200},
-              "children_pending": True, "company_id": "t3g"}  # fmt: skip
+    parent = {
+        "id": pid,
+        "refund_number": f"RF-T3G-{pid[-6:]}",
+        "booking_id": f"t3g-none-{pid}",
+        "status": "Paid",
+        "bucket": "Cash",
+        "amount_paise": 300,
+        "amount_total_paise": 1000,
+        "split": {"Cash": 300, "Account": 500, "Other": 200},
+        "children_pending": True,
+        "company_id": db.companies.find_one({}, sort=[("created_at", 1)])["id"],
+    }  # fmt: skip — MC1d: a real company
     db.refunds.insert_one(dict(parent))
     run = "from services import money_ops\nprint(json.dumps(asyncio.run(money_ops.repair_interrupted_refunds())))"
     try:
@@ -236,6 +246,7 @@ def test_cache_is_recomputed_after_a_write_on_another_process(admin_headers, wor
     script = f"""
 import asyncio, json, os, sys
 sys.path.insert(0, '.')
+{PRELUDE}
 from services import ttlcache
 calls = []
 async def compute():
@@ -316,6 +327,7 @@ def test_receipt_waits_for_the_other_process_writing_the_booking(admin_headers, 
     script = f"""
 import asyncio, sys
 sys.path.insert(0, '.')
+{PRELUDE}
 from services.booking_lock import booking_lock
 async def go():
     async with booking_lock("{work_booking["id"]}"):

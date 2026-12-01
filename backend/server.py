@@ -506,6 +506,7 @@ def _spawn(coro):
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     t0 = time.perf_counter()
+    _cs.BOOT["done"] = True  # MC1d: the server loads the company lock itself (company_home), never stand-alone
     try:
         await asyncio.wait_for(db.command("ping"), timeout=3)
         STARTUP["db"] = "ok"
@@ -550,7 +551,11 @@ async def lifespan(app: FastAPI):
         _spawn(
             __import__("services.invariants", fromlist=["ensure_invariants"]).ensure_invariants()
         )  # Phase K: unique partial indexes + validators (idempotent, background)
-        _spawn(__import__("services.money_ops", fromlist=["x"]).repair_interrupted_refunds())  # 3G crash recovery
+        _spawn(
+            _ch.each_company(
+                "refund_repair", __import__("services.money_ops", fromlist=["x"]).repair_interrupted_refunds
+            )
+        )  # 3G
         _spawn(__import__("services.loadshed", fromlist=["lag_probe"]).lag_probe())  # Phase K.7: event-loop lag probe
         _spawn(__import__("services.alerts", fromlist=["loop"]).loop())  # Phase K.13: alert rules every minute
         _spawn(_trim_loop())

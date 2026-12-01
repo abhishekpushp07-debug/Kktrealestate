@@ -278,13 +278,54 @@ def platform_setting(x) -> bool:
     return isinstance(k, str) and k not in COMPANY_SETTINGS
 
 
+BOOT = {"done": False}  # the API server loads the lock itself (services.company_home) and sets this at start-up
+DEFAULT = {"id": None}  # a process the server did not start (a tool, a test's second process): the home company
+
+
+def _boot() -> None:
+    """MC1d: the first database operation in a process the server did not start loads the lock the way a server
+    worker has it — per-collection switches, stamping, and the home company as the default context — so a tool's
+    rows carry the company like the server's (instead of landing company-less and hidden by the lock)."""
+    BOOT["done"] = True
+    if os.environ.get("MC1_STANDALONE") == "off":
+        return
+    try:
+        from pymongo import MongoClient
+
+        cli = MongoClient(os.environ["MONGO_URL"], serverSelectionTimeoutMS=5000)
+        d = cli[os.environ["DB_NAME"]]
+        modes = {r["collection"]: "enforce" for r in d.scope_modes.find({"mode": "enforce"}, {"collection": 1})}
+        stamp_on = bool((d.platform_settings.find_one({"key": "mc1_stamping"}) or {}).get("value"))
+        home = (d.platform_settings.find_one({"key": "home_company_id"}) or {}).get("value")
+        if not (home and d.companies.find_one({"id": home}, {"_id": 1})):
+            first = d.companies.find_one({}, {"id": 1}, sort=[("created_at", 1), ("_id", 1)])
+            home = first["id"] if first else None
+        cli.close()
+    except Exception as e:  # noqa: BLE001 — no lock loaded = observe, as before
+        log.warning("company lock: stand-alone load failed: %s", e)
+        return
+    MODES.clear()
+    MODES.update(modes)
+    STAMP["on"] = stamp_on
+    HOME["id"] = HOME["id"] or home
+    DEFAULT["id"] = home
+
+
+def _cid() -> str | None:
+    if not BOOT["done"]:
+        _boot()
+    return COMPANY.get() or DEFAULT["id"]
+
+
 def scope_filter(coll: str, op: str, flt):
     """The one decision point: returns the filter to send (observe: unchanged)."""
+    if not BOOT["done"]:
+        _boot()
     STATS["checked"] += 1
     if PLATFORM.get() is not None or (coll == "settings" and platform_setting(flt)):
         STATS["platform"] += 1
         return flt
-    cid = COMPANY.get()
+    cid = _cid()
     if MODES.get(coll) != "enforce":
         if cid is None:
             _note(coll, op, "no-context")
@@ -306,7 +347,7 @@ def stamp(coll: str, doc: dict) -> dict:
         return doc
     if coll == "settings" and platform_setting(doc):
         return doc
-    cid = COMPANY.get()
+    cid = _cid()
     if "company_id" in doc and cid is None:  # explicitly company-less with no context: written as asked, recorded
         _note(coll, "insert", "no-context")
         return doc
@@ -331,7 +372,7 @@ def _upsert_stamp(coll: str, update, kw: dict, flt=None):
         return update
     if coll == "settings" and platform_setting(flt):
         return update
-    cid = COMPANY.get()
+    cid = _cid()
     if cid is None or not (STAMP["on"] or MODES.get(coll) == "enforce"):
         return update
     if any(isinstance(v, dict) and "company_id" in v for v in update.values()):

@@ -37,7 +37,11 @@ def run(coro):
 @pytest.fixture(autouse=True)
 def _modes():
     saved, stamp, home = dict(cs.MODES), dict(cs.STAMP), dict(cs.HOME)
+    boot, default = dict(cs.BOOT), dict(cs.DEFAULT)
+    cs.BOOT["done"], cs.DEFAULT["id"] = True, None  # these tests drive the lock by hand (no stand-alone load)
     yield
+    cs.BOOT.update(boot)
+    cs.DEFAULT.update(default)
     cs.MODES.clear()
     cs.MODES.update(saved)
     cs.STAMP.update(stamp)
