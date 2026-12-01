@@ -26,6 +26,7 @@ def test_undone_letter_marker_is_replayed_once(mongo):
     mongo.letter_queue.insert_one(
         {
             "booking_id": bid,
+            "company_id": mongo.companies.find_one({}, sort=[("created_at", 1)])["id"],  # MC1d: rows carry the company
             "demand_ids": [did],
             "actor": {"id": "t"},
             "created_at": "2020-01-01T00:00:00+00:00",

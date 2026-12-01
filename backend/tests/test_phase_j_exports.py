@@ -130,6 +130,7 @@ asyncio.run(go())
             {
                 "id": uuid.uuid4().hex,
                 "user_id": uid,
+                "company_id": cid,
                 "status": "RUNNING",
                 "report": "x",
                 "title": "x",
