@@ -43,3 +43,18 @@ the 98 company-less system audit rows are not rewritten — read as the home com
   Fail drill: state "partial", failed [letter_queue], System Health red with letter_queue listed, the collection stayed
   in observe (all rows visible), the next run verified it.
 - Audit: 98 company-less rows before the cutover are counted, not changed; 0 company-less rows after the cutover.
+
+## MC1c — per-company numbering, uniqueness, settings / cache / storage (tag phase-mc1c, 1b123e4)
+- Number series unique on (number…, company_id): `services/company_indexes.py` builds each new compound index before
+  the old one is dropped; counters keyed (scope, key, company); construction stages unique on (company, name);
+  `users.email` stays platform-unique (one email = one login), phone + PIN per company.
+- `platform.home_company_id` replaces every `companies.find_one({})`; sign-in resolves the company (platform-unique email,
+  company code, refresh token). Company in public-site and list cache keys; new files under the company's folder
+  (requests, jobs, portal).
+- Q-192 (KKT's next number in every series = the counter's seq + 1, through the guarded allocator): preview peek 37
+  series, release-4 copy draw 37, volume copy draw 20 — **0 differing**. A second company starts at 1.
+- Gate fix 1b123e4: an upsert racing a per-company unique index retries once (observe filters lack the company, so
+  MongoDB's own retry did not apply) — `test_phase3i_txn_runner` 3/3 + 8/8 after.
+- Gates: harness 384 · 0 differences · 0 added · 7 order-only; FIN 396 · 0 · 0 · 207 order-only (tied sort keys after
+  stamping — backlog.md); CI clean; SERVED == FRESH; both suites only F5 (+ the txn-runner race fixed by 1b123e4);
+  Q-96 IDENTICAL in both modes.

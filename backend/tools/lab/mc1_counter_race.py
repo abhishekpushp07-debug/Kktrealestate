@@ -82,7 +82,10 @@ def main(a):
             if not ok or row.get("seq") != base + want:
                 bad.append({"company": "kkt" if cid == kkt else "lab2", "series": f"{s}/{k}", "base": base,
                             "n": len(nums), "dups": len(nums) - len(set(nums)), "seq": row.get("seq")})  # fmt: skip
-    docs = {cid: db.counters.count_documents({"company_id": cid, "scope": {"$in": [s for s, _ in series]}}) for cid in (kkt, two)}
+    docs = {
+        cid: db.counters.count_documents({"company_id": cid, "scope": {"$in": [s for s, _ in series]}})
+        for cid in (kkt, two)
+    }
     rep = {"db": a.dst, "stamp": stamp.get("state"), "enforced_counters": [r["enforced_counters"] for r in res],
            "procs": a.procs, "tasks_per_company_series": a.tasks, "series": len(series), "draws": len(drawn),
            "expected_draws": 2 * want * len(series), "errors": len(errors), "error_sample": errors[:5],

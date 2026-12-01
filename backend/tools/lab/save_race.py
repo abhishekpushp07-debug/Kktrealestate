@@ -64,7 +64,8 @@ def main():
     made = [b for s, b in res[:N] if s in (200, 201)]
     out = {"n": N, "seeded": len(ok_seed), "codes": codes, "errors": [b for s, b in res if s >= 500][:5],
            "seed_fail": [b for s, b in seed if s not in (200, 201)][:2],
-           "bookings": sorted(b["id"] for b in made), "receipt_bookings": [b["id"] for b in ok_seed], "receipts_ok": sum(1 for s, _ in res[N:] if s in (200, 201))}  # fmt: skip
+           "bookings": sorted(b["id"] for b in made), "receipt_bookings": [b["id"] for b in ok_seed],
+           "receipts_ok": sum(1 for s, _ in res[N:] if s in (200, 201))}  # fmt: skip
     with open(OUT, "w") as fh:
         json.dump(out, fh)
     print(json.dumps({k: v for k, v in out.items() if k != "bookings"}))
