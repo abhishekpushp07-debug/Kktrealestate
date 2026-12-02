@@ -301,3 +301,24 @@ def test_sign_in_history_is_per_company():
     assert uid not in kkt
     own = requests.get(f"{API}/audit-logs/login-events", headers=_h(out["access_token"])).json()["items"]
     assert own and {r["user_id"] for r in own} <= {uid, None} and all(r["company_id"] == _cid(out["company_code"]) for r in own)
+
+
+def test_b3_inside_a_new_company():
+    """REQ-1029: staff request with the new code → its Owner approves with its own role → phone + PIN sign-in."""
+    f, out = _create()
+    code, h = out["company_code"], _h(out["access_token"])
+    phone = _phone()
+    pin = _pin(phone)
+    r = requests.post(f"{API}/auth/staff/request", headers=_ip(),
+                      json={"code": code, "name": "tscheck Staff", "phone": phone, "pin": pin, "confirm_pin": pin})  # fmt: skip
+    assert r.status_code == 201, r.text
+    reqs = requests.get(f"{API}/staff/requests", headers=h, params={"status": "pending"}).json()["items"]
+    assert [x["phone"] for x in reqs] == [phone]
+    role = next(x for x in DB.roles.find({"company_id": _cid(code), "name": "Sales"}))
+    ok = requests.post(f"{API}/staff/requests/{reqs[0]['id']}/approve", headers=h, json={"role_id": role["id"]})
+    assert ok.status_code == 200, ok.text
+    lg = requests.post(f"{API}/auth/staff/login", json={"code": code, "phone": phone, "pin": pin})
+    assert lg.status_code == 200 and lg.json()["user"]["company_id"] == _cid(code)
+    kkt = requests.get(f"{API}/staff/requests", headers=_h(session_token("admin@kkt.in", os.environ["TEST_PASSWORD"])),
+                       params={"status": "pending"}).text  # fmt: skip
+    assert phone not in kkt
