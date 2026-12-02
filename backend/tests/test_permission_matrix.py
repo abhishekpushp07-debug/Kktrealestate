@@ -42,6 +42,12 @@ OPEN_EXACT = {
     "/api/auth/staff/request",
     "/api/auth/staff/login",
     "/api/auth/staff/first-pin",  # carries its own short pin_change token
+    "/api/signup/meta",  # MC2: public company sign-up (off unless COMPANY_SIGNUP_ENABLED) + Owner reset by email
+    "/api/signup/code",
+    "/api/signup/start",
+    "/api/signup/verify",
+    "/api/signup/owner-reset",
+    "/api/signup/owner-reset/confirm",
 }  # signed-token download links (15 min)
 ALWAYS_SKIP = (
     "/api/admin/reseed",

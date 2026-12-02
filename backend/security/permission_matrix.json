@@ -774,6 +774,12 @@
  "GET /api/photos/{photo_id}/img": [
   "<public>"
  ],
+ "GET /api/platform/companies": [
+  "<authenticated>"
+ ],
+ "GET /api/platform/log": [
+  "<authenticated>"
+ ],
  "GET /api/portal/auth/me": [
   "<portal>"
  ],
@@ -1423,6 +1429,12 @@
  ],
  "GET /api/settings/numbering/preview": [
   "admin.settings.view"
+ ],
+ "GET /api/signup/code": [
+  "<public>"
+ ],
+ "GET /api/signup/meta": [
+  "<public>"
  ],
  "GET /api/site-visits": [
   "sales.site_visit.view"
@@ -2364,6 +2376,15 @@
  "POST /api/payments/{payment_id}/reverse": [
   "finance.payment.reverse"
  ],
+ "POST /api/platform/companies/{cid}/reactivate": [
+  "<authenticated>"
+ ],
+ "POST /api/platform/companies/{cid}/reset-owner-pin": [
+  "<authenticated>"
+ ],
+ "POST /api/platform/companies/{cid}/suspend": [
+  "<authenticated>"
+ ],
  "POST /api/portal/auth/change-password": [
   "<portal>"
  ],
@@ -2783,6 +2804,18 @@
   "service.ticket.close",
   "service.ticket.edit",
   "service.ticket.reopen"
+ ],
+ "POST /api/signup/owner-reset": [
+  "<public>"
+ ],
+ "POST /api/signup/owner-reset/confirm": [
+  "<public>"
+ ],
+ "POST /api/signup/start": [
+  "<public>"
+ ],
+ "POST /api/signup/verify": [
+  "<public>"
  ],
  "POST /api/site-visits": [
   "sales.site_visit.create"

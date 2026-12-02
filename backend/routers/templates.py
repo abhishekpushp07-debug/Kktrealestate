@@ -1125,7 +1125,9 @@ async def migrate_templates() -> dict:
     if await db.settings.find_one({"key": "migration_s1_templates"}, {"_id": 1}):
         return {"skipped": True}
     created = {"stage": 0, "payment": 0}
-    for cid in await db.companies.distinct("id"):
+    for cid in [
+        c for c in await db.companies.distinct("id") if __import__("core.company_scope", fromlist=["x"]).mine(c)
+    ]:
         seen: dict[tuple, str] = {}
         for sp in (
             await db.construction_stage_plans.find(

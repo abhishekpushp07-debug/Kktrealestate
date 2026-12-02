@@ -108,23 +108,23 @@ async def email_taken(email: str) -> bool:
 def _validate(b: dict) -> dict:
     name = (b.get("company_name") or "").strip()
     if len(name) < 2:
-        raise ApiError(422, "Enter the company name", "VALIDATION")
+        raise ApiError(422, "Enter the company name", "VALIDATION_ERROR")
     if b.get("state") not in T.STATES:
-        raise ApiError(422, "Choose your state", "VALIDATION")
+        raise ApiError(422, "Choose your state", "VALIDATION_ERROR")
     if len((b.get("full_name") or "").strip()) < 2:
-        raise ApiError(422, "Enter your full name", "VALIDATION")
+        raise ApiError(422, "Enter your full name", "VALIDATION_ERROR")
     phone = S.norm_phone(b.get("phone"))
     if not phone:
-        raise ApiError(422, "Enter a 10-digit mobile number", "VALIDATION")
+        raise ApiError(422, "Enter a 10-digit mobile number", "VALIDATION_ERROR")
     email = (b.get("email") or "").strip().lower()
     if not EMAIL_RX.match(email):
-        raise ApiError(422, "Enter a valid email", "VALIDATION")
+        raise ApiError(422, "Enter a valid email", "VALIDATION_ERROR")
     if b.get("pin") != b.get("pin_confirm"):
-        raise ApiError(422, "PINs do not match", "VALIDATION")
+        raise ApiError(422, "PINs do not match", "VALIDATION_ERROR")
     S.check_pin(b.get("pin") or "", phone)
     code = full_code(name, b.get("digits") or "")
     if not code:
-        raise ApiError(422, "Enter 4 digits for the company code", "VALIDATION")
+        raise ApiError(422, "Enter 4 digits for the company code", "VALIDATION_ERROR")
     return {"company_name": name, "state": b["state"], "full_name": b["full_name"].strip(), "phone": phone,
             "email": email, "pin": b["pin"], "code": code}  # fmt: skip
 
@@ -281,7 +281,7 @@ async def request_owner_reset(company_code: str, phone: str, base_url: str) -> N
 
 async def confirm_owner_reset(tok: str, pin: str, pin_confirm: str, ip: str) -> None:
     if pin != pin_confirm:
-        raise ApiError(422, "PINs do not match", "VALIDATION")
+        raise ApiError(422, "PINs do not match", "VALIDATION_ERROR")
     t = await db.owner_reset_tokens.find_one({"token_hash": _h(tok or ""), "used": False}, {"_id": 0})
     if not t or t["expires_dt"].replace(tzinfo=timezone.utc) < datetime.now(timezone.utc):
         raise ApiError(410, "This link has expired — ask for a new one", "LINK_EXPIRED")

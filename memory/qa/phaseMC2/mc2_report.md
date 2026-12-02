@@ -1,0 +1,83 @@
+# Phase MC2 — Create a new company + Platform console
+
+Base: main after phase-b4-r1 (bdb471d). Built only MC2. Tag `phase-mc2`.
+
+## What shipped
+**MC2a — platform-only controls (REQ-1031, decisions block)**
+- One path check in `get_current_user` (`services/platform.py`, no DB round trip): backups / Back up now / downloads,
+  storage switch-on / buckets / migrate / integrity / cleanup, demo reset + reseed, first-launch reset, the lock's
+  switches (`/api/admin/scope`), System Health incl. Client IP check (`/api/admin/ops*`), load-test tools and the
+  product docs answer **403 PLATFORM_ONLY** for every company but the home company.
+- `/auth/me` carries `platform_company` / `platform_owner`; Settings hides Backup & export, System Health,
+  Documentation for other companies. KKT's permitted users see exactly what they saw in phase-mc1.
+
+**MC2b — create a company (REQ-1018…1026, 1027…1030, 1032…1034)**
+- `COMPANY_SIGNUP_ENABLED`: unset/other = off · `preview` = on only on a preview host (the value shipped in
+  backend/.env, so the same file boots production with sign-up OFF) · `on` = everywhere (explicit decision).
+  Off → no "Create a new company" link; `/api/signup/*` 404.
+- `/signup` (link next to "New staff? Request access"): company name, state (36 states/UTs), full name, mobile,
+  email, PIN + Confirm (B3 rules), 4 digits → live "TS4821 · Available ✓" / "Already taken — try other digits".
+- 6-digit email code, request kept 10 min; 5 wrong or expired → "Code expired — start again". Email with any BillPe
+  login → "This email already has a BillPe login. Use another email." > 3 companies / IP / day → refused.
+- Create = one all-or-nothing step with compensating cleanup: the unique `company_code` insert is the claim
+  (exactly-one race winner, the loser gets "Already taken — try other digits"), then roles + masters from the
+  **code-defined template** (`services/company_template.py` = SYSTEM_ROLES + the production-shell master lists, never
+  read from any company's DB), then the Owner (Super Admin, `is_company_owner`, `company.owner_user_id`), and the
+  history row last (append-only = commit point). Any failure deletes every row of that company id and frees the code;
+  the person sees "Could not create the company — please try again".
+- Owner signed in → Home "Getting started" card (Add your first project · Share your company code TS4821 with staff
+  · Invite or approve staff).
+- B3 Owner rules per company: `is_owner` = home bootstrap Owner or the company's creator.
+- Owner PIN reset by email: "Owner? Reset your PIN by email" on the staff tab → code + phone → always "If this is
+  the Owner's number, a link has been sent"; single-use 15-min link → new PIN (B3 rules), all sessions end, history
+  "PIN reset by email". Staff keep "Forgot PIN? Ask your Owner or Super Admin to reset it."
+- Email: the existing Emergent-managed path; `@kkt-test.invalid` never sends — Mongo `test_email_sink`; the sink
+  (and test addresses at sign-up) are refused on production (TEST_SINK_REFUSED, test).
+- New company's site settings start from its own name (no KKT brand/contacts/portal, site off); portal / public site
+  stay off (surfaces are the home company's only).
+
+**MC2c — Platform console (REQ-1035…1040)**
+- `/platform` + `/api/platform/*`: Platform Owner only (home company + OWNER_BOOTSTRAP email); everyone else 403,
+  incl. admin@kkt.in and new-company Owners.
+- List: name, code, state, Owner name, masked phone/email, created, staff, pending requests, storage, last activity,
+  status; search + multi-select status/state.
+- Suspend (reason) → status + in-process suspended set + session_epoch bump + refresh tokens revoked: signed out at
+  once, sign-in shows "This company is suspended — contact BillPe support" (per-request check is the in-memory set,
+  refreshed by the existing 5 s lock loop on other workers — no extra DB trip). Reactivate restores. Home company
+  refused. Reset Owner PIN → temp PIN shown once, sessions end, forced new PIN (B3), notice email, history
+  "PIN reset by BillPe platform". Platform log + that company's history row for each action.
+- `tools/purge_company.py`: tscheck companies only (sign-up created, @kkt-test.invalid Owner, name "tscheck…");
+  archives every row to memory/qa/phaseMC2/purged first; refuses home / non-tscheck.
+
+## Q-197 cross-company scan (preview, real companies)
+`tools/lab/mc2_cross_scan.py` — KKT (admin@kkt.in) + tscheck Alpha Builders (TS4821) + tscheck Beta Homes (TS5932),
+each signed in, every GET route (439 calls each; id routes once per other company: lists, details, exports, search,
+files, notifications, history). Leak = any other company's id OR name / email / booking number in a < 400 answer.
+- First runs found and fixed: sign-in history (`login_events` had no company → list, Global history, login report
+  showed other companies' sign-ins): rows now carry company_id (+ idempotent stamp of earlier rows); a new company's
+  site settings defaulted to KKT's brand; product docs named KKT's demo accounts (now platform-only).
+- Final: RESULT_Q197
+- By design, not counted: `/api/auth/login-options` (the public pre-sign-in page of this deployment).
+
+## Q-201 console leak scan
+Console answers carry company-level facts only (test: no customer / booking / receipt / amount / PAN / Aadhaar /
+storage_key / pin_hash keys, no staff emails, no booking numbers; contacts masked).
+
+## Tests (backend/tests/test_mc2_company.py, 17)
+Flow + isolation + platform 403s · 5 wrong codes · taken email / code · 3 per IP · code race (Q-199) · fault at each
+step ×6 (Q-198: nothing left, code reusable) · Owner reset by email (single use, same answer, sessions end) ·
+console (owner-only, mask, home refused, suspend → 401/403 message, reactivate, temp PIN) · Q-201 · sink refused +
+switch on production · production-like boot (Q-203: meta off, APIs 404) · sign-in history per company · B3 inside a
+new company. B3's q180 now checks each phone user against its own request's company.
+
+## Gates (HEAD GATE_HEAD) — Q-202 vs phase-mc1
+- Harness: 384 · 0 differences · 0 added · 8 order-only.
+- FIN: 396 · 0 · 0 · 172 order-only (tied sort keys — backlog).
+- CI clean. SERVED == FRESH (main.e1e5ab67.js).
+- RESULT_SUITES
+- OpenAPI snapshot regenerated (650 paths, no breaking diff).
+
+## Preview data
+- tscheck companies TS4821 / TS5932 (Owners, PINs, how to read the sink: memory/test_credentials.md). TS4821 was
+  renamed "tscheck Alpha Builders" (was "Tscheck …") so purge_company accepts it. Two auto-created site_settings rows
+  of the tscheck companies (KKT defaults, before the fix) were deleted so they re-create from their own name.

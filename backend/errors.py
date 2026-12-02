@@ -256,6 +256,19 @@ ERRORS: dict[str, tuple[int, ...]] = {
     "PIN_LOCKED": (423,),  # B3
     "SIGN_IN_REFUSED": (403,),  # B3
     "SESSION_ENDED": (401,),  # B3-r1
+    "PLATFORM_ONLY": (403,),  # MC2: platform-level controls — home company only
+    "PLATFORM_OWNER_ONLY": (403,),  # MC2: the Platform console
+    "COMPANY_SUSPENDED": (401, 403),  # MC2: 401 on a live session, 403 at sign-in
+    "CODE_EXPIRED": (410,),  # MC2 sign-up email code
+    "CODE_WRONG": (400,),
+    "CREATE_FAILED": (500,),
+    "EMAIL_TAKEN": (409,),
+    "SIGNUP_IP_LIMIT": (429,),
+    "TEST_SINK_REFUSED": (400,),
+    "LINK_EXPIRED": (410,),  # MC2 Owner reset link
+    "HOME_COMPANY": (400,),
+    "NO_OWNER": (400,),
+    "ALREADY": (409,),
 }
 
 

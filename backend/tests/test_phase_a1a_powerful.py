@@ -37,8 +37,9 @@ def test_jewels_lazy_stable_concurrent_and_match_gallery_v3(admin_headers):
         metas = list(
             ex.map(lambda _: requests.get(f"{API}/powerful/meta", headers=admin_headers, timeout=60).json(), range(6))
         )
-    n_ref = db.projects.count_documents({}) + db.blocks.count_documents({})
-    assert db.jewel_assignments.count_documents({}) == n_ref
+    own = {"company_id": db.users.find_one({"email": "admin@kkt.in"})["company_id"]}  # MC2: other companies exist
+    n_ref = db.projects.count_documents(own) + db.blocks.count_documents(own)
+    assert db.jewel_assignments.count_documents(own) == n_ref
     m = metas[0]
     assert all(x["projects"] == m["projects"] and x["towers"] == m["towers"] for x in metas)
     code = {p["id"]: p["code"] for p in m["projects"]}

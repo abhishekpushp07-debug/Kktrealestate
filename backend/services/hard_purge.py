@@ -333,7 +333,9 @@ async def _rebuild_reads():
 
     await read_models.recompute_all()
     await read_models._invalidate_read_caches()
-    cos = {c["id"] for c in await db.companies.find({}, {"_id": 0, "id": 1}).to_list(None)}
+    from core import company_scope as cs
+
+    cos = {c["id"] for c in await db.companies.find({}, {"_id": 0, "id": 1}).to_list(None) if cs.mine(c["id"])}
     pids = {p["id"] for p in await db.projects.find({}, {"_id": 0, "id": 1}).to_list(None)}
     await trends.on_dirty(pids, set(), cos)
 

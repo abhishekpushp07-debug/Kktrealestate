@@ -290,7 +290,11 @@ async def _process_booking(b: dict, as_of: str, cfg: dict) -> dict:
 
 async def run_overdue_reminders(as_of: str | None = None, force_window: bool = False) -> dict:
     as_of = as_of or clock.today_iso()
-    companies = await db.companies.find({}, {"_id": 0, "id": 1, "reminders": 1}).to_list(None)
+    from core import company_scope as cs
+
+    companies = [
+        c for c in await db.companies.find({}, {"_id": 0, "id": 1, "reminders": 1}).to_list(None) if cs.mine(c["id"])
+    ]
     totals = {"as_of": as_of, "companies": 0, "deferred": [], "runs": []}
     for co in companies:
         cfg = settings_for(co)

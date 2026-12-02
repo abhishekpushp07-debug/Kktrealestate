@@ -92,6 +92,10 @@ async def _prepare():
         async for docs in _batches(src[name].find({}, {"_id": 0})):  # bounded memory (audit_logs > 500 MB)
             await dst[name].insert_many(docs)
     await dst.demands.delete_many({"trigger_type": "MANUAL"})  # a pre-phase-7 DB has no hand-raised bills (3G+)
+    new = [c["id"] async for c in dst.companies.find({"created_via": "signup"}, {"id": 1})]  # nor MC2 companies
+    for name in await dst.list_collection_names():
+        await dst[name].delete_many({"company_id": {"$in": new}})
+    await dst.companies.delete_many({"id": {"$in": new}})
     p5f = [b["id"] async for b in dst.bookings.find({"billing_rule": "p5_first"}, {"id": 1})]  # nor 3A bookings
     for coll in ("demands", "payments", "ledger_entries"):
         await dst[coll].delete_many({"booking_id": {"$in": p5f}})

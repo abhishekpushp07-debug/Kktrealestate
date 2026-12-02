@@ -214,6 +214,12 @@ def as_platform(reason: str):
     return wrap
 
 
+def mine(company_id: str | None) -> bool:
+    """MC2: a loop over every company, run inside one company's job/request context, keeps only that company."""
+    ctx = COMPANY.get()
+    return ctx is None or PLATFORM.get() is not None or company_id == ctx
+
+
 def set_company(company_id: str | None) -> None:
     COMPANY.set(company_id)
 

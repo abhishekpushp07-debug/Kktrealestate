@@ -48,8 +48,6 @@ from migrate_phase7 import migrate_phase7, seed_phase7
 from migrate_phase_g import migrate_phase_g
 from routers import (
     admin,
-    platform_console,
-    signup,
     audit,
     auth,
     blocks,
@@ -76,6 +74,7 @@ from routers import (
     parking,
     payments,
     pdfs,
+    platform_console,
     portal,
     project_setup,
     projects,
@@ -86,6 +85,7 @@ from routers import (
     roznamcha,
     search,
     settings,
+    signup,
     staff,
     support,
     users,
@@ -807,9 +807,11 @@ async def _dues_loop():
             await _ch.each_company("alerts", evaluate_and_notify)
             logger.info("[phase7] nightly integrity: ok=%s counts=%s", ir["ok"], ir["counts"])
             if ir["findings"]:
-                for cid in {f["booking_id"] for f in ir["findings"]} and {
-                    c["id"] for c in await db.companies.find({}, {"_id": 0, "id": 1}).to_list(None)
-                }:
+                with _cs.platform("MC2: integrity findings go to the companies that own them"):
+                    owners = await db.bookings.distinct(
+                        "company_id", {"id": {"$in": [f["booking_id"] for f in ir["findings"]]}}
+                    )
+                for cid in owners:
                     with _cs.use_company(cid, "job:integrity_findings"):  # MC1d: own context
                         await notify_roles(
                             cid,

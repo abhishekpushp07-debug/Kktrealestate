@@ -516,10 +516,11 @@ async def recompute_all() -> dict:
         await refresh_customer(c["id"])
         cu += 1
     await refresh_dashboards()
+    # monthly_buckets are a read model too: a flush lost before 3G (G-07) left them stale until this repair
+    from core import company_scope as cs
     from services import trends as _trends
 
-    # monthly_buckets are a read model too: a flush lost before 3G (G-07) left them stale until this repair
-    cos = set(await db.companies.distinct("id"))
+    cos = {c for c in await db.companies.distinct("id") if cs.mine(c)}  # MC2: only the context company's trends
     pids = set(await db.projects.distinct("id"))
     await _trends.on_dirty(pids, set(), cos)
     out = {"blocks": bl, "projects": pr, "customers": cu, "trend_scopes": len(cos) + len(pids)}
