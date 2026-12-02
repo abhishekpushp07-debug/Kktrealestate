@@ -135,3 +135,7 @@ new company. B3's q180 now checks each phone user against its own request's comp
 3. Tidy: purged TS9153 (301c4e48-7c19-4201-a1af-63a0b653e10e, 796 rows), TS1585 (2a488613-cf7f-4410-bab4-34dd23dcc6ec,
    100 rows), TS2211 (7e132729-f3d0-40ae-b636-796fe4e516fa, 95 rows) — archives in memory/qa/phaseMC2/purged/. Kept
    TS4821, TS5932 and the tester's current Owner fixture TS6370 (credentials in test_credentials.md).
+- Gates at 21eb367 vs phase-mc2-r1: harness 384 · 0 · 0 · 8 order-only (the secret-rule change alters no KKT answer);
+  FIN 396 · 0 · 0 · 34 order-only; CI clean; SERVED == FRESH; both suites (not required — run anyway since the
+  access resolver changed): standalone 386+426+286+436, replica 386+426+288+436 passed, only the historical F5;
+  Q-96 IDENTICAL both modes. MC2 tests now 26.
