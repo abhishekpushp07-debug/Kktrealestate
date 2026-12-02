@@ -277,8 +277,8 @@ def test_q180_company_scope(owner, fin2_role):
                              headers=owner).status_code == 404  # fmt: skip
     finally:
         DB.staff_requests.delete_one({"id": other["id"]})
-    cid = DB.companies.find_one({"company_code": CODE})["id"]
-    assert all(u["company_id"] == cid for u in DB.users.find({"login_kind": "phone"}))
+    for u in DB.users.find({"login_kind": "phone", "staff_request_id": {"$exists": True}}):  # MC2: many companies
+        assert u["company_id"] == DB.staff_requests.find_one({"id": u["staff_request_id"]})["company_id"]
 
 
 def test_history_rows_plain_with_person_and_no_pin(owner, fin2_role):

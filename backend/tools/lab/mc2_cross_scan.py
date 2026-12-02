@@ -20,9 +20,19 @@ from dotenv import load_dotenv  # noqa: E402
 
 load_dotenv(os.path.join(BACKEND, ".env"))
 UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
-SKIP = ("/api/admin/backup", "/api/admin/load-test", "/api/admin/reseed", "/api/admin/demo-refresh", "/api/load-test",
-        "/api/demo", "/api/ops/offsite", "/api/portal/", "/api/public/", "/api/signup",
-        "/api/auth/login-options")  # fmt: skip  (login-options: the public, pre-sign-in page of this deployment)
+SKIP = (
+    "/api/admin/backup",
+    "/api/admin/load-test",
+    "/api/admin/reseed",
+    "/api/admin/demo-refresh",
+    "/api/load-test",
+    "/api/demo",
+    "/api/ops/offsite",
+    "/api/portal/",
+    "/api/public/",
+    "/api/signup",
+    "/api/auth/login-options",
+)  # fmt: skip  (login-options: the public, pre-sign-in page of this deployment)
 TS = [  # the two preview tscheck companies (test sink emails; documented in memory/test_credentials.md)
     {"company_name": "tscheck Alpha Builders", "state": "Bihar", "full_name": "Alpha Owner", "phone": "9876501001",
      "email": "owner.alpha@kkt-test.invalid", "pin": "582913", "digits": "4821"},
@@ -52,16 +62,25 @@ def ensure_company(c, db, base):
         v = httpx.post(f"{base}/api/signup/verify", timeout=60,
                        json={"request_id": r.json()["request_id"], "code": sink_code(db, c["email"])})  # fmt: skip
         v.raise_for_status()
-    r = httpx.post(f"{base}/api/auth/staff/login", json={"code": code, "phone": c["phone"], "pin": c["pin"]}, timeout=30)
+    r = httpx.post(
+        f"{base}/api/auth/staff/login", json={"code": code, "phone": c["phone"], "pin": c["pin"]}, timeout=30
+    )
     r.raise_for_status()
     h = {"Authorization": f"Bearer {r.json()['access_token']}"}
     cid = db.companies.find_one({"company_code": code})["id"]
     tag = code[-4:]
     if not db.projects.find_one({"company_id": cid}):
-        httpx.post(f"{base}/api/projects", headers=h, timeout=30, json={"name": f"tscheck {tag} Project", "code": f"T{tag}"})
+        httpx.post(
+            f"{base}/api/projects", headers=h, timeout=30, json={"name": f"tscheck {tag} Project", "code": f"T{tag}"}
+        )
         httpx.post(f"{base}/api/customers", headers=h, timeout=30,
                    json={"full_name": f"tscheck {tag} Customer", "phone": f"98765{tag}9"[:10]})  # fmt: skip
-        httpx.post(f"{base}/api/leads", headers=h, timeout=30, json={"name": f"tscheck {tag} Lead", "phone": f"97765{tag}8"[:10]})
+        httpx.post(
+            f"{base}/api/leads",
+            headers=h,
+            timeout=30,
+            json={"name": f"tscheck {tag} Lead", "phone": f"97765{tag}8"[:10]},
+        )
     return {"label": code, "company_id": cid, "headers": h}
 
 

@@ -100,7 +100,11 @@ def _refuse_snapshot_mid_rebuild(src):
                 ("payment_plans", "name"),
             )
             # A4: the approved, idempotent tscheck-a4 fixture tower (tools/seed_a4.py) is not tester lineage
-            if (n := src[c].count_documents({"$and": [{f: ts}, {f: {"$ne": FIXTURE[c]}}, own]} if c in FIXTURE else {f: ts, **own}))
+            if (
+                n := src[c].count_documents(
+                    {"$and": [{f: ts}, {f: {"$ne": FIXTURE[c]}}, own]} if c in FIXTURE else {f: ts, **own}
+                )
+            )
         }
         if left:
             raise RuntimeError(

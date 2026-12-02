@@ -66,7 +66,9 @@ def _create(**kw):
     f = _form(**kw)
     r = requests.post(f"{API}/signup/start", json=f, headers=_ip())
     assert r.status_code == 200, r.text
-    v = requests.post(f"{API}/signup/verify", json={"request_id": r.json()["request_id"], "code": _sink_code(f["email"])})
+    v = requests.post(
+        f"{API}/signup/verify", json={"request_id": r.json()["request_id"], "code": _sink_code(f["email"])}
+    )
     assert v.status_code == 200, v.text
     return f, v.json()
 
@@ -213,7 +215,10 @@ def test_owner_reset_by_email_single_use_and_same_answer():
     assert requests.get(f"{API}/auth/me", headers=_h(out["access_token"])).status_code == 401  # sessions ended
     again = requests.post(f"{API}/signup/owner-reset/confirm", json={"token": tok, "pin": new, "pin_confirm": new})
     assert again.status_code == 410
-    assert requests.post(f"{API}/auth/staff/login", json={"code": code, "phone": f["phone"], "pin": new}).status_code == 200
+    assert (
+        requests.post(f"{API}/auth/staff/login", json={"code": code, "phone": f["phone"], "pin": new}).status_code
+        == 200
+    )
     assert DB.audit_logs.find_one({"company_id": _cid(code), "action": "staff.pin_reset_email"})
 
 
@@ -246,8 +251,21 @@ def test_platform_console_owner_only_suspend_reactivate_reset_pin():
 def test_console_never_returns_business_data():
     """Q-201: the console's answers carry company-level facts only."""
     po = _owner_h()
-    body = requests.get(f"{API}/platform/companies", headers=po).text + requests.get(f"{API}/platform/log", headers=po).text
-    for k in ('"customer', '"booking', '"receipt', '"amount', '"pan"', '"aadhaar', '"storage_key', '"pin_hash', "@kkt.in"):
+    body = (
+        requests.get(f"{API}/platform/companies", headers=po).text
+        + requests.get(f"{API}/platform/log", headers=po).text
+    )
+    for k in (
+        '"customer',
+        '"booking',
+        '"receipt',
+        '"amount',
+        '"pan"',
+        '"aadhaar',
+        '"storage_key',
+        '"pin_hash',
+        "@kkt.in",
+    ):
         assert k not in body.lower(), k
     b = DB.bookings.find_one({}, {"booking_number": 1})
     assert not b or b["booking_number"] not in body
@@ -300,7 +318,11 @@ def test_sign_in_history_is_per_company():
     kkt = requests.get(f"{API}/audit-logs/login-events", headers=adm, params={"page_size": 200}).text
     assert uid not in kkt
     own = requests.get(f"{API}/audit-logs/login-events", headers=_h(out["access_token"])).json()["items"]
-    assert own and {r["user_id"] for r in own} <= {uid, None} and all(r["company_id"] == _cid(out["company_code"]) for r in own)
+    assert (
+        own
+        and {r["user_id"] for r in own} <= {uid, None}
+        and all(r["company_id"] == _cid(out["company_code"]) for r in own)
+    )
 
 
 def test_b3_inside_a_new_company():

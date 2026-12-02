@@ -579,8 +579,8 @@ async def lifespan(app: FastAPI):
     _spawn(_ch.loop())  # MC1: per-collection observe / enforce switch + observation log
     _spawn(__import__("services.company_stamp", fromlist=["x"]).after_boot(STARTUP))  # MC1b: once, in the background
     _spawn(__import__("services.company_stamp", fromlist=["x"]).sweep_loop())  # MC1d: runtime safety sweep
-    _spawn(__import__("services.backup_py", fromlist=["x"]).reap_on_boot())
-    _spawn(__import__("services.company_signup", fromlist=["x"]).ensure_indexes())  # MC2  # B4-r1: a dead run never blocks backups
+    _spawn(__import__("services.backup_py", fromlist=["x"]).reap_on_boot())  # B4-r1: a dead run never blocks backups
+    _spawn(__import__("services.company_signup", fromlist=["x"]).ensure_indexes())  # MC2: TTLs + login-history stamp
     _spawn(
         _ch.without_company(  # REQ-998: every scheduled business job sets its own company
             "scheduler",

@@ -70,7 +70,9 @@ async def stamp_login_history() -> None:
         for c in await db.companies.find({"created_via": "signup"}, {"_id": 0, "id": 1}).to_list(None):
             ids = [u["id"] for u in await db.users.find({"company_id": c["id"]}, {"_id": 0, "id": 1}).to_list(None)]
             for coll in ("login_events", "login_events_archive"):
-                await db[coll].update_many({"user_id": {"$in": ids}, "company_id": None}, {"$set": {"company_id": c["id"]}})
+                await db[coll].update_many(
+                    {"user_id": {"$in": ids}, "company_id": None}, {"$set": {"company_id": c["id"]}}
+                )
 
 
 async def send_email(to: str, subject: str, html: str, kind: str) -> str:
