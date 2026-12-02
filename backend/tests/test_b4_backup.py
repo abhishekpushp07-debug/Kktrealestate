@@ -309,3 +309,55 @@ def test_q187_lab_store_writes_only_preview_folder_of_the_preview_project(monkey
     monkeypatch.setenv("SUPABASE_PREVIEW_PROJECT_REF", "live1")  # keys of another (production) project: refused
     with pytest.raises(PermissionError):
         st._write_ok("preview/_backups/d/drill-x/part-0001.part")
+
+
+def test_b4r1_running_row_whose_holder_is_gone_is_failed_at_once(base_url, admin_headers):
+    """B4-r1: a "running" backup row whose process is gone (no heartbeat for a lease; a pre-heartbeat row older than
+    15 min) is marked failed at once on Back up now instead of blocking for 3 h; a live one (fresh heartbeat, or a
+    pre-heartbeat row of 5 min) still blocks."""
+
+    def ago(s):
+        return (datetime.now(UTC) - timedelta(seconds=s)).isoformat()
+
+    for _ in range(240):  # another test's backup may be running on a parallel worker
+        if not DB.backup_runs.find_one({"state": "running", "id": {"$not": {"$regex": "^b4r1-"}}}):
+            break
+        time.sleep(0.5)
+    base = {"state": "running", "verified": False, "pruned": False, "why": "supabase-now"}
+    dead = [{**base, "id": "b4r1-dead", "at": ago(600), "holder": "gone-host:1", "beat_at": ago(120)},
+            {**base, "id": "b4r1-legacy", "at": ago(20 * 60)}]  # fmt: skip
+    live = {**base, "id": "b4r1-live", "at": ago(30), "holder": "other-host:7", "beat_at": ago(5)}
+    try:
+        DB.backup_runs.insert_many([dict(d) for d in dead] + [dict(live)])
+        DB.locks.delete_many({"name": "backup:now"})
+        DB.locks.insert_one({"name": "backup:now", "owner": "gone-host:1", "at": ago(600)})
+        r = requests.post(f"{base_url}/api/admin/backup/supabase-now", headers=admin_headers)
+        assert r.status_code == 409  # the live one still blocks …
+        rows = {d["id"]: d for d in DB.backup_runs.find({"id": {"$regex": "^b4r1-"}}, {"_id": 0})}
+        assert rows["b4r1-dead"]["state"] == "failed" and "no heartbeat" in rows["b4r1-dead"]["reason"]
+        assert rows["b4r1-legacy"]["state"] == "failed" and rows["b4r1-live"]["state"] == "running"
+        DB.backup_runs.update_one({"id": "b4r1-live"}, {"$set": {"beat_at": ago(90)}})  # … until its process is gone
+        r = requests.post(f"{base_url}/api/admin/backup/supabase-now", headers=admin_headers)
+        assert r.status_code == 202, r.text
+        rid = r.json()["id"]
+        assert DB.backup_runs.find_one({"id": "b4r1-live"})["state"] == "failed"
+        for _ in range(240):
+            s = requests.get(f"{base_url}/api/admin/backup/now/{rid}", headers=admin_headers).json()
+            if s["state"] != "running":
+                break
+            time.sleep(0.5)
+        assert s["verified"] is True, s
+        row = DB.backup_runs.find_one({"id": rid})
+        assert row["holder"] and row["beat_at"] and not DB.locks.find_one({"name": "backup:now"})
+    finally:
+        DB.backup_runs.delete_many({"id": {"$regex": "^b4r1-"}})
+
+
+def test_b4r1_legacy_row_of_five_minutes_still_blocks():
+    from services import backup_py
+
+    now = datetime.now(UTC)
+    row = {"id": "x", "at": (now - timedelta(minutes=5)).isoformat()}
+    assert backup_py._gone(row, now) is None
+    assert backup_py._gone({**row, "at": (now - timedelta(minutes=16)).isoformat()}, now)
+    assert backup_py._gone({"id": "y", "holder": backup_py.ME, "beat_at": now.isoformat()}, now)  # not in this process

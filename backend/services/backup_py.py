@@ -26,6 +26,7 @@ import storage
 import supa
 from db import db
 from services import backup_offsite
+from services.leader import ME
 
 log = logging.getLogger("kkt.backup")
 EXCLUDE = {"refresh_tokens", "idempotency_keys", "backups", "backup_files.files", "backup_files.chunks", "login_events"}
@@ -33,6 +34,7 @@ KEEP_DAYS = 30
 RETRIES, RETRY_S = 3, 15 * 60
 IST = timezone(timedelta(hours=5, minutes=30))
 RUNNING: dict = {}  # run id → asyncio task (manual "Download backup now")
+ACTIVE: set = set()  # B4-r1: every run this process is executing right now (nightly, manual, Back up now)
 
 
 def _sha_file(path: str) -> str:
@@ -139,10 +141,12 @@ async def run(why: str, by: dict | None = None, rid: str | None = None) -> dict:
     date = now.astimezone(IST).strftime("%Y-%m-%d")
     env = supa.env_name() or "unknown"
     doc = {"id": rid, "at": now.isoformat(), "date": date, "env": env, "why": why, "by": (by or {}).get("email")}
-    doc |= {"state": "running", "verified": False, "pruned": False}
+    doc |= {"state": "running", "verified": False, "pruned": False, "holder": ME, "beat_at": now.isoformat()}
     await db.backup_runs.update_one({"id": rid}, {"$set": doc}, upsert=True)
     job = await job_runs.start("BACKUP_PY", {"why": why})
     d, reason = None, None
+    beat = asyncio.create_task(_beat(rid))
+    ACTIVE.add(rid)
     try:
         tick = progress_for(rid)
         d = await asyncio.to_thread(backup_offsite.child, "dump", rid)  # B4 Q-185: same bytes, own process
@@ -172,6 +176,8 @@ async def run(why: str, by: dict | None = None, rid: str | None = None) -> dict:
         reason = f"{type(e).__name__}: {str(e)[:200]}"
         log.exception("backup failed")
     finally:
+        beat.cancel()
+        ACTIVE.discard(rid)
         if d:
             os.unlink(d["path"])
     doc |= {"state": "done" if reason is None else "failed", "verified": reason is None, "reason": reason}
@@ -259,36 +265,115 @@ async def prune(now: datetime | None = None) -> int:
 
 
 async def start_manual(user: dict) -> str:
+    await reap_stale()
     rid = uuid.uuid4().hex[:12]
     await db.backup_runs.insert_one(
-        {"id": rid, "state": "running", "verified": False, "pruned": False, "why": "manual"}
+        {
+            "id": rid,
+            "state": "running",
+            "verified": False,
+            "pruned": False,
+            "why": "manual",
+            "at": _now_iso(),
+            "holder": ME,
+            "beat_at": _now_iso(),
+        }  # fmt: skip
     )
     RUNNING[rid] = asyncio.create_task(run("manual", user, rid))
     RUNNING[rid].add_done_callback(lambda _t: RUNNING.pop(rid, None))
     return rid
 
 
-BUSY_H = 3  # a "running" row older than this is a dead process, not a running backup
+BEAT_S = 15  # B4-r1: a running backup's process stamps beat_at this often
+LEASE_S = 60  # no beat for this long = the process that ran it is gone
+LEGACY_S = 15 * 60  # a running row from before B4-r1 (no heartbeat): a backup takes ~1 min, never 15
+
+
+async def _beat(rid: str) -> None:
+    while True:
+        await asyncio.sleep(BEAT_S)
+        try:
+            await db.backup_runs.update_one({"id": rid, "state": "running"}, {"$set": {"beat_at": _now_iso()}})
+        except Exception:  # noqa: BLE001 — the next beat tries again
+            log.warning("backup heartbeat failed", exc_info=True)
+
+
+def _now_iso() -> str:
+    return datetime.now(UTC).isoformat()
+
+
+def _gone(r: dict, now: datetime) -> str | None:
+    """Why a "running" row is no longer running (its lease holder is gone), or None while it is alive."""
+    if r.get("holder") == ME:  # (other workers of this server have their own pid — only the heartbeat tells)
+        return None if r["id"] in ACTIVE or r["id"] in RUNNING else "it stopped on this server"
+    if r.get("beat_at"):
+        if r["beat_at"] < (now - timedelta(seconds=LEASE_S)).isoformat():
+            return f"the server running it stopped (no heartbeat since {r['beat_at'][:19]} UTC)"
+        return None
+    if (r.get("at") or "") < (now - timedelta(seconds=LEGACY_S)).isoformat():
+        return f"the server running it stopped (started {str(r.get('at'))[:19]} UTC, no heartbeat)"
+    return None
+
+
+async def reap_stale() -> list[str]:
+    """B4-r1 (on boot and on Back up now): a running row whose lease holder is gone is marked failed at once instead
+    of blocking every backup for hours; a backup:now lock left by it is released."""
+    now = datetime.now(UTC)
+    reaped = []
+    async for r in db.backup_runs.find({"state": "running"}, {"_id": 0, "id": 1, "holder": 1, "beat_at": 1, "at": 1}):
+        why = _gone(r, now)
+        if not why:
+            continue
+        upd = {"state": "failed", "verified": False, "reason": f"Stopped: {why}", "finished_at": now.isoformat(),
+               "progress": {"stage": "Failed", "pct": 100}}  # fmt: skip
+        if (await db.backup_runs.update_one({"id": r["id"], "state": "running"}, {"$set": upd})).modified_count:
+            reaped.append(r["id"])
+            st = (await db.settings.find_one({"key": "backup_status"}, {"_id": 0, "value": 1})) or {}
+            if (st.get("value") or {}).get("id") == r["id"]:
+                doc = await db.backup_runs.find_one({"id": r["id"]}, {"_id": 0})
+                await db.settings.update_one({"key": "backup_status"}, {"$set": {"value": public(doc)}})
+    alive = await db.backup_runs.count_documents({"state": "running"})
+    if not alive:  # nothing runs: a backup:now lock older than a lease is left over
+        cut = (now - timedelta(seconds=LEASE_S)).isoformat()
+        await db.locks.delete_one({"name": "backup:now", "at": {"$lt": cut}})
+    if reaped:
+        log.warning("backup: %d stale running row(s) marked failed: %s", len(reaped), reaped)
+    return reaped
+
+
+async def reap_on_boot() -> None:
+    """Now, and once more when a run that was beating as this server stopped has missed a full lease."""
+    await reap_stale()
+    await asyncio.sleep(LEASE_S + 5)
+    await reap_stale()
 
 
 async def start_supabase_now(user: dict) -> str:
     """B4 REQ-981/982: single-flight across processes — one lock row while it runs, and no other backup running."""
     from core.errors import ApiError
 
+    await reap_stale()
     now = datetime.now(UTC)
-    since = (now - timedelta(hours=BUSY_H)).isoformat()
-    lock = {"name": "backup:now", "owner": os.environ.get("HOSTNAME") or "?", "at": now.isoformat()}
+    lock = {"name": "backup:now", "owner": ME, "at": now.isoformat()}
     try:
         await db.locks.insert_one(dict(lock))
     except DuplicateKeyError:
-        if not await db.locks.find_one_and_replace({"name": "backup:now", "at": {"$lt": since}}, lock):
-            raise ApiError(409, "A backup is already running", "BACKUP_RUNNING") from None
-    if await db.backup_runs.find_one({"state": "running", "at": {"$gt": since}}, {"_id": 1}):
-        await db.locks.delete_one({"name": "backup:now"})
+        raise ApiError(409, "A backup is already running", "BACKUP_RUNNING") from None
+    if await db.backup_runs.find_one({"state": "running"}, {"_id": 1}):
+        await db.locks.delete_one({"name": "backup:now", "owner": ME, "at": lock["at"]})
         raise ApiError(409, "A backup is already running", "BACKUP_RUNNING")
     rid = uuid.uuid4().hex[:12]
     await db.backup_runs.insert_one(
-        {"id": rid, "state": "running", "verified": False, "pruned": False, "why": "supabase-now", "at": lock["at"]}
+        {
+            "id": rid,
+            "state": "running",
+            "verified": False,
+            "pruned": False,
+            "why": "supabase-now",
+            "at": lock["at"],
+            "holder": ME,
+            "beat_at": lock["at"],
+        }  # fmt: skip
     )
 
     async def go():
