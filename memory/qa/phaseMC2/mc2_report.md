@@ -139,3 +139,8 @@ new company. B3's q180 now checks each phone user against its own request's comp
   FIN 396 · 0 · 0 · 34 order-only; CI clean; SERVED == FRESH; both suites (not required — run anyway since the
   access resolver changed): standalone 386+426+286+436, replica 386+426+288+436 passed, only the historical F5;
   Q-96 IDENTICAL both modes. MC2 tests now 24 (19 functions, fault test ×6; the r2 note said 26 — miscounted).
+
+## MC2-r3 (tag phase-mc2-r3)
+"Company created" row: Owner added. The company name is the row's record label (before = {name}), changes are
+Company code · State · Owner — all three in the list and the detail (test). New rows only.
+Gates vs phase-mc2-r2: harness 384 · 0 · 0 · 8 order-only; FIN 396 · 0 · 0 · 201 order-only; MC2 tests 24 pass.

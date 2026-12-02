@@ -11,3 +11,5 @@ Plan: mc2a platform-only controls → mc2b create-company flow (+ email code, si
 - Fixtures A4/A5/A6 had vanished from preview (someone purged tscheck*); re-seeded via tools/seed_a4/5/6.py.
 - After gates: rerun tools/lab/mc2_cross_scan.py (Q-197) → fill RESULT_Q197 / RESULT_SUITES / GATE_HEAD in memory/qa/phaseMC2/mc2_report.md; tag phase-mc2; report to root.
 - Harness 384·0·0·8 order-only; FIN 396·0·0·172 order-only (first gate run at 31e6ded; rerun now).
+- [MC2-r3] Owner in Company created row (before={name} → name is record label; changes code/state/owner). Gates harness/FIN vs phase-mc2-r2 in /root/kkt_qa_archive/phase-mc2-r3 (golden 0 diffs). Tag phase-mc2-r3 after FIN.
+- [MC3] tools/lab/mc3_seed.py done; preview A=TS7101 (owner 9876571001 PIN 582913; staff 97101000{01,02,03} PIN 605918 Sales/Accounts/Q01 Site desk), B=TS7202 (owner 9876572002; staff 97202000{01..03}). Next: tools/isolation_proof.py + tests/test_isolation_proof.py wrapper + wire into release gate; then Release-5 gate.
