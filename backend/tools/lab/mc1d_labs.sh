@@ -10,4 +10,5 @@ done
 drain; timeout 1800 python tools/lab/mc1d_identity.py --src kkt_mc1d_r4src --dst kkt_mc1d_r4 --out $O/identity_r4.json > $O/identity_r4.log 2>&1
 drain; timeout 2400 python tools/lab/mc1d_identity.py --src /root/kkt_db_backups/kkt_volume.archive.gz:kkt_volume --dst kkt_mc1d_vol --out $O/identity_vol.json > $O/identity_vol.log 2>&1
 drain; timeout 2400 python tools/lab/mc1_isolation_smoke.py --src kkt_mc1d_r4src --out $O/isolation.json > $O/isolation.log 2>&1
+drain; timeout 1200 python tools/lab/mc1d_sweep_lab.py --src kkt_mc1d_r4src --out $O/sweep_lab.json > $O/sweep_lab.log 2>&1
 echo MC1D LABS DONE >> $O/labs.done
