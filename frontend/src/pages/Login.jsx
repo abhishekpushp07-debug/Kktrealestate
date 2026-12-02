@@ -10,6 +10,7 @@ import { Field } from "@/components/v2";
 import { Button } from "@/components/ui/button";
 import { StaffSignIn } from "@/components/staff/StaffSignIn";
 import { RequestAccess } from "@/components/staff/RequestAccess";
+import { OwnerResetRequest } from "@/components/staff/OwnerResetRequest";
 
 const TAB_KEY = "kkt.login.tab";
 const TABS = [
@@ -95,10 +96,19 @@ export default function Login() {
   const [error, setError] = useState("");
   const [tab, setTabState] = useState(() => localStorage.getItem(TAB_KEY) || "email");
   const [asking, setAsking] = useState(false);
+  const [ownerReset, setOwnerReset] = useState(false);
+  const [signupOn, setSignupOn] = useState(false);
+  useEffect(() => {
+    api
+      .get("/signup/meta")
+      .then((r) => setSignupOn(Boolean(r.data?.enabled)))
+      .catch(() => setSignupOn(false));
+  }, []);
   const setTab = (t) => {
     localStorage.setItem(TAB_KEY, t);
     setTabState(t);
     setAsking(false);
+    setOwnerReset(false);
     setError("");
   };
   const done = (d) => {
@@ -259,8 +269,16 @@ export default function Login() {
           {staff &&
             (asking ? (
               <RequestAccess onBack={() => setAsking(false)} />
+            ) : ownerReset ? (
+              <OwnerResetRequest onBack={() => setOwnerReset(false)} />
             ) : (
-              <StaffSignIn onDone={done} onMfa={setMfa} onRequest={() => setAsking(true)} />
+              <StaffSignIn
+                onDone={done}
+                onMfa={setMfa}
+                onRequest={() => setAsking(true)}
+                onOwnerReset={() => setOwnerReset(true)}
+                signupOn={signupOn}
+              />
             ))}
           <ThemeSwitch className="mt-5" />
           {demoAllowed && !mfa && !staff && (

@@ -182,7 +182,7 @@ async def create_company(req: dict, ip: str) -> dict:
     try:
         _fault("company")
         company = {**base_doc(None, cid), "id": cid, "company_id": cid, "name": req["company_name"],
-                   "brand": req["company_name"], "short_code": req["code"][:2], "company_code": req["code"],
+                   "brand": req["company_name"], "short_code": req["code"], "company_code": req["code"],
                    "legal_name": None, "address": {"state": req["state"]}, "state": req["state"], "gstin": None,
                    "pan": None, "logo_url": None, "financial_year_start_month": 4, "receipt_prefix": req["code"][:2],
                    "status": "Active", "owner_user_id": uid, "portal_enabled": False, "public_site_enabled": False,
@@ -215,11 +215,10 @@ async def create_company(req: dict, ip: str) -> dict:
                      "is_company_owner": True, "is_demo": False}  # fmt: skip
             await db.users.insert_one(owner)
             done.append("users")
-            _fault("audit")
+            _fault("final")
+            _fault("audit")  # history rows are append-only: the audit row is the last write (the commit point)
             await write_audit(None, "company.create", "company", cid, company_id=cid, ip=ip,
                               after={"name": req["company_name"], "code": req["code"], "via": "signup"})  # fmt: skip
-            done.append("audit_logs")
-            _fault("final")
         await platform_log("company.create", cid, None, {"code": req["code"], "name": req["company_name"]})
         owner.pop("_id", None)
         return owner

@@ -186,8 +186,19 @@ export function AuthProvider({ children }) {
     [user],
   );
   const actions = useMemo(
-    () => ({ login, loginPin, firstPin, loginMfa, logout, setCompany, refreshMe, can, canAny }),
-    [login, loginPin, firstPin, loginMfa, logout, refreshMe, can, canAny],
+    () => ({
+      login,
+      loginPin,
+      firstPin,
+      loginMfa,
+      logout,
+      setCompany,
+      refreshMe,
+      can,
+      canAny,
+      signIn,
+    }),
+    [login, loginPin, firstPin, loginMfa, logout, refreshMe, can, canAny, signIn],
   );
   const value = useMemo(
     () => ({ user, company, surfaces, loading, ...actions }),

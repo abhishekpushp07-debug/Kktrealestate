@@ -461,6 +461,15 @@ export default function Settings() {
       <DocumentationPanel />
       <IntegrityPanel />
       {user?.platform_company && <SystemHealthCard />}
+      {user?.platform_owner && (
+        <Link
+          to="/platform"
+          className="card block p-5 font-semibold text-ink-950 hover:bg-warm-100"
+          data-testid="settings-platform-console-link"
+        >
+          Platform console — every company on BillPe
+        </Link>
+      )}
       <PropagationHealthCard />
       {user?.is_super_admin && <CompanyCodeCard />}
       <form onSubmit={save} className="grid gap-5 lg:grid-cols-2">

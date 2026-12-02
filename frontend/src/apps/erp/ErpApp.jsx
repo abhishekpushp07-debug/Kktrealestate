@@ -64,6 +64,9 @@ const BookingDetail = lazyRetry(() => import("@/pages/BookingDetail"));
 const Payments = lazyRetry(() => import("@/pages/v2/Payments"));
 const Roznamcha = lazyRetry(() => import("@/pages/Roznamcha"));
 const ServiceRequests = lazyRetry(() => import("@/pages/ServiceRequests"));
+const Signup = lazyRetry(() => import("@/pages/Signup"));
+const OwnerReset = lazyRetry(() => import("@/pages/OwnerReset"));
+const Platform = lazyRetry(() => import("@/pages/Platform"));
 
 function Protected() {
   const { user, loading } = useAuth();
@@ -181,8 +184,27 @@ export default function ErpApp() {
             </PublicOnly>
           }
         />
+        <Route
+          path="/signup"
+          element={
+            <PublicOnly>
+              <Suspense fallback={null}>
+                <Signup />
+              </Suspense>
+            </PublicOnly>
+          }
+        />
+        <Route
+          path="/owner-reset"
+          element={
+            <Suspense fallback={null}>
+              <OwnerReset />
+            </Suspense>
+          }
+        />
         <Route element={<Protected />}>
           <Route path="/" element={<Landing />} />
+          <Route path="/platform" element={<Platform />} />
           <Route path="/master" element={<Navigate to="/masters" replace />} />
           <Route path="/master/:kind" element={<MasterKindRedirect />} />
           <Route path="/projects/new" element={<Navigate to="/projects?new=1" replace />} />

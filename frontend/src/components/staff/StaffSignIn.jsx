@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { errMsg } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
@@ -8,7 +9,7 @@ const CTA = "e-cta !h-[54px] !min-h-[48px] w-full !rounded-[14px] !text-white te
 const BLUE = { background: "linear-gradient(180deg,#3f78f0,#2a5bd6)" };
 const LAST_CODE = "kkt.staff.code";
 
-export function StaffSignIn({ onDone, onMfa, onRequest }) {
+export function StaffSignIn({ onDone, onMfa, onRequest, onOwnerReset, signupOn }) {
   const { loginPin, firstPin } = useAuth();
   const [f, setF] = useState({ code: localStorage.getItem(LAST_CODE) || "", phone: "", pin: "" });
   const [temp, setTemp] = useState(null);
@@ -87,6 +88,25 @@ export function StaffSignIn({ onDone, onMfa, onRequest }) {
           data-testid="staff-request-access-link"
         >
           New staff? Request access
+        </button>
+      )}
+      {!temp && signupOn && (
+        <Link
+          to="/signup"
+          className="ml-4 inline-flex min-h-[44px] items-center text-sm font-semibold text-azure hover:underline"
+          data-testid="staff-create-company-link"
+        >
+          Create a new company
+        </Link>
+      )}
+      {!temp && (
+        <button
+          type="button"
+          onClick={onOwnerReset}
+          className="block min-h-[44px] text-sm text-txt-secondary hover:underline"
+          data-testid="staff-owner-reset-link"
+        >
+          Owner? Reset your PIN by email
         </button>
       )}
     </form>
