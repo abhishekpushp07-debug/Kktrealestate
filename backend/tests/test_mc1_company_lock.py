@@ -209,3 +209,43 @@ def test_mc1d_auto_enforce_rollback_and_pinned_observe(scratch, monkeypatch):
     assert on == ["bookings"] and locked == 1  # leads still has a company-less row: it stays in observe
     assert rolled == 2 and again == [] and modes.get("bookings") is None  # pinned observe holds
     assert before == after  # the switch changes no data
+
+
+def test_rows_an_older_build_wrote_after_the_run_are_caught(scratch, monkeypatch):
+    """MC1d: an older build (e.g. Release 4 republished before MC1 shipped) served the database after the run and wrote
+    company-less rows: on the next run those collections go back to observe at once, the step stamps them (backup
+    first), audit rows since the cutover too — pre-cutover audit rows stay as they are — and the lock comes back."""
+    from services import company_home, company_stamp
+
+    monkeypatch.setattr(company_stamp, "SETTLE_S", 0)
+    backups = []
+
+    async def ok_backup():
+        backups.append(1)
+        return {"verified": True, "kind": "test"}
+
+    async def go():
+        raw, db = handles()
+        for m in (company_home, company_stamp):
+            monkeypatch.setattr(m, "db", db)
+        monkeypatch.setattr(company_stamp, "_db_raw", raw)
+        await raw.companies.insert_one({"id": A, "created_at": "2020"})
+        await raw.ledger_entries.insert_many([{"id": f"e{i}", "amount_paise": 100} for i in range(3)])
+        await raw.audit_logs.insert_one({"id": "old", "created_at": "2000-01-01"})
+        cs.HOME["id"] = None
+        await company_stamp.run(backup=ok_backup)
+        locked = cs.MODES.get("ledger_entries")
+        cut = (await raw.platform_settings.find_one({"key": "mc1_stamping"}))["cutover"]
+        await raw.ledger_entries.insert_many([{"id": f"r4-{i}", "amount_paise": 50} for i in range(4)])  # old build
+        await raw.audit_logs.insert_one({"id": "r4", "created_at": "2999-01-01"})
+        found = await company_stamp.gaps()
+        again = await company_stamp.run(backup=ok_backup)
+        rows = {d["id"]: d.get("company_id") async for d in raw.audit_logs.find({})}
+        left = await raw.ledger_entries.count_documents({"company_id": None})
+        return locked, cut, found, again, rows, left, dict(cs.MODES)
+
+    locked, cut, found, again, rows, left, modes = run(go())
+    assert locked == "enforce" and found == {"ledger_entries": 4, "audit_logs": 1}
+    assert again["state"] == "done" and again["gaps_found"] == found and len(backups) == 2
+    assert left == 0 and rows == {"old": None, "r4": A}  # the pre-cutover row is not rewritten
+    assert modes.get("ledger_entries") == "enforce" and modes.get("audit_logs") == "enforce"

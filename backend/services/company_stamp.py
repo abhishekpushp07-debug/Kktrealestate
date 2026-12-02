@@ -64,13 +64,38 @@ async def stamp_one(coll: str, home: str, batch: int = 1000, pause: float = 0.02
             "money_identical": money_ok, "verified": ok, "took_s": round(time.perf_counter() - t0, 2)}  # fmt: skip
 
 
-async def verify_audit(coll: str, cutover: str) -> dict:
-    """Audit rows: every row since the cutover carries the company; older company-less rows are counted, not changed."""
+async def verify_audit(coll: str, cutover: str, home: str | None = None) -> dict:
+    """Audit rows: every row since the cutover carries the company — one an older build wrote company-less after the
+    cutover (a release published before MC1 shipped) is stamped like any row; older company-less rows are counted,
+    not changed (read as the home company)."""
     c = _db_raw[coll]
-    after = await c.count_documents({"company_id": None, "created_at": {"$gte": cutover}})
+    q = {"company_id": None, "created_at": {"$gte": cutover}}
+    stamped = (await c.update_many(q, {"$set": {"company_id": home}})).modified_count if home else 0
+    after = await c.count_documents(q)
     pre = await c.count_documents({"company_id": None, "created_at": {"$lt": cutover}})
     return {"collection": coll, "missing_after": after, "pre_cutover_company_less": pre, "verified": after == 0,
-            "stamped": 0, "money_identical": True}  # fmt: skip
+            "stamped": stamped, "money_identical": True}  # fmt: skip
+
+
+async def gaps() -> dict:
+    """MC1d: company-less rows written after the run — an older build served this database in between (e.g. a
+    release published before MC1 shipped). collection → rows; the step then runs again (backup first)."""
+    with cs.platform("MC1b company stamping"):
+        existing = set(await _db_raw.list_collection_names())
+        out = {}
+        for coll in sorted(set(stamped_collections(existing)) | (cs.AUDIT & existing)):
+            n = await company_home.missing_now(coll)
+            if n > 0:
+                out[coll] = n
+    return out
+
+
+async def _reopen(found: dict) -> None:
+    """A collection with rows the lock would hide goes back to observe until the step has stamped them."""
+    for coll in found:
+        if cs.MODES.get(coll) == "enforce":
+            await company_home.set_mode(coll, "observe", "auto")
+    log.warning("MC1 stamping: company-less rows since the last run %s — stamping again", found)
 
 
 async def _record(res: dict) -> None:
@@ -117,9 +142,12 @@ async def run(backup=None, batch: int = 1000, pause: float = 0.02, fail: set[str
         if not home:
             return {"state": "no company"}
         wm = ((await db.platform_settings.find_one({"key": "mc1_stamp"}, {"_id": 0, "value": 1})) or {}).get("value")
-        if wm and wm.get("state") == "done" and wm.get("version") == VERSION and not fail:
+        found = await gaps() if wm and wm.get("state") == "done" else {}
+        if wm and wm.get("state") == "done" and wm.get("version") == VERSION and not fail and not found:
             STATE.update(wm)
             return {**wm, "skipped": "watermark", "enforced_now": await company_home.auto_enforce()}
+        if found:
+            await _reopen(found)
         STATE.update(state="backup", started_at=datetime.now(UTC).isoformat())
         b = await (backup or (full_backup if backup_kind() == "full" else local_backup))()
         if not b.get("verified"):
@@ -154,7 +182,7 @@ async def run(backup=None, batch: int = 1000, pause: float = 0.02, fail: set[str
             await _record(res)
             results.append(res)
         for coll in sorted(cs.AUDIT & existing):
-            res = await verify_audit(coll, cutover)
+            res = await verify_audit(coll, cutover, home)
             if coll in (fail or ()):
                 res["verified"] = False
             await _record(res)
@@ -164,7 +192,7 @@ async def run(backup=None, batch: int = 1000, pause: float = 0.02, fail: set[str
         failed = [r["collection"] for r in results if not r["verified"]]
         out = {"state": "done" if not failed else "partial", "version": VERSION, "cutover": cutover, "backup": b,
                "at": datetime.now(UTC).isoformat(), "took_s": round(time.perf_counter() - t0, 2), "failed": failed,
-               "stamped": sum(r.get("stamped") or 0 for r in results),
+               "stamped": sum(r.get("stamped") or 0 for r in results), "gaps_found": found,
                "collections": len(results)}  # fmt: skip
         await db.platform_settings.update_one({"key": "mc1_stamp"}, {"$set": {"value": out}}, upsert=True)
         out["enforced_now"] = await company_home.auto_enforce()  # MC1d: verified collections lock
@@ -189,9 +217,12 @@ async def after_boot(startup: dict) -> None:
                 "value"
             )
         if wm and wm.get("state") == "done" and wm.get("version") == VERSION:
-            with cs.use_company(None, "job:mc1_stamp"):
-                await run()  # watermark: only the verified collections' lock step
-            return
+            found = await gaps()
+            if not found:
+                with cs.use_company(None, "job:mc1_stamp"):
+                    await run()  # watermark: only the verified collections' lock step
+                return
+            await _reopen(found)  # at once, on every process's boot: nothing stays hidden while the step re-runs
         try:
             leader, _ = await try_acquire("mc1_stamp")
         except Exception:  # noqa: BLE001
