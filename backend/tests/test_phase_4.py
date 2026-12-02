@@ -23,6 +23,12 @@ PUBLIC_PREFIXES = (
     "/api/auth/login",
     "/api/auth/staff/company",  # B3: public staff sign-up / sign-in (rate-limited)
     "/api/auth/staff/request",
+    "/api/signup/meta",  # MC2: public company sign-up (off unless COMPANY_SIGNUP_ENABLED) + Owner reset by email
+    "/api/signup/code",
+    "/api/signup/start",
+    "/api/signup/verify",
+    "/api/signup/owner-reset",
+    "/api/signup/owner-reset/confirm",
     "/api/auth/staff/login",
     "/api/auth/staff/first-pin",
     "/api/auth/refresh",

@@ -39,6 +39,10 @@ PLATFORM = {
     "host_proofs",
     "demo_marker",
     "platform_settings",
+    "platform_log",  # MC2: Platform console actions (company-level facts)
+    "signup_requests",  # MC2: pending sign-ups (10-min TTL) — no company exists yet
+    "owner_reset_tokens",  # MC2: single-use Owner reset links (15-min TTL)
+    "test_email_sink",  # MC2: @kkt-test.invalid mail (refused on production)
     "scope_modes",
 }
 OPS_C = {

@@ -49,6 +49,7 @@ export function CodeStep({ sent, onCreated, onRestart }) {
       ) : (
         <Button
           type="submit"
+          why={code.length !== 6 ? "Enter the 6-digit code" : undefined}
           disabled={busy || code.length !== 6}
           variant="primary"
           className="e-cta w-full !text-white"

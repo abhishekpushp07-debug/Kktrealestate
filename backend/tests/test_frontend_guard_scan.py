@@ -34,6 +34,7 @@ ROUTE_GUARDED = {
 }
 # Non-mutation ids that merely match the vocabulary (inputs, containers, dialogs opened by a guarded button, auth flows).
 EXCEPTIONS = {
+    "staff-create-company-link",  # MC2: public sign-in page link to /signup (shown only while sign-up is on)
     "ask-full-p5-cancel",  # closes the guarded Ask-for-full-P5 sheet
     "new-password-input",
     "add-floors-sheet",

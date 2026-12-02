@@ -178,16 +178,17 @@ def gaps(db) -> list[str]:
     records) is accepted; any other gap fails."""
     out = []
     series = {"payments": "receipt", "customers": "customer", "bookings": "booking", "demands": "demand"}
-    skips = [(s["number"], s.get("series", "receipt")) for s in db.number_skips.find({}, {"number": 1, "series": 1})]
+    skips = [(s["number"], s.get("series", "receipt"), s.get("company_id"))
+             for s in db.number_skips.find({}, {"number": 1, "series": 1, "company_id": 1})]  # fmt: skip
     for coll, field in GAP_SCOPES:
-        seqs: dict[tuple, list[int]] = {}
-        for d in list(db[coll].find({field: {"$type": "string"}}, {"_id": 0, field: 1})) + [
-            {field: n} for n, sr in skips if sr == series.get(coll)
+        seqs: dict[tuple, list[int]] = {}  # MC2: one sequence per company (each company numbers from 1)
+        for d in list(db[coll].find({field: {"$type": "string"}}, {"_id": 0, field: 1, "company_id": 1})) + [
+            {field: n, "company_id": c} for n, sr, c in skips if sr == series.get(coll)
         ]:
             m = re.match(r"^(.*?)(\d{4})\D(\d+)$", d[field])
             if m:
-                seqs.setdefault((m.group(1), m.group(2)), []).append(int(m.group(3)))
-        for (pre, fy), ns in seqs.items():
+                seqs.setdefault((d.get("company_id"), m.group(1), m.group(2)), []).append(int(m.group(3)))
+        for (_co, pre, fy), ns in seqs.items():
             ns.sort()
             missing = sorted(set(range(ns[0], ns[-1] + 1)) - set(ns))
             if missing:

@@ -18,6 +18,7 @@ ROUTERS = pathlib.Path(__file__).resolve().parents[1] / "routers"
 # Mutation routes that do not change a business record: sessions/tokens, exports/previews, searches, read-model refreshes, idempotent ops.
 EXEMPT_FILES = {
     "auth.py",
+    "signup.py",  # MC2: public sign-up — the created company's own history row is written by company_signup
     "public.py",
     "ops.py",
     "search.py",

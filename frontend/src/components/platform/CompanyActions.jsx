@@ -90,6 +90,7 @@ export function CompanyActions({ c, onChanged }) {
           <DialogFooter>
             {mode === "suspend" && (
               <Button
+                why={reason.trim().length < 3 ? "Write a reason first" : undefined}
                 disabled={busy || reason.trim().length < 3}
                 onClick={() => run("suspend", { reason })}
                 data-testid="platform-suspend-confirm"
