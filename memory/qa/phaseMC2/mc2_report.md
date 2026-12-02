@@ -96,3 +96,25 @@ new company. B3's q180 now checks each phone user against its own request's comp
 ## Not done / notes
 - No "Getting started" step tracking beyond close (card closes per user, by browser).
 - COMPANY_SIGNUP_ENABLED must be set to `on` for production only by an explicit decision.
+
+## MC2-r1 (tag phase-mc2-r1) — fixes from independent test iteration 67
+1. [high] New Owner landed on "Access restricted": `/api/signup/verify` built the session outside the new company's
+   context, so roles resolved empty. It now builds it inside that company → identical user payload to
+   `/auth/staff/login` (test compares role_name/role_names/permissions/is_super_admin/company_id). Browser check
+   through the real UI at 390 px: form → code → lands on /dashboard with the Getting started card (code TS6658;
+   that tscheck company was then removed with purge_company, archive kept).
+   Same class found while testing: `/auth/staff/first-pin` (temp PIN → new PIN) looked the user up outside the
+   token's company, so a new company's Owner/staff could never finish a temporary PIN (e.g. after the platform's
+   "Reset Owner PIN"). Now runs as the token's company, like the MFA step.
+2. [medium] History labels: "PIN reset by email", "PIN reset by BillPe platform", "Company created", "Company
+   suspended", "Company reactivated", "Preview test session started"; each row now has changes (before/after)
+   — e.g. Status Active → Suspended + Reason; created row shows name, company code, state, Owner (= the code claim).
+   Staff approvals inside a new company use B3's "Approved staff request". Test checks list labels + changes.
+3. [block] `tools/mint_test_session.py` (preview only): mints a ≤ 2 h browser session (kkt_rt + kkt_csrf) for a
+   named active account; refresh rotation keeps the cap (`refresh_tokens.cap_at`); refuses on production /
+   non-preview hosts (exit 2, nothing written; test on a production-like env); history row "Preview test session
+   started". The Platform Owner's password was not touched. How to inject: memory/test_credentials.md.
+- Shared auth touched (refresh-token cap, first-PIN) → full gates at 23fdef5 vs phase-mc2:
+  harness 384 · 0 · 0 · 8 order-only; FIN 396 · 0 · 0 · 209 order-only; CI clean; SERVED == FRESH; both suites
+  (standalone 386+426+286+433, replica 386+426+288+433 passed; only the historical F5); Q-96 IDENTICAL both modes.
+  test_mc2_company.py now 21 tests.

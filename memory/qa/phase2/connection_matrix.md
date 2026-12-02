@@ -1,6 +1,6 @@
 # Connection matrix (F-42, REQ-67…73)
 
-Generated 2026-12-02 18:13 UTC on the private test copy · 30 actions × 26 surfaces = 780 cells · **780 green, 0 red**
+Generated 2026-12-02 20:05 UTC on the private test copy · 30 actions × 26 surfaces = 780 cells · **780 green, 0 red**
 
 Direct reads checked immediately; read models / after-commit surfaces within 5 s. Unlisted metrics must be unchanged.
 
@@ -48,7 +48,7 @@ Informational ("any") metrics remaining: 17
 ## Cells (before → after)
 
 ### create booking
-- 🟢 **booking_page** — advance null → 0; agreement null → 420000000; bill null → 42210000; flat null → "2cc1d73a-101e-4f93-b874-4575ae7ee409"; outstanding null → 42210000; pending_cheques null → 0; plan null → "b00e6509-91aa-424f-b4f3-122560648d61"; received null → 0; status null → "Active"
+- 🟢 **booking_page** — advance null → 0; agreement null → 420000000; bill null → 42210000; flat null → "f8bddead-e8a3-4597-8e80-510c66becb75"; outstanding null → 42210000; pending_cheques null → 0; plan null → "b00e6509-91aa-424f-b4f3-122560648d61"; received null → 0; status null → "Active"
 - 🟢 **customer_360** — bill null → 42210000; bookings 0 → 1; received null → 0; status null → "Active"
 - 🟢 **ledger** — jama null → 0; rows null → 2; udhar null → 42210000
 - 🟢 **bills_raised** — count null → 1; raised null → 42000000
@@ -70,7 +70,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **pdfs** — last_demand_pdf null → "DM-2627-25714:200"; statement_pdf null → true; statement_rows null → 2
 - 🟢 **documents** — docs null → 2
 - 🟢 **journey** — entries null → 4; last null → "booking.create"; last_has_values null → true
-- 🟢 **notifications** — newest "2026-12-02T18:08:32.206181+00:00" → "2026-12-02T18:09:02.016218+00:00"; unread 88 → 94
+- 🟢 **notifications** — newest "2026-12-02T20:00:31.081323+00:00" → "2026-12-02T20:01:01.009528+00:00"; unread 88 → 95
 - 🟢 **customer_card** — advance null → 0; billed null → 42210000; due null → 42210000; received null → 0
 - 🟢 **booking_card** — advance null → 0; billed null → 42210000; due null → 42210000; received null → 0
 - 🟢 **project_card** — outstanding 13841766400 → 13883976400
@@ -98,7 +98,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **pdfs** — last_demand_pdf "DM-2627-25715:200" → "DM-2627-25716:200"; statement_rows 2 → 3
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — entries 6 → 8; last "booking.create" → "demand.create"
-- 🟢 **notifications** — newest "2026-12-02T18:09:04.010892+00:00" → "2026-12-02T18:09:10.287065+00:00"; unread 110 → 112
+- 🟢 **notifications** — newest "2026-12-02T20:01:03.216200+00:00" → "2026-12-02T20:01:09.841876+00:00"; unread 110 → 112
 - 🟢 **customer_card** — billed 42210000 → 44210000; due 42210000 → 44210000
 - 🟢 **booking_card** — billed 42210000 → 44210000; due 42210000 → 44210000
 - 🟢 **project_card** — outstanding 13926186400 → 13928186400
@@ -294,7 +294,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **pdfs** — statement_rows 2 → 3
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — entries 7 → 9; last "payment.post" → "payment.bounce"
-- 🟢 **notifications** — newest "2026-12-02T18:10:04.050112+00:00" → "2026-12-02T18:10:10.479133+00:00"; unread 191 → 193
+- 🟢 **notifications** — newest "2026-12-02T20:02:04.376684+00:00" → "2026-12-02T20:02:10.774848+00:00"; unread 191 → 193
 - 🟢 **customer_card** — billed 42210000 → 42260000; due 42210000 → 42260000
 - 🟢 **booking_card** — billed 42210000 → 42260000; due 42210000 → 42260000
 - 🟢 **project_card** — outstanding 14224406400 → 14224456400
@@ -322,7 +322,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **pdfs** — statement_rows 3 → 4
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — entries 7 → 8; last "payment.post" → "payment.reverse"
-- 🟢 **notifications** — newest "2026-12-02T18:10:12.913454+00:00" → "2026-12-02T18:10:19.299504+00:00"; unread 204 → 205
+- 🟢 **notifications** — newest "2026-12-02T20:02:13.233892+00:00" → "2026-12-02T20:02:19.599941+00:00"; unread 204 → 205
 - 🟢 **customer_card** — due 41960000 → 42210000; received 250000 → 0
 - 🟢 **booking_card** — due 41960000 → 42210000; received 250000 → 0
 - 🟢 **project_card** — collected 25185166600 → 25184916600; outstanding 14266416400 → 14266666400
@@ -350,7 +350,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **pdfs** — last_demand_pdf "DM-2627-25726:200" → "DM-2627-25737:200"; statement_rows 2 → 4
 - 🟢 **documents** — docs 4 → 5
 - 🟢 **journey** — entries 6 → 8; last "booking.create" → "demand.create"
-- 🟢 **notifications** — newest "2026-12-02T18:10:21.570023+00:00" → "2026-12-02T18:10:28.641595+00:00"; unread 216 → 232
+- 🟢 **notifications** — newest "2026-12-02T20:02:21.883794+00:00" → "2026-12-02T20:02:29.024870+00:00"; unread 216 → 232
 - 🟢 **customer_card** — billed 42210000 → 63315000; due 42210000 → 63315000
 - 🟢 **booking_card** — billed 42210000 → 63315000; due 42210000 → 63315000
 - 🟢 **project_card** — outstanding 14308876400 → 14541031400
@@ -406,7 +406,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **pdfs** — last_demand_pdf "DM-2627-25753:200" → null; statement_rows 5 → 6
 - 🟢 **documents** — docs 4 → 5
 - 🟢 **journey** — entries 8 → 10; last "payment.post" → "booking.cancel"
-- 🟢 **notifications** — newest "2026-12-02T18:10:42.698767+00:00" → "2026-12-02T18:10:49.183071+00:00"; unread 297 → 301
+- 🟢 **notifications** — newest "2026-12-02T20:02:42.296621+00:00" → "2026-12-02T20:02:48.889224+00:00"; unread 297 → 301
 - 🟢 **customer_card** — advance 0 → null; billed 63315000 → null; due 63065000 → null; received 250000 → null
 - 🟢 **booking_card** — billed 63315000 → 250000; due 63065000 → 0
 - 🟢 **project_card** — collected 25185166600 → 25184916600; outstanding 14667411400 → 14604346400
@@ -434,7 +434,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **pdfs** — last_demand_pdf "DM-2627-25755:200" → null; statement_rows 5 → 6
 - 🟢 **documents** — docs 4 → 5
 - 🟢 **journey** — entries 8 → 10; last "payment.post" → "booking.cancel"
-- 🟢 **notifications** — newest "2026-12-02T18:10:51.744986+00:00" → "2026-12-02T18:10:58.233139+00:00"; unread 313 → 317
+- 🟢 **notifications** — newest "2026-12-02T20:02:51.542925+00:00" → "2026-12-02T20:02:58.182398+00:00"; unread 313 → 317
 - 🟢 **customer_card** — advance 0 → null; billed 63315000 → null; due 63065000 → null; received 250000 → null
 - 🟢 **booking_card** — billed 63315000 → 250000; due 63065000 → 0
 - 🟢 **project_card** — collected 25185166600 → 25184916600; outstanding 14667411400 → 14604346400
@@ -462,7 +462,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **pdfs** — statement_rows 6 → 7
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — unchanged
-- 🟢 **notifications** — newest "2026-12-02T18:11:01.182098+00:00" → "2026-12-02T18:11:07.555247+00:00"; unread 333 → 334
+- 🟢 **notifications** — newest "2026-12-02T20:03:00.954127+00:00" → "2026-12-02T20:03:07.352251+00:00"; unread 333 → 334
 - 🟢 **customer_card** — unchanged
 - 🟢 **booking_card** — billed 15000000 → 0; received 15000000 → 0
 - 🟢 **project_card** — unchanged
@@ -490,13 +490,13 @@ Informational ("any") metrics remaining: 17
 - 🟢 **pdfs** — statement_rows 6 → 8
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — unchanged
-- 🟢 **notifications** — newest "2026-12-02T18:11:10.152070+00:00" → "2026-12-02T18:11:16.545246+00:00"; unread 350 → 351
+- 🟢 **notifications** — newest "2026-12-02T20:03:09.958989+00:00" → "2026-12-02T20:03:16.423011+00:00"; unread 350 → 351
 - 🟢 **customer_card** — unchanged
 - 🟢 **booking_card** — billed 630000 → 0; received 630000 → 0
 - 🟢 **project_card** — unchanged
 
 ### transfer
-- 🟢 **booking_page** — flat "a6f68baf-dbef-484c-9930-0c767ef3c3bb" → "376419c0-4a23-4c06-bdeb-61832c0c6e97"
+- 🟢 **booking_page** — flat "8ff01ea1-436d-4db0-96b1-cbc29247f572" → "e7142203-45aa-43ae-b4ca-3b11a74030f9"
 - 🟢 **customer_360** — unchanged
 - 🟢 **ledger** — rows 5 → 6
 - 🟢 **bills_raised** — unchanged
@@ -518,7 +518,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **pdfs** — statement_rows 5 → 6
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — entries 8 → 10; last "payment.post" → "booking.transfer"
-- 🟢 **notifications** — newest "2026-12-02T18:11:18.974153+00:00" → "2026-12-02T18:11:25.520803+00:00"; unread 363 → 364
+- 🟢 **notifications** — newest "2026-12-02T20:03:18.805148+00:00" → "2026-12-02T20:03:25.595999+00:00"; unread 363 → 364
 - 🟢 **customer_card** — unchanged
 - 🟢 **booking_card** — unchanged
 - 🟢 **project_card** — unchanged
@@ -546,7 +546,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **pdfs** — statement_rows 5 → 6
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — entries 8 → 10; last "payment.post" → "booking.agreement_revision"
-- 🟢 **notifications** — newest "2026-12-02T18:11:28.079010+00:00" → "2026-12-02T18:11:34.599058+00:00"; unread 376 → 377
+- 🟢 **notifications** — newest "2026-12-02T20:03:28.226905+00:00" → "2026-12-02T20:03:34.731987+00:00"; unread 376 → 377
 - 🟢 **customer_card** — unchanged
 - 🟢 **booking_card** — unchanged
 - 🟢 **project_card** — unchanged
@@ -574,7 +574,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **pdfs** — last_demand_pdf "DM-2627-25765:200" → "DM-2627-25766:200"
 - 🟢 **documents** — docs 4 → 5
 - 🟢 **journey** — entries 7 → 10; last "booking.create" → "booking.plan_change"
-- 🟢 **notifications** — newest "2026-12-02T18:11:37.075884+00:00" → "2026-12-02T18:11:43.782033+00:00"; unread 389 → 393
+- 🟢 **notifications** — newest "2026-12-02T20:03:37.213918+00:00" → "2026-12-02T20:03:44.147738+00:00"; unread 389 → 393
 - 🟢 **customer_card** — billed 63315000 → 422100000; due 63315000 → 422100000
 - 🟢 **booking_card** — billed 63315000 → 422100000; due 63315000 → 422100000
 - 🟢 **project_card** — outstanding 14793791400 → 15152576400
@@ -658,7 +658,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **pdfs** — unchanged
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — unchanged
-- 🟢 **notifications** — newest "2026-12-02T18:11:43.782033+00:00" → "2026-12-02T18:12:21.688794+00:00"; unread 393 → 395
+- 🟢 **notifications** — newest "2026-12-02T20:03:44.147738+00:00" → "2026-12-02T20:04:21.757863+00:00"; unread 393 → 395
 - 🟢 **customer_card** — unchanged
 - 🟢 **booking_card** — unchanged
 - 🟢 **project_card** — unchanged
@@ -692,7 +692,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **project_card** — unchanged
 
 ### lead → visit → booking
-- 🟢 **booking_page** — advance null → 0; agreement null → 420000000; bill null → 63315000; flat null → "8df03278-956c-4bbf-b360-516829397b2f"; outstanding null → 63315000; pending_cheques null → 0; plan null → "b00e6509-91aa-424f-b4f3-122560648d61"; received null → 0; status null → "Active"
+- 🟢 **booking_page** — advance null → 0; agreement null → 420000000; bill null → 63315000; flat null → "e676e23e-47cb-4ebc-8843-1ae1f730632e"; outstanding null → 63315000; pending_cheques null → 0; plan null → "b00e6509-91aa-424f-b4f3-122560648d61"; received null → 0; status null → "Active"
 - 🟢 **customer_360** — bill null → 63315000; bookings null → 1; received null → 0; status null → "Active"
 - 🟢 **ledger** — jama null → 0; rows null → 4; udhar null → 63315000
 - 🟢 **bills_raised** — count null → 2; raised null → 63000000
@@ -712,9 +712,9 @@ Informational ("any") metrics remaining: 17
 - 🟢 **status_counters** — fid_status "Available" → "Booked"; project_bookings 92 → 93; tower_bookings 15 → 16
 - 🟢 **inventory_value** — available 103 → 102; available_value 52138010000 → 51718010000; booked 92 → 93; sold_value 50628000000 → 51048000000
 - 🟢 **pdfs** — last_demand_pdf null → "DM-2627-25768:200"; statement_pdf null → true; statement_rows null → 4
-- 🟢 **documents** — docs null → 2
-- 🟢 **journey** — entries null → 5; last null → "booking.create"; last_has_values null → true
-- 🟢 **notifications** — newest "2026-12-02T18:12:30.649125+00:00" → "2026-12-02T18:12:37.468454+00:00"; unread 396 → 403
+- 🟢 **documents** — docs null → 3
+- 🟢 **journey** — entries null → 6; last null → "booking.create"; last_has_values null → true
+- 🟢 **notifications** — newest "2026-12-02T20:04:30.562730+00:00" → "2026-12-02T20:04:37.515918+00:00"; unread 396 → 405
 - 🟢 **customer_card** — advance null → 0; billed null → 63315000; due null → 63315000; received null → 0
 - 🟢 **booking_card** — advance null → 0; billed null → 63315000; due null → 63315000; received null → 0
 - 🟢 **project_card** — outstanding 15152576400 → 15215891400
@@ -748,7 +748,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **project_card** — unchanged
 
 ### booking with discount
-- 🟢 **booking_page** — advance null → 0; agreement null → 415000000; bill null → 62561300; flat null → "549ba779-544d-482b-96ff-db31064f8e12"; outstanding null → 62561300; pending_cheques null → 0; plan null → "b00e6509-91aa-424f-b4f3-122560648d61"; received null → 0; status null → "Active"
+- 🟢 **booking_page** — advance null → 0; agreement null → 415000000; bill null → 62561300; flat null → "d0d037a5-fed3-4339-b2f8-a7abd9e673ba"; outstanding null → 62561300; pending_cheques null → 0; plan null → "b00e6509-91aa-424f-b4f3-122560648d61"; received null → 0; status null → "Active"
 - 🟢 **customer_360** — bill null → 62561300; bookings 0 → 1; received null → 0; status null → "Active"
 - 🟢 **ledger** — jama null → 0; rows null → 4; udhar null → 62561300
 - 🟢 **bills_raised** — count null → 2; raised null → 62250000
@@ -768,9 +768,9 @@ Informational ("any") metrics remaining: 17
 - 🟢 **status_counters** — fid_status "Available" → "Booked"; project_bookings 94 → 95; tower_bookings 17 → 18
 - 🟢 **inventory_value** — available 101 → 100; available_value 51298010000 → 50878010000; booked 94 → 95; sold_value 51468000000 → 51888000000
 - 🟢 **pdfs** — last_demand_pdf null → "DM-2627-25772:200"; statement_pdf null → true; statement_rows null → 4
-- 🟢 **documents** — docs null → 3
-- 🟢 **journey** — entries null → 6; last null → "booking.create"; last_has_values null → true
-- 🟢 **notifications** — newest "2026-12-02T18:12:39.732152+00:00" → "2026-12-02T18:12:54.981404+00:00"; unread 420 → 429
+- 🟢 **documents** — docs null → 1
+- 🟢 **journey** — entries null → 4; last null → "booking.create"; last_has_values null → true
+- 🟢 **notifications** — newest "2026-12-02T20:04:39.490985+00:00" → "2026-12-02T20:04:54.965947+00:00"; unread 420 → 427
 - 🟢 **customer_card** — advance null → 0; billed null → 62561300; due null → 62561300; received null → 0
 - 🟢 **booking_card** — advance null → 0; billed null → 62561300; due null → 62561300; received null → 0
 - 🟢 **project_card** — outstanding 15278956400 → 15341517700
@@ -826,7 +826,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **pdfs** — unchanged
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — entries 9 → 10; last "demand.create" → "waiver.request"
-- 🟢 **notifications** — newest "2026-12-02T18:13:05.798413+00:00" → "2026-12-02T18:13:12.244122+00:00"; unread 460 → 461
+- 🟢 **notifications** — newest "2026-12-02T20:05:05.618245+00:00" → "2026-12-02T20:05:11.945098+00:00"; unread 460 → 461
 - 🟢 **customer_card** — unchanged
 - 🟢 **booking_card** — unchanged
 - 🟢 **project_card** — unchanged
@@ -854,7 +854,7 @@ Informational ("any") metrics remaining: 17
 - 🟢 **pdfs** — unchanged
 - 🟢 **documents** — unchanged
 - 🟢 **journey** — entries 9 → 11; last "demand.create" → "waiver.reject"
-- 🟢 **notifications** — newest "2026-12-02T18:13:14.681114+00:00" → "2026-12-02T18:13:21.068475+00:00"; unread 475 → 476
+- 🟢 **notifications** — newest "2026-12-02T20:05:14.287940+00:00" → "2026-12-02T20:05:20.687167+00:00"; unread 475 → 476
 - 🟢 **customer_card** — unchanged
 - 🟢 **booking_card** — unchanged
 - 🟢 **project_card** — unchanged
