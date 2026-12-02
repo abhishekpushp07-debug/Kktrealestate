@@ -51,12 +51,13 @@ Base: main after phase-b4-r1 (bdb471d). Built only MC2. Tag `phase-mc2`.
 
 ## Q-197 cross-company scan (preview, real companies)
 `tools/lab/mc2_cross_scan.py` — KKT (admin@kkt.in) + tscheck Alpha Builders (TS4821) + tscheck Beta Homes (TS5932),
-each signed in, every GET route (439 calls each; id routes once per other company: lists, details, exports, search,
+each signed in, every GET route (438 calls each; id routes once per other company: lists, details, exports, search,
 files, notifications, history). Leak = any other company's id OR name / email / booking number in a < 400 answer.
 - First runs found and fixed: sign-in history (`login_events` had no company → list, Global history, login report
   showed other companies' sign-ins): rows now carry company_id (+ idempotent stamp of earlier rows); a new company's
   site settings defaulted to KKT's brand; product docs named KKT's demo accounts (now platform-only).
-- Final: RESULT_Q197
+- Final (HEAD 6bcbbec): **0 leaks, 0 5xx** — KKT 438 calls (200:197 · 404:202 · 422:25 · 403:8 · 401:6), each
+  tscheck company 438 calls (200:190 · 404:202 · 403:15 platform-only · 422:25 · 401:6). Evidence: q197_cross_scan.json.
 - By design, not counted: `/api/auth/login-options` (the public pre-sign-in page of this deployment).
 
 ## Q-201 console leak scan
@@ -70,14 +71,28 @@ console (owner-only, mask, home refused, suspend → 401/403 message, reactivate
 switch on production · production-like boot (Q-203: meta off, APIs 404) · sign-in history per company · B3 inside a
 new company. B3's q180 now checks each phone user against its own request's company.
 
-## Gates (HEAD GATE_HEAD) — Q-202 vs phase-mc1
-- Harness: 384 · 0 differences · 0 added · 8 order-only.
-- FIN: 396 · 0 · 0 · 172 order-only (tied sort keys — backlog).
-- CI clean. SERVED == FRESH (main.e1e5ab67.js).
-- RESULT_SUITES
+## Gates (HEAD 6bcbbec, /root/kkt_qa_archive/phase-mc2/final) — Q-202 vs phase-mc1
+- KKT harness: 384 · 0 differences · 0 added fields · 13 order-only.
+- FIN: 396 · 0 · 0 · 18 order-only (tied sort keys — backlog).
+- CI clean. SERVED == FRESH (main.163f7992.js).
+- Both suites from scratch, 4 shards each: standalone 386 + 426 + 286 + 429 passed, replica 386 + 426 + 288 + 429
+  passed; the only failure in each is the historical `test_f5_project_statement_needs_project`. Q-199 code race and
+  the Q-198 fault tests ran in both. Q-96 before == after on the preview in both modes: IDENTICAL.
+  (The replica run was interrupted once by a pod restart at shard 3; it resumed shard 3 from scratch and finished.)
+- First suite run surfaced real many-company bugs, fixed: read-model trends / purge rebuild / reminders / template
+  migration looped over every company inside one company's context (cs.mine keeps the context company — the
+  start-up recompute 500'd on a second company); integrity findings notified every company's admins (now only the
+  companies owning the bookings). Tests that assumed a single company (story gaps, jewels, sign-in count, B3 q180,
+  pre-phase-7 copy) now scope to theirs.
 - OpenAPI snapshot regenerated (650 paths, no breaking diff).
 
 ## Preview data
 - tscheck companies TS4821 / TS5932 (Owners, PINs, how to read the sink: memory/test_credentials.md). TS4821 was
   renamed "tscheck Alpha Builders" (was "Tscheck …") so purge_company accepts it. Two auto-created site_settings rows
   of the tscheck companies (KKT defaults, before the fix) were deleted so they re-create from their own name.
+- Approved fixtures A4/A5/A6 had disappeared from the preview (a tscheck purge outside MC2); re-seeded with
+  tools/seed_a4/5/6.py so the suites' fixture checks run.
+
+## Not done / notes
+- No "Getting started" step tracking beyond close (card closes per user, by browser).
+- COMPANY_SIGNUP_ENABLED must be set to `on` for production only by an explicit decision.
