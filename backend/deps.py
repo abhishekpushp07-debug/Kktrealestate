@@ -106,16 +106,18 @@ async def get_current_user(request: Request, creds: HTTPAuthorizationCredentials
     )
     if not user or not user.get("is_active", False):
         raise ApiError(401, "User inactive or not found", "USER_INACTIVE")
+    if user.get("company_id") in __import__("core.company_scope", fromlist=["x"]).SUSPENDED:  # MC2: no DB trip
+        raise ApiError(401, "This company is suspended — contact BillPe support", "COMPANY_SUSPENDED")
     if (user.get("session_epoch") or 0) > (payload.get("sep") or 0):  # B3-r1: Set PIN / Change PIN ended this session
         raise ApiError(401, "Your session ended — sign in again", "SESSION_ENDED")
     from services import first_launch, platform, rbac
 
     if first_launch.login_refused(user.get("email")):  # copied preview sessions die with the lockdown
         raise ApiError(401, first_launch.REFUSED, "SETUP_IN_PROGRESS")
-    if user.get("company_id") in __import__("core.company_scope", fromlist=["x"]).SUSPENDED:  # MC2: no DB trip
-        raise ApiError(401, "This company is suspended — contact BillPe", "COMPANY_SUSPENDED")
     if platform.is_platform_path(request.url.path) and not platform.is_platform_company(user):
         raise ApiError(403, "This is a BillPe platform control", "PLATFORM_ONLY")  # MC2 REQ-1026
+    if request.url.path.startswith("/api/platform") and not platform.is_platform_owner(user):
+        raise ApiError(403, "Only the BillPe Platform Owner can open this", "PLATFORM_OWNER_ONLY")  # REQ-1035
 
     eff = await rbac.resolve(user, await _current_roles_version(), now_iso())
     _apply_perms(user, eff)

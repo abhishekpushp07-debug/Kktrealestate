@@ -83,6 +83,9 @@ def owner_email() -> str:
 
 
 def is_owner(user: dict) -> bool:
+    """The home company's bootstrap Owner, or a new company's creator (MC2: users.is_company_owner + owner_user_id)."""
+    if user.get("is_company_owner"):
+        return True
     return bool(owner_email()) and (user.get("email") or "").lower() == owner_email()
 
 

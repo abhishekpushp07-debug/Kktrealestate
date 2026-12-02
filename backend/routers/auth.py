@@ -180,6 +180,9 @@ def _check_csrf(request: Request, stored: dict | None) -> None:
 
 
 async def _token_response(user: dict, request: Request, response: Response | None = None) -> dict:
+    co = await db.companies.find_one({"id": user.get("company_id")}, {"_id": 0, "status": 1})
+    if (co or {}).get("status") == "Suspended":  # MC2 REQ-1038
+        raise ApiError(403, "This company is suspended — contact BillPe support", "COMPANY_SUSPENDED")
     rt = await issue_refresh_token(user, request)
     csrf = secrets.token_hex(16)
     await db.refresh_tokens.update_one({"token_hash": _hash_token(rt)}, {"$set": {"csrf": csrf}})
