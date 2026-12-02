@@ -13,6 +13,7 @@ PLATFORM_PATHS = (
     "/api/admin/scope",
     "/api/admin/load-test",
     "/api/admin/demo-refresh",
+    "/api/admin/docs",  # the product's technical / owner documentation (names KKT's demo accounts)
     "/api/media/buckets",
     "/api/media/switch-on",
     "/api/media/migrate",
@@ -23,6 +24,12 @@ PLATFORM_PATHS = (
 
 def is_platform_company(user: dict | None) -> bool:
     return bool(user) and bool(cs.HOME["id"]) and user.get("company_id") == cs.HOME["id"]
+
+
+def login_scope(user: dict) -> dict:
+    """MC2 Q-197: sign-in history is per company; rows from before MC2 (and unknown-email failures) belong to the home company."""
+    cid = user.get("company_id")
+    return {"company_id": {"$in": [cid, None]}} if cid == cs.HOME["id"] else {"company_id": cid}
 
 
 def is_platform_path(path: str) -> bool:

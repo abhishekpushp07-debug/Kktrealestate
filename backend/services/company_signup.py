@@ -61,6 +61,16 @@ async def ensure_indexes() -> None:
     await db.owner_reset_tokens.create_index("token_hash", unique=True)
     await db.test_email_sink.create_index("at")
     await db.platform_log.create_index([("at", -1)])
+    await stamp_login_history()
+
+
+async def stamp_login_history() -> None:
+    """Idempotent: sign-in rows of new-company users written before they carried company_id get it (Q-197)."""
+    with cs.platform("MC2 login history stamp"):
+        for c in await db.companies.find({"created_via": "signup"}, {"_id": 0, "id": 1}).to_list(None):
+            ids = [u["id"] for u in await db.users.find({"company_id": c["id"]}, {"_id": 0, "id": 1}).to_list(None)]
+            for coll in ("login_events", "login_events_archive"):
+                await db[coll].update_many({"user_id": {"$in": ids}, "company_id": None}, {"$set": {"company_id": c["id"]}})
 
 
 async def send_email(to: str, subject: str, html: str, kind: str) -> str:

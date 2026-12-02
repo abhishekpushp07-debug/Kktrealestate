@@ -186,7 +186,9 @@ async def build_login_query(user: dict, f: dict) -> dict | None:
         return None
     if (kinds := _csv(f.get("kinds"))) and "login" not in kinds:
         return None
-    ands: list[dict] = [{"account_id": {"$exists": False}}]
+    from services.platform import login_scope
+
+    ands: list[dict] = [{"account_id": {"$exists": False}}, login_scope(user)]  # MC2 REQ-1030: own company only
     if people := [p for p in _csv(f.get("people")) if p != "system"]:
         ands.append({"user_id": {"$in": people}})
     elif _csv(f.get("people")):

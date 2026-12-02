@@ -83,6 +83,8 @@ def _refuse_snapshot_mid_rebuild(src):
     # 3T: tester lineage (tscheck customers / towers / projects / types / plans) in the copy makes story checks fail
     if os.environ.get("KKT_ALLOW_TSCHECK") != "1":
         ts = {"$regex": "^tscheck"}
+        home = (src.platform_settings.find_one({"key": "home_company_id"}) or {}).get("value")
+        own = {"company_id": home} if home else {}  # MC2: tscheck companies hold tscheck rows by design
         FIXTURE = {
             "blocks": "tscheck-a4 Tower",
             "customers": "tscheck-a5 Visited",
@@ -98,7 +100,7 @@ def _refuse_snapshot_mid_rebuild(src):
                 ("payment_plans", "name"),
             )
             # A4: the approved, idempotent tscheck-a4 fixture tower (tools/seed_a4.py) is not tester lineage
-            if (n := src[c].count_documents({"$and": [{f: ts}, {f: {"$ne": FIXTURE[c]}}]} if c in FIXTURE else {f: ts}))
+            if (n := src[c].count_documents({"$and": [{f: ts}, {f: {"$ne": FIXTURE[c]}}, own]} if c in FIXTURE else {f: ts, **own}))
         }
         if left:
             raise RuntimeError(

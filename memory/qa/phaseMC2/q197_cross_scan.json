@@ -1,0 +1,62 @@
+{
+ "companies": {
+  "KKT": 47686,
+  "TS4821": 109,
+  "TS5932": 93
+ },
+ "KKT": {
+  "routes": 439,
+  "status": {
+   "200": 198,
+   "404": 202,
+   "422": 25,
+   "401": 6,
+   "403": 8
+  },
+  "leaks": [],
+  "errors_5xx": []
+ },
+ "TS4821": {
+  "routes": 439,
+  "status": {
+   "200": 191,
+   "404": 202,
+   "403": 15,
+   "422": 25,
+   "401": 6
+  },
+  "leaks": [
+   {
+    "url": "/api/auth/login-options",
+    "status": 200,
+    "ids": [],
+    "words": [
+     "KKT Constructions"
+    ]
+   }
+  ],
+  "errors_5xx": []
+ },
+ "TS5932": {
+  "routes": 439,
+  "status": {
+   "200": 191,
+   "404": 202,
+   "403": 15,
+   "422": 25,
+   "401": 6
+  },
+  "leaks": [
+   {
+    "url": "/api/auth/login-options",
+    "status": 200,
+    "ids": [],
+    "words": [
+     "KKT Constructions"
+    ]
+   }
+  ],
+  "errors_5xx": []
+ },
+ "q197_leaks": 2
+}

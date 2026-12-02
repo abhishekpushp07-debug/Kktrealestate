@@ -103,10 +103,21 @@ class ProjectWebsiteIn(StrictModel):
     version: int | None = None
 
 
+async def _own_defaults(company_id: str) -> dict:
+    """MC2 REQ-1027: a new company's site settings start from its own name — no KKT brand, contacts or portal; off."""
+    from core import company_scope as cs
+
+    if company_id == cs.HOME["id"]:
+        return {}
+    c = await db.companies.find_one({"id": company_id}, {"_id": 0, "name": 1}) or {}
+    return {"brand_name": c.get("name") or "", "tagline": "", "phone": None, "whatsapp": None, "email": None,
+            "site_live": False, "portal_url": None}  # fmt: skip
+
+
 async def get_site(company_id: str) -> dict:
     doc = await db.site_settings.find_one({"company_id": company_id}, {"_id": 0})
     if not doc:
-        doc = {**base_doc(None, company_id), **DEFAULT_SITE}
+        doc = {**base_doc(None, company_id), **DEFAULT_SITE, **await _own_defaults(company_id)}
         await db.site_settings.insert_one(doc)
         doc.pop("_id", None)
     return doc

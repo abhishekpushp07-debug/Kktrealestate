@@ -48,6 +48,7 @@ def _hash_token(token: str) -> str:
 def _sign_out_event(user: dict, request: Request):
     """B2b REQ-925/927: "Signed out" for Global history, written off the request path; a failure never touches logout."""
     row = {"id": new_id(), "ttl_dt": datetime.now(UTC), "email": user.get("email"), "user_id": user["id"],
+           "company_id": user.get("company_id"),
            "success": True, "reason": "sign_out", "event": "sign_out", "ip": client_ip(request),
            "user_agent": request.headers.get("user-agent", "")[:300], "created_at": now_iso()}  # fmt: skip
 
@@ -65,9 +66,16 @@ _EVENT_TASKS: set = set()
 
 
 async def _login_event(email: str, ok: bool, request: Request, reason: str = "", user_id: str | None = None):
+    from core import company_scope as cs
+
+    cid = cs.COMPANY.get()
+    if user_id and not cid:  # MC2: each company sees only its own sign-in history
+        with cs.platform("MC2 login history: the user's company"):
+            cid = ((await db.users.find_one({"id": user_id}, {"_id": 0, "company_id": 1})) or {}).get("company_id")
     await db.login_events.insert_one(
         {
             "id": new_id(),
+            "company_id": cid,
             "ttl_dt": datetime.now(UTC),  # 5S S7: TTL 90 days (db.py)
             "email": email,
             "user_id": user_id,

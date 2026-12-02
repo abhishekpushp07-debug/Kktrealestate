@@ -289,3 +289,15 @@ def test_production_like_boot_has_signup_off():
         assert requests.get(f"{u}/signup/code", params={"name": "x", "digits": "1234"}).status_code == 404
     finally:
         p.kill()
+
+
+def test_sign_in_history_is_per_company():
+    """Q-197 find: login_events carry company_id; each company's sign-in history / Global history shows only its own."""
+    f, out = _create()
+    uid = out["user"]["id"]
+    requests.post(f"{API}/auth/staff/login", json={"code": out["company_code"], "phone": f["phone"], "pin": f["pin"]})
+    adm = _h(session_token("admin@kkt.in", os.environ["TEST_PASSWORD"]))
+    kkt = requests.get(f"{API}/audit-logs/login-events", headers=adm, params={"page_size": 200}).text
+    assert uid not in kkt
+    own = requests.get(f"{API}/audit-logs/login-events", headers=_h(out["access_token"])).json()["items"]
+    assert own and {r["user_id"] for r in own} <= {uid, None} and all(r["company_id"] == _cid(out["company_code"]) for r in own)

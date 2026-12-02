@@ -155,6 +155,7 @@ async def login_events(
     q = {
         **search_filter(params.search, ["email", "ip", "reason"]),
         "event": {"$ne": "sign_out"},
+        **__import__("services.platform", fromlist=["x"]).login_scope(user),
     }  # B2b rows stay off this page
     if email:
         q["email"] = email.lower()

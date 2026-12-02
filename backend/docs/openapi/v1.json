@@ -9504,6 +9504,54 @@
     "title": "OutcomeIn",
     "type": "object"
    },
+   "OwnerResetConfirmIn": {
+    "additionalProperties": false,
+    "properties": {
+     "pin": {
+      "maxLength": 6,
+      "title": "Pin",
+      "type": "string"
+     },
+     "pin_confirm": {
+      "maxLength": 6,
+      "title": "Pin Confirm",
+      "type": "string"
+     },
+     "token": {
+      "maxLength": 100,
+      "title": "Token",
+      "type": "string"
+     }
+    },
+    "required": [
+     "token",
+     "pin",
+     "pin_confirm"
+    ],
+    "title": "OwnerResetConfirmIn",
+    "type": "object"
+   },
+   "OwnerResetIn": {
+    "additionalProperties": false,
+    "properties": {
+     "company_code": {
+      "maxLength": 10,
+      "title": "Company Code",
+      "type": "string"
+     },
+     "phone": {
+      "maxLength": 20,
+      "title": "Phone",
+      "type": "string"
+     }
+    },
+    "required": [
+     "company_code",
+     "phone"
+    ],
+    "title": "OwnerResetIn",
+    "type": "object"
+   },
    "ParkingSlotTypeIn": {
     "additionalProperties": false,
     "properties": {
@@ -14245,6 +14293,63 @@
     "title": "StartFreshIn",
     "type": "object"
    },
+   "StartIn": {
+    "additionalProperties": false,
+    "properties": {
+     "company_name": {
+      "maxLength": 120,
+      "title": "Company Name",
+      "type": "string"
+     },
+     "digits": {
+      "maxLength": 4,
+      "title": "Digits",
+      "type": "string"
+     },
+     "email": {
+      "maxLength": 200,
+      "title": "Email",
+      "type": "string"
+     },
+     "full_name": {
+      "maxLength": 120,
+      "title": "Full Name",
+      "type": "string"
+     },
+     "phone": {
+      "maxLength": 20,
+      "title": "Phone",
+      "type": "string"
+     },
+     "pin": {
+      "maxLength": 6,
+      "title": "Pin",
+      "type": "string"
+     },
+     "pin_confirm": {
+      "maxLength": 6,
+      "title": "Pin Confirm",
+      "type": "string"
+     },
+     "state": {
+      "maxLength": 60,
+      "title": "State",
+      "type": "string"
+     }
+    },
+    "required": [
+     "company_name",
+     "state",
+     "full_name",
+     "phone",
+     "email",
+     "pin",
+     "pin_confirm",
+     "digits"
+    ],
+    "title": "StartIn",
+    "type": "object"
+   },
    "StatusIn": {
     "additionalProperties": false,
     "properties": {
@@ -15368,6 +15473,27 @@
      "type"
     ],
     "title": "ValidationError",
+    "type": "object"
+   },
+   "VerifyIn": {
+    "additionalProperties": false,
+    "properties": {
+     "code": {
+      "maxLength": 6,
+      "title": "Code",
+      "type": "string"
+     },
+     "request_id": {
+      "maxLength": 64,
+      "title": "Request Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "request_id",
+     "code"
+    ],
+    "title": "VerifyIn",
     "type": "object"
    },
    "ViewBody": {
@@ -16523,6 +16649,22 @@
     "properties": {
      "reason": {
       "maxLength": 500,
+      "minLength": 3,
+      "title": "Reason",
+      "type": "string"
+     }
+    },
+    "required": [
+     "reason"
+    ],
+    "title": "ReasonIn",
+    "type": "object"
+   },
+   "routers__platform_console__ReasonIn": {
+    "additionalProperties": false,
+    "properties": {
+     "reason": {
+      "maxLength": 300,
       "minLength": 3,
       "title": "Reason",
       "type": "string"
@@ -47403,6 +47545,269 @@
     ]
    }
   },
+  "/api/platform/companies": {
+   "get": {
+    "operationId": "companies_api_platform_companies_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Q",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "default": [],
+       "items": {
+        "type": "string"
+       },
+       "title": "Status",
+       "type": "array"
+      }
+     },
+     {
+      "in": "query",
+      "name": "state",
+      "required": false,
+      "schema": {
+       "default": [],
+       "items": {
+        "type": "string"
+       },
+       "title": "State",
+       "type": "array"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Companies",
+    "tags": [
+     "platform"
+    ]
+   }
+  },
+  "/api/platform/companies/{cid}/reactivate": {
+   "post": {
+    "operationId": "reactivate_api_platform_companies__cid__reactivate_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Reactivate",
+    "tags": [
+     "platform"
+    ]
+   }
+  },
+  "/api/platform/companies/{cid}/reset-owner-pin": {
+   "post": {
+    "operationId": "reset_owner_pin_api_platform_companies__cid__reset_owner_pin_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Reset Owner Pin",
+    "tags": [
+     "platform"
+    ]
+   }
+  },
+  "/api/platform/companies/{cid}/suspend": {
+   "post": {
+    "operationId": "suspend_api_platform_companies__cid__suspend_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "cid",
+      "required": true,
+      "schema": {
+       "title": "Cid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/routers__platform_console__ReasonIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Suspend",
+    "tags": [
+     "platform"
+    ]
+   }
+  },
+  "/api/platform/log": {
+   "get": {
+    "operationId": "log_api_platform_log_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "limit",
+      "required": false,
+      "schema": {
+       "default": 200,
+       "title": "Limit",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Log",
+    "tags": [
+     "platform"
+    ]
+   }
+  },
   "/api/portal/auth/change-password": {
    "post": {
     "operationId": "change_password_api_portal_auth_change_password_post",
@@ -58681,6 +59086,232 @@
     "summary": "Numbering Preview",
     "tags": [
      "settings"
+    ]
+   }
+  },
+  "/api/signup/code": {
+   "get": {
+    "operationId": "code_check_api_signup_code_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "name",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Name",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "digits",
+      "required": false,
+      "schema": {
+       "default": "",
+       "title": "Digits",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Code Check",
+    "tags": [
+     "signup"
+    ]
+   }
+  },
+  "/api/signup/meta": {
+   "get": {
+    "operationId": "meta_api_signup_meta_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Meta",
+    "tags": [
+     "signup"
+    ]
+   }
+  },
+  "/api/signup/owner-reset": {
+   "post": {
+    "operationId": "owner_reset_api_signup_owner_reset_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OwnerResetIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Owner Reset",
+    "tags": [
+     "signup"
+    ]
+   }
+  },
+  "/api/signup/owner-reset/confirm": {
+   "post": {
+    "operationId": "owner_reset_confirm_api_signup_owner_reset_confirm_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OwnerResetConfirmIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Owner Reset Confirm",
+    "tags": [
+     "signup"
+    ]
+   }
+  },
+  "/api/signup/start": {
+   "post": {
+    "operationId": "start_api_signup_start_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StartIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Start",
+    "tags": [
+     "signup"
+    ]
+   }
+  },
+  "/api/signup/verify": {
+   "post": {
+    "operationId": "verify_api_signup_verify_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/VerifyIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Verify",
+    "tags": [
+     "signup"
     ]
    }
   },

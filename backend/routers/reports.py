@@ -1606,7 +1606,7 @@ async def activity(
     logins = await db.login_events.aggregate(
         maxTimeMS=REPORT_MS,
         pipeline=[
-            {"$match": {"created_at": rng}},
+            {"$match": {"created_at": rng, **__import__("services.platform", fromlist=["x"]).login_scope(user)}},
             {
                 "$group": {
                     "_id": {"email": "$email", "ok": "$success"},
@@ -1629,7 +1629,8 @@ async def activity(
     rows = sorted(per.values(), key=lambda r: -r["failed"])
     failed_recent = (
         await db.login_events.find(
-            {"success": False, "created_at": rng}, {"_id": 0, "email": 1, "ip": 1, "reason": 1, "created_at": 1}
+            {"success": False, "created_at": rng, **__import__("services.platform", fromlist=["x"]).login_scope(user)},
+            {"_id": 0, "email": 1, "ip": 1, "reason": 1, "created_at": 1},
         )
         .sort("created_at", -1)
         .limit(50)

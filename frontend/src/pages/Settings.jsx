@@ -458,7 +458,7 @@ export default function Settings() {
       />
       {user?.platform_company && <DataPanel />}
       <Appearance />
-      <DocumentationPanel />
+      {user?.platform_company && <DocumentationPanel />}
       <IntegrityPanel />
       {user?.platform_company && <SystemHealthCard />}
       {user?.platform_owner && (
