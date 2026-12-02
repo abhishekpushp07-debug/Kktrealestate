@@ -133,7 +133,9 @@ def digest(db, cid):
             continue
         h = hashlib.sha256()
         for d in db[name].find({"company_id": cid}, {"_id": 0}).sort("id", 1):
-            h.update(json.dumps({k: v for k, v in d.items() if k not in VOLATILE}, sort_keys=True, default=str).encode())
+            h.update(
+                json.dumps({k: v for k, v in d.items() if k not in VOLATILE}, sort_keys=True, default=str).encode()
+            )
         out[name] = h.hexdigest()[:16]
     return out
 
@@ -214,7 +216,9 @@ def ownership(db, cids):
     for name in db.list_collection_names():
         if name.startswith("system."):
             continue
-        for d in db[name].find({"company_id": {"$in": cids}}, {"_id": 0, "id": 1, "company_id": 1, **dict.fromkeys(REFS, 1)}):
+        for d in db[name].find(
+            {"company_id": {"$in": cids}}, {"_id": 0, "id": 1, "company_id": 1, **dict.fromkeys(REFS, 1)}
+        ):
             for k in REFS:
                 v = d.get(k)
                 if isinstance(v, str) and v in owner:
@@ -230,7 +234,11 @@ def numbering(db, cid):
     for coll, f in (("bookings", "booking_number"), ("payments", "receipt_number")):
         nums = sorted(int(m.group(1)) for d in db[coll].find({"company_id": cid}, {f: 1})
                       if isinstance(d.get(f), str) and (m := re.search(r"(\d+)$", d[f])))  # fmt: skip
-        out[coll] = {"first": nums[0] if nums else None, "count": len(nums), "gapless": nums == list(range(1, len(nums) + 1))}
+        out[coll] = {
+            "first": nums[0] if nums else None,
+            "count": len(nums),
+            "gapless": nums == list(range(1, len(nums) + 1)),
+        }
     return out
 
 
@@ -267,7 +275,9 @@ def main():
                 if cid == me.cid:
                     continue
                 read_pass(c, paths, me, label, smp[cid], *fp[cid], rep)
-        before = {cid: digest(db, cid) for cid in cos}  # after the read passes: a company's own reads may lazily create rows
+        before = {
+            cid: digest(db, cid) for cid in cos
+        }  # after the read passes: a company's own reads may lazily create rows
         for me in people:
             for cid, label in cos.items():
                 if cid != me.cid:
@@ -280,7 +290,11 @@ def main():
         first = {p: c.get(p.removeprefix("/api"), headers=A.h).text for p in rpt}
         b_leaks = [p for p in rpt if any(leak(c.get(p.removeprefix("/api"), headers=B.h).text, p, *fp[A.cid]))]
         third = {p: c.get(p.removeprefix("/api"), headers=A.h).text for p in rpt}
-        cache = {"routes": len(rpt), "a_changed": [p for p in rpt if _norm(first[p]) != _norm(third[p])], "b_saw_a": b_leaks}
+        cache = {
+            "routes": len(rpt),
+            "a_changed": [p for p in rpt if _norm(first[p]) != _norm(third[p])],
+            "b_saw_a": b_leaks,
+        }
         from mc1d_identity import diff as leaf_diff
 
         cache["a_diff"] = leaf_diff({p: json.loads(_norm(first[p])) for p in cache["a_changed"]},
@@ -288,7 +302,10 @@ def main():
         jobs = [] if x.no_jobs else LOOP.run_until_complete(run_jobs(list(cos)))
         checked, bad = ownership(db, list(cos))
         susp = suspend_check(c, db, home, A, B)
-        plat = {p: c.get(p, headers=A.h).status_code for p in ("/admin/backups", "/admin/ops", "/admin/scope", "/platform/companies")}
+        plat = {
+            p: c.get(p, headers=A.h).status_code
+            for p in ("/admin/backups", "/admin/ops", "/admin/scope", "/platform/companies")
+        }
     gets = [p for p, o in paths.items() if "get" in o]
     rep["get_total"] = len(gets)
     rep["get_done"] = len(rep["get_done"])
@@ -323,11 +340,22 @@ def bypass_token():
     return next((e.split(b"=", 1)[1].decode() for e in env if e.startswith(b"LOGIN_RATE_LIMIT_BYPASS_TOKEN=")), "")
 
 
-CLOCK_KEYS = {"greeting_date", "generated_at", "computed_at", "as_of_time", "request_id", "took_ms", "server_time", "now", "age_s"}
+CLOCK_KEYS = {
+    "greeting_date",
+    "generated_at",
+    "computed_at",
+    "as_of_time",
+    "request_id",
+    "took_ms",
+    "server_time",
+    "now",
+    "age_s",
+}
 
 
 def _norm(t):
     """Same answer = same facts: clock fields dropped, tied rows compared as a set (order of equal counts is not fixed)."""
+
     def canon(v):
         if isinstance(v, dict):
             return {k: canon(x) for k, x in v.items() if k not in CLOCK_KEYS}
@@ -349,7 +377,9 @@ def suspend_check(c, db, home, A, B):
     if not em:
         return {"ok": False, "why": "no OWNER_BOOTSTRAP_EMAIL"}
     s = LOOP.run_until_complete(mint(em, 10, "MC3 isolation proof: suspend check"))
-    po = {"Authorization": "Bearer " + c.post("/auth/refresh", json={"refresh_token": s["kkt_rt"]}).json()["access_token"]}
+    po = {
+        "Authorization": "Bearer " + c.post("/auth/refresh", json={"refresh_token": s["kkt_rt"]}).json()["access_token"]
+    }
     r1 = c.post(f"/platform/companies/{B.cid}/suspend", headers=po, json={"reason": "MC3 isolation proof"}).status_code
     b_after, a_after = c.get("/projects", headers=B.h).status_code, c.get("/projects", headers=A.h).status_code
     r2 = c.post(f"/platform/companies/{B.cid}/reactivate", headers=po).status_code

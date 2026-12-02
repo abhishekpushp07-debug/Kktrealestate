@@ -113,11 +113,17 @@ def main():
         snap(base, h)
         time.sleep(20)
         r5 = snap(base, h)
-        d = {k: [x for x in v if "last_login_at" not in x] for k, v in diff(r4, r5).items() if k not in rep["r4_moves_on_its_own"]}
+        d = {
+            k: [x for x in v if "last_login_at" not in x]
+            for k, v in diff(r4, r5).items()
+            if k not in rep["r4_moves_on_its_own"]
+        }
         rep["kkt_diff_vs_release4"], rep["kkt_tied_order_only"] = {}, {}
         for k, v in d.items():
             real = [x for x in v if not tied(db, x)]
-            (rep["kkt_diff_vs_release4"] if real else rep["kkt_tied_order_only"]).__setitem__(k, real or v) if v else None
+            (rep["kkt_diff_vs_release4"] if real else rep["kkt_tied_order_only"]).__setitem__(
+                k, real or v
+            ) if v else None
         rep["kkt_surfaces"] = len(r5)
         rep["kkt_non_200"] = {k: v[0] for k, v in r5.items() if v[0] != 200}
         hb = {"X-Rate-Limit-Bypass": BYPASS}
