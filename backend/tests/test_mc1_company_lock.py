@@ -254,9 +254,8 @@ def test_rows_an_older_build_wrote_after_the_run_are_caught(scratch, monkeypatch
 def test_runtime_sweep_unlocks_restamps_and_relocks(scratch, monkeypatch):
     """MC1d: a company-less row written behind the guard's back while its collection is locked → the sweep flips the
     collection to observe (visible again), records a history row, re-stamps (backup first) and locks again at 0."""
-    from services import company_home, company_stamp
-
     import utils
+    from services import company_home, company_stamp
 
     monkeypatch.setattr(company_stamp, "SETTLE_S", 0)
     calls, audits = [], []
