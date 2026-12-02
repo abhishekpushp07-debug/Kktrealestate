@@ -138,4 +138,4 @@ new company. B3's q180 now checks each phone user against its own request's comp
 - Gates at 21eb367 vs phase-mc2-r1: harness 384 · 0 · 0 · 8 order-only (the secret-rule change alters no KKT answer);
   FIN 396 · 0 · 0 · 34 order-only; CI clean; SERVED == FRESH; both suites (not required — run anyway since the
   access resolver changed): standalone 386+426+286+436, replica 386+426+288+436 passed, only the historical F5;
-  Q-96 IDENTICAL both modes. MC2 tests now 26.
+  Q-96 IDENTICAL both modes. MC2 tests now 24 (19 functions, fault test ×6; the r2 note said 26 — miscounted).

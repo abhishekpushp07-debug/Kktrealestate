@@ -424,8 +424,8 @@ def test_company_created_row_shows_code_and_state_in_list_and_detail():
     h = _h(out["access_token"])
     rows = requests.get(f"{API}/history", headers=h, params={"page_size": 50}).json()["items"]
     row = next(r for r in rows if r["action"] == "Company created")
-    want = {"Company code": out["company_code"], "State": "Bihar", "Name": f["company_name"]}
-    assert {c["label"]: c["new"] for c in row["changes"]} == want
+    want = {"Company code": out["company_code"], "State": "Bihar", "Owner": f["full_name"]}
+    assert {c["label"]: c["new"] for c in row["changes"]} == want and row["record"]["label"] == f["company_name"]
     det = requests.get(f"{API}/history/{row['id']}", headers=h).json()
     assert {c["label"]: c["new"] for c in det["changes"]} == want and "masked" not in json.dumps(det).lower()
 
