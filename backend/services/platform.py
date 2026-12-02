@@ -1,0 +1,37 @@
+"""MC2 (REQ-1026/1027): the BillPe platform = the home company. Platform-level controls (backups, Back up now,
+downloads, storage switch-on, demo reset / reseed, the company lock's switches, Client IP check, platform System
+Health, first-launch reset, load-test tools) answer 403 for every other company; the platform console is the
+Platform Owner's alone (the home company's bootstrap Owner account)."""
+
+from core import company_scope as cs
+
+PLATFORM_PATHS = (
+    "/api/admin/backup",  # /backup, /backup/now, /backup/supabase-now, /backup/dl, /backups…
+    "/api/admin/reseed",
+    "/api/admin/first-launch",
+    "/api/admin/ops",
+    "/api/admin/scope",
+    "/api/admin/load-test",
+    "/api/admin/demo-refresh",
+    "/api/media/buckets",
+    "/api/media/switch-on",
+    "/api/media/migrate",
+    "/api/media/integrity",
+    "/api/media/cleanup",
+)
+
+
+def is_platform_company(user: dict | None) -> bool:
+    return bool(user) and bool(cs.HOME["id"]) and user.get("company_id") == cs.HOME["id"]
+
+
+def is_platform_path(path: str) -> bool:
+    return path.startswith(PLATFORM_PATHS) or path.startswith("/api/platform")
+
+
+def is_platform_owner(user: dict | None) -> bool:
+    """The home company's bootstrap Owner account (OWNER_BOOTSTRAP_EMAIL) — the only one who opens /platform."""
+    from services import first_launch
+
+    email = (first_launch.owner_email() or "").lower()
+    return is_platform_company(user) and bool(email) and (user.get("email") or "").lower() == email

@@ -278,6 +278,7 @@ def platform_setting(x) -> bool:
     return isinstance(k, str) and k not in COMPANY_SETTINGS
 
 
+SUSPENDED: set = set()  # MC2: suspended company ids (company_home refreshes every 5 s; the console sets it at once)
 BOOT = {"done": False}  # the API server loads the lock itself (services.company_home) and sets this at start-up
 DEFAULT = {"id": None}  # a process the server did not start (a tool, a test's second process): the home company
 

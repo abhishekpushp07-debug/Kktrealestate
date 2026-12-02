@@ -447,6 +447,10 @@ async def me(user: dict = Depends(get_current_user)):
     u["mfa_setup_required"] = await _mfa_policy_requires(user) and not user.get("mfa_enabled")
     # REQ-174: Night unless the user chose; the Phase 2 "light" choice is the Day theme
     u["ui_theme"] = "day" if user.get("ui_theme") in ("day", "light") else "night"
+    from services import platform
+
+    u["platform_company"] = platform.is_platform_company(user)  # MC2: platform cards / console shown only then
+    u["platform_owner"] = platform.is_platform_owner(user)
     return u
 
 

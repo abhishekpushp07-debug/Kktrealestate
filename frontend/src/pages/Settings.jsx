@@ -456,11 +456,11 @@ export default function Settings() {
           </div>
         }
       />
-      <DataPanel />
+      {user?.platform_company && <DataPanel />}
       <Appearance />
       <DocumentationPanel />
       <IntegrityPanel />
-      <SystemHealthCard />
+      {user?.platform_company && <SystemHealthCard />}
       <PropagationHealthCard />
       {user?.is_super_admin && <CompanyCodeCard />}
       <form onSubmit={save} className="grid gap-5 lg:grid-cols-2">

@@ -141,6 +141,9 @@ async def refresh_modes() -> dict:
     with cs.platform("scope switch"):
         rows = await db.scope_modes.find({}, {"_id": 0, "collection": 1, "mode": 1}).to_list(None)
         st = await db.platform_settings.find_one({"key": "mc1_stamping"}, {"_id": 0, "value": 1})
+        sus = await db.companies.find({"status": "Suspended"}, {"_id": 0, "id": 1}).to_list(None)
+    cs.SUSPENDED.clear()
+    cs.SUSPENDED.update(c["id"] for c in sus)  # MC2: every worker within 5 s; the console's own worker at once
     cs.MODES.clear()
     cs.MODES.update({r["collection"]: r["mode"] for r in rows if r.get("mode") == "enforce"})
     cs.STAMP["on"] = bool((st or {}).get("value"))
