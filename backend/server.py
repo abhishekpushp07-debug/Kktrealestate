@@ -196,9 +196,14 @@ async def _reconcile():
         logger.warning("Ledger reconciliation found %d mismatches: %s", len(rec["mismatches"]), rec["mismatches"][:3])
 
 
+async def _integrity_one():
+    ir = await integrity_report()
+    await db.settings.update_one({"key": "integrity_last_report"}, {"$set": {"value": ir}}, upsert=True)  # per company
+    return ir
+
+
 async def _integrity():
-    ir = await timed_job("integrity", _ch.each_company, "integrity", integrity_report)
-    await db.settings.update_one({"key": "integrity_last_report"}, {"$set": {"value": ir}}, upsert=True)
+    ir = await timed_job("integrity", _ch.each_company, "integrity", _integrity_one)
     logging.getLogger("kkt.integrity").info(
         "[phase7] integrity: ok=%s bookings=%s counts=%s", ir["ok"], ir["bookings_checked"], ir["counts"]
     )

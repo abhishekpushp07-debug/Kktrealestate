@@ -45,6 +45,10 @@ async def stamp_one(coll: str, home: str, batch: int = 1000, pause: float = 0.02
     c = _db_raw[coll]  # the explicit escape hatch: company field only (ledger rows stay append-only otherwise)
     t0 = time.perf_counter()
     q = {"company_id": None, **ONLY.get(coll, {})}
+    superseded = 0
+    if coll == "settings":  # a key made per-company later: the company's own row is newer than the old platform row
+        have = await c.distinct("key", {"company_id": home, **ONLY["settings"]})
+        superseded = (await c.delete_many({"company_id": None, "key": {"$in": have}})).deleted_count if have else 0
     missing = await c.count_documents(q)
     before = await money_digest(coll) if missing else None
     stamped = 0
@@ -61,6 +65,7 @@ async def stamp_one(coll: str, home: str, batch: int = 1000, pause: float = 0.02
     money_ok = before is None or await money_digest(coll) == before
     ok = after_missing == 0 and money_ok and not fail
     return {"collection": coll, "missing_before": missing, "stamped": stamped, "missing_after": after_missing,
+            **({"superseded": superseded} if superseded else {}),
             "money_identical": money_ok, "verified": ok, "took_s": round(time.perf_counter() - t0, 2)}  # fmt: skip
 
 

@@ -149,6 +149,8 @@ COMPANY_SETTINGS = frozenset(  # fmt: skip
         "catalogues_version",
         "density_default",
         "example_booking_id",
+        "integrity_last_heal",  # MC3 proof: the cached report names the company's bookings
+        "integrity_last_report",
         "roles_version",
         "sla_hours",
         "story",

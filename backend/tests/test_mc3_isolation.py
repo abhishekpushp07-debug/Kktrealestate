@@ -68,3 +68,49 @@ def test_full_isolation_proof_two_companies():
                         "--out", out], cwd=HERE, env=env, capture_output=True, text=True, timeout=3000)  # fmt: skip
     rep = json.load(open(out + ".json"))
     assert rep["PASS"], (p.stdout[-3000:], p.stderr[-2000:])
+
+
+def test_catalogue_reorder_refuses_a_non_type_path():
+    r = requests.post(f"{API}/catalogues/{uuid.uuid4()}/reorder", json={"ids": []}, headers=_h(), timeout=30)
+    assert r.status_code == 422
+
+
+def test_integrity_report_is_per_company():
+    """MC3 proof find: the cached integrity report was one platform-wide row, so a new company's Super Admin read KKT's
+    findings (booking numbers). Now one row per company; a new company sees only its own (none)."""
+    from tests.test_mc2_company import _create
+
+    kkt = requests.get(f"{API}/admin/integrity-report", params={"fresh": "true"}, headers=_h(), timeout=120).json()
+    _, out = _create()
+    h = {"Authorization": f"Bearer {out['access_token']}"}
+    r = requests.get(f"{API}/admin/integrity-report", headers=h, timeout=120)
+    assert r.status_code == 200, r.text[:300]
+    mine = r.json()
+    assert mine["bookings_checked"] == 0 and not mine.get("findings")
+    assert kkt["bookings_checked"] > 0
+    again = requests.get(f"{API}/admin/integrity-report", headers=_h(), timeout=120).json()
+    assert again.get("cached") and again["bookings_checked"] == kkt["bookings_checked"]
+
+
+def test_stamping_drops_a_platform_row_superseded_by_the_companys_own():
+    """A settings key made per-company after the cutover: the old company-less row would collide with the company's
+    newer row on (key, company); stamping drops the old one instead of failing the whole collection."""
+    from pymongo import MongoClient
+
+    db = MongoClient(os.environ["MONGO_URL"])[TEST_DB]
+    home = db.companies.find_one({"company_code": "KK0001"})["id"]
+    db.settings.delete_many({"key": "integrity_last_heal", "company_id": None})
+    db.settings.update_one(
+        {"key": "integrity_last_heal", "company_id": home}, {"$set": {"value": {"new": 1}}}, upsert=True
+    )
+    db.settings.insert_one({"key": "integrity_last_heal", "company_id": None, "value": {"old": 1}})
+    code = (
+        "import asyncio,json;from services import company_stamp as s\n"
+        f"print('R '+json.dumps(asyncio.run(s.stamp_one('settings', {home!r}))))"
+    )
+    p = subprocess.run([sys.executable, "-c", code], cwd=HERE, env={**os.environ, "DB_NAME": TEST_DB},
+                       capture_output=True, text=True, timeout=120)  # fmt: skip
+    res = json.loads(next(x for x in p.stdout.splitlines() if x.startswith("R "))[2:])
+    assert res["verified"] and res["superseded"] == 1, res
+    assert db.settings.find_one({"key": "integrity_last_heal", "company_id": home})["value"] == {"new": 1}
+    assert not db.settings.find_one({"key": "integrity_last_heal", "company_id": None})

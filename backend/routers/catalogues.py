@@ -760,6 +760,8 @@ class ReorderIn(StrictModel):
 async def reorder(
     ctype: str, body: ReorderIn, request: Request, user: dict = Depends(require("masters.catalogue.edit"))
 ):
+    if not re.fullmatch(r"[a-z_]{2,40}", ctype):
+        raise ApiError(422, "Invalid catalogue type", "VALIDATION_ERROR")
     for i, iid in enumerate(body.ids):
         await db.catalogue_items.update_one(
             {"id": iid, "company_id": user["company_id"], "type": ctype},

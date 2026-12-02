@@ -164,6 +164,41 @@ def read_pass(c, paths, me, other, smp, ids, words, rep):
                 rep["leaks"].append({"as": me.label, "of": other, "url": url, "ids": i, "words": w})
 
 
+SCHEMAS: dict = {}
+
+
+def body_for(op, smp, depth=0):
+    """A body that passes validation (required fields only, from the OpenAPI schema) so the request reaches the
+    ownership check instead of stopping at a 422; ids in it point at the other company too."""
+
+    def make(sch, name="", d=0):
+        if "$ref" in sch:
+            sch = SCHEMAS.get(sch["$ref"].split("/")[-1], {})
+        if "anyOf" in sch:
+            sch = next((x for x in sch["anyOf"] if x.get("type") != "null"), {})
+        if "enum" in sch:
+            return sch["enum"][0]
+        t = sch.get("type")
+        if t == "object" or "properties" in sch:
+            if d > 3:
+                return {}
+            return {k: make(v, k, d + 1) for k, v in sch.get("properties", {}).items() if k in sch.get("required", [])}
+        if t == "array":
+            return [make(sch.get("items", {}), name, d + 1)] if sch.get("minItems") else []
+        if t in ("integer", "number"):
+            return max(1, sch.get("minimum", 1))
+        if t == "boolean":
+            return False
+        if name.endswith("_id"):
+            return pick(name, smp)
+        if "date" in name:
+            return "2026-04-01"
+        return "x" * max(1, sch.get("minLength", 1))
+
+    sch = (((op.get("requestBody") or {}).get("content") or {}).get("application/json") or {}).get("schema")
+    return make(sch) if sch else None
+
+
 def write_pass(c, paths, me, other, smp, rep):
     for path, ops in paths.items():
         if "{" not in path or excluded(path):
@@ -179,9 +214,16 @@ def write_pass(c, paths, me, other, smp, rep):
             except httpx.HTTPError as e:
                 rep["errors"].append({"url": url, "error": type(e).__name__})
                 continue
+            if r.status_code == 422 and m != "delete" and (b := body_for(ops[m], smp)) not in (None, {}):
+                try:
+                    r = c.request(m.upper(), url.removeprefix("/api"), json=b,
+                                  headers={**me.h, "Idempotency-Key": os.urandom(8).hex()})  # fmt: skip
+                    rep["write_retried"] = rep.get("write_retried", 0) + 1
+                except httpx.HTTPError:
+                    pass
             rep["write_done"] += 1
             rep["write_status"][str(r.status_code)] += 1
-            if r.status_code < 300:
+            if r.status_code < 300 and any(n.endswith("id") for n in re.findall(r"{(\w+)}", path)):
                 rep["write_2xx"].append({"as": me.label, "of": other, "method": m, "url": url, "body": r.text[:160]})
 
 
@@ -262,11 +304,15 @@ def main():
     A, B = sign_in(base, db, x.a), sign_in(base, db, x.b)
     people = [kkt, A, B] + ([sign_in(base, db, x.staff)] if x.staff else [])
     cos = {w.cid: w.label.split(":")[0] for w in (kkt, A, B)}
-    paths = httpx.get(f"{base}/api/openapi.json", timeout=60).json()["paths"]
+    spec = httpx.get(f"{base}/api/openapi.json", timeout=60).json()
+    paths = spec["paths"]
+    SCHEMAS.update(spec.get("components", {}).get("schemas", {}))
     raw = {cid: footprint(db, cid) for cid in cos}
     # numbers restart per company (BK-2627-0001 exists in every company): a word only counts if it is not also ours
     fp = {cid: (ids, words - set().union(*(raw[o][1] for o in cos if o != cid))) for cid, (ids, words) in raw.items()}
     smp = {cid: samples(db, cid) for cid in cos}
+    # an id a company itself typed into a request (an earlier attack run) is echoed back in its own history: not a leak
+    echoed = {cid: set(db.audit_logs.distinct("entity_id", {"company_id": cid})) for cid in cos}
     rep = {"get_total": 0, "get_done": set(), "excluded": {}, "status": Counter(), "leaks": [], "errors": [],
            "write_total": 0, "write_done": 0, "write_status": Counter(), "write_2xx": []}  # fmt: skip
     with httpx.Client(base_url=base + "/api", timeout=180, headers={"x-rate-limit-bypass": bypass_token()}) as c:
@@ -274,21 +320,22 @@ def main():
             for cid, label in cos.items():
                 if cid == me.cid:
                     continue
-                read_pass(c, paths, me, label, smp[cid], *fp[cid], rep)
-        before = {
-            cid: digest(db, cid) for cid in cos
-        }  # after the read passes: a company's own reads may lazily create rows
-        for me in people:
-            for cid, label in cos.items():
+                ids, words = fp[cid]
+                read_pass(c, paths, me, label, smp[cid], ids - echoed[me.cid], words, rep)
+        changed = {}
+        for cid, label in cos.items():  # one target at a time: only the others write, so any change in it is theirs
+            before = digest(db, cid)
+            for me in people:
                 if cid != me.cid:
                     write_pass(c, paths, me, label, smp[cid], rep)
-        after = {cid: digest(db, cid) for cid in cos}
-        changed = {cos[cid]: [k for k in before[cid] if before[cid][k] != after[cid].get(k)] for cid in cos}
+            after = digest(db, cid)
+            changed[label] = [k for k in before if before[k] != after.get(k)]
         # report caches A -> B -> A
         rpt = [p for p in paths if p.startswith(("/api/reports/", "/api/powerful/", "/api/dashboard")) and "{" not in p
                and "get" in paths[p]][:40]  # fmt: skip
         first = {p: c.get(p.removeprefix("/api"), headers=A.h).text for p in rpt}
-        b_leaks = [p for p in rpt if any(leak(c.get(p.removeprefix("/api"), headers=B.h).text, p, *fp[A.cid]))]
+        a_ids = fp[A.cid][0] - echoed[B.cid]
+        b_leaks = [p for p in rpt if any(leak(c.get(p.removeprefix("/api"), headers=B.h).text, p, a_ids, fp[A.cid][1]))]
         third = {p: c.get(p.removeprefix("/api"), headers=A.h).text for p in rpt}
         cache = {
             "routes": len(rpt),
