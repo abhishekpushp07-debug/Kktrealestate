@@ -247,11 +247,85 @@ async def after_boot(startup: dict) -> None:
         keep.cancel()
 
 
+SWEEP_S = float(os.environ.get("MC1_SWEEP_S", "300"))  # 0 = off
+SWEEP: dict = {"runs": 0}
+
+
+async def sweep_once() -> dict:
+    """MC1d runtime safety sweep: is any row of a LOCKED collection without a company (a write behind the guard's back,
+    an older build serving the database)? One index-backed existence probe per locked collection. A hit flips that
+    collection to observe at once (the rows are visible again), turns System Health red, writes a history row, then
+    the idempotent stamping step re-runs (verified backup first) and the lock returns only at 0 missing."""
+    t0 = time.perf_counter()
+    q_n = 0
+    with cs.platform("MC1d lock sweep"):
+        wm = ((await db.platform_settings.find_one({"key": "mc1_stamp"}, {"_id": 0, "value": 1})) or {}).get("value")
+        cut = ((await db.platform_settings.find_one({"key": "mc1_stamping"}, {"_id": 0, "cutover": 1})) or {}).get(
+            "cutover"
+        )
+        q_n += 2
+        if not (wm and wm.get("state") == "done" and cut):
+            return {"skipped": "stamping has not finished"}
+        found = {}
+        for coll in sorted(cs.MODES):
+            q = {"company_id": None, **ONLY.get(coll, {})}
+            if coll in cs.AUDIT:
+                q["created_at"] = {"$gte": cut}
+            q_n += 1
+            if await _db_raw[coll].find_one(q, {"_id": 1}):
+                found[coll] = await _db_raw[coll].count_documents(q)
+                q_n += 1
+    out = {"at": datetime.now(UTC).isoformat(), "checked": len(cs.MODES), "queries": q_n, "found": found,
+           "ms": round((time.perf_counter() - t0) * 1000, 1)}  # fmt: skip
+    SWEEP.update(out, runs=SWEEP["runs"] + 1, state="re-stamping" if found else "ok")
+    if found:
+        await _reopen(found)
+        await _persist_sweep()  # System Health red at once (collection + count)
+        home = await company_home.home_company_id()
+        from utils import write_audit
+
+        with cs.use_company(home, "job:mc1_sweep"):
+            await write_audit(None, "mc1.lock.reopened", "company_lock", "*", after=found, company_id=home)
+        with cs.platform("MC1d lock sweep"):
+            await db.platform_settings.update_one(
+                {"key": "mc1_sweep_history"},
+                {"$push": {"value": {"$each": [{"at": out["at"], "found": found}], "$slice": -50}}},
+                upsert=True,
+            )
+        res = await run()
+        SWEEP.update(state="ok" if res.get("state") == "done" else res.get("state"), restamp=res.get("state"))
+        out["restamp"] = {k: res.get(k) for k in ("state", "stamped", "enforced_now", "failed")}
+    await _persist_sweep()
+    return out
+
+
+async def _persist_sweep():
+    with cs.platform("MC1d lock sweep"):  # every process's System Health shows the last sweep
+        await db.platform_settings.update_one({"key": "mc1_sweep"}, {"$set": {"value": dict(SWEEP)}}, upsert=True)
+
+
+async def sweep_loop():
+    """Every SWEEP_S, on one process at a time (lease mc1_sweep)."""
+    from services.leader import try_acquire
+
+    while SWEEP_S > 0:
+        await asyncio.sleep(SWEEP_S)
+        try:
+            if (await try_acquire("mc1_sweep"))[0]:
+                await sweep_once()
+        except Exception:  # noqa: BLE001 — the next sweep tries again
+            log.exception("MC1d lock sweep failed")
+
+
 async def status() -> dict:
     """System Health: stamping state + the collections that failed verification (red)."""
     with cs.platform("System Health"):
         wm = ((await db.platform_settings.find_one({"key": "mc1_stamp"}, {"_id": 0, "value": 1})) or {}).get("value")
         bad = await db.scope_modes.find({"verified": False}, {"_id": 0, "collection": 1, "missing": 1}).to_list(None)
+        sw = ((await db.platform_settings.find_one({"key": "mc1_sweep"}, {"_id": 0, "value": 1})) or {}).get(
+            "value"
+        ) or {}
     return {"stamp": {k: (wm or {}).get(k) for k in ("state", "at", "cutover", "stamped", "took_s", "failed")},
             "running": STATE.get("state") in ("backup", "stamping"), "failed": bad, "enforced": sorted(cs.MODES),
-            "red": bool(bad) or (wm or {}).get("state") == "backup failed"}  # fmt: skip
+            "sweep": {k: sw.get(k) for k in ("at", "state", "found", "checked", "queries", "ms", "restamp")},
+            "red": bool(bad) or (wm or {}).get("state") == "backup failed" or sw.get("state") not in (None, "ok")}  # fmt: skip

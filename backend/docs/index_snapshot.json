@@ -353,6 +353,14 @@
   ],
   "unique": true
  },
+ "block_summaries.co_sweep": {
+  "key": [
+   [
+    "company_id",
+    1
+   ]
+  ]
+ },
  "block_summaries.project_id_1": {
   "key": [
    [
@@ -385,6 +393,14 @@
    ]
   ],
   "unique": true
+ },
+ "blocks.co_sweep": {
+  "key": [
+   [
+    "company_id",
+    1
+   ]
+  ]
  },
  "blocks.id_1": {
   "key": [
@@ -730,6 +746,14 @@
    ]
   ]
  },
+ "brochure_downloads.co_sweep": {
+  "key": [
+   [
+    "company_id",
+    1
+   ]
+  ]
+ },
  "brochure_downloads.lead_id_1_at_-1": {
   "key": [
    [
@@ -766,6 +790,14 @@
    ]
   ],
   "unique": true
+ },
+ "cache.co_sweep": {
+  "key": [
+   [
+    "company_id",
+    1
+   ]
+  ]
  },
  "cache.expires_at_1": {
   "expireAfterSeconds": 0,
@@ -924,6 +956,22 @@
   ],
   "unique": true
  },
+ "construction_stages.co_sweep": {
+  "key": [
+   [
+    "company_id",
+    1
+   ]
+  ]
+ },
+ "contra_entries.co_sweep": {
+  "key": [
+   [
+    "company_id",
+    1
+   ]
+  ]
+ },
  "contra_entries.date_1": {
   "key": [
    [
@@ -957,6 +1005,14 @@
    ]
   ],
   "unique": true
+ },
+ "counters.co_sweep": {
+  "key": [
+   [
+    "company_id",
+    1
+   ]
+  ]
  },
  "customer_summaries.company_id_1_engagement_score_-1": {
   "key": [
@@ -1506,6 +1562,14 @@
    }
   }
  },
+ "doc_verifications.co_sweep": {
+  "key": [
+   [
+    "company_id",
+    1
+   ]
+  ]
+ },
  "doc_verifications.co_uniq_doc_verification_code": {
   "key": [
    [
@@ -1966,6 +2030,22 @@
    ]
   ]
  },
+ "generated_documents.co_sweep": {
+  "key": [
+   [
+    "company_id",
+    1
+   ]
+  ]
+ },
+ "history_export_chunks.co_sweep": {
+  "key": [
+   [
+    "company_id",
+    1
+   ]
+  ]
+ },
  "history_export_chunks.export_id_1_n_1": {
   "key": [
    [
@@ -1974,6 +2054,14 @@
    ],
    [
     "n",
+    1
+   ]
+  ]
+ },
+ "history_exports.co_sweep": {
+  "key": [
+   [
+    "company_id",
     1
    ]
   ]
@@ -2337,6 +2425,14 @@
    ]
   ]
  },
+ "ledger_entries.co_sweep": {
+  "key": [
+   [
+    "company_id",
+    1
+   ]
+  ]
+ },
  "ledger_entries.id_1": {
   "key": [
    [
@@ -2378,6 +2474,14 @@
    ],
    [
     "date",
+    1
+   ]
+  ]
+ },
+ "letter_queue.co_sweep": {
+  "key": [
+   [
+    "company_id",
     1
    ]
   ]
@@ -2493,6 +2597,14 @@
    ]
   ]
  },
+ "notifications.co_sweep": {
+  "key": [
+   [
+    "company_id",
+    1
+   ]
+  ]
+ },
  "notifications.swept_v_1_user_id_1": {
   "key": [
    [
@@ -2559,6 +2671,22 @@
   ],
   "unique": true
  },
+ "number_skips.co_sweep": {
+  "key": [
+   [
+    "company_id",
+    1
+   ]
+  ]
+ },
+ "parking_slots.co_sweep": {
+  "key": [
+   [
+    "company_id",
+    1
+   ]
+  ]
+ },
  "parking_slots.id_1": {
   "key": [
    [
@@ -2617,6 +2745,14 @@
    ]
   ],
   "unique": true
+ },
+ "payment_plan_assignments.co_sweep": {
+  "key": [
+   [
+    "company_id",
+    1
+   ]
+  ]
  },
  "payment_plan_assignments.project_id_1_block_id_1_is_active_1": {
   "key": [
@@ -3064,10 +3200,26 @@
   ],
   "unique": true
  },
+ "portal_accounts.co_sweep": {
+  "key": [
+   [
+    "company_id",
+    1
+   ]
+  ]
+ },
  "portal_accounts.customer_id_1": {
   "key": [
    [
     "customer_id",
+    1
+   ]
+  ]
+ },
+ "portal_refresh_tokens.co_sweep": {
+  "key": [
+   [
+    "company_id",
     1
    ]
   ]
@@ -3152,6 +3304,14 @@
    ]
   ]
  },
+ "rate_cards.co_sweep": {
+  "key": [
+   [
+    "company_id",
+    1
+   ]
+  ]
+ },
  "rate_cards.id_1": {
   "key": [
    [
@@ -3191,6 +3351,14 @@
   "key": [
    [
     "expires_at",
+    1
+   ]
+  ]
+ },
+ "refresh_tokens.co_sweep": {
+  "key": [
+   [
+    "company_id",
     1
    ]
   ]
@@ -3262,11 +3430,27 @@
    ]
   ]
  },
+ "report_cache.co_sweep": {
+  "key": [
+   [
+    "company_id",
+    1
+   ]
+  ]
+ },
  "report_cache.expires_at_1": {
   "expireAfterSeconds": 0,
   "key": [
    [
     "expires_at",
+    1
+   ]
+  ]
+ },
+ "report_presets.co_sweep": {
+  "key": [
+   [
+    "company_id",
     1
    ]
   ]
@@ -3456,6 +3640,14 @@
   ],
   "unique": true
  },
+ "settings.co_sweep": {
+  "key": [
+   [
+    "company_id",
+    1
+   ]
+  ]
+ },
  "site_visits.co_uniq_visit_number": {
   "key": [
    [
@@ -3613,6 +3805,14 @@
   },
   "unique": true
  },
+ "uploads.co_sweep": {
+  "key": [
+   [
+    "company_id",
+    1
+   ]
+  ]
+ },
  "uploads.created_at_1": {
   "expireAfterSeconds": 172800,
   "key": [
@@ -3626,6 +3826,14 @@
   "key": [
    [
     "file_id",
+    1
+   ]
+  ]
+ },
+ "user_home_layouts.co_sweep": {
+  "key": [
+   [
+    "company_id",
     1
    ]
   ]
@@ -3690,6 +3898,14 @@
    }
   },
   "unique": true
+ },
+ "waivers.co_sweep": {
+  "key": [
+   [
+    "company_id",
+    1
+   ]
+  ]
  },
  "waivers.co_uniq_cn_number": {
   "key": [

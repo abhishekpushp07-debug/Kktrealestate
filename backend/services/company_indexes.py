@@ -70,4 +70,18 @@ async def ensure() -> dict:
     with cs.platform("per-company series indexes"):
         for coll, old, keys, pfe in SERIES:
             out[f"{coll}.{new_name(old)}"] = await ensure_one(coll, old, keys, pfe)
+        out["sweep"] = await ensure_sweep()
     return out
+
+
+async def ensure_sweep() -> int:
+    """MC1d: the lock's safety sweep probes {company_id: None} on every locked collection — one whose indexes do not
+    start with company_id gets a plain company_id index, so the probe is an index lookup, not a scan."""
+    n = 0
+    existing = set(await db.list_collection_names())
+    for coll in sorted(cs.SCOPED & existing):
+        info = await db[coll].index_information()
+        if not any(v["key"][0][0] == "company_id" for v in info.values()):
+            await db[coll].create_index([("company_id", ASCENDING)], name="co_sweep")
+            n += 1
+    return n

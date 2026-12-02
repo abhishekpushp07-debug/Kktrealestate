@@ -249,3 +249,50 @@ def test_rows_an_older_build_wrote_after_the_run_are_caught(scratch, monkeypatch
     assert again["state"] == "done" and again["gaps_found"] == found and len(backups) == 2
     assert left == 0 and rows == {"old": None, "r4": A}  # the pre-cutover row is not rewritten
     assert modes.get("ledger_entries") == "enforce" and modes.get("audit_logs") == "enforce"
+
+
+def test_runtime_sweep_unlocks_restamps_and_relocks(scratch, monkeypatch):
+    """MC1d: a company-less row written behind the guard's back while its collection is locked → the sweep flips the
+    collection to observe (visible again), records a history row, re-stamps (backup first) and locks again at 0."""
+    from services import company_home, company_stamp
+
+    import utils
+
+    monkeypatch.setattr(company_stamp, "SETTLE_S", 0)
+    calls, audits = [], []
+
+    async def fake_audit(actor, action, *a, **kw):
+        audits.append((action, kw.get("company_id"), kw.get("after")))
+
+    monkeypatch.setattr(utils, "write_audit", fake_audit)
+
+    async def ok_backup():
+        calls.append(1)
+        return {"verified": True, "kind": "test"}
+
+    async def go():
+        raw, db = handles()
+        for m in (company_home, company_stamp):
+            monkeypatch.setattr(m, "db", db)
+        monkeypatch.setattr(company_stamp, "_db_raw", raw)
+        real_run = company_stamp.run
+        monkeypatch.setattr(company_stamp, "run", lambda **kw: real_run(backup=ok_backup, **kw))
+        await raw.companies.insert_one({"id": A, "created_at": "2020"})
+        await raw.ledger_entries.insert_many([{"id": "e1", "amount_paise": 100}])
+        await company_stamp.run()
+        quiet = await company_stamp.sweep_once()
+        await raw.ledger_entries.insert_one({"id": "behind", "amount_paise": 7})
+        with cs.use_company(A):
+            hidden = await db.ledger_entries.count_documents({})
+        hit = await company_stamp.sweep_once()
+        hist = (await raw.platform_settings.find_one({"key": "mc1_sweep_history"}))["value"]
+        audit = audits == [("mc1.lock.reopened", A, {"ledger_entries": 1})]
+        with cs.use_company(A):
+            seen = await db.ledger_entries.count_documents({})
+        return quiet, hidden, hit, hist, audit, seen, dict(cs.MODES), await company_stamp.status()
+
+    quiet, hidden, hit, hist, audit, seen, modes, st = run(go())
+    assert quiet["found"] == {} and quiet["queries"] == quiet["checked"] + 2
+    assert hidden == 1 and hit["found"] == {"ledger_entries": 1} and hit["restamp"]["state"] == "done"
+    assert hist[-1]["found"] == {"ledger_entries": 1} and audit and len(calls) == 2
+    assert seen == 2 and modes.get("ledger_entries") == "enforce" and not st["red"] and st["sweep"]["state"] == "ok"
