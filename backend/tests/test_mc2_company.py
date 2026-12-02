@@ -344,3 +344,74 @@ def test_b3_inside_a_new_company():
     kkt = requests.get(f"{API}/staff/requests", headers=_h(session_token("admin@kkt.in", os.environ["TEST_PASSWORD"])),
                        params={"status": "pending"}).text  # fmt: skip
     assert phone not in kkt
+
+
+def test_verify_returns_the_same_user_payload_as_staff_sign_in():
+    """MC2-r1: the new Owner lands on Home — verify carries role + permissions exactly like /auth/staff/login."""
+    f, out = _create()
+    u = out["user"]
+    assert u["role_name"] == "Super Admin" and u["is_super_admin"] and len(u["permissions"]) > 50
+    lg = requests.post(
+        f"{API}/auth/staff/login", json={"code": out["company_code"], "phone": f["phone"], "pin": f["pin"]}
+    )
+    s = lg.json()["user"]
+    assert {k: s[k] for k in ("role_name", "role_names", "permissions", "is_super_admin", "company_id")} == {
+        k: u[k] for k in ("role_name", "role_names", "permissions", "is_super_admin", "company_id")
+    }
+
+
+def test_mc2_history_rows_read_as_plain_words():
+    f, out = _create()
+    code, cid = out["company_code"], _cid(out["company_code"])
+    requests.post(f"{API}/signup/owner-reset", json={"company_code": code, "phone": f["phone"]}, headers=_ip())
+    row = DB.test_email_sink.find_one({"kind": "owner_reset", "to": f["email"]}, sort=[("at", -1)])
+    tok = re.search(r"t=([\w-]+)", row["html"]).group(1)
+    new = _pin(f["phone"])
+    requests.post(f"{API}/signup/owner-reset/confirm", json={"token": tok, "pin": new, "pin_confirm": new})
+    po = _owner_h()
+    requests.post(f"{API}/platform/companies/{cid}/suspend", headers=po, json={"reason": "plain words check"})
+    requests.post(f"{API}/platform/companies/{cid}/reactivate", headers=po)
+    tp = requests.post(f"{API}/platform/companies/{cid}/reset-owner-pin", headers=po).json()["temp_pin"]
+    t = requests.post(f"{API}/auth/staff/login", json={"code": code, "phone": f["phone"], "pin": tp}).json()
+    newer = _pin(f["phone"])
+    r = requests.post(
+        f"{API}/auth/staff/first-pin", json={"pin_token": t["pin_token"], "new_pin": newer, "confirm_pin": newer}
+    )
+    assert r.status_code == 200, r.text
+    tok2 = r.json()["access_token"]
+    rows = requests.get(f"{API}/history", headers=_h(tok2), params={"page_size": 50}).json()["items"]
+    acts = {r["action"]: r for r in rows}
+    for label in ("Company created", "PIN reset by email", "Company suspended", "Company reactivated",
+                  "PIN reset by BillPe platform"):  # fmt: skip
+        assert label in acts, (label, sorted(acts))
+        assert acts[label]["changes"], label
+    assert not [a for a in acts if "_" in a or a.startswith("pin reset email")]
+
+
+def _mint(env_extra, email):
+    env = {**os.environ, "DB_NAME": TEST_DB, **env_extra}
+    return subprocess.run([sys.executable, "tools/mint_test_session.py", "--email", email, "--minutes", "5",
+                           "--reason", "pytest"], cwd=os.path.join(os.path.dirname(__file__), ".."), env=env,
+                          capture_output=True, text=True, timeout=60)  # fmt: skip
+
+
+def test_mint_test_session_refuses_on_production_like_host():
+    before = DB.refresh_tokens.count_documents({"minted": True})
+    r = _mint({"ERP_PUBLIC_URL": "https://erp.billpe.example"}, "admin@kkt.in")
+    assert r.returncode == 2 and "REFUSED" in r.stdout
+    assert DB.refresh_tokens.count_documents({"minted": True}) == before
+
+
+def test_mint_test_session_on_preview_is_capped_and_audited():
+    import json as _json
+
+    r = _mint({}, "admin@kkt.in")
+    assert r.returncode == 0, r.stdout + r.stderr
+    out = _json.loads(r.stdout)
+    ref = requests.post(f"{API}/auth/refresh", json={"refresh_token": out["kkt_rt"]})
+    assert ref.status_code == 200 and ref.json()["user"]["email"] == "admin@kkt.in"
+    row = DB.refresh_tokens.find_one(
+        {"token_hash": __import__("hashlib").sha256(ref.json()["refresh_token"].encode()).hexdigest()}
+    )
+    assert row["expires_at"] <= out["expires_at"] and row["cap_at"] == out["expires_at"]  # rotation keeps the cap
+    assert DB.audit_logs.find_one({"action": "session.minted", "entity_id": row["user_id"]})

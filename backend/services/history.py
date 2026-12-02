@@ -174,6 +174,9 @@ PLAIN = {  # B3 REQ-969: staff access rows in plain words
     "staff.reject": "Rejected staff request", "staff.pin_set": "PIN set", "staff.pin_reset": "PIN reset",
     "staff.pin_change": "PIN changed", "staff.locked": "Locked after 5 wrong PINs", "staff.unlock": "Unlocked",
     "company.code_set": "Company code set", "company.code_change": "Company code changed",
+    "staff.pin_reset_email": "PIN reset by email", "staff.pin_reset_platform": "PIN reset by BillPe platform",
+    "company.create": "Company created", "company.suspend": "Company suspended",
+    "company.reactivate": "Company reactivated", "session.minted": "Preview test session started",
 }  # fmt: skip
 NON_LOGIN = ("entity_types", "fields", "project_id", "tower_id")
 

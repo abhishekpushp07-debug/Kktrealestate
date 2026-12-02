@@ -5,6 +5,7 @@ import os
 from fastapi import APIRouter, Request, Response
 from pydantic import Field
 
+from core import company_scope as cs
 from deps import enforce_rate_limit
 from routers.auth import _token_response
 from services import company_signup as CS
@@ -73,8 +74,9 @@ async def verify(body: VerifyIn, request: Request, response: Response):
     ip = client_ip(request)
     await enforce_rate_limit(f"public:signup-verify:{ip}", 30, 600)
     owner = await CS.verify(body.request_id, body.code, ip)
-    out = await _token_response(owner, request, response)
-    out["company_code"] = owner and (await _code(owner["company_id"]))
+    with cs.use_company(owner["company_id"], "mc2.signup_session"):  # the same user payload as staff sign-in
+        out = await _token_response(owner, request, response)
+    out["company_code"] = await _code(owner["company_id"])
     return out
 
 

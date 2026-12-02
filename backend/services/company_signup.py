@@ -229,8 +229,9 @@ async def create_company(req: dict, ip: str) -> dict:
             done.append("users")
             _fault("final")
             _fault("audit")  # history rows are append-only: the audit row is the last write (the commit point)
-            await write_audit(None, "company.create", "company", cid, company_id=cid, ip=ip,
-                              after={"name": req["company_name"], "code": req["code"], "via": "signup"})  # fmt: skip
+            await write_audit(None, "company.create", "company", cid, company_id=cid, ip=ip, before={},
+                              after={"name": req["company_name"], "company_code": req["code"], "state": req["state"],
+                                     "owner": req["full_name"]})  # fmt: skip
         await platform_log("company.create", cid, None, {"code": req["code"], "name": req["company_name"]})
         owner.pop("_id", None)
         return owner
@@ -293,7 +294,7 @@ async def confirm_owner_reset(tok: str, pin: str, pin_confirm: str, ip: str) -> 
             raise ApiError(410, "This link has expired — ask for a new one", "LINK_EXPIRED")
         await end_sessions_and_set_pin(u["id"], pin, temp=False)
         await write_audit(u, "staff.pin_reset_email", "user", u["id"], company_id=t["company_id"], ip=ip,
-                          after={"pin": "PIN reset by email"})  # fmt: skip
+                          before={}, after={"how": "Owner reset link by email"})  # fmt: skip
 
 
 async def end_sessions_and_set_pin(user_id: str, pin: str, temp: bool) -> None:

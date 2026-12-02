@@ -94,7 +94,9 @@ async def suspend(cid: str, body: ReasonIn, request: Request, user=Depends(get_c
         ids = [u["id"] for u in await db.users.find({"company_id": cid}, {"_id": 0, "id": 1}).to_list(None)]
     await db.refresh_tokens.update_many({"user_id": {"$in": ids}, "revoked": False},
                                         {"$set": {"revoked": True, "revoked_at": now_iso(), "reason": "suspended"}})  # fmt: skip
-    await _record(user, c, "company.suspend", {"reason": body.reason}, request)
+    await _record(
+        user, c, "company.suspend", {"status": "Suspended", "reason": body.reason}, request, {"status": "Active"}
+    )
     return {"status": "Suspended"}
 
 
@@ -106,7 +108,7 @@ async def reactivate(cid: str, request: Request, user=Depends(get_current_user))
     await db.companies.update_one({"id": cid}, {"$set": {"status": "Active", "updated_at": now_iso()},
                                                 "$unset": {"suspend_reason": "", "suspended_at": ""}})  # fmt: skip
     cs.SUSPENDED.discard(cid)
-    await _record(user, c, "company.reactivate", {}, request)
+    await _record(user, c, "company.reactivate", {"status": "Active"}, request, {"status": "Suspended"})
     return {"status": "Active"}
 
 
@@ -126,15 +128,15 @@ async def reset_owner_pin(cid: str, request: Request, user=Depends(get_current_u
         await CS.send_email(o["verified_email"], "Your BillPe Owner PIN was reset",
                             f"<p>BillPe support reset the Owner PIN for {c['name']}. Sign in with the temporary PIN "
                             "you were given and set a new one.</p>", "owner_pin_notice")  # fmt: skip
-    await _record(user, c, "staff.pin_reset_platform", {"pin": "PIN reset by BillPe platform"}, request)
+    await _record(user, c, "staff.pin_reset_platform", {"how": "Reset by BillPe platform", "temporary": True}, request)
     return {"temp_pin": pin, "message": "Shown once — give it to the Owner"}
 
 
-async def _record(user: dict, c: dict, action: str, detail: dict, request: Request) -> None:
+async def _record(user: dict, c: dict, action: str, detail: dict, request: Request, before: dict | None = None) -> None:
     await CS.platform_log(action, c["id"], user, {**detail, "company": c.get("name"), "code": c.get("company_code")})
     with cs.use_company(c["id"], "mc2.platform_history"):  # the row belongs to that company's history
         await write_audit({"id": "platform", "name": "BillPe platform"}, action, "company", c["id"],
-                          company_id=c["id"], after=detail, ip=client_ip(request))  # fmt: skip
+                          company_id=c["id"], before=before or {}, after=detail, ip=client_ip(request))  # fmt: skip
 
 
 @router.get("/log")

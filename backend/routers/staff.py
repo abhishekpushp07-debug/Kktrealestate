@@ -9,6 +9,7 @@ from fastapi import APIRouter, Depends, Request, Response
 from pydantic import Field
 from pymongo.errors import DuplicateKeyError
 
+from core import company_scope as cs
 from db import db
 from deps import create_access_token, enforce_rate_limit, get_current_user
 from routers.auth import RT_COOKIE, _hash_token, _login_event, _mfa_policy_requires, _token_response, hash_password
@@ -174,6 +175,7 @@ async def first_pin(body: FirstPinIn, request: Request, response: Response):
         assert payload.get("type") == "pin_change"
     except Exception:  # noqa: BLE001
         raise ApiError(401, "This step expired — sign in again", "INVALID_TOKEN")
+    cs.set_company(payload.get("cid"))  # MC2-r1: the first-PIN step runs as the token's company (like the MFA step)
     user = await db.users.find_one({"id": payload["sub"], "is_active": True}, {"_id": 0})
     if not user or not user.get("pin_temp"):
         raise ApiError(401, "This step expired — sign in again", "INVALID_TOKEN")

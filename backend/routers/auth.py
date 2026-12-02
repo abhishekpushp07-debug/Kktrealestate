@@ -117,8 +117,12 @@ async def set_password(user_id: str, new_pw: str, clear_must_change: bool = True
     )
 
 
-async def issue_refresh_token(user: dict, request: Request) -> str:
+async def issue_refresh_token(user: dict, request: Request, cap_at: str | None = None) -> str:
+    """cap_at (MC2-r1 minted test sessions): rotation never carries the session past it."""
     token = secrets.token_urlsafe(48)
+    exp = datetime.now(UTC) + timedelta(days=REFRESH_DAYS)
+    if cap_at:
+        exp = min(exp, datetime.fromisoformat(cap_at))
     await db.refresh_tokens.insert_one(
         {
             "id": new_id(),
@@ -130,8 +134,9 @@ async def issue_refresh_token(user: dict, request: Request) -> str:
             "user_agent": request.headers.get("user-agent", "")[:300],
             "created_at": now_iso(),
             "last_seen_at": now_iso(),
-            "expires_at": (datetime.now(UTC) + timedelta(days=REFRESH_DAYS)).isoformat(),
-            "expires_dt": datetime.now(UTC) + timedelta(days=REFRESH_DAYS),
+            "expires_at": exp.isoformat(),
+            "expires_dt": exp,
+            **({"cap_at": cap_at} if cap_at else {}),
         }
     )
     return token
@@ -187,11 +192,13 @@ def _check_csrf(request: Request, stored: dict | None) -> None:
         raise ApiError(403, "CSRF token missing or invalid", "CSRF_REQUIRED")
 
 
-async def _token_response(user: dict, request: Request, response: Response | None = None) -> dict:
+async def _token_response(
+    user: dict, request: Request, response: Response | None = None, cap_at: str | None = None
+) -> dict:
     co = await db.companies.find_one({"id": user.get("company_id")}, {"_id": 0, "status": 1})
     if (co or {}).get("status") == "Suspended":  # MC2 REQ-1038
         raise ApiError(403, "This company is suspended — contact BillPe support", "COMPANY_SUSPENDED")
-    rt = await issue_refresh_token(user, request)
+    rt = await issue_refresh_token(user, request, cap_at)
     csrf = secrets.token_hex(16)
     await db.refresh_tokens.update_one({"token_hash": _hash_token(rt)}, {"$set": {"csrf": csrf}})
     if response is not None:
@@ -417,7 +424,7 @@ async def refresh(request: Request, response: Response, body: RefreshBodyIn | No
     )
     if rotated is None:
         raise ApiError(401, "Refresh token already used", "REFRESH_TOKEN_REUSED")
-    return await _token_response(user, request, response)
+    return await _token_response(user, request, response, stored.get("cap_at"))
 
 
 @router.post("/logout")
