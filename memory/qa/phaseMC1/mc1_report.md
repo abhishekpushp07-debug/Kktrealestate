@@ -147,4 +147,12 @@ the 98 company-less system audit rows are not rewritten — read as the home com
 - Both suites from scratch: shards 3–4 all passed in both modes. Shard 1: F5 (historic) plus one import-order slip
   in the sweep test, fixed in 4d35c8d. Shard 2: the B4 single-flight test, blocked by a stale "running" backup row
   (32acc8f97341) left on the preview when a hot reload killed the first catch-up backup. That is the backlog item
-  B4-r1 fixes next; it ages out of the 3 h window at 13:22 UTC. Re-runs at the final HEAD below.
+  B4-r1 fixes next; it ages out of the 3 h window at 13:22 UTC.
+- Re-runs at the final HEAD after 13:22 UTC: sa shard 1 = F5 only (477 passed), sa shard 2 = 291 passed, rs shard 2 =
+  293 passed. **Both suites: only F5, in both modes.**
+- Preview Q-96 IDENTICAL from the catch-up stamp to the end of the gates. Its index set has every snapshot index; the
+  old single-field uniques are gone (compound only). 112 collections locked, 0 company-less rows.
+- Lab scratch DBs dropped: kkt_mc1d_r4src, kkt_mc1_unit_30428, kkt_test_mc0. The labs' own copies
+  (kkt_mc1d_r4/_vol/_sweep, kkt_mc1_iso, kkt_mc1_race2, mc1race on the throwaway replica set) are dropped by each lab.
+- Evidence: /root/kkt_qa_archive/phase-mc1d/ (final/, race/summary.txt, labs/summary.txt, sweep_lab.json,
+  preview_index_check.txt, q96_preview_*.json).
