@@ -118,3 +118,20 @@ new company. B3's q180 now checks each phone user against its own request's comp
   harness 384 · 0 · 0 · 8 order-only; FIN 396 · 0 · 0 · 209 order-only; CI clean; SERVED == FRESH; both suites
   (standalone 386+426+286+433, replica 386+426+288+433 passed; only the historical F5); Q-96 IDENTICAL both modes.
   test_mc2_company.py now 21 tests.
+
+## MC2-r2 (tag phase-mc2-r2) — retest iteration 67 follow-up
+1. "Company created" showed Company code "•••• (masked)" and no State: the history's secret-field rule matched "pan"
+   inside "com**pan**y_code". The rule now matches PAN only as its own word (pan, pan_number, customer_pan, pan_masked
+   stay masked; company_code / company_name are not). The row now carries Name, Company code, State — all three show
+   in the list (it shows 3 changes) and the detail. Audit rows are append-only: earlier tscheck "Company created" rows
+   keep their masked code (stored masked at write time); new rows only. Leak/secret/PIN/history/audit tests re-run
+   (351 passed; the two -k subset failures pass in full order / in the gates).
+2. Effective access: both Super Admins already resolved to all 383 codes (252 = the stored role list, identical in
+   both companies — the tester compared a stored count with an effective one). Rule now enforced + tested: a
+   new company's effective set == KKT Super Admin's minus platform-only codes (admin.data.backup, admin.data.reseed,
+   admin.demo_refresh.run — never effective outside the home company; admin.system_health.view stays because it also
+   opens company-level stage / propagation health). Also found: /api/admin/start-fresh (one-time production start) and
+   /api/admin/story-marker were missing from the platform-only paths — added (403 for other companies, tested).
+3. Tidy: purged TS9153 (301c4e48-7c19-4201-a1af-63a0b653e10e, 796 rows), TS1585 (2a488613-cf7f-4410-bab4-34dd23dcc6ec,
+   100 rows), TS2211 (7e132729-f3d0-40ae-b636-796fe4e516fa, 95 rows) — archives in memory/qa/phaseMC2/purged/. Kept
+   TS4821, TS5932 and the tester's current Owner fixture TS6370 (credentials in test_credentials.md).

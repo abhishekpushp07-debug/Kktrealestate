@@ -9,6 +9,8 @@ PLATFORM_PATHS = (
     "/api/admin/backup",  # /backup, /backup/now, /backup/supabase-now, /backup/dl, /backups…
     "/api/admin/reseed",
     "/api/admin/first-launch",
+    "/api/admin/start-fresh",  # MC2-r2: the one-time production start step
+    "/api/admin/story-marker",  # MC2-r2: the demo story marker
     "/api/admin/ops",
     "/api/admin/scope",
     "/api/admin/load-test",
@@ -24,6 +26,11 @@ PLATFORM_PATHS = (
 
 def is_platform_company(user: dict | None) -> bool:
     return bool(user) and bool(cs.HOME["id"]) and user.get("company_id") == cs.HOME["id"]
+
+
+# MC2-r2: permissions whose only use is a platform-level control — never effective outside the home company
+# (admin.system_health.view stays: it also opens company-level health — stage / propagation health)
+PLATFORM_PERMS = frozenset({"admin.data.backup", "admin.data.reseed", "admin.demo_refresh.run"})
 
 
 def login_scope(user: dict) -> dict:

@@ -3,6 +3,7 @@ company's isolation + platform-only 403s, Owner PIN reset by email, the Platform
 Owner PIN, platform log, no business data), the sign-up switch off on a production-like boot, the sink refused there."""
 
 import asyncio
+import json
 import os
 import random
 import re
@@ -415,3 +416,40 @@ def test_mint_test_session_on_preview_is_capped_and_audited():
     )
     assert row["expires_at"] <= out["expires_at"] and row["cap_at"] == out["expires_at"]  # rotation keeps the cap
     assert DB.audit_logs.find_one({"action": "session.minted", "entity_id": row["user_id"]})
+
+
+def test_company_created_row_shows_code_and_state_in_list_and_detail():
+    """MC2-r2: the company code is not a secret inside its own company ("company" is not a PAN)."""
+    f, out = _create()
+    h = _h(out["access_token"])
+    rows = requests.get(f"{API}/history", headers=h, params={"page_size": 50}).json()["items"]
+    row = next(r for r in rows if r["action"] == "Company created")
+    want = {"Company code": out["company_code"], "State": "Bihar", "Name": f["company_name"]}
+    assert {c["label"]: c["new"] for c in row["changes"]} == want
+    det = requests.get(f"{API}/history/{row['id']}", headers=h).json()
+    assert {c["label"]: c["new"] for c in det["changes"]} == want and "masked" not in json.dumps(det).lower()
+
+
+def test_real_secrets_stay_masked_in_history():
+    from services.audit_diff import SENSITIVE, changed_fields
+
+    for k in ("pan", "pan_number", "customer_pan", "aadhaar", "password", "pin_token", "otp", "bank_account_number"):
+        assert SENSITIVE.search(k), k
+    ch = changed_fields({}, {"pan": "ABCDE1234F", "company_code": "TS1234", "company_name": "X"})
+    by = {c["field"]: c for c in ch}
+    assert "ABCDE1234F" not in json.dumps(by["pan"]) and by["company_code"]["new"] == "TS1234"
+
+
+def test_new_owner_has_kkt_super_admin_access_minus_platform_only():
+    """MC2-r2: effective permissions of a new company's Owner == KKT Super Admin's minus the platform-only codes."""
+    from services.platform import PLATFORM_PERMS
+
+    f, out = _create()
+    owner = set(requests.get(f"{API}/auth/me", headers=_h(out["access_token"])).json()["permissions"])
+    kkt = set(requests.get(f"{API}/auth/me", headers=_h(session_token("admin@kkt.in", os.environ["TEST_PASSWORD"]))).json()["permissions"])  # fmt: skip
+    assert PLATFORM_PERMS <= kkt and owner == kkt - PLATFORM_PERMS
+    for code in ("audit.history.view", "audit.history.export", "users.staff.approve", "admin.settings.edit"):
+        assert code not in kkt or code in owner, code
+    h = _h(out["access_token"])
+    for p in ("admin/start-fresh", "admin/story-marker"):
+        assert requests.get(f"{API}/{p}", headers=h).status_code == 403, p

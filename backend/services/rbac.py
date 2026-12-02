@@ -92,6 +92,8 @@ async def resolve(user: dict, roles_version: int, now_iso: str) -> dict:
             sources.setdefault(c, []).append({"type": "deny", "reason": g.get("reason")})
     if is_super:
         perms = set(ALL_PERMISSIONS)
+    if user.get("company_id") != __import__("core.company_scope", fromlist=["x"]).HOME["id"]:
+        perms -= __import__("services.platform", fromlist=["x"]).PLATFORM_PERMS  # MC2-r2: platform-only = home only
     out = {
         "permissions": perms,
         "role_names": [r["name"] for r in roles],

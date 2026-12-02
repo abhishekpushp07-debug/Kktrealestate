@@ -230,8 +230,7 @@ async def create_company(req: dict, ip: str) -> dict:
             _fault("final")
             _fault("audit")  # history rows are append-only: the audit row is the last write (the commit point)
             await write_audit(None, "company.create", "company", cid, company_id=cid, ip=ip, before={},
-                              after={"name": req["company_name"], "company_code": req["code"], "state": req["state"],
-                                     "owner": req["full_name"]})  # fmt: skip
+                              after={"name": req["company_name"], "company_code": req["code"], "state": req["state"]})  # fmt: skip
         await platform_log("company.create", cid, None, {"code": req["code"], "name": req["company_name"]})
         owner.pop("_id", None)
         return owner

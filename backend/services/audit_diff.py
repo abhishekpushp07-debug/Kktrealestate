@@ -4,7 +4,8 @@ import re
 
 MASKED = "•••• (masked)"
 SENSITIVE = re.compile(
-    r"(pan|aadhaar|aadhar|password|passwd|secret|token|otp|bank_account|account_number|ifsc|cvv|card)", re.I
+    r"((?<![a-z])pan(?![a-z])|aadhaar|aadhar|password|passwd|secret|token|otp|bank_account|account_number|ifsc|cvv|card)",
+    re.I,  # MC2-r2: "pan" only as its own word — "company_code" / "company_name" are not a PAN
 )
 SKIP = {
     "updated_at",

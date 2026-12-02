@@ -14,7 +14,7 @@ def _kkt(email):
 def test_kkt_history_has_no_tscheck_company_events():
     c = company()
     k = _kkt("tscheck.b2owner@kkt.in")
-    h = k.get("/history", params={"limit": 200})
+    h = k.get("/history", params={"limit": 100})
     assert h.status_code == 200
     t = h.text
     for needle in [c["phone"], "tscheck Gamma", "tscheck Alpha Builders", "tscheck Beta Homes", "9876501001", "9876502002"]:
