@@ -7,7 +7,7 @@ from deps import require
 from events import bus
 from services import clock
 from services.notify import notify_roles, notify_users  # noqa: F401 — re-exported for callers
-from utils import base_doc, now_iso
+from utils import ApiError, base_doc, now_iso
 
 router = APIRouter(prefix="/notifications", tags=["notifications"])
 
@@ -218,9 +218,11 @@ async def list_notifications(
 
 @router.post("/{notification_id}/read")
 async def mark_read(notification_id: str, user: dict = Depends(require("masters.project.view"))):
-    await db.notifications.update_one(
+    r = await db.notifications.update_one(
         {"id": notification_id, "user_id": user["id"]}, {"$set": {"read": True, "read_at": now_iso()}}
     )
+    if not r.matched_count:
+        raise ApiError(404, "Notification not found", "NOT_FOUND")
     return {"ok": True}
 
 

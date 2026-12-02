@@ -2,7 +2,7 @@
 
 import os
 
-from fastapi import APIRouter, Request, Response
+from fastapi import APIRouter, Depends, Request, Response
 from pydantic import Field
 
 from core import company_scope as cs
@@ -52,25 +52,22 @@ async def meta():
     return {"enabled": CS.enabled(), "states": list(T.STATES) if CS.enabled() else []}
 
 
-@router.get("/code")
+@router.get("/code", dependencies=[Depends(_on)])  # before body/query checks: off means 404 for any request
 async def code_check(request: Request, name: str = "", digits: str = ""):
-    _on()
     await enforce_rate_limit(f"public:signup-code:{client_ip(request)}", 60, 60)
     code = CS.full_code(name, digits)
     return {"code": code, "available": bool(code) and await CS.code_available(code)}
 
 
-@router.post("/start")
+@router.post("/start", dependencies=[Depends(_on)])
 async def start(body: StartIn, request: Request):
-    _on()
     ip = client_ip(request)
     await enforce_rate_limit(f"public:signup:{ip}", 10, 3600)
     return await CS.start(body.model_dump(), ip)
 
 
-@router.post("/verify")
+@router.post("/verify", dependencies=[Depends(_on)])
 async def verify(body: VerifyIn, request: Request, response: Response):
-    _on()
     ip = client_ip(request)
     await enforce_rate_limit(f"public:signup-verify:{ip}", 30, 600)
     owner = await CS.verify(body.request_id, body.code, ip)

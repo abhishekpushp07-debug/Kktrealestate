@@ -306,6 +306,9 @@ def test_production_like_boot_has_signup_off():
         assert requests.get(f"{u}/signup/meta").json() == {"enabled": False, "states": []}
         assert requests.post(f"{u}/signup/start", json=_form()).status_code == 404
         assert requests.get(f"{u}/signup/code", params={"name": "x", "digits": "1234"}).status_code == 404
+        # off is checked before the body: an empty / malformed request is refused the same way (not a 422)
+        assert requests.post(f"{u}/signup/start", json={}).status_code == 404
+        assert requests.post(f"{u}/signup/verify", json={"x": 1}).status_code == 404
     finally:
         p.kill()
 

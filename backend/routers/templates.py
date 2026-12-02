@@ -1085,6 +1085,7 @@ async def apply_plans_to_all(
     project_id: str, body: ApplyAllIn, request: Request, user: dict = Depends(require("masters.stage_plan.create"))
 ):
     ensure_project_access(user, project_id)
+    await get_or_404(db.projects, project_id, "Project", {"company_id": user["company_id"]})
     blocks = await db.blocks.find(
         {"project_id": project_id, "is_active": True, "company_id": user["company_id"]}, {"_id": 0}
     ).to_list(200)

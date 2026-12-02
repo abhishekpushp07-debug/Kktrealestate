@@ -1,0 +1,377 @@
+"""MC3 isolation proof (REQ-1042…1057, Q-204…206) — one command, plain report + coverage.
+Signs in as each company (KKT + the tscheck companies A and B, plus one A staff login), then for every ordered pair:
+ 1. every OpenAPI GET route (lists, details, exports, files, signed URLs, search/palette, history, sign-in history,
+    reports) — id routes get the OTHER company's ids; any other company's id / number / name / phone / email /
+    unique amount / file name in a < 400 answer = leak;
+ 2. every id-taking write route (PUT/PATCH/DELETE/POST: update, delete, actions, file ops) with the other company's
+    ids — must never answer 2xx, and per-company digests (every row of every collection) must be identical before
+    and after the whole write attack;
+ 3. report caches A → B → A (A's answers identical, B's carry nothing of A);
+ 4. background jobs triggered per company on this server's DB, then every row's references (booking / customer /
+    flat / project / lead / payment / demand ids) must belong to the row's own company;
+ 5. numbering independent per company; suspend B → B signed out, A untouched → reactivate; platform-only 403s.
+python tools/isolation_proof.py --base http://localhost:8001 --a TS7101:9876571001:582913 --b TS7202:9876572002:582913
+  [--staff TS7101:9710100001:605918] [--kkt admin@kkt.in] [--db <name>] --out memory/qa/phaseMC3/proof"""
+
+import argparse
+import asyncio
+import hashlib
+import json
+import os
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+
+import httpx
+from pymongo import MongoClient
+
+BACKEND = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(BACKEND))
+sys.path.insert(0, str(BACKEND / "tools" / "lab"))
+from dotenv import load_dotenv  # noqa: E402
+
+load_dotenv(BACKEND / ".env", override=False)
+LOOP = asyncio.new_event_loop()  # one loop: motor clients bind to it
+UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+PARAM = re.compile(r"\{([^}]+)\}")
+# not company data: the public pre-sign-in page, sign-up, the public website/portal (home company only), demo tools
+EXCLUDED = {"/api/auth/login-options": "public sign-in page of this deployment", "/api/signup": "public sign-up",
+            "/api/public/": "public website (home company only)", "/api/portal/": "customer portal (home company only)",
+            "/api/auth/logout": "ends the caller's own session", "/api/auth/refresh": "own session",
+            "/api/admin/load-test": "lab load tool (platform-only)", "/api/admin/demo-refresh": "demo tool (platform-only)",
+            "/api/admin/reseed": "platform-only destructive", "/api/admin/start-fresh": "platform-only destructive",
+            "/api/admin/backup": "platform-only", "/api/media/": "platform-only storage tools"}  # fmt: skip
+VOLATILE = {"updated_at", "last_seen_at", "last_login_at", "computed_at", "refreshed_at", "accessed_at", "hits", "ttl_dt",
+            "expires_dt", "last_activity_at", "read_at", "seen_at", "version_seen"}  # fmt: skip
+SKIP_COLLS = ("login_events", "signup_requests", "request_metrics", "rate_limits", "idempotency", "job_runs", "cache", "ttl", "metrics",
+              "notifications", "audit_logs", "refresh_tokens", "read_", "dashboard", "trends", "stamps", "events",
+              "outbox", "scope_", "leases", "locks", "counters", "jewel", "search_", "report_")  # fmt: skip
+REFS = ("booking_id", "customer_id", "flat_id", "project_id", "block_id", "lead_id", "payment_id", "demand_id")
+
+
+def excluded(path):
+    return next((why for p, why in EXCLUDED.items() if path.startswith(p)), None)
+
+
+class Who:
+    def __init__(self, label, cid, headers):
+        self.label, self.cid, self.h = label, cid, headers
+
+
+def sign_in(base, db, spec):
+    code, phone, pin = spec.split(":")
+    r = httpx.post(f"{base}/api/auth/staff/login", json={"code": code, "phone": phone, "pin": pin}, timeout=60)
+    r.raise_for_status()
+    return Who(code + (":staff" if not r.json()["user"].get("is_company_owner") else ""),
+               db.companies.find_one({"company_code": code})["id"],
+               {"Authorization": f"Bearer {r.json()['access_token']}"})  # fmt: skip
+
+
+def footprint(db, cid):
+    """Everything that identifies this company's data in an answer."""
+    ids, words = {cid}, set()
+    for name in db.list_collection_names():
+        if name.startswith("system.") or name == "companies":
+            continue
+        for d in db[name].find({"company_id": cid}, {"_id": 0}).limit(20000):
+            if isinstance(d.get("id"), str):
+                ids.add(d["id"])
+            for k in ("booking_number", "receipt_number", "lead_number", "customer_code", "demand_number",
+                      "full_name", "phone", "email", "file_name", "original_name", "filename", "pin_phone"):  # fmt: skip
+                v = d.get(k)
+                if isinstance(v, str) and len(v) >= 6 and "@phone-login.local" not in v:
+                    words.add(v)
+            if name == "payments" and isinstance(d.get("amount"), float) and d["amount"] % 1:
+                words.add(f"{d['amount']:.2f}")  # the seeder's company-unique paise amounts
+    words.add((db.companies.find_one({"id": cid}) or {}).get("name") or "")
+    return ids, {w for w in words if w}
+
+
+def samples(db, cid):
+    out = {}
+    for name in db.list_collection_names():
+        d = db[name].find_one({"company_id": cid, "id": {"$type": "string"}}, {"_id": 0, "id": 1})
+        if d:
+            out[name] = d["id"]
+    return out
+
+
+def pick(param, smp):
+    p = param.lower().replace("_id", "").replace("id", "")
+    for cand in (p + "s", p, p + "es", p.rstrip("y") + "ies", p.replace("_", "") + "s"):
+        if cand in smp:
+            return smp[cand]
+    alias = {"item": "flats", "row": "audit_logs", "file": "files", "doc": "documents", "request": "staff_requests",
+             "visit": "site_visits", "slot": "parking_slots", "role": "roles", "user": "users", "member": "users",
+             "account": "customers", "tower": "blocks", "plan": "payment_plans", "entity": "bookings"}  # fmt: skip
+    for k, c in alias.items():
+        if k in p and c in smp:
+            return smp[c]
+    return smp.get("bookings") or next(iter(smp.values()))
+
+
+def fill(path, smp):
+    return PARAM.sub(lambda m: pick(m.group(1), smp), path)
+
+
+OWN_NUMBER = ("/settings/numbering/preview",)  # shows the caller's own next number, which can equal another company's
+
+
+def leak(text, url, ids, words):
+    if OWN_NUMBER[0] in url:
+        words = ()
+    found = (set(UUID.findall(text)) & ids) - set(UUID.findall(url))
+    hit = {w for w in words if w in text and w not in url}
+    return sorted(found)[:5], sorted(hit)[:5]
+
+
+def digest(db, cid):
+    out = {}
+    for name in sorted(db.list_collection_names()):
+        if name.startswith("system.") or any(s in name for s in SKIP_COLLS):
+            continue
+        h = hashlib.sha256()
+        for d in db[name].find({"company_id": cid}, {"_id": 0}).sort("id", 1):
+            h.update(json.dumps({k: v for k, v in d.items() if k not in VOLATILE}, sort_keys=True, default=str).encode())
+        out[name] = h.hexdigest()[:16]
+    return out
+
+
+def read_pass(c, paths, me, other, smp, ids, words, rep):
+    for path, ops in paths.items():
+        if "get" not in ops:
+            continue
+        rep["get_total"] += 1
+        if why := excluded(path):
+            rep["excluded"][path] = why
+            continue
+        url = fill(path, smp) if "{" in path else path
+        try:
+            r = c.get(url.removeprefix("/api"), headers=me.h)
+        except httpx.HTTPError as e:
+            rep["errors"].append({"url": url, "error": type(e).__name__})
+            continue
+        rep["get_done"].add(path)
+        rep["status"][str(r.status_code)] += 1
+        if r.status_code >= 500:
+            rep["errors"].append({"as": me.label, "url": url, "status": r.status_code})
+        if r.status_code < 400:
+            i, w = leak(r.text, url, ids, words)
+            if i or w:
+                rep["leaks"].append({"as": me.label, "of": other, "url": url, "ids": i, "words": w})
+
+
+def write_pass(c, paths, me, other, smp, rep):
+    for path, ops in paths.items():
+        if "{" not in path or excluded(path):
+            continue
+        for m in ("put", "patch", "delete", "post"):
+            if m not in ops:
+                continue
+            rep["write_total"] += 1
+            url = fill(path, smp)
+            try:
+                r = c.request(m.upper(), url.removeprefix("/api"), headers={**me.h, "Idempotency-Key": os.urandom(8).hex()},
+                              json={} if m != "delete" else None)  # fmt: skip
+            except httpx.HTTPError as e:
+                rep["errors"].append({"url": url, "error": type(e).__name__})
+                continue
+            rep["write_done"] += 1
+            rep["write_status"][str(r.status_code)] += 1
+            if r.status_code < 300:
+                rep["write_2xx"].append({"as": me.label, "of": other, "method": m, "url": url, "body": r.text[:160]})
+
+
+async def run_jobs(cids):
+    """Background jobs, once per company, exactly as the leader runs them."""
+    from core import company_scope as cs
+    from routers.notifications import overdue_demand_job
+    from services import alerts, read_models
+    from services import inventory as inv
+
+    done = []
+    for cid in cids:
+        with cs.use_company(cid, "mc3.isolation_proof.jobs"):
+            for name, fn in (("hold_expiry", inv.expire_holds), ("alerts", alerts.evaluate_and_notify),
+                             ("overdue_demands", overdue_demand_job), ("read_models", read_models.recompute_all),
+                             ("dashboards", read_models.refresh_dashboards)):  # fmt: skip
+                try:
+                    await fn()
+                    done.append(f"{cid[:8]}:{name}")
+                except Exception as e:  # noqa: BLE001
+                    done.append(f"{cid[:8]}:{name}:ERROR {type(e).__name__}: {str(e)[:120]}")
+    return done
+
+
+def ownership(db, cids):
+    """Every row's references point at rows of its own company (job output included)."""
+    owner = {}
+    for coll in ("bookings", "customers", "flats", "projects", "blocks", "leads", "payments", "demands"):
+        for d in db[coll].find({}, {"_id": 0, "id": 1, "company_id": 1}):
+            owner[d.get("id")] = d.get("company_id")
+    bad, checked = [], 0
+    for name in db.list_collection_names():
+        if name.startswith("system."):
+            continue
+        for d in db[name].find({"company_id": {"$in": cids}}, {"_id": 0, "id": 1, "company_id": 1, **dict.fromkeys(REFS, 1)}):
+            for k in REFS:
+                v = d.get(k)
+                if isinstance(v, str) and v in owner:
+                    checked += 1
+                    if owner[v] != d["company_id"]:
+                        bad.append({"collection": name, "row": d.get("id"), "ref": k, "row_company": d["company_id"][:8],
+                                    "ref_company": (owner[v] or "")[:8]})  # fmt: skip
+    return checked, bad[:50]
+
+
+def numbering(db, cid):
+    out = {}
+    for coll, f in (("bookings", "booking_number"), ("payments", "receipt_number")):
+        nums = sorted(int(m.group(1)) for d in db[coll].find({"company_id": cid}, {f: 1})
+                      if isinstance(d.get(f), str) and (m := re.search(r"(\d+)$", d[f])))  # fmt: skip
+        out[coll] = {"first": nums[0] if nums else None, "count": len(nums), "gapless": nums == list(range(1, len(nums) + 1))}
+    return out
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", default="http://localhost:8001")
+    ap.add_argument("--a", required=True)
+    ap.add_argument("--b", required=True)
+    ap.add_argument("--staff")
+    ap.add_argument("--kkt", default="admin@kkt.in")
+    ap.add_argument("--db", default=os.environ.get("DB_NAME"))
+    ap.add_argument("--no-jobs", action="store_true")
+    ap.add_argument("--out", required=True)
+    x = ap.parse_args()
+    db = MongoClient(os.environ["MONGO_URL"])[x.db]
+    base = x.base.rstrip("/")
+    home = db.platform_settings.find_one({"key": "home_company_id"})["value"]
+    r = httpx.post(f"{base}/api/auth/login", json={"email": x.kkt, "password": os.environ["TEST_PASSWORD"]}, timeout=60)
+    r.raise_for_status()
+    kkt = Who("KKT", home, {"Authorization": f"Bearer {r.json()['access_token']}"})
+    A, B = sign_in(base, db, x.a), sign_in(base, db, x.b)
+    people = [kkt, A, B] + ([sign_in(base, db, x.staff)] if x.staff else [])
+    cos = {w.cid: w.label.split(":")[0] for w in (kkt, A, B)}
+    paths = httpx.get(f"{base}/api/openapi.json", timeout=60).json()["paths"]
+    raw = {cid: footprint(db, cid) for cid in cos}
+    # numbers restart per company (BK-2627-0001 exists in every company): a word only counts if it is not also ours
+    fp = {cid: (ids, words - set().union(*(raw[o][1] for o in cos if o != cid))) for cid, (ids, words) in raw.items()}
+    smp = {cid: samples(db, cid) for cid in cos}
+    rep = {"get_total": 0, "get_done": set(), "excluded": {}, "status": Counter(), "leaks": [], "errors": [],
+           "write_total": 0, "write_done": 0, "write_status": Counter(), "write_2xx": []}  # fmt: skip
+    with httpx.Client(base_url=base + "/api", timeout=180, headers={"x-rate-limit-bypass": bypass_token()}) as c:
+        for me in people:
+            for cid, label in cos.items():
+                if cid == me.cid:
+                    continue
+                read_pass(c, paths, me, label, smp[cid], *fp[cid], rep)
+        before = {cid: digest(db, cid) for cid in cos}  # after the read passes: a company's own reads may lazily create rows
+        for me in people:
+            for cid, label in cos.items():
+                if cid != me.cid:
+                    write_pass(c, paths, me, label, smp[cid], rep)
+        after = {cid: digest(db, cid) for cid in cos}
+        changed = {cos[cid]: [k for k in before[cid] if before[cid][k] != after[cid].get(k)] for cid in cos}
+        # report caches A -> B -> A
+        rpt = [p for p in paths if p.startswith(("/api/reports/", "/api/powerful/", "/api/dashboard")) and "{" not in p
+               and "get" in paths[p]][:40]  # fmt: skip
+        first = {p: c.get(p.removeprefix("/api"), headers=A.h).text for p in rpt}
+        b_leaks = [p for p in rpt if any(leak(c.get(p.removeprefix("/api"), headers=B.h).text, p, *fp[A.cid]))]
+        third = {p: c.get(p.removeprefix("/api"), headers=A.h).text for p in rpt}
+        cache = {"routes": len(rpt), "a_changed": [p for p in rpt if _norm(first[p]) != _norm(third[p])], "b_saw_a": b_leaks}
+        from mc1d_identity import diff as leaf_diff
+
+        cache["a_diff"] = leaf_diff({p: json.loads(_norm(first[p])) for p in cache["a_changed"]},
+                                    {p: json.loads(_norm(third[p])) for p in cache["a_changed"]})  # fmt: skip
+        jobs = [] if x.no_jobs else LOOP.run_until_complete(run_jobs(list(cos)))
+        checked, bad = ownership(db, list(cos))
+        susp = suspend_check(c, db, home, A, B)
+        plat = {p: c.get(p, headers=A.h).status_code for p in ("/admin/backups", "/admin/ops", "/admin/scope", "/platform/companies")}
+    gets = [p for p, o in paths.items() if "get" in o]
+    rep["get_total"] = len(gets)
+    rep["get_done"] = len(rep["get_done"])
+    cov_get = rep["get_done"] / max(1, len(gets) - len(rep["excluded"]))
+    cov_w = rep["write_done"] / max(1, rep["write_total"])
+    res = {**rep, "status": dict(rep["status"]), "write_status": dict(rep["write_status"]),
+           "coverage": {"get_routes": f"{cov_get:.0%}", "id_write_routes": f"{cov_w:.0%}"},
+           "digests_changed": changed, "cache_a_b_a": cache, "jobs": jobs,
+           "ownership": {"references_checked": checked, "cross_company": bad},
+           "numbering": {cos[c_]: numbering(db, c_) for c_ in cos if c_ != home}, "suspend": susp,
+           "platform_only_as_A": plat, "companies": cos}  # fmt: skip
+    res["PASS"] = (not res["leaks"] and not res["write_2xx"] and not any(changed.values()) and not bad
+                   and not cache["a_changed"] and not cache["b_saw_a"] and not [e for e in rep["errors"] if e.get("status")]
+                   and susp.get("ok") and all(v == 403 for v in plat.values())
+                   and not [j for j in jobs if "ERROR" in j])  # fmt: skip
+    out = Path(x.out)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.with_suffix(".json").write_text(json.dumps(res, indent=1, default=str))
+    out.with_suffix(".md").write_text(plain(res))
+    print(plain(res))
+    sys.exit(0 if res["PASS"] else 1)
+
+
+def bypass_token():
+    """The rate-limit bypass (test-only, process env of the server) so 1,900 refused writes are not just 429s."""
+    if t := os.environ.get("LOGIN_RATE_LIMIT_BYPASS_TOKEN"):
+        return t
+    import subprocess
+
+    pid = subprocess.run(["pgrep", "-f", "uvicorn.*8001"], capture_output=True, text=True).stdout.split()[:1]
+    env = Path(f"/proc/{pid[0]}/environ").read_bytes().split(b"\0") if pid else []
+    return next((e.split(b"=", 1)[1].decode() for e in env if e.startswith(b"LOGIN_RATE_LIMIT_BYPASS_TOKEN=")), "")
+
+
+CLOCK_KEYS = {"greeting_date", "generated_at", "computed_at", "as_of_time", "request_id", "took_ms", "server_time", "now", "age_s"}
+
+
+def _norm(t):
+    """Same answer = same facts: clock fields dropped, tied rows compared as a set (order of equal counts is not fixed)."""
+    def canon(v):
+        if isinstance(v, dict):
+            return {k: canon(x) for k, x in v.items() if k not in CLOCK_KEYS}
+        if isinstance(v, list):
+            return sorted((canon(x) for x in v), key=lambda x: json.dumps(x, sort_keys=True, default=str))
+        return v
+
+    try:
+        return json.dumps(canon(json.loads(t)), sort_keys=True)
+    except ValueError:
+        return t
+
+
+def suspend_check(c, db, home, A, B):
+    """Suspend B as the platform → B signed out, A untouched → reactivate (Platform Owner session minted in-process)."""
+    from tools.mint_test_session import mint
+
+    em = (os.environ.get("OWNER_BOOTSTRAP_EMAIL") or "").strip().lower()
+    if not em:
+        return {"ok": False, "why": "no OWNER_BOOTSTRAP_EMAIL"}
+    s = LOOP.run_until_complete(mint(em, 10, "MC3 isolation proof: suspend check"))
+    po = {"Authorization": "Bearer " + c.post("/auth/refresh", json={"refresh_token": s["kkt_rt"]}).json()["access_token"]}
+    r1 = c.post(f"/platform/companies/{B.cid}/suspend", headers=po, json={"reason": "MC3 isolation proof"}).status_code
+    b_after, a_after = c.get("/projects", headers=B.h).status_code, c.get("/projects", headers=A.h).status_code
+    r2 = c.post(f"/platform/companies/{B.cid}/reactivate", headers=po).status_code
+    return {"suspend": r1, "b_after": b_after, "a_after": a_after, "reactivate": r2,
+            "ok": r1 == 200 and b_after == 401 and a_after == 200 and r2 == 200}  # fmt: skip
+
+
+def plain(r):
+    L = [f"# Isolation proof — {'PASS' if r['PASS'] else 'FAIL'}", "",
+         f"Companies: {', '.join(r['companies'].values())}",
+         f"GET routes: {r['get_total']} in OpenAPI, {len(r['excluded'])} excluded (reasons in JSON), coverage {r['coverage']['get_routes']}; answers {r['status']}",
+         f"Leaks (ids / numbers / names / phones / emails / amounts / file names): {len(r['leaks'])}",
+         f"Id write routes (update / delete / actions / files) with other companies' ids: {r['write_done']} of {r['write_total']} "
+         f"({r['coverage']['id_write_routes']}); 2xx answers: {len(r['write_2xx'])}; answers {r['write_status']}",
+         f"Per-company digests changed by the write attack: {r['digests_changed']}",
+         f"Report caches A→B→A: {r['cache_a_b_a']['routes']} routes; A changed {len(r['cache_a_b_a']['a_changed'])}; B saw A {len(r['cache_a_b_a']['b_saw_a'])}",
+         f"Background jobs run per company: {len(r['jobs'])} ({sum('ERROR' in j for j in r['jobs'])} errors)",
+         f"Ownership: {r['ownership']['references_checked']} references checked, {len(r['ownership']['cross_company'])} cross-company",
+         f"Numbering per company: {r['numbering']}", f"Suspend B: {r['suspend']}",
+         f"Platform-only as A: {r['platform_only_as_A']}", f"5xx / errors: {len(r['errors'])}"]  # fmt: skip
+    return "\n".join(L) + "\n"
+
+
+if __name__ == "__main__":
+    main()

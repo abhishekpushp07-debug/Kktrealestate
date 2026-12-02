@@ -1,0 +1,66 @@
+{
+ "src": "kkt_r5_src",
+ "demo_marker_removed": 1,
+ "company_less_before": 5233,
+ "r4_moves_on_its_own": {},
+ "boot_s": 46.2,
+ "stamp": {
+  "state": "partial",
+  "stamped": 5224,
+  "failed": [
+   "settings"
+  ],
+  "backup": {
+   "verified": true,
+   "kind": "local",
+   "path": "/tmp/mc1_stamp_backup_kkt_r5_boot.bson.gz",
+   "total": 110159,
+   "sha256": "afa1b10d10c807ea5b9889d7677e2da950f7b21d5fe6813a9200c6b18bedf771"
+  },
+  "cutover": "2026-12-02T23:11:44.032583+00:00"
+ },
+ "stamp_s": 62.2,
+ "company_less_after": {
+  "settings": 7
+ },
+ "enforced": 112,
+ "observe": [],
+ "sweep": {
+  "state": null,
+  "runs": null,
+  "found": null,
+  "at": null
+ },
+ "kkt_diff_vs_release4": {
+  "/api/users": [
+   "[1].items[6].last_login_at: 2026-12-02T23:10:18.912140+00:00 \u2192 2026-12-02T23:11:45.352882+00:00"
+  ],
+  "/api/powerful/fin/FIN-3": [
+   "[1].debtors[5].oldest_bill: DM-2627-25134 \u2192 DM-2627-25136",
+   "[1].debtors[7].oldest_bill: DM-2627-25127 \u2192 DM-2627-25132",
+   "[1].debtors[9].oldest_bill: DM-2627-25274 \u2192 DM-2627-25275",
+   "[1].debtors[10].oldest_bill: DM-2526-15319 \u2192 DM-2526-15317",
+   "[1].debtors[30].oldest_bill: DM-2627-25256 \u2192 DM-2627-25257",
+   "[1].top[5].oldest_bill: DM-2627-25134 \u2192 DM-2627-25136"
+  ],
+  "/api/powerful/cus/CUS-3": [
+   "[1].cards[2].about: Plinth (DM-2526-15319) \u2192 Booking (DM-2526-15317)",
+   "[1].cards[43].about: On booking (DM-2627-25256) \u2192 Plinth (DM-2627-25257)",
+   "[1].cards[45].about: Booking (DM-2627-25134) \u2192 Plinth (DM-2627-25136)",
+   "[1].cards[48].about: On booking (DM-2627-25274) \u2192 Plinth (DM-2627-25275)",
+   "[1].cards[50].about: Booking (DM-2627-25127) \u2192 Top Slab (DM-2627-25132)"
+  ]
+ },
+ "kkt_surfaces": 24,
+ "kkt_non_200": {},
+ "signup_unreachable": {
+  "meta": 200,
+  "code": 404,
+  "start": 422,
+  "verify": 422
+ },
+ "companies": 1,
+ "refused": 0,
+ "q96_identical": true,
+ "PASS": false
+}
