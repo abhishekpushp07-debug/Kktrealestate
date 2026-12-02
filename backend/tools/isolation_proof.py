@@ -162,6 +162,24 @@ def read_pass(c, paths, me, other, smp, ids, words, rep):
             i, w = leak(r.text, url, ids, words)
             if i or w:
                 rep["leaks"].append({"as": me.label, "of": other, "url": url, "ids": i, "words": w})
+        # search / palette / filters: the other company's name as the search text, its ids as every *_id filter
+        qp = [x["name"] for x in ops["get"].get("parameters", []) if x.get("in") == "query"]
+        params = {n: smp["_probe"] for n in qp if n in ("q", "search", "query", "term", "name")}
+        params |= {n: pick(n, smp) for n in qp if n.endswith("_id")}
+        if not params:
+            continue
+        try:
+            r = c.get(url.removeprefix("/api"), headers=me.h, params=params)
+        except httpx.HTTPError as e:
+            rep["errors"].append({"url": url, "error": type(e).__name__})
+            continue
+        rep["filter_calls"] = rep.get("filter_calls", 0) + 1
+        if r.status_code >= 500:
+            rep["errors"].append({"as": me.label, "url": url, "params": params, "status": r.status_code})
+        if r.status_code < 400:
+            i, w = leak(r.text, url + "?" + "&".join(f"{k}={v}" for k, v in params.items()), ids, words)
+            if i or w:
+                rep["leaks"].append({"as": me.label, "of": other, "url": url, "params": params, "ids": i, "words": w})
 
 
 SCHEMAS: dict = {}
@@ -311,6 +329,8 @@ def main():
     # numbers restart per company (BK-2627-0001 exists in every company): a word only counts if it is not also ours
     fp = {cid: (ids, words - set().union(*(raw[o][1] for o in cos if o != cid))) for cid, (ids, words) in raw.items()}
     smp = {cid: samples(db, cid) for cid in cos}
+    for cid in cos:  # the search text: one of the company's customer names
+        smp[cid]["_probe"] = (db.customers.find_one({"company_id": cid}, {"name": 1}) or {}).get("name") or cos[cid]
     # an id a company itself typed into a request (an earlier attack run) is echoed back in its own history: not a leak
     echoed = {cid: set(db.audit_logs.distinct("entity_id", {"company_id": cid})) for cid in cos}
     rep = {"get_total": 0, "get_done": set(), "excluded": {}, "status": Counter(), "leaks": [], "errors": [],
@@ -439,6 +459,7 @@ def plain(r):
          f"Companies: {', '.join(r['companies'].values())}",
          f"GET routes: {r['get_total']} in OpenAPI, {len(r['excluded'])} excluded (reasons in JSON), coverage {r['coverage']['get_routes']}; answers {r['status']}",
          f"Leaks (ids / numbers / names / phones / emails / amounts / file names): {len(r['leaks'])}",
+         f"Search / filter calls with the other company's name and ids: {r.get('filter_calls', 0)}",
          f"Id write routes (update / delete / actions / files) with other companies' ids: {r['write_done']} of {r['write_total']} "
          f"({r['coverage']['id_write_routes']}); 2xx answers: {len(r['write_2xx'])}; answers {r['write_status']}",
          f"Per-company digests changed by the write attack: {r['digests_changed']}",
