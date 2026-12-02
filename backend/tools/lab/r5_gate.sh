@@ -16,6 +16,6 @@ step proof_preview || { timeout 3600 python tools/isolation_proof.py --a TS7101:
 step proof_vol || { timeout 7200 python tools/lab/mc3_labs.py --src /root/kkt_db_backups/kkt_volume.archive.gz:kkt_volume \
   --dst kkt_mc3_vol --out $O/proof_vol > $O/proof_vol.log 2>&1; mark proof_vol; }
 step ties || { bash tools/lab/r2_volume_ties2.sh $O/ties > $O/ties_run.log 2>&1; mark ties; }
-step speed || { timeout 5400 python tools/lab/r3_speed_ab.py --r1 $R4/backend --cur /app/backend --rounds 8 --out $O/speed.json > $O/speed.log 2>&1; mark speed; }
+step speed || { timeout 5400 python tools/lab/r3_speed_ab.py --r1 $R4/backend --cur /app/backend --rounds 24 --out $O/speed.json > $O/speed.log 2>&1; mark speed; }
 step final || { KKT_ISOLATION_PROOF=1 bash tools/lab/r2_final.sh $O/final phase-release-4 > $O/final_run.log 2>&1; mark final; }
 echo "R5 GATE DONE $(date -u +%T)" >> $O/steps.txt
