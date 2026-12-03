@@ -349,6 +349,32 @@ def iter_object(path: str, chunk: int = 1 << 20):
     return _iter_stream(path, chunk)
 
 
+class ObjectMissing(LookupError):
+    """The stored object is gone (404 from the store) — found before any byte is sent."""
+
+
+def open_object(path: str, chunk: int = 1 << 20):
+    """iter_object, opened now: a missing object raises ObjectMissing here (a clean 404), not mid-response (a 500)."""
+    import itertools
+
+    import supa
+
+    gen = iter_object(path, chunk)
+    try:
+        first = next(gen)
+    except StopIteration:
+        return iter(())
+    except requests.HTTPError as e:
+        if e.response is not None and e.response.status_code == 404:
+            raise ObjectMissing(path) from e
+        raise
+    except supa.Rejected as e:
+        if e.status in (400, 404):  # Supabase answers 400 "Object not found" for a missing object
+            raise ObjectMissing(path) from e
+        raise
+    return itertools.chain([first], gen)
+
+
 def _delete(path: str) -> int:
     resp = _transient(
         lambda: requests.delete(f"{STORAGE_URL}/objects/{path}", headers={"X-Storage-Key": init_storage()}, timeout=60),

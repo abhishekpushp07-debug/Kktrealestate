@@ -18,6 +18,7 @@ import requests
 from bson import Binary
 from fastapi import APIRouter, Depends, Header, Request
 from fastapi.responses import StreamingResponse
+from starlette.concurrency import run_in_threadpool
 
 import storage
 import supa
@@ -618,11 +619,17 @@ async def download(file_id: str, request: Request, exp: int | None = None, sig: 
             )
         except (supa.Rejected, ApiError):  # the Supabase object is gone: the kept Emergent original, if any
             if not f.get("legacy_storage_key"):
-                raise ApiError(404, "File is missing from storage", "FILE_SOURCE_MISSING") from None
+                log.warning("file %s (company %s): Supabase object missing", file_id, c)
+                raise ApiError(404, "File not available", "FILE_SOURCE_MISSING") from None
             log.warning("file %s: Supabase object missing, serving the Emergent original", file_id)
             f["storage_key"] = f["legacy_storage_key"]
+    try:
+        body = await run_in_threadpool(storage.open_object, f["storage_key"])
+    except storage.ObjectMissing:
+        log.warning("file %s (company %s): stored object %s missing", file_id, c, f["storage_key"])
+        raise ApiError(404, "File not available", "FILE_SOURCE_MISSING") from None
     return StreamingResponse(
-        storage.iter_object(f["storage_key"]),
+        body,
         media_type=f["content_type"],
         headers={
             "Content-Disposition": f'attachment; filename="{safe}"',

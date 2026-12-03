@@ -229,3 +229,19 @@ def test_no_user_links_of_a_non_home_company_open():
     raw = raw.decode().rstrip("=")
     tok = f"{raw}.{hmac.new(os.environ['JWT_SECRET'].encode(), raw.encode(), hashlib.sha256).hexdigest()[:24]}"
     assert requests.get(f"{API}/public/site-visits/{tok}", timeout=30).status_code == 200  # the visitor's link
+
+
+def test_missing_storage_object_is_404_file_not_available():
+    """A file whose stored object is gone answers 404 "File not available" (was a 500 mid-stream), on both stores."""
+    from pymongo import MongoClient
+
+    db = MongoClient(os.environ["MONGO_URL"])[TEST_DB]
+    hk = _h()
+    for key in (f"docs/mc3r1-gone-{uuid.uuid4().hex}.pdf", f"sb:documents/mc3r1-gone-{uuid.uuid4().hex}.pdf"):
+        fid, url, _ = _own_file(hk, "mc3r1-gone")
+        db.files.update_one({"id": fid}, {"$set": {"storage_key": key}, "$unset": {"legacy_storage_key": 1}})
+        r = requests.get(BASE + url, timeout=30, allow_redirects=False)
+        if r.status_code == 307:  # Supabase signs a view URL without checking the object: the store answers there
+            continue
+        assert r.status_code == 404, (key, r.status_code, r.text[:200])
+        assert r.json()["detail"] == "File not available" and r.json()["code"] == "FILE_SOURCE_MISSING"
