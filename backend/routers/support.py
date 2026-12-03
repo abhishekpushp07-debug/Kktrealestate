@@ -452,9 +452,8 @@ async def photo_img(photo_id: str, request: Request, exp: int = 0, sig: str = ""
         request.url.path,
         "signed link on host",
     )
-    cs.set_company(
-        c or None
-    )  # MC3-r1: a no-user signed link runs as the company its signature binds (never the home default)
+    # MC3-r1: a no-user signed link runs as the company its signature binds (never the home default)
+    cs.set_company(c or None)
     m = await db.construction_photos.find_one(
         {"id": photo_id, "company_id": c, "is_active": True},
         {"_id": 0, "storage_key": 1, "mime": 1, "legacy_storage_key": 1, "display_key": 1, "display_mime": 1},

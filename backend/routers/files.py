@@ -543,8 +543,13 @@ async def variant(name: str):
     jpg = name.endswith(".jpg") and len(name) == 68  # 3V-D: HEIC display version
     if not (jpg or (name.endswith(".webp") and len(name) == 69)) or "/" in name:
         raise ApiError(404, "Not found", "NOT_FOUND")
+    try:
+        body = await run_in_threadpool(storage.open_object, f"variants/{name}")
+    except storage.ObjectMissing:
+        log.warning("variant %s: stored object missing", name)
+        raise ApiError(404, "File not available", "FILE_SOURCE_MISSING") from None
     return StreamingResponse(
-        storage.iter_object(f"variants/{name}"),
+        body,
         media_type="image/jpeg" if jpg else "image/webp",
         headers={"Cache-Control": "public, max-age=31536000, immutable"},
     )
@@ -599,9 +604,8 @@ async def download(file_id: str, request: Request, exp: int | None = None, sig: 
         request.url.path,
         "signed link on host",
     )
-    cs.set_company(
-        c or None
-    )  # MC3-r1: a no-user signed link runs as the company its signature binds (never the home default)
+    # MC3-r1: a no-user signed link runs as the company its signature binds (never the home default)
+    cs.set_company(c or None)
     f = await db.files.find_one({"id": file_id, "company_id": c}, {"_id": 0})
     if not f:
         raise ApiError(404, "File not found", "NOT_FOUND")

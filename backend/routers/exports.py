@@ -173,9 +173,8 @@ async def download(export_id: str, request: Request, exp: int | None = None, sig
             "Download link expired or invalid; open the Exports page for a fresh link",
             "EXPORT_LINK_INVALID",
         )
-    cs.set_company(
-        c or None
-    )  # MC3-r1: a no-user signed link runs as the company its signature binds (never the home default)
+    # MC3-r1: a no-user signed link runs as the company its signature binds (never the home default)
+    cs.set_company(c or None)
     e = await db.exports.find_one({"id": export_id, "company_id": c}, {"_id": 0})
     if not e or e["status"] != "DONE":
         raise ApiError(404, "Export not ready", "NOT_FOUND")

@@ -245,3 +245,5 @@ def test_missing_storage_object_is_404_file_not_available():
             continue
         assert r.status_code == 404, (key, r.status_code, r.text[:200])
         assert r.json()["detail"] == "File not available" and r.json()["code"] == "FILE_SOURCE_MISSING"
+    r = requests.get(f"{API}/files/variants/{'e' * 64}.webp", timeout=30)  # a public variant whose object is gone
+    assert r.status_code == 404 and r.json()["detail"] == "File not available"
