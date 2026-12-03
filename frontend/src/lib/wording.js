@@ -10,10 +10,17 @@ const RULES = [
   [/\bCounter\b/g, "Cash desk"],
   [/\bP5\b/g, "Cash"],
   [/\bp5\b(?=[ -][a-z])/g, "cash"],
+  // MC4-r1: the stylised lowercase / UPPERCASE titles and links ("roznamcha.", "view roznamcha")
+  [/\broznamcha\b/g, "cash day book"],
+  [/\bROZNAMCHA\b/g, "CASH DAY BOOK"],
+  [/\bcounter\b/g, "cash desk"],
+  [/\bCOUNTER\b/g, "CASH DESK"],
+  [/\bp5\b/g, "cash"],
   [/\bCash Cash\b/g, "Cash"],
+  [/\bcash cash\b/g, "cash"],
 ];
-const KKT = /\bKKT(?: Constructions| Builders| Real Estate)?(?: Pvt\.? Ltd\.?)?\b/g;
-const ANY = /\bP5\b|\bp5\b|\bRoznamcha\b|\bCounter\b|\bKKT\b/;
+const KKT = /\bKKT(?: Constructions| Builders| Real Estate)?(?: Pvt\.? Ltd\.?)?\b/gi;
+const ANY = /\bP5\b|\bRoznamcha\b|\bCounter\b|\bKKT\b/i;
 const ATTRS = ["placeholder", "title", "aria-label", "alt"];
 const SKIP = new Set(["SCRIPT", "STYLE", "TEXTAREA", "INPUT", "CODE", "PRE"]);
 

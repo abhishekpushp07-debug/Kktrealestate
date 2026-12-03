@@ -1,6 +1,7 @@
 """MC4 screen wording scan (REQ-1061, Q-208): sign in as a Standard English company in a real browser and read every
 screen route (ids from that company's own rows) plus the receipt / statement / allotment / cost-sheet print pages.
-Counts forbidden words in the visible text and in placeholder / title / aria-label / alt.
+Counts forbidden words (any case) in document.title, the visible text (page titles, empty states), every toast shown,
+and placeholder / title / aria-label / aria-placeholder / aria-description / alt.
 
 python tools/lab/mc4_screen_scan.py --web http://127.0.0.1:8098 --db kkt_wt_src --who TS7303:9876573003:582913 --out /tmp/s.json"""
 
@@ -16,7 +17,7 @@ from pymongo import MongoClient
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
-FORBIDDEN = re.compile(r"\bP5\b|\bp5\b|\bRoznamcha\b|\bCounter\b|\bKKT\b|[\u0900-\u097F]+")
+FORBIDDEN = re.compile(r"\bP5\b|\bRoznamcha\b|\bCounter\b|\bKKT\b|[\u0900-\u097F]+", re.I)  # MC4-r1: any case
 ROUTES = [
     "/", "/dashboard", "/projects", "/projects/{project}", "/flats", "/customers", "/customers/new",
     "/customers/{customer}", "/customers/{customer}/edit", "/leads", "/leads?tab=visits", "/bookings", "/bookings/new",
@@ -29,8 +30,16 @@ ROUTES = [
     "/print/receipt/{payment}", "/print/statement/{booking}", "/print/allotment/{booking}",
     "/print/cost-sheet/{booking}",
 ]  # fmt: skip
-ATTR_JS = """() => [...document.querySelectorAll('[placeholder],[title],[aria-label],[alt]')]
-  .flatMap(e => ['placeholder','title','aria-label','alt'].map(a => e.getAttribute(a)).filter(Boolean)).join('\\n')"""
+ATTRS = ["placeholder", "title", "aria-label", "aria-placeholder", "aria-description", "alt"]
+ATTR_JS = f"""() => [...document.querySelectorAll('{",".join(f"[{a}]" for a in ATTRS)}')]
+  .flatMap(e => {json.dumps(ATTRS)}.map(a => e.getAttribute(a)).filter(Boolean)).join('\\n')"""
+# MC4-r1: every toast that appears during the session (sonner), read and cleared per screen
+TOAST_INIT = """(() => { window.__toasts = []; new MutationObserver(() => {
+  document.querySelectorAll('[data-sonner-toast]').forEach(t => { const s = t.innerText || '';
+    if (s && !window.__toasts.includes(s)) window.__toasts.push(s); }); })
+  .observe(document, {subtree: true, childList: true, characterData: true}); })()"""
+TEXT_JS = """() => ['document.title: ' + document.title, document.body.innerText,
+  ...(window.__toasts || []).map(t => 'toast: ' + t)].join('\\n')"""
 
 
 def ids(db, cid):
@@ -50,6 +59,7 @@ async def scan(web, who, smp, extra_routes):
     async with async_playwright() as p:
         br = await p.chromium.launch()
         pg = await br.new_page(viewport={"width": 1440, "height": 900})
+        await pg.add_init_script(TOAST_INIT)
         await pg.goto(f"{web}/login", wait_until="networkidle")
         if await pg.locator('[data-testid="staff-login-code"]').count() == 0:
             for t in ("login-tab-staff", "login-staff-tab", "staff-tab"):
@@ -70,7 +80,7 @@ async def scan(web, who, smp, extra_routes):
             try:
                 await pg.goto(web + url, wait_until="networkidle", timeout=30000)
                 await pg.wait_for_timeout(700)
-                text = await pg.evaluate("() => document.title + '\\n' + document.body.innerText")
+                text = await pg.evaluate(TEXT_JS)
                 text += "\n" + await pg.evaluate(ATTR_JS)
             except Exception as e:  # noqa: BLE001 — a page that will not load is a finding
                 errors.append({"route": url, "error": str(e)[:160]})

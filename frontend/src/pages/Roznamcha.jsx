@@ -23,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { addDays, businessToday } from "@/lib/businessDay";
 import { ReasonDialog } from "@/components/common/ReasonDialog";
 import { WhyDisabled } from "@/components/common/WhyDisabled";
+import { std } from "@/lib/wording";
 
 const shift = (s, n) => addDays(s, n);
 
@@ -123,7 +124,7 @@ export default function Roznamcha({ embedded }) {
       )}
       <header className="print:hidden">
         <h1 className="e-title" data-testid="page-title">
-          roznamcha.
+          {std("roznamcha.")}
         </h1>
         <p className="e-sub">
           The P5 day book — P5 in, P5 out and what is left in hand, day by day.

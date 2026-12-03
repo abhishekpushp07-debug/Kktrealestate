@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from services.wording import CODE_KEY  # noqa: E402
 from tools.isolation_proof import PARAM, excluded, fill, samples, sign_in  # noqa: E402
 
-FORBIDDEN = re.compile(r"\bP5\b|\bp5\b|\bRoznamcha\b|\bCounter\b|\bKKT\b|[\u0900-\u097F]+")
+FORBIDDEN = re.compile(r"\bP5\b|\bRoznamcha\b|\bCounter\b|\bKKT\b|[\u0900-\u097F]+", re.I)  # MC4-r1: any case
 HINDI_OK = ("hindi", "_hi", ".hi.", ".hi", "lang", "language", "hi_")
 
 
