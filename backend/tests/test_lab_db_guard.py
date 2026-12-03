@@ -13,7 +13,9 @@ TARGET_ARG = re.compile(r'add_argument\("--(db|dst)"')
 
 def _py(code: str, db: str):
     env = {**os.environ, "DB_NAME": db}
-    return subprocess.run([sys.executable, "-c", code], cwd=BACKEND, env=env, capture_output=True, text=True, timeout=60)
+    return subprocess.run(
+        [sys.executable, "-c", code], cwd=BACKEND, env=env, capture_output=True, text=True, timeout=60
+    )
 
 
 def test_refuses_when_db_module_points_elsewhere():
@@ -22,7 +24,9 @@ def test_refuses_when_db_module_points_elsewhere():
 
 
 def test_binds_before_app_modules_load():
-    r = _py("from tools._env import bind_db; bind_db('kkt_guard_target'); import db; print(db.db.name)", "kkt_guard_other")
+    r = _py(
+        "from tools._env import bind_db; bind_db('kkt_guard_target'); import db; print(db.db.name)", "kkt_guard_other"
+    )
     assert r.returncode == 0 and r.stdout.strip().splitlines()[-1] == "kkt_guard_target", r.stderr
 
 
