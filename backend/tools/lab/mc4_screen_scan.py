@@ -55,6 +55,7 @@ async def scan(web, who, smp, extra_routes):
         await pg.fill('[data-testid="staff-login-phone"]', phone)
         await pg.fill('[data-testid="staff-login-pin"]', pin)
         await pg.click('[data-testid="staff-login-submit"]')
+        await pg.wait_for_url(lambda u: "/login" not in u, timeout=30000)
         await pg.wait_for_load_state("networkidle")
         await pg.wait_for_timeout(1500)
         for r in ROUTES + extra_routes:
