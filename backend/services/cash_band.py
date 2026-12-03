@@ -22,8 +22,15 @@ def inr(paise: int) -> str:
 async def cash_paise(booking_id: str, company_id: str) -> int:
     rows = await db.payments.aggregate(
         [
-            {"$match": {"company_id": company_id, "booking_id": booking_id, "payment_mode_code": "CASH",
-                        "status": {"$nin": list(DEAD)}, "is_active": {"$ne": False}}},
+            {
+                "$match": {
+                    "company_id": company_id,
+                    "booking_id": booking_id,
+                    "payment_mode_code": "CASH",
+                    "status": {"$nin": list(DEAD)},
+                    "is_active": {"$ne": False},
+                }
+            },
             {"$group": {"_id": None, "s": {"$sum": "$amount_paise"}}},
         ]
     ).to_list(1)

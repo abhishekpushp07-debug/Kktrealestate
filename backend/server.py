@@ -624,8 +624,8 @@ async def lifespan(app: FastAPI):
     client.close()
 
 
-from services.p5_label import P5JSONResponse  # noqa: E402
 from services import wording as _wording  # noqa: E402
+from services.p5_label import P5JSONResponse  # noqa: E402
 
 _wording.install()
 

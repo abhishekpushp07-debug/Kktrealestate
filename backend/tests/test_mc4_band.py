@@ -16,7 +16,9 @@ def test_tones_and_lines():
     b = cb.band(1_23_456_00)
     assert b["line"] == ("Cash received for this booking: ₹1,23,456 of the ₹2,00,000 government limit "
                          "(Income-tax Act 2025, s.186)")  # fmt: skip
-    assert b["note"] == "Cash advances of ₹20,000 or more for property are not allowed under s.185 — check with your CA."
+    assert (
+        b["note"] == "Cash advances of ₹20,000 or more for property are not allowed under s.185 — check with your CA."
+    )
     assert cb.inr(2_20_30_300) == "₹2,20,303" and cb.inr(99_00) == "₹99" and cb.inr(1_00_00_000_00) == "₹1,00,00,000"
 
 

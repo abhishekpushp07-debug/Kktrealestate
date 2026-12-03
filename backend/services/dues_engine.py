@@ -180,7 +180,11 @@ def rule_raise(booking: dict, cum: float, percent: float, billed: list) -> tuple
     if cum >= 99.995:
         cum = 100.0
     dc, da, _ = BR.step(
-        booking["account_agreed_paise"], booking["cash_agreed_paise"], cum, BR.is_agreed(booking), *billed,
+        booking["account_agreed_paise"],
+        booking["cash_agreed_paise"],
+        cum,
+        BR.is_agreed(booking),
+        *billed,
         cb=BR.cap_base(booking),
     )
     billed[0], billed[1] = billed[0] + dc, billed[1] + da

@@ -33,11 +33,20 @@ def main():
         f = free[0]
         cost = a.call("GET", f"/flat-cost/{f['id']}") or {}
         if not cost.get("ready"):
-            a.call("PUT", f"/flat-cost/{f['id']}", {"flat": {"mode": "per_sqft", "rate": 4200}, "version": cost.get("version")})
+            a.call(
+                "PUT",
+                f"/flat-cost/{f['id']}",
+                {"flat": {"mode": "per_sqft", "rate": 4200}, "version": cost.get("version")},
+            )
             cost = a.call("GET", f"/flat-cost/{f['id']}") or {}
         prev = a.call("POST", f"/flat-cost/{f['id']}/price", {"discount_mode": "total", "discount_total": 0, "p5": 0})
         fv = prev["total_before_gst"]
-        card = {"discount_mode": "total", "discount_total": 0, "p5": round(fv * x.p5_share), "cash_in_agreement": choice}
+        card = {
+            "discount_mode": "total",
+            "discount_total": 0,
+            "p5": round(fv * x.p5_share),
+            "cash_in_agreement": choice,
+        }
         b = a.call("POST", "/bookings", {"flat_id": f["id"], "customer_id": custs[i % len(custs)]["id"],
                                          "payment_plan_id": plan["id"], "booking_date": str(date.today()),
                                          "price": card})  # fmt: skip

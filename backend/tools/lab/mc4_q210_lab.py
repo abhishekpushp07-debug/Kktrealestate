@@ -31,7 +31,8 @@ def setup(a, db, cid):
             {"seq": 2, "name": "Possession", "percent": 70, "trigger_type": "ON_DATE", "trigger_date": "2099-01-01",
              "due_days": 15}]})  # fmt: skip
     proj = next((p for p in items(a.call("GET", "/projects")) if p["code"] == f"{TAG}P"), None) or a.call(
-        "POST", "/projects", {"name": f"{TAG} Money Heights", "code": f"{TAG}P"})
+        "POST", "/projects", {"name": f"{TAG} Money Heights", "code": f"{TAG}P"}
+    )
     if not db.blocks.count_documents({"company_id": cid, "project_id": proj["id"]}):
         ft = items(a.call("GET", "/master/flat-types"))[0]
         bt = items(a.call("GET", "/master/block-types"))[0]
@@ -82,8 +83,9 @@ def main():
     from tools._env import bind_db
 
     bind_db(x.db)
-    from pymongo import MongoClient
     import os
+
+    from pymongo import MongoClient
 
     from services import billing_rule as BR
     from services import cash_in_agreement as CIA
@@ -102,7 +104,11 @@ def main():
     def check(name, ok, **kw):
         rep["checks"].append({"check": name, "ok": bool(ok), **kw})
 
-    free = [f for f in items(a.call("GET", "/flats", project_id=proj["id"], page_size=100)) if f.get("status") == "Available"]
+    free = [
+        f
+        for f in items(a.call("GET", "/flats", project_id=proj["id"], page_size=100))
+        if f.get("status") == "Available"
+    ]
     made = db.bookings.count_documents({"company_id": cid, "project_id": proj["id"], "status": "Active"})
     for i, f in enumerate(free[: max(0, 2 * x.per_option + 4 - made)]):  # + 4: cash-0 "Include" stores Not included
         choice = ("include", "ignore")[i % 2]
@@ -116,11 +122,18 @@ def main():
         b = a.call("POST", "/bookings", {"flat_id": f["id"], "customer_id": custs[i % len(custs)]["id"],
                                          "payment_plan_id": plan["id"], "booking_date": str(date.today()), "price": card})  # fmt: skip
         if b:
-            rep["bookings"].append({"id": b["id"], "choice": choice, "share": share, "gst": card.get("gst_account_percent")})
+            rep["bookings"].append(
+                {"id": b["id"], "choice": choice, "share": share, "gst": card.get("gst_account_percent")}
+            )
     bks = list(db.bookings.find({"company_id": cid, "project_id": proj["id"]}, {"_id": 0}))
     inc = [b for b in bks if b.get("cash_in_agreement") == "included"]
     ign = [b for b in bks if b.get("cash_in_agreement") == "not_included"]
-    check("≥ per-option bookings each", len(inc) >= x.per_option and len(ign) >= x.per_option, included=len(inc), ignored=len(ign))
+    check(
+        "≥ per-option bookings each",
+        len(inc) >= x.per_option and len(ign) >= x.per_option,
+        included=len(inc),
+        ignored=len(ign),
+    )
     if not inc or not ign:
         Path(x.out).write_text(json.dumps(rep, indent=1, default=str))
         print("no bookings", json.dumps(ERRORS)[:1500])
@@ -141,7 +154,9 @@ def main():
         want_a = min(max(min(pct_of(A, 30), pct_of(base, 10)), T - P), A)
         want_c = min(P, T - want_a)
         if (got_c, got_a) != (want_c, want_a):
-            check("10 % cap at the 30 % booking stage", False, booking=b["id"], got=[got_c, got_a], want=[want_c, want_a])
+            check(
+                "10 % cap at the 30 % booking stage", False, booking=b["id"], got=[got_c, got_a], want=[want_c, want_a]
+            )
         capped += 1
         if b.get("cash_in_agreement") == "included" and P and pct_of(A, 10) < got_a <= pct_of(A + P, 10):
             edge += 1
@@ -166,7 +181,12 @@ def main():
               and av.get("agreement_value_paise") == want + sum(l.get("total_paise") or 0 for l in nb["other_charges"]
                                                                 if l.get("code") == "AGR_GST"),
               booking=b["id"], choice=b.get("cash_in_agreement"), agreement=av.get("agreement_value_paise"))  # fmt: skip
-        check("cash edit: history row only for Include", (len(followed) == 1) == (b in inc), booking=b["id"], rows=len(rows))
+        check(
+            "cash edit: history row only for Include",
+            (len(followed) == 1) == (b in inc),
+            booking=b["id"],
+            rows=len(rows),
+        )
     # cash receipts: some up to / over the limit
     for b in act(bks)[:12]:
         for amt in (random.choice([25_000, 60_000, 90_000, 1_10_000]), random.choice([0, 95_000, 1_30_000])):
@@ -180,7 +200,9 @@ def main():
         a.call("POST", "/payments", {"booking_id": b["id"], "against": "FLAT_VALUE", "payment_category": "Cash",
                                      "allocation": "auto", "amount": 40_000, "payment_date": str(date.today()),
                                      "payment_mode_id": modes["CASH"]["id"], "bank_account_id": None, "instrument": None})  # fmt: skip
-        c = a.call("POST", f"/bookings/{b['id']}/cancel", {"reason": "MC4 cancellation", "deduction": 0, "refund": 40_000})
+        c = a.call(
+            "POST", f"/bookings/{b['id']}/cancel", {"reason": "MC4 cancellation", "deduction": 0, "refund": 40_000}
+        )
         nb = db.bookings.find_one({"id": b["id"]}, {"_id": 0})
         check("cancel + refund keeps the choice and Q-210", bool(c) and nb["status"] == "Cancelled"
               and nb.get("cash_in_agreement") == b.get("cash_in_agreement") and not CIA.disagreement(nb)
@@ -191,7 +213,11 @@ def main():
         band = ao.call("GET", f"/bookings/{b['id']}/cash-band")
         rows = items(ao.call("GET", "/history/record", entity_type="booking", entity_id=b["id"]))
         check("Account-only: no band", band == {"enabled": False}, booking=b["id"])
-        check("Account-only: no cash history rows", not [h for h in rows if "cash" in json.dumps(h).lower()], booking=b["id"])
+        check(
+            "Account-only: no cash history rows",
+            not [h for h in rows if "cash" in json.dumps(h).lower()],
+            booking=b["id"],
+        )
     pw = ao.call("POST", "/powerful/sal/SAL-1", {"filters": {}}) or {}
     keys = set()
 

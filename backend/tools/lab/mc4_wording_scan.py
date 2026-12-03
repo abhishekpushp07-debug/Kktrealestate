@@ -53,7 +53,13 @@ def doc_text(ct, body):
         wb = load_workbook(io.BytesIO(body), read_only=True)
         return "\n".join(
             [ws.title for ws in wb.worksheets]
-            + [str(c) for ws in wb.worksheets for row in ws.iter_rows(values_only=True) for c in row if isinstance(c, str)]
+            + [
+                str(c)
+                for ws in wb.worksheets
+                for row in ws.iter_rows(values_only=True)
+                for c in row
+                if isinstance(c, str)
+            ]
         )
     if "csv" in ct or "text/plain" in ct or "html" in ct:
         return body.decode(errors="replace")
@@ -87,7 +93,7 @@ def exports(c, rep):
                 if "json" in res.headers.get("content-type", "") and res.status_code < 300:
                     continue  # a background book (CUS-1): the universal books below cover the job path
                 _doc(rep, url, res)
-    for preset in (c.get("/api/universal/meta").json().get("presets") or {}):
+    for preset in c.get("/api/universal/meta").json().get("presets") or {}:
         for fmt in ("pdf", "xlsx"):
             res = c.post("/api/universal/books", json={"preset": preset, "format": fmt, "filters": {}})
             if res.status_code not in (200, 202):

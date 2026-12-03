@@ -60,7 +60,9 @@ def main():
             n, bad = band_ties(c, db, me.cid)
             m, mbad = money_ties(c, db, me.cid)
         rep[w.split(":")[0]] = {"q211_bookings": n, "q211_disagree": bad, "q210_bookings": m, "q210_disagree": mbad}
-        print(f"{w.split(':')[0]}: Q-211 {n} bookings, {len(bad)} disagree · Q-210 {m} bookings with a choice, {len(mbad)} disagree")
+        print(
+            f"{w.split(':')[0]}: Q-211 {n} bookings, {len(bad)} disagree · Q-210 {m} bookings with a choice, {len(mbad)} disagree"
+        )
     if x.out:
         Path(x.out).write_text(json.dumps(rep, indent=1))
     return 0 if all(not r["q211_disagree"] and not r["q210_disagree"] for r in rep.values()) else 1

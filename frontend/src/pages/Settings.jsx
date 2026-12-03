@@ -120,7 +120,10 @@ function Appearance() {
 function BookingSettings() {
   const [s, setS] = useState(null);
   useEffect(() => {
-    api.get("/settings/bookings").then((r) => setS(r.data), () => setS(null));
+    api.get("/settings/bookings").then(
+      (r) => setS(r.data),
+      () => setS(null),
+    );
   }, []);
   if (!s?.applies) return null;
   const flip = async (on) => {
@@ -138,9 +141,15 @@ function BookingSettings() {
       <label className="mt-4 flex min-h-[44px] items-center justify-between gap-4">
         <span className="text-sm">
           Ask &ldquo;Include cash component in agreement value?&rdquo; when a booking has cash
-          <span className="block text-xs text-txt-secondary">Off = Ignore (Account only) for every new booking.</span>
+          <span className="block text-xs text-txt-secondary">
+            Off = Ignore (Account only) for every new booking.
+          </span>
         </span>
-        <Switch checked={s.cash_popup} onCheckedChange={flip} data-testid="booking-settings-cash-popup" />
+        <Switch
+          checked={s.cash_popup}
+          onCheckedChange={flip}
+          data-testid="booking-settings-cash-popup"
+        />
       </label>
     </section>
   );

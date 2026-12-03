@@ -31,7 +31,10 @@ export function CashInAgreementDialog({ open, cash, onDone }) {
   };
   return (
     <Dialog open={open} onOpenChange={(o) => !o && finish("ignore")}>
-      <DialogContent className="v2 max-w-[calc(100vw-2rem)] sm:max-w-md" data-testid="cash-agreement-dialog">
+      <DialogContent
+        className="v2 max-w-[calc(100vw-2rem)] sm:max-w-md"
+        data-testid="cash-agreement-dialog"
+      >
         {stage === "ask" ? (
           <>
             <DialogHeader>
@@ -39,8 +42,9 @@ export function CashInAgreementDialog({ open, cash, onDone }) {
                 Include cash component in agreement value?
               </DialogTitle>
               <DialogDescription>
-                Cash component: {cash}. Include makes this booking&apos;s agreement value Account + Cash — the
-                agreement, GST and the 10 % pre-agreement limit follow it. Ignore keeps it Account only.
+                Cash component: {cash}. Include makes this booking&apos;s agreement value Account +
+                Cash — the agreement, GST and the 10 % pre-agreement limit follow it. Ignore keeps
+                it Account only.
               </DialogDescription>
             </DialogHeader>
             <div className="mt-2 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
@@ -69,7 +73,8 @@ export function CashInAgreementDialog({ open, cash, onDone }) {
                 Make Ignore your default always?
               </DialogTitle>
               <DialogDescription>
-                Yes stops this question for your company. You can turn it back on in Settings → Bookings.
+                Yes stops this question for your company. You can turn it back on in Settings →
+                Bookings.
               </DialogDescription>
             </DialogHeader>
             <div className="mt-2 flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">

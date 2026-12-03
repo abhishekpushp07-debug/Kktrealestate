@@ -28,7 +28,10 @@ export function CashBand({ bookingId, band: given, refresh = 0, testId = "cash-b
         <span>{b.line}</span>
       </p>
       <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-black/10" aria-hidden>
-        <div className={`h-full ${BAR[b.tone]}`} style={{ width: `${Math.min(100, b.percent)}%` }} />
+        <div
+          className={`h-full ${BAR[b.tone]}`}
+          style={{ width: `${Math.min(100, b.percent)}%` }}
+        />
       </div>
       <p className="mt-2 text-xs opacity-80" data-testid={`${testId}-note`}>
         {b.note}

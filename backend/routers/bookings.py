@@ -376,9 +376,8 @@ async def create_booking(body: BookingIn, request: Request, user: dict = Depends
     if body.price is None:
         raise ApiError(422, "This flat is priced from its Flat cost — send the price card", "PRICE_REQUIRED")
     from routers.flat_cost import price_for
-    from services import price_booking
-
     from services import cash_in_agreement as CIA
+    from services import price_booking
 
     body.price.cash_in_agreement = CIA.choice_for(user["company_id"], body.price.cash_in_agreement)
     price = await price_for(flat, body.price)
@@ -1022,15 +1021,19 @@ def _revised_price(price: dict | None, new_c: int, new_a: int) -> dict | None:
     g_acc = PM.gst_of(base, rate)
     total_gst = price["total_gst"] - g["amount"] + g_acc
     agreement = base + total_gst
-    return price | {
-        "p5": p5,
-        "account": account,
-        "gst_account": {**g, "percent": rate, "amount": g_acc},
-        "total_gst": total_gst,
-        "total_agreement_value": agreement,
-        "total_p5": p5,
-        "total_deal_value": agreement if inc else p5 + agreement,
-    } | ({"agreement_base": base} if inc else {})
+    return (
+        price
+        | {
+            "p5": p5,
+            "account": account,
+            "gst_account": {**g, "percent": rate, "amount": g_acc},
+            "total_gst": total_gst,
+            "total_agreement_value": agreement,
+            "total_p5": p5,
+            "total_deal_value": agreement if inc else p5 + agreement,
+        }
+        | ({"agreement_base": base} if inc else {})
+    )
 
 
 async def _transfer_price(b: dict, nf: dict, cash_percent: float | None) -> dict:

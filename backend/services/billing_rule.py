@@ -45,7 +45,9 @@ def step(A: int, P: int, s: float, agreed: bool, billed_c: int, billed_a: int, c
         dc = max(0, min(room, P - billed_c))
         da = max(0, min(room - dc, A - billed_a))
         return dc, da, 0
-    a_t = min(max(min(pct_of(A, s), cap(A if cb is None else cb)), T - P), A)  # 3O: overflow to Account once P5 is fully billed
+    a_t = min(
+        max(min(pct_of(A, s), cap(A if cb is None else cb)), T - P), A
+    )  # 3O: overflow to Account once P5 is fully billed
     da = max(0, a_t - billed_a)
     c_t = min(P, T - max(a_t, billed_a))
     dc = max(0, c_t - billed_c)

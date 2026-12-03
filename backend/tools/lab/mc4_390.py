@@ -36,7 +36,9 @@ async def main(x):
                          "text": (await el.inner_text())[:200]}  # fmt: skip
             await pg.screenshot(path=str(out / f"{name}_390.png"))
         sw_el = pg.locator('[data-testid="booking-settings-cash-popup"]')
-        res["settings"]["switch_row_h"] = (await pg.locator('[data-testid="booking-settings-card"] label').bounding_box())["height"]
+        res["settings"]["switch_row_h"] = (
+            await pg.locator('[data-testid="booking-settings-card"] label').bounding_box()
+        )["height"]
         res["settings"]["switch"] = await sw_el.get_attribute("data-state")
         await br.close()
     print(json.dumps(res, indent=1, ensure_ascii=False))

@@ -34,7 +34,9 @@ ATTR_JS = """() => [...document.querySelectorAll('[placeholder],[title],[aria-la
 
 
 def ids(db, cid):
-    one = lambda coll, q=None: (db[coll].find_one({"company_id": cid, **(q or {})}, {"_id": 0, "id": 1}) or {}).get("id")  # noqa: E731
+    one = lambda coll, q=None: (db[coll].find_one({"company_id": cid, **(q or {})}, {"_id": 0, "id": 1}) or {}).get(
+        "id"
+    )  # noqa: E731
     return {"project": one("projects"), "customer": one("customers"),
             "booking": one("bookings", {"cash_in_agreement": "included"}) or one("bookings"),
             "payment": one("payments", {"payment_mode_code": "CASH"})}  # fmt: skip
@@ -94,7 +96,9 @@ def main():
     db = MongoClient(os.environ["MONGO_URL"])[x.db]
     cid = db.companies.find_one({"company_code": x.who.split(":")[0]})["id"]
     seen, hits, errors = asyncio.run(scan(x.web.rstrip("/"), x.who, ids(db, cid), x.route))
-    Path(x.out).write_text(json.dumps({"screens": seen, "forbidden": hits, "errors": errors}, indent=1, ensure_ascii=False))
+    Path(x.out).write_text(
+        json.dumps({"screens": seen, "forbidden": hits, "errors": errors}, indent=1, ensure_ascii=False)
+    )
     print(f"screens {seen} · forbidden shown {len(hits)} · errors {len(errors)}")
     return 0 if not hits and not errors else 1
 

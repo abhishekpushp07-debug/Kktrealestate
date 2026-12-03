@@ -25,7 +25,10 @@ def test_include_moves_agreement_value_gst_base_and_cap():
     assert ign == kkt  # Ignore prices exactly like KKT today
     A, P = kkt["account"], kkt["p5"]
     assert inc["gst_account"]["amount"] == PM.gst_of(A + P, inc["gst_account"]["percent"])
-    assert inc["total_agreement_value"] == A + P + inc["total_gst"] and inc["total_deal_value"] == inc["total_agreement_value"]
+    assert (
+        inc["total_agreement_value"] == A + P + inc["total_gst"]
+        and inc["total_deal_value"] == inc["total_agreement_value"]
+    )
     assert kkt["total_agreement_value"] == A + kkt["total_gst"] and "cash_in_agreement" not in kkt
     b = {"account_agreed_paise": A * 100, "cash_agreed_paise": P * 100}
     assert BR.cap_base(b) == A * 100 and BR.cap_base(b | {"cash_in_agreement": "not_included"}) == A * 100
