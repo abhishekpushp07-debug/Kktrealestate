@@ -11,6 +11,7 @@ CLASSIC, STANDARD = "kkt_classic", "standard_english"
 _CACHE: dict[str, tuple[float, str, str]] = {}  # company id → (at, wording, display name)
 TTL_S = 30.0
 _SYNC = None
+FORCED: tuple[str, str] | None = None  # set only inside the PDF / Excel worker process (run_as)
 
 # longest phrases first; "Account" stays "Account"
 _STD = [
@@ -39,6 +40,8 @@ CODE_KEY = re.compile(
 
 def profile(cid: str | None = None) -> tuple[str, str]:
     """(wording, display name) of the company (default: the current request's). Home → KKT classic."""
+    if FORCED and cid is None:
+        return FORCED
     cid = cid or cs.COMPANY.get() or cs.HOME["id"]
     if not cid or cid == cs.HOME["id"]:
         return CLASSIC, ""
@@ -62,10 +65,15 @@ def is_standard(cid: str | None = None) -> bool:
     return profile(cid)[0] == STANDARD
 
 
-def std(text, name: str | None = None):
+_DOC_KEY = re.compile(r"^p5(?=_|$)")  # a raw column key used as an Excel / PDF header ("p5", "p5_received")
+
+
+def std(text, name: str | None = None, doc: bool = False):
     """Standard English display text: P5 → Cash, Roznamcha → Cash Day Book, Counter → Cash desk, KKT → the company."""
     if not isinstance(text, str) or not ANY_STD.search(text):
         return text
+    if doc:
+        text = _DOC_KEY.sub("cash", text)
     for rx, rep in _STD_RX:
         text = rx.sub(rep, text)
     return _KKT.sub(name if name is not None else profile()[1], text)
@@ -99,12 +107,23 @@ def json_bytes(raw: bytes) -> bytes:
         return raw
 
 
+def run_as(prof: tuple[str, str], fn, *a):
+    """In the export worker process (no request context there): build with the caller's wording profile."""
+    global FORCED
+    install()
+    FORCED = prof
+    try:
+        return fn(*a)
+    finally:
+        FORCED = None
+
+
 def _wrap_text_arg(cls, name, idx):
     orig = getattr(cls, name)
 
     def f(self, *a, **k):
         if len(a) > idx and isinstance(a[idx], str) and is_standard():
-            a = (*a[:idx], std(a[idx]), *a[idx + 1 :])
+            a = (*a[:idx], std(a[idx], doc=True), *a[idx + 1 :])
         return orig(self, *a, **k)
 
     f.__wrapped__ = orig
@@ -136,7 +155,7 @@ def install():
 
     def append(self, row):
         if is_standard():
-            row = [std(v) if isinstance(v, str) else v for v in row]
+            row = [std(v, doc=True) if isinstance(v, str) else v for v in row]
         return orig(self, row)
 
     WriteOnlyWorksheet.append = append

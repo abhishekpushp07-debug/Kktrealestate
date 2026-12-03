@@ -60,6 +60,47 @@ def doc_text(ct, body):
     return ""
 
 
+def _doc(rep, url, r):
+    if r.status_code != 200:
+        rep["errors"].append({"url": url, "status": r.status_code})
+        return
+    text = doc_text(r.headers.get("content-type", ""), r.content)
+    rep["docs"] += 1 if text else 0
+    rep.setdefault("exported", []).append(url)
+    for m in list(FORBIDDEN.finditer(text))[:5]:
+        rep["shown"].append({"url": url, "doc": r.headers.get("content-type", "").split(";")[0], "word": m.group(0),
+                             "text": text[max(0, m.start() - 50) : m.end() + 50]})  # fmt: skip
+
+
+def exports(c, rep):
+    """Every Powerful report as PDF and Excel, and every universal book preset as PDF and Excel."""
+    import time
+
+    meta = c.get("/api/powerful/meta").json()
+    for sec in meta.get("sections") or []:
+        for r in sec.get("reports") or []:
+            if not r.get("ready"):
+                continue
+            for fmt in ("pdf", "xlsx"):
+                url = f"/api/powerful/{sec['key']}/{r['code']}/export/{fmt}"
+                res = c.post(url, json={"filters": {}})
+                if "json" in res.headers.get("content-type", "") and res.status_code < 300:
+                    continue  # a background book (CUS-1): the universal books below cover the job path
+                _doc(rep, url, res)
+    for preset in (c.get("/api/universal/meta").json().get("presets") or {}):
+        for fmt in ("pdf", "xlsx"):
+            res = c.post("/api/universal/books", json={"preset": preset, "format": fmt, "filters": {}})
+            if res.status_code not in (200, 202):
+                rep["errors"].append({"url": f"universal/books {preset}.{fmt}", "status": res.status_code})
+                continue
+            bid = res.json()["id"]
+            for _ in range(240):
+                if c.get(f"/api/universal/books/{bid}").json().get("status") in ("done", "failed"):
+                    break
+                time.sleep(1)
+            _doc(rep, f"/api/universal/books/{bid}/file ({preset}.{fmt})", c.get(f"/api/universal/books/{bid}/file"))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", default="http://localhost:8001")
@@ -76,7 +117,8 @@ def main():
     paths = [p for p, ops in spec["paths"].items() if "get" in ops and not excluded(p)]
     paths += [ln.strip() for ln in (Path(x.extra).read_text().splitlines() if x.extra else []) if ln.strip()]
     rep = {"who": x.who, "routes": 0, "docs": 0, "shown": [], "stored": 0, "errors": []}
-    with httpx.Client(base_url=base, headers=me.h, timeout=120) as c:
+    hdr = {**me.h, "x-rate-limit-bypass": os.environ.get("LOGIN_RATE_LIMIT_BYPASS_TOKEN", "")}
+    with httpx.Client(base_url=base, headers=hdr, timeout=120) as c:
         for p in paths:
             url = fill(p, smp) if PARAM.search(p) else p
             try:
@@ -108,6 +150,7 @@ def main():
                 for m in list(FORBIDDEN.finditer(text))[:5]:
                     rep["shown"].append({"url": url, "doc": ct.split(";")[0], "word": m.group(0),
                                          "text": text[max(0, m.start() - 50) : m.end() + 50]})  # fmt: skip
+        exports(c, rep)
     rep["forbidden_shown"] = len(rep["shown"])
     Path(x.out).write_text(json.dumps(rep, indent=1, ensure_ascii=False))
     print(f"routes {rep['routes']} · docs {rep['docs']} · forbidden shown {rep['forbidden_shown']} · "

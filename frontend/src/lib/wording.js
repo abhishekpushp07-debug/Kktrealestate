@@ -71,10 +71,18 @@ export function applyWording(user) {
     observer = null;
   }
   if (!isStandard() || typeof MutationObserver === "undefined") return;
-  document.title = std(document.title);
+  const fixTitle = () => {
+    const t = std(document.title);
+    if (t !== document.title) document.title = t;
+  };
+  fixTitle();
   fixNode(document.body);
   observer = new MutationObserver((muts) => {
     for (const m of muts) {
+      if (m.target === document.head || document.head.contains(m.target)) {
+        fixTitle();
+        continue;
+      }
       if (m.type === "characterData") fixNode(m.target);
       else if (m.type === "attributes") fixAttrs(m.target);
       else m.addedNodes.forEach(fixNode);
@@ -87,4 +95,5 @@ export function applyWording(user) {
     attributes: true,
     attributeFilter: ATTRS,
   });
+  observer.observe(document.head, { subtree: true, childList: true, characterData: true });
 }
