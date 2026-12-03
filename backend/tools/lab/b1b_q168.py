@@ -35,6 +35,9 @@ def main():
     ap.add_argument("--db", required=True)
     ap.add_argument("--before")
     a = ap.parse_args()
+    from tools._env import bind_db
+
+    bind_db(a.db)
     db = MongoClient(os.environ["MONGO_URL"])[a.db]
     roles = {r["id"]: r for r in db.roles.find({}, {"_id": 0})}
     rids = [c for c, _n in POWERFUL] + sorted(REGISTRY) + ["universal"]

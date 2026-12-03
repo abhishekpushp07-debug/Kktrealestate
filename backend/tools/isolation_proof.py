@@ -330,6 +330,9 @@ def main():
     ap.add_argument("--no-jobs", action="store_true")
     ap.add_argument("--out", required=True)
     x = ap.parse_args()
+    from tools._env import bind_db
+
+    bind_db(x.db)  # in-process jobs and the session mint use the same database as --db (never another)
     db = MongoClient(os.environ["MONGO_URL"])[x.db]
     base = x.base.rstrip("/")
     home = db.platform_settings.find_one({"key": "home_company_id"})["value"]

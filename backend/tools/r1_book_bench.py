@@ -48,4 +48,8 @@ if __name__ == "__main__":
     ap.add_argument("--preset", default="company")
     ap.add_argument("--format", default="pdf")
     ap.add_argument("--save")
-    asyncio.run(main(ap.parse_args()))
+    a = ap.parse_args()
+    from tools._env import bind_db
+
+    bind_db(a.db)
+    asyncio.run(main(a))

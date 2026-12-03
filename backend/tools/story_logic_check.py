@@ -201,6 +201,9 @@ def main():
     ap.add_argument("--db", default=os.environ["DB_NAME"])
     ap.add_argument("--today", default=clock.today_iso())
     a = ap.parse_args()
+    from tools._env import bind_db
+
+    bind_db(a.db)
     db = MongoClient(os.environ["MONGO_URL"])[a.db]
     problems = check(db, a.today) + gaps(db) + bands(db, a.today)[0] + next_stage(db)[0] + followups(db, a.today)[0]
     for p in problems[:200]:

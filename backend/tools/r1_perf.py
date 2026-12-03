@@ -46,4 +46,7 @@ async def main(dbname: str):
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--db", required=True)
-    asyncio.run(main(ap.parse_args().db))
+    from tools._env import bind_db
+
+    name = bind_db(ap.parse_args().db)
+    asyncio.run(main(name))

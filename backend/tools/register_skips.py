@@ -84,4 +84,7 @@ if __name__ == "__main__":
     ap.add_argument("--set", choices=["preview", "medium", "purged"], default="preview")
     ap.add_argument("--numbers", nargs="*", default=[], help="--set purged: numbers already removed by a hard purge")
     a = ap.parse_args()
+    from tools._env import bind_db
+
+    bind_db(a.db)
     asyncio.run(purged(a.db, a.numbers) if a.set == "purged" else main(a.db, a.set))
