@@ -335,11 +335,14 @@ def test_f5_reports_open_and_export(admin, key):
 def test_f5_project_statement_needs_project(admin):
     d = requests.get(f"{BASE}/api/reports/v3/project-statement", headers=admin, timeout=60).json()
     assert d["count"] == 0 and d["meta"]["needs"]["filter"] == "project" and d["options"]["project"]
-    pid = d["options"]["project"][0]["value"]
-    d = requests.get(
-        f"{BASE}/api/reports/v3/project-statement", headers=admin, params={"project": pid}, timeout=60
-    ).json()
-    assert d["count"] > 0
+    # the first option sorts by code; "2022-01 · Veena Vatika" has no statement rows, so any project with rows will do
+    counts = [
+        requests.get(
+            f"{BASE}/api/reports/v3/project-statement", headers=admin, params={"project": o["value"]}, timeout=60
+        ).json()["count"]
+        for o in d["options"]["project"][:6]
+    ]
+    assert any(n > 0 for n in counts), counts
 
 
 def _login(email):
