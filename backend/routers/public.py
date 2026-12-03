@@ -11,6 +11,7 @@ from urllib.parse import urlparse
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import Field, field_validator
 
+from core import company_scope as cs
 from db import db
 from deps import enforce_rate_limit
 from routers.cms import get_site
@@ -772,7 +773,8 @@ async def robots(request: Request):
 async def verify_document(code: str, request: Request):
     """Verify a footer code printed on a KKT document. Returns only document type/number/date — no customer data."""
     await enforce_rate_limit(f"public-verify:{client_ip(request)}", 30, 60)
-    doc = await db.doc_verifications.find_one(
-        {"code": code.strip().upper()}, {"_id": 0, "doc_type": 1, "number": 1, "date": 1}
-    )
+    with cs.platform("MC3-r1: a printed verification code is unique; only type / number / date are answered"):
+        doc = await db.doc_verifications.find_one(
+            {"code": code.strip().upper()}, {"_id": 0, "doc_type": 1, "number": 1, "date": 1}
+        )
     return {"valid": bool(doc), **(doc or {})}

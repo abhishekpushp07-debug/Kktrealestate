@@ -385,6 +385,7 @@ def main():
                                     {p: json.loads(_norm(third[p])) for p in cache["a_changed"]})  # fmt: skip
         jobs = [] if x.no_jobs else LOOP.run_until_complete(run_jobs(list(cos)))
         checked, bad = ownership(db, list(cos))
+        links = own_links(c, db, people)
         susp = suspend_check(c, db, home, A, B)
         plat = {
             p: c.get(p, headers=A.h).status_code
@@ -400,10 +401,10 @@ def main():
            "digests_changed": changed, "cache_a_b_a": cache, "jobs": jobs,
            "ownership": {"references_checked": checked, "cross_company": bad},
            "numbering": {cos[c_]: numbering(db, c_) for c_ in cos if c_ != home}, "suspend": susp,
-           "platform_only_as_A": plat, "companies": cos}  # fmt: skip
+           "platform_only_as_A": plat, "own_links": links, "companies": cos}  # fmt: skip
     res["PASS"] = (not res["leaks"] and not res["write_2xx"] and not any(changed.values()) and not bad
                    and not cache["a_changed"] and not cache["b_saw_a"] and not [e for e in rep["errors"] if e.get("status")]
-                   and susp.get("ok") and all(v == 403 for v in plat.values())
+                   and susp.get("ok") and links["ok"] and all(v == 403 for v in plat.values())
                    and not [j for j in jobs if "ERROR" in j])  # fmt: skip
     out = Path(x.out)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -453,6 +454,64 @@ def _norm(t):
         return t
 
 
+def _upload_own(c, me):
+    """A small PDF uploaded through the app as `me` (works on any copy: no reliance on old storage objects)."""
+    body = b"%PDF-1.4\n" + f"isolation proof {me.label} {os.urandom(4).hex()}".encode() + b"\n%%EOF\n"
+    meta = {
+        "filename": "proof.pdf",
+        "size": len(body),
+        "kind": "document",
+        "entity_type": "ticket",
+        "entity_id": "proof",
+    }
+    idem = lambda: {**me.h, "Idempotency-Key": os.urandom(8).hex()}  # noqa: E731
+    up = c.post("/uploads/init", json=meta, headers=idem())
+    assert up.status_code == 201, (me.label, up.status_code, up.text[:300])
+    up = up.json()
+    pr = c.put(f"/uploads/{up['id']}/parts/1", content=body,
+               headers={**idem(), "X-Part-Sha256": hashlib.sha256(body).hexdigest()})  # fmt: skip
+    assert pr.status_code == 200, (me.label, pr.status_code, pr.text[:300])
+    done = c.post(f"/uploads/{up['id']}/complete", headers=idem())
+    assert done.status_code in (200, 201), (me.label, done.status_code, done.text[:300])
+    return done.json()["id"], body
+
+
+def own_links(c, db, people):
+    """MC3-r1: refusals alone missed that a non-home company's own signed file links never opened. Each company
+    uploads a file, opens its own link with no session (as a browser does); the link moved to another company's file,
+    or with a changed c=, must fail. Export links: the newest DONE export of the company, when there is one."""
+    out, ok, files = {}, True, {}
+    trio = people[:3]  # KKT, A, B
+    for me in trio:
+        files[me.cid] = _upload_own(c, me)
+    for me in trio:
+        fid, body = files[me.cid]
+        other = next(o for o in trio if o.cid != me.cid)
+        u = c.get(f"/files/{fid}/url", headers=me.h).json()["url"].removeprefix("/api")
+        first = c.get(u, follow_redirects=False)  # 200 streamed, or 307 to the storage's own signed URL
+        got = c.get(u, follow_redirects=True)
+        r = {"file_own": first.status_code, "same_bytes": got.status_code == 200 and got.content == body,
+             "moved_to_other_file": c.get(u.replace(fid, files[other.cid][0])).status_code,
+             "c_changed": c.get(u.replace(f"c={me.cid}", f"c={other.cid}")).status_code}  # fmt: skip
+        ok &= (
+            r["file_own"] in (200, 307)
+            and r["same_bytes"]
+            and r["moved_to_other_file"] == 403
+            and r["c_changed"] == 403
+        )
+        e = db.exports.find_one({"company_id": me.cid, "status": "DONE"}, {"id": 1}, sort=[("created_at", -1)])
+        if (
+            e
+            and (got := c.get(f"/exports/{e['id']}", headers=me.h)).status_code == 200
+            and got.json().get("download_url")
+        ):
+            r["export_own"] = c.get(got.json()["download_url"].removeprefix("/api"), follow_redirects=False).status_code
+            ok &= r["export_own"] in (200, 410)  # 410 = past its 7-day retention (still answered as the right company)
+        out[me.label] = r
+    out["ok"] = bool(ok)
+    return out
+
+
 def suspend_check(c, db, home, A, B):
     """Suspend B as the platform → B signed out, A untouched → reactivate (Platform Owner session minted in-process)."""
     from tools.mint_test_session import mint
@@ -486,6 +545,7 @@ def plain(r):
          f"Background jobs run per company: {len(r['jobs'])} ({sum('ERROR' in j for j in r['jobs'])} errors)",
          f"Ownership: {r['ownership']['references_checked']} references checked, {len(r['ownership']['cross_company'])} cross-company",
          f"Numbering per company: {r['numbering']}", f"Suspend B: {r['suspend']}",
+         f"Own signed links open (no session), moved c= refused: {r['own_links']}",
          f"Platform-only as A: {r['platform_only_as_A']}", f"5xx / errors: {len(r['errors'])}"]  # fmt: skip
     return "\n".join(L) + "\n"
 

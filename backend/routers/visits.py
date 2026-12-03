@@ -11,6 +11,7 @@ from datetime import UTC, date, datetime, timedelta, timezone
 from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import Field, field_validator
 
+from core import company_scope as cs
 from db import db
 from deps import JWT_SECRET, enforce_rate_limit, project_scope_filter, require, require_any
 from models_out import VisitsOutPage
@@ -279,7 +280,12 @@ async def brochure_download(token: str):
     t = unsign(token)
     if t.get("t") != "brochure":
         raise ApiError(404, "Not found", "NOT_FOUND")
-    p = await db.projects.find_one({"id": t["p"]}, {"_id": 0, "id": 1, "name": 1, "website.brochure_document_id": 1})
+    with cs.platform("MC3-r1: a signed brochure token names its project, and the project its company"):
+        p = await db.projects.find_one(
+            {"id": t["p"]}, {"_id": 0, "id": 1, "name": 1, "company_id": 1, "website.brochure_document_id": 1}
+        )
+    if p:
+        cs.set_company(p["company_id"])
     d = (
         await db.documents.find_one(
             {"id": (p or {}).get("website", {}).get("brochure_document_id"), "is_active": True}, {"_id": 0}
@@ -637,9 +643,11 @@ def visit_link_minutes(visit_date: str) -> int:
 
 async def _visit_from_token(token: str) -> tuple[dict, dict]:
     t = unsign(token)
-    v = await db.site_visits.find_one({"id": t.get("v")}, {"_id": 0}) if t.get("t") == "visit" else None
+    with cs.platform("MC3-r1: a signed visit token names its visit, and the visit its company"):
+        v = await db.site_visits.find_one({"id": t.get("v")}, {"_id": 0}) if t.get("t") == "visit" else None
     if not v:
         raise ApiError(404, "Visit not found", "NOT_FOUND")
+    cs.set_company(v["company_id"])
     if v["status"] in ("Completed", "No-show"):
         raise ApiError(410, "This link is no longer valid", "LINK_REVOKED")
     return v, await db.projects.find_one({"id": v["project_id"]}, {"_id": 0})

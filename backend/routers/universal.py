@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, Request
 from fastapi.responses import Response
 from pydantic import BaseModel, Field
 
+from core import company_scope as cs
 from db import db
 from deps import require_any
 from report_codes import UNIVERSAL
@@ -293,6 +294,9 @@ async def book_download(book_id: str, exp: int = 0, sig: str = "", c: str = ""):
 
     if not exp or exp < time.time() or not hmac.compare_digest(sig, _sign(f"book:{c}:{book_id}", exp)):
         raise ApiError(403, "Link expired or invalid; build or open the book again", "FILE_LINK_INVALID")
+    cs.set_company(
+        c or None
+    )  # MC3-r1: a no-user signed link runs as the company its signature binds (never the home default)
     j = await db.report_books.find_one({"id": book_id, "company_id": c}, {"_id": 0, "created_at_dt": 0})
     if not j:
         raise ApiError(404, "Book not found", "NOT_FOUND")

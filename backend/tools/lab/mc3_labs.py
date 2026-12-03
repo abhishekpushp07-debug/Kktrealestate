@@ -10,6 +10,7 @@ import sys
 
 BACKEND = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(BACKEND, "tools", "lab"))
+sys.path.insert(0, BACKEND)
 from mc1_stamp_lab import PORT, env_for, restore, serve, stamp_proc  # noqa: E402
 from pymongo import MongoClient  # noqa: E402
 
@@ -21,6 +22,10 @@ def main():
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     assert a.dst not in ("test_database", os.environ.get("DB_NAME")), "lab copies only"
+    from tools import fake_storage, fake_supabase
+
+    fake_storage.use_fake()  # the proof uploads its own files: the local fakes, never real storage
+    fake_supabase.use_fake()
     restore(a.src, a.dst)
     st = stamp_proc(a.dst, None)
     base = f"http://127.0.0.1:{PORT}"

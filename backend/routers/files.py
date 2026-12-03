@@ -21,6 +21,7 @@ from fastapi.responses import StreamingResponse
 
 import storage
 import supa
+from core import company_scope as cs
 from db import db
 from deps import get_current_user, require
 from services import clock, file_access, heic, signing
@@ -597,6 +598,9 @@ async def download(file_id: str, request: Request, exp: int | None = None, sig: 
         request.url.path,
         "signed link on host",
     )
+    cs.set_company(
+        c or None
+    )  # MC3-r1: a no-user signed link runs as the company its signature binds (never the home default)
     f = await db.files.find_one({"id": file_id, "company_id": c}, {"_id": 0})
     if not f:
         raise ApiError(404, "File not found", "NOT_FOUND")

@@ -10,6 +10,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, Request
 from pydantic import Field
 
+from core import company_scope as cs
 from db import db
 from deps import ensure_project_access, get_current_user, project_scope_filter, require, require_any
 from services import clock
@@ -324,7 +325,8 @@ async def resend_webhook(request: Request):
             upd["delivered_at"] = evt.get("created_at") or now_iso()
         else:
             upd["error"] = f"provider: {evt.get('type')}"
-        await db.messages.update_one({"provider_message_id": pid}, {"$set": upd})
+        with cs.platform("MC3-r1: a signed provider event names its message, whichever company sent it"):
+            await db.messages.update_one({"provider_message_id": pid}, {"$set": upd})
     return {"ok": True}
 
 

@@ -12,6 +12,7 @@ import zipfile
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import Field
 
+from core import company_scope as cs
 from db import db
 from deps import ensure_project_access, project_scope_filter, require
 from services import clock
@@ -319,9 +320,11 @@ async def shared(token: str):
         raise ApiError(401, "This link is not valid", "LINK_INVALID")
     if int(parts[1]) < time.time():
         raise ApiError(410, "This link has expired", "LINK_EXPIRED")
-    link = await db.doc_share_links.find_one({"token": token}, {"_id": 0})
+    with cs.platform("MC3-r1: an HMAC-checked share token names its link, and the link its company"):
+        link = await db.doc_share_links.find_one({"token": token}, {"_id": 0})
     if not link:
         raise ApiError(401, "This link is not valid", "LINK_INVALID")
+    cs.set_company(link["company_id"])
     await db.doc_share_links.update_one({"token": token}, {"$inc": {"opens": 1}, "$set": {"last_opened_at": now_iso()}})
     sysuser = {
         "id": link["created_by"],
