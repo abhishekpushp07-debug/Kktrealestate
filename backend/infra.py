@@ -4,6 +4,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import random
 import time
 import uuid
@@ -150,9 +151,18 @@ def ops_snapshot(window_s: int = 900) -> dict:
     }
 
 
-def _route_key(request: Request) -> str:
+_ID_SEG = re.compile(r"(?<=/)(?:[0-9a-fA-F-]{16,}|[A-Za-z0-9_-]*\d[A-Za-z0-9_.-]{5,}|\d+)(?=/|$)")
+
+
+def route_template(request: Request) -> str:
+    """MC3-r2: the matched route template (/api/files/{file_id}/download), else the path with id-like segments
+    redacted — the ops ring and metrics never hold another company's record ids, query strings or tokens."""
     route = request.scope.get("route")
-    return f"{request.method} {getattr(route, 'path', request.url.path)}"
+    return getattr(route, "path", None) or _ID_SEG.sub("{id}", request.url.path)
+
+
+def _route_key(request: Request) -> str:
+    return f"{request.method} {route_template(request)}"
 
 
 REQUEST_TIMEOUT_S = float(os.environ.get("REQUEST_TIMEOUT_S", "60"))
@@ -230,7 +240,7 @@ def _record_metrics(request: Request, response, ms: float, acc: list, rid: str) 
             ms,
             acc[0],
             rid,
-            request.url.path,
+            route_template(request),
             acc[1],
         )
     )

@@ -273,6 +273,9 @@ def _start_private_backend():
         "ACCESS_TOKEN_MINUTES": "60",  # one cached login per account per session must outlive a slow full run
         "KKT_STORAGE_URL": os.environ["KKT_STORAGE_URL"],
         "KKT_STORAGE_GUARD": "1",
+        # the shared mongod accepts ~409 connections (current + available); 4 shards × private backends × 40 sockets
+        # exhausted it and new sockets were closed ("AutoReconnect: connection closed") — the iteration_70 flake
+        "MONGO_MAX_POOL": os.environ.get("KKT_TEST_MONGO_POOL", "12"),
     }  # test servers never mongodump (filled the shared volume once)
     with open("/tmp/kkt_test_backend.log", "w") as log:  # the child keeps its own dup of the fd
         _server_proc = subprocess.Popen(
