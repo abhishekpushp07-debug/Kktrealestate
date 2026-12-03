@@ -29,7 +29,12 @@ def _case(rep: str):
 
 
 def p5(text):
-    """Visible text with every "cash" word replaced; non-strings pass through untouched."""
+    """Visible text with every "cash" word replaced; non-strings pass through untouched. MC4: a Standard English
+    company keeps "cash" and gets its own words instead (services.wording)."""
+    from services import wording
+
+    if isinstance(text, str) and wording.is_standard():
+        return wording.std(text)
     if not isinstance(text, str) or not _ANY.search(text):
         return text
     for rx, rep in _COMPILED:
@@ -60,6 +65,10 @@ _HAS = re.compile(rb"(?i)\bcash\b|\bcash-[a-z]|non-cash")
 
 def p5_json_bytes(raw: bytes) -> bytes:
     """REQ-441 at the JSON boundary: rewrite display-key string values only (ids / stored values untouched)."""
+    from services import wording
+
+    if wording.is_standard():
+        return wording.json_bytes(raw)
     if not _HAS.search(raw):
         return raw
 

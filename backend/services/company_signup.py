@@ -197,7 +197,7 @@ async def create_company(req: dict, ip: str) -> dict:
                    "brand": req["company_name"], "short_code": req["code"], "company_code": req["code"],
                    "legal_name": None, "address": {"state": req["state"]}, "state": req["state"], "gstin": None,
                    "pan": None, "logo_url": None, "financial_year_start_month": 4, "receipt_prefix": req["code"][:2],
-                   "status": "Active", "owner_user_id": uid, "portal_enabled": False, "public_site_enabled": False,
+                   "status": "Active", "owner_user_id": uid, "profile": {"wording": "standard_english"}, "portal_enabled": False, "public_site_enabled": False,
                    "created_via": "signup", "is_tscheck": req["email"].endswith(SINK_DOMAIN)}  # fmt: skip
         try:
             await db.companies.insert_one(company)

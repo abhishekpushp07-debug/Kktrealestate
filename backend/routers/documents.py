@@ -1,4 +1,5 @@
 import logging
+import re
 import uuid
 
 from fastapi import APIRouter, Depends, File, Form, Query, Request, Response, UploadFile
@@ -162,6 +163,9 @@ async def download(doc_id: str, request: Request, user: dict = Depends(get_curre
     try:
         data, ctype = await get_object(doc["storage_key"])
     except Exception as e:
+        if re.search(r"404|not ?found|nosuchkey|missing", str(e), re.IGNORECASE):  # MC3-r1: a gone object is 404, never 5xx
+            logging.getLogger(__name__).warning("document %s: stored object missing", doc_id)
+            raise ApiError(404, "File not available", "FILE_SOURCE_MISSING") from None
         logging.getLogger(__name__).debug("handled error", exc_info=True)
         raise ApiError(502, f"Object storage read failed: {e}", "STORAGE_ERROR")
     if doc.get("is_sensitive"):
