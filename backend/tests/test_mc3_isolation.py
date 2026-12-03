@@ -116,3 +116,13 @@ def test_stamping_drops_a_platform_row_superseded_by_the_companys_own():
     assert res["verified"] and res["superseded"] == 1, res
     assert db.settings.find_one({"key": "integrity_last_heal", "company_id": home})["value"] == {"new": 1}
     assert not db.settings.find_one({"key": "integrity_last_heal", "company_id": None})
+
+
+def test_process_metrics_are_platform_only():
+    """MC3 proof find: /api/metrics (process-wide request timings, paths with ids) answered every company's admin."""
+    from tests.test_mc2_company import _create
+
+    _, out = _create()
+    r = requests.get(f"{API}/metrics", headers={"Authorization": f"Bearer {out['access_token']}"}, timeout=30)
+    assert r.status_code == 403 and "platform" in r.text.lower()
+    assert requests.get(f"{API}/metrics", headers=_h(), timeout=30).status_code == 200

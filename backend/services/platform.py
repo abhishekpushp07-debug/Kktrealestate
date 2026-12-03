@@ -21,6 +21,7 @@ PLATFORM_PATHS = (
     "/api/media/migrate",
     "/api/media/integrity",
     "/api/media/cleanup",
+    "/api/metrics",  # MC3 proof find: process-wide request metrics name every company's request paths (ids)
 )
 
 
