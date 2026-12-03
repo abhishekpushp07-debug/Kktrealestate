@@ -177,6 +177,10 @@ PLAIN = {  # B3 REQ-969: staff access rows in plain words
     "staff.pin_reset_email": "PIN reset by email", "staff.pin_reset_platform": "PIN reset by BillPe platform",
     "company.create": "Company created", "company.suspend": "Company suspended",
     "company.reactivate": "Company reactivated", "session.minted": "Preview test session started",
+    "booking.cash_limit_crossed": "Cash limit crossed", "booking.cash_in_agreement": "Cash in agreement value chosen",
+    "booking.cash_in_agreement_followed": "Agreement value follows the edited cash",
+    "company.cash_popup_default": "Ignore made the default for cash in agreement value",
+    "company.cash_popup_on": "Cash in agreement value question turned on",
 }  # fmt: skip
 NON_LOGIN = ("entity_types", "fields", "project_id", "tower_id")
 

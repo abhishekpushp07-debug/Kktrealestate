@@ -11,6 +11,7 @@ DEFAULTS = {
     "invoice": ("invoice_number_format", "{PREFIX}/INV/{FY}/{SEQ}"),
     "p5": ("p5_receipt_number_format", "P5/{FY}/{SEQ}"),
 }
+STANDARD_CASH = "{PREFIX}/CR/{FY}/{SEQ}"
 _ready = {"ix": False}
 
 
@@ -44,6 +45,11 @@ async def allocate(p: dict, company: dict) -> dict:
     series = series_of(p)
     fy = fy_of(p["payment_date"], company.get("financial_year_start_month") or 4)
     fmt = company.get(DEFAULTS[series][0]) or DEFAULTS[series][1]
+    if series == "p5" and not company.get(DEFAULTS[series][0]):
+        from services import wording
+
+        if wording.is_standard(p["company_id"]):
+            fmt = STANDARD_CASH  # MC4: a Standard English company's new cash receipts never read "P5"
     key = {"company_id": p["company_id"], "series": series, "fy": fy}
     for _ in range(200):
         last = await db.doc_numbers.find_one(key, {"seq": 1}, sort=[("seq", DESCENDING)])

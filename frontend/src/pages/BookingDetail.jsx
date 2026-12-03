@@ -56,6 +56,7 @@ import { ConnectedTo } from "@/components/common/ConnectedTo";
 import { KycBadge } from "@/components/common/KycSlots";
 import { PriceSummary } from "@/components/common/BreakdownCard";
 import { ThreeTotals } from "@/components/common/ThreeTotals";
+import { CashBand } from "@/components/v2/CashBand";
 
 // REQ-112: exactly five tabs
 const TABS = [
@@ -234,6 +235,14 @@ export default function BookingDetail() {
               </Link>
             </h1>
             <ThreeTotals t={b.three_totals} testId="booking-three-totals" dark />
+            {b.cash_in_agreement && (
+              <p className="mt-2 text-sm text-[#aab4c8]" data-testid="booking-cash-in-agreement">
+                Cash in agreement value:{" "}
+                <b className="text-white">
+                  {b.cash_in_agreement === "included" ? "Included" : "Not included"}
+                </b>
+              </p>
+            )}
             <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-[#aab4c8]">
               <StatusPill status={b.status} />
               <KycBadge k={b.kyc_completeness} testId="booking-kyc-badge" />
@@ -282,6 +291,7 @@ export default function BookingDetail() {
           </span>
         </div>
       </EliteHero>
+      <CashBand bookingId={b.id} refresh={b.updated_at} />
       <Tabs
         tabs={TABS.map(([value, label]) => ({ value, label }))}
         value={tab}

@@ -601,6 +601,9 @@ async def _post_payment(body: PaymentIn, request: Request, user: dict):
     out = present_money(p)
     out["document_number"] = doc_no["number"]  # 3D REQ-627: the official number leads
     out["warnings"] = await _headroom_warnings(booking, p)
+    from services import cash_band
+
+    await cash_band.after_receipt(user, booking, p, client_ip(request), out)  # MC4: warns, never blocks
     return out
 
 

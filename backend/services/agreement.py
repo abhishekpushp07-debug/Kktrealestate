@@ -96,7 +96,7 @@ async def card(b: dict) -> dict:
         "kyc_pan_on_file": bool(cust.get("pan") or cust.get("pan_last4")),
         "has_plan": bool((b.get("payment_plan_snapshot") or {}).get("installments")),
         "agreement": ag,
-        "agreement_value_paise": b["account_agreed_paise"] + _gst_total(b),
+        "agreement_value_paise": BR.cap_base(b) + _gst_total(b),  # MC4: + Cash when the booking included it
         "paper_missing": f["status"] in ("Signed", "Registered", "Signed (override)") and not ag.get("paper_file_ids"),
         "can_ask_full_p5": f["rule"] == BR.P5_FIRST
         and not BR.is_agreed(b)

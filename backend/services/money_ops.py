@@ -352,7 +352,7 @@ async def reproportion_open_demands(
         total_pct = sum(pct(d) for d in demands if d.get("trigger_type") != "MANUAL")
         total_pct += sum(m["percent"] for m in booking.get("stage_markers") or [])  # stages reached, nothing billed
         A, P = booking["account_agreed_paise"], booking["cash_agreed_paise"]
-        target_c, target_a, _ = BR.step(A, P, min(total_pct, 100), BR.is_agreed(booking), 0, 0)
+        target_c, target_a, _ = BR.step(A, P, min(total_pct, 100), BR.is_agreed(booking), 0, 0, BR.cap_base(booking))
         if any(d.get("source") == "p5_balance" for d in demands):  # "Ask for full P5" already billed all of P5
             target_c = P
     fixed = [d for d in demands if d["status"] not in OPEN_DEMAND_STATUSES]

@@ -50,6 +50,7 @@ import { SendReminderButton } from "@/components/common/SendReminderButton";
 import { ConnectedTo } from "@/components/common/ConnectedTo";
 import { Button } from "@/components/ui/button";
 import { AgreementCard } from "@/components/booking/AgreementCard";
+import { CashBand } from "@/components/v2/CashBand";
 
 // REQ-119: exactly five tabs; older ?tab= links land on the tab that now holds their content
 const TABS = ["overview", "bookings", "money", "kyc", "activity"];
@@ -232,6 +233,9 @@ export default function Customer360() {
   };
   return (
     <div className="space-y-6" data-testid="customer-360">
+      {active.map((b) => (
+        <CashBand key={b.id} bookingId={b.id} testId={`cash-band-${b.id}`} />
+      ))}
       <MergedBanner c={c} />
       {life && (
         <CustomerLifecycle c={c} action={life} onClose={() => setLife(null)} onDone={load} />

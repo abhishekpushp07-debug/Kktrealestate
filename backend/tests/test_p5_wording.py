@@ -12,10 +12,26 @@ LIT = re.compile(r"\"([^\"\n]*)\"|`([^`\n]*)`")
 VALUE_CTX = re.compile(r"(===|!==|value:|payment_category:|category ===|dataKey=|mode ===|case |\|\||\?|:|, )\s*$")
 
 
+# MC4: Standard-English-only surfaces (never rendered for KKT); the gate below proves each one is gated.
+STD_ONLY = {
+    "components/v2/CashBand.jsx": 'user?.wording !== "standard_english"',
+    "components/booking/CashInAgreementDialog.jsx": None,
+    "lib/wording.js": None,
+}
+
+
+def test_standard_only_surfaces_are_gated():
+    assert STD_ONLY["components/v2/CashBand.jsx"] in (SRC / "components/v2/CashBand.jsx").read_text()
+    wiz = (SRC / "pages/BookingWizard.jsx").read_text()
+    assert 'const std = user?.wording === "standard_english"' in wiz and "if (std && bset?.cash_popup" in wiz
+    wl = (SRC / "lib/wording.js").read_text()
+    assert "standard_english" in wl
+
+
 def test_no_visible_cash_word_in_the_ui():
     bad = []
     for f in SRC.rglob("*.js*"):
-        if "components/ui/" in str(f):
+        if "components/ui/" in str(f) or str(f.relative_to(SRC)) in STD_ONLY:
             continue
         for n, line in enumerate(f.read_text().splitlines(), 1):
             s = line.strip()

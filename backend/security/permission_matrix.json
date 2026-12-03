@@ -272,6 +272,9 @@
  "GET /api/bookings/{booking_id}/cancellation-preview": [
   "sales.booking.cancel"
  ],
+ "GET /api/bookings/{booking_id}/cash-band": [
+  "sales.booking.view"
+ ],
  "GET /api/bookings/{booking_id}/cost-sheet.pdf": [
   "sales.booking.export"
  ],
@@ -1423,6 +1426,9 @@
  ],
  "GET /api/service-requests/{sr_id}/attachments/{idx}": [
   "service.ticket.view"
+ ],
+ "GET /api/settings/bookings": [
+  "<authenticated>"
  ],
  "GET /api/settings/company": [
   "<authenticated>"
@@ -2934,6 +2940,10 @@
  ],
  "PUT /api/roles/{role_id}/sections": [
   "admin.role.edit"
+ ],
+ "PUT /api/settings/bookings": [
+  "admin.settings.edit",
+  "sales.booking.create"
  ],
  "PUT /api/staff/company-code": [
   "<owner-or-super-admin>"

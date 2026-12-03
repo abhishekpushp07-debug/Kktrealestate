@@ -13,6 +13,7 @@ import { canonical } from "@/lib/permissions";
 import { setBusinessTz } from "@/lib/businessDay";
 import { switchSession, uidFromToken } from "@/lib/session";
 import { fetchKey } from "@/hooks/useList";
+import { applyWording } from "@/lib/wording";
 
 // Home is the landing page: its chunk and data start loading the moment we know who is signed in (no waterfall)
 const warmHome = (qc) => {
@@ -31,6 +32,7 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [company, setCompany] = useState(null);
   useEffect(() => setBusinessTz(company?.time_zone), [company?.time_zone]);
+  useEffect(() => applyWording(user), [user?.wording, user?.company_display_name]); // eslint-disable-line react-hooks/exhaustive-deps
   const [surfaces, setSurfaces] = useState({ public_website: false, customer_portal: false });
   const [loading, setLoading] = useState(true);
 

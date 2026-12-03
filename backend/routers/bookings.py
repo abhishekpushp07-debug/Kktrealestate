@@ -376,8 +376,10 @@ async def create_booking(body: BookingIn, request: Request, user: dict = Depends
     if body.price is None:
         raise ApiError(422, "This flat is priced from its Flat cost — send the price card", "PRICE_REQUIRED")
     from routers.flat_cost import price_for
+    from services import cash_in_agreement as CIA
     from services import price_booking
 
+    body.price.cash_in_agreement = CIA.choice_for(user["company_id"], body.price.cash_in_agreement)
     price = await price_for(flat, body.price)
     body.agreement_value, body.cash_agreed, body.account_agreed = (
         price["total_before_gst"],
@@ -468,6 +470,7 @@ async def create_booking(body: BookingIn, request: Request, user: dict = Depends
         if plan
         else None,
         "other_charges": charges,
+        **CIA.stored(user["company_id"], price),
         "parking_slot_ids": body.parking_slot_ids,
         "sales_user_id": body.sales_user_id or user["id"],
         "discount": disc,
@@ -592,6 +595,7 @@ async def create_booking(body: BookingIn, request: Request, user: dict = Depends
         )  # ON_BOOKING + catch-up on already-completed stages
     lap("dues")
     await rebuild(doc["id"])
+    await CIA.audit(user, doc, client_ip(request))
     lap("rebuild")
     from services import after_commit
 
@@ -862,6 +866,19 @@ async def ledger(booking_id: str, format: str | None = None, user: dict = Depend
     }
 
 
+@router.get("/{booking_id}/cash-band")
+async def cash_band(booking_id: str, user: dict = Depends(require("sales.booking.view"))):
+    """MC4 REQ-1062: the Cash band (Standard English companies; hidden from viewers without P5 / cash rights)."""
+    from services import cash_band as cb
+    from services.history import P5_PERM
+
+    booking = await get_or_404(db.bookings, booking_id, "Booking", {"company_id": user["company_id"]})
+    ensure_project_access(user, booking["project_id"])
+    if P5_PERM not in user["permissions"]:
+        return {"enabled": False}
+    return await cb.for_booking(booking)
+
+
 @router.get("/{booking_id}/bundle")
 async def booking_bundle(booking_id: str, user: dict = Depends(require("sales.booking.view"))):
     """5S S2 REQ-667: the booking page in one call — exactly what GET /{id}, /{id}/ledger, /{id}/actions,
@@ -980,6 +997,9 @@ async def revise_agreement(
         after={**rev["after"], "reason": body.reason, "booking_number": b["booking_number"]},
         ip=client_ip(request),
     )
+    from services import cash_in_agreement as CIA
+
+    await CIA.audit_followed(user, b, after, body.reason, client_ip(request))
     return _present(await db.bookings.find_one({"id": booking_id}, {"_id": 0}))
 
 
@@ -994,20 +1014,26 @@ def _revised_price(price: dict | None, new_c: int, new_a: int) -> dict | None:
     from services import price_model as PM
 
     p5, account = new_c // 100, new_a // 100
+    inc = price.get("cash_in_agreement") == "include"  # MC4: an Included booking stays Included (base = A + Cash)
+    base = account + p5 if inc else account
     g = price["gst_account"]
-    rate = PM.auto_account_rate(account) if g["source"] == "auto" else g["percent"]
-    g_acc = PM.gst_of(account, rate)
+    rate = PM.auto_account_rate(base) if g["source"] == "auto" else g["percent"]
+    g_acc = PM.gst_of(base, rate)
     total_gst = price["total_gst"] - g["amount"] + g_acc
-    agreement = account + total_gst
-    return price | {
-        "p5": p5,
-        "account": account,
-        "gst_account": {**g, "percent": rate, "amount": g_acc},
-        "total_gst": total_gst,
-        "total_agreement_value": agreement,
-        "total_p5": p5,
-        "total_deal_value": p5 + agreement,
-    }
+    agreement = base + total_gst
+    return (
+        price
+        | {
+            "p5": p5,
+            "account": account,
+            "gst_account": {**g, "percent": rate, "amount": g_acc},
+            "total_gst": total_gst,
+            "total_agreement_value": agreement,
+            "total_p5": p5,
+            "total_deal_value": agreement if inc else p5 + agreement,
+        }
+        | ({"agreement_base": base} if inc else {})
+    )
 
 
 async def _transfer_price(b: dict, nf: dict, cash_percent: float | None) -> dict:
@@ -1031,6 +1057,7 @@ async def _transfer_price(b: dict, nf: dict, cash_percent: float | None) -> dict
             "gst_account_percent": g["percent"] if g["source"] == "set" else None,
             "gst_parking": sw("gst_parking"),
             "gst_maintenance": sw("gst_maintenance"),
+            **({"cash_in_agreement": "include"} if old.get("cash_in_agreement") == "include" else {}),
         },
         rounding,
     )

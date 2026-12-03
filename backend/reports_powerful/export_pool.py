@@ -15,6 +15,11 @@ def _pool():
 
 
 async def run(fn, *a):
+    from services import wording
+
+    prof = wording.profile()
+    if prof[0] != wording.CLASSIC:  # MC4: a Standard English company's file gets its wording in the worker too
+        fn, a = wording.run_as, (prof, fn, *a)
     loop, fut = asyncio.get_running_loop(), None
     fut = loop.create_future()
 

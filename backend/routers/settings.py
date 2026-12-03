@@ -175,3 +175,32 @@ async def update_company(
         ip=client_ip(request),
     )
     return present(after)
+
+
+class BookingSettingsIn(StrictModel):
+    cash_popup: bool
+
+
+@router.get("/bookings")
+async def booking_settings(user: dict = Depends(get_current_user)):
+    """MC4 REQ-1066: Settings → Bookings — the "Include cash in agreement value?" pop-up (Standard English only)."""
+    from services import cash_in_agreement as CIA
+    from services import wording
+
+    if not wording.is_standard(user["company_id"]):
+        return {"applies": False}
+    return {"applies": True, "cash_popup": await CIA.popup_on(user["company_id"])}
+
+
+@router.put("/bookings")
+async def set_booking_settings(
+    body: BookingSettingsIn,
+    request: Request,
+    user: dict = Depends(require_any("sales.booking.create", "admin.settings.edit")),
+):
+    from services import cash_in_agreement as CIA
+    from services import wording
+
+    if not wording.is_standard(user["company_id"]):
+        raise ApiError(404, "Not found", "NOT_FOUND")
+    return await CIA.set_popup(user, body.cash_popup, client_ip(request))

@@ -153,6 +153,16 @@ async def _public_user(user: dict) -> dict:
     u["permissions"] = sorted(eff["permissions"])
     u["is_super_admin"] = eff["is_super"]
     u["mfa_enabled"] = bool(user.get("mfa_enabled"))
+    return _with_wording(u, user)
+
+
+def _with_wording(u: dict, user: dict) -> dict:
+    """MC4: a Standard English company's user carries its wording + display name; KKT's payload stays byte-identical."""
+    from services import wording
+
+    w, name = wording.profile(user.get("company_id")) if user.get("company_id") else (wording.CLASSIC, "")
+    if w != wording.CLASSIC:
+        u["wording"], u["company_display_name"] = w, name
     return u
 
 
@@ -469,7 +479,7 @@ async def me(user: dict = Depends(get_current_user)):
 
     u["platform_company"] = platform.is_platform_company(user)  # MC2: platform cards / console shown only then
     u["platform_owner"] = platform.is_platform_owner(user)
-    return u
+    return _with_wording(u, user)
 
 
 class PreferencesIn(StrictModel):

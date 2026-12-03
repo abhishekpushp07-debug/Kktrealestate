@@ -17,7 +17,9 @@ def charge_lines(price: dict, has_plan: bool) -> list[dict]:
         if price[k]["on"]:
             parts.append(f"{price[k]['percent']:g}% on {label}")
     parts += [f"{o['gst']['percent']:g}% on {o.get('name') or 'other cost'}" for o in price["others"] if o["gst"]["on"]]
-    ln = BD.agreement_gst_line(price["account"] * 100, ga["percent"] or 1, has_plan)
+    if price.get("cash_in_agreement") == "include":  # MC4: GST base = Account + Cash
+        parts[0] = f"{ga['percent']:g}% on account + cash"
+    ln = BD.agreement_gst_line(price.get("agreement_base", price["account"]) * 100, ga["percent"] or 1, has_plan)
     return [
         ln
         | {
