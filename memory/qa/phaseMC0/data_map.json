@@ -40503,6 +40503,24 @@
    "path": "/api/platform/log",
    "module": "routers.platform_console",
    "name": "log"
+  },
+  {
+   "method": "GET",
+   "path": "/api/bookings/{booking_id}/cash-band",
+   "module": "routers.bookings",
+   "name": "cash_band"
+  },
+  {
+   "method": "GET",
+   "path": "/api/settings/bookings",
+   "module": "routers.settings",
+   "name": "booking_settings"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/settings/bookings",
+   "module": "routers.settings",
+   "name": "set_booking_settings"
   }
  ],
  "summary": {

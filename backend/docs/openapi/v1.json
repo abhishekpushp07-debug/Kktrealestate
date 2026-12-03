@@ -2279,6 +2279,20 @@
     "title": "BookingIn",
     "type": "object"
    },
+   "BookingSettingsIn": {
+    "additionalProperties": false,
+    "properties": {
+     "cash_popup": {
+      "title": "Cash Popup",
+      "type": "boolean"
+     }
+    },
+    "required": [
+     "cash_popup"
+    ],
+    "title": "BookingSettingsIn",
+    "type": "object"
+   },
    "BookingsOut": {
     "properties": {
      "account_agreed": {
@@ -2334,6 +2348,9 @@
      },
      "cash_agreed_paise": {
       "title": "Cash Agreed Paise"
+     },
+     "cash_in_agreement": {
+      "title": "Cash In Agreement"
      },
      "co_applicant_customer_ids": {
       "title": "Co Applicant Customer Ids"
@@ -10965,6 +10982,21 @@
        }
       ],
       "title": "Account"
+     },
+     "cash_in_agreement": {
+      "anyOf": [
+       {
+        "enum": [
+         "include",
+         "ignore"
+        ],
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Cash In Agreement"
      },
      "discount_mode": {
       "default": "total",
@@ -23954,6 +23986,52 @@
      }
     ],
     "summary": "Cancellation Preview Ep",
+    "tags": [
+     "bookings"
+    ]
+   }
+  },
+  "/api/bookings/{booking_id}/cash-band": {
+   "get": {
+    "description": "MC4 REQ-1062: the Cash band (Standard English companies; hidden from viewers without P5 / cash rights).",
+    "operationId": "cash_band_api_bookings__booking_id__cash_band_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "booking_id",
+      "required": true,
+      "schema": {
+       "title": "Booking Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Cash Band",
     "tags": [
      "bookings"
     ]
@@ -58994,6 +59072,73 @@
     "summary": "Status Sr",
     "tags": [
      "support"
+    ]
+   }
+  },
+  "/api/settings/bookings": {
+   "get": {
+    "description": "MC4 REQ-1066: Settings \u2192 Bookings \u2014 the \"Include cash in agreement value?\" pop-up (Standard English only).",
+    "operationId": "booking_settings_api_settings_bookings_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Booking Settings",
+    "tags": [
+     "settings"
+    ]
+   },
+   "put": {
+    "operationId": "set_booking_settings_api_settings_bookings_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BookingSettingsIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Set Booking Settings",
+    "tags": [
+     "settings"
     ]
    }
   },
