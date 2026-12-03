@@ -81,7 +81,7 @@
 | CI build | CI BUILD CLEAN |
 | Harness vs phase-release-5 | 384 responses, 0 differences, 0 added fields |
 | FIN vs phase-release-5 | 396 responses, 0 differences, 0 added fields |
-| Standalone suite (4 shards) | 1,550 passed, 2 failed (the two above, at c8dfb19), 13 skipped; full isolation proof on |
+| Standalone suite (4 shards) | 1,549 passed, 2 failed (the two above, at c8dfb19), 13 skipped; full isolation proof on |
 | Replica-set suite (4 shards) | 1,553 passed, 0 failed, 11 skipped |
 | Q-96 | IDENTICAL in both modes |
 | Isolation proof on preview (with the DB guard) | PASS |
