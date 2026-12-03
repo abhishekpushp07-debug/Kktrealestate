@@ -56,6 +56,7 @@ import { ConnectedTo } from "@/components/common/ConnectedTo";
 import { KycBadge } from "@/components/common/KycSlots";
 import { PriceSummary } from "@/components/common/BreakdownCard";
 import { ThreeTotals } from "@/components/common/ThreeTotals";
+import { CashBand } from "@/components/v2/CashBand";
 
 // REQ-112: exactly five tabs
 const TABS = [
@@ -282,6 +283,7 @@ export default function BookingDetail() {
           </span>
         </div>
       </EliteHero>
+      <CashBand bookingId={b.id} refresh={b.updated_at} />
       <Tabs
         tabs={TABS.map(([value, label]) => ({ value, label }))}
         value={tab}

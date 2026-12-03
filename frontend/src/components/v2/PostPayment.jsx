@@ -11,6 +11,7 @@ import api, { errMsg, BASE_PATH } from "@/lib/api";
 import { FieldError, useFieldErrors } from "@/lib/formErrors";
 import { useAuth } from "@/context/AuthContext";
 import { useFetch, useMasterOptions } from "@/hooks/useList";
+import { CashBand, CashNotice } from "@/components/v2/CashBand";
 import { cn } from "@/lib/utils";
 import { shareLabel, fmtDate, inr } from "@/lib/format";
 import { Field, Money, Num, Skeleton, StatusPill } from "@/components/v2";
@@ -356,6 +357,8 @@ export function PostPayment({ open, onOpenChange, bookingId, customerId, onPoste
         </SheetHeader>
         {done ? (
           <div className="mt-8 space-y-6 text-center" data-testid="pp-success">
+            <CashNotice text={done.cash_notice} />
+            <CashBand band={done.cash_band} testId="pp-cash-band-after" />
             <span className="icon-tile sage mx-auto h-16 w-16 rounded-2xl">
               <CheckCircle2 className="!h-8 !w-8" />
             </span>
@@ -418,6 +421,7 @@ export function PostPayment({ open, onOpenChange, bookingId, customerId, onPoste
           </div>
         ) : (
           <form onSubmit={submit} className="mt-6 space-y-6">
+            {booking && <CashBand bookingId={booking.id} testId="pp-cash-band" />}
             <div>
               <p className="label !normal-case !tracking-normal !text-txt-secondary">
                 Booking <span className="text-brick">*</span>

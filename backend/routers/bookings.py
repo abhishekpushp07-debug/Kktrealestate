@@ -862,6 +862,19 @@ async def ledger(booking_id: str, format: str | None = None, user: dict = Depend
     }
 
 
+@router.get("/{booking_id}/cash-band")
+async def cash_band(booking_id: str, user: dict = Depends(require("sales.booking.view"))):
+    """MC4 REQ-1062: the Cash band (Standard English companies; hidden from viewers without P5 / cash rights)."""
+    from services import cash_band as cb
+    from services.history import P5_PERM
+
+    booking = await get_or_404(db.bookings, booking_id, "Booking", {"company_id": user["company_id"]})
+    ensure_project_access(user, booking["project_id"])
+    if P5_PERM not in user["permissions"]:
+        return {"enabled": False}
+    return await cb.for_booking(booking)
+
+
 @router.get("/{booking_id}/bundle")
 async def booking_bundle(booking_id: str, user: dict = Depends(require("sales.booking.view"))):
     """5S S2 REQ-667: the booking page in one call — exactly what GET /{id}, /{id}/ledger, /{id}/actions,
