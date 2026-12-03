@@ -133,7 +133,7 @@ def seed(a, db, cid, code, tag):
         card = {"discount_mode": "per_sqft", "discount_rate": 0, "p5": round(fv * 0.1),
                 "locked": {"flat_value": fv, "parking": 0, "maintenance": 0, "others_total": 0}}  # fmt: skip
         b = a.call("POST", "/bookings", {"flat_id": f["id"], "customer_id": c["id"], "payment_plan_id": plan["id"],
-                                         "booking_date": str(date.today() - timedelta(days=10 - i)), "price": card})  # fmt: skip
+                                         "booking_date": str(date.today()), "price": card})  # fmt: skip
     bks = items(a.call("GET", "/bookings", page_size=50))
     for i, b in enumerate(bks):
         if db.payments.count_documents({"company_id": cid, "booking_id": b["id"]}) >= 2:

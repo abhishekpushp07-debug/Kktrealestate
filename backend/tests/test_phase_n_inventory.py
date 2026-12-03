@@ -324,13 +324,20 @@ def test_reports_tie_out(admin_headers):
         r = requests.get(f"{BASE}/api/inventory/reports/{name}", headers=admin_headers)
         assert r.status_code == 200, (name, r.text[:200])
         assert "tie_out" in r.json()
+    kkt = {
+        "company_id": mongo.companies.find_one({"company_code": "KK0001"})["id"]
+    }  # other companies' flats are theirs
     cat = requests.get(f"{BASE}/api/inventory/reports/by-category", headers=admin_headers).json()
-    assert cat["tie_out"]["flats"] == cat["tie_out"]["rows_total"] == mongo.flats.count_documents({"is_active": True})
+    assert (
+        cat["tie_out"]["flats"]
+        == cat["tie_out"]["rows_total"]
+        == mongo.flats.count_documents({"is_active": True, **kkt})
+    )
     hr = requests.get(f"{BASE}/api/inventory/reports/hold-register", headers=admin_headers).json()
     assert (
         hr["totals"]["active"]
         == hr["tie_out"]["flats_on_hold"]
-        == mongo.flats.count_documents({"is_active": True, "status": "Hold"})
+        == mongo.flats.count_documents({"is_active": True, "status": "Hold", **kkt})
     )
     mk = requests.get(f"{BASE}/api/inventory/reports/masked", headers=admin_headers).json()
     assert mk["totals"]["masked"] <= mk["tie_out"]["overrides"]

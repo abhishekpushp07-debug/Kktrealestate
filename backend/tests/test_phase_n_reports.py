@@ -48,21 +48,24 @@ def test_shape_csv_pdf_etag(admin_headers, key):
 
 
 def test_tie_outs(admin_headers):
-    n_flats = mongo.flats.count_documents({"is_active": True})
+    kkt = {
+        "company_id": mongo.companies.find_one({"company_code": "KK0001"})["id"]
+    }  # other companies' flats are theirs
+    n_flats = mongo.flats.count_documents({"is_active": True, **kkt})
     ic = requests.get(f"{BASE}/api/reports/inventory-control", headers=admin_headers).json()
     assert ic["tie_out"]["flats"] == ic["tie_out"]["rows_total"] == ic["totals"]["total"] == n_flats
     lo = requests.get(f"{BASE}/api/reports/landowner-share", headers=admin_headers).json()
     assert (
         lo["tie_out"]["landowner_flats"]
         == lo["tie_out"]["rows_landowner"]
-        == mongo.flats.count_documents({"is_active": True, "allocation_category_code": "LANDOWNER"})
+        == mongo.flats.count_documents({"is_active": True, "allocation_category_code": "LANDOWNER", **kkt})
     )
     hr = requests.get(f"{BASE}/api/reports/hold-register", headers=admin_headers).json()
     assert (
         hr["tie_out"]["flats_on_hold"]
         == hr["tie_out"]["rows_active"]
         == len(hr["rows"])
-        == mongo.flats.count_documents({"is_active": True, "status": "Hold"})
+        == mongo.flats.count_documents({"is_active": True, "status": "Hold", **kkt})
     )
     assert hr["group_options"] == ["active", "expiring", "expired"]
     ex = requests.get(

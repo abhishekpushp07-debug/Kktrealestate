@@ -166,7 +166,8 @@ def test_demand_register_grouping_ties_out_to_ledger_udhar(admin_headers):
             for x in t["rows"]
         )
     # vs ledger: Σ DEMAND Udhar rows across bookings == Σ register total (non-void, same company)
-    live_ids = [b["id"] for b in mongo.bookings.find({"status": {"$in": ["Active", "Completed"]}}, {"id": 1})]
+    kkt = {"company_id": mongo.companies.find_one({"company_code": "KK0001"})["id"]}  # the register is KKT's
+    live_ids = [b["id"] for b in mongo.bookings.find({"status": {"$in": ["Active", "Completed"]}, **kkt}, {"id": 1})]
     led = sum(
         e["amount_paise"]
         for e in mongo.ledger_entries.find({"type": "DEMAND", "booking_id": {"$in": live_ids}}, {"amount_paise": 1})

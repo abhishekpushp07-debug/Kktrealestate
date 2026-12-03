@@ -18,6 +18,11 @@ P5 = "reports.cash_vs_account.view"
 LOCK = "/tmp/kkt_a1_accounts_role.lock"
 
 
+def _kkt(db):
+    """Other companies have an Accounts role and a roles_version row too: KKT's own."""
+    return {"company_id": db.companies.find_one({"company_code": "KK0001"})["id"]}
+
+
 def _accounts_role(admin_headers):
     roles = requests.get(f"{API}/roles", headers=admin_headers, timeout=30).json()
     return next(r for r in (roles.get("items", roles) if isinstance(roles, dict) else roles) if r["name"] == "Accounts")
@@ -69,25 +74,30 @@ def test_startup_sync_keeps_the_owners_removal_and_follows_the_code():
     with open(LOCK, "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         _sync()
-        before = db.roles.find_one({"name": "Accounts"}, {"_id": 0, "permissions": 1, "defaults_applied": 1})
+        before = db.roles.find_one(
+            {"name": "Accounts", **_kkt(db)}, {"_id": 0, "permissions": 1, "defaults_applied": 1}
+        )
         new_default = next(p for p in want if p != P5)
-        db.roles.update_one({"name": "Accounts"}, {
+        db.roles.update_one({"name": "Accounts", **_kkt(db)}, {
             "$pull": {"permissions": {"$in": [P5, new_default]}, "defaults_applied": new_default},  # code "adds" one
         })  # fmt: skip
         db.roles.update_one(
-            {"name": "Accounts"}, {"$push": {"defaults_applied": "x.dropped.view", "permissions": "x.dropped.view"}}
+            {"name": "Accounts", **_kkt(db)},
+            {"$push": {"defaults_applied": "x.dropped.view", "permissions": "x.dropped.view"}},
         )  # code "dropped" one
         try:
             _sync()
-            after = db.roles.find_one({"name": "Accounts"}, {"_id": 0, "permissions": 1, "defaults_applied": 1})
+            after = db.roles.find_one(
+                {"name": "Accounts", **_kkt(db)}, {"_id": 0, "permissions": 1, "defaults_applied": 1}
+            )
             assert P5 not in after["permissions"]  # the Owner's removal survives the restart
             assert new_default in after["permissions"]  # a default the code added is granted
             assert "x.dropped.view" not in after["permissions"]  # a default the code dropped is taken away
             assert after["defaults_applied"] == want
         finally:
-            db.roles.update_one({"name": "Accounts"}, {"$set": {"permissions": before["permissions"],
+            db.roles.update_one({"name": "Accounts", **_kkt(db)}, {"$set": {"permissions": before["permissions"],
                                                                 "defaults_applied": before["defaults_applied"]}})  # fmt: skip
-            db.settings.update_one({"key": "roles_version"}, {"$inc": {"value": 1}}, upsert=True)
+            db.settings.update_one({"key": "roles_version", **_kkt(db)}, {"$inc": {"value": 1}}, upsert=True)
 
 
 def test_first_sync_adopts_the_db_and_keeps_an_owner_edit():
@@ -95,15 +105,21 @@ def test_first_sync_adopts_the_db_and_keeps_an_owner_edit():
     db = _db()
     with open(LOCK, "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        before = db.roles.find_one({"name": "Accounts"}, {"_id": 0, "permissions": 1, "defaults_applied": 1})
-        db.roles.update_one({"name": "Accounts"}, {"$pull": {"permissions": P5}, "$unset": {"defaults_applied": 1}})
+        before = db.roles.find_one(
+            {"name": "Accounts", **_kkt(db)}, {"_id": 0, "permissions": 1, "defaults_applied": 1}
+        )
+        db.roles.update_one(
+            {"name": "Accounts", **_kkt(db)}, {"$pull": {"permissions": P5}, "$unset": {"defaults_applied": 1}}
+        )
         try:
             _sync()
-            after = db.roles.find_one({"name": "Accounts"}, {"_id": 0, "permissions": 1, "defaults_applied": 1})
+            after = db.roles.find_one(
+                {"name": "Accounts", **_kkt(db)}, {"_id": 0, "permissions": 1, "defaults_applied": 1}
+            )
             assert P5 not in after["permissions"]
             assert sorted(after["permissions"]) == sorted(p for p in before["permissions"] if p != P5)
             assert after["defaults_applied"]
         finally:
-            db.roles.update_one({"name": "Accounts"}, {"$set": {"permissions": before["permissions"],
+            db.roles.update_one({"name": "Accounts", **_kkt(db)}, {"$set": {"permissions": before["permissions"],
                                                                 "defaults_applied": before["defaults_applied"]}})  # fmt: skip
-            db.settings.update_one({"key": "roles_version"}, {"$inc": {"value": 1}}, upsert=True)
+            db.settings.update_one({"key": "roles_version", **_kkt(db)}, {"$inc": {"value": 1}}, upsert=True)

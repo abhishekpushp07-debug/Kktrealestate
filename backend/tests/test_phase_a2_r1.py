@@ -23,6 +23,11 @@ FRONT = pathlib.Path(__file__).resolve().parents[2] / "frontend" / "src"
 CODES = [f"FIN-{i}" for i in range(1, 6)] + [f"CUS-{i}" for i in range(1, 6)]
 
 
+def _kkt(db):
+    """Other companies have an Accounts role and a roles_version row too: KKT's own."""
+    return {"company_id": db.companies.find_one({"company_code": "KK0001"})["id"]}
+
+
 def _sec(code):
     return code[:3].lower()
 
@@ -134,14 +139,14 @@ def _without_waiver_register():
     db, perms = _db(), ["reports.waiver_register.view", "reports.waiver_register.export"]  # export implies view
     with open("/tmp/kkt_a1_accounts_role.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        db.roles.update_one({"name": "Accounts"}, {"$pull": {"permissions": {"$in": perms}}})
-        db.settings.update_one({"key": "roles_version"}, {"$inc": {"value": 1}}, upsert=True)
+        db.roles.update_one({"name": "Accounts", **_kkt(db)}, {"$pull": {"permissions": {"$in": perms}}})
+        db.settings.update_one({"key": "roles_version", **_kkt(db)}, {"$inc": {"value": 1}}, upsert=True)
         try:
             time.sleep(3)
             yield {"Authorization": f"Bearer {session_token('accounts@kkt.in', TEST_PASSWORD)}"}
         finally:
-            db.roles.update_one({"name": "Accounts"}, {"$addToSet": {"permissions": {"$each": perms}}})
-            db.settings.update_one({"key": "roles_version"}, {"$inc": {"value": 1}}, upsert=True)
+            db.roles.update_one({"name": "Accounts", **_kkt(db)}, {"$addToSet": {"permissions": {"$each": perms}}})
+            db.settings.update_one({"key": "roles_version", **_kkt(db)}, {"$inc": {"value": 1}}, upsert=True)
             time.sleep(3)
 
 

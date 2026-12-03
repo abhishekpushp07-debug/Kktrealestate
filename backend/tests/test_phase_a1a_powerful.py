@@ -124,16 +124,19 @@ def test_saved_views_are_per_user(admin_headers):
 def account_only_login():
     """The Accounts role without P5 for the length of the block; one test at a time (parallel workers share the role)."""
     db, perm = _db(), "reports.cash_vs_account.view"
+    kkt = {
+        "company_id": db.companies.find_one({"company_code": "KK0001"})["id"]
+    }  # other companies have an Accounts role too
     with open("/tmp/kkt_a1_accounts_role.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
-        db.roles.update_one({"name": "Accounts"}, {"$pull": {"permissions": perm}})
-        db.settings.update_one({"key": "roles_version"}, {"$inc": {"value": 1}}, upsert=True)
+        db.roles.update_one({"name": "Accounts", **kkt}, {"$pull": {"permissions": perm}})
+        db.settings.update_one({"key": "roles_version", **kkt}, {"$inc": {"value": 1}}, upsert=True)
         try:
             time.sleep(3)
             yield {"Authorization": f"Bearer {session_token('accounts@kkt.in', TEST_PASSWORD)}"}
         finally:
-            db.roles.update_one({"name": "Accounts"}, {"$addToSet": {"permissions": perm}})
-            db.settings.update_one({"key": "roles_version"}, {"$inc": {"value": 1}}, upsert=True)
+            db.roles.update_one({"name": "Accounts", **kkt}, {"$addToSet": {"permissions": perm}})
+            db.settings.update_one({"key": "roles_version", **kkt}, {"$inc": {"value": 1}}, upsert=True)
             time.sleep(3)
 
 
