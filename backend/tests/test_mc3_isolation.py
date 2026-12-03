@@ -247,3 +247,27 @@ def test_missing_storage_object_is_404_file_not_available():
         assert r.json()["detail"] == "File not available" and r.json()["code"] == "FILE_SOURCE_MISSING"
     r = requests.get(f"{API}/files/variants/{'e' * 64}.webp", timeout=30)  # a public variant whose object is gone
     assert r.status_code == 404 and r.json()["detail"] == "File not available"
+
+
+def test_ops_ring_holds_route_templates_not_record_ids():
+    """MC3-r2 (iteration_70): /api/admin/ops showed raw paths with another company's record ids to KKT admins."""
+    from starlette.requests import Request
+
+    import infra
+
+    def req(path, route=None):
+        scope = {"type": "http", "method": "GET", "path": path, "query_string": b"t=secret", "headers": []}
+        if route:
+            scope["route"] = type("R", (), {"path": route})()
+        return Request(scope)
+
+    fid = "6b0f2c1e-9d7a-4c35-8e21-0f4d2b9a7c11"
+    assert infra.route_template(req(f"/api/files/{fid}/download", "/api/files/{file_id}/download")) == (
+        "/api/files/{file_id}/download"
+    )
+    assert infra.route_template(req(f"/api/nope/{fid}/x/12345/BK-2627-0042")) == "/api/nope/{id}/x/{id}/{id}"
+    assert infra.route_template(req("/api/bookings")) == "/api/bookings"
+    h = {"Authorization": f"Bearer {session_token('admin@kkt.in', TEST_PASSWORD)}"}
+    requests.get(f"{BASE}/api/files/{fid}/download?sig=abc", headers=h, timeout=30)
+    ops = requests.get(f"{BASE}/api/admin/ops", headers=h, timeout=60).json()
+    assert fid not in json.dumps(ops) and "sig=abc" not in json.dumps(ops)
