@@ -70,7 +70,24 @@ def wait_sweep(db, after_runs=0):
     return {k: sw.get(k) for k in ("state", "runs", "found", "at")}
 
 
+def lapse(db):
+    """As on a redeploy: the stopped process's leader leases run out before the new one can lead (≤ KKT_LEASE_TTL)."""
+    from datetime import UTC, datetime
+
+    for _ in range(90):
+        now = datetime.now(UTC).replace(tzinfo=None)
+        live = [
+            e
+            for x in db.locks.find({}, {"_id": 0, "expires_at": 1})
+            if isinstance(e := x.get("expires_at"), datetime) and e > now
+        ]
+        if not live:
+            return
+        time.sleep(1)
+
+
 def boot(tree, db, base, sweeps_before=0):
+    lapse(db)
     t0 = time.time()
     p = serve(tree, prod_env())
     try:
@@ -123,7 +140,11 @@ def main():
     rep["release6_extra_writes"] = sorted(set(rep["release6_writes"]) - set(rep["release5_restart_writes"]))
     rep["release6_extra_detail"] = {c: [h1.get(c), h2.get(c)] for c in rep["release6_extra_writes"]}
     moves = set(diff(ctl["snap"], ctl["snap_b"])) | set(diff(live["snap"], ctl["snap"]))
-    d = {k: [x for x in v if "last_login_at" not in x] for k, v in diff(ctl["snap"], r6["snap"]).items() if k not in moves}
+    d = {
+        k: [x for x in v if "last_login_at" not in x]
+        for k, v in diff(ctl["snap"], r6["snap"]).items()
+        if k not in moves
+    }
     rep["kkt_diff_vs_release5"] = {k: v for k, v in d.items() if v and [x for x in v if not tied(db, x)]}
     rep["kkt_surfaces"] = len(r6["snap"])
     rep["kkt_non_200"] = {k: v[0] for k, v in r6["snap"].items() if v[0] != 200}
