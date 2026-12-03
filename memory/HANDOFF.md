@@ -353,3 +353,8 @@ archive/                  marketing site, Expo portal, deploy assets (zips)
 2. Create a separate Supabase project for production. In Manage Publishes → Secrets set `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` (and `SUPABASE_PLAN_GB`); confirm `ERP_PUBLIC_URL` is the live URL (folder resolves to `prod`). Keep `SECRET_KEY` / `ENCRYPTION_KEY` set.
 3. Redeploy. The leader runs smoke → creates the 3 private buckets → leader-only resumable migration → routing. System Health turns green.
 4. Later .env edits never overwrite production; change production values only in Manage Publishes → Secrets + Redeploy.
+
+## MC3 + Release-5 gate (3 Dec 2026) — tag `phase-release-5` (frozen)
+- Isolation proof: `backend/tools/isolation_proof.py` (one command, plain .md + .json), pytest wrapper `tests/test_mc3_isolation.py` (full proof when `KKT_ISOLATION_PROOF=1`), API-only seeder `tools/lab/mc3_seed.py`, lab run `tools/lab/mc3_labs.py`, live-like boot check `tools/lab/r5_boot.py`, permanent release gate `tools/lab/r5_gate.sh OUTDIR` (boot → proofs → ties → speed → final with the full proof).
+- Proof finds fixed: integrity report per company; stamping drops a superseded platform settings row; `/api/metrics` platform-only; cross-company no-op 200s → 404/422; sign-up off answers 404 before body checks.
+- Preview fixtures A/B: TS7101 / TS7202 (test_credentials.md, MC3). Reports: memory/qa/phaseMC3/mc3_report.md, memory/qa/release5/{release5_report,owner_notes}.md. MC4 not started.

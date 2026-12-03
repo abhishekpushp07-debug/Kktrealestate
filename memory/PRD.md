@@ -1114,3 +1114,8 @@ See `/app/memory/prd_phase11c.md`. Tested: `/app/test_reports/iteration_13.json`
   - Inventory totals now count Not-for-sale flats; see memory/qa/release2/owner_notes.md.
 - Evidence: memory/qa/phaseA3/a3_report.md.
 - Backlog: Q-146 skyline Plan (≤900 ms, measured 1480 ms); INV seal wording.
+
+## 2026-12-03 — MC2-r3, MC3 isolation proof, Release-5 gate
+- MC2-r3: "Company created" history row shows Owner (with code, state; name = record label). Tag phase-mc2-r3.
+- MC3: one-command isolation proof (100% GET + id routes, A↔B↔KKT, leaks, digests, caches, jobs, ownership, numbering, suspend, platform-only) on preview and volume copy + 2 lab companies; wired into r5_gate.sh. Fixes from the proof (integrity report per company, /metrics platform-only, stamping supersede, no-op 200s).
+- Release-5 gate green except the historical F5 test; sign-up OFF on production. Tag phase-release-5, frozen. Next: MC4 (not started; awaiting root).
