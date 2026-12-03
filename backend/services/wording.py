@@ -25,15 +25,15 @@ _STD = [
     (r"\bP5\b", "Cash"),
     (r"\bp5\b(?=[ -][a-z])", "cash"),  # "p5 share" in a sentence
     (r"\bCash Cash\b", "Cash"),
+    (r"\bROZNAMCHA\b", "CASH DAY BOOK"),  # MC4-r1: UPPERCASE headings (codes are never upper case)
+    (r"\bCOUNTER\b", "CASH DESK"),
 ]
 _STD_RX = [(re.compile(p), r) for p, r in _STD]
-# MC4-r1: lowercase / UPPERCASE words — only in prose (text with a space) or a document, never in a code-like token
+# MC4-r1: lowercase words — only in prose (text with a space) or a document, never in a code-like token
 # ("finance.roznamcha.view", "/roznamcha?date=…", "kkt-erp" stay as they are, REQ-1060)
 _LOW = [
     (r"\broznamcha\b", "cash day book"),
-    (r"\bROZNAMCHA\b", "CASH DAY BOOK"),
     (r"\bcounter\b", "cash desk"),
-    (r"\bCOUNTER\b", "CASH DESK"),
     (r"\bp5\b", "cash"),
     (r"\bcash cash\b", "cash"),
 ]
