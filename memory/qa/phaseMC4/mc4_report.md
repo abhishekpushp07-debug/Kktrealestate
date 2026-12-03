@@ -1,6 +1,6 @@
 # Phase MC4: Other companies' wording, the Cash band and the cash pop-up (worktree `/root/wt`, branch `mc4` on `mc3-r1`)
 
-Not merged. /app stays frozen at `phase-release-5`. Merge order after the publish: mc3-r1 first (full gates + root's tester), then mc4.
+Merged to main after MC3-r1 / MC3-r2 (merge 8570913). Merge gate below; tagged `phase-mc4`.
 
 ## Sub-pockets
 | Commit | Pocket | What |
@@ -91,3 +91,16 @@ Not merged. /app stays frozen at `phase-release-5`. Merge order after the publis
 ## Open
 - Q-212 (isolation proof incl. own_links after MC4): rerun on the scratch copy in progress.
 - Root's tester after merge: the wizard pop-up end-to-end in the browser (Include / Ignore / default / close).
+
+## Merge gate (/root/mc4_gate, tools/lab/mc4_gate.sh, HEAD 3b6875e → fixes 502dea2 + b4 test)
+- Q-212 isolation proof, scratch copy (kkt_wt_src, :8031): PASS, 374 GET routes, coverage 100 %, leaks 0, 5xx 0, own signed links open, moved c= refused.
+- Isolation proof, preview: PASS, same coverage, 0 leaks / 0 5xx.
+- Q-210 / Q-211 tie-outs, 5 companies: TS7505 49/49, TS7404 45/45, TS7303 53/48, TS7101 5/0, TS7202 5/0 — 0 disagree.
+- Q-208 API scan (TS7303): 312 routes, 79 PDF / Excel, 0 forbidden shown, 5xx 0. Screens: 49, 0 forbidden, 0 errors.
+- Q-209 KKT vs `phase-mc3-r1` (e98aa64): harness 384 responses (PDF text included) 0 differences, 0 added fields; FIN 396, 0 differences, 0 added fields (order-only tied-key lists only, as at MC3-r2).
+- CI build clean; SERVED == FRESH.
+- Full suite, standalone: 1564 passed, 2 failed — both investigated and fixed:
+  - `test_backend_imports_sorted`: `import re` order in infra.py from MC3-r2 → ruff I fix (502dea2).
+  - `test_b4r1_running_row_whose_holder_is_gone_is_failed_at_once`: test race, not MC4 — the run writes its final state and its `finally` releases `backup:now` a few ms later; the test now waits for its own lock (same `at`) to go.
+- Full suite, replica-set strict: 1567 passed, 0 failed. Q-96 IDENTICAL in both modes.
+- Worktree pre-merge run (unsharded -n 4 under extra load): 18 failures — 4 real MC4 artefact gates fixed in 1585eb0 (openapi snapshot, permission matrix, data map, KKT UI-word scan exemption for the 3 Standard-English-only surfaces with a gating test); the other 14 all pass serially (load, mongod ~409-connection cap, in-suite proof seeing other workers write KKT).

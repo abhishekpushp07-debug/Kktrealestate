@@ -348,7 +348,11 @@ def test_b4r1_running_row_whose_holder_is_gone_is_failed_at_once(base_url, admin
             time.sleep(0.5)
         assert s["verified"] is True, s
         row = DB.backup_runs.find_one({"id": rid})
-        assert row["holder"] and row["beat_at"] and not DB.locks.find_one({"name": "backup:now"})
+        for _ in range(40):  # the run writes its final state, then its finally releases the lock (a few ms later)
+            if not DB.locks.find_one({"name": "backup:now", "at": row["at"]}):
+                break
+            time.sleep(0.25)
+        assert row["holder"] and row["beat_at"] and not DB.locks.find_one({"name": "backup:now", "at": row["at"]})
     finally:
         DB.backup_runs.delete_many({"id": {"$regex": "^b4r1-"}})
 
