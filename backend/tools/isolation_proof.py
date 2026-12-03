@@ -131,12 +131,22 @@ def digest(db, cid):
     for name in sorted(db.list_collection_names()):
         if name.startswith("system.") or any(s in name for s in SKIP_COLLS):
             continue
-        h = hashlib.sha256()
-        for d in db[name].find({"company_id": cid}, {"_id": 0}).sort("id", 1):
-            h.update(
-                json.dumps({k: v for k, v in d.items() if k not in VOLATILE}, sort_keys=True, default=str).encode()
-            )
-        out[name] = h.hexdigest()[:16]
+        rows = {}  # row → hash, in a stable order (settings rows carry a key, not an id)
+        for d in db[name].find({"company_id": cid}):
+            k = str(d.get("id") or d.get("key") or d["_id"])
+            body = {f: v for f, v in d.items() if f not in VOLATILE and f != "_id"}
+            rows[k] = hashlib.sha256(json.dumps(body, sort_keys=True, default=str).encode()).hexdigest()[:16]
+        out[name] = rows
+    return out
+
+
+def digest_diff(before, after):
+    """Collection → the rows (id / settings key) that changed, appeared or went."""
+    out = {}
+    for name in sorted(set(before) | set(after)):
+        b, a = before.get(name, {}), after.get(name, {})
+        if moved := sorted(k for k in set(b) | set(a) if b.get(k) != a.get(k)):
+            out[name] = moved[:10]
     return out
 
 
@@ -349,7 +359,7 @@ def main():
                 if cid != me.cid:
                     write_pass(c, paths, me, label, smp[cid], rep)
             after = digest(db, cid)
-            changed[label] = [k for k in before if before[k] != after.get(k)]
+            changed[label] = digest_diff(before, after)
         # report caches A -> B -> A
         rpt = [p for p in paths if p.startswith(("/api/reports/", "/api/powerful/", "/api/dashboard")) and "{" not in p
                and "get" in paths[p]][:40]  # fmt: skip

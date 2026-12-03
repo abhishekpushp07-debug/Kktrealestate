@@ -32,11 +32,12 @@ class Api:
     def __init__(self, base, tok=None):
         self.base, self.tok = base.rstrip("/") + "/api", tok
 
-    def call(self, method, path, body=None, ok=(200, 201, 202), files=None, data=None, **params):
+    def call(self, method, path, body=None, ok=(200, 201, 202), files=None, data=None, hdr=None, **params):
         h = {
             "Idempotency-Key": str(uuid.uuid4()),
             "x-rate-limit-bypass": os.environ.get("LOGIN_RATE_LIMIT_BYPASS_TOKEN", ""),
         }
+        h |= hdr or {}
         if self.tok:
             h["Authorization"] = f"Bearer {self.tok}"
         r = requests.request(method, self.base + path, headers=h, json=body, files=files, data=data, params=params,
@@ -56,6 +57,12 @@ def sink(db, email, kind="signup_code"):
     raise RuntimeError("no sink mail")
 
 
+def _device():
+    """A test device of its own (the per-device daily limit on new companies counts every earlier seed run)."""
+    ip = f"10.{random.randint(0, 255)}.{random.randint(0, 255)}.{random.randint(1, 254)}"
+    return {"X-Forwarded-For": f"{ip}, 172.69.59.121, 34.149.9.106"}
+
+
 def company(a, db, name, digits, phone):
     from services.staff_auth import code_prefix
 
@@ -64,7 +71,7 @@ def company(a, db, name, digits, phone):
     if not db.companies.find_one({"company_code": code}):
         st = a.call("POST", "/signup/start", {"company_name": name, "state": "Bihar", "full_name": f"{name} Owner",
                                               "phone": phone, "email": email, "pin": PIN, "pin_confirm": PIN,
-                                              "digits": digits})  # fmt: skip
+                                              "digits": digits}, hdr=_device())  # fmt: skip
         a.call("POST", "/signup/verify", {"request_id": st["request_id"], "code": sink(db, email)})
     lg = a.call("POST", "/auth/staff/login", {"code": code, "phone": phone, "pin": PIN})
     a.tok = lg["access_token"]
@@ -205,8 +212,7 @@ def staff(a, db, cid, code, tag):
         ph = f"9{int(code[-4:]):04d}0000{n}"[:10]
         if not db.users.find_one({"company_id": cid, "pin_phone": ph}):
             pin = "605918"
-            ip = f"10.{random.randint(0, 255)}.{random.randint(0, 255)}.{random.randint(1, 254)}"
-            requests.post(a.base + "/auth/staff/request", timeout=60, headers={"X-Forwarded-For": f"{ip}, 172.69.59.121, 34.149.9.106"}, json={
+            requests.post(a.base + "/auth/staff/request", timeout=60, headers=_device(), json={
                 "code": code, "name": f"tscheck {tag} {role}", "phone": ph, "pin": pin, "confirm_pin": pin})  # fmt: skip
             req = next((r for r in items(a.call("GET", "/staff/requests", status="pending")) if r["phone"] == ph), None)
             if req and role in roles:
