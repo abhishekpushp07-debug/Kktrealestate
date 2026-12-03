@@ -32,6 +32,18 @@ async def audit(user: dict, doc: dict, ip: str | None) -> None:
                              "agreement_value_paise": cap_base(doc)}, ip=ip)  # fmt: skip
 
 
+async def audit_followed(user: dict, before: dict, after: dict, reason: str, ip: str | None) -> None:
+    """MC4: an Included booking's agreement value follows Account + the current Cash when Cash is edited later."""
+    if before.get("cash_in_agreement") != "included" or before["cash_agreed_paise"] == after["cash_agreed_paise"]:
+        return
+    from services.billing_rule import cap_base
+
+    await write_audit(user, "booking.cash_in_agreement_followed", "booking", after["id"],
+                      before={"cash_agreed_paise": before["cash_agreed_paise"], "agreement_value_paise": cap_base(before)},
+                      after={"cash_agreed_paise": after["cash_agreed_paise"], "agreement_value_paise": cap_base(after),
+                             "cash_in_agreement": "Included", "reason": reason}, ip=ip)  # fmt: skip
+
+
 async def popup_on(cid: str) -> bool:
     if not wording.is_standard(cid):
         return False

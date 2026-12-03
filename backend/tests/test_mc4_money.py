@@ -59,3 +59,17 @@ def test_settings_bookings_popup_default_and_history():
     kkt = _h(session_token("admin@kkt.in", TEST_PASSWORD))
     assert requests.get(f"{API}/settings/bookings", headers=kkt).json() == {"applies": False}
     assert requests.put(f"{API}/settings/bookings", json={"cash_popup": False}, headers=kkt).status_code == 404
+
+
+def test_cash_edit_include_follows_account_plus_current_cash():
+    from routers.bookings import _revised_price
+
+    inc, kkt = _price("include", p5=300000), _price(p5=300000)
+    A, P = kkt["account"], kkt["p5"]
+    moved = 123457
+    r_inc = _revised_price(inc, (P + moved) * 100, (A - moved) * 100)
+    r_kkt = _revised_price(kkt, (P + moved) * 100, (A - moved) * 100)
+    assert r_inc["agreement_base"] == A + P and r_inc["cash_in_agreement"] == "include"  # Account + current Cash
+    assert r_inc["gst_account"]["amount"] == PM.gst_of(A + P, inc["gst_account"]["percent"])
+    assert "agreement_base" not in r_kkt and r_kkt["total_agreement_value"] == A - moved + r_kkt["total_gst"]
+    assert r_kkt == _revised_price(kkt, (P + moved) * 100, (A - moved) * 100)  # KKT path unchanged by MC4

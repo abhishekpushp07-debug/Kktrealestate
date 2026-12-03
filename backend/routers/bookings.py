@@ -998,6 +998,9 @@ async def revise_agreement(
         after={**rev["after"], "reason": body.reason, "booking_number": b["booking_number"]},
         ip=client_ip(request),
     )
+    from services import cash_in_agreement as CIA
+
+    await CIA.audit_followed(user, b, after, body.reason, client_ip(request))
     return _present(await db.bookings.find_one({"id": booking_id}, {"_id": 0}))
 
 
