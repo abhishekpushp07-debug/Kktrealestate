@@ -24,13 +24,47 @@ Not merged. /app stays frozen at `phase-release-5`. Merge order after the publis
 - Emails in the test sink (signup code, owner reset, PIN notice): 0 forbidden words.
 
 ## Money and band (Q-210, Q-211)
-- `tools/lab/mc4_money_lab.py` books one Include and one Ignore booking plus a cash receipt each.
-  - Include: total agreement value ₹41,48,174 = A + P ₹41,07,103 + 1 % GST.
-  - Ignore: ₹31,11,130 = A ₹30,80,327 + GST.
-- `tools/lab/mc4_tieouts.py`:
-  - TS7303: Q-211 7 bookings, 0 disagree; Q-210 2 bookings with a choice, 0 disagree.
-  - TS7101: Q-211 5 bookings, 0 disagree.
-- Receipt crossing: ₹1,50,000 cash took the band to amber; ₹60,000 more gave the red notice "Cash for this booking is now ₹2,20,303 — above the ₹2,00,000 limit" and the "Cash limit crossed" row.
+
+### Rules (defined in MC4)
+- **Include, cash edited later** (agreement revision): the agreement value follows Account + the current Cash, and so do the GST base, the agreement card and the 10 % cap.
+  - A revision keeps Cash + Account = Total. An Included booking's agreement value therefore stays the Total, and only the split changes.
+  - Each cash edit on an Included booking writes **"Agreement value follows the edited cash"** to history (before/after cash and agreement value). Ignore bookings write no such row; they keep today's revision behaviour.
+  - The choice also survives transfer and swap repricing.
+- **Cash 0:** there is no pop-up. Pricing is identical to Ignore, and the booking stores `not_included`.
+- **Account-only users:** the privacy rules are unchanged.
+  - No Cash band (`{"enabled": false}`).
+  - No cash history rows: "Cash limit crossed", "Cash in agreement value chosen" and "Agreement value follows the edited cash" are hidden by the existing P5 filter.
+  - Powerful reports carry no cash or P5 key. An Included booking's register value is its Account figure.
+  - The agreement card's agreement value is the signed agreement figure: Account + Cash when Included. This is the document itself.
+- **Cancellation and refund:** the booking keeps its stored choice, and Q-210 still agrees after cancel. The cancellation deduction maths is unchanged; it uses the booking's agreed total as today.
+
+### Evidence
+- `tools/lab/mc4_q210_lab.py` on a fresh company TS7505 (seeded through the API): **20 Include + 24 Ignore bookings**, 24 checks, **0 failed**, 0 errors (`q210_lab_TS7505.json`). It covers:
+  - cash shares 0 … 80 %
+  - 50 flats with odd area and rate
+  - GST auto / 1 / 5 / 12 / 18 % (rounding)
+  - a 30 % on-booking stage, so the 10 % cap binds. The rule was written out independently and matched the raised demands on all 36 untouched Active bookings.
+  - the **cap edge**: 9 Include bookings billed Account above 10 % of A and within 10 % of A + Cash
+  - 6 cash edits (3 + 3), each followed, with a history row only for Include
+  - a cancellation with a refund for each option
+  - cash receipts up to and over the band limit
+  - an Account-only user
+- `tools/lab/mc4_tieouts.py` over 5 companies (`tieouts.json`):
+
+| Company | Q-211 bookings | Q-210 bookings with a choice | Disagree |
+|---|---|---|---|
+| TS7505 | 49 | 49 | 0 |
+| TS7404 | 45 | 45 | 0 |
+| TS7303 | 53 | 48 | 0 |
+| TS7101 | 5 | 0 | 0 |
+| TS7202 | 5 | 0 | 0 |
+
+- **KKT identity of the money code**, against `mc3-r1`'s own modules:
+  - `price_model.compute`: 1,000 random price cards
+  - `billing_rule.step` / `remark` / `overflowing` / `before_agreement_line`: 1,000 random cases
+  - `_revised_price`: 300 random revisions
+  - All identical to mc3-r1.
+- Receipt crossing: ₹1,50,000 cash took the band to amber; ₹60,000 more gave the red notice and the "Cash limit crossed" row.
 
 ## 390 px (REQ-1069)
 - `tools/lab/mc4_390.py`:
