@@ -27,9 +27,21 @@ _STD = [
     (r"\bCash Cash\b", "Cash"),
 ]
 _STD_RX = [(re.compile(p), r) for p, r in _STD]
+# MC4-r1: lowercase / UPPERCASE words — only in prose (text with a space) or a document, never in a code-like token
+# ("finance.roznamcha.view", "/roznamcha?date=…", "kkt-erp" stay as they are, REQ-1060)
+_LOW = [
+    (r"\broznamcha\b", "cash day book"),
+    (r"\bROZNAMCHA\b", "CASH DAY BOOK"),
+    (r"\bcounter\b", "cash desk"),
+    (r"\bCOUNTER\b", "CASH DESK"),
+    (r"\bp5\b", "cash"),
+    (r"\bcash cash\b", "cash"),
+]
+_LOW_RX = [(re.compile(p), r) for p, r in _LOW]
 _KKT = re.compile(r"\bKKT(?: Constructions| Builders| Real Estate)?(?: Pvt\.? Ltd\.?)?\b")
-ANY_STD = re.compile(r"\bP5\b|\bp5\b|\bRoznamcha\b|\bCounter\b|\bKKT\b")
-ANY_STD_B = re.compile(rb"\bP5\b|\bp5\b|\bRoznamcha\b|\bCounter\b|\bKKT\b")
+_KKT_ANY = re.compile(r"\bKKT(?: Constructions| Builders| Real Estate)?(?: Pvt\.? Ltd\.?)?\b", re.I)
+ANY_STD = re.compile(r"\bP5\b|\bRoznamcha\b|\bCounter\b|\bKKT\b", re.I)
+ANY_STD_B = re.compile(rb"\bP5\b|\bRoznamcha\b|\bCounter\b|\bKKT\b", re.I)
 # keys whose strings are stored values / codes (REQ-1060: never rewritten, filters and APIs keep working)
 CODE_KEY = re.compile(
     r"(^|_)(id|ids|key|keys|code|codes|value|values|slug|path|url|href|route|routes|refs|field|fields|type|kind|status|"
@@ -76,7 +88,11 @@ def std(text, name: str | None = None, doc: bool = False):
         text = _DOC_KEY.sub("cash", text)
     for rx, rep in _STD_RX:
         text = rx.sub(rep, text)
-    return _KKT.sub(name if name is not None else profile()[1], text)
+    prose = doc or any(c.isspace() for c in text)
+    if prose:
+        for rx, rep in _LOW_RX:
+            text = rx.sub(rep, text)
+    return (_KKT_ANY if prose else _KKT).sub(name if name is not None else profile()[1], text)
 
 
 _CODE_VAL = re.compile(r"^[a-z0-9_]+$")
