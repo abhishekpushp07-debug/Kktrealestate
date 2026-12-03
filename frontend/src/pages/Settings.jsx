@@ -116,6 +116,36 @@ function Appearance() {
   );
 }
 
+// MC4 REQ-1066: Settings → Bookings (Standard English companies only)
+function BookingSettings() {
+  const [s, setS] = useState(null);
+  useEffect(() => {
+    api.get("/settings/bookings").then((r) => setS(r.data), () => setS(null));
+  }, []);
+  if (!s?.applies) return null;
+  const flip = async (on) => {
+    try {
+      const r = await api.put("/settings/bookings", { cash_popup: on });
+      setS(r.data);
+      toast.success(on ? "The question is on again" : "Ignore is now the default");
+    } catch (e) {
+      toast.error(errMsg(e));
+    }
+  };
+  return (
+    <section className="card p-6" data-testid="booking-settings-card">
+      <h3 className="e-caps-blue">Bookings</h3>
+      <label className="mt-4 flex min-h-[44px] items-center justify-between gap-4">
+        <span className="text-sm">
+          Ask &ldquo;Include cash component in agreement value?&rdquo; when a booking has cash
+          <span className="block text-xs text-txt-secondary">Off = Ignore (Account only) for every new booking.</span>
+        </span>
+        <Switch checked={s.cash_popup} onCheckedChange={flip} data-testid="booking-settings-cash-popup" />
+      </label>
+    </section>
+  );
+}
+
 const MONTHS = [
   "January",
   "February",
@@ -457,6 +487,7 @@ export default function Settings() {
         }
       />
       {user?.platform_company && <DataPanel />}
+      <BookingSettings />
       <Appearance />
       {user?.platform_company && <DocumentationPanel />}
       <IntegrityPanel />

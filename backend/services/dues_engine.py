@@ -108,7 +108,7 @@ def schedule(booking: dict, block: dict, demands: list[dict]) -> list[dict]:
         d = by_seq.get(ins["seq"])
         note = (d or {}).get("agreement_remark")
         if p5f and not d:
-            c_exp, a_exp, _ = BR.step(A, P, min(cum, 100), agreed, *billed)
+            c_exp, a_exp, _ = BR.step(A, P, min(cum, 100), agreed, *billed, cb=BR.cap_base(booking))
             note = BR.remark(booking, billed[1], a_exp)  # 3O: the planned overflow rows show the remark too
             billed[0], billed[1] = billed[0] + c_exp, billed[1] + a_exp
         exp = expected_date(ins, booking, block)
@@ -180,7 +180,8 @@ def rule_raise(booking: dict, cum: float, percent: float, billed: list) -> tuple
     if cum >= 99.995:
         cum = 100.0
     dc, da, _ = BR.step(
-        booking["account_agreed_paise"], booking["cash_agreed_paise"], cum, BR.is_agreed(booking), *billed
+        booking["account_agreed_paise"], booking["cash_agreed_paise"], cum, BR.is_agreed(booking), *billed,
+        cb=BR.cap_base(booking),
     )
     billed[0], billed[1] = billed[0] + dc, billed[1] + da
     return dc, da, cum

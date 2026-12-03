@@ -29,16 +29,23 @@ def cap(A: int) -> int:
     return pct_of(A, CAP_PERCENT)
 
 
-def step(A: int, P: int, s: float, agreed: bool, billed_c: int, billed_a: int) -> tuple[int, int, int]:
+def cap_base(booking: dict) -> int:
+    """MC4 REQ-1065: the 10 % cap follows the agreement value — Account, or Account + Cash when the booking included
+    its cash component (Standard English companies only; KKT bookings never carry the choice)."""
+    A = booking["account_agreed_paise"]
+    return A + booking["cash_agreed_paise"] if booking.get("cash_in_agreement") == "included" else A
+
+
+def step(A: int, P: int, s: float, agreed: bool, billed_c: int, billed_a: int, cb: int | None = None):
     """p5_first: (P5 to raise now, Account to raise now, held after this raise — always 0 since 3O) at cumulative
-    stage % s."""
+    stage % s. `cb` = the cap base (default A)."""
     T = pct_of(A + P, s)
     if agreed:
         room = max(0, T - billed_c - billed_a)
         dc = max(0, min(room, P - billed_c))
         da = max(0, min(room - dc, A - billed_a))
         return dc, da, 0
-    a_t = min(max(min(pct_of(A, s), cap(A)), T - P), A)  # 3O: overflow to Account once P5 is fully billed
+    a_t = min(max(min(pct_of(A, s), cap(A if cb is None else cb)), T - P), A)  # 3O: overflow to Account once P5 is fully billed
     da = max(0, a_t - billed_a)
     c_t = min(P, T - max(a_t, billed_a))
     dc = max(0, c_t - billed_c)
@@ -49,12 +56,12 @@ def remark(booking: dict, billed_a_before: int, da: int) -> str | None:
     """3O REQ-652: the stored remark for an Account bill that takes Account billed above Cap before the agreement."""
     if rule_of(booking) != P5_FIRST or is_agreed(booking) or da <= 0:
         return None
-    return REMARK if billed_a_before + da > cap(booking["account_agreed_paise"]) else None
+    return REMARK if billed_a_before + da > cap(cap_base(booking)) else None
 
 
 def overflowing(booking: dict, billed_a: int) -> bool:
     """3O REQ-653: Account billed above Cap before the agreement (the alert)."""
-    return rule_of(booking) == P5_FIRST and not is_agreed(booking) and billed_a > cap(booking["account_agreed_paise"])
+    return rule_of(booking) == P5_FIRST and not is_agreed(booking) and billed_a > cap(cap_base(booking))
 
 
 def before_agreement_line(booking: dict) -> str | None:
@@ -64,7 +71,7 @@ def before_agreement_line(booking: dict) -> str | None:
     from services.money import inr
 
     return (
-        f"Before agreement: Account stays at {inr(cap(booking['account_agreed_paise']))} until P5 is fully billed; "
+        f"Before agreement: Account stays at {inr(cap(cap_base(booking)))} until P5 is fully billed; "
         "after that, Account bills continue marked 'Agreement pending'"
     )
 
@@ -90,7 +97,7 @@ def projection(booking: dict, cumulative: list[float]) -> list[tuple[int, int]]:
     """p5_first planned (P5, Account) per stage from nothing billed, before the agreement (allotment letter, portal)."""
     A, P, bc, ba, out = booking["account_agreed_paise"], booking["cash_agreed_paise"], 0, 0, []
     for s in cumulative:
-        dc, da, _ = step(A, P, s, False, bc, ba)
+        dc, da, _ = step(A, P, s, False, bc, ba, cap_base(booking))
         bc, ba = bc + dc, ba + da
         out.append((dc, da))
     return out

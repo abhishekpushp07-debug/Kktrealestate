@@ -331,6 +331,7 @@ class CustomersOutPage(_Out):
 
 class BookingsOut(_Out):
     card: Any = None
+    cash_in_agreement: Any = None  # MC4: Standard English bookings only (unset for KKT)
     kyc_completeness: Any = None
     transfers: Any = None
     lead_id: Any = None

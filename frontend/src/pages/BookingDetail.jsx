@@ -235,6 +235,14 @@ export default function BookingDetail() {
               </Link>
             </h1>
             <ThreeTotals t={b.three_totals} testId="booking-three-totals" dark />
+            {b.cash_in_agreement && (
+              <p className="mt-2 text-sm text-[#aab4c8]" data-testid="booking-cash-in-agreement">
+                Cash in agreement value:{" "}
+                <b className="text-white">
+                  {b.cash_in_agreement === "included" ? "Included" : "Not included"}
+                </b>
+              </p>
+            )}
             <p className="mt-2 flex flex-wrap items-center gap-2 text-sm text-[#aab4c8]">
               <StatusPill status={b.status} />
               <KycBadge k={b.kyc_completeness} testId="booking-kyc-badge" />

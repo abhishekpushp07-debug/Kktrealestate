@@ -378,6 +378,9 @@ async def create_booking(body: BookingIn, request: Request, user: dict = Depends
     from routers.flat_cost import price_for
     from services import price_booking
 
+    from services import cash_in_agreement as CIA
+
+    body.price.cash_in_agreement = CIA.choice_for(user["company_id"], body.price.cash_in_agreement)
     price = await price_for(flat, body.price)
     body.agreement_value, body.cash_agreed, body.account_agreed = (
         price["total_before_gst"],
@@ -468,6 +471,7 @@ async def create_booking(body: BookingIn, request: Request, user: dict = Depends
         if plan
         else None,
         "other_charges": charges,
+        **CIA.stored(user["company_id"], price),
         "parking_slot_ids": body.parking_slot_ids,
         "sales_user_id": body.sales_user_id or user["id"],
         "discount": disc,
@@ -592,6 +596,7 @@ async def create_booking(body: BookingIn, request: Request, user: dict = Depends
         )  # ON_BOOKING + catch-up on already-completed stages
     lap("dues")
     await rebuild(doc["id"])
+    await CIA.audit(user, doc, client_ip(request))
     lap("rebuild")
     from services import after_commit
 
@@ -1007,11 +1012,13 @@ def _revised_price(price: dict | None, new_c: int, new_a: int) -> dict | None:
     from services import price_model as PM
 
     p5, account = new_c // 100, new_a // 100
+    inc = price.get("cash_in_agreement") == "include"  # MC4: an Included booking stays Included (base = A + Cash)
+    base = account + p5 if inc else account
     g = price["gst_account"]
-    rate = PM.auto_account_rate(account) if g["source"] == "auto" else g["percent"]
-    g_acc = PM.gst_of(account, rate)
+    rate = PM.auto_account_rate(base) if g["source"] == "auto" else g["percent"]
+    g_acc = PM.gst_of(base, rate)
     total_gst = price["total_gst"] - g["amount"] + g_acc
-    agreement = account + total_gst
+    agreement = base + total_gst
     return price | {
         "p5": p5,
         "account": account,
@@ -1019,8 +1026,8 @@ def _revised_price(price: dict | None, new_c: int, new_a: int) -> dict | None:
         "total_gst": total_gst,
         "total_agreement_value": agreement,
         "total_p5": p5,
-        "total_deal_value": p5 + agreement,
-    }
+        "total_deal_value": agreement if inc else p5 + agreement,
+    } | ({"agreement_base": base} if inc else {})
 
 
 async def _transfer_price(b: dict, nf: dict, cash_percent: float | None) -> dict:
@@ -1044,6 +1051,7 @@ async def _transfer_price(b: dict, nf: dict, cash_percent: float | None) -> dict
             "gst_account_percent": g["percent"] if g["source"] == "set" else None,
             "gst_parking": sw("gst_parking"),
             "gst_maintenance": sw("gst_maintenance"),
+            **({"cash_in_agreement": "include"} if old.get("cash_in_agreement") == "include" else {}),
         },
         rounding,
     )

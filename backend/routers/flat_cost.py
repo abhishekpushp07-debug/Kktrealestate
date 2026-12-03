@@ -62,6 +62,7 @@ class PriceIn(StrictModel):
     gst_maintenance: GstSwitch | None = None
     gst_others: list[GstSwitch | None] = []
     locked: dict[str, int] | None = None
+    cash_in_agreement: Literal["include", "ignore"] | None = None  # MC4: Standard English companies only
 
 
 def _locked(flat: dict) -> bool:

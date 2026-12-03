@@ -31,6 +31,7 @@ import { EMPTY_PRICE, PriceCard3J, priceBody } from "@/components/booking/PriceC
 import { businessToday } from "@/lib/businessDay";
 import { SetFlatPrice } from "@/components/booking/SetFlatPrice";
 import { lazyRetry } from "@/lib/lazyRetry";
+import { CashInAgreementDialog } from "@/components/booking/CashInAgreementDialog";
 
 const CustomerForm = lazyRetry(() => import("@/components/v2/QuickCustomerSheet"));
 const SchedulePreview = lazyRetry(() =>
@@ -323,7 +324,15 @@ export default function BookingWizard() {
             ? "Pick the discount reason"
             : "Pick the payment plan";
 
-  const submit = async () => {
+  const std = user?.wording === "standard_english";
+  const { data: bset } = useFetch(std ? "/settings/bookings" : null);
+  const [askCash, setAskCash] = useState(false);
+  const book = () => {
+    // MC4 REQ-1064: Standard English + cash > 0 + the pop-up on → ask first (KKT never asks)
+    if (std && bset?.cash_popup && Number(shown.cash) > 0) setAskCash(true);
+    else submit(std ? "ignore" : null);
+  };
+  const submit = async (cashChoice = null) => {
     setBusy(true);
     try {
       const body = {
@@ -367,6 +376,7 @@ export default function BookingWizard() {
         ])
           delete body[k];
         body.price = priceBody(px, flatCost, null);
+        if (cashChoice) body.price.cash_in_agreement = cashChoice;
       }
       const r = await api.post("/bookings", body);
       clearDraft();
@@ -393,6 +403,14 @@ export default function BookingWizard() {
 
   return (
     <div className="space-y-8" data-testid="booking-wizard">
+      <CashInAgreementDialog
+        open={askCash}
+        cash={inr(shown.cash)}
+        onDone={(c) => {
+          setAskCash(false);
+          submit(c);
+        }}
+      />
       <header>
         <h1 className="e-title" data-testid="page-title">
           new booking.
@@ -1101,7 +1119,7 @@ export default function BookingWizard() {
               <Button
                 type="button"
                 disabled={busy}
-                onClick={submit}
+                onClick={book}
                 variant="gold"
                 data-testid="wiz-confirm"
               >

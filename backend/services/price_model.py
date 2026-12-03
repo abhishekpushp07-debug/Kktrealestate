@@ -138,9 +138,11 @@ def compute(cost: dict, area: float, inp: dict, rounding: str | None = None) -> 
     fad = t["flat"] - disc
     total = fad + t["parking"] + t["maintenance"] + t["others_total"]
     p5, account = _split(inp, total)
+    inc = inp.get("cash_in_agreement") == "include" and p5 > 0  # MC4 REQ-1065: agreement value = Account + Cash
+    base = account + p5 if inc else account
     ga = inp.get("gst_account_percent")
-    acc_rate, acc_src = (_check_rate(ga), "set") if ga is not None else (auto_account_rate(account), "auto")
-    g_acc = gst_of(account, acc_rate)
+    acc_rate, acc_src = (_check_rate(ga), "set") if ga is not None else (auto_account_rate(base), "auto")
+    g_acc = gst_of(base, acc_rate)
     g_park = _optional(inp.get("gst_parking"), cost.get("parking"), t["parking"])
     g_maint = _optional(inp.get("gst_maintenance"), cost.get("maintenance"), t["maintenance"])
     sw_o = inp.get("gst_others") or []
@@ -149,8 +151,8 @@ def compute(cost: dict, area: float, inp: dict, rounding: str | None = None) -> 
         g = _optional(sw_o[i] if i < len(sw_o) else None, o, t["others"][i])
         others.append({**o, "amount": t["others"][i], "gst": g})
     total_gst = g_acc + g_park["amount"] + g_maint["amount"] + sum(o["gst"]["amount"] for o in others)
-    agreement = account + total_gst
-    return {
+    agreement = base + total_gst
+    out = {
         "model": "3j-v2",
         "area": area,
         "flat": {**(cost.get("flat") or {}), "value": t["flat"]},
@@ -169,8 +171,12 @@ def compute(cost: dict, area: float, inp: dict, rounding: str | None = None) -> 
         "total_gst": total_gst,
         "total_agreement_value": agreement,
         "total_p5": p5,
-        "total_deal_value": p5 + agreement,
+        "total_deal_value": agreement if inc else p5 + agreement,
     }
+    if inc:
+        out["cash_in_agreement"] = "include"
+        out["agreement_base"] = base
+    return out
 
 
 def check_locked(price: dict, locked: dict | None):
