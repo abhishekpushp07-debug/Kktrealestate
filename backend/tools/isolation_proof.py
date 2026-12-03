@@ -133,11 +133,18 @@ def digest(db, cid):
             continue
         rows = {}  # row → hash, in a stable order (settings rows carry a key, not an id)
         for d in db[name].find({"company_id": cid}):
+            if name == "settings" and d.get("key") in JOB_SETTINGS:
+                continue
             k = str(d.get("id") or d.get("key") or d["_id"])
             body = {f: v for f, v in d.items() if f not in VOLATILE and f != "_id"}
             rows[k] = hashlib.sha256(json.dumps(body, sort_keys=True, default=str).encode()).hexdigest()[:16]
         out[name] = rows
     return out
+
+
+# written only by the server's own per-company background loops (no route writes them; see services/alerts.py,
+# integrity_heal.py, server._integrity), so they can move during the attack window on a busy server
+JOB_SETTINGS = {"alerts_notified", "integrity_last_report", "integrity_last_heal"}
 
 
 def digest_diff(before, after):
