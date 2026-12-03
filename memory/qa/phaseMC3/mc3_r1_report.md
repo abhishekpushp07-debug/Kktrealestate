@@ -61,3 +61,49 @@
 - **Isolation proof** on a preview copy with 2 lab companies: PASS. That copy was a read-only dump of `test_database`, with KKT, TS7101, TS7202 and others.
 - **Frontend:** `CI=true yarn build` clean.
 - **Still to run on merge:** the full suites (both modes), harness and FIN against phase-release-5, served == fresh, and the preview proof.
+
+## Merge gate on /app (2026-12-03, after the Release-5 publish)
+- Merged `mc3-r1` into `main` as a fast-forward onto 616c33b. Added:
+  - the lab DB guard from the mc4 branch (`tools/_env.bind_db` in every lab tool with a target DB, plus `tests/test_lab_db_guard.py`) and the incident record;
+  - the gate script `tools/lab/mc3r1_gate.sh`.
+- **Mistake found and fixed while merging:** commit a20827c had committed the worktree's `frontend/node_modules` symlink. The merge turned /app's node_modules into a self-link.
+  - Removed it from git and added `node_modules` (no trailing slash) to `.gitignore`.
+  - Ran `yarn install --frozen-lockfile` (lockfile unchanged), then the preview build.
+- **Two test failures, both test-only, each with its cause fixed:**
+  - `test_format_gate`: the new `test_lab_db_guard.py` was not ruff-formatted.
+  - `test_f5_project_statement_needs_project`: the test took the first project option. That option sorts by code, and it is "2022-01 · Veena Vatika", which has no statement rows. The test now checks the first six projects.
+  - Both pass in the replica-set run on the fixed HEAD.
+
+| Gate | Result |
+|---|---|
+| HEAD / health | 6b49de2; `/api/health` ok, build 6b49de2, startup done |
+| SERVED == FRESH | main.e5d7707c.js. The first check said STALE because a live `yarn build` had stripped `review/`; after `yarn preview:build`, SERVED == FRESH |
+| CI build | CI BUILD CLEAN |
+| Harness vs phase-release-5 | 384 responses, 0 differences, 0 added fields |
+| FIN vs phase-release-5 | 396 responses, 0 differences, 0 added fields |
+| Standalone suite (4 shards) | 1,550 passed, 2 failed (the two above, at c8dfb19), 13 skipped; full isolation proof on |
+| Replica-set suite (4 shards) | 1,553 passed, 0 failed, 11 skipped |
+| Q-96 | IDENTICAL in both modes |
+| Isolation proof on preview (with the DB guard) | PASS |
+
+Isolation proof detail:
+- 372 GET routes, coverage 100 %; 0 leaks.
+- 1,920 of 1,920 id writes refused (0 × 2xx); digests unchanged.
+- Caches A→B→A clean.
+- 15 jobs per company; 22,262 references, 0 cross-company.
+- Numbering gapless.
+- **Own signed links open for KKT, TS7101 and TS7202** (307, same bytes); moved link 403, changed `c=` 403.
+- 0 × 5xx.
+
+## Multiple instances: is stamping safe when this instance is a "follower"? (read-only code check)
+- **Only the leader stamps.**
+  - `company_stamp.after_boot` runs on every instance, but `run()` takes the `mc1_stamp` lease first. The backup "before MC1 company stamping", the batched stamping and the post-check all run inside that lease.
+  - A follower sleeps 60 s and re-checks the per-version watermark. Once the watermark is done it only re-opens if gaps appear.
+  - The runtime sweep takes its own `mc1_sweep` lease. Scheduled jobs run only on the scheduler leader, as in Release 4.
+- **Followers serve normally during stamping.**
+  - Every collection stays in `observe` until the leader verifies it. Observe means `scope_filter` returns the filter unchanged: exactly Release 4 behaviour, nothing hidden.
+  - Each instance's `company_home.loop` re-reads `scope_modes`, `mc1_stamping` and the suspended set every 5 s. Within 5 s, followers start stamping new rows and see each collection's switch to `enforce`.
+  - Auto-enforce happens only after a live re-check finds 0 rows the lock would hide.
+  - A row a follower writes in that window without a company is caught by the post-check or the 300 s sweep before its collection locks.
+- **Boot is never blocked.** All of it is spawned after `essential_done`.
+- External check on billpe.com: health ok with phase "follower", which is the expected state for a non-leader instance.
