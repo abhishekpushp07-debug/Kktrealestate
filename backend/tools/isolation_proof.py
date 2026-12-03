@@ -457,13 +457,15 @@ def suspend_check(c, db, home, A, B):
 def plain(r):
     L = [f"# Isolation proof — {'PASS' if r['PASS'] else 'FAIL'}", "",
          f"Companies: {', '.join(r['companies'].values())}",
-         f"GET routes: {r['get_total']} in OpenAPI, {len(r['excluded'])} excluded (reasons in JSON), coverage {r['coverage']['get_routes']}; answers {r['status']}",
+         f"GET routes: {r['get_total']} in OpenAPI, {len(r['excluded'])} excluded (reasons in JSON), "
+         f"coverage {r['coverage']['get_routes']}; answers {r['status']}",
          f"Leaks (ids / numbers / names / phones / emails / amounts / file names): {len(r['leaks'])}",
          f"Search / filter calls with the other company's name and ids: {r.get('filter_calls', 0)}",
          f"Id write routes (update / delete / actions / files) with other companies' ids: {r['write_done']} of {r['write_total']} "
          f"({r['coverage']['id_write_routes']}); 2xx answers: {len(r['write_2xx'])}; answers {r['write_status']}",
          f"Per-company digests changed by the write attack: {r['digests_changed']}",
-         f"Report caches A→B→A: {r['cache_a_b_a']['routes']} routes; A changed {len(r['cache_a_b_a']['a_changed'])}; B saw A {len(r['cache_a_b_a']['b_saw_a'])}",
+         f"Report caches A→B→A: {r['cache_a_b_a']['routes']} routes; A changed {len(r['cache_a_b_a']['a_changed'])}; "
+         f"B saw A {len(r['cache_a_b_a']['b_saw_a'])}",
          f"Background jobs run per company: {len(r['jobs'])} ({sum('ERROR' in j for j in r['jobs'])} errors)",
          f"Ownership: {r['ownership']['references_checked']} references checked, {len(r['ownership']['cross_company'])} cross-company",
          f"Numbering per company: {r['numbering']}", f"Suspend B: {r['suspend']}",

@@ -33,7 +33,10 @@ class Api:
         self.base, self.tok = base.rstrip("/") + "/api", tok
 
     def call(self, method, path, body=None, ok=(200, 201, 202), files=None, data=None, **params):
-        h = {"Idempotency-Key": str(uuid.uuid4())}
+        h = {
+            "Idempotency-Key": str(uuid.uuid4()),
+            "x-rate-limit-bypass": os.environ.get("LOGIN_RATE_LIMIT_BYPASS_TOKEN", ""),
+        }
         if self.tok:
             h["Authorization"] = f"Bearer {self.tok}"
         r = requests.request(method, self.base + path, headers=h, json=body, files=files, data=data, params=params,
@@ -135,12 +138,12 @@ def seed(a, db, cid, code, tag):
     for i, b in enumerate(bks):
         if db.payments.count_documents({"company_id": cid, "booking_id": b["id"]}) >= 2:
             continue
-        amt = 100000 + int(tag[-1]) * 1000 + i * 7 + 0.37  # amounts unique to this company
+        amt = 100037 + int(tag[-1]) * 1000 + i * 7  # amounts unique to this company, whole rupees (as KKT's)
         a.call("POST", "/payments", {"booking_id": b["id"], "amount": amt, "payment_date": str(date.today()),
                                      "payment_mode_id": mode["id"], "payment_category": "Account",
                                      "bank_account_id": (bank or {}).get("id"),
                                      "instrument": {"number": f"UTR{tag}{i}"}})  # fmt: skip
-        a.call("POST", "/payments", {"booking_id": b["id"], "amount": amt / 10, "payment_date": str(date.today()),
+        a.call("POST", "/payments", {"booking_id": b["id"], "amount": amt // 10, "payment_date": str(date.today()),
                                      "payment_mode_id": cash["id"], "payment_category": "Cash"})  # fmt: skip
     bks = items(a.call("GET", "/bookings", page_size=50))
     out["bookings"] = [b["id"] for b in bks]
@@ -222,9 +225,9 @@ def main():
     x = ap.parse_args()
     db = MongoClient(os.environ["MONGO_URL"])[x.db]
     a = Api(x.base)
-    code, cid = company(a, db, x.name, x.digits, x.phone)
     tag = "Q" + x.digits[-2:]
     try:
+        code, cid = company(a, db, x.name, x.digits, x.phone)
         out = {"company_id": cid, "code": code, "owner": {"phone": x.phone, "pin": PIN}, **seed(a, db, cid, code, tag)}
     except Exception:
         print(json.dumps(ERRORS, indent=1), file=sys.stderr)

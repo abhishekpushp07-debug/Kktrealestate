@@ -11,7 +11,7 @@ import uuid
 import pytest
 import requests
 
-from tests.conftest import BASE, TEST_DB, TEST_PASSWORD, session_token
+from tests.conftest import BASE, BYPASS_TOKEN, TEST_DB, TEST_PASSWORD, session_token
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(__file__)), "tools"))
 import isolation_proof as ip  # noqa: E402
@@ -52,7 +52,7 @@ def test_apply_plans_to_another_companys_project_is_404():
 
 @pytest.mark.skipif(os.environ.get("KKT_ISOLATION_PROOF") != "1", reason="full proof: release gate only")
 def test_full_isolation_proof_two_companies():
-    env = {**os.environ, "DB_NAME": TEST_DB}
+    env = {**os.environ, "DB_NAME": TEST_DB, "LOGIN_RATE_LIMIT_BYPASS_TOKEN": BYPASS_TOKEN}
     specs = []
     for name, digits, phone in (("tscheck Proof A", "7311", "9876573111"), ("tscheck Proof B", "7422", "9876574222")):
         p = subprocess.run([sys.executable, "tools/lab/mc3_seed.py", "--base", BASE, "--db", TEST_DB, "--name", name,
@@ -67,7 +67,9 @@ def test_full_isolation_proof_two_companies():
                         "--b", specs[1][1], "--staff", f"{specs[0][0]['code']}:{staff['phone']}:{staff['pin']}",
                         "--out", out], cwd=HERE, env=env, capture_output=True, text=True, timeout=3000)  # fmt: skip
     rep = json.load(open(out + ".json"))
-    assert rep["PASS"], (p.stdout[-3000:], p.stderr[-2000:])
+    why = {k: rep.get(k) for k in ("leaks", "write_2xx", "digests_changed", "cache_a_b_a", "suspend", "platform_only")}
+    why |= {"errors": rep.get("errors", [])[:5], "ownership_bad": rep.get("ownership", {}).get("cross_company", [])[:5]}
+    assert rep["PASS"], (json.dumps(why, default=str)[:3000], p.stderr[-1500:])
 
 
 def test_catalogue_reorder_refuses_a_non_type_path():
