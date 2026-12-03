@@ -34,9 +34,10 @@ ATTRS = ["placeholder", "title", "aria-label", "aria-placeholder", "aria-descrip
 ATTR_JS = f"""() => [...document.querySelectorAll('{",".join(f"[{a}]" for a in ATTRS)}')]
   .flatMap(e => {json.dumps(ATTRS)}.map(a => e.getAttribute(a)).filter(Boolean)).join('\\n')"""
 # MC4-r1: every toast that appears during the session (sonner), read and cleared per screen
-TOAST_INIT = """(() => { window.__toasts = []; new MutationObserver(() => {
+TOAST_INIT = """(() => { window.__toasts = []; const grab = () =>
   document.querySelectorAll('[data-sonner-toast]').forEach(t => { const s = t.innerText || '';
-    if (s && !window.__toasts.includes(s)) window.__toasts.push(s); }); })
+    if (s && !window.__toasts.includes(s)) window.__toasts.push(s); });
+  new MutationObserver(() => setTimeout(grab, 150))  // read after the wording layer has run on the new node
   .observe(document, {subtree: true, childList: true, characterData: true}); })()"""
 TEXT_JS = """() => ['document.title: ' + document.title, document.body.innerText,
   ...(window.__toasts || []).map(t => 'toast: ' + t)].join('\\n')"""

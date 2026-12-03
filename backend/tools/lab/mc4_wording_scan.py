@@ -37,7 +37,8 @@ def words_in(obj, key="", out=None, path=""):
         for m in FORBIDDEN.finditer(obj):
             if m.group(0)[0] >= "\u0900" and any(h in path.lower() for h in HINDI_OK):
                 continue
-            stored = bool(CODE_KEY.search(key.lower()))
+            # a code: under a code-like key, or a lowercase token with no space ("finance.roznamcha.view", "/roznamcha")
+            stored = bool(CODE_KEY.search(key.lower())) or (m.group(0).islower() and not any(c.isspace() for c in obj))
             out[1 if stored else 0].append({"at": path, "word": m.group(0), "text": obj[:120]})
     return out
 

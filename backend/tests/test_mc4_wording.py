@@ -84,3 +84,32 @@ def test_standard_cash_receipt_numbering_default():
 
     assert doc_series.DEFAULTS["p5"][1] == "P5/{FY}/{SEQ}"  # KKT keeps its series
     assert doc_series.STANDARD_CASH == "{PREFIX}/CR/{FY}/{SEQ}"
+
+
+def test_mc4r1_any_case_in_prose_codes_kept():
+    std = lambda t: _as("co-std", W.STANDARD, "Acme Homes", lambda: W.std(t))  # noqa: E731
+    assert std("View roznamcha") == "View cash day book" and std("ROZNAMCHA") == "CASH DAY BOOK"
+    assert std("open the counter now") == "open the cash desk now" and std("by kkt today") == "by Acme Homes today"
+    for code in ("finance.roznamcha.view", "/roznamcha?date=2026-12-03", "roznamcha", "kkt-erp", "p5"):
+        assert std(code) == code  # stored codes / routes never change (REQ-1060)
+    assert W.std("roznamcha.", doc=True) != "roznamcha."  # a document line is always display text
+
+
+def test_mc4r1_frontend_layer_and_literal_scan():
+    import json
+    import subprocess
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[2]
+    js = f"""import(process.argv[1]).then(W => {{
+      const a = W.std("roznamcha.");
+      W.applyWording({{wording: "standard_english", company_display_name: "Acme"}});
+      console.log(JSON.stringify([a, W.std("roznamcha."), W.std("view roznamcha"), W.std("ROZNAMCHA")]));
+    }})"""
+    tmp = Path("/tmp/mc4r1_wording.mjs")
+    tmp.write_text((root / "frontend/src/lib/wording.js").read_text())
+    out = subprocess.run(["node", "-e", js, tmp.as_uri()], capture_output=True, text=True, timeout=60)
+    assert json.loads(out.stdout) == ["roznamcha.", "cash day book.", "view cash day book", "CASH DAY BOOK"], out.stderr
+    scan = subprocess.run(["node", str(root / "backend/tools/lab/mc4_literal_scan.mjs"), str(root / "frontend/src"),
+                           "/tmp/mc4r1_literals.json"], capture_output=True, text=True, timeout=120)  # fmt: skip
+    assert scan.returncode == 0, scan.stdout + scan.stderr
