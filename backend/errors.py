@@ -265,7 +265,6 @@ ERRORS: dict[str, tuple[int, ...]] = {
     "EMAIL_TAKEN": (409,),
     "SIGNUP_IP_LIMIT": (429,),
     "TEST_SINK_REFUSED": (400,),
-    "LINK_EXPIRED": (410,),  # MC2 Owner reset link
     "HOME_COMPANY": (400,),
     "NO_OWNER": (400,),
     "ALREADY": (409,),
