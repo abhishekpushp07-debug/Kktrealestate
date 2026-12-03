@@ -135,6 +135,9 @@ def main():
     ap.add_argument("--fail")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
+    from tools._env import bind_db
+
+    bind_db(a.dst)
     cli = MongoClient(os.environ["MONGO_URL"])
     restore(a.src, a.dst)
     db = cli[a.dst]

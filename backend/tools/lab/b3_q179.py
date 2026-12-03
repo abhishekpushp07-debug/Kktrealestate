@@ -55,6 +55,9 @@ if __name__ == "__main__":
     ap.add_argument("--out")
     ap.add_argument("--compare", nargs="+")
     a = ap.parse_args()
+    from tools._env import bind_db
+
+    bind_db(a.db)
     if a.compare:
         sys.exit(compare(a.compare))
     asyncio.run(dump(a.db, a.out))

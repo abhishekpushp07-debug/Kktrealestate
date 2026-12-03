@@ -86,6 +86,9 @@ def main():
     ap.add_argument("--route", action="append", default=[])
     ap.add_argument("--out", required=True)
     x = ap.parse_args()
+    from tools._env import bind_db
+
+    bind_db(x.db)
     db = MongoClient(os.environ["MONGO_URL"])[x.db]
     cid = db.companies.find_one({"company_code": x.who.split(":")[0]})["id"]
     seen, hits, errors = asyncio.run(scan(x.web.rstrip("/"), x.who, ids(db, cid), x.route))

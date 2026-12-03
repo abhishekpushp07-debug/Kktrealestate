@@ -21,6 +21,9 @@ def main():
     ap.add_argument("--dst", required=True)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
+    from tools._env import bind_db
+
+    bind_db(a.dst)
     assert a.dst not in ("test_database", os.environ.get("DB_NAME")), "lab copies only"
     from tools import fake_storage, fake_supabase
 

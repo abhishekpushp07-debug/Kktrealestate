@@ -109,6 +109,9 @@ def main():
     ap.add_argument("--extra", default="", help="file with more GET paths (one per line), e.g. export downloads")
     ap.add_argument("--out", required=True)
     x = ap.parse_args()
+    from tools._env import bind_db
+
+    bind_db(x.db)
     db = MongoClient(os.environ["MONGO_URL"])[x.db]
     base = x.base.rstrip("/")
     me = sign_in(base, db, x.who)

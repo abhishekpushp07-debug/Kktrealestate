@@ -5,7 +5,6 @@ python tools/lab/mc4_money_lab.py --base http://localhost:8031 --who TS7303:9876
 
 import argparse
 import json
-import os
 import sys
 from datetime import date
 from pathlib import Path

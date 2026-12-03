@@ -53,6 +53,9 @@ def child(a):
 
 def main(a):
     assert a.dst not in ("test_database", os.environ.get("DB_NAME")), "scratch copies only"
+    from tools._env import bind_db
+
+    bind_db(a.dst)
     db = MongoClient(os.environ["MONGO_URL"])[a.dst]
     restore(a.src, a.dst)
     stamp = stamp_proc(a.dst, None)

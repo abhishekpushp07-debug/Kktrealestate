@@ -330,9 +330,9 @@ def main():
     ap.add_argument("--no-jobs", action="store_true")
     ap.add_argument("--out", required=True)
     x = ap.parse_args()
-    if "db" in sys.modules and sys.modules["db"].db.name != x.db:
-        raise SystemExit(f"REFUSED: in-process jobs / session mint are bound to {sys.modules['db'].db.name}, not {x.db}")
-    os.environ["DB_NAME"] = x.db  # in-process jobs and the session mint use the same database as --db (never another)
+    from tools._env import bind_db
+
+    bind_db(x.db)  # in-process jobs and the session mint use the same database as --db (never another)
     db = MongoClient(os.environ["MONGO_URL"])[x.db]
     base = x.base.rstrip("/")
     home = db.platform_settings.find_one({"key": "home_company_id"})["value"]

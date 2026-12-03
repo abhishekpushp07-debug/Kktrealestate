@@ -49,6 +49,9 @@ def main():
     ap.add_argument("--who", action="append", required=True)
     ap.add_argument("--out")
     x = ap.parse_args()
+    from tools._env import bind_db
+
+    bind_db(x.db)
     db = MongoClient(os.environ["MONGO_URL"])[x.db]
     rep = {}
     for w in x.who:

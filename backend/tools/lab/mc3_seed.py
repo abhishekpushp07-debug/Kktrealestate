@@ -229,6 +229,9 @@ def main():
     ap.add_argument("--phone", required=True)
     ap.add_argument("--db", default=os.environ.get("DB_NAME"))
     x = ap.parse_args()
+    from tools._env import bind_db
+
+    bind_db(x.db)
     db = MongoClient(os.environ["MONGO_URL"])[x.db]
     a = Api(x.base)
     tag = "Q" + x.digits[-2:]

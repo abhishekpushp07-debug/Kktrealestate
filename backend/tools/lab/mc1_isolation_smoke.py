@@ -78,6 +78,9 @@ def main():
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
     assert a.dst not in ("test_database", os.environ.get("DB_NAME")), "scratch copies only"
+    from tools._env import bind_db
+
+    bind_db(a.dst)
     cli = MongoClient(os.environ["MONGO_URL"])
     restore(a.src, a.dst)
     db = cli[a.dst]
