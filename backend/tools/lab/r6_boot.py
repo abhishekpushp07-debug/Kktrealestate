@@ -133,12 +133,26 @@ def main():
     ctl = boot(r5tree, db, base, (live["sweep"].get("runs") or 0))  # 2. control: a plain Release-5 restart
     h1 = hashes(db)
     rep["release5_restart_writes"] = changed(h0, h1)
+    perms_before = {d["code"]: d for d in db.permissions.find({}, {"_id": 0})}
     r6 = boot(BACKEND, db, base, (ctl["sweep"].get("runs") or 0))  # 3. this build
     h2 = hashes(db)
     rep["release6"] = {k: v for k, v in r6.items() if not k.startswith("snap")}
     rep["release6_writes"] = changed(h1, h2)
     rep["release6_extra_writes"] = sorted(set(rep["release6_writes"]) - set(rep["release5_restart_writes"]))
     rep["release6_extra_detail"] = {c: [h1.get(c), h2.get(c)] for c in rep["release6_extra_writes"]}
+    # intended: the permission registry syncs route_refs for the new routes (added refs only, nothing else moves)
+    perm = {}
+    for d in db.permissions.find({}, {"_id": 0}):
+        o = perms_before.get(d["code"]) or {}
+        f = sorted(k for k in set(o) | set(d) if o.get(k) != d.get(k))
+        if f:
+            perm[d["code"]] = {"fields": f, "added": sorted(set(d.get("route_refs") or []) - set(o.get("route_refs") or [])),
+                               "removed": sorted(set(o.get("route_refs") or []) - set(d.get("route_refs") or []))}  # fmt: skip
+    rep["permissions_changed"] = perm
+    intended_perm = all(v["fields"] == ["route_refs"] and not v["removed"] for v in perm.values())
+    rep["release6_unintended_writes"] = [
+        c for c in rep["release6_extra_writes"] if not (c == "permissions" and intended_perm)
+    ]
     moves = set(diff(ctl["snap"], ctl["snap_b"])) | set(diff(live["snap"], ctl["snap"]))
     d = {
         k: [x for x in v if "last_login_at" not in x]
@@ -158,7 +172,7 @@ def main():
                        and not rep["company_less_after"] and not rs["observe"] and rs["sweep"].get("state") == "ok"
                        and not rep["kkt_diff_vs_release5"] and not rep["kkt_non_200"] and not rs["kkt_me_wording_field"]
                        and ok_signup and rep["companies"] == 1 and rep["q96_identical"]
-                       and not rep["release6_extra_writes"])  # fmt: skip
+                       and not rep["release6_unintended_writes"])  # fmt: skip
     json.dump(rep, open(a.out, "w"), indent=1, default=str)
     print(json.dumps(rep, default=str)[:5000])
     if rep["PASS"]:
