@@ -7,7 +7,7 @@
 - files `/files/{id}/download`
 - exports `/exports/{id}/download`
 - media variants `/media/v/{id}/{name}`
-- construction photos `/support/photos/{id}/img`
+- construction photos `/photos/{id}/img`
 - report books `/universal/books/{id}/dl`
 
 **The same home-default pattern in other no-user paths, now fixed.** Each looks up its row by an unguessable or signed value in platform context, then runs as that row's company:
