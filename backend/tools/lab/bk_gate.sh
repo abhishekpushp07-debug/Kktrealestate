@@ -3,7 +3,7 @@
 # src: one read-only copy of the preview → kkt_bk_src (every later step uses that copy, never the preview)
 # golden / fin: KKT harness + FIN vs phase-release-6 (volume archive) · proof: isolation proof on kkt_bk_src copy
 # suites: both modes from scratch (4 shards × 1 worker) on kkt_bk_src, full proof on · openapi reachable
-export KKT_TREE=${KKT_TREE:-/tmp/bk}
+export KKT_TREE=${KKT_TREE:-/root/bkwt}
 cd $KKT_TREE/backend; set -a && . ./.env && set +a
 PREVIEW_DB=$DB_NAME
 O=$1; mkdir -p $O

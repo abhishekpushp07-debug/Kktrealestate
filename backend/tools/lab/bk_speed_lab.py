@@ -2,7 +2,7 @@
 - Two copies of the prepared volume DB, one per build, each served on its own port at the same time.
 - 24 rounds of 10 saves per build, interleaved save by save; the build that goes first alternates each round.
 - Reports p50 / p95 per build; PASS when the BK p95 is within +10 %.
-python tools/lab/bk_speed_lab.py --src kkt_volume --r6 /tmp/r6tree --bk /tmp/bk --out F.json"""
+python tools/lab/bk_speed_lab.py --src kkt_volume --r6 /tmp/r6tree --bk /root/bkwt --out F.json"""
 
 import argparse
 import json
