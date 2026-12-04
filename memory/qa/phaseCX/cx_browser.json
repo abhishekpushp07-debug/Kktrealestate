@@ -1,0 +1,231 @@
+{
+ "checks": {
+  "JRN-605 frame mode: bar + SitePe page (Read only, Live) fills the screen, one open-link call": {
+   "pass": true,
+   "info": {
+    "header": "KKT Sites (lab)\nPrepared by SitePe stand-in \u00b7 tscheck Owner (B2) (Owner)\nREAD ONLY\nLIVE: ABHI KA DATA",
+    "layout": {
+     "vw": 1440,
+     "vh": 900,
+     "page_scroll": false,
+     "scrollers": [
+      "NAV"
+     ],
+     "bar_visible": true,
+     "frame": {
+      "top": 144,
+      "bottom": 872,
+      "h": 728
+     },
+     "frame_fits": true,
+     "sandbox": "allow-scripts allow-same-origin allow-forms allow-downloads",
+     "allow": "clipboard-write; fullscreen"
+    }
+   }
+  },
+  "frame sandbox fits SitePe's page: scripts + its session POST ran (sites shown)": {
+   "pass": true,
+   "info": "allow-scripts allow-same-origin allow-forms allow-downloads"
+  },
+  "frame sandbox: SitePe's PDF download saves": {
+   "pass": true,
+   "info": [
+    "universal-book-2026-11.pdf"
+   ]
+  },
+  "JRN-607 Reload + Open in new tab: 2 more calls, 3 different urls, none kept by BillPe's page": {
+   "pass": true,
+   "info": {
+    "calls": 3
+   }
+  },
+  "Q-226 browser: every SitePe answer shows the exact copy": {
+   "pass": true,
+   "info": [
+    {
+     "answer": "revoked",
+     "shown": "SitePe did not accept BillPe's key. Ask the Owner for a new key.",
+     "pass": true
+    },
+    {
+     "answer": "closed",
+     "shown": "SitePe has closed Site Reports for now.",
+     "pass": true
+    },
+    {
+     "answer": "no_site",
+     "shown": "SitePe has no site for KKT yet.",
+     "pass": true
+    },
+    {
+     "answer": "no_report",
+     "shown": "None of your Site Reports is turned on at SitePe yet. Ask the Owner.",
+     "pass": true
+    },
+    {
+     "answer": "bad_id",
+     "shown": "Site Reports setup needs a fix. Ask the Owner.",
+     "pass": true
+    },
+    {
+     "answer": "busy",
+     "shown": "Too many opens this minute. Please try again in a minute.",
+     "pass": true
+    },
+    {
+     "answer": "error",
+     "shown": "SitePe is not answering. Please try again later.",
+     "pass": true
+    },
+    {
+     "answer": "hang",
+     "shown": "SitePe is not answering. Please try again later.",
+     "pass": true
+    }
+   ]
+  },
+  "JRN-608 Reports card opens Site Reports": {
+   "pass": true
+  },
+  "JRN-616 Settings: Connected, address (no key), N reports On": {
+   "pass": true,
+   "info": [
+    "14 reports On for KKT",
+    "http://127.0.0.1:8097"
+   ]
+  },
+  "JRN-617 role screen marks Ledger 'Removed at SitePe'": {
+   "pass": true
+  },
+  "JRN-621 360 px: bar visible, frame fills the rest, one scroll bar (SitePe's)": {
+   "pass": true,
+   "info": {
+    "vw": 360,
+    "vh": 740,
+    "page_scroll": false,
+    "scrollers": [],
+    "bar_visible": true,
+    "frame": {
+     "top": 130,
+     "bottom": 714,
+     "h": 584
+    },
+    "frame_fits": true,
+    "sandbox": "allow-scripts allow-same-origin allow-forms allow-downloads",
+    "allow": "clipboard-write; fullscreen"
+   }
+  },
+  "JRN-621 1440 px: bar visible, frame fills the rest, one scroll bar (SitePe's)": {
+   "pass": true,
+   "info": {
+    "vw": 1440,
+    "vh": 900,
+    "page_scroll": false,
+    "scrollers": [
+     "NAV"
+    ],
+    "bar_visible": true,
+    "frame": {
+     "top": 144,
+     "bottom": 862,
+     "h": 718
+    },
+    "frame_fits": true,
+    "sandbox": "allow-scripts allow-same-origin allow-forms allow-downloads",
+    "allow": "clipboard-write; fullscreen"
+   }
+  },
+  "JRN-606 other address: SitePe opens in a new tab, BillPe stays, no error": {
+   "pass": true,
+   "info": "http://127.0.0.1:8098/dashboard"
+  },
+  "JRN-608 card on another address: new tab": {
+   "pass": true
+  },
+  "JRN-614 browser: no key copy shown, Settings Not connected, SitePe not called": {
+   "pass": true,
+   "info": [
+    "Site Reports is not connected yet. Ask the Owner to connect SitePe.\nRequest ID 41a103fdcd204bca",
+    "Not connected"
+   ]
+  },
+  "JRN-611/612 no access: no menu item, no card": {
+   "pass": true
+  },
+  "JRN-609 Accountant (single reports) sees the menu item": {
+   "pass": true
+  },
+  "JRN-619 another company: no menu item, card, role section or Settings card": {
+   "pass": true,
+   "info": 0
+  },
+  "Q-219 captured browser answers: key 0, spk_ 0": {
+   "pass": true,
+   "info": {
+    "responses": 675,
+    "key": 0,
+    "spk_": 0
+   }
+  }
+ },
+ "shots": [
+  "/root/cx_lab/shots/cx_frame_1440.png",
+  "/root/cx_lab/shots/cx_error_no_report_1440.png",
+  "/root/cx_lab/shots/cx_reports_card_1440.png",
+  "/root/cx_lab/shots/cx_settings_connected_1440.png",
+  "/root/cx_lab/shots/cx_role_section_1440.png",
+  "/root/cx_lab/shots/cx_frame_360.png",
+  "/root/cx_lab/shots/cx_newtab_sitepe_1440.png",
+  "/root/cx_lab/shots/cx_nokey_toast_1440.png",
+  "/root/cx_lab/shots/cx_accountant_menu_1440.png",
+  "/root/cx_lab/shots/cx_other_company_roles_1440.png"
+ ],
+ "q226": [
+  {
+   "answer": "revoked",
+   "shown": "SitePe did not accept BillPe's key. Ask the Owner for a new key.",
+   "pass": true
+  },
+  {
+   "answer": "closed",
+   "shown": "SitePe has closed Site Reports for now.",
+   "pass": true
+  },
+  {
+   "answer": "no_site",
+   "shown": "SitePe has no site for KKT yet.",
+   "pass": true
+  },
+  {
+   "answer": "no_report",
+   "shown": "None of your Site Reports is turned on at SitePe yet. Ask the Owner.",
+   "pass": true
+  },
+  {
+   "answer": "bad_id",
+   "shown": "Site Reports setup needs a fix. Ask the Owner.",
+   "pass": true
+  },
+  {
+   "answer": "busy",
+   "shown": "Too many opens this minute. Please try again in a minute.",
+   "pass": true
+  },
+  {
+   "answer": "error",
+   "shown": "SitePe is not answering. Please try again later.",
+   "pass": true
+  },
+  {
+   "answer": "hang",
+   "shown": "SitePe is not answering. Please try again later.",
+   "pass": true
+  }
+ ],
+ "q219_browser": {
+  "responses": 675,
+  "key": 0,
+  "spk_": 0
+ },
+ "PASS": true
+}

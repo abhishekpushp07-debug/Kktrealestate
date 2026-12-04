@@ -12,6 +12,7 @@ import { UNIVERSAL_READY } from "@/lib/flags";
 import { RoyalToggle, useRoyal, useRoyalClass } from "@/components/royal";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/context/AuthContext";
+import { pressSiteReports, useSiteReports } from "@/lib/siteReports";
 
 // RC REQ-816: each Classic segment takes its section colour (reports_plan_v3.md); RC-r1 REQ-827: Universal is
 // rose & gold (hero: deepest "royal" rose) and only the Booking register card takes amethyst & gold
@@ -123,6 +124,7 @@ export default function ReportsHubV3() {
   const royal = useRoyal();
   const rc = useRoyalClass("r-royal-bg");
   const { can } = useAuth();
+  const site = useSiteReports();
   const universal = UNIVERSAL_READY && can("reports.outstanding.view|reports.universal.view"); // B1/B1b: follows the Universal tick
   const { data: pws } = useFetch(can("reports.*") ? "/powerful/sections" : null);
   const pw = new Set(pws?.sections || []);
@@ -188,6 +190,23 @@ export default function ReportsHubV3() {
                 />
               );
             })}
+          </div>
+        </section>
+      )}
+      {site.allowed && (
+        <section data-testid="hub-site-reports">
+          <p className="rc-grpcap">SitePe</p>
+          <div className="rc-row">
+            <Bookmark
+              to="/site-reports"
+              onClick={pressSiteReports}
+              tone="book"
+              photo={{ src: "/brand/cards/construction.webp", wide: false }}
+              label="SitePe"
+              caption="Construction reports of KKT's sites, live and read only"
+              head="Site Reports"
+              testid="hub-site-reports-card"
+            />
           </div>
         </section>
       )}

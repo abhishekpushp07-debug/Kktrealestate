@@ -1,6 +1,7 @@
 """Shared test session: ONE login per account per session (avoids the 10/60s login rate limit) — transparently applied to every test
 that calls `requests.post(.../auth/login)` or `requests.post(.../portal/auth/login)` by caching the first successful response."""
 
+import atexit
 import logging
 import os
 import subprocess
@@ -53,6 +54,8 @@ from tools import fake_supabase as _fake_supabase  # noqa: E402
 _fake_supabase.use_fake()  # 3SB: every upload in the suite goes to the local fake Supabase (0 real writes)
 TEST_DB = os.environ.get("KKT_TEST_DB", "kkt_test")
 TEST_PORT = int(os.environ.get("KKT_TEST_PORT", "8021"))
+SITEPE_PORT = TEST_PORT + 1076  # CX: the SitePe stand-in (tests/lab only), one per shard
+SITEPE_STANDIN = f"http://127.0.0.1:{SITEPE_PORT}"
 _server_proc = None
 
 
@@ -255,6 +258,26 @@ def _purge_scan_on_snapshot():
         json.dump(r.json(), fh)
 
 
+def _start_sitepe_standin() -> str:
+    """CX: SitePe's published door, rebuilt in tests/lab/sitepe_standin.py; its key lives only in this test session."""
+    import secrets
+
+    key = f"spk_suite_{secrets.token_urlsafe(12)}"
+    here = os.path.dirname(__file__)
+    proc = subprocess.Popen(
+        [sys.executable, os.path.join(here, "lab", "sitepe_standin.py"), "--port", str(SITEPE_PORT), "--key", key],
+        cwd=os.path.join(here, ".."), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+    )  # fmt: skip
+    atexit.register(proc.kill)
+    for _ in range(30):
+        try:
+            if requests.get(f"{SITEPE_STANDIN}/lab/calls", timeout=1).status_code == 200:
+                return key
+        except requests.exceptions.RequestException:
+            time.sleep(0.5)
+    raise RuntimeError("SitePe stand-in did not start")
+
+
 def _start_private_backend():
     import atexit
     import subprocess
@@ -276,6 +299,8 @@ def _start_private_backend():
         # the shared mongod accepts ~409 connections (current + available); 4 shards × private backends × 40 sockets
         # exhausted it and new sockets were closed ("AutoReconnect: connection closed") — the iteration_70 flake
         "MONGO_MAX_POOL": os.environ.get("KKT_TEST_MONGO_POOL", "12"),
+        "SITEPE_BASE_URL": SITEPE_STANDIN,  # CX: the product talks to the stand-in, never to sitepe.app
+        "SITEPE_CLIENT_KEY": _start_sitepe_standin(),
     }  # test servers never mongodump (filled the shared volume once)
     with open("/tmp/kkt_test_backend.log", "w") as log:  # the child keeps its own dup of the fd
         _server_proc = subprocess.Popen(

@@ -11,7 +11,7 @@ SAMPLER=$!
 [ -f $O/shard_1.txt ] || split -n r/4 -d --additional-suffix=.txt $O/files.txt $O/s_ && for i in 0 1 2 3; do mv $O/s_0$i.txt $O/shard_$((i + 1)).txt; done
 EXTRA=()
 if [ "$MODE" = rs ]; then
-  P=27019; D=/tmp/rs_gate_tmp
+  P=27019; D=${KKT_LAB_TMP:-/root/kkt_lab_tmp}/rs_gate_tmp
   if ! mongosh --port $P --quiet --eval 'db.hello().isWritablePrimary' 2>/dev/null | grep -q true; then
     rm -rf $D; mkdir -p $D
     mongod --replSet rs9 --port $P --dbpath $D --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --logpath $D/mongod.log > /dev/null
@@ -34,7 +34,7 @@ for i in 1 2 3 4; do
   grep -E "^(FAILED|ERROR)|passed|failed" $L | tail -12 > $O/shard_$i.result.txt
 done
 pkill -f "port 8041"; pkill -f "port 8021"
-if [ "$MODE" = rs ]; then mongosh --port 27019 --quiet --eval 'db.adminCommand({shutdown:1})' >/dev/null 2>&1; rm -rf /tmp/rs_gate_tmp; fi
+if [ "$MODE" = rs ]; then mongosh --port 27019 --quiet --eval 'db.adminCommand({shutdown:1})' >/dev/null 2>&1; rm -rf ${KKT_LAB_TMP:-/root/kkt_lab_tmp}/rs_gate_tmp; fi
 python tools/checksum_3p.py --stable > $O/q96_after.json 2>&1
 cmp -s $O/q96_before.json $O/q96_after.json && echo IDENTICAL >> $O/q96_after.json || echo DIFFERENT >> $O/q96_after.json
 kill $SAMPLER 2>/dev/null

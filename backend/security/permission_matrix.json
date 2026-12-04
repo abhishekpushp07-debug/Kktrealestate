@@ -1442,6 +1442,18 @@
  "GET /api/signup/meta": [
   "<public>"
  ],
+ "GET /api/site-reports/catalog": [
+  "<authenticated>"
+ ],
+ "GET /api/site-reports/me": [
+  "<authenticated>"
+ ],
+ "GET /api/site-reports/roles/{role_id}": [
+  "<authenticated>"
+ ],
+ "GET /api/site-reports/settings": [
+  "<authenticated>"
+ ],
  "GET /api/site-visits": [
   "sales.site_visit.view"
  ],
@@ -2823,6 +2835,12 @@
  "POST /api/signup/verify": [
   "<public>"
  ],
+ "POST /api/site-reports/open": [
+  "<authenticated>"
+ ],
+ "POST /api/site-reports/settings/check": [
+  "<authenticated>"
+ ],
  "POST /api/site-visits": [
   "sales.site_visit.create"
  ],
@@ -2944,6 +2962,9 @@
  "PUT /api/settings/bookings": [
   "admin.settings.edit",
   "sales.booking.create"
+ ],
+ "PUT /api/site-reports/roles/{role_id}": [
+  "<authenticated>"
  ],
  "PUT /api/staff/company-code": [
   "<owner-or-super-admin>"

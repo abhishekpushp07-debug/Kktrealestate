@@ -12924,6 +12924,28 @@
     "title": "RoleCreate",
     "type": "object"
    },
+   "RoleSetting": {
+    "additionalProperties": false,
+    "properties": {
+     "mode": {
+      "title": "Mode",
+      "type": "string"
+     },
+     "reports": {
+      "default": [],
+      "items": {
+       "type": "string"
+      },
+      "title": "Reports",
+      "type": "array"
+     }
+    },
+    "required": [
+     "mode"
+    ],
+    "title": "RoleSetting",
+    "type": "object"
+   },
    "RoleUpdate": {
     "additionalProperties": false,
     "properties": {
@@ -59457,6 +59479,226 @@
     "summary": "Verify",
     "tags": [
      "signup"
+    ]
+   }
+  },
+  "/api/site-reports/catalog": {
+   "get": {
+    "operationId": "catalog_api_site_reports_catalog_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Catalog",
+    "tags": [
+     "site-reports"
+    ]
+   }
+  },
+  "/api/site-reports/me": {
+   "get": {
+    "operationId": "me_api_site_reports_me_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Me",
+    "tags": [
+     "site-reports"
+    ]
+   }
+  },
+  "/api/site-reports/open": {
+   "post": {
+    "description": "REQ-1090\u20261113: a fresh one-time SitePe link on every press. The link is never stored or logged.",
+    "operationId": "open_site_reports_api_site_reports_open_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Open Site Reports",
+    "tags": [
+     "site-reports"
+    ]
+   }
+  },
+  "/api/site-reports/roles/{role_id}": {
+   "get": {
+    "operationId": "role_setting_api_site_reports_roles__role_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "role_id",
+      "required": true,
+      "schema": {
+       "title": "Role Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Role Setting",
+    "tags": [
+     "site-reports"
+    ]
+   },
+   "put": {
+    "description": "REQ-1103/1104: kept on the role itself (the RBAC baseline sync only touches permissions), history before \u2192 after.",
+    "operationId": "role_setting_save_api_site_reports_roles__role_id__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "role_id",
+      "required": true,
+      "schema": {
+       "title": "Role Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RoleSetting"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Role Setting Save",
+    "tags": [
+     "site-reports"
+    ]
+   }
+  },
+  "/api/site-reports/settings": {
+   "get": {
+    "operationId": "settings_overview_api_site_reports_settings_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Settings Overview",
+    "tags": [
+     "site-reports"
+    ]
+   }
+  },
+  "/api/site-reports/settings/check": {
+   "post": {
+    "operationId": "settings_check_api_site_reports_settings_check_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Settings Check",
+    "tags": [
+     "site-reports"
     ]
    }
   },

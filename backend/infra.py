@@ -344,7 +344,15 @@ class IdempotencyMiddleware(BaseHTTPMiddleware):
     replay: stored response + Idempotent-Replayed: true; one-time secrets stored redacted so replay is 409
     IDEMPOTENT_SECRET_REPLAY; claims abandoned after 60 s; TTL 24 h."""
 
-    SECRET_KEYS = ("temp_password", "temporary_password", "api_key", "reset_token", "otp", "recovery_codes")
+    SECRET_KEYS = (
+        "temp_password",
+        "temporary_password",
+        "api_key",
+        "reset_token",
+        "otp",
+        "recovery_codes",
+        "site_reports_url",
+    )
 
     @staticmethod
     def _err(status, code, msg, headers=None):
