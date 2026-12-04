@@ -133,14 +133,6 @@ const NAV = [
     match: ["/reports"],
   },
   {
-    to: "/site-reports",
-    group: "Records",
-    label: "Site Reports",
-    icon: ClipboardList,
-    siteReports: true, // CX: KKT only, the role's Site Reports setting decides (not a permission code)
-    match: ["/site-reports"],
-  },
-  {
     to: "/masters",
     group: "Setup",
     label: "Masters",
@@ -168,6 +160,16 @@ const NAV = [
 ];
 
 // R0: added after Documents, outside the nine primary areas
+// CX: KKT only, shown after Reports; the role's Site Reports setting decides (not a permission code)
+const SITE_REPORTS_NAV = {
+  to: "/site-reports",
+  group: "Records",
+  label: "Site Reports",
+  icon: ClipboardList,
+  siteReports: true,
+  match: ["/site-reports"],
+};
+
 const RECORDS_EXTRA = [
   {
     to: "/family",
@@ -265,7 +267,13 @@ function Sidebar({ collapsed, setCollapsed, mobile, onClose }) {
   const site = useSiteReports();
   const navItems = useMemo(
     () =>
-      NAV.flatMap((n) => (n.to === "/documents" ? [n, ...RECORDS_EXTRA] : [n])).filter((n) =>
+      NAV.flatMap((n) =>
+        n.to === "/documents"
+          ? [n, ...RECORDS_EXTRA]
+          : n.to === "/reports"
+            ? [n, SITE_REPORTS_NAV]
+            : [n],
+      ).filter((n) =>
         n.siteReports ? site.allowed : can(n.perm) && (!n.surface || surfaces?.[n.surface]),
       ),
     [can, surfaces, site.allowed],
