@@ -8,9 +8,9 @@ python tools/lab/r6_boot.py --src kkt_r5_src --base-tree /tmp/wt_phase-release-5
 
 import argparse
 import hashlib
-import subprocess
 import json
 import os
+import subprocess
 import sys
 import time
 

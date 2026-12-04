@@ -22,6 +22,7 @@ from mc1d_identity import diff, snap  # noqa: E402
 from r3_speed_ab import BYPASS, login  # noqa: E402
 
 PORT = 8073
+LOG = os.path.join(os.environ.get("KKT_LAB_TMP", "/var/lib/kkt_lab"), f"r5boot_{PORT}.log")  # never /tmp
 DST = "kkt_r5_boot"
 PROD_HOST = "https://erp.kkt-release5-check.example"
 
@@ -40,7 +41,7 @@ def tied(db, leaf: str) -> bool:
 
 def serve(tree, env):
     p = subprocess.Popen([sys.executable, "-m", "uvicorn", "server:app", "--host", "127.0.0.1", "--port", str(PORT)],
-                         cwd=tree, env=env, stdout=open(f"{os.environ.get('KKT_LAB_TMP', '/var/lib/kkt_lab')}/r5boot_{PORT}.log", "a"), stderr=subprocess.STDOUT,
+                         cwd=tree, env=env, stdout=open(LOG, "a"), stderr=subprocess.STDOUT,
                          start_new_session=True)  # fmt: skip
     for _ in range(900):
         try:
