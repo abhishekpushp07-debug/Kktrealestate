@@ -24,32 +24,41 @@ def _d(v):
     return clock.day_of(v)
 
 
-def _future(db, today, out):
+def _home(db) -> dict:
+    """phase-bk REQ-1088: the demo story is KKT's (the home company); tester-made companies are not part of it."""
+    doc = db.platform_settings.find_one({"key": "home_company_id"}, {"_id": 0, "value": 1}) or {}
+    return {"company_id": doc["value"]} if doc.get("value") else {}
+
+
+def _future(db, today, out, home=None):
+    home = home or {}
     for coll, field, label in (
         ("bookings", "booking_date", "booking_number"),
         ("payments", "payment_date", "receipt_number"),
         ("demands", "demand_date", "demand_number"),
         ("leads", "created_at", "name"),
     ):
-        for r in db[coll].find({field: {"$gt": today + "T99"}}, {"_id": 0, label: 1, field: 1}):
+        for r in db[coll].find({field: {"$gt": today + "T99"}, **home}, {"_id": 0, label: 1, field: 1}):
             out.append(f"{coll} {r.get(label)}: {field} {r[field]} is after today {today}")
     # E2: ANY audit / activity / notification row whose business day is after the as-of day fails the story
     end = clock.day_end_utc(date.fromisoformat(today))
     for coll in ("audit_logs", "notifications", "lead_activities", "activities", "communications"):
         for r in (
-            db[coll].find({"created_at": {"$gt": end}}, {"_id": 0, "action": 1, "type": 1, "created_at": 1}).limit(5)
+            db[coll]
+            .find({"created_at": {"$gt": end}, **home}, {"_id": 0, "action": 1, "type": 1, "created_at": 1})
+            .limit(5)
         ):
             out.append(
                 f"{coll} {r.get('action') or r.get('type')}: created_at {r['created_at']} is after today {today}"
             )
     # E5: hold expiry is mandatory — every flat on Hold carries a real expiry
-    for f in db.flats.find({"status": "Hold"}, {"_id": 0, "flat_number": 1, "hold": 1}):
+    for f in db.flats.find({"status": "Hold", **home}, {"_id": 0, "flat_number": 1, "hold": 1}):
         if not (f.get("hold") or {}).get("expires_at"):
             out.append(f"flat {f['flat_number']}: on Hold without an expiry")
 
 
-def _booking_order(db, out, stage_done):
-    for b in db.bookings.find({}, {"_id": 0}):
+def _booking_order(db, out, stage_done, home=None):
+    for b in db.bookings.find(home or {}, {"_id": 0}):
         n, bd = b["booking_number"], b["booking_date"]
         if b.get("lead_id"):
             ld = db.leads.find_one({"id": b["lead_id"]}, {"_id": 0, "created_at": 1})
@@ -87,14 +96,15 @@ def _booking_order(db, out, stage_done):
 def check(db, today: str) -> list[str]:
     out: list[str] = []
     stage_done = {}
-    for blk in db.blocks.find({}, {"_id": 0, "id": 1, "construction_stages": 1}):
+    home = _home(db)
+    for blk in db.blocks.find(home, {"_id": 0, "id": 1, "construction_stages": 1}):
         for s in blk.get("construction_stages") or []:
             if s.get("status") == "Completed":
                 stage_done[(blk["id"], s["stage_id"])] = s.get("completed_on")
                 if (s.get("completed_on") or "") > today:
                     out.append(f"stage {s.get('name')}: completed {s['completed_on']} after today")
-    _future(db, today, out)
-    _booking_order(db, out, stage_done)
+    _future(db, today, out, home)
+    _booking_order(db, out, stage_done, home)
     return out
 
 
@@ -175,15 +185,19 @@ GAP_SCOPES = [
 def gaps(db) -> list[str]:
     """REQ-38: inside one rebuild every FY sequence is contiguous (counters carry on across rebuilds). A number in the
     audited skipped-numbers register (`number_skips`: receipts issued before the gap-free fix, numbers of purged test
-    records) is accepted; any other gap fails."""
+    records) is accepted; any other gap fails. phase-bk: the rebuild is KKT's story (the home company) — a tester-made
+    company is not rebuilt, and its new bookings are proven gap-free by the BK race lab (Q-213)."""
     out = []
+    home = _home(db)
     series = {"payments": "receipt", "customers": "customer", "bookings": "booking", "demands": "demand"}
     skips = [(s["number"], s.get("series", "receipt"), s.get("company_id"))
              for s in db.number_skips.find({}, {"number": 1, "series": 1, "company_id": 1})]  # fmt: skip
     for coll, field in GAP_SCOPES:
         seqs: dict[tuple, list[int]] = {}  # MC2: one sequence per company (each company numbers from 1)
-        for d in list(db[coll].find({field: {"$type": "string"}}, {"_id": 0, field: 1, "company_id": 1})) + [
-            {field: n, "company_id": c} for n, sr, c in skips if sr == series.get(coll)
+        for d in list(db[coll].find({field: {"$type": "string"}, **home}, {"_id": 0, field: 1, "company_id": 1})) + [
+            {field: n, "company_id": c}
+            for n, sr, c in skips
+            if sr == series.get(coll) and (not home or c in (None, home["company_id"]))
         ]:
             m = re.match(r"^(.*?)(\d{4})\D(\d+)$", d[field])
             if m:

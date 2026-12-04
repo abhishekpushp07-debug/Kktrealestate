@@ -1,7 +1,8 @@
 #!/bin/bash
 # Release-2: full suite in 4 deterministic shards (by sorted test-file list), -n 1, one log + result per shard.
 # Resumable: a shard whose log already ends with "EXIT n" is skipped. Usage: tools/lab/r2_shards.sh sa|rs OUTDIR
-cd /app/backend; set -a && . ./.env && set +a
+cd ${KKT_TREE:-/app}/backend; set -a && . ./.env && set +a
+[ -n "$KKT_SRC_DB" ] && export DB_NAME=$KKT_SRC_DB KKT_PREVIEW_DB=$KKT_SRC_DB  # a scratch copy as the snapshot source
 MODE=$1; O=$2; mkdir -p $O
 ( m=0; [ -f $O/peak_mem_mb.txt ] && m=$(cat $O/peak_mem_mb.txt); while true; do c=$(( $(cat /sys/fs/cgroup/memory.current) / 1048576 )); [ $c -gt $m ] && m=$c && echo $m > $O/peak_mem_mb.txt; sleep 5; done ) &
 SAMPLER=$!

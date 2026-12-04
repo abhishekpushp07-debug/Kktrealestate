@@ -8,7 +8,7 @@
 set -u
 MODE=$1; REV=${2:-HEAD}
 OUT=${GOLDEN_OUT:-/root/kkt_golden}; mkdir -p $OUT  # A1-e: GOLDEN_ARCHIVE / GOLDEN_SRC pick another data copy
-cd /app/backend
+cd ${KKT_TREE:-/app}/backend
 set -a; . ./.env; set +a
 for P in $(pgrep -x mongod); do prlimit --pid $P --nofile=65536:1048576; done  # 1024 fds: extra DBs abort mongod
 export LOGIN_RATE_LIMIT_BYPASS_TOKEN=${LOGIN_RATE_LIMIT_BYPASS_TOKEN:-kkt-test-bypass-local}
@@ -32,7 +32,7 @@ dumpat() {  # dir db port out
 }
 case $MODE in
   record)
-    if [ "$REV" = HEAD ] && [ -z "$(git status --porcelain -- . ':!tools/golden.*')" ]; then DIR=/app/backend
+    if [ "$REV" = HEAD ] && [ -z "$(git status --porcelain -- . ':!tools/golden.*')" ]; then DIR=${KKT_TREE:-/app}/backend
     else rm -rf /tmp/goldrev && git -C /app worktree add -q -f /tmp/goldrev "$REV" && cp .env /tmp/goldrev/backend/.env \
       && cp tools/golden.py tools/_env.py /tmp/goldrev/backend/tools/ && DIR=/tmp/goldrev/backend; fi
     dumpat $DIR kkt_golden_a 8061 $OUT/base.json.gz
@@ -41,7 +41,7 @@ case $MODE in
     git -C /app rev-parse --short "$REV" > $OUT/base.rev
     [ -d /tmp/goldrev ] && git -C /app worktree remove --force /tmp/goldrev ;;
   compare)
-    dumpat /app/backend kkt_golden_b 8062 $OUT/new.json.gz
+    dumpat ${KKT_TREE:-/app}/backend kkt_golden_b 8062 $OUT/new.json.gz
     echo "golden from $(cat $OUT/base.rev) vs working tree:"; /root/.venv/bin/python tools/golden.py diff $OUT/base.json.gz $OUT/new.json.gz $OUT/noise.json ;;
   selftest)
     copy kkt_golden_c
@@ -53,7 +53,7 @@ c = d.customers.find_one({}, sort=[("id", 1)])
 d.customers.update_one({"_id": c["_id"]}, {"$set": {"full_name": c["full_name"] + " PLANTED"}})
 print("planted: customer[0].full_name ->", c["full_name"] + " PLANTED")
 EOF
-    serve /app/backend kkt_golden_c 8063 && /root/.venv/bin/python tools/golden.py dump --base http://127.0.0.1:8063 --db kkt_golden_c --out $OUT/planted.json.gz
+    serve ${KKT_TREE:-/app}/backend kkt_golden_c 8063 && /root/.venv/bin/python tools/golden.py dump --base http://127.0.0.1:8063 --db kkt_golden_c --out $OUT/planted.json.gz
     stop 8063; drop kkt_golden_c
     /root/.venv/bin/python tools/golden.py diff $OUT/base.json.gz $OUT/planted.json.gz $OUT/noise.json > $OUT/selftest.txt
     if grep -q "PLANTED" $OUT/selftest.txt; then echo "SELFTEST PASS: the planted change is reported:"; grep PLANTED $OUT/selftest.txt | head -5

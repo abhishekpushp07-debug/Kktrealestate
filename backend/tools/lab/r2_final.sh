@@ -1,7 +1,7 @@
 #!/bin/bash
 # Release-2 final-HEAD gates (sequential, nohup-safe, resumable per step): harness + FIN golden vs phase-release-1,
 # CI, served==fresh, then the sharded suites (standalone, then replica-set strict). Usage: tools/lab/r2_final.sh OUTDIR
-cd /app/backend; set -a && . ./.env && set +a
+cd ${KKT_TREE:-/app}/backend; set -a && . ./.env && set +a
 O=$1; REV=${2:-phase-release-1}; MODES=${3:-"sa rs"}; mkdir -p $O
 step() { grep -q "^STEP $1 DONE" $O/steps.txt 2>/dev/null; }
 mark() { echo "STEP $1 DONE" >> $O/steps.txt; }

@@ -6,7 +6,7 @@
 set -u
 MODE=$1; REV=${2:-HEAD}
 OUT=/root/kkt_golden; mkdir -p $OUT
-cd /app/backend; set -a; . ./.env; set +a
+cd ${KKT_TREE:-/app}/backend; set -a; . ./.env; set +a
 export LOGIN_RATE_LIMIT_BYPASS_TOKEN=${LOGIN_RATE_LIMIT_BYPASS_TOKEN:-kkt-test-bypass-local}
 ARCH=$OUT/fin_src.archive.gz
 copy() { mongorestore --uri "$MONGO_URL" --gzip --archive=$ARCH --drop --quiet --nsFrom="$DB_NAME.*" --nsTo="$1.*"; }
@@ -30,7 +30,7 @@ case $MODE in
     git -C /app rev-parse --short "$REV" > $OUT/fin_base.rev
     git -C /app worktree remove --force /tmp/finrev ;;
   compare)
-    dumpat /app/backend kkt_fingold_b 8066 $OUT/fin_new.json.gz
+    dumpat ${KKT_TREE:-/app}/backend kkt_fingold_b 8066 $OUT/fin_new.json.gz
     echo "FIN golden from $(cat $OUT/fin_base.rev) vs working tree:"
     /root/.venv/bin/python tools/fin_golden.py --diff $OUT/fin_base.json.gz $OUT/fin_new.json.gz --noise $OUT/fin_noise.json ;;
   diffonly) /root/.venv/bin/python tools/fin_golden.py --diff $OUT/fin_base.json.gz $OUT/fin_new.json.gz --noise $OUT/fin_noise.json ;;
