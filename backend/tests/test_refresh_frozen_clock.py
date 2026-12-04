@@ -57,6 +57,12 @@ def test_nightly_loop_fires_at_3am_ist(monkeypatch, frozen, expected_sleep):
     monkeypatch.setattr(dr, "mark_interrupted", none)
     monkeypatch.setattr(dr, "served_hosts", hosts)
     monkeypatch.setattr(dr, "run", fake_run)
+    monkeypatch.setattr(dr, "may_start", lambda: None)  # DR-off: a preview process (see test_dr_off.py)
+
+    async def marked():
+        return True
+
+    monkeypatch.setattr(dr, "demo_marked", marked)
     monkeypatch.setattr(dr.asyncio, "sleep", fake_sleep)
     with pytest.raises(_Stop):
         asyncio.run(dr.nightly_loop())
