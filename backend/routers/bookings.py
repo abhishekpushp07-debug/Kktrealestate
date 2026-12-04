@@ -424,7 +424,7 @@ async def create_booking(body: BookingIn, request: Request, user: dict = Depends
     doc = {
         **base_doc(user, user["company_id"]),
         "from_hold": flat["status"] == "Hold",
-        "booking_number": await generate_number("booking", company, body.booking_date),
+        "booking_number": None,  # phase-bk: given by the insert, last in the unit of work (booking_series)
         "project_id": flat["project_id"],
         "project_code": project["code"],
         "project_name": project["name"],
@@ -486,6 +486,9 @@ async def create_booking(body: BookingIn, request: Request, user: dict = Depends
         | ({"model": "3j-v2", "price": price} if price else {}),
     }
     lap("doc")
+    from services import booking_series
+
+    await booking_series.ensure_index()
     async with unit_of_work() as uow:
         upd = await guarded_update(
             db.flats,
@@ -546,8 +549,6 @@ async def create_booking(body: BookingIn, request: Request, user: dict = Depends
                 raise ApiError(
                     409, "One or more parking slots were just taken by another booking", "PARKING_NOT_AVAILABLE"
                 )
-        await db.bookings.insert_one(doc, **uow.kw())
-        uow.on_rollback(lambda: db.bookings.delete_one({"id": doc["id"]}))
         if new_co is not None:
             from services.kyc import seal
 
@@ -575,19 +576,22 @@ async def create_booking(body: BookingIn, request: Request, user: dict = Depends
                 },
                 ip=client_ip(request),
             )
-        doc.pop("_id", None)
-        if co_id_map:
-            from services.kyc_files import link_on_booking
-
-            await link_on_booking(
-                co_id_map, customer["id"], doc["id"]
-            )  # Z.2: KYC files uploaded in the wizard follow their co-applicant
         from services.definitions import days_to_pay, due_on
 
         lines = raise_other_charges(doc, "on_booking", posted_at, due_on(clock.day_of(posted_at), days_to_pay(company)))
         if lines:
             doc["other_charges"] = lines
-            await db.bookings.update_one({"id": doc["id"]}, {"$set": {"other_charges": lines}})
+        # phase-bk REQ-1079…1081: the insert takes the booking number and is the last write that can undo the booking
+        seq = await booking_series.insert_numbered(doc, company, body.booking_date, uow)
+        uow.on_rollback(lambda: db.bookings.delete_one({"id": doc["id"]}))
+        doc.pop("_id", None)
+    await booking_series.commit(body.booking_date, company, seq)
+    if co_id_map:
+        from services.kyc_files import link_on_booking
+
+        await link_on_booking(
+            co_id_map, customer["id"], doc["id"]
+        )  # Z.2: KYC files uploaded in the wizard follow their co-applicant
     lap("uow")
     if plan:
         await raise_due_installments(
