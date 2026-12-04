@@ -1,0 +1,426 @@
+{
+ "checks": {
+  "JRN-618 built-in 15 before the first check": {
+   "pass": true,
+   "info": [
+    "current-status",
+    "total-party-dues",
+    "company-insights.suppliers",
+    "company-insights.parties",
+    "company-insights.site-suppliers",
+    "company-insights.site-parties",
+    "dues-advance-book",
+    "site-cost",
+    "cash-day-book",
+    "ledger",
+    "subcontract.report",
+    "subcontract.cards",
+    "real-stock-status",
+    "work-programme",
+    "universal-book"
+   ]
+  },
+  "JRN-611 every role No access, Owner/Super Admin All": {
+   "pass": true,
+   "info": {
+    "roles": 45,
+    "bad": [],
+    "others_allowed": {
+     "projectadmin@kkt.in": false,
+     "accounts@kkt.in": false,
+     "marketing@kkt.in": false,
+     "sales@kkt.in": false,
+     "siteengineer@kkt.in": false,
+     "employee@kkt.in": false
+    }
+   }
+  },
+  "JRN-616 Check connection: Connected, address, N On, history row": {
+   "pass": true,
+   "info": {
+    "status": "connected",
+    "label": "Connected",
+    "address": "http://127.0.0.1:8097",
+    "checked_at": "2026-12-04T13:36:46.773592+00:00",
+    "reports_on": 14,
+    "reports_listed": 15,
+    "portal_on": true
+   }
+  },
+  "JRN-612/613 no access & 0 ticks: 403, 0 SitePe calls": {
+   "pass": true,
+   "info": [
+    403,
+    403,
+    {
+     "allowed": false,
+     "mode": "none",
+     "reports": 0,
+     "manage": false
+    }
+   ]
+  },
+  "JRN-609 Accountant: role + 3 ids, nothing else; history before \u2192 after and the press": {
+   "pass": true,
+   "info": {
+    "body": {
+     "staff_name": "Sunil Das",
+     "role": "Accountant",
+     "reports": [
+      "cash-day-book",
+      "current-status",
+      "site-cost"
+     ]
+    }
+   }
+  },
+  "JRN-610 Project Manager All: no reports field": {
+   "pass": true,
+   "info": {
+    "staff_name": "Rohit Kumar",
+    "role": "Project Manager"
+   }
+  },
+  "Q-221 role matrix 6 \u00d7 3: 0 requests differ from the role's setting": {
+   "pass": true,
+   "info": {
+    "differ": []
+   }
+  },
+  "JRN-617 ledger removed at SitePe: marked, never sent, not refused": {
+   "pass": true,
+   "info": {
+    "view": {
+     "mode": "some",
+     "reports": [
+      "ledger",
+      "site-cost"
+     ],
+     "removed": [
+      "ledger"
+     ],
+     "locked": false,
+     "source": "catalog",
+     "can_edit": true
+    },
+    "body": {
+     "staff_name": "Sunil Das",
+     "role": "Accountant",
+     "reports": [
+      "site-cost"
+     ]
+    }
+   }
+  },
+  "JRN-615 exact copy for 403\u00d73, 400, 429, 5xx, timeout (\u224815 s)": {
+   "pass": true,
+   "info": [
+    {
+     "answer": "revoked",
+     "status": 424,
+     "shown": "SitePe did not accept BillPe's key. Ask the Owner for a new key.",
+     "want": "SitePe did not accept BillPe's key. Ask the Owner for a new key.",
+     "secs": 0.0,
+     "retry_after": null,
+     "pass": true
+    },
+    {
+     "answer": "closed",
+     "status": 424,
+     "shown": "SitePe has closed Site Reports for now.",
+     "want": "SitePe has closed Site Reports for now.",
+     "secs": 0.0,
+     "retry_after": null,
+     "pass": true
+    },
+    {
+     "answer": "no_site",
+     "status": 424,
+     "shown": "SitePe has no site for KKT yet.",
+     "want": "SitePe has no site for KKT yet.",
+     "secs": 0.0,
+     "retry_after": null,
+     "pass": true
+    },
+    {
+     "answer": "no_report",
+     "status": 424,
+     "shown": "None of your Site Reports is turned on at SitePe yet. Ask the Owner.",
+     "want": "None of your Site Reports is turned on at SitePe yet. Ask the Owner.",
+     "secs": 0.0,
+     "retry_after": null,
+     "pass": true
+    },
+    {
+     "answer": "bad_id",
+     "status": 424,
+     "shown": "Site Reports setup needs a fix. Ask the Owner.",
+     "want": "Site Reports setup needs a fix. Ask the Owner.",
+     "secs": 0.0,
+     "retry_after": null,
+     "pass": true
+    },
+    {
+     "answer": "busy",
+     "status": 429,
+     "shown": "Too many opens this minute. Please try again in a minute.",
+     "want": "Too many opens this minute. Please try again in a minute.",
+     "secs": 0.0,
+     "retry_after": "60",
+     "pass": true
+    },
+    {
+     "answer": "error",
+     "status": 424,
+     "shown": "SitePe is not answering. Please try again later.",
+     "want": "SitePe is not answering. Please try again later.",
+     "secs": 0.0,
+     "retry_after": null,
+     "pass": true
+    },
+    {
+     "answer": "hang",
+     "status": 424,
+     "shown": "SitePe is not answering. Please try again later.",
+     "want": "SitePe is not answering. Please try again later.",
+     "secs": 15.0,
+     "retry_after": null,
+     "pass": true
+    }
+   ]
+  },
+  "JRN-615 each refusal wrote 'Site Reports refused (reason)'": {
+   "pass": true
+  },
+  "JRN-614 no key: copy shown, 0 SitePe calls, Settings Not connected": {
+   "pass": true,
+   "info": [
+    424,
+    "Site Reports is not connected yet. Ask the Owner to connect SitePe.",
+    "Not connected"
+   ]
+  },
+  "JRN-607 three presses \u2192 three different links": {
+   "pass": true
+  },
+  "Q-223 own server time p95 \u2264 150 ms (plan \u2264 50)": {
+   "pass": true,
+   "info": {
+    "n": 50,
+    "p50_ms": 7.1,
+    "p95_ms": 8.0,
+    "max_ms": 9.5
+   }
+  },
+  "JRN-619 / Q-222 non-home company: 404 on every route, 0 SitePe calls": {
+   "pass": true,
+   "info": {
+    "GET /site-reports/me": 404,
+    "POST /site-reports/open": 404,
+    "GET /site-reports/settings": 404,
+    "POST /site-reports/settings/check": 404,
+    "GET /site-reports/catalog": 404,
+    "GET /site-reports/roles/463f2355-505d-426a-bbe4-038f5b17235e": 404,
+    "PUT /site-reports/roles/463f2355-505d-426a-bbe4-038f5b17235e": 404,
+    "GET /site-reports/roles/a74e7562-7df3-43a2-8dde-1334b20c5a8b": 404
+   }
+  },
+  "Q-222 people without access: 0 SitePe calls": {
+   "pass": true
+  },
+  "Q-219 key / spk_ found 0 times": {
+   "pass": true,
+   "info": {
+    "db_dump": {
+     "key": 0,
+     "spk_": 0,
+     "urls": 0,
+     "codes": 0
+    },
+    "logs": {
+     "key": 0,
+     "spk_": 0,
+     "urls": 0,
+     "codes": 0
+    },
+    "ops_metrics": {
+     "key": 0,
+     "spk_": 0,
+     "urls": 0,
+     "codes": 0
+    },
+    "history": {
+     "key": 0,
+     "spk_": 0,
+     "urls": 0,
+     "codes": 0
+    },
+    "api_answers": {
+     "key": 0,
+     "spk_": 0,
+     "urls": 0,
+     "codes": 0
+    }
+   }
+  },
+  "Q-220 one-time urls / codes found 0 times": {
+   "pass": true,
+   "info": {
+    "db_dump": {
+     "key": 0,
+     "spk_": 0,
+     "urls": 0,
+     "codes": 0
+    },
+    "logs": {
+     "key": 0,
+     "spk_": 0,
+     "urls": 0,
+     "codes": 0
+    },
+    "ops_metrics": {
+     "key": 0,
+     "spk_": 0,
+     "urls": 0,
+     "codes": 0
+    },
+    "history": {
+     "key": 0,
+     "spk_": 0,
+     "urls": 0,
+     "codes": 0
+    },
+    "api_answers": {
+     "key": 0,
+     "spk_": 0,
+     "urls": 0,
+     "codes": 0
+    }
+   }
+  }
+ },
+ "jrn615": [
+  {
+   "answer": "revoked",
+   "status": 424,
+   "shown": "SitePe did not accept BillPe's key. Ask the Owner for a new key.",
+   "want": "SitePe did not accept BillPe's key. Ask the Owner for a new key.",
+   "secs": 0.0,
+   "retry_after": null,
+   "pass": true
+  },
+  {
+   "answer": "closed",
+   "status": 424,
+   "shown": "SitePe has closed Site Reports for now.",
+   "want": "SitePe has closed Site Reports for now.",
+   "secs": 0.0,
+   "retry_after": null,
+   "pass": true
+  },
+  {
+   "answer": "no_site",
+   "status": 424,
+   "shown": "SitePe has no site for KKT yet.",
+   "want": "SitePe has no site for KKT yet.",
+   "secs": 0.0,
+   "retry_after": null,
+   "pass": true
+  },
+  {
+   "answer": "no_report",
+   "status": 424,
+   "shown": "None of your Site Reports is turned on at SitePe yet. Ask the Owner.",
+   "want": "None of your Site Reports is turned on at SitePe yet. Ask the Owner.",
+   "secs": 0.0,
+   "retry_after": null,
+   "pass": true
+  },
+  {
+   "answer": "bad_id",
+   "status": 424,
+   "shown": "Site Reports setup needs a fix. Ask the Owner.",
+   "want": "Site Reports setup needs a fix. Ask the Owner.",
+   "secs": 0.0,
+   "retry_after": null,
+   "pass": true
+  },
+  {
+   "answer": "busy",
+   "status": 429,
+   "shown": "Too many opens this minute. Please try again in a minute.",
+   "want": "Too many opens this minute. Please try again in a minute.",
+   "secs": 0.0,
+   "retry_after": "60",
+   "pass": true
+  },
+  {
+   "answer": "error",
+   "status": 424,
+   "shown": "SitePe is not answering. Please try again later.",
+   "want": "SitePe is not answering. Please try again later.",
+   "secs": 0.0,
+   "retry_after": null,
+   "pass": true
+  },
+  {
+   "answer": "hang",
+   "status": 424,
+   "shown": "SitePe is not answering. Please try again later.",
+   "want": "SitePe is not answering. Please try again later.",
+   "secs": 15.0,
+   "retry_after": null,
+   "pass": true
+  }
+ ],
+ "q223": {
+  "n": 50,
+  "p50_ms": 7.1,
+  "p95_ms": 8.0,
+  "max_ms": 9.5
+ },
+ "q219_q220": {
+  "urls": 68,
+  "bytes": {
+   "db_dump": 168252890,
+   "logs": 34107,
+   "ops_metrics": 25616,
+   "history": 22890,
+   "api_answers": 306319
+  },
+  "found": {
+   "db_dump": {
+    "key": 0,
+    "spk_": 0,
+    "urls": 0,
+    "codes": 0
+   },
+   "logs": {
+    "key": 0,
+    "spk_": 0,
+    "urls": 0,
+    "codes": 0
+   },
+   "ops_metrics": {
+    "key": 0,
+    "spk_": 0,
+    "urls": 0,
+    "codes": 0
+   },
+   "history": {
+    "key": 0,
+    "spk_": 0,
+    "urls": 0,
+    "codes": 0
+   },
+   "api_answers": {
+    "key": 0,
+    "spk_": 0,
+    "urls": 0,
+    "codes": 0
+   }
+  }
+ },
+ "PASS": true,
+ "stand_in_calls": 79
+}
