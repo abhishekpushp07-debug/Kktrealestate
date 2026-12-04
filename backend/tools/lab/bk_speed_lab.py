@@ -1,6 +1,6 @@
 """phase-bk Q-216: booking-save speed, Release 6 vs BK, on volume data (scratch copies only).
 - Two copies of the prepared volume DB, one per build, each served on its own port at the same time.
-- 24 rounds of 10 saves per build, made one after the other; the build that goes first alternates each round.
+- 24 rounds of 10 saves per build, interleaved save by save; the build that goes first alternates each round.
 - Reports p50 / p95 per build; PASS when the BK p95 is within +10 %.
 python tools/lab/bk_speed_lab.py --src kkt_volume --r6 /tmp/r6tree --bk /tmp/bk --out F.json"""
 
@@ -46,7 +46,11 @@ def prepare(base, n):
     db = MongoClient(os.environ["MONGO_URL"])[PREP]
     h = login(base)
     projects = set(db.payment_plan_assignments.distinct("project_id", {"is_default": True}))
-    flats = [f for f in db.flats.find({"status": "Available", "is_deleted": {"$ne": True}}, {"_id": 0}) if f["project_id"] in projects]
+    flats = [
+        f
+        for f in db.flats.find({"status": "Available", "is_deleted": {"$ne": True}}, {"_id": 0})
+        if f["project_id"] in projects
+    ]
     done = 0
     for f in flats:
         if done >= n:
@@ -85,7 +89,9 @@ def main():
         copy(PREP, db)
         serve(a.r6 if arm == "r6" else a.bk, db, port)
     ro = MongoClient(os.environ["MONGO_URL"])[PREP]
-    flats = [f for f in ro.flats.find({"status": "Available", "cost_ready": True}, {"_id": 0, "id": 1})][: a.rounds * a.per]
+    flats = [f for f in ro.flats.find({"status": "Available", "cost_ready": True}, {"_id": 0, "id": 1})][
+        : a.rounds * a.per
+    ]
     custs = [c["id"] for c in ro.customers.find({}, {"_id": 0, "id": 1}).limit(200)]
     hs = {arm: login(f"http://127.0.0.1:{port}") for arm, (_, port) in ARMS.items()}
     ms = {arm: [] for arm in ARMS}
@@ -93,9 +99,9 @@ def main():
     for k in range(a.rounds):
         order = list(ARMS) if k % 2 == 0 else list(ARMS)[::-1]
         batch = flats[k * a.per : (k + 1) * a.per]
-        for arm in order:
-            port = ARMS[arm][1]
-            for i, f in enumerate(batch):
+        for i, f in enumerate(batch):  # interleaved save by save, so both builds see the same machine noise
+            for arm in order:
+                port = ARMS[arm][1]
                 body = {"flat_id": f["id"], "customer_id": custs[(k * a.per + i) % len(custs)], "booking_date": date.today().isoformat(),
                         "price": {"discount_mode": "total", "discount_total": 0, "p5": 0}}  # fmt: skip
                 t0 = time.perf_counter()
@@ -109,9 +115,17 @@ def main():
     pct = lambda v, p: sorted(v)[int(p * (len(v) - 1))] if v else None  # noqa: E731
     rep = {"flats_priced": ready, "rounds": a.rounds, "per_round": a.per,
            "arms": {x: {"n": len(v), "p50_ms": round(pct(v, 0.5), 1), "p95_ms": round(pct(v, 0.95), 1), "errors": errs[x]} for x, v in ms.items()}}  # fmt: skip
+    rep["raw_ms"] = {x: [round(t) for t in v] for x, v in ms.items()}
     rep["p95_change_pct"] = round((rep["arms"]["bk"]["p95_ms"] / rep["arms"]["r6"]["p95_ms"] - 1) * 100, 1)
     rep["p50_change_pct"] = round((rep["arms"]["bk"]["p50_ms"] / rep["arms"]["r6"]["p50_ms"] - 1) * 100, 1)
     rep["PASS"] = rep["p95_change_pct"] <= 10 and not errs["bk"] and rep["arms"]["bk"]["n"] == rep["arms"]["r6"]["n"]
+    for arm, (db, port) in ARMS.items():  # the server's own duration for each save (no client / network noise)
+        v = sorted(json.loads(x)["duration_ms"] for x in open(f"/root/bk_srv_{port}.log", errors="replace")
+                   if x.startswith("{") and '"path": "/api/bookings", "status": 201' in x)  # fmt: skip
+        rep["arms"][arm] |= {"server_p50_ms": pct(v, 0.5), "server_p95_ms": pct(v, 0.95)}
+    rep["server_p95_change_pct"] = round(
+        (rep["arms"]["bk"]["server_p95_ms"] / rep["arms"]["r6"]["server_p95_ms"] - 1) * 100, 1
+    )
     for arm, (db, port) in ARMS.items():
         subprocess.run(["pkill", "-f", f"port {port}"])
     for d in (PREP, *(x for x, _ in ARMS.values())):
