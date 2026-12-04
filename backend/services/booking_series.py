@@ -37,7 +37,9 @@ def _number(company: dict, fy: str, seq: int) -> str:
 async def _next(company: dict, fy: str, kw: dict) -> int:
     c = await db.counters.find_one({"scope": SCOPE, "key": fy}, {"seq": 1}, **kw)
     seq = (c or {}).get("seq", 0) + 1
-    while await db.bookings.find_one({"company_id": company["id"], "booking_number": _number(company, fy, seq)}, {"_id": 1}, **kw):
+    while await db.bookings.find_one(
+        {"company_id": company["id"], "booking_number": _number(company, fy, seq)}, {"_id": 1}, **kw
+    ):
         seq += 1  # fmt: skip
     return seq
 
