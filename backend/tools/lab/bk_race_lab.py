@@ -58,7 +58,11 @@ def setup(a, db, cid, items):
                 a.call("PATCH", f"/flats/{f['id']}/pricing", {"saleable_sqft": 1000, "pricing_mode": "rate",
                                                              "rate_per_sqft": 5000, "version": f["version"]})  # fmt: skip
             cur = a.call("GET", f"/flat-cost/{f['id']}") or {}
-            a.call("PUT", f"/flat-cost/{f['id']}", {"flat": {"mode": "per_sqft", "rate": 5000}, "version": cur.get("version")})
+            a.call(
+                "PUT",
+                f"/flat-cost/{f['id']}",
+                {"flat": {"mode": "per_sqft", "rate": 5000}, "version": cur.get("version")},
+            )
     free = [f for f in items(a.call("GET", "/flats", project_id=proj["id"], status="Available", page_size=100))]
     for page in range(2, 5):
         got = items(a.call("GET", "/flats", project_id=proj["id"], status="Available", page_size=100, page=page))
@@ -82,6 +86,7 @@ def main():
     ap.add_argument("--db", required=True)
     ap.add_argument("--who", action="append", required=True)
     ap.add_argument("--bursts", type=int, default=10)
+    ap.add_argument("--also", action="append", default=[], help="more server copies on the same DB: saves alternate")
     ap.add_argument("--out", required=True)
     a_ = ap.parse_args()
     from tools._env import bind_db
@@ -128,7 +133,8 @@ def main():
                 "price": {"discount_mode": "total", "discount_total": 0, "p5": 0, "cash_in_agreement": "ignore"}}  # fmt: skip
         body |= body_extra or {}
         t0 = time.perf_counter()
-        r = requests.post(a_.base + "/api/bookings", json=body, timeout=180,
+        bases = [a_.base] + a_.also
+        r = requests.post(bases[i % len(bases)] + "/api/bookings", json=body, timeout=180,
                           headers={"Authorization": "Bearer " + c["tok"], "Idempotency-Key": f"{code}-{flat['id']}-{i}-{time.time_ns()}", **BY})  # fmt: skip
         row = {"code": code, "flat": flat["id"], "status": r.status_code, "ms": round((time.perf_counter() - t0) * 1000),
                "number": (r.json() or {}).get("booking_number") if r.status_code == 201 else None,
@@ -180,7 +186,9 @@ def main():
         saved = [r for r in mine if r["status"] == 201]
         dup = [n for n, k in Counter(ns).items() if k > 1]
         holes = sorted(set(range(c["last_before"] + 1, (max(new) if new else c["last_before"]) + 1)) - set(new))
-        flats_active = Counter(b["flat_id"] for b in db.bookings.find({"company_id": c["cid"], "status": "Active"}, {"flat_id": 1}))
+        flats_active = Counter(
+            b["flat_id"] for b in db.bookings.find({"company_id": c["cid"], "status": "Active"}, {"flat_id": 1})
+        )
         double = [f for f, k in flats_active.items() if k > 1]
         other = Counter((r["status"], r["err"]) for r in mine if r["status"] != 201)
         lat = sorted(r["ms"] for r in saved)
