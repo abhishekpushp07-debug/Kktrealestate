@@ -24,8 +24,9 @@ def start(tree, db, port):
                    shell=True, check=True)  # fmt: skip
     env = {**os.environ, "DB_NAME": db, "LOGIN_RATE_LIMIT_BYPASS_TOKEN": BYPASS, "KKT_ROLE": "test", "BACKUP_ENABLED": "0",
            "DEMO_AUTO_REFRESH": "false", "SEEDER_AS_OF_ENABLED": "false", "KKT_JOB_SETTLE_S": "86400"}  # fmt: skip
+    log = open(os.path.join(os.environ.get("KKT_LAB_TMP", "/root/kkt_lab_tmp"), f"r2ab_{port}.log"), "w")  # never /tmp
     p = subprocess.Popen([sys.executable, "-m", "uvicorn", "server:app", "--host", "127.0.0.1", "--port", str(port)], cwd=tree,
-                         env=env, stdout=open(os.path.join(os.environ.get("KKT_LAB_TMP", "/root/kkt_lab_tmp"), f"r2ab_{port}.log"), "w"), stderr=subprocess.STDOUT, start_new_session=True)  # fmt: skip
+                         env=env, stdout=log, stderr=subprocess.STDOUT, start_new_session=True)  # fmt: skip
     for _ in range(300):
         try:
             if httpx.get(f"http://127.0.0.1:{port}/api/health", timeout=2).json().get("startup", {}).get("done"):
