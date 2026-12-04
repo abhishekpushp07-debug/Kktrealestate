@@ -1,6 +1,7 @@
 import { HistoryButton } from "@/components/common/HistoryTimeline";
 import { SectionAccess } from "@/components/access/SectionAccess";
 import { SiteReportsSection } from "@/components/access/SiteReportsSection";
+import { useSiteReports } from "@/lib/siteReports";
 import { useAuth } from "@/context/AuthContext";
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -34,7 +35,8 @@ const ACTIONS = [
 const actionOf = (code) => code.split(".").pop();
 
 function RoleEditor({ role, groups, sections, onSaved }) {
-  const { can, user } = useAuth();
+  const { can } = useAuth();
+  const site = useSiteReports();
   const isNew = !role.id;
   const locked = role.is_system && role.name === "Super Admin";
   const [tab, setTab] = useState("sections");
@@ -169,7 +171,7 @@ function RoleEditor({ role, groups, sections, onSaved }) {
         {[
           ["sections", "Section access"],
           ["advanced", "Advanced"],
-          ...(user?.platform_company && !isNew ? [["site-reports", "Site Reports (SitePe)"]] : []),
+          ...(site.home && !isNew ? [["site-reports", "Site Reports (SitePe)"]] : []),
         ].map(([k, l]) => (
           <button
             key={k}

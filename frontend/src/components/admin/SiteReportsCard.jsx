@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { PlugZap } from "lucide-react";
 import api, { errMsg } from "@/lib/api";
 import { useFetch } from "@/hooks/useList";
-import { useAuth } from "@/context/AuthContext";
+import { useSiteReports } from "@/lib/siteReports";
 import { fmtDateTime } from "@/lib/format";
 
 const TONE = {
@@ -13,8 +13,8 @@ const TONE = {
 
 /** CX REQ-1114/1115: Settings → Site Reports (SitePe), Owner / Super Admin of KKT only. Never shows the key. */
 export function SiteReportsCard() {
-  const { user } = useAuth();
-  const { data, setData } = useFetch(user?.platform_company ? "/site-reports/settings" : null);
+  const site = useSiteReports();
+  const { data, setData } = useFetch(site.manage ? "/site-reports/settings" : null);
   const [busy, setBusy] = useState(false);
   if (!data) return null;
   const check = async () => {

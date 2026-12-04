@@ -3,7 +3,6 @@ import { useNavigate } from "react-router-dom";
 import { ArrowLeft, ExternalLink, RotateCw, HardHat } from "lucide-react";
 import { errMsg } from "@/lib/api";
 import { frameHere, freshLink, openInNewTab, useSiteReports } from "@/lib/siteReports";
-import { useAuth } from "@/context/AuthContext";
 
 // SitePe's page runs its own scripts, starts its own session (POST to SitePe) and saves its PDF / Excel files
 const SANDBOX = "allow-scripts allow-same-origin allow-forms allow-downloads";
@@ -11,13 +10,22 @@ const SANDBOX = "allow-scripts allow-same-origin allow-forms allow-downloads";
 function useFill(ref) {
   const [h, setH] = useState(null);
   useLayoutEffect(() => {
+    let raf = 0;
     const fit = () => {
       const top = ref.current?.getBoundingClientRect().top ?? 0;
       setH(Math.max(320, Math.floor(window.innerHeight - top - 12)));
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const over = document.scrollingElement.scrollHeight - window.innerHeight; // the shell's own padding
+        if (over > 0) setH((v) => Math.max(320, v - over));
+      });
     };
     fit();
     window.addEventListener("resize", fit);
-    return () => window.removeEventListener("resize", fit);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", fit);
+    };
   }, [ref]);
   return h;
 }
@@ -128,10 +136,9 @@ function Framed() {
 }
 
 export default function SiteReports() {
-  const { user } = useAuth();
   const { allowed, ready } = useSiteReports();
   if (!ready) return <div className="h-96 w-full animate-pulse rounded-2xl bg-warm-100" />;
-  if (!user?.platform_company || !allowed)
+  if (!allowed)
     return (
       <Note
         testid="site-reports-no-access"

@@ -1,20 +1,30 @@
 import { toast } from "sonner";
 import api, { errMsg } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
-import { useFetch } from "@/hooks/useList";
+import { useQuery } from "@tanstack/react-query";
+import { fetchKey } from "@/hooks/useList";
 
 // CX REQ-1091/1092: SitePe's page may sit in a frame only on these addresses; anywhere else it opens in a new tab
 export const FRAME_HOSTS = ["billpe.com", "www.billpe.com"];
 export const frameHere = () => FRAME_HOSTS.includes(window.location.hostname);
 
-/** Who may press Site Reports (home company only; everyone else never asks). */
+/** Who may press Site Reports. The server answers 404 for every company but the home company (KKT). */
 export function useSiteReports() {
   const { user } = useAuth();
-  const { data } = useFetch(user?.platform_company ? "/site-reports/me" : null);
+  const q = useQuery({
+    queryKey: fetchKey("/site-reports/me"),
+    queryFn: () => api.get("/site-reports/me").then((r) => r.data),
+    enabled: !!user,
+    retry: false,
+    staleTime: 60_000,
+  });
+  const data = q.data;
   return {
+    home: !!data,
+    manage: !!data?.manage,
     allowed: !!data?.allowed,
     mode: data?.mode || "none",
-    ready: !user?.platform_company || !!data,
+    ready: !user || !q.isPending,
   };
 }
 
