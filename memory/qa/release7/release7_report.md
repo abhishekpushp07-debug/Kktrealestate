@@ -1,6 +1,6 @@
 # Release 7 gate report
 
-Release 7 is `main` at **936ff75**. It is compared against `phase-release-6` (53377cd), which is live.
+Release 7 is `main` at **0bdcd25** (gate run on 936ff75; later commits: one frontend fix, verified, plus this report). It is compared against `phase-release-6` (53377cd), which is live.
 It adds four pockets: booking numbers without gaps (BK), Site Reports (CX), the owner-app guide (OA0, documents only) and DR-off.
 Lab scratch work ran on `/var/lib/kkt_lab` and `/root/r7`, never on `/tmp`.
 
@@ -22,7 +22,7 @@ Lab scratch work ran on `/var/lib/kkt_lab` and `/root/r7`, never on `/tmp`.
 | Money tie-outs, 5 companies | Q-211 / Q-210: 0 disagreements in every company |
 | Boot on a live-like copy as production | PASS (details below) |
 | CI build | CI BUILD CLEAN |
-| SERVED == FRESH | HEAD 936ff75 · `main.4aea03fe.js` on both |
+| SERVED == FRESH | HEAD 0bdcd25 · `main.6f0549b7.js` on both (936ff75 · `main.4aea03fe.js` at gate time) |
 
 ### Order-only lists
 "Order-only" means the same rows came back, and only rows that tie on the sort key changed places.
