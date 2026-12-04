@@ -40521,6 +40521,48 @@
    "path": "/api/settings/bookings",
    "module": "routers.settings",
    "name": "set_booking_settings"
+  },
+  {
+   "method": "GET",
+   "path": "/api/site-reports/me",
+   "module": "routers.site_reports",
+   "name": "me"
+  },
+  {
+   "method": "POST",
+   "path": "/api/site-reports/open",
+   "module": "routers.site_reports",
+   "name": "open_site_reports"
+  },
+  {
+   "method": "GET",
+   "path": "/api/site-reports/settings",
+   "module": "routers.site_reports",
+   "name": "settings_overview"
+  },
+  {
+   "method": "POST",
+   "path": "/api/site-reports/settings/check",
+   "module": "routers.site_reports",
+   "name": "settings_check"
+  },
+  {
+   "method": "GET",
+   "path": "/api/site-reports/catalog",
+   "module": "routers.site_reports",
+   "name": "catalog"
+  },
+  {
+   "method": "GET",
+   "path": "/api/site-reports/roles/{role_id}",
+   "module": "routers.site_reports",
+   "name": "role_setting"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/site-reports/roles/{role_id}",
+   "module": "routers.site_reports",
+   "name": "role_setting_save"
   }
  ],
  "summary": {
