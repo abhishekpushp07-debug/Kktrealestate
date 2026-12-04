@@ -209,7 +209,10 @@ def main():
 
     # JRN-614 · REQ-1105: no key → the copy, SitePe not called, Settings "Not connected"
     hn = {
-        "Authorization": f"Bearer {requests.post(x.api_nokey + '/api/auth/login', json={'email': owner_mail, 'password': pw}, headers=BYPASS, timeout=30).json()['access_token']}"
+        "Authorization": "Bearer "
+        + requests.post(
+            x.api_nokey + "/api/auth/login", json={"email": owner_mail, "password": pw}, headers=BYPASS, timeout=30
+        ).json()["access_token"]
     }
     n = len(calls())
     r = call("POST", "/site-reports/open", hn, base=x.api_nokey + "/api")

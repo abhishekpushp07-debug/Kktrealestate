@@ -42,7 +42,12 @@ async def home_boss(user: dict = Depends(get_current_user)) -> dict:
 @router.get("/me")
 async def me(user: dict = Depends(home_user)):
     a = await sr.access_of(user)
-    return {"allowed": a["mode"] != "none", "mode": a["mode"], "reports": len(a["reports"] or []), "manage": sr.is_boss(user)}
+    return {
+        "allowed": a["mode"] != "none",
+        "mode": a["mode"],
+        "reports": len(a["reports"] or []),
+        "manage": sr.is_boss(user),
+    }
 
 
 async def _press_row(user: dict, request: Request, a: dict, result, kind: str | None):

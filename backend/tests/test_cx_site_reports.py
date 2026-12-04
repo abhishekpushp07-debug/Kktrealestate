@@ -1,7 +1,6 @@
 """Phase CX (REQ-1090…1122): the Site Reports button against the SitePe stand-in (tests/lab/sitepe_standin.py, started by
 conftest with a session-only key). The product never fakes a SitePe answer; only this suite and the lab talk to the stand-in."""
 
-import asyncio
 import uuid
 
 import requests
@@ -73,14 +72,9 @@ def test_single_reports_send_exactly_the_role_list_and_survive_the_baseline_sync
         assert r.status_code == 200, r.text[:300]
         assert _opens()[-1]["body"]["reports"] == ["current-status", "site-cost"]
         assert _opens()[-1]["body"]["role"] == "Accounts"
-        from core import company_scope as cs
-        from services.rbac import sync_system_roles
+        from tests.test_pocket_r1 import _sync
 
-        async def sync():
-            with cs.platform("test: RBAC baseline sync"):
-                return await sync_system_roles()
-
-        asyncio.run(sync())  # REQ-1104: the sync only touches permissions
+        _sync()  # REQ-1104: the startup RBAC sync (own process) only touches permissions
         assert _db().roles.find_one({"id": role["id"]})["site_reports"] == {
             "mode": "some",
             "reports": ["current-status", "site-cost"],

@@ -141,7 +141,10 @@ def make_app(key: str, website: str, page: str) -> FastAPI:
             f"https://{host[4:]}" if host.startswith("www.") else f"https://www.{host}" if host.count(".") == 1 else ""
         )
         frame = f"frame-ancestors 'self' {site} {twin}".strip() if site else "frame-ancestors 'self'"
-        policy = f"default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; {frame}"
+        policy = (
+            "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; "
+            f"img-src 'self' data: blob:; connect-src 'self'; {frame}"
+        )
         return HTMLResponse(page, headers={"Content-Security-Policy": policy, "Cache-Control": "no-store", "Referrer-Policy": "no-referrer",
                                            "X-Content-Type-Options": "nosniff"})  # fmt: skip
 
@@ -168,7 +171,8 @@ def make_app(key: str, website: str, page: str) -> FastAPI:
         reps = [{"id": i, "name": n, "about": f"{n}: aapki sites ka haal (lab)"} for i, n, _g in tickable()
                 if i in on_ids() and (allowed is None or i in allowed)]  # fmt: skip
         return {"portal_name": "KKT Sites (lab)", "prepared_by": "SitePe stand-in", "staff_name": s["staff_name"], "role": s["role"],
-                "logo": False, "sites": [{"name": "Lab Site A"}, {"name": "Lab Site B"}], "groups": [{"name": "Reports", "reports": reps}] if reps else []}  # fmt: skip
+                "logo": False, "sites": [{"name": "Lab Site A"}, {"name": "Lab Site B"}],
+                "groups": [{"name": "Reports", "reports": reps}] if reps else []}  # fmt: skip
 
     @app.get("/api/client-portal/v1/packs")
     async def packs(authorization: str = Header("")):

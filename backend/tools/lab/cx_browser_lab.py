@@ -25,13 +25,19 @@ COPY = [
     ("error", "SitePe is not answering. Please try again later."),
     ("hang", "SitePe is not answering. Please try again later."),
 ]
-LAYOUT = """() => { const f = document.querySelector('[data-testid="site-reports-frame"]'), b = document.querySelector('[data-testid="site-reports-bar"]');
+LAYOUT = """() => {
+  const f = document.querySelector('[data-testid="site-reports-frame"]');
+  const b = document.querySelector('[data-testid="site-reports-bar"]');
   const fr = f && f.getBoundingClientRect(), br = b && b.getBoundingClientRect(), se = document.scrollingElement;
-  const scrollers = [...document.querySelectorAll('*')].filter(e => { const s = getComputedStyle(e); return /(auto|scroll)/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 1; }).map(e => e.dataset.testid || e.tagName);
-  return {vw: innerWidth, vh: innerHeight, page_scroll: se.scrollHeight > innerHeight + 1, scrollers, bar_visible: !!br && br.top >= 0 && br.bottom <= innerHeight,
-          frame: fr && {top: Math.round(fr.top), bottom: Math.round(fr.bottom), left: Math.round(fr.left), right: Math.round(fr.right), h: Math.round(fr.height)},
+  const scrollers = [...document.querySelectorAll('*')].filter(e => {
+    const s = getComputedStyle(e); return /(auto|scroll)/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 1;
+  }).map(e => e.dataset.testid || e.tagName);
+  return {vw: innerWidth, vh: innerHeight, page_scroll: se.scrollHeight > innerHeight + 1, scrollers,
+          bar_visible: !!br && br.top >= 0 && br.bottom <= innerHeight,
+          frame: fr && {top: Math.round(fr.top), bottom: Math.round(fr.bottom), h: Math.round(fr.height)},
           frame_fits: !!fr && fr.bottom <= innerHeight && fr.right <= innerWidth && fr.left >= 0 && fr.height > innerHeight * 0.5,
-          sandbox: f && f.getAttribute('sandbox'), allow: f && f.getAttribute('allow')}; }"""
+          sandbox: f && f.getAttribute('sandbox'), allow: f && f.getAttribute('allow')};
+}"""
 
 
 async def main():
@@ -116,7 +122,8 @@ async def main():
         lay = await pg.evaluate(LAYOUT)
         await shot(pg, "cx_frame_1440")
         ok("JRN-605 frame mode: bar + SitePe page (Read only, Live) fills the screen, one open-link call",
-           "read only" in head.lower() and "live" in head.lower() and len(opens()) == n + 1 and lay["frame_fits"] and lay["bar_visible"] and not lay["page_scroll"],
+           "read only" in head.lower() and "live" in head.lower() and len(opens()) == n + 1
+           and lay["frame_fits"] and lay["bar_visible"] and not lay["page_scroll"],
            {"header": head, "layout": lay})  # fmt: skip
         ok(
             "frame sandbox fits SitePe's page: scripts + its session POST ran (sites shown)",
@@ -148,7 +155,8 @@ async def main():
             "() => JSON.stringify({...localStorage}) + JSON.stringify({...sessionStorage}) + document.cookie"
         )
         ok("JRN-607 Reload + Open in new tab: 2 more calls, 3 different urls, none kept by BillPe's page",
-           len(opens()) == n + 3 and len(set(urls)) == 3 and urls[0] == u1 and not any(u.split("c=")[1] in store for u in urls), {"calls": len(opens()) - n})  # fmt: skip
+           len(opens()) == n + 3 and len(set(urls)) == 3 and urls[0] == u1
+           and not any(u.split("c=")[1] in store for u in urls), {"calls": len(opens()) - n})  # fmt: skip
         await tab.close()
 
         # Q-226 shown copy (frame page): each SitePe answer → the exact English on BillPe
@@ -301,7 +309,8 @@ async def main():
         for path in ("/dashboard", "/reports", "/settings", "/roles"):
             await pg.goto(f"{frame_web}{path}", wait_until="networkidle")
             found += await pg.locator(
-                '[data-testid="nav-site-reports"], [data-testid="hub-site-reports-card"], [data-testid="site-reports-settings"], [data-testid="role-tab-site-reports"]'
+                '[data-testid="nav-site-reports"], [data-testid="hub-site-reports-card"], '
+                '[data-testid="site-reports-settings"], [data-testid="role-tab-site-reports"]'
             ).count()
         if await pg.locator("text=Super Admin").count():
             await pg.locator("text=Super Admin").first.click()
