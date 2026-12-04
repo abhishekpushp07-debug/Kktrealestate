@@ -22,6 +22,7 @@ import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 TAG = "BKR"
+BY: dict = {}
 FLOORS, PER = 27, 10  # 270 flats per company: 10 × 21 + 50 + spare
 
 
@@ -90,10 +91,17 @@ def main():
 
     from pymongo import MongoClient
 
+    from tools.lab import mc3_seed
     from tools.lab.mc3_seed import Api, items
+
+    sess = requests.Session()  # one pool: thousands of calls without running out of local ports
+    sess.mount("http://", requests.adapters.HTTPAdapter(pool_connections=4, pool_maxsize=200))
+    mc3_seed.requests = sess
+    globals()["requests"] = sess
 
     db = MongoClient(os.environ["MONGO_URL"], maxPoolSize=4)[a_.db]
     fy = "2627"
+    BY.update({"x-rate-limit-bypass": os.environ.get("LOGIN_RATE_LIMIT_BYPASS_TOKEN") or "kkt-test-bypass-local"})
     co = {}
     for w in a_.who:
         code, ph, pin = w.split(":")
@@ -121,7 +129,7 @@ def main():
         body |= body_extra or {}
         t0 = time.perf_counter()
         r = requests.post(a_.base + "/api/bookings", json=body, timeout=180,
-                          headers={"Authorization": "Bearer " + c["tok"], "Idempotency-Key": f"{code}-{flat['id']}-{i}-{time.time_ns()}"})  # fmt: skip
+                          headers={"Authorization": "Bearer " + c["tok"], "Idempotency-Key": f"{code}-{flat['id']}-{i}-{time.time_ns()}", **BY})  # fmt: skip
         row = {"code": code, "flat": flat["id"], "status": r.status_code, "ms": round((time.perf_counter() - t0) * 1000),
                "number": (r.json() or {}).get("booking_number") if r.status_code == 201 else None,
                "err": (r.json() or {}).get("code") if r.status_code >= 400 and "json" in r.headers.get("content-type", "") else None}  # fmt: skip
@@ -156,7 +164,7 @@ def main():
     for code, c in co.items():  # JRN-597: a refused booking, then a valid one gets the very next number
         f1 = c["free"][0]
         last = max(numbers(db, c["cid"], fy))
-        r1 = requests.post(a_.base + "/api/bookings", timeout=60, headers={"Authorization": "Bearer " + c["tok"]},
+        r1 = requests.post(a_.base + "/api/bookings", timeout=60, headers={"Authorization": "Bearer " + c["tok"], **BY},
                            json={"flat_id": f1["id"], "customer_id": c["custs"][0]["id"], "payment_plan_id": c["plan"]["id"],
                                  "booking_date": date.today().isoformat()})  # no price card → 422  # fmt: skip
         n_before = len(results)
