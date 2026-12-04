@@ -15,6 +15,7 @@ step src || { mongodump --uri="$MONGO_URL" --db=$PREVIEW_DB --archive --quiet | 
 export DB_NAME=kkt_cx_src KKT_PREVIEW_DB=kkt_cx_src KKT_SRC_DB=kkt_cx_src
 step golden || { bash tools/golden.sh record phase-bk > $O/golden_record.log 2>&1; bash tools/golden.sh compare > $O/golden.log 2>&1; mark golden; }
 step fin || { bash tools/fin_golden.sh record phase-bk > $O/fin_record.log 2>&1; bash tools/fin_golden.sh compare > $O/fin_golden.log 2>&1; mark fin; }
+step fincontrol || { KKT_TREE=/root/bkwt bash tools/fin_golden.sh compare > $O/fin_control.log 2>&1; mark fincontrol; }
 step proof || {
   mongodump --uri="$MONGO_URL" --db=kkt_cx_src --archive --quiet | mongorestore --uri="$MONGO_URL" --archive --quiet --drop \
     --nsFrom="kkt_cx_src.*" --nsTo="kkt_cx_proof.*"

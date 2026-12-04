@@ -33,7 +33,7 @@ BUILT_IN = [  # SitePe's 15 ids (2026-12-04), offered until the first catalog ch
     ("company-insights.site-parties", "Company Insights · Site parties", "Company insights"),
     ("dues-advance-book", "Dues & Advance Book", "Site reports"),
     ("site-cost", "Site Cost", "Site reports"),
-    ("cash-day-book", "Cash Day Book", "Site reports"),
+    ("cash-day-book", "P5 Day Book (SitePe)", "Site reports"),
     ("ledger", "Ledger", "Site reports"),
     ("subcontract.report", "Subcontract Report", "Subcontract"),
     ("subcontract.cards", "Subcontract Cards", "Subcontract"),
@@ -42,6 +42,7 @@ BUILT_IN = [  # SitePe's 15 ids (2026-12-04), offered until the first catalog ch
     (BOOK_ID, "Universal Book (monthly PDF)", "Monthly files"),
 ]
 MODES = ("none", "all", "some")
+SHOWN_AS = {"cash-day-book": "P5 Day Book (SitePe)"}  # REQ-441 kept (owner decision): BillPe's screens never say "cash"
 STATUS_LABELS = {
     "not_connected": "Not connected",
     "connected": "Connected",
@@ -204,7 +205,7 @@ def _clean_catalog(data) -> list[dict] | None:
     out = []
     for r in rows:
         if isinstance(r, dict) and isinstance(r.get("id"), str) and r["id"]:
-            out.append({"id": r["id"][:80], "name": str(r.get("name") or r["id"])[:120],
+            out.append({"id": r["id"][:80], "name": SHOWN_AS.get(r["id"]) or str(r.get("name") or r["id"])[:120],
                         "group": str(r.get("group") or "")[:80], "on": bool(r.get("on"))})  # fmt: skip
     return out
 
