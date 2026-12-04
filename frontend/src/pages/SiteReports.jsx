@@ -138,7 +138,7 @@ function Framed() {
 export default function SiteReports() {
   const { allowed, ready, home } = useSiteReports();
   if (!ready) return <div className="h-96 w-full animate-pulse rounded-2xl bg-warm-100" />;
-  if (!home) return <Navigate to="/" replace />; // other companies: the page does not exist for them
+  if (!home) return <Navigate to="/dashboard" replace />; // other companies: the page does not exist for them
   if (!allowed)
     return (
       <Note

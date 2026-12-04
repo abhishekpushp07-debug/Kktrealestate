@@ -408,12 +408,15 @@ function Sidebar({ collapsed, setCollapsed, mobile, onClose }) {
 function Crumbs() {
   const all = useLocation().pathname.split("/").filter(Boolean);
   useCrumbLabels();
+  const siteHome = useSiteReports().home; // other companies never see the Site Reports name
   // K2: "/masters/m/<kind>" reads "Masters › <list name>" — the "m" route segment is not a page
   const crumbs = all
     .map((p, i) => ({ p, to: "/" + all.slice(0, i + 1).join("/") }))
     .filter(
       ({ p }, i) =>
-        !(p === "m" && all[i - 1] === "masters") && !(p === "v3" && all[i - 1] === "reports"),
+        !(p === "m" && all[i - 1] === "masters") &&
+        !(p === "v3" && all[i - 1] === "reports") &&
+        !(p === "site-reports" && !siteHome),
     );
   return (
     <nav
