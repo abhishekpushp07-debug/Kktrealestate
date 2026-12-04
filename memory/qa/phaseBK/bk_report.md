@@ -1,6 +1,6 @@
 # phase-bk: Booking numbers without gaps (REQ-1079…1089, Q-213…218, JRN-595…604)
 
-**Built in:** the worktree `/tmp/bk`, branch `bk` from `phase-release-6` (53377cd), tagged `phase-bk`. `/app` was not touched (frozen at phase-release-6).
+**Built in:** the worktree `/root/bkwt` (first `/tmp/bk`; a container restart wiped `/tmp` at 07:32, commits were safe on branch `bk`), branch `bk` from `phase-release-6` (53377cd), tagged `phase-bk`. `/app` was not touched (frozen at phase-release-6).
 **Labs:** run only on scratch copies. Lab tools bind `DB_NAME` before importing and refuse the preview DB. The preview was read exactly once (a mongodump into `kkt_bk_src`) and never written. Evidence is in `/root/bk_gate`.
 
 ## The fix (REQ-1079…1083)
@@ -38,7 +38,15 @@
 | Q-217 FIN golden vs phase-release-6 | 396 responses, 0 differences, 0 added fields |
 | Q-218 isolation proof (scratch copy of preview, BK build) | PASS: 374 GET routes, 100 % coverage, 0 leaks, 0 5xx, own signed links open, moved `c=` refused |
 | `/api/openapi.json` | 200 (733 KB) |
-| Full suite (standalone + replica-set) | see below |
+| Full suite, standalone (4 shards × 1 worker, full proof on) | 1569 passed, 0 failed (348 · 464 · 348 · 409); Q-96 identical |
+| Full suite, replica-set (4 shards × 1 worker, full proof on) | 1571 passed, 0 failed (350 · 464 · 348 · 409); Q-96 identical |
+
+## Suite notes
+- Both story tests (`test_story_logic.py`) pass in both modes. `test_f5_project_statement_needs_project` did not fail this time.
+- First standalone run had 3 failures, none from BK:
+  - 2 in shard 2: the new worktree had no `frontend/node_modules`, so the prettier/build checks could not run. Linked to `/app/frontend/node_modules`, reran: 464 passed.
+  - 1 in shard 1: `test_connection_matrix` "waiver approved then cancelled" saw bookings 35 → 36. Its setup booking reached the home-trends read model after the baseline was taken, while the machine was loaded. Passed alone (1 passed, 4 min 37 s), in the replica-set run, and on the standalone rerun of shard 1 (348 passed). This is a timing flake in the test's settle wait, not a number issue.
+- Replica-set shard 4 was cut off by the container restart and rerun: 409 passed.
 
 ## Story checks (REQ-1088)
 - `tools/story_logic_check.py` now limits the chronology check and the "no gaps inside one rebuild" check to the home company (KKT's demo story).
