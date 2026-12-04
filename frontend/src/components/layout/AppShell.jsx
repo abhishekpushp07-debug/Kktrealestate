@@ -24,7 +24,9 @@ import {
   X,
   HeartHandshake,
   Landmark,
+  ClipboardList,
 } from "lucide-react";
+import { pressSiteReports, useSiteReports } from "@/lib/siteReports";
 import { cn } from "@/lib/utils";
 import { SectionTabs } from "./SectionTabs";
 import { useAuth } from "@/context/AuthContext";
@@ -131,6 +133,14 @@ const NAV = [
     match: ["/reports"],
   },
   {
+    to: "/site-reports",
+    group: "Records",
+    label: "Site Reports",
+    icon: ClipboardList,
+    siteReports: true, // CX: KKT only, the role's Site Reports setting decides (not a permission code)
+    match: ["/site-reports"],
+  },
+  {
     to: "/masters",
     group: "Setup",
     label: "Masters",
@@ -187,6 +197,7 @@ const QUICK = [
 const MASTER_CRUMB = Object.fromEntries(MASTERS.map((m) => [m.kind, m.label]));
 const CRUMB = {
   masters: "Masters",
+  "site-reports": "Site Reports",
   templates: "Message templates",
   "floor-templates": "Floor Templates",
   "tower-templates": "Tower Templates",
@@ -251,12 +262,13 @@ const CRUMB = {
 
 function Sidebar({ collapsed, setCollapsed, mobile, onClose }) {
   const { can, company, user, surfaces } = useAuth();
+  const site = useSiteReports();
   const navItems = useMemo(
     () =>
-      NAV.flatMap((n) => (n.to === "/documents" ? [n, ...RECORDS_EXTRA] : [n])).filter(
-        (n) => can(n.perm) && (!n.surface || surfaces?.[n.surface]),
+      NAV.flatMap((n) => (n.to === "/documents" ? [n, ...RECORDS_EXTRA] : [n])).filter((n) =>
+        n.siteReports ? site.allowed : can(n.perm) && (!n.surface || surfaces?.[n.surface]),
       ),
-    [can, surfaces],
+    [can, surfaces, site.allowed],
   );
   const loc = useLocation();
   return (
@@ -308,7 +320,10 @@ function Sidebar({ collapsed, setCollapsed, mobile, onClose }) {
                 ))}
               <NavLink
                 to={n.to}
-                onClick={onClose}
+                onClick={(e) => {
+                  if (n.siteReports) pressSiteReports(e);
+                  onClose?.();
+                }}
                 onMouseEnter={() => prefetchRoute(n.to)}
                 onFocus={() => prefetchRoute(n.to)}
                 className={cn("sb-item", active && "active", collapsed && "justify-center px-0")}

@@ -1,5 +1,6 @@
 import { HistoryButton } from "@/components/common/HistoryTimeline";
 import { SectionAccess } from "@/components/access/SectionAccess";
+import { SiteReportsSection } from "@/components/access/SiteReportsSection";
 import { useAuth } from "@/context/AuthContext";
 import { useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -33,7 +34,7 @@ const ACTIONS = [
 const actionOf = (code) => code.split(".").pop();
 
 function RoleEditor({ role, groups, sections, onSaved }) {
-  const { can } = useAuth();
+  const { can, user } = useAuth();
   const isNew = !role.id;
   const locked = role.is_system && role.name === "Super Admin";
   const [tab, setTab] = useState("sections");
@@ -168,6 +169,7 @@ function RoleEditor({ role, groups, sections, onSaved }) {
         {[
           ["sections", "Section access"],
           ["advanced", "Advanced"],
+          ...(user?.platform_company && !isNew ? [["site-reports", "Site Reports (SitePe)"]] : []),
         ].map(([k, l]) => (
           <button
             key={k}
@@ -193,6 +195,11 @@ function RoleEditor({ role, groups, sections, onSaved }) {
             locked={locked}
             onChange={(p) => setForm((f) => ({ ...f, permissions: p }))}
           />
+        </div>
+      )}
+      {tab === "site-reports" && (
+        <div className="px-3 py-5 sm:px-6">
+          <SiteReportsSection role={role} />
         </div>
       )}
       {tab === "advanced" && (

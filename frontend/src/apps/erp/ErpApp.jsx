@@ -49,6 +49,7 @@ const SiteSettingsPage = lazyRetry(() => import("@/pages/cms/SiteSettings"));
 const CmsCollection = lazyRetry(() => import("@/pages/cms/CmsCollection"));
 const Notices = lazyRetry(() => import("@/pages/cms/Notices"));
 const Reports = lazyRetry(() => import("@/pages/Reports"));
+const SiteReports = lazyRetry(() => import("@/pages/SiteReports"));
 const ReportsHubV3 = lazyRetry(() => import("@/pages/ReportsV3"));
 const ReportV3 = lazyRetry(() => import("@/pages/ReportV3"));
 const Universal = lazyRetry(() => import("@/pages/Universal"));
@@ -326,6 +327,14 @@ export default function ErpApp() {
                   <Roznamcha />
                 </Suspense>
               </Guard>
+            }
+          />
+          <Route
+            path="/site-reports"
+            element={
+              <Suspense fallback={<PageSkeleton />}>
+                <SiteReports />
+              </Suspense>
             }
           />
           {R.map(([p, perm, C]) => (

@@ -86,6 +86,7 @@ from routers import (
     search,
     settings,
     signup,
+    site_reports,
     staff,
     support,
     users,
@@ -601,6 +602,7 @@ async def lifespan(app: FastAPI):
                 _message_send_loop,
                 demo_refresh.nightly_loop,
                 __import__("services.media", fromlist=["x"]).nightly_loop,
+                __import__("services.site_reports", fromlist=["x"]).check_loop,  # CX REQ-1114: daily + once after boot
             ),
         )
     )
@@ -1106,6 +1108,7 @@ for r in (
     _speed.router,
     signup.router,
     platform_console.router,
+    site_reports.router,  # CX: Site Reports (SitePe), home company only
 ):
     api_router.include_router(r)
 

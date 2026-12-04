@@ -165,6 +165,7 @@ export function Bookmark({
   seed,
   testid,
   title,
+  onClick,
 }) {
   const ref = useRef(null);
   const { w, h } = useSize(ref);
@@ -199,7 +200,15 @@ export function Bookmark({
   );
   const cls = `rc-card${hero ? " rc-hero" : ""}${hero && w > 560 ? " rc-wide" : ""}`;
   return to ? (
-    <Link ref={ref} to={to} className={cls} data-tone={tone} data-testid={testid} title={title}>
+    <Link
+      ref={ref}
+      to={to}
+      onClick={onClick}
+      className={cls}
+      data-tone={tone}
+      data-testid={testid}
+      title={title}
+    >
       {body}
     </Link>
   ) : (

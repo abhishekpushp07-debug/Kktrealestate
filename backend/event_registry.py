@@ -468,6 +468,10 @@ EVENTS = {
     "user.update": {"entity": "user", "surfaces": ["users", "bootstrap", "audit"]},
     "role.update": {"entity": "role", "surfaces": ["users", "bootstrap", "bundle", "audit"]},
     "catalogue.update": {"entity": "catalogue_item", "surfaces": ["bundle", "bootstrap", "audit"]},
+    "role.site_reports": {"entity": "role", "surfaces": ["users", "audit"]},  # CX REQ-1103
+    "site_reports.open": {"entity": "site_reports", "surfaces": ["audit"]},  # CX REQ-1113
+    "site_reports.refused": {"entity": "site_reports", "surfaces": ["audit"]},
+    "site_reports.check": {"entity": "site_reports", "surfaces": ["audit"]},  # CX REQ-1114
 }
 
 ENTITY_DEFAULT_SURFACES = {
