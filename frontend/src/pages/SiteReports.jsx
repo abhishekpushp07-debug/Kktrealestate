@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { ArrowLeft, ExternalLink, RotateCw, HardHat } from "lucide-react";
 import { errMsg } from "@/lib/api";
 import { frameHere, freshLink, openInNewTab, useSiteReports } from "@/lib/siteReports";
@@ -136,8 +136,9 @@ function Framed() {
 }
 
 export default function SiteReports() {
-  const { allowed, ready } = useSiteReports();
+  const { allowed, ready, home } = useSiteReports();
   if (!ready) return <div className="h-96 w-full animate-pulse rounded-2xl bg-warm-100" />;
+  if (!home) return <Navigate to="/" replace />; // other companies: the page does not exist for them
   if (!allowed)
     return (
       <Note
