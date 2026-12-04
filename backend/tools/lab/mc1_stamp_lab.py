@@ -57,7 +57,7 @@ def env_for(dst: str) -> dict:
 
 def serve(dst: str):
     p = subprocess.Popen([sys.executable, "-m", "uvicorn", "server:app", "--host", "127.0.0.1", "--port", str(PORT)],
-                         cwd=BACKEND, env=env_for(dst), stdout=open(f"/tmp/mc1lab_{PORT}.log", "w"),
+                         cwd=BACKEND, env=env_for(dst), stdout=open(f"{os.environ.get('KKT_LAB_TMP', '/var/lib/kkt_lab')}/mc1lab_{PORT}.log", "w"),
                          stderr=subprocess.STDOUT, start_new_session=True)  # fmt: skip
     for _ in range(600):
         try:
