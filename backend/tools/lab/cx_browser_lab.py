@@ -146,7 +146,7 @@ async def main():
         await pg.click('[data-testid="site-reports-reload"]')
         await fr.locator('[data-testid="cp-sites"]').wait_for(timeout=20000)
         async with pg.context.expect_page() as newp:
-            await pg.click('[data-testid="site-reports-new-tab"]')
+            await pg.click('[data-testid="site-reports-open-tab"]')
         tab = await newp.value
         await tab.wait_for_url(lambda u: "/api/client-portal/app" in u, timeout=20000)
         await tab.locator('[data-testid="cp-sites"]').wait_for(timeout=20000)
@@ -190,7 +190,7 @@ async def main():
             "() => document.querySelector('[data-testid=\"site-reports-status\"]')?.innerText === 'Connected'"
         )
         on = await pg.locator('[data-testid="site-reports-on-count"]').inner_text()
-        addr = await pg.locator('[data-testid="site-reports-address"]').inner_text()
+        addr = await pg.locator('[data-testid="site-reports-origin"]').inner_text()
         await pg.locator('[data-testid="site-reports-settings"]').scroll_into_view_if_needed()
         await shot(pg, "cx_settings_connected_1440")
         ok(

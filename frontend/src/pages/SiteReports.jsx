@@ -55,7 +55,7 @@ function Bar({ onReload, busy }) {
         type="button"
         onClick={openInNewTab}
         className={`${btn} text-txt-secondary hover:bg-warm-100`}
-        data-testid="site-reports-new-tab"
+        data-testid="site-reports-open-tab"
       >
         <ExternalLink className="h-4 w-4" />
         <span className="hidden sm:inline">Open in new tab</span>

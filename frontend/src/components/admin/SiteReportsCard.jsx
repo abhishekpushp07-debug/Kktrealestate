@@ -53,7 +53,7 @@ export function SiteReportsCard() {
       <dl className="grid gap-2 text-sm sm:grid-cols-3">
         <div>
           <dt className="text-xs text-txt-muted">SitePe address</dt>
-          <dd className="font-semibold text-ink-950" data-testid="site-reports-address">
+          <dd className="font-semibold text-ink-950" data-testid="site-reports-origin">
             {data.address}
           </dd>
         </div>
