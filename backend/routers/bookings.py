@@ -489,7 +489,7 @@ async def create_booking(body: BookingIn, request: Request, user: dict = Depends
     from services import booking_series
 
     await booking_series.ensure_index()
-    async with unit_of_work() as uow:
+    async with booking_series.serial(user["company_id"]), unit_of_work() as uow:
         upd = await guarded_update(
             db.flats,
             {"id": flat["id"], "status": {"$in": ["Available", "Hold"]}},

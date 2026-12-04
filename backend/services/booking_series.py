@@ -7,6 +7,10 @@ the booking's unit of work, after the flat claim: a refused (409) or failed save
   `@transactional`; a clash with a committed one is relabelled transient and retried the same way.
 - `counters` stays the high-water mark; it only moves forward, after the save is certain ($max)."""
 
+import asyncio
+from collections import defaultdict
+from contextlib import nullcontext
+
 from pymongo import ASCENDING
 from pymongo.errors import DuplicateKeyError
 
@@ -16,6 +20,15 @@ from services.numbering import _fmt, financial_year
 SCOPE = "booking_number"
 PAD = 4
 _ready = {"ix": False}
+_LOCKS: dict[str, asyncio.Lock] = defaultdict(asyncio.Lock)
+
+
+def serial(company_id: str):
+    """Transaction mode: one booking save per company at a time inside this process, so concurrent saves queue for
+    the next number instead of aborting each other's transactions (another instance's clash is still retried)."""
+    from uow import STATE
+
+    return _LOCKS[company_id] if STATE["transactions"] else nullcontext()
 
 
 async def ensure_index():
