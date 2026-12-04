@@ -47,7 +47,11 @@ async def main():
 
     def ok(name, cond, info=None):
         rep["checks"][name] = {"pass": bool(cond), **({"info": info} if info is not None else {})}
-        print(("PASS " if cond else "FAIL ") + name, "" if info is None else json.dumps(info, default=str)[:400], flush=True)
+        print(
+            ("PASS " if cond else "FAIL ") + name,
+            "" if info is None else json.dumps(info, default=str)[:400],
+            flush=True,
+        )
 
     def opens():
         return [c for c in requests.get(S + "/lab/calls", timeout=10).json()["calls"] if c["path"] == "open-link"]
@@ -90,9 +94,15 @@ async def main():
         await pg.screenshot(path=p)
         rep["shots"].append(p)
 
-    frame_web, tab_web, nokey_web = f"http://billpe.com:{x.port}", f"http://127.0.0.1:{x.port}", f"http://127.0.0.1:{x.nokey_port}"
+    frame_web, tab_web, nokey_web = (
+        f"http://billpe.com:{x.port}",
+        f"http://127.0.0.1:{x.port}",
+        f"http://127.0.0.1:{x.nokey_port}",
+    )
     async with async_playwright() as p:
-        br = await p.chromium.launch(args=["--host-resolver-rules=MAP billpe.com 127.0.0.1,MAP www.billpe.com 127.0.0.1"])
+        br = await p.chromium.launch(
+            args=["--host-resolver-rules=MAP billpe.com 127.0.0.1,MAP www.billpe.com 127.0.0.1"]
+        )
         stand(answer="ok", drop=[], per_minute=10000)
 
         # JRN-605 frame mode on billpe.com, 1440 px
@@ -108,7 +118,11 @@ async def main():
         ok("JRN-605 frame mode: bar + SitePe page (Read only, Live) fills the screen, one open-link call",
            "read only" in head.lower() and "live" in head.lower() and len(opens()) == n + 1 and lay["frame_fits"] and lay["bar_visible"] and not lay["page_scroll"],
            {"header": head, "layout": lay})  # fmt: skip
-        ok("frame sandbox fits SitePe's page: scripts + its session POST ran (sites shown)", lay["sandbox"] == "allow-scripts allow-same-origin allow-forms allow-downloads", lay["sandbox"])
+        ok(
+            "frame sandbox fits SitePe's page: scripts + its session POST ran (sites shown)",
+            lay["sandbox"] == "allow-scripts allow-same-origin allow-forms allow-downloads",
+            lay["sandbox"],
+        )
         got = []
         pg.on("download", lambda d: got.append(d.suggested_filename))
         await fr.locator('[data-testid="cp-book-download-2026-11"]').wait_for(timeout=20000)
@@ -130,7 +144,9 @@ async def main():
         await tab.wait_for_url(lambda u: "/api/client-portal/app" in u, timeout=20000)
         await tab.locator('[data-testid="cp-sites"]').wait_for(timeout=20000)
         urls = [c["url"] for c in opens()[-3:]]
-        store = await pg.evaluate("() => JSON.stringify({...localStorage}) + JSON.stringify({...sessionStorage}) + document.cookie")
+        store = await pg.evaluate(
+            "() => JSON.stringify({...localStorage}) + JSON.stringify({...sessionStorage}) + document.cookie"
+        )
         ok("JRN-607 Reload + Open in new tab: 2 more calls, 3 different urls, none kept by BillPe's page",
            len(opens()) == n + 3 and len(set(urls)) == 3 and urls[0] == u1 and not any(u.split("c=")[1] in store for u in urls), {"calls": len(opens()) - n})  # fmt: skip
         await tab.close()
@@ -162,12 +178,18 @@ async def main():
         # JRN-616: Settings → Check connection
         await pg.goto(f"{frame_web}/settings", wait_until="networkidle")
         await pg.click('[data-testid="site-reports-check"]')
-        await pg.wait_for_function("() => document.querySelector('[data-testid=\"site-reports-status\"]')?.innerText === 'Connected'")
+        await pg.wait_for_function(
+            "() => document.querySelector('[data-testid=\"site-reports-status\"]')?.innerText === 'Connected'"
+        )
         on = await pg.locator('[data-testid="site-reports-on-count"]').inner_text()
         addr = await pg.locator('[data-testid="site-reports-address"]').inner_text()
         await pg.locator('[data-testid="site-reports-settings"]').scroll_into_view_if_needed()
         await shot(pg, "cx_settings_connected_1440")
-        ok("JRN-616 Settings: Connected, address (no key), N reports On", on.endswith("reports On for KKT") and addr == S, [on, addr])
+        ok(
+            "JRN-616 Settings: Connected, address (no key), N reports On",
+            on.endswith("reports On for KKT") and addr == S,
+            [on, addr],
+        )
 
         # JRN-617 / 618 role screen (Accountant): ledger dropped at SitePe → "Removed at SitePe"
         stand(drop=["ledger"])
@@ -187,16 +209,32 @@ async def main():
         # JRN-621 · Q-227: 360 px, frame mode
         ctx, pg = await session(br, frame_web, OWNER, 360, 740)
         await pg.goto(f"{frame_web}/site-reports", wait_until="networkidle")
-        await pg.frame_locator('[data-testid="site-reports-frame"]').locator('[data-testid="cp-sites"]').wait_for(timeout=20000)
+        await (
+            pg.frame_locator('[data-testid="site-reports-frame"]')
+            .locator('[data-testid="cp-sites"]')
+            .wait_for(timeout=20000)
+        )
         lay = await pg.evaluate(LAYOUT)
         await shot(pg, "cx_frame_360")
-        ok("JRN-621 360 px: bar visible, frame fills the rest, one scroll bar (SitePe's)", lay["frame_fits"] and lay["bar_visible"] and not lay["page_scroll"], lay)
+        ok(
+            "JRN-621 360 px: bar visible, frame fills the rest, one scroll bar (SitePe's)",
+            lay["frame_fits"] and lay["bar_visible"] and not lay["page_scroll"],
+            lay,
+        )
         await ctx.close()
         ctx, pg = await session(br, frame_web, OWNER)
         await pg.goto(f"{frame_web}/site-reports", wait_until="networkidle")
-        await pg.frame_locator('[data-testid="site-reports-frame"]').locator('[data-testid="cp-sites"]').wait_for(timeout=20000)
+        await (
+            pg.frame_locator('[data-testid="site-reports-frame"]')
+            .locator('[data-testid="cp-sites"]')
+            .wait_for(timeout=20000)
+        )
         lay = await pg.evaluate(LAYOUT)
-        ok("JRN-621 1440 px: bar visible, frame fills the rest, one scroll bar (SitePe's)", lay["frame_fits"] and lay["bar_visible"] and not lay["page_scroll"], lay)
+        ok(
+            "JRN-621 1440 px: bar visible, frame fills the rest, one scroll bar (SitePe's)",
+            lay["frame_fits"] and lay["bar_visible"] and not lay["page_scroll"],
+            lay,
+        )
         await ctx.close()
 
         # JRN-606: any other address (like the preview) → a new tab, no frame, no error
@@ -209,7 +247,11 @@ async def main():
         await tab.locator('[data-testid="cp-sites"]').wait_for(timeout=20000)
         await shot(tab, "cx_newtab_sitepe_1440")
         errs = await pg.locator('[data-sonner-toast][data-type="error"]').count()
-        ok("JRN-606 other address: SitePe opens in a new tab, BillPe stays, no error", len(opens()) == n + 1 and "/site-reports" not in pg.url and errs == 0, pg.url)
+        ok(
+            "JRN-606 other address: SitePe opens in a new tab, BillPe stays, no error",
+            len(opens()) == n + 1 and "/site-reports" not in pg.url and errs == 0,
+            pg.url,
+        )
         await tab.close()
         await pg.goto(f"{tab_web}/reports", wait_until="networkidle")
         async with ctx.expect_page() as newp:
@@ -237,7 +279,10 @@ async def main():
         # JRN-611/612 people without access: no menu item, no card
         ctx, pg = await session(br, frame_web, "employee@kkt.in")
         await pg.goto(f"{frame_web}/reports", wait_until="networkidle")
-        hidden = await pg.locator('[data-testid="nav-site-reports"]').count() + await pg.locator('[data-testid="hub-site-reports-card"]').count()
+        hidden = (
+            await pg.locator('[data-testid="nav-site-reports"]').count()
+            + await pg.locator('[data-testid="hub-site-reports-card"]').count()
+        )
         ok("JRN-611/612 no access: no menu item, no card", hidden == 0)
         await ctx.close()
         ctx, pg = await session(br, frame_web, "support@kkt.in")
@@ -255,7 +300,9 @@ async def main():
         found = 0
         for path in ("/dashboard", "/reports", "/settings", "/roles"):
             await pg.goto(f"{frame_web}{path}", wait_until="networkidle")
-            found += await pg.locator('[data-testid="nav-site-reports"], [data-testid="hub-site-reports-card"], [data-testid="site-reports-settings"], [data-testid="role-tab-site-reports"]').count()
+            found += await pg.locator(
+                '[data-testid="nav-site-reports"], [data-testid="hub-site-reports-card"], [data-testid="site-reports-settings"], [data-testid="role-tab-site-reports"]'
+            ).count()
         if await pg.locator("text=Super Admin").count():
             await pg.locator("text=Super Admin").first.click()
             found += await pg.locator('[data-testid="role-tab-site-reports"]').count()
@@ -266,7 +313,11 @@ async def main():
 
     blob = "".join(bodies)
     rep["q219_browser"] = {"responses": len(bodies), "key": blob.count(key), "spk_": blob.count("spk_")}
-    ok("Q-219 captured browser answers: key 0, spk_ 0", rep["q219_browser"]["key"] == 0 and rep["q219_browser"]["spk_"] == 0, rep["q219_browser"])
+    ok(
+        "Q-219 captured browser answers: key 0, spk_ 0",
+        rep["q219_browser"]["key"] == 0 and rep["q219_browser"]["spk_"] == 0,
+        rep["q219_browser"],
+    )
     rep["PASS"] = all(c["pass"] for c in rep["checks"].values())
     json.dump(rep, open(x.out, "w"), indent=1, default=str)
     print("PASS" if rep["PASS"] else "FAIL")
