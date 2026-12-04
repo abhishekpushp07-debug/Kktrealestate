@@ -164,3 +164,4 @@ function grouped(cats, series, o = {}) {
   return `<svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
 }
 const legend = (items) => `<div class="legend">${items.map(([l, c]) => `<span><i style="background:${c}"></i>${esc(l)}</span>`).join("")}</div>`;
+Object.assign(window, { pct, mlabel, legend }); // app.js reads these through window (lint: no-undef)
