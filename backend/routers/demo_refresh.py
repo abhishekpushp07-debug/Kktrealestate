@@ -39,6 +39,25 @@ def guard(hosts: list[str]) -> str | None:
     return f"disabled: {bad[0]} is not a demo host" if bad else None
 
 
+def may_start() -> str | None:
+    """DR-off: the nightly loop starts only in a preview process. None = may start; any doubt = a reason, never started.
+    Whatever DEMO_AUTO_REFRESH says, a process whose ERP_PUBLIC_URL is not a preview host (billpe.com) never starts it."""
+    try:
+        import supa
+        from services.owner_bootstrap import demo_host_allowed
+
+        if os.environ.get("DEMO_AUTO_REFRESH", "").strip().lower() != "true":
+            return "DEMO_AUTO_REFRESH is not true"
+        if supa.env_name() != "preview":
+            return "not a preview process (ERP_PUBLIC_URL)"
+        url = (urlparse(os.environ.get("ERP_PUBLIC_URL") or "").hostname or "").lower()
+        if not url or not demo_host_allowed(url):
+            return f"ERP_PUBLIC_URL ({url or 'empty'}) is not a preview host"
+        return None
+    except Exception as e:  # fail closed
+        return f"check failed ({type(e).__name__})"
+
+
 async def hard_guard() -> str | None:
     """D5: whatever the env says, demo data is (re)written only when THIS process has served demo hosts only, ERP_PUBLIC_URL
     is a demo host and the database carries the demo marker. A copied DB or copied env alone is never enough."""
@@ -235,6 +254,15 @@ async def catch_up() -> dict | None:
 
 async def nightly_loop():
     """03:00 IST every night (scheduler leader only); on leader start, catch up a missed 03:00 run once."""
+    why = may_start()
+    if why is None:
+        try:
+            why = None if await demo_marked() else "this database is not marked as the demo database"
+        except Exception as e:  # fail closed
+            why = f"demo marker unreadable ({type(e).__name__})"
+    if why:
+        log.info("demo refresh loop not started: %s", why)  # DR-off: nothing scheduled, nothing written
+        return
     try:
         await mark_interrupted()
         from services.owner_bootstrap import _SEEN_HOSTS

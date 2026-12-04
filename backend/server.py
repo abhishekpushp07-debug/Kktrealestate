@@ -600,7 +600,7 @@ async def lifespan(app: FastAPI):
                 _audit_archive_loop,
                 _reminders_loop,
                 _message_send_loop,
-                demo_refresh.nightly_loop,
+                *((demo_refresh.nightly_loop,) if demo_refresh.may_start() is None else ()),  # DR-off: preview only
                 __import__("services.media", fromlist=["x"]).nightly_loop,
                 __import__("services.site_reports", fromlist=["x"]).check_loop,  # CX REQ-1114: daily + once after boot
             ),
