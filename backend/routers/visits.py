@@ -17,6 +17,7 @@ from deps import JWT_SECRET, enforce_rate_limit, project_scope_filter, require, 
 from models_out import VisitsOutPage
 from routers.notifications import notify_roles
 from services import clock, ttlcache
+from services.gapless import VISIT
 from services.kyc import normalize_phone
 from services.numbering import generate_number
 from storage import get_object
@@ -493,9 +494,6 @@ async def create_visit(
     company = await db.companies.find_one({"id": cid}, {"_id": 0})
     v = {
         **base_doc(None, cid),
-        "visit_number": await generate_number(
-            "visit", {**company, "visit_number_format": company.get("visit_number_format") or "SV-{FY}-{SEQ}"}
-        ),
         "lead_id": (lead or {}).get("id"),
         "customer_id": customer_id,
         "project_id": p["id"],
@@ -513,7 +511,7 @@ async def create_visit(
         "notes": notes,
         "timeline": [{"at": now_iso(), "by": by, "event": "booked", "note": f"{source}: {d} {slot_start}"}],
     }
-    await db.site_visits.insert_one(v)
+    await db.site_visits.insert_one(v)  # BK2: the slot is claimed first, without a number
     v.pop("_id", None)
     cfg = visit_settings(p)
     if (
@@ -524,6 +522,11 @@ async def create_visit(
     ):
         await db.site_visits.delete_one({"id": v["id"]})
         raise ApiError(409, "This slot is now full — please pick another", "SLOT_FULL")
+    try:  # the slot is ours: now the number (a full slot above used none)
+        v["visit_number"] = await VISIT.assign({"id": v["id"]}, company, clock.today())
+    except BaseException:
+        await db.site_visits.delete_one({"id": v["id"]})
+        raise
     ttlcache.invalidate(f"avail:{p['id']}")
     if lead:
         if lead.get("status") in ("New", "Contacted"):

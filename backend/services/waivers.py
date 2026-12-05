@@ -83,10 +83,6 @@ async def next_waiver_number(company: dict) -> str:
     return await generate_number("waiver", company, clock.today(), 4)
 
 
-async def credit_note_number(company: dict) -> str:
-    return await generate_number("credit_note", company, clock.today(), 4)
-
-
 def new_request(b: dict, target: dict, amount: int, reason: str, note: str | None, user: dict, number: str) -> dict:
     return {
         "id": new_id(),

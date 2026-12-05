@@ -5,13 +5,15 @@ import logging
 """Auto-dues engine (Phase 7): raise installment demands from the booking's payment-plan snapshot. Idempotent."""
 from datetime import date, timedelta
 
+from pymongo.errors import DuplicateKeyError
+
 from db import db
 from services import billing_rule as BR
 from services import clock
 from services.definitions import days_to_pay
+from services.gapless import DEMAND
 from services.ledger import raise_other_charges, rebuild
 from services.money import pct_of
-from services.numbering import generate_number, generate_numbers
 from utils import new_id, now_iso, write_audit
 
 TRIGGER_LABEL = {
@@ -402,7 +404,7 @@ async def raise_demands(
             "project_id": booking["project_id"],
             "block_id": booking["block_id"],
             "flat_id": booking["flat_id"],
-            "demand_number": None if collect is not None else await generate_number("demand", company, td),
+            "demand_number": None,  # BK2: taken by the insert itself (gapless.DEMAND), never before
             "installment_seq": ins["seq"],
             "installment_name": ins["name"],
             "trigger": trigger_label(ins),
@@ -431,8 +433,8 @@ async def raise_demands(
             collect.append((d, td, created))
         else:
             try:
-                await db.demands.insert_one(d)
-            except Exception:  # duplicate (booking_id, installment_seq) → someone raised it concurrently
+                await DEMAND.insert(d, company, td)
+            except DuplicateKeyError:  # (booking_id, installment_seq) → raised concurrently: no number is used
                 logging.getLogger(__name__).debug("handled error", exc_info=True)
                 continue
         d.pop("_id", None)
@@ -456,19 +458,16 @@ async def raise_demands_batch(bookings: list[dict], posted_at: str, block: dict,
         out.append((b, await raise_demands(b, None, posted_at, block, company, existing.get(b["id"], []), rows)))
     if not rows:
         return out
-    for (d, _, _), num in zip(rows, await generate_numbers("demand", company, [td for _, td, _ in rows])):
-        d["demand_number"] = num
-    from pymongo.errors import BulkWriteError
-
-    try:
-        await db.demands.insert_many([d for d, _, _ in rows], ordered=False)
-        failed = set()
-    except BulkWriteError as e:  # duplicate (booking_id, installment_seq) → someone raised it concurrently
-        failed = {w["index"] for w in e.details.get("writeErrors", [])}
-    for i, (d, _, created) in enumerate(rows):
-        d.pop("_id", None)
-        if i in failed:
+    high = {}  # BK2: in call order, each row's insert takes the next number; one counter write per FY at the end
+    for d, td, created in rows:
+        fy = DEMAND.fy(company, td)
+        try:
+            high[fy] = await DEMAND.insert(d, company, td, high.get(fy, 0), commit=False)
+        except DuplicateKeyError:  # (booking_id, installment_seq) → raised concurrently: skipped, no number used
             created.remove(d)
+        d.pop("_id", None)
+    for fy, seq in high.items():
+        await DEMAND.commit(fy, seq)
     return out
 
 

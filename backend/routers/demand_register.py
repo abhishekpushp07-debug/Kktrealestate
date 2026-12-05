@@ -15,9 +15,9 @@ from pydantic import Field
 from db import db
 from deps import ensure_project_access, report_scope_filter, require
 from services import clock, definitions, ttlcache
+from services.gapless import DEMAND
 from services.ledger import paid_detail, rebuild
 from services.ledgers import booking_ledgers
-from services.numbering import generate_number
 from services.p5_label import p5_json_bytes
 from utils import ApiError, StrictModel, base_doc, client_ip, now_iso, write_audit
 
@@ -767,7 +767,7 @@ async def manual_demand(
         "flat_number": (b.get("flat_snapshot") or {}).get("flat_number"),
         "project_name": b.get("project_name"),
         "block_name": b.get("block_name"),
-        "demand_number": await generate_number("demand", co, date.fromisoformat(dd)),
+        "demand_number": None,
         "installment_seq": max(seqs or [0]) + 100,
         "milestone_seq": max(seqs or [0]) + 100,
         "installment_name": body.name,
@@ -788,7 +788,7 @@ async def manual_demand(
         "voided": False,
         "posted_at": now_iso(),
     }
-    await db.demands.insert_one(d)
+    await DEMAND.insert(d, co, date.fromisoformat(dd))  # BK2: the insert takes the number
     d.pop("_id", None)
     await rebuild(b["id"])
     await write_audit(

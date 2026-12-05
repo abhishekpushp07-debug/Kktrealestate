@@ -1,0 +1,515 @@
+{
+ "demand": [
+  {
+   "TS7101": {
+    "200": 5
+   },
+   "TS7202": {
+    "200": 5
+   }
+  },
+  {
+   "TS7101": {
+    "200": 5
+   },
+   "TS7202": {
+    "200": 5
+   }
+  },
+  {
+   "TS7101": {
+    "200": 5
+   },
+   "TS7202": {
+    "200": 5
+   }
+  },
+  {
+   "TS7101": {
+    "200": 5
+   },
+   "TS7202": {
+    "200": 5
+   }
+  },
+  {
+   "TS7101": {
+    "200": 5
+   },
+   "TS7202": {
+    "200": 5
+   }
+  },
+  {
+   "TS7101": {
+    "200": 5
+   },
+   "TS7202": {
+    "200": 5
+   }
+  },
+  {
+   "TS7101": {
+    "200": 5
+   },
+   "TS7202": {
+    "200": 5
+   }
+  },
+  {
+   "TS7101": {
+    "200": 5
+   },
+   "TS7202": {
+    "200": 5
+   }
+  },
+  {
+   "TS7101": {
+    "200": 5
+   },
+   "TS7202": {
+    "200": 5
+   }
+  },
+  {
+   "TS7101": {
+    "200": 5
+   },
+   "TS7202": {
+    "200": 5
+   }
+  }
+ ],
+ "credit_note": [
+  {
+   "TS7101": {
+    "cn.race 409": 5,
+    "cn.reject 200": 1,
+    "cn.approve 200": 10
+   },
+   "TS7202": {
+    "cn.race 409": 5,
+    "cn.reject 200": 1,
+    "cn.approve 200": 10
+   }
+  },
+  {
+   "TS7101": {
+    "cn.race 409": 5,
+    "cn.reject 200": 1,
+    "cn.approve 200": 10
+   },
+   "TS7202": {
+    "cn.race 409": 5,
+    "cn.reject 200": 1,
+    "cn.approve 200": 10
+   }
+  },
+  {
+   "TS7101": {
+    "cn.race 409": 5,
+    "cn.reject 200": 1,
+    "cn.approve 200": 10
+   },
+   "TS7202": {
+    "cn.race 409": 5,
+    "cn.reject 200": 1,
+    "cn.approve 200": 10
+   }
+  },
+  {
+   "TS7101": {
+    "cn.race 409": 5,
+    "cn.reject 200": 1,
+    "cn.approve 200": 10
+   },
+   "TS7202": {
+    "cn.race 409": 5,
+    "cn.reject 200": 1,
+    "cn.approve 200": 10
+   }
+  },
+  {
+   "TS7101": {
+    "cn.race 409": 5,
+    "cn.reject 200": 1,
+    "cn.approve 200": 10
+   },
+   "TS7202": {
+    "cn.race 409": 5,
+    "cn.reject 200": 1,
+    "cn.approve 200": 10
+   }
+  },
+  {
+   "TS7101": {
+    "cn.race 409": 5,
+    "cn.reject 200": 1,
+    "cn.approve 200": 10
+   },
+   "TS7202": {
+    "cn.race 409": 5,
+    "cn.reject 200": 1,
+    "cn.approve 200": 10
+   }
+  },
+  {
+   "TS7101": {
+    "cn.race 409": 5,
+    "cn.reject 200": 1,
+    "cn.approve 200": 10
+   },
+   "TS7202": {
+    "cn.race 409": 5,
+    "cn.reject 200": 1,
+    "cn.approve 200": 10
+   }
+  },
+  {
+   "TS7101": {
+    "cn.race 409": 5,
+    "cn.reject 200": 1,
+    "cn.approve 200": 10
+   },
+   "TS7202": {
+    "cn.race 409": 5,
+    "cn.reject 200": 1,
+    "cn.approve 200": 10
+   }
+  },
+  {
+   "TS7101": {
+    "cn.race 409": 5,
+    "cn.reject 200": 1,
+    "cn.approve 200": 10
+   },
+   "TS7202": {
+    "cn.race 409": 5,
+    "cn.reject 200": 1,
+    "cn.approve 200": 10
+   }
+  },
+  {
+   "TS7101": {
+    "cn.race 409": 5,
+    "cn.reject 200": 1,
+    "cn.approve 200": 10
+   },
+   "TS7202": {
+    "cn.race 409": 5,
+    "cn.reject 200": 1,
+    "cn.approve 200": 10
+   }
+  }
+ ],
+ "visit": [
+  {
+   "TS7101": {
+    "409 SLOT_FULL": 4,
+    "201 None": 21
+   },
+   "TS7202": {
+    "409 SLOT_FULL": 4,
+    "201 None": 21
+   }
+  },
+  {
+   "TS7101": {
+    "409 SLOT_FULL": 4,
+    "201 None": 21
+   },
+   "TS7202": {
+    "409 SLOT_FULL": 4,
+    "201 None": 21
+   }
+  },
+  {
+   "TS7101": {
+    "409 SLOT_FULL": 4,
+    "201 None": 21
+   },
+   "TS7202": {
+    "409 SLOT_FULL": 4,
+    "201 None": 21
+   }
+  },
+  {
+   "TS7101": {
+    "409 SLOT_FULL": 4,
+    "201 None": 21
+   },
+   "TS7202": {
+    "409 SLOT_FULL": 4,
+    "201 None": 21
+   }
+  },
+  {
+   "TS7101": {
+    "409 SLOT_FULL": 5,
+    "201 None": 20
+   },
+   "TS7202": {
+    "409 SLOT_FULL": 5,
+    "201 None": 20
+   }
+  },
+  {
+   "TS7101": {
+    "409 SLOT_FULL": 5,
+    "201 None": 20
+   },
+   "TS7202": {
+    "409 SLOT_FULL": 4,
+    "201 None": 21
+   }
+  },
+  {
+   "TS7101": {
+    "409 SLOT_FULL": 4,
+    "201 None": 21
+   },
+   "TS7202": {
+    "409 SLOT_FULL": 4,
+    "201 None": 21
+   }
+  },
+  {
+   "TS7101": {
+    "409 SLOT_FULL": 4,
+    "201 None": 21
+   },
+   "TS7202": {
+    "409 SLOT_FULL": 4,
+    "201 None": 21
+   }
+  },
+  {
+   "TS7101": {
+    "409 SLOT_FULL": 5,
+    "201 None": 20
+   },
+   "TS7202": {
+    "409 SLOT_FULL": 4,
+    "201 None": 21
+   }
+  },
+  {
+   "TS7101": {
+    "409 SLOT_FULL": 5,
+    "201 None": 20
+   },
+   "TS7202": {
+    "409 SLOT_FULL": 4,
+    "201 None": 21
+   }
+  }
+ ],
+ "demand_bulk": {
+  "TS7101": {
+   "demand.stage 200": 1,
+   "demand.raise 200": 4
+  },
+  "TS7202": {
+   "demand.stage 200": 1,
+   "demand.raise 200": 4
+  }
+ },
+ "credit_note_50": {
+  "TS7101": {
+   "200": 50
+  },
+  "TS7202": {
+   "200": 50
+  }
+ },
+ "visit_50": {
+  "TS7101": {
+   "201": 50
+  },
+  "TS7202": {
+   "201": 50
+  }
+ },
+ "companies": {
+  "TS7101": {
+   "demand": {
+    "new": 550,
+    "first": 65,
+    "last": 759,
+    "n_gaps": 145,
+    "gaps": [
+     66,
+     67,
+     68,
+     69,
+     73,
+     74,
+     84,
+     94,
+     102,
+     104,
+     109,
+     112,
+     115,
+     117,
+     119,
+     120,
+     122,
+     126,
+     134,
+     135
+    ],
+    "duplicates": [],
+    "instalments_not_exactly_one": 0
+   },
+   "credit_note": {
+    "new": 151,
+    "first": 2,
+    "last": 160,
+    "n_gaps": 8,
+    "gaps": [
+     10,
+     21,
+     35,
+     41,
+     48,
+     88,
+     99,
+     110
+    ],
+    "duplicates": [],
+    "approved": 151,
+    "waivers_wrong_cn": 0,
+    "cn_vs_approved_ok": true
+   },
+   "visit": {
+    "new": 256,
+    "first": 6,
+    "last": 299,
+    "n_gaps": 38,
+    "gaps": [
+     12,
+     23,
+     28,
+     31,
+     32,
+     54,
+     55,
+     77,
+     78,
+     79,
+     100,
+     101,
+     102,
+     103,
+     104,
+     125,
+     126,
+     127,
+     128,
+     129
+    ],
+    "duplicates": [],
+    "slots_over_capacity": 0,
+    "unnumbered": 0
+   },
+   "p95_ms_under_race": {
+    "demand.raise": 8243,
+    "cn.approve": 2038,
+    "visit": 1049
+   },
+   "5xx": 0,
+   "PASS": false
+  },
+  "TS7202": {
+   "demand": {
+    "new": 550,
+    "first": 57,
+    "last": 739,
+    "n_gaps": 133,
+    "gaps": [
+     58,
+     59,
+     60,
+     61,
+     72,
+     75,
+     80,
+     88,
+     94,
+     95,
+     104,
+     107,
+     110,
+     116,
+     122,
+     123,
+     124,
+     125,
+     131,
+     148
+    ],
+    "duplicates": [],
+    "instalments_not_exactly_one": 0
+   },
+   "credit_note": {
+    "new": 151,
+    "first": 2,
+    "last": 158,
+    "n_gaps": 6,
+    "gaps": [
+     13,
+     24,
+     51,
+     71,
+     91,
+     105
+    ],
+    "duplicates": [],
+    "approved": 151,
+    "waivers_wrong_cn": 0,
+    "cn_vs_approved_ok": true
+   },
+   "visit": {
+    "new": 259,
+    "first": 6,
+    "last": 299,
+    "n_gaps": 35,
+    "gaps": [
+     12,
+     17,
+     19,
+     21,
+     31,
+     32,
+     36,
+     55,
+     56,
+     58,
+     61,
+     89,
+     91,
+     99,
+     101,
+     106,
+     108,
+     112,
+     120,
+     123
+    ],
+    "duplicates": [],
+    "slots_over_capacity": 0,
+    "unnumbered": 0
+   },
+   "p95_ms_under_race": {
+    "demand.raise": 8013,
+    "cn.approve": 1806,
+    "visit": 1089
+   },
+   "5xx": 0,
+   "PASS": false
+  }
+ },
+ "PASS": false
+}
