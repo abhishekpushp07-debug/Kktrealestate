@@ -72,10 +72,87 @@ def role_of(user: dict, eff: dict) -> str:
     return "Owner" if S.is_owner(user) else ((eff.get("role_names") or ["Staff"])[0] or "Staff")
 
 
-async def device(request: Request) -> tuple[dict, dict]:
+# r1 (REQ-1180…1188): per process, at most COLD["max"] owner-app cold engine builds at once; a cold request waits for a
+# slot at most COLD["wait_s"], and at most COLD["line"] wait; otherwise 429 SLOW_DOWN with Retry-After. Website routes
+# never pass through here. Single-flight per key is ttlcache.cached's own in-flight join.
+COLD = {"max": int(os.environ.get("OWNER_APP_MAX_COLD") or 2), "line": int(os.environ.get("OWNER_APP_COLD_LINE") or 20),
+        "wait_s": 5.0, "retry_s": 5}  # fmt: skip
+# r1 (REQ-1186): at most TURN["max"] owner-app calls are worked on at once per process (auth + cache read + paging);
+# a burst of phones waits its turn (bounded, fixed line) instead of crowding the event loop in front of website requests
+TURN = {"max": int(os.environ.get("OWNER_APP_MAX_ACTIVE") or 1), "line": int(os.environ.get("OWNER_APP_LINE") or 200),
+        "wait_s": 5.0, "retry_s": 5}  # fmt: skip
+BUILDS = {"engine": 0, "reused": 0, "slow_down": 0, "running": 0, "waiting": 0, "peak": 0}
+TURNS = {"slow_down": 0, "running": 0, "waiting": 0, "peak": 0}
+_SEM: dict = {}  # (gate, event loop) → its semaphore (one loop per server process; tests run several)
+
+
+def _slow_down(st: dict, retry: int) -> ApiError:
+    st["slow_down"] += 1
+    return ApiError(429, "The owner app is busy — try again in a few seconds", "SLOW_DOWN", {"retry_after": retry})
+
+
+@contextlib.asynccontextmanager
+async def _gate(cfg: dict, st: dict):
+    key = (id(cfg), asyncio.get_running_loop())
+    sem = _SEM.get(key) or _SEM.setdefault(key, asyncio.Semaphore(cfg["max"]))
+    if sem.locked():
+        if st["waiting"] >= cfg["line"]:
+            raise _slow_down(st, cfg["retry_s"])  # REQ-1184: the line is full, at once
+        st["waiting"] += 1
+        try:
+            await asyncio.wait_for(sem.acquire(), cfg["wait_s"])
+        except TimeoutError:
+            raise _slow_down(st, cfg["retry_s"]) from None  # REQ-1183
+        finally:
+            st["waiting"] -= 1
+    else:
+        await sem.acquire()
+    st["running"] += 1
+    st["peak"] = max(st["peak"], st["running"])
+    try:
+        yield
+    finally:
+        st["running"] -= 1
+        sem.release()
+
+
+def cold_slot():
+    return _gate(COLD, BUILDS)
+
+
+async def turn():
+    """The first dependency of every keyed owner-app call (device() needs it)."""
+    async with _gate(TURN, TURNS):
+        yield
+
+
+async def device(request: Request, _turn=Depends(turn)) -> tuple[dict, dict]:
     """REQ-1141…1143: a valid device key of a linked phone whose person is active, still has the permission and whose
     company is not suspended; otherwise that key ends at once and every call answers 401 LINK_REVOKED (Q-237)."""
     home, key = await _home(), _bearer(request)
+    kh, stamp = key and O.sha(key), await ttlcache.data_stamp()
+    hit = _AUTH.get(kh) if kh else None
+    if hit and hit[0] == stamp and hit[1] > time.monotonic() and home not in cs.SUSPENDED:
+        link, user, co, eff = hit[2]  # r1: unchanged since this key was last checked (no audited write anywhere since)
+    else:
+        link, user, co, eff = await _check(request, home, key)
+        if len(_AUTH) > 5000:
+            _AUTH.clear()
+        _AUTH[kh] = (stamp, time.monotonic() + AUTH_TTL_S, (link, user, co, eff))
+    seen = link.get("last_seen_at")
+    if not seen or datetime.fromisoformat(seen) < datetime.now(UTC) - timedelta(seconds=60):
+        link["last_seen_at"] = now_iso()
+        await db.owner_app_links.update_one({"id": link["id"]}, {"$set": {"last_seen_at": link["last_seen_at"]}})
+    return link, user | {"company": co or {}, "role_label": role_of(user, eff)}
+
+
+# r1: a checked key is reused while the shared data stamp is unchanged (every revoke, unlink, role / person / company
+# change is an audited write and moves it, on every process) and for at most AUTH_TTL_S (time-limited grants)
+_AUTH: dict = {}
+AUTH_TTL_S = 30
+
+
+async def _check(request: Request, home: str, key: str) -> tuple:
     link = key and await db.owner_app_links.find_one(
         {"company_id": home, "key_hash": O.sha(key), "status": "linked"}, {"_id": 0}
     )
@@ -92,10 +169,7 @@ async def device(request: Request) -> tuple[dict, dict]:
         await O.end(link, why, None, "ownerapp.key_refused", client_ip(request), reason=O.ENDED[why])
         raise ApiError(*REVOKED)
     _apply_perms(user, eff)  # OA2: the person's own website rights, read fresh (as the Powerful VIEW gate does)
-    seen = link.get("last_seen_at")
-    if not seen or datetime.fromisoformat(seen) < datetime.now(UTC) - timedelta(seconds=60):
-        await db.owner_app_links.update_one({"id": link["id"]}, {"$set": {"last_seen_at": now_iso()}})
-    return link, user | {"company": co or {}, "role_label": role_of(user, eff)}
+    return link, user, co, eff
 
 
 class LinkIn(StrictModel):
@@ -283,47 +357,6 @@ async def build(code: str, wu: dict, fd: dict) -> dict:
             raise OR.bad(str(e.detail)) from None
         raise
     return await asyncio.to_thread(lambda: OR.shape(code, PW._public(out)))
-
-
-# r1 (REQ-1180…1188): per process, at most COLD["max"] owner-app cold engine builds at once; a cold request waits for a
-# slot at most COLD["wait_s"], and at most COLD["line"] wait; otherwise 429 SLOW_DOWN with Retry-After. Website routes
-# never pass through here. Single-flight per key is ttlcache.cached's own in-flight join.
-COLD = {"max": int(os.environ.get("OWNER_APP_MAX_COLD") or 2), "line": int(os.environ.get("OWNER_APP_COLD_LINE") or 20),
-        "wait_s": 5.0, "retry_s": 5}  # fmt: skip
-BUILDS = {"engine": 0, "reused": 0, "slow_down": 0, "running": 0, "waiting": 0, "peak": 0}
-_SEM: dict = {}  # event loop → its semaphore (one loop per server process; tests run several)
-
-
-def _slow_down() -> ApiError:
-    BUILDS["slow_down"] += 1
-    return ApiError(
-        429, "The owner app is busy — try again in a few seconds", "SLOW_DOWN", {"retry_after": COLD["retry_s"]}
-    )
-
-
-@contextlib.asynccontextmanager
-async def cold_slot():
-    loop = asyncio.get_running_loop()
-    sem = _SEM.get(loop) or _SEM.setdefault(loop, asyncio.Semaphore(COLD["max"]))
-    if sem.locked():
-        if BUILDS["waiting"] >= COLD["line"]:
-            raise _slow_down()  # REQ-1184: the line is full, at once
-        BUILDS["waiting"] += 1
-        try:
-            await asyncio.wait_for(sem.acquire(), COLD["wait_s"])
-        except TimeoutError:
-            raise _slow_down() from None  # REQ-1183
-        finally:
-            BUILDS["waiting"] -= 1
-    else:
-        await sem.acquire()
-    BUILDS["running"] += 1
-    BUILDS["peak"] = max(BUILDS["peak"], BUILDS["running"])
-    try:
-        yield
-    finally:
-        BUILDS["running"] -= 1
-        sem.release()
 
 
 async def website_fresh(code: str, wu: dict, fd: dict) -> bool:

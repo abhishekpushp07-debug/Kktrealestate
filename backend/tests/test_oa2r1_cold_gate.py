@@ -127,3 +127,26 @@ def test_the_websites_fresh_answer_is_reused_without_a_slot(engine, monkeypatch)
 
 def test_the_limits_are_optional_settings():
     assert OA.COLD["max"] >= 1 and OA.COLD["line"] >= 0 and OA.COLD["wait_s"] == 5.0
+
+
+def test_owner_app_calls_take_turns_and_a_full_line_slows_down(monkeypatch):
+    monkeypatch.setitem(OA.TURN, "max", 1)
+    monkeypatch.setitem(OA.TURN, "line", 1)
+    live, out = {"now": 0, "peak": 0}, []
+
+    async def call(i):
+        try:
+            async for _ in OA.turn():  # the dependency as FastAPI runs it
+                live["now"] += 1
+                live["peak"] = max(live["peak"], live["now"])
+                await asyncio.sleep(0.1)
+                live["now"] -= 1
+            out.append(200)
+        except ApiError as e:
+            out.append((e.status_code, e.code, e.extra["retry_after"]))
+
+    async def go():
+        await asyncio.gather(*(call(i) for i in range(3)))
+
+    asyncio.run(go())
+    assert live["peak"] == 1 and out.count(200) == 2 and (429, "SLOW_DOWN", 5) in out  # REQ-1186 / REQ-1184
