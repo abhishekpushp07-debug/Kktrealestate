@@ -1,0 +1,39 @@
+{
+  "iteration": 71,
+  "phase": "MC4",
+  "summary": "I created one Standard English tscheck company through the sign-up API, with the email code read from test_email_sink: 'tscheck Epsilon 5335', code TS5325, Owner phone 9876589251, PIN 730518, cached in backend/e1_tests/tscheck_mc4_company.json. Its tscheck project TSC4P has towers, flats priced at Rs 45,00,000 and tscheck customers. All bookings and receipts were made only in TS5325. No KKT booking or receipt was saved: the KKT wizard was opened to the last step and POST /api/bookings was counted as 0. There are 7 criteria, 4 backend files (9 tests) and 6 browser checks. One check failed on a real wording bug: the Cash Day Book page heading reads 'roznamcha.'.",
+  "passed": 9,
+  "failed": 1,
+  "bugs": [
+    {
+      "severity": "medium",
+      "title": "Standard English company: the Cash Day Book page heading still reads 'roznamcha.'",
+      "criterion": "JRN-580 Standard English wording",
+      "evidence": "Browser check mc4-standard-english-screens failed twice. As the TS5325 Owner, /roznamcha shows h1[data-testid=page-title] = 'roznamcha.'. The rest of the page is correct: top bar 'Cash Day Book', subtitle 'The Cash Day Book — Cash in, Cash out...', and the menu says 'Cash Day Book' (screenshot mc4-standard-english-screens-day-book.png). Source: frontend/src/pages/Roznamcha.jsx:126 hard-codes the lowercase 'roznamcha.' heading. The wording layer appears to map only 'Roznamcha' with a capital R, and the builder's case-sensitive screen scan missed it. The backend is healthy: GET /api/roznamcha?date=today JSON has no forbidden word (test_tscheck_mc4_wording passed). Every other screen scanned was clean (home/menu, booking, Customer 360, payments, reports hub, Powerful hub, FIN-1, receipt print page)."
+    }
+  ],
+  "notes": [
+    "The sidebar logo in TS5325 is still the KKT logo image (a graphic, not text). The text scan cannot catch it. Root should decide if a new company should get a neutral logo.",
+    "Cash receipts in TS5325: payments.receipt_number is stored as 'TS/2627/00015', but the receipt document_number and the screen show 'TS/CR/2627/00015'. This matches the builder's note; it is reported for awareness only.",
+    "JRN-581 'Sales' role: KKT wording was checked for the Owner-level admin@kkt.in and for Account-only (accounts.ao). The Sales user was not run separately in this iteration.",
+    "'Account-only sees no P5' was checked where the product applies it: Powerful FIN-1 shows the 'Account figures' badge and no P5. The KKT booking page still shows P5 to accounts.ao, which is today's behaviour (see the mc1-ao-sees-same-no-p5 precedent).",
+    "Backend suite: at -n 4 the test host ran out of local ports (httpx ConnectError Errno 99, an environment issue). The same suite at -n 2 gave 9/9 passed. The book helper now picks a random free flat so parallel workers do not race for the same one.",
+    "Settings → Bookings cash_popup was left ON for TS5325 at the end."
+  ],
+  "action_items": [
+    {"item": "Fix the hard-coded lowercase 'roznamcha.' heading in pages/Roznamcha.jsx for Standard English companies (or make the DOM wording map case-insensitive), then rerun mc4-standard-english-screens", "severity": "medium"}
+  ],
+  "retest_needed": true,
+  "checks": [
+    {"criterion": "Setup + JRN-580 Standard English wording (API, PDF, Excel)", "name": "backend/e1_tests/test_tscheck_mc4_wording.py", "lane": "backend", "status": "passed", "evidence": "2 passed. In TS5325: /auth/me, the booking JSON, POST /payments (Cash) → the receipt JSON carries 'TS/CR/2627/…', and the receipt PDF text has 'Cash' and the company name. GET /roznamcha and POST /powerful/fin/FIN-1 are clean. FIN-1 and FIN-2 xlsx (cells + sheet names) and PDF contain no P5/Roznamcha/Counter/KKT."},
+    {"criterion": "JRN-580 Standard English wording (screens)", "name": "mc4-standard-english-screens", "lane": "browser", "status": "failed", "evidence": "Clean: home/menu, booking page, Customer 360, /payments, /reports, /reports/powerful, FIN-1, /print/receipt. Fails on /roznamcha because the h1 reads 'roznamcha.'. Failed again on rerun."},
+    {"criterion": "JRN-583/584/585/586 Include / Ignore money + Settings switch (API)", "name": "backend/e1_tests/test_tscheck_mc4_include_ignore.py", "lane": "backend", "status": "passed", "evidence": "3 passed. Include → cash_in_agreement=included, agreement_base 4500000, total_gst 45000, total_agreement_value 4545000, history 'Cash in agreement value chosen'. Ignore → not_included, total_agreement_value 4040000, gst 40000. PUT /settings/bookings false/true round-trip works."},
+    {"criterion": "JRN-583 Include", "name": "mc4-wizard-include-45l", "lane": "browser", "status": "passed", "evidence": "Wizard with Cash 5,00,000 (Account 40,00,000 auto) → Book → 'Include cash component in agreement value?'. Include bg rgb(245,245,245) (greyish white), Ignore bg rgb(220,38,38) (red). Include → booking page 'Cash in agreement value: Included', body shows 45,00,000, API agreement_base 4500000 / GST 45000, history row present."},
+    {"criterion": "JRN-584/585/586 Ignore, default, close", "name": "mc4-ignore-default-close", "lane": "browser", "status": "passed", "evidence": "Ignore → 'Make Ignore your default always?' → No → saved Not included (4040000). Next booking asks again; Escape closes it and saves Ignore. Ignore + Yes → cash_popup=false; the next booking has no pop-up. Settings switch unchecked → click → checked, and the pop-up returns. History 'Ignore made the default for cash in agreement value' and 'Cash in agreement value question turned on'."},
+    {"criterion": "JRN-582 Cash band (API)", "name": "backend/e1_tests/test_tscheck_mc4_band.py", "lane": "backend", "status": "passed", "evidence": "Cash receipts of 1,00,000 → green, +60,000 → amber, +50,000 → red with cash_paise 21000000. All receipts were accepted (warn only). The note has s.185 ₹20,000. History has 'Cash limit crossed'."},
+    {"criterion": "JRN-582 Cash band", "name": "mc4-cash-band-green-amber-red", "lane": "browser", "status": "passed", "evidence": "Booking page band data-tone green ('₹1,00,000 of the ₹2,00,000') → amber → red ('₹2,10,000'). The third receipt returned cash_notice 'Cash for this booking is now ₹2,10,000 — above the ₹2,00,000 limit'. The Customer 360 band is red. History has 'Cash limit crossed'."},
+    {"criterion": "JRN-581 KKT unchanged + JRN-588 isolation (API)", "name": "backend/e1_tests/test_tscheck_mc4_kkt_isolation.py", "lane": "backend", "status": "passed", "evidence": "3 passed. KKT cash-band == {enabled:false} for admin and accounts.ao. KKT /settings/bookings does not apply. TS5325 /search for KKT and TS7101 names returns empty groups. Customer and booking lists hold only its own tscheck rows."},
+    {"criterion": "JRN-581 KKT unchanged", "name": "mc4-kkt-unchanged-no-popup", "lane": "browser", "status": "passed", "evidence": "admin@kkt.in wizard with P5 500000 shows 'P5'. The last step has wiz-confirm, cash-agreement-dialog count 0, and POST /api/bookings count 0 (Book never pressed). The KKT booking page shows P5 with no band and no 'Cash in agreement' line. /roznamcha title is roznamcha. accounts.ao on FIN-1 sees the 'Account figures' badge and no P5."},
+    {"criterion": "JRN-588 phone + isolation", "name": "mc4-phone-390-and-isolation", "lane": "browser", "status": "passed", "evidence": "390x844: Include, Ignore, No and Yes buttons are each 44px high and 318px wide. There is no sideways scroll on /customers, the booking page (amber band inside 390) or /settings, and the Settings → Bookings row is at least 44px. /customers and /bookings show only tscheck MC4 / BK-2627 rows, with no KKT, Amit Kumar Sinha or Q01 rows."}
+  ]
+}

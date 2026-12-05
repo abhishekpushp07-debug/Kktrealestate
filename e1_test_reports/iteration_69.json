@@ -1,0 +1,31 @@
+{
+ "iteration": 69,
+ "phase": "MC3 + Release-5 candidate",
+ "passed": 11,
+ "failed": 0,
+ "retest_needed": false,
+ "bugs": [
+  {"severity": "medium", "title": "Signed file links of a non-home company never open (404 File not found), even for that company's own Owner",
+   "evidence": "As TS7101 Owner: POST /api/uploads/init+parts+complete -> 201 (file 5b8889f9..., company_id=TS7101's id, storage sb:kkt-docs/preview/35a0f9b7.../document/...). GET /api/files/{id}/url -> 200 /api/files/{id}/download?exp=..&c=35a0f9b7..&sig=... ; GET that link (no session, A's session, public URL) -> 404 {\"code\":\"NOT_FOUND\",\"message\":\"File not found\"}. Same flow for a KKT file -> 200 %PDF. routers/files.py download() has no user so the company guard likely scopes db.files to the home company. Isolation holds (B cannot open A's file), but A's own uploads (files collection: photos/agreements/uploads) are unopenable via signed links."}
+ ],
+ "notes": [
+  "Signed links are bearer links by design: a valid KKT signed link opens with no session (15 min TTL). Criterion wording 'doesn't open without a session' conflicts with that design; tampered link (c=B), link without sig (401), and B fetching A's file/url (404) are all refused.",
+  "Opening B's booking URL as A shows a 'Booking not found' toast but the page stays on a grey skeleton (improvement: show a not-found state).",
+  "Proof run on preview (tools/isolation_proof.py, /tmp/tscheck_proof.md): PASS; 0 leaks; GET coverage 100% (372 routes, 62 excluded); id write routes 1920/1920, 0 2xx; digests unchanged; 816 search/filter calls; cache A->B->A 40 routes 0 changed; 15 jobs 0 errors; 22262 refs 0 cross-company; suspend ok (B 401, A 200, reactivated); platform-only 403; 0 5xx.",
+  "Destructive foreign-id calls (cancel/reverse/delete/reset-password/deactivate) were sent only against B (tscheck); against KKT only reads and non-destructive writes. B left Active (verified in DB). Residue: 2 tscheck-mc3-lead-* leads (A, B) and tscheck-mc3-signed-*.pdf files in TS7101."
+ ],
+ "action_items": [],
+ "checks": [
+  {"criterion": "JRN-568/571 + JRN-570", "name": "test_tscheck_mc3_ids_search.py", "lane": "backend", "status": "passed", "evidence": "6 passed: A/B/A-Sales lists only own company_id; /search,/customers,/bookings,/leads,/payments?search=<B name|B phone|KKT BK no> return no B ids; 21 foreign-id calls on B and KKT ids (booking/customer/payment/document/lead/role/user) all 403/404; Mongo snapshots unchanged; B re-reads its booking 200"},
+  {"criterion": "JRN-568/571 + JRN-570", "name": "mc3-a-search-and-foreign-booking", "lane": "browser", "status": "passed", "evidence": "A Owner via PIN; palette 'tscheck Q02 Buyer 3' -> palette-no-match, own 'Q01 Buyer 1' found; /bookings/<B id> -> 'Booking not found', no Q02 text"},
+  {"criterion": "JRN-572/573 reports, exports, caches, files", "name": "test_tscheck_mc3_reports_files.py", "lane": "backend", "status": "passed", "evidence": "FIN-1 A->B->A: A1==A2, A!=B; outstanding export.xlsx A1==A2, B's export has no A names; Home project sets disjoint; B GET /files/{A}/(url) 404, tampered c=B 403/404, no sig 401; A on B document download 404, no session 401 (see bug: own signed links 404)"},
+  {"criterion": "JRN-575/576 history, sign-ins, numbering + integrity/metrics fixes", "name": "test_tscheck_mc3_history_numbering.py", "lane": "backend", "status": "passed", "evidence": "4 passed: /history, /audit-logs/login-events, /history/people/{id}/activity own company only for A and B; new tscheck lead in A and B = previous own max+1 (LD-2627-000N); KKT doc_numbers + lead count unchanged; A /admin/integrity-report no KKT booking numbers/ids; A GET /metrics 403; A POST /notifications/{B id}/read 404, row unchanged"},
+  {"criterion": "JRN-575/576 history", "name": "mc3-b-history-reports-own-only", "lane": "browser", "status": "passed", "evidence": "B Owner /history shows Q02/tscheck rows, no Q01 / Amit Kumar Sinha; /bookings shows Q02, no Q01 Buyer, no BK-2526-"},
+  {"criterion": "JRN-577 suspended company", "name": "test_tscheck_mc3_suspend.py", "lane": "backend", "status": "passed", "evidence": "minted Platform Owner session; suspend B 200 -> B /bookings 401/403, B PIN login refused; A and KKT /bookings 200; reactivate 200; companies.status Active; B /bookings 200"},
+  {"criterion": "Integrity/metrics leak fixes", "name": "test_tscheck_mc3_history_numbering.py::integrity/metrics/notification", "lane": "backend", "status": "passed", "evidence": "integrity-report 200 w/o KKT numbers; /metrics 403; foreign notification read 404"},
+  {"criterion": "Proof suite runs", "name": "test_tscheck_mc3_proof.py", "lane": "backend", "status": "passed", "evidence": "# Isolation proof — PASS; Leaks 0; coverage get 100% / id write 100%; digests {} for KKT,TS7101,TS7202; 5xx 0"},
+  {"criterion": "KKT unchanged + sign-up off on prod", "name": "test_tscheck_mc3_kkt_signup.py", "lane": "backend", "status": "passed", "evidence": "admin/accounts.ao/sales: /dashboard/home 200, /bookings items; FIN-3 200 (ao account_only=true); history+payments load; builder tests test_production_like_boot_has_signup_off + test_sink_refused_on_production: 2 passed (prod boot /signup/* 404, meta enabled:false)"},
+  {"criterion": "KKT unchanged (System Health company guard)", "name": "mc1-owner-health-company-lock", "lane": "browser", "status": "passed", "evidence": "'Every record carries its company · 112 collections locked'"},
+  {"criterion": "KKT unchanged (Account-only no P5)", "name": "mc1-ao-sees-same-no-p5", "lane": "browser", "status": "passed", "evidence": "rerun persisted: home, booking, FIN-1 load, no 5xx"}
+ ]
+}

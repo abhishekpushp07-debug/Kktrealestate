@@ -58,3 +58,4 @@ Above all: "the ultra-capable, ultra-fast, lightning-speed, ultra-powerful, and 
   - a new cost or an irreversible step;
   - "Safe to deploy" (Republish);
   - a blocker that only he can clear.
+- Owner 2026-12-04: "Do not ask me any questions. Take all the decisions. Do not pause in between." Time does not matter; the final result, these rules, his guide and vision do. Decide and continue. Only things he must physically do (publish, give a key) are told to him as short notes, never as questions, and work continues on other pockets meanwhile.
