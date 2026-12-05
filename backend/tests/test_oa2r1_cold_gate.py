@@ -1,0 +1,129 @@
+"""phase-oa2-r1 (REQ-1180…1188): single-flight per key, the per-process cold-build cap with a bounded wait and a fixed
+line (429 SLOW_DOWN + Retry-After), and reuse of the website's fresh answer. In process, with the engine faked."""
+
+import asyncio
+import time
+
+import pytest
+
+from core.errors import ApiError
+from routers import owner_app as OA
+from services import ttlcache
+
+WU = {"id": "u1", "company_id": "c1", "permissions": [], "project_scope": ["*"], "role_ids": []}
+
+
+@pytest.fixture()
+def engine(monkeypatch):
+    calls, live = [], {"now": 0, "peak": 0, "secs": 0.2}
+
+    async def run(code, user, f, section=None):
+        calls.append((code, f.model_dump().get("as_of")))
+        live["now"] += 1
+        live["peak"] = max(live["peak"], live["now"])
+        await asyncio.sleep(live["secs"])
+        live["now"] -= 1
+        return {"code": code, "as_of": f.model_dump().get("as_of")}
+
+    async def stamp():
+        return "lab-stamp"
+
+    monkeypatch.setattr(OA.PW, "_run", run)
+    monkeypatch.setattr(
+        OA.PW, "_key", lambda code, user, fd, today, tail="": f"pw:{code}:{user['company_id']}:{fd}:{today}"
+    )
+    monkeypatch.setattr(OA.PW, "_public", lambda out: out)
+    monkeypatch.setattr(OA.OR, "shape", lambda code, out: dict(out, t=1))
+    monkeypatch.setattr(ttlcache, "data_stamp", stamp)
+    monkeypatch.setitem(OA.COLD, "max", 2)
+    monkeypatch.setitem(OA.COLD, "line", 20)
+    monkeypatch.setitem(OA.COLD, "wait_s", 5.0)
+    ttlcache.clear_all()
+    yield calls, live
+    ttlcache.clear_all()
+
+
+def _fd(day):
+    return {"as_of": day}
+
+
+def test_two_phones_same_key_build_once_and_get_the_same_answer(engine):
+    calls, _ = engine
+    a, b = asyncio.run(_both(lambda: OA.prepared("FIN-3", WU, _fd("2026-01-01"))))
+    assert len(calls) == 1 and a == b  # JRN-672 / REQ-1180, REQ-1181
+
+
+async def _both(fn):
+    return await asyncio.gather(fn(), fn())
+
+
+def test_cold_builds_never_exceed_the_cap(engine):
+    calls, live = engine
+
+    async def go():
+        return await asyncio.gather(*(OA.prepared("FIN-3", WU, _fd(f"2026-01-{d:02d}")) for d in range(1, 7)))
+
+    out = asyncio.run(go())
+    assert len(out) == 6 and len(calls) == 6 and live["peak"] == 2  # REQ-1182
+
+
+def test_a_cold_request_waits_at_most_the_bound_then_slow_down(engine, monkeypatch):
+    monkeypatch.setitem(OA.COLD, "wait_s", 0.3)
+    engine[1]["secs"] = 1.0
+
+    async def go():
+        return await asyncio.gather(*(OA.prepared("FIN-1", WU, _fd(f"2026-02-{d:02d}")) for d in range(1, 4)),
+                                    return_exceptions=True)  # fmt: skip
+
+    t = time.perf_counter()
+    out = asyncio.run(go())
+    bad = [x for x in out if isinstance(x, Exception)]
+    assert len(bad) == 1 and isinstance(bad[0], ApiError)  # REQ-1183
+    assert bad[0].status_code == 429 and bad[0].code == "SLOW_DOWN" and bad[0].extra["retry_after"] >= 1
+    assert time.perf_counter() - t < 2.0
+
+
+def test_a_full_line_answers_slow_down_at_once(engine, monkeypatch):
+    monkeypatch.setitem(OA.COLD, "line", 0)
+    engine[1]["secs"] = 0.5
+    seen = {}
+
+    async def late():
+        await asyncio.sleep(0.05)
+        t = time.perf_counter()
+        try:
+            await OA.prepared("PRJ-1", WU, _fd("2026-03-09"))
+        except ApiError as e:
+            seen["e"], seen["ms"] = e, (time.perf_counter() - t) * 1000
+
+    async def go():
+        await asyncio.gather(
+            OA.prepared("PRJ-1", WU, _fd("2026-03-01")), OA.prepared("PRJ-1", WU, _fd("2026-03-02")), late()
+        )
+
+    asyncio.run(go())
+    assert seen["e"].status_code == 429 and seen["e"].code == "SLOW_DOWN" and seen["ms"] < 100  # REQ-1184
+
+
+def test_the_websites_fresh_answer_is_reused_without_a_slot(engine, monkeypatch):
+    monkeypatch.setitem(OA.COLD, "max", 1)
+    monkeypatch.setitem(OA.COLD, "wait_s", 0.1)
+    engine[1]["secs"] = 0.5
+    day = "2026-04-01"
+    k = f"{OA.PW._key('FIN-3', WU, OA.PW.Filters(**_fd(day)).model_dump(), OA.clock.today().isoformat())}|lab-stamp"
+    ttlcache.put(k, {"code": "FIN-3", "as_of": day}, 60)
+    before = OA.BUILDS["reused"]
+
+    async def go():  # the only slot is busy with another key; the reused answer must not wait for it
+        first = asyncio.create_task(OA.prepared("FIN-1", WU, _fd("2026-04-02")))
+        await asyncio.sleep(0.05)
+        second = await OA.prepared("FIN-3", WU, _fd(day))
+        await first
+        return second, await OA.website_fresh("FIN-3", WU, _fd(day))
+
+    got, fresh = asyncio.run(go())
+    assert fresh is True and got["as_of"] == day and OA.BUILDS["reused"] == before + 1  # REQ-1187
+
+
+def test_the_limits_are_optional_settings():
+    assert OA.COLD["max"] >= 1 and OA.COLD["line"] >= 0 and OA.COLD["wait_s"] == 5.0

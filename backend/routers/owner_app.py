@@ -2,7 +2,10 @@
 (/api/owner-app/admin). Phase OA2: catalog, reports/{id}, health, unlock and the website's Report health. Home company
 (KKT) only: any other company gets 404 (REQ-1149)."""
 
+import asyncio
+import contextlib
 import json
+import os
 import time
 from datetime import UTC, datetime, timedelta
 
@@ -270,21 +273,80 @@ async def options(wu: dict) -> dict:
 
 
 async def build(code: str, wu: dict, fd: dict) -> dict:
-    """SAME ENGINE: the website's own answer for this person and these filters (Powerful _run + _public), reshaped."""
+    """SAME ENGINE: the website's own answer for this person and these filters (Powerful _run + _public), reshaped.
+    r1: the owner app's own reshaping runs in the threadpool, off the event loop (REQ-1185)."""
     B.RECOMPUTED.set([0, 0])
     try:
-        return OR.shape(code, PW._public(await PW._run(code, wu, PW.Filters(**fd), OR.LIVE[code])))
+        out = await PW._run(code, wu, PW.Filters(**fd), OR.LIVE[code])
     except ApiError as e:
         if e.status_code == 422:
             raise OR.bad(str(e.detail)) from None
         raise
+    return await asyncio.to_thread(lambda: OR.shape(code, PW._public(out)))
+
+
+# r1 (REQ-1180…1188): per process, at most COLD["max"] owner-app cold engine builds at once; a cold request waits for a
+# slot at most COLD["wait_s"], and at most COLD["line"] wait; otherwise 429 SLOW_DOWN with Retry-After. Website routes
+# never pass through here. Single-flight per key is ttlcache.cached's own in-flight join.
+COLD = {"max": int(os.environ.get("OWNER_APP_MAX_COLD") or 2), "line": int(os.environ.get("OWNER_APP_COLD_LINE") or 20),
+        "wait_s": 5.0, "retry_s": 5}  # fmt: skip
+BUILDS = {"engine": 0, "reused": 0, "slow_down": 0, "running": 0, "waiting": 0, "peak": 0}
+_SEM: dict = {}  # event loop → its semaphore (one loop per server process; tests run several)
+
+
+def _slow_down() -> ApiError:
+    BUILDS["slow_down"] += 1
+    return ApiError(
+        429, "The owner app is busy — try again in a few seconds", "SLOW_DOWN", {"retry_after": COLD["retry_s"]}
+    )
+
+
+@contextlib.asynccontextmanager
+async def cold_slot():
+    loop = asyncio.get_running_loop()
+    sem = _SEM.get(loop) or _SEM.setdefault(loop, asyncio.Semaphore(COLD["max"]))
+    if sem.locked():
+        if BUILDS["waiting"] >= COLD["line"]:
+            raise _slow_down()  # REQ-1184: the line is full, at once
+        BUILDS["waiting"] += 1
+        try:
+            await asyncio.wait_for(sem.acquire(), COLD["wait_s"])
+        except TimeoutError:
+            raise _slow_down() from None  # REQ-1183
+        finally:
+            BUILDS["waiting"] -= 1
+    else:
+        await sem.acquire()
+    BUILDS["running"] += 1
+    BUILDS["peak"] = max(BUILDS["peak"], BUILDS["running"])
+    try:
+        yield
+    finally:
+        BUILDS["running"] -= 1
+        sem.release()
+
+
+async def website_fresh(code: str, wu: dict, fd: dict) -> bool:
+    """REQ-1187: the website's own answer for the same company + person rules + filters + day + data stamp is in this
+    process (or being built): PW._run returns or joins it, so no cold slot is needed."""
+    key = f"{PW._key(code, wu, PW.Filters(**fd).model_dump(), clock.today().isoformat())}|{await ttlcache.data_stamp()}"
+    return ttlcache.get(key) is not None or key in ttlcache._inflight
+
+
+async def cold_build(code: str, wu: dict, fd: dict) -> dict:
+    if await website_fresh(code, wu, fd):
+        BUILDS["reused"] += 1
+        return await build(code, wu, fd)
+    async with cold_slot():  # REQ-1188: stale or absent → the same website engine, inside the cap
+        BUILDS["engine"] += 1
+        return await build(code, wu, fd)
 
 
 async def prepared(code: str, wu: dict, fd: dict) -> dict:
     """The answer split for paging, once per website-engine key (company + P5 rule + project scope + filters + day:
     exactly what the website's own report cache shares) and the data stamp, never across those."""
     key = "oa2s:" + PW._key(code, wu, fd, clock.today().isoformat())
-    return await ttlcache.cached(key, OR.MAX_AGE, lambda: build(code, wu, fd), local=True)
+    return await ttlcache.cached(key, OR.MAX_AGE, lambda: cold_build(code, wu, fd), local=True)
 
 
 async def page_bytes(code: str, wu: dict, fd: dict, level: str, offset: int, size: int) -> bytes:
@@ -293,8 +355,8 @@ async def page_bytes(code: str, wu: dict, fd: dict, level: str, offset: int, siz
     p = await prepared(code, wu, fd)
     flat, end = OR._window(code, p, level, offset, size)
 
-    async def render():
-        return p5_json_bytes(orjson.dumps(OR._data(code, p, level, flat, offset, end)))
+    async def render():  # r1: off the event loop (REQ-1185)
+        return await asyncio.to_thread(lambda: p5_json_bytes(orjson.dumps(OR._data(code, p, level, flat, offset, end))))
 
     fk = json.dumps(fd, sort_keys=True)
     key = f"oa2:{wu['company_id']}:{wu['id']}:{OR.rules(wu)}:{code}:{fk}:{level}:{offset}:{size}:{p['t']}"

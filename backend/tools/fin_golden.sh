@@ -19,17 +19,20 @@ serve() {
 }
 stop() { P=$(cat $LT/fingold_$1.pid); kill $P 2>/dev/null; pkill -f "port $1" 2>/dev/null; for i in $(seq 1 30); do kill -0 $P 2>/dev/null || return 0; sleep 1; done; kill -9 $P; }
 drop() { /root/.venv/bin/python -c "from pymongo import MongoClient;import os;MongoClient(os.environ['MONGO_URL']).drop_database('$1')"; }
-dumpat() { copy $2 && serve $1 $2 $3 && /root/.venv/bin/python tools/fin_golden.py --base http://127.0.0.1:$3 --db $2 --out $4; stop $3; drop $2; }
+dumpat() { copy $2 && serve $1 $2 $3 && /root/.venv/bin/python tools/fin_golden.py --base http://127.0.0.1:$3 --db $2 --out $4; local rc=$?
+  stop $3; drop $2; return $rc; }  # r1: the dump's own status
 case $MODE in
   snapshot) mongodump --uri "$MONGO_URL" --db "$DB_NAME" --gzip --archive=$ARCH --quiet && ls -la $ARCH ;;
-  record)
-    rm -rf $LT/finrev && git -C /app worktree add -q -f $LT/finrev "$REV" && cp .env $LT/finrev/backend/.env \
-      && cp tools/fin_golden.py tools/golden.py tools/_env.py $LT/finrev/backend/tools/
-    dumpat $LT/finrev/backend kkt_fingold_a 8065 $OUT/fin_base.json.gz
-    dumpat $LT/finrev/backend kkt_fingold_a 8065 $OUT/fin_base2.json.gz
+  record)  # r1: REV HEAD = KKT_TREE as it is (clean), no extra checkout (disk)
+    rm -f $OUT/fin_base.json.gz $OUT/fin_base2.json.gz $OUT/fin_noise.json
+    if [ "$REV" = HEAD ] && [ -z "$(git status --porcelain -- . ':!tools/fin_golden.*' ':!tools/golden.*')" ]; then DIR=$PWD
+    else rm -rf $LT/finrev && git -C /app worktree add -q -f $LT/finrev "$REV" && cp .env $LT/finrev/backend/.env \
+      && cp tools/fin_golden.py tools/golden.py tools/_env.py $LT/finrev/backend/tools/ && DIR=$LT/finrev/backend; fi
+    dumpat $DIR kkt_fingold_a 8065 $OUT/fin_base.json.gz || { echo "RECORD FAILED: first dump"; exit 1; }
+    dumpat $DIR kkt_fingold_a 8065 $OUT/fin_base2.json.gz || { echo "RECORD FAILED: second dump"; exit 1; }
     /root/.venv/bin/python tools/golden.py noise $(/root/.venv/bin/python -c "import sys;sys.path.insert(0,'tools');import fin_golden as f;print(f.wrapped('$OUT/fin_base.json.gz'), f.wrapped('$OUT/fin_base2.json.gz'))") $OUT/fin_noise.json
-    git -C /app rev-parse --short "$REV" > $OUT/fin_base.rev
-    git -C /app worktree remove --force $LT/finrev ;;
+    git -C $DIR rev-parse --short HEAD > $OUT/fin_base.rev
+    [ -d $LT/finrev ] && git -C /app worktree remove --force $LT/finrev ;;
   compare)
     dumpat ${KKT_TREE:-/app}/backend kkt_fingold_b 8066 $OUT/fin_new.json.gz
     echo "FIN golden from $(cat $OUT/fin_base.rev) vs working tree:"
