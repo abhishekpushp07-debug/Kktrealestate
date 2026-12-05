@@ -19,7 +19,7 @@ def test_permission_is_registered_home_only_and_on_for_super_admin_only():
     assert O.PERM in O.HOME_ONLY
 
 
-def test_wrong_parts_get_one_refusal_and_oa2_routes_are_404():
+def test_wrong_parts_get_one_refusal_and_oa2_routes_need_a_key():
     a = _link(
         {
             "company_code": "NOPE99",
@@ -40,10 +40,11 @@ def test_wrong_parts_get_one_refusal_and_oa2_routes_are_404():
     )
     assert a.status_code == b.status_code == 401 and a.json()["code"] == b.json()["code"] == "INVALID_CREDENTIALS"
     assert a.json()["detail"] == b.json()["detail"]
-    for p in ("/catalog", "/reports/x", "/health", "/unlock"):
-        assert requests.request(
-            "POST" if p == "/unlock" else "GET", f"{API}/owner-app/v1{p}", timeout=30
-        ).status_code in (404, 405)
+    for p in ("/catalog", "/reports/x", "/unlock"):  # OA2: live now, so no key → 401 LINK_REVOKED (health is public)
+        r = requests.request(
+            "POST" if p == "/unlock" else "GET", f"{API}/owner-app/v1{p}", json={"pin": "1"}, timeout=30
+        )
+        assert r.status_code == 401 and r.json()["code"] == "LINK_REVOKED", (p, r.text)
 
 
 def test_no_valid_key_is_link_revoked_and_poll_secret_unknown_too():

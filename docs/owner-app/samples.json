@@ -1,8 +1,12 @@
 {
  "FIN-1": {
   "id": "fin-1",
+  "code": "FIN-1",
   "name": "Money Position",
   "as_of": "2026-12-04",
+  "generated_at": "2026-12-04T09:30:00+05:30",
+  "filters_applied": {},
+  "level": "tower",
   "matches_website": {
    "ok": true,
    "checks": [
@@ -22,13 +26,14 @@
   },
   "page": {
    "size": 3,
-   "next": null
+   "next": null,
+   "total": 3
   },
   "cache": {
    "age_s": 0,
    "max_age_s": 180
   },
-  "note": "a real answer from a lab copy of the preview: names, phones and e-mails masked, every list cut to 3 rows",
+  "note": "a real answer from a lab copy of the preview: names, phones and e-mails masked, every list cut to 3 rows; OA2 shape at level tower: the head plus this level's lists (towers)",
   "data": {
    "code": "FIN-1",
    "name": "Money Position",
@@ -119,120 +124,6 @@
      "n": 15
     }
    ],
-   "projects": [
-    {
-     "project_id": "2c3129d0-ec03-43e1-b25b-521e174e0755",
-     "project": "Ganesh Green Villas",
-     "code": "GGV",
-     "deal": 13285037500,
-     "billed": 13285037500,
-     "received": 13192502500,
-     "flat_received": 12776000000,
-     "other_received": 416502500,
-     "p5": 2051250000,
-     "account": 10724750000,
-     "waived": 0,
-     "due": 92535000,
-     "advance": 0,
-     "net": 92535000,
-     "notbilled": 0,
-     "loan": 1864050000,
-     "n": 12
-    },
-    {
-     "project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a",
-     "project": "Shree Ganesh Heights",
-     "code": "SGH",
-     "deal": 45462333400,
-     "billed": 38220989800,
-     "received": 24761866600,
-     "flat_received": 24667179100,
-     "other_received": 94687500,
-     "p5": 15096568300,
-     "account": 9570610800,
-     "waived": 4526000,
-     "due": 13578036400,
-     "advance": 123439200,
-     "net": 13454597200,
-     "notbilled": 7241343600,
-     "loan": 1963716400,
-     "n": 73
-    }
-   ],
-   "top_due": [
-    {
-     "booking_id": "1d93ac78-ce5d-42a9-8805-d240634e0707",
-     "booking": "BK-2526-3867",
-     "customer": "Person 1",
-     "flat": "C-202",
-     "tower_id": "21dca443-0913-4d8f-923f-c23959081b49",
-     "tower": "Tower C",
-     "project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a",
-     "project": "Shree Ganesh Heights",
-     "deal": 712217500,
-     "billed": 712217500,
-     "received": 178054400,
-     "flat_received": 177345000,
-     "other_received": 709400,
-     "p5": 106407000,
-     "account": 70938000,
-     "waived": 0,
-     "due": 534163100,
-     "advance": 0,
-     "net": 534163100,
-     "notbilled": 0,
-     "loan": 0,
-     "n": 1
-    },
-    {
-     "booking_id": "a4f6a83f-8de2-4436-aa91-6ca83a5956e8",
-     "booking": "BK-2526-3875",
-     "customer": "Person 2",
-     "flat": "C-1502",
-     "tower_id": "21dca443-0913-4d8f-923f-c23959081b49",
-     "tower": "Tower C",
-     "project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a",
-     "project": "Shree Ganesh Heights",
-     "deal": 759526000,
-     "billed": 759526000,
-     "received": 228160400,
-     "flat_received": 226950000,
-     "other_received": 1210400,
-     "p5": 136170000,
-     "account": 90780000,
-     "waived": 0,
-     "due": 531365600,
-     "advance": 0,
-     "net": 531365600,
-     "notbilled": 0,
-     "loan": 60520000,
-     "n": 1
-    },
-    {
-     "booking_id": "80f6b95c-6475-4e2b-8dba-066efcc81044",
-     "booking": "BK-2627-3244",
-     "customer": "Person 3",
-     "flat": "C-402",
-     "tower_id": "21dca443-0913-4d8f-923f-c23959081b49",
-     "tower": "Tower C",
-     "project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a",
-     "project": "Shree Ganesh Heights",
-     "deal": 682097500,
-     "billed": 682097500,
-     "received": 170524400,
-     "flat_received": 169845000,
-     "other_received": 679400,
-     "p5": 101907000,
-     "account": 67938000,
-     "waived": 0,
-     "due": 511573100,
-     "advance": 0,
-     "net": 511573100,
-     "notbilled": 0,
-     "loan": 0,
-     "n": 1
-    }
-   ],
    "months": [
     {
      "m": "2026-01",
@@ -294,8 +185,12 @@
  },
  "FIN-2": {
   "id": "fin-2",
+  "code": "FIN-2",
   "name": "Collections",
   "as_of": "2026-12-04",
+  "generated_at": "2026-12-04T09:30:00+05:30",
+  "filters_applied": {},
+  "level": "flat",
   "matches_website": {
    "ok": true,
    "checks": [
@@ -314,14 +209,15 @@
    ]
   },
   "page": {
-   "size": 3,
-   "next": null
+   "size": 0,
+   "next": null,
+   "total": 0
   },
   "cache": {
    "age_s": 0,
    "max_age_s": 180
   },
-  "note": "a real answer from a lab copy of the preview: names, phones and e-mails masked, every list cut to 3 rows",
+  "note": "a real answer from a lab copy of the preview: names, phones and e-mails masked, every list cut to 3 rows; OA2 shape at level flat: the head plus this level's lists (receipts, in_hand, bounced)",
   "data": {
    "code": "FIN-2",
    "name": "Collections",
@@ -347,8 +243,6 @@
     "cash": 0,
     "reversed": 0
    },
-   "days": [],
-   "series": [],
    "modes": [],
    "banks": [],
    "receipts": [],
@@ -396,8 +290,12 @@
  },
  "FIN-3": {
   "id": "fin-3",
+  "code": "FIN-3",
   "name": "Dues & Ageing",
   "as_of": "2026-12-04",
+  "generated_at": "2026-12-04T09:30:00+05:30",
+  "filters_applied": {},
+  "level": "flat",
   "matches_website": {
    "ok": true,
    "checks": [
@@ -417,13 +315,14 @@
   },
   "page": {
    "size": 3,
-   "next": null
+   "next": null,
+   "total": 3
   },
   "cache": {
    "age_s": 0,
    "max_age_s": 180
   },
-  "note": "a real answer from a lab copy of the preview: names, phones and e-mails masked, every list cut to 3 rows",
+  "note": "a real answer from a lab copy of the preview: names, phones and e-mails masked, every list cut to 3 rows; OA2 shape at level flat: the head plus this level's lists (debtors)",
   "data": {
    "code": "FIN-3",
    "name": "Dues & Ageing",
@@ -581,35 +480,6 @@
      "last_payment": "2026-10-26",
      "next_due": "2026-12-08",
      "agreement": "Not signed"
-    }
-   ],
-   "customers": [
-    {
-     "due": 824146900,
-     "overdue": 74032900,
-     "d90": 0,
-     "bookings": 2,
-     "customer": "Person 4",
-     "phone": "98XXXXXX88",
-     "customer_id": "039843db-6458-4ebc-a39d-a193996e51e7"
-    },
-    {
-     "due": 750089100,
-     "overdue": 238734100,
-     "d90": 34104900,
-     "bookings": 2,
-     "customer": "Person 3",
-     "phone": "98XXXXXX14",
-     "customer_id": "02dfb9f3-0ada-4f59-bb59-808288c78c59"
-    },
-    {
-     "due": 556630800,
-     "overdue": 249276100,
-     "d90": 35610900,
-     "bookings": 2,
-     "customer": "Person 1",
-     "phone": "98XXXXXX21",
-     "customer_id": "1264556a-24db-4d3c-b207-7e2b1bcac59a"
     }
    ],
    "trend": [
@@ -2840,8 +2710,12 @@
  },
  "INV-1": {
   "id": "inv-1",
+  "code": "INV-1",
   "name": "Flat Status Board",
   "as_of": "2026-12-04",
+  "generated_at": "2026-12-04T09:30:00+05:30",
+  "filters_applied": {},
+  "level": "tower",
   "matches_website": {
    "ok": true,
    "checks": [
@@ -2861,13 +2735,14 @@
   },
   "page": {
    "size": 3,
-   "next": null
+   "next": null,
+   "total": 3
   },
   "cache": {
    "age_s": 0,
    "max_age_s": 180
   },
-  "note": "a real answer from a lab copy of the preview: names, phones and e-mails masked, every list cut to 3 rows",
+  "note": "a real answer from a lab copy of the preview: names, phones and e-mails masked, every list cut to 3 rows; OA2 shape at level tower: the head plus this level's lists (towers)",
   "data": {
    "code": "INV-1",
    "name": "Flat Status Board",
@@ -2997,509 +2872,12 @@
    "board": {
     "type": "stack",
     "title": "Stacking plan",
-    "projects": [
-     {
-      "name": "2022-01",
-      "towers": [
-       {
-        "name": "TOWER B",
-        "floors": [
-         {
-          "floor": "6",
-          "flats": [
-           {
-            "flat": "B-601",
-            "status": "Available",
-            "type": "3BHK-A"
-           },
-           {
-            "flat": "B-602",
-            "status": "Available",
-            "type": "3BHK-B"
-           },
-           {
-            "flat": "B-603",
-            "status": "Available",
-            "type": "3BHK-A"
-           }
-          ]
-         },
-         {
-          "floor": "5",
-          "flats": [
-           {
-            "flat": "B-501",
-            "status": "Available",
-            "type": "3BHK-A"
-           },
-           {
-            "flat": "B-502",
-            "status": "Available",
-            "type": "3BHK-B"
-           },
-           {
-            "flat": "B-503",
-            "status": "Available",
-            "type": "3BHK-A"
-           }
-          ]
-         },
-         {
-          "floor": "4",
-          "flats": [
-           {
-            "flat": "B-401",
-            "status": "Available",
-            "type": "3BHK-A"
-           },
-           {
-            "flat": "B-402",
-            "status": "Available",
-            "type": "3BHK-B"
-           },
-           {
-            "flat": "B-403",
-            "status": "Available",
-            "type": "3BHK-A"
-           }
-          ]
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "name": "GGV",
-      "towers": [
-       {
-        "name": "Villa Block P (Premium)",
-        "floors": [
-         {
-          "floor": "1",
-          "flats": [
-           {
-            "flat": "P1",
-            "status": "Available",
-            "type": "4BHK-VILLA"
-           },
-           {
-            "flat": "P2",
-            "status": "Available",
-            "type": "4BHK-VILLA"
-           },
-           {
-            "flat": "P3",
-            "status": "Available",
-            "type": "4BHK-VILLA"
-           }
-          ]
-         }
-        ]
-       },
-       {
-        "name": "Villa Block V",
-        "floors": [
-         {
-          "floor": "1",
-          "flats": [
-           {
-            "flat": "V1",
-            "status": "Booked",
-            "type": "4BHK-VILLA"
-           },
-           {
-            "flat": "V2",
-            "status": "Booked",
-            "type": "4BHK-VILLA"
-           },
-           {
-            "flat": "V3",
-            "status": "Booked",
-            "type": "4BHK-VILLA"
-           }
-          ]
-         }
-        ]
-       }
-      ]
-     },
-     {
-      "name": "SGH",
-      "towers": [
-       {
-        "name": "Tower A",
-        "floors": [
-         {
-          "floor": "8",
-          "flats": [
-           {
-            "flat": "A-801",
-            "status": "Available",
-            "type": "3BHK-A"
-           },
-           {
-            "flat": "A-802",
-            "status": "Booked",
-            "type": "3BHK-A"
-           },
-           {
-            "flat": "A-803",
-            "status": "Booked",
-            "type": "3BHK-B"
-           }
-          ]
-         },
-         {
-          "floor": "7",
-          "flats": [
-           {
-            "flat": "A-701",
-            "status": "Available",
-            "type": "3BHK-A"
-           },
-           {
-            "flat": "A-702",
-            "status": "Booked",
-            "type": "3BHK-A"
-           },
-           {
-            "flat": "A-703",
-            "status": "Available",
-            "type": "3BHK-B"
-           }
-          ]
-         },
-         {
-          "floor": "6",
-          "flats": [
-           {
-            "flat": "A-601",
-            "status": "Booked",
-            "type": "3BHK-A"
-           },
-           {
-            "flat": "A-602",
-            "status": "Booked",
-            "type": "3BHK-A"
-           },
-           {
-            "flat": "A-603",
-            "status": "Available",
-            "type": "3BHK-B"
-           }
-          ]
-         }
-        ]
-       },
-       {
-        "name": "Tower B",
-        "floors": [
-         {
-          "floor": "8",
-          "flats": [
-           {
-            "flat": "B-801",
-            "status": "Booked",
-            "type": "3BHK-B"
-           },
-           {
-            "flat": "B-802",
-            "status": "Available",
-            "type": "3BHK-B"
-           },
-           {
-            "flat": "B-803",
-            "status": "Booked",
-            "type": "2BHK-B"
-           }
-          ]
-         },
-         {
-          "floor": "7",
-          "flats": [
-           {
-            "flat": "B-701",
-            "status": "Available",
-            "type": "3BHK-B"
-           },
-           {
-            "flat": "B-702",
-            "status": "Booked",
-            "type": "3BHK-B"
-           },
-           {
-            "flat": "B-703",
-            "status": "Booked",
-            "type": "2BHK-B"
-           }
-          ]
-         },
-         {
-          "floor": "6",
-          "flats": [
-           {
-            "flat": "B-601",
-            "status": "Booked",
-            "type": "3BHK-B"
-           },
-           {
-            "flat": "B-602",
-            "status": "Available",
-            "type": "3BHK-B"
-           },
-           {
-            "flat": "B-603",
-            "status": "Booked",
-            "type": "2BHK-B"
-           }
-          ]
-         }
-        ]
-       },
-       {
-        "name": "Tower C",
-        "floors": [
-         {
-          "floor": "16",
-          "flats": [
-           {
-            "flat": "C-1601",
-            "status": "Booked",
-            "type": "3BHK-A"
-           },
-           {
-            "flat": "C-1602",
-            "status": "Booked",
-            "type": "3BHK-A"
-           },
-           {
-            "flat": "C-1603",
-            "status": "Available",
-            "type": "2BHK-A"
-           }
-          ]
-         },
-         {
-          "floor": "15",
-          "flats": [
-           {
-            "flat": "C-1501",
-            "status": "Available",
-            "type": "3BHK-A"
-           },
-           {
-            "flat": "C-1502",
-            "status": "Booked",
-            "type": "3BHK-A"
-           },
-           {
-            "flat": "C-1503",
-            "status": "Booked",
-            "type": "2BHK-A"
-           }
-          ]
-         },
-         {
-          "floor": "14",
-          "flats": [
-           {
-            "flat": "C-1401",
-            "status": "Booked",
-            "type": "3BHK-A"
-           },
-           {
-            "flat": "C-1402",
-            "status": "Available",
-            "type": "3BHK-A"
-           },
-           {
-            "flat": "C-1403",
-            "status": "Available",
-            "type": "2BHK-A"
-           }
-          ]
-         }
-        ]
-       }
-      ]
-     }
-    ],
     "legend": [
      "Available",
      "Hold",
      "Blocked"
     ]
    },
-   "rows": [
-    {
-     "project_id": "414ae789-e1cb-446b-ae5f-68ea8d373a4b",
-     "project": "YE",
-     "tower_id": "8c8d8d49-1575-45d7-86b0-70f09cc71917",
-     "tower": "Orion",
-     "floor_id": "8c8d8d49-1575-45d7-86b0-70f09cc71917:12",
-     "floor": "Floor 12",
-     "floor_label": "Orion · Floor 12",
-     "floor_no": 12,
-     "flat_id": "01848b4d-9d14-4fc2-b789-6794f40067c8",
-     "flat": "OR-1202",
-     "flat_code": "YE · Orion · OR-1202",
-     "flat_type": "3BHK-B",
-     "facing": "E",
-     "area": 1250.0,
-     "rate": 380000,
-     "price": 600000000,
-     "flat_value": 600000000,
-     "parking": 30000000,
-     "maintenance": 10000000,
-     "other_costs": 0,
-     "total_before_gst": 640000000,
-     "cost_set": "Set",
-     "status": "Available",
-     "category": "BUILDER",
-     "customer_id": "-",
-     "customer_label": "—",
-     "customer_name": "—",
-     "booking_number": null,
-     "booking_date": null,
-     "hold_expires": null,
-     "hold_reason_id": null,
-     "hold_for_user": null,
-     "hold_for_customer": null,
-     "hold_note": null,
-     "shown_as": "Show as Available",
-     "masked": false,
-     "display_reason": "—",
-     "display_since": null,
-     "k_cube": [
-      "total",
-      "available"
-     ],
-     "_d": {
-      "title": "YE · Orion · OR-1202",
-      "sub": "Available · 3BHK-B",
-      "link": "/projects/414ae789-e1cb-446b-ae5f-68ea8d373a4b?tab=inventory&view=building",
-      "figs": [
-       [
-        "Area sq ft",
-        1250.0,
-        ""
-       ]
-      ]
-     }
-    },
-    {
-     "project_id": "e8f7df03-becc-4c6c-ac12-93a7828979d8",
-     "project": "2022-01",
-     "tower_id": "19ba7fa1-03f6-4b4a-b594-20d7afc35e2f",
-     "tower": "TOWER B",
-     "floor_id": "19ba7fa1-03f6-4b4a-b594-20d7afc35e2f:3",
-     "floor": "Floor 3",
-     "floor_label": "TOWER B · Floor 3",
-     "floor_no": 3,
-     "flat_id": "01985035-a98c-44cb-96f9-92a3c99b997b",
-     "flat": "B-301",
-     "flat_code": "2022-01 · TOWER B · B-301",
-     "flat_type": "3BHK-A",
-     "facing": "S",
-     "area": 1450,
-     "rate": 420000,
-     "price": 609000000,
-     "flat_value": null,
-     "parking": null,
-     "maintenance": null,
-     "other_costs": null,
-     "total_before_gst": null,
-     "cost_set": "Not set",
-     "status": "Available",
-     "category": "BUILDER",
-     "customer_id": "-",
-     "customer_label": "—",
-     "customer_name": "—",
-     "booking_number": null,
-     "booking_date": null,
-     "hold_expires": null,
-     "hold_reason_id": null,
-     "hold_for_user": null,
-     "hold_for_customer": null,
-     "hold_note": null,
-     "shown_as": "Show as Available",
-     "masked": false,
-     "display_reason": "—",
-     "display_since": null,
-     "k_cube": [
-      "total",
-      "available"
-     ],
-     "_d": {
-      "title": "2022-01 · TOWER B · B-301",
-      "sub": "Available · 3BHK-A",
-      "link": "/projects/e8f7df03-becc-4c6c-ac12-93a7828979d8?tab=inventory&view=building",
-      "figs": [
-       [
-        "Area sq ft",
-        1450,
-        ""
-       ]
-      ]
-     }
-    },
-    {
-     "project_id": "e8f7df03-becc-4c6c-ac12-93a7828979d8",
-     "project": "2022-01",
-     "tower_id": "19ba7fa1-03f6-4b4a-b594-20d7afc35e2f",
-     "tower": "TOWER B",
-     "floor_id": "19ba7fa1-03f6-4b4a-b594-20d7afc35e2f:6",
-     "floor": "Floor 6",
-     "floor_label": "TOWER B · Floor 6",
-     "floor_no": 6,
-     "flat_id": "01a9f5ba-4f03-422e-a8a8-d45ea0634d68",
-     "flat": "B-608",
-     "flat_code": "2022-01 · TOWER B · B-608",
-     "flat_type": "3BHK-B",
-     "facing": "N",
-     "area": 1620,
-     "rate": 440000,
-     "price": 712800000,
-     "flat_value": null,
-     "parking": null,
-     "maintenance": null,
-     "other_costs": null,
-     "total_before_gst": null,
-     "cost_set": "Not set",
-     "status": "Available",
-     "category": "BUILDER",
-     "customer_id": "-",
-     "customer_label": "—",
-     "customer_name": "—",
-     "booking_number": null,
-     "booking_date": null,
-     "hold_expires": null,
-     "hold_reason_id": null,
-     "hold_for_user": null,
-     "hold_for_customer": null,
-     "hold_note": null,
-     "shown_as": "Show as Available",
-     "masked": false,
-     "display_reason": "—",
-     "display_since": null,
-     "k_cube": [
-      "total",
-      "available"
-     ],
-     "_d": {
-      "title": "2022-01 · TOWER B · B-608",
-      "sub": "Available · 3BHK-B",
-      "link": "/projects/e8f7df03-becc-4c6c-ac12-93a7828979d8?tab=inventory&view=building",
-      "figs": [
-       [
-        "Area sq ft",
-        1620,
-        ""
-       ]
-      ]
-     }
-    }
-   ],
    "insights": [
     "85 of 238 flats are booked or sold (36%).",
     "149 flats are free to sell; 1 are on hold.",
@@ -4866,8 +4244,12 @@
  },
  "PRJ-1": {
   "id": "prj-1",
+  "code": "PRJ-1",
   "name": "Project Snapshot",
   "as_of": "2026-12-04",
+  "generated_at": "2026-12-04T09:30:00+05:30",
+  "filters_applied": {},
+  "level": "tower",
   "matches_website": {
    "ok": true,
    "checks": [
@@ -4887,13 +4269,14 @@
   },
   "page": {
    "size": 3,
-   "next": null
+   "next": null,
+   "total": 3
   },
   "cache": {
    "age_s": 0,
    "max_age_s": 180
   },
-  "note": "a real answer from a lab copy of the preview: names, phones and e-mails masked, every list cut to 3 rows",
+  "note": "a real answer from a lab copy of the preview: names, phones and e-mails masked, every list cut to 3 rows; OA2 shape at level tower: the head plus this level's lists (towers)",
   "data": {
    "code": "PRJ-1",
    "name": "Project Snapshot",

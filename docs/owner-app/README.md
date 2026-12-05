@@ -4,7 +4,7 @@
 
 - **Every report** with its 10 points is in [`REPORTS.md`](REPORTS.md).
 - **The machine-readable contract**, with one sample answer per report, is [`contract.json`](contract.json).
-- **What is live (OA1):** `POST /link` (ask), `GET /link` (poll), `POST /unlink`, `GET /lock-state` and `GET /me`. `catalog`, `reports`, `health` and `unlock` answer 404 until OA2. Build those against the contract and its samples.
+- **What is live (OA2):** `POST /link` (ask), `GET /link` (poll), `POST /unlink`, `GET /lock-state`, `GET /me`, `GET /catalog`, `GET /reports/{id}` for **FIN-1, FIN-2, FIN-3, INV-1 and PRJ-1**, `GET /health` and `POST /unlock` (see §12). Every other report answers `404 REPORT_NOT_FOUND` until its pocket (OA3a: CUS-1, SAL-1, UNI-BOOK, CASH-DAY, HISTORY; OA3b: the rest) and is not in the catalog. Build those against the contract and its samples.
 
 ## 1. Name and look
 - **Name:** हिंदू (launcher label "हिंदू"). Package suggestion: `in.kkt.hindu`.
@@ -113,3 +113,17 @@
 4. **Lost phone? Unlink it from the website at once.** Its data is wiped the next time it connects.
 5. **In doubt, lock.** The emergency lock turns every app white in seconds; lifting it brings everything back.
 6. **No screenshots, no forwarding.** Reports stay inside हिंदू.
+
+## 12. Reading reports (OA2)
+- **Catalog:** `GET /catalog` → the company, the person (`name`, `p5`), the live reports this person may open on the website (id, name, section, filters, dates, levels) and `options`: the website's own full company lists for every filter kind (`projects`, `towers` with `project_id` for narrowing, `flat_types`, `floor_bands`, `facing`, `customer_type`, `sales`, `statuses`, `modes`, `banks`, `clearing`, `received_by`). Refresh it on every open; a report not in it is not shown.
+- **A report:** `GET /reports/{id}?projects=a&projects=b&as_of=2026-12-01&level=tower`.
+  - Filters are repeatable query values from `options`; dates are the report's own (`as_of`, or `from_date` + `to_date` for FIN-2). A value the company does not have, a filter the report does not take, a bad date, level or cursor → `422 BAD_FILTER`.
+  - `level` (default `company`) picks which of the engine's lists the answer pages through; REPORTS.md lists them per report. Every page also carries the report's head (totals, checks, insights and its other short parts).
+  - **Pages:** at most `size` rows (1–100, default 100) and about 60 KB before gzip. Follow `page.next` (a cursor) until it is null; `page.total` counts the level's rows. Joining the pages gives exactly the website's list.
+  - `matches_website` is the engine's own tie-out (✓ / ✗ per check). `cache.age_s` says how old the answer is (≤ 180 s; a business write on the website gives a fresh one at once).
+  - A report the person may not open → `403 NOT_ALLOWED`; not live or unknown → `404 REPORT_NOT_FOUND`.
+- **Fair use:** more than 120 catalog / report calls a minute from one phone → `429 SLOW_DOWN`; wait `Retry-After` seconds.
+- **Health:** `GET /health` needs no key and answers `ok`, `server_time` and `min_app_version` only. If the app is older than `min_app_version`, ask for an update.
+- **Unlock:** `POST /unlock {pin}` checks the person's own website PIN with the website's lock (5 wrong tries in 15 minutes → 15 minutes locked). It answers `{ok: true}` or `{ok: false}` and nothing else, also while locked.
+- **History:** every report read is one Global History row "Owner app report viewed · FIN-1" with the person, the device's last 4 and the filters; the same report with the same filters again within 3 minutes folds into that row. Unlock tries are in history too.
+- **Website:** Settings → Owner app → **Report health** (Owner and Super Admin) runs every live report as the Owner and shows ✓ / ✗, the time in ms and any error.

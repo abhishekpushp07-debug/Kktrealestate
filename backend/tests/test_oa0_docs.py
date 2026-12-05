@@ -42,8 +42,9 @@ def test_renaming_a_report_in_the_registry_breaks_the_docs(monkeypatch):
     assert D.build()[0] != md
 
 
-def test_only_oa1_routes_are_live():
-    """OA1 (REQ-1152): the live /owner-app/v1 routes are exactly the contract's live endpoints; OA2's stay 404."""
+def test_only_live_routes_are_live():
+    """OA1 (REQ-1152) / OA2 (REQ-1170): the live /owner-app/v1 routes are exactly the contract's live endpoints, and the
+    contract's live reports are exactly the reports the app serves."""
     from server import app
 
     c = json.loads((D.DOCS / "contract.json").read_text())
@@ -53,4 +54,9 @@ def test_only_oa1_routes_are_live():
     assert not [e for e in c["endpoints"].values() if not e.get("live") and (e["method"], e["path"]) in live]
     assert {r.path for r in app.routes if "/owner-app/" in getattr(r, "path", "")} - {p for _, p in live} == {
         "/api/owner-app/admin/links", "/api/owner-app/admin/links/{lid}", "/api/owner-app/admin/links/{lid}/approve",
-        "/api/owner-app/admin/links/{lid}/reject", "/api/owner-app/admin/links/{lid}/revoke"}  # fmt: skip
+        "/api/owner-app/admin/links/{lid}/reject", "/api/owner-app/admin/links/{lid}/revoke",
+        "/api/owner-app/admin/report-health"}  # fmt: skip
+    from services.owner_app_reports import LIVE
+
+    assert c["live_reports"] == [i.lower() for i in LIVE]
+    assert {r["code"] for r in c["reports"] if r["live"]} == set(LIVE)

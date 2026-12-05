@@ -1,21 +1,30 @@
 """Phase OA1: the owner app's link routes (/api/owner-app/v1: link, unlink, lock-state, me) and the Owner's website list
-(/api/owner-app/admin). Home company (KKT) only: any other company gets 404 (REQ-1149). catalog/reports/health come in
-OA2 and answer 404 until then."""
+(/api/owner-app/admin). Phase OA2: catalog, reports/{id}, health, unlock and the website's Report health. Home company
+(KKT) only: any other company gets 404 (REQ-1149)."""
 
+import json
+import time
 from datetime import UTC, datetime, timedelta
 
-from fastapi import APIRouter, Depends, Request
+import orjson
+from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import Field
 
 from core import company_scope as cs
 from core.errors import ApiError
 from db import db
-from deps import _current_roles_version, enforce_rate_limit, get_current_user
+from deps import _apply_perms, _current_roles_version, enforce_rate_limit, get_current_user
+from reports_powerful import base as B
+from reports_powerful.fin1 import clock
+from routers import powerful as PW
 from services import owner_app as O
-from services import rbac
+from services import owner_app_reports as OR
+from services import rbac, ttlcache
 from services import staff_auth as S
-from utils import StrictModel, client_ip, now_iso
+from services.p5_label import p5_json_bytes
+from services.report_access import may_open
+from utils import StrictModel, client_ip, now_iso, write_audit
 
 router = APIRouter(prefix="/owner-app/v1", tags=["owner-app"])
 admin = APIRouter(prefix="/owner-app/admin", tags=["owner-app"])
@@ -23,6 +32,7 @@ WRONG = (401, S.WRONG, "INVALID_CREDENTIALS")  # B3's one generic refusal (REQ-1
 REVOKED = (401, "This phone is not linked", "LINK_REVOKED")
 NOT_FOUND = (404, "Not found", "NOT_FOUND")
 NO_STORE = {"Cache-Control": "no-store"}
+HIDDEN = {"pin_hash": 0, "password_hash": 0, "mfa_secret": 0, "password_history": 0}  # get_current_user's projection
 
 
 async def _home() -> str:
@@ -70,9 +80,7 @@ async def device(request: Request) -> tuple[dict, dict]:
         if key and _not_home_session(key, home):
             raise ApiError(*NOT_FOUND)
         raise ApiError(*REVOKED)
-    user = await db.users.find_one(
-        {"id": link["user_id"], "company_id": home}, {"_id": 0, "pin_hash": 0, "password_hash": 0}
-    )
+    user = await db.users.find_one({"id": link["user_id"], "company_id": home}, {"_id": 0, **HIDDEN})
     co = await db.companies.find_one({"id": home}, {"_id": 0, "status": 1, "name": 1, "company_code": 1})
     why = ("suspended" if (co or {}).get("status") == "Suspended" or home in cs.SUSPENDED
            else "deactivated" if not user or not user.get("is_active")
@@ -80,6 +88,7 @@ async def device(request: Request) -> tuple[dict, dict]:
     if why:
         await O.end(link, why, None, "ownerapp.key_refused", client_ip(request), reason=O.ENDED[why])
         raise ApiError(*REVOKED)
+    _apply_perms(user, eff)  # OA2: the person's own website rights, read fresh (as the Powerful VIEW gate does)
     seen = link.get("last_seen_at")
     if not seen or datetime.fromisoformat(seen) < datetime.now(UTC) - timedelta(seconds=60):
         await db.owner_app_links.update_one({"id": link["id"]}, {"$set": {"last_seen_at": now_iso()}})
@@ -199,6 +208,142 @@ async def me(d=Depends(device)):
     }
 
 
+# ---------- OA2: catalog, reports, health, unlock ----------
+def web_user(user: dict) -> dict:
+    """The person exactly as the website's get_current_user + Powerful VIEW gate see them (rights read fresh)."""
+    return {k: v for k, v in user.items() if k not in ("company", "role_label")}
+
+
+async def reader(d=Depends(device)) -> tuple[dict, dict]:
+    """REQ-1163: 120 report calls a minute per device key → 429 SLOW_DOWN with Retry-After."""
+    link, user = d
+    try:
+        await enforce_rate_limit(f"ownerapp-reports:{link['id']}", 120, 60)
+    except ApiError as e:
+        raise ApiError(429, "Too many report calls — wait a moment", "SLOW_DOWN", e.extra) from None
+    return link, user
+
+
+@router.get("/health")
+async def health():
+    """REQ-1165: no key, no business data."""
+    return JSONResponse({"ok": True, "server_time": datetime.now(UTC).isoformat(), "min_app_version": OR.MIN_APP_VERSION},
+                        headers=NO_STORE)  # fmt: skip
+
+
+@router.get("/catalog")
+async def catalog(d=Depends(reader)):
+    """REQ-1154: the live reports this person may open, their filters with the full company lists, and levels."""
+    _, user = d
+    wu, co = web_user(user), user["company"]
+    reps = [{k: r[k] for k in ("id", "code", "name", "section", "meaning", "filters", "dates", "levels")}
+            for c, r in OR.registry().items() if may_open(wu, c)]  # fmt: skip
+    return {"company": {"name": co.get("name"), "code": co.get("company_code")},
+            "person": {"name": user.get("name"), "p5": B.sees_p5(wu)}, "reports": reps,
+            "options": await options(wu), "as_of": clock.today().isoformat()}  # fmt: skip
+
+
+@router.get("/reports/{id}")
+async def report(request: Request, id: str, d=Depends(reader)):
+    """REQ-1155…1161: the website engine's answer for this person, in the contract shape, one page at a time."""
+    link, user = d
+    code, wu = OR.code_of(id), web_user(user)
+    if not may_open(wu, code):
+        raise ApiError(403, "You do not have access to this report", "NOT_ALLOWED")
+    fd, level, offset, size = OR.parse(code, list(request.query_params.multi_items()), await options(wu))
+    out = await page_bytes(code, wu, fd, level, offset, size)
+    await viewed(link, user, code, fd, client_ip(request))
+    return Response(out, media_type="application/json")
+
+
+_LOGGED: dict = {}  # (link, report + filters) → when this process last saw its "viewed" row
+
+
+async def options(wu: dict) -> dict:
+    """The full company lists of every filter kind: exactly the website's own Powerful filter lists for this person."""
+
+    async def make():
+        m = await PW.meta(wu)
+        return {k: [OR.opt(k, v) for v in m.get(k) or []] for k in OR.OPTION_KINDS}
+
+    return await ttlcache.cached(f"oa2opt:{wu['company_id']}:{wu['id']}:{OR.rules(wu)}", OR.MAX_AGE, make, local=True)
+
+
+async def build(code: str, wu: dict, fd: dict) -> dict:
+    """SAME ENGINE: the website's own answer for this person and these filters (Powerful _run + _public), reshaped."""
+    B.RECOMPUTED.set([0, 0])
+    try:
+        return OR.shape(code, PW._public(await PW._run(code, wu, PW.Filters(**fd), OR.LIVE[code])))
+    except ApiError as e:
+        if e.status_code == 422:
+            raise OR.bad(str(e.detail)) from None
+        raise
+
+
+async def prepared(code: str, wu: dict, fd: dict) -> dict:
+    """The answer split for paging, once per website-engine key (company + P5 rule + project scope + filters + day:
+    exactly what the website's own report cache shares) and the data stamp, never across those."""
+    key = "oa2s:" + PW._key(code, wu, fd, clock.today().isoformat())
+    return await ttlcache.cached(key, OR.MAX_AGE, lambda: build(code, wu, fd), local=True)
+
+
+async def page_bytes(code: str, wu: dict, fd: dict, level: str, offset: int, size: int) -> bytes:
+    """REQ-1162: the page as JSON bytes, cached ≤ 180 s per company + person (+ rights) + report + filters + page and
+    the data stamp (a business write gives a fresh one at once); never shared across companies or people."""
+    p = await prepared(code, wu, fd)
+    flat, end = OR._window(code, p, level, offset, size)
+
+    async def render():
+        return p5_json_bytes(orjson.dumps(OR._data(code, p, level, flat, offset, end)))
+
+    fk = json.dumps(fd, sort_keys=True)
+    key = f"oa2:{wu['company_id']}:{wu['id']}:{OR.rules(wu)}:{code}:{fk}:{level}:{offset}:{size}:{p['t']}"
+    data = await ttlcache.cached(key, OR.MAX_AGE, render, local=True)
+    env = p5_json_bytes(orjson.dumps(OR._envelope(code, p, fd, level, offset, end, len(flat))))
+    return env[:-1] + b',"data":' + data + b"}"
+
+
+VIEWED = "report.ownerapp.viewed"  # report.* = a read: it never moves the data stamp, so no website cache is dropped
+
+
+async def viewed(link: dict, user: dict, code: str, fd: dict, ip: str):
+    """REQ-1168: one Global History row per read; the same report + filters on this phone again within 3 minutes (any
+    level or page) folds into that row, so paging and switching back and forth stay one row."""
+    fold, now = f"{code}|{json.dumps(fd, sort_keys=True)}", time.monotonic()
+    if now - _LOGGED.get((link["id"], fold), -1e9) < OR.MAX_AGE:  # this process wrote it within 3 minutes: no DB trip
+        return
+    since = (datetime.now(UTC) - timedelta(seconds=OR.MAX_AGE)).isoformat()
+    seen = {"company_id": link["company_id"], "entity_type": "owner_app_link", "entity_id": link["id"],
+            "created_at": {"$gte": since}, "action": VIEWED, "after.fold": fold}  # fmt: skip
+    if len(_LOGGED) > 5000:
+        _LOGGED.clear()
+    _LOGGED[(link["id"], fold)] = now
+    if await db.audit_logs.find_one(seen, {"_id": 1}):  # another process wrote it
+        return
+    after = {"title": f"Owner app report viewed · {code}", "person": link["person"], "device": link["device_name"],
+             "device_id_last4": O.tail(link["device_id"]), "report": code, "filters": OR.summary(fd), "fold": fold}  # fmt: skip
+    await write_audit({"id": user["id"], "name": user.get("name"), "company_id": link["company_id"]}, VIEWED,
+                      "owner_app_link", link["id"], after=after, ip=ip, company_id=link["company_id"])  # fmt: skip
+
+
+class UnlockIn(StrictModel):
+    pin: str = Field(max_length=12)
+
+
+@router.post("/unlock")
+async def unlock(body: UnlockIn, request: Request, d=Depends(device)):
+    """REQ-1167: the person's own B3 PIN through staff_auth.pin_check, with its lockout. Wrong or locked → ok false."""
+    link, user = d
+    me = await db.users.find_one({"id": user["id"], "company_id": link["company_id"]}, {"_id": 0})
+    got = await S.pin_check(me, body.pin, client_ip(request)) if me.get("pin_hash") else "pin_wrong"
+    action = "auth.ownerapp.unlock" if got == "ok" else "auth.ownerapp.unlock_refused"
+    after = {"title": "Owner app unlocked" if got == "ok" else "Owner app unlock refused", "person": link["person"],
+             "device": link["device_name"], "device_id_last4": O.tail(link["device_id"])}  # fmt: skip
+    await write_audit({"id": user["id"], "name": user.get("name"), "company_id": link["company_id"]}, action,
+                      "owner_app_link", link["id"], after=after, ip=client_ip(request), company_id=link["company_id"])  # fmt: skip
+    return JSONResponse({"ok": got == "ok"}, headers=NO_STORE)
+
+
 # ---------- the Owner's website list (Settings → Owner app) ----------
 async def boss(user: dict = Depends(get_current_user)) -> dict:
     if user.get("company_id") != await _home():
@@ -235,6 +380,28 @@ async def links(user: dict = Depends(boss)):
     )
     return {"pending": [O.row(r) for r in rows if r["status"] == "pending"],
             "linked": [O.row(r) for r in rows if r["status"] in O.LIVE], "can_act": S.is_owner(user)}  # fmt: skip
+
+
+@admin.get("/report-health")
+async def report_health(user: dict = Depends(boss)):
+    """REQ-1166: every live owner-app report run as the Owner (no filters, fresh build of the app answer): ✓/✗, ms, error."""
+    home = await _home()
+    me = await db.users.find_one(
+        {"company_id": home, "email": S.owner_email(), "is_active": True}, {"_id": 0, **HIDDEN}
+    )
+    if not me:
+        raise ApiError(409, "The Owner's account was not found", "NO_OWNER")
+    _apply_perms(me, await access_of(me))
+    rows = []
+    for code, r in OR.registry().items():
+        t, row = time.perf_counter(), {"id": r["id"], "code": code, "name": r["name"], "ok": False, "error": None}
+        try:
+            p = await build(code, me, {})
+            row |= {"ok": p["ok"], "rows": sum(len(v) for v in p["lists"].values())}
+        except Exception as e:  # noqa: BLE001 — shown on the card, never raised
+            row["error"] = getattr(e, "detail", None) or type(e).__name__
+        rows.append(row | {"ms": round((time.perf_counter() - t) * 1000, 1)})
+    return {"as_of": now_iso(), "reports": rows, "ok": all(x["ok"] for x in rows)}
 
 
 @admin.post("/links/{lid}/approve")

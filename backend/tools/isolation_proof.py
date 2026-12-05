@@ -329,6 +329,7 @@ def main():
     ap.add_argument("--db", default=os.environ.get("DB_NAME"))
     ap.add_argument("--no-jobs", action="store_true")
     ap.add_argument("--out", required=True)
+    ap.add_argument("--oa-keys", help="OA2: JSON {owner, accounts} owner-app device keys of two KKT people (lab copy)")
     x = ap.parse_args()
     from tools._env import bind_db
 
@@ -386,6 +387,7 @@ def main():
 
         cache["a_diff"] = leaf_diff({p: json.loads(_norm(first[p])) for p in cache["a_changed"]},
                                     {p: json.loads(_norm(third[p])) for p in cache["a_changed"]})  # fmt: skip
+        oa = owner_app_aba(c, json.loads(Path(x.oa_keys).read_text()), A, B) if x.oa_keys else None
         jobs = [] if x.no_jobs else LOOP.run_until_complete(run_jobs(list(cos)))
         checked, bad = ownership(db, list(cos))
         links = own_links(c, db, people)
@@ -404,17 +406,54 @@ def main():
            "digests_changed": changed, "cache_a_b_a": cache, "jobs": jobs,
            "ownership": {"references_checked": checked, "cross_company": bad},
            "numbering": {cos[c_]: numbering(db, c_) for c_ in cos if c_ != home}, "suspend": susp,
-           "platform_only_as_A": plat, "own_links": links, "companies": cos}  # fmt: skip
+           "platform_only_as_A": plat, "own_links": links, "companies": cos, "owner_app_cache": oa}  # fmt: skip
     res["PASS"] = (not res["leaks"] and not res["write_2xx"] and not any(changed.values()) and not bad
                    and not cache["a_changed"] and not cache["b_saw_a"] and not [e for e in rep["errors"] if e.get("status")]
                    and susp.get("ok") and links["ok"] and all(v == 403 for v in plat.values())
-                   and not [j for j in jobs if "ERROR" in j])  # fmt: skip
+                   and not [j for j in jobs if "ERROR" in j] and (oa is None or oa["ok"]))  # fmt: skip
     out = Path(x.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.with_suffix(".json").write_text(json.dumps(res, indent=1, default=str))
     out.with_suffix(".md").write_text(plain(res))
     print(plain(res))
     sys.exit(0 if res["PASS"] else 1)
+
+
+OA_P5 = re.compile(r"p5|cash", re.IGNORECASE)
+
+
+def _keys(x) -> set:
+    if isinstance(x, dict):
+        return set(x) | {k for v in x.values() for k in _keys(v)}
+    return {k for v in x for k in _keys(v)} if isinstance(x, list) else set()
+
+
+def owner_app_aba(c, keys, A, B):
+    """OA2 (Q-245): the owner-app answer cache, person A → person B → person A for every live report and level: A gets
+    the same facts both times, the P5-less person never gets a P5 key (no answer of A's), and other companies' sessions
+    get 404 on every owner-app report route."""
+    from services.owner_app_reports import LEVELS
+
+    out, ok = {"calls": 0, "a_changed": [], "b_p5_keys": [], "b_is_a": [], "other_company": {}}, True
+    ha, hb = ({"Authorization": "Bearer " + keys[w]} for w in ("owner", "accounts"))
+    for code, levels in LEVELS.items():
+        for lv in levels:
+            q = {"level": lv, **({"from_date": "2026-10-01", "to_date": "2026-10-31"} if code == "FIN-2" else {})}
+            a1, b, a2 = (c.get(f"/owner-app/v1/reports/{code.lower()}", params=q, headers=h) for h in (ha, hb, ha))
+            out["calls"] += 3
+            if not (a1.status_code == a2.status_code == 200 and _norm(a1.text) == _norm(a2.text)):
+                out["a_changed"].append((code, lv, a1.status_code, a2.status_code))
+            if b.status_code == 200 and (bad := {k for k in _keys(b.json()) if OA_P5.search(k)}):
+                out["b_p5_keys"].append((code, lv, sorted(bad)))
+            if b.status_code == 200 and "p5" in _keys(a1.json()) and _norm(b.text) == _norm(a1.text):
+                out["b_is_a"].append((code, lv))
+    for who in (A, B):
+        out["other_company"][who.label] = sorted({c.get(p, headers=who.h).status_code for p in
+                                                  ("/owner-app/v1/catalog", "/owner-app/v1/reports/fin-1", "/owner-app/admin/report-health")})  # fmt: skip
+    ok = not (out["a_changed"] or out["b_p5_keys"] or out["b_is_a"]) and all(
+        v == [404] for v in out["other_company"].values()
+    )
+    return out | {"ok": ok}
 
 
 def bypass_token():
@@ -549,7 +588,8 @@ def plain(r):
          f"Ownership: {r['ownership']['references_checked']} references checked, {len(r['ownership']['cross_company'])} cross-company",
          f"Numbering per company: {r['numbering']}", f"Suspend B: {r['suspend']}",
          f"Own signed links open (no session), moved c= refused: {r['own_links']}",
-         f"Platform-only as A: {r['platform_only_as_A']}", f"5xx / errors: {len(r['errors'])}"]  # fmt: skip
+         f"Platform-only as A: {r['platform_only_as_A']}", f"5xx / errors: {len(r['errors'])}",
+         f"Owner-app cache A→B→A (OA2): {r.get('owner_app_cache')}"]  # fmt: skip
     return "\n".join(L) + "\n"
 
 

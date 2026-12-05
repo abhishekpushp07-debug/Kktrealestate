@@ -133,11 +133,52 @@ def hash_list(xs):
     return hashlib.sha256("\n".join(xs).encode()).hexdigest()[:16]
 
 
+def expected(db, exp: dict, perm: dict, roles_before: dict) -> dict:
+    """OA2: each expected write is justified only by its own check: new permission codes (plus route_refs-only
+    additions), roles that only GAINED the listed codes (by role name; nothing removed), a collection's document count."""
+    out = {}
+    if "permissions" in exp:
+        new = set(exp["permissions"]["new_codes"])
+        bad = {c: v for c, v in perm.items() if not (c in new or (v["fields"] == ["route_refs"] and not v["removed"]))}
+        out["permissions"] = {"new_codes": sorted(new & set(perm)), "unexpected": bad, "ok": not bad}
+    if "roles" in exp:
+        got, bad = {}, {}
+        for r in db.roles.find({}, {"_id": 0}):
+            o = roles_before.get(r["id"]) or {}
+            if o == r:
+                continue
+            add, rem = (
+                sorted(set(r.get("permissions") or []) - set(o.get("permissions") or [])),
+                sorted(set(o.get("permissions") or []) - set(r.get("permissions") or [])),
+            )
+            fields = sorted(k for k in set(o) | set(r) if o.get(k) != r.get(k))
+            got[r.get("name")] = {"added": add, "removed": rem, "fields": fields}
+            if (
+                rem
+                or set(add) - set(exp["roles"].get(r.get("name"), []))
+                or set(fields) - {"permissions", "defaults_applied", "updated_at"}
+            ):
+                bad[r.get("name")] = got[r.get("name")]
+        out["roles"] = {"changed": got, "unexpected": bad, "ok": bool(got) and not bad}
+    for coll, want in exp.items():
+        if coll not in ("permissions", "roles"):
+            n = db[coll].count_documents({})
+            out[coll] = {
+                "docs": n,
+                "indexes": sorted(i["name"] for i in db[coll].list_indexes()),
+                "ok": n == want["docs"],
+            }
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--src", required=True)
     ap.add_argument("--base-tree", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument(
+        "--expect", help="OA2: JSON of this pocket's expected writes beyond a plain restart (see expected())"
+    )
     a = ap.parse_args()
     cli = MongoClient(os.environ["MONGO_URL"])
     restore(a.src, DST)
@@ -152,6 +193,7 @@ def main():
     h1 = hashes(db)
     rep["release5_restart_writes"] = changed(h0, h1)
     perms_before = {d["code"]: d for d in db.permissions.find({}, {"_id": 0})}
+    roles_before = {d["id"]: d for d in db.roles.find({}, {"_id": 0})}
     home = (db.platform_settings.find_one({"key": "home_company_id"}) or {}).get("value")
 
     def counters():
@@ -183,8 +225,12 @@ def main():
                                "removed": sorted(set(o.get("route_refs") or []) - set(d.get("route_refs") or []))}  # fmt: skip
     rep["permissions_changed"] = perm
     intended_perm = all(v["fields"] == ["route_refs"] and not v["removed"] for v in perm.values())
+    exp = json.load(open(a.expect)) if a.expect else {}
+    rep["expected_writes"] = expected(db, exp, perm, roles_before) if exp else {}
     rep["release6_unintended_writes"] = [
-        c for c in rep["release6_extra_writes"] if not (c == "permissions" and intended_perm)
+        c
+        for c in rep["release6_extra_writes"]
+        if not (c == "permissions" and intended_perm) and not rep["expected_writes"].get(c, {}).get("ok")
     ]
     moves = set(diff(ctl["snap"], ctl["snap_b"])) | set(diff(live["snap"], ctl["snap"]))
     d = {

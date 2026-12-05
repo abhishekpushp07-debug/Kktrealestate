@@ -1,0 +1,27 @@
+dumped 384 responses -> /root/kkt_golden/new.json.gz; non-200: ['v3/bank-receipts?project0', 'v3/bills-vs-collection?project0', 'v3/customer-statement?project0', 'v3/day-book?project0', 'v3/sales-team?project0', 'v3/service-sla?project0', 'v3/visit-conversion?project0']
+golden from f95a751 vs working tree:
+known-noisy paths skipped: 8 (0 values incl. expected pending-cheques order) - /root/kkt_golden/noise.json
+DIFF $.v3/lead-ageing.body.rows[0].age_days: 17 -> 18
+DIFF $.v3/lead-ageing.body.rows[0].idle_days: 17 -> 18
+DIFF $.v3/lead-ageing.body.rows[1].age_days: 17 -> 18
+DIFF $.v3/lead-ageing.body.rows[1].idle_days: 17 -> 18
+DIFF $.v3/lead-ageing.body.rows[2].age_days: 17 -> 18
+DIFF $.v3/lead-ageing.body.rows[2].idle_days: 17 -> 18
+DIFF $.v3/lead-ageing.body.rows[3].age_days: 17 -> 18
+DIFF $.v3/lead-ageing.body.rows[3].idle_days: 17 -> 18
+DIFF $.v3/lead-ageing.body.rows[4].age_days: 17 -> 18
+DIFF $.v3/lead-ageing.body.rows[4].idle_days: 17 -> 18
+DIFF $.v3/lead-ageing.body.rows[5].age_days: 17 -> 18
+DIFF $.v3/lead-ageing.body.rows[5].idle_days: 17 -> 18
+DIFF $.v3/lead-ageing.body.rows[6].age_days: 17 -> 18
+DIFF $.v3/lead-ageing.body.rows[6].idle_days: 17 -> 18
+ORDER-ONLY (same rows, tied sort keys) $./api/reports/demand-vs-collection.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.universal/report:tower-complete.body.grid
+ORDER-ONLY (same rows, tied sort keys) $.universal/run:company.body.sections.inventory.grid
+ORDER-ONLY (same rows, tied sort keys) $.universal/run:inventory.body.sections.inventory.grid
+ORDER-ONLY (same rows, tied sort keys) $.universal/run:project.body.sections.inventory.grid
+ORDER-ONLY (same rows, tied sort keys) $.universal/section:inventory.body.sections.inventory.grid
+ORDER-ONLY (same rows, tied sort keys) $.v3/bills-vs-collection.body.rows
+      14  v3/lead-ageing
+384 responses compared: 14 differences, 0 added fields, 7 order-only lists
+EXIT 1
