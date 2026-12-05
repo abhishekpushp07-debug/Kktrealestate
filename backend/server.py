@@ -71,6 +71,7 @@ from routers import (
     masters_plus,
     milestones,
     notifications,
+    owner_app,
     parking,
     payments,
     pdfs,
@@ -1109,6 +1110,8 @@ for r in (
     signup.router,
     platform_console.router,
     site_reports.router,  # CX: Site Reports (SitePe), home company only
+    owner_app.router,  # OA1: owner app link / unlink / lock-state / me, home company only
+    owner_app.admin,
 ):
     api_router.include_router(r)
 

@@ -42,7 +42,15 @@ def test_renaming_a_report_in_the_registry_breaks_the_docs(monkeypatch):
     assert D.build()[0] != md
 
 
-def test_no_owner_app_route_is_live_yet():
+def test_only_oa1_routes_are_live():
+    """OA1 (REQ-1152): the live /owner-app/v1 routes are exactly the contract's live endpoints; OA2's stay 404."""
     from server import app
 
-    assert not [r.path for r in app.routes if "/owner-app" in getattr(r, "path", "")]  # REQ-1078: a spec until OA2
+    c = json.loads((D.DOCS / "contract.json").read_text())
+    want = {(e["method"], e["path"]) for e in c["endpoints"].values() if e.get("live")}
+    live = {(m, r.path) for r in app.routes if "/owner-app/v1" in getattr(r, "path", "") for m in r.methods}
+    assert live == want
+    assert not [e for e in c["endpoints"].values() if not e.get("live") and (e["method"], e["path"]) in live]
+    assert {r.path for r in app.routes if "/owner-app/" in getattr(r, "path", "")} - {p for _, p in live} == {
+        "/api/owner-app/admin/links", "/api/owner-app/admin/links/{lid}", "/api/owner-app/admin/links/{lid}/approve",
+        "/api/owner-app/admin/links/{lid}/reject", "/api/owner-app/admin/links/{lid}/revoke"}  # fmt: skip

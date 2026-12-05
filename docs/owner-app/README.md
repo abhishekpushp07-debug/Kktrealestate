@@ -4,7 +4,7 @@
 
 - **Every report** with its 10 points is in [`REPORTS.md`](REPORTS.md).
 - **The machine-readable contract**, with one sample answer per report, is [`contract.json`](contract.json).
-- **This is a spec:** no `/api/owner-app` route is live until OA2. Build against the contract and its samples.
+- **What is live (OA1):** `POST /link` (ask), `GET /link` (poll), `POST /unlink`, `GET /lock-state` and `GET /me`. `catalog`, `reports`, `health` and `unlock` answer 404 until OA2. Build those against the contract and its samples.
 
 ## 1. Name and look
 - **Name:** हिंदू (launcher label "हिंदू"). Package suggestion: `in.kkt.hindu`.
@@ -50,9 +50,14 @@
 ## 4. Linking a phone (first time only)
 1. On the Darbar screen tap "Link this phone".
 2. Enter **company code + phone number + PIN**: the person's website staff login (an Owner, or a partner with their own PIN).
-3. `POST /link` answers `pending`. The app shows "Waiting for the Owner to approve this phone on the website".
-4. The Owner approves the phone on the website (**OA1**: Settings → Owner app → Linked phones → Approve).
-   - The app polls `/link` every 15 s while open, and receives its device token on approval.
+3. `POST /link` (with a `device_id` and a `device_name`) answers `pending` and a one-time `poll_secret`. The app shows "Waiting for the Owner to approve this phone on the website".
+   - A wrong code, phone or PIN, or a person whose role lacks Owner app access, all get the same refusal. 5 wrong PINs lock that company + phone for 15 minutes (the website's own PIN lock).
+   - More than 10 link requests a minute from one network → `429 SLOW_DOWN`; wait `Retry-After` seconds.
+   - A request expires after 24 hours. A person has at most 3 waiting requests and 3 linked phones.
+4. The Owner approves the phone on the website (Settings → Owner app → Pending → Approve).
+   - The app polls `GET /link` with `Authorization: Bearer <poll_secret>` every 15 s while open. Pending → `401 LINK_PENDING`; rejected or expired → `401 LINK_REVOKED`.
+   - The first poll after approval returns the **device key**, once. Keep it in the Android Keystore; it is never shown again. Send it as `Authorization: Bearer <device key>` on every call.
+   - `GET /me` then answers the person's name, role and company.
 5. From then on, the PIN typed on the Darbar screen is checked against the PIN set at linking. The app keeps only a salted hash, never the PIN.
 - **Partners:** each partner links their own phone with their own login and PIN, and the Owner approves each one.
   - A partner sees exactly what their website rights allow. Without P5 rights there are no P5 figures at all.
@@ -63,9 +68,11 @@
   - The app then **wipes everything**: token, cached answers, remembered filters and PIN hash.
   - It returns to the empty Darbar screen with only "Link this phone".
 - **From the website:** the Owner can revoke a phone. On its next call the app gets `401 LINK_REVOKED` and wipes everything the same way, without saying why.
+- **The key also ends at once** when the person's website account is deactivated, their role loses Owner app access, or the company is suspended. A website PIN change does not end it.
 
 ## 6. Emergency lock (EL)
 - The app checks `GET /lock-state` on every open and refresh. A `409 LOCKED` answer counts too.
+- Until EL is built, a valid key always gets `{"locked": false}`.
 - **Locked:** a **plain white screen**, with no text, no Darbar and no way back until the lock is lifted on the website. Cached data stays encrypted and hidden.
 - **Lifted:** the next open shows the Darbar screen again.
 

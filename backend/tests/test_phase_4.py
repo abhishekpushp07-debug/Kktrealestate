@@ -14,6 +14,7 @@ load_dotenv("/app/frontend/.env")
 BASE = os.environ["REACT_APP_BACKEND_URL"].rstrip("/")
 PUBLIC_PREFIXES = (
     "/api/public",
+    "/api/owner-app/v1/link",  # OA1: the phone's link request (company code + phone + PIN) and its poll secret
     "/api/files/variants/",
     "/api/media/v/",
     "/api/photos/",

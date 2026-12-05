@@ -8807,6 +8807,47 @@
     "title": "LeadsOutPage",
     "type": "object"
    },
+   "LinkIn": {
+    "additionalProperties": false,
+    "properties": {
+     "company_code": {
+      "maxLength": 12,
+      "title": "Company Code",
+      "type": "string"
+     },
+     "device_id": {
+      "maxLength": 128,
+      "minLength": 8,
+      "title": "Device Id",
+      "type": "string"
+     },
+     "device_name": {
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Device Name",
+      "type": "string"
+     },
+     "phone": {
+      "maxLength": 20,
+      "title": "Phone",
+      "type": "string"
+     },
+     "pin": {
+      "maxLength": 12,
+      "title": "Pin",
+      "type": "string"
+     }
+    },
+    "required": [
+     "company_code",
+     "phone",
+     "pin",
+     "device_id",
+     "device_name"
+    ],
+    "title": "LinkIn",
+    "type": "object"
+   },
    "LoanIn": {
     "additionalProperties": false,
     "properties": {
@@ -12703,6 +12744,22 @@
      }
     },
     "title": "RemoveIn",
+    "type": "object"
+   },
+   "RenameIn": {
+    "additionalProperties": false,
+    "properties": {
+     "device_name": {
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Device Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "device_name"
+    ],
+    "title": "RenameIn",
     "type": "object"
    },
    "ReorderIn": {
@@ -44835,6 +44892,335 @@
     "summary": "Mark Read",
     "tags": [
      "notifications"
+    ]
+   }
+  },
+  "/api/owner-app/admin/links": {
+   "get": {
+    "operationId": "links_api_owner_app_admin_links_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Links",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/admin/links/{lid}": {
+   "patch": {
+    "operationId": "rename_api_owner_app_admin_links__lid__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "lid",
+      "required": true,
+      "schema": {
+       "title": "Lid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RenameIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Rename",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/admin/links/{lid}/approve": {
+   "post": {
+    "operationId": "approve_api_owner_app_admin_links__lid__approve_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "lid",
+      "required": true,
+      "schema": {
+       "title": "Lid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Approve",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/admin/links/{lid}/reject": {
+   "post": {
+    "operationId": "reject_api_owner_app_admin_links__lid__reject_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "lid",
+      "required": true,
+      "schema": {
+       "title": "Lid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Reject",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/admin/links/{lid}/revoke": {
+   "post": {
+    "operationId": "revoke_api_owner_app_admin_links__lid__revoke_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "lid",
+      "required": true,
+      "schema": {
+       "title": "Lid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Revoke",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/link": {
+   "get": {
+    "description": "REQ-1136\u20261138: poll with `Authorization: Bearer <poll secret>`. The first poll after approval gets the device key,\nonce; it is made then, so only its hash is ever stored.",
+    "operationId": "poll_link_api_owner_app_v1_link_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Poll Link",
+    "tags": [
+     "owner-app"
+    ]
+   },
+   "post": {
+    "description": "REQ-1133\u20261135, 1145: company code + phone + the person's own B3 PIN \u2192 a pending request and a one-time poll\nsecret. Every wrong part answers the same refusal and counts under the B3 lockout.",
+    "operationId": "ask_link_api_owner_app_v1_link_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/LinkIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Ask Link",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/lock-state": {
+   "get": {
+    "operationId": "lock_state_api_owner_app_v1_lock_state_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Lock State",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/me": {
+   "get": {
+    "operationId": "me_api_owner_app_v1_me_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Me",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/unlink": {
+   "post": {
+    "operationId": "unlink_api_owner_app_v1_unlink_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Unlink",
+    "tags": [
+     "owner-app"
     ]
    }
   },

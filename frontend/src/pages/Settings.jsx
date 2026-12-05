@@ -1,4 +1,5 @@
 import { SiteReportsCard } from "@/components/admin/SiteReportsCard";
+import { OwnerAppCard } from "@/components/admin/OwnerAppCard";
 import { plural } from "@/lib/format";
 import { CompanyDetailsWarning } from "@/components/common/EliteDoc";
 import { HistoryButton } from "@/components/common/HistoryTimeline";
@@ -513,6 +514,7 @@ export default function Settings() {
       )}
       <PropagationHealthCard />
       <SiteReportsCard />
+      <OwnerAppCard />
       {user?.is_super_admin && <CompanyCodeCard />}
       <form onSubmit={save} className="grid gap-5 lg:grid-cols-2">
         <div className="card space-y-4 p-5">

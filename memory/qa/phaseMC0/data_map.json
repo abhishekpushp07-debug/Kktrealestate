@@ -841,6 +841,16 @@
    "unscoped_sites": 0
   },
   {
+   "name": "owner_app_links",
+   "kind": "business",
+   "rows": 0,
+   "with_company_id": 0,
+   "pct_company_id": 100.0,
+   "in_db": false,
+   "query_sites": 0,
+   "unscoped_sites": 0
+  },
+  {
    "name": "owner_reset_tokens",
    "kind": "platform",
    "rows": 0,
@@ -40563,6 +40573,66 @@
    "path": "/api/site-reports/roles/{role_id}",
    "module": "routers.site_reports",
    "name": "role_setting_save"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/link",
+   "module": "routers.owner_app",
+   "name": "ask_link"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/link",
+   "module": "routers.owner_app",
+   "name": "poll_link"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/unlink",
+   "module": "routers.owner_app",
+   "name": "unlink"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/lock-state",
+   "module": "routers.owner_app",
+   "name": "lock_state"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/me",
+   "module": "routers.owner_app",
+   "name": "me"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/admin/links",
+   "module": "routers.owner_app",
+   "name": "links"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/admin/links/{lid}/approve",
+   "module": "routers.owner_app",
+   "name": "approve"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/admin/links/{lid}/reject",
+   "module": "routers.owner_app",
+   "name": "reject"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/admin/links/{lid}/revoke",
+   "module": "routers.owner_app",
+   "name": "revoke"
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/owner-app/admin/links/{lid}",
+   "module": "routers.owner_app",
+   "name": "rename"
   }
  ],
  "summary": {

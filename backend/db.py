@@ -116,6 +116,11 @@ async def _indexes_auth():
               partialFilterExpression={"company_code": {"$type": "string"}})  # fmt: skip
     await _ci(db.users, [("company_id", ASCENDING), ("pin_phone", ASCENDING)], unique=True, name="uniq_company_pin_phone",
               partialFilterExpression={"pin_phone": {"$type": "string"}})  # fmt: skip
+    await _ci(db.owner_app_links, "id", unique=True)  # OA1: hashes only (REQ-1139)
+    await _ci(db.owner_app_links, [("company_id", ASCENDING), ("key_hash", ASCENDING)], unique=True,
+              partialFilterExpression={"key_hash": {"$type": "string"}})  # fmt: skip
+    await _ci(db.owner_app_links, [("company_id", ASCENDING), ("poll_hash", ASCENDING)], unique=True)
+    await _ci(db.owner_app_links, [("company_id", ASCENDING), ("user_id", ASCENDING), ("status", ASCENDING)])
     await _ci(db.staff_requests, "id", unique=True)
     await _ci(db.staff_requests, [("company_id", ASCENDING), ("phone", ASCENDING)], unique=True,
               name="uniq_pending_staff_request", partialFilterExpression={"status": "pending"})  # fmt: skip

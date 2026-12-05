@@ -450,7 +450,9 @@ def test_new_owner_has_kkt_super_admin_access_minus_platform_only():
     f, out = _create()
     owner = set(requests.get(f"{API}/auth/me", headers=_h(out["access_token"])).json()["permissions"])
     kkt = set(requests.get(f"{API}/auth/me", headers=_h(session_token("admin@kkt.in", os.environ["TEST_PASSWORD"]))).json()["permissions"])  # fmt: skip
-    assert PLATFORM_PERMS <= kkt and owner == kkt - PLATFORM_PERMS
+    from services.owner_app import HOME_ONLY  # OA1: the owner app is KKT only (REQ-1149)
+
+    assert PLATFORM_PERMS <= kkt and HOME_ONLY <= kkt and owner == kkt - PLATFORM_PERMS - HOME_ONLY
     for code in ("audit.history.view", "audit.history.export", "users.staff.approve", "admin.settings.edit"):
         assert code not in kkt or code in owner, code
     h = _h(out["access_token"])
