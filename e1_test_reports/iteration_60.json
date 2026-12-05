@@ -1,0 +1,41 @@
+{
+ "phase": "B2",
+ "passed": 9,
+ "failed": 5,
+ "retest_needed": true,
+ "bugs": [
+  {"severity": "high", "title": "History PDF export fails for any non-trivial result set (ReportLab 'Flowable too large' -> job status 'stopped')",
+   "evidence": "POST /api/history/exports {format:pdf, filters:{}} -> GET /api/history/exports/{id} {status:'stopped', progress:90, rows:20046, error:\"Flowable <LongTable 19599 rows x 7 cols(tallest row 1635)> ... too large on page\"}; same with filters {kinds:'edited'} (rows 4698, tallest row 609 on page 2). A narrow filter (q=tscheck.b2view2@kkt.in) produces a PDF fine. Cause: some row cell (long change list) taller than a page; wrap/split or truncate cells in _pdf(). Blocks JRN-507 'Page x of y' verification on real data.",
+   "check": "test_tscheck_b2_signins_exports.py::test_pdf_pages_and_export_logged, test_tscheck_b2_privacy.py::test_exports_no_p5_words"},
+  {"severity": "medium", "title": "Old /audit link does not redirect history-only holders; shows 'Access restricted'",
+   "evidence": "tscheck.b2view2 (admin.history.view, no admin.audit.view) opening /audit?module=Customer stays on /audit with 'Access restricted' card. tscheck.b2owner (has both) is redirected to /history?modules=Customer correctly. The route guard for /audit (admin.audit.view) runs before AuditLog.jsx's REQ-930 Navigate. API healthy: GET /api/history as b2view2 -> 200.",
+   "check": "b2-access-accounts-and-audit-redirect"},
+  {"severity": "medium", "title": "System rows not labelled 'System — <job>'",
+   "evidence": "GET /api/history?people=system -> person.name values: 'System' (skipped customer, hold expired flat, queued message...), 'SLA job', 'Reminder automation'. services/history.py:322 uses user_name/actor_name or bare 'System'; no 'System — <job>' form, and generic rows carry no job name at all.",
+   "check": "test_tscheck_b2_readonly.py::test_write_methods_refused_and_system_label"},
+  {"severity": "low", "title": "390px: filters render inline, no filter bottom sheet",
+   "evidence": "At 390x844 as tscheck.b2view the history page shows cards and no sideways scroll (scrollWidth<=392, passes), but there is no 'Filters' button/bottom sheet - the full filter panel is stacked inline above the list (screenshot b2-phone-390-history-cards-cards.png). JRN-505 asks for a filter bottom sheet.",
+   "check": "b2-phone-390-history-cards"}
+ ],
+ "action_items": [
+  {"type": "note", "detail": "Employee activity endpoint (/api/history/people/{id}/activity) returns 200 with last sign-in; per-module today/week/month counts were not cross-checked against the list numerically."},
+  {"type": "note", "detail": "Flat status change (JRN-501) not exercised: no tscheck-owned flat available; fresh-change verified via tscheck customer phone change only."},
+  {"type": "note", "detail": "Browser checks run against preview URL because localhost:3000 bundle points API calls at REACT_APP_BACKEND_URL (preview)."}
+ ],
+ "checks": [
+  {"criterion": "JRN-498/506 rows + person tag", "name": "test_tscheck_b2_rows_filters.py::test_rows_newest_first_and_person_tag", "lane": "backend", "status": "passed", "evidence": "GET /api/history?limit=50 200, sorted desc, person name/role/phone/code; options people contains phone 9876500022"},
+  {"criterion": "JRN-500 multi-filter", "name": "test_tscheck_b2_rows_filters.py::test_multi_filter_count_agrees", "lane": "backend", "status": "passed", "evidence": "2 people + modules + kinds=edited + this month + project: all rows match; /history/count == paged list length"},
+  {"criterion": "JRN-499 record life story", "name": "test_tscheck_b2_record_story.py", "lane": "backend", "status": "passed", "evidence": "q=booking_number, flat_number, receipt_number all return rows incl. creation; new tscheck customer story oldest row = created"},
+  {"criterion": "JRN-501/502 detail + fresh change", "name": "test_tscheck_b2_fresh_change.py", "lane": "backend", "status": "passed", "evidence": "PATCH customer phone -> top row actor 'tscheck Owner (B2)', record.id, phone old->new; detail 200; around 200 same person"},
+  {"criterion": "JRN-501/502 detail + fresh change", "name": "b2-history-fresh-change-detail", "lane": "browser", "status": "passed", "evidence": "Row shows name·role·phone·ID, Phone before→after; detail sheet tabs This change/Whole record history/Same person ±30 min; Open record navigates to customer id; no undo/delete"},
+  {"criterion": "JRN-503 privacy", "name": "test_tscheck_b2_privacy.py::test_no_p5_or_secrets_for_b2view", "lane": "backend", "status": "passed", "evidence": "500 list rows + 40 details + options: no P5/Cash words (besides 'No-P5 Projects' role names), no secrets, no unmasked PAN/Aadhaar"},
+  {"criterion": "JRN-503 privacy", "name": "test_tscheck_b2_privacy.py::test_exports_no_p5_words", "lane": "backend", "status": "failed", "evidence": "xlsx clean of P5/Cash; full-scope PDF export job 'stopped' (Flowable too large)"},
+  {"criterion": "JRN-504 read-only + system rows", "name": "test_tscheck_b2_readonly.py", "lane": "backend", "status": "failed", "evidence": "PUT/PATCH/DELETE /api/history and /history/{id} refused (4xx) OK; system names ['Reminder automation','SLA job','System'] not 'System — <job>'"},
+  {"criterion": "JRN-505/507/508 sign-ins", "name": "test_tscheck_b2_signins_exports.py::test_signin_signout_wrong_password_unknown", "lane": "backend", "status": "passed", "evidence": "b2view2 signed in / signed out / wrong password rows; unknown email row 'Unknown' without raw email"},
+  {"criterion": "JRN-505/507/508 PDF + export logged", "name": "test_tscheck_b2_signins_exports.py::test_pdf_pages_and_export_logged", "lane": "backend", "status": "failed", "evidence": "PDF {kinds:edited} job stopped: LongTable 412 rows tallest row 609pt too large on page 2"},
+  {"criterion": "JRN-508 employee activity", "name": "test_tscheck_b2_signins_exports.py::test_employee_activity_matches_list", "lane": "backend", "status": "passed", "evidence": "GET /api/history/people/{id}/activity 200 with last sign-in"},
+  {"criterion": "JRN-505 phone 390", "name": "b2-phone-390-history-cards", "lane": "browser", "status": "failed", "evidence": "cards + no h-scroll + no P5 words OK; no Filters button / bottom sheet (filters inline)"},
+  {"criterion": "JRN-509 access", "name": "test_tscheck_b2_access.py", "lane": "backend", "status": "passed", "evidence": "accounts@kkt.in /history 403, /history/options 403, /audit-logs 200; b2view2 list 200, export POST 403; b2view xlsx export OK"},
+  {"criterion": "JRN-509 access", "name": "b2-access-accounts-and-audit-redirect", "lane": "browser", "status": "failed", "evidence": "accounts: /history hidden, /audit works; b2view2 /audit?module=Customer -> 'Access restricted' instead of redirect (owner redirect works)"}
+ ]
+}

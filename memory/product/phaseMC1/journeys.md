@@ -1,0 +1,49 @@
+# Phase MC1: Journeys (acceptance criteria)
+
+The golden-rule proof after every sub-pocket:
+- the harness vs phase-mc0 shows 0 differences;
+- FIN golden 0, Q-96 identical, tie-outs 0;
+- the identity check of every user's access shows 0 differences;
+- both suite modes pass with only the historic F5;
+- CI is clean and served == fresh.
+
+- **JRN-544 KKT sees exactly the same**
+  - steps: As Owner, an Account-only user, a Sales user and a phone+PIN staff user, open Home, a project, Building View, a booking, Customer 360, receipts, Roznamcha, all report hubs, Powerful reports and Global history.
+  - expected: Same screens, same numbers, same access and same P5 rules as phase-mc0.
+- **JRN-545 New records carry the company**
+  - steps: Create a tscheck booking, receipt, lead, document upload and role change; read them back from the database.
+  - expected: Every new row, including its ledger, audit, letter and file rows, carries KKT's company.
+- **JRN-546 Numbering continues**
+  - steps: Note the next booking, receipt, demand, lead and customer numbers before MC1c; create one of each after.
+  - expected: The numbers are exactly the ones predicted; no gap, no repeat.
+- **JRN-547 Settings unchanged**
+  - steps: Open Settings (SLA hours, visits, story mode, density, catalogues) and change one tscheck-safe value, then change it back.
+  - expected: Same values as before MC1; the change applies to KKT; history shows it.
+- **JRN-548 Portal and public site unchanged**
+  - steps: Open the customer portal as a tscheck customer and the public site pages; open a portal file.
+  - expected: Same as phase-mc0; the file opens; another company's file id gives not found.
+- **JRN-549 Stamping is safe**
+  - steps: Run the stamping on a release-4 copy and on the volume copy while timing Home and a booking; run it a second time.
+  - expected:
+    - A backup is verified first.
+    - 0 documents are left without a company, and money figures are identical.
+    - The second run changes nothing.
+    - Request p95 stays within Q-194.
+- **JRN-550 A failed collection stays visible**
+  - steps: In a lab run, make one collection's verification fail.
+  - expected: That collection stays in observe mode, System Health shows red, and KKT still sees all its rows.
+- **JRN-551 Lock on**
+  - steps: Switch enforce on for all verified collections; run the scope check; call a route with the company context removed (lab).
+  - expected:
+    - Scope check 0.
+    - The context-less call is refused with a safe error and logged.
+    - KKT is unchanged.
+- **JRN-552 Lab second company sees nothing of KKT**
+  - steps: In a scratch DB copy, add a second company with its own small data; call every GET route with its user; try KKT ids directly.
+  - expected: 0 KKT records anywhere; KKT ids give not found; the second company's own data is shown.
+- **JRN-553 Speed**
+  - steps: A/B timing with the guard enforce on vs phase-mc0.
+  - expected: Within Q-193.
+- **JRN-554 Rollback switch**
+  - steps: Flip one collection back to observe and then to enforce.
+  - expected: Instant; no data change; KKT unchanged both ways.

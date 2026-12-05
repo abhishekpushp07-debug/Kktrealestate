@@ -1,0 +1,13 @@
+PASS empty: /api/health 200
+PASS empty: owner logs in — 200
+PASS empty: demo admin refused
+PASS empty: masters + registers empty
+PASS empty: reference lists ready
+PASS empty: System Health fonts line — PDF fonts missing: NotoSans-Regular.ttf, NotoSans-Bold.ttf, NotoSerif-Regular.ttf, NotoSerif-Bold.ttf, DejaVuSans.ttf, DejaVuSans-Bold.ttf, DejaVuSans-Oblique.ttf, DejaVuSansMono.ttf
+PASS empty: Supabase dormant, health line clear — amber: Supabase: waiting for the production project keys (Manage Publishes → Secrets)
+FAIL data: login — 403
+Traceback (most recent call last):
+  File "/app/backend/tools/sim_prod_probe.py", line 67, in <module>
+    pay = {"id": inv["payment_id"]}
+                 ~~~^^^^^^^^^^^^^^
+TypeError: 'NoneType' object is not subscriptable

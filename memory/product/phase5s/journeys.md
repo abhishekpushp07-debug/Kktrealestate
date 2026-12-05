@@ -1,0 +1,72 @@
+# Phase 5S: Journeys (acceptance criteria)
+
+Every journey also needs the S8 proof: harness 0 differences, tie-out 0, oldmodel 8/8, the full suite with 0 new failures, and Q-96 identical. Measurements use the 4G-throttled browser profile (Fast 4G: 150 ms RTT, 1.6 Mbps down) plus the live Speed monitor.
+
+- **JRN-363 Truth harness exists and is green**
+  - steps: Record golden snapshots on the volume DB at the current main. Re-run them unchanged.
+  - expected:
+    - 0 differences on every listed endpoint.
+    - A deliberately changed value in a scratch copy is reported with its field path.
+- **JRN-364 Speed monitor shows real timings**
+  - steps: As Owner on the preview, open Home, Bookings, a booking, Customers, Masters, Reports and Universal on a throttled phone profile. Open System Health → Speed.
+  - expected:
+    - Each screen shows its p50 / p95 tap→ready time, its calls with server time and KB, and the budget column.
+    - Overhead is ≤ 2 ms per request.
+    - No PII in the samples.
+- **JRN-365 No cold-start wait**
+  - steps: Leave the live site idle (or simulate a cold backend on the preview). Open it on the phone.
+  - expected:
+    - The first screen is usable in ≤ 3 s.
+    - The Speed monitor counts a cold start only if the keep-warm failed.
+- **JRN-366 One call per screen, small payloads**
+  - steps: Open the booking page and the bookings list with the network panel on.
+  - expected:
+    - The booking page makes 1 API call (+ bootstrap), returns the same figures as before (harness) and transfers ≤ 60 KB.
+    - The bookings list transfers ≤ 60 KB per 50 rows, with the next page prefetched.
+- **JRN-367 Instant cached screens, never stale money**
+  - steps: Open a booking, go back, record a payment in another tab, then reopen the booking.
+  - expected:
+    - The screen shows instantly from cache with "Refreshing…".
+    - Within the same view it updates to the new balance.
+    - At no time is the old balance shown without "Refreshing…".
+- **JRN-368 Reports fast**
+  - steps: Open Reports, a v3 report, Universal and a Universal book on the 4G profile. Open them again. Download a book PDF twice.
+  - expected:
+    - The first section renders in ≤ 1 s, and repeat opens take ≤ 100 ms server time.
+    - The second PDF download of the same book is instant.
+    - The figures are identical (harness).
+- **JRN-369 Light app**
+  - steps: Load the login screen with a cold cache on the 4G profile.
+  - expected:
+    - ≤ 200 KB gz of JS + CSS before the login is usable.
+    - Report, PDF and chart chunks load only when opened.
+    - No `review/` files ship in the production build.
+- **JRN-370 Backend and database**
+  - steps: Run the perf budget on the volume DB (1,500 bookings), and explain() on every list and report query.
+  - expected:
+    - Server p95 ≤ 150 ms and ≤ 10 queries per request.
+    - Every query uses an index.
+    - Money writes keep transactions and w=majority (a test asserts it).
+- **JRN-371 Redis on and off**
+  - steps: Run with Redis configured, then with Redis unreachable.
+  - expected:
+    - With Redis, cross-copy cache hits work and invalidation reaches the other copy in ≤ 1 s.
+    - Unreachable, everything still works through the fallback, with no errors and no stale money.
+- **JRN-372 Logs stay small**
+  - steps: Run the suite of writes, then check the audit row sizes and System Health → database size.
+  - expected:
+    - New audit rows store diffs and are ≥ 5× smaller.
+    - TTL is active on telemetry collections. Legal and audit rows have no TTL.
+    - The size watchdog is visible.
+- **JRN-373 Load lab proves speed without real users**
+  - steps: On the preview side, generate the load company in a scratch DB, start the lab backend with production-like settings, and run the ramp 1 → 10 → 25 → 50 virtual staff (60 % browse, 25 % reports/Universal/books, 15 % writes) plus 3 throttled phone browsers. Then drop the scratch DBs.
+  - expected:
+    - A report per step shows p50 / p95 / p99 per endpoint and per screen, the error rate, CPU and memory, and query counts against Q-108…114, plus the max concurrency before p95 breaks budget.
+    - 0 errors at 25 concurrent users. Writes keep ledger tie-out 0 inside the lab DB.
+    - test_database counts and the Q-96 checksum are identical before and after the run. No lab DB is left behind.
+    - Every later pocket is re-run in the lab, with before/after numbers.
+- **JRN-374 Live site measured safely**
+  - steps: Run the anonymous probe against billpe.com/api/health and the static files every 10 min for 24 h.
+  - expected:
+    - It reports RTT, server time and the count of cold starts (first response > 5 s).
+    - No logins, writes or synthetic data on billpe.com.

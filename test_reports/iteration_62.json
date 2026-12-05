@@ -1,0 +1,62 @@
+{
+  "summary": "Retest of the iteration_61 findings F3D-1/2/3, plus one fresh JRN-354 Day-1 pass at 1280x800 against the build main.b9ce5970.js, using new tscheck-3d2-* records. Results: F3D-2 PASS. F3D-3 PASS on the UI; the PDF header still shows the old number (minor). F3D-1 PARTIAL: the schedule now sits below the plan select and the summary Flat row is fixed, but the table still needs a sideways scroll at 1280 (the P5 MODE and ACCOUNT columns are cut off). Also, its stage rows split by percentage (Casting P5 18L / Account 12L) while the real bill under P5-first was P5 30L / Account 0. Every regression step passed.",
+  "retest_results": {
+    "F3D-1": "PARTIAL / FAIL. PASS: schedule-preview is stacked below the Payment plan select. PASS: the summary Flat row shows 'tscheck-3d2-3BHK · 1,500 sq ft'. PASS: the booking row shows P5 6,00,000 / Account 4,00,000, matching bill DM-2627-25507. FAIL: the table has min-w-[520px] inside a card about 378px wide (the form column at 1280 is about 420px). Measured: parent scrollWidth 548 vs clientWidth 376, so a sideways scroll is still needed and the P5 MODE / ACCOUNT columns are hidden (screenshot 11g-schedule-in-view.jpg). FAIL: the stage rows use a flat percentage split, pctPaise(cash|account, %), in components/common/PaymentSchedule.jsx line 33. The wizard shows Casting P5 18,00,000 / Account 12,00,000 and Slab rows the same, but the real Casting bill DM-2627-25508 was P5 30,00,000 / Account 0 (P5-first, Account held until agreement). So the preview does not match how the booking will bill after the booking row.",
+    "F3D-2": "PASS. The dialog said 'total ₹30,00,000 (instalments ₹30,00,000 · P5 mode ₹30,00,000 / Account ₹0)', BK-2627-3326 ₹30,00,000. The bill raised, DM-2627-25508, was P5 ₹30,00,000 / Account ₹0 / Total ₹30,00,000, an exact match. The wording says 'P5 mode', with no 'Cash'. The preview loaded in 0.11s.",
+    "F3D-3": "PASS on the UI, minor issue in the PDF. pp-receipt-number shows 'P5/2627/00032' with 'ref KKT/2627/51427' underneath, and 'KKT/INV/2627/00029' with 'ref KKT/2627/51428'. The toast, booking receipts (bk-receipt-doc), ledger (ledger-doc) and /payments list (receipt-doc) all show the official number. The /print/receipt/:id header shows P5/2627/00032 and KKT/INV/2627/00029. The PDF (GET /api/payments/{id}/receipt.pdf, 200 application/pdf) has a 'Document no.' row 'P5/2627/00032 (ref KKT/2627/51427)' and ₹ is present in the text. BUT the title block of the PDF still reads 'No. KKT/2627/51427 · Date …': BrandedDoc(number=p['receipt_number']) in backend/services/pdf_builders.py build_receipt_pdf. So the most prominent number on the PDF is the internal one."
+  },
+  "regression_jrn354": {
+    "flat_type_1500": "PASS: 'Saleable area (used for booking) 1,500 sq ft'",
+    "floor_template_helper": "PASS: 'On by default — each flat gets the flat type's saleable area and rate; untick to set them per flat.'",
+    "tower_one_save": "PASS: toast 'Tower tscheck-3d2-Olive created — 3 floors, 9 flats'; chips show 1500 sq.ft",
+    "construction_no_plan": "PASS: 'No stage plan yet' with a Create stage plan link that carries project+block",
+    "stage_plan_empty_clear_all": "PASS: 0 prechecked; Clear all appears after picking and clears the picks",
+    "pp_due_when_booking": "PASS: row 1 '…Olive booking' preselects 'On booking date'",
+    "booking_bills_booking_row": "PASS: BK-2627-3326 billed DM-2627-25507 ₹10L (P5 6L / Acct 4L) at booking",
+    "casting_pct": "PASS: '30 % / cumulative 40 %'",
+    "official_numbers": "PASS: toast, receipts list, booking receipts and ledger",
+    "dues_list_ties": "PASS: 'Ties to ledger ✓', including filtered to tscheck-3d2-Project and book mode"
+  },
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "GET /api/payments/{id}/receipt.pdf", "issue": "The PDF title block shows 'No. KKT/2627/5xxxx' (receipt_number), not the official document_number. The official number appears only in the 'Document no.' kv row. The verification record also stores receipt_number."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "BookingWizard step 2 / SchedulePreview", "issue": "At 1280 the table (min-w 520) overflows its card (~376px client). It needs a sideways scroll, and the P5 MODE / ACCOUNT columns are not visible.", "selector": "[data-testid='schedule-preview']", "priority": "HIGH"},
+      {"component": "SchedulePreview (wizard)", "issue": "Stage rows split P5/Account by flat percentage, not the P5-first billing rule. Casting shows 18L/12L but bills 30L/0. Only the booking row matches.", "selector": "[data-testid='schedule-preview']", "priority": "HIGH"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Booking wizard step 2", "issues": ["Booking row 'Expected' is 24 Nov 2026 (booking date) but the bill's due date is 09 Dec 2026 (15-day grace). Low."]},
+      {"screen": "Booking page Payment schedule", "issues": ["Not-yet-due rows: Slab 1 (30%) shows P5 ₹24,00,000 / Account ₹0 and Slab 2 (30%) shows ₹0 / ₹0. This is correct under P5-first with Account held until agreement, but there is no 'held until agreement' hint, so it reads like a bug. Low/medium."]}
+    ]
+  },
+  "remaining_friction_by_design": [
+    "F3D-4 (medium): 'Show this update to customers' toggle is still ON by default in the stage-complete dialog.",
+    "F3D-7 (low): booking header and flat chips show the type code 'TD3E3BHK', not the name.",
+    "F3D-9 (low): booking page '10% constructed' before any stage, while Construction shows '0% · not started'.",
+    "Low: stage master codes are not auto-filled (the test filled them); 'Created' toasts stack (duplicate toasts); breadcrumb 'Construction stages' casing.",
+    "F3D-5, 8, 10, 11, 13–18: not re-examined in depth (unchanged by design per E1)."
+  ],
+  "test_report_links": ["/app/tests/e2e_3d2/"],
+  "action_items": [
+    "F3D-1: Let schedule-preview fit at 1280. Either span the schedule across the form+summary columns, drop min-w-[520px] / compress the Trigger column, or hide 'Expected' at md. All 7 columns must be visible without a sideways scroll.",
+    "F3D-1: Make the wizard SchedulePreview apply the P5-first rule (as dues_engine.schedule does with BR.step), so the stage rows show the split the booking will bill (Casting P5 30L / Account 0, not 18L / 12L).",
+    "F3D-3: In build_receipt_pdf, pass number=p.get('document_number') or p['receipt_number'] to BrandedDoc, so the PDF title shows the official number."
+  ],
+  "critical_code_review_comments": [
+    "PaymentSchedule.jsx SchedulePreview line 33 uses pctPaise(cash|account, percent). This duplicates the billing logic and ignores the billing rule; the backend schedule() already has the right logic. Consider a backend preview endpoint (e.g. reuse the dues_engine schedule on a draft booking) as the single source of truth.",
+    "pdf_builders.build_receipt_pdf: _record_verification and BrandedDoc both still use receipt_number."
+  ],
+  "updated_files": ["/app/tests/e2e_3d2/* (copied from e2e_3d with tscheck-3d2 names; s0_project.py new; dispatch_event for cu-project/tower options; s9 prints bills; s12 measures schedule overflow)"],
+  "success_rate": {"backend": "n/a (PDF via curl: 1 minor)", "frontend": "~90% (F3D-2 pass, F3D-3 pass, F3D-1 partial; 10/10 regression steps pass)"},
+  "seed_data_creation": "Created (not deleted, as instructed): flat type tscheck-3d2-3BHK (TD3E3BHK); floor template tscheck-3d2-FT; stages tscheck-3d2-Olive booking / Casting / Slab 1 / Slab 2 (TD3E*); project tscheck-3d2-Project (TD3EPRJ, id 7f543a6e-2120-4bb6-a113-760ec2dde44f); tower tscheck-3d2-Olive (OLV, block 75f5605f-d7ed-4fad-9695-6fc22f14b674); stage plan; payment plan tscheck-3d2-Olive – tscheck-3d2-CLP; customer tscheck-3d2-Cust CUST-2627-7985 (phone 9876003302); booking BK-2627-3326 (f4043b45-d1a4-463e-8ebe-3c99e5f1866e) on OLV-301; price set on OLV-301 and OLV-302 (the OLV-302 wizard draft was discarded); Casting stage completed (DM-2627-25507/25508); payments P5/2627/00032 (9494e681-…) ₹6L and KKT/INV/2627/00029 (dacbc22e-…) ₹4,04,000 NEFT, instrument TSCHECK3D2UTR01. Owner data was not touched.",
+  "test_credentials": "admin@kkt.in / Kkt@12345 (from /app/memory/test_credentials.md)",
+  "retest_needed": true,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Scripts are in /app/tests/e2e_3d2 (h.py logs in, state in /tmp/3d2_state.json; /tmp/3d2_project_url, 3d2_cust_url, 3d2_booking_url). For F3D-1, rerun s12_wizard_schedule.py (OLV-302): check the 'SCHED parent scroll/client' line (scrollWidth must be <= clientWidth) and that Casting shows P5 30,00,000 / Account 0. For the PDF, curl /api/payments/{id}/receipt.pdf with a Bearer token from POST /api/auth/login, then use pypdf; the header line 'No. …' should be the official number. Use new tscheck-3d3 names for a full fresh pass.",
+  "rca of the issue": "F3D-1 overflow: the wizard grid is lg:grid-cols-[220px_minmax(0,1fr)_280px] and the step-2 form card is ~420px wide at 1280. The schedule card is overflow-x-auto, and the table min-w-[520px] forces a scroll. F3D-1 split: SchedulePreview computes the client side proportionally; only the booking row matches, because the 10% booking row is within the Account cap. F3D-3 PDF header: BrandedDoc number argument = receipt_number."
+}

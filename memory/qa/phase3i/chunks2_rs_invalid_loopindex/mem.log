@@ -1,0 +1,225 @@
+chunk 0 peak 6692 MB · heavy: none
+  RSS COMMAND         COMMAND
+1959356 mongod        /usr/bin/mongod --bind_ip_all
+1346864 mongod        mongod --replSet rs0 --port 27018 --dbpath /app/.eqtmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --
+182212 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8031 --log-level warning --timeout-keep-alive 120
+146888 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+124996 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+119772 MainThread     node /usr/bin/mongodb-mcp-server --transport http --httpHost=0.0.0.0 --httpPort=8020 --readOnly --dangerousHostBinding
+90172 python          python -m pytest tests/test_audit_history.py tests/test_browser_controls_gate.py tests/test_business_day.py tests/test
+chunk 1 peak 7398 MB · heavy: tests/test_demo_refresh.py
+  RSS COMMAND         COMMAND
+1907320 mongod        /usr/bin/mongod --bind_ip_all
+1413532 mongod        mongod --replSet rs0 --port 27018 --dbpath /app/.eqtmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --
+146892 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+141816 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8031 --log-level warning --timeout-keep-alive 120
+125004 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+119800 MainThread     node /usr/bin/mongodb-mcp-server --transport http --httpHost=0.0.0.0 --httpPort=8020 --readOnly --dangerousHostBinding
+86904 python          /root/.venv/bin/python -u -c import sys;exec(eval(sys.stdin.readline()))
+chunk 2 peak 8043 MB · heavy: none
+  RSS COMMAND         COMMAND
+1907316 mongod        /usr/bin/mongod --bind_ip_all
+1443556 mongod        mongod --replSet rs0 --port 27018 --dbpath /app/.eqtmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --
+186312 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8031 --log-level warning --timeout-keep-alive 120
+146888 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+125004 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+119804 MainThread     node /usr/bin/mongodb-mcp-server --transport http --httpHost=0.0.0.0 --httpPort=8020 --readOnly --dangerousHostBinding
+90852 python          /root/.venv/bin/python -u -c import sys;exec(eval(sys.stdin.readline()))
+chunk 3 peak 8191 MB · heavy: none
+  RSS COMMAND         COMMAND
+1907008 mongod        /usr/bin/mongod --bind_ip_all
+1499648 mongod        mongod --replSet rs0 --port 27018 --dbpath /app/.eqtmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --
+146836 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+145016 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8031 --log-level warning --timeout-keep-alive 120
+125000 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+119820 MainThread     node /usr/bin/mongodb-mcp-server --transport http --httpHost=0.0.0.0 --httpPort=8020 --readOnly --dangerousHostBinding
+85808 python          python -m pytest tests/test_import_hygiene.py tests/test_index_audit.py tests/test_index_key_recognition.py tests/test
+chunk 4 peak 7683 MB · heavy: tests/test_memory_scale.py
+  RSS COMMAND         COMMAND
+1906964 mongod        /usr/bin/mongod --bind_ip_all
+1546648 mongod        mongod --replSet rs0 --port 27018 --dbpath /app/.eqtmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --
+146732 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+142864 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8031 --log-level warning --timeout-keep-alive 120
+125004 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+119824 MainThread     node /usr/bin/mongodb-mcp-server --transport http --httpHost=0.0.0.0 --httpPort=8020 --readOnly --dangerousHostBinding
+90156 python          python -m pytest tests/test_locality_pincodes.py tests/test_master_links_resolve.py tests/test_no_dynamic_exec.py test
+chunk 5 peak 8191 MB · heavy: none
+  RSS COMMAND         COMMAND
+1907040 mongod        /usr/bin/mongod --bind_ip_all
+1592412 mongod        mongod --replSet rs0 --port 27018 --dbpath /app/.eqtmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --
+146776 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+144420 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8031 --log-level warning --timeout-keep-alive 120
+126960 python         /root/.venv/bin/python -u -c import sys;exec(eval(sys.stdin.readline()))
+125724 python         /root/.venv/bin/python -u -c import sys;exec(eval(sys.stdin.readline()))
+125004 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+chunk 6 peak 7905 MB · heavy: none
+  RSS COMMAND         COMMAND
+1906972 mongod        /usr/bin/mongod --bind_ip_all
+1594936 mongod        mongod --replSet rs0 --port 27018 --dbpath /app/.eqtmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --
+146772 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+125004 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+119840 MainThread     node /usr/bin/mongodb-mcp-server --transport http --httpHost=0.0.0.0 --httpPort=8020 --readOnly --dangerousHostBinding
+85384 python          python -m pytest tests/test_phase3e_entry.py tests/test_phase3e_visit_hours.py tests/test_phase3e_waivers.py tests/tes
+83052 MainThread      node /bin/yarn start
+chunk 7 peak 7646 MB · heavy: none
+  RSS COMMAND         COMMAND
+1906944 mongod        /usr/bin/mongod --bind_ip_all
+1584968 mongod        mongod --replSet rs0 --port 27018 --dbpath /app/.eqtmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --
+172764 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8031 --log-level warning --timeout-keep-alive 120
+149036 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8039
+146776 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+145720 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8038
+125004 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+chunk 8 peak 7693 MB · heavy: none
+  RSS COMMAND         COMMAND
+1906844 mongod        /usr/bin/mongod --bind_ip_all
+1596348 mongod        mongod --replSet rs0 --port 27018 --dbpath /app/.eqtmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --
+146636 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+125004 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+119864 MainThread     node /usr/bin/mongodb-mcp-server --transport http --httpHost=0.0.0.0 --httpPort=8020 --readOnly --dangerousHostBinding
+89132 python          python -m pytest tests/test_phase3m_consistency.py tests/test_phase_11a.py tests/test_phase_11b.py tests/test_phase_11
+83144 MainThread      node /bin/yarn start
+chunk 9 peak 8048 MB · heavy: none
+  RSS COMMAND         COMMAND
+1907412 mongod        /usr/bin/mongod --bind_ip_all
+1636108 mongod        mongod --replSet rs0 --port 27018 --dbpath /app/.eqtmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --
+297780 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8031 --log-level warning --timeout-keep-alive 120
+231124 python         /root/.venv/bin/python -u -c import sys;exec(eval(sys.stdin.readline()))
+146864 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+125004 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+119880 MainThread     node /usr/bin/mongodb-mcp-server --transport http --httpHost=0.0.0.0 --httpPort=8020 --readOnly --dangerousHostBinding
+chunk 10 peak 7689 MB · heavy: none
+  RSS COMMAND         COMMAND
+1907356 mongod        /usr/bin/mongod --bind_ip_all
+1636484 mongod        mongod --replSet rs0 --port 27018 --dbpath /app/.eqtmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --
+179780 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8031 --log-level warning --timeout-keep-alive 120
+146852 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+125004 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+119888 MainThread     node /usr/bin/mongodb-mcp-server --transport http --httpHost=0.0.0.0 --httpPort=8020 --readOnly --dangerousHostBinding
+86836 python          python -m pytest tests/test_phase_9.py tests/test_phase_a_print.py tests/test_phase_b4_backend_sanity.py tests/test_ph
+chunk 11 peak 8191 MB · heavy: tests/test_phase_l.py
+  RSS COMMAND         COMMAND
+1907084 mongod        /usr/bin/mongod --bind_ip_all
+1639436 mongod        mongod --replSet rs0 --port 27018 --dbpath /app/.eqtmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --
+228668 mongorestore   mongorestore --uri=mongodb://127.0.0.1:27018/?replicaSet=rs0 --archive --nsFrom=kkt_test.* --nsTo=kkt_drill_src_test.*
+154772 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8031 --log-level warning --timeout-keep-alive 120
+153892 python         /root/.venv/bin/python -u -c import sys;exec(eval(sys.stdin.readline()))
+146856 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+125004 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+chunk 1 peak 6474 MB · heavy: tests/test_demo_refresh.py
+  RSS COMMAND         COMMAND
+1498680 mongod        /usr/bin/mongod --bind_ip_all
+1429600 mongod        mongod --replSet rs0 --port 27018 --dbpath /app/.eqtmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --
+146876 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+140152 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8031 --log-level warning --timeout-keep-alive 120
+125004 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+119932 MainThread     node /usr/bin/mongodb-mcp-server --transport http --httpHost=0.0.0.0 --httpPort=8020 --readOnly --dangerousHostBinding
+86908 python          /root/.venv/bin/python -u -c import sys;exec(eval(sys.stdin.readline()))
+chunk 2 peak 7026 MB · heavy: none
+  RSS COMMAND         COMMAND
+1498656 mongod        /usr/bin/mongod --bind_ip_all
+1462492 mongod        mongod --replSet rs0 --port 27018 --dbpath /app/.eqtmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --
+185584 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8031 --log-level warning --timeout-keep-alive 120
+146844 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+125004 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+119940 MainThread     node /usr/bin/mongodb-mcp-server --transport http --httpHost=0.0.0.0 --httpPort=8020 --readOnly --dangerousHostBinding
+90792 python          /root/.venv/bin/python -u -c import sys;exec(eval(sys.stdin.readline()))
+chunk 3 peak 7261 MB · heavy: none
+  RSS COMMAND         COMMAND
+1498644 mongod        /usr/bin/mongod --bind_ip_all
+1489808 mongod        mongod --replSet rs0 --port 27018 --dbpath /app/.eqtmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --
+163520 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8031 --log-level warning --timeout-keep-alive 120
+146872 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+125000 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+119948 MainThread     node /usr/bin/mongodb-mcp-server --transport http --httpHost=0.0.0.0 --httpPort=8020 --readOnly --dangerousHostBinding
+111236 python         /root/.venv/bin/python -c import server
+chunk 4 peak 6947 MB · heavy: tests/test_memory_scale.py
+  RSS COMMAND         COMMAND
+1567104 mongod        mongod --replSet rs0 --port 27018 --dbpath /app/.eqtmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --
+1498572 mongod        /usr/bin/mongod --bind_ip_all
+148412 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8031 --log-level warning --timeout-keep-alive 120
+146884 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+125004 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+119952 MainThread     node /usr/bin/mongodb-mcp-server --transport http --httpHost=0.0.0.0 --httpPort=8020 --readOnly --dangerousHostBinding
+92928 python          /root/.venv/bin/python -u -c import sys;exec(eval(sys.stdin.readline()))
+chunk 5 peak 7482 MB · heavy: none
+  RSS COMMAND         COMMAND
+1598480 mongod        mongod --replSet rs0 --port 27018 --dbpath /app/.eqtmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --
+1498420 mongod        /usr/bin/mongod --bind_ip_all
+152612 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8031 --log-level warning --timeout-keep-alive 120
+146864 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+143184 python         /root/.venv/bin/python -u -c import sys;exec(eval(sys.stdin.readline()))
+142776 python         /root/.venv/bin/python -u -c import sys;exec(eval(sys.stdin.readline()))
+125004 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+chunk 6 peak 7218 MB · heavy: none
+  RSS COMMAND         COMMAND
+1599524 mongod        mongod --replSet rs0 --port 27018 --dbpath /app/.eqtmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --
+1499056 mongod        /usr/bin/mongod --bind_ip_all
+146856 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+125004 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+119968 MainThread     node /usr/bin/mongodb-mcp-server --transport http --httpHost=0.0.0.0 --httpPort=8020 --readOnly --dangerousHostBinding
+87636 python          python -m pytest tests/test_phase3_booking_page.py tests/test_phase3e_entry.py tests/test_phase3e_visit_hours.py tests
+83708 MainThread      node /bin/yarn start
+chunk 7 peak 6919 MB · heavy: none
+  RSS COMMAND         COMMAND
+1596956 mongod        mongod --replSet rs0 --port 27018 --dbpath /app/.eqtmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --
+1499008 mongod        /usr/bin/mongod --bind_ip_all
+174408 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8031 --log-level warning --timeout-keep-alive 120
+147284 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8038
+147284 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8039
+146888 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+125004 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+chunk 8 peak 7005 MB · heavy: none
+  RSS COMMAND         COMMAND
+1597596 mongod        mongod --replSet rs0 --port 27018 --dbpath /app/.eqtmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --
+1499024 mongod        /usr/bin/mongod --bind_ip_all
+146876 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+125004 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+119988 MainThread     node /usr/bin/mongodb-mcp-server --transport http --httpHost=0.0.0.0 --httpPort=8020 --readOnly --dangerousHostBinding
+87596 python          python -m pytest tests/test_phase3i_txn_runner.py tests/test_phase3m_consistency.py tests/test_phase_11a.py tests/test
+83708 MainThread      node /bin/yarn start
+chunk 9 peak 7354 MB · heavy: none
+  RSS COMMAND         COMMAND
+1645076 mongod        mongod --replSet rs0 --port 27018 --dbpath /app/.eqtmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --
+1498996 mongod        /usr/bin/mongod --bind_ip_all
+365656 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8031 --log-level warning --timeout-keep-alive 120
+228112 python         /root/.venv/bin/python -u -c import sys;exec(eval(sys.stdin.readline()))
+146876 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+127936 python         /root/.venv/bin/python -u -c import sys;exec(eval(sys.stdin.readline()))
+125004 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+chunk 10 peak 7144 MB · heavy: none
+  RSS COMMAND         COMMAND
+1645088 mongod        mongod --replSet rs0 --port 27018 --dbpath /app/.eqtmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --
+1498988 mongod        /usr/bin/mongod --bind_ip_all
+169240 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8031 --log-level warning --timeout-keep-alive 120
+146876 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+125004 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+120008 MainThread     node /usr/bin/mongodb-mcp-server --transport http --httpHost=0.0.0.0 --httpPort=8020 --readOnly --dangerousHostBinding
+86880 python          python -m pytest tests/test_phase_8b.py tests/test_phase_9.py tests/test_phase_a_print.py tests/test_phase_b4_backend_
+chunk 11 peak 7384 MB · heavy: tests/test_phase_j4_files.py tests/test_phase_k_ops.py tests/test_phase_l.py
+  RSS COMMAND         COMMAND
+1646024 mongod        mongod --replSet rs0 --port 27018 --dbpath /app/.eqtmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --
+1499060 mongod        /usr/bin/mongod --bind_ip_all
+305420 mongodump      mongodump --uri=mongodb://127.0.0.1:27018/?replicaSet=rs0 --db=kkt_test --archive --quiet
+201024 mongorestore   mongorestore --uri=mongodb://127.0.0.1:27018/?replicaSet=rs0 --archive --nsFrom=kkt_test.* --nsTo=kkt_drill_src_test.*
+148220 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8031 --log-level warning --timeout-keep-alive 120
+147280 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+125004 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+chunk 11 peak 6160 MB · heavy: none
+  RSS COMMAND         COMMAND
+1480440 mongod        /usr/bin/mongod --bind_ip_all
+1341948 mongod        mongod --replSet rs0 --port 27018 --dbpath /tmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --logpath
+182508 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8031 --log-level warning --timeout-keep-alive 120
+147276 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+125196 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+120072 MainThread     node /usr/bin/mongodb-mcp-server --transport http --httpHost=0.0.0.0 --httpPort=8020 --readOnly --dangerousHostBinding
+89644 python          /root/.venv/bin/python -u -c import sys;exec(eval(sys.stdin.readline()))
+chunk 1 peak 7236 MB · heavy: tests/test_demo_refresh.py
+  RSS COMMAND         COMMAND
+1483420 mongod        /usr/bin/mongod --bind_ip_all
+1430460 mongod        mongod --replSet rs0 --port 27018 --dbpath /tmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --logpath
+147280 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+142024 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8031 --log-level warning --timeout-keep-alive 120
+125196 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+120096 MainThread     node /usr/bin/mongodb-mcp-server --transport http --httpHost=0.0.0.0 --httpPort=8020 --readOnly --dangerousHostBinding
+88644 python          python -m pytest tests/test_demo_refresh.py -n 1 -v -p no:cacheprovider --tb=line -rfE

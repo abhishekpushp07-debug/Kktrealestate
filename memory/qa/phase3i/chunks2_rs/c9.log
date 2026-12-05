@@ -1,0 +1,198 @@
+COMMIT b89de99:3fdd37d files: tests/test_phase3j_pricing.py tests/test_phase3j_three_totals.py tests/test_phase3m_consistency.py tests/test_phase_11a.py tests/test_phase_11b.py tests/test_phase_11c.py tests/test_phase_11e.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
+rootdir: /app/backend
+configfile: pytest.ini
+plugins: anyio-4.15.1, asyncio-1.4.0, xdist-3.8.0, platformdirs-4.13.5, locust-2.47.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+created: 2/2 workers
+2 workers [88 items]
+
+scheduling tests via LoadScopeScheduling
+
+tests/test_phase_11a.py::test_bucket_cap_race_exactly_one_succeeds 
+tests/test_phase3j_pricing.py::test_table_has_at_least_30_cases 
+[gw0] [  1%] PASSED tests/test_phase3j_pricing.py::test_table_has_at_least_30_cases 
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-241 owner \u20b992 L] 
+[gw0] [  2%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[JRN-241 owner \u20b992 L] 
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-241 parking 4 L + other 1 L identical] 
+[gw0] [  3%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[JRN-241 parking 4 L + other 1 L identical] 
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-209 discount + 1 %] 
+[gw0] [  4%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[JRN-209 discount + 1 %] 
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-210 P5 8 L \u2192 5 %] 
+[gw0] [  5%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[JRN-210 P5 8 L \u2192 5 %] 
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-211 account exactly 45,00,000 \u2192 1 %] 
+[gw0] [  6%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[JRN-211 account exactly 45,00,000 \u2192 1 %] 
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-211 account 45,00,001 \u2192 5 %] 
+[gw0] [  7%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[JRN-211 account 45,00,001 \u2192 5 %] 
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-212 typing account fills P5] 
+[gw0] [  9%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[JRN-212 typing account fills P5] 
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-213 rate set by hand 5 % below threshold] 
+[gw0] [ 10%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[JRN-213 rate set by hand 5 % below threshold] 
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-213 set by hand stays through split change] 
+[gw0] [ 11%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[JRN-213 set by hand stays through split change] 
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-213 use auto \u2192 threshold rule] 
+[gw0] [ 12%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[JRN-213 use auto \u2192 threshold rule] 
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-242 maintenance GST on 18 %] 
+[gw0] [ 13%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[JRN-242 maintenance GST on 18 %] 
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-242 + parking GST on 18 %] 
+[gw0] [ 14%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[JRN-242 + parking GST on 18 %] 
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-242 maintenance 12 % set by hand] 
+[gw0] [ 15%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[JRN-242 maintenance 12 % set by hand] 
+tests/test_phase3j_pricing.py::test_pricing_case[JRN-242 both off \u2192 back] 
+[gw0] [ 17%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[JRN-242 both off \u2192 back] 
+tests/test_phase3j_pricing.py::test_pricing_case[optional GST never moves the 1 %/5 % test] 
+[gw0] [ 18%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[optional GST never moves the 1 %/5 % test] 
+tests/test_phase3j_pricing.py::test_pricing_case[other-cost GST switched on per line] 
+[gw0] [ 19%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[other-cost GST switched on per line] 
+tests/test_phase3j_pricing.py::test_pricing_case[other-cost GST second line at 5 %] 
+[gw0] [ 20%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[other-cost GST second line at 5 %] 
+tests/test_phase3j_pricing.py::test_pricing_case[Masters preset turns maintenance GST on] 
+[gw0] [ 21%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[Masters preset turns maintenance GST on] 
+tests/test_phase3j_pricing.py::test_pricing_case[Masters preset 12 % on parking] 
+[gw0] [ 22%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[Masters preset 12 % on parking] 
+tests/test_phase3j_pricing.py::test_pricing_case[booking switches a preset off] 
+[gw0] [ 23%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[booking switches a preset off] 
+tests/test_phase3j_pricing.py::test_pricing_case[60 / 40 lakh \u2192 1 %] 
+[gw0] [ 25%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[60 / 40 lakh \u2192 1 %] 
+tests/test_phase3j_pricing.py::test_pricing_case[50 / 50 lakh \u2192 5 %] 
+[gw0] [ 26%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[50 / 50 lakh \u2192 5 %] 
+tests/test_phase3j_pricing.py::test_pricing_case[P5 \u20b90 allowed] 
+[gw0] [ 27%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[P5 \u20b90 allowed] 
+tests/test_phase3j_pricing.py::test_pricing_case[GST on account set to 0 %] 
+[gw0] [ 28%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[GST on account set to 0 %] 
+tests/test_phase3j_pricing.py::test_pricing_case[discount as \u20b9 total] 
+[gw0] [ 29%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[discount as \u20b9 total] 
+tests/test_phase3j_pricing.py::test_pricing_case[no discount] 
+[gw0] [ 30%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[no discount] 
+tests/test_phase3j_pricing.py::test_pricing_case[fractional discount rate rounds half up] 
+[gw0] [ 31%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[fractional discount rate rounds half up] 
+tests/test_phase3j_pricing.py::test_pricing_case[0 parking] 
+[gw0] [ 32%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[0 parking] 
+tests/test_phase3j_pricing.py::test_pricing_case[parking per sq ft \u20b9200] 
+[gw0] [ 34%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[parking per sq ft \u20b9200] 
+tests/test_phase3j_pricing.py::test_pricing_case[2 parking on one fixed line] 
+[gw0] [ 35%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[2 parking on one fixed line] 
+tests/test_phase3j_pricing.py::test_pricing_case[maintenance per sq ft \u20b9240 inside the split] 
+[gw0] [ 36%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[maintenance per sq ft \u20b9240 inside the split] 
+tests/test_phase3j_pricing.py::test_pricing_case[per sq ft rounding half up] 
+[gw0] [ 37%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[per sq ft rounding half up] 
+tests/test_phase3j_pricing.py::test_pricing_case[fractional area] 
+[gw0] [ 38%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[fractional area] 
+tests/test_phase3j_pricing.py::test_pricing_case[project rounding nearest 1000] 
+[gw0] [ 39%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[project rounding nearest 1000] 
+tests/test_phase3j_pricing.py::test_pricing_case[GST rounding to the rupee] 
+[gw0] [ 40%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[GST rounding to the rupee] 
+tests/test_phase3j_pricing.py::test_pricing_case[discount = flat value, parking remains] 
+[gw0] [ 42%] PASSED tests/test_phase3j_pricing.py::test_pricing_case[discount = flat value, parking remains] 
+tests/test_phase3j_pricing.py::test_pricing_refusals[inp0-P5_MISSING] 
+[gw0] [ 43%] PASSED tests/test_phase3j_pricing.py::test_pricing_refusals[inp0-P5_MISSING] 
+tests/test_phase3j_pricing.py::test_pricing_refusals[inp1-ACCOUNT_ZERO] 
+[gw0] [ 44%] PASSED tests/test_phase3j_pricing.py::test_pricing_refusals[inp1-ACCOUNT_ZERO] 
+tests/test_phase3j_pricing.py::test_pricing_refusals[inp2-SPLIT_MISMATCH] 
+[gw0] [ 45%] PASSED tests/test_phase3j_pricing.py::test_pricing_refusals[inp2-SPLIT_MISMATCH] 
+tests/test_phase3j_pricing.py::test_pricing_refusals[inp3-SPLIT_MISMATCH] 
+[gw0] [ 46%] PASSED tests/test_phase3j_pricing.py::test_pricing_refusals[inp3-SPLIT_MISMATCH] 
+tests/test_phase3j_pricing.py::test_pricing_refusals[inp4-VALIDATION_ERROR] 
+[gw0] [ 47%] PASSED tests/test_phase3j_pricing.py::test_pricing_refusals[inp4-VALIDATION_ERROR] 
+tests/test_phase3j_pricing.py::test_pricing_refusals[inp5-VALIDATION_ERROR] 
+[gw0] [ 48%] PASSED tests/test_phase3j_pricing.py::test_pricing_refusals[inp5-VALIDATION_ERROR] 
+tests/test_phase3j_pricing.py::test_discount_above_flat_value_refused 
+[gw0] [ 50%] PASSED tests/test_phase3j_pricing.py::test_discount_above_flat_value_refused 
+tests/test_phase3j_pricing.py::test_per_sqft_needs_area_and_ready 
+[gw0] [ 51%] PASSED tests/test_phase3j_pricing.py::test_per_sqft_needs_area_and_ready 
+tests/test_phase3j_pricing.py::test_locked_lines_must_match 
+[gw0] [ 52%] PASSED tests/test_phase3j_pricing.py::test_locked_lines_must_match 
+tests/test_phase3j_pricing.py::test_three_totals_new_and_old_model 
+[gw0] [ 53%] PASSED tests/test_phase3j_pricing.py::test_three_totals_new_and_old_model 
+tests/test_phase_11c.py::test_customers_list_filters_and_shape 
+[gw0] [ 54%] PASSED tests/test_phase_11c.py::test_customers_list_filters_and_shape 
+tests/test_phase_11c.py::test_customers_filters_lifecycle_and_has_overdue 
+[gw0] [ 55%] PASSED tests/test_phase_11c.py::test_customers_filters_lifecycle_and_has_overdue 
+tests/test_phase_11c.py::test_customers_rm_options 
+[gw0] [ 56%] PASSED tests/test_phase_11c.py::test_customers_rm_options 
+tests/test_phase_11c.py::test_payments_demands_open 
+[gw0] [ 57%] PASSED tests/test_phase_11c.py::test_payments_demands_open 
+tests/test_phase_11c.py::test_payments_requires_idempotency_key 
+[gw0] [ 59%] PASSED tests/test_phase_11c.py::test_payments_requires_idempotency_key 
+tests/test_phase_11c.py::test_payment_idempotency_replay 
+[gw0] [ 60%] PASSED tests/test_phase_11c.py::test_payment_idempotency_replay 
+tests/test_phase_11c.py::test_payment_cap_exceeds 
+[gw0] [ 61%] PASSED tests/test_phase_11c.py::test_payment_cap_exceeds 
+tests/test_phase_11c.py::test_customer_ledgers_combined_sum 
+[gw0] [ 62%] PASSED tests/test_phase_11c.py::test_customer_ledgers_combined_sum 
+tests/test_phase_11c.py::test_home_includes_ageing_counts 
+[gw0] [ 63%] PASSED tests/test_phase_11c.py::test_home_includes_ageing_counts 
+tests/test_phase_11e.py::test_reports_collections_csv 
+[gw1] [ 64%] PASSED tests/test_phase_11a.py::test_bucket_cap_race_exactly_one_succeeds 
+tests/test_phase_11a.py::test_last_payment_ignores_reversed 
+[gw0] [ 65%] PASSED tests/test_phase_11e.py::test_reports_collections_csv 
+tests/test_phase_11e.py::test_reports_presets_crud 
+[gw0] [ 67%] PASSED tests/test_phase_11e.py::test_reports_presets_crud 
+tests/test_phase_11e.py::test_flat_types_include_usage 
+[gw0] [ 68%] PASSED tests/test_phase_11e.py::test_flat_types_include_usage 
+tests/test_phase_11e.py::test_roles_list 
+[gw0] [ 69%] PASSED tests/test_phase_11e.py::test_roles_list 
+tests/test_phase_11e.py::test_create_and_update_user 
+[gw0] [ 70%] PASSED tests/test_phase_11e.py::test_create_and_update_user 
+tests/test_phase_11e.py::test_service_requests_list 
+[gw0] [ 71%] PASSED tests/test_phase_11e.py::test_service_requests_list 
+tests/test_phase_11e.py::test_quick_customer_create 
+[gw0] [ 72%] PASSED tests/test_phase_11e.py::test_quick_customer_create 
+tests/test_phase3j_three_totals.py::test_three_totals_hold_their_laws_on_the_booking_page 
+[gw1] [ 73%] PASSED tests/test_phase_11a.py::test_last_payment_ignores_reversed 
+tests/test_phase_11a.py::test_document_project_scope_404 
+[gw0] [ 75%] PASSED tests/test_phase3j_three_totals.py::test_three_totals_hold_their_laws_on_the_booking_page 
+tests/test_phase3j_three_totals.py::test_list_customer360_and_bills_raised_show_the_same_figures 
+[gw1] [ 76%] PASSED tests/test_phase_11a.py::test_document_project_scope_404 
+tests/test_phase_11a.py::test_erasure_scrubs_portal_and_tickets 
+[gw0] [ 77%] PASSED tests/test_phase3j_three_totals.py::test_list_customer360_and_bills_raised_show_the_same_figures 
+tests/test_phase3j_three_totals.py::test_booking_level_reports_carry_the_three_totals 
+[gw1] [ 78%] PASSED tests/test_phase_11a.py::test_erasure_scrubs_portal_and_tickets 
+tests/test_phase_11a.py::test_visit_links_revoked_on_completed 
+[gw0] [ 79%] PASSED tests/test_phase3j_three_totals.py::test_booking_level_reports_carry_the_three_totals 
+tests/test_phase3j_three_totals.py::test_bookings_csv_and_home_period_carry_the_three_totals 
+[gw1] [ 80%] PASSED tests/test_phase_11a.py::test_visit_links_revoked_on_completed 
+tests/test_phase_11a.py::test_catalogue_bundle_etag_and_inline_add 
+[gw0] [ 81%] PASSED tests/test_phase3j_three_totals.py::test_bookings_csv_and_home_period_carry_the_three_totals 
+tests/test_phase_11b.py::TestProjectSetupSave::test_put_stages_idempotent 
+[gw1] [ 82%] PASSED tests/test_phase_11a.py::test_catalogue_bundle_etag_and_inline_add 
+tests/test_phase_11a.py::test_project_setup_hierarchy_errors 
+[gw1] [ 84%] PASSED tests/test_phase_11a.py::test_project_setup_hierarchy_errors 
+tests/test_phase_11a.py::test_crm_profile_communication_timeline 
+[gw0] [ 85%] PASSED tests/test_phase_11b.py::TestProjectSetupSave::test_put_stages_idempotent 
+tests/test_phase_11b.py::TestProjectSetupSave::test_put_plans_idempotent 
+[gw1] [ 86%] PASSED tests/test_phase_11a.py::test_crm_profile_communication_timeline 
+tests/test_phase_11a.py::test_three_ledgers_and_customer_ledgers 
+[gw0] [ 87%] PASSED tests/test_phase_11b.py::TestProjectSetupSave::test_put_plans_idempotent 
+tests/test_phase_11b.py::TestProjectSetupSave::test_put_pricing_idempotent 
+[gw1] [ 88%] PASSED tests/test_phase_11a.py::test_three_ledgers_and_customer_ledgers 
+tests/test_phase_11a.py::test_bootstrap_include_cursor_snapshot 
+[gw0] [ 89%] PASSED tests/test_phase_11b.py::TestProjectSetupSave::test_put_pricing_idempotent 
+tests/test_phase_11b.py::TestProjectSetupSave::test_put_towers_name_only 
+[gw1] [ 90%] PASSED tests/test_phase_11a.py::test_bootstrap_include_cursor_snapshot 
+tests/test_phase3m_consistency.py::test_cancel_deduction_saved_equals_preview[explicit-0] 
+[gw0] [ 92%] PASSED tests/test_phase_11b.py::TestProjectSetupSave::test_put_towers_name_only 
+tests/test_phase_11b.py::TestDashboardHome::test_get_dashboard_home_200 
+[gw0] [ 93%] PASSED tests/test_phase_11b.py::TestDashboardHome::test_get_dashboard_home_200 
+tests/test_phase_11b.py::TestDashboardHome::test_dashboard_home_unauth 
+[gw0] [ 94%] PASSED tests/test_phase_11b.py::TestDashboardHome::test_dashboard_home_unauth 
+tests/test_phase_11b.py::TestProjectSetupBundle::test_get_setup_shape 
+[gw0] [ 95%] PASSED tests/test_phase_11b.py::TestProjectSetupBundle::test_get_setup_shape 
+tests/test_phase_11b.py::TestFlatsPagination::test_flats_page_size_200 
+[gw0] [ 96%] PASSED tests/test_phase_11b.py::TestFlatsPagination::test_flats_page_size_200 
+[gw1] [ 97%] PASSED tests/test_phase3m_consistency.py::test_cancel_deduction_saved_equals_preview[explicit-0] 
+tests/test_phase3m_consistency.py::test_cancel_deduction_saved_equals_preview[blank-policy] 
+[gw1] [ 98%] PASSED tests/test_phase3m_consistency.py::test_cancel_deduction_saved_equals_preview[blank-policy] 
+tests/test_phase3m_consistency.py::test_stage_undo_voids_the_removed_bills_letters 
+[gw1] [100%] PASSED tests/test_phase3m_consistency.py::test_stage_undo_voids_the_removed_bills_letters 
+
+=============================== warnings summary ===============================
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 88 passed, 2 warnings in 13.59s ========================
+======================= 88 passed, 2 warnings in 13.59s ========================

@@ -1,0 +1,25 @@
+{
+  "iteration": 19, "phase": "3IR", "mode": "retest",
+  "passed": 8, "failed": 1,
+  "retest_needed": true,
+  "bugs": [
+    {"severity": "high", "title": "System Health 3IR lines not shown: frontend serves a stale production build",
+     "evidence": "API GET /api/admin/ops -> 200 with review_3ir {transaction_mode:{mode:'ordered-writes+compensation',confirmed:true}, holds_without_future_expiry:[], cache_too_large:{}, lease_renewals:{count:0}, zero_access_indexes:[{index,accesses:0,since}...], offsite_backup...}. Browser (preview URL, admin, /settings): ops-fast-cache visible but ops-review-3ir / ops-transaction-mode not found (30s). Served bundle /static/js/main.ecde4a29.js is /app/frontend/build built 2026-11-20 17:08 UTC; SystemHealth.jsx (with Review3IR) modified 2026-11-21 02:28 UTC; grep 'ops-review-3ir' in served bundle = 0. Fix: rebuild frontend (yarn build) / restart frontend so the new code is served."}
+  ],
+  "action_items": [
+    {"type": "rebuild_frontend", "detail": "Rebuild/redeploy frontend then re-run browser check 3ir-system-health-new-lines by name."},
+    {"type": "note", "detail": "Unused indexes UI line shows only a count ('Indexes with 0 accesses (kept, for review): N'); criterion asks for a list with access counts — API has the list, UI renders only the count. Lease-renewal and too-large lines render only when non-zero/non-empty (by code)."},
+    {"type": "note", "detail": "JRN-230 verified against localhost:8001: evil Origin gets no Access-Control-* (preflight 400); preview origin gets allow-origin+credentials. Edge '*' CORS on public URL is outside app (spec deviation)."}
+  ],
+  "checks": [
+    {"criterion": "JRN-230 Foreign site gets nothing", "name": "test_tscheck_3i_advance_and_hardening.py::test_cors_evil_origin", "lane": "backend", "status": "passed", "evidence": "OPTIONS/GET localhost:8001/api/health Origin evil.example -> no access-control-* headers (OPTIONS 400). Preview origin -> access-control-allow-origin: https://hindu-oa2-preview--14w2803g.preview.emergentagent.com"},
+    {"criterion": "JRN-230 openapi", "name": "test_tscheck_3i_advance_and_hardening.py::test_openapi", "lane": "backend", "status": "passed", "evidence": "GET /api/openapi.json 200"},
+    {"criterion": "JRN-231 Health shows the pool", "name": "test_tscheck_3i_advance_and_hardening.py::test_health_pool_and_mode", "lane": "backend", "status": "passed", "evidence": "GET /api/health 200 db_pool {max:40,min:2}, transaction_mode 'ordered-writes+compensation'; no mongodb/password/secret strings"},
+    {"criterion": "System Health new lines", "name": "3ir-system-health-new-lines", "lane": "browser", "status": "failed", "evidence": "ops-review-3ir not rendered; stale build served (see bugs[0]). Console: 2x 404 resource."},
+    {"criterion": "JRN-237 No stuck holds (API)", "name": "test_tscheck_3ir_hold_future.py", "lane": "backend", "status": "passed", "evidence": "PATCH /flats/{id}/status Hold no expiry -> 422; past expiry -> 422 'Hold expiry must be in the future' (HOLD_EXPIRY_PAST); future expiry -> 200 Hold; release -> 200 Available (restored)"},
+    {"criterion": "JRN-237 bulk paths", "name": "test_tscheck_hold_expiry.py", "lane": "backend", "status": "passed", "evidence": "3 paths reject Hold without expiry with 422, state unchanged"},
+    {"criterion": "Regression: money correctness", "name": "test_tscheck_3i_money_agree.py + test_tscheck_3i_fresh_after_save.py + test_advance_one_number", "lane": "backend", "status": "passed", "evidence": "Ramesh Jha C-404, Sanjay Jha A-301, Meera Thakur B-203 booking=C360=Outstanding whole rupees; receipt+reversal restores all surfaces incl as-of today; Advances total == Outstanding advance"},
+    {"criterion": "Regression: speed budgets", "name": "test_tscheck_3i_reports_speed.py + test_tscheck_3i_hot_screens.py", "lane": "backend", "status": "passed", "evidence": "reports <300ms, hot screens <200ms server time; 12/12 3i tests passed twice"},
+    {"criterion": "Advance one number", "name": "test_tscheck_3i_advance_and_hardening.py::test_advance_one_number", "lane": "backend", "status": "passed", "evidence": "Cash+Account+Other = Total advance = outstanding v3/v2 = advance-holders"}
+  ]
+}

@@ -1,0 +1,8 @@
+Q-169 first page: p50 14.2 ms · p95 15.0 ms · 50 rows (n=30)
+Q-169 filtered page (Booking + edited): p50 55.1 ms · p95 59.9 ms · 50 rows (n=30)
+Q-169 filtered page (one person): p50 14.4 ms · p95 15.6 ms · 50 rows (n=30)
+Q-169 record search BK-2526-3849 (hot + archive): p50 33.2 ms · p95 38.0 ms · 50 rows (n=30)
+Q-169 first page incl. archive: p50 15.4 ms · p95 15.8 ms · 50 rows (n=30)
+deep paging: 20 pages × 100 in 370 ms
+exit 0
+dropped

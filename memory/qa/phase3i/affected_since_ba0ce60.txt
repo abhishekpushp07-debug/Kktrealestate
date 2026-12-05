@@ -1,0 +1,2 @@
+tests/test_project_cover.py
+tests/test_project_photos.py

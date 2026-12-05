@@ -1,0 +1,153 @@
+{
+ "routes": {
+  "/dashboard": {
+   "chunk_error": false,
+   "text_chars": 1415
+  },
+  "/projects": {
+   "chunk_error": false,
+   "text_chars": 852
+  },
+  "/customers": {
+   "chunk_error": false,
+   "text_chars": 5173
+  },
+  "/bookings": {
+   "chunk_error": false,
+   "text_chars": 4875
+  },
+  "/payments": {
+   "chunk_error": false,
+   "text_chars": 2908
+  },
+  "/leads": {
+   "chunk_error": false,
+   "text_chars": 6512
+  },
+  "/service-requests": {
+   "chunk_error": false,
+   "text_chars": 1990
+  },
+  "/reports": {
+   "chunk_error": false,
+   "text_chars": 4103
+  },
+  "/reports/exports": {
+   "chunk_error": false,
+   "text_chars": 259
+  },
+  "/reports/universal": {
+   "chunk_error": false,
+   "text_chars": 3575
+  },
+  "/reports/v3/collections": {
+   "chunk_error": false,
+   "text_chars": 3494
+  },
+  "/reports/collections": {
+   "chunk_error": false,
+   "text_chars": 2261
+  },
+  "/demands": {
+   "chunk_error": false,
+   "text_chars": 17756
+  },
+  "/agreement-desk": {
+   "chunk_error": false,
+   "text_chars": 13927
+  },
+  "/roznamcha": {
+   "chunk_error": false,
+   "text_chars": 685
+  },
+  "/documents": {
+   "chunk_error": false,
+   "text_chars": 858
+  },
+  "/construction": {
+   "chunk_error": false,
+   "text_chars": 314
+  },
+  "/masters": {
+   "chunk_error": false,
+   "text_chars": 978
+  },
+  "/website/settings": {
+   "chunk_error": false,
+   "text_chars": 787
+  },
+  "/website/notices": {
+   "chunk_error": false,
+   "text_chars": 435
+  },
+  "/settings": {
+   "chunk_error": false,
+   "text_chars": 14295
+  },
+  "/settings/catalogues": {
+   "chunk_error": false,
+   "text_chars": 1887
+  },
+  "/settings/definitions": {
+   "chunk_error": false,
+   "text_chars": 14601
+  },
+  "/users": {
+   "chunk_error": false,
+   "text_chars": 1278
+  },
+  "/roles": {
+   "chunk_error": false,
+   "text_chars": 1369
+  },
+  "/audit": {
+   "chunk_error": false,
+   "text_chars": 2213
+  },
+  "/admin/audit-logs": {
+   "chunk_error": false,
+   "text_chars": 2213
+  },
+  "/admin/access-control": {
+   "chunk_error": false,
+   "text_chars": 484
+  },
+  "/site-visits": {
+   "chunk_error": false,
+   "text_chars": 667
+  },
+  "/family": {
+   "chunk_error": false,
+   "text_chars": 252
+  },
+  "/project-loans": {
+   "chunk_error": false,
+   "text_chars": 264
+  },
+  "/messaging": {
+   "chunk_error": false,
+   "text_chars": 10346
+  },
+  "/flats": {
+   "chunk_error": false,
+   "text_chars": 2298
+  },
+  "/customers/new": {
+   "chunk_error": false,
+   "text_chars": 1043
+  },
+  "/bookings/new": {
+   "chunk_error": false,
+   "text_chars": 461
+  }
+ },
+ "errors": [],
+ "offline_then_online": {
+  "chunk_requests_failed_offline": 5,
+  "chunk_error": false,
+  "text_chars": 3575
+ },
+ "chunk_gone": {
+  "banner": "A new version is available \u2014 reload"
+ }
+}

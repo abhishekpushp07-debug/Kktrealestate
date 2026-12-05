@@ -1,0 +1,44 @@
+# Phase B4: Journeys (acceptance criteria)
+
+The golden-rule proof carries over: the harness vs phase-b3 shows only intended differences, the goldens 0, Q-96 identical, both suite modes give 0 new failures, CI is clean, and served == fresh. Never touch production storage from preview.
+
+- **JRN-527 Nightly copy lands in Supabase**
+  - steps: Trigger the nightly backup path on preview (as the scheduler would), then open System Health.
+  - expected:
+    - "Supabase copy: <date time> · <size> · <N> parts · verified ✓".
+    - The Supabase preview folder holds N parts and a manifest; no part exceeds 45 MB.
+- **JRN-528 Big backup is split, not skipped**
+  - steps: Run the backup against the volume copy (or with the file limit set to 5 MB in a lab run).
+  - expected: Many parts, each within the limit, all verified; nothing is skipped for size.
+- **JRN-529 Back up now**
+  - steps: As Owner press "Back up to Supabase now"; press it again while it runs.
+  - expected:
+    - A progress bar, then verified ✓ for both stores, and a history row.
+    - The second press says "A backup is already running".
+- **JRN-530 Failure is loud and retried**
+  - steps: In a lab run, make the Supabase upload fail (bad key or network).
+  - expected:
+    - System Health shows "Supabase copy failed — <reason>" in red.
+    - A retry happens within the hour.
+    - The Emergent copy still shows verified ✓.
+- **JRN-531 A corrupt part is caught**
+  - steps: In a lab run, change one byte of one uploaded part, then run the verify step.
+  - expected: Verification fails naming that part; the night is not marked verified.
+- **JRN-532 Storage nearly full**
+  - steps: In a lab run, simulate Supabase use at 80 % and then at 92 %.
+  - expected: Amber "Supabase storage 80% full" while the copy still runs; at 92 %, "Supabase copy skipped — storage 92% full". Customer uploads still work.
+- **JRN-533 Restore from Supabase**
+  - steps: Run the restore drill from the latest Supabase copy.
+  - expected:
+    - Counts and the Q-96 checksum equal the source.
+    - The scratch DB is dropped afterwards.
+    - The restore guide lists the exact steps used.
+- **JRN-534 Retention**
+  - steps: In a lab run with dated fake backups (days 1…32), run the prune.
+  - expected: Backups older than 30 days are removed only after the newest is verified; with no verified newer copy, nothing is removed.
+- **JRN-535 Nothing else changed**
+  - steps: Use "Download backup now" and check the nightly Emergent copy and System Health's old lines.
+  - expected: They behave exactly as before.
+- **JRN-536 App stays fast during a backup**
+  - steps: Time Home, a booking and one Powerful report while a volume backup runs.
+  - expected: Within Q-185 and Q-186.

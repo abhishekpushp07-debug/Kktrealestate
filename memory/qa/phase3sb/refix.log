@@ -1,0 +1,24 @@
+bringing up nodes...
+bringing up nodes...
+
+.....F.............................................                      [100%]
+[3S] real File & media storage writes this suite: 0
+[3SB] real Supabase writes this suite: 0
+
+=================================== FAILURES ===================================
+_____________ test_story_sequences_have_no_gaps_inside_one_rebuild _____________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_story_logic.py:42: in test_story_sequences_have_no_gaps_inside_one_rebuild
+    assert not _snapshot_result()["gaps"]
+E   AssertionError: assert not ['payments KKT/2627: 3 gap(s) inside this rebuild, first [51367, 51369, 51370]']
+=============================== warnings summary ===============================
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_story_logic.py::test_story_sequences_have_no_gaps_inside_one_rebuild
+1 failed, 50 passed, 2 warnings in 63.50s (0:01:03)
+exit 1

@@ -1,0 +1,20 @@
+[1] Masters
+     → 3BHK-QA B09C · 4 flats: 2×3BHK-QA B09C, 2×2BHK-A · 6 stages · 100.0% · 8 charge heads
+[2] Project + Tower A from template
+     → floors=3 flats=12 stage_plan=QA 6 stages B09C plans=['QA CLP B09C*'] warnings=[] inventory={'Available': 12, 'Hold': 0, 'Booked': 0, 'Sold': 0, 'Blocked': 0, 'total': 12, 'inventory_value': 0.0} readiness={}
+[3] Flat A-201: 1,250 × ₹5,200 + parking ₹2,50,000 + maintenance 3×24
+     → price=₹6,500,000 status=Available parking=P-B09C ps_row=null statement_totals={"bill_raised_paise": 0, "bill_raised": 0.0, "received_paise": 0, "received": 0.0, "balance_signed_paise": 0, "balance_signed": 0.0, "balance_status": "Settled"
+[4] Customer QA Ramesh
+     → CUST-2627-7880 counts={'bookings': 0, 'bookings_all': 0, 'demands': 0, 'receipts': 0, 'documents': 0, 'tickets': 0, 'construction': 0}
+[5] Booking A-201 → QA Ramesh (GST 5 %, CLP default)
+     → flat=Booked total_final=₹6,724,500 charges=[('GST', '₹134,500')] c360_bookings=1 c360_summary={"agreement_paise": 672450000, "balance_paise": 67245000, "bill_raised_paise": 67245000, "received_paise": 0} bills_today=[('DM-2627-25141', '₹659,000', 'Open')] other_charges_demanded=₹13,450 cost_sheet=200/b'%PDF' allotment=200/b'%PDF' documents=0 ps_row={"id": "b3b68a81-1f19-42c1-a4fc-ca52bca4fd35", "tower": "A", "booking_number": "BK-2627-3257", "customer": "QA Ramesh B09C", "flat_number": "A-201", "bill_raised_paise": 67245000, "bill_raised": 672450.0, "received_paise audit_actions=['booking.create', 'demand.create']
+[6] Payment: P5 mode ₹5,00,000 auto
+     → allocations=[('Booking', '₹390,000'), ('Advance (no open bill)', '₹110,000')] preview_match=True ledger_rows=2 balance=₹172,450 paid=₹500,000 receipt_pdf=200 roznamcha_has_receipt=True bills=[('DM-2627-25141', 'Partially Paid')]
+[7] Construction: Tower A → '1st Slab' complete
+     → new_bills=[('DM-2627-25142', '1st Slab', '₹988,500')] documents_now=2 statement_totals={"bill_raised_paise": 168112500, "bill_raised": 1681125.0, "received_paise": 50000000, "received": 500000.0, "balance_signed_paise": -118112500, "balance_signed": -1181125.0, "balance_status": "Due"}
+[8] Overdue / ageing
+     → [('DM-2526-15356', 'Overdue', '90+')] (backdated manual demand — as-of shifting not used)
+[9] Cancel booking (policy deduction)
+     → booking=Cancelled flat=Available slot=Attached demands=['Cancelled'] cancellation={'received_paise': '₹500,000', 'deduction_paise': '₹500,000', 'charges_due_paise': '₹0', 'refund_paise': '₹0', 'forfeiture_paise': '₹500,000'} refunds=1 ps_row=True c360_status=[] c360_counts={'bookings': 0, 'bookings_all': 1, 'demands': 0, 'receipts': 1, 'documents': 3, 'tickets': 0, 'construction': 1} docs_void=[('cancellation', False), ('allotment', True), ('demand', True)]
+[10] Cleanup via audited paths
+     → integrity_findings 0 → 0 · tiles_equal=True · projects 3→3 customers 82→82 bookings 82→83

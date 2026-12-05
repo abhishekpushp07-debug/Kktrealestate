@@ -1,0 +1,43 @@
+# Phase MC4: Journeys (acceptance criteria)
+
+The golden-rule proof for KKT: harness, FIN golden, Q-96, tie-outs, identity and PDF text show 0 differences vs phase-mc3-r1. Both suites pass with only the historic F5, the isolation proof passes, CI is clean, and served == fresh.
+
+- **JRN-580 Standard English everywhere**
+  - steps: As a tscheck company's Owner, open every menu screen, a booking, receipts, Customer 360, the Cash Day Book, report hubs, Powerful reports, a PDF receipt and agreement, and an Excel export.
+  - expected: "Cash", "Cash receipt", "Cash Day Book", "Cash desk" and the company's own name; never P5, Roznamcha, Counter or KKT.
+- **JRN-581 KKT unchanged**
+  - steps: As KKT Owner-level, Account-only and Sales users, open the same screens and PDFs.
+  - expected: Exactly as before: P5, Roznamcha, KKT and all figures; no band; no pop-up.
+- **JRN-582 Cash band**
+  - steps: In a tscheck company booking, add cash receipts of ₹1,00,000, then ₹60,000, then ₹50,000.
+  - expected:
+    - Green, then amber (₹1,60,000 is 80 %), then red with "Cash for this booking is now ₹2,10,000 — above the ₹2,00,000 limit".
+    - The receipt is still saved, and a history row "Cash limit crossed" is written.
+    - The s.185 note is shown.
+- **JRN-583 Include**
+  - steps: Make a tscheck booking with Account ₹40,00,000 and Cash ₹5,00,000; at the last step choose Include.
+  - expected:
+    - Agreement value ₹45,00,000 on the summary and the agreement PDF.
+    - GST and the 10 % cap computed on ₹45,00,000.
+    - "Cash in agreement value: Included"; history row.
+- **JRN-584 Ignore, not default**
+  - steps: Another booking with cash; choose Ignore, then No.
+  - expected: Agreement value = Account only; the next booking asks again.
+- **JRN-585 Ignore as default**
+  - steps: Choose Ignore, then Yes; make another booking with cash; then re-enable in Settings → Bookings.
+  - expected:
+    - No pop-up on the next booking, which is treated as Ignore.
+    - The setting change is in history.
+    - After re-enabling, the pop-up returns.
+- **JRN-586 Closed without choosing**
+  - steps: Close the pop-up with X, or by tapping outside.
+  - expected: The booking is treated as Ignore.
+- **JRN-587 Wording scan**
+  - steps: Run the automated wording scan as a Standard English company.
+  - expected: 0 forbidden words (Q-208).
+- **JRN-588 Phone**
+  - steps: At 390 px, use the band, the pop-up (both buttons and the default question) and Settings → Bookings.
+  - expected: All fit; 44 px controls; no sideways scroll.
+- **JRN-589 Isolation still holds**
+  - steps: Run the MC3 proof incl. own_links.
+  - expected: 0 leaks.

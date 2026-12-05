@@ -1,0 +1,52 @@
+bringing up nodes...
+bringing up nodes...
+
+............F.......F...F............                                    [100%]
+[3S] real File & media storage writes this suite: 0
+
+=================================== FAILURES ===================================
+________________________ test_same_content_stored_once _________________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_phase3sb.py:183: in test_same_content_stored_once
+    assert _stats()["writes"] == before + 1
+E   assert 166 == (164 + 1)
+_________________ test_200mb_upload_resumes_after_dropped_part _________________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_phase_j4_files.py:85: in test_200mb_upload_resumes_after_dropped_part
+    and 'filename="deed-scan.pdf"' in d.headers["Content-Disposition"]
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.venv/lib/python3.11/site-packages/requests/structures.py:65: in __getitem__
+    return self._store[key.lower()][1]
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'content-disposition'
+________________ test_corrupt_image_does_not_stop_variant_batch ________________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_phase_j4_files.py:148: in test_corrupt_image_does_not_stop_variant_batch
+    assert img.status_code == 200 and img.headers["Cache-Control"].endswith("immutable") and img.content[:4] == b"RIFF"
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/root/.venv/lib/python3.11/site-packages/requests/structures.py:65: in __getitem__
+    return self._store[key.lower()][1]
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+E   KeyError: 'cache-control'
+=============================== warnings summary ===============================
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+../../root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41
+../../root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41
+  /root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+tests/test_upload_storage_errors.py::test_part_upload_needs_no_object_storage
+  /root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854: DeprecationWarning: 'crypt' is deprecated and slated for removal in Python 3.13
+    from crypt import crypt as _crypt
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_phase3sb.py::test_same_content_stored_once - assert 166 == ...
+FAILED tests/test_phase_j4_files.py::test_200mb_upload_resumes_after_dropped_part
+FAILED tests/test_phase_j4_files.py::test_corrupt_image_does_not_stop_variant_batch
+3 failed, 34 passed, 5 warnings in 41.82s
+exit 1

@@ -1,0 +1,28 @@
+{
+  "same_region_0ms": {
+    "sign_p95_ms": 49.3,
+    "confirm_p95_ms": 56.9,
+    "view_p95_ms": 4.3,
+    "list50_first_paint_p95_ms": 445.4
+  },
+  "cross_region_250ms": {
+    "sign_p95_ms": 299.8,
+    "confirm_p95_ms": 308.7,
+    "view_p95_ms": 4.3,
+    "list50_first_paint_p95_ms": 430.0
+  },
+  "targets": {
+    "must": {
+      "sign": 150,
+      "confirm": 400,
+      "view": 100,
+      "list50": 1000
+    },
+    "cross_region_must": {
+      "sign": 400,
+      "confirm": 700,
+      "view": 100,
+      "list50": 1000
+    }
+  }
+}

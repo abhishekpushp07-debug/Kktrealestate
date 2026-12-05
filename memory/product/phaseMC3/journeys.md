@@ -1,0 +1,42 @@
+# Phase MC3: Journeys (acceptance criteria)
+
+- **JRN-568 Test companies are real**
+  - steps: Sign in as each test company's Owner and staff; open projects, bookings, receipts, documents, leads, history.
+  - expected: Each company shows its own realistic data, created through the app.
+- **JRN-569 Every page, every direction**
+  - steps: Run the proof suite.
+  - expected: 100 % of GET routes covered for A, B and KKT users; 0 leaks; plain report written.
+- **JRN-570 Other company's ids**
+  - steps: As A, open, edit, delete, export, act on and fetch files of B's and KKT's real ids.
+  - expected: 404/403 every time; B's and KKT's digests and Q-96 unchanged.
+- **JRN-571 Search, lists, palette**
+  - steps: As A, search B's customer name, a KKT booking number and a B phone; open every filter list and the command palette.
+  - expected: Nothing from B or KKT.
+- **JRN-572 Reports, exports and caches**
+  - steps: Run a Powerful report and a classic export in A, then B, then A; open Home in each.
+  - expected: Each shows only its own figures; A's second run equals its first.
+- **JRN-573 Files**
+  - steps: Take a signed URL of an A document and open it in B's session and with no session; open B's file id as A.
+  - expected: Refused every time.
+- **JRN-574 Background jobs**
+  - steps: Trigger the reminder, demand, SLA, hold-expiry, letter and integrity jobs (preview job triggers).
+  - expected: Every notification, letter, message and audit row belongs to the right company; nothing crosses.
+- **JRN-575 History and sign-ins**
+  - steps: As each Owner open Global history, Employee activity and sign-in history.
+  - expected: Only their own company's events.
+- **JRN-576 Numbering**
+  - steps: Create a booking and receipt in A and in B; check KKT's next numbers.
+  - expected: Independent series; KKT unchanged.
+- **JRN-577 Suspended company**
+  - steps: Suspend B; use A and KKT; reactivate B.
+  - expected: B is refused everywhere; A and KKT are unaffected; B works again after reactivate.
+- **JRN-578 Real data size**
+  - steps: Run the proof on the volume copy + 2 lab companies.
+  - expected: 0 leaks; time recorded.
+- **JRN-579 Release-5 boot on live-like data**
+  - steps: Boot Release 5 on a copy of live Release-4 data.
+  - expected:
+    - Verified backup, then background stamping; 0 company-less rows.
+    - Enforce reached; sweep green.
+    - KKT harness / FIN / Q-96 / tie-outs / identity 0 differences.
+    - Create-company APIs unreachable (sign-up OFF).

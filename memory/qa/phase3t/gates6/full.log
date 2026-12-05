@@ -1,0 +1,2078 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+................................................s....................... [ 11%]
+........................................................................ [ 17%]
+..F..................................................................... [ 23%]
+........................................................................ [ 29%]
+.........................................s.............................. [ 35%]
+......................ss................................................ [ 41%]
+........................................................................ [ 47%]
+........................................................................ [ 53%]
+................F.F..................................................... [ 59%]
+........................................................................ [ 65%]
+............................................................s........... [ 71%]
+...........................F.....................F...................... [ 77%]
+........................................................................ [ 83%]
+.............................sss........................................ [ 89%]
+.ss.......................................................s...........s. [ 95%]
+F.EEEEFFEFFFFFEEEF..E.EEF.EEEEFF.EE..EEEEEEEEEEEEEEFFF.                  [100%]
+[3S] real File & media storage writes this suite: 0
+[3SB] real Supabase writes this suite: 0
+
+==================================== ERRORS ====================================
+________ ERROR at setup of TestProjectSetupBundle.test_get_setup_shape _________
+[gw3] linux -- Python 3.11.18 /root/.venv/bin/python
+
+auth_headers = {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzMzlkNmM0ZS1lYTU1LTRmNjMtYjRjZi0xYjk1NzgwODA...xNzk1NTYxOTY0LCJleHAiOjE3OTU1NjU1NjR9.BsMKwvjCbC468RRBTU0mxtSJ9-aCBMObH_ychlMEo3k', 'Content-Type': 'application/json'}
+
+    @pytest.fixture(scope="module")
+    def project_id(auth_headers):
+        r = requests.get(f"{API}/projects", headers=auth_headers, timeout=20)
+>       assert r.status_code == 200
+E       assert 403 == 200
+E        +  where 403 = <Response [403]>.status_code
+
+tests/test_phase_11b.py:34: AssertionError
+________ ERROR at setup of TestFlatsPagination.test_flats_page_size_200 ________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+
+auth_headers = {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzMzlkNmM0ZS1lYTU1LTRmNjMtYjRjZi0xYjk1NzgwODA...xNzk1NTYxOTY0LCJleHAiOjE3OTU1NjU1NjR9.BsMKwvjCbC468RRBTU0mxtSJ9-aCBMObH_ychlMEo3k', 'Content-Type': 'application/json'}
+
+    @pytest.fixture(scope="module")
+    def project_id(auth_headers):
+        r = requests.get(f"{API}/projects", headers=auth_headers, timeout=20)
+>       assert r.status_code == 200
+E       assert 403 == 200
+E        +  where 403 = <Response [403]>.status_code
+
+tests/test_phase_11b.py:34: AssertionError
+___________________ ERROR at setup of TestETag.test_etag_304 ___________________
+[gw2] linux -- Python 3.11.18 /root/.venv/bin/python
+
+fixturedef = <FixtureDef argname='_load_sensitive_lock' scope='function' baseid='tests'>
+request = <SubRequest '_load_sensitive_lock' for <Function test_etag_304>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/root/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:924: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:709: in _load_sensitive_lock
+    ).raise_for_status()
+      ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Response [403]>
+
+    def raise_for_status(self) -> None:
+        """Raises :class:`HTTPError`, if one occurred."""
+    
+        http_error_msg = ""
+        if isinstance(self.reason, bytes):
+            # We attempt to decode utf-8 first because some servers
+            # choose to localize their reason strings. If the string
+            # isn't utf-8, we fall back to iso-8859-1 for all other
+            # encodings. (See PR #3538)
+            try:
+                reason = self.reason.decode("utf-8")
+            except UnicodeDecodeError:
+                reason = self.reason.decode("iso-8859-1")
+        else:
+            reason = self.reason
+    
+        if 400 <= self.status_code < 500:
+            http_error_msg = (
+                f"{self.status_code} Client Error: {reason} for url: {self.url}"
+            )
+    
+        elif 500 <= self.status_code < 600:
+            http_error_msg = (
+                f"{self.status_code} Server Error: {reason} for url: {self.url}"
+            )
+    
+        if http_error_msg:
+>           raise HTTPError(http_error_msg, response=self)
+E           requests.exceptions.HTTPError: 403 Client Error: Forbidden for url: http://127.0.0.1:8021/api/admin/ops/after-commit/drain
+
+/root/.venv/lib/python3.11/site-packages/requests/models.py:1167: HTTPError
+_________ ERROR at setup of test_cursor_walk_is_lossless[100-/blocks] __________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+
+fixturedef = <FixtureDef argname='_load_sensitive_lock' scope='function' baseid='tests'>
+request = <SubRequest '_load_sensitive_lock' for <Function test_cursor_walk_is_lossless[100-/blocks]>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/root/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:924: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:709: in _load_sensitive_lock
+    ).raise_for_status()
+      ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Response [403]>
+
+    def raise_for_status(self) -> None:
+        """Raises :class:`HTTPError`, if one occurred."""
+    
+        http_error_msg = ""
+        if isinstance(self.reason, bytes):
+            # We attempt to decode utf-8 first because some servers
+            # choose to localize their reason strings. If the string
+            # isn't utf-8, we fall back to iso-8859-1 for all other
+            # encodings. (See PR #3538)
+            try:
+                reason = self.reason.decode("utf-8")
+            except UnicodeDecodeError:
+                reason = self.reason.decode("iso-8859-1")
+        else:
+            reason = self.reason
+    
+        if 400 <= self.status_code < 500:
+            http_error_msg = (
+                f"{self.status_code} Client Error: {reason} for url: {self.url}"
+            )
+    
+        elif 500 <= self.status_code < 600:
+            http_error_msg = (
+                f"{self.status_code} Server Error: {reason} for url: {self.url}"
+            )
+    
+        if http_error_msg:
+>           raise HTTPError(http_error_msg, response=self)
+E           requests.exceptions.HTTPError: 403 Client Error: Forbidden for url: http://127.0.0.1:8021/api/admin/ops/after-commit/drain
+
+/root/.venv/lib/python3.11/site-packages/requests/models.py:1167: HTTPError
+________ ERROR at setup of test_cursor_walk_is_lossless[100-/projects] _________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+
+fixturedef = <FixtureDef argname='_load_sensitive_lock' scope='function' baseid='tests'>
+request = <SubRequest '_load_sensitive_lock' for <Function test_cursor_walk_is_lossless[100-/projects]>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/root/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:924: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:709: in _load_sensitive_lock
+    ).raise_for_status()
+      ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Response [403]>
+
+    def raise_for_status(self) -> None:
+        """Raises :class:`HTTPError`, if one occurred."""
+    
+        http_error_msg = ""
+        if isinstance(self.reason, bytes):
+            # We attempt to decode utf-8 first because some servers
+            # choose to localize their reason strings. If the string
+            # isn't utf-8, we fall back to iso-8859-1 for all other
+            # encodings. (See PR #3538)
+            try:
+                reason = self.reason.decode("utf-8")
+            except UnicodeDecodeError:
+                reason = self.reason.decode("iso-8859-1")
+        else:
+            reason = self.reason
+    
+        if 400 <= self.status_code < 500:
+            http_error_msg = (
+                f"{self.status_code} Client Error: {reason} for url: {self.url}"
+            )
+    
+        elif 500 <= self.status_code < 600:
+            http_error_msg = (
+                f"{self.status_code} Server Error: {reason} for url: {self.url}"
+            )
+    
+        if http_error_msg:
+>           raise HTTPError(http_error_msg, response=self)
+E           requests.exceptions.HTTPError: 403 Client Error: Forbidden for url: http://127.0.0.1:8021/api/admin/ops/after-commit/drain
+
+/root/.venv/lib/python3.11/site-packages/requests/models.py:1167: HTTPError
+__________________ ERROR at setup of TestPortalPDFs.test_pdfs __________________
+[gw3] linux -- Python 3.11.18 /root/.venv/bin/python
+
+    @pytest.fixture(scope="module")
+    def portal_amit():
+        r = _portal_login("9431012345")
+>       assert r.status_code == 200, r.text
+E       AssertionError: {"detail":"Internal server error","code":"INTERNAL_ERROR","request_id":"93138778de824536","error":{"code":"INTERNAL_ERROR","message":"Internal server error","details":[],"request_id":"93138778de824536"}}
+E       assert 500 == 200
+E        +  where 500 = <Response [500]>.status_code
+
+tests/test_phase_5.py:87: AssertionError
+_______ ERROR at setup of TestNotices.test_portal_notices_and_mark_read ________
+[gw3] linux -- Python 3.11.18 /root/.venv/bin/python
+
+    @pytest.fixture(scope="module")
+    def portal_amit():
+        r = _portal_login("9431012345")
+>       assert r.status_code == 200, r.text
+E       AssertionError: {"detail":"Internal server error","code":"INTERNAL_ERROR","request_id":"93138778de824536","error":{"code":"INTERNAL_ERROR","message":"Internal server error","details":[],"request_id":"93138778de824536"}}
+E       assert 500 == 200
+E        +  where 500 = <Response [500]>.status_code
+
+tests/test_phase_5.py:87: AssertionError
+___________ ERROR at setup of TestProfileBank.test_patch_me_and_bank ___________
+[gw3] linux -- Python 3.11.18 /root/.venv/bin/python
+
+    @pytest.fixture(scope="module")
+    def portal_amit():
+        r = _portal_login("9431012345")
+>       assert r.status_code == 200, r.text
+E       AssertionError: {"detail":"Internal server error","code":"INTERNAL_ERROR","request_id":"93138778de824536","error":{"code":"INTERNAL_ERROR","message":"Internal server error","details":[],"request_id":"93138778de824536"}}
+E       assert 500 == 200
+E        +  where 500 = <Response [500]>.status_code
+
+tests/test_phase_5.py:87: AssertionError
+_____ ERROR at setup of TestPortalPhase7.test_portal_booking_payment_plan ______
+[gw3] linux -- Python 3.11.18 /root/.venv/bin/python
+
+self = <tests.test_phase_7.TestPortalPhase7 object at 0xf8b6ea4c1a50>
+
+    @pytest.fixture(scope="class")
+    def ptoken(self):
+        r = requests.post(f"{API}/portal/auth/login", json={"phone": PORTAL_PHONE, "password": PORTAL_PASS}, timeout=15)
+>       assert r.status_code == 200, r.text
+E       AssertionError: {"detail":"Internal server error","code":"INTERNAL_ERROR","request_id":"c5bcaf06a3214995","error":{"code":"INTERNAL_ERROR","message":"Internal server error","details":[],"request_id":"c5bcaf06a3214995"}}
+E       assert 500 == 200
+E        +  where 500 = <Response [500]>.status_code
+
+tests/test_phase_7.py:300: AssertionError
+_____ ERROR at setup of TestRefreshRotation.test_refresh_rotate_and_reuse ______
+[gw2] linux -- Python 3.11.18 /root/.venv/bin/python
+
+    @pytest.fixture(scope="module")
+    def portal_amit():
+        r = _portal_login("9431012345")
+>       assert r.status_code == 200, r.text
+E       AssertionError: {"detail":"Internal server error","code":"INTERNAL_ERROR","request_id":"932140d755de476a","error":{"code":"INTERNAL_ERROR","message":"Internal server error","details":[],"request_id":"932140d755de476a"}}
+E       assert 500 == 200
+E        +  where 500 = <Response [500]>.status_code
+
+tests/test_phase_5.py:87: AssertionError
+____ ERROR at setup of TestPortalData.test_booking_detail_and_subresources _____
+[gw2] linux -- Python 3.11.18 /root/.venv/bin/python
+
+    @pytest.fixture(scope="module")
+    def portal_amit():
+        r = _portal_login("9431012345")
+>       assert r.status_code == 200, r.text
+E       AssertionError: {"detail":"Internal server error","code":"INTERNAL_ERROR","request_id":"932140d755de476a","error":{"code":"INTERNAL_ERROR","message":"Internal server error","details":[],"request_id":"932140d755de476a"}}
+E       assert 500 == 200
+E        +  where 500 = <Response [500]>.status_code
+
+tests/test_phase_5.py:87: AssertionError
+_________ ERROR at setup of test_cursor_walk_is_lossless[100-/parking] _________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+
+fixturedef = <FixtureDef argname='_load_sensitive_lock' scope='function' baseid='tests'>
+request = <SubRequest '_load_sensitive_lock' for <Function test_cursor_walk_is_lossless[100-/parking]>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/root/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:924: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:709: in _load_sensitive_lock
+    ).raise_for_status()
+      ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Response [403]>
+
+    def raise_for_status(self) -> None:
+        """Raises :class:`HTTPError`, if one occurred."""
+    
+        http_error_msg = ""
+        if isinstance(self.reason, bytes):
+            # We attempt to decode utf-8 first because some servers
+            # choose to localize their reason strings. If the string
+            # isn't utf-8, we fall back to iso-8859-1 for all other
+            # encodings. (See PR #3538)
+            try:
+                reason = self.reason.decode("utf-8")
+            except UnicodeDecodeError:
+                reason = self.reason.decode("iso-8859-1")
+        else:
+            reason = self.reason
+    
+        if 400 <= self.status_code < 500:
+            http_error_msg = (
+                f"{self.status_code} Client Error: {reason} for url: {self.url}"
+            )
+    
+        elif 500 <= self.status_code < 600:
+            http_error_msg = (
+                f"{self.status_code} Server Error: {reason} for url: {self.url}"
+            )
+    
+        if http_error_msg:
+>           raise HTTPError(http_error_msg, response=self)
+E           requests.exceptions.HTTPError: 403 Client Error: Forbidden for url: http://127.0.0.1:8021/api/admin/ops/after-commit/drain
+
+/root/.venv/lib/python3.11/site-packages/requests/models.py:1167: HTTPError
+______________ ERROR at setup of test_load_test_tagging_and_purge ______________
+[gw3] linux -- Python 3.11.18 /root/.venv/bin/python
+
+fixturedef = <FixtureDef argname='_load_sensitive_lock' scope='function' baseid='tests'>
+request = <SubRequest '_load_sensitive_lock' for <Function test_load_test_tagging_and_purge>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/root/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:924: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:709: in _load_sensitive_lock
+    ).raise_for_status()
+      ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Response [403]>
+
+    def raise_for_status(self) -> None:
+        """Raises :class:`HTTPError`, if one occurred."""
+    
+        http_error_msg = ""
+        if isinstance(self.reason, bytes):
+            # We attempt to decode utf-8 first because some servers
+            # choose to localize their reason strings. If the string
+            # isn't utf-8, we fall back to iso-8859-1 for all other
+            # encodings. (See PR #3538)
+            try:
+                reason = self.reason.decode("utf-8")
+            except UnicodeDecodeError:
+                reason = self.reason.decode("iso-8859-1")
+        else:
+            reason = self.reason
+    
+        if 400 <= self.status_code < 500:
+            http_error_msg = (
+                f"{self.status_code} Client Error: {reason} for url: {self.url}"
+            )
+    
+        elif 500 <= self.status_code < 600:
+            http_error_msg = (
+                f"{self.status_code} Server Error: {reason} for url: {self.url}"
+            )
+    
+        if http_error_msg:
+>           raise HTTPError(http_error_msg, response=self)
+E           requests.exceptions.HTTPError: 403 Client Error: Forbidden for url: http://127.0.0.1:8021/api/admin/ops/after-commit/drain
+
+/root/.venv/lib/python3.11/site-packages/requests/models.py:1167: HTTPError
+__________ ERROR at setup of test_startup_idempotent_on_pre_phase7_db __________
+[gw2] linux -- Python 3.11.18 /root/.venv/bin/python
+
+fixturedef = <FixtureDef argname='_load_sensitive_lock' scope='function' baseid='tests'>
+request = <SubRequest '_load_sensitive_lock' for <Function test_startup_idempotent_on_pre_phase7_db>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/root/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:924: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:709: in _load_sensitive_lock
+    ).raise_for_status()
+      ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Response [403]>
+
+    def raise_for_status(self) -> None:
+        """Raises :class:`HTTPError`, if one occurred."""
+    
+        http_error_msg = ""
+        if isinstance(self.reason, bytes):
+            # We attempt to decode utf-8 first because some servers
+            # choose to localize their reason strings. If the string
+            # isn't utf-8, we fall back to iso-8859-1 for all other
+            # encodings. (See PR #3538)
+            try:
+                reason = self.reason.decode("utf-8")
+            except UnicodeDecodeError:
+                reason = self.reason.decode("iso-8859-1")
+        else:
+            reason = self.reason
+    
+        if 400 <= self.status_code < 500:
+            http_error_msg = (
+                f"{self.status_code} Client Error: {reason} for url: {self.url}"
+            )
+    
+        elif 500 <= self.status_code < 600:
+            http_error_msg = (
+                f"{self.status_code} Server Error: {reason} for url: {self.url}"
+            )
+    
+        if http_error_msg:
+>           raise HTTPError(http_error_msg, response=self)
+E           requests.exceptions.HTTPError: 403 Client Error: Forbidden for url: http://127.0.0.1:8021/api/admin/ops/after-commit/drain
+
+/root/.venv/lib/python3.11/site-packages/requests/models.py:1167: HTTPError
+_ ERROR at setup of TestConstructionAndHiddenPhoto.test_construction_and_hidden _
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+
+    @pytest.fixture(scope="module")
+    def portal_amit():
+        r = _portal_login("9431012345")
+>       assert r.status_code == 200, r.text
+E       AssertionError: {"detail":"Internal server error","code":"INTERNAL_ERROR","request_id":"4b5cc6d81c924b6b","error":{"code":"INTERNAL_ERROR","message":"Internal server error","details":[],"request_id":"4b5cc6d81c924b6b"}}
+E       assert 500 == 200
+E        +  where 500 = <Response [500]>.status_code
+
+tests/test_phase_5.py:87: AssertionError
+____ ERROR at setup of test_bookings_sorted_walk_is_lossless[1-created_at] _____
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+
+fixturedef = <FixtureDef argname='_load_sensitive_lock' scope='function' baseid='tests'>
+request = <SubRequest '_load_sensitive_lock' for <Function test_bookings_sorted_walk_is_lossless[1-created_at]>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/root/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:924: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:709: in _load_sensitive_lock
+    ).raise_for_status()
+      ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Response [403]>
+
+    def raise_for_status(self) -> None:
+        """Raises :class:`HTTPError`, if one occurred."""
+    
+        http_error_msg = ""
+        if isinstance(self.reason, bytes):
+            # We attempt to decode utf-8 first because some servers
+            # choose to localize their reason strings. If the string
+            # isn't utf-8, we fall back to iso-8859-1 for all other
+            # encodings. (See PR #3538)
+            try:
+                reason = self.reason.decode("utf-8")
+            except UnicodeDecodeError:
+                reason = self.reason.decode("iso-8859-1")
+        else:
+            reason = self.reason
+    
+        if 400 <= self.status_code < 500:
+            http_error_msg = (
+                f"{self.status_code} Client Error: {reason} for url: {self.url}"
+            )
+    
+        elif 500 <= self.status_code < 600:
+            http_error_msg = (
+                f"{self.status_code} Server Error: {reason} for url: {self.url}"
+            )
+    
+        if http_error_msg:
+>           raise HTTPError(http_error_msg, response=self)
+E           requests.exceptions.HTTPError: 403 Client Error: Forbidden for url: http://127.0.0.1:8021/api/admin/ops/after-commit/drain
+
+/root/.venv/lib/python3.11/site-packages/requests/models.py:1167: HTTPError
+___ ERROR at setup of test_reseed_leaves_every_counter_at_or_above_previous ____
+[gw3] linux -- Python 3.11.18 /root/.venv/bin/python
+
+fixturedef = <FixtureDef argname='_load_sensitive_lock' scope='function' baseid='tests'>
+request = <SubRequest '_load_sensitive_lock' for <Function test_reseed_leaves_every_counter_at_or_above_previous>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/root/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:924: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:709: in _load_sensitive_lock
+    ).raise_for_status()
+      ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Response [403]>
+
+    def raise_for_status(self) -> None:
+        """Raises :class:`HTTPError`, if one occurred."""
+    
+        http_error_msg = ""
+        if isinstance(self.reason, bytes):
+            # We attempt to decode utf-8 first because some servers
+            # choose to localize their reason strings. If the string
+            # isn't utf-8, we fall back to iso-8859-1 for all other
+            # encodings. (See PR #3538)
+            try:
+                reason = self.reason.decode("utf-8")
+            except UnicodeDecodeError:
+                reason = self.reason.decode("iso-8859-1")
+        else:
+            reason = self.reason
+    
+        if 400 <= self.status_code < 500:
+            http_error_msg = (
+                f"{self.status_code} Client Error: {reason} for url: {self.url}"
+            )
+    
+        elif 500 <= self.status_code < 600:
+            http_error_msg = (
+                f"{self.status_code} Server Error: {reason} for url: {self.url}"
+            )
+    
+        if http_error_msg:
+>           raise HTTPError(http_error_msg, response=self)
+E           requests.exceptions.HTTPError: 403 Client Error: Forbidden for url: http://127.0.0.1:8021/api/admin/ops/after-commit/drain
+
+/root/.venv/lib/python3.11/site-packages/requests/models.py:1167: HTTPError
+____ ERROR at setup of test_bookings_sorted_walk_is_lossless[1--created_at] ____
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+
+fixturedef = <FixtureDef argname='_load_sensitive_lock' scope='function' baseid='tests'>
+request = <SubRequest '_load_sensitive_lock' for <Function test_bookings_sorted_walk_is_lossless[1--created_at]>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/root/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:924: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:709: in _load_sensitive_lock
+    ).raise_for_status()
+      ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Response [403]>
+
+    def raise_for_status(self) -> None:
+        """Raises :class:`HTTPError`, if one occurred."""
+    
+        http_error_msg = ""
+        if isinstance(self.reason, bytes):
+            # We attempt to decode utf-8 first because some servers
+            # choose to localize their reason strings. If the string
+            # isn't utf-8, we fall back to iso-8859-1 for all other
+            # encodings. (See PR #3538)
+            try:
+                reason = self.reason.decode("utf-8")
+            except UnicodeDecodeError:
+                reason = self.reason.decode("iso-8859-1")
+        else:
+            reason = self.reason
+    
+        if 400 <= self.status_code < 500:
+            http_error_msg = (
+                f"{self.status_code} Client Error: {reason} for url: {self.url}"
+            )
+    
+        elif 500 <= self.status_code < 600:
+            http_error_msg = (
+                f"{self.status_code} Server Error: {reason} for url: {self.url}"
+            )
+    
+        if http_error_msg:
+>           raise HTTPError(http_error_msg, response=self)
+E           requests.exceptions.HTTPError: 403 Client Error: Forbidden for url: http://127.0.0.1:8021/api/admin/ops/after-commit/drain
+
+/root/.venv/lib/python3.11/site-packages/requests/models.py:1167: HTTPError
+_______ ERROR at setup of test_bookings_sorted_walk_is_lossless[1-name] ________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+
+fixturedef = <FixtureDef argname='_load_sensitive_lock' scope='function' baseid='tests'>
+request = <SubRequest '_load_sensitive_lock' for <Function test_bookings_sorted_walk_is_lossless[1-name]>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/root/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:924: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:709: in _load_sensitive_lock
+    ).raise_for_status()
+      ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Response [403]>
+
+    def raise_for_status(self) -> None:
+        """Raises :class:`HTTPError`, if one occurred."""
+    
+        http_error_msg = ""
+        if isinstance(self.reason, bytes):
+            # We attempt to decode utf-8 first because some servers
+            # choose to localize their reason strings. If the string
+            # isn't utf-8, we fall back to iso-8859-1 for all other
+            # encodings. (See PR #3538)
+            try:
+                reason = self.reason.decode("utf-8")
+            except UnicodeDecodeError:
+                reason = self.reason.decode("iso-8859-1")
+        else:
+            reason = self.reason
+    
+        if 400 <= self.status_code < 500:
+            http_error_msg = (
+                f"{self.status_code} Client Error: {reason} for url: {self.url}"
+            )
+    
+        elif 500 <= self.status_code < 600:
+            http_error_msg = (
+                f"{self.status_code} Server Error: {reason} for url: {self.url}"
+            )
+    
+        if http_error_msg:
+>           raise HTTPError(http_error_msg, response=self)
+E           requests.exceptions.HTTPError: 403 Client Error: Forbidden for url: http://127.0.0.1:8021/api/admin/ops/after-commit/drain
+
+/root/.venv/lib/python3.11/site-packages/requests/models.py:1167: HTTPError
+___ ERROR at setup of test_bookings_sorted_walk_is_lossless[1--booking_date] ___
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+
+fixturedef = <FixtureDef argname='_load_sensitive_lock' scope='function' baseid='tests'>
+request = <SubRequest '_load_sensitive_lock' for <Function test_bookings_sorted_walk_is_lossless[1--booking_date]>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/root/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:924: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:709: in _load_sensitive_lock
+    ).raise_for_status()
+      ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Response [403]>
+
+    def raise_for_status(self) -> None:
+        """Raises :class:`HTTPError`, if one occurred."""
+    
+        http_error_msg = ""
+        if isinstance(self.reason, bytes):
+            # We attempt to decode utf-8 first because some servers
+            # choose to localize their reason strings. If the string
+            # isn't utf-8, we fall back to iso-8859-1 for all other
+            # encodings. (See PR #3538)
+            try:
+                reason = self.reason.decode("utf-8")
+            except UnicodeDecodeError:
+                reason = self.reason.decode("iso-8859-1")
+        else:
+            reason = self.reason
+    
+        if 400 <= self.status_code < 500:
+            http_error_msg = (
+                f"{self.status_code} Client Error: {reason} for url: {self.url}"
+            )
+    
+        elif 500 <= self.status_code < 600:
+            http_error_msg = (
+                f"{self.status_code} Server Error: {reason} for url: {self.url}"
+            )
+    
+        if http_error_msg:
+>           raise HTTPError(http_error_msg, response=self)
+E           requests.exceptions.HTTPError: 403 Client Error: Forbidden for url: http://127.0.0.1:8021/api/admin/ops/after-commit/drain
+
+/root/.venv/lib/python3.11/site-packages/requests/models.py:1167: HTTPError
+___ ERROR at setup of test_bookings_sorted_walk_is_lossless[1-booking_date] ____
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+
+fixturedef = <FixtureDef argname='_load_sensitive_lock' scope='function' baseid='tests'>
+request = <SubRequest '_load_sensitive_lock' for <Function test_bookings_sorted_walk_is_lossless[1-booking_date]>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/root/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:924: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:709: in _load_sensitive_lock
+    ).raise_for_status()
+      ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Response [403]>
+
+    def raise_for_status(self) -> None:
+        """Raises :class:`HTTPError`, if one occurred."""
+    
+        http_error_msg = ""
+        if isinstance(self.reason, bytes):
+            # We attempt to decode utf-8 first because some servers
+            # choose to localize their reason strings. If the string
+            # isn't utf-8, we fall back to iso-8859-1 for all other
+            # encodings. (See PR #3538)
+            try:
+                reason = self.reason.decode("utf-8")
+            except UnicodeDecodeError:
+                reason = self.reason.decode("iso-8859-1")
+        else:
+            reason = self.reason
+    
+        if 400 <= self.status_code < 500:
+            http_error_msg = (
+                f"{self.status_code} Client Error: {reason} for url: {self.url}"
+            )
+    
+        elif 500 <= self.status_code < 600:
+            http_error_msg = (
+                f"{self.status_code} Server Error: {reason} for url: {self.url}"
+            )
+    
+        if http_error_msg:
+>           raise HTTPError(http_error_msg, response=self)
+E           requests.exceptions.HTTPError: 403 Client Error: Forbidden for url: http://127.0.0.1:8021/api/admin/ops/after-commit/drain
+
+/root/.venv/lib/python3.11/site-packages/requests/models.py:1167: HTTPError
+____ ERROR at setup of test_bookings_sorted_walk_is_lossless[7-created_at] _____
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+
+fixturedef = <FixtureDef argname='_load_sensitive_lock' scope='function' baseid='tests'>
+request = <SubRequest '_load_sensitive_lock' for <Function test_bookings_sorted_walk_is_lossless[7-created_at]>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/root/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:924: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:709: in _load_sensitive_lock
+    ).raise_for_status()
+      ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Response [403]>
+
+    def raise_for_status(self) -> None:
+        """Raises :class:`HTTPError`, if one occurred."""
+    
+        http_error_msg = ""
+        if isinstance(self.reason, bytes):
+            # We attempt to decode utf-8 first because some servers
+            # choose to localize their reason strings. If the string
+            # isn't utf-8, we fall back to iso-8859-1 for all other
+            # encodings. (See PR #3538)
+            try:
+                reason = self.reason.decode("utf-8")
+            except UnicodeDecodeError:
+                reason = self.reason.decode("iso-8859-1")
+        else:
+            reason = self.reason
+    
+        if 400 <= self.status_code < 500:
+            http_error_msg = (
+                f"{self.status_code} Client Error: {reason} for url: {self.url}"
+            )
+    
+        elif 500 <= self.status_code < 600:
+            http_error_msg = (
+                f"{self.status_code} Server Error: {reason} for url: {self.url}"
+            )
+    
+        if http_error_msg:
+>           raise HTTPError(http_error_msg, response=self)
+E           requests.exceptions.HTTPError: 403 Client Error: Forbidden for url: http://127.0.0.1:8021/api/admin/ops/after-commit/drain
+
+/root/.venv/lib/python3.11/site-packages/requests/models.py:1167: HTTPError
+____ ERROR at setup of test_bookings_sorted_walk_is_lossless[7--created_at] ____
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+
+fixturedef = <FixtureDef argname='_load_sensitive_lock' scope='function' baseid='tests'>
+request = <SubRequest '_load_sensitive_lock' for <Function test_bookings_sorted_walk_is_lossless[7--created_at]>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/root/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:924: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:709: in _load_sensitive_lock
+    ).raise_for_status()
+      ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Response [403]>
+
+    def raise_for_status(self) -> None:
+        """Raises :class:`HTTPError`, if one occurred."""
+    
+        http_error_msg = ""
+        if isinstance(self.reason, bytes):
+            # We attempt to decode utf-8 first because some servers
+            # choose to localize their reason strings. If the string
+            # isn't utf-8, we fall back to iso-8859-1 for all other
+            # encodings. (See PR #3538)
+            try:
+                reason = self.reason.decode("utf-8")
+            except UnicodeDecodeError:
+                reason = self.reason.decode("iso-8859-1")
+        else:
+            reason = self.reason
+    
+        if 400 <= self.status_code < 500:
+            http_error_msg = (
+                f"{self.status_code} Client Error: {reason} for url: {self.url}"
+            )
+    
+        elif 500 <= self.status_code < 600:
+            http_error_msg = (
+                f"{self.status_code} Server Error: {reason} for url: {self.url}"
+            )
+    
+        if http_error_msg:
+>           raise HTTPError(http_error_msg, response=self)
+E           requests.exceptions.HTTPError: 403 Client Error: Forbidden for url: http://127.0.0.1:8021/api/admin/ops/after-commit/drain
+
+/root/.venv/lib/python3.11/site-packages/requests/models.py:1167: HTTPError
+_______ ERROR at setup of test_bookings_sorted_walk_is_lossless[7-name] ________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+
+fixturedef = <FixtureDef argname='_load_sensitive_lock' scope='function' baseid='tests'>
+request = <SubRequest '_load_sensitive_lock' for <Function test_bookings_sorted_walk_is_lossless[7-name]>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/root/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:924: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:709: in _load_sensitive_lock
+    ).raise_for_status()
+      ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Response [403]>
+
+    def raise_for_status(self) -> None:
+        """Raises :class:`HTTPError`, if one occurred."""
+    
+        http_error_msg = ""
+        if isinstance(self.reason, bytes):
+            # We attempt to decode utf-8 first because some servers
+            # choose to localize their reason strings. If the string
+            # isn't utf-8, we fall back to iso-8859-1 for all other
+            # encodings. (See PR #3538)
+            try:
+                reason = self.reason.decode("utf-8")
+            except UnicodeDecodeError:
+                reason = self.reason.decode("iso-8859-1")
+        else:
+            reason = self.reason
+    
+        if 400 <= self.status_code < 500:
+            http_error_msg = (
+                f"{self.status_code} Client Error: {reason} for url: {self.url}"
+            )
+    
+        elif 500 <= self.status_code < 600:
+            http_error_msg = (
+                f"{self.status_code} Server Error: {reason} for url: {self.url}"
+            )
+    
+        if http_error_msg:
+>           raise HTTPError(http_error_msg, response=self)
+E           requests.exceptions.HTTPError: 403 Client Error: Forbidden for url: http://127.0.0.1:8021/api/admin/ops/after-commit/drain
+
+/root/.venv/lib/python3.11/site-packages/requests/models.py:1167: HTTPError
+___ ERROR at setup of test_bookings_sorted_walk_is_lossless[7--booking_date] ___
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+
+fixturedef = <FixtureDef argname='_load_sensitive_lock' scope='function' baseid='tests'>
+request = <SubRequest '_load_sensitive_lock' for <Function test_bookings_sorted_walk_is_lossless[7--booking_date]>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/root/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:924: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:709: in _load_sensitive_lock
+    ).raise_for_status()
+      ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Response [403]>
+
+    def raise_for_status(self) -> None:
+        """Raises :class:`HTTPError`, if one occurred."""
+    
+        http_error_msg = ""
+        if isinstance(self.reason, bytes):
+            # We attempt to decode utf-8 first because some servers
+            # choose to localize their reason strings. If the string
+            # isn't utf-8, we fall back to iso-8859-1 for all other
+            # encodings. (See PR #3538)
+            try:
+                reason = self.reason.decode("utf-8")
+            except UnicodeDecodeError:
+                reason = self.reason.decode("iso-8859-1")
+        else:
+            reason = self.reason
+    
+        if 400 <= self.status_code < 500:
+            http_error_msg = (
+                f"{self.status_code} Client Error: {reason} for url: {self.url}"
+            )
+    
+        elif 500 <= self.status_code < 600:
+            http_error_msg = (
+                f"{self.status_code} Server Error: {reason} for url: {self.url}"
+            )
+    
+        if http_error_msg:
+>           raise HTTPError(http_error_msg, response=self)
+E           requests.exceptions.HTTPError: 403 Client Error: Forbidden for url: http://127.0.0.1:8021/api/admin/ops/after-commit/drain
+
+/root/.venv/lib/python3.11/site-packages/requests/models.py:1167: HTTPError
+___ ERROR at setup of test_bookings_sorted_walk_is_lossless[7-booking_date] ____
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+
+fixturedef = <FixtureDef argname='_load_sensitive_lock' scope='function' baseid='tests'>
+request = <SubRequest '_load_sensitive_lock' for <Function test_bookings_sorted_walk_is_lossless[7-booking_date]>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/root/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:924: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:709: in _load_sensitive_lock
+    ).raise_for_status()
+      ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Response [403]>
+
+    def raise_for_status(self) -> None:
+        """Raises :class:`HTTPError`, if one occurred."""
+    
+        http_error_msg = ""
+        if isinstance(self.reason, bytes):
+            # We attempt to decode utf-8 first because some servers
+            # choose to localize their reason strings. If the string
+            # isn't utf-8, we fall back to iso-8859-1 for all other
+            # encodings. (See PR #3538)
+            try:
+                reason = self.reason.decode("utf-8")
+            except UnicodeDecodeError:
+                reason = self.reason.decode("iso-8859-1")
+        else:
+            reason = self.reason
+    
+        if 400 <= self.status_code < 500:
+            http_error_msg = (
+                f"{self.status_code} Client Error: {reason} for url: {self.url}"
+            )
+    
+        elif 500 <= self.status_code < 600:
+            http_error_msg = (
+                f"{self.status_code} Server Error: {reason} for url: {self.url}"
+            )
+    
+        if http_error_msg:
+>           raise HTTPError(http_error_msg, response=self)
+E           requests.exceptions.HTTPError: 403 Client Error: Forbidden for url: http://127.0.0.1:8021/api/admin/ops/after-commit/drain
+
+/root/.venv/lib/python3.11/site-packages/requests/models.py:1167: HTTPError
+____ ERROR at setup of test_bookings_sorted_walk_is_lossless[20-created_at] ____
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+
+fixturedef = <FixtureDef argname='_load_sensitive_lock' scope='function' baseid='tests'>
+request = <SubRequest '_load_sensitive_lock' for <Function test_bookings_sorted_walk_is_lossless[20-created_at]>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/root/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:924: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:709: in _load_sensitive_lock
+    ).raise_for_status()
+      ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Response [403]>
+
+    def raise_for_status(self) -> None:
+        """Raises :class:`HTTPError`, if one occurred."""
+    
+        http_error_msg = ""
+        if isinstance(self.reason, bytes):
+            # We attempt to decode utf-8 first because some servers
+            # choose to localize their reason strings. If the string
+            # isn't utf-8, we fall back to iso-8859-1 for all other
+            # encodings. (See PR #3538)
+            try:
+                reason = self.reason.decode("utf-8")
+            except UnicodeDecodeError:
+                reason = self.reason.decode("iso-8859-1")
+        else:
+            reason = self.reason
+    
+        if 400 <= self.status_code < 500:
+            http_error_msg = (
+                f"{self.status_code} Client Error: {reason} for url: {self.url}"
+            )
+    
+        elif 500 <= self.status_code < 600:
+            http_error_msg = (
+                f"{self.status_code} Server Error: {reason} for url: {self.url}"
+            )
+    
+        if http_error_msg:
+>           raise HTTPError(http_error_msg, response=self)
+E           requests.exceptions.HTTPError: 403 Client Error: Forbidden for url: http://127.0.0.1:8021/api/admin/ops/after-commit/drain
+
+/root/.venv/lib/python3.11/site-packages/requests/models.py:1167: HTTPError
+___ ERROR at setup of test_bookings_sorted_walk_is_lossless[20--created_at] ____
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+
+fixturedef = <FixtureDef argname='_load_sensitive_lock' scope='function' baseid='tests'>
+request = <SubRequest '_load_sensitive_lock' for <Function test_bookings_sorted_walk_is_lossless[20--created_at]>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/root/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:924: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:709: in _load_sensitive_lock
+    ).raise_for_status()
+      ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Response [403]>
+
+    def raise_for_status(self) -> None:
+        """Raises :class:`HTTPError`, if one occurred."""
+    
+        http_error_msg = ""
+        if isinstance(self.reason, bytes):
+            # We attempt to decode utf-8 first because some servers
+            # choose to localize their reason strings. If the string
+            # isn't utf-8, we fall back to iso-8859-1 for all other
+            # encodings. (See PR #3538)
+            try:
+                reason = self.reason.decode("utf-8")
+            except UnicodeDecodeError:
+                reason = self.reason.decode("iso-8859-1")
+        else:
+            reason = self.reason
+    
+        if 400 <= self.status_code < 500:
+            http_error_msg = (
+                f"{self.status_code} Client Error: {reason} for url: {self.url}"
+            )
+    
+        elif 500 <= self.status_code < 600:
+            http_error_msg = (
+                f"{self.status_code} Server Error: {reason} for url: {self.url}"
+            )
+    
+        if http_error_msg:
+>           raise HTTPError(http_error_msg, response=self)
+E           requests.exceptions.HTTPError: 403 Client Error: Forbidden for url: http://127.0.0.1:8021/api/admin/ops/after-commit/drain
+
+/root/.venv/lib/python3.11/site-packages/requests/models.py:1167: HTTPError
+_______ ERROR at setup of test_bookings_sorted_walk_is_lossless[20-name] _______
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+
+fixturedef = <FixtureDef argname='_load_sensitive_lock' scope='function' baseid='tests'>
+request = <SubRequest '_load_sensitive_lock' for <Function test_bookings_sorted_walk_is_lossless[20-name]>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/root/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:924: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:709: in _load_sensitive_lock
+    ).raise_for_status()
+      ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Response [403]>
+
+    def raise_for_status(self) -> None:
+        """Raises :class:`HTTPError`, if one occurred."""
+    
+        http_error_msg = ""
+        if isinstance(self.reason, bytes):
+            # We attempt to decode utf-8 first because some servers
+            # choose to localize their reason strings. If the string
+            # isn't utf-8, we fall back to iso-8859-1 for all other
+            # encodings. (See PR #3538)
+            try:
+                reason = self.reason.decode("utf-8")
+            except UnicodeDecodeError:
+                reason = self.reason.decode("iso-8859-1")
+        else:
+            reason = self.reason
+    
+        if 400 <= self.status_code < 500:
+            http_error_msg = (
+                f"{self.status_code} Client Error: {reason} for url: {self.url}"
+            )
+    
+        elif 500 <= self.status_code < 600:
+            http_error_msg = (
+                f"{self.status_code} Server Error: {reason} for url: {self.url}"
+            )
+    
+        if http_error_msg:
+>           raise HTTPError(http_error_msg, response=self)
+E           requests.exceptions.HTTPError: 403 Client Error: Forbidden for url: http://127.0.0.1:8021/api/admin/ops/after-commit/drain
+
+/root/.venv/lib/python3.11/site-packages/requests/models.py:1167: HTTPError
+__ ERROR at setup of test_bookings_sorted_walk_is_lossless[20--booking_date] ___
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+
+fixturedef = <FixtureDef argname='_load_sensitive_lock' scope='function' baseid='tests'>
+request = <SubRequest '_load_sensitive_lock' for <Function test_bookings_sorted_walk_is_lossless[20--booking_date]>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/root/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:924: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:709: in _load_sensitive_lock
+    ).raise_for_status()
+      ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Response [403]>
+
+    def raise_for_status(self) -> None:
+        """Raises :class:`HTTPError`, if one occurred."""
+    
+        http_error_msg = ""
+        if isinstance(self.reason, bytes):
+            # We attempt to decode utf-8 first because some servers
+            # choose to localize their reason strings. If the string
+            # isn't utf-8, we fall back to iso-8859-1 for all other
+            # encodings. (See PR #3538)
+            try:
+                reason = self.reason.decode("utf-8")
+            except UnicodeDecodeError:
+                reason = self.reason.decode("iso-8859-1")
+        else:
+            reason = self.reason
+    
+        if 400 <= self.status_code < 500:
+            http_error_msg = (
+                f"{self.status_code} Client Error: {reason} for url: {self.url}"
+            )
+    
+        elif 500 <= self.status_code < 600:
+            http_error_msg = (
+                f"{self.status_code} Server Error: {reason} for url: {self.url}"
+            )
+    
+        if http_error_msg:
+>           raise HTTPError(http_error_msg, response=self)
+E           requests.exceptions.HTTPError: 403 Client Error: Forbidden for url: http://127.0.0.1:8021/api/admin/ops/after-commit/drain
+
+/root/.venv/lib/python3.11/site-packages/requests/models.py:1167: HTTPError
+___ ERROR at setup of test_bookings_sorted_walk_is_lossless[20-booking_date] ___
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+
+fixturedef = <FixtureDef argname='_load_sensitive_lock' scope='function' baseid='tests'>
+request = <SubRequest '_load_sensitive_lock' for <Function test_bookings_sorted_walk_is_lossless[20-booking_date]>>
+
+    @pytest.hookimpl(wrapper=True)
+    def pytest_fixture_setup(fixturedef: FixtureDef, request) -> object | None:
+        if (
+            fixturedef.argname == "event_loop_policy"
+            and fixturedef.func.__module__ != __name__
+        ):
+            warnings.warn(
+                PytestDeprecationWarning(_EVENT_LOOP_POLICY_FIXTURE_DEPRECATION_WARNING),
+            )
+        asyncio_mode = _get_asyncio_mode(request.config)
+        if not _is_asyncio_fixture_function(fixturedef.func):
+            if asyncio_mode == Mode.STRICT:
+                # Ignore async fixtures without explicit asyncio mark in strict mode
+                # This applies to pytest_trio fixtures, for example
+>               return (yield)
+                        ^^^^^
+
+/root/.venv/lib/python3.11/site-packages/pytest_asyncio/plugin.py:924: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/conftest.py:709: in _load_sensitive_lock
+    ).raise_for_status()
+      ^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Response [403]>
+
+    def raise_for_status(self) -> None:
+        """Raises :class:`HTTPError`, if one occurred."""
+    
+        http_error_msg = ""
+        if isinstance(self.reason, bytes):
+            # We attempt to decode utf-8 first because some servers
+            # choose to localize their reason strings. If the string
+            # isn't utf-8, we fall back to iso-8859-1 for all other
+            # encodings. (See PR #3538)
+            try:
+                reason = self.reason.decode("utf-8")
+            except UnicodeDecodeError:
+                reason = self.reason.decode("iso-8859-1")
+        else:
+            reason = self.reason
+    
+        if 400 <= self.status_code < 500:
+            http_error_msg = (
+                f"{self.status_code} Client Error: {reason} for url: {self.url}"
+            )
+    
+        elif 500 <= self.status_code < 600:
+            http_error_msg = (
+                f"{self.status_code} Server Error: {reason} for url: {self.url}"
+            )
+    
+        if http_error_msg:
+>           raise HTTPError(http_error_msg, response=self)
+E           requests.exceptions.HTTPError: 403 Client Error: Forbidden for url: http://127.0.0.1:8021/api/admin/ops/after-commit/drain
+
+/root/.venv/lib/python3.11/site-packages/requests/models.py:1167: HTTPError
+=================================== FAILURES ===================================
+__________________ test_report_write_refused_for_a_non_holder __________________
+[gw2] linux -- Python 3.11.18 /root/.venv/bin/python
+
+migration_lock = None
+
+    def test_report_write_refused_for_a_non_holder(migration_lock):
+        DB.settings.update_one({"key": "media_migration"}, {"$set": {"value": {"state": "done", "copied": 1}}}, upsert=True)
+        try:
+            p = subprocess.run(
+                [sys.executable, "-c", NONHOLDER], cwd=HERE, env=_probe_env(), capture_output=True, text=True, timeout=60
+            )
+            assert p.stdout.strip().splitlines()[-1] == "false", p.stderr[-400:]
+>           assert DB.settings.find_one({"key": "media_migration"})["value"]["copied"] == 1
+E           assert 0 == 1
+
+tests/test_round3.py:100: AssertionError
+______________ test_rate_card_create_activate_apply_to_available _______________
+[gw2] linux -- Python 3.11.18 /root/.venv/bin/python
+
+admin_headers = {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzMzlkNmM0ZS1lYTU1LTRmNjMtYjRjZi0xYjk1NzgwODA...iYWNjZXNzIiwiYXVkIjoiZXJwIiwiaWF0IjoxNzk1NTYxOTY0LCJleHAiOjE3OTU1NjU1NjR9.BsMKwvjCbC468RRBTU0mxtSJ9-aCBMObH_ychlMEo3k'}
+
+    @pytest.mark.load_sensitive  # re-prices every Available SGH flat: a project-wide write other workers' flat tests must not race
+    def test_rate_card_create_activate_apply_to_available(admin_headers):
+        h = admin_headers
+        sgh = next(p for p in requests.get(f"{API}/projects", headers=h).json()["items"] if p["code"] == "SGH")
+        existing = requests.get(f"{API}/projects/{sgh['id']}/rate-cards", headers=h).json()["items"]
+        base = next((rc for rc in existing if rc["status"] == "Active"), existing[0])
+        body = {
+            "rates": [
+                {k: v for k, v in x.items() if k in ("flat_type_id", "rate_per_sqft", "lump_sum")} for x in base["rates"]
+            ],
+            "plc_rules": [
+                {k: v for k, v in x.items() if k in ("plc_type_id", "value", "applies", "floor_gte", "facings")}
+                for x in base.get("plc_rules") or []
+            ],
+        }
+        r = requests.post(
+            f"{API}/projects/{sgh['id']}/rate-cards",
+            headers=h,
+            json={**body, "name": f"Story rewrite {uuid.uuid4().hex[:4]}", "effective_from": date.today().isoformat()},
+        )
+        assert r.status_code == 201, r.text
+        rc = r.json()
+        assert rc["status"] == "Draft"
+        assert requests.post(f"{API}/projects/{sgh['id']}/rate-cards/{rc['id']}/activate", headers=h).status_code == 200
+        avail = requests.get(f"{API}/flats?project_id={sgh['id']}&status=Available&page_size=1", headers=h).json()["total"]
+        saleable = requests.get(
+            f"{API}/flats?project_id={sgh['id']}&status=Available&category=BUILDER&page_size=1", headers=h
+        ).json()["total"]
+        pv = requests.post(
+            f"{API}/projects/{sgh['id']}/rate-cards/{rc['id']}/apply", headers=h, params={"preview": "true"}
+        ).json()
+        assert pv["will_update"] == saleable and pv["saleable"] + pv["non_saleable"] == avail, (pv, avail, saleable)
+        ap = requests.post(f"{API}/projects/{sgh['id']}/rate-cards/{rc['id']}/apply", headers=h).json()
+>       assert ap["flats_updated"] == saleable, (
+            ap,
+            saleable,
+        )  # Phase N: Builder-saleable only by default; landowner/investor/... keep their price
+E       AssertionError: ({'flats_updated': 286, 'skipped_no_rate': 33, 'include_non_saleable': False, 'untouched_non_available': 97}, 319)
+E       assert 286 == 319
+
+tests/test_story_behaviours.py:240: AssertionError
+_____________________ test_story_chronology_zero_problems ______________________
+[gw2] linux -- Python 3.11.18 /root/.venv/bin/python
+
+    def test_story_chronology_zero_problems():
+        problems = _snapshot_result()["chronology"]
+>       assert not problems, problems[:10]
+E       AssertionError: ['BK-2627-3335: booked 2026-11-24 before its lead was created 2026-11-25', 'BK-2627-3336: booked 2026-11-24 before its...before its lead was created 2026-11-25', 'BK-2627-3340: booked 2026-11-24 before its lead was created 2026-11-25', ...]
+E       assert not ['BK-2627-3335: booked 2026-11-24 before its lead was created 2026-11-25', 'BK-2627-3336: booked 2026-11-24 before its...before its lead was created 2026-11-25', 'BK-2627-3340: booked 2026-11-24 before its lead was created 2026-11-25', ...]
+
+tests/test_story_logic.py:19: AssertionError
+________________ TestProjectSetupSave.test_put_plans_idempotent ________________
+[gw3] linux -- Python 3.11.18 /root/.venv/bin/python
+
+self = <tests.test_phase_11b.TestProjectSetupSave object at 0xf8b6e8432410>
+auth_headers = {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzMzlkNmM0ZS1lYTU1LTRmNjMtYjRjZi0xYjk1NzgwODA...xNzk1NTYxOTY0LCJleHAiOjE3OTU1NjU1NjR9.BsMKwvjCbC468RRBTU0mxtSJ9-aCBMObH_ychlMEo3k', 'Content-Type': 'application/json'}
+project_id = '8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a'
+
+    def test_put_plans_idempotent(self, auth_headers, project_id):
+        r = requests.get(f"{API}/projects/{project_id}/setup", headers=auth_headers, timeout=20)
+        assignments = [
+            {
+                "payment_plan_id": a["payment_plan_id"],
+                "block_id": a.get("block_id"),
+                "is_default": bool(a.get("is_default")),
+            }
+            for a in r.json()["plans"]["assignments"]
+        ]
+        body = {"assignments": assignments}
+        r2 = requests.put(f"{API}/projects/{project_id}/setup/plans", headers=auth_headers, json=body, timeout=30)
+>       assert r2.status_code == 200, f"plans PUT: {r2.status_code} {r2.text[:400]}"
+E       AssertionError: plans PUT: 409 {"detail":"Plan 'Standard CLP' needs stages missing from tscheck bk 741842's sequence: Foundation, Plinth, 1st Slab, 3rd Slab, Top Slab, Brickwork, Plastering, Finishing","code":"PLAN_STAGES_MISSING","request_id":"2ec3d8772f914d44","error":{"code":"PLAN_STAGES_MISSING","message":"Plan 'Standard CLP' needs stages missing from tscheck bk 741842's sequence: Foundation, Plinth, 1st Slab, 3rd Slab, Top
+E       assert 409 == 200
+E        +  where 409 = <Response [409]>.status_code
+
+tests/test_phase_11b.py:92: AssertionError
+_________________ test_hub_tile_figures_equal_the_report_kpis __________________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+
+admin_headers = {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzMzlkNmM0ZS1lYTU1LTRmNjMtYjRjZi0xYjk1NzgwODA...iYWNjZXNzIiwiYXVkIjoiZXJwIiwiaWF0IjoxNzk1NTYxOTY0LCJleHAiOjE3OTU1NjU1NjR9.BsMKwvjCbC468RRBTU0mxtSJ9-aCBMObH_ychlMEo3k'}
+
+    def test_hub_tile_figures_equal_the_report_kpis(admin_headers):
+        h = admin_headers
+        hub = requests.get(f"{API}/universal/hub-figures", headers=h, timeout=120).json()
+        for preset, key in (("finance", "received"), ("project", "total_deal_value"), ("company", "total_due")):
+            run = _post(h, "/universal/run", {"preset": preset})
+            kpi = {k["key"]: k for k in run["sections"]["exec"]["kpis"]}[key]
+            assert hub[preset]["amount_paise"] == kpi["value"] and hub[preset]["label"] == kpi["label"], preset
+        inv = _post(h, "/universal/run", {"preset": "inventory"})["sections"]["inventory"]
+>       assert hub["inventory"]["amount_paise"] == inv["unsold_value"]
+E       assert 295346175000 == 295345175000
+
+tests/test_r1_final.py:31: AssertionError
+_______________________ test_connection_matrix_all_green _______________________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+
+admin_headers = {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzMzlkNmM0ZS1lYTU1LTRmNjMtYjRjZi0xYjk1NzgwODA...iYWNjZXNzIiwiYXVkIjoiZXJwIiwiaWF0IjoxNzk1NTYxOTY0LCJleHAiOjE3OTU1NjU1NjR9.BsMKwvjCbC468RRBTU0mxtSJ9-aCBMObH_ychlMEo3k'}
+
+    @pytest.mark.load_sensitive  # company-wide surfaces (Home, Roznamcha, cheque register) must only move by this action
+    def test_connection_matrix_all_green(admin_headers):
+>       cells = cm.run(
+            BASE, admin_headers, (os.environ.get("MATRIX_ONLY") or None) and os.environ["MATRIX_ONLY"].split(",")
+        )
+
+tests/test_connection_matrix.py:15: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/connection_matrix.py:1773: in run
+    cells += run_action(api, w, name, setup, act, spec)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/connection_matrix.py:1725: in run_action
+    before = _settled(api, c)
+             ^^^^^^^^^^^^^^^^
+tools/connection_matrix.py:1714: in _settled
+    cur = {k: _read(api, c, k) for k in SURFACES}
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/connection_matrix.py:1714: in <dictcomp>
+    cur = {k: _read(api, c, k) for k in SURFACES}
+              ^^^^^^^^^^^^^^^^
+tools/connection_matrix.py:1704: in _read
+    return SURFACES[k](api, c)
+           ^^^^^^^^^^^^^^^^^^^
+tools/connection_matrix.py:59: in s_booking
+    b = api.get(f"/bookings/{c['bid']}")
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/connection_matrix.py:44: in get
+    return self.call("GET", path, **params).json()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tools.connection_matrix.Api object at 0xf8c7f84694d0>, method = 'GET'
+path = '/bookings/818e6b8d-6e87-41cf-8f3c-50339cd766f2', body = None
+ok = (200, 201), params = {}
+
+    def call(self, method, path, body=None, ok=(200, 201), **params):
+        h = {**self.h, "Idempotency-Key": str(uuid.uuid4())}
+        r = requests.request(method, self.base + path, headers=h, json=body, params=params or None, timeout=90)
+>       assert r.status_code in ok, (method, path, r.status_code, r.text[:400])
+               ^^^^^^^^^^^^^^^^^^^
+E       AssertionError: ('GET', '/bookings/818e6b8d-6e87-41cf-8f3c-50339cd766f2', 403, '{"detail":"Missing permission: sales.booking.view","code":"PERMISSION_DENIED","request_id":"1a60ce10b1a84aac","missing":"sales.booking.view","any_of":["sales.booking.view"],"error":{"code":"PERMISSION_DENIED","message":"Missing permission: sales.booking.view","details":[{"missing":"sales.booking.view","any_of":["sales.booking.view"]}],"request_id":"1a60ce10b1a84aac"}}')
+
+tools/connection_matrix.py:40: AssertionError
+_______________________ TestCursorPagination.test_cursor _______________________
+[gw2] linux -- Python 3.11.18 /root/.venv/bin/python
+
+self = <tests.test_phase_1_5.TestCursorPagination object at 0xff3058726d50>
+admin_token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzMzlkNmM0ZS1lYTU1LTRmNjMtYjRjZi0xYjk1NzgwODA3OTYiLCJjaWQiOiIxODJkZTlj...oiYWNjZXNzIiwiYXVkIjoiZXJwIiwiaWF0IjoxNzk1NTYyNTg3LCJleHAiOjE3OTU1NjYxODd9.ZG_db9J9QHA-h1AnsiTydJQsokw0tbl4yfZGq6CgNWs'
+
+    def test_cursor(self, admin_token):
+        r1 = requests.get(f"{API}/flats", headers=_h(admin_token), params={"limit": 10}, timeout=15)
+>       assert r1.status_code == 200
+E       assert 403 == 200
+E        +  where 403 = <Response [403]>.status_code
+
+tests/test_phase_1_5.py:155: AssertionError
+_________________________ TestTowerC.test_tower_c_grid _________________________
+[gw2] linux -- Python 3.11.18 /root/.venv/bin/python
+
+self = <tests.test_phase_1_5.TestTowerC object at 0xff3058727190>
+admin_token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzMzlkNmM0ZS1lYTU1LTRmNjMtYjRjZi0xYjk1NzgwODA3OTYiLCJjaWQiOiIxODJkZTlj...oiYWNjZXNzIiwiYXVkIjoiZXJwIiwiaWF0IjoxNzk1NTYyNTg3LCJleHAiOjE3OTU1NjYxODd9.ZG_db9J9QHA-h1AnsiTydJQsokw0tbl4yfZGq6CgNWs'
+
+    def test_tower_c_grid(self, admin_token):
+        projects = requests.get(f"{API}/projects", headers=_h(admin_token), timeout=15).json()
+        projects = projects.get("items", projects) if isinstance(projects, dict) else projects
+>       sgh = next(p for p in projects if p["code"] == "SGH")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phase_1_5.py:174: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <dict_keyiterator object at 0xff30386586d0>
+
+>   sgh = next(p for p in projects if p["code"] == "SGH")
+                                      ^^^^^^^^^
+E   TypeError: string indices must be integers, not 'str'
+
+tests/test_phase_1_5.py:174: TypeError
+___________________ TestParking.test_parking_list_bulk_patch ___________________
+[gw3] linux -- Python 3.11.18 /root/.venv/bin/python
+
+self = <tests.test_phase_1_5.TestParking object at 0xf8b6e846b850>
+admin_token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzMzlkNmM0ZS1lYTU1LTRmNjMtYjRjZi0xYjk1NzgwODA3OTYiLCJjaWQiOiIxODJkZTlj...oiYWNjZXNzIiwiYXVkIjoiZXJwIiwiaWF0IjoxNzk1NTYzMTA4LCJleHAiOjE3OTU1NjY3MDh9.mOx-cqvsp053QWIsoP_waOvj8VpbDBGMyn2NCxHNB4o'
+
+    def test_parking_list_bulk_patch(self, admin_token):
+        projects = requests.get(f"{API}/projects", headers=_h(admin_token), timeout=15).json()
+        projects = projects.get("items", projects) if isinstance(projects, dict) else projects
+>       sgh = next(p for p in projects if p["code"] == "SGH")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phase_1_5.py:211: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <dict_keyiterator object at 0xf8b69c768630>
+
+>   sgh = next(p for p in projects if p["code"] == "SGH")
+                                      ^^^^^^^^^
+E   TypeError: string indices must be integers, not 'str'
+
+tests/test_phase_1_5.py:211: TypeError
+__________________ TestSearchHistory.test_search_and_history ___________________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+
+self = <tests.test_phase_1_5.TestSearchHistory object at 0xf8c808757a90>
+admin_token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzMzlkNmM0ZS1lYTU1LTRmNjMtYjRjZi0xYjk1NzgwODA3OTYiLCJjaWQiOiIxODJkZTlj...oiYWNjZXNzIiwiYXVkIjoiZXJwIiwiaWF0IjoxNzk1NTYzMTA4LCJleHAiOjE3OTU1NjY3MDh9.mOx-cqvsp053QWIsoP_waOvj8VpbDBGMyn2NCxHNB4o'
+
+    def test_search_and_history(self, admin_token):
+        s = requests.get(f"{API}/search", headers=_h(admin_token), params={"q": "A-10"}, timeout=15)
+        assert s.status_code == 200
+        sj = s.json()
+        # grouped results — look for flats
+        found = False
+        for key in ("flats", "results", "groups"):
+            v = sj.get(key)
+            if v:
+                found = True
+                break
+        assert found or sj, f"Search returned nothing: {sj}"
+    
+        projects = requests.get(f"{API}/projects", headers=_h(admin_token), timeout=15).json()
+        projects = projects.get("items", projects) if isinstance(projects, dict) else projects
+>       sgh = next(p for p in projects if p["code"] == "SGH")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phase_1_5.py:343: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <dict_keyiterator object at 0xf8c808746160>
+
+>   sgh = next(p for p in projects if p["code"] == "SGH")
+                                      ^^^^^^^^^
+E   TypeError: string indices must be integers, not 'str'
+
+tests/test_phase_1_5.py:343: TypeError
+_______________ TestImports.test_import_template_preview_confirm _______________
+[gw3] linux -- Python 3.11.18 /root/.venv/bin/python
+
+self = <tests.test_phase_1_5.TestImports object at 0xf8b6e846bf10>
+admin_token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzMzlkNmM0ZS1lYTU1LTRmNjMtYjRjZi0xYjk1NzgwODA3OTYiLCJjaWQiOiIxODJkZTlj...oiYWNjZXNzIiwiYXVkIjoiZXJwIiwiaWF0IjoxNzk1NTYzMTA4LCJleHAiOjE3OTU1NjY3MDh9.mOx-cqvsp053QWIsoP_waOvj8VpbDBGMyn2NCxHNB4o'
+
+    def test_import_template_preview_confirm(self, admin_token):
+        tpl = requests.get(f"{API}/imports/template/amenities", headers=_h(admin_token), timeout=15)
+>       assert tpl.status_code == 200
+E       assert 403 == 200
+E        +  where 403 = <Response [403]>.status_code
+
+tests/test_phase_1_5.py:264: AssertionError
+______________ TestSoftDeleteRestore.test_soft_delete_and_restore ______________
+[gw3] linux -- Python 3.11.18 /root/.venv/bin/python
+
+self = <tests.test_phase_1_5.TestSoftDeleteRestore object at 0xf8b6e8471310>
+admin_token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzMzlkNmM0ZS1lYTU1LTRmNjMtYjRjZi0xYjk1NzgwODA3OTYiLCJjaWQiOiIxODJkZTlj...oiYWNjZXNzIiwiYXVkIjoiZXJwIiwiaWF0IjoxNzk1NTYzMTA4LCJleHAiOjE3OTU1NjY3MDh9.mOx-cqvsp053QWIsoP_waOvj8VpbDBGMyn2NCxHNB4o'
+
+    def test_soft_delete_and_restore(self, admin_token):
+        tag = uuid.uuid4().hex[:6]
+        c = requests.post(
+            f"{API}/master/amenities",
+            headers=_h(admin_token),
+            json={"name": f"TEST_SD_{tag}", "category": "Lifestyle"},
+            timeout=15,
+        )
+>       assert c.status_code in (200, 201), c.text
+E       AssertionError: {"detail":"Missing permission: masters.amenity.create","code":"PERMISSION_DENIED","request_id":"06f9da91cc8246dd","missing":"masters.amenity.create","any_of":["masters.amenity.create"],"error":{"code":"PERMISSION_DENIED","message":"Missing permission: masters.amenity.create","details":[{"missing":"masters.amenity.create","any_of":["masters.amenity.create"]}],"request_id":"06f9da91cc8246dd"}}
+E       assert 403 in (200, 201)
+E        +  where 403 = <Response [403]>.status_code
+
+tests/test_phase_1_5.py:371: AssertionError
+___________ TestMetricsRBAC.test_metrics_admin_ok_employee_forbidden ___________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+
+self = <tests.test_phase_1_5.TestMetricsRBAC object at 0xf8c80875c150>
+admin_token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzMzlkNmM0ZS1lYTU1LTRmNjMtYjRjZi0xYjk1NzgwODA3OTYiLCJjaWQiOiIxODJkZTlj...oiYWNjZXNzIiwiYXVkIjoiZXJwIiwiaWF0IjoxNzk1NTYzMTA4LCJleHAiOjE3OTU1NjY3MDh9.mOx-cqvsp053QWIsoP_waOvj8VpbDBGMyn2NCxHNB4o'
+employee_token = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxNGQ0NjkxNi1lNjAzLTQ0ZWQtYjcxMC0yOTVkM2QyODRlNzkiLCJjaWQiOiIxODJkZTlj...oiYWNjZXNzIiwiYXVkIjoiZXJwIiwiaWF0IjoxNzk1NTYzMTA4LCJleHAiOjE3OTU1NjY3MDh9.4g7qFrpwRkWhmfV_vceoU-Xbe6XGKfNcbceJjLA5Tfw'
+
+    def test_metrics_admin_ok_employee_forbidden(self, admin_token, employee_token):
+        a = requests.get(f"{API}/metrics", headers=_h(admin_token), timeout=15)
+>       assert a.status_code == 200
+E       assert 403 == 200
+E        +  where 403 = <Response [403]>.status_code
+
+tests/test_phase_1_5.py:354: AssertionError
+___ TestErpConstructionPhotos.test_upload_valid_and_invalid_and_patch_delete ___
+[gw3] linux -- Python 3.11.18 /root/.venv/bin/python
+
+self = <tests.test_phase_5.TestErpConstructionPhotos object at 0xf8b6e8302110>
+admin_tok = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzMzlkNmM0ZS1lYTU1LTRmNjMtYjRjZi0xYjk1NzgwODA3OTYiLCJjaWQiOiIxODJkZTlj...oiYWNjZXNzIiwiYXVkIjoiZXJwIiwiaWF0IjoxNzk1NTYzMTEwLCJleHAiOjE3OTU1NjY3MTB9.1o9zBoHR-KORwBSxJWcH3uBvjIcl1XU5uNGAPIDBXz8'
+
+    def test_upload_valid_and_invalid_and_patch_delete(self, admin_tok):
+        blocks = requests.get(f"{BASE}/api/blocks", headers=_hdr(admin_tok)).json()
+        bitems = blocks.get("items") or blocks
+        # pick a block with completed milestones (any block)
+>       block_id = bitems[0]["id"]
+                   ^^^^^^^^^
+E       KeyError: 0
+
+tests/test_phase_5.py:466: KeyError
+____________ test_kyc_files_linked_on_booking_idempotent_and_gated _____________
+[gw2] linux -- Python 3.11.18 /root/.venv/bin/python
+
+    def test_kyc_files_linked_on_booking_idempotent_and_gated():
+        A = _hdr("admin@kkt.in")
+        pid = next(
+            p
+>           for p in requests.get(f"{BASE}/api/projects?page_size=50", headers=A, timeout=30).json()["items"]
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            if p.get("code") == "SGH"
+        )["id"]
+E       KeyError: 'items'
+
+tests/test_phase_z2_kyc.py:59: KeyError
+______ TestErpPortalMgmt.test_new_customer_enable_and_temp_password_flow _______
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+
+self = <tests.test_phase_5.TestErpPortalMgmt object at 0xf8c8085ec250>
+admin_tok = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzMzlkNmM0ZS1lYTU1LTRmNjMtYjRjZi0xYjk1NzgwODA3OTYiLCJjaWQiOiIxODJkZTlj...oiYWNjZXNzIiwiYXVkIjoiZXJwIiwiaWF0IjoxNzk1NTYzMTEzLCJleHAiOjE3OTU1NjY3MTN9.MGxGUG1deZdVtY_rjIx3QKyigG1F0LhluX2mEQW4tYY'
+
+    def test_new_customer_enable_and_temp_password_flow(self, admin_tok):
+        # create new customer
+        # unique phone + pan per run
+        phone_last10 = f"9000{uuid.uuid4().int % 1000000:06d}"
+        payload = {
+            "full_name": "TEST_Portal New",
+            "phone": f"+91{phone_last10}",
+            "email": f"test_portal_{uuid.uuid4().hex[:6]}@example.com",
+        }
+        r = requests.post(f"{BASE}/api/customers", json=payload, headers=_hdr(admin_tok, idem=True))
+        if r.status_code not in (200, 201):
+>           pytest.fail(f"create customer failed: {r.status_code} {r.text[:300]}")
+E           Failed: create customer failed: 403 {"detail":"Missing permission: sales.customer.create","code":"PERMISSION_DENIED","request_id":"bc98ba0fcdfe401e","missing":"sales.customer.create","any_of":["sales.customer.create"],"error":{"code":"PERMISSION_DENIED","message":"Missing permission: sales.customer.create","details":[{"missing":"sales
+
+tests/test_phase_5.py:311: Failed
+________________ test_tower_stage_plan_and_tower_payment_plans _________________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+
+admin = {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzMzlkNmM0ZS1lYTU1LTRmNjMtYjRjZi0xYjk1NzgwODA...iYWNjZXNzIiwiYXVkIjoiZXJwIiwiaWF0IjoxNzk1NTYxOTY0LCJleHAiOjE3OTU1NjU1NjR9.BsMKwvjCbC468RRBTU0mxtSJ9-aCBMObH_ychlMEo3k'}
+
+    def test_tower_stage_plan_and_tower_payment_plans(admin):  # noqa: F811
+        h = admin
+>       proj = _get(h, "/projects", page_size=50)["items"][0]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_tower_plans_3p.py:40: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+h = {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzMzlkNmM0ZS1lYTU1LTRmNjMtYjRjZi0xYjk1NzgwODA...iYWNjZXNzIiwiYXVkIjoiZXJwIiwiaWF0IjoxNzk1NTYxOTY0LCJleHAiOjE3OTU1NjU1NjR9.BsMKwvjCbC468RRBTU0mxtSJ9-aCBMObH_ychlMEo3k'}
+p = '/projects', q = {'page_size': 50}
+
+    def _get(h, p, **q):
+        r = requests.get(f"{BASE}{p}", headers=h, params=q, timeout=30)
+>       assert r.status_code == 200, r.text
+E       AssertionError: {"detail":"Missing permission: masters.project.view","code":"PERMISSION_DENIED","request_id":"8ea280eaaede4594","missing":"masters.project.view","any_of":["masters.project.view"],"error":{"code":"PERMISSION_DENIED","message":"Missing permission: masters.project.view","details":[{"missing":"masters.project.view","any_of":["masters.project.view"]}],"request_id":"8ea280eaaede4594"}}
+E       assert 403 == 200
+E        +  where 403 = <Response [403]>.status_code
+
+tests/test_phase_m_masters.py:21: AssertionError
+______________________ test_filtered_walk_is_lossless[1] _______________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+
+Hd = {'X-Rate-Limit-Bypass': 'kkt-test-bypass-local', 'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWI...iYWNjZXNzIiwiYXVkIjoiZXJwIiwiaWF0IjoxNzk1NTYxOTY0LCJleHAiOjE3OTU1NjU1NjR9.BsMKwvjCbC468RRBTU0mxtSJ9-aCBMObH_ychlMEo3k'}
+limit = 1
+
+    @pytest.mark.parametrize("limit", (1, 7))
+    def test_filtered_walk_is_lossless(Hd, limit):
+>       seen, total, _ = walk(Hd, "/bookings", limit, {"status": "Active"})
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_pagination_lossless.py:113: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+Hd = {'X-Rate-Limit-Bypass': 'kkt-test-bypass-local', 'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWI...iYWNjZXNzIiwiYXVkIjoiZXJwIiwiaWF0IjoxNzk1NTYxOTY0LCJleHAiOjE3OTU1NjU1NjR9.BsMKwvjCbC468RRBTU0mxtSJ9-aCBMObH_ychlMEo3k'}
+path = '/bookings', limit = 1, extra = {'status': 'Active'}
+
+    def walk(Hd, path, limit, extra):
+        seen, cur, total, pages = [], None, None, 0
+        while True:
+            p = {"limit": limit, "with_total": "true", **extra}
+            if cur:
+                p["cursor"] = cur
+            r = requests.get(f"{BASE}{path}", params=p, headers=Hd, timeout=60)
+>           assert r.status_code == 200, (path, p, r.text[:300])
+E           AssertionError: ('/bookings', {'limit': 1, 'with_total': 'true', 'status': 'Active'}, '{"detail":"Missing permission: sales.booking.vi...code":"PERMISSION_DENIED","message":"Missing permission: sales.booking.view","details":[{"missing":"sales.booking.vie')
+E           assert 403 == 200
+E            +  where 403 = <Response [403]>.status_code
+
+tests/test_pagination_lossless.py:57: AssertionError
+______________________ test_filtered_walk_is_lossless[7] _______________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+
+Hd = {'X-Rate-Limit-Bypass': 'kkt-test-bypass-local', 'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWI...iYWNjZXNzIiwiYXVkIjoiZXJwIiwiaWF0IjoxNzk1NTYxOTY0LCJleHAiOjE3OTU1NjU1NjR9.BsMKwvjCbC468RRBTU0mxtSJ9-aCBMObH_ychlMEo3k'}
+limit = 7
+
+    @pytest.mark.parametrize("limit", (1, 7))
+    def test_filtered_walk_is_lossless(Hd, limit):
+>       seen, total, _ = walk(Hd, "/bookings", limit, {"status": "Active"})
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_pagination_lossless.py:113: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+Hd = {'X-Rate-Limit-Bypass': 'kkt-test-bypass-local', 'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWI...iYWNjZXNzIiwiYXVkIjoiZXJwIiwiaWF0IjoxNzk1NTYxOTY0LCJleHAiOjE3OTU1NjU1NjR9.BsMKwvjCbC468RRBTU0mxtSJ9-aCBMObH_ychlMEo3k'}
+path = '/bookings', limit = 7, extra = {'status': 'Active'}
+
+    def walk(Hd, path, limit, extra):
+        seen, cur, total, pages = [], None, None, 0
+        while True:
+            p = {"limit": limit, "with_total": "true", **extra}
+            if cur:
+                p["cursor"] = cur
+            r = requests.get(f"{BASE}{path}", params=p, headers=Hd, timeout=60)
+>           assert r.status_code == 200, (path, p, r.text[:300])
+E           AssertionError: ('/bookings', {'limit': 7, 'with_total': 'true', 'status': 'Active'}, '{"detail":"Missing permission: sales.booking.vi...code":"PERMISSION_DENIED","message":"Missing permission: sales.booking.view","details":[{"missing":"sales.booking.vie')
+E           assert 403 == 200
+E            +  where 403 = <Response [403]>.status_code
+
+tests/test_pagination_lossless.py:57: AssertionError
+__________________ test_page_mode_cursor_hands_off_to_keyset ___________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+
+Hd = {'X-Rate-Limit-Bypass': 'kkt-test-bypass-local', 'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWI...iYWNjZXNzIiwiYXVkIjoiZXJwIiwiaWF0IjoxNzk1NTYxOTY0LCJleHAiOjE3OTU1NjU1NjR9.BsMKwvjCbC468RRBTU0mxtSJ9-aCBMObH_ychlMEo3k'}
+
+    def test_page_mode_cursor_hands_off_to_keyset(Hd):
+        """Page mode's next_cursor can be used to continue in cursor mode without loss."""
+        r = requests.get(
+            f"{BASE}/bookings", params={"page": 1, "page_size": 5, "sort": "-booking_date"}, headers=Hd, timeout=30
+        ).json()
+>       ids = [x["id"] for x in r["items"]]
+                                ^^^^^^^^^^
+E       KeyError: 'items'
+
+tests/test_pagination_lossless.py:124: KeyError
+=============================== warnings summary ===============================
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+../../root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854
+../../root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854
+../../root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854
+../../root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854
+  /root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854: DeprecationWarning: 'crypt' is deprecated and slated for removal in Python 3.13
+    from crypt import crypt as _crypt
+
+tests/test_startup_s1_s3_idempotent.py:71
+tests/test_startup_s1_s3_idempotent.py:71
+tests/test_startup_s1_s3_idempotent.py:71
+tests/test_startup_s1_s3_idempotent.py:71
+  /app/backend/tests/test_startup_s1_s3_idempotent.py:71: PytestUnknownMarkWarning: Unknown pytest.mark.timeout - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.timeout(900)
+
+../../root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41
+../../root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41
+../../root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41
+../../root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41
+  /root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+  /root/.venv/lib/python3.11/site-packages/pypdf/_page.py:1368: DeprecationWarning: Calling `PageObject.replace_contents()` for pages not assigned to a writer is deprecated and will be removed in pypdf 7.0.0. Attach the page to the writer first or use `PdfWriter(clone_from=...)` directly. The existing approach has proved being unreliable.
+    self.replace_contents(ContentStream(new_content_array, self.pdf))
+
+tests/test_kkt_erp.py::TestBlock::test_create_block_and_generation
+tests/test_kkt_erp.py::TestFlatType::test_create_flat_type_auto_area
+tests/test_phase_7.py::TestPortalPhase7::test_portal_booking_payment_plan
+  /root/.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1313: PytestRemovedIn10Warning: Class-scoped fixture defined as instance method is deprecated.
+  Instance attributes set in this fixture will NOT be visible to test methods,
+  as each test gets a new instance while the fixture runs only once per class.
+  Use @classmethod decorator and set attributes on cls instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#class-scoped-fixture-as-instance-method
+    fixturefunc = resolve_fixture_function(fixturedef, request)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_round3.py::test_report_write_refused_for_a_non_holder - ass...
+FAILED tests/test_story_behaviours.py::test_rate_card_create_activate_apply_to_available
+FAILED tests/test_story_logic.py::test_story_chronology_zero_problems - Asser...
+FAILED tests/test_phase_11b.py::TestProjectSetupSave::test_put_plans_idempotent
+FAILED tests/test_r1_final.py::test_hub_tile_figures_equal_the_report_kpis - ...
+FAILED tests/test_connection_matrix.py::test_connection_matrix_all_green - As...
+FAILED tests/test_phase_1_5.py::TestCursorPagination::test_cursor - assert 40...
+FAILED tests/test_phase_1_5.py::TestTowerC::test_tower_c_grid - TypeError: st...
+FAILED tests/test_phase_1_5.py::TestParking::test_parking_list_bulk_patch - T...
+FAILED tests/test_phase_1_5.py::TestSearchHistory::test_search_and_history - ...
+FAILED tests/test_phase_1_5.py::TestImports::test_import_template_preview_confirm
+FAILED tests/test_phase_1_5.py::TestSoftDeleteRestore::test_soft_delete_and_restore
+FAILED tests/test_phase_1_5.py::TestMetricsRBAC::test_metrics_admin_ok_employee_forbidden
+FAILED tests/test_phase_5.py::TestErpConstructionPhotos::test_upload_valid_and_invalid_and_patch_delete
+FAILED tests/test_phase_z2_kyc.py::test_kyc_files_linked_on_booking_idempotent_and_gated
+FAILED tests/test_phase_5.py::TestErpPortalMgmt::test_new_customer_enable_and_temp_password_flow
+FAILED tests/test_tower_plans_3p.py::test_tower_stage_plan_and_tower_payment_plans
+FAILED tests/test_pagination_lossless.py::test_filtered_walk_is_lossless[1]
+FAILED tests/test_pagination_lossless.py::test_filtered_walk_is_lossless[7]
+FAILED tests/test_pagination_lossless.py::test_page_mode_cursor_hands_off_to_keyset
+ERROR tests/test_phase_11b.py::TestProjectSetupBundle::test_get_setup_shape
+ERROR tests/test_phase_11b.py::TestFlatsPagination::test_flats_page_size_200
+ERROR tests/test_phase_1_5.py::TestETag::test_etag_304 - requests.exceptions....
+ERROR tests/test_pagination_lossless.py::test_cursor_walk_is_lossless[100-/blocks]
+ERROR tests/test_pagination_lossless.py::test_cursor_walk_is_lossless[100-/projects]
+ERROR tests/test_phase_5.py::TestPortalPDFs::test_pdfs - AssertionError: {"de...
+ERROR tests/test_phase_5.py::TestNotices::test_portal_notices_and_mark_read
+ERROR tests/test_phase_5.py::TestProfileBank::test_patch_me_and_bank - Assert...
+ERROR tests/test_phase_7.py::TestPortalPhase7::test_portal_booking_payment_plan
+ERROR tests/test_phase_5.py::TestRefreshRotation::test_refresh_rotate_and_reuse
+ERROR tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources
+ERROR tests/test_pagination_lossless.py::test_cursor_walk_is_lossless[100-/parking]
+ERROR tests/test_phase_l.py::test_load_test_tagging_and_purge - requests.exce...
+ERROR tests/test_startup_migrations.py::test_startup_idempotent_on_pre_phase7_db
+ERROR tests/test_phase_5.py::TestConstructionAndHiddenPhoto::test_construction_and_hidden
+ERROR tests/test_pagination_lossless.py::test_bookings_sorted_walk_is_lossless[1-created_at]
+ERROR tests/test_reseed_counters.py::test_reseed_leaves_every_counter_at_or_above_previous
+ERROR tests/test_pagination_lossless.py::test_bookings_sorted_walk_is_lossless[1--created_at]
+ERROR tests/test_pagination_lossless.py::test_bookings_sorted_walk_is_lossless[1-name]
+ERROR tests/test_pagination_lossless.py::test_bookings_sorted_walk_is_lossless[1--booking_date]
+ERROR tests/test_pagination_lossless.py::test_bookings_sorted_walk_is_lossless[1-booking_date]
+ERROR tests/test_pagination_lossless.py::test_bookings_sorted_walk_is_lossless[7-created_at]
+ERROR tests/test_pagination_lossless.py::test_bookings_sorted_walk_is_lossless[7--created_at]
+ERROR tests/test_pagination_lossless.py::test_bookings_sorted_walk_is_lossless[7-name]
+ERROR tests/test_pagination_lossless.py::test_bookings_sorted_walk_is_lossless[7--booking_date]
+ERROR tests/test_pagination_lossless.py::test_bookings_sorted_walk_is_lossless[7-booking_date]
+ERROR tests/test_pagination_lossless.py::test_bookings_sorted_walk_is_lossless[20-created_at]
+ERROR tests/test_pagination_lossless.py::test_bookings_sorted_walk_is_lossless[20--created_at]
+ERROR tests/test_pagination_lossless.py::test_bookings_sorted_walk_is_lossless[20-name]
+ERROR tests/test_pagination_lossless.py::test_bookings_sorted_walk_is_lossless[20--booking_date]
+ERROR tests/test_pagination_lossless.py::test_bookings_sorted_walk_is_lossless[20-booking_date]
+20 failed, 1144 passed, 12 skipped, 27 warnings, 31 errors in 1181.67s (0:19:41)
+EXIT 1
+GATES DONE

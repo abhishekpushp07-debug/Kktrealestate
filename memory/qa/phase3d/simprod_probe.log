@@ -1,0 +1,14 @@
+PASS empty: /api/health 200
+PASS empty: owner logs in — 200
+PASS empty: demo admin refused
+PASS empty: masters + registers empty
+PASS empty: reference lists ready
+PASS empty: System Health fonts line — PDF fonts missing: NotoSans-Regular.ttf, NotoSans-Bold.ttf, NotoSerif-Regular.ttf, NotoSerif-Bold.ttf, DejaVuSans.ttf, DejaVuSans-Bold.ttf, DejaVuSans-Oblique.ttf, DejaVuSansMono.ttf
+PASS empty: Supabase dormant, health line clear — amber: Supabase: waiting for the production project keys (Manage Publishes → Secrets)
+PASS data: login — 200
+PASS data: GST invoice PDF builds — 200 41124 B
+PASS data: invoice draws ₹ — ['/AAAAAA+NotoSans-Bold']
+PASS data: Universal book PDF builds — done 68403 B
+PASS data: book draws ₹ — ['/AAAAAA+NotoSans-Bold', '/AAAAAA+NotoSerif-Bold', '/AAAAAA+NotoSans-Regular', '/AAAAAA+NotoSans-Bold', '/AAAAAA+NotoSerif-Bold', '/AAAAAA+NotoSans-Regular', '/AAAAAA+NotoSans-Bold', '/AAAAAA+NotoSerif-Bold', '/AAAAAA+NotoSans-Regular', '/AAAAAA+NotoSans-Bold', '/AAAAAA+NotoSerif-Bold', '/AAAAAA+NotoSans-Regular', '/AAAAAA+NotoSans-Bold', '/AAAAAA+NotoSerif-Bold', '/AAAAAA+NotoSans-Regular', '/AAAAAA+NotoSans-Bold', '/AAAAAA+NotoSerif-Bold', '/AAAAAA+NotoSans-Regular', '/AAAAAA+NotoSans-Bold', '/AAAAAA+NotoSerif-Bold', '/AAAAAA+NotoSans-Regular', '/AAAAAA+NotoSans-Bold', '/AAAAAA+NotoSerif-Bold', '/AAAAAA+NotoSans-Regular', '/AAAAAA+NotoSans-Bold', '/AAAAAA+NotoSerif-Bold', '/AAAAAA+NotoSans-Regular', '/AAAAAA+NotoSans-Bold', '/AAAAAA+NotoSerif-Bold', '/AAAAAA+NotoSans-Regular', '/AAAAAA+NotoSans-Bold', '/AAAAAA+NotoSerif-Bold', '/AAAAAA+NotoSans-Regular']
+PASS data: System Health fonts line — PDF fonts missing: NotoSans-Regular.ttf, NotoSans-Bold.ttf, NotoSerif-Regular.ttf, NotoSerif-Bold.ttf, DejaVuSans.ttf, DejaVuSans-Bold.ttf, DejaVuSans-Oblique.ttf, DejaVuSansMono.ttf
+0 failed
