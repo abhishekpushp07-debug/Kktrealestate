@@ -169,6 +169,9 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
             "caching": f"the server caches an answer ≤ {MAX_AGE} s per (company, person and their rights, report, filters); any "
                        "business write gives a fresh answer at once; cache.age_s says how old it is",
             "fair_use": "more than 120 catalog / report calls a minute per device key → 429 SLOW_DOWN with Retry-After",
+            "busy": "a report that is not cached yet may wait up to 5 s while the server builds others (a few at a time per "
+                    "server process); after that, or when too many are already waiting, 429 SLOW_DOWN with Retry-After. "
+                    "Two phones asking for the same answer at once share one build",
             "read_only": "GET only for reports; nothing in the app can add, edit or delete business data",
             "scope": "every answer is for the linked company only (MC1 company guard); P5 rules exactly as on the website",
             "errors": err},
