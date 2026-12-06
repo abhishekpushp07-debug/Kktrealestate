@@ -27,7 +27,7 @@ def check(name, ok, info=""):
 
 
 def cold_filters(code: str, i: int) -> dict:  # a fresh as-of / period per call: a cold build every time
-    day = (date(2024, 1, 1) + timedelta(days=i)).isoformat()
+    day = (date(2024, 1, 1) + timedelta(days=i % 1000)).isoformat()  # never past the data (a future date is 422)
     return {"from_date": day, "to_date": "2026-11-30"} if code == "fin-2" else {"as_of": day}
 
 
