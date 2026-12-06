@@ -1,0 +1,168 @@
+# Phase GR: main-version exceptions on branch bk2 (inherited unchanged by oa1 and oa2)
+
+## keep_main_only (26)
+Decision: only on main (added on main after bk2 was cut: later tester files, test reports, phase docs) - kept.
+
+- `backend/e1_tests/_cxbk.py`
+- `backend/e1_tests/test_tscheck_bk_concurrent.py`
+- `backend/e1_tests/test_tscheck_bk_invalid_nogap.py`
+- `backend/e1_tests/test_tscheck_cx_access.py`
+- `backend/e1_tests/tscheck_mc4_company.tok`
+- `e1_test_reports/iteration_69.json`
+- `e1_test_reports/iteration_70.json`
+- `e1_test_reports/iteration_71.json`
+- `e1_test_reports/iteration_72.json`
+- `e1_test_reports/iteration_73.json`
+- `memory/product/FORK_GUIDE.md`
+- `memory/product/HANDOFF_builder_lab.md`
+- `memory/product/phaseBK/journeys.md`
+- `memory/product/phaseBK/requirement.md`
+- `memory/product/phaseBK2/journeys.md`
+- `memory/product/phaseBK2/requirement.md`
+- `memory/product/phaseCX/journeys.md`
+- `memory/product/phaseCX/requirement.md`
+- `memory/product/phaseOA1/journeys.md`
+- `memory/product/phaseOA1/requirement.md`
+- `memory/product/phaseOA2/journeys.md`
+- `memory/product/phaseOA2/requirement.md`
+- `test_reports/iteration_69.json`
+- `test_reports/iteration_74.json`
+- `test_reports/iteration_75.json`
+- `test_reports/pytest/mc3_gate.xml`
+
+## keep_main_newer (104)
+Decision: both have it; worktree copy == /root/cxwt older copy (no pocket edit), main is newer - main kept.
+
+- `backend/e1_tests/test_d5_hard_guard_gate.py`
+- `backend/e1_tests/test_tscheck_3v_storage_files.py`
+- `backend/e1_tests/test_tscheck_b3_session_end.py`
+- `backend/e1_tests/test_tscheck_rc2_host_spoof.py`
+- `e1_test_reports/iteration_19.json`
+- `e1_test_reports/iteration_21.json`
+- `e1_test_reports/iteration_62.json`
+- `memory/HANDOFF.md`
+- `memory/PRD.md`
+- `memory/product/ALL_PHASES_TODO.md`
+- `memory/product/golden_rules.md`
+- `memory/product/overview.md`
+- `memory/product/phase1/resume.md`
+- `memory/qa/after_pass.py`
+- `memory/qa/audit.md`
+- `memory/qa/frontend/automation_output/20261026_024015_1419fbf33a4a/console_20261026_024015.log`
+- `memory/qa/frontend/automation_output/20261026_024015_1419fbf33a4a/test_script.py`
+- `memory/qa/frontend/automation_output/20261026_024123_f482b2a6b783/console_20261026_024123.log`
+- `memory/qa/frontend/automation_output/20261026_024123_f482b2a6b783/test_script.py`
+- `memory/qa/frontend/automation_output/20261026_024228_4d508448171f/console_20261026_024228.log`
+- `memory/qa/frontend/automation_output/20261026_024228_4d508448171f/test_script.py`
+- `memory/qa/frontend/lighthouse/booking_detail.report.html`
+- `memory/qa/frontend/lighthouse/booking_detail.report.json`
+- `memory/qa/frontend/lighthouse/customer_360.report.html`
+- `memory/qa/frontend/lighthouse/customer_360.report.json`
+- `memory/qa/frontend/lighthouse/customers.report.html`
+- `memory/qa/frontend/lighthouse/customers.report.json`
+- `memory/qa/frontend/lighthouse/home.report.html`
+- `memory/qa/frontend/lighthouse/home.report.json`
+- `memory/qa/frontend/lighthouse/inventory_grid.report.html`
+- `memory/qa/frontend/lighthouse/inventory_grid.report.json`
+- `memory/qa/frontend/lighthouse/payments.report.html`
+- `memory/qa/frontend/lighthouse/payments.report.json`
+- `memory/qa/frontend/lighthouse/summary.md`
+- `memory/qa/frontend/smoke_preview.md`
+- `memory/qa/phase-a/fin1_tieout.md`
+- `memory/qa/phase1/closeout_focused_B1.log`
+- `memory/qa/phase1/demo_journeys.md`
+- `memory/qa/phase3i/perf_elite_budget_final.log`
+- `memory/qa/phase3i/perf_elite_budget_final.md`
+- `memory/qa/phase3i/perf_elite_budget_final_redis.log`
+- `memory/qa/phase3i/perf_elite_budget_final_redis.md`
+- `memory/qa/phase3i/perf_elite_budget_v2.log`
+- `memory/qa/phase3i/perf_elite_budget_v2.md`
+- `memory/qa/phase3i/perf_elite_budget_v2_2.log`
+- `memory/qa/phase3i/perf_elite_budget_v2_2.md`
+- `memory/qa/phase3i/perf_elite_budget_v2_3.log`
+- `memory/qa/phase3i/perf_elite_budget_v2_3.md`
+- `memory/qa/phase3i/perf_elite_budget_v2_redis.log`
+- `memory/qa/phase3i/perf_elite_budget_v2_redis.md`
+- `memory/qa/phase3i/perf_elite_budget_v2_redis_2.log`
+- `memory/qa/phase3i/perf_elite_budget_v2_redis_2.md`
+- `memory/qa/phase3i/perf_elite_budget_v2_redis_3.log`
+- `memory/qa/phase3i/perf_elite_budget_v2_redis_3.md`
+- `memory/qa/phase3i/prof/subset.log`
+- `memory/qa/phase3ir/perf_budget_plain_1.log`
+- `memory/qa/phase3ir/perf_budget_plain_1.md`
+- `memory/qa/phase3ir/perf_budget_plain_2.log`
+- `memory/qa/phase3ir/perf_budget_plain_2.md`
+- `memory/qa/phase3ir/perf_budget_plain_3.log`
+- `memory/qa/phase3ir/perf_budget_plain_3.md`
+- `memory/qa/phase3ir/perf_budget_redis_1.log`
+- `memory/qa/phase3ir/perf_budget_redis_1.md`
+- `memory/qa/phase3ir/perf_budget_redis_2.log`
+- `memory/qa/phase3ir/perf_budget_redis_2.md`
+- `memory/qa/phase3ir/perf_budget_redis_3.log`
+- `memory/qa/phase3ir/perf_budget_redis_3.md`
+- `memory/qa/phase3j/perf_budget_1.log`
+- `memory/qa/phase3j/perf_budget_1.md`
+- `memory/qa/phase3j/perf_budget_2.log`
+- `memory/qa/phase3j/perf_budget_2.md`
+- `memory/qa/phase3j/perf_budget_3.log`
+- `memory/qa/phase3j/perf_budget_3.md`
+- `memory/qa/phase3r/visual/trace_universal_day.json`
+- `memory/qa/phase_p/lighthouse/customer_360.report.html`
+- `memory/qa/phase_p/lighthouse/customer_360.report.json`
+- `memory/qa/phase_p/lighthouse/summary.md`
+- `memory/qa/prod/loadtest_20261027_204156.json`
+- `memory/qa/prod/loadtest_20261027_204156.md`
+- `memory/qa/prod/loadtest_20261027_205020.json`
+- `memory/qa/prod/loadtest_20261027_205020.md`
+- `memory/qa/reaudit_fix.py`
+- `memory/qa/reaudit_pass.py`
+- `memory/qa/reports/lighthouse/booking_detail.report.html`
+- `memory/qa/reports/lighthouse/booking_detail.report.json`
+- `memory/qa/reports/lighthouse/customer_360.report.html`
+- `memory/qa/reports/lighthouse/customer_360.report.json`
+- `memory/qa/reports/lighthouse/customers.report.html`
+- `memory/qa/reports/lighthouse/customers.report.json`
+- `memory/qa/reports/lighthouse/home.report.html`
+- `memory/qa/reports/lighthouse/home.report.json`
+- `memory/qa/reports/lighthouse/inventory_grid.report.html`
+- `memory/qa/reports/lighthouse/inventory_grid.report.json`
+- `memory/qa/reports/lighthouse/payments.report.html`
+- `memory/qa/reports/lighthouse/payments.report.json`
+- `memory/qa/reports/lighthouse/report_outstanding.report.html`
+- `memory/qa/reports/lighthouse/report_outstanding.report.json`
+- `memory/qa/reports/lighthouse/reports_hub.report.html`
+- `memory/qa/reports/lighthouse/reports_hub.report.json`
+- `memory/qa/reports/lighthouse/summary.md`
+- `memory/qa/review_sec/deploy_check.py`
+- `test_reports/iteration_20.json`
+- `test_reports/iteration_25.json`
+- `test_reports/iteration_66.json`
+
+## keep_main_fork_rewrite (22)
+Decision: outside memory/: worktree == pre-fork R7 copy; main differs ONLY by the fork host rewrite (every changed line has hindu-oa2-preview--14w2803g) - main kept.
+
+- `backend/tests/test_b4_backup.py`
+- `backend/tests/test_cors_matcher.py`
+- `backend/tests/test_dr_off.py`
+- `backend/tests/test_first_launch.py`
+- `backend/tests/test_kkt_erp.py`
+- `backend/tests/test_phase3sb.py`
+- `backend/tests/test_phase3sb_review.py`
+- `backend/tests/test_phase_11b.py`
+- `backend/tests/test_phase_1_5.py`
+- `backend/tests/test_phase_8b.py`
+- `backend/tests/test_phase_c_refocus.py`
+- `backend/tests/test_prod_seed.py`
+- `backend/tests/test_publish_hold.py`
+- `backend/tests/test_round3.py`
+- `tests/e2e_3d/h.py`
+- `tests/e2e_3d1/h.py`
+- `tests/e2e_3d2/h.py`
+- `tests/e2e_3t/h.py`
+- `tests/kkt2a/explore.py`
+- `tests/kkt2a/explore2.py`
+- `tests/kkt2a/explore3.py`
+- `tests/kkt2a/explore4.py`
+
+Pocket-edit cases inside memory/, backend/e1_tests/, test_reports/, e1_test_reports/ (worktree copy differs from main AND from /root/cxwt): **0**, so no hand merge was needed.
+oa1 and oa2 deltas touched none of these paths (0 three-way merges, 0 conflicts).

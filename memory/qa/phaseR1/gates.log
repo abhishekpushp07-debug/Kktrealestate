@@ -1,0 +1,7 @@
+start 09:02:17
+eq_medium: 5 identical · DIFF EXIT 0 
+full_sa exit 1 · 2 failed, 1127 passed, 12 skipped, 21 warnings in 1139.24s (0:18:59)
+affected_rs exit 1 · 1 failed, 59 passed, 2 warnings in 96.45s (0:01:36)
+end 09:27:25
+affected_rs_2 exit 1 · 59 passed, 1 skipped, 2 warnings in 39.88s
+end 09:33:47

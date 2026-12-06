@@ -1,0 +1,262 @@
+COMMIT 1eee9ac:891c600 files: tests/test_phase3f_engine.py tests/test_phase3g_integrity.py tests/test_phase3h_reports.py tests/test_phase3i_fast.py tests/test_phase3i_kept_ready.py tests/test_phase3i_leader_fence.py tests/test_phase3i_money_snapshot.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
+rootdir: /app/backend
+configfile: pytest.ini
+plugins: anyio-4.15.1, asyncio-1.4.0, xdist-3.8.0, platformdirs-4.13.5, locust-2.47.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+created: 2/2 workers
+2 workers [113 items]
+
+scheduling tests via LoadScopeScheduling
+
+tests/test_phase3g_integrity.py::test_db_refuses_repeated_money_keys[waivers-waiver_number] 
+tests/test_phase3f_engine.py::test_ten_owner_columns_in_order 
+[gw1] [  0%] PASSED tests/test_phase3g_integrity.py::test_db_refuses_repeated_money_keys[waivers-waiver_number] 
+tests/test_phase3g_integrity.py::test_db_refuses_repeated_money_keys[waivers-cn_number] 
+[gw0] [  1%] FAILED tests/test_phase3f_engine.py::test_ten_owner_columns_in_order 
+tests/test_phase3f_engine.py::test_hub_five_segments_ten_tiles 
+[gw1] [  2%] PASSED tests/test_phase3g_integrity.py::test_db_refuses_repeated_money_keys[waivers-cn_number] 
+tests/test_phase3g_integrity.py::test_db_refuses_repeated_money_keys[ledger_entries-None] 
+[gw0] [  3%] PASSED tests/test_phase3f_engine.py::test_hub_five_segments_ten_tiles 
+tests/test_phase3f_engine.py::test_filters_narrow_and_sentence 
+[gw1] [  4%] PASSED tests/test_phase3g_integrity.py::test_db_refuses_repeated_money_keys[ledger_entries-None] 
+tests/test_phase3g_integrity.py::test_db_refuses_repeated_money_keys[refunds-refund_number] 
+[gw0] [  5%] PASSED tests/test_phase3f_engine.py::test_filters_narrow_and_sentence 
+tests/test_phase3f_engine.py::test_unknown_filter_and_too_many_levels_422 
+[gw1] [  6%] PASSED tests/test_phase3g_integrity.py::test_db_refuses_repeated_money_keys[refunds-refund_number] 
+tests/test_phase3g_integrity.py::test_uniqueness_rule_skipped_and_reported_when_duplicates_exist 
+[gw0] [  7%] PASSED tests/test_phase3f_engine.py::test_unknown_filter_and_too_many_levels_422 
+tests/test_phase3f_engine.py::test_group_subtotals_sum_to_total 
+[gw1] [  7%] PASSED tests/test_phase3g_integrity.py::test_uniqueness_rule_skipped_and_reported_when_duplicates_exist 
+tests/test_phase3g_integrity.py::test_ledger_rebuilds_from_two_processes_never_repeat_a_sequence 
+[gw0] [  8%] PASSED tests/test_phase3f_engine.py::test_group_subtotals_sum_to_total 
+tests/test_phase3f_engine.py::test_as_of_past_reads_ledger 
+[gw0] [  9%] PASSED tests/test_phase3f_engine.py::test_as_of_past_reads_ledger 
+tests/test_phase3f_engine.py::test_sales_role_denied 
+[gw0] [ 10%] PASSED tests/test_phase3f_engine.py::test_sales_role_denied 
+tests/test_phase3f_engine.py::test_exports_open 
+[gw1] [ 11%] PASSED tests/test_phase3g_integrity.py::test_ledger_rebuilds_from_two_processes_never_repeat_a_sequence 
+tests/test_phase3g_integrity.py::test_waiver_double_approve_and_approve_vs_reject 
+[gw0] [ 12%] PASSED tests/test_phase3f_engine.py::test_exports_open 
+tests/test_phase3f_engine.py::test_saved_view_shared_and_pin_limit 
+[gw1] [ 13%] PASSED tests/test_phase3g_integrity.py::test_waiver_double_approve_and_approve_vs_reject 
+tests/test_phase3g_integrity.py::test_split_receipt_cap_is_enforced_by_the_write 
+[gw0] [ 14%] PASSED tests/test_phase3f_engine.py::test_saved_view_shared_and_pin_limit 
+tests/test_phase3f_engine.py::test_bad_values_422[params0] 
+[gw1] [ 15%] PASSED tests/test_phase3g_integrity.py::test_split_receipt_cap_is_enforced_by_the_write 
+tests/test_phase3g_integrity.py::test_interrupted_mixed_refund_payout_is_completed_once 
+[gw0] [ 15%] PASSED tests/test_phase3f_engine.py::test_bad_values_422[params0] 
+tests/test_phase3f_engine.py::test_bad_values_422[params1] 
+[gw1] [ 16%] PASSED tests/test_phase3g_integrity.py::test_interrupted_mixed_refund_payout_is_completed_once 
+tests/test_phase3g_integrity.py::test_read_model_marks_are_shared_and_survive_a_crash 
+[gw0] [ 17%] PASSED tests/test_phase3f_engine.py::test_bad_values_422[params1] 
+tests/test_phase3f_engine.py::test_bad_values_422[params2] 
+[gw1] [ 18%] PASSED tests/test_phase3g_integrity.py::test_read_model_marks_are_shared_and_survive_a_crash 
+tests/test_phase3g_integrity.py::test_cache_is_recomputed_after_a_write_on_another_process 
+[gw0] [ 19%] PASSED tests/test_phase3f_engine.py::test_bad_values_422[params2] 
+tests/test_phase3f_engine.py::test_bad_values_422[params3] 
+[gw1] [ 20%] PASSED tests/test_phase3g_integrity.py::test_cache_is_recomputed_after_a_write_on_another_process 
+tests/test_phase3g_integrity.py::test_interrupted_cancel_is_completed_by_retry 
+[gw0] [ 21%] PASSED tests/test_phase3f_engine.py::test_bad_values_422[params3] 
+tests/test_phase3f_engine.py::test_bad_values_422[params4] 
+[gw1] [ 22%] PASSED tests/test_phase3g_integrity.py::test_interrupted_cancel_is_completed_by_retry 
+tests/test_phase3g_integrity.py::test_receipt_waits_for_the_other_process_writing_the_booking 
+[gw0] [ 23%] PASSED tests/test_phase3f_engine.py::test_bad_values_422[params4] 
+tests/test_phase3f_engine.py::test_bad_values_422[params5] 
+[gw1] [ 23%] PASSED tests/test_phase3g_integrity.py::test_receipt_waits_for_the_other_process_writing_the_booking 
+tests/test_phase3g_integrity.py::test_receipt_retry_after_crash_returns_the_original 
+[gw0] [ 24%] PASSED tests/test_phase3f_engine.py::test_bad_values_422[params5] 
+tests/test_phase3f_engine.py::test_f2_reports_open_and_export[customer-statement] 
+[gw1] [ 25%] PASSED tests/test_phase3g_integrity.py::test_receipt_retry_after_crash_returns_the_original 
+tests/test_phase3g_integrity.py::test_stage_completed_twice_at_once_raises_bills_once 
+[gw0] [ 26%] PASSED tests/test_phase3f_engine.py::test_f2_reports_open_and_export[customer-statement] 
+tests/test_phase3f_engine.py::test_f2_reports_open_and_export[customer-ageing] 
+[gw1] [ 27%] PASSED tests/test_phase3g_integrity.py::test_stage_completed_twice_at_once_raises_bills_once 
+tests/test_phase3g_integrity.py::test_db_refuses_second_live_booking_on_a_sold_flat 
+[gw0] [ 28%] PASSED tests/test_phase3f_engine.py::test_f2_reports_open_and_export[customer-ageing] 
+tests/test_phase3f_engine.py::test_f2_reports_open_and_export[advance-holders] 
+[gw1] [ 29%] PASSED tests/test_phase3g_integrity.py::test_db_refuses_second_live_booking_on_a_sold_flat 
+tests/test_phase3g_integrity.py::test_recompute_read_models_repairs_stale_monthly_buckets 
+[gw0] [ 30%] PASSED tests/test_phase3f_engine.py::test_f2_reports_open_and_export[advance-holders] 
+tests/test_phase3f_engine.py::test_f2_reports_open_and_export[call-list] 
+[gw1] [ 30%] PASSED tests/test_phase3g_integrity.py::test_recompute_read_models_repairs_stale_monthly_buckets 
+tests/test_phase3h_reports.py::test_received_on_and_in_hand_rules 
+[gw1] [ 31%] PASSED tests/test_phase3h_reports.py::test_received_on_and_in_hand_rules 
+tests/test_phase3h_reports.py::test_collections_identity_and_named_lines 
+[gw0] [ 32%] PASSED tests/test_phase3f_engine.py::test_f2_reports_open_and_export[call-list] 
+tests/test_phase3f_engine.py::test_f2_reports_open_and_export[kyc-pending] 
+[gw0] [ 33%] PASSED tests/test_phase3f_engine.py::test_f2_reports_open_and_export[kyc-pending] 
+tests/test_phase3f_engine.py::test_f2_reports_open_and_export[payment-behaviour] 
+[gw1] [ 34%] PASSED tests/test_phase3h_reports.py::test_collections_identity_and_named_lines 
+tests/test_phase3h_reports.py::test_bills_vs_collection_default_equals_customer_status 
+[gw0] [ 35%] PASSED tests/test_phase3f_engine.py::test_f2_reports_open_and_export[payment-behaviour] 
+tests/test_phase3f_engine.py::test_f2_reports_open_and_export[customer-directory] 
+[gw0] [ 36%] PASSED tests/test_phase3f_engine.py::test_f2_reports_open_and_export[customer-directory] 
+tests/test_phase3f_engine.py::test_f2_reports_open_and_export[cancelled-customers] 
+[gw0] [ 37%] PASSED tests/test_phase3f_engine.py::test_f2_reports_open_and_export[cancelled-customers] 
+tests/test_phase3f_engine.py::test_statement_needs_customer 
+[gw1] [ 38%] PASSED tests/test_phase3h_reports.py::test_bills_vs_collection_default_equals_customer_status 
+tests/test_phase3h_reports.py::test_as_of_future_refused_and_matches_customer_status 
+[gw0] [ 38%] PASSED tests/test_phase3f_engine.py::test_statement_needs_customer 
+tests/test_phase3f_engine.py::test_ageing_bands_sum 
+[gw0] [ 39%] PASSED tests/test_phase3f_engine.py::test_ageing_bands_sum 
+tests/test_phase3f_engine.py::test_hub_customers_segment_live 
+[gw1] [ 40%] PASSED tests/test_phase3h_reports.py::test_as_of_future_refused_and_matches_customer_status 
+tests/test_phase3h_reports.py::test_cancelled_booking_never_in_as_of 
+[gw1] [ 41%] PASSED tests/test_phase3h_reports.py::test_cancelled_booking_never_in_as_of 
+tests/test_phase3h_reports.py::test_manual_bill_paid_beyond_agreed_share 
+[gw0] [ 42%] PASSED tests/test_phase3f_engine.py::test_hub_customers_segment_live 
+tests/test_phase3f_engine.py::test_f3_equals_existing_report[collections] 
+[gw1] [ 43%] PASSED tests/test_phase3h_reports.py::test_manual_bill_paid_beyond_agreed_share 
+tests/test_phase3h_reports.py::test_presentation_rules 
+[gw0] [ 44%] PASSED tests/test_phase3f_engine.py::test_f3_equals_existing_report[collections] 
+tests/test_phase3f_engine.py::test_f3_equals_existing_report[day-book] 
+[gw1] [ 45%] PASSED tests/test_phase3h_reports.py::test_presentation_rules 
+tests/test_phase3i_money_snapshot.py::test_receipt_keeps_snapshot_valid_and_equal_to_bills 
+[gw0] [ 46%] PASSED tests/test_phase3f_engine.py::test_f3_equals_existing_report[day-book] 
+tests/test_phase3f_engine.py::test_f3_equals_existing_report[bank-receipts] 
+[gw0] [ 46%] PASSED tests/test_phase3f_engine.py::test_f3_equals_existing_report[bank-receipts] 
+tests/test_phase3f_engine.py::test_f3_equals_existing_report[cheques] 
+[gw1] [ 47%] PASSED tests/test_phase3i_money_snapshot.py::test_receipt_keeps_snapshot_valid_and_equal_to_bills 
+tests/test_phase3i_money_snapshot.py::test_reminder_mark_keeps_snapshot_but_due_date_change_invalidates 
+[gw0] [ 48%] PASSED tests/test_phase3f_engine.py::test_f3_equals_existing_report[cheques] 
+tests/test_phase3f_engine.py::test_f3_equals_existing_report[bills-vs-collection] 
+[gw1] [ 49%] PASSED tests/test_phase3i_money_snapshot.py::test_reminder_mark_keeps_snapshot_but_due_date_change_invalidates 
+tests/test_phase3i_money_snapshot.py::test_home_stale_part_paid_equals_register_total 
+[gw0] [ 50%] PASSED tests/test_phase3f_engine.py::test_f3_equals_existing_report[bills-vs-collection] 
+tests/test_phase3f_engine.py::test_f3_equals_existing_report[outstanding] 
+[gw1] [ 51%] PASSED tests/test_phase3i_money_snapshot.py::test_home_stale_part_paid_equals_register_total 
+tests/test_phase3i_money_snapshot.py::test_system_health_shows_report_figures_check 
+[gw0] [ 52%] PASSED tests/test_phase3f_engine.py::test_f3_equals_existing_report[outstanding] 
+tests/test_phase3f_engine.py::test_f3_equals_existing_report[cash-vs-account] 
+[gw1] [ 53%] PASSED tests/test_phase3i_money_snapshot.py::test_system_health_shows_report_figures_check 
+tests/test_phase3i_kept_ready.py::test_bills_raised_after_receipt_and_reversal_equals_source_on_both_servers[company] 
+[gw0] [ 53%] PASSED tests/test_phase3f_engine.py::test_f3_equals_existing_report[cash-vs-account] 
+tests/test_phase3f_engine.py::test_f3_equals_existing_report[other-charges] 
+[gw0] [ 54%] PASSED tests/test_phase3f_engine.py::test_f3_equals_existing_report[other-charges] 
+tests/test_phase3f_engine.py::test_f3_equals_existing_report[receivables-forecast] 
+[gw1] [ 55%] PASSED tests/test_phase3i_kept_ready.py::test_bills_raised_after_receipt_and_reversal_equals_source_on_both_servers[company] 
+tests/test_phase3i_kept_ready.py::test_bills_raised_after_receipt_and_reversal_equals_source_on_both_servers[project] 
+[gw0] [ 56%] PASSED tests/test_phase3f_engine.py::test_f3_equals_existing_report[receivables-forecast] 
+tests/test_phase3f_engine.py::test_f3_equals_existing_report[waivers] 
+[gw1] [ 57%] PASSED tests/test_phase3i_kept_ready.py::test_bills_raised_after_receipt_and_reversal_equals_source_on_both_servers[project] 
+tests/test_phase3i_kept_ready.py::test_home_ageing_after_receipt_equals_outstanding_from_source_on_both_servers 
+[gw0] [ 58%] PASSED tests/test_phase3f_engine.py::test_f3_equals_existing_report[waivers] 
+tests/test_phase3f_engine.py::test_f3_period_pushdown 
+[gw1] [ 59%] PASSED tests/test_phase3i_kept_ready.py::test_home_ageing_after_receipt_equals_outstanding_from_source_on_both_servers 
+tests/test_phase3i_fast.py::test_fast_default_view_equals_full_path 
+[gw0] [ 60%] PASSED tests/test_phase3f_engine.py::test_f3_period_pushdown 
+tests/test_phase3f_engine.py::test_registry_declares_full_filter_standard 
+[gw1] [ 61%] PASSED tests/test_phase3i_fast.py::test_fast_default_view_equals_full_path 
+tests/test_phase3i_leader_fence.py::test_a_stalled_leader_never_runs_beside_the_new_one 
+[gw0] [ 61%] PASSED tests/test_phase3f_engine.py::test_registry_declares_full_filter_standard 
+tests/test_phase3f_engine.py::test_dated_reports_default_this_fy_newest_first 
+[gw0] [ 62%] PASSED tests/test_phase3f_engine.py::test_dated_reports_default_this_fy_newest_first 
+tests/test_phase3f_engine.py::test_f4_reports_open_and_export[booking-register] 
+[gw0] [ 63%] PASSED tests/test_phase3f_engine.py::test_f4_reports_open_and_export[booking-register] 
+tests/test_phase3f_engine.py::test_f4_reports_open_and_export[sales-summary] 
+[gw0] [ 64%] PASSED tests/test_phase3f_engine.py::test_f4_reports_open_and_export[sales-summary] 
+tests/test_phase3f_engine.py::test_f4_reports_open_and_export[discount-register] 
+[gw0] [ 65%] PASSED tests/test_phase3f_engine.py::test_f4_reports_open_and_export[discount-register] 
+tests/test_phase3f_engine.py::test_f4_reports_open_and_export[plan-position] 
+[gw0] [ 66%] PASSED tests/test_phase3f_engine.py::test_f4_reports_open_and_export[plan-position] 
+tests/test_phase3f_engine.py::test_f4_reports_open_and_export[agreements] 
+[gw0] [ 67%] PASSED tests/test_phase3f_engine.py::test_f4_reports_open_and_export[agreements] 
+tests/test_phase3f_engine.py::test_f4_reports_open_and_export[cancellations] 
+[gw0] [ 68%] PASSED tests/test_phase3f_engine.py::test_f4_reports_open_and_export[cancellations] 
+tests/test_phase3f_engine.py::test_f4_reports_open_and_export[transfers] 
+[gw0] [ 69%] PASSED tests/test_phase3f_engine.py::test_f4_reports_open_and_export[transfers] 
+tests/test_phase3f_engine.py::test_f4_reports_open_and_export[sales-team] 
+[gw0] [ 69%] PASSED tests/test_phase3f_engine.py::test_f4_reports_open_and_export[sales-team] 
+tests/test_phase3f_engine.py::test_f4_reports_open_and_export[realised-rate] 
+[gw0] [ 70%] PASSED tests/test_phase3f_engine.py::test_f4_reports_open_and_export[realised-rate] 
+tests/test_phase3f_engine.py::test_f4_reports_open_and_export[booking-health] 
+[gw0] [ 71%] PASSED tests/test_phase3f_engine.py::test_f4_reports_open_and_export[booking-health] 
+tests/test_phase3f_engine.py::test_f4_hub_bookings_live 
+[gw0] [ 72%] PASSED tests/test_phase3f_engine.py::test_f4_hub_bookings_live 
+tests/test_phase3f_engine.py::test_f4_dated_defaults 
+[gw0] [ 73%] PASSED tests/test_phase3f_engine.py::test_f4_dated_defaults 
+tests/test_phase3f_engine.py::test_f4_booking_health_buckets 
+[gw0] [ 74%] PASSED tests/test_phase3f_engine.py::test_f4_booking_health_buckets 
+tests/test_phase3f_engine.py::test_f5_reports_open_and_export[inventory-status] 
+[gw0] [ 75%] PASSED tests/test_phase3f_engine.py::test_f5_reports_open_and_export[inventory-status] 
+tests/test_phase3f_engine.py::test_f5_reports_open_and_export[stacking-plan] 
+[gw0] [ 76%] PASSED tests/test_phase3f_engine.py::test_f5_reports_open_and_export[stacking-plan] 
+tests/test_phase3f_engine.py::test_f5_reports_open_and_export[price-list] 
+[gw0] [ 76%] PASSED tests/test_phase3f_engine.py::test_f5_reports_open_and_export[price-list] 
+tests/test_phase3f_engine.py::test_f5_reports_open_and_export[hold-register] 
+[gw0] [ 77%] PASSED tests/test_phase3f_engine.py::test_f5_reports_open_and_export[hold-register] 
+tests/test_phase3f_engine.py::test_f5_reports_open_and_export[landowner] 
+[gw0] [ 78%] PASSED tests/test_phase3f_engine.py::test_f5_reports_open_and_export[landowner] 
+tests/test_phase3f_engine.py::test_f5_reports_open_and_export[parking] 
+[gw0] [ 79%] PASSED tests/test_phase3f_engine.py::test_f5_reports_open_and_export[parking] 
+tests/test_phase3f_engine.py::test_f5_reports_open_and_export[construction-vs-plan] 
+[gw0] [ 80%] PASSED tests/test_phase3f_engine.py::test_f5_reports_open_and_export[construction-vs-plan] 
+tests/test_phase3f_engine.py::test_f5_reports_open_and_export[stage-bills] 
+[gw0] [ 81%] PASSED tests/test_phase3f_engine.py::test_f5_reports_open_and_export[stage-bills] 
+tests/test_phase3f_engine.py::test_f5_reports_open_and_export[sales-velocity] 
+[gw0] [ 82%] PASSED tests/test_phase3f_engine.py::test_f5_reports_open_and_export[sales-velocity] 
+tests/test_phase3f_engine.py::test_f5_project_statement_needs_project 
+[gw0] [ 83%] PASSED tests/test_phase3f_engine.py::test_f5_project_statement_needs_project 
+tests/test_phase3f_engine.py::test_f5_display_layer_viewer_never_sees_real_inventory 
+[gw0] [ 84%] PASSED tests/test_phase3f_engine.py::test_f5_display_layer_viewer_never_sees_real_inventory 
+tests/test_phase3f_engine.py::test_f5_sales_opens_display_layer_reports 
+[gw0] [ 84%] PASSED tests/test_phase3f_engine.py::test_f5_sales_opens_display_layer_reports 
+tests/test_phase3f_engine.py::test_f5_sales_role_blocked 
+[gw0] [ 85%] PASSED tests/test_phase3f_engine.py::test_f5_sales_role_blocked 
+tests/test_phase3f_engine.py::test_f5_report_access_matrix_file 
+[gw0] [ 86%] PASSED tests/test_phase3f_engine.py::test_f5_report_access_matrix_file 
+tests/test_phase3f_engine.py::test_natural_flat_order 
+[gw0] [ 87%] PASSED tests/test_phase3f_engine.py::test_natural_flat_order 
+tests/test_phase3f_engine.py::test_f6_reports_open_and_export[lead-funnel] 
+[gw0] [ 88%] PASSED tests/test_phase3f_engine.py::test_f6_reports_open_and_export[lead-funnel] 
+tests/test_phase3f_engine.py::test_f6_reports_open_and_export[lead-register] 
+[gw0] [ 89%] PASSED tests/test_phase3f_engine.py::test_f6_reports_open_and_export[lead-register] 
+tests/test_phase3f_engine.py::test_f6_reports_open_and_export[source-performance] 
+[gw0] [ 90%] PASSED tests/test_phase3f_engine.py::test_f6_reports_open_and_export[source-performance] 
+tests/test_phase3f_engine.py::test_f6_reports_open_and_export[follow-ups] 
+[gw0] [ 91%] PASSED tests/test_phase3f_engine.py::test_f6_reports_open_and_export[follow-ups] 
+tests/test_phase3f_engine.py::test_f6_reports_open_and_export[visit-register] 
+[gw0] [ 92%] PASSED tests/test_phase3f_engine.py::test_f6_reports_open_and_export[visit-register] 
+tests/test_phase3f_engine.py::test_f6_reports_open_and_export[visit-conversion] 
+[gw0] [ 92%] PASSED tests/test_phase3f_engine.py::test_f6_reports_open_and_export[visit-conversion] 
+tests/test_phase3f_engine.py::test_f6_reports_open_and_export[lost-leads] 
+[gw0] [ 93%] PASSED tests/test_phase3f_engine.py::test_f6_reports_open_and_export[lost-leads] 
+tests/test_phase3f_engine.py::test_f6_reports_open_and_export[response-time] 
+[gw0] [ 94%] PASSED tests/test_phase3f_engine.py::test_f6_reports_open_and_export[response-time] 
+tests/test_phase3f_engine.py::test_f6_reports_open_and_export[team-pipeline] 
+[gw0] [ 95%] PASSED tests/test_phase3f_engine.py::test_f6_reports_open_and_export[team-pipeline] 
+tests/test_phase3f_engine.py::test_f6_reports_open_and_export[lead-ageing] 
+[gw0] [ 96%] PASSED tests/test_phase3f_engine.py::test_f6_reports_open_and_export[lead-ageing] 
+tests/test_phase3f_engine.py::test_f6_reports_open_and_export[service-sla] 
+[gw0] [ 97%] PASSED tests/test_phase3f_engine.py::test_f6_reports_open_and_export[service-sla] 
+tests/test_phase3f_engine.py::test_hub_is_fifty_live_reports 
+[gw0] [ 98%] PASSED tests/test_phase3f_engine.py::test_hub_is_fifty_live_reports 
+tests/test_phase3f_engine.py::test_f6_aggregate_filters_push_down 
+[gw0] [ 99%] PASSED tests/test_phase3f_engine.py::test_f6_aggregate_filters_push_down 
+[gw1] [100%] PASSED tests/test_phase3i_leader_fence.py::test_a_stalled_leader_never_runs_beside_the_new_one 
+
+=================================== FAILURES ===================================
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+E   AssertionError: assert ['Customer na...eceived', ...] == ['Customer na...eceived', ...]
+      
+      At index 3 diff: 'P5 mode component' != 'Cash component'
+      Left contains 3 more items, first extra item: 'Total deal value'
+      
+      Full diff:
+        [
+            'Customer name',...
+      
+      ...Full output truncated (18 lines hidden), use '-vv' to show
+/app/backend/tests/test_phase3f_engine.py:24: AssertionError: assert ['Customer na...eceived', ...] == ['Customer na...eceived', ...]
+=============================== warnings summary ===============================
+tests/test_phase3f_engine.py::test_registry_declares_full_filter_standard
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_phase3f_engine.py::test_ten_owner_columns_in_order - Assert...
+============= 1 failed, 112 passed, 1 warning in 67.03s (0:01:07) ==============
+============= 1 failed, 112 passed, 1 warning in 67.03s (0:01:07) ==============

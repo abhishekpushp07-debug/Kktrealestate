@@ -1,0 +1,9 @@
+=== replset 15:52:23
+about to fork child process, waiting until server is ready for connections.
+forked process: 929
+child process started successfully, parent exiting
+{ ok: 1 }
+restored 15:53:01
+setName rs0
+pytest replset exit 1
+REPLSET DONE 16:21:06

@@ -1,0 +1,97 @@
+chunk 0 start 21:10:22 4e69762:cb95b7d · /app free 4610 MB
+chunk 0: ============ 24 passed, 1 skipped, 2 warnings in 231.42s (0:03:51) ============= 
+chunk 1 start 21:14:55 4e69762:cb95b7d · /app free 4592 MB
+chunk 1: ======================== 18 passed, 2 warnings in 4.27s ======================== ======================== 12 passed, 2 warnings in 1.61s ======================== 
+chunk 2 start 21:16:18 4e69762:cb95b7d · /app free 4508 MB
+chunk 2: ======================= 41 passed, 2 warnings in 52.45s ======================== 
+chunk 3 start 21:17:53 4e69762:cb95b7d · /app free 4588 MB
+chunk 3: ======================= 89 passed, 2 warnings in 19.05s ======================== 
+chunk 4 start 21:18:52 4e69762:cb95b7d · /app free 4599 MB
+chunk 4: ======================== 19 passed, 2 warnings in 2.59s ======================== ============================== 1 skipped in 0.96s ============================== 
+chunk 5 start 21:20:12 4e69762:cb95b7d · /app free 4601 MB
+chunk 5: ======================= 106 passed, 4 warnings in 47.28s ======================= 
+chunk 6 start 21:21:40 4e69762:cb95b7d · /app free 4595 MB
+chunk 6: ================== 124 passed, 2 warnings in 60.24s (0:01:00) ================== 
+chunk 7 start 21:23:20 4e69762:cb95b7d · /app free 4576 MB
+chunk 7: ================== 15 passed, 2 skipped, 1 warning in 37.81s =================== 
+chunk 8 start 21:24:41 4e69762:cb95b7d · /app free 4494 MB
+chunk 8: ============================= 44 passed in 11.25s ============================== 
+chunk 9 start 21:25:33 4e69762:cb95b7d · /app free 4489 MB
+chunk 9: ================= 146 passed, 3 warnings in 157.74s (0:02:37) ================== 
+chunk 10 start 21:28:51 4e69762:cb95b7d · /app free 4335 MB
+chunk 10: ======================== 49 passed in 102.13s (0:01:42) ======================== 
+chunk 11 start 21:31:13 4e69762:cb95b7d · /app free 4568 MB
+chunk 11: 
+chunk 12 start 21:31:19 4e69762:cb95b7d · /app free 4567 MB
+chunk 12: 
+chunk 13 start 21:31:23 4e69762:cb95b7d · /app free 4567 MB
+chunk 13: 
+chunk 14 start 21:31:27 4e69762:cb95b7d · /app free 4567 MB
+chunk 14: 
+chunk 15 start 21:31:31 4e69762:cb95b7d · /app free 4567 MB
+chunk 15: 
+chunk 16 start 21:31:34 4e69762:cb95b7d · /app free 4567 MB
+chunk 16: 
+chunk 17 start 21:31:40 4e69762:cb95b7d · /app free 4566 MB
+chunk 17: 
+chunk 18 start 21:31:44 4e69762:cb95b7d · /app free 4566 MB
+chunk 18: 
+chunk 19 start 21:31:47 4e69762:cb95b7d · /app free 4565 MB
+chunk 19: 
+ALL CHUNKS DONE 21:31:50
+chunk 0 start 21:54:00 b64f216:113c359 · /app free 4547 MB
+chunk 0: ============ 24 passed, 1 skipped, 2 warnings in 237.25s (0:03:57) ============= 
+chunk 1 kept from cb95b7d (no file affected since)
+chunk 2 kept from cb95b7d (no file affected since)
+chunk 3 kept from cb95b7d (no file affected since)
+chunk 4 kept from cb95b7d (no file affected since)
+chunk 5 kept from cb95b7d (no file affected since)
+chunk 6 kept from cb95b7d (no file affected since)
+chunk 7 kept from cb95b7d (no file affected since)
+chunk 8 kept from cb95b7d (no file affected since)
+chunk 9 kept from cb95b7d (no file affected since)
+chunk 10 kept from cb95b7d (no file affected since)
+chunk 11 start 21:58:38 b64f216:113c359 · /app free 4526 MB
+chunk 11: ======================= 43 passed, 4 warnings in 24.19s ======================== ========================= 5 passed in 93.53s (0:01:33) ========================= =================== 3 passed, 1 warning in 67.02s (0:01:07) ==================== ============================== 1 passed in 2.96s =============================== 
+chunk 12 start 22:04:24 b64f216:113c359 · /app free 4536 MB
+chunk 12: ======================== 50 passed, 1 warning in 15.07s ======================== 
+chunk 13 start 22:05:21 b64f216:113c359 · /app free 4520 MB
+chunk 13: ======================= 28 passed, 9 warnings in 14.55s ======================== ============================== 3 passed in 2.94s =============================== 
+chunk 14 start 22:06:58 b64f216:113c359 · /app free 4431 MB
+chunk 14: ======================== 16 passed, 2 warnings in 9.58s ======================== 
+chunk 15 start 22:07:48 b64f216:113c359 · /app free 4429 MB
+chunk 15: ============================= 27 passed in 12.60s ============================== 
+chunk 16 start 22:08:43 b64f216:113c359 · /app free 4423 MB
+chunk 16: ======================== 33 passed, 1 warning in 4.52s ========================= ======================== 2 passed, 2 warnings in 0.95s ========================= ========================= 4 passed, 1 warning in 1.84s ========================= ============================== 1 passed in 52.51s ============================== 
+chunk 17 start 22:12:19 b64f216:113c359 · /app free 3965 MB
+chunk 17: ================== 16 passed, 4 warnings in 103.06s (0:01:43) ================== 
+chunk 18 start 22:14:43 b64f216:113c359 · /app free 4176 MB
+chunk 18: ======================== 29 passed, 3 skipped in 28.58s ======================== 
+chunk 19 start 22:15:52 b64f216:113c359 · /app free 4513 MB
+chunk 19: ======================== 14 passed, 5 warnings in 4.20s ======================== 
+ALL CHUNKS DONE 22:16:43
+chunk 1 kept from cb95b7d (no file affected since)
+chunk 2 kept from cb95b7d (no file affected since)
+chunk 3 kept from cb95b7d (no file affected since)
+chunk 4 kept from cb95b7d (no file affected since)
+chunk 5 kept from cb95b7d (no file affected since)
+chunk 6 kept from cb95b7d (no file affected since)
+chunk 7 kept from cb95b7d (no file affected since)
+chunk 8 kept from cb95b7d (no file affected since)
+chunk 9 kept from cb95b7d (no file affected since)
+chunk 10 kept from cb95b7d (no file affected since)
+ALL CHUNKS DONE 22:28:17
+chunk 1 kept from cb95b7d (no file affected since)
+chunk 2 kept from cb95b7d (no file affected since)
+chunk 3 kept from cb95b7d (no file affected since)
+chunk 4 kept from cb95b7d (no file affected since)
+chunk 5 kept from cb95b7d (no file affected since)
+chunk 6 kept from cb95b7d (no file affected since)
+chunk 7 kept from cb95b7d (no file affected since)
+chunk 8 kept from cb95b7d (no file affected since)
+chunk 9 kept from cb95b7d (no file affected since)
+chunk 10 kept from cb95b7d (no file affected since)
+chunk 19 start 22:32:54 b64f216:113c359 · /app free 4864 MB
+chunk 19: ======================= 31 passed, 5 warnings in 11.20s ======================== 
+ALL CHUNKS DONE 22:33:46
+chunk 0 start 22:40:57 9b7456a:6d7ad5c · /app free 4859 MB

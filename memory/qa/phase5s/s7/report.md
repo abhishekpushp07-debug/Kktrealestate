@@ -1,0 +1,25 @@
+# 5S S7: logs stay small (JRN-372) (`a1a6ce7`)
+
+- **Rotation and size caps:**
+  - App stdout and stderr rotate through supervisor's own `logfile_maxbytes` / `backups`. The supervisor config and start config are not touched (root's instruction).
+  - The request log now writes fast successful GETs only 10 % of the time (`LOG_SUCCESS_SAMPLE`). Errors (≥ 400), slow requests (> 500 ms) and every write are still logged in full, so log volume per request is about 5–8× smaller under normal traffic.
+  - `httpx` / `httpcore` INFO lines are off. There was one line per outbound storage or email call, with the full URL.
+  - The speed samples collection was already capped.
+- **No request bodies or PII:**
+  - The request log holds method, path without query string, status, ms and user id. No body, no query, no IP.
+  - The owner-bootstrap logs no longer print the owner's email.
+- **TTL (REQ-687):** telemetry rows now carry a Date (`ttl_dt`) and expire:
+  - `login_events` after 90 days;
+  - `job_runs` after 30 days;
+  - `notifications` after 90 days.
+  - Rows from before this change have no `ttl_dt` and stay.
+  - `audit_logs` and legal rows never expire.
+- **Size watchdog (REQ-688):** System Health shows "Database: X MB of budget MB (pct %)" with the 5 largest collections, in amber above 70 % of `DB_SIZE_BUDGET_MB` (default 512). It is cached for 10 minutes. Preview: 72.3 MB of 512 MB (14.1 %).
+- **Test and gate logs off /app:** /root and /app share the 9.8 GB disk.
+  - Failed-run backend logs are now gzipped and capped at the newest 40. They used to be 9 MB plain files each, 1.4 GB in total.
+  - The replica-set gate's data dir moved to the overlay disk earlier, in pocket 2.
+- **Not done: audit diffs (REQ-686).** I tried storing only the changed fields and reverted it:
+  - the outbox `replay()` rebuilds events from the audit row's `before` / `after`, and the propagation handlers read fields outside the diff;
+  - BookingDetail's agreement history reads unchanged sides.
+  - Doing it safely needs replay to read the full docs another way, so it is left for a later pocket.
+- Test `test_phase5s_s7_logs.py` (4 tests): TTL indexes, audit never TTL'd, new rows carry the Date, sampling plus outbound log level, System Health `db_size`. All pass.

@@ -1,0 +1,42 @@
+{
+  "summary": "Phase 3A Agreement gate tested on preview (public URL). Backend: 9 API checks against the preview on two NEW tscheck-3a- bookings (rule p5_first by default, card, ask-p5 preview/raise/repeat, past-due 422, gate 409 P5_LEFT for sales, 403 for sales with reason, admin override + catch-up bill, idempotent second save 409, registration ₹→paise, desk json counts/filter/xlsx/pdf, demo statuses read only). All pass except the code on a second ask-p5 call: it returns 409 NOTHING_TO_RAISE, not ALREADY_ASKED. Frontend: all 8 flows checked with Playwright. BK-2627-3289 card shows Not ready, held ₹20,75,050 and no Ask button. BK-2627-3288 Ask sheet shows ₹5,74,132 and a due date; cancelled, nothing confirmed. BK-2627-3284 is Ready, 'Agreement done' is enabled and all 5 drawer parts are there with a read-only value and ₹ stamp/reg inputs; closed without saving. 3285/3286/3290 show Signed, Registered and Signed (override). Sidebar sub-items, desk filters, project/tower selects, Family only, columns, and Excel/PDF downloads all work; the Ready filter shows BK-2627-3284. The Home card opens /agreement-desk. The C360 agreement cards are on the OVERVIEW tab, not on the Bookings tab. Old proportional booking (BK-2526-3223 no longer exists, used BK-2526-3849): Not ready, held ₹0, tag 'Old rule: proportional', and More → 'Mark agreement signed' still there.",
+  "backend_issues": {
+    "critical": [],
+    "minor": [
+      {"endpoint": "POST /api/bookings/{id}/agreement/ask-p5", "issue": "A second non-preview call returns 409 code NOTHING_TO_RAISE, not ALREADY_ASKED. ask_full_p5 checks amount<=0 before the p5_asked_at claim, so after the first bill the amount is already 0. ALREADY_ASKED is reached only in a race. If the spec wants ALREADY_ASKED, check agreement.p5_asked_at first."},
+      {"endpoint": "GET /api/bookings/agreement-desk/list (+ home card)", "issue": "Old proportional bookings get statuses too, and count as Not ready/Ready for agreement with alerts like 'Ready, agreement pending 399 days'. On preview 11 of the 12 'Ready for agreement' and most of the 71 'Not ready' are old proportional bookings (for example the GGV villas with P5 ₹0). This makes the Home card counts misleading for the p5_first gate. Consider a rule filter, or leaving proportional bookings out of the alerts/counts."},
+      {"endpoint": "POST /api/bookings/{id}/agreement-signed (old action, p5_first)", "issue": "This route sends p5_first bookings to AG.save without paper_file_ids, so the 'signed copy required' rule (REQ-535) can be bypassed through More → Mark agreement signed. Only the paper_missing alert flags it afterwards. On p5_first bookings the More menu still shows 'Mark agreement signed' next to the new 'Agreement done'."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "Customer360", "issue": "c360-agreement-cards shows on the Overview tab under the Bookings summary card, not on the 'Bookings' tab as the brief says (Bookings tab: 0 agreement cards).", "selector": "[data-testid=c360-agreement-cards]", "priority": "LOW"},
+      {"component": "Customer360 agreement cards", "issue": "When a customer has more than one booking, each card has no booking number or flat label, so you cannot tell which booking a card belongs to.", "selector": "[data-testid=c360-agreement-cards] [data-testid=agreement-card]", "priority": "MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Agreement desk", "issues": ["The project and tower filters are native <select> elements, not shadcn Select.", "The column header reads 'ACCOUNT HELD' and the Home card reads 'Account held ₹…'. The owner's wording is 'Held until agreement'."]},
+      {"screen": "Ask for full P5 sheet", "issues": ["There is no Cancel button; you can only close with X or Esc. The due date defaults to today."]},
+      {"screen": "Agreement done drawer", "issues": ["The Upload controls show a tiny empty box above the 'Upload' label. It looks like a broken icon or image area."]}
+    ]
+  },
+  "test_report_links": ["/app/tests/preview/test_preview_agreement_3a.py", "/app/test_reports/pytest/preview_3a.xml"],
+  "action_items": [
+    "Decide on the ask-p5 repeat code: check agreement.p5_asked_at before NOTHING_TO_RAISE if ALREADY_ASKED is required",
+    "Leave proportional bookings out of the desk/home counts and alerts, or add a rule filter",
+    "Hide or gate 'Mark agreement signed' (More menu) on p5_first bookings, or require the paper there too",
+    "Add a booking no./flat label to each AgreementCard in Customer 360, and confirm which tab it should be on (Overview vs Bookings)",
+    "Use the 'Held until agreement' wording on the desk column and the Home card; use shadcn Select on the desk filters"
+  ],
+  "critical_code_review_comments": [
+    "services/agreement.py save(): `registration_file_ids` is read from body top level (always empty). It is only right because `**reg` overwrites it afterwards. Fragile.",
+    "desk can_ask_full_p5 needs status == 'Not ready' while card() needs not agreed. These differ for a Ready booking where P5 is received but under-billed (advance), so the card shows the Ask button and the desk does not.",
+    "services/agreement.py is 522 lines and close to the 700-line limit."
+  ],
+  "updated_files": ["/app/tests/preview/test_preview_agreement_3a.py (new preview-only regression; kept outside backend/tests because that conftest redirects to the private kkt_test backend)"],
+  "success_rate": {"backend": "90% (9/10 checks; ask-p5 repeat code differs)", "frontend": "92% (all flows work; C360 tab placement differs)"},
+  "seed_data_creation": "PREVIEW (test_database), all with the 'tscheck-3a-' prefix for the purge tool: (1) customer tscheck-3a-c6aa90 (id a6ce9e69-8d1d-4184-8919-17265defff8c) → booking BK-2627-3291 (id f3a8035e-0bc2-4478-bfe2-e63dd732bb2d, SGH B-802, P5 ₹15,00,000): agreement file uploaded (kind=agreement, tscheck-3a-agreement.pdf), Agreement done with override → catch-up bill DM-2627-25265 (Account ₹25,33,500), then registered (TSCHECK-3A-REG). (2) customer tscheck-3a-f18621 (id 30643974-b5e3-4f20-bbd9-8ff1aff5918e) → booking BK-2627-3292 (id 8c24af04-d2e8-49a3-85e7-2ce960575fac, SGH B-701): Ask for full P5 raised DM-2627-25273 ₹18,33,480. Also a scratch booking in the kkt_test DB (customer tscheck-3a-a34371); preview is not affected. Demo bookings BK-2627-3284..3290 were read only.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Do NOT put preview-API tests in /app/backend/tests: its conftest sends requests to a private kkt_test backend, where SGH is set to proportional. Use /app/tests/preview/. Preview SGH has no billing_rule, so new bookings default to p5_first. A small P5 is fully billed at booking because SGH stages are far along; use P5 at about 80% of the total to test Ask for full P5. BK-2526-3223 no longer exists; the old proportional anchor is BK-2526-3849."
+}

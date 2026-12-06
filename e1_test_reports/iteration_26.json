@@ -1,0 +1,36 @@
+{
+  "iteration": 26,
+  "phase": "R1",
+  "mode": "generate",
+  "passed": 4,
+  "failed": 9,
+  "retest_needed": true,
+  "bugs": [
+    {"severity": "high", "criterion": "JRN-285", "title": "PDF/Excel download link returns 401 in the browser", "evidence": "Browser check r1-builder-pdf-book-download: book built ('Finance book · 6 pages · 83 KB'), then clicking u-book-download gives GET /api/universal/books/{id}/file -> 401 application/json and no download. The link is a plain <a href> with no Bearer token (Universal.jsx BookButtons). With a token the API is fine: backend test_tscheck_r1_285_pdf GET .../file -> 200 %PDF."},
+    {"severity": "high", "criterion": "JRN-279", "title": "Dues & ageing heat map is all zero / '—' while bookings are overdue", "evidence": "POST /api/universal/run {} -> sections.dues.heat every tower 0 in every band. Customer rows have b_0_30..b_90_plus = null, while overdue balance = 3199881200 paise. GET /api/reports/outstanding-v2 for BK-2526-3898 shows band_61-90=67845300, band_90+=372784300. The on-screen heat table shows '—' everywhere (screenshot r1-builder-everything-on-screen-dues)."},
+    {"severity": "medium", "criterion": "JRN-278", "title": "Universal tab on the Reports hub shows 5 tiles, not 10", "evidence": "hub-universal contains: Universal report builder, Company summary, Tower complete, Payment dues list, Payment method analysis. The Finance, Inventory, Whole-project, Whole-company and Customer book tiles are missing; those presets exist only inside the builder (GET /api/universal/meta presets has all 5). The other 50 hub tiles are still present."},
+    {"severity": "medium", "criterion": "JRN-280", "title": "No Flat type (2BHK) filter", "evidence": "GET /api/universal/meta options keys = projects, towers, sales, plans, methods, customer_type. There is no flat type filter in the engine or in the u-filters UI. The other 4 filters combine correctly: scope 'Project Shree Ganesh Heights; tower Tower A; Regular customers; overdue more than 30 days', and every row's total_due equals outstanding-v2 outstanding_paise."},
+    {"severity": "medium", "criterion": "JRN-281", "title": "Balance due KPI card is not clickable (no drill to rows)", "evidence": "Clicking u-kpi-total_due opens no dialog or drill (count 0). The KPI is a plain div in Sections.jsx. Clicking a customer row link (BK-2526-3871) does open the booking page."},
+    {"severity": "medium", "criterion": "JRN-287", "title": "Finance Excel is missing per-section sheets", "evidence": "Finance preset sections = exec, money, loan, collections, dues, advances, definitions, but the workbook only has sheets ['Summary','Executive summary','Dues','Collections']. There are no Money, Loan, Advances or Definitions sheets. The sheets that do exist have frozen headers (A2), filters, Indian number format and hyperlinks."},
+    {"severity": "low", "criterion": "JRN-279", "title": "Report code not shown on screen; 'Data quality & checks' renders after Definitions", "evidence": "Scope line: 'All projects, all towers, all customers · as of 22 Nov 2026 · Ties to ledger ✓ · 33 ms'. It has no report code. Section order rendered: ... customers, definitions, checks (meta order puts checks before definitions). There is no explicit Select all / Open on screen control; sections auto-run."}
+  ],
+  "action_items": [
+    {"type": "note", "detail": "13 checks cover 8 criteria. Fixtures created: tscheck-3j-r1-286-* booking on SGH with one ₹50 P5 receipt (left as residue). No seeded rows were touched."},
+    {"type": "note", "detail": "Browser checks must run on the preview URL; localhost:3000 has no /api proxy (login 404)."}
+  ],
+  "checks": [
+    {"criterion": "JRN-278 Universal tab", "name": "r1-reports-universal-first", "lane": "browser", "status": "failed", "evidence": "Universal section is first; 50 hub tiles present; dues-list tile opens; Universal tiles = 5, expected 10"},
+    {"criterion": "JRN-279 Everything selected on screen", "name": "test_tscheck_r1_279_run_all.py", "lane": "backend", "status": "failed", "evidence": "run order ok, ties all ok, ms 33-40 <= 300; test_ageing_heat_matches_dues failed: heat all zero, overdue=3199881200"},
+    {"criterion": "JRN-279 Everything selected on screen", "name": "r1-builder-everything-on-screen", "lane": "browser", "status": "failed", "evidence": "11 sections, KPIs, insights, 'Ties to ledger ✓', as of shown, 0 console errors; report code missing; heat table all '—'"},
+    {"criterion": "JRN-280 Filters combine", "name": "test_tscheck_r1_280_filters.py", "lane": "backend", "status": "failed", "evidence": "combine + outstanding-v2 match passed; flat type filter absent from meta options"},
+    {"criterion": "JRN-280 Filters combine", "name": "r1-builder-filters-combine", "lane": "browser", "status": "failed", "evidence": "Scope sentence is correct for project/tower/type/overdue; no flat type control in u-filters"},
+    {"criterion": "JRN-281 Click through", "name": "r1-builder-click-through", "lane": "browser", "status": "failed", "evidence": "Balance due card click: no drill. BK-2526-3871 row link opens the booking"},
+    {"criterion": "JRN-283 Family on its own pages", "name": "test_tscheck_r1_283_family.py", "lane": "backend", "status": "passed", "evidence": "family=[Ajay Malhotra]; Regular.total_due + Family.total_due = All"},
+    {"criterion": "JRN-283 Family on its own pages", "name": "r1-builder-family-pages", "lane": "browser", "status": "passed", "evidence": "Regular customers (idx 284) < 'Family ·' divider (7873) < Ajay Malhotra (7978); exec shows Regular/Family"},
+    {"criterion": "JRN-285 Complete PDF book", "name": "test_tscheck_r1_285_pdf.py", "lane": "backend", "status": "passed", "evidence": "All 13 sections PDF built <60s; outline >=5; every page after cover has 'x of y' + 'Ties to ledger'; ₹ present; no word cash; no negative due; no empty page"},
+    {"criterion": "JRN-285 Complete PDF book", "name": "r1-builder-pdf-book-download", "lane": "browser", "status": "failed", "evidence": "progress -> 'Finance book · 6 pages · 83 KB'; clicking the link -> GET .../file 401, no download"},
+    {"criterion": "JRN-286 Same selection, same file", "name": "test_tscheck_r1_286_same_file.py", "lane": "backend", "status": "passed", "evidence": "repeat returns same id + identical bytes <3s; after ₹50 receipt a new id and different bytes"},
+    {"criterion": "JRN-287 Excel workbook", "name": "test_tscheck_r1_287_xlsx.py", "lane": "backend", "status": "failed", "evidence": "sheets ['Summary','Executive summary','Dues','Collections']; Money/Loan/Advances sheets missing"},
+    {"criterion": "JRN-281 Click through (API)", "name": "test_tscheck_r1_280_filters.py (row totals)", "lane": "backend", "status": "passed", "evidence": "Rows behind the filtered selection: total_due equals outstanding-v2 per booking"}
+  ]
+}

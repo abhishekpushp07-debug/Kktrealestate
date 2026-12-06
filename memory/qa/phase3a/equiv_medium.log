@@ -1,0 +1,10 @@
+dumped /tmp/eq_old.json 73 bookings
+dumped /tmp/eq_new.json 73 bookings
+IDENTICAL reports
+IDENTICAL stage
+IDENTICAL bookings
+IDENTICAL audits
+IDENTICAL reports_after_write
+IDENTICAL documents
+DIFF EXIT 0
+DONE

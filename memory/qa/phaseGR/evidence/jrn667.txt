@@ -1,0 +1,43 @@
+e083069 oa2: restore phase-oa2 (old tip aaa9f24) from /root/oa2wt after the 2026-12-05 fork
+c38064f oa1: restore phase-oa1 (old tip f95a751) from /root/oa1wt after the 2026-12-05 fork
+f77f19e bk2: restore phase-bk2 (old tip c17c937) from /root/bk2wt after the 2026-12-05 fork
+ memory/qa/phaseOA2/golden_rerun_control.log        |   12 +
+ memory/qa/phaseOA2/golden_rerun_nonoise.log        |   16 +
+ memory/qa/phaseOA2/golden_rerun_record.log         |    2 +
+ memory/qa/phaseOA2/golden_rerun_stale_base.log     |   27 +
+ memory/qa/phaseOA2/lab.json                        |  129 ++
+ memory/qa/phaseOA2/oa2_boot.json                   |  402 ++++++
+ memory/qa/phaseOA2/oa2_report.md                   |  159 +++
+ memory/qa/phaseOA2/oa2_speed_w1.json               |  159 +++
+ memory/qa/phaseOA2/oa2_speed_w2.json               |  159 +++
+ memory/qa/phaseOA2/openapi.txt                     |    1 +
+ memory/qa/phaseOA2/proof.json                      |  206 +++
+ memory/qa/phaseOA2/proof.md                        |   17 +
+ memory/qa/phaseOA2/q243_earlier/speed6_w1.json     |  159 +++
+ memory/qa/phaseOA2/q243_earlier/speed7_w2.json     |  159 +++
+ memory/qa/phaseOA2/shots/TS7101_settings_1440.png  |  Bin 0 -> 137356 bytes
+ .../qa/phaseOA2/shots/accounts_settings_1440.png   |  Bin 0 -> 49780 bytes
+ .../qa/phaseOA2/shots/owner_report_health_1440.png |  Bin 0 -> 132773 bytes
+ .../qa/phaseOA2/shots/owner_report_health_360.png  |  Bin 0 -> 66012 bytes
+ .../shots/superadmin_report_health_1440.png        |  Bin 0 -> 118860 bytes
+ memory/qa/phaseOA2/speed1.json                     |  155 +++
+ memory/qa/phaseOA2/speed2.json                     |  155 +++
+ memory/qa/phaseOA2/speed3.json                     |  155 +++
+ memory/qa/phaseOA2/steps.txt                       |   12 +
+ memory/qa/phaseOA2/suites/rs_done.txt              |    1 +
+ memory/qa/phaseOA2/suites/rs_q96_after.json        |    2 +
+ memory/qa/phaseOA2/suites/rs_shard_1.result.txt    |    1 +
+ memory/qa/phaseOA2/suites/rs_shard_2.result.txt    |    2 +
+ memory/qa/phaseOA2/suites/rs_shard_2_failure.txt   |    5 +
+ memory/qa/phaseOA2/suites/rs_shard_3.result.txt    |    1 +
+ memory/qa/phaseOA2/suites/rs_shard_4.result.txt    |    1 +
+ memory/qa/phaseOA2/suites/sa_done.txt              |    1 +
+ memory/qa/phaseOA2/suites/sa_q96_after.json        |    2 +
+ memory/qa/phaseOA2/suites/sa_shard_1.result.txt    |    1 +
+ memory/qa/phaseOA2/suites/sa_shard_2.result.txt    |    2 +
+ memory/qa/phaseOA2/suites/sa_shard_2_diag_0822.txt |    3 +
+ memory/qa/phaseOA2/suites/sa_shard_2_failure.txt   |    5 +
+ memory/qa/phaseOA2/suites/sa_shard_3.result.txt    |    1 +
+ memory/qa/phaseOA2/suites/sa_shard_4.result.txt    |    1 +
+ memory/qa/phaseOA2/tieout.json                     | 1334 ++++++++++++++++++++
+ 76 files changed, 5981 insertions(+), 1419 deletions(-)

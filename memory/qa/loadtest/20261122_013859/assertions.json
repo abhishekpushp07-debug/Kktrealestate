@@ -1,0 +1,448 @@
+{
+ "stages": [
+  {
+   "vus": 10,
+   "assertions": {
+    "lead_created:ok": 80,
+    "lead_converted:ok": 80,
+    "booking_created:ok": 80,
+    "booking_on_v2_price_card:ok": 80,
+    "payment_posted:ok": 80,
+    "c360_shows_booking:ok": 80,
+    "ledger_received_equals_payment:ok": 80,
+    "ledger_bill_raised_positive:FAIL": 64,
+    "inventory_flat_booked:ok": 80,
+    "receipt_pdf:ok": 80,
+    "demand_register:ok": 80,
+    "project_statement:ok": 80,
+    "stage_demands_match_active_bookings:ok": 5,
+    "documents_register:ok": 5,
+    "ledger_bill_raised_positive:ok": 16,
+    "integrity_ok_after_stage:ok": 1
+   },
+   "failed_assertions": [
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    }
+   ]
+  },
+  {
+   "vus": 30,
+   "assertions": {
+    "lead_created:ok": 210,
+    "lead_converted:ok": 210,
+    "booking_created:ok": 210,
+    "booking_on_v2_price_card:ok": 210,
+    "payment_posted:ok": 210,
+    "c360_shows_booking:ok": 210,
+    "ledger_received_equals_payment:ok": 210,
+    "ledger_bill_raised_positive:ok": 50,
+    "inventory_flat_booked:ok": 210,
+    "receipt_pdf:ok": 210,
+    "ledger_bill_raised_positive:FAIL": 160,
+    "demand_register:ok": 210,
+    "project_statement:ok": 210,
+    "integrity_ok_after_stage:ok": 1
+   },
+   "failed_assertions": [
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    }
+   ]
+  }
+ ]
+}

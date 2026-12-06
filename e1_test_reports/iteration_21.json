@@ -1,0 +1,51 @@
+{
+  "phase": "3J",
+  "preview_url": "https://owner-pulse--9wex5o8j.preview.emergentagent.com",
+  "passed": 8,
+  "failed": 6,
+  "retest_needed": true,
+  "bugs": [
+    {
+      "severity": "high",
+      "title": "A P5-mode receipt goes to the Account GST bill first (JRN-218/219)",
+      "evidence": "New SGH booking (tscheck-3j-uibills, P5 2,00,000 bill + Account 5,34,750 bill + AGR_GST 1,60,425 raised). In the UI I picked 'P5 mode' and posted ₹2,00,000. POST /api/payments 201 allocations=[[Account,GST,160425],[Cash,Booking,39575]]. API with allocation:auto does the same: summary cash_paid=39,575, other_charges_paid=1,60,425. It works only when payment_category='Cash' is sent explicitly. P5 money must never settle Account/GST bills."
+    },
+    {
+      "severity": "high",
+      "title": "Pre-GST total still labelled 'Agreement value' / 'Agreement' (JRN-244)",
+      "evidence": "GET /api/reports/v3/booking-register and /customer-status: column label 'Agreement value' (key agreement_value_paise) = 532880000 (₹53,28,800) for Amit A-604, shown beside 'Total agreement value' 21,52,835. Bookings list card (pages/v2/Bookings.jsx:88) shows 'Agreement ₹xx L' from agreement_value_paise, e.g. 'Agreement ₹48.5 L' next to 'Total agreement value ₹34,29,233' on another booking. The browser check failed on the rerun too, so this is not flaky."
+    },
+    {
+      "severity": "medium",
+      "title": "Price list & unsold stock is not v2 (JRN-222)",
+      "evidence": "GET /api/reports/v3/price-list meta.columns = Flat, Type, Area, Status, Rate, List price. There are no Flat value / Parking / Maintenance / Other costs / Total columns and no 'Cost not set' count (the sentence is only '105 flats'). The UI page shows the same."
+    },
+    {
+      "severity": "medium",
+      "title": "Start fresh has no UI (JRN-224)",
+      "evidence": "The API exists: GET /api/admin/start-fresh 200 with counts + confirm_text 'DELETE ALL BOOKINGS'. accounts/sales POST gets 403, and a wrong confirm gets 422. But the frontend has no 'Start fresh' anywhere: grep of /app/frontend/src finds no 'start-fresh' or 'Start fresh', and /admin/advanced, /settings and /admin don't show it (screenshots). Nothing was executed."
+    }
+  ],
+  "action_items": [
+    "Data touched to exercise the criteria: I set or changed flat cost on project 'Ye' scratch flats (OR-101, OR-1203, OR-1204 and other random OR-* flats from earlier QA). I also briefly attached and then detached a free SGH parking slot. And I booked then cancelled tscheck-3j-* bookings on available costed SGH flats (C-902/A-501) and Ye flats, so there are now extra cancelled bookings in the list. Never touched: any seeded booking.",
+    "Not exercised: the optional GST preset turned ON at Masters carrying 18% into the booking card. The API confirms it is off by default at 18%. Also not exercised: Home sales pipeline / Bills raised / Outstanding UI per-cell for Amit (the API rows match), and the Bookings Excel/CSV figures (scanned only for the word 'cash').",
+    "Check 3j-p5-receipt-settles-p5-bill uses a hard-coded booking (now cancelled). Before rerunning, create a new SGH booking and update BID in the script.",
+    "Wording: the apply-many skipped note reads '1 booked flat skipped…' (singular form), not literally 'N booked flat(s) skipped'. I accepted it."
+  ],
+  "checks": [
+    {"criterion": "3J-A Masters flat cost & parking", "name": "test_tscheck_3j_flat_cost.py", "lane": "backend", "status": "passed", "evidence": "PUT /flat-cost per_sqft 4500/150/70 on 1,250 sq ft gives total 62,00,000. Parking slot attached to a 2nd flat is refused, then detached. PUT on booked A-604 is refused. apply-many preview skipped=['A-604'], applied=false. Sales PUT gets 403."},
+    {"criterion": "3J-A Masters flat cost & parking", "name": "3j-flat-cost-editor", "lane": "browser", "status": "passed", "evidence": "Rate 4500 fills amount 56,25,000. Maintenance amount 1,87,500 fills rate 150.00. Parking GST off by default. Saved. Amit A-604 shows fc-locked with inputs disabled."},
+    {"criterion": "Owner 92 lakh example and threshold", "name": "test_tscheck_3j_owner_92l.py", "lane": "backend", "status": "passed", "evidence": "price + POST /bookings 201: before GST 92,00,000 / Account 42,00,000 / GST 42,000 / agreement 42,42,000 / P5 50,00,000 / deal 92,42,000. Account 45,00,000 gives 1%, 45,00,001 gives 5%. Cancelled afterwards."},
+    {"criterion": "Owner 92 lakh example + locked/refusals UI", "name": "3j-booking-price-card-92l", "lane": "browser", "status": "passed", "evidence": "Lock icons on the 4 lines. Empty P5 shows 'Type the P5 mode amount (0 is allowed)'. Typing Account 42,00,000 fills P5 50,00,000, and the totals match. Maintenance GST on/off gives 42,78,000 then back. A 3% hand-set rate shows 'set by you · use auto' and survives a split change. Threshold 1%/5%. Account 0 disables Next. Discount above value is refused; a discount without reason blocks Next."},
+    {"criterion": "Locked means locked + refusals", "name": "test_tscheck_3j_refusals.py", "lane": "backend", "status": "passed", "evidence": "Parking+maintenance GST adds 1,26,000. Hand-set rate source='set'. Discount above value: 422. No p5: 422 P5_MISSING. Account 0: 422. POST /bookings with locked flat_value changed: 409/422 'The flat's cost changed — review the price', and no booking is created."},
+    {"criterion": "Bills per share and receipts", "name": "test_tscheck_3j_bills.py", "lane": "backend", "status": "failed", "evidence": "Bills OK (cash_demand = %×P5, account_demand = %×Account, only AGR_GST other line = cum%×GST). But a P5-mode receipt (allocation auto) gives cash_paid 0 / account-side 1,60,425 GST. Fails again on rerun."},
+    {"criterion": "Bills per share and receipts", "name": "3j-p5-receipt-settles-p5-bill", "lane": "browser", "status": "failed", "evidence": "UI P5 mode ₹2,00,000: POST /api/payments allocations [[Account,GST,160425],[Cash,Booking,39575]]"},
+    {"criterion": "Three totals on every record + reports v2", "name": "test_tscheck_3j_three_totals_reports.py", "lane": "backend", "status": "failed", "evidence": "PASS: Amit three totals on the booking and in booking-register/customer-status/outstanding/P5-vs-Account; spot values for Vikash, Neha, Anjali (1% 45,000), Santosh and Sunita; all 50 reports 200; Ashok A-602 not in outstanding. FAIL: 'Agreement value' column = 53,28,800; price-list has no v2 columns."},
+    {"criterion": "Three totals on every record", "name": "3j-three-totals-amit-everywhere", "lane": "browser", "status": "failed", "evidence": "Booking page, C360 and bookings list card show 53,50,115 / 21,52,835 / 31,97,280. But the pre-GST value sits beside an 'Agreement' label on the bookings list, booking register and customer status. Failed on rerun too."},
+    {"criterion": "The word cash is gone", "name": "test_tscheck_3j_no_cash.py", "lane": "backend", "status": "passed", "evidence": "0 hits for 'cash' in receipt PDF, cost-sheet PDF, demand letter PDF, booking-register and P5-vs-Account xlsx, bookings CSV, payment mode names and report titles. 'P5 mode' is in the mode list."},
+    {"criterion": "The word cash is gone", "name": "3j-no-cash-word-anywhere", "lane": "browser", "status": "passed", "evidence": "0 hits on home, payments, roznamcha ('Opening P5' and 'P5 in hand' shown), reports, P5 mode vs Account, collections, demands, settings, flat cost, booking page and payment-mode dropdown."},
+    {"criterion": "Reports, documents and edge cases speak v2", "name": "3j-reports-docs-speak-v2", "lane": "browser", "status": "failed", "evidence": "Anjali 45,45,000/96,60,000, Santosh 40,00,000/1,00,00,000 and Sunita 1,15,13,250 x2 pass. The price list page is missing Flat value / Parking / Maintenance / Other costs / 'Cost not set'."},
+    {"criterion": "Start fresh guard", "name": "test_tscheck_3j_start_fresh.py", "lane": "backend", "status": "passed", "evidence": "GET 200 with counts and confirm 'DELETE ALL BOOKINGS'. POST as accounts and as sales: 403. Admin with wrong text: 422. Booking count unchanged."},
+    {"criterion": "Start fresh guard", "name": "3j-start-fresh-guard", "lane": "browser", "status": "failed", "evidence": "No 'Start fresh' control on /admin/advanced, /settings or /admin, and none in the frontend source."}
+  ]
+}

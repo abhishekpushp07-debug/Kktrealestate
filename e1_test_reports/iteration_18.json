@@ -1,0 +1,41 @@
+{
+  "iteration": 18,
+  "phase": "3I",
+  "passed": 8,
+  "failed": 2,
+  "flaky": 1,
+  "retest_needed": true,
+  "bugs": [
+    {
+      "severity": "medium",
+      "title": "CORS: a preflight from a disallowed origin still gets Access-Control-* headers",
+      "criterion": "Server hardening (API)",
+      "evidence": "OPTIONS /api/health with Origin: https://evil.example and Access-Control-Request-Method: GET -> 400 'Disallowed CORS origin', but the response still carries access-control-allow-methods: DELETE, GET, HEAD, OPTIONS, PATCH, POST, PUT; access-control-max-age: 600; access-control-allow-credentials: true. A plain GET with the evil origin correctly gets no Access-Control-* headers. The criterion says 'NO Access-Control-* headers at all'. (This is the default Starlette CORSMiddleware preflight behaviour, so the fix needs a wrapper that drops these headers when the origin is not allowed.)"
+    },
+    {
+      "severity": "low",
+      "title": "/api/health has no pool info (it is only on /api/admin/ops)",
+      "criterion": "Server hardening (API)",
+      "evidence": "GET /api/health keys: build, db, db_ping_ms, disk_free_pct, pid, service, startup, status, transaction_mode='ordered-writes+compensation', transactions_supported, uptime_s, version, workers. There is no pool key. The pool figures are on GET /api/admin/ops (auth): db_pool.config maxPoolSize 40, minPoolSize 2. So the defaults are right, but they are not shown on /api/health as the criterion asks."
+    }
+  ],
+  "action_items": [
+    {"type": "flaky", "item": "test_tscheck_3i_hot_screens::test_hot_p95: one hot endpoint went over p95 200 ms when the whole suite ran in parallel (xdist, other tests posting at the same time). It passed twice in a row when run on its own (-n0). Watch for it, but it is not a bug."},
+    {"type": "note", "item": "JRN-173: the Rs 10,000 cash receipt on Ramesh Jha C-404 showed up within 2 s on Outstanding (received +10,000, outstanding -10,000), on the booking card and on Collections. All 5 reports stayed under 300 ms. Customer status, Cash vs Account and Bills vs Collection did NOT move (change 0). This booking's instalments are fully paid and its Rs 22,969 due is other charges, and those three reports are instalment-only by their own tieout text. So the money went to other charges, and those reports are not expected to change. Whoever wrote the spec should confirm this is the intended reading."},
+    {"type": "note", "item": "Money correctness: for Ramesh C-404, Sanjay A-301 and Meera B-203, the booking card, Customer 360, Outstanding and Customer status figures are all whole rupees. Booking card = Outstanding = Customer 360 (all-in). Customer status = Cash vs Account (instalment basis). The two groups legitimately differ by the other charges. A receipt followed by its reversal brought every surface back exactly to its starting figure."},
+    {"type": "fixture_residue", "item": "To cover this criterion, which needs a seeded booking, the tests posted tscheck-tagged cash receipts and reversed them right away: Rs 10,000 on Ramesh Jha C-404 (about 3 runs) and Rs 100 on Sanjay Jha A-301 (about 3 runs). Net effect on balances is zero, but reversed receipt rows stay in Collections and the payment history for those bookings."}
+  ],
+  "checks": [
+    {"criterion": "JRN-171/172 all 50 reports open, <=300 ms", "name": "test_tscheck_3i_reports_speed.py", "lane": "backend", "status": "passed", "evidence": "GET /api/reports/v3 -> 5 segments x 10 tiles. Each GET /api/reports/v3/{key} was called twice: all 200 with rows. Server-Timing first open max 64.5 ms (collections), repeat max ~5.6 ms. Nothing over 300 ms."},
+    {"criterion": "JRN-171/172 all 50 reports open in UI", "name": "3i-reports-hub-fifty-open", "lane": "browser", "status": "passed", "evidence": "/reports hub: 50 tiles across the segments. Every /reports/v3/{key} opened in the SPA rendered report-sentence or report-needs. OPENED 50 ERRORS []"},
+    {"criterion": "JRN-173 fast and current after a save", "name": "test_tscheck_3i_fresh_after_save.py::test_after_save_reports_move", "lane": "backend", "status": "passed", "evidence": "POST /api/payments (cash Rs 10,000, Idempotency-Key) -> 201. Outstanding row jama +1,000,000 paise, outstanding -1,000,000. Booking card received +10,000. Collections booking rows +10,000. Customer status, Cash vs Account and Bills vs Collection all changed by 0 (allocated to other charges, see note). All 5 reports Server-Timing <= 300 ms."},
+    {"criterion": "Money correctness: receipt then reversal restores", "name": "test_tscheck_3i_fresh_after_save.py::test_reversal_restores", "lane": "backend", "status": "passed", "evidence": "POST /api/payments/{id}/reverse -> 200. Outstanding, Customer status, Cash vs Account, card balance and C360 due for C-404 are back to the exact pre-receipt figures."},
+    {"criterion": "Money correctness: 3 bookings agree across surfaces", "name": "test_tscheck_3i_money_agree.py", "lane": "backend", "status": "passed", "evidence": "Ramesh C-404 bills 34,25,094 / recd 34,02,125 / due 22,969. Sanjay A-301 due 500. Meera B-203 due 500. Card = Outstanding = C360 due. Customer status = Cash vs Account. All whole rupees."},
+    {"criterion": "JRN-181 hot screens <=200 ms p95 warm and right after a save", "name": "test_tscheck_3i_hot_screens.py", "lane": "backend", "status": "flaky", "evidence": "Covered: home/bundle (month, fy, today), projects, project detail, booking detail, customer summary, demands/register, block grid, catalogues, 10 calls each. Failed p95 once under a parallel full-suite run, then passed 2/2 when run alone. test_first_call_after_receipt passed (every first call after a Rs 100 receipt was <= 200 ms)."},
+    {"criterion": "JRN-182 moving around the app feels instant", "name": "3i-nav-feels-instant", "lane": "browser", "status": "passed", "evidence": "Route chain Home > Bookings > booking > Customer 360 > /reports > outstanding > collections > /projects > project > /demands. Something showed within 300 ms on every route (no blank pages). Warm content times 22-148 ms; first visit 117-446 ms because of lazy chunks. 0 console errors. Initial app JS ~236 KB compressed (main 116 KB + chunks)."},
+    {"criterion": "JRN-184 + System Health status lines", "name": "3i-system-health-status-lines", "lane": "browser", "status": "passed", "evidence": "ops-fast-cache 'Fast cache (Redis): off · hit rate —'. ops-report-figures 'Report figures: in step · 82 bookings checked'. ops-demo-refresh-last 'Demo last refreshed 2026-11-21 · done'."},
+    {"criterion": "Owner decision A (one advance number)", "name": "test_tscheck_3i_advance_and_hardening.py::test_advance_one_number", "lane": "backend", "status": "passed", "evidence": "GET /api/reports/advances: Cash 4,45,518 + Account 2,90,708 + Other charges 0 = Total 7,36,226. This equals the Outstanding v3 advance_paise, the outstanding-v2 advance and the advance-holders total (73622600 paise)."},
+    {"criterion": "Server hardening: health pool info + transaction_mode", "name": "test_tscheck_3i_advance_and_hardening.py::test_health_pool_and_mode", "lane": "backend", "status": "failed", "evidence": "/api/health has transaction_mode but no pool key (pool 40/2 only on /api/admin/ops). The second bug in this report has the details."},
+    {"criterion": "Server hardening: evil origin gets no CORS headers; openapi 200", "name": "test_tscheck_3i_advance_and_hardening.py::test_cors_evil_origin+test_openapi", "lane": "backend", "status": "failed", "evidence": "GET with evil Origin: no ACA headers (ok). OPTIONS preflight with evil Origin: 400, but it includes access-control-allow-methods, max-age and allow-credentials. GET /api/openapi.json -> 200 (ok)."}
+  ]
+}

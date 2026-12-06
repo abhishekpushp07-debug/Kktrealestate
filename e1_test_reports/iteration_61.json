@@ -1,0 +1,22 @@
+{"passed":18,"failed":0,"bugs":[],"action_items":[],"retest_needed":false,
+"notes":"Retest B2-r1. All 5 failures from iteration 60 now pass. New backend file test_tscheck_b2_pdf_full.py: an unfiltered PDF export as tscheck.b2view finished with status done (20000 rows, 1082 pages). Every page shows 'Page i of N' and a filters line. Apart from a tscheck test role named 'No-P5 Projects', the PDF contains no P5 or Cash words. The TA4-202 status change is covered by test_tscheck_b2_fresh_change.py and the b2-history-fresh-change-detail browser check, as in iteration 60.",
+"checks":[
+{"criterion":"PDF export on real data","name":"test_tscheck_b2_signins_exports.py::test_pdf_pages_and_export_logged","lane":"backend","status":"passed","evidence":"POST /history/exports {kinds:edited} -> done; PDF has 'Page 1 of N'; export row in history"},
+{"criterion":"PDF export on real data","name":"test_tscheck_b2_pdf_full.py","lane":"backend","status":"passed","evidence":"unfiltered export: 20000 rows, 1082 pages, each page has 'Page i of 1082' and a filters line; no P5/Cash"},
+{"criterion":"PDF export on real data","name":"test_tscheck_b2_privacy.py::test_exports_no_p5_words","lane":"backend","status":"passed","evidence":"passed on rerun"},
+{"criterion":"privacy","name":"test_tscheck_b2_privacy.py::test_no_p5_or_secrets_for_b2view","lane":"backend","status":"passed","evidence":"passed"},
+{"criterion":"System labels","name":"test_tscheck_b2_readonly.py","lane":"backend","status":"passed","evidence":"write methods refused; GET /api/history?people=system rows all read 'System — <job>'"},
+{"criterion":"/audit redirect","name":"test_tscheck_b2_access.py","lane":"backend","status":"passed","evidence":"passed"},
+{"criterion":"/audit redirect","name":"b2-access-accounts-and-audit-redirect","lane":"browser","status":"passed","evidence":"view2 is sent to /history?modules=Booking; accounts@kkt.in still gets the old audit log. The console shows 403s, which are expected for the restricted user."},
+{"criterion":"Phone filters","name":"b2-phone-390-history-cards","lane":"browser","status":"passed","evidence":"at 390px: cards show, the Filters (N) bottom sheet opens, no sideways scroll"},
+{"criterion":"Employee activity counts","name":"test_tscheck_b2_signins_exports.py::test_employee_activity_matches_list","lane":"backend","status":"passed","evidence":"activity 200 and matches the list"},
+{"criterion":"Sign-ins","name":"test_tscheck_b2_signins_exports.py::test_signin_signout_wrong_password_unknown","lane":"backend","status":"passed","evidence":"passed"},
+{"criterion":"Fresh flat status change","name":"test_tscheck_b2_fresh_change.py","lane":"backend","status":"passed","evidence":"passed"},
+{"criterion":"Fresh flat status change","name":"b2-history-fresh-change-detail","lane":"browser","status":"passed","evidence":"tabs: This change / Whole record history / Same person ±30 min"},
+{"criterion":"rows/filters","name":"test_tscheck_b2_rows_filters.py::test_rows_newest_first_and_person_tag","lane":"backend","status":"passed","evidence":"passed"},
+{"criterion":"rows/filters","name":"test_tscheck_b2_rows_filters.py::test_multi_filter_count_agrees","lane":"backend","status":"passed","evidence":"passed"},
+{"criterion":"record story","name":"test_tscheck_b2_record_story.py","lane":"backend","status":"passed","evidence":"passed"},
+{"criterion":"b2 suite total","name":"pytest -k b2","lane":"backend","status":"passed","evidence":"13 passed in 69s"},
+{"criterion":"PDF export on real data","name":"test_tscheck_b2_pdf_full.py (P5 hit triage)","lane":"backend","status":"passed","evidence":"first run matched 'No-P5', a tscheck role name, not a P5 data leak"},
+{"criterion":"System labels","name":"test_tscheck_b2_readonly.py::test_write_methods_refused_and_system_label","lane":"backend","status":"passed","evidence":"passed"}
+]}

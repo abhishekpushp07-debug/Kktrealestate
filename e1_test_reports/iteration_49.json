@@ -1,0 +1,127 @@
+{
+ "passed": 15,
+ "failed": 0,
+ "flaky": 1,
+ "bugs": [],
+ "action_items": [
+  {
+   "item": "flaky test_tscheck_a1_leak_refresh rows-header threshold: after a receipt FIN-5 recomputed 85/85 rows once; passed on rerun. Low priority — check incremental refresh of FIN-5 or relax test.",
+   "severity": "low"
+  }
+ ],
+ "retest_needed": true,
+ "checks": [
+  {
+   "criterion": "JRN-419 Royal PDF page x of y + filter line (FIN-1..5, PDF+Excel)",
+   "name": "test_tscheck_a1_pdf_filters_pages.py::test_owner_pdf_page_of_and_filter_line + test_excel_summary_filter_line_and_totals",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "POST /api/powerful/fin/{FIN-1..5}/export/pdf 200; every page has 'Page i of N' and 'Filters: none (all data)' (no filter) / 'Filters: Project = Shree Ganesh Heights' (projects+modes filter); xlsx Summary carries same line"
+  },
+  {
+   "criterion": "JRN-413 Account-only exports with filter line",
+   "name": "test_tscheck_a1_pdf_filters_pages.py::test_account_only_filter_line_no_p5",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "accounts.ao@kkt.in, filter modes=[UPI,Cash]: FIN-2 PDF line contains 'Mode = UPI'; no p5/cash/counter word in any FIN-1..5 PDF or xlsx"
+  },
+  {
+   "criterion": "Dev hot-reload hang fixed",
+   "name": "test_tscheck_a1_pdf_filters_pages.py::test_hot_reload_no_hang",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "3x (FIN-1 PDF export -> touch reports_powerful/export.py -> GET /api/health 200 within 15s); FIN-2 PDF export 200 afterwards"
+  },
+  {
+   "criterion": "Regression: prior A1 backend suite (22 tests)",
+   "name": "e1_tests -k a1",
+   "lane": "backend",
+   "status": "flaky",
+   "evidence": "21/22 first run; test_tscheck_a1_leak_refresh rows-header assert ('FIN-5','85/85' recomputed right after receipt) failed once, passed on rerun. test_tscheck_a1_exports (iteration-48 failure) now passes."
+  },
+  {
+   "criterion": "Quick regression of iteration-48 passing checks",
+   "name": "a1-fin1-opens-ties-ledger",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "FIN-1 Balance due ₹13.67 Cr = FIN-5 billed unpaid ₹13.67 Cr; net ₹13.55 Cr"
+  },
+  {
+   "criterion": "Quick regression of iteration-48 passing checks",
+   "name": "a1-fin2-collections-cheques",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "reran-persisted PASSED"
+  },
+  {
+   "criterion": "Quick regression of iteration-48 passing checks",
+   "name": "a1-fin3-dues-ageing",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "reran-persisted PASSED"
+  },
+  {
+   "criterion": "Quick regression of iteration-48 passing checks",
+   "name": "a1-drill-and-asof",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "reran-persisted PASSED"
+  },
+  {
+   "criterion": "Quick regression of iteration-48 passing checks",
+   "name": "a1-fin1-filters-saved-view",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "reran-persisted PASSED"
+  },
+  {
+   "criterion": "Quick regression of iteration-48 passing checks",
+   "name": "a1-fin4-gst-register",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "reran-persisted PASSED"
+  },
+  {
+   "criterion": "Quick regression of iteration-48 passing checks",
+   "name": "a1-fin5-forecast",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "reran-persisted PASSED"
+  },
+  {
+   "criterion": "Quick regression of iteration-48 passing checks",
+   "name": "a1-exports-download-open",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "reran-persisted PASSED"
+  },
+  {
+   "criterion": "Quick regression of iteration-48 passing checks",
+   "name": "a1-refunds-loan-drills",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "reran-persisted PASSED"
+  },
+  {
+   "criterion": "Quick regression of iteration-48 passing checks",
+   "name": "a1-customers-due-no-double",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "reran-persisted PASSED"
+  },
+  {
+   "criterion": "Quick regression of iteration-48 passing checks",
+   "name": "a1-account-only-no-p5",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "reran-persisted PASSED"
+  },
+  {
+   "criterion": "Quick regression of iteration-48 passing checks",
+   "name": "a1-phone-390-cards-no-hscroll",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "reran-persisted PASSED"
+  }
+ ]
+}

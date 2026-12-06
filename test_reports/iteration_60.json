@@ -1,0 +1,23 @@
+{
+  "summary": "Phase 3P fix round 3 (frontend only, admin@kkt.in, desktop 1920x1080, SGH demo). ALL 4 checks PASS. (1) Masters -> Stage Plans ?project=8e4ef80c: Edit Tower A -> tsp-picker lists 18 active stages: 1st Slab, 2nd Slab, 3rd Slab, 4th Slab, BRICK WORK, Booking (at booking), Brickwork, Excavation, External Works, Finishing, First Floor Slab, Flooring, Foundation, Ground Floor Slab, Plastering, Plinth, Possession/Handover (possession), Top Slab. Order has 11 rows, all named (Foundation, Plinth, 1st Slab, 3rd Slab, Top Slab, Brickwork, Plastering, Finishing, Flooring, External Works, Possession/Handover); no blank rows. Ticked 2nd Slab -> row 12 '2nd Slab' -> Save -> toast 'Tower A stage plan saved', list shows 12. 2nd Slab. Reverted (untick, name 'Tower A stage plan') -> toast 'Tower A stage plan saved', 11 stages. Guards: remove row 1 (Foundation) + Save -> tsp-error \"Completed stages can't be removed or moved\"; untick Flooring + Save -> tsp-error 'Used by payment plan Flexi 10:40:50 — change the plan first'. Cancelled both. Post-revert API state: name 'SGH Tower A plan', display_name null, same 11 stages in same order (version 3 -> 5, unavoidable). (2) Network: exactly one GET /api/master/construction-stages?page=1&page_size=200 per page load (on Stage Plans and on Stage Plan Templates), no page=2. (3) /masters/stage-plan-templates: Villa standard (6 stages) menu -> Edit -> spt-picker lists the same 18 stages; order rows Foundation, Ground Floor Slab, First Floor Slab, Brickwork, Finishing, Possession/Handover; Cancelled without saving. (4) Missing-stage: page.route on **/api/master/construction-stages* returned real list minus 'Foundation' (17). Edit Tower A -> picker 17, tsp-order-1 shows '(missing stage)' (class 'flex-1 italic text-brick'), rows 2-11 named. tsp-remove-1 removed it -> 'Order (10)', rows renumbered starting Plinth. Cancel -> form closed; no stage-plan PATCH/POST sent.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Stage picker", "issues": ["Owner stage 'BRICK WORK' has code with a space, so its checkbox testid is 'tsp-pick-BRICK WORK' (space in data-testid). Cosmetic/testability only."]}
+    ]
+  },
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "getAll caps at 99 pages (19,800 rows) silently; acceptable for stages.",
+    "Picker shows both 'BRICK WORK' (owner) and 'Brickwork' — real data, not a bug, but users may confuse them."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "not tested (frontend only)", "frontend": "100%"},
+  "seed_data_creation": "None. SGH Tower A stage plan edited (added 2nd Slab) and reverted; final state identical except version bump 3->5. No owner data (Veena Vatika, ORION, BRICK WORK) touched; ORION templates only viewed.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Stage plan testids: tsp-edit-<blockcode>, tsp-picker, tsp-pick-<CODE>, tsp-order-N, tsp-remove-N, tsp-name, tsp-save, tsp-cancel, tsp-error, tsp-row-A, tsp-label-A. Templates page: stage-plan-templates-menu-<id> -> stage-plan-templates-edit-<id>, editor testId prefix 'spt'. Villa standard template id 61209ff0-a50e-4d4a-aae8-3d9b20ee679d. Tower A plan: Foundation is completed (guard), Flooring used by payment plan 'Flexi 10:40:50'. 18 active stages after purge."
+}

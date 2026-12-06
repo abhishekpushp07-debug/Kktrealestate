@@ -1,0 +1,31 @@
+{
+  "iteration": 68,
+  "phase": "MC2-r2",
+  "mode": "retest",
+  "passed": 5,
+  "failed": 2,
+  "bugs": [
+    {
+      "severity": "medium",
+      "criterion": "Company created row",
+      "title": "'Company created' history row has no Owner (list or detail)",
+      "evidence": "New company TS7805 (tscheck Gamma 3975, created this iteration). GET /api/history row 'Company created' changes = [Company code '—'->'TS7805', Name '—'->'tscheck Gamma 3975', State '—'->'Bihar'], changes_total 3; person = 'System — Company setup'. GET /api/history/{id} detail text has no owner name ('tscheck Gamma Owner') and no Owner field. UI detail sheet shows only Company code, Name, State, IP. Code is no longer masked and State now shows, so the r2 fix works for those fields. Only Owner is missing.",
+      "note": "Owner comes from the acceptance matrix. It is not in the requirement.md REQ text. If Owner is meant to be out of scope, change this to a note."
+    }
+  ],
+  "action_items": [],
+  "retest_needed": true,
+  "checks": [
+    {"criterion": "Company created row", "name": "test_tscheck_mc2r2_company_access.py::test_company_created_row_unmasked_list_and_detail", "lane": "backend", "status": "failed", "evidence": "Code TS7805 unmasked, Name and State Bihar present in list and in GET /history/{id} (200, no 'masked'). Assertion failed: no Owner in row/detail. Failed on 2 runs."},
+    {"criterion": "Company created row", "name": "mc2r2-history-company-created-row", "lane": "browser", "status": "failed", "evidence": "The Owner signs in (TS7805) and opens /history. The list row 'Company created' shows TS7805 with no masking. The detail sheet shows 'Company code: —→TS7805, Name: —→tscheck Gamma 3975, State: —→Bihar, IP'. No Owner line. Run 1 failed earlier, at sign-in, with the company lookup returning 404 ('This company code does not exist'); /api/auth/staff/company?code=TS7805 returned 200 right after. Run 2 got past sign-in and failed only on Owner."},
+    {"criterion": "Owner effective access", "name": "test_tscheck_mc2r2_company_access.py::test_owner_effective_eq_kkt_minus_platform_only", "lane": "backend", "status": "passed", "evidence": "/auth/me permissions of the TS7805 Owner == admin@kkt.in permissions minus {admin.data.backup, admin.data.reseed, admin.demo_refresh.run}. Includes admin.history.view, admin.role.view, admin.access_control.manage, admin.user.view. Passed on 2 runs."},
+    {"criterion": "Platform-only endpoints", "name": "test_tscheck_mc2r2_company_access.py::test_platform_only_endpoints_403", "lane": "backend", "status": "passed", "evidence": "As the TS7805 Owner: POST /admin/start-fresh, POST /admin/story-marker, GET /admin/backups, POST /admin/backup/now, GET /admin/scope and GET /admin/ops all returned 403 with PLATFORM_ONLY."},
+    {"criterion": "Platform-only endpoints (KKT unchanged)", "name": "test_tscheck_mc2_kkt_unchanged.py", "lane": "backend", "status": "passed", "evidence": "KKT history shows no tscheck company events and KKT data loads (2 passed)."},
+    {"criterion": "Platform owner flow stable", "name": "test_tscheck_mc2_platform_owner.py", "lane": "backend", "status": "passed", "evidence": "-n 0, 3 runs one after another: 3 passed (174.6s), 3 passed (121.5s), 3 passed (177.9s). The earlier IndexError did not come back."},
+    {"criterion": "Company created row (prior iteration 67 failure)", "name": "history-company-created-detail (api cross-check)", "lane": "backend", "status": "passed", "evidence": "Earlier failure 'changes lack State; code masked' is fixed for new rows: TS7805 row has State Bihar and code TS7805 shown in full. Old rows stay masked, as the spec deviation allows."}
+  ],
+  "notes": [
+    "Created exactly 1 new company: TS7805 'tscheck Gamma 3975' (cache /app/backend/e1_tests/tscheck_mc2r2_company.json). Nothing was suspended or deleted.",
+    "No persisted browser check named 'history-company-created-detail' existed (it was an API cross-check in iteration 67), so new check mc2r2-history-company-created-row was written for it."
+  ]
+}

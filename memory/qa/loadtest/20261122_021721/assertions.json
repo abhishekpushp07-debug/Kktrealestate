@@ -1,0 +1,83 @@
+{
+ "stages": [
+  {
+   "vus": 10,
+   "assertions": {
+    "lead_created:ok": 77,
+    "lead_converted:ok": 77,
+    "booking_created:ok": 77,
+    "booking_on_v2_price_card:ok": 77,
+    "payment_posted:ok": 77,
+    "c360_shows_booking:ok": 77,
+    "ledger_received_equals_payment:ok": 77,
+    "ledger_bill_raised_positive:ok": 77,
+    "inventory_flat_booked:ok": 77,
+    "receipt_pdf:ok": 77,
+    "demand_register:ok": 77,
+    "project_statement:ok": 77,
+    "stage_demands_match_active_bookings:ok": 4,
+    "documents_register:ok": 4,
+    "integrity_ok_after_stage:ok": 1
+   },
+   "failed_assertions": []
+  },
+  {
+   "vus": 10,
+   "assertions": {
+    "lead_created:ok": 80,
+    "lead_converted:ok": 80,
+    "booking_created:ok": 80,
+    "booking_on_v2_price_card:ok": 80,
+    "payment_posted:ok": 80,
+    "c360_shows_booking:ok": 80,
+    "ledger_received_equals_payment:ok": 80,
+    "ledger_bill_raised_positive:ok": 80,
+    "inventory_flat_booked:ok": 80,
+    "receipt_pdf:ok": 80,
+    "demand_register:ok": 80,
+    "project_statement:ok": 80,
+    "integrity_ok_after_stage:ok": 1
+   },
+   "failed_assertions": []
+  },
+  {
+   "vus": 10,
+   "assertions": {
+    "lead_created:ok": 79,
+    "lead_converted:ok": 79,
+    "booking_created:ok": 79,
+    "booking_on_v2_price_card:ok": 79,
+    "payment_posted:ok": 79,
+    "c360_shows_booking:ok": 79,
+    "ledger_received_equals_payment:ok": 79,
+    "ledger_bill_raised_positive:ok": 79,
+    "inventory_flat_booked:ok": 79,
+    "receipt_pdf:ok": 79,
+    "demand_register:ok": 79,
+    "project_statement:ok": 79,
+    "integrity_ok_after_stage:ok": 1
+   },
+   "failed_assertions": []
+  },
+  {
+   "vus": 30,
+   "assertions": {
+    "lead_created:ok": 229,
+    "lead_converted:ok": 229,
+    "booking_created:ok": 164,
+    "booking_on_v2_price_card:ok": 164,
+    "payment_posted:ok": 164,
+    "c360_shows_booking:ok": 164,
+    "ledger_received_equals_payment:ok": 164,
+    "ledger_bill_raised_positive:ok": 164,
+    "inventory_flat_booked:ok": 164,
+    "receipt_pdf:ok": 164,
+    "demand_register:ok": 164,
+    "project_statement:ok": 164,
+    "journey_without_flat(no inventory left)": 65,
+    "integrity_ok_after_stage:ok": 1
+   },
+   "failed_assertions": []
+  }
+ ]
+}

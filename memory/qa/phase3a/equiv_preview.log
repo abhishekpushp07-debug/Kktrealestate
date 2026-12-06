@@ -1,0 +1,16 @@
+dumped /tmp/eq_old.json 33 bookings
+dumped /tmp/eq_new.json 33 bookings
+IDENTICAL reports
+DIFF stage · demands
+DIFF stage · demands_raised
+DIFF stage · demands_total
+DIFF stage · demands_total_paise
+IDENTICAL bookings
+DIFF audits
+DIFF reports_after_write · /api/reports/outstanding-v2
+IDENTICAL documents
+DIFF EXIT 1
+DONE
+DONE2
+
+NOTE (3A R2): the only difference is BK-2627-3293 (billing_rule p5_first, excluded from Q-88 by design): the old code raises a ₹0 bill for its seq 4 on the stage write; the new code records a stage marker (root decision 1). Hence stage demands 33 vs 32, audits +1 (demand.create), outstanding-v2 bill row. Every proportional booking: IDENTICAL.

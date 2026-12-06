@@ -1,0 +1,31 @@
+{
+  "iteration": 27,
+  "phase": "R1",
+  "mode": "retest",
+  "passed": 14,
+  "failed": 1,
+  "retest_needed": true,
+  "bugs": [
+    {
+      "severity": "high",
+      "criterion": "JRN-282 Compare and scale",
+      "title": "Universal builder has no 'Compare with' or scale (₹ Cr / ₹ L / exact) controls",
+      "evidence": "Browser r1-builder-compare-scale: inside u-builder, getByText(/compare with/i) count=0 and getByText(/exact|₹ L|lakh/i) count=0. Universal.jsx has no compare/scale testids or code. API cross-check: POST /api/universal/run {filters:{compare:'last_month',scale:'exact'}} -> 200 with keys [scope, as_of, stamp, sections, ties, estimate, code, ms]. There is no comparison or change data, and grep finds no compare/scale logic in reports_universal/ or routers/universal.py. Not built."
+    }
+  ],
+  "action_items": [
+    {"type": "note", "detail": "JRN-284: when a saved view is reopened, the filters and sections are identical, but the scope report code changes from R1-PROJ (set by the preset) to R1-UNI. The code should probably come back with the view."},
+    {"type": "note", "detail": "Previous failures in r1-builder-click-through and r1-builder-pdf-book-download were problems in the test scripts. The drill opens in a dialog, and the PDF now downloads through the signed /books/{id}/dl URL. Both checks are fixed and pass."}
+  ],
+  "checks": [
+    {"criterion": "JRN-279/280/283/285/286/287 backend suite", "name": "e1_tests/test_tscheck_r1_*.py (279_run_all, 280_filters, 283_family, 285_pdf, 286_same_file, 287_xlsx)", "lane": "backend", "status": "passed", "evidence": "8 passed in 4.85s"},
+    {"criterion": "JRN-278 Universal tab", "name": "r1-reports-universal-first", "lane": "browser", "status": "passed", "evidence": "10 universal tiles: builder, Finance/Inventory/Whole-project/Whole-company/Customer book, Company summary, Tower complete, Payment dues list, Payment method analysis"},
+    {"criterion": "JRN-279 Everything selected", "name": "r1-builder-everything-on-screen", "lane": "browser", "status": "passed", "evidence": "11 sections, checks before definitions; scope 'R1-PROJ · ... as of 22 Nov 2026 · Ties to ledger ✓ · 35 ms'"},
+    {"criterion": "JRN-280 Filters combine", "name": "r1-builder-filters-combine", "lane": "browser", "status": "passed", "evidence": "Scope: 'Project Shree Ganesh Heights; tower Tower A; Regular customers; 2BHK flats; overdue more than 30 days · Ties to ledger ✓'. Row totals are checked in backend 280_filters."},
+    {"criterion": "JRN-281 Click through", "name": "r1-builder-click-through", "lane": "browser", "status": "passed", "evidence": "Received ₹36,76,48,801 dialog '= card ✓'; Balance due ₹7,58,92,665, 54 rows, '= card ✓'; BK-2526-3871 link opened /bookings/"},
+    {"criterion": "JRN-282 Compare and scale", "name": "r1-builder-compare-scale", "lane": "browser", "status": "failed", "evidence": "COMPARE 0 SCALE 0: these controls are missing from the builder"},
+    {"criterion": "JRN-284 Saved view", "name": "r1-builder-saved-view", "lane": "browser", "status": "passed", "evidence": "Saved tscheck-Tower A overdue-<id> view, changed type to Family, reopened the view: same five filters and same 11 sections (code shows R1-UNI, see note)"},
+    {"criterion": "JRN-285 PDF book download in browser", "name": "r1-builder-pdf-book-download", "lane": "browser", "status": "passed", "evidence": "Built in 268 ms; GET /api/universal/books/{id}/dl?exp&sig -> 200; Finance-book-2026-11-22.pdf 85179 bytes %PDF; 6 pages, 7 bookmarks, no empty page, ₹ present, no 'cash', header has company/scope/as-of/R1-FINA/'Ties to ledger ✓'"},
+    {"criterion": "JRN-287 Excel workbook", "name": "r1-builder-excel-workbook", "lane": "browser", "status": "passed", "evidence": "Finance-book-2026-11-22.xlsx (17 KB). Sheets: Summary, Executive summary, Money, Bank project loan, Collections, Dues & ageing, Advances & refunds owed, Definitions. All data sheets have freeze A2 and autofilter. Formats and links are checked in backend 287_xlsx."}
+  ]
+}

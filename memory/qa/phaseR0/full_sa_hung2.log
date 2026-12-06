@@ -1,0 +1,1100 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 19%]
+........................................................................ [ 26%]
+........................................................................ [ 32%]
+........................................................................ [ 39%]
+.........................ss............................................. [ 46%]
+........................................................................ [ 52%]
+........................................................................ [ 59%]
+........................................................................ [ 65%]
+........................................................................ [ 72%]
+........................s............................................... [ 78%]
+........................................................................ [ 85%]
+..............................sss....................................... [ 92%]
+..ss.........................................s.........Timeout (0:07:00)!
+Thread 0x0000fd5ffe7cf1a0 (most recent call first):
+  File "/app/backend/tests/test_upload_storage_errors.py", line 53 in <lambda>
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd5fff7ef1a0 (most recent call first):
+  File "/app/backend/tests/test_upload_storage_errors.py", line 53 in <lambda>
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd601cf9f1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 777 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd601d7af1a0 (most recent call first):
+  File "/usr/local/lib/python3.11/socket.py", line 294 in accept
+  File "/app/backend/tests/test_storage_deadline.py", line 18 in <listcomp>
+  File "/app/backend/tests/test_storage_deadline.py", line 18 in <lambda>
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd5ffefdf1a0 (most recent call first):
+  File "/usr/local/lib/python3.11/concurrent/futures/thread.py", line 81 in _worker
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd601f7ef1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 252 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd601ffff1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 252 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd603cf9f1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 777 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd603d7af1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 252 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd603dfbf1a0 (most recent call first):
+  File "/app/backend/tests/test_upload_storage_errors.py", line 53 in <lambda>
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd603e7cf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 777 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd603efdf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 252 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd603f7ef1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 252 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd603ffff1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 181 in set_conn_timeout
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 386 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 809 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd605cf9f1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 809 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/command_runner.py", line 192 in _run_command
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/command_runner.py", line 440 in run_command
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 396 in command
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/helpers.py", line 51 in inner
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 280 in _hello
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 237 in hello
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 446 in _ping
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 432 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd605d7af1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 252 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd605dfbf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 181 in set_conn_timeout
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 352 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 809 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd605e7cf1a0 (most recent call first):
+  File "/app/backend/tests/test_upload_storage_errors.py", line 53 in <lambda>
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd605efdf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 252 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd605f7ef1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 181 in set_conn_timeout
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 352 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 809 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd605ffff1a0 (most recent call first):
+  File "/app/backend/tests/test_upload_storage_errors.py", line 53 in <lambda>
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd607cf9f1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 252 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd607d7af1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 809 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd607dfbf1a0 (most recent call first):
+  File "/app/backend/tests/test_upload_storage_errors.py", line 53 in <lambda>
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd607e7cf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 252 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd607efdf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 181 in set_conn_timeout
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 386 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 777 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd607f7ef1a0 (most recent call first):
+  File "/app/backend/tests/test_upload_storage_errors.py", line 53 in <lambda>
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd607ffff1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 252 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd609cf9f1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 809 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd609d7af1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 252 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd609dfbf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 252 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd609e7cf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 777 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd609efdf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 252 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd609f7ef1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 252 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd609ffff1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 777 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd60b0d7f1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 252 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd60b158f1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 252 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd60b1d9f1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 809 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd60c97af1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 252 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd60c9fbf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 252 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd60ca7cf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 777 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd60e7fff1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 252 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd60e77ef1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 252 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd60ec80f1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 777 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd60cafdf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 252 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd60cb7ef1a0 (most recent call first):
+  File "/app/backend/tests/test_upload_storage_errors.py", line 53 in <lambda>
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd60cbfff1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 777 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd60e5ebf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 809 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/command_runner.py", line 192 in _run_command
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/command_runner.py", line 440 in run_command
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 396 in command
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/helpers.py", line 51 in inner
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 280 in _hello
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 237 in hello
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 446 in _ping
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 432 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd60e66cf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 252 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd60e6edf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 777 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fd60f060f1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/execnet/gateway_base.py", line 534 in read
+  File "/root/.venv/lib/python3.11/site-packages/execnet/gateway_base.py", line 567 in from_io
+  File "/root/.venv/lib/python3.11/site-packages/execnet/gateway_base.py", line 1160 in _thread_receiver
+  File "/root/.venv/lib/python3.11/site-packages/execnet/gateway_base.py", line 341 in run
+  File "/root/.venv/lib/python3.11/site-packages/execnet/gateway_base.py", line 411 in _perform_spawn
+
+Thread 0x0000fd60f1894020 (most recent call first):
+  File "<frozen posixpath>", line 457 in _joinrealpath
+  File "<frozen posixpath>", line 413 in realpath
+  File "/usr/local/lib/python3.11/inspect.py", line 997 in getmodule
+  File "/usr/local/lib/python3.11/inspect.py", line 1071 in findsource
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/_code/source.py", line 127 in findsource
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/_code/code.py", line 105 in fullsource
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/_code/code.py", line 292 in getsource
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/_code/code.py", line 916 in _getentrysource
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/_code/code.py", line 1080 in repr_traceback_entry
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/_code/code.py", line 1150 in <listcomp>
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/_code/code.py", line 1149 in repr_traceback
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/_code/code.py", line 1224 in repr_excinfo
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/_code/code.py", line 774 in getrepr
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/nodes.py", line 448 in _repr_failure_py
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/python.py", line 1749 in repr_failure
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/reports.py", line 263 in _format_failed_longrepr
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/reports.py", line 438 in from_item_and_call
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/runner.py", line 385 in pytest_runtest_makereport
+  File "/root/.venv/lib/python3.11/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/root/.venv/lib/python3.11/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/root/.venv/lib/python3.11/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/runner.py", line 254 in call_and_report
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/runner.py", line 139 in runtestprotocol
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/root/.venv/lib/python3.11/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/root/.venv/lib/python3.11/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/root/.venv/lib/python3.11/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/root/.venv/lib/python3.11/site-packages/xdist/remote.py", line 227 in run_one_test
+  File "/root/.venv/lib/python3.11/site-packages/xdist/remote.py", line 206 in pytest_runtestloop
+  File "/root/.venv/lib/python3.11/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/root/.venv/lib/python3.11/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/root/.venv/lib/python3.11/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/main.py", line 384 in _main
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/root/.venv/lib/python3.11/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/root/.venv/lib/python3.11/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/root/.venv/lib/python3.11/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/root/.venv/lib/python3.11/site-packages/xdist/remote.py", line 427 in <module>
+  File "/root/.venv/lib/python3.11/site-packages/execnet/gateway_base.py", line 1291 in executetask
+  File "/root/.venv/lib/python3.11/site-packages/execnet/gateway_base.py", line 341 in run
+  File "/root/.venv/lib/python3.11/site-packages/execnet/gateway_base.py", line 411 in _perform_spawn
+  File "/root/.venv/lib/python3.11/site-packages/execnet/gateway_base.py", line 389 in integrate_as_primary_thread
+  File "/root/.venv/lib/python3.11/site-packages/execnet/gateway_base.py", line 1273 in serve
+  File "/root/.venv/lib/python3.11/site-packages/execnet/gateway_base.py", line 1806 in serve
+  File "<string>", line 8 in <module>
+  File "<string>", line 1 in <module>
+Timeout (0:07:00)!
+Thread 0x0000fe3274fdf1a0 (most recent call first):
+  File "/usr/local/lib/python3.11/concurrent/futures/thread.py", line 81 in _worker
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe327176f1a0 (most recent call first):
+  File "/usr/local/lib/python3.11/concurrent/futures/thread.py", line 81 in _worker
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe3270f5f1a0 (most recent call first):
+  File "/usr/local/lib/python3.11/concurrent/futures/thread.py", line 81 in _worker
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe3271f7f1a0 (most recent call first):
+  File "/usr/local/lib/python3.11/concurrent/futures/thread.py", line 81 in _worker
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe32f3fff1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe3310f9f1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33117af1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 777 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe3311fbf1a0 (most recent call first):
+  File "/usr/local/lib/python3.11/concurrent/futures/thread.py", line 81 in _worker
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe3312fdf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33137ef1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe3313fff1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 777 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe3330f9f1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33317af1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe3331fbf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 777 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33327cf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe3332fdf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33337ef1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 777 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe3333fff1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe3350f9f1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33517af1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 777 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe3351fbf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33527cf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe3352fdf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 777 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33537ef1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe3353fff1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe3370f9f1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 777 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33717af1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe3371fbf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33727cf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 777 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe3372fdf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33737ef1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe3373fff1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 777 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe3394f9f1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33957af1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe3395fbf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 777 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33967cf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe3396fdf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33977ef1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 777 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe3397fff1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33a096f1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33a117f1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 777 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33d73ef1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33d6bdf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33d7bff1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 777 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33bcfd91a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33bd7e91a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33bdff91a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 777 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33be8091a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33bf0191a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33bf8291a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 777 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33d52af1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33d5abf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 253 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33d62cf1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 472 in recv_into
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 354 in receive_data
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/network_layer.py", line 777 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 446 in receive_message
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/pool.py", line 327 in _next_reply
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 308 in _check_with_socket
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 291 in _check_once
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 252 in _check_server
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 205 in _run
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/synchronous/monitor.py", line 70 in target
+  File "/root/.venv/lib/python3.11/site-packages/pymongo/periodic_executor.py", line 237 in _run
+  File "/usr/local/lib/python3.11/threading.py", line 982 in run
+  File "/usr/local/lib/python3.11/threading.py", line 1045 in _bootstrap_inner
+  File "/usr/local/lib/python3.11/threading.py", line 1002 in _bootstrap
+
+Thread 0x0000fe33dfa3f1a0 (most recent call first):
+  File "/root/.venv/lib/python3.11/site-packages/execnet/gateway_base.py", line 534 in read
+  File "/root/.venv/lib/python3.11/site-packages/execnet/gateway_base.py", line 567 in from_io
+  File "/root/.venv/lib/python3.11/site-packages/execnet/gateway_base.py", line 1160 in _thread_receiver
+  File "/root/.venv/lib/python3.11/site-packages/execnet/gateway_base.py", line 341 in run
+  File "/root/.venv/lib/python3.11/site-packages/execnet/gateway_base.py", line 411 in _perform_spawn
+
+Thread 0x0000fe33e0cb8020 (most recent call first):
+  File "/app/backend/tests/conftest.py", line 648 in _load_sensitive_lock
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/fixtures.py", line 998 in call_fixture_func
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/fixtures.py", line 1328 in pytest_fixture_setup
+  File "/root/.venv/lib/python3.11/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/root/.venv/lib/python3.11/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/root/.venv/lib/python3.11/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/fixtures.py", line 1232 in execute
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/fixtures.py", line 726 in _get_active_fixturedef
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/fixtures.py", line 630 in getfixturevalue
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/fixtures.py", line 806 in _fillfixtures
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/python.py", line 1710 in setup
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/runner.py", line 536 in setup
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/runner.py", line 170 in pytest_runtest_setup
+  File "/root/.venv/lib/python3.11/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/root/.venv/lib/python3.11/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/root/.venv/lib/python3.11/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/runner.py", line 250 in <lambda>
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/runner.py", line 361 in from_call
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/runner.py", line 249 in call_and_report
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/runner.py", line 132 in runtestprotocol
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/runner.py", line 118 in pytest_runtest_protocol
+  File "/root/.venv/lib/python3.11/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/root/.venv/lib/python3.11/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/root/.venv/lib/python3.11/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/root/.venv/lib/python3.11/site-packages/xdist/remote.py", line 227 in run_one_test
+  File "/root/.venv/lib/python3.11/site-packages/xdist/remote.py", line 206 in pytest_runtestloop
+  File "/root/.venv/lib/python3.11/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/root/.venv/lib/python3.11/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/root/.venv/lib/python3.11/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/main.py", line 384 in _main
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/main.py", line 330 in wrap_session
+  File "/root/.venv/lib/python3.11/site-packages/_pytest/main.py", line 377 in pytest_cmdline_main
+  File "/root/.venv/lib/python3.11/site-packages/pluggy/_execution.py", line 147 in _multicall
+  File "/root/.venv/lib/python3.11/site-packages/pluggy/_manager.py", line 183 in _hookexec
+  File "/root/.venv/lib/python3.11/site-packages/pluggy/_caller.py", line 197 in __call__
+  File "/root/.venv/lib/python3.11/site-packages/xdist/remote.py", line 427 in <module>
+  File "/root/.venv/lib/python3.11/site-packages/execnet/gateway_base.py", line 1291 in executetask
+  File "/root/.venv/lib/python3.11/site-packages/execnet/gateway_base.py", line 341 in run
+  File "/root/.venv/lib/python3.11/site-packages/execnet/gateway_base.py", line 411 in _perform_spawn
+  File "/root/.venv/lib/python3.11/site-packages/execnet/gateway_base.py", line 389 in integrate_as_primary_thread
+  File "/root/.venv/lib/python3.11/site-packages/execnet/gateway_base.py", line 1273 in serve
+  File "/root/.venv/lib/python3.11/site-packages/execnet/gateway_base.py", line 1806 in serve
+  File "<string>", line 8 in <module>
+  File "<string>", line 1 in <module>

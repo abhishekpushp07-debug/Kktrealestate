@@ -1,0 +1,13 @@
+start 18:01:28
+full_sa · 5 failed, 1199 passed, 12 skipped, 21 warnings in 1301.57s (0:21:41)
+affected_rs exit 0 · 102 passed, 1 skipped, 2 warnings in 73.99s (0:01:13)
+tieout test_database exit 127 · timeout: failed to run command ‘R1_BASE=http://localhost’: No such file or directory
+tieout kkt_medium exit 127 · timeout: failed to run command ‘R1_BASE=http://localhost’: No such file or directory
+tieout kkt_volume exit 127 · timeout: failed to run command ‘R1_BASE=http://localhost’: No such file or directory
+equivalence kkt_medium: DIFF EXIT 0 
+timing gate exit 4 · E   pymongo.errors.DuplicateKeyError: Index build failed: ed8049cf-8a43-45b8-abc0-25c7f23cc5f9: Collection kkt_test.locks ( a777cbbe-9810-47dc-b51f-58308d899331 ) :: caused by :: E11000 duplicate key error collection: kkt_test.locks index: name_1 dup key: { name: "scheduler" }, full error: {'ok': 0.0, 'errmsg': 'Index build failed: ed8049cf-8a43-45b8-abc0-25c7f23cc5f9: Collection kkt_test.locks ( a777cbbe-9810-47dc-b51f-58308d899331 ) :: caused by :: E11000 duplicate key error collection: kkt_test.locks index: name_1 dup key: { name: "scheduler" }', 'code': 11000, 'codeName': 'DuplicateKey', 'keyPattern': {'name': 1}, 'keyValue': {'name': 'scheduler'}}
+end 18:29:48
+timing gate (sequential) exit 0 · 1 passed, 30 deselected in 3.59s
+tieout test_database exit 0 · {"db": "test_database", "ok": true, "failed": [], "laws": 41}
+tieout kkt_medium exit 0 · {"db": "kkt_medium", "ok": true, "failed": [], "laws": 41}
+tieout kkt_volume exit 0 · {"db": "kkt_volume", "ok": true, "failed": [], "laws": 41}

@@ -1,0 +1,6 @@
+line-length = 120
+extend-exclude = ["__pycache__", ".ruff_cache", "e1_tests"]  # e1_tests: tester-owned, run explicitly
+force-exclude = true  # also when a checker passes e1_tests paths explicitly
+
+[format]
+quote-style = "double"

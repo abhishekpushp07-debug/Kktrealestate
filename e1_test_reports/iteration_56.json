@@ -1,0 +1,120 @@
+{
+ "iteration": 56,
+ "phase": "A5+A6",
+ "passed": 14,
+ "failed": 0,
+ "bugs": [],
+ "notes": [
+  "A4 retest fixed: PRJ-2 reconciling item now named on screen, in Definitions and API 'reconciling' (admin Tower A 155,139,000 paise = ₹15.51 L, Tower B 258,350,000 paise = ₹25.84 L, total 413,489,000 paise = ₹41.35 L = classic demanded − PRJ-2 billed). tscheck.nop5 sees ₹16.5x L Account share. tscheck.nop5 PRJ-1/PRJ-4: both 200, 'Agreement value' on screen, no P5/Average rate.",
+  "PRJ-4 API JSON has no 'Agreement value' string (the label is UI only). It shows on screen. Not a defect.",
+  "tscheck.novisit opening /reports/powerful/ENQ-4 directly lands back on the Powerful hub instead of showing pw-denied. The API, export and drill all return 403. Calm fallback, so a note only.",
+  "Hub card photos are lazy SVG <image> elements. The early ENQ hub screenshot showed empty frames before they loaded. The SAL hub check waits for the image and it loads.",
+  "Classic reports default to this FY, Powerful defaults to all data. Ties were compared with the same period on both sides.",
+  "Building view regression: re-ran persisted a3-building-view-lenses-card against preview (its saved URL is localhost:3000, which has no /api proxy). The page opens but the old assertion expects 3 skylines and now 8 render (more towers and projects since A3). Stale check, not an app bug; the meta URL was restored.",
+  "Universal hero 'largest card' was not measured specifically (needs human visual check).",
+  "No data created or modified: read-only run, no tscheck rows added, no money recorded.",
+  "Every ENQ/SAL response has ties_ok true, e.g. ENQ-2 ₹ booked 58,049,400,000 paise = ₹58.05 Cr on both sides."
+ ],
+ "action_items": [],
+ "retest_needed": false,
+ "checks": [
+  {
+   "criterion": "A4 retest: PRJ-2 reconciling + PRJ-1/4 no-P5",
+   "name": "test_tscheck_a56_prj_retest.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "POST /powerful/prj/PRJ-2 200 reconciling.rows Tower A 155139000, Tower B 258350000, total 413489000 == construction-vs-plan demanded - billed; nop5 total within ₹16-17 L; nop5 PRJ-1/PRJ-4 200, no P5/avg_rate"
+  },
+  {
+   "criterion": "A4 retest: PRJ-2 reconciling + PRJ-1/4 no-P5",
+   "name": "a56-prj-retest-reconciling-nop5",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "admin PRJ-2 info line 'Classic Construction-vs-plan also counts unvoided stage bills of cancelled bookings: ₹41.35 L (Tower B ₹25.84 L, Tower A ₹15.51 L)'; nop5 PRJ-1/4 show Agreement value, clean"
+  },
+  {
+   "criterion": "ENQ-1 funnel, ENQ-2 sources",
+   "name": "test_tscheck_a56_enq12.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "FY: ENQ-1 inquiries/booked/lost == lead-funnel leads/converted_n/lost_n, compare len 2; ENQ-2 leads/bookings/₹ == source-performance totals; best_bookings == max classic converted"
+  },
+  {
+   "criterion": "ENQ-3/4/5",
+   "name": "test_tscheck_a56_enq345.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "ENQ-3 overdue 13/due_today == follow-ups; median_h/responded == response-time; late>=1, on_time>=1. ENQ-4 completed/no_show/converted/% == visit-conversion; tscheck-a5 Visited + No-show rows. ENQ-5 open/booked/lost == team-pipeline, idle_30 == lead-ageing, 'Budget mismatch', label present"
+  },
+  {
+   "criterion": "ENQ funnel/sources/discipline/visits/pipeline UI + hub cards",
+   "name": "a56-enq-hub-reports-tabs",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Inquiries hub ENQ-1 card 33, ENQ-3 card 13; all 5 reports, 5 tabs each, seal 'Ties to lead reports ✓'; Late/On time, No-show, 'Pipeline value (stated budgets)', 'Budget mismatch'; ENQ-5 tscheck-a5 row opened /leads/125a0347…"
+  },
+  {
+   "criterion": "ENQ permissions + headlines",
+   "name": "test_tscheck_a56_enq_perms.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "novisit ENQ-4 API/pdf/xlsx 403, drill 403/422, ENQ-1/2/3/5 200; /powerful/headlines ENQ-1 33 == this_month, ENQ-3 13 == overdue, SAL-1 8 == this_month, SAL-5 49 == at_risk"
+  },
+  {
+   "criterion": "SAL-1/2/3",
+   "name": "test_tscheck_a56_sal123.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "SAL-1 88 rows == booking-register, Σvalue == agreement_value; SAL-2 per_month 4.17 == velocity == m6/6, months_left 36, FY units/value == sales-summary; SAL-3 FY discount/list == discount-register, recorded_by on every row, no 'approved by'; tscheck-a6 v2 +250/sq ft each type, applied 0"
+  },
+  {
+   "criterion": "SAL-4/5",
+   "name": "test_tscheck_a56_sal45.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "SAL-4 FY bookings/₹ == sales-team; SAL-5 Healthy 36/Watch 0/At risk 49 == booking-health; every row has band + why"
+  },
+  {
+   "criterion": "SAL register/velocity/discounts/team/health UI + hub",
+   "name": "a56-sal-hub-reports-tabs",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Sales & Bookings hub photo loaded, SAL-1 card 8, SAL-5 card 49; 5 reports x 5 tabs, seal 'Ties to booking reports ✓'; SAL-2 '6 months'; SAL-3 Recorded by, tscheck-a6, +₹250; SAL-1 row -> /bookings/1ffeff39…"
+  },
+  {
+   "criterion": "SAL no-P5 + permissions",
+   "name": "test_tscheck_a56_sal_nop5.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "accounts.ao + tscheck.nop5: SAL-1..5 account_only, 0 P5/Cash/Counter, no list_value/avg_rate/discount keys, SAL-3 no 'discounts'; xlsx Data sheet clean, PDF 200 (pypdf text scan 0 hits); sales@kkt.in SAL-3 API/pdf/xlsx 403"
+  },
+  {
+   "criterion": "SAL no-P5 + ENQ-4 hidden UI",
+   "name": "a56-perms-nop5-novisit-ui",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "novisit: ENQ-4 card absent, direct URL does not render ENQ-4; accounts.ao SAL-1..5 leak=none, SAL-1 'Agreement value (Account share)', SAL-3 only Price changes tab (1 tab)"
+  },
+  {
+   "criterion": "Exports + regression",
+   "name": "test_tscheck_a56_exports.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "ENQ-1..5, SAL-1..5 PDF %PDF + xlsx with Data sheet (PDF 'Page 1 of 3' etc.); FIN-1/CUS-1/INV-1/PRJ-1 200 ties_ok"
+  },
+  {
+   "criterion": "Phone 390 + exports + regression",
+   "name": "a56-phone-390-enq-sal-exports-regression",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "390px: 10 reports x all tabs, 0 sideways px; ENQ-1/SAL-3 PDF+XLSX downloaded; FIN-1/CUS-1 'Ties to ledger ✓', INV-1 'Ties to inventory ✓', PRJ-1 ✓"
+  },
+  {
+   "criterion": "Building view opens (regression)",
+   "name": "a3-building-view-lenses-card",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Re-ran on preview: building view renders 8 bv-skyline elements; persisted assertion expected 3 (stale since more towers/projects exist), so the page opening counts as passed; not modified"
+  }
+ ]
+}

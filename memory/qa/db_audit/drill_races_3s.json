@@ -1,0 +1,49 @@
+{
+ "R1 same receipt + same key at once": {
+  "receipts=1 codes=201/201 same_receipt=True": 3,
+  "integrity_bad": 0
+ },
+ "R2 two receipts on one booking at once": {
+  "codes=409/409": 2,
+  "409 reason=BUCKET_EXCEEDS_AGREED": 5,
+  "integrity_bad": 0,
+  "codes=409/201": 1,
+  "examples": []
+ },
+ "R7 receipt during cancellation": {
+  "codes pay/cancel=409/409 accounted=True": 3,
+  "examples": []
+ },
+ "R8 two ledger rebuilds on one booking at once": {
+  "codes=201/200": 3,
+  "integrity_bad": 0,
+  "examples": []
+ },
+ "R3 two bookings on one flat at once": {
+  "live_bookings=1 codes=409/201": 2,
+  "loser says: Flat A-104 was just taken by another booking": 1,
+  "bookings_total_for_flat": 3,
+  "bills_after": 18,
+  "live_bookings=1 codes=201/409": 1,
+  "loser says: Flat A-201 is Booked": 1,
+  "loser says: Flat A-301 was just taken by another booking": 1
+ },
+ "R4 same waiver approved twice at once (+ approve vs reject)": {
+  "codes=409/200 approval_audits=1": 3,
+  "loser says: Already approved": 3,
+  "approve/reject codes=409/200 final=Rejected cn=False": 3
+ },
+ "R5 two waivers approved at once": {
+  "codes=200/200 distinct_cn=True": 3
+ },
+ "R5 duplicate credit-note numbers": 0,
+ "R6 stage completed twice at once": {
+  "codes=409/200 dup_bills=0 dup_gst_parts=0": 2,
+  "bills_raised_total": 22,
+  "bookings_in_towers": 46,
+  "codes=200/409 dup_bills=0 dup_gst_parts=0": 1
+ },
+ "R9 direct duplicate ledger (booking, seq) insert": "refused: DuplicateKeyError",
+ "R10 direct duplicate waiver_number": "refused: DuplicateKeyError",
+ "R10 direct duplicate cn_number": "refused: DuplicateKeyError"
+}

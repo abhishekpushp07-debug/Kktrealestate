@@ -1,0 +1,97 @@
+COMMIT f613e14:0c302e3 files: tests/test_cors_deny.py tests/test_cors_matcher.py tests/test_csv_safe.py tests/test_demo_refresh.py tests/test_e8_undo_api.py tests/test_erp_leak_scan.py tests/test_error_registry.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
+rootdir: /app/backend
+configfile: pytest.ini
+plugins: anyio-4.15.1, asyncio-1.4.0, xdist-3.8.0, platformdirs-4.13.5, locust-2.47.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+created: 2/2 workers
+2 workers [13 items]
+
+scheduling tests via LoadScopeScheduling
+
+tests/test_cors_matcher.py::test_parse_explicit_and_single_level_wildcard 
+tests/test_e8_undo_api.py::test_lead_stage_forward_then_undo_persists_in_db_and_audit 
+[gw1] [  7%] PASSED tests/test_cors_matcher.py::test_parse_explicit_and_single_level_wildcard 
+tests/test_cors_matcher.py::test_matcher_allows_only_intended_origins 
+[gw1] [ 15%] PASSED tests/test_cors_matcher.py::test_matcher_allows_only_intended_origins 
+tests/test_cors_matcher.py::test_star_and_other_wildcards_are_ignored_fail_closed 
+[gw1] [ 23%] PASSED tests/test_cors_matcher.py::test_star_and_other_wildcards_are_ignored_fail_closed 
+tests/test_csv_safe.py::test_csv_safe_prefixes_dangerous_cells 
+[gw1] [ 30%] PASSED tests/test_csv_safe.py::test_csv_safe_prefixes_dangerous_cells 
+tests/test_csv_safe.py::test_to_csv_neutralises_formulas 
+[gw1] [ 38%] PASSED tests/test_csv_safe.py::test_to_csv_neutralises_formulas 
+tests/test_error_registry.py::test_every_code_registered_with_matching_status 
+[gw1] [ 46%] PASSED tests/test_error_registry.py::test_every_code_registered_with_matching_status 
+tests/test_error_registry.py::test_registry_codes_are_upper_snake_and_statuses_valid 
+[gw1] [ 53%] PASSED tests/test_error_registry.py::test_registry_codes_are_upper_snake_and_statuses_valid 
+tests/test_cors_deny.py::test_no_cors_headers_for_foreign_origin 
+[gw1] [ 61%] PASSED tests/test_cors_deny.py::test_no_cors_headers_for_foreign_origin 
+tests/test_erp_leak_scan.py::test_erp_core_routes_do_not_leak_internal_fields 
+[gw0] [ 69%] PASSED tests/test_e8_undo_api.py::test_lead_stage_forward_then_undo_persists_in_db_and_audit 
+tests/test_e8_undo_api.py::test_service_status_forward_then_undo_persists_in_db_and_audit 
+[gw0] [ 76%] PASSED tests/test_e8_undo_api.py::test_service_status_forward_then_undo_persists_in_db_and_audit 
+tests/test_e8_undo_api.py::test_catalogues_locality_has_pincode_for_kankarbagh 
+[gw0] [ 84%] PASSED tests/test_e8_undo_api.py::test_catalogues_locality_has_pincode_for_kankarbagh 
+tests/test_e8_undo_api.py::test_sgh_booking_60_40_and_cash_payment 
+[gw1] [ 92%] PASSED tests/test_erp_leak_scan.py::test_erp_core_routes_do_not_leak_internal_fields 
+[gw0] [100%] PASSED tests/test_e8_undo_api.py::test_sgh_booking_60_40_and_cash_payment 
+
+=============================== warnings summary ===============================
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 13 passed, 2 warnings in 3.58s ========================
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
+rootdir: /app/backend
+configfile: pytest.ini
+plugins: anyio-4.15.1, asyncio-1.4.0, xdist-3.8.0, platformdirs-4.13.5, locust-2.47.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+created: 1/1 worker
+1 worker [13 items]
+
+scheduling tests via LoadScopeScheduling
+
+tests/test_demo_refresh.py::test_guard_flag_absent_is_disabled 
+[gw0] [  7%] PASSED tests/test_demo_refresh.py::test_guard_flag_absent_is_disabled 
+tests/test_demo_refresh.py::test_guard_production_host_is_disabled_even_with_flag 
+[gw0] [ 15%] PASSED tests/test_demo_refresh.py::test_guard_production_host_is_disabled_even_with_flag 
+tests/test_demo_refresh.py::test_guard_preview_with_flag_is_allowed 
+[gw0] [ 23%] PASSED tests/test_demo_refresh.py::test_guard_preview_with_flag_is_allowed 
+tests/test_demo_refresh.py::test_busy_skips_while_a_reseed_or_snapshot_runs 
+[gw0] [ 30%] PASSED tests/test_demo_refresh.py::test_busy_skips_while_a_reseed_or_snapshot_runs 
+tests/test_demo_refresh.py::test_run_now_on_production_host_is_disabled_and_changes_nothing 
+[gw0] [ 38%] PASSED tests/test_demo_refresh.py::test_run_now_on_production_host_is_disabled_and_changes_nothing 
+tests/test_demo_refresh.py::test_run_now_needs_its_permission 
+[gw0] [ 46%] PASSED tests/test_demo_refresh.py::test_run_now_needs_its_permission 
+tests/test_demo_refresh.py::test_catch_up_runs_once_after_a_missed_3am 
+[gw0] [ 53%] PASSED tests/test_demo_refresh.py::test_catch_up_runs_once_after_a_missed_3am 
+tests/test_demo_refresh.py::test_catch_up_does_nothing_when_today_is_done_or_before_3am 
+[gw0] [ 61%] PASSED tests/test_demo_refresh.py::test_catch_up_does_nothing_when_today_is_done_or_before_3am 
+tests/test_demo_refresh.py::test_catch_up_on_production_or_flag_off_is_disabled[false-hosts0] 
+[gw0] [ 69%] PASSED tests/test_demo_refresh.py::test_catch_up_on_production_or_flag_off_is_disabled[false-hosts0] 
+tests/test_demo_refresh.py::test_catch_up_on_production_or_flag_off_is_disabled[true-hosts1] 
+[gw0] [ 76%] PASSED tests/test_demo_refresh.py::test_catch_up_on_production_or_flag_off_is_disabled[true-hosts1] 
+tests/test_demo_refresh.py::test_a_run_is_on_record_while_running_and_a_restart_marks_it_interrupted 
+[gw0] [ 84%] PASSED tests/test_demo_refresh.py::test_a_run_is_on_record_while_running_and_a_restart_marks_it_interrupted 
+tests/test_demo_refresh.py::test_mark_interrupted_leaves_a_live_run_alone 
+[gw0] [ 92%] PASSED tests/test_demo_refresh.py::test_mark_interrupted_leaves_a_live_run_alone 
+tests/test_demo_refresh.py::test_paused_refresh_records_the_pause_and_changes_nothing 
+[gw0] [100%] PASSED tests/test_demo_refresh.py::test_paused_refresh_records_the_pause_and_changes_nothing 
+
+=============================== warnings summary ===============================
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+../../root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854
+  /root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854: DeprecationWarning: 'crypt' is deprecated and slated for removal in Python 3.13
+    from crypt import crypt as _crypt
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 13 passed, 2 warnings in 2.07s ========================
+======================== 13 passed, 2 warnings in 2.07s ========================

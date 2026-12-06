@@ -1,0 +1,2 @@
+databases now: ['admin', 'config', 'local', 'test_database']
+cat: /app/memory/qa/phase3v/b/peak_mem_mb.txt: No such file or directory

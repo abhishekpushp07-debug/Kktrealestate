@@ -1,0 +1,86 @@
+{
+  "phase": "B1b",
+  "passed": 7,
+  "failed": 1,
+  "retest_needed": true,
+  "bugs": [
+    {
+      "severity": "medium",
+      "title": "Roles > Section access: 'Save role' in the review dialog is off-screen and can't be reached on a 1280x720 desktop",
+      "evidence": "In check b1b-untick-fin3-family, unticking FIN-3 from the project-statement family opens role-diff-dialog. The dialog measured {h:956, scrollHeight:955, clientHeight:955, overflowY:'visible', viewport:720}. Playwright's click on role-confirm-save failed for 30s with 'element is outside of the viewport'. A mouse wheel over the dialog did not bring it into view (CONFIRM_IN_VIEW_AFTER_WHEEL false). The save itself works: a JS click saved it and the API confirmed it (see the next check). Likely fix: give DialogContent (Roles.jsx:339) a max-height and overflow-y:auto, or keep the footer pinned. The longer summaries that come with family swaps make this likely to happen in real use.",
+      "check": "b1b-untick-fin3-family"
+    }
+  ],
+  "action_items": [
+    {
+      "type": "note",
+      "detail": "The owner account is env-only, so the JRN-497 UI was driven as admin@kkt.in (Super Admin)."
+    },
+    {
+      "type": "note",
+      "detail": "On the tester's Reports hub, the browser logs 4 calls that return 403. The page renders correctly, and these look like gated headline/figure fetches. Worth silencing."
+    },
+    {
+      "type": "note",
+      "detail": "Fixtures created: roles tscheck-b1-fam-*, tscheck-b1-tick-* and tscheck-b1-ui-541088 (users tscheck.b1ui541088@kkt.in and others). No pre-existing role or user was modified. The seeded tscheck-b1b One report role was only read."
+    }
+  ],
+  "checks": [
+    {
+      "criterion": "JRN-496 one report only (API)",
+      "name": "test_tscheck_b1b_one_report.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "tscheck.b1b: POST /powerful/fin/FIN-2, its drill and export/xlsx all return 200. FIN-1/3/4/5, PRJ-1 and PRJ-4 return 403. Project statement (v3) and /reports/project-statement return 403, /universal/meta 403, customer-statement 403. customer-status returns 200 but its export.xlsx returns 403. /powerful/sections returns ['fin']."
+    },
+    {
+      "criterion": "JRN-496 hub cards (UI)",
+      "name": "b1b-one-report-hub",
+      "lane": "browser",
+      "status": "passed",
+      "evidence": "Hub links are only /reports/powerful and /reports/v3/customer-status. hub-universal and the inv/prj/enq/sal cards are absent. The Powerful page shows only the FIN-2 Collections card (Rs 66.82 L)."
+    },
+    {
+      "criterion": "JRN-497 untick one from a family (API)",
+      "name": "test_tscheck_b1b_untick_family.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "The summary note is in plain words and names FIN-3, with no raw code. After the save, FIN-1/2/4/5, PRJ-1/4 and project-statement return 200 and FIN-3 returns 403."
+    },
+    {
+      "criterion": "JRN-497 untick one from a family (UI)",
+      "name": "b1b-untick-fin3-family",
+      "lane": "browser",
+      "status": "failed",
+      "evidence": "FIN-1 to FIN-5 show as ticked with 'Open through the shared access'. Note: '\"View project statement\" was shared by 8 reports, so it is swapped: FIN-1 ..., Project statement stay open with their own access; FIN-3 Dues & Ageing close.' After the save, the role holds 7 own codes. The user's cards show FIN-1 and FIN-2 but not FIN-3, and the API gives FIN-3 403. Failed only because 'Save role' is off-screen and can't be clicked at 1280x720 (see bugs)."
+    },
+    {
+      "criterion": "Existing roles unchanged",
+      "name": "test_tscheck_b1b_existing_roles.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "No non-tscheck role holds an own code. accounts.ao holds no own code and opens FIN/PRJ/customer-status exactly as the shared-code rule says. Super Admin gets 200 on FIN-1..5, PRJ-1/4, universal, project-statement and customer-statement."
+    },
+    {
+      "criterion": "Tick via Section access grants own code",
+      "name": "test_tscheck_b1b_tick_own.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "PUT /roles/{id}/sections with the FIN-2 node leaves permissions == ['reports.fin2.view'] and writes 1 role.section_access audit. A no-change save returns changed:false with no new audit. That user gets FIN-2 200 and FIN-1 403."
+    },
+    {
+      "criterion": "P5 / Account-only privacy unchanged",
+      "name": "test_tscheck_b1b_p5.py",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "accounts.ao: FIN-1 and FIN-2 return account_only true with no P5 token. customer-status has no cash_* fields. v3 cash-vs-account and /reports/cash-vs-account both return 403. The cash-vs-account section node has empty see/change lists (no own code)."
+    },
+    {
+      "criterion": "JRN-497 (API cross-check of UI save)",
+      "name": "curl-crosscheck-ui-role",
+      "lane": "backend",
+      "status": "passed",
+      "evidence": "Role tscheck-b1-ui-541088 holds fin1, fin2, fin4, fin5, prj1, prj4 and r_project_statement own codes. FIN-3 returns 403, the others 200. Sections are ['fin','prj']. There is exactly 1 role.section_access audit."
+    }
+  ]
+}

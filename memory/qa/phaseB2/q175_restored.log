@@ -1,0 +1,6 @@
+boot/R1 sync changes (codes newer than the archive): {'Super Admin': ['finance.family.edit', 'finance.family.view', 'finance.project_loan.create', 'finance.project_loan.edit', 'finance.project_loan.view', 'inventory.hold.release_any', 'sales.agreement.mark'], 'Admin': ['inventory.hold.release_any']}
+Q-175 on kkt_b2_r2: 8 roles · holding admin.history.* (non-tscheck): [] · admin.audit.view holders (old Audit log, unchanged): 7 · given a history code by boot: []
+exit 0
+boot/R1 sync changes (release-2's own sync of codes newer than the archive): {'Super Admin': ['finance.family.edit', 'finance.family.view', 'finance.project_loan.create', 'finance.project_loan.edit', 'finance.project_loan.view', 'inventory.hold.release_any', 'sales.agreement.mark'], 'Admin': ['inventory.hold.release_any']}
+Q-168 on kkt_b2_r2: 8 roles, 8 users × 81 reports — 0 differences [] · roles holding an own code: [] · roles given an own code / removed code by boot: []
+exit 0

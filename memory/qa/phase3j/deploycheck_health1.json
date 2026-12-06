@@ -1,0 +1,1 @@
+{"status":"ok","db":"ok","db_ping_ms":0.77,"service":"kkt-erp","version":"11.0.0","build":"2e1539b","uptime_s":14,"startup":{"phase":"done","done":true,"started_at":"2026-11-21T19:07:22.560767+00:00"},"transaction_mode":"ordered-writes+compensation","transactions_supported":false,"db_pool":{"max":40,"min":2},"workers":"1","pid":255081,"disk_free_pct":34.9}
