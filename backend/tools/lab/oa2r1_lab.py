@@ -85,7 +85,7 @@ def pinned(L):
         s = requests.Session()
         got.setdefault(s.get(L.B + "/api/health", timeout=30).json()["pid"], s)
         if len(got) == 2:
-            return list(got.items())
+            return sorted(got.items())  # lower pid first, so round 0 writes on it and round 1 on the other
     raise SystemExit("one server process only: run with 2 workers")
 
 
