@@ -1,0 +1,460 @@
+{
+ "checks": [
+  {
+   "name": "r1 2 workers: revoke (Settings \u2192 Owner app \u2192 Revoke) on pid 6022 \u2192 the very next call on pid 6021 is 401 LINK_REVOKED",
+   "ok": true,
+   "info": {
+    "cause": "revoke (Settings \u2192 Owner app \u2192 Revoke)",
+    "write_pid": 6022,
+    "next_pid": 6021,
+    "write_status": 200,
+    "next": 401,
+    "next_code": "LINK_REVOKED",
+    "next_ms": 7,
+    "warm": [
+     200,
+     200,
+     200,
+     200
+    ],
+    "ok": true
+   }
+  },
+  {
+   "name": "r1 2 workers: deactivate (Settings \u2192 Users, is_active off) on pid 6022 \u2192 the very next call on pid 6021 is 401 LINK_REVOKED",
+   "ok": true,
+   "info": {
+    "cause": "deactivate (Settings \u2192 Users, is_active off)",
+    "write_pid": 6022,
+    "next_pid": 6021,
+    "write_status": 200,
+    "next": 401,
+    "next_code": "LINK_REVOKED",
+    "next_ms": 16,
+    "warm": [
+     200,
+     200,
+     200,
+     200
+    ],
+    "ok": true
+   }
+  },
+  {
+   "name": "r1 2 workers: permission loss (Settings \u2192 Roles, Owner app tick off) on pid 6022 \u2192 the very next call on pid 6021 is 401 LINK_REVOKED",
+   "ok": true,
+   "info": {
+    "cause": "permission loss (Settings \u2192 Roles, Owner app tick off)",
+    "write_pid": 6022,
+    "next_pid": 6021,
+    "write_status": 200,
+    "next": 401,
+    "next_code": "LINK_REVOKED",
+    "next_ms": 18,
+    "warm": [
+     200,
+     200,
+     200,
+     200
+    ],
+    "ok": true
+   }
+  },
+  {
+   "name": "r1 2 workers: company suspended (ops edit; the console refuses the home company) on pid 6022 \u2192 the very next call on pid 6021 is 401 LINK_REVOKED",
+   "ok": true,
+   "info": {
+    "cause": "company suspended (ops edit; the console refuses the home company)",
+    "write_pid": 6022,
+    "next_pid": 6021,
+    "write_status": 1,
+    "next": 401,
+    "next_code": "LINK_REVOKED",
+    "next_ms": 20,
+    "warm": [
+     200,
+     200,
+     200,
+     200
+    ],
+    "ok": true
+   }
+  },
+  {
+   "name": "r1 2 workers: deactivate (ops edit, no audit row) on pid 6022 \u2192 the very next call on pid 6021 is 401 LINK_REVOKED",
+   "ok": true,
+   "info": {
+    "cause": "deactivate (ops edit, no audit row)",
+    "write_pid": 6022,
+    "next_pid": 6021,
+    "write_status": 1,
+    "next": 401,
+    "next_code": "LINK_REVOKED",
+    "next_ms": 18,
+    "warm": [
+     200,
+     200,
+     200,
+     200
+    ],
+    "ok": true
+   }
+  },
+  {
+   "name": "r1 2 workers: revoke (Settings \u2192 Owner app \u2192 Revoke) on pid 6022 \u2192 the very next call on pid 6021 is 401 LINK_REVOKED",
+   "ok": true,
+   "info": {
+    "cause": "revoke (Settings \u2192 Owner app \u2192 Revoke)",
+    "write_pid": 6022,
+    "next_pid": 6021,
+    "write_status": 200,
+    "next": 401,
+    "next_code": "LINK_REVOKED",
+    "next_ms": 8,
+    "warm": [
+     200,
+     200,
+     200,
+     200
+    ],
+    "ok": true
+   }
+  },
+  {
+   "name": "r1 2 workers: deactivate (Settings \u2192 Users, is_active off) on pid 6021 \u2192 the very next call on pid 6022 is 401 LINK_REVOKED",
+   "ok": true,
+   "info": {
+    "cause": "deactivate (Settings \u2192 Users, is_active off)",
+    "write_pid": 6021,
+    "next_pid": 6022,
+    "write_status": 200,
+    "next": 401,
+    "next_code": "LINK_REVOKED",
+    "next_ms": 16,
+    "warm": [
+     200,
+     200,
+     200,
+     200
+    ],
+    "ok": true
+   }
+  },
+  {
+   "name": "r1 2 workers: permission loss (Settings \u2192 Roles, Owner app tick off) on pid 6021 \u2192 the very next call on pid 6022 is 401 LINK_REVOKED",
+   "ok": true,
+   "info": {
+    "cause": "permission loss (Settings \u2192 Roles, Owner app tick off)",
+    "write_pid": 6021,
+    "next_pid": 6022,
+    "write_status": 200,
+    "next": 401,
+    "next_code": "LINK_REVOKED",
+    "next_ms": 19,
+    "warm": [
+     200,
+     200,
+     200,
+     200
+    ],
+    "ok": true
+   }
+  },
+  {
+   "name": "r1 2 workers: company suspended (ops edit; the console refuses the home company) on pid 6021 \u2192 the very next call on pid 6022 is 401 LINK_REVOKED",
+   "ok": true,
+   "info": {
+    "cause": "company suspended (ops edit; the console refuses the home company)",
+    "write_pid": 6021,
+    "next_pid": 6022,
+    "write_status": 1,
+    "next": 401,
+    "next_code": "LINK_REVOKED",
+    "next_ms": 17,
+    "warm": [
+     200,
+     200,
+     200,
+     200
+    ],
+    "ok": true
+   }
+  },
+  {
+   "name": "r1 2 workers: deactivate (ops edit, no audit row) on pid 6021 \u2192 the very next call on pid 6022 is 401 LINK_REVOKED",
+   "ok": true,
+   "info": {
+    "cause": "deactivate (ops edit, no audit row)",
+    "write_pid": 6021,
+    "next_pid": 6022,
+    "write_status": 1,
+    "next": 401,
+    "next_code": "LINK_REVOKED",
+    "next_ms": 19,
+    "warm": [
+     200,
+     200,
+     200,
+     200
+    ],
+    "ok": true
+   }
+  },
+  {
+   "name": "r1 2 workers: all 5 causes \u00d7 both directions refused on the very next call",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "JRN-674 / Q-255a 1 phone(s) at once, normal pace: catalog + 5 reports + 3 filter changes \u2192 0 \u00d7 429, matches_website on every answer",
+   "ok": true,
+   "info": {
+    "200": 9
+   }
+  },
+  {
+   "name": "JRN-674 / Q-255a 2 phone(s) at once, normal pace: catalog + 5 reports + 3 filter changes \u2192 0 \u00d7 429, matches_website on every answer",
+   "ok": true,
+   "info": {
+    "200": 18
+   }
+  },
+  {
+   "name": "JRN-674 / Q-255a 3 phone(s) at once, normal pace: catalog + 5 reports + 3 filter changes \u2192 0 \u00d7 429, matches_website on every answer",
+   "ok": true,
+   "info": {
+    "200": 27
+   }
+  },
+  {
+   "name": "Q-255b / JRN-673 overload \u2192 0 \u00d7 5xx; every 429 is SLOW_DOWN with Retry-After; some calls answered 200",
+   "ok": true,
+   "info": {
+    "calls": 1220,
+    "status": {
+     "200": 1070,
+     "422": 150
+    },
+    "slow_down_429": 0,
+    "slow_down_ms_max": 0,
+    "web_status": {
+     "project page:200": 262,
+     "Home:200": 262,
+     "booking wizard grid:200": 262,
+     "website FIN-1:200": 262,
+     "inventory grid:200": 262,
+     "booking detail:200": 262,
+     "bookings list:200": 262,
+     "reports hub:200": 262
+    }
+   }
+  },
+  {
+   "name": "JRN-675 during the overload every website request (screens + a website report) answers 2xx, none 429 / SLOW_DOWN",
+   "ok": true,
+   "info": {
+    "project page:200": 262,
+    "Home:200": 262,
+    "booking wizard grid:200": 262,
+    "website FIN-1:200": 262,
+    "inventory grid:200": 262,
+    "booking detail:200": 262,
+    "bookings list:200": 262,
+    "reports hub:200": 262
+   }
+  }
+ ],
+ "revoke_2w": [
+  {
+   "cause": "revoke (Settings \u2192 Owner app \u2192 Revoke)",
+   "write_pid": 6022,
+   "next_pid": 6021,
+   "write_status": 200,
+   "next": 401,
+   "next_code": "LINK_REVOKED",
+   "next_ms": 7,
+   "warm": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "ok": true
+  },
+  {
+   "cause": "deactivate (Settings \u2192 Users, is_active off)",
+   "write_pid": 6022,
+   "next_pid": 6021,
+   "write_status": 200,
+   "next": 401,
+   "next_code": "LINK_REVOKED",
+   "next_ms": 16,
+   "warm": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "ok": true
+  },
+  {
+   "cause": "permission loss (Settings \u2192 Roles, Owner app tick off)",
+   "write_pid": 6022,
+   "next_pid": 6021,
+   "write_status": 200,
+   "next": 401,
+   "next_code": "LINK_REVOKED",
+   "next_ms": 18,
+   "warm": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "ok": true
+  },
+  {
+   "cause": "company suspended (ops edit; the console refuses the home company)",
+   "write_pid": 6022,
+   "next_pid": 6021,
+   "write_status": 1,
+   "next": 401,
+   "next_code": "LINK_REVOKED",
+   "next_ms": 20,
+   "warm": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "ok": true
+  },
+  {
+   "cause": "deactivate (ops edit, no audit row)",
+   "write_pid": 6022,
+   "next_pid": 6021,
+   "write_status": 1,
+   "next": 401,
+   "next_code": "LINK_REVOKED",
+   "next_ms": 18,
+   "warm": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "ok": true
+  },
+  {
+   "cause": "revoke (Settings \u2192 Owner app \u2192 Revoke)",
+   "write_pid": 6022,
+   "next_pid": 6021,
+   "write_status": 200,
+   "next": 401,
+   "next_code": "LINK_REVOKED",
+   "next_ms": 8,
+   "warm": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "ok": true
+  },
+  {
+   "cause": "deactivate (Settings \u2192 Users, is_active off)",
+   "write_pid": 6021,
+   "next_pid": 6022,
+   "write_status": 200,
+   "next": 401,
+   "next_code": "LINK_REVOKED",
+   "next_ms": 16,
+   "warm": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "ok": true
+  },
+  {
+   "cause": "permission loss (Settings \u2192 Roles, Owner app tick off)",
+   "write_pid": 6021,
+   "next_pid": 6022,
+   "write_status": 200,
+   "next": 401,
+   "next_code": "LINK_REVOKED",
+   "next_ms": 19,
+   "warm": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "ok": true
+  },
+  {
+   "cause": "company suspended (ops edit; the console refuses the home company)",
+   "write_pid": 6021,
+   "next_pid": 6022,
+   "write_status": 1,
+   "next": 401,
+   "next_code": "LINK_REVOKED",
+   "next_ms": 17,
+   "warm": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "ok": true
+  },
+  {
+   "cause": "deactivate (ops edit, no audit row)",
+   "write_pid": 6021,
+   "next_pid": 6022,
+   "write_status": 1,
+   "next": 401,
+   "next_code": "LINK_REVOKED",
+   "next_ms": 19,
+   "warm": [
+    200,
+    200,
+    200,
+    200
+   ],
+   "ok": true
+  }
+ ],
+ "q255a": {
+  "1": {
+   "200": 9
+  },
+  "2": {
+   "200": 18
+  },
+  "3": {
+   "200": 27
+  }
+ },
+ "overload": {
+  "calls": 1220,
+  "status": {
+   "200": 1070,
+   "422": 150
+  },
+  "slow_down_429": 0,
+  "slow_down_ms_max": 0,
+  "web_status": {
+   "project page:200": 262,
+   "Home:200": 262,
+   "booking wizard grid:200": 262,
+   "website FIN-1:200": 262,
+   "inventory grid:200": 262,
+   "booking detail:200": 262,
+   "bookings list:200": 262,
+   "reports hub:200": 262
+  }
+ },
+ "PASS": true
+}

@@ -1,0 +1,33 @@
+
+=================================== FAILURES ===================================
+________________________ test_backend_ruff_format_clean ________________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_format_gate.py:26: in test_backend_ruff_format_clean
+    assert r.returncode == 0, r.stdout[-2000:]
+E   AssertionError: _URL", "https://hindu-oa2-preview--14w2803g.preview.emergentagent.com").rstrip(
+E        -     "/"
+E        - )
+E     12 + BASE_URL = os.environ.get(
+E     13 +     "REACT_APP_BACKEND_URL", "https://hindu-oa2-preview--14w2803g.preview.emergentagent.com"
+E     14 + ).rstrip("/")
+E     15 | API = f"{BASE_URL}/api"
+E        |
+E     
+E     unformatted: File would be reformatted
+E       --> tests/test_phase_11b.py:10:27
+E        |
+E     9  |
+E        - BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://hindu-oa2-preview--14w2803g.preview.emergentagent.com").rstrip(
+E        -     "/"
+E        - )
+E     10 + BASE_URL = os.environ.get(
+E     11 +     "REACT_APP_BACKEND_URL", "https://hindu-oa2-preview--14w2803g.preview.emergentagent.com"
+E     12 + ).rstrip("/")
+E     13 | API = f"{BASE_URL}/api"
+E        |
+--
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_format_gate.py::test_backend_ruff_format_clean - AssertionE...
+1 failed, 95 passed, 2 warnings in 86.49s (0:01:26)
+EXIT 1

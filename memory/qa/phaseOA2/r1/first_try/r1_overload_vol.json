@@ -1,0 +1,134 @@
+{
+ "checks": [
+  {
+   "name": "JRN-672 two phones, same person + filters, same moment, nothing cached \u2192 one build (same generated_at), identical answers, matches_website, = website",
+   "ok": true,
+   "info": [
+    200,
+    200,
+    "2026-12-06T10:14:17.949851+00:00",
+    "2026-12-06T10:14:17.949851+00:00"
+   ]
+  },
+  {
+   "name": "JRN-674 / Q-255a 1 phone(s) at once, normal pace: catalog + 5 reports + 3 filter changes \u2192 0 \u00d7 429, matches_website on every answer",
+   "ok": true,
+   "info": {
+    "200": 9
+   }
+  },
+  {
+   "name": "JRN-674 / Q-255a 2 phone(s) at once, normal pace: catalog + 5 reports + 3 filter changes \u2192 0 \u00d7 429, matches_website on every answer",
+   "ok": true,
+   "info": {
+    "200": 18
+   }
+  },
+  {
+   "name": "JRN-674 / Q-255a 3 phone(s) at once, normal pace: catalog + 5 reports + 3 filter changes \u2192 0 \u00d7 429, matches_website on every answer",
+   "ok": true,
+   "info": {
+    "200": 27
+   }
+  },
+  {
+   "name": "JRN-678 Report health \u2192 \u2713 for all 5 live reports, with times, no error",
+   "ok": true,
+   "info": [
+    [
+     "FIN-1",
+     109.5
+    ],
+    [
+     "FIN-2",
+     28.3
+    ],
+    [
+     "FIN-3",
+     140.5
+    ],
+    [
+     "INV-1",
+     26.4
+    ],
+    [
+     "PRJ-1",
+     216.1
+    ]
+   ]
+  },
+  {
+   "name": "Q-255b / JRN-673 overload \u2192 0 \u00d7 5xx; every 429 is SLOW_DOWN with Retry-After; some calls answered 200",
+   "ok": true,
+   "info": {
+    "calls": 270,
+    "status": {
+     "200": 259,
+     "429": 11
+    },
+    "slow_down_429": 11,
+    "slow_down_ms_max": 5030,
+    "web_status": {
+     "inventory grid:200": 148,
+     "project page:200": 148,
+     "booking wizard grid:200": 148,
+     "website FIN-1:200": 148,
+     "reports hub:200": 148,
+     "booking detail:200": 148,
+     "bookings list:200": 148,
+     "Home:200": 148
+    }
+   }
+  },
+  {
+   "name": "JRN-675 during the overload every website request (screens + a website report) answers 2xx, none 429 / SLOW_DOWN",
+   "ok": true,
+   "info": {
+    "inventory grid:200": 148,
+    "project page:200": 148,
+    "booking wizard grid:200": 148,
+    "website FIN-1:200": 148,
+    "reports hub:200": 148,
+    "booking detail:200": 148,
+    "bookings list:200": 148,
+    "Home:200": 148
+   }
+  },
+  {
+   "name": "JRN-673 after Retry-After the phone retries and gets its answer",
+   "ok": true,
+   "info": 200
+  }
+ ],
+ "q255a": {
+  "1": {
+   "200": 9
+  },
+  "2": {
+   "200": 18
+  },
+  "3": {
+   "200": 27
+  }
+ },
+ "overload": {
+  "calls": 270,
+  "status": {
+   "200": 259,
+   "429": 11
+  },
+  "slow_down_429": 11,
+  "slow_down_ms_max": 5030,
+  "web_status": {
+   "inventory grid:200": 148,
+   "project page:200": 148,
+   "booking wizard grid:200": 148,
+   "website FIN-1:200": 148,
+   "reports hub:200": 148,
+   "booking detail:200": 148,
+   "bookings list:200": 148,
+   "Home:200": 148
+  }
+ },
+ "PASS": true
+}
