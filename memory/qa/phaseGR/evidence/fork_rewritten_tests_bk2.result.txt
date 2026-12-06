@@ -1,0 +1,3 @@
+FAILED tests/test_round3.py::test_d4_copied_preview_url_on_the_prod_site_stays_dormant_red
+FAILED tests/test_round3.py::test_d4_matching_host_switches_on_preview_and_prod
+2 failed, 159 passed, 4 warnings in 228.83s (0:03:48)

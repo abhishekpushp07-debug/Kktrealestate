@@ -1,0 +1,12 @@
+main=a6bdb26e2eaf68d22e1d3cd7ce59c3cdd90bbf57
+diff a6bdb26 main (backend frontend docs, excl e1_tests): [0 files]
+worktree vs a6bdb26 (app paths): [0 files]
+ M memory/product/FORK_GUIDE.md
+ M memory/product/overview.md
+?? memory/product/phaseGR/
+?? memory/product/phaseOA2r1/
+preview https://hindu-oa2-preview--14w2803g.preview.emergentagent.com
+{"status":"ok","db":"ok","db_ping_ms":0.89,"service":"kkt-erp","version":"11.0.0","build":"a6bdb26","uptime_s":993,"startup":{"phase":"done","done":true,"started_at":"2026-12-05T16:56:18.895632+00:00"},"transaction_mode":"ordered-writes+compensation","transactions_supported":false,"db_pool":{"max":40,"min":2},"workers":"1","pid":1003,"runtime":{"workers":1,"reload":true},"disk_free_pct":16.6}
+openapi 200 736792B
+web / 200
+{"status":"ok","db":"ok","db_ping_ms":0.86,"service":"kkt-erp","version":"11.0.0","build":"a6bdb26","uptime_s":994,"startup":{"phase":"done","done":true,"started_at":"2026-12-05T16:56:18.895632+00:00"},"transaction_mode":"ordered-writes+compensation","transactions_supported":false,"db_pool":{"max":40,"min":2},"workers":"1","pid":1003,"runtime":{"workers":1,"reload":true},"disk_free_pct":16.6}

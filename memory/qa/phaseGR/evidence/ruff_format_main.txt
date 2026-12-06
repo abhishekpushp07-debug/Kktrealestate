@@ -1,0 +1,66 @@
+unformatted: File would be reformatted
+  --> tests/test_kkt_erp.py:12:27
+   |
+11 |
+   - BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://hindu-oa2-preview--14w2803g.preview.emergentagent.com").rstrip(
+   -     "/"
+   - )
+12 + BASE_URL = os.environ.get(
+13 +     "REACT_APP_BACKEND_URL", "https://hindu-oa2-preview--14w2803g.preview.emergentagent.com"
+14 + ).rstrip("/")
+15 | API = f"{BASE_URL}/api"
+   |
+
+unformatted: File would be reformatted
+  --> tests/test_phase_11b.py:10:27
+   |
+9  |
+   - BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://hindu-oa2-preview--14w2803g.preview.emergentagent.com").rstrip(
+   -     "/"
+   - )
+10 + BASE_URL = os.environ.get(
+11 +     "REACT_APP_BACKEND_URL", "https://hindu-oa2-preview--14w2803g.preview.emergentagent.com"
+12 + ).rstrip("/")
+13 | API = f"{BASE_URL}/api"
+   |
+
+unformatted: File would be reformatted
+  --> tests/test_phase_1_5.py:15:27
+   |
+14 |
+   - BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://hindu-oa2-preview--14w2803g.preview.emergentagent.com").rstrip(
+   -     "/"
+   - )
+15 + BASE_URL = os.environ.get(
+16 +     "REACT_APP_BACKEND_URL", "https://hindu-oa2-preview--14w2803g.preview.emergentagent.com"
+17 + ).rstrip("/")
+18 | API = f"{BASE_URL}/api"
+   |
+
+unformatted: File would be reformatted
+  --> tests/test_phase_8b.py:10:27
+   |
+9  |
+   - BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://hindu-oa2-preview--14w2803g.preview.emergentagent.com").rstrip(
+   -     "/"
+   - )
+10 + BASE_URL = os.environ.get(
+11 +     "REACT_APP_BACKEND_URL", "https://hindu-oa2-preview--14w2803g.preview.emergentagent.com"
+12 + ).rstrip("/")
+13 |
+   |
+
+unformatted: File would be reformatted
+  --> tests/test_phase_c_refocus.py:26:27
+   |
+25 |
+   - BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://hindu-oa2-preview--14w2803g.preview.emergentagent.com").rstrip(
+   -     "/"
+   - )
+26 + BASE_URL = os.environ.get(
+27 +     "REACT_APP_BACKEND_URL", "https://hindu-oa2-preview--14w2803g.preview.emergentagent.com"
+28 + ).rstrip("/")
+29 | ADMIN_EMAIL = "admin@kkt.in"
+   |
+
+5 files would be reformatted, 712 files already formatted

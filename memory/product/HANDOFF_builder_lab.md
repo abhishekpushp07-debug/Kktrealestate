@@ -1,16 +1,33 @@
 # Builder lab handoff: scripts and how to run gates (copied from /root, 2026-12-05)
 
-`/root` may not survive a fork. This file keeps everything a new builder needs to rebuild the lab. Branches and tags live in /app's git and are safe.
+`/root` may not survive a fork. This file keeps everything a new builder needs to rebuild the lab. **A fork re-creates /app/.git with ONE commit; only the working tree and /root survive** (2026-12-05: main became `a6bdb26`, every branch and tag was lost, phase GR restored them). Merge or bundle unmerged branches before any fork: `git -C /app bundle create /root/gr/kkt_branches.bundle --all`.
 
 ## 0. After a fork: rebuild the worktrees
+Git state after phase GR (2026-12-05), stacked main → bk2 → oa1 → oa2, one commit each:
+
+| Tag | Tag object | Commit | Old hash | Branch | Worktree |
+|---|---|---|---|---|---|
+| phase-release-7 | 4642155 | a6bdb26 | e82003a | main | /app |
+| phase-bk2 | 87459b5 | f77f19e | c17c937 | bk2 | /root/bk2wt |
+| phase-oa1 | a94d245 | c38064f | f95a751 | oa1 | /root/oa1wt |
+| phase-oa2 | da38366 | e083069 | aaa9f24 | oa2 | /root/oa2wt |
+
+- Durable copy: `/root/gr/kkt_branches.bundle` (main, bk2, oa1, oa2 + the 4 tags; refreshed 2026-12-06 11:35, oa2 = f025368). Refresh after every new tag.
+- **PREFERRED after a fork: `/app/memory/forkpack/`** (gzip patch series phase-release-7..oa2, 11 commits, proven to rebuild oa2's tree exactly; plus the uncommitted lab diff, r1 evidence and /root scripts). Exact commands: `/app/memory/forkpack/README.md`. Use `git am --3way` onto the NEW main, because after a fork the bundle's history (rooted at a6bdb26) is unrelated to the new main.
+- Bundle fallback, to compare or to regenerate patches: `git -C /app fetch /root/gr/kkt_branches.bundle 'refs/heads/oa2:refs/heads/old-oa2' 'refs/tags/phase-release-7:refs/tags/old-r7'`, then `git format-patch old-r7..old-oa2`.
+- If even the bundle is gone, re-run the GR restore from the folders: `/root/gr/build.py` (plumbing only, never touches main) + `/root/gr/manifest_check.py` (SHA-256, 0 unexplained). Pre-fork folders: `/root/old_wt/` (read-only, seal `/root/gr/old_wt_seal.sha256`; `cd /root/old_wt && sha256sum -c --quiet /root/gr/old_wt_seal.sha256`).
+- Never run git inside a folder whose `.git` file points at a missing `/app/.git/worktrees/*`.
 ```
 git -C /app worktree prune
-git -C /app worktree add /root/oa2wt oa2        # (and bk2 → /root/bk2wt, oa1 → /root/oa1wt if needed)
+git -C /app worktree add /root/oa2wt oa2        # (and bk2 → /root/bk2wt, oa1 → /root/oa1wt)
 cp /app/backend/.env /root/oa2wt/backend/.env
 cp /app/frontend/.env /root/oa2wt/frontend/.env
 ln -s /app/frontend/node_modules /root/oa2wt/frontend/node_modules
+git -C /root/oa2wt sparse-checkout set --no-cone '/*' '!/memory/qa/phase3r/'   # disk: skips ~110 MB of old traces/videos
 mkdir -p /var/lib/kkt_lab
 ```
+- Disk (2026-12-05, after GR): /app and /root share one ~10 GB disk; keep ≥ 1.5 GB free. Each full worktree is ~365 MB (~255 MB sparse), the bundle ~150 MB.
+- Known after the fork: `test_format_gate::test_backend_ruff_format_clean` fails on main and on all restored branches (the fork's host rewrite left 5 test files un-wrapped; pre-fork trees pass). Not a restore difference.
 
 ## 1. Lab databases (in the preview Mongo, never the preview DB `test_database`)
 - Seen on 2026-12-05:
@@ -75,7 +92,7 @@ exec /root/.venv/bin/python -m pytest -q -p no:cacheprovider "$@"
 ```
 
 ## 6. The previous builder's OA2 handoff (verbatim from /root/HANDOFF_oa2.md)
-**State then:** /app frozen at e82003a (Release 7). Branches bk2 (phase-bk2 c17c937) and oa1 (phase-oa1 f95a751) are stacked; oa1 branches off bk2. Each worktree has an untracked backend/.env copied from /app, and frontend/node_modules is a symlink to /app's.
+**State then:** /app frozen at e82003a (Release 7). Branches bk2 (phase-bk2 c17c937, now f77f19e) and oa1 (phase-oa1 f95a751, now c38064f) are stacked; oa1 branches off bk2. Each worktree has an untracked backend/.env copied from /app, and frontend/node_modules is a symlink to /app's.
 
 **Starting OA2:**
 - `git -C /app worktree add -b oa2 /root/oa2wt phase-oa1`

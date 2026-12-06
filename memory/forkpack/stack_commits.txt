@@ -1,0 +1,11 @@
+f77f19e bk2: restore phase-bk2 (old tip c17c937) from /root/bk2wt after the 2026-12-05 fork
+c38064f oa1: restore phase-oa1 (old tip f95a751) from /root/oa1wt after the 2026-12-05 fork
+e083069 oa2: restore phase-oa2 (old tip aaa9f24) from /root/oa2wt after the 2026-12-05 fork
+729255a oa2-r1: owner-app cold-build cap (OWNER_APP_MAX_COLD, bounded 5 s wait, fixed line, 429 SLOW_DOWN), website-fresh reuse, reshaping o
+122ef43 oa2-r1: contract 'busy' note (429 SLOW_DOWN after the bounded wait); r1 lab script
+385c35b oa2-r1: owner-app calls take turns (OWNER_APP_MAX_ACTIVE, default 1, bounded wait + line → 429 SLOW_DOWN); checked device keys reu
+13f7ffb oa2-r1 lab: q248 re-dials an idle keep-alive the server closed between arms (not timed; counted as reconnects; 0 in all runs that ca
+414289f oa2-r1: revocation stays instant with the checked-key reuse — person active + company status read fresh on every call (an ops edit
+dcb69f1 oa2-r1 lab: the overload's fresh as-of wraps at 1000 days (a run of >1000 calls asked for future dates → 422)
+e1cc87f oa2-r1 lab: JRN-675's staff loop opens the Receipts list too (Home, Bookings, Receipts + a website report)
+f025368 oa2-r1 lab: the 2-worker revocation proof writes on the lower pid in round 0 and the higher in round 1 (both directions per cause)

@@ -9,6 +9,10 @@
 - Checklist: Before = re-read rules, read phase docs, record baseline (golden harness, Q-96, tie-out), list what could break. During = one small pocket, rollback switch for risky changes, no startup writes to live data. After = harness 0 unexplained diffs, tie-out 0, oldmodel, Q-96, both suite modes, CI build, served == fresh, deployment check, independent tester, then report proven vs not proven. Capacity claims quote a lab run (users, p95, errors, workers/copies).
 - Phase order: A = Reports (plan v3 `memory/product/reports_plan_v3.md`; visual plan first) · B = staff sign-in redesign · C = CA Audit.
 
+## Phase GR (2026-12-05) — restore branches after the fork, tooling only
+- The fork re-created /app/.git with one commit (a6bdb26). Branches bk2/oa1/oa2 and tags phase-release-7 (a6bdb26, old e82003a), phase-bk2 (f77f19e, old c17c937), phase-oa1 (c38064f, old f95a751) and phase-oa2 (e083069, old aaa9f24) were rebuilt from the /root folders. The SHA-256 manifest shows 0 unexplained differences. The bundle is /root/gr/kkt_branches.bundle. Main is unchanged.
+- Found: the fork rewrote preview host names in 22 test files and in docs, so test_format_gate fails on main and on the branches. Two test_round3 d4 tests also fail. A fix pocket is needed before the Release-8 gate. Report: memory/qa/phaseGR/gr_report.md.
+
 ## Phase A step 1 (2026-11-27) — visual plan only, no report code
 - Review-only gallery `frontend/public/review/reports-plan/` (9 mock-ups: FIN-1…5, CUS-1, INV-1, PRJ-2, ENQ-1 + FIN-1 royal PDF sample + ledger tie-out). Data = read-only snapshot `backend/tools/lab/reports_mock_snapshot.py`; shots `backend/tools/lab/reports_mock_shots.py`. Proof `memory/qa/phase-a/fin1_tieout.md`. Excluded from live build (S3 rule). Waiting for owner approval before any report code.
 

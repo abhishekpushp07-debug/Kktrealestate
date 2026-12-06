@@ -1,0 +1,4 @@
+phase-bk2       phase-bk2: BK2 gapless demand/credit note/site visit numbers. Restored after the 2026-12-05 fork from /root/bk2wt (old tag hash c17c937); stacked on phase-release-7.
+phase-oa1       phase-oa1: owner app link/approve/unlink. Restored after the 2026-12-05 fork from /root/oa1wt (old tag hash f95a751); stacked on phase-bk2.
+phase-oa2       phase-oa2: owner-app pipeline + first 5 reports (2 Must misses Q-243/Q-248 pending OA2-r1). Restored after the 2026-12-05 fork from /root/oa2wt (old tag hash aaa9f24); stacked on phase-oa1.
+phase-release-7 phase-release-7: Release 7 (old tag hash e82003a, published 2026-12-05). Re-created after the 2026-12-05 16:56 UTC fork on a6bdb26 'post fork init' = R7 app code + auto-committed docs/test reports/e1_tests.
