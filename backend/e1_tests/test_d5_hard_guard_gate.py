@@ -1,6 +1,7 @@
 # D5 gate: reseed CONFIRM_REQUIRED on preview (never sends confirm=RESEED), hard_guard unit checks, DEMO_ONLY registry
 import asyncio, os, sys
 import httpx, pytest
+from tests.sample_hosts import PREVIEW_URL
 
 sys.path.insert(0, "/app/backend")
 
@@ -40,7 +41,7 @@ def dr(monkeypatch):
     import services.owner_bootstrap as ob
     seen = set()
     monkeypatch.setattr(ob, "_SEEN_HOSTS", seen)
-    monkeypatch.setenv("ERP_PUBLIC_URL", "https://owner-pulse--9wex5o8j.preview.emergentagent.com")
+    monkeypatch.setenv("ERP_PUBLIC_URL", PREVIEW_URL)
 
     async def marked():
         return True

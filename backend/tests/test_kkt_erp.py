@@ -9,9 +9,7 @@ import requests
 
 TEST_PASSWORD = os.environ["TEST_PASSWORD"]  # seeded-user password from backend/.env (loaded by conftest)
 
-BASE_URL = os.environ.get(
-    "REACT_APP_BACKEND_URL", "https://owner-pulse--9wex5o8j.preview.emergentagent.com"
-).rstrip("/")
+BASE_URL = os.environ["REACT_APP_BACKEND_URL"].rstrip("/")  # conftest sets it
 API = f"{BASE_URL}/api"
 PWD = TEST_PASSWORD
 

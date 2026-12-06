@@ -17,6 +17,7 @@ from pymongo import MongoClient
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import supa  # noqa: E402
 from tests.conftest import BASE, TEST_DB  # noqa: E402
+from tests.sample_hosts import PREVIEW_URL  # noqa: E402
 
 DB = MongoClient(os.environ["MONGO_URL"])[TEST_DB]
 FAKE = os.environ["KKT_SUPABASE_URL"]
@@ -115,7 +116,7 @@ def test_suite_runs_on_fake_supabase_and_guard_refuses_real(monkeypatch):
 
 def test_media_folder_from_public_url(monkeypatch):
     for url, want in (
-        ("https://owner-pulse--9wex5o8j.preview.emergentagent.com", "preview"),
+        (PREVIEW_URL, "preview"),
         ("http://localhost:3000", "preview"),
         ("", None),
         ("not a url", None),
@@ -131,7 +132,7 @@ def test_media_folder_from_public_url(monkeypatch):
 
 def test_shared_project_keys_split_preview_and_prod_folders(monkeypatch):
     """Preview and live share one Supabase project: every object path starts with the deployment's own folder."""
-    monkeypatch.setenv("ERP_PUBLIC_URL", "https://owner-pulse--9wex5o8j.preview.emergentagent.com")
+    monkeypatch.setenv("ERP_PUBLIC_URL", PREVIEW_URL)
     assert supa.object_path("c1", "photo", "ab" * 32, "jpg").startswith("preview/c1/photo/")
     monkeypatch.setenv("ERP_PUBLIC_URL", "https://erp.kkt.in")
     assert supa.object_path("c1", "photo", "ab" * 32, "jpg").startswith("prod/c1/photo/")

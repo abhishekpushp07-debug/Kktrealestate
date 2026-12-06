@@ -5,8 +5,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from services.cors import origin_allowed, parse_cors_origins  # noqa: E402
+from tests.sample_hosts import PREVIEW_URL  # noqa: E402
 
-RAW = "https://billpe.com, https://www.billpe.com,https://*.emergent.host,https://owner-pulse--9wex5o8j.preview.emergentagent.com"
+RAW = f"https://billpe.com, https://www.billpe.com,https://*.emergent.host,{PREVIEW_URL}"
 
 
 def test_parse_explicit_and_single_level_wildcard():
@@ -14,7 +15,7 @@ def test_parse_explicit_and_single_level_wildcard():
     assert explicit == [
         "https://billpe.com",
         "https://www.billpe.com",
-        "https://owner-pulse--9wex5o8j.preview.emergentagent.com",
+        PREVIEW_URL,
     ]
     assert regex == r"^(?:https://[a-z0-9-]+\.emergent\.host)$"
 
@@ -26,7 +27,7 @@ def test_matcher_allows_only_intended_origins():
         "https://www.billpe.com",
         "https://kkt-erp.emergent.host",
         "https://a1-b2.emergent.host",
-        "https://owner-pulse--9wex5o8j.preview.emergentagent.com",
+        PREVIEW_URL,
     ):
         assert origin_allowed(ok, explicit, regex), ok
     for bad in (

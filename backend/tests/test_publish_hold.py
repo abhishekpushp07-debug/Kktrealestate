@@ -11,10 +11,12 @@ import requests
 from dotenv import dotenv_values
 from pymongo import MongoClient
 
+from tests.sample_hosts import PREVIEW_URL
+
 BACKEND = Path(__file__).resolve().parents[1]
 ENV = dotenv_values(BACKEND / ".env")
 MC = MongoClient(ENV["MONGO_URL"])
-PREVIEW = "https://owner-pulse--9wex5o8j.preview.emergentagent.com"
+PREVIEW = PREVIEW_URL
 OWNER = {"email": "owner.hold@billpe-test.in", "password": "Hold#Owner2026x"}
 MSG = "Publishing in progress — the preview is paused"
 

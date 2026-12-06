@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 
 from routers import demo_refresh as dr
+from tests.sample_hosts import PREVIEW_URL
 
 LIVE = ["https://billpe.com", "https://www.billpe.com", "https://kkt-erp.emergent.host", "", "not a url"]
 
@@ -27,7 +28,7 @@ def test_live_never_starts_even_if_demo_hosts_list_it(monkeypatch):
 
 def test_preview_with_the_switch_on_may_start(monkeypatch):
     monkeypatch.setenv("DEMO_AUTO_REFRESH", "true")
-    monkeypatch.setenv("ERP_PUBLIC_URL", "https://owner-pulse--9wex5o8j.preview.emergentagent.com")
+    monkeypatch.setenv("ERP_PUBLIC_URL", PREVIEW_URL)
     assert dr.may_start() is None
     monkeypatch.setenv("DEMO_AUTO_REFRESH", "false")
     assert dr.may_start() is not None

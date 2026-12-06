@@ -8,6 +8,8 @@ import uuid
 import pytest
 from pymongo import MongoClient
 
+from tests.sample_hosts import PREVIEW_URL
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RUN = (
     "import asyncio, sys; sys.path.insert(0, '.')\n"
@@ -41,7 +43,7 @@ def test_empty_production_db_gets_shell_and_owner_only(url):
 
 
 def test_empty_preview_db_gets_the_full_demo():
-    name, d = _start("https://owner-pulse--9wex5o8j.preview.emergentagent.com")
+    name, d = _start(PREVIEW_URL)
     try:
         assert d.projects.count_documents({}) >= 2 and d.flats.count_documents({}) > 50
         assert d.users.count_documents({"email": "admin@kkt.in", "is_demo": True}) == 1

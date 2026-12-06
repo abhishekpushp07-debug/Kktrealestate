@@ -1,8 +1,12 @@
 # Shared helpers for JRN-354 Day-1 e2e (tscheck-3d2-)
 import asyncio, os, json, sys
+from pathlib import Path
 from playwright.async_api import async_playwright
 
-BASE = "https://owner-pulse--9wex5o8j.preview.emergentagent.com"
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # tests/preview_url.py
+from preview_url import preview_base  # noqa: E402
+
+BASE = preview_base()
 SHOTS = "/app/test_reports/shots_3d2"
 STATE = "/tmp/3d2_state.json"
 os.makedirs(SHOTS, exist_ok=True)

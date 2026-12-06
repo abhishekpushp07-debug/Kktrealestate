@@ -21,6 +21,7 @@ from pymongo import MongoClient
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import supa  # noqa: E402
 from tests.conftest import BASE, TEST_DB  # noqa: E402
+from tests.sample_hosts import PREVIEW_URL  # noqa: E402
 from tests.test_phase3sb import _pdf, _png, _sign, _tus  # noqa: E402
 
 DB = MongoClient(os.environ["MONGO_URL"])[TEST_DB]
@@ -197,7 +198,7 @@ def test_m3_unknown_folder_means_no_supabase_routing(monkeypatch):
 
 
 def test_preview_never_touches_prod_folder(monkeypatch):
-    monkeypatch.setenv("ERP_PUBLIC_URL", "https://owner-pulse--9wex5o8j.preview.emergentagent.com")
+    monkeypatch.setenv("ERP_PUBLIC_URL", PREVIEW_URL)
     for call in (lambda: supa.put("kkt-media", "prod/c/photo/a.png", b"x", "image/png"),
                  lambda: supa.delete("kkt-media", ["prod/c/photo/a.png"]),
                  lambda: supa.list_prefix("kkt-media", "prod/"),

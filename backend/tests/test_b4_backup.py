@@ -16,6 +16,7 @@ from pymongo import MongoClient
 import supa
 from services import backup_offsite as off
 from services import backup_py
+from tests.sample_hosts import PREVIEW_URL
 
 TEST_DB = os.environ.get("KKT_TEST_DB", "kkt_test")
 DB = MongoClient(os.environ["MONGO_URL"])[TEST_DB]
@@ -216,14 +217,14 @@ def test_plan_defaults_production_100_preview_1(monkeypatch):
     monkeypatch.delenv("SUPABASE_PLAN_GB", raising=False)
     monkeypatch.setenv("ERP_PUBLIC_URL", "https://billpe.com")
     assert supa.plan_gb() == (100.0, "default for production") and supa.plan_bytes() == 100 * 1024**3
-    monkeypatch.setenv("ERP_PUBLIC_URL", "https://owner-pulse--9wex5o8j.preview.emergentagent.com")
+    monkeypatch.setenv("ERP_PUBLIC_URL", PREVIEW_URL)
     assert supa.plan_gb() == (1.0, "default for preview")
     monkeypatch.setenv("SUPABASE_PLAN_GB", "5")
     assert supa.plan_gb() == (5.0, "set by SUPABASE_PLAN_GB")
 
 
 def test_q187_parts_only_in_the_own_environment_folder(monkeypatch):
-    monkeypatch.setenv("ERP_PUBLIC_URL", "https://owner-pulse--9wex5o8j.preview.emergentagent.com")
+    monkeypatch.setenv("ERP_PUBLIC_URL", PREVIEW_URL)
     for fn in (lambda: supa.put_file_sync("kkt-docs", "prod/_backups/d/r/part-0001.part", None, "application/gzip", 1),
                lambda: asyncio.run(supa.delete("kkt-docs", ["prod/_backups/d/r/manifest.json"]))):  # fmt: skip
         with pytest.raises(supa.WrongFolder):

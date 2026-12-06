@@ -1,7 +1,8 @@
 # ruff: noqa: F403, F405 — shared helpers come from _b3 by design
 from _b3 import *
+from tests.sample_hosts import running_preview_url
 
-PUB = "https://owner-pulse--9wex5o8j.preview.emergentagent.com/api"
+PUB = running_preview_url() + "/api"
 
 
 def test_set_pin_ends_access_token_immediately():

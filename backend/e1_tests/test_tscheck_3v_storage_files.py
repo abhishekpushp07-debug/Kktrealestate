@@ -1,12 +1,13 @@
 """Phase 3V: storage test, uploads/validation, privacy, HEIC — over HTTP against the running preview server."""
 import hashlib, time, httpx, pytest
 from conftest import BASE, login, _pw
+from tests.sample_hosts import running_preview_url
 
 SAMPLES = "/app/memory/qa/phase3v/samples/"
 DOC_X = "cf3be1d4-6016-48f1-837d-1fab5cf6fded"
 
 
-PUBLIC = "https://owner-pulse--9wex5o8j.preview.emergentagent.com/api"
+PUBLIC = running_preview_url() + "/api"
 
 
 @pytest.fixture(scope="module")

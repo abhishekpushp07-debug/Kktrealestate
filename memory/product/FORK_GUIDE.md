@@ -4,12 +4,28 @@ Read this file first, top to bottom. It says where everything is, what is live, 
 
 ---
 
+## ⚠ IF FORK #4 HAPPENS (prepared 2026-12-06 ~18:05 UTC). Read this first
+- **Why:** after the 16:25 UTC container restart, the builder slot "web_app_dev" got stuck: "stopped" but held. Cancel did not free it, and no builder could be started. Support suggested forking.
+- **State at the moment of fork prep:**
+  - main = ce9a958 (docs commit) on 95ea52b (phase-release-7).
+  - TF is DONE BUT UNCOMMITTED in /app: backend/tests/sample_hosts.py + tests/preview_url.py and 27 reworked test files. full_sa 1588/0. full_rs: only the §8 flake test_connection_matrix_all_green failed (not yet rerun alone). Log: /root/tf/steps.md.
+  - Branches bk2 → oa1 → oa2 (tip phase-oa2-r1 = 4c88561) are in forkpack (13 commits, proven to rebuild oa2^{tree} 8f7060dfac5e) and in /root/gr/kkt_branches.bundle.
+  - No KA work has started. DS1/DS2/DS3 are PARKED by the owner; ignore phaseDS1/.
+- **After fork #4:**
+  1. **GR3:** same as GR2 ([phaseGR2/](phaseGR2/requirement.md)). Tag the post-fork commit phase-release-7. Its message names e82003a / a6bdb26 / 95ea52b. Note the fork commit will ALSO contain the TF files and the docs.
+  2. **TF wrap-up:** check that the fork's host rewrite did NOT touch any test file. That is TF's whole point and is the real-world proof. Rerun the flake alone, run the format gate + test_round3, then tag phase-tf on the same commit (or on a small follow-up commit if needed).
+  3. **KA:** ([phaseKA/](phaseKA/requirement.md)).
+  4. **Merges** bk2 → oa1 → oa2 → ka.
+  5. **e2e_tester**, then the Release-8 gate.
+
 ## ⚠ FORK #3 HAPPENED (2026-12-06 ~12:53 UTC). Read this first
 - Main = one commit `95ea52b "post fork init"`, with no branches and no tags. Preview = https://owner-pulse--9wex5o8j.preview.emergentagent.com (env_slug `owner-pulse--9wex5o8j`).
 - The fork rewrote `hindu-oa2-preview--14w2803g` → `owner-pulse--9wex5o8j` in tracked test files.
 - forkpack `sha256sum -c` is OK. /root survived (fork-#2 worktrees, old_wt, bundle). The lab DBs survived. /var/lib/kkt_lab was wiped.
 - The owner re-approved the same plan: GR2 (restore, [phaseGR2/](phaseGR2/requirement.md)) → OA2-r1 finishing → TF → merges → e2e_tester → Release-8 gate → "safe to publish".
-- Next ids after GR2 + TF docs: REQ-1209, JRN-693, Q-265, F-109 (F-107 = TF, F-108 = KA keep-alive fix). TF docs: [phaseTF/](phaseTF/requirement.md).
+- Next ids after GR2 + TF + KA + DS1 docs: REQ-1235, JRN-714, Q-277, F-112 (F-107 = TF, F-108 = KA, F-109/110/111 = DS1/DS2/DS3). Docs: [phaseTF/](phaseTF/requirement.md), [phaseKA/](phaseKA/requirement.md), [phaseDS1/](phaseDS1/requirement.md).
+- Owner 2026-12-06 (later the same day): "Mujhe data nahi chiye bas tum kaam chalu kro". DS1/DS2/DS3 are PARKED. Nothing was built and no data was written; the docs are kept in phaseDS1/. The pipeline is back to TF → KA → merges bk2 → oa1 → oa2 → ka → e2e_tester → Release-8 gate.
+- (history) Owner 2026-12-06: wants 200 customers / 5 projects / 20 towers (15–20 floors), step-wise connected, different tower stages, "perfect data", on LIVE, in a NEW separate TEST company. He chose the "safe way": DS1 = preview now (tool uses API + body dates only, so it can run on live); DS2 = Platform console "create TEST company / fully delete TEST company" in Release 8; DS3 = run the same tool on billpe.com after he publishes. Facts: live has no way to create a company while sign-up is off, no company delete (only suspend), X-As-Of is off on production (History shows the real entry time), 120 writes/min per user.
 - OA2-r1 finding: uvicorn 0.25.0 keep-alive drop (encode/uvicorn#2243). Decision A: tag r1 with the note, then fix it in pocket KA (branch `ka` stacked on oa2, uvicorn → 0.27.1). Merge order: bk2 → oa1 → oa2 → ka.
 - The steps below still apply. Read "fork #2" as "the last fork".
 

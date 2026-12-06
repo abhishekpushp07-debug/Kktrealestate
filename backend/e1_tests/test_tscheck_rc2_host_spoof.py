@@ -2,6 +2,7 @@
 import glob, httpx
 from conftest import BASE
 from _h3j import admin
+from tests.sample_hosts import PREVIEW_HOST, running_preview_url
 
 
 def _sb():
@@ -12,7 +13,7 @@ def _sb():
 LOGS = "/var/log/supervisor/backend.err.log"
 
 
-PREVIEW = "https://owner-pulse--9wex5o8j.preview.emergentagent.com/api"
+PREVIEW = running_preview_url() + "/api"
 
 
 def _warm():
@@ -50,7 +51,7 @@ def test_demo_login_refused_on_billpe():
         r = httpx.post(f"{BASE}/auth/login", json={"email": "admin@kkt.in", "password": "Kkt@12345"},
                        headers={"Host": h, "X-Forwarded-Host": h}, timeout=30)
         assert r.status_code == 401 and r.json().get("code") == "DEMO_LOGIN_DISABLED", (h, r.text)
-    p = "flat-ledger-11--18pq6xp9.preview.emergentagent.com"
+    p = PREVIEW_HOST
     r = httpx.post(f"{BASE}/auth/login", json={"email": "admin@kkt.in", "password": "Kkt@12345"},
                    headers={"Host": p, "X-Forwarded-Host": p}, timeout=30)
     assert r.status_code == 200, r.text

@@ -7,6 +7,7 @@ import requests
 
 import supa
 from services.owner_bootstrap import demo_login_allowed
+from tests.sample_hosts import PREVIEW_HOST
 
 # The public preview ingress overwrites X-Forwarded-Host with the real preview host, so the header checks must go to the
 # backend directly (same as tests/test_owner_bootstrap.py when REACT_APP_BACKEND_URL is not exported).
@@ -95,7 +96,7 @@ def test_demo_lookalikes_refused_preview_allowed(monkeypatch):
     monkeypatch.setenv("DEMO_LOGIN_HOSTS", "")
     for h in LOOKALIKES:
         assert not demo_login_allowed(req(h)), h
-    assert demo_login_allowed(req("flat-ledger-11.preview.emergentagent.com"))
+    assert demo_login_allowed(req(PREVIEW_HOST))
     assert not demo_login_allowed(req("x.preview.emergentagent.com.evil.io"))
 
 

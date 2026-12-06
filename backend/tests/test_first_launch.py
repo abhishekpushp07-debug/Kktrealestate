@@ -8,6 +8,8 @@ import uuid
 
 from pymongo import MongoClient
 
+from tests.sample_hosts import PREVIEW_URL
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OWNER = {"OWNER_BOOTSTRAP_EMAIL": "owner@example.test", "OWNER_BOOTSTRAP_PASSWORD": "Owner#Test-2026"}
 CASE = r"""
@@ -16,9 +18,10 @@ from db import db
 import seed
 from services import first_launch as FL, owner_bootstrap as ob
 from utils import ApiError
+from tests.sample_hosts import PREVIEW_URL
 
 async def demo_db():
-    os.environ["ERP_PUBLIC_URL"] = "https://owner-pulse--9wex5o8j.preview.emergentagent.com"
+    os.environ["ERP_PUBLIC_URL"] = PREVIEW_URL
     await seed.seed_if_empty()                      # today's preview demo + the demo marker
     os.environ["ERP_PUBLIC_URL"] = sys.argv[2]      # … now served on this host
 
@@ -74,7 +77,7 @@ def test_copied_preview_on_prod_locks_then_resets_clean():
 
 
 def test_preview_host_never_offers_the_reset():
-    o = _run("preview", "https://owner-pulse--9wex5o8j.preview.emergentagent.com")
+    o = _run("preview", PREVIEW_URL)
     assert o["locked"] == "False" and o["refused"] == "NOT_ALLOWED"
 
 

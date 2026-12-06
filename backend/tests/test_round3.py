@@ -17,6 +17,7 @@ from pymongo import MongoClient
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import supa  # noqa: E402
 from tests.conftest import BASE, TEST_DB  # noqa: E402
+from tests.sample_hosts import EMERGENT_HOST, PREVIEW_HOST, PREVIEW_URL  # noqa: E402
 from tests.test_phase3sb import _png, _sign  # noqa: E402
 from tests.test_phase3sb_review import _emergent_keys, _probe_env  # noqa: E402
 
@@ -407,13 +408,13 @@ def _switch_steps(monkeypatch):
 
 
 def test_d4_copied_preview_url_on_the_prod_site_stays_dormant_red(monkeypatch):
-    calls = _d4(monkeypatch, "https://owner-pulse--9wex5o8j.preview.emergentagent.com")
+    calls = _d4(monkeypatch, PREVIEW_URL)
     media, steps = _switch_steps(monkeypatch)
     for h, p in (("10.0.3.7", "/api/health"), ("localhost:8001", "/api/x"), ("backend.svc.cluster.local", "/api/x")):
         supa.note_host(h, p)  # probes and internal hosts never count
     assert not supa.host_ok() and supa.host_mismatch() is None
     supa.note_host("kkt.billpe.com", "/api/auth/me")
-    assert not supa.active() and supa.host_mismatch() == ("flat-ledger-11.preview.emergentagent.com", "kkt.billpe.com")
+    assert not supa.active() and supa.host_mismatch() == (PREVIEW_HOST, "kkt.billpe.com")
     out = asyncio.run(media.switch_on_until_ready(every=0, tries=2))
     st = asyncio.run(media.status())
     assert out["switched_on"] is False and st["tone"] == "red" and "Manage Publishes → Secrets" in st["message"]
@@ -422,13 +423,13 @@ def test_d4_copied_preview_url_on_the_prod_site_stays_dormant_red(monkeypatch):
 
 def test_d4_prod_url_on_the_preview_site_stays_dormant(monkeypatch):
     calls = _d4(monkeypatch, "https://kkt.billpe.com")
-    supa.note_host("flat-ledger-11.preview.emergentagent.com", "/api/auth/me")
-    assert not supa.active() and supa.host_mismatch()[1] == "flat-ledger-11.preview.emergentagent.com"
+    supa.note_host(PREVIEW_HOST, "/api/auth/me")
+    assert not supa.active() and supa.host_mismatch()[1] == PREVIEW_HOST
     assert calls == []
 
 
 def test_d4_matching_host_switches_on_preview_and_prod(monkeypatch):
-    for erp, host in (("https://owner-pulse--9wex5o8j.preview.emergentagent.com", "flat-ledger-11.preview.emergentagent.com"),
+    for erp, host in ((PREVIEW_URL, PREVIEW_HOST),
                       ("https://kkt.billpe.com", "kkt.billpe.com")):  # fmt: skip
         ref = "rkipwgdbrcttfvdwsdtw" if "preview" in erp else "liveprojectref0000000"
         calls = _d4(monkeypatch, erp, ref)
@@ -454,8 +455,8 @@ def test_d5_demo_refresh_and_reseed_refused_outside_the_preview_demo(monkeypatch
     monkeypatch.setenv("DEMO_AUTO_REFRESH", "true")
     monkeypatch.setattr(DR, "demo_marked", marked)
     cases = [
-        (set(), "https://owner-pulse--9wex5o8j.preview.emergentagent.com", "not served a request"),
-        ({"kkt.billpe.com"}, "https://owner-pulse--9wex5o8j.preview.emergentagent.com", "not a preview host"),
+        (set(), PREVIEW_URL, "not served a request"),
+        ({"kkt.billpe.com"}, PREVIEW_URL, "not a preview host"),
         ({"x.preview.emergentagent.com"}, "https://kkt.billpe.com", "ERP_PUBLIC_URL"),
     ]
     for seen, erp, why in cases:
@@ -463,7 +464,7 @@ def test_d5_demo_refresh_and_reseed_refused_outside_the_preview_demo(monkeypatch
         monkeypatch.setenv("ERP_PUBLIC_URL", erp)
         assert why in (asyncio.run(DR.hard_guard()) or ""), (seen, erp)
     monkeypatch.setattr(OB, "_SEEN_HOSTS", {"x.preview.emergentagent.com"})
-    monkeypatch.setenv("ERP_PUBLIC_URL", "https://owner-pulse--9wex5o8j.preview.emergentagent.com")
+    monkeypatch.setenv("ERP_PUBLIC_URL", PREVIEW_URL)
     assert asyncio.run(DR.hard_guard()) is None
     monkeypatch.setattr(DR, "demo_marked", unmarked)
     assert "not marked" in asyncio.run(DR.hard_guard())
@@ -477,8 +478,8 @@ def test_d5_demo_logins_are_host_gated():
     def req(h):
         return SimpleNamespace(headers={"x-forwarded-host": h})
 
-    assert demo_login_allowed(req("flat-ledger-11.preview.emergentagent.com"))
-    for h in ("kkt.billpe.com", "flat-ledger-11.emergent.host", "evil.preview.emergentagent.com.attacker.io"):
+    assert demo_login_allowed(req(PREVIEW_HOST))
+    for h in ("kkt.billpe.com", EMERGENT_HOST, "evil.preview.emergentagent.com.attacker.io"):
         assert not demo_login_allowed(req(h)), h
 
 
@@ -511,7 +512,7 @@ def test_d6_demo_logins_refused_on_billpe_apex_and_www(monkeypatch):
     monkeypatch.setenv("DEMO_LOGIN_HOSTS", "")
     for h in ("www.billpe.com.evil.io", "billpe.com.evil.io"):
         assert not demo_login_allowed(req(h)), h
-    assert demo_login_allowed(req("flat-ledger-11.preview.emergentagent.com"))
+    assert demo_login_allowed(req(PREVIEW_HOST))
 
 
 # ---- iteration_31: only an authenticated staff request can verify / diagnose the host; no latch -------------------
@@ -529,13 +530,13 @@ def test_d4_authenticated_foreign_before_verification_red_then_match_verifies(mo
 def test_d4_foreign_host_after_verification_stays_on(monkeypatch):
     _d4(monkeypatch, "https://www.billpe.com")
     supa.note_host("www.billpe.com", "/api/auth/me")
-    for h in ("evil.io", "www.billpe.com.evil.io", "flat-ledger-11.preview.emergentagent.com"):
+    for h in ("evil.io", "www.billpe.com.evil.io", PREVIEW_HOST):
         supa.note_host(h, "/api/dashboard")
     assert supa.active() and supa.host_mismatch() is None
 
 
 def test_d4_prod_with_preview_url_and_only_billpe_hosts_stays_dormant(monkeypatch):
-    calls = _d4(monkeypatch, "https://owner-pulse--9wex5o8j.preview.emergentagent.com")
+    calls = _d4(monkeypatch, PREVIEW_URL)
     for h in ("www.billpe.com", "billpe.com"):
         supa.note_host(h, "/api/auth/me")
     assert not supa.active() and supa.host_mismatch()[1] == "billpe.com" and calls == []

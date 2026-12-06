@@ -23,9 +23,7 @@ def _raw_get(path):
         return e.code, e.read().decode("utf-8", "replace")
 
 
-BASE_URL = os.environ.get(
-    "REACT_APP_BACKEND_URL", "https://owner-pulse--9wex5o8j.preview.emergentagent.com"
-).rstrip("/")
+BASE_URL = os.environ["REACT_APP_BACKEND_URL"].rstrip("/")  # conftest sets it
 ADMIN_EMAIL = "admin@kkt.in"
 ADMIN_PASSWORD = TEST_PASSWORD
 
