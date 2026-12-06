@@ -55,3 +55,40 @@ Q-264  Tag: Suites.Green
        Must: 0, apart from FORK_GUIDE §8 known flakes rerun alone
        Plan: 0
 ```
+
+## Addendum after fork #4 (2026-12-06 ~18:29 UTC): TF wrap-up
+Status before fork #4 (from /root/tf/steps.md):
+- Steps 0–2 done: helper and rework.
+- JRN-686: quick 167/167.
+- JRN-687/688: simulated fork, longer and shorter slug, 167/167 each.
+- JRN-689: grep 0.
+- JRN-690: ids 1582/562 identical. The pre-TF control reproduces the 3 known failures.
+- JRN-692 sa: 1588 passed, 0 failed.
+- JRN-692 rs: 1 failed, the §8 flake test_connection_matrix_all_green, NOT yet rerun alone.
+- Step 4 (commit, tag, bundle, report) was not done.
+
+Then fork #4 committed the TF files into `cd3112c "post fork init"`, so there is no separate TF commit and 95ea52b no longer exists in /app's git.
+
+Decisions (orchestrator):
+- **Where the tag goes:** `phase-tf` goes on cd3112c, the same commit as phase-release-7. If the wrap-up needs a change, it goes in ONE small follow-up commit on main that touches test files only, and the tag goes there. Either way, write it down.
+- **New meters for the old 95ea52b checks:** Q-263 and JRN-691 are measured against old 95ea52b in the GR3 scratch clone of the bundle (GR3 JRN-716, class d must be empty). They are not measured with `git diff 95ea52b` in /app. REQ-1200 is read the same way.
+- **The real-world fork proof:**
+  - The fork-#4 rewrite did happen. It turned the full host `owner-pulse--9wex5o8j.preview.emergentagent.com` into `owner-app-restore--8bh5oyu4.preview.emergentagent.com` in docs, for example FORK_GUIDE line 22.
+  - A test file the rewrite touched would now contain the new host. So the proof is: 0 hits of `owner-app-restore`, `8bh5oyu4`, `owner-pulse` or `9wex5o8j` in backend/tests, backend/e1_tests and tests/. The orchestrator saw 0 hits at 18:31 UTC; the builder re-runs and records it.
+  - The TF files in cd3112c are also compared with the TF output: the 5 originals are in /root/tf/orig5, and rewrite.py is re-runnable as a dry run. Any difference is listed.
+- **Rerun the flake alone:** test_connection_matrix_all_green, in rs mode. If it fails alone, that is a real failure, not a flake; stop and report.
+- **e1_tests stay collect-only:** they hit the live preview DB (test_database), so they are not run against it.
+- **Report:** `memory/qa/phaseTF/tf_report.md`, with one row per JRN-686…692 and JRN-721…723 and per Q-261…264 and Q-280.
+
+- REQ-1247 [event] When fork #4 has rewritten preview host names in tracked files, the system shall keep every file under backend/tests, backend/e1_tests and tests/ free of any real preview slug.
+- REQ-1248 [event] When the TF wrap-up runs, the system shall rerun test_connection_matrix_all_green alone in rs mode with a pass.
+- REQ-1249 [unwanted] If the flake test fails when run alone, then the TF wrap-up shall stop and report it as a real failure.
+- REQ-1250 [event] When the TF wrap-up passes, the system shall tag phase-tf with a message naming its commit and the proof results.
+
+```
+Q-280  Tag: Gates.RealForkProof
+       Scale: test files under backend/tests, backend/e1_tests, tests/ that contain a real preview slug or the fork-#4 host after fork #4
+       Meter: grep over the 4 slugs + review of cd3112c vs TF output (/root/tf/orig5, rewrite.py dry run)
+       Must: 0
+       Plan: 0
+```

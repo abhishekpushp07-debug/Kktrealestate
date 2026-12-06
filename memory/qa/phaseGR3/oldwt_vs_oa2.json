@@ -1,0 +1,16 @@
+{
+ "tree_paths": 6346,
+ "folder_paths": 6263,
+ "same": 6257,
+ "diff": [],
+ "missing_n": 89,
+ "missing_outside_phase3r": [],
+ "extra": [
+  "backend/.env",
+  "backend/tests/.load_sensitive.lock",
+  "backend/tests/.migration.lock",
+  "backend/tests/.record-sgh-photos.lock",
+  "frontend/.env",
+  "frontend/node_modules"
+ ]
+}

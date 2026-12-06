@@ -60,3 +60,11 @@ Q-269  Tag: Boot.LiveLike
        Must: 0 errors; writes = the expected OA2 list only
        Plan: same
 ```
+
+## Addendum after fork #4 (2026-12-06, orchestrator)
+- **Parent:** branch `ka` starts from oa2 = phase-oa2-r1 as restored by GR3 on cd3112c. That base already carries TF (cd3112c holds the TF test files), so there is no rebase. In Q-268 the TF-fixed tests (test_format_gate, test_round3 D4) now COUNT.
+- **Upstream check (orchestrator, web):** PR #2243 (released in 0.27.1, 2024-02-10) disarms the keep-alive timer before a pipelined request is handled, in BOTH the h11 and the httptools protocol files. So 0.27.1 is expected to close the drop on auto/httptools. JRN-693 must still prove it on httptools, the same as production uses.
+- **Pin check before the change:** uvicorn 0.27.1 must install next to the current pins (fastapi 0.110.1, starlette 0.37.2, click 8.5.0, h11 0.16.0, httptools 0.9.0) with no other move. `pip check` must stay clean. List any move.
+- **Where the regression test lives:** `backend/tests/test_ka_keepalive.py`. It starts a real uvicorn server in a subprocess on a free lab port (never 8001, never 8095), sends a quick request, then on the SAME kept-alive connection a request that lasts about 6 s, and asserts a 200. Run it once against a throwaway venv or `pip install --target` copy with uvicorn 0.25.0 to prove it bites. Never downgrade the preview's own install for this.
+- **Preview install:** after the pin change is committed on `ka`, the preview's running backend stays on 0.25.0 until the merge into main. The lab runs `ka` from /root/kawt with its own install, for example a venv in /root/ka/venv. The preview's site-packages are not changed before the merge.
+- **Report:** `memory/qa/phaseKA/ka_report.md` on branch ka, with one row per JRN-693…700 and Q-265…269.

@@ -4,7 +4,68 @@ Read this file first, top to bottom. It says where everything is, what is live, 
 
 ---
 
-## ⚠ IF FORK #4 HAPPENS (prepared 2026-12-06 ~18:05 UTC). Read this first
+## ⚠ FORK #4 HAPPENED (2026-12-06 ~18:29 UTC). Read this first, top to bottom
+### A. What the fork did (checked by the orchestrator at 18:31 UTC, read-only)
+- **Git:** main = ONE commit `cd3112c "post fork init"`, no branches, no tags. While the fork ran, /app/.git briefly had `index.lock` and no commits. Wait for `git log` to show the commit before you touch git.
+- **What cd3112c holds (the whole working tree at fork time):**
+  - the R7 app code;
+  - the TF work that was uncommitted: `backend/tests/sample_hosts.py`, `tests/preview_url.py` and the 27 reworked test files;
+  - docs: ce9a958, the 274ee97 auto-commit, and the 18:0x edits.
+- **Preview:** https://owner-app-restore--8bh5oyu4.preview.emergentagent.com, env_slug now **`owner-app-restore--8bh5oyu4`** (before: `owner-pulse--9wex5o8j`). Backend on :8001. /api/health 200 and /api/openapi.json 200. uvicorn 0.25.0.
+- **Host rewrite:** the fork rewrote the FULL host `owner-pulse--9wex5o8j.preview.emergentagent.com` into `owner-app-restore--8bh5oyu4.preview.emergentagent.com` in docs. That is why the old line 22 below now shows a mixed pair; read it as history. In the 3 test folders the orchestrator found **0 slug hits**, so TF worked in a real fork.
+- **Survived:**
+  - forkpack `sha256sum -c` OK (all 8 files);
+  - /root intact: `/root/gr/kkt_branches.bundle` (14:04, main 95ea52b + bk2/oa1/oa2 4c88561 + 5 tags), `/root/oa2wt` (fork-#3 folder, dead `.git` pointer, clean at 14:05), `/root/old_wt2/` (fork-#2 archive, 569 MB), `/root/tf/` (TF logs, steps.md), `/root/HANDOFF_*.md`;
+  - Mongo lab DBs: kkt_r5_src, kkt_volume, kkt_oa2_src, kkt_cx_src, kkt_oa2_diag, kkt_test_migtest. Preview DB = test_database.
+- **Disk:** 2.7 GB free (73 % used). /app/.git is 176 MB.
+- **Old ids:** 95ea52b, 4e207ce, 58f68c0, f624c50, 4c88561 and tag 7c1e1a2 now exist ONLY in the bundle and in tag messages.
+
+### B. TF status at the fork (from /root/tf/steps.md)
+- DONE:
+  - helper + 27-file rework;
+  - JRN-686 quick 167/167;
+  - JRN-687/688 simulated fork (longer and shorter slug) 167/167 each;
+  - JRN-689 grep 0;
+  - JRN-690 ids 1582/562 identical (the control reproduced the 3 known failures);
+  - full_sa 1588 passed / 0 failed;
+  - full_rs 1589 passed, 1 failed = `test_connection_matrix_all_green` (the §8 flake).
+- NOT DONE:
+  - the flake rerun alone;
+  - tag phase-tf;
+  - tf_report.md;
+  - bundle/forkpack refresh.
+- Lab facts: SRC=kkt_oa2_src; kkt_cx_src is unusable (dup locks index → EXIT 4); test port 8091; port 8095 = the platform's fake_storage (never kill it); e1_tests are collect-only (they hit test_database).
+
+### C. The order now (owner, after fork #4: "Guide do detailed. Kuch miss na ho", same plan). One pocket at a time, each with its own docs
+| # | Pocket | Docs | Where | Output |
+|---|---|---|---|---|
+| 1 | **GR3** restore bk2 → oa1 → oa2 → r1 on cd3112c, prove each tag's tree vs the old bundle, regenerate forkpack | [phaseGR3/](phaseGR3/requirement.md) REQ-1235…1246, Q-277…279, JRN-714…720 | git only; main untouched outside memory/ | tags phase-release-7 (= cd3112c), phase-bk2, phase-oa1, phase-oa2, phase-oa2-r1; qa/phaseGR3/gr3_report.md |
+| 2 | **TF wrap-up**: real-fork proof, flake alone, format gate + round3, tag | [phaseTF/](phaseTF/requirement.md) addendum REQ-1247…1250, Q-280, JRN-721…723 | main (test files only, if a change is needed at all) | tag phase-tf; qa/phaseTF/tf_report.md |
+| 3 | **KA** uvicorn 0.25.0 → 0.27.1 | [phaseKA/](phaseKA/requirement.md) (+ fork-#4 addendum) REQ-1209…1216, Q-265…269, JRN-693…700 | branch `ka` on oa2, worktree /root/kawt, own venv | tag phase-ka; qa/phaseKA/ka_report.md on ka |
+| 4 | **Merges** bk2 → oa1 → oa2 → ka into main, ONE AT A TIME (§4c): restart preview, /api/health, SERVED == FRESH, the pocket's own tests, isolation proof 0 leaks, after EACH | §4c | main | tags phase-bk2-merged, phase-oa1-merged, phase-oa2-merged, phase-ka-merged |
+| 5 | **e2e_tester** on preview: BK2 + OA1 + OA2 + KA journeys, ≤ 8 rows, writes only in TS7101 (or TS7202/TS4821 when flats are needed), never in KKT | §4c.2 | preview | /app/e1_test_reports/iteration_N.json |
+| 6 | **Release-8 gate** (§4c.3, same depth as R6/R7, vs phase-release-7) | §4c.3 | lab copies | tag phase-release-8; qa/release8/release8_report.md + owner_notes.md |
+| 7 | Tell the owner "safe to publish": **Republish, never Replace**, plus 3 post-publish checks | §1 | — | — |
+
+### D. Rules for every pocket (the golden rules + the traps already hit)
+- Small, perfect pockets. One pocket never edits another pocket's files. Never touch what is built without proof of equal output.
+- **No test data** (DS1/DS2/DS3 are PARKED by the owner). Never write to the KKT company or to test_database from lab tools.
+- Commit after every step, and keep `/root/HANDOFF_<pocket>.md` + a resumable steps file current. Container restarts happen often and wipe /tmp and /var/lib/kkt_lab.
+- ≤ 4 pytest workers (the preview Mongo ceiling is about 409 connections). 4 shards × 1 worker for full suites, both modes (sa + rs).
+- After every new tag: refresh `/root/gr/kkt_branches.bundle --all` AND regenerate forkpack (`format-patch phase-release-7..<top branch>`, stack_* lists, SHA256SUMS), and prove the series rebuilds the top tree on main.
+- Builder slot: in this job only the instance name `web_app_dev` is allowed. If it dies, check git log + /root/HANDOFF_*.md first, then `cancel_subagent`. If the slot stays "held by a live instance", fork again (this section is the fix-up recipe).
+
+### E. IF FORK #5 HAPPENS
+1. Wait until `git -C /app log` shows the new "post fork init" commit (no `index.lock`).
+2. `sha256sum -c` in /app/memory/forkpack. Read forkpack/README.md: its newest line says which base the series was made on and up to which tag.
+3. Tag the new commit phase-release-7 (message: e82003a / a6bdb26 / 95ea52b / cd3112c). Re-apply the forkpack series with `git am --3way` (the GR3 conflict rule: code = branch side, memory/ = main side, a test file changed by both = keep both).
+4. Prove each tag's tree vs `/root/gr/kkt_branches.bundle` in a scratch bare clone outside /app (the GR3 method).
+5. Grep the 3 test folders for the old and new slugs (expect 0; TF made this permanent).
+6. Continue the order in C from the first pocket without a tag.
+
+---
+
+## ⚠ IF FORK #4 HAPPENS (prepared 2026-12-06 ~18:05 UTC). HISTORY: fork #4 happened at ~18:29 UTC, see the section above
 - **Why:** after the 16:25 UTC container restart, the builder slot "web_app_dev" got stuck: "stopped" but held. Cancel did not free it, and no builder could be started. Support suggested forking.
 - **State at the moment of fork prep:**
   - main = ce9a958 (docs commit) on 95ea52b (phase-release-7).
@@ -84,24 +145,26 @@ The owner asked to stop and fork at 2026-12-06 ~11:30 UTC. Every builder has bee
 
 ## 2. Environments
 - **Production:** https://billpe.com. No direct access. Production issues are fixed in preview, then he republishes. Production-only platform issues (env, domain) go to Emergent Support.
-- **Preview:** https://owner-app-restore--8bh5oyu4.preview.emergentagent.com (env_slug `owner-pulse--9wex5o8j` since fork #3 on 2026-12-06; before that `hindu-oa2-preview--14w2803g`, and before the 2026-12-05 fork flat-ledger-11--18pq6xp9). The backend is on :8001, and the frontend is served by `node scripts/dev.js`.
+- **Preview:** https://owner-app-restore--8bh5oyu4.preview.emergentagent.com (env_slug **`owner-app-restore--8bh5oyu4`** since fork #4 on 2026-12-06 ~18:29 UTC; before that `owner-pulse--9wex5o8j` (fork #3), `hindu-oa2-preview--14w2803g`, and before the 2026-12-05 fork flat-ledger-11--18pq6xp9). The backend is on :8001, and the frontend is served by `node scripts/dev.js`.
 - **Code:** /app (FastAPI backend `/app/backend`, React frontend `/app/frontend`, MongoDB).
 - **Deploys auto-commit untracked files.** On 2026-12-05 the platform made commit `7709910 "Auto-generated changes"` on main (docs, test reports, e1_tests only; no app code change). Expect this after every publish.
 - **A fork re-creates /app/.git with ONE commit; only the working tree and /root survive.** The fork of 2026-12-05 16:56 UTC left main = `a6bdb26 "post fork init"` and dropped every old commit, branch and tag (7709910, e82003a, c17c937 … are gone). Phase GR (2026-12-05) restored them from the /root worktree folders; old hashes now live only in tag messages. **Before any fork: merge, or `git bundle create /root/gr/kkt_branches.bundle --all` (and keep a copy outside /app), every unmerged branch.**
-- **Git after fork #3 (phase GR2, 2026-12-06 13:20 UTC; rebuilt with `git am --3way` from `/app/memory/forkpack/`):**
+- **Git after fork #4 (phase GR3, 2026-12-06 18:49–19:05 UTC; rebuilt with `git am --3way` from `/app/memory/forkpack/` on cd3112c, 0 stops):**
 
-  | Tag | Tag object | Commit | Older hashes (orig; after fork #1) | Branch |
+  | Tag | Tag object | Commit | Older hashes (orig; fork #1; fork #3) | Branch |
   |---|---|---|---|---|
-  | phase-release-7 | 4cbbb65 | 95ea52b | e82003a; a6bdb26 | main |
-  | phase-bk2 | 6e67061 | 4e207ce | c17c937; f77f19e | bk2 |
-  | phase-oa1 | 4ad7fec | 58f68c0 | f95a751; c38064f | oa1 |
-  | phase-oa2 | 031c136 | f624c50 | aaa9f24; e083069 | oa2 |
-  | phase-oa2-r1 | 7c1e1a2 | 4c88561 | (new; r1 commits old tip f025368) | oa2 (tip) |
+  | phase-release-7 | 296d616 | cd3112c | e82003a; a6bdb26; 95ea52b (tag 4cbbb65) | main |
+  | phase-bk2 | 514c719 | 77d429b | c17c937; f77f19e; 4e207ce (tag 6e67061) | bk2 |
+  | phase-oa1 | c9484f9 | 076e6f7 | f95a751; c38064f; 58f68c0 (tag 4ad7fec) | oa1 |
+  | phase-oa2 | dbf8d3c | be43177 | aaa9f24; e083069; f624c50 (tag 031c136) | oa2 |
+  | phase-oa2-r1 | 3b97a34 | 99c8f00 | (r1 old tip f025368, fork-#2 job); 4c88561 (tag 7c1e1a2) | oa2 (tip) |
 
-  - Stacked main → bk2 → oa1 → oa2, one commit each, then the 8 oa2-r1 commits on oa2: b3e7838, 05819a7, 48b80e0, 7face38, 093267a, 7dd0656, b9eadf0, bfb79f1 (old f025368), then (OA2-r1 finish, 2026-12-06 14:07) f298f87 lab edit + **4c88561 = oa2 tip** (r1 report + evidence), tagged `phase-oa2-r1` (7c1e1a2).
-  - One worktree: /root/oa2wt on oa2 (sparse, skips `memory/qa/phase3r/`), with the uncommitted lab edit `backend/tools/lab/oa2r1_lab.py` and the untracked r1 evidence `memory/qa/phaseOA2/r1/`. No bk2/oa1 worktrees (add them only if a gate needs them).
-  - Durable copy: `/root/gr/kkt_branches.bundle` (main + 3 branches + 4 tags; `git bundle verify` ok, 2026-12-06 13:30). Refresh it after every new tag: `git -C /app bundle create /root/gr/kkt_branches.bundle --all`. The fork-#2 bundle (rooted at the dead a6bdb26) is kept as `/root/gr/kkt_branches_fork2.bundle`.
-  - The fork-#2 folders are archived read-only in `/root/old_wt2/{bk2wt,oa1wt,oa2wt}` (dead `.git` pointers: never run git inside; seal `/root/gr/old_wt2_seal.sha256`, run from /root/old_wt2) until Release 8 is published. The fork-#1 archive /root/old_wt was deleted by GR2 for disk. Report: `memory/qa/phaseGR2/gr2_report.md` (fork #1: `memory/qa/phaseGR/gr_report.md`).
+  - cd3112c = R7 app code + the TF test work (sample_hosts.py, tests/preview_url.py, 27 reworked tests) + docs. GR3 proved class-d paths (app code/config) vs old 95ea52b = **0** (memory/qa/phaseGR3/gr3_report.md). Because main now carries TF, `test_format_gate` and `test_round3` D4 PASS on oa2 (GR3 sa + rs 123/0).
+  - Stacked main → bk2 → oa1 → oa2, one commit each, then the 10 oa2-r1 commits on oa2: b593186, c4d709f, 5980ff1, d039bcf, ed64d31, 75ee48f, 9561585, 5a66f29, 6031f81 (lab edit, old f298f87), **99c8f00 = oa2 tip** (r1 report + evidence, old 4c88561) = `phase-oa2-r1`.
+  - One worktree: /root/oa2wt on oa2 (sparse, skips `memory/qa/phase3r/`, .env copies + node_modules symlink), clean. No bk2/oa1 worktrees (add them only if a gate needs them).
+  - Durable copy: `/root/gr/kkt_branches.bundle` (main + 3 branches + 5 tags; `git bundle verify` ok). Refresh it after every new tag: `git -C /app bundle create /root/gr/kkt_branches.bundle --all`. Older bundles: `/root/gr/kkt_branches_fork3.bundle` (rooted at the dead 95ea52b), `/root/gr/kkt_branches_fork2.bundle` (rooted at a6bdb26).
+  - Archives (dead `.git` pointers: never run git inside): `/root/old_wt3/oa2wt` (fork-#3 folder, read-only, seal `/root/gr/old_wt3_seal.sha256` + `.links`; `cd /root/old_wt3 && sha256sum -c --quiet /root/gr/old_wt3_seal.sha256`) and `/root/old_wt2/{bk2wt,oa1wt,oa2wt}` (fork-#2 folders, seal `/root/gr/old_wt2_seal.sha256`, run from /root/old_wt2), both until Release 8 is published. The fork-#1 archive /root/old_wt was deleted by GR2. Reports: `memory/qa/phaseGR3/gr3_report.md` (fork #3: phaseGR2/gr2_report.md, fork #1: phaseGR/gr_report.md).
+  - (history) After fork #3 (GR2) the same tags were 4cbbb65/95ea52b, 6e67061/4e207ce, 4ad7fec/58f68c0, 031c136/f624c50, 7c1e1a2/4c88561.
   - Fork #3 also re-formatted ~120 non-app .py files (tests/, frontend/scripts, memory/qa) and committed them into 95ea52b; no runtime app code changed. Details in gr2_report.md §5.
 - **The fork also rewrote preview host names in tracked files** (`flat-ledger-11--18pq6xp9…`, `x.preview…`, `flat-ledger-11.preview…`, even some UUIDs in perf docs → `hindu-oa2-preview--14w2803g…`). On a6bdb26 this touched 22 test files outside memory/ (backend/tests ×14, tests/ ×8; no runtime app code) and ~100 docs. Side effect: `test_format_gate::test_backend_ruff_format_clean` FAILS on main and on every restored branch (5 test files now have lines ruff wants to re-wrap); the pre-fork trees pass it. Fix in a small tooling pocket (`ruff format` those 5 files) before the Release-8 gate.
 

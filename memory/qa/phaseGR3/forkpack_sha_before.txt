@@ -1,0 +1,8 @@
+oa2_r1_evidence.tar.gz: OK
+root_lab_scripts.tar.gz: OK
+stack_r7_to_oa2.patch.gz: OK
+all_commits.txt: OK
+oa2wt_status.txt: OK
+stack_commits.txt: OK
+stack_files.txt: OK
+tags.txt: OK

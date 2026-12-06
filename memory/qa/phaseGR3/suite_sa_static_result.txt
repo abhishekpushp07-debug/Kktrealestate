@@ -1,0 +1,5 @@
+_________________ test_switch_on_retries_a_failed_bucket_check _________________
+WARNING  kkt.media:media.py:631 [3SB] switch-on attempt 1 failed: 503: Storage unavailable — try again
+PASSED tests/test_round3.py::test_switch_on_retries_a_failed_bucket_check
+38 passed, 2 warnings in 47.06s
+EXIT 0

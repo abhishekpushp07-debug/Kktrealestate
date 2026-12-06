@@ -1,0 +1,10 @@
+admin 0MB
+config 0MB
+kkt_cx_src 72MB
+kkt_oa2_diag 208MB
+kkt_oa2_src 73MB
+kkt_r5_src 55MB
+kkt_test_migtest 10MB
+kkt_volume 174MB
+local 0MB
+test_database 110MB
