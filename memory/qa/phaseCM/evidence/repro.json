@@ -1,0 +1,35 @@
+[
+ {
+  "flush_in": "OTHER",
+  "home_before": 149,
+  "home_after": 149,
+  "home_expected": 148,
+  "block_truth_after": 47,
+  "block_summary_after": 48,
+  "marks_left": 0,
+  "shared_pending": false,
+  "stale": true
+ },
+ {
+  "flush_in": "KKT",
+  "home_before": 149,
+  "home_after": 148,
+  "home_expected": 148,
+  "block_truth_after": 47,
+  "block_summary_after": 47,
+  "marks_left": 0,
+  "shared_pending": false,
+  "stale": false
+ },
+ {
+  "flush_in": "OTHER",
+  "home_before": 148,
+  "home_after": 148,
+  "home_expected": 147,
+  "block_truth_after": 46,
+  "block_summary_after": 47,
+  "marks_left": 0,
+  "shared_pending": false,
+  "stale": true
+ }
+]

@@ -1,0 +1,3 @@
+FAILED tests/test_connection_matrix.py::test_connection_matrix_all_green - As...
+1 failed, 1 warning in 268.13s (0:04:28)
+EXIT 1

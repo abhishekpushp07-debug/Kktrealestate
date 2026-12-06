@@ -1,0 +1,2 @@
+sa commit→flush_start ms p50=1829 p95=1835 max=1837 (n=19); flush ms p50=231 p95=253 max=271; after-commit tasks max=4 queued max=0; sweep flushes=9; foreign-ctx flushes holding scopes=0
+rs commit→flush_start ms p50=1776 p95=1796 max=1799 (n=19); flush ms p50=264 p95=279 max=281; after-commit tasks max=4 queued max=0; sweep flushes=9; foreign-ctx flushes holding scopes=0
