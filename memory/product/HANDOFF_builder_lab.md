@@ -3,19 +3,23 @@
 `/root` may not survive a fork. This file keeps everything a new builder needs to rebuild the lab. **A fork re-creates /app/.git with ONE commit; only the working tree and /root survive** (2026-12-05: main became `a6bdb26`, every branch and tag was lost, phase GR restored them). Merge or bundle unmerged branches before any fork: `git -C /app bundle create /root/gr/kkt_branches.bundle --all`.
 
 ## 0. After a fork: rebuild the worktrees
-Git state after phase GR (2026-12-05), stacked main → bk2 → oa1 → oa2, one commit each:
+Git state after phase GR2 (fork #3, 2026-12-06 13:20 UTC; preview https://owner-pulse--9wex5o8j.preview.emergentagent.com), stacked main → bk2 → oa1 → oa2, one commit each, plus 10 oa2-r1 commits on oa2 (tip **4c88561** = phase-oa2-r1 since 2026-12-06 14:07; the 8 rebuilt ones end at bfb79f1, old f025368):
 
-| Tag | Tag object | Commit | Old hash | Branch | Worktree |
+| Tag | Tag object | Commit | Older hashes (orig; after fork #1) | Branch | Worktree |
 |---|---|---|---|---|---|
-| phase-release-7 | 4642155 | a6bdb26 | e82003a | main | /app |
-| phase-bk2 | 87459b5 | f77f19e | c17c937 | bk2 | /root/bk2wt |
-| phase-oa1 | a94d245 | c38064f | f95a751 | oa1 | /root/oa1wt |
-| phase-oa2 | da38366 | e083069 | aaa9f24 | oa2 | /root/oa2wt |
+| phase-release-7 | 4cbbb65 | 95ea52b | e82003a; a6bdb26 | main | /app |
+| phase-bk2 | 6e67061 | 4e207ce | c17c937; f77f19e | bk2 | (none) |
+| phase-oa1 | 4ad7fec | 58f68c0 | f95a751; c38064f | oa1 | (none) |
+| phase-oa2 | 031c136 | f624c50 | aaa9f24; e083069 | oa2 | /root/oa2wt (sparse) |
+| phase-oa2-r1 | 7c1e1a2 | 4c88561 | (new) | oa2 tip | /root/oa2wt (clean) |
 
-- Durable copy: `/root/gr/kkt_branches.bundle` (main, bk2, oa1, oa2 + the 4 tags; refreshed 2026-12-06 11:35, oa2 = f025368). Refresh after every new tag.
+- Durable copy: `/root/gr/kkt_branches.bundle` (main, bk2, oa1, oa2 + the 5 tags; refreshed 2026-12-06 14:07, oa2 = 4c88561). Refresh after every new tag. Old fork-#2 bundle: `/root/gr/kkt_branches_fork2.bundle`.
+- Fork-#2 folders: `/root/old_wt2/{bk2wt,oa1wt,oa2wt}` (read-only, seal `/root/gr/old_wt2_seal.sha256`; `cd /root/old_wt2 && sha256sum -c --quiet /root/gr/old_wt2_seal.sha256`). /root/old_wt (fork #1) was deleted in GR2.
+- GR2 test recipe (private mongod on overlay, lab copy of kkt_oa2_src, sa|rs): `/root/gr2/suites.sh` (copy in memory/qa/phaseGR2/).
+- OA2-r1 finish lab (private mongod on overlay + fresh kkt_volume copy per run, overload ×3 per worker count, gate races, keep-alive repro): `/root/oa2r1f/` (copies in oa2's memory/qa/phaseOA2/r1/finish/scripts/).
 - **PREFERRED after a fork: `/app/memory/forkpack/`** (gzip patch series phase-release-7..oa2, 11 commits, proven to rebuild oa2's tree exactly; plus the uncommitted lab diff, r1 evidence and /root scripts). Exact commands: `/app/memory/forkpack/README.md`. Use `git am --3way` onto the NEW main, because after a fork the bundle's history (rooted at a6bdb26) is unrelated to the new main.
 - Bundle fallback, to compare or to regenerate patches: `git -C /app fetch /root/gr/kkt_branches.bundle 'refs/heads/oa2:refs/heads/old-oa2' 'refs/tags/phase-release-7:refs/tags/old-r7'`, then `git format-patch old-r7..old-oa2`.
-- If even the bundle is gone, re-run the GR restore from the folders: `/root/gr/build.py` (plumbing only, never touches main) + `/root/gr/manifest_check.py` (SHA-256, 0 unexplained). Pre-fork folders: `/root/old_wt/` (read-only, seal `/root/gr/old_wt_seal.sha256`; `cd /root/old_wt && sha256sum -c --quiet /root/gr/old_wt_seal.sha256`).
+- If even the bundle is gone, re-run the GR restore from the folders: `/root/gr/build.py` (plumbing only, never touches main) + `/root/gr/manifest_check.py` (SHA-256, 0 unexplained). Pre-fork folders: `/root/old_wt2/` (fork-#2 folders, read-only, seal `/root/gr/old_wt2_seal.sha256`; `cd /root/old_wt2 && sha256sum -c --quiet /root/gr/old_wt2_seal.sha256`; the fork-#1 `/root/old_wt/` was deleted in GR2).
 - Never run git inside a folder whose `.git` file points at a missing `/app/.git/worktrees/*`.
 ```
 git -C /app worktree prune

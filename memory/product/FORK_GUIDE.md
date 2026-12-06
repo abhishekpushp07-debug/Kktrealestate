@@ -4,6 +4,15 @@ Read this file first, top to bottom. It says where everything is, what is live, 
 
 ---
 
+## ⚠ FORK #3 HAPPENED (2026-12-06 ~12:53 UTC). Read this first
+- Main = one commit `95ea52b "post fork init"`, with no branches and no tags. Preview = https://owner-pulse--9wex5o8j.preview.emergentagent.com (env_slug `owner-pulse--9wex5o8j`).
+- The fork rewrote `hindu-oa2-preview--14w2803g` → `owner-pulse--9wex5o8j` in tracked test files.
+- forkpack `sha256sum -c` is OK. /root survived (fork-#2 worktrees, old_wt, bundle). The lab DBs survived. /var/lib/kkt_lab was wiped.
+- The owner re-approved the same plan: GR2 (restore, [phaseGR2/](phaseGR2/requirement.md)) → OA2-r1 finishing → TF → merges → e2e_tester → Release-8 gate → "safe to publish".
+- Next ids after GR2 + TF docs: REQ-1209, JRN-693, Q-265, F-109 (F-107 = TF, F-108 = KA keep-alive fix). TF docs: [phaseTF/](phaseTF/requirement.md).
+- OA2-r1 finding: uvicorn 0.25.0 keep-alive drop (encode/uvicorn#2243). Decision A: tag r1 with the note, then fix it in pocket KA (branch `ka` stacked on oa2, uvicorn → 0.27.1). Merge order: bk2 → oa1 → oa2 → ka.
+- The steps below still apply. Read "fork #2" as "the last fork".
+
 ## ⚠ START HERE (fork #2, 2026-12-06): the first 30 minutes
 The owner asked to stop and fork at 2026-12-06 ~11:30 UTC. Every builder has been stopped and no lab process is running. Nothing is merged into main since Release 7. Live billpe.com = Release 7, untouched.
 
@@ -59,21 +68,25 @@ The owner asked to stop and fork at 2026-12-06 ~11:30 UTC. Every builder has bee
 
 ## 2. Environments
 - **Production:** https://billpe.com. No direct access. Production issues are fixed in preview, then he republishes. Production-only platform issues (env, domain) go to Emergent Support.
-- **Preview:** https://owner-pulse--9wex5o8j.preview.emergentagent.com (env_slug `hindu-oa2-preview--14w2803g`; before the 2026-12-05 fork it was flat-ledger-11--18pq6xp9). The backend is on :8001, and the frontend is served by `node scripts/dev.js`.
+- **Preview:** https://owner-pulse--9wex5o8j.preview.emergentagent.com (env_slug `owner-pulse--9wex5o8j` since fork #3 on 2026-12-06; before that `hindu-oa2-preview--14w2803g`, and before the 2026-12-05 fork flat-ledger-11--18pq6xp9). The backend is on :8001, and the frontend is served by `node scripts/dev.js`.
 - **Code:** /app (FastAPI backend `/app/backend`, React frontend `/app/frontend`, MongoDB).
 - **Deploys auto-commit untracked files.** On 2026-12-05 the platform made commit `7709910 "Auto-generated changes"` on main (docs, test reports, e1_tests only; no app code change). Expect this after every publish.
 - **A fork re-creates /app/.git with ONE commit; only the working tree and /root survive.** The fork of 2026-12-05 16:56 UTC left main = `a6bdb26 "post fork init"` and dropped every old commit, branch and tag (7709910, e82003a, c17c937 … are gone). Phase GR (2026-12-05) restored them from the /root worktree folders; old hashes now live only in tag messages. **Before any fork: merge, or `git bundle create /root/gr/kkt_branches.bundle --all` (and keep a copy outside /app), every unmerged branch.**
-- **Git after the fork (phase GR, 2026-12-05):**
+- **Git after fork #3 (phase GR2, 2026-12-06 13:20 UTC; rebuilt with `git am --3way` from `/app/memory/forkpack/`):**
 
-  | Tag | Tag object | Commit | Old hash | Branch |
+  | Tag | Tag object | Commit | Older hashes (orig; after fork #1) | Branch |
   |---|---|---|---|---|
-  | phase-release-7 | 4642155 | a6bdb26 | e82003a | main |
-  | phase-bk2 | 87459b5 | f77f19e | c17c937 | bk2 |
-  | phase-oa1 | a94d245 | c38064f | f95a751 | oa1 |
-  | phase-oa2 | da38366 | e083069 | aaa9f24 | oa2 |
+  | phase-release-7 | 4cbbb65 | 95ea52b | e82003a; a6bdb26 | main |
+  | phase-bk2 | 6e67061 | 4e207ce | c17c937; f77f19e | bk2 |
+  | phase-oa1 | 4ad7fec | 58f68c0 | f95a751; c38064f | oa1 |
+  | phase-oa2 | 031c136 | f624c50 | aaa9f24; e083069 | oa2 |
+  | phase-oa2-r1 | 7c1e1a2 | 4c88561 | (new; r1 commits old tip f025368) | oa2 (tip) |
 
-  - One commit per branch, stacked main → bk2 → oa1 → oa2. Durable copy: `/root/gr/kkt_branches.bundle` (main + 3 branches + 4 tags; `git bundle verify` ok). Refresh it after every new tag: `git -C /app bundle create /root/gr/kkt_branches.bundle --all`.
-  - The pre-fork folders are archived read-only in `/root/old_wt/{bk2wt,oa1wt,oa2wt}` (sha256 seal `/root/gr/old_wt_seal.sha256`) until Release 8 is published. Report: `memory/qa/phaseGR/gr_report.md`.
+  - Stacked main → bk2 → oa1 → oa2, one commit each, then the 8 oa2-r1 commits on oa2: b3e7838, 05819a7, 48b80e0, 7face38, 093267a, 7dd0656, b9eadf0, bfb79f1 (old f025368), then (OA2-r1 finish, 2026-12-06 14:07) f298f87 lab edit + **4c88561 = oa2 tip** (r1 report + evidence), tagged `phase-oa2-r1` (7c1e1a2).
+  - One worktree: /root/oa2wt on oa2 (sparse, skips `memory/qa/phase3r/`), with the uncommitted lab edit `backend/tools/lab/oa2r1_lab.py` and the untracked r1 evidence `memory/qa/phaseOA2/r1/`. No bk2/oa1 worktrees (add them only if a gate needs them).
+  - Durable copy: `/root/gr/kkt_branches.bundle` (main + 3 branches + 4 tags; `git bundle verify` ok, 2026-12-06 13:30). Refresh it after every new tag: `git -C /app bundle create /root/gr/kkt_branches.bundle --all`. The fork-#2 bundle (rooted at the dead a6bdb26) is kept as `/root/gr/kkt_branches_fork2.bundle`.
+  - The fork-#2 folders are archived read-only in `/root/old_wt2/{bk2wt,oa1wt,oa2wt}` (dead `.git` pointers: never run git inside; seal `/root/gr/old_wt2_seal.sha256`, run from /root/old_wt2) until Release 8 is published. The fork-#1 archive /root/old_wt was deleted by GR2 for disk. Report: `memory/qa/phaseGR2/gr2_report.md` (fork #1: `memory/qa/phaseGR/gr_report.md`).
+  - Fork #3 also re-formatted ~120 non-app .py files (tests/, frontend/scripts, memory/qa) and committed them into 95ea52b; no runtime app code changed. Details in gr2_report.md §5.
 - **The fork also rewrote preview host names in tracked files** (`flat-ledger-11--18pq6xp9…`, `x.preview…`, `flat-ledger-11.preview…`, even some UUIDs in perf docs → `hindu-oa2-preview--14w2803g…`). On a6bdb26 this touched 22 test files outside memory/ (backend/tests ×14, tests/ ×8; no runtime app code) and ~100 docs. Side effect: `test_format_gate::test_backend_ruff_format_clean` FAILS on main and on every restored branch (5 test files now have lines ruff wants to re-wrap); the pre-fork trees pass it. Fix in a small tooling pocket (`ruff format` those 5 files) before the Release-8 gate.
 
 ## 3. What is LIVE right now
@@ -109,7 +122,7 @@ All of this is on branches inside /app's git, stacked in this order, NOT merged 
 |---|---|---|---|---|
 | 1 | bk2 | phase-bk2 (f77f19e; old c17c937) | Demand, credit note and site visit numbers without gaps (services/gapless.py; the 3 server-error-only demand paths moved too) | DONE, gated. Report memory/qa/phaseBK2/bk2_report.md on the branch |
 | 2 | oa1 | phase-oa1 (c38064f; old f95a751) | Owner app हिंदू: link/approve/unlink, /api/owner-app/v1 link (POST/GET poll), unlink, lock-state, me; Settings → Owner app card; permission `ownerapp.phone.link` (alias `ownerapp.link`), default only on the Super Admin (Owner's) role; staff_auth.pin_check shared with B3 | DONE, gated. Report memory/qa/phaseOA1/oa1_report.md on the branch |
-| 3 | oa2 | phase-oa2 (e083069; old aaa9f24) → r1 work on top, branch tip **f025368** (tag `phase-oa2-r1` NOT made yet) | Owner-app pipeline + first 5 reports: FIN-1 Money Position, FIN-2 Collections, FIN-3 Dues & Ageing, INV-1 Flat Status Board, PRJ-1 Project Snapshot; catalog, reports/{id}, health, unlock; per-person cache ≤ 3 min; 120/min fair use; Report health button; folded history. r1: the owner app never slows the website (§4b-r1) | BUILT and gated. The 2 OA2 Must misses are now MET by r1 (§4b-r1). r1 has 4 small items left (§4b-r1). Report memory/qa/phaseOA2/oa2_report.md on the branch (its r1 section is not written yet) |
+| 3 | oa2 | phase-oa2 (f624c50; older e083069, aaa9f24) → r1 on top, branch tip **4c88561 = phase-oa2-r1** (tag 7c1e1a2, 2026-12-06 14:07 UTC) | Owner-app pipeline + first 5 reports: FIN-1 Money Position, FIN-2 Collections, FIN-3 Dues & Ageing, INV-1 Flat Status Board, PRJ-1 Project Snapshot; catalog, reports/{id}, health, unlock; per-person cache ≤ 3 min; 120/min fair use; Report health button; folded history. r1: the owner app never slows the website (§4b-r1) | DONE, gated, tagged phase-oa2-r1. The 2 OA2 Must misses are MET by r1. Q-255b "0 dropped calls" is DEFERRED to pocket KA (uvicorn 0.25 keep-alive drop; branch `ka` on oa2, before the Release-8 gate). Report memory/qa/phaseOA2/oa2_report.md (r1 section) on the branch |
 
 Worktrees: /root/bk2wt, /root/oa1wt, /root/oa2wt, re-created by phase GR from the restored branches (fresh `git worktree add`, .env copies, node_modules symlink; sparse: `memory/qa/phase3r/` is not checked out, to save ~110 MB each). /root/cxwt is the old CX folder (dead .git pointer, reference only). Pre-fork folders: /root/old_wt/ (read-only archive). Lab evidence: /root/oa2/gate3, /root/oa2/cm_iso. Restore evidence: /root/gr/.
 - The restored branches keep main's version for 152 doc/tester/report files and the 22 fork-rewritten test files (listed in `memory/qa/phaseGR/gr_report.md`); everything else equals the pre-fork folders byte for byte (SHA-256 manifest, 0 unexplained).
@@ -125,7 +138,16 @@ Worktrees: /root/bk2wt, /root/oa1wt, /root/oa2wt, re-created by phase GR from th
 - **MUST MISS, Q-248:** website p95 +16.5 % on 1 worker while 20 devices read reports (limit +15 %); +2.8 % on 2 workers.
 - Plan miss, Q-247: wizard-grid p95 +44.7 % in 1 run only (noise).
 
-### 4b-r1. OA2-r1: STATUS at fork #2 (2026-12-06 11:35 UTC). Almost done; NOT tagged, NOT merged
+### 4b-r1. OA2-r1: DONE (2026-12-06, fork #3 job). Tagged phase-oa2-r1 = 4c88561 (tag 7c1e1a2), NOT merged
+- Finishing items closed:
+  - dropped-call runs 6/6 on a fresh kkt_volume, 0×5xx;
+  - gate_race 10/10 in-process + 3/3 HTTP, no leak;
+  - r1 report section on oa2;
+  - forkpack refreshed: 13 commits, proven to rebuild oa2^{tree} 8f7060dfac5e.
+- **Known platform issue:** 4 calls were dropped in 1 of the 6 runs, caused by uvicorn 0.25.0 keep-alive (encode/uvicorn#2243, also pre-existing in R7 for any request over 5 s). Q-255b's "0 dropped" is DEFERRED to pocket KA (uvicorn → 0.27.1, branch `ka` on oa2).
+- The text below is the status at fork #2, kept for history.
+
+### 4b-r1 (history). OA2-r1: STATUS at fork #2 (2026-12-06 11:35 UTC). Almost done; NOT tagged, NOT merged
 Docs: [phaseOA2r1/requirement.md](phaseOA2r1/requirement.md) (REQ-1180…1189, Q-252…257), [phaseOA2r1/journeys.md](phaseOA2r1/journeys.md) (JRN-671…678). Branch oa2 = **f025368** (8 r1 commits on top of e083069; list in `forkpack/stack_commits.txt`). Builder handoff: `/root/HANDOFF_oa2r1.md` (a copy is in `forkpack/root_lab_scripts.tar.gz`).
 
 **What was built (owner-app code only; no website route or figure changed):**
