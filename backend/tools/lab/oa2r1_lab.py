@@ -13,7 +13,7 @@ from pathlib import Path
 import requests
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from oa2_common import ADM, BY, V1, Lab, app_params  # noqa: E402
+from oa2_common import ADM, BY, LINK, V1, Lab, app_params  # noqa: E402
 from oa2_speed import clones  # noqa: E402
 from r3_speed_ab import screens  # noqa: E402
 
@@ -43,26 +43,121 @@ def jrn672(L, k1, k2):
 
 
 def jrn674(L, keys):
-    st, seen = [], []
-    for k in keys:
-        s, cat, _ = L.call("GET", V1 + "/catalog", k)
-        st.append(s)
-        for rid in REPORTS:
-            s, js, _ = L.app(k, rid)
-            st.append(s)
-            seen.append(js.get("matches_website"))
-        proj = [p["id"] for p in cat["options"]["projects"]]
-        for f in (
-            {"projects": proj[:1]},
-            {"projects": proj[1:2] or proj[:1]},
-            {"towers": [cat["options"]["towers"][0]["id"]]},
-        ):
-            s, js, _ = L.app(k, "fin-1", app_params(f))
-            st.append(s)
-            seen.append(js.get("matches_website"))
-        time.sleep(1)
-    check(f"JRN-674 / Q-255a {len(keys)} phone(s) at normal pace: catalog + 5 reports + 3 filter changes → 0 × 429, "
-          "matches_website on every answer", 429 not in st and set(st) == {200} and all(seen), {s: st.count(s) for s in set(st)})  # fmt: skip
+    """Q-255a: 1, 2 and 3 phones at once, each at normal pace (one call after the other); each round is cold."""
+    for n in (1, 2, 3):
+        st, seen = [], []
+
+        def phone(k, n=n, st=st, seen=seen):
+            s = requests.Session()
+
+            def get(path, params=None):
+                r = s.get(L.B + path, params=params, headers={"Authorization": "Bearer " + k}, timeout=120)
+                st.append(r.status_code)
+                js = r.json() if r.status_code == 200 else {}
+                if path != V1 + "/catalog":
+                    seen.append(js.get("matches_website"))
+                return js
+
+            cat = get(V1 + "/catalog")
+            for rid in REPORTS:
+                get(f"{V1}/reports/{rid}", app_params(cold_filters(rid, 500 + n)))
+            proj = [p["id"] for p in cat["options"]["projects"]]
+            for f in (
+                {"projects": proj[:1]},
+                {"projects": proj[1:2] or proj[:1]},
+                {"towers": [cat["options"]["towers"][0]["id"]]},
+            ):
+                get(f"{V1}/reports/fin-1", app_params(f | cold_filters("fin-1", 600 + n)))
+
+        with ThreadPoolExecutor(n) as ex:
+            list(ex.map(phone, keys[:n]))
+        R.setdefault("q255a", {})[n] = {s: st.count(s) for s in set(st)}
+        check(f"JRN-674 / Q-255a {n} phone(s) at once, normal pace: catalog + 5 reports + 3 filter changes → 0 × 429, "
+              "matches_website on every answer", 429 not in st and set(st) == {200} and all(seen) and len(st) == 9 * n,
+              R["q255a"][n])  # fmt: skip
+        time.sleep(2)
+
+
+def pinned(L):
+    """Two keep-alive sessions, one on each server process (the process id from /api/health)."""
+    got = {}
+    for _ in range(80):
+        s = requests.Session()
+        got.setdefault(s.get(L.B + "/api/health", timeout=30).json()["pid"], s)
+        if len(got) == 2:
+            return list(got.items())
+    raise SystemExit("one server process only: run with 2 workers")
+
+
+def revoke_2w(L):
+    """OA1 Q-237 with r1's checked-key reuse: each cause on one worker, the very next call on the other → 401."""
+    db, home, P = L.db, L.home, L.user("partner")
+    co_status = db.companies.find_one({"id": home}).get("status") or "Active"
+
+    def role_drop(s, tok):
+        role = db.roles.find_one({"id": P.get("role_id")})
+        perms = sorted(set(role["permissions"]) - {LINK})
+        return s.patch(L.B + f"/api/roles/{role['id']}", json={"permissions": perms, "version": role.get("version")},
+                       headers={"Authorization": "Bearer " + tok, **BY}, timeout=60).status_code  # fmt: skip
+
+    def deact(s, tok):
+        v = db.users.find_one({"id": P["id"]}).get("version")
+        return s.patch(L.B + f"/api/users/{P['id']}", json={"is_active": False, "version": v},
+                       headers={"Authorization": "Bearer " + tok, **BY}, timeout=60).status_code  # fmt: skip
+
+    def revoke(s, tok, dev):
+        lid = db.owner_app_links.find_one({"device_id": dev}, sort=[("asked_at", -1)])["id"]
+        return s.post(
+            L.B + f"{ADM}/links/{lid}/revoke", headers={"Authorization": "Bearer " + tok, **BY}, timeout=60
+        ).status_code
+
+    causes = [
+        ("revoke (Settings → Owner app → Revoke)", lambda s, dev: revoke(s, L.tok["owner"], dev)),
+        ("deactivate (Settings → Users, is_active off)", lambda s, dev: deact(s, L.tok["owner"])),
+        ("permission loss (Settings → Roles, Owner app tick off)", lambda s, dev: role_drop(s, L.tok["owner"])),
+        ("company suspended (ops edit; the console refuses the home company)",
+         lambda s, dev: db.companies.update_one({"id": home}, {"$set": {"status": "Suspended"}}).modified_count),
+        ("deactivate (ops edit, no audit row)",
+         lambda s, dev: db.users.update_one({"id": P["id"]}, {"$set": {"is_active": False}}).modified_count),
+    ]  # fmt: skip
+    rows = []
+    for rnd in range(2):  # each cause both ways: write on A → next call on B, then write on B → next call on A
+        for i, (name, fn) in enumerate(causes):
+            dev = f"dev-r1-rv-{rnd}-{i}"
+            key = L.link("partner", dev)
+            (pa, sa), (pb, sb) = pinned(L)
+            ws, ns, wp, np_ = (sa, sb, pa, pb) if rnd == 0 else (sb, sa, pb, pa)
+            me = lambda s: s.get(L.B + V1 + "/me", headers={"Authorization": "Bearer " + key}, timeout=60)  # noqa: E731
+            warm = [me(s).status_code for s in (sa, sb, sa, sb)]  # both processes now hold the checked key
+            pid = lambda s: s.get(L.B + "/api/health", timeout=30).json()["pid"]  # noqa: E731
+            w_pid, w_st = pid(ws), fn(ws, dev)
+            n_pid = pid(ns)
+            t = time.perf_counter()
+            r = me(ns)
+            ms = round((time.perf_counter() - t) * 1000)
+            n_pid2, again = pid(ns), me(ws)
+            ok = (warm == [200] * 4 and w_st in (200, 1) and w_pid == wp and n_pid == n_pid2 == np_ and wp != np_
+                  and r.status_code == 401 and r.json().get("code") == "LINK_REVOKED"
+                  and again.status_code == 401 and again.json().get("code") == "LINK_REVOKED")  # fmt: skip
+            rows.append({"cause": name, "write_pid": w_pid, "next_pid": n_pid, "write_status": w_st, "next": r.status_code,
+                         "next_code": r.json().get("code"), "next_ms": ms, "warm": warm, "ok": ok})  # fmt: skip
+            check(
+                f"r1 2 workers: {name} on pid {w_pid} → the very next call on pid {n_pid} is 401 LINK_REVOKED",
+                ok,
+                rows[-1],
+            )
+            db.users.update_one({"id": P["id"]}, {"$set": {"is_active": True}})  # undo (lab copy)
+            db.companies.update_one({"id": home}, {"$set": {"status": co_status}})
+            role = db.roles.find_one({"id": P.get("role_id")})
+            if LINK not in role["permissions"]:
+                L.tick("partner", add=(LINK,))
+            if "suspended" in name:
+                time.sleep(6)  # every process re-reads the suspended list each 5 s
+    R["revoke_2w"] = rows
+    check(
+        "r1 2 workers: all 5 causes × both directions refused on the very next call",
+        len(rows) == 10 and all(x["ok"] for x in rows),
+    )
 
 
 def overload(L, keys, secs, web_tok):
@@ -176,14 +271,19 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--overload-secs", type=int, default=60)
     ap.add_argument("--skip-receipt", action="store_true")
+    ap.add_argument("--w2", action="store_true", help="2-worker server: revocation proof + Q-255a/b + JRN-675")
     a = ap.parse_args()
     L = Lab(a.base, a.db)
-    L.people(("owner", "admin"))
+    L.people(("owner", "admin", "partner") if a.w2 else ("owner", "admin"))
     k = [L.link("owner", f"dev-r1-owner-{i}") for i in range(3)]
-    jrn672(L, k[0], k[1])
-    jrn674(L, k)
-    jrn678(L)
-    if not a.skip_receipt:
+    if a.w2:
+        revoke_2w(L)
+        jrn674(L, k)
+    else:
+        jrn672(L, k[0], k[1])
+        jrn674(L, k)
+        jrn678(L)
+    if not a.skip_receipt and not a.w2:
         jrn677(L, k[2])
     load = [
         L.link("x", f"dev-r1-load-{i:02d}", phone=ph) for i, ph in enumerate(p for p in clones(L, 7) for _ in range(3))

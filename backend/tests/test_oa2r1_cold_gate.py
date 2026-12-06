@@ -150,3 +150,101 @@ def test_owner_app_calls_take_turns_and_a_full_line_slows_down(monkeypatch):
 
     asyncio.run(go())
     assert live["peak"] == 1 and out.count(200) == 2 and (429, "SLOW_DOWN", 5) in out  # REQ-1186 / REQ-1184
+
+
+class _Coll:
+    def __init__(self, rows):
+        self.rows = rows
+
+    async def find_one(self, q, proj=None):
+        return next((r for r in self.rows if all(r.get(k) == v or (isinstance(v, dict) and r.get(k) is not None)
+                                                for k, v in q.items())), None)  # fmt: skip
+
+    async def update_one(self, q, u):
+        return None
+
+
+@pytest.fixture()
+def keyed(monkeypatch):
+    """One device key, checked once and held by this process; the 'other worker' writes only to the shared DB."""
+    st = {"stamp": "s1", "checks": 0, "revoked": False, "perm": True}
+    users, cos = [{"id": "u1", "company_id": "h", "is_active": True}], [{"id": "h", "status": "Active"}]
+    grants: list = []
+    fake = type("DB", (), {"users": _Coll(users), "companies": _Coll(cos), "user_direct_permissions": _Coll(grants),
+                           "owner_app_links": _Coll([])})()  # fmt: skip
+
+    async def check(request, home, key):
+        st["checks"] += 1
+        if st["revoked"] or not users[0]["is_active"] or cos[0]["status"] == "Suspended" or not st["perm"]:
+            raise ApiError(*OA.REVOKED)
+        return {"id": "l1", "last_seen_at": OA.now_iso()}, dict(users[0]), cos[0], {"role_names": ["Owner"]}
+
+    async def home():
+        return "h"
+
+    async def stamp():
+        return st["stamp"]
+
+    monkeypatch.setattr(OA, "db", fake)
+    monkeypatch.setattr(OA, "_check", check)
+    monkeypatch.setattr(OA, "_home", home)
+    monkeypatch.setattr(OA, "_bearer", lambda r: "key-1")
+    monkeypatch.setattr(ttlcache, "data_stamp", stamp)
+    monkeypatch.setattr(OA.S, "is_owner", lambda u: True)
+    OA._AUTH.clear()
+    yield st, users, cos, grants
+    OA._AUTH.clear()
+
+
+def _call():
+    async def go():
+        try:
+            await OA.device(None, None)
+            return 200
+        except ApiError as e:
+            return (e.status_code, e.code)
+
+    return asyncio.run(go())
+
+
+def test_a_checked_key_is_reused_while_nothing_changed(keyed):
+    st = keyed[0]
+    assert _call() == _call() == 200 and st["checks"] == 1
+
+
+@pytest.mark.parametrize("cause", ["revoke", "permission_loss", "deactivate_audited", "deactivate_ops", "suspend_ops"])
+def test_every_cause_is_refused_on_the_very_next_call(keyed, cause):
+    st, users, cos, _ = keyed
+    assert _call() == 200 and _call() == 200 and st["checks"] == 1  # this process holds the checked key
+    # the write lands on the other worker: audited writes move the shared stamp; ops edits move nothing
+    if cause == "revoke":
+        st["revoked"], st["stamp"] = True, "s2"
+    elif cause == "permission_loss":
+        st["perm"], st["stamp"] = False, "s2"
+    elif cause == "deactivate_audited":
+        users[0]["is_active"], st["stamp"] = False, "s2"
+    elif cause == "deactivate_ops":
+        users[0]["is_active"] = False
+    else:
+        cos[0]["status"] = "Suspended"
+    assert _call() == (401, "LINK_REVOKED") and st["checks"] == 2  # OA1 Q-237: the very next call
+
+
+def test_a_person_with_a_time_limited_grant_is_checked_on_every_call(keyed):
+    st, _, _, grants = keyed
+    grants.append({"user_id": "u1", "expires_at": "2099-01-01T00:00:00+00:00"})
+    assert _call() == _call() == 200 and st["checks"] == 2
+
+
+def test_the_cause_writes_move_the_shared_stamp():
+    from services import stamps
+
+    for a in (
+        "ownerapp.revoked",
+        "ownerapp.unlinked",
+        "user.update",
+        "role.update",
+        "role.deactivate",
+        "company.suspend",
+    ):
+        assert not ttlcache._NOISE.match(a) and stamps.domains_of(a) == ("other",), a  # bumped beside the audit row

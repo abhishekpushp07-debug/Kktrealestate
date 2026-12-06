@@ -132,13 +132,17 @@ async def device(request: Request, _turn=Depends(turn)) -> tuple[dict, dict]:
     home, key = await _home(), _bearer(request)
     kh, stamp = key and O.sha(key), await ttlcache.data_stamp()
     hit = _AUTH.get(kh) if kh else None
-    if hit and hit[0] == stamp and hit[1] > time.monotonic() and home not in cs.SUSPENDED:
+    if hit and hit[0] == stamp and hit[1] > time.monotonic() and await _still_on(home, hit[2][1]["id"]):
         link, user, co, eff = hit[2]  # r1: unchanged since this key was last checked (no audited write anywhere since)
     else:
         link, user, co, eff = await _check(request, home, key)
         if len(_AUTH) > 5000:
             _AUTH.clear()
-        _AUTH[kh] = (stamp, time.monotonic() + AUTH_TTL_S, (link, user, co, eff))
+        timed = await db.user_direct_permissions.find_one(
+            {"user_id": user["id"], "expires_at": {"$ne": None}}, {"_id": 1}
+        )
+        if not timed:  # a time-limited grant ends with no write: such a person is checked on every call
+            _AUTH[kh] = (stamp, time.monotonic() + AUTH_TTL_S, (link, user, co, eff))
     seen = link.get("last_seen_at")
     if not seen or datetime.fromisoformat(seen) < datetime.now(UTC) - timedelta(seconds=60):
         link["last_seen_at"] = now_iso()
@@ -146,10 +150,19 @@ async def device(request: Request, _turn=Depends(turn)) -> tuple[dict, dict]:
     return link, user | {"company": co or {}, "role_label": role_of(user, eff)}
 
 
-# r1: a checked key is reused while the shared data stamp is unchanged (every revoke, unlink, role / person / company
-# change is an audited write and moves it, on every process) and for at most AUTH_TTL_S (time-limited grants)
+# r1: a checked key is reused while the shared data stamp is unchanged (every revoke, unlink and role edit is an audited
+# write and moves it, on every process) and for at most AUTH_TTL_S; never for a person with a time-limited grant
 _AUTH: dict = {}
 AUTH_TTL_S = 30
+
+
+async def _still_on(home: str, user_id: str) -> bool:
+    """r1: person active + company not suspended, read fresh on every call (an ops edit of either moves no stamp)."""
+    u, co = await asyncio.gather(
+        db.users.find_one({"id": user_id, "company_id": home}, {"_id": 0, "is_active": 1}),
+        db.companies.find_one({"id": home}, {"_id": 0, "status": 1}),
+    )
+    return bool(u and u.get("is_active")) and (co or {}).get("status") != "Suspended" and home not in cs.SUSPENDED
 
 
 async def _check(request: Request, home: str, key: str) -> tuple:
