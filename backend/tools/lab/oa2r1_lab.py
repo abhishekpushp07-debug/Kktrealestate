@@ -174,11 +174,20 @@ def overload(L, keys, secs, web_tok):
                 i = next(seq)
             rid = REPORTS[i % 5]
             t = time.perf_counter()
-            r = s.get(L.B + f"{V1}/reports/{rid}", params=app_params(cold_filters(rid, i)), headers={"Authorization": "Bearer " + key},
-                      timeout=120)  # fmt: skip
+            try:
+                r = s.get(L.B + f"{V1}/reports/{rid}", params=app_params(cold_filters(rid, i)),
+                          headers={"Authorization": "Bearer " + key}, timeout=120)  # fmt: skip
+                row = (
+                    r.status_code,
+                    r.headers.get("Retry-After"),
+                    (r.json() if r.status_code == 429 else {}).get("code"),
+                )
+            except (
+                requests.ConnectionError
+            ) as e:  # the server dropped the call: counted as a failure (status 0), never lost
+                s, row = requests.Session(), (0, None, type(e).__name__)
             with lock:
-                out.append((r.status_code, r.headers.get("Retry-After"), (r.json() if r.status_code == 429 else {}).get("code"),
-                            round((time.perf_counter() - t) * 1000)))  # fmt: skip
+                out.append((*row, round((time.perf_counter() - t) * 1000)))
             nxt += 1.0
             time.sleep(max(0, nxt - time.monotonic()))
 
@@ -186,11 +195,16 @@ def overload(L, keys, secs, web_tok):
         s = requests.Session()
         h = {"Authorization": "Bearer " + web_tok, **BY}
         while not stop.is_set():
-            for name, (path, params) in scr.items():
-                r = s.get(L.B + path, params=params, headers=h, timeout=120)
-                web.append((name, r.status_code))
-            r = s.post(L.B + "/api/powerful/fin/FIN-1", json={"filters": {}}, headers=h, timeout=120)
-            web.append(("website FIN-1", r.status_code))
+            for name, (path, params) in [*scr.items(), ("website FIN-1", ("POST /api/powerful/fin/FIN-1", {}))]:
+                try:
+                    if path.startswith("POST "):
+                        r = s.post(L.B + path[5:], json={"filters": {}}, headers=h, timeout=120)
+                    else:
+                        r = s.get(L.B + path, params=params, headers=h, timeout=120)
+                    web.append((name, r.status_code))
+                except requests.ConnectionError:
+                    s = requests.Session()
+                    web.append((name, 0))
 
     ts = [threading.Thread(target=device, args=(k,), daemon=True) for k in keys] + [
         threading.Thread(target=staff, daemon=True)
@@ -206,8 +220,11 @@ def overload(L, keys, secs, web_tok):
     R["overload"] = {"calls": len(out), "status": st, "slow_down_429": len(slow), "slow_down_ms_max": max((x[3] for x in slow), default=0),
                      "web_status": {f"{n}:{s}": web.count((n, s)) for n, s in set(web)}}  # fmt: skip
     check(
-        "Q-255b / JRN-673 overload → 0 × 5xx; every 429 is SLOW_DOWN with Retry-After; some calls answered 200",
-        not any(s >= 500 for s in st) and all(ra and c == "SLOW_DOWN" for _, ra, c, _ in slow) and st.get(200, 0) > 0,
+        "Q-255b / JRN-673 overload → 0 × 5xx, 0 dropped calls (status 0), only 200 / 429; every 429 is SLOW_DOWN with Retry-After; some calls answered 200",
+        not any(s >= 500 or s == 0 for s in st)
+        and set(st) <= {200, 429}
+        and all(ra and c == "SLOW_DOWN" for _, ra, c, _ in slow)
+        and st.get(200, 0) > 0,
         R["overload"],
     )
     check("JRN-675 during the overload every website request (screens + a website report) answers 2xx, none 429 / SLOW_DOWN",
