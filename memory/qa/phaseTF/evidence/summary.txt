@@ -1,0 +1,12 @@
+1_rs_main | 1 failed | stage complete → bills × home_widgets | bookings: expected unchanged, before 95 → after 96;
+1_rs_pre | 1 passed |  | 
+1_sa_main | 1 failed | stage complete → bills × home_widgets | bookings: expected unchanged, before 95 → after 96;
+1_sa_pre | 1 passed |  | 
+2_rs_main | 1 passed |  | 
+2_rs_pre | 1 passed |  | 
+2_sa_main | 1 failed | stage complete → bills × home_widgets | bookings: expected unchanged, before 95 → after 96;
+2_sa_pre | 1 failed | agreement revision × home_widgets | agreement: expected Δ 0, before 63509400000 → after 63929400000;bookings: expected unchanged, before 98 → after 99;
+3_rs_main | 1 passed |  | 
+3_rs_pre | 1 passed |  | 
+3_sa_main | 1 failed | stage complete → bills × home_widgets | bookings: expected unchanged, before 95 → after 96;
+3_sa_pre | 1 failed | stage complete → bills × home_widgets | bookings: expected unchanged, before 95 → after 96;

@@ -1,0 +1,24 @@
+19:28:07 start 1_rs_pre
+19:33:37 end 1_rs_pre 1 passed, 1 warning in 267.71s (0:04:27)
+19:33:37 start 1_rs_main
+19:39:09 end 1_rs_main 1 failed, 1 warning in 269.37s (0:04:29)
+19:39:09 start 1_sa_pre
+19:44:02 end 1_sa_pre 1 passed, 1 warning in 263.89s (0:04:23)
+19:44:02 start 1_sa_main
+19:48:58 end 1_sa_main 1 failed, 1 warning in 266.41s (0:04:26)
+19:48:58 start 2_rs_pre
+19:54:27 end 2_rs_pre 1 passed, 1 warning in 264.91s (0:04:24)
+19:54:27 start 2_rs_main
+19:59:52 end 2_rs_main 1 passed, 1 warning in 263.88s (0:04:23)
+19:59:52 start 2_sa_pre
+20:04:49 end 2_sa_pre 1 failed, 1 warning in 267.46s (0:04:27)
+20:04:49 start 2_sa_main
+20:09:42 end 2_sa_main 1 failed, 1 warning in 265.41s (0:04:25)
+20:09:43 start 3_rs_pre
+20:15:12 end 3_rs_pre 1 passed, 1 warning in 267.02s (0:04:27)
+20:15:12 start 3_rs_main
+20:20:43 end 3_rs_main 1 passed, 1 warning in 268.78s (0:04:28)
+20:20:43 start 3_sa_pre
+20:25:41 end 3_sa_pre 1 failed, 1 warning in 265.01s (0:04:25)
+20:25:41 start 3_sa_main
+20:30:36 end 3_sa_main 1 failed, 1 warning in 265.03s (0:04:25)
