@@ -105,13 +105,21 @@ def q248(L, keys, secs):
         "web": {k: [] for k in scr},
         "load_status": {},
         "web_status": {},
+        "reconnects": 0,
     }
 
     def measure(arm):
         end = time.monotonic() + secs
         while time.monotonic() < end:
             for name, (path, params) in scr.items():
-                ms, r = timed(lambda path=path, params=params: c.get(L.B + path, params=params, headers=h, timeout=120))
+                while True:  # r1: an idle keep-alive the server closed (> 5 s between arms) is re-dialled, not timed
+                    try:
+                        ms, r = timed(
+                            lambda path=path, params=params: c.get(L.B + path, params=params, headers=h, timeout=120)
+                        )
+                        break
+                    except requests.ConnectionError:
+                        res["reconnects"] += 1
                 assert r.status_code == 200, (name, r.status_code)
                 res[arm][name].append(ms)
 
@@ -150,7 +158,7 @@ def q248(L, keys, secs):
     allw = p95([x for v in res["web"].values() for x in v])
     return {"screens": table, "all_base_p95": allb, "all_load_p95": alll, "all_change_pct": round((alll - allb) * 100 / allb, 1),
             "all_web_load_p95": allw, "all_web_change_pct": round((allw - allb) * 100 / allb, 1),
-            "load_calls": res["load_status"], "web_calls": res["web_status"], "devices": len(keys)}  # fmt: skip
+            "load_calls": res["load_status"], "web_calls": res["web_status"], "devices": len(keys), "reconnects": res["reconnects"]}  # fmt: skip
 
 
 def clones(L, n):
