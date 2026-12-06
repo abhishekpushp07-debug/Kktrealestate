@@ -164,6 +164,7 @@ def overload(L, keys, secs, web_tok):
     """JRN-673 / JRN-675 / Q-255b: len(keys) devices × 60 cold calls a minute; meanwhile staff use the website."""
     stop, out, web, lock = threading.Event(), [], [], threading.Lock()
     scr = {n: v for n, v in screens(L.B, {"Authorization": "Bearer " + web_tok}).items() if not v[0].startswith("POST")}
+    scr["receipts list"] = ("/api/payments", {"page_size": 50})  # JRN-675: Home, Bookings, Receipts + a website report
     seq = iter(range(10**6))
 
     def device(key):
