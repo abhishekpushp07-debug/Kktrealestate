@@ -1,0 +1,137 @@
+COMMIT 0489602:3675999 files: tests/test_phase_p2.py tests/test_phase_ps_pricing.py tests/test_phase_q.py tests/test_phase_s1_templates.py tests/test_phase_s2_api.py tests/test_phase_s2_wording.py tests/test_phase_s3_allocation.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
+rootdir: /app/backend
+configfile: pytest.ini
+plugins: anyio-4.15.1, asyncio-1.4.0, xdist-3.8.0, platformdirs-4.13.5, locust-2.47.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+created: 2/2 workers
+2 workers [48 items]
+
+scheduling tests via LoadScopeScheduling
+
+tests/test_phase_q.py::test_channel_interface_and_not_configured 
+tests/test_phase_ps_pricing.py::test_generated_flats_have_no_area_or_price 
+[gw1] [  2%] PASSED tests/test_phase_q.py::test_channel_interface_and_not_configured 
+tests/test_phase_q.py::test_pick_channel_consent_and_contact 
+[gw1] [  4%] PASSED tests/test_phase_q.py::test_pick_channel_consent_and_contact 
+tests/test_phase_q.py::test_template_render_en_hi_and_unknown_placeholder 
+[gw1] [  6%] PASSED tests/test_phase_q.py::test_template_render_en_hi_and_unknown_placeholder 
+tests/test_phase_q.py::test_send_window_and_thresholds 
+[gw1] [  8%] PASSED tests/test_phase_q.py::test_send_window_and_thresholds 
+tests/test_phase_q.py::test_reminder_settings_api_validation 
+[gw1] [ 10%] PASSED tests/test_phase_q.py::test_reminder_settings_api_validation 
+tests/test_phase_q.py::test_send_now_registers_document_message_and_timeline 
+[gw0] [ 12%] PASSED tests/test_phase_ps_pricing.py::test_generated_flats_have_no_area_or_price 
+tests/test_phase_ps_pricing.py::test_booked_flat_is_locked_individually 
+[gw0] [ 14%] PASSED tests/test_phase_ps_pricing.py::test_booked_flat_is_locked_individually 
+tests/test_phase_ps_pricing.py::test_structure_edit_previews_and_refuses_to_drop_booked_floors 
+[gw1] [ 16%] PASSED tests/test_phase_q.py::test_send_now_registers_document_message_and_timeline 
+tests/test_phase_q.py::test_dedupe_unique_per_booking_threshold 
+[gw1] [ 18%] PASSED tests/test_phase_q.py::test_dedupe_unique_per_booking_threshold 
+tests/test_phase_q.py::test_nightly_job_runs_isolated_and_defers_outside_window 
+[gw0] [ 20%] PASSED tests/test_phase_ps_pricing.py::test_structure_edit_previews_and_refuses_to_drop_booked_floors 
+tests/test_phase_ps_pricing.py::test_project_pricing_setup_roundtrip 
+[gw1] [ 22%] PASSED tests/test_phase_q.py::test_nightly_job_runs_isolated_and_defers_outside_window 
+tests/test_phase_q.py::test_void_watermark_deterministic 
+[gw0] [ 25%] PASSED tests/test_phase_ps_pricing.py::test_project_pricing_setup_roundtrip 
+tests/test_phase_ps_pricing.py::test_migration_every_flat_has_saleable_and_pricing_status 
+[gw0] [ 27%] PASSED tests/test_phase_ps_pricing.py::test_migration_every_flat_has_saleable_and_pricing_status 
+tests/test_phase_ps_pricing.py::test_no_super_builtup_labels_in_frontend_or_documents 
+[gw0] [ 29%] PASSED tests/test_phase_ps_pricing.py::test_no_super_builtup_labels_in_frontend_or_documents 
+tests/test_phase_ps_pricing.py::test_api_outputs_expose_saleable_only 
+[gw0] [ 31%] PASSED tests/test_phase_ps_pricing.py::test_api_outputs_expose_saleable_only 
+tests/test_phase_ps_pricing.py::test_type_change_marks_review_and_keep_values 
+[gw1] [ 33%] PASSED tests/test_phase_q.py::test_void_watermark_deterministic 
+tests/test_phase_q.py::test_trends_tie_out_with_collections_report 
+[gw0] [ 35%] PASSED tests/test_phase_ps_pricing.py::test_type_change_marks_review_and_keep_values 
+tests/test_phase_ps_pricing.py::test_legacy_patch_accepts_pricing_fields 
+[gw1] [ 37%] PASSED tests/test_phase_q.py::test_trends_tie_out_with_collections_report 
+tests/test_phase_q.py::test_customer_consent_fields_roundtrip 
+[gw1] [ 39%] PASSED tests/test_phase_q.py::test_customer_consent_fields_roundtrip 
+tests/test_phase_p2.py::test_cancelled_booking_demands_are_closed_everywhere 
+[gw0] [ 41%] PASSED tests/test_phase_ps_pricing.py::test_legacy_patch_accepts_pricing_fields 
+tests/test_phase_ps_pricing.py::test_breakdown_preview_and_migration 
+[gw0] [ 43%] PASSED tests/test_phase_ps_pricing.py::test_breakdown_preview_and_migration 
+tests/test_phase_ps_pricing.py::test_booking_with_breakdown_demands_gst_proportionally 
+[gw1] [ 45%] PASSED tests/test_phase_p2.py::test_cancelled_booking_demands_are_closed_everywhere 
+tests/test_phase_p2.py::test_void_reports_real_ledger_delta_zero_when_ledger_never_held_it 
+[gw0] [ 47%] PASSED tests/test_phase_ps_pricing.py::test_booking_with_breakdown_demands_gst_proportionally 
+tests/test_phase_ps_pricing.py::test_booking_accepts_own_attached_slot_and_cancel_restores_attached 
+[gw1] [ 50%] PASSED tests/test_phase_p2.py::test_void_reports_real_ledger_delta_zero_when_ledger_never_held_it 
+tests/test_phase_p2.py::test_register_overdue_equals_outstanding_report_overdue 
+[gw0] [ 52%] PASSED tests/test_phase_ps_pricing.py::test_booking_accepts_own_attached_slot_and_cancel_restores_attached 
+tests/test_phase_ps_pricing.py::test_floor_and_structure_edits_never_delete_a_booked_flat 
+[gw1] [ 54%] PASSED tests/test_phase_p2.py::test_register_overdue_equals_outstanding_report_overdue 
+tests/test_phase_p2.py::test_share_link_signed_expired_and_tampered 
+[gw0] [ 56%] PASSED tests/test_phase_ps_pricing.py::test_floor_and_structure_edits_never_delete_a_booked_flat 
+tests/test_phase_ps_pricing.py::test_one_parking_slot_cannot_be_allotted_twice 
+[gw1] [ 58%] PASSED tests/test_phase_p2.py::test_share_link_signed_expired_and_tampered 
+tests/test_phase_p2.py::test_customer360_live_bookings_rule_and_portal_flag 
+[gw1] [ 60%] PASSED tests/test_phase_p2.py::test_customer360_live_bookings_rule_and_portal_flag 
+tests/test_phase_p2.py::test_reports_accept_date_from_date_to 
+[gw0] [ 62%] PASSED tests/test_phase_ps_pricing.py::test_one_parking_slot_cannot_be_allotted_twice 
+tests/test_phase_ps_pricing.py::test_snapshot_tolerates_legacy_lines 
+[gw0] [ 64%] PASSED tests/test_phase_ps_pricing.py::test_snapshot_tolerates_legacy_lines 
+tests/test_phase_ps_pricing.py::test_loadtest_projects_hidden_from_reports_unless_explicit 
+[gw1] [ 66%] PASSED tests/test_phase_p2.py::test_reports_accept_date_from_date_to 
+tests/test_phase_s1_templates.py::test_templates_end_to_end 
+[gw0] [ 68%] PASSED tests/test_phase_ps_pricing.py::test_loadtest_projects_hidden_from_reports_unless_explicit 
+tests/test_phase_s2_api.py::TestAgreementSigned::test_mark_whatsapp_then_restore 
+[gw0] [ 70%] PASSED tests/test_phase_s2_api.py::TestAgreementSigned::test_mark_whatsapp_then_restore 
+tests/test_phase_s2_api.py::TestAgreementSigned::test_invalid_mode_422 
+[gw0] [ 72%] PASSED tests/test_phase_s2_api.py::TestAgreementSigned::test_invalid_mode_422 
+tests/test_phase_s2_api.py::TestAgreementSigned::test_unknown_booking_404 
+[gw0] [ 75%] PASSED tests/test_phase_s2_api.py::TestAgreementSigned::test_unknown_booking_404 
+tests/test_phase_s2_wording.py::test_user_facing_wording_is_clean 
+[gw0] [ 77%] PASSED tests/test_phase_s2_wording.py::test_user_facing_wording_is_clean 
+tests/test_phase_s2_wording.py::test_sidebar_has_nine_primary_areas 
+[gw0] [ 79%] PASSED tests/test_phase_s2_wording.py::test_sidebar_has_nine_primary_areas 
+tests/test_phase_s2_wording.py::test_booking_wizard_has_three_steps 
+[gw0] [ 81%] PASSED tests/test_phase_s2_wording.py::test_booking_wizard_has_three_steps 
+tests/test_phase_s3_allocation.py::test_auto_allocation_oldest_first_then_advance_and_reversal 
+[gw1] [ 83%] PASSED tests/test_phase_s1_templates.py::test_templates_end_to_end 
+tests/test_phase_s1_templates.py::test_no_internal_words_on_project_and_masters_pages 
+[gw1] [ 85%] PASSED tests/test_phase_s1_templates.py::test_no_internal_words_on_project_and_masters_pages 
+tests/test_phase_s1_templates.py::test_tower_from_template_never_silent_about_payment_plans 
+[gw1] [ 87%] PASSED tests/test_phase_s1_templates.py::test_tower_from_template_never_silent_about_payment_plans 
+tests/test_phase_s1_templates.py::test_payment_allocation_flag_and_agreement_signed 
+[gw1] [ 89%] FAILED tests/test_phase_s1_templates.py::test_payment_allocation_flag_and_agreement_signed 
+tests/test_phase_s2_api.py::TestPaymentAllocation::test_invalid_allocation_422 
+[gw1] [ 91%] PASSED tests/test_phase_s2_api.py::TestPaymentAllocation::test_invalid_allocation_422 
+tests/test_phase_s2_api.py::TestPaymentAllocation::test_auto_allocation_persisted 
+[gw1] [ 93%] PASSED tests/test_phase_s2_api.py::TestPaymentAllocation::test_auto_allocation_persisted 
+[gw0] [ 95%] PASSED tests/test_phase_s3_allocation.py::test_auto_allocation_oldest_first_then_advance_and_reversal 
+tests/test_phase_s3_allocation.py::test_auto_allocation_rejects_bad_flag 
+[gw0] [ 97%] PASSED tests/test_phase_s3_allocation.py::test_auto_allocation_rejects_bad_flag 
+tests/test_phase_s3_allocation.py::test_get_payment_includes_allocations_and_partial_detail 
+[gw0] [100%] PASSED tests/test_phase_s3_allocation.py::test_get_payment_includes_allocations_and_partial_detail 
+
+=================================== FAILURES ===================================
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+E   AssertionError: {"detail":"Agreement already marked signed — use “Correct signed date” to change it","code":"ALREADY_SIGNED","request_id":"bb0f17fe14fa40bd","error":{"code":"ALREADY_SIGNED","message":"Agreement already marked signed — use “Correct signed date” to change it","details":[],"request_id":"bb0f17fe14fa40bd"}}
+    assert 409 == 200
+     +  where 409 = <Response [409]>.status_code
+/app/backend/tests/test_phase_s1_templates.py:337: AssertionError: {"detail":"Agreement already marked signed — use “Correct signed date” to change it","code":"ALREADY_SIGNED","request_id":"bb0f17fe14fa40bd","error":{"code":"ALREADY_SIGNED","message":"Agreement already marked signed — use “Correct signed date” to change it","details":[],"request_id":"bb0f17fe14fa40bd"}}
+=============================== warnings summary ===============================
+tests/test_phase_q.py::test_pick_channel_consent_and_contact
+tests/test_phase_ps_pricing.py::test_legacy_patch_accepts_pricing_fields
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+  /root/.venv/lib/python3.11/site-packages/pypdf/_page.py:1368: DeprecationWarning: Calling `PageObject.replace_contents()` for pages not assigned to a writer is deprecated and will be removed in pypdf 7.0.0. Attach the page to the writer first or use `PdfWriter(clone_from=...)` directly. The existing approach has proved being unreliable.
+    self.replace_contents(ContentStream(new_content_array, self.pdf))
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_phase_s1_templates.py::test_payment_allocation_flag_and_agreement_signed
+================== 1 failed, 47 passed, 10 warnings in 19.63s ==================
+================== 1 failed, 47 passed, 10 warnings in 19.63s ==================

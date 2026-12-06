@@ -1,0 +1,322 @@
+{
+ "vus": 10,
+ "duration_s": 62,
+ "requests": 960,
+ "rps": 15.5,
+ "stopped": null,
+ "errors": {
+  "401": 49,
+  "403": 21,
+  "journeys_cut_at_stage_end": 0
+ },
+ "assertions": {
+  "lead_created:ok": 69,
+  "lead_converted:ok": 69,
+  "booking_created:ok": 68,
+  "booking_on_v2_price_card:ok": 68,
+  "payment_posted:ok": 66,
+  "c360_shows_booking:ok": 64,
+  "ledger_received_equals_payment:ok": 64,
+  "ledger_bill_raised_positive:FAIL": 47,
+  "inventory_flat_booked:ok": 64,
+  "receipt_pdf:ok": 64,
+  "demand_register:ok": 60,
+  "project_statement:ok": 60,
+  "stage_demands_match_active_bookings:ok": 5,
+  "documents_register:ok": 5,
+  "ledger_bill_raised_positive:ok": 17,
+  "demand_register:FAIL": 8,
+  "project_statement:FAIL": 8,
+  "c360_shows_booking:FAIL": 4,
+  "ledger_loaded:FAIL": 4,
+  "inventory_flat_booked:FAIL": 4,
+  "receipt_pdf:FAIL": 2,
+  "lead_created:FAIL": 35,
+  "payment_posted:FAIL": 2,
+  "booking_created:FAIL": 1,
+  "flat_dropped_from_pool": 1,
+  "integrity_ok_after_stage:FAIL": 1
+ },
+ "failed_assertions": [
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  },
+  {
+   "assertion": "demand_register",
+   "detail": "demand register failed"
+  },
+  {
+   "assertion": "project_statement",
+   "detail": "project statement failed"
+  },
+  {
+   "assertion": "c360_shows_booking",
+   "detail": "booking missing in Customer 360 ledgers (0 ledgers)"
+  }
+ ],
+ "groups": {
+  "bookings": {
+   "n": 79,
+   "p50": 77.2,
+   "p95": 213.1,
+   "p99": 237.0
+  },
+  "construction": {
+   "n": 12,
+   "p50": 7.6,
+   "p95": 305.7,
+   "p99": 305.7
+  },
+  "customers": {
+   "n": 206,
+   "p50": 16.7,
+   "p95": 33.0,
+   "p99": 52.6
+  },
+  "demand_register": {
+   "n": 68,
+   "p50": 14.4,
+   "p95": 27.9,
+   "p99": 39.0
+  },
+  "documents": {
+   "n": 5,
+   "p50": 19.1,
+   "p95": 35.4,
+   "p99": 35.4
+  },
+  "flats": {
+   "n": 68,
+   "p50": 10.3,
+   "p95": 23.7,
+   "p99": 32.5
+  },
+  "leads": {
+   "n": 173,
+   "p50": 26.0,
+   "p95": 89.2,
+   "p99": 94.9
+  },
+  "ledger": {
+   "n": 68,
+   "p50": 6.6,
+   "p95": 14.6,
+   "p99": 24.8
+  },
+  "login": {
+   "n": 10,
+   "p50": 209.0,
+   "p95": 211.0,
+   "p99": 211.0
+  },
+  "other": {
+   "n": 69,
+   "p50": 21.5,
+   "p95": 44.7,
+   "p99": 62.8
+  },
+  "payments": {
+   "n": 68,
+   "p50": 61.3,
+   "p95": 103.1,
+   "p99": 166.6
+  },
+  "project_statement": {
+   "n": 68,
+   "p50": 15.1,
+   "p95": 33.1,
+   "p99": 92.5
+  },
+  "receipt_pdf": {
+   "n": 66,
+   "p50": 7.7,
+   "p95": 15.7,
+   "p99": 19.5
+  }
+ }
+}

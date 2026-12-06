@@ -1,0 +1,14 @@
+{"bookings": ["fe1e80b71d4582bd", 88], "demands": ["51e18ece5fb0ccbe", 709], "receipts": ["e3b0c44298fc1c14", 0], "ledger_entries": ["56a20ae52588fbb9", 3031], "payment_plans_used": ["99288011ec114871", 7]}
+Traceback (most recent call last):
+  File "/app/backend/tools/checksum_3p.py", line 33, in <module>
+    before = json.load(open(sys.argv[1]))
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/json/__init__.py", line 293, in load
+    return loads(fp.read(),
+           ^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/json/decoder.py", line 340, in decode
+    raise JSONDecodeError("Extra data", s, end)
+json.decoder.JSONDecodeError: Extra data: line 2 column 1 (char 207)

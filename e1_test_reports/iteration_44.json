@@ -1,0 +1,11 @@
+{"iteration":44,"phase":"3o","mode":"retest","passed":8,"failed":0,"bugs":[],"action_items":[],"retest_needed":false,
+"checks":[
+{"criterion":"JRN-360 Payment dues bills raised remark","name":"tscheck-3o-remark-alert-everywhere","lane":"browser","status":"passed","evidence":"Previously failed check re-run by name: PASSED (home, desk, c360, payment-dues screenshots)"},
+{"criterion":"JRN-360 remark on demand register / upcoming dues API","name":"test_tscheck_3o_remark_everywhere.py","lane":"backend","status":"passed","evidence":"pytest passed"},
+{"criterion":"3O regression","name":"tscheck-3o-booking-overflow-bills","lane":"browser","status":"passed","evidence":"PASSED"},
+{"criterion":"3O regression","name":"tscheck-3o-reports-no-held-column","lane":"browser","status":"passed","evidence":"PASSED"},
+{"criterion":"3O regression","name":"test_tscheck_3o_agreement_after.py","lane":"backend","status":"passed","evidence":"pytest passed"},
+{"criterion":"3O regression","name":"test_tscheck_3o_overflow.py","lane":"backend","status":"passed","evidence":"pytest passed"},
+{"criterion":"3O regression","name":"test_tscheck_3o_nothing_else.py","lane":"backend","status":"passed","evidence":"pytest passed"},
+{"criterion":"3O regression (suite)","name":"3o-backend-suite","lane":"backend","status":"passed","evidence":"4 passed in 5.05s"}
+]}

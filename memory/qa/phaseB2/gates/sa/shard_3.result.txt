@@ -1,0 +1,2 @@
+FAILED tests/test_frontend_guard_scan.py::test_mutation_buttons_are_permission_guarded
+1 failed, 322 passed, 5 skipped, 4 warnings in 252.24s (0:04:12)

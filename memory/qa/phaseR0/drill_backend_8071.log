@@ -1,0 +1,1153 @@
+(trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "/root/.venv/lib/python3.11/site-packages/passlib/handlers/bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+index audit_logs.id skipped: An existing index has the same name as the requested index. When index names are not specified, they are auto generated 
+[startup] indexes ensured in 0.10s
+UoW mode: ordered-writes+compensation
+KKT backend serving after 0.11s (uow=ordered-writes+compensation); background startup tasks running
+Object storage initialized
+{"request_id": "c70a66a163b94779", "method": "GET", "path": "/api/reports/demand-vs-collection", "status": 200, "duration_ms": 40.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/demand-vs-collection "HTTP/1.1 200 OK"
+{"request_id": "f41d0f7087774031", "method": "GET", "path": "/api/reports/v3/customer-status", "status": 200, "duration_ms": 57.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/customer-status?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "99c580d198a0411f", "method": "GET", "path": "/api/reports/v3/customer-statement", "status": 200, "duration_ms": 7.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/customer-statement?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "ea0da99db6404cba", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 4.3, "user_id": null}
+{"request_id": "05a1229dd4d44570", "method": "GET", "path": "/api/reports/v3/customer-ageing", "status": 200, "duration_ms": 8.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/customer-ageing?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "861faf11abcb48af", "method": "GET", "path": "/api/reports/v3/advance-holders", "status": 200, "duration_ms": 4.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/advance-holders?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "600f707d127c4301", "method": "GET", "path": "/api/reports/v3/call-list", "status": 200, "duration_ms": 7.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/call-list?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "cacd9a26fa5f4960", "method": "GET", "path": "/api/reports/v3/kyc-pending", "status": 200, "duration_ms": 9.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/kyc-pending?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "3b687bc0deea4ffe", "method": "GET", "path": "/api/reports/v3/payment-behaviour", "status": 200, "duration_ms": 21.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/payment-behaviour?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "cb437d2d8a2d470c", "method": "GET", "path": "/api/reports/v3/customer-directory", "status": 200, "duration_ms": 15.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/customer-directory?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "d2be2c01a07f400f", "method": "GET", "path": "/api/reports/v3/cancelled-customers", "status": 200, "duration_ms": 12.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/cancelled-customers?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "6ec26f4ab0554359", "method": "GET", "path": "/api/reports/v3/collections", "status": 200, "duration_ms": 48.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/collections?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "2d434acacecb4e1a", "method": "GET", "path": "/api/reports/roznamcha-summary", "status": 200, "duration_ms": 212.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/roznamcha-summary?group_by=day&from_date=2026-04-01&to_date=2026-11-22 "HTTP/1.1 200 OK"
+{"request_id": "71ba3d7715824bad", "method": "GET", "path": "/api/reports/v3/day-book", "status": 200, "duration_ms": 224.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/day-book?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "e41ecb6213f24953", "method": "GET", "path": "/api/reports/bank-receipts", "status": 200, "duration_ms": 20.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/bank-receipts?from_date=2026-04-01&to_date=2026-11-22 "HTTP/1.1 200 OK"
+{"request_id": "76e9b0a96d794ca7", "method": "GET", "path": "/api/reports/v3/bank-receipts", "status": 200, "duration_ms": 30.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/bank-receipts?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "1438483db8be4ac5", "method": "GET", "path": "/api/reports/cheques", "status": 200, "duration_ms": 11.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/cheques "HTTP/1.1 200 OK"
+{"request_id": "994b5a14c8bf4ad2", "method": "GET", "path": "/api/reports/v3/cheques", "status": 200, "duration_ms": 24.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/cheques?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "6cb73aed86894ef2", "method": "GET", "path": "/api/reports/demand-vs-collection", "status": 200, "duration_ms": 18.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/demand-vs-collection?include_cancelled=true "HTTP/1.1 200 OK"
+{"request_id": "b81d7626a7414246", "method": "GET", "path": "/api/reports/v3/bills-vs-collection", "status": 200, "duration_ms": 34.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/bills-vs-collection?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "6252e1d610a14d1e", "method": "GET", "path": "/api/reports/v3/outstanding", "status": 200, "duration_ms": 17.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/outstanding?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "b9acb94405084046", "method": "GET", "path": "/api/reports/cash-vs-account", "status": 200, "duration_ms": 10.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/cash-vs-account?group_by=booking "HTTP/1.1 200 OK"
+{"request_id": "b666ca347313470f", "method": "GET", "path": "/api/reports/v3/cash-vs-account", "status": 200, "duration_ms": 25.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/cash-vs-account?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "5f56b96db6b6422b", "method": "GET", "path": "/api/reports/other-charges", "status": 200, "duration_ms": 10.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/other-charges?group_by=booking "HTTP/1.1 200 OK"
+{"request_id": "031f8c9c4b544ff9", "method": "GET", "path": "/api/reports/v3/other-charges", "status": 200, "duration_ms": 26.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/other-charges?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "b3e763923b7c4b56", "method": "GET", "path": "/api/reports/receivables-forecast", "status": 200, "duration_ms": 18.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/receivables-forecast?group_by=booking "HTTP/1.1 200 OK"
+{"request_id": "93f4de8cc284405c", "method": "GET", "path": "/api/reports/v3/receivables-forecast", "status": 200, "duration_ms": 30.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/receivables-forecast?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "61bef2d4d85047ca", "method": "GET", "path": "/api/reports/waiver-register", "status": 200, "duration_ms": 2.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/waiver-register?from_date=2026-04-01&to_date=2026-11-22 "HTTP/1.1 200 OK"
+{"request_id": "c077194e6b1c4ac2", "method": "GET", "path": "/api/reports/v3/waivers", "status": 200, "duration_ms": 11.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/waivers?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "7f935484ef3b46cc", "method": "GET", "path": "/api/reports/v3/booking-register", "status": 200, "duration_ms": 15.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/booking-register?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "a96eb4a0a3a84d11", "method": "GET", "path": "/api/reports/v3/sales-summary", "status": 200, "duration_ms": 6.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/sales-summary?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "430cd0cd56514ca7", "method": "GET", "path": "/api/reports/discount-register", "status": 200, "duration_ms": 6.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/discount-register?group_by=booking&from_date=2026-04-01&to_date=2026-11-22 "HTTP/1.1 200 OK"
+{"request_id": "672ad72ac5f34c1e", "method": "GET", "path": "/api/reports/v3/discount-register", "status": 200, "duration_ms": 18.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/discount-register?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "39dbf277a8574abb", "method": "GET", "path": "/api/reports/v3/plan-position", "status": 200, "duration_ms": 7.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/plan-position?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "b0b9befd8e6c4bc8", "method": "GET", "path": "/api/reports/v3/agreements", "status": 200, "duration_ms": 7.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/agreements?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "8447a1b09de644c1", "method": "GET", "path": "/api/reports/cancellations", "status": 200, "duration_ms": 4.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/cancellations?from_date=2026-04-01&to_date=2026-11-22 "HTTP/1.1 200 OK"
+{"request_id": "e2f1440700124bfe", "method": "GET", "path": "/api/reports/v3/cancellations", "status": 200, "duration_ms": 12.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/cancellations?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "4a0ce62924414ffe", "method": "GET", "path": "/api/reports/v3/transfers", "status": 200, "duration_ms": 8.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/transfers?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "e60f3eca972d4a05", "method": "GET", "path": "/api/reports/sales-team", "status": 200, "duration_ms": 33.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/sales-team?from_date=2026-04-01&to_date=2026-11-22 "HTTP/1.1 200 OK"
+{"request_id": "7b31393b5e934731", "method": "GET", "path": "/api/reports/v3/sales-team", "status": 200, "duration_ms": 42.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/sales-team?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "7eb23ca7ba8e4618", "method": "GET", "path": "/api/reports/v3/realised-rate", "status": 200, "duration_ms": 7.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/realised-rate?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "95a944ef283b4d6d", "method": "GET", "path": "/api/reports/v3/booking-health", "status": 200, "duration_ms": 7.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/booking-health?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "b7a394f252904c0c", "method": "GET", "path": "/api/reports/v3/project-statement", "status": 200, "duration_ms": 4.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/project-statement?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "2d059cc5dca44fa3", "method": "GET", "path": "/api/reports/v3/inventory-status", "status": 200, "duration_ms": 26.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/inventory-status?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "8ad06535826f4063", "method": "GET", "path": "/api/reports/v3/stacking-plan", "status": 200, "duration_ms": 7.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/stacking-plan?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "44c0d8bd00c84c3f", "method": "GET", "path": "/api/reports/v3/price-list", "status": 200, "duration_ms": 6.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/price-list?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "a80fe1c2ec8941ff", "method": "GET", "path": "/api/reports/v3/hold-register", "status": 200, "duration_ms": 5.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/hold-register?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "38e2749247ff44d0", "method": "GET", "path": "/api/reports/v3/landowner", "status": 200, "duration_ms": 3.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/landowner?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "4ec6d8e7fc564d71", "method": "GET", "path": "/api/reports/v3/parking", "status": 200, "duration_ms": 10.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/parking?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "5b28f07c05ea43f2", "method": "GET", "path": "/api/reports/construction-vs-plan", "status": 200, "duration_ms": 20.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/construction-vs-plan "HTTP/1.1 200 OK"
+{"request_id": "5ea1a71dd2684476", "method": "GET", "path": "/api/reports/v3/construction-vs-plan", "status": 200, "duration_ms": 31.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/construction-vs-plan?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "54f0985b2ea74dfb", "method": "GET", "path": "/api/reports/v3/stage-bills", "status": 200, "duration_ms": 4.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/stage-bills?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "817556507aef416f", "method": "GET", "path": "/api/reports/v3/sales-velocity", "status": 200, "duration_ms": 7.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/sales-velocity?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "9a462a3f93664cef", "method": "GET", "path": "/api/reports/v3/lead-funnel", "status": 200, "duration_ms": 23.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/lead-funnel?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "34a5daa3738a43f8", "method": "GET", "path": "/api/reports/v3/lead-register", "status": 200, "duration_ms": 5.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/lead-register?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "2c0e21280f0c4d75", "method": "GET", "path": "/api/reports/v3/source-performance", "status": 200, "duration_ms": 4.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/source-performance?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "f7ea27deb7bf4ced", "method": "GET", "path": "/api/reports/v3/follow-ups", "status": 200, "duration_ms": 3.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/follow-ups?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "83e88e8967124955", "method": "GET", "path": "/api/reports/v3/visit-register", "status": 200, "duration_ms": 6.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/visit-register?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "2d0664de6f5a487c", "method": "GET", "path": "/api/reports/site-visits", "status": 200, "duration_ms": 5.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/site-visits?from_date=2026-04-01&to_date=2026-11-22 "HTTP/1.1 200 OK"
+{"request_id": "42ffd17f78234ef4", "method": "GET", "path": "/api/reports/v3/visit-conversion", "status": 200, "duration_ms": 14.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/visit-conversion?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "d48d0beed7994573", "method": "GET", "path": "/api/reports/v3/lost-leads", "status": 200, "duration_ms": 3.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/lost-leads?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "d3a48ae2e28c451c", "method": "GET", "path": "/api/reports/v3/response-time", "status": 200, "duration_ms": 4.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/response-time?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "08b2ee54acd5499d", "method": "GET", "path": "/api/reports/v3/team-pipeline", "status": 200, "duration_ms": 5.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/team-pipeline?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "c0aab1255cd147f4", "method": "GET", "path": "/api/reports/v3/lead-ageing", "status": 200, "duration_ms": 4.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/lead-ageing?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "b4b2f1f8de8d451a", "method": "GET", "path": "/api/reports/service-sla", "status": 200, "duration_ms": 3.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/service-sla?from_date=2026-04-01&to_date=2026-11-22 "HTTP/1.1 200 OK"
+{"request_id": "e69234b0ac7b459e", "method": "GET", "path": "/api/reports/v3/service-sla", "status": 200, "duration_ms": 11.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/service-sla?page_size=50 "HTTP/1.1 200 OK"
+[startup] start-up for build 80b4184 ran on another replica; skipping migrations here
+{"request_id": "54d0f0b3dcea40c5", "method": "POST", "path": "/api/auth/login", "status": 200, "duration_ms": 1475.5, "user_id": null, "slow": true}
+{"request_id": "8ceb2706d54a404f", "method": "GET", "path": "/api/master/payment-modes", "status": 200, "duration_ms": 6.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "105741a4c99a4372", "method": "GET", "path": "/api/master/bank-accounts", "status": 200, "duration_ms": 5.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "cf5cdb4ed4f9439e", "method": "GET", "path": "/api/bookings", "status": 200, "duration_ms": 98.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "910deb2232d04df5", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 104.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "cd57c4cd39ce4b95", "method": "GET", "path": "/api/bookings/0014e897-4f00-4eda-ba10-2ac54c20af9d/ledger", "status": 200, "duration_ms": 9.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "73ed5fdd495e49e1", "method": "GET", "path": "/api/bookings/03b4899f-c633-48c1-ab43-2b94d0b2ebc4/ledger", "status": 200, "duration_ms": 9.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "abb9fff30d2d4a9d", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 15.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "daa085c33f7a4382", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 55.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a64d10269ccd46f9", "method": "GET", "path": "/api/bookings/03be9f45-b5eb-4afa-8156-4f6a2338e0ca/ledger", "status": 200, "duration_ms": 9.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "3cfef4e26601436d", "method": "GET", "path": "/api/bookings/03eeabea-3f08-4ac6-bfac-dbb59000eed2/ledger", "status": 200, "duration_ms": 8.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "23078f99da66477d", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 57.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "7449c782f43543b9", "method": "GET", "path": "/api/bookings/074f5998-07b5-4b16-8a59-829d47fae3f6/ledger", "status": 200, "duration_ms": 8.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d76c6710974a4c76", "method": "GET", "path": "/api/bookings/091d4e01-185b-4cac-a4c3-3bfdeaa7f3d3/ledger", "status": 200, "duration_ms": 8.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "e82add10954640a1", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 56.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "6dccd039f7c04435", "method": "GET", "path": "/api/bookings/0c2edfc5-e391-429b-b952-7bcf3809a486/ledger", "status": 200, "duration_ms": 11.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "22d60b6645ef4b5f", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "da07a69211184d8c", "method": "GET", "path": "/api/bookings/14bf8a74-eb01-449f-b547-8ace7b416ad9/ledger", "status": 200, "duration_ms": 9.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "44dd320f975945ff", "method": "GET", "path": "/api/bookings/1628b4ad-54e3-443d-8a95-00ad1a6c9ab2/ledger", "status": 200, "duration_ms": 10.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "fb6c862f16024efd", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "bc22a02bd1794b11", "method": "GET", "path": "/api/bookings/1d93ac78-ce5d-42a9-8805-d240634e0707/ledger", "status": 200, "duration_ms": 7.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "07370fe496aa4f28", "method": "GET", "path": "/api/bookings/221aed5c-e0fe-41b8-a838-18728ce00c8d/ledger", "status": 200, "duration_ms": 9.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0ff23b5b422c49af", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 14.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a2b2745051aa4fb9", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 16.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "43323903aa8e4c20", "method": "GET", "path": "/api/bookings/2a620add-c109-4ef8-b414-31e183e72258/ledger", "status": 200, "duration_ms": 8.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "0ee2eebf1c624ac5", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 56.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ef937b5c224142ef", "method": "GET", "path": "/api/bookings/2b3a2382-b009-42cf-9169-74060cef58c5/ledger", "status": 200, "duration_ms": 6.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "65079000ce5d48bb", "method": "GET", "path": "/api/bookings/2cc2fde5-6973-4ef6-8315-f92570e579b2/ledger", "status": 200, "duration_ms": 8.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "9dabc599baa24cfe", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "436dcd28339e479c", "method": "GET", "path": "/api/bookings/31dc0d65-1bb4-4a67-8174-2d839b2a5806/ledger", "status": 200, "duration_ms": 12.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "eac9d294515a4d55", "method": "GET", "path": "/api/bookings/32eb11da-34d4-42fd-a32e-229020a90491/ledger", "status": 200, "duration_ms": 8.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "97d98af933b649ef", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 57.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "cd77c181cbc047b0", "method": "GET", "path": "/api/bookings/355bff3c-5584-4c19-931f-c2a04f15a7fb/ledger", "status": 200, "duration_ms": 9.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "dd6b4901ff344657", "method": "GET", "path": "/api/bookings/3d4411a0-e4fe-49ea-845c-87c32a9e5330/ledger", "status": 200, "duration_ms": 8.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "eeff87bea45f448e", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1803e79a0ade4857", "method": "GET", "path": "/api/bookings/3fb5ce4a-d272-4104-b948-6ae8ea4d987d/ledger", "status": 200, "duration_ms": 9.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "6299252e23c546f3", "method": "GET", "path": "/api/bookings/401c119f-db22-4081-823c-0505e79f4d7e/ledger", "status": 200, "duration_ms": 8.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "cdea7a9a5e644133", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "07a5dfe22563451d", "method": "GET", "path": "/api/bookings/40b7d651-97c7-4490-8ab8-bdb7f52eddd1/ledger", "status": 200, "duration_ms": 8.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8e5593f2d1304b76", "method": "GET", "path": "/api/bookings/441b720c-0bf8-44bc-a1e0-26f16285b7c5/ledger", "status": 200, "duration_ms": 7.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "139b5ace42b648b5", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 57.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b86521a5a8364a5a", "method": "GET", "path": "/api/bookings/4976800e-5d9e-4650-bbac-18e7a7bfe88f/ledger", "status": 200, "duration_ms": 14.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2b80509a9ef24f15", "method": "GET", "path": "/api/bookings/4ccf4872-9637-4327-9807-cb895af65c2d/ledger", "status": 200, "duration_ms": 10.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "cc271bae78dd4262", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 16.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e2230ba187a44d3b", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 14.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "76372c15d2b24ebe", "method": "GET", "path": "/api/bookings/540b4eec-478a-4e90-8057-d0d8ba94349b/ledger", "status": 200, "duration_ms": 12.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "64e4d381def34174", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 57.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f14a4b597eb64471", "method": "GET", "path": "/api/bookings/5937645b-9243-4885-a280-ce40f1ca6e69/ledger", "status": 200, "duration_ms": 8.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "42de33df6cec4210", "method": "GET", "path": "/api/bookings/5e1ef07c-3532-4137-9a40-9222ebc015f2/ledger", "status": 200, "duration_ms": 8.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "83c2f0a90d67479a", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "fd7601dbccfe4957", "method": "GET", "path": "/api/bookings/60a29a6d-a22d-426b-8022-eb8b88517849/ledger", "status": 200, "duration_ms": 8.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1125096dc4ed4f03", "method": "GET", "path": "/api/bookings/6ce5f878-3535-4072-91bb-ba01295f85da/ledger", "status": 200, "duration_ms": 10.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "6e712e64030f4125", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 57.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "bc4ba58397f0443f", "method": "GET", "path": "/api/bookings/7009ee38-de1c-4218-879b-d207fafac892/ledger", "status": 200, "duration_ms": 9.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "8beffe02c5fc4307", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 56.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a76d2f3681bc462a", "method": "GET", "path": "/api/bookings/74dae01f-3c08-4652-a589-c6072bdbfc3e/ledger", "status": 200, "duration_ms": 10.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "6d3e3090994e40f6", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 15.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "43332d53ac4e4a1a", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 13.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "eb93582e75f54890", "method": "GET", "path": "/api/bookings/80f6b95c-6475-4e2b-8dba-066efcc81044/ledger", "status": 200, "duration_ms": 8.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "ac8ea7330b9943c8", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e691c448c75a4368", "method": "GET", "path": "/api/bookings/844724d9-f50f-4aa0-b9d6-b6eaa564db00/ledger", "status": 200, "duration_ms": 12.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "7635feb10ec64fba", "method": "GET", "path": "/api/bookings/84dc6e08-6cd3-4f84-a6cc-2d71299ec2ec/ledger", "status": 200, "duration_ms": 11.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "40221a04683845b3", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 63.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "3ccd77be79034bb1", "method": "GET", "path": "/api/bookings/86e914e6-0fec-44f8-954b-dd712afa2b3b/ledger", "status": 200, "duration_ms": 9.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "18162b1a3da54ddb", "method": "GET", "path": "/api/bookings/893d731c-1802-4ada-9640-ef0207a440c8/ledger", "status": 200, "duration_ms": 11.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "f7e4e5802dd6414c", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 57.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "5771490d1c8446ac", "method": "GET", "path": "/api/bookings/9046ef7c-2b1e-40bb-b43e-4d12a6c99252/ledger", "status": 200, "duration_ms": 9.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "dbe04fbbd2914848", "method": "GET", "path": "/api/bookings/9170f9de-8cf9-453d-8973-dad789868999/ledger", "status": 200, "duration_ms": 8.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "a839a013bea04cd6", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b762722d034e4601", "method": "GET", "path": "/api/bookings/91c80c09-e66a-4f33-8a86-37b22169cf36/ledger", "status": 200, "duration_ms": 12.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b62e7887ef484ea8", "method": "GET", "path": "/api/bookings/94abb6da-1ad8-4aba-bd67-bdc773395c39/ledger", "status": 200, "duration_ms": 9.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "bd959b05e4f64211", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4ec4e3aaac7c47fd", "method": "GET", "path": "/api/bookings/988cb737-a9cf-4bf8-b13a-d6b5352e0291/ledger", "status": 200, "duration_ms": 8.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ab191bd9013e4d34", "method": "GET", "path": "/api/bookings/9a08d6a8-b546-4aee-9eab-2b209aebd96c/ledger", "status": 200, "duration_ms": 9.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "c044a20107354d23", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "097a9a9c3bff4c88", "method": "GET", "path": "/api/bookings/9a99de5c-74df-416a-bcde-7480280f9ce9/ledger", "status": 200, "duration_ms": 11.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0cb2e1d9c4f747c9", "method": "GET", "path": "/api/bookings/9c858758-472f-4311-9e6b-319be1c4d068/ledger", "status": 200, "duration_ms": 10.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "5eb13b87f3ed44f3", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 64.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ce8b708159b14383", "method": "GET", "path": "/api/bookings/9ee5f85b-b81c-473c-b151-0ee8f378a790/ledger", "status": 200, "duration_ms": 8.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "aececfe69c624a85", "method": "GET", "path": "/api/bookings/a4f6a83f-8de2-4436-aa91-6ca83a5956e8/ledger", "status": 200, "duration_ms": 8.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "6c0400ac88ae4388", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 62.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2972acf81ede4c79", "method": "GET", "path": "/api/bookings/a961481d-4a4e-4d39-ae01-1317aaebfc1d/ledger", "status": 200, "duration_ms": 9.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "17c785b37dbd4842", "method": "GET", "path": "/api/bookings/b0a8b789-713b-4b95-a98c-f7077a9503b7/ledger", "status": 200, "duration_ms": 7.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "8722bd79d2e2414c", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "28f8355ae41f4628", "method": "GET", "path": "/api/bookings/b24384c2-2f8e-4ccb-a783-d5abf218b584/ledger", "status": 200, "duration_ms": 12.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "56310c5fb4fe4eca", "method": "GET", "path": "/api/bookings/b3dae808-982f-4b99-b4a6-22bb0f0b3d0e/ledger", "status": 200, "duration_ms": 8.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "26f5825f97af4a25", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 16.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "3f84865198f5444b", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 15.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "cd515270304846de", "method": "GET", "path": "/api/bookings/ba687591-b5ab-4cad-86d0-ceaacfde93e4/ledger", "status": 200, "duration_ms": 11.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "7e8818744b294ae3", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 64.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "3c99a6fcc8f54722", "method": "GET", "path": "/api/bookings/bc3bad1b-fb68-4980-9d34-4d08c5ca6f86/ledger", "status": 200, "duration_ms": 8.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "594a7abfd06b4d27", "method": "GET", "path": "/api/bookings/be07a391-1d7c-4e5a-8281-b6f6e7358513/ledger", "status": 200, "duration_ms": 8.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "38f52c139c1a4761", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e20aee9195804596", "method": "GET", "path": "/api/bookings/be851338-89c5-4a52-b909-9f901d70d350/ledger", "status": 200, "duration_ms": 6.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "623eed6e142a4713", "method": "GET", "path": "/api/bookings/bebc5d6f-1fa3-4e64-8ff7-3f18c5cbe76d/ledger", "status": 200, "duration_ms": 10.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "3823e0cca05249b1", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 57.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "386727f7bda14edf", "method": "GET", "path": "/api/bookings/c0a19e19-3a6b-4157-9980-6d5a023ae13e/ledger", "status": 200, "duration_ms": 8.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "5769aea9d3024034", "method": "GET", "path": "/api/bookings/cab9b332-6933-408a-a39a-d82bfb5d9ee7/ledger", "status": 200, "duration_ms": 9.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "714223d8e48547ac", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 15.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b3ed93b027604ebb", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 17.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "41d802755327496f", "method": "GET", "path": "/api/bookings/d0dd8079-ada5-4bda-a6cc-11ca82c5f7c8/ledger", "status": 200, "duration_ms": 12.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "e6593907d22d4b3c", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "992cbc3abb074d7f", "method": "GET", "path": "/api/bookings/d1fa3c6c-2f69-4efe-a2c6-ae14d868d680/ledger", "status": 200, "duration_ms": 9.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e9cf2061038d4ea2", "method": "GET", "path": "/api/bookings/db818e25-9b4b-4409-8670-41a5d8a99bf8/ledger", "status": 200, "duration_ms": 9.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "29f3fd24b30c43e0", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "562af707a08d4bb3", "method": "GET", "path": "/api/bookings/e04c577e-a78d-4693-9a27-26a61a3c5c0c/ledger", "status": 200, "duration_ms": 13.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "40c3763577a64ae5", "method": "GET", "path": "/api/bookings/e15688c6-bee2-4d3f-aed0-a21f0c0a2f4d/ledger", "status": 200, "duration_ms": 8.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "1ae3bc8f18174db2", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 56.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b1642e908cc444c6", "method": "GET", "path": "/api/bookings/e562ccc6-7200-43e4-9065-e8ad84a88e6f/ledger", "status": 200, "duration_ms": 8.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d61e2e85ed8c4691", "method": "GET", "path": "/api/bookings/e686141d-6bca-43c7-b7e5-f7b70e836a71/ledger", "status": 200, "duration_ms": 10.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "aa789332124d4cc3", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 55.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a6c84afc94264bf8", "method": "GET", "path": "/api/bookings/e913bfc1-9664-4c10-b915-8f3d3d59fba9/ledger", "status": 200, "duration_ms": 9.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "009603ae8c1343c8", "method": "GET", "path": "/api/bookings/f0dc77ad-00ae-4234-9af6-d479d554f482/ledger", "status": 200, "duration_ms": 11.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "e68cc8d777944242", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 56.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e645d227f5264560", "method": "GET", "path": "/api/bookings/f203c181-cc42-4ed1-83a7-9f285e533ee1/ledger", "status": 200, "duration_ms": 10.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "dbf86297f4a24578", "method": "GET", "path": "/api/bookings/f77d23d1-d7d3-4fd0-8836-01598330ceba/ledger", "status": 200, "duration_ms": 12.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "cc69a2fe9ee547b9", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 52.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0f77d5ccccde403a", "method": "GET", "path": "/api/bookings/f8238e2b-0771-4b0f-9e23-257908f82595/ledger", "status": 200, "duration_ms": 10.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0e678156b5b24112", "method": "GET", "path": "/api/bookings/fb1eb0b5-c356-4009-b38f-d0c6480b12c8/ledger", "status": 200, "duration_ms": 6.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "c42da25f88b4475f", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "01904ff333854750", "method": "GET", "path": "/api/bookings/fc1f6a76-429c-4b55-a010-f6b9168cacb4/ledger", "status": 200, "duration_ms": 7.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ac3fa8aab615410c", "method": "GET", "path": "/api/bookings/0014e897-4f00-4eda-ba10-2ac54c20af9d/ledger", "status": 200, "duration_ms": 9.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "46bd3bb977a5461e", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ca1cdb491ae14c1f", "method": "GET", "path": "/api/bookings/03b4899f-c633-48c1-ab43-2b94d0b2ebc4/ledger", "status": 200, "duration_ms": 9.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "15b42430343f4f4f", "method": "GET", "path": "/api/bookings/03be9f45-b5eb-4afa-8156-4f6a2338e0ca/ledger", "status": 200, "duration_ms": 8.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "6c2141b6976d49de", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "df4bc137fd0a459e", "method": "GET", "path": "/api/bookings/03eeabea-3f08-4ac6-bfac-dbb59000eed2/ledger", "status": 200, "duration_ms": 9.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "997725d098fd4afb", "method": "GET", "path": "/api/bookings/074f5998-07b5-4b16-8a59-829d47fae3f6/ledger", "status": 200, "duration_ms": 9.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "079a6b73aee242ea", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "37ba3ecb78544ebb", "method": "GET", "path": "/api/bookings/091d4e01-185b-4cac-a4c3-3bfdeaa7f3d3/ledger", "status": 200, "duration_ms": 9.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f4d82040d808424a", "method": "GET", "path": "/api/bookings/0c2edfc5-e391-429b-b952-7bcf3809a486/ledger", "status": 200, "duration_ms": 11.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4ce625d57134488a", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 14.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b0407f587dd94def", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 18.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a1e001a56be447d2", "method": "GET", "path": "/api/bookings/14bf8a74-eb01-449f-b547-8ace7b416ad9/ledger", "status": 200, "duration_ms": 9.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "bb50ee5a409342e9", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d3bc1e05abbd449f", "method": "GET", "path": "/api/bookings/1628b4ad-54e3-443d-8a95-00ad1a6c9ab2/ledger", "status": 200, "duration_ms": 9.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8ce0dac80c954400", "method": "GET", "path": "/api/bookings/1d93ac78-ce5d-42a9-8805-d240634e0707/ledger", "status": 200, "duration_ms": 7.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "48f50bee13bf4e77", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 62.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0eaaf4ddb4544f10", "method": "GET", "path": "/api/bookings/221aed5c-e0fe-41b8-a838-18728ce00c8d/ledger", "status": 200, "duration_ms": 11.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "413e206f197445ed", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 57.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "91263982db014b71", "method": "GET", "path": "/api/bookings/2a620add-c109-4ef8-b414-31e183e72258/ledger", "status": 200, "duration_ms": 10.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "016ebfbeb95d4fbe", "method": "GET", "path": "/api/bookings/2b3a2382-b009-42cf-9169-74060cef58c5/ledger", "status": 200, "duration_ms": 7.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "43a8608b94114a00", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 62.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "3dd0c495d05b4230", "method": "GET", "path": "/api/bookings/2cc2fde5-6973-4ef6-8315-f92570e579b2/ledger", "status": 200, "duration_ms": 9.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f64ae453bf8440a6", "method": "GET", "path": "/api/bookings/31dc0d65-1bb4-4a67-8174-2d839b2a5806/ledger", "status": 200, "duration_ms": 13.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "1e01733402e5430a", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 64.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "583b677f36eb4ef3", "method": "GET", "path": "/api/bookings/32eb11da-34d4-42fd-a32e-229020a90491/ledger", "status": 200, "duration_ms": 10.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "60db8e61cacf44cb", "method": "GET", "path": "/api/bookings/355bff3c-5584-4c19-931f-c2a04f15a7fb/ledger", "status": 200, "duration_ms": 9.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "8e01658171d34e25", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 64.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8d7cf775313b485f", "method": "GET", "path": "/api/bookings/3d4411a0-e4fe-49ea-845c-87c32a9e5330/ledger", "status": 200, "duration_ms": 8.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "6221923ed968427e", "method": "GET", "path": "/api/bookings/3fb5ce4a-d272-4104-b948-6ae8ea4d987d/ledger", "status": 200, "duration_ms": 9.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "3764f4b5eab54405", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b16e18ddb40248b4", "method": "GET", "path": "/api/bookings/401c119f-db22-4081-823c-0505e79f4d7e/ledger", "status": 200, "duration_ms": 10.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "70c906365db74409", "method": "GET", "path": "/api/bookings/40b7d651-97c7-4490-8ab8-bdb7f52eddd1/ledger", "status": 200, "duration_ms": 9.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "f8dbef131b9c46c2", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "84cdd19d708843c5", "method": "GET", "path": "/api/bookings/441b720c-0bf8-44bc-a1e0-26f16285b7c5/ledger", "status": 200, "duration_ms": 9.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "3c231f0c612a4f6b", "method": "GET", "path": "/api/bookings/4976800e-5d9e-4650-bbac-18e7a7bfe88f/ledger", "status": 200, "duration_ms": 9.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "3ffc5ce689944113", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 57.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a28807c817f64928", "method": "GET", "path": "/api/bookings/4ccf4872-9637-4327-9807-cb895af65c2d/ledger", "status": 200, "duration_ms": 10.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "de4d4d4d1a2c4772", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 64.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1b24a092266d497e", "method": "GET", "path": "/api/bookings/540b4eec-478a-4e90-8057-d0d8ba94349b/ledger", "status": 200, "duration_ms": 13.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "70dd63089a2b491e", "method": "GET", "path": "/api/bookings/5937645b-9243-4885-a280-ce40f1ca6e69/ledger", "status": 200, "duration_ms": 9.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "2585297d53da4e8b", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e8da1391fe474b92", "method": "GET", "path": "/api/bookings/5e1ef07c-3532-4137-9a40-9222ebc015f2/ledger", "status": 200, "duration_ms": 9.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d28dc1a869424faf", "method": "GET", "path": "/api/bookings/60a29a6d-a22d-426b-8022-eb8b88517849/ledger", "status": 200, "duration_ms": 9.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "d94b1d0967da4acd", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1a35a021b2714fbe", "method": "GET", "path": "/api/bookings/6ce5f878-3535-4072-91bb-ba01295f85da/ledger", "status": 200, "duration_ms": 10.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "5035930c8b104e4b", "method": "GET", "path": "/api/bookings/7009ee38-de1c-4218-879b-d207fafac892/ledger", "status": 200, "duration_ms": 9.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "51392043b0284404", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 17.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "3a8b1ae472964977", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 15.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "79b89553cf9344b2", "method": "GET", "path": "/api/bookings/74dae01f-3c08-4652-a589-c6072bdbfc3e/ledger", "status": 200, "duration_ms": 9.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "49507bbfb6e04412", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 17.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f4064db5bf3648f7", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 16.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "c3a19811524b4b9a", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2e397fc2a5bd484b", "method": "GET", "path": "/api/bookings/80f6b95c-6475-4e2b-8dba-066efcc81044/ledger", "status": 200, "duration_ms": 7.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1c9de4fdbb5d4495", "method": "GET", "path": "/api/bookings/844724d9-f50f-4aa0-b9d6-b6eaa564db00/ledger", "status": 200, "duration_ms": 12.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "6ea5f4b124904c13", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "3a5eb07a861142e9", "method": "GET", "path": "/api/bookings/84dc6e08-6cd3-4f84-a6cc-2d71299ec2ec/ledger", "status": 200, "duration_ms": 11.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2712b7a1832540b4", "method": "GET", "path": "/api/bookings/86e914e6-0fec-44f8-954b-dd712afa2b3b/ledger", "status": 200, "duration_ms": 10.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "d036a493b8b24734", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a6b4de4163334df5", "method": "GET", "path": "/api/bookings/893d731c-1802-4ada-9640-ef0207a440c8/ledger", "status": 200, "duration_ms": 12.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e417ae4d0f234c59", "method": "GET", "path": "/api/bookings/9046ef7c-2b1e-40bb-b43e-4d12a6c99252/ledger", "status": 200, "duration_ms": 9.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "5f69d7400b9b4f8c", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8005e6da64e648e4", "method": "GET", "path": "/api/bookings/9170f9de-8cf9-453d-8973-dad789868999/ledger", "status": 200, "duration_ms": 9.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0877453c47944443", "method": "GET", "path": "/api/bookings/91c80c09-e66a-4f33-8a86-37b22169cf36/ledger", "status": 200, "duration_ms": 12.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "8106e6861d614e7e", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e89290a23c894907", "method": "GET", "path": "/api/bookings/94abb6da-1ad8-4aba-bd67-bdc773395c39/ledger", "status": 200, "duration_ms": 8.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c9d6075d255c418c", "method": "GET", "path": "/api/bookings/988cb737-a9cf-4bf8-b13a-d6b5352e0291/ledger", "status": 200, "duration_ms": 8.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "59972215c7684c00", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1ef63309f7b84451", "method": "GET", "path": "/api/bookings/9a08d6a8-b546-4aee-9eab-2b209aebd96c/ledger", "status": 200, "duration_ms": 9.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "3502396dcc574f19", "method": "GET", "path": "/api/bookings/9a99de5c-74df-416a-bcde-7480280f9ce9/ledger", "status": 200, "duration_ms": 10.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "5ca15fbd5da44fe1", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8f2330483d904a33", "method": "GET", "path": "/api/bookings/9c858758-472f-4311-9e6b-319be1c4d068/ledger", "status": 200, "duration_ms": 10.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c4982a03b9494fcf", "method": "GET", "path": "/api/bookings/9ee5f85b-b81c-473c-b151-0ee8f378a790/ledger", "status": 200, "duration_ms": 9.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "6b2de56be4c44d96", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "feb1d83c869e466a", "method": "GET", "path": "/api/bookings/a4f6a83f-8de2-4436-aa91-6ca83a5956e8/ledger", "status": 200, "duration_ms": 9.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d937d7bfd4584378", "method": "GET", "path": "/api/bookings/a961481d-4a4e-4d39-ae01-1317aaebfc1d/ledger", "status": 200, "duration_ms": 9.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "eb9646893a1844e6", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 14.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "769a7f2383af4c19", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f65171cafbd749a4", "method": "GET", "path": "/api/bookings/b0a8b789-713b-4b95-a98c-f7077a9503b7/ledger", "status": 200, "duration_ms": 7.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "089a8297ce404fae", "method": "GET", "path": "/api/bookings/b24384c2-2f8e-4ccb-a783-d5abf218b584/ledger", "status": 200, "duration_ms": 17.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "c67c4525b0fd454f", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ecb782da9b1943c4", "method": "GET", "path": "/api/bookings/b3dae808-982f-4b99-b4a6-22bb0f0b3d0e/ledger", "status": 200, "duration_ms": 9.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "c4cfd303a8c54446", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "27e1ec2dd4d44432", "method": "GET", "path": "/api/bookings/ba687591-b5ab-4cad-86d0-ceaacfde93e4/ledger", "status": 200, "duration_ms": 11.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "dd5b6854034e4f7d", "method": "GET", "path": "/api/bookings/bc3bad1b-fb68-4980-9d34-4d08c5ca6f86/ledger", "status": 200, "duration_ms": 9.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "c0fd1a8b7aa3424a", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 57.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "88469b1f3ded4236", "method": "GET", "path": "/api/bookings/be07a391-1d7c-4e5a-8281-b6f6e7358513/ledger", "status": 200, "duration_ms": 8.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "af645f52c9654500", "method": "GET", "path": "/api/bookings/be851338-89c5-4a52-b909-9f901d70d350/ledger", "status": 200, "duration_ms": 7.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "b6e3441984844a3d", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c2b6c69a3e1e435a", "method": "GET", "path": "/api/bookings/bebc5d6f-1fa3-4e64-8ff7-3f18c5cbe76d/ledger", "status": 200, "duration_ms": 12.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1e2e8df0e8c149f0", "method": "GET", "path": "/api/bookings/c0a19e19-3a6b-4157-9980-6d5a023ae13e/ledger", "status": 200, "duration_ms": 8.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "102e1d3b9a6c4fde", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 56.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "993f83707ed74dd9", "method": "GET", "path": "/api/bookings/cab9b332-6933-408a-a39a-d82bfb5d9ee7/ledger", "status": 200, "duration_ms": 8.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "44842e8711664a41", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "47dcf019796d465f", "method": "GET", "path": "/api/bookings/d0dd8079-ada5-4bda-a6cc-11ca82c5f7c8/ledger", "status": 200, "duration_ms": 11.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "378a4a33441e4e11", "method": "GET", "path": "/api/bookings/d1fa3c6c-2f69-4efe-a2c6-ae14d868d680/ledger", "status": 200, "duration_ms": 10.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "912533a90bac4f88", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a4fa550f7431450a", "method": "GET", "path": "/api/bookings/db818e25-9b4b-4409-8670-41a5d8a99bf8/ledger", "status": 200, "duration_ms": 9.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "049ee7f456ae4d8a", "method": "GET", "path": "/api/bookings/e04c577e-a78d-4693-9a27-26a61a3c5c0c/ledger", "status": 200, "duration_ms": 13.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4cf78ae8d015464a", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 15.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "b7e76b439807411b", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 50.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f9e6838924294dd1", "method": "GET", "path": "/api/bookings/e15688c6-bee2-4d3f-aed0-a21f0c0a2f4d/ledger", "status": 200, "duration_ms": 8.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "7832a35b0c5442e6", "method": "GET", "path": "/api/bookings/e562ccc6-7200-43e4-9065-e8ad84a88e6f/ledger", "status": 200, "duration_ms": 9.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "503bb9baad164a59", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 63.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "12090e6bf259486e", "method": "GET", "path": "/api/bookings/e686141d-6bca-43c7-b7e5-f7b70e836a71/ledger", "status": 200, "duration_ms": 11.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0789f0e320094e9e", "method": "GET", "path": "/api/bookings/e913bfc1-9664-4c10-b915-8f3d3d59fba9/ledger", "status": 200, "duration_ms": 10.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "987e20d3721b4759", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4b01e58a2b7c41ce", "method": "GET", "path": "/api/bookings/f0dc77ad-00ae-4234-9af6-d479d554f482/ledger", "status": 200, "duration_ms": 12.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c59e867bc6e3486c", "method": "GET", "path": "/api/bookings/f203c181-cc42-4ed1-83a7-9f285e533ee1/ledger", "status": 200, "duration_ms": 10.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "e7c901d6b1ac4727", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 62.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "086d0fd271be451c", "method": "GET", "path": "/api/bookings/f77d23d1-d7d3-4fd0-8836-01598330ceba/ledger", "status": 200, "duration_ms": 12.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "51387cad9973489a", "method": "GET", "path": "/api/bookings/f8238e2b-0771-4b0f-9e23-257908f82595/ledger", "status": 200, "duration_ms": 9.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "4300b9735dd0478e", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "53ef2a87786f4150", "method": "GET", "path": "/api/bookings/fb1eb0b5-c356-4009-b38f-d0c6480b12c8/ledger", "status": 200, "duration_ms": 7.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "83408ae8268941ea", "method": "GET", "path": "/api/bookings/fc1f6a76-429c-4b55-a010-f6b9168cacb4/ledger", "status": 200, "duration_ms": 7.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "84a8c5a844e544d1", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "5c72b798d7994c8f", "method": "GET", "path": "/api/bookings/0014e897-4f00-4eda-ba10-2ac54c20af9d/ledger", "status": 200, "duration_ms": 11.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b25c977a1a6c4b46", "method": "GET", "path": "/api/bookings/03b4899f-c633-48c1-ab43-2b94d0b2ebc4/ledger", "status": 200, "duration_ms": 9.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ea053cffff424473", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 15.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "b7bd9b80f9f84467", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 63.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "9250414c5ca745d5", "method": "GET", "path": "/api/bookings/03be9f45-b5eb-4afa-8156-4f6a2338e0ca/ledger", "status": 200, "duration_ms": 9.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "6fdf65b8f4734a3d", "method": "GET", "path": "/api/bookings/03eeabea-3f08-4ac6-bfac-dbb59000eed2/ledger", "status": 200, "duration_ms": 9.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "eb0da743551940c6", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "988b6a78f81e4a17", "method": "GET", "path": "/api/bookings/074f5998-07b5-4b16-8a59-829d47fae3f6/ledger", "status": 200, "duration_ms": 9.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "22e06b21ae234105", "method": "GET", "path": "/api/bookings/091d4e01-185b-4cac-a4c3-3bfdeaa7f3d3/ledger", "status": 200, "duration_ms": 8.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "a640cd37453944e2", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8f86aab73b5248af", "method": "GET", "path": "/api/bookings/0c2edfc5-e391-429b-b952-7bcf3809a486/ledger", "status": 200, "duration_ms": 11.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "a0aabb797f5b494d", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 62.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "3b7a2f27d4fb44aa", "method": "GET", "path": "/api/bookings/14bf8a74-eb01-449f-b547-8ace7b416ad9/ledger", "status": 200, "duration_ms": 9.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e25bbd6d77c948c5", "method": "GET", "path": "/api/bookings/1628b4ad-54e3-443d-8a95-00ad1a6c9ab2/ledger", "status": 200, "duration_ms": 10.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "693ee7e2b92a4bdf", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 63.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "fabe77a3b2bd4b98", "method": "GET", "path": "/api/bookings/1d93ac78-ce5d-42a9-8805-d240634e0707/ledger", "status": 200, "duration_ms": 8.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a8702542632d4f56", "method": "GET", "path": "/api/bookings/221aed5c-e0fe-41b8-a838-18728ce00c8d/ledger", "status": 200, "duration_ms": 9.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4c234fd5cfd4419d", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 14.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d3bce04ebc0a408a", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 17.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "6125729d9b3042b4", "method": "GET", "path": "/api/bookings/2a620add-c109-4ef8-b414-31e183e72258/ledger", "status": 200, "duration_ms": 8.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "520fb4231d9a4f0a", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 57.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "966ca79980bd42bd", "method": "GET", "path": "/api/bookings/2b3a2382-b009-42cf-9169-74060cef58c5/ledger", "status": 200, "duration_ms": 7.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "66111b83f15941f4", "method": "GET", "path": "/api/bookings/2cc2fde5-6973-4ef6-8315-f92570e579b2/ledger", "status": 200, "duration_ms": 9.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "8ae43ffbf2b346e4", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "65112e058b5044f0", "method": "GET", "path": "/api/bookings/31dc0d65-1bb4-4a67-8174-2d839b2a5806/ledger", "status": 200, "duration_ms": 14.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "5b7d917bd14c482c", "method": "GET", "path": "/api/bookings/32eb11da-34d4-42fd-a32e-229020a90491/ledger", "status": 200, "duration_ms": 9.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "2c46cbdd133f4a8a", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ad0a847d8f1b486d", "method": "GET", "path": "/api/bookings/355bff3c-5584-4c19-931f-c2a04f15a7fb/ledger", "status": 200, "duration_ms": 10.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "985558b19a7849ba", "method": "GET", "path": "/api/bookings/3d4411a0-e4fe-49ea-845c-87c32a9e5330/ledger", "status": 200, "duration_ms": 9.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "5c9cdecb450e4ece", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d43b2929fb5c410c", "method": "GET", "path": "/api/bookings/3fb5ce4a-d272-4104-b948-6ae8ea4d987d/ledger", "status": 200, "duration_ms": 9.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b67499764f49428e", "method": "GET", "path": "/api/bookings/401c119f-db22-4081-823c-0505e79f4d7e/ledger", "status": 200, "duration_ms": 9.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "44aeb28ef7554eb4", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 57.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "94be5933af4f4792", "method": "GET", "path": "/api/bookings/40b7d651-97c7-4490-8ab8-bdb7f52eddd1/ledger", "status": 200, "duration_ms": 8.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "9c0cf39759374a02", "method": "GET", "path": "/api/bookings/441b720c-0bf8-44bc-a1e0-26f16285b7c5/ledger", "status": 200, "duration_ms": 8.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "9b44f6d10ce44abe", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 63.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4296d25c2df746fe", "method": "GET", "path": "/api/bookings/4976800e-5d9e-4650-bbac-18e7a7bfe88f/ledger", "status": 200, "duration_ms": 10.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "dfdb30b68d80495a", "method": "GET", "path": "/api/bookings/4ccf4872-9637-4327-9807-cb895af65c2d/ledger", "status": 200, "duration_ms": 10.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a7b9439106364913", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 15.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c7be18a2863644ae", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 18.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d326d1bc22e24d59", "method": "GET", "path": "/api/bookings/540b4eec-478a-4e90-8057-d0d8ba94349b/ledger", "status": 200, "duration_ms": 12.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "3478dcc8d753416d", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2e0688789bc247a2", "method": "GET", "path": "/api/bookings/5937645b-9243-4885-a280-ce40f1ca6e69/ledger", "status": 200, "duration_ms": 9.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d8e7568cca4d4e31", "method": "GET", "path": "/api/bookings/5e1ef07c-3532-4137-9a40-9222ebc015f2/ledger", "status": 200, "duration_ms": 15.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "a8b16a8f1ac54028", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 55.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e376b19a9a8846c0", "method": "GET", "path": "/api/bookings/60a29a6d-a22d-426b-8022-eb8b88517849/ledger", "status": 200, "duration_ms": 9.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a86bf934df0d44b9", "method": "GET", "path": "/api/bookings/6ce5f878-3535-4072-91bb-ba01295f85da/ledger", "status": 200, "duration_ms": 11.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "fd68e903c4fd4c11", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "36e04db9c0bd4a69", "method": "GET", "path": "/api/bookings/7009ee38-de1c-4218-879b-d207fafac892/ledger", "status": 200, "duration_ms": 9.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "b8946b31fb244a43", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2b5e92a225524be4", "method": "GET", "path": "/api/bookings/74dae01f-3c08-4652-a589-c6072bdbfc3e/ledger", "status": 200, "duration_ms": 10.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e6999f60a2b34d48", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 15.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "212e786ed83a422f", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 15.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "45dc6414d27943d6", "method": "GET", "path": "/api/bookings/80f6b95c-6475-4e2b-8dba-066efcc81044/ledger", "status": 200, "duration_ms": 8.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "fb7230821df04ab7", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 65.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e42d7af386a14aa9", "method": "GET", "path": "/api/bookings/844724d9-f50f-4aa0-b9d6-b6eaa564db00/ledger", "status": 200, "duration_ms": 13.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "202bdb85049b4c35", "method": "GET", "path": "/api/bookings/84dc6e08-6cd3-4f84-a6cc-2d71299ec2ec/ledger", "status": 200, "duration_ms": 11.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "cc3724ecbf50467d", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f5197038f5f94f17", "method": "GET", "path": "/api/bookings/86e914e6-0fec-44f8-954b-dd712afa2b3b/ledger", "status": 200, "duration_ms": 10.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d8ad179049d7459f", "method": "GET", "path": "/api/bookings/893d731c-1802-4ada-9640-ef0207a440c8/ledger", "status": 200, "duration_ms": 11.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "85fe50d7e0324e7a", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "3038ff43cc1643d5", "method": "GET", "path": "/api/bookings/9046ef7c-2b1e-40bb-b43e-4d12a6c99252/ledger", "status": 200, "duration_ms": 11.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8ff6c841ccdc4d86", "method": "GET", "path": "/api/bookings/9170f9de-8cf9-453d-8973-dad789868999/ledger", "status": 200, "duration_ms": 9.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "9478f162ad9d4c86", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 63.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "fb2e039103404c69", "method": "GET", "path": "/api/bookings/91c80c09-e66a-4f33-8a86-37b22169cf36/ledger", "status": 200, "duration_ms": 13.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a36a1541fc7344d3", "method": "GET", "path": "/api/bookings/94abb6da-1ad8-4aba-bd67-bdc773395c39/ledger", "status": 200, "duration_ms": 8.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "0960f68002c840bf", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 57.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "5cfe3fa5c4624635", "method": "GET", "path": "/api/bookings/988cb737-a9cf-4bf8-b13a-d6b5352e0291/ledger", "status": 200, "duration_ms": 8.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "fbd20404487a46d5", "method": "GET", "path": "/api/bookings/9a08d6a8-b546-4aee-9eab-2b209aebd96c/ledger", "status": 200, "duration_ms": 9.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "3a57b49366cf4afb", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 57.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d786eebcbafd49f8", "method": "GET", "path": "/api/bookings/9a99de5c-74df-416a-bcde-7480280f9ce9/ledger", "status": 200, "duration_ms": 12.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "bc2c4f9b66b048f4", "method": "GET", "path": "/api/bookings/9c858758-472f-4311-9e6b-319be1c4d068/ledger", "status": 200, "duration_ms": 11.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "5e83cc9c6ba84af3", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "612adc67f4d947b3", "method": "GET", "path": "/api/bookings/9ee5f85b-b81c-473c-b151-0ee8f378a790/ledger", "status": 200, "duration_ms": 8.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "46af09ddaada403e", "method": "GET", "path": "/api/bookings/a4f6a83f-8de2-4436-aa91-6ca83a5956e8/ledger", "status": 200, "duration_ms": 8.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "54a0157aa13f46e0", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "645d3581f9c8409c", "method": "GET", "path": "/api/bookings/a961481d-4a4e-4d39-ae01-1317aaebfc1d/ledger", "status": 200, "duration_ms": 9.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "df0ba5fbfd414899", "method": "GET", "path": "/api/bookings/b0a8b789-713b-4b95-a98c-f7077a9503b7/ledger", "status": 200, "duration_ms": 7.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "e58e99d6cb7a4cce", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 57.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "14c5cf4ccd1340d1", "method": "GET", "path": "/api/bookings/b24384c2-2f8e-4ccb-a783-d5abf218b584/ledger", "status": 200, "duration_ms": 13.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "68cf28cf26cb4d2c", "method": "GET", "path": "/api/bookings/b3dae808-982f-4b99-b4a6-22bb0f0b3d0e/ledger", "status": 200, "duration_ms": 8.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "781dffc50f3a47f8", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 14.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "cbe6a05424214bf2", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 16.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c8de70532ecb4d27", "method": "GET", "path": "/api/bookings/ba687591-b5ab-4cad-86d0-ceaacfde93e4/ledger", "status": 200, "duration_ms": 11.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "f147e5e7dbeb4f19", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 64.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "7d2e3e1f32e942f2", "method": "GET", "path": "/api/bookings/bc3bad1b-fb68-4980-9d34-4d08c5ca6f86/ledger", "status": 200, "duration_ms": 11.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "9b7b111a4cff42c2", "method": "GET", "path": "/api/bookings/be07a391-1d7c-4e5a-8281-b6f6e7358513/ledger", "status": 200, "duration_ms": 9.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "c3cca79cedb24164", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "900d3395e18a44ad", "method": "GET", "path": "/api/bookings/be851338-89c5-4a52-b909-9f901d70d350/ledger", "status": 200, "duration_ms": 8.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2137238e073e4d70", "method": "GET", "path": "/api/bookings/bebc5d6f-1fa3-4e64-8ff7-3f18c5cbe76d/ledger", "status": 200, "duration_ms": 11.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "3fce868ae4834442", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "78eb4de57b1441bc", "method": "GET", "path": "/api/bookings/c0a19e19-3a6b-4157-9980-6d5a023ae13e/ledger", "status": 200, "duration_ms": 8.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1f729b2f21b1435c", "method": "GET", "path": "/api/bookings/cab9b332-6933-408a-a39a-d82bfb5d9ee7/ledger", "status": 200, "duration_ms": 9.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "889b58ffd53244ab", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 13.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e9fb8a9df502442d", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 16.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "5fb7d82078034459", "method": "GET", "path": "/api/bookings/d0dd8079-ada5-4bda-a6cc-11ca82c5f7c8/ledger", "status": 200, "duration_ms": 12.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "7879d64eb390411d", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8641ba06e6074ff6", "method": "GET", "path": "/api/bookings/d1fa3c6c-2f69-4efe-a2c6-ae14d868d680/ledger", "status": 200, "duration_ms": 9.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "9a6d7f406be34b9d", "method": "GET", "path": "/api/bookings/db818e25-9b4b-4409-8670-41a5d8a99bf8/ledger", "status": 200, "duration_ms": 9.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "10f5417e617a4f4a", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4d6fca65214447e0", "method": "GET", "path": "/api/bookings/e04c577e-a78d-4693-9a27-26a61a3c5c0c/ledger", "status": 200, "duration_ms": 13.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f00cbba39c044fde", "method": "GET", "path": "/api/bookings/e15688c6-bee2-4d3f-aed0-a21f0c0a2f4d/ledger", "status": 200, "duration_ms": 8.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "f762b2f9835f4c5b", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "bfc2118402bd4890", "method": "GET", "path": "/api/bookings/e562ccc6-7200-43e4-9065-e8ad84a88e6f/ledger", "status": 200, "duration_ms": 8.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "fbbeed2e43944bdc", "method": "GET", "path": "/api/bookings/e686141d-6bca-43c7-b7e5-f7b70e836a71/ledger", "status": 200, "duration_ms": 11.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "f52e1e65b4f94e23", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 55.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1192284dfdfd4928", "method": "GET", "path": "/api/bookings/e913bfc1-9664-4c10-b915-8f3d3d59fba9/ledger", "status": 200, "duration_ms": 10.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e77510accbcc4f0d", "method": "GET", "path": "/api/bookings/f0dc77ad-00ae-4234-9af6-d479d554f482/ledger", "status": 200, "duration_ms": 11.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "d5e85fb5a39d4061", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f9021ff7d2094e3d", "method": "GET", "path": "/api/bookings/f203c181-cc42-4ed1-83a7-9f285e533ee1/ledger", "status": 200, "duration_ms": 10.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "de62058739654007", "method": "GET", "path": "/api/bookings/f77d23d1-d7d3-4fd0-8836-01598330ceba/ledger", "status": 200, "duration_ms": 12.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "7eb263d016ef4c06", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4ef9038046d84e15", "method": "GET", "path": "/api/bookings/f8238e2b-0771-4b0f-9e23-257908f82595/ledger", "status": 200, "duration_ms": 9.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ce78c37808a0441f", "method": "GET", "path": "/api/bookings/fb1eb0b5-c356-4009-b38f-d0c6480b12c8/ledger", "status": 200, "duration_ms": 7.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "1e5b89f16c5141ed", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "9bb19a85eab64ee2", "method": "GET", "path": "/api/bookings/fc1f6a76-429c-4b55-a010-f6b9168cacb4/ledger", "status": 200, "duration_ms": 8.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "dd4eabd2f8664a61", "method": "GET", "path": "/api/bookings/0014e897-4f00-4eda-ba10-2ac54c20af9d/ledger", "status": 200, "duration_ms": 9.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "8bc9bb1c6d7341d1", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d298f0c542c04c6b", "method": "GET", "path": "/api/bookings/03b4899f-c633-48c1-ab43-2b94d0b2ebc4/ledger", "status": 200, "duration_ms": 9.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "236e280b906a4b0c", "method": "GET", "path": "/api/bookings/03be9f45-b5eb-4afa-8156-4f6a2338e0ca/ledger", "status": 200, "duration_ms": 9.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "647093c03aed4017", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 64.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "df04fa9f9c3542ae", "method": "GET", "path": "/api/bookings/03eeabea-3f08-4ac6-bfac-dbb59000eed2/ledger", "status": 200, "duration_ms": 9.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e01bc0ccf1244159", "method": "GET", "path": "/api/bookings/074f5998-07b5-4b16-8a59-829d47fae3f6/ledger", "status": 200, "duration_ms": 9.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "9ae91beaaee04c72", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 57.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "85873ccf3d574e6d", "method": "GET", "path": "/api/bookings/091d4e01-185b-4cac-a4c3-3bfdeaa7f3d3/ledger", "status": 200, "duration_ms": 8.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "6d68449756804e4a", "method": "GET", "path": "/api/bookings/0c2edfc5-e391-429b-b952-7bcf3809a486/ledger", "status": 200, "duration_ms": 17.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ba7d5b3a41734fd4", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 17.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b76505dac66c4291", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 15.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "25b4c4538ada45b6", "method": "GET", "path": "/api/bookings/14bf8a74-eb01-449f-b547-8ace7b416ad9/ledger", "status": 200, "duration_ms": 10.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "6c39eb5b61ef479f", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8fef914e9d8441b2", "method": "GET", "path": "/api/bookings/1628b4ad-54e3-443d-8a95-00ad1a6c9ab2/ledger", "status": 200, "duration_ms": 11.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8649697eafad4e9a", "method": "GET", "path": "/api/bookings/1d93ac78-ce5d-42a9-8805-d240634e0707/ledger", "status": 200, "duration_ms": 7.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "b5156a05cf204594", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "73f60b7ff8cd49d2", "method": "GET", "path": "/api/bookings/221aed5c-e0fe-41b8-a838-18728ce00c8d/ledger", "status": 200, "duration_ms": 11.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "fbe75974fd524d81", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 56.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "7addb3b90d264ccf", "method": "GET", "path": "/api/bookings/2a620add-c109-4ef8-b414-31e183e72258/ledger", "status": 200, "duration_ms": 9.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "02090198ef514466", "method": "GET", "path": "/api/bookings/2b3a2382-b009-42cf-9169-74060cef58c5/ledger", "status": 200, "duration_ms": 7.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "5f6e17fb4a324bbf", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 54.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f7fde837a2254070", "method": "GET", "path": "/api/bookings/2cc2fde5-6973-4ef6-8315-f92570e579b2/ledger", "status": 200, "duration_ms": 11.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "abe93a30e42448dc", "method": "GET", "path": "/api/bookings/31dc0d65-1bb4-4a67-8174-2d839b2a5806/ledger", "status": 200, "duration_ms": 12.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "783047bc5ac24ad6", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 55.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b14dfe97f160457f", "method": "GET", "path": "/api/bookings/32eb11da-34d4-42fd-a32e-229020a90491/ledger", "status": 200, "duration_ms": 9.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e51428b3878d4f5b", "method": "GET", "path": "/api/bookings/355bff3c-5584-4c19-931f-c2a04f15a7fb/ledger", "status": 200, "duration_ms": 10.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "637d7ea1312c4619", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "6892be473f6c4dff", "method": "GET", "path": "/api/bookings/3d4411a0-e4fe-49ea-845c-87c32a9e5330/ledger", "status": 200, "duration_ms": 10.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "60243e20801548af", "method": "GET", "path": "/api/bookings/3fb5ce4a-d272-4104-b948-6ae8ea4d987d/ledger", "status": 200, "duration_ms": 9.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "3b6aec09b08f4c29", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c27ce36a15e94ef2", "method": "GET", "path": "/api/bookings/401c119f-db22-4081-823c-0505e79f4d7e/ledger", "status": 200, "duration_ms": 11.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4390b2dbd8204670", "method": "GET", "path": "/api/bookings/40b7d651-97c7-4490-8ab8-bdb7f52eddd1/ledger", "status": 200, "duration_ms": 8.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "6ea59941a74e47e2", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 57.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "843c141ce56b49e2", "method": "GET", "path": "/api/bookings/441b720c-0bf8-44bc-a1e0-26f16285b7c5/ledger", "status": 200, "duration_ms": 8.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a6a63da649ce4c62", "method": "GET", "path": "/api/bookings/4976800e-5d9e-4650-bbac-18e7a7bfe88f/ledger", "status": 200, "duration_ms": 9.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "df51bf69ce574575", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 57.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e83cfff7e26b4422", "method": "GET", "path": "/api/bookings/4ccf4872-9637-4327-9807-cb895af65c2d/ledger", "status": 200, "duration_ms": 11.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "52b31b51355f4b99", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d32572c3fcba4b60", "method": "GET", "path": "/api/bookings/540b4eec-478a-4e90-8057-d0d8ba94349b/ledger", "status": 200, "duration_ms": 13.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4f496d4df4b14f8b", "method": "GET", "path": "/api/bookings/5937645b-9243-4885-a280-ce40f1ca6e69/ledger", "status": 200, "duration_ms": 9.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "9e9e62e87db943f0", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "fd1a3a42a8e14bb1", "method": "GET", "path": "/api/bookings/5e1ef07c-3532-4137-9a40-9222ebc015f2/ledger", "status": 200, "duration_ms": 8.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b22ea7ac54a14d41", "method": "GET", "path": "/api/bookings/60a29a6d-a22d-426b-8022-eb8b88517849/ledger", "status": 200, "duration_ms": 9.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "4f3779bf7d154a69", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1cb481d098874b1d", "method": "GET", "path": "/api/bookings/6ce5f878-3535-4072-91bb-ba01295f85da/ledger", "status": 200, "duration_ms": 10.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2d136e0945ab4946", "method": "GET", "path": "/api/bookings/7009ee38-de1c-4218-879b-d207fafac892/ledger", "status": 200, "duration_ms": 10.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0aa61ec02eae48de", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 16.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "84bb732b49c3426e", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 16.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "66fcfea325d245b2", "method": "GET", "path": "/api/bookings/74dae01f-3c08-4652-a589-c6072bdbfc3e/ledger", "status": 200, "duration_ms": 10.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f1a19ebd8ab24d5c", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 23.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ad355afb68f74cc5", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 14.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "212cf7e9bb3c4e2f", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4e6baeaa1ea8413d", "method": "GET", "path": "/api/bookings/80f6b95c-6475-4e2b-8dba-066efcc81044/ledger", "status": 200, "duration_ms": 9.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0f727677592d45ea", "method": "GET", "path": "/api/bookings/844724d9-f50f-4aa0-b9d6-b6eaa564db00/ledger", "status": 200, "duration_ms": 13.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "03eb28c180d34578", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 65.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "569ed6f00f0546ce", "method": "GET", "path": "/api/bookings/84dc6e08-6cd3-4f84-a6cc-2d71299ec2ec/ledger", "status": 200, "duration_ms": 12.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b2ddccad004046ab", "method": "GET", "path": "/api/bookings/86e914e6-0fec-44f8-954b-dd712afa2b3b/ledger", "status": 200, "duration_ms": 10.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "5f2cc6f4324b47f8", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 62.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "658ee3c5efa74bd4", "method": "GET", "path": "/api/bookings/893d731c-1802-4ada-9640-ef0207a440c8/ledger", "status": 200, "duration_ms": 12.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "7c7c5013553a4ea6", "method": "GET", "path": "/api/bookings/9046ef7c-2b1e-40bb-b43e-4d12a6c99252/ledger", "status": 200, "duration_ms": 10.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "a1b663104f824854", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 62.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "84fc555f766f466a", "method": "GET", "path": "/api/bookings/9170f9de-8cf9-453d-8973-dad789868999/ledger", "status": 200, "duration_ms": 9.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "6092854dd4ce451d", "method": "GET", "path": "/api/bookings/91c80c09-e66a-4f33-8a86-37b22169cf36/ledger", "status": 200, "duration_ms": 12.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "a366f68769244471", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f933a6d00bcb4a57", "method": "GET", "path": "/api/bookings/94abb6da-1ad8-4aba-bd67-bdc773395c39/ledger", "status": 200, "duration_ms": 9.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f024472c841e4f03", "method": "GET", "path": "/api/bookings/988cb737-a9cf-4bf8-b13a-d6b5352e0291/ledger", "status": 200, "duration_ms": 9.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "1de1f0571d6d46f7", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "5582af0cf0ad450b", "method": "GET", "path": "/api/bookings/9a08d6a8-b546-4aee-9eab-2b209aebd96c/ledger", "status": 200, "duration_ms": 10.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "44eedf7006294f58", "method": "GET", "path": "/api/bookings/9a99de5c-74df-416a-bcde-7480280f9ce9/ledger", "status": 200, "duration_ms": 10.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "5a504670e39549e8", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "80eaecc59d004b63", "method": "GET", "path": "/api/bookings/9c858758-472f-4311-9e6b-319be1c4d068/ledger", "status": 200, "duration_ms": 11.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "aad9695d55ee4ea6", "method": "GET", "path": "/api/bookings/9ee5f85b-b81c-473c-b151-0ee8f378a790/ledger", "status": 200, "duration_ms": 9.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "70773da9552e4903", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 70.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "03b00c123bc74c6c", "method": "GET", "path": "/api/bookings/a4f6a83f-8de2-4436-aa91-6ca83a5956e8/ledger", "status": 200, "duration_ms": 9.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "eeff3bf91d0d4771", "method": "GET", "path": "/api/bookings/a961481d-4a4e-4d39-ae01-1317aaebfc1d/ledger", "status": 200, "duration_ms": 9.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "427643105c9842f5", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 16.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "e8a7ba331b26410d", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 72.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2b5311fa9cee4411", "method": "GET", "path": "/api/bookings/b0a8b789-713b-4b95-a98c-f7077a9503b7/ledger", "status": 200, "duration_ms": 8.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "6bfbf484ab4e48df", "method": "GET", "path": "/api/bookings/b24384c2-2f8e-4ccb-a783-d5abf218b584/ledger", "status": 200, "duration_ms": 12.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "f5cecce058ad4355", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 67.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "13fed2b224b045e0", "method": "GET", "path": "/api/bookings/b3dae808-982f-4b99-b4a6-22bb0f0b3d0e/ledger", "status": 200, "duration_ms": 8.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "88b2b5756e3d47e5", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1e45a292a3814cd4", "method": "GET", "path": "/api/bookings/ba687591-b5ab-4cad-86d0-ceaacfde93e4/ledger", "status": 200, "duration_ms": 12.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "edc2ea63de4940ab", "method": "GET", "path": "/api/bookings/bc3bad1b-fb68-4980-9d34-4d08c5ca6f86/ledger", "status": 200, "duration_ms": 9.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "db1b21dac0e74268", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 57.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "286022590bd441fe", "method": "GET", "path": "/api/bookings/be07a391-1d7c-4e5a-8281-b6f6e7358513/ledger", "status": 200, "duration_ms": 8.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d5f4c002833647d4", "method": "GET", "path": "/api/bookings/be851338-89c5-4a52-b909-9f901d70d350/ledger", "status": 200, "duration_ms": 7.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "fb8f3d7e03b046ee", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "72d204da0e8d4572", "method": "GET", "path": "/api/bookings/bebc5d6f-1fa3-4e64-8ff7-3f18c5cbe76d/ledger", "status": 200, "duration_ms": 12.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "718c82b86b2645a8", "method": "GET", "path": "/api/bookings/c0a19e19-3a6b-4157-9980-6d5a023ae13e/ledger", "status": 200, "duration_ms": 15.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "4478d9d62c5845fc", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "84a9d7e16cb64ab2", "method": "GET", "path": "/api/bookings/cab9b332-6933-408a-a39a-d82bfb5d9ee7/ledger", "status": 200, "duration_ms": 10.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "60f3bf5c9c774381", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b565f5c583334681", "method": "GET", "path": "/api/bookings/d0dd8079-ada5-4bda-a6cc-11ca82c5f7c8/ledger", "status": 200, "duration_ms": 11.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "bb784dc3414745c5", "method": "GET", "path": "/api/bookings/d1fa3c6c-2f69-4efe-a2c6-ae14d868d680/ledger", "status": 200, "duration_ms": 10.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "6a069996a9b143b2", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "7a3dd7e0fb014cf7", "method": "GET", "path": "/api/bookings/db818e25-9b4b-4409-8670-41a5d8a99bf8/ledger", "status": 200, "duration_ms": 10.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2ab9f87e55824fb2", "method": "GET", "path": "/api/bookings/e04c577e-a78d-4693-9a27-26a61a3c5c0c/ledger", "status": 200, "duration_ms": 13.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "25e05758bbe64f9b", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 16.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "079f6f8f08d642ec", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 55.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "90f6da5058c54eb5", "method": "GET", "path": "/api/bookings/e15688c6-bee2-4d3f-aed0-a21f0c0a2f4d/ledger", "status": 200, "duration_ms": 8.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "966996cc285c436f", "method": "GET", "path": "/api/bookings/e562ccc6-7200-43e4-9065-e8ad84a88e6f/ledger", "status": 200, "duration_ms": 8.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "4290b2deb1264f23", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 57.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e8134f83b72a4df2", "method": "GET", "path": "/api/bookings/e686141d-6bca-43c7-b7e5-f7b70e836a71/ledger", "status": 200, "duration_ms": 11.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "3b1664b99deb4143", "method": "GET", "path": "/api/bookings/e913bfc1-9664-4c10-b915-8f3d3d59fba9/ledger", "status": 200, "duration_ms": 10.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "ac47f1eb10294d15", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "9d61d9fa7dc6490d", "method": "GET", "path": "/api/bookings/f0dc77ad-00ae-4234-9af6-d479d554f482/ledger", "status": 200, "duration_ms": 12.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "3520a36749444127", "method": "GET", "path": "/api/bookings/f203c181-cc42-4ed1-83a7-9f285e533ee1/ledger", "status": 200, "duration_ms": 10.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "81d75f4d94c54cec", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "284871ad120a404e", "method": "GET", "path": "/api/bookings/f77d23d1-d7d3-4fd0-8836-01598330ceba/ledger", "status": 200, "duration_ms": 12.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8f2cda29fe414ae5", "method": "GET", "path": "/api/bookings/f8238e2b-0771-4b0f-9e23-257908f82595/ledger", "status": 200, "duration_ms": 9.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "fc6c1208fa514ada", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 57.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1e4fa15bcab64655", "method": "GET", "path": "/api/bookings/fb1eb0b5-c356-4009-b38f-d0c6480b12c8/ledger", "status": 200, "duration_ms": 7.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d94172dff4e44093", "method": "GET", "path": "/api/bookings/fc1f6a76-429c-4b55-a010-f6b9168cacb4/ledger", "status": 200, "duration_ms": 8.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "d5c6ef18116b4aab", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1c6562716d3f439c", "method": "GET", "path": "/api/bookings/0014e897-4f00-4eda-ba10-2ac54c20af9d/ledger", "status": 200, "duration_ms": 11.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0daed1908c5644ae", "method": "GET", "path": "/api/bookings/03b4899f-c633-48c1-ab43-2b94d0b2ebc4/ledger", "status": 200, "duration_ms": 9.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "66dcc98fb98449e8", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 16.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "0091fd1e677d4fea", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 57.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b61089ebda5a4208", "method": "GET", "path": "/api/bookings/03be9f45-b5eb-4afa-8156-4f6a2338e0ca/ledger", "status": 200, "duration_ms": 10.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c06825f3846a4e6d", "method": "GET", "path": "/api/bookings/03eeabea-3f08-4ac6-bfac-dbb59000eed2/ledger", "status": 200, "duration_ms": 10.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "4d5106df097d4482", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f9b2b4f1f11147ed", "method": "GET", "path": "/api/bookings/074f5998-07b5-4b16-8a59-829d47fae3f6/ledger", "status": 200, "duration_ms": 9.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c571c5387adb4410", "method": "GET", "path": "/api/bookings/091d4e01-185b-4cac-a4c3-3bfdeaa7f3d3/ledger", "status": 200, "duration_ms": 9.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "edc338678ea7483d", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "46b95906ed5641c0", "method": "GET", "path": "/api/bookings/0c2edfc5-e391-429b-b952-7bcf3809a486/ledger", "status": 200, "duration_ms": 11.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "7f7ce58f2d344f7e", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "959ebdecb12046a8", "method": "GET", "path": "/api/bookings/14bf8a74-eb01-449f-b547-8ace7b416ad9/ledger", "status": 200, "duration_ms": 9.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "91cf772ebb054f4f", "method": "GET", "path": "/api/bookings/1628b4ad-54e3-443d-8a95-00ad1a6c9ab2/ledger", "status": 200, "duration_ms": 11.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "edbd2814ad5f45b3", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 68.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1e0c9bc051744cc6", "method": "GET", "path": "/api/bookings/1d93ac78-ce5d-42a9-8805-d240634e0707/ledger", "status": 200, "duration_ms": 9.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "6d46cad571f14085", "method": "GET", "path": "/api/bookings/221aed5c-e0fe-41b8-a838-18728ce00c8d/ledger", "status": 200, "duration_ms": 9.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "bbfeac8023fb48bd", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 19.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "344416d3b8b24483", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 18.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "732bbd3077d2454e", "method": "GET", "path": "/api/bookings/2a620add-c109-4ef8-b414-31e183e72258/ledger", "status": 200, "duration_ms": 9.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "b3077196187a4575", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 56.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "63d0732063444b55", "method": "GET", "path": "/api/bookings/2b3a2382-b009-42cf-9169-74060cef58c5/ledger", "status": 200, "duration_ms": 7.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "7f00a77d733f493a", "method": "GET", "path": "/api/bookings/2cc2fde5-6973-4ef6-8315-f92570e579b2/ledger", "status": 200, "duration_ms": 9.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "f6d97c213e664ce2", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 62.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "7228add31b894ba7", "method": "GET", "path": "/api/bookings/31dc0d65-1bb4-4a67-8174-2d839b2a5806/ledger", "status": 200, "duration_ms": 13.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "6df2afe0784d447a", "method": "GET", "path": "/api/bookings/32eb11da-34d4-42fd-a32e-229020a90491/ledger", "status": 200, "duration_ms": 10.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "909601e8e5c744ba", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "372a68ea9a544ec9", "method": "GET", "path": "/api/bookings/355bff3c-5584-4c19-931f-c2a04f15a7fb/ledger", "status": 200, "duration_ms": 10.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "570872fc813540e8", "method": "GET", "path": "/api/bookings/3d4411a0-e4fe-49ea-845c-87c32a9e5330/ledger", "status": 200, "duration_ms": 9.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "994255ebaf154aa4", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "55e9dd80cb964eae", "method": "GET", "path": "/api/bookings/3fb5ce4a-d272-4104-b948-6ae8ea4d987d/ledger", "status": 200, "duration_ms": 9.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b6653321c20b4617", "method": "GET", "path": "/api/bookings/401c119f-db22-4081-823c-0505e79f4d7e/ledger", "status": 200, "duration_ms": 11.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "6395024caf1b4ab2", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 64.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b96ee990ffbb40ac", "method": "GET", "path": "/api/bookings/40b7d651-97c7-4490-8ab8-bdb7f52eddd1/ledger", "status": 200, "duration_ms": 9.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c1688f425dbe40af", "method": "GET", "path": "/api/bookings/441b720c-0bf8-44bc-a1e0-26f16285b7c5/ledger", "status": 200, "duration_ms": 8.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "79f620b3c63c4fd0", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f3531688b7d1433c", "method": "GET", "path": "/api/bookings/4976800e-5d9e-4650-bbac-18e7a7bfe88f/ledger", "status": 200, "duration_ms": 10.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f00f5ac1b4a140a2", "method": "GET", "path": "/api/bookings/4ccf4872-9637-4327-9807-cb895af65c2d/ledger", "status": 200, "duration_ms": 11.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "087698cecd594818", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 16.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "bf8e05cceecd4eed", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 16.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1ae775a41c3049a4", "method": "GET", "path": "/api/bookings/540b4eec-478a-4e90-8057-d0d8ba94349b/ledger", "status": 200, "duration_ms": 13.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "4f9ba55cc74347d9", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 64.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a0a3b97c8683442a", "method": "GET", "path": "/api/bookings/5937645b-9243-4885-a280-ce40f1ca6e69/ledger", "status": 200, "duration_ms": 9.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d089a5e99c2f405b", "method": "GET", "path": "/api/bookings/5e1ef07c-3532-4137-9a40-9222ebc015f2/ledger", "status": 200, "duration_ms": 9.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "dcb745aabaf64ffd", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "35f8daac66ee492f", "method": "GET", "path": "/api/bookings/60a29a6d-a22d-426b-8022-eb8b88517849/ledger", "status": 200, "duration_ms": 9.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "939c580ca5bd47bc", "method": "GET", "path": "/api/bookings/6ce5f878-3535-4072-91bb-ba01295f85da/ledger", "status": 200, "duration_ms": 10.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "341e0c9348404d9e", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "55f44d51484543c7", "method": "GET", "path": "/api/bookings/7009ee38-de1c-4218-879b-d207fafac892/ledger", "status": 200, "duration_ms": 11.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "ca3c75e8b5a34d62", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "cd2ccfc30e1c42dd", "method": "GET", "path": "/api/bookings/74dae01f-3c08-4652-a589-c6072bdbfc3e/ledger", "status": 200, "duration_ms": 10.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "9d79ee94a9664d99", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 15.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2b0d52700df64ac3", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 19.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "00dfe7e6830c4dbc", "method": "GET", "path": "/api/bookings/80f6b95c-6475-4e2b-8dba-066efcc81044/ledger", "status": 200, "duration_ms": 9.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "7e1f6f13de144a9a", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 65.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0ce006e6780346a9", "method": "GET", "path": "/api/bookings/844724d9-f50f-4aa0-b9d6-b6eaa564db00/ledger", "status": 200, "duration_ms": 20.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "7840dc3c25a845d0", "method": "GET", "path": "/api/bookings/84dc6e08-6cd3-4f84-a6cc-2d71299ec2ec/ledger", "status": 200, "duration_ms": 11.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "66c9efd0e8644143", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c1db9a29f13d461a", "method": "GET", "path": "/api/bookings/86e914e6-0fec-44f8-954b-dd712afa2b3b/ledger", "status": 200, "duration_ms": 10.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "7626e9f6bfd14e28", "method": "GET", "path": "/api/bookings/893d731c-1802-4ada-9640-ef0207a440c8/ledger", "status": 200, "duration_ms": 11.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "e94ba63006f34165", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 62.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ba5cd1cf46cd414e", "method": "GET", "path": "/api/bookings/9046ef7c-2b1e-40bb-b43e-4d12a6c99252/ledger", "status": 200, "duration_ms": 11.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "301ab7755f01426c", "method": "GET", "path": "/api/bookings/9170f9de-8cf9-453d-8973-dad789868999/ledger", "status": 200, "duration_ms": 9.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "49b47d8696854a38", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "79502e887dfa47cf", "method": "GET", "path": "/api/bookings/91c80c09-e66a-4f33-8a86-37b22169cf36/ledger", "status": 200, "duration_ms": 13.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0bf5863f8cdc4411", "method": "GET", "path": "/api/bookings/94abb6da-1ad8-4aba-bd67-bdc773395c39/ledger", "status": 200, "duration_ms": 9.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "5ab469f4e79a465c", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ba2cb6a97f9143d7", "method": "GET", "path": "/api/bookings/988cb737-a9cf-4bf8-b13a-d6b5352e0291/ledger", "status": 200, "duration_ms": 9.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "62f5fef12d2e44e0", "method": "GET", "path": "/api/bookings/9a08d6a8-b546-4aee-9eab-2b209aebd96c/ledger", "status": 200, "duration_ms": 9.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "4db4a62c29124174", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "cd260bdd61d14302", "method": "GET", "path": "/api/bookings/9a99de5c-74df-416a-bcde-7480280f9ce9/ledger", "status": 200, "duration_ms": 12.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e19c1fe12a324a57", "method": "GET", "path": "/api/bookings/9c858758-472f-4311-9e6b-319be1c4d068/ledger", "status": 200, "duration_ms": 11.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "f08b3592552a4358", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a562cbc961224534", "method": "GET", "path": "/api/bookings/9ee5f85b-b81c-473c-b151-0ee8f378a790/ledger", "status": 200, "duration_ms": 10.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8648b5f74a024feb", "method": "GET", "path": "/api/bookings/a4f6a83f-8de2-4436-aa91-6ca83a5956e8/ledger", "status": 200, "duration_ms": 8.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "354cf25bdd754079", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 63.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a046cea483ac41fc", "method": "GET", "path": "/api/bookings/a961481d-4a4e-4d39-ae01-1317aaebfc1d/ledger", "status": 200, "duration_ms": 10.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "82d5ab3a7bc3456b", "method": "GET", "path": "/api/bookings/b0a8b789-713b-4b95-a98c-f7077a9503b7/ledger", "status": 200, "duration_ms": 8.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "c6a0e53d8eec400a", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "fc262ced5c614e1e", "method": "GET", "path": "/api/bookings/b24384c2-2f8e-4ccb-a783-d5abf218b584/ledger", "status": 200, "duration_ms": 13.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "44c606bfd02a4882", "method": "GET", "path": "/api/bookings/b3dae808-982f-4b99-b4a6-22bb0f0b3d0e/ledger", "status": 200, "duration_ms": 8.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2e351c6f41a44e10", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 17.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "967eb5e6fd2f4b40", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 17.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "bea3f001e7d5465d", "method": "GET", "path": "/api/bookings/ba687591-b5ab-4cad-86d0-ceaacfde93e4/ledger", "status": 200, "duration_ms": 12.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "d0f72c538048406c", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "82216a8531874fb2", "method": "GET", "path": "/api/bookings/bc3bad1b-fb68-4980-9d34-4d08c5ca6f86/ledger", "status": 200, "duration_ms": 10.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "62042a3079ba4ce6", "method": "GET", "path": "/api/bookings/be07a391-1d7c-4e5a-8281-b6f6e7358513/ledger", "status": 200, "duration_ms": 9.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "b722832d11304a71", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b4ffd91e94db44c6", "method": "GET", "path": "/api/bookings/be851338-89c5-4a52-b909-9f901d70d350/ledger", "status": 200, "duration_ms": 8.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "7bfcc44971064387", "method": "GET", "path": "/api/bookings/bebc5d6f-1fa3-4e64-8ff7-3f18c5cbe76d/ledger", "status": 200, "duration_ms": 11.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "0907fce28f974739", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 62.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b35d630c750245c8", "method": "GET", "path": "/api/bookings/c0a19e19-3a6b-4157-9980-6d5a023ae13e/ledger", "status": 200, "duration_ms": 9.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "3ac7094ec4a14f6b", "method": "GET", "path": "/api/bookings/cab9b332-6933-408a-a39a-d82bfb5d9ee7/ledger", "status": 200, "duration_ms": 9.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8e2f5b6436bc4717", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 16.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a355ee5055b240aa", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 16.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a16e6f5c7ab948c3", "method": "GET", "path": "/api/bookings/d0dd8079-ada5-4bda-a6cc-11ca82c5f7c8/ledger", "status": 200, "duration_ms": 12.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "313bacd14dde4501", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 67.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "91fe95af19654bd2", "method": "GET", "path": "/api/bookings/d1fa3c6c-2f69-4efe-a2c6-ae14d868d680/ledger", "status": 200, "duration_ms": 11.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "34325f5cca7f4ae8", "method": "GET", "path": "/api/bookings/db818e25-9b4b-4409-8670-41a5d8a99bf8/ledger", "status": 200, "duration_ms": 10.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "c07edf82b65947ef", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 65.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "177480aea45c4c42", "method": "GET", "path": "/api/bookings/e04c577e-a78d-4693-9a27-26a61a3c5c0c/ledger", "status": 200, "duration_ms": 14.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f20e91989a6a403d", "method": "GET", "path": "/api/bookings/e15688c6-bee2-4d3f-aed0-a21f0c0a2f4d/ledger", "status": 200, "duration_ms": 9.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "6aed405c77fa4cc5", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4a2a11f8ccca4999", "method": "GET", "path": "/api/bookings/e562ccc6-7200-43e4-9065-e8ad84a88e6f/ledger", "status": 200, "duration_ms": 10.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2b4a9974ef1c462f", "method": "GET", "path": "/api/bookings/e686141d-6bca-43c7-b7e5-f7b70e836a71/ledger", "status": 200, "duration_ms": 11.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "e97edc487d464a47", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e713f4731b9e410c", "method": "GET", "path": "/api/bookings/e913bfc1-9664-4c10-b915-8f3d3d59fba9/ledger", "status": 200, "duration_ms": 10.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "10f633f21bb74e48", "method": "GET", "path": "/api/bookings/f0dc77ad-00ae-4234-9af6-d479d554f482/ledger", "status": 200, "duration_ms": 11.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "c58154fe3de34886", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1fd4efcd915a4561", "method": "GET", "path": "/api/bookings/f203c181-cc42-4ed1-83a7-9f285e533ee1/ledger", "status": 200, "duration_ms": 11.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "65b98ec64424452f", "method": "GET", "path": "/api/bookings/f77d23d1-d7d3-4fd0-8836-01598330ceba/ledger", "status": 200, "duration_ms": 12.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "b405326e4906439f", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 63.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "521e45b8eed443ac", "method": "GET", "path": "/api/bookings/f8238e2b-0771-4b0f-9e23-257908f82595/ledger", "status": 200, "duration_ms": 11.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "bb4e931586974f39", "method": "GET", "path": "/api/bookings/fb1eb0b5-c356-4009-b38f-d0c6480b12c8/ledger", "status": 200, "duration_ms": 7.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "eacaddf7cf114dd1", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 55.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "5b9e49c64343474d", "method": "GET", "path": "/api/bookings/fc1f6a76-429c-4b55-a010-f6b9168cacb4/ledger", "status": 200, "duration_ms": 7.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "07ea24ba70a44e61", "method": "GET", "path": "/api/bookings/0014e897-4f00-4eda-ba10-2ac54c20af9d/ledger", "status": 200, "duration_ms": 10.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "d3357587bca54506", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d20dbf6147ca44a8", "method": "GET", "path": "/api/bookings/03b4899f-c633-48c1-ab43-2b94d0b2ebc4/ledger", "status": 200, "duration_ms": 12.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "50ec347b896a428e", "method": "GET", "path": "/api/bookings/03be9f45-b5eb-4afa-8156-4f6a2338e0ca/ledger", "status": 200, "duration_ms": 10.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "022372b7f4624da3", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "726295bb80eb43ff", "method": "GET", "path": "/api/bookings/03eeabea-3f08-4ac6-bfac-dbb59000eed2/ledger", "status": 200, "duration_ms": 10.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e7168c78452c47cd", "method": "GET", "path": "/api/bookings/074f5998-07b5-4b16-8a59-829d47fae3f6/ledger", "status": 200, "duration_ms": 9.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "6ce9d62068f74aa4", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ae3da34d23474ad9", "method": "GET", "path": "/api/bookings/091d4e01-185b-4cac-a4c3-3bfdeaa7f3d3/ledger", "status": 200, "duration_ms": 10.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "90cd0d0ec0c3451f", "method": "GET", "path": "/api/bookings/0c2edfc5-e391-429b-b952-7bcf3809a486/ledger", "status": 200, "duration_ms": 11.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2f28924d96d64be4", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 15.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "312b914742464e43", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 16.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8496425570cb423d", "method": "GET", "path": "/api/bookings/14bf8a74-eb01-449f-b547-8ace7b416ad9/ledger", "status": 200, "duration_ms": 10.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "13a1d2f6cbdc4451", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "057fbcc36b2d40ca", "method": "GET", "path": "/api/bookings/1628b4ad-54e3-443d-8a95-00ad1a6c9ab2/ledger", "status": 200, "duration_ms": 11.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e259f5fb86e04200", "method": "GET", "path": "/api/bookings/1d93ac78-ce5d-42a9-8805-d240634e0707/ledger", "status": 200, "duration_ms": 8.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "a15e396f29a94a1c", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 57.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0069851b32ae442a", "method": "GET", "path": "/api/bookings/221aed5c-e0fe-41b8-a838-18728ce00c8d/ledger", "status": 200, "duration_ms": 11.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "59f8c20169194318", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2fbb3af3cc064ee6", "method": "GET", "path": "/api/bookings/2a620add-c109-4ef8-b414-31e183e72258/ledger", "status": 200, "duration_ms": 10.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "63fd7d7ffd0e444b", "method": "GET", "path": "/api/bookings/2b3a2382-b009-42cf-9169-74060cef58c5/ledger", "status": 200, "duration_ms": 8.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "a667b1085c6641be", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 66.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "729e4640352f4bac", "method": "GET", "path": "/api/bookings/2cc2fde5-6973-4ef6-8315-f92570e579b2/ledger", "status": 200, "duration_ms": 10.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f9d6034a0e0d4b70", "method": "GET", "path": "/api/bookings/31dc0d65-1bb4-4a67-8174-2d839b2a5806/ledger", "status": 200, "duration_ms": 12.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "a217b8f01a3349e4", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 57.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b190bd592a384259", "method": "GET", "path": "/api/bookings/32eb11da-34d4-42fd-a32e-229020a90491/ledger", "status": 200, "duration_ms": 10.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "cffb2e4839dd4822", "method": "GET", "path": "/api/bookings/355bff3c-5584-4c19-931f-c2a04f15a7fb/ledger", "status": 200, "duration_ms": 10.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "a6c8e257516d4bd8", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "de4c07e9b13e4384", "method": "GET", "path": "/api/bookings/3d4411a0-e4fe-49ea-845c-87c32a9e5330/ledger", "status": 200, "duration_ms": 9.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0f2a98c82665432b", "method": "GET", "path": "/api/bookings/3fb5ce4a-d272-4104-b948-6ae8ea4d987d/ledger", "status": 200, "duration_ms": 10.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "c8766b964ebd4329", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c2b4e306e72d4329", "method": "GET", "path": "/api/bookings/401c119f-db22-4081-823c-0505e79f4d7e/ledger", "status": 200, "duration_ms": 10.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d178fbc23cf34e18", "method": "GET", "path": "/api/bookings/40b7d651-97c7-4490-8ab8-bdb7f52eddd1/ledger", "status": 200, "duration_ms": 9.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "413426705d5b47ab", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 57.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c70aecf88be04b28", "method": "GET", "path": "/api/bookings/441b720c-0bf8-44bc-a1e0-26f16285b7c5/ledger", "status": 200, "duration_ms": 9.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0fbe0bdffe834f41", "method": "GET", "path": "/api/bookings/4976800e-5d9e-4650-bbac-18e7a7bfe88f/ledger", "status": 200, "duration_ms": 10.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "a60cd035a571427c", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d7e1fa32266e4321", "method": "GET", "path": "/api/bookings/4ccf4872-9637-4327-9807-cb895af65c2d/ledger", "status": 200, "duration_ms": 12.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "da17ec5b80a54770", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "7ace69fdbd9d43a6", "method": "GET", "path": "/api/bookings/540b4eec-478a-4e90-8057-d0d8ba94349b/ledger", "status": 200, "duration_ms": 13.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4fa321269861426e", "method": "GET", "path": "/api/bookings/5937645b-9243-4885-a280-ce40f1ca6e69/ledger", "status": 200, "duration_ms": 10.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "53b944c111674a0a", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2c12777d52d047be", "method": "GET", "path": "/api/bookings/5e1ef07c-3532-4137-9a40-9222ebc015f2/ledger", "status": 200, "duration_ms": 11.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c04e075baede411f", "method": "GET", "path": "/api/bookings/60a29a6d-a22d-426b-8022-eb8b88517849/ledger", "status": 200, "duration_ms": 9.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "fd6967eaff624b5a", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f1b5c34de39d4e77", "method": "GET", "path": "/api/bookings/6ce5f878-3535-4072-91bb-ba01295f85da/ledger", "status": 200, "duration_ms": 10.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "86f232d4b8af4ed6", "method": "GET", "path": "/api/bookings/7009ee38-de1c-4218-879b-d207fafac892/ledger", "status": 200, "duration_ms": 9.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "5272688bdd094a87", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 15.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "5e45d89b9e5d43b1", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 17.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "51432c20ad194c3c", "method": "GET", "path": "/api/bookings/74dae01f-3c08-4652-a589-c6072bdbfc3e/ledger", "status": 200, "duration_ms": 10.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8b91fdc795eb4816", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 16.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "83c7dfd221374f48", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 15.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "b91c811cf1524331", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "5946d5d7b91c46ba", "method": "GET", "path": "/api/bookings/80f6b95c-6475-4e2b-8dba-066efcc81044/ledger", "status": 200, "duration_ms": 8.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "696dd500f32f42c5", "method": "GET", "path": "/api/bookings/844724d9-f50f-4aa0-b9d6-b6eaa564db00/ledger", "status": 200, "duration_ms": 13.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "1bd6e8ab7d8f4cc8", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 56.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4b560a2ef85f4f30", "method": "GET", "path": "/api/bookings/84dc6e08-6cd3-4f84-a6cc-2d71299ec2ec/ledger", "status": 200, "duration_ms": 12.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "eefc18c4ff8243c8", "method": "GET", "path": "/api/bookings/86e914e6-0fec-44f8-954b-dd712afa2b3b/ledger", "status": 200, "duration_ms": 10.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "568f58e8e59a4ba7", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 63.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "bd06d633187b4e48", "method": "GET", "path": "/api/bookings/893d731c-1802-4ada-9640-ef0207a440c8/ledger", "status": 200, "duration_ms": 12.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "58252eec6cd04eb3", "method": "GET", "path": "/api/bookings/9046ef7c-2b1e-40bb-b43e-4d12a6c99252/ledger", "status": 200, "duration_ms": 10.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "10de94bc40f84525", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "aa4f68f7aeb24033", "method": "GET", "path": "/api/bookings/9170f9de-8cf9-453d-8973-dad789868999/ledger", "status": 200, "duration_ms": 17.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "dfdab176ca8144f9", "method": "GET", "path": "/api/bookings/91c80c09-e66a-4f33-8a86-37b22169cf36/ledger", "status": 200, "duration_ms": 13.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "504f902bd6a94767", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 62.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "6e5011011e8c4b3d", "method": "GET", "path": "/api/bookings/94abb6da-1ad8-4aba-bd67-bdc773395c39/ledger", "status": 200, "duration_ms": 9.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "097fb18f082e4f94", "method": "GET", "path": "/api/bookings/988cb737-a9cf-4bf8-b13a-d6b5352e0291/ledger", "status": 200, "duration_ms": 9.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "ee81284627964516", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 67.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b29605c8070941b8", "method": "GET", "path": "/api/bookings/9a08d6a8-b546-4aee-9eab-2b209aebd96c/ledger", "status": 200, "duration_ms": 10.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8a0e228a5c2d401a", "method": "GET", "path": "/api/bookings/9a99de5c-74df-416a-bcde-7480280f9ce9/ledger", "status": 200, "duration_ms": 11.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "cdcee7bff0f547a8", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 64.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a4eb2b9c6701474c", "method": "GET", "path": "/api/bookings/9c858758-472f-4311-9e6b-319be1c4d068/ledger", "status": 200, "duration_ms": 11.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "768cafb821664bbd", "method": "GET", "path": "/api/bookings/9ee5f85b-b81c-473c-b151-0ee8f378a790/ledger", "status": 200, "duration_ms": 10.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "54e2ebb5e3224c31", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 62.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "7e45e0f22bca4782", "method": "GET", "path": "/api/bookings/a4f6a83f-8de2-4436-aa91-6ca83a5956e8/ledger", "status": 200, "duration_ms": 11.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "ff91312cc6e74244", "method": "GET", "path": "/api/bookings/a961481d-4a4e-4d39-ae01-1317aaebfc1d/ledger", "status": 200, "duration_ms": 10.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c69baab3a4e54e5e", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 17.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "7ce3a72ee6154cfb", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 55.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "fd699a53c80e4eb3", "method": "GET", "path": "/api/bookings/b0a8b789-713b-4b95-a98c-f7077a9503b7/ledger", "status": 200, "duration_ms": 7.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b0876acc2b5b4964", "method": "GET", "path": "/api/bookings/b24384c2-2f8e-4ccb-a783-d5abf218b584/ledger", "status": 200, "duration_ms": 12.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "41db774277ca4f56", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 62.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "59511baa1a11470d", "method": "GET", "path": "/api/bookings/b3dae808-982f-4b99-b4a6-22bb0f0b3d0e/ledger", "status": 200, "duration_ms": 10.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "fef68e582b46472d", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 63.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "9306f69441f04e69", "method": "GET", "path": "/api/bookings/ba687591-b5ab-4cad-86d0-ceaacfde93e4/ledger", "status": 200, "duration_ms": 12.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8decda46f7714cd1", "method": "GET", "path": "/api/bookings/bc3bad1b-fb68-4980-9d34-4d08c5ca6f86/ledger", "status": 200, "duration_ms": 9.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "dad6bf846e154101", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 65.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2a9e77c521574313", "method": "GET", "path": "/api/bookings/be07a391-1d7c-4e5a-8281-b6f6e7358513/ledger", "status": 200, "duration_ms": 8.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8c6aa87ecfa646ac", "method": "GET", "path": "/api/bookings/be851338-89c5-4a52-b909-9f901d70d350/ledger", "status": 200, "duration_ms": 7.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "41354049c43f4df6", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 67.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c8e2e7ebd885499c", "method": "GET", "path": "/api/bookings/bebc5d6f-1fa3-4e64-8ff7-3f18c5cbe76d/ledger", "status": 200, "duration_ms": 12.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "50c2f0e16b184a09", "method": "GET", "path": "/api/bookings/c0a19e19-3a6b-4157-9980-6d5a023ae13e/ledger", "status": 200, "duration_ms": 9.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "3d81d0f5213346eb", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+[leader] agent-env-cf294f8c-5c78-4f73-8808-d3ab84a00af8:23457 took scheduler over from agent-env-cf294f8c-5c78-4f73-8808-d3ab84a00af8:23049; waiting 25.0s
+{"request_id": "5cb3f41f3e424e75", "method": "GET", "path": "/api/bookings/cab9b332-6933-408a-a39a-d82bfb5d9ee7/ledger", "status": 200, "duration_ms": 11.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "86f7f12f429f4c91", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 62.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d3290bc901d04345", "method": "GET", "path": "/api/bookings/d0dd8079-ada5-4bda-a6cc-11ca82c5f7c8/ledger", "status": 200, "duration_ms": 14.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "3e89a2ecbe694a26", "method": "GET", "path": "/api/bookings/d1fa3c6c-2f69-4efe-a2c6-ae14d868d680/ledger", "status": 200, "duration_ms": 10.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "ed6ef89eef434475", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "274be57f79484e7a", "method": "GET", "path": "/api/bookings/db818e25-9b4b-4409-8670-41a5d8a99bf8/ledger", "status": 200, "duration_ms": 10.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0394abaeef6145e5", "method": "GET", "path": "/api/bookings/e04c577e-a78d-4693-9a27-26a61a3c5c0c/ledger", "status": 200, "duration_ms": 13.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a5daa1ab2b0b4709", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 15.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "ae74511dd43d4e92", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 57.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "51686e4eb21a4815", "method": "GET", "path": "/api/bookings/e15688c6-bee2-4d3f-aed0-a21f0c0a2f4d/ledger", "status": 200, "duration_ms": 9.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1c3a87af4ec246a9", "method": "GET", "path": "/api/bookings/e562ccc6-7200-43e4-9065-e8ad84a88e6f/ledger", "status": 200, "duration_ms": 10.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "c27e4ea6a9a64c1f", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "94e849f0636e435c", "method": "GET", "path": "/api/bookings/e686141d-6bca-43c7-b7e5-f7b70e836a71/ledger", "status": 200, "duration_ms": 12.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "83c5e6a05fa3420d", "method": "GET", "path": "/api/bookings/e913bfc1-9664-4c10-b915-8f3d3d59fba9/ledger", "status": 200, "duration_ms": 10.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "00e157214b944eba", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 62.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "cabfc4fed3394aab", "method": "GET", "path": "/api/bookings/f0dc77ad-00ae-4234-9af6-d479d554f482/ledger", "status": 200, "duration_ms": 12.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "12e8929156364d31", "method": "GET", "path": "/api/bookings/f203c181-cc42-4ed1-83a7-9f285e533ee1/ledger", "status": 200, "duration_ms": 10.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "e0387c42acdc4e0d", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 63.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e5cb9c19979a4b88", "method": "GET", "path": "/api/bookings/f77d23d1-d7d3-4fd0-8836-01598330ceba/ledger", "status": 200, "duration_ms": 12.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2e8a82c0e09d4fee", "method": "GET", "path": "/api/bookings/f8238e2b-0771-4b0f-9e23-257908f82595/ledger", "status": 200, "duration_ms": 10.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "1bd07eb7c36c45b0", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "77bf0bc212654e97", "method": "GET", "path": "/api/bookings/fb1eb0b5-c356-4009-b38f-d0c6480b12c8/ledger", "status": 200, "duration_ms": 8.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "46a810be70f4403d", "method": "GET", "path": "/api/bookings/fc1f6a76-429c-4b55-a010-f6b9168cacb4/ledger", "status": 200, "duration_ms": 8.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "9d8f2700633f4d44", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 65.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c9951c97fd9e42a7", "method": "GET", "path": "/api/bookings/0014e897-4f00-4eda-ba10-2ac54c20af9d/ledger", "status": 200, "duration_ms": 10.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "6d9ff9adf925487f", "method": "GET", "path": "/api/bookings/03b4899f-c633-48c1-ab43-2b94d0b2ebc4/ledger", "status": 200, "duration_ms": 9.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "95900ff1712c48d6", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 17.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "eed8ab18245c45e3", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 56.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d76ee12e9b9a479a", "method": "GET", "path": "/api/bookings/03be9f45-b5eb-4afa-8156-4f6a2338e0ca/ledger", "status": 200, "duration_ms": 9.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "196d31ae2a834bf3", "method": "GET", "path": "/api/bookings/03eeabea-3f08-4ac6-bfac-dbb59000eed2/ledger", "status": 200, "duration_ms": 10.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "4071cb81362040d4", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 63.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1fb2ef6561cd4d8d", "method": "GET", "path": "/api/bookings/074f5998-07b5-4b16-8a59-829d47fae3f6/ledger", "status": 200, "duration_ms": 10.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "61db9671b8a34012", "method": "GET", "path": "/api/bookings/091d4e01-185b-4cac-a4c3-3bfdeaa7f3d3/ledger", "status": 200, "duration_ms": 9.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "0820e9418a4c45f6", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 59.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "5ed1a3fd1d17483b", "method": "GET", "path": "/api/bookings/0c2edfc5-e391-429b-b952-7bcf3809a486/ledger", "status": 200, "duration_ms": 12.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "0f4b0d5c827545fb", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "914d7270161749e4", "method": "GET", "path": "/api/bookings/14bf8a74-eb01-449f-b547-8ace7b416ad9/ledger", "status": 200, "duration_ms": 10.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "59669782c25b4825", "method": "GET", "path": "/api/bookings/1628b4ad-54e3-443d-8a95-00ad1a6c9ab2/ledger", "status": 200, "duration_ms": 11.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "7c7eb57a22534664", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "08bc043a0756427e", "method": "GET", "path": "/api/bookings/1d93ac78-ce5d-42a9-8805-d240634e0707/ledger", "status": 200, "duration_ms": 8.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "60eb8e68c5784ee3", "method": "GET", "path": "/api/bookings/221aed5c-e0fe-41b8-a838-18728ce00c8d/ledger", "status": 200, "duration_ms": 10.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "aa5251e0e2ff4570", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 15.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "80786cf2f3054d52", "method": "POST", "path": "/api/payments", "status": 409, "duration_ms": 15.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "6e6c1f2384ed4b46", "method": "GET", "path": "/api/bookings/2a620add-c109-4ef8-b414-31e183e72258/ledger", "status": 200, "duration_ms": 10.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "fd676390218e46ab", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 60.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0ded0978d8554970", "method": "GET", "path": "/api/bookings/2b3a2382-b009-42cf-9169-74060cef58c5/ledger", "status": 200, "duration_ms": 7.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "cf88dcadbf494e61", "method": "GET", "path": "/api/bookings/2cc2fde5-6973-4ef6-8315-f92570e579b2/ledger", "status": 200, "duration_ms": 9.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "e6782a5e32c74f03", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 61.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8a8b37440a234204", "method": "GET", "path": "/api/bookings/31dc0d65-1bb4-4a67-8174-2d839b2a5806/ledger", "status": 200, "duration_ms": 13.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "252ae53e5a0d472d", "method": "GET", "path": "/api/bookings/32eb11da-34d4-42fd-a32e-229020a90491/ledger", "status": 200, "duration_ms": 9.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "a9038a72ee114700", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 66.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1f7cb212a90c479a", "method": "GET", "path": "/api/bookings/355bff3c-5584-4c19-931f-c2a04f15a7fb/ledger", "status": 200, "duration_ms": 11.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2f32f3f6ce69440e", "method": "GET", "path": "/api/bookings/3d4411a0-e4fe-49ea-845c-87c32a9e5330/ledger", "status": 200, "duration_ms": 9.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "d10f9e2f598046a9", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 57.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "f072c85e54a44136", "method": "GET", "path": "/api/bookings/3fb5ce4a-d272-4104-b948-6ae8ea4d987d/ledger", "status": 200, "duration_ms": 11.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4eedb9cc32a14f65", "method": "GET", "path": "/api/bookings/401c119f-db22-4081-823c-0505e79f4d7e/ledger", "status": 200, "duration_ms": 10.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "7e600e898a2d4c62", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 58.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0ad324c5dee64b04", "method": "GET", "path": "/api/bookings/40b7d651-97c7-4490-8ab8-bdb7f52eddd1/ledger", "status": 200, "duration_ms": 9.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "c9b4968f328a436b", "method": "GET", "path": "/api/bookings/441b720c-0bf8-44bc-a1e0-26f16285b7c5/ledger", "status": 200, "duration_ms": 8.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "e08905a22a2541b8", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 62.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "369b5799dc7a41e4", "method": "GET", "path": "/api/bookings/4976800e-5d9e-4650-bbac-18e7a7bfe88f/ledger", "status": 200, "duration_ms": 11.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "6de2fc3f6dd64529", "method": "GET", "path": "/api/bookings/4ccf4872-9637-4327-9807-cb895af65c2d/ledger", "status": 200, "duration_ms": 12.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b2700f9c7c1b419c", "method": "POST", "path": "/api/auth/login", "status": 200, "duration_ms": 206.6, "user_id": null}
+{"request_id": "2b826a1b09be4ead", "method": "GET", "path": "/api/master/payment-modes", "status": 200, "duration_ms": 5.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2dff21725d744a9f", "method": "GET", "path": "/api/master/bank-accounts", "status": 200, "duration_ms": 5.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "9a44a5d83e2c46c0", "method": "GET", "path": "/api/bookings", "status": 200, "duration_ms": 21.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "7ac57d2e8131473d", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 163.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "8107218d937047d8", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 237.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "40a0295764e24630", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 748.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796", "slow": true}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "be78936b1bfe4a00", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 848.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796", "slow": true}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "3dcc159bb5504ee1", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 953.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796", "slow": true}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "d6332338066e46bc", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 1151.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796", "slow": true}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "c64356609816419a", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 1665.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796", "slow": true}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "7b5d19dbae80449b", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 1779.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796", "slow": true}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "48f6dd6c9bba4b14", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 1886.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796", "slow": true}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "8177276398594adc", "method": "POST", "path": "/api/payments", "status": 201, "duration_ms": 1980.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796", "slow": true}
+{"request_id": "3b100fd088a748b9", "method": "GET", "path": "/api/payments/c1f441d9-cf5e-44a0-b35e-a9c38496abd9/document/meta", "status": 200, "duration_ms": 5.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "41dabef01745424a", "method": "GET", "path": "/api/payments/c7a85e8c-5d50-413c-a07e-7f068c482ee1/document/meta", "status": 200, "duration_ms": 4.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "14ba535facea4385", "method": "GET", "path": "/api/payments/d1b5fb80-9ea2-4c7c-9271-a8f619052007/document/meta", "status": 200, "duration_ms": 3.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8b7debbb9f674385", "method": "GET", "path": "/api/payments/e57e7c0e-d4c8-4ece-9d61-f70adfe65a4f/document/meta", "status": 200, "duration_ms": 3.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "7d4a8f965a1f4f8d", "method": "GET", "path": "/api/payments/05be9fd6-5c22-4faf-9c70-cd3a7780dc11/document/meta", "status": 200, "duration_ms": 4.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8e6cad1925694168", "method": "GET", "path": "/api/payments/61923f05-d049-4b6c-9edd-61e053c213a0/document/meta", "status": 200, "duration_ms": 4.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8152d891bf0f4d60", "method": "GET", "path": "/api/payments/d3c65e31-4ca9-4625-a40b-ddb723097829/document/meta", "status": 200, "duration_ms": 3.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "9713abd7c8a34aaf", "method": "GET", "path": "/api/payments/3adb4752-c433-47fb-870f-9bea758c86b5/document/meta", "status": 200, "duration_ms": 3.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4c2902b3718c45fe", "method": "GET", "path": "/api/payments/4bb1d1cb-6cda-455b-bd43-b07d407803c0/document/meta", "status": 200, "duration_ms": 4.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "279a0abfd7624fbe", "method": "GET", "path": "/api/payments/eaf9b3cc-0549-432c-af0a-59ef67a6906e/document/meta", "status": 200, "duration_ms": 3.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0a4770e1746d4a99", "method": "GET", "path": "/api/payments/283df1b0-8ca0-400c-827d-7ec5bb3efb6b/document/meta", "status": 200, "duration_ms": 4.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "5d7116ae65454392", "method": "GET", "path": "/api/payments/e4ab095b-d704-4292-ad14-aac6e3bd3446/document/meta", "status": 200, "duration_ms": 3.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "fee052bce73a410e", "method": "GET", "path": "/api/payments/4422e5e5-39c1-49f7-a3d9-2604f718a9d1/document/meta", "status": 200, "duration_ms": 3.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "260f34fceb774c1f", "method": "GET", "path": "/api/payments/4d06399e-c271-4fc6-9eed-e61269c65d72/document/meta", "status": 200, "duration_ms": 3.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2b554988606449bb", "method": "GET", "path": "/api/payments/c7e91b97-b210-453d-b8a3-44cea5558964/document/meta", "status": 200, "duration_ms": 4.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "845a3761d4e4419c", "method": "GET", "path": "/api/payments/8ac35131-3446-4e43-b330-2ec1c44dd31e/document/meta", "status": 200, "duration_ms": 3.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b5c733ce85984e56", "method": "GET", "path": "/api/payments/602737a4-7a05-4c66-bb0d-80f101a10b97/document/meta", "status": 200, "duration_ms": 3.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "05a0038ed3484d2c", "method": "GET", "path": "/api/payments/d7001a09-4d05-4bf9-bcbb-fff5940ab758/document/meta", "status": 200, "duration_ms": 3.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "6c454a81a669437d", "method": "GET", "path": "/api/payments/bc6dde08-57f5-4194-9c58-e8add8528135/document/meta", "status": 200, "duration_ms": 3.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "90114e4a78cb41ca", "method": "GET", "path": "/api/payments/fde6f16d-e49f-4312-8434-57e34fb1cb8d/document/meta", "status": 200, "duration_ms": 4.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e062f289e4c74fed", "method": "GET", "path": "/api/doc-series/audit", "status": 200, "duration_ms": 4.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}

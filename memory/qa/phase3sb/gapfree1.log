@@ -1,0 +1,27 @@
+bringing up nodes...
+bringing up nodes...
+
+...........F                                                             [100%]
+[3S] real File & media storage writes this suite: 0
+[3SB] real Supabase writes this suite: 0
+
+=================================== FAILURES ===================================
+________ test_twenty_concurrent_over_two_servers_unique_and_contiguous _________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_receipt_gapfree.py:175: in test_twenty_concurrent_over_two_servers_unique_and_contiguous
+    assert len(good) >= 12 and all(r.status_code in (201, 409) for r in rs), [
+E   AssertionError: ['{"detail":"Internal server error","code":"INTERNAL_ERROR","request_id":"d093d06d15af4309","error":{"code":"INTERNAL_...9c","error":{"code":"INTERNAL_ERROR","message":"Internal server error","details":[],"request_id":"555c5ea350fd409c"}}']
+E   assert (14 >= 12 and False)
+E    +  where 14 = len([<Response [201]>, <Response [201]>, <Response [201]>, <Response [201]>, <Response [201]>, <Response [201]>, ...])
+E    +  and   False = all(<generator object test_twenty_concurrent_over_two_servers_unique_and_contiguous.<locals>.<genexpr> at 0xfa91be16bd30>)
+=============================== warnings summary ===============================
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_receipt_gapfree.py::test_twenty_concurrent_over_two_servers_unique_and_contiguous
+1 failed, 11 passed, 2 warnings in 26.70s
+exit 1

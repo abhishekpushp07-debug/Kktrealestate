@@ -1,0 +1,70 @@
+# Phase B3: Journeys (acceptance criteria)
+
+The golden-rule proof carries over: the harness vs phase-b2 shows only intended differences, all goldens 0 differences, tie-out 0, Q-96 identical, both suite modes give 0 new failures, CI clean, served == fresh. Test only with tscheck people. On preview, a test company code may be set on the preview company; the owner sets the real one himself.
+
+- **JRN-510 Set the company code**
+  - steps: As Owner open Settings → Company → Company code; type 552; then 5524; save. Then, as a Super Admin of a second test setup or via the API, try to take the same digits.
+  - expected:
+    - "Enter 4 digits" and Save disabled at 3 digits.
+    - "KK5524" shown live with "Available ✓", then saved.
+    - The same code is refused with "Already taken — try other digits", in any upper/lower case.
+- **JRN-511 Prefix rule**
+  - steps: Check the prefix for "KKT Constructions", "A K Builders" and "1st Homes".
+  - expected: "KK", "AK" and "ST" (interpreted).
+- **JRN-512 Request access**
+  - steps: On the sign-in page tap "New staff? Request access"; type the code in lower case; fill name, a new 10-digit phone, PIN 482917 twice; send.
+  - expected:
+    - "You are joining <Company name>" after the code.
+    - "Request sent to <Company name>. You can sign in once your Owner or Super Admin approves it."
+    - No "Forgot PIN" action anywhere; the line "Forgot PIN? Ask your Owner or Super Admin to reset it." is shown.
+- **JRN-513 Bad requests**
+  - steps: Try an unknown code; PIN 111111; PIN 123456; the phone's last 6 digits as PIN; different Confirm PIN; a phone that already has a login; the same phone again while pending; a 6th request from one IP in an hour.
+  - expected: "This company code does not exist", "Choose a harder PIN" (×3), "PINs do not match", "This phone already has a login here. Sign in instead.", "Your request is already waiting for approval", "Too many requests — try again later".
+- **JRN-514 Waiting**
+  - steps: Sign in with the pending phone and PIN.
+  - expected: "Waiting for approval by your Owner or Super Admin"; nothing opens.
+- **JRN-515 Approve with a role**
+  - steps: As Owner open Users → "Staff requests (1)"; approve the request choosing a tscheck role that opens only FIN-2; sign in as the employee.
+  - expected:
+    - The bell showed the request.
+    - Approve needs a role.
+    - The employee signs in and sees only what the role opens (FIN-2 opens, FIN-1 is refused).
+- **JRN-516 Reject**
+  - steps: Send a second request; reject it without a reason, then with "Not our staff"; sign in with it.
+  - expected: Reject needs a reason; sign-in says "Your request was not approved: Not our staff".
+- **JRN-517 Wrong PIN and lock**
+  - steps: Sign in with a wrong PIN 5 times, then the right PIN; then as Owner tap Unlock; sign in again.
+  - expected:
+    - Each wrong try says "Company code, phone or PIN is wrong".
+    - After 5: "Too many wrong PINs. Try again in 15 minutes or ask your Owner."; the right PIN is refused while locked.
+    - After Unlock the right PIN works.
+- **JRN-518 Forgot PIN → Owner resets**
+  - steps: As Owner tap "Set PIN" on the employee, tap Generate, note it; the employee (already signed in on another browser) refreshes; then signs in with the temporary PIN.
+  - expected:
+    - The PIN is shown once.
+    - The old session is signed out.
+    - The temporary PIN sign-in first asks for a new PIN; a trivial new PIN is refused; after a valid one the employee works normally.
+- **JRN-519 Change own PIN**
+  - steps: Signed in, open Profile → Change PIN; enter a wrong current PIN, then the right one and a new valid PIN; sign in with the old PIN, then the new one.
+  - expected: Wrong current PIN refused; old PIN no longer works; new PIN works.
+- **JRN-520 Who may approve and reset**
+  - steps: Sign in as an Admin or Accounts user; look for Staff requests, Set PIN and Company code; call their APIs directly. Then as a Super Admin (not Owner) try Set PIN on another Super Admin and on the Owner.
+  - expected: Admin/Accounts see none of them and the APIs refuse (403); the Super Admin is refused for both, and the Owner can set a Super Admin's PIN.
+- **JRN-521 Existing email user gets a PIN**
+  - steps: As Owner Set PIN on an existing tscheck email user with a phone; sign in with code + phone + PIN; sign out; sign in with email + password.
+  - expected: Both logins work and give the same access.
+- **JRN-522 Everything is in history**
+  - steps: Open Global history → Employee activity for the new employee.
+  - expected: Request sent, Approved (by whom, which role), Signed in, Sign-in failed ×5, Locked, Unlocked, PIN reset, PIN changed, each with time and the person tag; the code set/change row exists; no PIN value or hash anywhere (page, JSON, export).
+- **JRN-523 Code change**
+  - steps: As Owner change the code from 5524 to 7781 and confirm; try to sign in and to request with the old code.
+  - expected: The warning is shown first; the old code now says "This company code does not exist"; the new code works.
+- **JRN-524 Email login unchanged**
+  - steps: Sign in as Owner, an Account-only user and an MFA user by email as before.
+  - expected: Same screens, same access, same P5 rules as phase-b2.
+- **JRN-525 Phone width**
+  - steps: At 390 px use the sign-in tabs, the request form, Staff requests, Set PIN, Change PIN and Company code.
+  - expected: All fit, controls ≥ 44 px, no sideways scroll.
+- **JRN-526 Two approvers at once**
+  - steps: Two Super Admins approve the same request at the same moment.
+  - expected: One login is created; the other sees "Already decided by <name>".

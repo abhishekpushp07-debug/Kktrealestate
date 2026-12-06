@@ -1,0 +1,123 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+..................................................F..................... [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 22%]
+...........................s............................................ [ 28%]
+........................................................................ [ 34%]
+........................................................................ [ 39%]
+.........s..................ss...s...................................... [ 45%]
+........................................................................ [ 51%]
+..F..................................................................... [ 57%]
+........................................................................ [ 62%]
+.......................F................................................ [ 68%]
+.................................................F...................... [ 74%]
+...................s.................................................... [ 79%]
+....................................F................................... [ 85%]
+...........................................sss.............F............ [ 91%]
+...F...F.............ss................................................. [ 97%]
+s.....s..............................                                    [100%]
+[3S] real File & media storage writes this suite: 0
+[3SB] real Supabase writes this suite: 0
+
+=================================== FAILURES ===================================
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+E   assert 0 > 0
+/app/backend/tests/test_phase3f_engine.py:342: assert 0 > 0
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+E   AssertionError: assert 'max-age=300' in 'private, max-age=0'
+/app/backend/tests/test_phase_11a.py:266: AssertionError: assert 'max-age=300' in 'private, max-age=0'
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+E   assert None is not None
+/app/backend/tests/test_phase_d_perf.py:149: assert None is not None
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+E   AssertionError: UTC-derived dates (use services.clock):
+      seed.py:91: value sliced to a date (a stored timestamp is UTC: use clock.day_of): {"$setOnInsert": {"demo": True, "db": os.environ.get("DB_NAME"), "marked_at": now_iso()[:10],
+      seed.py:91: now_iso()[:n] is the UTC date: {"$setOnInsert": {"demo": True, "db": os.environ.get("DB_NAME"), "marked_at": now_iso()[:10],
+    assert not ['seed.py:91: value sliced to a date (a stored timestamp is UTC: use clock.day_of): {"$setOnInsert": {"demo": True, "d...()[:n] is the UTC date: {"$setOnInsert": {"demo": True, "db": os.environ.get("DB_NAME"), "marked_at": now_iso()[:10],']
+/app/backend/tests/test_business_day_guard.py:49: AssertionError: UTC-derived dates (use services.clock):
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+E   AssertionError: pages/masters/TowerStagePlans.jsx:134
+      pages/masters/TowerPaymentPlans.jsx:377
+      components/admin/FirstLaunchReset.jsx:54
+    assert 3 <= 0
+     +  where 3 = len(['pages/masters/TowerStagePlans.jsx:134', 'pages/masters/TowerPaymentPlans.jsx:377', 'components/admin/FirstLaunchReset.jsx:54'])
+/app/backend/tests/test_browser_controls_gate.py:63: AssertionError: pages/masters/TowerStagePlans.jsx:134
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+E   AssertionError: unregistered error codes: ['NOT_ALLOWED', 'PHRASE_MISMATCH', 'PLAN_ONE_TOWER', 'SETUP_IN_PROGRESS', 'STAGE_LOCKED', 'STAGE_NOT_IN_PLAN'] (add to errors.py)
+    assert not ['NOT_ALLOWED', 'PHRASE_MISMATCH', 'PLAN_ONE_TOWER', 'SETUP_IN_PROGRESS', 'STAGE_LOCKED', 'STAGE_NOT_IN_PLAN']
+/app/backend/tests/test_error_registry.py:36: AssertionError: unregistered error codes: ['NOT_ALLOWED', 'PHRASE_MISMATCH', 'PLAN_ONE_TOWER', 'SETUP_IN_PROGRESS', 'STAGE_LOCKED', 'STAGE_NOT_IN_PLAN'] (add to errors.py)
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+E   AssertionError: ['backend/tests/test_customer_profile_consent_3p.py']
+    assert ['backend/tes...onsent_3p.py'] == []
+      
+      Left contains one more item: 'backend/tests/test_customer_profile_consent_3p.py'
+      Use -v to get more diff
+/app/backend/tests/test_no_hardcoded_credentials.py:23: AssertionError: ['backend/tests/test_customer_profile_consent_3p.py']
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+E   AssertionError: OpenAPI snapshot stale — run: cd /app/backend && python -m tools.openapi_snapshot --write
+    assert not True
+     +  where True = stale({'components': {'schemas': {'AccessUpdate': {'additionalProperties': False, 'properties': {'direct': {'default': [], '...tent': {...}, 'description': 'Successful Response'}}, 'security': [{'HTTPBearer': []}], 'summary': 'Tree', ...}}, ...}}, {'openapi': '3.1.0', 'info': {'title': 'KKT Real Estate ERP', 'version': '11.0.0'}, 'paths': {'/api/health': {'get': {...object', 'title': 'AgreementSignedIn'}, ...}, 'securitySchemes': {'HTTPBearer': {'type': 'http', 'scheme': 'bearer'}}}})
+/app/backend/tests/test_openapi_snapshot.py:26: AssertionError: OpenAPI snapshot stale — run: cd /app/backend && python -m tools.openapi_snapshot --write
+=============================== warnings summary ===============================
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+../../root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854
+../../root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854
+  /root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854: DeprecationWarning: 'crypt' is deprecated and slated for removal in Python 3.13
+    from crypt import crypt as _crypt
+
+tests/test_startup_s1_s3_idempotent.py:71
+tests/test_startup_s1_s3_idempotent.py:71
+  /app/backend/tests/test_startup_s1_s3_idempotent.py:71: PytestUnknownMarkWarning: Unknown pytest.mark.timeout - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.timeout(900)
+
+../../root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41
+../../root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41
+  /root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+  /root/.venv/lib/python3.11/site-packages/pypdf/_page.py:1368: DeprecationWarning: Calling `PageObject.replace_contents()` for pages not assigned to a writer is deprecated and will be removed in pypdf 7.0.0. Attach the page to the writer first or use `PdfWriter(clone_from=...)` directly. The existing approach has proved being unreliable.
+    self.replace_contents(ContentStream(new_content_array, self.pdf))
+
+tests/test_kkt_erp.py::TestBlock::test_create_block_and_generation
+tests/test_kkt_erp.py::TestFlatType::test_create_flat_type_auto_area
+tests/test_phase_7.py::TestPortalPhase7::test_portal_booking_payment_plan
+tests/test_phase_7.py::TestPortalPhase7::test_portal_booking_payment_plan
+  /root/.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1313: PytestRemovedIn10Warning: Class-scoped fixture defined as instance method is deprecated.
+  Instance attributes set in this fixture will NOT be visible to test methods,
+  as each test gets a new instance while the fixture runs only once per class.
+  Use @classmethod decorator and set attributes on cls instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#class-scoped-fixture-as-instance-method
+    fixturefunc = resolve_fixture_function(fixturedef, request)
+
+tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources
+  /root/.venv/lib/python3.11/site-packages/_pytest/python.py:171: PytestReturnNotNoneWarning: Test functions should return None, but tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources returned <class 'str'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_phase3f_engine.py::test_f5_project_statement_needs_project
+FAILED tests/test_phase_11a.py::test_catalogue_bundle_etag_and_inline_add - A...
+FAILED tests/test_phase_d_perf.py::test_stages_forward_only_and_undo_roundtrip
+FAILED tests/test_business_day_guard.py::test_no_utc_derived_dates_in_server_code
+FAILED tests/test_browser_controls_gate.py::test_disabled_buttons_without_reason_only_go_down
+FAILED tests/test_error_registry.py::test_every_code_registered_with_matching_status
+FAILED tests/test_no_hardcoded_credentials.py::test_demo_password_not_in_source
+FAILED tests/test_openapi_snapshot.py::test_snapshot_exists_and_not_stale - A...
+8 failed, 1240 passed, 13 skipped, 21 warnings in 1483.36s (0:24:43)

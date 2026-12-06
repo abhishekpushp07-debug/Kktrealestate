@@ -1,0 +1,5 @@
+FIN-1 EXCEL same bar filter row: True | PDF same content bar filter/page/header lines (reflow only): False Counter({' Month': 1, 'Billed': 1, 'Paid': 1}) Counter()
+FIN-2 EXCEL same bar filter row: True | PDF same content bar filter/page/header lines (reflow only): False Counter() Counter({'Receipts': 1, 'Collected': 1, 'Method': 1, 'In hand': 1, 'Bank': 1, 'Result': 1, 'Check': 1})
+FIN-3 EXCEL same bar filter row: True | PDF same content bar filter/page/header lines (reflow only): False Counter({' Check': 1}) Counter({'Check': 1})
+FIN-4 EXCEL same bar filter row: True | PDF same content bar filter/page/header lines (reflow only): True Counter() Counter()
+FIN-5 EXCEL same bar filter row: True | PDF same content bar filter/page/header lines (reflow only): True Counter() Counter()

@@ -1,0 +1,37 @@
+{
+  "iteration": 40,
+  "mode": "retest",
+  "phase": "3v",
+  "passed": 9,
+  "failed": 1,
+  "retest_needed": true,
+  "bugs": [
+    {
+      "severity": "minor",
+      "criterion": "JRN-400 HEIC photos",
+      "title": "A HEIC photo uploaded to the stage photos & documents gallery shows up as a document row until the page is reloaded",
+      "evidence": "Construction page, tower 5d2087ec, milestone 2. /uploads/{id}/complete returned 201 for file 68ca0bac (content_type image/heic). Right after the upload the UI shows file-row-<id> ('site_photo.heic 365 KB'), not gallery-thumb-<id>. The DB has variants_state 'ready' with a thumb and a display .jpg, and GET /api/files?entity_type=milestone returns is_image: true with display/medium/large variants. After a page reload the same file shows as gallery-thumb (img naturalWidth 320), the lightbox works at 390 px, and gallery-delete removes it. Likely cause: the gallery uses the complete response or the pre-variant state (is_image false) and does not refetch once the variants are ready. The HEIC 'pending' poll in FileGallery only checks items that are already is_image. Fix: refetch after complete, or poll HEIC rows whose variants are pending.",
+      "check": "3v-heic-construction-photo"
+    }
+  ],
+  "action_items": [
+    {"type": "note", "detail": "Construction photo strip: HEIC is now ACCEPTED. POST /blocks/{id}/milestones/2/photos returned 201, with no type-refusal toast. Project photo HEIC: the API returns 201 and the public photo URL serves a JPEG (ff d8 ff). The iteration_39 major bug is fixed except for the stale gallery state above."},
+    {"type": "note", "detail": "Test storage took 5406 ms on the first run right after the restart, a little over the ~4 s in spec_deviations. All four stores were ✓ and the existing kkt-docs file 5fdb5b86 opened with 200 on the first request (0.74 s), with no 502."},
+    {"type": "note", "detail": "Builder suite tests/test_phase3v_d_r1.py (prod simulation) gives 7 passed. It refuses to start while tscheck customers exist on the preview DB, so it was run with KKT_ALLOW_TSCHECK=1."},
+    {"type": "note", "detail": "The docs regression checks referenced a tscheck customer that the builder purged (9d42d057). They were repointed to a new tscheck customer 66fbe4f2 and now pass. That was a fault in the tests, not the app."},
+    {"type": "note", "detail": "Download backup now was NOT clicked in this iteration. Backup permissions and the status line were covered by test_tscheck_3v_backup.py, which passed."},
+    {"type": "note", "detail": "Residue (tscheck): customers 'tscheck 3v kyc ####' and 'tscheck 3v browser docs r2', and portal SR 'tscheck 3v sr ####' on Priya Verma's booking (there is no delete route for SRs) plus CMS media 'tscheck_cms.jpg'. All uploaded files and photos were deleted. SGH project photos and cover were restored to the original order and cover (asserted). The company logo was restored to the original logo_file_id (asserted)."}
+  ],
+  "checks": [
+    {"criterion": "JRN-400 HEIC photos", "name": "3v-heic-construction-photo", "lane": "browser", "status": "failed", "evidence": "STRIP_POST 201 and STRIP_REFUSED_HEIC false. Stage gallery COMPLETE 201 image/heic, but IMMEDIATE_SHOWN_AS_DOC_ROW true. After a reload: gallery thumb naturalWidth > 0 on desktop, the lightbox image loads at 390 px, and delete works. The check fails on the assertion that it shows as an image right after upload."},
+    {"criterion": "JRN-394/395 Remaining upload surfaces", "name": "e1_tests/test_tscheck_3v_surfaces.py", "lane": "backend", "status": "passed", "evidence": "6 passed. (1) KYC co_applicant kyc_aadhaar HEIC 201: opens at the same size; a JPG replaces it (old file 404); 22 MB init gives 413; .txt gives 415/422. (2) Agreement file on the booking: 201, listed, opens at the same size, DELETE 200. (3) Project photo HEIC 201: the public URL serves a JPEG. Cover upload 201 sets the new cover; .txt gives 422; both removed and the order and cover restored. (4) Logo upload: PATCH logo_file_id, opens 200, restored to the original. (5) CMS jpg 2xx; HEIC 415/422. (6) Portal login 9431023456, POST /portal/service-requests with a jpg: 201; staff GET attachments/0 returns 200 at the same size; staff ticket_attachment upload opens 200 and is deleted; a jpg+txt request gives 422 and no SR with that subject exists."},
+    {"criterion": "JRN-394/395 Remaining upload surfaces", "name": "3v-surfaces-refuse-before-send", "lane": "browser", "status": "passed", "evidence": "Company logo with HEIC shows 'Only JPG, PNG or WEBP can be added here.'. The staff SR attachment with notes.txt shows the '... can be added here' message. SENT [] means no uploads/init, media sign or cms/media request was made."},
+    {"criterion": "Supabase routing after a restart", "name": "e1_tests/test_tscheck_3v_dormancy.py", "lane": "backend", "status": "passed", "evidence": "Run right after 'supervisorctl restart backend'. GET /files/5fdb5b86/url returned 200, then opened with 200 (125 bytes, 0.74 s). POST /admin/ops/storage/test returned 200 ok with app storage, kkt-media, kkt-docs and kkt-kyc all ok (5406 ms on the first run)."},
+    {"criterion": "Supabase routing after a restart", "name": "tests/test_phase3v_d_r1.py (builder prod-sim)", "lane": "backend", "status": "passed", "evidence": "7 passed in 12.8 s (KKT_ALLOW_TSCHECK=1)."},
+    {"criterion": "Supabase routing after a restart", "name": "3v-storage-test-facts", "lane": "browser", "status": "passed", "evidence": "'Storage OK · folder preview · app storage ✓ kkt-media ✓ kkt-docs ✓ kkt-kyc ✓ · 5406 ms'. Files pointing to the other environment: 0."},
+    {"criterion": "Regression of iteration_39 passes", "name": "e1_tests/test_tscheck_3v_storage_files.py + test_tscheck_3v_backup.py + test_tscheck_3v_old_files_open.py", "lane": "backend", "status": "passed", "evidence": "18 passed before the restart and again after it (25 total with the new files). Covers: sales.sgh refused on cf3be1d4 while admin gets 200; backup permissions 403 for non-owners; old files open at their exact size; .txt refused with no row."},
+    {"criterion": "Regression of iteration_39 passes", "name": "3v-customer-docs-upload-open-remove", "lane": "browser", "status": "passed", "evidence": "Download 200 with 462628 bytes (= ok_photo.jpg). Remove works. Repointed to tscheck customer 66fbe4f2."},
+    {"criterion": "Regression of iteration_39 passes", "name": "3v-docs-refuse-before-send-and-retry", "lane": "browser", "status": "passed", "evidence": "txt and oversize are refused before sending. A dropped connection (connectionreset) was retried: ATTEMPTS 2, doc 4d181cf6 stored."},
+    {"criterion": "Regression of iteration_39 passes", "name": "3v-employee-access-restricted", "lane": "browser", "status": "passed", "evidence": "/documents, /customers and /construction each show 'Access restricted' with toasts=0."}
+  ]
+}

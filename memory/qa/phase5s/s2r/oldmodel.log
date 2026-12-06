@@ -1,0 +1,9 @@
+PASS copy has old-model bookings
+PASS old-model booking opens with its three totals
+PASS old-model booking revises
+PASS every flat starts without a Flat cost
+PASS Flat cost suggests the old rate
+PASS suggestion is not saved
+PASS new booking on an uncosted flat refused (old-model body)
+PASS new booking on an uncosted flat refused (price card)
+8/8 checks passed

@@ -1,0 +1,35 @@
+# Perf budget — 2026-11-21 02:06 UTC
+
+Scratch copy of the preview DB, private backend (2 worker(s), CPUs 0,1, no reload), 30 warm requests per path after 2 warm-ups; server time = `Server-Timing: total`.
+
+| Kind | Path | Endpoint | p50 ms | p95 ms | first ms | Budget p95 | Within |
+|---|---|---|---|---|---|---|---|
+| write | Create booking | `POST /api/bookings` | 127.8 | 182.2 |  | ≤ 600 | yes |
+
+Reports: `first` = first call (uncached budget ≤ 800 ms); p50/p95 = cached repeats (budget ≤ 100 ms).
+
+Initial JS (gzip, scripts in build/index.html): **112.7 KB** (budget ≤ 250 KB) — /static/js/main.ecde4a29.js
+
+## Server-Timing spans (median ms over measured requests)
+| span | p50 | p95 |
+|---|---|---|
+| total | 127.8 | 182.2 |
+| db | 97.3 | 150.9 |
+| bk_dues | 61.1 | 113.4 |
+| app | 28.7 | 41.2 |
+| bk_lead | 15.8 | 18.7 |
+| bk_audit | 14.8 | 17.2 |
+| ev_notifications | 12.6 | 22.3 |
+| ev_read_models | 10.6 | 20.9 |
+| bk_rebuild | 10.3 | 12.2 |
+| bk_uow | 8.3 | 9.3 |
+| bk_validate | 4.1 | 8.6 |
+| bk_doc | 1.5 | 2.6 |
+| ev_cache | 0.7 | 1.1 |
+| ev_surface_snapshot | 0.5 | 0.6 |
+| bk_docs | 0.0 | 0.0 |
+| ev_roles_version | 0.0 | 0.0 |
+
+total_commands_processed:22
+keyspace_hits:0
+keyspace_misses:0

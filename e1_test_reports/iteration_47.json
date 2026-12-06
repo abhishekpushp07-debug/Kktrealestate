@@ -1,0 +1,121 @@
+{
+ "iteration": 47,
+ "passed": 14,
+ "failed": 0,
+ "bugs": [],
+ "action_items": [
+  {
+   "type": "note",
+   "detail": "I updated 3 checks to cover this round's criteria. (1) a1-fin2-collections-cheques now picks the dates with the on-screen Custom From control instead of the saved view. (2) a1-drill-and-asof now taps all 6 FIN-2 cubes. (3) a1-phone-390-cards-no-hscroll now checks the sheet's top and bottom and that it scrolls, measured after its slide-in animation; measuring mid-animation gave a false bottom of 1130px."
+  },
+  {
+   "type": "note",
+   "detail": "JRN-420: test_tscheck_a1_payment_refresh.py does not check the FIN-1 Balance due drop on its own; it checks FIN-1 Received, FIN-2 Collected and FIN-3 due. It also skips the money checks when the earlier tscheck receipt already exists. FIN-3 Total due still equals FIN-1 Balance due (a1-drill-and-asof)."
+  },
+  {
+   "type": "note",
+   "detail": "The Home-loan money cube opens a drill with 0 rows because there is no home-loan money in the default period. The sheet opens, but it is not proven to list rows."
+  }
+ ],
+ "retest_needed": false,
+ "checks": [
+  {
+   "criterion": "JRN-413 Account figures only",
+   "name": "test_tscheck_a1_account_only.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "As AO: FIN-1/2/3 incl drills/As-of/custom carry no p5/cash/counter keys or values; /api/powerful/meta has no P5 mode/share (was failing in iter 46)"
+  },
+  {
+   "criterion": "JRN-413 Account figures only",
+   "name": "a1-account-only-no-p5",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "As accounts.ao: no 'P5 vs Account' tab, badge 'Account figures', no P5 glossary on FIN-1/2/3; SCREEN [] API []"
+  },
+  {
+   "criterion": "JRN-418 Every FIN-2 cube drills",
+   "name": "test_tscheck_a1_asof_drill.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "drill + As-of API asserts pass"
+  },
+  {
+   "criterion": "JRN-418 Every FIN-2 cube drills",
+   "name": "a1-drill-and-asof",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "FIN-2 cubes collected 81 rows, vs-last 215, receipts 81, avg 81, in-hand 1, loan 0 rows (no loan money this month); FIN-1 row opens /bookings/<id>; As-of FIN-1 due = FIN-3 due 2002099300"
+  },
+  {
+   "criterion": "JRN-414 Custom period in the UI",
+   "name": "test_tscheck_a1_fin2.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "FIN-2 totals = classic; from_date 2026-02-01 + SBI cheques"
+  },
+  {
+   "criterion": "JRN-414 Custom period in the UI",
+   "name": "a1-fin2-collections-cheques",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Tapped Custom, chose From 01 Feb 2026 in the calendar, then Bank SBI ****7890 in Filters. Cheques: in hand KKT/2627/51364 ₹40,000 'not counted as collected'; bounced KKT/2526/29585 ₹1.04 L and 29587 ₹2.94 L 'never counted as collected'"
+  },
+  {
+   "criterion": "JRN-411 Phone filter sheet",
+   "name": "a1-phone-390-cards-no-hscroll",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "390x844 after the animation: filter sheet y=126.6 h=717.4 (bottom 844); scrolls inside (scrollTop 0->210); drill sheet y=168.8 h=675.2 (bottom 844); no sideways scroll on any tab of FIN-1/2/3"
+  },
+  {
+   "criterion": "JRN-420 Payment refresh",
+   "name": "test_tscheck_a1_payment_refresh.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "The tscheck ₹1,000 receipt was recorded in an earlier run, and it moved FIN-1 received, FIN-2 collected and FIN-3 due by 100000 paise. This rerun found the receipt already there and only checked that FIN-2 lists it, so no second receipt was made"
+  },
+  {
+   "criterion": "Regression FIN-1 ties",
+   "name": "test_tscheck_a1_fin1_ties.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "ties pass"
+  },
+  {
+   "criterion": "Regression FIN-1 ties",
+   "name": "a1-fin1-opens-ties-ledger",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Bills raised ₹51.82 Cr, Received ₹38.27 Cr, Balance due ₹13.66 Cr; classic opens"
+  },
+  {
+   "criterion": "Regression filters/saved view",
+   "name": "test_tscheck_a1_filters_view.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "pass"
+  },
+  {
+   "criterion": "Regression filters/saved view",
+   "name": "a1-fin1-filters-saved-view",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Tower A+B multi-select n=36; saved view restores"
+  },
+  {
+   "criterion": "Regression FIN-3",
+   "name": "test_tscheck_a1_fin3.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "FIN-3 total = FIN-1 due"
+  },
+  {
+   "criterion": "Regression FIN-3",
+   "name": "a1-fin3-dues-ageing",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "90+ band ₹1.37 Cr drills to 80 bills; customers tab"
+  }
+ ]
+}

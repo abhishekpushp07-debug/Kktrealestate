@@ -1,0 +1,30 @@
+{
+  "iteration": 22, "phase": "3J", "mode": "retest",
+  "passed": 15, "failed": 0,
+  "bugs": [],
+  "action_items": [
+    {"type": "note", "severity": "low", "detail": "3 of the 6 failures in iteration 21 were faults in my own checks. They are fixed now. (a) The price-list browser check compared text case-sensitively, but the column headers are shown in upper case. (b) The 'Agreement' scan matched the subtitle 'Every live booking's agreement' and the booking-register 'Agreement' column, which is a Signed status and not a money figure. It now looks only for an 'Agreement value' header, or an 'Agreement' label on the same line as 53,28,800. (c) The Start fresh check scanned the page before Admin → Advanced finished loading. It now waits for data-testid start-fresh-card."},
+    {"type": "note", "severity": "low", "detail": "test_tscheck_3j_bills.py now follows the criterion. A bank receipt settles Account + GST, so account_paid alone does not equal the Account bill; the test now checks that account_paid plus other_charges_paid equals the amount received. The price-list API test now expects the exact column label 'Total (before GST)'."},
+    {"type": "note", "severity": "low", "detail": "JRN-245 (GST preset carries over) was checked by API only, using test_tscheck_3j_gst_preset.py on the scratch YE project, with the switch turned back off afterwards. There is no browser check for the price-card toggle."},
+    {"type": "note", "severity": "low", "detail": "The Start fresh browser check covers only the admin view. That accounts and sales get 403 is proven by test_tscheck_3j_start_fresh.py. No UI check covers whether accounts and sales can see the control. Start fresh was never run: the check enables the button and then leaves the page without clicking it."},
+    {"type": "fixture", "severity": "low", "detail": "Created booking 254a38a7-7719-4425-b21d-d1ee5acba4c8 (customer tscheck-3j-uibills) for the P5 UI check and cancelled it afterwards."}
+  ],
+  "retest_needed": false,
+  "checks": [
+    {"criterion": "JRN-218/219 P5 receipts settle only P5 bills", "name": "test_tscheck_3j_bills.py", "lane": "backend", "status": "passed", "evidence": "A P5-mode auto receipt of the bill amount + 5,000 with no category returns 201. Every allocation is category Cash with no OTHER_CHARGE line, and account_paid stays 0. A manual P5 receipt against the AGR_GST line returns 422 P5_NOT_FOR_ACCOUNT. A NEFT receipt returns 201 with no Cash allocation, and account + GST paid equals the Account bill."},
+    {"criterion": "JRN-218/219 P5 receipts settle only P5 bills", "name": "3j-p5-receipt-settles-p5-bill", "lane": "browser", "status": "passed", "evidence": "Run on a fresh booking 254a38a7. In the UI, a ₹2,00,000 receipt by 'P5 mode' posts to /api/payments, which returns allocations [[Cash, Booking, 200000]] with nothing on Account or GST."},
+    {"criterion": "JRN-244 Agreement = Account + GST", "name": "test_tscheck_3j_three_totals_reports.py", "lane": "backend", "status": "passed", "evidence": "Booking register for Amit A-604: Total (before GST) 5,32,88,000 paise, Total agreement value 2,15,28,350 paise, Total deal value 5,35,01,150 paise. No 'Agreement value' column holds 53,28,800. All 50 reports return 200."},
+    {"criterion": "JRN-244 Agreement = Account + GST", "name": "3j-three-totals-amit-everywhere", "lane": "browser", "status": "passed", "evidence": "The booking page, Customer 360 and the bookings list card show 53,50,115 / 21,52,835 / 31,97,280. The bookings list, booking register and customer status have no 'Agreement value' header and no Agreement label next to 53,28,800."},
+    {"criterion": "JRN-222 Price list v2", "name": "3j-reports-docs-speak-v2", "lane": "browser", "status": "passed", "evidence": "The price list shows FLAT VALUE / PARKING / MAINTENANCE / OTHER COSTS / TOTAL (BEFORE GST) / COST (Set or Not set) and a 'Cost not set: 83' link. The Sunita, Anjali and Santosh figures pass."},
+    {"criterion": "JRN-224 Start fresh guard", "name": "test_tscheck_3j_start_fresh.py", "lane": "backend", "status": "passed", "evidence": "GET returns 200 with counts. POST as accounts and as sales returns 403. Admin with the wrong text gets 422. The booking count is unchanged."},
+    {"criterion": "JRN-224 Start fresh guard", "name": "3j-start-fresh-guard", "lane": "browser", "status": "passed", "evidence": "Admin → Advanced shows start-fresh-card with the counts and the backup note. The button stays disabled for 'DELETE ALL BOOKING' and for lower-case text, and enables only for 'DELETE ALL BOOKINGS' plus a reason. The text was then cleared and the page left. Not run."},
+    {"criterion": "JRN-245 Masters GST preset carries over", "name": "test_tscheck_3j_gst_preset.py", "lane": "backend", "status": "passed", "evidence": "PUT /flat-cost with maintenance gst_on 18% on 1,00,000, then the price shows gst_maintenance on / 18 / 18,000 and agreement and deal are 18,000 higher than with it off. Switched back off."},
+    {"criterion": "Regression", "name": "test_tscheck_3j_flat_cost.py", "lane": "backend", "status": "passed", "evidence": "4 tests passed."},
+    {"criterion": "Regression", "name": "test_tscheck_3j_owner_92l.py", "lane": "backend", "status": "passed", "evidence": "Deal 92,42,000; the threshold gives 1% / 5%."},
+    {"criterion": "Regression", "name": "test_tscheck_3j_refusals.py", "lane": "backend", "status": "passed", "evidence": "422 and 409 refusals hold."},
+    {"criterion": "Regression", "name": "test_tscheck_3j_no_cash.py", "lane": "backend", "status": "passed", "evidence": "0 hits for 'cash' in PDFs, xlsx and CSV."},
+    {"criterion": "Regression", "name": "3j-flat-cost-editor", "lane": "browser", "status": "passed", "evidence": "Rate fills the amount; A-604 is locked."},
+    {"criterion": "Regression", "name": "3j-booking-price-card-92l", "lane": "browser", "status": "passed", "evidence": "92 L example totals and threshold pass. The 2 console 422s are the expected refusals."},
+    {"criterion": "Regression", "name": "3j-no-cash-word-anywhere", "lane": "browser", "status": "passed", "evidence": "HITS {}"}
+  ]
+}

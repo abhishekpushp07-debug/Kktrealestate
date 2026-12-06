@@ -1,0 +1,84 @@
+COMMIT f613e14:0c302e3 files: tests/test_notify_retract_soft.py tests/test_oc_parts_ageing.py tests/test_one_outstanding.py tests/test_openapi_snapshot.py tests/test_ops.py tests/test_owner_bootstrap.py tests/test_p5_rendered.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
+rootdir: /app/backend
+configfile: pytest.ini
+plugins: anyio-4.15.1, asyncio-1.4.0, xdist-3.8.0, platformdirs-4.13.5, locust-2.47.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+created: 2/2 workers
+2 workers [31 items]
+
+scheduling tests via LoadScopeScheduling
+
+tests/test_owner_bootstrap.py::test_owner_login_super_admin 
+tests/test_oc_parts_ageing.py::test_days_to_pay_is_the_instalment_rule 
+[gw0] [  3%] PASSED tests/test_oc_parts_ageing.py::test_days_to_pay_is_the_instalment_rule 
+tests/test_oc_parts_ageing.py::test_each_part_ages_from_its_own_due_date_late_booking_back_billed 
+[gw0] [  6%] PASSED tests/test_oc_parts_ageing.py::test_each_part_ages_from_its_own_due_date_late_booking_back_billed 
+tests/test_oc_parts_ageing.py::test_not_due_through_due_on_then_overdue_next_india_day 
+[gw0] [  9%] PASSED tests/test_oc_parts_ageing.py::test_not_due_through_due_on_then_overdue_next_india_day 
+tests/test_oc_parts_ageing.py::test_india_day_boundary_0030_and_2359_ist 
+[gw0] [ 12%] PASSED tests/test_oc_parts_ageing.py::test_india_day_boundary_0030_and_2359_ist 
+tests/test_oc_parts_ageing.py::test_partial_payment_settles_oldest_part_first 
+[gw0] [ 16%] PASSED tests/test_oc_parts_ageing.py::test_partial_payment_settles_oldest_part_first 
+tests/test_oc_parts_ageing.py::test_bounce_charge_is_its_own_part 
+[gw0] [ 19%] PASSED tests/test_oc_parts_ageing.py::test_bounce_charge_is_its_own_part 
+tests/test_oc_parts_ageing.py::test_setting_change_never_moves_an_old_due_date 
+[gw0] [ 22%] PASSED tests/test_oc_parts_ageing.py::test_setting_change_never_moves_an_old_due_date 
+tests/test_oc_parts_ageing.py::test_unmigrated_line_ages_from_first_billed_date 
+[gw0] [ 25%] PASSED tests/test_oc_parts_ageing.py::test_unmigrated_line_ages_from_first_billed_date 
+tests/test_oc_parts_ageing.py::test_stage_part_due_equals_its_stage_bill_due 
+[gw0] [ 29%] PASSED tests/test_oc_parts_ageing.py::test_stage_part_due_equals_its_stage_bill_due 
+tests/test_oc_parts_ageing.py::test_back_billed_stage_part_keeps_its_bill_day_apart_from_posting_time 
+[gw0] [ 32%] PASSED tests/test_oc_parts_ageing.py::test_back_billed_stage_part_keeps_its_bill_day_apart_from_posting_time 
+tests/test_oc_parts_ageing.py::test_bill_part_defaults_bill_day_to_the_india_posting_day 
+[gw0] [ 35%] PASSED tests/test_oc_parts_ageing.py::test_bill_part_defaults_bill_day_to_the_india_posting_day 
+tests/test_oc_parts_ageing.py::test_part_rows_for_display_pay_oldest_first_and_age_from_own_due 
+[gw0] [ 38%] PASSED tests/test_oc_parts_ageing.py::test_part_rows_for_display_pay_oldest_first_and_age_from_own_due 
+tests/test_p5_rendered.py::test_report_hub_and_catalogue_have_no_cash_word 
+[gw1] [ 41%] PASSED tests/test_owner_bootstrap.py::test_owner_login_super_admin 
+tests/test_owner_bootstrap.py::test_demo_login_refused_on_production_host 
+[gw1] [ 45%] PASSED tests/test_owner_bootstrap.py::test_demo_login_refused_on_production_host 
+tests/test_owner_bootstrap.py::test_demo_login_allowed_on_preview_host 
+[gw1] [ 48%] PASSED tests/test_owner_bootstrap.py::test_demo_login_allowed_on_preview_host 
+tests/test_owner_bootstrap.py::test_login_options_follow_host 
+[gw1] [ 51%] PASSED tests/test_owner_bootstrap.py::test_login_options_follow_host 
+tests/test_owner_bootstrap.py::test_owner_not_in_test_credentials_file 
+[gw1] [ 54%] PASSED tests/test_owner_bootstrap.py::test_owner_not_in_test_credentials_file 
+tests/test_one_outstanding.py::test_home_ageing_equals_outstanding_report_per_band 
+[gw1] [ 58%] PASSED tests/test_one_outstanding.py::test_home_ageing_equals_outstanding_report_per_band 
+tests/test_one_outstanding.py::test_demand_register_reconciles_to_outstanding 
+[gw0] [ 61%] PASSED tests/test_p5_rendered.py::test_report_hub_and_catalogue_have_no_cash_word 
+tests/test_p5_rendered.py::test_every_report_screen_has_no_cash_word 
+[gw1] [ 64%] PASSED tests/test_one_outstanding.py::test_demand_register_reconciles_to_outstanding 
+tests/test_one_outstanding.py::test_collections_buckets_net_of_reversals_tie_to_net_received 
+[gw1] [ 67%] PASSED tests/test_one_outstanding.py::test_collections_buckets_net_of_reversals_tie_to_net_received 
+tests/test_notify_retract_soft.py::test_retract_is_soft_and_hidden 
+[gw1] [ 70%] PASSED tests/test_notify_retract_soft.py::test_retract_is_soft_and_hidden 
+tests/test_notify_retract_soft.py::test_module_has_no_hard_deletes 
+[gw1] [ 74%] PASSED tests/test_notify_retract_soft.py::test_module_has_no_hard_deletes 
+tests/test_openapi_snapshot.py::test_snapshot_exists_and_not_stale 
+[gw1] [ 77%] PASSED tests/test_openapi_snapshot.py::test_snapshot_exists_and_not_stale 
+tests/test_openapi_snapshot.py::test_breaking_diff_detects_removed_path_and_type_change 
+[gw1] [ 80%] PASSED tests/test_openapi_snapshot.py::test_breaking_diff_detects_removed_path_and_type_change 
+tests/test_ops.py::test_ops_snapshot_shape 
+[gw1] [ 83%] PASSED tests/test_ops.py::test_ops_snapshot_shape 
+tests/test_ops.py::test_ops_requires_settings_manage 
+[gw1] [ 87%] PASSED tests/test_ops.py::test_ops_requires_settings_manage 
+[gw0] [ 90%] PASSED tests/test_p5_rendered.py::test_every_report_screen_has_no_cash_word 
+tests/test_p5_rendered.py::test_every_report_export_has_no_cash_word 
+[gw0] [ 93%] PASSED tests/test_p5_rendered.py::test_every_report_export_has_no_cash_word 
+tests/test_p5_rendered.py::test_booking_documents_csv_and_payment_methods_have_no_cash_word 
+[gw0] [ 96%] PASSED tests/test_p5_rendered.py::test_booking_documents_csv_and_payment_methods_have_no_cash_word 
+tests/test_p5_rendered.py::test_error_messages_have_no_cash_word 
+[gw0] [100%] PASSED tests/test_p5_rendered.py::test_error_messages_have_no_cash_word 
+
+=============================== warnings summary ===============================
+tests/test_oc_parts_ageing.py::test_back_billed_stage_part_keeps_its_bill_day_apart_from_posting_time
+tests/test_notify_retract_soft.py::test_retract_is_soft_and_hidden
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 31 passed, 2 warnings in 19.88s ========================
+======================= 31 passed, 2 warnings in 19.88s ========================

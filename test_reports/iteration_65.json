@@ -1,0 +1,14 @@
+{
+  "summary": "Phase 3D1 polish retest (display only) on bundle main.4ae13737.js at 1280x800, owner login, using tscheck-3d1 records only. Nothing published or deleted. ALL 4 ITEMS PASS. Item 2 (failed in iteration_64) now PASSES on OLV-302 before the split is entered: wiz-next-why reads 'Enter the P5 mode / Account split', Next is disabled, Total (before GST) shows 'Fill the split to see totals' with no 'P5 mode ₹0 · Account …' sub-line, GST + charges shows '—', and Total final value shows wiz-fill-split 'Fill the split to see totals'. No ₹0 appears in the summary. After typing P5 60 L, Account fills itself with 40 L, the summary shows ₹1,00,00,000 · 'P5 mode ₹60,00,000 · Account ₹40,00,000' · GST + charges ₹40,000 · Total final value ₹1,00,40,000, and both the hint and wiz-fill-split go away. Item 10: schedule-preview-held in the wizard and schedule-held on BK-2627-3330 (Bills & Receipts tab) both read 'Account ₹36,00,000 held until agreement — billed on agreement'. The Agreement card fact agreement-held is labelled 'Held now (stages reached) ₹0'. Ledgers: the Combined (booking-ledgers) table and the ledger tab Mode column both show 'P5 mode' for KKT/2627/51431 (P5/2627/00034); the word 'Cash' does not appear anywhere on the Ledger tab. Step 1 set-price card head reads 'tscheck-3d1-Olive · floor 3 · OLV-302 · tscheck-3d1-3BHK' (flat type name, not code TD313BHK).",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/tests/e2e_3d1/b1_wizard.py", "/app/tests/e2e_3d1/d2_recheck_3d1b.py", "/app/tests/e2e_3d1/d3_agree.py"],
+  "action_items": [],
+  "critical_code_review_comments": ["BookingWizard: p5Missing now masks priceRes.err.message and feeds splitPending; why3j logic is correct for the P5_MISSING case. No new issues seen."],
+  "updated_files": ["/app/tests/e2e_3d1/d2_recheck_3d1b.py (new)", "/app/tests/e2e_3d1/d3_agree.py (new)"],
+  "success_rate": {"backend": "N/A (frontend only)", "frontend": "100% (4/4 items)"},
+  "seed_data_creation": "b1_wizard.py saved a flat cost of ₹1 Cr on the tscheck-3d1 flat OLV-302 (a test record). No booking was created; the wizard draft is local only and is dropped when the browser context closes. Nothing was deleted.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Scripts are in /app/tests/e2e_3d1. Login state is in /tmp/3d1_state.json and the booking BK-2627-3330 URL is in /tmp/3d1_booking_url_OLV-301. OLV-302 is now priced; use OLV-303 or a later flat for a fresh unpriced flat. The Agreement card is on the Overview tab (agreement-card / agreement-held). schedule-held is on the Bills & Receipts tab. The PDF schedule-source issue from iteration_64 was escalated to root and was not retested."
+}

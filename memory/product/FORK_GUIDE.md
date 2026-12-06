@@ -1,0 +1,447 @@
+# FORK GUIDE: BillPe / KKT Constructions ERP (complete handoff; updated 2026-12-06 11:40 UTC for fork #2)
+
+Read this file first, top to bottom. It says where everything is, what is live, what is waiting, what comes next, and every trap already hit. Nothing here replaces the detailed files it points to; it ties them together.
+
+---
+
+## ⚠ IF FORK #4 HAPPENS (prepared 2026-12-06 ~18:05 UTC). Read this first
+- **Why:** after the 16:25 UTC container restart, the builder slot "web_app_dev" got stuck: "stopped" but held. Cancel did not free it, and no builder could be started. Support suggested forking.
+- **State at the moment of fork prep:**
+  - main = ce9a958 (docs commit) on 95ea52b (phase-release-7).
+  - TF is DONE BUT UNCOMMITTED in /app: backend/tests/sample_hosts.py + tests/preview_url.py and 27 reworked test files. full_sa 1588/0. full_rs: only the §8 flake test_connection_matrix_all_green failed (not yet rerun alone). Log: /root/tf/steps.md.
+  - Branches bk2 → oa1 → oa2 (tip phase-oa2-r1 = 4c88561) are in forkpack (13 commits, proven to rebuild oa2^{tree} 8f7060dfac5e) and in /root/gr/kkt_branches.bundle.
+  - No KA work has started. DS1/DS2/DS3 are PARKED by the owner; ignore phaseDS1/.
+- **After fork #4:**
+  1. **GR3:** same as GR2 ([phaseGR2/](phaseGR2/requirement.md)). Tag the post-fork commit phase-release-7. Its message names e82003a / a6bdb26 / 95ea52b. Note the fork commit will ALSO contain the TF files and the docs.
+  2. **TF wrap-up:** check that the fork's host rewrite did NOT touch any test file. That is TF's whole point and is the real-world proof. Rerun the flake alone, run the format gate + test_round3, then tag phase-tf on the same commit (or on a small follow-up commit if needed).
+  3. **KA:** ([phaseKA/](phaseKA/requirement.md)).
+  4. **Merges** bk2 → oa1 → oa2 → ka.
+  5. **e2e_tester**, then the Release-8 gate.
+
+## ⚠ FORK #3 HAPPENED (2026-12-06 ~12:53 UTC). Read this first
+- Main = one commit `95ea52b "post fork init"`, with no branches and no tags. Preview = https://owner-app-restore--8bh5oyu4.preview.emergentagent.com (env_slug `owner-pulse--9wex5o8j`).
+- The fork rewrote `hindu-oa2-preview--14w2803g` → `owner-pulse--9wex5o8j` in tracked test files.
+- forkpack `sha256sum -c` is OK. /root survived (fork-#2 worktrees, old_wt, bundle). The lab DBs survived. /var/lib/kkt_lab was wiped.
+- The owner re-approved the same plan: GR2 (restore, [phaseGR2/](phaseGR2/requirement.md)) → OA2-r1 finishing → TF → merges → e2e_tester → Release-8 gate → "safe to publish".
+- Next ids after GR2 + TF + KA + DS1 docs: REQ-1235, JRN-714, Q-277, F-112 (F-107 = TF, F-108 = KA, F-109/110/111 = DS1/DS2/DS3). Docs: [phaseTF/](phaseTF/requirement.md), [phaseKA/](phaseKA/requirement.md), [phaseDS1/](phaseDS1/requirement.md).
+- Owner 2026-12-06 (later the same day): "Mujhe data nahi chiye bas tum kaam chalu kro". DS1/DS2/DS3 are PARKED. Nothing was built and no data was written; the docs are kept in phaseDS1/. The pipeline is back to TF → KA → merges bk2 → oa1 → oa2 → ka → e2e_tester → Release-8 gate.
+- (history) Owner 2026-12-06: wants 200 customers / 5 projects / 20 towers (15–20 floors), step-wise connected, different tower stages, "perfect data", on LIVE, in a NEW separate TEST company. He chose the "safe way": DS1 = preview now (tool uses API + body dates only, so it can run on live); DS2 = Platform console "create TEST company / fully delete TEST company" in Release 8; DS3 = run the same tool on billpe.com after he publishes. Facts: live has no way to create a company while sign-up is off, no company delete (only suspend), X-As-Of is off on production (History shows the real entry time), 120 writes/min per user.
+- OA2-r1 finding: uvicorn 0.25.0 keep-alive drop (encode/uvicorn#2243). Decision A: tag r1 with the note, then fix it in pocket KA (branch `ka` stacked on oa2, uvicorn → 0.27.1). Merge order: bk2 → oa1 → oa2 → ka.
+- The steps below still apply. Read "fork #2" as "the last fork".
+
+## ⚠ START HERE (fork #2, 2026-12-06): the first 30 minutes
+The owner asked to stop and fork at 2026-12-06 ~11:30 UTC. Every builder has been stopped and no lab process is running. Nothing is merged into main since Release 7. Live billpe.com = Release 7, untouched.
+
+1. **Check git first.** Run `git -C /app log --oneline | head -3; git -C /app tag`.
+   - Fork #1 re-created /app/.git with ONE commit and dropped every branch and tag. Expect the same again.
+   - If `phase-bk2` / `phase-oa1` / `phase-oa2` are missing, **restore the stack from `/app/memory/forkpack/`** with the exact commands in [`/app/memory/forkpack/README.md`](../forkpack/README.md).
+   - The pack is gzip patches inside /app, so it survives a fork. It is proven: it rebuilds oa2's tree byte for byte.
+   - `/root/gr/kkt_branches.bundle` (147 MB, full history) is a second copy, if /root survived.
+   - Write a short `memory/qa/phaseGR2/gr2_report.md` (stack OK line, tags, any `am --3way` conflicts).
+2. **Get the new preview URL** with `get_preview_url`, and update §2.
+   - The fork may rename the preview, and it rewrites the preview host name in tracked test files and docs (§2, §8).
+   - Re-check that `test_format_gate` and `test_round3` D4 fail ONLY on the known files.
+3. **Start a NEW builder** (a new instance name; see §8 for the names used) on **§4b-r1 "OA2-r1: what is left"**, which is a small finishing task.
+4. Then go on: TF tiny test-fix pocket → merges (§4c) → e2e_tester → Release-8 gate → tell the owner "safe to publish" → §5 roadmap. Never pause; the owner said "rukna nahi hai".
+5. Speak to the owner in Hinglish + simple English. Ask no questions. Only tell him what he must physically do (Republish, a key, a device check).
+
+---
+
+## 0. Read these, in this order
+0. `/app/memory/forkpack/README.md`: the fork-proof copy of every unmerged commit, and the restore commands (read it first if git lost the branches).
+1. `/app/memory/product/FORK_GUIDE.md`: this file.
+2. `/app/memory/product/golden_rules.md`: the owner's rules. These are law.
+3. `/app/memory/product/overview.md`: the confirmed requirements, every feature F-1…F-103 and the phase log.
+4. `/app/memory/product/MASTER_GUIDE.md`: the cross-track plan, covering multi-company, the owner app हिंदू (Track B), the emergency lock (EL) and capacity (S1).
+5. `/app/memory/HANDOFF.md`: the architecture, the owner's locked decisions §5 and rules §10, from before this job.
+6. `/app/memory/PRD.md`: the phase log, newest first.
+7. `/app/memory/test_credentials.md`: every login, including the newest sections at the top.
+8. Each phase's `requirement.md` + `journeys.md` under `/app/memory/product/phase*/`, and each phase's QA report under `/app/memory/qa/phase*/`.
+9. Release reports: `/app/memory/qa/release3…release7/` (`releaseN_report.md`, `owner_notes.md`).
+10. `/app/memory/product/HANDOFF_builder_lab.md`: the builder-level lab, gate, boot and merge scripts, copied from /root because **/root may not survive a fork**. Branches and tags are in /app's git, but **a fork drops them** (§2): keep the bundle `/root/gr/kkt_branches.bundle` fresh. Phase reports that exist only on branches (bk2_report.md, oa1_report.md, oa2_report.md) are read with `git -C /app show <branch>:memory/qa/phase<X>/<file>`. After a fork, run `git -C /app worktree prune` and re-add the worktrees.
+
+---
+
+## 1. The owner, and how he wants the work done
+- He writes in Hinglish. Answer in plain, simple words; he is non-technical but very sharp.
+- **Golden rules,** repeated in almost every message:
+  - "Always work in small and perfect pockets."
+  - "Work in a way such that editing or working in a pocket will not affect or disturb other pockets."
+  - "Do not rush. Give your best."
+  - "Be very, very sensitive to what we have already built."
+  - "We are at the last phase … the world's lightest, most efficient, most powerful, ultra-capable platform … must be perfect."
+- **Full authority (2026-12-04):** "I give you full authority … Take how much time it takes … Do not ask me any questions. Take all the decisions. Do not pause in between."
+  - So: decide and continue.
+  - Only tell him, without asking, about things only he can physically do: press Republish, add a secret key, check on a real device.
+- **"Kya bola tha maine rukna nahi hai"** (2026-12-05): he was angry that work stopped twice when builder agents died.
+  - When a builder stops, the orchestrator must notice and start a new builder immediately.
+  - Check `get_agent_status` every time he asks for an update. Never answer "it's running" without checking the git log and the files.
+- **Publishing:** he publishes when told "safe to deploy".
+  - Always tell him to use **Republish, never Replace**, so data is kept.
+  - Before he publishes he may ask for a pause and a "deployment readiness health check". Pause every builder, kill the lab processes, prove /app is clean, run the check read-only, then say safe.
+- **Proof:** never claim untested work. Report honestly, including any Must/Plan misses.
+- **10,000 users:** never claim 10,000 simultaneous users until S1 proves it.
+
+## 2. Environments
+- **Production:** https://billpe.com. No direct access. Production issues are fixed in preview, then he republishes. Production-only platform issues (env, domain) go to Emergent Support.
+- **Preview:** https://owner-app-restore--8bh5oyu4.preview.emergentagent.com (env_slug `owner-pulse--9wex5o8j` since fork #3 on 2026-12-06; before that `hindu-oa2-preview--14w2803g`, and before the 2026-12-05 fork flat-ledger-11--18pq6xp9). The backend is on :8001, and the frontend is served by `node scripts/dev.js`.
+- **Code:** /app (FastAPI backend `/app/backend`, React frontend `/app/frontend`, MongoDB).
+- **Deploys auto-commit untracked files.** On 2026-12-05 the platform made commit `7709910 "Auto-generated changes"` on main (docs, test reports, e1_tests only; no app code change). Expect this after every publish.
+- **A fork re-creates /app/.git with ONE commit; only the working tree and /root survive.** The fork of 2026-12-05 16:56 UTC left main = `a6bdb26 "post fork init"` and dropped every old commit, branch and tag (7709910, e82003a, c17c937 … are gone). Phase GR (2026-12-05) restored them from the /root worktree folders; old hashes now live only in tag messages. **Before any fork: merge, or `git bundle create /root/gr/kkt_branches.bundle --all` (and keep a copy outside /app), every unmerged branch.**
+- **Git after fork #3 (phase GR2, 2026-12-06 13:20 UTC; rebuilt with `git am --3way` from `/app/memory/forkpack/`):**
+
+  | Tag | Tag object | Commit | Older hashes (orig; after fork #1) | Branch |
+  |---|---|---|---|---|
+  | phase-release-7 | 4cbbb65 | 95ea52b | e82003a; a6bdb26 | main |
+  | phase-bk2 | 6e67061 | 4e207ce | c17c937; f77f19e | bk2 |
+  | phase-oa1 | 4ad7fec | 58f68c0 | f95a751; c38064f | oa1 |
+  | phase-oa2 | 031c136 | f624c50 | aaa9f24; e083069 | oa2 |
+  | phase-oa2-r1 | 7c1e1a2 | 4c88561 | (new; r1 commits old tip f025368) | oa2 (tip) |
+
+  - Stacked main → bk2 → oa1 → oa2, one commit each, then the 8 oa2-r1 commits on oa2: b3e7838, 05819a7, 48b80e0, 7face38, 093267a, 7dd0656, b9eadf0, bfb79f1 (old f025368), then (OA2-r1 finish, 2026-12-06 14:07) f298f87 lab edit + **4c88561 = oa2 tip** (r1 report + evidence), tagged `phase-oa2-r1` (7c1e1a2).
+  - One worktree: /root/oa2wt on oa2 (sparse, skips `memory/qa/phase3r/`), with the uncommitted lab edit `backend/tools/lab/oa2r1_lab.py` and the untracked r1 evidence `memory/qa/phaseOA2/r1/`. No bk2/oa1 worktrees (add them only if a gate needs them).
+  - Durable copy: `/root/gr/kkt_branches.bundle` (main + 3 branches + 4 tags; `git bundle verify` ok, 2026-12-06 13:30). Refresh it after every new tag: `git -C /app bundle create /root/gr/kkt_branches.bundle --all`. The fork-#2 bundle (rooted at the dead a6bdb26) is kept as `/root/gr/kkt_branches_fork2.bundle`.
+  - The fork-#2 folders are archived read-only in `/root/old_wt2/{bk2wt,oa1wt,oa2wt}` (dead `.git` pointers: never run git inside; seal `/root/gr/old_wt2_seal.sha256`, run from /root/old_wt2) until Release 8 is published. The fork-#1 archive /root/old_wt was deleted by GR2 for disk. Report: `memory/qa/phaseGR2/gr2_report.md` (fork #1: `memory/qa/phaseGR/gr_report.md`).
+  - Fork #3 also re-formatted ~120 non-app .py files (tests/, frontend/scripts, memory/qa) and committed them into 95ea52b; no runtime app code changed. Details in gr2_report.md §5.
+- **The fork also rewrote preview host names in tracked files** (`flat-ledger-11--18pq6xp9…`, `x.preview…`, `flat-ledger-11.preview…`, even some UUIDs in perf docs → `hindu-oa2-preview--14w2803g…`). On a6bdb26 this touched 22 test files outside memory/ (backend/tests ×14, tests/ ×8; no runtime app code) and ~100 docs. Side effect: `test_format_gate::test_backend_ruff_format_clean` FAILS on main and on every restored branch (5 test files now have lines ruff wants to re-wrap); the pre-fork trees pass it. Fix in a small tooling pocket (`ruff format` those 5 files) before the Release-8 gate.
+
+## 3. What is LIVE right now
+- **Release 7 was published by the owner on 2026-12-05 (about 16:18 UTC).** Code = tag `phase-release-7`: old e82003a, after the fork re-created on main `a6bdb26` (the same code plus auto-committed docs and the fork's host rewrite, §2).
+- Release 7 contains:
+  - **BK:** booking numbers without gaps.
+  - **CX:** the "Site Reports" button (SitePe, KKT only). It shows "not connected yet" until the SitePe key is added.
+  - **OA0:** owner-app docs only.
+  - **DR-off:** the demo nightly refresh can never start outside preview.
+- **Release history:**
+
+  | Release | Contents | Tag |
+  |---|---|---|
+  | R3 | B1/B1b role and per-report access, B2 Global History, B3 company code + staff phone/PIN | phase-release-3 |
+  | R4 | B4 Supabase multi-part verified backup | phase-release-4 (c28ce7c) |
+  | R5 | MC1 company guard/stamping, MC2 company creation (signup OFF on live) + Platform console, MC3 isolation proof | phase-release-5 (616c33b) |
+  | R6 | MC3-r2 file-link fix, MC4/MC4-r1 "Cash" wording for non-KKT companies, ₹2 lakh band, Include/Ignore pop-up | phase-release-6 (53377cd), published 2026-12-04 |
+  | R7 | as above | phase-release-7 (a6bdb26 after the fork; old e82003a), published 2026-12-05 |
+
+- **Owner's post-publish checks** (from `qa/release7/owner_notes.md`):
+  1. /api/health is ok.
+  2. As Owner, Site Reports says "not connected yet", and normal staff have no Site Reports item.
+  3. The next two bookings are +1 apart. The first new booking number may jump once (in the lab copy 3293 → 3375), because of numbers burned before BK.
+- **Live settings to remember:**
+  - `COMPANY_SIGNUP_ENABLED` has a live slot; sign-up stays closed on billpe.com (it opens only when the value is "on").
+  - `DEMO_AUTO_REFRESH` has a live slot but is now inert because of DR-off.
+  - `SITEPE_CLIENT_KEY` is NOT set yet; `SITEPE_BASE_URL` defaults to https://sitepe.app.
+
+## 4. WORK WAITING TO BE MERGED: do this first after the fork
+All of this is on branches inside /app's git, stacked in this order, NOT merged into main:
+
+| Order | Branch | Tag | What | Status |
+|---|---|---|---|---|
+| 1 | bk2 | phase-bk2 (f77f19e; old c17c937) | Demand, credit note and site visit numbers without gaps (services/gapless.py; the 3 server-error-only demand paths moved too) | DONE, gated. Report memory/qa/phaseBK2/bk2_report.md on the branch |
+| 2 | oa1 | phase-oa1 (c38064f; old f95a751) | Owner app हिंदू: link/approve/unlink, /api/owner-app/v1 link (POST/GET poll), unlink, lock-state, me; Settings → Owner app card; permission `ownerapp.phone.link` (alias `ownerapp.link`), default only on the Super Admin (Owner's) role; staff_auth.pin_check shared with B3 | DONE, gated. Report memory/qa/phaseOA1/oa1_report.md on the branch |
+| 3 | oa2 | phase-oa2 (f624c50; older e083069, aaa9f24) → r1 on top, branch tip **4c88561 = phase-oa2-r1** (tag 7c1e1a2, 2026-12-06 14:07 UTC) | Owner-app pipeline + first 5 reports: FIN-1 Money Position, FIN-2 Collections, FIN-3 Dues & Ageing, INV-1 Flat Status Board, PRJ-1 Project Snapshot; catalog, reports/{id}, health, unlock; per-person cache ≤ 3 min; 120/min fair use; Report health button; folded history. r1: the owner app never slows the website (§4b-r1) | DONE, gated, tagged phase-oa2-r1. The 2 OA2 Must misses are MET by r1. Q-255b "0 dropped calls" is DEFERRED to pocket KA (uvicorn 0.25 keep-alive drop; branch `ka` on oa2, before the Release-8 gate). Report memory/qa/phaseOA2/oa2_report.md (r1 section) on the branch |
+
+Worktrees: /root/bk2wt, /root/oa1wt, /root/oa2wt, re-created by phase GR from the restored branches (fresh `git worktree add`, .env copies, node_modules symlink; sparse: `memory/qa/phase3r/` is not checked out, to save ~110 MB each). /root/cxwt is the old CX folder (dead .git pointer, reference only). Pre-fork folders: /root/old_wt/ (read-only archive). Lab evidence: /root/oa2/gate3, /root/oa2/cm_iso. Restore evidence: /root/gr/.
+- The restored branches keep main's version for 152 doc/tester/report files and the 22 fork-rewritten test files (listed in `memory/qa/phaseGR/gr_report.md`); everything else equals the pre-fork folders byte for byte (SHA-256 manifest, 0 unexplained).
+
+### 4a. OA2 results
+- Q-241: app figures equal the website's, 0 differences over 200 combinations (2,392 calls).
+- Q-242: 0 P5 hits for a P5-less person.
+- Q-244: largest page 59 KB.
+- Q-245: isolation 0 leaks, 386 routes, owner-app cache A→B→A ok.
+- Q-246: KKT harness 384 / FIN 396 / Q-96, 0 differences.
+- All JRN-649…664 pass.
+- **MUST MISS, Q-243:** FIN-3 cold 1157.9 ms on 1 worker (limit 822.3) and 835.1 ms on 2 workers (limit 818.4). Borderline; earlier runs passed.
+- **MUST MISS, Q-248:** website p95 +16.5 % on 1 worker while 20 devices read reports (limit +15 %); +2.8 % on 2 workers.
+- Plan miss, Q-247: wizard-grid p95 +44.7 % in 1 run only (noise).
+
+### 4b-r1. OA2-r1: DONE (2026-12-06, fork #3 job). Tagged phase-oa2-r1 = 4c88561 (tag 7c1e1a2), NOT merged
+- Finishing items closed:
+  - dropped-call runs 6/6 on a fresh kkt_volume, 0×5xx;
+  - gate_race 10/10 in-process + 3/3 HTTP, no leak;
+  - r1 report section on oa2;
+  - forkpack refreshed: 13 commits, proven to rebuild oa2^{tree} 8f7060dfac5e.
+- **Known platform issue:** 4 calls were dropped in 1 of the 6 runs, caused by uvicorn 0.25.0 keep-alive (encode/uvicorn#2243, also pre-existing in R7 for any request over 5 s). Q-255b's "0 dropped" is DEFERRED to pocket KA (uvicorn → 0.27.1, branch `ka` on oa2).
+- The text below is the status at fork #2, kept for history.
+
+### 4b-r1 (history). OA2-r1: STATUS at fork #2 (2026-12-06 11:35 UTC). Almost done; NOT tagged, NOT merged
+Docs: [phaseOA2r1/requirement.md](phaseOA2r1/requirement.md) (REQ-1180…1189, Q-252…257), [phaseOA2r1/journeys.md](phaseOA2r1/journeys.md) (JRN-671…678). Branch oa2 = **f025368** (8 r1 commits on top of e083069; list in `forkpack/stack_commits.txt`). Builder handoff: `/root/HANDOFF_oa2r1.md` (a copy is in `forkpack/root_lab_scripts.tar.gz`).
+
+**What was built (owner-app code only; no website route or figure changed):**
+- **COLD gate:** `OWNER_APP_MAX_COLD` (default 2) cold engine builds per process. Waits at most 5 s; the line `OWNER_APP_COLD_LINE` holds 20; then 429 `SLOW_DOWN`, Retry-After 5.
+- **TURN gate:** `OWNER_APP_MAX_ACTIVE` (default 1) owner-app calls worked on at once per process. Waits 5 s; line `OWNER_APP_LINE` 200; then 429.
+  - This, not the cold cap, fixed Q-248/Q-252: the 20 phones fire in lock-step bursts.
+  - 1-worker website p95 change: +43 % (no gate) → +19.6 % (2 active) → +10.4…14 % (1 active).
+  - All the env vars are optional, so there is no new required var.
+- **Single-flight:** the ttlcache in-flight join.
+- **Website-fresh reuse (REQ-1187):** the website's own fresh Powerful cache is reused without taking a cold slot.
+- **FIN-3 profile:** engine 372–420 ms in-process, app shape + page ≤ 2.4 ms, HTTP cold ≈ website + 15 ms. The cost is the website engine's own; the old OA2 miss was noise.
+- **Checked device key reuse ≤ 30 s** while the shared data stamp is unchanged.
+  - Revocation is still instant (414289f): person active + company status are read fresh on every call, and there is no reuse for a person with a time-limited grant.
+  - 2-worker proof of 5 causes × both directions: revoke, deactivate in Settings → Users, role tick off, ops suspension, ops deactivation. The very next call on the OTHER pid gives 401 LINK_REVOKED.
+- **DEVIATION (honest, interpreted REQ-1185):** the async engine stays on the event loop, because Motor is loop-bound (proved: a second loop in a thread gives "attached to a different loop"). Only shaping and paging run in `asyncio.to_thread`.
+- **Contract:** a "busy" note; `tools/owner_app_docs --check` green.
+- **Tests:** tests/test_oa2r1_cold_gate.py (15 pass). Lab: tools/lab/oa2r1_lab.py.
+- **Tooling:** golden.sh / fin_golden.sh record fixes (base2 + noise refreshed; GOLDEN_DB copies a lab DB when the volume archive is missing).
+
+**Proof results (evidence: /root/oa2r1/gate/, /root/oa2r1/speed/, and untracked /root/oa2wt/memory/qa/phaseOA2/r1/ = `forkpack/oa2_r1_evidence.tar.gz`):**
+
+| Check | Result |
+|---|---|
+| Q-252 load, 1 worker (Must ≤ +15 %) | +13.0 / +13.5 / +13.9 % ✓ (runs AFTER the revocation change; before it 13.8 / 13.9 / 14.6 in speed_pre_rv/) |
+| Q-252 load, 2 workers | +3.8 / +4.3 / +4.8 % ✓ |
+| Q-253/254 cold ≤ website p95 + 100 ms, warm ≤ 50 ms | all 5 reports, all 6 runs ✓ (FIN-3 app / website e.g. 848/828, 871/853, 882/862, 856/976, 871/870, 903/1014 ms; warm 12–18 ms) |
+| Q-255a normal pace, 1/2/3 phones at once | 0 × 429 ✓ |
+| Q-255b overload | 0 × 5xx; every 429 is SLOW_DOWN with Retry-After ✓ (e.g. 262 calls: 253 × 200, 9 × 429, max wait 5032 ms) |
+| JRN-675 website during overload | every website request 2xx, 0 × 429 ✓ |
+| JRN-672 single-flight | one build, identical answers ✓ |
+| JRN-678 Report health | ✓ for all 5 |
+| Q-256 tie-out | 200 combos, 2,392 calls, 0 differences, 0 P5 hits, max page 59 KB ✓ |
+| Q-257 isolation | 386 GET routes, 0 leaks, 0 5xx, owner-app cache A→B→A ok ✓ |
+| Q-257 harness / FIN vs phase-oa1 | 384: 0 differences (2 order-only, same as control); FIN 396: 0 differences (17 order-only; control 40) ✓ |
+| Q-257 website speed, 3 runs | ok in 2 of 3; wizard grid p95 −18 / +18 / +1 % (noise) ✓ |
+| Suites sa + rs (owner_app shards + static gates) | 95 passed, 1 failed in both = `test_format_gate` ruff, PRE-EXISTING from the fork rewrite ✓ |
+| Live-like boot on kkt_r5_src | clean; expected writes = OA2's (ownerapp.phone.link permission, Super Admin gains it, empty owner_app_links + 5 indexes), no renumbering, Q-96 identical ✓ |
+| OpenAPI | 200 ✓ |
+
+**What is LEFT for OA2-r1 (give this to the new builder; small):**
+1. **Close the "dropped call" check.**
+   - The last builder suspected that under overload the server sometimes drops an owner-app call (client ConnectionError / CancelledError inside the gate). It was tracing this with `/root/oa2r1/dev/dbg_server.py` and `gate_race.py` when it stopped.
+   - The traced run showed 0 cancellations and all PASS (`dev/dbg_vol.log`), so this is unproven, not a known bug.
+   - Re-apply the uncommitted lab edit (`forkpack/oa2wt_uncommitted.diff.gz`). It counts dropped calls as status 0 = failure.
+   - Run the overload 3 times on a fresh kkt_volume copy, 1 and 2 workers. Must: 0 dropped, 0 5xx, only 200/429.
+   - Prove the gate semaphore can never leak when a waiting client disconnects (gate_race: the semaphore value returns to max, running = waiting = 0). Fix it in `routers/owner_app.py::_gate` if it can.
+   - Commit the lab edit.
+2. **Write the "r1" section** of memory/qa/phaseOA2/oa2_report.md: one row per JRN-649…664 + JRN-671…678 and per Q-252…257, with the numbers above. Commit the r1/ evidence folder.
+3. Tag `phase-oa2-r1`. Refresh the bundle and `/app/memory/forkpack/` (`git format-patch --stdout phase-release-7..oa2 | gzip -9 > stack_r7_to_oa2.patch.gz`, plus stack_files/commits and SHA256SUMS).
+4. Do not merge; report to the orchestrator.
+
+### 4b-TF. Tiny test-fix pocket on main (after OA2-r1, before the merges)
+- `ruff format` the 5 fork-rewritten test files: test_kkt_erp.py, test_phase_11b.py, test_phase_1_5.py, test_phase_8b.py, test_phase_c_refocus.py.
+- Make the `test_round3.py` D4 (erp, host) pairs consistent again (test_d4_copied_preview_url_on_the_prod_site_stays_dormant_red, test_d4_matching_host_switches_on_preview_and_prod). Better: derive both halves from one constant, so a future fork rewrite cannot split them.
+- Tests only; no app code. Prove it: format gate green, test_round3 green, nothing else changed. Write requirement/journeys under `phaseTF/` first (next ids: §9).
+
+### 4b. (HISTORY) the original OA2-r1 brief, written before fork #1
+Kept for reference. The status above supersedes it.
+1. **Q-248, the app must never starve the website:**
+   - single-flight per cache key;
+   - a global cap on concurrent owner-app cold builds per process (about 2); requests over the cap wait about 5 s, then get 429 SLOW_DOWN with Retry-After; never queue without limit;
+   - run sync/CPU-heavy engine work off the event loop (threadpool);
+   - never throttle website requests.
+   - Re-measure on 1 and 2 workers, 3 runs each, with the website-load control. Must: ≤ +15 % on both.
+2. **Q-243, FIN-3 cold:** profile it. If the cost is the website engine's own, reuse the website's existing FIN-3 cache/read-model when it is fresh. Do no new maths, and keep Q-241 at 0 differences. Target: cold ≤ website p95 + 100 ms in 3 of 3 runs.
+3. **Re-run only the affected proofs:**
+   - tie-out Q-241/242;
+   - isolation proof;
+   - JRN-649…664 lab;
+   - Q-243/Q-248;
+   - suite shards that touch owner_app;
+   - harness 384 vs phase-oa1 (fresh base).
+4. **Side fix (test tooling only):** `golden.sh record` must refresh base2.json.gz; its noise list is stale, dated Dec 4.
+5. Add an r1 section to oa2_report.md, tag phase-oa2-r1, and don't merge until the orchestrator says so.
+
+### 4c. Then merge and release (Release 8)
+1. Merge bk2 → oa1 → oa2(-r1) into main, ONE AT A TIME. After each merge:
+   - restart preview;
+   - check that /api/health shows the new build;
+   - check SERVED == FRESH (`tools/served_build_check.sh`);
+   - smoke that pocket's own tests;
+   - run the isolation proof (0 leaks).
+   - Tag each (phase-bk2-merged, phase-oa1-merged, phase-oa2-merged).
+2. Run the independent `e2e_tester` on preview for the BK2 + OA1 + OA2 journeys (≤ 8 acceptance rows). Use non-KKT tester company TS7101 for any write; never create bookings or receipts in KKT.
+3. Run the Release-8 gate (same depth as R6/R7), compared against phase-release-7:
+   - full suites in both modes (4 shards × 1 worker);
+   - Q-96 in both modes;
+   - KKT harness 384 + FIN 396 with an R7-vs-R7 control (order-only lists are environmental);
+   - volume tie-outs (CUS-1 1500 × 8, Q-137/151, dues job);
+   - isolation proof on preview + the volume copy;
+   - MC4 wording scans on Standard-English companies (owner-app and Site Reports pieces must be invisible there);
+   - money tie-outs over 5 companies;
+   - interleaved speed, 3 runs;
+   - a boot on a live-like R7 copy as production (ERP_PUBLIC_URL=https://billpe.com, DEMO_AUTO_REFRESH=true), with the expected writes listed: the `ownerapp.phone.link` permission row, Super Admin role gains it, the empty `owner_app_links` collection + indexes, no renumbering, counters continue;
+   - CI clean;
+   - the deployment readiness check (NEW vs PRE-EXISTING);
+   - no new required env var.
+4. Tag phase-release-8, write qa/release8/release8_report.md + owner_notes.md in plain words, freeze /app, and tell the owner "safe to publish" with 3 post-publish checks.
+
+## 5. Roadmap after Release 8 (the orchestrator's decided order)
+1. **OA3a, owner-app reports group 2:** CUS-1, SAL-1, UNI-BOOK, CASH-DAY (P5 Day Book for KKT), HISTORY. Same engine and same proof depth as OA2 (tie-out vs website, P5 scan, isolation, cache).
+2. **OA3b:** the remaining 23 catalogued reports (see docs/owner-app/REPORTS.md, 33 reports in total).
+3. **EL, emergency lock** (MASTER_GUIDE "EL" section; the owner's wishes):
+   - when locked, every screen goes blank/white for everyone, including the Owner and the हिंदू app (the app's `lock-state` answers locked; the 409 `LOCKED` code is reserved);
+   - optional company code + phone to pick the target;
+   - a 6-digit lock code and a 10-digit unlock code;
+   - codes are never stored in plain text (secrets / one-way hash);
+   - brute-force-safe;
+   - the app PIN can never equal the lock code.
+   - The exact rule must be written in plain words and told to the owner before it is built. He gave full authority, so decide and inform.
+4. **S1 capacity:** prove (or plan) 10,000 simultaneous staff. Cover a load test, a sign-in burst design, workers (WEB_CONCURRENCY), Redis (Upstash, owner creates it; `REDIS_URL` via the secrets card), DB connection pools and indexes. Never claim it before measured.
+5. **BK3:** gap-free numbering for the server-error-only series (customer, lead, refund, waiver, service request); project code needs nothing (see qa/phaseBK/number_series_finding.md).
+6. **Tenant portal:** a customer portal for non-home companies (company code on the portal login; per-company host later).
+7. **Company sign-up launch:** only when the owner decides. He sets the live value `COMPANY_SIGNUP_ENABLED=on` + Republish (owner_notes in qa/release6).
+8. **Android app हिंदू:** built by a separate App Agent (Expo/Android), from docs/owner-app/ (README, REPORTS.md, contract.json, samples.json).
+   - Opening: Shri Ram Darbar / Hindu deity images (about 20, swipeable), no visible PIN box (the PIN is typed directly).
+   - First link: company code + phone + PIN. Later opens: the person's own PIN.
+   - FLAG_SECURE, offline view, unlink wipe.
+   - Not built by the web builder.
+9. **Backlog (small pockets, the orchestrator picks):**
+   - equal-date list ordering (tie-break by a stable key; the order-only diffs come from this);
+   - FIN-2 first-of-month cheque-in-hand mismatch vs the old bank receipts report;
+   - PRJ-1 cold timing; Building skyline timing; 768 px top-bar overflow;
+   - the connection_matrix flake source (a stray booking write during a shard; the matrix passes alone 780/780);
+   - TTL indexes (login_events 90 d, job_runs 30 d, notifications 90 d) vs the 24-month archive policy;
+   - company_stamp `delete_many` of legacy settings → soft-retire;
+   - clear the live `DEMO_AUTO_REFRESH` slot (belt and braces);
+   - Site Reports: a friendly error instead of redirect-to-Home when its check hits a server error; a Home alert when SitePe stops connecting; per-person favourite SitePe reports;
+   - owner-app: a website notification when a phone asks to link;
+   - a Cash-band summary for bookings near/over ₹2 lakh (non-KKT);
+   - a Platform Console badge with the latest isolation proof;
+   - the preview Mongo connection ceiling (about 409; tests use ≤ 4 workers);
+   - owner-mentioned, not started: 12 more reports, a GST payment entry/report, a project (bank) loan report, the CA Audit dashboard (owner said "discuss with me before building"; draft in product/ca_audit_plan_draft.md).
+
+## 6. The SitePe integration (CX), full facts
+- Krishna Kant Thakur's construction company keeps the expense side on **sitepe.app**. BillPe (KKT Constructions) is its client.
+- Contract source (public GitHub, read only): `github.com/abhishekpushp07-debug/Finalkkterp526feb`.
+  - `docs/sitepe-client-portal-guide/README.md` + `screens/`.
+  - `backend/client_portal/guide.py`, `door.py`, `ready.py`.
+  - `backend/routers/client_portal.py`.
+  - The repo is about 250 MB; fetch raw files, don't clone.
+- `POST {SITEPE_BASE_URL}/api/client-portal/v1/open-link`:
+  - header `X-SitePe-Key`; body `{staff_name ≤ 80, role ≤ 60, reports?[]}`;
+  - answers `{url, expires_in: 300, one_time: true}`;
+  - no `reports` means all reports turned On + the Universal Book; `[]` is refused.
+- `GET /api/client-portal/v1/reports-catalog` returns the catalog only, with no figures.
+- Errors: 401 bad key; 403 portal off / no site / no report On; 400 bad ids; 429 (30 links a minute per key); 5xx.
+- The frame works only on billpe.com / www.billpe.com (SitePe's frame-ancestors). Any other host opens a new tab.
+- The 15 report ids:
+  - current-status, total-party-dues;
+  - company-insights.suppliers / .parties / .site-suppliers / .site-parties;
+  - dues-advance-book, site-cost, cash-day-book (shown to KKT as "P5 Day Book (SitePe)"), ledger;
+  - subcontract.report, subcontract.cards;
+  - real-stock-status, work-programme;
+  - universal-book.
+- BillPe side:
+  - `/api/site-reports/*`, KKT only (other companies get 404);
+  - role access section "Site Reports (SitePe)" with No access / All / single ticks; Owner/Super Admin always All;
+  - Settings card with Check connection;
+  - history rows;
+  - the key and url are never stored or logged.
+- **The owner must do later:**
+  - On sitepe.app, make a testing company "KKT Testing" with a test client and site, and save the client's website as `billpe.com`. Later, in January, make the real client "KKT Constructions Pvt Ltd" under the real "Krishna Kant Thakur" company. Testing and real data must never mix.
+  - Create a key (shown once).
+  - The orchestrator then calls `secrets_request` for `SITEPE_CLIENT_KEY` (never collect it in chat). Then Republish, then Settings → Site Reports → Check connection → "Connected". This is JRN-623 (human).
+
+## 7. Key architecture facts (for briefs)
+- **Multi-company:** request-scoped company context. 112 collections are enforced by the company guard (MC1), with a 5-minute sweep re-stamping any company-less row. Per-company counters, indexes and storage prefixes. `tools/isolation_proof.py` + `tests/test_mc3_isolation.py` are permanent release gates.
+- **Home company:** KKT, which uses **P5** wording (never "Cash"). Account-only users must never see P5 data, labels, amounts, modes or hints. Other companies use Standard English ("Cash", "Cash Day Book"), the ₹2,00,000 cash band (warning only) and the booking Include/Ignore pop-up.
+- **Report access:**
+  - `services/report_access.may_open` / `may_export` (own codes + shared codes);
+  - 30 Powerful codes `reports.fin1.view…`, 49 classic pairs `reports.r_<key>.view|export`, `reports.universal.view`;
+  - role edits are kept by `services/rbac_baseline.py`.
+- **Global History:**
+  - `services/history.py`, `routers/history.py`, writer `write_audit`;
+  - permissions `admin.history.view` / `admin.history.export`;
+  - KYC/secrets are masked; no P5 rows for non-P5 users.
+- **Staff login:**
+  - company code + phone + 6-digit PIN;
+  - `staff_auth.pin_check`, bcrypt;
+  - 5 wrong → 15-minute lock per company + phone;
+  - session_epoch ends old sessions;
+  - client IP via `core/client_ip.py` (trusted hops).
+- **Numbering:** booking (BK), demand / credit note / visit (BK2, on branch), receipts and tax invoices — all gap-free; the server-error-only series are still open (BK3).
+- **Backups:**
+  - Supabase multi-part (≤ 45 MB parts, SHA-256, manifest, read-back verify), kept up to 30 days, at least 2 verified;
+  - restore tool `tools/restore_supabase.py`, which refuses to overwrite.
+- **Platform console:** `/platform`, KKT bootstrap owner only; company-level metadata only; suspend/reactivate. Platform-only routes are denied to other companies.
+- **Owner app:**
+  - `/api/owner-app/v1/` (OA1 + OA2 on branches);
+  - device key 256-bit, SHA-256 stored, delivered once;
+  - revoke / deactivate / permission loss / suspension → 401 LINK_REVOKED on the next call;
+  - same engine as the website (routers/owner_app.py calls the website engines, so services never import routers).
+- **Ops/metrics** store route templates only, never raw ids or paths.
+
+## 8. Traps already hit; don't repeat them
+- **A fork wipes /app's git history** (2026-12-05): main became one commit `a6bdb26`; all branches and tags vanished, the worktrees' `.git` files pointed at a dead `/app/.git/worktrees/*`. Only the working tree and /root survived. Phase GR rebuilt the branches from the /root folders. Before any fork: merge or bundle every unmerged branch (`/root/gr/kkt_branches.bundle`), and never run git inside a worktree whose `.git` points at a missing directory.
+- **The fork rewrites preview host names in tracked files**, even inside test fixtures (see §2). After a fork, diff the old folders against main before trusting "main = old release"; expect `test_format_gate` to trip on re-wrapped lines.
+- **Container restarts kill builder agents** and wipe `/tmp` and `/var/lib/kkt_lab`.
+  - Never keep work in /tmp. Use /root worktrees and commit often to branches in /app's git.
+  - OA0 was once lost in /tmp and rebuilt.
+- **Builder agents run out of context** on big pockets (web_app_dev_2 did, at OA2). Two more stopped silently (web_app_dev_3 and _4 died mid-gate).
+  - Give builders SHORT, well-scoped tasks.
+  - Tell them to write a /root/HANDOFF_*.md and message you if context gets tight.
+  - When one stops, check git log + /root/<pocket>/ files, then start a new instance (`web_app_dev` tool, new instance name such as web_app_dev_6) with a full brief. A stopped instance's name cannot be reused unless it finished.
+  - The live builder names used so far: web_app_dev (old, stopped), web_app_dev_2 (out of context), web_app_dev_3 and _4 (stopped), web_app_dev_5 (cancelled). **Fork #1 job (2026-12-05/06):** `web_app_dev` did phase GR (PASS), then died in the container restart of 2026-12-06 08:52 UTC during OA2-r1. `web_app_dev_2` resumed OA2-r1, finished the gates, then stopped silently at about 11:24 UTC while chasing the "dropped call" check. Both are cancelled. In a new job the names may be free again; if the tool says a name is "held by a live instance" after the agent stopped, call `cancel_subagent` on it and use the next free name (`web_app_dev_3`, …).
+  - **Restarts happen often.** There was one at 2026-12-06 08:52 UTC. Builders must commit after every step and keep `/root/HANDOFF_<pocket>.md` current. Gate scripts must be resumable (steps.txt). That is what let OA2-r1 resume with no loss.
+- **Preview Mongo:** a ceiling of about 409 connections. Run tests with ≤ 4 workers, 4 shards × 1 worker.
+- **Disk:** the /app disk is about 10 GB, around 75–80 % used. DISK_LOW breaks PDF/Excel book tests. Lab scratch goes on overlay /var/lib/kkt_lab (not durable) or /root.
+- **Lab tools must bind DB_NAME before import** and refuse if bound to the preview DB. Once, an MC3 run wrote derived rows into preview; append-only audit truth was kept.
+- `mongorestore --drop` leaves collections the source lacks. Never edit a gate script while it runs.
+- **The connection_matrix test flakes** in full shards (a stray booking write); it passes alone.
+- **The `test_f5_project_statement_needs_project` baseline** sometimes fails; it is pre-existing.
+- **Order-only list differences** in the harness/FIN come from tied sort keys after a restore. Always run a same-code control.
+- **Speed numbers are noisy** on this machine. Use interleaved runs, 3 runs, flag only what is over in 2 of 3.
+- **The deployment agent always says "fail"** with the same PRE-EXISTING findings:
+  - .gitignore `.env` lines;
+  - company_stamp delete_many;
+  - TTL indexes;
+  - demo reseed guard;
+  - audit archive move;
+  - CORS list;
+  - dev.js transitive deps;
+  - frontend/build gitignored;
+  - media N+1;
+  - onnx/redis transitive.
+  None blocks a Republish. Compare each finding to the last live release.
+- **e2e tester residue:** it creates tscheck roles/companies. Remove them only with `tools/purge_tester.py` (archive first) or the product's own delete with a history row. TS7101 has no free flats left; use TS7202/TS4821 or create flats in a tester company.
+- **The KKT demo story** must not be touched by tests; the story chronology check is scoped to KKT.
+
+## 9. How the orchestrator runs each pocket (keep the same way)
+1. Load the `e4-product-spec` skill, then write `/app/memory/product/phase<X>/requirement.md` + `journeys.md`. Next free ids (after GR + OA2-r1 docs, 2026-12-05 fork): **REQ-1190, JRN-679, Q-258**.
+2. Add the feature row (next **F-106**) and the order line to overview.md.
+3. Brief the builder with:
+   - read-first paths;
+   - hard rules (where to work, frozen or not, no preview DB writes in lab, short commands);
+   - the exact build list;
+   - the proof list (journeys, Q-numbers, harness/FIN/Q-96 with control, isolation proof, interleaved speed, suites in both modes, live-like boot with expected writes, OpenAPI 200);
+   - tag, report path, "do NOT merge".
+4. Accept or send fixes (at most twice, then decide). Independent `e2e_tester` after the merge into preview (≤ 8 rows, seed facts, spec deviations, desktop).
+5. Release gate → "safe to publish" → owner Republishes → post-publish checks.
+
+## 10. Test logins (details in /app/memory/test_credentials.md)
+- **KKT Super Admin:** admin@kkt.in / Kkt@12345 (also tscheck.b2owner@kkt.in).
+- **KKT Owner:** the OWNER_BOOTSTRAP_EMAIL account (env only); mint a session with backend `tools/mint_test_session.py`.
+- **Limited:** tscheck.cx.accountant@kkt.in / Kkt@12345 (Site Reports: 3 single reports).
+- **No access:** accounts@kkt.in, sales@kkt.in, employee@kkt.in / Kkt@12345.
+- **Non-KKT tester companies:**
+  - TS7101 (phone 9876571001, PIN 582913);
+  - TS4821 (9876501001, PIN 582913);
+  - TS7202, TS7303, TS7404, TS7505 (Standard-English wording tests);
+  - TS5325 "tscheck Epsilon" (has old booking gaps from before BK).
+
+## 11. Secrets (check with `secrets_list`; never ask for a key in chat; use `secrets_request`)
+- **App:** MONGO_URL, DB_NAME, JWT_SECRET, ENCRYPTION_KEY, OWNER_BOOTSTRAP_EMAIL/PASSWORD, SUPABASE_* (production uses a separate Supabase project, Mumbai Pro), CORS_ORIGINS, REACT_APP_BACKEND_URL.
+- **Switches:** COMPANY_SIGNUP_ENABLED, DEMO_AUTO_REFRESH.
+- **Optional:** SITEPE_CLIENT_KEY (not set yet), SITEPE_BASE_URL (optional), SUPABASE_PLAN_GB (optional, default 100), REDIS_URL (future, Upstash).
+- **Integrations:** Emergent-managed Resend (email), Emergent Object Storage (files). WhatsApp/SMS are MOCKED by design (not configured). No AI/LLM (the owner opted out). Tally is file export only.
+
+## 12. The very last state before fork #2 (2026-12-06 11:40 UTC)
+- R7 is published (the owner deployed it on 2026-12-05). billpe.com is untouched since then.
+- **Done in the fork #1 job:**
+  - Phase GR restored bk2 / oa1 / oa2 + tags after fork #1 wiped git (report `memory/qa/phaseGR/gr_report.md`, PASS).
+  - OA2-r1 built and gated; the numbers are in §4b-r1. Its two old Must misses are now met.
+- **Not done:**
+  1. OA2-r1 finishing items (§4b-r1 "What is LEFT": the dropped-call check, the r1 report section, the tag, the forkpack refresh).
+  2. TF test-fix pocket (§4b-TF).
+  3. Merges bk2 → oa1 → oa2 (§4c).
+  4. e2e_tester on preview.
+  5. Release-8 gate.
+  6. Tell the owner "safe to publish".
+  7. Then the §5 roadmap.
+- **Working state at the freeze:**
+  - Branch oa2 = f025368, plus 1 uncommitted lab edit and the untracked r1 evidence. Both are saved in `/app/memory/forkpack/`.
+  - main = a6bdb26 + uncommitted docs only (FORK_GUIDE, HANDOFF_builder_lab, overview, PRD, phaseGR/, phaseOA2r1/, qa/phaseGR/, forkpack/). The platform will auto-commit these.
+  - No builder is running and no lab server is up.
+  - Scratch DBs that may still exist: kkt_r1_vol, plus the lab DBs listed in HANDOFF_builder_lab §1. Drop kkt_r1_vol once OA2-r1 is tagged.
+  - Disk: 1.7 GB free. /root/old_wt (1.1 GB, the fork #1 archive) can be deleted after Release 8 is published; that frees space.
+- **The owner's last message:** "Roko. Guide banao fork krna hai. Guide me detail rkhna kya hua kya bacha hai" (stop, make a detailed guide: what happened, what is left).
+- **Before that** he approved the Release-8 plan: "Yess. Dont ask me anything ever. I trust you. I give you full authority … small and perfect pockets … be very, very sensitive to what we have already built."
+- **First actions in the new fork:** follow "⚠ START HERE" at the top of this file.

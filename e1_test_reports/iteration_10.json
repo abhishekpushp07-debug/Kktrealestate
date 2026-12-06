@@ -1,0 +1,29 @@
+{
+  "phase": "3D2",
+  "mode": "generate",
+  "passed": 7,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [
+    {"type": "note", "severity": "low", "item": "Fixture for the fresh 10/30/30/30 case (project tscheck-3d2-proj-473214, BK-2627-3331, buyer tscheck-3d2-buyer-473214) was created through the API, not the screens: project, tower, stage plan, tower payment plan (Booking 10% due on booking date, Foundation 30, 1st Slab 30, 2nd Slab 30), flat cost ₹10,00,000, booking P5 ₹6,00,000 + Account ₹4,00,000. purge_tester.py then removed it all in one run (booking, customer, bill DM-2627-25517, flat, project, tower, plans; nothing tscheck-3d2 left). So test_tscheck_3d2_fresh.py and the browser check fresh-3d2-10-30-30-30-allotment point at a booking that no longer exists. Create a new fixture before running them again."},
+    {"type": "note", "severity": "low", "item": "The new booking defaulted to P5-first. Its allotment letter printed 10/30/30/30 with P5 ₹60,000 + Account ₹40,000, then P5 ₹3,00,000 / ₹2,40,000 / ₹0 with Account ₹0, plus the line 'Account ₹3,60,000 held until agreement'. Billed ₹6,40,000 + held ₹3,60,000 = ₹10,00,000. Every row matches GET /bookings/{id}/schedule and the raised bill. This is expected P5-first behaviour, not a bug."},
+    {"type": "note", "severity": "low", "item": "The PDF opens as a blob in an iframe, so the browser checks confirm the screen path: booking page → More → Allotment letter / Cost sheet → print page → GET .../allotment.pdf and .../cost-sheet.pdf return 200 with a %PDF body → Download works. The row-by-row content was checked in the backend lane by extracting text with pypdf from freshly downloaded PDFs, independent of the builder's pdf_schedule_compare.py. The ₹ symbol is extracted as text and the fonts are embedded DejaVuSans subsets (that font includes U+20B9). No rasteriser (pdftoppm or fitz) was available, so nobody has looked at the rendered glyph. A person should open one PDF to confirm it."}
+  ],
+  "retest_needed": false,
+  "checks": [
+    {"criterion": "Proportional booking PDFs match plan", "name": "test_tscheck_3d2_proportional.py", "lane": "backend", "status": "passed",
+     "evidence": "GET /api/bookings/9a99de5c.../allotment.pdf and cost-sheet.pdf 200. pypdf rows: 10,5,10,5,10,10,10,15,10,15 % (no 9.09%). Row 1 P5 ₹3,19,728 / Account ₹2,13,152 / ₹5,32,880 = schedule = DM-2526-15138. Rows 1-9 equal the raised bills (DM-2526-15138 … DM-2627-24922). Total ₹31,97,280 + ₹21,31,520 = ₹53,28,800 = agreement_value before GST."},
+    {"criterion": "Proportional booking PDFs match plan", "name": "booking-3849-pdfs-from-booking-page", "lane": "browser", "status": "passed",
+     "evidence": "Preview URL: login → /bookings/BK-2526-3849 → More → Allotment letter / Cost sheet → print tab got the PDF (200, %PDF) → Download gave a .pdf file."},
+    {"criterion": "P5-first booking PDFs match plan + held line", "name": "test_tscheck_3d2_p5first.py", "lane": "backend", "status": "passed",
+     "evidence": "Both PDFs: rows 10/40/20/20/10 %. Row 1 ₹3,98,028 + ₹2,88,602 = schedule = DM-2627-25242. Extra row 101 'P5 balance before agreement' ₹35,82,252 = bill DM-2627-25243. Line 'Account ₹25,97,418 held until agreement — billed on agreement' = schedule held_until_agreement_paise 259741800. Billed total ₹42,68,882 + held ₹25,97,418 = ₹68,66,300 = deal total."},
+    {"criterion": "P5-first booking PDFs match plan + held line", "name": "booking-3284-held-line-and-pdfs", "lane": "browser", "status": "passed",
+     "evidence": "The booking page Bills tab (testid schedule-held) shows 'Account ₹25,97,418 held until agreement — billed on agreement', the same figure as in the PDF. Allotment letter and cost sheet both open from More (200, %PDF)."},
+    {"criterion": "Fresh 10/30/30/30 case", "name": "test_tscheck_3d2_fresh.py", "lane": "backend", "status": "passed",
+     "evidence": "BK-2627-3331 allotment.pdf: rows 10/30/30/30 %. Row 1 ₹60,000 + ₹40,000 = schedule = bill (6000000/4000000 paise). Billed ₹6,40,000 + held ₹3,60,000 = ₹10,00,000. ₹ is present in the extracted text; DejaVuSans is embedded. The fixture was purged after the run."},
+    {"criterion": "Fresh 10/30/30/30 case", "name": "fresh-3d2-10-30-30-30-allotment", "lane": "browser", "status": "passed",
+     "evidence": "Preview URL: the tscheck booking page loaded with tscheck-3d2-buyer-473214 → More → Allotment letter → PDF 200 (%PDF) → Download gave a .pdf file."},
+    {"criterion": "Sample sweep + No data changed", "name": "test_tscheck_3d2_sweep.py", "lane": "backend", "status": "passed",
+     "evidence": "10 bookings: BK-2526-3850, 3851 and 3882 (CLP home loan); BK-2627-3285, 3286, 3290 and 3293 (P5-first 3A plans); BK-2526-3900, 3853 (Villa CLP) and 3857 (Villa lump sum). Cost-sheet and allotment rows (%, P5, Account, Total) equal GET /bookings/{id}/schedule to the rupee, and the totals row equals the sum of the rows. For each booking, updated_at, version, every bill (number, status, paid, total, posted_at) and the ledger body were identical before and after generating the PDFs. The suite was run again after the purge: 12/12 passed."}
+  ]
+}

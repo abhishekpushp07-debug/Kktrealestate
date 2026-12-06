@@ -1,0 +1,43 @@
+known-noisy paths skipped: 0 (0 values) - listed in /root/kkt_golden/noise.json
+DIFF $./api/customers.body.items[0].full_name: "Anjali Gupta" -> "Anjali Gupta PLANTED"
+DIFF $.customer[0].body.full_name: "Anjali Gupta" -> "Anjali Gupta PLANTED"
+DIFF $.customer[0]/member-cards.body.cards[0].customer_name: "Mr Anjali Gupta" -> "Mr Anjali Gupta PLANTED"
+DIFF $.v3/customer-directory.body.options.customer[102].value: "0005bafb-15ab-4134-9e0f-3e286683bed0" -> "2db43764-7f4b-4a97-a4aa-34bda677726f"
+DIFF $.v3/customer-directory.body.options.customer[103].value: "2db43764-7f4b-4a97-a4aa-34bda677726f" -> "46cd42dd-387b-4043-8a6e-62d7c3166971"
+DIFF $.v3/customer-directory.body.options.customer[104].value: "46cd42dd-387b-4043-8a6e-62d7c3166971" -> "4b8cc31c-e4c8-409e-928d-f2368952be32"
+DIFF $.v3/customer-directory.body.options.customer[105].value: "4b8cc31c-e4c8-409e-928d-f2368952be32" -> "576d88e7-4f19-42f9-9b0a-0550cd864db1"
+DIFF $.v3/customer-directory.body.options.customer[106].value: "576d88e7-4f19-42f9-9b0a-0550cd864db1" -> "68ff76fc-f97b-4440-868f-cc721dce032d"
+DIFF $.v3/customer-directory.body.options.customer[107].value: "68ff76fc-f97b-4440-868f-cc721dce032d" -> "9a2e308a-bbd3-4b09-a061-d3c657742170"
+DIFF $.v3/customer-directory.body.options.customer[108].value: "9a2e308a-bbd3-4b09-a061-d3c657742170" -> "a9443029-2033-4c8c-b05d-59cd9949217f"
+DIFF $.v3/customer-directory.body.options.customer[109].value: "a9443029-2033-4c8c-b05d-59cd9949217f" -> "d634ac85-a694-416d-b48d-c1ccf3c1a1f2"
+DIFF $.v3/customer-directory.body.options.customer[110].label: "Anjali Gupta" -> "Anjali Gupta PLANTED"
+DIFF $.v3/customer-directory.body.options.customer[110].value: "d634ac85-a694-416d-b48d-c1ccf3c1a1f2" -> "0005bafb-15ab-4134-9e0f-3e286683bed0"
+DIFF $.v3/customer-directory?project0.body.options.customer[102].value: "0005bafb-15ab-4134-9e0f-3e286683bed0" -> "2db43764-7f4b-4a97-a4aa-34bda677726f"
+DIFF $.v3/customer-directory?project0.body.options.customer[103].value: "2db43764-7f4b-4a97-a4aa-34bda677726f" -> "46cd42dd-387b-4043-8a6e-62d7c3166971"
+DIFF $.v3/customer-directory?project0.body.options.customer[104].value: "46cd42dd-387b-4043-8a6e-62d7c3166971" -> "4b8cc31c-e4c8-409e-928d-f2368952be32"
+DIFF $.v3/customer-directory?project0.body.options.customer[105].value: "4b8cc31c-e4c8-409e-928d-f2368952be32" -> "576d88e7-4f19-42f9-9b0a-0550cd864db1"
+DIFF $.v3/customer-directory?project0.body.options.customer[106].value: "576d88e7-4f19-42f9-9b0a-0550cd864db1" -> "68ff76fc-f97b-4440-868f-cc721dce032d"
+DIFF $.v3/customer-directory?project0.body.options.customer[107].value: "68ff76fc-f97b-4440-868f-cc721dce032d" -> "9a2e308a-bbd3-4b09-a061-d3c657742170"
+DIFF $.v3/customer-directory?project0.body.options.customer[108].value: "9a2e308a-bbd3-4b09-a061-d3c657742170" -> "a9443029-2033-4c8c-b05d-59cd9949217f"
+DIFF $.v3/customer-directory?project0.body.options.customer[109].value: "a9443029-2033-4c8c-b05d-59cd9949217f" -> "d634ac85-a694-416d-b48d-c1ccf3c1a1f2"
+DIFF $.v3/customer-directory?project0.body.options.customer[110].label: "Anjali Gupta" -> "Anjali Gupta PLANTED"
+DIFF $.v3/customer-directory?project0.body.options.customer[110].value: "d634ac85-a694-416d-b48d-c1ccf3c1a1f2" -> "0005bafb-15ab-4134-9e0f-3e286683bed0"
+DIFF $.v3/customer-directory?project0.body.rows[151].customer_name: "Anjali Gupta" -> "Anjali Gupta PLANTED"
+ORDER-ONLY (same rows, tied sort keys) $./api/reports/demand-vs-collection.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.universal/report:method-analysis.body.receipts
+ORDER-ONLY (same rows, tied sort keys) $.universal/report:tower-complete.body.grid
+ORDER-ONLY (same rows, tied sort keys) $.universal/run:company.body.sections.inventory.grid
+ORDER-ONLY (same rows, tied sort keys) $.universal/run:inventory.body.sections.inventory.grid
+ORDER-ONLY (same rows, tied sort keys) $.universal/run:project.body.sections.inventory.grid
+ORDER-ONLY (same rows, tied sort keys) $.universal/section:inventory.body.sections.inventory.grid
+ORDER-ONLY (same rows, tied sort keys) $.v3/bills-vs-collection.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.v3/cash-vs-account.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.v3/cash-vs-account?project0.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.v3/other-charges.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.v3/other-charges?project0.body.rows
+      11  v3/customer-directory?project0
+      10  v3/customer-directory
+       1  /api/customers
+       1  customer[0]
+       1  customer[0]/member-cards
+302 responses compared: 24 differences, 0 added fields, 12 order-only lists

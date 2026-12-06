@@ -1,0 +1,19 @@
+{
+ "phase": "B4",
+ "passed": 5, "failed": 0,
+ "retest_needed": false,
+ "bugs": [],
+ "action_items": [
+  {"type": "note", "severity": "low", "detail": "/root/kkt_qa_archive/phase-b4/speed.log (30 trials) shows Q-185 worst p95 +127.8%, over the Must limit of 30%. The later speed.txt (400 trials) shows +0.9%, which is what b4_report cites. Both files are kept. The noisy 30-trial run should be labelled as superseded or removed so the evidence isn't ambiguous."},
+  {"type": "note", "severity": "low", "detail": "I didn't press 'Download backup now' because it also uploads a Supabase copy, and that would have gone past the 2-upload budget. To check it still works, I confirmed the button is visible and enabled, and GET /api/admin/backup/dl/{rid} with a signed URL returned 200 with 31,304,199 bytes. The full click flow is the existing check 3v-backup-line-and-download-now; run it again when the budget allows."},
+  {"type": "note", "severity": "info", "detail": "I couldn't find Q-187 cross-env refusal evidence as a separate archive file. It is covered by tests/test_b4_backup.py, which passed."}
+ ],
+ "checks": [
+  {"criterion": "JRN-527/529/528/534 + access/privacy (API)", "name": "test_tscheck_b4_supabase_backup.py", "lane": "backend", "status": "passed", "evidence": "7 passed in 29.6s. POST /admin/backup/supabase-now returned 202, and a second press returned 409 'A backup is already running'. The run finished done with both copies verified, the progress stage changed during the run, and the history has admin.backup.supabase_now. /links returned parts each <=45MB with a 64-char sha256 and sizes summing to the run size; expires_in 600. ops offsite: kept_days int, kept_short==(N<7), plan 'plan 100 GB (set by SUPABASE_PLAN_GB)'. accounts@kkt.in, tscheck.b3email and sales got 403 on supabase-now, links and status. No SUPABASE_*KEY/SECRET values from the server's environment appear in the ops, status or links responses."},
+  {"criterion": "Builder lab evidence + B4 pytest suite", "name": "tests/test_b4_backup.py + tests/test_phase_b4_backend_sanity.py", "lane": "backend", "status": "passed", "evidence": "16 passed in 38.3s, with 0 real Supabase writes. Archive files exist: drill_preview.log and drill_volume.log (Q-184: 0 collection counts differ; Q-96 source == restored: True) and speed.txt (Q-185 worst p95 +0.9%, RSS +8MB). The b4_report covers the fault tests and Q-187."},
+  {"criterion": "JRN-527/529/534/535 System Health UI (Owner-level)", "name": "b4-supabase-backup-now-ui", "lane": "browser", "status": "passed", "evidence": "Shown before the press: 'Supabase keeps 6 days · plan 100 GB (set by SUPABASE_PLAN_GB) · 0% used', in amber (text-amber-700) since 6<7. The last-backup line, Client IP check and the Download backup now button were all visible. Pressing the button showed the progress bar, then 'Supabase copy: 30 Nov 2026, 5:57 pm IST · 30.2 MB · 1 part · verified ✓'. No secret patterns in the page HTML."},
+  {"criterion": "Access: accounts@kkt.in cannot see the button", "name": "b4-accounts-no-supabase-button", "lane": "browser", "status": "passed", "evidence": "There is no ops-backup-supabase-now on /settings for accounts@kkt.in. One expected 403 in the console (the ops fetch was refused)."},
+  {"criterion": "JRN-535 Download backup still works (API)", "name": "curl GET /api/admin/backup/dl/{rid}", "lane": "backend", "status": "passed", "evidence": "With the signed URL from /admin/backup/now/833441231603: 200, 31,304,199 bytes."}
+ ],
+ "notes": "There were 2 real Supabase uploads in total (1 from the API test, 1 from the browser press), which is within the budget."
+}

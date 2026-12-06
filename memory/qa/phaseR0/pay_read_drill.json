@@ -1,0 +1,108 @@
+{
+ "n": 500,
+ "stale_reads": [],
+ "errors": [
+  {
+   "i": 7,
+   "status": 409,
+   "text": "{\"detail\":\"Account bucket agreed \u20b91,13,85,000; already received \u20b91,13,85,000; cannot accept \u20b9100. Revise agreement first.\",\"code\":\"BUCKET_EXCEEDS_AGREED\",\"request_id\":\"0aeafaa9f1724fe4\",\"category\":\"Ac"
+  },
+  {
+   "i": 12,
+   "status": 409,
+   "text": "{\"detail\":\"Account bucket agreed \u20b994,35,000; already received \u20b994,35,000; cannot accept \u20b9105. Revise agreement first.\",\"code\":\"BUCKET_EXCEEDS_AGREED\",\"request_id\":\"a2b2745051aa4fb9\",\"category\":\"Accoun"
+  },
+  {
+   "i": 26,
+   "status": 409,
+   "text": "{\"detail\":\"Account bucket agreed \u20b945,00,000; already received \u20b945,00,000; cannot accept \u20b9105. Revise agreement first.\",\"code\":\"BUCKET_EXCEEDS_AGREED\",\"request_id\":\"e2230ba187a44d3b\",\"category\":\"Accoun"
+  },
+  {
+   "i": 33,
+   "status": 409,
+   "text": "{\"detail\":\"Account bucket agreed \u20b91,00,75,000; already received \u20b91,00,75,000; cannot accept \u20b9105. Revise agreement first.\",\"code\":\"BUCKET_EXCEEDS_AGREED\",\"request_id\":\"db4beb5dd3334ab7\",\"category\":\"Ac"
+  },
+  {
+   "i": 35,
+   "status": 409,
+   "text": "{\"detail\":\"Account bucket agreed \u20b91,09,65,000; already received \u20b91,09,65,000; cannot accept \u20b9100. Revise agreement first.\",\"code\":\"BUCKET_EXCEEDS_AGREED\",\"request_id\":\"a27fe4fab1444253\",\"category\":\"Ac"
+  },
+  {
+   "i": 36,
+   "status": 409,
+   "text": "{\"detail\":\"Account bucket agreed \u20b91,09,65,000; already received \u20b91,09,65,000; cannot accept \u20b9101. Revise agreement first.\",\"code\":\"BUCKET_EXCEEDS_AGREED\",\"request_id\":\"43332d53ac4e4a1a\",\"category\":\"Ac"
+  },
+  {
+   "i": 56,
+   "status": 409,
+   "text": "{\"detail\":\"Account bucket agreed \u20b91,09,65,000; already received \u20b91,09,65,000; cannot accept \u20b9100. Revise agreement first.\",\"code\":\"BUCKET_EXCEEDS_AGREED\",\"request_id\":\"3f84865198f5444b\",\"category\":\"Ac"
+  },
+  {
+   "i": 64,
+   "status": 409,
+   "text": "{\"detail\":\"Account bucket agreed \u20b940,00,000; already received \u20b940,00,000; cannot accept \u20b9101. Revise agreement first.\",\"code\":\"BUCKET_EXCEEDS_AGREED\",\"request_id\":\"b3ed93b027604ebb\",\"category\":\"Accoun"
+  },
+  {
+   "i": 86,
+   "status": 409,
+   "text": "{\"detail\":\"Account bucket agreed \u20b91,13,85,000; already received \u20b91,13,85,000; cannot accept \u20b9102. Revise agreement first.\",\"code\":\"BUCKET_EXCEEDS_AGREED\",\"request_id\":\"b0407f587dd94def\",\"category\":\"Ac"
+  },
+  {
+   "i": 91,
+   "status": 409,
+   "text": "{\"detail\":\"Account bucket agreed \u20b994,35,000; already received \u20b994,35,000; cannot accept \u20b9100. Revise agreement first.\",\"code\":\"BUCKET_EXCEEDS_AGREED\",\"request_id\":\"ea96877dec834248\",\"category\":\"Accoun"
+  },
+  {
+   "i": 105,
+   "status": 409,
+   "text": "{\"detail\":\"Account bucket agreed \u20b945,00,000; already received \u20b945,00,000; cannot accept \u20b9100. Revise agreement first.\",\"code\":\"BUCKET_EXCEEDS_AGREED\",\"request_id\":\"8233cab7d4ef4fc1\",\"category\":\"Accoun"
+  },
+  {
+   "i": 112,
+   "status": 409,
+   "text": "{\"detail\":\"Account bucket agreed \u20b91,00,75,000; already received \u20b91,00,75,000; cannot accept \u20b9100. Revise agreement first.\",\"code\":\"BUCKET_EXCEEDS_AGREED\",\"request_id\":\"3a8b1ae472964977\",\"category\":\"Ac"
+  },
+  {
+   "i": 114,
+   "status": 409,
+   "text": "{\"detail\":\"Account bucket agreed \u20b91,09,65,000; already received \u20b91,09,65,000; cannot accept \u20b9102. Revise agreement first.\",\"code\":\"BUCKET_EXCEEDS_AGREED\",\"request_id\":\"f4064db5bf3648f7\",\"category\":\"Ac"
+  },
+  {
+   "i": 115,
+   "status": 409,
+   "text": "{\"detail\":\"Account bucket agreed \u20b91,09,65,000; already received \u20b91,09,65,000; cannot accept \u20b9103. Revise agreement first.\",\"code\":\"BUCKET_EXCEEDS_AGREED\",\"request_id\":\"8d21ff982e384602\",\"category\":\"Ac"
+  },
+  {
+   "i": 135,
+   "status": 409,
+   "text": "{\"detail\":\"Account bucket agreed \u20b91,09,65,000; already received \u20b91,09,65,000; cannot accept \u20b9102. Revise agreement first.\",\"code\":\"BUCKET_EXCEEDS_AGREED\",\"request_id\":\"44cdd6860e844e23\",\"category\":\"Ac"
+  },
+  {
+   "i": 143,
+   "status": 409,
+   "text": "{\"detail\":\"Account bucket agreed \u20b940,00,000; already received \u20b940,00,000; cannot accept \u20b9103. Revise agreement first.\",\"code\":\"BUCKET_EXCEEDS_AGREED\",\"request_id\":\"48716d9b54a3400b\",\"category\":\"Accoun"
+  },
+  {
+   "i": 165,
+   "status": 409,
+   "text": "{\"detail\":\"Account bucket agreed \u20b91,13,85,000; already received \u20b91,13,85,000; cannot accept \u20b9104. Revise agreement first.\",\"code\":\"BUCKET_EXCEEDS_AGREED\",\"request_id\":\"6c59deb729814930\",\"category\":\"Ac"
+  },
+  {
+   "i": 170,
+   "status": 409,
+   "text": "{\"detail\":\"Account bucket agreed \u20b994,35,000; already received \u20b994,35,000; cannot accept \u20b9102. Revise agreement first.\",\"code\":\"BUCKET_EXCEEDS_AGREED\",\"request_id\":\"d3bce04ebc0a408a\",\"category\":\"Accoun"
+  },
+  {
+   "i": 184,
+   "status": 409,
+   "text": "{\"detail\":\"Account bucket agreed \u20b945,00,000; already received \u20b945,00,000; cannot accept \u20b9102. Revise agreement first.\",\"code\":\"BUCKET_EXCEEDS_AGREED\",\"request_id\":\"c7be18a2863644ae\",\"category\":\"Accoun"
+  },
+  {
+   "i": 191,
+   "status": 409,
+   "text": "{\"detail\":\"Account bucket agreed \u20b91,00,75,000; already received \u20b91,00,75,000; cannot accept \u20b9102. Revise agreement first.\",\"code\":\"BUCKET_EXCEEDS_AGREED\",\"request_id\":\"3f70b0497dbd4508\",\"category\":\"Ac"
+  }
+ ],
+ "error_count": 50,
+ "p95_ms": 99
+}

@@ -1,0 +1,25 @@
+{
+ "phase": "3R",
+ "passed": 10,
+ "failed": 0,
+ "bugs": [],
+ "notes": [
+  {"type": "note", "detail": "The 'Total P5 mode' KPI tile is navy, not emerald. Only 'Received · P5 mode' and 'Received' are emerald. The criterion says 'P5 mode emerald', so it could mean either tile. Owner to confirm."},
+  {"type": "improvement", "detail": "In Night at 1440 px, a screenshot taken right after switching theme showed the non-selected Universal tab labels almost invisible (dark teal text on dark). After the theme settled, the computed text colour was rgb(143,227,238), which is readable, and the 390 px Night shot is fine. This looks like a brief transition, not a lasting defect."},
+  {"type": "self-disclosure", "detail": "The 3r-tabs-royal check switched admin's theme to Night, and the preference is saved per user. 3r-royal-toggle-reduced-motion switched it back to Day, which was the starting value. The Royal look switch was also left On (the default)."}
+ ],
+ "action_items": [],
+ "retest_needed": false,
+ "checks": [
+  {"criterion": "JRN-355/358 PDFs royal + figures identical", "name": "test_tscheck_3r_royal_files.py::test_pdf_figures[company|project|finance]", "lane": "backend", "status": "passed", "evidence": "POST /api/universal/books 200 then GET /file 200. Company PDF 17 pages (12-25 window), project 40-200 pages, finance 6-20 pages, all over 50 KB. Text has ₹ and 'Ties to ledger ✓'. Agreement 30,23,12,687, deal 59,26,60,377, P5 17,33,38,303, Account 20,41,90,688 and due 13,67,07,714 all equal /universal/run exec KPIs."},
+  {"criterion": "Excel export", "name": "test_tscheck_3r_royal_files.py::test_finance_xlsx", "lane": "backend", "status": "passed", "evidence": "Finance xlsx opens in openpyxl. Header cells have a linear GradientFill. The Collections 'Total' row reads (173338303, 171037325, 38277664) and P5 = cash_received/100 from /universal/run."},
+  {"criterion": "JRN-319 speed", "name": "test_tscheck_3r_speed.py::test_sections_fast", "lane": "backend", "status": "passed", "evidence": "Each company section POST /api/universal/run took under 300 ms (warm). The screen showed '41 ms'."},
+  {"criterion": "JRN-315/316 tabs", "name": "3r-tabs-royal", "lane": "browser", "status": "passed", "evidence": "Selected tab bg rgb(11,108,121) with gloss gradient and ::before animation r-run (5-colour conic). Non-selected tabs bg rgba(31,181,201,0.12) frosted teal, never grey. All tabs have ::after r-ray. Same in Day and Night. Screenshots at 1440 and 390 px. The hub shows 'Royal look: On'."},
+  {"criterion": "JRN-358 carved-in boxes on screen", "name": "3r-carved-boxes-screen", "lane": "browser", "status": "passed", "evidence": "Whole-company book on screen: 24/24 boxes have an inset shadow and an r-fx layer, with at most 2 sweeping at once. KPI gradients: agreement sapphire (22,58,140), deal/bills teal, received/P5-received emerald, account amethyst (79,44,138), due/overdue ruby. All numerals rgb(255,255,255). Screenshots in Day and Night."},
+  {"criterion": "Royal look switch", "name": "3r-royal-toggle-reduced-motion", "lane": "browser", "status": "passed", "evidence": "Default 'Royal look: On'. Turning it Off removes every .r-royal (0). Off survives page.reload. Turned back On, it shows On on the Reports hub."},
+  {"criterion": "JRN-319 reduced motion", "name": "3r-royal-toggle-reduced-motion", "lane": "browser", "status": "passed", "evidence": "With emulateMedia reducedMotion=reduce on the company book on screen: running animations 0, data-r-sweep 0, r-fx layers still present (24)."},
+  {"criterion": "JRN-355 PDFs/Excel downloaded from UI", "name": "3r-ui-pdf-excel-download", "lane": "browser", "status": "passed", "evidence": "Company PDF from the UI: 183,803 bytes, %PDF, 17 pages, 356 ₹, Ties to ledger present, KPI figures match. Finance xlsx from the UI is PK, and its Collections Total equals the screen/API figure."},
+  {"criterion": "JRN-320 nothing else changed", "name": "3r-nothing-else-changed + booking-3849-pdfs-from-booking-page", "lane": "browser", "status": "passed", "evidence": "Home, Bookings, Customers, Masters, Construction and Payments all render, with 0 royal classes and 0 console errors. The existing booking-page check (GST invoice / P5 receipt PDFs) passed on rerun."},
+  {"criterion": "Review page", "name": "3r-review-page", "lane": "browser", "status": "passed", "evidence": "Loaded through the public ingress without login. 8 images have naturalWidth > 0 and 2 videos are present. curl: all 14 assets return 200 (webm, png and pdf, right content types)."}
+ ]
+}

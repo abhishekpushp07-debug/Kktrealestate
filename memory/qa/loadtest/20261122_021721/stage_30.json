@@ -1,0 +1,101 @@
+{
+ "vus": 30,
+ "duration_s": 66,
+ "requests": 2493,
+ "rps": 37.6,
+ "stopped": null,
+ "errors": {
+  "journeys_cut_at_stage_end": 0
+ },
+ "assertions": {
+  "lead_created:ok": 229,
+  "lead_converted:ok": 229,
+  "booking_created:ok": 164,
+  "booking_on_v2_price_card:ok": 164,
+  "payment_posted:ok": 164,
+  "c360_shows_booking:ok": 164,
+  "ledger_received_equals_payment:ok": 164,
+  "ledger_bill_raised_positive:ok": 164,
+  "inventory_flat_booked:ok": 164,
+  "receipt_pdf:ok": 164,
+  "demand_register:ok": 164,
+  "project_statement:ok": 164,
+  "journey_without_flat(no inventory left)": 65,
+  "integrity_ok_after_stage:ok": 1
+ },
+ "failed_assertions": [],
+ "groups": {
+  "bookings": {
+   "n": 164,
+   "p50": 335.4,
+   "p95": 699.3,
+   "p99": 907.1
+  },
+  "construction": {
+   "n": 6,
+   "p50": 41.2,
+   "p95": 83.8,
+   "p99": 83.8
+  },
+  "customers": {
+   "n": 687,
+   "p50": 26.6,
+   "p95": 80.3,
+   "p99": 116.3
+  },
+  "demand_register": {
+   "n": 164,
+   "p50": 52.9,
+   "p95": 122.2,
+   "p99": 177.4
+  },
+  "flats": {
+   "n": 164,
+   "p50": 31.7,
+   "p95": 91.7,
+   "p99": 111.7
+  },
+  "leads": {
+   "n": 458,
+   "p50": 53.2,
+   "p95": 238.4,
+   "p99": 248.3
+  },
+  "ledger": {
+   "n": 164,
+   "p50": 16.1,
+   "p95": 44.5,
+   "p99": 67.7
+  },
+  "login": {
+   "n": 30,
+   "p50": 207.5,
+   "p95": 208.6,
+   "p99": 218.2
+  },
+  "other": {
+   "n": 164,
+   "p50": 51.3,
+   "p95": 134.4,
+   "p99": 152.8
+  },
+  "payments": {
+   "n": 164,
+   "p50": 149.1,
+   "p95": 387.0,
+   "p99": 455.3
+  },
+  "project_statement": {
+   "n": 164,
+   "p50": 65.4,
+   "p95": 141.4,
+   "p99": 169.5
+  },
+  "receipt_pdf": {
+   "n": 164,
+   "p50": 21.4,
+   "p95": 63.1,
+   "p99": 89.9
+  }
+ }
+}

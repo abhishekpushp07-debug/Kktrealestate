@@ -1,0 +1,8 @@
+  RSS COMMAND         COMMAND
+1674204 mongod        /usr/bin/mongod --bind_ip_all
+146540 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+135188 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+121456 MainThread     node /usr/bin/mongodb-mcp-server --transport http --httpHost=0.0.0.0 --httpPort=8020 --readOnly --dangerousHostBinding
+89980 MainThread      node /bin/yarn start
+85976 python          python -m pytest tests/test_phase_z2_kyc.py tests/test_phase_z3_pace.py tests/test_plan_timeline.py tests/test_portal_
+76888 MainThread      /usr/bin/node scripts/dev.js

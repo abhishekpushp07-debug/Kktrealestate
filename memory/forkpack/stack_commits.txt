@@ -1,0 +1,13 @@
+4e207ce bk2: restore phase-bk2 (old tip c17c937) from /root/bk2wt after the 2026-12-05 fork
+58f68c0 oa1: restore phase-oa1 (old tip f95a751) from /root/oa1wt after the 2026-12-05 fork
+f624c50 oa2: restore phase-oa2 (old tip aaa9f24) from /root/oa2wt after the 2026-12-05 fork
+b3e7838 oa2-r1: owner-app cold-build cap (OWNER_APP_MAX_COLD, bounded 5 s wait, fixed line, 429 SLOW_DOWN), website-fresh reuse, reshaping off the loo
+05819a7 oa2-r1: contract 'busy' note (429 SLOW_DOWN after the bounded wait); r1 lab script
+48b80e0 oa2-r1: owner-app calls take turns (OWNER_APP_MAX_ACTIVE, default 1, bounded wait + line → 429 SLOW_DOWN); checked device keys reused while 
+7face38 oa2-r1 lab: q248 re-dials an idle keep-alive the server closed between arms (not timed; counted as reconnects; 0 in all runs that carry it)
+093267a oa2-r1: revocation stays instant with the checked-key reuse — person active + company status read fresh on every call (an ops edit moves no 
+7dd0656 oa2-r1 lab: the overload's fresh as-of wraps at 1000 days (a run of >1000 calls asked for future dates → 422)
+b9eadf0 oa2-r1 lab: JRN-675's staff loop opens the Receipts list too (Home, Bookings, Receipts + a website report)
+bfb79f1 oa2-r1 lab: the 2-worker revocation proof writes on the lower pid in round 0 and the higher in round 1 (both directions per cause)
+f298f87 oa2-r1 lab: the overload counts a dropped call as status 0 = failure (never lost) and the staff loop survives a dropped call; Q-255b also requ
+4c88561 oa2-r1: r1 report section (JRN-649…664, 671…678, Q-252…257; known platform issue: uvicorn 0.25 keep-alive drop, Q-255b '0 dropped' defer

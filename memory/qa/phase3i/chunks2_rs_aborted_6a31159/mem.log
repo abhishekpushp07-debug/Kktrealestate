@@ -1,0 +1,9 @@
+chunk 0 peak 6930 MB · heavy: none
+  RSS COMMAND         COMMAND
+3213060 mongod        /usr/bin/mongod --bind_ip_all
+853528 mongod         mongod --replSet rs0 --port 27018 --dbpath /app/.eqtmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 0.5 --fork 
+174148 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8031 --log-level warning --timeout-keep-alive 120
+165468 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+121032 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+119712 MainThread     node /usr/bin/mongodb-mcp-server --transport http --httpHost=0.0.0.0 --httpPort=8020 --readOnly --dangerousHostBinding
+84788 python          python -m pytest tests/test_audit_history.py tests/test_browser_controls_gate.py tests/test_business_day.py tests/test

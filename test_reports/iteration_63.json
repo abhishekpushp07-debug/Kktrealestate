@@ -1,0 +1,35 @@
+{
+  "summary": "Retest of the iteration_62 leftovers on bundle main.9424a3b3.js at 1280x800. All three items PASS. F3D-1: the step-2 schedule-preview now fits its card (scrollWidth 376 = clientWidth 376, table 348px), all 6 columns are inside the card (# / Installment / % / When / P5 mode / Account), and the rows split P5-first: Booking 6L/4L, Casting 30L/0, Slab 1 24L/0, Slab 2 0/0. One real booking, BK-2627-3327 on OLV-302, billed exactly what the preview showed: DM-2627-25509 6L/4L and DM-2627-25510 (Casting already complete) 30L/0, and the server schedule shows Slab 1 24L/0 and Slab 2 0/0. F3D-3 PDF: the title reads 'No. P5/2627/00032 · Date 24 Nov 2026', the Document no. row reads 'P5/2627/00032 (ref KKT/2627/51427)', and ₹ is drawn. KKT/INV/2627/00029 is also correct. Sanity: the summary and Confirm show P5 ₹60,00,000 / Account ₹40,00,000 and 'tscheck-3d2-3BHK · 1,500 sq ft' (the type name, not the code).",
+  "retest_results": {
+    "F3D-1": "PASS. Measured on the card: cardScroll 376 / cardClient 376, docScroll 1280, and no th past the card's right edge (929). The Expected and Trigger columns are merged into 'When': the booking row shows the date, stage rows show 'On stage: …'. The split matches the billing rule and the real bills of BK-2627-3327. I also checked PaymentSchedule.jsx splitter against billing_rule.step (not agreed): the maths is the same.",
+    "F3D-3_pdf": "PASS. GET /api/payments/9494e681…/receipt.pdf returns 200 application/pdf. Title 'No. P5/2627/00032', Document no. 'P5/2627/00032 (ref KKT/2627/51427)', ₹ present. dacbc22e… title 'No. KKT/INV/2627/00029'.",
+    "sanity_booking": "PASS. BK-2627-3327 was created. The toast shows the number. Confirm shows 'OLV-302 · tscheck-3d2-3BHK · 1,500 sq ft' and 'P5 mode / Account ₹60,00,000 / ₹40,00,000'. Total final value is ₹1,00,40,000."
+  },
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Booking wizard step 2 schedule", "issues": ["Under P5-first the preview columns add up to 64L of 1Cr. The 36L Account held until agreement is not shown or explained (no 'held until agreement' note or footer). Low/medium.", "Booking row 'When' shows the booking date (24 Nov 2026), but the bill is due 09 Dec 2026 (15-day grace). Low, carried over.", "Installment names and 'On stage: …' wrap onto 2-3 lines at 1280. This is readable, but the stage name is repeated in the When column (e.g. 'On stage: tscheck-3d2-Casting' next to 'tscheck-3d2-Casting'); 'On stage' alone would be enough. Low."]},
+      {"screen": "Booking header", "issues": ["Still shows the type code 'TD3E3BHK' (F3D-7, low, by design)."]}
+    ]
+  },
+  "critical_code_review_comments": [
+    "pdf_builders.build_receipt_pdf: _record_verification(code, 'receipt', p['id'], p['receipt_number'], …) still stores the internal number, not document_number. The verification page may therefore show a number different from the PDF title. Minor.",
+    "PaymentSchedule.jsx splitter duplicates billing_rule.step (not-agreed branch) on the client. It matches today, but a backend preview endpoint would avoid the two drifting apart. The wizard also defaults the rule to 'p5_first' when the project has no billing_rule, while the backend rule_of() defaults to proportional. A project with no tag would show P5-first rows but bill proportionally. Worth aligning."
+  ],
+  "test_report_links": ["/app/tests/e2e_3d2/s13_wizard_fit_and_book.py", "/app/tests/e2e_3d2/s14_pdf_and_bills.py"],
+  "action_items": [
+    "Optional: align the wizard's default billing rule with backend rule_of() (proportional when the project has no billing_rule), or make sure every project stores billing_rule.",
+    "Optional: show 'Held until agreement ₹X' under the wizard schedule for P5-first.",
+    "Optional: record the document_number in the receipt PDF verification record."
+  ],
+  "updated_files": ["/app/tests/e2e_3d2/s13_wizard_fit_and_book.py (new)", "/app/tests/e2e_3d2/s14_pdf_and_bills.py (new)"],
+  "success_rate": {"backend": "100% (PDF via API)", "frontend": "100% (3/3 retest items)"},
+  "seed_data_creation": "Created booking BK-2627-3327 (id 022ffa8a-f088-4cce-a6f7-2f5f76551a17) on OLV-302 of tscheck-3d2-Olive for tscheck-3d2-Cust: P5 60L / Account 40L, GST 40,000, bills DM-2627-25509 and DM-2627-25510. The first, non-booking s13 run left nothing to discard: no wiz-discard button was present, and the draft was then used by the booking run. Nothing was deleted. Owner data and the SGH demo were not touched. No new tscheck-3d3 masters were needed, because I reused the tscheck-3d2 records.",
+  "test_credentials": "admin@kkt.in / Kkt@12345",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Run s13_wizard_fit_and_book.py (add --book to actually book) and s14_pdf_and_bills.py from /app/tests/e2e_3d2. The state is in /tmp/3d2_*; /tmp/3d3_booking_url holds BK-2627-3327. Both OLV-301 and OLV-302 are now booked, so the next wizard check needs another flat (OLV-303 or a fresh tscheck-3d3 tower). wiz-plan is now a custom DIV select, not a native one.",
+  "rca of the issue": "Not applicable. The iteration_62 leftovers are fixed: the table min-width was removed and the columns merged, the P5-first splitter was added in SchedulePreview, and BrandedDoc now gets number=document_number."
+}

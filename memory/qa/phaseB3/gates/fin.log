@@ -1,0 +1,44 @@
+dumped 396 FIN entries -> /root/kkt_golden/fin_base.json.gz
+dumped 396 FIN entries -> /root/kkt_golden/fin_base2.json.gz
+noise: 0 paths (0 values) -> /root/kkt_golden/fin_noise.json
+dumped 396 FIN entries -> /root/kkt_golden/fin_new.json.gz
+FIN golden from 7b98a78 vs working tree:
+known-noisy paths skipped: 0 (0 values incl. expected pending-cheques order) - /root/kkt_golden/fin_noise.json
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/0/drill/all.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/0/drill/band.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/0/drill/bank.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/0/drill/booking.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/0/drill/bucket.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/0/drill/day.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/0/drill/mode.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/0/drill/month.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/0/drill/rate.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/0/xlsx.body.Data
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/1/drill/all.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/1/drill/band.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/1/drill/bank.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/1/drill/booking.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/1/drill/bucket.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/1/drill/day.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/1/drill/mode.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/1/drill/month.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/1/drill/rate.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/1/xlsx.body.Data
+ORDER-ONLY (same rows, tied sort keys) $.admin@kkt.in/FIN-2/0/drill/all.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.admin@kkt.in/FIN-2/0/drill/band.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.admin@kkt.in/FIN-2/0/drill/booking.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.admin@kkt.in/FIN-2/0/drill/bucket.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.admin@kkt.in/FIN-2/0/drill/month.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.admin@kkt.in/FIN-2/0/drill/rate.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.admin@kkt.in/FIN-2/0/xlsx.body.Data
+ORDER-ONLY (same rows, tied sort keys) $.admin@kkt.in/FIN-2/1/drill/all.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.admin@kkt.in/FIN-2/1/drill/band.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.admin@kkt.in/FIN-2/1/drill/bank.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.admin@kkt.in/FIN-2/1/drill/booking.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.admin@kkt.in/FIN-2/1/drill/bucket.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.admin@kkt.in/FIN-2/1/drill/day.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.admin@kkt.in/FIN-2/1/drill/mode.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.admin@kkt.in/FIN-2/1/drill/month.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.admin@kkt.in/FIN-2/1/drill/rate.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.admin@kkt.in/FIN-2/1/xlsx.body.Data
+396 responses compared: 0 differences, 0 added fields, 37 order-only lists

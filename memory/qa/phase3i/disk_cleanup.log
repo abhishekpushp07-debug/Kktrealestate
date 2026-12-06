@@ -1,0 +1,51 @@
+2026-11-20T19:43:00 /app free before: 3029 MB
+moved backups/kkt_eq_a-20261117T142326Z.archive.gz -> /tmp/kkt_scratch_backups/
+moved backups/kkt_eq_a-20261117T142326Z.archive.gz.manifest.json -> /tmp/kkt_scratch_backups/
+moved backups/kkt_eq_a-20261117T160843Z.archive.gz -> /tmp/kkt_scratch_backups/
+moved backups/kkt_eq_a-20261117T160843Z.archive.gz.manifest.json -> /tmp/kkt_scratch_backups/
+moved backups/kkt_eq_a-20261117T165404Z.archive.gz -> /tmp/kkt_scratch_backups/
+moved backups/kkt_eq_a-20261117T165404Z.archive.gz.manifest.json -> /tmp/kkt_scratch_backups/
+moved backups/kkt_eq_a-20261117T170032Z.archive.gz -> /tmp/kkt_scratch_backups/
+moved backups/kkt_eq_a-20261117T170032Z.archive.gz.manifest.json -> /tmp/kkt_scratch_backups/
+moved backups/kkt_eq_a-20261117T181508Z.archive.gz -> /tmp/kkt_scratch_backups/
+moved backups/kkt_eq_a-20261117T181508Z.archive.gz.manifest.json -> /tmp/kkt_scratch_backups/
+moved backups/kkt_eq_b-20261117T142421Z.archive.gz -> /tmp/kkt_scratch_backups/
+moved backups/kkt_eq_b-20261117T142421Z.archive.gz.manifest.json -> /tmp/kkt_scratch_backups/
+moved backups/kkt_eq_b-20261117T160938Z.archive.gz -> /tmp/kkt_scratch_backups/
+moved backups/kkt_eq_b-20261117T160938Z.archive.gz.manifest.json -> /tmp/kkt_scratch_backups/
+moved backups/kkt_eq_b-20261117T165459Z.archive.gz -> /tmp/kkt_scratch_backups/
+moved backups/kkt_eq_b-20261117T165459Z.archive.gz.manifest.json -> /tmp/kkt_scratch_backups/
+moved backups/kkt_eq_b-20261117T170127Z.archive.gz -> /tmp/kkt_scratch_backups/
+moved backups/kkt_eq_b-20261117T170127Z.archive.gz.manifest.json -> /tmp/kkt_scratch_backups/
+moved backups/kkt_eq_b-20261117T181555Z.archive.gz -> /tmp/kkt_scratch_backups/
+moved backups/kkt_eq_b-20261117T181555Z.archive.gz.manifest.json -> /tmp/kkt_scratch_backups/
+moved backups/kkt_prof-20261117T155549Z.archive.gz -> /tmp/kkt_scratch_backups/
+moved backups/kkt_prof-20261117T155549Z.archive.gz.manifest.json -> /tmp/kkt_scratch_backups/
+moved backups/kkt_prof-20261117T155843Z.archive.gz -> /tmp/kkt_scratch_backups/
+moved backups/kkt_prof-20261117T155843Z.archive.gz.manifest.json -> /tmp/kkt_scratch_backups/
+moved backups/kkt_prof-20261117T160042Z.archive.gz -> /tmp/kkt_scratch_backups/
+moved backups/kkt_prof-20261117T160042Z.archive.gz.manifest.json -> /tmp/kkt_scratch_backups/
+moved backups/kkt_prof-20261117T160242Z.archive.gz -> /tmp/kkt_scratch_backups/
+moved backups/kkt_prof-20261117T160242Z.archive.gz.manifest.json -> /tmp/kkt_scratch_backups/
+moved backups/kkt_prof-20261117T160407Z.archive.gz -> /tmp/kkt_scratch_backups/
+moved backups/kkt_prof-20261117T160407Z.archive.gz.manifest.json -> /tmp/kkt_scratch_backups/
+moved backups/kkt_prof-20261117T160516Z.archive.gz -> /tmp/kkt_scratch_backups/
+moved backups/kkt_prof-20261117T160516Z.archive.gz.manifest.json -> /tmp/kkt_scratch_backups/
+moved backups/kkt_prof-20261117T160658Z.archive.gz -> /tmp/kkt_scratch_backups/
+moved backups/kkt_prof-20261117T160658Z.archive.gz.manifest.json -> /tmp/kkt_scratch_backups/
+moved backups/kkt_snap_scratch-20261119T154806Z.archive.gz -> /tmp/kkt_scratch_backups/
+moved backups/kkt_snap_scratch-20261119T154806Z.archive.gz.manifest.json -> /tmp/kkt_scratch_backups/
+moved backups/kkt_snap_scratch-20261119T155351Z.archive.gz -> /tmp/kkt_scratch_backups/
+moved backups/kkt_snap_scratch-20261119T155351Z.archive.gz.manifest.json -> /tmp/kkt_scratch_backups/
+moved backups/kkt_test-20261118T114246Z.archive.gz -> /tmp/kkt_scratch_backups/
+moved backups/kkt_test-20261118T114246Z.archive.gz.manifest.json -> /tmp/kkt_scratch_backups/
+moved backups/kkt_test-20261118T221522Z.archive.gz -> /tmp/kkt_scratch_backups/
+moved backups/kkt_test-20261118T221522Z.archive.gz.manifest.json -> /tmp/kkt_scratch_backups/
+moved backups/test_database_migtest-20261119T031400Z.archive.gz -> /tmp/kkt_scratch_backups/
+moved backups/test_database_migtest-20261119T031400Z.archive.gz.manifest.json -> /tmp/kkt_scratch_backups/
+moved backups/test_database_migtest-20261119T031729Z.archive.gz -> /tmp/kkt_scratch_backups/
+moved backups/test_database_migtest-20261119T031729Z.archive.gz.manifest.json -> /tmp/kkt_scratch_backups/
+test_logs: 111 logs older than a day -> old_logs_until_20261119.tar.gz (13M)
+gzip /var/log/mongodb.out.log.1
+moved /root/cr/frontend/node_modules (stale 2026-10-28 copy, regenerable with yarn) -> /tmp/cr_frontend_node_modules
+2026-11-20T19:43:44 /app free after: 4623 MB (freed 1594 MB)
