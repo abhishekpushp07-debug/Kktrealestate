@@ -1,0 +1,22 @@
+3697a21 mg: report (memory/qa/phaseMG/mg_report.md + evidence): 5 merges into main, attempt-1 reset for the unregistered owner-app error codes (fixed on oa2 = phase-oa2-r3), Q-288 boot writes exact, Q-289 sa 1634/0 rs 1636/0, matrix 3/3, tree diff 0
+ea39341 docs: MG — phase-cm-merged (4b59ef7) forkpack README line
+4b59ef7 merge cm (Release 8)
+b7bf33f docs: MG — phase-ka-merged (658dc99) forkpack README line
+658dc99 merge ka (Release 8)
+921e863 docs: MG — phase-oa2-merged (c95f3cb, attempt 2 with phase-oa2-r3) forkpack README line
+c95f3cb merge oa2 (Release 8)
+ea573dc docs: MG — phase-oa1-merged (199bb36) forkpack README line
+199bb36 merge oa1 (Release 8)
+55d66ca docs: MG — phase-bk2-merged (d5e94a7) forkpack README line
+d5e94a7 merge bk2 (Release 8)
+5d8befd docs: orchestrator — phaseMG brief (REQ-1274…1281, Q-288…289, JRN-740…746), FORK_GUIDE §C row 4′, overview F-115
+bd29a0b docs/forkpack: OA2-r2 — FORK_GUIDE §8 order-only pollution line; stack series phase-release-7..ka regenerated (18 commits, re-proved = ka^{tree}), cm series kept (re-proved), tags/SHA256SUMS/README
+2033e5f docs: orchestrator — phaseOA2r2 brief (REQ-1267…1273, Q-286…287, JRN-735…739), FORK_GUIDE §C row 3b, overview F-114
+09088d0 forkpack: stack series regenerated phase-release-7..ka (15 commits, re-proved = ka^{tree}), cm series kept (re-proved), ka lab scripts, tags/SHA256SUMS/README (phase-ka)
+c07812e docs: orchestrator — FORK_GUIDE §8 CM-done note + load flakes (a3 race_status, b2 cursor count)
+051b723 forkpack: CM series (cm_from_main.patch.gz = main..cm, 2 commits; re-apply proven), tags.txt + SHA256SUMS + README line
+b5692e6 docs: orchestrator — phaseCM Fix section (REQ-1257…1266, Q-282…285, JRN-728…734), FORK_GUIDE §C 2c/§D owner rule/§8 traps, overview
+55320a0 cm: diagnosis report (memory/qa/phaseCM/cm_diagnosis.md + evidence) — cause A: per-company read-model sweep consumes another company's marks; no code change
+8be5e32 docs: orchestrator — phaseCM brief (REQ-1251…1256, Q-281…282, JRN-724…727), FORK_GUIDE + overview updates
+44edfbf tf: wrap-up report (memory/qa/phaseTF/tf_report.md + evidence), phase-tf on cd3112c; forkpack tags.txt/SHA256SUMS/README line
+af625de gr3: docs — fork #4 restore report (memory/qa/phaseGR3), forkpack regenerated on cd3112c, FORK_GUIDE §2 + HANDOFF_builder_lab §0 new hashes; includes the orchestrator's pending memory/ doc edits (phaseGR3/KA/TF, overview, FORK_GUIDE top)
