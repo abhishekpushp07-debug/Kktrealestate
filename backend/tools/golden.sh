@@ -13,8 +13,12 @@ cd ${KKT_TREE:-/app}/backend
 set -a; . ./.env; set +a
 for P in $(pgrep -x mongod); do prlimit --pid $P --nofile=65536:1048576; done  # 1024 fds: extra DBs abort mongod
 export LOGIN_RATE_LIMIT_BYPASS_TOKEN=${LOGIN_RATE_LIMIT_BYPASS_TOKEN:-kkt-test-bypass-local}
-copy() { mongorestore --uri "$MONGO_URL" --gzip --archive=${GOLDEN_ARCHIVE:-/root/kkt_db_backups/kkt_volume.archive.gz} --drop --quiet \
-  --nsFrom="${GOLDEN_SRC:-kkt_volume}.*" --nsTo="$1.*"; }
+ARCH=${GOLDEN_ARCHIVE:-/root/kkt_db_backups/kkt_volume.archive.gz}
+copy() {  # r1: GOLDEN_DB (or a missing archive) copies a lab database instead; never the preview DB
+  if [ -n "${GOLDEN_DB:-}" ] || [ ! -f "$ARCH" ]; then S=${GOLDEN_DB:-${GOLDEN_SRC:-kkt_volume}}
+    [ "$S" = "$DB_NAME" ] && { echo "REFUSED: $S is the preview DB"; return 1; }
+    mongodump --uri "$MONGO_URL" --db=$S --archive --quiet | mongorestore --uri "$MONGO_URL" --archive --drop --quiet --nsFrom="$S.*" --nsTo="$1.*"
+  else mongorestore --uri "$MONGO_URL" --gzip --archive=$ARCH --drop --quiet --nsFrom="${GOLDEN_SRC:-kkt_volume}.*" --nsTo="$1.*"; fi; }
 serve() {  # dir db port
   (cd $1 && DB_NAME=$2 ERP_PUBLIC_URL=http://localhost KKT_STORAGE_GUARD=1 KKT_JOB_SETTLE_S=86400 SEEDER_AS_OF_ENABLED=true \
     /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port $3 > $LT/golden_$3.log 2>&1 & echo $! > $LT/golden_$3.pid)
@@ -27,19 +31,21 @@ cleanup() { pkill -f "uvicorn server:app --host 127.0.0.1 --port 806" 2>/dev/nul
 from pymongo import MongoClient;import os;c=MongoClient(os.environ['MONGO_URL']);[c.drop_database(n) for n in c.list_database_names() if n.startswith('kkt_golden')]"; }
 trap cleanup EXIT
 drop() { /root/.venv/bin/python -c "from pymongo import MongoClient;import os;MongoClient(os.environ['MONGO_URL']).drop_database('$1')"; }
-dumpat() {  # dir db port out
-  copy $2 && serve $1 $2 $3 && /root/.venv/bin/python tools/golden.py dump --base http://127.0.0.1:$3 --db $2 --out $4
-  stop $3; drop $2
+dumpat() {  # dir db port out; r1: returns the dump's own status (it used to return drop's, hiding a failed dump)
+  copy $2 && serve $1 $2 $3 && /root/.venv/bin/python tools/golden.py dump --base http://127.0.0.1:$3 --db $2 --out $4; local rc=$?
+  stop $3; drop $2; return $rc
 }
 case $MODE in
   record)
+    rm -f $OUT/base.json.gz $OUT/base2.json.gz $OUT/noise.json $OUT/base.rev  # r1: never keep a stale base2 / noise
     if [ "$REV" = HEAD ] && [ -z "$(git status --porcelain -- . ':!tools/golden.*')" ]; then DIR=${KKT_TREE:-/app}/backend
     else rm -rf $LT/goldrev && git -C /app worktree add -q -f $LT/goldrev "$REV" && cp .env $LT/goldrev/backend/.env \
       && cp tools/golden.py tools/_env.py $LT/goldrev/backend/tools/ && DIR=$LT/goldrev/backend; fi
-    dumpat $DIR kkt_golden_a 8061 $OUT/base.json.gz
-    dumpat $DIR kkt_golden_a 8061 $OUT/base2.json.gz  # second run of the same code: calibrates the known noise
-    /root/.venv/bin/python tools/golden.py noise $OUT/base.json.gz $OUT/base2.json.gz $OUT/noise.json
-    git -C /app rev-parse --short "$REV" > $OUT/base.rev
+    dumpat $DIR kkt_golden_a 8061 $OUT/base.json.gz || { echo "RECORD FAILED: first dump"; exit 1; }
+    # second run of the same code (the same-code control): refreshes base2 and calibrates today's noise
+    dumpat $DIR kkt_golden_a 8061 $OUT/base2.json.gz || { echo "RECORD FAILED: second dump (base2)"; exit 1; }
+    /root/.venv/bin/python tools/golden.py noise $OUT/base.json.gz $OUT/base2.json.gz $OUT/noise.json || exit 1
+    git -C $DIR rev-parse --short HEAD > $OUT/base.rev; echo "recorded $(cat $OUT/base.rev): base + base2 + noise $(date -u +%FT%TZ)"
     [ -d $LT/goldrev ] && git -C /app worktree remove --force $LT/goldrev ;;
   compare)
     dumpat ${KKT_TREE:-/app}/backend kkt_golden_b 8062 $OUT/new.json.gz

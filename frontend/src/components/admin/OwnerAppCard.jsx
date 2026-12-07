@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { toast } from "sonner";
-import { Smartphone } from "lucide-react";
+import { Activity, Check, Smartphone, X } from "lucide-react";
 import api, { errMsg } from "@/lib/api";
 import { useFetch } from "@/hooks/useList";
 import { useSiteReports } from "@/lib/siteReports";
@@ -114,6 +114,65 @@ function List({ title, rows, kind, canAct, act }) {
   );
 }
 
+/** OA2 REQ-1166: runs every live owner-app report as the Owner and shows ✓/✗, the time and any error. */
+function ReportHealth() {
+  const [res, setRes] = useState(null);
+  const [busy, setBusy] = useState(false);
+  const run = async () => {
+    setBusy(true);
+    try {
+      setRes((await api.get("/owner-app/admin/report-health")).data);
+    } catch (e) {
+      toast.error(errMsg(e));
+    }
+    setBusy(false);
+  };
+  return (
+    <section className="space-y-2" data-testid="owner-app-report-health">
+      <button
+        type="button"
+        className={`${BTN} gap-1 bg-warm-100 text-ink-950`}
+        onClick={run}
+        disabled={busy}
+        data-testid="owner-app-report-health-btn"
+      >
+        <Activity className="h-4 w-4" />
+        {busy ? "Checking reports…" : "Report health"}
+      </button>
+      {res && (
+        <ul className="space-y-1" data-testid="owner-app-report-health-list">
+          {res.reports.map((r) => (
+            <li
+              key={r.id}
+              className="flex flex-wrap items-center gap-2 text-sm"
+              data-testid={`owner-app-health-${r.id}`}
+            >
+              {r.ok ? (
+                <Check className="h-4 w-4 text-[var(--success,#027a48)]" aria-label="matches" />
+              ) : (
+                <X className="h-4 w-4 text-[var(--danger,#b42318)]" aria-label="does not match" />
+              )}
+              <span className="font-semibold text-ink-950">{r.code}</span>
+              <span className="text-txt-secondary">{r.name}</span>
+              <span className="text-txt-muted" data-testid={`owner-app-health-ms-${r.id}`}>
+                {r.ms} ms
+              </span>
+              {r.error && (
+                <span
+                  className="text-[var(--danger,#b42318)]"
+                  data-testid={`owner-app-health-error-${r.id}`}
+                >
+                  {r.error}
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
+  );
+}
+
 /** OA1 REQ-1147/1149: Settings → Owner app (KKT only). The Owner acts; a Super Admin sees the lists read-only. */
 export function OwnerAppCard() {
   const site = useSiteReports();
@@ -169,6 +228,7 @@ export function OwnerAppCard() {
         canAct={data.can_act}
         act={act}
       />
+      <ReportHealth />
     </div>
   );
 }

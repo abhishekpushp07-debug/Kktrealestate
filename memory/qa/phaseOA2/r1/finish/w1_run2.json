@@ -1,0 +1,137 @@
+{
+ "checks": [
+  {
+   "name": "JRN-672 two phones, same person + filters, same moment, nothing cached \u2192 one build (same generated_at), identical answers, matches_website, = website",
+   "ok": true,
+   "info": [
+    200,
+    200,
+    "2026-12-06T13:40:14.537220+00:00",
+    "2026-12-06T13:40:14.537220+00:00"
+   ]
+  },
+  {
+   "name": "JRN-674 / Q-255a 1 phone(s) at once, normal pace: catalog + 5 reports + 3 filter changes \u2192 0 \u00d7 429, matches_website on every answer",
+   "ok": true,
+   "info": {
+    "200": 9
+   }
+  },
+  {
+   "name": "JRN-674 / Q-255a 2 phone(s) at once, normal pace: catalog + 5 reports + 3 filter changes \u2192 0 \u00d7 429, matches_website on every answer",
+   "ok": true,
+   "info": {
+    "200": 18
+   }
+  },
+  {
+   "name": "JRN-674 / Q-255a 3 phone(s) at once, normal pace: catalog + 5 reports + 3 filter changes \u2192 0 \u00d7 429, matches_website on every answer",
+   "ok": true,
+   "info": {
+    "200": 27
+   }
+  },
+  {
+   "name": "JRN-678 Report health \u2192 \u2713 for all 5 live reports, with times, no error",
+   "ok": true,
+   "info": [
+    [
+     "FIN-1",
+     301.3
+    ],
+    [
+     "FIN-2",
+     55.8
+    ],
+    [
+     "FIN-3",
+     886.1
+    ],
+    [
+     "INV-1",
+     29.2
+    ],
+    [
+     "PRJ-1",
+     213.6
+    ]
+   ]
+  },
+  {
+   "name": "Q-255b / JRN-673 overload \u2192 0 \u00d7 5xx, 0 dropped calls (status 0), only 200 / 429; every 429 is SLOW_DOWN with Retry-After; some calls answered 200",
+   "ok": true,
+   "info": {
+    "calls": 276,
+    "status": {
+     "200": 262,
+     "429": 14
+    },
+    "slow_down_429": 14,
+    "slow_down_ms_max": 5072,
+    "web_status": {
+     "receipts list:200": 109,
+     "booking detail:200": 109,
+     "bookings list:200": 109,
+     "project page:200": 109,
+     "inventory grid:200": 109,
+     "reports hub:200": 109,
+     "website FIN-1:200": 109,
+     "Home:200": 109,
+     "booking wizard grid:200": 109
+    }
+   }
+  },
+  {
+   "name": "JRN-675 during the overload every website request (screens + a website report) answers 2xx, none 429 / SLOW_DOWN",
+   "ok": true,
+   "info": {
+    "receipts list:200": 109,
+    "booking detail:200": 109,
+    "bookings list:200": 109,
+    "project page:200": 109,
+    "inventory grid:200": 109,
+    "reports hub:200": 109,
+    "website FIN-1:200": 109,
+    "Home:200": 109,
+    "booking wizard grid:200": 109
+   }
+  },
+  {
+   "name": "JRN-673 after Retry-After the phone retries and gets its answer",
+   "ok": true,
+   "info": 200
+  }
+ ],
+ "q255a": {
+  "1": {
+   "200": 9
+  },
+  "2": {
+   "200": 18
+  },
+  "3": {
+   "200": 27
+  }
+ },
+ "overload": {
+  "calls": 276,
+  "status": {
+   "200": 262,
+   "429": 14
+  },
+  "slow_down_429": 14,
+  "slow_down_ms_max": 5072,
+  "web_status": {
+   "receipts list:200": 109,
+   "booking detail:200": 109,
+   "bookings list:200": 109,
+   "project page:200": 109,
+   "inventory grid:200": 109,
+   "reports hub:200": 109,
+   "website FIN-1:200": 109,
+   "Home:200": 109,
+   "booking wizard grid:200": 109
+  }
+ },
+ "PASS": true
+}

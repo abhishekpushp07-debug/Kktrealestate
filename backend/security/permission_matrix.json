@@ -732,6 +732,15 @@
  "GET /api/owner-app/admin/links": [
   "<authenticated>"
  ],
+ "GET /api/owner-app/admin/report-health": [
+  "<authenticated>"
+ ],
+ "GET /api/owner-app/v1/catalog": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/health": [
+  "<public>"
+ ],
  "GET /api/owner-app/v1/link": [
   "<public>"
  ],
@@ -739,6 +748,9 @@
   "<public>"
  ],
  "GET /api/owner-app/v1/me": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/reports/{id}": [
   "<public>"
  ],
  "GET /api/parking": [
@@ -2383,6 +2395,9 @@
   "<public>"
  ],
  "POST /api/owner-app/v1/unlink": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/unlock": [
   "<public>"
  ],
  "POST /api/parking": [

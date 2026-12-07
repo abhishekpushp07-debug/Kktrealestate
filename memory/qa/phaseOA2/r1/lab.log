@@ -1,0 +1,16 @@
+PASS JRN-649 catalog: the 5 live reports, p5 true, full company lists, the company 
+PASS JRN-650 FIN-1: no filters, two projects, tower level → envelope + matches_website + the website's figures 
+PASS JRN-651 FIN-2 (period), FIN-3, INV-1, PRJ-1 → the website's figures, matches_website true 
+PASS JRN-652 P5-less person: p5 false, no P5 key / label / word in catalog or any answer, figures = their website's 
+PASS JRN-653 sales role: FIN-3 → 403 NOT_ALLOWED and not in the catalog 
+PASS JRN-654 cus-1 and xyz → 404 REPORT_NOT_FOUND 
+PASS JRN-655 another company's project / unknown project / filter the report has not / bad date → 422 BAD_FILTER, nothing shown 
+PASS JRN-657 second call from the cache (same generated_at, faster); after a website receipt the next answer is fresh and = website 
+PASS JRN-662 FIN-1 ×3 within 3 minutes + FIN-2 → one row each, person + device last 4; shown in Global History 
+PASS JRN-659 health without a key → ok, server time, min_app_version and nothing else 
+PASS JRN-660 Report health: Owner and Super Admin get 5 rows ✓ with ms and no error; other roles 403 
+PASS JRN-661 unlock: right PIN ok; 5 wrong → ok false; then locked (right PIN refused, B3 lock set) 
+PASS JRN-658 150 calls in a minute → calls over 120 get 429 SLOW_DOWN with Retry-After 
+PASS JRN-663 another company's session → 404; a revoked key → 401 LINK_REVOKED 
+FAILED: none
+oa2_lab rc=0

@@ -20,6 +20,10 @@ OPEN_EXACT = {
     "/api/owner-app/v1/unlink",  # OA1: these three take the device key, checked in code (routers/owner_app.device)
     "/api/owner-app/v1/lock-state",
     "/api/owner-app/v1/me",
+    "/api/owner-app/v1/catalog",  # OA2: device key checked in code too; health is public (ok, time, version only)
+    "/api/owner-app/v1/reports/{id}",
+    "/api/owner-app/v1/unlock",
+    "/api/owner-app/v1/health",
     "/api/health",
     "/api/health/host-proof",
     "/api/ready",

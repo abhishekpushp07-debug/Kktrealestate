@@ -25,43 +25,45 @@ Every other report below is just as available; the app lists them all in the cat
 - **Amount match:** every answer carries `matches_website` (✓ / ✗) from the engine's own tie-out checks (`ties`). ✗ shows a small red mark and the words "does not match the website — tell the office"; the figures are still shown.
 - **Errors:** `401 LINK_REVOKED` → unlink screen; `403 NOT_ALLOWED` → the report is hidden for this person; `404 REPORT_NOT_FOUND`; `409 LOCKED` → plain white screen (emergency lock); `422 BAD_FILTER` → reset the filters; `429 SLOW_DOWN` → wait and retry; `503` / offline → the cached answer with its "as of" time.
 - **P5 / Account:** a person without P5 rights gets the Account-only answer — no P5 key at all, exactly as on the website.
+- **Live in the app (OA2):** `FIN-1`, `FIN-2`, `FIN-3`, `INV-1`, `PRJ-1`. Every other report answers `404 REPORT_NOT_FOUND` until its pocket (OA3a: CUS-1, SAL-1, UNI-BOOK, CASH-DAY, HISTORY; OA3b: the rest) and is not in the catalog.
+- **Levels and pages:** `level` picks which of the engine's lists the answer pages through (below, per live report); every page also carries the report's head (totals, checks, insights and the other short parts). Pages are ≤ 100 rows (`size`) and about 60 KB at most; follow `page.next` until it is null.
 
 ## Index
-| Id | Name | Section | Website engine |
-|---|---|---|---|
-| `FIN-1` | Money Position | Financials | `POST /api/powerful/fin/FIN-1` |
-| `FIN-2` | Collections | Financials | `POST /api/powerful/fin/FIN-2` |
-| `FIN-3` | Dues & Ageing | Financials | `POST /api/powerful/fin/FIN-3` |
-| `FIN-4` | GST Register | Financials | `POST /api/powerful/fin/FIN-4` |
-| `FIN-5` | Forecast | Financials | `POST /api/powerful/fin/FIN-5` |
-| `CUS-1` | Customer 360 Statement Book | Customers | `POST /api/powerful/cus/CUS-1` |
-| `CUS-2` | Payment Behaviour Scorecard | Customers | `POST /api/powerful/cus/CUS-2` |
-| `CUS-3` | Today's Collection Call List | Customers | `POST /api/powerful/cus/CUS-3` |
-| `CUS-4` | KYC & Documents Readiness | Customers | `POST /api/powerful/cus/CUS-4` |
-| `CUS-5` | Cancellations, Transfers, Refunds & Waivers | Customers | `POST /api/powerful/cus/CUS-5` |
-| `INV-1` | Flat Status Board | Inventories | `POST /api/powerful/inv/INV-1` |
-| `INV-2` | Unsold Stock & Price List | Inventories | `POST /api/powerful/inv/INV-2` |
-| `INV-3` | Flat-type Mix & Rate Realisation | Inventories | `POST /api/powerful/inv/INV-3` |
-| `INV-4` | Holds, Blocks & Landowner Units | Inventories | `POST /api/powerful/inv/INV-4` |
-| `INV-5` | Parking & Add-ons | Inventories | `POST /api/powerful/inv/INV-5` |
-| `PRJ-1` | Project Snapshot | Projects | `POST /api/powerful/prj/PRJ-1` |
-| `PRJ-2` | Construction vs Billing | Projects | `POST /api/powerful/prj/PRJ-2` |
-| `PRJ-3` | Next Demands Forecast | Projects | `POST /api/powerful/prj/PRJ-3` |
-| `PRJ-4` | Tower & Project Comparison | Projects | `POST /api/powerful/prj/PRJ-4` |
-| `PRJ-5` | Milestones & Delays | Projects | `POST /api/powerful/prj/PRJ-5` |
-| `ENQ-1` | Inquiry Funnel | Inquiries | `POST /api/powerful/enq/ENQ-1` |
-| `ENQ-2` | Source Performance | Inquiries | `POST /api/powerful/enq/ENQ-2` |
-| `ENQ-3` | Follow-up Discipline & Response Time | Inquiries | `POST /api/powerful/enq/ENQ-3` |
-| `ENQ-4` | Site Visits & Conversion | Inquiries | `POST /api/powerful/enq/ENQ-4` |
-| `ENQ-5` | Team Pipeline, Lead Ageing & Lost Reasons | Inquiries | `POST /api/powerful/enq/ENQ-5` |
-| `SAL-1` | Booking Register | Sales & Bookings | `POST /api/powerful/sal/SAL-1` |
-| `SAL-2` | Sales Summary & Velocity | Sales & Bookings | `POST /api/powerful/sal/SAL-2` |
-| `SAL-3` | Discounts & Price Changes | Sales & Bookings | `POST /api/powerful/sal/SAL-3` |
-| `SAL-4` | Sales Team Performance | Sales & Bookings | `POST /api/powerful/sal/SAL-4` |
-| `SAL-5` | Booking Health | Sales & Bookings | `POST /api/powerful/sal/SAL-5` |
-| `UNI-BOOK` | Universal book | Books | `POST /api/universal/run` |
-| `CASH-DAY` | Cash / P5 day book (Roznamcha) | Books | `GET /api/roznamcha/range` |
-| `HISTORY` | Employee activity / Global history | Books | `GET /api/history` |
+| Id | Name | Section | Website engine | Live |
+|---|---|---|---|---|
+| `FIN-1` | Money Position | Financials | `POST /api/powerful/fin/FIN-1` | yes |
+| `FIN-2` | Collections | Financials | `POST /api/powerful/fin/FIN-2` | yes |
+| `FIN-3` | Dues & Ageing | Financials | `POST /api/powerful/fin/FIN-3` | yes |
+| `FIN-4` | GST Register | Financials | `POST /api/powerful/fin/FIN-4` | not yet |
+| `FIN-5` | Forecast | Financials | `POST /api/powerful/fin/FIN-5` | not yet |
+| `CUS-1` | Customer 360 Statement Book | Customers | `POST /api/powerful/cus/CUS-1` | not yet |
+| `CUS-2` | Payment Behaviour Scorecard | Customers | `POST /api/powerful/cus/CUS-2` | not yet |
+| `CUS-3` | Today's Collection Call List | Customers | `POST /api/powerful/cus/CUS-3` | not yet |
+| `CUS-4` | KYC & Documents Readiness | Customers | `POST /api/powerful/cus/CUS-4` | not yet |
+| `CUS-5` | Cancellations, Transfers, Refunds & Waivers | Customers | `POST /api/powerful/cus/CUS-5` | not yet |
+| `INV-1` | Flat Status Board | Inventories | `POST /api/powerful/inv/INV-1` | yes |
+| `INV-2` | Unsold Stock & Price List | Inventories | `POST /api/powerful/inv/INV-2` | not yet |
+| `INV-3` | Flat-type Mix & Rate Realisation | Inventories | `POST /api/powerful/inv/INV-3` | not yet |
+| `INV-4` | Holds, Blocks & Landowner Units | Inventories | `POST /api/powerful/inv/INV-4` | not yet |
+| `INV-5` | Parking & Add-ons | Inventories | `POST /api/powerful/inv/INV-5` | not yet |
+| `PRJ-1` | Project Snapshot | Projects | `POST /api/powerful/prj/PRJ-1` | yes |
+| `PRJ-2` | Construction vs Billing | Projects | `POST /api/powerful/prj/PRJ-2` | not yet |
+| `PRJ-3` | Next Demands Forecast | Projects | `POST /api/powerful/prj/PRJ-3` | not yet |
+| `PRJ-4` | Tower & Project Comparison | Projects | `POST /api/powerful/prj/PRJ-4` | not yet |
+| `PRJ-5` | Milestones & Delays | Projects | `POST /api/powerful/prj/PRJ-5` | not yet |
+| `ENQ-1` | Inquiry Funnel | Inquiries | `POST /api/powerful/enq/ENQ-1` | not yet |
+| `ENQ-2` | Source Performance | Inquiries | `POST /api/powerful/enq/ENQ-2` | not yet |
+| `ENQ-3` | Follow-up Discipline & Response Time | Inquiries | `POST /api/powerful/enq/ENQ-3` | not yet |
+| `ENQ-4` | Site Visits & Conversion | Inquiries | `POST /api/powerful/enq/ENQ-4` | not yet |
+| `ENQ-5` | Team Pipeline, Lead Ageing & Lost Reasons | Inquiries | `POST /api/powerful/enq/ENQ-5` | not yet |
+| `SAL-1` | Booking Register | Sales & Bookings | `POST /api/powerful/sal/SAL-1` | not yet |
+| `SAL-2` | Sales Summary & Velocity | Sales & Bookings | `POST /api/powerful/sal/SAL-2` | not yet |
+| `SAL-3` | Discounts & Price Changes | Sales & Bookings | `POST /api/powerful/sal/SAL-3` | not yet |
+| `SAL-4` | Sales Team Performance | Sales & Bookings | `POST /api/powerful/sal/SAL-4` | not yet |
+| `SAL-5` | Booking Health | Sales & Bookings | `POST /api/powerful/sal/SAL-5` | not yet |
+| `UNI-BOOK` | Universal book | Books | `POST /api/universal/run` | not yet |
+| `CASH-DAY` | Cash / P5 day book (Roznamcha) | Books | `GET /api/roznamcha/range` | not yet |
+| `HISTORY` | Employee activity / Global history | Books | `GET /api/history` | not yet |
 
 ### FIN-1 · Money Position
 1. **Name:** Money Position
@@ -71,7 +73,7 @@ Every other report below is just as available; the app lists them all in the cat
 5. **Purpose:** One look at where all the money stands: deal, billed, received (P5 / Account), due, advance and the bank loan.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
 7. **How to read it:** `totals` is the company line. `towers` and `projects` split it; `top_due` lists the 10 biggest dues; `months` is the 12-month receipts trend. Due = billed − received, never below 0; advance is shown apart. Tapping a figure opens the rows behind it (`POST /api/powerful/fin/FIN-1/drill`).
-8. **Levels:** company → project → tower → flat → customer
+8. **Levels:** company → project → tower → flat → customer (live: company → the head only; project → `projects`; tower → `towers`; flat → `top_due`; customer → `top_due`)
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
 
@@ -83,7 +85,7 @@ Every other report below is just as available; the app lists them all in the cat
 5. **Purpose:** What came in over a period, by day, mode, bank and receiver, and what is still in hand or bounced.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status, Payment mode, Bank, Cleared / in hand / bounced, Received by (staff); dates: from_date, to_date
 7. **How to read it:** `totals.collected` for the period against `totals.prev` (the same length before it). `days` / `series` is the daily line; `modes`, `banks` split it; `in_hand` are cheques not yet cleared; `bounced` are returned ones. Tapping a figure opens the rows behind it (`POST /api/powerful/fin/FIN-2/drill`).
-8. **Levels:** company → project → tower → flat → customer
+8. **Levels:** company → project → tower → flat → customer (live: company → `days`, `series`; project → the head only; tower → the head only; flat → `receipts`, `in_hand`, `bounced`; customer → `receipts`, `in_hand`, `bounced`)
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
 
@@ -95,7 +97,7 @@ Every other report below is just as available; the app lists them all in the cat
 5. **Purpose:** Who owes what and for how long, so the owner knows whom to chase first.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
 7. **How to read it:** `totals.due` is the balance due; `bands` age it (not due, 0–30, 31–60, 61–90, 90+ days); `top` is the 10 biggest debtors; `debtors` / `customers` are the full lists; `trend` is the last 6 months. Tapping a figure opens the rows behind it (`POST /api/powerful/fin/FIN-3/drill`).
-8. **Levels:** company → project → tower → flat → customer
+8. **Levels:** company → project → tower → flat → customer (live: company → the head only; project → the head only; tower → the head only; flat → `debtors`; customer → `customers`)
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
 
@@ -191,7 +193,7 @@ Every other report below is just as available; the app lists them all in the cat
 5. **Purpose:** Flat status board: what is sold, booked, on hold, blocked and free, flat by flat.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
 7. **How to read it:** `totals` counts each status; `donut` is the same split; `towers` per tower; `board` is the floor-by-floor grid; `rows` one line per flat. Tapping a figure opens the rows behind it (`POST /api/powerful/inv/INV-1/drill`).
-8. **Levels:** company → project → tower → flat
+8. **Levels:** company → project → tower → flat (live: company → the head only; project → `board.projects`; tower → `towers`; flat → `rows`)
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
 
@@ -251,7 +253,7 @@ Every other report below is just as available; the app lists them all in the cat
 5. **Purpose:** Project snapshot: how each project is doing in one look — sold %, collected %, construction % and next stage.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
 7. **How to read it:** `totals` for the company or the picked project; `facts` the key lines; `towers` per tower; `trend` the last 6 months; `donut` sold vs unsold. Tapping a figure opens the rows behind it (`POST /api/powerful/prj/PRJ-1/drill`).
-8. **Levels:** company → project → tower
+8. **Levels:** company → project → tower (live: company → the head only; project → the head only; tower → `towers`)
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
 

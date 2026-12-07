@@ -1,0 +1,2 @@
+dumped 384 responses -> /root/kkt_golden/base.json.gz; non-200: ['v3/bank-receipts?project0', 'v3/bills-vs-collection?project0', 'v3/customer-statement?project0', 'v3/day-book?project0', 'v3/sales-team?project0', 'v3/service-sla?project0', 'v3/visit-conversion?project0']
+noise: 10 paths (998 values) -> /root/kkt_golden/noise.json

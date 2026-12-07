@@ -15252,6 +15252,21 @@
     "title": "TransferIn",
     "type": "object"
    },
+   "UnlockIn": {
+    "additionalProperties": false,
+    "properties": {
+     "pin": {
+      "maxLength": 12,
+      "title": "Pin",
+      "type": "string"
+     }
+    },
+    "required": [
+     "pin"
+    ],
+    "title": "UnlockIn",
+    "type": "object"
+   },
    "UserCreate": {
     "additionalProperties": false,
     "properties": {
@@ -45109,6 +45124,71 @@
     ]
    }
   },
+  "/api/owner-app/admin/report-health": {
+   "get": {
+    "description": "REQ-1166: every live owner-app report run as the Owner (no filters, fresh build of the app answer): \u2713/\u2717, ms, error.",
+    "operationId": "report_health_api_owner_app_admin_report_health_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Report Health",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/catalog": {
+   "get": {
+    "description": "REQ-1154: the live reports this person may open, their filters with the full company lists, and levels.",
+    "operationId": "catalog_api_owner_app_v1_catalog_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Catalog",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/health": {
+   "get": {
+    "description": "REQ-1165: no key, no business data.",
+    "operationId": "health_api_owner_app_v1_health_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Health",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
   "/api/owner-app/v1/link": {
    "get": {
     "description": "REQ-1136\u20261138: poll with `Authorization: Bearer <poll secret>`. The first poll after approval gets the device key,\nonce; it is made then, so only its hash is ever stored.",
@@ -45205,6 +45285,47 @@
     ]
    }
   },
+  "/api/owner-app/v1/reports/{id}": {
+   "get": {
+    "description": "REQ-1155\u20261161: the website engine's answer for this person, in the contract shape, one page at a time.",
+    "operationId": "report_api_owner_app_v1_reports__id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "required": true,
+      "schema": {
+       "title": "Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Report",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
   "/api/owner-app/v1/unlink": {
    "post": {
     "operationId": "unlink_api_owner_app_v1_unlink_post",
@@ -45219,6 +45340,46 @@
      }
     },
     "summary": "Unlink",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/unlock": {
+   "post": {
+    "description": "REQ-1167: the person's own B3 PIN through staff_auth.pin_check, with its lockout. Wrong or locked \u2192 ok false.",
+    "operationId": "unlock_api_owner_app_v1_unlock_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UnlockIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Unlock",
     "tags": [
      "owner-app"
     ]

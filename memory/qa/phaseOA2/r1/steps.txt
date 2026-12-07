@@ -1,0 +1,25 @@
+STEP lab DONE 10:09:05 
+STEP w2 DONE 10:11:05 
+STEP tie DONE 10:15:42 
+STEP golden DONE 10:22:27 
+STEP fin DONE 10:25:53 
+STEP speed1 DONE 10:31:41 
+STEP speed2 DONE 10:37:26 
+STEP speed3 DONE 10:43:10 
+STEP proof DONE 10:44:43 
+STEP sa DONE 10:46:41 1 failed, 95 passed, 2 warnings in 86.49s (0:01:26)
+STEP rs DONE 10:49:27 1 failed, 95 passed, 2 warnings in 88.79s (0:01:28)
+STEP r1lab DONE 10:52:55 r1_lab rc=0
+STEP boot DONE 10:53:51 rc=0
+R1 GATE DONE 10:53:51
+ALL.SH DONE 10:53:51
+STEP w2b DONE 10:54:52 r1_w2 rc=0
+REDO DONE 10:54:52
+boot re-run (DST dropped first) 10:57:15
+STEP boot2 DONE 11:02:39 clean DST; = OA2 boot
+STEP vol2 DONE 11:05:38 r1_vol rc=0
+STEP r1lab2 DONE 11:06:50 r1_lab rc=0
+STEP w2c_old DONE 11:08:50 r1_w2 rc=0
+REDO2 DONE 11:08:50
+STEP w2c DONE 11:12:11 r1_w2 rc=0
+REDO2 DONE 11:12:11

@@ -40633,6 +40633,36 @@
    "path": "/api/owner-app/admin/links/{lid}",
    "module": "routers.owner_app",
    "name": "rename"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/health",
+   "module": "routers.owner_app",
+   "name": "health"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/catalog",
+   "module": "routers.owner_app",
+   "name": "catalog"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/reports/{id}",
+   "module": "routers.owner_app",
+   "name": "report"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/unlock",
+   "module": "routers.owner_app",
+   "name": "unlock"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/admin/report-health",
+   "module": "routers.owner_app",
+   "name": "report_health"
   }
  ],
  "summary": {

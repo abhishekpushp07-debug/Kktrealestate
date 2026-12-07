@@ -1,0 +1,3 @@
+{"permissions": {"new_codes": ["ownerapp.phone.link"], "why": "OA1: the registry row of the Owner app permission (UI-only)"},
+ "roles": {"Super Admin": ["ownerapp.phone.link"], "why": "OA1 REQ-1148: KKT's Super Admin gains it by the rbac baseline sync"},
+ "owner_app_links": {"docs": 0, "why": "OA1: the new empty collection with its indexes"}}

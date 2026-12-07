@@ -482,6 +482,12 @@ EVENTS = {
     "ownerapp.key_refused": {"entity": "owner_app_link", "surfaces": ["audit"]},
     "ownerapp.renamed": {"entity": "owner_app_link", "surfaces": ["audit"]},
     "ownerapp.replaced": {"entity": "owner_app_link", "surfaces": ["audit"]},
+    "report.ownerapp.viewed": {
+        "entity": "owner_app_link",
+        "surfaces": ["audit"],
+    },  # OA2 REQ-1168 (a read: no stamp move)
+    "auth.ownerapp.unlock": {"entity": "owner_app_link", "surfaces": ["audit"]},  # OA2 REQ-1167
+    "auth.ownerapp.unlock_refused": {"entity": "owner_app_link", "surfaces": ["audit"]},
 }
 
 ENTITY_DEFAULT_SURFACES = {

@@ -39,6 +39,8 @@ def _modes():
     saved, stamp, home = dict(cs.MODES), dict(cs.STAMP), dict(cs.HOME)
     boot, default = dict(cs.BOOT), dict(cs.DEFAULT)
     cs.BOOT["done"], cs.DEFAULT["id"] = True, None  # these tests drive the lock by hand (no stand-alone load)
+    cs.MODES.clear()  # start from the import-time lock: an earlier in-process test may have loaded the lab DB's (_boot)
+    cs.STAMP["on"], cs.HOME["id"] = False, None
     yield
     cs.BOOT.update(boot)
     cs.DEFAULT.update(default)

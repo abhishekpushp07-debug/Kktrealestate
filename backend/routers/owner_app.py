@@ -1,21 +1,33 @@
 """Phase OA1: the owner app's link routes (/api/owner-app/v1: link, unlink, lock-state, me) and the Owner's website list
-(/api/owner-app/admin). Home company (KKT) only: any other company gets 404 (REQ-1149). catalog/reports/health come in
-OA2 and answer 404 until then."""
+(/api/owner-app/admin). Phase OA2: catalog, reports/{id}, health, unlock and the website's Report health. Home company
+(KKT) only: any other company gets 404 (REQ-1149)."""
 
+import asyncio
+import contextlib
+import json
+import os
+import time
 from datetime import UTC, datetime, timedelta
 
-from fastapi import APIRouter, Depends, Request
+import orjson
+from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import Field
 
 from core import company_scope as cs
 from core.errors import ApiError
 from db import db
-from deps import _current_roles_version, enforce_rate_limit, get_current_user
+from deps import _apply_perms, _current_roles_version, enforce_rate_limit, get_current_user
+from reports_powerful import base as B
+from reports_powerful.fin1 import clock
+from routers import powerful as PW
 from services import owner_app as O
-from services import rbac
+from services import owner_app_reports as OR
+from services import rbac, ttlcache
 from services import staff_auth as S
-from utils import StrictModel, client_ip, now_iso
+from services.p5_label import p5_json_bytes
+from services.report_access import may_open
+from utils import StrictModel, client_ip, now_iso, write_audit
 
 router = APIRouter(prefix="/owner-app/v1", tags=["owner-app"])
 admin = APIRouter(prefix="/owner-app/admin", tags=["owner-app"])
@@ -23,6 +35,7 @@ WRONG = (401, S.WRONG, "INVALID_CREDENTIALS")  # B3's one generic refusal (REQ-1
 REVOKED = (401, "This phone is not linked", "LINK_REVOKED")
 NOT_FOUND = (404, "Not found", "NOT_FOUND")
 NO_STORE = {"Cache-Control": "no-store"}
+HIDDEN = {"pin_hash": 0, "password_hash": 0, "mfa_secret": 0, "password_history": 0}  # get_current_user's projection
 
 
 async def _home() -> str:
@@ -59,10 +72,100 @@ def role_of(user: dict, eff: dict) -> str:
     return "Owner" if S.is_owner(user) else ((eff.get("role_names") or ["Staff"])[0] or "Staff")
 
 
-async def device(request: Request) -> tuple[dict, dict]:
+# r1 (REQ-1180…1188): per process, at most COLD["max"] owner-app cold engine builds at once; a cold request waits for a
+# slot at most COLD["wait_s"], and at most COLD["line"] wait; otherwise 429 SLOW_DOWN with Retry-After. Website routes
+# never pass through here. Single-flight per key is ttlcache.cached's own in-flight join.
+COLD = {"max": int(os.environ.get("OWNER_APP_MAX_COLD") or 2), "line": int(os.environ.get("OWNER_APP_COLD_LINE") or 20),
+        "wait_s": 5.0, "retry_s": 5}  # fmt: skip
+# r1 (REQ-1186): at most TURN["max"] owner-app calls are worked on at once per process (auth + cache read + paging);
+# a burst of phones waits its turn (bounded, fixed line) instead of crowding the event loop in front of website requests
+TURN = {"max": int(os.environ.get("OWNER_APP_MAX_ACTIVE") or 1), "line": int(os.environ.get("OWNER_APP_LINE") or 200),
+        "wait_s": 5.0, "retry_s": 5}  # fmt: skip
+BUILDS = {"engine": 0, "reused": 0, "slow_down": 0, "running": 0, "waiting": 0, "peak": 0}
+TURNS = {"slow_down": 0, "running": 0, "waiting": 0, "peak": 0}
+_SEM: dict = {}  # (gate, event loop) → its semaphore (one loop per server process; tests run several)
+
+
+def _slow_down(st: dict, retry: int) -> ApiError:
+    st["slow_down"] += 1
+    return ApiError(429, "The owner app is busy — try again in a few seconds", "SLOW_DOWN", {"retry_after": retry})
+
+
+@contextlib.asynccontextmanager
+async def _gate(cfg: dict, st: dict):
+    key = (id(cfg), asyncio.get_running_loop())
+    sem = _SEM.get(key) or _SEM.setdefault(key, asyncio.Semaphore(cfg["max"]))
+    if sem.locked():
+        if st["waiting"] >= cfg["line"]:
+            raise _slow_down(st, cfg["retry_s"])  # REQ-1184: the line is full, at once
+        st["waiting"] += 1
+        try:
+            await asyncio.wait_for(sem.acquire(), cfg["wait_s"])
+        except TimeoutError:
+            raise _slow_down(st, cfg["retry_s"]) from None  # REQ-1183
+        finally:
+            st["waiting"] -= 1
+    else:
+        await sem.acquire()
+    st["running"] += 1
+    st["peak"] = max(st["peak"], st["running"])
+    try:
+        yield
+    finally:
+        st["running"] -= 1
+        sem.release()
+
+
+def cold_slot():
+    return _gate(COLD, BUILDS)
+
+
+async def turn():
+    """The first dependency of every keyed owner-app call (device() needs it)."""
+    async with _gate(TURN, TURNS):
+        yield
+
+
+async def device(request: Request, _turn=Depends(turn)) -> tuple[dict, dict]:
     """REQ-1141…1143: a valid device key of a linked phone whose person is active, still has the permission and whose
     company is not suspended; otherwise that key ends at once and every call answers 401 LINK_REVOKED (Q-237)."""
     home, key = await _home(), _bearer(request)
+    kh, stamp = key and O.sha(key), await ttlcache.data_stamp()
+    hit = _AUTH.get(kh) if kh else None
+    if hit and hit[0] == stamp and hit[1] > time.monotonic() and await _still_on(home, hit[2][1]["id"]):
+        link, user, co, eff = hit[2]  # r1: unchanged since this key was last checked (no audited write anywhere since)
+    else:
+        link, user, co, eff = await _check(request, home, key)
+        if len(_AUTH) > 5000:
+            _AUTH.clear()
+        timed = await db.user_direct_permissions.find_one(
+            {"user_id": user["id"], "expires_at": {"$ne": None}}, {"_id": 1}
+        )
+        if not timed:  # a time-limited grant ends with no write: such a person is checked on every call
+            _AUTH[kh] = (stamp, time.monotonic() + AUTH_TTL_S, (link, user, co, eff))
+    seen = link.get("last_seen_at")
+    if not seen or datetime.fromisoformat(seen) < datetime.now(UTC) - timedelta(seconds=60):
+        link["last_seen_at"] = now_iso()
+        await db.owner_app_links.update_one({"id": link["id"]}, {"$set": {"last_seen_at": link["last_seen_at"]}})
+    return link, user | {"company": co or {}, "role_label": role_of(user, eff)}
+
+
+# r1: a checked key is reused while the shared data stamp is unchanged (every revoke, unlink and role edit is an audited
+# write and moves it, on every process) and for at most AUTH_TTL_S; never for a person with a time-limited grant
+_AUTH: dict = {}
+AUTH_TTL_S = 30
+
+
+async def _still_on(home: str, user_id: str) -> bool:
+    """r1: person active + company not suspended, read fresh on every call (an ops edit of either moves no stamp)."""
+    u, co = await asyncio.gather(
+        db.users.find_one({"id": user_id, "company_id": home}, {"_id": 0, "is_active": 1}),
+        db.companies.find_one({"id": home}, {"_id": 0, "status": 1}),
+    )
+    return bool(u and u.get("is_active")) and (co or {}).get("status") != "Suspended" and home not in cs.SUSPENDED
+
+
+async def _check(request: Request, home: str, key: str) -> tuple:
     link = key and await db.owner_app_links.find_one(
         {"company_id": home, "key_hash": O.sha(key), "status": "linked"}, {"_id": 0}
     )
@@ -70,9 +173,7 @@ async def device(request: Request) -> tuple[dict, dict]:
         if key and _not_home_session(key, home):
             raise ApiError(*NOT_FOUND)
         raise ApiError(*REVOKED)
-    user = await db.users.find_one(
-        {"id": link["user_id"], "company_id": home}, {"_id": 0, "pin_hash": 0, "password_hash": 0}
-    )
+    user = await db.users.find_one({"id": link["user_id"], "company_id": home}, {"_id": 0, **HIDDEN})
     co = await db.companies.find_one({"id": home}, {"_id": 0, "status": 1, "name": 1, "company_code": 1})
     why = ("suspended" if (co or {}).get("status") == "Suspended" or home in cs.SUSPENDED
            else "deactivated" if not user or not user.get("is_active")
@@ -80,10 +181,8 @@ async def device(request: Request) -> tuple[dict, dict]:
     if why:
         await O.end(link, why, None, "ownerapp.key_refused", client_ip(request), reason=O.ENDED[why])
         raise ApiError(*REVOKED)
-    seen = link.get("last_seen_at")
-    if not seen or datetime.fromisoformat(seen) < datetime.now(UTC) - timedelta(seconds=60):
-        await db.owner_app_links.update_one({"id": link["id"]}, {"$set": {"last_seen_at": now_iso()}})
-    return link, user | {"company": co or {}, "role_label": role_of(user, eff)}
+    _apply_perms(user, eff)  # OA2: the person's own website rights, read fresh (as the Powerful VIEW gate does)
+    return link, user, co, eff
 
 
 class LinkIn(StrictModel):
@@ -199,6 +298,160 @@ async def me(d=Depends(device)):
     }
 
 
+# ---------- OA2: catalog, reports, health, unlock ----------
+def web_user(user: dict) -> dict:
+    """The person exactly as the website's get_current_user + Powerful VIEW gate see them (rights read fresh)."""
+    return {k: v for k, v in user.items() if k not in ("company", "role_label")}
+
+
+async def reader(d=Depends(device)) -> tuple[dict, dict]:
+    """REQ-1163: 120 report calls a minute per device key → 429 SLOW_DOWN with Retry-After."""
+    link, user = d
+    try:
+        await enforce_rate_limit(f"ownerapp-reports:{link['id']}", 120, 60)
+    except ApiError as e:
+        raise ApiError(429, "Too many report calls — wait a moment", "SLOW_DOWN", e.extra) from None
+    return link, user
+
+
+@router.get("/health")
+async def health():
+    """REQ-1165: no key, no business data."""
+    return JSONResponse({"ok": True, "server_time": datetime.now(UTC).isoformat(), "min_app_version": OR.MIN_APP_VERSION},
+                        headers=NO_STORE)  # fmt: skip
+
+
+@router.get("/catalog")
+async def catalog(d=Depends(reader)):
+    """REQ-1154: the live reports this person may open, their filters with the full company lists, and levels."""
+    _, user = d
+    wu, co = web_user(user), user["company"]
+    reps = [{k: r[k] for k in ("id", "code", "name", "section", "meaning", "filters", "dates", "levels")}
+            for c, r in OR.registry().items() if may_open(wu, c)]  # fmt: skip
+    return {"company": {"name": co.get("name"), "code": co.get("company_code")},
+            "person": {"name": user.get("name"), "p5": B.sees_p5(wu)}, "reports": reps,
+            "options": await options(wu), "as_of": clock.today().isoformat()}  # fmt: skip
+
+
+@router.get("/reports/{id}")
+async def report(request: Request, id: str, d=Depends(reader)):
+    """REQ-1155…1161: the website engine's answer for this person, in the contract shape, one page at a time."""
+    link, user = d
+    code, wu = OR.code_of(id), web_user(user)
+    if not may_open(wu, code):
+        raise ApiError(403, "You do not have access to this report", "NOT_ALLOWED")
+    fd, level, offset, size = OR.parse(code, list(request.query_params.multi_items()), await options(wu))
+    out = await page_bytes(code, wu, fd, level, offset, size)
+    await viewed(link, user, code, fd, client_ip(request))
+    return Response(out, media_type="application/json")
+
+
+_LOGGED: dict = {}  # (link, report + filters) → when this process last saw its "viewed" row
+
+
+async def options(wu: dict) -> dict:
+    """The full company lists of every filter kind: exactly the website's own Powerful filter lists for this person."""
+
+    async def make():
+        m = await PW.meta(wu)
+        return {k: [OR.opt(k, v) for v in m.get(k) or []] for k in OR.OPTION_KINDS}
+
+    return await ttlcache.cached(f"oa2opt:{wu['company_id']}:{wu['id']}:{OR.rules(wu)}", OR.MAX_AGE, make, local=True)
+
+
+async def build(code: str, wu: dict, fd: dict) -> dict:
+    """SAME ENGINE: the website's own answer for this person and these filters (Powerful _run + _public), reshaped.
+    r1: the owner app's own reshaping runs in the threadpool, off the event loop (REQ-1185)."""
+    B.RECOMPUTED.set([0, 0])
+    try:
+        out = await PW._run(code, wu, PW.Filters(**fd), OR.LIVE[code])
+    except ApiError as e:
+        if e.status_code == 422:
+            raise OR.bad(str(e.detail)) from None
+        raise
+    return await asyncio.to_thread(lambda: OR.shape(code, PW._public(out)))
+
+
+async def website_fresh(code: str, wu: dict, fd: dict) -> bool:
+    """REQ-1187: the website's own answer for the same company + person rules + filters + day + data stamp is in this
+    process (or being built): PW._run returns or joins it, so no cold slot is needed."""
+    key = f"{PW._key(code, wu, PW.Filters(**fd).model_dump(), clock.today().isoformat())}|{await ttlcache.data_stamp()}"
+    return ttlcache.get(key) is not None or key in ttlcache._inflight
+
+
+async def cold_build(code: str, wu: dict, fd: dict) -> dict:
+    if await website_fresh(code, wu, fd):
+        BUILDS["reused"] += 1
+        return await build(code, wu, fd)
+    async with cold_slot():  # REQ-1188: stale or absent → the same website engine, inside the cap
+        BUILDS["engine"] += 1
+        return await build(code, wu, fd)
+
+
+async def prepared(code: str, wu: dict, fd: dict) -> dict:
+    """The answer split for paging, once per website-engine key (company + P5 rule + project scope + filters + day:
+    exactly what the website's own report cache shares) and the data stamp, never across those."""
+    key = "oa2s:" + PW._key(code, wu, fd, clock.today().isoformat())
+    return await ttlcache.cached(key, OR.MAX_AGE, lambda: cold_build(code, wu, fd), local=True)
+
+
+async def page_bytes(code: str, wu: dict, fd: dict, level: str, offset: int, size: int) -> bytes:
+    """REQ-1162: the page as JSON bytes, cached ≤ 180 s per company + person (+ rights) + report + filters + page and
+    the data stamp (a business write gives a fresh one at once); never shared across companies or people."""
+    p = await prepared(code, wu, fd)
+    flat, end = OR._window(code, p, level, offset, size)
+
+    async def render():  # r1: off the event loop (REQ-1185)
+        return await asyncio.to_thread(lambda: p5_json_bytes(orjson.dumps(OR._data(code, p, level, flat, offset, end))))
+
+    fk = json.dumps(fd, sort_keys=True)
+    key = f"oa2:{wu['company_id']}:{wu['id']}:{OR.rules(wu)}:{code}:{fk}:{level}:{offset}:{size}:{p['t']}"
+    data = await ttlcache.cached(key, OR.MAX_AGE, render, local=True)
+    env = p5_json_bytes(orjson.dumps(OR._envelope(code, p, fd, level, offset, end, len(flat))))
+    return env[:-1] + b',"data":' + data + b"}"
+
+
+VIEWED = "report.ownerapp.viewed"  # report.* = a read: it never moves the data stamp, so no website cache is dropped
+
+
+async def viewed(link: dict, user: dict, code: str, fd: dict, ip: str):
+    """REQ-1168: one Global History row per read; the same report + filters on this phone again within 3 minutes (any
+    level or page) folds into that row, so paging and switching back and forth stay one row."""
+    fold, now = f"{code}|{json.dumps(fd, sort_keys=True)}", time.monotonic()
+    if now - _LOGGED.get((link["id"], fold), -1e9) < OR.MAX_AGE:  # this process wrote it within 3 minutes: no DB trip
+        return
+    since = (datetime.now(UTC) - timedelta(seconds=OR.MAX_AGE)).isoformat()
+    seen = {"company_id": link["company_id"], "entity_type": "owner_app_link", "entity_id": link["id"],
+            "created_at": {"$gte": since}, "action": VIEWED, "after.fold": fold}  # fmt: skip
+    if len(_LOGGED) > 5000:
+        _LOGGED.clear()
+    _LOGGED[(link["id"], fold)] = now
+    if await db.audit_logs.find_one(seen, {"_id": 1}):  # another process wrote it
+        return
+    after = {"title": f"Owner app report viewed · {code}", "person": link["person"], "device": link["device_name"],
+             "device_id_last4": O.tail(link["device_id"]), "report": code, "filters": OR.summary(fd), "fold": fold}  # fmt: skip
+    await write_audit({"id": user["id"], "name": user.get("name"), "company_id": link["company_id"]}, VIEWED,
+                      "owner_app_link", link["id"], after=after, ip=ip, company_id=link["company_id"])  # fmt: skip
+
+
+class UnlockIn(StrictModel):
+    pin: str = Field(max_length=12)
+
+
+@router.post("/unlock")
+async def unlock(body: UnlockIn, request: Request, d=Depends(device)):
+    """REQ-1167: the person's own B3 PIN through staff_auth.pin_check, with its lockout. Wrong or locked → ok false."""
+    link, user = d
+    me = await db.users.find_one({"id": user["id"], "company_id": link["company_id"]}, {"_id": 0})
+    got = await S.pin_check(me, body.pin, client_ip(request)) if me.get("pin_hash") else "pin_wrong"
+    action = "auth.ownerapp.unlock" if got == "ok" else "auth.ownerapp.unlock_refused"
+    after = {"title": "Owner app unlocked" if got == "ok" else "Owner app unlock refused", "person": link["person"],
+             "device": link["device_name"], "device_id_last4": O.tail(link["device_id"])}  # fmt: skip
+    await write_audit({"id": user["id"], "name": user.get("name"), "company_id": link["company_id"]}, action,
+                      "owner_app_link", link["id"], after=after, ip=client_ip(request), company_id=link["company_id"])  # fmt: skip
+    return JSONResponse({"ok": got == "ok"}, headers=NO_STORE)
+
+
 # ---------- the Owner's website list (Settings → Owner app) ----------
 async def boss(user: dict = Depends(get_current_user)) -> dict:
     if user.get("company_id") != await _home():
@@ -235,6 +488,28 @@ async def links(user: dict = Depends(boss)):
     )
     return {"pending": [O.row(r) for r in rows if r["status"] == "pending"],
             "linked": [O.row(r) for r in rows if r["status"] in O.LIVE], "can_act": S.is_owner(user)}  # fmt: skip
+
+
+@admin.get("/report-health")
+async def report_health(user: dict = Depends(boss)):
+    """REQ-1166: every live owner-app report run as the Owner (no filters, fresh build of the app answer): ✓/✗, ms, error."""
+    home = await _home()
+    me = await db.users.find_one(
+        {"company_id": home, "email": S.owner_email(), "is_active": True}, {"_id": 0, **HIDDEN}
+    )
+    if not me:
+        raise ApiError(409, "The Owner's account was not found", "NO_OWNER")
+    _apply_perms(me, await access_of(me))
+    rows = []
+    for code, r in OR.registry().items():
+        t, row = time.perf_counter(), {"id": r["id"], "code": code, "name": r["name"], "ok": False, "error": None}
+        try:
+            p = await build(code, me, {})
+            row |= {"ok": p["ok"], "rows": sum(len(v) for v in p["lists"].values())}
+        except Exception as e:  # noqa: BLE001 — shown on the card, never raised
+            row["error"] = getattr(e, "detail", None) or type(e).__name__
+        rows.append(row | {"ms": round((time.perf_counter() - t) * 1000, 1)})
+    return {"as_of": now_iso(), "reports": rows, "ok": all(x["ok"] for x in rows)}
 
 
 @admin.post("/links/{lid}/approve")

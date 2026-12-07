@@ -7,6 +7,8 @@ import json
 import sys
 from pathlib import Path
 
+from services.owner_app_reports import LEVELS, LIVE, MAX_AGE, MAX_SIZE, OPTION_KINDS, PAGE_BYTES
+
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs" / "owner-app"
 BASE = "/api/owner-app/v1"
@@ -94,8 +96,17 @@ def render_reports(reg: list[dict]) -> str:
           "REPORT_NOT_FOUND`; `409 LOCKED` → plain white screen (emergency lock); `422 BAD_FILTER` → reset the filters; `429 "
           "SLOW_DOWN` → wait and retry; `503` / offline → the cached answer with its \"as of\" time.",
           "- **P5 / Account:** a person without P5 rights gets the Account-only answer — no P5 key at all, exactly as on the website.",
-          "", "## Index", "| Id | Name | Section | Website engine |", "|---|---|---|---|"]  # fmt: skip
-    L += [f"| `{r['id']}` | {r['name']} | {r['section']} | `{r['engine']}` |" for r in reg]
+          "- **Live in the app (OA2):** " + ", ".join(f"`{i}`" for i in LIVE) + ". Every other report answers `404 "
+          "REPORT_NOT_FOUND` until its pocket (OA3a: CUS-1, SAL-1, UNI-BOOK, CASH-DAY, HISTORY; OA3b: the rest) and is "
+          "not in the catalog.",
+          "- **Levels and pages:** `level` picks which of the engine's lists the answer pages through (below, per live "
+          "report); every page also carries the report's head (totals, checks, insights and the other short parts). Pages "
+          "are ≤ 100 rows (`size`) and about 60 KB at most; follow `page.next` until it is null.",
+          "", "## Index", "| Id | Name | Section | Website engine | Live |", "|---|---|---|---|---|"]  # fmt: skip
+    L += [
+        f"| `{r['id']}` | {r['name']} | {r['section']} | `{r['engine']}` | {'yes' if r['id'] in LIVE else 'not yet'} |"
+        for r in reg
+    ]
     for r in reg:
         s = SPEC[r["id"]]
         filt = ", ".join(LABEL.get(f, f) for f in r["filters"]) + f"; dates: {', '.join(r['dates'])}"
@@ -104,11 +115,21 @@ def render_reports(reg: list[dict]) -> str:
               f"2. **Address:** `GET {BASE}/reports/{r['id'].lower()}` → reuses the website engine `{r['engine']}`",
               "3. **Who builds it:** the website (server). The app only displays.", f"4. **Meaning:** {r['meaning']}",
               f"5. **Purpose:** {s['purpose']}", f"6. **Filters:** multi-select, full company lists — {filt}",
-              f"7. **How to read it:** {s['read']}{drill}", f"8. **Levels:** {' → '.join(s['levels'])}",
+              f"7. **How to read it:** {s['read']}{drill}", f"8. **Levels:** {' → '.join(s['levels'])}{_paged(r['id'])}",
               "9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ "
               "when every tie-out check passes.",
               "10. **Errors:** as in the rules above; an empty answer says \"Nothing for these filters\"."]  # fmt: skip
     return "\n".join(L) + "\n"
+
+
+def _paged(rid: str) -> str:
+    if rid not in LIVE:
+        return ""
+    return (
+        " (live: "
+        + "; ".join(f"{lv} → " + (", ".join(f"`{p}`" for p in ps) or "the head only") for lv, ps in LEVELS[rid].items())
+        + ")"
+    )
 
 
 def render_contract(reg: list[dict], samples: dict) -> dict:
@@ -126,49 +147,56 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
             )
         reports.append({"id": r["id"].lower(), "code": r["id"], "name": r["name"], "section": r["section"], "meaning": r["meaning"],
                         "website_engine": r["engine"], "filters": r["filters"], "dates": r["dates"],
-                        "levels": SPEC[r["id"]]["levels"], "sample": samples[r["id"]]})  # fmt: skip
-    opt = {
-        k: [{"id": "string", "name": "string"}]
-        for k in [
-            "projects",
-            "towers",
-            "flats",
-            "customers",
-            "people",
-            "brokers",
-            "modes",
-            "statuses",
-        ]
-    }
+                        "levels": SPEC[r["id"]]["levels"], "live": r["id"] in LIVE,
+                        **({"level_lists": {lv: list(ps) for lv, ps in LEVELS[r["id"]].items()}} if r["id"] in LIVE else {}),
+                        "sample": samples[r["id"]]})  # fmt: skip
+    opt = {k: [{"id": "string", "name": "string"}] for k in OPTION_KINDS}
+    opt["projects"] = [{"id": "string", "code": "string", "name": "string"}]
+    opt["towers"] = [{"id": "string", "name": "string", "project_id": "string (narrows towers to the picked projects)"}]
     return {
-        "name": "हिंदू owner app contract", "version": "oa1-1",
-        "status": "OA1 LIVE: link (POST ask, GET poll), unlink, lock-state and me. "
-                  "catalog, reports, health and unlock answer 404 until OA2 (REQ-1133…1153)", "base": BASE,
+        "name": "हिंदू owner app contract", "version": "oa2-1",
+        "status": "OA2 LIVE: link (POST ask, GET poll), unlink, lock-state, me, catalog, reports (FIN-1, FIN-2, FIN-3, INV-1, "
+                  "PRJ-1), health and unlock (REQ-1133…1170). Every other report answers 404 REPORT_NOT_FOUND until OA3",
+        "base": BASE, "live_reports": [i.lower() for i in LIVE],
         "conventions": {
             "auth": "Authorization: Bearer <device key>. The key comes once, on the first GET /link poll after the Owner approves. One key per linked phone.",
             "money": "integers in paise (₹1 = 100); the app formats ₹ with Indian grouping",
             "dates": "ISO dates (YYYY-MM-DD) in the company's time zone; times are ISO-8601 with offset",
             "as_of": "every answer has as_of (the business day) and generated_at (server time)",
             "matches_website": "{ok: true|false, checks: [{name, ok}]} from the engine's own tie-out checks (ties / ties_ok)",
-            "paging": "lists are paged: ?cursor=&size= (size ≤ 100); page.next is null on the last page; target ≤ 100 KB per page",
-            "caching": "the server caches an answer ≤ 180 s per (company, person, report, filters); cache.age_s says how old it is",
+            "paging": f"lists are paged: ?level=&cursor=&size= (size ≤ {MAX_SIZE} rows, ≤ {PAGE_BYTES // 1000} KB per page before gzip); "
+                      "page.next is null on the last page; page.total counts the level's rows. Every page carries the head",
+            "caching": f"the server caches an answer ≤ {MAX_AGE} s per (company, person and their rights, report, filters); any "
+                       "business write gives a fresh answer at once; cache.age_s says how old it is",
+            "fair_use": "more than 120 catalog / report calls a minute per device key → 429 SLOW_DOWN with Retry-After",
+            "busy": "a report that is not cached yet may wait up to 5 s while the server builds others (a few at a time per "
+                    "server process); after that, or when too many are already waiting, 429 SLOW_DOWN with Retry-After. "
+                    "Two phones asking for the same answer at once share one build",
             "read_only": "GET only for reports; nothing in the app can add, edit or delete business data",
             "scope": "every answer is for the linked company only (MC1 company guard); P5 rules exactly as on the website",
             "errors": err},
         "endpoints": {
-            "catalog": {"method": "GET", "path": f"{BASE}/catalog", "live": False,
+            "catalog": {"method": "GET", "path": f"{BASE}/catalog", "live": True,
                         "response": {"company": {"name": "string", "code": "string"}, "person": {"name": "string", "p5": "boolean"},
-                                     "reports": [{"id": "string", "name": "string", "section": "string", "filters": ["string"],
-                                                  "levels": ["string"]}], "options": opt, "as_of": "date"}},
-            "report": {"method": "GET", "path": f"{BASE}/reports/{{id}}", "live": False,
+                                     "reports": [{"id": "string", "code": "string", "name": "string", "section": "string",
+                                                  "meaning": "string", "filters": ["string"], "dates": ["string"],
+                                                  "levels": ["string"]}], "options": opt, "as_of": "date"},
+                        "notes": "Only the live reports this person may open on the website. options are the website's own "
+                                 "Powerful filter lists, company-wide (P5 mode only for a person with P5 rights)."},
+            "report": {"method": "GET", "path": f"{BASE}/reports/{{id}}", "live": True,
                        "query": {"<filter>": "repeatable, e.g. projects=a&projects=b", "as_of": "date", "from_date": "date",
-                                 "to_date": "date", "level": "company|project|tower|flat|customer", "cursor": "string", "size": "integer"},
+                                 "to_date": "date", "level": "company|project|tower|flat|customer (default company)", "cursor": "string",
+                                 "size": f"integer 1–{MAX_SIZE} (default {MAX_SIZE})"},
                        "response": {"id": "string", "name": "string", "as_of": "date", "generated_at": "datetime",
                                     "filters_applied": "object", "level": "string",
                                     "matches_website": {"ok": "boolean", "checks": [{"name": "string", "ok": "boolean"}]},
-                                    "page": {"size": "integer", "next": "string|null"}, "cache": {"age_s": "integer", "max_age_s": 180},
-                                    "data": "the website engine's answer (see sample)"}},
-            "health": {"method": "GET", "path": f"{BASE}/health", "auth": "none", "live": False,
+                                    "page": {"size": "integer", "next": "string|null", "total": "integer"},
+                                    "cache": {"age_s": "integer", "max_age_s": MAX_AGE},
+                                    "data": "the website engine's answer (see sample): the head plus this page of the level's lists"},
+                       "notes": "Unknown filter, value not in the company, bad date, level or cursor → 422 BAD_FILTER. A report "
+                                "the person may not open on the website → 403 NOT_ALLOWED. Not live or unknown → 404 "
+                                "REPORT_NOT_FOUND. Each read is one Global History row (the same read within 3 minutes folds)."},
+            "health": {"method": "GET", "path": f"{BASE}/health", "auth": "none", "live": True,
                        "response": {"ok": "boolean", "server_time": "datetime", "min_app_version": "string"}},
             "link": {"method": "POST", "path": f"{BASE}/link", "auth": "none", "live": True,
                      "request": {"company_code": "string", "phone": "string", "pin": "string (the person's own 6-digit website PIN)",
@@ -186,7 +214,7 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
                                    "LINK_REVOKED. Later polls after the key was given answer state approved without a token."},
             "me": {"method": "GET", "path": f"{BASE}/me", "live": True,
                    "response": {"name": "string", "role": "string", "company": {"name": "string", "code": "string"}}},
-            "unlock": {"method": "POST", "path": f"{BASE}/unlock", "live": False, "request": {"pin": "string"}, "response": {"ok": "boolean"},
+            "unlock": {"method": "POST", "path": f"{BASE}/unlock", "live": True, "request": {"pin": "string"}, "response": {"ok": "boolean"},
                        "notes": "Only when the app cannot check the PIN offline; a wrong PIN returns ok:false and nothing else. "
                                 "5 wrong tries → 15 minutes silent wait (the app shows nothing different)."},
             "unlink": {"method": "POST", "path": f"{BASE}/unlink", "live": True, "request": {}, "response": {"ok": "boolean"},

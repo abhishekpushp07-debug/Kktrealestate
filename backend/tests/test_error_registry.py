@@ -6,7 +6,7 @@ from pathlib import Path
 
 from errors import ERRORS
 
-ROOT = "/app/backend"
+ROOT = str(Path(__file__).resolve().parents[1])  # the tree under test, not the preview's /app
 PAT_API = re.compile(r'ApiError\(\s*(\d{3})\s*,\s*(?:f?"[^"]*"|[^,]+),\s*"([A-Z_]+)"')
 PAT_ENV = re.compile(r'status_code=(\d{3}),\s*content=\{"detail":[^}]*?"code":\s*"([A-Z_]+)"')
 

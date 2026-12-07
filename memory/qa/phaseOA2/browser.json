@@ -1,0 +1,66 @@
+[
+ {
+  "name": "JRN-660 Owner: Report health shows 5 rows \u2713, ms, no error at 1440px",
+  "ok": true,
+  "info": {
+   "rows": 5,
+   "ticks": 5,
+   "errors": 0,
+   "ms": [
+    "13 ms",
+    "5.5 ms",
+    "11.7 ms",
+    "20.9 ms",
+    "25.3 ms"
+   ],
+   "scroll_w": 1440,
+   "vw": 1440
+  }
+ },
+ {
+  "name": "JRN-660 Owner: Report health shows 5 rows \u2713, ms, no error at 360px",
+  "ok": true,
+  "info": {
+   "rows": 5,
+   "ticks": 5,
+   "errors": 0,
+   "ms": [
+    "1.8 ms",
+    "0.1 ms",
+    "0.2 ms",
+    "0.8 ms",
+    "0.1 ms"
+   ],
+   "scroll_w": 360,
+   "vw": 360
+  }
+ },
+ {
+  "name": "JRN-660 Super Admin can run Report health",
+  "ok": true,
+  "info": {
+   "rows": 5,
+   "ticks": 5,
+   "errors": 0,
+   "ms": [
+    "1.8 ms",
+    "0.1 ms",
+    "0.2 ms",
+    "0.8 ms",
+    "0.1 ms"
+   ],
+   "scroll_w": 1440,
+   "vw": 1440
+  }
+ },
+ {
+  "name": "JRN-660 accounts: no Owner app card, no Report health",
+  "ok": true,
+  "info": 0
+ },
+ {
+  "name": "JRN-660 TS7101: no Owner app card, no Report health",
+  "ok": true,
+  "info": 0
+ }
+]

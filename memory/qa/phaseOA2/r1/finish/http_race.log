@@ -1,0 +1,10 @@
+(trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "/root/.venv/lib/python3.11/site-packages/passlib/handlers/bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+PASS {"round": 0, "clients": {"200": 10, "hung_up": 28, "429": 2}, "mid": {"turn": {"slow_down": 0, "running": 1, "waiting": 38, "peak": 1}, "cold": {"engine": 2, "reused": 0, "slow_down": 0, "running": 1, "waiting": 0, "peak": 1}, "sem": {"turn": 0, "cold": 1}, "max": {"turn": 1, "cold": 2}}, "after": {"turn": {"slow_down": 14, "running": 0, "waiting": 0, "peak": 1}, "cold": {"engine": 26, "reused": 0, "slow_down": 0, "running": 0, "waiting": 0, "peak": 1}, "sem": {"turn": 1, "cold": 2}, "max": {"turn": 1, "cold": 2}}, "normal_call": 200, "normal_ms": 36, "ok": true}
+PASS {"round": 1, "clients": {"200": 9, "hung_up": 28, "429": 3}, "mid": {"turn": {"slow_down": 14, "running": 1, "waiting": 38, "peak": 1}, "cold": {"engine": 29, "reused": 0, "slow_down": 0, "running": 1, "waiting": 0, "peak": 1}, "sem": {"turn": 0, "cold": 1}, "max": {"turn": 1, "cold": 2}}, "after": {"turn": {"slow_down": 29, "running": 0, "waiting": 0, "peak": 1}, "cold": {"engine": 52, "reused": 0, "slow_down": 0, "running": 0, "waiting": 0, "peak": 1}, "sem": {"turn": 1, "cold": 2}, "max": {"turn": 1, "cold": 2}}, "normal_call": 200, "normal_ms": 43, "ok": true}
+PASS {"round": 2, "clients": {"200": 12, "hung_up": 25, "429": 3}, "mid": {"turn": {"slow_down": 29, "running": 1, "waiting": 38, "peak": 1}, "cold": {"engine": 55, "reused": 0, "slow_down": 0, "running": 1, "waiting": 0, "peak": 1}, "sem": {"turn": 0, "cold": 1}, "max": {"turn": 1, "cold": 2}}, "after": {"turn": {"slow_down": 44, "running": 0, "waiting": 0, "peak": 1}, "cold": {"engine": 78, "reused": 0, "slow_down": 0, "running": 0, "waiting": 0, "peak": 1}, "sem": {"turn": 1, "cold": 2}, "max": {"turn": 1, "cold": 2}}, "normal_call": 200, "normal_ms": 37, "ok": true}
+HTTP_RACE PASS
