@@ -127,7 +127,7 @@ def revoke_2w(L):
             key = L.link("partner", dev)
             (pa, sa), (pb, sb) = pinned(L)
             ws, ns, wp, np_ = (sa, sb, pa, pb) if rnd == 0 else (sb, sa, pb, pa)
-            me = lambda s: s.get(L.B + V1 + "/me", headers={"Authorization": "Bearer " + key}, timeout=60)  # noqa: E731
+            me = lambda s, key=key: s.get(L.B + V1 + "/me", headers={"Authorization": "Bearer " + key}, timeout=60)  # noqa: E731
             warm = [me(s).status_code for s in (sa, sb, sa, sb)]  # both processes now hold the checked key
             pid = lambda s: s.get(L.B + "/api/health", timeout=30).json()["pid"]  # noqa: E731
             w_pid, w_st = pid(ws), fn(ws, dev)
