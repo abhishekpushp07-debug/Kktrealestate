@@ -1,0 +1,2 @@
+FAILED tests/test_a3_status.py::test_race_status_changes_and_bookings_on_the_same_flats
+1 failed, 414 passed, 2 skipped, 2 warnings in 845.74s (0:14:05)

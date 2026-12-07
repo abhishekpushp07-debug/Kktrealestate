@@ -1,0 +1,7 @@
+FAILED tests/test_cm_read_model_owner.py::test_cm_read_model_owner[foreign_sweep]
+FAILED tests/test_cm_read_model_owner.py::test_cm_read_model_owner[same_window]
+FAILED tests/test_cm_read_model_owner.py::test_cm_read_model_owner[legacy_shared]
+FAILED tests/test_cm_read_model_owner.py::test_cm_read_model_owner[all_mark]
+FAILED tests/test_cm_read_model_owner.py::test_cm_read_model_owner[spin_guard]
+5 failed, 2 passed, 1 warning in 31.70s
+EXIT 1

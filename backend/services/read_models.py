@@ -3,11 +3,13 @@ project_summaries, block_summaries, customer_summaries, dashboard_snapshots.
 Maintained by the event bus (debounced ≤2 s) + a 60 s sweep; `recompute_all()` rebuilds everything."""
 
 import asyncio
+import contextlib
 import hashlib
 import importlib
 import logging
 from datetime import UTC, datetime, timedelta
 
+from core import company_scope as _cs
 from core.jobs import timed_job
 from core.money import money_snapshot
 from core.types import now_iso
@@ -31,6 +33,10 @@ def mark_dirty(project_id=None, block_id=None, customer_id=None, all_=False):
         _dirty["customers"].add(customer_id)
     if all_:
         _dirty["all"] = True
+    _ensure_task()
+
+
+def _ensure_task():
     if _dirty["task"] is None or _dirty["task"].done():
         try:
             _dirty["task"] = asyncio.get_running_loop().create_task(_flush_later())
@@ -41,9 +47,10 @@ def mark_dirty(project_id=None, block_id=None, customer_id=None, all_=False):
 async def _flush_later():
     clock.AS_OF.set(None)  # the task copied its creator's context: a seeder X-As-Of must not date a later shared flush
     await asyncio.sleep(DEBOUNCE_S)
-    await flush()
-    while _state.has_marks():
-        await flush()  # marked while this flush ran (no new task was scheduled): never left for the 60 s sweep
+    await flush_owners()
+    while _state.has_marks():  # marked while this flush ran (no new task was scheduled): never left for the 60 s sweep
+        if not await flush_owners():  # CM: nothing could be taken → never spin
+            break
 
 
 _FLUSH_LOCK = asyncio.Lock()  # 5S S4: the debounced flush and the 60 s sweep must not interleave in one process —
@@ -65,26 +72,106 @@ async def _invalidate_read_caches():
 
 
 async def flush():
+    """One company's turn when a company context is set (the sweep, via each_company), else every owner's marks."""
     async with _FLUSH_LOCK:
-        await _flush()
+        co = None if _cs.PLATFORM.get() is not None else _cs.COMPANY.get()
+        return await _flush(only=co)
 
 
-async def _flush():
+async def flush_owners():
+    """The debounced flush: every pending mark, each company's group inside that company's context (CM rule 3)."""
+    async with _FLUSH_LOCK:
+        return await _flush()
+
+
+async def _flush(only: str | None = None) -> int:
+    """CM: route every mark to its owner company. With `only` set, other companies' marks stay pending (in memory and
+    in read_model_marks) and the debounced task takes them in their own context. Returns the marks taken."""
     started = datetime.now(UTC)
+    all_ = _dirty["all"]
+    ps, bs, cs = _dirty["projects"], _dirty["blocks"], _dirty["customers"]
+    _dirty.update({"all": False, "projects": set(), "blocks": set(), "customers": set()})
+    try:
+        own, proj_of = await _owners(ps, bs, cs)
+        todo = set(all_) if isinstance(all_, set) else set(await _company_ids()) if all_ else set()
+    except Exception:
+        log.exception("read model refresh failed")
+        return 0
+    groups: dict = {}
+    for i, (kind, xs) in enumerate((("p", ps), ("b", bs), ("c", cs))):
+        for x in xs:
+            groups.setdefault(own.get((kind, x)), (set(), set(), set()))[i].add(x)
+    order = [c for c in (*groups, *sorted(todo - set(groups))) if c is not None] + ([None] if None in groups else [])
+    taken, back = 0, False
+    for co in order:
+        g = groups.get(co, (set(), set(), set()))
+        if only and co not in (only, None):  # CM rule 1: another company's marks are left pending
+            for k, xs in zip(("projects", "blocks", "customers"), g, strict=True):
+                _dirty[k] |= xs
+            back = True
+            continue
+        taken += len(g[0]) + len(g[1]) + len(g[2]) + (co in todo)
+        with _cs.use_company(co) if co is not None else contextlib.nullcontext():
+            await _flush_group(co, *g, proj_of, todo, started)
+    if todo - ({only} if only else set(todo)):
+        _dirty["all"] = todo - {only}
+        back = True
+    if back:
+        _ensure_task()
+    return taken
+
+
+async def _company_ids() -> list:
+    return await importlib.import_module("services.company_home").company_ids()
+
+
+async def _owners(ps: set, bs: set, cs: set):
+    """CM rule 4: each mark's owner comes from the scope itself (marks carry no owner, so old code's and another
+    replica's marks route the same way). Reads only id / project_id / company_id of the marked ids."""
+    with _cs.platform("read models: route each marked scope to its company"):
+        blks = await db.blocks.find(
+            {"id": {"$in": list(bs)}}, {"_id": 0, "id": 1, "project_id": 1, "company_id": 1}
+        ).to_list(None)
+        pall = ps | {b["project_id"] for b in blks}
+        prjs = await db.projects.find({"id": {"$in": list(pall)}}, {"_id": 0, "id": 1, "company_id": 1}).to_list(None)
+        cus = await db.customers.find({"id": {"$in": list(cs)}}, {"_id": 0, "id": 1, "company_id": 1}).to_list(None)
+        own = {("b", x["id"]): x.get("company_id") for x in blks}
+        own |= {("p", x["id"]): x.get("company_id") for x in prjs}
+        own |= {("c", x["id"]): x.get("company_id") for x in cus}
+        gone = [(k, x) for k, xs in (("b", bs), ("p", ps), ("c", cs)) for x in xs if (k, x) not in own]
+        if gone:  # CM rule 2: a deleted scope's summary still names its company; its mark is cleared once, there
+            for k, coll, f in (
+                ("b", db.block_summaries, "block_id"),
+                ("p", db.project_summaries, "project_id"),
+                ("c", db.customer_summaries, "customer_id"),
+            ):
+                ids = [x for kk, x in gone if kk == k]
+                if ids:
+                    for d in await coll.find({f: {"$in": ids}}, {"_id": 0, f: 1, "company_id": 1}).to_list(None):
+                        own[(k, d[f])] = d.get("company_id")
+            log.info("[readmodels] marked scopes no longer exist, their marks are cleared once: %s", gone[:20])
+    return own, {b["id"]: b["project_id"] for b in blks}
+
+
+async def _flush_group(co, ps: set, bs: set, cs: set, proj_of: dict, todo: set, started: datetime):
+    """One owner's marks, inside that owner's context (co None = no owner found: today's path in the caller's)."""
     held = set()
     try:
-        if _dirty["all"]:
-            _dirty.update({"all": False, "projects": set(), "blocks": set(), "customers": set()})
+        if co in todo:
             held = await _state.lease(["all"])
             if not held:  # 5S S4: another copy is recomputing everything; keep the mark for the sweep
                 await _state.persist(all_=True)
                 return
             await recompute_all()
-            await _state.clear({"all": True}, started)
+            todo.discard(co)
+            if todo:  # CM rule 5: the "all" mark stays until every company is recomputed
+                await _state.bump()
+            else:
+                await _state.clear({"all": True}, started)
             return
-        ps, bs, cs = _dirty["projects"], _dirty["blocks"], _dirty["customers"]
-        _dirty.update({"projects": set(), "blocks": set(), "customers": set()})
-        ps, bs, cs, cos, held, skipped_co = await _lease_scopes(ps, bs, cs)
+        ps = ps | {proj_of[b] for b in bs if b in proj_of}
+        cos = {co} if co is not None and (ps or cs) else set()
+        ps, bs, cs, cos, held, skipped_co = await _lease_scopes(ps, bs, cs, cos)
         from services import duty
 
         await duty.idle()
@@ -131,16 +218,9 @@ class _Busy(Exception):
     pass
 
 
-async def _lease_scopes(ps: set, bs: set, cs: set):
+async def _lease_scopes(ps: set, bs: set, cs: set, cos: set):
     """5S S4: lease every touched scope; one another copy is flushing right now stays marked (readers serve it from
     source) for the sweep. Returns the scopes this copy got, the companies, the held keys and the busy companies."""
-    ps = ps | {
-        b["project_id"]
-        for b in await db.blocks.find({"id": {"$in": list(bs)}}, {"_id": 0, "project_id": 1}).to_list(None)
-    }
-    cos = set(await db.projects.distinct("company_id", {"id": {"$in": list(ps)}})) | set(
-        await db.customers.distinct("company_id", {"id": {"$in": list(cs)}})
-    )
     want = {f"b:{x}" for x in bs} | {f"p:{x}" for x in ps} | {f"c:{x}" for x in cs} | {f"co:{x}" for x in cos}
     held = await _state.lease(want)
     for k in want - held:
