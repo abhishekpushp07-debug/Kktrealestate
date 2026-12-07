@@ -1,0 +1,10 @@
+Q-267 r3_speed_ab (oa2-r1 on uvicorn 0.25.0 vs ka on 0.27.1, 24 alternating rounds x 10 users), p95 change %
+bookings list          +0.5   -2.1   -1.7  mean  -1.1  runs>+15%: 0  errors 0
+booking detail         +0.6   +9.0   -7.9  mean  +0.6  runs>+15%: 0  errors 0
+project page           +1.6   +1.7   +1.1  mean  +1.5  runs>+15%: 0  errors 0
+inventory grid         -4.8   +5.1  -17.0  mean  -5.6  runs>+15%: 0  errors 0
+Home                   -5.8   +9.3   +1.0  mean  +1.5  runs>+15%: 0  errors 0
+reports hub            +1.6   +5.4   +2.7  mean  +3.2  runs>+15%: 0  errors 0
+booking wizard grid   +23.2   +1.1   +1.9  mean  +8.7  runs>+15%: 1  errors 0
+sign-in                +0.2   -0.2   +1.9  mean  +0.6  runs>+15%: 0  errors 0
+Must (no route over +15% in 2 of 3 runs): MET

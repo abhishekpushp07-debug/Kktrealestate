@@ -1,0 +1,5 @@
+uvicorn 0.27.1 (ka venv), 1 worker, no reload, ERP_PUBLIC_URL=https://billpe.com, db kkt_ka_boot2 = kkt_r5_src copy
+health_after_s 9.2
+health {"status":"ok","db":"ok","db_ping_ms":0.77,"service":"kkt-erp","version":"11.0.0","build":"0c12f10","uptime_s":29,"startup":{"phase":"done","done":true,"started_at":"2026-12-07T12:18:18.495083+00:00"},"transaction_mode":"ordered-writes+compensation","transactions_supported":false,"db_pool":{"max":40,"min":2},"workers":"1","pid":92329,"runtime":{"workers":1,"reload":false},"disk_free_pct":17.5}
+openapi 200 744202B
+log_errors 1

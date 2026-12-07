@@ -1,0 +1,1 @@
+srv /root/kawt -> /var/lib/kkt_lab/ka_venv/bin/python uvicorn 0.27.1 workers 2

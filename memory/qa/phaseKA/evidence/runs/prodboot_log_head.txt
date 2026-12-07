@@ -1,0 +1,40 @@
+(trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "/var/lib/kkt_lab/ka_venv/lib/python3.11/site-packages/passlib/handlers/bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+INFO:     Started server process [92329]
+INFO:     Waiting for application startup.
+[startup] indexes ensured in 5.44s
+[first-launch] this database is a copy of the preview — lockdown until First-launch reset
+UoW mode: ordered-writes+compensation
+[owner-bootstrap] copied preview DB: owner set from the live secrets
+KKT backend serving after 5.66s (uow=ordered-writes+compensation); background startup tasks running
+[3SB] media folder: prod (from ERP_PUBLIC_URL) · supabase off
+[runtime] pid=92329 workers=1 reload=False env=prod host=agent-env-4a5c2e90-6af6-4f23-a102-b9e0c683f586 serving_after=5.66s cmd=/var/lib/kkt_lab/ka_venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8063 --workers 1
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8063 (Press CTRL+C to quit)
+[leader] agent-env-4a5c2e90-6af6-4f23-a102-b9e0c683f586:92329 took scheduler over from agent-env-cf294f8c-5c78-4f73-8808-d3ab84a00af8:31253; waiting 25.0s
+Object storage initialized
+backup: 3 stale running row(s) marked failed: ['d87bb2f91b49', '518e1f07734d', 'a6ef8371cd1f']
+[startup] system_roles ok in 0.32s
+[owner-bootstrap] copied preview DB: owner set from the live secrets
+[startup] owner_bootstrap ok in 0.21s
+[phase7] integrity: ok=True bookings=84 counts={}
+[startup] integrity_report ok in 0.34s
+[startup] inventory_masters ok in 0.02s
+[startup] migrate_s1_templates ok in 0.00s
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
