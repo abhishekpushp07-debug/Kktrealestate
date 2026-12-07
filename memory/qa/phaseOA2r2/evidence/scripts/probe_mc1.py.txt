@@ -1,0 +1,20 @@
+"""OA2-r2 lab probe (untracked, never committed): records the company-lock module state the next test inherits."""
+
+import json
+import os
+
+from core import company_scope as cs
+
+
+def test_probe_lock_state():
+    out = {
+        "BOOT": dict(cs.BOOT),
+        "DEFAULT": dict(cs.DEFAULT),
+        "MODES": dict(cs.MODES),
+        "STAMP": dict(cs.STAMP),
+        "HOME": dict(cs.HOME),
+        "COMPANY": cs.COMPANY.get(),
+        "DB_NAME": os.environ.get("DB_NAME"),
+        "MC1_STANDALONE": os.environ.get("MC1_STANDALONE"),
+    }
+    open(os.environ.get("PROBE_OUT", "/root/oa2r2/probe.json"), "a").write(json.dumps(out, default=str) + "\n")

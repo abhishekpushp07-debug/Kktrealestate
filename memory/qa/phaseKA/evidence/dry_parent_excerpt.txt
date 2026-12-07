@@ -1,0 +1,6 @@
+Collecting litellm @ https://customer-assets.emergentagent.com/internal-asset/library/litellm-1.80.0-py3-none-any.whl#sha256=adf398c513273de9341f61822296c6b2145f7f2dc4a69daf3ac04829f5bde3f8 (from -r /root/oa2wt/backend/requirements.txt (line 77))
+  Using cached litellm-1.80.0-py3-none-any.whl (12.6 MB)
+Requirement already satisfied: emergentintegrations==0.2.2 in /var/lib/kkt_lab/ka_venv/lib/python3.11/site-packages (from -r /root/oa2wt/backend/requirements.txt (line 26)) (0.2.2)
+Collecting litellm @ https://customer-assets.emergentagent.com/internal-asset/library/litellm-1.80.0-py3-none-any.whl (from emergentintegrations==0.2.2->-r /root/oa2wt/backend/requirements.txt (line 26))
+  Using cached litellm-1.80.0-py3-none-any.whl (12.6 MB)
+INFO: pip is looking at multiple versions of emergentintegrations to determine which version is compatible with other requirements. This could take a while.

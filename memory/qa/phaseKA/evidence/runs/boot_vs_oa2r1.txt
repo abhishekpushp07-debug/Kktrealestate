@@ -1,0 +1,17 @@
+release5_restart_writes      same as phase-oa2-r1 gate: True
+release6_writes              same as phase-oa2-r1 gate: True
+release6_extra_writes        same as phase-oa2-r1 gate: True
+release6_unintended_writes   same as phase-oa2-r1 gate: True
+expected_writes              same as phase-oa2-r1 gate: True
+kkt_diff_vs_release5         same as phase-oa2-r1 gate: True
+kkt_non_200                  same as phase-oa2-r1 gate: True
+kkt_surfaces                 same as phase-oa2-r1 gate: True
+clock_moved_surfaces         same as phase-oa2-r1 gate: True
+q96_identical                same as phase-oa2-r1 gate: True
+booking_numbers              same as phase-oa2-r1 gate: True
+companies                    same as phase-oa2-r1 gate: True
+company_less_after           same as phase-oa2-r1 gate: True
+permissions_changed          same as phase-oa2-r1 gate: True
+release6_extra_detail        same as phase-oa2-r1 gate: True
+ka boot_s 7.3 R7 live boot_s 14.5 stamp done/same True sweep ok observe [] signup {'enabled': False, 'states': []} {'code': 404, 'start': 404, 'verify': 404}
+only reason tool PASS=False: kkt_diff_vs_release5 = ['/api/roles'] (Super Admin gains ownerapp.phone.link = OA2 expected, identical to the accepted phase-oa2-r1 boot)

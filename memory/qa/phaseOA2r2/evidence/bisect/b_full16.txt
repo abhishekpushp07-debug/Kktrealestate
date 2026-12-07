@@ -1,0 +1,5 @@
+FAILED tests/test_mc1_company_lock.py::test_observe_changes_nothing_and_records
+FAILED tests/test_mc1_company_lock.py::test_runtime_sweep_unlocks_restamps_and_relocks
+FAILED tests/test_format_gate.py::test_backend_ruff_format_clean - AssertionE...
+3 failed, 167 passed, 4 warnings in 92.42s (0:01:32)
+EXIT 1

@@ -1,0 +1,7 @@
+ov_w1_run1    1w  calls  275  200  263  429  12 (SLOW_DOWN+Retry-After 12, max 5112 ms)  dropped 0  5xx 0  noresp_log 0  web 990 non-2xx 0  lab PASS True  -> PASS  [srv /root/kawt -> /var/lib/kkt_lab/ka_venv/bin/python uvicorn 0.27.1 workers 1]
+ov_w1_run2    1w  calls  267  200  253  429  14 (SLOW_DOWN+Retry-After 14, max 5322 ms)  dropped 0  5xx 0  noresp_log 0  web 1008 non-2xx 0  lab PASS True  -> PASS  [srv /root/kawt -> /var/lib/kkt_lab/ka_venv/bin/python uvicorn 0.27.1 workers 1]
+ov_w1_run3    1w  calls  271  200  261  429  10 (SLOW_DOWN+Retry-After 10, max 5039 ms)  dropped 0  5xx 0  noresp_log 0  web 972 non-2xx 0  lab PASS True  -> PASS  [srv /root/kawt -> /var/lib/kkt_lab/ka_venv/bin/python uvicorn 0.27.1 workers 1]
+ov_w2_run1    2w  calls  458  200  458  429   0 (SLOW_DOWN+Retry-After 0, max 0 ms)  dropped 0  5xx 0  noresp_log 0  web 828 non-2xx 0  lab PASS True  -> PASS  [srv /root/kawt -> /var/lib/kkt_lab/ka_venv/bin/python uvicorn 0.27.1 workers 2]
+ov_w2_run2    2w  calls  464  200  464  429   0 (SLOW_DOWN+Retry-After 0, max 0 ms)  dropped 0  5xx 0  noresp_log 0  web 918 non-2xx 0  lab PASS True  -> PASS  [srv /root/kawt -> /var/lib/kkt_lab/ka_venv/bin/python uvicorn 0.27.1 workers 2]
+ov_w2_run3    2w  calls  475  200  475  429   0 (SLOW_DOWN+Retry-After 0, max 0 ms)  dropped 0  5xx 0  noresp_log 0  web 846 non-2xx 0  lab PASS True  -> PASS  [srv /root/kawt -> /var/lib/kkt_lab/ka_venv/bin/python uvicorn 0.27.1 workers 2]
+Q-265/266 overall: PASS (6 runs)
