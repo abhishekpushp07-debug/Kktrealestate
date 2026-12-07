@@ -1,0 +1,32 @@
+{
+  "iteration": 75,
+  "mode": "retest",
+  "build": "eeaac76",
+  "passed": 5,
+  "failed": 0,
+  "summary": "Unblock done: the KKT Owner now has staff phone 9876598001 and PIN 482916, set through the product API, and staff login with KK0001 works. The single authorised link cycle ran up to approval and the device key was issued once. The tester's script then lost that key because it read the wrong response field (the key is in 'token'). As a result, /me, /catalog, /reports, the 429 burst and the old-key 401 check were NOT run. To avoid leaving a live credential, the link was then revoked from the Owner card. A second cycle needs orchestrator authorisation.",
+  "bugs": [],
+  "action_items": [
+    {"type": "test_error", "severity": "high", "criterion": "OA1 + OA2 full owner-app cycle", "detail": "This was the tester's mistake, not an app bug. The first approved poll returned the device key as JSON field 'token' ({state:'approved', token:<key>, message:'This phone is linked'}, routers/owner_app.py:269). My test looked for 'device_key' or 'key', so the key was used up and never stored. Only its hash is kept on the server. The test file is now fixed (it reads 'token', saves it at once, and must be run with -n0). To finish: authorise ONE more link cycle in KKT (e.g. device_id e2e-r8-device-0002), then: POST /link, Owner approves (browser check mg-owner-approves-pending-link, with the new link id), then run backend/e1_tests/test_tscheck_mg_oa_full_cycle.py -n0 with /tmp/mg_owner_session.json = {link:{poll_secret,id}}."},
+    {"type": "blocked", "severity": "medium", "criterion": "OA2 fair-use limit (429 SLOW_DOWN + Retry-After)", "detail": "Needs the device key that was lost (see above). Not exercised. Covered by test_03 in test_tscheck_mg_oa_full_cycle.py."},
+    {"type": "note", "severity": "low", "criterion": "OA1 GET /link while pending", "detail": "The matrix expects 'pending'. The API answers HTTP 401 with code LINK_PENDING ('Waiting for the Owner to approve this phone'). This means pending, but it is not a 200 {state:'pending'}. The orchestrator should confirm that this matches the spec."},
+    {"type": "note", "severity": "low", "criterion": "Unblock side effect", "detail": "Setting the Owner's own PIN through POST /staff/users/{id}/pin ended the Owner's existing sessions. The minted refresh token got 401 SESSION_ENDED. This looks like intended security behaviour. Use the new staff login from now on."},
+    {"type": "note", "severity": "low", "criterion": "Unlink ends access", "detail": "The unlink was done with the Owner card's Revoke button (POST /owner-app/admin/links/{id}/revoke -> 200). The device unlink API and 'GET /me with the old key -> 401' were not checked because the key was lost."}
+  ],
+  "retest_needed": true,
+  "writes": {
+    "owner_user": "user 0a8e2081-ba1c-47eb-8670-9066589c2980 (abhishek@billpe.com): phone None -> 9876598001 via PATCH /api/users/{id} {phone, version:1} -> 200; POST /api/staff/users/{id}/pin {pin:482916} -> 200 {ok:true, temporary:false}. No role or permission change, no new staff.",
+    "owner_app_links": "ONE row f8354f22-f214-4e9c-aa9f-c498f0fd775c, device_id e2e-r8-device-0001, device_name e2e-r8. asked 19:07:39, approved 19:08:58 by the Owner, linked 19:09:18, revoked 19:10:56. Final status: revoked.",
+    "history_rows": "audit_logs: ownerapp.link_asked 19:07:39, ownerapp.approved 19:08:58, ownerapp.revoked 19:10:56",
+    "credentials_doc": "Added the KKT Owner staff login (KK0001 / 9876598001 / 482916) to the Release 8 block of /app/memory/test_credentials.md"
+  },
+  "checks": [
+    {"criterion": "Sanity + previous MG suites", "name": "test_tscheck_mg_oa_probes/bk2_numbers/cm_home_fresh/ka_keepalive", "lane": "backend", "status": "passed", "evidence": "9 passed in 15.23s; GET /api/health -> 200 status ok, build eeaac76"},
+    {"criterion": "Unblock: KKT Owner staff phone + PIN through the product flow", "name": "unblock-owner-phone-pin (API steps)", "lane": "backend", "status": "passed", "evidence": "PATCH /api/users/0a8e2081.. {phone:9876598001} -> 200; POST /api/staff/users/0a8e2081../pin {pin:482916} -> 200 {ok:true,temporary:false}; POST /api/auth/staff/login {code:KK0001, phone:9876598001, pin:482916} -> 200 access_token. Staff-tab UI login also worked in both browser checks."},
+    {"criterion": "OA1 cycle: link -> pending -> Owner approves (Super Admin read-only) -> key once", "name": "mg-owner-approves-pending-link", "lane": "browser", "status": "passed", "evidence": "POST /owner-app/v1/link -> 200 {state:pending, poll_secret}. GET /link -> 401 LINK_PENDING. Super Admin card: row e2e-r8 visible, read-only banner shown, owner-app-approve-<id> count 0. Owner (staff login KK0001) sees Approve + Reject. Clicking Approve -> POST /admin/links/<id>/approve 200 and the row leaves pending. The next poll issued the key (status went to linked at 19:09:18). The poll after that -> 200 {state:approved, message:'This phone already has its key'} with no token, so the key was issued only once."},
+    {"criterion": "OA1+OA2: /me, /catalog, /reports/{id}, NOPE 404; OA2 429; unlink-API 401", "name": "test_tscheck_mg_oa_full_cycle.py", "lane": "backend", "status": "test_error", "evidence": "The first run read the key from the wrong field (the API returns 'token'), so the key was lost. Then KeyError('key') in test_02 to test_04, and a pytest-xdist shared-state problem. Fixed in the file but not re-run, because the run is limited to one cycle."},
+    {"criterion": "Unlink ends access (Owner card)", "name": "mg-owner-unlinks-phone", "lane": "browser", "status": "passed", "evidence": "Owner (staff login) clicked Settings -> owner-app-revoke-f8354f22.. -> POST /admin/links/<id>/revoke 200. The linked row and the Revoke button are gone. DB row status=revoked, ended_reason=revoked. The old-key /me 401 check could not be made (key lost)."},
+    {"criterion": "OA2 fair-use 429 SLOW_DOWN + Retry-After, staff call 2xx during burst", "name": "test_tscheck_mg_oa_full_cycle.py::test_03", "lane": "backend", "status": "blocked", "evidence": "No device key (lost in the test_error above). Not exercised."},
+    {"criterion": "Previously passed browser checks", "name": "mg-login-home-kkt-and-ts7101 / mg-owner-app-card-per-role / mg-cm-home-booking-within-5s", "lane": "browser", "status": "passed", "evidence": "Not re-run, per the briefing (all 7 other rows passed in iteration_74). mg-owner-app-card-per-role needs the minted session file, which no longer works. Only the /health sanity check was made."}
+  ]
+}

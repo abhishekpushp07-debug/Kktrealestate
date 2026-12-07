@@ -1,0 +1,51 @@
+{
+  "iteration": 74,
+  "phase": "MG (Release 8 candidate, build eeaac76)",
+  "passed": 7,
+  "failed": 0,
+  "blocked": 2,
+  "retest_needed": true,
+  "bugs": [],
+  "action_items": [
+    {
+      "type": "blocked",
+      "severity": "high",
+      "criterion": "OA1 + OA2 full owner-app cycle",
+      "detail": "The KKT Owner (abhishek@billpe.com, user 0a8e2081..., KKT company 182de9cf...) has NO staff phone or PIN: phone=None and there is no pin_hash on the user document. POST /owner-app/v1/link needs company code + phone + PIN, so the cycle cannot start. Per the briefing I did not create staff or change roles. owner_app_links count = 0, before and after this run; no link was written. To unblock: the Owner sets a staff phone and PIN (or the orchestrator says which phone/PIN to use)."
+    },
+    {
+      "type": "blocked",
+      "severity": "medium",
+      "criterion": "OA2 fair-use limit (429 SLOW_DOWN + Retry-After)",
+      "detail": "This needs a device key from the blocked link cycle above. Not exercised."
+    },
+    {
+      "type": "note",
+      "severity": "low",
+      "criterion": "OA1 Settings card per role",
+      "detail": "Owner view verified: the card shows with no read-only banner and with Pending requests and Linked phones, and the page shows 'Abhishek'. The Approve/Reject buttons themselves only appear on a pending row, and there are 0 pending links (the cycle is blocked), so they could not be seen. To re-run check mg-owner-app-card-per-role, first mint a fresh Owner session into /tmp/mg_owner_session.json ({kkt_rt,kkt_csrf}) with tools/mint_test_session.py. The refresh token rotates on first use, and I deleted the file after this run."
+    },
+    {
+      "type": "note",
+      "severity": "low",
+      "criterion": "KA keep-alive",
+      "detail": "No preview endpoint takes ~6 s; the heaviest was audit-logs/export.csv at 0.5 s. The slow request was made by sending the POST /api/auth/login body slowly over 6.4 s on the same kept-alive socket. The repo's tests/test_ka_keepalive.py, which reproduces the pipelined over-5 s case on uvicorn, also passed."
+    }
+  ],
+  "writes_made": [
+    "TS7101: site visits SV-2627-0008, SV-2627-0009 (names tscheck-mg-visit-*); manual demands DM-2627-0018..0020 (tscheck-mg-demand-*, Rs 1,000 account, on an existing TS7101 Active booking as the briefing allowed); waivers WV-2627-0002..0004, Rs 1 Account share, reason 'tscheck-mg-cn waiver', self-approved by the Owner -> CN-2627-0002..0004 (the first run's CN-0002 came before a test fix). Waivers and demands sit on existing TS7101 bookings, as the briefing allowed",
+    "TS7202: customers tscheck-mg-cm* + bookings BK-2627-0006, 0007 (pytest), 0008 (first browser run, which became test_error), 0009 (browser check)",
+    "KKT: no business rows. Writes were only 2 'session.minted' History rows plus refresh tokens from mint_test_session.py (Owner), and normal admin login sessions"
+  ],
+  "checks": [
+    {"criterion": "Existing ERP still works after the merges (login + Home)", "name": "mg-login-home-kkt-and-ts7101", "lane": "browser", "status": "passed", "evidence": "Preview URL. admin@kkt.in logged in by email: home-page, home-grid and home-computed-at visible, 0 error toasts. TS7101 staff login: Home shows 'Share your company code TS7101', 12 bookings, no KKT data, 0 error toasts. /api/health status ok, build eeaac76. Console: one generic 404 resource (non-blocking). The first run on localhost:3000 failed only because login on :3000 gives a 404 (the API base is the preview host), so the check runs on the preview URL"},
+    {"criterion": "BK2: demand, credit note and site visit numbers are gap-free (TS7101)", "name": "backend/e1_tests/test_tscheck_mg_bk2_numbers.py", "lane": "backend", "status": "passed", "evidence": "POST /site-visits x2 -> SV-2627-0008, SV-2627-0009. POST /demands/manual x2 -> DM-2627-0018, 0019; then a due date before the demand date -> 422 'Due date cannot be before the demand date'; the next save -> DM-2627-0020 (+1, nothing burned). POST /waivers (Owner, self-approved) x2 -> CN-2627-0003, CN-2627-0004. The first run's approve step got 409 'Already approved' because the Owner's waivers are self-approved; the test was fixed to read cn_number from the create response (a test_error, not an app bug)"},
+    {"criterion": "CM: a new booking shows on Home within 5 seconds", "name": "backend/e1_tests/test_tscheck_mg_cm_home_fresh.py", "lane": "backend", "status": "passed", "evidence": "TS7202, 2 rounds, polling GET /dashboard/home every 0.25 s. Round 1 BK-2627-0006: bookings 4->5, agreement_paise 1640800000->2051410200 (+Rs 41,06,102), tower available 6->5, seen after 0.09 s. Round 2 BK-2627-0007: 5->6, 2051410200->2462020400, 5->4, seen after 0.08 s"},
+    {"criterion": "CM: a new booking shows on Home within 5 seconds", "name": "mg-cm-home-booking-within-5s", "lane": "browser", "status": "passed", "evidence": "TS7202 Home 'N bookings' read; booking BK-2627-0009 made by Node-side API; /dashboard/home 106 ms later already counted 8; after a reload Home showed +1, 1251 ms after the save. On the first run the API login shared the browser's cookies and logged the screen out (test_error); fixed by using a separate fetch"},
+    {"criterion": "OA1 Settings: the Owner app card shows correctly per role and company", "name": "mg-owner-app-card-per-role", "lane": "browser", "status": "passed", "evidence": "Super Admin: owner-app-settings visible with owner-app-read-only, 'Pending requests' and 'Linked phones', 0 owner-app-approve-* buttons. KKT Owner (minted session, 'Abhishek' shown): card visible, no read-only banner. TS7101 Owner: Settings loaded (Company code shown), 0 owner-app-settings, no 'owner app' or 'linked phones' text. See the action_items note about Approve buttons"},
+    {"criterion": "OA1/OA2 non-writing API probes", "name": "backend/e1_tests/test_tscheck_mg_oa_probes.py", "lane": "backend", "status": "passed", "evidence": "GET /owner-app/v1/health 200 {ok:true, server_time, min_app_version:'1.0.0'}; GET /me 401 LINK_REVOKED; GET /lock-state 401 LINK_REVOKED; POST /link TS7101/9876571001/582913/e2e-device-0001 -> 404 NOT_FOUND"},
+    {"criterion": "OA1 + OA2 full owner-app cycle (one cycle in KKT)", "name": "owner-app-full-cycle", "lane": "backend", "status": "blocked", "evidence": "The KKT Owner user has phone=None and no pin_hash, so there is no staff phone/PIN for POST /link. No staff were created and no roles changed, as instructed. owner_app_links count 0"},
+    {"criterion": "OA2 fair-use limit answers instead of dropping", "name": "owner-app-fair-use-429", "lane": "backend", "status": "blocked", "evidence": "Needs a device key from the blocked cycle"},
+    {"criterion": "KA: kept-alive connection survives a slow request", "name": "backend/e1_tests/test_tscheck_mg_ka_keepalive.py", "lane": "backend", "status": "passed", "evidence": "One socket to :8001: GET /api/health 200, then on the same connection POST /api/auth/login with the body sent slowly over ~6.4 s -> 200, no reset. The repo's tests/test_ka_keepalive.py (pipelined over-5 s request on a lab server) passed: 1 passed"}
+  ]
+}
