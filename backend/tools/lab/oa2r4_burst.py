@@ -90,10 +90,20 @@ def phase(L, tok, calls, secs_before=15):
     for s, *_ in out:
         st[s] = st.get(s, 0) + 1
     slow = [x for x in out if x[0] == 429]
-    res = {"owner_calls": len(out), "owner_status": st, "dropped_types": {c: sum(1 for x in out if x[0] == 0 and x[2] == c) for c in {x[2] for x in out if x[0] == 0}}, "slow_ok": all(ra and c == "SLOW_DOWN" for _, ra, c in slow),
-           "stale_retry": sum(1 for x in out if x[2] == "stale_retry"),
-           "web_base_n": len(base), "web_during_n": len(during), "web_during_status": {str(k): [s for _, s, _ in during].count(k) for k in {s for _, s, _ in during}},
-           "web_p95_base_ms": round(p95([m for *_, m in base]) or 0, 1), "web_p95_during_ms": round(p95([m for *_, m in during]) or 0, 1)}  # fmt: skip
+    drops = [x[2] for x in out if x[0] == 0]
+    ws = [s for _, s, _ in during]
+    res = {
+        "owner_calls": len(out),
+        "owner_status": st,
+        "dropped_types": {c: drops.count(c) for c in set(drops)},
+        "slow_ok": all(ra and c == "SLOW_DOWN" for _, ra, c in slow),
+        "stale_retry": sum(1 for x in out if x[2] == "stale_retry"),
+        "web_base_n": len(base),
+        "web_during_n": len(during),
+        "web_during_status": {str(k): ws.count(k) for k in set(ws)},
+        "web_p95_base_ms": round(p95([m for *_, m in base]) or 0, 1),
+        "web_p95_during_ms": round(p95([m for *_, m in during]) or 0, 1),
+    }
     res["web_p95_change_pct"] = (
         round(100 * (res["web_p95_during_ms"] / res["web_p95_base_ms"] - 1), 1) if res["web_p95_base_ms"] else None
     )
