@@ -94,6 +94,7 @@ async def resolve(user: dict, roles_version: int, now_iso: str) -> dict:
         perms = set(ALL_PERMISSIONS)
     if user.get("company_id") != __import__("core.company_scope", fromlist=["x"]).HOME["id"]:
         perms -= __import__("services.platform", fromlist=["x"]).PLATFORM_PERMS  # MC2-r2: platform-only = home only
+        perms -= __import__("services.owner_app", fromlist=["x"]).HOME_ONLY  # OA1: the owner app is KKT only for now
     out = {
         "permissions": perms,
         "role_names": [r["name"] for r in roles],

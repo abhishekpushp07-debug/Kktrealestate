@@ -125,6 +125,7 @@ REGISTRY = {
         }
         | _report_codes.FEATURES,  # B1b REQ-907: per-report codes (no default grant on any role)
     ),
+    "ownerapp": ("Owner app (हिंदू)", {"phone": ("Owner app phone", ["link"])}),  # OA1 REQ-1148
     "admin": (
         "Administration",
         {
@@ -144,6 +145,7 @@ REGISTRY = {
 }
 # UI-only codes the frontend checks before showing a control (no dedicated backend route) — part of the registry, counted as used.
 UI_ONLY = {
+    "ownerapp.phone.link": "Link the हिंदू owner app (OA1; checked by the owner-app routes, home company only)",
     "inventory.hold.release_any": "Change anyone's hold (checked by the flat status rule set, A3-1)",
     "masters.company.view": "Open Masters → Company & letterhead",
     "sales.kyc.view_masked": "Show masked KYC",
@@ -202,7 +204,11 @@ PERMISSION_GROUPS = [
     )
     for mod, (mlabel, feats) in REGISTRY.items()
 ]
-ALIASES = {"milestone.update": "construction.update", "milestone.undo": "construction.undo"}
+ALIASES = {
+    "milestone.update": "construction.update",
+    "milestone.undo": "construction.undo",
+    "ownerapp.link": "ownerapp.phone.link",
+}
 
 
 def hcode(code: str) -> str:
@@ -331,6 +337,7 @@ SYSTEM_ROLES = {
                 c
                 for c in ALL_PERMISSIONS
                 if not c.startswith("admin.role.")
+                and not c.startswith("ownerapp.")  # OA1 REQ-1148: only the Owner / Super Admin by default
                 and c not in ("admin.access_control.manage", "finance.waiver.approve", "finance.waiver.cancel")
                 and c not in NO_DEFAULT
             ]

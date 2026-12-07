@@ -115,6 +115,7 @@ BUSINESS = frozenset(  # fmt: skip
         "spec_categories",
         "spec_items",
         "staff_requests",
+        "owner_app_links",  # OA1
         "stage_plan_templates",
         "support_tickets",
         "tower_templates",

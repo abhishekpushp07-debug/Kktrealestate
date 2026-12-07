@@ -1,10 +1,10 @@
 {
  "name": "हिंदू owner app contract",
- "version": "oa0-1",
- "status": "SPEC ONLY — no /api/owner-app route is live until OA2 (REQ-1078)",
+ "version": "oa1-1",
+ "status": "OA1 LIVE: link (POST ask, GET poll), unlink, lock-state and me. catalog, reports, health and unlock answer 404 until OA2 (REQ-1133…1153)",
  "base": "/api/owner-app/v1",
  "conventions": {
-  "auth": "Authorization: Bearer <device token from /link>, plus X-Device-Id. One token per linked phone.",
+  "auth": "Authorization: Bearer <device key>. The key comes once, on the first GET /link poll after the Owner approves. One key per linked phone.",
   "money": "integers in paise (₹1 = 100); the app formats ₹ with Indian grouping",
   "dates": "ISO dates (YYYY-MM-DD) in the company's time zone; times are ISO-8601 with offset",
   "as_of": "every answer has as_of (the business day) and generated_at (server time)",
@@ -27,6 +27,7 @@
   "catalog": {
    "method": "GET",
    "path": "/api/owner-app/v1/catalog",
+   "live": false,
    "response": {
     "company": {
      "name": "string",
@@ -105,6 +106,7 @@
   "report": {
    "method": "GET",
    "path": "/api/owner-app/v1/reports/{id}",
+   "live": false,
    "query": {
     "<filter>": "repeatable, e.g. projects=a&projects=b",
     "as_of": "date",
@@ -145,6 +147,7 @@
    "method": "GET",
    "path": "/api/owner-app/v1/health",
    "auth": "none",
+   "live": false,
    "response": {
     "ok": "boolean",
     "server_time": "datetime",
@@ -155,23 +158,50 @@
    "method": "POST",
    "path": "/api/owner-app/v1/link",
    "auth": "none",
+   "live": true,
    "request": {
     "company_code": "string",
     "phone": "string",
-    "pin": "string",
-    "device_id": "string",
-    "device_name": "string"
+    "pin": "string (the person's own 6-digit website PIN)",
+    "device_id": "string (8–128)",
+    "device_name": "string (1–60)"
    },
    "response": {
-    "state": "pending|approved",
-    "token": "string (only when approved)",
+    "state": "pending",
+    "poll_secret": "string (one time; keep it only until the key arrives)",
     "message": "Waiting for the Owner to approve this phone on the website"
    },
-   "notes": "The Owner approves the phone on the website (OA1). Until then every call answers 401 LINK_PENDING."
+   "notes": "Any wrong code, phone or PIN, or a person without Owner app access, answers the same 401 INVALID_CREDENTIALS; 5 wrong PINs lock that company + phone for 15 minutes (423 PIN_LOCKED). More than 10 link requests a minute from one IP → 429 SLOW_DOWN with Retry-After. At most 3 pending requests and 3 linked phones per person (409). A request expires after 24 hours."
+  },
+  "link_poll": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/link",
+   "auth": "Authorization: Bearer <poll_secret>",
+   "live": true,
+   "response": {
+    "state": "approved",
+    "token": "string (the device key — only on the first poll after approval)",
+    "message": "string"
+   },
+   "notes": "Poll every 15 s while open. Pending → 401 LINK_PENDING. Rejected, expired or unknown → 401 LINK_REVOKED. Later polls after the key was given answer state approved without a token."
+  },
+  "me": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/me",
+   "live": true,
+   "response": {
+    "name": "string",
+    "role": "string",
+    "company": {
+     "name": "string",
+     "code": "string"
+    }
+   }
   },
   "unlock": {
    "method": "POST",
    "path": "/api/owner-app/v1/unlock",
+   "live": false,
    "request": {
     "pin": "string"
    },
@@ -183,6 +213,7 @@
   "unlink": {
    "method": "POST",
    "path": "/api/owner-app/v1/unlink",
+   "live": true,
    "request": {},
    "response": {
     "ok": "boolean"
@@ -192,11 +223,11 @@
   "lock_state": {
    "method": "GET",
    "path": "/api/owner-app/v1/lock-state",
+   "live": true,
    "response": {
-    "locked": "boolean",
-    "since": "datetime|null"
+    "locked": "boolean"
    },
-   "notes": "Emergency lock (EL): when locked the app shows only a plain white screen."
+   "notes": "Emergency lock (EL): when locked the app shows only a plain white screen. Until EL is built a valid key always gets {locked: false}; no valid key → 401 LINK_REVOKED."
   }
  },
  "reports": [

@@ -472,6 +472,16 @@ EVENTS = {
     "site_reports.open": {"entity": "site_reports", "surfaces": ["audit"]},  # CX REQ-1113
     "site_reports.refused": {"entity": "site_reports", "surfaces": ["audit"]},
     "site_reports.check": {"entity": "site_reports", "surfaces": ["audit"]},  # CX REQ-1114
+    "ownerapp.link_asked": {"entity": "owner_app_link", "surfaces": ["audit"]},  # OA1 REQ-1150
+    "ownerapp.link_refused": {"entity": "owner_app_link", "surfaces": ["audit"]},
+    "ownerapp.approved": {"entity": "owner_app_link", "surfaces": ["audit"]},
+    "ownerapp.rejected": {"entity": "owner_app_link", "surfaces": ["audit"]},
+    "ownerapp.expired": {"entity": "owner_app_link", "surfaces": ["audit"]},
+    "ownerapp.revoked": {"entity": "owner_app_link", "surfaces": ["audit"]},
+    "ownerapp.unlinked": {"entity": "owner_app_link", "surfaces": ["audit"]},
+    "ownerapp.key_refused": {"entity": "owner_app_link", "surfaces": ["audit"]},
+    "ownerapp.renamed": {"entity": "owner_app_link", "surfaces": ["audit"]},
+    "ownerapp.replaced": {"entity": "owner_app_link", "surfaces": ["audit"]},
 }
 
 ENTITY_DEFAULT_SURFACES = {

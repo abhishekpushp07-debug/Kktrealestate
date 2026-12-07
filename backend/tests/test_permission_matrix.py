@@ -16,6 +16,10 @@ TEST_PASSWORD = os.environ["TEST_PASSWORD"]  # seeded-user password from backend
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 OPEN_EXACT = {
+    "/api/owner-app/v1/link",  # OA1: the link request and its poll (company code + phone + PIN, then the poll secret)
+    "/api/owner-app/v1/unlink",  # OA1: these three take the device key, checked in code (routers/owner_app.device)
+    "/api/owner-app/v1/lock-state",
+    "/api/owner-app/v1/me",
     "/api/health",
     "/api/health/host-proof",
     "/api/ready",

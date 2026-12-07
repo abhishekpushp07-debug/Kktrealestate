@@ -156,6 +156,25 @@ async def count_wrong(user_id: str) -> int:
     return r["pin_failed"]
 
 
+async def pin_check(user: dict, pin: str, ip: str, on_ok: dict | None = None) -> str:
+    """B3: the staff-PIN check and its lockout (5 wrong in 15 minutes → locked 15 minutes), shared by the website
+    sign-in and the owner-app link (OA1 REQ-1134). Returns ok | pin_locked | pin_locked_now | pin_wrong."""
+    if is_locked(user):
+        return "pin_locked"
+    if not verify_pin(pin, user.get("pin_hash")):
+        if await count_wrong(user["id"]) >= PIN_MAX_FAILED:
+            from utils import write_audit
+
+            await db.users.update_one({"id": user["id"]}, {"$set": {"pin_locked_until": lock_until(), "pin_failed": 0}})
+            await write_audit(user, "staff.locked", "user", user["id"], after={"locked_for": "15 minutes"}, ip=ip)
+            return "pin_locked_now"
+        return "pin_wrong"
+    await db.users.update_one(
+        {"id": user["id"]}, {"$set": {"pin_failed": 0, "pin_locked_until": None, **(on_ok or {})}}
+    )
+    return "ok"
+
+
 def login_id(code: str, phone: str | None) -> str:
     """The identifier staff sign-in rows carry (masked in history as "98•••@kk5524"); never a real email, so the email
     login's per-identifier lock never counts PIN tries."""

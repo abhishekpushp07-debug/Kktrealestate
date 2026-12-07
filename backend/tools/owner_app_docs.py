@@ -141,10 +141,11 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
         ]
     }
     return {
-        "name": "हिंदू owner app contract", "version": "oa0-1",
-        "status": "SPEC ONLY — no /api/owner-app route is live until OA2 (REQ-1078)", "base": BASE,
+        "name": "हिंदू owner app contract", "version": "oa1-1",
+        "status": "OA1 LIVE: link (POST ask, GET poll), unlink, lock-state and me. "
+                  "catalog, reports, health and unlock answer 404 until OA2 (REQ-1133…1153)", "base": BASE,
         "conventions": {
-            "auth": "Authorization: Bearer <device token from /link>, plus X-Device-Id. One token per linked phone.",
+            "auth": "Authorization: Bearer <device key>. The key comes once, on the first GET /link poll after the Owner approves. One key per linked phone.",
             "money": "integers in paise (₹1 = 100); the app formats ₹ with Indian grouping",
             "dates": "ISO dates (YYYY-MM-DD) in the company's time zone; times are ISO-8601 with offset",
             "as_of": "every answer has as_of (the business day) and generated_at (server time)",
@@ -155,11 +156,11 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
             "scope": "every answer is for the linked company only (MC1 company guard); P5 rules exactly as on the website",
             "errors": err},
         "endpoints": {
-            "catalog": {"method": "GET", "path": f"{BASE}/catalog",
+            "catalog": {"method": "GET", "path": f"{BASE}/catalog", "live": False,
                         "response": {"company": {"name": "string", "code": "string"}, "person": {"name": "string", "p5": "boolean"},
                                      "reports": [{"id": "string", "name": "string", "section": "string", "filters": ["string"],
                                                   "levels": ["string"]}], "options": opt, "as_of": "date"}},
-            "report": {"method": "GET", "path": f"{BASE}/reports/{{id}}",
+            "report": {"method": "GET", "path": f"{BASE}/reports/{{id}}", "live": False,
                        "query": {"<filter>": "repeatable, e.g. projects=a&projects=b", "as_of": "date", "from_date": "date",
                                  "to_date": "date", "level": "company|project|tower|flat|customer", "cursor": "string", "size": "integer"},
                        "response": {"id": "string", "name": "string", "as_of": "date", "generated_at": "datetime",
@@ -167,20 +168,32 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
                                     "matches_website": {"ok": "boolean", "checks": [{"name": "string", "ok": "boolean"}]},
                                     "page": {"size": "integer", "next": "string|null"}, "cache": {"age_s": "integer", "max_age_s": 180},
                                     "data": "the website engine's answer (see sample)"}},
-            "health": {"method": "GET", "path": f"{BASE}/health", "auth": "none",
+            "health": {"method": "GET", "path": f"{BASE}/health", "auth": "none", "live": False,
                        "response": {"ok": "boolean", "server_time": "datetime", "min_app_version": "string"}},
-            "link": {"method": "POST", "path": f"{BASE}/link", "auth": "none",
-                     "request": {"company_code": "string", "phone": "string", "pin": "string", "device_id": "string", "device_name": "string"},
-                     "response": {"state": "pending|approved", "token": "string (only when approved)",
+            "link": {"method": "POST", "path": f"{BASE}/link", "auth": "none", "live": True,
+                     "request": {"company_code": "string", "phone": "string", "pin": "string (the person's own 6-digit website PIN)",
+                                 "device_id": "string (8–128)", "device_name": "string (1–60)"},
+                     "response": {"state": "pending", "poll_secret": "string (one time; keep it only until the key arrives)",
                                   "message": "Waiting for the Owner to approve this phone on the website"},
-                     "notes": "The Owner approves the phone on the website (OA1). Until then every call answers 401 LINK_PENDING."},
-            "unlock": {"method": "POST", "path": f"{BASE}/unlock", "request": {"pin": "string"}, "response": {"ok": "boolean"},
+                     "notes": "Any wrong code, phone or PIN, or a person without Owner app access, answers the same 401 "
+                              "INVALID_CREDENTIALS; 5 wrong PINs lock that company + phone for 15 minutes (423 PIN_LOCKED). "
+                              "More than 10 link requests a minute from one IP → 429 SLOW_DOWN with Retry-After. At most 3 "
+                              "pending requests and 3 linked phones per person (409). A request expires after 24 hours."},
+            "link_poll": {"method": "GET", "path": f"{BASE}/link", "auth": "Authorization: Bearer <poll_secret>", "live": True,
+                          "response": {"state": "approved", "token": "string (the device key — only on the first poll after approval)",
+                                       "message": "string"},
+                          "notes": "Poll every 15 s while open. Pending → 401 LINK_PENDING. Rejected, expired or unknown → 401 "
+                                   "LINK_REVOKED. Later polls after the key was given answer state approved without a token."},
+            "me": {"method": "GET", "path": f"{BASE}/me", "live": True,
+                   "response": {"name": "string", "role": "string", "company": {"name": "string", "code": "string"}}},
+            "unlock": {"method": "POST", "path": f"{BASE}/unlock", "live": False, "request": {"pin": "string"}, "response": {"ok": "boolean"},
                        "notes": "Only when the app cannot check the PIN offline; a wrong PIN returns ok:false and nothing else. "
                                 "5 wrong tries → 15 minutes silent wait (the app shows nothing different)."},
-            "unlink": {"method": "POST", "path": f"{BASE}/unlink", "request": {}, "response": {"ok": "boolean"},
+            "unlink": {"method": "POST", "path": f"{BASE}/unlink", "live": True, "request": {}, "response": {"ok": "boolean"},
                        "notes": "The app wipes every cached answer, its token and settings, then shows an empty screen."},
-            "lock_state": {"method": "GET", "path": f"{BASE}/lock-state", "response": {"locked": "boolean", "since": "datetime|null"},
-                           "notes": "Emergency lock (EL): when locked the app shows only a plain white screen."}},
+            "lock_state": {"method": "GET", "path": f"{BASE}/lock-state", "live": True, "response": {"locked": "boolean"},
+                           "notes": "Emergency lock (EL): when locked the app shows only a plain white screen. Until EL is "
+                                    "built a valid key always gets {locked: false}; no valid key → 401 LINK_REVOKED."}},
         "reports": reports,
     }  # fmt: skip
 

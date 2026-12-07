@@ -131,19 +131,9 @@ async def pin_login(body: PinLoginIn, request: Request, response: Response):
         await _fail(request, ident, "pin_inactive", user["id"])
     if user.get("is_demo") and not demo_login_allowed(request):
         await _fail(request, ident, "demo_disabled", user["id"], 401, "Demo accounts are not available on this host")
-    if S.is_locked(user):
-        await _fail(request, ident, "pin_locked", user["id"], 423, S.LOCKED)
-    if not S.verify_pin(body.pin, user.get("pin_hash")):
-        if await S.count_wrong(user["id"]) >= S.PIN_MAX_FAILED:
-            await db.users.update_one(
-                {"id": user["id"]}, {"$set": {"pin_locked_until": S.lock_until(), "pin_failed": 0}}
-            )
-            await write_audit(user, "staff.locked", "user", user["id"], after={"locked_for": "15 minutes"},
-                              ip=client_ip(request))  # fmt: skip
-            await _fail(request, ident, "pin_locked_now", user["id"], 423, S.LOCKED)
-        await _fail(request, ident, "pin_wrong", user["id"])
-    await db.users.update_one({"id": user["id"]}, {"$set": {"pin_failed": 0, "pin_locked_until": None,
-                                                            "last_login_at": now_iso()}})  # fmt: skip
+    got = await S.pin_check(user, body.pin, client_ip(request), {"last_login_at": now_iso()})
+    if got != "ok":
+        await _fail(request, ident, got, user["id"], *((423, S.LOCKED) if got.startswith("pin_locked") else ()))
     if user.get("pin_temp"):  # REQ-957: nothing opens until a new PIN is set
         await _login_event(ident, True, request, "pin_temp_ok", user["id"])
         return {"pin_change_required": True, "pin_token": create_access_token(user, "pin_change", 10),

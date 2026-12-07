@@ -729,6 +729,18 @@
  "GET /api/notifications/unread-count": [
   "masters.project.view"
  ],
+ "GET /api/owner-app/admin/links": [
+  "<authenticated>"
+ ],
+ "GET /api/owner-app/v1/link": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/lock-state": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/me": [
+  "<public>"
+ ],
  "GET /api/parking": [
   "masters.flat.view"
  ],
@@ -1670,6 +1682,9 @@
  "PATCH /api/notices/{notice_id}": [
   "construction.notice.edit"
  ],
+ "PATCH /api/owner-app/admin/links/{lid}": [
+  "<authenticated>"
+ ],
  "PATCH /api/parking/{slot_id}": [
   "masters.flat.edit"
  ],
@@ -2354,6 +2369,21 @@
  ],
  "POST /api/notifications/{notification_id}/read": [
   "masters.project.view"
+ ],
+ "POST /api/owner-app/admin/links/{lid}/approve": [
+  "<authenticated>"
+ ],
+ "POST /api/owner-app/admin/links/{lid}/reject": [
+  "<authenticated>"
+ ],
+ "POST /api/owner-app/admin/links/{lid}/revoke": [
+  "<authenticated>"
+ ],
+ "POST /api/owner-app/v1/link": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/unlink": [
+  "<public>"
  ],
  "POST /api/parking": [
   "masters.flat.create"
