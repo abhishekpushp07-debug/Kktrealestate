@@ -42,3 +42,63 @@ Q-282  Tag: Gates.MatrixStable
        Must: 0 of 10
        Plan: 0 of 10
 ```
+
+## Fix (decided 2026-12-06 by the orchestrator, owner approved: "Haan, fix banao", CM before KA)
+The diagnosis (memory/qa/phaseCM/cm_diagnosis.md, commit 55320a0) found cause **A**.
+- `services/read_models.py` `_flush()` takes the process-wide dirty set, whatever company context it runs in.
+- The 60 s sweep runs `flush()` once per company (`company_home.each_company`). On a foreign company's turn, `refresh_project`/`refresh_block` return None, because the company lock hides the scope. `read_model_state.clear` then deletes the marks anyway (`read_model_marks` is not company-scoped).
+- Nothing is left pending, so Home and the tower/project counters serve the old snapshot until the next write to that tower. Tower summaries have no periodic refresh.
+- No data is wrong or leaked; only the derived figures are stale. It can happen on billpe.com whenever it has ≥ 2 companies.
+
+### Behaviour the fix must give (the builder designs the code; these are the rules)
+1. **A flush never consumes another company's marks.** A flush running in company X's context refreshes and clears only scopes owned by X. Every other scope stays pending, in memory AND in `read_model_marks`.
+2. **A mark is cleared only after a real refresh.** It is deleted only when its refresh ran in the owner's context and found the scope. A scope that truly no longer exists (e.g. a deleted tower) is cleared once, logged, and never loops.
+3. **Every pending mark is flushed in its owner's context, fast.** The debounced flush handles marks of every company in the same 2 s window, each group inside its own company context (the `cs.use_company` mechanism that `each_company` uses). So a write in X during a foreign sweep turn, or in the same debounce window as a write in Y, still shows on Home within Q-281. A mark does not wait for the 60 s sweep.
+4. **Owner known in every path:**
+   - marks made by `_on_change` in a request;
+   - marks pulled by `load_shared` from another replica or a crashed process;
+   - marks written by a process still running the OLD code during the Republish switch-over (no owner field).
+   Untagged or legacy marks must still reach their owner and must never be lost.
+5. **The "all" mark and trends follow the same rule.** `recompute_all` / the "all" path and `_trends.on_dirty` never clear another company's pending work.
+6. **No busy loop:** `_flush_later`'s `while has_marks()` must not spin when the remaining marks belong to another company.
+7. **Exactly today's behaviour with one company:** same figures, same timing, same leases, cache invalidation and `__v` bumps. No formula, read path, cache rule or snapshot shape changes.
+8. **Tenant isolation holds:** no flush in X's context reads, writes or invalidates Y's summaries, snapshots or cache keys, beyond what today's code already does.
+
+### Decisions
+- **Branch `cm` from main HEAD (55320a0 or later docs), worktree /root/cmwt.** Files: `backend/services/read_models.py` and `backend/services/read_model_state.py` (plus a minimal touch in `services/company_home.py` only if rule 3 needs a helper). Plus new tests `backend/tests/test_cm_read_model_owner.py`.
+  - None of these files is in forkpack/stack_files.txt.
+  - The stack DOES change `backend/core/company_scope.py`, so the fix must use only `cs` functions that exist and behave the same on both main and oa2.
+- **Merge order:** bk2 → oa1 → oa2 → ka → **cm** (last). Before tagging, a trial merge of cm onto oa2 (and onto ka once it exists) in a throwaway worktree must be conflict-free, with the CM tests + OA2/BK2 own tests green.
+- **The bug must be proven first:** the new regression tests are written from the diagnosis repro. They FAIL on main's code (show it) and PASS on cm.
+- **The harness stays unchanged:** tools/connection_matrix.py and test_connection_matrix.py are not edited. The matrix going green must come from the app fix alone.
+- **No other cleanup:** the lint false alarm on `frontend/public/review/reports-plan/app.js` (globals from charts.js) is a pre-existing R7 file. It is NOT edited; it is recorded as known in FORK_GUIDE §8.
+
+- REQ-1257 [unwanted] If a flush runs in company X's context, then the read model shall leave every scope owned by another company pending in memory and in read_model_marks.
+- REQ-1258 [event] When a refresh in the owner's context finds the scope, the read model shall clear that scope's mark.
+- REQ-1259 [unwanted] If a scope no longer exists in its owner's company, then the read model shall clear its mark once and log it.
+- REQ-1260 [event] When marks of several companies are pending in one debounce window, the read model shall flush each company's marks inside that company's context.
+- REQ-1261 [event] When a booking is written in KKT during a foreign company's sweep turn, Home and the tower and project counters shall show it within the Q-281 budget.
+- REQ-1262 [event] When marks without an owner come from another replica, a crashed process or old code, the read model shall flush them in their owner's context without losing any.
+- REQ-1263 [unwanted] If only another company's marks remain, then the debounced flush shall not loop or spin.
+- REQ-1264 [always] With a single company, the read model shall give the same figures, timing, leases, cache invalidations and version bumps as before the fix.
+- REQ-1265 [always] The read model shall never read, write or invalidate another company's summaries, snapshots or cache keys from a flush in X's context.
+- REQ-1266 [always] The fix shall keep every check of test_connection_matrix_all_green and every other existing test unchanged.
+
+```
+Q-283  Tag: ReadModel.NoLostMarks
+       Scale: KKT writes whose Home / tower / project figures are still stale 5 s later, under forced foreign-sweep collisions and same-window two-company writes
+       Meter: test_cm_read_model_owner.py (deterministic: the diagnosis repro + same-window + load_shared legacy mark + deleted scope + "all" + spin guard), lab copy; run on main (must fail) and on cm (must pass)
+       Must: 0 on cm (and > 0 on main, proving the test bites)
+       Plan: 0
+Q-284  Tag: ReadModel.Speed
+       Scale: p95 ms of a single-company flush, and of booking-to-visible on home_widgets / home_trends / status_counters, cm vs main
+       Meter: the JRN-725 freshness probe (20 trials × sa + rs) + flush timing, same lab copy, interleaved
+       Must: ≤ 3 % worse than main on every metric (p95 over 5000 ms anywhere = fail)
+       Plan: equal within noise
+Q-285  Tag: ReadModel.Regression
+       Scale: failures in the full backend suites on cm; tenant-isolation leaks; live-like boot errors
+       Meter: 4 shards × 1 worker, sa + rs, lab copy; the isolation proof suite; tools/lab/bk2_boot.py --src kkt_r5_src
+       Must: 0 / 0 / 0 (FORK_GUIDE §8 flakes rerun alone)
+       Plan: 0 / 0 / 0
+```
+Q-282 now applies to the fix (cause A): 10 of 10 alone (5 rs + 5 sa), fresh lab copy each run, on cm.
