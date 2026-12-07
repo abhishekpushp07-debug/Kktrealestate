@@ -1,0 +1,2 @@
+FAILED tests/test_error_registry.py::test_every_code_registered_with_matching_status
+1 failed, 392 passed, 5 skipped, 5 warnings in 334.40s (0:05:34)

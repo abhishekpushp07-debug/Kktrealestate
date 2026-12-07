@@ -1,0 +1,31 @@
+merge oa1 = 199bb36 (parent pre-merge-oa1 55d66ca)
+deps diff (requirements.txt, package.json, yarn.lock):
+frontend files changed: 3
+backend: stopped
+backend: started
+frontend: stopped
+frontend: started
+boot ok after 33x2s: {"status":"ok","db":"ok","db_ping_ms":0.86,"service":"kkt-erp","version":"11.0.0","build":"199bb36","uptime_s":68,"startup":{"phase":"done","done":true,"started_at":"2026-12-07T14
+openapi 200 741761B
+snap oa1_post 14:40:06
+== DB diff pre -> post (control: a plain restart writes speed_samples +1; job_runs grows ~9/min)
+# 2026-12-07T14:38:21.062Z -> 2026-12-07T14:40:06.516Z (139 -> 140 collections)
+count job_runs: 58853 -> 58871 (+18)
+NEW collection owner_app_links: count 0, indexes 5: {"name":"_id_","key":{"_id":1},"unique":false,"sparse":false,"partial":null,"ttl":null}; {"name":"company_id_1_key_hash_1","key":{"company_id":1,"key_hash":1},"unique":true,"sparse":false,"partial":{"key_hash":{"$type":"string"}},"ttl":null}; {"name":"company_id_1_poll_hash_1","key":{"company_id":1,"poll_hash":1},"unique":true,"sparse":false,"partial":null,"ttl":null}; {"name":"company_id_1_user_id_1_status_1","key":{"company_id":1,"user_id":1,"status":1},"unique":false,"sparse":false,"partial":null,"ttl":null}; {"name":"id_1","key":{"id":1},"unique":true,"sparse":false,"partial":null,"ttl":null}
+count permissions: 383 -> 384 (+1)
+count scope_observations: 761 -> 762 (+1)
+count speed_samples: 43196 -> 43198 (+2)
+permission + ownerapp.phone.link
+role 182de9cf-682c-4b2b-9ded-57c88e7d418f|Super Admin|5c8ea183-a5f6-43a7-8b6b-989f71c2807c: + ['ownerapp.phone.link'] - []
+== served build
+HEAD 199bb36 · served static/js/main.08f84642.js · fresh static/js/main.08f84642.js
+SERVED == FRESH
+served rc=0
+health after: {"status":"ok","db":"ok","db_ping_ms":0.83,"service":"kkt-erp","version":"11.0.0","build":"199bb36","uptime_s":115,"startup":{"phase":"done","done":true,"starte
+wt 199bb36
+own sa: 86 passed, 2 warnings in 92.48s (0:01:32) EXIT 0
+own rs: 86 passed, 2 warnings in 93.56s (0:01:33) EXIT 0
+isolation: # Isolation proof — PASS 5xx / errors: 0  EXIT 0
+wt status: 0; /app status: 0
+GATE DONE 14:46:25
+== classification: scope_observations +1 = MC1 observe telemetry re-keyed by line (settings.find_one story_mode server.py:430 -> :431 after OA1's +3 lines in server.py); scope_observations is in the accepted boot proofs' plain-restart write set (release5_restart_writes). job_runs = scheduler time churn. EXPECTED OA1: permissions +ownerapp.phone.link, KKT Super Admin gains it, owner_app_links new 0 docs + 5 indexes.

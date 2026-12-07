@@ -1,0 +1,3 @@
+FAILED tests/test_error_registry.py::test_every_code_registered_with_matching_status
+1 failed, 1 passed, 1 warning in 1.36s
+EXIT 1

@@ -1,0 +1,8 @@
+# 2026-12-07T14:38:21.062Z -> 2026-12-07T14:40:06.516Z (139 -> 140 collections)
+count job_runs: 58853 -> 58871 (+18)
+NEW collection owner_app_links: count 0, indexes 5: {"name":"_id_","key":{"_id":1},"unique":false,"sparse":false,"partial":null,"ttl":null}; {"name":"company_id_1_key_hash_1","key":{"company_id":1,"key_hash":1},"unique":true,"sparse":false,"partial":{"key_hash":{"$type":"string"}},"ttl":null}; {"name":"company_id_1_poll_hash_1","key":{"company_id":1,"poll_hash":1},"unique":true,"sparse":false,"partial":null,"ttl":null}; {"name":"company_id_1_user_id_1_status_1","key":{"company_id":1,"user_id":1,"status":1},"unique":false,"sparse":false,"partial":null,"ttl":null}; {"name":"id_1","key":{"id":1},"unique":true,"sparse":false,"partial":null,"ttl":null}
+count permissions: 383 -> 384 (+1)
+count scope_observations: 761 -> 762 (+1)
+count speed_samples: 43196 -> 43198 (+2)
+permission + ownerapp.phone.link
+role 182de9cf-682c-4b2b-9ded-57c88e7d418f|Super Admin|5c8ea183-a5f6-43a7-8b6b-989f71c2807c: + ['ownerapp.phone.link'] - []

@@ -1,0 +1,1 @@
+E   AssertionError: ('POST', '/demands/manual', 422, '{"detail":"Due date cannot be before the demand date","code":"VALIDATION_ERROR","request_id":"ce421b755bcc493a","error":{"code":"VALIDATION_ERROR","message":"Due date cannot be before the demand date","details":[],"request_id":"ce421b755bcc493a"}}')
