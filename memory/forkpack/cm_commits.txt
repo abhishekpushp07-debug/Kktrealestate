@@ -1,0 +1,2 @@
+dd22b23 cm: a read-model flush never consumes another company's marks (REQ-1257…1266)
+555746e cm: fix report (memory/qa/phaseCM/cm_fix_report.md + fix_evidence): Q-282 10/10, Q-283 main 5 fail → cm 7/7, Q-284 equal or faster, Q-285 0/0/0, trial
