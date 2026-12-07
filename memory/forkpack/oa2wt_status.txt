@@ -1,1 +1,2 @@
-# git -C /root/oa2wt status --short at 2026-12-06 19:00 UTC (oa2 = 99c8f00, base cd3112c, after GR3 tests): clean, nothing uncommitted or untracked
+# git -C /root/kawt status --short at 2026-12-07 12:21 UTC (ka = 936a06c, on phase-oa2-r1 99c8f00): clean, nothing uncommitted or untracked
+# git -C /root/oa2wt status --short: clean

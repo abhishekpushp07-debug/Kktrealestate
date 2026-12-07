@@ -5,11 +5,12 @@ Why this exists: a platform fork re-creates /app/.git with ONE commit ("post for
 ## Contents
 | File | What |
 |---|---|
-| `stack_r7_to_oa2.patch.gz` | `git format-patch --stdout phase-release-7..oa2`: 13 commits. 0001 = bk2, 0002 = oa1, 0003 = oa2 (tag phase-oa2), 0004…0013 = oa2-r1 (0012 = the lab edit, 0013 = r1 report + r1/ evidence; 0013 = tag phase-oa2-r1; see `stack_commits.txt`). **Proved 2026-12-06 18:53 UTC (GR3, fork-#4 base):** applied with `git am --3way` on phase-release-7 (cd3112c) in a throwaway worktree it rebuilds oa2's tree exactly (tree f4c98271c1ac…, equal to `oa2^{tree}`; on the fork-#3 base it was 8f7060dfac5e…). |
-| `stack_commits.txt` | the 13 commits in order (hashes of the cd3112c-based repo after fork #4, GR3) |
-| `stack_files.txt` | the 220 files the stack changes vs phase-release-7 (135 code/doc files + the oa2 report and the r1/ evidence) |
+| `stack_r7_to_ka.patch.gz` | `git format-patch --stdout phase-release-7..ka`: 15 commits. 0001 = bk2, 0002 = oa1, 0003 = oa2 (tag phase-oa2), 0004…0013 = oa2-r1 (0012 = the lab edit, 0013 = r1 report + r1/ evidence; 0013 = tag phase-oa2-r1), 0014 = ka uvicorn 0.27.1 + test_ka_keepalive.py, 0015 = ka report + evidence (tag phase-ka); see `stack_commits.txt`. Replaces `stack_r7_to_oa2.patch.gz` (its 13 patches are 0001…0013 here, unchanged). **Proved 2026-12-07 12:23 UTC (KA):** `git am --3way` on phase-release-7 (cd3112c) in a throwaway worktree rebuilds `ka^{tree}` e897714adb77 exactly (oa2 alone was f4c98271c1ac). |
+| `stack_commits.txt` | the 15 commits in order (hashes of the cd3112c-based repo after fork #4; 0001…0013 from GR3, 0014/0015 = ka 0c12f10/936a06c) |
+| `stack_files.txt` | the 296 files the stack changes vs phase-release-7 (oa2's 220 + ka's 76: requirements.txt, test_ka_keepalive.py, memory/qa/phaseKA/) |
 | `oa2_r1_evidence.tar.gz` | a copy of memory/qa/phaseOA2/r1/ (now COMMITTED on oa2 in 0013; kept as a second copy: gate, speed, finish/ dropped-call check, gate races, keep-alive repro) |
 | `root_lab_scripts.tar.gz` | /root/oa2r1, /root/gr, /root/gr2 and /root/oa2r1f scripts, /root/HANDOFF_oa2r1.md, HANDOFF_oa2.md, HANDOFF_gr2.md, bk_srv/bk2_srv/bk_rs/bk2_rs/merge_check/bkpytest .sh |
+| `ka_lab_scripts.tar.gz` | /root/ka scripts (lab.sh, arm.py, runf.sh, shards.sh, chain1…5.sh, j693.sh, ov_summary.py, steps.md) + /root/HANDOFF_ka.md |
 | `tags.txt`, `all_commits.txt`, `oa2wt_status.txt` | the git state at save time (/root/oa2wt is clean: `oa2wt_uncommitted.diff.gz` was REMOVED 2026-12-06 14:08, its edit is commit 0012) |
 | `SHA256SUMS` | run `sha256sum -c SHA256SUMS` first |
 
@@ -25,15 +26,16 @@ git tag -a phase-release-7 -m "Release 7 (orig e82003a; a6bdb26 after fork 1; 95
 # 2. move dead worktree folders aside (their .git points at a missing dir)
 mkdir -p /root/old_wt2 && for w in bk2wt oa1wt oa2wt; do [ -e /root/$w ] && mv /root/$w /root/old_wt2/; done; git worktree prune
 # 3. split the series
-rm -rf /root/fp && mkdir -p /root/fp/m && zcat /app/memory/forkpack/stack_r7_to_oa2.patch.gz > /root/fp/s.mbox && git mailsplit -o/root/fp/m /root/fp/s.mbox
+rm -rf /root/fp && mkdir -p /root/fp/m && zcat /app/memory/forkpack/stack_r7_to_ka.patch.gz > /root/fp/s.mbox && git mailsplit -o/root/fp/m /root/fp/s.mbox
 # 4. rebuild the stack (disk tight: use `--no-checkout` + sparse checkout skipping memory/qa/phase3r/ like phase GR did)
 git worktree add -b bk2 /root/bk2wt $NEW && git -C /root/bk2wt am --3way /root/fp/m/0001 && git tag -a phase-bk2 -m "BK2 (orig c17c937, f77f19e after fork 1, 4e207ce after fork 3, 77d429b after fork 4)" bk2
 git worktree add -b oa1 /root/oa1wt bk2 && git -C /root/oa1wt am --3way /root/fp/m/0002 && git tag -a phase-oa1 -m "OA1 (orig f95a751, c38064f after fork 1, 58f68c0 after fork 3, 076e6f7 after fork 4)" oa1
 git worktree add -b oa2 /root/oa2wt oa1 && git -C /root/oa2wt am --3way /root/fp/m/0003 && git tag -a phase-oa2 -m "OA2 (orig aaa9f24, e083069 after fork 1, f624c50 after fork 3, be43177 after fork 4)" oa2
 git -C /root/oa2wt am --3way /root/fp/m/00{04,05,06,07,08,09,10,11,12,13} && git tag -a phase-oa2-r1 -m "OA2-r1 (old tip f025368; 4c88561 tag 7c1e1a2 after fork 3; 99c8f00 tag 3b97a34 after fork 4)" oa2
+git worktree add -b ka /root/kawt oa2 && git -C /root/kawt am --3way /root/fp/m/00{14,15} && git tag -a phase-ka -m "KA (orig 664e8eb -> 936a06c on phase-oa2-r1 99c8f00)" ka
 # (no uncommitted diff and no separate evidence tar to apply any more: both are in 0012 / 0013)
 # 5. verify: the changed-file list must equal stack_files.txt
-diff <(git -C /app diff --name-only $NEW oa2 | sort) <(sort /app/memory/forkpack/stack_files.txt) && echo STACK OK
+diff <(git -C /app diff --name-only $NEW ka | sort) <(sort /app/memory/forkpack/stack_files.txt) && echo STACK OK
 # 6. per worktree: cp /app/backend/.env backend/.env; cp /app/frontend/.env frontend/.env; ln -s /app/frontend/node_modules frontend/node_modules
 # 7. refresh: git -C /app bundle create /root/gr/kkt_branches.bundle --all
 ```
@@ -44,3 +46,4 @@ If `git am --3way` stops on a file the fork rewrote (preview host name), take th
 - 2026-12-06 18:55 UTC: **fork #4 restore: OK** (phase GR3): main cd3112c = phase-release-7 (tag 296d616); all 13 patches applied clean with `git am --3way` (0 stops); bk2 77d429b, oa1 076e6f7, oa2 be43177, phase-oa2-r1 = 99c8f00 (oa2 tip); STACK OK (220 files); per-tag tree proof vs the fork-#3 bundle: only the 135 paths main changed since 95ea52b differ (all = cd3112c), 0 SHA-256 mismatches on stack paths; class-d (app code) paths 95ea52b→cd3112c: 0; forkpack regenerated on cd3112c and re-proved (tree f4c98271c1ac = oa2^{tree}). Report: memory/qa/phaseGR3/gr3_report.md.
 - 2026-12-06 20:35 UTC: **phase-tf** tagged (tag cfbbb7b) on cd3112c = the same commit as phase-release-7 (TF wrap-up; report memory/qa/phaseTF/tf_report.md). tags.txt + SHA256SUMS refreshed; the patch series phase-release-7..oa2 is unchanged (not regenerated). After a fork re-create it with: `git tag -a phase-tf -m "TF (orig cfbbb7b on cd3112c)" $NEW` (same commit as phase-release-7).
 - 2026-12-07 08:33 UTC: **CM series added** (phase CM fix): `cm_from_main.patch.gz` = `git format-patch main..cm` (2 commits: dd22b23 fix, 555746e report; base main b5692e6), `cm_commits.txt`, `cm_files.txt` (49 paths, 2 outside memory/). Proved: `git am --3way` on b5692e6 in a throwaway worktree rebuilds `cm^{tree}` c194725afa99 exactly. Tag **phase-cm** = b94b0c7 → 555746e. Restore after a fork: on the new post-fork commit NEW, `git checkout -b cm NEW && zcat memory/forkpack/cm_from_main.patch.gz | git am --3way && git tag -a phase-cm -m "CM (orig b94b0c7 → 555746e on b5692e6)"`. Merge order: bk2 → oa1 → oa2 → ka → cm (last).
+- 2026-12-07 12:25 UTC: **phase-ka** = tag 664e8eb → 936a06c (branch ka on phase-oa2-r1 99c8f00: 0c12f10 uvicorn 0.25.0 → 0.27.1 + regression test, 936a06c report). Stack series regenerated as `stack_r7_to_ka.patch.gz` (15 commits, 296 files), re-proved = `ka^{tree}` e897714adb77; cm series unchanged and re-proved on b5692e6 = `cm^{tree}` c194725afa99. The ka venv is NOT in the pack: the lab re-creates it (`cp -a /root/.venv /var/lib/kkt_lab/ka_venv && .../bin/python -m pip install --no-deps uvicorn==0.27.1`). Merge order: bk2 → oa1 → oa2 → ka → cm. Report: memory/qa/phaseKA/ka_report.md (on ka).
