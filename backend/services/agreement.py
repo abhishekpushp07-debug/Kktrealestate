@@ -6,8 +6,8 @@ from datetime import date, timedelta
 from db import db
 from services import billing_rule as BR
 from services import clock
+from services.gapless import DEMAND
 from services.money import inr as fmt_inr
-from services.numbering import generate_number
 from utils import ApiError, base_doc, now_iso, write_audit
 
 CATCH_UP_DUE_DAYS = 7
@@ -130,7 +130,7 @@ async def _insert_bill(b, user, name, source, cash, acct, due, note=None) -> dic
         "flat_number": (b.get("flat_snapshot") or {}).get("flat_number"),
         "project_name": b.get("project_name"),
         "block_name": b.get("block_name"),
-        "demand_number": await generate_number("demand", co, clock.today()),
+        "demand_number": None,
         "installment_seq": seq,
         "milestone_seq": seq,
         "installment_name": name,
@@ -151,7 +151,7 @@ async def _insert_bill(b, user, name, source, cash, acct, due, note=None) -> dic
         "voided": False,
         "posted_at": now_iso(),
     }
-    await db.demands.insert_one(d)
+    await DEMAND.insert(d, co, clock.today())  # BK2: the insert takes the number
     d.pop("_id", None)
     return d
 

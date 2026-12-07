@@ -9,6 +9,7 @@ from deps import ensure_project_access, report_scope_filter, require
 from services import clock
 from services import pdf as _pdf
 from services import waivers as W
+from services.gapless import CREDIT_NOTE
 from services.ledger import rebuild
 from services.money import present_money, to_paise
 from services.notify import notify_roles, notify_users
@@ -71,11 +72,10 @@ async def _approve(w: dict, b: dict, user: dict, request: Request, self_approved
         "approved_by": user["id"],
         "approved_by_name": user["name"],
         "self_approved": self_approved,
-        "cn_number": await W.credit_note_number(company),
         "entries": entries,
         "gst_note": gst_note,
     }
-    res = await db.waivers.update_one(
+    cn = await CREDIT_NOTE.set_on(  # BK2: the guarded approval itself takes the credit-note number
         {"id": w["id"], "status": "Pending"},
         {
             "$set": upd,
@@ -83,14 +83,17 @@ async def _approve(w: dict, b: dict, user: dict, request: Request, self_approved
                 "history": {"at": ts, "by": user["name"], "action": "self-approved" if self_approved else "approved"}
             },
         },
+        company,
+        clock.today(),
     )
-    if not res.modified_count:  # 3G: decided by someone else meanwhile — nothing else is written
+    if cn is None:  # 3G: decided by someone else meanwhile — nothing else is written, no number is used
         cur = await db.waivers.find_one({"id": w["id"]}, {"_id": 0, "status": 1})
         raise ApiError(
             409,
             "Already approved" if (cur or {}).get("status") == "Approved" else f"Waiver is {(cur or {}).get('status')}",
             "WAIVER_STATE",
         )
+    upd["cn_number"] = cn
     await rebuild(b["id"])
     settles = await W.settled_bills(b["id"], before) if target["kind"] == "share" else []
     w = {**w, **upd, "settles": settles}

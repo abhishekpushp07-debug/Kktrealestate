@@ -7,8 +7,8 @@ from db import db
 from services import billing_rule as BR
 from services import clock
 from services.allocation import explode
+from services.gapless import DEMAND
 from services.money import pct_of
-from services.numbering import generate_number
 from utils import new_id, now_iso
 
 CLEAR_IMMEDIATELY = {"CASH", "UPI", "NEFT_RTGS", "LOAN_DISBURSEMENT"}
@@ -460,7 +460,7 @@ async def create_demand(
         "project_id": booking["project_id"],
         "block_id": booking["block_id"],
         "flat_id": booking["flat_id"],
-        "demand_number": await generate_number("demand", company, completed_on),
+        "demand_number": None,
         "milestone_seq": milestone["seq"],
         "milestone_name": milestone["name"],
         "cumulative_percent": new_pct,
@@ -475,7 +475,7 @@ async def create_demand(
         "posted_at": posted_at,
         "created_at": now_iso(),
     }
-    await db.demands.insert_one(d)
+    await DEMAND.insert(d, company, completed_on)  # BK2: the insert takes the number
     d.pop("_id", None)
     await db.bookings.update_one(
         {"id": booking["id"]}, {"$set": {"construction_percent": new_pct, "updated_at": now_iso()}}
