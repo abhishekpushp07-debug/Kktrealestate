@@ -1,0 +1,7 @@
+FAILED tests/test_mc1_company_lock.py::test_observe_changes_nothing_and_records
+FAILED tests/test_mc1_company_lock.py::test_runtime_sweep_unlocks_restamps_and_relocks
+2 failed, 1 passed, 48 deselected, 1 warning in 0.89s
+EXIT 1
+PASSED tests/test_index_audit.py::test_query_uses_index[bookings by block]
+FAILED tests/test_mc1_company_lock.py::test_observe_changes_nothing_and_records
+FAILED tests/test_mc1_company_lock.py::test_runtime_sweep_unlocks_restamps_and_relocks
