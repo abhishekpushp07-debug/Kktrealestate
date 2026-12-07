@@ -105,8 +105,8 @@ ERRORS: dict[str, tuple[int, ...]] = {
     "LAST_SUPER_ADMIN": (409,),
     "LEAD_CONVERTED": (409,),
     "LEGACY_GONE": (410,),
-    "LINK_EXPIRED": (410,),
-    "LINK_REVOKED": (410,),
+    "LINK_EXPIRED": (409, 410),
+    "LINK_REVOKED": (401, 410),
     "LOCKED": (423,),
     "MFA_ENABLED": (409,),
     "MFA_INVALID": (
@@ -158,7 +158,7 @@ ERRORS: dict[str, tuple[int, ...]] = {
     "PENDING_PAYMENTS": (409,),
     "PENDING_WOULD_EXCEED_CAP": (200,),
     "PERMISSION_DENIED": (403,),
-    "NOT_ALLOWED": (409,),
+    "NOT_ALLOWED": (403, 409),
     "PHRASE_MISMATCH": (400,),
     "PLAN_LOCKED": (409,),
     "PLAN_ONE_TOWER": (409,),
@@ -275,8 +275,16 @@ ERRORS: dict[str, tuple[int, ...]] = {
     "SITE_REPORTS_SETUP": (424,),
     "SITE_REPORTS_BUSY": (429,),
     "SITE_REPORTS_DOWN": (424,),
-    "NO_OWNER": (400,),
+    "NO_OWNER": (400, 409),
     "ALREADY": (409,),
+    # OA1/OA2 owner-app codes (OA2-r3: the registry test now scans its own tree)
+    "BAD_FILTER": (422,),
+    "LINK_CHANGED": (409,),
+    "LINK_PENDING": (401,),
+    "REPORT_NOT_FOUND": (404,),
+    "SLOW_DOWN": (429,),
+    "TOO_MANY_LINKED": (409,),
+    "TOO_MANY_PENDING": (409,),
 }
 
 
