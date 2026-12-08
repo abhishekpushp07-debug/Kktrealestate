@@ -89,6 +89,12 @@ QUERIES = [
         {"company_id": "c", "actor_id": "a", "created_at": {"$gte": "x", "$lte": "y"}},
         [("created_at", -1), ("id", -1)],
     ),
+    (
+        "history around sign-ins (HA-r1)",
+        db.login_events,
+        {"account_id": {"$exists": False}, "company_id": "c", "user_id": "u", "created_at": {"$gte": "x", "$lte": "y"}},
+        [("created_at", -1), ("id", -1)],
+    ),
     ("catalogue bundle", db.catalogue_items, {"company_id": "c", "is_active": True}, [("type", 1), ("sort_order", 1)]),
     (
         "catalogue type",

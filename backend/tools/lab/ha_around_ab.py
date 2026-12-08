@@ -89,52 +89,87 @@ def main() -> int:
         for r in c.aggregate([{"$sample": {"size": 300}}, {"$project": {"_id": 0, "id": 1}}]):
             if len(large) < 100 and window_rows(raw, r["id"]) > 300:
                 large.append(r["id"])
-    sample, is_large = small + large, set(large)
-    same, diff, other, ms = 0, [], {}, {"a": [], "b": [], "a_large": [], "b_large": []}
+    # HA-r1: sign-in entries too (known person = user_id set; Unknown = no user_id)
+    known = [
+        r["id"]
+        for r in raw.login_events.aggregate(
+            [
+                {"$match": {"user_id": {"$ne": None}, "account_id": {"$exists": False}}},
+                {"$sample": {"size": 100}},
+                {"$project": {"_id": 0, "id": 1}},
+            ]
+        )
+    ]
+    unknown = [
+        r["id"]
+        for r in raw.login_events.aggregate(
+            [
+                {"$match": {"user_id": None, "account_id": {"$exists": False}}},
+                {"$sample": {"size": 50}},
+                {"$project": {"_id": 0, "id": 1}},
+            ]
+        )
+    ]
+    sample, is_large, is_login = small + large + known + unknown, set(large), set(known + unknown)
+    same, diff, other, ms = 0, [], {}, {"a": [], "b": [], "a_large": [], "b_large": [], "a_login": [], "b_login": []}
+    gained, logins = 0, {"known_ok": 0, "unknown_only_itself": 0, "bad": []}
     sa, sb = requests.Session(), requests.Session()
     for k, rid in enumerate(sample):
         order = (("a", sa, a.a), ("b", sb, a.b)) if k % 2 == 0 else (("b", sb, a.b), ("a", sa, a.a))
-        got = {}
+        got, tag = {}, "_large" if rid in is_large else "_login" if rid in is_login else ""
         for name, s, base in order:
             t0 = time.perf_counter()
             r = s.get(f"{base}/api/history/{rid}/around", headers=h, timeout=60)
-            ms[name + ("_large" if rid in is_large else "")].append((time.perf_counter() - t0) * 1000)
+            ms[name + tag].append((time.perf_counter() - t0) * 1000)
             got[name] = (r.status_code, r.content)
-        if got["a"] == got["b"] and rid not in is_large:
+        if got["a"][0] != 200 or got["b"][0] != 200:
+            if got["a"][0] == got["b"][0]:
+                same += rid not in is_login  # the same refusal (its request_id differs)
+            else:
+                other[rid] = (got["a"][0], got["b"][0])
+            continue
+        ia, ib = json.loads(got["a"][1])["items"], json.loads(got["b"][1])["items"]
+        me = next((x for x in ib if x["id"] == rid), None)
+        one_person = me is not None and all(
+            x["person"]["id"] == me["person"]["id"] for x in ib
+        )  # System rows: one id, many job names
+        if rid in is_login:
+            ok = me is not None and (ib == [me] if rid in unknown else one_person)
+            logins["unknown_only_itself" if rid in unknown else "known_ok"] += ok
+            if not ok:
+                logins["bad"].append(rid)
+        elif got["a"] == got["b"] and rid not in is_large:
             same += 1
-        elif rid in is_large:
-            body = json.loads(got["b"][1])["items"] if got["b"][0] == 200 else []
-            diff.append(
-                {
-                    "id": rid,
-                    "window_over_300": True,
-                    "has_clicked": any(x["id"] == rid for x in body),
-                    "b_rows": len(body),
-                }
-            )
-        elif got["a"][0] == got["b"][0] != 200:
-            same += 1  # the same refusal (its request_id differs)
-        elif got["a"][0] != 200 or got["b"][0] != 200:
-            other[rid] = (got["a"][0], got["b"][0])
         else:
-            diff.append(
-                {"id": rid, "window_rows": window_rows(raw, rid), "b_rows": len(json.loads(got["b"][1])["items"])}
-            )
+            extra = [x for x in ib if x["id"] not in {y["id"] for y in ia}]
+            gained += sum(x["kind"] == "login" for x in extra)
+            diff.append({"id": rid, "large": rid in is_large, "has_clicked": me is not None, "one_person": one_person,
+                         "b_rows": len(ib), "added_logins": sum(x["kind"] == "login" for x in extra),
+                         "added_other": sum(x["kind"] != "login" for x in extra) if rid not in is_large else None})  # fmt: skip
     R = {
         "sampled_small": len(small),
         "sampled_large": len(large),
         "byte_identical": same,
         "different": diff,
         "status_differs": other,
-        "p50_ms": {k: round(sorted(v)[len(v) // 2], 2) for k, v in ms.items()},
-        "p95_ms": {k: round(p95(v), 2) for k, v in ms.items()},
+        "p50_ms": {k: round(sorted(v)[len(v) // 2], 2) for k, v in ms.items() if v},
+        "p95_ms": {k: round(p95(v), 2) for k, v in ms.items() if v},
     }
     R["p95_change_pct_small"] = round(100 * (R["p95_ms"]["b"] / R["p95_ms"]["a"] - 1), 1)
     R["p95_change_pct_large"] = round(100 * (R["p95_ms"]["b_large"] / R["p95_ms"]["a_large"] - 1), 1) if large else None
     R["large_missing_clicked"] = sum(1 for d in diff if not d.get("has_clicked", True))
-    R["small_not_identical"] = len(small) - same
+    R["small_not_identical"] = len(small) - same  # HA-r1: these must be windows that gained the person's own sign-ins
     R["large_over_301"] = sum(1 for d in diff if d["b_rows"] > 301)
-    R["PASS"] = not other and same == len(small) and R["large_missing_clicked"] == 0 and R["large_over_301"] == 0
+    R["small_gained_only_own_logins"] = all(d["one_person"] and d["added_other"] == 0 for d in diff if not d["large"])
+    R |= {
+        "login_rows_added": gained,
+        "logins": logins,
+        "sampled_login_known": len(known),
+        "sampled_login_unknown": len(unknown),
+    }
+    R["p95_change_pct_login"] = round(100 * (R["p95_ms"]["b_login"] / R["p95_ms"]["a_login"] - 1), 1) if known else None
+    R["PASS"] = (not other and R["large_missing_clicked"] == 0 and R["large_over_301"] == 0 and R["small_gained_only_own_logins"]
+                 and not logins["bad"] and all(d["one_person"] for d in diff))  # fmt: skip
     Path(a.out).write_text(json.dumps(R, indent=1))
     print(json.dumps(R)[:600])
     return 0 if R["PASS"] else 1
