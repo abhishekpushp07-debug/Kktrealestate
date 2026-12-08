@@ -1,0 +1,6 @@
+"""TO lab probe (untracked; copied in for the proof runs only): no state at all, only the ~25 s mc2 + cold_gate take."""
+import time
+
+
+def test_zz_sleep_like_mc2_and_cold_gate():
+    time.sleep(24)
