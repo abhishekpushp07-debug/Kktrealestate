@@ -1,0 +1,2 @@
+bh1 [1-15] 76 passed, 2 warnings in 320.14s (0:05:20) 0
+bh2 [16-31] 1 failed, 107 passed, 4 skipped, 2 warnings in 157.49s (0:02:37) 1

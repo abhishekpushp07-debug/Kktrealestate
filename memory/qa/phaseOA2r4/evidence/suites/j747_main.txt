@@ -1,0 +1,7 @@
+FAILED tests/test_oa2r4_lane.py::test_burst_from_one_device_owner_only_200_or_429_and_website_never_shed
+FAILED tests/test_oa2r4_lane.py::test_burst_from_many_devices_stays_in_a_bounded_lane
+FAILED tests/test_oa2r4_lane.py::test_website_keeps_its_full_cap_while_the_owner_lane_is_full
+FAILED tests/test_oa2r4_lane.py::test_degraded_shrinks_the_owner_lane_with_429_not_503
+FAILED tests/test_oa2r4_lane.py::test_snapshot_shows_the_owner_lane - KeyErro...
+5 failed, 1 passed, 1 warning in 2.70s
+EXIT 1
