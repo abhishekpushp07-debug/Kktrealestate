@@ -3,6 +3,7 @@
 import asyncio
 import io
 import uuid
+from bisect import bisect_left
 
 from fastapi import APIRouter, Depends, Query
 from fastapi.responses import Response
@@ -119,6 +120,10 @@ async def detail(row_id: str, user: dict = Depends(VIEW)):
     return s
 
 
+def _at_id(x: dict) -> tuple[str, str]:
+    return x["created_at"], x["id"]
+
+
 @router.get("/{row_id}/around")
 async def around(row_id: str, minutes: int = Query(30, ge=1, le=120), user: dict = Depends(VIEW)):
     """REQ-915: everything the same person did within ±30 minutes of this change."""
@@ -126,7 +131,13 @@ async def around(row_id: str, minutes: int = Query(30, ge=1, le=120), user: dict
     if not r or not H.shape(r, user, {"people": {}, "names": {}}):
         raise ApiError(404, "History entry not found", "NOT_FOUND")
     lo, hi = H.window(r["created_at"], minutes)
-    rows = await H.rows_where(user, {"actor_id": r.get("actor_id"), "created_at": {"$gte": lo, "$lte": hi}}, 300)
+    who, at = {"actor_id": r.get("actor_id")}, r["created_at"]
+    before = await H.rows_where(user, {**who, "created_at": {"$gte": lo, "$lte": at}}, 301, asc=False)
+    after = await H.rows_where(user, {**who, "created_at": {"$gte": at, "$lte": hi}}, 301)
+    rows = sorted({x["id"]: x for x in before + after}.values(), key=_at_id)
+    if len(rows) > 300:  # HA (REQ-1313/1314): centred on the clicked change, which is always in
+        i = bisect_left(rows, (at, r["id"]), key=_at_id)
+        rows = rows[max(0, i - 150) : i + 151]
     look = await H.lookups(user["company_id"], rows)
     return {"items": [s for x in rows if (s := H.shape(x, user, look))], "from": H.ist(lo), "to": H.ist(hi)}
 
