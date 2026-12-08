@@ -130,7 +130,9 @@ def main() -> int:
             continue
         ia, ib = json.loads(got["a"][1])["items"], json.loads(got["b"][1])["items"]
         me = next((x for x in ib if x["id"] == rid), None)
-        one_person = me is not None and all(x["person"] == me["person"] for x in ib)
+        one_person = me is not None and all(
+            x["person"]["id"] == me["person"]["id"] for x in ib
+        )  # System rows: one id, many job names
         if rid in is_login:
             ok = me is not None and (ib == [me] if rid in unknown else one_person)
             logins["unknown_only_itself" if rid in unknown else "known_ok"] += ok
