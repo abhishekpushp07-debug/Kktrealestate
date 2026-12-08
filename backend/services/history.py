@@ -1,6 +1,7 @@
 """B2 Global History (REQ-911…920): read-only view over audit_logs + audit_logs_archive. Plain-language rows,
 cursor pages (never a full load), privacy that follows the viewer (P5 / KYC / secrets), server-side only."""
 
+import asyncio
 import base64
 import json
 import re
@@ -443,18 +444,16 @@ async def find_one(user: dict, row_id: str) -> dict | None:
 async def rows_where(user: dict, extra: dict, limit: int, asc: bool = True, logins: dict | None = None) -> list[dict]:
     """Record story / person ±30 min: both collections, oldest first, privacy applied; `logins` adds sign-ins (as page)."""
     q = {"$and": [await build_query(user, {}), extra]}
-    lq = logins and await build_login_query(user, {})
     d = 1 if asc else -1
-    rows = []
-    for ph, coll, lcoll in PHASES:
-        for name, qq, proj, src in (
-            (coll, q, LIST_PROJ, "audit"),
-            (lcoll, lq and {"$and": [lq, logins]}, LOGIN_PROJ, "login"),
-        ):
-            if qq is None:
-                continue
-            for r in await db[name].find(qq, proj).sort([("created_at", d), ("id", d)]).limit(limit).to_list(limit):
-                rows.append({**r, "_src": src, "archived": ph == "arch"})
+
+    async def read(ph: str, name: str, qq: dict, proj: dict, src: str) -> list[dict]:
+        found = await db[name].find(qq, proj).sort([("created_at", d), ("id", d)]).limit(limit).to_list(limit)
+        return [{**r, "_src": src, "archived": ph == "arch"} for r in found]
+
+    reads = [(ph, coll, q, LIST_PROJ, "audit") for ph, coll, _l in PHASES]
+    if lq := logins and await build_login_query(user, {}):
+        reads += [(ph, lcoll, {"$and": [lq, logins]}, LOGIN_PROJ, "login") for ph, _c, lcoll in PHASES]
+    rows = [r for part in await asyncio.gather(*(read(*x) for x in reads)) for r in part]  # HA-r1: in parallel
     rows.sort(key=lambda r: (r["created_at"], r["id"]), reverse=not asc)
     return rows[:limit]
 
