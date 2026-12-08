@@ -126,7 +126,12 @@ async def around(row_id: str, minutes: int = Query(30, ge=1, le=120), user: dict
     if not r or not H.shape(r, user, {"people": {}, "names": {}}):
         raise ApiError(404, "History entry not found", "NOT_FOUND")
     lo, hi = H.window(r["created_at"], minutes)
-    rows = await H.rows_where(user, {"actor_id": r.get("actor_id"), "created_at": {"$gte": lo, "$lte": hi}}, 300)
+    who, at = {"actor_id": r.get("actor_id")}, r["created_at"]
+    rows = await H.rows_where(user, {**who, "created_at": {"$gte": lo, "$lte": hi}}, 301)
+    if len(rows) > 300:  # HA (REQ-1313/1314): the nearest 150 on each side of the clicked change, which is always in
+        before = await H.rows_where(user, {**who, "created_at": {"$gte": lo, "$lte": at}}, 151, asc=False)
+        after = await H.rows_where(user, {**who, "created_at": {"$gte": at, "$lte": hi}}, 151)
+        rows = sorted({x["id"]: x for x in before + after}.values(), key=lambda x: (x["created_at"], x["id"]))
     look = await H.lookups(user["company_id"], rows)
     return {"items": [s for x in rows if (s := H.shape(x, user, look))], "from": H.ist(lo), "to": H.ist(hi)}
 

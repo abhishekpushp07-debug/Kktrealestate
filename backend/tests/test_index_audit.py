@@ -83,6 +83,12 @@ QUERIES = [
     ("ledger rows", db.ledger_entries, {"booking_id": "b"}, [("seq", 1)]),
     ("audit by entity", db.audit_logs, {"entity_type": "booking", "entity_id": "b"}, [("created_at", -1)]),
     ("audit by company", db.audit_logs, {"company_id": "c"}, [("created_at", -1)]),
+    (
+        "history around (HA: before / after)",
+        db.audit_logs,
+        {"company_id": "c", "actor_id": "a", "created_at": {"$gte": "x", "$lte": "y"}},
+        [("created_at", -1), ("id", -1)],
+    ),
     ("catalogue bundle", db.catalogue_items, {"company_id": "c", "is_active": True}, [("type", 1), ("sort_order", 1)]),
     (
         "catalogue type",
