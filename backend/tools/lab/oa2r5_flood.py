@@ -22,6 +22,9 @@ REPORTS = ["fin-1", "fin-2", "fin-3", "inv-1", "prj-1"]
 FAKES = [f"fake-r5-{i:03d}-" + "q" * 30 for i in range(500)]
 
 
+FRESH = {"on": False}  # --fresh-tokens: every call a never-seen token (the known-bad cache never helps)
+
+
 def bots(base, stop, out, n=100):
     """n bot threads over the 500 tokens: one round sends each token 10 times (≈ 10 concurrent per token)."""
 
@@ -29,7 +32,7 @@ def bots(base, stop, out, n=100):
         s = requests.Session()
         k = i
         while not stop.is_set():
-            tok = FAKES[k % 500]
+            tok = f"fresh-{i}-{k}-" + "z" * 30 if FRESH["on"] else FAKES[k % 500]
             k += n // 10
             try:
                 r = s.get(
@@ -161,15 +164,58 @@ def first_through(base, key, limit=120):
     return {"seconds_to_200": None, "tries": tries, "seen": count(seen)}
 
 
+def phone_only(base, key, n=100):
+    """Q-293 (second half): the real phone alone, warm, one report call per 0.55 s (under its 120/min)."""
+    s, ms, codes = requests.Session(), [], []
+    for i in range(n + 5):
+        t0 = time.time()
+        r = s.get(
+            base + f"{V1}/reports/{REPORTS[i % 5]}",
+            params=app_params({}),
+            headers={"Authorization": "Bearer " + key},
+            timeout=60,
+        )
+        if i >= 5:
+            codes.append(r.status_code)
+            ms.append((time.time() - t0) * 1000)
+        time.sleep(max(0.0, 0.55 - (time.time() - t0)))
+    return {"calls": n, "status": count(codes), "p50_ms": round(sorted(ms)[n // 2], 2), "p95_ms": round(p95(ms), 2),
+            "PASS": codes.count(200) == n}  # fmt: skip
+
+
+def xproc(b1, b2, key):
+    """JRN-756 across processes: the key is known-good on BOTH; unlink on process 1; process 2 (whose known-good entry is
+    stale) must answer 401 LINK_REVOKED from the real auth on the very next call."""
+
+    def get(b):
+        r = requests.get(
+            b + f"{V1}/reports/fin-1", params=app_params({}), headers={"Authorization": "Bearer " + key}, timeout=60
+        )
+        return r.status_code, r.json().get("code") if r.status_code != 200 else None
+
+    def lane(b):
+        return requests.get(b + "/api/health", timeout=30).status_code
+
+    before = [get(b1), get(b2), get(b2)]
+    un = requests.post(b1 + f"{V1}/unlink", headers={"Authorization": "Bearer " + key}, timeout=60).status_code
+    after = [get(b2), get(b1), get(b2), get(b2)]
+    R = {"before": before, "unlink": un, "after": after, "health": [lane(b1), lane(b2)]}
+    R["PASS"] = all(s == 200 for s, _ in before) and un == 200 and all(x == (401, "LINK_REVOKED") for x in after)
+    return R
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["flood", "unlink", "setup", "flood_only", "first"])
+    ap.add_argument("mode", choices=["flood", "unlink", "setup", "flood_only", "first", "xproc", "phone"])
+    ap.add_argument("--base2", help="xproc: a second server process on the same DB")
     ap.add_argument("--base", required=True)
     ap.add_argument("--db", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--secs", type=float, default=30)
     ap.add_argument("--key-file")
+    ap.add_argument("--fresh-tokens", action="store_true")
     a = ap.parse_args()
+    FRESH["on"] = a.fresh_tokens
     if a.mode == "flood_only":
         stop, fakes = threading.Event(), []
         ts = bots(a.base, stop, fakes)
@@ -184,7 +230,11 @@ def main():
         L = Lab(a.base, a.db)
         L.people(("owner", "admin"))
         key = L.link("owner", "dev-r5-real-0001")
-        if a.mode == "setup":
+        if a.mode == "phone":
+            R = phone_only(L.B, key)
+        elif a.mode == "xproc":
+            R = xproc(a.base, a.base2, key)
+        elif a.mode == "setup":
             Path(a.key_file).write_text(key)
             R = {"PASS": True}
         else:

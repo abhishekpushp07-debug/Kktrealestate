@@ -174,7 +174,9 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
                     "Two phones asking for the same answer at once share one build",
             "lane": "owner-app calls run in their own small lane per server process (16 at once; fewer while the server is "
                     "overloaded) and at most 4 at once per phone; beyond that the answer is at once 429 SLOW_DOWN with "
-                    "Retry-After 2, never 503. The website's capacity is never used for them",
+                    "Retry-After 2, never 503. The website's capacity is never used for them. A token that is not a "
+                    "linked phone's key gets at most 2 of the 16 at once, and for 30 s after it was refused it gets "
+                    "401 LINK_REVOKED at once; a linked phone is never queued behind such tokens",
             "read_only": "GET only for reports; nothing in the app can add, edit or delete business data",
             "scope": "every answer is for the linked company only (MC1 company guard); P5 rules exactly as on the website",
             "errors": err},
