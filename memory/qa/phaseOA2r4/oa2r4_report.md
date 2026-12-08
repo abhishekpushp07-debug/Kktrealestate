@@ -87,3 +87,10 @@ The lab control on main reproduces it every time (`runs/burst2_main_w1`): owner 
 - **Test DB diff pre → post:** `speed_samples` +1 only (the plain boot). OA2-r4 adds no boot writes.
 - **Own tests + static** (lane, keepalive, registry, owner-app, OA0 docs, static/format/round3) on a lab copy of main: 85/85 in sa and 85/85 in rs. The isolation proof passes with 0 leaks. Gate output: `/root/mg/gate_oa2r4.txt` (copied to `evidence/merge_gate.txt`).
 - **Not done here:** the burst on the preview itself was not repeated, because a link would write in KKT. The e2e tester re-checks it.
+
+## e2e retest on the preview (iteration 77, `/app/test_reports/iteration_77.json`)
+- **Gap fixed.** Four bursts of 140 concurrent FIN-1 calls from one device answered only 200 or 429 SLOW_DOWN with Retry-After: 33/107, 22/118, 29/111 and 19/121. There were 0 × 5xx and 0 connection errors.
+- **Website unaffected.** All 707 website calls during the bursts returned 200. The backend log has no 5xx and no shedding.
+- **20 keys × 10 calls:** 0 × 5xx; website 60/60 × 200. Normal-pace regression (link/approve/catalog/reports/health/unlink) passed.
+- **Tester's minor finding (not fixed; needs its own pocket):** the lane runs before auth and counts devices by the raw bearer. So many invalid or random keys can fill the 16 slots and crowd out the real Owner phone. Nothing returns 5xx and the website is unaffected. A possible fix is a small separate cap for keys that fail auth.
+- **Tester's review note:** EXEMPT probes still add to the website in-flight count. This is harmless at the current probe rate.
