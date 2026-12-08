@@ -1,0 +1,16 @@
+"""OA2-r4 lab probe (untracked, never committed): what the nightly subprocess will resolve as home / scope."""
+
+import json
+import os
+
+from pymongo import MongoClient
+
+
+def test_probe_home_state():
+    d = MongoClient(os.environ["MONGO_URL"])[os.environ.get("KKT_TEST_DB", "kkt_test")]
+    home = (d.platform_settings.find_one({"key": "home_company_id"}) or {}).get("value")
+    cos = list(d.companies.find({}, {"_id": 0, "id": 1, "company_code": 1, "created_at": 1}).sort([("created_at", 1), ("_id", 1)]).limit(3))
+    out = {"home_setting": home, "home_exists": bool(home and d.companies.find_one({"id": home})), "first_companies": cos,
+           "n_companies": d.companies.count_documents({}), "bookings_enforce": bool(d.scope_modes.find_one({"collection": "bookings", "mode": "enforce"})),
+           "stamping": (d.platform_settings.find_one({"key": "mc1_stamping"}) or {}).get("value")}
+    open("/root/oa2r4/probe_heal.jsonl", "a").write(json.dumps(out, default=str) + "\n")

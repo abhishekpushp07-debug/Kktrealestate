@@ -1,0 +1,2 @@
+38 passed, 2 warnings in 25.26s
+EXIT 0
