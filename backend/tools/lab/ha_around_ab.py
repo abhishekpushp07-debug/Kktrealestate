@@ -47,21 +47,22 @@ def main() -> int:
     L.people(("owner",))
     h = {"Authorization": "Bearer " + L.tok["owner"]}
     raw = MongoClient(os.environ["MONGO_URL"])[a.db]
-    ids = [r["id"] for r in raw.audit_logs.find({}, {"_id": 0, "id": 1})]
-    ids += (
-        [r["id"] for r in raw.audit_logs_archive.find({}, {"_id": 0, "id": 1})]
-        if "audit_logs_archive" in raw.list_collection_names()
-        else []
-    )
-    small, large = [], []
-    for rid in random.Random(7).sample(ids, min(80000, len(ids))):
-        big = window_rows(raw, rid) > 300
-        if big and len(large) < 100:
-            large.append(rid)
-        elif not big and len(small) < a.n:
-            small.append(rid)
-        if len(small) == a.n and len(large) == 100:
-            break
+    colls = [raw.audit_logs, raw.audit_logs_archive]
+    per = {}
+    for c in colls:
+        for g in c.aggregate([{"$group": {"_id": "$actor_id", "n": {"$sum": 1}}}]):
+            per[g["_id"]] = per.get(g["_id"], 0) + g["n"]
+    quiet = [k for k, n in per.items() if n <= 300]  # every window of these people holds <= 300 rows
+    rnd = random.Random(7)
+    pool = [r["id"] for c in colls for r in c.find({"actor_id": {"$in": quiet}}, {"_id": 0, "id": 1})]
+    small = rnd.sample(pool, min(a.n, len(pool)))
+    large = []
+    for c in colls:
+        for r in c.aggregate(
+            [{"$match": {"actor_id": {"$nin": quiet}}}, {"$sample": {"size": 300}}, {"$project": {"_id": 0, "id": 1}}]
+        ):
+            if len(large) < 100 and window_rows(raw, r["id"]) > 300:
+                large.append(r["id"])
     sample, is_large = small + large, set(large)
     same, diff, other, ms = 0, [], {}, {"a": [], "b": [], "a_large": [], "b_large": []}
     sa, sb = requests.Session(), requests.Session()
