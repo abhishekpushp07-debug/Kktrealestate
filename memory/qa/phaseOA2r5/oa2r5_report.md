@@ -82,4 +82,9 @@ Builder E1, 2026-12-08. Branch `oa2r5` (from main 2b34963), worktree `/root/oa2r
 **Isolation and static:** the isolation proof found 0 leaks. Static + owner-app + lane + KA + registry + OA0 docs: 96/96.
 
 ## Merge (JRN-758)
-__MERGE__
+`pre-merge-oa2r5` = 2b34963. `git merge --no-ff oa2r5` → **ffd6fcf**, tagged `phase-oa2r5-merged`.
+- No conflicts. No dependency or frontend changes.
+- **Preview after the backend restart:** health shows build ffd6fcf with start-up done, openapi returns 200, and SERVED == FRESH.
+- **DB diff pre → post:** `speed_samples` +1 only (a plain restart). OA2-r5 adds no boot writes; its 15 s linked-keys refresh only reads.
+- **Own + static tests on a lab copy of main:** 96/96 in both sa and rs. The isolation proof found 0 leaks. Gate output: `evidence/merge_gate.txt`.
+- **Not done:** the preview flood itself; it would need test tokens and links in KKT. The e2e tester can re-run it.
