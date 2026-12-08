@@ -1,3 +1,8 @@
+ba81691 docs: FORK_GUIDE §8 TO finding (+ b2 around finding, old_wt2 deleted) + forkpack README lines (TO merged, SR0)
+48581ad docs (SR0): AGENTS.md (the rules, exact text from phaseSR) + CLAUDE.md (one line -> AGENTS.md); golden_rules rule 6 SIMPLICITY FIRST, phaseSR/, phaseR8/, FORK_GUIDE §C row 6 + §5 item 0, overview F-119. Docs only: no restart needed
+a457649 docs: TO — merge section in to_report
+248d43e merge to (test-order leak: nightly_heal)
+af26941 forkpack: OA2-r5 — main_r7_to_main.patch.gz regenerated (725 files), tags/branches/SHA256SUMS
 43920cf docs: OA2-r5 — merge section in oa2r5_report + phase-oa2r5-merged forkpack README line
 ffd6fcf merge oa2r5 (fair owner-app lane)
 2b34963 docs: phaseOA2r5 + phaseTO briefs, FORK_GUIDE §C row 5″, overview F-117/F-118

@@ -7,9 +7,9 @@ from phase-release-7 (cd3112c) after a platform fork. Full history (all branches
 
 | File | What |
 |---|---|
-| `main_r7_to_main.patch.gz` | `git diff --binary phase-release-7 <main> -- . ':!memory/forkpack'` (725 files; main = the latest docs commit; the forkpack itself is carried by this folder) |
+| `main_r7_to_main.patch.gz` | `git diff --binary phase-release-7 <main> -- . ':!memory/forkpack'` (785 files; main = the latest docs commit; the forkpack itself is carried by this folder) |
 | `main_first_parent.txt` | main's first-parent history phase-release-7..main (merge commits + docs commits) |
-| `main_files.txt` | the 725 paths the patch changes |
+| `main_files.txt` | the 785 paths the patch changes |
 | `tags.txt`, `branches.txt` | every tag (object -> commit, subject) and branch head at regeneration time |
 | `mg_lab_scripts.tar.gz` | /root/mg scripts (snap.js, snapdiff.py, mg.sh, gate.sh, iso.sh, runf.sh, final.sh, matrix2.sh, steps.md) + /root/HANDOFF_mg.md |
 | `oa2r2_lab_scripts.tar.gz`, `ka_lab_scripts.tar.gz`, `root_lab_scripts.tar.gz`, `oa2_r1_evidence.tar.gz` | earlier pockets' lab scripts / evidence |
