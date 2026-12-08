@@ -13,7 +13,6 @@ import sys
 import time
 
 import httpx
-from _env import DEMO_PASSWORD, scratch_only
 from pymongo import MongoClient
 
 AS_OF = "2026-11-20"
@@ -68,6 +67,8 @@ def pdf_text(b: bytes) -> list[str]:
 
 
 def dump(base, dbn, out):
+    from _env import DEMO_PASSWORD  # script-only (tools/ is sys.path[0]); `import tools.golden` needs no _env
+
     db = MongoClient(os.environ["MONGO_URL"])[dbn]
     h = {
         "X-Rate-Limit-Bypass": os.environ.get("LOGIN_RATE_LIMIT_BYPASS_TOKEN", "kkt-test-bypass-local"),
@@ -251,5 +252,7 @@ if __name__ == "__main__":
         print(f"noise: {len({shape(y) for y in d})} paths ({len(d)} values) -> {x.files[2]}")
         sys.exit(0)
     if x.cmd == "dump":
+        from _env import scratch_only
+
         scratch_only(x.base, x.db)
     sys.exit(dump(x.base, x.db, x.out) if x.cmd == "dump" else diff(*x.files))
