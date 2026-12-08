@@ -1,3 +1,9 @@
+0d0a072 docs: OA2-r4 — merge section in oa2r4_report + phase-oa2r4-merged forkpack README line
+d54acfe merge oa2r4 (owner-app lane)
+c91f62b tests: e2e tester files after MG (iterations 74–76: backend/e1_tests/test_tscheck_mg_*.py + e1_test_reports), committed as-is
+73eacfc docs: orchestrator — phaseOA2r4 brief (REQ-1282…1288, Q-290…291, JRN-747…752), FORK_GUIDE §C row 5′, overview F-116
+eeaac76 forkpack: MG rebuild proof line
+44cbb87 forkpack: MG — main_r7_to_main.patch.gz (phase-release-7 -> main, 533 files) replaces the merged stack/cm series; tags/branches/SHA256SUMS/README
 3697a21 mg: report (memory/qa/phaseMG/mg_report.md + evidence): 5 merges into main, attempt-1 reset for the unregistered owner-app error codes (fixed on oa2 = phase-oa2-r3), Q-288 boot writes exact, Q-289 sa 1634/0 rs 1636/0, matrix 3/3, tree diff 0
 ea39341 docs: MG — phase-cm-merged (4b59ef7) forkpack README line
 4b59ef7 merge cm (Release 8)
