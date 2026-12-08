@@ -1,0 +1,91 @@
+"""phase-HA lab (scratch copies only): JRN-772. Two servers on ONE lab DB (main, ha): every sampled History row's
+"around" must be byte-identical when its ±30 min window holds ≤ 300 rows of that person; the latency A/B rides along.
+python tools/lab/ha_around_ab.py --a URL --b URL --db DB --out F.json"""
+
+import argparse
+import json
+import os
+import random
+import sys
+import time
+from pathlib import Path
+
+import requests
+from pymongo import MongoClient
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from oa2_common import Lab
+from oa2r4_burst import p95
+
+
+def window_rows(raw, rid: str) -> int:
+    """The person's raw rows in the clicked row's ±30 min window (hot + archive): a difference is allowed only above 300."""
+    from datetime import datetime, timedelta
+
+    r = raw.audit_logs.find_one({"id": rid}) or raw.audit_logs_archive.find_one({"id": rid})
+    t = datetime.fromisoformat(r["created_at"].replace("Z", "+00:00"))
+    q = {
+        "actor_id": r.get("actor_id"),
+        "created_at": {
+            "$gte": (t - timedelta(minutes=30)).isoformat(),
+            "$lte": (t + timedelta(minutes=30)).isoformat(),
+        },
+    }
+    return raw.audit_logs.count_documents(q) + raw.audit_logs_archive.count_documents(q)
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--a", required=True)
+    ap.add_argument("--b", required=True)
+    ap.add_argument("--db", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--n", type=int, default=400)
+    a = ap.parse_args()
+    assert a.db not in ("test_database", "kkt_volume")
+    L = Lab(a.a, a.db)
+    L.people(("owner",))
+    h = {"Authorization": "Bearer " + L.tok["owner"]}
+    raw = MongoClient(os.environ["MONGO_URL"])[a.db]
+    ids = [r["id"] for r in raw.audit_logs.find({}, {"_id": 0, "id": 1})]
+    ids += (
+        [r["id"] for r in raw.audit_logs_archive.find({}, {"_id": 0, "id": 1})]
+        if "audit_logs_archive" in raw.list_collection_names()
+        else []
+    )
+    sample = random.Random(7).sample(ids, min(a.n, len(ids)))
+    same, diff, other, ms = 0, [], {}, {"a": [], "b": []}
+    sa, sb = requests.Session(), requests.Session()
+    for k, rid in enumerate(sample):
+        order = (("a", sa, a.a), ("b", sb, a.b)) if k % 2 == 0 else (("b", sb, a.b), ("a", sa, a.a))
+        got = {}
+        for name, s, base in order:
+            t0 = time.perf_counter()
+            r = s.get(f"{base}/api/history/{rid}/around", headers=h, timeout=60)
+            ms[name].append((time.perf_counter() - t0) * 1000)
+            got[name] = (r.status_code, r.content)
+        if got["a"] == got["b"]:
+            same += 1
+        elif got["a"][0] != 200 or got["b"][0] != 200:
+            other[rid] = (got["a"][0], got["b"][0])
+        else:
+            diff.append(
+                {"id": rid, "window_rows": window_rows(raw, rid), "b_rows": len(json.loads(got["b"][1])["items"])}
+            )
+    R = {
+        "sampled": len(sample),
+        "byte_identical": same,
+        "different": diff,
+        "status_differs": other,
+        "p50_ms": {k: round(sorted(v)[len(v) // 2], 2) for k, v in ms.items()},
+        "p95_ms": {k: round(p95(v), 2) for k, v in ms.items()},
+    }
+    R["p95_change_pct"] = round(100 * (R["p95_ms"]["b"] / R["p95_ms"]["a"] - 1), 1)
+    R["PASS"] = not other and all(d["window_rows"] > 300 for d in diff)
+    Path(a.out).write_text(json.dumps(R, indent=1))
+    print(json.dumps(R)[:600])
+    return 0 if R["PASS"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
