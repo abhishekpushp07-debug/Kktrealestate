@@ -148,6 +148,14 @@ The Android app itself is built by the App Agent in a separate Emergent job. bil
   - A lock code can never equal any PIN of that company, and a PIN can never be set equal to the lock code.
 - **Guessing guard:** a 6-digit code alone, without company code and phone, could be guessed by a stranger trying numbers. So that path gets strict per-device and platform-wide limits, alerts, and a permanent history row for every try.
   - The exact rule will be shown to the owner before this pocket is built, because it is a safety trade-off only he can accept.
+- **Owner's decisions (2026-12-08):**
+  - **Codes:** CONFIRMED **6-digit = lock (the white curtain goes up), 10-digit = unlock (it comes down)**. Both are typed at the sign-in place, on the website and in the हिंदू app.
+  - **The app's "Unlink" button = company panic lock:**
+    - Pressing it in the app shows ONE confirmation ("Lock the whole company?" → Confirm). There is no hold-to-press.
+    - On Confirm: the WHOLE company is locked, so the white curtain goes up on the website and on every app; all sessions end; this phone's link is revoked and its local data wiped; the app goes straight to the deity picture.
+    - **Only the Owner and Super Admin** may do it. For anyone else the button does not exist.
+    - Unlock is only by the 10-digit code.
+    - A normal one-phone unlink (no lock) stays on the website's Settings → Owner app card (Revoke), as built in OA1.
 - Golden rules check: 1 · 2 · 3 · 4 · 5.
 
 ---

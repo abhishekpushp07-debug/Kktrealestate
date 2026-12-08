@@ -359,7 +359,24 @@ Kept for reference. The status above supersedes it.
 6. **Tenant portal:** a customer portal for non-home companies (company code on the portal login; per-company host later).
 7. **Company sign-up launch:** only when the owner decides. He sets the live value `COMPANY_SIGNUP_ENABLED=on` + Republish (owner_notes in qa/release6).
 8. **Android app हिंदू:** built by a separate App Agent (Expo/Android), from docs/owner-app/ (README, REPORTS.md, contract.json, samples.json).
-   - Opening: Shri Ram Darbar / Hindu deity images (about 20, swipeable), no visible PIN box (the PIN is typed directly).
+   - **Owner's decisions (2026-12-08). These replace the older opening notes below where they differ:**
+     - **The order:** EL (server: curtain + codes + panic) → the app's OUTER (opening, keypad, link/PIN, lock, panic unlink, security) → the INNER (reports, added gradually; customer booking later).
+     - **The opening:** 5 deities, Shiv ji, Vishnu ji, Krishna ji, Ram ji and Mata Durga.
+       - The picture changes every 24 h (a daily rotation), and a swipe right/left shows the other 4.
+       - NO visible login box. Touching a hidden spot opens the keypad (the orchestrator decides the gesture, e.g. a long-press on a fixed hidden spot, and tells the owner). The number/PIN is typed there.
+     - **Security, top of the line:**
+       - FLAG_SECURE (no screenshots or recents preview);
+       - back to the deity picture the moment the app goes to the background;
+       - the device key only in the OS secure store (expo-secure-store);
+       - no plain-text cache;
+       - wipe on unlink/lock;
+       - the PIN can never equal the lock code;
+       - no notification shows business content.
+     - **Two variants from ONE codebase** (Expo app variants: app.config + build profiles, different package ids):
+       - (P) **Private**: the disguise (deities, hidden keypad), installed as a private signed APK on the owner's own phones only. Google Play forbids decoy/hidden-function apps, so it never goes to Play.
+       - (S) **Store**: the SAME app with no disguise. It opens openly as the company's business reports app, with an honest Play listing, a privacy policy and account deletion, and is published on Play Store.
+       - Same server API and same reports. The variant changes only the outer shell.
+   - Opening: Shri Ram Darbar / Hindu deity images (about 20, swipeable), no visible PIN box (the PIN is typed directly). (Superseded by the 5-deity daily rotation above.)
    - First link: company code + phone + PIN. Later opens: the person's own PIN.
    - FLAG_SECURE, offline view, unlink wipe.
    - Not built by the web builder.
