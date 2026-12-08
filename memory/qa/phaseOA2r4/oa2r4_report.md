@@ -81,4 +81,9 @@ The lab control on main reproduces it every time (`runs/burst2_main_w1`): owner 
 | Q-291 website speed | ≤ 3 % with no owner traffic; Q-252 ≤ its limit | **met.** Micro-benchmark +0.1 % / −0.0 %, interleaved all-route mean −1.3 %, Q-252 ≤ 9.9 % |
 
 ## Merge (JRN-752)
-__MERGE__
+`pre-merge-oa2r4` = c91f62b. `git merge --no-ff oa2r4` → **d54acfe**, tagged `phase-oa2r4-merged`.
+- **No conflicts.** No deps or frontend changes.
+- **Preview after the backend restart:** health build d54acfe; openapi 200; SERVED == FRESH.
+- **Test DB diff pre → post:** `speed_samples` +1 only (the plain boot). OA2-r4 adds no boot writes.
+- **Own tests + static** (lane, keepalive, registry, owner-app, OA0 docs, static/format/round3) on a lab copy of main: 85/85 in sa and 85/85 in rs. The isolation proof passes with 0 leaks. Gate output: `/root/mg/gate_oa2r4.txt` (copied to `evidence/merge_gate.txt`).
+- **Not done here:** the burst on the preview itself was not repeated, because a link would write in KKT. The e2e tester re-checks it.
