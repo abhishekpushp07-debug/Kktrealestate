@@ -1,0 +1,26 @@
+Q-292 / JRN-754 floods (500 distinct fake tokens, 100 bot threads, 30 s; 1 real phone ~85/min, 2 at once; 3 staff)
+flood_main_w1    FAIL phone 200-share 3.3% {'200': 1, '429': 29} codes {'SLOW_DOWN': 29} p95 flood 585.2 ms / calm 374.4 ms | fakes {'401': 3066, '429': 37483} | web {'200': 255} p95 138.9->1470.6 ms | 5xx 0
+flood_r5_w1_1    PASS phone 200-share 100.0% {'200': 43} codes {} p95 flood 255.5 ms / calm 338.3 ms | fakes {'401': 40732, '429': 3419} | web {'200': 265} p95 139.4->1707.3 ms | 5xx 0
+flood_r5_w1_2    PASS phone 200-share 100.0% {'200': 43} codes {} p95 flood 343.9 ms / calm 400.6 ms | fakes {'401': 42197, '429': 3535} | web {'200': 270} p95 122.8->1609.2 ms | 5xx 0
+flood_r5_w1_3    PASS phone 200-share 100.0% {'200': 43} codes {} p95 flood 307.3 ms / calm 447.8 ms | fakes {'401': 41846, '429': 3251} | web {'200': 258} p95 141.2->1701.7 ms | 5xx 0
+flood_r5_w2_1    PASS phone 200-share 100.0% {'200': 42} codes {} p95 flood 261.5 ms / calm 1043.6 ms | fakes {'401': 42877, '429': 2108} | web {'200': 283} p95 93.9->1575.3 ms | 5xx 0
+flood_r5_w2_2    PASS phone 200-share 100.0% {'200': 44} codes {} p95 flood 328.4 ms / calm 289.8 ms | fakes {'401': 42708, '429': 2273} | web {'200': 263} p95 86.0->1649.3 ms | 5xx 0
+flood_r5_w2_3    PASS phone 200-share 100.0% {'200': 44} codes {} p95 flood 410.5 ms / calm 787.7 ms | fakes {'401': 43783, '429': 1988} | web {'200': 265} p95 141.2->1690.9 ms | 5xx 0
+
+JRN-756 unlink mid-traffic (flood on)
+unlink_r5_w1_1   PASS unlink 200 calls after 42 -> {'401 LINK_REVOKED': 42} | 5xx 0
+unlink_r5_w2_1   PASS unlink 200 calls after 42 -> {'401 LINK_REVOKED': 42} | 5xx 0
+unlink_r5_w2_2   PASS unlink 200 calls after 42 -> {'401 LINK_REVOKED': 42} | 5xx 0
+xproc (2 processes, same DB) PASS before [[200, None], [200, None], [200, None]] unlink 200 after [[401, 'LINK_REVOKED'], [401, 'LINK_REVOKED'], [401, 'LINK_REVOKED'], [401, 'LINK_REVOKED']]
+
+JRN-755 restart during flood -> real phone's first 200 (from health up; app waits Retry-After)
+restart_fresh_r5_w1_1    0.98 s, 1 tries {'200': 1} | flood {'0': 1977, '401': 11590, '429': 109584}
+restart_fresh_r5_w1_2    0.95 s, 1 tries {'200': 1} | flood {'0': 1967, '401': 11650, '429': 108978}
+restart_fresh_r5_w1_3    0.92 s, 1 tries {'200': 1} | flood {'0': 1968, '401': 11678, '429': 109711}
+restart_fresh_r5_w2_1    1.08 s, 1 tries {'200': 1} | flood {'0': 2012, '401': 24616, '429': 88109}
+restart_fresh_r5_w2_2    1.09 s, 1 tries {'200': 1} | flood {'0': 1967, '401': 24558, '429': 90098}
+restart_fresh_r5_w2_3    1.21 s, 1 tries {'200': 1} | flood {'0': 2011, '401': 25079, '429': 90079}
+restart_r5_w1_1          0.96 s, 1 tries {'200': 1} | flood {'0': 1966, '401': 115947, '429': 7707}
+restart_r5_w1_2          0.77 s, 1 tries {'200': 1} | flood {'0': 1901, '401': 115061, '429': 7888}
+restart_r5_w2_1          0.93 s, 1 tries {'200': 1} | flood {'0': 2023, '401': 115919, '429': 6166}
+restart_r5_w2_2          1.02 s, 1 tries {'200': 1} | flood {'0': 1999, '401': 116539, '429': 6299}

@@ -1,0 +1,11 @@
+release6_unintended_writes   same as accepted oa2-r4 boot: True
+release6_extra_writes        same as accepted oa2-r4 boot: True
+expected_writes              same as accepted oa2-r4 boot: True
+kkt_diff_vs_release5         same as accepted oa2-r4 boot: True
+kkt_non_200                  same as accepted oa2-r4 boot: True
+clock_moved_surfaces         same as accepted oa2-r4 boot: True
+q96_identical                same as accepted oa2-r4 boot: True
+booking_numbers              same as accepted oa2-r4 boot: True
+permissions_changed          same as accepted oa2-r4 boot: True
+PASS                         same as accepted oa2-r4 boot: True
+oa2r5 boot_s 7.3 R7 live boot_s 14.5 unintended [] PASS False

@@ -1,0 +1,26 @@
+{
+ "first_call": 200,
+ "phone_calls": 42,
+ "phone_status": {
+  "200": 42
+ },
+ "phone_codes": {},
+ "phone_share_200": 1.0,
+ "phone_p95_ms_flood": 261.5,
+ "phone_p95_ms_calm": 1043.6,
+ "phone_calm_status": {
+  "200": 18
+ },
+ "fake_calls": 44985,
+ "fake_status": {
+  "401": 42877,
+  "429": 2108
+ },
+ "web_during_status": {
+  "200": 283
+ },
+ "web_p95_base_ms": 93.9,
+ "web_p95_during_ms": 1575.3,
+ "five_xx": 0,
+ "PASS": true
+}

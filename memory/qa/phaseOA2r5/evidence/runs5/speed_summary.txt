@@ -1,0 +1,10 @@
+Q-293 r3_speed_ab (main 2b34963 vs oa2r5 9d13338, 24 alternating rounds x 10 users), website p95 change %
+bookings list            -0.3   -5.3   -5.6  mean  -3.7  errors 0
+booking detail          +10.9   -7.1   +6.0  mean  +3.3  errors 0
+project page             -1.3   +0.8   +0.1  mean  -0.1  errors 0
+inventory grid           -4.9  +19.2  -13.1  mean  +0.4  errors 0
+Home                     -0.6   -2.1   +5.2  mean  +0.8  errors 0
+reports hub             -19.5  +25.0   -3.7  mean  +0.6  errors 0
+booking wizard grid      +0.3  -17.7  +22.4  mean  +1.7  errors 0
+sign-in                  -0.2   +0.1   +0.6  mean  +0.2  errors 0
+all-route mean of p95 change: +0.4 %
