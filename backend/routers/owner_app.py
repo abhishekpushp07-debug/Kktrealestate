@@ -5,6 +5,7 @@
 import asyncio
 import contextlib
 import json
+import logging
 import os
 import time
 from datetime import UTC, datetime, timedelta
@@ -35,6 +36,7 @@ WRONG = (401, S.WRONG, "INVALID_CREDENTIALS")  # B3's one generic refusal (REQ-1
 REVOKED = (401, "This phone is not linked", "LINK_REVOKED")
 NOT_FOUND = (404, "Not found", "NOT_FOUND")
 NO_STORE = {"Cache-Control": "no-store"}
+log = logging.getLogger(__name__)
 HIDDEN = {"pin_hash": 0, "password_hash": 0, "mfa_secret": 0, "password_history": 0}  # get_current_user's projection
 
 
@@ -169,6 +171,20 @@ async def _still_on(home: str, user_id: str) -> bool:
         db.companies.find_one({"id": home}, {"_id": 0, "status": 1}),
     )
     return bool(u and u.get("is_active")) and (co or {}).get("status") != "Suspended" and home not in cs.SUSPENDED
+
+
+async def lane_keys_loop():
+    """r5: every process refreshes the linked keys' hashes for the owner-app lane (services/loadshed.set_linked)."""
+    while True:
+        try:
+            home = await _home()
+            rows = await db.owner_app_links.find(
+                {"company_id": home, "status": "linked"}, {"_id": 0, "key_hash": 1}
+            ).to_list(loadshed.GOOD_MAX)
+            loadshed.set_linked({r["key_hash"] for r in rows if r.get("key_hash")})
+        except Exception:
+            log.exception("owner-app lane keys refresh failed")
+        await asyncio.sleep(loadshed.LINKED_REFRESH_S)
 
 
 async def _check(request: Request, home: str, key: str) -> tuple:

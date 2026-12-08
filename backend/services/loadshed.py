@@ -29,7 +29,8 @@ OA_UNVERIFIED = int(os.environ.get("OWNER_APP_MAX_UNVERIFIED") or 2)
 OA = {"inflight": 0, "slow_total": 0, "devices": {}, "unv_inflight": 0, "unv_slow_total": 0, "bad_total": 0}
 GOOD: OrderedDict = OrderedDict()  # key hash -> expiry (monotonic)
 BAD: OrderedDict = OrderedDict()
-GOOD_MAX, GOOD_TTL_S, BAD_MAX, BAD_TTL_S = 4096, 600.0, 8192, 30.0
+LINKED: set = set()  # hashes of the linked keys, from the DB every LINKED_REFRESH_S (routers.owner_app.lane_keys_loop)
+GOOD_MAX, GOOD_TTL_S, BAD_MAX, BAD_TTL_S, LINKED_REFRESH_S = 4096, 600.0, 8192, 30.0, 15.0
 _UNKEYED = ("/api/owner-app/v1/link", "/api/owner-app/v1/health")
 _OA_MSG = "The owner app is busy — try again in a few seconds"
 _REVOKED_BODY = json.dumps(
@@ -111,6 +112,14 @@ def forget(kh: str | None):
     """REQ-1293: a link ended (unlink, revoke, lock, refusal): its key is known-good no more, at once."""
     if kh:
         GOOD.pop(kh, None)
+        LINKED.discard(kh)
+
+
+def set_linked(hashes: set):
+    """The linked keys as the DB has them now: a real phone is known-good after a restart, on every worker and after the
+    known-good TTL, even while never-repeating made-up tokens keep the unverified sub-lane full."""
+    global LINKED
+    LINKED = set(list(hashes)[:GOOD_MAX])
 
 
 def _bearer(request) -> str:
@@ -125,7 +134,7 @@ async def _owner_lane(request, call_next):
     if kh and request.url.path not in _UNKEYED and _live(BAD, kh):
         OA["bad_total"] += 1
         return Response(content=_REVOKED_BODY, status_code=401, media_type="application/json", headers=_OA_NO_STORE)
-    good = bool(kh) and _live(GOOD, kh)
+    good = bool(kh) and (kh in LINKED or _live(GOOD, kh))
     dev = kh or "ip:" + (request.client.host if request.client else "-")
     devs = OA["devices"]
     if OA["inflight"] >= owner_cap() or devs.get(dev, 0) >= OA_PER_DEVICE:
@@ -203,6 +212,7 @@ def snapshot() -> dict:
             "slow_total": OA["slow_total"],
             "unverified": {"inflight": OA["unv_inflight"], "cap": unverified_cap(), "slow_total": OA["unv_slow_total"]},
             "known_good": len(GOOD),
+            "linked_keys": len(LINKED),
             "known_bad": len(BAD),
             "bad_total": OA["bad_total"],
         },

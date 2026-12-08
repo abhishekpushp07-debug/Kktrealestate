@@ -69,12 +69,12 @@ def lane(monkeypatch):
     monkeypatch.setattr(loadshed, "OA_PER_DEVICE", 4, raising=False)
     monkeypatch.setitem(loadshed.STATE, "degraded", False)
     monkeypatch.setitem(loadshed.STATE, "inflight", 0)
-    for name in ("GOOD", "BAD"):
+    for name in ("GOOD", "BAD", "LINKED"):
         if hasattr(loadshed, name):
             getattr(loadshed, name).clear()
     SEEN.update(fake_calls=0, fake_now=0, fake_max=0, real_ok=0, revoked=set())
     yield
-    for name in ("GOOD", "BAD"):
+    for name in ("GOOD", "BAD", "LINKED"):
         if hasattr(loadshed, name):
             getattr(loadshed, name).clear()
 
@@ -95,14 +95,14 @@ def _get(c, key, path="/api/owner-app/v1/reports/FIN-1"):
     return c.get(path, headers={"Authorization": "Bearer " + key})
 
 
-async def _flood(c, stop, tokens=500, conc=10):
+async def _flood(c, stop, tokens=500, conc=10, fresh=False):
     """`tokens` distinct made-up tokens, `conc` callers each, re-trying as a bot would until `stop` is set."""
     got = []
 
     async def bot(i):
         k = 0
         while not stop.is_set():
-            r = await _get(c, f"fake-{(i + 100 * k) % tokens}-{'x' * 8}")
+            r = await _get(c, f"fresh-{i}-{k}" if fresh else f"fake-{(i + 100 * k) % tokens}-{'x' * 8}")
             k += 1
             got.append(r.status_code)
             await asyncio.sleep(0)
@@ -250,3 +250,32 @@ def test_snapshot_shows_the_sub_lane_and_the_caches():
     assert set(lane["unverified"]) == {"inflight", "cap", "slow_total"}
     assert {"known_good", "known_bad", "bad_total"} <= set(lane)
     assert json.dumps(lane)
+
+
+def test_after_a_restart_a_linked_key_is_in_the_main_lane_even_under_never_repeating_fakes():
+    """Known-good starts empty after a restart; never-repeating made-up tokens keep the unverified sub-lane full forever.
+    The linked keys' hashes (refreshed from the DB by routers.owner_app.lane_keys_loop) put the real phone in the main lane."""
+
+    async def go(linked):
+        async with _client() as c:
+            stop = asyncio.Event()
+            tasks, fakes = await _flood(c, stop, fresh=True)
+            await asyncio.sleep(0.3)
+            if linked:
+                loadshed.set_linked({hashlib.sha256(REAL.encode()).hexdigest()})
+            codes = [(await _get(c, REAL)).status_code for _ in range(10)]
+            stop.set()
+            await asyncio.gather(*tasks)
+            return codes, fakes
+
+    codes, fakes = _run(go(True))
+    assert codes == [200] * 10
+    assert set(fakes) <= {401, 429}
+
+
+def test_forget_drops_a_linked_key_at_once():
+    kh = hashlib.sha256(REAL.encode()).hexdigest()
+    loadshed.set_linked({kh, "b" * 64})
+    loadshed.forget(kh)
+    assert kh not in loadshed.LINKED and "b" * 64 in loadshed.LINKED
+    assert loadshed.snapshot()["owner_lane"]["linked_keys"] == 1
