@@ -15,6 +15,7 @@ backend/event_registry.py
 backend/permissions.py
 backend/requirements.txt
 backend/routers/demand_register.py
+backend/routers/history.py
 backend/routers/owner_app.py
 backend/routers/staff.py
 backend/routers/visits.py
@@ -35,6 +36,8 @@ backend/services/waivers.py
 backend/tests/test_bk2_numbers.py
 backend/tests/test_cm_read_model_owner.py
 backend/tests/test_error_registry.py
+backend/tests/test_ha_around.py
+backend/tests/test_index_audit.py
 backend/tests/test_ka_keepalive.py
 backend/tests/test_mc1_company_lock.py
 backend/tests/test_mc2_company.py
@@ -56,6 +59,7 @@ backend/tools/lab/bk2_race_lab.py
 backend/tools/lab/bk2_race_run.sh
 backend/tools/lab/bk2_speed_ab.py
 backend/tools/lab/bk2_speed_run.sh
+backend/tools/lab/ha_around_ab.py
 backend/tools/lab/oa1_browser.py
 backend/tools/lab/oa1_gate.sh
 backend/tools/lab/oa1_grep.py
@@ -85,12 +89,14 @@ frontend/src/components/admin/OwnerAppCard.jsx
 frontend/src/pages/Settings.jsx
 memory/product/FORK_GUIDE.md
 memory/product/HANDOFF_builder_lab.md
+memory/product/MASTER_GUIDE.md
 memory/product/golden_rules.md
 memory/product/overview.md
 memory/product/phaseCM/journeys.md
 memory/product/phaseCM/requirement.md
 memory/product/phaseGR3/journeys.md
 memory/product/phaseGR3/requirement.md
+memory/product/phaseHA/requirement.md
 memory/product/phaseKA/requirement.md
 memory/product/phaseMG/journeys.md
 memory/product/phaseMG/requirement.md
@@ -210,6 +216,17 @@ memory/qa/phaseGR3/tags_new.txt
 memory/qa/phaseGR3/tree_proof.json
 memory/qa/phaseGR3/tree_proof.py
 memory/qa/phaseGR3/wt_vs_tree.py
+memory/qa/phaseHA/evidence/ab_1.json
+memory/qa/phaseHA/evidence/ab_2.json
+memory/qa/phaseHA/evidence/ab_3.json
+memory/qa/phaseHA/evidence/ab_final.json
+memory/qa/phaseHA/evidence/boot.json
+memory/qa/phaseHA/evidence/iso_proof.md
+memory/qa/phaseHA/evidence/jrn771_ha.txt
+memory/qa/phaseHA/evidence/jrn771_main.txt
+memory/qa/phaseHA/evidence/merge_gate.txt
+memory/qa/phaseHA/evidence/suites.txt
+memory/qa/phaseHA/ha_report.md
 memory/qa/phaseKA/evidence/dry_ka_excerpt.txt
 memory/qa/phaseKA/evidence/dry_parent_excerpt.txt
 memory/qa/phaseKA/evidence/dry_parent_rc.txt

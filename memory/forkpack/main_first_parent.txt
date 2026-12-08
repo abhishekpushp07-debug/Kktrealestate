@@ -1,3 +1,8 @@
+685d5ad docs: HA — merge section in ha_report
+d8504bd merge ha (History around always includes the clicked change)
+3d03614 docs: phaseHA brief, MASTER_GUIDE EL owner decisions (6-digit lock / 10-digit unlock, app Unlink = company panic lock), FORK_GUIDE §C row 5‴ + §5 item 8 (app decisions), overview F-120
+4b4f67a Builder ki aakhri report aa gayi hai. Usme koi nayi baat nahi hai, sab wahi hai jo maine upar bataya. Kaam ek saaf jagah par ruka hua hai.
+46472cd forkpack: pause point — main_r7_to_main.patch.gz regenerated (791 files), tags/branches/SHA256SUMS
 858f0f3 tests: e2e tester files after OA2-r5 + TO merges (iteration 78: tests/oa2r5/test_tscheck_oa2r5_fair_lane_e2e.py + reports)
 cc7b39c forkpack: TO + SR0 — main_r7_to_main.patch.gz regenerated (785 files), tags/branches/SHA256SUMS
 ba81691 docs: FORK_GUIDE §8 TO finding (+ b2 around finding, old_wt2 deleted) + forkpack README lines (TO merged, SR0)

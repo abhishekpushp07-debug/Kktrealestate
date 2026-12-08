@@ -3,6 +3,7 @@ phase-bk2-merged 8f433a3 -> d5e94a7 MG: bk2 merged into main (d5e94a7), gate PAS
 phase-cm b94b0c7 -> 555746e phase-cm: a read-model flush never consumes another company's marks (CM, REQ-1257…1266). Fix commit dd22b23 + report 555746e on main b5692e6. Q-282 matrix alone 10/10 (5 rs + 5 sa); Q-283 regression tests main 5 fail / cm 7/7; Q-284 every p95 equal or better; Q-285 full sa 1595/0, rs 1595 + 2 load flakes green alone 3/3 (also on main), isolation 0 leaks, boot PASS. Trial merge onto oa2 conflict-free, merged CM+BK2/OA1/OA2 tests 50/0 sa+rs. Report memory/qa/phaseCM/cm_fix_report.md. Tagged 2026-12-07 08:32 UTC.
 phase-cm-merged e495622 -> 4b59ef7 MG: cm merged into main (4b59ef7), gate PASS
 phase-cm-merged-attempt1 e3a38ef -> 5bd07fa MG attempt 1 (superseded: final suite found the unregistered owner-app error codes; main reset to pre-merge-oa2)
+phase-ha-merged 02cf7c6 -> d8504bd HA: ha merged into main (d8504bd), gate PASS
 phase-ka 664e8eb -> 936a06c KA: uvicorn 0.27.1 (no dropped calls), on phase-oa2-r1 99c8f00
 phase-ka-merged fc7dd88 -> 658dc99 MG: ka (phase-ka-r2 + reports) merged into main (658dc99), uvicorn 0.27.1 in the preview env, gate PASS
 phase-ka-merged-attempt1 31b035e -> 88a36c0 MG attempt 1 (superseded: final suite found the unregistered owner-app error codes; main reset to pre-merge-oa2)
@@ -24,6 +25,7 @@ phase-to-merged 386ad60 -> 248d43e TO: test-order leak fix merged into main (248
 pre-merge-bk2 a127567 -> 5d8befd MG: main before merging bk2
 pre-merge-cm 35ed0e5 -> b7bf33f MG: main before merging cm (attempt 2)
 pre-merge-cm-attempt1 93bac2c -> 44f8994 MG attempt 1 (superseded: final suite found the unregistered owner-app error codes; main reset to pre-merge-oa2)
+pre-merge-ha e993df6 -> 3d03614 HA: main before merging ha
 pre-merge-ka 830d81e -> 921e863 MG: main before merging ka (attempt 2)
 pre-merge-ka-attempt1 fad00e8 -> 24a1db0 MG attempt 1 (superseded: final suite found the unregistered owner-app error codes; main reset to pre-merge-oa2)
 pre-merge-oa1 81e7bf1 -> 55d66ca MG: main before merging oa1

@@ -7,9 +7,9 @@ from phase-release-7 (cd3112c) after a platform fork. Full history (all branches
 
 | File | What |
 |---|---|
-| `main_r7_to_main.patch.gz` | `git diff --binary phase-release-7 <main> -- . ':!memory/forkpack'` (791 files; main = the latest docs commit; the forkpack itself is carried by this folder) |
+| `main_r7_to_main.patch.gz` | `git diff --binary phase-release-7 <main> -- . ':!memory/forkpack'` (808 files; main = the latest docs commit; the forkpack itself is carried by this folder) |
 | `main_first_parent.txt` | main's first-parent history phase-release-7..main (merge commits + docs commits) |
-| `main_files.txt` | the 791 paths the patch changes |
+| `main_files.txt` | the 808 paths the patch changes |
 | `tags.txt`, `branches.txt` | every tag (object -> commit, subject) and branch head at regeneration time |
 | `mg_lab_scripts.tar.gz` | /root/mg scripts (snap.js, snapdiff.py, mg.sh, gate.sh, iso.sh, runf.sh, final.sh, matrix2.sh, steps.md) + /root/HANDOFF_mg.md |
 | `oa2r2_lab_scripts.tar.gz`, `ka_lab_scripts.tar.gz`, `root_lab_scripts.tar.gz`, `oa2_r1_evidence.tar.gz` | earlier pockets' lab scripts / evidence |
@@ -46,3 +46,4 @@ git commit -q -m "restore main (Release 8 candidate) from the forkpack"
 - 2026-12-08 08:04 UTC OA2-r5: **phase-oa2r5-merged** = merge commit ffd6fcf (pre-merge-oa2r5 = 2b34963; oa2r5 = bd870ca). Gate: build ffd6fcf, SERVED == FRESH, openapi 200, DB diff speed_samples +1 only, own+static 96/96 sa+rs, isolation 0 leaks.
 - 2026-12-08 13:47 UTC TO: **phase-to-merged** = merge commit 248d43e (pre-merge-to = af26941; to = 25d743c). Gate: build 248d43e, SERVED == FRESH, openapi 200, DB diff speed_samples +1 only, own+static 41/41 sa+rs, isolation 0 leaks. Then SR0 docs-only commit (AGENTS.md, CLAUDE.md, rule 6, phaseSR/, phaseR8/; no restart needed).
 - 2026-12-08 14:11 UTC PAUSE (owner request: save to GitHub, deploy later): main = this forkpack commit; TO + SR0 merged; e2e iteration 78 (OA2-r5 retest) PASS; tester files committed. Next: the 3rd e2e owner cycle by the orchestrator, then the R8 gate per memory/product/phaseR8/.
+- 2026-12-08 19:03 UTC HA: **phase-ha-merged** = merge commit d8504bd (pre-merge-ha = 3d03614; ha = 82b5f4c). Gate: build d8504bd, SERVED == FRESH, openapi 200, DB diff = nightly DAILY_DUES sends (notifications +809, job_runs +18; 00:30 IST run) + speed_samples +2, own+static 98/98 sa+rs, isolation 0 leaks. Report memory/qa/phaseHA/ha_report.md.
