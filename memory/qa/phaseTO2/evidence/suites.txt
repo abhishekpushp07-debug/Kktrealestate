@@ -1,0 +1,13 @@
+full_sa/shard_1.result.txt: 329 passed, 7 skipped, 3 warnings in 454.77s (0:07:34)
+full_sa/shard_2.result.txt: 444 passed, 2 warnings in 617.92s (0:10:17)
+full_sa/shard_3.result.txt: 425 passed, 4 skipped, 6 warnings in 633.61s (0:10:33)
+full_sa/shard_4.result.txt: 456 passed, 3 skipped, 13 warnings in 260.87s (0:04:20)
+full_rs/shard_1.result.txt: 331 passed, 5 skipped, 3 warnings in 460.94s (0:07:40)
+full_rs/shard_2.result.txt: 444 passed, 2 warnings in 625.87s (0:10:25)
+full_rs/shard_3.result.txt: 425 passed, 4 skipped, 6 warnings in 689.42s (0:11:29)
+full_rs/shard_4.result.txt: 456 passed, 3 skipped, 13 warnings in 281.41s (0:04:41)
+shuf1/shard_1.result.txt: 1653 passed, 15 skipped, 17 warnings in 2242.84s (0:37:22)
+shuf1/shard_2.result.txt: 
+shuf1/shard_3.result.txt: 
+shuf1/shard_4.result.txt: 
+static: 47 passed, 2 warnings in 53.41s
