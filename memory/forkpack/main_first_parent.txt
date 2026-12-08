@@ -1,3 +1,5 @@
+858f0f3 tests: e2e tester files after OA2-r5 + TO merges (iteration 78: tests/oa2r5/test_tscheck_oa2r5_fair_lane_e2e.py + reports)
+cc7b39c forkpack: TO + SR0 — main_r7_to_main.patch.gz regenerated (785 files), tags/branches/SHA256SUMS
 ba81691 docs: FORK_GUIDE §8 TO finding (+ b2 around finding, old_wt2 deleted) + forkpack README lines (TO merged, SR0)
 48581ad docs (SR0): AGENTS.md (the rules, exact text from phaseSR) + CLAUDE.md (one line -> AGENTS.md); golden_rules rule 6 SIMPLICITY FIRST, phaseSR/, phaseR8/, FORK_GUIDE §C row 6 + §5 item 0, overview F-119. Docs only: no restart needed
 a457649 docs: TO — merge section in to_report

@@ -1,7 +1,7 @@
 bk2 77d429b bk2: restore phase-bk2 (old tip c17c937) from /root/bk2wt after the 2026-12-05 fork
 cm 555746e cm: fix report (memory/qa/phaseCM/cm_fix_report.md + fix_evidence): Q-282 10/10, Q-283 main 5 fail → cm 7/7, Q-284 equal or faster, Q-285 0/0/0, trial merge onto oa2 clean
 ka f365266 oa2-r2: report (memory/qa/phaseOA2r2/oa2r2_report.md + evidence): (a) B023 bound, (b) b-T mc1 fixture isolation (polluter test_index_audit → company_scope._boot lock globals), Q-286 sa 1627/0 rs 1629/0, Q-287 0 paths, trial merge cm clean 63/63
-main ba81691 docs: FORK_GUIDE §8 TO finding (+ b2 around finding, old_wt2 deleted) + forkpack README lines (TO merged, SR0)
+main 858f0f3 tests: e2e tester files after OA2-r5 + TO merges (iteration 78: tests/oa2r5/test_tscheck_oa2r5_fair_lane_e2e.py + reports)
 oa1 076e6f7 oa1: restore phase-oa1 (old tip f95a751) from /root/oa1wt after the 2026-12-05 fork
 oa2 63371c2 oa2-r3 (MG find): errors.py registers the 7 owner-app codes (BAD_FILTER, LINK_CHANGED, LINK_PENDING, REPORT_NOT_FOUND, SLOW_DOWN, TOO_MANY_LINKED, TOO_MANY_PENDING) and the 4 statuses OA1/OA2 use (LINK_EXPIRED 409, LINK_REVOKED 401, NO_OWNER 409, NOT_ALLOWED 403); test_error_registry scans its own tree instead of /app/backend, which hid this on every branch gate. Registry is a contract only (no runtime use): behaviour identical
 oa2r4 b41e234 oa2-r4: report (memory/qa/phaseOA2r4/oa2r4_report.md + evidence): JRN-747 main 5 F -> r4 6/6, Q-290 0 x 503 / 0 dropped in 6+6 lab runs, Q-291 +0.1 %, suites rs 1642/0 sa 1638/2 (format fixed; nightly_heal = pre-existing order failure, same on main)
