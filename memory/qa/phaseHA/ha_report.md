@@ -78,3 +78,13 @@ The run was repeated 3 times with the first tool version, then once more (`ab_fi
   - I stopped the run and removed clean worktrees: my `ha_mainwt` and `ha_r7wt`, plus the merged `towt` and `oa2r5wt` (their branches are kept).
   - Free space went from 686 to 2182 MB, and the full suites were re-run from scratch.
   - Root rule from now on: keep ≥ 1.5 GB free at all times, and remove each worktree as soon as its branch is merged.
+
+## Merge (MG method)
+`pre-merge-ha` = 3d03614. `git merge --no-ff ha` → **d8504bd**, tagged `phase-ha-merged`.
+- No conflicts and no dependency changes; 0 frontend files changed. Runtime change: `routers/history.py` only.
+- **Preview after the backend restart:** health shows build d8504bd with start-up done, openapi returns 200, and SERVED == FRESH.
+- **DB diff pre → post:**
+  - `notifications` +809 (demand.overdue 800, visit.nudge 9) and `job_runs` +18 come from the nightly **DAILY_DUES** run at 00:30 IST (19:00 UTC; it ran at that time on Dec 5–8 too). Its sends landed at 19:04, inside the snapshot window. The merge touches no messaging code.
+  - Also: `idempotency_claims` −3 (TTL expiry) and `speed_samples` +2 (boots).
+  - Lesson: also keep merges out of 18:55–19:10 UTC.
+- **Own + static tests:** 98/98 in both sa and rs. Isolation: PASS, 0 leaks, 0 5xx. Gate output: `evidence/merge_gate.txt`.
