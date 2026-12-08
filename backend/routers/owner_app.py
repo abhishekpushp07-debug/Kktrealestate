@@ -179,9 +179,11 @@ async def lane_keys_loop():
         try:
             home = await _home()
             rows = await db.owner_app_links.find(
-                {"company_id": home, "status": "linked"}, {"_id": 0, "key_hash": 1}
-            ).to_list(loadshed.GOOD_MAX)
-            loadshed.set_linked({r["key_hash"] for r in rows if r.get("key_hash")})
+                {"company_id": home, "status": {"$in": ["pending", *O.LIVE]}}, {"_id": 0, "key_hash": 1, "poll_hash": 1}
+            ).to_list(
+                loadshed.GOOD_MAX
+            )  # a phone waiting for approval polls with its poll secret: never starved either
+            loadshed.set_linked({h for r in rows for h in (r.get("key_hash"), r.get("poll_hash")) if h})
         except Exception:
             log.exception("owner-app lane keys refresh failed")
         await asyncio.sleep(loadshed.LINKED_REFRESH_S)
