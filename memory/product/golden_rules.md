@@ -47,6 +47,27 @@ Above all: "the ultra-capable, ultra-fast, lightning-speed, ultra-powerful, and 
 4. Don't stop work. If stuck on a permission, a failing test or storage, keep working on another safe part. Put necessary cost or storage decisions in front of the owner in time.
 5. Give your best: the fastest, lightest, most capable and powerful, but never at the cost of quality and safety.
 
+## Owner's rule 6 (2026-12-08): SIMPLICITY FIRST. It applies to every line written from now on
+Owner's words: **"simplicity first: minimum code, any overengineering shows at a glance."** And: "question every single big picture abstraction, and ruthlessly cut the number of branches and LOC by 2-4x. have extreme simplicity, strictly typed code, discriminated unions, and look up ai linting rules."
+
+How we apply it, the safe way (orchestrator decision, same day):
+- **New code, now:**
+  - write the minimum code that meets the requirement, and nothing "for later" (YAGNI);
+  - make a new abstraction only when 2 real call sites exist today;
+  - full type hints on every new or changed Python function, and Pydantic models for every request/response;
+  - variants are discriminated unions (a `kind` literal field + `Field(discriminator="kind")`), not loose dicts or flag soup;
+  - early returns, not nested branches;
+  - no `noqa` / `eslint-disable` to dodge a complexity rule.
+- **Every pocket report** states LOC added/removed and the branches added, and questions its own abstractions.
+- **Old code is cut only the pocket way:** one module per pocket, AFTER Release 8 is published. Each needs a proof that the output is byte-identical (KKT harness 384 + FIN 396, suites, speed). Never a big-bang rewrite. Rule 1 (protect what is built) still comes first.
+- **The machine enforces it (pocket SR1, after R8):** a lint "ratchet". Ruff C901 (≤ 10), PLR0911/0912/0915 (returns ≤ 6, branches ≤ 12, statements ≤ 40), ESLint complexity ≤ 10, max-depth ≤ 4, max-lines-per-function ≤ 60, and `noInlineConfig`.
+  - Today's violations are a baseline that may only go DOWN.
+  - Pyright strict on the modules each pocket touches.
+- **The canonical text for every agent:** /app/AGENTS.md (CLAUDE.md points to it).
+
+## Owner's latest words on the rules (2026-12-08)
+"Always work in small and perfect pockets. Work in a way such that editing or working in a packet will not effect or disturb another packsts. Do not rush. Give your best. Be very, very sensitive to what we have already built. We are at the last phase… the world's lightest, most efficient, most powerful, ultra-capable platform for my needs, and that must be perfect." And: "Never stop. I give you full authority." The orchestrator decides; the owner acts only on Republish (never Replace) and on secrets cards.
+
 **Authority (owner, 2026-11-27):** "Technical फैसले मैं लूँगा, बार-बार सवाल नहीं करूँगा. तुम्हारा भरोसा और authority लेकर काम जारी रखूँगा. नया खर्च या irreversible कदम ही अलग approval के लिए आएगा."
 - Meaning: the orchestrator takes the technical decisions without repeated questions, and keeps working under the owner's trust and authority.
 - Only NEW COST or IRREVERSIBLE steps go to the owner for separate approval.

@@ -50,7 +50,7 @@ Read this file first, top to bottom. It says where everything is, what is live, 
 | 5 | **e2e_tester** on preview: BK2 + OA1 + OA2 + KA journeys, ≤ 8 rows, writes only in TS7101 (or TS7202/TS4821 when flats are needed), never in KKT | §4c.2 | preview | /app/e1_test_reports/iteration_N.json |
 | 5′ | **e2e results after MG (2026-12-07):** iteration_74: 7 pass, 0 fail, 2 blocked (the KKT Owner had no staff phone/PIN). iteration_75: the Owner's phone/PIN was set through the product flow on preview only (KK0001 / 9876598001 / 482916); approve, key-once and revoke all pass. iteration_76: link, key-once and unlink→401 pass. **Real gap found:** a 140-concurrent burst from one device got about 29 × 503 OVERLOADED, because the global in-flight cap (loadshed 64) counts owner calls, so website calls could be shed too. **Pocket OA2-r4** gives the owner app its own lane. /me, the 5 reports by `code` (the catalog id is lowercase `fin-1`) and NOPE 404 are re-run after OA2-r4, in a 3rd authorised KKT preview cycle | [phaseOA2r4/](phaseOA2r4/requirement.md) REQ-1282…1288, Q-290…291, JRN-747…752 | branch oa2r4 from main → merged with the MG gate | tag phase-oa2r4-merged |
 | 5″ | **OA2-r4 DONE**: phase-oa2r4-merged = d54acfe, main ebaabfd; burst 0 × 503 and website 2xx (lab 6/6 + e2e iteration 77). Then **OA2-r5** (fake tokens can crowd out the real Owner's phone: known-good lane, a tiny unverified sub-lane, a negative cache) → **TO** (nightly_heal order leak, already on main c91f62b; diagnose the exact leftover, plus 2 shuffled full runs) → the 3rd e2e owner cycle (/me, 5 reports by `code`, NOPE) → the Release-8 gate | [phaseOA2r5/](phaseOA2r5/requirement.md) REQ-1289…1295, Q-292…293, JRN-753…758; [phaseTO/](phaseTO/requirement.md) REQ-1296…1299, Q-294, JRN-759…760 | branches oa2r5, then to, each merged with the MG gate | tags phase-oa2r5-merged, phase-to-merged |
-| 6 | **Release-8 gate** (§4c.3, same depth as R6/R7, vs phase-release-7) | §4c.3 | lab copies | tag phase-release-8; qa/release8/release8_report.md + owner_notes.md |
+| 6 | **Release-8 gate** (§4c.3, same depth as R6/R7, vs phase-release-7). Full plan in [phaseR8/](phaseR8/requirement.md): REQ-1300…1306, Q-295…296, JRN-761…767, 15 checks. Runs after TO is merged AND the 3rd e2e owner cycle passes; main is frozen from then on | §4c.3 + phaseR8/ | lab copies | tag phase-release-8; qa/release8/release8_report.md + owner_notes.md |
 | 7 | Tell the owner "safe to publish": **Republish, never Replace**, plus 3 post-publish checks | §1 | — | — |
 
 ### D. Rules for every pocket (the golden rules + the traps already hit)
@@ -334,6 +334,11 @@ Kept for reference. The status above supersedes it.
 4. Tag phase-release-8, write qa/release8/release8_report.md + owner_notes.md in plain words, freeze /app, and tell the owner "safe to publish" with 3 post-publish checks.
 
 ## 5. Roadmap after Release 8 (the orchestrator's decided order)
+0. **Owner rule 6, SIMPLICITY FIRST** ([phaseSR/](phaseSR/requirement.md)). SR0 (/app/AGENTS.md + CLAUDE.md, docs-only) lands BEFORE the R8 gate, right after TO. After Release 8 is published:
+   - **SR1** the lint ratchet (C901/PLR091x + ESLint complexity/depth/length, baseline only goes down, no inline disables);
+   - then **SP1–SP4**, one module per pocket (the owner-app lane → owner_app router → read_models → gapless), cutting LOC and branches 2–4x where honest, with byte-identical outputs;
+   - after that, SP pockets alternate with feature pockets, ranked by the SR1 map.
+   Every new pocket below follows AGENTS.md from day one.
 1. **OA3a, owner-app reports group 2:** CUS-1, SAL-1, UNI-BOOK, CASH-DAY (P5 Day Book for KKT), HISTORY. Same engine and same proof depth as OA2 (tie-out vs website, P5 scan, isolation, cache).
 2. **OA3b:** the remaining 23 catalogued reports (see docs/owner-app/REPORTS.md, 33 reports in total).
 3. **EL, emergency lock** (MASTER_GUIDE "EL" section; the owner's wishes):
