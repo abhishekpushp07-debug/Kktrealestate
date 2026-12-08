@@ -8,6 +8,7 @@ import os
 import random
 import sys
 import time
+from datetime import datetime, timedelta
 from pathlib import Path
 
 import requests
@@ -20,8 +21,6 @@ from oa2r4_burst import p95
 
 def window_rows(raw, rid: str) -> int:
     """The person's raw rows in the clicked row's ±30 min window (hot + archive): a difference is allowed only above 300."""
-    from datetime import datetime, timedelta
-
     r = raw.audit_logs.find_one({"id": rid}) or raw.audit_logs_archive.find_one({"id": rid})
     t = datetime.fromisoformat(r["created_at"])
     q = {
@@ -48,19 +47,26 @@ def main() -> int:
     h = {"Authorization": "Bearer " + L.tok["owner"]}
     raw = MongoClient(os.environ["MONGO_URL"])[a.db]
     colls = [raw.audit_logs, raw.audit_logs_archive]
-    per = {}
-    for c in colls:
-        for g in c.aggregate([{"$group": {"_id": "$actor_id", "n": {"$sum": 1}}}]):
-            per[g["_id"]] = per.get(g["_id"], 0) + g["n"]
-    quiet = [k for k, n in per.items() if n <= 300]  # every window of these people holds <= 300 rows
     rnd = random.Random(7)
-    pool = [r["id"] for c in colls for r in c.find({"actor_id": {"$in": quiet}}, {"_id": 0, "id": 1})]
-    small = rnd.sample(pool, min(a.n, len(pool)))
+    hour = {}  # (actor, "YYYY-MM-DDTHH") -> rows; a ±30 min window spans at most 2 hours
+    for c in colls:
+        for g in c.aggregate(
+            [{"$group": {"_id": {"a": "$actor_id", "h": {"$substr": ["$created_at", 0, 13]}}, "n": {"$sum": 1}}}]
+        ):
+            k = (g["_id"]["a"], g["_id"]["h"])
+            hour[k] = hour.get(k, 0) + g["n"]
+
+    def quiet_hour(r: dict) -> bool:
+        h = datetime.fromisoformat(r["created_at"][:13] + ":00:00+00:00")
+        near = [(h + timedelta(hours=d)).strftime("%Y-%m-%dT%H") for d in (-1, 0, 1)]
+        return sum(hour.get((r["actor_id"], x), 0) for x in near) <= 300
+
+    proj = {"$project": {"_id": 0, "id": 1, "actor_id": 1, "created_at": 1}}
+    pool = [r["id"] for c in colls for r in c.aggregate([{"$sample": {"size": 20000}}, proj]) if quiet_hour(r)]
+    small = rnd.sample(pool, min(a.n, len(pool)))  # ±30 min of these sits inside 3 hours holding <= 300 rows
     large = []
     for c in colls:
-        for r in c.aggregate(
-            [{"$match": {"actor_id": {"$nin": quiet}}}, {"$sample": {"size": 300}}, {"$project": {"_id": 0, "id": 1}}]
-        ):
+        for r in c.aggregate([{"$sample": {"size": 300}}, {"$project": {"_id": 0, "id": 1}}]):
             if len(large) < 100 and window_rows(raw, r["id"]) > 300:
                 large.append(r["id"])
     sample, is_large = small + large, set(large)
