@@ -34,3 +34,10 @@ Evidence: `evidence/` (import before/after, alone before/after, suites).
 `tests/test_r1_screens.py` is part of every full suite since R1. It opens a Chromium browser on the **preview URL** (`/app/frontend/.env`) and logs in as admin@kkt.in. Its docstring says it only reads.
 
 This sits uneasily with the standing rule against builder browser logins on preview. I am only raising it here; the suite was left as is.
+
+## Merge (MG method)
+`pre-merge-to2` = c985e4f. `git merge --no-ff to2` → **a469c01**, tagged `phase-to2-merged`.
+- No conflicts, no dependency changes, 0 frontend files, **0 runtime files**.
+- **No manual restart.** The preview backend runs `uvicorn --reload`, so the changed `backend/tools/golden.py` triggered a hot reload by itself. Health shows build a469c01 with start-up done, and openapi returns 200.
+- **DB diff pre → post:** `speed_samples` +1 only, which is that reload's boot sample. SERVED == FRESH.
+- **Own + static tests:** 47/47 in both sa and rs. Isolation: PASS, 0 5xx. Gate output: `evidence/merge_gate.txt`.
