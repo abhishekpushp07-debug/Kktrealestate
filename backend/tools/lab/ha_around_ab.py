@@ -56,14 +56,17 @@ def main() -> int:
             k = (g["_id"]["a"], g["_id"]["h"])
             hour[k] = hour.get(k, 0) + g["n"]
 
-    def quiet_hour(r: dict) -> bool:
-        h = datetime.fromisoformat(r["created_at"][:13] + ":00:00+00:00")
+    def quiet(k: tuple) -> bool:
+        h = datetime.fromisoformat(k[1] + ":00:00+00:00")
         near = [(h + timedelta(hours=d)).strftime("%Y-%m-%dT%H") for d in (-1, 0, 1)]
-        return sum(hour.get((r["actor_id"], x), 0) for x in near) <= 300
+        return sum(hour.get((k[0], x), 0) for x in near) <= 300
 
-    proj = {"$project": {"_id": 0, "id": 1, "actor_id": 1, "created_at": 1}}
-    pool = [r["id"] for c in colls for r in c.aggregate([{"$sample": {"size": 20000}}, proj]) if quiet_hour(r)]
-    small = rnd.sample(pool, min(a.n, len(pool)))  # ±30 min of these sits inside 3 hours holding <= 300 rows
+    keys = [k for k in hour if k[1] and quiet(k)]
+    small = []  # ±30 min of a row in a quiet hour sits inside 3 hours holding <= 300 rows
+    for who, hh in rnd.sample(keys, min(a.n, len(keys))):
+        q = {"actor_id": who, "created_at": {"$gte": hh, "$lt": hh + "~"}}
+        r = raw.audit_logs.find_one(q, {"_id": 0, "id": 1}) or raw.audit_logs_archive.find_one(q, {"_id": 0, "id": 1})
+        small.append(r["id"])
     large = []
     for c in colls:
         for r in c.aggregate([{"$sample": {"size": 300}}, {"$project": {"_id": 0, "id": 1}}]):
