@@ -105,7 +105,12 @@ def main() -> int:
         elif rid in is_large:
             body = json.loads(got["b"][1])["items"] if got["b"][0] == 200 else []
             diff.append(
-                {"id": rid, "window_rows": 301, "has_clicked": any(x["id"] == rid for x in body), "b_rows": len(body)}
+                {
+                    "id": rid,
+                    "window_over_300": True,
+                    "has_clicked": any(x["id"] == rid for x in body),
+                    "b_rows": len(body),
+                }
             )
         elif got["a"][0] == got["b"][0] != 200:
             same += 1  # the same refusal (its request_id differs)
@@ -128,7 +133,8 @@ def main() -> int:
     R["p95_change_pct_large"] = round(100 * (R["p95_ms"]["b_large"] / R["p95_ms"]["a_large"] - 1), 1) if large else None
     R["large_missing_clicked"] = sum(1 for d in diff if not d.get("has_clicked", True))
     R["small_not_identical"] = len(small) - same
-    R["PASS"] = not other and same == len(small) and R["large_missing_clicked"] == 0
+    R["large_over_301"] = sum(1 for d in diff if d["b_rows"] > 301)
+    R["PASS"] = not other and same == len(small) and R["large_missing_clicked"] == 0 and R["large_over_301"] == 0
     Path(a.out).write_text(json.dumps(R, indent=1))
     print(json.dumps(R)[:600])
     return 0 if R["PASS"] else 1
