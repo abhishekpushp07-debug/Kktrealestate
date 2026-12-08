@@ -54,7 +54,7 @@ def main() -> int:
         else []
     )
     small, large = [], []
-    for rid in random.Random(7).sample(ids, min(20000, len(ids))):
+    for rid in random.Random(7).sample(ids, min(80000, len(ids))):
         big = window_rows(raw, rid) > 300
         if big and len(large) < 100:
             large.append(rid)
@@ -80,6 +80,8 @@ def main() -> int:
             diff.append(
                 {"id": rid, "window_rows": 301, "has_clicked": any(x["id"] == rid for x in body), "b_rows": len(body)}
             )
+        elif got["a"][0] == got["b"][0] != 200:
+            same += 1  # the same refusal (its request_id differs)
         elif got["a"][0] != 200 or got["b"][0] != 200:
             other[rid] = (got["a"][0], got["b"][0])
         else:
