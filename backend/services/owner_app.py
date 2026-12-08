@@ -7,6 +7,7 @@ import secrets
 from datetime import UTC, datetime, timedelta
 
 from db import db
+from services import loadshed
 from utils import new_id, now_iso, write_audit
 
 PERM = "ownerapp.phone.link"  # REQ-1148 `ownerapp.link` (the registry's module.feature.action form; alias kept)
@@ -61,6 +62,7 @@ async def end(link: dict, status: str, actor: dict | None, action: str, ip: str 
         {"id": link["id"], "status": link["status"]},
         {"$set": {"status": status, "ended_at": now_iso(), "ended_reason": ENDED.get(status, status)}},
     )
+    loadshed.forget(link.get("key_hash"))  # r5 (REQ-1293): an ended link's key is known-good no more, at once
     if r.modified_count:
         await write_audit(_who(actor, link), action, "owner_app_link", link["id"], after=_after(action, link, extra), ip=ip,
                           company_id=link["company_id"])  # fmt: skip

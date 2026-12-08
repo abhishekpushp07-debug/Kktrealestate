@@ -21,9 +21,9 @@ from deps import _apply_perms, _current_roles_version, enforce_rate_limit, get_c
 from reports_powerful import base as B
 from reports_powerful.fin1 import clock
 from routers import powerful as PW
+from services import loadshed, rbac, ttlcache
 from services import owner_app as O
 from services import owner_app_reports as OR
-from services import rbac, ttlcache
 from services import staff_auth as S
 from services.p5_label import p5_json_bytes
 from services.report_access import may_open
@@ -135,7 +135,12 @@ async def device(request: Request, _turn=Depends(turn)) -> tuple[dict, dict]:
     if hit and hit[0] == stamp and hit[1] > time.monotonic() and await _still_on(home, hit[2][1]["id"]):
         link, user, co, eff = hit[2]  # r1: unchanged since this key was last checked (no audited write anywhere since)
     else:
-        link, user, co, eff = await _check(request, home, key)
+        try:
+            link, user, co, eff = await _check(request, home, key)
+        except ApiError as e:
+            if key and e.code == "LINK_REVOKED":
+                loadshed.mark_bad(key)  # r5 (REQ-1292): its next calls get a pre-built 401 for a short while
+            raise
         if len(_AUTH) > 5000:
             _AUTH.clear()
         timed = await db.user_direct_permissions.find_one(
@@ -143,6 +148,7 @@ async def device(request: Request, _turn=Depends(turn)) -> tuple[dict, dict]:
         )
         if not timed:  # a time-limited grant ends with no write: such a person is checked on every call
             _AUTH[kh] = (stamp, time.monotonic() + AUTH_TTL_S, (link, user, co, eff))
+    loadshed.mark_good(key)  # r5 (REQ-1289): the real auth accepted it, so it uses the full lane
     seen = link.get("last_seen_at")
     if not seen or datetime.fromisoformat(seen) < datetime.now(UTC) - timedelta(seconds=60):
         link["last_seen_at"] = now_iso()
@@ -266,6 +272,7 @@ async def poll_link(request: Request):
             {"$set": {"status": "linked", "key_hash": O.sha(key), "linked_at": now_iso()}},
         )
         if r.modified_count:
+            loadshed.mark_good(key)  # r5: a key just issued is never queued behind unverified tokens on this process
             return JSONResponse(
                 {"state": "approved", "token": key, "message": "This phone is linked"}, headers=NO_STORE
             )
