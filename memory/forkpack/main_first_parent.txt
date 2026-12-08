@@ -1,3 +1,10 @@
+43920cf docs: OA2-r5 — merge section in oa2r5_report + phase-oa2r5-merged forkpack README line
+ffd6fcf merge oa2r5 (fair owner-app lane)
+2b34963 docs: phaseOA2r5 + phaseTO briefs, FORK_GUIDE §C row 5″, overview F-117/F-118
+ebaabfd tests: e2e iteration 77 copy (e1_test_reports)
+442e756 docs: OA2-r4 report — iteration 77 e2e retest
+19d3954 tests: e2e tester files after OA2-r4 merge (iteration 77: backend/e1_tests/test_tscheck_oa2r4_lane_e2e.py + report)
+ba267f4 forkpack: OA2-r4 — main_r7_to_main.patch.gz regenerated (612 files), tags/branches/SHA256SUMS
 0d0a072 docs: OA2-r4 — merge section in oa2r4_report + phase-oa2r4-merged forkpack README line
 d54acfe merge oa2r4 (owner-app lane)
 c91f62b tests: e2e tester files after MG (iterations 74–76: backend/e1_tests/test_tscheck_mg_*.py + e1_test_reports), committed as-is
