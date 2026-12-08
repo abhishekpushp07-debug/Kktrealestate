@@ -88,3 +88,83 @@ The run was repeated 3 times with the first tool version, then once more (`ab_fi
   - Also: `idempotency_claims` −3 (TTL expiry) and `speed_samples` +2 (boots).
   - Lesson: also keep merges out of 18:55–19:10 UTC.
 - **Own + static tests:** 98/98 in both sa and rs. Isolation: PASS, 0 leaks, 0 5xx. Gate output: `evidence/merge_gate.txt`.
+
+---
+
+# HA-r1 — sign-in entries in History "around" (REQ-1317…1320, JRN-774…775)
+
+The e2e run (iteration_78) found that "around" returned `items: []` for **Signed in** entries: 17/17 in TS7101.
+- `rows_where()` read only the change collections.
+- The person was taken from `actor_id`, but sign-in rows carry `user_id`, so the query became `actor_id: None`. That matched system and no-person rows instead (REQ-1320).
+
+## The change (branch `ha-r1` from d8abe9e)
+
+**`routers/history.py` `around`:**
+- The person is `actor_id or user_id`.
+- If there is no person, the list is **only the clicked entry**. It never matches `actor_id: None` / system rows.
+- Otherwise, a small inner `near(a, b, n, asc)` (used 3 times: probe, before, after) asks `rows_where` for:
+  - that person's changes (`actor_id`);
+  - that person's sign-in / sign-out / failed rows (`user_id`).
+
+  Both are read over the same ±30 min window with HA's centred > 300 selection.
+- `shape()` is unchanged.
+
+**`services/history.py` `rows_where(..., logins=None)`:**
+- It reuses page()'s two-collection pattern: hot and archive change rows (`LIST_PROJ`), plus hot and archive sign-in rows (`LOGIN_PROJ`) under `build_login_query` (privacy and company scope).
+- The record story (no `logins`) is unchanged.
+- It now does its reads with `asyncio.gather`; rows and order are identical. The first version read the sign-in collections one after the other, and that cost **+4.0…4.2 % p95** on the common path, failing the ±3 % bar (`evidence_r1/ab_v1_sequential.json`). Running the reads in parallel removes that cost.
+
+**LOC and branches:**
+
+| File | LOC | Branches |
+|---|---|---|
+| `routers/history.py` | +8 / −4 | +1 (`if pid else`) |
+| `services/history.py` | +12 / −6 | +1 (`if lq :=`) |
+| `tests/test_ha_r1_around.py` (new) | +68 | |
+| `tests/test_index_audit.py` (sign-in around query) | +6 | |
+| `tools/lab/ha_around_ab.py` | +61 / −26 | |
+
+No new module or helper outside `around`.
+
+## JRN-774: tests first
+
+`tests/test_ha_r1_around.py` sets up, two days back: a change, a sign-in, a sign-out, a failed sign-in by a known person, a failed sign-in by Unknown, and a change row with no person. It checks:
+1. Clicking sign-in / sign-out / known-failed shows itself, the person's change, and their other sign-ins. Unknown and no-person rows stay out.
+2. Clicking the change shows the person's sign-ins.
+3. Clicking the Unknown failed sign-in shows **only itself**.
+
+Results:
+- **main: 5 FAILED.** On main, clicking a sign-in returns the `actor_id: None` row, not the clicked entry (`evidence_r1/jrn774_main.txt`).
+- **ha-r1:** 67 passed, together with ha_around, b2 history and the index audit (`evidence_r1/jrn774_har1.txt`).
+
+## JRN-775: A/B (main d8abe9e vs ha-r1, one scratch `kkt_volume` copy, interleaved)
+
+Sample per run:
+- 313 ≤ 300 windows (300 seeded quiet days plus the real quiet person-hours);
+- 100 windows over 300;
+- 100 known-person sign-in entries.
+
+The volume copy has no Unknown failed sign-ins; that case is covered by JRN-774.
+
+| run | ≤300 byte-identical | ≤300 p50 main → r1 (ms) | ≤300 p95 main → r1 (ms) | >300 p95 main → r1 (ms) | >300 clicked present | sign-in entries OK | sign-in rows added (person's own) |
+|---|---|---|---|---|---|---|---|
+| ab_1 | 313/313 | 19.48 → 19.19 | 33.50 → 33.07 (−1.3 %) | 59.74 → 59.47 | 100/100 | 100/100 | 1 |
+| ab_2 | 313/313 | 19.40 → 19.09 | 31.41 → 30.64 (−2.5 %) | 60.49 → 60.10 | 100/100 | 100/100 | 3 |
+| ab_3 | 313/313 | 19.85 → 19.42 | 35.45 → 34.33 (−3.2 %) | 52.44 → 53.07 | 100/100 | 100/100 | 0 |
+
+- **Byte identity:** wherever the person had no sign-ins in the window, 939/939 answers were byte-identical.
+- **Where answers differ:** only the person's own sign-in rows were added, 4 in total. In every list all rows have one person id.
+  - System rows keep showing other System rows, the same as before: one person id ("system"), with a different job name per row.
+- **Sign-in entries** now return a real window: p95 about 10 → 55 ms, compared with main's empty list.
+
+## Gates
+
+| gate | result |
+|---|---|
+| full sa 4×1 | **1660 passed, 0 failed** |
+| full rs 4×1 | **1662 passed, 0 failed** |
+| shuffled (seed 7) | **1660 passed, 14 skipped, 0 failed** |
+| isolation | PASS, 0 leaks (its first run used a wrong scratch-DB name in my lab script; re-run after fixing the name) |
+| boot (R7 → ha-r1) | EXIT 0; equals the HA boot apart from timestamps and backup hashes. No boot writes and no History writes per boot. |
+| static / format / round3 / error registry / index audit / ha_around / ha_r1_around / b2 history: 106 passed |
+| index audit | the new `login_events` around query is index-covered (`created_at`); green |
