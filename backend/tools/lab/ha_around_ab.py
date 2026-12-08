@@ -8,7 +8,8 @@ import os
 import random
 import sys
 import time
-from datetime import datetime, timedelta
+import uuid
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import requests
@@ -31,6 +32,21 @@ def window_rows(raw, rid: str) -> int:
         },
     }
     return raw.audit_logs.count_documents(q) + raw.audit_logs_archive.count_documents(q)
+
+
+def seed_quiet(raw, rnd: random.Random, n: int) -> list[str]:
+    """Scratch copy only: n real rows cloned into quiet 2019 days, k = 1..300 rows each (300, 299, 150, 1 always); returns a clicked id per day."""
+    base = list(raw.audit_logs.aggregate([{"$sample": {"size": n}}, {"$project": {"_id": 0}}]))
+    sizes = [300, 299, 150, 1] + [rnd.randint(1, 300) for _ in range(n - 4)]
+    day0, clicked = datetime(2019, 1, 1, 12, tzinfo=UTC), []
+    for d, (row, k) in enumerate(zip(base, sizes)):
+        docs = [
+            {**row, "id": str(uuid.uuid4()), "created_at": (day0 + timedelta(days=d, seconds=5 * j)).isoformat()}
+            for j in range(k)
+        ]
+        raw.audit_logs.insert_many(docs)
+        clicked.append(rnd.choice(docs)["id"])
+    return clicked
 
 
 def main() -> int:
@@ -67,6 +83,7 @@ def main() -> int:
         q = {"actor_id": who, "created_at": {"$gte": hh, "$lt": hh + "~"}}
         r = raw.audit_logs.find_one(q, {"_id": 0, "id": 1}) or raw.audit_logs_archive.find_one(q, {"_id": 0, "id": 1})
         small.append(r["id"])
+    small += seed_quiet(raw, rnd, a.n)
     large = []
     for c in colls:
         for r in c.aggregate([{"$sample": {"size": 300}}, {"$project": {"_id": 0, "id": 1}}]):
