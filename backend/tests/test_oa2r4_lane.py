@@ -47,6 +47,7 @@ def small_caps(monkeypatch):
     monkeypatch.setattr(loadshed, "MAX_INFLIGHT", 8)
     monkeypatch.setattr(loadshed, "OA_MAX", 4, raising=False)
     monkeypatch.setattr(loadshed, "OA_PER_DEVICE", 2, raising=False)
+    monkeypatch.setattr(loadshed, "OA_UNVERIFIED", 99, raising=False)  # r5: these are real phones (no unverified cut)
     monkeypatch.setitem(loadshed.STATE, "degraded", False)
     monkeypatch.setitem(loadshed.STATE, "inflight", 0)
     LIVE.update(owner=0, owner_max=0)
@@ -123,5 +124,5 @@ def test_idle_website_shedding_is_release7_exactly():
 
 def test_snapshot_shows_the_owner_lane():
     snap = loadshed.snapshot()
-    assert set(snap["owner_lane"]) == {"inflight", "cap", "max_inflight", "per_device", "slow_total"}
+    assert {"inflight", "cap", "max_inflight", "per_device", "slow_total"} <= set(snap["owner_lane"])
     assert json.dumps(snap)

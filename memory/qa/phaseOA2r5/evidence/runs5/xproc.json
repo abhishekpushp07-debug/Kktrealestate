@@ -1,0 +1,40 @@
+{
+ "before": [
+  [
+   200,
+   null
+  ],
+  [
+   200,
+   null
+  ],
+  [
+   200,
+   null
+  ]
+ ],
+ "unlink": 200,
+ "after": [
+  [
+   401,
+   "LINK_REVOKED"
+  ],
+  [
+   401,
+   "LINK_REVOKED"
+  ],
+  [
+   401,
+   "LINK_REVOKED"
+  ],
+  [
+   401,
+   "LINK_REVOKED"
+  ]
+ ],
+ "health": [
+  200,
+  200
+ ],
+ "PASS": true
+}

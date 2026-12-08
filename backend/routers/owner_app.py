@@ -5,6 +5,7 @@
 import asyncio
 import contextlib
 import json
+import logging
 import os
 import time
 from datetime import UTC, datetime, timedelta
@@ -21,9 +22,9 @@ from deps import _apply_perms, _current_roles_version, enforce_rate_limit, get_c
 from reports_powerful import base as B
 from reports_powerful.fin1 import clock
 from routers import powerful as PW
+from services import loadshed, rbac, ttlcache
 from services import owner_app as O
 from services import owner_app_reports as OR
-from services import rbac, ttlcache
 from services import staff_auth as S
 from services.p5_label import p5_json_bytes
 from services.report_access import may_open
@@ -35,6 +36,7 @@ WRONG = (401, S.WRONG, "INVALID_CREDENTIALS")  # B3's one generic refusal (REQ-1
 REVOKED = (401, "This phone is not linked", "LINK_REVOKED")
 NOT_FOUND = (404, "Not found", "NOT_FOUND")
 NO_STORE = {"Cache-Control": "no-store"}
+log = logging.getLogger(__name__)
 HIDDEN = {"pin_hash": 0, "password_hash": 0, "mfa_secret": 0, "password_history": 0}  # get_current_user's projection
 
 
@@ -135,7 +137,12 @@ async def device(request: Request, _turn=Depends(turn)) -> tuple[dict, dict]:
     if hit and hit[0] == stamp and hit[1] > time.monotonic() and await _still_on(home, hit[2][1]["id"]):
         link, user, co, eff = hit[2]  # r1: unchanged since this key was last checked (no audited write anywhere since)
     else:
-        link, user, co, eff = await _check(request, home, key)
+        try:
+            link, user, co, eff = await _check(request, home, key)
+        except ApiError as e:
+            if key and e.code == "LINK_REVOKED":
+                loadshed.mark_bad(key)  # r5 (REQ-1292): its next calls get a pre-built 401 for a short while
+            raise
         if len(_AUTH) > 5000:
             _AUTH.clear()
         timed = await db.user_direct_permissions.find_one(
@@ -143,6 +150,7 @@ async def device(request: Request, _turn=Depends(turn)) -> tuple[dict, dict]:
         )
         if not timed:  # a time-limited grant ends with no write: such a person is checked on every call
             _AUTH[kh] = (stamp, time.monotonic() + AUTH_TTL_S, (link, user, co, eff))
+    loadshed.mark_good(key)  # r5 (REQ-1289): the real auth accepted it, so it uses the full lane
     seen = link.get("last_seen_at")
     if not seen or datetime.fromisoformat(seen) < datetime.now(UTC) - timedelta(seconds=60):
         link["last_seen_at"] = now_iso()
@@ -163,6 +171,22 @@ async def _still_on(home: str, user_id: str) -> bool:
         db.companies.find_one({"id": home}, {"_id": 0, "status": 1}),
     )
     return bool(u and u.get("is_active")) and (co or {}).get("status") != "Suspended" and home not in cs.SUSPENDED
+
+
+async def lane_keys_loop():
+    """r5: every process refreshes the linked keys' hashes for the owner-app lane (services/loadshed.set_linked)."""
+    while True:
+        try:
+            home = await _home()
+            rows = await db.owner_app_links.find(
+                {"company_id": home, "status": {"$in": ["pending", *O.LIVE]}}, {"_id": 0, "key_hash": 1, "poll_hash": 1}
+            ).to_list(
+                loadshed.GOOD_MAX
+            )  # a phone waiting for approval polls with its poll secret: never starved either
+            loadshed.set_linked({h for r in rows for h in (r.get("key_hash"), r.get("poll_hash")) if h})
+        except Exception:
+            log.exception("owner-app lane keys refresh failed")
+        await asyncio.sleep(loadshed.LINKED_REFRESH_S)
 
 
 async def _check(request: Request, home: str, key: str) -> tuple:
@@ -266,6 +290,7 @@ async def poll_link(request: Request):
             {"$set": {"status": "linked", "key_hash": O.sha(key), "linked_at": now_iso()}},
         )
         if r.modified_count:
+            loadshed.mark_good(key)  # r5: a key just issued is never queued behind unverified tokens on this process
             return JSONResponse(
                 {"state": "approved", "token": key, "message": "This phone is linked"}, headers=NO_STORE
             )

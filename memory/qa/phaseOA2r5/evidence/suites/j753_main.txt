@@ -1,0 +1,11 @@
+FAILED tests/test_oa2r5_fair_lane.py::test_fake_token_flood_cannot_crowd_out_the_real_phone
+FAILED tests/test_oa2r5_fair_lane.py::test_unverified_tokens_never_take_more_than_their_sub_lane
+FAILED tests/test_oa2r5_fair_lane.py::test_known_bad_token_gets_a_prebuilt_401_with_no_route_work
+FAILED tests/test_oa2r5_fair_lane.py::test_known_bad_expires - AttributeError...
+FAILED tests/test_oa2r5_fair_lane.py::test_a_just_issued_key_is_admitted_while_the_sub_lane_is_full
+FAILED tests/test_oa2r5_fair_lane.py::test_unlink_drops_known_good_at_once_and_the_real_auth_still_refuses
+FAILED tests/test_oa2r5_fair_lane.py::test_caches_hold_hashes_only_and_stay_bounded
+FAILED tests/test_oa2r5_fair_lane.py::test_a_million_distinct_fakes_stay_within_the_memory_bound
+FAILED tests/test_oa2r5_fair_lane.py::test_snapshot_shows_the_sub_lane_and_the_caches
+9 failed, 1 warning in 7.98s
+EXIT 1

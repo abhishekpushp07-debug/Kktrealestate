@@ -566,6 +566,9 @@ async def lifespan(app: FastAPI):
             )
         )  # 3G
         _spawn(__import__("services.loadshed", fromlist=["lag_probe"]).lag_probe())  # Phase K.7: event-loop lag probe
+        _spawn(
+            __import__("routers.owner_app", fromlist=["x"]).lane_keys_loop()
+        )  # OA2-r5: linked keys for the owner lane
         _spawn(__import__("services.alerts", fromlist=["loop"]).loop())  # Phase K.13: alert rules every minute
         _spawn(_trim_loop())
         if os.environ.get("KKT_TRACEMALLOC"):
