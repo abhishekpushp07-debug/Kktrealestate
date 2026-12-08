@@ -65,7 +65,7 @@ The before column is probabilistic (cause 1 is about 72 % per run), so 2 of 3 is
 - In a long suite the shared test owner easily makes 300+ changes in an hour.
 - On billpe.com this means: a person who made more than 300 changes in an hour opens "around" on a late change and does not see that change in the list.
 
-**The count failure is a separate race:** the test reads the API count and then the DB count while background jobs may write. Not fixed here (one pocket, one file).
+**The count failure is the known §8 load flake** ("b2 cursor count (audit count)", seen in CM): the test reads the API count and then the DB count while background jobs may write. Rerun alone, it passes (2/2 on `to` and on main). Not fixed here (one pocket, one file).
 
 ## Same class, not fixed here (one test file per pocket)
 - `tests/conftest.py:216` reads the company key `story` unscoped.
@@ -87,4 +87,9 @@ The before column is probabilistic (cause 1 is about 72 % per run), so 2 of 3 is
 - **Verdict:** not byte-identical (new row ids, `ledger_rebuilt_at`, `ledger_rev`), but idempotent, with no visible change and no History. This is recorded as known R7 behaviour for a later pocket.
 
 ## Merge (JRN-760)
-__MERGE__
+`pre-merge-to` = af26941. `git merge --no-ff to` → **248d43e**, tagged `phase-to-merged`.
+- No conflicts. The merge changes one test file and this report; no dependency or frontend changes.
+- **Preview after the backend restart:** health shows build 248d43e with start-up done, openapi returns 200, and SERVED == FRESH.
+- **DB diff pre → post:** `speed_samples` +1 only (a plain restart).
+- **Own + static tests:** 41/41 in both sa and rs. The isolation proof found 0 leaks. Gate output: `evidence/merge_gate.txt`.
+- **Note:** the container itself restarted at about 10:59 UTC during the gates. The preview came back on af26941 by itself, and the lab runs were resumed. I did not restart anything except the merge's own backend restart.
