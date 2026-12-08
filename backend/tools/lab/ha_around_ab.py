@@ -23,7 +23,7 @@ def window_rows(raw, rid: str) -> int:
     from datetime import datetime, timedelta
 
     r = raw.audit_logs.find_one({"id": rid}) or raw.audit_logs_archive.find_one({"id": rid})
-    t = datetime.fromisoformat(r["created_at"].replace("Z", "+00:00"))
+    t = datetime.fromisoformat(r["created_at"])
     q = {
         "actor_id": r.get("actor_id"),
         "created_at": {
@@ -40,7 +40,7 @@ def main() -> int:
     ap.add_argument("--b", required=True)
     ap.add_argument("--db", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--n", type=int, default=400)
+    ap.add_argument("--n", type=int, default=300)
     a = ap.parse_args()
     assert a.db not in ("test_database", "kkt_volume")
     L = Lab(a.a, a.db)
@@ -53,8 +53,17 @@ def main() -> int:
         if "audit_logs_archive" in raw.list_collection_names()
         else []
     )
-    sample = random.Random(7).sample(ids, min(a.n, len(ids)))
-    same, diff, other, ms = 0, [], {}, {"a": [], "b": []}
+    small, large = [], []
+    for rid in random.Random(7).sample(ids, min(20000, len(ids))):
+        big = window_rows(raw, rid) > 300
+        if big and len(large) < 100:
+            large.append(rid)
+        elif not big and len(small) < a.n:
+            small.append(rid)
+        if len(small) == a.n and len(large) == 100:
+            break
+    sample, is_large = small + large, set(large)
+    same, diff, other, ms = 0, [], {}, {"a": [], "b": [], "a_large": [], "b_large": []}
     sa, sb = requests.Session(), requests.Session()
     for k, rid in enumerate(sample):
         order = (("a", sa, a.a), ("b", sb, a.b)) if k % 2 == 0 else (("b", sb, a.b), ("a", sa, a.a))
@@ -62,10 +71,15 @@ def main() -> int:
         for name, s, base in order:
             t0 = time.perf_counter()
             r = s.get(f"{base}/api/history/{rid}/around", headers=h, timeout=60)
-            ms[name].append((time.perf_counter() - t0) * 1000)
+            ms[name + ("_large" if rid in is_large else "")].append((time.perf_counter() - t0) * 1000)
             got[name] = (r.status_code, r.content)
-        if got["a"] == got["b"]:
+        if got["a"] == got["b"] and rid not in is_large:
             same += 1
+        elif rid in is_large:
+            body = json.loads(got["b"][1])["items"] if got["b"][0] == 200 else []
+            diff.append(
+                {"id": rid, "window_rows": 301, "has_clicked": any(x["id"] == rid for x in body), "b_rows": len(body)}
+            )
         elif got["a"][0] != 200 or got["b"][0] != 200:
             other[rid] = (got["a"][0], got["b"][0])
         else:
@@ -73,15 +87,19 @@ def main() -> int:
                 {"id": rid, "window_rows": window_rows(raw, rid), "b_rows": len(json.loads(got["b"][1])["items"])}
             )
     R = {
-        "sampled": len(sample),
+        "sampled_small": len(small),
+        "sampled_large": len(large),
         "byte_identical": same,
         "different": diff,
         "status_differs": other,
         "p50_ms": {k: round(sorted(v)[len(v) // 2], 2) for k, v in ms.items()},
         "p95_ms": {k: round(p95(v), 2) for k, v in ms.items()},
     }
-    R["p95_change_pct"] = round(100 * (R["p95_ms"]["b"] / R["p95_ms"]["a"] - 1), 1)
-    R["PASS"] = not other and all(d["window_rows"] > 300 for d in diff)
+    R["p95_change_pct_small"] = round(100 * (R["p95_ms"]["b"] / R["p95_ms"]["a"] - 1), 1)
+    R["p95_change_pct_large"] = round(100 * (R["p95_ms"]["b_large"] / R["p95_ms"]["a_large"] - 1), 1) if large else None
+    R["large_missing_clicked"] = sum(1 for d in diff if not d.get("has_clicked", True))
+    R["small_not_identical"] = len(small) - same
+    R["PASS"] = not other and same == len(small) and R["large_missing_clicked"] == 0
     Path(a.out).write_text(json.dumps(R, indent=1))
     print(json.dumps(R)[:600])
     return 0 if R["PASS"] else 1
