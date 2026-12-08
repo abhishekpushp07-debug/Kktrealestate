@@ -440,14 +440,21 @@ async def find_one(user: dict, row_id: str) -> dict | None:
     return None
 
 
-async def rows_where(user: dict, extra: dict, limit: int, asc: bool = True) -> list[dict]:
-    """Record story / person ±30 min: both collections, oldest first, privacy filter applied."""
+async def rows_where(user: dict, extra: dict, limit: int, asc: bool = True, logins: dict | None = None) -> list[dict]:
+    """Record story / person ±30 min: both collections, oldest first, privacy applied; `logins` adds sign-ins (as page)."""
     q = {"$and": [await build_query(user, {}), extra]}
+    lq = logins and await build_login_query(user, {})
     d = 1 if asc else -1
     rows = []
-    for ph, coll, _l in PHASES:
-        for r in await db[coll].find(q, LIST_PROJ).sort([("created_at", d), ("id", d)]).limit(limit).to_list(limit):
-            rows.append({**r, "archived": ph == "arch"})
+    for ph, coll, lcoll in PHASES:
+        for name, qq, proj, src in (
+            (coll, q, LIST_PROJ, "audit"),
+            (lcoll, lq and {"$and": [lq, logins]}, LOGIN_PROJ, "login"),
+        ):
+            if qq is None:
+                continue
+            for r in await db[name].find(qq, proj).sort([("created_at", d), ("id", d)]).limit(limit).to_list(limit):
+                rows.append({**r, "_src": src, "archived": ph == "arch"})
     rows.sort(key=lambda r: (r["created_at"], r["id"]), reverse=not asc)
     return rows[:limit]
 
