@@ -1,0 +1,2 @@
+{"db": "kkt_r5_src", "customers": {"rows": 85, "duplicate_numbers": 0}, "leads": {"rows": 147, "duplicate_numbers": 0}, "refunds": {"rows": 4, "duplicate_numbers": 0}, "waivers": {"rows": 6, "duplicate_numbers": 0}, "service_requests": {"rows": 14, "duplicate_numbers": 0}}
+{"db": "kkt_bk3_vol", "customers": {"rows": 1975, "duplicate_numbers": 0}, "leads": {"rows": 3079, "duplicate_numbers": 0}, "refunds": {"rows": 0, "duplicate_numbers": 0}, "waivers": {"rows": 0, "duplicate_numbers": 0}, "service_requests": {"rows": 200, "duplicate_numbers": 0}}
