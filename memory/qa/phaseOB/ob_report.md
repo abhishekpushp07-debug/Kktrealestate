@@ -1,6 +1,6 @@
 # OB: off-box code backup to Supabase, report
 
-Branch `ob` from phase-release-8, tag **phase-ob → 4fa7d31** (first tagged on cabd1b9; re-tagged after the post-tag upload's scan caught the tool's own fake JWT fixture, see below), not merged (main frozen). The diff vs phase-release-8 is 2 files: `backend/tools/offbox_backup.py` and `backend/tests/test_offbox_backup.py`. 0 application files changed. The app's Supabase helper (`supa.py`) is reused by import only; the app's host-proof code is unchanged.
+Branch `ob` from phase-release-8, tag **phase-ob → 84351fc** (tagged on cabd1b9, then 4fa7d31 after the fake-fixture finding, then 84351fc for the keep-1 / 10 % rule below), not merged (main frozen). The diff vs phase-release-8 is 2 files: `backend/tools/offbox_backup.py` and `backend/tests/test_offbox_backup.py`. 0 application files changed. The app's Supabase helper (`supa.py`) is reused by import only; the app's host-proof code is unchanged.
 
 | Check | Result |
 |---|---|
@@ -8,10 +8,11 @@ Branch `ob` from phase-release-8, tag **phase-ob → 4fa7d31** (first tagged on 
 | Preview-only guard | before any Supabase call: the ref in SUPABASE_URL must equal SUPABASE_PREVIEW_PROJECT_REF (compared in memory, never printed), else exit "offbox: not the preview project"; env folder must be `preview`; MONGO_URL forced to a dead port (the tool has no DB). Then an in-process host mark (the app's proof needs a DB write). Tested. |
 | Sends | kkt_branches.bundle, memory/forkpack/*, /root/HANDOFF_*.md, /root/*/steps.md, plus manifest.json (sha256, parts, bundle heads). Never .env*, test_credentials.md, archives/bson/dumps, lab paths (tested). |
 | Where | new private bucket `kkt-devbackup` (public=false, 50 MB/file, octet-stream only), `preview/devbackup/<stamp>/`. Files are split by SUPABASE_FILE_LIMIT_MB. The tool never signs a link. |
-| Keep | 4 uploads (60 files, 173.5 MB each) → 3 stamps kept (`uploads.log`). The 20 %-free rule is measured against the dev-backup size only: the tool cannot list prod/ (the app's own_folder rule), so the website's other usage is not counted. |
+| Keep (first version) | 4 uploads (60 files, 173.5 MB each) → 3 stamps kept (`uploads.log`). |
+| Space rule (84351fc, root) | **prod/ is in this same project**: supa.env_name says "preview and live share one project", and the offsite company backups use `{env}/_backups/`. prod/ was NOT probed (that would touch outside preview/devbackup/). So: **KEEP = 1** is the default, and the upload refuses (exits, never blocks a tag) unless (kept + new) ≤ 10 % of plan_bytes. The ops `offsite.plan` reads "plan 100 GB (set by SUPABASE_PLAN_GB)"; `storage_pct` was 1 before (3 stamps, 520.5 MB) and 1 after (1 stamp, 173.5 MB). That figure counts the company offsite backups only, not kkt-devbackup. One stamp is 0.16 % of 100 GB. **If the real plan were the free 1 GB, one stamp would be 16 % (> 10 %) and the tool would refuse once SUPABASE_PLAN_GB said 1.** The plan size itself cannot be read with the service key. Evidence: `before_keep1.json`, `after_keep1.json` (other buckets identical, Backups API identical apart from clocks/disk), `upload_keep1.json`, `restore_keep1.json` (60/60 sha, 63/63 refs). |
 | JRN-796 before/after (`before.json`, `after.json`) | kkt-docs/kkt-kyc/kkt-media preview listings are identical (names, sizes, eTags). /api/admin/backups and ops.backup/storage are identical except local-disk free/used (A2X logs running) and the offsite `age_h` clock. The nightly last_backup is unchanged. |
 | restore-check (Supabase only → empty /tmp) | 3 runs (2 + 1 on the tagged tip cabd1b9): 60/60 sha256 OK, 61/61 refs same commit ids, rc=0. |
-| Tests on cabd1b9 and 4fa7d31 | `tests/test_offbox_backup.py` 6 passed; ruff check + format clean. |
+| Tests on cabd1b9, 4fa7d31 and 84351fc | `tests/test_offbox_backup.py` 6 passed; ruff check + format clean. |
 | Post-tag scan | the first post-tag upload STOPPED (correctly): `tests/test_offbox_backup.py` at 80f0a9c…cabd1b9 had a JWT-shaped literal, a fake unsigned fixture ({"sub":"xxxxxxx"}, signature 'signaturesignature'). 4fa7d31 builds it at runtime and lists the old path as known. History is not rewritten. |
 
 FORK_GUIDE tag routine: after every tag, `offbox_backup upload` then `restore-check`. If Supabase is down, log it and retry at the next tag; never block the tag (docs 99e0aa3).
