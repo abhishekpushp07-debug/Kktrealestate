@@ -27,7 +27,7 @@ and ties_ok.
 | boot (kkt_r5_src) | PASS, 0 unintended writes |
 | isolation (volume) | PASS |
 | suites sa 4×1 / rs 4×1 / shuffled | 1663 / 1665 / 1662 passed, **0 failed** |
-| static | 92 passed (EXIT 0) |
+| static | 92 passed (EXIT 0). The "static" run = 84 common static/format/index tests + each pocket's own focused files: f2m adds test_phase_a1b_powerful (7) + test_f2m_in_hand (1) = 92; bk3 added test_bk3_numbers (6) + test_bk2_numbers (3) = 93; R8 with f2m's file set = 91 (84 + 7). |
 | FIN-2 build time A/B (interleaved, 100 windows × 3, twin copies) | R8 p50/p95 24.2/39.8 · 24.6/40.3 · 13.9/26.1 ms; f2m 24.2/39.4 · 14.4/25.6 · 14.0/25.2 ms → p95 −1.0 %, −36 %, −3.4 % (never slower) |
 | speed bench ×3 (generic pages, no FIN-2) | p50 within −1.2…+8.1 %; p95 swings both ways (inventory grid +9.4/+18.3/+14.2 %, wizard −23.6 %). The BK3 R8-vs-R8 control shows the same bench's p95 spread (inventory −9.1/+4.6/+5.6 %, bk3 −8.2/−23.3/+12.4 %). F2M changes no path these pages use. The FIN-2 A/B above is the measure for the path that changed. |
 
