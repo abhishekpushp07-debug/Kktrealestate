@@ -25,7 +25,7 @@ Every other report below is just as available; the app lists them all in the cat
 - **Amount match:** every answer carries `matches_website` (✓ / ✗) from the engine's own tie-out checks (`ties`). ✗ shows a small red mark and the words "does not match the website — tell the office"; the figures are still shown.
 - **Errors:** `401 LINK_REVOKED` → unlink screen; `403 NOT_ALLOWED` → the report is hidden for this person; `404 REPORT_NOT_FOUND`; `409 LOCKED` → plain white screen (emergency lock); `422 BAD_FILTER` → reset the filters; `429 SLOW_DOWN` → wait and retry; `503` / offline → the cached answer with its "as of" time.
 - **P5 / Account:** a person without P5 rights gets the Account-only answer — no P5 key at all, exactly as on the website.
-- **Live in the app (OA2):** `FIN-1`, `FIN-2`, `FIN-3`, `INV-1`, `PRJ-1`. Every other report answers `404 REPORT_NOT_FOUND` until its pocket (OA3a: CUS-1, SAL-1, UNI-BOOK, CASH-DAY, HISTORY; OA3b: the rest) and is not in the catalog.
+- **Live in the app (OA2):** `FIN-1`, `FIN-2`, `FIN-3`, `INV-1`, `PRJ-1`, `SAL-1`. Every other report answers `404 REPORT_NOT_FOUND` until its pocket (OA3a: CUS-1, SAL-1, UNI-BOOK, CASH-DAY, HISTORY; OA3b: the rest) and is not in the catalog.
 - **Levels and pages:** `level` picks which of the engine's lists the answer pages through (below, per live report); every page also carries the report's head (totals, checks, insights and the other short parts). Pages are ≤ 100 rows (`size`) and about 60 KB at most; follow `page.next` until it is null.
 
 ## Index
@@ -56,7 +56,7 @@ Every other report below is just as available; the app lists them all in the cat
 | `ENQ-3` | Follow-up Discipline & Response Time | Inquiries | `POST /api/powerful/enq/ENQ-3` | not yet |
 | `ENQ-4` | Site Visits & Conversion | Inquiries | `POST /api/powerful/enq/ENQ-4` | not yet |
 | `ENQ-5` | Team Pipeline, Lead Ageing & Lost Reasons | Inquiries | `POST /api/powerful/enq/ENQ-5` | not yet |
-| `SAL-1` | Booking Register | Sales & Bookings | `POST /api/powerful/sal/SAL-1` | not yet |
+| `SAL-1` | Booking Register | Sales & Bookings | `POST /api/powerful/sal/SAL-1` | yes |
 | `SAL-2` | Sales Summary & Velocity | Sales & Bookings | `POST /api/powerful/sal/SAL-2` | not yet |
 | `SAL-3` | Discounts & Price Changes | Sales & Bookings | `POST /api/powerful/sal/SAL-3` | not yet |
 | `SAL-4` | Sales Team Performance | Sales & Bookings | `POST /api/powerful/sal/SAL-4` | not yet |
@@ -373,7 +373,7 @@ Every other report below is just as available; the app lists them all in the cat
 5. **Purpose:** Sales and bookings: what was booked, at what value, and whether agreements are signed.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
 7. **How to read it:** `totals.bookings`, `booked`, `signed_pct`, `this_month`; `monthly` per month; `register` one line per booking; `pending` agreements not signed. Tapping a figure opens the rows behind it (`POST /api/powerful/sal/SAL-1/drill`).
-8. **Levels:** company → project → tower → flat → customer
+8. **Levels:** company → project → tower → flat → customer (live: company → `monthly`; project → the head only; tower → the head only; flat → `register`, `pending`; customer → `register`, `pending`)
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
 

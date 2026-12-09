@@ -8,7 +8,8 @@
   "fin-2",
   "fin-3",
   "inv-1",
-  "prj-1"
+  "prj-1",
+  "sal-1"
  ],
  "conventions": {
   "auth": "Authorization: Bearer <device key>. The key comes once, on the first GET /link poll after the Owner approves. One key per linked phone.",
@@ -7284,7 +7285,22 @@
     "flat",
     "customer"
    ],
-   "live": false,
+   "live": true,
+   "level_lists": {
+    "company": [
+     "monthly"
+    ],
+    "project": [],
+    "tower": [],
+    "flat": [
+     "register",
+     "pending"
+    ],
+    "customer": [
+     "register",
+     "pending"
+    ]
+   },
    "sample": {
     "id": "sal-1",
     "name": "Booking Register",

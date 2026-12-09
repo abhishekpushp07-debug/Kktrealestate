@@ -14,7 +14,7 @@ import orjson
 
 from core.errors import ApiError
 
-LIVE = {"FIN-1": "fin", "FIN-2": "fin", "FIN-3": "fin", "INV-1": "inv", "PRJ-1": "prj"}  # OA2's first group
+LIVE = {"FIN-1": "fin", "FIN-2": "fin", "FIN-3": "fin", "INV-1": "inv", "PRJ-1": "prj", "SAL-1": "sal"}  # OA2 + OA3a
 LEVELS = {  # level → the engine list(s) it pages through; every other key is the head, sent on every page
     "FIN-1": {"company": (), "project": ("projects",), "tower": ("towers",), "flat": ("top_due",),
               "customer": ("top_due",)},
@@ -23,6 +23,8 @@ LEVELS = {  # level → the engine list(s) it pages through; every other key is 
     "FIN-3": {"company": (), "project": (), "tower": (), "flat": ("debtors",), "customer": ("customers",)},
     "INV-1": {"company": (), "project": ("board.projects",), "tower": ("towers",), "flat": ("rows",)},
     "PRJ-1": {"company": (), "project": (), "tower": ("towers",)},
+    "SAL-1": {"company": ("monthly",), "project": (), "tower": (), "flat": ("register", "pending"),
+              "customer": ("register", "pending")},
 }  # fmt: skip
 MAX_AGE, PAGE_BYTES, MAX_SIZE, MIN_APP_VERSION = 180, 60_000, 100, "1.0.0"
 OPTION_KINDS = ("projects", "towers", "flat_types", "floor_bands", "facing", "customer_type", "sales", "statuses",
