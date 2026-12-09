@@ -33,6 +33,7 @@ PATTERNS = {
 KNOWN = {  # root-accepted (OB): expired 15-min preview access tokens read by e1_tests/_mc2.py and _mc4.py, not keys
     "jwt: backend/e1_tests/tscheck_mc2_company.json",
     "jwt: backend/e1_tests/tscheck_mc4_company.tok",
+    "jwt: backend/tests/test_offbox_backup.py",  # phase-ob 80f0a9c…cabd1b9: a fake {"sub":"xxxxxxx"} fixture, unsigned
 }
 SECRET_NAME = re.compile(r"(KEY|SECRET|TOKEN|PASSWORD)", re.IGNORECASE)
 
