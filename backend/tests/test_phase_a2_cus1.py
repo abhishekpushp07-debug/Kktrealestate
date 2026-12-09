@@ -56,10 +56,15 @@ def test_cus1_timeline_drill_is_the_statement(admin_headers):
     live = {b["booking_id"] for b in c["bookings"]}
     d = requests.post(f"{API}/powerful/cus/CUS-1/drill", json={"filters": {}, "by": "customer", "id": c["customer_id"]},
                       headers=admin_headers, timeout=60).json()  # fmt: skip
-    st = requests.get(f"{API}/reports/v3/customer-statement", params={"customer": c["customer_id"]},
-                      headers=admin_headers, timeout=60).json()  # fmt: skip
+    rows: list = []  # the statement is paged: read every page
+    for page in range(1, 1000):
+        st = requests.get(f"{API}/reports/v3/customer-statement", params={"customer": c["customer_id"], "page": page},
+                          headers=admin_headers, timeout=60).json()  # fmt: skip
+        rows += st["rows"]
+        if not st["rows"] or len(rows) >= st["count"]:
+            break
     assert {x["booking_id"] for x in d["rows"]} <= live
-    same = sum(x["bill"] for x in st["rows"] if x["booking_id"] in live)
+    same = sum(x["bill"] for x in rows if x["booking_id"] in live)
     assert sum(x["bill"] for x in d["rows"]) == same == c["billed"]
 
 
