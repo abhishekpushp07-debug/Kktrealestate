@@ -12,7 +12,7 @@ import oa2_tieout as T
 from oa2_common import INV1, V1, Lab, app_params
 
 REPORTS = ["SAL-1", "UNI-BOOK", "CASH-DAY", "HISTORY"]
-VOLATILE = {"ms"}  # the universal run's own build time in ms: not a figure
+VOLATILE = {"ms", "next_cursor"}  # universal build time; history page cursor (the rows are compared): not figures
 
 
 def sets(code: str, o: dict, pid: str) -> list[dict]:
@@ -54,7 +54,11 @@ def website(L: Lab, who: str, code: str, f: dict):
     q |= {"tower_id": f["towers"][0]} if f.get("towers") else {}
     q |= {k: f[k] for k in ("date_from", "date_to") if k in f}
     qs = "&".join(f"{k}={v}" for k, v in q.items())
-    return L.call("GET", f"/api/history?limit=100&{qs}", t)[:2]
+    st, js = L.call("GET", f"/api/history?limit=100&{qs}", t)[:2]
+    if st == 200 and js.get("next_cursor"):  # REQ-1335: the app's pages must run on into the website's 2nd page
+        st2, js2 = L.call("GET", f"/api/history?limit=100&{qs}&cursor={js['next_cursor']}", t)[:2]
+        js = {**js2, "items": js["items"] + js2["items"]} if st2 == 200 else js
+    return st, js
 
 
 def drop(d, keys=VOLATILE):
@@ -62,6 +66,28 @@ def drop(d, keys=VOLATILE):
 
 
 class Run(T.Run):
+    def pages(self, keys, rid, params, level):
+        """HISTORY: follow the app's cursor through 2 website pages, then stop (the full history can be huge)."""
+        if rid != "history":
+            return super().pages(keys, rid, params, level)
+        from services.owner_app_reports import cursor_offset
+
+        out, cur, webs = [], None, 0
+        while True:
+            q = params + [("level", level)] + ([("cursor", cur)] if cur else [])
+            st, js, r = self.L.app(keys[0], rid, q)
+            with self.lock:
+                self.R["calls"] += 1
+                self.R["max_page_bytes"] = max(self.R["max_page_bytes"], len(r.content))
+                self.R["pages_over_100kb"] += len(r.content) > 100_000
+            out.append((st, js, len(r.content)))
+            if st != 200 or not js["page"]["next"]:
+                return out
+            cur = js["page"]["next"]
+            webs += cursor_offset(cur, level)[1] is not None and cursor_offset(cur, level)[0] == 0
+            if webs == 2:
+                return out
+
     def combo(self, who, keys, code, f, amounts):
         st_w, w = website(self.L, who, code, f)
         levels = list(T.LEVELS[code])
