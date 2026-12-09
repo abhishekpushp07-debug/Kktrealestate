@@ -51,8 +51,9 @@ def test_parts_split_by_file_limit_and_keep_policy():
     mb = 1 << 20
     assert ob.parts(10 * mb, 4 * mb) == [(0, 3 * mb), (3 * mb, 3 * mb), (6 * mb, 3 * mb), (9 * mb, mb)]
     assert ob.parts(0, 4 * mb) == [(0, 0)]
-    assert ob.keep_count(200 * mb, 1024 * mb) == 3
-    assert ob.keep_count(300 * mb, 1024 * mb) == 1
+    assert ob.KEEP == 1
+    assert ob.fits(174 * mb, 100 * 1024 * mb)
+    assert not ob.fits(174 * mb, 1024 * mb)  # free 1 GB plan: 2 x 174 MB > 10 %
 
 
 def test_refuses_unless_supabase_url_is_the_preview_project(monkeypatch):

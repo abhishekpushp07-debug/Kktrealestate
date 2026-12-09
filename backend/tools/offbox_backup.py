@@ -21,7 +21,10 @@ from pathlib import Path
 
 BUCKET = "kkt-devbackup"
 BUNDLE = "/root/gr/kkt_branches.bundle"
-KEEP, KEEP_TIGHT, MIN_FREE = 3, 1, 0.20
+KEEP, MAX_SHARE = (
+    1,
+    0.10,
+)  # one stamp: preview and prod share one Supabase project (supa.env_name), company backups first
 MIMES = ["application/octet-stream"]
 PATTERNS = {
     "jwt": re.compile(rb"eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"),
@@ -112,8 +115,9 @@ def parts(size: int, limit: int) -> list[tuple[int, int]]:
     return [(o, min(step, size - o)) for o in range(0, size, step)] or [(0, 0)]
 
 
-def keep_count(upload_bytes: int, plan_bytes: int) -> int:
-    return KEEP if KEEP * upload_bytes <= (1 - MIN_FREE) * plan_bytes else KEEP_TIGHT
+def fits(upload_bytes: int, plan_bytes: int) -> bool:
+    """Kept stamps + the new one (both exist until the prune) stay within 10 % of the plan."""
+    return (KEEP + 1) * upload_bytes <= MAX_SHARE * plan_bytes
 
 
 def prefix() -> str:
@@ -160,6 +164,8 @@ def upload() -> dict:
     found = set(scan_all())
     if found - KNOWN:
         sys.exit("STOP: secret scan found\n" + "\n".join(sorted(found - KNOWN)))
+    if not fits(sum(os.path.getsize(f) for f in sources()), supa.plan_bytes()):
+        sys.exit("offbox: the dev backup would exceed 10 % of the Supabase plan; not uploaded")
     ensure_bucket()
     stamp, limit, files = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()), supa.file_limit(), []
     root = prefix() + stamp
@@ -175,8 +181,7 @@ def upload() -> dict:
     manifest = {"stamp": stamp, "files": files, "heads": heads, "known_findings": sorted(found & KNOWN)}
     supa.put_sync(BUCKET, f"{root}/manifest.json", json.dumps(manifest, indent=1).encode(), MIMES[0])
     total = sum(x["bytes"] for x in files)
-    keep = keep_count(total, supa.plan_bytes())
-    for old in stamps()[:-keep]:
+    for old in stamps()[:-KEEP]:
         asyncio.run(supa.delete(BUCKET, [f"{prefix()}{old}/{o['name']}" for o in ls(f"{prefix()}{old}/")]))
     return {"stamp": stamp, "files": len(files), "bytes": total, "kept": stamps()}
 
