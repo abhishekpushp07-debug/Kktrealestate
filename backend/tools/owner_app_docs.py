@@ -95,9 +95,8 @@ def render_reports(reg: list[dict]) -> str:
           "REPORT_NOT_FOUND`; `409 LOCKED` → plain white screen (emergency lock); `422 BAD_FILTER` → reset the filters; `429 "
           "SLOW_DOWN` → wait and retry; `503` / offline → the cached answer with its \"as of\" time.",
           "- **P5 / Account:** a person without P5 rights gets the Account-only answer — no P5 key at all, exactly as on the website.",
-          "- **Live in the app (OA2):** " + ", ".join(f"`{i}`" for i in LIVE) + ". Every other report answers `404 "
-          "REPORT_NOT_FOUND` until its pocket (OA3a: CUS-1, SAL-1, UNI-BOOK, CASH-DAY, HISTORY; OA3b: the rest) and is "
-          "not in the catalog.",
+          "- **Live in the app (OA2 + OA3a):** " + ", ".join(f"`{i}`" for i in LIVE) + ". Every other report answers "
+          "`404 REPORT_NOT_FOUND` until its pocket (OA3a: CUS-1; OA3b: the rest) and is not in the catalog.",
           "- **Levels and pages:** `level` picks which of the engine's lists the answer pages through (below, per live "
           "report); every page also carries the report's head (totals, checks, insights and the other short parts). Pages "
           "are ≤ 100 rows (`size`) and about 60 KB at most; follow `page.next` until it is null.",
@@ -154,8 +153,9 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
     opt["towers"] = [{"id": "string", "name": "string", "project_id": "string (narrows towers to the picked projects)"}]
     return {
         "name": "हिंदू owner app contract", "version": "oa2-1",
-        "status": "OA2 LIVE: link (POST ask, GET poll), unlink, lock-state, me, catalog, reports (FIN-1, FIN-2, FIN-3, INV-1, "
-                  "PRJ-1), health and unlock (REQ-1133…1170). Every other report answers 404 REPORT_NOT_FOUND until OA3",
+        "status": "OA2 + OA3a LIVE: link (POST ask, GET poll), unlink, lock-state, me, catalog, reports ("
+                  + ", ".join(LIVE) + "), health and unlock (REQ-1133…1170, REQ-1330…1336). Every other report answers "
+                  "404 REPORT_NOT_FOUND until its pocket",
         "base": BASE, "live_reports": [i.lower() for i in LIVE],
         "conventions": {
             "auth": "Authorization: Bearer <device key>. The key comes once, on the first GET /link poll after the Owner approves. One key per linked phone.",
