@@ -1,0 +1,6 @@
+ERROR: Cannot install -r /app/backend/requirements.txt (line 26) and litellm 1.80.0 (from https://customer-assets.emergentagent.com/internal-asset/library/litellm-1.80.0-py3-none-any.whl#sha256=adf398c513273de9341f61822296c6b2145f7f2dc4a69daf3ac04829f5bde3f8) because these package versions have conflicting dependencies.
+ERROR: ResolutionImpossible: for help visit https://pip.pypa.io/en/latest/topics/dependency-resolution/#dealing-with-dependency-conflicts
+
+[notice] A new release of pip is available: 24.0 -> 26.3
+[notice] To update, run: python3.11 -m pip install --upgrade pip
+install EXIT 1

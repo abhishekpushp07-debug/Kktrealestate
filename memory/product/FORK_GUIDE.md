@@ -55,7 +55,7 @@ Read this file first, top to bottom. It says where everything is, what is live, 
 - (ii) the 3rd e2e owner cycle (/me, 5 reports by `code`, NOPE 404).
 - (iii) the R8 gate.
 Known and accepted: the instant 401/429 carry `request_id: null`; a brand-new phone's link request shares the 2 unverified slots during a live fake flood (retries) | — | — | — |
-| 6 | **Release-8 gate** (§4c.3, same depth as R6/R7, vs phase-release-7). Full plan in [phaseR8/](phaseR8/requirement.md): REQ-1300…1306, Q-295…296, JRN-761…767, 15 checks. Runs after TO is merged AND the 3rd e2e owner cycle passes; main is frozen from then on | §4c.3 + phaseR8/ | lab copies | tag phase-release-8; qa/release8/release8_report.md + owner_notes.md |
+| 6 | **Release-8 gate DONE: PASS** (2026-12-09 08:50 UTC; tag phase-release-8, code 78e2b4c; D1 fixed during the gate = r8f1 / phase-r8f1-merged; [release8_report](../qa/release8/release8_report.md), [owner_notes](../qa/release8/owner_notes.md)). Was: (§4c.3, same depth as R6/R7, vs phase-release-7). Full plan in [phaseR8/](phaseR8/requirement.md): REQ-1300…1306, Q-295…296, JRN-761…767, 15 checks. Runs after TO is merged AND the 3rd e2e owner cycle passes; main is frozen from then on | §4c.3 + phaseR8/ | lab copies | tag phase-release-8; qa/release8/release8_report.md + owner_notes.md |
 | 7 | Tell the owner "safe to publish": **Republish, never Replace**, plus 3 post-publish checks | §1 | — | — |
 
 ### D. Rules for every pocket (the golden rules + the traps already hit)
