@@ -30,11 +30,13 @@ Read this file first, top to bottom. It says where everything is, what is live, 
     - Checks 2 (History "Same person ±30 min") and 3 (Owner app card / Site Reports "Not connected") need a signed-in production session, which is never done. They are covered by the R8 gate on identical code (release8_report rows for HA/HA-r1 and r8f1).
   - Q2: When is "sitepe.app free", so the parked 4 can start?
   - Q3: The SitePe key, when he has it (secrets card).
+  - Q4 (A2X, not blocking): should Customer 360 (CUS-1) also show the money kept on a cancelled booking as a separate line, e.g. "Cancelled bookings se rakha: ₹X"? Today, by the documented rule, it is left out unless Statuses = Cancelled is ticked. A yes → a separate website-first pocket.
 - **The R9 line (pockets that need no owner answer), in order. Each has its own branch from phase-release-8, its own docs and its own lab gate:**
   1. **BK3:** gap-free numbering for the 5 "server-error-only" series (customer code, lead, refund, waiver, service request), with the BK2 method. [phaseBK3/](phaseBK3/requirement.md)
   2. **F2M:** diagnose the FIN-2 first-of-month cheque-in-hand mismatch vs the old bank-receipts report (money correctness). Diagnosis first, then a fix pocket if real.
   3. **OA3a:** owner-app reports group 2 (CUS-1, SAL-1, UNI-BOOK, CASH-DAY, HISTORY), with the OA2 engine and proof depth.
-  4. **S1:** capacity measurement and plan for 10,000 staff, without Redis (Redis needs the owner). Measurement only, no app file. It runs alone after OA3a. [phaseS1/](phaseS1/requirement.md) (REQ-1337…1349, Q-305…308, JRN-784…788). Next free ids: REQ-1350, Q-309, JRN-789, F-125.
+  3b. **A2X (tests only):** the flaky CUS-1 statement test compares the same booking set. Option A, no product change. [phaseA2X/](phaseA2X/requirement.md) (REQ-1350…1353, Q-309, JRN-789…792). It runs after F2M, and the OA3a CUS-1 commit waits for its tag.
+  4. **S1:** capacity measurement and plan for 10,000 staff, without Redis (Redis needs the owner). Measurement only, no app file. It runs alone after OA3a. [phaseS1/](phaseS1/requirement.md) (REQ-1337…1349, Q-305…308, JRN-784…788). Next free ids: REQ-1354, Q-310, JRN-793, F-126.
   5. **Backlog smalls:** the equal-date list tie-break (stable key); TTL-vs-archive audit (report only, no deletion); the owner-app link notification; the Platform Console isolation badge.
   - Every pocket follows AGENTS.md (simplicity first).
 
