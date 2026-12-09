@@ -96,24 +96,29 @@ def parse(code: str, items: list[tuple[str, str]], opts: dict) -> tuple[dict, st
     level = fd.pop("level", "company")
     if level not in reg["levels"]:
         raise bad(f"level must be one of {', '.join(reg['levels'])}")
-    offset = cursor_offset(fd.pop("cursor", None), level)
+    offset, web = cursor_offset(fd.pop("cursor", None), level)
+    if web:  # HISTORY: the website's own page cursor (GET /api/history next_cursor), carried inside ours
+        if code != "HISTORY":
+            raise bad("This page cursor is not valid for these filters — start again")
+        fd["after"] = web
     size = fd.pop("size", str(MAX_SIZE))
     if not size.isdigit() or not 1 <= int(size) <= MAX_SIZE:
         raise bad(f"size must be 1–{MAX_SIZE}")
     return fd, level, offset, int(size)
 
 
-def cursor(level: str, offset: int) -> str:
-    return base64.urlsafe_b64encode(f"v1:{level}:{offset}".encode()).decode().rstrip("=")
+def cursor(level: str, offset: int, web: str | None = None) -> str:
+    raw = f"v1:{level}:{offset}" + (f":{web}" if web else "")
+    return base64.urlsafe_b64encode(raw.encode()).decode().rstrip("=")
 
 
-def cursor_offset(cur: str | None, level: str) -> int:
+def cursor_offset(cur: str | None, level: str) -> tuple[int, str | None]:
     if not cur:
-        return 0
+        return 0, None
     try:
-        v, lv, off = base64.urlsafe_b64decode(cur + "=" * (-len(cur) % 4)).decode().split(":")
+        v, lv, off, *web = base64.urlsafe_b64decode(cur + "=" * (-len(cur) % 4)).decode().split(":", 3)
         assert v == "v1" and lv == level and off.isdigit()
-        return int(off)
+        return int(off), (web or [None])[0]
     except Exception:
         raise bad("This page cursor is not valid for these filters — start again") from None
 
@@ -184,11 +189,20 @@ def _data(code: str, p: dict, level: str, flat: list, offset: int, end: int) -> 
     return data
 
 
+def _next(p: dict, fd: dict, level: str, end: int, total: int) -> str | None:
+    """The next page: the rest of this answer, then (HISTORY) the website's own next page, in its own order."""
+    if end < total:
+        return cursor(level, end, fd.get("after"))
+    web = p["head"].get("next_cursor")
+    return cursor(level, 0, web) if web else None
+
+
 def _envelope(code: str, p: dict, fd: dict, level: str, offset: int, end: int, total: int) -> dict:
     reg = registry()[code]
     return {"id": reg["id"], "code": code, "name": reg["name"], "as_of": p["as_of"], "generated_at": p["generated_at"],
-            "filters_applied": fd, "level": level, "matches_website": {"ok": p["ok"], "checks": p["checks"]},
-            "page": {"size": end - offset, "next": cursor(level, end) if end < total else None, "total": total},
+            "filters_applied": {k: v for k, v in fd.items() if k != "after"}, "level": level,
+            "matches_website": {"ok": p["ok"], "checks": p["checks"]},
+            "page": {"size": end - offset, "next": _next(p, fd, level, end, total), "total": total},
             "cache": {"age_s": max(0, int(time.time() - p["t"])), "max_age_s": MAX_AGE}}  # fmt: skip
 
 

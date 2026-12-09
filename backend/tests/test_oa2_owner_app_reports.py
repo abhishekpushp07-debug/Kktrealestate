@@ -74,7 +74,7 @@ def test_pages_stay_under_the_byte_budget_and_rebuild_the_whole_list():
         n += 1
         if not pg["page"]["next"]:
             break
-        cur = OR.cursor_offset(pg["page"]["next"], "flat")
+        cur = OR.cursor_offset(pg["page"]["next"], "flat")[0]
     assert got == p["lists"]["rows"] and n > 5 and pg["page"]["total"] == 500
     assert OR.page("INV-1", p, {}, "flat", 0, 10)["page"]["size"] == 10
     assert OR.page("INV-1", p, {}, "project", 0, 100)["data"]["board"] == {"legend": [], "projects": []}

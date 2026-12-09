@@ -411,14 +411,15 @@ async def _day_book(wu: dict, fd: dict) -> dict:
 
 
 async def _history(wu: dict, fd: dict) -> dict:
-    """GET /api/history (newest first), its first page at the website's own page limit (100 rows)."""
+    """GET /api/history (newest first), one website page (its own limit, 100 rows) per answer; the app's cursor carries
+    the website's next_cursor, so the pages follow the website's own order (REQ-1335)."""
     one = {k: fd.get(k) or [] for k in ("projects", "towers")}
     if any(len(v) > 1 for v in one.values()):
         raise OR.bad("History takes one project and one tower at a time")
     csv = {k: ",".join(fd[k]) for k in ("people", "modules", "kinds") if fd.get(k)}
     f = HR._filters(**csv, project_id=next(iter(one["projects"]), None), tower_id=next(iter(one["towers"]), None),
                     date_from=fd.get("date_from"), date_to=fd.get("date_to"))  # fmt: skip
-    return await HR.list_history(f=f, cursor=None, limit=HR.H.LIMIT_MAX, archive=None, user=wu)
+    return await HR.list_history(f=f, cursor=fd.get("after"), limit=HR.H.LIMIT_MAX, archive=None, user=wu)
 
 
 # OA3a: website engines that are not Powerful (their answer is already public)
