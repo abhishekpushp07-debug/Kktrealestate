@@ -168,3 +168,10 @@ The volume copy has no Unknown failed sign-ins; that case is covered by JRN-774.
 | boot (R7 → ha-r1) | EXIT 0; equals the HA boot apart from timestamps and backup hashes. No boot writes and no History writes per boot. |
 | static / format / round3 / error registry / index audit / ha_around / ha_r1_around / b2 history: 106 passed |
 | index audit | the new `login_events` around query is index-covered (`created_at`); green |
+
+## HA-r1 merge (MG method)
+`pre-merge-ha-r1` = d8abe9e. `git merge --no-ff ha-r1` → **dd75a5c**, tagged `phase-ha-r1-merged`. Merged at 23:56 UTC, outside 18:55–19:10.
+- No conflicts, no dependency changes, 0 frontend files.
+- **Preview after the backend restart:** boot ok after 8 s, build dd75a5c, start-up done, openapi returns 200, and SERVED == FRESH.
+- **DB diff pre → post:** `speed_samples` +1 only, which is the plain-restart control.
+- **Own + static tests:** 104/104 in both sa and rs. Isolation: PASS, 0 5xx. Gate output: `evidence_r1/merge_gate.txt`.
