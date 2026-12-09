@@ -25,6 +25,7 @@ backend/server.py
 backend/services/agreement.py
 backend/services/dues_engine.py
 backend/services/gapless.py
+backend/services/history.py
 backend/services/ledger.py
 backend/services/loadshed.py
 backend/services/owner_app.py
@@ -37,6 +38,7 @@ backend/tests/test_bk2_numbers.py
 backend/tests/test_cm_read_model_owner.py
 backend/tests/test_error_registry.py
 backend/tests/test_ha_around.py
+backend/tests/test_ha_r1_around.py
 backend/tests/test_index_audit.py
 backend/tests/test_ka_keepalive.py
 backend/tests/test_mc1_company_lock.py
@@ -227,6 +229,16 @@ memory/qa/phaseHA/evidence/jrn771_ha.txt
 memory/qa/phaseHA/evidence/jrn771_main.txt
 memory/qa/phaseHA/evidence/merge_gate.txt
 memory/qa/phaseHA/evidence/suites.txt
+memory/qa/phaseHA/evidence_r1/ab_1.json
+memory/qa/phaseHA/evidence_r1/ab_2.json
+memory/qa/phaseHA/evidence_r1/ab_3.json
+memory/qa/phaseHA/evidence_r1/ab_v1_sequential.json
+memory/qa/phaseHA/evidence_r1/boot.json
+memory/qa/phaseHA/evidence_r1/iso_proof.md
+memory/qa/phaseHA/evidence_r1/jrn774_har1.txt
+memory/qa/phaseHA/evidence_r1/jrn774_main.txt
+memory/qa/phaseHA/evidence_r1/merge_gate.txt
+memory/qa/phaseHA/evidence_r1/suites.txt
 memory/qa/phaseHA/ha_report.md
 memory/qa/phaseKA/evidence/dry_ka_excerpt.txt
 memory/qa/phaseKA/evidence/dry_parent_excerpt.txt

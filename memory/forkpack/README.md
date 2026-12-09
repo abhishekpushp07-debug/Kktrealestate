@@ -7,9 +7,9 @@ from phase-release-7 (cd3112c) after a platform fork. Full history (all branches
 
 | File | What |
 |---|---|
-| `main_r7_to_main.patch.gz` | `git diff --binary phase-release-7 <main> -- . ':!memory/forkpack'` (816 files; main = the latest docs commit; the forkpack itself is carried by this folder) |
+| `main_r7_to_main.patch.gz` | `git diff --binary phase-release-7 <main> -- . ':!memory/forkpack'` (828 files; main = the latest docs commit; the forkpack itself is carried by this folder) |
 | `main_first_parent.txt` | main's first-parent history phase-release-7..main (merge commits + docs commits) |
-| `main_files.txt` | the 816 paths the patch changes |
+| `main_files.txt` | the 828 paths the patch changes |
 | `tags.txt`, `branches.txt` | every tag (object -> commit, subject) and branch head at regeneration time |
 | `mg_lab_scripts.tar.gz` | /root/mg scripts (snap.js, snapdiff.py, mg.sh, gate.sh, iso.sh, runf.sh, final.sh, matrix2.sh, steps.md) + /root/HANDOFF_mg.md |
 | `oa2r2_lab_scripts.tar.gz`, `ka_lab_scripts.tar.gz`, `root_lab_scripts.tar.gz`, `oa2_r1_evidence.tar.gz` | earlier pockets' lab scripts / evidence |
@@ -48,3 +48,4 @@ git commit -q -m "restore main (Release 8 candidate) from the forkpack"
 - 2026-12-08 14:11 UTC PAUSE (owner request: save to GitHub, deploy later): main = this forkpack commit; TO + SR0 merged; e2e iteration 78 (OA2-r5 retest) PASS; tester files committed. Next: the 3rd e2e owner cycle by the orchestrator, then the R8 gate per memory/product/phaseR8/.
 - 2026-12-08 19:03 UTC HA: **phase-ha-merged** = merge commit d8504bd (pre-merge-ha = 3d03614; ha = 82b5f4c). Gate: build d8504bd, SERVED == FRESH, openapi 200, DB diff = nightly DAILY_DUES sends (notifications +809, job_runs +18; 00:30 IST run) + speed_samples +2, own+static 98/98 sa+rs, isolation 0 leaks. Report memory/qa/phaseHA/ha_report.md.
 - 2026-12-08 21:08 UTC TO2: **phase-to2-merged** = merge commit a469c01 (pre-merge-to2 = c985e4f; to2 = 0471807). tools/golden.py +4/-1 (no runtime file, no manual restart; uvicorn --reload hot-reloaded). Gate: build a469c01, SERVED == FRESH, openapi 200, DB diff speed_samples +1, own+static 47/47 sa+rs, isolation PASS. Full sa/rs 4x1 + shuffled = 0 failures. Report memory/qa/phaseTO2/to2_report.md.
+- 2026-12-08 23:56 UTC HA-r1: **phase-ha-r1-merged** = merge commit dd75a5c (pre-merge-ha-r1 = d8abe9e; ha-r1 = 2ccadd2). Gate: build dd75a5c, SERVED == FRESH, openapi 200, DB diff speed_samples +1 only, own+static 104/104 sa+rs, isolation PASS. Full sa/rs 4x1 + shuffled = 0 failures. Report memory/qa/phaseHA/ha_report.md (HA-r1 section).

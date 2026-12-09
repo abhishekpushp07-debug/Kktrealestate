@@ -4,6 +4,7 @@ phase-cm b94b0c7 -> 555746e phase-cm: a read-model flush never consumes another 
 phase-cm-merged e495622 -> 4b59ef7 MG: cm merged into main (4b59ef7), gate PASS
 phase-cm-merged-attempt1 e3a38ef -> 5bd07fa MG attempt 1 (superseded: final suite found the unregistered owner-app error codes; main reset to pre-merge-oa2)
 phase-ha-merged 02cf7c6 -> d8504bd HA: ha merged into main (d8504bd), gate PASS
+phase-ha-r1-merged a8b0276 -> dd75a5c HA-r1: ha-r1 merged into main (dd75a5c), gate PASS
 phase-ka 664e8eb -> 936a06c KA: uvicorn 0.27.1 (no dropped calls), on phase-oa2-r1 99c8f00
 phase-ka-merged fc7dd88 -> 658dc99 MG: ka (phase-ka-r2 + reports) merged into main (658dc99), uvicorn 0.27.1 in the preview env, gate PASS
 phase-ka-merged-attempt1 31b035e -> 88a36c0 MG attempt 1 (superseded: final suite found the unregistered owner-app error codes; main reset to pre-merge-oa2)
@@ -27,6 +28,7 @@ pre-merge-bk2 a127567 -> 5d8befd MG: main before merging bk2
 pre-merge-cm 35ed0e5 -> b7bf33f MG: main before merging cm (attempt 2)
 pre-merge-cm-attempt1 93bac2c -> 44f8994 MG attempt 1 (superseded: final suite found the unregistered owner-app error codes; main reset to pre-merge-oa2)
 pre-merge-ha e993df6 -> 3d03614 HA: main before merging ha
+pre-merge-ha-r1 74379a5 -> d8abe9e HA-r1: main before merging ha-r1
 pre-merge-ka 830d81e -> 921e863 MG: main before merging ka (attempt 2)
 pre-merge-ka-attempt1 fad00e8 -> 24a1db0 MG attempt 1 (superseded: final suite found the unregistered owner-app error codes; main reset to pre-merge-oa2)
 pre-merge-oa1 81e7bf1 -> 55d66ca MG: main before merging oa1

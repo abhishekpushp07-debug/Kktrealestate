@@ -1,3 +1,7 @@
+2fb9972 docs: HA-r1 — merge section in ha_report
+dd75a5c merge ha-r1 (History around: sign-in entries, person = actor_id or user_id)
+d8abe9e docs: phaseHA HA-r1 addendum (REQ-1317…1320, JRN-774…775)
+fa650cc forkpack: to2 — main_r7_to_main.patch.gz regenerated (816 files), tags/branches/SHA256SUMS
 69bd383 docs: TO2 — merge section in to2_report
 a469c01 merge to2 (test tools import cleanly in any order)
 c985e4f docs: overview F-121 (TO2: test tools import cleanly in any order)
