@@ -20,6 +20,10 @@ Read this file first, top to bottom. It says where everything is, what is live, 
   - (3) **Site Reports live** (the SitePe key via the secrets card + Republish). All Site Reports backlog items wait with it;
   - (4) **SR1** lint ratchet, and with it the SP simplification pockets (they need SR1's map).
   - Their full specs stay in MASTER_GUIDE (EL), §5 item 8 (the app) and phaseSR/.
+- **Pod restart 2026-12-09 ~11:42 UTC** wiped /var/lib/kkt_lab, and with it the folders /root/old_wt3 (old oa2wt) and /root/cxwt, which the builder had moved there.
+  - Proof: /root/gr/lost_check_20261209.md. No commit, file or path was lost. 4c88561 is in the fork3 bundle.
+  - Lost were only 137 superseded pre-rewrite blob copies from cxwt, which GR had already decided against (main kept), plus the local .env/.lock extras.
+  - **Rule:** never move anything into /var/lib/kkt_lab, because it is scratch. Run one lab gate at a time, because port 8065 overlapped with fin_golden. BK3 re-gated in full on 8ef26d5.
 - **Questions for the owner (ask ONLY when he visits; never block on them):**
   - Q1: Has Release 8 been republished? Did the 3 post-publish checks pass? → **Owner, 2026-12-09: "Publish done".** CLOSED. The owner declined all checking ("मुझसे checking मत expect करो, world best बनाओ"; see golden_rules DIAMOND RULES). Never ask him for checks again.
     - The orchestrator's own read-only probe, 2026-12-09 ~10:40 UTC: `GET https://billpe.com/api/health` → 200 `{"status":"ok","db":"ok", version 11.0.0, workers 1, startup done 10:07:55 UTC}`. Production hides /api/openapi.json (404), which is expected.
