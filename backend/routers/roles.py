@@ -4,6 +4,7 @@ from pydantic import field_validator
 from db import db
 from deps import get_current_user, require, require_any
 from permissions import PERMISSION_GROUPS, PERMISSION_SET
+from services import owner_app
 from utils import (
     ApiError,
     ListParams,
@@ -55,11 +56,9 @@ class RoleUpdate(StrictModel):
 
 @router.get("/permissions")
 async def list_permissions(user: dict = Depends(get_current_user)):
-    return {
-        "groups": [
-            {"group": g, "permissions": [{"code": c, "label": l} for c, l in perms]} for g, perms in PERMISSION_GROUPS
-        ]
-    }
+    hide = owner_app.hidden_codes(user)
+    groups = [(g, [{"code": c, "label": l} for c, l in perms if c not in hide]) for g, perms in PERMISSION_GROUPS]
+    return {"groups": [{"group": g, "permissions": p} for g, p in groups if p]}
 
 
 @router.get("/roles")
