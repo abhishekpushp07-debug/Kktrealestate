@@ -17,7 +17,7 @@ from deps import JWT_SECRET, enforce_rate_limit, project_scope_filter, require, 
 from models_out import VisitsOutPage
 from routers.notifications import notify_roles
 from services import clock, ttlcache
-from services.gapless import VISIT
+from services.gapless import LEAD, VISIT
 from services.kyc import normalize_phone
 from services.numbering import generate_number
 from storage import get_object
@@ -138,7 +138,7 @@ async def upsert_lead(
     ts = now_iso()
     lead = {
         **base_doc(None, cid),
-        "lead_number": await generate_number("lead", company),
+        "lead_number": None,  # BK3: taken by the insert (gapless.LEAD)
         "name": name,
         "phone": phone,
         "email": email,
@@ -163,7 +163,7 @@ async def upsert_lead(
         "ip": ip,
         "is_read": False,
     }
-    await db.leads.insert_one(lead)
+    await LEAD.insert(lead, company, None)
     lead.pop("_id", None)
     await write_audit(
         None,

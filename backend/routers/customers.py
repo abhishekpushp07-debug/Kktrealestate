@@ -13,6 +13,7 @@ from models_out import CustomersOut, CustomersOutPage
 from routers.crm import ProfileIn
 from services import clock, ttlcache
 from services import definitions as D
+from services.gapless import CUSTOMER
 from services.kyc import (
     normalize_phone,
     seal,
@@ -24,7 +25,6 @@ from services.kyc import (
 )
 from services.ledger import paid_detail
 from services.money import present_money
-from services.numbering import generate_number
 from utils import (
     ApiError,
     ListParams,
@@ -409,12 +409,12 @@ async def create_customer(body: CustomerIn, request: Request, user: dict = Depen
         **base_doc(user, user["company_id"]),
         **_prepare(body.model_dump(exclude={"profile"})),
         **prof,
-        "customer_code": await generate_number("customer", company),
+        "customer_code": None,  # BK3: taken by the insert (gapless.CUSTOMER)
         "kyc_status": "Pending",
         "kyc_verified_by": None,
         "kyc_verified_at": None,
     }
-    await db.customers.insert_one(doc)
+    await CUSTOMER.insert(doc, company, None)
     doc.pop("_id", None)
     await write_audit(user, "customer.create", "customer", doc["id"], after=present(doc), ip=client_ip(request))
     return present(doc)

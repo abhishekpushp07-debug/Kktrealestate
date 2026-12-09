@@ -9,7 +9,7 @@ from db import db
 from services import clock
 from services.breakdown import AGR_GST_CODE
 from services.money import rupees_whole
-from services.numbering import financial_year, generate_number
+from services.numbering import financial_year
 from utils import ApiError, new_id, now_iso
 
 
@@ -79,11 +79,7 @@ def section34(b: dict, w: dict, company: dict) -> dict:
     }
 
 
-async def next_waiver_number(company: dict) -> str:
-    return await generate_number("waiver", company, clock.today(), 4)
-
-
-def new_request(b: dict, target: dict, amount: int, reason: str, note: str | None, user: dict, number: str) -> dict:
+def new_request(b: dict, target: dict, amount: int, reason: str, note: str | None, user: dict, number: str | None) -> dict:
     return {
         "id": new_id(),
         "company_id": b["company_id"],

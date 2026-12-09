@@ -13,9 +13,9 @@ from services.definitions import (
     due_on,
     refund_payable,
 )
+from services.gapless import REFUND
 from services.ledger import rebuild
 from services.money import pct_of, rupees_whole
-from services.numbering import generate_number
 from utils import ApiError, new_id, now_iso, write_audit
 
 DEFAULT_POLICY = {
@@ -115,7 +115,7 @@ async def create_refund(
         ff = {
             "id": new_id(),
             "company_id": booking["company_id"],
-            "refund_number": await generate_number("refund", company, clock.today()),
+            "refund_number": None,  # BK3: taken by the insert (gapless.REFUND)
             "kind": "forfeiture",
             "booking_id": booking["id"],
             "booking_number": booking["booking_number"],
@@ -135,7 +135,7 @@ async def create_refund(
             "created_by": actor["id"],
             "version": 1,
         }
-        await db.refunds.insert_one(ff)
+        await REFUND.insert(ff, company, clock.today())
         ff.pop("_id", None)
         await write_audit(
             actor,
@@ -163,7 +163,7 @@ async def create_refund(
     rf = {
         "id": new_id(),
         "company_id": booking["company_id"],
-        "refund_number": await generate_number("refund", company, clock.today()),
+        "refund_number": None,  # BK3: taken by the insert (gapless.REFUND)
         "kind": "refund",
         "booking_id": booking["id"],
         "booking_number": booking["booking_number"],
@@ -190,7 +190,7 @@ async def create_refund(
         "approved_by": None,
         "version": 1,
     }
-    await db.refunds.insert_one(rf)
+    await REFUND.insert(rf, company, clock.today())
     rf.pop("_id", None)
     await write_audit(
         actor,
