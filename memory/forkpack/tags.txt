@@ -1,8 +1,10 @@
 phase-bk2 514c719 -> 77d429b phase-bk2: BK2 gapless demand/credit note/site visit numbers (orig tag c17c937; f77f19e after fork #1; 4e207ce after fork #3, tag object 6e67061). Re-created after fork #4 (2026-12-06 ~18:29 UTC) by GR3 with git am --3way of forkpack 0001 onto phase-release-7 (cd3112c), applied clean. Tagged 2026-12-06 18:50 UTC.
 phase-bk2-merged 8f433a3 -> d5e94a7 MG: bk2 merged into main (d5e94a7), gate PASS
+phase-bk3 8ef26d5 ->  bk3: format gate — new_request leaves the waiver number to WAIVER.insert (no number parameter)
 phase-cm b94b0c7 -> 555746e phase-cm: a read-model flush never consumes another company's marks (CM, REQ-1257…1266). Fix commit dd22b23 + report 555746e on main b5692e6. Q-282 matrix alone 10/10 (5 rs + 5 sa); Q-283 regression tests main 5 fail / cm 7/7; Q-284 every p95 equal or better; Q-285 full sa 1595/0, rs 1595 + 2 load flakes green alone 3/3 (also on main), isolation 0 leaks, boot PASS. Trial merge onto oa2 conflict-free, merged CM+BK2/OA1/OA2 tests 50/0 sa+rs. Report memory/qa/phaseCM/cm_fix_report.md. Tagged 2026-12-07 08:32 UTC.
 phase-cm-merged e495622 -> 4b59ef7 MG: cm merged into main (4b59ef7), gate PASS
 phase-cm-merged-attempt1 e3a38ef -> 5bd07fa MG attempt 1 (superseded: final suite found the unregistered owner-app error codes; main reset to pre-merge-oa2)
+phase-f2m f892c28 ->  f2m: FIN-2 cheques in hand = definitions.cheques_in_hand(period end), whatever the cheque date (REQ-1327/1328)
 phase-ha-merged 02cf7c6 -> d8504bd HA: ha merged into main (d8504bd), gate PASS
 phase-ha-r1-merged a8b0276 -> dd75a5c HA-r1: ha-r1 merged into main (dd75a5c), gate PASS
 phase-ka 664e8eb -> 936a06c KA: uvicorn 0.27.1 (no dropped calls), on phase-oa2-r1 99c8f00
@@ -20,6 +22,7 @@ phase-oa2-r2 8a9eaf4 -> 8a83525 OA2-r2: stack gate fixes on phase-oa2-r1 (a) B02
 phase-oa2-r3 027b446 -> 63371c2 OA2-r3: owner-app error codes registered + registry test scans its own tree (found by the MG final suite)
 phase-oa2r4-merged 11b912a -> d54acfe OA2-r4: owner-app lane merged into main (d54acfe), gate PASS
 phase-oa2r5-merged 7c046fc -> ffd6fcf OA2-r5: fair owner-app lane merged into main (ffd6fcf), gate PASS
+phase-ob 7210eb4 -> cabd1b9 phase-ob: off-box code backup to Supabase (tools/offbox_backup.py + test, 0 app files; REQ-1354…1360). 6 tests + ruff green on cabd1b9; 4 uploads keep 3; JRN-796 storage + Backups API identical; restore-check 3/3 (60 files sha OK, 61/61 refs). Known finding: 2 expired preview access tokens in e1_tests (root-accepted). Tagged 2026-12-09 22:53 UTC.
 phase-r8f1-merged f868472 -> 78e2b4c R8 D1: r8f1 merged (78e2b4c), gate PASS
 phase-release-7 296d616 -> cd3112c phase-release-7: Release 7 (orig tag e82003a, published 2026-12-05; a6bdb26 after fork #1; 95ea52b after fork #3). Re-created after fork #4 (2026-12-06 ~18:29 UTC) on cd3112c 'post fork init'. This commit ALSO carries the TF test work (backend/tests/sample_hosts.py, tests/preview_url.py, 27 reworked test files) and the docs made after 95ea52b (ce9a958, 274ee97, later edits) plus the fork-#4 host rewrite in docs/test reports; the app code equals Release 7 (GR3 class-d paths vs old 95ea52b: 0). Tagged 2026-12-06 18:49 UTC by GR3.
 phase-release-8 e9a27f3 -> 4dd911f Release 8: gate PASS (code 78e2b4c; D1 fixed during the gate)
