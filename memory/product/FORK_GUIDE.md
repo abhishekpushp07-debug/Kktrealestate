@@ -21,14 +21,16 @@ Read this file first, top to bottom. It says where everything is, what is live, 
   - (4) **SR1** lint ratchet, and with it the SP simplification pockets (they need SR1's map).
   - Their full specs stay in MASTER_GUIDE (EL), §5 item 8 (the app) and phaseSR/.
 - **Questions for the owner (ask ONLY when he visits; never block on them):**
-  - Q1: Has Release 8 been republished? Did the 3 post-publish checks pass? → **Owner, 2026-12-09: "Publish done".** The checks are being asked now.
+  - Q1: Has Release 8 been republished? Did the 3 post-publish checks pass? → **Owner, 2026-12-09: "Publish done".** CLOSED. The owner declined all checking ("मुझसे checking मत expect करो, world best बनाओ"; see golden_rules DIAMOND RULES). Never ask him for checks again.
+    - The orchestrator's own read-only probe, 2026-12-09 ~10:40 UTC: `GET https://billpe.com/api/health` → 200 `{"status":"ok","db":"ok", version 11.0.0, workers 1, startup done 10:07:55 UTC}`. Production hides /api/openapi.json (404), which is expected.
+    - Checks 2 (History "Same person ±30 min") and 3 (Owner app card / Site Reports "Not connected") need a signed-in production session, which is never done. They are covered by the R8 gate on identical code (release8_report rows for HA/HA-r1 and r8f1).
   - Q2: When is "sitepe.app free", so the parked 4 can start?
   - Q3: The SitePe key, when he has it (secrets card).
 - **The R9 line (pockets that need no owner answer), in order. Each has its own branch from phase-release-8, its own docs and its own lab gate:**
   1. **BK3:** gap-free numbering for the 5 "server-error-only" series (customer code, lead, refund, waiver, service request), with the BK2 method. [phaseBK3/](phaseBK3/requirement.md)
   2. **F2M:** diagnose the FIN-2 first-of-month cheque-in-hand mismatch vs the old bank-receipts report (money correctness). Diagnosis first, then a fix pocket if real.
   3. **OA3a:** owner-app reports group 2 (CUS-1, SAL-1, UNI-BOOK, CASH-DAY, HISTORY), with the OA2 engine and proof depth.
-  4. **S1:** capacity measurement and plan for 10,000 staff, without Redis (Redis needs the owner).
+  4. **S1:** capacity measurement and plan for 10,000 staff, without Redis (Redis needs the owner). Measurement only, no app file. It runs alone after OA3a. [phaseS1/](phaseS1/requirement.md) (REQ-1337…1349, Q-305…308, JRN-784…788). Next free ids: REQ-1350, Q-309, JRN-789, F-125.
   5. **Backlog smalls:** the equal-date list tie-break (stable key); TTL-vs-archive audit (report only, no deletion); the owner-app link notification; the Platform Console isolation badge.
   - Every pocket follows AGENTS.md (simplicity first).
 
