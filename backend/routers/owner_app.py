@@ -22,6 +22,7 @@ from deps import _apply_perms, _current_roles_version, enforce_rate_limit, get_c
 from reports_powerful import base as B
 from reports_powerful.fin1 import clock
 from routers import powerful as PW
+from routers import universal as UR
 from services import loadshed, rbac, ttlcache
 from services import owner_app as O
 from services import owner_app_reports as OR
@@ -352,7 +353,7 @@ async def catalog(d=Depends(reader)):
     _, user = d
     wu, co = web_user(user), user["company"]
     reps = [{k: r[k] for k in ("id", "code", "name", "section", "meaning", "filters", "dates", "levels")}
-            for c, r in OR.registry().items() if may_open(wu, c)]  # fmt: skip
+            for c, r in OR.registry().items() if allowed(wu, c)]  # fmt: skip
     return {"company": {"name": co.get("name"), "code": co.get("company_code")},
             "person": {"name": user.get("name"), "p5": B.sees_p5(wu)}, "reports": reps,
             "options": await options(wu), "as_of": clock.today().isoformat()}  # fmt: skip
@@ -363,7 +364,7 @@ async def report(request: Request, id: str, d=Depends(reader)):
     """REQ-1155…1161: the website engine's answer for this person, in the contract shape, one page at a time."""
     link, user = d
     code, wu = OR.code_of(id), web_user(user)
-    if not may_open(wu, code):
+    if not allowed(wu, code):
         raise ApiError(403, "You do not have access to this report", "NOT_ALLOWED")
     fd, level, offset, size = OR.parse(code, list(request.query_params.multi_items()), await options(wu))
     out = await page_bytes(code, wu, fd, level, offset, size)
@@ -379,22 +380,37 @@ async def options(wu: dict) -> dict:
 
     async def make():
         m = await PW.meta(wu)
+        if allowed(wu, "UNI-BOOK"):  # the universal book's own lists (its filter panel)
+            m |= {k: v for k, v in (await UR.meta(wu))["options"].items() if k in ("plans", "methods")}
         return {k: [OR.opt(k, v) for v in m.get(k) or []] for k in OR.OPTION_KINDS}
 
     return await ttlcache.cached(f"oa2opt:{wu['company_id']}:{wu['id']}:{OR.rules(wu)}", OR.MAX_AGE, make, local=True)
 
 
+def allowed(wu: dict, code: str) -> bool:
+    """The website's own gate of each report's engine (OA3a: the universal book's require_any)."""
+    return may_open(wu, "universal") if code == "UNI-BOOK" else may_open(wu, code)
+
+
+async def _universal(wu: dict, fd: dict) -> dict:
+    return await UR.run(UR.Sel(filters=fd), wu)  # POST /api/universal/run, every chapter
+
+
+ENGINES = {"UNI-BOOK": _universal}  # OA3a: website engines that are not Powerful (their answer is already public)
+
+
 async def build(code: str, wu: dict, fd: dict) -> dict:
-    """SAME ENGINE: the website's own answer for this person and these filters (Powerful _run + _public), reshaped.
-    r1: the owner app's own reshaping runs in the threadpool, off the event loop (REQ-1185)."""
+    """SAME ENGINE: the website's own answer for this person and these filters (Powerful _run + _public, or the
+    report's own website handler), reshaped. r1: the reshaping runs in the threadpool, off the event loop (REQ-1185)."""
     B.RECOMPUTED.set([0, 0])
     try:
-        out = await PW._run(code, wu, PW.Filters(**fd), OR.LIVE[code])
+        own = code in ENGINES
+        out = await (ENGINES[code](wu, fd) if own else PW._run(code, wu, PW.Filters(**fd), OR.LIVE[code]))
     except ApiError as e:
         if e.status_code == 422:
             raise OR.bad(str(e.detail)) from None
         raise
-    return await asyncio.to_thread(lambda: OR.shape(code, PW._public(out)))
+    return await asyncio.to_thread(lambda: OR.shape(code, out if own else PW._public(out)))
 
 
 async def website_fresh(code: str, wu: dict, fd: dict) -> bool:
@@ -405,7 +421,7 @@ async def website_fresh(code: str, wu: dict, fd: dict) -> bool:
 
 
 async def cold_build(code: str, wu: dict, fd: dict) -> dict:
-    if await website_fresh(code, wu, fd):
+    if code not in ENGINES and await website_fresh(code, wu, fd):
         BUILDS["reused"] += 1
         return await build(code, wu, fd)
     async with cold_slot():  # REQ-1188: stale or absent → the same website engine, inside the cap
@@ -416,7 +432,7 @@ async def cold_build(code: str, wu: dict, fd: dict) -> dict:
 async def prepared(code: str, wu: dict, fd: dict) -> dict:
     """The answer split for paging, once per website-engine key (company + P5 rule + project scope + filters + day:
     exactly what the website's own report cache shares) and the data stamp, never across those."""
-    key = "oa2s:" + PW._key(code, wu, fd, clock.today().isoformat())
+    key = "oa2s:" + PW._key(code, wu, fd, clock.today().isoformat(), "" if code not in ENGINES else ":" + OR.rules(wu))
     return await ttlcache.cached(key, OR.MAX_AGE, lambda: cold_build(code, wu, fd), local=True)
 
 

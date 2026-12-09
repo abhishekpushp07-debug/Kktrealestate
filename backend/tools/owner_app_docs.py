@@ -56,8 +56,7 @@ def registry() -> list[dict]:
     out.append({"id": "UNI-BOOK", "name": "Universal book", "section": "Books",
                 "meaning": f"The whole company in one book ({books}).", "engine": "POST /api/universal/run",
                 "drill": "POST /api/universal/drill", "dates": ["as_of", "receipt_from", "receipt_to", "compare_date"],
-                "filters": ["projects", "towers", "customers", "flat_types", "customer_type", "sales", "plans", "methods",
-                            "statuses"]})  # fmt: skip
+                "filters": ["projects", "towers", "customer_type", "plans", "methods"]})  # fmt: skip
     out.append({"id": "CASH-DAY", "name": "Cash / P5 day book (Roznamcha)", "section": "Books",
                 "meaning": "P5 in, P5 out and what is left in hand, day by day.", "engine": "GET /api/roznamcha/range",
                 "drill": None, "dates": ["date_from", "date_to"], "filters": ["projects", "modes"]})  # fmt: skip

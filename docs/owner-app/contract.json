@@ -9,7 +9,8 @@
   "fin-3",
   "inv-1",
   "prj-1",
-  "sal-1"
+  "sal-1",
+  "uni-book"
  ],
  "conventions": {
   "auth": "Authorization: Bearer <device key>. The key comes once, on the first GET /link poll after the Owner approves. One key per linked phone.",
@@ -136,6 +137,18 @@
       }
      ],
      "received_by": [
+      {
+       "id": "string",
+       "name": "string"
+      }
+     ],
+     "plans": [
+      {
+       "id": "string",
+       "name": "string"
+      }
+     ],
+     "methods": [
       {
        "id": "string",
        "name": "string"
@@ -8346,13 +8359,9 @@
    "filters": [
     "projects",
     "towers",
-    "customers",
-    "flat_types",
     "customer_type",
-    "sales",
     "plans",
-    "methods",
-    "statuses"
+    "methods"
    ],
    "dates": [
     "as_of",
@@ -8367,7 +8376,22 @@
     "flat",
     "customer"
    ],
-   "live": false,
+   "live": true,
+   "level_lists": {
+    "company": [],
+    "project": [],
+    "tower": [
+     "sections.towers.rows"
+    ],
+    "flat": [
+     "sections.customers.regular",
+     "sections.customers.family"
+    ],
+    "customer": [
+     "sections.customers.regular",
+     "sections.customers.family"
+    ]
+   },
    "sample": {
     "id": "uni-book",
     "name": "Universal book",

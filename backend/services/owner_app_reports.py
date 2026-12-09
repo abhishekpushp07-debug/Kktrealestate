@@ -14,7 +14,8 @@ import orjson
 
 from core.errors import ApiError
 
-LIVE = {"FIN-1": "fin", "FIN-2": "fin", "FIN-3": "fin", "INV-1": "inv", "PRJ-1": "prj", "SAL-1": "sal"}  # OA2 + OA3a
+LIVE = {"FIN-1": "fin", "FIN-2": "fin", "FIN-3": "fin", "INV-1": "inv", "PRJ-1": "prj", "SAL-1": "sal",  # OA2 + OA3a
+        "UNI-BOOK": "universal"}  # fmt: skip
 LEVELS = {  # level → the engine list(s) it pages through; every other key is the head, sent on every page
     "FIN-1": {"company": (), "project": ("projects",), "tower": ("towers",), "flat": ("top_due",),
               "customer": ("top_due",)},
@@ -25,10 +26,13 @@ LEVELS = {  # level → the engine list(s) it pages through; every other key is 
     "PRJ-1": {"company": (), "project": (), "tower": ("towers",)},
     "SAL-1": {"company": ("monthly",), "project": (), "tower": (), "flat": ("register", "pending"),
               "customer": ("register", "pending")},
+    "UNI-BOOK": {"company": (), "project": (), "tower": ("sections.towers.rows",),
+                 "flat": ("sections.customers.regular", "sections.customers.family"),
+                 "customer": ("sections.customers.regular", "sections.customers.family")},
 }  # fmt: skip
 MAX_AGE, PAGE_BYTES, MAX_SIZE, MIN_APP_VERSION = 180, 60_000, 100, "1.0.0"
 OPTION_KINDS = ("projects", "towers", "flat_types", "floor_bands", "facing", "customer_type", "sales", "statuses",
-                "modes", "banks", "clearing", "received_by")  # fmt: skip
+                "modes", "banks", "clearing", "received_by", "plans", "methods")  # fmt: skip
 DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 PAGING = {"level", "cursor", "size"}
 
@@ -113,18 +117,22 @@ def cursor_offset(cur: str | None, level: str) -> int:
 
 
 def _get(d: dict, path: str):
-    a, _, b = path.partition(".")
-    return (d.get(a) or {}).get(b) if b else d.get(a)
+    for k in path.split("."):
+        d = (d or {}).get(k) if isinstance(d, dict) else None
+    return d
+
+
+def _without(d: dict, keys: list[str]) -> dict:
+    """`d` minus the nested key `keys` (copies only the dicts on the way down)."""
+    if not isinstance(d, dict) or keys[0] not in d:
+        return d
+    return {k: (_without(v, keys[1:]) if k == keys[0] else v) for k, v in d.items() if len(keys) > 1 or k != keys[0]}
 
 
 def _head(code: str, out: dict) -> dict:
-    paths = {p for lv in LEVELS[code].values() for p in lv}
-    head = {k: v for k, v in out.items() if k not in paths}
-    for p in paths:
-        a, _, b = p.partition(".")
-        if b and isinstance(out.get(a), dict):
-            head[a] = {k: v for k, v in out[a].items() if k != b}
-    return head
+    for p in {p for lv in LEVELS[code].values() for p in lv}:
+        out = _without(out, p.split("."))
+    return out
 
 
 def shape(code: str, out: dict) -> dict:
@@ -134,8 +142,8 @@ def shape(code: str, out: dict) -> dict:
     return {"head": head, "lists": lists, "sizes": {p: [len(orjson.dumps(x)) for x in v] for p, v in lists.items()},
             "head_bytes": len(orjson.dumps(head)), "as_of": out.get("to_date") or out.get("as_of"),
             "generated_at": datetime.now(UTC).isoformat(), "t": time.time(),
-            "checks": [{"name": t["check"], "ok": bool(t["ok"])} for t in out.get("ties") or []],
-            "ok": bool(out.get("ties_ok"))}  # fmt: skip
+            "checks": [{"name": t.get("check") or t.get("name"), "ok": bool(t["ok"])} for t in out.get("ties") or []],
+            "ok": bool(out["ties_ok"]) if "ties_ok" in out else all(t["ok"] for t in out.get("ties") or [])}  # fmt: skip
 
 
 def opt(kind: str, v) -> dict:
@@ -164,8 +172,11 @@ def _data(code: str, p: dict, level: str, flat: list, offset: int, end: int) -> 
     data = dict(p["head"])
     for n in LEVELS[code][level]:
         rows = [p["lists"][n][i] for m, i in flat[offset:end] if m == n]
-        a, _, b = n.partition(".")
-        data[a] = {**data.get(a, {}), b: rows} if b else rows
+        *up, last = n.split(".")
+        node = data
+        for k in up:
+            node[k] = node = dict(node.get(k) or {})
+        node[last] = rows
     return data
 
 
