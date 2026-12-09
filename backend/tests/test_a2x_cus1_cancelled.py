@@ -3,6 +3,7 @@
 Live + Cancelled, CUS-1 billed = the statement."""
 
 import uuid
+from datetime import date
 
 import pytest
 import requests
@@ -34,10 +35,10 @@ def kept(admin_headers):
         cash_agreed = round(price * 0.6, 2)
         bks.append(call(h, "POST", "/bookings", {"flat_id": f["id"], "customer_id": cust["id"], "agreement_value": price,
                                                  "cash_agreed": cash_agreed, "account_agreed": round(price - cash_agreed, 2),
-                                                 "remarks": "A2X"}))  # fmt: skip
+                                                 "booking_date": date.today().isoformat(), "remarks": "A2X"}))  # fmt: skip
     gone = bks[1]
     call(h, "POST", "/payments", {"booking_id": gone["id"], "payment_category": "Cash", "amount": 20000,
-                                  "payment_mode_id": cash["id"], "remarks": "A2X"})  # fmt: skip
+                                  "payment_mode_id": cash["id"], "payment_date": date.today().isoformat(), "remarks": "A2X"})  # fmt: skip
     c = call(h, "POST", f"/bookings/{gone['id']}/cancel", {"reason": "A2X forfeit", "deduction": 20000})
     assert c["refund"]["kind"] == "forfeiture", c["refund"]
     return {"customer": cust["id"], "active": bks[0]["id"], "cancelled": gone["id"]}
