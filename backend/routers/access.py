@@ -6,7 +6,7 @@ from pydantic import Field
 from db import db
 from deps import get_current_user, require
 from permissions import canonical, registry_rows
-from services import rbac
+from services import owner_app, rbac
 from utils import ApiError, StrictModel, client_ip, get_or_404, new_id, now_iso, write_audit
 
 router = APIRouter(prefix="/admin/access", tags=["access-control"])
@@ -33,6 +33,7 @@ class CloneIn(StrictModel):
 @router.get("/tree")
 async def tree(user: dict = Depends(get_current_user)):
     rows = await db.permissions.find({}, {"_id": 0}).to_list(None) or registry_rows()
+    rows = [r for r in rows if r["code"] not in owner_app.hidden_codes(user)]
     mods: dict[str, dict] = {}
     for r in sorted(rows, key=lambda x: (x["module_label"], x["feature_label"], x["action"])):
         m = mods.setdefault(r["module"], {"module": r["module"], "label": r["module_label"], "features": {}})
@@ -203,5 +204,6 @@ async def role_users(role_id: str, user: dict = Depends(require("admin.role.view
 
 @router.get("/registry")
 async def registry(user: dict = Depends(require("admin.access_control.manage"))):
-    rows = await db.permissions.find({}, {"_id": 0}).to_list(None)
+    hide = owner_app.hidden_codes(user)
+    rows = [r for r in await db.permissions.find({}, {"_id": 0}).to_list(None) if r["code"] not in hide]
     return {"items": rows, "total": len(rows), "unregistered": [r["code"] for r in rows if r.get("unregistered")]}

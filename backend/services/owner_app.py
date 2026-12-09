@@ -6,12 +6,20 @@ import hashlib
 import secrets
 from datetime import UTC, datetime, timedelta
 
+from core import company_scope
 from db import db
 from services import loadshed
 from utils import new_id, now_iso, write_audit
 
 PERM = "ownerapp.phone.link"  # REQ-1148 `ownerapp.link` (the registry's module.feature.action form; alias kept)
 HOME_ONLY = frozenset({PERM})
+
+
+def hidden_codes(user: dict) -> frozenset[str]:
+    """R8 D1: a non-home company never holds the owner-app codes (rbac), so its permission lists leave them out too."""
+    return frozenset() if user.get("company_id") == company_scope.HOME["id"] else HOME_ONLY
+
+
 PENDING_HOURS, MAX_PENDING, MAX_LINKED = 24, 3, 3
 LIVE = ("approved", "linked")  # approved = key not collected yet; linked = key delivered
 ENDED = {"rejected": "rejected", "expired": "expired", "revoked": "revoked", "unlinked": "unlinked",
