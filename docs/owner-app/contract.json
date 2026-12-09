@@ -10,7 +10,8 @@
   "inv-1",
   "prj-1",
   "sal-1",
-  "uni-book"
+  "uni-book",
+  "cash-day"
  ],
  "conventions": {
   "auth": "Authorization: Bearer <device key>. The key comes once, on the first GET /link poll after the Owner approves. One key per linked phone.",
@@ -9095,10 +9096,7 @@
    "section": "Books",
    "meaning": "P5 in, P5 out and what is left in hand, day by day.",
    "website_engine": "GET /api/roznamcha/range",
-   "filters": [
-    "projects",
-    "modes"
-   ],
+   "filters": [],
    "dates": [
     "date_from",
     "date_to"
@@ -9107,7 +9105,18 @@
     "company",
     "project"
    ],
-   "live": false,
+   "live": true,
+   "level_lists": {
+    "company": [
+     "receipts",
+     "contra",
+     "refunds",
+     "reversals"
+    ],
+    "project": [
+     "receipts"
+    ]
+   },
    "sample": {
     "id": "cash-day",
     "name": "Cash / P5 day book (Roznamcha)",

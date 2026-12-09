@@ -15,7 +15,7 @@ import orjson
 from core.errors import ApiError
 
 LIVE = {"FIN-1": "fin", "FIN-2": "fin", "FIN-3": "fin", "INV-1": "inv", "PRJ-1": "prj", "SAL-1": "sal",  # OA2 + OA3a
-        "UNI-BOOK": "universal"}  # fmt: skip
+        "UNI-BOOK": "universal", "CASH-DAY": "roznamcha"}  # fmt: skip
 LEVELS = {  # level → the engine list(s) it pages through; every other key is the head, sent on every page
     "FIN-1": {"company": (), "project": ("projects",), "tower": ("towers",), "flat": ("top_due",),
               "customer": ("top_due",)},
@@ -29,6 +29,7 @@ LEVELS = {  # level → the engine list(s) it pages through; every other key is 
     "UNI-BOOK": {"company": (), "project": (), "tower": ("sections.towers.rows",),
                  "flat": ("sections.customers.regular", "sections.customers.family"),
                  "customer": ("sections.customers.regular", "sections.customers.family")},
+    "CASH-DAY": {"company": ("receipts", "contra", "refunds", "reversals"), "project": ("receipts",)},
 }  # fmt: skip
 MAX_AGE, PAGE_BYTES, MAX_SIZE, MIN_APP_VERSION = 180, 60_000, 100, "1.0.0"
 OPTION_KINDS = ("projects", "towers", "flat_types", "floor_bands", "facing", "customer_type", "sales", "statuses",

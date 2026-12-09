@@ -8,7 +8,7 @@ import json
 import logging
 import os
 import time
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 import orjson
 from fastapi import APIRouter, Depends, Request, Response
@@ -22,6 +22,7 @@ from deps import _apply_perms, _current_roles_version, enforce_rate_limit, get_c
 from reports_powerful import base as B
 from reports_powerful.fin1 import clock
 from routers import powerful as PW
+from routers import roznamcha as RZ
 from routers import universal as UR
 from services import loadshed, rbac, ttlcache
 from services import owner_app as O
@@ -389,6 +390,8 @@ async def options(wu: dict) -> dict:
 
 def allowed(wu: dict, code: str) -> bool:
     """The website's own gate of each report's engine (OA3a: the universal book's require_any)."""
+    if code == "CASH-DAY":  # the P5 day book: the website has no Account-only view of it, so P5 rights are needed too
+        return "finance.roznamcha.view" in wu["permissions"] and B.sees_p5(wu)
     return may_open(wu, "universal") if code == "UNI-BOOK" else may_open(wu, code)
 
 
@@ -396,7 +399,14 @@ async def _universal(wu: dict, fd: dict) -> dict:
     return await UR.run(UR.Sel(filters=fd), wu)  # POST /api/universal/run, every chapter
 
 
-ENGINES = {"UNI-BOOK": _universal}  # OA3a: website engines that are not Powerful (their answer is already public)
+async def _day_book(wu: dict, fd: dict) -> dict:
+    today = clock.today()  # GET /api/roznamcha/range needs both dates; the Roznamcha screen opens on today
+    d1, d2 = (date.fromisoformat(fd[k]) if k in fd else today for k in ("date_from", "date_to"))
+    return await RZ.day_book_range(d1, d2, wu)
+
+
+# OA3a: website engines that are not Powerful (their answer is already public)
+ENGINES = {"UNI-BOOK": _universal, "CASH-DAY": _day_book}
 
 
 async def build(code: str, wu: dict, fd: dict) -> dict:

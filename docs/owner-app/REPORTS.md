@@ -25,7 +25,7 @@ Every other report below is just as available; the app lists them all in the cat
 - **Amount match:** every answer carries `matches_website` (✓ / ✗) from the engine's own tie-out checks (`ties`). ✗ shows a small red mark and the words "does not match the website — tell the office"; the figures are still shown.
 - **Errors:** `401 LINK_REVOKED` → unlink screen; `403 NOT_ALLOWED` → the report is hidden for this person; `404 REPORT_NOT_FOUND`; `409 LOCKED` → plain white screen (emergency lock); `422 BAD_FILTER` → reset the filters; `429 SLOW_DOWN` → wait and retry; `503` / offline → the cached answer with its "as of" time.
 - **P5 / Account:** a person without P5 rights gets the Account-only answer — no P5 key at all, exactly as on the website.
-- **Live in the app (OA2):** `FIN-1`, `FIN-2`, `FIN-3`, `INV-1`, `PRJ-1`, `SAL-1`, `UNI-BOOK`. Every other report answers `404 REPORT_NOT_FOUND` until its pocket (OA3a: CUS-1, SAL-1, UNI-BOOK, CASH-DAY, HISTORY; OA3b: the rest) and is not in the catalog.
+- **Live in the app (OA2):** `FIN-1`, `FIN-2`, `FIN-3`, `INV-1`, `PRJ-1`, `SAL-1`, `UNI-BOOK`, `CASH-DAY`. Every other report answers `404 REPORT_NOT_FOUND` until its pocket (OA3a: CUS-1, SAL-1, UNI-BOOK, CASH-DAY, HISTORY; OA3b: the rest) and is not in the catalog.
 - **Levels and pages:** `level` picks which of the engine's lists the answer pages through (below, per live report); every page also carries the report's head (totals, checks, insights and the other short parts). Pages are ≤ 100 rows (`size`) and about 60 KB at most; follow `page.next` until it is null.
 
 ## Index
@@ -62,7 +62,7 @@ Every other report below is just as available; the app lists them all in the cat
 | `SAL-4` | Sales Team Performance | Sales & Bookings | `POST /api/powerful/sal/SAL-4` | not yet |
 | `SAL-5` | Booking Health | Sales & Bookings | `POST /api/powerful/sal/SAL-5` | not yet |
 | `UNI-BOOK` | Universal book | Books | `POST /api/universal/run` | yes |
-| `CASH-DAY` | Cash / P5 day book (Roznamcha) | Books | `GET /api/roznamcha/range` | not yet |
+| `CASH-DAY` | Cash / P5 day book (Roznamcha) | Books | `GET /api/roznamcha/range` | yes |
 | `HISTORY` | Employee activity / Global history | Books | `GET /api/history` | not yet |
 
 ### FIN-1 · Money Position
@@ -443,9 +443,9 @@ Every other report below is just as available; the app lists them all in the cat
 3. **Who builds it:** the website (server). The app only displays.
 4. **Meaning:** P5 in, P5 out and what is left in hand, day by day.
 5. **Purpose:** The P5 day book (Roznamcha): P5 in, P5 out and what is left in hand, day by day.
-6. **Filters:** multi-select, full company lists — Project (site), Payment mode; dates: date_from, date_to
+6. **Filters:** multi-select, full company lists — ; dates: date_from, date_to
 7. **How to read it:** Opening + received − deposited − withdrawn − refunds = closing (`opening_cash_paise` … `closing_cash_paise`); `by_mode`, `by_category`, `by_project` split the day; `pending` are cheques not cleared.
-8. **Levels:** company → project
+8. **Levels:** company → project (live: company → `receipts`, `contra`, `refunds`, `reversals`; project → `receipts`)
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
 

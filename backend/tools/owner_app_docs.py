@@ -59,7 +59,7 @@ def registry() -> list[dict]:
                 "filters": ["projects", "towers", "customer_type", "plans", "methods"]})  # fmt: skip
     out.append({"id": "CASH-DAY", "name": "Cash / P5 day book (Roznamcha)", "section": "Books",
                 "meaning": "P5 in, P5 out and what is left in hand, day by day.", "engine": "GET /api/roznamcha/range",
-                "drill": None, "dates": ["date_from", "date_to"], "filters": ["projects", "modes"]})  # fmt: skip
+                "drill": None, "dates": ["date_from", "date_to"], "filters": []})  # fmt: skip
     out.append({"id": "HISTORY", "name": "Employee activity / Global history", "section": "Books",
                 "meaning": "Who did what, when, on which record.", "engine": "GET /api/history",
                 "drill": "GET /api/history/{row_id}/around", "dates": ["date_from", "date_to"],
