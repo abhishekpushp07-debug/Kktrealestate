@@ -20,7 +20,9 @@ phase-oa2-r2 8a9eaf4 -> 8a83525 OA2-r2: stack gate fixes on phase-oa2-r1 (a) B02
 phase-oa2-r3 027b446 -> 63371c2 OA2-r3: owner-app error codes registered + registry test scans its own tree (found by the MG final suite)
 phase-oa2r4-merged 11b912a -> d54acfe OA2-r4: owner-app lane merged into main (d54acfe), gate PASS
 phase-oa2r5-merged 7c046fc -> ffd6fcf OA2-r5: fair owner-app lane merged into main (ffd6fcf), gate PASS
+phase-r8f1-merged f868472 -> 78e2b4c R8 D1: r8f1 merged (78e2b4c), gate PASS
 phase-release-7 296d616 -> cd3112c phase-release-7: Release 7 (orig tag e82003a, published 2026-12-05; a6bdb26 after fork #1; 95ea52b after fork #3). Re-created after fork #4 (2026-12-06 ~18:29 UTC) on cd3112c 'post fork init'. This commit ALSO carries the TF test work (backend/tests/sample_hosts.py, tests/preview_url.py, 27 reworked test files) and the docs made after 95ea52b (ce9a958, 274ee97, later edits) plus the fork-#4 host rewrite in docs/test reports; the app code equals Release 7 (GR3 class-d paths vs old 95ea52b: 0). Tagged 2026-12-06 18:49 UTC by GR3.
+phase-release-8 e9a27f3 -> 4dd911f Release 8: gate PASS (code 78e2b4c; D1 fixed during the gate)
 phase-tf cfbbb7b -> cd3112c phase-tf: fork-proof tests (TF). Commit cd3112c 'post fork init' (fork #4 committed the TF files; same commit as phase-release-7; no follow-up commit needed). Proofs: JRN-686 quick 167/167; JRN-687/688 simulated fork longer/shorter slug 167/167 each; JRN-689/721 + Q-280: 0 hits of 8 real slugs in backend/tests, backend/e1_tests, tests/ (FORK_GUIDE has the fork-#4 host: rewrite ran); TF files in cd3112c = rewrite.py dry-run output for 25/27, 2 differ by import placement only (hand fix-ups in test_round3.py, test_first_launch.py, accepted); JRN-690/Q-262 collect-only ids 1582/562 identical; JRN-691/Q-263 GR3 class d = 0 vs old 95ea52b; format_gate + round3 on main rs 33/0, sa 33/0. Q-264 met for every TF-touched test (full_sa 1588/0; full_rs 1 failure = test_connection_matrix_all_green only). test_connection_matrix_all_green fails PRE-EXISTING on R7 code too: alone, pre-TF tree 95ea52b 2/6 failed (rs 0/3, sa 2/3), main 4/6 failed (rs 1/3, sa 3/3) in interleaved control runs, plus 2/3 failed alone earlier; same signature (+1 booking, +Rs 42 L on home_widgets); test, tool, conftest and its import closure are byte-identical in both trees. Tracked in pocket CM. Report: memory/qa/phaseTF/tf_report.md. Tagged 2026-12-06 20:35 UTC.
 phase-to-merged 386ad60 -> 248d43e TO: test-order leak fix merged into main (248d43e), gate PASS
 phase-to2-merged 6db1bb2 -> a469c01 TO2: to2 merged into main (a469c01), gate PASS
@@ -35,5 +37,6 @@ pre-merge-oa1 81e7bf1 -> 55d66ca MG: main before merging oa1
 pre-merge-oa2 346c528 -> ea573dc MG: main before merging oa2 (phase-oa2-r2)
 pre-merge-oa2r4 7870cdf -> c91f62b OA2-r4: main before merging oa2r4
 pre-merge-oa2r5 efcf5e1 -> 2b34963 OA2-r5: main before merging oa2r5
+pre-merge-r8f1 958e066 -> f434edc R8 D1: main before merging r8f1
 pre-merge-to 7a3a66c -> af26941 TO: main before merging to
 pre-merge-to2 2078195 -> c985e4f TO2: main before merging to2
