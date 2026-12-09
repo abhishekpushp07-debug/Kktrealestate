@@ -9,6 +9,7 @@ Read this file first, top to bottom. It says where everything is, what is live, 
   - Tag phase-release-8 = 4dd911f → 78e2b4c (code). Main is 9bffa6a (docs/forkpack after the code).
   - Report: qa/release8/release8_report.md + owner_notes.md. The orchestrator offered the owner the publish button (Republish, never Replace).
   - **Whether the owner has actually republished is NOT yet confirmed.**
+  - **UPDATE 2026-12-09 ~10:2x UTC:** the platform reports the owner DEPLOYED to production (billpe.com), so Release 8 is live. The 3 post-publish checks are not yet reported by him. **The freeze rule stays, by orchestrator decision:** main stays = the Release-8 content, so ANY Republish (e.g. when he adds the SitePe key) ships exactly the gated Release 8. R9 pockets merge into main only as a batch, right before an R9 gate.
 - **Main stays FROZEN at the Release-8 content until the owner confirms that Release 8 is published.** Reason: if main moved, his next Republish would ship un-gated code.
   - New pockets live on their own branches cut from `phase-release-8`, in worktrees under /root, and are gated in the lab.
   - /app stays checked out on main (= R8), so a Republish at any moment ships exactly Release 8.
@@ -20,7 +21,7 @@ Read this file first, top to bottom. It says where everything is, what is live, 
   - (4) **SR1** lint ratchet, and with it the SP simplification pockets (they need SR1's map).
   - Their full specs stay in MASTER_GUIDE (EL), §5 item 8 (the app) and phaseSR/.
 - **Questions for the owner (ask ONLY when he visits; never block on them):**
-  - Q1: Has Release 8 been republished? Did the 3 post-publish checks pass?
+  - Q1: Has Release 8 been republished? Did the 3 post-publish checks pass? → **Owner, 2026-12-09: "Publish done".** The checks are being asked now.
   - Q2: When is "sitepe.app free", so the parked 4 can start?
   - Q3: The SitePe key, when he has it (secrets card).
 - **The R9 line (pockets that need no owner answer), in order. Each has its own branch from phase-release-8, its own docs and its own lab gate:**
