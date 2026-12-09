@@ -1,0 +1,82 @@
+{
+ "iteration": 78,
+ "passed": 7,
+ "failed": 1,
+ "bugs": [
+  {
+   "severity": "medium",
+   "title": "History 'what this person did around then' is empty for Signed-in entries (clicked entry missing)",
+   "criterion": "HA: History 'around' includes the clicked change",
+   "evidence": "GET /api/history/{id}/around for kind=login rows in TS7101 -> 200 {items: [] ...} for 17/17 sign-in rows; all 33 non-login rows include themselves. The around query appears to skip login events/the clicked row when it is a sign-in."
+  }
+ ],
+ "action_items": [
+  {
+   "type": "note",
+   "detail": "Health build switched a469c01 -> fa650cc mid-run (server reload ~21:25:48). Confirm which build is the candidate."
+  },
+  {
+   "type": "note",
+   "detail": "Final authorised KKT link cycle consumed (link ff133fa7-50c5-47ac-8be5-d0a10a876a79, revoked). Do not start a 4th."
+  }
+ ],
+ "retest_needed": true,
+ "checks": [
+  {
+   "criterion": "Link + approve (final cycle)",
+   "name": "mg-owner-approves-pending-link",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "POST /link KK0001/9876598001 device e2e-r8-device-0003 'e2e-r8c' -> 200 pending + poll_secret; GET /link -> 401 LINK_PENDING; Super Admin card read-only (no Approve); Owner (staff KK0001) clicked Approve on link ff133fa7-50c5-47ac-8be5-d0a10a876a79 -> 200, row left Pending"
+  },
+  {
+   "criterion": "Link + approve (final cycle) + /me, catalog, 5 reports + burst + flood",
+   "name": "test_tscheck_r8_oa_cycle.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "test_01: approved poll -> 200 with 'token' (saved to /tmp/r8_session.json at once); 2nd poll returns no token. test_02: /me 200 {name Abhishek, role Owner, company KK0001}; catalog 5 ids fin-1/fin-2/fin-3/inv-1/prj-1 (codes FIN-1..PRJ-1) each /reports/{id} 200; /reports/NOPE 404 REPORT_NOT_FOUND. test_03: 140 concurrent -> only 200/429 SLOW_DOWN with Retry-After, 0 errors, 3 admin /dashboard/home calls 2xx. test_04 (r5): 320 threads of fresh fake tokens for 45 s -> fakes {401: 3025, 429: 63907}, 0 errors; real device 26/26 = 100% 200 after its first verified call (max latency 0.87 s); website /dashboard/home 6/6 200. NOTE: test_04 first two attempts were harness faults (setup consumed the window; then client-side 'Cannot assign requested address' port exhaustion) \u2013 fixed by keep-alive clients, not an app issue."
+  },
+  {
+   "criterion": "Unlink ends access at once",
+   "name": "mg-owner-unlinks-phone",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Owner clicked owner-app-revoke-ff133fa7-50c5-47ac-8be5-d0a10a876a79 -> POST /admin/links/ff133fa7-50c5-47ac-8be5-d0a10a876a79/revoke 200; Linked phones row gone"
+  },
+  {
+   "criterion": "Unlink ends access at once",
+   "name": "test_tscheck_r8_oa_revoke.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "GET /me with the key x5 over 10 s -> all (401, LINK_REVOKED); /owner-app/admin/links has the id in neither linked nor pending. owner_app_links row ff133fa7-50c5-47ac-8be5-d0a10a876a79 (now revoked). KKT History rows written: 21:16:52 link asked; 21:17:08 approved; 21:17:31-32 report viewed FIN-1, FIN-2, FIN-3, INV-1, PRJ-1; 21:24:49 report viewed FIN-1; 21:25:26 phone revoked (plus Owner/admin Signed-in rows)."
+  },
+  {
+   "criterion": "Fair-use probes (previous suite)",
+   "name": "test_tscheck_mg_oa_probes.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "rerun green"
+  },
+  {
+   "criterion": "HA: History 'around' includes the clicked change",
+   "name": "test_tscheck_r8_ha_around.py",
+   "lane": "backend",
+   "status": "failed",
+   "evidence": "TS7101 Owner, last 50 History entries: shape {items, from, to} correct for all; clicked entry included for 33/33 'created'/'other' entries but for 0/17 'Signed in' (kind=login) entries: e.g. GET /api/history/c50bb87d-.../around -> 200 {items: [], from '09 Dec 2026, 02:26 AM', to '03:26 AM'}. Failed on rerun too."
+  },
+  {
+   "criterion": "Existing ERP sanity",
+   "name": "test_tscheck_r8_sanity.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "/api/health ok; admin@kkt.in and TS7101 Owner /dashboard/home 200; /site-reports/settings 200 'not connected'. NOTE: health build was a469c01 at start, then the server reloaded (uptime 20 s at 21:26) and now reports fa650cc (= main HEAD in the briefing); test accepts either."
+  },
+  {
+   "criterion": "Existing ERP sanity",
+   "name": "mg-login-home-kkt-and-ts7101",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "KKT Super Admin and TS7101 Owner reach Home, no error toast; 1 console 404 resource (noise)"
+  }
+ ]
+}
