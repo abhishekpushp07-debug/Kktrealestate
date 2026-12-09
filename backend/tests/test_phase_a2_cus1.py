@@ -49,13 +49,18 @@ def test_cus1_ties_and_regular_before_family(admin_headers):
 
 
 def test_cus1_timeline_drill_is_the_statement(admin_headers):
+    """REQ-1350: the drill and the statement over the SAME bookings — CUS-1's (live by default, REQ-759); the
+    statement also lists the customer's cancelled bookings, so only its rows of those bookings are summed."""
     r = _cus1(admin_headers)
     c = next(x for x in r["customers"] if x["billed"])
+    live = {b["booking_id"] for b in c["bookings"]}
     d = requests.post(f"{API}/powerful/cus/CUS-1/drill", json={"filters": {}, "by": "customer", "id": c["customer_id"]},
                       headers=admin_headers, timeout=60).json()  # fmt: skip
     st = requests.get(f"{API}/reports/v3/customer-statement", params={"customer": c["customer_id"]},
                       headers=admin_headers, timeout=60).json()  # fmt: skip
-    assert sum(x["bill"] for x in d["rows"]) == st["totals"]["bill"] == c["billed"]
+    assert {x["booking_id"] for x in d["rows"]} <= live
+    same = sum(x["bill"] for x in st["rows"] if x["booking_id"] in live)
+    assert sum(x["bill"] for x in d["rows"]) == same == c["billed"]
 
 
 def test_cus1_account_only_no_p5_anywhere():
