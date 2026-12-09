@@ -51,3 +51,32 @@ def test_parts_split_by_file_limit_and_keep_policy():
     assert ob.parts(0, 4 * mb) == [(0, 0)]
     assert ob.keep_count(200 * mb, 1024 * mb) == 3
     assert ob.keep_count(300 * mb, 1024 * mb) == 1
+
+
+def test_refuses_unless_supabase_url_is_the_preview_project(monkeypatch):
+    monkeypatch.setenv("SUPABASE_URL", "https://abcdefghij.supabase.co")
+    monkeypatch.setenv("SUPABASE_PREVIEW_PROJECT_REF", "abcdefghij")
+    assert ob.preview_project()
+    for url, ref in [
+        ("https://zzzzzzzzzz.supabase.co", "abcdefghij"),
+        ("https://abcdefghij.supabase.co", ""),
+        ("", "abcdefghij"),
+        ("https://abcdefghij.evil.io", "abcdefghij"),
+    ]:
+        monkeypatch.setenv("SUPABASE_URL", url)
+        monkeypatch.setenv("SUPABASE_PREVIEW_PROJECT_REF", ref)
+        assert not ob.preview_project()
+
+
+def test_main_exits_before_any_supabase_call_when_not_preview(monkeypatch):
+    import sys
+
+    import pytest
+
+    monkeypatch.setenv("OB_ENV_FILE", "/nonexistent")
+    monkeypatch.setenv("SUPABASE_URL", "https://zzzzzzzzzz.supabase.co")
+    monkeypatch.setenv("SUPABASE_PREVIEW_PROJECT_REF", "abcdefghij")
+    monkeypatch.setattr(sys, "argv", ["offbox_backup", "list"])
+    monkeypatch.setattr(ob, "stamps", lambda: pytest.fail("a Supabase call was made"))
+    with pytest.raises(SystemExit, match="offbox: not the preview project"):
+        ob.main()

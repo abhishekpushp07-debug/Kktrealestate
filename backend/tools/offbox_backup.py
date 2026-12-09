@@ -30,6 +30,10 @@ PATTERNS = {
     "private-key": re.compile(rb"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
     "aws-key": re.compile(rb"AKIA[0-9A-Z]{16}"),
 }
+KNOWN = {  # root-accepted (OB): expired 15-min preview access tokens read by e1_tests/_mc2.py and _mc4.py, not keys
+    "jwt: backend/e1_tests/tscheck_mc2_company.json",
+    "jwt: backend/e1_tests/tscheck_mc4_company.tok",
+}
 SECRET_NAME = re.compile(r"(KEY|SECRET|TOKEN|PASSWORD)", re.IGNORECASE)
 
 
@@ -121,6 +125,15 @@ def prefix() -> str:
     return f"{supa.env_name()}/devbackup/"
 
 
+def preview_project() -> bool:
+    """Independent of the app's host proof: SUPABASE_URL's project ref must be the preview project's (values never printed)."""
+    from urllib.parse import urlparse
+
+    host = urlparse((os.environ.get("SUPABASE_URL") or "").strip()).hostname or ""
+    ref, want = host.split(".")[0], (os.environ.get("SUPABASE_PREVIEW_PROJECT_REF") or "").strip()
+    return bool(ref and want) and host.endswith(".supabase.co") and ref == want
+
+
 def ls(p: str) -> list[dict]:
     import supa
 
@@ -143,8 +156,9 @@ def stamps() -> list[str]:
 def upload() -> dict:
     import supa
 
-    if found := scan_all():
-        sys.exit("STOP: secret scan found\n" + "\n".join(found))
+    found = set(scan_all())
+    if found - KNOWN:
+        sys.exit("STOP: secret scan found\n" + "\n".join(sorted(found - KNOWN)))
     ensure_bucket()
     stamp, limit, files = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()), supa.file_limit(), []
     root = prefix() + stamp
@@ -157,7 +171,7 @@ def upload() -> dict:
                 supa.put_sync(BUCKET, keys[-1], fh.read(n), MIMES[0])
         files.append({"src": f, "bytes": size, "sha256": sha256(f), "parts": keys})
     heads = git("bundle", "list-heads", BUNDLE)
-    manifest = {"stamp": stamp, "files": files, "heads": heads}
+    manifest = {"stamp": stamp, "files": files, "heads": heads, "known_findings": sorted(found & KNOWN)}
     supa.put_sync(BUCKET, f"{root}/manifest.json", json.dumps(manifest, indent=1).encode(), MIMES[0])
     total = sum(x["bytes"] for x in files)
     keep = keep_count(total, supa.plan_bytes())
@@ -201,7 +215,9 @@ def main() -> None:
     if cmd == "scan":
         found = scan_all()
         print("\n".join(found) or f"scan clean: {len(sources())} files")
-        sys.exit(1 if found else 0)
+        sys.exit(1 if set(found) - KNOWN else 0)
+    if not preview_project():
+        sys.exit("offbox: not the preview project")
     out = {"upload": upload, "list": lambda: {"stamps": stamps()}, "restore-check": restore_check}[cmd]()
     print(json.dumps(out, indent=1))
     if cmd == "restore-check" and (out["sha_bad"] or out["refs_missing"]):
