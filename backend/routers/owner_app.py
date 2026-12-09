@@ -22,6 +22,7 @@ from deps import _apply_perms, _current_roles_version, enforce_rate_limit, get_c
 from reports_powerful import base as B
 from reports_powerful.fin1 import clock
 from routers import powerful as PW
+from routers import history as HR
 from routers import roznamcha as RZ
 from routers import universal as UR
 from services import loadshed, rbac, ttlcache
@@ -383,6 +384,8 @@ async def options(wu: dict) -> dict:
         m = await PW.meta(wu)
         if allowed(wu, "UNI-BOOK"):  # the universal book's own lists (its filter panel)
             m |= {k: v for k, v in (await UR.meta(wu))["options"].items() if k in ("plans", "methods")}
+        if allowed(wu, "HISTORY"):  # the history screen's own lists (GET /api/history/options)
+            m |= {k: v for k, v in (await HR.options(wu)).items() if k in ("people", "modules", "kinds")}
         return {k: [OR.opt(k, v) for v in m.get(k) or []] for k in OR.OPTION_KINDS}
 
     return await ttlcache.cached(f"oa2opt:{wu['company_id']}:{wu['id']}:{OR.rules(wu)}", OR.MAX_AGE, make, local=True)
@@ -392,6 +395,8 @@ def allowed(wu: dict, code: str) -> bool:
     """The website's own gate of each report's engine (OA3a: the universal book's require_any)."""
     if code == "CASH-DAY":  # the P5 day book: the website has no Account-only view of it, so P5 rights are needed too
         return "finance.roznamcha.view" in wu["permissions"] and B.sees_p5(wu)
+    if code == "HISTORY":
+        return "admin.history.view" in wu["permissions"]
     return may_open(wu, "universal") if code == "UNI-BOOK" else may_open(wu, code)
 
 
@@ -405,8 +410,19 @@ async def _day_book(wu: dict, fd: dict) -> dict:
     return await RZ.day_book_range(d1, d2, wu)
 
 
+async def _history(wu: dict, fd: dict) -> dict:
+    """GET /api/history (newest first), its first page at the website's own page limit (100 rows)."""
+    one = {k: fd.get(k) or [] for k in ("projects", "towers")}
+    if any(len(v) > 1 for v in one.values()):
+        raise OR.bad("History takes one project and one tower at a time")
+    csv = {k: ",".join(fd[k]) for k in ("people", "modules", "kinds") if fd.get(k)}
+    f = HR._filters(**csv, project_id=next(iter(one["projects"]), None), tower_id=next(iter(one["towers"]), None),
+                    date_from=fd.get("date_from"), date_to=fd.get("date_to"))  # fmt: skip
+    return await HR.list_history(f=f, cursor=None, limit=HR.H.LIMIT_MAX, archive=None, user=wu)
+
+
 # OA3a: website engines that are not Powerful (their answer is already public)
-ENGINES = {"UNI-BOOK": _universal, "CASH-DAY": _day_book}
+ENGINES = {"UNI-BOOK": _universal, "CASH-DAY": _day_book, "HISTORY": _history}
 
 
 async def build(code: str, wu: dict, fd: dict) -> dict:

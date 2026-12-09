@@ -15,7 +15,7 @@ import orjson
 from core.errors import ApiError
 
 LIVE = {"FIN-1": "fin", "FIN-2": "fin", "FIN-3": "fin", "INV-1": "inv", "PRJ-1": "prj", "SAL-1": "sal",  # OA2 + OA3a
-        "UNI-BOOK": "universal", "CASH-DAY": "roznamcha"}  # fmt: skip
+        "UNI-BOOK": "universal", "CASH-DAY": "roznamcha", "HISTORY": "history"}  # fmt: skip
 LEVELS = {  # level → the engine list(s) it pages through; every other key is the head, sent on every page
     "FIN-1": {"company": (), "project": ("projects",), "tower": ("towers",), "flat": ("top_due",),
               "customer": ("top_due",)},
@@ -30,10 +30,11 @@ LEVELS = {  # level → the engine list(s) it pages through; every other key is 
                  "flat": ("sections.customers.regular", "sections.customers.family"),
                  "customer": ("sections.customers.regular", "sections.customers.family")},
     "CASH-DAY": {"company": ("receipts", "contra", "refunds", "reversals"), "project": ("receipts",)},
+    "HISTORY": {"company": ("items",), "project": ("items",), "tower": ("items",), "customer": ("items",)},
 }  # fmt: skip
 MAX_AGE, PAGE_BYTES, MAX_SIZE, MIN_APP_VERSION = 180, 60_000, 100, "1.0.0"
 OPTION_KINDS = ("projects", "towers", "flat_types", "floor_bands", "facing", "customer_type", "sales", "statuses",
-                "modes", "banks", "clearing", "received_by", "plans", "methods")  # fmt: skip
+                "modes", "banks", "clearing", "received_by", "plans", "methods", "people", "modules", "kinds")  # fmt: skip
 DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 PAGING = {"level", "cursor", "size"}
 
@@ -150,6 +151,8 @@ def shape(code: str, out: dict) -> dict:
 def opt(kind: str, v) -> dict:
     if isinstance(v, str):
         return {"id": v, "name": v}
+    if kind == "kinds":  # history's {key, label}
+        return {"id": v["key"], "name": v["label"]}
     keep = {"projects": ("id", "code", "name"), "towers": ("id", "name", "project_id")}.get(kind, ("id", "name"))
     return {k: v.get(k) for k in keep}
 

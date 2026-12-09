@@ -63,7 +63,7 @@ def registry() -> list[dict]:
     out.append({"id": "HISTORY", "name": "Employee activity / Global history", "section": "Books",
                 "meaning": "Who did what, when, on which record.", "engine": "GET /api/history",
                 "drill": "GET /api/history/{row_id}/around", "dates": ["date_from", "date_to"],
-                "filters": ["people", "modules", "kinds", "entity_types", "projects", "towers"]})  # fmt: skip
+                "filters": ["people", "modules", "kinds", "projects", "towers"]})  # fmt: skip
     return out
 
 

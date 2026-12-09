@@ -11,7 +11,8 @@
   "prj-1",
   "sal-1",
   "uni-book",
-  "cash-day"
+  "cash-day",
+  "history"
  ],
  "conventions": {
   "auth": "Authorization: Bearer <device key>. The key comes once, on the first GET /link poll after the Owner approves. One key per linked phone.",
@@ -150,6 +151,24 @@
       }
      ],
      "methods": [
+      {
+       "id": "string",
+       "name": "string"
+      }
+     ],
+     "people": [
+      {
+       "id": "string",
+       "name": "string"
+      }
+     ],
+     "modules": [
+      {
+       "id": "string",
+       "name": "string"
+      }
+     ],
+     "kinds": [
       {
        "id": "string",
        "name": "string"
@@ -9455,7 +9474,6 @@
     "people",
     "modules",
     "kinds",
-    "entity_types",
     "projects",
     "towers"
    ],
@@ -9469,7 +9487,21 @@
     "tower",
     "customer"
    ],
-   "live": false,
+   "live": true,
+   "level_lists": {
+    "company": [
+     "items"
+    ],
+    "project": [
+     "items"
+    ],
+    "tower": [
+     "items"
+    ],
+    "customer": [
+     "items"
+    ]
+   },
    "sample": {
     "id": "history",
     "name": "Employee activity / Global history",

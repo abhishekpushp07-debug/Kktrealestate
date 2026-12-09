@@ -18,7 +18,7 @@ OPTS = {
 
 def test_live_group_and_levels_follow_the_registry():
     reg = OR.registry()
-    assert list(reg) == ["FIN-1", "FIN-2", "FIN-3", "INV-1", "PRJ-1", "SAL-1", "UNI-BOOK", "CASH-DAY"]
+    assert list(reg) == ["FIN-1", "FIN-2", "FIN-3", "INV-1", "PRJ-1", "SAL-1", "UNI-BOOK", "CASH-DAY", "HISTORY"]
     for code, r in reg.items():
         assert r["id"] == code.lower() and list(OR.LEVELS[code]) == r["levels"], code
 
