@@ -37,7 +37,8 @@ Read this file first, top to bottom. It says where everything is, what is live, 
   2. **F2M:** diagnose the FIN-2 first-of-month cheque-in-hand mismatch vs the old bank-receipts report (money correctness). Diagnosis first, then a fix pocket if real.
   3. **OA3a:** owner-app reports group 2 (CUS-1, SAL-1, UNI-BOOK, CASH-DAY, HISTORY), with the OA2 engine and proof depth.
   3b. **A2X (tests only):** the flaky CUS-1 statement test compares the same booking set. Option A, no product change. [phaseA2X/](phaseA2X/requirement.md) (REQ-1350…1353, Q-309, JRN-789…792). It runs after F2M, and the OA3a CUS-1 commit waits for its tag.
-  4. **S1:** capacity measurement and plan for 10,000 staff, without Redis (Redis needs the owner). Measurement only, no app file. It runs alone after OA3a. [phaseS1/](phaseS1/requirement.md) (REQ-1337…1349, Q-305…308, JRN-784…788). Next free ids: REQ-1354, Q-310, JRN-793, F-126.
+  3c. **OB (tools only):** an off-box code backup to Supabase (preview/test slot, private dev-backup prefix) after every tag, with a restore-check from Supabase alone. Owner 2026-12-09: "Supabase hai na tumko? Fir wha bhejo." [phaseOB/](phaseOB/requirement.md) (REQ-1354…1360, Q-310…311, JRN-793…797). It runs right after the phase-a2x tag, before OA3a.
+  4. **S1:** capacity measurement and plan for 10,000 staff, without Redis (Redis needs the owner). Measurement only, no app file. It runs alone after OA3a. [phaseS1/](phaseS1/requirement.md) (REQ-1337…1349, Q-305…308, JRN-784…788). Next free ids: REQ-1361, Q-312, JRN-798, F-127.
   5. **Backlog smalls:** the equal-date list tie-break (stable key; evidence also: FIN-2 drills in the FIN harness — 17 order-only lists in the BK3 run, 40 in F2M, same rows, tied sort keys, see qa/phaseF2M/f2m_report.md); TTL-vs-archive audit (report only, no deletion); the owner-app link notification; the Platform Console isolation badge.
   - Every pocket follows AGENTS.md (simplicity first).
 
@@ -104,6 +105,7 @@ Known and accepted: the instant 401/429 carry `request_id: null`; a brand-new ph
 - Commit after every step, and keep `/root/HANDOFF_<pocket>.md` + a resumable steps file current. Container restarts happen often and wipe /tmp and /var/lib/kkt_lab.
 - ≤ 4 pytest workers (the preview Mongo ceiling is about 409 connections). 4 shards × 1 worker for full suites, both modes (sa + rs).
 - After every new tag: refresh `/root/gr/kkt_branches.bundle --all` AND regenerate forkpack (`format-patch phase-release-7..<top branch>`, stack_* lists, SHA256SUMS), and prove the series rebuilds the top tree on main.
+- After every tag (after the bundle/forkpack refresh): `cd /root/obwt/backend && python -m tools.offbox_backup upload` (branch `ob`; it does the secret scan, checks the preview project ref, uses the private `kkt-devbackup` bucket under `preview/devbackup/`, and keeps 3), then `restore-check`. If Supabase is down: log it in the pocket report, retry at the next tag, and never block the tag.
 - Builder slot: in this job only the instance name `web_app_dev` is allowed. If it dies, check git log + /root/HANDOFF_*.md first, then `cancel_subagent`. If the slot stays "held by a live instance", fork again (this section is the fix-up recipe).
 
 ### E. IF FORK #5 HAPPENS
