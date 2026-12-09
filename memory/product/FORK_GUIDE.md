@@ -4,6 +4,35 @@ Read this file first, top to bottom. It says where everything is, what is live, 
 
 ---
 
+## ⚠ AFTER RELEASE 8 (2026-12-09). Read this first
+- **Release 8 = PASS, "safe to publish: YES".**
+  - Tag phase-release-8 = 4dd911f → 78e2b4c (code). Main is 9bffa6a (docs/forkpack after the code).
+  - Report: qa/release8/release8_report.md + owner_notes.md. The orchestrator offered the owner the publish button (Republish, never Replace).
+  - **Whether the owner has actually republished is NOT yet confirmed.**
+- **Main stays FROZEN at the Release-8 content until the owner confirms that Release 8 is published.** Reason: if main moved, his next Republish would ship un-gated code.
+  - New pockets live on their own branches cut from `phase-release-8`, in worktrees under /root, and are gated in the lab.
+  - /app stays checked out on main (= R8), so a Republish at any moment ships exactly Release 8.
+  - Once he confirms the publish, the finished pockets are merged into main with the MG method, then an R9 gate runs.
+- **PARKED by the owner** ("Keep all this in memory, we will do it once sitepe.app is free"). Do NOT start these:
+  - (1) **EL** Emergency Lock (6-digit lock / 10-digit unlock white curtain on the website + app, plus the company panic unlink, Owner/Super Admin, one confirmation);
+  - (2) **हिंदू app OUTER** (5 deities rotating daily, a hidden keypad, the Private APK + Store variants);
+  - (3) **Site Reports live** (the SitePe key via the secrets card + Republish). All Site Reports backlog items wait with it;
+  - (4) **SR1** lint ratchet, and with it the SP simplification pockets (they need SR1's map).
+  - Their full specs stay in MASTER_GUIDE (EL), §5 item 8 (the app) and phaseSR/.
+- **Questions for the owner (ask ONLY when he visits; never block on them):**
+  - Q1: Has Release 8 been republished? Did the 3 post-publish checks pass?
+  - Q2: When is "sitepe.app free", so the parked 4 can start?
+  - Q3: The SitePe key, when he has it (secrets card).
+- **The R9 line (pockets that need no owner answer), in order. Each has its own branch from phase-release-8, its own docs and its own lab gate:**
+  1. **BK3:** gap-free numbering for the 5 "server-error-only" series (customer code, lead, refund, waiver, service request), with the BK2 method. [phaseBK3/](phaseBK3/requirement.md)
+  2. **F2M:** diagnose the FIN-2 first-of-month cheque-in-hand mismatch vs the old bank-receipts report (money correctness). Diagnosis first, then a fix pocket if real.
+  3. **OA3a:** owner-app reports group 2 (CUS-1, SAL-1, UNI-BOOK, CASH-DAY, HISTORY), with the OA2 engine and proof depth.
+  4. **S1:** capacity measurement and plan for 10,000 staff, without Redis (Redis needs the owner).
+  5. **Backlog smalls:** the equal-date list tie-break (stable key); TTL-vs-archive audit (report only, no deletion); the owner-app link notification; the Platform Console isolation badge.
+  - Every pocket follows AGENTS.md (simplicity first).
+
+---
+
 ## ⚠ FORK #4 HAPPENED (2026-12-06 ~18:29 UTC). Read this first, top to bottom
 ### A. What the fork did (checked by the orchestrator at 18:31 UTC, read-only)
 - **Git:** main = ONE commit `cd3112c "post fork init"`, no branches, no tags. While the fork ran, /app/.git briefly had `index.lock` and no commits. Wait for `git log` to show the commit before you touch git.

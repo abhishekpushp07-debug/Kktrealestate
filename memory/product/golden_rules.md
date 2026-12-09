@@ -65,6 +65,14 @@ How we apply it, the safe way (orchestrator decision, same day):
   - Pyright strict on the modules each pocket touches.
 - **The canonical text for every agent:** /app/AGENTS.md (CLAUDE.md points to it).
 
+## DIAMOND RULES (owner, 2026-12-09). They sit on top of the golden rules and never relax them
+- Take all the decisions yourself. Use deep logic. You are brilliant; be the perfect one.
+- Always remember the mission: the world's lightest, most efficient, most powerful, ultra-capable platform for the owner's needs. Perfect in every parameter.
+- **Never stop.** Never stop work to ask the owner a question.
+- Keep questions in a list and ask them only when the owner visits.
+- If a pocket cannot move without the owner's answer, move to the next pocket. If a phase cannot move, move to the next phase. Keep trying, within the rules, the guidelines and the phases.
+- Always: small, perfect, isolated pockets; very sensitive to what is built; no rush; your best.
+
 ## Owner's latest words on the rules (2026-12-08)
 "Always work in small and perfect pockets. Work in a way such that editing or working in a packet will not effect or disturb another packsts. Do not rush. Give your best. Be very, very sensitive to what we have already built. We are at the last phase… the world's lightest, most efficient, most powerful, ultra-capable platform for my needs, and that must be perfect." And: "Never stop. I give you full authority." The orchestrator decides; the owner acts only on Republish (never Replace) and on secrets cards.
 
