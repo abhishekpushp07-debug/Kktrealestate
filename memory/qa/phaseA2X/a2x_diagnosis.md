@@ -61,3 +61,18 @@ Recommendation: (A) if the rule "Powerful = live bookings by default" stands (it
 the owner wants CUS-1 to equal the customer's statement.
 
 Status: STOPPED for root's decision. The OA3a CUS-1 commit waits for it; the other 4 OA3a reports can go ahead.
+
+## 5. The seed-9 failure after the rework (2026-12-09, kept lab DB, R8 code + a2x tests)
+- Failing customer 02dfb9f3… (first billed in that order): drill ₹9,01,46,824 vs "same-set statement" on page 1 only (gap ₹4,00,58,245): the
+  left-over rows were dated 2026-11-23 and 2026-12-10, **not after the statement's as_of (2026-12-10)**, and
+  `only_stmt` was empty.
+- Cause: **my rework's test bug**. The customer statement is paged (100 lines a page; this customer has 205 lines on
+  3 pages, 27 bookings). The rework summed page 1 only. Summed over all pages, drill = same-set statement = CUS-1 billed
+  = statement total = ₹9,01,46,824.
+  On that DB, every other billed customer: 0 left-over (124 billed, 1 with left-over = this paging case).
+- Rule 1 of root's decision, checked anyway: ledger rows dated after today = **0** in kkt_r5_src (live-like) and
+  **0** in kkt_oa2_src (volume-based suite source). Entry paths: receipts refuse a future payment_date
+  (routers/payments.py l.61; propagation l.84). Bill rows (DEMAND, OC, AGREEMENT_CHANGE, CANCELLATION, TRANSFER, REFUND)
+  are dated from their posting time (services/ledger.py `_row_day`; milestone completed_on ≤ today in dues_engine),
+  so a real user cannot future-date a bill. → case (a): Option A stands, test-only.
+- Fix: a2x commit 316a899. The statement side reads every page. Then all 20 orders on R8 and bk3 and the suites rerun.
