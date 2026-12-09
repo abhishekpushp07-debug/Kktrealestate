@@ -85,3 +85,20 @@ def test_a_number_clash_is_told_apart_from_other_unique_rules():
         assert (s.coll, s.field) in SERIES.items()
         assert s._clash(DuplicateKeyError("x", 11000, {"keyPattern": {s.field: 1, "company_id": 1}}))
         assert not s._clash(DuplicateKeyError("x", 11000, {"keyPattern": {"phone": 1, "company_id": 1}}))
+
+
+def test_no_numbered_series_left_on_take_then_insert():
+    """BK3 theme: outside services/numbering.py no code takes a number before its save (generate_number)."""
+    import pathlib
+    import re
+
+    root = pathlib.Path(__file__).resolve().parents[1]
+    hits = [
+        f"{p.relative_to(root)}:{i}"
+        for d in ("routers", "services", "reports_powerful")
+        for p in sorted((root / d).rglob("*.py"))
+        if p.name != "numbering.py"
+        for i, line in enumerate(p.read_text().splitlines(), 1)
+        if re.search(r"\bgenerate_number\(", line)
+    ]
+    assert not hits, hits
