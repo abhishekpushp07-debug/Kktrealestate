@@ -19,7 +19,6 @@ from routers.notifications import notify_roles
 from services import clock, ttlcache
 from services.gapless import LEAD, VISIT
 from services.kyc import normalize_phone
-from services.numbering import generate_number
 from storage import get_object
 from utils import (
     ApiError,
@@ -1224,7 +1223,7 @@ async def seed_phase9():
         sm = int(slot[:2])
         v = {
             **base_doc(None, cid),
-            "visit_number": await generate_number("visit", {**company, "visit_number_format": "SV-{FY}-{SEQ}"}),
+            "visit_number": None,
             "lead_id": (lead or {}).get("id"),
             "customer_id": None,
             "project_id": p["id"],
@@ -1242,7 +1241,7 @@ async def seed_phase9():
             "notes": None,
             "timeline": [{"at": now_iso(), "by": None, "event": "booked", "note": "seed"}],
         }
-        await db.site_visits.insert_one(v)
+        await VISIT.insert(v, {**company, "visit_number_format": "SV-{FY}-{SEQ}"}, None)
         v.pop("_id", None)
         if lead:
             await add_activity(
