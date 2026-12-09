@@ -1,0 +1,40 @@
+$.2026-09-01..2026-09-01/None.body.data.banks: [{"amount": 207800, "bank": "State Bank of India **********7890", "in_hand": 0, "mode": "NEFT / RTGS", "n": 1}] -> [{"amount": 0, "bank": "State Bank of India **********7890", "in_hand": 20475200, "mode": "Cheque", "n": 0}, {"amount": 
+$.2026-09-01..2026-09-01/None.body.data.definitions[1].text: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+$.2026-09-01..2026-09-01/None.body.data.insights: ["\u20b92,078 came in across 1 receipts (average \u20b92,078).", "That is \u25bc \u20b937.84 L against the previous peri -> ["\u20b92,078 came in across 1 receipts (average \u20b92,078).", "That is \u25bc \u20b937.84 L against the previous peri
+$.2026-09-01..2026-09-01/None.body.data.totals.in_hand: 0 -> 40950200
+$.2026-09-01..2026-09-01/None.body.data.totals.in_hand_n: 0 -> 3
+$.2026-09-01..2026-09-01/None.body.generated_at: "2026-12-09T18:37:23.978449+00:00" -> "2026-12-09T18:37:43.907373+00:00"
+$.2026-09-01..2026-09-01/company.body.data.banks: [{"amount": 207800, "bank": "State Bank of India **********7890", "in_hand": 0, "mode": "NEFT / RTGS", "n": 1}] -> [{"amount": 0, "bank": "State Bank of India **********7890", "in_hand": 20475200, "mode": "Cheque", "n": 0}, {"amount": 
+$.2026-09-01..2026-09-01/company.body.data.definitions[1].text: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+$.2026-09-01..2026-09-01/company.body.data.insights: ["\u20b92,078 came in across 1 receipts (average \u20b92,078).", "That is \u25bc \u20b937.84 L against the previous peri -> ["\u20b92,078 came in across 1 receipts (average \u20b92,078).", "That is \u25bc \u20b937.84 L against the previous peri
+$.2026-09-01..2026-09-01/company.body.data.totals.in_hand: 0 -> 40950200
+$.2026-09-01..2026-09-01/company.body.data.totals.in_hand_n: 0 -> 3
+$.2026-09-01..2026-09-01/company.body.generated_at: "2026-12-09T18:37:23.978449+00:00" -> "2026-12-09T18:37:43.907373+00:00"
+$.2026-10-01..2026-10-03/None.body.data.banks[1].in_hand: 0 -> 14477600
+$.2026-10-01..2026-10-03/None.body.data.definitions[1].text: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+$.2026-10-01..2026-10-03/None.body.data.insights[3]: "1 cheques worth \u20b92.90 L are in hand \u2014 not collected until they clear." -> "2 cheques worth \u20b94.34 L are in hand \u2014 not collected until they clear."
+$.2026-10-01..2026-10-03/None.body.data.totals.in_hand: 28955200 -> 43432800
+$.2026-10-01..2026-10-03/None.body.data.totals.in_hand_n: 1 -> 2
+$.2026-10-01..2026-10-03/None.body.generated_at: "2026-12-09T18:37:24.017430+00:00" -> "2026-12-09T18:37:43.944196+00:00"
+$.2026-10-01..2026-10-03/company.body.data.banks[1].in_hand: 0 -> 14477600
+$.2026-10-01..2026-10-03/company.body.data.definitions[1].text: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+$.2026-10-01..2026-10-03/company.body.data.insights[3]: "1 cheques worth \u20b92.90 L are in hand \u2014 not collected until they clear." -> "2 cheques worth \u20b94.34 L are in hand \u2014 not collected until they clear."
+$.2026-10-01..2026-10-03/company.body.data.totals.in_hand: 28955200 -> 43432800
+$.2026-10-01..2026-10-03/company.body.data.totals.in_hand_n: 1 -> 2
+$.2026-10-01..2026-10-03/company.body.generated_at: "2026-12-09T18:37:24.017430+00:00" -> "2026-12-09T18:37:43.944196+00:00"
+$.2026-11-01..2026-11-30/None.body.data.definitions[1].text: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+$.2026-11-01..2026-11-30/None.body.generated_at: "2026-12-09T18:37:24.054331+00:00" -> "2026-12-09T18:37:43.981584+00:00"
+$.2026-11-01..2026-11-30/company.body.data.definitions[1].text: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+$.2026-11-01..2026-11-30/company.body.generated_at: "2026-12-09T18:37:24.054331+00:00" -> "2026-12-09T18:37:43.981584+00:00"
+$.2026-12-01..2026-12-09/None.body.data.banks: [] -> [{"amount": 0, "bank": "State Bank of India **********7890", "in_hand": 4000000, "mode": "Cheque", "n": 0}]
+$.2026-12-01..2026-12-09/None.body.data.definitions[1].text: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+$.2026-12-01..2026-12-09/None.body.data.insights: ["No receipts match these filters in this period."] -> ["\u20b90 came in across 0 receipts (average \u20b90).", "That is \u25bc \u20b91.09 Cr against the previous period (\u20
+$.2026-12-01..2026-12-09/None.body.data.totals.in_hand: 0 -> 4000000
+$.2026-12-01..2026-12-09/None.body.data.totals.in_hand_n: 0 -> 1
+$.2026-12-01..2026-12-09/None.body.generated_at: "2026-12-09T18:37:24.086089+00:00" -> "2026-12-09T18:37:44.011589+00:00"
+$.2026-12-01..2026-12-09/company.body.data.banks: [] -> [{"amount": 0, "bank": "State Bank of India **********7890", "in_hand": 4000000, "mode": "Cheque", "n": 0}]
+$.2026-12-01..2026-12-09/company.body.data.definitions[1].text: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+$.2026-12-01..2026-12-09/company.body.data.insights: ["No receipts match these filters in this period."] -> ["\u20b90 came in across 0 receipts (average \u20b90).", "That is \u25bc \u20b91.09 Cr against the previous period (\u20
+$.2026-12-01..2026-12-09/company.body.data.totals.in_hand: 0 -> 4000000
+$.2026-12-01..2026-12-09/company.body.data.totals.in_hand_n: 0 -> 1
+$.2026-12-01..2026-12-09/company.body.generated_at: "2026-12-09T18:37:24.086089+00:00" -> "2026-12-09T18:37:44.011589+00:00"

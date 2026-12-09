@@ -24,6 +24,7 @@ Read this file first, top to bottom. It says where everything is, what is live, 
   - Proof: /root/gr/lost_check_20261209.md. No commit, file or path was lost. 4c88561 is in the fork3 bundle.
   - Lost were only 137 superseded pre-rewrite blob copies from cxwt, which GR had already decided against (main kept), plus the local .env/.lock extras.
   - **Rule:** never move anything into /var/lib/kkt_lab, because it is scratch. Run one lab gate at a time, because port 8065 overlapped with fin_golden. BK3 re-gated in full on 8ef26d5.
+  - **Disk rule (F2M, 17:xx UTC):** the harness case "book:company.pdf" vanished (383 instead of 384) because POST /universal/books answers 507 DISK_LOW below 1.5 GiB free on /app, and /app shares its disk with /root. Keep **≤ 2 worktrees** on /root, and check that **/app has ≥ 2 GB free** before every harness run. A harness count below 384 is lost coverage, never a pass.
 - **Questions for the owner (ask ONLY when he visits; never block on them):**
   - Q1: Has Release 8 been republished? Did the 3 post-publish checks pass? → **Owner, 2026-12-09: "Publish done".** CLOSED. The owner declined all checking ("मुझसे checking मत expect करो, world best बनाओ"; see golden_rules DIAMOND RULES). Never ask him for checks again.
     - The orchestrator's own read-only probe, 2026-12-09 ~10:40 UTC: `GET https://billpe.com/api/health` → 200 `{"status":"ok","db":"ok", version 11.0.0, workers 1, startup done 10:07:55 UTC}`. Production hides /api/openapi.json (404), which is expected.
@@ -37,7 +38,7 @@ Read this file first, top to bottom. It says where everything is, what is live, 
   3. **OA3a:** owner-app reports group 2 (CUS-1, SAL-1, UNI-BOOK, CASH-DAY, HISTORY), with the OA2 engine and proof depth.
   3b. **A2X (tests only):** the flaky CUS-1 statement test compares the same booking set. Option A, no product change. [phaseA2X/](phaseA2X/requirement.md) (REQ-1350…1353, Q-309, JRN-789…792). It runs after F2M, and the OA3a CUS-1 commit waits for its tag.
   4. **S1:** capacity measurement and plan for 10,000 staff, without Redis (Redis needs the owner). Measurement only, no app file. It runs alone after OA3a. [phaseS1/](phaseS1/requirement.md) (REQ-1337…1349, Q-305…308, JRN-784…788). Next free ids: REQ-1354, Q-310, JRN-793, F-126.
-  5. **Backlog smalls:** the equal-date list tie-break (stable key); TTL-vs-archive audit (report only, no deletion); the owner-app link notification; the Platform Console isolation badge.
+  5. **Backlog smalls:** the equal-date list tie-break (stable key; evidence also: FIN-2 drills in the FIN harness — 17 order-only lists in the BK3 run, 40 in F2M, same rows, tied sort keys, see qa/phaseF2M/f2m_report.md); TTL-vs-archive audit (report only, no deletion); the owner-app link notification; the Platform Console isolation badge.
   - Every pocket follows AGENTS.md (simplicity first).
 
 ---
