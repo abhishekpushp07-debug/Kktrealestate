@@ -140,7 +140,7 @@ async def request_waiver(body: WaiverIn, request: Request, user: dict = Depends(
     amt, open_now = to_paise(body.amount), W.open_of(b, t)
     if amt > open_now:
         raise ApiError(422, f"Only ₹{open_now / 100:,.2f} is open on the {t['label']}", "VALIDATION_ERROR")
-    w = W.new_request(b, t, amt, body.reason.strip(), body.note, user, None)  # BK3: numbered by the insert below
+    w = W.new_request(b, t, amt, body.reason.strip(), body.note, user)
     await WAIVER.insert(w, await _company(user), clock.today())
     w.pop("_id", None)
     await write_audit(

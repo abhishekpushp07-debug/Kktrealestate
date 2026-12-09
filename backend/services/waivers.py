@@ -79,11 +79,11 @@ def section34(b: dict, w: dict, company: dict) -> dict:
     }
 
 
-def new_request(b: dict, target: dict, amount: int, reason: str, note: str | None, user: dict, number: str | None) -> dict:
+def new_request(b: dict, target: dict, amount: int, reason: str, note: str | None, user: dict) -> dict:
     return {
         "id": new_id(),
         "company_id": b["company_id"],
-        "waiver_number": number,
+        "waiver_number": None,  # BK3: set by WAIVER.insert
         "booking_id": b["id"],
         "booking_number": b["booking_number"],
         "customer_id": b["customer_id"],
