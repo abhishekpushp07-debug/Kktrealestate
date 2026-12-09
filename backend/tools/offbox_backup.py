@@ -218,6 +218,7 @@ def main() -> None:
         sys.exit(1 if set(found) - KNOWN else 0)
     if not preview_project():
         sys.exit("offbox: not the preview project")
+    prefix()  # preview env + in-process host mark, before any Supabase call
     out = {"upload": upload, "list": lambda: {"stamps": stamps()}, "restore-check": restore_check}[cmd]()
     print(json.dumps(out, indent=1))
     if cmd == "restore-check" and (out["sha_bad"] or out["refs_missing"]):
