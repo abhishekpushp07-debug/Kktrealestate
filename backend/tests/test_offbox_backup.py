@@ -1,0 +1,53 @@
+import gzip
+import subprocess
+
+from tools import offbox_backup as ob
+
+
+def test_never_sends_env_credentials_or_dumps():
+    for p in [
+        "/app/backend/.env",
+        "/x/.env.local",
+        "/app/memory/test_credentials.md",
+        "/root/a.archive",
+        "/r/x.bson.gz",
+    ]:
+        assert not ob.allowed(p)
+    for p in ["/root/gr/kkt_branches.bundle", "/app/memory/forkpack/stack_r7_to_oa2.patch.gz", "/root/HANDOFF_1.md"]:
+        assert ob.allowed(p)
+
+
+def test_scan_finds_patterns_and_live_values_also_inside_gzip(monkeypatch):
+    monkeypatch.setenv("FAKE_API_KEY", "v" * 24)
+    vals = ob.live_values()
+    jwt = b"eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJ4eHh4eHh4In0.c2lnbmF0dXJlc2lnbmF0dXJl"
+    assert ob.scan_bytes(b"token " + jwt, vals) == ["jwt"]
+    assert ob.scan_bytes(gzip.compress(b"x=" + b"v" * 24), vals) == ["live-secret-value"]
+    assert ob.scan_bytes(b"clean text", vals) == []
+
+
+def test_scan_bundle_reports_path_and_pattern_never_the_value(tmp_path, monkeypatch):
+    monkeypatch.setenv("FAKE_SECRET", "s3cr3t-value-0123456789")
+    r = tmp_path / "r"
+    subprocess.run(["git", "init", "-q", str(r)], check=True)
+    (r / ".env").write_text("K=s3cr3t-value-0123456789\n")
+    (r / "a.txt").write_text("ok\n")
+    for cmd in (
+        ["add", "-A"],
+        ["-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "x"],
+        ["rm", "-q", ".env"],
+    ):
+        subprocess.run(["git", *cmd], cwd=r, check=True)
+    subprocess.run(["git", "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-qm", "rm"], cwd=r, check=True)
+    subprocess.run(["git", "bundle", "create", "-q", str(tmp_path / "b.bundle"), "--all"], cwd=r, check=True)
+    found = ob.scan_bundle(str(tmp_path / "b.bundle"))
+    assert found == ["live-secret-value: .env", "path-ever-committed: .env"]
+    assert not any("s3cr3t" in f for f in found)
+
+
+def test_parts_split_by_file_limit_and_keep_policy():
+    mb = 1 << 20
+    assert ob.parts(10 * mb, 4 * mb) == [(0, 3 * mb), (3 * mb, 3 * mb), (6 * mb, 3 * mb), (9 * mb, mb)]
+    assert ob.parts(0, 4 * mb) == [(0, 0)]
+    assert ob.keep_count(200 * mb, 1024 * mb) == 3
+    assert ob.keep_count(300 * mb, 1024 * mb) == 1
