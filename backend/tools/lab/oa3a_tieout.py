@@ -131,7 +131,7 @@ class Run(T.Run):
         _, cat, _ = self.L.call("GET", V1 + "/catalog", keys[0])
         self.R["catalog"][who] = sorted(r["code"] for r in cat["reports"] if r["code"] in REPORTS)
         for code in REPORTS:
-            for f in sets(code, cat["options"], self.pid):
+            for f in sets(code, cat["options"], self.pid)[SETS]:
                 self.combo(who, keys, code, f, amounts)
 
 
@@ -147,8 +147,11 @@ def _heads(code, d):
     return _head(code, d)
 
 
+SETS = slice(None)
+
+
 def main():
-    global REPORTS
+    global REPORTS, SETS
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", required=True)
     ap.add_argument("--db", required=True)
@@ -158,7 +161,8 @@ def main():
         "--persons", default=",".join(T.PERSONS), help="a subset (one person per run survives pod restarts)"
     )
     a = ap.parse_args()
-    REPORTS, persons = a.reports.split(","), a.persons.split(",")
+    ap_sets = [int(x) if x else None for x in a.sets.split(":")]
+    REPORTS, persons, SETS = a.reports.split(","), a.persons.split(","), slice(*ap_sets)
     from tools._env import bind_db
 
     bind_db(a.db)
