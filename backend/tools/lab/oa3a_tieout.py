@@ -154,8 +154,9 @@ def main():
     ap.add_argument("--db", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--reports", default=",".join(REPORTS), help="a subset, so a long run can resume per report")
+    ap.add_argument("--persons", default=",".join(T.PERSONS), help="a subset (one person per run survives pod restarts)")
     a = ap.parse_args()
-    REPORTS = a.reports.split(",")
+    REPORTS, persons = a.reports.split(","), a.persons.split(",")
     from tools._env import bind_db
 
     bind_db(a.db)
@@ -170,14 +171,14 @@ def main():
         if T.P5_WORD.fullmatch(f["flat_number"] or "")
     )
     L.tick("accounts", add=("reports.project_statement.view", INV1))
-    keys = {w: [L.link(w, f"dev-oa3a-{w}-{i}") for i in range(2)] for w in T.PERSONS}
+    keys = {w: [L.link(w, f"dev-oa3a-{w}-{i}") for i in range(2)] for w in persons}
     run = Run(L, {})
     run.pid, run.R["catalog"], run.R["by_status"] = L.user("partner")["project_scope"][0], {}, {}
     w1 = L.web("owner", "FIN-1", {})
     amounts = frozenset(
         v for v in [w1["totals"].get("p5")] + [t.get("p5") for t in w1["towers"]] if isinstance(v, int) and v > 100000
     )
-    for who in T.PERSONS:  # one person at a time: HISTORY must not see another thread's "viewed" rows mid-combo
+    for who in persons:  # one person at a time: HISTORY must not see another thread's "viewed" rows mid-combo
         run.person(who, keys[who], amounts)
     R = run.R
     R["PASS"] = R["differences"] == 0 and not R["status_mismatch"] and not R["q242_hits"] and R["pages_over_100kb"] == 0
