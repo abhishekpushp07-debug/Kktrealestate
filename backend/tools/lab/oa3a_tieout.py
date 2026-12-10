@@ -154,7 +154,9 @@ def main():
     ap.add_argument("--db", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--reports", default=",".join(REPORTS), help="a subset, so a long run can resume per report")
-    ap.add_argument("--persons", default=",".join(T.PERSONS), help="a subset (one person per run survives pod restarts)")
+    ap.add_argument(
+        "--persons", default=",".join(T.PERSONS), help="a subset (one person per run survives pod restarts)"
+    )
     a = ap.parse_args()
     REPORTS, persons = a.reports.split(","), a.persons.split(",")
     from tools._env import bind_db
