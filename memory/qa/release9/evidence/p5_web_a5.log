@@ -1,0 +1,22 @@
+tscheck.nop5@kkt.in ENQ-1 account_only P5 words 0 phones beyond the classic register 0
+tscheck.nop5@kkt.in ENQ-2 account_only P5 words 0 phones beyond the classic register 0
+tscheck.nop5@kkt.in ENQ-3 account_only P5 words 0 phones beyond the classic register 0
+tscheck.nop5@kkt.in ENQ-4 account_only P5 words 0 phones beyond the classic register 0
+tscheck.nop5@kkt.in ENQ-5 account_only P5 words 0 phones beyond the classic register 0
+accounts.ao@kkt.in ENQ-1 account_only P5 words 0 phones beyond the classic register 0
+accounts.ao@kkt.in ENQ-2 account_only P5 words 0 phones beyond the classic register 0
+accounts.ao@kkt.in ENQ-3 account_only P5 words 0 phones beyond the classic register 0
+accounts.ao@kkt.in ENQ-4 account_only P5 words 0 phones beyond the classic register 0
+accounts.ao@kkt.in ENQ-5 account_only P5 words 0 phones beyond the classic register 0
+tscheck.novisit@kkt.in ENQ-1 account_only P5 words 0 phones beyond the classic register 0
+tscheck.novisit@kkt.in ENQ-2 account_only P5 words 0 phones beyond the classic register 0
+tscheck.novisit@kkt.in ENQ-3 account_only P5 words 0 phones beyond the classic register 0
+tscheck.novisit@kkt.in ENQ-4 403
+tscheck.novisit@kkt.in ENQ-5 account_only P5 words 0 phones beyond the classic register 0
+admin@kkt.in ENQ-1 P5 view P5 words 0 phones beyond the classic register 0
+admin@kkt.in ENQ-2 P5 view P5 words 0 phones beyond the classic register 0
+admin@kkt.in ENQ-3 P5 view P5 words 0 phones beyond the classic register 0
+admin@kkt.in ENQ-4 P5 view P5 words 0 phones beyond the classic register 0
+admin@kkt.in ENQ-5 P5 view P5 words 0 phones beyond the classic register 0
+Q-159 leaks: 0
+EXIT 0

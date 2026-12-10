@@ -1,0 +1,85 @@
+dumped 396 FIN entries -> /root/kkt_golden/fin_new.json.gz
+FIN golden from 4dd911f vs working tree:
+known-noisy paths skipped: 0 (0 values incl. expected pending-cheques order) - /root/kkt_golden/fin_noise.json
+DIFF $.accounts.ao@kkt.in/FIN-2/0.body.definitions[1].text: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+DIFF $.accounts.ao@kkt.in/FIN-2/0/pdf.body[53]: "Cheques in hand \u2014 Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Cheques in hand \u2014 Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+DIFF $.accounts.ao@kkt.in/FIN-2/0/xlsx.body.Summary[28][1]: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+DIFF $.accounts.ao@kkt.in/FIN-2/1.body.definitions[1].text: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+DIFF $.accounts.ao@kkt.in/FIN-2/1/pdf.body[75]: "Cheques in hand \u2014 Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Cheques in hand \u2014 Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+DIFF $.accounts.ao@kkt.in/FIN-2/1/xlsx.body.Summary[28][1]: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+DIFF $.accounts.ao@kkt.in/FIN-2/2.body.definitions[1].text: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+DIFF $.accounts.ao@kkt.in/FIN-2/3.body.definitions[1].text: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+DIFF $.accounts.ao@kkt.in/FIN-2/4.body.definitions[1].text: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+DIFF $.accounts.ao@kkt.in/FIN-2/5.body.definitions[1].text: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+DIFF $.accounts.ao@kkt.in/FIN-2/6.body.definitions[1].text: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+DIFF $.accounts.ao@kkt.in/FIN-2/7.body.definitions[1].text: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+DIFF $.accounts.ao@kkt.in/FIN-2/8.body.definitions[1].text: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+DIFF $.admin@kkt.in/FIN-2/0.body.definitions[1].text: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+DIFF $.admin@kkt.in/FIN-2/0/pdf.body[53]: "Cheques in hand \u2014 Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Cheques in hand \u2014 Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+DIFF $.admin@kkt.in/FIN-2/0/xlsx.body.Summary[28][1]: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+DIFF $.admin@kkt.in/FIN-2/1.body.definitions[1].text: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+DIFF $.admin@kkt.in/FIN-2/1/pdf.body[78]: "Cheques in hand \u2014 Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Cheques in hand \u2014 Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+DIFF $.admin@kkt.in/FIN-2/1/xlsx.body.Summary[28][1]: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+DIFF $.admin@kkt.in/FIN-2/2.body.definitions[1].text: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+DIFF $.admin@kkt.in/FIN-2/3.body.definitions[1].text: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+DIFF $.admin@kkt.in/FIN-2/4.body.definitions[1].text: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+DIFF $.admin@kkt.in/FIN-2/5.body.definitions[1].text: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+DIFF $.admin@kkt.in/FIN-2/6.body.definitions[1].text: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+DIFF $.admin@kkt.in/FIN-2/7.body.definitions[1].text: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+DIFF $.admin@kkt.in/FIN-2/8.body.definitions[1].text: "Cheques / DDs dated in the period that had not cleared or bounced by its last day." -> "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/0/drill/all.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/0/drill/band.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/0/drill/bank.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/0/drill/booking.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/0/drill/bucket.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/0/drill/day.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/0/drill/mode.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/0/drill/month.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/0/drill/rate.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/0/xlsx.body.Data
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/1/drill/all.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/1/drill/band.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/1/drill/bank.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/1/drill/booking.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/1/drill/bucket.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/1/drill/day.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/1/drill/mode.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/1/drill/month.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/1/drill/rate.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.accounts.ao@kkt.in/FIN-2/1/xlsx.body.Data
+ORDER-ONLY (same rows, tied sort keys) $.admin@kkt.in/FIN-2/0/drill/band.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.admin@kkt.in/FIN-2/0/drill/bank.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.admin@kkt.in/FIN-2/0/drill/booking.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.admin@kkt.in/FIN-2/0/drill/bucket.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.admin@kkt.in/FIN-2/0/drill/day.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.admin@kkt.in/FIN-2/0/drill/mode.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.admin@kkt.in/FIN-2/0/drill/month.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.admin@kkt.in/FIN-2/0/drill/rate.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.admin@kkt.in/FIN-2/0/xlsx.body.Data
+       1  accounts.ao@kkt.in/FIN-2/0
+       1  accounts.ao@kkt.in/FIN-2/0/pdf
+       1  accounts.ao@kkt.in/FIN-2/0/xlsx
+       1  accounts.ao@kkt.in/FIN-2/1
+       1  accounts.ao@kkt.in/FIN-2/1/pdf
+       1  accounts.ao@kkt.in/FIN-2/1/xlsx
+       1  accounts.ao@kkt.in/FIN-2/2
+       1  accounts.ao@kkt.in/FIN-2/3
+       1  accounts.ao@kkt.in/FIN-2/4
+       1  accounts.ao@kkt.in/FIN-2/5
+       1  accounts.ao@kkt.in/FIN-2/6
+       1  accounts.ao@kkt.in/FIN-2/7
+       1  accounts.ao@kkt.in/FIN-2/8
+       1  admin@kkt.in/FIN-2/0
+       1  admin@kkt.in/FIN-2/0/pdf
+       1  admin@kkt.in/FIN-2/0/xlsx
+       1  admin@kkt.in/FIN-2/1
+       1  admin@kkt.in/FIN-2/1/pdf
+       1  admin@kkt.in/FIN-2/1/xlsx
+       1  admin@kkt.in/FIN-2/2
+       1  admin@kkt.in/FIN-2/3
+       1  admin@kkt.in/FIN-2/4
+       1  admin@kkt.in/FIN-2/5
+       1  admin@kkt.in/FIN-2/6
+       1  admin@kkt.in/FIN-2/7
+       1  admin@kkt.in/FIN-2/8
+396 responses compared: 26 differences, 0 added fields, 29 order-only lists

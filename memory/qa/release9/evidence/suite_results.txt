@@ -1,0 +1,17 @@
+338 passed, 6 skipped, 4 warnings in 546.46s (0:09:06)
+493 passed, 12 warnings in 451.52s (0:07:31)
+356 passed, 8 skipped, 5 warnings in 384.45s (0:06:24)
+503 passed, 2 warnings in 491.98s (0:08:11)
+338 passed, 6 skipped, 4 warnings in 569.34s (0:09:29)
+493 passed, 12 warnings in 487.76s (0:08:07)
+358 passed, 6 skipped, 5 warnings in 402.07s (0:06:42)
+503 passed, 2 warnings in 469.37s (0:07:49)
+388 passed, 5 skipped, 4 warnings in 366.54s (0:06:06)
+339 passed, 5 skipped, 6 warnings in 350.05s (0:05:50)
+409 passed, 3 skipped, 3 warnings in 410.11s (0:06:50)
+554 passed, 1 skipped, 11 warnings in 765.16s (0:12:45)
+49 passed, 2 warnings in 55.28s
+EXIT 0
+1 passed, 1 warning in 255.70s (0:04:15)
+1 passed, 1 warning in 252.67s (0:04:12)
+1 passed, 1 warning in 258.95s (0:04:18)
