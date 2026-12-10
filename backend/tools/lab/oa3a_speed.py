@@ -48,12 +48,14 @@ def web_req(base, tok, code, f, s=requests):
     )
 
 
-def q243(L, keys):
+def q243(L, keys, codes, dates):
     out, d0 = {}, date(2025, 6, 1)
-    for n, code in enumerate(NEW):
+    for code in codes:
         web, app, warm, k = [], [], [], iter(keys * 100)
-        for i in range(40):  # interleaved: even dates on the website, odd dates in the app; each date is a fresh build
-            f = cold(code, (d0 + timedelta(days=i + 40 * n)).isoformat())
+        for i in range(
+            dates
+        ):  # interleaved: even dates on the website, odd dates in the app; each date is a fresh build
+            f = cold(code, (d0 + timedelta(days=i + 40 * NEW.index(code))).isoformat())
             if i % 2 == 0:
                 ms, r = S.timed(lambda f=f, c=code: web_req(L.B, L.tok["owner"], c, f))
                 assert r.status_code == 200, (code, r.status_code, r.text[:200])
@@ -108,18 +110,26 @@ def main():
     ap.add_argument("--db", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--secs", type=int, default=60)
+    ap.add_argument("--reports", default=",".join(NEW), help="Q-243 for these reports ('' = none)")
+    ap.add_argument("--dates", type=int, default=40, help="cold dates per report (half website, half app)")
+    ap.add_argument("--load", action="store_true", help="also run Q-252 (20 phones, all 10 reports)")
     a = ap.parse_args()
     L = Lab(a.base, a.db)
     L.people(("owner", "admin"))
     keys = [L.link("owner", f"dev-speed3a-owner-{i}") for i in range(3)]
     L.opt = L.call("GET", V1 + "/catalog", keys[0])[1]["options"]
-    R = {"q243": q243(L, keys)}
+    codes = [c for c in a.reports.split(",") if c]
+    R = {"q243": q243(L, keys, codes, a.dates)}
+    R["PASS_q243"] = all(v["cold_ok"] and v["warm_ok"] for v in R["q243"].values())
+    if not a.load:
+        Path(a.out).write_text(json.dumps(R, indent=1))
+        print(json.dumps(R))
+        return 0 if R["PASS_q243"] else 1
     S.loaders = loaders  # Q-252: the 20-phone mix now reads all 10 live reports
     load_keys = [
         L.link("x", f"dev-load3a-{i:02d}", phone=ph) for i, ph in enumerate(p for p in S.clones(L, 7) for _ in range(3))
     ][:20]
     R["q252"] = S.q248(L, load_keys, a.secs)
-    R["PASS_q243"] = all(v["cold_ok"] and v["warm_ok"] for v in R["q243"].values())
     R["PASS_q252"] = R["q252"]["all_change_pct"] <= 15 and set(R["q252"]["load_calls"]) == {200}
     Path(a.out).write_text(json.dumps(R, indent=1))
     print(
