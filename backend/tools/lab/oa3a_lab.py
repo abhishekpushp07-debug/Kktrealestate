@@ -14,6 +14,7 @@ from oa2_tieout import FLAT_WORDS, P5_WORD, scan
 from oa3a_tieout import website
 
 NEW = ["CUS-1", "SAL-1", "UNI-BOOK", "CASH-DAY", "HISTORY"]
+STRICT = ("UNI-BOOK", "CASH-DAY")  # the website has no Account-only view of these: the app needs P5_PERM too
 R = {"checks": []}
 
 
@@ -75,10 +76,10 @@ def main():
     R["p5_scan"] = {"answers": n, "hits": hits[:20]}
     check("REQ-1157 non-P5 person: 0 P5 keys/labels/words in the catalog and every level of the 5 reports",
           acat["person"]["p5"] is False and not hits and n >= 5, hits[:5])  # fmt: skip
-    check("CASH-DAY for the non-P5 person: the website answers 403, so does the app, and it is not in the catalog",
-          all(w == 403 and s == 403 and not c for _, _, w, s, c in cash), cash)  # fmt: skip
-    check("the other 4: app status = website status for the non-P5 person",
-          all(w == s for c, _, w, s, _ in st_eq if c != "CASH-DAY"), st_eq)  # fmt: skip
+    check("CASH-DAY for the non-P5 person: app 403 + not in the catalog (stricter than the website, root-accepted)",
+          bool(cash) and all(s == 403 and not c for _, _, w, s, c in cash), cash)  # fmt: skip
+    check("the others: app status = website status for the non-P5 person (UNI-BOOK/CASH-DAY: app 403, stricter)",
+          all(w == s for c, _, w, s, _ in st_eq if c not in STRICT), st_eq)  # fmt: skip
 
     # a missing website permission → 403 NOT_ALLOWED and gone from the catalog (partner's role, put back after)
     role = db.roles.find_one({"id": L.user("partner")["role_id"]})

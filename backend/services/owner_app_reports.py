@@ -14,7 +14,7 @@ import orjson
 
 from core.errors import ApiError
 
-LIVE = {"FIN-1": "fin", "FIN-2": "fin", "FIN-3": "fin", "INV-1": "inv", "PRJ-1": "prj", "CUS-1": "cus", "SAL-1": "sal",
+LIVE = {"FIN-1": "fin", "FIN-2": "fin", "FIN-3": "fin", "CUS-1": "cus", "INV-1": "inv", "PRJ-1": "prj", "SAL-1": "sal",
         "UNI-BOOK": "universal", "CASH-DAY": "roznamcha", "HISTORY": "history"}  # OA2 + OA3a  # fmt: skip
 LEVELS = {  # level → the engine list(s) it pages through; every other key is the head, sent on every page
     "FIN-1": {"company": (), "project": ("projects",), "tower": ("towers",), "flat": ("top_due",),

@@ -397,7 +397,9 @@ def allowed(wu: dict, code: str) -> bool:
         return "finance.roznamcha.view" in wu["permissions"] and B.sees_p5(wu)
     if code == "HISTORY":
         return "admin.history.view" in wu["permissions"]
-    return may_open(wu, "universal") if code == "UNI-BOOK" else may_open(wu, code)
+    if code == "UNI-BOOK":  # the universal book has no Account-only view either: P5 rights are needed too
+        return may_open(wu, "universal") and B.sees_p5(wu)
+    return may_open(wu, code)
 
 
 async def _universal(wu: dict, fd: dict) -> dict:
