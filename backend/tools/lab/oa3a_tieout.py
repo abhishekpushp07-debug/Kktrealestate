@@ -1,5 +1,5 @@
-"""phase-oa3a JRN-781/782 on a volume copy: every owner-app answer (every level, every page) of SAL-1, UNI-BOOK, CASH-DAY
-and HISTORY vs the website's own API for the same person and filters (4 persons × their filter sets).
+"""phase-oa3a JRN-781/782 on a volume copy: every owner-app answer (every level, every page) of CUS-1, SAL-1, UNI-BOOK,
+CASH-DAY and HISTORY vs the website's own API for the same person and filters (4 persons × their filter sets).
 python tools/lab/oa3a_tieout.py --base http://127.0.0.1:8052 --db kkt_oa3a_vol --out F.json"""
 
 import argparse
@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import oa2_tieout as T
 from oa2_common import INV1, V1, Lab, app_params
 
-REPORTS = ["SAL-1", "UNI-BOOK", "CASH-DAY", "HISTORY"]
+REPORTS = ["CUS-1", "SAL-1", "UNI-BOOK", "CASH-DAY", "HISTORY"]
 VOLATILE = {"ms", "next_cursor"}  # universal build time; history page cursor (the rows are compared): not figures
 
 
@@ -20,6 +20,10 @@ def sets(code: str, o: dict, pid: str) -> list[dict]:
     tw = [t["id"] for t in o["towers"] if t["project_id"] == pj[0]][:1]
     if code == "SAL-1":
         return T.sets(o, pid)
+    if code == "CUS-1":  # + live and cancelled bookings together (A2X: a cancelled booking that kept money)
+        return T.sets(o, pid) + [
+            {"statuses": [s["id"] for s in o.get("statuses", []) if s["id"] in ("Active", "Cancelled")]}
+        ]
     if code == "UNI-BOOK":
         return [{}, {"projects": pj[:1]}, {"projects": pj[1:3]}, {"towers": tw}, {"projects": [pid]},
                 {"customer_type": ["Family"]}, {"plans": first("plans")}, {"methods": first("methods", 2)},
@@ -40,8 +44,8 @@ def sets(code: str, o: dict, pid: str) -> list[dict]:
 
 def website(L: Lab, who: str, code: str, f: dict):
     t = L.tok[who]
-    if code == "SAL-1":
-        st, js, _ = L.call("POST", "/api/powerful/sal/SAL-1", t, {"filters": f})
+    if code in ("CUS-1", "SAL-1"):
+        st, js, _ = L.call("POST", f"/api/powerful/{code[:3].lower()}/{code}", t, {"filters": f})
         return st, {k: v for k, v in js.items() if k != "items"} if st == 200 else js
     if code == "UNI-BOOK":
         return L.call("POST", "/api/universal/run", t, {"filters": f})[:2]

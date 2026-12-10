@@ -1,4 +1,4 @@
-"""phase-oa3a (REQ-1330…1336): the 4 reports added to the owner app — registry, filters and HISTORY's cursor chain.
+"""phase-oa3a (REQ-1330…1336): the 5 reports added to the owner app — registry, filters and HISTORY's cursor chain.
 Pure checks; the figure-for-figure tie-out against the website is tools/lab/oa3a_tieout.py."""
 
 import orjson
@@ -10,7 +10,7 @@ from services import owner_app_reports as OR
 
 def test_the_oa3a_reports_are_live_with_the_spec_levels():
     reg = OR.registry()
-    for code in ("SAL-1", "UNI-BOOK", "CASH-DAY", "HISTORY"):
+    for code in ("CUS-1", "SAL-1", "UNI-BOOK", "CASH-DAY", "HISTORY"):
         assert code in OR.LIVE and list(OR.LEVELS[code]) == reg[code]["levels"], code
     assert reg["CASH-DAY"]["filters"] == [] and reg["CASH-DAY"]["dates"] == ["date_from", "date_to"]
     assert "entity_types" not in reg["HISTORY"]["filters"]
@@ -60,3 +60,18 @@ def test_a_website_cursor_is_refused_on_other_reports():
     with pytest.raises(ApiError) as e:
         OR.parse("FIN-1", [("cursor", OR.cursor("company", 0, "WEBCUR"))], {})
     assert e.value.status_code == 422
+
+
+def test_cus1_pages_customers_and_never_carries_the_booking_items():
+    out = {"code": "CUS-1", "account_only": True, "totals": {"due": 5}, "blocks": [{"block": "Regular"}],
+           "customers": [{"id": f"c{i}", "pad": "x" * 2000} for i in range(60)], "ties": [], "ties_ok": True}  # fmt: skip
+    sh = OR.shape("CUS-1", out)
+    assert set(sh["lists"]) == {"blocks", "customers"} and "customers" not in sh["head"] and "items" not in sh["head"]
+    seen, off = [], 0
+    while True:
+        pg = OR.page("CUS-1", sh, {}, "customer", off, 100)
+        seen += [c["id"] for c in pg["data"]["customers"]]
+        if not pg["page"]["next"]:
+            break
+        off = OR.cursor_offset(pg["page"]["next"], "customer")[0]
+    assert seen == [f"c{i}" for i in range(60)]

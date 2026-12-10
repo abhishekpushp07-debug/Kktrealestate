@@ -25,7 +25,7 @@ Every other report below is just as available; the app lists them all in the cat
 - **Amount match:** every answer carries `matches_website` (✓ / ✗) from the engine's own tie-out checks (`ties`). ✗ shows a small red mark and the words "does not match the website — tell the office"; the figures are still shown.
 - **Errors:** `401 LINK_REVOKED` → unlink screen; `403 NOT_ALLOWED` → the report is hidden for this person; `404 REPORT_NOT_FOUND`; `409 LOCKED` → plain white screen (emergency lock); `422 BAD_FILTER` → reset the filters; `429 SLOW_DOWN` → wait and retry; `503` / offline → the cached answer with its "as of" time.
 - **P5 / Account:** a person without P5 rights gets the Account-only answer — no P5 key at all, exactly as on the website.
-- **Live in the app (OA2 + OA3a):** `FIN-1`, `FIN-2`, `FIN-3`, `INV-1`, `PRJ-1`, `SAL-1`, `UNI-BOOK`, `CASH-DAY`, `HISTORY`. Every other report answers `404 REPORT_NOT_FOUND` until its pocket (OA3a: CUS-1; OA3b: the rest) and is not in the catalog.
+- **Live in the app (OA2 + OA3a):** `FIN-1`, `FIN-2`, `FIN-3`, `INV-1`, `PRJ-1`, `CUS-1`, `SAL-1`, `UNI-BOOK`, `CASH-DAY`, `HISTORY`. Every other report answers `404 REPORT_NOT_FOUND` until its pocket (OA3a: CUS-1; OA3b: the rest) and is not in the catalog.
 - **Levels and pages:** `level` picks which of the engine's lists the answer pages through (below, per live report); every page also carries the report's head (totals, checks, insights and the other short parts). Pages are ≤ 100 rows (`size`) and about 60 KB at most; follow `page.next` until it is null.
 
 ## Index
@@ -36,7 +36,7 @@ Every other report below is just as available; the app lists them all in the cat
 | `FIN-3` | Dues & Ageing | Financials | `POST /api/powerful/fin/FIN-3` | yes |
 | `FIN-4` | GST Register | Financials | `POST /api/powerful/fin/FIN-4` | not yet |
 | `FIN-5` | Forecast | Financials | `POST /api/powerful/fin/FIN-5` | not yet |
-| `CUS-1` | Customer 360 Statement Book | Customers | `POST /api/powerful/cus/CUS-1` | not yet |
+| `CUS-1` | Customer 360 Statement Book | Customers | `POST /api/powerful/cus/CUS-1` | yes |
 | `CUS-2` | Payment Behaviour Scorecard | Customers | `POST /api/powerful/cus/CUS-2` | not yet |
 | `CUS-3` | Today's Collection Call List | Customers | `POST /api/powerful/cus/CUS-3` | not yet |
 | `CUS-4` | KYC & Documents Readiness | Customers | `POST /api/powerful/cus/CUS-4` | not yet |
@@ -133,7 +133,7 @@ Every other report below is just as available; the app lists them all in the cat
 5. **Purpose:** Customer status: everything about one customer or all of them — deal, billed, received, due and advance, one card each.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
 7. **How to read it:** `totals` is the company line; `customers` has one row per customer with their bookings; `blocks` splits by tower. Tapping a figure opens the rows behind it (`POST /api/powerful/cus/CUS-1/drill`).
-8. **Levels:** company → project → tower → customer
+8. **Levels:** company → project → tower → customer (live: company → `blocks`; project → the head only; tower → the head only; customer → `customers`)
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
 

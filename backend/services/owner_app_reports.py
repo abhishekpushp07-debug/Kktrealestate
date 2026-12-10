@@ -14,8 +14,8 @@ import orjson
 
 from core.errors import ApiError
 
-LIVE = {"FIN-1": "fin", "FIN-2": "fin", "FIN-3": "fin", "INV-1": "inv", "PRJ-1": "prj", "SAL-1": "sal",  # OA2 + OA3a
-        "UNI-BOOK": "universal", "CASH-DAY": "roznamcha", "HISTORY": "history"}  # fmt: skip
+LIVE = {"FIN-1": "fin", "FIN-2": "fin", "FIN-3": "fin", "INV-1": "inv", "PRJ-1": "prj", "CUS-1": "cus", "SAL-1": "sal",
+        "UNI-BOOK": "universal", "CASH-DAY": "roznamcha", "HISTORY": "history"}  # OA2 + OA3a  # fmt: skip
 LEVELS = {  # level → the engine list(s) it pages through; every other key is the head, sent on every page
     "FIN-1": {"company": (), "project": ("projects",), "tower": ("towers",), "flat": ("top_due",),
               "customer": ("top_due",)},
@@ -24,6 +24,7 @@ LEVELS = {  # level → the engine list(s) it pages through; every other key is 
     "FIN-3": {"company": (), "project": (), "tower": (), "flat": ("debtors",), "customer": ("customers",)},
     "INV-1": {"company": (), "project": ("board.projects",), "tower": ("towers",), "flat": ("rows",)},
     "PRJ-1": {"company": (), "project": (), "tower": ("towers",)},
+    "CUS-1": {"company": ("blocks",), "project": (), "tower": (), "customer": ("customers",)},
     "SAL-1": {"company": ("monthly",), "project": (), "tower": (), "flat": ("register", "pending"),
               "customer": ("register", "pending")},
     "UNI-BOOK": {"company": (), "project": (), "tower": ("sections.towers.rows",),

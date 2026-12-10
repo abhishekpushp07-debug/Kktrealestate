@@ -4,7 +4,7 @@
 
 - **Every report** with its 10 points is in [`REPORTS.md`](REPORTS.md).
 - **The machine-readable contract**, with one sample answer per report, is [`contract.json`](contract.json).
-- **What is live (OA2 + OA3a):** `POST /link` (ask), `GET /link` (poll), `POST /unlink`, `GET /lock-state`, `GET /me`, `GET /catalog`, `GET /reports/{id}` for **FIN-1, FIN-2, FIN-3, INV-1, PRJ-1, SAL-1, UNI-BOOK, CASH-DAY and HISTORY**, `GET /health` and `POST /unlock` (see §12). Every other report answers `404 REPORT_NOT_FOUND` until its pocket (OA3a: CUS-1; OA3b: the rest) and is not in the catalog. Build those against the contract and its samples.
+- **What is live (OA2 + OA3a):** `POST /link` (ask), `GET /link` (poll), `POST /unlink`, `GET /lock-state`, `GET /me`, `GET /catalog`, `GET /reports/{id}` for **FIN-1, FIN-2, FIN-3, INV-1, PRJ-1, CUS-1, SAL-1, UNI-BOOK, CASH-DAY and HISTORY**, `GET /health` and `POST /unlock` (see §12). Every other report answers `404 REPORT_NOT_FOUND` until its pocket (OA3a: CUS-1; OA3b: the rest) and is not in the catalog. Build those against the contract and its samples.
 
 ## 1. Name and look
 - **Name:** हिंदू (launcher label "हिंदू"). Package suggestion: `in.kkt.hindu`.
