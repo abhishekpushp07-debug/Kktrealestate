@@ -1,15 +1,15 @@
 {
  "name": "हिंदू owner app contract",
  "version": "oa2-1",
- "status": "OA2 + OA3a LIVE: link (POST ask, GET poll), unlink, lock-state, me, catalog, reports (FIN-1, FIN-2, FIN-3, INV-1, PRJ-1, CUS-1, SAL-1, UNI-BOOK, CASH-DAY, HISTORY), health and unlock (REQ-1133…1170, REQ-1330…1336). Every other report answers 404 REPORT_NOT_FOUND until its pocket",
+ "status": "OA2 + OA3a LIVE: link (POST ask, GET poll), unlink, lock-state, me, catalog, reports (FIN-1, FIN-2, FIN-3, CUS-1, INV-1, PRJ-1, SAL-1, UNI-BOOK, CASH-DAY, HISTORY), health and unlock (REQ-1133…1170, REQ-1330…1336). Every other report answers 404 REPORT_NOT_FOUND until its pocket",
  "base": "/api/owner-app/v1",
  "live_reports": [
   "fin-1",
   "fin-2",
   "fin-3",
+  "cus-1",
   "inv-1",
   "prj-1",
-  "cus-1",
   "sal-1",
   "uni-book",
   "cash-day",

@@ -94,7 +94,9 @@ def render_reports(reg: list[dict]) -> str:
           "- **Errors:** `401 LINK_REVOKED` → unlink screen; `403 NOT_ALLOWED` → the report is hidden for this person; `404 "
           "REPORT_NOT_FOUND`; `409 LOCKED` → plain white screen (emergency lock); `422 BAD_FILTER` → reset the filters; `429 "
           "SLOW_DOWN` → wait and retry; `503` / offline → the cached answer with its \"as of\" time.",
-          "- **P5 / Account:** a person without P5 rights gets the Account-only answer — no P5 key at all, exactly as on the website.",
+          "- **P5 / Account:** a person without P5 rights gets the Account-only answer — no P5 key at all, exactly as on the website. "
+          "UNI-BOOK and CASH-DAY have no Account-only view on the website, so the app opens them only with P5 rights "
+          "(else `403 NOT_ALLOWED`, and they are not in the catalog).",
           "- **Live in the app (OA2 + OA3a):** " + ", ".join(f"`{i}`" for i in LIVE) + ". Every other report answers "
           "`404 REPORT_NOT_FOUND` until its pocket (OA3a: CUS-1; OA3b: the rest) and is not in the catalog.",
           "- **Levels and pages:** `level` picks which of the engine's lists the answer pages through (below, per live "
