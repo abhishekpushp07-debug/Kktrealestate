@@ -70,6 +70,9 @@ def test_account_only_hub_text_has_no_p5_cash_or_counter():
     h, base = _ao(), f"{BASE}/api"
     for path in ("/reports/v3", "/universal/hub-figures", "/powerful/headlines", "/powerful/meta"):
         r = requests.get(f"{base}{path}", headers=h, timeout=300)
+        if path.startswith("/universal"):  # UB5 REQ-1389: the Universal book now needs the P5 right
+            assert r.status_code == 403, (path, r.text[:200])
+            continue
         assert r.status_code == 200, (path, r.text[:200])
         body = r.json()
         if path == "/powerful/meta":

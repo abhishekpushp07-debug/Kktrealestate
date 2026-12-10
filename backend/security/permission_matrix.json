@@ -103,6 +103,7 @@
   "masters.tower.edit"
  ],
  "DELETE /api/universal/views/{view_id}": [
+  "reports.cash_vs_account.view",
   "reports.outstanding.view",
   "reports.universal.view"
  ],
@@ -1531,6 +1532,7 @@
   "sales.customer.view"
  ],
  "GET /api/universal/books/{book_id}": [
+  "reports.cash_vs_account.view",
   "reports.outstanding.view",
   "reports.universal.view"
  ],
@@ -1538,18 +1540,22 @@
   "<public>"
  ],
  "GET /api/universal/books/{book_id}/file": [
+  "reports.cash_vs_account.view",
   "reports.outstanding.view",
   "reports.universal.view"
  ],
  "GET /api/universal/hub-figures": [
+  "reports.cash_vs_account.view",
   "reports.outstanding.view",
   "reports.universal.view"
  ],
  "GET /api/universal/meta": [
+  "reports.cash_vs_account.view",
   "reports.outstanding.view",
   "reports.universal.view"
  ],
  "GET /api/universal/views": [
+  "reports.cash_vs_account.view",
   "reports.outstanding.view",
   "reports.universal.view"
  ],
@@ -2934,22 +2940,27 @@
   "masters.project.edit"
  ],
  "POST /api/universal/books": [
+  "reports.cash_vs_account.view",
   "reports.outstanding.view",
   "reports.universal.view"
  ],
  "POST /api/universal/drill": [
+  "reports.cash_vs_account.view",
   "reports.outstanding.view",
   "reports.universal.view"
  ],
  "POST /api/universal/reports/{key}": [
+  "reports.cash_vs_account.view",
   "reports.outstanding.view",
   "reports.universal.view"
  ],
  "POST /api/universal/run": [
+  "reports.cash_vs_account.view",
   "reports.outstanding.view",
   "reports.universal.view"
  ],
  "POST /api/universal/views": [
+  "reports.cash_vs_account.view",
   "reports.outstanding.view",
   "reports.universal.view"
  ],
