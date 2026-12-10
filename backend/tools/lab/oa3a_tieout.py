@@ -160,6 +160,7 @@ def main():
     ap.add_argument(
         "--persons", default=",".join(T.PERSONS), help="a subset (one person per run survives pod restarts)"
     )
+    ap.add_argument("--sets", default=":", help="a slice of the filter sets, e.g. 0:2 (short runs)")
     a = ap.parse_args()
     ap_sets = [int(x) if x else None for x in a.sets.split(":")]
     REPORTS, persons, SETS = a.reports.split(","), a.persons.split(","), slice(*ap_sets)
