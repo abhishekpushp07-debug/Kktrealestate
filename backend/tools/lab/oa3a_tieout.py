@@ -164,6 +164,11 @@ def main():
 
     T.LEVELS = LEVELS
     L.people()
+    T.FLAT_WORDS.update(  # the villa "P5" is a flat number (real data), not a P5 hint: set aside as in oa2_tieout
+        f["flat_number"]
+        for f in L.db.flats.find({"company_id": L.home}, {"flat_number": 1})
+        if T.P5_WORD.fullmatch(f["flat_number"] or "")
+    )
     L.tick("accounts", add=("reports.project_statement.view", INV1))
     keys = {w: [L.link(w, f"dev-oa3a-{w}-{i}") for i in range(2)] for w in T.PERSONS}
     run = Run(L, {})
