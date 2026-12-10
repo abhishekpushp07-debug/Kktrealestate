@@ -24,8 +24,8 @@ Every other report below is just as available; the app lists them all in the cat
 - **Who builds it:** always the website's own engine on the server. The app only displays; it never adds, rounds or re-computes a figure.
 - **Amount match:** every answer carries `matches_website` (✓ / ✗) from the engine's own tie-out checks (`ties`). ✗ shows a small red mark and the words "does not match the website — tell the office"; the figures are still shown.
 - **Errors:** `401 LINK_REVOKED` → unlink screen; `403 NOT_ALLOWED` → the report is hidden for this person; `404 REPORT_NOT_FOUND`; `409 LOCKED` → plain white screen (emergency lock); `422 BAD_FILTER` → reset the filters; `429 SLOW_DOWN` → wait and retry; `503` / offline → the cached answer with its "as of" time.
-- **P5 / Account:** a person without P5 rights gets the Account-only answer — no P5 key at all, exactly as on the website.
-- **Live in the app (OA2):** `FIN-1`, `FIN-2`, `FIN-3`, `INV-1`, `PRJ-1`. Every other report answers `404 REPORT_NOT_FOUND` until its pocket (OA3a: CUS-1, SAL-1, UNI-BOOK, CASH-DAY, HISTORY; OA3b: the rest) and is not in the catalog.
+- **P5 / Account:** a person without P5 rights gets the Account-only answer — no P5 key at all, exactly as on the website. UNI-BOOK and CASH-DAY have no Account-only view on the website, so the app opens them only with P5 rights (else `403 NOT_ALLOWED`, and they are not in the catalog).
+- **Live in the app (OA2 + OA3a):** `FIN-1`, `FIN-2`, `FIN-3`, `CUS-1`, `INV-1`, `PRJ-1`, `SAL-1`, `UNI-BOOK`, `CASH-DAY`, `HISTORY`. Every other report answers `404 REPORT_NOT_FOUND` until its pocket (OA3a: CUS-1; OA3b: the rest) and is not in the catalog.
 - **Levels and pages:** `level` picks which of the engine's lists the answer pages through (below, per live report); every page also carries the report's head (totals, checks, insights and the other short parts). Pages are ≤ 100 rows (`size`) and about 60 KB at most; follow `page.next` until it is null.
 
 ## Index
@@ -36,7 +36,7 @@ Every other report below is just as available; the app lists them all in the cat
 | `FIN-3` | Dues & Ageing | Financials | `POST /api/powerful/fin/FIN-3` | yes |
 | `FIN-4` | GST Register | Financials | `POST /api/powerful/fin/FIN-4` | not yet |
 | `FIN-5` | Forecast | Financials | `POST /api/powerful/fin/FIN-5` | not yet |
-| `CUS-1` | Customer 360 Statement Book | Customers | `POST /api/powerful/cus/CUS-1` | not yet |
+| `CUS-1` | Customer 360 Statement Book | Customers | `POST /api/powerful/cus/CUS-1` | yes |
 | `CUS-2` | Payment Behaviour Scorecard | Customers | `POST /api/powerful/cus/CUS-2` | not yet |
 | `CUS-3` | Today's Collection Call List | Customers | `POST /api/powerful/cus/CUS-3` | not yet |
 | `CUS-4` | KYC & Documents Readiness | Customers | `POST /api/powerful/cus/CUS-4` | not yet |
@@ -56,14 +56,14 @@ Every other report below is just as available; the app lists them all in the cat
 | `ENQ-3` | Follow-up Discipline & Response Time | Inquiries | `POST /api/powerful/enq/ENQ-3` | not yet |
 | `ENQ-4` | Site Visits & Conversion | Inquiries | `POST /api/powerful/enq/ENQ-4` | not yet |
 | `ENQ-5` | Team Pipeline, Lead Ageing & Lost Reasons | Inquiries | `POST /api/powerful/enq/ENQ-5` | not yet |
-| `SAL-1` | Booking Register | Sales & Bookings | `POST /api/powerful/sal/SAL-1` | not yet |
+| `SAL-1` | Booking Register | Sales & Bookings | `POST /api/powerful/sal/SAL-1` | yes |
 | `SAL-2` | Sales Summary & Velocity | Sales & Bookings | `POST /api/powerful/sal/SAL-2` | not yet |
 | `SAL-3` | Discounts & Price Changes | Sales & Bookings | `POST /api/powerful/sal/SAL-3` | not yet |
 | `SAL-4` | Sales Team Performance | Sales & Bookings | `POST /api/powerful/sal/SAL-4` | not yet |
 | `SAL-5` | Booking Health | Sales & Bookings | `POST /api/powerful/sal/SAL-5` | not yet |
-| `UNI-BOOK` | Universal book | Books | `POST /api/universal/run` | not yet |
-| `CASH-DAY` | Cash / P5 day book (Roznamcha) | Books | `GET /api/roznamcha/range` | not yet |
-| `HISTORY` | Employee activity / Global history | Books | `GET /api/history` | not yet |
+| `UNI-BOOK` | Universal book | Books | `POST /api/universal/run` | yes |
+| `CASH-DAY` | Cash / P5 day book (Roznamcha) | Books | `GET /api/roznamcha/range` | yes |
+| `HISTORY` | Employee activity / Global history | Books | `GET /api/history` | yes |
 
 ### FIN-1 · Money Position
 1. **Name:** Money Position
@@ -72,7 +72,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** Where is all our money right now?
 5. **Purpose:** One look at where all the money stands: deal, billed, received (P5 / Account), due, advance and the bank loan.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
-7. **How to read it:** `totals` is the company line. `towers` and `projects` split it; `top_due` lists the 10 biggest dues; `months` is the 12-month receipts trend. Due = billed − received, never below 0; advance is shown apart. Tapping a figure opens the rows behind it (`POST /api/powerful/fin/FIN-1/drill`).
+7. **How to read it:** `totals` is the company line. `towers` and `projects` split it; `top_due` lists the 10 biggest dues; `months` is the 12-month receipts trend. Due = billed − received, never below 0; advance is shown apart. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/fin/FIN-1/drill`).
 8. **Levels:** company → project → tower → flat → customer (live: company → the head only; project → `projects`; tower → `towers`; flat → `top_due`; customer → `top_due`)
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -84,7 +84,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** How much came in, when, how, and into which bank?
 5. **Purpose:** What came in over a period, by day, mode, bank and receiver, and what is still in hand or bounced.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status, Payment mode, Bank, Cleared / in hand / bounced, Received by (staff); dates: from_date, to_date
-7. **How to read it:** `totals.collected` for the period against `totals.prev` (the same length before it). `days` / `series` is the daily line; `modes`, `banks` split it; `in_hand` are cheques not yet cleared; `bounced` are returned ones. Tapping a figure opens the rows behind it (`POST /api/powerful/fin/FIN-2/drill`).
+7. **How to read it:** `totals.collected` for the period against `totals.prev` (the same length before it). `days` / `series` is the daily line; `modes`, `banks` split it; `in_hand` are cheques not yet cleared; `bounced` are returned ones. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/fin/FIN-2/drill`).
 8. **Levels:** company → project → tower → flat → customer (live: company → `days`, `series`; project → the head only; tower → the head only; flat → `receipts`, `in_hand`, `bounced`; customer → `receipts`, `in_hand`, `bounced`)
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -96,7 +96,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** Who owes what, and for how long?
 5. **Purpose:** Who owes what and for how long, so the owner knows whom to chase first.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
-7. **How to read it:** `totals.due` is the balance due; `bands` age it (not due, 0–30, 31–60, 61–90, 90+ days); `top` is the 10 biggest debtors; `debtors` / `customers` are the full lists; `trend` is the last 6 months. Tapping a figure opens the rows behind it (`POST /api/powerful/fin/FIN-3/drill`).
+7. **How to read it:** `totals.due` is the balance due; `bands` age it (not due, 0–30, 31–60, 61–90, 90+ days); `top` is the 10 biggest debtors; `debtors` / `customers` are the full lists; `trend` is the last 6 months. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/fin/FIN-3/drill`).
 8. **Levels:** company → project → tower → flat → customer (live: company → the head only; project → the head only; tower → the head only; flat → `debtors`; customer → `customers`)
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -108,7 +108,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** What GST did we bill, by rate and month?
 5. **Purpose:** GST billed by rate and month, and any gap in invoice numbers.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: from_date, to_date
-7. **How to read it:** `totals` gives taxable value, CGST, SGST, IGST and the total; `rates` and `months` split it; `gaps` lists missing invoice numbers (should be empty or explained). Tapping a figure opens the rows behind it (`POST /api/powerful/fin/FIN-4/drill`).
+7. **How to read it:** `totals` gives taxable value, CGST, SGST, IGST and the total; `rates` and `months` split it; `gaps` lists missing invoice numbers (should be empty or explained). Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/fin/FIN-4/drill`).
 8. **Levels:** company → project → tower → flat
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -120,7 +120,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** What money should come in over the next 12 months?
 5. **Purpose:** What money should come in over the next 12 months from plans and construction stages.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
-7. **How to read it:** `totals.now`, `next3`, `next12` are the expected inflows; `months` is the month line; `stages` the stage-wise bills still to raise; `unscheduled` has no date yet. Tapping a figure opens the rows behind it (`POST /api/powerful/fin/FIN-5/drill`).
+7. **How to read it:** `totals.now`, `next3`, `next12` are the expected inflows; `months` is the month line; `stages` the stage-wise bills still to raise; `unscheduled` has no date yet. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/fin/FIN-5/drill`).
 8. **Levels:** company → project → tower
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -132,8 +132,8 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** Everything about one customer, or all of them, one page each.
 5. **Purpose:** Customer status: everything about one customer or all of them — deal, billed, received, due and advance, one card each.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
-7. **How to read it:** `totals` is the company line; `customers` has one row per customer with their bookings; `blocks` splits by tower. Tapping a figure opens the rows behind it (`POST /api/powerful/cus/CUS-1/drill`).
-8. **Levels:** company → project → tower → customer
+7. **How to read it:** `totals` is the company line; `customers` has one row per customer with their bookings; `blocks` splits by tower. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/cus/CUS-1/drill`).
+8. **Levels:** company → project → tower → customer (live: company → `blocks`; project → the head only; tower → the head only; customer → `customers`)
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
 
@@ -144,7 +144,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** Who pays on time and who doesn't?
 5. **Purpose:** Who pays on time and who does not, scored A to E.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
-7. **How to read it:** `bands` counts customers per score; `best` and `worst` are the top 10 each; `totals.on_time_pct` and `avg_days_late` sum up the company. Tapping a figure opens the rows behind it (`POST /api/powerful/cus/CUS-2/drill`).
+7. **How to read it:** `bands` counts customers per score; `best` and `worst` are the top 10 each; `totals.on_time_pct` and `avg_days_late` sum up the company. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/cus/CUS-2/drill`).
 8. **Levels:** company → project → tower → customer
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -156,7 +156,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** Whom do we call today, and about what?
 5. **Purpose:** Today's call list: whom to call now, this week, or watch, with promises made.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
-7. **How to read it:** `cards` are the customers to call with amount and reason; `bands` group them (call now / this week / watch / later); `promises` lists payment promises and the missed ones. Tapping a figure opens the rows behind it (`POST /api/powerful/cus/CUS-3/drill`).
+7. **How to read it:** `cards` are the customers to call with amount and reason; `bands` group them (call now / this week / watch / later); `promises` lists payment promises and the missed ones. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/cus/CUS-3/drill`).
 8. **Levels:** company → project → tower → customer
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -168,7 +168,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** Whose papers are complete, and what is missing?
 5. **Purpose:** Whose KYC and documents are complete, and what is missing.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
-7. **How to read it:** `totals.complete_pct`; `by_item` counts what is missing (PAN, Aadhaar, photo, agreement…); `rows` lists each booking with its missing items. Tapping a figure opens the rows behind it (`POST /api/powerful/cus/CUS-4/drill`).
+7. **How to read it:** `totals.complete_pct`; `by_item` counts what is missing (PAN, Aadhaar, photo, agreement…); `rows` lists each booking with its missing items. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/cus/CUS-4/drill`).
 8. **Levels:** company → project → tower → customer
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -180,7 +180,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** What did we lose, move or give away, and what do we still owe back?
 5. **Purpose:** What was cancelled, transferred, refunded or waived, and what is still owed back.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
-7. **How to read it:** `cancellations`, `transfers`, `refunds`, `waivers` are the lists; `totals.refund_payable` is still to pay back; `forfeited` is kept as deduction. Tapping a figure opens the rows behind it (`POST /api/powerful/cus/CUS-5/drill`).
+7. **How to read it:** `cancellations`, `transfers`, `refunds`, `waivers` are the lists; `totals.refund_payable` is still to pay back; `forfeited` is kept as deduction. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/cus/CUS-5/drill`).
 8. **Levels:** company → project → tower → customer
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -192,7 +192,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** What is sold, held and free, flat by flat?
 5. **Purpose:** Flat status board: what is sold, booked, on hold, blocked and free, flat by flat.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
-7. **How to read it:** `totals` counts each status; `donut` is the same split; `towers` per tower; `board` is the floor-by-floor grid; `rows` one line per flat. Tapping a figure opens the rows behind it (`POST /api/powerful/inv/INV-1/drill`).
+7. **How to read it:** `totals` counts each status; `donut` is the same split; `towers` per tower; `board` is the floor-by-floor grid; `rows` one line per flat. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/inv/INV-1/drill`).
 8. **Levels:** company → project → tower → flat (live: company → the head only; project → `board.projects`; tower → `towers`; flat → `rows`)
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -204,7 +204,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** What is the unsold stock worth, and at what price?
 5. **Purpose:** Unsold stock and its value at today's price list.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
-7. **How to read it:** `totals.units`, `area`, `value`, `avg_rate`; `bars` split by project, tower, type, floor and facing; `bands` by days unsold; `rows` one per unsold flat. Tapping a figure opens the rows behind it (`POST /api/powerful/inv/INV-2/drill`).
+7. **How to read it:** `totals.units`, `area`, `value`, `avg_rate`; `bars` split by project, tower, type, floor and facing; `bands` by days unsold; `rows` one per unsold flat. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/inv/INV-2/drill`).
 8. **Levels:** company → project → tower → flat
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -216,7 +216,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** Which flat types sell, and at what real rate?
 5. **Purpose:** Which flat types sell, and at what real (realised) rate against the list rate.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
-7. **How to read it:** `types` per flat type with sold count, realised rate and discount; `rows` per sold flat. Tapping a figure opens the rows behind it (`POST /api/powerful/inv/INV-3/drill`).
+7. **How to read it:** `types` per flat type with sold count, realised rate and discount; `rows` per sold flat. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/inv/INV-3/drill`).
 8. **Levels:** company → project → tower → flat
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -228,7 +228,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** Which flats are out of sale, and until when?
 5. **Purpose:** Flats out of sale: holds (and when they expire), blocks and landowner units.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
-7. **How to read it:** `holds` with expiry (`totals.expiring_7d`); `blocked`, `landowner`; `reasons` and `timeline` explain them. Tapping a figure opens the rows behind it (`POST /api/powerful/inv/INV-4/drill`).
+7. **How to read it:** `holds` with expiry (`totals.expiring_7d`); `blocked`, `landowner`; `reasons` and `timeline` explain them. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/inv/INV-4/drill`).
 8. **Levels:** company → project → tower → flat
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -240,7 +240,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** Parking and extras: allotted, free, and their value
 5. **Purpose:** Parking and add-ons: allotted, free, blocked and their value.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
-7. **How to read it:** `by_type` and `by_tower` split the slots; `rows` one per slot; `addons` the extras sold. Tapping a figure opens the rows behind it (`POST /api/powerful/inv/INV-5/drill`).
+7. **How to read it:** `by_type` and `by_tower` split the slots; `rows` one per slot; `addons` the extras sold. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/inv/INV-5/drill`).
 8. **Levels:** company → project → tower → flat
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -252,7 +252,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** How is this project doing, in one look?
 5. **Purpose:** Project snapshot: how each project is doing in one look — sold %, collected %, construction % and next stage.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
-7. **How to read it:** `totals` for the company or the picked project; `facts` the key lines; `towers` per tower; `trend` the last 6 months; `donut` sold vs unsold. Tapping a figure opens the rows behind it (`POST /api/powerful/prj/PRJ-1/drill`).
+7. **How to read it:** `totals` for the company or the picked project; `facts` the key lines; `towers` per tower; `trend` the last 6 months; `donut` sold vs unsold. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/prj/PRJ-1/drill`).
 8. **Levels:** company → project → tower (live: company → the head only; project → the head only; tower → `towers`)
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -264,7 +264,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** Have we billed every completed stage?
 5. **Purpose:** Construction vs billing: every completed stage should be billed.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
-7. **How to read it:** `stages` per tower and stage; `unbilled` lists completed stages not billed yet (should be empty); `reconciling` explains any timing difference. Tapping a figure opens the rows behind it (`POST /api/powerful/prj/PRJ-2/drill`).
+7. **How to read it:** `stages` per tower and stage; `unbilled` lists completed stages not billed yet (should be empty); `reconciling` explains any timing difference. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/prj/PRJ-2/drill`).
 8. **Levels:** company → project → tower
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -276,7 +276,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** When the next stage completes, how much gets billed?
 5. **Purpose:** When the next stage completes, how much gets billed (Account and P5).
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
-7. **How to read it:** `table` per tower with the next amount; `timeline` the stage dates; `months` the expected billing months. Tapping a figure opens the rows behind it (`POST /api/powerful/prj/PRJ-3/drill`).
+7. **How to read it:** `table` per tower with the next amount; `timeline` the stage dates; `months` the expected billing months. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/prj/PRJ-3/drill`).
 8. **Levels:** company → project → tower
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -288,7 +288,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** Which tower or project is ahead, and which is behind?
 5. **Purpose:** Which tower or project is ahead and which is behind on the same measures.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
-7. **How to read it:** `measures` lists what is compared; `towers` and `projects` side by side; `ranking` orders them. Tapping a figure opens the rows behind it (`POST /api/powerful/prj/PRJ-4/drill`).
+7. **How to read it:** `measures` lists what is compared; `towers` and `projects` side by side; `ranking` orders them. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/prj/PRJ-4/drill`).
 8. **Levels:** company → project → tower
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -300,7 +300,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** Are stages on time, and what does delay cost in collections?
 5. **Purpose:** Are stages on time, and what delay costs in collections.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
-7. **How to read it:** `totals` on time / delayed / running late; `rows` per stage with planned and actual dates; `delayed` and `replanned` lists. Tapping a figure opens the rows behind it (`POST /api/powerful/prj/PRJ-5/drill`).
+7. **How to read it:** `totals` on time / delayed / running late; `rows` per stage with planned and actual dates; `delayed` and `replanned` lists. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/prj/PRJ-5/drill`).
 8. **Levels:** company → project → tower
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -312,7 +312,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** How many inquiries turn into bookings?
 5. **Purpose:** How many inquiries turn into visits and bookings.
 6. **Filters:** multi-select, full company lists — Project (site), Lead source, Sales person; dates: from_date, to_date
-7. **How to read it:** `steps` is the funnel (inquiry → contacted → visit → booked / lost) with %; `projects` per project; `compare` vs the previous period. Tapping a figure opens the rows behind it (`POST /api/powerful/enq/ENQ-1/drill`).
+7. **How to read it:** `steps` is the funnel (inquiry → contacted → visit → booked / lost) with %; `projects` per project; `compare` vs the previous period. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/enq/ENQ-1/drill`).
 8. **Levels:** company → project
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -324,7 +324,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** Which sources bring real buyers?
 5. **Purpose:** Which lead sources bring real buyers.
 6. **Filters:** multi-select, full company lists — Project (site), Lead source, Sales person; dates: from_date, to_date
-7. **How to read it:** `sources` per source: leads, visits, bookings and booked value; `totals.best` is the strongest source. Tapping a figure opens the rows behind it (`POST /api/powerful/enq/ENQ-2/drill`).
+7. **How to read it:** `sources` per source: leads, visits, bookings and booked value; `totals.best` is the strongest source. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/enq/ENQ-2/drill`).
 8. **Levels:** company → project
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -336,7 +336,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** Do we reply fast and follow up on time?
 5. **Purpose:** Do we reply fast and follow up on time?
 6. **Filters:** multi-select, full company lists — Project (site), Lead source, Sales person; dates: from_date, to_date
-7. **How to read it:** `totals.median_h` first-reply time; `bands` reply-time bands; `due` follow-ups due / overdue; `people` per staff member. Tapping a figure opens the rows behind it (`POST /api/powerful/enq/ENQ-3/drill`).
+7. **How to read it:** `totals.median_h` first-reply time; `bands` reply-time bands; `due` follow-ups due / overdue; `people` per staff member. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/enq/ENQ-3/drill`).
 8. **Levels:** company → project
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -348,7 +348,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** Do visits turn into bookings?
 5. **Purpose:** Do site visits turn into bookings?
 6. **Filters:** multi-select, full company lists — Project (site), Lead source, Sales person; dates: from_date, to_date
-7. **How to read it:** `weekly` visits per week; `groups` by outcome; `visits` one per visit with its result. Tapping a figure opens the rows behind it (`POST /api/powerful/enq/ENQ-4/drill`).
+7. **How to read it:** `weekly` visits per week; `groups` by outcome; `visits` one per visit with its result. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/enq/ENQ-4/drill`).
 8. **Levels:** company → project
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -360,7 +360,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** What is each person's pipeline, and why do we lose?
 5. **Purpose:** Each person's pipeline, lead age and why leads are lost.
 6. **Filters:** multi-select, full company lists — Project (site), Lead source, Sales person; dates: from_date, to_date
-7. **How to read it:** `team` per person; `bands` by lead age; `reasons` why lost; `register` all open leads. Tapping a figure opens the rows behind it (`POST /api/powerful/enq/ENQ-5/drill`).
+7. **How to read it:** `team` per person; `bands` by lead age; `reasons` why lost; `register` all open leads. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/enq/ENQ-5/drill`).
 8. **Levels:** company → project
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -372,8 +372,8 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** What did we book, and are the agreements signed?
 5. **Purpose:** Sales and bookings: what was booked, at what value, and whether agreements are signed.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
-7. **How to read it:** `totals.bookings`, `booked`, `signed_pct`, `this_month`; `monthly` per month; `register` one line per booking; `pending` agreements not signed. Tapping a figure opens the rows behind it (`POST /api/powerful/sal/SAL-1/drill`).
-8. **Levels:** company → project → tower → flat → customer
+7. **How to read it:** `totals.bookings`, `booked`, `signed_pct`, `this_month`; `monthly` per month; `register` one line per booking; `pending` agreements not signed. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/sal/SAL-1/drill`).
+8. **Levels:** company → project → tower → flat → customer (live: company → `monthly`; project → the head only; tower → the head only; flat → `register`, `pending`; customer → `register`, `pending`)
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
 
@@ -384,7 +384,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** How fast are we selling, and how long will the stock last?
 5. **Purpose:** How fast we sell and how long the stock will last.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
-7. **How to read it:** `totals.per_month` sales speed and `months_left` of stock; `trend` 12 months; `velocity` per tower. Tapping a figure opens the rows behind it (`POST /api/powerful/sal/SAL-2/drill`).
+7. **How to read it:** `totals.per_month` sales speed and `months_left` of stock; `trend` 12 months; `velocity` per tower. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/sal/SAL-2/drill`).
 8. **Levels:** company → project → tower → flat
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -396,7 +396,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** How much do we give away, and how have prices moved?
 5. **Purpose:** How much discount is given and how prices moved.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
-7. **How to read it:** `discounts` per booking (list vs agreed); `groups` by size of discount; `price_changes` and `price_lines` the price-list history. Tapping a figure opens the rows behind it (`POST /api/powerful/sal/SAL-3/drill`).
+7. **How to read it:** `discounts` per booking (list vs agreed); `groups` by size of discount; `price_changes` and `price_lines` the price-list history. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/sal/SAL-3/drill`).
 8. **Levels:** company → project → tower → flat → customer
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -408,7 +408,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** Who sells, converts and collects best?
 5. **Purpose:** Who sells, converts and collects best.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
-7. **How to read it:** `people` per sales person: bookings, value, cancellations, money received, leads and conversion %. Tapping a figure opens the rows behind it (`POST /api/powerful/sal/SAL-4/drill`).
+7. **How to read it:** `people` per sales person: bookings, value, cancellations, money received, leads and conversion %. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/sal/SAL-4/drill`).
 8. **Levels:** company → project → customer
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -420,7 +420,7 @@ Every other report below is just as available; the app lists them all in the cat
 4. **Meaning:** Which bookings are healthy, on watch or at risk, and why?
 5. **Purpose:** Which bookings are healthy, on watch or at risk, and why.
 6. **Filters:** multi-select, full company lists — Project (site), Tower, Flat type / BHK, Floor band, Facing, Customer type (Regular / Family), Sales person, Booking status; dates: as_of
-7. **How to read it:** `bands` count healthy / watch / at risk; `rows` per booking with the reasons (dues, agreement pending, KYC incomplete). Tapping a figure opens the rows behind it (`POST /api/powerful/sal/SAL-5/drill`).
+7. **How to read it:** `bands` count healthy / watch / at risk; `rows` per booking with the reasons (dues, agreement pending, KYC incomplete). Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/powerful/sal/SAL-5/drill`).
 8. **Levels:** company → project → tower → flat → customer
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
@@ -431,9 +431,9 @@ Every other report below is just as available; the app lists them all in the cat
 3. **Who builds it:** the website (server). The app only displays.
 4. **Meaning:** The whole company in one book (Finance book, Inventory book, Whole-project book, Whole-company book, Customer book).
 5. **Purpose:** The universal book: one book for the whole company, a project, a tower or a customer — money, loan, inventory, collections, dues, advances and customer pages.
-6. **Filters:** multi-select, full company lists — Project (site), Tower, Customer, Flat type / BHK, Customer type (Regular / Family), Sales person, Payment plan, Payment method, Booking status; dates: as_of, receipt_from, receipt_to, compare_date
-7. **How to read it:** `sections` holds each chapter (exec, money, loan, inventory, collections, dues, advances, towers, customers, definitions); `ties` are its own tie-out checks; `scope` says what was included. Tapping a figure opens the rows behind it (`POST /api/universal/drill`).
-8. **Levels:** company → project → tower → flat → customer
+6. **Filters:** multi-select, full company lists — Project (site), Tower, Customer type (Regular / Family), Payment plan, Payment method; dates: as_of, receipt_from, receipt_to, compare_date
+7. **How to read it:** `sections` holds each chapter (exec, money, loan, inventory, collections, dues, advances, towers, customers, definitions); `ties` are its own tie-out checks; `scope` says what was included. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`POST /api/universal/drill`).
+8. **Levels:** company → project → tower → flat → customer (live: company → the head only; project → the head only; tower → `sections.towers.rows`; flat → `sections.customers.regular`, `sections.customers.family`; customer → `sections.customers.regular`, `sections.customers.family`)
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
 
@@ -443,9 +443,9 @@ Every other report below is just as available; the app lists them all in the cat
 3. **Who builds it:** the website (server). The app only displays.
 4. **Meaning:** P5 in, P5 out and what is left in hand, day by day.
 5. **Purpose:** The P5 day book (Roznamcha): P5 in, P5 out and what is left in hand, day by day.
-6. **Filters:** multi-select, full company lists — Project (site), Payment mode; dates: date_from, date_to
+6. **Filters:** multi-select, full company lists — ; dates: date_from, date_to
 7. **How to read it:** Opening + received − deposited − withdrawn − refunds = closing (`opening_cash_paise` … `closing_cash_paise`); `by_mode`, `by_category`, `by_project` split the day; `pending` are cheques not cleared.
-8. **Levels:** company → project
+8. **Levels:** company → project (live: company → `receipts`, `contra`, `refunds`, `reversals`; project → `receipts`)
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".
 
@@ -455,8 +455,8 @@ Every other report below is just as available; the app lists them all in the cat
 3. **Who builds it:** the website (server). The app only displays.
 4. **Meaning:** Who did what, when, on which record.
 5. **Purpose:** Employee activity / global history: who did what, when, on which record.
-6. **Filters:** multi-select, full company lists — Staff member, Module, Kind of change, Record type, Project (site), Tower; dates: date_from, date_to
-7. **How to read it:** `items` are history rows newest first (person, action, record, before → after); `next_cursor` gives the next page. Options (people, modules, kinds, projects, towers) come from `/history/options`. Tapping a figure opens the rows behind it (`GET /api/history/{row_id}/around`).
-8. **Levels:** company → project → tower → customer
+6. **Filters:** multi-select, full company lists — Staff member, Module, Kind of change, Project (site), Tower; dates: date_from, date_to
+7. **How to read it:** `items` are history rows newest first (person, action, record, before → after); `next_cursor` gives the next page. Options (people, modules, kinds, projects, towers) come from `/history/options`. Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`GET /api/history/{row_id}/around`).
+8. **Levels:** company → project → tower → customer (live: company → `items`; project → `items`; tower → `items`; customer → `items`)
 9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ when every tie-out check passes.
 10. **Errors:** as in the rules above; an empty answer says "Nothing for these filters".

@@ -14,7 +14,8 @@ import orjson
 
 from core.errors import ApiError
 
-LIVE = {"FIN-1": "fin", "FIN-2": "fin", "FIN-3": "fin", "INV-1": "inv", "PRJ-1": "prj"}  # OA2's first group
+LIVE = {"FIN-1": "fin", "FIN-2": "fin", "FIN-3": "fin", "CUS-1": "cus", "INV-1": "inv", "PRJ-1": "prj", "SAL-1": "sal",
+        "UNI-BOOK": "universal", "CASH-DAY": "roznamcha", "HISTORY": "history"}  # OA2 + OA3a  # fmt: skip
 LEVELS = {  # level → the engine list(s) it pages through; every other key is the head, sent on every page
     "FIN-1": {"company": (), "project": ("projects",), "tower": ("towers",), "flat": ("top_due",),
               "customer": ("top_due",)},
@@ -23,10 +24,18 @@ LEVELS = {  # level → the engine list(s) it pages through; every other key is 
     "FIN-3": {"company": (), "project": (), "tower": (), "flat": ("debtors",), "customer": ("customers",)},
     "INV-1": {"company": (), "project": ("board.projects",), "tower": ("towers",), "flat": ("rows",)},
     "PRJ-1": {"company": (), "project": (), "tower": ("towers",)},
+    "CUS-1": {"company": ("blocks",), "project": (), "tower": (), "customer": ("customers",)},
+    "SAL-1": {"company": ("monthly",), "project": (), "tower": (), "flat": ("register", "pending"),
+              "customer": ("register", "pending")},
+    "UNI-BOOK": {"company": (), "project": (), "tower": ("sections.towers.rows",),
+                 "flat": ("sections.customers.regular", "sections.customers.family"),
+                 "customer": ("sections.customers.regular", "sections.customers.family")},
+    "CASH-DAY": {"company": ("receipts", "contra", "refunds", "reversals"), "project": ("receipts",)},
+    "HISTORY": {"company": ("items",), "project": ("items",), "tower": ("items",), "customer": ("items",)},
 }  # fmt: skip
 MAX_AGE, PAGE_BYTES, MAX_SIZE, MIN_APP_VERSION = 180, 60_000, 100, "1.0.0"
 OPTION_KINDS = ("projects", "towers", "flat_types", "floor_bands", "facing", "customer_type", "sales", "statuses",
-                "modes", "banks", "clearing", "received_by")  # fmt: skip
+                "modes", "banks", "clearing", "received_by", "plans", "methods", "people", "modules", "kinds")  # fmt: skip
 DAY = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 PAGING = {"level", "cursor", "size"}
 
@@ -88,41 +97,50 @@ def parse(code: str, items: list[tuple[str, str]], opts: dict) -> tuple[dict, st
     level = fd.pop("level", "company")
     if level not in reg["levels"]:
         raise bad(f"level must be one of {', '.join(reg['levels'])}")
-    offset = cursor_offset(fd.pop("cursor", None), level)
+    offset, web = cursor_offset(fd.pop("cursor", None), level)
+    if web:  # HISTORY: the website's own page cursor (GET /api/history next_cursor), carried inside ours
+        if code != "HISTORY":
+            raise bad("This page cursor is not valid for these filters — start again")
+        fd["after"] = web
     size = fd.pop("size", str(MAX_SIZE))
     if not size.isdigit() or not 1 <= int(size) <= MAX_SIZE:
         raise bad(f"size must be 1–{MAX_SIZE}")
     return fd, level, offset, int(size)
 
 
-def cursor(level: str, offset: int) -> str:
-    return base64.urlsafe_b64encode(f"v1:{level}:{offset}".encode()).decode().rstrip("=")
+def cursor(level: str, offset: int, web: str | None = None) -> str:
+    raw = f"v1:{level}:{offset}" + (f":{web}" if web else "")
+    return base64.urlsafe_b64encode(raw.encode()).decode().rstrip("=")
 
 
-def cursor_offset(cur: str | None, level: str) -> int:
+def cursor_offset(cur: str | None, level: str) -> tuple[int, str | None]:
     if not cur:
-        return 0
+        return 0, None
     try:
-        v, lv, off = base64.urlsafe_b64decode(cur + "=" * (-len(cur) % 4)).decode().split(":")
+        v, lv, off, *web = base64.urlsafe_b64decode(cur + "=" * (-len(cur) % 4)).decode().split(":", 3)
         assert v == "v1" and lv == level and off.isdigit()
-        return int(off)
+        return int(off), (web or [None])[0]
     except Exception:
         raise bad("This page cursor is not valid for these filters — start again") from None
 
 
 def _get(d: dict, path: str):
-    a, _, b = path.partition(".")
-    return (d.get(a) or {}).get(b) if b else d.get(a)
+    for k in path.split("."):
+        d = (d or {}).get(k) if isinstance(d, dict) else None
+    return d
+
+
+def _without(d: dict, keys: list[str]) -> dict:
+    """`d` minus the nested key `keys` (copies only the dicts on the way down)."""
+    if not isinstance(d, dict) or keys[0] not in d:
+        return d
+    return {k: (_without(v, keys[1:]) if k == keys[0] else v) for k, v in d.items() if len(keys) > 1 or k != keys[0]}
 
 
 def _head(code: str, out: dict) -> dict:
-    paths = {p for lv in LEVELS[code].values() for p in lv}
-    head = {k: v for k, v in out.items() if k not in paths}
-    for p in paths:
-        a, _, b = p.partition(".")
-        if b and isinstance(out.get(a), dict):
-            head[a] = {k: v for k, v in out[a].items() if k != b}
-    return head
+    for p in {p for lv in LEVELS[code].values() for p in lv}:
+        out = _without(out, p.split("."))
+    return out
 
 
 def shape(code: str, out: dict) -> dict:
@@ -132,13 +150,15 @@ def shape(code: str, out: dict) -> dict:
     return {"head": head, "lists": lists, "sizes": {p: [len(orjson.dumps(x)) for x in v] for p, v in lists.items()},
             "head_bytes": len(orjson.dumps(head)), "as_of": out.get("to_date") or out.get("as_of"),
             "generated_at": datetime.now(UTC).isoformat(), "t": time.time(),
-            "checks": [{"name": t["check"], "ok": bool(t["ok"])} for t in out.get("ties") or []],
-            "ok": bool(out.get("ties_ok"))}  # fmt: skip
+            "checks": [{"name": t.get("check") or t.get("name"), "ok": bool(t["ok"])} for t in out.get("ties") or []],
+            "ok": bool(out["ties_ok"]) if "ties_ok" in out else all(t["ok"] for t in out.get("ties") or [])}  # fmt: skip
 
 
 def opt(kind: str, v) -> dict:
     if isinstance(v, str):
         return {"id": v, "name": v}
+    if kind == "kinds":  # history's {key, label}
+        return {"id": v["key"], "name": v["label"]}
     keep = {"projects": ("id", "code", "name"), "towers": ("id", "name", "project_id")}.get(kind, ("id", "name"))
     return {k: v.get(k) for k in keep}
 
@@ -162,16 +182,28 @@ def _data(code: str, p: dict, level: str, flat: list, offset: int, end: int) -> 
     data = dict(p["head"])
     for n in LEVELS[code][level]:
         rows = [p["lists"][n][i] for m, i in flat[offset:end] if m == n]
-        a, _, b = n.partition(".")
-        data[a] = {**data.get(a, {}), b: rows} if b else rows
+        *up, last = n.split(".")
+        node = data
+        for k in up:
+            node[k] = node = dict(node.get(k) or {})
+        node[last] = rows
     return data
+
+
+def _next(p: dict, fd: dict, level: str, end: int, total: int) -> str | None:
+    """The next page: the rest of this answer, then (HISTORY) the website's own next page, in its own order."""
+    if end < total:
+        return cursor(level, end, fd.get("after"))
+    web = p["head"].get("next_cursor")
+    return cursor(level, 0, web) if web else None
 
 
 def _envelope(code: str, p: dict, fd: dict, level: str, offset: int, end: int, total: int) -> dict:
     reg = registry()[code]
     return {"id": reg["id"], "code": code, "name": reg["name"], "as_of": p["as_of"], "generated_at": p["generated_at"],
-            "filters_applied": fd, "level": level, "matches_website": {"ok": p["ok"], "checks": p["checks"]},
-            "page": {"size": end - offset, "next": cursor(level, end) if end < total else None, "total": total},
+            "filters_applied": {k: v for k, v in fd.items() if k != "after"}, "level": level,
+            "matches_website": {"ok": p["ok"], "checks": p["checks"]},
+            "page": {"size": end - offset, "next": _next(p, fd, level, end, total), "total": total},
             "cache": {"age_s": max(0, int(time.time() - p["t"])), "max_age_s": MAX_AGE}}  # fmt: skip
 
 

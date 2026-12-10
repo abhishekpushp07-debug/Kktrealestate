@@ -187,16 +187,19 @@ class Run:
 
 
 def main():
+    global REPORTS
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", required=True)
     ap.add_argument("--db", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--reports", default=",".join(REPORTS), help="a subset, so a long run can resume per report")
     a = ap.parse_args()
     from tools._env import bind_db
 
     bind_db(a.db)  # before any app import (Lab binds it too)
     L = Lab(a.base, a.db)
     global LEVELS
+    REPORTS = a.reports.split(",")
     from services.owner_app_reports import LEVELS
 
     L.people()
@@ -227,7 +230,7 @@ def main():
     R["control_diffs_owner_web_vs_accounts_app"] = len(
         leaf_diff(head_of(acc, PAGED["FIN-1"]), head_of(own, PAGED["FIN-1"]))
     )
-    R["PASS"] = (R["control_diffs_owner_web_vs_accounts_app"] > 0 and R["combos"] == 200 and R["differences"] == 0
+    R["PASS"] = (R["control_diffs_owner_web_vs_accounts_app"] > 0 and R["combos"] == 40 * len(REPORTS) and R["differences"] == 0
                  and not R["status_mismatch"] and not R["q242_hits"]
                  and R["pages_over_100kb"] == 0 and R["matches_website_false"] == 0 and R["catalog_accounts_p5"] is False
                  and all(x["rows"] == x["website_rows"] and x["last_next"] is None and x["max_bytes"] <= 100_000 for x in R["inv1_flat"]))  # fmt: skip

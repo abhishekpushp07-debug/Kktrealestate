@@ -4,7 +4,7 @@
 
 - **Every report** with its 10 points is in [`REPORTS.md`](REPORTS.md).
 - **The machine-readable contract**, with one sample answer per report, is [`contract.json`](contract.json).
-- **What is live (OA2):** `POST /link` (ask), `GET /link` (poll), `POST /unlink`, `GET /lock-state`, `GET /me`, `GET /catalog`, `GET /reports/{id}` for **FIN-1, FIN-2, FIN-3, INV-1 and PRJ-1**, `GET /health` and `POST /unlock` (see §12). Every other report answers `404 REPORT_NOT_FOUND` until its pocket (OA3a: CUS-1, SAL-1, UNI-BOOK, CASH-DAY, HISTORY; OA3b: the rest) and is not in the catalog. Build those against the contract and its samples.
+- **What is live (OA2 + OA3a):** `POST /link` (ask), `GET /link` (poll), `POST /unlink`, `GET /lock-state`, `GET /me`, `GET /catalog`, `GET /reports/{id}` for **FIN-1, FIN-2, FIN-3, INV-1, PRJ-1, CUS-1, SAL-1, UNI-BOOK, CASH-DAY and HISTORY**, `GET /health` and `POST /unlock` (see §12). Every other report answers `404 REPORT_NOT_FOUND` until its pocket (OA3a: CUS-1; OA3b: the rest) and is not in the catalog. Build those against the contract and its samples.
 
 ## 1. Name and look
 - **Name:** हिंदू (launcher label "हिंदू"). Package suggestion: `in.kkt.hindu`.
@@ -38,7 +38,7 @@
   - A filter bar ("Filters · all data", or chips for the active ones) and a level switch: Company / Project / Tower / Flat or Customer.
   - Totals first, then the lists in the website's order, paged ("load more").
   - The "as of" time and the **matches website ✓ / ✗** mark.
-  - Tapping a figure opens the rows behind it.
+  - Drill rows (the rows behind a figure) are not in the app yet (OA-DR); the website has them.
 - **Filters (REQ-1073):** every filter is a **multi-select over the full company-wide list**: projects, towers, flats, customers, staff, brokers, payment modes, statuses.
   - Picking projects narrows towers; picking towers narrows flats and customers.
   - Each filter has search, "Select all" and "Clear".

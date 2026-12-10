@@ -18,7 +18,18 @@ OPTS = {
 
 def test_live_group_and_levels_follow_the_registry():
     reg = OR.registry()
-    assert list(reg) == ["FIN-1", "FIN-2", "FIN-3", "INV-1", "PRJ-1"]
+    assert list(reg) == [
+        "FIN-1",
+        "FIN-2",
+        "FIN-3",
+        "CUS-1",
+        "INV-1",
+        "PRJ-1",
+        "SAL-1",
+        "UNI-BOOK",
+        "CASH-DAY",
+        "HISTORY",
+    ]
     for code, r in reg.items():
         assert r["id"] == code.lower() and list(OR.LEVELS[code]) == r["levels"], code
 
@@ -74,7 +85,7 @@ def test_pages_stay_under_the_byte_budget_and_rebuild_the_whole_list():
         n += 1
         if not pg["page"]["next"]:
             break
-        cur = OR.cursor_offset(pg["page"]["next"], "flat")
+        cur = OR.cursor_offset(pg["page"]["next"], "flat")[0]
     assert got == p["lists"]["rows"] and n > 5 and pg["page"]["total"] == 500
     assert OR.page("INV-1", p, {}, "flat", 0, 10)["page"]["size"] == 10
     assert OR.page("INV-1", p, {}, "project", 0, 100)["data"]["board"] == {"legend": [], "projects": []}

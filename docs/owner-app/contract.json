@@ -1,14 +1,19 @@
 {
  "name": "हिंदू owner app contract",
  "version": "oa2-1",
- "status": "OA2 LIVE: link (POST ask, GET poll), unlink, lock-state, me, catalog, reports (FIN-1, FIN-2, FIN-3, INV-1, PRJ-1), health and unlock (REQ-1133…1170). Every other report answers 404 REPORT_NOT_FOUND until OA3",
+ "status": "OA2 + OA3a LIVE: link (POST ask, GET poll), unlink, lock-state, me, catalog, reports (FIN-1, FIN-2, FIN-3, CUS-1, INV-1, PRJ-1, SAL-1, UNI-BOOK, CASH-DAY, HISTORY), health and unlock (REQ-1133…1170, REQ-1330…1336). Every other report answers 404 REPORT_NOT_FOUND until its pocket",
  "base": "/api/owner-app/v1",
  "live_reports": [
   "fin-1",
   "fin-2",
   "fin-3",
+  "cus-1",
   "inv-1",
-  "prj-1"
+  "prj-1",
+  "sal-1",
+  "uni-book",
+  "cash-day",
+  "history"
  ],
  "conventions": {
   "auth": "Authorization: Bearer <device key>. The key comes once, on the first GET /link poll after the Owner approves. One key per linked phone.",
@@ -135,6 +140,36 @@
       }
      ],
      "received_by": [
+      {
+       "id": "string",
+       "name": "string"
+      }
+     ],
+     "plans": [
+      {
+       "id": "string",
+       "name": "string"
+      }
+     ],
+     "methods": [
+      {
+       "id": "string",
+       "name": "string"
+      }
+     ],
+     "people": [
+      {
+       "id": "string",
+       "name": "string"
+      }
+     ],
+     "modules": [
+      {
+       "id": "string",
+       "name": "string"
+      }
+     ],
+     "kinds": [
       {
        "id": "string",
        "name": "string"
@@ -1422,7 +1457,17 @@
     "tower",
     "customer"
    ],
-   "live": false,
+   "live": true,
+   "level_lists": {
+    "company": [
+     "blocks"
+    ],
+    "project": [],
+    "tower": [],
+    "customer": [
+     "customers"
+    ]
+   },
    "sample": {
     "id": "cus-1",
     "name": "Customer 360 Statement Book",
@@ -7284,7 +7329,22 @@
     "flat",
     "customer"
    ],
-   "live": false,
+   "live": true,
+   "level_lists": {
+    "company": [
+     "monthly"
+    ],
+    "project": [],
+    "tower": [],
+    "flat": [
+     "register",
+     "pending"
+    ],
+    "customer": [
+     "register",
+     "pending"
+    ]
+   },
    "sample": {
     "id": "sal-1",
     "name": "Booking Register",
@@ -8330,13 +8390,9 @@
    "filters": [
     "projects",
     "towers",
-    "customers",
-    "flat_types",
     "customer_type",
-    "sales",
     "plans",
-    "methods",
-    "statuses"
+    "methods"
    ],
    "dates": [
     "as_of",
@@ -8351,7 +8407,22 @@
     "flat",
     "customer"
    ],
-   "live": false,
+   "live": true,
+   "level_lists": {
+    "company": [],
+    "project": [],
+    "tower": [
+     "sections.towers.rows"
+    ],
+    "flat": [
+     "sections.customers.regular",
+     "sections.customers.family"
+    ],
+    "customer": [
+     "sections.customers.regular",
+     "sections.customers.family"
+    ]
+   },
    "sample": {
     "id": "uni-book",
     "name": "Universal book",
@@ -9055,10 +9126,7 @@
    "section": "Books",
    "meaning": "P5 in, P5 out and what is left in hand, day by day.",
    "website_engine": "GET /api/roznamcha/range",
-   "filters": [
-    "projects",
-    "modes"
-   ],
+   "filters": [],
    "dates": [
     "date_from",
     "date_to"
@@ -9067,7 +9135,18 @@
     "company",
     "project"
    ],
-   "live": false,
+   "live": true,
+   "level_lists": {
+    "company": [
+     "receipts",
+     "contra",
+     "refunds",
+     "reversals"
+    ],
+    "project": [
+     "receipts"
+    ]
+   },
    "sample": {
     "id": "cash-day",
     "name": "Cash / P5 day book (Roznamcha)",
@@ -9406,7 +9485,6 @@
     "people",
     "modules",
     "kinds",
-    "entity_types",
     "projects",
     "towers"
    ],
@@ -9420,7 +9498,21 @@
     "tower",
     "customer"
    ],
-   "live": false,
+   "live": true,
+   "level_lists": {
+    "company": [
+     "items"
+    ],
+    "project": [
+     "items"
+    ],
+    "tower": [
+     "items"
+    ],
+    "customer": [
+     "items"
+    ]
+   },
    "sample": {
     "id": "history",
     "name": "Employee activity / Global history",

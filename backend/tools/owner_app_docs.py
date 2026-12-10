@@ -56,15 +56,14 @@ def registry() -> list[dict]:
     out.append({"id": "UNI-BOOK", "name": "Universal book", "section": "Books",
                 "meaning": f"The whole company in one book ({books}).", "engine": "POST /api/universal/run",
                 "drill": "POST /api/universal/drill", "dates": ["as_of", "receipt_from", "receipt_to", "compare_date"],
-                "filters": ["projects", "towers", "customers", "flat_types", "customer_type", "sales", "plans", "methods",
-                            "statuses"]})  # fmt: skip
+                "filters": ["projects", "towers", "customer_type", "plans", "methods"]})  # fmt: skip
     out.append({"id": "CASH-DAY", "name": "Cash / P5 day book (Roznamcha)", "section": "Books",
                 "meaning": "P5 in, P5 out and what is left in hand, day by day.", "engine": "GET /api/roznamcha/range",
-                "drill": None, "dates": ["date_from", "date_to"], "filters": ["projects", "modes"]})  # fmt: skip
+                "drill": None, "dates": ["date_from", "date_to"], "filters": []})  # fmt: skip
     out.append({"id": "HISTORY", "name": "Employee activity / Global history", "section": "Books",
                 "meaning": "Who did what, when, on which record.", "engine": "GET /api/history",
                 "drill": "GET /api/history/{row_id}/around", "dates": ["date_from", "date_to"],
-                "filters": ["people", "modules", "kinds", "entity_types", "projects", "towers"]})  # fmt: skip
+                "filters": ["people", "modules", "kinds", "projects", "towers"]})  # fmt: skip
     return out
 
 
@@ -95,10 +94,11 @@ def render_reports(reg: list[dict]) -> str:
           "- **Errors:** `401 LINK_REVOKED` → unlink screen; `403 NOT_ALLOWED` → the report is hidden for this person; `404 "
           "REPORT_NOT_FOUND`; `409 LOCKED` → plain white screen (emergency lock); `422 BAD_FILTER` → reset the filters; `429 "
           "SLOW_DOWN` → wait and retry; `503` / offline → the cached answer with its \"as of\" time.",
-          "- **P5 / Account:** a person without P5 rights gets the Account-only answer — no P5 key at all, exactly as on the website.",
-          "- **Live in the app (OA2):** " + ", ".join(f"`{i}`" for i in LIVE) + ". Every other report answers `404 "
-          "REPORT_NOT_FOUND` until its pocket (OA3a: CUS-1, SAL-1, UNI-BOOK, CASH-DAY, HISTORY; OA3b: the rest) and is "
-          "not in the catalog.",
+          "- **P5 / Account:** a person without P5 rights gets the Account-only answer — no P5 key at all, exactly as on the website. "
+          "UNI-BOOK and CASH-DAY have no Account-only view on the website, so the app opens them only with P5 rights "
+          "(else `403 NOT_ALLOWED`, and they are not in the catalog).",
+          "- **Live in the app (OA2 + OA3a):** " + ", ".join(f"`{i}`" for i in LIVE) + ". Every other report answers "
+          "`404 REPORT_NOT_FOUND` until its pocket (OA3a: CUS-1; OA3b: the rest) and is not in the catalog.",
           "- **Levels and pages:** `level` picks which of the engine's lists the answer pages through (below, per live "
           "report); every page also carries the report's head (totals, checks, insights and the other short parts). Pages "
           "are ≤ 100 rows (`size`) and about 60 KB at most; follow `page.next` until it is null.",
@@ -110,7 +110,11 @@ def render_reports(reg: list[dict]) -> str:
     for r in reg:
         s = SPEC[r["id"]]
         filt = ", ".join(LABEL.get(f, f) for f in r["filters"]) + f"; dates: {', '.join(r['dates'])}"
-        drill = f" Tapping a figure opens the rows behind it (`{r['drill']}`)." if r["drill"] else ""
+        drill = (  # the app has no drill route yet (OA-DR); the website route is a reference only
+            f" Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`{r['drill']}`)."
+            if r["drill"]
+            else ""
+        )
         L += ["", f"### {r['id']} · {r['name']}", f"1. **Name:** {r['name']}",
               f"2. **Address:** `GET {BASE}/reports/{r['id'].lower()}` → reuses the website engine `{r['engine']}`",
               "3. **Who builds it:** the website (server). The app only displays.", f"4. **Meaning:** {r['meaning']}",
@@ -155,8 +159,9 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
     opt["towers"] = [{"id": "string", "name": "string", "project_id": "string (narrows towers to the picked projects)"}]
     return {
         "name": "हिंदू owner app contract", "version": "oa2-1",
-        "status": "OA2 LIVE: link (POST ask, GET poll), unlink, lock-state, me, catalog, reports (FIN-1, FIN-2, FIN-3, INV-1, "
-                  "PRJ-1), health and unlock (REQ-1133…1170). Every other report answers 404 REPORT_NOT_FOUND until OA3",
+        "status": "OA2 + OA3a LIVE: link (POST ask, GET poll), unlink, lock-state, me, catalog, reports ("
+                  + ", ".join(LIVE) + "), health and unlock (REQ-1133…1170, REQ-1330…1336). Every other report answers "
+                  "404 REPORT_NOT_FOUND until its pocket",
         "base": BASE, "live_reports": [i.lower() for i in LIVE],
         "conventions": {
             "auth": "Authorization: Bearer <device key>. The key comes once, on the first GET /link poll after the Owner approves. One key per linked phone.",
