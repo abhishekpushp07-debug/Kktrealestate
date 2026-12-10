@@ -2,6 +2,7 @@
 A custom role with only "Customer status" (+ the universal own code) gets 403 on every /api/universal route; Customer
 status itself still opens; P5 people keep the book; the Access screen line says it needs the P5 report right."""
 
+import json
 import re
 
 import requests
@@ -54,3 +55,20 @@ def test_access_screen_universal_line_says_it_needs_the_p5_report_right(data):  
 
     uni = [n for n in walk(data["tree"]) if n["id"] == "reports.universal"]
     assert len(uni) == 1 and uni[0]["also_needs"] == UNI_NOTE[False], uni
+
+
+def test_access_line_for_another_company_says_cash_never_p5():
+    from tests.test_mc2_company import _create, _h
+
+    _, out = _create()
+    r = requests.get(f"{API}/access/sections", headers=_h(out["access_token"]), timeout=30)
+    assert r.status_code == 200, r.text[:300]
+
+    def walk(ns):
+        for n in ns:
+            yield n
+            yield from walk(n.get("children", []))
+
+    uni = next(n for n in walk(r.json()["tree"]) if n["id"] == "reports.universal")
+    print("UB5 non-home universal line:", {k: uni.get(k) for k in ("id", "label", "also_needs")})
+    assert uni["also_needs"] == UNI_NOTE[True] and "P5" not in json.dumps(uni), uni
