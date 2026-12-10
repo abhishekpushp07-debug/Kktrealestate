@@ -15,6 +15,24 @@ Owner: "memory me save kro har kaam krne se phle and baad me. Check." (Save in m
 
 Above all: "the ultra-capable, ultra-fast, lightning-speed, ultra-powerful, and the perfect application for my need."
 
+## PRIORITY RULE (owner, 2026-12-10). It sits above every other rule on how we work
+Owner, verbatim: **"Top one priority quality talk to priority expense"**, read as: **Priority 1 = QUALITY. Priority 2 = EXPENSE (cost).**
+- Quality is never traded away. Wrong money, P5 or data shown, broken existing work: there is no shortcut for any of these.
+- Right after quality comes cost. Every piece of work must earn its time and credits. Before any test run, ask: "Does this check find something the cheaper check would miss?" If not, skip it.
+- **Test levels (the orchestrator decided on 2026-12-10, after the owner asked "यह ज़रूरी है क्या?"):**
+  - **Tests/tools/docs-only pocket** (no app file changed): only the affected tests + static (+ a mutation demo when a test is rewritten). No full suites.
+  - **App-code pocket:**
+    - the tests of the changed modules;
+    - ONE full suite (sa, 4×1);
+    - static;
+    - a money tie-out (FIN/harness) only if a money, report or ledger path changed;
+    - a P5 scan only if a P5-visible path changed;
+    - speed only if a hot path changed.
+    - Not in a pocket: rs, shuffled, 20-order runs, ×3 speed.
+  - **Release gate (once per release, before publish):** the full heavy gate: sa + rs + shuffled, harness/FIN, matrix, isolation, speed ×3, burst/flood, boot without env.
+  - Diagnosis runs stay small: reproduce once with the DB kept, bisect, stop.
+- Messages and reports stay short: what changed, and the numbers.
+
 ## How we apply them (the checklist for every pocket)
 - **Before:**
   - re-read this file;
