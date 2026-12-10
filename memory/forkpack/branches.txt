@@ -7,16 +7,16 @@ gs 5cfb5d4 GS: golden.sh exec's uvicorn ($! is the server); stop() waits until t
 ha 82b5f4c ha: report + evidence (JRN-771…773)
 ha-r1 2ccadd2 ha-r1: report section + evidence (JRN-774…775)
 ka f365266 oa2-r2: report (memory/qa/phaseOA2r2/oa2r2_report.md + evidence): (a) B023 bound, (b) b-T mc1 fixture isolation (polluter test_index_audit → company_scope._boot lock globals), Q-286 sa 1627/0 rs 1629/0, Q-287 0 paths, trial merge cm clean 63/63
-main 244baf2 docs: UB5 report + evidence (phase-ub5 → fa79357); FORK_GUIDE; forkpack lists
+main 05f5f12 docs: GS report (phase-gs → 5cfb5d4); FORK_GUIDE; forkpack lists
 oa1 076e6f7 oa1: restore phase-oa1 (old tip f95a751) from /root/oa1wt after the 2026-12-05 fork
 oa2 63371c2 oa2-r3 (MG find): errors.py registers the 7 owner-app codes (BAD_FILTER, LINK_CHANGED, LINK_PENDING, REPORT_NOT_FOUND, SLOW_DOWN, TOO_MANY_LINKED, TOO_MANY_PENDING) and the 4 statuses OA1/OA2 use (LINK_EXPIRED 409, LINK_REVOKED 401, NO_OWNER 409, NOT_ALLOWED 403); test_error_registry scans its own tree instead of /app/backend, which hid this on every branch gate. Registry is a contract only (no runtime use): behaviour identical
 oa2r4 b41e234 oa2-r4: report (memory/qa/phaseOA2r4/oa2r4_report.md + evidence): JRN-747 main 5 F -> r4 6/6, Q-290 0 x 503 / 0 dropped in 6+6 lab runs, Q-291 +0.1 %, suites rs 1642/0 sa 1638/2 (format fixed; nightly_heal = pre-existing order failure, same on main)
 oa2r5 bd870ca oa2-r5: report (memory/qa/phaseOA2r5/oa2r5_report.md + evidence): JRN-753 main F -> r5 17/17; Q-292 100 % x6 (main 3.3 %); restart 0.77-1.21 s (was 8.6 s / 88.7 s starved); unlink+xproc 401 at once; Q-293 +0.4 % / p50 +0.5 %; sa 1651/0 rs 1653/0
 oa3a 2a510e9 oa3a: docs (via tools/owner_app_docs): UNI-BOOK and CASH-DAY need P5 rights in the app; LIVE order
-ob 84351fc ob: keep 1 stamp (preview + prod share one Supabase project) and refuse an upload that would put the dev backup over 10 % of the plan
+ob d589589 OB-r1: test restores MONGO_URL/DB_NAME after ob.main() (it poisoned the rest of the pytest worker)
 p5t e9498f1 p5t: SAL P5 scan blanks every identity value (any list) instead of 4 fields in 4 lists
 r8f1 3590f7b r8f1: permission lists leave the owner-app codes out for a non-home company (owner_app.hidden_codes; /permissions, /admin/access/tree, /registry)
-r9 f7ccc39 R9: merge phase-ub5
+r9 fc8696e R9: merge phase-ob-r1
 to 25d743c to: nightly_heal reads its heal row for the booking's company + waits for the test backend's start-up / catch-up (class T: mc2's companies + unscoped find_one; race with reconcile/catch-up) + to_report (+33/-1 LOC)
 to2 0471807 to2: report + evidence
 ub5 fa79357 UB5: test - another company's Access line says Cash, never P5
