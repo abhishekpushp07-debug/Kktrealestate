@@ -11,6 +11,7 @@ from openpyxl import load_workbook
 
 from tests.conftest import BASE, TEST_PASSWORD, session_token
 from tests.flat_claims import own_flats
+from tests.p5_scan import identities, strip_identity
 
 API = f"{BASE}/api"
 LEAK = re.compile(r"p5|cash|counter|agreement_value|realised_rate|agreed_rate|discount|booked_value", re.IGNORECASE)
@@ -97,7 +98,41 @@ def test_inv_keeps_the_classic_permissions():
     assert requests.post(f"{API}/powerful/fin/INV-1", json={"filters": {}}, headers=ao, timeout=60).status_code == 404
 
 
-def test_no_p5_viewer_gets_no_deal_figure_on_screen_drill_or_excel():
+def _deal_figures(x, out=None) -> set:
+    """The P5-gated deal figures (inv.DEAL_KEYS) of a P5 viewer's answer: distinctive amounts only (>= ₹1,000)."""
+    out = set() if out is None else out
+    if isinstance(x, dict):
+        for k, v in x.items():
+            if (
+                k in ("agreement_value", "realised_rate", "discount", "booked_value", "rate_gap", "agreed_rate")
+                and isinstance(v, int)
+                and abs(v) >= 100_000
+            ):
+                out.update({v, v / 100, round(v / 100)})
+            _deal_figures(v, out)
+    elif isinstance(x, list):
+        for v in x:
+            _deal_figures(v, out)
+    return out
+
+
+DEAL = ("agreement_value", "realised_rate", "discount", "booked_value", "rate_gap", "agreed_rate")  # inv.DEAL_KEYS
+
+
+def _numbers(x, skip=()):
+    if isinstance(x, dict):
+        for k, v in x.items():
+            if k not in skip:
+                yield from _numbers(v, skip)
+    elif isinstance(x, list):
+        for v in x:
+            yield from _numbers(v, skip)
+    elif isinstance(x, int | float) and not isinstance(x, bool):
+        yield x
+
+
+def test_no_p5_viewer_gets_no_deal_figure_on_screen_drill_or_excel(admin_headers):
+    """P5T: labels/headers/keys/figures are scanned; flat, tower, project and customer names (a villa "P5") are not."""
     ao = _h("accounts.ao@kkt.in")
     for code in ("INV-2", "INV-3", "INV-4", "INV-5"):
         out = _inv(ao, code)
@@ -111,13 +146,23 @@ def test_no_p5_viewer_gets_no_deal_figure_on_screen_drill_or_excel():
         assert x.status_code == 200, x.text[:200]
         wb = load_workbook(io.BytesIO(x.content))
         assert "Data" in wb.sheetnames, wb.sheetnames
+        ids = identities(out, d.json())
         heads = [c for ws in wb for row in ws.iter_rows(max_row=3, values_only=True) for c in row]
         labels = [r[0] for r in wb.worksheets[0].iter_rows(values_only=True)]  # summary figure names
-        flats = {
-            str(c) for ws in wb for r in ws.iter_rows(values_only=True) for c in r if re.fullmatch(r"P\d+", str(c))
-        }
-        text = " ".join(str(c) for c in heads + labels if c is not None and str(c) not in flats)
-        assert not re.search(r"(?i)\bp5\b|cash|realised ₹|discount", text), code
+        text = " ".join(strip_identity(c, ids) for c in heads + labels if c is not None)
+        hit = re.search(r"(?i)\bp5\b|cash|realised ₹|discount", text)
+        assert not hit, (code, hit and text[max(0, hit.start() - 60) : hit.end() + 60])
+        p5 = _inv(admin_headers, code)
+        shown_ok = set(_numbers(p5, skip=DEAL)) | {v / 100 for v in _numbers(p5, skip=DEAL)}
+        deal = _deal_figures(p5) - shown_ok - {round(v) for v in shown_ok}  # equal to a non-deal figure: not a leak
+        shown = [
+            (ws.title, c)
+            for ws in wb
+            for r in ws.iter_rows(values_only=True)
+            for c in r
+            if isinstance(c, int | float) and c in deal
+        ]
+        assert not shown, (code, "a P5 deal figure in the non-P5 Excel", shown[:5])
 
 
 def test_pdf_has_page_x_of_y_and_filters(admin_headers):
