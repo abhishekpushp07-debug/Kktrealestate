@@ -20,20 +20,25 @@ copy() {  # r1: GOLDEN_DB (or a missing archive) copies a lab database instead; 
     mongodump --uri "$MONGO_URL" --db=$S --archive --quiet | mongorestore --uri "$MONGO_URL" --archive --drop --quiet --nsFrom="$S.*" --nsTo="$1.*"
   else mongorestore --uri "$MONGO_URL" --gzip --archive=$ARCH --drop --quiet --nsFrom="${GOLDEN_SRC:-kkt_volume}.*" --nsTo="$1.*"; fi; }
 serve() {  # dir db port
-  (cd $1 && DB_NAME=$2 ERP_PUBLIC_URL=http://localhost KKT_STORAGE_GUARD=1 KKT_JOB_SETTLE_S=86400 SEEDER_AS_OF_ENABLED=true \
-    /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port $3 > $LT/golden_$3.log 2>&1 & echo $! > $LT/golden_$3.pid)
+  (cd $1 && exec env DB_NAME=$2 ERP_PUBLIC_URL=http://localhost KKT_STORAGE_GUARD=1 KKT_JOB_SETTLE_S=86400 SEEDER_AS_OF_ENABLED=true \
+    /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port $3 > $LT/golden_$3.log 2>&1 & echo $! > $LT/golden_$3.pid)  # GS: exec, so $! is the server
   for i in $(seq 1 300); do
     curl -s -m 2 localhost:$3/api/health | grep -q '"done":true' && return 0; sleep 1; done
   echo "backend on $3 did not finish start-up"; return 1
 }
-stop() { P=$(cat $LT/golden_$1.pid); kill $P 2>/dev/null; for i in $(seq 1 30); do kill -0 $P 2>/dev/null || return 0; sleep 1; done; kill -9 $P; sleep 1; }
+stop() {  # GS: the server itself is stopped, then the port must be free (max 20 s) or the run fails loudly
+  P=$(cat $LT/golden_$1.pid); kill $P 2>/dev/null
+  for i in $(seq 1 30); do kill -0 $P 2>/dev/null || break; sleep 1; done; kill -9 $P 2>/dev/null
+  for i in $(seq 1 20); do ss -ltn | grep -q ":$1 " || return 0; sleep 1; done
+  echo "STOP FAILED: port $1 still in use after 20 s"; return 1
+}
 cleanup() { pkill -f "uvicorn server:app --host 127.0.0.1 --port 806" 2>/dev/null; sleep 3; /root/.venv/bin/python -c "
 from pymongo import MongoClient;import os;c=MongoClient(os.environ['MONGO_URL']);[c.drop_database(n) for n in c.list_database_names() if n.startswith('kkt_golden')]"; }
 trap cleanup EXIT
 drop() { /root/.venv/bin/python -c "from pymongo import MongoClient;import os;MongoClient(os.environ['MONGO_URL']).drop_database('$1')"; }
 dumpat() {  # dir db port out; r1: returns the dump's own status (it used to return drop's, hiding a failed dump)
   copy $2 && serve $1 $2 $3 && /root/.venv/bin/python tools/golden.py dump --base http://127.0.0.1:$3 --db $2 --out $4; local rc=$?
-  stop $3; drop $2; return $rc
+  stop $3 || rc=1; drop $2; return $rc
 }
 case $MODE in
   record)
