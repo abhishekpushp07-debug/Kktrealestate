@@ -298,12 +298,26 @@ def family() -> dict[str, list[str]]:
     return out
 
 
+UNI_NOTE = {False: "Needs P5 report right — P5 report ka right bhi chahiye", True: "Needs the Cash report right too"}
+
+
+def _uni_note(ns: list[dict], note: str) -> list[dict]:
+    """UB5 (JRN-815): the Universal book line says it also needs the P5 right (copy: tree() is cached)."""
+    return [
+        {**n, "note": note} if n["id"] == "reports.universal"
+        else {**n, "children": _uni_note(n["children"], note)} if "children" in n else n
+        for n in ns
+    ]  # fmt: skip
+
+
 def payload() -> dict:
+    from services import wording
+
     fam = family()
     for n in leaves():
         n["shares"] = sorted({lbl for c in n["see"] + n.get("any", []) for lbl in fam.get(c, []) if lbl != n["label"]})
     return {
-        "tree": tree(),
+        "tree": _uni_note(tree(), UNI_NOTE[wording.is_standard()]),
         "specials": [{"id": i, "label": lbl, "warning": w, "codes": cs} for i, lbl, w, cs in SPECIALS],
         "not_a_code": [{"label": lbl, "why": w} for lbl, w in NOT_A_CODE],
         "advanced_only": advanced_only(),

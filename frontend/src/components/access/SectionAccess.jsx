@@ -88,7 +88,9 @@ function Row({ node, depth, ctx }) {
               {node.label}
             </p>
             {node.note ? (
-              <p className="text-[11px] text-[var(--accent)]">{node.note}</p>
+              <p className="text-[11px] text-[var(--accent)]" data-testid={`sec-note-${id}`}>
+                {node.note}
+              </p>
             ) : held && missing.length > 0 ? (
               <p className="text-[11px] text-txt-muted" data-testid={`sec-missing-${id}`}>
                 Partial · missing {missing.join(", ")}

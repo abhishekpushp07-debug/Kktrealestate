@@ -125,7 +125,10 @@ export default function ReportsHubV3() {
   const rc = useRoyalClass("r-royal-bg");
   const { can } = useAuth();
   const site = useSiteReports();
-  const universal = UNIVERSAL_READY && can("reports.outstanding.view|reports.universal.view"); // B1/B1b: follows the Universal tick
+  const universal =
+    UNIVERSAL_READY &&
+    can("reports.outstanding.view|reports.universal.view") &&
+    can("reports.cash_vs_account.view"); // UB5: also needs the P5 right
   const { data: pws } = useFetch(can("reports.*") ? "/powerful/sections" : null);
   const pw = new Set(pws?.sections || []);
   const { data, loading } = useFetch("/reports/v3");

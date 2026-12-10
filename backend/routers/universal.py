@@ -15,6 +15,7 @@ from core import company_scope as cs
 from db import db
 from deps import require_any
 from report_codes import UNIVERSAL
+from reports_powerful.base import P5_PERM, sees_p5
 from reports_universal import book as BK
 from reports_universal import engine as E
 from reports_universal import views as V
@@ -24,7 +25,18 @@ from utils import ApiError, client_ip, now_iso, write_audit
 
 router = APIRouter(prefix="/universal", tags=["universal"])
 PERM = REGISTRY["customer-status"]["permission"]
-UNI = require_any(PERM, UNIVERSAL)  # B1b: the own code OR today's shared code (services.report_access)
+_UNI = require_any(PERM, UNIVERSAL)  # B1b: the own code OR today's shared code (services.report_access)
+
+
+async def UNI(user: dict = Depends(_UNI)) -> dict:
+    """UB5 (REQ-1389): the book always holds the P5 chapters, so it also needs the P5 report right."""
+    if not sees_p5(user):
+        raise ApiError(
+            403, f"Missing permission: {P5_PERM}", "PERMISSION_DENIED", {"missing": P5_PERM, "any_of": [P5_PERM]}
+        )
+    return user
+
+
 BOOT = uuid.uuid4().hex  # a job "running" under another boot was cut by a restart → "Build stopped — try again"
 MAX_BUILDS, CHUNK = 3, 4 * 1024 * 1024
 _ix = False
