@@ -49,7 +49,7 @@ DEFS = [
         "Collected",
         "Cleared receipts on the day the money was received (a cheque / DD on its clearing day), less reversals.",
     ),
-    ("Cheques in hand", "Cheques / DDs dated in the period that had not cleared or bounced by its last day."),
+    ("Cheques in hand", "Every cheque / DD not cleared or bounced by the period's last day, whatever its date."),
     ("Bounced", "Cheques that bounced in the period; never counted as collected."),
     ("Home-loan money", "Collected disbursements from the customer's bank."),
 ]
@@ -152,7 +152,7 @@ async def build(user: dict, f: dict) -> dict:
     rows = await collected(q, fr, t, p5) if "Cleared" in cl else []
     hand = []
     if "In hand" in cl:
-        held = [p for p in await D.cheques_in_hand(q, t) if p["payment_date"] >= fr]
+        held = await D.cheques_in_hand(q, t)
         full = {
             x["id"]: x async for x in db.payments.find({"id": {"$in": [p["id"] for p in held]}}, PROJ)
         }  # A1-e: one read
