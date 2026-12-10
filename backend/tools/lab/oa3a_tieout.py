@@ -191,6 +191,9 @@ def main():
         run.person(who, keys[who], amounts)
     R = run.R
     R["PASS"] = R["differences"] == 0 and not R["status_mismatch"] and not R["q242_hits"] and R["pages_over_100kb"] == 0
+    for ks in keys.values():  # unlink the lab phones so the next short run on the same copy can link again
+        for k in ks:
+            L.call("POST", V1 + "/unlink", k)
     Path(a.out).write_text(json.dumps(R, indent=1, default=str))
     print(json.dumps({k: v for k, v in R.items() if k not in ("diff_samples",)}, default=str)[:3000])
     print("diff samples:", R["diff_samples"][:12])
