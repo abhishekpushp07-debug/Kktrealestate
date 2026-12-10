@@ -108,7 +108,11 @@ def render_reports(reg: list[dict]) -> str:
     for r in reg:
         s = SPEC[r["id"]]
         filt = ", ".join(LABEL.get(f, f) for f in r["filters"]) + f"; dates: {', '.join(r['dates'])}"
-        drill = f" Tapping a figure opens the rows behind it (`{r['drill']}`)." if r["drill"] else ""
+        drill = (  # the app has no drill route yet (OA-DR); the website route is a reference only
+            f" Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`{r['drill']}`)."
+            if r["drill"]
+            else ""
+        )
         L += ["", f"### {r['id']} · {r['name']}", f"1. **Name:** {r['name']}",
               f"2. **Address:** `GET {BASE}/reports/{r['id'].lower()}` → reuses the website engine `{r['engine']}`",
               "3. **Who builds it:** the website (server). The app only displays.", f"4. **Meaning:** {r['meaning']}",

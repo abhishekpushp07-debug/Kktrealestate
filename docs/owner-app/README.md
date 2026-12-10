@@ -38,7 +38,7 @@
   - A filter bar ("Filters · all data", or chips for the active ones) and a level switch: Company / Project / Tower / Flat or Customer.
   - Totals first, then the lists in the website's order, paged ("load more").
   - The "as of" time and the **matches website ✓ / ✗** mark.
-  - Tapping a figure opens the rows behind it.
+  - Drill rows (the rows behind a figure) are not in the app yet (OA-DR); the website has them.
 - **Filters (REQ-1073):** every filter is a **multi-select over the full company-wide list**: projects, towers, flats, customers, staff, brokers, payment modes, statuses.
   - Picking projects narrows towers; picking towers narrows flats and customers.
   - Each filter has search, "Select all" and "Clear".
