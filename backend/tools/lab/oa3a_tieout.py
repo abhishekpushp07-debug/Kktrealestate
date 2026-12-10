@@ -173,7 +173,7 @@ def main():
         if T.P5_WORD.fullmatch(f["flat_number"] or "")
     )
     L.tick("accounts", add=("reports.project_statement.view", INV1))
-    keys = {w: [L.link(w, f"dev-oa3a-{w}-{i}") for i in range(2)] for w in persons}
+    keys = {w: [L.link(w, f"dev-oa3a-{w}-{i}") for i in range(6)] for w in persons}  # 6 devices: no 429 waits
     run = Run(L, {})
     run.pid, run.R["catalog"], run.R["by_status"] = L.user("partner")["project_scope"][0], {}, {}
     w1 = L.web("owner", "FIN-1", {})
