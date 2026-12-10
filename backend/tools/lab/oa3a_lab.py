@@ -44,6 +44,9 @@ def main():
     ap.add_argument("--db", required=True)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
+    from tools._env import bind_db
+
+    bind_db(a.db)  # before any app import (Lab binds it too)
     L = Lab(a.base, a.db)
     L.people()
     db, home = L.db, L.home
