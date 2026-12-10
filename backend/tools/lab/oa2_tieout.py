@@ -187,16 +187,19 @@ class Run:
 
 
 def main():
+    global REPORTS
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", required=True)
     ap.add_argument("--db", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--reports", default=",".join(REPORTS), help="a subset, so a long run can resume per report")
     a = ap.parse_args()
     from tools._env import bind_db
 
     bind_db(a.db)  # before any app import (Lab binds it too)
     L = Lab(a.base, a.db)
     global LEVELS
+    REPORTS = a.reports.split(",")
     from services.owner_app_reports import LEVELS
 
     L.people()

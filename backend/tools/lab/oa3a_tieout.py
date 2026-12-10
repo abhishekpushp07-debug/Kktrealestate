@@ -148,11 +148,14 @@ def _heads(code, d):
 
 
 def main():
+    global REPORTS
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", required=True)
     ap.add_argument("--db", required=True)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--reports", default=",".join(REPORTS), help="a subset, so a long run can resume per report")
     a = ap.parse_args()
+    REPORTS = a.reports.split(",")
     from tools._env import bind_db
 
     bind_db(a.db)
