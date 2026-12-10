@@ -1,4 +1,5 @@
 import gzip
+import os
 import subprocess
 
 from tools import offbox_backup as ob
@@ -77,6 +78,8 @@ def test_main_exits_before_any_supabase_call_when_not_preview(monkeypatch):
     import pytest
 
     monkeypatch.setenv("OB_ENV_FILE", "/nonexistent")
+    monkeypatch.setenv("MONGO_URL", os.environ["MONGO_URL"])  # main() points these at a dead DB; teardown restores them
+    monkeypatch.setenv("DB_NAME", os.environ["DB_NAME"])
     monkeypatch.setenv("SUPABASE_URL", "https://zzzzzzzzzz.supabase.co")
     monkeypatch.setenv("SUPABASE_PREVIEW_PROJECT_REF", "abcdefghij")
     monkeypatch.setattr(sys, "argv", ["offbox_backup", "list"])
