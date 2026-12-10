@@ -302,9 +302,10 @@ UNI_NOTE = {False: "Needs P5 report right — P5 report ka right bhi chahiye", T
 
 
 def _uni_note(ns: list[dict], note: str) -> list[dict]:
-    """UB5 (JRN-815): the Universal book line says it also needs the P5 right (copy: tree() is cached)."""
+    """UB5 (JRN-815): the Universal book line says it also needs the P5 right (a copy: tree() is cached; `note` stays
+    for lines that cannot be ticked)."""
     return [
-        {**n, "note": note} if n["id"] == "reports.universal"
+        {**n, "also_needs": note} if n["id"] == "reports.universal"
         else {**n, "children": _uni_note(n["children"], note)} if "children" in n else n
         for n in ns
     ]  # fmt: skip

@@ -88,14 +88,17 @@ function Row({ node, depth, ctx }) {
               {node.label}
             </p>
             {node.note ? (
-              <p className="text-[11px] text-[var(--accent)]" data-testid={`sec-note-${id}`}>
-                {node.note}
-              </p>
+              <p className="text-[11px] text-[var(--accent)]">{node.note}</p>
             ) : held && missing.length > 0 ? (
               <p className="text-[11px] text-txt-muted" data-testid={`sec-missing-${id}`}>
                 Partial · missing {missing.join(", ")}
               </p>
             ) : null}
+            {node.also_needs && (
+              <p className="text-[11px] text-[var(--accent)]" data-testid={`sec-also-${id}`}>
+                {node.also_needs}
+              </p>
+            )}
             {via.length > 0 && (
               <p className="text-[11px] text-txt-muted" data-testid={`sec-via-${id}`}>
                 Open through the shared access “{via.map((c) => ctx.labels?.[c] || c).join("”, “")}”

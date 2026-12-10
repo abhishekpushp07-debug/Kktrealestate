@@ -53,4 +53,4 @@ def test_access_screen_universal_line_says_it_needs_the_p5_report_right(data):  
             yield from walk(n.get("children", []))
 
     uni = [n for n in walk(data["tree"]) if n["id"] == "reports.universal"]
-    assert len(uni) == 1 and uni[0]["note"] == UNI_NOTE[False], uni
+    assert len(uni) == 1 and uni[0]["also_needs"] == UNI_NOTE[False], uni
