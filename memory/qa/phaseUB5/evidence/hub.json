@@ -1,0 +1,18 @@
+[
+ {
+  "who": "account-only",
+  "hub_universal_cards": 0,
+  "toasts": [],
+  "console_errors": [],
+  "api_4xx_5xx": [],
+  "page_error_boxes": 0
+ },
+ {
+  "who": "admin",
+  "hub_universal_cards": 1,
+  "toasts": [],
+  "console_errors": [],
+  "api_4xx_5xx": [],
+  "page_error_boxes": 0
+ }
+]

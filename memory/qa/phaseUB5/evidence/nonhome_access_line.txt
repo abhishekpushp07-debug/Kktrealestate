@@ -1,0 +1,1 @@
+UB5 non-home universal line: {'id': 'reports.universal', 'label': 'Universal reports', 'also_needs': 'Needs the Cash report right too'}
