@@ -20,7 +20,7 @@ Owner, verbatim: **"Top one priority quality talk to priority expense"**, read a
 - Quality is never traded away. Wrong money, P5 or data shown, broken existing work: there is no shortcut for any of these.
 - Right after quality comes cost. Every piece of work must earn its time and credits. Before any test run, ask: "Does this check find something the cheaper check would miss?" If not, skip it.
 - **Test levels (the orchestrator decided on 2026-12-10, after the owner asked "यह ज़रूरी है क्या?"):**
-  - **Tests/tools/docs-only pocket** (no app file changed): only the affected tests + static (+ a mutation demo when a test is rewritten). No full suites.
+  - **Tests/tools/docs-only pocket** (no app file changed): only the affected tests + static (+ a mutation demo when a test is rewritten). No full suites. **Exception (2026-12-10, after OB's test leaked MONGO_URL into the whole suite): any pocket that ADDS or CHANGES a test file runs ONE full sa (4×1).**
   - **App-code pocket:**
     - the tests of the changed modules;
     - ONE full suite (sa, 4×1);

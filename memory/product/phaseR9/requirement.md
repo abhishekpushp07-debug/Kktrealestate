@@ -8,7 +8,7 @@
 Bring the seven tagged Release-9 pockets together into one branch and prove the whole. Then let the owner Republish. Until the gate passes, `main` stays the gated Release-8 code, so a Republish at any moment still ships Release 8.
 
 ## Decisions (orchestrator; owner gave full authority 2026-12-10)
-- **Merge order on `r9`:** phase-bk3 → phase-f2m → phase-a2x → phase-ob → phase-oa3a → phase-p5t → phase-ub5. Use `--no-ff`, one merge commit each.
+- **Merge order on `r9`:** phase-bk3 → phase-f2m → phase-a2x → phase-ob → phase-oa3a → phase-p5t → phase-ub5 → phase-gs (tools only: golden.sh serve/stop fix so base2 records cleanly). Use `--no-ff`, one merge commit each.
   - A conflict in an application file → STOP and report (no hand-resolution of app code inside the gate).
   - A conflict in docs/memory only → resolve keeping both, and record it.
 - **Restart-proof:** every gate step runs ≤ 10 min, resumable with done-marks under /root/r9/ (pod restarts every ~20 min, see restarts.log).

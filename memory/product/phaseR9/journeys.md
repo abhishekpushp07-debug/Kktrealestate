@@ -1,8 +1,8 @@
 # Phase R9 journeys
 
 - id: JRN-801
-  steps: create branch r9 from phase-release-8; merge phase-bk3, phase-f2m, phase-a2x, phase-ob, phase-oa3a, phase-p5t, phase-ub5 in that order (--no-ff)
-  expected: 7 merge commits; 0 conflicts in application files (any docs conflict is resolved keeping both and is listed); main still = Release-8 code
+  steps: create branch r9 from phase-release-8; merge phase-bk3, phase-f2m, phase-a2x, phase-ob, phase-oa3a, phase-p5t, phase-ub5, phase-gs in that order (--no-ff)
+  expected: 8 merge commits; 0 conflicts in application files (any docs conflict is resolved keeping both and is listed); main still = Release-8 code
 
 - id: JRN-802
   steps: on r9, run sa 4×1, rs 4×1, shuffled seed-9, static + format, each step ≤ 10 min and resumable
