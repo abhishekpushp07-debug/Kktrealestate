@@ -2,6 +2,12 @@
 
 Read this file first, top to bottom. It says where everything is, what is live, what is waiting, what comes next, and every trap already hit. Nothing here replaces the detailed files it points to; it ties them together.
 
+## Security log
+- 2026-12-10 15:18 UTC, what: while debugging /root/oa3a/gate.sh, `bash -x` traced `. ./.env` and printed PREVIEW values (JWT_SECRET, ENCRYPTION_KEY, EMERGENT_EMAIL_KEY, OWNER_BOOTSTRAP_PASSWORD, DEMO/TEST_PASSWORD) into this agent's own tool output.
+- Scope: the agent log only. No file, commit, bundle or offbox upload holds them (grep of /root/oa3a, /var/lib/kkt_lab and the pocket dirs: 0 files). Supabase/SitePe keys were not in that file. Live (billpe.com) slots are separate and not affected.
+- Decision (root): no rotation now. EMERGENT_EMAIL_KEY is Emergent-managed. ENCRYPTION_KEY must never be swapped without a re-encrypt plan (EL derives its pepper from it).
+- Rules: never `bash -x` / `set -x` on anything that sources an .env; never `cat`/`env`/`printenv` the env into tool output; lab scripts read the keys they need by name only, and checks print names/counts, never values.
+
 ## WHERE I AM (live note, 2026-12-10 06:37 UTC; refreshed after every big step while pod restarts continue)
 - main frozen at R8 (+docs). Tagged and unmerged: phase-bk3, phase-f2m, phase-a2x (2c7c054), phase-ob (84351fc). Restore everything from `/root/gr/kkt_branches.bundle` or offbox (`cd /root/obwt/backend && python -m tools.offbox_backup restore-check`; branch ob).
 - **Now: OA3a gate** on branch `oa3a` (tip 7af29d4, worktree /root/oa3awt), scripts /root/oa3a/{gate.sh,gate2.sh,rr.sh,resume.sh}; after a restart run `bash /root/oa3a/resume.sh` (idempotent; it re-reads step marks in /root/oa3a/gate/steps.txt). Done marks: STEP tie_CUS-1 DONE 05:17:55 "PASS": true; STEP tie_SAL-1 DONE 05:22:02 "PASS": true; STEP tie_CASH-DAY DONE 06:30:20 "PASS": false. Remaining: tie UNI-BOOK/HISTORY per person, tie FIN-1…PRJ-1, boot, proof_vol, harness/FIN vs R8, speed ×3, sa/rs/shuffled (full seed-9; split in 2 only after 2 kills), static, then gate2 (oa3a_lab, oa3a_speed ×3, r4 burst + r5 flood, docs --check), oa3a_report.md, tag, upload.
@@ -30,6 +36,18 @@ Read this file first, top to bottom. It says where everything is, what is live, 
   - Lost were only 137 superseded pre-rewrite blob copies from cxwt, which GR had already decided against (main kept), plus the local .env/.lock extras.
   - **Rule:** never move anything into /var/lib/kkt_lab, because it is scratch. Run one lab gate at a time, because port 8065 overlapped with fin_golden. BK3 re-gated in full on 8ef26d5.
   - **Disk rule (F2M, 17:xx UTC):** the harness case "book:company.pdf" vanished (383 instead of 384) because POST /universal/books answers 507 DISK_LOW below 1.5 GiB free on /app, and /app shares its disk with /root. Keep **≤ 2 worktrees** on /root, and check that **/app has ≥ 2 GB free** before every harness run. A harness count below 384 is lost coverage, never a pass.
+- **PLAN RESET (owner 2026-12-10: "Build the right plan, continue your job"; SitePe is no longer parked, and he is creating the KKT company + key on SitePe):**
+  1. OA3a finish.
+  2. P5T.
+  3. **R9 release gate** (BK3 + F2M + A2X + OB + OA3a + P5T; F2M fixes a wrong live figure) → owner Republish.
+  4. SitePe live connect (key via secrets card; contract re-diff first).
+  5. EL.
+  6. Android app outer (e1_expo_frontend_dev).
+  7. App report screens.
+  8. S1.
+  9. OA-DR.
+  10. SR1.
+  - Test levels: golden_rules PRIORITY RULE (quality 1, expense 2).
 - **Questions for the owner (ask ONLY when he visits; never block on them):**
   - Q1: Has Release 8 been republished? Did the 3 post-publish checks pass? → **Owner, 2026-12-09: "Publish done".** CLOSED. The owner declined all checking ("मुझसे checking मत expect करो, world best बनाओ"; see golden_rules DIAMOND RULES). Never ask him for checks again.
     - The orchestrator's own read-only probe, 2026-12-09 ~10:40 UTC: `GET https://billpe.com/api/health` → 200 `{"status":"ok","db":"ok", version 11.0.0, workers 1, startup done 10:07:55 UTC}`. Production hides /api/openapi.json (404), which is expected.
@@ -46,7 +64,7 @@ Read this file first, top to bottom. It says where everything is, what is live, 
   3b. **A2X (tests only):** the flaky CUS-1 statement test compares the same booking set. Option A, no product change. [phaseA2X/](phaseA2X/requirement.md) (REQ-1350…1353, Q-309, JRN-789…792). It runs after F2M, and the OA3a CUS-1 commit waits for its tag.
   3c. **OB (tools only):** an off-box code backup to Supabase (preview/test slot, private dev-backup prefix) after every tag, with a restore-check from Supabase alone. Owner 2026-12-09: "Supabase hai na tumko? Fir wha bhejo." [phaseOB/](phaseOB/requirement.md) (REQ-1354…1360, Q-310…311, JRN-793…797). It runs right after the phase-a2x tag, before OA3a.
   3d. **P5T (tests only):** the P5 scan test matches labels/keys/figures, not flat names (the villa flat "P5" caused a class-(a) false failure in A2X). [phaseP5T/](phaseP5T/requirement.md) (REQ-1361…1363, Q-312, JRN-798…800). It runs after OA3a, before S1, and must be done before the R9 batch gate.
-  4. **S1:** capacity measurement and plan for 10,000 staff, without Redis (Redis needs the owner). Measurement only, no app file. It runs alone after OA3a. [phaseS1/](phaseS1/requirement.md) (REQ-1337…1349, Q-305…308, JRN-784…788). Next free ids: REQ-1364, Q-313, JRN-801, F-128.
+  4. **S1:** capacity measurement and plan for 10,000 staff, without Redis (Redis needs the owner). Measurement only, no app file. It runs alone after OA3a. [phaseS1/](phaseS1/requirement.md) (REQ-1337…1349, Q-305…308, JRN-784…788). Next free ids: REQ-1389, Q-319, JRN-813, F-129. EL docs: [phaseEL/](phaseEL/requirement.md) (REQ-1370…1388, Q-315…318, JRN-807…812); the guessing rule was decided by the orchestrator under the owner's full authority (2026-12-10). R9 gate docs: [phaseR9/](phaseR9/requirement.md) (REQ-1364…1369, Q-313…314, JRN-801…806).
   4b. **OA-DR (after S1; spec to be written before kickoff):** an owner-app drill route. Since OA2 the app cannot open the rows behind a figure: no drill route exists, and the docs wrongly pointed to the website's /powerful/…/drill (the docs were corrected in OA3a). One route for all live reports, reusing the website drill engines, with the P5 scan, permission, cache, page/cursor and lane rules.
   5. **Backlog smalls:** the equal-date list tie-break (stable key; evidence also: FIN-2 drills in the FIN harness — 17 order-only lists in the BK3 run, 40 in F2M, same rows, tied sort keys, see qa/phaseF2M/f2m_report.md); TTL-vs-archive audit (report only, no deletion); the owner-app link notification; the Platform Console isolation badge. **P5-scan test hardening** (test only): `test_a3_inv.py::test_no_p5_viewer_gets_no_deal_figure_on_screen_drill_or_excel` scans free text, so it fails when a flat/plot NAME contains "P5" (villa "GGV · Villa Block P (Premium) · P5" in the source copy moves into rows ≤3 once earlier tests sell flats). It should match the known P5 label/figure keys, not free text, and skip flat/plot names. R8 fails the same in the sa shard_1 order. Not a leak: the live-like check found 0 P5/cash cells for 2 non-P5 people × 3 filter sets (qa/phaseA2X/a2x_report.md, evidence qa/phaseA2X/p5/, from /root/a2x/p5/).
   - Every pocket follows AGENTS.md (simplicity first).
