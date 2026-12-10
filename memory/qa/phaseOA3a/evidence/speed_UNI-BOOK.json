@@ -1,0 +1,17 @@
+{
+ "q243": {
+  "UNI-BOOK": {
+   "website_cold_p95": 726.1,
+   "app_cold_p95": 549.4,
+   "app_warm_p95": 31.3,
+   "cold_ok": true,
+   "warm_ok": true,
+   "n": [
+    2,
+    2,
+    20
+   ]
+  }
+ },
+ "PASS_q243": true
+}

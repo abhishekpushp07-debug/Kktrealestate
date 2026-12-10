@@ -15,6 +15,24 @@ Owner: "memory me save kro har kaam krne se phle and baad me. Check." (Save in m
 
 Above all: "the ultra-capable, ultra-fast, lightning-speed, ultra-powerful, and the perfect application for my need."
 
+## PRIORITY RULE (owner, 2026-12-10). It sits above every other rule on how we work
+Owner, verbatim: **"Top one priority quality talk to priority expense"**, read as: **Priority 1 = QUALITY. Priority 2 = EXPENSE (cost).**
+- Quality is never traded away. Wrong money, P5 or data shown, broken existing work: there is no shortcut for any of these.
+- Right after quality comes cost. Every piece of work must earn its time and credits. Before any test run, ask: "Does this check find something the cheaper check would miss?" If not, skip it.
+- **Test levels (the orchestrator decided on 2026-12-10, after the owner asked "यह ज़रूरी है क्या?"):**
+  - **Tests/tools/docs-only pocket** (no app file changed): only the affected tests + static (+ a mutation demo when a test is rewritten). No full suites. **Exception (2026-12-10, after OB's test leaked MONGO_URL into the whole suite): any pocket that ADDS or CHANGES a test file runs ONE full sa (4×1).**
+  - **App-code pocket:**
+    - the tests of the changed modules;
+    - ONE full suite (sa, 4×1);
+    - static;
+    - a money tie-out (FIN/harness) only if a money, report or ledger path changed;
+    - a P5 scan only if a P5-visible path changed;
+    - speed only if a hot path changed.
+    - Not in a pocket: rs, shuffled, 20-order runs, ×3 speed.
+  - **Release gate (once per release, before publish):** the full heavy gate: sa + rs + shuffled, harness/FIN, matrix, isolation, speed ×3, burst/flood, boot without env.
+  - Diagnosis runs stay small: reproduce once with the DB kept, bisect, stop.
+- Messages and reports stay short: what changed, and the numbers.
+
 ## How we apply them (the checklist for every pocket)
 - **Before:**
   - re-read this file;
@@ -64,6 +82,15 @@ How we apply it, the safe way (orchestrator decision, same day):
   - Today's violations are a baseline that may only go DOWN.
   - Pyright strict on the modules each pocket touches.
 - **The canonical text for every agent:** /app/AGENTS.md (CLAUDE.md points to it).
+
+## DIAMOND RULES (owner, 2026-12-09). They sit on top of the golden rules and never relax them
+- Take all the decisions yourself. Use deep logic. You are brilliant; be the perfect one.
+- Always remember the mission: the world's lightest, most efficient, most powerful, ultra-capable platform for the owner's needs. Perfect in every parameter.
+- **Never stop.** Never stop work to ask the owner a question.
+- Keep questions in a list and ask them only when the owner visits.
+- If a pocket cannot move without the owner's answer, move to the next pocket. If a phase cannot move, move to the next phase. Keep trying, within the rules, the guidelines and the phases.
+- Always: small, perfect, isolated pockets; very sensitive to what is built; no rush; your best.
+- **No checking by the owner (owner, 2026-12-09): "मुझसे checking मत expect करो, world best बनाओ."** Never hand the owner a checklist again. The orchestrator verifies everything itself: the builder's lab gates, the independent e2e_tester on preview, and read-only public probes of billpe.com (e.g. GET /api/health). Signing in to production is never done (no production access; it would also write sign-in history on live). Anything that only a signed-in production session could show is covered by proving the identical code on preview. The owner acts only on Republish (never Replace) and on secrets cards.
 
 ## Owner's latest words on the rules (2026-12-08)
 "Always work in small and perfect pockets. Work in a way such that editing or working in a packet will not effect or disturb another packsts. Do not rush. Give your best. Be very, very sensitive to what we have already built. We are at the last phase… the world's lightest, most efficient, most powerful, ultra-capable platform for my needs, and that must be perfect." And: "Never stop. I give you full authority." The orchestrator decides; the owner acts only on Republish (never Replace) and on secrets cards.

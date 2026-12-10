@@ -1,0 +1,15 @@
+bringing up nodes...
+bringing up nodes...
+
+........................                                                 [100%]
+[3S] real File & media storage writes this suite: 0
+[3SB] real Supabase writes this suite: 0
+
+=============================== warnings summary ===============================
+tests/effects/test_events.py::test_registry_covers_all_audit_actions_in_use
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+24 passed, 1 warning in 15.40s
+EXIT 0

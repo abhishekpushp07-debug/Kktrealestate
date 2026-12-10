@@ -1,0 +1,28 @@
+{
+ "test_database": {
+  "roles": 118,
+  "roles_uni_no_p5": 5,
+  "role_names": [
+   "Accounts (Account only)",
+   "tscheck-a2-nocanc-29c5a2",
+   "tscheck-a2r1-nowaiver-8b9b90",
+   "tscheck-a4 No-P5 Projects",
+   "tscheck-a5 No visits"
+  ],
+  "active_users": 107,
+  "users_uni_no_p5": 5
+ },
+ "kkt_oa2_src": {
+  "roles": 118,
+  "roles_uni_no_p5": 5,
+  "role_names": [
+   "Accounts (Account only)",
+   "tscheck-a2-nocanc-29c5a2",
+   "tscheck-a2r1-nowaiver-8b9b90",
+   "tscheck-a4 No-P5 Projects",
+   "tscheck-a5 No visits"
+  ],
+  "active_users": 107,
+  "users_uni_no_p5": 5
+ }
+}

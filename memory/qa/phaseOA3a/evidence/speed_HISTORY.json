@@ -1,0 +1,17 @@
+{
+ "q243": {
+  "HISTORY": {
+   "website_cold_p95": 27.3,
+   "app_cold_p95": 28.5,
+   "app_warm_p95": 14.1,
+   "cold_ok": true,
+   "warm_ok": true,
+   "n": [
+    10,
+    10,
+    20
+   ]
+  }
+ },
+ "PASS_q243": true
+}

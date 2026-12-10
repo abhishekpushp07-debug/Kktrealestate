@@ -1,0 +1,6 @@
+dumped 384 responses -> /root/r9/gs_rec1/base.json.gz; non-200: ['v3/bank-receipts?project0', 'v3/bills-vs-collection?project0', 'v3/customer-statement?project0', 'v3/day-book?project0', 'v3/sales-team?project0', 'v3/service-sla?project0', 'v3/visit-conversion?project0']
+GSCHECK after stop 8061: listeners=0 server_alive=no 19:15:14
+dumped 384 responses -> /root/r9/gs_rec1/base2.json.gz; non-200: ['v3/bank-receipts?project0', 'v3/bills-vs-collection?project0', 'v3/customer-statement?project0', 'v3/day-book?project0', 'v3/sales-team?project0', 'v3/service-sla?project0', 'v3/visit-conversion?project0']
+GSCHECK after stop 8061: listeners=0 server_alive=no 19:17:20
+noise: 0 paths (0 values) -> /root/r9/gs_rec1/noise.json
+recorded 4dd911f: base + base2 + noise 2026-12-10T19:17:22Z

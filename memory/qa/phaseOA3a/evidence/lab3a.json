@@ -1,0 +1,282 @@
+{
+ "checks": [
+  {
+   "name": "JRN-781 catalog (owner): the 5 new reports are listed",
+   "ok": true,
+   "info": [
+    "FIN-1",
+    "FIN-2",
+    "FIN-3",
+    "CUS-1",
+    "INV-1",
+    "PRJ-1",
+    "SAL-1",
+    "UNI-BOOK",
+    "CASH-DAY",
+    "HISTORY"
+   ]
+  },
+  {
+   "name": "REQ-1157 non-P5 person: 0 P5 keys/labels/words in the catalog and every level of the 5 reports",
+   "ok": true,
+   "info": []
+  },
+  {
+   "name": "CASH-DAY for the non-P5 person: app 403 + not in the catalog (stricter than the website, root-accepted)",
+   "ok": true,
+   "info": [
+    [
+     "CASH-DAY",
+     "company",
+     200,
+     403,
+     false
+    ]
+   ]
+  },
+  {
+   "name": "the others: app status = website status for the non-P5 person (UNI-BOOK/CASH-DAY: app 403, stricter)",
+   "ok": true,
+   "info": [
+    [
+     "CUS-1",
+     "company",
+     200,
+     200,
+     true
+    ],
+    [
+     "CUS-1",
+     "project",
+     200,
+     200,
+     true
+    ],
+    [
+     "CUS-1",
+     "tower",
+     200,
+     200,
+     true
+    ],
+    [
+     "CUS-1",
+     "customer",
+     200,
+     200,
+     true
+    ],
+    [
+     "SAL-1",
+     "company",
+     200,
+     200,
+     true
+    ],
+    [
+     "SAL-1",
+     "project",
+     200,
+     200,
+     true
+    ],
+    [
+     "SAL-1",
+     "tower",
+     200,
+     200,
+     true
+    ],
+    [
+     "SAL-1",
+     "flat",
+     200,
+     200,
+     true
+    ],
+    [
+     "SAL-1",
+     "customer",
+     200,
+     200,
+     true
+    ],
+    [
+     "UNI-BOOK",
+     "company",
+     200,
+     403,
+     false
+    ],
+    [
+     "CASH-DAY",
+     "company",
+     200,
+     403,
+     false
+    ],
+    [
+     "HISTORY",
+     "company",
+     403,
+     403,
+     false
+    ]
+   ]
+  },
+  {
+   "name": "a missing website permission \u2192 403 NOT_ALLOWED, absent from the catalog; back \u2192 200",
+   "ok": true,
+   "info": [
+    [
+     "CUS-1",
+     403,
+     "NOT_ALLOWED",
+     false,
+     200
+    ],
+    [
+     "SAL-1",
+     403,
+     "NOT_ALLOWED",
+     false,
+     200
+    ],
+    [
+     "UNI-BOOK",
+     403,
+     "NOT_ALLOWED",
+     false,
+     200
+    ],
+    [
+     "CASH-DAY",
+     403,
+     "NOT_ALLOWED",
+     false,
+     200
+    ],
+    [
+     "HISTORY",
+     "partner cannot open it already",
+     403
+    ]
+   ]
+  },
+  {
+   "name": "cache never crosses persons: the non-P5 person right after the owner gets an account-only answer, not the owner's",
+   "ok": true,
+   "info": [
+    [
+     "CUS-1",
+     false,
+     true,
+     true
+    ],
+    [
+     "SAL-1",
+     false,
+     true,
+     true
+    ],
+    [
+     "UNI-BOOK",
+     200,
+     403
+    ],
+    [
+     "HISTORY",
+     200,
+     403
+    ]
+   ]
+  },
+  {
+   "name": "another company: 404 on all 5; no other-company project/customer id in any owner answer",
+   "ok": true,
+   "info": {
+    "other_company_status": [
+     404,
+     404,
+     404,
+     404,
+     404
+    ],
+    "leaks": []
+   }
+  }
+ ],
+ "p5_scan": {
+  "answers": 12,
+  "hits": []
+ },
+ "permission": [
+  [
+   "CUS-1",
+   403,
+   "NOT_ALLOWED",
+   false,
+   200
+  ],
+  [
+   "SAL-1",
+   403,
+   "NOT_ALLOWED",
+   false,
+   200
+  ],
+  [
+   "UNI-BOOK",
+   403,
+   "NOT_ALLOWED",
+   false,
+   200
+  ],
+  [
+   "CASH-DAY",
+   403,
+   "NOT_ALLOWED",
+   false,
+   200
+  ],
+  [
+   "HISTORY",
+   "partner cannot open it already",
+   403
+  ]
+ ],
+ "cache_cross_person": [
+  [
+   "CUS-1",
+   false,
+   true,
+   true
+  ],
+  [
+   "SAL-1",
+   false,
+   true,
+   true
+  ],
+  [
+   "UNI-BOOK",
+   200,
+   403
+  ],
+  [
+   "HISTORY",
+   200,
+   403
+  ]
+ ],
+ "isolation": {
+  "other_company_status": [
+   404,
+   404,
+   404,
+   404,
+   404
+  ],
+  "leaks": []
+ }
+}

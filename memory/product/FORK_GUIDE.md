@@ -2,6 +2,73 @@
 
 Read this file first, top to bottom. It says where everything is, what is live, what is waiting, what comes next, and every trap already hit. Nothing here replaces the detailed files it points to; it ties them together.
 
+## Security log
+- 2026-12-10 15:18 UTC, what: while debugging /root/oa3a/gate.sh, `bash -x` traced `. ./.env` and printed PREVIEW values (JWT_SECRET, ENCRYPTION_KEY, EMERGENT_EMAIL_KEY, OWNER_BOOTSTRAP_PASSWORD, DEMO/TEST_PASSWORD) into this agent's own tool output.
+- Scope: the agent log only. No file, commit, bundle or offbox upload holds them (grep of /root/oa3a, /var/lib/kkt_lab and the pocket dirs: 0 files). Supabase/SitePe keys were not in that file. Live (billpe.com) slots are separate and not affected.
+- Decision (root): no rotation now. EMERGENT_EMAIL_KEY is Emergent-managed. ENCRYPTION_KEY must never be swapped without a re-encrypt plan (EL derives its pepper from it).
+- Rules: never `bash -x` / `set -x` on anything that sources an .env; never `cat`/`env`/`printenv` the env into tool output; lab scripts read the keys they need by name only, and checks print names/counts, never values.
+
+## WHERE I AM (live note, 2026-12-10 17:36 UTC)
+- main frozen at R8 (+docs). Tagged and unmerged: phase-bk3, phase-f2m, phase-a2x (2c7c054), phase-ob (84351fc), **phase-oa3a (2a510e9)**, **phase-p5t (e9498f1)**, **phase-ub5 (fa79357)**, **phase-gs (5cfb5d4, tools only)**, **phase-ob-r1 (d589589, tests only)**; reports memory/qa/phaseOA3a/oa3a_report.md, phaseP5T/p5t_report.md, phaseUB5/ub5_report.md, phaseGS/gs_report.md. R9 merge order: bk3 → f2m → a2x → ob → oa3a → p5t → ub5 → gs → ob-r1 (branch r9 in /root/r9wt; gate state /root/r9/). Restore everything from `/root/gr/kkt_branches.bundle` or offbox (`cd /root/obwt/backend && python -m tools.offbox_backup restore-check`).
+- PAUSE 21:31 UTC (owner GitHub save): R9 gate stopped with HOLD at /root/r9/HOLD. Marks are in /root/r9/gate/steps.txt. Done: merges 9 (r9 fc8696e), static (rerun pending: node_modules setup), docs, env, harness, FIN, sa shards 2–4 (shard 1 rerun pending), rs 4/4, shuffled chunk 1. Next: shuffled chunks 2–4, mx×3, iso, P5, speed, q252, rr, boot, oahealth, scans, sa shard 1 + static reruns. Resume: rm /root/r9/HOLD; nohup bash /root/r9/gate.sh.
+- Next: UB5 (website: universal book needs P5 rights; memory/product/phaseUB5), then R9 (memory/product/phaseR9; merge bk3→f2m→a2x→ob→oa3a→p5t(+ub5) on branch r9, heavy gate once, main by fast-forward only after all rows pass), then EL, Android backend, S1, OA-DR. SitePe waits for the owner's key.
+- Pod restarts: keep every lab step ≤ 10 min and resumable; never `bash -x` on anything that sources .env (Security log).
+
+## ⚠ AFTER RELEASE 8 (2026-12-09). Read this first
+- **Release 8 = PASS, "safe to publish: YES".**
+  - Tag phase-release-8 = 4dd911f → 78e2b4c (code). Main is 9bffa6a (docs/forkpack after the code).
+  - Report: qa/release8/release8_report.md + owner_notes.md. The orchestrator offered the owner the publish button (Republish, never Replace).
+  - **Whether the owner has actually republished is NOT yet confirmed.**
+  - **UPDATE 2026-12-09 ~10:2x UTC:** the platform reports the owner DEPLOYED to production (billpe.com), so Release 8 is live. The 3 post-publish checks are not yet reported by him. **The freeze rule stays, by orchestrator decision:** main stays = the Release-8 content, so ANY Republish (e.g. when he adds the SitePe key) ships exactly the gated Release 8. R9 pockets merge into main only as a batch, right before an R9 gate.
+- **Main stays FROZEN at the Release-8 content until the owner confirms that Release 8 is published.** Reason: if main moved, his next Republish would ship un-gated code.
+  - New pockets live on their own branches cut from `phase-release-8`, in worktrees under /root, and are gated in the lab.
+  - /app stays checked out on main (= R8), so a Republish at any moment ships exactly Release 8.
+  - Once he confirms the publish, the finished pockets are merged into main with the MG method, then an R9 gate runs.
+- **PARKED by the owner** ("Keep all this in memory, we will do it once sitepe.app is free"). Do NOT start these:
+  - (1) **EL** Emergency Lock (6-digit lock / 10-digit unlock white curtain on the website + app, plus the company panic unlink, Owner/Super Admin, one confirmation);
+  - (2) **हिंदू app OUTER** (5 deities rotating daily, a hidden keypad, the Private APK + Store variants);
+  - (3) **Site Reports live** (the SitePe key via the secrets card + Republish). All Site Reports backlog items wait with it;
+  - (4) **SR1** lint ratchet, and with it the SP simplification pockets (they need SR1's map).
+  - Their full specs stay in MASTER_GUIDE (EL), §5 item 8 (the app) and phaseSR/.
+- **Pod restart 2026-12-09 ~11:42 UTC** wiped /var/lib/kkt_lab, and with it the folders /root/old_wt3 (old oa2wt) and /root/cxwt, which the builder had moved there.
+  - Proof: /root/gr/lost_check_20261209.md. No commit, file or path was lost. 4c88561 is in the fork3 bundle.
+  - Lost were only 137 superseded pre-rewrite blob copies from cxwt, which GR had already decided against (main kept), plus the local .env/.lock extras.
+  - **Rule:** never move anything into /var/lib/kkt_lab, because it is scratch. Run one lab gate at a time, because port 8065 overlapped with fin_golden. BK3 re-gated in full on 8ef26d5.
+  - **Disk rule (F2M, 17:xx UTC):** the harness case "book:company.pdf" vanished (383 instead of 384) because POST /universal/books answers 507 DISK_LOW below 1.5 GiB free on /app, and /app shares its disk with /root. Keep **≤ 2 worktrees** on /root, and check that **/app has ≥ 2 GB free** before every harness run. A harness count below 384 is lost coverage, never a pass.
+- **PLAN RESET (owner 2026-12-10: "Build the right plan, continue your job"; SitePe is no longer parked, and he is creating the KKT company + key on SitePe):**
+  1. OA3a finish.
+  2. P5T.
+  2b. **UB5:** the website Universal book needs the P5 right (a gap for custom roles that hold Customer status without P5).
+  3. **R9 release gate** (BK3 + F2M + A2X + OB + OA3a + P5T + UB5; F2M fixes a wrong live figure) → owner Republish.
+  4. SitePe live connect (key via secrets card; contract re-diff first).
+  5. EL.
+  6. Android app outer (e1_expo_frontend_dev).
+  7. App report screens.
+  8. S1.
+  9. OA-DR.
+  10. SR1.
+  - Test levels: golden_rules PRIORITY RULE (quality 1, expense 2).
+- **Questions for the owner (ask ONLY when he visits; never block on them):**
+  - Q1: Has Release 8 been republished? Did the 3 post-publish checks pass? → **Owner, 2026-12-09: "Publish done".** CLOSED. The owner declined all checking ("मुझसे checking मत expect करो, world best बनाओ"; see golden_rules DIAMOND RULES). Never ask him for checks again.
+    - The orchestrator's own read-only probe, 2026-12-09 ~10:40 UTC: `GET https://billpe.com/api/health` → 200 `{"status":"ok","db":"ok", version 11.0.0, workers 1, startup done 10:07:55 UTC}`. Production hides /api/openapi.json (404), which is expected.
+    - Checks 2 (History "Same person ±30 min") and 3 (Owner app card / Site Reports "Not connected") need a signed-in production session, which is never done. They are covered by the R8 gate on identical code (release8_report rows for HA/HA-r1 and r8f1).
+  - Q2: When is "sitepe.app free", so the parked 4 can start?
+  - Q3: The SitePe key, when he has it (secrets card).
+  - Q6 (OA3a, not blocking): the shipped Sales role has website Roznamcha (finance.roznamcha.view), so Sales sees the day's Cash/Account split. The booking and payment screens already show Sales the P5 split, by design. Should Sales keep the Roznamcha? (The owner app is stricter: CASH-DAY needs the P5 report right.) A "no" → a one-line role-baseline pocket. Live roles are not touched without his yes.
+  - Q5 (OB, low priority): is the Supabase plan really Pro, 100 GB, as SUPABASE_PLAN_GB says? Preview and live share one project, so the off-box code backup keeps 1 stamp (≈174 MB, 0.16 %) and refuses above 10 % of the plan.
+  - Q4 (A2X, not blocking): should Customer 360 (CUS-1) also show the money kept on a cancelled booking as a separate line, e.g. "Cancelled bookings se rakha: ₹X"? Today, by the documented rule, it is left out unless Statuses = Cancelled is ticked. A yes → a separate website-first pocket.
+- **The R9 line (pockets that need no owner answer), in order. Each has its own branch from phase-release-8, its own docs and its own lab gate:**
+  1. **BK3:** gap-free numbering for the 5 "server-error-only" series (customer code, lead, refund, waiver, service request), with the BK2 method. [phaseBK3/](phaseBK3/requirement.md)
+  2. **F2M:** diagnose the FIN-2 first-of-month cheque-in-hand mismatch vs the old bank-receipts report (money correctness). Diagnosis first, then a fix pocket if real.
+  3. **OA3a:** owner-app reports group 2 (CUS-1, SAL-1, UNI-BOOK, CASH-DAY, HISTORY), with the OA2 engine and proof depth.
+  3b. **A2X (tests only):** the flaky CUS-1 statement test compares the same booking set. Option A, no product change. [phaseA2X/](phaseA2X/requirement.md) (REQ-1350…1353, Q-309, JRN-789…792). It runs after F2M, and the OA3a CUS-1 commit waits for its tag.
+  3c. **OB (tools only):** an off-box code backup to Supabase (preview/test slot, private dev-backup prefix) after every tag, with a restore-check from Supabase alone. Owner 2026-12-09: "Supabase hai na tumko? Fir wha bhejo." [phaseOB/](phaseOB/requirement.md) (REQ-1354…1360, Q-310…311, JRN-793…797). It runs right after the phase-a2x tag, before OA3a.
+  3d. **P5T (tests only):** the P5 scan test matches labels/keys/figures, not flat names (the villa flat "P5" caused a class-(a) false failure in A2X). [phaseP5T/](phaseP5T/requirement.md) (REQ-1361…1363, Q-312, JRN-798…800). It runs after OA3a, before S1, and must be done before the R9 batch gate.
+  4. **S1:** capacity measurement and plan for 10,000 staff, without Redis (Redis needs the owner). Measurement only, no app file. It runs alone after OA3a. [phaseS1/](phaseS1/requirement.md) (REQ-1337…1349, Q-305…308, JRN-784…788). Next free ids: REQ-1393, Q-320, JRN-816, F-130. UB5: [phaseUB5/](phaseUB5/requirement.md) (REQ-1389…1392, Q-319, JRN-813…815), after P5T and before R9; it joins the R9 merge list after p5t. EL docs: [phaseEL/](phaseEL/requirement.md) (REQ-1370…1388, Q-315…318, JRN-807…812); the guessing rule was decided by the orchestrator under the owner's full authority (2026-12-10). R9 gate docs: [phaseR9/](phaseR9/requirement.md) (REQ-1364…1369, Q-313…314, JRN-801…806).
+  4b. **OA-DR (after S1; spec to be written before kickoff):** an owner-app drill route. Since OA2 the app cannot open the rows behind a figure: no drill route exists, and the docs wrongly pointed to the website's /powerful/…/drill (the docs were corrected in OA3a). One route for all live reports, reusing the website drill engines, with the P5 scan, permission, cache, page/cursor and lane rules.
+  5. **Backlog smalls:** the equal-date list tie-break (stable key; evidence also: FIN-2 drills in the FIN harness — 17 order-only lists in the BK3 run, 40 in F2M, same rows, tied sort keys, see qa/phaseF2M/f2m_report.md); TTL-vs-archive audit (report only, no deletion); the owner-app link notification; the Platform Console isolation badge. **P5-scan test hardening** (DONE in phase-p5t, qa/phaseP5T/p5t_report.md): `test_a3_inv.py::test_no_p5_viewer_gets_no_deal_figure_on_screen_drill_or_excel` scans free text, so it fails when a flat/plot NAME contains "P5" (villa "GGV · Villa Block P (Premium) · P5" in the source copy moves into rows ≤3 once earlier tests sell flats). It should match the known P5 label/figure keys, not free text, and skip flat/plot names. R8 fails the same in the sa shard_1 order. Not a leak: the live-like check found 0 P5/cash cells for 2 non-P5 people × 3 filter sets (qa/phaseA2X/a2x_report.md, evidence qa/phaseA2X/p5/, from /root/a2x/p5/).
+  - Every pocket follows AGENTS.md (simplicity first).
+
 ---
 
 ## ⚠ FORK #4 HAPPENED (2026-12-06 ~18:29 UTC). Read this first, top to bottom
@@ -65,6 +132,7 @@ Known and accepted: the instant 401/429 carry `request_id: null`; a brand-new ph
 - Commit after every step, and keep `/root/HANDOFF_<pocket>.md` + a resumable steps file current. Container restarts happen often and wipe /tmp and /var/lib/kkt_lab.
 - ≤ 4 pytest workers (the preview Mongo ceiling is about 409 connections). 4 shards × 1 worker for full suites, both modes (sa + rs).
 - After every new tag: refresh `/root/gr/kkt_branches.bundle --all` AND regenerate forkpack (`format-patch phase-release-7..<top branch>`, stack_* lists, SHA256SUMS), and prove the series rebuilds the top tree on main.
+- After every tag (after the bundle/forkpack refresh): `cd /root/obwt/backend && python -m tools.offbox_backup upload` (branch `ob`; it does the secret scan, checks the preview project ref, uses the private `kkt-devbackup` bucket under `preview/devbackup/`, and keeps 3), then `restore-check`. If Supabase is down: log it in the pocket report, retry at the next tag, and never block the tag.
 - Builder slot: in this job only the instance name `web_app_dev` is allowed. If it dies, check git log + /root/HANDOFF_*.md first, then `cancel_subagent`. If the slot stays "held by a live instance", fork again (this section is the fix-up recipe).
 
 ### E. IF FORK #5 HAPPENS

@@ -1,0 +1,10 @@
+DIAG copy rc=0 19:03:35 free_app=2095MB
+DIAG serve rc=0 19:05:01 port=8061 listeners=1
+DIAG dump rc=0 19:05:28
+DIAG stopped 19:05:28 listeners=1
+DIAG copy rc=0 19:05:44 free_app=1882MB
+DIAG serve rc=0 19:05:44 port=8061 listeners=1
+DIAG dump rc=0 19:06:12
+DIAG stopped 19:06:12 listeners=1
+noise: 35 paths (995 values) -> /root/ub5/golden_diag/noise.json
+recorded 4dd911f: base + base2 + noise 2026-12-10T19:06:14Z

@@ -1,3 +1,7 @@
+4dd911f docs: Release 8 gate — PASS (release8_report, owner_notes, evidence; FORK_GUIDE §C row 6 DONE)
+78e2b4c merge r8f1 (R8 gate fix D1: no owner-app module in a non-home company's permission lists)
+f434edc tests: R8 e2e tester artefacts as-is (e1_tests tscheck_r8_*, iteration_78/79)
+597c8f0 forkpack: har1 — main_r7_to_main.patch.gz regenerated (828 files), tags/branches/SHA256SUMS
 2fb9972 docs: HA-r1 — merge section in ha_report
 dd75a5c merge ha-r1 (History around: sign-in entries, person = actor_id or user_id)
 d8abe9e docs: phaseHA HA-r1 addendum (REQ-1317…1320, JRN-774…775)

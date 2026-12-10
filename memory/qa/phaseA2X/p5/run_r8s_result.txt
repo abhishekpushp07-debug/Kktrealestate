@@ -1,0 +1,2 @@
+FAILED tests/test_a3_inv.py::test_no_p5_viewer_gets_no_deal_figure_on_screen_drill_or_excel
+1 failed, 403 passed, 4 skipped, 6 warnings in 221.66s (0:03:41)
