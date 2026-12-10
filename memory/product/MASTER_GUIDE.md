@@ -147,6 +147,11 @@ The Android app itself is built by the App Agent in a separate Emergent job. bil
   - Nobody can see them, not even the builder, the orchestrator or the Platform Owner. They exist only in the owner's mind.
   - A lock code can never equal any PIN of that company, and a PIN can never be set equal to the lock code.
 - **Guessing guard:** a 6-digit code alone, without company code and phone, could be guessed by a stranger trying numbers. So that path gets strict per-device and platform-wide limits, alerts, and a permanent history row for every try.
+  - **Decided 2026-12-10 (orchestrator, owner's full authority):**
+    - 5 wrong per device in 15 min → that device is blocked for 60 min.
+    - More than 30 wrong company-wide in 60 min → 1 try per minute for 60 min. There is never a full block, so the Owner can always lock or unlock.
+    - Every try writes history and alerts the Owner.
+    - Spec: phaseEL/requirement.md.
   - The exact rule will be shown to the owner before this pocket is built, because it is a safety trade-off only he can accept.
 - **Owner's decisions (2026-12-08):**
   - **Codes:** CONFIRMED **6-digit = lock (the white curtain goes up), 10-digit = unlock (it comes down)**. Both are typed at the sign-in place, on the website and in the हिंदू app.
