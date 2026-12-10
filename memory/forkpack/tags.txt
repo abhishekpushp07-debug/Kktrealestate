@@ -1,3 +1,4 @@
+phase-a2x 38a086a -> 2c7c054 phase-a2x: CUS-1 drill vs statement over the same bookings, all statement pages, fixed active+cancelled(₹20,000) case; tests only (REQ-1350…1353). 40/40 random orders (R8 + BK3, seed-9 incl.), SA/RS 1 known R8 failure (test_a3_inv P5 scan on a flat name, class a), shuffled 0 failed, static 94 on 2c7c054. Tagged 2026-12-10 04:08 UTC.
 phase-bk2 514c719 -> 77d429b phase-bk2: BK2 gapless demand/credit note/site visit numbers (orig tag c17c937; f77f19e after fork #1; 4e207ce after fork #3, tag object 6e67061). Re-created after fork #4 (2026-12-06 ~18:29 UTC) by GR3 with git am --3way of forkpack 0001 onto phase-release-7 (cd3112c), applied clean. Tagged 2026-12-06 18:50 UTC.
 phase-bk2-merged 8f433a3 -> d5e94a7 MG: bk2 merged into main (d5e94a7), gate PASS
 phase-bk3 8ef26d5 ->  bk3: format gate — new_request leaves the waiver number to WAIVER.insert (no number parameter)
