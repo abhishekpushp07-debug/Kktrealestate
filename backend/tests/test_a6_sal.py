@@ -9,6 +9,7 @@ import requests
 from openpyxl import load_workbook
 
 from tests.conftest import BASE, TEST_PASSWORD, session_token
+from tests.p5_scan import identities, strip_identity, without_identity
 
 API = f"{BASE}/api"
 CODES = ("SAL-1", "SAL-2", "SAL-3", "SAL-4", "SAL-5")
@@ -56,11 +57,7 @@ def test_no_p5_req_891():
     for code in CODES:
         r = _run(ao, code)
         assert r.status_code == 200, code
-        d = r.json()
-        for k in ("register", "pending", "rows", "people"):  # names are user data, not labels
-            for x in d.get(k) or []:
-                for f in ("customer_name", "broker", "sales_person", "flat"):
-                    x.pop(f, None)
+        d = without_identity(r.json())  # P5T: names are user data (a flat may be called "P5"), not labels
         assert d["account_only"] is True and not LEAK.search(json.dumps(d)), (code, LEAK.findall(json.dumps(d))[:5])
     s3 = _run(ao, "SAL-3").json()
     assert "discounts" not in s3 and s3["price_changes"]
@@ -73,7 +70,11 @@ def test_no_p5_req_891():
     x = _run(ao, "SAL-1", path="/export/xlsx")
     wb = load_workbook(io.BytesIO(x.content))
     text = " ".join(
-        str(c.value) for ws in wb for row in ws.iter_rows() for c in row if c.value is not None and c.value not in names
+        strip_identity(c.value, names | identities(_run(ao, "SAL-1").json()))
+        for ws in wb
+        for row in ws.iter_rows()
+        for c in row
+        if c.value is not None
     )
     assert not re.search(r"\bP5\b|List value|Discount", text)
 
