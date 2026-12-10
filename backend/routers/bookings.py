@@ -16,9 +16,9 @@ from services import pricing as P
 from services.counters import apply_status_delta
 from services.documents import auto_register
 from services.dues_engine import raise_due_installments
+from services.gapless import LEAD
 from services.ledger import paid_detail, raise_other_charges, rebuild
 from services.money import pct_of, present_money, to_paise
-from services.numbering import generate_number
 from services.pdf_builders import demand_letter_data
 from uow import guarded_update, transactional, unit_of_work
 from utils import (
@@ -642,7 +642,7 @@ async def create_booking(body: BookingIn, request: Request, user: dict = Depends
     else:  # walk-in: every booking has a lead so the funnel stays complete
         lead = {
             **base_doc(user, user["company_id"]),
-            "lead_number": await generate_number("lead", company),
+            "lead_number": None,  # BK3: taken by the insert (gapless.LEAD)
             "name": customer["full_name"],
             "phone": customer.get("phone"),
             "email": customer.get("email"),
@@ -662,7 +662,7 @@ async def create_booking(body: BookingIn, request: Request, user: dict = Depends
             "booking_id": doc["id"],
             "created_at": posted_at,
         }
-        await db.leads.insert_one(lead)
+        await LEAD.insert(lead, company, None)
         await db.bookings.update_one({"id": doc["id"]}, {"$set": {"lead_id": lead["id"]}})
         await write_audit(
             user,

@@ -1217,18 +1217,17 @@ async def create_service_request(
     author_name: str,
     created_by: str | None,
 ) -> dict:
-    from services.numbering import financial_year
-    from utils import next_number
+    from services.gapless import SERVICE_REQUEST
 
-    company = await db.companies.find_one({"id": company_id}, {"_id": 0, "financial_year_start_month": 1}) or {}
-    fy = financial_year(None, company.get("financial_year_start_month") or 4)
-    seq = await next_number("service_request_number", fy)
+    company = await db.companies.find_one({"id": company_id}, {"_id": 0, "id": 1, "financial_year_start_month": 1}) or {
+        "id": company_id
+    }
     settings = await db.settings.find_one({"key": "sla_hours"}, {"_id": 0, "value": 1})
     hours = ((settings or {}).get("value") or SLA_DEFAULT).get(priority, 72)
     sr = {
         **base_doc(None, company_id),
         "created_by": created_by,
-        "ticket_number": f"SR-{fy}-{str(seq).zfill(4)}",
+        "ticket_number": None,  # BK3: taken by the insert (gapless.SERVICE_REQUEST)
         "customer_id": customer["id"],
         "customer_name": customer["full_name"],
         "customer_phone": customer.get("phone"),
@@ -1262,7 +1261,7 @@ async def create_service_request(
         ],
         "stage_history": [{"from": None, "to": "New", "at": now_iso(), "by": author_name}],
     }
-    await db.service_requests.insert_one(sr)
+    await SERVICE_REQUEST.insert(sr, company, None)
     sr.pop("_id", None)
     await write_audit(
         {"id": created_by or f"customer:{customer['id']}", "name": author_name, "company_id": company_id},

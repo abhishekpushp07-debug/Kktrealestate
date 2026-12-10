@@ -9,8 +9,8 @@ from db import db
 from deps import require, require_any
 from models_out import LeadsOut, LeadsOutPage
 from services import clock, follow_up
+from services.gapless import CUSTOMER, LEAD
 from services.kyc import normalize_phone
-from services.numbering import generate_number
 from utils import (
     ApiError,
     ListParams,
@@ -232,7 +232,7 @@ async def create_lead(body: LeadIn, request: Request, user: dict = Depends(requi
     doc = {
         **base_doc(user, user["company_id"]),
         **body.model_dump(),
-        "lead_number": await generate_number("lead", company),
+        "lead_number": None,  # BK3: taken by the insert (gapless.LEAD)
         "status": "New",
         "stage_history": [{"status": "New", "at": now_iso(), "by": user["id"], "note": None}],
         "follow_ups": [],
@@ -241,7 +241,7 @@ async def create_lead(body: LeadIn, request: Request, user: dict = Depends(requi
         "converted_customer_id": None,
         "assigned_to": body.assigned_to or user["id"],
     }
-    await db.leads.insert_one(doc)
+    await LEAD.insert(doc, company, None)
     doc.pop("_id", None)
     await write_audit(user, "lead.create", "lead", doc["id"], after=doc, ip=client_ip(request))
     return doc
@@ -356,7 +356,7 @@ async def convert(
             company = await db.companies.find_one({"id": user["company_id"]}, {"_id": 0})
             customer = {
                 **base_doc(user, user["company_id"]),
-                "customer_code": await generate_number("customer", company),
+                "customer_code": None,  # BK3: taken by the insert (gapless.CUSTOMER)
                 "full_name": lead["name"],
                 "phone": lead["phone"],
                 "email": lead.get("email"),
@@ -370,7 +370,7 @@ async def convert(
                 "pan_hash": None,
                 "lead_id": lead_id,
             }
-            await db.customers.insert_one(customer)
+            await CUSTOMER.insert(customer, company, None)
             customer.pop("_id", None)
             await write_audit(
                 user, "customer.create", "customer", customer["id"], after=present(customer), ip=client_ip(request)

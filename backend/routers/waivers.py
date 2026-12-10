@@ -9,7 +9,7 @@ from deps import ensure_project_access, report_scope_filter, require
 from services import clock
 from services import pdf as _pdf
 from services import waivers as W
-from services.gapless import CREDIT_NOTE
+from services.gapless import CREDIT_NOTE, WAIVER
 from services.ledger import rebuild
 from services.money import present_money, to_paise
 from services.notify import notify_roles, notify_users
@@ -140,8 +140,8 @@ async def request_waiver(body: WaiverIn, request: Request, user: dict = Depends(
     amt, open_now = to_paise(body.amount), W.open_of(b, t)
     if amt > open_now:
         raise ApiError(422, f"Only ₹{open_now / 100:,.2f} is open on the {t['label']}", "VALIDATION_ERROR")
-    w = W.new_request(b, t, amt, body.reason.strip(), body.note, user, await W.next_waiver_number(await _company(user)))
-    await db.waivers.insert_one(w)
+    w = W.new_request(b, t, amt, body.reason.strip(), body.note, user)
+    await WAIVER.insert(w, await _company(user), clock.today())
     w.pop("_id", None)
     await write_audit(
         user,

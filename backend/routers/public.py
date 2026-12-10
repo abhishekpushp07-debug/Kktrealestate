@@ -17,8 +17,8 @@ from deps import enforce_rate_limit
 from routers.cms import get_site
 from services import inventory as inv
 from services import project_media as pm
+from services.gapless import LEAD
 from services.kyc import normalize_phone
-from services.numbering import generate_number
 from storage import get_object
 from utils import ApiError, StrictModel, base_doc, client_ip, now_iso, public_url, write_audit
 
@@ -694,7 +694,7 @@ async def enquiry(body: EnquiryIn, request: Request):
     ts = now_iso()
     lead = {
         **base_doc(None, cid),
-        "lead_number": await generate_number("lead", company),
+        "lead_number": None,  # BK3: taken by the insert (gapless.LEAD)
         "name": body.name,
         "phone": body.phone,
         "email": body.email,
@@ -718,7 +718,7 @@ async def enquiry(body: EnquiryIn, request: Request):
         "ip": ip,
         "is_read": False,
     }
-    await db.leads.insert_one(lead)
+    await LEAD.insert(lead, company, None)
     await write_audit(
         None,
         "lead.create",

@@ -116,3 +116,8 @@ class Series:
 DEMAND = Series("demand", "demands", "demand_number")
 CREDIT_NOTE = Series("credit_note", "waivers", "cn_number")
 VISIT = Series("visit", "site_visits", "visit_number", default_format="SV-{FY}-{SEQ}")
+CUSTOMER = Series("customer", "customers", "customer_code")  # BK3: the last 5 series
+LEAD = Series("lead", "leads", "lead_number")
+REFUND = Series("refund", "refunds", "refund_number")
+WAIVER = Series("waiver", "waivers", "waiver_number")
+SERVICE_REQUEST = Series("service_request", "service_requests", "ticket_number", default_format="SR-{FY}-{SEQ}")
