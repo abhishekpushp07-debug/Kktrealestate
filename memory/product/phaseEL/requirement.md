@@ -35,7 +35,8 @@ In an emergency the Owner types a secret 6-digit code where staff sign in, on th
   - every company request → 409 LOCKED with no DB trip;
   - sign-in for company users → 409 LOCKED;
   - owner-app lock-state → {"locked": true} and every owner-app route → 409 LOCKED, so the app wipes its local data and shows its deity cover;
-  - the company's public links (CA secret links, customer/receipt links and any other public company route; the builder lists them all) answer as if not found while locked.
+  - the company's signed/token links (docgen shared, brochure token, site-visit token/.ics/cancel, receipt verify/{code}, export/file/universal/backup downloads) and the customer portal (including its login) answer as if not found while locked;
+  - **the public marketing website (CMS) stays up, unchanged**, including its enquiry, brochure and site-visit forms and the media used by published CMS content. It holds no business data, and going dark would reveal the lock (orchestrator, 2026-12-11).
   - Nothing is deleted. Background jobs (nightly dues etc.) keep running unchanged, and outgoing customer messages are not changed in this phase.
 - **Unlock:** lifts the curtain. Sessions stay ended (everyone signs in again). Owner-app phones stay linked, except a panic phone, and need their app PIN again. History row + Owner alert.
 - **Panic (app Unlink):** POST /api/owner-app/v1/panic for a linked Owner/Super Admin phone, after the one confirmation in the app. It runs the same lock action, revokes THIS phone's link, and answers "wipe". The normal one-phone revoke stays in Settings → Owner app card (OA1).
@@ -48,7 +49,7 @@ In an emergency the Owner types a secret 6-digit code where staff sign in, on th
 - REQ-1373 [event] When a correct lock code is entered at a sign-in place, the system shall lock the company.
 - REQ-1374 [state] While the company is locked, every request of that company shall get 409 LOCKED.
 - REQ-1375 [state] While the company is locked, the owner-app lock-state shall answer locked = true.
-- REQ-1376 [state] While the company is locked, the company's public links shall answer as not found.
+- REQ-1376 [state] While the company is locked, the company's signed links and the customer portal shall answer as not found.
 - REQ-1377 [event] When the company locks, the system shall end every session of the company.
 - REQ-1378 [event] When a correct unlock code is entered at a sign-in place, the system shall lift the lock.
 - REQ-1379 [unwanted] If an EL code is wrong, then the answer shall equal a wrong-PIN answer in text and timing.

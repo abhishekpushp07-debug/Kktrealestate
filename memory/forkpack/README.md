@@ -7,9 +7,9 @@ from phase-release-7 (cd3112c) after a platform fork. Full history (all branches
 
 | File | What |
 |---|---|
-| `main_r7_to_main.patch.gz` | `git diff --binary phase-release-7 <main> -- . ':!memory/forkpack'` (897 files; main = the latest docs commit; the forkpack itself is carried by this folder) |
+| `main_r7_to_main.patch.gz` | `git diff --binary phase-release-7 <main> -- . ':!memory/forkpack'` (1079 files; main = the latest docs commit; the forkpack itself is carried by this folder) |
 | `main_first_parent.txt` | main's first-parent history phase-release-7..main (merge commits + docs commits) |
-| `main_files.txt` | the 897 paths the patch changes |
+| `main_files.txt` | the 1079 paths the patch changes |
 | `tags.txt`, `branches.txt` | every tag (object -> commit, subject) and branch head at regeneration time |
 | `mg_lab_scripts.tar.gz` | /root/mg scripts (snap.js, snapdiff.py, mg.sh, gate.sh, iso.sh, runf.sh, final.sh, matrix2.sh, steps.md) + /root/HANDOFF_mg.md |
 | `oa2r2_lab_scripts.tar.gz`, `ka_lab_scripts.tar.gz`, `root_lab_scripts.tar.gz`, `oa2_r1_evidence.tar.gz` | earlier pockets' lab scripts / evidence |
@@ -50,3 +50,8 @@ git commit -q -m "restore main (Release 8 candidate) from the forkpack"
 - 2026-12-08 21:08 UTC TO2: **phase-to2-merged** = merge commit a469c01 (pre-merge-to2 = c985e4f; to2 = 0471807). tools/golden.py +4/-1 (no runtime file, no manual restart; uvicorn --reload hot-reloaded). Gate: build a469c01, SERVED == FRESH, openapi 200, DB diff speed_samples +1, own+static 47/47 sa+rs, isolation PASS. Full sa/rs 4x1 + shuffled = 0 failures. Report memory/qa/phaseTO2/to2_report.md.
 - 2026-12-08 23:56 UTC HA-r1: **phase-ha-r1-merged** = merge commit dd75a5c (pre-merge-ha-r1 = d8abe9e; ha-r1 = 2ccadd2). Gate: build dd75a5c, SERVED == FRESH, openapi 200, DB diff speed_samples +1 only, own+static 104/104 sa+rs, isolation PASS. Full sa/rs 4x1 + shuffled = 0 failures. Report memory/qa/phaseHA/ha_report.md (HA-r1 section).
 - 2026-12-09 08:56 UTC R8: **phase-release-8** = 4dd911f (code 78e2b4c = frozen main f434edc + gate fix r8f1 D1; pre-merge-r8f1 = f434edc, phase-r8f1-merged = 78e2b4c). Gate PASS: boot, isolation ×2, tie-outs, MC4 + owner-app invisibility (after D1), harness 217 (= bootstrap perm shift) / FIN 0 vs R7, speed flags explained by 3 R7-vs-R7 controls + swap, Q-252 ≤ 12.0 %, Q-284 better, suites sa 1661/0 rs 1663/0 + shuffled 1661/0 + matrix ×3, overload set, CI, SERVED == FRESH, env, deploy 0 NEW blockers. Report memory/qa/release8/release8_report.md.
+- 2026-12-11 03:06 UTC EL1: **phase-el1** = dc86321 (branch el1 from phase-release-9; unmerged). Gate: one full sa (1,689 pass; 6 fails = 4 EL1-own fixed + 1 flake + 1 pre-existing order dependence proven on R9), final-tip changed+static 85/85, el1_lab 16/16 (Q-315 0, Q-316 0, Q-317 max 2.49 s, Q-318 0 diffs / -5.0 %). Report memory/qa/phaseEL/el1_report.md on el1.
+- 2026-12-11 03:23 UTC EL1-r1: **phase-el1-r1** = 1872685 (LOCKED set every 2 s; Q-317 max 0.51 s; correct-PIN p95 235.9 → 238.7 ms; lab 16/16; changed+static 79/79).
+- 2026-12-11 05:14 UTC EL2: **phase-el2** = a2bb9da (branch el2 from phase-el1-r1; unmerged). Curtain + sign-in box + Settings card + 10-digit PIN box; lock pulse; EL hidden from non-Owners. sa 1,698/1 (EL2-own, fixed), static 53/53, build OK; JRN-808 requesting max 0.83 s, idle visible max 5.29 s. Report memory/qa/phaseEL/el2_report.md on el2.
+- 2026-12-11 06:26 UTC a1a: **phase-a1a** = 4c13a07 (branch a1a from phase-release-9; jewels unique inside a project with > 12 towers; jewel maps 0 changed on live-like/volume/preview; sa 1,691/0; static 53/53).
+- 2026-12-11 07:06 UTC SAFE TO SAVE: main = R9 + docs; r10 branch has 3 merges (not on main), its gate paused (HOLD).

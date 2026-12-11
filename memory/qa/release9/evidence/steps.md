@@ -1,0 +1,12 @@
+# R9 steps (Q-314: reruns not caused by a pod restart or a real fix)
+- 19:29:04 merges: 8 clean (bk3 f2m a2x ob oa3a p5t ub5 gs), r9 = aa8f682
+- 19:29:04 gate.sh started
+- 19:30:47 static: 2 failed = format gate needs frontend/node_modules in the worktree (setup, my error) → static rerun after the gate with node_modules linked (rerun #1 for Q-314)
+- 20:02:32 sa shard 1: 19F+4E = OB test env pollution (ob.main sets MONGO_URL=:9) + 2 format-gate (node_modules) → asked root; gate continues
+- 20:10:41 OB-r1 fix merged into r9 as merge #9 (fc8696e; diff aa8f682..fc8696e = backend/tests/test_offbox_backup.py only). sa shards 3-4, rs, shuffled run on fc8696e. node_modules linked into r9wt/frontend (setup). Reruns needed: sa shard 1 + static (setup + real fix)
+- 20:35:12 rs shard 1 (OB test at position 23/63) on fc8696e: 338 passed, 0 failed → OB-r1 fix proven in a full shard
+- 21:06:11 pod restart ~20:52 killed rs shard 3 → resumed (not a Q-314 rerun)
+- 21:30:37 PAUSE for owner GitHub save: gate stopped (HOLD), shuffled chunk in progress killed → will resume
+- 21:54:33 RESUME: reruns sa shard 1 (OB-r1 fix + node_modules) and static (node_modules) = Q-314 reruns 1-2 (both real fix/setup)
+- 22:56:38 p5_web: a5/a6 leak tools need a server URL + DEMO_PASSWORD (my invocation error) → rerun after the gate (Q-314 rerun #2 counted; #1 = static)
+- 23:44:04 boot: tool PASS=false only because kkt_diff_vs_release5 = 1 path, the FIN-2 definition text (expected F2M); 14 other conditions true; permissions route_refs +11 universal routes on the 2 P5 codes (expected UB5)

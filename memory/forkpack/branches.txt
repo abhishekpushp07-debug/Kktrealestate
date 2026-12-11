@@ -1,13 +1,16 @@
+a1a 4c13a07 a1a report
 a2x 2c7c054 a2x: restore connection_matrix.md (a test run regenerated it into 316a899; A2X stays tests-only)
 bk2 77d429b bk2: restore phase-bk2 (old tip c17c937) from /root/bk2wt after the 2026-12-05 fork
 bk3 8ef26d5 bk3: format gate — new_request leaves the waiver number to WAIVER.insert (no number parameter)
 cm 555746e cm: fix report (memory/qa/phaseCM/cm_fix_report.md + fix_evidence): Q-282 10/10, Q-283 main 5 fail → cm 7/7, Q-284 equal or faster, Q-285 0/0/0, trial merge onto oa2 clean
+el1 1872685 EL1-r1 report: Q-317 0.51 s, correct-PIN timing unchanged
+el2 a2bb9da EL2: the card's Save says why when disabled (REQ-216); report
 f2m f892c28 f2m: FIN-2 cheques in hand = definitions.cheques_in_hand(period end), whatever the cheque date (REQ-1327/1328)
 gs 5cfb5d4 GS: golden.sh exec's uvicorn ($! is the server); stop() waits until the port is free (max 20 s) or fails loudly
 ha 82b5f4c ha: report + evidence (JRN-771…773)
 ha-r1 2ccadd2 ha-r1: report section + evidence (JRN-774…775)
 ka f365266 oa2-r2: report (memory/qa/phaseOA2r2/oa2r2_report.md + evidence): (a) B023 bound, (b) b-T mc1 fixture isolation (polluter test_index_audit → company_scope._boot lock globals), Q-286 sa 1627/0 rs 1629/0, Q-287 0 paths, trial merge cm clean 63/63
-main 7838a5a docs: root's golden_rules + R9 docs updates; FORK_GUIDE pause note (R9 gate on HOLD)
+main b8d436e docs: phaseR10 requirement (orchestrator)
 oa1 076e6f7 oa1: restore phase-oa1 (old tip f95a751) from /root/oa1wt after the 2026-12-05 fork
 oa2 63371c2 oa2-r3 (MG find): errors.py registers the 7 owner-app codes (BAD_FILTER, LINK_CHANGED, LINK_PENDING, REPORT_NOT_FOUND, SLOW_DOWN, TOO_MANY_LINKED, TOO_MANY_PENDING) and the 4 statuses OA1/OA2 use (LINK_EXPIRED 409, LINK_REVOKED 401, NO_OWNER 409, NOT_ALLOWED 403); test_error_registry scans its own tree instead of /app/backend, which hid this on every branch gate. Registry is a contract only (no runtime use): behaviour identical
 oa2r4 b41e234 oa2-r4: report (memory/qa/phaseOA2r4/oa2r4_report.md + evidence): JRN-747 main 5 F -> r4 6/6, Q-290 0 x 503 / 0 dropped in 6+6 lab runs, Q-291 +0.1 %, suites rs 1642/0 sa 1638/2 (format fixed; nightly_heal = pre-existing order failure, same on main)
@@ -15,8 +18,9 @@ oa2r5 bd870ca oa2-r5: report (memory/qa/phaseOA2r5/oa2r5_report.md + evidence): 
 oa3a 2a510e9 oa3a: docs (via tools/owner_app_docs): UNI-BOOK and CASH-DAY need P5 rights in the app; LIVE order
 ob d589589 OB-r1: test restores MONGO_URL/DB_NAME after ob.main() (it poisoned the rest of the pytest worker)
 p5t e9498f1 p5t: SAL P5 scan blanks every identity value (any list) instead of 4 fields in 4 lists
+r10 462d187 R10: merge phase-el2
 r8f1 3590f7b r8f1: permission lists leave the owner-app codes out for a non-home company (owner_app.hidden_codes; /permissions, /admin/access/tree, /registry)
-r9 fc8696e R9: merge phase-ob-r1
+r9 bf99b37 R9: merge main (docs/memory only since R8)
 to 25d743c to: nightly_heal reads its heal row for the booking's company + waits for the test backend's start-up / catch-up (class T: mc2's companies + unscoped find_one; race with reconcile/catch-up) + to_report (+33/-1 LOC)
 to2 0471807 to2: report + evidence
 ub5 fa79357 UB5: test - another company's Access line says Cash, never P5

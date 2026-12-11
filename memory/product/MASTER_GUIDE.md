@@ -99,6 +99,7 @@ The Android app itself is built by the App Agent in a separate Emergent job. bil
   - `REPORTS.md`: 10 points for every report: name, address, who builds it, meaning, purpose, filters, how to read it, levels, amount match, errors.
   - `contract.json`: the same in machine form, with sample answers.
 - App design for the App Agent:
+  - **Later owner decision, 2026-12-09, which overrides the 20-photo line below:** 5 deity pictures (Shiv ji, Vishnu ji, Krishna ji, Ram ji, Mata Durga). One picture per day, rotating by date, and they can be swiped or changed. A hidden keypad.
   - The app is called **हिंदू (Hindu)**. On opening it shows only **श्री राम दरबार**, with 20 swipeable, beautiful, aesthetic photos: Ram Darbar, Hanuman ji, Shiv ji, Shiv Parivar, Maa Durga, Krishna ji, Radha Krishna, Kali Maa, Brahma-Vishnu-Mahesh and others.
   - The Owner types the PIN directly, with no visible box. Only the right PIN opens the home screen. Otherwise the app keeps showing the Darbar. No company code is asked here.
   - The full PIN, company code and phone are asked **only the first time the app is linked**.
