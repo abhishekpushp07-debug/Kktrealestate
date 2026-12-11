@@ -88,13 +88,18 @@ async def assignments(cid: str) -> dict:
     used = set(st["tower"].values()) | {
         GALLERY_V3_TOWERS[k] for b in blocks if (k := (code.get(b["project_id"]), b["name"])) in GALLERY_V3_TOWERS
     }
-    for b in sorted(blocks, key=lambda b: (code.get(b["project_id"], ""), b.get("position") or 0, b["name"])):
+    seeded = lambda b: (code.get(b["project_id"]), b["name"]) in GALLERY_V3_TOWERS  # noqa: E731
+    # a project's seeded towers first, so the "unique inside the project" fallback (> 12 towers) already counts them
+    for b in sorted(
+        blocks, key=lambda b: (code.get(b["project_id"], ""), not seeded(b), b.get("position") or 0, b["name"])
+    ):
         if b["id"] in st["tower"]:
             continue
         own = st["project"].get(b["project_id"])
         seed = GALLERY_V3_TOWERS.get((code.get(b["project_id"]), b["name"]))
         if seed and seed != own:
             await _insert(cid, "tower", b["id"], seed)
+            st["tower"][b["id"]] = seed
             continue
         mine = {st["tower"].get(x["id"]) for x in blocks if x["project_id"] == b["project_id"]}
         free = (
