@@ -359,11 +359,13 @@ async def catalog(d=Depends(reader)):
     """REQ-1154: the live reports this person may open, their filters with the full company lists, and levels."""
     _, user = d
     wu, co = web_user(user), user["company"]
+    opts = await options(wu)
     reps = [{k: r[k] for k in ("id", "code", "name", "section", "meaning", "filters", "dates", "levels")}
+            | {"headline": await headline(c, wu, opts)}
             for c, r in OR.registry().items() if allowed(wu, c)]  # fmt: skip
     return {"company": {"name": co.get("name"), "code": co.get("company_code")},
             "person": {"name": user.get("name"), "p5": B.sees_p5(wu)}, "reports": reps,
-            "options": await options(wu), "as_of": clock.today().isoformat()}  # fmt: skip
+            "options": opts, "as_of": clock.today().isoformat()}  # fmt: skip
 
 
 @router.get("/reports/{id}")
@@ -497,11 +499,39 @@ async def cold_build(code: str, wu: dict, fd: dict) -> dict:
         return await build(code, wu, fd)
 
 
+def _prepared_key(code: str, wu: dict, fd: dict) -> str:
+    return "oa2s:" + PW._key(code, wu, fd, clock.today().isoformat(), "" if code not in ENGINES else ":" + OR.rules(wu))
+
+
 async def prepared(code: str, wu: dict, fd: dict) -> dict:
     """The answer split for paging, once per website-engine key (company + P5 rule + project scope + filters + day:
     exactly what the website's own report cache shares) and the data stamp, never across those."""
-    key = "oa2s:" + PW._key(code, wu, fd, clock.today().isoformat(), "" if code not in ENGINES else ":" + OR.rules(wu))
-    return await ttlcache.cached(key, OR.MAX_AGE, lambda: cold_build(code, wu, fd), local=True)
+    return await ttlcache.cached(_prepared_key(code, wu, fd), OR.MAX_AGE, lambda: cold_build(code, wu, fd), local=True)
+
+
+# OA-HL (REQ-1421/1422): each report's headline figure (the README §3 home cards) and its unit
+HEADLINE = {
+    "FIN-1": ("totals.due", "money_paise"),
+    "FIN-2": ("totals.collected", "money_paise"),
+    "FIN-3": ("totals.overdue", "money_paise"),
+    "CUS-1": ("totals.due", "money_paise"),
+    "INV-1": ("totals.available", "count"),
+    "PRJ-1": ("totals.sold_pct", "percent"),
+    "SAL-1": ("totals.this_month", "count"),
+    "UNI-BOOK": ("sections.money.total", "money_paise"),
+    "CASH-DAY": ("closing_cash_paise", "money_paise"),
+}  # fmt: skip — HISTORY has no single figure: null
+
+
+async def headline(code: str, wu: dict, opts: dict) -> dict | None:
+    """The figure from this person's already-warm report answer (all data, the report's default dates) — the same
+    cache the report call reads, keyed by this person's rights. Never builds, never writes History; cold → None."""
+    if code not in HEADLINE:
+        return None
+    fd = OR.parse(code, [], opts)[0]
+    p = ttlcache.get(f"{_prepared_key(code, wu, fd)}|{await ttlcache.data_stamp()}")
+    v = OR._get(p["head"], HEADLINE[code][0]) if p else None
+    return None if v is None else {"key": HEADLINE[code][0], "value": v, "unit": HEADLINE[code][1]}
 
 
 async def page_bytes(code: str, wu: dict, fd: dict, level: str, offset: int, size: int, link_id: str = "") -> bytes:

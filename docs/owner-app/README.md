@@ -124,6 +124,7 @@
 
 ## 12. Reading reports (OA2)
 - **Catalog:** `GET /catalog` → the company, the person (`name`, `p5`), the live reports this person may open on the website (id, name, section, filters, dates, levels) and `options`: the website's own full company lists for every filter kind (`projects`, `towers` with `project_id` for narrowing, `flat_types`, `floor_bands`, `facing`, `customer_type`, `sales`, `statuses`, `modes`, `banks`, `clearing`, `received_by`). Refresh it on every open; a report not in it is not shown.
+  - **Headline (OA-HL):** each report also has `headline` {key, value, unit}: its one home-card figure (FIN-1 balance due, FIN-2 collected, FIN-3 overdue, CUS-1 due, INV-1 available, PRJ-1 sold %, SAL-1 bookings this month, UNI-BOOK received, CASH-DAY P5 in hand). It comes only from this person's already-warm answer of that report. It is `null` while cold: show the card without a number. HISTORY has none. The catalog never builds a report and writes no History.
 - **A report:** `GET /reports/{id}?projects=a&projects=b&as_of=2026-12-01&level=tower`.
   - Filters are repeatable query values from `options`; dates are the report's own (`as_of`, or `from_date` + `to_date` for FIN-2). A value the company does not have, a filter the report does not take, a bad date, level or cursor → `422 BAD_FILTER`.
   - `level` (default `company`) picks which of the engine's lists the answer pages through; REPORTS.md lists them per report. Every page also carries the report's head (totals, checks, insights and its other short parts).

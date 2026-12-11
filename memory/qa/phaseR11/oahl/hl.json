@@ -1,0 +1,98 @@
+{
+ "cold_not_null": [],
+ "warm_mismatch": [],
+ "warm_null": [],
+ "history_rows_by_catalog": 0,
+ "p5_hits": [],
+ "speed_ms": {
+  "owner": {
+   "p50": 10.7,
+   "p95": 11.9
+  },
+  "accounts": {
+   "p50": 8.6,
+   "p95": 10.2
+  }
+ },
+ "headlines": {
+  "owner FIN-1": {
+   "key": "totals.due",
+   "value": 13670571400,
+   "unit": "money_paise"
+  },
+  "owner FIN-2": {
+   "key": "totals.collected",
+   "value": 0,
+   "unit": "money_paise"
+  },
+  "owner FIN-3": {
+   "key": "totals.overdue",
+   "value": 12938806000,
+   "unit": "money_paise"
+  },
+  "owner CUS-1": {
+   "key": "totals.due",
+   "value": 13670571400,
+   "unit": "money_paise"
+  },
+  "owner INV-1": {
+   "key": "totals.available",
+   "value": 149,
+   "unit": "count"
+  },
+  "owner PRJ-1": {
+   "key": "totals.sold_pct",
+   "value": 35.7,
+   "unit": "percent"
+  },
+  "owner SAL-1": {
+   "key": "totals.this_month",
+   "value": 0,
+   "unit": "count"
+  },
+  "owner UNI-BOOK": {
+   "key": "sections.money.total",
+   "value": 37443179100,
+   "unit": "money_paise"
+  },
+  "owner CASH-DAY": {
+   "key": "closing_cash_paise",
+   "value": 1279178100,
+   "unit": "money_paise"
+  },
+  "owner HISTORY": null,
+  "accounts FIN-1": {
+   "key": "totals.due",
+   "value": 5577209300,
+   "unit": "money_paise"
+  },
+  "accounts FIN-2": {
+   "key": "totals.collected",
+   "value": 0,
+   "unit": "money_paise"
+  },
+  "accounts FIN-3": {
+   "key": "totals.overdue",
+   "value": 5282753900,
+   "unit": "money_paise"
+  },
+  "accounts CUS-1": {
+   "key": "totals.due",
+   "value": 5577209300,
+   "unit": "money_paise"
+  },
+  "accounts INV-1": {
+   "key": "totals.available",
+   "value": 149,
+   "unit": "count"
+  },
+  "accounts SAL-1": {
+   "key": "totals.this_month",
+   "value": 0,
+   "unit": "count"
+  }
+ },
+ "reports": 6,
+ "tree_has_headlines": true,
+ "PASS": true
+}
