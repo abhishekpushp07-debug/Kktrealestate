@@ -127,11 +127,12 @@ export const setPermissionDeniedHandler = (fn) => {
 };
 
 async function doRefresh() {
-  const { data } = await axios.post(
-    `${API}/auth/refresh`,
-    {},
-    { withCredentials: true, headers: csrfHeaders() },
-  );
+  const { data } = await axios
+    .post(`${API}/auth/refresh`, {}, { withCredentials: true, headers: csrfHeaders() })
+    .catch((e) => {
+      if (e.response?.status === 409 && e.response.data?.code === "LOCKED") curtain.raise(); // EL2
+      throw e;
+    });
   tokens.set(data.access_token, data.csrf_token);
   return data.access_token;
 }

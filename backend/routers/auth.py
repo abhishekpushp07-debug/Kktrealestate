@@ -420,6 +420,8 @@ async def refresh(request: Request, response: Response, body: RefreshBodyIn | No
         _check_csrf(request, stored)
     if not stored:
         raise ApiError(401, "Invalid refresh token", "INVALID_REFRESH_TOKEN")
+    if stored.get("company_id") in cs.LOCKED:  # EL2: a reload under the lock shows the curtain, not the sign-in form
+        raise ApiError(409, "Locked", "LOCKED")
     if stored["revoked"]:
         await db.refresh_tokens.update_many(
             {"user_id": stored["user_id"], "revoked": False},
