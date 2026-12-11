@@ -1,3 +1,6 @@
+29af026 docs: orchestrator notes (FORK_GUIDE, overview, phaseAP1 + phaseOADR requirements); tester files iteration_82
+6de7293 R10.2: merge phase-el1-r2 (a LOCKED-set read begun before a lock/unlock never writes the old state back; EL tester files run one at a time)
+4a4e0b8 forkpack: el2r1 — main_r7_to_main.patch.gz regenerated (1134 files), tags/branches/SHA256SUMS
 e2b28c0 AP-docs: owner-app README = one true contract (5-deity cover, EL from the real EL1 code: /unlock answers, lock-state polling, 409 → wipe + cover, panic contract); tester files iteration_81
 28e73a0 R10.1: merge phase-el2-r1 (white tab asks the server; lock-ended refresh = SESSION_ENDED)
 351d4bd forkpack: r10 — main_r7_to_main.patch.gz regenerated (1122 files), tags/branches/SHA256SUMS

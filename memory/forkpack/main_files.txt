@@ -6,6 +6,7 @@ backend/deps.py
 backend/docs/index_snapshot.json
 backend/docs/openapi/v1.json
 backend/e1_tests/_el.py
+backend/e1_tests/conftest.py
 backend/e1_tests/test_tscheck_el1_card_owner_only.py
 backend/e1_tests/test_tscheck_el2_set_codes.py
 backend/e1_tests/test_tscheck_el3_lock_unlock.py
@@ -81,6 +82,7 @@ backend/tests/test_bk2_numbers.py
 backend/tests/test_bk3_numbers.py
 backend/tests/test_cm_read_model_owner.py
 backend/tests/test_el1_emergency_lock.py
+backend/tests/test_el1r2_lock_race.py
 backend/tests/test_el2_screens.py
 backend/tests/test_error_registry.py
 backend/tests/test_f2m_in_hand.py
@@ -150,6 +152,7 @@ e1_test_reports/iteration_78.json
 e1_test_reports/iteration_79.json
 e1_test_reports/iteration_80.json
 e1_test_reports/iteration_81.json
+e1_test_reports/iteration_82.json
 frontend/public/review/reports-plan/app.js
 frontend/src/App.js
 frontend/src/components/access/SectionAccess.jsx
@@ -172,6 +175,7 @@ memory/product/golden_rules.md
 memory/product/overview.md
 memory/product/phaseA2X/journeys.md
 memory/product/phaseA2X/requirement.md
+memory/product/phaseAP1/requirement.md
 memory/product/phaseBK3/requirement.md
 memory/product/phaseCM/journeys.md
 memory/product/phaseCM/requirement.md
@@ -191,6 +195,7 @@ memory/product/phaseOA2r4/requirement.md
 memory/product/phaseOA2r5/journeys.md
 memory/product/phaseOA2r5/requirement.md
 memory/product/phaseOA3a/requirement.md
+memory/product/phaseOADR/requirement.md
 memory/product/phaseOB/journeys.md
 memory/product/phaseOB/requirement.md
 memory/product/phaseP5T/requirement.md
@@ -314,6 +319,10 @@ memory/qa/phaseCM/fix_evidence/sitecustomize.py
 memory/qa/phaseCM/fix_evidence/test_cm_fresh.py
 memory/qa/phaseCM/fix_evidence/trial_merge.log
 memory/qa/phaseEL/el1_report.md
+memory/qa/phaseEL/el1r2/gate.txt
+memory/qa/phaseEL/el1r2/overlap.py
+memory/qa/phaseEL/el1r2/repro.py
+memory/qa/phaseEL/el1r2_report.md
 memory/qa/phaseEL/el2/a1-after-unlock.png
 memory/qa/phaseEL/el2/curtain.png
 memory/qa/phaseEL/el2/el2_facts.json

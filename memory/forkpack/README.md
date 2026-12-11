@@ -7,9 +7,9 @@ from phase-release-7 (cd3112c) after a platform fork. Full history (all branches
 
 | File | What |
 |---|---|
-| `main_r7_to_main.patch.gz` | `git diff --binary phase-release-7 <main> -- . ':!memory/forkpack'` (1134 files; main = the latest docs commit; the forkpack itself is carried by this folder) |
+| `main_r7_to_main.patch.gz` | `git diff --binary phase-release-7 <main> -- . ':!memory/forkpack'` (1143 files; main = the latest docs commit; the forkpack itself is carried by this folder) |
 | `main_first_parent.txt` | main's first-parent history phase-release-7..main (merge commits + docs commits) |
-| `main_files.txt` | the 1134 paths the patch changes |
+| `main_files.txt` | the 1143 paths the patch changes |
 | `tags.txt`, `branches.txt` | every tag (object -> commit, subject) and branch head at regeneration time |
 | `mg_lab_scripts.tar.gz` | /root/mg scripts (snap.js, snapdiff.py, mg.sh, gate.sh, iso.sh, runf.sh, final.sh, matrix2.sh, steps.md) + /root/HANDOFF_mg.md |
 | `oa2r2_lab_scripts.tar.gz`, `ka_lab_scripts.tar.gz`, `root_lab_scripts.tar.gz`, `oa2_r1_evidence.tar.gz` | earlier pockets' lab scripts / evidence |
@@ -57,3 +57,4 @@ git commit -q -m "restore main (Release 8 candidate) from the forkpack"
 - 2026-12-11 07:06 UTC SAFE TO SAVE: main = R9 + docs; r10 branch has 3 merges (not on main), its gate paused (HOLD).
 - 2026-12-11 12:27 UTC **Release 10**: main = phase-release-10 = 191a4a1 (a1a + EL1-r1 + EL2); gate 13 rows PASS + row 5 accepted pre-existing; SERVED == FRESH; report memory/qa/release10/.
 - 2026-12-11 14:00 UTC **R10.1**: main 28e73a0 = phase-release-10.1 (merge phase-el2-r1 = e0e50ca); SERVED == FRESH; AP-docs e2b28c0 (owner-app README contract).
+- 2026-12-11 15:13 UTC **R10.2**: main 6de7293 = phase-release-10.2 (merge phase-el1-r2 = 8d3246f: LOCK_GEN, stale LOCKED read never writes the old state back; EL tester files one at a time); SERVED == FRESH.
