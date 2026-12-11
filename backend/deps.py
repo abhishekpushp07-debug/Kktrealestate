@@ -85,7 +85,8 @@ async def fresh_permissions(user: dict) -> dict:
     return user
 
 
-async def get_current_user(request: Request, creds: HTTPAuthorizationCredentials | None = Depends(bearer)) -> dict:
+def access_payload(creds: HTTPAuthorizationCredentials | None) -> dict:
+    """A valid ERP access token's claims; 409 LOCKED for a locked company (no DB trip)."""
     if creds is None or creds.scheme.lower() != "bearer":
         raise ApiError(401, "Not authenticated", "UNAUTHENTICATED")
     try:
@@ -103,6 +104,16 @@ async def get_current_user(request: Request, creds: HTTPAuthorizationCredentials
     __import__("core.company_scope", fromlist=["x"]).set_company(payload.get("cid"))  # MC1: the signed-in company
     if payload.get("cid") in __import__("core.company_scope", fromlist=["x"]).LOCKED:  # EL1 REQ-1374: no DB trip
         raise ApiError(409, "Locked", "LOCKED")
+    return payload
+
+
+def access_claims(creds: HTTPAuthorizationCredentials | None = Depends(bearer)) -> dict:
+    """EL2 lock-pulse: a signed-in token, checked without any DB read."""
+    return access_payload(creds)
+
+
+async def get_current_user(request: Request, creds: HTTPAuthorizationCredentials | None = Depends(bearer)) -> dict:
+    payload = access_payload(creds)
     user = await db.users.find_one(
         {"id": payload["sub"]}, {"_id": 0, "password_hash": 0, "mfa_secret": 0, "password_history": 0, "pin_hash": 0}
     )
@@ -128,6 +139,7 @@ async def get_current_user(request: Request, creds: HTTPAuthorizationCredentials
         await enforce_rate_limit(f"write:{user['id']}", 120, 60)
     __import__("storage").WHO.set(user.get("id"))  # 3S REQ-464: ledger "uploaded by"
     __import__("core.company_scope", fromlist=["x"]).set_company(user.get("company_id"))
+    __import__("core.company_scope", fromlist=["x"]).HIDE_EL.set(not __import__("services.staff_auth", fromlist=["x"]).is_owner(user))  # fmt: skip
     __import__("supa").COMPANY.set(user.get("company_id"))  # 3SB: Supabase path {env}/{company}/…
     await _note_authenticated_host(request)
     return user

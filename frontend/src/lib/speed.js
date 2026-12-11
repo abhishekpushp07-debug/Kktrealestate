@@ -100,6 +100,7 @@ export function installSpeed() {
   }
   window.addEventListener("popstate", startScreen);
   api.interceptors.request.use((c) => {
+    if (/^\/?(emergency-lock|auth\/lock-pulse)/.test(c.url || "")) return c; // EL2: never sampled
     c._sp = performance.now();
     S.pending += 1;
     if (S.scr) S.scr.n += 1;

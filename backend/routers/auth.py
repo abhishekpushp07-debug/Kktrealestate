@@ -23,6 +23,7 @@ from deps import (
     ACCESS_MINUTES,
     JWT_ALG,
     JWT_SECRET,
+    access_claims,
     create_access_token,
     enforce_rate_limit,
     get_current_user,
@@ -468,6 +469,12 @@ async def logout(
         )
     _clear_session_cookies(response, request)
     return {"ok": True}
+
+
+@router.get("/lock-pulse", status_code=204, include_in_schema=False)
+async def lock_pulse(_=Depends(access_claims)):
+    # EL2: a visible tab asks every 5 s — from the token alone (no DB, no user): 409 LOCKED or 204
+    return Response(status_code=204)
 
 
 @router.get("/me")

@@ -15,7 +15,7 @@ from services import emergency_lock as EL
 from services import staff_auth as S
 from utils import ApiError, StrictModel, client_ip, write_audit
 
-router = APIRouter(prefix="/emergency-lock", tags=["emergency-lock"])
+router = APIRouter(prefix="/emergency-lock", tags=["settings"], include_in_schema=False)  # EL2: not in OpenAPI
 BAD = "Choose another lock code"
 
 

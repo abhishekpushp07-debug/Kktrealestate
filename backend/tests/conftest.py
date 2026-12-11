@@ -512,6 +512,7 @@ _real_session_post = requests.Session.post
 
 NO_CACHE_FILES = (
     "test_el1_emergency_lock.py",  # EL1: sign-in while locked must reach the server
+    "test_el2_screens.py",  # EL2: the same
     "test_phase_1_5.py",
     "test_phase_5.py",
     "test_phase_11a.py",
