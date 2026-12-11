@@ -154,3 +154,40 @@ def test_without_p5_permission_account_figures_only(admin_headers):
             f"{API}/powerful/fin/FIN-1/drill", json={"filters": {}, "by": "all"}, headers=h, timeout=60
         ).json()
         assert '"p5"' not in json.dumps(d)
+
+
+def test_jewels_stay_unique_inside_a_project_when_the_company_has_more_than_12_towers(monkeypatch):
+    """a1a: towers that sort before the seeded Tower A/B/C (e.g. "Own-T…") must not take their seed jewels."""
+    import asyncio
+    import os
+
+    from motor.motor_asyncio import AsyncIOMotorClient
+
+    from services import jewels
+
+    cid, raw = "a1a-jewel-co", _db()
+    projects = [
+        {"id": "a1a-p-big", "code": "BIG", "company_id": cid},
+        {"id": "a1a-p-sgh", "code": "SGH", "company_id": cid},
+    ]
+    blocks = [
+        {"id": f"a1a-b{i}", "name": f"Block {i:02d}", "project_id": "a1a-p-big", "company_id": cid} for i in range(12)
+    ]
+    blocks += [{"id": f"a1a-o{i}", "name": f"Own-T{i}", "project_id": "a1a-p-sgh", "company_id": cid} for i in range(7)]
+    blocks += [{"id": f"a1a-s{x}", "name": f"Tower {x}", "project_id": "a1a-p-sgh", "company_id": cid} for x in "ABC"]
+    blocks += [{"id": "a1a-t", "name": "tscheck Tower", "project_id": "a1a-p-sgh", "company_id": cid}]
+    try:
+        p0 = raw.projects.find_one({}, {"_id": 0})  # real documents pass the collection validators
+        b0 = raw.blocks.find_one({}, {"_id": 0})
+        raw.projects.insert_many([{**p0, **p} for p in projects])
+        raw.blocks.insert_many([{**b0, "position": 0, "code": b["id"], **b} for b in blocks])
+        cli = AsyncIOMotorClient(os.environ["MONGO_URL"])
+        monkeypatch.setattr(jewels, "db", cli[TEST_DB])
+        got = asyncio.run(jewels.assignments(cid))["tower"]
+        cli.close()
+        sgh = [got[b["id"]] for b in blocks if b["project_id"] == "a1a-p-sgh"]
+        assert len(set(sgh)) == len(sgh) == 11, sgh
+        assert [got[f"a1a-s{x}"] for x in "ABC"] == ["Ruby", "Indigo", "Copper"]  # the gallery seeds still win
+    finally:
+        for c in ("projects", "blocks", "jewel_assignments"):
+            raw[c].delete_many({"company_id": cid})
