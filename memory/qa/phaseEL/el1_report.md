@@ -45,8 +45,10 @@ T = `backend/tests/test_el1_emergency_lock.py`, L = `backend/tools/lab/el1_lab.p
 |---|---|---|
 | Q-315 Secrecy | 0 / 0 | **0** — both codes: DB dump bytes (vs a dump before the codes were set) 0, server logs of both workers 0; history rows never carry the code (T) |
 | Q-316 Curtain | 0 / 0 | **0** — 206 company GET routes × Owner/Admin/Accounts old tokens; owner-app routes with a linked phone all 409 (pre-link `/health`, `/link` and `/lock-state` excluded); 11 public GETs unchanged |
-| Q-317 Speed (2 workers, 10 trials) | ≤ 6 s / ≤ 2 s | **max 2.49 s** (sign-in 0.23 s every trial; web session + phone 1.3–2.5 s, the 5-s refresh). **Must met, Plan missed by ~0.5 s.** A 2-s refresh would meet Plan at 2.5× the poll cost — orchestrator's call. |
+| Q-317 Speed (2 workers, 10 trials) | ≤ 6 s / ≤ 2 s | EL1: max 2.49 s (5-s refresh). **EL1-r1: max 0.51 s** — the LOCKED set now has its own 2-s loop (`company_home.lock_loop`, one `distinct` on companies; the rest of the MC1 loop stays at 5 s). Sign-in 0.23 s, web session + phone 0.23–0.51 s. **Must and Plan met.** |
 | Q-318 NoOracle (200 each) | same body/status, p50 ±15 % / ±5 % | **0 differences; p50 gap −5.0 %** (wrong EL 454 ms vs wrong PIN 478 ms) — Must met, Plan at the edge |
+
+Correct-PIN sign-in, one trial (60 each, EL1-r1 lab): R9 p50 233.5 / p95 235.9 ms → EL1 p50 234.5 / p95 238.7 ms — **unchanged within noise** (the second bcrypt runs only on a wrong PIN).
 
 Wrong-PIN sign-in time, one trial (root's ask): R9 p50 230.5 / **p95 234.6 ms** → EL1 p50 477.8 / **p95 484.6 ms** (+250 ms = the second, real-or-dummy bcrypt on every wrong PIN). The hidden path moved the same way (R9 229.6 → EL1 462.2 ms p95).
 
@@ -59,3 +61,9 @@ Wrong-PIN sign-in time, one trial (root's ask): R9 p50 230.5 / **p95 234.6 ms** 
 - Lab found one real bug, fixed: Owner-phone panic gave 500 (history title `ownerapp.panic` missing); now PASS.
 - P5 scan: not run — EL1 adds no data-returning route and changes no P5 surface (it only blocks).
 - Tests restore state (lock/unlock, sessions, throttle rows, uploaded media and test users removed).
+
+## EL1-r1 (orchestrator 2026-12-11)
+
+- The LOCKED set refreshes every 2 s on every worker (`services/company_home.py` `lock_loop`, spawned in `server.py`). Root asked for a 1-line change; changing the shared 5-s loop would also run the mode/observation reads every 2 s. So it is a separate loop with one small read, about 10 lines.
+- Re-run on the r1 tip: el1_lab 16/16 PASS (Q-317 above, plus the correct-PIN timing). Changed modules + static 79/79 (EL1, MC2, MC0, static gates, format, round3, error registry, lab-db guard, OpenAPI snapshot, business-day guard).
+- Backlog (FORK_GUIDE): the a1a jewels order dependence must be fixed before the R10 gate; the b3 fake_xff one-off flake is noted next to it.
