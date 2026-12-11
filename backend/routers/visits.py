@@ -17,6 +17,7 @@ from deps import JWT_SECRET, enforce_rate_limit, project_scope_filter, require, 
 from models_out import VisitsOutPage
 from routers.notifications import notify_roles
 from services import clock, ttlcache
+from services import emergency_lock as EL
 from services.gapless import LEAD, VISIT
 from services.kyc import normalize_phone
 from storage import get_object
@@ -285,6 +286,7 @@ async def brochure_download(token: str):
             {"id": t["p"]}, {"_id": 0, "id": 1, "name": 1, "company_id": 1, "website.brochure_document_id": 1}
         )
     if p:
+        EL.gone(p["company_id"])  # EL1 REQ-1376
         cs.set_company(p["company_id"])
     d = (
         await db.documents.find_one(
@@ -649,6 +651,7 @@ async def _visit_from_token(token: str) -> tuple[dict, dict]:
         v = await db.site_visits.find_one({"id": t.get("v")}, {"_id": 0}) if t.get("t") == "visit" else None
     if not v:
         raise ApiError(404, "Visit not found", "NOT_FOUND")
+    EL.gone(v["company_id"])  # EL1 REQ-1376
     cs.set_company(v["company_id"])
     if v["status"] in ("Completed", "No-show"):
         raise ApiError(410, "This link is no longer valid", "LINK_REVOKED")

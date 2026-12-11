@@ -26,6 +26,7 @@ from core import company_scope as cs
 from db import db
 from deps import get_current_user, require
 from services import clock, file_access, heic, signing
+from services import emergency_lock as EL
 from services import kyc_files as kyc
 from services.filesig import sniff
 from services.image_guard import DECODE, MAX_PIXELS, check_pixels  # noqa: F401 — SEC-003 (re-exported)
@@ -543,6 +544,11 @@ async def variant(name: str):
     jpg = name.endswith(".jpg") and len(name) == 68  # 3V-D: HEIC display version
     if not (jpg or (name.endswith(".webp") and len(name) == 69)) or "/" in name:
         raise ApiError(404, "Not found", "NOT_FOUND")
+    if cs.LOCKED:  # EL1 REQ-1376: only while some company is locked, one read names the variant's company
+        with cs.platform("EL1: a variant name names its file, and the file its company"):
+            f = await db.files.find_one({"$or": [{f"variant_names.{k}": name} for k in ("thumb", "medium", "large", "display")]},
+                                        {"_id": 0, "company_id": 1})  # fmt: skip
+        EL.gone((f or {}).get("company_id"))
     try:
         body = await run_in_threadpool(storage.open_object, f"variants/{name}")
     except storage.ObjectMissing:
@@ -605,6 +611,7 @@ async def download(file_id: str, request: Request, exp: int | None = None, sig: 
         "signed link on host",
     )
     # MC3-r1: a no-user signed link runs as the company its signature binds (never the home default)
+    EL.gone(c)  # EL1 REQ-1376: a locked company's signed link answers as not found
     cs.set_company(c or None)
     f = await db.files.find_one({"id": file_id, "company_id": c}, {"_id": 0})
     if not f:

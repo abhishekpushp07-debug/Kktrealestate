@@ -25,6 +25,7 @@ from routers import history as HR
 from routers import powerful as PW
 from routers import roznamcha as RZ
 from routers import universal as UR
+from services import emergency_lock as EL
 from services import loadshed, rbac, ttlcache
 from services import owner_app as O
 from services import owner_app_reports as OR
@@ -135,6 +136,8 @@ async def device(request: Request, _turn=Depends(turn)) -> tuple[dict, dict]:
     """REQ-1141…1143: a valid device key of a linked phone whose person is active, still has the permission and whose
     company is not suspended; otherwise that key ends at once and every call answers 401 LINK_REVOKED (Q-237)."""
     home, key = await _home(), _bearer(request)
+    if home in cs.LOCKED and request.url.path.rsplit("/", 1)[-1] not in ("lock-state", "unlock"):
+        raise ApiError(*EL.LOCKED)  # EL1 REQ-1375: the app wipes its data and shows its cover
     kh, stamp = key and O.sha(key), await ttlcache.data_stamp()
     hit = _AUTH.get(kh) if kh else None
     if hit and hit[0] == stamp and hit[1] > time.monotonic() and await _still_on(home, hit[2][1]["id"]):
@@ -312,7 +315,7 @@ async def unlink(request: Request, d=Depends(device)):
 
 @router.get("/lock-state")
 async def lock_state(d=Depends(device)):
-    return {"locked": False}  # REQ-1144: until EL is built
+    return {"locked": d[0]["company_id"] in cs.LOCKED}  # EL1 REQ-1375
 
 
 @router.get("/me")
@@ -513,13 +516,37 @@ async def unlock(body: UnlockIn, request: Request, d=Depends(device)):
     """REQ-1167: the person's own B3 PIN through staff_auth.pin_check, with its lockout. Wrong or locked → ok false."""
     link, user = d
     me = await db.users.find_one({"id": user["id"], "company_id": link["company_id"]}, {"_id": 0})
-    got = await S.pin_check(me, body.pin, client_ip(request)) if me.get("pin_hash") else "pin_wrong"
+    ip, ten = client_ip(request), len(body.pin) == 10
+    got = "pin_wrong" if ten else await S.pin_check(me, body.pin, ip) if me.get("pin_hash") else "pin_wrong"
+    if got != "ok":  # EL1: the app PIN entry is also a sign-in place (the same 6/10 rule)
+        el = await EL.attempt(link["company_id"], body.pin, ip, link["device_id"], ten, "owner app")
+        if el and not ten:
+            await db.users.update_one({"id": me["id"], "pin_failed": {"$gt": 0}}, {"$inc": {"pin_failed": -1}})
+        if el == "locked":
+            raise ApiError(*EL.LOCKED)
+        if el == "unlocked":
+            return JSONResponse({"ok": False, "unlocked": True}, headers=NO_STORE)
+    elif link["company_id"] in cs.LOCKED:
+        raise ApiError(*EL.LOCKED)
     action = "auth.ownerapp.unlock" if got == "ok" else "auth.ownerapp.unlock_refused"
     after = {"title": "Owner app unlocked" if got == "ok" else "Owner app unlock refused", "person": link["person"],
              "device": link["device_name"], "device_id_last4": O.tail(link["device_id"])}  # fmt: skip
     await write_audit({"id": user["id"], "name": user.get("name"), "company_id": link["company_id"]}, action,
                       "owner_app_link", link["id"], after=after, ip=client_ip(request), company_id=link["company_id"])  # fmt: skip
     return JSONResponse({"ok": got == "ok"}, headers=NO_STORE)
+
+
+@router.post("/panic")
+async def panic(request: Request, d=Depends(device)):
+    """EL1 REQ-1383: the app's Unlink-as-panic, for a linked Owner / Super Admin phone: lock the company, end this link."""
+    link, user = d
+    if not (S.is_owner(user) or S.is_super(user)):
+        raise ApiError(403, "Only the Owner or a Super Admin can do this", "OWNER_OR_SUPER_ADMIN_ONLY")
+    ip = client_ip(request)
+    await EL.lock(link["company_id"], "owner app panic", ip, link["device_id"])
+    await O.end(link, "revoked", {"id": user["id"], "name": user.get("name")}, "ownerapp.panic", ip, reason="panic")
+    _AUTH.clear()
+    return JSONResponse({"wipe": True}, headers=NO_STORE)
 
 
 # ---------- the Owner's website list (Settings → Owner app) ----------

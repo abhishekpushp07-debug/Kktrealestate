@@ -17,6 +17,7 @@ from core import company_scope as cs
 from db import db
 from deps import get_current_user, require
 from routers import files as F
+from services import emergency_lock as EL
 from services import kyc_files as kyc
 from services import media
 from utils import ApiError, client_ip, now_iso, write_audit
@@ -224,6 +225,7 @@ async def variant(
         "signed link on host",
     )
     # MC3-r1: a no-user signed link runs as the company its signature binds (never the home default)
+    EL.gone(c)  # EL1 REQ-1376: a locked company's signed link answers as not found
     cs.set_company(c or None)
     f = await db.files.find_one({"id": file_id, "company_id": c}, {"_id": 0, "variant_names": 1, "kind": 1})
     if f and f.get("kind") in kyc.KYC_KINDS and exp - time.time() > F.KYC_TTL_S:  # SEC-002: KYC links ≤ 60 s

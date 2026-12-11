@@ -23,6 +23,7 @@ OPEN_EXACT = {
     "/api/owner-app/v1/catalog",  # OA2: device key checked in code too; health is public (ok, time, version only)
     "/api/owner-app/v1/reports/{id}",
     "/api/owner-app/v1/unlock",
+    "/api/owner-app/v1/panic",  # EL1: device key checked in code too
     "/api/owner-app/v1/health",
     "/api/health",
     "/api/health/host-proof",

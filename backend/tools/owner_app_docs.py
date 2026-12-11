@@ -225,13 +225,18 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
             "me": {"method": "GET", "path": f"{BASE}/me", "live": True,
                    "response": {"name": "string", "role": "string", "company": {"name": "string", "code": "string"}}},
             "unlock": {"method": "POST", "path": f"{BASE}/unlock", "live": True, "request": {"pin": "string"}, "response": {"ok": "boolean"},
-                       "notes": "Only when the app cannot check the PIN offline; a wrong PIN returns ok:false and nothing else. "
+                       "notes": "Only when the app cannot check the PIN offline; a wrong PIN returns ok:false and nothing else "
+                                "(EL1: 6/10 digits may lock (409 LOCKED) or unlock ({ok:false, unlocked:true})). "
                                 "5 wrong tries → 15 minutes silent wait (the app shows nothing different)."},
             "unlink": {"method": "POST", "path": f"{BASE}/unlink", "live": True, "request": {}, "response": {"ok": "boolean"},
                        "notes": "The app wipes every cached answer, its token and settings, then shows an empty screen."},
             "lock_state": {"method": "GET", "path": f"{BASE}/lock-state", "live": True, "response": {"locked": "boolean"},
-                           "notes": "Emergency lock (EL): when locked the app shows only a plain white screen. Until EL is "
-                                    "built a valid key always gets {locked: false}; no valid key → 401 LINK_REVOKED."}},
+                           "notes": "Emergency Lock (EL1): while the company is locked every other route answers 409 LOCKED; "
+                                    "the app wipes its cached data and shows its cover. lock-state and unlock keep working; "
+                                    "no valid key → 401 LINK_REVOKED."},
+            "panic": {"method": "POST", "path": f"{BASE}/panic", "live": True, "request": {}, "response": {"wipe": "boolean"},
+                      "notes": "Unlink-as-panic (EL1), Owner / Super Admin phones only (others 403): locks the company and "
+                               "ends this phone's link; the app wipes everything."}},
         "reports": reports,
     }  # fmt: skip
 

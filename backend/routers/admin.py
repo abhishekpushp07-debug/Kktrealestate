@@ -7,6 +7,7 @@ from pydantic import Field
 from db import db
 from deps import require
 from services import clock
+from services import emergency_lock as EL
 from services.counters import recompute_all
 from services.immutable import GuardedCollection
 from services.ledger import rebuild
@@ -90,6 +91,7 @@ async def backup_download(rid: str, exp: int = 0, sig: str = ""):
 
     if exp < time.time() or not hmac.compare_digest(sig, signing.sign("backup." + rid, exp)):
         raise ApiError(403, "Link expired or invalid; request a fresh one", "FILE_LINK_INVALID")
+    await EL.gone_home()  # EL1 REQ-1376: backups are the home company's
     r = await db.backup_runs.find_one({"id": rid, "verified": True, "pruned": False}, {"_id": 0})
     if not r:
         raise ApiError(404, "Backup not found", "NOT_FOUND")
@@ -865,6 +867,7 @@ async def prune_backups(request: Request, user: dict = Depends(require("admin.da
 @router.get("/backups/{backup_id}/download")
 async def download_backup(backup_id: str, token: str):
     """Short-lived (15 min) tokenised link — no bearer needed so the browser can download directly."""
+    await EL.gone_home()  # EL1 REQ-1376
     from datetime import UTC, datetime
 
     from fastapi import Response

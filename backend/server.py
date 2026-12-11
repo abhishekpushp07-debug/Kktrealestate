@@ -62,6 +62,7 @@ from routers import (
     dashboard_widgets,
     demo_refresh,
     documents,
+    emergency_lock,
     flats,
     history,
     home,
@@ -1115,6 +1116,7 @@ for r in (
     site_reports.router,  # CX: Site Reports (SitePe), home company only
     owner_app.router,  # OA1: owner app link / unlink / lock-state / me, home company only
     owner_app.admin,
+    emergency_lock.router,  # EL1: Settings → Emergency Lock, home company only
 ):
     api_router.include_router(r)
 

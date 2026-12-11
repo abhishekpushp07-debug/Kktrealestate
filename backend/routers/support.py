@@ -10,6 +10,7 @@ import supa
 from core import company_scope as cs
 from db import db
 from deps import project_scope_filter, require, require_any
+from services import emergency_lock as EL
 from services import heic
 from services.filesig import sniff
 from services.signing import photo_link as _photo_link
@@ -453,6 +454,7 @@ async def photo_img(photo_id: str, request: Request, exp: int = 0, sig: str = ""
         "signed link on host",
     )
     # MC3-r1: a no-user signed link runs as the company its signature binds (never the home default)
+    EL.gone(c)  # EL1 REQ-1376: a locked company's signed link answers as not found
     cs.set_company(c or None)
     m = await db.construction_photos.find_one(
         {"id": photo_id, "company_id": c, "is_active": True},

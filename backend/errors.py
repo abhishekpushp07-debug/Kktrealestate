@@ -107,7 +107,7 @@ ERRORS: dict[str, tuple[int, ...]] = {
     "LEGACY_GONE": (410,),
     "LINK_EXPIRED": (409, 410),
     "LINK_REVOKED": (401, 410),
-    "LOCKED": (423,),
+    "LOCKED": (423, 409),  # 409: EL1 Emergency Lock
     "MFA_ENABLED": (409,),
     "MFA_INVALID": (
         400,
@@ -246,6 +246,9 @@ ERRORS: dict[str, tuple[int, ...]] = {
     "NO_PIN": (409,),  # B3
     "NO_SUCH_COMPANY_CODE": (404,),  # B3
     "OWNER_ONLY": (403,),  # B3
+    "BAD_LOCK_CODE": (422,),  # EL1
+    "BAD_UNLOCK_CODE": (422,),  # EL1
+    "WRONG_PASSWORD": (403,),  # EL1: the Owner's password before setting the codes
     "OWNER_OR_SUPER_ADMIN_ONLY": (403,),  # B3
     "PHONE_HAS_LOGIN": (409,),  # B3
     "PIN_MISMATCH": (422,),  # B3

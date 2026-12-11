@@ -13,6 +13,7 @@ from core import company_scope as cs
 from db import db
 from deps import create_access_token, enforce_rate_limit, get_current_user
 from routers.auth import RT_COOKIE, _hash_token, _login_event, _mfa_policy_requires, _token_response, hash_password
+from services import emergency_lock as EL
 from services import staff_auth as S
 from utils import ApiError, StrictModel, base_doc, client_ip, new_id, now_iso, write_audit
 
@@ -61,6 +62,7 @@ async def request_access(body: RequestIn, request: Request):
     if not phone:
         raise ApiError(422, "Enter a 10-digit mobile number", "BAD_PHONE")
     S.check_pin(body.pin, phone)
+    await EL.refuse_lock_pin(c["id"] if c else None, body.pin)  # EL1 REQ-1372
     if body.pin != body.confirm_pin:
         raise ApiError(422, "PINs do not match", "PIN_MISMATCH")
     cid = c["id"]
@@ -103,11 +105,37 @@ async def _fail(request: Request, ident: str, reason: str, user_id: str | None =
 
 @auth_router.post("/login")
 async def pin_login(body: PinLoginIn, request: Request, response: Response):
+    """EL1: a wrong PIN (401) or a locked PIN (423) is also an Emergency Lock try (REQ-1373/1378/1379)."""
     await enforce_rate_limit(f"login:{client_ip(request)}", 10, 60)  # the same IP limit as email login
+    found: dict = {}
+    try:
+        return await _pin_login(body, request, response, found)
+    except ApiError as e:
+        if e.code not in ("INVALID_CREDENTIALS", "PIN_LOCKED"):
+            raise
+        user, c, ip = found.get("user"), found.get("company"), client_ip(request)
+        hidden = not user or len(body.pin) == 10
+        cid = (
+            (user or {}).get("company_id")
+            or (c or {}).get("id")
+            or (await EL.home() if not body.code.strip() else None)
+        )
+        got = await EL.attempt(cid, body.pin, ip, ip, hidden, "website sign-in")
+        if got and user and not hidden:  # REQ: the one wrong-PIN count of a correct EL code is undone
+            await db.users.update_one({"id": user["id"], "pin_failed": {"$gt": 0}}, {"$inc": {"pin_failed": -1}})
+        if got == "locked":
+            raise ApiError(*EL.LOCKED) from None
+        if got == "unlocked":
+            return {"unlocked": True}
+        raise
+
+
+async def _pin_login(body: PinLoginIn, request: Request, response: Response, found: dict):
     phone = S.norm_phone(body.phone)
     ident = S.login_id(body.code, phone)
     c = await S.company_by_code(body.code)
     user = c and phone and await db.users.find_one({"company_id": c["id"], "pin_phone": phone}, {"_id": 0})
+    found.update(user=user or None, company=c or None)
     from services import first_launch
     from services.owner_bootstrap import demo_login_allowed
 
@@ -170,6 +198,7 @@ async def first_pin(body: FirstPinIn, request: Request, response: Response):
     if not user or not user.get("pin_temp"):
         raise ApiError(401, "This step expired — sign in again", "INVALID_TOKEN")
     S.check_pin(body.new_pin, user.get("pin_phone"))
+    await EL.refuse_lock_pin(user.get("company_id"), body.new_pin)  # EL1 REQ-1372
     if body.new_pin != body.confirm_pin:
         raise ApiError(422, "PINs do not match", "PIN_MISMATCH")
     if S.verify_pin(body.new_pin, user.get("pin_hash")):
@@ -214,6 +243,7 @@ async def change_pin(body: ChangePinIn, request: Request, user: dict = Depends(g
     if not S.verify_pin(body.current_pin, full["pin_hash"]):
         raise ApiError(400, "Current PIN is wrong", "INVALID_CREDENTIALS")
     S.check_pin(body.new_pin, full.get("pin_phone"))
+    await EL.refuse_lock_pin(full.get("company_id"), body.new_pin)  # EL1 REQ-1372
     if body.new_pin != body.confirm_pin:
         raise ApiError(422, "PINs do not match", "PIN_MISMATCH")
     await _save_pin(user["id"], body.new_pin, temp=False, keep_rt=request.cookies.get(RT_COOKIE))
@@ -395,6 +425,10 @@ async def set_pin(user_id: str, body: SetPinIn, request: Request, user: dict = D
                                 "$or": [{"pin_phone": phone}, {"phone": phone}]}, {"_id": 1}):  # fmt: skip
         raise ApiError(409, "Another login here already uses this phone", "PHONE_HAS_LOGIN")
     pin = _generate(phone) if body.generate else S.check_pin(body.pin or "", phone)
+    while body.generate and await EL.equals_lock(user["company_id"], pin):  # EL1: never hand out the lock code
+        pin = _generate(phone)
+    if not body.generate:
+        await EL.refuse_lock_pin(user["company_id"], pin)  # EL1 REQ-1372
     own = user_id == user["id"]
     had = bool(target.get("pin_hash"))
     try:
