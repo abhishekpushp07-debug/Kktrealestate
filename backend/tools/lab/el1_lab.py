@@ -133,24 +133,36 @@ def main():
     pub += [f"/api/public/projects/{x['slug']}" for x in items]
     pub += [x["cover_image"] for x in items if str(x.get("cover_image")).startswith("/api/")]  # the CMS media
     pub_before = {x: requests.get(f"{B}{x}", timeout=60).status_code for x in pub}
-    trials = []
-    for _ in range(10):  # Q-317: correct code on worker 1 -> first 409 on worker 2 (a correct staff sign-in)
+    trials, pkey = [], L.link("owner", "dev-el1-owner-q317")
+    for _ in range(10):  # Q-317: correct code on worker 1 -> first 409 on worker 2: sign-in, a web session, the phone
         reset()
+        web = {"Authorization": f"Bearer {L.login('admin')}"}
+        probes = {
+            "sign-in": lambda: staff(a.base2, PIN, L.code, L.phone["admin"])[0].status_code,
+            "web": lambda: requests.get(f"{a.base2}/api/auth/me", headers=web, timeout=30).status_code,  # noqa: B023
+            "phone": lambda: (
+                requests.get(
+                    f"{a.base2}{V1}/catalog", headers={"Authorization": f"Bearer {pkey}"}, timeout=30
+                ).status_code
+            ),  # fmt: skip
+        }
+        assert all(f() != 409 for f in probes.values())
         r, _ = staff(B, LOCK)
-        t0, first2 = time.time(), None
-        while time.time() - t0 < 10:
-            if staff(a.base2, PIN, L.code, L.phone["admin"])[0].status_code == 409:
-                first2 = round(time.time() - t0, 2)
-                break
+        t0, first = time.time(), {}
+        while time.time() - t0 < 10 and len(first) < len(probes):
+            for k, f in probes.items():
+                if k not in first and f() == 409:
+                    first[k] = round(time.time() - t0, 2)
             time.sleep(0.1)
-        trials.append((r.status_code, first2))
+        trials.append((r.status_code, first))
         reset()
         staff(B, UNLOCK)
         time.sleep(6)
-    sec = [x for _, x in trials if x is not None]
+    sec = [max(f.values()) for _, f in trials if len(f) == 3]
     OUT["q317_trials"] = trials
     check("JRN-808 the hidden 6-digit lock → 409 LOCKED (10 of 10)", all(s == 409 for s, _ in trials), trials)
-    check("Q-317 another worker answers 409 within 6 s (10 trials, max)", len(sec) == 10 and max(sec) <= 6, trials)
+    check("Q-317 worker 2: sign-in, web session and phone all 409 within 6 s (10 trials)", len(sec) == 10 and max(sec) <= 6, trials)  # fmt: skip
+    OUT["q317_max_s"] = max(sec) if sec else None
     reset()
     toks = {w: L.login(w) for w in ("owner", "admin", "accounts")}
     L.tok.update(toks)
