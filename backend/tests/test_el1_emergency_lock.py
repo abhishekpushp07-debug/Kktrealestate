@@ -112,6 +112,15 @@ def test_a_wrong_code_answers_exactly_like_a_wrong_pin(el):
     strip = lambda r: (r.json()["code"], r.json()["detail"], r.json()["error"]["message"])  # noqa: E731
     assert strip(wrong_el) == strip(wrong_pin) == strip(ten)
     assert DB.companies.find_one({"id": el["home"]}).get("status") != "Locked"
+    t0 = time.time()  # REQ-1382: every hidden try is a history row and an Owner alert (both written in the background)
+    while time.time() - t0 < 5 and not (
+        DB.audit_logs.find_one({"action": "el.try_refused"}) and DB.notifications.find_one({"kind": "emergency_lock"})
+    ):
+        time.sleep(0.2)
+    assert DB.audit_logs.find_one({"action": "el.try_refused"}) and DB.notifications.find_one(
+        {"kind": "emergency_lock", "company_id": el["home"]}
+    )
+    assert "583920" not in str(DB.audit_logs.find_one({"action": "el.try_refused"}))  # never the code
 
 
 def test_lock_curtains_the_company_and_unlock_lifts_it(el):
@@ -122,7 +131,9 @@ def test_lock_curtains_the_company_and_unlock_lifts_it(el):
     DB.doc_verifications.insert_many([{"code": "ELKKT0001", "company_id": home, "doc_type": "Receipt", "number": "R-1", "date": "2026-12-01"},
                                       {"code": "ELOTH0001", "company_id": other["id"], "doc_type": "Receipt", "number": "R-2", "date": "2026-12-01"}])  # fmt: skip
     old = {"Authorization": f"Bearer {session_token('admin@kkt.in', TEST_PASSWORD)}"}
-    counts = {c: DB[c].count_documents({}) for c in ("bookings", "payments", "customers", "leads")}
+    counts = lambda: {c: (DB[c].count_documents({}), sum(x.get("amount") or 0 for x in DB[c].find({}, {"amount": 1})))  # noqa: E731
+                      for c in ("bookings", "payments", "demands", "refunds", "customers", "leads")}  # fmt: skip
+    before = counts()
     try:
         r = _staff(LOCK)
         assert r.status_code == 409 and r.json()["code"] == "LOCKED", r.text
@@ -138,6 +149,14 @@ def test_lock_curtains_the_company_and_unlock_lifts_it(el):
         )
         assert r.status_code == 409, r.text
         assert requests.get(f"{API}/portal/config", timeout=30).status_code == 404
+        acc = DB.portal_accounts.find_one({"company_id": home, "login_phone": {"$nin": [None, ""]}}, {"login_phone": 1})
+        if acc:  # a locked company's portal login answers as not found
+            pl = requests.post(f"{API}/portal/auth/login", json={"phone": acc["login_phone"], "password": "Wrong-pw-1"},
+                               headers=_ip(), timeout=30)  # fmt: skip
+            assert pl.status_code == 404, pl.text
+        med = DB.cms_media.find_one({"company_id": home, "is_active": {"$ne": False}}, {"id": 1})
+        if med:  # the published website's own media keep loading
+            assert requests.get(f"{API}/public/media/{med['id']}", timeout=30).status_code in (200, 304)
         assert requests.get(f"{API}/public/verify/ELKKT0001", timeout=30).json()["valid"] is False
         assert (
             requests.get(f"{API}/public/verify/ELOTH0001", timeout=30).json()["valid"] is True
@@ -160,7 +179,7 @@ def test_lock_curtains_the_company_and_unlock_lifts_it(el):
             ).status_code
             == 200
         )
-        assert counts == {c: DB[c].count_documents({}) for c in counts}  # REQ-1384: nothing deleted
+        assert counts() == before  # REQ-1384: DB counts and money totals identical after lock → unlock
     finally:
         DB.doc_verifications.delete_many({"code": {"$in": ["ELKKT0001", "ELOTH0001"]}})
 
