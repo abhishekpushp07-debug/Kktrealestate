@@ -166,7 +166,7 @@ def main():
     reset()
     toks = {w: L.login(w) for w in ("owner", "admin", "accounts")}
     L.tok.update(toks)
-    okey = L.link("owner", "dev-el1-owner-sweep")
+    okey = pkey  # max 3 phones per person: the Q-317 phone is reused
     r, _ = staff(B, LOCK)
     check("lock again for the sweep", r.status_code == 409, r.text[:80])
     bad, n = [], 0
