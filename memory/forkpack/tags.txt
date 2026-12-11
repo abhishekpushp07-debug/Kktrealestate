@@ -7,6 +7,7 @@ phase-cm-merged e495622 -> 4b59ef7 MG: cm merged into main (4b59ef7), gate PASS
 phase-cm-merged-attempt1 e3a38ef -> 5bd07fa MG attempt 1 (superseded: final suite found the unregistered owner-app error codes; main reset to pre-merge-oa2)
 phase-el1 dc86321 -> dc86321 EL1 report: REQ/journey → check table, lab meters, gate
 phase-el1-r1 1872685 -> 1872685 EL1-r1 report: Q-317 0.51 s, correct-PIN timing unchanged
+phase-el2 a2bb9da -> a2bb9da EL2: the card's Save says why when disabled (REQ-216); report
 phase-f2m f892c28 -> f892c28 f2m: FIN-2 cheques in hand = definitions.cheques_in_hand(period end), whatever the cheque date (REQ-1327/1328)
 phase-gs 1cff651 -> 5cfb5d4 phase-gs: tools/golden.sh exec's uvicorn so $! is the server; stop() waits for a free port (max 20 s) or fails loudly. Proof: record x2 back to back, base2 recorded both times, port 8061 free after all 4 stops, noise 0 paths. Tools only. Tagged 2026-12-10 19:21 UTC.
 phase-ha-merged 02cf7c6 -> d8504bd HA: ha merged into main (d8504bd), gate PASS
