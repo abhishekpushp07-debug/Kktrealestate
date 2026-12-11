@@ -293,6 +293,22 @@ def platform_setting(x) -> bool:
 
 LOCKED: set = set()  # EL1: locked company ids (company_home.lock_loop every 2 s; the locking worker at once)
 SUSPENDED: set = set()  # MC2: suspended company ids (company_home refreshes every 5 s; the console sets it at once)
+LOCK_GEN = [0]  # EL1-r2: +1 on every lock/unlock in this worker; a LOCKED read begun before it is dropped
+
+
+def set_locked(cid: str, on: bool) -> None:
+    (LOCKED.add if on else LOCKED.discard)(cid)
+    LOCK_GEN[0] += 1
+
+
+def apply_locked(ids, gen: int) -> None:
+    """Replace LOCKED with a fresh read — unless a lock/unlock happened here after that read began."""
+    if gen != LOCK_GEN[0]:
+        return
+    LOCKED.clear()
+    LOCKED.update(ids)
+
+
 BOOT = {"done": False}  # the API server loads the lock itself (services.company_home) and sets this at start-up
 DEFAULT = {"id": None}  # a process the server did not start (a tool, a test's second process): the home company
 

@@ -138,13 +138,13 @@ class CompanyContextMiddleware:
 
 
 async def refresh_modes() -> dict:
+    gen = cs.LOCK_GEN[0]
     with cs.platform("scope switch"):
         rows = await db.scope_modes.find({}, {"_id": 0, "collection": 1, "mode": 1}).to_list(None)
         st = await db.platform_settings.find_one({"key": "mc1_stamping"}, {"_id": 0, "value": 1})
         sus = await db.companies.find({"status": "Suspended"}, {"_id": 0, "id": 1}).to_list(None)
         locked = await db.companies.find({"status": "Locked"}, {"_id": 0, "id": 1}).to_list(None)
-    cs.LOCKED.clear()
-    cs.LOCKED.update(c["id"] for c in locked)  # EL1: lock_loop keeps it within 2 s
+    cs.apply_locked([c["id"] for c in locked], gen)  # EL1: lock_loop keeps it within 2 s
     cs.SUSPENDED.clear()
     cs.SUSPENDED.update(c["id"] for c in sus)  # MC2: every worker within 5 s; the console's own worker at once
     cs.MODES.clear()
@@ -153,14 +153,18 @@ async def refresh_modes() -> dict:
     return dict(cs.MODES)
 
 
+async def refresh_locked() -> None:
+    gen = cs.LOCK_GEN[0]
+    with cs.platform("EL: locked set"):
+        ids = await db.companies.distinct("id", {"status": "Locked"})
+    cs.apply_locked(ids, gen)  # EL1-r2: a read begun before a lock/unlock here never writes the old state back
+
+
 async def lock_loop() -> None:
     while True:  # EL1 Q-317: the LOCKED set alone every 2 s (one small read); the rest of the MC1 loop stays at 5 s
         await asyncio.sleep(2)
         try:
-            with cs.platform("EL: locked set"):
-                ids = await db.companies.distinct("id", {"status": "Locked"})
-            cs.LOCKED.clear()
-            cs.LOCKED.update(ids)
+            await refresh_locked()
         except Exception:
             log.warning("locked-set refresh failed", exc_info=True)
 

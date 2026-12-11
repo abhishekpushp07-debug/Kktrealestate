@@ -137,7 +137,7 @@ async def lock(cid: str, via: str, ip: str, dev: str) -> None:
         await db.companies.update_one(
             {"id": cid}, {"$set": {"status": "Locked", "locked_at": now_iso(), "updated_at": now_iso()}}
         )
-    cs.LOCKED.add(cid)
+    cs.set_locked(cid, True)
     with cs.use_company(cid, "el.lock"):
         await db.users.update_many({"company_id": cid}, {"$inc": {"session_epoch": 1}})
         ids = [u["id"] for u in await db.users.find({"company_id": cid}, {"_id": 0, "id": 1}).to_list(None)]
@@ -153,7 +153,7 @@ async def unlock(cid: str, via: str, ip: str, dev: str) -> None:
         await db.companies.update_one(
             {"id": cid}, {"$set": {"status": "Active", "unlocked_at": now_iso(), "updated_at": now_iso()}}
         )
-    cs.LOCKED.discard(cid)
+    cs.set_locked(cid, False)
     await _history(cid, "el.unlocked", "Company unlocked", ip, dev, via)
     _bg(_alert(cid, "Company unlocked (Emergency Lock)", ip, dev))
 
