@@ -30,3 +30,22 @@
 - Static (gate step): 53/53. Changed modules (EL1 + EL2 + OpenAPI snapshot + MC0 map + permission matrix + static set): 78/78 on a745c92.
 - Frontend build: OK on the final tip (also the build the lab served).
 - Regenerated: OpenAPI snapshot (EL routes left out of the schema), permission matrix (+ lock-pulse, token-only), MC0 map (+ lock-pulse). Owner-app docs unchanged ("docs match the code").
+
+## EL2-r1 (iteration_81 bug: a browser that went white by itself stayed white after the unlock)
+- `Curtain` asks the server through the refresh-cookie path (`POST /auth/refresh`): on load, every 5 s while the tab is visible, and on focus.
+  - **409 LOCKED → stay white.** Any other answer (401 because the lock ended every session, or 200) → `curtain.lower()` in every tab (BroadcastChannel) → /login.
+  - It never lifts without a server answer, and there is no token-less "is locked?" route.
+  - The session's CSRF value is kept for the white tab (sessionStorage `kkt.wc`, shared with the other tabs) so that refresh can still be asked.
+- Server: a refresh token revoked **by a lock** now answers `401 SESSION_ENDED`. Before, it went through the reuse alarm, which revoked all of that user's sessions, including a fresh sign-in after the unlock.
+- Side effect: a tab with no session at all (lock typed on the bare sign-in page) gets 401 on its first check. It goes back to the normal sign-in page, which shows no data; locking again is typing the code again.
+- The Curtain box concern is moot. An already-unlocked tab lifts on load (≈ 1 s) before anything can be typed. Lab: `el_tries_added` = 0 over the whole flow.
+- Lab flow (`flow.py`, `flow_r1.json`), PASS:
+  - A1/A2 white by the pulse in 2.8 / 4.1 s;
+  - a reload while locked stays white (flag 1);
+  - browser B types the unlock code in its PIN box → A2 reloads → sign-in page in about 1 s;
+  - A1, with no reload, lifts by itself in ≤ 7 s;
+  - both flags cleared.
+- Tests: `test_a_reload_under_the_lock…` now also proves SESSION_ENDED and that a fresh session survives the white tab's check.
+- Gate:
+  - ONE sa: 1,700 passed, 1 failed. `test_b2_history::test_cursor_pages_ordered…` was off by one (4201 vs 4202 Booking audit rows); the same shard file list re-run passed 503/503, so it is a one-off.
+  - Changed modules 28/28 + 24/24; static 53/53; the frontend build is the one the lab served.

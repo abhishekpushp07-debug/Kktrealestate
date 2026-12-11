@@ -1,0 +1,17 @@
+{
+ "a1_white_by_pulse_s": 2.71,
+ "a2_white_by_pulse_s": 4.14,
+ "locked_reload_stays_white": true,
+ "flag_while_locked": "1",
+ "b_screen_after_unlock_white": false,
+ "a2_reload_white_gone_s": 1.08,
+ "a2_on_sign_in_page": true,
+ "a1_lifted_by_itself_s": 4.86,
+ "a1_on_sign_in_page": true,
+ "flags_after": [
+  null,
+  null
+ ],
+ "el_tries_added": 0,
+ "PASS": true
+}
