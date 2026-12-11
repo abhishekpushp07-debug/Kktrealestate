@@ -130,7 +130,8 @@ async function doRefresh() {
   const { data } = await axios
     .post(`${API}/auth/refresh`, {}, { withCredentials: true, headers: csrfHeaders() })
     .catch((e) => {
-      if (e.response?.status === 409 && e.response.data?.code === "LOCKED") curtain.raise(); // EL2
+      if (e.response?.status === 409 && e.response.data?.code === "LOCKED")
+        curtain.raise(tokens.csrf); // EL2
       throw e;
     });
   tokens.set(data.access_token, data.csrf_token);
@@ -169,8 +170,9 @@ api.interceptors.response.use(
       lastError.at = Date.now();
     }
     if (response?.status === 409 && response.data?.code === "LOCKED") {
+      const c = tokens.csrf;
       tokens.clear(); // EL2: the company is locked — drop the session and show the plain white curtain
-      curtain.raise();
+      curtain.raise(c);
     }
     if (
       response?.status === 409 &&

@@ -49,7 +49,11 @@ def test_a_reload_under_the_lock_gets_409_not_the_sign_in_form(el):  # noqa: F81
     assert r.status_code == 409 and r.json()["code"] == "LOCKED", r.text  # the website shows the curtain
     assert _staff(UNLOCK).json() == {"unlocked": True}
     time.sleep(3)
-    assert s.post(f"{API}/auth/refresh", json=body, timeout=30).status_code == 401  # sessions stay ended
+    fresh = requests.post(f"{API}/auth/login", json={"email": "admin@kkt.in", "password": TEST_PASSWORD}, headers=_ip(), timeout=30).json()  # fmt: skip
+    r = s.post(f"{API}/auth/refresh", json=body, timeout=30)  # a white tab asking after the unlock (EL2-r1)
+    assert r.status_code == 401 and r.json()["code"] == "SESSION_ENDED", r.text  # sessions stay ended …
+    r = requests.post(f"{API}/auth/refresh", json={"refresh_token": fresh["refresh_token"]}, timeout=30)
+    assert r.status_code == 200, r.text  # … and that probe is not a reuse alarm: the new session lives
 
 
 def test_the_lock_pulse_answers_from_the_token_alone(el):  # noqa: F811
