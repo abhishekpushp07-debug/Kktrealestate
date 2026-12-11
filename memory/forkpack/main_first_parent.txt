@@ -1,3 +1,5 @@
+7a2e58e docs: orchestrator's phaseEL edits; FORK_GUIDE backlog smalls (a1a jewels order dependence before R10, b3 fake_xff flake note)
+a7daf22 forkpack: el1 — main_r7_to_main.patch.gz regenerated (1075 files), tags/branches/SHA256SUMS
 ed2ed7b docs: FORK_GUIDE backlog small (frontend calls a route the role cannot use)
 ee847d6 docs: Release 9 report + owner notes + evidence; FORK_GUIDE; forkpack lists
 bf99b37 R9: merge main (docs/memory only since R8)
