@@ -1,0 +1,49 @@
+{
+  "iteration": 81,
+  "phase": "R10 (Emergency Lock EL1+EL2)",
+  "passed": 13,
+  "failed": 1,
+  "retest_needed": true,
+  "bugs": [
+    {
+      "severity": "high",
+      "title": "After unlock, a browser that went white on its own (another device/browser) stays white forever, even after reload",
+      "criterion": "Unlock from under the curtain (admin@kkt.in can sign in again)",
+      "evidence": "Browser check el-lock-unlock-pin-box: the admin@kkt.in context turned white in about 4.4 s (good). The unlock was typed in a different browser context and the sign-in page came back there. Then the admin context opened /dashboard and was still white: 'curtain count=1 kkt.w=1 url=.../dashboard'. The flag sessionStorage 'kkt.w'=1 (frontend/src/lib/curtain.js) is cleared only by curtain.lower(). That runs only after an unlock in the same browser (StaffSignIn / Curtain box, or a BroadcastChannel message between tabs of the same browser). No API answer or pulse ever lowers it. Backend cross-check is healthy: POST /api/auth/login admin@kkt.in -> 200, and pytest test_tscheck_el3_lock_unlock shows /auth/me 200 on a fresh login after the unlock. So the staff member's own tab never shows the sign-in page again. They would have to close the tab or type the unlock code (which counts as a wrong EL try once unlocked). Journey says 'the curtain lifts; every user must sign in again'. Suggested fix: when the flag is set and a request (for example the lock-pulse or the sign-in page answer) comes back without 409 LOCKED, lower the curtain and go to /login."
+    }
+  ],
+  "action_items": [
+    {
+      "type": "note",
+      "detail": "Backend el2 (set codes) passed on its first run. A rerun failed at the first PUT because of the designed 5 saves / 15 min per Owner limit (el-set rate limit), not because of the app. The browser check el-set-codes-ui passed later and re-saved the codes."
+    },
+    {
+      "type": "note",
+      "detail": "Wrong EL tries used: 127.0.0.1 (pytest) 4 in the window, browser egress IP 35.193.209.116 = 3. No device block happened. Reruns of el3/el5 from localhost within 15 min of each other can trigger the 60-min device block, so space them out."
+    },
+    {
+      "type": "info",
+      "detail": "End state: KKT is UNLOCKED, codes are SET (status Set, set_at 2026-12-11T12:51Z), admin@kkt.in signs in (200). Test codes were added to /app/memory/test_credentials.md under 'Emergency Lock test codes (preview)'."
+    },
+    {
+      "type": "note",
+      "detail": "Public/portal checks need the X-Rate-Limit-Bypass test header. Without it, /api/public/* and /api/portal/* answer 404 even when unlocked, because the surfaces are parked on preview. With the header: unlocked 200/200/200, locked 200/200/404, after unlock 200/200/200."
+    }
+  ],
+  "checks": [
+    {"criterion": "The Emergency Lock card is only for the home Owner", "name": "test_tscheck_el1_card_owner_only.py", "lane": "backend", "status": "passed", "evidence": "Owner /auth/me el_card=true, GET /api/emergency-lock 200 {set,...}; admin el_card=false, GET 403/404; TS7101 el_card=false, GET 404"},
+    {"criterion": "The Emergency Lock card is only for the home Owner", "name": "el-card-owner-only", "lane": "browser", "status": "passed", "evidence": "KKT Owner Settings shows emergency-lock-card with Hinglish text and status pill, no digits; admin@kkt.in and TS7101 Owner Settings: card count 0"},
+    {"criterion": "Setting the codes", "name": "test_tscheck_el2_set_codes.py", "lane": "backend", "status": "passed", "evidence": "PUT /api/emergency-lock 111111 / 123456 lock -> 422 BAD_LOCK_CODE, 1234567890 unlock -> 422 BAD_UNLOCK_CODE, wrong password -> 403, valid -> 200 {set:true}; GET has no digits (rerun hit the designed 5/15min limit, see note)"},
+    {"criterion": "Setting the codes", "name": "el-set-codes-ui", "lane": "browser", "status": "passed", "evidence": "Lock 123456 -> toast 'Choose another lock code'; 482915/7391046285 -> 'Codes save ho gaye', status 'Set', fields cleared, page HTML contains neither code"},
+    {"criterion": "Lock from the staff sign-in PIN box / Unlock from under the curtain", "name": "test_tscheck_el3_lock_unlock.py", "lane": "backend", "status": "passed", "evidence": "staff login empty code/phone pin 482915 -> 409 LOCKED; admin /auth/me -> 409 LOCKED; wrong 10-digit -> 401; unlock -> 200 {unlocked:true}; old admin token 401; new login 200; bookings total same as before"},
+    {"criterion": "Lock from the staff sign-in PIN box", "name": "el-lock-unlock-pin-box (lock part)", "lane": "browser", "status": "passed", "evidence": "Submitting 482915 -> page white, body text empty; idle admin@kkt.in context turned white after 4402 ms"},
+    {"criterion": "Unlock from under the curtain", "name": "el-lock-unlock-pin-box", "lane": "browser", "status": "failed", "evidence": "/login under the curtain: one unlabeled input, no text; a wrong 9999999992 clears the box; 7391046285 brings back login-tabs. BUT the admin context that went white stays white after the unlock and a reload of /dashboard: curtain=1, sessionStorage kkt.w=1"},
+    {"criterion": "Public marketing site up, portal down while locked", "name": "test_tscheck_el4_public_portal.py", "lane": "backend", "status": "passed", "evidence": "with the test header: before [200,200,200], locked GET /public/home, /public/projects, /portal/config = [200,200,404], after unlock [200,200,200]"},
+    {"criterion": "A wrong lock code looks like a wrong PIN", "name": "test_tscheck_el5_wrong_lock_like_wrong_pin.py", "lane": "backend", "status": "passed", "evidence": "pin 590317 empty code -> 401 INVALID_CREDENTIALS 'Company code, phone or PIN is wrong' == TS7101 wrong PIN; admin /auth/me 200 (not locked)"},
+    {"criterion": "A wrong lock code looks like a wrong PIN", "name": "el-wrong-lock-looks-like-wrong-pin", "lane": "browser", "status": "passed", "evidence": "UI: TS7101 wrong PIN and 590317 empty code/phone both 401 + 'Company code, phone or PIN is wrong'; no curtain; admin login 200"},
+    {"criterion": "Other companies are not affected", "name": "test_tscheck_el6_other_companies.py", "lane": "backend", "status": "passed", "evidence": "KKT locked: TS7101 Owner login 200, /auth/me 200, /dashboard/home 200; TS7101 wrong phone + 482915 / 7391046285 -> 401; after unlock admin 200"},
+    {"criterion": "Other companies are not affected", "name": "el-other-company-unaffected", "lane": "browser", "status": "passed", "evidence": "KKT locked via API (409); TS7101 wrong phone + 6/10 digits -> normal wrong-PIN message, no curtain; TS7101 Owner signs in, Home + Customers open, no curtain; unlock 200"},
+    {"criterion": "EL stays invisible to non-Owners", "name": "test_tscheck_el7_invisible.py", "lane": "backend", "status": "passed", "evidence": "admin openapi.json has no emergency/lock-pulse//panic; admin /history and /audit-logs have no el.* or 'locked company' rows; /admin/ops and /health have no 'emergency' text; Owner /audit-logs shows el.locked and el.unlocked"},
+    {"criterion": "EL stays invisible to non-Owners", "name": "el-history-owner-only", "lane": "browser", "status": "passed", "evidence": "admin History page has no Emergency/locked-company text; KKT Owner History shows 'unlocked company' and 'locked company' rows"}
+  ]
+}

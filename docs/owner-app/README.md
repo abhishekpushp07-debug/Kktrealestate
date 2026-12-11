@@ -4,29 +4,30 @@
 
 - **Every report** with its 10 points is in [`REPORTS.md`](REPORTS.md).
 - **The machine-readable contract**, with one sample answer per report, is [`contract.json`](contract.json).
-- **What is live (OA2 + OA3a):** `POST /link` (ask), `GET /link` (poll), `POST /unlink`, `GET /lock-state`, `GET /me`, `GET /catalog`, `GET /reports/{id}` for **FIN-1, FIN-2, FIN-3, INV-1, PRJ-1, CUS-1, SAL-1, UNI-BOOK, CASH-DAY and HISTORY**, `GET /health` and `POST /unlock` (see §12). Every other report answers `404 REPORT_NOT_FOUND` until its pocket (OA3a: CUS-1; OA3b: the rest) and is not in the catalog. Build those against the contract and its samples.
+- **What is live (OA2 + OA3a + EL1):** `POST /link` (ask), `GET /link` (poll), `POST /unlink`, `POST /panic` (§5), `GET /lock-state` (§6), `GET /me`, `GET /catalog`, `GET /reports/{id}` for **FIN-1, FIN-2, FIN-3, INV-1, PRJ-1, CUS-1, SAL-1, UNI-BOOK, CASH-DAY and HISTORY**, `GET /health` and `POST /unlock` (see §12). Every other report answers `404 REPORT_NOT_FOUND` until its pocket (OA3a: CUS-1; OA3b: the rest) and is not in the catalog. Build those against the contract and its samples.
 
 ## 1. Name and look
 - **Name:** हिंदू (launcher label "हिंदू"). Package suggestion: `in.kkt.hindu`.
 - **Look:**
   - The opening screen is calm and devotional.
   - Inside, the app is clean and businesslike: white or deep-navy cards, ₹ with Indian grouping (₹1,27,91,781), large readable figures.
-- **Words:** English labels inside (the website's words). The opening screen carries only "श्री राम दरबार".
+- **Words:** English labels inside (the website's words). The cover carries only the day's deity name in Devanagari (§2).
 
-## 2. Opening screen (every time the app opens)
-- **Title:** "श्री राम दरबार", centred near the top. Nothing else is written: no logo, no company name, no "PIN" label.
-- **Photos:** 20 swipeable, full-bleed, aesthetic devotional photos with soft dots below. They never auto-advance while a finger is down.
-  - Ram Darbar, Hanuman ji, Shiv ji, Shiv Parivar, Maa Durga, Krishna ji, Radha Krishna, Kali Maa, Brahma-Vishnu-Mahesh.
-  - Ganesh ji, Maa Lakshmi, Maa Saraswati, Sita-Ram, Ram Lalla, Vishnu ji (Shesh-shayi), Maa Parvati, Kartikeya ji, Maa Annapurna, Surya Dev and a temple aarti scene.
+## 2. Opening screen — the cover (every time the app opens)
+> Owner's decision (Dec 2026) overrides the earlier "20 photos / श्री राम दरबार".
+- **Pictures:** exactly **5 devotional pictures**: Shiv ji, Vishnu ji, Krishna ji, Ram ji, Mata Durga. Full-bleed, aesthetic.
+  - **One per day**, rotating by the phone's date (day number mod 5, the same on every phone that day). The user may swipe to change it; there are no dots and no auto-advance.
   - **Use royalty-free or generated images only; never copyrighted photos.** Bundle them in the app at about 1080 × 1920, WebP, ≤ 250 KB each.
+- **Title:** only that deity's name in Devanagari, centred near the top. Shiv ji → "महादेव", Vishnu ji → "श्री विष्णु", Krishna ji → "श्री कृष्ण", Ram ji → "श्री राम", Mata Durga → "माँ दुर्गा". **Nothing else is written:** no logo, no company name, no "PIN" label.
 - **Hidden PIN:** there is **no visible box and no keypad**.
   - An invisible focused input means tapping anywhere brings the phone keyboard up.
   - Typed digits show nothing: no dots, no vibration.
+  - **Sending:** the digits go to the server (`POST /unlock`, §6) when typing stops for 1.5 s after 6 digits, or at once at the 10th digit (the unlock code is 10 digits). Then they are cleared silently.
   - **Right PIN:** Home opens at once.
-  - **Wrong PIN:** nothing visible changes. The digits are cleared silently after 4–6 digits or 3 s without typing.
-  - **After 5 wrong tries:** all typing is silently ignored for **15 minutes**. The screen looks exactly the same. A right PIN resets the count.
+  - **Wrong PIN:** nothing visible changes. The digits are cleared silently.
+  - **After 5 wrong tries:** the server's own PIN lock (15 minutes) answers every try as wrong. The screen looks exactly the same. A right PIN resets the count.
   - The company code is **never** asked here.
-- **Not linked yet:** the same Darbar screen, plus one small "Link this phone" text button at the bottom.
+- **Not linked yet:** the same cover, plus one small "Link this phone" text button at the bottom.
 
 ## 3. Inside the app (after the right PIN)
 - **Home:** company name, "as of" date and time, and ten headline cards. Tapping a card opens its report.
@@ -48,7 +49,7 @@
 - **Pull to refresh** everywhere. The server caches answers ≤ 3 minutes.
 
 ## 4. Linking a phone (first time only)
-1. On the Darbar screen tap "Link this phone".
+1. On the cover tap "Link this phone".
 2. Enter **company code + phone number + PIN**: the person's website staff login (an Owner, or a partner with their own PIN).
 3. `POST /link` (with a `device_id` and a `device_name`) answers `pending` and a one-time `poll_secret`. The app shows "Waiting for the Owner to approve this phone on the website".
    - A wrong code, phone or PIN, or a person whose role lacks Owner app access, all get the same refusal. 5 wrong PINs lock that company + phone for 15 minutes (the website's own PIN lock).
@@ -58,23 +59,30 @@
    - The app polls `GET /link` with `Authorization: Bearer <poll_secret>` every 15 s while open. Pending → `401 LINK_PENDING`; rejected or expired → `401 LINK_REVOKED`.
    - The first poll after approval returns the **device key**, once. Keep it in the Android Keystore; it is never shown again. Send it as `Authorization: Bearer <device key>` on every call.
    - `GET /me` then answers the person's name, role and company.
-5. From then on, the PIN typed on the Darbar screen is checked against the PIN set at linking. The app keeps only a salted hash, never the PIN.
+5. From then on, every entry typed on the cover goes to `POST /unlock` (§6). The server checks the person's own website PIN. The app keeps no PIN and no PIN hash.
 - **Partners:** each partner links their own phone with their own login and PIN, and the Owner approves each one.
   - A partner sees exactly what their website rights allow. Without P5 rights there are no P5 figures at all.
 - **One phone, one person:** linking a second person on the same phone replaces the first (after a confirm).
 
-## 5. Unlink
-- **From the app:** Settings → "Unlink this phone" → confirm → `POST /unlink`.
-  - The app then **wipes everything**: token, cached answers, remembered filters and PIN hash.
-  - It returns to the empty Darbar screen with only "Link this phone".
+## 5. Unlink — and panic
+- **"Unlink this phone" (Settings) depends on who is linked** (`GET /me` → role):
+  - **Owner or Super Admin:** it is the **company panic**. One confirm: "पूरी कंपनी लॉक करें?" → `POST /panic` → answer `200 {"wipe": true}` → wipe everything → the empty cover with only "Link this phone". The server locks the whole company (like the 6-digit lock code) and ends this phone's link.
+  - **Every other role:** the normal unlink. Confirm → `POST /unlink` → wipe everything → the empty cover. Nothing is locked.
+  - "Wipe everything" = the device key, cached answers and remembered filters.
+- `POST /panic` from a non-Owner / non-Super-Admin link → `403 OWNER_OR_SUPER_ADMIN_ONLY` (the app never sends it for them).
 - **From the website:** the Owner can revoke a phone. On its next call the app gets `401 LINK_REVOKED` and wipes everything the same way, without saying why.
 - **The key also ends at once** when the person's website account is deactivated, their role loses Owner app access, or the company is suspended. A website PIN change does not end it.
 
-## 6. Emergency lock (EL)
-- The app checks `GET /lock-state` on every open and refresh. A `409 LOCKED` answer counts too.
-- Until EL is built, a valid key always gets `{"locked": false}`.
-- **Locked:** a **plain white screen**, with no text, no Darbar and no way back until the lock is lifted on the website. Cached data stays encrypted and hidden.
-- **Lifted:** the next open shows the Darbar screen again.
+## 6. Emergency lock (EL) — the real server (EL1)
+- **The two codes** are set by the Owner on the website (Settings → Emergency Lock): a **6-digit lock code** and a **10-digit unlock code**. They can be typed into the cover's hidden PIN like any PIN; the app never knows which is which.
+- **`POST /unlock {"pin": "<6 or 10 digits>"}`** (key in `Authorization: Bearer <device key>`). The answers:
+  - `200 {"ok": true}` → the right app PIN: open Home.
+  - `200 {"ok": false}` → wrong (also a wrong lock/unlock code, a PIN lockout, or a company throttle): clear silently, stay on the cover.
+  - `409 {"code": "LOCKED"}` → **locked now** (this entry was the lock code, or the company is already locked): wipe cached answers and filters, **keep the device key**, show the cover.
+  - `200 {"ok": false, "unlocked": true}` → the 10-digit unlock code lifted the lock: stay on the cover; the next right PIN opens Home.
+- **`GET /lock-state`** → `200 {"locked": true|false}`. It works while locked (like `/unlock`). Call it on open, on every return to the foreground, and every 15 s while inside.
+- **While locked**, every other route (catalog, reports, me, link, unlink, panic) answers `409 {"code": "LOCKED"}`. On any 409 LOCKED: wipe the cached answers and filters at once, keep the key, show the cover. Nothing is shown until `/lock-state` says `false` and a right PIN is typed.
+- The website side: the lock turns every open website screen white (≤ 7 s) and ends all website sessions. Unlocking brings everything back; nothing is deleted.
 
 ## 7. Offline
 - Every report answer opened is cached (encrypted) with its "as of".
@@ -85,10 +93,10 @@
 - **Screenshots and recording:** `FLAG_SECURE` on every window after the PIN, and the preview in recent apps is hidden.
 - **Notifications** carry no data: at most "हिंदू: new update available".
 - **No analytics or crash SDK** may send report data off the phone.
-- **Storage:** the token is kept in the Android Keystore; cached answers are encrypted with a Keystore key and wiped on unlink.
+- **Storage:** the device key is kept in the Android Keystore (Expo: `expo-secure-store`); cached answers are encrypted with a Keystore key and wiped on unlink, on panic and on 409 LOCKED (the key itself only on unlink / panic / LINK_REVOKED).
 
 ## 9. The rules (REQ-1075)
-- **Read-only:** only GET report routes, plus link / unlock / unlink. No entry, edit or delete anywhere.
+- **Read-only:** only GET report routes, plus link / unlock / unlink / panic. No entry, edit or delete anywhere.
 - **Same engine:** every report is built by the website's own engine on the server, so figures can never differ. `matches_website` is the engine's own tie-out.
 - **P5 / Account-only** rules are exactly the website's, per linked person. An Account-only answer has no P5 key at all.
 - **Company-scoped:** every answer is for the linked company only (the MC1 company guard).
@@ -101,7 +109,7 @@
 | 401 `LINK_REVOKED` | wipes everything, then shows the empty screen |
 | 403 `NOT_ALLOWED` | the report is not listed for this person |
 | 404 `REPORT_NOT_FOUND` | "This report is not available" and a catalog refresh |
-| 409 `LOCKED` | plain white screen |
+| 409 `LOCKED` | wipe cached answers + filters (keep the key) → the cover (§6) |
 | 422 `BAD_FILTER` | "Some filters no longer exist — reset?" |
 | 429 `SLOW_DOWN` | waits `Retry-After` seconds and retries silently |
 | 5xx or offline | the cached answer with the offline band |
@@ -111,7 +119,7 @@
 2. **A figure in the app is the website's figure.** If ✗ ever shows, tell the office; do not use the number.
 3. **Your PIN is yours.** Never share it. A partner links their own phone with their own PIN.
 4. **Lost phone? Unlink it from the website at once.** Its data is wiped the next time it connects.
-5. **In doubt, lock.** The emergency lock turns every app white in seconds; lifting it brings everything back.
+5. **In doubt, lock.** The emergency lock (or "Unlink this phone" on an Owner phone) puts every app back to its cover in seconds; lifting it brings everything back.
 6. **No screenshots, no forwarding.** Reports stay inside हिंदू.
 
 ## 12. Reading reports (OA2)
@@ -124,6 +132,6 @@
   - A report the person may not open → `403 NOT_ALLOWED`; not live or unknown → `404 REPORT_NOT_FOUND`.
 - **Fair use:** more than 120 catalog / report calls a minute from one phone → `429 SLOW_DOWN`; wait `Retry-After` seconds.
 - **Health:** `GET /health` needs no key and answers `ok`, `server_time` and `min_app_version` only. If the app is older than `min_app_version`, ask for an update.
-- **Unlock:** `POST /unlock {pin}` checks the person's own website PIN with the website's lock (5 wrong tries in 15 minutes → 15 minutes locked). It answers `{ok: true}` or `{ok: false}` and nothing else, also while locked.
+- **Unlock:** `POST /unlock {pin}` checks the person's own website PIN with the website's lock (5 wrong tries in 15 minutes → 15 minutes locked). Its four answers (ok, wrong, 409 LOCKED, unlocked) are in §6.
 - **History:** every report read is one Global History row "Owner app report viewed · FIN-1" with the person, the device's last 4 and the filters; the same report with the same filters again within 3 minutes folds into that row. Unlock tries are in history too.
 - **Website:** Settings → Owner app → **Report health** (Owner and Super Admin) runs every live report as the Owner and shows ✓ / ✗, the time in ms and any error.
