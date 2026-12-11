@@ -2,6 +2,8 @@ import { useState } from "react";
 import api, { BASE_PATH } from "@/lib/api";
 import { curtain } from "@/lib/curtain";
 
+const WHITE = { background: "#ffffff", colorScheme: "light" }; // literal white: the Night theme remaps bg-white
+
 // EL2 REQ-1386: a plain white screen — no text, no logo, no way back. The sign-in address keeps one unlabeled box.
 function Box() {
   const [v, setV] = useState("");
@@ -32,7 +34,8 @@ function Box() {
         autoFocus
         value={v}
         onChange={(e) => setV(e.target.value.replace(/\D/g, "").slice(0, 10))}
-        className="w-56 border-0 border-b border-neutral-200 bg-white px-2 py-2 text-center text-lg tracking-[.4em] text-neutral-900 outline-none"
+        className="w-56 border-0 border-b px-2 py-2 text-center text-lg tracking-[.4em] outline-none"
+        style={{ ...WHITE, color: "#111", borderColor: "#e5e5e5" }}
         data-testid="curtain-box"
       />
     </form>
@@ -42,7 +45,7 @@ function Box() {
 export function Curtain() {
   const signIn = /\/login\/?$/.test(window.location.pathname);
   return (
-    <div className="fixed inset-0 z-[2147483647] bg-white" data-testid="curtain">
+    <div className="fixed inset-0 z-[2147483647]" style={WHITE} data-testid="curtain">
       {signIn && <Box />}
     </div>
   );
