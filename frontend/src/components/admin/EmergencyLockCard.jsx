@@ -105,6 +105,7 @@ export function EmergencyLockCard() {
       <Button
         type="submit"
         size="sm"
+        why={!ready ? "Password, 6-ank lock code aur 10-ank unlock code bhariye" : undefined}
         disabled={!ready || busy}
         className="bg-ink-950 hover:bg-ink-800"
         data-testid="emergency-lock-save"
