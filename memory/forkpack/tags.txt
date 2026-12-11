@@ -9,6 +9,7 @@ phase-cm-merged-attempt1 e3a38ef -> 5bd07fa MG attempt 1 (superseded: final suit
 phase-el1 dc86321 -> dc86321 EL1 report: REQ/journey → check table, lab meters, gate
 phase-el1-r1 1872685 -> 1872685 EL1-r1 report: Q-317 0.51 s, correct-PIN timing unchanged
 phase-el2 a2bb9da -> a2bb9da EL2: the card's Save says why when disabled (REQ-216); report
+phase-el2-r1 e0e50ca -> e0e50ca EL2-r1 report + lab evidence
 phase-f2m f892c28 -> f892c28 f2m: FIN-2 cheques in hand = definitions.cheques_in_hand(period end), whatever the cheque date (REQ-1327/1328)
 phase-gs 1cff651 -> 5cfb5d4 phase-gs: tools/golden.sh exec's uvicorn so $! is the server; stop() waits for a free port (max 20 s) or fails loudly. Proof: record x2 back to back, base2 recorded both times, port 8061 free after all 4 stops, noise 0 paths. Tools only. Tagged 2026-12-10 19:21 UTC.
 phase-ha-merged 02cf7c6 -> d8504bd HA: ha merged into main (d8504bd), gate PASS
@@ -34,6 +35,7 @@ phase-ob-r1 dbc02b7 -> d589589 phase-ob-r1: tests only. test_main_exits_before_a
 phase-p5t c1494de -> e9498f1 phase-p5t: P5 scans match P5 labels/headers/figures, never identity names (tests only; REQ-1361…1363). Failing R8 order 413 passed; M1 + M2 mutations caught; static 58. Tagged 2026-12-10 17:55 UTC.
 phase-r8f1-merged f868472 -> 78e2b4c R8 D1: r8f1 merged (78e2b4c), gate PASS
 phase-release-10 d3978d5 -> 191a4a1 Release 10: Emergency Lock (EL1-r1 + EL2) + a1a jewels
+phase-release-10.1 b9f76c8 -> 28e73a0 R10.1 patch: EL2-r1
 phase-release-7 296d616 -> cd3112c phase-release-7: Release 7 (orig tag e82003a, published 2026-12-05; a6bdb26 after fork #1; 95ea52b after fork #3). Re-created after fork #4 (2026-12-06 ~18:29 UTC) on cd3112c 'post fork init'. This commit ALSO carries the TF test work (backend/tests/sample_hosts.py, tests/preview_url.py, 27 reworked test files) and the docs made after 95ea52b (ce9a958, 274ee97, later edits) plus the fork-#4 host rewrite in docs/test reports; the app code equals Release 7 (GR3 class-d paths vs old 95ea52b: 0). Tagged 2026-12-06 18:49 UTC by GR3.
 phase-release-8 e9a27f3 -> 4dd911f Release 8: gate PASS (code 78e2b4c; D1 fixed during the gate)
 phase-release-9 6d9f81d -> bf99b37 phase-release-9: R8 + bk3 f2m a2x ob oa3a p5t ub5 gs ob-r1 (+ main docs). Gate 12 rows passed on fc8696e (app code), docs-only merge bf99b37. Tagged 2026-12-10 23:50 UTC.

@@ -5,6 +5,14 @@ backend/db.py
 backend/deps.py
 backend/docs/index_snapshot.json
 backend/docs/openapi/v1.json
+backend/e1_tests/_el.py
+backend/e1_tests/test_tscheck_el1_card_owner_only.py
+backend/e1_tests/test_tscheck_el2_set_codes.py
+backend/e1_tests/test_tscheck_el3_lock_unlock.py
+backend/e1_tests/test_tscheck_el4_public_portal.py
+backend/e1_tests/test_tscheck_el5_wrong_lock_like_wrong_pin.py
+backend/e1_tests/test_tscheck_el6_other_companies.py
+backend/e1_tests/test_tscheck_el7_invisible.py
 backend/e1_tests/test_tscheck_mg_bk2_numbers.py
 backend/e1_tests/test_tscheck_mg_cm_home_fresh.py
 backend/e1_tests/test_tscheck_mg_ka_keepalive.py
@@ -141,6 +149,7 @@ e1_test_reports/iteration_77.json
 e1_test_reports/iteration_78.json
 e1_test_reports/iteration_79.json
 e1_test_reports/iteration_80.json
+e1_test_reports/iteration_81.json
 frontend/public/review/reports-plan/app.js
 frontend/src/App.js
 frontend/src/components/access/SectionAccess.jsx
@@ -305,8 +314,11 @@ memory/qa/phaseCM/fix_evidence/sitecustomize.py
 memory/qa/phaseCM/fix_evidence/test_cm_fresh.py
 memory/qa/phaseCM/fix_evidence/trial_merge.log
 memory/qa/phaseEL/el1_report.md
+memory/qa/phaseEL/el2/a1-after-unlock.png
 memory/qa/phaseEL/el2/curtain.png
 memory/qa/phaseEL/el2/el2_facts.json
+memory/qa/phaseEL/el2/flow.py
+memory/qa/phaseEL/el2/flow_r1.json
 memory/qa/phaseEL/el2/pulse.json
 memory/qa/phaseEL/el2/pulse.py
 memory/qa/phaseEL/el2/settings-admin.png
