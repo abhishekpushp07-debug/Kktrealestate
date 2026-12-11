@@ -1,12 +1,9 @@
-b8d436e docs: phaseR10 requirement (orchestrator)
-a17be38 docs: orchestrator guide edits; R9 independent-test files (iteration_80)
-80c3cde forkpack: a1a — main_r7_to_main.patch.gz regenerated (1075 files), tags/branches/SHA256SUMS
-0a6f5db forkpack: el2 — main_r7_to_main.patch.gz regenerated (1075 files), tags/branches/SHA256SUMS
-f7ceb79 forkpack: el1 — main_r7_to_main.patch.gz regenerated (1075 files), tags/branches/SHA256SUMS
-7a2e58e docs: orchestrator's phaseEL edits; FORK_GUIDE backlog smalls (a1a jewels order dependence before R10, b3 fake_xff flake note)
-a7daf22 forkpack: el1 — main_r7_to_main.patch.gz regenerated (1075 files), tags/branches/SHA256SUMS
-ed2ed7b docs: FORK_GUIDE backlog small (frontend calls a route the role cannot use)
-ee847d6 docs: Release 9 report + owner notes + evidence; FORK_GUIDE; forkpack lists
+8366f2f docs: owner notes wording (panic = when the Android app comes)
+df088d9 docs: Release 10 report + owner notes; backlog small (matrix unread cell before R11)
+191a4a1 R10: merge main docs (R9 docs after bf99b37)
+462d187 R10: merge phase-el2
+2f66132 R10: merge phase-el1-r1
+41f53aa R10: merge phase-a1a
 bf99b37 R9: merge main (docs/memory only since R8)
 fc8696e R9: merge phase-ob-r1
 aa8f682 R9: merge phase-gs
