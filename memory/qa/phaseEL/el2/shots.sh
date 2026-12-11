@@ -14,4 +14,6 @@ for i in $(seq 200); do grep -q "background tasks complete" /var/lib/kkt_lab/bk2
 (python tools/lab/mc4_scan_serve.py --build $B --api http://127.0.0.1:8057 --port 8099 > $O/serve.log 2>&1 &); sleep 3
 DEMO_PASSWORD=$(python -c "import sys;sys.path.insert(0,'tools');from _env import DEMO_PASSWORD;print(DEMO_PASSWORD)") timeout 600 /root/.venv/bin/python /root/el2/shots.py http://127.0.0.1:8099 $O > $O/shots.log 2>&1
 echo "SHOTS rc=$?" >> $O/shots.log
+DEMO_PASSWORD=$(python -c "import sys;sys.path.insert(0,'tools');from _env import DEMO_PASSWORD;print(DEMO_PASSWORD)") timeout 900 /root/.venv/bin/python /root/el2/pulse.py http://127.0.0.1:8099 http://127.0.0.1:8057 $O > $O/pulse.log 2>&1
+echo "PULSE rc=$?" >> $O/pulse.log
 down

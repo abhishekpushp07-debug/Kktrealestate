@@ -1,0 +1,31 @@
+{
+ "trials": [
+  {
+   "requesting_s": 0.83,
+   "idle_visible_s": 1.91,
+   "idle_state": "visible"
+  },
+  {
+   "requesting_s": 0.83,
+   "idle_visible_s": 4.89,
+   "idle_state": "visible"
+  },
+  {
+   "requesting_s": 0.82,
+   "idle_visible_s": 1.44,
+   "idle_state": "visible"
+  },
+  {
+   "requesting_s": 0.83,
+   "idle_visible_s": 5.29,
+   "idle_state": "visible"
+  },
+  {
+   "requesting_s": 0.83,
+   "idle_visible_s": 1.59,
+   "idle_state": "visible"
+  }
+ ],
+ "requesting_max_s": 0.83,
+ "idle_max_s": 5.29
+}
