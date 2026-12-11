@@ -47,7 +47,7 @@ def timing(base, db, home, n):
         )
     ]
     code = db.companies.find_one({"id": home})["company_code"]
-    el, pin = [], []
+    el, pin, diff = [], [], 0
     for i in range(n):
         if i % 10 == 0:
             for c in ("el_tries", "el_state", "el_blocks"):
@@ -55,9 +55,10 @@ def timing(base, db, home, n):
             db.users.update_many({"company_id": home}, {"$set": {"pin_failed": 0}, "$unset": {"pin_locked_until": 1}})
         r1, t1 = staff(base, f"{random.randint(0, 999999):06d}".replace(LOCK, "000001"))
         r2, t2 = staff(base, f"{random.randint(0, 999999):06d}".replace(LOCK, "000001"), code, phones[i % len(phones)])
+        diff += (r1.status_code, r1.text) != (r2.status_code, r2.text)
         if r1.status_code == r2.status_code == 401:
             el.append(t1), pin.append(t2)
-    return {"n": len(el), "el_p50": p(el, 0.5), "pin_p50": p(pin, 0.5), "el_p95": p(el, 0.95), "pin_p95": p(pin, 0.95),
+    return {"n": len(el), "body_or_status_differs": diff, "el_p50": p(el, 0.5), "pin_p50": p(pin, 0.5), "el_p95": p(el, 0.95), "pin_p95": p(pin, 0.95),
             "p50_gap_pct": round(100 * (statistics.median(el) - statistics.median(pin)) / statistics.median(pin), 1)}  # fmt: skip
 
 
@@ -73,7 +74,7 @@ def main():
     from tools.lab.oa2_common import V1, Lab
 
     L = Lab(a.base, a.db)
-    L.people(("owner", "accounts"))
+    L.people(("owner", "admin", "accounts"))
     db, home, B = L.db, L.home, a.base
     owner_h = {"Authorization": f"Bearer {L.tok['owner']}"}
     base_dump = subprocess.run(
@@ -93,9 +94,14 @@ def main():
     OUT["timing_el1"] = timing(B, db, home, a.n)
     OUT["timing_r9"] = timing(a.r9, db.client["kkt_el1_r9"], home, a.n // 2) if a.r9 != "-" else None  # before (R9)
     t = OUT["timing_el1"]
-    check("Q-318 wrong-EL vs wrong-PIN p50 within 15 %", abs(t["p50_gap_pct"]) <= 15, t)
-    for c in ("el_tries", "el_state", "el_blocks"):
-        db[c].delete_many({"company_id": home})
+    check("Q-318 wrong-EL vs wrong-PIN: same body/status, p50 within 15 %", not t["body_or_status_differs"] and abs(t["p50_gap_pct"]) <= 15, t)  # fmt: skip
+
+    def reset():
+        for c in ("el_tries", "el_state", "el_blocks"):
+            db[c].delete_many({"company_id": home})
+        db.users.update_many({"company_id": home}, {"$set": {"pin_failed": 0}, "$unset": {"pin_locked_until": 1}})
+
+    reset()
     money = lambda: {c: [db[c].count_documents({"company_id": home}),  # noqa: E731
                          sum(x.get("amount") or 0 for x in db[c].find({"company_id": home}, {"amount": 1}))]
                      for c in ("bookings", "payments", "demands", "refunds", "customers", "leads")}  # fmt: skip
@@ -106,17 +112,29 @@ def main():
         for m in ops
         if m == "get"
     ]
+    trials = []
+    for _ in range(10):  # Q-317: correct code on worker 1 -> first 409 on worker 2 (staff sign-in probe)
+        reset()
+        r, _ = staff(B, LOCK)
+        t0, first2 = time.time(), None
+        while time.time() - t0 < 10:
+            if staff(a.base2, "000001", L.code, L.phone["admin"])[0].status_code == 409:
+                first2 = round(time.time() - t0, 2)
+                break
+            time.sleep(0.1)
+        trials.append((r.status_code, first2))
+        reset()
+        staff(B, UNLOCK)
+        time.sleep(6)
+    sec = [x for _, x in trials if x is not None]
+    OUT["q317_trials"] = trials
+    check("JRN-808 the hidden 6-digit lock → 409 LOCKED (10 of 10)", all(s == 409 for s, _ in trials), trials)
+    check("Q-317 another worker answers 409 within 6 s (10 trials, max)", len(sec) == 10 and max(sec) <= 6, trials)
+    reset()
+    toks = {w: L.login(w) for w in ("owner", "admin", "accounts")}
+    okey = L.link("owner", "dev-el1-owner-sweep")
     r, _ = staff(B, LOCK)
-    t0 = time.time()
-    check("JRN-808 the hidden 6-digit lock → 409 LOCKED", r.status_code == 409, r.text[:120])
-    first2 = None
-    while time.time() - t0 < 10:
-        if requests.get(f"{a.base2}/api/auth/me", headers=owner_h, timeout=30).status_code == 409:
-            first2 = round(time.time() - t0, 2)
-            break
-        time.sleep(0.1)
-    OUT["q317_other_worker_s"] = first2
-    check("Q-317 another worker answers 409 within 6 s", first2 is not None and first2 <= 6, first2)
+    check("lock again for the sweep", r.status_code == 409, r.text[:80])
     bad, n = [], 0
     for _m, path in paths:
         if (
@@ -138,10 +156,16 @@ def main():
         ):
             continue
         n += 1
-        st = requests.get(f"{B}{path}", headers=owner_h, timeout=60).status_code
-        if st not in (409, 404, 401, 403, 405, 422):
-            bad.append((path, st))
-    check(f"Q-316 curtain: {n} company GET routes with the Owner's old token, 0 answers", not bad, bad[:10])
+        for w, tk in toks.items():
+            st = requests.get(f"{B}{path}", headers={"Authorization": f"Bearer {tk}"}, timeout=60).status_code
+            if st not in (409, 404, 401, 403, 405, 422):
+                bad.append((w, path, st))
+    check(f"Q-316 curtain: {n} company GET routes x 3 roles (old tokens), 0 data answers", not bad, bad[:10])
+    oa = [x for _m, x in paths if x.startswith(V1) and "{" not in x and not x.endswith("/lock-state")]
+    oab = [(x, st) for x in oa if (st := L.call("GET", x, okey)[0]) != 409]
+    check(f"Q-316 curtain: {len(oa)} owner-app GET routes with the linked phone → 409", not oab, oab[:10])
+    pub = [x for _m, x in paths if x.startswith("/api/public/") and "{" not in x]
+    OUT["public_while_locked"] = {x: requests.get(f"{B}{x}", timeout=60).status_code for x in pub}
     s1 = L.call("GET", V1 + "/catalog", okey)[0]
     s2, j2, _ = L.call("GET", V1 + "/lock-state", okey)
     check(
