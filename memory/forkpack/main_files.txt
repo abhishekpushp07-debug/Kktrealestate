@@ -14,6 +14,8 @@ backend/e1_tests/test_tscheck_r8_ha_around.py
 backend/e1_tests/test_tscheck_r8_oa_cycle.py
 backend/e1_tests/test_tscheck_r8_oa_revoke.py
 backend/e1_tests/test_tscheck_r8_sanity.py
+backend/e1_tests/test_tscheck_r9_bk3_numbers.py
+backend/e1_tests/test_tscheck_r9_reads.py
 backend/errors.py
 backend/event_registry.py
 backend/permissions.py
@@ -120,6 +122,7 @@ e1_test_reports/iteration_76.json
 e1_test_reports/iteration_77.json
 e1_test_reports/iteration_78.json
 e1_test_reports/iteration_79.json
+e1_test_reports/iteration_80.json
 frontend/public/review/reports-plan/app.js
 frontend/src/components/access/SectionAccess.jsx
 frontend/src/components/admin/OwnerAppCard.jsx
@@ -154,6 +157,7 @@ memory/product/phaseOA3a/requirement.md
 memory/product/phaseOB/journeys.md
 memory/product/phaseOB/requirement.md
 memory/product/phaseP5T/requirement.md
+memory/product/phaseR10/requirement.md
 memory/product/phaseR8/journeys.md
 memory/product/phaseR8/requirement.md
 memory/product/phaseR9/journeys.md

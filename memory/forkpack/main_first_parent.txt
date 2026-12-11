@@ -1,3 +1,6 @@
+b8d436e docs: phaseR10 requirement (orchestrator)
+a17be38 docs: orchestrator guide edits; R9 independent-test files (iteration_80)
+80c3cde forkpack: a1a — main_r7_to_main.patch.gz regenerated (1075 files), tags/branches/SHA256SUMS
 0a6f5db forkpack: el2 — main_r7_to_main.patch.gz regenerated (1075 files), tags/branches/SHA256SUMS
 f7ceb79 forkpack: el1 — main_r7_to_main.patch.gz regenerated (1075 files), tags/branches/SHA256SUMS
 7a2e58e docs: orchestrator's phaseEL edits; FORK_GUIDE backlog smalls (a1a jewels order dependence before R10, b3 fake_xff flake note)
