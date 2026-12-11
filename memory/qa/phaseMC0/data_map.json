@@ -40703,6 +40703,12 @@
    "name": "report"
   },
   {
+   "method": "GET",
+   "path": "/api/owner-app/v1/reports/{id}/drill",
+   "module": "routers.owner_app",
+   "name": "drill"
+  },
+  {
    "method": "POST",
    "path": "/api/owner-app/v1/unlock",
    "module": "routers.owner_app",

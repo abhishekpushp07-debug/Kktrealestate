@@ -760,6 +760,9 @@
  "GET /api/owner-app/v1/reports/{id}": [
   "<public>"
  ],
+ "GET /api/owner-app/v1/reports/{id}/drill": [
+  "<public>"
+ ],
  "GET /api/parking": [
   "masters.flat.view"
  ],

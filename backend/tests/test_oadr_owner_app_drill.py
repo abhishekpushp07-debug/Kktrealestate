@@ -54,8 +54,9 @@ def test_a_token_reads_back_only_for_its_link_company_report_day_and_age():
     _refused(tok, day="2026-12-12")
     _refused(_sign(t=time.time() - OR.MAX_AGE - 5)("all", None))
     body, mac = tok.split(".")
-    _refused(body + "." + mac[:-1] + ("A" if mac[-1] != "A" else "B"))
-    _refused(body[:-1] + ("A" if body[-1] != "A" else "B") + "." + mac)
+    flip = lambda x: ("A" if x[0] != "A" else "B") + x[1:]  # noqa: E731 — the first char (the last one carries pad bits)
+    _refused(body + "." + flip(mac))
+    _refused(flip(body) + "." + mac)
     for junk in ("", "x", "a.b.c", "!!!.???", tok.replace(".", "")):
         _refused(junk)
 
