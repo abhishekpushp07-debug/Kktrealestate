@@ -65,7 +65,7 @@ class Run:
                 r.key = k
                 return st, js, r
 
-    def report_tokens(self, keys, code, f):
+    def report_tokens(self, keys, code, f, who="", amounts=frozenset()):
         found = {}
         for lv in self.levels[code]:
             cur = None
@@ -76,6 +76,19 @@ class Run:
                 with self.lock:
                     self.R["max_report_page_bytes"] = max(self.R["max_report_page_bytes"], len(r.content))
                     self.R["report_pages_over_100kb"] += len(r.content) > 100_000
+                if who == "accounts":  # the P5 scan also over the report pages WITH their tokens
+                    with self.lock:
+                        self.R["p5_hits"] += [(code, lv, "report", h) for h in T.scan(js, amounts=amounts)]
+                if lv == "company" and not cur:  # REQ-1396: every drillable head figure present carries its token
+                    from services.owner_app_drill import DRILLS, _get
+
+                    miss = [
+                        p
+                        for p in DRILLS[code]["figs"]
+                        if _get(js["data"], p) is not None and p not in js["data"]["drill"]
+                    ]
+                    with self.lock:
+                        self.R["figures_without_token"] += [(code, f, p) for p in miss]
                 for t, where in tokens(js["data"]).items():  # a token is this phone's: drilled with the key that got it
                     found.setdefault(tuple(payload(t)[3:5]), (t, f"{lv}{where}", r.key))
                 cur = js["page"]["next"]
@@ -98,7 +111,7 @@ class Run:
                 return st, {"rows": rows, "total": js["total"], "columns": js["columns"]}, pages
 
     def combo(self, who, keys, code, f, amounts):
-        found = self.report_tokens(keys, code, f)
+        found = self.report_tokens(keys, code, f, who, amounts)
         diffs = []
         for (by, did), (tok, where, key) in sorted(found.items(), key=lambda x: str(x[0])):
             st_w, w, _ = self.L.call("POST", f"/api/powerful/{SEC[code[:3]]}/{code}/drill", self.L.tok[who],
@@ -227,7 +240,7 @@ def main():
     R["PASS"] = (R["differences"] == 0 and not R["status_mismatch"] and not R["p5_hits"] and R["lost_or_repeated"] == 0
                  and R["drill_pages_over_100kb"] == 0 and R["report_pages_over_100kb"] == 0 and R["figures"] > 0
                  and all(v["figures"] > 0 for v in R["per_report"].values()) and set(R["per_report"]) == set(REPORTS)
-                 and R["refusals"]["PASS"])  # fmt: skip
+                 and R["refusals"]["PASS"] and not R["figures_without_token"])  # fmt: skip
     Path(a.out).write_text(json.dumps(R, indent=1, default=str))
     print(json.dumps({k: v for k, v in R.items() if k != "diff_samples"}, default=str)[:3000])
     print("diff samples:", R["diff_samples"][:10])

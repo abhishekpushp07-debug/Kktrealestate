@@ -20,6 +20,7 @@ from oadr_tieout import tokens
 
 DRILL = ["FIN-1", "FIN-2", "FIN-3", "INV-1", "PRJ-1", "CUS-1", "SAL-1"]
 CALLS = {"report": 0, "drill": 0}
+SLOW: dict = {}  # 429s by call kind + message (which gate said no)
 
 
 def loaders(L, keys, stop, stats, kind="app"):
@@ -47,6 +48,9 @@ def loaders(L, keys, stop, stats, kind="app"):
                 if r.status_code == 200 and code in DRILL:
                     toks = [(code, t) for t in tokens(r.json()["data"])]
             stats[r.status_code] = stats.get(r.status_code, 0) + 1
+            if r.status_code == 429:
+                k = f"{'drill' if '/drill' in r.url else 'report'}: {r.json().get('detail')}"
+                SLOW[k] = SLOW.get(k, 0) + 1
             nxt += 1.0
             time.sleep(max(0, nxt - time.monotonic()))
 
@@ -71,7 +75,7 @@ def main():
     load_keys = [
         L.link("x", f"dev-loaddr-{i:02d}", phone=ph) for i, ph in enumerate(p for p in S.clones(L, 7) for _ in range(3))
     ][:20]
-    R = {"q252": S.q248(L, load_keys, a.secs), "calls": dict(CALLS)}
+    R = {"q252": S.q248(L, load_keys, a.secs), "calls": dict(CALLS), "slow_down_by": dict(SLOW)}
     q = R["q252"]
     R["drill_share"] = round(CALLS["drill"] / max(1, sum(CALLS.values())), 3)
     R["PASS"] = q["all_change_pct"] <= 15 and set(q["load_calls"]) == {200} and R["drill_share"] >= 0.3

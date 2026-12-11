@@ -398,21 +398,18 @@ async def drill(id: str, d: str, cursor: str | None = None, dev=Depends(reader))
 
 
 async def drill_rows(code: str, wu: dict, fd: dict, by: str, did) -> dict:
-    """The website drill's rows, cached ≤ 180 s per person (+ rights) + figure + filters + day (+ the data stamp); a
-    cold website engine is built inside the owner-app cold cap, like a report."""
+    """The website drill's rows, cached ≤ 180 s like prepared(): per company + rights (P5 rule, project scope, every
+    permission) + figure + filters + day (+ the data stamp), never across those; a miss is built inside the cold cap."""
 
     async def make():
         body = PW.DrillBody(filters=PW.Filters(**fd), by=by, id=did)
-        run = lambda: PW.drill_section(OR.LIVE[code], code, body, wu)
-        if await website_fresh(code, wu, fd):
-            out = await run()
-        else:
-            async with cold_slot():
-                out = await run()
+        async with cold_slot():
+            BUILDS["engine"] += 1
+            out = await PW.drill_section(OR.LIVE[code], code, body, wu)
         return await asyncio.to_thread(DR.prepare, out)
 
-    fig = json.dumps([fd, by, did], sort_keys=True)
-    key = f"oadr:{wu['company_id']}:{wu['id']}:{OR.rules(wu)}:{code}:{fig}:{clock.today().isoformat()}"
+    fig = json.dumps([by, did])
+    key = "oadr:" + PW._key(code, wu, fd, clock.today().isoformat(), f":{OR.rules(wu)}:{fig}")
     return await ttlcache.cached(key, OR.MAX_AGE, make, local=True)
 
 

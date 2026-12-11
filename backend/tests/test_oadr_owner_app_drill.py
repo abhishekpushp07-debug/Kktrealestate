@@ -119,3 +119,56 @@ def test_the_report_window_counts_the_row_tokens():
 def test_drill_route_needs_a_device_key():
     r = requests.get(f"{API}/owner-app/v1/reports/fin-1/drill", params={"d": "x"}, timeout=30)
     assert r.status_code == 401
+
+
+def _shared_cache_run(monkeypatch, people):
+    """drill_rows for each person in turn (the website drill faked to answer from the person it was run for)."""
+    import asyncio
+
+    import deps
+    from routers import owner_app as OA
+    from services import ttlcache
+
+    calls = []
+
+    async def fake_drill(section, code, body, user):
+        calls.append(user["id"])
+        return {"rows": [{"id": body.id, "scope": sorted(user["project_scope"]), "p5": B_P5 in user["permissions"]}],
+                "count": 1}  # fmt: skip
+
+    async def stamp():
+        return f"oadr-test-{id(calls)}"
+
+    monkeypatch.setattr(OA.PW, "drill_section", fake_drill)
+    monkeypatch.setattr(ttlcache, "data_stamp", stamp)
+    deps._LT_AT["co-oadr-test"] = 1e18  # no load-test refresh (no DB) for the fake company
+
+    async def go():
+        return [await OA.drill_rows("FIN-1", p, {}, "tower", "t1") for p in people]
+
+    return asyncio.run(go()), calls
+
+
+B_P5 = "reports.cash_vs_account.view"
+
+
+def _person(uid, scope, perms=("reports.fin.view",)):
+    return {"id": uid, "company_id": "co-oadr-test", "permissions": list(perms), "project_scope": scope}
+
+
+def test_people_with_different_scope_or_p5_never_share_drill_rows(monkeypatch):
+    people = [
+        _person("a", ["p1"]),
+        _person("b", ["p2"]),
+        _person("c", ["*"]),
+        _person("d", ["p1"], (B_P5, "reports.fin.view")),
+    ]
+    out, calls = _shared_cache_run(monkeypatch, people)
+    assert calls == ["a", "b", "c", "d"]  # one website drill each: nothing crossed a rights boundary
+    assert [o["rows"][0]["scope"] for o in out] == [["p1"], ["p2"], ["*"], ["p1"]] and out[3]["rows"][0]["p5"]
+
+
+def test_people_with_identical_rights_share_one_build_and_get_identical_bytes(monkeypatch):
+    out, calls = _shared_cache_run(monkeypatch, [_person("a", ["p1", "p2"]), _person("e", ["p1", "p2"])])
+    assert calls == ["a"]  # the second person (same rights and scope) reused the first build
+    assert orjson.dumps(DR.page(out[0], 0, OR.MAX_SIZE)) == orjson.dumps(DR.page(out[1], 0, OR.MAX_SIZE))
