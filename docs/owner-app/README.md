@@ -40,11 +40,11 @@
   - Totals first, then the lists in the website's order, paged ("load more").
   - The "as of" time and the **matches website ✓ / ✗** mark.
   - Drill rows (the rows behind a figure) are not in the app yet (OA-DR); the website has them.
-- **Filters (REQ-1073):** every filter is a **multi-select over the full company-wide list**: projects, towers, flats, customers, staff, brokers, payment modes, statuses.
+- **Filters (REQ-1073):** every filter is a **multi-select over the full company-wide list**. A report screen offers only the filters its catalog entry lists (`reports[].filters`), with the lists from `GET /catalog` → `options`. The kinds that exist: projects, towers, flat types, floor bands, facing, customer type, sales person, booking status, payment mode, bank, cleared / in hand / bounced, received by, payment plan, payment method, staff member, module, kind of change (REPORTS.md has each report's own list).
   - Picking projects narrows towers; picking towers narrows flats and customers.
   - Each filter has search, "Select all" and "Clear".
   - Dates: "as of" for position reports; "from – to" for period reports (FIN-2, FIN-4, Inquiries, day book, history).
-  - The last filters per report are remembered on the phone.
+  - Remembering the last filters per report on the phone is a later item (not in this version).
 - **Settings:** company name and code (read-only), linked phone name, "Change PIN" (asks the old PIN), app version, "Unlink this phone".
 - **Pull to refresh** everywhere. The server caches answers ≤ 3 minutes.
 
@@ -128,6 +128,9 @@
   - Filters are repeatable query values from `options`; dates are the report's own (`as_of`, or `from_date` + `to_date` for FIN-2). A value the company does not have, a filter the report does not take, a bad date, level or cursor → `422 BAD_FILTER`.
   - `level` (default `company`) picks which of the engine's lists the answer pages through; REPORTS.md lists them per report. Every page also carries the report's head (totals, checks, insights and its other short parts).
   - **Pages:** at most `size` rows (1–100, default 100) and about 60 KB before gzip. Follow `page.next` (a cursor) until it is null; `page.total` counts the level's rows. Joining the pages gives exactly the website's list.
+  - HISTORY: `page.total` is the rows of this website page (the website pages HISTORY itself; `page.next` goes on to its next page).
+  - **As of:** every answer has `as_of` (the business day) and `generated_at`. CASH-DAY and HISTORY answer `as_of: null` (they cover a period): show CASH-DAY's `data.date_to`, and HISTORY's `generated_at`.
+  - **Units:** every figure key's unit is in `contract.json` → `reports[].units` (money in paise, CASH-DAY's plain keys in rupees, counts, percents, days, sq ft, durations, text).
   - `matches_website` is the engine's own tie-out (✓ / ✗ per check). `cache.age_s` says how old the answer is (≤ 180 s; a business write on the website gives a fresh one at once).
   - A report the person may not open → `403 NOT_ALLOWED`; not live or unknown → `404 REPORT_NOT_FOUND`.
 - **Fair use:** more than 120 catalog / report calls a minute from one phone → `429 SLOW_DOWN`; wait `Retry-After` seconds.
