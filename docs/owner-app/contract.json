@@ -30,7 +30,7 @@
    "seconds": "a duration in seconds",
    "milliseconds": "a duration in milliseconds",
    "text": "words, a date, an id or a yes/no",
-   "money_paise|count": "a tie's two sides: money in paise or a count, as the tie's name says",
+   "money_paise|count": "a tie's two sides (a = this report's figure, b = the figure it must equal); both sides have the one unit that reports[].tie_units gives for that check — never guess",
    "_note": "reports[].units gives every figure key's unit by path ([] = list rows, * = a key that is a name); keys under _d / _sort are display and sort helpers, not figures"
   },
   "matches_website": "{ok: true|false, checks: [{name, ok}]} from the engine's own tie-out checks (ties / ties_ok)",
@@ -470,6 +470,14 @@
     "towers[].tower_id": "text",
     "towers[].waived": "money_paise"
    },
+   "tie_units": {
+    "Bills raised = Σ ledger bills": "money_paise",
+    "Received + Waived = Σ ledger payments": "money_paise",
+    "Received = flat value + other charges": "money_paise",
+    "Billed = Received + Waived + Due − Advance": "money_paise",
+    "Net position = classic project-statement Balance": "money_paise",
+    "Σ towers = total (Bills raised)": "money_paise"
+   },
    "sample": {
     "id": "fin-1",
     "code": "FIN-1",
@@ -791,6 +799,13 @@
     "totals.receipts": "count",
     "totals.reversed": "money_paise"
    },
+   "tie_units": {
+    "Σ day-book days = Collected": "money_paise",
+    "Σ banks + P5 mode = Collected": "money_paise",
+    "Σ banks = Collected": "money_paise",
+    "Σ modes = Collected": "money_paise",
+    "Cheques in hand / bounced are not in Collected": "money_paise"
+   },
    "sample": {
     "id": "fin-2",
     "code": "FIN-2",
@@ -1010,6 +1025,11 @@
     "trend[].due": "money_paise",
     "trend[].m": "text",
     "trend[].overdue": "money_paise"
+   },
+   "tie_units": {
+    "Σ bands = Σ open bills": "money_paise",
+    "Σ bands = Balance due (FIN-1, per share)": "money_paise",
+    "Σ customers = Total due": "money_paise"
    },
    "sample": {
     "id": "fin-3",
@@ -1836,6 +1856,12 @@
     "totals.p5": "money_paise",
     "totals.received": "money_paise",
     "totals.waived": "money_paise"
+   },
+   "tie_units": {
+    "Total due = FIN-1 Balance due": "money_paise",
+    "Advance held = FIN-1 Advance held": "money_paise",
+    "Net position = FIN-1 Net position": "money_paise",
+    "Regular + Family = all customers": "money_paise"
    },
    "sample": {
     "id": "cus-1",
@@ -3849,6 +3875,15 @@
     "towers[].tower": "text",
     "towers[].tower_id": "text"
    },
+   "tie_units": {
+    "Σ status counts = classic Inventory status": "count",
+    "Available = classic Inventory status": "count",
+    "Hold = classic Inventory status": "count",
+    "Booked = classic Inventory status": "count",
+    "Sold = classic Inventory status": "count",
+    "Blocked = classic Inventory status": "count",
+    "Not for sale = classic Inventory status": "count"
+   },
    "sample": {
     "id": "inv-1",
     "code": "INV-1",
@@ -5579,6 +5614,12 @@
     "trend[].billed": "money_paise",
     "trend[].m": "text",
     "trend[].paid": "money_paise"
+   },
+   "tie_units": {
+    "₹ sold = FIN-1": "money_paise",
+    "Due = FIN-1 balance due": "money_paise",
+    "Σ tower ₹ sold = FIN-1": "money_paise",
+    "Sold units = INV-1 Booked + Sold": "count"
    },
    "sample": {
     "id": "prj-1",
@@ -7894,6 +7935,11 @@
     "totals.this_month": "count",
     "totals.this_month_value": "money_paise"
    },
+   "tie_units": {
+    "₹ booked = Σ register (live)": "money_paise",
+    "Bookings = live register rows": "count",
+    "Σ monthly bars = bookings": "count"
+   },
    "sample": {
     "id": "sal-1",
     "name": "Booking Register",
@@ -9217,6 +9263,14 @@
     "ties[].b": "money_paise|count",
     "ties[].check": "text",
     "ties[].ok": "text"
+   },
+   "tie_units": {
+    "Σ towers = all (balance due)": "money_paise",
+    "Σ towers = all (received)": "money_paise",
+    "Regular + Family = All (balance due)": "money_paise",
+    "Regular + Family = All (deal value)": "money_paise",
+    "No negative balance due": "text",
+    "Received P5 mode = Σ cleared P5 receipts": "money_paise"
    },
    "sample": {
     "id": "uni-book",

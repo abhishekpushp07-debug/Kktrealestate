@@ -21,7 +21,8 @@ UNITS = {
     "seconds": "a duration in seconds",
     "milliseconds": "a duration in milliseconds",
     "text": "words, a date, an id or a yes/no",
-    "money_paise|count": "a tie's two sides: money in paise or a count, as the tie's name says",
+    "money_paise|count": "a tie's two sides (a = this report's figure, b = the figure it must equal); both sides have "
+    "the one unit that reports[].tie_units gives for that check — never guess",
 }
 _PCT = re.compile(r"(^|_)pct($|_)|percent")
 _DAYS = re.compile(r"(^|_)days?($|_)|(^|_)age$")
@@ -40,6 +41,31 @@ EXCEPT = {  # report → path → unit, where the name says one thing and the we
     "UNI-BOOK": {"ms": "milliseconds", "estimate.seconds": "seconds", "sections.collections.months[].*": "money_paise",
                  "sections.dues.heat[].*": "money_paise", "sections.money.total": "money_paise",
                  "sections.inventory.rate_per_sqft": "money_paise"},
+}  # fmt: skip
+
+
+_M, _C, _T = "money_paise", "count", "text"
+TIES = {  # report → tie `check` → the unit of both its sides (a = this report's figure, b = the other one)
+    "FIN-1": {"Bills raised = Σ ledger bills": _M, "Received + Waived = Σ ledger payments": _M,
+              "Received = flat value + other charges": _M, "Billed = Received + Waived + Due − Advance": _M,
+              "Net position = classic project-statement Balance": _M, "Σ towers = total (Bills raised)": _M},
+    "FIN-2": {"Σ day-book days = Collected": _M, "Σ banks + P5 mode = Collected": _M, "Σ banks = Collected": _M,
+              "Σ modes = Collected": _M,
+              "Cheques in hand / bounced are not in Collected": _M},
+    "FIN-3": {"Σ bands = Σ open bills": _M, "Σ bands = Balance due (FIN-1, per share)": _M,
+              "Σ customers = Total due": _M},
+    "CUS-1": {"Total due = FIN-1 Balance due": _M, "Advance held = FIN-1 Advance held": _M,
+              "Net position = FIN-1 Net position": _M, "Regular + Family = all customers": _M},
+    "INV-1": {"Σ status counts = classic Inventory status": _C, "Available = classic Inventory status": _C,
+              "Hold = classic Inventory status": _C, "Booked = classic Inventory status": _C,
+              "Sold = classic Inventory status": _C, "Blocked = classic Inventory status": _C,
+              "Not for sale = classic Inventory status": _C},
+    "PRJ-1": {"₹ sold = FIN-1": _M, "Due = FIN-1 balance due": _M, "Σ tower ₹ sold = FIN-1": _M,
+              "Sold units = INV-1 Booked + Sold": _C},
+    "SAL-1": {"₹ booked = Σ register (live)": _M, "Bookings = live register rows": _C, "Σ monthly bars = bookings": _C},
+    "UNI-BOOK": {"Σ towers = all (balance due)": _M, "Σ towers = all (received)": _M,
+                 "Regular + Family = All (balance due)": _M, "Regular + Family = All (deal value)": _M,
+                 "No negative balance due": _T, "Received P5 mode = Σ cleared P5 receipts": _M},
 }  # fmt: skip
 
 

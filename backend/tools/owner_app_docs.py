@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 
 from services.owner_app_reports import LEVELS, LIVE, MAX_AGE, MAX_SIZE, OPTION_KINDS, PAGE_BYTES
-from tools.owner_app_units import UNITS
+from tools.owner_app_units import TIES, UNITS
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs" / "owner-app"
@@ -144,6 +144,11 @@ def render_reports(reg: list[dict]) -> str:
             for path, u in UT[r["id"]].items():
                 by.setdefault(u, []).append(f"`{path}`")
             L += ["11. **Units:** " + " · ".join(f"**{u}**: {', '.join(ps)}" for u, ps in by.items())]
+        if TIES.get(r["id"]):
+            L += [
+                "12. **Tie units** (both sides `a` = this report, `b` = the figure it must equal): "
+                + " · ".join(f'"{t}" = {u}' for t, u in TIES[r["id"]].items())
+            ]
     return "\n".join(L) + "\n"
 
 
@@ -181,6 +186,7 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
                         "levels": SPEC[r["id"]]["levels"], "live": r["id"] in LIVE,
                         **({"level_lists": {lv: list(ps) for lv, ps in LEVELS[r["id"]].items()}} if r["id"] in LIVE else {}),
                         **({"units": UT[r["id"]]} if r["id"] in UT else {}),
+                        **({"tie_units": TIES[r["id"]]} if TIES.get(r["id"]) and r["id"] in UT else {}),
                         "sample": samples[r["id"]]})  # fmt: skip
     opt = {k: [{"id": "string", "name": "string"}] for k in OPTION_KINDS}
     opt["projects"] = [{"id": "string", "code": "string", "name": "string"}]

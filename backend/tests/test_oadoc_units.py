@@ -32,3 +32,15 @@ def test_the_rules_that_the_names_get_wrong_are_exceptions():
     assert u["CASH-DAY"]["closing_cash"] == "money_rupees" and u["CASH-DAY"]["closing_cash_paise"] == "money_paise"
     assert u["FIN-1"]["totals.due"] == "money_paise" and u["PRJ-1"]["totals.sold_pct"] == "percent"
     assert u["HISTORY"]["items[].changes_total"] == "count" and u["UNI-BOOK"]["ms"] == "milliseconds"
+
+
+def test_every_tie_says_the_unit_of_its_sides():
+    c = json.loads(CONTRACT.read_text())
+    for r in c["reports"]:
+        if r["live"] and any(p.startswith("ties[]") for p in r["units"]):
+            assert r["tie_units"] == U.TIES[r["code"]] and set(r["tie_units"].values()) <= set(U.UNITS), r["code"]
+    assert U.TIES["INV-1"]["Available = classic Inventory status"] == "count"
+    assert (
+        U.TIES["PRJ-1"]["Sold units = INV-1 Booked + Sold"] == "count"
+        and U.TIES["PRJ-1"]["₹ sold = FIN-1"] == "money_paise"
+    )

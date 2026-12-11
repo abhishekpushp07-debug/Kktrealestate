@@ -20,8 +20,13 @@ def norm(path: str) -> str:
     return ".".join(s if SEG.match(s) else ("*[]" if s.endswith("[]") else "*") for s in path.split("."))
 
 
+TIE_NAMES: dict = {}  # report → the tie checks seen (each must have its unit in owner_app_units.TIES)
+
+
 def walk(x, path, out):
     if isinstance(x, dict):
+        if path == "ties[]" and "check" in x:
+            TIE_NAMES.setdefault(out.get("_code"), set()).add(x["check"])
         for k, v in x.items():
             if not k.startswith("_") and k != "drill":  # _d / _sort: display and sort helpers; drill: OA-DR tokens
                 walk(v, f"{path}.{k}" if path else k, out)
@@ -54,7 +59,10 @@ def collect(L: Lab) -> dict:
                             break
                     if st != 200:
                         break
-                    walk(js["data"], "", inv.setdefault(r["code"], {}))
+                    d = inv.setdefault(r["code"], {})
+                    d["_code"] = r["code"]
+                    walk(js["data"], "", d)
+                    d.pop("_code")
                     cur = js["page"]["next"]
                     if not cur:
                         break
@@ -94,12 +102,13 @@ def main():
          "absent_in_this_copy": len([1 for c, d in have.items() for p in d if p not in found.get(c, {})]),
          "insane": [(c, p, U.unit(c, p, found[c][p]), e["vals"][:5]) for c, d in inv.items() for p, e in d.items()
                     if e["vals"] and not sane(U.unit(c, p, found[c][p]), e["vals"])],
-         "per_unit": {}}  # fmt: skip
+         "ties_without_unit": [(c, t) for c, ts in TIE_NAMES.items() for t in ts if t not in U.TIES.get(c, {})],
+         "ties_seen": sum(map(len, TIE_NAMES.values())), "per_unit": {}}  # fmt: skip
     for c, d in found.items():
         for p, t in d.items():
             u = U.unit(c, p, t)
             R["per_unit"][u] = R["per_unit"].get(u, 0) + 1
-    R["PASS"] = not R["new_keys"] and not R["insane"]
+    R["PASS"] = not R["new_keys"] and not R["insane"] and not R["ties_without_unit"]
     Path(a.out).write_text(json.dumps(R, indent=1, default=str))
     print(json.dumps(R, default=str)[:3000])
     return 0 if R["PASS"] else 1
