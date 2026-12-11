@@ -16,6 +16,7 @@ from core import company_scope as cs
 from db import db
 from deps import ensure_project_access, project_scope_filter, require
 from services import clock
+from services import emergency_lock as EL
 from services import pdf as _pdf
 from services.documents import (  # noqa: F401
     TYPES,
@@ -322,6 +323,7 @@ async def shared(token: str):
         raise ApiError(410, "This link has expired", "LINK_EXPIRED")
     with cs.platform("MC3-r1: an HMAC-checked share token names its link, and the link its company"):
         link = await db.doc_share_links.find_one({"token": token}, {"_id": 0})
+        EL.gone((link or {}).get("company_id"))  # EL1 REQ-1376
     if not link:
         raise ApiError(401, "This link is not valid", "LINK_INVALID")
     cs.set_company(link["company_id"])

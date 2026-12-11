@@ -28,7 +28,7 @@ ENDED = {"rejected": "rejected", "expired": "expired", "revoked": "revoked", "un
 TITLES = {"ownerapp.link_asked": "Owner app link asked", "ownerapp.link_refused": "Owner app link refused",
           "ownerapp.approved": "Owner app phone approved", "ownerapp.rejected": "Owner app link rejected",
           "ownerapp.expired": "Owner app link expired", "ownerapp.revoked": "Owner app phone revoked",
-          "ownerapp.unlinked": "Owner app phone unlinked", "ownerapp.key_refused": "Owner app key refused",
+          "ownerapp.unlinked": "Owner app phone unlinked", "ownerapp.panic": "Owner app panic: company locked", "ownerapp.key_refused": "Owner app key refused",
           "ownerapp.renamed": "Owner app phone renamed", "ownerapp.replaced": "Owner app phone replaced"}  # fmt: skip
 
 

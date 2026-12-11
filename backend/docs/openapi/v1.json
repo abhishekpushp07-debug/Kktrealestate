@@ -3494,6 +3494,33 @@
     "title": "CodeIn",
     "type": "object"
    },
+   "CodesIn": {
+    "additionalProperties": false,
+    "properties": {
+     "lock_code": {
+      "maxLength": 6,
+      "title": "Lock Code",
+      "type": "string"
+     },
+     "password": {
+      "maxLength": 200,
+      "title": "Password",
+      "type": "string"
+     },
+     "unlock_code": {
+      "maxLength": 10,
+      "title": "Unlock Code",
+      "type": "string"
+     }
+    },
+    "required": [
+     "password",
+     "lock_code",
+     "unlock_code"
+    ],
+    "title": "CodesIn",
+    "type": "object"
+   },
    "CommIn": {
     "additionalProperties": false,
     "properties": {
@@ -20709,6 +20736,7 @@
   },
   "/api/auth/staff/login": {
    "post": {
+    "description": "EL1: a wrong PIN (401) or a locked PIN (423) is also an Emergency Lock try (REQ-1373/1378/1379).",
     "operationId": "pin_login_api_auth_staff_login_post",
     "requestBody": {
      "content": {
@@ -29553,6 +29581,73 @@
     "summary": "Share Document",
     "tags": [
      "support"
+    ]
+   }
+  },
+  "/api/emergency-lock": {
+   "get": {
+    "operationId": "status_api_emergency_lock_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Status",
+    "tags": [
+     "emergency-lock"
+    ]
+   },
+   "put": {
+    "description": "REQ-1370/1371: only peppered bcrypt hashes are stored; trivial or staff-PIN-equal lock codes are refused.",
+    "operationId": "save_api_emergency_lock_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CodesIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "security": [
+     {
+      "HTTPBearer": []
+     }
+    ],
+    "summary": "Save",
+    "tags": [
+     "emergency-lock"
     ]
    }
   },
@@ -45280,6 +45375,26 @@
      }
     },
     "summary": "Me",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/panic": {
+   "post": {
+    "description": "EL1 REQ-1383: the app's Unlink-as-panic, for a linked Owner / Super Admin phone: lock the company, end this link.",
+    "operationId": "panic_api_owner_app_v1_panic_post",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Panic",
     "tags": [
      "owner-app"
     ]

@@ -775,6 +775,8 @@ async def verify_document(code: str, request: Request):
     await enforce_rate_limit(f"public-verify:{client_ip(request)}", 30, 60)
     with cs.platform("MC3-r1: a printed verification code is unique; only type / number / date are answered"):
         doc = await db.doc_verifications.find_one(
-            {"code": code.strip().upper()}, {"_id": 0, "doc_type": 1, "number": 1, "date": 1}
+            {"code": code.strip().upper()}, {"_id": 0, "doc_type": 1, "number": 1, "date": 1, "company_id": 1}
         )
+    if doc and doc.pop("company_id", None) in cs.LOCKED:  # EL1 REQ-1376: a locked company's code answers as unknown
+        doc = None
     return {"valid": bool(doc), **(doc or {})}

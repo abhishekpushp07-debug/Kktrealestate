@@ -18,6 +18,7 @@ from core import company_scope as cs
 from db import db
 from deps import get_current_user
 from services import clock
+from services import emergency_lock as EL
 from services.p5_label import p5
 from utils import ApiError, csv_safe
 
@@ -174,6 +175,7 @@ async def download(export_id: str, request: Request, exp: int | None = None, sig
             "EXPORT_LINK_INVALID",
         )
     # MC3-r1: a no-user signed link runs as the company its signature binds (never the home default)
+    EL.gone(c)  # EL1 REQ-1376: a locked company's signed link answers as not found
     cs.set_company(c or None)
     e = await db.exports.find_one({"id": export_id, "company_id": c}, {"_id": 0})
     if not e or e["status"] != "DONE":

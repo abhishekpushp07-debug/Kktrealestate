@@ -62,6 +62,7 @@ from routers import (
     dashboard_widgets,
     demo_refresh,
     documents,
+    emergency_lock,
     flats,
     history,
     home,
@@ -587,6 +588,7 @@ async def lifespan(app: FastAPI):
             logger.exception("[startup] owner bootstrap failed (will retry after seeding)")
     _spawn(startup_tasks())
     _spawn(_ch.loop())  # MC1: per-collection observe / enforce switch + observation log
+    _spawn(_ch.lock_loop())  # EL1: the LOCKED set every 2 s (Q-317)
     _spawn(__import__("services.company_stamp", fromlist=["x"]).after_boot(STARTUP))  # MC1b: once, in the background
     _spawn(__import__("services.company_stamp", fromlist=["x"]).sweep_loop())  # MC1d: runtime safety sweep
     _spawn(__import__("services.backup_py", fromlist=["x"]).reap_on_boot())  # B4-r1: a dead run never blocks backups
@@ -1115,6 +1117,7 @@ for r in (
     site_reports.router,  # CX: Site Reports (SitePe), home company only
     owner_app.router,  # OA1: owner app link / unlink / lock-state / me, home company only
     owner_app.admin,
+    emergency_lock.router,  # EL1: Settings → Emergency Lock, home company only
 ):
     api_router.include_router(r)
 

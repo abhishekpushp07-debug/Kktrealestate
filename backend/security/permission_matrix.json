@@ -427,6 +427,9 @@
  "GET /api/documents/{doc_id}/download": [
   "<authenticated>"
  ],
+ "GET /api/emergency-lock": [
+  "<authenticated>"
+ ],
  "GET /api/exports": [
   "<authenticated>"
  ],
@@ -2400,6 +2403,9 @@
  "POST /api/owner-app/v1/link": [
   "<public>"
  ],
+ "POST /api/owner-app/v1/panic": [
+  "<public>"
+ ],
  "POST /api/owner-app/v1/unlink": [
   "<public>"
  ],
@@ -2993,6 +2999,9 @@
  ],
  "PUT /api/blocks/{block_id}/floors/{floor}": [
   "masters.tower.edit"
+ ],
+ "PUT /api/emergency-lock": [
+  "<authenticated>"
  ],
  "PUT /api/flat-cost/{flat_id}": [
   "masters.flat.edit"

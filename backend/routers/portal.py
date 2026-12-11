@@ -14,6 +14,7 @@ from crypto import decrypt_field, mask
 from db import db
 from deps import JWT_ALG, JWT_SECRET, enforce_rate_limit, require
 from routers.auth import _hash_token, hash_password, validate_password_policy, verify_password
+from services import emergency_lock as EL
 from services import pdf as _pdf
 from services.filesig import sniff
 from services.kyc import mask_aadhaar, mask_pan
@@ -61,6 +62,7 @@ async def portal_user(request: Request, creds: HTTPAuthorizationCredentials | No
     __import__("core.company_scope", fromlist=["x"]).set_company(p.get("cid"))  # MC1: the portal customer's company
     supa.COMPANY.set(p.get("cid"))  # MC1c: portal uploads go under the company folder too
     acc = await db.portal_accounts.find_one({"id": p["sub"], "is_active": True}, {"_id": 0, "password_hash": 0})
+    EL.gone((acc or {}).get("company_id"))  # EL1 REQ-1376: a locked company's portal answers as not found
     if not acc:
         raise ApiError(401, "Account inactive", "USER_INACTIVE")
     if p.get("scope") == "pwchange" and not request.url.path.endswith("/change-password"):
@@ -102,6 +104,7 @@ async def _rm(b: dict | None) -> dict | None:
 @router.get("/config")
 async def portal_config(request: Request):
     """Public branding for the portal/Expo login screen (no auth)."""
+    await EL.gone_home()  # EL1 REQ-1376
     from routers.cms import get_site
 
     company = await __import__("services.company_home", fromlist=["x"]).home_company({"_id": 0, "id": 1})
@@ -176,6 +179,7 @@ async def login(body: LoginIn, request: Request):
     if first_launch.STATE["locked"]:
         raise ApiError(403, first_launch.REFUSED, "SETUP_IN_PROGRESS")
     acc = await db.portal_accounts.find_one({"login_phone": phone}, {"_id": 0})
+    EL.gone((acc or {}).get("company_id"))  # EL1 REQ-1376
     if not acc or not acc.get("is_active"):
         await _login_event(phone, False, request, "no_account")
         raise ApiError(401, "Invalid phone or password", "INVALID_CREDENTIALS")
@@ -227,6 +231,7 @@ async def refresh(body: RefreshIn, request: Request):
         await db.portal_refresh_tokens.update_many({"family": t["family"]}, {"$set": {"revoked": True}})
         raise ApiError(401, "Refresh token reuse detected; all sessions revoked", "TOKEN_REUSE")
     acc = await db.portal_accounts.find_one({"id": t["account_id"], "is_active": True}, {"_id": 0, "password_hash": 0})
+    EL.gone((acc or {}).get("company_id"))  # EL1 REQ-1376
     if not acc:
         raise ApiError(401, "Account inactive", "USER_INACTIVE")
     await db.portal_refresh_tokens.update_one({"id": t["id"]}, {"$set": {"revoked": True}})

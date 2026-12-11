@@ -21,6 +21,7 @@ from reports_universal import engine as E
 from reports_universal import views as V
 from reports_v3.registry import REGISTRY
 from services import clock
+from services import emergency_lock as EL
 from utils import ApiError, client_ip, now_iso, write_audit
 
 router = APIRouter(prefix="/universal", tags=["universal"])
@@ -318,6 +319,7 @@ async def book_download(book_id: str, exp: int = 0, sig: str = "", c: str = ""):
     if not exp or exp < time.time() or not hmac.compare_digest(sig, _sign(f"book:{c}:{book_id}", exp)):
         raise ApiError(403, "Link expired or invalid; build or open the book again", "FILE_LINK_INVALID")
     # MC3-r1: a no-user signed link runs as the company its signature binds (never the home default)
+    EL.gone(c)  # EL1 REQ-1376: a locked company's signed link answers as not found
     cs.set_company(c or None)
     j = await db.report_books.find_one({"id": book_id, "company_id": c}, {"_id": 0, "created_at_dt": 0})
     if not j:

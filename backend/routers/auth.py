@@ -10,6 +10,7 @@ import pyotp
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import EmailStr, field_validator
 
+from core import company_scope as cs
 from core.passwords import (  # noqa: F401 — re-exported for routers.portal/users
     _DUMMY_HASH,
     hash_password,
@@ -208,6 +209,8 @@ async def _token_response(
     co = await db.companies.find_one({"id": user.get("company_id")}, {"_id": 0, "status": 1})
     if (co or {}).get("status") == "Suspended":  # MC2 REQ-1038
         raise ApiError(403, "This company is suspended — contact BillPe support", "COMPANY_SUSPENDED")
+    if (co or {}).get("status") == "Locked" or user.get("company_id") in cs.LOCKED:  # EL1: sign-in → 409 LOCKED
+        raise ApiError(409, "Locked", "LOCKED")
     rt = await issue_refresh_token(user, request, cap_at)
     csrf = secrets.token_hex(16)
     await db.refresh_tokens.update_one({"token_hash": _hash_token(rt)}, {"$set": {"csrf": csrf}})
