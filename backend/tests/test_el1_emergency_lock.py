@@ -129,7 +129,8 @@ def test_lock_curtains_the_company_and_unlock_lifts_it(el):
         "id": "el-other-co"
     }
     DB.doc_verifications.insert_many([{"code": "ELKKT0001", "company_id": home, "doc_type": "Receipt", "number": "R-1", "date": "2026-12-01"},
-                                      {"code": "ELOTH0001", "company_id": other["id"], "doc_type": "Receipt", "number": "R-2", "date": "2026-12-01"}])  # fmt: skip
+                                      {"code": "ELOTH0001", "company_id": other["id"], "doc_type": "Receipt", "number": "R-2",
+                                       "date": "2026-12-01"}])  # fmt: skip
     old = {"Authorization": f"Bearer {session_token('admin@kkt.in', TEST_PASSWORD)}"}
     counts = lambda: {c: (DB[c].count_documents({}), sum(x.get("amount") or 0 for x in DB[c].find({}, {"amount": 1})))  # noqa: E731
                       for c in ("bookings", "payments", "demands", "refunds", "customers", "leads")}  # fmt: skip

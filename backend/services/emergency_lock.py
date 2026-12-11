@@ -16,6 +16,7 @@ from cryptography.hazmat.primitives.kdf.hkdf import HKDF
 from core import company_scope as cs
 from core.types import base_doc, new_id, now_iso
 from db import db
+from services import clock
 from services import staff_auth as S
 from utils import ApiError, write_audit
 
@@ -111,7 +112,8 @@ async def _alert(cid: str, title: str, ip: str, dev: str) -> None:
             )
             if not owner:
                 return
-            body = f"{title} · {datetime.now(UTC).strftime('%d %b %Y %H:%M')} UTC · IP {ip} · device {dev[-6:]}"
+            when = clock.now(clock.business_tz()).strftime("%d %b %Y %H:%M")
+            body = f"{title} · {when} · IP {ip} · device {dev[-6:]}"
             await db.notifications.insert_one({**base_doc(None, cid), "ttl_dt": datetime.now(UTC), "user_id": owner["id"],
                                                "title": title, "body": body, "kind": "emergency_lock",
                                                "entity_type": "company", "entity_id": cid, "link": None,

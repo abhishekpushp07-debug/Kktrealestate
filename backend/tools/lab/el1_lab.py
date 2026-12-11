@@ -96,7 +96,8 @@ def main():
     check("Q-318 wrong-EL vs wrong-PIN p50 within 15 %", abs(t["p50_gap_pct"]) <= 15, t)
     for c in ("el_tries", "el_state", "el_blocks"):
         db[c].delete_many({"company_id": home})
-    money = lambda: {c: [db[c].count_documents({"company_id": home}), sum(x.get("amount") or 0 for x in db[c].find({"company_id": home}, {"amount": 1}))]  # noqa: E731
+    money = lambda: {c: [db[c].count_documents({"company_id": home}),  # noqa: E731
+                         sum(x.get("amount") or 0 for x in db[c].find({"company_id": home}, {"amount": 1}))]
                      for c in ("bookings", "payments", "demands", "refunds", "customers", "leads")}  # fmt: skip
     before = money()
     paths = [

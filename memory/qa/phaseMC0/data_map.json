@@ -461,6 +461,50 @@
    "unscoped_sites": 0
   },
   {
+   "name": "el_blocks",
+   "kind": "business",
+   "rows": 0,
+   "with_company_id": 0,
+   "pct_company_id": null,
+   "in_db": false,
+   "query_sites": 0,
+   "unscoped_sites": 0,
+   "note": "EL1: per-company Emergency Lock state (company_id on every row)"
+  },
+  {
+   "name": "el_codes",
+   "kind": "business",
+   "rows": 0,
+   "with_company_id": 0,
+   "pct_company_id": null,
+   "in_db": false,
+   "query_sites": 0,
+   "unscoped_sites": 0,
+   "note": "EL1: per-company Emergency Lock state (company_id on every row)"
+  },
+  {
+   "name": "el_state",
+   "kind": "business",
+   "rows": 0,
+   "with_company_id": 0,
+   "pct_company_id": null,
+   "in_db": false,
+   "query_sites": 0,
+   "unscoped_sites": 0,
+   "note": "EL1: per-company Emergency Lock state (company_id on every row)"
+  },
+  {
+   "name": "el_tries",
+   "kind": "business",
+   "rows": 0,
+   "with_company_id": 0,
+   "pct_company_id": null,
+   "in_db": false,
+   "query_sites": 0,
+   "unscoped_sites": 0,
+   "note": "EL1: per-company Emergency Lock state (company_id on every row)"
+  },
+  {
    "name": "export_jobs",
    "kind": "business",
    "rows": null,
@@ -40663,6 +40707,24 @@
    "path": "/api/owner-app/admin/report-health",
    "module": "routers.owner_app",
    "name": "report_health"
+  },
+  {
+   "method": "GET",
+   "path": "/api/emergency-lock",
+   "module": "routers.emergency_lock",
+   "name": "status"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/emergency-lock",
+   "module": "routers.emergency_lock",
+   "name": "save"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/panic",
+   "module": "routers.owner_app",
+   "name": "panic"
   }
  ],
  "summary": {
