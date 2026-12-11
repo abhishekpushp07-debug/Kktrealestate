@@ -9,7 +9,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import oa2_tieout as T
-from oa2_common import INV1, V1, Lab, app_params
+from oa2_common import INV1, V1, Lab, app_params, undrill
 
 REPORTS = ["CUS-1", "SAL-1", "UNI-BOOK", "CASH-DAY", "HISTORY"]
 VOLATILE = {"ms", "next_cursor"}  # universal build time; history page cursor (the rows are compared): not figures
@@ -80,6 +80,7 @@ class Run(T.Run):
         while True:
             q = params + [("level", level)] + ([("cursor", cur)] if cur else [])
             st, js, r = self.L.app(keys[0], rid, q)
+            js = undrill(js)
             with self.lock:
                 self.R["calls"] += 1
                 self.R["max_page_bytes"] = max(self.R["max_page_bytes"], len(r.content))

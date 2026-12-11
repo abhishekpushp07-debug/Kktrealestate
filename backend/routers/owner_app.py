@@ -18,7 +18,7 @@ from pydantic import Field
 from core import company_scope as cs
 from core.errors import ApiError
 from db import db
-from deps import _apply_perms, _current_roles_version, enforce_rate_limit, get_current_user
+from deps import JWT_SECRET, _apply_perms, _current_roles_version, enforce_rate_limit, get_current_user
 from reports_powerful import base as B
 from reports_powerful.fin1 import clock
 from routers import history as HR
@@ -28,6 +28,7 @@ from routers import universal as UR
 from services import emergency_lock as EL
 from services import loadshed, rbac, ttlcache
 from services import owner_app as O
+from services import owner_app_drill as DR
 from services import owner_app_reports as OR
 from services import staff_auth as S
 from services.p5_label import p5_json_bytes
@@ -373,9 +374,43 @@ async def report(request: Request, id: str, d=Depends(reader)):
     if not allowed(wu, code):
         raise ApiError(403, "You do not have access to this report", "NOT_ALLOWED")
     fd, level, offset, size = OR.parse(code, list(request.query_params.multi_items()), await options(wu))
-    out = await page_bytes(code, wu, fd, level, offset, size)
+    out = await page_bytes(code, wu, fd, level, offset, size, link["id"])
     await viewed(link, user, code, fd, client_ip(request))
     return Response(out, media_type="application/json")
+
+
+@router.get("/reports/{id}/drill")
+async def drill(id: str, d: str, cursor: str | None = None, dev=Depends(reader)):
+    """OA-DR REQ-1397…1400: the rows behind one figure — the website's own drill (POST /api/powerful/…/drill) for this
+    person, the token's figure and filters, in pages ≤ 100 KB. A token of another link, report or company → 422."""
+    link, user = dev
+    code, wu = OR.code_of(id), web_user(user)
+    if code not in DR.DRILLS:
+        raise ApiError(404, "This report has no drill", "REPORT_NOT_FOUND")
+    if not allowed(wu, code):
+        raise ApiError(403, "You do not have access to this report", "NOT_ALLOWED")
+    fd, by, did = DR.read(JWT_SECRET, d, link["id"], wu["company_id"], code, clock.today().isoformat())
+    offset, _ = OR.cursor_offset(cursor, "drill")
+    p = await drill_rows(code, wu, fd, by, did)
+    if offset > len(p["rows"]):
+        raise OR.bad("This page cursor is not valid for these filters — start again")
+    return Response(p5_json_bytes(orjson.dumps(DR.page(p, offset, OR.MAX_SIZE))), media_type="application/json")
+
+
+async def drill_rows(code: str, wu: dict, fd: dict, by: str, did) -> dict:
+    """The website drill's rows, cached ≤ 180 s like prepared(): per company + rights (P5 rule, project scope, every
+    permission) + figure + filters + day (+ the data stamp), never across those; a miss is built inside the cold cap."""
+
+    async def make():
+        body = PW.DrillBody(filters=PW.Filters(**fd), by=by, id=did)
+        async with cold_slot():
+            BUILDS["engine"] += 1
+            out = await PW.drill_section(OR.LIVE[code], code, body, wu)
+        return await asyncio.to_thread(DR.prepare, out)
+
+    fig = json.dumps([by, did])
+    key = "oadr:" + PW._key(code, wu, fd, clock.today().isoformat(), f":{OR.rules(wu)}:{fig}")
+    return await ttlcache.cached(key, OR.MAX_AGE, make, local=True)
 
 
 _LOGGED: dict = {}  # (link, report + filters) → when this process last saw its "viewed" row
@@ -469,17 +504,21 @@ async def prepared(code: str, wu: dict, fd: dict) -> dict:
     return await ttlcache.cached(key, OR.MAX_AGE, lambda: cold_build(code, wu, fd), local=True)
 
 
-async def page_bytes(code: str, wu: dict, fd: dict, level: str, offset: int, size: int) -> bytes:
+async def page_bytes(code: str, wu: dict, fd: dict, level: str, offset: int, size: int, link_id: str = "") -> bytes:
     """REQ-1162: the page as JSON bytes, cached ≤ 180 s per company + person (+ rights) + report + filters + page and
     the data stamp (a business write gives a fresh one at once); never shared across companies or people."""
     p = await prepared(code, wu, fd)
-    flat, end = OR._window(code, p, level, offset, size)
+    sign = DR.Signer(JWT_SECRET, link_id, wu["company_id"], code, fd, clock.today().isoformat(), p["t"])
+    flat, end = OR._window(code, p, level, offset, size, DR.row_extra(code, sign))
+
+    def body() -> bytes:  # OA-DR: every drillable figure of this page carries its token (REQ-1396)
+        return p5_json_bytes(orjson.dumps(DR.tag(code, OR._data(code, p, level, flat, offset, end), sign)))
 
     async def render():  # r1: off the event loop (REQ-1185)
-        return await asyncio.to_thread(lambda: p5_json_bytes(orjson.dumps(OR._data(code, p, level, flat, offset, end))))
+        return await asyncio.to_thread(body)
 
     fk = json.dumps(fd, sort_keys=True)
-    key = f"oa2:{wu['company_id']}:{wu['id']}:{OR.rules(wu)}:{code}:{fk}:{level}:{offset}:{size}:{p['t']}"
+    key = f"oa2:{wu['company_id']}:{wu['id']}:{link_id}:{OR.rules(wu)}:{code}:{fk}:{level}:{offset}:{size}:{p['t']}"
     data = await ttlcache.cached(key, OR.MAX_AGE, render, local=True)
     env = p5_json_bytes(orjson.dumps(OR._envelope(code, p, fd, level, offset, end, len(flat))))
     return env[:-1] + b',"data":' + data + b"}"

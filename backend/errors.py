@@ -282,6 +282,7 @@ ERRORS: dict[str, tuple[int, ...]] = {
     "ALREADY": (409,),
     # OA1/OA2 owner-app codes (OA2-r3: the registry test now scans its own tree)
     "BAD_FILTER": (422,),
+    "BAD_DRILL": (422,),
     "LINK_CHANGED": (409,),
     "LINK_PENDING": (401,),
     "REPORT_NOT_FOUND": (404,),

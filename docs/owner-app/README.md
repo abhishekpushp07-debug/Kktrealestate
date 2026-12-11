@@ -39,7 +39,7 @@
   - A filter bar ("Filters · all data", or chips for the active ones) and a level switch: Company / Project / Tower / Flat or Customer.
   - Totals first, then the lists in the website's order, paged ("load more").
   - The "as of" time and the **matches website ✓ / ✗** mark.
-  - Drill rows (the rows behind a figure) are not in the app yet (OA-DR); the website has them.
+  - **Drill (OA-DR):** a figure with a `drill` token (head figures: `data.drill` {figure path: token}; rows: their own `drill` key) can be tapped. The app then calls `GET /api/owner-app/v1/reports/{id}/drill?d=<token>` and shows `{rows, columns, total, next_cursor}`. These are the rows the website's drill shows for the same person, figure and filters, in the same order. Follow `next_cursor` with `&cursor=`; each page is ≤ 100 rows and ≤ 100 KB. Reports: FIN-1, FIN-2, FIN-3, INV-1, PRJ-1, CUS-1, SAL-1 (UNI-BOOK, CASH-DAY and HISTORY are row lists already). A token works only on this phone, for its report, the same day, for 180 s. Otherwise the answer is `422 BAD_DRILL` and the app opens the report again (no rows). The drill sheet is read-only and follows the same P5 rule as the report.
 - **Filters (REQ-1073):** every filter is a **multi-select over the full company-wide list**: projects, towers, flats, customers, staff, brokers, payment modes, statuses.
   - Picking projects narrows towers; picking towers narrows flats and customers.
   - Each filter has search, "Select all" and "Clear".

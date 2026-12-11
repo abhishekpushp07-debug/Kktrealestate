@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+from services.owner_app_drill import DRILLS
 from services.owner_app_reports import LEVELS, LIVE, MAX_AGE, MAX_SIZE, OPTION_KINDS, PAGE_BYTES
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -92,7 +93,8 @@ def render_reports(reg: list[dict]) -> str:
           "- **Amount match:** every answer carries `matches_website` (✓ / ✗) from the engine's own tie-out checks (`ties`). ✗ "
           "shows a small red mark and the words \"does not match the website — tell the office\"; the figures are still shown.",
           "- **Errors:** `401 LINK_REVOKED` → unlink screen; `403 NOT_ALLOWED` → the report is hidden for this person; `404 "
-          "REPORT_NOT_FOUND`; `409 LOCKED` → plain white screen (emergency lock); `422 BAD_FILTER` → reset the filters; `429 "
+          "REPORT_NOT_FOUND`; `409 LOCKED` → plain white screen (emergency lock); `422 BAD_FILTER` → reset the filters; "
+          "`422 BAD_DRILL` → the figure's drill is too old or not this phone's: open the report again; `429 "
           "SLOW_DOWN` → wait and retry; `503` / offline → the cached answer with its \"as of\" time.",
           "- **P5 / Account:** a person without P5 rights gets the Account-only answer — no P5 key at all, exactly as on the website. "
           "UNI-BOOK and CASH-DAY have no Account-only view on the website, so the app opens them only with P5 rights "
@@ -102,6 +104,12 @@ def render_reports(reg: list[dict]) -> str:
           "- **Levels and pages:** `level` picks which of the engine's lists the answer pages through (below, per live "
           "report); every page also carries the report's head (totals, checks, insights and the other short parts). Pages "
           "are ≤ 100 rows (`size`) and about 60 KB at most; follow `page.next` until it is null.",
+          "- **Drill (OA-DR):** in the 7 reports with a website drill, every figure the website lets you tap carries a "
+          "`drill` token: head figures in `data.drill` (`{\"totals.due\": \"<token>\"}`), rows in their own `drill` key. "
+          f"`GET {BASE}/reports/{{id}}/drill?d=<token>` answers `{{rows, columns, total, next_cursor}}`: exactly the rows "
+          "of the website's drill for this person, figure and filters, in the same order (pages ≤ 100 rows, ≤ 100 KB; "
+          "follow `next_cursor` with `&cursor=`). A token works only on the phone that got it, for its report, on the "
+          f"same day and for {MAX_AGE} s; else `422 BAD_DRILL` (open the report again). Read-only; P5 as in the report.",
           "", "## Index", "| Id | Name | Section | Website engine | Live |", "|---|---|---|---|---|"]  # fmt: skip
     L += [
         f"| `{r['id']}` | {r['name']} | {r['section']} | `{r['engine']}` | {'yes' if r['id'] in LIVE else 'not yet'} |"
@@ -110,11 +118,7 @@ def render_reports(reg: list[dict]) -> str:
     for r in reg:
         s = SPEC[r["id"]]
         filt = ", ".join(LABEL.get(f, f) for f in r["filters"]) + f"; dates: {', '.join(r['dates'])}"
-        drill = (  # the app has no drill route yet (OA-DR); the website route is a reference only
-            f" Drill rows are not in the owner app yet; on the website, tapping a figure opens them (`{r['drill']}`)."
-            if r["drill"]
-            else ""
-        )
+        drill = _drill(r)
         L += ["", f"### {r['id']} · {r['name']}", f"1. **Name:** {r['name']}",
               f"2. **Address:** `GET {BASE}/reports/{r['id'].lower()}` → reuses the website engine `{r['engine']}`",
               "3. **Who builds it:** the website (server). The app only displays.", f"4. **Meaning:** {r['meaning']}",
@@ -124,6 +128,21 @@ def render_reports(reg: list[dict]) -> str:
               "when every tie-out check passes.",
               "10. **Errors:** as in the rules above; an empty answer says \"Nothing for these filters\"."]  # fmt: skip
     return "\n".join(L) + "\n"
+
+
+def _drill(r: dict) -> str:
+    """OA-DR: which figures drill in the app, and the website drill they answer."""
+    if r["id"] in DRILLS:
+        d = DRILLS[r["id"]]
+        figs = ", ".join(f"`{p}`" for p in d["figs"]) or "none"
+        rows = ", ".join(f"`{p}` rows" for p in d["rows"])
+        return (
+            f" Tap a figure: {figs}{'; ' + rows if rows else ''} carry a `drill` token → "
+            f"`GET {BASE}/reports/{r['id'].lower()}/drill?d=<token>` = the website's `{r['drill']}` rows."
+        )
+    if r["drill"]:
+        return f" No drill in the owner app; on the website, tapping a figure opens its rows (`{r['drill']}`)."
+    return ""
 
 
 def _paged(rid: str) -> str:
@@ -141,7 +160,8 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
 
     err = {"401": "LINK_REVOKED / LINK_PENDING — the device is unlinked or not approved yet", "403": "NOT_ALLOWED",
            "404": "REPORT_NOT_FOUND", "409": "LOCKED — emergency lock is on (show a plain white screen)",
-           "422": "BAD_FILTER — a filter value is unknown", "429": "SLOW_DOWN — retry after Retry-After seconds",
+           "422": "BAD_FILTER — a filter value is unknown; BAD_DRILL — a drill token that is too old, another phone's, "
+                  "report's or company's (open the report again)", "429": "SLOW_DOWN — retry after Retry-After seconds",
            "503": "UNAVAILABLE — show the cached answer with its as-of time"}  # fmt: skip
     reports = []
     for r in reg:
@@ -153,14 +173,17 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
                         "website_engine": r["engine"], "filters": r["filters"], "dates": r["dates"],
                         "levels": SPEC[r["id"]]["levels"], "live": r["id"] in LIVE,
                         **({"level_lists": {lv: list(ps) for lv, ps in LEVELS[r["id"]].items()}} if r["id"] in LIVE else {}),
+                        **({"drill": {"figures": list(DRILLS[r["id"]]["figs"]), "rows": list(DRILLS[r["id"]]["rows"]),
+                                      "website": r["drill"]}} if r["id"] in DRILLS else {}),
                         "sample": samples[r["id"]]})  # fmt: skip
     opt = {k: [{"id": "string", "name": "string"}] for k in OPTION_KINDS}
     opt["projects"] = [{"id": "string", "code": "string", "name": "string"}]
     opt["towers"] = [{"id": "string", "name": "string", "project_id": "string (narrows towers to the picked projects)"}]
     return {
-        "name": "हिंदू owner app contract", "version": "oa2-1",
-        "status": "OA2 + OA3a LIVE: link (POST ask, GET poll), unlink, lock-state, me, catalog, reports ("
-                  + ", ".join(LIVE) + "), health and unlock (REQ-1133…1170, REQ-1330…1336). Every other report answers "
+        "name": "हिंदू owner app contract", "version": "oadr-1",
+        "status": "OA2 + OA3a + OA-DR LIVE: link (POST ask, GET poll), unlink, lock-state, me, catalog, reports ("
+                  + ", ".join(LIVE) + "), drill (" + ", ".join(DRILLS) + "), health and unlock (REQ-1133…1170, "
+                  "REQ-1330…1336, REQ-1396…1400). Every other report answers "
                   "404 REPORT_NOT_FOUND until its pocket",
         "base": BASE, "live_reports": [i.lower() for i in LIVE],
         "conventions": {
@@ -206,6 +229,17 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
                        "notes": "Unknown filter, value not in the company, bad date, level or cursor → 422 BAD_FILTER. A report "
                                 "the person may not open on the website → 403 NOT_ALLOWED. Not live or unknown → 404 "
                                 "REPORT_NOT_FOUND. Each read is one Global History row (the same read within 3 minutes folds)."},
+            "drill": {"method": "GET", "path": f"{BASE}/reports/{{id}}/drill", "live": True,
+                      "query": {"d": "string (the figure's drill token from a report answer)", "cursor": "string"},
+                      "response": {"rows": ["the website drill's rows, as sent (see the website's POST …/drill)"],
+                                   "columns": ["string (every row key, in first-seen order)"], "total": "integer",
+                                   "next_cursor": "string|null"},
+                      "notes": "Head figures carry their token in data.drill {figure path: token}; drillable rows carry "
+                               "a drill key. The rows equal the website's drill for this person, figure and filters, in "
+                               f"its order; pages ≤ {MAX_SIZE} rows and ≤ 100 KB. A token is bound to this phone, report, "
+                               f"company, filters and day, for {MAX_AGE} s → else 422 BAD_DRILL (open the report again). "
+                               "A report without a drill → 404 REPORT_NOT_FOUND; no website right → 403 NOT_ALLOWED. "
+                               "Read-only, no history row; the report call limits (120 a minute, 429 SLOW_DOWN) apply."},
             "health": {"method": "GET", "path": f"{BASE}/health", "auth": "none", "live": True,
                        "response": {"ok": "boolean", "server_time": "datetime", "min_app_version": "string"}},
             "link": {"method": "POST", "path": f"{BASE}/link", "auth": "none", "live": True,

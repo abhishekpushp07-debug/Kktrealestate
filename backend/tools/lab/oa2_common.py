@@ -126,6 +126,15 @@ class Lab:
         return js
 
 
+def undrill(x):
+    """OA-DR: the app answer without its drill tokens (the website has none; tokens are not figures)."""
+    if isinstance(x, dict):
+        return {k: undrill(v) for k, v in x.items() if k != "drill"}
+    if isinstance(x, list):
+        return [undrill(v) for v in x]
+    return x
+
+
 def app_params(filters: dict, **extra) -> list:
     out = [(k, x) for k, v in filters.items() for x in (v if isinstance(v, list) else [v])]
     return out + [(k, v) for k, v in extra.items() if v is not None]
