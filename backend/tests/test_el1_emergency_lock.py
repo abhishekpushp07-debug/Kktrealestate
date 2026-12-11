@@ -125,9 +125,7 @@ def test_a_wrong_code_answers_exactly_like_a_wrong_pin(el):
 
 def test_lock_curtains_the_company_and_unlock_lifts_it(el):
     home = el["home"]
-    other = DB.companies.find_one({"id": {"$ne": home}, "company_code": {"$regex": "^TS"}}, {"id": 1}) or {
-        "id": "el-other-co"
-    }
+    other = DB.companies.find_one({"company_code": "TS7101"}, {"id": 1}) or {"id": "el-other-co"}  # TS7101 link
     DB.doc_verifications.insert_many([{"code": "ELKKT0001", "company_id": home, "doc_type": "Receipt", "number": "R-1", "date": "2026-12-01"},
                                       {"code": "ELOTH0001", "company_id": other["id"], "doc_type": "Receipt", "number": "R-2",
                                        "date": "2026-12-01"}])  # fmt: skip
@@ -135,6 +133,11 @@ def test_lock_curtains_the_company_and_unlock_lifts_it(el):
     counts = lambda: {c: (DB[c].count_documents({}), sum(x.get("amount") or 0 for x in DB[c].find({}, {"amount": 1})))  # noqa: E731
                       for c in ("bookings", "payments", "demands", "refunds", "customers", "leads")}  # fmt: skip
     before = counts()
+    pub = ["/public/site", "/public/projects"] + [
+        f"/public/project-cover/{p['id']}"
+        for p in requests.get(f"{API}/public/projects", timeout=30).json().get("items", [])[:3]
+    ]
+    pub_before = {x: requests.get(f"{API}{x}", timeout=30).status_code for x in pub}
     try:
         r = _staff(LOCK)
         assert r.status_code == 409 and r.json()["code"] == "LOCKED", r.text
@@ -155,14 +158,12 @@ def test_lock_curtains_the_company_and_unlock_lifts_it(el):
             pl = requests.post(f"{API}/portal/auth/login", json={"phone": acc["login_phone"], "password": "Wrong-pw-1"},
                                headers=_ip(), timeout=30)  # fmt: skip
             assert pl.status_code == 404, pl.text
-        med = DB.cms_media.find_one({"company_id": home, "is_active": {"$ne": False}}, {"id": 1})
-        if med:  # the published website's own media keep loading
-            assert requests.get(f"{API}/public/media/{med['id']}", timeout=30).status_code in (200, 304)
+        assert {x: requests.get(f"{API}{x}", timeout=30).status_code for x in pub} == pub_before  # site + CMS media
+        assert pub_before["/public/site"] == 200
         assert requests.get(f"{API}/public/verify/ELKKT0001", timeout=30).json()["valid"] is False
         assert (
             requests.get(f"{API}/public/verify/ELOTH0001", timeout=30).json()["valid"] is True
         )  # another company's link
-        assert requests.get(f"{API}/public/site", timeout=30).status_code == 200  # the marketing website stays up
         assert DB.audit_logs.find_one({"action": "el.locked"}), "history row"
         r = _staff(UNLOCK)
         assert r.status_code == 200 and r.json() == {"unlocked": True}, r.text

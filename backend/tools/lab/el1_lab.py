@@ -33,6 +33,16 @@ def staff(base, pin, code="", phone=""):
     return r, (time.perf_counter() - t) * 1000
 
 
+def body(r):  # the answer without its per-request id
+    return _strip(r.json()) if "json" in r.headers.get("content-type", "") else r.text
+
+
+def _strip(x):
+    if isinstance(x, dict):
+        return {k: _strip(v) for k, v in x.items() if k != "request_id"}
+    return [_strip(v) for v in x] if isinstance(x, list) else x
+
+
 def p(xs, q):
     xs = sorted(xs)
     return round(xs[min(len(xs) - 1, int(q * len(xs)))], 1)
@@ -55,7 +65,7 @@ def timing(base, db, home, n):
             db.users.update_many({"company_id": home}, {"$set": {"pin_failed": 0}, "$unset": {"pin_locked_until": 1}})
         r1, t1 = staff(base, f"{random.randint(0, 999999):06d}".replace(LOCK, "000001"))
         r2, t2 = staff(base, f"{random.randint(0, 999999):06d}".replace(LOCK, "000001"), code, phones[i % len(phones)])
-        diff += (r1.status_code, r1.text) != (r2.status_code, r2.text)
+        diff += (r1.status_code, body(r1)) != (r2.status_code, body(r2))
         if r1.status_code == r2.status_code == 401:
             el.append(t1), pin.append(t2)
     return {"n": len(el), "body_or_status_differs": diff, "el_p50": p(el, 0.5), "pin_p50": p(pin, 0.5), "el_p95": p(el, 0.95), "pin_p95": p(pin, 0.95),
@@ -71,7 +81,7 @@ def main():
     from tools._env import bind_db
 
     bind_db(a.db)
-    from tools.lab.oa2_common import V1, Lab
+    from tools.lab.oa2_common import PIN, V1, Lab
 
     L = Lab(a.base, a.db)
     L.people(("owner", "admin", "accounts"))
@@ -112,13 +122,18 @@ def main():
         for m in ops
         if m == "get"
     ]
+    med = db.cms_media.find_one({"company_id": home, "is_active": {"$ne": False}}, {"id": 1})
+    pub = [x for _m, x in paths if x.startswith("/api/public/") and "{" not in x]
+    pub += [f"/api/public/media/{med['id']}"] if med else []
+    pub += [f"/api/public/project-cover/{x['id']}" for x in requests.get(f"{B}/api/public/projects", timeout=60).json().get("items", [])[:3]]  # fmt: skip
+    pub_before = {x: requests.get(f"{B}{x}", timeout=60).status_code for x in pub}
     trials = []
-    for _ in range(10):  # Q-317: correct code on worker 1 -> first 409 on worker 2 (staff sign-in probe)
+    for _ in range(10):  # Q-317: correct code on worker 1 -> first 409 on worker 2 (a correct staff sign-in)
         reset()
         r, _ = staff(B, LOCK)
         t0, first2 = time.time(), None
         while time.time() - t0 < 10:
-            if staff(a.base2, "000001", L.code, L.phone["admin"])[0].status_code == 409:
+            if staff(a.base2, PIN, L.code, L.phone["admin"])[0].status_code == 409:
                 first2 = round(time.time() - t0, 2)
                 break
             time.sleep(0.1)
@@ -132,6 +147,7 @@ def main():
     check("Q-317 another worker answers 409 within 6 s (10 trials, max)", len(sec) == 10 and max(sec) <= 6, trials)
     reset()
     toks = {w: L.login(w) for w in ("owner", "admin", "accounts")}
+    L.tok.update(toks)
     okey = L.link("owner", "dev-el1-owner-sweep")
     r, _ = staff(B, LOCK)
     check("lock again for the sweep", r.status_code == 409, r.text[:80])
@@ -161,11 +177,17 @@ def main():
             if st not in (409, 404, 401, 403, 405, 422):
                 bad.append((w, path, st))
     check(f"Q-316 curtain: {n} company GET routes x 3 roles (old tokens), 0 data answers", not bad, bad[:10])
-    oa = [x for _m, x in paths if x.startswith(V1) and "{" not in x and not x.endswith("/lock-state")]
+    pre = ("/lock-state", "/health", "/link")  # public / pre-link answers, no company data
+    oa = [x for _m, x in paths if x.startswith(V1) and "{" not in x and not x.endswith(pre)]
     oab = [(x, st) for x in oa if (st := L.call("GET", x, okey)[0]) != 409]
     check(f"Q-316 curtain: {len(oa)} owner-app GET routes with the linked phone → 409", not oab, oab[:10])
-    pub = [x for _m, x in paths if x.startswith("/api/public/") and "{" not in x]
-    OUT["public_while_locked"] = {x: requests.get(f"{B}{x}", timeout=60).status_code for x in pub}
+    pub_locked = {x: requests.get(f"{B}{x}", timeout=60).status_code for x in pub}
+    OUT["public_before"], OUT["public_while_locked"] = pub_before, pub_locked
+    check(
+        f"REQ-1376 the marketing website + CMS media unchanged while locked ({len(pub)} public GETs, same answers)",
+        pub_locked == pub_before,
+        {x: (pub_before[x], pub_locked[x]) for x in pub if pub_before[x] != pub_locked[x]},
+    )
     s1 = L.call("GET", V1 + "/catalog", okey)[0]
     s2, j2, _ = L.call("GET", V1 + "/lock-state", okey)
     check(
@@ -173,17 +195,14 @@ def main():
         s1 == 409 and j2.get("locked") is True,
         (s1, s2, j2),
     )
-    site = requests.get(f"{B}/api/public/site", timeout=30).status_code
-    med = db.cms_media.find_one({"company_id": home, "is_active": {"$ne": False}}, {"id": 1})
-    ms = requests.get(f"{B}/api/public/media/{med['id']}", timeout=30).status_code if med else "none"
     pc = requests.get(f"{B}/api/portal/config", timeout=30).status_code
     acc = db.portal_accounts.find_one({"company_id": home, "login_phone": {"$nin": [None, ""]}}, {"login_phone": 1})
     pl = (requests.post(f"{B}/api/portal/auth/login", json={"phone": acc["login_phone"], "password": "Wrong-pw-1"},
                         headers=xff(), timeout=30).status_code if acc else 404)  # fmt: skip
     check(
-        "REQ-1376 marketing site + CMS media up; portal config/login not found",
-        site == 200 and ms in (200, 304, "none") and pc == 404 and pl == 404,
-        (site, ms, pc, pl),
+        "REQ-1376 the customer portal (config + login) answers not found",
+        pc == 404 and pl == 404,
+        (pc, pl),
     )
     r, _ = staff(B, UNLOCK)
     check(
@@ -193,6 +212,7 @@ def main():
     )
     time.sleep(6)
     check("REQ-1384 DB counts and money totals identical after lock → unlock", money() == before, (before, money()))
+    L.tok["owner"] = L.login("owner")  # the lock ended every session
     okey = L.link("owner", "dev-el1-owner-2")
     s, js, _ = L.call("POST", V1 + "/panic", okey)
     check(
