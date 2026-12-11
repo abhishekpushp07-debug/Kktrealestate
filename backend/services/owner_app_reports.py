@@ -163,15 +163,16 @@ def opt(kind: str, v) -> dict:
     return {k: v.get(k) for k in keep}
 
 
-def _window(code: str, p: dict, level: str, offset: int, size: int) -> tuple[list, int]:
-    """This page's rows: ≤ size rows and ≤ PAGE_BYTES with the head (at least one row)."""
+def _window(code: str, p: dict, level: str, offset: int, size: int, extra: dict | None = None) -> tuple[list, int]:
+    """This page's rows: ≤ size rows and ≤ PAGE_BYTES with the head (at least one row); `extra` = bytes a row of
+    that list gains on the way out (OA-DR: its drill token)."""
     flat = p.setdefault("flat", {}).get(level)
     if flat is None:
         flat = p["flat"][level] = [(n, i) for n in LEVELS[code][level] for i in range(len(p["lists"][n]))]
     room, used, end = PAGE_BYTES - p["head_bytes"] - 1500, 0, offset
     while end < len(flat) and end - offset < size:
         n, i = flat[end]
-        s = p["sizes"][n][i] + 1
+        s = p["sizes"][n][i] + 1 + (extra or {}).get(n, 0)
         if end > offset and used + s > room:
             break
         used, end = used + s, end + 1

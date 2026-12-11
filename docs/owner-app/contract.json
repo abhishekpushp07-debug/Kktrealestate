@@ -1,7 +1,7 @@
 {
  "name": "हिंदू owner app contract",
- "version": "oa2-1",
- "status": "OA2 + OA3a LIVE: link (POST ask, GET poll), unlink, lock-state, me, catalog, reports (FIN-1, FIN-2, FIN-3, CUS-1, INV-1, PRJ-1, SAL-1, UNI-BOOK, CASH-DAY, HISTORY), health and unlock (REQ-1133…1170, REQ-1330…1336). Every other report answers 404 REPORT_NOT_FOUND until its pocket",
+ "version": "oadr-1",
+ "status": "OA2 + OA3a + OA-DR LIVE: link (POST ask, GET poll), unlink, lock-state, me, catalog, reports (FIN-1, FIN-2, FIN-3, CUS-1, INV-1, PRJ-1, SAL-1, UNI-BOOK, CASH-DAY, HISTORY), drill (FIN-1, FIN-2, FIN-3, INV-1, PRJ-1, CUS-1, SAL-1), health and unlock (REQ-1133…1170, REQ-1330…1336, REQ-1396…1400). Every other report answers 404 REPORT_NOT_FOUND until its pocket",
  "base": "/api/owner-app/v1",
  "live_reports": [
   "fin-1",
@@ -33,7 +33,7 @@
    "403": "NOT_ALLOWED",
    "404": "REPORT_NOT_FOUND",
    "409": "LOCKED — emergency lock is on (show a plain white screen)",
-   "422": "BAD_FILTER — a filter value is unknown",
+   "422": "BAD_FILTER — a filter value is unknown; BAD_DRILL — a drill token that is too old, another phone's, report's or company's (open the report again)",
    "429": "SLOW_DOWN — retry after Retry-After seconds",
    "503": "UNAVAILABLE — show the cached answer with its as-of time"
   }
@@ -222,6 +222,26 @@
    },
    "notes": "Unknown filter, value not in the company, bad date, level or cursor → 422 BAD_FILTER. A report the person may not open on the website → 403 NOT_ALLOWED. Not live or unknown → 404 REPORT_NOT_FOUND. Each read is one Global History row (the same read within 3 minutes folds)."
   },
+  "drill": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/reports/{id}/drill",
+   "live": true,
+   "query": {
+    "d": "string (the figure's drill token from a report answer)",
+    "cursor": "string"
+   },
+   "response": {
+    "rows": [
+     "the website drill's rows, as sent (see the website's POST …/drill)"
+    ],
+    "columns": [
+     "string (every row key, in first-seen order)"
+    ],
+    "total": "integer",
+    "next_cursor": "string|null"
+   },
+   "notes": "Head figures carry their token in data.drill {figure path: token}; drillable rows carry a drill key. The rows equal the website's drill for this person, figure and filters, in its order; pages ≤ 100 rows and ≤ 100 KB. A token is bound to this phone, report, company, filters and day, for 180 s → else 422 BAD_DRILL (open the report again). A report without a drill → 404 REPORT_NOT_FOUND; no website right → 403 NOT_ALLOWED. Read-only, no history row; the report call limits (120 a minute, 429 SLOW_DOWN) apply."
+  },
   "health": {
    "method": "GET",
    "path": "/api/owner-app/v1/health",
@@ -362,6 +382,22 @@
     "customer": [
      "top_due"
     ]
+   },
+   "drill": {
+    "figures": [
+     "totals.deal",
+     "totals.billed",
+     "totals.received",
+     "totals.due",
+     "totals.notbilled",
+     "totals.advance",
+     "totals.refunds_owed"
+    ],
+    "rows": [
+     "towers",
+     "projects"
+    ],
+    "website": "POST /api/powerful/fin/FIN-1/drill"
    },
    "sample": {
     "id": "fin-1",
@@ -599,6 +635,23 @@
      "bounced"
     ]
    },
+   "drill": {
+    "figures": [
+     "totals.collected",
+     "totals.prev",
+     "totals.receipts",
+     "totals.avg",
+     "totals.in_hand",
+     "totals.loan"
+    ],
+    "rows": [
+     "days",
+     "receipts",
+     "banks",
+     "modes"
+    ],
+    "website": "POST /api/powerful/fin/FIN-2/drill"
+   },
    "sample": {
     "id": "fin-2",
     "code": "FIN-2",
@@ -743,6 +796,22 @@
     "customer": [
      "customers"
     ]
+   },
+   "drill": {
+    "figures": [
+     "totals.due",
+     "totals.overdue",
+     "totals.advance",
+     "totals.d90",
+     "totals.not_due",
+     "totals.other_bills"
+    ],
+    "rows": [
+     "bands",
+     "top",
+     "debtors"
+    ],
+    "website": "POST /api/powerful/fin/FIN-3/drill"
    },
    "sample": {
     "id": "fin-3",
@@ -1477,6 +1546,19 @@
     "customer": [
      "customers"
     ]
+   },
+   "drill": {
+    "figures": [
+     "totals.customers",
+     "totals.active",
+     "totals.due",
+     "totals.advance_holders",
+     "totals.family"
+    ],
+    "rows": [
+     "customers"
+    ],
+    "website": "POST /api/powerful/cus/CUS-1/drill"
    },
    "sample": {
     "id": "cus-1",
@@ -3410,6 +3492,22 @@
      "rows"
     ]
    },
+   "drill": {
+    "figures": [
+     "totals.total",
+     "totals.available",
+     "totals.hold",
+     "totals.booked",
+     "totals.sold",
+     "totals.blocked",
+     "totals.not_for_sale",
+     "totals.landowner"
+    ],
+    "rows": [
+     "towers"
+    ],
+    "website": "POST /api/powerful/inv/INV-1/drill"
+   },
    "sample": {
     "id": "inv-1",
     "code": "INV-1",
@@ -5089,6 +5187,15 @@
     "tower": [
      "towers"
     ]
+   },
+   "drill": {
+    "figures": [
+     "totals.agreement_pending"
+    ],
+    "rows": [
+     "facts"
+    ],
+    "website": "POST /api/powerful/prj/PRJ-1/drill"
    },
    "sample": {
     "id": "prj-1",
@@ -7354,6 +7461,18 @@
      "register",
      "pending"
     ]
+   },
+   "drill": {
+    "figures": [
+     "totals.bookings",
+     "totals.booked",
+     "totals.avg_ticket",
+     "totals.signed_pct",
+     "totals.pending",
+     "totals.cancelled"
+    ],
+    "rows": [],
+    "website": "POST /api/powerful/sal/SAL-1/drill"
    },
    "sample": {
     "id": "sal-1",

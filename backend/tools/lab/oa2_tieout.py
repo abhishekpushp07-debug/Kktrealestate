@@ -10,7 +10,7 @@ import threading
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from oa2_common import INV1, V1, Lab, app_params, wait
+from oa2_common import INV1, V1, Lab, app_params, undrill, wait
 
 REPORTS = ["FIN-1", "FIN-2", "FIN-3", "INV-1", "PRJ-1"]
 PERSONS = ["owner", "admin", "accounts", "partner"]
@@ -114,6 +114,7 @@ class Run:
             q = params + [("level", level)] + ([("cursor", cur)] if cur else [])
             while True:
                 st, js, r = self.L.app(keys[n % len(keys)], rid, q)
+                js = undrill(js)
                 n += 1
                 if not wait(r):
                     break
