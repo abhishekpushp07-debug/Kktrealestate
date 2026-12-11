@@ -195,23 +195,30 @@ def test_lock_curtains_the_company_and_unlock_lifts_it(el):
 
 
 def test_five_wrong_tries_block_the_device_and_the_company_throttle(el):
+    from datetime import UTC, datetime, timedelta
+
     home, dev = el["home"], _ip()
     for _ in range(5):
         assert _staff("583921", hdr=dev).status_code == 401
     assert _staff(LOCK, hdr=dev).status_code == 401  # REQ-1380: the right code is refused on the blocked device
     assert DB.companies.find_one({"id": home}).get("status") != "Locked"
-    now = time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime())
-    DB.el_tries.insert_many([{"company_id": home, "device": "", "hidden": False, "at": now} for _ in range(30)])
-    assert _staff("583922").status_code == 401  # the 31st+ wrong try → 1 per minute for 60 min
-    assert DB.el_state.find_one({"company_id": home})["slow_until"] > now
+    until = datetime.fromisoformat(DB.el_blocks.find_one({"company_id": home})["until"])
+    assert abs(until - datetime.now(UTC) - timedelta(minutes=60)) < timedelta(minutes=1)  # blocked for 60 min
     fresh = {
         "Authorization": f"Bearer {session_token(os.environ['OWNER_BOOTSTRAP_EMAIL'].strip().lower(), os.environ['OWNER_BOOTSTRAP_PASSWORD'])}"
     }
     phone, _pin, uid = _approved(fresh, _role())  # the lock in the test before ended the module's owner session
-    try:  # root's tightening: while throttled, the real-phone path skips the EL check (the correct lock code does nothing)
-        assert _staff(LOCK, "KK0001", phone).status_code == 401
+    try:
+        assert _staff(LOCK, "KK0001", phone).status_code == 409  # a real phone's failed PIN is checked against the code
+        assert _staff(UNLOCK).json() == {"unlocked": True}
+        now = time.strftime("%Y-%m-%dT%H:%M:%S+00:00", time.gmtime())
+        DB.el_tries.insert_many([{"company_id": home, "device": "", "hidden": False, "at": now} for _ in range(30)])
+        assert _staff("583922").status_code == 401  # the 31st+ wrong try → 1 per minute for 60 min
+        assert DB.el_state.find_one({"company_id": home})["slow_until"] > now
+        n = DB.el_tries.count_documents({"company_id": home, "hidden": False})
+        assert _staff(LOCK, "KK0001", phone).status_code == 401  # throttled: the real-phone path skips the EL check
         assert DB.companies.find_one({"id": home}).get("status") != "Locked"
-        assert DB.el_tries.count_documents({"company_id": home, "hidden": False}) >= 31  # it still counts, silently
+        assert DB.el_tries.count_documents({"company_id": home, "hidden": False}) == n + 1  # it still counts, silently
     finally:
         DB.users.delete_one({"id": uid})
     r = _staff(LOCK)  # the hidden path at 1 per minute still locks from a fresh device
