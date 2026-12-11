@@ -1,0 +1,49 @@
+{
+ "owner": {
+  "console_errors": [],
+  "api_4xx_5xx": [],
+  "card": 1,
+  "emergency_word": "works is in the owner-app guide (docs/owner-app/readme.md).\n\npending requests\n\nnone\n\nlinked phones\n\nnone\n\nreport health\nemergency lock\nnot set\n\nkhatre ke waqt staff sign-in ke pin box mein apna 6-ank ",
+  "status_before": "Not set",
+  "status_after": "Set",
+  "save_s": 3.29,
+  "digits_on_page": false
+ },
+ "admin": {
+  "console_errors": [
+   "Failed to load resource: the server responded with a status of 409 (Conflict)"
+  ],
+  "api_4xx_5xx": [
+   [
+    409,
+    "/auth/refresh"
+   ]
+  ],
+  "card": 0,
+  "emergency_word": " oldest project summary 8843 min old \u00b7 last full refresh 12/4/2026, 2:22:53 pm\n\nslow requests (> 500 ms) \u00b7 errors none\n\nemergency lock\n3234 ms \u00b7 200 \u00b7 32d6bb0cfc564e81\nadmin \u203a ops\n619 ms \u00b7 200 \u00b7 d3f01",
+  "curtain_text": "",
+  "curtain_bg": "rgb(255, 255, 255)",
+  "curtain_has_box": 0,
+  "idle_tab_white": true,
+  "back_still_white": 1
+ },
+ "signin": {
+  "console_errors": [
+   "Failed to load resource: the server responded with a status of 409 (Conflict)",
+   "Failed to load resource: the server responded with a status of 401 (Unauthorized)"
+  ],
+  "api_4xx_5xx": [
+   [
+    409,
+    "/auth/staff/login"
+   ],
+   [
+    401,
+    "/auth/staff/login"
+   ]
+  ],
+  "text_on_screen": "",
+  "after_unlock_curtain": 0
+ },
+ "codes_in_storage": false
+}
