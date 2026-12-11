@@ -484,9 +484,7 @@ async def me(user: dict = Depends(get_current_user)):
     u["platform_owner"] = platform.is_platform_owner(user)
     from services import staff_auth
 
-    u["el_card"] = u["platform_company"] and staff_auth.is_owner(
-        user
-    )  # EL2: Settings → Emergency Lock (home Owner only)
+    u["el_card"] = u["platform_company"] and staff_auth.is_owner(user)  # EL2: the Emergency Lock card
     return _with_wording(u, user)
 
 
