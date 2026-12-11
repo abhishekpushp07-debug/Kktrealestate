@@ -105,6 +105,19 @@ def main():
     )
     OUT["timing_el1"] = timing(B, db, home, a.n)
     OUT["timing_r9"] = timing(a.r9, db.client["kkt_el1_r9"], home, a.n // 2) if a.r9 != "-" else None  # before (R9)
+    adm = db.users.find_one({"email": "admin@kkt.in"}, {"_id": 0, "id": 1, "pin_phone": 1, "pin_hash": 1})
+    db.client["kkt_el1_r9"].users.update_one({"id": adm["id"]}, {"$set": {**adm, "pin_temp": False, "pin_failed": 0, "pin_locked_until": None}})  # fmt: skip
+
+    def correct(base, n=60):  # the CORRECT-PIN sign-in, before (R9) / after (EL1)
+        ms = []
+        for _ in range(n):
+            r, t = staff(base, PIN, L.code, adm["pin_phone"])
+            assert r.status_code == 200, r.text[:200]
+            ms.append(t)
+        return {"n": n, "p50": p(ms, 0.5), "p95": p(ms, 0.95)}
+
+    OUT["correct_pin_el1"], OUT["correct_pin_r9"] = correct(B), correct(a.r9)
+    print("correct PIN el1", OUT["correct_pin_el1"], "r9", OUT["correct_pin_r9"])
     t = OUT["timing_el1"]
     check("Q-318 wrong-EL vs wrong-PIN: same body/status, p50 within 15 %", not t["body_or_status_differs"] and abs(t["p50_gap_pct"]) <= 15, t)  # fmt: skip
 
