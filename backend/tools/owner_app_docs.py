@@ -9,6 +9,7 @@ from pathlib import Path
 
 from services.owner_app_drill import DRILLS
 from services.owner_app_reports import LEVELS, LIVE, MAX_AGE, MAX_SIZE, OPTION_KINDS, PAGE_BYTES
+from tools.owner_app_units import TIES, UNITS
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ROOT / "docs" / "owner-app"
@@ -35,6 +36,12 @@ FIRST = [("Universal book", "UNI-BOOK"), ("Cash / P5 day book (Roznamcha)", "CAS
          ("Collections", "FIN-2"), ("Dues and ageing", "FIN-3"), ("Customer status", "CUS-1"),
          ("Inventory / building availability", "INV-1"), ("Sales and bookings", "SAL-1"), ("Project snapshot", "PRJ-1"),
          ("Employee activity / Global history", "HISTORY")]  # fmt: skip
+
+
+def units_table() -> dict:
+    from tools.owner_app_units import table
+
+    return {c: u for c, u in table().items() if c in LIVE}
 
 
 def registry() -> list[dict]:
@@ -83,18 +90,21 @@ def render_reports(reg: list[dict]) -> str:
     L += [f"| {w} | `{i}` {names[i]} |" for w, i in FIRST]
     L += ["", "Every other report below is just as available; the app lists them all in the catalog.", "",
           "## Rules for every report (REQ-1073, REQ-1075)",
-          "- **Filters:** every filter is a multi-select over the company's full list of its kind (all projects, towers, flats, "
-          "customers, staff, brokers, payment modes, statuses), exactly like the website. Nothing picked = everything. The lists "
-          f"come from `GET {BASE}/catalog` (`options`).",
+          "- **Filters:** every filter is a multi-select over the company's full list of its kind, exactly like the website. "
+          "Nothing picked = everything. A report offers only the filters it lists below; the lists come from "
+          f"`GET {BASE}/catalog` (`options`): " + ", ".join(f"`{k}` ({LABEL.get(k, k)})" for k in OPTION_KINDS) + ". "
+          "Remembering the last filters on the phone is a later item (not in this version).",
           "- **Levels:** company → project (site) → tower → flat / customer. Picking a project narrows the tower list to that "
           "project's towers; picking a tower narrows flats and customers.",
           "- **Who builds it:** always the website's own engine on the server. The app only displays; it never adds, rounds or "
           "re-computes a figure.",
           "- **Amount match:** every answer carries `matches_website` (✓ / ✗) from the engine's own tie-out checks (`ties`). ✗ "
           "shows a small red mark and the words \"does not match the website — tell the office\"; the figures are still shown.",
-          "- **Errors:** `401 LINK_REVOKED` → unlink screen; `403 NOT_ALLOWED` → the report is hidden for this person; `404 "
-          "REPORT_NOT_FOUND`; `409 LOCKED` → plain white screen (emergency lock); `422 BAD_FILTER` → reset the filters; "
-          "`422 BAD_DRILL` → the figure's drill is too old or not this phone's: open the report again; `429 "
+          "- **Errors:** `401 LINK_REVOKED` → wipe everything (the key too) → the empty cover; `401 LINK_PENDING` → \"Waiting "
+          "for the Owner to approve this phone\"; `403 NOT_ALLOWED` → the report is hidden for this person; `404 "
+          "REPORT_NOT_FOUND`; `409 LOCKED` → wipe the cached answers and filters (keep the key) → the cover (README §6); "
+          "`422 BAD_FILTER` → reset the filters; `422 BAD_DRILL` → the figure's drill is too old or not this phone's: "
+          "open the report again; `429 "
           "SLOW_DOWN` → wait and retry; `503` / offline → the cached answer with its \"as of\" time.",
           "- **P5 / Account:** a person without P5 rights gets the Account-only answer — no P5 key at all, exactly as on the website. "
           "UNI-BOOK and CASH-DAY have no Account-only view on the website, so the app opens them only with P5 rights "
@@ -110,11 +120,17 @@ def render_reports(reg: list[dict]) -> str:
           "of the website's drill for this person, figure and filters, in the same order (pages ≤ 100 rows, ≤ 100 KB; "
           "follow `next_cursor` with `&cursor=`). A token works only on the phone that got it, for its report, on the "
           f"same day and for {MAX_AGE} s; else `422 BAD_DRILL` (open the report again). Read-only; P5 as in the report.",
+          "- **As of:** every answer has `as_of` (the business day) and `generated_at`. CASH-DAY and HISTORY answer "
+          "`as_of: null` (a period, no single day): show CASH-DAY's `data.date_to` and HISTORY's `generated_at` instead.",
+          "- **Units (REQ-1420):** every figure key's unit is in `contract.json` (`reports[].units`, by path; `[]` = list "
+          "rows, `*` = a key that is a name such as a status) and below. " + "; ".join(f"`{u}` = {t}" for u, t in UNITS.items())
+          + ". Keys under `_d` / `_sort` are display and sort helpers, not figures.",
           "", "## Index", "| Id | Name | Section | Website engine | Live |", "|---|---|---|---|---|"]  # fmt: skip
     L += [
         f"| `{r['id']}` | {r['name']} | {r['section']} | `{r['engine']}` | {'yes' if r['id'] in LIVE else 'not yet'} |"
         for r in reg
     ]
+    UT = units_table()
     for r in reg:
         s = SPEC[r["id"]]
         filt = ", ".join(LABEL.get(f, f) for f in r["filters"]) + f"; dates: {', '.join(r['dates'])}"
@@ -127,6 +143,16 @@ def render_reports(reg: list[dict]) -> str:
               "9. **Amount match with the website:** same engine, same filters → the same figures; `matches_website` shows ✓ "
               "when every tie-out check passes.",
               "10. **Errors:** as in the rules above; an empty answer says \"Nothing for these filters\"."]  # fmt: skip
+        if r["id"] in UT:
+            by = {}
+            for path, u in UT[r["id"]].items():
+                by.setdefault(u, []).append(f"`{path}`")
+            L += ["11. **Units:** " + " · ".join(f"**{u}**: {', '.join(ps)}" for u, ps in by.items())]
+        if TIES.get(r["id"]):
+            L += [
+                "12. **Tie units** (both sides `a` = this report, `b` = the figure it must equal): "
+                + " · ".join(f'"{t}" = {u}' for t, u in TIES[r["id"]].items())
+            ]
     return "\n".join(L) + "\n"
 
 
@@ -152,18 +178,24 @@ def _paged(rid: str) -> str:
         " (live: "
         + "; ".join(f"{lv} → " + (", ".join(f"`{p}`" for p in ps) or "the head only") for lv, ps in LEVELS[rid].items())
         + ")"
+        + (
+            "; `page.total` = the rows of this website page (the website pages HISTORY; `page.next` goes on to its next page)"
+            if rid == "HISTORY"
+            else ""
+        )
     )
 
 
 def render_contract(reg: list[dict], samples: dict) -> dict:
     from tools.owner_app_spec import SPEC
 
-    err = {"401": "LINK_REVOKED / LINK_PENDING — the device is unlinked or not approved yet", "403": "NOT_ALLOWED",
-           "404": "REPORT_NOT_FOUND", "409": "LOCKED — emergency lock is on (show a plain white screen)",
+    err = {"401": "LINK_REVOKED (wipe everything, the key too → the empty cover) / LINK_PENDING (not approved yet)",
+           "403": "NOT_ALLOWED", "404": "REPORT_NOT_FOUND",
+           "409": "LOCKED — emergency lock is on: wipe the cached answers and filters, keep the key, show the cover",
            "422": "BAD_FILTER — a filter value is unknown; BAD_DRILL — a drill token that is too old, another phone's, "
                   "report's or company's (open the report again)", "429": "SLOW_DOWN — retry after Retry-After seconds",
            "503": "UNAVAILABLE — show the cached answer with its as-of time"}  # fmt: skip
-    reports = []
+    reports, UT = [], units_table()
     for r in reg:
         if r["id"] not in samples:
             raise SystemExit(
@@ -175,25 +207,32 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
                         **({"level_lists": {lv: list(ps) for lv, ps in LEVELS[r["id"]].items()}} if r["id"] in LIVE else {}),
                         **({"drill": {"figures": list(DRILLS[r["id"]]["figs"]), "rows": list(DRILLS[r["id"]]["rows"]),
                                       "website": r["drill"]}} if r["id"] in DRILLS else {}),
+                        **({"units": UT[r["id"]]} if r["id"] in UT else {}),
+                        **({"tie_units": TIES[r["id"]]} if TIES.get(r["id"]) and r["id"] in UT else {}),
                         "sample": samples[r["id"]]})  # fmt: skip
     opt = {k: [{"id": "string", "name": "string"}] for k in OPTION_KINDS}
     opt["projects"] = [{"id": "string", "code": "string", "name": "string"}]
     opt["towers"] = [{"id": "string", "name": "string", "project_id": "string (narrows towers to the picked projects)"}]
     return {
-        "name": "हिंदू owner app contract", "version": "oadr-1",
-        "status": "OA2 + OA3a + OA-DR LIVE: link (POST ask, GET poll), unlink, lock-state, me, catalog, reports ("
+        "name": "हिंदू owner app contract", "version": "r11-1",
+        "status": "OA2 + OA3a + OA-DR + OADOC LIVE: link (POST ask, GET poll), unlink, lock-state, me, catalog, reports ("
                   + ", ".join(LIVE) + "), drill (" + ", ".join(DRILLS) + "), health and unlock (REQ-1133…1170, "
-                  "REQ-1330…1336, REQ-1396…1400). Every other report answers "
+                  "REQ-1330…1336, REQ-1396…1400; every figure key's unit, REQ-1420). Every other report answers "
                   "404 REPORT_NOT_FOUND until its pocket",
         "base": BASE, "live_reports": [i.lower() for i in LIVE],
         "conventions": {
             "auth": "Authorization: Bearer <device key>. The key comes once, on the first GET /link poll after the Owner approves. One key per linked phone.",
             "money": "integers in paise (₹1 = 100); the app formats ₹ with Indian grouping",
             "dates": "ISO dates (YYYY-MM-DD) in the company's time zone; times are ISO-8601 with offset",
-            "as_of": "every answer has as_of (the business day) and generated_at (server time)",
+            "as_of": "every answer has as_of (the business day) and generated_at (server time); CASH-DAY and HISTORY answer "
+                     "as_of null (a period): show CASH-DAY's data.date_to and HISTORY's generated_at instead",
+            "units": UNITS | {"_note": "reports[].units gives every figure key's unit by path ([] = list rows, * = a key "
+                              "that is a name); keys under _d / _sort are display and sort helpers, not figures"},
             "matches_website": "{ok: true|false, checks: [{name, ok}]} from the engine's own tie-out checks (ties / ties_ok)",
             "paging": f"lists are paged: ?level=&cursor=&size= (size ≤ {MAX_SIZE} rows, ≤ {PAGE_BYTES // 1000} KB per page before gzip); "
-                      "page.next is null on the last page; page.total counts the level's rows. Every page carries the head",
+                      "page.next is null on the last page; page.total counts the level's rows (HISTORY: the rows of this "
+                      "website page — the website pages HISTORY itself, page.next goes on to its next page). Every page "
+                      "carries the head",
             "caching": f"the server caches an answer ≤ {MAX_AGE} s per (company, person and their rights, report, filters); any "
                        "business write gives a fresh answer at once; cache.age_s says how old it is",
             "fair_use": "more than 120 catalog / report calls a minute per device key → 429 SLOW_DOWN with Retry-After",
@@ -276,7 +315,9 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
 
 
 def build():
-    reg = registry()
+    from services.p5_label import p5
+
+    reg = [r | {"name": p5(r["name"]), "meaning": p5(r["meaning"])} for r in registry()]  # as GET /catalog shows them
     samples = json.loads((DOCS / "samples.json").read_text()) if (DOCS / "samples.json").exists() else {}
     return render_reports(reg), json.dumps(render_contract(reg, samples), indent=1, ensure_ascii=False) + "\n"
 

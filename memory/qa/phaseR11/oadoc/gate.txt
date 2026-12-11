@@ -1,0 +1,7 @@
+RUN on 32278d6 20:43:54
+STEP static DONE 21:18:50 53 passed, 2 warnings in 54.14s
+OADOC GATE DONE 21:18:50
+shard 1: 346 passed, 4 skipped, 4 warnings in 616.26s (0:10:16)
+shard 2: 563 passed, 14 warnings in 379.38s (0:06:19)
+shard 3: 312 passed, 8 skipped, 3 warnings in 501.97s (0:08:21)
+shard 4: 489 passed, 2 skipped, 2 warnings in 400.52s (0:06:40)

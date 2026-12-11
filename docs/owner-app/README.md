@@ -40,11 +40,11 @@
   - Totals first, then the lists in the website's order, paged ("load more").
   - The "as of" time and the **matches website ✓ / ✗** mark.
   - **Drill (OA-DR):** a figure with a `drill` token (head figures: `data.drill` {figure path: token}; rows: their own `drill` key) can be tapped. The app then calls `GET /api/owner-app/v1/reports/{id}/drill?d=<token>` and shows `{rows, columns, total, next_cursor}`. These are the rows the website's drill shows for the same person, figure and filters, in the same order. Follow `next_cursor` with `&cursor=`; each page is ≤ 100 rows and ≤ 100 KB. Reports: FIN-1, FIN-2, FIN-3, INV-1, PRJ-1, CUS-1, SAL-1 (UNI-BOOK, CASH-DAY and HISTORY are row lists already). A token works only on this phone, for its report, the same day, for 180 s. Otherwise the answer is `422 BAD_DRILL` and the app opens the report again (no rows). The drill sheet is read-only and follows the same P5 rule as the report.
-- **Filters (REQ-1073):** every filter is a **multi-select over the full company-wide list**: projects, towers, flats, customers, staff, brokers, payment modes, statuses.
+- **Filters (REQ-1073):** every filter is a **multi-select over the full company-wide list**. A report screen offers only the filters its catalog entry lists (`reports[].filters`), with the lists from `GET /catalog` → `options`. The kinds that exist: projects, towers, flat types, floor bands, facing, customer type, sales person, booking status, payment mode, bank, cleared / in hand / bounced, received by, payment plan, payment method, staff member, module, kind of change (REPORTS.md has each report's own list).
   - Picking projects narrows towers; picking towers narrows flats and customers.
   - Each filter has search, "Select all" and "Clear".
   - Dates: "as of" for position reports; "from – to" for period reports (FIN-2, FIN-4, Inquiries, day book, history).
-  - The last filters per report are remembered on the phone.
+  - Remembering the last filters per report on the phone is a later item (not in this version).
 - **Settings:** company name and code (read-only), linked phone name, "Change PIN" (asks the old PIN), app version, "Unlink this phone".
 - **Pull to refresh** everywhere. The server caches answers ≤ 3 minutes.
 
@@ -128,6 +128,9 @@
   - Filters are repeatable query values from `options`; dates are the report's own (`as_of`, or `from_date` + `to_date` for FIN-2). A value the company does not have, a filter the report does not take, a bad date, level or cursor → `422 BAD_FILTER`.
   - `level` (default `company`) picks which of the engine's lists the answer pages through; REPORTS.md lists them per report. Every page also carries the report's head (totals, checks, insights and its other short parts).
   - **Pages:** at most `size` rows (1–100, default 100) and about 60 KB before gzip. Follow `page.next` (a cursor) until it is null; `page.total` counts the level's rows. Joining the pages gives exactly the website's list.
+  - HISTORY: `page.total` is the rows of this website page (the website pages HISTORY itself; `page.next` goes on to its next page).
+  - **As of:** every answer has `as_of` (the business day) and `generated_at`. CASH-DAY and HISTORY answer `as_of: null` (they cover a period): show CASH-DAY's `data.date_to`, and HISTORY's `generated_at`.
+  - **Units:** every figure key's unit is in `contract.json` → `reports[].units` (money in paise, CASH-DAY's plain keys in rupees, counts, percents, days, sq ft, durations, text).
   - `matches_website` is the engine's own tie-out (✓ / ✗ per check). `cache.age_s` says how old the answer is (≤ 180 s; a business write on the website gives a fresh one at once).
   - A report the person may not open → `403 NOT_ALLOWED`; not live or unknown → `404 REPORT_NOT_FOUND`.
 - **Fair use:** more than 120 catalog / report calls a minute from one phone → `429 SLOW_DOWN`; wait `Retry-After` seconds.

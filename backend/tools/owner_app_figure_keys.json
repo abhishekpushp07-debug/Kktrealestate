@@ -1,0 +1,2465 @@
+{
+ "CASH-DAY": {
+  "bank_deposits": [
+   "float"
+  ],
+  "bank_deposits_paise": [
+   "int"
+  ],
+  "by_category.*.amount": [
+   "float"
+  ],
+  "by_category.*.amount_paise": [
+   "int"
+  ],
+  "cash_paid_out": [
+   "float"
+  ],
+  "cash_paid_out_paise": [
+   "int"
+  ],
+  "cash_received": [
+   "float"
+  ],
+  "cash_received_paise": [
+   "int"
+  ],
+  "cash_refunds": [
+   "float"
+  ],
+  "cash_refunds_paise": [
+   "int"
+  ],
+  "cash_reversed": [
+   "float"
+  ],
+  "cash_reversed_paise": [
+   "int"
+  ],
+  "cash_withdrawals": [
+   "float"
+  ],
+  "cash_withdrawals_paise": [
+   "int"
+  ],
+  "closing_cash": [
+   "float"
+  ],
+  "closing_cash_paise": [
+   "int"
+  ],
+  "date_from": [
+   "str"
+  ],
+  "date_to": [
+   "str"
+  ],
+  "opening_cash": [
+   "float"
+  ],
+  "opening_cash_paise": [
+   "int"
+  ],
+  "pending": [
+   "float"
+  ],
+  "pending_paise": [
+   "int"
+  ],
+  "refunds_paise": [
+   "int"
+  ],
+  "total_receipts": [
+   "float"
+  ],
+  "total_receipts_paise": [
+   "int"
+  ]
+ },
+ "CUS-1": {
+  "account_only": [
+   "bool"
+  ],
+  "as_of": [
+   "str"
+  ],
+  "blocks[].account": [
+   "int"
+  ],
+  "blocks[].advance": [
+   "int"
+  ],
+  "blocks[].billed": [
+   "int"
+  ],
+  "blocks[].customers": [
+   "int"
+  ],
+  "blocks[].deal": [
+   "int"
+  ],
+  "blocks[].due": [
+   "int"
+  ],
+  "blocks[].net": [
+   "int"
+  ],
+  "blocks[].other_received": [
+   "int"
+  ],
+  "blocks[].p5": [
+   "int"
+  ],
+  "blocks[].received": [
+   "int"
+  ],
+  "blocks[].type": [
+   "str"
+  ],
+  "blocks[].waived": [
+   "int"
+  ],
+  "code": [
+   "str"
+  ],
+  "customers[].account": [
+   "int"
+  ],
+  "customers[].advance": [
+   "int"
+  ],
+  "customers[].billed": [
+   "int"
+  ],
+  "customers[].bookings[].account": [
+   "int"
+  ],
+  "customers[].bookings[].account_due": [
+   "int"
+  ],
+  "customers[].bookings[].account_received": [
+   "int"
+  ],
+  "customers[].bookings[].advance": [
+   "int"
+  ],
+  "customers[].bookings[].agreement": [
+   "str"
+  ],
+  "customers[].bookings[].agreement_value": [
+   "int"
+  ],
+  "customers[].bookings[].billed": [
+   "int"
+  ],
+  "customers[].bookings[].booking": [
+   "str"
+  ],
+  "customers[].bookings[].booking_id": [
+   "str"
+  ],
+  "customers[].bookings[].deal": [
+   "int"
+  ],
+  "customers[].bookings[].deal_value": [
+   "int"
+  ],
+  "customers[].bookings[].due": [
+   "int"
+  ],
+  "customers[].bookings[].flat": [
+   "str"
+  ],
+  "customers[].bookings[].net": [
+   "int"
+  ],
+  "customers[].bookings[].other_due": [
+   "int"
+  ],
+  "customers[].bookings[].other_received": [
+   "int"
+  ],
+  "customers[].bookings[].p5": [
+   "int"
+  ],
+  "customers[].bookings[].p5_due": [
+   "int"
+  ],
+  "customers[].bookings[].p5_mode": [
+   "int"
+  ],
+  "customers[].bookings[].p5_received": [
+   "int"
+  ],
+  "customers[].bookings[].plan_billed_pct": [
+   "float"
+  ],
+  "customers[].bookings[].plan_received_pct": [
+   "float"
+  ],
+  "customers[].bookings[].project": [
+   "str"
+  ],
+  "customers[].bookings[].project_id": [
+   "str"
+  ],
+  "customers[].bookings[].received": [
+   "int"
+  ],
+  "customers[].bookings[].status": [
+   "str"
+  ],
+  "customers[].bookings[].tower": [
+   "str"
+  ],
+  "customers[].bookings[].tower_id": [
+   "str"
+  ],
+  "customers[].bookings[].waived": [
+   "int"
+  ],
+  "customers[].city": [
+   "NoneType",
+   "str"
+  ],
+  "customers[].co_applicants[]": [
+   "str"
+  ],
+  "customers[].code": [
+   "str"
+  ],
+  "customers[].customer": [
+   "str"
+  ],
+  "customers[].customer_id": [
+   "str"
+  ],
+  "customers[].customer_type": [
+   "str"
+  ],
+  "customers[].deal": [
+   "int"
+  ],
+  "customers[].due": [
+   "int"
+  ],
+  "customers[].email": [
+   "NoneType",
+   "str"
+  ],
+  "customers[].kyc": [
+   "str"
+  ],
+  "customers[].net": [
+   "int"
+  ],
+  "customers[].other_received": [
+   "int"
+  ],
+  "customers[].p5": [
+   "int"
+  ],
+  "customers[].phone": [
+   "str"
+  ],
+  "customers[].received": [
+   "int"
+  ],
+  "customers[].sales": [
+   "str"
+  ],
+  "customers[].source": [
+   "NoneType",
+   "str"
+  ],
+  "customers[].waived": [
+   "int"
+  ],
+  "definitions[].term": [
+   "str"
+  ],
+  "definitions[].text": [
+   "str"
+  ],
+  "insights[]": [
+   "str"
+  ],
+  "name": [
+   "str"
+  ],
+  "question": [
+   "str"
+  ],
+  "ties[].a": [
+   "int"
+  ],
+  "ties[].b": [
+   "int"
+  ],
+  "ties[].check": [
+   "str"
+  ],
+  "ties[].ok": [
+   "bool"
+  ],
+  "ties_ok": [
+   "bool"
+  ],
+  "totals.account": [
+   "int"
+  ],
+  "totals.active": [
+   "int"
+  ],
+  "totals.advance": [
+   "int"
+  ],
+  "totals.advance_holders": [
+   "int"
+  ],
+  "totals.billed": [
+   "int"
+  ],
+  "totals.bookings": [
+   "int"
+  ],
+  "totals.customers": [
+   "int"
+  ],
+  "totals.deal": [
+   "int"
+  ],
+  "totals.due": [
+   "int"
+  ],
+  "totals.family": [
+   "int"
+  ],
+  "totals.net": [
+   "int"
+  ],
+  "totals.other_received": [
+   "int"
+  ],
+  "totals.p5": [
+   "int"
+  ],
+  "totals.received": [
+   "int"
+  ],
+  "totals.waived": [
+   "int"
+  ]
+ },
+ "FIN-1": {
+  "account_only": [
+   "bool"
+  ],
+  "as_of": [
+   "str"
+  ],
+  "code": [
+   "str"
+  ],
+  "definitions[].term": [
+   "str"
+  ],
+  "definitions[].text": [
+   "str"
+  ],
+  "insights[]": [
+   "str"
+  ],
+  "months": [
+   "NoneType"
+  ],
+  "months[].billed": [
+   "int"
+  ],
+  "months[].m": [
+   "str"
+  ],
+  "months[].paid": [
+   "int"
+  ],
+  "name": [
+   "str"
+  ],
+  "projects[].account": [
+   "int"
+  ],
+  "projects[].advance": [
+   "int"
+  ],
+  "projects[].billed": [
+   "int"
+  ],
+  "projects[].code": [
+   "str"
+  ],
+  "projects[].deal": [
+   "int"
+  ],
+  "projects[].due": [
+   "int"
+  ],
+  "projects[].flat_received": [
+   "int"
+  ],
+  "projects[].loan": [
+   "int"
+  ],
+  "projects[].n": [
+   "int"
+  ],
+  "projects[].net": [
+   "int"
+  ],
+  "projects[].notbilled": [
+   "int"
+  ],
+  "projects[].other_received": [
+   "int"
+  ],
+  "projects[].p5": [
+   "int"
+  ],
+  "projects[].project": [
+   "str"
+  ],
+  "projects[].project_id": [
+   "str"
+  ],
+  "projects[].received": [
+   "int"
+  ],
+  "projects[].waived": [
+   "int"
+  ],
+  "question": [
+   "str"
+  ],
+  "ties[].a": [
+   "NoneType",
+   "int"
+  ],
+  "ties[].b": [
+   "NoneType",
+   "int"
+  ],
+  "ties[].check": [
+   "str"
+  ],
+  "ties[].ok": [
+   "bool"
+  ],
+  "ties_ok": [
+   "bool"
+  ],
+  "top_due[].account": [
+   "int"
+  ],
+  "top_due[].advance": [
+   "int"
+  ],
+  "top_due[].billed": [
+   "int"
+  ],
+  "top_due[].booking": [
+   "str"
+  ],
+  "top_due[].booking_id": [
+   "str"
+  ],
+  "top_due[].customer": [
+   "str"
+  ],
+  "top_due[].deal": [
+   "int"
+  ],
+  "top_due[].due": [
+   "int"
+  ],
+  "top_due[].flat": [
+   "str"
+  ],
+  "top_due[].flat_received": [
+   "int"
+  ],
+  "top_due[].loan": [
+   "int"
+  ],
+  "top_due[].n": [
+   "int"
+  ],
+  "top_due[].net": [
+   "int"
+  ],
+  "top_due[].notbilled": [
+   "int"
+  ],
+  "top_due[].other_received": [
+   "int"
+  ],
+  "top_due[].p5": [
+   "int"
+  ],
+  "top_due[].project": [
+   "str"
+  ],
+  "top_due[].project_id": [
+   "str"
+  ],
+  "top_due[].received": [
+   "int"
+  ],
+  "top_due[].tower": [
+   "str"
+  ],
+  "top_due[].tower_id": [
+   "str"
+  ],
+  "top_due[].waived": [
+   "int"
+  ],
+  "totals.account": [
+   "int"
+  ],
+  "totals.advance": [
+   "int"
+  ],
+  "totals.billed": [
+   "int"
+  ],
+  "totals.deal": [
+   "int"
+  ],
+  "totals.due": [
+   "int"
+  ],
+  "totals.flat_received": [
+   "int"
+  ],
+  "totals.loan": [
+   "int"
+  ],
+  "totals.n": [
+   "int"
+  ],
+  "totals.net": [
+   "int"
+  ],
+  "totals.notbilled": [
+   "int"
+  ],
+  "totals.other_received": [
+   "int"
+  ],
+  "totals.p5": [
+   "int"
+  ],
+  "totals.received": [
+   "int"
+  ],
+  "totals.refunds_n": [
+   "int"
+  ],
+  "totals.refunds_owed": [
+   "int"
+  ],
+  "totals.refunds_unsplit": [
+   "int"
+  ],
+  "totals.waived": [
+   "int"
+  ],
+  "towers[].account": [
+   "int"
+  ],
+  "towers[].advance": [
+   "int"
+  ],
+  "towers[].billed": [
+   "int"
+  ],
+  "towers[].code": [
+   "str"
+  ],
+  "towers[].deal": [
+   "int"
+  ],
+  "towers[].due": [
+   "int"
+  ],
+  "towers[].flat_received": [
+   "int"
+  ],
+  "towers[].loan": [
+   "int"
+  ],
+  "towers[].n": [
+   "int"
+  ],
+  "towers[].net": [
+   "int"
+  ],
+  "towers[].notbilled": [
+   "int"
+  ],
+  "towers[].other_received": [
+   "int"
+  ],
+  "towers[].p5": [
+   "int"
+  ],
+  "towers[].project": [
+   "str"
+  ],
+  "towers[].project_id": [
+   "str"
+  ],
+  "towers[].received": [
+   "int"
+  ],
+  "towers[].tower": [
+   "str"
+  ],
+  "towers[].tower_id": [
+   "str"
+  ],
+  "towers[].waived": [
+   "int"
+  ]
+ },
+ "FIN-2": {
+  "account_only": [
+   "bool"
+  ],
+  "as_of": [
+   "str"
+  ],
+  "banks[].amount": [
+   "int"
+  ],
+  "banks[].bank": [
+   "str"
+  ],
+  "banks[].in_hand": [
+   "int"
+  ],
+  "banks[].mode": [
+   "str"
+  ],
+  "banks[].n": [
+   "int"
+  ],
+  "code": [
+   "str"
+  ],
+  "days[].amount": [
+   "int"
+  ],
+  "days[].day": [
+   "str"
+  ],
+  "days[].n": [
+   "int"
+  ],
+  "definitions[].term": [
+   "str"
+  ],
+  "definitions[].text": [
+   "str"
+  ],
+  "from_date": [
+   "str"
+  ],
+  "in_hand[].amount": [
+   "int"
+  ],
+  "in_hand[].bank": [
+   "str"
+  ],
+  "in_hand[].booking": [
+   "str"
+  ],
+  "in_hand[].booking_id": [
+   "str"
+  ],
+  "in_hand[].by": [
+   "str"
+  ],
+  "in_hand[].cash": [
+   "bool"
+  ],
+  "in_hand[].customer": [
+   "str"
+  ],
+  "in_hand[].day": [
+   "str"
+  ],
+  "in_hand[].flat": [
+   "str"
+  ],
+  "in_hand[].id": [
+   "str"
+  ],
+  "in_hand[].k_bank": [
+   "NoneType"
+  ],
+  "in_hand[].k_day": [
+   "NoneType"
+  ],
+  "in_hand[].k_flow": [
+   "NoneType"
+  ],
+  "in_hand[].k_kind": [
+   "str"
+  ],
+  "in_hand[].k_mode": [
+   "NoneType"
+  ],
+  "in_hand[].kind": [
+   "str"
+  ],
+  "in_hand[].mode": [
+   "str"
+  ],
+  "in_hand[].mode_code": [
+   "str"
+  ],
+  "in_hand[].project_id": [
+   "str"
+  ],
+  "in_hand[].receipt": [
+   "str"
+  ],
+  "in_hand[].tower_id": [
+   "str"
+  ],
+  "insights[]": [
+   "str"
+  ],
+  "modes[].amount": [
+   "int"
+  ],
+  "modes[].mode": [
+   "str"
+  ],
+  "modes[].mode_code": [
+   "str"
+  ],
+  "modes[].n": [
+   "int"
+  ],
+  "name": [
+   "str"
+  ],
+  "prev_period[]": [
+   "str"
+  ],
+  "question": [
+   "str"
+  ],
+  "receipts[].amount": [
+   "int"
+  ],
+  "receipts[].bank": [
+   "str"
+  ],
+  "receipts[].booking": [
+   "str"
+  ],
+  "receipts[].booking_id": [
+   "str"
+  ],
+  "receipts[].by": [
+   "str"
+  ],
+  "receipts[].cash": [
+   "bool"
+  ],
+  "receipts[].customer": [
+   "str"
+  ],
+  "receipts[].day": [
+   "str"
+  ],
+  "receipts[].flat": [
+   "str"
+  ],
+  "receipts[].id": [
+   "str"
+  ],
+  "receipts[].k_bank": [
+   "str"
+  ],
+  "receipts[].k_day": [
+   "str"
+  ],
+  "receipts[].k_flow": [
+   "str"
+  ],
+  "receipts[].k_kind": [
+   "str"
+  ],
+  "receipts[].k_mode": [
+   "str"
+  ],
+  "receipts[].kind": [
+   "str"
+  ],
+  "receipts[].mode": [
+   "str"
+  ],
+  "receipts[].mode_code": [
+   "str"
+  ],
+  "receipts[].project_id": [
+   "str"
+  ],
+  "receipts[].receipt": [
+   "str"
+  ],
+  "receipts[].tower_id": [
+   "str"
+  ],
+  "series[].*": [
+   "int"
+  ],
+  "series[].day": [
+   "str"
+  ],
+  "ties[].a": [
+   "int"
+  ],
+  "ties[].b": [
+   "int"
+  ],
+  "ties[].check": [
+   "str"
+  ],
+  "ties[].ok": [
+   "bool"
+  ],
+  "ties_ok": [
+   "bool"
+  ],
+  "to_date": [
+   "str"
+  ],
+  "totals.avg": [
+   "int"
+  ],
+  "totals.bounced": [
+   "int"
+  ],
+  "totals.bounced_n": [
+   "int"
+  ],
+  "totals.cash": [
+   "int"
+  ],
+  "totals.collected": [
+   "int"
+  ],
+  "totals.in_hand": [
+   "int"
+  ],
+  "totals.in_hand_n": [
+   "int"
+  ],
+  "totals.loan": [
+   "int"
+  ],
+  "totals.prev": [
+   "int"
+  ],
+  "totals.receipts": [
+   "int"
+  ],
+  "totals.reversed": [
+   "int"
+  ]
+ },
+ "FIN-3": {
+  "account_only": [
+   "bool"
+  ],
+  "as_of": [
+   "str"
+  ],
+  "bands[].amount": [
+   "int"
+  ],
+  "bands[].band": [
+   "str"
+  ],
+  "bands[].n": [
+   "int"
+  ],
+  "code": [
+   "str"
+  ],
+  "customers[].bookings": [
+   "int"
+  ],
+  "customers[].customer": [
+   "str"
+  ],
+  "customers[].customer_id": [
+   "str"
+  ],
+  "customers[].d90": [
+   "int"
+  ],
+  "customers[].due": [
+   "int"
+  ],
+  "customers[].overdue": [
+   "int"
+  ],
+  "customers[].phone": [
+   "str"
+  ],
+  "debtors[].agreement": [
+   "str"
+  ],
+  "debtors[].booking": [
+   "str"
+  ],
+  "debtors[].booking_id": [
+   "str"
+  ],
+  "debtors[].customer": [
+   "str"
+  ],
+  "debtors[].customer_id": [
+   "str"
+  ],
+  "debtors[].d90": [
+   "int"
+  ],
+  "debtors[].due": [
+   "int"
+  ],
+  "debtors[].flat": [
+   "str"
+  ],
+  "debtors[].last_payment": [
+   "NoneType",
+   "str"
+  ],
+  "debtors[].next_due": [
+   "NoneType",
+   "str"
+  ],
+  "debtors[].oldest_age": [
+   "int"
+  ],
+  "debtors[].oldest_bill": [
+   "str"
+  ],
+  "debtors[].oldest_due": [
+   "str"
+  ],
+  "debtors[].overdue": [
+   "int"
+  ],
+  "debtors[].phone": [
+   "str"
+  ],
+  "debtors[].project": [
+   "str"
+  ],
+  "debtors[].tower": [
+   "str"
+  ],
+  "debtors[].tower_id": [
+   "str"
+  ],
+  "definitions[].term": [
+   "str"
+  ],
+  "definitions[].text": [
+   "str"
+  ],
+  "insights[]": [
+   "str"
+  ],
+  "name": [
+   "str"
+  ],
+  "question": [
+   "str"
+  ],
+  "ties[].a": [
+   "int"
+  ],
+  "ties[].b": [
+   "int"
+  ],
+  "ties[].check": [
+   "str"
+  ],
+  "ties[].ok": [
+   "bool"
+  ],
+  "ties_ok": [
+   "bool"
+  ],
+  "top[].agreement": [
+   "str"
+  ],
+  "top[].booking": [
+   "str"
+  ],
+  "top[].booking_id": [
+   "str"
+  ],
+  "top[].customer": [
+   "str"
+  ],
+  "top[].customer_id": [
+   "str"
+  ],
+  "top[].d90": [
+   "int"
+  ],
+  "top[].due": [
+   "int"
+  ],
+  "top[].flat": [
+   "str"
+  ],
+  "top[].last_payment": [
+   "NoneType",
+   "str"
+  ],
+  "top[].next_due": [
+   "NoneType",
+   "str"
+  ],
+  "top[].oldest_age": [
+   "int"
+  ],
+  "top[].oldest_bill": [
+   "str"
+  ],
+  "top[].oldest_due": [
+   "str"
+  ],
+  "top[].overdue": [
+   "int"
+  ],
+  "top[].phone": [
+   "str"
+  ],
+  "top[].project": [
+   "str"
+  ],
+  "top[].tower": [
+   "str"
+  ],
+  "top[].tower_id": [
+   "str"
+  ],
+  "totals.advance": [
+   "int"
+  ],
+  "totals.d90": [
+   "int"
+  ],
+  "totals.d90_n": [
+   "int"
+  ],
+  "totals.debtors": [
+   "int"
+  ],
+  "totals.due": [
+   "int"
+  ],
+  "totals.gross": [
+   "int"
+  ],
+  "totals.net": [
+   "int"
+  ],
+  "totals.not_due": [
+   "int"
+  ],
+  "totals.other_bills": [
+   "int"
+  ],
+  "totals.overdue": [
+   "int"
+  ],
+  "trend[].day": [
+   "str"
+  ],
+  "trend[].due": [
+   "int"
+  ],
+  "trend[].m": [
+   "str"
+  ],
+  "trend[].overdue": [
+   "int"
+  ]
+ },
+ "HISTORY": {
+  "items[].action": [
+   "str"
+  ],
+  "items[].archived": [
+   "bool"
+  ],
+  "items[].at": [
+   "str"
+  ],
+  "items[].at_ist": [
+   "str"
+  ],
+  "items[].changes[].field": [
+   "str"
+  ],
+  "items[].changes[].label": [
+   "str"
+  ],
+  "items[].changes[].new": [
+   "str"
+  ],
+  "items[].changes[].old": [
+   "NoneType",
+   "str"
+  ],
+  "items[].changes_total": [
+   "int"
+  ],
+  "items[].id": [
+   "str"
+  ],
+  "items[].kind": [
+   "str"
+  ],
+  "items[].module": [
+   "str"
+  ],
+  "items[].person.code": [
+   "NoneType",
+   "str"
+  ],
+  "items[].person.id": [
+   "NoneType",
+   "str"
+  ],
+  "items[].person.name": [
+   "str"
+  ],
+  "items[].person.phone": [
+   "NoneType",
+   "str"
+  ],
+  "items[].person.role": [
+   "NoneType",
+   "str"
+  ],
+  "items[].record.id": [
+   "NoneType",
+   "str"
+  ],
+  "items[].record.label": [
+   "str"
+  ],
+  "items[].record.type": [
+   "str"
+  ],
+  "next_cursor": [
+   "str"
+  ]
+ },
+ "INV-1": {
+  "account_only": [
+   "bool"
+  ],
+  "as_of": [
+   "str"
+  ],
+  "board.legend[]": [
+   "str"
+  ],
+  "board.projects[].name": [
+   "str"
+  ],
+  "board.projects[].towers[].floors[].flats[].flat": [
+   "str"
+  ],
+  "board.projects[].towers[].floors[].flats[].status": [
+   "str"
+  ],
+  "board.projects[].towers[].floors[].flats[].type": [
+   "str"
+  ],
+  "board.projects[].towers[].floors[].floor": [
+   "str"
+  ],
+  "board.projects[].towers[].name": [
+   "str"
+  ],
+  "board.title": [
+   "str"
+  ],
+  "board.type": [
+   "str"
+  ],
+  "code": [
+   "str"
+  ],
+  "definitions[].term": [
+   "str"
+  ],
+  "definitions[].text": [
+   "str"
+  ],
+  "donut[].n": [
+   "int"
+  ],
+  "donut[].status": [
+   "str"
+  ],
+  "insights[]": [
+   "str"
+  ],
+  "name": [
+   "str"
+  ],
+  "question": [
+   "str"
+  ],
+  "rows[].area": [
+   "float",
+   "int"
+  ],
+  "rows[].booking_date": [
+   "NoneType",
+   "str"
+  ],
+  "rows[].booking_number": [
+   "NoneType",
+   "str"
+  ],
+  "rows[].category": [
+   "str"
+  ],
+  "rows[].cost_set": [
+   "str"
+  ],
+  "rows[].customer_id": [
+   "str"
+  ],
+  "rows[].customer_label": [
+   "str"
+  ],
+  "rows[].customer_name": [
+   "str"
+  ],
+  "rows[].display_reason": [
+   "str"
+  ],
+  "rows[].display_since": [
+   "NoneType"
+  ],
+  "rows[].facing": [
+   "str"
+  ],
+  "rows[].flat": [
+   "str"
+  ],
+  "rows[].flat_code": [
+   "str"
+  ],
+  "rows[].flat_id": [
+   "str"
+  ],
+  "rows[].flat_type": [
+   "str"
+  ],
+  "rows[].flat_value": [
+   "NoneType",
+   "int"
+  ],
+  "rows[].floor": [
+   "str"
+  ],
+  "rows[].floor_id": [
+   "str"
+  ],
+  "rows[].floor_label": [
+   "str"
+  ],
+  "rows[].floor_no": [
+   "int"
+  ],
+  "rows[].hold_expires": [
+   "NoneType",
+   "str"
+  ],
+  "rows[].hold_for_customer": [
+   "NoneType"
+  ],
+  "rows[].hold_for_user": [
+   "NoneType",
+   "str"
+  ],
+  "rows[].hold_note": [
+   "NoneType",
+   "str"
+  ],
+  "rows[].hold_reason_id": [
+   "NoneType"
+  ],
+  "rows[].k_cube[]": [
+   "str"
+  ],
+  "rows[].maintenance": [
+   "NoneType",
+   "int"
+  ],
+  "rows[].masked": [
+   "bool"
+  ],
+  "rows[].other_costs": [
+   "NoneType",
+   "int"
+  ],
+  "rows[].parking": [
+   "NoneType",
+   "int"
+  ],
+  "rows[].price": [
+   "int"
+  ],
+  "rows[].project": [
+   "str"
+  ],
+  "rows[].project_id": [
+   "str"
+  ],
+  "rows[].rate": [
+   "int"
+  ],
+  "rows[].shown_as": [
+   "str"
+  ],
+  "rows[].status": [
+   "str"
+  ],
+  "rows[].total_before_gst": [
+   "NoneType",
+   "int"
+  ],
+  "rows[].tower": [
+   "str"
+  ],
+  "rows[].tower_id": [
+   "str"
+  ],
+  "ties[].a": [
+   "int"
+  ],
+  "ties[].b": [
+   "int"
+  ],
+  "ties[].check": [
+   "str"
+  ],
+  "ties[].ok": [
+   "bool"
+  ],
+  "ties_ok": [
+   "bool"
+  ],
+  "totals.available": [
+   "int"
+  ],
+  "totals.blocked": [
+   "int"
+  ],
+  "totals.booked": [
+   "int"
+  ],
+  "totals.hold": [
+   "int"
+  ],
+  "totals.landowner": [
+   "int"
+  ],
+  "totals.not_for_sale": [
+   "int"
+  ],
+  "totals.sold": [
+   "int"
+  ],
+  "totals.total": [
+   "int"
+  ],
+  "towers[].*": [
+   "int"
+  ],
+  "towers[].pct.*": [
+   "float"
+  ],
+  "towers[].project": [
+   "str"
+  ],
+  "towers[].project_id": [
+   "str"
+  ],
+  "towers[].total": [
+   "int"
+  ],
+  "towers[].tower": [
+   "str"
+  ],
+  "towers[].tower_id": [
+   "str"
+  ]
+ },
+ "PRJ-1": {
+  "account_only": [
+   "bool"
+  ],
+  "as_of": [
+   "str"
+  ],
+  "code": [
+   "str"
+  ],
+  "definitions[].term": [
+   "str"
+  ],
+  "definitions[].text": [
+   "str"
+  ],
+  "donut[].n": [
+   "int"
+  ],
+  "donut[].status": [
+   "str"
+  ],
+  "facts[].id": [
+   "str"
+  ],
+  "facts[].n": [
+   "int"
+  ],
+  "facts[].text": [
+   "str"
+  ],
+  "insights[]": [
+   "str"
+  ],
+  "name": [
+   "str"
+  ],
+  "question": [
+   "str"
+  ],
+  "ties[].a": [
+   "int"
+  ],
+  "ties[].b": [
+   "int"
+  ],
+  "ties[].check": [
+   "str"
+  ],
+  "ties[].ok": [
+   "bool"
+  ],
+  "ties_ok": [
+   "bool"
+  ],
+  "totals.agreement_pending": [
+   "int"
+  ],
+  "totals.billed": [
+   "int"
+  ],
+  "totals.collected_pct": [
+   "float"
+  ],
+  "totals.construction_pct": [
+   "float"
+  ],
+  "totals.due": [
+   "int"
+  ],
+  "totals.next_stage": [
+   "str"
+  ],
+  "totals.received": [
+   "int"
+  ],
+  "totals.sold": [
+   "int"
+  ],
+  "totals.sold_pct": [
+   "float"
+  ],
+  "totals.units": [
+   "int"
+  ],
+  "totals.value_sold": [
+   "int"
+  ],
+  "towers[].avg_rate": [
+   "int"
+  ],
+  "towers[].billed": [
+   "int"
+  ],
+  "towers[].collected_pct": [
+   "float",
+   "int"
+  ],
+  "towers[].construction_pct": [
+   "float",
+   "int"
+  ],
+  "towers[].done": [
+   "int"
+  ],
+  "towers[].due": [
+   "int"
+  ],
+  "towers[].n_stages": [
+   "int"
+  ],
+  "towers[].next_stage": [
+   "str"
+  ],
+  "towers[].project": [
+   "str"
+  ],
+  "towers[].project_id": [
+   "str"
+  ],
+  "towers[].received": [
+   "int"
+  ],
+  "towers[].sold": [
+   "int"
+  ],
+  "towers[].sold_pct": [
+   "float",
+   "int"
+  ],
+  "towers[].tower": [
+   "str"
+  ],
+  "towers[].tower_id": [
+   "str"
+  ],
+  "towers[].units": [
+   "int"
+  ],
+  "towers[].value_sold": [
+   "int"
+  ],
+  "trend[].billed": [
+   "int"
+  ],
+  "trend[].m": [
+   "str"
+  ],
+  "trend[].paid": [
+   "int"
+  ]
+ },
+ "SAL-1": {
+  "account_only": [
+   "bool"
+  ],
+  "as_of": [
+   "str"
+  ],
+  "code": [
+   "str"
+  ],
+  "definitions[].term": [
+   "str"
+  ],
+  "definitions[].text": [
+   "str"
+  ],
+  "insights[]": [
+   "str"
+  ],
+  "monthly[].month": [
+   "str"
+  ],
+  "monthly[].units": [
+   "int"
+  ],
+  "monthly[].value": [
+   "int"
+  ],
+  "name": [
+   "str"
+  ],
+  "question": [
+   "str"
+  ],
+  "register[].agreement_state": [
+   "str"
+  ],
+  "register[].area": [
+   "float",
+   "int"
+  ],
+  "register[].booking_date": [
+   "str"
+  ],
+  "register[].booking_id": [
+   "str"
+  ],
+  "register[].booking_number": [
+   "str"
+  ],
+  "register[].booking_status": [
+   "str"
+  ],
+  "register[].broker": [
+   "str"
+  ],
+  "register[].customer_name": [
+   "str"
+  ],
+  "register[].days_pending": [
+   "NoneType"
+  ],
+  "register[].days_to_sign": [
+   "int"
+  ],
+  "register[].discount": [
+   "int"
+  ],
+  "register[].flat": [
+   "str"
+  ],
+  "register[].flat_type": [
+   "str"
+  ],
+  "register[].list_value": [
+   "int"
+  ],
+  "register[].project": [
+   "str"
+  ],
+  "register[].sales_person": [
+   "str"
+  ],
+  "register[].signed_on": [
+   "str"
+  ],
+  "register[].tower": [
+   "str"
+  ],
+  "register[].value": [
+   "int"
+  ],
+  "ties[].a": [
+   "int"
+  ],
+  "ties[].b": [
+   "int"
+  ],
+  "ties[].check": [
+   "str"
+  ],
+  "ties[].ok": [
+   "bool"
+  ],
+  "ties_ok": [
+   "bool"
+  ],
+  "totals.avg_days_to_sign": [
+   "float"
+  ],
+  "totals.avg_ticket": [
+   "int"
+  ],
+  "totals.booked": [
+   "int"
+  ],
+  "totals.bookings": [
+   "int"
+  ],
+  "totals.cancelled": [
+   "int"
+  ],
+  "totals.discount": [
+   "int"
+  ],
+  "totals.list_value": [
+   "int"
+  ],
+  "totals.pending": [
+   "int"
+  ],
+  "totals.signed": [
+   "int"
+  ],
+  "totals.signed_pct": [
+   "float"
+  ],
+  "totals.this_month": [
+   "int"
+  ],
+  "totals.this_month_value": [
+   "int"
+  ]
+ },
+ "UNI-BOOK": {
+  "as_of": [
+   "str"
+  ],
+  "code": [
+   "str"
+  ],
+  "estimate.pages": [
+   "int"
+  ],
+  "estimate.seconds": [
+   "int"
+  ],
+  "ms": [
+   "int"
+  ],
+  "scope": [
+   "str"
+  ],
+  "sections.advances.advances[].account_dues": [
+   "int"
+  ],
+  "sections.advances.advances[].account_received": [
+   "int"
+  ],
+  "sections.advances.advances[].advance_total": [
+   "int"
+  ],
+  "sections.advances.advances[].agreement_status": [
+   "str"
+  ],
+  "sections.advances.advances[].band_0_30": [
+   "int"
+  ],
+  "sections.advances.advances[].band_31_60": [
+   "int"
+  ],
+  "sections.advances.advances[].band_61_90": [
+   "int"
+  ],
+  "sections.advances.advances[].band_90p": [
+   "int"
+  ],
+  "sections.advances.advances[].bills_raised": [
+   "int"
+  ],
+  "sections.advances.advances[].booking_id": [
+   "str"
+  ],
+  "sections.advances.advances[].booking_number": [
+   "str"
+  ],
+  "sections.advances.advances[].cash_dues": [
+   "int"
+  ],
+  "sections.advances.advances[].cash_received": [
+   "int"
+  ],
+  "sections.advances.advances[].customer_name": [
+   "str"
+  ],
+  "sections.advances.advances[].customer_type": [
+   "str"
+  ],
+  "sections.advances.advances[].days_overdue": [
+   "int"
+  ],
+  "sections.advances.advances[].final_status": [
+   "str"
+  ],
+  "sections.advances.advances[].flat": [
+   "str"
+  ],
+  "sections.advances.advances[].last_payment": [
+   "str"
+  ],
+  "sections.advances.advances[].next_due_date": [
+   "NoneType",
+   "str"
+  ],
+  "sections.advances.advances[].phone": [
+   "str"
+  ],
+  "sections.advances.advances[].project": [
+   "str"
+  ],
+  "sections.advances.advances[].total_agreement_value": [
+   "int"
+  ],
+  "sections.advances.advances[].total_deal_value": [
+   "int"
+  ],
+  "sections.advances.advances[].total_due": [
+   "int"
+  ],
+  "sections.advances.advances[].total_p5": [
+   "int"
+  ],
+  "sections.advances.advances[].tower": [
+   "str"
+  ],
+  "sections.advances.refunds[].block_id": [
+   "str"
+  ],
+  "sections.advances.refunds[].booking_id": [
+   "str"
+  ],
+  "sections.advances.refunds[].booking_number": [
+   "str"
+  ],
+  "sections.advances.refunds[].customer_name": [
+   "str"
+  ],
+  "sections.advances.refunds[].owed": [
+   "int"
+  ],
+  "sections.collections.methods[].amount": [
+   "int"
+  ],
+  "sections.collections.methods[].count": [
+   "int"
+  ],
+  "sections.collections.methods[].method": [
+   "str"
+  ],
+  "sections.collections.months[].*": [
+   "int"
+  ],
+  "sections.collections.months[].month": [
+   "str"
+  ],
+  "sections.collections.pending_cheques": [
+   "int"
+  ],
+  "sections.customers.family[].account_dues": [
+   "int"
+  ],
+  "sections.customers.family[].account_received": [
+   "int"
+  ],
+  "sections.customers.family[].advance_total": [
+   "int"
+  ],
+  "sections.customers.family[].agreement_status": [
+   "str"
+  ],
+  "sections.customers.family[].band_0_30": [
+   "int"
+  ],
+  "sections.customers.family[].band_31_60": [
+   "int"
+  ],
+  "sections.customers.family[].band_61_90": [
+   "int"
+  ],
+  "sections.customers.family[].band_90p": [
+   "int"
+  ],
+  "sections.customers.family[].bills_raised": [
+   "int"
+  ],
+  "sections.customers.family[].booking_id": [
+   "str"
+  ],
+  "sections.customers.family[].booking_number": [
+   "str"
+  ],
+  "sections.customers.family[].cash_dues": [
+   "int"
+  ],
+  "sections.customers.family[].cash_received": [
+   "int"
+  ],
+  "sections.customers.family[].customer_name": [
+   "str"
+  ],
+  "sections.customers.family[].customer_type": [
+   "str"
+  ],
+  "sections.customers.family[].days_overdue": [
+   "int"
+  ],
+  "sections.customers.family[].final_status": [
+   "str"
+  ],
+  "sections.customers.family[].flat": [
+   "str"
+  ],
+  "sections.customers.family[].last_payment": [
+   "str"
+  ],
+  "sections.customers.family[].next_due_date": [
+   "str"
+  ],
+  "sections.customers.family[].phone": [
+   "str"
+  ],
+  "sections.customers.family[].project": [
+   "str"
+  ],
+  "sections.customers.family[].total_agreement_value": [
+   "int"
+  ],
+  "sections.customers.family[].total_deal_value": [
+   "int"
+  ],
+  "sections.customers.family[].total_due": [
+   "int"
+  ],
+  "sections.customers.family[].total_p5": [
+   "int"
+  ],
+  "sections.customers.family[].tower": [
+   "str"
+  ],
+  "sections.customers.lines.*.account_self": [
+   "int"
+  ],
+  "sections.customers.lines.*.advance_total": [
+   "int"
+  ],
+  "sections.customers.lines.*.area_sqft": [
+   "int"
+  ],
+  "sections.customers.lines.*.bills_raised": [
+   "int"
+  ],
+  "sections.customers.lines.*.cash_received": [
+   "int"
+  ],
+  "sections.customers.lines.*.flats": [
+   "NoneType"
+  ],
+  "sections.customers.lines.*.hold": [
+   "NoneType"
+  ],
+  "sections.customers.lines.*.home_loan": [
+   "int"
+  ],
+  "sections.customers.lines.*.progress_pct": [
+   "NoneType"
+  ],
+  "sections.customers.lines.*.project": [
+   "str"
+  ],
+  "sections.customers.lines.*.received": [
+   "int"
+  ],
+  "sections.customers.lines.*.refunds_owed": [
+   "NoneType"
+  ],
+  "sections.customers.lines.*.remaining": [
+   "NoneType"
+  ],
+  "sections.customers.lines.*.sold_family": [
+   "NoneType"
+  ],
+  "sections.customers.lines.*.sold_regular": [
+   "NoneType"
+  ],
+  "sections.customers.lines.*.total_deal_value": [
+   "int"
+  ],
+  "sections.customers.lines.*.total_due": [
+   "int"
+  ],
+  "sections.customers.lines.*.tower": [
+   "str"
+  ],
+  "sections.customers.lines.*.tower_id": [
+   "NoneType"
+  ],
+  "sections.customers.lines.*.units": [
+   "int"
+  ],
+  "sections.customers.lines.*.unsold_value": [
+   "NoneType"
+  ],
+  "sections.customers.regular[].account_dues": [
+   "int"
+  ],
+  "sections.customers.regular[].account_received": [
+   "int"
+  ],
+  "sections.customers.regular[].advance_total": [
+   "int"
+  ],
+  "sections.customers.regular[].agreement_status": [
+   "str"
+  ],
+  "sections.customers.regular[].band_0_30": [
+   "int"
+  ],
+  "sections.customers.regular[].band_31_60": [
+   "int"
+  ],
+  "sections.customers.regular[].band_61_90": [
+   "int"
+  ],
+  "sections.customers.regular[].band_90p": [
+   "int"
+  ],
+  "sections.customers.regular[].bills_raised": [
+   "int"
+  ],
+  "sections.customers.regular[].booking_id": [
+   "str"
+  ],
+  "sections.customers.regular[].booking_number": [
+   "str"
+  ],
+  "sections.customers.regular[].cash_dues": [
+   "int"
+  ],
+  "sections.customers.regular[].cash_received": [
+   "int"
+  ],
+  "sections.customers.regular[].customer_name": [
+   "str"
+  ],
+  "sections.customers.regular[].customer_type": [
+   "str"
+  ],
+  "sections.customers.regular[].days_overdue": [
+   "int"
+  ],
+  "sections.customers.regular[].final_status": [
+   "str"
+  ],
+  "sections.customers.regular[].flat": [
+   "str"
+  ],
+  "sections.customers.regular[].last_payment": [
+   "NoneType",
+   "str"
+  ],
+  "sections.customers.regular[].next_due_date": [
+   "NoneType",
+   "str"
+  ],
+  "sections.customers.regular[].phone": [
+   "str"
+  ],
+  "sections.customers.regular[].project": [
+   "str"
+  ],
+  "sections.customers.regular[].total_agreement_value": [
+   "int"
+  ],
+  "sections.customers.regular[].total_deal_value": [
+   "int"
+  ],
+  "sections.customers.regular[].total_due": [
+   "int"
+  ],
+  "sections.customers.regular[].total_p5": [
+   "int"
+  ],
+  "sections.customers.regular[].tower": [
+   "str"
+  ],
+  "sections.definitions.*[]": [
+   "str"
+  ],
+  "sections.definitions.not_offered[]": [
+   "str"
+  ],
+  "sections.dues.heat[].*": [
+   "int"
+  ],
+  "sections.dues.heat[].tower": [
+   "str"
+  ],
+  "sections.dues.top[].account_dues": [
+   "int"
+  ],
+  "sections.dues.top[].account_received": [
+   "int"
+  ],
+  "sections.dues.top[].advance_total": [
+   "int"
+  ],
+  "sections.dues.top[].agreement_status": [
+   "str"
+  ],
+  "sections.dues.top[].band_0_30": [
+   "int"
+  ],
+  "sections.dues.top[].band_31_60": [
+   "int"
+  ],
+  "sections.dues.top[].band_61_90": [
+   "int"
+  ],
+  "sections.dues.top[].band_90p": [
+   "int"
+  ],
+  "sections.dues.top[].bills_raised": [
+   "int"
+  ],
+  "sections.dues.top[].booking_id": [
+   "str"
+  ],
+  "sections.dues.top[].booking_number": [
+   "str"
+  ],
+  "sections.dues.top[].cash_dues": [
+   "int"
+  ],
+  "sections.dues.top[].cash_received": [
+   "int"
+  ],
+  "sections.dues.top[].customer_name": [
+   "str"
+  ],
+  "sections.dues.top[].customer_type": [
+   "str"
+  ],
+  "sections.dues.top[].days_overdue": [
+   "int"
+  ],
+  "sections.dues.top[].final_status": [
+   "str"
+  ],
+  "sections.dues.top[].flat": [
+   "str"
+  ],
+  "sections.dues.top[].last_payment": [
+   "NoneType",
+   "str"
+  ],
+  "sections.dues.top[].next_due_date": [
+   "str"
+  ],
+  "sections.dues.top[].phone": [
+   "str"
+  ],
+  "sections.dues.top[].project": [
+   "str"
+  ],
+  "sections.dues.top[].total_agreement_value": [
+   "int"
+  ],
+  "sections.dues.top[].total_deal_value": [
+   "int"
+  ],
+  "sections.dues.top[].total_due": [
+   "int"
+  ],
+  "sections.dues.top[].total_p5": [
+   "int"
+  ],
+  "sections.dues.top[].tower": [
+   "str"
+  ],
+  "sections.exec.insights[]": [
+   "str"
+  ],
+  "sections.exec.kpis[].key": [
+   "str"
+  ],
+  "sections.exec.kpis[].kind": [
+   "str"
+  ],
+  "sections.exec.kpis[].label": [
+   "str"
+  ],
+  "sections.exec.kpis[].sub": [
+   "str"
+  ],
+  "sections.exec.kpis[].value": [
+   "int"
+  ],
+  "sections.exec.lines.*.account_received": [
+   "int"
+  ],
+  "sections.exec.lines.*.account_self": [
+   "int"
+  ],
+  "sections.exec.lines.*.advance_total": [
+   "int"
+  ],
+  "sections.exec.lines.*.area_sqft": [
+   "int"
+  ],
+  "sections.exec.lines.*.band_0_30": [
+   "int"
+  ],
+  "sections.exec.lines.*.band_31_60": [
+   "int"
+  ],
+  "sections.exec.lines.*.band_61_90": [
+   "int"
+  ],
+  "sections.exec.lines.*.band_90p": [
+   "int"
+  ],
+  "sections.exec.lines.*.bills_raised": [
+   "int"
+  ],
+  "sections.exec.lines.*.cash_received": [
+   "int"
+  ],
+  "sections.exec.lines.*.home_loan": [
+   "int"
+  ],
+  "sections.exec.lines.*.overdue_amount": [
+   "int"
+  ],
+  "sections.exec.lines.*.received": [
+   "int"
+  ],
+  "sections.exec.lines.*.total_agreement_value": [
+   "int"
+  ],
+  "sections.exec.lines.*.total_deal_value": [
+   "int"
+  ],
+  "sections.exec.lines.*.total_due": [
+   "int"
+  ],
+  "sections.exec.lines.*.total_p5": [
+   "int"
+  ],
+  "sections.exec.lines.*.units": [
+   "int"
+  ],
+  "sections.exec.trend.account_received[]": [
+   "int"
+  ],
+  "sections.exec.trend.cash_received[]": [
+   "int"
+  ],
+  "sections.exec.trend.received[]": [
+   "int"
+  ],
+  "sections.inventory.area_sold": [
+   "int"
+  ],
+  "sections.inventory.bhk[].flats": [
+   "int"
+  ],
+  "sections.inventory.bhk[].sold": [
+   "int"
+  ],
+  "sections.inventory.bhk[].type": [
+   "str"
+  ],
+  "sections.inventory.donut[].count": [
+   "int"
+  ],
+  "sections.inventory.donut[].status": [
+   "str"
+  ],
+  "sections.inventory.grid[].flats[].flat": [
+   "str"
+  ],
+  "sections.inventory.grid[].flats[].floor": [
+   "int"
+  ],
+  "sections.inventory.grid[].flats[].status": [
+   "str"
+  ],
+  "sections.inventory.grid[].flats[].type": [
+   "str"
+  ],
+  "sections.inventory.grid[].tower": [
+   "str"
+  ],
+  "sections.inventory.rate_per_sqft": [
+   "int"
+  ],
+  "sections.inventory.unsold_value": [
+   "int"
+  ],
+  "sections.money.insights[]": [
+   "str"
+  ],
+  "sections.money.sources[].source": [
+   "str"
+  ],
+  "sections.money.sources[].value": [
+   "int"
+  ],
+  "sections.money.total": [
+   "int"
+  ],
+  "sections.money.waterfall[].step": [
+   "str"
+  ],
+  "sections.money.waterfall[].value": [
+   "int"
+  ],
+  "sections.towers.collapsed": [
+   "NoneType",
+   "str"
+  ],
+  "sections.towers.rows[].account_self": [
+   "int"
+  ],
+  "sections.towers.rows[].advance_total": [
+   "int"
+  ],
+  "sections.towers.rows[].area_sqft": [
+   "int"
+  ],
+  "sections.towers.rows[].bills_raised": [
+   "int"
+  ],
+  "sections.towers.rows[].cash_received": [
+   "int"
+  ],
+  "sections.towers.rows[].flats": [
+   "int"
+  ],
+  "sections.towers.rows[].hold": [
+   "int"
+  ],
+  "sections.towers.rows[].home_loan": [
+   "int"
+  ],
+  "sections.towers.rows[].progress_pct": [
+   "int"
+  ],
+  "sections.towers.rows[].project": [
+   "str"
+  ],
+  "sections.towers.rows[].received": [
+   "int"
+  ],
+  "sections.towers.rows[].refunds_owed": [
+   "int"
+  ],
+  "sections.towers.rows[].remaining": [
+   "int"
+  ],
+  "sections.towers.rows[].sold_family": [
+   "int"
+  ],
+  "sections.towers.rows[].sold_regular": [
+   "int"
+  ],
+  "sections.towers.rows[].total_deal_value": [
+   "int"
+  ],
+  "sections.towers.rows[].total_due": [
+   "int"
+  ],
+  "sections.towers.rows[].tower": [
+   "str"
+  ],
+  "sections.towers.rows[].tower_id": [
+   "str"
+  ],
+  "sections.towers.rows[].units": [
+   "int"
+  ],
+  "sections.towers.rows[].unsold_value": [
+   "int"
+  ],
+  "sections.towers.total.account_self": [
+   "int"
+  ],
+  "sections.towers.total.advance_total": [
+   "int"
+  ],
+  "sections.towers.total.area_sqft": [
+   "int"
+  ],
+  "sections.towers.total.bills_raised": [
+   "int"
+  ],
+  "sections.towers.total.cash_received": [
+   "int"
+  ],
+  "sections.towers.total.flats": [
+   "int"
+  ],
+  "sections.towers.total.hold": [
+   "int"
+  ],
+  "sections.towers.total.home_loan": [
+   "int"
+  ],
+  "sections.towers.total.progress_pct": [
+   "float"
+  ],
+  "sections.towers.total.project": [
+   "str"
+  ],
+  "sections.towers.total.received": [
+   "int"
+  ],
+  "sections.towers.total.refunds_owed": [
+   "int"
+  ],
+  "sections.towers.total.remaining": [
+   "int"
+  ],
+  "sections.towers.total.sold_family": [
+   "int"
+  ],
+  "sections.towers.total.sold_regular": [
+   "int"
+  ],
+  "sections.towers.total.total_deal_value": [
+   "int"
+  ],
+  "sections.towers.total.total_due": [
+   "int"
+  ],
+  "sections.towers.total.tower": [
+   "str"
+  ],
+  "sections.towers.total.tower_id": [
+   "NoneType"
+  ],
+  "sections.towers.total.units": [
+   "int"
+  ],
+  "sections.towers.total.unsold_value": [
+   "int"
+  ],
+  "stamp": [
+   "str"
+  ],
+  "ties[].a": [
+   "bool",
+   "int"
+  ],
+  "ties[].b": [
+   "bool",
+   "int"
+  ],
+  "ties[].check": [
+   "str"
+  ],
+  "ties[].ok": [
+   "bool"
+  ]
+ }
+}
