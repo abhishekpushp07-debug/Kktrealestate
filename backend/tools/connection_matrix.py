@@ -368,23 +368,27 @@ def _now_iso():
     return (datetime.now(timezone.utc) + timedelta(seconds=5)).isoformat()
 
 
+def _own_alerts(api, c):
+    """REQ-1423: the alerts about this action's own subject (its fresh booking, customer or flat). Background and seed
+    alerts (time-of-day jobs, demo seeds) are about other bookings, so the cell is the same at any hour."""
+    ids = {c.get(k) for k in ("bid", "cid", "fid")} - {None}
+    items = api.get("/notifications", limit=100)["items"]
+    return [n for n in items if n.get("booking_id") in ids or n.get("entity_id") in ids]
+
+
 def s_notifications(api, c):
     # "newest" ignores seed alerts stamped later today (demo seeds stamp "today" at 10:30 IST)
-    r = api.get("/notifications", limit=100)
-    now = _now_iso()
+    mine, now = _own_alerts(api, c), _now_iso()
     return {
-        "unread": r["unread"],
-        "newest": max(
-            (n.get("created_at") or "" for n in r["items"] if (n.get("created_at") or "") <= now), default=None
-        ),
+        "unread": sum(1 for n in mine if not n.get("read") and not n.get("withdrawn")),
+        "newest": max((n.get("created_at") or "" for n in mine if (n.get("created_at") or "") <= now), default=None),
     }
 
 
 def _new_alerts(c, since):
-    """Alerts created for this user after `since` (the action's own notifications)."""
+    """This subject's alerts created after `since` (the action's own notifications)."""
     until = _now_iso()  # demo seeds stamp "today" alerts at 10:30 IST, in the future before that hour
-    items = c["_api"].get("/notifications", limit=100)["items"]
-    return sum(1 for n in items if (since or "") < (n.get("created_at") or "") <= until)
+    return sum(1 for n in _own_alerts(c["_api"], c) if (since or "") < (n.get("created_at") or "") <= until)
 
 
 ALERTS = {
