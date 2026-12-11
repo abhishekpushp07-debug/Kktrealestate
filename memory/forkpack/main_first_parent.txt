@@ -1,3 +1,15 @@
+ed2ed7b docs: FORK_GUIDE backlog small (frontend calls a route the role cannot use)
+ee847d6 docs: Release 9 report + owner notes + evidence; FORK_GUIDE; forkpack lists
+bf99b37 R9: merge main (docs/memory only since R8)
+fc8696e R9: merge phase-ob-r1
+aa8f682 R9: merge phase-gs
+f7ccc39 R9: merge phase-ub5
+f30f58d R9: merge phase-p5t
+dbbc509 R9: merge phase-oa3a
+01a26ac R9: merge phase-ob
+c5e2d36 R9: merge phase-a2x
+a36aa8f R9: merge phase-f2m
+c996f05 R9: merge phase-bk3
 4dd911f docs: Release 8 gate — PASS (release8_report, owner_notes, evidence; FORK_GUIDE §C row 6 DONE)
 78e2b4c merge r8f1 (R8 gate fix D1: no owner-app module in a non-home company's permission lists)
 f434edc tests: R8 e2e tester artefacts as-is (e1_tests tscheck_r8_*, iteration_78/79)

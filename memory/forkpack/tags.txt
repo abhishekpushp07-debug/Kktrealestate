@@ -1,11 +1,12 @@
 phase-a2x 38a086a -> 2c7c054 phase-a2x: CUS-1 drill vs statement over the same bookings, all statement pages, fixed active+cancelled(₹20,000) case; tests only (REQ-1350…1353). 40/40 random orders (R8 + BK3, seed-9 incl.), SA/RS 1 known R8 failure (test_a3_inv P5 scan on a flat name, class a), shuffled 0 failed, static 94 on 2c7c054. Tagged 2026-12-10 04:08 UTC.
 phase-bk2 514c719 -> 77d429b phase-bk2: BK2 gapless demand/credit note/site visit numbers (orig tag c17c937; f77f19e after fork #1; 4e207ce after fork #3, tag object 6e67061). Re-created after fork #4 (2026-12-06 ~18:29 UTC) by GR3 with git am --3way of forkpack 0001 onto phase-release-7 (cd3112c), applied clean. Tagged 2026-12-06 18:50 UTC.
 phase-bk2-merged 8f433a3 -> d5e94a7 MG: bk2 merged into main (d5e94a7), gate PASS
-phase-bk3 8ef26d5 ->  bk3: format gate — new_request leaves the waiver number to WAIVER.insert (no number parameter)
+phase-bk3 8ef26d5 -> 8ef26d5 bk3: format gate — new_request leaves the waiver number to WAIVER.insert (no number parameter)
 phase-cm b94b0c7 -> 555746e phase-cm: a read-model flush never consumes another company's marks (CM, REQ-1257…1266). Fix commit dd22b23 + report 555746e on main b5692e6. Q-282 matrix alone 10/10 (5 rs + 5 sa); Q-283 regression tests main 5 fail / cm 7/7; Q-284 every p95 equal or better; Q-285 full sa 1595/0, rs 1595 + 2 load flakes green alone 3/3 (also on main), isolation 0 leaks, boot PASS. Trial merge onto oa2 conflict-free, merged CM+BK2/OA1/OA2 tests 50/0 sa+rs. Report memory/qa/phaseCM/cm_fix_report.md. Tagged 2026-12-07 08:32 UTC.
 phase-cm-merged e495622 -> 4b59ef7 MG: cm merged into main (4b59ef7), gate PASS
 phase-cm-merged-attempt1 e3a38ef -> 5bd07fa MG attempt 1 (superseded: final suite found the unregistered owner-app error codes; main reset to pre-merge-oa2)
-phase-f2m f892c28 ->  f2m: FIN-2 cheques in hand = definitions.cheques_in_hand(period end), whatever the cheque date (REQ-1327/1328)
+phase-el1 dc86321 -> dc86321 EL1 report: REQ/journey → check table, lab meters, gate
+phase-f2m f892c28 -> f892c28 f2m: FIN-2 cheques in hand = definitions.cheques_in_hand(period end), whatever the cheque date (REQ-1327/1328)
 phase-gs 1cff651 -> 5cfb5d4 phase-gs: tools/golden.sh exec's uvicorn so $! is the server; stop() waits for a free port (max 20 s) or fails loudly. Proof: record x2 back to back, base2 recorded both times, port 8061 free after all 4 stops, noise 0 paths. Tools only. Tagged 2026-12-10 19:21 UTC.
 phase-ha-merged 02cf7c6 -> d8504bd HA: ha merged into main (d8504bd), gate PASS
 phase-ha-r1-merged a8b0276 -> dd75a5c HA-r1: ha-r1 merged into main (dd75a5c), gate PASS
