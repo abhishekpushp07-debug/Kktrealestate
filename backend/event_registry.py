@@ -479,6 +479,7 @@ EVENTS = {
     "ownerapp.expired": {"entity": "owner_app_link", "surfaces": ["audit"]},
     "ownerapp.revoked": {"entity": "owner_app_link", "surfaces": ["audit"]},
     "ownerapp.unlinked": {"entity": "owner_app_link", "surfaces": ["audit"]},
+    "ownerapp.panic": {"entity": "owner_app_link", "surfaces": ["audit"]},
     "ownerapp.key_refused": {"entity": "owner_app_link", "surfaces": ["audit"]},
     "ownerapp.renamed": {"entity": "owner_app_link", "surfaces": ["audit"]},
     "ownerapp.replaced": {"entity": "owner_app_link", "surfaces": ["audit"]},
