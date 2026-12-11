@@ -36288,6 +36288,12 @@
   },
   {
    "method": "GET",
+   "path": "/api/auth/lock-pulse",
+   "module": "routers.auth",
+   "name": "lock_pulse"
+  },
+  {
+   "method": "GET",
    "path": "/api/auth/me",
    "module": "routers.auth",
    "name": "me"

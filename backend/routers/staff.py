@@ -105,7 +105,7 @@ async def _fail(request: Request, ident: str, reason: str, user_id: str | None =
 
 @auth_router.post("/login")
 async def pin_login(body: PinLoginIn, request: Request, response: Response):
-    """EL1: a wrong PIN (401) or a locked PIN (423) is also an Emergency Lock try (REQ-1373/1378/1379)."""
+    # EL1: a wrong PIN (401) or a locked PIN (423) is also an EL try (REQ-1373/1378/1379) — a comment, not in OpenAPI
     await enforce_rate_limit(f"login:{client_ip(request)}", 10, 60)  # the same IP limit as email login
     found: dict = {}
     try:

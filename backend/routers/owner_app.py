@@ -161,6 +161,7 @@ async def device(request: Request, _turn=Depends(turn)) -> tuple[dict, dict]:
     if not seen or datetime.fromisoformat(seen) < datetime.now(UTC) - timedelta(seconds=60):
         link["last_seen_at"] = now_iso()
         await db.owner_app_links.update_one({"id": link["id"]}, {"$set": {"last_seen_at": link["last_seen_at"]}})
+    cs.HIDE_EL.set(not S.is_owner(user))  # EL2: el.* history is the Owner's alone
     return link, user | {"company": co or {}, "role_label": role_of(user, eff)}
 
 
@@ -536,7 +537,7 @@ async def unlock(body: UnlockIn, request: Request, d=Depends(device)):
     return JSONResponse({"ok": got == "ok"}, headers=NO_STORE)
 
 
-@router.post("/panic")
+@router.post("/panic", include_in_schema=False)  # EL2: not in OpenAPI (the app contract has it)
 async def panic(request: Request, d=Depends(device)):
     """EL1 REQ-1383: the app's Unlink-as-panic, for a linked Owner / Super Admin phone: lock the company, end this link."""
     link, user = d

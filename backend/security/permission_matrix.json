@@ -200,6 +200,9 @@
  "GET /api/audit-logs/modules": [
   "admin.audit.view"
  ],
+ "GET /api/auth/lock-pulse": [
+  "<authenticated>"
+ ],
  "GET /api/auth/login-options": [
   "<public>"
  ],

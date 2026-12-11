@@ -1,5 +1,6 @@
 """EL1 (REQ-1370…1372, 1385): Settings → Emergency Lock, the Owner's codes. Home company only (others: 404)."""
 
+import asyncio
 import re
 
 from fastapi import APIRouter, Depends, Request
@@ -14,7 +15,7 @@ from services import emergency_lock as EL
 from services import staff_auth as S
 from utils import ApiError, StrictModel, client_ip, write_audit
 
-router = APIRouter(prefix="/emergency-lock", tags=["emergency-lock"])
+router = APIRouter(prefix="/emergency-lock", tags=["settings"], include_in_schema=False)  # EL2: not in OpenAPI
 BAD = "Choose another lock code"
 
 
@@ -56,7 +57,8 @@ async def save(body: CodesIn, request: Request, user: dict = Depends(owner)):
     pins = await db.users.find(
         {"company_id": cid, "pin_hash": {"$nin": [None, ""]}}, {"_id": 0, "pin_hash": 1}
     ).to_list(None)
-    if any(S.verify_pin(lock, p["pin_hash"]) for p in pins):  # REQ-1371: never equal to a staff PIN (never says why)
+    same = await asyncio.gather(*(asyncio.to_thread(S.verify_pin, lock, p["pin_hash"]) for p in pins))  # off the loop
+    if any(same):  # REQ-1371: never equal to a staff PIN (never says why)
         raise ApiError(422, BAD, "BAD_LOCK_CODE")
     with cs.platform("EL: the Owner sets the codes"):
         await db.el_codes.update_one(

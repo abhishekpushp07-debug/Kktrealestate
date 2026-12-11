@@ -7,6 +7,7 @@ import contextvars
 import functools
 import logging
 import os
+import re
 import sys
 import time
 from contextlib import contextmanager
@@ -17,6 +18,9 @@ log = logging.getLogger("kkt.scope")
 COMPANY = contextvars.ContextVar("company_id", default=None)
 WHERE = contextvars.ContextVar("scope_where", default=None)  # route path or job name (observations only)
 PLATFORM = contextvars.ContextVar("platform_reason", default=None)
+HIDE_EL = contextvars.ContextVar("hide_el", default=False)  # EL2: a signed-in non-Owner never reads EL history
+EL_ACTIONS = re.compile(r"^(el\.|ownerapp\.panic$)")
+_READS = frozenset({"find", "find_one", "count_documents", "count", "distinct", "aggregate"})
 HOME = {"id": None}  # platform.home_company_id, loaded at startup (services.company_home)
 
 BUSINESS = frozenset(  # fmt: skip
@@ -333,6 +337,11 @@ def scope_filter(coll: str, op: str, flt):
     if not BOOT["done"]:
         _boot()
     STATS["checked"] += 1
+    if (
+        coll in ("audit_logs", "audit_logs_archive") and op in _READS and HIDE_EL.get()
+    ):  # EL2: el.* rows: the Owner only
+        hide = {"action": {"$not": EL_ACTIONS}}
+        flt = {**flt, **hide} if "action" not in (flt or {}) else {"$and": [flt, hide]}
     if PLATFORM.get() is not None or (coll == "settings" and platform_setting(flt)):
         STATS["platform"] += 1
         return flt

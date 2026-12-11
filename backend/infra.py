@@ -226,12 +226,17 @@ def _reject_early(request: Request, rid: str) -> JSONResponse | None:
     return None
 
 
+EL_PATHS = ("/api/emergency-lock", "/api/auth/lock-pulse", "/api/owner-app/v1/panic")
+
+
 def _record_metrics(request: Request, response, ms: float, acc: list, rid: str) -> None:
     """Ring buffers, per-route histogram and the structured access log (API paths only)."""
     if request.method in ("POST", "PUT", "PATCH", "DELETE") and response.status_code < 400:
         ttlcache.invalidate(
             "list:"
         )  # any successful write drops first-page list caches (writes that bypass the event bus included)
+    if request.url.path.startswith(EL_PATHS):  # EL2: never in the request metrics, slow sample or route lists
+        return
     RING.append(
         (
             time.time(),

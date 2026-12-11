@@ -91,7 +91,12 @@ def _route_perms():
                 authed = True
             elif name in ("portal_user", "portal_booking", "portal_account"):
                 portal = True
-            elif name in ("get_current_user", "require_super_admin", "owner_or_super_admin"):
+            elif name in (
+                "get_current_user",
+                "require_super_admin",
+                "owner_or_super_admin",
+                "access_claims",
+            ):  # EL2: token
                 authed = True
                 if name == "owner_or_super_admin":  # B3 special power, checked in code, never a grantable code
                     perms.add("<owner-or-super-admin>")

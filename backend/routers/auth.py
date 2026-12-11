@@ -23,6 +23,7 @@ from deps import (
     ACCESS_MINUTES,
     JWT_ALG,
     JWT_SECRET,
+    access_claims,
     create_access_token,
     enforce_rate_limit,
     get_current_user,
@@ -420,6 +421,8 @@ async def refresh(request: Request, response: Response, body: RefreshBodyIn | No
         _check_csrf(request, stored)
     if not stored:
         raise ApiError(401, "Invalid refresh token", "INVALID_REFRESH_TOKEN")
+    if stored.get("company_id") in cs.LOCKED:  # EL2: a reload under the lock shows the curtain, not the sign-in form
+        raise ApiError(409, "Locked", "LOCKED")
     if stored["revoked"]:
         await db.refresh_tokens.update_many(
             {"user_id": stored["user_id"], "revoked": False},
@@ -468,6 +471,12 @@ async def logout(
     return {"ok": True}
 
 
+@router.get("/lock-pulse", status_code=204, include_in_schema=False)
+async def lock_pulse(_=Depends(access_claims)):
+    # EL2: a visible tab asks every 5 s — from the token alone (no DB, no user): 409 LOCKED or 204
+    return Response(status_code=204)
+
+
 @router.get("/me")
 async def me(user: dict = Depends(get_current_user)):
     u = strip_private(user)
@@ -482,6 +491,9 @@ async def me(user: dict = Depends(get_current_user)):
 
     u["platform_company"] = platform.is_platform_company(user)  # MC2: platform cards / console shown only then
     u["platform_owner"] = platform.is_platform_owner(user)
+    from services import staff_auth
+
+    u["el_card"] = u["platform_company"] and staff_auth.is_owner(user)  # EL2: the Emergency Lock card
     return _with_wording(u, user)
 
 
