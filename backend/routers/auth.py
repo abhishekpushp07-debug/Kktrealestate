@@ -423,6 +423,8 @@ async def refresh(request: Request, response: Response, body: RefreshBodyIn | No
         raise ApiError(401, "Invalid refresh token", "INVALID_REFRESH_TOKEN")
     if stored.get("company_id") in cs.LOCKED:  # EL2: a reload under the lock shows the curtain, not the sign-in form
         raise ApiError(409, "Locked", "LOCKED")
+    if stored["revoked"] and stored.get("reason") == "locked":  # EL2-r1: ended by a lock — not a theft signal
+        raise ApiError(401, "Session ended", "SESSION_ENDED")
     if stored["revoked"]:
         await db.refresh_tokens.update_many(
             {"user_id": stored["user_id"], "revoked": False},

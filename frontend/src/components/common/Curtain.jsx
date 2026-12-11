@@ -1,5 +1,6 @@
-import { useState } from "react";
-import api, { BASE_PATH } from "@/lib/api";
+import { useEffect, useState } from "react";
+import axios from "axios";
+import api, { API, BASE_PATH, csrfHeaders } from "@/lib/api";
 import { curtain } from "@/lib/curtain";
 
 const WHITE = { background: "#ffffff", colorScheme: "light" }; // literal white: the Night theme remaps bg-white
@@ -42,7 +43,48 @@ function Box() {
   );
 }
 
+// EL2-r1: while white, ask the server through the refresh-cookie path (no token-less "is locked?" route).
+// 409 LOCKED → stay white; any other answer (401: the lock ended every session, or 200) → lift it in every tab.
+let asking = false;
+async function stillLocked() {
+  if (asking) return;
+  asking = true;
+  try {
+    const headers = { "X-CSRF-Token": curtain.csrf() || csrfHeaders()["X-CSRF-Token"] };
+    await axios.post(`${API}/auth/refresh`, {}, { withCredentials: true, headers });
+    lift();
+  } catch (e) {
+    if (e.response && !(e.response.status === 409 && e.response.data?.code === "LOCKED")) lift();
+  } finally {
+    asking = false;
+  }
+}
+function lift() {
+  curtain.lower();
+  window.location.assign(`${BASE_PATH}/login`);
+}
+
+function useServerCheck() {
+  useEffect(() => {
+    let t = null;
+    const sync = () => {
+      clearInterval(t);
+      t = document.visibilityState === "visible" ? setInterval(stillLocked, 5000) : null;
+    };
+    stillLocked();
+    sync();
+    document.addEventListener("visibilitychange", sync);
+    window.addEventListener("focus", stillLocked);
+    return () => {
+      clearInterval(t);
+      document.removeEventListener("visibilitychange", sync);
+      window.removeEventListener("focus", stillLocked);
+    };
+  }, []);
+}
+
 export function Curtain() {
+  useServerCheck();
   const signIn = /\/login\/?$/.test(window.location.pathname);
   return (
     <div className="fixed inset-0 z-[2147483647]" style={WHITE} data-testid="curtain">
