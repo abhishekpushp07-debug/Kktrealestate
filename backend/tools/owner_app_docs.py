@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+from routers.owner_app import HEADLINE
 from services.owner_app_reports import LEVELS, LIVE, MAX_AGE, MAX_SIZE, OPTION_KINDS, PAGE_BYTES
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -190,9 +191,16 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
                         "response": {"company": {"name": "string", "code": "string"}, "person": {"name": "string", "p5": "boolean"},
                                      "reports": [{"id": "string", "code": "string", "name": "string", "section": "string",
                                                   "meaning": "string", "filters": ["string"], "dates": ["string"],
-                                                  "levels": ["string"]}], "options": opt, "as_of": "date"},
+                                                  "levels": ["string"],
+                                                  "headline": {"key": "string (figure path)", "value": "number",
+                                                               "unit": "string"}}], "options": opt, "as_of": "date"},
                         "notes": "Only the live reports this person may open on the website. options are the website's own "
-                                 "Powerful filter lists, company-wide (P5 mode only for a person with P5 rights)."},
+                                 "Powerful filter lists, company-wide (P5 mode only for a person with P5 rights). "
+                                 "headline (OA-HL): the report's one home-card figure, taken only from this person's "
+                                 "already-warm answer of that report (all data, ≤ 180 s old). It is null while that answer is "
+                                 "cold: show the card without a number until the report has been opened. The catalog never builds "
+                                 "a report and writes no History. Figures: " + ", ".join(f"{c} {k} ({u})" for c, (k, u) in HEADLINE.items())
+                                 + "; HISTORY has none."},
             "report": {"method": "GET", "path": f"{BASE}/reports/{{id}}", "live": True,
                        "query": {"<filter>": "repeatable, e.g. projects=a&projects=b", "as_of": "date", "from_date": "date",
                                  "to_date": "date", "level": "company|project|tower|flat|customer (default company)", "cursor": "string",

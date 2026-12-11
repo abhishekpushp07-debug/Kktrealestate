@@ -67,7 +67,12 @@
       ],
       "levels": [
        "string"
-      ]
+      ],
+      "headline": {
+       "key": "string (figure path)",
+       "value": "number",
+       "unit": "string"
+      }
      }
     ],
     "options": {
@@ -178,7 +183,7 @@
     },
     "as_of": "date"
    },
-   "notes": "Only the live reports this person may open on the website. options are the website's own Powerful filter lists, company-wide (P5 mode only for a person with P5 rights)."
+   "notes": "Only the live reports this person may open on the website. options are the website's own Powerful filter lists, company-wide (P5 mode only for a person with P5 rights). headline (OA-HL): the report's one home-card figure, taken only from this person's already-warm answer of that report (all data, ≤ 180 s old). It is null while that answer is cold: show the card without a number until the report has been opened. The catalog never builds a report and writes no History. Figures: FIN-1 totals.due (money_paise), FIN-2 totals.collected (money_paise), FIN-3 totals.overdue (money_paise), CUS-1 totals.due (money_paise), INV-1 totals.available (count), PRJ-1 totals.sold_pct (percent), SAL-1 totals.this_month (count), UNI-BOOK sections.money.total (money_paise), CASH-DAY closing_cash_paise (money_paise); HISTORY has none."
   },
   "report": {
    "method": "GET",
