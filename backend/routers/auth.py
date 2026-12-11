@@ -482,6 +482,11 @@ async def me(user: dict = Depends(get_current_user)):
 
     u["platform_company"] = platform.is_platform_company(user)  # MC2: platform cards / console shown only then
     u["platform_owner"] = platform.is_platform_owner(user)
+    from services import staff_auth
+
+    u["el_card"] = u["platform_company"] and staff_auth.is_owner(
+        user
+    )  # EL2: Settings → Emergency Lock (home Owner only)
     return _with_wording(u, user)
 
 

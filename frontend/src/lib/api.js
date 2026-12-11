@@ -1,4 +1,5 @@
 import axios from "axios";
+import { curtain } from "@/lib/curtain";
 
 // Same-origin unless REACT_APP_BACKEND_URL points at this very host (deployed build must work on any domain).
 function resolveBackend() {
@@ -165,6 +166,10 @@ api.interceptors.response.use(
     if (rid) {
       lastError.request_id = rid;
       lastError.at = Date.now();
+    }
+    if (response?.status === 409 && response.data?.code === "LOCKED") {
+      tokens.clear(); // EL2: the company is locked — drop the session and show the plain white curtain
+      curtain.raise();
     }
     if (
       response?.status === 409 &&

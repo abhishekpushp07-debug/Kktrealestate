@@ -124,7 +124,7 @@ export function AuthProvider({ children }) {
   const loginPin = useCallback(
     async (code, phone, pin) => {
       const { data } = await api.post("/auth/staff/login", { code, phone, pin });
-      return data.mfa_required || data.pin_change_required ? data : signIn(data);
+      return data.mfa_required || data.pin_change_required || data.unlocked ? data : signIn(data);
     },
     [signIn],
   );

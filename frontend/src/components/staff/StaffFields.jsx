@@ -19,7 +19,7 @@ export function Labeled({ label, hint, children, testId }) {
   );
 }
 
-export function PinField({ label, value, onChange, testId, autoFocus }) {
+export function PinField({ label, value, onChange, testId, autoFocus, max = 6 }) {
   const [show, setShow] = useState(false);
   return (
     <Labeled label={label}>
@@ -30,7 +30,7 @@ export function PinField({ label, value, onChange, testId, autoFocus }) {
           autoComplete="off"
           autoFocus={autoFocus}
           value={value}
-          onChange={(e) => onChange(digits(e.target.value, 6))}
+          onChange={(e) => onChange(digits(e.target.value, max))}
           placeholder="6 digits"
           className={CTL + " pr-12 tracking-[.35em]"}
           data-testid={testId}
@@ -50,7 +50,7 @@ export function PinField({ label, value, onChange, testId, autoFocus }) {
   );
 }
 
-export function PhoneField({ value, onChange, testId }) {
+export function PhoneField({ value, onChange, testId, optional }) {
   return (
     <Labeled label="Mobile number" hint="10 digits">
       <input
@@ -62,13 +62,13 @@ export function PhoneField({ value, onChange, testId }) {
         placeholder="98765 43210"
         className={CTL}
         data-testid={testId}
-        required
+        required={!optional}
       />
     </Labeled>
   );
 }
 
-export function CodeField({ value, onChange, testId, onCompany }) {
+export function CodeField({ value, onChange, testId, onCompany, optional }) {
   const [company, setCompany] = useState(null);
   useEffect(() => {
     setCompany(null);
@@ -103,7 +103,7 @@ export function CodeField({ value, onChange, testId, onCompany }) {
         placeholder="KK5524"
         className={CTL + " uppercase tracking-[.2em]"}
         data-testid={testId}
-        required
+        required={!optional}
       />
       {company && (
         <span

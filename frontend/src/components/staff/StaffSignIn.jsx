@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { errMsg } from "@/lib/api";
 import { useAuth } from "@/context/AuthContext";
+import { curtain } from "@/lib/curtain";
 import { CodeField, ErrorLine, ForgotLine, PhoneField, PinField } from "./StaffFields";
 
 const CTA = "e-cta !h-[54px] !min-h-[48px] w-full !rounded-[14px] !text-white text-base";
@@ -27,6 +28,10 @@ export function StaffSignIn({ onDone, onMfa, onRequest, onOwnerReset, signupOn }
       if (temp) finish(await firstPin(temp.pin_token, next.pin, next.confirm));
       else {
         const d = await loginPin(f.code, f.phone, f.pin);
+        if (d.unlocked) {
+          setF((x) => ({ ...x, pin: "" })); // EL2: the unlock code says nothing on screen
+          return curtain.lower();
+        }
         localStorage.setItem(LAST_CODE, f.code);
         if (d.pin_change_required) setTemp(d);
         else finish(d);
@@ -63,9 +68,15 @@ export function StaffSignIn({ onDone, onMfa, onRequest, onOwnerReset, signupOn }
         </>
       ) : (
         <>
-          <CodeField value={f.code} onChange={set("code")} testId="staff-login-code" />
-          <PhoneField value={f.phone} onChange={set("phone")} testId="staff-login-phone" />
-          <PinField label="PIN" value={f.pin} onChange={set("pin")} testId="staff-login-pin" />
+          <CodeField value={f.code} onChange={set("code")} testId="staff-login-code" optional />
+          <PhoneField value={f.phone} onChange={set("phone")} testId="staff-login-phone" optional />
+          <PinField
+            label="PIN"
+            value={f.pin}
+            onChange={set("pin")}
+            testId="staff-login-pin"
+            max={10}
+          />
         </>
       )}
       <ErrorLine error={error} testId="staff-login-error" />

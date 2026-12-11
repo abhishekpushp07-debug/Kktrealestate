@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import { BrowserRouter } from "react-router-dom";
 import { Toaster } from "@/components/ui/sonner";
 import { toast } from "sonner";
@@ -8,6 +8,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BASE_PATH } from "@/lib/api";
 import { lazyRetry } from "@/lib/lazyRetry";
 import { ChunkBoundary } from "@/components/common/ChunkBoundary";
+import { Curtain } from "@/components/common/Curtain";
+import { useCurtain } from "@/lib/curtain";
 
 // Every error toast carries the correlating request id (matches the backend JSON log line) in its "details".
 const _toastError = toast.error.bind(toast);
@@ -45,6 +47,11 @@ if (!BASE_PATH && /^\/erp(\/|$)/.test(window.location.pathname)) {
 }
 
 export default function App() {
+  const locked = useCurtain();
+  useEffect(() => {
+    if (locked) queryClient.clear(); // EL2: nothing of the company stays in memory under the curtain
+  }, [locked]);
+  if (locked) return <Curtain />; // above the router: no route, menu or toast renders
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter basename={isPortal ? "/" : BASE_PATH || "/"}>
