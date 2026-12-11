@@ -1,12 +1,14 @@
 """EL1 REQ-1370…1385 (JRN-807…810, 812): the Emergency Lock, through the API. The module always leaves KKT unlocked and
 without codes (it would otherwise poison every later test in the worker)."""
 
+import io
 import os
 import random
 import time
 
 import pytest
 import requests
+from PIL import Image
 from pymongo import MongoClient
 
 from services import staff_auth as S
@@ -133,10 +135,15 @@ def test_lock_curtains_the_company_and_unlock_lifts_it(el):
     counts = lambda: {c: (DB[c].count_documents({}), sum(x.get("amount") or 0 for x in DB[c].find({}, {"amount": 1})))  # noqa: E731
                       for c in ("bookings", "payments", "demands", "refunds", "customers", "leads")}  # fmt: skip
     before = counts()
-    pub = ["/public/site", "/public/projects"] + [
-        f"/public/project-cover/{p['id']}"
-        for p in requests.get(f"{API}/public/projects", timeout=30).json().get("items", [])[:3]
-    ]
+    items = requests.get(f"{API}/public/projects", timeout=30).json().get("items", [])[:3]
+    png = io.BytesIO()
+    Image.new("RGB", (8, 8), (200, 10, 10)).save(png, "PNG")
+    med = requests.post(
+        f"{API}/cms/media", files={"file": ("el.png", png.getvalue(), "image/png")}, headers=old, timeout=60
+    )
+    assert med.status_code == 201, med.text
+    pub = ["/public/site", "/public/projects", f"/public/media/{med.json()['id']}"]  # site + its CMS media
+    pub += [f"/public/projects/{x['slug']}" for x in items]
     pub_before = {x: requests.get(f"{API}{x}", timeout=30).status_code for x in pub}
     try:
         r = _staff(LOCK)
@@ -159,7 +166,7 @@ def test_lock_curtains_the_company_and_unlock_lifts_it(el):
                                headers=_ip(), timeout=30)  # fmt: skip
             assert pl.status_code == 404, pl.text
         assert {x: requests.get(f"{API}{x}", timeout=30).status_code for x in pub} == pub_before  # site + CMS media
-        assert pub_before["/public/site"] == 200
+        assert pub_before["/public/site"] == pub_before[pub[2]] == 200
         assert requests.get(f"{API}/public/verify/ELKKT0001", timeout=30).json()["valid"] is False
         assert (
             requests.get(f"{API}/public/verify/ELOTH0001", timeout=30).json()["valid"] is True
@@ -184,6 +191,7 @@ def test_lock_curtains_the_company_and_unlock_lifts_it(el):
         assert counts() == before  # REQ-1384: DB counts and money totals identical after lock → unlock
     finally:
         DB.doc_verifications.delete_many({"code": {"$in": ["ELKKT0001", "ELOTH0001"]}})
+        DB.cms_media.delete_one({"id": med.json()["id"]})
 
 
 def test_five_wrong_tries_block_the_device_and_the_company_throttle(el):

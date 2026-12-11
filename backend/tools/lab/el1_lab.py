@@ -2,6 +2,7 @@
 same DB, --r9 = an R9 server on a copy of the same data (wrong-PIN p95 before/after). Lab only."""
 
 import argparse
+import io
 import json
 import os
 import random
@@ -10,6 +11,7 @@ import subprocess
 import time
 
 import requests
+from PIL import Image
 
 OUT: dict = {"checks": []}
 LOCK, UNLOCK = "604917", "8273619405"
@@ -122,10 +124,14 @@ def main():
         for m in ops
         if m == "get"
     ]
-    med = db.cms_media.find_one({"company_id": home, "is_active": {"$ne": False}}, {"id": 1})
+    png = io.BytesIO()
+    Image.new("RGB", (8, 8), (10, 120, 10)).save(png, "PNG")
+    med = requests.post(f"{B}/api/cms/media", files={"file": ("el.png", png.getvalue(), "image/png")}, headers=owner_h, timeout=60).json()  # fmt: skip
     pub = [x for _m, x in paths if x.startswith("/api/public/") and "{" not in x]
     pub += [f"/api/public/media/{med['id']}"] if med else []
-    pub += [f"/api/public/project-cover/{x['id']}" for x in requests.get(f"{B}/api/public/projects", timeout=60).json().get("items", [])[:3]]  # fmt: skip
+    items = requests.get(f"{B}/api/public/projects", timeout=60).json().get("items", [])[:3]
+    pub += [f"/api/public/projects/{x['slug']}" for x in items]
+    pub += [x["cover_image"] for x in items if str(x.get("cover_image")).startswith("/api/")]  # the CMS media
     pub_before = {x: requests.get(f"{B}{x}", timeout=60).status_code for x in pub}
     trials = []
     for _ in range(10):  # Q-317: correct code on worker 1 -> first 409 on worker 2 (a correct staff sign-in)
