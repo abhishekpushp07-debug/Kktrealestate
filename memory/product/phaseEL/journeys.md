@@ -6,7 +6,7 @@
 
 - id: JRN-808
   steps: with 2 staff signed in on 2 browsers and 1 linked owner-app phone, go to the sign-in page, leave company code and phone empty, type 482915 in the staff PIN box
-  expected: within 2 s every browser shows the plain white screen; the phone's lock-state says locked and its other calls get 409 LOCKED; every API call of the company gets 409 LOCKED; sign-in of any company user gets the white screen; CA/customer public links answer not found; history has a "company locked" row; the Owner gets an alert
+  expected: within 2 s every browser shows the plain white screen; the phone's lock-state says locked and its other calls get 409 LOCKED; every API call of the company gets 409 LOCKED; sign-in of any company user gets the white screen; signed links and the customer portal answer not found, while the public marketing website still loads with its images; history has a "company locked" row; the Owner gets an alert
 
 - id: JRN-809
   steps: while locked, type 7391046285 in the staff PIN box on the sign-in page
