@@ -78,3 +78,24 @@ def ledger_len(c, bid):
     return len(items)
 def summary(c, bid):
     return c.get(f"/bookings/{bid}").json()["summary"]
+
+
+# EL1-r2: the Emergency Lock files share one company's lock — one xdist group, and run one at a time on any worker
+_EL_FILES = "test_tscheck_el"
+
+
+def pytest_collection_modifyitems(items):
+    for it in items:
+        if it.path.name.startswith(_EL_FILES):
+            it.add_marker(pytest.mark.xdist_group("el"))
+
+
+@pytest.fixture(autouse=True)
+def _el_one_at_a_time(request):
+    if not request.node.path.name.startswith(_EL_FILES):
+        yield
+        return
+    import fcntl
+    with open("/tmp/kkt_e1_el_tests.lock", "a+") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        yield
