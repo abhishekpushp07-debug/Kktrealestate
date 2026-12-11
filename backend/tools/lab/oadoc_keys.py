@@ -1,6 +1,6 @@
 """phase-oadoc REQ-1420 on a lab copy: every leaf key of every live owner-app report's `data` (all levels, all pages —
 HISTORY 25 pages a level — for a P5 Owner and an Account-only person) → tools/owner_app_figure_keys.json (--write), or
-the drift check (--check: no key missing a unit, none gone) + value sanity (a count is a whole number ≥ 0 and < 10^7, a
+the drift check (no key of this copy missing from the file; a key absent here is only counted) + value sanity (a count is a whole number ≥ 0 and < 10^7, a
 money_paise key is a whole number, a percent is ≤ 1000, a key's values agree with its unit).
 python tools/lab/oadoc_keys.py --base URL --db DB --out F.json [--write]"""
 
@@ -83,12 +83,15 @@ def main():
 
     inv = collect(Lab(a.base, a.db))
     found = {c: {p: sorted(e["types"]) for p, e in sorted(d.items())} for c, d in sorted(inv.items())}
-    if a.write:
-        U.KEYS_FILE.write_text(json.dumps(found, indent=1) + "\n")
+    if a.write:  # the union over the copies it ran on: a list that is empty in one copy keeps its keys
+        old = U.keys()
+        both = {c: {p: sorted(set(t) | set(old.get(c, {}).get(p, []))) for p, t in {**old.get(c, {}), **found.get(c, {})}.items()}
+                for c in sorted(set(old) | set(found))}  # fmt: skip
+        U.KEYS_FILE.write_text(json.dumps({c: dict(sorted(d.items())) for c, d in both.items()}, indent=1) + "\n")
     have = U.keys()
     R = {"reports": len(found), "keys": sum(map(len, found.values())),
          "new_keys": [(c, p) for c, d in found.items() for p in d if p not in have.get(c, {})],
-         "gone_keys": [(c, p) for c, d in have.items() for p in d if p not in found.get(c, {})],
+         "absent_in_this_copy": len([1 for c, d in have.items() for p in d if p not in found.get(c, {})]),
          "insane": [(c, p, U.unit(c, p, found[c][p]), e["vals"][:5]) for c, d in inv.items() for p, e in d.items()
                     if e["vals"] and not sane(U.unit(c, p, found[c][p]), e["vals"])],
          "per_unit": {}}  # fmt: skip
@@ -96,7 +99,7 @@ def main():
         for p, t in d.items():
             u = U.unit(c, p, t)
             R["per_unit"][u] = R["per_unit"].get(u, 0) + 1
-    R["PASS"] = not R["new_keys"] and not R["gone_keys"] and not R["insane"]
+    R["PASS"] = not R["new_keys"] and not R["insane"]
     Path(a.out).write_text(json.dumps(R, indent=1, default=str))
     print(json.dumps(R, default=str)[:3000])
     return 0 if R["PASS"] else 1

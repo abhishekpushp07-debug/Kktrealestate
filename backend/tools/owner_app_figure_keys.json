@@ -222,6 +222,9 @@
    "NoneType",
    "str"
   ],
+  "customers[].co_applicants[]": [
+   "str"
+  ],
   "customers[].code": [
    "str"
   ],
@@ -1612,7 +1615,8 @@
    "str"
   ],
   "register[].area": [
-   "float"
+   "float",
+   "int"
   ],
   "register[].booking_date": [
    "str"
@@ -2311,6 +2315,7 @@
    "int"
   ],
   "sections.towers.collapsed": [
+   "NoneType",
    "str"
   ],
   "sections.towers.rows[].account_self": [

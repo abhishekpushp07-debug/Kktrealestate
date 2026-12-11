@@ -1794,6 +1794,7 @@
     "customers[].bookings[].tower_id": "text",
     "customers[].bookings[].waived": "money_paise",
     "customers[].city": "text",
+    "customers[].co_applicants[]": "text",
     "customers[].code": "text",
     "customers[].customer": "text",
     "customers[].customer_id": "text",
