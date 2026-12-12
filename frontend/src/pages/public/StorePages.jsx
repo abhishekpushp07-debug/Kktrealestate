@@ -25,7 +25,11 @@ const PRIVACY = [
   [
     "On the phone",
     [
-      "The owner app keeps its link key in the phone's secure storage. Report answers are kept only in memory, never written to the phone. Only display settings, such as light or dark, are saved in the phone's ordinary storage.",
+      [
+        "The owner app keeps its link key in the phone's secure storage.",
+        "Report answers are kept only in memory, never written to the phone.",
+        "Only display settings, such as light or dark, are saved in the phone's ordinary storage.",
+      ],
       "When the company is locked, the app wipes those answers. When the phone is unlinked, it also deletes its link key.",
       "The owner app has no analytics or crash-reporting service.",
     ],
@@ -33,17 +37,38 @@ const PRIVACY = [
   [
     "Who sees it",
     [
-      "Only the company's own users, each by the rights the Owner gives them. Every record belongs to one company, and the ERP shows it only to that company's users.",
-      "The service runs on its hosting platform (Emergent). Uploaded pictures and documents are kept in private storage with Supabase or with the hosting platform. Each night a backup copy is made with the hosting platform and, when Supabase storage is on, a second copy with Supabase. Emails the ERP sends go out through the hosting platform's email service.",
-      "The website loads the hosting platform's own script (emergent-main.js) on every page. The hosting platform's analytics (PostHog, sent to ap.emergent.sh) do not run on the sign-in pages, on any page of the ERP, or on these two pages. They may start only on a purely public page listed for them, and today no page is listed.",
+      [
+        "Only the company's own users, each by the rights the Owner gives them.",
+        "Every record belongs to one company, and the ERP shows it only to that company's users.",
+      ],
+      [
+        "The service runs on its hosting platform (Emergent).",
+        "Uploaded pictures and documents are kept in private storage with Supabase or with the hosting platform.",
+        "Each night a backup copy is made with the hosting platform and, when Supabase storage is on, a second copy with Supabase.",
+        "Emails the ERP sends go out through the hosting platform's email service.",
+      ],
+      [
+        "The website loads the hosting platform's own script (emergent-main.js) on every page.",
+        "The hosting platform's analytics (PostHog, sent to ap.emergent.sh) do not run on the sign-in pages, on any page of the ERP, or on these two pages.",
+        "They may start only on a purely public page listed for them, and today no page is listed.",
+      ],
     ],
   ],
   [
     "How long",
     [
-      "The company's records stay until the company changes or removes them. The ERP never deletes an entry from the history of changes, and has no way to edit one.",
-      "Report books built for download (the Universal and Powerful books) are deleted after 24 hours. A browser sign-in ends after 7 days without use (the default setting).",
-      "Backup copies with the hosting platform are removed after 30 days. Copies with Supabase are removed oldest first when room is needed, always keeping at least the two newest checked copies.",
+      [
+        "The company's records stay until the company changes or removes them.",
+        "The ERP never deletes an entry from the history of changes, and has no way to edit one.",
+      ],
+      [
+        "Report books built for download (the Universal and Powerful books) are deleted after 24 hours.",
+        "A browser sign-in ends after 7 days without use (the default setting).",
+      ],
+      [
+        "Backup copies with the hosting platform are removed after 30 days.",
+        "Copies with Supabase are removed oldest first when room is needed, always keeping at least the two newest checked copies.",
+      ],
     ],
   ],
   [
@@ -59,7 +84,10 @@ const DELETION = [
   [
     "How to ask",
     [
-      "Your login belongs to your company's account, so your company's Owner turns it off: Settings → Users → your name → Access switched off (it then reads \"Disabled — cannot sign in\").",
+      [
+        "Your login belongs to your company's account, so your company's Owner turns it off: " +
+          'Settings → Users → your name → Access switched off (it then reads "Disabled — cannot sign in").',
+      ],
       "Ask the Owner, or a person the Owner allows to manage users, to do this for you.",
     ],
   ],
@@ -85,9 +113,10 @@ function Section({ title, lines }) {
     <section className="mt-8">
       <h2 className="text-base md:text-lg font-semibold text-ink-950">{title}</h2>
       <ul className="mt-2 space-y-2 text-sm md:text-base leading-relaxed text-txt-secondary list-disc pl-5">
-        {lines.map((l) => (
-          <li key={l}>{l}</li>
-        ))}
+        {lines.map((l) => {
+          const t = [].concat(l).join(" "); // a long line is kept as its sentences (160-char source rule)
+          return <li key={t}>{t}</li>;
+        })}
       </ul>
     </section>
   );
