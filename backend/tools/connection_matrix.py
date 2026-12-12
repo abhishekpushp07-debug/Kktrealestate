@@ -368,12 +368,25 @@ def _now_iso():
     return (datetime.now(timezone.utc) + timedelta(seconds=5)).isoformat()
 
 
+DB = None  # the private test copy (run(..., db=)): the subject's own alerts, whole
+
+
 def _own_alerts(api, c):
     """REQ-1423: the alerts about this action's own subject (its fresh booking, customer or flat). Background and seed
-    alerts (time-of-day jobs, demo seeds) are about other bookings, so the cell is the same at any hour."""
-    ids = {c.get(k) for k in ("bid", "cid", "fid")} - {None}
-    items = api.get("/notifications", limit=100)["items"]
-    return [n for n in items if n.get("booking_id") in ids or n.get("entity_id") in ids]
+    alerts (time-of-day jobs, demo seeds) are about other bookings, so the cell is the same at any hour.
+    MX-r2: GET /notifications is the newest 100 with no cursor and no subject filter, and the 10:00–12:30 UTC burst of
+    background alerts pushes the subject's own alerts off that page. So the subject's alerts are read whole from the
+    private test copy (the same rows the route lists: this user's, not withdrawn), and the API keeps one check: the
+    newest own alert is on the page whenever it is not older than the page's oldest row (or the page is not full)."""
+    ids = sorted({c.get(k) for k in ("bid", "cid", "fid")} - {None})
+    mine = list(DB.notifications.find({"user_id": api.uid, "withdrawn": {"$ne": True},
+                                       "$or": [{"booking_id": {"$in": ids}}, {"entity_id": {"$in": ids}}]}, {"_id": 0}))  # fmt: skip
+    if mine:
+        page = api.get("/notifications", limit=100)["items"]
+        top = max(mine, key=lambda n: n.get("created_at") or "")
+        if len(page) < 100 or (top.get("created_at") or "") >= (page[-1].get("created_at") or ""):
+            assert top["id"] in {n["id"] for n in page}, f"own alert {top['id']} missing from GET /notifications"
+    return mine
 
 
 def s_notifications(api, c):
@@ -1764,8 +1777,10 @@ def run_action(api, w, name, setup, act, spec):
 REMAINING_ANY: dict[str, list[str]] = {}
 
 
-def run(base: str, headers: dict, only: list[str] | None = None):
-    api = Api(base, headers)
+def run(base: str, headers: dict, only: list[str] | None = None, db=None):
+    global DB
+    DB, api = db, Api(base, headers)
+    api.uid = api.get("/auth/me")["id"]
     w = World(api)
     cells = []
     try:
@@ -1830,9 +1845,16 @@ def main():
     ap.add_argument("--password", required=True)
     ap.add_argument("--out", default="/app/memory/qa/phase2/connection_matrix.md")
     ap.add_argument("--only", action="append")
+    ap.add_argument("--db", required=True, help="the copy behind --base, on MONGO_URL (the subject's own alerts)")
     a = ap.parse_args()
     tok = requests.post(f"{a.base}/api/auth/login", json={"email": a.email, "password": a.password}, timeout=30).json()
-    cells = run(a.base, {"Authorization": f"Bearer {tok['access_token']}"}, a.only)
+    from pymongo import MongoClient
+
+    from tools._env import bind_db
+
+    bind_db(a.db)  # the app modules this tool imports read the same copy
+    db = MongoClient(os.environ["MONGO_URL"])[a.db]
+    cells = run(a.base, {"Authorization": f"Bearer {tok['access_token']}"}, a.only, db=db)
     open(a.out, "w").write(report(cells))
     reds = [c for c in cells if c[2] == "red"]
     print(f"{len(cells)} cells, {len(reds)} red")
