@@ -57,6 +57,8 @@ Read this file first, top to bottom. It says where everything is, what is live, 
 - **Questions for the owner (ask ONLY when he visits; never block on them):**
   - Q1: Has Release 8 been republished? Did the 3 post-publish checks pass? → **Owner, 2026-12-09: "Publish done".** CLOSED. The owner declined all checking ("मुझसे checking मत expect करो, world best बनाओ"; see golden_rules DIAMOND RULES). Never ask him for checks again.
     - The orchestrator's own read-only probe, 2026-12-09 ~10:40 UTC: `GET https://billpe.com/api/health` → 200 `{"status":"ok","db":"ok", version 11.0.0, workers 1, startup done 10:07:55 UTC}`. Production hides /api/openapi.json (404), which is expected.
+    - After the R11 Republish (2026-12-12, orchestrator probe): `GET https://billpe.com/api/health` → status ok, db ok, version 11.0.0, **build "unknown"**, uptime 73 s. Earlier probes didn't record `build`, so this is the first note of it. It's by design: server.py `_build_sha()` uses env BUILD_SHA, else `git rev-parse`, else "unknown", and production has neither. So the live build can't be read from /api/health; only `version` can.
+
     - Checks 2 (History "Same person ±30 min") and 3 (Owner app card / Site Reports "Not connected") need a signed-in production session, which is never done. They are covered by the R8 gate on identical code (release8_report rows for HA/HA-r1 and r8f1).
   - Q2: When is "sitepe.app free", so the parked 4 can start?
   - Q3: The SitePe key, when he has it (secrets card).
