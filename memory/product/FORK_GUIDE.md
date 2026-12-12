@@ -9,6 +9,12 @@ Read this file first, top to bottom. It says where everything is, what is live, 
 - Rules: never `bash -x` / `set -x` on anything that sources an .env; never `cat`/`env`/`printenv` the env into tool output; lab scripts read the keys they need by name only, and checks print names/counts, never values.
 
 ## WHERE I AM (live note, 2026-12-10 17:36 UTC)
+- **RELEASE 11 DONE (2026-12-12 10:55 UTC)**: main = phase-release-11 (f131247), then the forkpack commit 979adb2.
+  - Contents: r11 802b01f (OA-DR + MX + MX-r2 + OADOC + OA-HL + b2 test fix), the Expo README English titles (a932193), the AP-UI2 mobile source (f131247).
+  - Report: memory/qa/release11/release11_report.md. Bundle 198 MB; off-box 20261212T105046Z, restore-check OK.
+  - Owner needs to Republish.
+  - Queue (owner ORDER, overview.md): D1 DL1, then D2 GT1, then D4 /privacy + /account-deletion, then B1 OA-BK (code + labs done on branch `oabk` 759c290, from r11; report /root/oabk/oabk_report.md; still to run: speed, volume, full suite), then C1/C3/C5 BKA, then D3 S1, then R12.
+
 - main = Release 9 (phase-release-9) (+docs). (Was frozen at R8 until the R9 gate.) Tagged and unmerged: phase-bk3, phase-f2m, phase-a2x (2c7c054), phase-ob (84351fc), **phase-oa3a (2a510e9)**, **phase-p5t (e9498f1)**, **phase-ub5 (fa79357)**, **phase-gs (5cfb5d4, tools only)**, **phase-ob-r1 (d589589, tests only)**; reports memory/qa/phaseOA3a/oa3a_report.md, phaseP5T/p5t_report.md, phaseUB5/ub5_report.md, phaseGS/gs_report.md. R9 merge order: bk3 → f2m → a2x → ob → oa3a → p5t → ub5 → gs → ob-r1 (branch r9 in /root/r9wt; gate state /root/r9/). Restore everything from `/root/gr/kkt_branches.bundle` or offbox (`cd /root/obwt/backend && python -m tools.offbox_backup restore-check`).
 - **RELEASE 9 DONE**: main fast-forwarded to bf99b37 = phase-release-9 (R8 + bk3 f2m a2x ob oa3a p5t ub5 gs ob-r1 + main docs). Report memory/qa/release9/release9_report.md. Preview restarted: served main.67262f1c.js == fresh. Next (root): independent preview pass, then EL → Android backend → S1 → OA-DR. SitePe waits for the key.
 - Next: UB5 (website: universal book needs P5 rights; memory/product/phaseUB5), then R9 (memory/product/phaseR9; merge bk3→f2m→a2x→ob→oa3a→p5t(+ub5) on branch r9, heavy gate once, main by fast-forward only after all rows pass), then EL, Android backend, S1, OA-DR. SitePe waits for the owner's key.
