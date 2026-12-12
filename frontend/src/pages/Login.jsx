@@ -5,7 +5,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { Eye, EyeOff } from "lucide-react";
 import { toast } from "sonner";
 import { useAuth } from "@/context/AuthContext";
-import api, { errMsg } from "@/lib/api";
+import api, { BASE_PATH, errMsg } from "@/lib/api";
 import { Field } from "@/components/v2";
 import { Button } from "@/components/ui/button";
 import { StaffSignIn } from "@/components/staff/StaffSignIn";
@@ -314,6 +314,25 @@ export default function Login() {
               </div>
             </div>
           )}
+          <footer
+            className="mt-10 flex gap-4 text-xs text-txt-secondary"
+            data-testid="login-footer"
+          >
+            <a
+              className="underline hover:text-ink-950"
+              href={`${BASE_PATH}/privacy`}
+              data-testid="login-footer-privacy"
+            >
+              Privacy
+            </a>
+            <a
+              className="underline hover:text-ink-950"
+              href={`${BASE_PATH}/account-deletion`}
+              data-testid="login-footer-account-deletion"
+            >
+              Account deletion
+            </a>
+          </footer>
         </Outer>
       </div>
     </div>
