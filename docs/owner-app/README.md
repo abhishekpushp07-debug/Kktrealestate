@@ -18,7 +18,7 @@
 - **Pictures:** exactly **5 devotional pictures**: Shiv ji, Vishnu ji, Krishna ji, Ram ji, Mata Durga. Full-bleed, aesthetic.
   - **One per day**, rotating by the phone's date (day number mod 5, the same on every phone that day). The user may swipe to change it; there are no dots and no auto-advance.
   - **Use royalty-free or generated images only; never copyrighted photos.** Bundle them in the app at about 1080 × 1920, WebP, ≤ 250 KB each.
-- **Title:** only that deity's name in Devanagari, centred near the top. Shiv ji → "महादेव", Vishnu ji → "श्री विष्णु", Krishna ji → "श्री कृष्ण", Ram ji → "श्री राम", Mata Durga → "माँ दुर्गा". **Nothing else is written:** no logo, no company name, no "PIN" label.
+- **Title:** only that deity's name in English, centred near the top. Shiv ji → "Mahadev", Vishnu ji → "Shri Vishnu", Krishna ji → "Shri Krishna", Ram ji → "Shri Ram", Mata Durga → "Maa Durga". **Nothing else is written:** no logo, no company name, no "PIN" label.
 - **Hidden PIN:** there is **no visible box and no keypad**.
   - An invisible focused input means tapping anywhere brings the phone keyboard up.
   - Typed digits show nothing: no dots, no vibration.
