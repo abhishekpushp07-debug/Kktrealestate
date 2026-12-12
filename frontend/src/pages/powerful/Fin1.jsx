@@ -53,6 +53,7 @@ function moneyCard(t, j, ao, M) {
 }
 
 function Overview({ r, onDrill }) {
+  const dealNote = (r.definitions || []).find((x) => x.term.startsWith("Total deal"))?.text;
   const t = r.totals,
     ms = r.months,
     [m1, m2] = ms ? ms.slice(-2) : [];
@@ -73,7 +74,13 @@ function Overview({ r, onDrill }) {
             : onDrill({ by: "all", id: null, title: "Every booking behind these figures" })
         }
         list={[
-          { id: "total-deal", l: "Total deal", v: inr(t.deal), s: `${t.n} live bookings` },
+          {
+            id: "total-deal",
+            l: "Total deal (incl. charges)",
+            v: inr(t.deal),
+            s: `${t.n} live bookings`,
+            t: dealNote,
+          },
           {
             id: "bills-raised",
             l: "Bills raised",
@@ -117,7 +124,7 @@ function Overview({ r, onDrill }) {
       >
         <Html
           html={waterfall([
-            { label: "Total deal", value: t.deal, kind: "total", color: "#0f5c3d" },
+            { label: "Total deal (incl. charges)", value: t.deal, kind: "total", color: "#0f5c3d" },
             { label: "Not yet|billed", value: t.notbilled, kind: "minus", color: "#c9d2de" },
             { label: "Bills|raised", value: t.billed, kind: "sub", color: "#17694a" },
             { label: "Received", value: t.received, kind: "minus", color: "#2fa865" },
@@ -306,7 +313,7 @@ function Table({ r, J, onDrill }) {
           v
         ),
     },
-    m("deal", "Total deal"),
+    m("deal", "Total deal (incl. charges)"),
     m("received", "✓ Received", "pos"),
     m("due", "⚑ Balance due", "neg"),
     { k: "n", l: "Bookings", r: true },

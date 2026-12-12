@@ -215,7 +215,7 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
     opt["projects"] = [{"id": "string", "code": "string", "name": "string"}]
     opt["towers"] = [{"id": "string", "name": "string", "project_id": "string (narrows towers to the picked projects)"}]
     return {
-        "name": "हिंदू owner app contract", "version": "r11-1",
+        "name": "हिंदू owner app contract", "version": "dl1-1",
         "status": "OA2 + OA3a + OA-DR + OADOC LIVE: link (POST ask, GET poll), unlink, lock-state, me, catalog, reports ("
                   + ", ".join(LIVE) + "), drill (" + ", ".join(DRILLS) + "), health and unlock (REQ-1133…1170, "
                   "REQ-1330…1336, REQ-1396…1400; every figure key's unit, REQ-1420). Every other report answers "

@@ -17,7 +17,7 @@ from services.pdf import inr
 
 COUNT = {"receipts", "invoices", "gaps", "debtors", "n", "in_hand_n", "bounced_n", "d90_n", "refunds_n"}
 CUBES = {
-    "FIN-1": [("deal", "Total deal"), ("billed", "Bills raised"), ("received", "Received"), ("due", "Balance due"),
+    "FIN-1": [("deal", "Total deal (incl. charges)"), ("billed", "Bills raised"), ("received", "Received"), ("due", "Balance due"),
               ("notbilled", "Not yet billed"), ("advance", "Advance"), ("refunds_owed", "Refunds owed"),
               ("account", "Account"), ("p5", "P5"), ("loan", "Home-loan money")],
     "FIN-2": [("collected", "Collected"), ("prev", "Last period"), ("receipts", "Receipts"), ("avg", "Average receipt"),
@@ -48,7 +48,7 @@ CUBES |= {
 }  # fmt: skip
 M, T, N = "m", "t", "n"
 TABLES = {
-    "FIN-1": [("Projects", "projects", [("project", "Project", T), ("n", "Bookings", N), ("deal", "Total deal", M),
+    "FIN-1": [("Projects", "projects", [("project", "Project", T), ("n", "Bookings", N), ("deal", "Total deal (incl. charges)", M),
                                           ("billed", "Bills raised", M), ("received", "Received", M), ("due", "Balance due", M),
                                           ("notbilled", "Not yet billed", M)]),
               ("Towers", "towers", [("project", "Project", T), ("tower", "Tower", T), ("n", "Bookings", N),
