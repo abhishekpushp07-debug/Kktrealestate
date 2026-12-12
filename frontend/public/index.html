@@ -28,6 +28,14 @@
         <noscript>You need to enable JavaScript to run this app.</noscript>
         <div id="root"></div>
         <script>
+            // PH1: the hosting platform's analytics (PostHog via ap.emergent.sh, with session recording) start only on a
+            // purely public, logged-out marketing page listed in PH_PUBLIC. Never on sign-in, ERP or legal pages:
+            // a recording of an ERP screen could capture confidential figures. Fail-closed: not listed → never starts.
+            // Today the list is empty: "/" sends everyone to sign-in or Home, so there is no public marketing page.
+            (function () {
+            var PH_PUBLIC = [];
+            var path = (location.pathname || "").replace(/\/+$/, "") || "/";
+            if (PH_PUBLIC.indexOf(path) < 0) return;
             !(function (t, e) {
                 var o, n, p, r;
                 e.__SV ||
@@ -113,6 +121,7 @@
                         if (window.requestIdleCallback) requestIdleCallback(start, { timeout: 3000 });
                     }, 2000);
                 });
+            })();
             })();
         </script>
     </body>
