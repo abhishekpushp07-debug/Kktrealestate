@@ -460,6 +460,8 @@ Kept for reference. The status above supersedes it.
    - Site Reports: a friendly error instead of redirect-to-Home when its check hits a server error; a Home alert when SitePe stops connecting; per-person favourite SitePe reports;
    - owner-app: a website notification when a phone asks to link;
    - **DL1, deal label** (orchestrator, 2026-12-11; not in R11): FIN-1 "Total deal" = agreement + every other charge on the booking, including penalties such as `BOUNCE` (`reports_powerful/base.money_of`). UNI-BOOK "Total deal value" = agreement + agreement GST only (`price_model.three_totals`, REQ-440). On KKT preview they are ₹1,000 apart: 2 × ₹500 bounce charges (BK-2526-3862, BK-2526-3873). The plan is a label + tooltip change on FIN-1, website and owner-app wording, e.g. "Total deal (incl. charges)" with the definition note. No number changes;
+   - **GT1, gate A5/A6 arguments** (orchestrator, 2026-12-12; tools only, not in R11): in the release gate's row 7 `p5_web` step, A4 ran but A5 and A6 exited 1 (IndexError: no server URL argument; they also need `DEMO_PASSWORD`). This happened in both R10 and R11, and each time a side script (`/root/r10/p5web.sh`, `/root/r11/p5web.sh`) re-ran them. The fix: the gate starts the server (`srv`) for `p5_web` and calls `a5_leak.py`/`a6_leak.py` with `http://127.0.0.1:8054` and `DEMO_PASSWORD` from `tools/_env`, then marks the step from all three exits, so R12 needs no side script;
+
    - a Cash-band summary for bookings near/over ₹2 lakh (non-KKT);
    - a Platform Console badge with the latest isolation proof;
    - the preview Mongo connection ceiling (about 409; tests use ≤ 4 workers);
