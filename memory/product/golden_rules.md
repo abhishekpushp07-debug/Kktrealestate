@@ -17,6 +17,7 @@ Above all: "the ultra-capable, ultra-fast, lightning-speed, ultra-powerful, and 
 
 ## PRIORITY RULE (owner, 2026-12-10). It sits above every other rule on how we work
 Owner, verbatim: **"Top one priority quality talk to priority expense"**, read as: **Priority 1 = QUALITY. Priority 2 = EXPENSE (cost).**
+Owner, 2026-12-11: **"quality is top priority and equal priority is being inexpensive but without compromising on quality. Be vigilant be perfect."** Cheapness never buys a quality loss. Between two equally safe ways, take the cheaper one.
 - Quality is never traded away. Wrong money, P5 or data shown, broken existing work: there is no shortcut for any of these.
 - Right after quality comes cost. Every piece of work must earn its time and credits. Before any test run, ask: "Does this check find something the cheaper check would miss?" If not, skip it.
 - **Test levels (the orchestrator decided on 2026-12-10, after the owner asked "यह ज़रूरी है क्या?"):**

@@ -308,6 +308,77 @@ Owner 2026-11-20 night (going to sleep, full authority): "No Phase 4 for now —
 6. **Phase 6 — TDS tracking + Tally export** → F-33, F-34 (owner questions answered 2026-11-14, see F-33/F-34; owner verifies one import in his TallyPrime)
 7. **Phase 7 — Channel partner commission** → F-35, F-36 (owner questions answered 2026-11-14, see F-36)
 
+**ORDER (owner 2026-12-12, binding): first finish the ERP completely (every server/website pocket below, including the server routes the app needs, released as R12), then build the whole app, and write the app guide (HANDOFF) last.**
+1. **ERP**:
+   - A (R11 close);
+   - D1 DL1, D2 GT1, D4 Store pages, D3 S1;
+   - B1 OA-BK;
+   - C1 BKA1 (read);
+   - C3 BKA3 (write);
+   - the C5 server part (payments/documents routes);
+   - each proven at the API level;
+   - then the R12 gate → Republish.
+   - D5 SitePe whenever the key arrives.
+2. **App**: B2 AP-DL, C2 Present mode, C4 the booking wizard, the C5 app part, C6 the independent end-to-end test + money tie-out.
+3. **Last**: E1 HANDOFF guide → E2 test APK → E3 the owner's phone checklist → F2 Private APK → F3 Store AAB.
+
+**Final plan, App + ERP (owner 2026-12-12: "world best plan, phases and pockets"; the customer website is parked until the app ships).** The orchestrator decides; each pocket has its own branch, backup, phase docs (written just before it starts) and its own targeted check. One heavy gate per release.
+
+**Phase A: Release 11 close (ERP)**
+- A1 MX 3/3 inside the 10:00–12:30 UTC window → tag `phase-mx`.
+- A2 FF main, then the README English patch, then the mobile source commit, then the fresh bundle + off-box backup.
+- A3 Owner Republish, then a public health check of billpe.com.
+
+**Phase B: Downloads**
+- B1 OA-BK server: owner-app books routes over the website's own builders (phaseOABK).
+- B2 AP-DL app:
+  - the Universal screen lists the allowed books (kind × format), with a progress ring while building;
+  - Open/Share through the Android share sheet only;
+  - files sit in the app's private cache and are wiped on lock/unlink/panic.
+
+**Phase C: Booking in the app** (masters stay website-only; reuse the website's services; no new money logic)
+- C0 Discovery (read-only): map the website booking module (wizard steps, services, validations, rights, documents, concurrency/holds) into phaseBKA docs.
+- C1 BKA1 server, read side:
+  - inventory browse for presenting (projects → towers → flats with status/area/facing/price and media from the CMS);
+  - the cost-sheet preview from the website's price model.
+- C2 BKA2 app, Present mode: project → building view (flat grid coloured by status) → flat card (photos, walkthrough, area, facing, price) → a full-screen customer cost sheet.
+  - Present mode shows only what a customer may see: no P5, no other customers' names, no internal margins/limits.
+  - Leaving Present mode asks the PIN, because the customer may hold the phone.
+- C3 BKA3 server, write side:
+  - customer search/create;
+  - booking create with the website's validations and its double-booking protection;
+  - idempotency keys;
+  - an audit "via app";
+  - the same rights.
+- C4 BKA4 app: the booking wizard (flat → customer → plan → cost sheet → confirm) and the bookings list/detail.
+- C5 BKA5 server + app: payments/receipts by the website's rules (incl. P5-mode gating) and the documents (allotment, cost sheet, statement, demand letters), viewed or shared through the share sheet.
+- C6 An independent end-to-end test of the whole booking flow, plus a money tie-out against the website: 0 differences.
+
+**Phase D: ERP small pockets** (they fill the waits; each one is independent)
+- D1 DL1: the FIN-1 "Total deal (incl. charges)" label.
+- D2 GT1: the gate passes the URL/DEMO_PASSWORD to A5/A6.
+- D3 S1: a 10,000-staff capacity measurement.
+- D4 Store pages on the website: `/privacy` and `/account-deletion` (needed for Play).
+- D5 SitePe: only when the owner enters the key in the secure card.
+
+**Phase E: Native proof** (nothing ships without it)
+- E1 `mobile/HANDOFF.md`: the build-only rules, env (backend URL, variant), package ids, reference screenshots, a checklist and a do-not list.
+- E2 A test APK from a NEW Emergent Mobile (Expo) project imported from GitHub, pointing at the PREVIEW server. Not a fork of this job; billpe.com is untouched.
+- E3 The owner's phone checklist:
+  - FLAG_SECURE, the recents shield, secure store, PIN, lock/unlink/panic;
+  - downloads/share, Present mode, a booking on the preview;
+  - speed, blur/motion, the date picker.
+  - Fixes are made here, then a new test APK.
+
+**Phase F: Release 12 + ship**
+- F1 The R12 gate (OA-BK + BKA server + D pockets), then the owner Republishes billpe.com.
+- F2 The final Private APK "Hindu" (`in.kkt.hindu`) pointing at billpe.com, for the owner's phones.
+- F3 The Store AAB "KKT Owner" (`com.kkt.owner`) from a fork of the mobile project with the variant set to store, then Play Console (the owner's developer account; Google's testing rules apply).
+
+**Parked:**
+- CW customer website (CW1 look + Home + projects; CW2 media/walkthroughs/enquiry; CW3 SEO/speed/own domain), built on the existing CMS + `/api/public/*` + the archived site;
+- the EL lock history / practice drill;
+- the SitePe review items.
 Owner's standing instructions: "do not stop before completing all eight phases"; "world best and my custom logic" — every locked rule in HANDOFF.md §5 and the decisions above win over generic ERP conventions; "logic works best simple, elegant, powerful" (2026-11-15) — prefer one clear rule over many special cases, never add a step the user doesn't need.
 
 Owner decisions 2026-11-15: Phase 1 also delivers F-44 (not-due demo bills + nightly demo refresh on preview). Phase 2: theme switch offers **Light / Night only** (no Auto). Home default layout for **Sales** = only their work: Call today, Sales pipeline, Inventory by tower, Flat status (no money widgets by default; Customize still governed by permissions).

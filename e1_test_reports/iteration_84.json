@@ -1,0 +1,24 @@
+{
+  "iteration": 84,
+  "phase": "APUI2",
+  "passed": 9,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [
+    {"type": "note", "severity": "medium", "item": "JRN-848 confirm step: for the Owner the confirm is 'Lock the whole company?' and sends POST /owner-app/v1/panic (a whole-company Emergency Lock that needs the EL unlock code). This run does not allow EL codes, so the check answers /panic in the browser with a stub 200. The real server panic was not sent. The swipe, cancel (link kept, checked on the server) and the wipe after confirm were all checked for real, and the link was then revoked on the server. The real panic was proven in AP1 (ap1-owner-panic-unlink)."},
+    {"type": "note", "severity": "low", "item": "With a project filter, the FIN-1 check picks the first project option (Veena Vatika). Its totals are all 0, so they match the API, but the filtered comparison is weak. The level and chip check uses option 1."},
+    {"type": "note", "severity": "low", "item": "The FIN-1 tiles count up from 0 after the report opens. A reading taken during the animation shows a part value (about 36% of the real one). The checks wait for the final value. This is not a bug."}
+  ],
+  "retest_needed": false,
+  "checks": [
+    {"criterion": "JRN-837/841 figures equal the API", "name": "backend/e1_tests/test_tscheck_apui2_figures.py", "lane": "backend", "status": "passed", "evidence": "1 passed. link+approve → GET /owner-app/v1/catalog 200 (10 reports), GET /reports/fin-1?level=company 200 totals.due int, ?projects=<id> 200 filters_applied non-empty and due<=company, no key → 401; revoke 200"},
+    {"criterion": "JRN-834 cover English + quiet", "name": "apui2-cover-english-quiet", "lane": "browser", "status": "passed", "evidence": "body text exactly 'Shri Ram\\nLink this phone'; no Devanagari, no PIN input, dots visible; swipe Shri Ram → Maa Durga"},
+    {"criterion": "JRN-835 link flow", "name": "apui2-link-flow-done-pill", "lane": "browser", "status": "passed", "evidence": "KK0001/9876598001/PIN typed into boxes → link-waiting with scan-ring and 'Waiting for the owner to approve…' → owner approve 200 → pill 'Done ✓' → linked cover, no Link button; revoke 200"},
+    {"criterion": "JRN-836 hidden PIN opens Home", "name": "apui2-hidden-pin-home", "lane": "browser", "status": "passed", "evidence": "wrong PIN: body text unchanged, field cleared. Right PIN: 'Good evening, Abhishek', 'KKT Constructions', 'Updated 22:38', 4 orbs, Money(4)/Sales(2)/Stock(2)/Books(2) folders, Today card, bottom bar Home/Money/orb/Sales/Settings, no Devanagari. First run failed only because the test read the text while the 'Done ✓' pill was still showing; the fixed test passed"},
+    {"criterion": "JRN-837/841 figures equal the API", "name": "apui2-figures-equal-api", "lane": "browser", "status": "passed", "evidence": "0 differences. Home: Money ₹13.67 Cr = due 13670571400; orbs ₹0 Collected (no %), 35.7% sold, 94.6% overdue of due, 0 booked (no %); Stock 149 = available. FIN-1 company: all 17 tiles = API (due ₹13,67,05,714, n 85). Project filter: all 17 tiles = API response for the same filter"},
+    {"criterion": "JRN-838/839/840 navigation", "name": "apui2-navigation-sheets-bar", "lane": "browser", "status": "passed", "evidence": "Money folder sheet shows Money Position, drag on the grab closes it; centre orb → 'All reports' with 10 flow cards → FIN-1 opens; Settings/Money/Sales/Home tabs work; bar top 764 vs last content bottom 726.75 (report) / 728 (settings)"},
+    {"criterion": "JRN-841/842 report controls", "name": "apui2-report-controls", "lane": "browser", "status": "passed", "evidence": "level Project → request level=project 200; filter chip added, then removed → reload 'level=project&size=30' with no projects; as-of opens the wheel sheet, Done closes it; Cash-day − 12 Dec 2026 → 11 Dec 2026; History More → cursor request 200, step track 1..4 ··· more; at most 1 toast, none over the title"},
+    {"criterion": "JRN-845/846/847 settings", "name": "apui2-settings-theme-text-motion", "lane": "browser", "status": "passed", "evidence": "Dark rgb(238,240,255) / Light rgb(30,42,138) title colour apply at once; Dark stays after reload; pull cord flips dark→light→dark; text Small 25.2px → Large 32.2px; at 320px Large: scrollWidth 320, no element outside the screen (Settings + Home); Reduce motion switch on→off"},
+    {"criterion": "JRN-848 unlink + AP1 regression", "name": "apui2-swipe-unlink", "lane": "browser", "status": "passed", "evidence": "swipe knob → confirm 'Lock the whole company?'; Cancel → the link is still in the server's linked list; swipe → OK → POST /panic sent once (stubbed, see note) → empty cover with 'Link this phone', localStorage left with only device_id; the link was revoked on the server (200). Final server state: 0 pending, 0 linked"}
+  ]
+}

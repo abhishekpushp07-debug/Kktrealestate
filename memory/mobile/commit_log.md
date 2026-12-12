@@ -60,3 +60,10 @@
   - Gallery: LazyImage (IntersectionObserver on web, rootMargin 200 px; immediate on native) — verified 5/11 thumbs loaded at first paint.
 - **Deps**: @tanstack/react-query-persist-client@5.102.8, @tanstack/query-async-storage-persister@5.102.8
 - **Verified**: 12 routes at 1440/1024 (sidebar) and 800/390 (bottom bar): no overflow, zero console errors; PDF viewer opens inside the shell; persisted cache present after reload. Screens: /app/memory/qa/after/portal2_*.png (home, myflat, payments_ledger, request_detail [Rahul SR-2627-0002], notifications × 1440/390). Native bundles 200.
+
+## Iteration 8 — AP-V private/store variants
+- **Commit**: 3a3c9c7882522365c52b1158080068b8ca026c57
+- **Date**: 2026-12-12T05:09:08Z
+- **Changes**: VARIANT flag, store login/PIN pad/shield, store Settings links, app.config.js per variant, monogram assets, README Variants, qa/apv proof + screenshots
+- **Files modified**: src/config.ts, src/monogram.tsx, src/store.tsx, app/index.tsx, app/_layout.tsx, app/settings.tsx, app.config.js, assets/store/*, README.md, qa/apv/*
+- **Web files referenced**: frontend/public/kkt-monogram.svg (read only)
