@@ -1,3 +1,14 @@
+f131247 AP-UI2 (Expo specialist): liquid-glass redesign + English
+a932193 AP-UI2 (Expo specialist): owner-app titles in English
+802b01f r11: merge main (docs: GT1, NT1 backlog)
+352d643 MX-r2 (REQ-1423, tools/tests only): the notifications cell reads the subject's own alerts whole from the private test copy (GET /notifications is the newest 100, no cursor, no subject filter: the 10:00-12:30 UTC burst pushed them off); one API check kept; mutation test >100 newer + 2 own → Δ2
+a49b175 tests (R11): b2 count test is load_sensitive — drain other tests' deferred auto documents (REQ-111) before the exact company count; assertion unchanged
+22e5d04 r11: merge phase-oahl (docs regenerated; contract r11-1 = drill + units + headline)
+ab81fa7 r11: merge phase-oadoc (docs regenerated through owner_app_docs; contract r11-1 = drill + units)
+4048302 r11: merge mx
+09b2c03 r11: merge phase-oadr
+b552c5b docs: FORK_GUIDE — DL1 deal-label backlog pocket; the 2.0 GB disk floor + the devhistory fork bundles (sha256); orchestrator S1 line
+e8fa02e forkpack: el1r2 — main_r7_to_main.patch.gz regenerated (1143 files), tags/branches/SHA256SUMS
 29af026 docs: orchestrator notes (FORK_GUIDE, overview, phaseAP1 + phaseOADR requirements); tester files iteration_82
 6de7293 R10.2: merge phase-el1-r2 (a LOCKED-set read begun before a lock/unlock never writes the old state back; EL tester files run one at a time)
 4a4e0b8 forkpack: el2r1 — main_r7_to_main.patch.gz regenerated (1134 files), tags/branches/SHA256SUMS
