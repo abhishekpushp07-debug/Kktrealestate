@@ -82,6 +82,7 @@ def test_read_only_no_edit_delete_undo_routes():
     assert not bad, bad
 
 
+@pytest.mark.load_sensitive  # exact company count: drain other tests' deferred auto documents (REQ-111) first
 def test_cursor_pages_ordered_no_overlap_and_count_agrees(owner):
     rows = _pages(owner, {}, n=4, limit=25)
     keys = [(r["at"], r["id"]) for r in rows]
