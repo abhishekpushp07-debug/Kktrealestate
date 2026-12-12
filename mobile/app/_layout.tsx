@@ -1,0 +1,122 @@
+import { Stack } from "expo-router";
+import {
+  allowScreenCaptureAsync,
+  preventScreenCaptureAsync,
+} from "expo-screen-capture";
+import { StatusBar } from "expo-status-bar";
+import { useEffect, useRef, useState } from "react";
+import { LogBox, Platform, StyleSheet, Text, View } from "react-native";
+import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
+import { GestureHandlerRootView } from "react-native-gesture-handler";
+import { SafeAreaProvider } from "react-native-safe-area-context";
+
+import { ErrorBoundary } from "@/src/components/error-boundary";
+import { BottomBar } from "@/src/bar";
+import { Cover } from "@/src/cover";
+import { VARIANT } from "@/src/config";
+import { DonePill, ToastHost } from "@/src/kit";
+import { StoreShield } from "@/src/store";
+import { LiquidBackground } from "@/src/motion";
+import { useTheme } from "@/src/theme";
+import { SessionProvider, useSession } from "@/src/session";
+import { loadThemePref } from "@/src/theme";
+
+LogBox.ignoreAllLogs(true);
+
+export default function RootLayout() {
+  useEffect(() => {
+    void loadThemePref(); // AP-UI: the remembered System / Light / Dark
+  }, []);
+  return (
+    <GestureHandlerRootView style={styles.root}>
+      <ErrorBoundary>
+        <SafeAreaProvider>
+          <SessionProvider>
+            <Routes />
+          </SessionProvider>
+        </SafeAreaProvider>
+      </ErrorBoundary>
+    </GestureHandlerRootView>
+  );
+}
+
+function Routes() {
+  const { phase, shield } = useSession();
+  const inside = phase === "inside";
+  // v4 "Done ✓": when the owner's approval arrives (pending → linked), a 1.2 s pill shows before the quiet cover.
+  const prev = useRef(phase);
+  const [approved, setApproved] = useState(false);
+  useEffect(() => {
+    if (prev.current === "pending" && phase === "linked") setApproved(true);
+    prev.current = phase;
+  }, [phase]);
+  useEffect(() => {
+    if (!approved) return;
+    const t = setTimeout(() => setApproved(false), 1200);
+    return () => clearTimeout(t);
+  }, [approved]);
+  useEffect(() => {
+    if (!inside || Platform.OS === "web") return; // README §8: FLAG_SECURE on every window after the PIN
+    void preventScreenCaptureAsync("inside");
+    return () => {
+      void allowScreenCaptureAsync("inside");
+    };
+  }, [inside]);
+  return (
+    <View style={styles.root}>
+      <StatusBar style="light" />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          title: "Hindu",
+          animation: "fade",
+        }}
+      >
+        <Stack.Protected guard={!inside}>
+          <Stack.Screen name="index" />
+        </Stack.Protected>
+        <Stack.Protected guard={phase === "unlinked" || phase === "pending"}>
+          <Stack.Screen name="link" />
+        </Stack.Protected>
+        <Stack.Protected guard={inside}>
+          <Stack.Screen name="home" />
+          <Stack.Screen name="settings" />
+          <Stack.Screen name="report/[id]" />
+          <Stack.Screen name="universal" />
+        </Stack.Protected>
+      </Stack>
+      {inside && <BottomBar />}
+      <ToastHost />
+      {approved && <Approved />}
+      {shield && (
+        <View style={StyleSheet.absoluteFill} testID="app-shield">
+          {VARIANT === "store" ? <StoreShield /> : <Cover mode="shield" />}
+        </View>
+      )}
+    </View>
+  );
+}
+
+function Approved() {
+  const { colors } = useTheme();
+  return (
+    <Animated.View
+      entering={FadeIn.duration(180)}
+      exiting={FadeOut.duration(220)}
+      style={[StyleSheet.absoluteFill, styles.approved]}
+      testID="link-approved"
+    >
+      <LiquidBackground still />
+      <DonePill label="Done" testID="link-done-pill" />
+      <Text style={[styles.approvedText, { color: colors.onBg }]}>
+        This phone is linked
+      </Text>
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  root: { flex: 1 },
+  approved: { alignItems: "center", justifyContent: "center", gap: 14 },
+  approvedText: { fontSize: 16, fontWeight: "700" },
+});
