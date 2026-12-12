@@ -8,7 +8,8 @@
     "scheme": "mobile",
     "userInterfaceStyle": "light",
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.emergent.royalrealtyhub.dhbi8q"
     },
     "android": {
       "adaptiveIcon": {

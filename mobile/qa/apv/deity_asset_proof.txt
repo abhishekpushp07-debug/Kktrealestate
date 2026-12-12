@@ -1,0 +1,6 @@
+deity image md5 | in store export | in private export
+assets/deities/shiv.webp 430506c1f377ea7f853db637082489b7 | 0 | 1
+assets/deities/vishnu.webp be9f4271009bdf02a87cc054623e68a2 | 0 | 1
+assets/deities/krishna.webp 640a51a307307c6a0b8c5c9d4555d6be | 0 | 1
+assets/deities/ram.webp 01fd687bd86ffc67849c47ffe0f30284 | 0 | 1
+assets/deities/durga.webp 9e98c2e8fb49f639eaa224f7328e5616 | 0 | 1
