@@ -237,6 +237,11 @@ The owner asked to stop and fork at 2026-12-06 ~11:30 UTC. Every builder has bee
 - **Code:** /app (FastAPI backend `/app/backend`, React frontend `/app/frontend`, MongoDB).
 - **Deploys auto-commit untracked files.** On 2026-12-05 the platform made commit `7709910 "Auto-generated changes"` on main (docs, test reports, e1_tests only; no app code change). Expect this after every publish.
 - **A fork re-creates /app/.git with ONE commit; only the working tree and /root survive.** The fork of 2026-12-05 16:56 UTC left main = `a6bdb26 "post fork init"` and dropped every old commit, branch and tag (7709910, e82003a, c17c937 … are gone). Phase GR (2026-12-05) restored them from the /root worktree folders; old hashes now live only in tag messages. **Before any fork: merge, or `git bundle create /root/gr/kkt_branches.bundle --all` (and keep a copy outside /app), every unmerged branch.**
+- **Expo preview (ops, orchestrator 2026-12-12):** the Expo dev server for `/app/mobile` runs on port 3001 and is **not under supervisor**, so a pod restart or a merge_check can leave it dead (502).
+  - Check: `curl -s -o /dev/null -w "%{http_code}" localhost:3001` must give 200.
+  - Start: `cd /app/mobile && (nohup /etc/supervisor/emergent-env-exec yarn expo start --port 3001 > /tmp/mobile.log 2>&1 &)`
+  - `/root/merge_check.sh` now does this check after its restarts, starts the server if it isn't 200, and writes "Expo preview <code>" into its summary.
+
 - **Git after fork #4 (phase GR3, 2026-12-06 18:49–19:05 UTC; rebuilt with `git am --3way` from `/app/memory/forkpack/` on cd3112c, 0 stops):**
 
   | Tag | Tag object | Commit | Older hashes (orig; fork #1; fork #3) | Branch |
