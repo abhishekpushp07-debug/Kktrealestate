@@ -18,6 +18,7 @@ from tests.test_b3_staff import _approved
 API = f"{BASE}/api"
 DB = MongoClient(os.environ["MONGO_URL"])[TEST_DB]
 LOCK, UNLOCK = "482915", "7391046285"
+pytestmark = pytest.mark.load_sensitive  # ELT: the module fixture keeps KKT locked/epoch-bumped across tests
 
 
 def _ip():

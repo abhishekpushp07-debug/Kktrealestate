@@ -5,10 +5,13 @@ import os
 import re
 import time
 
+import pytest
 import requests
 
 from tests.conftest import BASE, TEST_PASSWORD, session_token
 from tests.test_el1_emergency_lock import DB, LOCK, UNLOCK, _ip, _staff, el  # noqa: F401 — the hermetic lock fixture
+
+pytestmark = pytest.mark.load_sensitive  # ELT: uses the same module-held lock fixture
 
 API = f"{BASE}/api"
 

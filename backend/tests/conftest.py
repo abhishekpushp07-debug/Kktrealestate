@@ -753,20 +753,51 @@ def _host_verified_in_process():
     supa._HOST.update(match=True, mismatch=None)
 
 
+def _drain():
+    requests.post(
+        f"{BASE}/api/admin/ops/after-commit/drain",
+        headers={"Authorization": f"Bearer {session_token('admin@kkt.in', TEST_PASSWORD)}"},
+        timeout=60,
+    ).raise_for_status()
+
+
+_MODULE_HELD = [False]
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _load_sensitive_module(request):
+    """ELT: a module marked `pytestmark = pytest.mark.load_sensitive` holds the exclusive lock from its first fixture to
+    its last teardown, so a company lock kept by a module fixture never ends the other worker's sessions mid-run."""
+    import fcntl
+
+    marks = getattr(request.module, "pytestmark", [])
+    if "load_sensitive" not in {m.name for m in (marks if isinstance(marks, list) else [marks])}:
+        yield
+        return
+    with open(_LOCK_PATH, "a+") as fh:
+        fcntl.flock(fh, fcntl.LOCK_EX)
+        _MODULE_HELD[0] = True
+        try:
+            _drain()
+            yield
+        finally:
+            _MODULE_HELD[0] = False
+            fcntl.flock(fh, fcntl.LOCK_UN)
+
+
 @pytest.fixture(autouse=True)
 def _load_sensitive_lock(request):
     import fcntl
 
+    if _MODULE_HELD[0]:  # ELT: the whole module already holds the exclusive lock
+        yield
+        return
     exclusive = request.node.get_closest_marker("load_sensitive") is not None
     with open(_LOCK_PATH, "a+") as fh:
         fcntl.flock(fh, fcntl.LOCK_EX if exclusive else fcntl.LOCK_SH)
         _LOCK_HELD[0] = True
         if exclusive:  # other tests' after-commit work (REQ-111) may still be landing once their lock is released
-            requests.post(
-                f"{BASE}/api/admin/ops/after-commit/drain",
-                headers={"Authorization": f"Bearer {session_token('admin@kkt.in', TEST_PASSWORD)}"},
-                timeout=60,
-            ).raise_for_status()
+            _drain()
         try:
             yield
         finally:
@@ -780,7 +811,12 @@ def pytest_fixture_setup(fixturedef, request):
     so they never run while the other worker holds the exclusive `load_sensitive` lock."""
     import fcntl
 
-    if fixturedef.scope == "function" or _LOCK_HELD[0]:
+    if (
+        fixturedef.scope == "function"
+        or _LOCK_HELD[0]
+        or _MODULE_HELD[0]
+        or fixturedef.argname == "_load_sensitive_module"
+    ):
         yield
         return
     with open(_LOCK_PATH, "a+") as fh:
