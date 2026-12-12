@@ -366,7 +366,9 @@ def test_r1_set_pin_and_change_pin_end_old_access_tokens(owner, fin2_role):
     assert requests.post(f"{API}/staff/users/{uid}/pin", json={"generate": True}, headers=owner).ok
     assert requests.get(f"{API}/auth/me", headers=cur).json()["code"] == "SESSION_ENDED"  # Set PIN ends them at once
     email = requests.post(f"{API}/auth/login", json={"email": "accounts@kkt.in", "password": TEST_PASSWORD}).json()
-    assert "sep" not in __import__("jwt").decode(email["access_token"], options={"verify_signature": False})
+    claims = __import__("jwt").decode(email["access_token"], options={"verify_signature": False})
+    epoch = DB.users.find_one({"email": "accounts@kkt.in"}, {"_id": 0, "session_epoch": 1}).get("session_epoch") or 0
+    assert claims.get("sep") == (epoch or None)  # b3t: the token carries the user's current epoch; absent only at 0
 
 
 def test_r1_taken_code_in_any_case_with_a_second_company(owner):
