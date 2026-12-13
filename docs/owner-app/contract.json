@@ -472,6 +472,136 @@
    },
    "notes": "masters.payment_plan.view; a flat outside the scope → 404."
   },
+  "customers_search": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/customers",
+   "live": true,
+   "query": {
+    "q": "string (name, phone, number, email; ≤ 100)",
+    "page": "integer",
+    "page_size": "integer (1–200, default 20)"
+   },
+   "response": {
+    "…": "the website's GET /api/customers?search= page for this person"
+   },
+   "notes": "BKA3a: sales.customer.view; the website's order (newest first)."
+  },
+  "customers_duplicate": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/customers/check-duplicate",
+   "live": true,
+   "query": {
+    "phone": "string",
+    "pan": "string",
+    "exclude_id": "string"
+   },
+   "response": {
+    "phone": "object|null {id, full_name, customer_code}",
+    "pan": "object|null"
+   },
+   "notes": "The website's live duplicate warning (REQ-222)."
+  },
+  "customers_get": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/customers/{customer_id}",
+   "live": true,
+   "response": {
+    "…": "the website's GET /api/customers/{id} (masked; never revealed on the phone)"
+   },
+   "notes": "sales.customer.view; another company's or unknown id → 404."
+  },
+  "customers_create": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/customers",
+   "live": true,
+   "request": {
+    "…": "the website's CustomerIn (co_applicants, pan, aadhaar, bank, nominee …)"
+   },
+   "response": {
+    "…": "the website's POST /api/customers answer (201)"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 422 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. sales.customer.create; 409 DUPLICATE_PHONE / DUPLICATE_PAN; 422 validation."
+  },
+  "customers_edit": {
+   "method": "PATCH",
+   "path": "/api/owner-app/v1/sales/customers/{customer_id}",
+   "live": true,
+   "request": {
+    "…": "the website's CustomerUpdate fields + version"
+   },
+   "response": {
+    "…": "the website's PATCH /api/customers/{id} answer"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 422 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. sales.customer.edit; a stale version → 409 VERSION_CONFLICT."
+  },
+  "customers_kyc_url": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/customers/{customer_id}/kyc/upload-url",
+   "live": true,
+   "request": {
+    "co_applicant_id": "string",
+    "kind": "kyc_pan|kyc_aadhaar|kyc_other",
+    "filename": "string",
+    "size": "integer",
+    "sha256": "string"
+   },
+   "response": {
+    "mode": "signed|tus|done|server",
+    "upload_id": "string",
+    "signed_url": "string",
+    "…": "the website's POST /api/media/uploads/sign"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 422 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. sales.customer.edit, 10 MB, PDF/JPG/PNG/HEIC; the co-applicant must be this customer's (else 422). mode server → use kyc/uploads (the website's server path)."
+  },
+  "customers_kyc_confirm": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/confirm",
+   "live": true,
+   "response": {
+    "…": "the website's file answer (201)"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 422 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. After the PUT to signed_url (or TUS); the website's checks."
+  },
+  "customers_kyc_init": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads",
+   "live": true,
+   "request": {
+    "co_applicant_id": "string",
+    "kind": "string",
+    "filename": "string",
+    "size": "integer"
+   },
+   "response": {
+    "…": "the website's POST /api/uploads/init (id, parts, part_size)"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 422 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. The server path (when upload-url answers mode server)."
+  },
+  "customers_kyc_part": {
+   "method": "PUT",
+   "path": "/api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/parts/{n}",
+   "live": true,
+   "request": {
+    "…": "raw bytes of part n (≤ 5 MB); header X-Part-Sha256"
+   },
+   "response": {
+    "part": "integer",
+    "size": "integer",
+    "received_parts": [
+     "integer"
+    ]
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 422 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. "
+  },
+  "customers_kyc_complete": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/complete",
+   "live": true,
+   "response": {
+    "…": "the website's file answer (201)"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 422 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. All parts received → joined, checked, attached to the co-applicant."
+  },
   "health": {
    "method": "GET",
    "path": "/api/owner-app/v1/health",

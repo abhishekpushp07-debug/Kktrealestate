@@ -121,6 +121,9 @@ async def _indexes_auth():
               partialFilterExpression={"key_hash": {"$type": "string"}})  # fmt: skip
     await _ci(db.owner_app_links, [("company_id", ASCENDING), ("poll_hash", ASCENDING)], unique=True)
     await _ci(db.owner_app_links, [("company_id", ASCENDING), ("user_id", ASCENDING), ("status", ASCENDING)])
+    await _ci(db.owner_app_idempotency, [("company_id", ASCENDING), ("link_id", ASCENDING), ("key", ASCENDING)],
+              unique=True)  # fmt: skip
+    await _ci(db.owner_app_idempotency, "created_at", expireAfterSeconds=24 * 3600, name="ttl_created_at")  # BKA3a
     await _ci(db.staff_requests, "id", unique=True)
     await _ci(db.staff_requests, [("company_id", ASCENDING), ("phone", ASCENDING)], unique=True,
               name="uniq_pending_staff_request", partialFilterExpression={"status": "pending"})  # fmt: skip

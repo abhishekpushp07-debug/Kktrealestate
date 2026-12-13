@@ -45450,6 +45450,564 @@
     ]
    }
   },
+  "/api/owner-app/v1/sales/customers": {
+   "get": {
+    "description": "GET /api/customers?search=q for this person (the website's order: newest first).",
+    "operationId": "search_api_owner_app_v1_sales_customers_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "q",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "maxLength": 100,
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Q"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page",
+      "required": false,
+      "schema": {
+       "default": 1,
+       "minimum": 1,
+       "title": "Page",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page_size",
+      "required": false,
+      "schema": {
+       "default": 20,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Page Size",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Search",
+    "tags": [
+     "owner-app"
+    ]
+   },
+   "post": {
+    "description": "POST /api/customers (sales.customer.create, CustomerIn): the same customer, the next gap-free number.",
+    "operationId": "create_api_owner_app_v1_sales_customers_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Body",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/sales/customers/check-duplicate": {
+   "get": {
+    "description": "GET /api/customers/check-duplicate for this person (REQ-222: phone or PAN already on a profile).",
+    "operationId": "check_duplicate_api_owner_app_v1_sales_customers_check_duplicate_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "phone",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Phone"
+      }
+     },
+     {
+      "in": "query",
+      "name": "pan",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Pan"
+      }
+     },
+     {
+      "in": "query",
+      "name": "exclude_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Exclude Id"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Check Duplicate",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/sales/customers/{customer_id}": {
+   "get": {
+    "description": "GET /api/customers/{id} for this person, masked (never revealed on the phone).",
+    "operationId": "get_one_api_owner_app_v1_sales_customers__customer_id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "customer_id",
+      "required": true,
+      "schema": {
+       "title": "Customer Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Get One",
+    "tags": [
+     "owner-app"
+    ]
+   },
+   "patch": {
+    "description": "PATCH /api/customers/{id} (sales.customer.edit, CustomerUpdate, the same version / If-Match rule).",
+    "operationId": "edit_api_owner_app_v1_sales_customers__customer_id__patch",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "customer_id",
+      "required": true,
+      "schema": {
+       "title": "Customer Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Body",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Edit",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/sales/customers/{customer_id}/kyc/upload-url": {
+   "post": {
+    "description": "POST /api/media/uploads/sign for a co-applicant's KYC file: a signed upload URL (TUS over 6 MB), or\n{\"mode\": \"server\"} when the website would use its server path (then POST \u2026/kyc/uploads).",
+    "operationId": "kyc_upload_url_api_owner_app_v1_sales_customers__customer_id__kyc_upload_url_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "customer_id",
+      "required": true,
+      "schema": {
+       "title": "Customer Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Body",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Kyc Upload Url",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads": {
+   "post": {
+    "description": "POST /api/uploads/init (the website's server path) for a co-applicant's KYC file: 5 MB parts.",
+    "operationId": "kyc_init_api_owner_app_v1_sales_customers__customer_id__kyc_uploads_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "customer_id",
+      "required": true,
+      "schema": {
+       "title": "Customer Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Body",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Kyc Init",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/complete": {
+   "post": {
+    "description": "POST /api/uploads/{id}/complete: the parts are joined, checked and attached to the co-applicant.",
+    "operationId": "kyc_complete_api_owner_app_v1_sales_customers__customer_id__kyc_uploads__upload_id__complete_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "customer_id",
+      "required": true,
+      "schema": {
+       "title": "Customer Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "upload_id",
+      "required": true,
+      "schema": {
+       "title": "Upload Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Kyc Complete",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/confirm": {
+   "post": {
+    "description": "POST /api/media/uploads/{id}/confirm: the file is checked and attached to the co-applicant (kyc.upload).",
+    "operationId": "kyc_confirm_api_owner_app_v1_sales_customers__customer_id__kyc_uploads__upload_id__confirm_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "customer_id",
+      "required": true,
+      "schema": {
+       "title": "Customer Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "upload_id",
+      "required": true,
+      "schema": {
+       "title": "Upload Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Kyc Confirm",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/parts/{n}": {
+   "put": {
+    "description": "PUT /api/uploads/{id}/parts/{n}: the raw bytes of one part, X-Part-Sha256 = its sha256.",
+    "operationId": "kyc_part_api_owner_app_v1_sales_customers__customer_id__kyc_uploads__upload_id__parts__n__put",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "customer_id",
+      "required": true,
+      "schema": {
+       "title": "Customer Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "upload_id",
+      "required": true,
+      "schema": {
+       "title": "Upload Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "path",
+      "name": "n",
+      "required": true,
+      "schema": {
+       "title": "N",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "header",
+      "name": "x-part-sha256",
+      "required": true,
+      "schema": {
+       "title": "X-Part-Sha256",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Kyc Part",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
   "/api/owner-app/v1/sales/flats/{flat_id}/card": {
    "get": {
     "description": "GET /api/inventory/flat-card/{id} for this person. One addition: a flat of a project outside the person's scope\n\u2192 404 (REQ-1486; the website's card checks the company only).",

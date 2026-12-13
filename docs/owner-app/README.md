@@ -150,3 +150,33 @@
 - `POST /sales/flats/{id}/present/cost-sheet {payment_plan_id?}` → the website's cost breakdown at the list price (Account only, no discount) with the chosen applicable plan's schedule (default: the first). Only for people who may book on the website (`sales.booking.create`); hide the button otherwise. `409 COST_NOT_SET` / `409 PLAN_NOT_APPLICABLE` pass through.
 - Booking wizard helpers: `POST /sales/flats/{id}/price` (the website's price card; Account only for a person without the P5 right), `POST /sales/bookings/breakdown-preview`, `GET /sales/flats/{id}/plans`.
 - Leaving Present mode asks the PIN (D4).
+
+## 15. Customers (BKA3a, server ready; ships with R12)
+- Reads (the website's own answers for this person): `GET /sales/customers?q=&page=&page_size=` (the website search, newest first, 20 a page), `GET /sales/customers/check-duplicate?phone=&pan=&exclude_id=`, `GET /sales/customers/{id}` (masked; PAN/Aadhaar are never revealed on the phone).
+- Writes (the writer lane below): `POST /sales/customers` (the website's customer form body, co-applicants and KYC numbers included; the next gap-free number), `PATCH /sales/customers/{id}` (send `version`; a stale one → `409 VERSION_CONFLICT`).
+- KYC files for a co-applicant, the same two ways the website uploads:
+  1. `POST /sales/customers/{id}/kyc/upload-url {co_applicant_id, kind: kyc_pan|kyc_aadhaar|kyc_other, filename, size, sha256}` → `mode: signed` (PUT the bytes to `signed_url`), `tus` (over 6 MB, resumable), `done` (the same file is already stored), then `POST …/kyc/uploads/{upload_id}/confirm`; or `mode: server` →
+  2. `POST …/kyc/uploads {co_applicant_id, kind, filename, size}` → `PUT …/kyc/uploads/{id}/parts/{n}` (raw bytes, `X-Part-Sha256`, 5 MB parts) → `POST …/kyc/uploads/{id}/complete`.
+  - The website's rules: `sales.customer.edit`, 10 MB, PDF/JPG/PNG/HEIC. The co-applicant must be this customer's.
+
+## 16. The writer lane (every app write; BKA3a first)
+- Each write: a linked phone, the person's rights read fresh (never the 30 s read cache), the website route's own right, Emergency Lock → `409 LOCKED` with nothing written, 30 writes a minute per phone → `429 SLOW_DOWN` + `Retry-After`, and a per-server write queue (busy → `429 SLOW_DOWN`).
+- **`Idempotency-Key` header, required:** one new id per user action (8–128 of `A-Z a-z 0-9 _ -`). Retries of the same action send the same key and the same body.
+  - no key → `422 IDEMPOTENCY_KEY_REQUIRED`, nothing written;
+  - the same key with another body (or route) → `422 IDEMPOTENCY_MISMATCH`, nothing written. A changed body needs a new key;
+  - the same key while the first send is still being made → it waits up to 5 s for that answer, else `409 IN_PROGRESS` (send it again);
+  - a stored answer comes back as it was (header `Idempotent-Replay: true`) for 24 h, and nothing is written again.
+- What is stored (status → stored?):
+
+| Answer | Stored? |
+|---|---|
+| 2xx | yes |
+| 400, 410, 413, 415, 422 (validation and business rules) | yes |
+| 409 DUPLICATE_PHONE, DUPLICATE_PAN, VERSION_CONFLICT | yes |
+| any other 409 (LOCKED, IN_PROGRESS, UPLOAD_INCOMPLETE, "just taken" …) | no |
+| 401, 403, 404, 423, 429 | no |
+| 5xx | no |
+
+  - "No" means the key is free again, so the same key can be sent once the lock, rate limit, rights or outage has passed.
+  - A phone that loses the connection sends the same key again: a finished write answers from the store. If a server stops in the middle of a write, that key answers `409 IN_PROGRESS` until it ends (24 h), so it is never written twice.
+- History: the website's own audit rows, tagged `via: owner_app`.

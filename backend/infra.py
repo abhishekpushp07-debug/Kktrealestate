@@ -342,6 +342,9 @@ class ObservabilityMiddleware(BaseHTTPMiddleware):
         return response
 
 
+OWNER_APP = "/api/owner-app/"
+
+
 class IdempotencyMiddleware(BaseHTTPMiddleware):
     """Phase K durable idempotency: claim (owner, key) with route + body hash BEFORE the handler runs.
     in-progress duplicate: wait <=10 s then 409 IDEMPOTENCY_IN_PROGRESS; same key different body: 422
@@ -442,8 +445,9 @@ class IdempotencyMiddleware(BaseHTTPMiddleware):
 
     async def dispatch(self, request, call_next):
         key = request.headers.get("idempotency-key")
-        if request.method != "POST" or not key or not request.url.path.startswith("/api"):
-            return await call_next(request)
+        path = request.url.path
+        if request.method != "POST" or not key or not path.startswith("/api") or path.startswith(OWNER_APP):
+            return await call_next(request)  # BKA3a: the owner app's writer lane keeps its own (per link, README §16)
         auth = request.headers.get("authorization", "")
         try:
             sub = (

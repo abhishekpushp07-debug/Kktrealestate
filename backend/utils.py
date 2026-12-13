@@ -5,6 +5,7 @@ import json
 import logging
 import os
 import re
+from contextvars import ContextVar
 from typing import Any
 
 from fastapi import Query, Request
@@ -275,6 +276,9 @@ def strip_private(doc: dict | None) -> dict | None:
     }
 
 
+VIA: ContextVar[str | None] = ContextVar("audit_via", default=None)  # BKA3a: "owner_app" on the app's writer lane
+
+
 async def write_audit(
     actor: dict | None,
     action: str,
@@ -287,6 +291,11 @@ async def write_audit(
 ):
     from events import bus
 
+    if (via := VIA.get()) and isinstance(after, dict):
+        after = {
+            **after,
+            "via": via,
+        }  # the existing "via" tag of the after; on the app's lane the app's own replaces it
     return await bus.publish(
         "entity.changed",
         {

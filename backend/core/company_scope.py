@@ -120,6 +120,7 @@ BUSINESS = frozenset(  # fmt: skip
         "spec_items",
         "staff_requests",
         "owner_app_links",  # OA1
+        "owner_app_idempotency",  # BKA3a: the writer lane's (link, key) → answer
         "stage_plan_templates",
         "support_tickets",
         "tower_templates",

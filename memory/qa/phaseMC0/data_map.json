@@ -881,6 +881,16 @@
    "unscoped_sites": 0
   },
   {
+   "name": "owner_app_idempotency",
+   "kind": "business",
+   "rows": 0,
+   "with_company_id": 0,
+   "pct_company_id": null,
+   "in_db": false,
+   "query_sites": 5,
+   "unscoped_sites": 0
+  },
+  {
    "name": "owner_app_links",
    "kind": "business",
    "rows": 126,
@@ -41752,11 +41762,71 @@
    "path": "/api/emergency-lock",
    "module": "routers.emergency_lock",
    "name": "save"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/customers",
+   "module": "routers.owner_app_customers",
+   "name": "search"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/customers/check-duplicate",
+   "module": "routers.owner_app_customers",
+   "name": "check_duplicate"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/customers/{customer_id}",
+   "module": "routers.owner_app_customers",
+   "name": "get_one"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/customers",
+   "module": "routers.owner_app_customers",
+   "name": "create"
+  },
+  {
+   "method": "PATCH",
+   "path": "/api/owner-app/v1/sales/customers/{customer_id}",
+   "module": "routers.owner_app_customers",
+   "name": "edit"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/customers/{customer_id}/kyc/upload-url",
+   "module": "routers.owner_app_customers",
+   "name": "kyc_upload_url"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/confirm",
+   "module": "routers.owner_app_customers",
+   "name": "kyc_confirm"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads",
+   "module": "routers.owner_app_customers",
+   "name": "kyc_init"
+  },
+  {
+   "method": "PUT",
+   "path": "/api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/parts/{n}",
+   "module": "routers.owner_app_customers",
+   "name": "kyc_part"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/complete",
+   "module": "routers.owner_app_customers",
+   "name": "kyc_complete"
   }
  ],
  "summary": {
-  "collections": 149,
-  "business": 107,
+  "collections": 150,
+  "business": 108,
   "read_models": 10,
   "ops": 20,
   "platform": 12,
@@ -41768,7 +41838,7 @@
   "unique_indexes": 101,
   "unique_number_series": 0,
   "unique_platform_wide": 1,
-  "routes": 811,
+  "routes": 821,
   "jobs": 8,
   "business_rows_without_company": [
    "audit_logs",
