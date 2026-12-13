@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
 
 from db import db
-from deps import project_scope_filter, require, require_any
+from deps import ensure_project_access, project_scope_filter, require, require_any
 from services import inventory as inv
 from utils import ApiError, StrictModel, client_ip, now_iso, write_audit
 
@@ -369,6 +369,7 @@ async def summary(
 ):
     match = project_scope_filter(user)
     if project_id:
+        ensure_project_access(user, project_id)  # WPS: an id outside the scope is 404, not another project's counters
         match["project_id"] = project_id
     if block_id:
         match["block_id"] = block_id
@@ -597,6 +598,7 @@ async def flat_card(flat_id: str, user: dict = Depends(require("masters.project.
     f = await db.flats.find_one({"id": flat_id, "company_id": user["company_id"], "is_active": True}, {"_id": 0})
     if not f:
         raise ApiError(404, "Flat not found", "NOT_FOUND")
+    ensure_project_access(user, f["project_id"])  # WPS: the project scope, as every other flat route
     shown = inv.shape(f, user)
     if shown is None:
         raise ApiError(404, "Flat not found", "NOT_FOUND")

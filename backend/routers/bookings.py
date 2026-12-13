@@ -1870,6 +1870,7 @@ async def _charge_lines(items: list[OtherChargeIn], company_id: str) -> list[dic
 async def breakdown_preview(body: BreakdownPreviewIn, user: dict = Depends(require("sales.booking.create"))):
     """PS.3 wizard card: prelisted lines (project heads, parking per attached slot, maintenance) or totals for the user's edited lines."""
     flat = await get_or_404(db.flats, body.flat_id, "Flat", {"company_id": user["company_id"]})
+    ensure_project_access(user, flat["project_id"])  # WPS
     project = await db.projects.find_one({"id": flat["project_id"]}, {"_id": 0})
     agr = to_paise(body.agreement_value)
     gst_pct = (
