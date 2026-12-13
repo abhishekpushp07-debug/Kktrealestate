@@ -35,3 +35,4 @@
 | Full suite (sa 4×1, bka1b tree) | **1,762 passed / 0 failed** (422 + 435 + 347 + 558; skipped 8 + 2 + 4 + 0). The first shard-2 run failed only on test_format_gate (ruff format + one 160+ char line in tools/owner_app_docs.py); fixed in 5c82c48, shard 2 re-run |
 
 - Your ruling: Plan ≤ 10 % is recorded as **missed**, and Must ≤ 15 % as met by the median of the 4 cached trials. No grid cache now: the grid is a website-shared shape. "Grid cache" is noted as R12-load / S1 input.
+- **Known change to come (WP5 ruling B, 2026-12-14):** P5 at the booking level is booking-staff data by design (overview.md F-79). The app's `POST /sales/flats/{id}/price` is Account-only for people without the P5 right (stricter than the website). It gets website parity in BKA3c, where people with the booking right see and enter the split. Present and the Present cost sheet stay P5-free, always.
