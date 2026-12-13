@@ -241,6 +241,7 @@ The owner asked to stop and fork at 2026-12-06 ~11:30 UTC. Every builder has bee
   - Check: `curl -s -o /dev/null -w "%{http_code}" localhost:3001` must give 200.
   - Start: `cd /app/mobile && (nohup /etc/supervisor/emergent-env-exec yarn expo start --port 3001 > /tmp/mobile.log 2>&1 &)`
   - `/root/merge_check.sh` now does this check after its restarts, starts the server if it isn't 200, and writes "Expo preview <code>" into its summary.
+- **Expo dotslash cache (ops, orchestrator 2026-12-13):** every `expo start` re-downloads React Native DevTools into `/root/.cache/dotslash` (~400 MB). Once Expo answers 200 and no process has it open (`/proc/*/fd` check), delete it; `merge_check.sh` does this after its Expo check and writes "dotslash cache removed" into its summary.
 
 - **Git after fork #4 (phase GR3, 2026-12-06 18:49–19:05 UTC; rebuilt with `git am --3way` from `/app/memory/forkpack/` on cd3112c, 0 stops):**
 
