@@ -7,6 +7,7 @@ from datetime import date, timedelta
 from fastapi import APIRouter, Depends, Request
 from pydantic import Field
 
+from core.company_scope import company_match as cm
 from db import db
 from deps import ensure_project_access, require
 from routers.construction import ensure_block_stages
@@ -248,6 +249,7 @@ async def tower_sales(
     users with inventory.real_status.view; everyone else gets display-status categories (held / show-as-sold count as Sold).
     Z.3 — per-tower weekly sold series over `weeks` ISO weeks (real: active bookings by booking date; display: shaped by display rules)."""
     ensure_project_access(user, project_id)
+    cid = user["company_id"]  # WPF: the handler's own company filter on every read below
     real = view == "real" and inv.can_see_real(user)
     weeks = max(1, min(weeks, 52))
     today = clock.today()
@@ -256,14 +258,23 @@ async def tower_sales(
     week_idx = {(y, w): i for i, (y, w, _) in enumerate(week_keys)}
     start = (today - timedelta(weeks=weeks)).isoformat()
     blocks, flats, bookings = await asyncio.gather(
-        db.blocks.find({"project_id": project_id, "is_active": True}, {"_id": 0, "id": 1, "name": 1, "code": 1})
+        db.blocks.find(
+            {"project_id": project_id, "is_active": True, **cm("blocks", cid)},
+            {"_id": 0, "id": 1, "name": 1, "code": 1},
+        )
         .sort("name", 1)
         .to_list(200),
         db.flats.find(
-            {"project_id": project_id, "is_active": True}, {**SALES_FIELDS, "display_set_at": 1, "booking_id": 1}
+            {"project_id": project_id, "is_active": True, **cm("flats", cid)},
+            {**SALES_FIELDS, "display_set_at": 1, "booking_id": 1},
         ).to_list(20000),
         db.bookings.find(
-            {"project_id": project_id, "status": {"$ne": "Cancelled"}, "booking_date": {"$gte": start}},
+            {
+                "project_id": project_id,
+                "status": {"$ne": "Cancelled"},
+                "booking_date": {"$gte": start},
+                **cm("bookings", cid),
+            },
             {"_id": 0, "id": 1, "flat_id": 1, "block_id": 1, "booking_date": 1},
         ).to_list(50000),
     )

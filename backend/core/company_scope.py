@@ -270,6 +270,11 @@ def _cval(coll: str, cid: str):
     return {"$in": [cid, None]} if coll in AUDIT and cid == HOME["id"] else cid
 
 
+def company_match(coll: str, cid: str) -> dict:
+    """WPF: the handler's own company filter, exactly what enforce adds (so enforce answers stay byte-equal)."""
+    return {"company_id": _cval(coll, cid)}
+
+
 def _inject(coll: str, flt, cid: str) -> dict:
     if not flt:
         return {"company_id": _cval(coll, cid)}

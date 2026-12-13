@@ -5,6 +5,7 @@ from services import clock
 """Bootstrap (one call to open the ERP), read-model endpoints, admin recompute."""
 from fastapi import APIRouter, Depends, Request, Response
 
+from core.company_scope import company_match as cm
 from db import db
 from deps import get_current_user, project_scope_filter, require
 from infra import surfaces_enabled
@@ -125,7 +126,9 @@ async def project_summary(project_id: str, response: Response, user: dict = Depe
 
     ensure_project_access(user, project_id)
     from services.read_model_state import shared_pending
+    from utils import get_or_404
 
+    await get_or_404(db.projects, project_id, "Project", cm("projects", user["company_id"]))  # WPF
     s = (
         None
         if await shared_pending(f"p:{project_id}")
@@ -145,7 +148,9 @@ async def block_summary(block_id: str, response: Response, user: dict = Depends(
     from deps import ensure_project_access
     from services.read_model_state import shared_pending
     from services.read_models import refresh_block
+    from utils import get_or_404
 
+    await get_or_404(db.blocks, block_id, "Block", cm("blocks", user["company_id"]))  # WPF
     s = (
         None
         if await shared_pending(f"b:{block_id}")
@@ -165,7 +170,9 @@ async def block_summary(block_id: str, response: Response, user: dict = Depends(
 async def customer_summary(customer_id: str, response: Response, user: dict = Depends(require("sales.customer.view"))):
     from services.read_model_state import shared_pending
     from services.read_models import refresh_customer
+    from utils import get_or_404
 
+    await get_or_404(db.customers, customer_id, "Customer", cm("customers", user["company_id"]))  # WPF
     s = (
         None
         if await shared_pending(f"c:{customer_id}")

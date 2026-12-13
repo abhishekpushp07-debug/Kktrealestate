@@ -9,6 +9,7 @@ import re
 from fastapi import APIRouter, Depends, File, Request, Response, UploadFile
 from pydantic import Field
 
+from core.company_scope import company_match as cm
 from db import db
 from deps import project_scope_filter, require
 from services import cache
@@ -516,7 +517,7 @@ async def bundle(company_id: str, user: dict | None = None) -> dict:
     ):
         types.setdefault(d.pop("type"), []).append(d)
     for name, (coll, proj) in STRUCTURED.items():
-        q = {"is_active": True}
+        q = {"is_active": True, **cm(name, company_id)}  # WPF
         rows = await coll.find(q, {"_id": 0, **proj}).sort("name", 1).to_list(500)
         types[name] = [
             {

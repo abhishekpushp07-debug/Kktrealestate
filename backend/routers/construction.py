@@ -6,6 +6,7 @@ from datetime import date
 from fastapi import APIRouter, Depends, Request
 from pydantic import Field
 
+from core.company_scope import company_match as cm
 from db import db
 from deps import ensure_project_access, require, require_any
 from services import billing_rule as BR
@@ -702,6 +703,7 @@ async def applicable_plans(project_id: str, block_id: str) -> list[dict]:
 async def block_payment_plans(
     project_id: str, block_id: str, user: dict = Depends(require("masters.payment_plan.view"))
 ):
+    await get_or_404(db.projects, project_id, "Project", cm("projects", user["company_id"]))  # WPF
     return {"items": await applicable_plans(project_id, block_id)}
 
 

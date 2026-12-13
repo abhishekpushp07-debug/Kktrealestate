@@ -234,6 +234,16 @@ def body_for(op, smp, depth=0):
     return make(sch) if sch else None
 
 
+BUSINESS_422 = {"P5_MISSING": {"p5": 0}}  # WPF: POST /flat-cost/{flat}/price-like previews answer 422 to an empty body
+
+
+def _code(r) -> str | None:
+    try:
+        return (r.json() or {}).get("code")
+    except ValueError:
+        return None
+
+
 def write_pass(c, paths, me, other, smp, rep):
     for path, ops in paths.items():
         if "{" not in path or excluded(path):
@@ -249,9 +259,17 @@ def write_pass(c, paths, me, other, smp, rep):
             except httpx.HTTPError as e:
                 rep["errors"].append({"url": url, "error": type(e).__name__})
                 continue
+            b = {}
             if r.status_code == 422 and m != "delete" and (b := body_for(ops[m], smp)) not in (None, {}):
                 try:
                     r = c.request(m.upper(), url.removeprefix("/api"), json=b,
+                                  headers={**me.h, "Idempotency-Key": os.urandom(8).hex()})  # fmt: skip
+                    rep["write_retried"] = rep.get("write_retried", 0) + 1
+                except httpx.HTTPError:
+                    pass
+            if r.status_code == 422 and m != "delete" and (fill_in := BUSINESS_422.get(_code(r))):
+                try:  # WPF: a business 422 (valid schema, missing value) must not hide a route from the ownership check
+                    r = c.request(m.upper(), url.removeprefix("/api"), json={**(b or {}), **fill_in},
                                   headers={**me.h, "Idempotency-Key": os.urandom(8).hex()})  # fmt: skip
                     rep["write_retried"] = rep.get("write_retried", 0) + 1
                 except httpx.HTTPError:
