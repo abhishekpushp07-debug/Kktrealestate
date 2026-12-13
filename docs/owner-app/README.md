@@ -139,3 +139,8 @@
 - **Unlock:** `POST /unlock {pin}` checks the person's own website PIN with the website's lock (5 wrong tries in 15 minutes → 15 minutes locked). Its four answers (ok, wrong, 409 LOCKED, unlocked) are in §6.
 - **History:** every report read is one Global History row "Owner app report viewed · FIN-1" with the person, the device's last 4 and the filters; the same report with the same filters again within 3 minutes folds into that row. Unlock tries are in history too.
 - **Website:** Settings → Owner app → **Report health** (Owner and Super Admin) runs every live report as the Owner and shows ✓ / ✗, the time in ms and any error.
+
+## 13. Inventory (BKA1a, server ready; ships with R12)
+- `GET /sales/projects` → the website's projects list for this person, each with `inventory_summary` (the website's counters). `GET /sales/projects/{id}/towers` → its towers. `GET /sales/towers/{id}/grid` → the website's tower grid; floors come in pages of about 60 KB: ask again with `floor_cursor` = `next_floor_cursor` until it is null. `GET /sales/flats/{id}/card` → the website's flat card.
+- Every answer is exactly what the website shows this person: the status is the display status unless the person has the real-status right, and hold/booking detail appears only for them. A project, tower or flat outside the person's projects → `404`. No inventory right → `403 PERMISSION_DENIED`. Locked company → `409 LOCKED`. Fair use: the 120-a-minute report limit (`429 SLOW_DOWN`).
+- Read-only: nothing here writes or adds a history row.

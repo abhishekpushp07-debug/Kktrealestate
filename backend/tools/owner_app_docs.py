@@ -287,6 +287,33 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
                                f"company, filters and day, for {MAX_AGE} s → else 422 BAD_DRILL (open the report again). "
                                "A report without a drill → 404 REPORT_NOT_FOUND; no website right → 403 NOT_ALLOWED. "
                                "Read-only, no history row; the report call limits (120 a minute, 429 SLOW_DOWN) apply."},
+            "sales_projects": {"method": "GET", "path": f"{BASE}/sales/projects", "live": True,
+                               "query": {"page": "integer (1…)", "page_size": "integer (1–200, default 50)"},
+                               "response": {"items": ["the website's GET /api/projects item for this person, plus "
+                                                      "inventory_summary = its GET /api/inventory/summary?project_id="],
+                                            "total": "integer", "page": "integer", "page_size": "integer"},
+                               "notes": "BKA1a: exactly the website's answers for this person (masters.project.view; "
+                                        "masked status unless inventory.real_status.view). No right → 403 "
+                                        "PERMISSION_DENIED. 120 calls a minute per phone (429 SLOW_DOWN)."},
+            "sales_towers": {"method": "GET", "path": f"{BASE}/sales/projects/{{project_id}}/towers", "live": True,
+                             "query": {"page": "integer", "page_size": "integer (1–200, default 50)"},
+                             "response": {"items": ["the website's GET /api/blocks?project_id= item"], "total": "integer"},
+                             "notes": "A project outside the person's scope → 404 NOT_FOUND."},
+            "sales_grid": {"method": "GET", "path": f"{BASE}/sales/towers/{{block_id}}/grid", "live": True,
+                           "query": {"bookable_for": "string (the booking wizard's customer id; empty = any)",
+                                     "with_unavailable": "boolean", "floor_cursor": "integer (default 0)"},
+                           "response": {"block": "object", "positions": ["integer"], "floors": ["the website grid's floors (top first)"],
+                                        "counts": "object (the whole tower)", "price_range": "object", "privileged": "boolean",
+                                        "next_floor_cursor": "integer|null"},
+                           "notes": "The website's GET /api/blocks/{id}/grid. Floors come in pages of ≤ 60 KB: ask again "
+                                    "with floor_cursor = next_floor_cursor until it is null; joining the pages gives the "
+                                    "website's floors. A bad cursor → 422 BAD_FILTER. Outside the scope → 404."},
+            "sales_card": {"method": "GET", "path": f"{BASE}/sales/flats/{{flat_id}}/card", "live": True,
+                           "response": {"id": "string", "flat_number": "string", "status": "string (display unless real-status right)",
+                                        "tower": "string", "area": "number", "price_paise": "integer|null", "detail": "object|null",
+                                        "booking": "object|null"},
+                           "notes": "The website's GET /api/inventory/flat-card/{id}; a flat of a project outside the "
+                                    "person's scope → 404."},
             "health": {"method": "GET", "path": f"{BASE}/health", "auth": "none", "live": True,
                        "response": {"ok": "boolean", "server_time": "datetime", "min_app_version": "string"}},
             "link": {"method": "POST", "path": f"{BASE}/link", "auth": "none", "live": True,

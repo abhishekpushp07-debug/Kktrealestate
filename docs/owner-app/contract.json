@@ -260,6 +260,80 @@
    },
    "notes": "Head figures carry their token in data.drill {figure path: token}; drillable rows carry a drill key. The rows equal the website's drill for this person, figure and filters, in its order; pages ≤ 100 rows and ≤ 100 KB. A token is bound to this phone, report, company, filters and day, for 180 s → else 422 BAD_DRILL (open the report again). A report without a drill → 404 REPORT_NOT_FOUND; no website right → 403 NOT_ALLOWED. Read-only, no history row; the report call limits (120 a minute, 429 SLOW_DOWN) apply."
   },
+  "sales_projects": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/projects",
+   "live": true,
+   "query": {
+    "page": "integer (1…)",
+    "page_size": "integer (1–200, default 50)"
+   },
+   "response": {
+    "items": [
+     "the website's GET /api/projects item for this person, plus inventory_summary = its GET /api/inventory/summary?project_id="
+    ],
+    "total": "integer",
+    "page": "integer",
+    "page_size": "integer"
+   },
+   "notes": "BKA1a: exactly the website's answers for this person (masters.project.view; masked status unless inventory.real_status.view). No right → 403 PERMISSION_DENIED. 120 calls a minute per phone (429 SLOW_DOWN)."
+  },
+  "sales_towers": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/projects/{project_id}/towers",
+   "live": true,
+   "query": {
+    "page": "integer",
+    "page_size": "integer (1–200, default 50)"
+   },
+   "response": {
+    "items": [
+     "the website's GET /api/blocks?project_id= item"
+    ],
+    "total": "integer"
+   },
+   "notes": "A project outside the person's scope → 404 NOT_FOUND."
+  },
+  "sales_grid": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/towers/{block_id}/grid",
+   "live": true,
+   "query": {
+    "bookable_for": "string (the booking wizard's customer id; empty = any)",
+    "with_unavailable": "boolean",
+    "floor_cursor": "integer (default 0)"
+   },
+   "response": {
+    "block": "object",
+    "positions": [
+     "integer"
+    ],
+    "floors": [
+     "the website grid's floors (top first)"
+    ],
+    "counts": "object (the whole tower)",
+    "price_range": "object",
+    "privileged": "boolean",
+    "next_floor_cursor": "integer|null"
+   },
+   "notes": "The website's GET /api/blocks/{id}/grid. Floors come in pages of ≤ 60 KB: ask again with floor_cursor = next_floor_cursor until it is null; joining the pages gives the website's floors. A bad cursor → 422 BAD_FILTER. Outside the scope → 404."
+  },
+  "sales_card": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/flats/{flat_id}/card",
+   "live": true,
+   "response": {
+    "id": "string",
+    "flat_number": "string",
+    "status": "string (display unless real-status right)",
+    "tower": "string",
+    "area": "number",
+    "price_paise": "integer|null",
+    "detail": "object|null",
+    "booking": "object|null"
+   },
+   "notes": "The website's GET /api/inventory/flat-card/{id}; a flat of a project outside the person's scope → 404."
+  },
   "health": {
    "method": "GET",
    "path": "/api/owner-app/v1/health",

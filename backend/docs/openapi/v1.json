@@ -45392,6 +45392,244 @@
     ]
    }
   },
+  "/api/owner-app/v1/sales/flats/{flat_id}/card": {
+   "get": {
+    "description": "GET /api/inventory/flat-card/{id} for this person. One addition: a flat of a project outside the person's scope\n\u2192 404 (REQ-1486; the website's card checks the company only).",
+    "operationId": "card_api_owner_app_v1_sales_flats__flat_id__card_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "flat_id",
+      "required": true,
+      "schema": {
+       "title": "Flat Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Card",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/sales/projects": {
+   "get": {
+    "description": "GET /api/projects for this person, plus each project's GET /api/inventory/summary as inventory_summary.",
+    "operationId": "projects_api_owner_app_v1_sales_projects_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "page",
+      "required": false,
+      "schema": {
+       "default": 1,
+       "minimum": 1,
+       "title": "Page",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page_size",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Page Size",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Projects",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/sales/projects/{project_id}/towers": {
+   "get": {
+    "description": "GET /api/blocks?project_id= for this person (a project outside their scope \u2192 404, as the website).",
+    "operationId": "towers_api_owner_app_v1_sales_projects__project_id__towers_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "project_id",
+      "required": true,
+      "schema": {
+       "title": "Project Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page",
+      "required": false,
+      "schema": {
+       "default": 1,
+       "minimum": 1,
+       "title": "Page",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page_size",
+      "required": false,
+      "schema": {
+       "default": 50,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Page Size",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Towers",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/sales/towers/{block_id}/grid": {
+   "get": {
+    "description": "GET /api/blocks/{id}/grid for this person. Its floors (top first) come in pages of \u2264 60 KB: next_floor_cursor\nis the index of the first floor not sent (null when done); every other key is the whole tower's, as the website.",
+    "operationId": "grid_api_owner_app_v1_sales_towers__block_id__grid_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "block_id",
+      "required": true,
+      "schema": {
+       "title": "Block Id",
+       "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "bookable_for",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Bookable For"
+      }
+     },
+     {
+      "in": "query",
+      "name": "with_unavailable",
+      "required": false,
+      "schema": {
+       "default": false,
+       "title": "With Unavailable",
+       "type": "boolean"
+      }
+     },
+     {
+      "in": "query",
+      "name": "floor_cursor",
+      "required": false,
+      "schema": {
+       "default": 0,
+       "minimum": 0,
+       "title": "Floor Cursor",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Grid",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
   "/api/owner-app/v1/unlink": {
    "post": {
     "operationId": "unlink_api_owner_app_v1_unlink_post",

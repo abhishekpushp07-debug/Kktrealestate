@@ -73,6 +73,7 @@ from routers import (
     milestones,
     notifications,
     owner_app,
+    owner_app_sales,
     parking,
     payments,
     pdfs,
@@ -1117,6 +1118,7 @@ for r in (
     site_reports.router,  # CX: Site Reports (SitePe), home company only
     owner_app.router,  # OA1: owner app link / unlink / lock-state / me, home company only
     owner_app.admin,
+    owner_app_sales.router,  # BKA1a: owner app inventory read (/owner-app/v1/sales), home company only
     emergency_lock.router,  # EL1: Settings → Emergency Lock, home company only
 ):
     api_router.include_router(r)
