@@ -86,7 +86,9 @@ class Run:
             for who in PERSONS:  # the website's breakdown at the list price, for the same person
                 wst, w = self.web(who, "POST", "/bookings/breakdown-preview",
                                   {"flat_id": f["id"], "agreement_value": f["price_paise"] / 100, "has_plan": bool(js["plan"])})  # fmt: skip
-                ast, a = (st, js) if who == "owner" else self.app(who, "POST", f"/flats/{f['id']}/present/cost-sheet", {})
+                ast, a = (
+                    (st, js) if who == "owner" else self.app(who, "POST", f"/flats/{f['id']}/present/cost-sheet", {})
+                )
                 if wst != 200 or ast != 200:
                     self.same(who, f"sheet status {f['id']}", [ast, str(a)[:120]], [wst, str(w)[:120]])
                     continue
@@ -101,7 +103,10 @@ class Run:
         for f in sample:
             for who in PERSONS:
                 body = {"p5": 0}
-                a, w = self.app(who, "POST", f"/flats/{f['id']}/price", body), self.web(who, "POST", f"/flat-cost/{f['id']}/price", body)
+                a, w = (
+                    self.app(who, "POST", f"/flats/{f['id']}/price", body),
+                    self.web(who, "POST", f"/flat-cost/{f['id']}/price", body),
+                )
                 if who == "accounts" and w[0] == 200:
                     w = (w[0], {k: v for k, v in w[1].items() if k not in P5_KEYS})
                 self.same(who, f"price {f['id']}", list(a), list(w))
@@ -140,9 +145,18 @@ class Run:
         nocost = L.db.flats.find_one({"company_id": L.home, "is_active": True, "cost_ready": {"$ne": True}}, {"id": 1})
         f = L.db.flats.find_one({"company_id": L.home, "is_active": True, "cost_ready": True},
                                 {"id": 1, "block_id": 1, "project_id": 1})  # fmt: skip
-        ok = {p["id"] for p in self.web("owner", "GET", f"/projects/{f['project_id']}/blocks/{f['block_id']}/payment-plans")[1]["items"]}
-        other = L.db.payment_plans.find_one({"company_id": L.home, "is_active": True, "id": {"$nin": list(ok)}}, {"id": 1})
-        self.R["cost_not_set"] = list(self.app("owner", "POST", f"/flats/{nocost['id']}/present/cost-sheet", {})) if nocost else None
+        ok = {
+            p["id"]
+            for p in self.web("owner", "GET", f"/projects/{f['project_id']}/blocks/{f['block_id']}/payment-plans")[1][
+                "items"
+            ]
+        }
+        other = L.db.payment_plans.find_one(
+            {"company_id": L.home, "is_active": True, "id": {"$nin": list(ok)}}, {"id": 1}
+        )
+        self.R["cost_not_set"] = (
+            list(self.app("owner", "POST", f"/flats/{nocost['id']}/present/cost-sheet", {})) if nocost else None
+        )
         self.R["plan_not_applicable"] = list(self.app("owner", "POST", f"/flats/{f['id']}/present/cost-sheet",
                                                       {"payment_plan_id": (other or {}).get("id") or "nope"}))  # fmt: skip
 
@@ -189,7 +203,9 @@ def main():
     keys = {w: [L.link(w, f"dev-bka1b-{w}-{i}") for i in range(3)] for w in PERSONS}
     masked = [f["id"] for f in L.db.flats.find({"company_id": L.home, "is_active": True, "status": {"$in": ["Booked", "Hold", "Sold"]}},
                                               {"id": 1}).limit(3)]  # fmt: skip
-    L.db.flats.update_many({"id": {"$in": masked}}, {"$set": {"display_override": True, "display_state": "Show as Available"}})
+    L.db.flats.update_many(
+        {"id": {"$in": masked}}, {"$set": {"display_override": True, "display_state": "Show as Available"}}
+    )
     run = Run(L, keys)
     run.R["masked_flats"] = len(masked)
     sample = list(L.db.flats.find({"company_id": L.home, "is_active": True, "cost_ready": True}, {"_id": 0}).limit(40))

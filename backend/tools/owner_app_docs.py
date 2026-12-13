@@ -322,7 +322,9 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
                                            "media": {"hero_images": ["url"], "video_urls": ["url"], "virtual_tour_urls": ["url"],
                                                      "brochure_document_id": "string|null", "map_embed_url": "string|null"},
                                            "floor_plan": {"from_floor": "integer", "to_floor": "integer", "template_name": "string",
-                                                          "positions": [{"position": "integer", "flat_type": {"name": "string", "code": "string", "bhk": "number"}}]}},
+                                                          "positions": [{"position": "integer",
+                                                                         "flat_type": {"name": "string", "code": "string",
+                                                                                       "bhk": "number"}}]}},
                               "notes": "BKA1b, customer-safe (D4): only these fields — never P5/cash, hold detail, booking "
                                        "ids, customers, discounts or the real status. masters.project.view; outside the "
                                        "scope or hidden → 404."},

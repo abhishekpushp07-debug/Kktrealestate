@@ -56,7 +56,11 @@ EXEMPT_ROUTES = {
     "documents.py": {"download", "presign"},
     "support.py": set(),
     "roles.py": {"section_summary"},  # B1: computes the "adding / removing" words, writes nothing
-    "owner_app_present.py": {"cost_sheet", "price", "breakdown"},  # BKA1b: previews over the website's own, write nothing
+    "owner_app_present.py": {
+        "cost_sheet",
+        "price",
+        "breakdown",
+    },  # BKA1b: previews over the website's own, write nothing
 }
 
 
