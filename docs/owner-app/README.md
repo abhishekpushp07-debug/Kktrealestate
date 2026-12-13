@@ -139,3 +139,9 @@
 - **Unlock:** `POST /unlock {pin}` checks the person's own website PIN with the website's lock (5 wrong tries in 15 minutes → 15 minutes locked). Its four answers (ok, wrong, 409 LOCKED, unlocked) are in §6.
 - **History:** every report read is one Global History row "Owner app report viewed · FIN-1" with the person, the device's last 4 and the filters; the same report with the same filters again within 3 minutes folds into that row. Unlock tries are in history too.
 - **Website:** Settings → Owner app → **Report health** (Owner and Super Admin) runs every live report as the Owner and shows ✓ / ✗, the time in ms and any error.
+
+## Security: P5 visibility (WP5)
+- Booking and payment screens: the P5/Account split is booking-staff data. It is shown to people with the booking or finance route rights, exactly as on the website. Sales books deals with a cash part.
+- Company-wide P5 reports and books (cash vs account, the Universal book, P5 chapters): only for people with the P5 right (`reports.cash_vs_account.view`).
+- Present mode: never shows P5 or cash, to anyone.
+- The booking-wizard price call follows the website in the booking pockets (BKA3c): people with the booking right see and enter the split.

@@ -1,0 +1,4895 @@
+{
+ "routes": 117,
+ "hits": [
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings/{id}",
+   "keys": [
+    ".cash_agreed",
+    ".cash_agreed_paise",
+    ".demands[].cash_demand",
+    ".demands[].cash_demand_paise",
+    ".demands[].paid_parts.cash_open",
+    ".demands[].paid_parts.cash_open_paise"
+   ],
+   "values": [
+    "3980280.0",
+    "398028000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings/{id}",
+   "keys": [
+    ".cash_agreed",
+    ".cash_agreed_paise",
+    ".demands[].cash_demand",
+    ".demands[].cash_demand_paise",
+    ".demands[].paid_parts.cash_open",
+    ".demands[].paid_parts.cash_open_paise"
+   ],
+   "values": [
+    "3980280.0",
+    "398028000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings/{id}/ledger",
+   "keys": [
+    ".booking.cash_agreed",
+    ".booking.cash_agreed_paise",
+    ".booking.summary.cash_bill_raised",
+    ".booking.summary.cash_bill_raised_paise",
+    ".booking.summary.cash_due",
+    ".booking.summary.cash_due_paise"
+   ],
+   "values": [
+    "3980280.0",
+    "398028000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings/{id}/ledger",
+   "keys": [
+    ".booking.cash_agreed",
+    ".booking.cash_agreed_paise",
+    ".booking.summary.cash_bill_raised",
+    ".booking.summary.cash_bill_raised_paise",
+    ".booking.summary.cash_due",
+    ".booking.summary.cash_due_paise"
+   ],
+   "values": [
+    "3980280.0",
+    "398028000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings/{id}/bundle",
+   "keys": [
+    ".agreement.agreement.p5_asked_at",
+    ".agreement.agreement.p5_asked_by",
+    ".agreement.can_ask_full_p5",
+    ".agreement.p5_billed_paise",
+    ".agreement.p5_left_paise",
+    ".agreement.p5_net_paise"
+   ],
+   "values": [
+    "3980280.0",
+    "398028000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings/{id}/bundle",
+   "keys": [
+    ".agreement.agreement.p5_asked_at",
+    ".agreement.agreement.p5_asked_by",
+    ".agreement.can_ask_full_p5",
+    ".agreement.p5_billed_paise",
+    ".agreement.p5_left_paise",
+    ".agreement.p5_net_paise"
+   ],
+   "values": [
+    "3980280.0",
+    "398028000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings/{id}/cancellation-preview",
+   "keys": [],
+   "values": [
+    "3980280.0",
+    "398028000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings/{id}/cancellation-preview",
+   "keys": [],
+   "values": [
+    "3980280.0",
+    "398028000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "POST",
+   "path": "/api/flat-cost/{id}/price",
+   "keys": [
+    ".p5",
+    ".total_p5"
+   ],
+   "values": []
+  },
+  {
+   "who": "sales",
+   "m": "POST",
+   "path": "/api/flat-cost/{id}/price",
+   "keys": [
+    ".p5",
+    ".total_p5"
+   ],
+   "values": []
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/customers/{id}/panels",
+   "keys": [
+    ".demands.items[].cash_demand",
+    ".demands.items[].cash_demand_paise",
+    ".demands.items[].paid_parts.cash_open",
+    ".demands.items[].paid_parts.cash_open_paise",
+    ".demands.items[].paid_parts.cash_paid",
+    ".demands.items[].paid_parts.cash_paid_paise"
+   ],
+   "values": [
+    "3980280.0",
+    "398028000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/customers/{id}/panels",
+   "keys": [
+    ".demands.items[].cash_demand",
+    ".demands.items[].cash_demand_paise",
+    ".demands.items[].paid_parts.cash_open",
+    ".demands.items[].paid_parts.cash_open_paise",
+    ".demands.items[].paid_parts.cash_paid",
+    ".demands.items[].paid_parts.cash_paid_paise"
+   ],
+   "values": [
+    "3980280.0",
+    "398028000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/customers/{id}/payments",
+   "keys": [],
+   "values": [
+    "3980280.0",
+    "398028000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/customers/{id}/payments",
+   "keys": [],
+   "values": [
+    "3980280.0",
+    "398028000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings/{id}",
+   "keys": [
+    ".cash_agreed",
+    ".cash_agreed_paise",
+    ".demands[].cash_demand",
+    ".demands[].cash_demand_paise",
+    ".demands[].paid_parts.cash_open",
+    ".demands[].paid_parts.cash_open_paise"
+   ],
+   "values": [
+    "3015000.0",
+    "301500000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings/{id}",
+   "keys": [
+    ".cash_agreed",
+    ".cash_agreed_paise",
+    ".demands[].cash_demand",
+    ".demands[].cash_demand_paise",
+    ".demands[].paid_parts.cash_open",
+    ".demands[].paid_parts.cash_open_paise"
+   ],
+   "values": [
+    "3015000.0",
+    "301500000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings/{id}/ledger",
+   "keys": [
+    ".booking.cash_agreed",
+    ".booking.cash_agreed_paise",
+    ".booking.summary.cash_bill_raised",
+    ".booking.summary.cash_bill_raised_paise",
+    ".booking.summary.cash_due",
+    ".booking.summary.cash_due_paise"
+   ],
+   "values": [
+    "3015000.0",
+    "301500000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings/{id}/ledger",
+   "keys": [
+    ".booking.cash_agreed",
+    ".booking.cash_agreed_paise",
+    ".booking.summary.cash_bill_raised",
+    ".booking.summary.cash_bill_raised_paise",
+    ".booking.summary.cash_due",
+    ".booking.summary.cash_due_paise"
+   ],
+   "values": [
+    "3015000.0",
+    "301500000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings/{id}/bundle",
+   "keys": [
+    ".agreement.agreement.override.p5_left_paise",
+    ".agreement.agreement.p5_asked_at",
+    ".agreement.can_ask_full_p5",
+    ".agreement.p5_billed_paise",
+    ".agreement.p5_left_paise",
+    ".agreement.p5_net_paise"
+   ],
+   "values": [
+    "3015000.0",
+    "301500000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings/{id}/bundle",
+   "keys": [
+    ".agreement.agreement.override.p5_left_paise",
+    ".agreement.agreement.p5_asked_at",
+    ".agreement.can_ask_full_p5",
+    ".agreement.p5_billed_paise",
+    ".agreement.p5_left_paise",
+    ".agreement.p5_net_paise"
+   ],
+   "values": [
+    "3015000.0",
+    "301500000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "POST",
+   "path": "/api/flat-cost/{id}/price",
+   "keys": [
+    ".p5",
+    ".total_p5"
+   ],
+   "values": []
+  },
+  {
+   "who": "sales",
+   "m": "POST",
+   "path": "/api/flat-cost/{id}/price",
+   "keys": [
+    ".p5",
+    ".total_p5"
+   ],
+   "values": []
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/customers/{id}/panels",
+   "keys": [
+    ".demands.items[].cash_demand",
+    ".demands.items[].cash_demand_paise",
+    ".demands.items[].paid_parts.cash_open",
+    ".demands.items[].paid_parts.cash_open_paise",
+    ".demands.items[].paid_parts.cash_paid",
+    ".demands.items[].paid_parts.cash_paid_paise"
+   ],
+   "values": [
+    "3015000.0",
+    "301500000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/customers/{id}/panels",
+   "keys": [
+    ".demands.items[].cash_demand",
+    ".demands.items[].cash_demand_paise",
+    ".demands.items[].paid_parts.cash_open",
+    ".demands.items[].paid_parts.cash_open_paise",
+    ".demands.items[].paid_parts.cash_paid",
+    ".demands.items[].paid_parts.cash_paid_paise"
+   ],
+   "values": [
+    "3015000.0",
+    "301500000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings/{id}",
+   "keys": [
+    ".cash_agreed",
+    ".cash_agreed_paise",
+    ".demands[].cash_demand",
+    ".demands[].cash_demand_paise",
+    ".demands[].paid_parts.cash_open",
+    ".demands[].paid_parts.cash_open_paise"
+   ],
+   "values": [
+    "2999280.0",
+    "299928000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings/{id}",
+   "keys": [
+    ".cash_agreed",
+    ".cash_agreed_paise",
+    ".demands[].cash_demand",
+    ".demands[].cash_demand_paise",
+    ".demands[].paid_parts.cash_open",
+    ".demands[].paid_parts.cash_open_paise"
+   ],
+   "values": [
+    "2999280.0",
+    "299928000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings/{id}/ledger",
+   "keys": [
+    ".booking.cash_agreed",
+    ".booking.cash_agreed_paise",
+    ".booking.summary.cash_bill_raised",
+    ".booking.summary.cash_bill_raised_paise",
+    ".booking.summary.cash_due",
+    ".booking.summary.cash_due_paise"
+   ],
+   "values": [
+    "2999280.0",
+    "299928000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings/{id}/ledger",
+   "keys": [
+    ".booking.cash_agreed",
+    ".booking.cash_agreed_paise",
+    ".booking.summary.cash_bill_raised",
+    ".booking.summary.cash_bill_raised_paise",
+    ".booking.summary.cash_due",
+    ".booking.summary.cash_due_paise"
+   ],
+   "values": [
+    "2999280.0",
+    "299928000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings/{id}/bundle",
+   "keys": [
+    ".agreement.agreement.p5_asked_at",
+    ".agreement.can_ask_full_p5",
+    ".agreement.p5_billed_paise",
+    ".agreement.p5_left_paise",
+    ".agreement.p5_net_paise",
+    ".agreement.p5_received_paise"
+   ],
+   "values": [
+    "2999280.0",
+    "299928000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings/{id}/bundle",
+   "keys": [
+    ".agreement.agreement.p5_asked_at",
+    ".agreement.can_ask_full_p5",
+    ".agreement.p5_billed_paise",
+    ".agreement.p5_left_paise",
+    ".agreement.p5_net_paise",
+    ".agreement.p5_received_paise"
+   ],
+   "values": [
+    "2999280.0",
+    "299928000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings/{id}/cancellation-preview",
+   "keys": [],
+   "values": [
+    "2999280.0",
+    "299928000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings/{id}/cancellation-preview",
+   "keys": [],
+   "values": [
+    "2999280.0",
+    "299928000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "POST",
+   "path": "/api/flat-cost/{id}/price",
+   "keys": [
+    ".p5",
+    ".total_p5"
+   ],
+   "values": []
+  },
+  {
+   "who": "sales",
+   "m": "POST",
+   "path": "/api/flat-cost/{id}/price",
+   "keys": [
+    ".p5",
+    ".total_p5"
+   ],
+   "values": []
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/customers/{id}/panels",
+   "keys": [
+    ".demands.items[].cash_demand",
+    ".demands.items[].cash_demand_paise",
+    ".demands.items[].paid_parts.cash_open",
+    ".demands.items[].paid_parts.cash_open_paise",
+    ".demands.items[].paid_parts.cash_paid",
+    ".demands.items[].paid_parts.cash_paid_paise"
+   ],
+   "values": [
+    "2999280.0",
+    "299928000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/customers/{id}/panels",
+   "keys": [
+    ".demands.items[].cash_demand",
+    ".demands.items[].cash_demand_paise",
+    ".demands.items[].paid_parts.cash_open",
+    ".demands.items[].paid_parts.cash_open_paise",
+    ".demands.items[].paid_parts.cash_paid",
+    ".demands.items[].paid_parts.cash_paid_paise"
+   ],
+   "values": [
+    "2999280.0",
+    "299928000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/customers/{id}/payments",
+   "keys": [],
+   "values": [
+    "2999280.0",
+    "299928000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/customers/{id}/payments",
+   "keys": [],
+   "values": [
+    "2999280.0",
+    "299928000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings/{id}",
+   "keys": [
+    ".cash_agreed",
+    ".cash_agreed_paise",
+    ".demands[].cash_demand",
+    ".demands[].cash_demand_paise",
+    ".demands[].paid_parts.cash_open",
+    ".demands[].paid_parts.cash_open_paise"
+   ],
+   "values": [
+    "2904780.0",
+    "290478000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings/{id}",
+   "keys": [
+    ".cash_agreed",
+    ".cash_agreed_paise",
+    ".demands[].cash_demand",
+    ".demands[].cash_demand_paise",
+    ".demands[].paid_parts.cash_open",
+    ".demands[].paid_parts.cash_open_paise"
+   ],
+   "values": [
+    "2904780.0",
+    "290478000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings/{id}/ledger",
+   "keys": [
+    ".booking.cash_agreed",
+    ".booking.cash_agreed_paise",
+    ".booking.summary.cash_bill_raised",
+    ".booking.summary.cash_bill_raised_paise",
+    ".booking.summary.cash_due",
+    ".booking.summary.cash_due_paise"
+   ],
+   "values": [
+    "2904780.0",
+    "290478000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings/{id}/ledger",
+   "keys": [
+    ".booking.cash_agreed",
+    ".booking.cash_agreed_paise",
+    ".booking.summary.cash_bill_raised",
+    ".booking.summary.cash_bill_raised_paise",
+    ".booking.summary.cash_due",
+    ".booking.summary.cash_due_paise"
+   ],
+   "values": [
+    "2904780.0",
+    "290478000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings/{id}/bundle",
+   "keys": [
+    ".agreement.agreement.p5_asked_at",
+    ".agreement.can_ask_full_p5",
+    ".agreement.p5_billed_paise",
+    ".agreement.p5_left_paise",
+    ".agreement.p5_net_paise",
+    ".agreement.p5_received_paise"
+   ],
+   "values": [
+    "2904780.0",
+    "290478000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings/{id}/bundle",
+   "keys": [
+    ".agreement.agreement.p5_asked_at",
+    ".agreement.can_ask_full_p5",
+    ".agreement.p5_billed_paise",
+    ".agreement.p5_left_paise",
+    ".agreement.p5_net_paise",
+    ".agreement.p5_received_paise"
+   ],
+   "values": [
+    "2904780.0",
+    "290478000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings/{id}/cancellation-preview",
+   "keys": [],
+   "values": [
+    "2904780.0",
+    "290478000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings/{id}/cancellation-preview",
+   "keys": [],
+   "values": [
+    "2904780.0",
+    "290478000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "POST",
+   "path": "/api/flat-cost/{id}/price",
+   "keys": [
+    ".p5",
+    ".total_p5"
+   ],
+   "values": []
+  },
+  {
+   "who": "sales",
+   "m": "POST",
+   "path": "/api/flat-cost/{id}/price",
+   "keys": [
+    ".p5",
+    ".total_p5"
+   ],
+   "values": []
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/customers/{id}/panels",
+   "keys": [
+    ".demands.items[].cash_demand",
+    ".demands.items[].cash_demand_paise",
+    ".demands.items[].paid_parts.cash_open",
+    ".demands.items[].paid_parts.cash_open_paise",
+    ".demands.items[].paid_parts.cash_paid",
+    ".demands.items[].paid_parts.cash_paid_paise"
+   ],
+   "values": [
+    "2904780.0",
+    "290478000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/customers/{id}/panels",
+   "keys": [
+    ".demands.items[].cash_demand",
+    ".demands.items[].cash_demand_paise",
+    ".demands.items[].paid_parts.cash_open",
+    ".demands.items[].paid_parts.cash_open_paise",
+    ".demands.items[].paid_parts.cash_paid",
+    ".demands.items[].paid_parts.cash_paid_paise"
+   ],
+   "values": [
+    "2904780.0",
+    "290478000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/customers/{id}/payments",
+   "keys": [],
+   "values": [
+    "2904780.0",
+    "290478000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/customers/{id}/payments",
+   "keys": [],
+   "values": [
+    "2904780.0",
+    "290478000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings/{id}",
+   "keys": [
+    ".cash_agreed",
+    ".cash_agreed_paise",
+    ".demands[].cash_demand",
+    ".demands[].cash_demand_paise",
+    ".demands[].paid_parts.cash_open",
+    ".demands[].paid_parts.cash_open_paise"
+   ],
+   "values": [
+    "2756280.0",
+    "275628000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings/{id}",
+   "keys": [
+    ".cash_agreed",
+    ".cash_agreed_paise",
+    ".demands[].cash_demand",
+    ".demands[].cash_demand_paise",
+    ".demands[].paid_parts.cash_open",
+    ".demands[].paid_parts.cash_open_paise"
+   ],
+   "values": [
+    "2756280.0",
+    "275628000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings/{id}/ledger",
+   "keys": [
+    ".booking.cash_agreed",
+    ".booking.cash_agreed_paise",
+    ".booking.summary.cash_bill_raised",
+    ".booking.summary.cash_bill_raised_paise",
+    ".booking.summary.cash_due",
+    ".booking.summary.cash_due_paise"
+   ],
+   "values": [
+    "2756280.0",
+    "275628000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings/{id}/ledger",
+   "keys": [
+    ".booking.cash_agreed",
+    ".booking.cash_agreed_paise",
+    ".booking.summary.cash_bill_raised",
+    ".booking.summary.cash_bill_raised_paise",
+    ".booking.summary.cash_due",
+    ".booking.summary.cash_due_paise"
+   ],
+   "values": [
+    "2756280.0",
+    "275628000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings/{id}/bundle",
+   "keys": [
+    ".agreement.can_ask_full_p5",
+    ".agreement.p5_billed_paise",
+    ".agreement.p5_left_paise",
+    ".agreement.p5_net_paise",
+    ".agreement.p5_received_paise",
+    ".agreement.p5_total_paise"
+   ],
+   "values": [
+    "2756280.0",
+    "275628000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings/{id}/bundle",
+   "keys": [
+    ".agreement.can_ask_full_p5",
+    ".agreement.p5_billed_paise",
+    ".agreement.p5_left_paise",
+    ".agreement.p5_net_paise",
+    ".agreement.p5_received_paise",
+    ".agreement.p5_total_paise"
+   ],
+   "values": [
+    "2756280.0",
+    "275628000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "POST",
+   "path": "/api/flat-cost/{id}/price",
+   "keys": [
+    ".p5",
+    ".total_p5"
+   ],
+   "values": []
+  },
+  {
+   "who": "sales",
+   "m": "POST",
+   "path": "/api/flat-cost/{id}/price",
+   "keys": [
+    ".p5",
+    ".total_p5"
+   ],
+   "values": []
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/customers/{id}/panels",
+   "keys": [
+    ".demands.items[].cash_demand",
+    ".demands.items[].cash_demand_paise",
+    ".demands.items[].paid_parts.cash_open",
+    ".demands.items[].paid_parts.cash_open_paise",
+    ".demands.items[].paid_parts.cash_paid",
+    ".demands.items[].paid_parts.cash_paid_paise"
+   ],
+   "values": [
+    "2756280.0",
+    "275628000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/customers/{id}/panels",
+   "keys": [
+    ".demands.items[].cash_demand",
+    ".demands.items[].cash_demand_paise",
+    ".demands.items[].paid_parts.cash_open",
+    ".demands.items[].paid_parts.cash_open_paise",
+    ".demands.items[].paid_parts.cash_paid",
+    ".demands.items[].paid_parts.cash_paid_paise"
+   ],
+   "values": [
+    "2756280.0",
+    "275628000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings/{id}",
+   "keys": [
+    ".cash_agreed",
+    ".cash_agreed_paise",
+    ".demands[].cash_demand",
+    ".demands[].cash_demand_paise",
+    ".demands[].paid_parts.cash_open",
+    ".demands[].paid_parts.cash_open_paise"
+   ],
+   "values": [
+    "4225500.0",
+    "422550000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings/{id}",
+   "keys": [
+    ".cash_agreed",
+    ".cash_agreed_paise",
+    ".demands[].cash_demand",
+    ".demands[].cash_demand_paise",
+    ".demands[].paid_parts.cash_open",
+    ".demands[].paid_parts.cash_open_paise"
+   ],
+   "values": [
+    "4225500.0",
+    "422550000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings/{id}/ledger",
+   "keys": [
+    ".booking.cash_agreed",
+    ".booking.cash_agreed_paise",
+    ".booking.summary.cash_bill_raised",
+    ".booking.summary.cash_bill_raised_paise",
+    ".booking.summary.cash_due",
+    ".booking.summary.cash_due_paise"
+   ],
+   "values": [
+    "4225500.0",
+    "422550000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings/{id}/ledger",
+   "keys": [
+    ".booking.cash_agreed",
+    ".booking.cash_agreed_paise",
+    ".booking.summary.cash_bill_raised",
+    ".booking.summary.cash_bill_raised_paise",
+    ".booking.summary.cash_due",
+    ".booking.summary.cash_due_paise"
+   ],
+   "values": [
+    "4225500.0",
+    "422550000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings/{id}/bundle",
+   "keys": [
+    ".agreement.can_ask_full_p5",
+    ".agreement.p5_billed_paise",
+    ".agreement.p5_left_paise",
+    ".agreement.p5_net_paise",
+    ".agreement.p5_received_paise",
+    ".agreement.p5_total_paise"
+   ],
+   "values": [
+    "4225500.0",
+    "422550000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings/{id}/bundle",
+   "keys": [
+    ".agreement.can_ask_full_p5",
+    ".agreement.p5_billed_paise",
+    ".agreement.p5_left_paise",
+    ".agreement.p5_net_paise",
+    ".agreement.p5_received_paise",
+    ".agreement.p5_total_paise"
+   ],
+   "values": [
+    "4225500.0",
+    "422550000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "POST",
+   "path": "/api/flat-cost/{id}/price",
+   "keys": [
+    ".p5",
+    ".total_p5"
+   ],
+   "values": []
+  },
+  {
+   "who": "sales",
+   "m": "POST",
+   "path": "/api/flat-cost/{id}/price",
+   "keys": [
+    ".p5",
+    ".total_p5"
+   ],
+   "values": []
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/customers/{id}/panels",
+   "keys": [
+    ".demands.items[].cash_demand",
+    ".demands.items[].cash_demand_paise",
+    ".demands.items[].paid_parts.cash_open",
+    ".demands.items[].paid_parts.cash_open_paise",
+    ".demands.items[].paid_parts.cash_paid",
+    ".demands.items[].paid_parts.cash_paid_paise"
+   ],
+   "values": [
+    "4225500.0",
+    "422550000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/customers/{id}/panels",
+   "keys": [
+    ".demands.items[].cash_demand",
+    ".demands.items[].cash_demand_paise",
+    ".demands.items[].paid_parts.cash_open",
+    ".demands.items[].paid_parts.cash_open_paise",
+    ".demands.items[].paid_parts.cash_paid",
+    ".demands.items[].paid_parts.cash_paid_paise"
+   ],
+   "values": [
+    "4225500.0",
+    "422550000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings/{id}",
+   "keys": [
+    ".cash_agreed",
+    ".cash_agreed_paise",
+    ".demands[].cash_demand",
+    ".demands[].cash_demand_paise",
+    ".demands[].paid_parts.cash_open",
+    ".demands[].paid_parts.cash_open_paise"
+   ],
+   "values": [
+    "923860.0",
+    "92386000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings/{id}",
+   "keys": [
+    ".cash_agreed",
+    ".cash_agreed_paise",
+    ".demands[].cash_demand",
+    ".demands[].cash_demand_paise",
+    ".demands[].paid_parts.cash_open",
+    ".demands[].paid_parts.cash_open_paise"
+   ],
+   "values": [
+    "923860.0",
+    "92386000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings/{id}/ledger",
+   "keys": [
+    ".booking.cash_agreed",
+    ".booking.cash_agreed_paise",
+    ".booking.summary.cash_bill_raised",
+    ".booking.summary.cash_bill_raised_paise",
+    ".booking.summary.cash_due",
+    ".booking.summary.cash_due_paise"
+   ],
+   "values": [
+    "923860.0",
+    "92386000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings/{id}/ledger",
+   "keys": [
+    ".booking.cash_agreed",
+    ".booking.cash_agreed_paise",
+    ".booking.summary.cash_bill_raised",
+    ".booking.summary.cash_bill_raised_paise",
+    ".booking.summary.cash_due",
+    ".booking.summary.cash_due_paise"
+   ],
+   "values": [
+    "923860.0",
+    "92386000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings/{id}/bundle",
+   "keys": [
+    ".agreement.can_ask_full_p5",
+    ".agreement.p5_billed_paise",
+    ".agreement.p5_left_paise",
+    ".agreement.p5_net_paise",
+    ".agreement.p5_received_paise",
+    ".agreement.p5_total_paise"
+   ],
+   "values": [
+    "923860.0",
+    "92386000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings/{id}/bundle",
+   "keys": [
+    ".agreement.can_ask_full_p5",
+    ".agreement.p5_billed_paise",
+    ".agreement.p5_left_paise",
+    ".agreement.p5_net_paise",
+    ".agreement.p5_received_paise",
+    ".agreement.p5_total_paise"
+   ],
+   "values": [
+    "923860.0",
+    "92386000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "POST",
+   "path": "/api/flat-cost/{id}/price",
+   "keys": [
+    ".p5",
+    ".total_p5"
+   ],
+   "values": []
+  },
+  {
+   "who": "sales",
+   "m": "POST",
+   "path": "/api/flat-cost/{id}/price",
+   "keys": [
+    ".p5",
+    ".total_p5"
+   ],
+   "values": []
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/customers/{id}/panels",
+   "keys": [
+    ".demands.items[].cash_demand",
+    ".demands.items[].cash_demand_paise",
+    ".demands.items[].paid_parts.cash_open",
+    ".demands.items[].paid_parts.cash_open_paise",
+    ".demands.items[].paid_parts.cash_paid",
+    ".demands.items[].paid_parts.cash_paid_paise"
+   ],
+   "values": [
+    "923860.0",
+    "92386000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/customers/{id}/panels",
+   "keys": [
+    ".demands.items[].cash_demand",
+    ".demands.items[].cash_demand_paise",
+    ".demands.items[].paid_parts.cash_open",
+    ".demands.items[].paid_parts.cash_open_paise",
+    ".demands.items[].paid_parts.cash_paid",
+    ".demands.items[].paid_parts.cash_paid_paise"
+   ],
+   "values": [
+    "923860.0",
+    "92386000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings/{id}",
+   "keys": [
+    ".agreement_revisions[].after.cash_agreed",
+    ".agreement_revisions[].after.cash_agreed_paise",
+    ".agreement_revisions[].before.cash_agreed",
+    ".agreement_revisions[].before.cash_agreed_paise",
+    ".cash_agreed",
+    ".cash_agreed_paise"
+   ],
+   "values": [
+    "1471350.0",
+    "147135000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings/{id}",
+   "keys": [
+    ".agreement_revisions[].after.cash_agreed",
+    ".agreement_revisions[].after.cash_agreed_paise",
+    ".agreement_revisions[].before.cash_agreed",
+    ".agreement_revisions[].before.cash_agreed_paise",
+    ".cash_agreed",
+    ".cash_agreed_paise"
+   ],
+   "values": [
+    "1471350.0",
+    "147135000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings/{id}/ledger",
+   "keys": [
+    ".booking.cash_agreed",
+    ".booking.cash_agreed_paise",
+    ".booking.summary.cash_bill_raised",
+    ".booking.summary.cash_bill_raised_paise",
+    ".booking.summary.cash_due",
+    ".booking.summary.cash_due_paise"
+   ],
+   "values": [
+    "1471350.0",
+    "147135000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings/{id}/ledger",
+   "keys": [
+    ".booking.cash_agreed",
+    ".booking.cash_agreed_paise",
+    ".booking.summary.cash_bill_raised",
+    ".booking.summary.cash_bill_raised_paise",
+    ".booking.summary.cash_due",
+    ".booking.summary.cash_due_paise"
+   ],
+   "values": [
+    "1471350.0",
+    "147135000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings/{id}/bundle",
+   "keys": [
+    ".agreement.can_ask_full_p5",
+    ".agreement.p5_billed_paise",
+    ".agreement.p5_left_paise",
+    ".agreement.p5_net_paise",
+    ".agreement.p5_received_paise",
+    ".agreement.p5_total_paise"
+   ],
+   "values": [
+    "1471350.0",
+    "147135000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings/{id}/bundle",
+   "keys": [
+    ".agreement.can_ask_full_p5",
+    ".agreement.p5_billed_paise",
+    ".agreement.p5_left_paise",
+    ".agreement.p5_net_paise",
+    ".agreement.p5_received_paise",
+    ".agreement.p5_total_paise"
+   ],
+   "values": [
+    "1471350.0",
+    "147135000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "POST",
+   "path": "/api/flat-cost/{id}/price",
+   "keys": [
+    ".p5",
+    ".total_p5"
+   ],
+   "values": []
+  },
+  {
+   "who": "sales",
+   "m": "POST",
+   "path": "/api/flat-cost/{id}/price",
+   "keys": [
+    ".p5",
+    ".total_p5"
+   ],
+   "values": []
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/customers/{id}/panels",
+   "keys": [
+    ".demands.items[].cash_demand",
+    ".demands.items[].cash_demand_paise",
+    ".demands.items[].paid_parts.cash_open",
+    ".demands.items[].paid_parts.cash_open_paise",
+    ".demands.items[].paid_parts.cash_paid",
+    ".demands.items[].paid_parts.cash_paid_paise"
+   ],
+   "values": [
+    "1471350.0",
+    "147135000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/customers/{id}/panels",
+   "keys": [
+    ".demands.items[].cash_demand",
+    ".demands.items[].cash_demand_paise",
+    ".demands.items[].paid_parts.cash_open",
+    ".demands.items[].paid_parts.cash_open_paise",
+    ".demands.items[].paid_parts.cash_paid",
+    ".demands.items[].paid_parts.cash_paid_paise"
+   ],
+   "values": [
+    "1471350.0",
+    "147135000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/bookings?page_size=50",
+   "keys": [
+    ".items[].cash_agreed",
+    ".items[].cash_agreed_paise",
+    ".items[].pricing.price.p5",
+    ".items[].pricing.price.total_p5",
+    ".items[].summary.cash_bill_raised",
+    ".items[].summary.cash_bill_raised_paise"
+   ],
+   "values": [
+    "2904780.0",
+    "290478000",
+    "2999280.0"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/bookings?page_size=50",
+   "keys": [
+    ".items[].cash_agreed",
+    ".items[].cash_agreed_paise",
+    ".items[].pricing.price.p5",
+    ".items[].pricing.price.total_p5",
+    ".items[].summary.cash_bill_raised",
+    ".items[].summary.cash_bill_raised_paise"
+   ],
+   "values": [
+    "2904780.0",
+    "290478000",
+    "2999280.0"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/payments?page_size=50",
+   "keys": [],
+   "values": [
+    "2904780.0",
+    "290478000"
+   ]
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/payments?page_size=50",
+   "keys": [],
+   "values": [
+    "2904780.0",
+    "290478000"
+   ]
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/payments/demands",
+   "keys": [
+    ".items[].cash_demand",
+    ".items[].cash_demand_paise",
+    ".items[].paid_parts.cash_open",
+    ".items[].paid_parts.cash_open_paise",
+    ".items[].paid_parts.cash_paid",
+    ".items[].paid_parts.cash_paid_paise"
+   ],
+   "values": []
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/payments/demands",
+   "keys": [
+    ".items[].cash_demand",
+    ".items[].cash_demand_paise",
+    ".items[].paid_parts.cash_open",
+    ".items[].paid_parts.cash_open_paise",
+    ".items[].paid_parts.cash_paid",
+    ".items[].paid_parts.cash_paid_paise"
+   ],
+   "values": []
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/demands/register",
+   "keys": [
+    ".groups[].projects[].totals.cash_paise",
+    ".groups[].projects[].towers[].rows[].cash_paise",
+    ".groups[].projects[].towers[].totals.cash_paise",
+    ".groups[].totals.cash_paise",
+    ".totals.cash_paise"
+   ],
+   "values": []
+  },
+  {
+   "who": "accounts",
+   "m": "GET",
+   "path": "/api/dashboard",
+   "keys": [
+    ".collections.month.Cash",
+    ".collections.month.Cash_paise",
+    ".collections.today.Cash",
+    ".collections.today.Cash_paise"
+   ],
+   "values": []
+  },
+  {
+   "who": "sales",
+   "m": "GET",
+   "path": "/api/dashboard",
+   "keys": [
+    ".collections.month.Cash",
+    ".collections.month.Cash_paise",
+    ".collections.today.Cash",
+    ".collections.today.Cash_paise"
+   ],
+   "values": []
+  }
+ ],
+ "rows": [
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".cash_agreed",
+     ".cash_agreed_paise",
+     ".demands[].cash_demand",
+     ".demands[].cash_demand_paise",
+     ".demands[].paid_parts.cash_open",
+     ".demands[].paid_parts.cash_open_paise"
+    ],
+    "p5_values": [
+     "3980280.0",
+     "398028000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".cash_agreed",
+     ".cash_agreed_paise",
+     ".demands[].cash_demand",
+     ".demands[].cash_demand_paise",
+     ".demands[].paid_parts.cash_open",
+     ".demands[].paid_parts.cash_open_paise"
+    ],
+    "p5_values": [
+     "3980280.0",
+     "398028000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".cash_agreed",
+     ".cash_agreed_paise",
+     ".demands[].cash_demand",
+     ".demands[].cash_demand_paise",
+     ".demands[].paid_parts.cash_open",
+     ".demands[].paid_parts.cash_open_paise"
+    ],
+    "p5_values": [
+     "3980280.0",
+     "398028000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/ledger",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".booking.cash_agreed",
+     ".booking.cash_agreed_paise",
+     ".booking.summary.cash_bill_raised",
+     ".booking.summary.cash_bill_raised_paise",
+     ".booking.summary.cash_due",
+     ".booking.summary.cash_due_paise"
+    ],
+    "p5_values": [
+     "3980280.0",
+     "398028000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".booking.cash_agreed",
+     ".booking.cash_agreed_paise",
+     ".booking.summary.cash_bill_raised",
+     ".booking.summary.cash_bill_raised_paise",
+     ".booking.summary.cash_due",
+     ".booking.summary.cash_due_paise"
+    ],
+    "p5_values": [
+     "3980280.0",
+     "398028000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".booking.cash_agreed",
+     ".booking.cash_agreed_paise",
+     ".booking.summary.cash_bill_raised",
+     ".booking.summary.cash_bill_raised_paise",
+     ".booking.summary.cash_due",
+     ".booking.summary.cash_due_paise"
+    ],
+    "p5_values": [
+     "3980280.0",
+     "398028000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/bundle",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".agreement.agreement.p5_asked_at",
+     ".agreement.agreement.p5_asked_by",
+     ".agreement.can_ask_full_p5",
+     ".agreement.p5_billed_paise",
+     ".agreement.p5_left_paise",
+     ".agreement.p5_net_paise"
+    ],
+    "p5_values": [
+     "3980280.0",
+     "398028000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".agreement.agreement.p5_asked_at",
+     ".agreement.agreement.p5_asked_by",
+     ".agreement.can_ask_full_p5",
+     ".agreement.p5_billed_paise",
+     ".agreement.p5_left_paise",
+     ".agreement.p5_net_paise"
+    ],
+    "p5_values": [
+     "3980280.0",
+     "398028000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".agreement.agreement.p5_asked_at",
+     ".agreement.agreement.p5_asked_by",
+     ".agreement.can_ask_full_p5",
+     ".agreement.p5_billed_paise",
+     ".agreement.p5_left_paise",
+     ".agreement.p5_net_paise"
+    ],
+    "p5_values": [
+     "3980280.0",
+     "398028000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/plan-timeline",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/cash-band",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/cancellation-preview",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": [
+     "3980280.0",
+     "398028000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": [
+     "3980280.0",
+     "398028000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": [
+     "3980280.0",
+     "398028000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/refunds",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/actions",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/flat-cost/{id}",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/inventory/flat-card/{id}",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "POST",
+   "path": "/api/flat-cost/{id}/price",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".p5",
+     ".total_p5"
+    ],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".p5",
+     ".total_p5"
+    ],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".p5",
+     ".total_p5"
+    ],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/customers/{id}/panels",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".demands.items[].cash_demand",
+     ".demands.items[].cash_demand_paise",
+     ".demands.items[].paid_parts.cash_open",
+     ".demands.items[].paid_parts.cash_open_paise",
+     ".demands.items[].paid_parts.cash_paid",
+     ".demands.items[].paid_parts.cash_paid_paise"
+    ],
+    "p5_values": [
+     "3980280.0",
+     "398028000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".demands.items[].cash_demand",
+     ".demands.items[].cash_demand_paise",
+     ".demands.items[].paid_parts.cash_open",
+     ".demands.items[].paid_parts.cash_open_paise",
+     ".demands.items[].paid_parts.cash_paid",
+     ".demands.items[].paid_parts.cash_paid_paise"
+    ],
+    "p5_values": [
+     "3980280.0",
+     "398028000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".demands.items[].cash_demand",
+     ".demands.items[].cash_demand_paise",
+     ".demands.items[].paid_parts.cash_open",
+     ".demands.items[].paid_parts.cash_open_paise",
+     ".demands.items[].paid_parts.cash_paid",
+     ".demands.items[].paid_parts.cash_paid_paise"
+    ],
+    "p5_values": [
+     "3980280.0",
+     "398028000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/customers/{id}/payments",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": [
+     "3980280.0",
+     "398028000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": [
+     "3980280.0",
+     "398028000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": [
+     "3980280.0",
+     "398028000"
+    ]
+   }
+  },
+  {
+   "m": "POST",
+   "path": "/api/bookings/breakdown-preview",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 403,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".cash_agreed",
+     ".cash_agreed_paise",
+     ".demands[].cash_demand",
+     ".demands[].cash_demand_paise",
+     ".demands[].paid_parts.cash_open",
+     ".demands[].paid_parts.cash_open_paise"
+    ],
+    "p5_values": [
+     "3015000.0",
+     "301500000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".cash_agreed",
+     ".cash_agreed_paise",
+     ".demands[].cash_demand",
+     ".demands[].cash_demand_paise",
+     ".demands[].paid_parts.cash_open",
+     ".demands[].paid_parts.cash_open_paise"
+    ],
+    "p5_values": [
+     "3015000.0",
+     "301500000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".cash_agreed",
+     ".cash_agreed_paise",
+     ".demands[].cash_demand",
+     ".demands[].cash_demand_paise",
+     ".demands[].paid_parts.cash_open",
+     ".demands[].paid_parts.cash_open_paise"
+    ],
+    "p5_values": [
+     "3015000.0",
+     "301500000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/ledger",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".booking.cash_agreed",
+     ".booking.cash_agreed_paise",
+     ".booking.summary.cash_bill_raised",
+     ".booking.summary.cash_bill_raised_paise",
+     ".booking.summary.cash_due",
+     ".booking.summary.cash_due_paise"
+    ],
+    "p5_values": [
+     "3015000.0",
+     "301500000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".booking.cash_agreed",
+     ".booking.cash_agreed_paise",
+     ".booking.summary.cash_bill_raised",
+     ".booking.summary.cash_bill_raised_paise",
+     ".booking.summary.cash_due",
+     ".booking.summary.cash_due_paise"
+    ],
+    "p5_values": [
+     "3015000.0",
+     "301500000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".booking.cash_agreed",
+     ".booking.cash_agreed_paise",
+     ".booking.summary.cash_bill_raised",
+     ".booking.summary.cash_bill_raised_paise",
+     ".booking.summary.cash_due",
+     ".booking.summary.cash_due_paise"
+    ],
+    "p5_values": [
+     "3015000.0",
+     "301500000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/bundle",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".agreement.agreement.override.p5_left_paise",
+     ".agreement.agreement.p5_asked_at",
+     ".agreement.can_ask_full_p5",
+     ".agreement.p5_billed_paise",
+     ".agreement.p5_left_paise",
+     ".agreement.p5_net_paise"
+    ],
+    "p5_values": [
+     "3015000.0",
+     "301500000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".agreement.agreement.override.p5_left_paise",
+     ".agreement.agreement.p5_asked_at",
+     ".agreement.can_ask_full_p5",
+     ".agreement.p5_billed_paise",
+     ".agreement.p5_left_paise",
+     ".agreement.p5_net_paise"
+    ],
+    "p5_values": [
+     "3015000.0",
+     "301500000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".agreement.agreement.override.p5_left_paise",
+     ".agreement.agreement.p5_asked_at",
+     ".agreement.can_ask_full_p5",
+     ".agreement.p5_billed_paise",
+     ".agreement.p5_left_paise",
+     ".agreement.p5_net_paise"
+    ],
+    "p5_values": [
+     "3015000.0",
+     "301500000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/plan-timeline",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/cash-band",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/cancellation-preview",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/refunds",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/actions",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/flat-cost/{id}",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/inventory/flat-card/{id}",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "POST",
+   "path": "/api/flat-cost/{id}/price",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".p5",
+     ".total_p5"
+    ],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".p5",
+     ".total_p5"
+    ],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".p5",
+     ".total_p5"
+    ],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/customers/{id}/panels",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".demands.items[].cash_demand",
+     ".demands.items[].cash_demand_paise",
+     ".demands.items[].paid_parts.cash_open",
+     ".demands.items[].paid_parts.cash_open_paise",
+     ".demands.items[].paid_parts.cash_paid",
+     ".demands.items[].paid_parts.cash_paid_paise"
+    ],
+    "p5_values": [
+     "3015000.0",
+     "301500000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".demands.items[].cash_demand",
+     ".demands.items[].cash_demand_paise",
+     ".demands.items[].paid_parts.cash_open",
+     ".demands.items[].paid_parts.cash_open_paise",
+     ".demands.items[].paid_parts.cash_paid",
+     ".demands.items[].paid_parts.cash_paid_paise"
+    ],
+    "p5_values": [
+     "3015000.0",
+     "301500000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".demands.items[].cash_demand",
+     ".demands.items[].cash_demand_paise",
+     ".demands.items[].paid_parts.cash_open",
+     ".demands.items[].paid_parts.cash_open_paise",
+     ".demands.items[].paid_parts.cash_paid",
+     ".demands.items[].paid_parts.cash_paid_paise"
+    ],
+    "p5_values": [
+     "3015000.0",
+     "301500000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/customers/{id}/payments",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "POST",
+   "path": "/api/bookings/breakdown-preview",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 403,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".cash_agreed",
+     ".cash_agreed_paise",
+     ".demands[].cash_demand",
+     ".demands[].cash_demand_paise",
+     ".demands[].paid_parts.cash_open",
+     ".demands[].paid_parts.cash_open_paise"
+    ],
+    "p5_values": [
+     "2999280.0",
+     "299928000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".cash_agreed",
+     ".cash_agreed_paise",
+     ".demands[].cash_demand",
+     ".demands[].cash_demand_paise",
+     ".demands[].paid_parts.cash_open",
+     ".demands[].paid_parts.cash_open_paise"
+    ],
+    "p5_values": [
+     "2999280.0",
+     "299928000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".cash_agreed",
+     ".cash_agreed_paise",
+     ".demands[].cash_demand",
+     ".demands[].cash_demand_paise",
+     ".demands[].paid_parts.cash_open",
+     ".demands[].paid_parts.cash_open_paise"
+    ],
+    "p5_values": [
+     "2999280.0",
+     "299928000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/ledger",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".booking.cash_agreed",
+     ".booking.cash_agreed_paise",
+     ".booking.summary.cash_bill_raised",
+     ".booking.summary.cash_bill_raised_paise",
+     ".booking.summary.cash_due",
+     ".booking.summary.cash_due_paise"
+    ],
+    "p5_values": [
+     "2999280.0",
+     "299928000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".booking.cash_agreed",
+     ".booking.cash_agreed_paise",
+     ".booking.summary.cash_bill_raised",
+     ".booking.summary.cash_bill_raised_paise",
+     ".booking.summary.cash_due",
+     ".booking.summary.cash_due_paise"
+    ],
+    "p5_values": [
+     "2999280.0",
+     "299928000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".booking.cash_agreed",
+     ".booking.cash_agreed_paise",
+     ".booking.summary.cash_bill_raised",
+     ".booking.summary.cash_bill_raised_paise",
+     ".booking.summary.cash_due",
+     ".booking.summary.cash_due_paise"
+    ],
+    "p5_values": [
+     "2999280.0",
+     "299928000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/bundle",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".agreement.agreement.p5_asked_at",
+     ".agreement.can_ask_full_p5",
+     ".agreement.p5_billed_paise",
+     ".agreement.p5_left_paise",
+     ".agreement.p5_net_paise",
+     ".agreement.p5_received_paise"
+    ],
+    "p5_values": [
+     "2999280.0",
+     "299928000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".agreement.agreement.p5_asked_at",
+     ".agreement.can_ask_full_p5",
+     ".agreement.p5_billed_paise",
+     ".agreement.p5_left_paise",
+     ".agreement.p5_net_paise",
+     ".agreement.p5_received_paise"
+    ],
+    "p5_values": [
+     "2999280.0",
+     "299928000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".agreement.agreement.p5_asked_at",
+     ".agreement.can_ask_full_p5",
+     ".agreement.p5_billed_paise",
+     ".agreement.p5_left_paise",
+     ".agreement.p5_net_paise",
+     ".agreement.p5_received_paise"
+    ],
+    "p5_values": [
+     "2999280.0",
+     "299928000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/plan-timeline",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/cash-band",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/cancellation-preview",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": [
+     "2999280.0",
+     "299928000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": [
+     "2999280.0",
+     "299928000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": [
+     "2999280.0",
+     "299928000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/refunds",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/actions",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/flat-cost/{id}",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/inventory/flat-card/{id}",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "POST",
+   "path": "/api/flat-cost/{id}/price",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".p5",
+     ".total_p5"
+    ],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".p5",
+     ".total_p5"
+    ],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".p5",
+     ".total_p5"
+    ],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/customers/{id}/panels",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".demands.items[].cash_demand",
+     ".demands.items[].cash_demand_paise",
+     ".demands.items[].paid_parts.cash_open",
+     ".demands.items[].paid_parts.cash_open_paise",
+     ".demands.items[].paid_parts.cash_paid",
+     ".demands.items[].paid_parts.cash_paid_paise"
+    ],
+    "p5_values": [
+     "2999280.0",
+     "299928000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".demands.items[].cash_demand",
+     ".demands.items[].cash_demand_paise",
+     ".demands.items[].paid_parts.cash_open",
+     ".demands.items[].paid_parts.cash_open_paise",
+     ".demands.items[].paid_parts.cash_paid",
+     ".demands.items[].paid_parts.cash_paid_paise"
+    ],
+    "p5_values": [
+     "2999280.0",
+     "299928000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".demands.items[].cash_demand",
+     ".demands.items[].cash_demand_paise",
+     ".demands.items[].paid_parts.cash_open",
+     ".demands.items[].paid_parts.cash_open_paise",
+     ".demands.items[].paid_parts.cash_paid",
+     ".demands.items[].paid_parts.cash_paid_paise"
+    ],
+    "p5_values": [
+     "2999280.0",
+     "299928000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/customers/{id}/payments",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": [
+     "2999280.0",
+     "299928000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": [
+     "2999280.0",
+     "299928000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": [
+     "2999280.0",
+     "299928000"
+    ]
+   }
+  },
+  {
+   "m": "POST",
+   "path": "/api/bookings/breakdown-preview",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 403,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".cash_agreed",
+     ".cash_agreed_paise",
+     ".demands[].cash_demand",
+     ".demands[].cash_demand_paise",
+     ".demands[].paid_parts.cash_open",
+     ".demands[].paid_parts.cash_open_paise"
+    ],
+    "p5_values": [
+     "2904780.0",
+     "290478000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".cash_agreed",
+     ".cash_agreed_paise",
+     ".demands[].cash_demand",
+     ".demands[].cash_demand_paise",
+     ".demands[].paid_parts.cash_open",
+     ".demands[].paid_parts.cash_open_paise"
+    ],
+    "p5_values": [
+     "2904780.0",
+     "290478000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".cash_agreed",
+     ".cash_agreed_paise",
+     ".demands[].cash_demand",
+     ".demands[].cash_demand_paise",
+     ".demands[].paid_parts.cash_open",
+     ".demands[].paid_parts.cash_open_paise"
+    ],
+    "p5_values": [
+     "2904780.0",
+     "290478000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/ledger",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".booking.cash_agreed",
+     ".booking.cash_agreed_paise",
+     ".booking.summary.cash_bill_raised",
+     ".booking.summary.cash_bill_raised_paise",
+     ".booking.summary.cash_due",
+     ".booking.summary.cash_due_paise"
+    ],
+    "p5_values": [
+     "2904780.0",
+     "290478000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".booking.cash_agreed",
+     ".booking.cash_agreed_paise",
+     ".booking.summary.cash_bill_raised",
+     ".booking.summary.cash_bill_raised_paise",
+     ".booking.summary.cash_due",
+     ".booking.summary.cash_due_paise"
+    ],
+    "p5_values": [
+     "2904780.0",
+     "290478000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".booking.cash_agreed",
+     ".booking.cash_agreed_paise",
+     ".booking.summary.cash_bill_raised",
+     ".booking.summary.cash_bill_raised_paise",
+     ".booking.summary.cash_due",
+     ".booking.summary.cash_due_paise"
+    ],
+    "p5_values": [
+     "2904780.0",
+     "290478000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/bundle",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".agreement.agreement.p5_asked_at",
+     ".agreement.can_ask_full_p5",
+     ".agreement.p5_billed_paise",
+     ".agreement.p5_left_paise",
+     ".agreement.p5_net_paise",
+     ".agreement.p5_received_paise"
+    ],
+    "p5_values": [
+     "2904780.0",
+     "290478000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".agreement.agreement.p5_asked_at",
+     ".agreement.can_ask_full_p5",
+     ".agreement.p5_billed_paise",
+     ".agreement.p5_left_paise",
+     ".agreement.p5_net_paise",
+     ".agreement.p5_received_paise"
+    ],
+    "p5_values": [
+     "2904780.0",
+     "290478000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".agreement.agreement.p5_asked_at",
+     ".agreement.can_ask_full_p5",
+     ".agreement.p5_billed_paise",
+     ".agreement.p5_left_paise",
+     ".agreement.p5_net_paise",
+     ".agreement.p5_received_paise"
+    ],
+    "p5_values": [
+     "2904780.0",
+     "290478000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/plan-timeline",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/cash-band",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/cancellation-preview",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": [
+     "2904780.0",
+     "290478000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": [
+     "2904780.0",
+     "290478000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": [
+     "2904780.0",
+     "290478000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/refunds",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/actions",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/flat-cost/{id}",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/inventory/flat-card/{id}",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "POST",
+   "path": "/api/flat-cost/{id}/price",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".p5",
+     ".total_p5"
+    ],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".p5",
+     ".total_p5"
+    ],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".p5",
+     ".total_p5"
+    ],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/customers/{id}/panels",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".demands.items[].cash_demand",
+     ".demands.items[].cash_demand_paise",
+     ".demands.items[].paid_parts.cash_open",
+     ".demands.items[].paid_parts.cash_open_paise",
+     ".demands.items[].paid_parts.cash_paid",
+     ".demands.items[].paid_parts.cash_paid_paise"
+    ],
+    "p5_values": [
+     "2904780.0",
+     "290478000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".demands.items[].cash_demand",
+     ".demands.items[].cash_demand_paise",
+     ".demands.items[].paid_parts.cash_open",
+     ".demands.items[].paid_parts.cash_open_paise",
+     ".demands.items[].paid_parts.cash_paid",
+     ".demands.items[].paid_parts.cash_paid_paise"
+    ],
+    "p5_values": [
+     "2904780.0",
+     "290478000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".demands.items[].cash_demand",
+     ".demands.items[].cash_demand_paise",
+     ".demands.items[].paid_parts.cash_open",
+     ".demands.items[].paid_parts.cash_open_paise",
+     ".demands.items[].paid_parts.cash_paid",
+     ".demands.items[].paid_parts.cash_paid_paise"
+    ],
+    "p5_values": [
+     "2904780.0",
+     "290478000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/customers/{id}/payments",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": [
+     "2904780.0",
+     "290478000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": [
+     "2904780.0",
+     "290478000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": [
+     "2904780.0",
+     "290478000"
+    ]
+   }
+  },
+  {
+   "m": "POST",
+   "path": "/api/bookings/breakdown-preview",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 403,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".cash_agreed",
+     ".cash_agreed_paise",
+     ".demands[].cash_demand",
+     ".demands[].cash_demand_paise",
+     ".demands[].paid_parts.cash_open",
+     ".demands[].paid_parts.cash_open_paise"
+    ],
+    "p5_values": [
+     "2756280.0",
+     "275628000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".cash_agreed",
+     ".cash_agreed_paise",
+     ".demands[].cash_demand",
+     ".demands[].cash_demand_paise",
+     ".demands[].paid_parts.cash_open",
+     ".demands[].paid_parts.cash_open_paise"
+    ],
+    "p5_values": [
+     "2756280.0",
+     "275628000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".cash_agreed",
+     ".cash_agreed_paise",
+     ".demands[].cash_demand",
+     ".demands[].cash_demand_paise",
+     ".demands[].paid_parts.cash_open",
+     ".demands[].paid_parts.cash_open_paise"
+    ],
+    "p5_values": [
+     "2756280.0",
+     "275628000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/ledger",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".booking.cash_agreed",
+     ".booking.cash_agreed_paise",
+     ".booking.summary.cash_bill_raised",
+     ".booking.summary.cash_bill_raised_paise",
+     ".booking.summary.cash_due",
+     ".booking.summary.cash_due_paise"
+    ],
+    "p5_values": [
+     "2756280.0",
+     "275628000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".booking.cash_agreed",
+     ".booking.cash_agreed_paise",
+     ".booking.summary.cash_bill_raised",
+     ".booking.summary.cash_bill_raised_paise",
+     ".booking.summary.cash_due",
+     ".booking.summary.cash_due_paise"
+    ],
+    "p5_values": [
+     "2756280.0",
+     "275628000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".booking.cash_agreed",
+     ".booking.cash_agreed_paise",
+     ".booking.summary.cash_bill_raised",
+     ".booking.summary.cash_bill_raised_paise",
+     ".booking.summary.cash_due",
+     ".booking.summary.cash_due_paise"
+    ],
+    "p5_values": [
+     "2756280.0",
+     "275628000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/bundle",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".agreement.can_ask_full_p5",
+     ".agreement.p5_billed_paise",
+     ".agreement.p5_left_paise",
+     ".agreement.p5_net_paise",
+     ".agreement.p5_received_paise",
+     ".agreement.p5_total_paise"
+    ],
+    "p5_values": [
+     "2756280.0",
+     "275628000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".agreement.can_ask_full_p5",
+     ".agreement.p5_billed_paise",
+     ".agreement.p5_left_paise",
+     ".agreement.p5_net_paise",
+     ".agreement.p5_received_paise",
+     ".agreement.p5_total_paise"
+    ],
+    "p5_values": [
+     "2756280.0",
+     "275628000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".agreement.can_ask_full_p5",
+     ".agreement.p5_billed_paise",
+     ".agreement.p5_left_paise",
+     ".agreement.p5_net_paise",
+     ".agreement.p5_received_paise",
+     ".agreement.p5_total_paise"
+    ],
+    "p5_values": [
+     "2756280.0",
+     "275628000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/plan-timeline",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/cash-band",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/cancellation-preview",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/refunds",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/actions",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/flat-cost/{id}",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/inventory/flat-card/{id}",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "POST",
+   "path": "/api/flat-cost/{id}/price",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".p5",
+     ".total_p5"
+    ],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".p5",
+     ".total_p5"
+    ],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".p5",
+     ".total_p5"
+    ],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/customers/{id}/panels",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".demands.items[].cash_demand",
+     ".demands.items[].cash_demand_paise",
+     ".demands.items[].paid_parts.cash_open",
+     ".demands.items[].paid_parts.cash_open_paise",
+     ".demands.items[].paid_parts.cash_paid",
+     ".demands.items[].paid_parts.cash_paid_paise"
+    ],
+    "p5_values": [
+     "2756280.0",
+     "275628000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".demands.items[].cash_demand",
+     ".demands.items[].cash_demand_paise",
+     ".demands.items[].paid_parts.cash_open",
+     ".demands.items[].paid_parts.cash_open_paise",
+     ".demands.items[].paid_parts.cash_paid",
+     ".demands.items[].paid_parts.cash_paid_paise"
+    ],
+    "p5_values": [
+     "2756280.0",
+     "275628000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".demands.items[].cash_demand",
+     ".demands.items[].cash_demand_paise",
+     ".demands.items[].paid_parts.cash_open",
+     ".demands.items[].paid_parts.cash_open_paise",
+     ".demands.items[].paid_parts.cash_paid",
+     ".demands.items[].paid_parts.cash_paid_paise"
+    ],
+    "p5_values": [
+     "2756280.0",
+     "275628000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/customers/{id}/payments",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "POST",
+   "path": "/api/bookings/breakdown-preview",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 403,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".cash_agreed",
+     ".cash_agreed_paise",
+     ".demands[].cash_demand",
+     ".demands[].cash_demand_paise",
+     ".demands[].paid_parts.cash_open",
+     ".demands[].paid_parts.cash_open_paise"
+    ],
+    "p5_values": [
+     "4225500.0",
+     "422550000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".cash_agreed",
+     ".cash_agreed_paise",
+     ".demands[].cash_demand",
+     ".demands[].cash_demand_paise",
+     ".demands[].paid_parts.cash_open",
+     ".demands[].paid_parts.cash_open_paise"
+    ],
+    "p5_values": [
+     "4225500.0",
+     "422550000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".cash_agreed",
+     ".cash_agreed_paise",
+     ".demands[].cash_demand",
+     ".demands[].cash_demand_paise",
+     ".demands[].paid_parts.cash_open",
+     ".demands[].paid_parts.cash_open_paise"
+    ],
+    "p5_values": [
+     "4225500.0",
+     "422550000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/ledger",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".booking.cash_agreed",
+     ".booking.cash_agreed_paise",
+     ".booking.summary.cash_bill_raised",
+     ".booking.summary.cash_bill_raised_paise",
+     ".booking.summary.cash_due",
+     ".booking.summary.cash_due_paise"
+    ],
+    "p5_values": [
+     "4225500.0",
+     "422550000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".booking.cash_agreed",
+     ".booking.cash_agreed_paise",
+     ".booking.summary.cash_bill_raised",
+     ".booking.summary.cash_bill_raised_paise",
+     ".booking.summary.cash_due",
+     ".booking.summary.cash_due_paise"
+    ],
+    "p5_values": [
+     "4225500.0",
+     "422550000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".booking.cash_agreed",
+     ".booking.cash_agreed_paise",
+     ".booking.summary.cash_bill_raised",
+     ".booking.summary.cash_bill_raised_paise",
+     ".booking.summary.cash_due",
+     ".booking.summary.cash_due_paise"
+    ],
+    "p5_values": [
+     "4225500.0",
+     "422550000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/bundle",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".agreement.can_ask_full_p5",
+     ".agreement.p5_billed_paise",
+     ".agreement.p5_left_paise",
+     ".agreement.p5_net_paise",
+     ".agreement.p5_received_paise",
+     ".agreement.p5_total_paise"
+    ],
+    "p5_values": [
+     "4225500.0",
+     "422550000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".agreement.can_ask_full_p5",
+     ".agreement.p5_billed_paise",
+     ".agreement.p5_left_paise",
+     ".agreement.p5_net_paise",
+     ".agreement.p5_received_paise",
+     ".agreement.p5_total_paise"
+    ],
+    "p5_values": [
+     "4225500.0",
+     "422550000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".agreement.can_ask_full_p5",
+     ".agreement.p5_billed_paise",
+     ".agreement.p5_left_paise",
+     ".agreement.p5_net_paise",
+     ".agreement.p5_received_paise",
+     ".agreement.p5_total_paise"
+    ],
+    "p5_values": [
+     "4225500.0",
+     "422550000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/plan-timeline",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/cash-band",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/cancellation-preview",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/refunds",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/actions",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/flat-cost/{id}",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/inventory/flat-card/{id}",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "POST",
+   "path": "/api/flat-cost/{id}/price",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".p5",
+     ".total_p5"
+    ],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".p5",
+     ".total_p5"
+    ],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".p5",
+     ".total_p5"
+    ],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/customers/{id}/panels",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".demands.items[].cash_demand",
+     ".demands.items[].cash_demand_paise",
+     ".demands.items[].paid_parts.cash_open",
+     ".demands.items[].paid_parts.cash_open_paise",
+     ".demands.items[].paid_parts.cash_paid",
+     ".demands.items[].paid_parts.cash_paid_paise"
+    ],
+    "p5_values": [
+     "4225500.0",
+     "422550000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".demands.items[].cash_demand",
+     ".demands.items[].cash_demand_paise",
+     ".demands.items[].paid_parts.cash_open",
+     ".demands.items[].paid_parts.cash_open_paise",
+     ".demands.items[].paid_parts.cash_paid",
+     ".demands.items[].paid_parts.cash_paid_paise"
+    ],
+    "p5_values": [
+     "4225500.0",
+     "422550000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".demands.items[].cash_demand",
+     ".demands.items[].cash_demand_paise",
+     ".demands.items[].paid_parts.cash_open",
+     ".demands.items[].paid_parts.cash_open_paise",
+     ".demands.items[].paid_parts.cash_paid",
+     ".demands.items[].paid_parts.cash_paid_paise"
+    ],
+    "p5_values": [
+     "4225500.0",
+     "422550000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/customers/{id}/payments",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "POST",
+   "path": "/api/bookings/breakdown-preview",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 403,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".cash_agreed",
+     ".cash_agreed_paise",
+     ".demands[].cash_demand",
+     ".demands[].cash_demand_paise",
+     ".demands[].paid_parts.cash_open",
+     ".demands[].paid_parts.cash_open_paise"
+    ],
+    "p5_values": [
+     "923860.0",
+     "92386000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".cash_agreed",
+     ".cash_agreed_paise",
+     ".demands[].cash_demand",
+     ".demands[].cash_demand_paise",
+     ".demands[].paid_parts.cash_open",
+     ".demands[].paid_parts.cash_open_paise"
+    ],
+    "p5_values": [
+     "923860.0",
+     "92386000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".cash_agreed",
+     ".cash_agreed_paise",
+     ".demands[].cash_demand",
+     ".demands[].cash_demand_paise",
+     ".demands[].paid_parts.cash_open",
+     ".demands[].paid_parts.cash_open_paise"
+    ],
+    "p5_values": [
+     "923860.0",
+     "92386000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/ledger",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".booking.cash_agreed",
+     ".booking.cash_agreed_paise",
+     ".booking.summary.cash_bill_raised",
+     ".booking.summary.cash_bill_raised_paise",
+     ".booking.summary.cash_due",
+     ".booking.summary.cash_due_paise"
+    ],
+    "p5_values": [
+     "923860.0",
+     "92386000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".booking.cash_agreed",
+     ".booking.cash_agreed_paise",
+     ".booking.summary.cash_bill_raised",
+     ".booking.summary.cash_bill_raised_paise",
+     ".booking.summary.cash_due",
+     ".booking.summary.cash_due_paise"
+    ],
+    "p5_values": [
+     "923860.0",
+     "92386000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".booking.cash_agreed",
+     ".booking.cash_agreed_paise",
+     ".booking.summary.cash_bill_raised",
+     ".booking.summary.cash_bill_raised_paise",
+     ".booking.summary.cash_due",
+     ".booking.summary.cash_due_paise"
+    ],
+    "p5_values": [
+     "923860.0",
+     "92386000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/bundle",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".agreement.can_ask_full_p5",
+     ".agreement.p5_billed_paise",
+     ".agreement.p5_left_paise",
+     ".agreement.p5_net_paise",
+     ".agreement.p5_received_paise",
+     ".agreement.p5_total_paise"
+    ],
+    "p5_values": [
+     "923860.0",
+     "92386000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".agreement.can_ask_full_p5",
+     ".agreement.p5_billed_paise",
+     ".agreement.p5_left_paise",
+     ".agreement.p5_net_paise",
+     ".agreement.p5_received_paise",
+     ".agreement.p5_total_paise"
+    ],
+    "p5_values": [
+     "923860.0",
+     "92386000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".agreement.can_ask_full_p5",
+     ".agreement.p5_billed_paise",
+     ".agreement.p5_left_paise",
+     ".agreement.p5_net_paise",
+     ".agreement.p5_received_paise",
+     ".agreement.p5_total_paise"
+    ],
+    "p5_values": [
+     "923860.0",
+     "92386000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/plan-timeline",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/cash-band",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/cancellation-preview",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/refunds",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/actions",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/flat-cost/{id}",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/inventory/flat-card/{id}",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "POST",
+   "path": "/api/flat-cost/{id}/price",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".p5",
+     ".total_p5"
+    ],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".p5",
+     ".total_p5"
+    ],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".p5",
+     ".total_p5"
+    ],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/customers/{id}/panels",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".demands.items[].cash_demand",
+     ".demands.items[].cash_demand_paise",
+     ".demands.items[].paid_parts.cash_open",
+     ".demands.items[].paid_parts.cash_open_paise",
+     ".demands.items[].paid_parts.cash_paid",
+     ".demands.items[].paid_parts.cash_paid_paise"
+    ],
+    "p5_values": [
+     "923860.0",
+     "92386000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".demands.items[].cash_demand",
+     ".demands.items[].cash_demand_paise",
+     ".demands.items[].paid_parts.cash_open",
+     ".demands.items[].paid_parts.cash_open_paise",
+     ".demands.items[].paid_parts.cash_paid",
+     ".demands.items[].paid_parts.cash_paid_paise"
+    ],
+    "p5_values": [
+     "923860.0",
+     "92386000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".demands.items[].cash_demand",
+     ".demands.items[].cash_demand_paise",
+     ".demands.items[].paid_parts.cash_open",
+     ".demands.items[].paid_parts.cash_open_paise",
+     ".demands.items[].paid_parts.cash_paid",
+     ".demands.items[].paid_parts.cash_paid_paise"
+    ],
+    "p5_values": [
+     "923860.0",
+     "92386000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/customers/{id}/payments",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "POST",
+   "path": "/api/bookings/breakdown-preview",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 403,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".agreement_revisions[].after.cash_agreed",
+     ".agreement_revisions[].after.cash_agreed_paise",
+     ".agreement_revisions[].before.cash_agreed",
+     ".agreement_revisions[].before.cash_agreed_paise",
+     ".cash_agreed",
+     ".cash_agreed_paise"
+    ],
+    "p5_values": [
+     "1471350.0",
+     "147135000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".agreement_revisions[].after.cash_agreed",
+     ".agreement_revisions[].after.cash_agreed_paise",
+     ".agreement_revisions[].before.cash_agreed",
+     ".agreement_revisions[].before.cash_agreed_paise",
+     ".cash_agreed",
+     ".cash_agreed_paise"
+    ],
+    "p5_values": [
+     "1471350.0",
+     "147135000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".agreement_revisions[].after.cash_agreed",
+     ".agreement_revisions[].after.cash_agreed_paise",
+     ".agreement_revisions[].before.cash_agreed",
+     ".agreement_revisions[].before.cash_agreed_paise",
+     ".cash_agreed",
+     ".cash_agreed_paise"
+    ],
+    "p5_values": [
+     "1471350.0",
+     "147135000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/ledger",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".booking.cash_agreed",
+     ".booking.cash_agreed_paise",
+     ".booking.summary.cash_bill_raised",
+     ".booking.summary.cash_bill_raised_paise",
+     ".booking.summary.cash_due",
+     ".booking.summary.cash_due_paise"
+    ],
+    "p5_values": [
+     "1471350.0",
+     "147135000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".booking.cash_agreed",
+     ".booking.cash_agreed_paise",
+     ".booking.summary.cash_bill_raised",
+     ".booking.summary.cash_bill_raised_paise",
+     ".booking.summary.cash_due",
+     ".booking.summary.cash_due_paise"
+    ],
+    "p5_values": [
+     "1471350.0",
+     "147135000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".booking.cash_agreed",
+     ".booking.cash_agreed_paise",
+     ".booking.summary.cash_bill_raised",
+     ".booking.summary.cash_bill_raised_paise",
+     ".booking.summary.cash_due",
+     ".booking.summary.cash_due_paise"
+    ],
+    "p5_values": [
+     "1471350.0",
+     "147135000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/bundle",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".agreement.can_ask_full_p5",
+     ".agreement.p5_billed_paise",
+     ".agreement.p5_left_paise",
+     ".agreement.p5_net_paise",
+     ".agreement.p5_received_paise",
+     ".agreement.p5_total_paise"
+    ],
+    "p5_values": [
+     "1471350.0",
+     "147135000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".agreement.can_ask_full_p5",
+     ".agreement.p5_billed_paise",
+     ".agreement.p5_left_paise",
+     ".agreement.p5_net_paise",
+     ".agreement.p5_received_paise",
+     ".agreement.p5_total_paise"
+    ],
+    "p5_values": [
+     "1471350.0",
+     "147135000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".agreement.can_ask_full_p5",
+     ".agreement.p5_billed_paise",
+     ".agreement.p5_left_paise",
+     ".agreement.p5_net_paise",
+     ".agreement.p5_received_paise",
+     ".agreement.p5_total_paise"
+    ],
+    "p5_values": [
+     "1471350.0",
+     "147135000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/plan-timeline",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/cash-band",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/cancellation-preview",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/refunds",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings/{id}/actions",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/flat-cost/{id}",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/inventory/flat-card/{id}",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "POST",
+   "path": "/api/flat-cost/{id}/price",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".p5",
+     ".total_p5"
+    ],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".p5",
+     ".total_p5"
+    ],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".p5",
+     ".total_p5"
+    ],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/customers/{id}/panels",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".demands.items[].cash_demand",
+     ".demands.items[].cash_demand_paise",
+     ".demands.items[].paid_parts.cash_open",
+     ".demands.items[].paid_parts.cash_open_paise",
+     ".demands.items[].paid_parts.cash_paid",
+     ".demands.items[].paid_parts.cash_paid_paise"
+    ],
+    "p5_values": [
+     "1471350.0",
+     "147135000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".demands.items[].cash_demand",
+     ".demands.items[].cash_demand_paise",
+     ".demands.items[].paid_parts.cash_open",
+     ".demands.items[].paid_parts.cash_open_paise",
+     ".demands.items[].paid_parts.cash_paid",
+     ".demands.items[].paid_parts.cash_paid_paise"
+    ],
+    "p5_values": [
+     "1471350.0",
+     "147135000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".demands.items[].cash_demand",
+     ".demands.items[].cash_demand_paise",
+     ".demands.items[].paid_parts.cash_open",
+     ".demands.items[].paid_parts.cash_open_paise",
+     ".demands.items[].paid_parts.cash_paid",
+     ".demands.items[].paid_parts.cash_paid_paise"
+    ],
+    "p5_values": [
+     "1471350.0",
+     "147135000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/customers/{id}/payments",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "POST",
+   "path": "/api/bookings/breakdown-preview",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 403,
+    "p5_keys": [],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/bookings?page_size=50",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".items[].cash_agreed",
+     ".items[].cash_agreed_paise",
+     ".items[].pricing.price.p5",
+     ".items[].pricing.price.total_p5",
+     ".items[].summary.cash_bill_raised",
+     ".items[].summary.cash_bill_raised_paise"
+    ],
+    "p5_values": [
+     "2904780.0",
+     "290478000",
+     "2999280.0"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".items[].cash_agreed",
+     ".items[].cash_agreed_paise",
+     ".items[].pricing.price.p5",
+     ".items[].pricing.price.total_p5",
+     ".items[].summary.cash_bill_raised",
+     ".items[].summary.cash_bill_raised_paise"
+    ],
+    "p5_values": [
+     "2904780.0",
+     "290478000",
+     "2999280.0"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".items[].cash_agreed",
+     ".items[].cash_agreed_paise",
+     ".items[].pricing.price.p5",
+     ".items[].pricing.price.total_p5",
+     ".items[].summary.cash_bill_raised",
+     ".items[].summary.cash_bill_raised_paise"
+    ],
+    "p5_values": [
+     "2904780.0",
+     "290478000",
+     "2999280.0"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/payments?page_size=50",
+   "owner": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": [
+     "2904780.0",
+     "290478000"
+    ]
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": [
+     "2904780.0",
+     "290478000"
+    ]
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [],
+    "p5_values": [
+     "2904780.0",
+     "290478000"
+    ]
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/payments/demands",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".items[].cash_demand",
+     ".items[].cash_demand_paise",
+     ".items[].paid_parts.cash_open",
+     ".items[].paid_parts.cash_open_paise",
+     ".items[].paid_parts.cash_paid",
+     ".items[].paid_parts.cash_paid_paise"
+    ],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".items[].cash_demand",
+     ".items[].cash_demand_paise",
+     ".items[].paid_parts.cash_open",
+     ".items[].paid_parts.cash_open_paise",
+     ".items[].paid_parts.cash_paid",
+     ".items[].paid_parts.cash_paid_paise"
+    ],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".items[].cash_demand",
+     ".items[].cash_demand_paise",
+     ".items[].paid_parts.cash_open",
+     ".items[].paid_parts.cash_open_paise",
+     ".items[].paid_parts.cash_paid",
+     ".items[].paid_parts.cash_paid_paise"
+    ],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/demands/register",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".groups[].projects[].totals.cash_paise",
+     ".groups[].projects[].towers[].rows[].cash_paise",
+     ".groups[].projects[].towers[].totals.cash_paise",
+     ".groups[].totals.cash_paise",
+     ".totals.cash_paise"
+    ],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".groups[].projects[].totals.cash_paise",
+     ".groups[].projects[].towers[].rows[].cash_paise",
+     ".groups[].projects[].towers[].totals.cash_paise",
+     ".groups[].totals.cash_paise",
+     ".totals.cash_paise"
+    ],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 403,
+    "p5_keys": [],
+    "p5_values": []
+   }
+  },
+  {
+   "m": "GET",
+   "path": "/api/dashboard",
+   "owner": {
+    "status": 200,
+    "p5_keys": [
+     ".collections.month.Cash",
+     ".collections.month.Cash_paise",
+     ".collections.today.Cash",
+     ".collections.today.Cash_paise"
+    ],
+    "p5_values": []
+   },
+   "accounts": {
+    "status": 200,
+    "p5_keys": [
+     ".collections.month.Cash",
+     ".collections.month.Cash_paise",
+     ".collections.today.Cash",
+     ".collections.today.Cash_paise"
+    ],
+    "p5_values": []
+   },
+   "sales": {
+    "status": 200,
+    "p5_keys": [
+     ".collections.month.Cash",
+     ".collections.month.Cash_paise",
+     ".collections.today.Cash",
+     ".collections.today.Cash_paise"
+    ],
+    "p5_values": []
+   }
+  }
+ ]
+}

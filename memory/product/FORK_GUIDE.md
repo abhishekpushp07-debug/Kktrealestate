@@ -526,6 +526,13 @@ Kept for reference. The status above supersedes it.
 
 ## 7. Key architecture facts (for briefs)
 - **Multi-company:** request-scoped company context. 112 collections are enforced by the company guard (MC1), with a 5-minute sweep re-stamping any company-less row. Per-company counters, indexes and storage prefixes. `tools/isolation_proof.py` + `tests/test_mc3_isolation.py` are permanent release gates.
+- **P5 visibility (WP5, orchestrator 2026-12-14; a product rule, overview.md F-79):**
+  - booking/payment screens → the booking and finance roles, by their route rights. Sales books deals with a cash part, and Sales/Accounts see the P5/Account split there;
+  - company-wide P5 reports/books (cash-vs-account, Universal/UB5, P5 chapters) → the P5 right (`reports.cash_vs_account.view`) only;
+  - owner-app Present mode → never;
+  - the owner app follows the same rule. In BKA3c the app's `/sales/flats/{id}/price` + wizard get website parity (people with the booking right see and enter the split). bka1b's stricter Account-only price route is aligned there.
+  - Booking-level P5 routes (where P5 lives; WP5 sweep, qa/phaseWP5): GET /bookings (list), /bookings/{id}, /bookings/{id}/ledger, /bookings/{id}/bundle, /bookings/{id}/cancellation-preview, /customers/{id}/panels, /customers/{id}/payments, /payments (list), /payments/demands, /demands/register, /dashboard (collections Cash), POST /flat-cost/{id}/price.
+  - Backlog, for the owner to judge (not now): **C-idea**, hide booking-level P5 from roles that have view rights but neither booking create nor finance rights.
 - **Home company:** KKT, which uses **P5** wording (never "Cash"). Account-only users must never see P5 data, labels, amounts, modes or hints. Other companies use Standard English ("Cash", "Cash Day Book"), the ₹2,00,000 cash band (warning only) and the booking Include/Ignore pop-up.
 - **Report access:**
   - `services/report_access.may_open` / `may_export` (own codes + shared codes);
