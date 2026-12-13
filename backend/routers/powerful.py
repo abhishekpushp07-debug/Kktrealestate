@@ -403,27 +403,50 @@ async def export_section(
             background or len(out["customers"]) > BOOK_SYNC
         ):  # REQ-784: a big book builds in the background, with progress
             return await _book_job(user, fd, out, line)
-        data = await ttlcache.cached(
-            _key(code, user, fd, today, ":book"), CACHE_S, _async_book(user, fd, out, line), local=True
-        )
+        res = await export_pool.reserve()  # BW1-r1: the shared worker is busy → the same book, as a job
+        if res is None:
+            job = await _book_job(user, fd, out, line)
+            await write_audit(
+                user, "report.powerful.export", "powerful_report", code, after={"format": fmt}, ip=client_ip(request)
+            )
+            return job
+        try:
+            data = await ttlcache.cached(
+                _key(code, user, fd, today, ":book"), CACHE_S, _async_book(user, fd, out, line, res), local=True
+            )
+        finally:
+            res.release()
     else:
         if code == "CUS-1":
             out["book_rows"] = [{**b, "customer": c["customer"]} for c in out["customers"] for b in c["bookings"]]
-        data = await ttlcache.cached(
-            _key(code, user, fd, today, f":{fmt}"), CACHE_S, _async(build, code, out, line), local=True
-        )
+        key = _key(code, user, fd, today, f":{fmt}")
+        res = await export_pool.reserve()  # BW1-r1: the shared worker is busy → this export becomes a book job
+        if res is None:
+            job = await _file_job(user, code, fmt, key, _async(build, code, out, line), _name(code, out, today))
+            await write_audit(
+                user, "report.powerful.export", "powerful_report", code, after={"format": fmt}, ip=client_ip(request)
+            )
+            return job
+        try:
+            data = await ttlcache.cached(key, CACHE_S, _async(build, code, out, line, res=res), local=True)
+        finally:
+            res.release()
     await write_audit(
         user, "report.powerful.export", "powerful_report", code, after={"format": fmt}, ip=client_ip(request)
     )
-    name = (
-        f"{code}-{out['name'].replace(' ', '-').replace('&', 'and')}-{out.get('to_date') or out.get('as_of') or today}"
-    )
+    name = _name(code, out, today)
     return Response(
         data, media_type=MEDIA[fmt], headers={"Content-Disposition": f'attachment; filename="{name}.{fmt}"'}
     )
 
 
 BOOK_SYNC = 150
+
+
+def _name(code: str, out: dict, today: str) -> str:
+    return (
+        f"{code}-{out['name'].replace(' ', '-').replace('&', 'and')}-{out.get('to_date') or out.get('as_of') or today}"
+    )
 
 
 async def _book_lines(user: dict, fd: dict, out: dict) -> dict:
@@ -434,31 +457,52 @@ async def _book_lines(user: dict, fd: dict, out: dict) -> dict:
     return _strip_p5(lines, out["account_only"])
 
 
-def _async_book(user, fd, out, line):
+def _async_book(user, fd, out, line, res=None):
     async def run_():
-        return await export_pool.run(export.book_pdf, out, await _book_lines(user, fd, out), line)
+        return await export_pool.run(export.book_pdf, out, await _book_lines(user, fd, out), line, res=res)
 
     return run_
 
 
 async def _book_job(user: dict, fd: dict, out: dict, line: str) -> Response:
     """The existing report_books store (Universal books): one job row + chunks, status polled by the screen."""
+
+    async def render(jid):
+        lines = await _book_lines(user, fd, out)
+        await db.report_books.update_one({"id": jid}, {"$set": {"progress": 30}})
+        return await export_pool.run(export.book_pdf, out, lines, line)
+
+    n = len(out["customers"])
+    extra = {"key": f"CUS-1:{uuid.uuid4()}", "title": "Customer 360 Statement Book", "format": "pdf", "customers": n}
+    return await _job(user, extra, render, f"Preparing {n} statements…")
+
+
+async def _file_job(user: dict, code: str, fmt: str, key: str, compute, filename: str) -> Response:
+    """BW1-r1: a quick export that found the shared worker busy — the same file, built as a book job (the CUS-1
+    contract: 202 + job, polled at /powerful/books/{id}); the cache key is the quick export's own."""
+
+    async def render(_jid):
+        return await ttlcache.cached(key, CACHE_S, compute, local=True)
+
+    extra = {"key": f"{code}:{uuid.uuid4()}", "title": filename, "format": fmt, "code": code,
+             "filename": f"{filename}.{fmt}"}  # fmt: skip
+    return await _job(user, extra, render, "Preparing your file…")
+
+
+async def _job(user: dict, extra: dict, render, message: str) -> Response:
     import asyncio
 
     from routers.universal import BOOT, CHUNK, _disk_ok
 
-    n = len(out["customers"])
-    job = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "kind": "powerful", "key": f"CUS-1:{uuid.uuid4()}",
-           "status": "running", "progress": 5, "boot": BOOT, "title": "Customer 360 Statement Book", "format": "pdf",
-           "customers": n, "by": user["id"], "created_at": now_iso(), "created_at_dt": datetime.now(UTC)}  # fmt: skip
+    job = {"id": str(uuid.uuid4()), "company_id": user["company_id"], "kind": "powerful", "status": "running",
+           "progress": 5, "boot": BOOT, **extra, "by": user["id"], "created_at": now_iso(),
+           "created_at_dt": datetime.now(UTC)}  # fmt: skip
     await db.report_books.insert_one(dict(job))
 
     async def build():
         jid = job["id"]
         try:
-            lines = await _book_lines(user, fd, out)
-            await db.report_books.update_one({"id": jid}, {"$set": {"progress": 30}})
-            data = await export_pool.run(export.book_pdf, out, lines, line)
+            data = await render(jid)
             if not _disk_ok():
                 raise RuntimeError("DISK_LOW: /app below 1.5 GB free")
             for k, i in enumerate(range(0, len(data), CHUNK)):
@@ -474,7 +518,7 @@ async def _book_job(user: dict, fd: dict, out: dict, line: str) -> Response:
     TASKS.add(t := asyncio.create_task(build()))
     t.add_done_callback(TASKS.discard)
     job.pop("created_at_dt")
-    job["message"] = f"Preparing {n} statements…"
+    job["message"] = message
     return JSONResponse(job, status_code=202)
 
 
@@ -486,6 +530,7 @@ async def _book(book_id: str, user: dict) -> dict:
 
     j = await db.report_books.find_one({"id": book_id, "company_id": user["company_id"], "kind": "powerful"},
                                        {"_id": 0, "created_at_dt": 0})  # fmt: skip
+    _allow(user, (j or {}).get("code") or "CUS-1")  # BW1-r1: a converted export keeps its own report's access
     if not j:
         raise ApiError(404, "Book not found", "NOT_FOUND")
     if j["status"] == "running" and j.get("boot") != BOOT:
@@ -496,8 +541,7 @@ async def _book(book_id: str, user: dict) -> dict:
 
 @router.get("/books/{book_id}")
 async def book_status(book_id: str, user: dict = Depends(VIEW)):
-    _allow(user, "CUS-1")
-    j = await _book(book_id, user)
+    j = await _book(book_id, user)  # BW1-r1: the job's own report decides the access (CUS-1 books: as before)
     if j["status"] == "stopped":
         j["message"] = "Build stopped — try again"
     return j
@@ -505,22 +549,23 @@ async def book_status(book_id: str, user: dict = Depends(VIEW)):
 
 @router.get("/books/{book_id}/file")
 async def book_file(book_id: str, user: dict = Depends(VIEW)):
-    _allow(user, "CUS-1")
     j = await _book(book_id, user)
     if j["status"] != "done":
         raise ApiError(409, "The book is not ready yet", "NOT_READY")
     parts = [
         c["data"] async for c in db.report_book_chunks.find({"book_id": book_id}, {"_id": 0, "data": 1}).sort("n", 1)
     ]
-    name = f"CUS-1-Customer-360-Statement-Book-{fin1.clock.today().isoformat()}.pdf"
+    name = j.get("filename") or f"CUS-1-Customer-360-Statement-Book-{fin1.clock.today().isoformat()}.pdf"
     return Response(
-        b"".join(parts), media_type=MEDIA["pdf"], headers={"Content-Disposition": f'attachment; filename="{name}"'}
+        b"".join(parts),
+        media_type=MEDIA[j.get("format") or "pdf"],
+        headers={"Content-Disposition": f'attachment; filename="{name}"'},
     )
 
 
-def _async(fn, *a):
+def _async(fn, *a, res=None):
     async def run_():
-        return await export_pool.run(fn, *a)
+        return await export_pool.run(fn, *a, res=res)
 
     return run_
 
