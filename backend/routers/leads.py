@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Request
 from pydantic import Field, field_validator
 
 from db import db
-from deps import require, require_any
+from deps import ensure_project_access, require, require_any
 from models_out import LeadsOut, LeadsOutPage
 from services import clock, follow_up
 from services.gapless import CUSTOMER, LEAD
@@ -92,6 +92,8 @@ async def list_leads(
     created_to: str | None = None,
     user: dict = Depends(require("sales.lead.view")),
 ):
+    if project_id:
+        ensure_project_access(user, project_id)  # WPS: a project outside the scope is 404
     q = {"company_id": user["company_id"], **search_filter(params.search, ["name", "phone", "lead_number", "email"])}
     if source:
         q["source"] = source
@@ -166,6 +168,8 @@ async def board(
     user: dict = Depends(require("sales.lead.view")),
 ):
     """Kanban columns, paged per column (Phase E0): first paint ships `per_column` newest leads per stage; `?stage=X&page=N` loads more for one column."""
+    if project_id:
+        ensure_project_access(user, project_id)  # WPS: a project outside the scope is 404
     q = {"company_id": user["company_id"]}
     if project_id:
         q["project_id"] = project_id

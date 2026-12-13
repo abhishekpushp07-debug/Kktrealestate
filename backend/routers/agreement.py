@@ -113,6 +113,8 @@ async def agreement_desk(
     user: dict = Depends(require_any("sales.agreement.view", *MARK)),
 ):
     """REQ-541: the Agreement desk (Excel / Elite PDF via `format`). counts_only: just the Home strip's figures (5S S2)."""
+    if project_id:
+        ensure_project_access(user, project_id)  # WPS: a project outside the scope is 404
     from fastapi import Response
 
     d = await AG.desk(user, project_id, block_id, status, family)

@@ -596,6 +596,8 @@ async def list_assignments(
     payment_plan_id: str | None = None,
     user: dict = Depends(require("masters.payment_plan.view")),
 ):
+    if project_id:
+        ensure_project_access(user, project_id)  # WPS: a project outside the scope is 404
     q = {"company_id": user["company_id"], "is_active": True}
     if project_id:
         q["project_id"] = project_id
@@ -702,6 +704,8 @@ async def applicable_plans(project_id: str, block_id: str) -> list[dict]:
 async def block_payment_plans(
     project_id: str, block_id: str, user: dict = Depends(require("masters.payment_plan.view"))
 ):
+    if project_id:
+        ensure_project_access(user, project_id)  # WPS: a project outside the scope is 404
     return {"items": await applicable_plans(project_id, block_id)}
 
 

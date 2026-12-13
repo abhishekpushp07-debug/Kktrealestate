@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Request
 from pydantic import Field
 
 from db import db
-from deps import project_scope_filter, require
+from deps import ensure_project_access, project_scope_filter, require
 from event_registry import EVENTS, SURFACE_CACHE
 from events import MONEY_ENTITIES
 from services import clock
@@ -49,6 +49,7 @@ async def list_refunds(
     if status:
         q["status"] = {"$in": status.split(",")}
     if project_id:
+        ensure_project_access(user, project_id)  # WPS: not another project's rows
         q["project_id"] = project_id
     res = await paginate(
         db.refunds, q, params, params.sort_spec(["created_at", "paid_date", "amount_paise", "status"], "-created_at")

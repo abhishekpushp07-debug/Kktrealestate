@@ -8,6 +8,7 @@ import uuid
 import pytest
 import requests
 
+from permissions import ALL_PERMISSIONS
 from tests.conftest import BASE, session_token
 
 
@@ -31,7 +32,7 @@ def one_project(admin_headers):
     role_id = f"role-wps-{uuid.uuid4()}"
     db.roles.insert_one({"id": role_id, "company_id": company, "name": f"WPS {role_id[-4:]}", "is_system": False,
                          "is_active": True, "version": 1,
-                         "permissions": ["masters.project.view", "sales.booking.create"]})  # fmt: skip
+                         "permissions": list(ALL_PERMISSIONS)})  # fmt: skip  # every right: no 403 hides a route
     email = f"wps-{uuid.uuid4().hex[:8]}@kkt.in"
     r = requests.post(f"{BASE}/api/users", headers=admin_headers, timeout=30,
                       json={"name": "WPS Scoped", "email": email, "phone": f"94{uuid.uuid4().int % 10**8:08d}",
@@ -66,3 +67,34 @@ def test_the_persons_own_project_still_answers(one_project):
 def test_full_scope_people_see_every_project(admin_headers, one_project):
     for p, f in (one_project["mine"], one_project["other"]):
         assert [r.status_code for r in _three(admin_headers, p, f)] == [200, 200, 200]
+
+
+BY_PROJECT = ["/api/payments/demands", "/api/refunds", "/api/site-visits", "/api/site-visits/export",
+              "/api/inventory/reports/hold-register", "/api/inventory/reports/landowner-share", "/api/reports/hold-register",
+              "/api/reports/landowner-share", "/api/reports/inventory-control", "/api/reports/masked-inventory",
+              "/api/bookings/agreement-desk/list", "/api/payment-plan-assignments", "/api/demands/register", "/api/demands/kpis",
+              "/api/leads", "/api/leads/board", "/api/stage-plans", "/api/payment-plans/structured", "/api/reports/service-sla",
+              "/api/reports/construction-progress", "/api/reports/site-visits", "/api/reports/construction-vs-plan",
+              "/api/reports/discount-register"]  # fmt: skip
+
+
+@pytest.fixture(scope="module")
+def broad(one_project):
+    return one_project
+
+
+@pytest.mark.parametrize("path", BY_PROJECT)
+def test_every_wps_route_refuses_another_projects_id(broad, path):
+    h, (other, _f) = broad["h"], broad["other"]
+    r = requests.get(f"{BASE}{path}", params={"project_id": other}, headers=h, timeout=60)
+    assert r.status_code == 404 and r.json()["code"] == "NOT_FOUND", (path, r.status_code, r.text[:200])
+    mine = requests.get(f"{BASE}{path}", params={"project_id": broad["mine"][0]}, headers=h, timeout=60)
+    assert mine.status_code == 200, (path, mine.status_code, mine.text[:200])
+
+
+def test_block_payment_plans_refuse_another_project(broad):
+    db = _db()
+    other = broad["other"][0]
+    b = db.blocks.find_one({"project_id": other, "is_active": True}, {"id": 1})
+    r = requests.get(f"{BASE}/api/projects/{other}/blocks/{b['id']}/payment-plans", headers=broad["h"], timeout=30)
+    assert r.status_code == 404

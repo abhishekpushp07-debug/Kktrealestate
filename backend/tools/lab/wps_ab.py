@@ -12,12 +12,21 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from oa2_common import Lab, wait
 
-LINE = re.compile(rb'"(line_id|request_id)":"[^"]*"')  # a fresh id per call
+LINE = re.compile(rb'"(line_id|request_id|generated_at|as_of|computed_at|server_time)":"[^"]*"')  # fresh per call
+
+
+def same_json(ra, rb) -> bool:
+    try:
+        return json.loads(LINE.sub(b"", ra.content)) == json.loads(LINE.sub(b"", rb.content))
+    except ValueError:
+        return False
 
 
 def ask(L, who, m, path, q, body):
     while True:  # 429 (the website's per-person limit on breakdown-preview) → wait Retry-After, ask again
-        r = L.s.request(m, L.B + path, params=q, json=body, headers={"Authorization": "Bearer " + L.tok[who]}, timeout=120)
+        r = L.s.request(
+            m, L.B + path, params=q, json=body, headers={"Authorization": "Bearer " + L.tok[who]}, timeout=120
+        )
         if r.status_code == 401:
             L.tok[who] = L.login(who)
             continue
@@ -52,9 +61,31 @@ def main():
         "partner": {"other_404": 0, "other_not_404": [], "own_200": 0, "own_not_200": []},
     }
 
+    blocks = {
+        b["project_id"]: b["id"]
+        for b in A.db.blocks.find({"company_id": home, "is_active": True}, {"id": 1, "project_id": 1})
+    }
+    by_project = ["/api/inventory/summary", "/api/payments/demands", "/api/refunds", "/api/site-visits", "/api/site-visits/export",
+                  "/api/inventory/reports/hold-register", "/api/inventory/reports/landowner-share", "/api/reports/hold-register",
+                  "/api/reports/landowner-share", "/api/reports/inventory-control", "/api/bookings/agreement-desk/list",
+                  "/api/payment-plan-assignments", "/api/demands/register", "/api/demands/kpis", "/api/leads", "/api/leads/board",
+                  "/api/stage-plans", "/api/payment-plans/structured", "/api/reports/service-sla", "/api/reports/construction-progress",
+                  "/api/reports/site-visits", "/api/reports/construction-vs-plan", "/api/reports/discount-register"]  # fmt: skip
+
     def calls(p_or_f):
         if isinstance(p_or_f, str):
-            return [("GET", "/api/inventory/summary", {"project_id": p_or_f}, None)]
+            out = [("GET", u, {"project_id": p_or_f}, None) for u in by_project]
+            out.append(
+                (
+                    "GET",
+                    "/api/site-visits/calendar",
+                    {"project_id": p_or_f, "date_from": "2020-01-01", "date_to": "2030-12-31"},
+                    None,
+                )
+            )
+            if p_or_f in blocks:
+                out.append(("GET", f"/api/projects/{p_or_f}/blocks/{blocks[p_or_f]}/payment-plans", None, None))
+            return out
         f = p_or_f
         return [("GET", f"/api/inventory/flat-card/{f['id']}", None, None),
                 ("POST", "/api/bookings/breakdown-preview", None,
@@ -67,6 +98,8 @@ def main():
                 R["calls"] += 1
                 if (ra.status_code, LINE.sub(b"", ra.content)) == (rb.status_code, LINE.sub(b"", rb.content)):
                     R["byte_equal"] += 1
+                elif ra.status_code == rb.status_code and same_json(ra, rb):
+                    R["json_equal"] = R.get("json_equal", 0) + 1  # same values, other key order (a $group's totals)
                 else:
                     R["diffs"].append([who, path, ra.status_code, rb.status_code])
     mine = set(A.user("partner").get("project_scope") or [])
@@ -75,6 +108,9 @@ def main():
         for m, path, q, body in calls(x):
             st = ask(B, "partner", m, path, q, body).status_code
             k = "own" if own else "other"
+            if st == 403:  # the partner's own role lacks that route's right: nothing to prove either way
+                R["partner"]["no_right"] = R["partner"].get("no_right", 0) + 1
+                continue
             ok = st == (200 if own else 404)
             R["partner"][f"{k}_{200 if own else 404}"] += ok
             if not ok:

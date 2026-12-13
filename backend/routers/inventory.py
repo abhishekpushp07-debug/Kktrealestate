@@ -385,6 +385,7 @@ async def definitions(user: dict = Depends(require("masters.project.view"))):
 async def _flats(user, project_id, block_id):
     match = {**project_scope_filter(user), "is_active": True}
     if project_id:
+        ensure_project_access(user, project_id)  # WPS
         match["project_id"] = project_id
     if block_id:
         match["block_id"] = block_id
