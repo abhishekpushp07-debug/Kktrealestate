@@ -29,3 +29,23 @@ Also: `/root/.cache` 399 MB → 0.4 MB (only `dotslash/` = React Native DevTools
 it). **Kept locally:** `/root/kkt_db_backups/kkt_volume.archive.gz` (OA-BK / BW1 labs, r2/r3 speed A/B, mc3 restore
 from it), `/app/archive/*.zip` (root: the marketing-site zip is the parked customer website's start), the golden
 dirs, `/root/gr`, `.venv`, `.emergent`, worktrees, ka/tf/merge/oabk/oadr/dsk/bk2 tooling.
+
+## Follow-up (2026-12-13, after BW1's full suite caught it)
+- **Slip:** `test_database-20261124T190000Z.archive.gz` (+ manifest) was deleted although the app still names it:
+  `settings.last_backup` (preview DB and the `kkt_oa2_src` suite snapshot) → `POST /api/admin/ops/offsite-copy` opens
+  it from `BACKUP_DIR`, and `tools.backup.latest_manifest()` reads the newest manifest. The path grep only covered
+  tools, not DB rows. Both files were restored from `dsk-20261213T0545Z` / `dsk-20261213T0430Z`, sha256 = manifest =
+  `last_backup` (759c6df8…). Nothing lost.
+- **Rule:** before deleting a backup archive, check the settings rows `last_backup` (every `*_src` copy too) and the
+  latest manifest. `dsk_upload.py` now enforces it: `CMD=delete` (= restore check, then remove) refuses any such file
+  — proven: `REFUSED: still named by the app … test_database-20261124T190000Z.archive.gz`.
+- **Tooling home:** scripts the process depends on live in git or `/root/ka`, never in phase folders. Extracted from
+  `root_lab_dirs.tar` (scripts only, no data; no literal secrets — passwords are read from `tools/_env` at run time)
+  into `/root/ka/tools/` (37 files): the R11 gate set as the R12 template (`r11/` gate.sh, runf.sh, rr.sh, el_lab.sh,
+  r10_el_invisible.py, p5web.sh, grid_ab.sh/.py, pair.sh, rs4.sh, rs4loop.sh, tsplug.py, mx3x.sh, mxdiag.sh, and
+  `r8/r8_oa_invisible.py` it calls), the MX matrix (`mx/`), the merge gate (`mg/` gate, iso, matrix2, final, runf,
+  mg.sh, snapdiff.py, errors_fixed.py), EL labs and screens (`el1/`, `el2/`), the P5 mutation (`p5t/`), the golden
+  check (`r9/gs_golden_check.sh`), and `full_template.sh WT OUTDIR` (the standard sa 4 × 1 full suite, recovered from
+  `stp/full.sh`). They still carry their phase paths (`/root/r11wt`, `/root/r11/gate`…) and get parameterised when
+  R12 adopts them. Already permanent: `/root/ka/shards.sh`, `/root/bk2_srv.sh`, `/root/merge_check.sh`, `/root/gr`
+  (bundle `build.py`), `backend/tools/offbox_backup.py`, `backend/tools/lab/*`.
