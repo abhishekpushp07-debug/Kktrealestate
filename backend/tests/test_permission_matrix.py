@@ -26,6 +26,10 @@ OPEN_EXACT = {
     "/api/owner-app/v1/unlock",
     "/api/owner-app/v1/panic",  # EL1: device key checked in code too
     "/api/owner-app/v1/health",
+    "/api/owner-app/v1/sales/projects",  # BKA1a: device key checked in code (reader → device), then the website's own require
+    "/api/owner-app/v1/sales/projects/{project_id}/towers",
+    "/api/owner-app/v1/sales/towers/{block_id}/grid",
+    "/api/owner-app/v1/sales/flats/{flat_id}/card",
     "/api/health",
     "/api/health/host-proof",
     "/api/ready",
