@@ -487,6 +487,7 @@ Kept for reference. The status above supersedes it.
      1. **no leak proven on the WPS copy** (the Owner's answer held no rows of the other project; probe again with data): construction upcoming-dues, files list, waivers waiver-register, messaging reminder-log (its query keeps the scope filter);
      2. **not probed:** demands calendar and visits availability (422 without their date params), cms `/{coll}`;
      3. by design (public, signed / platform): public project-cover / project-photo; admin hard-purge.
+   - **IDEM1, website Idempotency-Key replays transient answers** (orchestrator, 2026-12-14; backlog, not fixed now): infra.IdempotencyMiddleware stores every answer below 500 as final, 401/403/409/429 included, so a website retry with the same key after a lock, rate limit or rights change gets the stale answer. Check whether the website frontend reuses keys on retry; if it does, align it with the app's table (docs/owner-app/README §16). Owner-app paths are exempt since BKA3a (the writer lane keeps its own store, per company + link + key).
    - **Grid cache (R12-load / S1 input)** (orchestrator, 2026-12-14): BKA1b Q-1456 met Must, not Plan (median +13.25 %). The tower grid (13 ms, 30 % of the phone mix) is the biggest remaining cost. It is a website-shared shape, so caching it needs care; not done in BKA1.
 
 
