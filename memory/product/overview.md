@@ -376,6 +376,27 @@ Owner 2026-11-20 night (going to sleep, full authority): "No Phase 4 for now —
 - F3 The Store AAB "KKT Owner" (`com.kkt.owner`) from a fork of the mobile project with the variant set to store, then Play Console (the owner's developer account; Google's testing rules apply).
 
 **Parked:**
+
+**Owner's end vision (2026-12-13), decided by the orchestrator: ONE codebase, two editions, two separate servers.**
+1. **KKT edition** (now): billpe.com ERP + the Private "Hindu" app + the KKT customer website (flat profiles synced from the ERP, YouTube videos, walkthroughs/virtual tours, photos, brochure, enquiry → Leads; it builds on CMS + /api/public/* + the archived site).
+2. **Startup (SaaS) edition** (after KKT is complete):
+   - The same code, with an edition setting that hides KKT-only features (Hindu app, P5 secrecy UI where KKT-specific, SitePe) and turns on public signup.
+   - One account works on both app and website (the same server).
+   - The Store app opens directly and gets a new brand name (suggested "BillPe – Real Estate ERP"; the owner picks).
+   - Its own website and its own **separate deployment + database**, so KKT's private data never sits on the public-signup server.
+   - Deployed from GitHub by a deploy-only agent with a guide (like the APK). The code is built only here, so fixes are made once.
+   - New work for SaaS (estimated after KKT):
+     - signup/onboarding in app + website;
+     - a builder company's self-setup of masters (the standard-masters copy exists: F-29);
+     - subscription billing (provider to be chosen then);
+     - WPF2 hardening (mandatory before outsiders);
+     - S1 capacity for many companies;
+     - Play compliance;
+     - per-company public website as an option.
+   - How GitHub updates reach the second deployment: confirm with Emergent support when we get there.
+- Order: KKT ERP (P01–P17) → KKT app (P18–P31) → KKT customer website (CW) → Startup edition.
+
+**Also parked:**
 - CW customer website (CW1 look + Home + projects; CW2 media/walkthroughs/enquiry; CW3 SEO/speed/own domain), built on the existing CMS + `/api/public/*` + the archived site;
 - the EL lock history / practice drill;
 - the SitePe review items.

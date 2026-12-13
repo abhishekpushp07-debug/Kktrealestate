@@ -495,6 +495,7 @@ The customer website is parked.
 # BLOCK 2: the full app (Expo, /app/mobile), built on the R12 server
 
 ## P18 App foundation for writes
+00. (added 13 Dec) **AP-UI5 "Liquid Satin Glass"** across the whole app (phaseAPUI5): a shared material, satin-silk backgrounds, the liquid theme toggle, the Pearl theme. It's the first app pocket, before any new screen.
 01. A write client: idempotency key per action, stored until confirmed.
 02. No offline writes: a clear "you are offline" block.
 03. The error map for every new server code (English, plain).
