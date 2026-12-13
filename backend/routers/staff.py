@@ -146,16 +146,17 @@ async def _pin_login(body: PinLoginIn, request: Request, response: Response, fou
         req = c and phone and await db.staff_requests.find_one(
             {"company_id": c["id"], "phone": phone, "status": {"$in": ["pending", "rejected"]}}, {"_id": 0},
             sort=[("created_at", -1)])  # fmt: skip
-        if req and S.verify_pin(body.pin, req.get("pin_hash")):
+        if req and await S.averify_pin(body.pin, req.get("pin_hash")):
             if req["status"] == "pending":
                 await _fail(request, ident, "pin_pending", status=403,
                             msg="Waiting for approval by your Owner or Super Admin")  # fmt: skip
             await _fail(request, ident, "pin_rejected", status=403,
                         msg=f"Your request was not approved: {req.get('reason') or '—'}")  # fmt: skip
-        S.verify_pin(body.pin, None) if not req else None
+        if not req:
+            await S.averify_pin(body.pin, None)
         await _fail(request, ident, "pin_unknown")
     if not user.get("is_active"):  # REQ-956: exactly as email login answers a deactivated account
-        S.verify_pin(body.pin, None)
+        await S.averify_pin(body.pin, None)
         await _fail(request, ident, "pin_inactive", user["id"])
     if user.get("is_demo") and not demo_login_allowed(request):
         await _fail(request, ident, "demo_disabled", user["id"], 401, "Demo accounts are not available on this host")
@@ -201,7 +202,7 @@ async def first_pin(body: FirstPinIn, request: Request, response: Response):
     await EL.refuse_lock_pin(user.get("company_id"), body.new_pin)  # EL1 REQ-1372
     if body.new_pin != body.confirm_pin:
         raise ApiError(422, "PINs do not match", "PIN_MISMATCH")
-    if S.verify_pin(body.new_pin, user.get("pin_hash")):
+    if await S.averify_pin(body.new_pin, user.get("pin_hash")):
         raise ApiError(422, "Choose a PIN different from the temporary one", "PIN_REUSED")
     await _save_pin(user["id"], body.new_pin, temp=False)
     await write_audit(user, "staff.pin_change", "user", user["id"], after={"pin": "changed"}, ip=client_ip(request))
@@ -240,7 +241,7 @@ async def change_pin(body: ChangePinIn, request: Request, user: dict = Depends(g
     full = await db.users.find_one({"id": user["id"]}, {"_id": 0, "pin_hash": 1, "pin_phone": 1})
     if not full.get("pin_hash"):
         raise ApiError(409, "You have no PIN yet — ask your Owner or Super Admin to set one", "NO_PIN")
-    if not S.verify_pin(body.current_pin, full["pin_hash"]):
+    if not await S.averify_pin(body.current_pin, full["pin_hash"]):
         raise ApiError(400, "Current PIN is wrong", "INVALID_CREDENTIALS")
     S.check_pin(body.new_pin, full.get("pin_phone"))
     await EL.refuse_lock_pin(full.get("company_id"), body.new_pin)  # EL1 REQ-1372

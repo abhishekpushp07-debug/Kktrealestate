@@ -1,5 +1,6 @@
 """B3 (REQ-931…972): company code, staff phone + PIN rules, Owner / Super Admin special powers. Leaf service."""
 
+import asyncio
 import re
 from datetime import UTC, datetime, timedelta
 
@@ -64,6 +65,11 @@ def hash_pin(pin: str) -> str:
 
 def verify_pin(pin: str, hashed: str | None) -> bool:
     return verify_password(pin or "", hashed or _DUMMY_HASH) and bool(hashed)  # constant cost when there is no hash
+
+
+async def averify_pin(pin: str, hashed: str | None) -> bool:
+    """PN1: the same check in a worker thread — bcrypt (~220 ms) releases the GIL, so the API's loop keeps serving."""
+    return await asyncio.to_thread(verify_pin, pin, hashed)
 
 
 async def company_by_code(code: str | None) -> dict | None:
@@ -161,7 +167,7 @@ async def pin_check(user: dict, pin: str, ip: str, on_ok: dict | None = None) ->
     sign-in and the owner-app link (OA1 REQ-1134). Returns ok | pin_locked | pin_locked_now | pin_wrong."""
     if is_locked(user):
         return "pin_locked"
-    if not verify_pin(pin, user.get("pin_hash")):
+    if not await averify_pin(pin, user.get("pin_hash")):
         if await count_wrong(user["id"]) >= PIN_MAX_FAILED:
             from utils import write_audit
 

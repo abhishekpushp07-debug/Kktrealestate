@@ -248,7 +248,7 @@ async def ask_link(body: LinkIn, request: Request):
     phone = S.norm_phone(body.phone)
     user = c and phone and await db.users.find_one({"company_id": home, "pin_phone": phone}, {"_id": 0})
     if not user or not user.get("is_active") or user.get("pin_temp") or not user.get("pin_hash"):
-        S.verify_pin(body.pin, None)  # the same work as a real check, so the answer time says nothing
+        await S.averify_pin(body.pin, None)  # the same work as a real check, so the answer time says nothing
         raise ApiError(*WRONG)
     probe = {"id": "-", "person": user.get("name") or "", "device_name": body.device_name,
              "device_id": body.device_id, "company_id": home, "user_id": user["id"]}  # fmt: skip

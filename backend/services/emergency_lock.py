@@ -68,14 +68,14 @@ async def codes(cid: str | None) -> dict | None:
     return c if c and c.get("fp") == fingerprint() else None
 
 
-def _match(code: str, hashed: str | None) -> bool:
-    return S.verify_pin(_prep(code), hashed)  # REQ-1379: one bcrypt, real or dummy
+async def _match(code: str, hashed: str | None) -> bool:
+    return await S.averify_pin(_prep(code), hashed)  # REQ-1379: one bcrypt, real or dummy (PN1: off the loop)
 
 
 async def equals_lock(cid: str | None, pin: str) -> bool:
     """REQ-1372: a staff PIN may never equal the lock code (one bcrypt; companies without codes pay the dummy)."""
     c = await codes(cid) if cid == await home() else None
-    return _match(pin, (c or {}).get("lock"))
+    return await _match(pin, (c or {}).get("lock"))
 
 
 async def refuse_lock_pin(cid: str | None, pin: str) -> None:
@@ -197,7 +197,7 @@ async def attempt(cid: str | None, code: str, ip: str, dev: str, hidden: bool, v
     kind = "unlock" if re.fullmatch(r"\d{10}", code or "") else "lock" if re.fullmatch(r"\d{6}", code or "") else None
     c = await codes(cid) if kind and cid and cid == await home() else None
     if not c:
-        _match(code or "", None)
+        await _match(code or "", None)
         return None
     with cs.platform("EL: device block"):
         blocked = hidden and await db.el_blocks.find_one(
@@ -205,10 +205,10 @@ async def attempt(cid: str | None, code: str, ip: str, dev: str, hidden: bool, v
         )
     slow, gap_ok = await _throttle(cid, now)
     if blocked or (slow and (not hidden or not gap_ok)):
-        _match(code, None)
+        await _match(code, None)
         ok = False
     else:
-        ok = _match(code, c[kind])
+        ok = await _match(code, c[kind])
         if hidden and slow:
             with cs.platform("EL: throttle clock"):
                 await db.el_state.update_one({"company_id": cid}, {"$set": {"last_try": now.isoformat()}})
