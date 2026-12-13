@@ -1,5 +1,6 @@
 """phase-bka1a Q-1456 (the Q-252 method): website p95 (the Q-252 screens, one measuring client) while 10 phones browse
-the inventory (projects, towers, tower grids with their floor pages, flat cards) at 60 calls a minute each, ≤ +15 %
+the inventory (projects, towers, tower grids with their floor pages, flat cards; since BKA1b also Present) at 60 calls
+a minute each, ≤ +15 %
 (Plan ≤ 10 %). Arms interleaved twice: base → app (10 phones) → control (10 website users making the same reads through
 the website's own routes). python tools/lab/bka1a_speed.py --base URL --db DB --out F.json [--secs 60]"""
 
@@ -37,6 +38,8 @@ def loaders(L, keys, stop, stats, kind="app"):
             b = rnd.choice(towers)
             return (f"/towers/{b}/grid", f"/blocks/{b}/grid", {})
         f = rnd.choice(flats)
+        if n < 0.75:  # BKA1b: Present (control: the website's card of the same flat)
+            return (f"/flats/{f}/present", f"/inventory/flat-card/{f}", {})
         return (f"/flats/{f}/card", f"/inventory/flat-card/{f}", {})
 
     def one(key, seed):

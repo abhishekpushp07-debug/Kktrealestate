@@ -4411,6 +4411,24 @@
     "title": "CostLine",
     "type": "object"
    },
+   "CostSheetIn": {
+    "additionalProperties": false,
+    "properties": {
+     "payment_plan_id": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Payment Plan Id"
+     }
+    },
+    "title": "CostSheetIn",
+    "type": "object"
+   },
    "CustomerIn": {
     "additionalProperties": false,
     "properties": {
@@ -45392,6 +45410,46 @@
     ]
    }
   },
+  "/api/owner-app/v1/sales/bookings/breakdown-preview": {
+   "post": {
+    "description": "The website's POST /api/bookings/breakdown-preview, plus the project scope (404 outside it).",
+    "operationId": "breakdown_api_owner_app_v1_sales_bookings_breakdown_preview_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BreakdownPreviewIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Breakdown",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
   "/api/owner-app/v1/sales/flats/{flat_id}/card": {
    "get": {
     "description": "GET /api/inventory/flat-card/{id} for this person. One addition: a flat of a project outside the person's scope\n\u2192 404 (REQ-1486; the website's card checks the company only).",
@@ -45428,6 +45486,190 @@
      }
     },
     "summary": "Card",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/sales/flats/{flat_id}/plans": {
+   "get": {
+    "description": "The website's GET /api/projects/{p}/blocks/{b}/payment-plans for this flat's tower (the applicable plans).",
+    "operationId": "plans_api_owner_app_v1_sales_flats__flat_id__plans_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "flat_id",
+      "required": true,
+      "schema": {
+       "title": "Flat Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Plans",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/sales/flats/{flat_id}/present": {
+   "get": {
+    "description": "D4: the customer-safe projection of one flat + its project's media and the floor plan of its floor.",
+    "operationId": "present_api_owner_app_v1_sales_flats__flat_id__present_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "flat_id",
+      "required": true,
+      "schema": {
+       "title": "Flat Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Present",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/sales/flats/{flat_id}/present/cost-sheet": {
+   "post": {
+    "description": "D4: the website's breakdown-preview at the list price (no discount; Account only, cash-in-agreement ignored),\nits pre-listed charges + GST, and the schedule of the chosen applicable plan (else the first applicable).",
+    "operationId": "cost_sheet_api_owner_app_v1_sales_flats__flat_id__present_cost_sheet_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "flat_id",
+      "required": true,
+      "schema": {
+       "title": "Flat Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CostSheetIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Cost Sheet",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/sales/flats/{flat_id}/price": {
+   "post": {
+    "description": "The website's POST /api/flat-cost/{id}/price (booking wizard). A person without the P5 right prices Account only:\np5 = 0 is sent for them, a P5 / cash-in-agreement value is refused, and the P5 keys are not in the answer (REQ-1491).",
+    "operationId": "price_api_owner_app_v1_sales_flats__flat_id__price_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "flat_id",
+      "required": true,
+      "schema": {
+       "title": "Flat Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PriceIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Price",
     "tags": [
      "owner-app"
     ]

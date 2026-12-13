@@ -144,3 +144,9 @@
 - `GET /sales/projects` → the website's projects list for this person, each with `inventory_summary` (the website's counters). `GET /sales/projects/{id}/towers` → its towers. `GET /sales/towers/{id}/grid` → the website's tower grid; floors come in pages of about 60 KB: ask again with `floor_cursor` = `next_floor_cursor` until it is null. `GET /sales/flats/{id}/card` → the website's flat card.
 - Every answer is exactly what the website shows this person: the status is the display status unless the person has the real-status right, and hold/booking detail appears only for them. A project, tower or flat outside the person's projects → `404`. No inventory right → `403 PERMISSION_DENIED`. Locked company → `409 LOCKED`. Fair use: the 120-a-minute report limit (`429 SLOW_DOWN`).
 - Read-only: nothing here writes or adds a history row.
+
+## 14. Present mode (BKA1b, server ready; ships with R12)
+- `GET /sales/flats/{id}/present` → only the customer-safe fields (flat, floor, tower, type, area, facing, corner, the display status, list price, the project's signed photos, CMS hero/video/tour/brochure/map, the floor plan of the flat's floor). Never P5/cash, hold detail, booking ids or the real status, even for the Owner.
+- `POST /sales/flats/{id}/present/cost-sheet {payment_plan_id?}` → the website's cost breakdown at the list price (Account only, no discount) with the chosen applicable plan's schedule (default: the first). Only for people who may book on the website (`sales.booking.create`); hide the button otherwise. `409 COST_NOT_SET` / `409 PLAN_NOT_APPLICABLE` pass through.
+- Booking wizard helpers: `POST /sales/flats/{id}/price` (the website's price card; Account only for a person without the P5 right), `POST /sales/bookings/breakdown-preview`, `GET /sales/flats/{id}/plans`.
+- Leaving Present mode asks the PIN (D4).

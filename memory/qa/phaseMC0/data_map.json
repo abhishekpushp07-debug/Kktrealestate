@@ -33,8 +33,8 @@
   {
    "name": "audit_logs",
    "kind": "business",
-   "rows": 28026,
-   "with_company_id": 27928,
+   "rows": 28028,
+   "with_company_id": 27930,
    "pct_company_id": 99.7,
    "in_db": true,
    "query_sites": 35,
@@ -567,7 +567,7 @@
    "with_company_id": 322,
    "pct_company_id": 100.0,
    "in_db": true,
-   "query_sites": 158,
+   "query_sites": 159,
    "unscoped_sites": 0
   },
   {
@@ -633,7 +633,7 @@
   {
    "name": "idempotency_claims",
    "kind": "ops",
-   "rows": 168,
+   "rows": 147,
    "with_company_id": 0,
    "pct_company_id": 0.0,
    "in_db": true,
@@ -683,7 +683,7 @@
   {
    "name": "job_runs",
    "kind": "ops",
-   "rows": 131962,
+   "rows": 132754,
    "with_company_id": 0,
    "pct_company_id": 0.0,
    "in_db": true,
@@ -763,8 +763,8 @@
   {
    "name": "login_events",
    "kind": "ops",
-   "rows": 15427,
-   "with_company_id": 1563,
+   "rows": 15429,
+   "with_company_id": 1565,
    "pct_company_id": 10.1,
    "in_db": true,
    "query_sites": 10,
@@ -1123,8 +1123,8 @@
   {
    "name": "refresh_tokens",
    "kind": "business",
-   "rows": 1731,
-   "with_company_id": 1711,
+   "rows": 1732,
+   "with_company_id": 1712,
    "pct_company_id": 98.8,
    "in_db": true,
    "query_sites": 17,
@@ -1153,8 +1153,8 @@
   {
    "name": "report_book_chunks",
    "kind": "read-model",
-   "rows": 8,
-   "with_company_id": 8,
+   "rows": 7,
+   "with_company_id": 7,
    "pct_company_id": 100.0,
    "in_db": true,
    "query_sites": 7,
@@ -1163,8 +1163,8 @@
   {
    "name": "report_books",
    "kind": "business",
-   "rows": 8,
-   "with_company_id": 8,
+   "rows": 7,
+   "with_company_id": 7,
    "pct_company_id": 100.0,
    "in_db": true,
    "query_sites": 15,
@@ -1343,7 +1343,7 @@
   {
    "name": "speed_samples",
    "kind": "ops",
-   "rows": 55925,
+   "rows": 56104,
    "with_company_id": 0,
    "pct_company_id": 0.0,
    "in_db": true,
@@ -12691,6 +12691,17 @@
    "risk": "Low"
   },
   {
+   "file": "routers/owner_app_present.py",
+   "line": 120,
+   "function": "_flat",
+   "collection": "flats",
+   "kind": "business",
+   "op": "find_one",
+   "rw": "read",
+   "status": "scoped by the company guard",
+   "risk": "Low"
+  },
+  {
    "file": "routers/parking.py",
    "line": 140,
    "function": "create_slot",
@@ -22757,7 +22768,7 @@
   },
   {
    "file": "server.py",
-   "line": 205,
+   "line": 206,
    "function": "_integrity_one",
    "collection": "settings",
    "kind": "business",
@@ -22768,7 +22779,7 @@
   },
   {
    "file": "server.py",
-   "line": 339,
+   "line": 340,
    "function": "_billing_rule_tag",
    "collection": "bookings",
    "kind": "business",
@@ -22779,7 +22790,7 @@
   },
   {
    "file": "server.py",
-   "line": 433,
+   "line": 434,
    "function": "startup_tasks",
    "collection": "settings",
    "kind": "business",
@@ -22790,7 +22801,7 @@
   },
   {
    "file": "server.py",
-   "line": 451,
+   "line": 452,
    "function": "startup_tasks",
    "collection": "locks",
    "kind": "ops",
@@ -22801,7 +22812,7 @@
   },
   {
    "file": "server.py",
-   "line": 464,
+   "line": 465,
    "function": "_money_snapshots",
    "collection": "bookings",
    "kind": "business",
@@ -22812,7 +22823,7 @@
   },
   {
    "file": "server.py",
-   "line": 505,
+   "line": 506,
    "function": "_migrate_phase_g",
    "collection": "settings",
    "kind": "business",
@@ -22823,7 +22834,7 @@
   },
   {
    "file": "server.py",
-   "line": 192,
+   "line": 193,
    "function": "_counters_once",
    "collection": "settings",
    "kind": "business",
@@ -22834,7 +22845,7 @@
   },
   {
    "file": "server.py",
-   "line": 194,
+   "line": 195,
    "function": "_counters_once",
    "collection": "settings",
    "kind": "business",
@@ -22845,7 +22856,7 @@
   },
   {
    "file": "server.py",
-   "line": 249,
+   "line": 250,
    "function": "_watermark_skip",
    "collection": "migrations",
    "kind": "platform",
@@ -22856,7 +22867,7 @@
   },
   {
    "file": "server.py",
-   "line": 383,
+   "line": 384,
    "function": "startup_tasks",
    "collection": "locks",
    "kind": "ops",
@@ -22867,7 +22878,7 @@
   },
   {
    "file": "server.py",
-   "line": 484,
+   "line": 485,
    "function": "_warm_reports",
    "collection": "roles",
    "kind": "business",
@@ -22878,7 +22889,7 @@
   },
   {
    "file": "server.py",
-   "line": 486,
+   "line": 487,
    "function": "_warm_reports",
    "collection": "users",
    "kind": "business",
@@ -22889,7 +22900,7 @@
   },
   {
    "file": "server.py",
-   "line": 547,
+   "line": 548,
    "function": "lifespan",
    "collection": "settings",
    "kind": "business",
@@ -22900,7 +22911,7 @@
   },
   {
    "file": "server.py",
-   "line": 175,
+   "line": 176,
    "function": "_system_roles",
    "collection": "roles",
    "kind": "business",
@@ -22911,7 +22922,7 @@
   },
   {
    "file": "server.py",
-   "line": 177,
+   "line": 178,
    "function": "_system_roles",
    "collection": "roles",
    "kind": "business",
@@ -22922,7 +22933,7 @@
   },
   {
    "file": "server.py",
-   "line": 247,
+   "line": 248,
    "function": "_watermark_skip",
    "collection": "migrations",
    "kind": "platform",
@@ -22933,7 +22944,7 @@
   },
   {
    "file": "server.py",
-   "line": 268,
+   "line": 269,
    "function": "_step",
    "collection": "migrations",
    "kind": "platform",
@@ -22944,7 +22955,7 @@
   },
   {
    "file": "server.py",
-   "line": 465,
+   "line": 466,
    "function": "_money_snapshots",
    "collection": "system_checks",
    "kind": "ops",
@@ -22955,7 +22966,7 @@
   },
   {
    "file": "server.py",
-   "line": 980,
+   "line": 981,
    "function": "host_proof",
    "collection": "host_proofs",
    "kind": "platform",
@@ -22966,7 +22977,7 @@
   },
   {
    "file": "server.py",
-   "line": 768,
+   "line": 769,
    "function": "_dues_loop",
    "collection": "job_runs",
    "kind": "ops",
@@ -22977,7 +22988,7 @@
   },
   {
    "file": "server.py",
-   "line": 828,
+   "line": 829,
    "function": "_dues_loop",
    "collection": "bookings",
    "kind": "business",
@@ -31690,17 +31701,17 @@
   },
   {
    "file": "backend/server.py",
-   "line": 115,
+   "line": 116,
    "text": "from services.counters import recompute_all"
   },
   {
    "file": "backend/server.py",
-   "line": 229,
+   "line": 230,
    "text": "\"counters\","
   },
   {
    "file": "backend/server.py",
-   "line": 418,
+   "line": 419,
    "text": "(\"counters\", _counters_once),"
   },
   {
@@ -33329,32 +33340,32 @@
   },
   {
    "file": "backend/server.py",
-   "line": 192,
+   "line": 193,
    "text": "if not await db.settings.find_one({\"key\": \"counters_v1\"}):"
   },
   {
    "file": "backend/server.py",
-   "line": 194,
+   "line": 195,
    "text": "await db.settings.update_one({\"key\": \"counters_v1\"}, {\"$set\": {\"value\": True}}, upsert=True)"
   },
   {
    "file": "backend/server.py",
-   "line": 205,
+   "line": 206,
    "text": "await db.settings.update_one({\"key\": \"integrity_last_report\"}, {\"$set\": {\"value\": ir}}, upsert=True)  # per company"
   },
   {
    "file": "backend/server.py",
-   "line": 433,
+   "line": 434,
    "text": "if await db.settings.find_one("
   },
   {
    "file": "backend/server.py",
-   "line": 505,
+   "line": 506,
    "text": "if await db.settings.find_one({\"key\": \"migration_phase_g\"}, {\"_id\": 1}):"
   },
   {
    "file": "backend/server.py",
-   "line": 547,
+   "line": 548,
    "text": "await db.settings.update_one(  # 3S REQ-471: org-wide \"before 3S\" estimate (tools/storage_estimate.py), once"
   },
   {
@@ -34109,27 +34120,27 @@
   "sites": [
    {
     "file": "backend/server.py",
-    "line": 210,
+    "line": 211,
     "text": "ir = await timed_job(\"integrity\", _ch.each_company, \"integrity\", _integrity_one)"
    },
    {
     "file": "backend/server.py",
-    "line": 789,
+    "line": 790,
     "text": "else await timed_job(\"dues_engine\", _ch.each_company, \"dues_engine\", run_dues_for_all)"
    },
    {
     "file": "backend/server.py",
-    "line": 862,
+    "line": 863,
     "text": "await timed_job(\"audit_archive\", _ch.each_company, \"audit_archive\", archive_old_rows)"
    },
    {
     "file": "backend/server.py",
-    "line": 873,
+    "line": 874,
     "text": "await timed_job(\"overdue_reminders\", _ch.each_company, \"overdue_reminders\", run_overdue_reminders)"
    },
    {
     "file": "backend/server.py",
-    "line": 897,
+    "line": 898,
     "text": "await timed_job(\"overdue_notifications\", _ch.each_company, \"overdue_notifications\", overdue_demand_job)"
    },
    {
@@ -34151,127 +34162,127 @@
   "startup_tasks": [
    {
     "file": "backend/server.py",
-    "line": 510,
+    "line": 511,
     "text": "def _spawn(coro):"
    },
    {
     "file": "backend/server.py",
-    "line": 544,
+    "line": 545,
     "text": "_spawn(ensure_indexes())"
    },
    {
     "file": "backend/server.py",
-    "line": 554,
+    "line": 555,
     "text": "_spawn(__import__(\"services.first_launch\", fromlist=[\"x\"]).watch())"
    },
    {
     "file": "backend/server.py",
-    "line": 562,
+    "line": 563,
     "text": "_spawn("
    },
    {
     "file": "backend/server.py",
-    "line": 565,
+    "line": 566,
     "text": "_spawn("
-   },
-   {
-    "file": "backend/server.py",
-    "line": 570,
-    "text": "_spawn(__import__(\"services.loadshed\", fromlist=[\"lag_probe\"]).lag_probe())  # Phase K.7: event-loop lag probe"
    },
    {
     "file": "backend/server.py",
     "line": 571,
-    "text": "_spawn("
+    "text": "_spawn(__import__(\"services.loadshed\", fromlist=[\"lag_probe\"]).lag_probe())  # Phase K.7: event-loop lag probe"
    },
    {
     "file": "backend/server.py",
-    "line": 574,
-    "text": "_spawn(__import__(\"services.alerts\", fromlist=[\"loop\"]).loop())  # Phase K.13: alert rules every minute"
+    "line": 572,
+    "text": "_spawn("
    },
    {
     "file": "backend/server.py",
     "line": 575,
+    "text": "_spawn(__import__(\"services.alerts\", fromlist=[\"loop\"]).loop())  # Phase K.13: alert rules every minute"
+   },
+   {
+    "file": "backend/server.py",
+    "line": 576,
     "text": "_spawn(_trim_loop())"
    },
    {
     "file": "backend/server.py",
-    "line": 577,
+    "line": 578,
     "text": "_spawn(_tracemalloc_loop())"
    },
    {
     "file": "backend/server.py",
-    "line": 578,
+    "line": 579,
     "text": "_spawn(_memory_loop())"
    },
    {
     "file": "backend/server.py",
-    "line": 581,
+    "line": 582,
     "text": "_spawn(detect_until_confirmed())"
    },
    {
     "file": "backend/server.py",
-    "line": 590,
+    "line": 591,
     "text": "_spawn(startup_tasks())"
    },
    {
     "file": "backend/server.py",
-    "line": 591,
+    "line": 592,
     "text": "_spawn(_ch.loop())  # MC1: per-collection observe / enforce switch + observation log"
    },
    {
     "file": "backend/server.py",
-    "line": 592,
+    "line": 593,
     "text": "_spawn(_ch.lock_loop())  # EL1: the LOCKED set every 2 s (Q-317)"
    },
    {
     "file": "backend/server.py",
-    "line": 593,
+    "line": 594,
     "text": "_spawn(__import__(\"services.company_stamp\", fromlist=[\"x\"]).after_boot(STARTUP))  # MC1b: once, in the background"
    },
    {
     "file": "backend/server.py",
-    "line": 594,
+    "line": 595,
     "text": "_spawn(__import__(\"services.company_stamp\", fromlist=[\"x\"]).sweep_loop())  # MC1d: runtime safety sweep"
    },
    {
     "file": "backend/server.py",
-    "line": 595,
+    "line": 596,
     "text": "_spawn(__import__(\"services.backup_py\", fromlist=[\"x\"]).reap_on_boot())  # B4-r1: a dead run never blocks backups"
    },
    {
     "file": "backend/server.py",
-    "line": 596,
+    "line": 597,
     "text": "_spawn(__import__(\"services.company_signup\", fromlist=[\"x\"]).ensure_indexes())  # MC2: TTLs + login-history stamp"
    },
    {
     "file": "backend/server.py",
-    "line": 597,
+    "line": 598,
     "text": "_spawn("
    },
    {
     "file": "backend/server.py",
-    "line": 616,
+    "line": 617,
     "text": "_spawn(init_storage_async())"
    },
    {
     "file": "backend/server.py",
-    "line": 617,
+    "line": 618,
     "text": "_spawn(_supabase_buckets())"
    },
    {
     "file": "backend/server.py",
-    "line": 618,
+    "line": 619,
     "text": "_spawn(__import__(\"supa\").keep_warm())  # Q-126: every copy keeps one warm Supabase connection (no key sent)"
    },
    {
     "file": "backend/server.py",
-    "line": 619,
+    "line": 620,
     "text": "_spawn(__import__(\"services.project_media\", fromlist=[\"x\"]).backfill())"
    },
    {
     "file": "backend/server.py",
-    "line": 620,
+    "line": 621,
     "text": "_spawn(_speed.record_boot(time.perf_counter() - t0))  # 5S S0: runtime line (workers, pid, env) + boot sample"
    }
   ]
@@ -34689,17 +34700,17 @@
   },
   {
    "file": "backend/server.py",
-   "line": 622,
+   "line": 623,
    "text": "\"KKT backend serving after %.2fs (uow=%s); background startup tasks running\","
   },
   {
    "file": "backend/server.py",
-   "line": 643,
+   "line": 644,
    "text": "title=\"KKT Real Estate ERP\","
   },
   {
    "file": "backend/server.py",
-   "line": 758,
+   "line": 759,
    "text": "ist = timezone(timedelta(hours=5, minutes=30))"
   },
   {
@@ -35280,6 +35291,26 @@
    "text": "\"\"\"The answer split for paging, once per website-engine key (company + P5 rule + project scope + filters + day:"
   },
   {
+   "file": "backend/routers/owner_app_present.py",
+   "line": 25,
+   "text": "P5_KEYS = (\"p5\", \"total_p5\", \"cash_in_agreement\", \"agreement_base\")  # price_model.compute's P5 / cash keys"
+  },
+  {
+   "file": "backend/routers/owner_app_present.py",
+   "line": 206,
+   "text": "\"\"\"The website's POST /api/flat-cost/{id}/price (booking wizard). A person without the P5 right prices Account only:"
+  },
+  {
+   "file": "backend/routers/owner_app_present.py",
+   "line": 207,
+   "text": "p5 = 0 is sent for them, a P5 / cash-in-agreement value is refused, and the P5 keys are not in the answer (REQ-1491).\"\"\""
+  },
+  {
+   "file": "backend/routers/owner_app_present.py",
+   "line": 213,
+   "text": "raise ApiError(403, \"Only a person with the P5 right can split the price\", \"PERMISSION_DENIED\","
+  },
+  {
    "file": "backend/routers/payments.py",
    "line": 395,
    "text": "i[\"document_number\"] = nums.get(i[\"id\"])  # 3D REQ-627: the official invoice / P5 receipt number"
@@ -35481,12 +35512,12 @@
   },
   {
    "file": "backend/server.py",
-   "line": 622,
+   "line": 623,
    "text": "\"KKT backend serving after %.2fs (uow=%s); background startup tasks running\","
   },
   {
    "file": "backend/server.py",
-   "line": 643,
+   "line": 644,
    "text": "title=\"KKT Real Estate ERP\","
   },
   {
@@ -41658,6 +41689,36 @@
   },
   {
    "method": "GET",
+   "path": "/api/owner-app/v1/sales/flats/{flat_id}/present",
+   "module": "routers.owner_app_present",
+   "name": "present"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/flats/{flat_id}/present/cost-sheet",
+   "module": "routers.owner_app_present",
+   "name": "cost_sheet"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/flats/{flat_id}/price",
+   "module": "routers.owner_app_present",
+   "name": "price"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/bookings/breakdown-preview",
+   "module": "routers.owner_app_present",
+   "name": "breakdown"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/flats/{flat_id}/plans",
+   "module": "routers.owner_app_present",
+   "name": "plans"
+  },
+  {
+   "method": "GET",
    "path": "/api/owner-app/v1/sales/projects",
    "module": "routers.owner_app_sales",
    "name": "projects"
@@ -41699,7 +41760,7 @@
   "read_models": 10,
   "ops": 20,
   "platform": 12,
-  "query_sites": 2688,
+  "query_sites": 2689,
   "unscoped": 0,
   "unscoped_high": 0,
   "caches": 48,
@@ -41707,7 +41768,7 @@
   "unique_indexes": 101,
   "unique_number_series": 0,
   "unique_platform_wide": 1,
-  "routes": 806,
+  "routes": 811,
   "jobs": 8,
   "business_rows_without_company": [
    "audit_logs",

@@ -334,6 +334,144 @@
    },
    "notes": "The website's GET /api/inventory/flat-card/{id}; a flat of a project outside the person's scope → 404."
   },
+  "sales_present": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/flats/{flat_id}/present",
+   "live": true,
+   "response": {
+    "flat_number": "string",
+    "floor": "integer",
+    "floor_label": "string",
+    "tower": "string",
+    "flat_type": "string (code)",
+    "area_sqft": "number",
+    "facing": "string",
+    "is_corner": "boolean",
+    "status": "string (always the display status)",
+    "list_price_paise": "integer|null",
+    "photos": [
+     {
+      "url": "string (signed)",
+      "mime": "string"
+     }
+    ],
+    "media": {
+     "hero_images": [
+      "url"
+     ],
+     "video_urls": [
+      "url"
+     ],
+     "virtual_tour_urls": [
+      "url"
+     ],
+     "brochure_document_id": "string|null",
+     "map_embed_url": "string|null"
+    },
+    "floor_plan": {
+     "from_floor": "integer",
+     "to_floor": "integer",
+     "template_name": "string",
+     "positions": [
+      {
+       "position": "integer",
+       "flat_type": {
+        "name": "string",
+        "code": "string",
+        "bhk": "number"
+       }
+      }
+     ]
+    }
+   },
+   "notes": "BKA1b, customer-safe (D4): only these fields — never P5/cash, hold detail, booking ids, customers, discounts or the real status. masters.project.view; outside the scope or hidden → 404."
+  },
+  "sales_cost_sheet": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/flats/{flat_id}/present/cost-sheet",
+   "live": true,
+   "request": {
+    "payment_plan_id": "string (optional; default the first applicable plan)"
+   },
+   "response": {
+    "list_price_paise": "integer",
+    "agreement_value_paise": "integer",
+    "agreement_gst_percent": "number",
+    "agreement_gst_paise": "integer",
+    "charges": [
+     {
+      "name": "string",
+      "code": "string",
+      "base": "string|null",
+      "amount_paise": "integer",
+      "gst_percent": "number",
+      "gst_paise": "integer",
+      "total_paise": "integer",
+      "demand_at": "string"
+     }
+    ],
+    "additional_charges_total_paise": "integer",
+    "gst_total_paise": "integer",
+    "total_final_value_paise": "integer",
+    "plan": {
+     "id": "string",
+     "name": "string",
+     "is_default": "boolean",
+     "installments": [
+      {
+       "seq": "integer",
+       "name": "string",
+       "percent": "number",
+       "trigger_label": "string",
+       "due_days": "integer|null"
+      }
+     ]
+    },
+    "plans": [
+     {
+      "id": "string",
+      "name": "string",
+      "is_default": "boolean"
+     }
+    ]
+   },
+   "notes": "The website's breakdown-preview at the list price, Account only, no discount. sales.booking.create (no right → hide the button). 409 COST_NOT_SET, 409 PLAN_NOT_APPLICABLE pass through."
+  },
+  "sales_price": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/flats/{flat_id}/price",
+   "live": true,
+   "request": {
+    "…": "the website's PriceIn (discount, p5, account, GST switches)"
+   },
+   "response": {
+    "…": "the website's POST /api/flat-cost/{id}/price answer"
+   },
+   "notes": "Booking wizard only (not Present). sales.booking.create or masters.flat.view. A person without the P5 right gets Account only (p5 = 0 is used; the P5 keys are left out) and a P5 split → 403 PERMISSION_DENIED."
+  },
+  "sales_breakdown": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/bookings/breakdown-preview",
+   "live": true,
+   "request": {
+    "…": "the website's BreakdownPreviewIn"
+   },
+   "response": {
+    "…": "the website's POST /api/bookings/breakdown-preview answer"
+   },
+   "notes": "sales.booking.create; a flat outside the scope → 404."
+  },
+  "sales_plans": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/flats/{flat_id}/plans",
+   "live": true,
+   "response": {
+    "items": [
+     "the website's applicable plans for the flat's tower"
+    ]
+   },
+   "notes": "masters.payment_plan.view; a flat outside the scope → 404."
+  },
   "health": {
    "method": "GET",
    "path": "/api/owner-app/v1/health",

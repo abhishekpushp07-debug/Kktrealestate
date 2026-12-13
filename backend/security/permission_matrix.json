@@ -766,6 +766,12 @@
  "GET /api/owner-app/v1/sales/flats/{flat_id}/card": [
   "<public>"
  ],
+ "GET /api/owner-app/v1/sales/flats/{flat_id}/plans": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/flats/{flat_id}/present": [
+  "<public>"
+ ],
  "GET /api/owner-app/v1/sales/projects": [
   "<public>"
  ],
@@ -2422,6 +2428,15 @@
   "<public>"
  ],
  "POST /api/owner-app/v1/panic": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/bookings/breakdown-preview": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/flats/{flat_id}/present/cost-sheet": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/flats/{flat_id}/price": [
   "<public>"
  ],
  "POST /api/owner-app/v1/unlink": [

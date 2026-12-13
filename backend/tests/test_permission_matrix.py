@@ -30,6 +30,11 @@ OPEN_EXACT = {
     "/api/owner-app/v1/sales/projects/{project_id}/towers",
     "/api/owner-app/v1/sales/towers/{block_id}/grid",
     "/api/owner-app/v1/sales/flats/{flat_id}/card",
+    "/api/owner-app/v1/sales/flats/{flat_id}/present",  # BKA1b: the same (reader → device, then the website's require)
+    "/api/owner-app/v1/sales/flats/{flat_id}/present/cost-sheet",
+    "/api/owner-app/v1/sales/flats/{flat_id}/price",
+    "/api/owner-app/v1/sales/bookings/breakdown-preview",
+    "/api/owner-app/v1/sales/flats/{flat_id}/plans",
     "/api/health",
     "/api/health/host-proof",
     "/api/ready",
