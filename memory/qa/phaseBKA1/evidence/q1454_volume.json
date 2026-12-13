@@ -1,0 +1,50 @@
+{
+ "compared": 810,
+ "differences": 0,
+ "diffs": [],
+ "max_bytes": 56180,
+ "over_60k": [],
+ "grid_pages": 138,
+ "scope_404": {
+  "card_outside_scope": 170,
+  "towers": 404,
+  "grid": 404,
+  "card": 404,
+  "website_grid": 404,
+  "website_card": 200
+ },
+ "statuses": {
+  "owner": {
+   "projects 200/200": 1
+  },
+  "accounts": {
+   "projects 200/200": 1
+  },
+  "partner": {
+   "projects 200/200": 1
+  },
+  "sales": {
+   "projects 200/200": 1
+  }
+ },
+ "persons": {
+  "owner": {
+   "real_status": true,
+   "scope": 1
+  },
+  "accounts": {
+   "real_status": false,
+   "scope": 1
+  },
+  "partner": {
+   "real_status": true,
+   "scope": 1
+  },
+  "sales": {
+   "real_status": false,
+   "scope": 1
+  }
+ },
+ "seconds": 389,
+ "PASS": true
+}
