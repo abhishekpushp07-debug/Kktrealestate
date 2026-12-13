@@ -1,0 +1,308 @@
+[
+ {
+  "file": "agreement.py",
+  "line": 106,
+  "fn": "agreement_desk",
+  "method": "GET",
+  "path": "/agreement-desk/list",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "cms.py",
+  "line": 214,
+  "fn": "list_items",
+  "method": "GET",
+  "path": "/{coll}",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "construction.py",
+  "line": 594,
+  "fn": "list_assignments",
+  "method": "GET",
+  "path": "/payment-plan-assignments",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "construction.py",
+  "line": 702,
+  "fn": "block_payment_plans",
+  "method": "GET",
+  "path": "/projects/{project_id}/blocks/{block_id}/payment-plans",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "construction.py",
+  "line": 841,
+  "fn": "upcoming_dues",
+  "method": "GET",
+  "path": "/reports/upcoming-dues",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "demand_register.py",
+  "line": 428,
+  "fn": "register",
+  "method": "GET",
+  "path": "/register",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "demand_register.py",
+  "line": 558,
+  "fn": "calendar",
+  "method": "GET",
+  "path": "/calendar",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "demand_register.py",
+  "line": 605,
+  "fn": "kpis",
+  "method": "GET",
+  "path": "/kpis",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "files.py",
+  "line": 493,
+  "fn": "list_files",
+  "method": "GET",
+  "path": "/files",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "leads.py",
+  "line": 83,
+  "fn": "list_leads",
+  "method": "GET",
+  "path": "",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "leads.py",
+  "line": 160,
+  "fn": "board",
+  "method": "GET",
+  "path": "/board",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "masters_plus.py",
+  "line": 135,
+  "fn": "list_stage_plans",
+  "method": "GET",
+  "path": "/stage-plans",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "masters_plus.py",
+  "line": 357,
+  "fn": "list_structured",
+  "method": "GET",
+  "path": "/payment-plans/structured",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "messaging.py",
+  "line": 334,
+  "fn": "reminder_log",
+  "method": "GET",
+  "path": "/reminder-log",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "reports.py",
+  "line": 1793,
+  "fn": "service_sla",
+  "method": "GET",
+  "path": "/service-sla",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "reports.py",
+  "line": 1905,
+  "fn": "construction_progress",
+  "method": "GET",
+  "path": "/construction-progress",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "reports_i.py",
+  "line": 227,
+  "fn": "collections_v2",
+  "method": "GET",
+  "path": "/collections-v2",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "reports_i.py",
+  "line": 439,
+  "fn": "outstanding_v2",
+  "method": "GET",
+  "path": "/outstanding-v2",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "reports_i.py",
+  "line": 658,
+  "fn": "cash_vs_account",
+  "method": "GET",
+  "path": "/cash-vs-account",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "reports_i.py",
+  "line": 806,
+  "fn": "receivables_forecast",
+  "method": "GET",
+  "path": "/receivables-forecast",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "reports_i.py",
+  "line": 1067,
+  "fn": "other_charges",
+  "method": "GET",
+  "path": "/other-charges",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "reports_i.py",
+  "line": 1301,
+  "fn": "site_visits",
+  "method": "GET",
+  "path": "/site-visits",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "reports_i.py",
+  "line": 1503,
+  "fn": "construction_vs_plan",
+  "method": "GET",
+  "path": "/construction-vs-plan",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "reports_i.py",
+  "line": 1842,
+  "fn": "discount_register",
+  "method": "GET",
+  "path": "/discount-register",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "reports_n.py",
+  "line": 34,
+  "fn": "inventory_control",
+  "method": "GET",
+  "path": "/inventory-control",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "reports_n.py",
+  "line": 147,
+  "fn": "landowner_share",
+  "method": "GET",
+  "path": "/landowner-share",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "reports_n.py",
+  "line": 233,
+  "fn": "hold_register",
+  "method": "GET",
+  "path": "/hold-register",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "reports_n.py",
+  "line": 400,
+  "fn": "masked_inventory",
+  "method": "GET",
+  "path": "/masked-inventory",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "visits.py",
+  "line": 960,
+  "fn": "erp_availability",
+  "method": "GET",
+  "path": "/availability",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "waivers.py",
+  "line": 333,
+  "fn": "waiver_register",
+  "method": "GET",
+  "path": "/waiver-register",
+  "project_id": "param",
+  "writes": false
+ },
+ {
+  "file": "payments.py",
+  "fn": "list_open_demands"
+ },
+ {
+  "file": "propagation.py",
+  "fn": "list_refunds"
+ },
+ {
+  "file": "visits.py",
+  "fn": "list_visits"
+ },
+ {
+  "file": "visits.py",
+  "fn": "export_visits"
+ },
+ {
+  "file": "visits.py",
+  "fn": "calendar",
+  "q": {
+   "date_from": "2020-01-01",
+   "date_to": "2030-12-31"
+  }
+ },
+ {
+  "file": "inventory.py",
+  "fn": "report_holds"
+ },
+ {
+  "file": "inventory.py",
+  "fn": "report_landowner"
+ },
+ {
+  "file": "inventory.py",
+  "fn": "summary"
+ }
+]
