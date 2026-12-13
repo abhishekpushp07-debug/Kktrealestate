@@ -2,6 +2,7 @@
 the website (Q-1454) and scans every flat's Present answers (Q-1455) on scratch copies."""
 
 import asyncio
+import time
 
 import pytest
 import requests
@@ -72,3 +73,41 @@ def test_the_routes_are_in_the_owner_app_openapi():
     for m, p in ROUTES:
         p = p.replace("f1", "{flat_id}")
         assert spec[f"/api/owner-app/v1/sales{p}"][m.lower()]["tags"] == ["owner-app"]
+
+
+def test_present_media_cache_follows_the_data_stamp(monkeypatch):
+    """bka1b: the per-project photos/CMS and per-block floor plans are shared ≤ 30 s behind the data stamp, so a photo
+    or CMS edit (an audited write moves the stamp) shows on the next call, never after the TTL."""
+    from services import ttlcache
+
+    built, stamp = [], ["s1"]
+
+    async def photos(pid, wu):
+        built.append(("photos", pid))
+        return {"photos": [{"url": f"/api/public/project-photo/{pid}/x?s=sig", "mime": "image/jpeg"}]}
+
+    async def site(pid, wu):
+        return {"website": {"hero_images": [f"h-{stamp[0]}"]}}
+
+    async def blk(bid, wu):
+        built.append(("block", bid))
+        return {"floor_plans": [{"from_floor": 1, "to_floor": 2}]}
+
+    async def ds():
+        return stamp[0]
+
+    monkeypatch.setattr(PR.PR, "list_photos", photos)
+    monkeypatch.setattr(PR.CMS, "project_website", site)
+    monkeypatch.setattr(PR, "get_block", blk)
+    monkeypatch.setattr(ttlcache, "data_stamp", ds)
+    wu = {"company_id": "c-test-bka1b", "permissions": []}
+    pid = f"p-{time.time_ns()}"
+    first = asyncio.run(PR.project_media(pid, wu))
+    again = asyncio.run(PR.project_media(pid, wu))
+    asyncio.run(PR.floor_plans("b1-" + pid, wu))
+    asyncio.run(PR.floor_plans("b1-" + pid, wu))
+    assert first == again and built.count(("photos", pid)) == 1 and built.count(("block", "b1-" + pid)) == 1
+    stamp[0] = "s2"  # a CMS / photo edit anywhere moves the shared stamp
+    fresh = asyncio.run(PR.project_media(pid, wu))
+    assert fresh[1]["hero_images"] == ["h-s2"] and built.count(("photos", pid)) == 2
+    assert PR.CACHE_S <= 30

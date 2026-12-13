@@ -20,6 +20,7 @@ from routers.owner_app import reader, web_user
 from routers.owner_app_sales import need
 from services import inventory as inv
 from services import project_media as pm
+from services import ttlcache
 
 router = APIRouter(prefix="/owner-app/v1/sales", tags=["owner-app"])
 P5_KEYS = ("p5", "total_p5", "cash_in_agreement", "agreement_base")  # price_model.compute's P5 / cash keys
@@ -140,16 +141,38 @@ def _floor_plan(block: dict, floor) -> FloorPlan | None:
     return None
 
 
+CACHE_S = 30  # bka1b (orchestrator): the per-project and per-block parts only, behind the data stamp
+
+
+async def project_media(project_id: str, wu: dict) -> tuple[list, dict]:
+    """list_photos + project_website through the website handlers, shared ≤ 30 s per company + project (+ the data
+    stamp, so a photo or CMS edit is seen on the next call). Rights and scope are checked before this, on every call;
+    the photo signature has no expiry (project_media.media_sig), so a cached URL stays valid."""
+
+    async def make():
+        return (await PR.list_photos(project_id, wu))["photos"], (await CMS.project_website(project_id, wu))["website"]
+
+    return await ttlcache.cached(f"oapresent:p:{wu['company_id']}:{project_id}", CACHE_S, make, local=True)
+
+
+async def floor_plans(block_id: str, wu: dict) -> list:
+    """get_block's resolved floor plans (its own dict: the response_model drops them), ≤ 30 s per company + block."""
+
+    async def make():
+        return (await get_block(block_id, wu)).get("floor_plans") or []
+
+    return await ttlcache.cached(f"oapresent:b:{wu['company_id']}:{block_id}", CACHE_S, make, local=True)
+
+
 @router.get("/flats/{flat_id}/present")
 async def present(flat_id: str, d=Depends(reader)):
     """D4: the customer-safe projection of one flat + its project's media and the floor plan of its floor."""
     wu = web_user(d[1])
     need(wu, "masters.project.view")
     f = await _flat(flat_id, wu)
-    card = await IV.flat_card(flat_id, display_viewer(wu))  # the website's display layer (Hidden → 404)
-    photos = (await PR.list_photos(f["project_id"], wu))["photos"]
-    web = (await CMS.project_website(f["project_id"], wu))["website"]
-    block = await get_block(f["block_id"], wu)  # the handler's own dict (its response_model drops floor_plans)
+    card = await IV.flat_card(flat_id, display_viewer(wu))  # the website's display layer (Hidden → 404); never cached
+    photos, web = await project_media(f["project_id"], wu)
+    block = {"floor_plans": await floor_plans(f["block_id"], wu)}
     return PresentOut(
         flat_number=card["flat_number"], floor=card["floor"], floor_label=card["floor_label"], tower=card["tower"],
         flat_type=card["flat_type_code"], area_sqft=card["area"], facing=card["facing"], is_corner=card["is_corner"],

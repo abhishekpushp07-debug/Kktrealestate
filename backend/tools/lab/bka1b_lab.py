@@ -47,6 +47,9 @@ class Run:
     def web(self, who, m, path, body=None):
         while True:
             st, js, r = self.L.call(m, "/api" + path, self.L.tok[who], body)
+            if st == 401:  # a website session outlives none of the volume sweep: sign in again
+                self.L.tok[who] = self.L.login(who)
+                continue
             if not wait(r):
                 return st, js
 
@@ -113,6 +116,25 @@ class Run:
         self.R["refused_split"] = self.app("accounts", "POST", f"/flats/{f['id']}/price", {"p5": 100})[0]
         self.R["owner_split"] = self.app("owner", "POST", f"/flats/{f['id']}/price", {"p5": 100})[0]
 
+    def cms_edit(self):
+        """bka1b cache: a CMS edit on the website shows in Present within 30 s (the data stamp moves at once)."""
+        import time
+
+        f = self.L.db.flats.find_one({"company_id": self.L.home, "is_active": True}, {"id": 1, "project_id": 1})
+        self.app("owner", "GET", f"/flats/{f['id']}/present")  # warm the cache
+        st, w = self.web("owner", "GET", f"/cms/projects/{f['project_id']}/website")
+        mark = f"https://example.invalid/bka1b-{int(time.time())}.jpg"
+        body = {"hero_images": [mark] + list(w["website"].get("hero_images") or []), "version": w["version"]}
+        pst = self.web("owner", "PATCH", f"/cms/projects/{f['project_id']}/website", body)[0]
+        t0, seen = time.monotonic(), None
+        while time.monotonic() - t0 < 30:
+            st, js = self.app("owner", "GET", f"/flats/{f['id']}/present")
+            if st == 200 and mark in js["media"]["hero_images"]:
+                seen = round(time.monotonic() - t0, 1)
+                break
+            time.sleep(1)
+        self.R["cms_edit"] = {"patch": pst, "seen_after_s": seen}
+
     def errors(self):
         L = self.L
         nocost = L.db.flats.find_one({"company_id": L.home, "is_active": True, "cost_ready": {"$ne": True}}, {"id": 1})
@@ -174,16 +196,18 @@ def main():
     run.wizard(sample)
     run.flats(bad_values(L), lambda f: inv.DISPLAY_TO_STATUS[inv.effective_display(f)])
     run.errors()
+    run.cms_edit()
     if a.lock:
         run.R["lock"] = lock_check(L, next(run.keys["owner"]))
     R = run.R
     R["PASS"] = (R["differences"] == 0 and not R["q1455_hits"] and not R["status_not_display"] and R["refused_split"] == 403
                  and R["owner_split"] == 200 and (R["cost_not_set"] or [409])[0] == 409
                  and R["plan_not_applicable"][0] == 409 and R["q1455_scanned"] > 0
+                 and R["cms_edit"]["patch"] == 200 and R["cms_edit"]["seen_after_s"] is not None
                  and (not a.lock or set(R["lock"]["locked"]) == {409}))  # fmt: skip
     Path(a.out).write_text(json.dumps(R, indent=1, default=str))
     print(json.dumps({k: R.get(k) for k in ("PASS", "compared", "differences", "q1455_scanned", "codes", "masked_flats",
-                                            "refused_split", "owner_split", "cost_not_set", "plan_not_applicable", "lock")}
+                                            "refused_split", "owner_split", "cost_not_set", "plan_not_applicable", "lock", "cms_edit")}
                      | {"q1455_hits": R["q1455_hits"][:5], "status_not_display": R["status_not_display"][:5],
                         "diffs": R["diffs"][:5]}, default=str)[:4000])  # fmt: skip
     return 0 if R["PASS"] else 1
