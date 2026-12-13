@@ -112,6 +112,7 @@ The customer website is parked.
 25. Phase close.
 
 ## P04 OA-BK: book downloads on the owner-app API
+00. (inserted 12 Dec) Speed finding: website books starve the API loop (+13,872 % p95) → pocket **BW1** (book rendering in one shared worker process, byte-equal proof), then the OA-BK speed re-run. Then **PN1** (PIN bcrypt off the loop). The S1 input: Powerful report compute on the loop with a single worker (+9,920 % under the Q-252 control arm).
 01. The 5-line plan (routes, builder mapping, binding, History, retention).
 02. Map each app report to the website's existing export (PDF/XLSX availability).
 03. `GET /books/kinds`: per-person allowed kinds.
