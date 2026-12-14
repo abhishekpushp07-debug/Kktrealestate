@@ -127,7 +127,8 @@ MAPK = {
     "entity_id",
     "lead_id",
 }
-TWIN = {
+TWIN = {  # + snapshot_partial: the audit snapshot ran out of its time budget (a cold first call), counted apart
+    "snapshot_partial",
     "flat_number",
     "unit",
     "idempotency_key",
@@ -231,6 +232,8 @@ def twins(L, n=40) -> dict:
         pa = [p["id"] for p in L.db.payments.find({"booking_id": ba["id"]}, {"id": 1})]
         rw, ra = rows(L, bw["id"], [bw["id"], *pw], since), rows(L, ba["id"], [ba["id"], *pa], since)
         res["via_rows"] += strip_via(ra["audit_logs"])
+        res["partial_snapshots"] = res.get("partial_snapshots", 0) + sum(
+            bool(r.get("snapshot_partial")) for r in ra["audit_logs"] + rw["audit_logs"])  # fmt: skip
         m = {}
         for x, y in ((ra["booking"], rw["booking"]), (ra["payments"], rw["payments"]), (ra["demands"], rw["demands"]),
                      (t["fa"], t["fw"]), (t["ca"], t["cw"]), (a, w)):  # fmt: skip
@@ -407,8 +410,8 @@ def replays(L) -> dict:
     out = {"keys": 0, "per_key": [], "statuses": {}}
     for i, bid in enumerate(bids):
         k, ans = uuid.uuid4().hex, []
-        body = {"booking_id": bid, "payment_date": TODAY, "amount": 700, "payment_mode_id": L.modes["CASH"],
-                "payment_category": "Account"}  # fmt: skip
+        body = {"booking_id": bid, "payment_date": TODAY, "amount": 700, "payment_mode_id": L.modes["NEFT_RTGS"],
+                "bank_account_id": L.bank, "instrument": {"number": f"RPL{i}", "date": TODAY}}  # fmt: skip
         n0 = L.db.payments.count_documents({"booking_id": bid})
         L.unlock("owner")
         if i % 2:
@@ -441,8 +444,8 @@ def lock(L) -> dict:
     bids, got = pool(L, 140)[120:131], []
 
     def one(bid, i):
-        b = {"booking_id": bid, "payment_date": TODAY, "amount": 900, "payment_mode_id": L.modes["CASH"],
-             "payment_category": "Account", "remarks": f"lock-{i}"}  # fmt: skip
+        b = {"booking_id": bid, "payment_date": TODAY, "amount": 900, "payment_mode_id": L.modes["NEFT_RTGS"],
+             "bank_account_id": L.bank, "instrument": {"number": f"LCK{i}", "date": TODAY}, "remarks": f"lock-{i}"}  # fmt: skip
         who = ("owner", "accounts")[i] if i < 2 else None
         r = L.app("/payments", who, b, pin=False) if who else L.web("/payments", "owner", b)
         got.append([bid, f"lock-{i}", r[0]])
@@ -455,8 +458,8 @@ def lock(L) -> dict:
     [t.join() for t in ts]
     time.sleep(2)
     L.unlock("owner")
-    body = {"booking_id": bids[10], "payment_date": TODAY, "amount": 800, "payment_mode_id": L.modes["CASH"],
-            "payment_category": "Account"}  # fmt: skip
+    body = {"booking_id": bids[10], "payment_date": TODAY, "amount": 800, "payment_mode_id": L.modes["NEFT_RTGS"],
+            "bank_account_id": L.bank, "instrument": {"number": "LCKX", "date": TODAY}}  # fmt: skip
     st, js, _ = L.call("POST", S + "/payments", L.key["owner"], body, hdr={"Idempotency-Key": uuid.uuid4().hex})
     locked_written = L.db.payments.count_documents(
         {"booking_id": bids[10], "created_at": {"$gte": datetime.now(UTC) - timedelta(minutes=1)}}
@@ -467,9 +470,7 @@ def lock(L) -> dict:
     for bid, tag, _ in got:
         p = L.db.payments.find_one({"booking_id": bid, "remarks": tag}, {"_id": 0})
         if p:
-            led = L.db.ledger_entries.count_documents(
-                {"booking_id": bid, "payment_id": p["id"]}
-            ) or L.db.ledger_entries.count_documents({"booking_id": bid, "ref_id": p["id"]})
+            led = L.db.ledger_entries.count_documents({"booking_id": bid, "ref": p.get("receipt_number")})
             aud = L.db.audit_logs.count_documents({"entity_id": p["id"], "action": "payment.post"})
             whole += bool(p.get("receipt_number") and led and aud)
             partial += not (p.get("receipt_number") and led and aud)

@@ -50,6 +50,7 @@ def pay(L, via) -> dict:
         m = {b["id"]: b["booking_number"]}
         for p in L.db.payments.find({"booking_id": b["id"]}, {"id": 1, "receipt_number": 1}):
             m[p["id"]] = p.get("receipt_number") or p["id"]
+        out.setdefault("_ids", {}).update({k: v for k, v in m.items() if k != b["id"]})
         row["rows"] = {n: norm(sorted(L.db[n].find({"booking_id": b["id"]}, {"_id": 0, "idempotency_key": 0}),
                                       key=lambda r: json.dumps(r, default=str, sort_keys=True)), m)
                        for n in ("payments", "ledger_entries", "demands")}  # fmt: skip
@@ -59,23 +60,49 @@ def pay(L, via) -> dict:
 
 def cmp(w, a) -> dict:
     W, A = json.loads(Path(w).read_text()), json.loads(Path(a).read_text())
+    W["pay"].pop("_ids", None), A["pay"].pop("_ids", None)
     d = diffs(W["pay"], A["pay"], "pay") + diffs(canon(W["universal"]), canon(A["universal"]), "universal")
-    made = sum(1 for r in W["pay"].values() if r["status"] == 201)
+    made = sum(1 for r in W["pay"].values() if r["status"] == 201)  # (after "_ids" is set aside)
     return {"PASS": not d and made > 0, "payments": made, "statuses": sorted({r["status"] for r in W["pay"].values()}),
             "universal_keys": len(W["universal"]), "differences": d[:200], "n_differences": len(d)}  # fmt: skip
 
 
+def fin(w, a, w2, pw, pa) -> dict:
+    """bka3c_fin's FIN golden diff, each copy's new payment ids written as their receipt numbers first (a list ordered
+    by id then has one order on both copies)."""
+    import gzip
+    import tempfile
+
+    from bka3c_fin import fin as fin3
+
+    tmp = []
+    for f, p in ((w, pw), (a, pa), (w2, pw)):
+        ids = json.loads(Path(p).read_text())["pay"].get("_ids", {})
+        with gzip.open(f) as g:
+            t = g.read().decode()
+        for k, v in ids.items():
+            t = t.replace(k, v)
+        o = tempfile.NamedTemporaryFile(suffix=".json.gz", delete=False)  # noqa: SIM115 (a path, closed at once)
+        o.close()
+        with gzip.open(o.name, "wt") as g:
+            g.write(t)
+        tmp.append(o.name)
+    r = fin3(*tmp)
+    r["PASS"] = not r["differences"] and not r["noise"]
+    return r
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("mode", choices=["pay", "universal", "cmp"])
+    ap.add_argument("mode", choices=["pay", "universal", "cmp", "fin"])
     ap.add_argument("files", nargs="*")
     ap.add_argument("--base")
     ap.add_argument("--db")
     ap.add_argument("--via", choices=["web", "app"])
     ap.add_argument("--out")
     a = ap.parse_args()
-    if a.mode == "cmp":
-        r = cmp(*a.files)
+    if a.mode in ("cmp", "fin"):
+        r = cmp(*a.files) if a.mode == "cmp" else fin(*a.files)
         print(json.dumps(r, indent=1, default=str))
         sys.exit(0 if r["PASS"] else 1)
     from tools._env import bind_db
@@ -89,7 +116,9 @@ def main():
     o[f"{a.mode}_at"] = datetime.now(UTC).isoformat()
     p.write_text(json.dumps(o, indent=1, default=str))
     print(
-        a.mode, a.via or "", {k: v.get("status") for k, v in o[a.mode].items()} if a.mode == "pay" else len(o[a.mode])
+        a.mode,
+        a.via or "",
+        {k: v.get("status") for k, v in o[a.mode].items() if k != "_ids"} if a.mode == "pay" else len(o[a.mode]),
     )
 
 
