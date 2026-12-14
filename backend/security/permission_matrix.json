@@ -787,10 +787,19 @@
  "GET /api/owner-app/v1/sales/hold-reasons": [
   "<public>"
  ],
+ "GET /api/owner-app/v1/sales/parking": [
+  "<public>"
+ ],
  "GET /api/owner-app/v1/sales/projects": [
   "<public>"
  ],
  "GET /api/owner-app/v1/sales/projects/{project_id}/towers": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/sales-users": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/settings/bookings": [
   "<public>"
  ],
  "GET /api/owner-app/v1/sales/towers/{block_id}/grid": [
@@ -2448,6 +2457,9 @@
  "POST /api/owner-app/v1/panic": [
   "<public>"
  ],
+ "POST /api/owner-app/v1/sales/bookings": [
+  "<public>"
+ ],
  "POST /api/owner-app/v1/sales/bookings/breakdown-preview": [
   "<public>"
  ],
@@ -2479,6 +2491,12 @@
   "<public>"
  ],
  "POST /api/owner-app/v1/sales/flats/{flat_id}/undo": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/parking/{slot_id}/attach": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/parking/{slot_id}/detach": [
   "<public>"
  ],
  "POST /api/owner-app/v1/unlink": [

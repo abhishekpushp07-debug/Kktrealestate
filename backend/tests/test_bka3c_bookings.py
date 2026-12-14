@@ -7,6 +7,7 @@ from datetime import UTC, date, datetime, timedelta
 
 import pytest
 import requests
+from fastapi.exceptions import RequestValidationError
 
 from core.errors import ApiError
 from routers import owner_app_bookings as B
@@ -93,7 +94,7 @@ def test_the_stamp_is_used_only_after_the_right_and_the_body(monkeypatch):
     with pytest.raises(ApiError):  # no right → 403, the stamp kept
         asyncio.run(B.create(None, {"flat_id": "f1"}, d))
     d = (LINK, {"id": "u", "permissions": ["sales.booking.create"]})
-    with pytest.raises(Exception):  # a bad body → 422, the stamp kept
+    with pytest.raises(RequestValidationError):  # a bad body → 422, the stamp kept
         asyncio.run(B.create(None, {"flat_id": 5}, d))
     assert used == [] and made == []
     body = {
@@ -112,13 +113,17 @@ pytestmark_rollback = pytest.mark.asyncio(loop_scope="module")
 
 @pytestmark_rollback
 async def test_the_websites_create_rolls_back_whole_when_a_step_inside_it_fails(monkeypatch, admin_headers):
-    """All-or-nothing (REQ-1516) at test level: the number-taking insert succeeds, then the unit of work fails →
-    no booking, the flat untouched, the number free again (the next booking takes it: no gap)."""
+    """All-or-nothing (REQ-1516) at test level, the phase-bk fault point (tools/lab/bk_fault_lab.py): the number step
+    fails after the flat claim, the status counts and the parking, inside the unit of work → no booking, the flat
+    as it was (see RB1 for ordered-writes mode), the number free (the next booking takes it: no gap). The insert itself is the last write and registers
+    its own undo after it returns, so a failure is injected before it (an error after a real insert cannot happen)."""
     from httpx import ASGITransport, AsyncClient
 
     import db as dbm
+    import uow
     from server import app
     from services import booking_series
+    from tests.conftest import _v2_body
     from tests.test_phase_a1a_powerful import _db
 
     dbm.client._io_loop = None  # 3S: the shared client may be bound to an earlier module's loop
@@ -127,21 +132,32 @@ async def test_the_websites_create_rolls_back_whole_when_a_step_inside_it_fails(
     p = f["price"]
     body = {"flat_id": f["id"], "customer_id": cust, "booking_date": date.today().isoformat(), "agreement_value": p,
             "cash_agreed": round(p * 0.6, 2), "account_agreed": round(p - round(p * 0.6, 2), 2)}  # fmt: skip
-    before = _db().flats.find_one({"id": f["id"]}, {"_id": 0, "status": 1, "version": 1})
-    real, took = booking_series.insert_numbered, []
+    # the in-process call skips the suite's requests shim: cost the flat and send the v2 price card the same way it does
+    body = _v2_body(requests.Session(), f"{API}/bookings", {"json": body, "headers": dict(admin_headers)})["json"]
+    assert "price" in body
+    snap = {"_id": 0, "status": 1, "version": 1, "booking_id": 1, "hold": 1}
+    before = _db().flats.find_one({"id": f["id"]}, snap)
+    took = []
 
-    async def then_fail(*a, **k):
-        await real(*a, **k)
-        took.append(a[0]["booking_number"])
-        raise RuntimeError("test: a step inside the unit of work fails")
+    async def fail(doc, company, day, uow):
+        fy = booking_series.financial_year(day, company.get("financial_year_start_month") or 4)
+        took.append(booking_series._number(company, fy, await booking_series._next(company, fy, uow.kw())))
+        raise RuntimeError("test: the number step fails inside the unit of work")
 
-    monkeypatch.setattr(booking_series, "insert_numbered", then_fail)
+    monkeypatch.setattr(booking_series, "insert_numbered", fail)
     async with AsyncClient(transport=ASGITransport(app=app, raise_app_exceptions=False), base_url="http://t") as c:
         r = await c.post("/api/bookings", json=body, headers=admin_headers)
     monkeypatch.undo()
-    assert r.status_code == 500 and took
+    assert r.status_code == 500 and took, r.text
     assert _db().bookings.count_documents({"flat_id": f["id"]}) == 0
-    assert _db().flats.find_one({"id": f["id"]}, {"_id": 0, "status": 1, "version": 1}) == before
-    r = requests.post(f"{API}/bookings", json=body, headers=admin_headers, timeout=120)
+    after = _db().flats.find_one({"id": f["id"]}, snap)
+    if uow.STATE["transactions"]:  # the transaction aborted: the flat as it was
+        assert after == before
+    else:  # RB1 (BKA3c report): ordered writes + compensation, as the website does: Available again with no booking,
+        # but the claim's version step stays and the hold slot is cleared (the website's compensator, unchanged here)
+        assert after == {**before, "booking_id": None, "hold": None, "version": before["version"] + 1}
+    assert _db().ledger_entries.count_documents({"flat_id": f["id"]}) == 0
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://t") as c:
+        r = await c.post("/api/bookings", json=body, headers=admin_headers)
     assert r.status_code == 201, r.text
     assert r.json()["booking_number"] == took[0]  # the same number: no gap

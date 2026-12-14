@@ -447,7 +447,7 @@
    "response": {
     "…": "the website's POST /api/flat-cost/{id}/price answer"
    },
-   "notes": "Booking wizard only (not Present). sales.booking.create or masters.flat.view. A person without the P5 right gets Account only (p5 = 0 is used; the P5 keys are left out) and a P5 split → 403 PERMISSION_DENIED."
+   "notes": "Booking wizard only (not Present). sales.booking.create or masters.flat.view. The website's answer as it is: booking staff see and enter the P5 / Account split (WP5)."
   },
   "sales_breakdown": {
    "method": "POST",
@@ -471,6 +471,78 @@
     ]
    },
    "notes": "masters.payment_plan.view; a flat outside the scope → 404."
+  },
+  "booking_create": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/bookings",
+   "live": true,
+   "request": {
+    "…": "the website's BookingIn (flat_id, customer_id, plan, discount, cash_in_agreement …)"
+   },
+   "response": {
+    "…": "the website's POST /api/bookings answer (201)"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. sales.booking.create; needs a /unlock within 120 s, used once → else 401 PIN_REQUIRED. A new PIN after any failed attempt that reached the server."
+  },
+  "booking_settings": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/settings/bookings",
+   "live": true,
+   "response": {
+    "…": "the website's GET /api/settings/bookings"
+   },
+   "notes": "BKA3c."
+  },
+  "parking_list": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/parking",
+   "live": true,
+   "query": {
+    "project_id": "string",
+    "status": "string",
+    "page": "integer",
+    "page_size": "integer"
+   },
+   "response": {
+    "…": "the website's GET /api/parking page"
+   },
+   "notes": "masters.flat.view."
+  },
+  "sales_users": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/sales-users",
+   "live": true,
+   "response": {
+    "items": [
+     {
+      "id": "string",
+      "name": "string",
+      "role_name": "string"
+     }
+    ]
+   },
+   "notes": "The website's /customers/rm-options (sales.customer.view)."
+  },
+  "parking_attach": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/parking/{slot_id}/attach",
+   "live": true,
+   "request": {
+    "flat_id": "string"
+   },
+   "response": {
+    "…": "the website's answer"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. masters.flat.edit."
+  },
+  "parking_detach": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/parking/{slot_id}/detach",
+   "live": true,
+   "response": {
+    "…": "the website's answer"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. masters.flat.edit."
   },
   "hold_reasons": {
    "method": "GET",
