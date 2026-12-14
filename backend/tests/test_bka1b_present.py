@@ -8,7 +8,6 @@ import pytest
 import requests
 from pydantic import ValidationError
 
-from core.errors import ApiError
 from routers import owner_app_present as PR
 from tests.test_a3_status import API
 
@@ -53,19 +52,14 @@ def _priced(monkeypatch, seen):
     monkeypatch.setattr(PR, "need", lambda *a: None)
 
 
-def test_price_for_a_person_without_p5_is_account_only(monkeypatch):
+def test_price_is_the_websites_answer_for_booking_staff(monkeypatch):
+    """WP5 ruling B (BKA3c): booking staff see and enter the P5 / Account split, P5 right or not."""
     seen = []
     _priced(monkeypatch, seen)
-    acc = ({}, {"id": "u", "permissions": ["sales.booking.create"]})
-    out = asyncio.run(PR.price("f1", PR.FC.PriceIn(), acc))
-    assert seen[-1].p5 == 0 and not set(out) & set(PR.P5_KEYS) and out["account"] == 100
-    for bad in (PR.FC.PriceIn(p5=10), PR.FC.PriceIn(p5=0, cash_in_agreement="include")):
-        with pytest.raises(ApiError) as e:
-            asyncio.run(PR.price("f1", bad, acc))
-        assert e.value.status_code == 403
-    p5 = ({}, {"id": "o", "permissions": ["sales.booking.create", "reports.cash_vs_account.view"]})
-    out = asyncio.run(PR.price("f1", PR.FC.PriceIn(p5=10), p5))
-    assert out["p5"] == 10 and seen[-1].p5 == 10  # the P5 person gets the website's answer as is
+    for wu in ({"id": "u", "permissions": ["sales.booking.create"]},
+               {"id": "o", "permissions": ["sales.booking.create", "reports.cash_vs_account.view"]}):  # fmt: skip
+        out = asyncio.run(PR.price("f1", PR.FC.PriceIn(p5=10, cash_in_agreement="include"), ({}, wu)))
+        assert out["p5"] == 10 and seen[-1].p5 == 10 and seen[-1].cash_in_agreement == "include"
 
 
 def test_the_routes_are_in_the_owner_app_openapi():

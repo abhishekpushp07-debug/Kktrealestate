@@ -598,6 +598,9 @@ async def unlock(body: UnlockIn, request: Request, d=Depends(device)):
             return JSONResponse({"ok": False, "unlocked": True}, headers=NO_STORE)
     elif link["company_id"] in cs.LOCKED:
         raise ApiError(*EL.LOCKED)
+    else:  # BKA3c: the PIN stamp a booking create consumes (≤ 120 s, once; owner_app_bookings.consume_pin)
+        await db.owner_app_links.update_one({"id": link["id"], "company_id": link["company_id"]},
+                                            {"$set": {"pin_ok_at": datetime.now(UTC)}})  # fmt: skip
     action = "auth.ownerapp.unlock" if got == "ok" else "auth.ownerapp.unlock_refused"
     after = {"title": "Owner app unlocked" if got == "ok" else "Owner app unlock refused", "person": link["person"],
              "device": link["device_name"], "device_id_last4": O.tail(link["device_id"])}  # fmt: skip

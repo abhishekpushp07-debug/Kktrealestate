@@ -148,7 +148,7 @@
 ## 14. Present mode (BKA1b, server ready; ships with R12)
 - `GET /sales/flats/{id}/present` → only the customer-safe fields (flat, floor, tower, type, area, facing, corner, the display status, list price, the project's signed photos, CMS hero/video/tour/brochure/map, the floor plan of the flat's floor). Never P5/cash, hold detail, booking ids or the real status, even for the Owner.
 - `POST /sales/flats/{id}/present/cost-sheet {payment_plan_id?}` → the website's cost breakdown at the list price (Account only, no discount) with the chosen applicable plan's schedule (default: the first). Only for people who may book on the website (`sales.booking.create`); hide the button otherwise. `409 COST_NOT_SET` / `409 PLAN_NOT_APPLICABLE` pass through.
-- Booking wizard helpers: `POST /sales/flats/{id}/price` (the website's price card; Account only for a person without the P5 right), `POST /sales/bookings/breakdown-preview`, `GET /sales/flats/{id}/plans`.
+- Booking wizard helpers: `POST /sales/flats/{id}/price` (the website's price card as it is; booking staff see the P5 / Account split, §18), `POST /sales/bookings/breakdown-preview`, `GET /sales/flats/{id}/plans`.
 - Leaving Present mode asks the PIN (D4).
 
 ## 15. Customers (BKA3a, server ready; ships with R12)
@@ -190,3 +190,11 @@
   - the flat skipped → `409` with the website's own skip code and reason (`NO_CHANGE` already on hold, `NOT_YOUR_HOLD`, `LOCKED` booked/sold, `NOT_MANUAL`, `VERSION` changed by someone), or `403 PERMISSION_DENIED`, plus `skipped`. None is kept by the key, so a retry is real;
   - already held **by you for the same customer** → `200` with the current hold (a retry after a lost answer looks like success), not kept.
 - Expiry stays with the website's sweep.
+
+## 18. Booking create (BKA3c, server ready; ships with R12)
+- `POST /sales/bookings` sends the website's booking body (BookingIn: flat, customer, plan, discount + reason, cash_in_agreement / P5 split, co-applicants, parking, broker, lead, sales person, booking date). It runs the website's own create, so the booking, flat, ledger, demands, documents, lead conversion, letters and History are exactly the website's (tagged `via: owner_app`). The writer lane applies (§16).
+- **PIN first:** a successful `POST /unlock` within the last 120 s allows **one** create. Without it → `401 PIN_REQUIRED`, nothing written; ask for the PIN and send again (the same Idempotency-Key is fine).
+  - **A new PIN is needed after any failed attempt that reached the server** (e.g. `409` "was just taken", `409 LOCKED`): the stamp is used once the request has passed the rights and body checks. A refused right (`403`) or a bad body (`422`) keeps it.
+  - A replay of the same key (lost answer) needs no PIN: it returns the stored booking.
+- Price (WP5 rule): `POST /sales/flats/{id}/price` is the website's price answer as it is. People with the booking right see and enter the P5 / Account split. Present and the Present cost sheet never show P5.
+- Wizard reads: `GET /sales/settings/bookings`, `GET /sales/parking?project_id=`, `GET /sales/sales-users`. Parking: `POST /sales/parking/{slot_id}/attach {flat_id}` and `POST …/detach` (masters.flat.edit, the writer lane).

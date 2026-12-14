@@ -8,7 +8,6 @@ from pydantic import BaseModel, ConfigDict
 from core.errors import ApiError
 from db import db
 from deps import ensure_project_access
-from reports_powerful.base import sees_p5
 from routers import bookings as BK
 from routers import cms as CMS
 from routers import construction as CN
@@ -226,17 +225,11 @@ async def cost_sheet(flat_id: str, body: CostSheetIn, d=Depends(reader)):
 
 @router.post("/flats/{flat_id}/price")
 async def price(flat_id: str, body: FC.PriceIn, d=Depends(reader)):
-    """The website's POST /api/flat-cost/{id}/price (booking wizard). A person without the P5 right prices Account only:
-    p5 = 0 is sent for them, a P5 / cash-in-agreement value is refused, and the P5 keys are not in the answer (REQ-1491)."""
+    """The website's POST /api/flat-cost/{id}/price (booking wizard), as it is: booking staff see and enter the
+    P5 / Account split (WP5 ruling B, 2026-12-14; BKA3c retired bka1b's Account-only branch). Present stays P5-free."""
     wu = web_user(d[1])
     need(wu, "sales.booking.create", "masters.flat.view")
-    if sees_p5(wu):
-        return await FC.price_preview(flat_id, body, wu)
-    if body.p5 or body.cash_in_agreement == "include":
-        raise ApiError(403, "Only a person with the P5 right can split the price", "PERMISSION_DENIED",
-                       {"missing": "reports.cash_vs_account.view", "any_of": ["reports.cash_vs_account.view"]})  # fmt: skip
-    out = await FC.price_preview(flat_id, body.model_copy(update={"p5": 0, "account": None}), wu)
-    return {k: v for k, v in out.items() if k not in P5_KEYS}
+    return await FC.price_preview(flat_id, body, wu)
 
 
 @router.post("/bookings/breakdown-preview")

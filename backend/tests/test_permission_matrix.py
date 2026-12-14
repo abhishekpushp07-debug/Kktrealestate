@@ -35,6 +35,12 @@ OPEN_EXACT = {
     "/api/owner-app/v1/sales/flats/{flat_id}/price",
     "/api/owner-app/v1/sales/bookings/breakdown-preview",
     "/api/owner-app/v1/sales/flats/{flat_id}/plans",
+    "/api/owner-app/v1/sales/bookings",  # BKA3c: reader / writer → device, then the website's own require
+    "/api/owner-app/v1/sales/settings/bookings",
+    "/api/owner-app/v1/sales/parking",
+    "/api/owner-app/v1/sales/sales-users",
+    "/api/owner-app/v1/sales/parking/{slot_id}/attach",
+    "/api/owner-app/v1/sales/parking/{slot_id}/detach",
     "/api/owner-app/v1/sales/hold-reasons",  # BKA3b: reader / writer → device, then the website's own require
     "/api/owner-app/v1/sales/flats/{flat_id}/hold",
     "/api/owner-app/v1/sales/flats/{flat_id}/release",

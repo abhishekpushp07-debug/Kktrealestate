@@ -158,6 +158,7 @@ ERRORS: dict[str, tuple[int, ...]] = {
     "PENDING_PAYMENTS": (409,),
     "PENDING_WOULD_EXCEED_CAP": (200,),
     "PERMISSION_DENIED": (403,),
+    "PIN_REQUIRED": (401,),  # BKA3c: the owner app's booking create needs a fresh PIN
     "NOT_ALLOWED": (403, 409),
     "PHRASE_MISMATCH": (400,),
     "PLAN_LOCKED": (409,),
