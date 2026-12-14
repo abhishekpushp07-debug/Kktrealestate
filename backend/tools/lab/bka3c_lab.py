@@ -203,7 +203,7 @@ def make_twin(L, a, b):
 
 def priced_pool(L) -> list[dict]:
     """Available flats, each made bookable from a cost-ready template of its own project (lab copy)."""
-    q = {"company_id": L.home, "status": "Available", "is_active": True}
+    q = {"company_id": L.home, "status": "Available", "is_active": True, "bookable": {"$ne": False}}  # saleable share
     fl = list(L.db.flats.find(q, {"_id": 0}))
     tpl = {}
     for f in fl:
@@ -297,11 +297,12 @@ def twins(L, n=40) -> dict:
                 _, ld, _ = L.web("/leads", "owner", {"name": c["full_name"], "phone": c["phone"],
                                                      "project_id": fw["project_id"], "source": "Walk-in"})  # fmt: skip
                 body = {**body, f"lead_{k}": ld["id"]}
-        if i % 11 == 9:  # an extra parking slot chosen in the wizard (two free slots alike: type, level, price)
+        if i % 5 == 2:  # an extra parking slot chosen in the wizard (two free slots alike: type, level, price)
             pair = slot_pair(L, fw["project_id"])
             if pair:
                 body = {**body, "slot_w": pair[0], "slot_a": pair[1]}
         if i % 9 == 7:  # a flat held for this customer first (the website), then booked
+            res["held"] = res.get("held", 0) + 1
             for f, c in ((fw, cw), (fa, ca)):
                 L.web(
                     "/inventory/status",
@@ -437,7 +438,7 @@ def races(L, n=100) -> dict:
             "flat_id": f["id"],
             "customer_id": R.choice(cust),
             "booking_date": date.today().isoformat(),
-            "price": {},
+            "price": {"p5": 0},
         }
         bar, got = threading.Barrier(2), {}
         L.unlock("owner"), L.unlock("sales")
@@ -480,7 +481,7 @@ def replays(L) -> dict:
     for i, f in enumerate(flats[:20]):
         k, body, ans = (
             uuid.uuid4().hex,
-            {"flat_id": f["id"], "customer_id": cust, "booking_date": date.today().isoformat(), "price": {}},
+            {"flat_id": f["id"], "customer_id": cust, "booking_date": date.today().isoformat(), "price": {"p5": 0}},
             [],
         )
         L.unlock("owner")
@@ -511,7 +512,7 @@ def pin_and_rights(L) -> dict:
         {"company_id": L.home, "status": "Available", "is_active": True, "cost_ready": True}, {"_id": 0}
     )
     cust = L.db.customers.find_one({"company_id": L.home, "is_active": True})["id"]
-    body = {"flat_id": f["id"], "customer_id": cust, "booking_date": date.today().isoformat(), "price": {}}
+    body = {"flat_id": f["id"], "customer_id": cust, "booking_date": date.today().isoformat(), "price": {"p5": 0}}
     L.db.owner_app_links.update_many({"id": {"$in": [L.link_id("owner")]}}, {"$unset": {"pin_ok_at": ""}})
     no_pin = L.app("/bookings", "owner", body, pin=False)[:2]
     L.unlock("owner")
@@ -549,7 +550,7 @@ def lock(L) -> dict:
     got = []
 
     def one(f, i):
-        b = {"flat_id": f["id"], "customer_id": cust, "booking_date": date.today().isoformat(), "price": {}}
+        b = {"flat_id": f["id"], "customer_id": cust, "booking_date": date.today().isoformat(), "price": {"p5": 0}}
         who = ("owner", "sales")[i] if i < 2 else None  # two phones (a PIN each) and eight website creates in flight
         got.append([f["id"], (L.app("/bookings", who, b, pin=False) if who else L.web("/bookings", "owner", b))[0]])
 
@@ -567,7 +568,7 @@ def lock(L) -> dict:
         "POST",
         S + "/bookings",
         L.key["owner"],
-        {"flat_id": flats[10]["id"], "customer_id": cust, "booking_date": date.today().isoformat(), "price": {}},
+        {"flat_id": flats[10]["id"], "customer_id": cust, "booking_date": date.today().isoformat(), "price": {"p5": 0}},
         hdr={"Idempotency-Key": uuid.uuid4().hex},
     )
     locked_written = L.db.bookings.count_documents({"flat_id": flats[10]["id"]})

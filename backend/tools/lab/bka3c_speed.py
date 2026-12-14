@@ -45,7 +45,7 @@ def loaders(L, keys, stop, stats, kind="app"):
             if n < 0.01 and (g := take()):
                 m = "POST"
                 body = {"flat_id": g["id"], "customer_id": rnd.choice(cust), "booking_date": date.today().isoformat(),
-                        "price": {}}  # fmt: skip
+                        "price": {"p5": 0}}  # fmt: skip
                 if kind == "app":
                     s.post(L.B + V1 + "/unlock", json={"pin": PIN}, headers=h, timeout=120)
                 path = f"{A}/bookings" if kind == "app" else "/api/bookings"
