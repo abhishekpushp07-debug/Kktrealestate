@@ -456,7 +456,7 @@ def lock(L) -> dict:
     if not L.call("GET", "/api/emergency-lock", tok)[1].get("set"):
         L.call("PUT", "/api/emergency-lock", tok,
                {"password": os.environ["OWNER_BOOTSTRAP_PASSWORD"], "lock_code": LK, "unlock_code": UL})  # fmt: skip
-    bids, got = pool(L, 140)[120:131], []
+    bids, got = pool(L, 120)[100:111], []  # the replays' bookings (room under their caps)
 
     def one(bid, i):
         b = {"booking_id": bid, "payment_date": TODAY, "amount": 900, "payment_mode_id": L.modes["NEFT_RTGS"],
