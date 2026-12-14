@@ -15,6 +15,7 @@ from routers import bookings as BK
 from routers.owner_app import reader, web_user
 from routers.owner_app_sales import MAX_BYTES, as_website, need
 from services import owner_app_reports as OR
+from services.p5_label import P5JSONResponse
 from utils import ListParams
 
 router = APIRouter(prefix="/owner-app/v1/sales/bookings", tags=["owner-app"])
@@ -56,6 +57,11 @@ def parts(res: dict, paths: tuple, part: str | None, level: str) -> dict:
     return {**out, "next_part": OR.cursor(level, end) if end < len(seq) else None}
 
 
+def sent(x: dict) -> P5JSONResponse:
+    """The answer, already JSON-ready, sent as the website's default response class renders it (one encode, not two)."""
+    return P5JSONResponse(x)
+
+
 def jsonable(x) -> dict:
     """What FastAPI sends for a handler's plain dict (its jsonable_encoder), so parts are cut on the real bytes."""
     return jsonable_encoder(x)
@@ -75,7 +81,7 @@ async def list_bookings(page: int = Query(1, ge=1), page_size: int = Query(20, g
     lp = ListParams(page=page, page_size=page_size, search=search, sort=sort, include_inactive=False, cursor=cursor,
                     limit=limit, format=None, with_total=None, fields=None, include=None, exact=False)  # fmt: skip
     res = await BK.list_bookings(lp, project_id, block_id, status, customer_id, date_from, date_to, view, wu)
-    return parts(as_website(BookingsOutPage, res), ("items",), part, "bookings")
+    return sent(parts(as_website(BookingsOutPage, res), ("items",), part, "bookings"))
 
 
 async def _detail(booking_id: str, wu: dict) -> dict:
@@ -87,7 +93,7 @@ async def detail(booking_id: str, part: str | None = None, d=Depends(reader)):
     """GET /api/bookings/{id}; its demands then payments in parts."""
     wu = web_user(d[1])
     need(wu, VIEW)
-    return parts(await _detail(booking_id, wu), ("demands", "payments"), part, "booking")
+    return sent(parts(await _detail(booking_id, wu), ("demands", "payments"), part, "booking"))
 
 
 @router.get("/{booking_id}/demands")
@@ -96,7 +102,7 @@ async def demands(booking_id: str, part: str | None = None, d=Depends(reader)):
     wu = web_user(d[1])
     need(wu, VIEW)
     b = await _detail(booking_id, wu)
-    return parts({"booking_id": b["id"], "items": b.get("demands") or []}, ("items",), part, "demands")
+    return sent(parts({"booking_id": b["id"], "items": b.get("demands") or []}, ("items",), part, "demands"))
 
 
 @router.get("/{booking_id}/actions")
@@ -104,14 +110,14 @@ async def actions(booking_id: str, d=Depends(reader)):
     """GET /api/bookings/{id}/actions: each action with None (allowed) or the website's refusal reason."""
     wu = web_user(d[1])
     need(wu, VIEW)
-    return jsonable(await BK.booking_actions(booking_id, wu))
+    return sent(jsonable(await BK.booking_actions(booking_id, wu)))
 
 
 @router.get("/{booking_id}/plan-timeline")
 async def plan_timeline(booking_id: str, part: str | None = None, d=Depends(reader)):
     wu = web_user(d[1])
     need(wu, VIEW)
-    return parts(jsonable(await BK.booking_plan_timeline(booking_id, wu)), ("rows",), part, "timeline")
+    return sent(parts(jsonable(await BK.booking_plan_timeline(booking_id, wu)), ("rows",), part, "timeline"))
 
 
 @router.get("/{booking_id}/ledger")
@@ -119,7 +125,7 @@ async def ledger(booking_id: str, part: str | None = None, d=Depends(reader)):
     """GET /api/bookings/{id}/ledger (finance.ledger.view): the booking head and total on every part, its rows in parts."""
     wu = web_user(d[1])
     need(wu, "finance.ledger.view")
-    return parts(jsonable(await BK.ledger(booking_id, None, wu)), ("rows",), part, "ledger")
+    return sent(parts(jsonable(await BK.ledger(booking_id, None, wu)), ("rows",), part, "ledger"))
 
 
 @router.get("/{booking_id}/cash-band")
@@ -127,7 +133,7 @@ async def cash_band(booking_id: str, d=Depends(reader)):
     """GET /api/bookings/{id}/cash-band: the website's own rule (WP5 B), its answer as is."""
     wu = web_user(d[1])
     need(wu, VIEW)
-    return jsonable(await BK.cash_band(booking_id, wu))
+    return sent(jsonable(await BK.cash_band(booking_id, wu)))
 
 
 @router.get("/{booking_id}/bundle")
@@ -136,18 +142,20 @@ async def bundle(booking_id: str, part: str | None = None, d=Depends(reader)):
     wu = web_user(d[1])
     need(wu, VIEW)
     res = jsonable(await BK.booking_bundle(booking_id, wu))
-    return parts(res, ("booking.demands", "booking.payments", "ledger.rows", "plan_timeline.rows"), part, "bundle")
+    return sent(
+        parts(res, ("booking.demands", "booking.payments", "ledger.rows", "plan_timeline.rows"), part, "bundle")
+    )
 
 
 @router.get("/{booking_id}/cancellation-preview")
 async def cancellation_preview(booking_id: str, deduction: float | None = None, d=Depends(reader)):
     wu = web_user(d[1])
     need(wu, "sales.booking.cancel")
-    return jsonable(await BK.cancellation_preview_ep(booking_id, deduction, wu))
+    return sent(jsonable(await BK.cancellation_preview_ep(booking_id, deduction, wu)))
 
 
 @router.get("/{booking_id}/refunds")
 async def refunds(booking_id: str, part: str | None = None, d=Depends(reader)):
     wu = web_user(d[1])
     need(wu, "finance.refund.view")
-    return parts(jsonable(await BK.booking_refunds(booking_id, wu)), ("items",), part, "refunds")
+    return sent(parts(jsonable(await BK.booking_refunds(booking_id, wu)), ("items",), part, "refunds"))
