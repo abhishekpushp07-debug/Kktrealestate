@@ -41852,6 +41852,42 @@
    "path": "/api/owner-app/v1/sales/flats/{flat_id}/undo",
    "module": "routers.owner_app_holds",
    "name": "undo"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/settings/bookings",
+   "module": "routers.owner_app_bookings",
+   "name": "booking_settings"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/parking",
+   "module": "routers.owner_app_bookings",
+   "name": "parking"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/sales-users",
+   "module": "routers.owner_app_bookings",
+   "name": "sales_users"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/parking/{slot_id}/attach",
+   "module": "routers.owner_app_bookings",
+   "name": "parking_attach"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/parking/{slot_id}/detach",
+   "module": "routers.owner_app_bookings",
+   "name": "parking_detach"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/bookings",
+   "module": "routers.owner_app_bookings",
+   "name": "create"
   }
  ],
  "summary": {
@@ -41868,7 +41904,7 @@
   "unique_indexes": 101,
   "unique_number_series": 0,
   "unique_platform_wide": 1,
-  "routes": 826,
+  "routes": 832,
   "jobs": 8,
   "business_rows_without_company": [
    "audit_logs",
