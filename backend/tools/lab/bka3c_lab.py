@@ -10,7 +10,7 @@ customers, holds, bookings, one lock + unlock.
 - races (Q-1469): 100 flats, phone vs phone (owner / sales) and phone vs website through a barrier → one booking;
   replays: 20 keys × 10 (half concurrent) → one booking per key, no PIN for a replay;
 - JRN-906 no PIN / an old PIN → 401 PIN_REQUIRED, nothing written; JRN-907 accounts → the website's 403;
-  JRN-909 locked → 409; in-flight lock: 10 creates in flight while the company is locked → each whole or absent;
+  JRN-909 locked → 409; in-flight lock: 10 creates in flight (2 phones, 8 website) while the company is locked → each whole or absent;
 - Q-1470: every booking number made in the run is unique and gap-free.
 python tools/lab/bka3c_lab.py --base URL --db DB --out F.json --part twins|races"""
 
@@ -124,12 +124,22 @@ def diffs(a, b, path="") -> list[str]:
     return [] if a == b else [f"{path}: {str(a)[:90]} ≠ {str(b)[:90]}"]
 
 
-def tied(L, bid, fid, cid) -> dict:
+STAMP = {"ledger_entries": "at", "demands": "created_at"}
+
+
+def tied(L, bid, fid, cid, since) -> dict:
+    """The rows this request made (the copy's flats carry older audit / notification history of their own)."""
     out = {}
     for n in TIED:
-        q = {"$or": [{"booking_id": bid}, {"entity_id": {"$in": [bid, fid]}}]}
+        q = {
+            "$or": [{"booking_id": bid}, {"entity_id": {"$in": [bid, fid]}}],
+            STAMP.get(n, "created_at"): {"$gte": since},
+        }
         if n == "leads":
             q = {"$or": [{"booking_id": bid}, {"customer_id": cid}]}
+        if n == "audit_logs":  # lead conversion: the lead's own History row
+            lids = [x["id"] for x in L.db.leads.find({"booking_id": bid}, {"id": 1})]
+            q["$or"].append({"entity_id": {"$in": lids}})
         rows = list(L.db[n].find(q, {"_id": 0}))
         out[n] = sorted(
             rows,
@@ -213,19 +223,28 @@ def priced_pool(L) -> list[dict]:
 def twin_flats(L, n):
     pool, pairs = priced_pool(L), []
     by = {}
-    for f in pool:
-        by.setdefault(f["block_id"], []).append(f)  # the same tower: construction stage, plans, charges
+    for f in pool:  # the same tower (construction stage, plans, charges) and the same count of own attached slots
+        own = L.db.parking_slots.count_documents({"flat_id": f["id"], "is_active": True, "status": {"$ne": "Allotted"}})
+        by.setdefault((f["block_id"], own), []).append(f)
     for g in by.values():
         pairs += [(g[i], make_twin(L, g[i], g[i + 1])) for i in range(0, len(g) // 2 * 2, 2)]
     R.shuffle(pairs)
     return pairs[:n]
 
 
+def slot_pair(L, project_id):
+    g = {}
+    for x in L.db.parking_slots.find({"project_id": project_id, "status": "Available", "is_active": True,
+                                      "flat_id": None}, {"_id": 0}):  # fmt: skip
+        g.setdefault((x.get("type"), x.get("level"), x.get("price")), []).append(x["id"])
+    return next((v[:2] for v in g.values() if len(v) >= 2), None)
+
+
 def twin_customers(L, i):
     name = f"Bk Twin {i:02d} {R.choice(['Rao', 'Das', 'Iyer'])}"
     ids = []
     for _ in range(2):
-        st, js, _ = L.call(
+        _, js, _ = L.call(
             "POST", "/api/customers", L.tok["owner"], {"full_name": name, "phone": f"9{uuid.uuid4().int % 10**9:09d}"}
         )
         ids.append(js)
@@ -273,6 +292,15 @@ def twins(L, n=40) -> dict:
         cw, ca = twin_customers(L, i)
         who = "sales" if i % 5 == 0 else "owner"
         body = inputs(L, i, fw, plans, users)
+        if i % 10 == 8:  # lead conversion: an open lead of the customer is converted by the booking
+            for c, k in ((cw, "w"), (ca, "a")):
+                _, ld, _ = L.web("/leads", "owner", {"name": c["full_name"], "phone": c["phone"],
+                                                     "project_id": fw["project_id"], "source": "Walk-in"})  # fmt: skip
+                body = {**body, f"lead_{k}": ld["id"]}
+        if i % 11 == 9:  # an extra parking slot chosen in the wizard (two free slots alike: type, level, price)
+            pair = slot_pair(L, fw["project_id"])
+            if pair:
+                body = {**body, "slot_w": pair[0], "slot_a": pair[1]}
         if i % 9 == 7:  # a flat held for this customer first (the website), then booked
             for f, c in ((fw, cw), (fa, ca)):
                 L.web(
@@ -286,8 +314,16 @@ def twins(L, n=40) -> dict:
                         "note": "for twin",
                     },
                 )
-        st_w, w, _ = L.web("/bookings", who, {**body, "flat_id": fw["id"], "customer_id": cw["id"]})
-        st_a, a, _ = L.app("/bookings", who, {**body, "flat_id": fa["id"], "customer_id": ca["id"]})
+        since = datetime.now(UTC).isoformat()
+        per = {k: body.pop(k) for k in ("lead_w", "lead_a", "slot_w", "slot_a") if k in body}
+        bw_ = {**body, "flat_id": fw["id"], "customer_id": cw["id"]}
+        ba_ = {**body, "flat_id": fa["id"], "customer_id": ca["id"]}
+        if "lead_w" in per:
+            bw_["lead_id"], ba_["lead_id"] = per["lead_w"], per["lead_a"]
+        if "slot_w" in per:
+            bw_["parking_slot_ids"], ba_["parking_slot_ids"] = [per["slot_w"]], [per["slot_a"]]
+        st_w, w, _ = L.web("/bookings", who, bw_)
+        st_a, a, _ = L.app("/bookings", who, ba_)
         res["inputs"] += 1
         if st_w != 201 or st_a != 201:
             same = st_w == st_a and w.get("code") == a.get("code")
@@ -298,7 +334,9 @@ def twins(L, n=40) -> dict:
                 res["differences"].append(f"#{i} {st_w}/{st_a} {str(w)[:150]} | {str(a)[:150]}")
             continue
         res["booked"] += 1
-        settle(L, w["id"], a["id"], fw["id"], fa["id"], cw["id"], ca["id"])  # after-commit letters / notifications land
+        settle(
+            L, since, w["id"], a["id"], fw["id"], fa["id"], cw["id"], ca["id"]
+        )  # after-commit letters / notifications land
         m = {
             a["id"]: w["id"],
             a["booking_number"]: w["booking_number"],
@@ -313,9 +351,18 @@ def twins(L, n=40) -> dict:
             L.db.bookings.find_one({"id": w["id"]}, {"_id": 0}),
             L.db.bookings.find_one({"id": a["id"]}, {"_id": 0}),
         )
+        if "slot_w" in per:
+            m[per["slot_a"]] = per["slot_w"]
+            sn = {
+                x["id"]: x["number"] for x in L.db.parking_slots.find({"id": {"$in": [per["slot_w"], per["slot_a"]]}})
+            }
+            m[sn[per["slot_a"]]] = sn[per["slot_w"]]
+            res["parking"] = res.get("parking", 0) + 1
+        if "lead_w" in per:
+            res["lead_conversions"] = res.get("lead_conversions", 0) + 1
         if bw.get("lead_id") and ba.get("lead_id"):
             m[ba["lead_id"]] = bw["lead_id"]
-        tw, ta = tied(L, w["id"], fw["id"], cw["id"]), tied(L, a["id"], fa["id"], ca["id"])
+        tw, ta = tied(L, w["id"], fw["id"], cw["id"], since), tied(L, a["id"], fa["id"], ca["id"], since)
         for x, y in zip(tw["demands"], ta["demands"], strict=False):  # gap-free demand numbers: twins take two
             m |= {y["id"]: x["id"], y.get("demand_number") or "-": x.get("demand_number") or "-"}
         for x, y in zip(tw["generated_documents"], ta["generated_documents"], strict=False):
@@ -351,12 +398,12 @@ def twins(L, n=40) -> dict:
     return res
 
 
-def settle(L, *ids):
+def settle(L, since, *ids):
     """Wait until the rows tied to both twins stop growing (the background letter worker, ≤ 15 s)."""
     bw, ba, fw, fa, cw, ca = ids
     last = None
     for _ in range(30):
-        now = [len(v) for t in (tied(L, bw, fw, cw), tied(L, ba, fa, ca)) for v in t.values()]
+        now = [len(v) for t in (tied(L, bw, fw, cw, since), tied(L, ba, fa, ca, since)) for v in t.values()]
         if now == last and now[: len(TIED)] == now[len(TIED) :]:
             return
         last = now
@@ -501,19 +548,13 @@ def lock(L) -> dict:
     cust = L.db.customers.find_one({"company_id": L.home, "is_active": True})["id"]
     got = []
 
-    def one(f):
-        got.append(
-            [
-                f["id"],
-                L.web(
-                    "/bookings",
-                    "owner",
-                    {"flat_id": f["id"], "customer_id": cust, "booking_date": date.today().isoformat(), "price": {}},
-                )[0],
-            ]
-        )
+    def one(f, i):
+        b = {"flat_id": f["id"], "customer_id": cust, "booking_date": date.today().isoformat(), "price": {}}
+        who = ("owner", "sales")[i] if i < 2 else None  # two phones (a PIN each) and eight website creates in flight
+        got.append([f["id"], (L.app("/bookings", who, b, pin=False) if who else L.web("/bookings", "owner", b))[0]])
 
-    ts = [threading.Thread(target=one, args=(f,)) for f in flats[:10]]
+    L.unlock("owner"), L.unlock("sales")
+    ts = [threading.Thread(target=one, args=(f, i)) for i, f in enumerate(flats[:10])]
     for t in ts:
         t.start()
     time.sleep(0.15)
