@@ -332,6 +332,21 @@ def reads(L) -> dict:
     return res
 
 
+def pay1(L) -> dict:
+    """PAY1 probe (website finding, not fixed): a one-project person with the clear right, another project's cheque in
+    hand. The website's clear has no project check; the app's wrapper answers 404 and spends nothing."""
+    L.tick("partner", add=("finance.cheque.clear", "finance.payment.view"))
+    mine = list(L.user("partner").get("project_scope") or [])
+    q = {"company_id": L.home, "status": "Pending", "project_id": {"$nin": mine}}
+    ps = [p["id"] for p in L.db.payments.find(q, {"id": 1}).limit(2)]
+    if not mine or len(ps) < 2:
+        return {"skipped": "no one-project person or no other-project cheques"}
+    L.unlock("partner")
+    app = L.app(f"/payments/{ps[0]}/clear", "partner", {}, pin=False)
+    web = L.web(f"/payments/{ps[1]}/clear", "partner", {})
+    return {"app": [app[0], app[1].get("code")], "website": [web[0], web[1].get("status") or web[1].get("code")]}
+
+
 def pool(L, n) -> list:
     """Active bookings of the copy with room under their cap (dated on or before BD)."""
     q = {"company_id": L.home, "status": "Active", "booking_date": {"$lte": BD}}
@@ -519,6 +534,7 @@ def main():
         out["pin"] = pin(L)
         out["twins"] = twins(L, a.n)
         out["reads"] = reads(L)
+        out["pay1"] = pay1(L)
     else:
         out["races"] = races(L)
         out["replays"] = replays(L)

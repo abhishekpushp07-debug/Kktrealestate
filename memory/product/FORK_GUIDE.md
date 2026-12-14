@@ -600,6 +600,9 @@ Kept for reference. The status above supersedes it.
   - **Found by the TO gates (for a new pocket):** `test_b2_history::test_detail_record_story_and_around` fails in long runs. `GET /history/{id}/around` takes the 300 OLDEST rows (`services/history.rows_where`), so the clicked row is missing when its person made more than 300 changes in the window.
   - **Lab trap:** a shuffled file list must come from `files.txt`, never a glob that may catch a lab probe file.
 
+- **LANE1 (phase-lane1, accepted 2026-12-14): the owner-app reader count is written w:1** (acknowledged by the primary, not journaled on a majority) — an accepted trade-off: it is abuse protection, not money. Caveat: on a replica-set failover, increments the old primary acknowledged but had not replicated are lost, so that minute's count can restart a few lower (a phone may get a few extra report calls once). Normal running: exactly 120 / minute across workers (Q-1493).
+- **R12 backlog (root, 2026-12-14), nothing fixed yet:** **IMP1** (website, high): flat-pricing import confirm → 500 `KeyError: 'price'` (preview saves `price_paise`, confirm reads `price`). **FLK1**: `test_connection_matrix_all_green` fails on untouched phase-bka3c (data-dependent), and `test_a3_status` flat race failed once in a slow shard — investigate both at the R12 gate, never skip either. **RB1** (BKA3c). **PAY1** (BKA5a, website): `POST /api/payments/{id}/clear` and `/bounce` (and `/reverse`) do not call `ensure_project_access` — a one-project person can act on another project's cheque on the website; the owner-app wrappers check it.
+
 ## 9. How the orchestrator runs each pocket (keep the same way)
 1. Load the `e4-product-spec` skill, then write `/app/memory/product/phase<X>/requirement.md` + `journeys.md`. Next free ids (after GR + OA2-r1 docs, 2026-12-05 fork): **REQ-1190, JRN-679, Q-258**.
 2. Add the feature row (next **F-106**) and the order line to overview.md.
