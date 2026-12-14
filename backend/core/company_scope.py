@@ -13,7 +13,6 @@ import time
 from contextlib import contextmanager
 
 from core.errors import ApiError
-from services import answer_cache as _AC  # BKA3d: read notes + the write version
 
 log = logging.getLogger("kkt.scope")
 COMPANY = contextvars.ContextVar("company_id", default=None)
@@ -301,8 +300,6 @@ LOCK_GEN = [0]  # EL1-r2: +1 on every lock/unlock in this worker; a LOCKED read 
 def set_locked(cid: str, on: bool) -> None:
     (LOCKED.add if on else LOCKED.discard)(cid)
     LOCK_GEN[0] += 1
-    if on:
-        _AC.clear(cid)  # BKA3d: the owner app's kept answers of a locked company go now
 
 
 def apply_locked(ids, gen: int) -> None:
@@ -498,28 +495,23 @@ class ScopedCollection:
 
     def find(self, *a, **k):
         a, k = self._f("find", a, k)
-        _AC.saw(self._n)
         return self._c.find(*a, **k)
 
     def find_one(self, *a, **k):
         if a and not isinstance(a[0], dict) and a[0] is not None:
             a = ({"_id": a[0]}, *a[1:])
         a, k = self._f("find_one", a, k)
-        _AC.saw(self._n)
         return self._c.find_one(*a, **k)
 
     def find_raw_batches(self, *a, **k):
         a, k = self._f("find", a, k)
-        _AC.saw(self._n)
         return self._c.find_raw_batches(*a, **k)
 
     def count_documents(self, *a, **k):
         a, k = self._f("count_documents", a, k)
-        _AC.saw(self._n)
         return self._c.count_documents(*a, **k)
 
     def estimated_document_count(self, *a, **k):
-        _AC.saw(self._n)
         if MODES.get(self._n) == "enforce" and PLATFORM.get() is None:
             return self._c.count_documents(scope_filter(self._n, "count", {}))
         scope_filter(self._n, "estimated_count", {})
@@ -527,15 +519,12 @@ class ScopedCollection:
 
     def distinct(self, key, *a, **k):
         a, k = self._f("distinct", a, k)
-        _AC.saw(self._n)
         return self._c.distinct(key, *a, **k)
 
     def aggregate(self, pipeline, *a, **k):
-        _agg_seen(self._n, pipeline)
         return self._c.aggregate(_pipeline(self._n, list(pipeline)), *a, **k)
 
     def aggregate_raw_batches(self, pipeline, *a, **k):
-        _agg_seen(self._n, pipeline)
         return self._c.aggregate_raw_batches(_pipeline(self._n, list(pipeline)), *a, **k)
 
     def _w(self, meth: str, a, k, upd: bool):
@@ -545,8 +534,8 @@ class ScopedCollection:
         elif upd and "update" in k:
             k = {**k, "update": _upsert_stamp(self._n, k["update"], k, a[0] if a else k.get("filter"))}
         if upd and k.get("upsert"):
-            return _AC.wrote(self._n, _retry_upsert(getattr(self._c, meth), a, k))
-        return _AC.wrote(self._n, getattr(self._c, meth)(*a, **k))
+            return _retry_upsert(getattr(self._c, meth), a, k)
+        return getattr(self._c, meth)(*a, **k)
 
     def update_one(self, *a, **k):
         return self._w("update_one", a, k, True)
@@ -568,18 +557,17 @@ class ScopedCollection:
 
     def replace_one(self, flt, doc, *a, **k):
         flt = scope_filter(self._n, "replace_one", flt)
-        return _AC.wrote(self._n, self._c.replace_one(flt, stamp(self._n, doc) if k.get("upsert") else doc, *a, **k))
+        return self._c.replace_one(flt, stamp(self._n, doc) if k.get("upsert") else doc, *a, **k)
 
     def find_one_and_replace(self, flt, doc, *a, **k):
         flt = scope_filter(self._n, "find_one_and_replace", flt)
-        doc = stamp(self._n, doc) if k.get("upsert") else doc
-        return _AC.wrote(self._n, self._c.find_one_and_replace(flt, doc, *a, **k))
+        return self._c.find_one_and_replace(flt, stamp(self._n, doc) if k.get("upsert") else doc, *a, **k)
 
     def insert_one(self, doc, *a, **k):
-        return _AC.wrote(self._n, self._c.insert_one(stamp(self._n, doc), *a, **k))
+        return self._c.insert_one(stamp(self._n, doc), *a, **k)
 
     def insert_many(self, docs, *a, **k):
-        return _AC.wrote(self._n, self._c.insert_many([stamp(self._n, d) for d in docs], *a, **k))
+        return self._c.insert_many([stamp(self._n, d) for d in docs], *a, **k)
 
     def bulk_write(self, requests, *a, **k):
         reqs = list(requests)
@@ -594,71 +582,13 @@ class ScopedCollection:
                         r._doc = _upsert_stamp(self._n, r._doc, {"upsert": True}, r._filter)
                     else:
                         r._doc = stamp(self._n, r._doc)
-        return _AC.wrote(self._n, self._c.bulk_write(reqs, *a, **k))
+        return self._c.bulk_write(reqs, *a, **k)
 
     def with_options(self, *a, **k):
         return ScopedCollection(self._c.with_options(*a, **k), self._n)
 
     def raw(self, reason: str):
         return ScopedCollection(self._c.raw(reason), self._n)
-
-
-def _agg_seen(name: str, pipeline):
-    """An aggregate reads its collection (and $lookup / $unionWith ones); $out / $merge write their target."""
-    _AC.saw(name)
-    for st in pipeline or []:
-        if not isinstance(st, dict):
-            continue
-        for op in ("$lookup", "$unionWith", "$graphLookup"):
-            v = st.get(op)
-            if v is not None:
-                _AC.saw(v if isinstance(v, str) else v.get("from") or v.get("coll") or "?")
-        if "$out" in st or "$merge" in st:
-            _AC.saw("?write")  # an answer that writes is never kept; the write moves the version at its end
-
-
-class TrackedCollection:
-    """BKA3d: an unscoped collection as it was (no filter, no stamping), with the answer cache's read note and write
-    version bump (services/answer_cache) — every write through the database layer moves the version."""
-
-    __slots__ = ("_c", "_n")
-    _READ = ("find", "find_one", "find_raw_batches", "count_documents", "estimated_document_count", "distinct")
-    _WRITE = ("insert_one", "insert_many", "update_one", "update_many", "replace_one", "delete_one", "delete_many",
-              "find_one_and_update", "find_one_and_replace", "find_one_and_delete", "bulk_write")  # fmt: skip
-
-    def __init__(self, inner, name: str):
-        object.__setattr__(self, "_c", inner)
-        object.__setattr__(self, "_n", name)
-
-    def __getattr__(self, item):
-        f = getattr(self._c, item)
-        if item in TrackedCollection._READ:
-            _AC.saw(self._n)
-            return f
-        if item in TrackedCollection._WRITE:
-            return lambda *a, **k: _AC.wrote(self._n, f(*a, **k))
-        if item in ("aggregate", "aggregate_raw_batches"):
-            return lambda pipeline, *a, **k: (_agg_seen(self._n, pipeline), f(pipeline, *a, **k))[1]
-        if item == "with_options":
-            return lambda *a, **k: TrackedCollection(f(*a, **k), self._n)
-        return f
-
-    @property
-    def __class__(self):
-        return type(self._c)
-
-    def __getitem__(self, item):
-        return self._c[item]
-
-    def __eq__(self, other):
-        return getattr(other, "_c", other) == self._c
-
-    def __hash__(self):
-        return hash(self._n)
-
-
-def _tracked(c, name):
-    return TrackedCollection(c, name) if hasattr(c, "find_one") and hasattr(c, "insert_one") else c
 
 
 class ScopedDatabase:
@@ -669,15 +599,15 @@ class ScopedDatabase:
 
     def __getattr__(self, item):
         c = getattr(self._db, item)
-        return ScopedCollection(c, item) if item in SCOPED else _tracked(c, item)
+        return ScopedCollection(c, item) if item in SCOPED else c
 
     def __getitem__(self, item):
         c = self._db[item]
-        return ScopedCollection(c, item) if item in SCOPED else _tracked(c, item)
+        return ScopedCollection(c, item) if item in SCOPED else c
 
     def get_collection(self, name, *a, **k):
         c = self._db.get_collection(name, *a, **k)
-        return ScopedCollection(c, name) if name in SCOPED else _tracked(c, name)
+        return ScopedCollection(c, name) if name in SCOPED else c
 
     def unscoped(self):
         """The database under the guard — callers must hold a `platform(reason)` scope (tests / tools only)."""

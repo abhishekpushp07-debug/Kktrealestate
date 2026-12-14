@@ -1499,16 +1499,6 @@
    "in_db": true,
    "query_sites": 14,
    "unscoped_sites": 0
-  },
-  {
-   "name": "db_versions",
-   "kind": "ops",
-   "rows": 1,
-   "with_company_id": 0,
-   "pct_company_id": 0.0,
-   "in_db": true,
-   "query_sites": 0,
-   "unscoped_sites": 0
   }
  ],
  "query_sites": [
@@ -41961,10 +41951,10 @@
   }
  ],
  "summary": {
-  "collections": 151,
+  "collections": 150,
   "business": 108,
   "read_models": 10,
-  "ops": 21,
+  "ops": 20,
   "platform": 12,
   "query_sites": 2689,
   "unscoped": 0,

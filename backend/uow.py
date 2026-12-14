@@ -9,7 +9,7 @@ from contextvars import ContextVar
 from pymongo.errors import PyMongoError
 
 from db import client
-from services import answer_cache, txn_ctx
+from services import txn_ctx
 
 logger = logging.getLogger("kkt.uow")
 STATE = {"transactions": False, "mode": "not confirmed yet", "confirmed": False, "attempts": 0}
@@ -99,10 +99,8 @@ async def unit_of_work():
                 except BaseException:
                     if s.in_transaction:
                         await s.abort_transaction()
-                    answer_cache.aborted(s)
                     raise
                 await _commit(s)
-                await answer_cache.committed(s)  # BKA3d: the transaction's writes move the write version now
                 flag = _COMMITTED.get()
                 if flag is not None:
                     flag[0] = True
