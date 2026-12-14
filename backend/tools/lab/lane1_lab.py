@@ -23,6 +23,8 @@ from oa2_common import ADM, BY, LINK, V1, Lab
 S = V1 + "/sales"
 SKIP_H = {"date", "x-request-id", "server-timing", "x-response-time", "content-length"}
 LOCK, UNLOCK = "482915", "7391046285"
+T0 = ["9"]  # replay start (UTC ISO)
+VOLATILE = ("request_id", "server_time", "generated_at", "ms")  # per call / per build: the clock and build time
 
 
 def lane(a, L):
@@ -78,8 +80,10 @@ def strip(x):
     """The answer without request IDs, the clock, and drill tokens (a token carries its answer's build time)."""
     if isinstance(x, dict):
         return {k: ({f: "<token>" for f in v} if k == "drill" and isinstance(v, dict) else strip(v))
-                for k, v in x.items() if k not in ("request_id", "server_time") and not (k == "drill" and isinstance(v, str))}  # fmt: skip
-    return [strip(v) for v in x] if isinstance(x, list) else x
+                for k, v in x.items() if k not in VOLATILE and not (k == "drill" and isinstance(v, str))}  # fmt: skip
+    if isinstance(x, list):  # HISTORY: rows the lab's own calls wrote (after T0) are not compared
+        return [strip(v) for v in x if not (isinstance(v, dict) and str(v.get("at", "")) >= T0[0])]
+    return x
 
 
 def routes(L, who, key):
@@ -150,6 +154,9 @@ def one(L, base, key, c):
 
 
 def replay(a, L):
+    from datetime import UTC, datetime
+
+    T0[0] = datetime.now(UTC).isoformat()
     L.people(("owner", "accounts", "partner", "sales"))
     keys = {w: L.link(w, f"dev-lane1-{w}") for w in ("owner", "accounts", "partner", "sales")}
     R = {"compared": 0, "equal": 0, "diffs": [], "per_person": {}, "status": {}, "equal_on_repeat": []}
@@ -157,6 +164,7 @@ def replay(a, L):
     def cmp(tag, key, calls):
         n = 0
         for c in calls:
+            L.db.rate_limits.delete_many({"bucket": {"$regex": "^ownerapp-reports:"}})  # the limit: see burst
             b, f = one(L, a.base, key, c), one(L, a.after, key, c)
             R["compared"] += 1
             R["status"][str(b[0])] = R["status"].get(str(b[0]), 0) + 1
@@ -176,9 +184,11 @@ def replay(a, L):
         cmp(w, k, routes(L, w, k) + drills(L, k))
     owner_calls = routes(L, "owner", keys["owner"])
     lock(L, LOCK)
+    time.sleep(3)  # EL1: the other backend's lock loop (every 2 s) — both locked before comparing
     cmp("locked_company", keys["owner"], owner_calls)
     cmp("locked_sales", keys["sales"], routes(L, "sales", keys["sales"]))
     lock(L, UNLOCK)
+    time.sleep(3)
     gone = L.link("sales", "dev-lane1-gone")
     one(L, a.after, gone, ("POST", "/unlink", None, {}))
     cmp("unlinked_phone", gone, routes(L, "sales", gone))
@@ -207,15 +217,16 @@ def lock(L, pin):
 
 
 def flips(a, L):
-    """10 phones of Sales call /sales/projects nonstop; 200 flips: 100 lock→unlock, 60 rights (the inventory right
-    dropped → 403 → given back), 40 unlinks (a phone revoked → 401 → a new phone linked). A call sent after a flip's
-    commit returned and answered before its undo began must not be 200 (for an unlink: that phone's calls)."""
-    from oa2_common import INV1
-
+    """10 phones (Sales 3, Accounts 3, Partner 2, Owner 2; at most 3 a person) call /sales/projects about 1.5 times a
+    second each (under the 120/min reader limit); 200 flips: 100 lock→unlock, 60 rights (Sales loses the projects right
+    → 403 → given back), 40 unlinks (a phone revoked → 401 → a new phone linked). A call sent after a flip's commit
+    returned and answered before its undo began must not be 200 (rights: Sales phones; unlink: that phone)."""
+    right = "masters.project.view"
     L.people(("owner", "accounts", "partner", "sales"))  # the replay's phones (one PIN phone per person)
-    L.tick("sales", add=(LINK, INV1))
+    L.tick("sales", add=(LINK, right))
+    who = ["sales"] * 3 + ["accounts"] * 3 + ["partner"] * 2 + ["owner"] * 2
     seq = [0]
-    phones = [{"key": L.link("sales", f"dev-lane1-f{i}"), "dev": f"dev-lane1-f{i}"} for i in range(10)]
+    phones = [{"key": L.link(w, f"dev-lane1-f{i}"), "dev": f"dev-lane1-f{i}", "who": w} for i, w in enumerate(who)]
     log, stop, mu = [], threading.Event(), threading.Lock()
 
     def phone(i):
@@ -224,13 +235,19 @@ def flips(a, L):
             t0 = time.monotonic()
             st = one(L, a.after, k, ("GET", "/sales/projects", None, {}))[0]
             with mu:
-                log.append((i, k, t0, time.monotonic(), st))
+                log.append((phones[i]["who"], k, t0, time.monotonic(), st))
+            time.sleep(0.6)
 
     def relink(i):
         with mu:
             seq[0] += 1
             dev = f"dev-lane1-f{i}-{seq[0]}"
-        phones[i] = {"key": L.link("sales", dev), "dev": dev}
+        phones[i] = {"key": L.link(who[i], dev), "dev": dev, "who": who[i]}
+
+    def window(kind, k=None, w=None):
+        t1 = time.monotonic()
+        time.sleep(0.5)
+        wins.append((kind, k, w, t1, time.monotonic()))
 
     wins = []
     ex = ThreadPoolExecutor(10)
@@ -240,44 +257,37 @@ def flips(a, L):
     for n, kind in enumerate(plan):
         if kind == "lock":
             assert lock(L, LOCK) in (200, 401, 409), kind
-            t1 = time.monotonic()
-            time.sleep(0.3)
-            t2 = time.monotonic()
+            window(kind)
             lock(L, UNLOCK)
-            wins.append((kind, None, t1, t2))
         elif kind == "rights":
-            L.tick("sales", drop=(INV1,))
-            t1 = time.monotonic()
-            time.sleep(0.3)
-            t2 = time.monotonic()
-            L.tick("sales", add=(INV1,))
-            wins.append((kind, None, t1, t2))
+            L.tick("sales", drop=(right,))
+            window(kind, w="sales")
+            L.tick("sales", add=(right,))
         else:
             i = n % 10
             k = phones[i]["key"]
             lid = L.db.owner_app_links.find_one({"device_id": phones[i]["dev"]}, sort=[("asked_at", -1)])["id"]
             assert L.call("POST", f"{ADM}/links/{lid}/revoke", L.tok["owner"])[0] == 200
-            t1 = time.monotonic()
-            time.sleep(0.3)
-            t2 = time.monotonic()
+            window(kind, k=k)
             relink(i)
-            wins.append((kind, k, t1, t2))
-        time.sleep(0.2)
+        time.sleep(0.3)
     stop.set()
     [f.result() for f in futs]
-    judged, served, bad = 0, 0, []
-    for kind, k, t1, t2 in wins:
-        for i, key, s0, s1, st in log:
-            if s0 > t1 and s1 < t2 and (k is None or key == k):
+    judged, served, bad, by = 0, 0, [], {}
+    for kind, k, w, t1, t2 in wins:
+        for pw, key, s0, s1, st in log:
+            if s0 > t1 and s1 < t2 and (k is None or key == k) and (w is None or pw == w):
                 judged += 1
+                by.setdefault(kind, {}).setdefault(str(st), 0)
+                by[kind][str(st)] += 1
                 if st == 200:
                     served += 1
-                    bad.append((kind, st))
+                    bad.append((kind, pw, st))
     stat = {}
     for *_, st in log:
         stat[str(st)] = stat.get(str(st), 0) + 1
     return {"flips": len(wins), "calls": len(log), "judged_after_commit": judged, "served_after_commit": served,
-            "bad": bad[:20], "status": stat, "PASS": served == 0 and judged > 0}  # fmt: skip
+            "judged_by_kind": by, "bad": bad[:20], "status": stat, "PASS": served == 0 and judged > 0}  # fmt: skip
 
 
 def burst(a, L):
