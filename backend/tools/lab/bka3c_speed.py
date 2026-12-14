@@ -69,7 +69,7 @@ def loaders(L, keys, stop, stats, kind="app"):
             try:
                 hh = {**h, "Idempotency-Key": uuid.uuid4().hex} if m == "POST" else h
                 r = s.request(m, L.B + path, json=body, headers=hh, timeout=120)
-                k = f"create {r.status_code}" if path.endswith("/bookings") else r.status_code
+                k = f"create {r.status_code}" if path.endswith(("/sales/bookings", "/api/bookings")) else r.status_code
                 stats[k] = stats.get(k, 0) + 1
             except requests.RequestException:
                 stats["conn_error"] = stats.get("conn_error", 0) + 1

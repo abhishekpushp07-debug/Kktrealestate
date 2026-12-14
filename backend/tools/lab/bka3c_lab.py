@@ -206,12 +206,13 @@ def priced_pool(L) -> list[dict]:
     q = {"company_id": L.home, "status": "Available", "is_active": True, "bookable": {"$ne": False}}  # saleable share
     fl = list(L.db.flats.find(q, {"_id": 0}))
     tpl = {}
-    for f in fl:
+    for f in fl:  # a template from the flat's own tower, else from its project (lab copy: enough flats for 131 creates)
         if f.get("cost_ready") and f.get("price_paise") and f.get("saleable_sqft"):
             tpl.setdefault(f["block_id"], f)
+            tpl.setdefault(f["project_id"], f)
     out = []
     for f in fl:
-        t = tpl.get(f["block_id"])
+        t = tpl.get(f["block_id"]) or tpl.get(f["project_id"])
         if t and not (f.get("cost_ready") and f.get("price_paise") and f.get("saleable_sqft")):
             f = make_twin(L, t, f)
         if f.get("cost_ready") and f.get("price_paise") and f.get("saleable_sqft"):
