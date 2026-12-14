@@ -185,7 +185,8 @@ def no_ledger_right(L, run, bid) -> dict:
     out = {}
     for r in ("/ledger", "/bundle"):
         a, w = run.app("sales", f"/{bid}{r}"), run.web("sales", f"/{bid}{r}")
-        out[r] = {"app": [a[0], a[1].get("code")], "website": [w[0], w[1].get("code")], "same": a == w}
+        out[r] = {"app": [a[0], a[1].get("code")], "website": [w[0], w[1].get("code")],
+                  "same": _counts(list(a)) == _counts(list(w))}  # fmt: skip
     L.tick("sales", add=("finance.ledger.view",))
     out["after"] = [run.app("sales", f"/{bid}/ledger")[0], run.web("sales", f"/{bid}/ledger")[0]]
     return out
