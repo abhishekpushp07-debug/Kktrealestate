@@ -347,6 +347,12 @@ def pay1(L) -> dict:
     return {"app": [app[0], app[1].get("code")], "website": [web[0], web[1].get("status") or web[1].get("code")]}
 
 
+def roomy(L, n) -> list:
+    """The copy's n active bookings with the largest agreements (room under their caps for small receipts)."""
+    q = {"company_id": L.home, "status": "Active", "booking_date": {"$lte": TODAY}}
+    return [b["id"] for b in L.db.bookings.find(q, {"id": 1}).sort("agreement_value_paise", -1).limit(n)]
+
+
 def pool(L, n) -> list:
     """Active bookings of the copy (dated today or before), in id order."""
     q = {"company_id": L.home, "status": "Active", "booking_date": {"$lte": TODAY}}
@@ -421,7 +427,7 @@ def races(L, n=100) -> dict:
 
 
 def replays(L) -> dict:
-    bids = pool(L, 120)[100:120]
+    bids = roomy(L, 20)
     out = {"keys": 0, "per_key": [], "statuses": {}}
     for i, bid in enumerate(bids):
         k, ans = uuid.uuid4().hex, []
@@ -456,7 +462,7 @@ def lock(L) -> dict:
     if not L.call("GET", "/api/emergency-lock", tok)[1].get("set"):
         L.call("PUT", "/api/emergency-lock", tok,
                {"password": os.environ["OWNER_BOOTSTRAP_PASSWORD"], "lock_code": LK, "unlock_code": UL})  # fmt: skip
-    bids, got = pool(L, 120)[100:111], []  # the replays' bookings (room under their caps)
+    bids, got = roomy(L, 11), []
 
     def one(bid, i):
         b = {"booking_id": bid, "payment_date": TODAY, "amount": 900, "payment_mode_id": L.modes["NEFT_RTGS"],
