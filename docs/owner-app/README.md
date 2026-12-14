@@ -180,3 +180,13 @@
   - "No" means the key is free again, so the same key can be sent once the lock, rate limit, rights or outage has passed.
   - A phone that loses the connection sends the same key again: a finished write answers from the store. If a server stops in the middle of a write, that key answers `409 IDEMPOTENCY_IN_PROGRESS` until it ends (24 h), so it is never written twice.
 - History: the website's own audit rows, tagged `via: owner_app`.
+
+## 17. Holds (BKA3b, server ready; ships with R12)
+- Reads: `GET /sales/hold-reasons` (the website's master list), `GET /sales/flats/{id}/hold` (status, version and the hold detail as the website's flat card shows it to this person; no detail without the real-status right). Present never shows hold detail.
+- Writes (the writer lane, §16): `POST /sales/flats/{id}/hold {reason_id | note, for_customer_id, for_user_id, hold_days | expires_at, version}`, `POST …/release {note, version}`, `POST …/undo {token}` (the `undo_token` of this person's hold / release answer, inside the website's window).
+- The website's own rule set decides (A3 `POST /api/inventory/status`): `inventory.hold.create` / `inventory.hold.release`, another person's hold only with `inventory.hold.release_any`, a reason from the master or Other + a note, an expiry is required. Two holds at the same moment: exactly one wins.
+- Answers:
+  - changed → the website's answer unchanged (`changed`, `undo_token` …);
+  - the flat skipped → `409` with the website's own skip code and reason (`NO_CHANGE` already on hold, `NOT_YOUR_HOLD`, `LOCKED` booked/sold, `NOT_MANUAL`, `VERSION` changed by someone), or `403 PERMISSION_DENIED`, plus `skipped`. None is kept by the key, so a retry is real;
+  - already held **by you for the same customer** → `200` with the current hold (a retry after a lost answer looks like success), not kept.
+- Expiry stays with the website's sweep.

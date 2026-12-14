@@ -74,6 +74,7 @@ from routers import (
     notifications,
     owner_app,
     owner_app_customers,
+    owner_app_holds,
     owner_app_present,
     owner_app_sales,
     parking,
@@ -1120,6 +1121,7 @@ for r in (
     site_reports.router,  # CX: Site Reports (SitePe), home company only
     owner_app.router,  # OA1: owner app link / unlink / lock-state / me, home company only
     owner_app.admin,
+    owner_app_holds.router,  # BKA3b: holds (/owner-app/v1/sales/flats/{id}/hold|release|undo, hold-reasons)
     owner_app_customers.router,  # BKA3a: customers (/owner-app/v1/sales/customers), the writer lane's first use
     owner_app_present.router,  # BKA1b: Present mode + price preview (/owner-app/v1/sales)
     owner_app_sales.router,  # BKA1a: owner app inventory read (/owner-app/v1/sales), home company only

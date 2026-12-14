@@ -41822,6 +41822,36 @@
    "path": "/api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/complete",
    "module": "routers.owner_app_customers",
    "name": "kyc_complete"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/hold-reasons",
+   "module": "routers.owner_app_holds",
+   "name": "hold_reasons"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/flats/{flat_id}/hold",
+   "module": "routers.owner_app_holds",
+   "name": "current_hold"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/flats/{flat_id}/hold",
+   "module": "routers.owner_app_holds",
+   "name": "hold"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/flats/{flat_id}/release",
+   "module": "routers.owner_app_holds",
+   "name": "release"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/flats/{flat_id}/undo",
+   "module": "routers.owner_app_holds",
+   "name": "undo"
   }
  ],
  "summary": {
@@ -41838,7 +41868,7 @@
   "unique_indexes": 101,
   "unique_number_series": 0,
   "unique_platform_wide": 1,
-  "routes": 821,
+  "routes": 826,
   "jobs": 8,
   "business_rows_without_company": [
    "audit_logs",

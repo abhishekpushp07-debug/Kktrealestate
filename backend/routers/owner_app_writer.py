@@ -37,6 +37,13 @@ STORED_409 = {"DUPLICATE_PHONE", "DUPLICATE_PAN", "VERSION_CONFLICT"}  # busines
 STORED = {400, 409, 410, 413, 415, 422}  # + every 2xx; never 401/403/404/423/429/5xx (the same key retries)
 
 
+class Unstored(Exception):  # noqa: N818
+    """A 200 the key must not keep (BKA3b: "already yours" — a lost-response retry looks like success, a later one is real)."""
+
+    def __init__(self, content):
+        self.content = content
+
+
 async def writer(request: Request, d=Depends(OA.device)) -> tuple[dict, dict]:
     """REQ-1496/1498: the person's rights read fresh (device may reuse a checked key for reads; a write never does)."""
     link, user, co, eff = await OA._check(request, d[0]["company_id"], OA._bearer(request))
@@ -99,15 +106,17 @@ async def run(request: Request, d: tuple, call, status: int = 200) -> Response:
                 res = await call()
             finally:
                 VIA.reset(via)
-        resp = P5JSONResponse(jsonable_encoder(res), status_code=status)
-        code = None
+        resp, keep = P5JSONResponse(jsonable_encoder(res), status_code=status), True
+    except Unstored as u:
+        resp, keep = P5JSONResponse(jsonable_encoder(u.content)), False
     except (HTTPException, RequestValidationError) as e:
         resp = await _render(request, e)
         code = getattr(e, "code", None) or ("VALIDATION_ERROR" if isinstance(e, RequestValidationError) else None)
+        keep = stored(resp.status_code, code)
     except BaseException:
         await db.owner_app_idempotency.delete_one({**q, "state": "pending"})
         raise
-    if stored(resp.status_code, code):
+    if keep:
         await db.owner_app_idempotency.update_one(
             q, {"$set": {"state": "done", "status": resp.status_code, "body": resp.body}}
         )

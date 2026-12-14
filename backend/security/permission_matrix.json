@@ -775,10 +775,16 @@
  "GET /api/owner-app/v1/sales/flats/{flat_id}/card": [
   "<public>"
  ],
+ "GET /api/owner-app/v1/sales/flats/{flat_id}/hold": [
+  "<public>"
+ ],
  "GET /api/owner-app/v1/sales/flats/{flat_id}/plans": [
   "<public>"
  ],
  "GET /api/owner-app/v1/sales/flats/{flat_id}/present": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/hold-reasons": [
   "<public>"
  ],
  "GET /api/owner-app/v1/sales/projects": [
@@ -2460,10 +2466,19 @@
  "POST /api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/confirm": [
   "<public>"
  ],
+ "POST /api/owner-app/v1/sales/flats/{flat_id}/hold": [
+  "<public>"
+ ],
  "POST /api/owner-app/v1/sales/flats/{flat_id}/present/cost-sheet": [
   "<public>"
  ],
  "POST /api/owner-app/v1/sales/flats/{flat_id}/price": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/flats/{flat_id}/release": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/flats/{flat_id}/undo": [
   "<public>"
  ],
  "POST /api/owner-app/v1/unlink": [
