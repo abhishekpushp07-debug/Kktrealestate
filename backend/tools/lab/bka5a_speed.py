@@ -1,6 +1,6 @@
 """phase-bka5a Q-1505 (the Q-252 method): website p95 (the Q-252 screens, one measuring client) while 10 phones use
 payments at 60 calls a minute each: the list, a detail, the summary, open demands, cheques in hand, payment modes,
-the allocation preview, and ≤ 1 % writes (a P5-free cash receipt after /unlock). The website-only control makes the same
+the allocation preview, and ≤ 1 % writes (an NEFT receipt with bank + reference, after /unlock). The website-only control makes the same
 calls through the website's own routes. ≤ +15 % (Plan ≤ 10 %), app ≤ control + 5 points.
 python tools/lab/bka5a_speed.py --base URL --db DB --out F.json [--secs 60]"""
 
@@ -31,6 +31,8 @@ def loaders(L, keys, stop, stats, kind="app"):
                                                  "booking_date": {"$lte": date.today().isoformat()}}, {"id": 1})]  # fmt: skip
     pays = [p["id"] for p in L.db.payments.find({"company_id": L.home}, {"id": 1}).limit(2000)]
     cash = L.db.payment_modes.find_one({"company_id": L.home, "code": "CASH", "is_active": True})["id"]
+    neft = L.db.payment_modes.find_one({"company_id": L.home, "code": "NEFT_RTGS", "is_active": True})["id"]
+    bank = L.db.bank_accounts.find_one({"company_id": L.home, "is_active": True})["id"]
 
     def one(key, seed):
         rnd, s = random.Random(seed), requests.Session()
@@ -47,7 +49,8 @@ def loaders(L, keys, stop, stats, kind="app"):
                 elif path == "write":
                     if kind == "app":
                         s.post(L.B + V1 + "/unlock", json={"pin": "582913"}, headers=h, timeout=120)
-                    body = {"booking_id": rnd.choice(bks), "amount": 100, "payment_mode_id": cash, "payment_category": "Account",
+                    body = {"booking_id": rnd.choice(bks), "amount": 100, "payment_mode_id": neft, "bank_account_id": bank,
+                            "instrument": {"number": uuid.uuid4().hex[:10], "date": date.today().isoformat()},
                             "payment_date": date.today().isoformat()}  # fmt: skip
                     r = s.post(
                         base + "/payments", json=body, headers={**h, "Idempotency-Key": uuid.uuid4().hex}, timeout=120
