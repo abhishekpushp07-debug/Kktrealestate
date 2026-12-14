@@ -90,7 +90,12 @@ class Run:
         return 200, {k: v for k, v in whole.items() if k != "next_part"}
 
     def web(self, who, path, params=None):
-        return self.L.call("GET", "/api/bookings" + path, self.L.tok[who], params=params)[:2]
+        st, js, _ = self.L.call("GET", "/api/bookings" + path, self.L.tok[who], params=params)
+        if st == 401:  # the website session's 15-minute token ran out on a long run: sign in again, as the site does
+            with self.lock:
+                self.L.tok[who] = self.L.login(who)
+            st, js, _ = self.L.call("GET", "/api/bookings" + path, self.L.tok[who], params=params)
+        return st, js
 
     def same(self, who, what, a, w):
         a, w = _counts(a), _counts(w)
@@ -164,6 +169,7 @@ def _blank(x, lists):
 def no_ledger_right(L, run, bid) -> dict:
     """JRN-913 (lab copy): the Owner takes finance.ledger.view off the Sales role on the website → the ledger (and the
     bundle, which needs it) refuse on the app as on the website; the right back → 200 again."""
+    L.tok["owner"], L.tok["sales"] = L.login("owner"), L.login("sales")  # fresh sessions after a long sweep
     L.tick("sales", drop=("finance.ledger.view",))
     out = {}
     for r in ("/ledger", "/bundle"):
