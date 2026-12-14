@@ -1,0 +1,38 @@
+{
+ "compared": 266,
+ "equal": 266,
+ "diffs": [],
+ "per_person": {
+  "owner": 43,
+  "accounts": 42,
+  "partner": 42,
+  "sales": 42,
+  "locked_company": 33,
+  "locked_sales": 32,
+  "unlinked_phone": 32
+ },
+ "status": {
+  "200": 108,
+  "422": 4,
+  "428": 8,
+  "no drill": 33,
+  "403": 16,
+  "404": 5,
+  "409": 61,
+  "401": 31
+ },
+ "equal_on_repeat": [
+  {
+   "who": "unlinked_phone",
+   "call": [
+    "GET",
+    "/catalog"
+   ],
+   "first": [
+    "/2/cache-control: no-store | None",
+    "/2/content-encoding: None | gzip"
+   ]
+  }
+ ],
+ "PASS": true
+}

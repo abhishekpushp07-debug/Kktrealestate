@@ -1,0 +1,55 @@
+{
+ "runs": [
+  {
+   "seconds": 1.3,
+   "allowed": 120,
+   "beyond": 0,
+   "429": 240,
+   "429_limit": 240,
+   "other": [],
+   "slow_down": true,
+   "same_window": true
+  },
+  {
+   "seconds": 1.3,
+   "allowed": 120,
+   "beyond": 0,
+   "429": 240,
+   "429_limit": 240,
+   "other": [],
+   "slow_down": true,
+   "same_window": true
+  },
+  {
+   "seconds": 1.6,
+   "allowed": 120,
+   "beyond": 0,
+   "429": 240,
+   "429_limit": 240,
+   "other": [],
+   "slow_down": true,
+   "same_window": true
+  },
+  {
+   "seconds": 1.3,
+   "allowed": 120,
+   "beyond": 0,
+   "429": 240,
+   "429_limit": 240,
+   "other": [],
+   "slow_down": true,
+   "same_window": true
+  },
+  {
+   "seconds": 1.3,
+   "allowed": 120,
+   "beyond": 0,
+   "429": 240,
+   "429_limit": 240,
+   "other": [],
+   "slow_down": true,
+   "same_window": true
+  }
+ ],
+ "PASS": true
+}
