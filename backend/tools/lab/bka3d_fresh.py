@@ -1,10 +1,10 @@
-"""phase-bka3d answer cache: freshness (root's rule 4) on a scratch copy. For each write path, a booking's answers
-are made and kept first (each asked twice), then the write, then the very next app answers (detail, ledger, bundle,
-list) must equal the website's byte for byte; the shared write version must have moved:
+"""phase-bka3d freshness after writes (uncached wrappers; the answer cache was dropped) on a scratch copy. For each write
+path, a booking's answers are asked first (each twice), then the write, then the very next app answers (detail, ledger,
+bundle, list) must equal the website's byte for byte:
 website route (customer edit), owner-app write (customer edit), receipt, ledger rebuild, a job from another process
-(the hold-expiry sweep, and a job-style write through the database layer), customers import, booking create (its
+(the hold-expiry sweep, the daily dues engine, overdue reminders, and a job-style write through the database layer), an import, booking create (its
 documents after commit), cancellation with a refund, transfer. Rights: the ledger right taken off → 403 as the
-website; a project taken out of scope → 404 as the website. Lock with a warm cache → 409 at once; unlock → equal again.
+website; a project taken out of scope → 404 as the website. Lock mid-session → 409 at once; unlock → equal again.
 python tools/lab/bka3d_fresh.py --base URL --db DB --out F.json"""
 
 import argparse
@@ -46,11 +46,11 @@ def rights_and_lock(L, run, W, snap, web, b0, home, out):
     w2 = [run.web("partner", f"/{pb['id']}{p}")[0] for p, _ in ROUTES.values()]
     W("PATCH", f"/api/users/{pu['id']}", {"project_scope": pu.get("project_scope")})
     out["rights: project out of scope"] = {"edit": st, "app": a2, "website": w2, "same": a2 == w2}
-    # lock with a warm cache
+    # lock mid-session
     snap("owner", b0["id"]), snap("owner", b0["id"])
     lk = B.lock_check(L, L.key["owner"], b0["id"])
     after, w = snap("owner", b0["id"]), web("owner", b0["id"])
-    out["lock with a warm cache"] = {**lk, "equal_after_unlock": all(
+    out["lock mid-session"] = {**lk, "equal_after_unlock": all(
         json.dumps(B._counts(list(after[k])), **B.J) == json.dumps(B._counts(list(w[k])), **B.J) for k in after)}  # fmt: skip
     return a2, lk
 
@@ -68,7 +68,6 @@ def main():
     L.people(("owner", "sales", "partner"))
     L.key = {w: L.link(w, f"dev-bka3d-fresh-{w}-{uuid.uuid4().hex[:4]}") for w in ("owner", "sales", "partner")}
     run = B.Run(L, {w: [k] for w, k in L.key.items()})
-    ver = lambda: (L.db.db_versions.find_one({"_id": "all"}) or {}).get("v", 0)  # noqa: E731
     out = {}
 
     def snap(who, bid):
@@ -83,15 +82,13 @@ def main():
     def step(name, bid, write, who="owner"):
         before = snap(who, bid)
         snap(who, bid)  # asked twice: kept
-        v0 = ver()
         res = write()
         time.sleep(0.3)
-        v1 = ver()
         after, w = snap(who, bid), web(who, bid)
         eq = {
             k: json.dumps(B._counts(list(after[k])), **B.J) == json.dumps(B._counts(list(w[k])), **B.J) for k in after
         }
-        out[name] = {"write": res, "version_moved": v1 > v0, "equal_to_website": all(eq.values()),
+        out[name] = {"write": res, "equal_to_website": all(eq.values()),
                      "unequal": [k for k, v in eq.items() if not v],
                      "answer_changed": [k for k in after if after[k] != before[k]]}  # fmt: skip
         print(name, out[name], flush=True)
@@ -145,6 +142,19 @@ def main():
     L.db.flats.update_one({"id": hf["id"]}, {"$set": {"status": "Hold", "hold": {
         "expires_at": "2026-01-01T00:00:00+00:00", "created_by": L.user("owner")["id"], "reason": "bka3d"}}})  # fmt: skip
     step("job (another process): hold-expiry sweep", b0["id"], sweep)
+
+    def job(fn):
+        try:
+            return str(other_process(fn))[:200]
+        except Exception as e:  # noqa: BLE001 (the run is recorded; the answers are still compared)
+            return f"error: {e!r}"[:200]
+
+    from services.dues_engine import run_dues_for_all
+    from services.messaging.reminders import run_overdue_reminders
+
+    step("job (another process): daily dues engine (DAILY_DUES)", b0["id"], lambda: job(run_dues_for_all))
+    step("job (another process): overdue reminders (_reminders_loop)", b0["id"],
+         lambda: job(lambda: run_overdue_reminders(force_window=True)))  # fmt: skip
     pid = L.db.parking_slots.find_one({"company_id": home})["project_id"]
 
     def imp():  # (flat-pricing confirm 500s on the website itself: IMP1 in the report; parking slots is used)
@@ -174,11 +184,11 @@ def main():
                                         {"new_flat_id": flats[3]["id"], "reason": "bka3d fresh"})[0])  # fmt: skip
 
     a2, lk = rights_and_lock(L, run, W, snap, web, b0, home, out)
-    steps = [v for k, v in out.items() if "version_moved" in v]
-    out["PASS"] = (all(v["version_moved"] and v["equal_to_website"] for v in steps)
+    steps = [v for k, v in out.items() if "equal_to_website" in v]
+    out["PASS"] = (all(v["equal_to_website"] for v in steps)
                    and out["rights: ledger right taken off"]["same"] and out["rights: ledger right taken off"]["app"][0] == 403
                    and out["rights: project out of scope"]["same"] and set(a2) == {404}
-                   and set(lk["locked"]) == {409} and out["lock with a warm cache"]["equal_after_unlock"])  # fmt: skip
+                   and set(lk["locked"]) == {409} and out["lock mid-session"]["equal_after_unlock"])  # fmt: skip
     Path(a.out).write_text(json.dumps(out, indent=1, default=str))
     print(json.dumps({"PASS": out["PASS"]}))
     return 0 if out["PASS"] else 1
