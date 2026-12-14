@@ -10,12 +10,13 @@
   - `POST /sales/flats/{id}/release` → the same handler, release action. Rights `inventory.hold.release`, or the hold is the person's own, exactly as the website decides.
   - `POST /sales/flats/{id}/undo` → the website's undo route, only if the website offers it for that change and that person.
 - Read routes (reader lane): `GET /sales/hold-reasons` (the master, read-only) and `GET /sales/flats/{id}/hold`, i.e. the current hold as the website shows it to this person (masked for people without `inventory.real_status.view`, the same as the card).
-- Website rules pass through unchanged:
-  - FLAT_HELD_BY_OTHER;
-  - FLAT_NOT_AVAILABLE;
-  - expiry handling by the website's sweep (not touched);
-  - `sales.hold.release` override;
-  - notifications and History rows as the website writes them, plus `after.via = "owner_app"`.
+- Website rules pass through unchanged (corrected 14 Dec after reading the code):
+  - The route answers 200 with per-flat `skipped[{code, reason}]` (NO_CHANGE, NOT_YOUR_HOLD, LOCKED, NOT_MANUAL, VERSION, PERMISSION).
+  - The app maps a skipped single flat to 409 + the website's skip code (403 for PERMISSION). It never stores these.
+  - Already held by the same person for the same customer → 200 with the current hold.
+  - The override right is `inventory.hold.release_any`.
+  - Expiry is handled by the website's sweep (not touched).
+  - Notifications and History rows as the website writes them, plus `after.via = "owner_app"`.
 - Concurrency: two phones, or a phone and the website, holding the same flat at the same moment → exactly one wins, and the other gets the website's refusal.
 - The grid/card/present reads show the hold immediately (the data stamp moves; BKA1b's per-block cache does not hold flat status).
 - Present mode never shows hold detail (unchanged).
