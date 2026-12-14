@@ -136,12 +136,28 @@ async def turn():
 async def device(request: Request, _turn=Depends(turn)) -> tuple[dict, dict]:
     """REQ-1141…1143: a valid device key of a linked phone whose person is active, still has the permission and whose
     company is not suspended; otherwise that key ends at once and every call answers 401 LINK_REVOKED (Q-237)."""
+    return (await _lane(request))[0]
+
+
+async def _lane(request: Request, rl: tuple | None = None) -> tuple[tuple[dict, dict], tuple | None]:
+    """device(); with `rl` (bucket prefix, window) the reader's rate-limit count too. LANE1: on a checked key the data
+    stamp, the fresh user/company check and that count go to the database together, not one after another."""
     home, key = await _home(), _bearer(request)
     if home in cs.LOCKED and request.url.path.rsplit("/", 1)[-1] not in ("lock-state", "unlock"):
         raise ApiError(*EL.LOCKED)  # EL1 REQ-1375: the app wipes its data and shows its cover
-    kh, stamp = key and O.sha(key), await ttlcache.data_stamp()
+    kh = key and O.sha(key)
     hit = _AUTH.get(kh) if kh else None
-    if hit and hit[0] == stamp and hit[1] > time.monotonic() and await _still_on(home, hit[2][1]["id"]):
+    n = counted = None
+    if hit and hit[1] > time.monotonic():
+        counted = hit[2][0]["id"]
+        stamp, on, n = await asyncio.gather(
+            ttlcache.data_stamp(), _still_on(home, hit[2][1]["id"]), _count(rl, counted)
+        )
+        if not (hit[0] == stamp and on):
+            hit = None
+    else:
+        hit, stamp = None, await ttlcache.data_stamp()
+    if hit:
         link, user, co, eff = hit[2]  # r1: unchanged since this key was last checked (no audited write anywhere since)
     else:
         try:
@@ -150,6 +166,8 @@ async def device(request: Request, _turn=Depends(turn)) -> tuple[dict, dict]:
             if key and e.code == "LINK_REVOKED":
                 loadshed.mark_bad(key)  # r5 (REQ-1292): its next calls get a pre-built 401 for a short while
             raise
+        if counted != link["id"]:
+            n = None  # counted for another link (or not yet): count below
         if len(_AUTH) > 5000:
             _AUTH.clear()
         timed = await db.user_direct_permissions.find_one(
@@ -163,7 +181,23 @@ async def device(request: Request, _turn=Depends(turn)) -> tuple[dict, dict]:
         link["last_seen_at"] = now_iso()
         await db.owner_app_links.update_one({"id": link["id"]}, {"$set": {"last_seen_at": link["last_seen_at"]}})
     cs.HIDE_EL.set(not S.is_owner(user))  # EL2: el.* history is the Owner's alone
-    return link, user | {"company": co or {}, "role_label": role_of(user, eff)}
+    if rl and n is None:
+        n = await _count(rl, link["id"])
+    return (link, user | {"company": co or {}, "role_label": role_of(user, eff)}), n
+
+
+async def _count(rl: tuple | None, link_id: str) -> tuple | None:
+    """enforce_rate_limit's shared sliding-window count (same rate_limits doc, every worker): (count, retry_after)."""
+    if not rl:
+        return None
+    now, win = datetime.now(UTC), rl[1]
+    doc = await db.rate_limits.find_one_and_update(
+        {"bucket": f"{rl[0]}:{link_id}", "slot": int(now.timestamp() // win)},
+        {"$inc": {"count": 1}, "$setOnInsert": {"expires_at": now + timedelta(seconds=win * 2)}},
+        upsert=True,
+        return_document=True,
+    )
+    return doc["count"], win - int(now.timestamp() % win)
 
 
 # r1: a checked key is reused while the shared data stamp is unchanged (every revoke, unlink and role edit is an audited
@@ -337,14 +371,12 @@ def web_user(user: dict) -> dict:
     return {k: v for k, v in user.items() if k not in ("company", "role_label")}
 
 
-async def reader(d=Depends(device)) -> tuple[dict, dict]:
+async def reader(request: Request, _turn=Depends(turn)) -> tuple[dict, dict]:
     """REQ-1163: 120 report calls a minute per device key → 429 SLOW_DOWN with Retry-After."""
-    link, user = d
-    try:
-        await enforce_rate_limit(f"ownerapp-reports:{link['id']}", 120, 60)
-    except ApiError as e:
-        raise ApiError(429, "Too many report calls — wait a moment", "SLOW_DOWN", e.extra) from None
-    return link, user
+    d, (n, retry) = await _lane(request, ("ownerapp-reports", 60))
+    if n > 120:
+        raise ApiError(429, "Too many report calls — wait a moment", "SLOW_DOWN", {"retry_after": retry})
+    return d
 
 
 @router.get("/health")

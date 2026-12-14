@@ -168,13 +168,18 @@ async def _data_stamp_read() -> str:
 
     # 3I: the per-domain write counters (bumped beside every non-noise audit row) instead of the newest non-noise
     # audit row — that query walked back over every "viewed" row written since the last real write
+    # LANE1: the three reads go to the database together (the same value; one round trip of waiting, not three)
+    docs, led, ver = await asyncio.gather(
+        db.cache_stamps.find({}).to_list(50),
+        db.ledger_entries.find_one({}, {"_id": 1}, sort=[("_id", -1)]),
+        read_model_state.version(),
+    )
     st = sorted(
         (str(d.get("_id")), d.get("epoch"), tuple(sorted((k, v) for k, v in d.items() if k not in ("_id", "epoch"))))
-        for d in await db.cache_stamps.find({}).to_list(50)
+        for d in docs
     )
-    led = await db.ledger_entries.find_one({}, {"_id": 1}, sort=[("_id", -1)])
     sig = __import__("hashlib").sha256(repr(st).encode()).hexdigest()[:12]
-    return f"{sig}.{led and led['_id']}.{await read_model_state.version()}"
+    return f"{sig}.{led and led['_id']}.{ver}"
 
 
 SLOW_S = float(os.environ.get("REDIS_SHARE_MIN_MS", "100")) / 1000
