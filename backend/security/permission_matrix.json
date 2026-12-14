@@ -763,6 +763,9 @@
  "GET /api/owner-app/v1/reports/{id}/drill": [
   "<public>"
  ],
+ "GET /api/owner-app/v1/sales/bank-accounts": [
+  "<public>"
+ ],
  "GET /api/owner-app/v1/sales/bookings": [
   "<public>"
  ],
@@ -818,6 +821,24 @@
   "<public>"
  ],
  "GET /api/owner-app/v1/sales/parking": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/payment-modes": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/payments": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/payments/cheques-in-hand": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/payments/demands": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/payments/summary": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/payments/{payment_id}": [
   "<public>"
  ],
  "GET /api/owner-app/v1/sales/projects": [
@@ -2527,6 +2548,21 @@
   "<public>"
  ],
  "POST /api/owner-app/v1/sales/parking/{slot_id}/detach": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/payments": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/payments/allocation-preview": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/payments/{payment_id}/bounce": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/payments/{payment_id}/clear": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/payments/{payment_id}/reverse": [
   "<public>"
  ],
  "POST /api/owner-app/v1/unlink": [

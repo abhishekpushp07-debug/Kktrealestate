@@ -41891,6 +41891,78 @@
   },
   {
    "method": "GET",
+   "path": "/api/owner-app/v1/sales/payments",
+   "module": "routers.owner_app_payments",
+   "name": "list_payments"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/payments/summary",
+   "module": "routers.owner_app_payments",
+   "name": "summary"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/payments/demands",
+   "module": "routers.owner_app_payments",
+   "name": "demands"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/payments/cheques-in-hand",
+   "module": "routers.owner_app_payments",
+   "name": "cheques_in_hand"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/payments/{payment_id}",
+   "module": "routers.owner_app_payments",
+   "name": "detail"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/payments/allocation-preview",
+   "module": "routers.owner_app_payments",
+   "name": "allocation_preview"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/payment-modes",
+   "module": "routers.owner_app_payments",
+   "name": "payment_modes"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bank-accounts",
+   "module": "routers.owner_app_payments",
+   "name": "bank_accounts"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/payments",
+   "module": "routers.owner_app_payments",
+   "name": "record"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/payments/{payment_id}/clear",
+   "module": "routers.owner_app_payments",
+   "name": "clear"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/payments/{payment_id}/bounce",
+   "module": "routers.owner_app_payments",
+   "name": "bounce"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/payments/{payment_id}/reverse",
+   "module": "routers.owner_app_payments",
+   "name": "reverse"
+  },
+  {
+   "method": "GET",
    "path": "/api/owner-app/v1/sales/bookings",
    "module": "routers.owner_app_booking_read",
    "name": "list_bookings"

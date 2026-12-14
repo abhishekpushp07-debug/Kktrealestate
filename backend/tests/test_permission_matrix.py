@@ -50,6 +50,17 @@ OPEN_EXACT = {
     "/api/owner-app/v1/sales/bookings/{booking_id}/bundle",
     "/api/owner-app/v1/sales/bookings/{booking_id}/cancellation-preview",
     "/api/owner-app/v1/sales/bookings/{booking_id}/refunds",
+    "/api/owner-app/v1/sales/payments",  # BKA5a: device key checked in code (reader / writer → device), then the website's require
+    "/api/owner-app/v1/sales/payments/summary",
+    "/api/owner-app/v1/sales/payments/demands",
+    "/api/owner-app/v1/sales/payments/cheques-in-hand",
+    "/api/owner-app/v1/sales/payments/{payment_id}",
+    "/api/owner-app/v1/sales/payments/allocation-preview",
+    "/api/owner-app/v1/sales/payment-modes",
+    "/api/owner-app/v1/sales/bank-accounts",
+    "/api/owner-app/v1/sales/payments/{payment_id}/clear",
+    "/api/owner-app/v1/sales/payments/{payment_id}/bounce",
+    "/api/owner-app/v1/sales/payments/{payment_id}/reverse",
     "/api/owner-app/v1/sales/hold-reasons",  # BKA3b: reader / writer → device, then the website's own require
     "/api/owner-app/v1/sales/flats/{flat_id}/hold",
     "/api/owner-app/v1/sales/flats/{flat_id}/release",

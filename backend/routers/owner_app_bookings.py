@@ -69,7 +69,7 @@ async def parking_detach(slot_id: str, request: Request, d=Depends(writer)):
     return await run(request, d, call)
 
 
-async def consume_pin(link: dict) -> None:
+async def consume_pin(link: dict, what: str = "this booking") -> None:
     """REQ-1513: the /unlock stamp, ≤ 120 s old, taken once (atomic): two creates on one stamp → one gets it."""
     got = await db.owner_app_links.find_one_and_update(
         {"id": link["id"], "company_id": link["company_id"], "status": "linked",
@@ -77,7 +77,7 @@ async def consume_pin(link: dict) -> None:
         {"$unset": {"pin_ok_at": ""}}, projection={"_id": 1},
     )  # fmt: skip
     if not got:
-        raise ApiError(401, "Enter your PIN to confirm this booking", "PIN_REQUIRED")
+        raise ApiError(401, f"Enter your PIN to confirm {what}", "PIN_REQUIRED")
 
 
 @router.post("/bookings", status_code=201)

@@ -77,6 +77,7 @@ from routers import (
     owner_app_bookings,
     owner_app_customers,
     owner_app_holds,
+    owner_app_payments,
     owner_app_present,
     owner_app_sales,
     parking,
@@ -1125,6 +1126,7 @@ for r in (
     owner_app.admin,
     owner_app_booking_read.router,  # BKA3d: bookings read (/owner-app/v1/sales/bookings…), in parts ≤ 60 KB
     owner_app_bookings.router,  # BKA3c: booking create (+ PIN stamp), parking, wizard reads
+    owner_app_payments.router,  # BKA5a: payments (+ PIN stamp on record/clear/bounce/reverse), modes, banks
     owner_app_holds.router,  # BKA3b: holds (/owner-app/v1/sales/flats/{id}/hold|release|undo, hold-reasons)
     owner_app_customers.router,  # BKA3a: customers (/owner-app/v1/sales/customers), the writer lane's first use
     owner_app_present.router,  # BKA1b: Present mode + price preview (/owner-app/v1/sales)
