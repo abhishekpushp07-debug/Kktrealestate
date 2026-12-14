@@ -9,7 +9,7 @@
   - App History rows carry `after.via = "owner_app"`. Website calls are unchanged.
 - **PIN stamp** (REQ-1513/1514): a successful `/unlock` writes `pin_ok_at` on that phone's link. A create takes it with one `find_one_and_update` (≤ 120 s old, then cleared). A missing or old stamp gives `401 PIN_REQUIRED` and writes nothing.
   - A same-key replay of a stored answer needs no PIN.
-  - README §6: "**A new PIN is needed after any failed attempt that reached the server**".
+  - docs/owner-app/README.md §18: "**A new PIN is needed after any failed attempt that reached the server**".
 - **Wizard reads**: booking settings, parking (list / attach / detach through the writer lane), sales people.
 - **Price** (`POST /sales/flats/{id}/price`, REQ-1518): follows the website wizard (WP5 ruling B). The BKA1b Account-only branch is retired here. Present stays P5-free.
 - **Generated files**, regenerated only by their own generators:
