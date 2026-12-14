@@ -201,6 +201,18 @@ def make_twin(L, a, b):
     return L.db.flats.find_one({"id": b["id"]}, {"_id": 0})
 
 
+def cost_on_website(L, f) -> dict:
+    tok, path = L.tok["owner"], f"/api/flat-cost/{f['id']}"
+    if not f.get("saleable_sqft"):
+        L.call("PATCH", f"/api/flats/{f['id']}", tok, {"saleable_sqft": 1000, "version": f.get("version")})
+    fc = L.call("GET", path, tok)[1]
+    amount = round((f.get("price_paise") or 500_000_000) / 100)
+    line = {"mode": "fixed", "rate": None, "amount": amount}
+    L.call("PUT", path, tok, {"flat": line, "parking": None, "maintenance": None, "others": [], "version": fc.get("version")},
+           hdr={"Idempotency-Key": uuid.uuid4().hex})  # fmt: skip
+    return L.db.flats.find_one({"id": f["id"]}, {"_id": 0})
+
+
 def priced_pool(L) -> list[dict]:
     """Available flats, each made bookable from a cost-ready template of its own project (lab copy)."""
     q = {"company_id": L.home, "status": "Available", "is_active": True, "bookable": {"$ne": False}}  # saleable share
@@ -215,6 +227,8 @@ def priced_pool(L) -> list[dict]:
         t = tpl.get(f["block_id"]) or tpl.get(f["project_id"])
         if t and not (f.get("cost_ready") and f.get("price_paise") and f.get("saleable_sqft")):
             f = make_twin(L, t, f)
+        elif not t:  # a project with no costed flat: the Owner sets its Flat cost on the website (as the suite does)
+            f = cost_on_website(L, f)
         if f.get("cost_ready") and f.get("price_paise") and f.get("saleable_sqft"):
             out.append(f)
     R.shuffle(out)
