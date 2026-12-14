@@ -117,6 +117,21 @@ def row_extra(code: str, sign: Signer) -> dict:
     return {p: n for p in (DRILLS.get(code) or {}).get("rows", {})}
 
 
+async def with_booking_ids(out: dict, company_id: str) -> dict:
+    """BKA3d: a drill row that names a booking (booking_number) but has no booking_id gets one, last, so the app opens
+    /sales/bookings/{id}. Nothing else in the rows (keys, order, values) changes; rows with a booking_id are as they were."""
+    from db import db
+
+    nos = {r["booking_number"] for r in out["rows"] if "booking_id" not in r and r.get("booking_number")}
+    if not nos:
+        return out
+    q = {"company_id": company_id, "booking_number": {"$in": list(nos)}}
+    ids = {b["booking_number"]: b["id"] async for b in db.bookings.find(q, {"_id": 0, "id": 1, "booking_number": 1})}
+    rows = [r | {"booking_id": ids[r["booking_number"]]} if "booking_id" not in r and r.get("booking_number") in ids
+            else r for r in out["rows"]]  # fmt: skip
+    return {**out, "rows": rows}
+
+
 def prepare(out: dict) -> dict:
     """The website drill answer split for paging: rows (as sent), their sizes and the columns in first-seen order."""
     rows, cols = out["rows"], {}

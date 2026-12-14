@@ -466,6 +466,7 @@ async def drill_rows(code: str, wu: dict, fd: dict, by: str, did) -> dict:
         async with cold_slot():
             BUILDS["engine"] += 1
             out = await PW.drill_section(OR.LIVE[code], code, body, wu)
+        out = await DR.with_booking_ids(out, wu["company_id"])  # BKA3d: the app opens the row's booking
         return await asyncio.to_thread(DR.prepare, out)
 
     fig = json.dumps([by, did])

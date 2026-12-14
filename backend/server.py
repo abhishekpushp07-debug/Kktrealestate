@@ -73,6 +73,7 @@ from routers import (
     milestones,
     notifications,
     owner_app,
+    owner_app_booking_read,
     owner_app_bookings,
     owner_app_customers,
     owner_app_holds,
@@ -1122,6 +1123,7 @@ for r in (
     site_reports.router,  # CX: Site Reports (SitePe), home company only
     owner_app.router,  # OA1: owner app link / unlink / lock-state / me, home company only
     owner_app.admin,
+    owner_app_booking_read.router,  # BKA3d: bookings read (/owner-app/v1/sales/bookings…), in parts ≤ 60 KB
     owner_app_bookings.router,  # BKA3c: booking create (+ PIN stamp), parking, wizard reads
     owner_app_holds.router,  # BKA3b: holds (/owner-app/v1/sales/flats/{id}/hold|release|undo, hold-reasons)
     owner_app_customers.router,  # BKA3a: customers (/owner-app/v1/sales/customers), the writer lane's first use
