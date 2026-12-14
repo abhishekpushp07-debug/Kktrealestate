@@ -161,6 +161,19 @@ def _blank(x, lists):
     return x
 
 
+def no_ledger_right(L, run, bid) -> dict:
+    """JRN-913 (lab copy): the Owner takes finance.ledger.view off the Sales role on the website → the ledger (and the
+    bundle, which needs it) refuse on the app as on the website; the right back → 200 again."""
+    L.tick("sales", drop=("finance.ledger.view",))
+    out = {}
+    for r in ("/ledger", "/bundle"):
+        a, w = run.app("sales", f"/{bid}{r}"), run.web("sales", f"/{bid}{r}")
+        out[r] = {"app": [a[0], a[1].get("code")], "website": [w[0], w[1].get("code")], "same": a == w}
+    L.tick("sales", add=("finance.ledger.view",))
+    out["after"] = [run.app("sales", f"/{bid}/ledger")[0], run.web("sales", f"/{bid}/ledger")[0]]
+    return out
+
+
 def lock_check(L, key, bid) -> dict:
     """JRN-916 (lab copy only): the lock code at the staff sign-in locks the company → every booking route 409."""
     import os
@@ -219,6 +232,7 @@ def main():
     other = L.db.bookings.find_one({"company_id": L.home, "project_id": {"$nin": list(mine)}}, {"id": 1})
     run.R["scope_404"] = {r or "/detail": [run.app("partner", f"/{other['id']}{r}")[0], run.web("partner", f"/{other['id']}{r}")[0]]
                           for r in LISTS}  # fmt: skip
+    run.R["jrn913"] = no_ledger_right(L, run, picked[0])
     if a.lock:
         run.R["lock"] = lock_check(L, keys["owner"][0], picked[0])
     R = run.R
@@ -227,11 +241,12 @@ def main():
     R["PASS"] = (R["differences"] == 0 and R["compared"] > 0 and R["byte_equal"] == R["compared"] and not R["over_60k"]
                  and R["heads_changed"] == 0 and all(x[0] == x[1] for x in R["scope_404"].values())
                  and R["scope_404"]["/detail"] == [404, 404]
+                 and all(R["jrn913"][r]["same"] and R["jrn913"][r]["app"][0] == 403 for r in ("/ledger", "/bundle"))
                  and (not lk or (set(lk["locked"]) == {409} and lk["after_unlock"] == lk["before"])))  # fmt: skip
     Path(a.out).write_text(json.dumps(R, indent=1, default=str))
     print(json.dumps({k: R[k] for k in ("PASS", "compared", "byte_equal", "differences", "max_bytes", "parts",
                                         "multi_part_answers", "heads_changed", "scope_404", "bookings", "seconds")}
-                     | {"over_60k": len(R["over_60k"]), "lock": lk, "whole_list": R.get("whole_list"),
+                     | {"over_60k": len(R["over_60k"]), "lock": lk, "jrn913": R["jrn913"], "whole_list": R.get("whole_list"),
                         "diffs": R["diffs"][:5]}))  # fmt: skip
     return 0 if R["PASS"] else 1
 

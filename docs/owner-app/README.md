@@ -198,3 +198,10 @@
   - A replay of the same key (lost answer) needs no PIN: it returns the stored booking.
 - Price (WP5 rule): `POST /sales/flats/{id}/price` is the website's price answer as it is. People with the booking right see and enter the P5 / Account split. Present and the Present cost sheet never show P5.
 - Wizard reads: `GET /sales/settings/bookings`, `GET /sales/parking?project_id=`, `GET /sales/sales-users`. Parking: `POST /sales/parking/{slot_id}/attach {flat_id}` and `POST …/detach` (masters.flat.edit, the writer lane).
+
+## 19. Bookings read (BKA3d, server ready; ships with R12)
+- `GET /sales/bookings` (the website's list: search, status, project / tower / customer, dates, `view=compact`, page / page_size or cursor), and per booking `GET /sales/bookings/{id}`, `/demands`, `/actions`, `/plan-timeline`, `/ledger`, `/cash-band`, `/bundle`, `/cancellation-preview`, `/refunds`.
+- Each answer is the website's answer for this person: the same rights (the ledger needs `finance.ledger.view`, else the website's 403), the same project scope (another project's booking → 404), the same P5 rule (WP5: booking staff see the booking's P5 / Account split; `/cash-band` follows the website).
+- **Parts:** an answer is at most 60 KB. Long lists (the list's items; the booking's demands then payments; the ledger's rows; the bundle's demands, payments, ledger rows and timeline rows; refunds) come in parts: send `next_part` back as `?part=` until it is null. Every part carries the whole answer's other keys (totals, counts, the booking head) unchanged; join the lists part after part.
+- Report drills: a drill row (OA-DR) that names a booking also carries its `booking_id`; open it with `GET /sales/bookings/{id}`.
+- Reader lane: 120 calls a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED.

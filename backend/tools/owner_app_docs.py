@@ -37,6 +37,11 @@ FIRST = [("Universal book", "UNI-BOOK"), ("Cash / P5 day book (Roznamcha)", "CAS
          ("Collections", "FIN-2"), ("Dues and ageing", "FIN-3"), ("Customer status", "CUS-1"),
          ("Inventory / building availability", "INV-1"), ("Sales and bookings", "SAL-1"), ("Project snapshot", "PRJ-1"),
          ("Employee activity / Global history", "HISTORY")]  # fmt: skip
+PART = "string|null (the next part; null on the last)"
+PARTS = (
+    "Reader lane (README §19): ≤ 60 KB an answer; long lists come in parts (send next_part back as ?part=); "
+    "every part carries the whole answer's other keys unchanged; the lists joined are the website's."
+)
 WRITER = (
     "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another "
     "body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a "
@@ -368,6 +373,51 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
                                         "PIN_REQUIRED. A new PIN after any failed attempt that reached the server."},
             "booking_settings": {"method": "GET", "path": f"{BASE}/sales/settings/bookings", "live": True,
                                  "response": {"…": "the website's GET /api/settings/bookings"}, "notes": "BKA3c."},
+            "bookings_list": {"method": "GET", "path": f"{BASE}/sales/bookings", "live": True,
+                              "query": {"search": "string (≤ 100)", "status": "string (comma list)", "project_id": "string",
+                                        "block_id": "string", "customer_id": "string", "date_from": "date", "date_to": "date",
+                                        "view": "full|compact", "page": "integer", "page_size": "integer (1–200, default 20)",
+                                        "sort": "string", "cursor": "string", "limit": "integer", "part": PART},
+                              "response": {"…": "the website's GET /api/bookings page for this person", "next_part": PART},
+                              "notes": "BKA3d: sales.booking.view; the person's project scope. " + PARTS},
+            "booking_detail": {"method": "GET", "path": f"{BASE}/sales/bookings/{{booking_id}}", "live": True,
+                               "query": {"part": PART},
+                               "response": {"…": "the website's GET /api/bookings/{id}", "next_part": PART},
+                               "notes": "sales.booking.view; outside the scope → 404. demands then payments in parts. " + PARTS},
+            "booking_demands": {"method": "GET", "path": f"{BASE}/sales/bookings/{{booking_id}}/demands", "live": True,
+                                "query": {"part": PART},
+                                "response": {"booking_id": "string", "items": ["the website's booking page demands rows"],
+                                             "next_part": PART},
+                                "notes": "sales.booking.view: GET /api/bookings/{id} → demands, as sent. " + PARTS},
+            "booking_actions": {"method": "GET", "path": f"{BASE}/sales/bookings/{{booking_id}}/actions", "live": True,
+                                "response": {"…": "the website's GET /api/bookings/{id}/actions (each action: null or the refusal)"},
+                                "notes": "sales.booking.view."},
+            "booking_timeline": {"method": "GET", "path": f"{BASE}/sales/bookings/{{booking_id}}/plan-timeline",
+                                 "live": True, "query": {"part": PART},
+                                 "response": {"…": "the website's GET /api/bookings/{id}/plan-timeline", "next_part": PART},
+                                 "notes": "sales.booking.view. " + PARTS},
+            "booking_ledger": {"method": "GET", "path": f"{BASE}/sales/bookings/{{booking_id}}/ledger", "live": True,
+                               "query": {"part": PART},
+                               "response": {"booking": "object", "rows": ["ledger rows"], "total": "integer",
+                                            "next_part": PART},
+                               "notes": "finance.ledger.view (else the website's 403). booking + total on every part. " + PARTS},
+            "booking_cash_band": {"method": "GET", "path": f"{BASE}/sales/bookings/{{booking_id}}/cash-band", "live": True,
+                                  "response": {"…": "the website's GET /api/bookings/{id}/cash-band"},
+                                  "notes": "sales.booking.view; the website's own P5 rule (WP5 B)."},
+            "booking_bundle": {"method": "GET", "path": f"{BASE}/sales/bookings/{{booking_id}}/bundle", "live": True,
+                               "query": {"part": PART},
+                               "response": {"booking": "object", "ledger": "object", "actions": "object",
+                                            "plan_timeline": "object", "agreement": "object|null", "next_part": PART},
+                               "notes": "sales.booking.view + finance.ledger.view (as the website). Lists in parts: "
+                                        "booking.demands, booking.payments, ledger.rows, plan_timeline.rows. " + PARTS},
+            "booking_cancel_preview": {"method": "GET", "path": f"{BASE}/sales/bookings/{{booking_id}}/cancellation-preview",
+                                       "live": True, "query": {"deduction": "number"},
+                                       "response": {"…": "the website's GET /api/bookings/{id}/cancellation-preview"},
+                                       "notes": "sales.booking.cancel."},
+            "booking_refunds": {"method": "GET", "path": f"{BASE}/sales/bookings/{{booking_id}}/refunds", "live": True,
+                                "query": {"part": PART},
+                                "response": {"items": ["refunds"], "total": "integer", "next_part": PART},
+                                "notes": "finance.refund.view. " + PARTS},
             "parking_list": {"method": "GET", "path": f"{BASE}/sales/parking", "live": True,
                              "query": {"project_id": "string", "status": "string", "page": "integer", "page_size": "integer"},
                              "response": {"…": "the website's GET /api/parking page"}, "notes": "masters.flat.view."},

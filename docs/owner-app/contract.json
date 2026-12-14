@@ -493,6 +493,154 @@
    },
    "notes": "BKA3c."
   },
+  "bookings_list": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings",
+   "live": true,
+   "query": {
+    "search": "string (≤ 100)",
+    "status": "string (comma list)",
+    "project_id": "string",
+    "block_id": "string",
+    "customer_id": "string",
+    "date_from": "date",
+    "date_to": "date",
+    "view": "full|compact",
+    "page": "integer",
+    "page_size": "integer (1–200, default 20)",
+    "sort": "string",
+    "cursor": "string",
+    "limit": "integer",
+    "part": "string|null (the next part; null on the last)"
+   },
+   "response": {
+    "…": "the website's GET /api/bookings page for this person",
+    "next_part": "string|null (the next part; null on the last)"
+   },
+   "notes": "BKA3d: sales.booking.view; the person's project scope. Reader lane (README §19): ≤ 60 KB an answer; long lists come in parts (send next_part back as ?part=); every part carries the whole answer's other keys unchanged; the lists joined are the website's."
+  },
+  "booking_detail": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}",
+   "live": true,
+   "query": {
+    "part": "string|null (the next part; null on the last)"
+   },
+   "response": {
+    "…": "the website's GET /api/bookings/{id}",
+    "next_part": "string|null (the next part; null on the last)"
+   },
+   "notes": "sales.booking.view; outside the scope → 404. demands then payments in parts. Reader lane (README §19): ≤ 60 KB an answer; long lists come in parts (send next_part back as ?part=); every part carries the whole answer's other keys unchanged; the lists joined are the website's."
+  },
+  "booking_demands": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/demands",
+   "live": true,
+   "query": {
+    "part": "string|null (the next part; null on the last)"
+   },
+   "response": {
+    "booking_id": "string",
+    "items": [
+     "the website's booking page demands rows"
+    ],
+    "next_part": "string|null (the next part; null on the last)"
+   },
+   "notes": "sales.booking.view: GET /api/bookings/{id} → demands, as sent. Reader lane (README §19): ≤ 60 KB an answer; long lists come in parts (send next_part back as ?part=); every part carries the whole answer's other keys unchanged; the lists joined are the website's."
+  },
+  "booking_actions": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/actions",
+   "live": true,
+   "response": {
+    "…": "the website's GET /api/bookings/{id}/actions (each action: null or the refusal)"
+   },
+   "notes": "sales.booking.view."
+  },
+  "booking_timeline": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/plan-timeline",
+   "live": true,
+   "query": {
+    "part": "string|null (the next part; null on the last)"
+   },
+   "response": {
+    "…": "the website's GET /api/bookings/{id}/plan-timeline",
+    "next_part": "string|null (the next part; null on the last)"
+   },
+   "notes": "sales.booking.view. Reader lane (README §19): ≤ 60 KB an answer; long lists come in parts (send next_part back as ?part=); every part carries the whole answer's other keys unchanged; the lists joined are the website's."
+  },
+  "booking_ledger": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/ledger",
+   "live": true,
+   "query": {
+    "part": "string|null (the next part; null on the last)"
+   },
+   "response": {
+    "booking": "object",
+    "rows": [
+     "ledger rows"
+    ],
+    "total": "integer",
+    "next_part": "string|null (the next part; null on the last)"
+   },
+   "notes": "finance.ledger.view (else the website's 403). booking + total on every part. Reader lane (README §19): ≤ 60 KB an answer; long lists come in parts (send next_part back as ?part=); every part carries the whole answer's other keys unchanged; the lists joined are the website's."
+  },
+  "booking_cash_band": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/cash-band",
+   "live": true,
+   "response": {
+    "…": "the website's GET /api/bookings/{id}/cash-band"
+   },
+   "notes": "sales.booking.view; the website's own P5 rule (WP5 B)."
+  },
+  "booking_bundle": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/bundle",
+   "live": true,
+   "query": {
+    "part": "string|null (the next part; null on the last)"
+   },
+   "response": {
+    "booking": "object",
+    "ledger": "object",
+    "actions": "object",
+    "plan_timeline": "object",
+    "agreement": "object|null",
+    "next_part": "string|null (the next part; null on the last)"
+   },
+   "notes": "sales.booking.view + finance.ledger.view (as the website). Lists in parts: booking.demands, booking.payments, ledger.rows, plan_timeline.rows. Reader lane (README §19): ≤ 60 KB an answer; long lists come in parts (send next_part back as ?part=); every part carries the whole answer's other keys unchanged; the lists joined are the website's."
+  },
+  "booking_cancel_preview": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/cancellation-preview",
+   "live": true,
+   "query": {
+    "deduction": "number"
+   },
+   "response": {
+    "…": "the website's GET /api/bookings/{id}/cancellation-preview"
+   },
+   "notes": "sales.booking.cancel."
+  },
+  "booking_refunds": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/refunds",
+   "live": true,
+   "query": {
+    "part": "string|null (the next part; null on the last)"
+   },
+   "response": {
+    "items": [
+     "refunds"
+    ],
+    "total": "integer",
+    "next_part": "string|null (the next part; null on the last)"
+   },
+   "notes": "finance.refund.view. Reader lane (README §19): ≤ 60 KB an answer; long lists come in parts (send next_part back as ?part=); every part carries the whole answer's other keys unchanged; the lists joined are the website's."
+  },
   "parking_list": {
    "method": "GET",
    "path": "/api/owner-app/v1/sales/parking",

@@ -41888,6 +41888,66 @@
    "path": "/api/owner-app/v1/sales/bookings",
    "module": "routers.owner_app_bookings",
    "name": "create"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings",
+   "module": "routers.owner_app_booking_read",
+   "name": "list_bookings"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}",
+   "module": "routers.owner_app_booking_read",
+   "name": "detail"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/demands",
+   "module": "routers.owner_app_booking_read",
+   "name": "demands"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/actions",
+   "module": "routers.owner_app_booking_read",
+   "name": "actions"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/plan-timeline",
+   "module": "routers.owner_app_booking_read",
+   "name": "plan_timeline"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/ledger",
+   "module": "routers.owner_app_booking_read",
+   "name": "ledger"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/cash-band",
+   "module": "routers.owner_app_booking_read",
+   "name": "cash_band"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/bundle",
+   "module": "routers.owner_app_booking_read",
+   "name": "bundle"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/cancellation-preview",
+   "module": "routers.owner_app_booking_read",
+   "name": "cancellation_preview"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/refunds",
+   "module": "routers.owner_app_booking_read",
+   "name": "refunds"
   }
  ],
  "summary": {
@@ -41904,7 +41964,7 @@
   "unique_indexes": 101,
   "unique_number_series": 0,
   "unique_platform_wide": 1,
-  "routes": 832,
+  "routes": 842,
   "jobs": 8,
   "business_rows_without_company": [
    "audit_logs",

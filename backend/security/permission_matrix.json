@@ -763,6 +763,36 @@
  "GET /api/owner-app/v1/reports/{id}/drill": [
   "<public>"
  ],
+ "GET /api/owner-app/v1/sales/bookings": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/bookings/{booking_id}": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/bookings/{booking_id}/actions": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/bookings/{booking_id}/bundle": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/bookings/{booking_id}/cancellation-preview": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/bookings/{booking_id}/cash-band": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/bookings/{booking_id}/demands": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/bookings/{booking_id}/ledger": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/bookings/{booking_id}/plan-timeline": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/bookings/{booking_id}/refunds": [
+  "<public>"
+ ],
  "GET /api/owner-app/v1/sales/customers": [
   "<public>"
  ],
