@@ -24,7 +24,7 @@ S = V1 + "/sales"
 SKIP_H = {"date", "x-request-id", "server-timing", "x-response-time", "content-length"}
 LOCK, UNLOCK = "482915", "7391046285"
 T0 = ["9"]  # replay start (UTC ISO)
-VOLATILE = ("request_id", "server_time", "generated_at", "ms")  # per call / per build: the clock and build time
+VOLATILE = ("request_id", "server_time", "generated_at", "ms", "age_s")  # per call / per build: the clock and build time
 
 
 def lane(a, L):
