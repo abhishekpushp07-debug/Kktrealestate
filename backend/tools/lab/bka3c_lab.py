@@ -124,22 +124,19 @@ def diffs(a, b, path="") -> list[str]:
     return [] if a == b else [f"{path}: {str(a)[:90]} ≠ {str(b)[:90]}"]
 
 
-STAMP = {"ledger_entries": "at", "demands": "created_at"}
+STAMPS = ("created_at", "posted_at", "generated_at", "at")  # demands made at booking carry posted_at only
 
 
 def tied(L, bid, fid, cid, since) -> dict:
     """The rows this request made (the copy's flats carry older audit / notification history of their own)."""
     out = {}
     for n in TIED:
-        q = {
-            "$or": [{"booking_id": bid}, {"entity_id": {"$in": [bid, fid]}}],
-            STAMP.get(n, "created_at"): {"$gte": since},
-        }
+        tie = [{"booking_id": bid}, {"entity_id": {"$in": [bid, fid]}}]
+        if n == "audit_logs":  # lead conversion: the lead's own History row
+            tie.append({"entity_id": {"$in": [x["id"] for x in L.db.leads.find({"booking_id": bid}, {"id": 1})]}})
+        q = {"$and": [{"$or": tie}, {"$or": [{k: {"$gte": since}} for k in STAMPS]}]}
         if n == "leads":
             q = {"$or": [{"booking_id": bid}, {"customer_id": cid}]}
-        if n == "audit_logs":  # lead conversion: the lead's own History row
-            lids = [x["id"] for x in L.db.leads.find({"booking_id": bid}, {"id": 1})]
-            q["$or"].append({"entity_id": {"$in": lids}})
         rows = list(L.db[n].find(q, {"_id": 0}))
         out[n] = sorted(
             rows,
@@ -379,6 +376,9 @@ def twins(L, n=40) -> dict:
         if bw.get("lead_id") and ba.get("lead_id"):
             m[ba["lead_id"]] = bw["lead_id"]
         tw, ta = tied(L, w["id"], fw["id"], cw["id"], since), tied(L, a["id"], fa["id"], ca["id"], since)
+        for k in TIED:
+            res.setdefault("rows_compared", {}).setdefault(k, 0)
+            res["rows_compared"][k] += len(tw[k])
         for x, y in zip(tw["demands"], ta["demands"], strict=False):  # gap-free demand numbers: twins take two
             m |= {y["id"]: x["id"], y.get("demand_number") or "-": x.get("demand_number") or "-"}
         for x, y in zip(tw["generated_documents"], ta["generated_documents"], strict=False):
@@ -427,14 +427,15 @@ def settle(L, since, *ids):
 
 
 def gap_check(L, since) -> dict:
-    """Q-1470: the numbers made in this run (website and app, failures mixed in): unique, and no gap from the first
+    """Q-1470: the booking and demand numbers made in this run (website and app, failures mixed in): unique, no gap from the first
     to the last of them (the copy's older history has its own, pre-existing gaps)."""
     made, every = {}, {}
-    for b in L.db.bookings.find({"company_id": L.home}, {"booking_number": 1, "created_at": 1}):
-        pre, n = b["booking_number"].rsplit("-", 1)
-        every.setdefault(pre, []).append(int(n))
-        if str(b.get("created_at")) >= since:
-            made.setdefault(pre, []).append(int(n))
+    for coll, k, at in (("bookings", "booking_number", "created_at"), ("demands", "demand_number", "posted_at")):
+        for b in L.db[coll].find({"company_id": L.home, k: {"$type": "string"}}, {k: 1, at: 1}):  # forms: the BK no.
+            pre, n = b[k].rsplit("-", 1)
+            every.setdefault(pre, []).append(int(n))
+            if str(b.get(at)) >= since:
+                made.setdefault(pre, []).append(int(n))
     out = {}
     for pre, v in made.items():
         lo, hi = min(v), max(v)
