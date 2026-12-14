@@ -49,7 +49,7 @@ OPS_C = {
     "locks", "rate_limits", "speed_samples", "system_checks", "job_runs", "read_model_leases", "read_model_marks",
     "idempotency_claims", "idempotency_keys", "upload_parts", "backup_files.chunks", "backup_files.files", "backups",
     "backup_runs", "storage_ledger", "login_events", "login_events_archive", "trends_watermarks", "flat_status_undo",
-    "scope_observations",
+    "scope_observations", "db_versions",
 }  # fmt: skip
 READ_MODELS = {
     "cache", "cache_stamps", "report_cache", "report_book_chunks", "history_export_chunks", "dashboard_snapshots",

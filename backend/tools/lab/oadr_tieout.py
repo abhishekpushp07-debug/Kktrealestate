@@ -261,7 +261,8 @@ def main():
     ]
     R["refusals"] = refusals(L, run, keys) if "FIN-1" in REPORTS else {"PASS": True, "skipped": "FIN-1 not in this run"}
     bk = R.get("booking_id") or {}
-    R["PASS"] = (not any(bk.get(k) for k in ("wrong", "missing", "not_last", "bytes_differ")) and R["differences"] == 0 and not R["status_mismatch"] and not R["p5_hits"] and R["lost_or_repeated"] == 0
+    added_ok = not any(bk.get(k) for k in ("wrong", "missing", "not_last", "bytes_differ"))
+    R["PASS"] = (added_ok and R["differences"] == 0 and not R["status_mismatch"] and not R["p5_hits"] and R["lost_or_repeated"] == 0
                  and R["drill_pages_over_100kb"] == 0 and R["report_pages_over_100kb"] == 0 and R["figures"] > 0
                  and all(v["figures"] > 0 for v in R["per_report"].values()) and set(R["per_report"]) == set(REPORTS)
                  and R["refusals"]["PASS"] and not R["figures_without_token"])  # fmt: skip
