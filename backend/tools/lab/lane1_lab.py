@@ -1,6 +1,6 @@
 """phase-lane1 lab on a scratch copy (two trees on the same copy: BEFORE = phase-bka3c, AFTER = lane1).
   lane   (Q-1490): device() + reader end to end, in-process, of the tree in --tree (the BKA3d LANE1 meter; the reader's
-          rate-limit doc is emptied outside the timer so 300 calls stay under the limit).
+          rate-limit doc is emptied every 100 calls, outside the timer, so 300 calls stay under the limit).
   replay (Q-1491): every owner-app route, BEFORE vs AFTER, for Owner, Sales, Accounts, a one-project person, a locked
           company and an unlinked phone: status, body (no request_id) and headers.
   flips  (Q-1492): 200 lock / rights / unlink flips under 10 concurrent phones on AFTER: calls served after a flip commits.
@@ -49,15 +49,26 @@ def lane(a, L):
             await (OA.reader(req, None) if new else OA.reader(await OA.device(req, None)))
             await agen.aclose()
 
-        out = []
+        out, same = [], []
         with cs.use_company(home, "lane1 lab"):
+            if new:  # the one round trip gives exactly data_stamp() and _still_on(), on this copy's real data
+                from services import ttlcache
+
+                off = L.db.users.find_one({"company_id": home, "id": {"$ne": link["user_id"]}}, {"id": 1})
+                L.db.users.update_one({"id": off["id"]}, {"$set": {"is_active": False}})  # one person off for the check
+                for uid in (link["user_id"], off["id"], "nobody"):
+                    same.append([uid[:8], await OA._fresh(home, uid) == (await ttlcache._data_stamp_read(),
+                                                                         await OA._still_on(home, uid))])  # fmt: skip
+                L.db.users.update_one({"id": off["id"]}, {"$set": {"is_active": True}})
             await whole()
-            for _ in range(a.n):
-                await OA.db.rate_limits.delete_many({"bucket": f"ownerapp-reports:{link['id']}"})
+            for i in range(a.n):
+                if i % 100 == 0:  # under the 120/min limit; a journaled delete, then let it settle (outside the timer)
+                    await OA.db.rate_limits.delete_many({"bucket": f"ownerapp-reports:{link['id']}"})
+                    await asyncio.sleep(0.2)
                 t0 = time.perf_counter()
                 await whole()
                 out.append((time.perf_counter() - t0) * 1000)
-        return {"tree": a.tree, "lane1": new, "n": a.n, "median_ms": round(statistics.median(out), 3),
+        return {"tree": a.tree, "lane1": new, "n": a.n, "fresh_same": same, "median_ms": round(statistics.median(out), 3),
                 "p95_ms": round(sorted(out)[int(a.n * 0.95)], 3)}  # fmt: skip
 
     return asyncio.new_event_loop().run_until_complete(go())
@@ -65,7 +76,7 @@ def lane(a, L):
 
 def strip(x):
     if isinstance(x, dict):
-        return {k: strip(v) for k, v in x.items() if k != "request_id"}
+        return {k: strip(v) for k, v in x.items() if k not in ("request_id", "server_time")}
     return [strip(v) for v in x] if isinstance(x, list) else x
 
 
@@ -86,25 +97,59 @@ def routes(L, who, key):
           f"/sales/customers/check-duplicate?phone={cust.get('phone', '')}"]  # fmt: skip
     g += [f"/sales/flats/{flat.get('id')}/{x}" for x in ("card", "plans", "present", "hold")]
     calls = [("GET", p, None, {}) for p in g]
-    calls += [("POST", "/sales/bookings", {}, {"Idempotency-Key": f"lane1-{who}"}), ("POST", "/sales/customers", {}, {}),
-              ("POST", f"/sales/flats/{flat.get('id')}/hold", {}, {}), ("POST", "/unlock", {"pin": "000000"}, {})]  # fmt: skip
+    calls += [("POST", "/sales/bookings", {}, {"Idempotency-Key": "new"}), ("POST", "/sales/customers", {}, {}),
+              ("POST", f"/sales/flats/{flat.get('id')}/hold", {}, {}), ("POST", "/unlock", {"pin": "582913"}, {})]  # fmt: skip
     return calls
+
+
+def where(b, f, path="") -> list:
+    """The paths where two answers differ (a few)."""
+    if isinstance(b, dict) and isinstance(f, dict):
+        return [p for k in sorted(set(b) | set(f), key=str) for p in where(b.get(k), f.get(k), f"{path}/{k}")][:6]
+    if isinstance(b, list | tuple) and isinstance(f, list | tuple) and len(b) == len(f):
+        return [p for i, (x, y) in enumerate(zip(b, f, strict=True)) for p in where(x, y, f"{path}/{i}")][:6]
+    return [] if b == f else [f"{path}: {str(b)[:60]} | {str(f)[:60]}"]
+
+
+def found(x) -> list:
+    """Every drill token anywhere in an answer."""
+    if isinstance(x, dict):
+        own = [v for v in ([x["drill"]] if isinstance(x.get("drill"), str) else []) if v]
+        return own + [t for v in x.values() for t in found(v)]
+    return [t for v in x for t in found(v)] if isinstance(x, list) else []
+
+
+def drills(L, base, key) -> list:
+    """OA-DR: the first drill token of every report this person opens (a figure's rows), as a route call."""
+    from services import owner_app_reports as OR
+
+    out = []
+    for rid in OR.registry():
+        st, js, _ = L.call("GET", f"{V1}/reports/{rid}", key)
+        tok = st == 200 and next(iter(sorted(found(js))), None)
+        if tok:
+            out.append(("GET", f"/reports/{rid}/drill?d={tok}", None, {}))
+    return out
 
 
 def one(L, base, key, c):
     m, p, body, h = c
+    h = {k: (__import__("uuid").uuid4().hex if v == "new" else v) for k, v in h.items()}
     r = L.s.request(m, base + V1 + p, json=body, headers={**h, "Authorization": "Bearer " + key}, timeout=300)
     try:
         b = strip(r.json())
     except ValueError:
         b = r.text
-    return r.status_code, b, {k: v for k, v in r.headers.items() if k.lower() not in SKIP_H}
+    hd = {k.lower(): v for k, v in r.headers.items() if k.lower() not in SKIP_H}
+    if "etag" in hd:  # the ETag middleware's sha1 of the body (the body is compared): it must be that sha1 on both
+        hd["etag"] = hd["etag"] == '"' + __import__("hashlib").sha1(r.content).hexdigest()[:32] + '"'
+    return r.status_code, b, hd
 
 
 def replay(a, L):
     L.people(("owner", "accounts", "partner", "sales"))
     keys = {w: L.link(w, f"dev-lane1-{w}") for w in ("owner", "accounts", "partner", "sales")}
-    R = {"compared": 0, "equal": 0, "diffs": [], "per_person": {}, "status": {}}
+    R = {"compared": 0, "equal": 0, "diffs": [], "per_person": {}, "status": {}, "equal_on_repeat": []}
 
     def cmp(tag, key, calls):
         n = 0
@@ -112,15 +157,20 @@ def replay(a, L):
             b, f = one(L, a.base, key, c), one(L, a.after, key, c)
             R["compared"] += 1
             R["status"][str(b[0])] = R["status"].get(str(b[0]), 0) + 1
+            if b != f:  # a stamp / ETag moved between the two calls, or a first refusal: the same call again on both
+                b2, f2 = one(L, a.base, key, c), one(L, a.after, key, c)
+                if b2 == f2:
+                    R["equal_on_repeat"].append({"who": tag, "call": c[:2], "first": where(b, f)[:2]})
+                    b, f = b2, f2
             if b == f:
                 R["equal"] += 1
             else:
-                R["diffs"].append({"who": tag, "call": c[:2], "before": str(b)[:300], "after": str(f)[:300]})
+                R["diffs"].append({"who": tag, "call": c[:2], "where": where(b, f)})
             n += 1
         R["per_person"][tag] = n
 
     for w, k in keys.items():
-        cmp(w, k, routes(L, w, k))
+        cmp(w, k, routes(L, w, k) + drills(L, a.base, k))
     owner_calls = routes(L, "owner", keys["owner"])
     lock(L, LOCK)
     cmp("locked_company", keys["owner"], owner_calls)
@@ -137,13 +187,19 @@ def lock(L, pin):
     """JRN-916 (lab copy only): the lock / unlock code at the staff sign-in."""
     import os
 
-    st, js, _ = L.call("POST", "/api/auth/staff/login", body={"code": L.code, "phone": L.phone["owner"], "pin": "582913"},
-                       hdr=BY)  # fmt: skip
-    tok = js["access_token"]
-    if not L.call("GET", "/api/emergency-lock", tok)[1].get("set"):
-        L.call("PUT", "/api/emergency-lock", tok, {"password": os.environ["OWNER_BOOTSTRAP_PASSWORD"], "lock_code": LOCK,
-                                                    "unlock_code": UNLOCK})  # fmt: skip
+    if pin == LOCK and not getattr(L, "codes_set", False):  # the lab's codes, once (a locked company has no sign-in)
+        st, js, _ = L.call("POST", "/api/auth/staff/login", body={"code": L.code, "phone": L.phone["owner"], "pin": "582913"},
+                           hdr=BY)  # fmt: skip
+        assert st == 200, ("staff login", st, str(js)[:300])
+        tok = js["access_token"]
+        if not L.call("GET", "/api/emergency-lock", tok)[1].get("set"):  # (the run script empties the copy's codes)
+            st, js, _ = L.call("PUT", "/api/emergency-lock", tok, {"password": os.environ["OWNER_BOOTSTRAP_PASSWORD"],
+                                                                   "lock_code": LOCK, "unlock_code": UNLOCK})  # fmt: skip
+            assert st == 200, ("codes", st, str(js)[:300])
+        L.codes_set = True
     st = L.call("POST", "/api/auth/staff/login", body={"code": "", "phone": "", "pin": pin}, hdr=BY)[0]
+    if pin == UNLOCK:
+        L.tok["owner"] = L.login("owner")  # the lock ended every website session
     return st
 
 
@@ -259,7 +315,8 @@ def main():
     L.db.owner_app_links.update_many({"device_id": {"$regex": "^dev-lane1"}}, {"$set": {"status": "unlinked"}})
     R = globals()[a.part](a, L)
     Path(a.out).write_text(json.dumps(R, indent=1, default=str))
-    print(json.dumps({k: v for k, v in R.items() if k not in ("diffs", "bad")} | {"diffs": len(R.get("diffs", []))}))
+    print(json.dumps({k: v for k, v in R.items() if k not in ("diffs", "bad", "equal_on_repeat")}
+                     | {"diffs": len(R.get("diffs", [])), "equal_on_repeat": len(R.get("equal_on_repeat", []))}))  # fmt: skip
 
 
 if __name__ == "__main__":

@@ -38,9 +38,9 @@ def lane(monkeypatch):
     async def stamp():
         return calls["stamp"]
 
-    async def still(home, uid):
+    async def fresh(home, uid):  # the lane's one round trip: the data stamp + the person/company check
         calls["still"] += 1
-        return calls["on"]
+        return calls["stamp"], calls["on"]
 
     async def check(request, home, key):
         calls["check"] += 1
@@ -55,7 +55,7 @@ def lane(monkeypatch):
 
     fake = SimpleNamespace(user_direct_permissions=SimpleNamespace(find_one=_none),
                            owner_app_links=SimpleNamespace(update_one=_none))  # fmt: skip
-    for k, v in {"_home": home, "_still_on": still, "_check": check, "_count": count, "db": fake,
+    for k, v in {"_home": home, "_fresh": fresh, "_check": check, "_count": count, "db": fake,
                  "role_of": lambda u, e: "Owner"}.items():  # fmt: skip
         monkeypatch.setattr(OA, k, v)
     monkeypatch.setattr(ttlcache, "data_stamp", stamp)
@@ -136,3 +136,22 @@ def test_data_stamp_value_unchanged(monkeypatch):
     st = sorted((str(d["_id"]), d["epoch"], tuple(sorted((k, v) for k, v in d.items() if k not in ("_id", "epoch")))) for d in docs)  # fmt: skip
     want = f"{hashlib.sha256(repr(st).encode()).hexdigest()[:12]}.65f0.7"
     assert _run(ttlcache._data_stamp_read()) == want
+
+
+def test_count_is_the_shared_doc_acknowledged_by_the_primary(monkeypatch):
+    seen = {}
+
+    class RL:
+        def with_options(self, **k):
+            seen["wc"] = k["write_concern"].document
+            return self
+
+        async def find_one_and_update(self, q, u, **k):
+            seen.update(q=q, u=u, k=k)
+            return {"count": 4}
+
+    monkeypatch.setattr(OA, "db", SimpleNamespace(rate_limits=RL()))
+    n, retry = _run(OA._count(("ownerapp-reports", 60), "l9"))
+    assert n == 4 and 1 <= retry <= 60 and seen["wc"] == {"w": 1}
+    assert seen["q"]["bucket"] == "ownerapp-reports:l9" and seen["u"]["$inc"] == {"count": 1}
+    assert seen["k"] == {"upsert": True, "return_document": True}

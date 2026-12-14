@@ -14,6 +14,7 @@ import orjson
 from fastapi import APIRouter, Depends, Request, Response
 from fastapi.responses import JSONResponse
 from pydantic import Field
+from pymongo import WriteConcern
 
 from core import company_scope as cs
 from core.errors import ApiError
@@ -150,9 +151,7 @@ async def _lane(request: Request, rl: tuple | None = None) -> tuple[tuple[dict, 
     n = counted = None
     if hit and hit[1] > time.monotonic():
         counted = hit[2][0]["id"]
-        stamp, on, n = await asyncio.gather(
-            ttlcache.data_stamp(), _still_on(home, hit[2][1]["id"]), _count(rl, counted)
-        )
+        (stamp, on), n = await asyncio.gather(_fresh(home, hit[2][1]["id"]), _count(rl, counted))
         if not (hit[0] == stamp and on):
             hit = None
     else:
@@ -186,12 +185,39 @@ async def _lane(request: Request, rl: tuple | None = None) -> tuple[tuple[dict, 
     return (link, user | {"company": co or {}, "role_label": role_of(user, eff)}), n
 
 
+async def _fresh(home: str, user_id: str) -> tuple[str, bool]:
+    """LANE1: data_stamp() and _still_on() — the same five reads and values — in one database round trip ($unionWith;
+    every collection keeps the company guard's own filter for that read)."""
+
+    def sub(coll: str, q: dict, tag: str, *rest) -> dict:
+        return {"$unionWith": {"coll": coll, "pipeline": [{"$match": cs.scope_filter(coll, "find", q)}, *rest,
+                                                          {"$addFields": {"_lane": tag}}]}}  # fmt: skip
+
+    rows = await db.read_model_marks.aggregate([
+        {"$match": {"_id": "__v"}}, {"$addFields": {"_lane": "v"}},
+        sub("cache_stamps", {}, "s", {"$limit": 50}),
+        sub("ledger_entries", {}, "l", {"$sort": {"_id": -1}}, {"$limit": 1}, {"$project": {"_id": 1}}),
+        sub("users", {"id": user_id, "company_id": home}, "u", {"$limit": 1}, {"$project": {"_id": 0, "is_active": 1}}),
+        sub("companies", {"id": home}, "c", {"$limit": 1}, {"$project": {"_id": 0, "status": 1}}),
+    ]).to_list(None)  # fmt: skip
+    by: dict = {}
+    for r in rows:
+        by.setdefault(r.pop("_lane"), []).append(r)
+    stamp = ttlcache.stamp_value(by.get("s", []), (by.get("l") or [None])[0], (by.get("v") or [{}])[0].get("v", 0))
+    ttlcache.prime_stamp(stamp)
+    u, co = (by.get("u") or [None])[0], (by.get("c") or [None])[0]
+    return stamp, bool(u and u.get("is_active")) and (co or {}).get(
+        "status"
+    ) != "Suspended" and home not in cs.SUSPENDED
+
+
 async def _count(rl: tuple | None, link_id: str) -> tuple | None:
-    """enforce_rate_limit's shared sliding-window count (same rate_limits doc, every worker): (count, retry_after)."""
+    """enforce_rate_limit's shared sliding-window count (same rate_limits doc, every worker): (count, retry_after).
+    LANE1: acknowledged by the primary (w:1) rather than journaled on a majority: the count is the same atomic $inc."""
     if not rl:
         return None
     now, win = datetime.now(UTC), rl[1]
-    doc = await db.rate_limits.find_one_and_update(
+    doc = await db.rate_limits.with_options(write_concern=WriteConcern(w=1)).find_one_and_update(
         {"bucket": f"{rl[0]}:{link_id}", "slot": int(now.timestamp() // win)},
         {"$inc": {"count": 1}, "$setOnInsert": {"expires_at": now + timedelta(seconds=win * 2)}},
         upsert=True,
