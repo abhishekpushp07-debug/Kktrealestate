@@ -556,7 +556,9 @@ def lock(L) -> dict:
         got.append([f["id"], (L.app("/bookings", who, b, pin=False) if who else L.web("/bookings", "owner", b))[0]])
 
     L.unlock("owner"), L.unlock("sales")
-    ts = [threading.Thread(target=one, args=(f, i)) for i, f in enumerate(flats[:10])]
+    n = min(10, len(flats) - 1)  # the copy's last bookable flats after 100 races + 20 replay keys
+    assert n >= 4, len(flats)
+    ts = [threading.Thread(target=one, args=(f, i)) for i, f in enumerate(flats[:n])]
     for t in ts:
         t.start()
     time.sleep(0.15)
@@ -569,10 +571,10 @@ def lock(L) -> dict:
         "POST",
         S + "/bookings",
         L.key["owner"],
-        {"flat_id": flats[10]["id"], "customer_id": cust, "booking_date": date.today().isoformat(), "price": {"p5": 0}},
+        {"flat_id": flats[n]["id"], "customer_id": cust, "booking_date": date.today().isoformat(), "price": {"p5": 0}},
         hdr={"Idempotency-Key": uuid.uuid4().hex},
     )
-    locked_written = L.db.bookings.count_documents({"flat_id": flats[10]["id"]})
+    locked_written = L.db.bookings.count_documents({"flat_id": flats[n]["id"]})
     L.call("POST", "/api/auth/staff/login", body={"code": "", "phone": "", "pin": ul})
     time.sleep(3)
     whole = absent = partial = 0
@@ -588,7 +590,7 @@ def lock(L) -> dict:
     return {
         "locked": [st, js.get("code")],
         "locked_written": locked_written,
-        "in_flight": {"whole": whole, "absent": absent, "partial": partial},
+        "in_flight": {"sent": n, "whole": whole, "absent": absent, "partial": partial},
         "statuses": sorted(s for _, s in got),
     }
 
