@@ -45410,6 +45410,48 @@
     ]
    }
   },
+  "/api/owner-app/v1/sales/bookings": {
+   "post": {
+    "description": "POST /api/bookings (sales.booking.create, BookingIn): the website's own create, after a fresh PIN.",
+    "operationId": "create_api_owner_app_v1_sales_bookings_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Body",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Create",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
   "/api/owner-app/v1/sales/bookings/breakdown-preview": {
    "post": {
     "description": "The website's POST /api/bookings/breakdown-preview, plus the project scope (404 outside it).",
@@ -46276,7 +46318,7 @@
   },
   "/api/owner-app/v1/sales/flats/{flat_id}/price": {
    "post": {
-    "description": "The website's POST /api/flat-cost/{id}/price (booking wizard). A person without the P5 right prices Account only:\np5 = 0 is sent for them, a P5 / cash-in-agreement value is refused, and the P5 keys are not in the answer (REQ-1491).",
+    "description": "The website's POST /api/flat-cost/{id}/price (booking wizard), as it is: booking staff see and enter the\nP5 / Account split (WP5 ruling B, 2026-12-14; BKA3c retired bka1b's Account-only branch). Present stays P5-free.",
     "operationId": "price_api_owner_app_v1_sales_flats__flat_id__price_post",
     "parameters": [
      {
@@ -46486,6 +46528,187 @@
     ]
    }
   },
+  "/api/owner-app/v1/sales/parking": {
+   "get": {
+    "description": "GET /api/parking?project_id= (the wizard's parking step; masters.flat.view).",
+    "operationId": "parking_api_owner_app_v1_sales_parking_get",
+    "parameters": [
+     {
+      "in": "query",
+      "name": "project_id",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Project Id"
+      }
+     },
+     {
+      "in": "query",
+      "name": "status",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Status"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page",
+      "required": false,
+      "schema": {
+       "default": 1,
+       "minimum": 1,
+       "title": "Page",
+       "type": "integer"
+      }
+     },
+     {
+      "in": "query",
+      "name": "page_size",
+      "required": false,
+      "schema": {
+       "default": 200,
+       "maximum": 200,
+       "minimum": 1,
+       "title": "Page Size",
+       "type": "integer"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Parking",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/sales/parking/{slot_id}/attach": {
+   "post": {
+    "description": "POST /api/parking/{id}/attach {flat_id} (masters.flat.edit).",
+    "operationId": "parking_attach_api_owner_app_v1_sales_parking__slot_id__attach_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "slot_id",
+      "required": true,
+      "schema": {
+       "title": "Slot Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Body",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Parking Attach",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/sales/parking/{slot_id}/detach": {
+   "post": {
+    "description": "POST /api/parking/{id}/detach (masters.flat.edit).",
+    "operationId": "parking_detach_api_owner_app_v1_sales_parking__slot_id__detach_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "slot_id",
+      "required": true,
+      "schema": {
+       "title": "Slot Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Parking Detach",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
   "/api/owner-app/v1/sales/projects": {
    "get": {
     "description": "GET /api/projects for this person, plus each project's GET /api/inventory/summary as inventory_summary.",
@@ -46600,6 +46823,46 @@
      }
     },
     "summary": "Towers",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/sales/sales-users": {
+   "get": {
+    "description": "GET /api/customers/rm-options (the wizard's \"Sales person\" choices; sales.customer.view).",
+    "operationId": "sales_users_api_owner_app_v1_sales_sales_users_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Sales Users",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/sales/settings/bookings": {
+   "get": {
+    "description": "GET /api/settings/bookings (the \"Include cash in agreement value?\" pop-up setting).",
+    "operationId": "booking_settings_api_owner_app_v1_sales_settings_bookings_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Booking Settings",
     "tags": [
      "owner-app"
     ]
