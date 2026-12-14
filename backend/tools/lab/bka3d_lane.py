@@ -28,6 +28,7 @@ def main():
     bind_db(a.db)
     L = Lab(a.base, a.db)
     L.people(("owner",))
+    L.db.owner_app_links.update_many({"device_id": {"$regex": "^dev-bka3d"}}, {"$set": {"status": "unlinked"}})
     key = L.link("owner", "dev-bka3d-lane")
 
     async def go():
