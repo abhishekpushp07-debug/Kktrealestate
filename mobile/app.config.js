@@ -2,7 +2,7 @@
 // only swaps the store-facing identity when EXPO_PUBLIC_APP_VARIANT=store. The app reads the same variable in
 // src/config.ts (VARIANT). The Store build is made from a fork whose .env sets EXPO_PUBLIC_APP_VARIANT=store.
 module.exports = ({ config }) => {
-  if (process.env.EXPO_PUBLIC_APP_VARIANT !== "store") return config; // Private: in.kkt.hindu, as before
+  if (process.env.EXPO_PUBLIC_APP_VARIANT !== "store") return config; // Private: in.bharat.hindu, as before
 
   const navy = "#0B1030";
   return {
