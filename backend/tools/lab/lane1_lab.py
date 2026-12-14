@@ -96,6 +96,9 @@ def routes(L, who, key):
     flat = db.flats.find_one({"company_id": home, "project_id": proj["id"]}, {"id": 1}) or {}
     cust = db.customers.find_one({"company_id": home}, {"id": 1, "phone": 1}) or {}
     g = ["/catalog", "/me", "/lock-state", "/health"] + [f"/reports/{r}" for r in OR.registry()]
+    st, js, _ = L.call("GET", V1 + "/reports/HISTORY", key)
+    if st == 200 and js["data"].get("next_cursor"):  # HISTORY's next page (older rows: fixed)
+        g.append(f"/reports/HISTORY?cursor={js['data']['next_cursor']}")
     g += [
         f"/sales/{x}" for x in ("projects", "hold-reasons", "parking", "sales-users", "settings/bookings", "customers")
     ]
@@ -131,6 +134,21 @@ def drills(L, key) -> list:
     from services import owner_app_reports as OR
 
     return [("DRILL", rid, None, {}) for rid in OR.registry()]
+
+
+def moving(c, b, f) -> bool:
+    """HISTORY page 1 moves with every call (each call is a History row): the rows both pages hold must be equal and in
+    the same order, the rest of the answer equal apart from the next-page cursor. Its next page is compared exactly."""
+    if c[1] != "/reports/HISTORY" or b[0] != 200 or (b[0], b[2]) != (f[0], f[2]):
+        return False
+    bi, fi = b[1]["data"].get("items", []), f[1]["data"].get("items", [])
+    ids = {r["id"] for r in bi} & {r["id"] for r in fi}
+    rest = [
+        {**x, "data": {k: v for k, v in x["data"].items() if k not in ("items", "next_cursor")}} for x in (b[1], f[1])
+    ]
+    return (
+        rest[0] == rest[1] and [r for r in bi if r["id"] in ids] == [r for r in fi if r["id"] in ids] and len(ids) > 0
+    )
 
 
 def one(L, base, key, c):
@@ -173,7 +191,7 @@ def replay(a, L):
                 if b2 == f2:
                     R["equal_on_repeat"].append({"who": tag, "call": c[:2], "first": where(b, f)[:2]})
                     b, f = b2, f2
-            if b == f:
+            if b == f or moving(c, b, f):
                 R["equal"] += 1
             else:
                 R["diffs"].append({"who": tag, "call": c[:2], "where": where(b, f)})
