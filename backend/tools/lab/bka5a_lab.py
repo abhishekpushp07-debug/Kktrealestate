@@ -348,8 +348,8 @@ def pay1(L) -> dict:
 
 
 def pool(L, n) -> list:
-    """Active bookings of the copy with room under their cap (dated on or before BD)."""
-    q = {"company_id": L.home, "status": "Active", "booking_date": {"$lte": BD}}
+    """Active bookings of the copy (dated today or before), in id order."""
+    q = {"company_id": L.home, "status": "Active", "booking_date": {"$lte": TODAY}}
     return [b["id"] for b in L.db.bookings.find(q, {"id": 1}).sort("id", 1).limit(n)]
 
 
