@@ -348,9 +348,13 @@ def pay1(L) -> dict:
 
 
 def roomy(L, n) -> list:
-    """The copy's n active bookings with the largest agreements (room under their caps for small receipts)."""
+    """The copy's n active bookings with the most Account room (agreed minus its receipts not bounced / reversed)."""
     q = {"company_id": L.home, "status": "Active", "booking_date": {"$lte": TODAY}}
-    return [b["id"] for b in L.db.bookings.find(q, {"id": 1}).sort("agreement_value_paise", -1).limit(n)]
+    paid = {r["_id"]: r["p"] for r in L.db.payments.aggregate([
+        {"$match": {"company_id": L.home, "payment_category": "Account", "status": {"$in": ["Cleared", "Pending"]}}},
+        {"$group": {"_id": "$booking_id", "p": {"$sum": "$amount_paise"}}}])}  # fmt: skip
+    room = [((b.get("account_agreed_paise") or 0) - paid.get(b["id"], 0), b["id"]) for b in L.db.bookings.find(q)]
+    return [i for _, i in sorted(room, reverse=True)[:n]]
 
 
 def pool(L, n) -> list:
@@ -393,7 +397,8 @@ def rebuilt_same(L, bids) -> list:
 def races(L, n=100) -> dict:
     bids = pool(L, n)
     out = {"races": 0, "statuses": {}, "bad": [], "receipts_unique": True}
-    for i, bid in enumerate(bids):
+    for i in range(n):  # 100 races; the copy's bookings in turn (some twice)
+        bid = bids[i % len(bids)]
         n0 = L.db.payments.count_documents({"booking_id": bid})
         body = {"booking_id": bid, "payment_date": TODAY, "amount": 1000, "payment_mode_id": L.modes["NEFT_RTGS"],
                 "bank_account_id": L.bank, "instrument": {"number": f"RACE{i}", "date": TODAY}}  # fmt: skip
