@@ -349,6 +349,9 @@ def main():
     ap.add_argument("--tree", default="/root/lane1wt")
     ap.add_argument("--n", type=int, default=300)
     a = ap.parse_args()
+    from tools._env import bind_db
+
+    bind_db(a.db)  # the lab copy, before any app import
     L = Lab(a.base, a.db)
     if a.part == "lane":
         L.people(("owner",))
