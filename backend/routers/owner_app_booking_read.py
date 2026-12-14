@@ -14,7 +14,9 @@ from models_out import BookingsOut, BookingsOutPage
 from routers import bookings as BK
 from routers.owner_app import reader, web_user
 from routers.owner_app_sales import MAX_BYTES, as_website, need
+from services import answer_cache as AC
 from services import owner_app_reports as OR
+from services.clock import today_iso
 from services.p5_label import P5JSONResponse
 from utils import ListParams
 
@@ -59,7 +61,22 @@ def parts(res: dict, paths: tuple, part: str | None, level: str) -> dict:
 
 def sent(x: dict) -> P5JSONResponse:
     """The answer, already JSON-ready, sent as the website's default response class renders it (one encode, not two)."""
-    return P5JSONResponse(x)
+    return P5JSONResponse(x, headers={"X-Answer": AC.LAST.get()})  # hit | miss | not_kept | live (labs)
+
+
+PERSON = ("id", "company_id", "permissions", "project_scope", "role_id", "role_ids", "roles", "session_epoch",
+          "is_active", "is_super_admin", "account_only", "p5_mode")  # fmt: skip
+
+
+async def kept(route: str, args: tuple, link: dict, wu: dict, compute):
+    """BKA3d answer cache (services/answer_cache): the lane (device, link, lock, rate limit) and the route's right ran
+    fresh already; a booking route's project scope runs fresh here too. The key is this person as read now (rights,
+    P5 mode, scope, session epoch), this link, the route and its arguments, and today's date."""
+    if route != "list":
+        await BK._load(args[0], wu)  # ensure_project_access fresh, as the website handler does (404 outside)
+    person = tuple((k, repr(sorted(v) if isinstance(v := wu.get(k), list | set | tuple) else v)) for k in PERSON)
+    key = (route, args, link["id"], person, today_iso())
+    return await AC.answer(key, wu["company_id"], compute, lambda v: len(orjson.dumps(v)))
 
 
 def jsonable(x) -> dict:
@@ -80,12 +97,21 @@ async def list_bookings(page: int = Query(1, ge=1), page_size: int = Query(20, g
     need(wu, VIEW)
     lp = ListParams(page=page, page_size=page_size, search=search, sort=sort, include_inactive=False, cursor=cursor,
                     limit=limit, format=None, with_total=None, fields=None, include=None, exact=False)  # fmt: skip
-    res = await BK.list_bookings(lp, project_id, block_id, status, customer_id, date_from, date_to, view, wu)
-    return sent(parts(as_website(BookingsOutPage, res), ("items",), part, "bookings"))
+    args = (page, page_size, search, sort, cursor, limit, project_id, block_id, status, customer_id, date_from,
+            date_to, view)  # fmt: skip
+
+    async def compute():
+        res = await BK.list_bookings(lp, project_id, block_id, status, customer_id, date_from, date_to, view, wu)
+        return as_website(BookingsOutPage, res)
+
+    return sent(parts(await kept("list", args, d[0], wu, compute), ("items",), part, "bookings"))
 
 
-async def _detail(booking_id: str, wu: dict) -> dict:
-    return as_website(BookingsOut, await BK.get_booking(booking_id, wu))
+async def _detail(booking_id: str, link: dict, wu: dict) -> dict:
+    async def compute():
+        return as_website(BookingsOut, await BK.get_booking(booking_id, wu))
+
+    return await kept("detail", (booking_id,), link, wu, compute)
 
 
 @router.get("/{booking_id}")
@@ -93,7 +119,7 @@ async def detail(booking_id: str, part: str | None = None, d=Depends(reader)):
     """GET /api/bookings/{id}; its demands then payments in parts."""
     wu = web_user(d[1])
     need(wu, VIEW)
-    return sent(parts(await _detail(booking_id, wu), ("demands", "payments"), part, "booking"))
+    return sent(parts(await _detail(booking_id, d[0], wu), ("demands", "payments"), part, "booking"))
 
 
 @router.get("/{booking_id}/demands")
@@ -101,7 +127,7 @@ async def demands(booking_id: str, part: str | None = None, d=Depends(reader)):
     """The booking page's demands table: GET /api/bookings/{id} → demands (as the website sends them), in parts."""
     wu = web_user(d[1])
     need(wu, VIEW)
-    b = await _detail(booking_id, wu)
+    b = await _detail(booking_id, d[0], wu)
     return sent(parts({"booking_id": b["id"], "items": b.get("demands") or []}, ("items",), part, "demands"))
 
 
@@ -117,7 +143,11 @@ async def actions(booking_id: str, d=Depends(reader)):
 async def plan_timeline(booking_id: str, part: str | None = None, d=Depends(reader)):
     wu = web_user(d[1])
     need(wu, VIEW)
-    return sent(parts(jsonable(await BK.booking_plan_timeline(booking_id, wu)), ("rows",), part, "timeline"))
+
+    async def compute():
+        return jsonable(await BK.booking_plan_timeline(booking_id, wu))
+
+    return sent(parts(await kept("timeline", (booking_id,), d[0], wu, compute), ("rows",), part, "timeline"))
 
 
 @router.get("/{booking_id}/ledger")
@@ -125,7 +155,11 @@ async def ledger(booking_id: str, part: str | None = None, d=Depends(reader)):
     """GET /api/bookings/{id}/ledger (finance.ledger.view): the booking head and total on every part, its rows in parts."""
     wu = web_user(d[1])
     need(wu, "finance.ledger.view")
-    return sent(parts(jsonable(await BK.ledger(booking_id, None, wu)), ("rows",), part, "ledger"))
+
+    async def compute():
+        return jsonable(await BK.ledger(booking_id, None, wu))
+
+    return sent(parts(await kept("ledger", (booking_id,), d[0], wu, compute), ("rows",), part, "ledger"))
 
 
 @router.get("/{booking_id}/cash-band")
@@ -141,7 +175,11 @@ async def bundle(booking_id: str, part: str | None = None, d=Depends(reader)):
     """GET /api/bookings/{id}/bundle: the booking page in one call; its long lists in parts."""
     wu = web_user(d[1])
     need(wu, VIEW)
-    res = jsonable(await BK.booking_bundle(booking_id, wu))
+
+    async def compute():
+        return jsonable(await BK.booking_bundle(booking_id, wu))
+
+    res = await kept("bundle", (booking_id,), d[0], wu, compute)
     return sent(
         parts(res, ("booking.demands", "booking.payments", "ledger.rows", "plan_timeline.rows"), part, "bundle")
     )

@@ -60,6 +60,8 @@ class Run:
             if not wait(r):
                 break
         with self.lock:
+            h = r.headers.get("X-Answer", "-")
+            self.R.setdefault("answers", {})[h] = self.R.setdefault("answers", {}).get(h, 0) + 1
             self.R["max_bytes"] = max(self.R["max_bytes"], len(r.content))
             if len(r.content) > MAX:
                 self.R["over_60k"].append([who, path, len(r.content)])
@@ -120,6 +122,8 @@ class Run:
             else:
                 w = self.web(who, f"/{bid}{r}")
             self.same(who, f"{r or '/detail'} {bid}", list(a), list(w))
+            again = self.parts(who, f"/{bid}{r}", lists)  # asked again at once: the kept answer (warm)
+            self.same(who, f"{r or '/detail'} {bid} warm", list(again), list(w))
 
     def lists(self, who):
         web_all, page = [], 1
@@ -134,6 +138,8 @@ class Run:
             a = self.parts(who, "", ("items",), {"page_size": 20, "page": page})
             w = self.web(who, "", {"page_size": 20, "page": page})
             self.same(who, f"list p{page}", list(a), list(w))
+            self.same(who, f"list p{page} warm", list(self.parts(who, "", ("items",), {"page_size": 20, "page": page})),
+                      list(w))  # fmt: skip
             app_all += (a[1] or {}).get("items", []) if a[0] == 200 else []
             if a[0] != 200 or not a[1].get("items") or len(app_all) >= a[1].get("total", 0):
                 break
@@ -156,6 +162,11 @@ def _counts(x):
     compared with sorted keys (values equal)."""
     if isinstance(x, list) and len(x) == 2 and isinstance(x[1], dict) and isinstance(x[1].get("status_counts"), dict):
         return [x[0], {**x[1], "status_counts": dict(sorted(x[1]["status_counts"].items()))}]
+    if isinstance(x, list) and len(x) == 2 and isinstance(x[0], int) and x[0] >= 400 and isinstance(x[1], dict):
+        b = {k: v for k, v in x[1].items() if k != "request_id"}  # a refusal: its request id is per call
+        if isinstance(b.get("error"), dict):
+            b["error"] = {k: v for k, v in b["error"].items() if k != "request_id"}
+        return [x[0], b]
     return x
 
 
@@ -213,6 +224,7 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--sample", type=int, default=0, help="0 = every booking")
     ap.add_argument("--lock", action="store_true")
+    ap.add_argument("--passes", type=int, default=1)
     a = ap.parse_args()
     from tools._env import bind_db
 
@@ -228,12 +240,16 @@ def main():
     step = max(1, len(every) // a.sample) if a.sample else 1
     picked = every[::step][: a.sample or None]
     run.R["bookings"] = {"company": len(every), "checked": len(picked)}
-    for w in PERSONS:
-        seen = set(run.lists(w))
-        mine = [b for b in picked if b in seen] if w == "partner" else picked
-        with ThreadPoolExecutor(6) as ex:
-            list(ex.map(lambda b, w=w: run.booking(w, b), mine))
-        run.R.setdefault("per_person", {})[w] = {"bookings": len(mine)}
+    for n in range(a.passes):  # each answer is asked cold, then again at once (kept: warm), both vs the website
+        c0 = run.R["compared"]
+        for w in PERSONS:
+            seen = set(run.lists(w))
+            mine = [b for b in picked if b in seen] if w == "partner" else picked
+            with ThreadPoolExecutor(6) as ex:
+                list(ex.map(lambda b, w=w: run.booking(w, b), mine))
+            run.R.setdefault("per_person", {})[w] = {"bookings": len(mine)}
+        run.R.setdefault("passes", []).append({"pass": n + 1, "compared": run.R["compared"] - c0,
+                                               "answers": dict(run.R.get("answers", {}))})  # fmt: skip
     mine = set(L.user("partner").get("project_scope") or [])
     other = L.db.bookings.find_one({"company_id": L.home, "project_id": {"$nin": list(mine)}}, {"id": 1})
     run.R["scope_404"] = {r or "/detail": [run.app("partner", f"/{other['id']}{r}")[0], run.web("partner", f"/{other['id']}{r}")[0]]
@@ -251,7 +267,7 @@ def main():
                  and (not lk or (set(lk["locked"]) == {409} and lk["after_unlock"] == lk["before"])))  # fmt: skip
     Path(a.out).write_text(json.dumps(R, indent=1, default=str))
     print(json.dumps({k: R[k] for k in ("PASS", "compared", "byte_equal", "differences", "max_bytes", "parts",
-                                        "multi_part_answers", "heads_changed", "scope_404", "bookings", "seconds")}
+                                        "multi_part_answers", "heads_changed", "scope_404", "bookings", "seconds", "passes")}
                      | {"over_60k": len(R["over_60k"]), "lock": lk, "jrn913": R["jrn913"], "whole_list": R.get("whole_list"),
                         "diffs": R["diffs"][:5]}))  # fmt: skip
     return 0 if R["PASS"] else 1

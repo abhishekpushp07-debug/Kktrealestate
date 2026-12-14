@@ -14,6 +14,7 @@ from datetime import UTC, datetime
 
 from core import company_scope as cs
 from db import _db_raw, db
+from services import answer_cache as _AC
 from services import company_home
 
 log = logging.getLogger("kkt.stamp")
@@ -61,6 +62,8 @@ async def stamp_one(coll: str, home: str, batch: int = 1000, pause: float = 0.02
         if not r.modified_count:
             break
         await asyncio.sleep(pause)
+    if stamped or superseded:
+        await _AC.bump()  # BKA3d: a raw write moves the owner app's answer-cache version too
     after_missing = await c.count_documents(q)
     money_ok = before is None or await money_digest(coll) == before
     ok = after_missing == 0 and money_ok and not fail
@@ -76,6 +79,8 @@ async def verify_audit(coll: str, cutover: str, home: str | None = None) -> dict
     c = _db_raw[coll]
     q = {"company_id": None, "created_at": {"$gte": cutover}}
     stamped = (await c.update_many(q, {"$set": {"company_id": home}})).modified_count if home else 0
+    if stamped:
+        await _AC.bump()  # BKA3d
     after = await c.count_documents(q)
     pre = await c.count_documents({"company_id": None, "created_at": {"$lt": cutover}})
     return {"collection": coll, "missing_after": after, "pre_cutover_company_less": pre, "verified": after == 0,

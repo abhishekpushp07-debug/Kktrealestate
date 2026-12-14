@@ -66,6 +66,7 @@ async def history(actor: dict | None, action: str, link: dict, ip: str = "", **e
 
 async def end(link: dict, status: str, actor: dict | None, action: str, ip: str = "", **extra) -> bool:
     """Ends a link once (a later call finds it already ended and writes nothing)."""
+    __import__("services.answer_cache", fromlist=["clear"]).clear(link.get("company_id"))  # BKA3d: its kept answers
     r = await db.owner_app_links.update_one(
         {"id": link["id"], "status": link["status"]},
         {"$set": {"status": status, "ended_at": now_iso(), "ended_reason": ENDED.get(status, status)}},
