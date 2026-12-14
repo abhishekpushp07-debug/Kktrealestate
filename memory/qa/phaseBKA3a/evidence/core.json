@@ -1,0 +1,86 @@
+{
+ "reads": {
+  "compared": 216,
+  "differences": [],
+  "hits": 36
+ },
+ "twins": {
+  "inputs": 50,
+  "differences": [],
+  "created": 50,
+  "edited": 50
+ },
+ "failures": {
+  "duplicate_phone": [
+   409,
+   "DUPLICATE_PHONE",
+   409,
+   "DUPLICATE_PHONE",
+   true
+  ],
+  "validation": [
+   422,
+   "VALIDATION_ERROR",
+   422,
+   "VALIDATION_ERROR",
+   true
+  ],
+  "no_key": [
+   428,
+   "IDEMPOTENCY_KEY_REQUIRED"
+  ],
+  "mismatch": [
+   201,
+   422,
+   "IDEMPOTENCY_MISMATCH"
+  ],
+  "no_right": [
+   403,
+   "PERMISSION_DENIED",
+   403,
+   "PERMISSION_DENIED",
+   true
+  ],
+  "written": 1
+ },
+ "replays": {
+  "sends": 200,
+  "keys": 20,
+  "customers_per_key": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "statuses": {
+   "201": 200
+  },
+  "extra_customers": 0
+ },
+ "gap": {
+  "created": 121,
+  "unique": true,
+  "gaps": [],
+  "first": 8066,
+  "last": 8186
+ },
+ "website_claims_on_app_paths": 0,
+ "seconds": 546,
+ "PASS": true
+}

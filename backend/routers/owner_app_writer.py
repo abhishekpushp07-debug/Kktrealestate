@@ -82,7 +82,7 @@ async def run(request: Request, d: tuple, call, status: int = 200) -> Response:
     """REQ-1493…1497: one write under the Idempotency-Key. `call` runs the website handler in-process."""
     key = request.headers.get("idempotency-key") or ""
     if not KEY.match(key):
-        raise ApiError(422, "Idempotency-Key header required (one id per user action)", "IDEMPOTENCY_KEY_REQUIRED")
+        raise ApiError(428, "Idempotency-Key header required (one id per user action)", "IDEMPOTENCY_KEY_REQUIRED")
     link, sha = d[0], await _fingerprint(request)
     q = {"company_id": link["company_id"], "link_id": link["id"], "key": key}
     try:
@@ -126,6 +126,6 @@ async def _replay(q: dict, sha: str) -> Response:
             return Response(row["body"], row["status"], media_type="application/json",
                             headers={"Idempotent-Replay": "true"})  # fmt: skip
         if not row or time.monotonic() > end:  # gone: the first answer was transient; the app sends it again
-            raise ApiError(409, "This change is still being made — try again in a moment", "IN_PROGRESS",
+            raise ApiError(409, "This change is still being made — try again in a moment", "IDEMPOTENCY_IN_PROGRESS",
                            {"retry_after": 2})  # fmt: skip
         await asyncio.sleep(0.1)

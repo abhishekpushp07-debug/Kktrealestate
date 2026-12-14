@@ -42,7 +42,7 @@ def test_the_routes_are_in_the_owner_app_openapi():
     [(200, None, True), (201, None, True), (422, "VALIDATION_ERROR", True), (409, "DUPLICATE_PHONE", True),
      (409, "DUPLICATE_PAN", True), (409, "VERSION_CONFLICT", True), (400, "NO_CHANGES", True), (413, "FILE_TOO_LARGE", True),
      (415, "FILE_TYPE_NOT_ALLOWED", True), (401, "LINK_REVOKED", False), (403, "PERMISSION_DENIED", False),
-     (404, "NOT_FOUND", False), (409, "LOCKED", False), (409, "IN_PROGRESS", False), (409, "UPLOAD_INCOMPLETE", False),
+     (404, "NOT_FOUND", False), (409, "LOCKED", False), (409, "IDEMPOTENCY_IN_PROGRESS", False), (409, "UPLOAD_INCOMPLETE", False),
      (409, "SLOT_TAKEN", False), (423, "PIN_LOCKED", False), (429, "SLOW_DOWN", False), (500, "ERROR", False),
      (502, "STORAGE_ERROR", False), (503, "QUERY_TIMEOUT", False)],
 )  # fmt: skip
@@ -149,7 +149,7 @@ def test_no_key_and_a_changed_body(store):
     log = []
     with pytest.raises(ApiError) as e:
         asyncio.run(W.run(_req({"a": 1}, key=None), D, _call(log, {})))
-    assert (e.value.status_code, e.value.code) == (422, "IDEMPOTENCY_KEY_REQUIRED")
+    assert (e.value.status_code, e.value.code) == (428, "IDEMPOTENCY_KEY_REQUIRED")
     asyncio.run(W.run(_req({"a": 1}), D, _call(log, {})))
     with pytest.raises(ApiError) as e:
         asyncio.run(W.run(_req({"a": 2}), D, _call(log, {})))

@@ -1,0 +1,12 @@
+{
+ "kyc": {
+  "mode": "server",
+  "twins": 6,
+  "files": 12,
+  "differences": [],
+  "plain_pan_in_db": 0
+ },
+ "website_claims_on_app_paths": 0,
+ "seconds": 21,
+ "PASS": true
+}

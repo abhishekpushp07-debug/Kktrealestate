@@ -38,7 +38,7 @@ FIRST = [("Universal book", "UNI-BOOK"), ("Cash / P5 day book (Roznamcha)", "CAS
          ("Inventory / building availability", "INV-1"), ("Sales and bookings", "SAL-1"), ("Project snapshot", "PRJ-1"),
          ("Employee activity / Global history", "HISTORY")]  # fmt: skip
 WRITER = (
-    "Writer lane (README §16): Idempotency-Key header required (else 422 IDEMPOTENCY_KEY_REQUIRED; another "
+    "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another "
     "body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a "
     "minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. "
 )

@@ -520,7 +520,7 @@
    "response": {
     "…": "the website's POST /api/customers answer (201)"
    },
-   "notes": "Writer lane (README §16): Idempotency-Key header required (else 422 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. sales.customer.create; 409 DUPLICATE_PHONE / DUPLICATE_PAN; 422 validation."
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. sales.customer.create; 409 DUPLICATE_PHONE / DUPLICATE_PAN; 422 validation."
   },
   "customers_edit": {
    "method": "PATCH",
@@ -532,7 +532,7 @@
    "response": {
     "…": "the website's PATCH /api/customers/{id} answer"
    },
-   "notes": "Writer lane (README §16): Idempotency-Key header required (else 422 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. sales.customer.edit; a stale version → 409 VERSION_CONFLICT."
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. sales.customer.edit; a stale version → 409 VERSION_CONFLICT."
   },
   "customers_kyc_url": {
    "method": "POST",
@@ -551,7 +551,7 @@
     "signed_url": "string",
     "…": "the website's POST /api/media/uploads/sign"
    },
-   "notes": "Writer lane (README §16): Idempotency-Key header required (else 422 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. sales.customer.edit, 10 MB, PDF/JPG/PNG/HEIC; the co-applicant must be this customer's (else 422). mode server → use kyc/uploads (the website's server path)."
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. sales.customer.edit, 10 MB, PDF/JPG/PNG/HEIC; the co-applicant must be this customer's (else 422). mode server → use kyc/uploads (the website's server path)."
   },
   "customers_kyc_confirm": {
    "method": "POST",
@@ -560,7 +560,7 @@
    "response": {
     "…": "the website's file answer (201)"
    },
-   "notes": "Writer lane (README §16): Idempotency-Key header required (else 422 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. After the PUT to signed_url (or TUS); the website's checks."
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. After the PUT to signed_url (or TUS); the website's checks."
   },
   "customers_kyc_init": {
    "method": "POST",
@@ -575,7 +575,7 @@
    "response": {
     "…": "the website's POST /api/uploads/init (id, parts, part_size)"
    },
-   "notes": "Writer lane (README §16): Idempotency-Key header required (else 422 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. The server path (when upload-url answers mode server)."
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. The server path (when upload-url answers mode server)."
   },
   "customers_kyc_part": {
    "method": "PUT",
@@ -591,7 +591,7 @@
      "integer"
     ]
    },
-   "notes": "Writer lane (README §16): Idempotency-Key header required (else 422 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. "
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. "
   },
   "customers_kyc_complete": {
    "method": "POST",
@@ -600,7 +600,7 @@
    "response": {
     "…": "the website's file answer (201)"
    },
-   "notes": "Writer lane (README §16): Idempotency-Key header required (else 422 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. All parts received → joined, checked, attached to the co-applicant."
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. All parts received → joined, checked, attached to the co-applicant."
   },
   "health": {
    "method": "GET",

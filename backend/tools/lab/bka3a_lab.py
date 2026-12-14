@@ -58,7 +58,7 @@ def inputs(n=50) -> list[tuple[dict, dict, dict]]:
     for i in range(n):
         m, web = {}, {"full_name": f"Lab Twin {i:02d} {R.choice(['Rao', 'Iyer', 'Das', 'Khan', 'Singh'])}"}
 
-        def two(gen, key, into):
+        def two(gen, key, into, m=m):
             a, b = gen()
             into[key], m[b] = a, a
             return b
@@ -325,7 +325,7 @@ def replays(L, keys, n_keys=20, per=10) -> dict:
         k, body = uuid.uuid4().hex, {"full_name": f"Replay {i:02d}", "phone": phone()}
         answers = []
         if i % 2:
-            threads = [threading.Thread(target=lambda: answers.append(L.app_w("POST", C, keys["owner"], body, k)[:2]))
+            threads = [threading.Thread(target=lambda a=answers, b=body, k=k: a.append(L.app_w("POST", C, keys["owner"], b, k)[:2]))
                        for _ in range(per)]  # fmt: skip
             for t in threads:
                 t.start()
@@ -511,6 +511,9 @@ def main():
     ap.add_argument("--part", required=True, choices=["core", "kyc", "limits"])
     ap.add_argument("--mode", default="routed")
     a = ap.parse_args()
+    from tools._env import bind_db
+
+    bind_db(a.db)  # services.kyc / crypto are imported in-process (unseal, Verhoeff)
     L = Twins(a.base, a.db)
     L.people(("owner", "accounts", "sales"))
     L.db.owner_app_links.update_many(
@@ -546,7 +549,7 @@ def _ok(o: dict) -> bool:
     if f := o.get("failures"):
         ok &= f["duplicate_phone"][:4] == [409, "DUPLICATE_PHONE", 409, "DUPLICATE_PHONE"] and f["duplicate_phone"][4]
         ok &= f["validation"][:4] == [422, "VALIDATION_ERROR", 422, "VALIDATION_ERROR"] and f["validation"][4]
-        ok &= f["no_key"] == [422, "IDEMPOTENCY_KEY_REQUIRED"] and f["mismatch"] == [201, 422, "IDEMPOTENCY_MISMATCH"]
+        ok &= f["no_key"] == [428, "IDEMPOTENCY_KEY_REQUIRED"] and f["mismatch"] == [201, 422, "IDEMPOTENCY_MISMATCH"]
         ok &= f["no_right"][:4] == [403, "PERMISSION_DENIED", 403, "PERMISSION_DENIED"] and f["written"] == 1
     if r := o.get("replays"):
         ok &= set(r["customers_per_key"]) == {1} and r["extra_customers"] == 0

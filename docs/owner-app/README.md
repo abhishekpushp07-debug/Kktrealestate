@@ -162,9 +162,9 @@
 ## 16. The writer lane (every app write; BKA3a first)
 - Each write: a linked phone, the person's rights read fresh (never the 30 s read cache), the website route's own right, Emergency Lock → `409 LOCKED` with nothing written, 30 writes a minute per phone → `429 SLOW_DOWN` + `Retry-After`, and a per-server write queue (busy → `429 SLOW_DOWN`).
 - **`Idempotency-Key` header, required:** one new id per user action (8–128 of `A-Z a-z 0-9 _ -`). Retries of the same action send the same key and the same body.
-  - no key → `422 IDEMPOTENCY_KEY_REQUIRED`, nothing written;
+  - no key → `428 IDEMPOTENCY_KEY_REQUIRED` (as the website's payments), nothing written;
   - the same key with another body (or route) → `422 IDEMPOTENCY_MISMATCH`, nothing written. A changed body needs a new key;
-  - the same key while the first send is still being made → it waits up to 5 s for that answer, else `409 IN_PROGRESS` (send it again);
+  - the same key while the first send is still being made → it waits up to 5 s for that answer, else `409 IDEMPOTENCY_IN_PROGRESS` (send it again);
   - a stored answer comes back as it was (header `Idempotent-Replay: true`) for 24 h, and nothing is written again.
 - What is stored (status → stored?):
 
@@ -173,10 +173,10 @@
 | 2xx | yes |
 | 400, 410, 413, 415, 422 (validation and business rules) | yes |
 | 409 DUPLICATE_PHONE, DUPLICATE_PAN, VERSION_CONFLICT | yes |
-| any other 409 (LOCKED, IN_PROGRESS, UPLOAD_INCOMPLETE, "just taken" …) | no |
-| 401, 403, 404, 423, 429 | no |
+| any other 409 (LOCKED, IDEMPOTENCY_IN_PROGRESS, UPLOAD_INCOMPLETE, "just taken" …) | no |
+| 401, 403, 404, 423, 428, 429 | no |
 | 5xx | no |
 
   - "No" means the key is free again, so the same key can be sent once the lock, rate limit, rights or outage has passed.
-  - A phone that loses the connection sends the same key again: a finished write answers from the store. If a server stops in the middle of a write, that key answers `409 IN_PROGRESS` until it ends (24 h), so it is never written twice.
+  - A phone that loses the connection sends the same key again: a finished write answers from the store. If a server stops in the middle of a write, that key answers `409 IDEMPOTENCY_IN_PROGRESS` until it ends (24 h), so it is never written twice.
 - History: the website's own audit rows, tagged `via: owner_app`.
