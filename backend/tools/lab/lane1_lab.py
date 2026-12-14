@@ -24,7 +24,13 @@ S = V1 + "/sales"
 SKIP_H = {"date", "x-request-id", "server-timing", "x-response-time", "content-length"}
 LOCK, UNLOCK = "482915", "7391046285"
 T0 = ["9"]  # replay start (UTC ISO)
-VOLATILE = ("request_id", "server_time", "generated_at", "ms", "age_s")  # per call / per build: the clock and build time
+VOLATILE = (
+    "request_id",
+    "server_time",
+    "generated_at",
+    "ms",
+    "age_s",
+)  # per call / per build: the clock and build time
 
 
 def lane(a, L):
@@ -323,7 +329,8 @@ def burst(a, L):
                                                 headers={"Authorization": "Bearer " + key}, timeout=60), range(360)))  # fmt: skip
         ok = sum(r.status_code == 200 for r in got)
         slow = [r for r in got if r.status_code == 429]
-        runs.append({"seconds": round(time.time() - t0, 1), "allowed": ok, "beyond": max(0, ok - 120), "429": len(slow), "429_limit": sum("Too many report calls" in r.text for r in slow),
+        runs.append({"seconds": round(time.time() - t0, 1), "allowed": ok, "beyond": max(0, ok - 120), "429": len(slow),
+                     "429_limit": sum("Too many report calls" in r.text for r in slow),
                      "other": sorted({r.status_code for r in got} - {200, 429}),
                      "slow_down": all(r.json().get("code") == "SLOW_DOWN" and r.headers.get("retry-after") for r in slow),
                      "same_window": int(t0 // 60) == int(time.time() // 60)})  # fmt: skip
