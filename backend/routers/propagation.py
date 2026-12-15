@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, Request
 from pydantic import Field
 
 from db import db
-from deps import project_scope_filter, require
+from deps import ensure_project_access, project_scope_filter, require
 from event_registry import EVENTS, SURFACE_CACHE
 from events import MONEY_ENTITIES
 from services import clock
@@ -75,6 +75,7 @@ async def pay_refund_ep(
     refund_id: str, body: RefundPayIn, request: Request, user: dict = Depends(require("finance.refund.pay"))
 ):
     rf = await get_or_404(db.refunds, refund_id, "Refund", {"company_id": user["company_id"]})
+    ensure_project_access(user, rf["project_id"])  # WPF2a: outside the scope → 404, nothing written
     if body.mode == "LOAN_DISBURSEMENT" or not await db.payment_modes.find_one(
         {"code": body.mode, "is_active": {"$ne": False}}, {"_id": 1}
     ):

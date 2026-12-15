@@ -798,6 +798,7 @@ async def attach_slot(
 @router.post("/parking/{slot_id}/detach")
 async def detach_slot(slot_id: str, request: Request, user: dict = Depends(require("masters.flat.edit"))):
     slot = await get_or_404(db.parking_slots, slot_id, "Parking slot", {"company_id": user["company_id"]})
+    ensure_project_access(user, slot["project_id"])  # WPF2a: outside the scope → 404, nothing written
     if slot["status"] == "Allotted":
         raise ApiError(409, "Allotted slots are controlled by the booking", "STATUS_LOCKED")
     if slot.get("flat_id"):

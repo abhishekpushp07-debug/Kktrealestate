@@ -110,6 +110,7 @@ async def set_project_sequence(
     project_id: str, body: SeqIn, request: Request, user: dict = Depends(require("masters.construction_stage.edit"))
 ):
     await get_or_404(db.projects, project_id, "Project", {"company_id": user["company_id"]})
+    ensure_project_access(user, project_id)  # WPF2a: outside the scope → 404, nothing written
     await _validate_seq(body.construction_stage_sequence)
     await db.projects.update_one(
         {"id": project_id},
@@ -134,6 +135,7 @@ async def set_block_sequence(
     block_id: str, body: SeqIn, request: Request, user: dict = Depends(require("masters.construction_stage.edit"))
 ):
     block = await get_or_404(db.blocks, block_id, "Block", {"company_id": user["company_id"]})
+    ensure_project_access(user, block["project_id"])  # WPF2a: outside the scope → 404, nothing written
     if any(s["status"] != "Pending" for s in block.get("construction_stages") or []):
         raise ApiError(409, "Cannot change the sequence once stages are completed; undo them first", "SEQUENCE_LOCKED")
     await _validate_seq(body.construction_stage_sequence)
@@ -424,6 +426,7 @@ async def undo_stage(
     user: dict = Depends(require_any("construction.stage.undo", "construction.update.undo")),
 ):
     block = await get_or_404(db.blocks, block_id, "Block", {"company_id": user["company_id"]})
+    ensure_project_access(user, block["project_id"])  # WPF2a: outside the scope → 404, nothing written
     stages = await ensure_block_stages(block)
     done = [s for s in stages if s["status"] == "Completed"]
     if not done:
@@ -653,6 +656,11 @@ async def assign_plan(body: AssignIn, request: Request, user: dict = Depends(req
 async def unassign_plan(
     assignment_id: str, request: Request, user: dict = Depends(require("masters.payment_plan.assign"))
 ):
+    a = await db.payment_plan_assignments.find_one(
+        {"id": assignment_id, "company_id": user["company_id"]}, {"_id": 0, "project_id": 1}
+    )
+    if a:
+        ensure_project_access(user, a["project_id"])  # WPF2a: outside the scope → 404, nothing written
     r = await db.payment_plan_assignments.update_one(
         {"id": assignment_id, "company_id": user["company_id"]}, {"$set": {"is_active": False}}
     )
@@ -768,6 +776,7 @@ async def change_booking_plan(
     booking_id: str, body: PlanChangeIn, request: Request, user: dict = Depends(require("masters.payment_plan.assign"))
 ):
     b = await get_or_404(db.bookings, booking_id, "Booking", {"company_id": user["company_id"], "status": "Active"})
+    ensure_project_access(user, b["project_id"])  # WPF2a: outside the scope → 404, nothing written
     if await booking_rules.plan_locked(booking_id):  # same rule GET /bookings/{id}/actions explains
         raise ApiError(409, "An installment demand already has a payment; plan cannot be changed", "PLAN_LOCKED")
     plan = await get_or_404(db.payment_plans, body.payment_plan_id, "Payment plan", {"is_active": True})
