@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { Icon, PulseDots } from "./kit";
 import { makeStyles, useTheme } from "./theme";
+import { LiquidSkin } from "./ui/liquid/Skin";
 
 // AP-UI2 fix: the glass header of every inside screen: transparent over the soft gradient, a round glass
 // back button with a chevron, a bold indigo (light) / white (dark) title and a muted line under it.
@@ -132,6 +133,7 @@ export function Chip(p: {
         pressed && styles.pressed,
       ]}
     >
+      <LiquidSkin radius={20} strength={0.6} />
       <Text
         style={[styles.chipText, p.active && styles.chipTextOn]}
         numberOfLines={1}

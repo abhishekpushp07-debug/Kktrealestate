@@ -37,6 +37,7 @@ import {
   useThemePref,
 } from "@/src/theme";
 import { Button, Header } from "@/src/ui";
+import { ElasticThread } from "@/src/ui/liquid/ElasticThread";
 import { LiquidSwitch } from "@/src/ui/liquid/LiquidSwitch";
 
 // AP-UI4: Glass (default: navy page + pastel glass), Night (navy + smoky glass), System (Glass, or Night when
@@ -120,7 +121,10 @@ function ThemePicker({ onDone }: { onDone: (what: string) => void }) {
       <View style={[styles.row, styles.rowLine]}>
         <Text style={styles.label}>Text size</Text>
         <View style={styles.notches} testID="settings-text-size">
-          <View style={styles.notchTrack} />
+          <ElasticThread
+            index={["small", "normal", "large"].indexOf(size)}
+            count={3}
+          />
           {(["small", "normal", "large"] as const).map((k) => (
             <Pressable
               key={k}
@@ -133,7 +137,9 @@ function ThemePicker({ onDone }: { onDone: (what: string) => void }) {
             >
               <View
                 style={[styles.notchDot, size === k && styles.notchThumb]}
-              />
+              >
+                {size === k && <View style={styles.thumbHi} />}
+              </View>
               <Text style={[styles.notchText, size === k && styles.value]}>
                 {k === "small" ? "Small" : k === "normal" ? "Normal" : "Large"}
               </Text>
@@ -444,13 +450,28 @@ const useStyles = makeStyles((c) => ({
     backgroundColor: c.borderStrong,
   },
   notchThumb: {
+    // AP-UI5: a glass sphere sitting on the elastic thread
     width: 22,
     height: 22,
     borderRadius: 11,
     marginTop: 0,
-    backgroundColor: c.pillA,
-    borderWidth: 2,
-    borderColor: c.glow,
+    backgroundColor: c.discBase,
+    borderWidth: 1.5,
+    borderColor: c.ringA,
+    shadowColor: c.glow,
+    shadowOpacity: 0.8,
+    shadowRadius: 8,
+    elevation: 4,
+  },
+  thumbHi: {
+    position: "absolute",
+    top: 3,
+    left: 4,
+    width: 9,
+    height: 5,
+    borderRadius: 4,
+    backgroundColor: "#FFFFFF",
+    opacity: 0.95,
   },
   notchText: { color: c.muted, fontSize: 12 },
   swipe: {

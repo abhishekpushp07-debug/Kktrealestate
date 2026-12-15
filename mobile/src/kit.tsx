@@ -52,6 +52,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useCalm } from "./motion";
 import { LiquidSwitch } from "./ui/liquid/LiquidSwitch";
+import { LiquidSkin } from "./ui/liquid/Skin";
 import { makeStyles, useTheme } from "./theme";
 
 const SPRING = { damping: 16, stiffness: 220 };
@@ -392,6 +393,7 @@ export function Segmented({
       onLayout={(e) => setW(e.nativeEvent.layout.width)}
       testID={testID}
     >
+      <LiquidSkin radius={22} strength={0.7} />
       {w > 0 && (
         <Animated.View
           style={[
@@ -399,7 +401,9 @@ export function Segmented({
             tint && { borderWidth: 1.5, borderColor: tint, shadowColor: tint },
             pill,
           ]}
-        />
+        >
+          <LiquidSkin radius={19} accent={tint ?? undefined} />
+        </Animated.View>
       )}
       {items.map((t) => (
         <Pressable
@@ -442,6 +446,7 @@ export function ChipX({
   const { colors } = useTheme();
   return (
     <View style={styles.chipX} testID={testID}>
+      <LiquidSkin radius={17} strength={0.6} />
       <Text style={styles.chipXText} numberOfLines={1}>
         {label}
       </Text>
@@ -713,6 +718,7 @@ export function Sheet({
             testID={testID}
           >
             <BlurView intensity={40} tint={scheme} style={styles.sheetBlur} />
+            <LiquidSkin radius={28} />
             <Animated.View style={inner}>
               <GestureDetector gesture={pan}>
                 <View style={styles.grabZone} testID={`${testID}-grab`}>
@@ -795,6 +801,12 @@ export function GlassDisc({
             <Stop offset="0.5" stopColor={colors.discBase} />
             <Stop offset="1" stopColor={colors.discEdge} />
           </RadialGradient>
+          <SvgGrad id={`${id}i`} x1="0" y1="0" x2="1" y2="1">
+            <Stop offset="0" stopColor="#7FE7FF" />
+            <Stop offset="0.36" stopColor="#FF9AD5" />
+            <Stop offset="0.68" stopColor="#B79CFF" />
+            <Stop offset="1" stopColor="#FFD58A" />
+          </SvgGrad>
         </Defs>
         <Circle
           cx={size / 2}
@@ -804,8 +816,19 @@ export function GlassDisc({
           stroke={colors.discRim}
           strokeWidth={1.2}
         />
+        {/* AP-UI5 lens: the iridescent rim, a crescent and a specular point */}
+        <Circle cx={size / 2} cy={size / 2} r={size / 2 - 1.6} fill="none" stroke={`url(#${id}i)`} strokeWidth={1.3} strokeOpacity={0.85} />
+        <Path
+          d={`M${size * 0.16} ${size * 0.44} A${size * 0.34} ${size * 0.34} 0 0 1 ${size * 0.44} ${size * 0.16}`}
+          stroke="#FFFFFF"
+          strokeOpacity={0.9}
+          strokeWidth={2}
+          strokeLinecap="round"
+          fill="none"
+        />
+        <Circle cx={size * 0.7} cy={size * 0.74} r={1.3} fill="#FFFFFF" fillOpacity={0.75} />
       </Svg>
-      <View style={styles.discInner}>{children}</View>
+      <View style={[styles.discInner, { transform: [{ scale: 1.1 }] }]}>{children}</View>
     </View>
   );
 }

@@ -179,7 +179,7 @@ const dark: ThemeColors = {
   onGlass: "#F4F6FF",
   onGlassMuted: "#BAC1E2",
   peek: "#1F2650",
-  meshBase: "#060A1C", // AP-UI3 aurora: teal, magenta, violet blobs on navy
+  meshBase: "#040407", // AP-UI5: the black-bronze void behind the silk
   meshBase2: "#0A1030",
   meshA: "#14B8A6",
   meshB: "#D946EF",

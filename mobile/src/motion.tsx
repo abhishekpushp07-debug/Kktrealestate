@@ -1,8 +1,8 @@
 // AP-UI motion and glass. Motion is 150–350 ms with reanimated; under the OS "reduce motion" only fades remain.
 import { LinearGradient } from "expo-linear-gradient";
-import { type PropsWithChildren, useEffect, useState } from "react";
-import Svg, { Circle, Defs, RadialGradient, Stop } from "react-native-svg";
+import { type PropsWithChildren, useEffect } from "react";
 import {
+  Image,
   Pressable,
   StyleSheet,
   useWindowDimensions,
@@ -15,7 +15,6 @@ import Animated, {
   FadeIn,
   FadeOut,
   ReduceMotion,
-  type SharedValue,
   SlideInRight,
   SlideOutRight,
   useAnimatedStyle,
@@ -143,103 +142,76 @@ export function PressScale(
   );
 }
 
-// The slow, soft "liquid" background of the inside screens (still when motion is reduced, or `still`).
-// AP-UI3: a soft multi-blob mesh (light: lavender, pink, mint, peach; dark: navy with teal/magenta/violet
-// aurora). Four radial blobs drift slowly (one 18 s loop, UI thread); still under reduced motion.
-let meshIds = 0;
-const BLOBS = [
-  { key: "meshA", x: 0.05, y: 0.08, r: 0.85, dx: 60, dy: 40 },
-  { key: "meshB", x: 0.95, y: 0.22, r: 0.75, dx: -50, dy: 60 },
-  { key: "meshC", x: 0.15, y: 0.72, r: 0.8, dx: 50, dy: -50 },
-  { key: "meshD", x: 0.9, y: 0.92, r: 0.75, dx: -40, dy: -40 },
-] as const;
+// The slow, soft background of the inside screens (still when motion is reduced, or `still`).
+// AP-UI5 (REQ-1502): the theme's satin-silk image (navy for Glass, black-bronze for Night, champagne for Pearl)
+// with the tiling brushed micro-texture, a very slow silk drift (16 s) and one slow light sweep (14 s), both on
+// the UI thread and both off under reduce motion (REQ-1503).
+const SILK = {
+  glass: require("../assets/liquid/silk_navy.webp"),
+  night: require("../assets/liquid/silk_night.webp"),
+  pearl: require("../assets/liquid/silk_pearl.webp"),
+} as const;
+const BRUSHED = require("../assets/liquid/brushed.png");
+export const DRIFT_MS = 16000;
+export const SWEEP_MS = 14000;
 export function LiquidBackground({ still = false }: { still?: boolean }) {
-  const { colors } = useTheme();
+  const { colors, variant } = useTheme();
   const calm = useCalm() || still;
   const { width: W, height: H } = useWindowDimensions();
-  const [id] = useState(() => `mesh${++meshIds}`);
   const t = useSharedValue(0);
+  const sw = useSharedValue(0);
   useEffect(() => {
+    t.value = 0;
+    sw.value = 0;
     if (calm) return;
     t.value = withRepeat(
-      withTiming(1, { duration: 18000, easing: Easing.inOut(Easing.sin) }),
+      withTiming(1, { duration: DRIFT_MS, easing: Easing.inOut(Easing.sin) }),
       -1,
       true,
     );
-  }, [calm, t]);
-  return (
-    <View
-      style={[StyleSheet.absoluteFill, { overflow: "hidden" }]}
-      pointerEvents="none"
-    >
-      <LinearGradient
-        colors={[colors.meshBase, colors.meshBase2]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 1, y: 1 }}
-        style={StyleSheet.absoluteFill}
-      />
-      {BLOBS.map((b, i) => (
-        <Blob
-          key={b.key}
-          t={t}
-          dx={b.dx}
-          dy={b.dy}
-          size={Math.max(W, 320) * b.r * 1.3}
-          left={W * b.x}
-          top={H * b.y}
-          color={colors[b.key]}
-          alpha={Number(colors.meshAlpha)}
-          gid={`${id}-${i}`}
-        />
-      ))}
-    </View>
-  );
-}
-function Blob(p: {
-  t: SharedValue<number>;
-  dx: number;
-  dy: number;
-  size: number;
-  left: number;
-  top: number;
-  color: string;
-  alpha: number;
-  gid: string;
-}) {
-  const a = useAnimatedStyle(() => ({
+    sw.value = withRepeat(
+      withTiming(1, { duration: SWEEP_MS, easing: Easing.inOut(Easing.quad) }),
+      -1,
+      false,
+    );
+  }, [calm, t, sw]);
+  const drift = useAnimatedStyle(() => ({
     transform: [
-      { translateX: p.t.value * p.dx },
-      { translateY: p.t.value * p.dy },
+      { translateX: (t.value - 0.5) * 24 },
+      { translateY: (0.5 - t.value) * 18 },
+      { scale: 1.12 },
     ],
   }));
+  const sweep = useAnimatedStyle(() => ({
+    opacity: calm ? 0 : 1,
+    transform: [{ translateX: -W * 1.2 + sw.value * W * 2.4 }, { rotate: "18deg" }],
+  }));
   return (
-    <Animated.View
-      style={[
-        {
-          position: "absolute",
-          left: p.left - p.size / 2,
-          top: p.top - p.size / 2,
-          width: p.size,
-          height: p.size,
-        },
-        a,
-      ]}
+    <View
+      style={[StyleSheet.absoluteFill, { overflow: "hidden", backgroundColor: colors.meshBase }]}
+      pointerEvents="none"
     >
-      <Svg width={p.size} height={p.size}>
-        <Defs>
-          <RadialGradient id={p.gid} cx="50%" cy="50%" r="50%">
-            <Stop offset="0" stopColor={p.color} stopOpacity={p.alpha} />
-            <Stop offset="1" stopColor={p.color} stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Circle
-          cx={p.size / 2}
-          cy={p.size / 2}
-          r={p.size / 2}
-          fill={`url(#${p.gid})`}
+      <Animated.Image
+        source={SILK[variant]}
+        resizeMode="cover"
+        style={[{ position: "absolute", left: 0, top: 0, width: W, height: H }, drift]}
+      />
+      <Image
+        source={BRUSHED}
+        resizeMode="repeat"
+        style={[StyleSheet.absoluteFill, { opacity: variant === "pearl" ? 0.55 : 0.4 }]}
+      />
+      <Animated.View
+        style={[{ position: "absolute", top: -H * 0.2, width: W * 0.7, height: H * 1.4 }, sweep]}
+      >
+        <LinearGradient
+          colors={["rgba(255,255,255,0)", variant === "pearl" ? "rgba(255,255,255,0.22)" : "rgba(255,255,255,0.07)", "rgba(255,255,255,0)"]}
+          start={{ x: 0, y: 0.5 }}
+          end={{ x: 1, y: 0.5 }}
+          style={StyleSheet.absoluteFill}
         />
-      </Svg>
-    </Animated.View>
+      </Animated.View>
+    </View>
   );
 }
 
