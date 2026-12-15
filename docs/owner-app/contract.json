@@ -808,7 +808,7 @@
   },
   "document_file": {
    "method": "GET",
-   "path": "/api/owner-app/v1/sales/documents/file/{file_id}",
+   "path": "/api/owner-app/v1/sales/documents/file/{fid}",
    "live": true,
    "response": {
     "…": "application/pdf (the website's bytes and file name)"

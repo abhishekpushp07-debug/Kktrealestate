@@ -479,7 +479,7 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
                                           "finance.demand.export / finance.ledger.export / sales.booking.export / "
                                           "documents.document.view; its 403 / 404 as is). Over 5 MB → 413 TOO_LARGE "
                                           "(never cut). Locked → 409."},
-            "document_file": {"method": "GET", "path": f"{BASE}/sales/documents/file/{{file_id}}", "live": True,
+            "document_file": {"method": "GET", "path": f"{BASE}/sales/documents/file/{{fid}}", "live": True,
                               "response": {"…": "application/pdf (the website's bytes and file name)"},
                               "notes": "Only this phone link and company, within 120 s; else 404 with no detail."},
             "document_register": {"method": "GET", "path": f"{BASE}/sales/documents/register", "live": True,
