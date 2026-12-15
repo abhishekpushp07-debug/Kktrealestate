@@ -81,6 +81,12 @@ OPEN_EXACT = {
     "/api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/confirm",
     "/api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/parts/{n}",
     "/api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/complete",
+    "/api/owner-app/v1/sales/bookings/{booking_id}/cancellation-preview",  # BKA-LIFE L1: reader/writer → device, then the website's require
+    "/api/owner-app/v1/sales/bookings/{booking_id}/agreement",
+    "/api/owner-app/v1/sales/bookings/{booking_id}/cancel",
+    "/api/owner-app/v1/sales/bookings/{booking_id}/agreement-signed",
+    "/api/owner-app/v1/sales/bookings/{booking_id}/agreement-signed/correct",
+    "/api/owner-app/v1/sales/bookings/{booking_id}/other-charges/demand",
     "/api/health",
     "/api/health/host-proof",
     "/api/ready",

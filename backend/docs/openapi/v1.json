@@ -46108,6 +46108,151 @@
     ]
    }
   },
+  "/api/owner-app/v1/sales/bookings/{booking_id}/agreement": {
+   "get": {
+    "description": "GET /api/bookings/{id}/agreement (sales.agreement.view or the agreement markers).",
+    "operationId": "agreement_api_owner_app_v1_sales_bookings__booking_id__agreement_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "booking_id",
+      "required": true,
+      "schema": {
+       "title": "Booking Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Agreement",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/sales/bookings/{booking_id}/agreement-signed": {
+   "post": {
+    "operationId": "ep_api_owner_app_v1_sales_bookings__booking_id__agreement_signed_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "booking_id",
+      "required": true,
+      "schema": {
+       "title": "Booking Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Body",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "POST /api/bookings/{id}/agreement-signed (sales.booking.create) + PIN",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/sales/bookings/{booking_id}/agreement-signed/correct": {
+   "post": {
+    "operationId": "ep_api_owner_app_v1_sales_bookings__booking_id__agreement_signed_correct_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "booking_id",
+      "required": true,
+      "schema": {
+       "title": "Booking Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Body",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "POST /api/bookings/{id}/agreement-signed/correct (sales.booking.create) + PIN",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
   "/api/owner-app/v1/sales/bookings/{booking_id}/bundle": {
    "get": {
     "description": "GET /api/bookings/{id}/bundle: the booking page in one call; its long lists in parts.",
@@ -46165,8 +46310,61 @@
     ]
    }
   },
+  "/api/owner-app/v1/sales/bookings/{booking_id}/cancel": {
+   "post": {
+    "operationId": "ep_api_owner_app_v1_sales_bookings__booking_id__cancel_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "booking_id",
+      "required": true,
+      "schema": {
+       "title": "Booking Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Body",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "POST /api/bookings/{id}/cancel (sales.booking.cancel) + PIN",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
   "/api/owner-app/v1/sales/bookings/{booking_id}/cancellation-preview": {
    "get": {
+    "description": "GET /api/bookings/{id}/cancellation-preview (sales.booking.cancel).",
     "operationId": "cancellation_preview_api_owner_app_v1_sales_bookings__booking_id__cancellation_preview_get",
     "parameters": [
      {
@@ -46371,6 +46569,58 @@
      }
     },
     "summary": "Ledger",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/sales/bookings/{booking_id}/other-charges/demand": {
+   "post": {
+    "operationId": "ep_api_owner_app_v1_sales_bookings__booking_id__other_charges_demand_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "booking_id",
+      "required": true,
+      "schema": {
+       "title": "Booking Id",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "additionalProperties": true,
+        "title": "Body",
+        "type": "object"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "POST /api/bookings/{id}/other-charges/demand (finance.demand.create) + PIN",
     "tags": [
      "owner-app"
     ]

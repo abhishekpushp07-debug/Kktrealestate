@@ -42084,6 +42084,42 @@
    "path": "/api/owner-app/v1/books/{id}/file",
    "module": "routers.owner_app",
    "name": "book_file"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/cancellation-preview",
+   "module": "routers.owner_app_lifecycle",
+   "name": "cancellation_preview"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/agreement",
+   "module": "routers.owner_app_lifecycle",
+   "name": "agreement"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/cancel",
+   "module": "routers.owner_app_lifecycle",
+   "name": "ep"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/agreement-signed",
+   "module": "routers.owner_app_lifecycle",
+   "name": "ep"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/agreement-signed/correct",
+   "module": "routers.owner_app_lifecycle",
+   "name": "ep"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/other-charges/demand",
+   "module": "routers.owner_app_lifecycle",
+   "name": "ep"
   }
  ],
  "summary": {

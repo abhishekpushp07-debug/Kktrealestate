@@ -787,6 +787,9 @@
  "GET /api/owner-app/v1/sales/bookings/{booking_id}/actions": [
   "<public>"
  ],
+ "GET /api/owner-app/v1/sales/bookings/{booking_id}/agreement": [
+  "<public>"
+ ],
  "GET /api/owner-app/v1/sales/bookings/{booking_id}/bundle": [
   "<public>"
  ],
@@ -2533,6 +2536,18 @@
   "<public>"
  ],
  "POST /api/owner-app/v1/sales/bookings/breakdown-preview": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/bookings/{booking_id}/agreement-signed": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/bookings/{booking_id}/agreement-signed/correct": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/bookings/{booking_id}/cancel": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/bookings/{booking_id}/other-charges/demand": [
   "<public>"
  ],
  "POST /api/owner-app/v1/sales/customers": [
