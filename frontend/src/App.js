@@ -32,6 +32,12 @@ if (["/", "/dashboard"].includes(window.location.pathname)) {
   import("@/pages/v2/Home");
 }
 const PortalRedirect = lazyRetry(() => import("@/apps/erp/PortalRedirect"));
+// STP (REQ-1479…1481): /privacy and /account-deletion are plain public pages: no session, no API call, no router,
+// shown even under the Emergency Lock curtain (they carry no company data).
+const STORE = window.location.pathname
+  .slice((BASE_PATH || "").length)
+  .match(/^\/(privacy|account-deletion)\/?$/)?.[1];
+const StorePage = lazyRetry(() => import("@/pages/public/StorePages"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -51,6 +57,12 @@ export default function App() {
   useEffect(() => {
     if (locked) queryClient.clear(); // EL2: nothing of the company stays in memory under the curtain
   }, [locked]);
+  if (STORE)
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-white" />}>
+        <StorePage page={STORE} />
+      </Suspense>
+    );
   if (locked) return <Curtain />; // above the router: no route, menu or toast renders
   return (
     <QueryClientProvider client={queryClient}>
