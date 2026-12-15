@@ -1,0 +1,35 @@
+{
+ "tries": {
+  "other_person": 50,
+  "same_person_other_phone": 50,
+  "other_company": 50,
+  "expired": 50
+ },
+ "served": 0,
+ "waited_121s": 404,
+ "locked": [
+  [
+   409,
+   "LOCKED"
+  ],
+  [
+   409,
+   "LOCKED"
+  ],
+  [
+   409,
+   "LOCKED"
+  ],
+  [
+   409,
+   "LOCKED"
+  ]
+ ],
+ "locked_codes": [
+  "(409, 'LOCKED')",
+  "[409, 'LOCKED']"
+ ],
+ "locked_bytes": 0,
+ "after_unlock": 200,
+ "PASS": true
+}

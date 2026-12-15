@@ -1,0 +1,33 @@
+{
+ "q1543": {
+  "p95": {
+   "base": 86.6,
+   "browse": 101.9,
+   "web": 111.7,
+   "app": 97.6
+  },
+  "change_pct": {
+   "browse": 17.7,
+   "web": 29.0,
+   "app": 12.7
+  },
+  "app_over_control_points": -16.3,
+  "status": {
+   "browse": {
+    "200": 1280
+   },
+   "web": {
+    "200": 1280,
+    "docs": 128
+   },
+   "app": {
+    "200": 1280,
+    "docs": 128
+   }
+  },
+  "reconnects": 0,
+  "devices": 10
+ },
+ "PASS": true,
+ "PLAN": true
+}

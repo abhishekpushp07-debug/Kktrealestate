@@ -20,6 +20,9 @@ import oa2_speed as S
 from oa2_common import BY, V1, Lab
 
 A = V1 + "/sales"
+WEB_ONLY = [False]
+NO_DOCS = [False]
+PVB = [False]  # PDF1 Q-1551 (meter of 2026-12-15): the "app" arm = website browse-only, the "web" arm = browse + PDFs
 DOCS = ("statement", "cost_sheet", "allotment", "receipt", "demand_letter")
 WEB = {"statement": "/bookings/{b}/statement.pdf", "cost_sheet": "/bookings/{b}/cost-sheet.pdf",
        "allotment": "/bookings/{b}/allotment.pdf", "receipt": "/payments/{p}/receipt.pdf",
@@ -28,6 +31,12 @@ WEB = {"statement": "/bookings/{b}/statement.pdf", "cost_sheet": "/bookings/{b}/
 
 def loaders(L, keys, stop, stats, kind="app"):
     import threading
+
+    nodocs = NO_DOCS[0]
+    if kind == "app" and PVB[0]:
+        kind, nodocs = "web", True
+    elif kind == "app" and WEB_ONLY[0]:  # PDF1 Q-1551: the website-only control arm; the app arm runs unloaded
+        return []
 
     q = {"company_id": L.home, "status": "Active", "booking_date": {"$lte": date.today().isoformat()}}
     bks = [b["id"] for b in L.db.bookings.find(q, {"id": 1})]
@@ -44,7 +53,7 @@ def loaders(L, keys, stop, stats, kind="app"):
         while not stop.is_set():
             tick += 1
             try:
-                if tick % 10 == 0:  # a document
+                if tick % 10 == 0 and not nodocs:  # a document
                     k, b = rnd.choice(DOCS), rnd.choice(bks)
                     p, _ = rnd.choice(pays)
                     d, db_ = rnd.choice(dems)
@@ -70,13 +79,76 @@ def loaders(L, keys, stop, stats, kind="app"):
     return [threading.Thread(target=one, args=(k, i), daemon=True) for i, k in enumerate(keys)]
 
 
+def q3(L, keys, secs):
+    """BKA5b Q-1543 (meter of 2026-12-15): base, browse-only, website PDF arm (control), app arm — interleaved, twice."""
+    import threading
+    import time
+
+    import requests
+
+    h = {"Authorization": "Bearer " + L.tok["admin"]}
+    scr = {k: v for k, v in S.screens(L.B, h).items() if not v[0].startswith("POST")}
+    c = requests.Session()
+    arms = ("base", "browse", "web", "app")
+    res = {a: [] for a in arms} | {"status": {}, "reconnects": 0}
+
+    def measure(arm):
+        end = time.monotonic() + secs
+        while time.monotonic() < end:
+            for path, params in scr.values():
+                while True:
+                    try:
+                        ms, r = S.timed(
+                            lambda path=path, params=params: c.get(L.B + path, params=params, headers=h, timeout=120)
+                        )
+                        break
+                    except requests.ConnectionError:
+                        res["reconnects"] += 1
+                assert r.status_code == 200, (path, r.status_code)
+                res[arm].append(ms)
+
+    def loaded(arm, kind, nodocs):
+        NO_DOCS[0] = nodocs
+        stop = threading.Event()
+        ts = loaders(L, keys, stop, res["status"].setdefault(arm, {}), kind)
+        [t.start() for t in ts]
+        time.sleep(3)
+        measure(arm)
+        stop.set()
+        [t.join() for t in ts]
+
+    stop = threading.Event()
+    ts = loaders(L, keys, stop, {}, "app")
+    [t.start() for t in ts]
+    time.sleep(30)
+    stop.set()
+    [t.join() for t in ts]
+    for _ in range(2):
+        measure("base")
+        loaded("browse", "web", True)
+        loaded("web", "web", False)
+        loaded("app", "app", False)
+    NO_DOCS[0] = False
+    p = {a: S.p95(res[a]) for a in arms}
+    pct = {a: round((p[a] - p["base"]) * 100 / p["base"], 1) for a in arms[1:]}
+    return {"p95": p, "change_pct": pct, "app_over_control_points": round(pct["app"] - pct["web"], 1),
+            "status": res["status"], "reconnects": res["reconnects"], "devices": len(keys)}  # fmt: skip
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", required=True)
     ap.add_argument("--db", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--secs", type=int, default=60)
+    ap.add_argument("--web-only", action="store_true")
+    ap.add_argument("--pdf-vs-browse", action="store_true")
+    ap.add_argument("--three", action="store_true")
+    ap.add_argument("--no-docs", action="store_true")  # diagnosis: the same browsing, no PDFs
     a = ap.parse_args()
+    WEB_ONLY[0] = a.web_only
+    NO_DOCS[0] = a.no_docs
+    PVB[0] = a.pdf_vs_browse
     from tools._env import bind_db
 
     bind_db(a.db)
@@ -87,16 +159,32 @@ def main():
         {"device_id": {"$regex": "^dev-bka5b-load-"}, "status": "linked"}, {"$set": {"status": "unlinked"}}
     )
     S.loaders = loaders
-    keys = [L.link("x", f"dev-bka5b-load-{i:02d}-{uuid.uuid4().hex[:4]}", phone=ph) for i, ph in
+    keys = [f"none-{i}" for i in range(10)] if a.web_only or a.pdf_vs_browse else [L.link("x", f"dev-bka5b-load-{i:02d}-{uuid.uuid4().hex[:4]}", phone=ph) for i, ph in
             enumerate(p for p in S.clones(L, 4) for _ in range(3))][:10]  # fmt: skip
     t0 = time.time()
+    if a.three:
+        R = {"q1543": q3(L, keys, a.secs)}
+        d = R["q1543"]["app_over_control_points"]
+        R["PASS"], R["PLAN"] = d <= 5, d <= 2
+        Path(a.out).write_text(json.dumps(R, indent=1))
+        print(json.dumps({"PASS": R["PASS"], "PLAN": R["PLAN"], "points": d, "change_pct": R["q1543"]["change_pct"]}))
+        return 0 if R["PASS"] else 1
     R = {"q1543": S.q248(L, keys, a.secs)}
     q = R["q1543"]
     R["seconds"] = round(time.time() - t0)
-    R["PASS"] = q["all_change_pct"] <= 15 and q["all_change_pct"] <= q["all_web_change_pct"] + 5
+    if a.pdf_vs_browse:
+        R["browse_only_pct"], R["pdf_arm_pct"] = q["all_change_pct"], q["all_web_change_pct"]
+        R["pdf_points"] = round(q["all_web_change_pct"] - q["all_change_pct"], 1)
+    R["PASS"] = (
+        (R["pdf_points"] <= 5)
+        if a.pdf_vs_browse
+        else q["all_web_change_pct"] <= 15
+        if a.web_only
+        else q["all_change_pct"] <= 15 and q["all_change_pct"] <= q["all_web_change_pct"] + 5
+    )
     R["PLAN"] = q["all_change_pct"] <= 10
     Path(a.out).write_text(json.dumps(R, indent=1))
-    print(json.dumps({"PASS": R["PASS"], "PLAN": R["PLAN"], "all_change_pct": q["all_change_pct"],
+    print(json.dumps({k: R[k] for k in ("browse_only_pct", "pdf_arm_pct", "pdf_points") if k in R} | {"PASS": R["PASS"], "PLAN": R["PLAN"], "all_change_pct": q["all_change_pct"],
                       "all_web_change_pct": q["all_web_change_pct"], "all_base_p95": q["all_base_p95"],
                       "all_load_p95": q["all_load_p95"], "load_calls": q["load_calls"], "web_calls": q["web_calls"]}))  # fmt: skip
     return 0 if R["PASS"] else 1
