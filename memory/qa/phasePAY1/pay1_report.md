@@ -49,7 +49,11 @@ other-charge demand, demand unvoid / reminder, block price structure.
 Not project-bearing (company-level by design): customers, imports confirm (scope checked at preview).
 
 ## Full suite
-FULL_SUITE_RESULT
+Standard full suite (4 shards × 1 worker, own server and test copy): 519 + 388 + 633 + 354 = **1,894 passed, 0 failed**,
+14 skipped (BKA5a 1,879 + the 15 new `tests/test_pay1_scope.py` cases: outside one / two projects → 404 before anything
+else is read; inside one / two / all projects → on to the handler's status rule). First attempt stopped at collection:
+the new worktree lacked the `backend/.env` link the suite reads (test_publish_hold); linked as `wt_new.sh` does, re-run
+clean.
 
 ## Guard rails
 Main 8733747 untouched (root's product docs only); no mobile / frontend / env / supervisor change; lab copies dropped;
