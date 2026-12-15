@@ -6,7 +6,9 @@ verification code, the same on both).
   status equal; on 200 bytes equal (only a differing "Generated … IST" stamp would be ignored, and is reported).
 - speed: median ms to the last byte of the statement PDF of a 100-line booking (topped up with small NEFT receipts on
   the copy), 20 tries, before and after.
-python tools/lab/pdf1_lab.py same|speed --a URL --b URL --db DB --out F.json"""
+- crash: the pool worker killed mid statement PDF → the website's failed-PDF answer (500), then the pool recovers
+  (the next PDF 200 and byte-equal to before).
+python tools/lab/pdf1_lab.py same|speed|crash --a URL --b URL --db DB --out F.json"""
 
 import argparse
 import json
@@ -125,9 +127,47 @@ def speed(a) -> dict:
     return out
 
 
+def crash(a) -> dict:
+    import os
+    import signal
+    import subprocess
+    import threading
+
+    L = setup(a)
+    s = requests.Session()
+    port = a.b.rsplit(":", 1)[1]
+    srv = subprocess.run(["pgrep", "-f", f"port {port}"], capture_output=True, text=True, check=False).stdout.split()
+    bid = L.db.bookings.find_one({"company_id": L.home, "status": "Active"}, {"id": 1}, sort=[("id", 1)])["id"]
+    ok = get(s, a.a, L.tok["owner"], "statement", {"booking_id": bid})
+    out = {"tries": []}
+    for _ in range(3):
+        res = {}
+        t = threading.Thread(
+            target=lambda res=res: res.update(r=get(s, a.b, L.tok["owner"], "statement", {"booking_id": bid}))
+        )
+        t.start()
+        killed = []
+        while t.is_alive() and not killed:
+            for pid in srv:
+                kids = subprocess.run(["pgrep", "-P", pid], capture_output=True, text=True, check=False).stdout.split()
+                for k in kids:
+                    cmd = Path(f"/proc/{k}/cmdline").read_bytes()
+                    if b"multiprocessing" in cmd and b"resource_tracker" not in cmd:
+                        os.kill(int(k), signal.SIGKILL)
+                        killed.append(k)
+            time.sleep(0.005)
+        t.join()
+        after = get(s, a.b, L.tok["owner"], "statement", {"booking_id": bid})
+        out["tries"].append({"killed": killed, "status": res["r"][0], "code": res["r"][1] if res["r"][0] != 200 else None,
+                             "next_status": after[0], "next_equal": after[1] == ok[1]})  # fmt: skip
+    hit = [x for x in out["tries"] if x["killed"] and x["status"] != 200]
+    out["PASS"] = bool(hit) and all(x["status"] == 500 and x["next_status"] == 200 and x["next_equal"] for x in hit)
+    return out
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("part", choices=("same", "speed"))
+    ap.add_argument("part", choices=("same", "speed", "crash"))
     ap.add_argument("--a", required=True)
     ap.add_argument("--b", required=True)
     ap.add_argument("--db", required=True)

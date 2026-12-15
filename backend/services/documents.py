@@ -13,6 +13,7 @@ from pypdf import PdfWriter
 
 from db import db
 from deps import ensure_project_access
+from reports_powerful import export_pool as _pool
 from services import clock
 from services import pdf as _pdf
 from services.dues_engine import schedule
@@ -66,22 +67,8 @@ async def _ctx(booking_id: str, user: dict):
     return b, c or {}, co or {}
 
 
-async def build_reminder_pdf(booking_id: str, user: dict) -> tuple[bytes, str]:
-    b, c, co = await _ctx(booking_id, user)
-    today = clock.today_iso()
-    dems = (
-        await db.demands.find(
-            {
-                "booking_id": booking_id,
-                "voided": {"$ne": True},
-                "status": {"$in": ["Open", "Partially Paid"]},
-                "due_date": {"$lt": today},
-            },
-            {"_id": 0},
-        )
-        .sort("due_date", 1)
-        .to_list(None)
-    )
+def _render_reminder(b, c, co, today, dems) -> bytes:
+    """PDF1: the pure render of build_reminder_pdf (BW1 pool, run_ctx); the data step stays on the loop."""
     policy = co.get("interest_policy") or {}
     d = _pdf.BrandedDoc(
         "Payment Reminder",
@@ -148,14 +135,31 @@ async def build_reminder_pdf(booking_id: str, user: dict) -> tuple[bytes, str]:
     d.signature(
         co.get("authorised_signatory_name") or "", co.get("authorised_signatory_designation") or "Authorised Signatory"
     )
-    return await asyncio.to_thread(d.build), f"reminder-{b['booking_number'].replace('/', '-')}.pdf"
+    return d.build()
 
 
-async def build_schedule_pdf(booking_id: str, user: dict) -> tuple[bytes, str]:
+async def build_reminder_pdf(booking_id: str, user: dict) -> tuple[bytes, str]:
     b, c, co = await _ctx(booking_id, user)
-    block = await db.blocks.find_one({"id": b["block_id"]}, {"_id": 0}) or {}
-    dems = await db.demands.find({"booking_id": booking_id}, {"_id": 0}).to_list(None)
-    rows = schedule(b, block, dems)
+    today = clock.today_iso()
+    dems = (
+        await db.demands.find(
+            {
+                "booking_id": booking_id,
+                "voided": {"$ne": True},
+                "status": {"$in": ["Open", "Partially Paid"]},
+                "due_date": {"$lt": today},
+            },
+            {"_id": 0},
+        )
+        .sort("due_date", 1)
+        .to_list(None)
+    )
+    content = await _pool.run_ctx(_render_reminder, b, c, co, today, dems)
+    return content, f"reminder-{b['booking_number'].replace('/', '-')}.pdf"
+
+
+def _render_schedule(b, c, co, block, rows) -> bytes:
+    """PDF1: the pure render of build_schedule_pdf (BW1 pool, run_ctx); the data step stays on the loop."""
     d = _pdf.BrandedDoc(
         "Payment Schedule",
         co,
@@ -195,15 +199,20 @@ async def build_schedule_pdf(booking_id: str, user: dict) -> tuple[bytes, str]:
     d.signature(
         co.get("authorised_signatory_name") or "", co.get("authorised_signatory_designation") or "Authorised Signatory"
     )
-    return await asyncio.to_thread(d.build), f"schedule-{b['booking_number'].replace('/', '-')}.pdf"
+    return d.build()
 
 
-async def build_cancellation_pdf(booking_id: str, refund_id: str | None, user: dict) -> tuple[bytes, str]:
+async def build_schedule_pdf(booking_id: str, user: dict) -> tuple[bytes, str]:
     b, c, co = await _ctx(booking_id, user)
-    q = {"booking_id": booking_id, **({"id": refund_id} if refund_id else {})}
-    r = await db.refunds.find_one(q, {"_id": 0}, sort=[("created_at", -1)])
-    if not r:
-        raise ApiError(404, "No refund record for this booking — process the cancellation first", "NOT_FOUND")
+    block = await db.blocks.find_one({"id": b["block_id"]}, {"_id": 0}) or {}
+    dems = await db.demands.find({"booking_id": booking_id}, {"_id": 0}).to_list(None)
+    rows = schedule(b, block, dems)
+    content = await _pool.run_ctx(_render_schedule, b, c, co, block, rows)
+    return content, f"schedule-{b['booking_number'].replace('/', '-')}.pdf"
+
+
+def _render_cancellation(b, c, co, r) -> bytes:
+    """PDF1: the pure render of build_cancellation_pdf (BW1 pool, run_ctx); the data step stays on the loop."""
     d = _pdf.BrandedDoc(
         "Cancellation & Refund",
         co,
@@ -241,7 +250,17 @@ async def build_cancellation_pdf(booking_id: str, refund_id: str | None, user: d
     d.signature(
         co.get("authorised_signatory_name") or "", co.get("authorised_signatory_designation") or "Authorised Signatory"
     )
-    return await asyncio.to_thread(d.build), f"cancellation-{b['booking_number'].replace('/', '-')}.pdf"
+    return d.build()
+
+
+async def build_cancellation_pdf(booking_id: str, refund_id: str | None, user: dict) -> tuple[bytes, str]:
+    b, c, co = await _ctx(booking_id, user)
+    q = {"booking_id": booking_id, **({"id": refund_id} if refund_id else {})}
+    r = await db.refunds.find_one(q, {"_id": 0}, sort=[("created_at", -1)])
+    if not r:
+        raise ApiError(404, "No refund record for this booking — process the cancellation first", "NOT_FOUND")
+    content = await _pool.run_ctx(_render_cancellation, b, c, co, r)
+    return content, f"cancellation-{b['booking_number'].replace('/', '-')}.pdf"
 
 
 async def _build(body: GenerateIn, user: dict) -> tuple[bytes, str, str, str | None]:
@@ -268,7 +287,7 @@ async def _build(body: GenerateIn, user: dict) -> tuple[bytes, str, str, str | N
             parts.append(data)
             nums.append(dm["demand_number"])
         return (
-            (parts[0] if len(parts) == 1 else _merge(parts)),
+            (parts[0] if len(parts) == 1 else await _pool.run_ctx(_merge, parts)),
             f"demand-{nums[0].replace('/', '-')}{'-plus' if len(parts) > 1 else ''}.pdf",
             ", ".join(nums),
             body.demand_ids[0],
