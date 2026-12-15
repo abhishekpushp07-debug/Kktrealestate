@@ -354,9 +354,9 @@ async def confirm(
                 {"id": r["flat_id"], "status": {"$in": ["Available", "Hold", "Blocked"]}},
                 {
                     "$set": {
-                        "price": r["price"],
+                        "price_paise": r["price_paise"],  # IMP1: what preview stores (flats keep price_paise)
                         "rate_per_sqft": r["rate_per_sqft"],
-                        "price_breakup": [{"label": "Imported price", "amount": r["price"]}],
+                        "price_breakup": [{"label": "Imported price", "amount": r["price_paise"] / 100}],
                         "rate_card_id": None,
                         "updated_at": now_iso(),
                     },
