@@ -491,6 +491,14 @@ Kept for reference. The status above supersedes it.
      3. by design (public, signed / platform): public project-cover / project-photo; admin hard-purge.
    - **IDEM1, website Idempotency-Key replays transient answers** (orchestrator, 2026-12-14; backlog, not fixed now): infra.IdempotencyMiddleware stores every answer below 500 as final, 401/403/409/429 included, so a website retry with the same key after a lock, rate limit or rights change gets the stale answer. Check whether the website frontend reuses keys on retry; if it does, align it with the app's table (docs/owner-app/README §16). Owner-app paths are exempt since BKA3a (the writer lane keeps its own store, per company + link + key).
    - **Grid cache (R12-load / S1 input)** (orchestrator, 2026-12-14): BKA1b Q-1456 met Must, not Plan (median +13.25 %). The tower grid (13 ms, 30 % of the phone mix) is the biggest remaining cost. It is a website-shared shape, so caching it needs care; not done in BKA1.
+   - **WPF2, handler-level company filters sweep** (orchestrator, 2026-12-13; backlog, after WPF): 623 id loads on company-owned collections in routers/services (outside `platform()`) have no company filter of their own. Today they rely on the MC1 guard alone (safe while every collection is enforced). Fix them with `core.company_scope.company_match`, gate each batch on the all-observe isolation proof (lab only) plus an in-company A/B (method and tools: qa/phaseWPF/wpf_report.md, /root/ka/tools/wpf/). Ranked by sensitivity, by collection, from /root/ka/tools/wpf/sweep.py:
+     0. first (orchestrator): `flat_cost.apply_many`, a pricing write that loads flats by ids with no company filter;
+     1. money: bookings 84, demands 17, payments 10, waivers 8, refunds 6, bank_accounts 6, loan_repayments 2, cash_openings 1, contra_entries 1;
+     2. customer data: customers 39, service_requests 19, leads 15, files 13, site_visits 12, portal_accounts 8, documents 6, uploads + media_uploads 10, generated_documents 4, messages/notices/notifications 8;
+     3. sign-in and access: users 49, roles 14, owner_app_links 5, refresh_tokens + portal_refresh_tokens 3, staff_requests 1;
+     4. inventory and pricing: flats 35, payment_plans 10, rate_cards 7, parking_slots 6, plans/assignments/templates ≈ 20;
+     5. structure and masters: blocks 65, projects 50, flat_types 12, other masters ≈ 40;
+     6. files built from data: report_books 8, exports 5, export_jobs 3, history_exports 3, report_presets 3.
 
 
 

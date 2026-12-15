@@ -5,6 +5,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, Request
 from pydantic import Field
 
+from core.company_scope import company_match as cm
 from db import db
 from deps import ensure_project_access, require, require_any
 from services import price_model as PM
@@ -144,22 +145,28 @@ async def list_costs(
     user: dict = Depends(require("masters.flat.view")),
 ):
     ensure_project_access(user, project_id)
-    q = {"project_id": project_id, "is_active": {"$ne": False}}
+    cid = user["company_id"]
+    q = {"project_id": project_id, "is_active": {"$ne": False}, **cm("flats", cid)}  # WPF
     if block_id:
         q["block_id"] = block_id
     if floor is not None:
         q["floor"] = floor
-    setup = P.setup_of(await db.projects.find_one({"id": project_id}, {"_id": 0, "pricing_setup": 1}))
+    setup = P.setup_of(
+        await db.projects.find_one({"id": project_id, **cm("projects", cid)}, {"_id": 0, "pricing_setup": 1})
+    )
     flats = await db.flats.find(q, {"_id": 0}).sort([("block_id", 1), ("floor", 1), ("flat_number", 1)]).to_list(2000)
     slots = await db.parking_slots.find(
-        {"project_id": project_id, "is_active": True},
+        {"project_id": project_id, "is_active": True, **cm("parking_slots", cid)},
         {"_id": 0, "id": 1, "number": 1, "type": 1, "level": 1, "flat_id": 1, "status": 1},
     ).to_list(None)
     by_flat: dict[str, list] = {}
     for s in slots:
         if s.get("flat_id"):
             by_flat.setdefault(s["flat_id"], []).append(s)
-    bn = {b["id"]: b["name"] async for b in db.blocks.find({"project_id": project_id}, {"_id": 0, "id": 1, "name": 1})}
+    bn = {
+        b["id"]: b["name"]
+        async for b in db.blocks.find({"project_id": project_id, **cm("blocks", cid)}, {"_id": 0, "id": 1, "name": 1})
+    }
     rows = [
         {
             **_view(f, setup),
@@ -177,7 +184,7 @@ async def list_costs(
 
 @router.get("/{flat_id}")
 async def get_cost(flat_id: str, user: dict = Depends(require_any("masters.flat.view", "sales.booking.create"))):
-    flat = await get_or_404(db.flats, flat_id, "Flat")
+    flat = await get_or_404(db.flats, flat_id, "Flat", cm("flats", user["company_id"]))  # WPF
     ensure_project_access(user, flat["project_id"])
     slots = await db.parking_slots.find(
         {"flat_id": flat_id, "is_active": True}, {"_id": 0, "id": 1, "number": 1, "type": 1, "status": 1}
@@ -197,7 +204,7 @@ async def get_cost(flat_id: str, user: dict = Depends(require_any("masters.flat.
 
 @router.put("/{flat_id}")
 async def save_cost(flat_id: str, body: CostIn, request: Request, user: dict = Depends(require("masters.flat.edit"))):
-    flat = await get_or_404(db.flats, flat_id, "Flat")
+    flat = await get_or_404(db.flats, flat_id, "Flat", cm("flats", user["company_id"]))  # WPF
     ensure_project_access(user, flat["project_id"])
     if _locked(flat):
         raise ApiError(409, LOCK_MSG, "STATUS_LOCKED")
@@ -278,6 +285,6 @@ async def price_for(flat: dict, body: PriceIn) -> dict:
 async def price_preview(
     flat_id: str, body: PriceIn, user: dict = Depends(require_any("sales.booking.create", "masters.flat.view"))
 ):
-    flat = await get_or_404(db.flats, flat_id, "Flat")
+    flat = await get_or_404(db.flats, flat_id, "Flat", cm("flats", user["company_id"]))  # WPF
     ensure_project_access(user, flat["project_id"])
     return await price_for(flat, body)

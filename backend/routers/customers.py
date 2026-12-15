@@ -7,6 +7,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, Query, Request
 from pydantic import Field, field_validator
 
+from core.company_scope import company_match as cm
 from db import db
 from deps import project_scope_filter, require
 from models_out import CustomersOut, CustomersOutPage
@@ -454,6 +455,7 @@ async def customer_panels(
     from services.ledgers import customer_ledgers
 
     cid = user["company_id"]
+    await get_or_404(db.customers, customer_id, "Customer", cm("customers", cid))  # WPF
     today = clock.today_iso()
     statuses = None if include_cancelled else LIVE_BOOKING_STATUSES
     comms, docs, types, ledg, dems, recs, gdocs, tickets, bookings, portal = await asyncio.gather(
@@ -1123,7 +1125,9 @@ async def customer_payments(customer_id: str, user: dict = Depends(require("fina
     from services.money import present_money
 
     rows = (
-        await db.payments.find({"customer_id": customer_id, **project_scope_filter(user)}, {"_id": 0})
+        await db.payments.find(
+            {"customer_id": customer_id, **project_scope_filter(user), **cm("payments", user["company_id"])}, {"_id": 0}
+        )
         .sort("payment_date", -1)
         .to_list(200)
     )

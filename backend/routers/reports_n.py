@@ -4,6 +4,7 @@ from datetime import datetime
 
 from fastapi import APIRouter, Depends, Request
 
+from core.company_scope import company_match as cm
 from db import db
 from deps import require
 from routers.inventory import _flats
@@ -243,7 +244,12 @@ async def hold_register(
         raise ApiError(400, "group_by must be active | expiring | expired", "UNKNOWN_PARAM")
     rows, bl = await _flats(user, project_id, block_id)
     now = clock.now()
-    reasons = {r["id"]: r["name"] for r in await db.hold_reasons.find({}, {"_id": 0, "id": 1, "name": 1}).to_list(None)}
+    reasons = {
+        r["id"]: r["name"]
+        for r in await db.hold_reasons.find(
+            cm("hold_reasons", user["company_id"]), {"_id": 0, "id": 1, "name": 1}
+        ).to_list(None)
+    }
     held = [r for r in rows if r["status"] == "Hold"]
     uids = {(r.get("hold") or {}).get("for_user_id") for r in held} - {None}
     cids = {(r.get("hold") or {}).get("for_customer_id") for r in held} - {None}

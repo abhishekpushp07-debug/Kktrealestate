@@ -5,6 +5,7 @@ from datetime import date
 from fastapi import APIRouter, Depends, Request
 from pydantic import Field
 
+from core.company_scope import company_match as cm
 from db import db
 from deps import ensure_project_access, project_scope_filter, require
 from event_registry import EVENTS, SURFACE_CACHE
@@ -675,7 +676,8 @@ async def propagation_health(user: dict = Depends(require("admin.system_health.v
     h = await outbox_health()
     recent = (
         await db.audit_logs.find(
-            {}, {"_id": 0, "id": 1, "action": 1, "created_at": 1, "propagated_complete": 1, "propagated": 1}
+            cm("audit_logs", user["company_id"]),  # WPF
+            {"_id": 0, "id": 1, "action": 1, "created_at": 1, "propagated_complete": 1, "propagated": 1},
         )
         .sort("created_at", -1)
         .limit(10)
@@ -693,6 +695,7 @@ async def propagation_health(user: dict = Depends(require("admin.system_health.v
             {
                 "propagated_complete": False,
                 "$or": [{"propagated": {"$ne": {}}}, written_before(stuck_before)],
+                **cm("audit_logs", user["company_id"]),
             },
             {"_id": 0, "id": 1, "action": 1, "created_at": 1, "propagated": 1},
         )

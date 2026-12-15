@@ -6,6 +6,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, Request
 from pydantic import BaseModel, Field
 
+from core.company_scope import company_match as cm
 from db import db
 from deps import project_scope_filter, require, require_any
 from services import inventory as inv
@@ -382,7 +383,7 @@ async def definitions(user: dict = Depends(require("masters.project.view"))):
 
 # ---- reports (tie-outs vs flats) --------------------------------------------------------------------------------------
 async def _flats(user, project_id, block_id):
-    match = {**project_scope_filter(user), "is_active": True}
+    match = {**project_scope_filter(user), "is_active": True, **cm("flats", user["company_id"])}  # WPF
     if project_id:
         match["project_id"] = project_id
     if block_id:
@@ -411,7 +412,8 @@ async def _flats(user, project_id, block_id):
     bl = {
         b["id"]: b
         for b in await db.blocks.find(
-            {"id": {"$in": list({r["block_id"] for r in rows})}}, {"_id": 0, "id": 1, "name": 1, "code": 1}
+            {"id": {"$in": list({r["block_id"] for r in rows})}, **cm("blocks", user["company_id"])},
+            {"_id": 0, "id": 1, "name": 1, "code": 1},
         ).to_list(None)
     }
     return rows, bl
@@ -493,7 +495,11 @@ async def report_holds(
     ]  # legacy holds (pre-Phase N, no expiry) are listed too
     hist = (
         await db.audit_logs.find(
-            {"action": {"$in": ["flat.hold_expired", "flat.released", "flat.held"]}, "entity_type": "flat"},
+            {
+                "action": {"$in": ["flat.hold_expired", "flat.released", "flat.held"]},
+                "entity_type": "flat",
+                **cm("audit_logs", user["company_id"]),
+            },
             {"_id": 0, "action": 1, "entity_id": 1, "created_at": 1, "actor_name": 1},
         )
         .sort("created_at", -1)
@@ -505,7 +511,7 @@ async def report_holds(
         sum(1 for h in hist if h["action"] == "flat.released"),
         sum(1 for h in hist if h["action"] == "flat.hold_expired"),
     )
-    booked_from_hold = await db.bookings.count_documents({"from_hold": True})
+    booked_from_hold = await db.bookings.count_documents({"from_hold": True, **cm("bookings", user["company_id"])})
     users = {
         u["id"]: u.get("name") or u.get("full_name")
         for u in await db.users.find(
