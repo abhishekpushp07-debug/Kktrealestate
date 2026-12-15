@@ -61,6 +61,10 @@ OPEN_EXACT = {
     "/api/owner-app/v1/sales/payments/{payment_id}/clear",
     "/api/owner-app/v1/sales/payments/{payment_id}/bounce",
     "/api/owner-app/v1/sales/payments/{payment_id}/reverse",
+    "/api/owner-app/v1/sales/documents/request",  # BKA5b: device key in code (reader / writer), then the website's right
+    "/api/owner-app/v1/sales/documents/file/{fid}",
+    "/api/owner-app/v1/sales/documents/register",
+    "/api/owner-app/v1/sales/documents/{doc_id}/share",
     "/api/owner-app/v1/sales/hold-reasons",  # BKA3b: reader / writer → device, then the website's own require
     "/api/owner-app/v1/sales/flats/{flat_id}/hold",
     "/api/owner-app/v1/sales/flats/{flat_id}/release",

@@ -212,3 +212,10 @@
 - **Each write needs a fresh `/unlock` (≤ 120 s), spent by one attempt that reaches the server.** A new PIN is needed after any failed attempt that reached the server; the same key replays its stored answer without a PIN. No PIN → 401 PIN_REQUIRED.
 - The website decides everything else and its errors come back as they are: the share (CASH = the P5 share, else Account; `SHARE_MISMATCH`, `P5_NOT_FOR_ACCOUNT`), GST / other charges on the Account side only, a bank account and a reference for non-cash modes, the payment date on or after the booking date, the cap (`BUCKET_EXCEEDS_AGREED`), clear-at-once modes vs pending cheques, the receipt number (gap-free), the allocation. Locked → 409 LOCKED.
 - Clear / bounce / reverse also check this person's project scope (another project's payment → 404).
+
+## 21. Booking documents (BKA5b, server ready; ships with R12)
+- `POST /sales/documents/request` with `kind` = `receipt` (payment_id), `demand_letter` (booking_id + demand_id), `statement`, `cost_sheet`, `allotment` (booking_id) or `register` (doc_id): the website's PDF for this person, with the website's right, scope, P5 rule and 403 / 404. Answer: `{file, bytes, expires_in_sec: 120}`.
+- `GET {file}` returns the PDF (`application/pdf`, the website's file name), only to the same phone link and company within 120 s; anything else is 404 with no detail. Ask again after 120 s.
+- A document over 5 MB → 413 `TOO_LARGE` (open it on the website); a document is never cut. While the company is locked every document route answers 409.
+- `GET /sales/documents/register`: the website's document register (filters, limit) for this person.
+- `POST /sales/documents/{doc_id}/share` (writer lane, `Idempotency-Key`, no PIN): the website's share link, 900 s; the same key returns the same link.

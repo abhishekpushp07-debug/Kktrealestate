@@ -469,6 +469,27 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
                               "request": {"reason": "string"},
                               "response": {"…": "the website's answer"},
                               "notes": WRITER + "finance.payment.reverse; another project's → 404; a /unlock within 120 s, used once."},
+            "document_request": {"method": "POST", "path": f"{BASE}/sales/documents/request", "live": True,
+                                 "request": {"kind": "receipt | demand_letter | statement | cost_sheet | allotment | register",
+                                             "payment_id": "string (receipt)", "booking_id": "string",
+                                             "demand_id": "string (demand_letter)", "doc_id": "string (register)"},
+                                 "response": {"file": "string (the file route)", "bytes": "integer",
+                                              "expires_in_sec": "integer (120)"},
+                                 "notes": "BKA5b: the website's PDF for this person (its right: finance.receipt.download / "
+                                          "finance.demand.export / finance.ledger.export / sales.booking.export / "
+                                          "documents.document.view; its 403 / 404 as is). Over 5 MB → 413 TOO_LARGE "
+                                          "(never cut). Locked → 409."},
+            "document_file": {"method": "GET", "path": f"{BASE}/sales/documents/file/{{file_id}}", "live": True,
+                              "response": {"…": "application/pdf (the website's bytes and file name)"},
+                              "notes": "Only this phone link and company, within 120 s; else 404 with no detail."},
+            "document_register": {"method": "GET", "path": f"{BASE}/sales/documents/register", "live": True,
+                                  "query": {"…": "the website's GET /api/docgen/register filters and limit"},
+                                  "response": {"…": "the website's register list"},
+                                  "notes": "documents.document.view; this person's list."},
+            "document_share": {"method": "POST", "path": f"{BASE}/sales/documents/{{doc_id}}/share", "live": True,
+                               "response": {"url": "string", "expires_at": "integer", "expires_in_sec": "integer (900)"},
+                               "notes": WRITER + "documents.document.share; the website's share exactly (900 s link); "
+                                        "no PIN (not a money write)."},
             "parking_list": {"method": "GET", "path": f"{BASE}/sales/parking", "live": True,
                              "query": {"project_id": "string", "status": "string", "page": "integer", "page_size": "integer"},
                              "response": {"…": "the website's GET /api/parking page"}, "notes": "masters.flat.view."},

@@ -1499,6 +1499,16 @@
    "in_db": true,
    "query_sites": 14,
    "unscoped_sites": 0
+  },
+  {
+   "name": "oa_doc_files",
+   "kind": "business",
+   "rows": null,
+   "with_company_id": null,
+   "pct_company_id": null,
+   "in_db": false,
+   "query_sites": 2,
+   "unscoped_sites": 0
   }
  ],
  "query_sites": [
@@ -42020,6 +42030,30 @@
    "path": "/api/owner-app/v1/sales/bookings/{booking_id}/refunds",
    "module": "routers.owner_app_booking_read",
    "name": "refunds"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/documents/request",
+   "module": "routers.owner_app_documents",
+   "name": "request_document"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/documents/file/{fid}",
+   "module": "routers.owner_app_documents",
+   "name": "document_file"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/documents/register",
+   "module": "routers.owner_app_documents",
+   "name": "document_register"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/documents/{doc_id}/share",
+   "module": "routers.owner_app_documents",
+   "name": "share_document"
   }
  ],
  "summary": {

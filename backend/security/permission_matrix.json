@@ -805,6 +805,12 @@
  "GET /api/owner-app/v1/sales/customers/{customer_id}": [
   "<public>"
  ],
+ "GET /api/owner-app/v1/sales/documents/file/{fid}": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/documents/register": [
+  "<public>"
+ ],
  "GET /api/owner-app/v1/sales/flats/{flat_id}/card": [
   "<public>"
  ],
@@ -2527,6 +2533,12 @@
   "<public>"
  ],
  "POST /api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/confirm": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/documents/request": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/documents/{doc_id}/share": [
   "<public>"
  ],
  "POST /api/owner-app/v1/sales/flats/{flat_id}/hold": [

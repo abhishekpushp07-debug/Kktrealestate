@@ -788,6 +788,56 @@
    },
    "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. finance.payment.reverse; another project's → 404; a /unlock within 120 s, used once."
   },
+  "document_request": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/documents/request",
+   "live": true,
+   "request": {
+    "kind": "receipt | demand_letter | statement | cost_sheet | allotment | register",
+    "payment_id": "string (receipt)",
+    "booking_id": "string",
+    "demand_id": "string (demand_letter)",
+    "doc_id": "string (register)"
+   },
+   "response": {
+    "file": "string (the file route)",
+    "bytes": "integer",
+    "expires_in_sec": "integer (120)"
+   },
+   "notes": "BKA5b: the website's PDF for this person (its right: finance.receipt.download / finance.demand.export / finance.ledger.export / sales.booking.export / documents.document.view; its 403 / 404 as is). Over 5 MB → 413 TOO_LARGE (never cut). Locked → 409."
+  },
+  "document_file": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/documents/file/{file_id}",
+   "live": true,
+   "response": {
+    "…": "application/pdf (the website's bytes and file name)"
+   },
+   "notes": "Only this phone link and company, within 120 s; else 404 with no detail."
+  },
+  "document_register": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/documents/register",
+   "live": true,
+   "query": {
+    "…": "the website's GET /api/docgen/register filters and limit"
+   },
+   "response": {
+    "…": "the website's register list"
+   },
+   "notes": "documents.document.view; this person's list."
+  },
+  "document_share": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/documents/{doc_id}/share",
+   "live": true,
+   "response": {
+    "url": "string",
+    "expires_at": "integer",
+    "expires_in_sec": "integer (900)"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. documents.document.share; the website's share exactly (900 s link); no PIN (not a money write)."
+  },
   "parking_list": {
    "method": "GET",
    "path": "/api/owner-app/v1/sales/parking",
