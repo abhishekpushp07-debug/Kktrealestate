@@ -159,8 +159,15 @@ def main():
         {"device_id": {"$regex": "^dev-bka5b-load-"}, "status": "linked"}, {"$set": {"status": "unlinked"}}
     )
     S.loaders = loaders
-    keys = [f"none-{i}" for i in range(10)] if a.web_only or a.pdf_vs_browse else [L.link("x", f"dev-bka5b-load-{i:02d}-{uuid.uuid4().hex[:4]}", phone=ph) for i, ph in
-            enumerate(p for p in S.clones(L, 4) for _ in range(3))][:10]  # fmt: skip
+    nolinks = a.web_only or a.pdf_vs_browse
+    keys = (
+        [f"none-{i}" for i in range(10)]
+        if nolinks
+        else [
+            L.link("x", f"dev-bka5b-load-{i:02d}-{uuid.uuid4().hex[:4]}", phone=ph)
+            for i, ph in enumerate(p for p in S.clones(L, 4) for _ in range(3))
+        ][:10]
+    )
     t0 = time.time()
     if a.three:
         R = {"q1543": q3(L, keys, a.secs)}
@@ -184,7 +191,8 @@ def main():
     )
     R["PLAN"] = q["all_change_pct"] <= 10
     Path(a.out).write_text(json.dumps(R, indent=1))
-    print(json.dumps({k: R[k] for k in ("browse_only_pct", "pdf_arm_pct", "pdf_points") if k in R} | {"PASS": R["PASS"], "PLAN": R["PLAN"], "all_change_pct": q["all_change_pct"],
+    extra = {k: R[k] for k in ("browse_only_pct", "pdf_arm_pct", "pdf_points") if k in R}
+    print(json.dumps(extra | {"PASS": R["PASS"], "PLAN": R["PLAN"], "all_change_pct": q["all_change_pct"],
                       "all_web_change_pct": q["all_web_change_pct"], "all_base_p95": q["all_base_p95"],
                       "all_load_p95": q["all_load_p95"], "load_calls": q["load_calls"], "web_calls": q["web_calls"]}))  # fmt: skip
     return 0 if R["PASS"] else 1
