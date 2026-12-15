@@ -21,7 +21,12 @@ def _cells(data: bytes):
 
 @pytest.fixture
 def client(monkeypatch):
+    import db as dbm
     from server import app
+
+    monkeypatch.setattr(
+        dbm.client, "_io_loop", None
+    )  # FLK1: an earlier module on this worker may have bound it to its (closed) loop
 
     monkeypatch.setattr(P, "GRACE_S", 0.3)
     P.shutdown(5)

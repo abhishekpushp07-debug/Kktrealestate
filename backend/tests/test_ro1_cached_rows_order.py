@@ -1,5 +1,6 @@
-"""RO1 (fixed by BW1): a PDF export no longer reorders cached report rows — after a PRJ-1 PDF export the cached screen
-rows and a following Excel "Data" sheet keep the canonical (fresh-process) order."""
+"""RO1 (fixed by BW1): a PDF export no longer reorders cached report rows — after a PRJ-1 PDF export the cached rows
+(drill) and a following Excel "Data" sheet keep the canonical order: the order of the same report on a twin cache entry
+(the same rows under another filter key) that never had a PDF."""
 
 import io
 from datetime import date
@@ -13,21 +14,29 @@ API = f"{BASE}/api"
 
 
 def _post(h, path, f):
-    return requests.post(f"{API}/powerful/prj/PRJ-1{path}", json={"filters": f}, headers=h, timeout=300)
+    body = {"filters": f, **({"by": "cube", "id": path[7:]} if path.startswith("/drill:") else {})}
+    r = requests.post(f"{API}/powerful/prj/PRJ-1{path.split(':')[0]}", json=body, headers=h, timeout=300)
+    assert r.status_code == 200, r.text[:200]
+    return r
+
+
+def _state(h, f, facts):
+    return {x["id"]: _post(h, f"/drill:{x['id']}", f).json()["rows"] for x in facts}
+
+
+def _data(x) -> list:
+    return list(load_workbook(io.BytesIO(x.content))["Data"].iter_rows(values_only=True))
 
 
 def test_a_prj1_pdf_export_keeps_the_cached_rows_and_the_excel_in_order(admin_headers):
-    f = {"as_of": date.today().isoformat()}  # a cache entry no other test builds: this first run is the canonical order
-    first = _post(admin_headers, "", f)
-    assert first.status_code == 200, first.text
-    canon = [(i.get("tower_id"), (i.get("_d") or {}).get("title")) for i in first.json()["items"]]
-    assert len(canon) > 1, "PRJ-1 needs at least two rows on the test data"
-    assert _post(admin_headers, "/export/pdf", f).status_code == 200
-    again = [(i.get("tower_id"), (i.get("_d") or {}).get("title")) for i in _post(admin_headers, "", f).json()["items"]]
-    assert again == canon
-    x = _post(admin_headers, "/export/xlsx", f)
-    assert x.status_code == 200
-    ws = load_workbook(io.BytesIO(x.content))["Data"]
-    rows = list(ws.iter_rows(values_only=True))
-    col = rows[0].index("tower_id")
-    assert [r[col] for r in rows[1:]] == [t for t, _ in canon]
+    day = date.today().isoformat()
+    pids = sorted(p["id"] for p in requests.get(f"{API}/projects", headers=admin_headers, timeout=60).json()["items"])
+    canon_f, twin_f = {"as_of": day}, {"as_of": day, "projects": pids}  # same rows, two cache entries no test builds
+    facts = _post(admin_headers, "", canon_f).json()["facts"]
+    canon, canon_x = _state(admin_headers, canon_f, facts), _data(_post(admin_headers, "/export/xlsx", canon_f))
+    assert len(canon_x) > 2, "PRJ-1 needs at least two rows on the test data"
+    _post(admin_headers, "", twin_f)
+    assert _state(admin_headers, twin_f, facts) == canon  # the twin entry: the same rows in the same order
+    _post(admin_headers, "/export/pdf", twin_f)
+    assert _state(admin_headers, twin_f, facts) == canon
+    assert _data(_post(admin_headers, "/export/xlsx", twin_f)) == canon_x

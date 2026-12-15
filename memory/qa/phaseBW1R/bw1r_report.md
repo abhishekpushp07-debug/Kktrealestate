@@ -26,3 +26,10 @@ suite lost shard 4 to a killed process group; shard 4 was re-run whole, detached
   orchestrator's ruling.
 
 Evidence: `web_ab_run1.json`, `web_ab_run2.json` (with the diagnosis), `busy.json`, `prj_order_fresh.log`, `tools/`.
+
+## Ruling (orchestrator, 2026-12-15) — added on the pdf1 branch; the phase-bw1r tag is unchanged
+BW1R accepted. The PRJ-1 row-order difference is **RO1, open**: observed on one copy (A only, after a PDF; same rows,
+order only); mechanism not established; not reproduced on a fresh copy (4 sequences, A = B every time). The cause given
+above ("the PDF renders in the API process") is withdrawn: phase-ob2r1 already renders quick exports in the old pool
+worker. Guard test `tests/test_ro1_cached_rows_order.py` passes on BOTH phase-ob2r1 and the chain. One bounded
+reproduction attempt (≤ 1 lab hour) in BKA5b; otherwise RO1 stays in the backlog with this evidence.
