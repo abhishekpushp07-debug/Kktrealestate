@@ -54,15 +54,17 @@ def _next_seq(L, d):
 
 
 def _other_plan(L, d):
-    q = {"project_id": d["project_id"], "is_active": {"$ne": False}}
+    q = {"project_id": d["project_id"], "is_active": {"$ne": False}, "block_id": {"$in": [None, d.get("block_id")]}}
     ids = sorted({a["payment_plan_id"] for a in L.db.payment_plan_assignments.find(q)} - {d.get("payment_plan_id")})
     return ids[0] if ids else d.get("payment_plan_id")
 
 
+SEEDED_STAGE = {"construction_stages": {"$elemMatch": {"status": "Completed", "notes": "wpf2a seed"}}}
 # name: (collection, query, method, path, body(L, doc), project(L, doc) or None = company-level, one-shot)
 R = {
     "refund pay": ("refunds", {"status": "Pending"}, "POST", "/refunds/{id}/pay",
-                   lambda L, d: {"paid_date": TODAY, "mode": "CASH"}, _bp),
+                   lambda L, d: {"paid_date": TODAY, "mode": "NEFT_RTGS", "bank_account_id": L.bank,
+                                 "reference": "WPF2A"}, _bp),
     "waiver approve": ("waivers", {"status": "Pending"}, "POST", "/waivers/{id}/approve", lambda L, d: {}, _bp),
     "waiver reject": ("waivers", {"status": "Pending"}, "POST", "/waivers/{id}/reject",
                       lambda L, d: {"reason": "wpf2a lab"}, _bp),
@@ -82,9 +84,9 @@ R = {
                             lambda L, d: d.get("project_id")),
     "milestone complete": ("blocks", {}, "POST", "/blocks/{id}/milestones/{next}/complete",
                            lambda L, d: {"completed_on": TODAY}, lambda L, d: d.get("project_id")),
-    "milestone undo": ("blocks", {}, "POST", "/blocks/{id}/milestones/{done}/undo",
+    "milestone undo": ("blocks", SEEDED_STAGE, "POST", "/blocks/{id}/milestones/{done}/undo",
                        lambda L, d: {"reason": "wpf2a lab"}, lambda L, d: d.get("project_id")),
-    "construction undo": ("blocks", {}, "POST", "/blocks/{id}/construction/undo", lambda L, d: {"reason": "wpf2a lab"},
+    "construction undo": ("blocks", SEEDED_STAGE, "POST", "/blocks/{id}/construction/undo", lambda L, d: {"reason": "wpf2a lab"},
                           lambda L, d: d.get("project_id")),
     "block stage sequence": ("blocks", {"construction_stage_sequence": {"$ne": None},
                                         "construction_stages.status": {"$ne": "Completed"}}, "PATCH",
@@ -95,16 +97,17 @@ R = {
                                "/projects/{id}/stage-sequence",
                                lambda L, d: {"construction_stage_sequence": d["construction_stage_sequence"]},
                                lambda L, d: d.get("id")),
-    "plan unassign": ("payment_plan_assignments", {"is_default": {"$ne": True}}, "DELETE",
-                      "/payment-plan-assignments/{id}", lambda L, d: None, lambda L, d: d.get("project_id")),
     "booking plan change": ("bookings", {"status": "Active", "booking_date": TODAY}, "POST", "/bookings/{id}/payment-plan",
                             lambda L, d: {"payment_plan_id": _other_plan(L, d), "reason": "wpf2a lab"},
                             lambda L, d: d.get("project_id")),
+    "plan unassign": ("payment_plan_assignments", {"is_default": {"$ne": True}}, "DELETE",
+                      "/payment-plan-assignments/{id}", lambda L, d: None, lambda L, d: d.get("project_id")),
     "cash opening undo": ("cash_openings", {"reverses_id": None, "reversed_at": None}, "POST",
                           "/roznamcha/opening/{id}/undo", lambda L, d: {"reason": "wpf2a lab"}, None),
     "contra undo": ("contra_entries", {"reverses_id": None, "reversed_at": None}, "POST", "/roznamcha/contra/{id}/undo",
                     lambda L, d: {"reason": "wpf2a lab"}, None),
 }  # fmt: skip
+OWNER_ONLY = {"waiver cancel"}  # only the owner may cancel an approved waiver (403 for everyone else, by design)
 FIXED = ("refund pay", "waiver approve", "waiver reject", "waiver cancel", "parking detach")
 PROBED = tuple(k for k in R if k not in FIXED)
 REUSE = {
@@ -202,7 +205,7 @@ def seed(a) -> dict:
     for b in left:  # waivers on open Account dues: 20 pending (Sales asks), 12 approved (the Owner's own)
         for who, k, n in (("sales", "waiver pending", 20), ("owner", "waiver approved", 12)):
             if out.get(k, 0) < n:
-                body = {"booking_id": b["id"], "target": {"kind": "share", "share": "Account"}, "amount": 100,
+                body = {"booking_id": b["id"], "target": {"kind": "share", "share": "Account"}, "amount": 1,
                         "reason": "wpf2a seed"}  # fmt: skip
                 r = web(L, "POST", "/waivers", who, body)
                 if r[0] in (200, 201):
@@ -226,6 +229,16 @@ def seed(a) -> dict:
                 r = web(L, "POST", f"/parking/{s['id']}/attach", "owner", {"flat_id": f["id"]})
                 if r[0] in (200, 201):
                     out["parking attached"] = out.get("parking attached", 0) + 1
+    for blk in L.db.blocks.find({"company_id": L.home}, {"_id": 0}).sort("id", 1):  # 3 fresh stages per tower
+        for _ in range(3):
+            b = L.db.blocks.find_one({"id": blk["id"]}, {"_id": 0})
+            nxt = _next_seq(L, b)
+            if nxt is None:
+                break
+            r = web(L, "POST", f"/blocks/{blk['id']}/milestones/{nxt}/complete", "owner",
+                    {"completed_on": TODAY, "notes": "wpf2a seed"})  # fmt: skip
+            out["stage completed" if r[0] in (200, 201) else "stage refused"] = out.get(
+                "stage completed" if r[0] in (200, 201) else "stage refused", 0) + 1  # fmt: skip
     for i in range(13):  # loans: 12 on the busiest project, 1 company-wide (project_id None)
         body = {"bank": "HDFC", "account_no": f"WPF2A{i:03d}", "project_id": busy if i < 12 else None,
                 "sanction_amount": 1_000_000, "sanction_date": (date.today() - timedelta(days=60)).isoformat(),
@@ -283,10 +296,12 @@ def scope(a) -> dict:
                 if not sc:
                     out.append([name, who, inside, "n/a (all projects)" if t else "no lab record"])
                     continue
-                set_scope(L, who, sc)
+                actor = "owner" if name in OWNER_ONLY else who  # the owner held to one / two / all projects
+                set_scope(L, actor, sc)
                 before = snap(L, t)
-                r = call(L, who, t)
+                r = call(L, actor, t)
                 after = snap(L, t)
+                set_scope(L, "owner", ["*"])
                 row = [name, who, inside, len(sc) if sc != ["*"] else "all", r[0], r[1].get("code")]
                 wrote = before != after
                 if (not inside and (r[0] != 404 or wrote)) or (inside and r[0] not in (200, 201)):
@@ -306,10 +321,13 @@ def run1(a) -> dict:
             t = target(L, name, used)
             if not t:
                 continue
-            set_scope(L, who, scope_for(L, who, True, t["project"]))
-            r = call(L, who, t)
+            actor = "owner" if name in OWNER_ONLY else who
+            set_scope(L, actor, scope_for(L, who, True, t["project"]))
+            r = call(L, actor, t)
             s = snap(L, t)
-            calls.append({"route": name, "id": t["doc"]["id"], "who": who, "status": r[0], "body": rid(r[1]), **s})
+            set_scope(L, "owner", ["*"])
+            body = {k: v for k, v in rid(r[1]).items() if k != "audit_id"}  # audit_id: a fresh id per call
+            calls.append({"route": name, "id": t["doc"]["id"], "who": who, "status": r[0], "body": body, **s})
     for w, sc in L.orig.items():
         set_scope(L, w, sc)
     return {"calls": calls, "n": len(calls)}
