@@ -36,6 +36,7 @@ EXEMPT_ROUTES = {
     "universal.py": {"run", "report", "start_book", "drill"},  # R1: computes / renders reports, writes no business data
     "powerful.py": {"run", "drill", "run_section", "drill_section"},  # A1/A2: computes reports, writes nothing
     "payments.py": {"allocation_preview"},
+    "owner_app_payments.py": {"allocation_preview"},  # BKA5a: the website's preview, no write (as payments.py)
     "flat_cost.py": {"price_preview"},  # 3J: computes the price card, writes nothing
     "admin.py": {
         "reseed",
