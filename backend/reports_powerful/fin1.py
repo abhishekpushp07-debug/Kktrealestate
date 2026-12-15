@@ -12,14 +12,18 @@ from services import clock
 from services import definitions as D
 
 DEFS = [
-    ("Total deal", "Agreement value plus every other charge agreed on the booking."),
+    (
+        "Total deal (incl. charges)",
+        "Agreement value plus every other charge on the booking, penalties such as cheque-bounce charges included. "
+        'So it can be above the Universal book\'s "Total deal value", which does not count those charges.',
+    ),
     ("Bills raised", "Every demand, other-charge demand and agreement increase posted to the ledger."),
     ("Received", "Flat value received + other charges received = total received (cleared payments, less waivers)."),
     ("Waived", "Approved waivers; they settle a bill like money received."),
     ("Balance due", "What customers still owe, share by share (as Home ageing and the Outstanding report)."),
     ("Advance held", "Money received beyond the bills raised, share by share; it never settles another share's bill."),
     ("Net position", "Balance due − Advance held (= the classic project statement's Balance)."),
-    ("Not yet billed", "Total deal − bills raised: stages still to come."),
+    ("Not yet billed", "Total deal (incl. charges) − bills raised: stages still to come."),
     ("P5 / Account", "The two shares; staff without P5 permission see the Account share only."),
     ("Home loan", "Disbursements by the customer's bank (part of the Account share)."),
     ("Refunds owed", "Refund payable on cancelled bookings − refunds already paid (as the classic Cancelled report)."),

@@ -1,6 +1,6 @@
 {
  "name": "हिंदू owner app contract",
- "version": "r11-1",
+ "version": "dl1-1",
  "status": "OA2 + OA3a + OA-DR + OADOC LIVE: link (POST ask, GET poll), unlink, lock-state, me, catalog, reports (FIN-1, FIN-2, FIN-3, CUS-1, INV-1, PRJ-1, SAL-1, UNI-BOOK, CASH-DAY, HISTORY), drill (FIN-1, FIN-2, FIN-3, INV-1, PRJ-1, CUS-1, SAL-1), health and unlock (REQ-1133…1170, REQ-1330…1336, REQ-1396…1400; every figure key's unit, REQ-1420). Every other report answers 404 REPORT_NOT_FOUND until its pocket",
  "base": "/api/owner-app/v1",
  "live_reports": [

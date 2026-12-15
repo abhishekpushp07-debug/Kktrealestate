@@ -16,7 +16,10 @@ def _e(purpose, read, levels):
 SPEC = {
     "FIN-1": _e("One look at where all the money stands: deal, billed, received (P5 / Account), due, advance and the bank loan.",
                 "`totals` is the company line. `towers` and `projects` split it; `top_due` lists the 10 biggest dues; `months` is the "
-                "12-month receipts trend. Due = billed − received, never below 0; advance is shown apart.", L_ALL),
+                "12-month receipts trend. Due = billed − received, never below 0; advance is shown apart. `totals.deal` is shown as "
+                "**Total deal (incl. charges)**: agreement value plus every other charge on the booking, penalties such as "
+                "cheque-bounce charges included, so it can be above UNI-BOOK's \"Total deal value\"; its `definitions[]` "
+                "entry carries that note (show it as the tile's info text).", L_ALL),
     "FIN-2": _e("What came in over a period, by day, mode, bank and receiver, and what is still in hand or bounced.",
                 "`totals.collected` for the period against `totals.prev` (the same length before it). `days` / `series` is the daily "
                 "line; `modes`, `banks` split it; `in_hand` are cheques not yet cleared; `bounced` are returned ones.", L_ALL),

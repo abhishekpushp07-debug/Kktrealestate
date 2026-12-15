@@ -48,6 +48,7 @@ export function Cubes({ list, onPick }) {
           className="pw-cube"
           style={{ "--i": i }}
           onClick={() => onPick?.(k.id)}
+          title={k.t}
           data-testid={`pw-kpi-${k.id}`}
         >
           <div className="l">
