@@ -51,6 +51,7 @@ import Svg, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useCalm } from "./motion";
+import { LiquidSwitch } from "./ui/liquid/LiquidSwitch";
 import { makeStyles, useTheme } from "./theme";
 
 const SPRING = { damping: 16, stiffness: 220 };
@@ -954,7 +955,7 @@ export function DonePill({
   );
 }
 
-// A glossy toggle.
+// A glossy toggle. AP-UI5: the Liquid Switch look (src/ui/liquid); the same on/onChange contract.
 export function Toggle({
   on,
   onChange,
@@ -964,22 +965,7 @@ export function Toggle({
   onChange: (v: boolean) => void;
   testID: string;
 }) {
-  const styles = useStyles();
-  const a = useAnimatedStyle(
-    () => ({ transform: [{ translateX: withSpring(on ? 22 : 0, SPRING) }] }),
-    [on],
-  );
-  return (
-    <Pressable
-      onPress={() => onChange(!on)}
-      style={[styles.toggle, on && styles.toggleOn]}
-      testID={testID}
-      accessibilityRole="switch"
-      accessibilityState={{ checked: on }}
-    >
-      <Animated.View style={[styles.knob, a]} />
-    </Pressable>
-  );
+  return <LiquidSwitch on={on} onChange={onChange} testID={testID} />;
 }
 
 const useStyles = makeStyles((c) => ({

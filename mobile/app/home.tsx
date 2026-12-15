@@ -40,7 +40,8 @@ import { LinearGradient } from "expo-linear-gradient";
 import { GlassSheen, LiquidBackground, useCalm } from "@/src/motion";
 import { modeWord } from "@/src/reports";
 import { useSession } from "@/src/session";
-import { makeStyles, setThemePref, useTheme } from "@/src/theme";
+import { flipNight, makeStyles, useTheme } from "@/src/theme";
+import { LiquidSwitch } from "@/src/ui/liquid/LiquidSwitch";
 
 // The catalog's cards in four folders (a report not listed here lands in "Other").
 type Folder = { id: SectionId; name: string; icon: string; cards: Report[] };
@@ -203,17 +204,17 @@ export default function Home() {
                   </Text>
                 </View>
               </View>
-              <Pressable
-                onPress={() =>
-                  setThemePref(scheme === "dark" ? "light" : "dark")
-                }
-                style={styles.cord}
-                testID="home-pull-cord"
-                hitSlop={8}
-              >
-                <View style={styles.cordLine} />
-                <View style={styles.cordKnob} />
-              </Pressable>
+              <View style={styles.cord}>
+                <LiquidSwitch
+                  kind="theme"
+                  on={scheme === "dark"}
+                  onChange={flipNight}
+                  width={66}
+                  height={34}
+                  label="Night theme"
+                  testID="home-theme-switch"
+                />
+              </View>
               <Spring
                 onPress={() => router.push("/settings")}
                 style={styles.profile}
@@ -516,14 +517,7 @@ const useStyles = makeStyles((c) => ({
   },
   liveRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 },
   updated: { color: c.onBgMuted, fontSize: 12, fontWeight: "600" },
-  cord: { width: 24, height: 56, alignItems: "center", marginTop: -40 },
-  cordLine: { width: 2, height: 40, backgroundColor: c.borderStrong },
-  cordKnob: {
-    width: 12,
-    height: 12,
-    borderRadius: 6,
-    backgroundColor: c.brandSecondary,
-  },
+  cord: { justifyContent: "center", marginRight: 10 }, // AP-UI5: the Liquid Switch replaces the pull cord
   profile: {
     width: 48,
     height: 48,

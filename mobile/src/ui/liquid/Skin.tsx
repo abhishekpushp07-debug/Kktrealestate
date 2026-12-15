@@ -48,17 +48,37 @@ export function LiquidSkin({
           <Defs>
             <RadialGradient id={`${id}r`} cx="50%" cy="42%" r="70%">
               <Stop offset="0.55" stopColor={L.edge} stopOpacity={0} />
-              <Stop offset="1" stopColor={L.edge} stopOpacity={L.edgeAlpha * strength} />
+              <Stop
+                offset="1"
+                stopColor={L.edge}
+                stopOpacity={L.edgeAlpha * strength}
+              />
             </RadialGradient>
             <LinearGradient id={`${id}c`} x1="1" y1="1" x2="0.35" y2="0.35">
-              <Stop offset="0" stopColor={accent ?? L.caustic} stopOpacity={L.causticAlpha * 0.55 * strength} />
-              <Stop offset="1" stopColor={accent ?? L.caustic} stopOpacity={0} />
+              <Stop
+                offset="0"
+                stopColor={accent ?? L.caustic}
+                stopOpacity={L.causticAlpha * 0.55 * strength}
+              />
+              <Stop
+                offset="1"
+                stopColor={accent ?? L.caustic}
+                stopOpacity={0}
+              />
             </LinearGradient>
             <LinearGradient id={`${id}b`} x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0" stopColor={L.bevelHi} stopOpacity={L.bevelHiAlpha} />
+              <Stop
+                offset="0"
+                stopColor={L.bevelHi}
+                stopOpacity={L.bevelHiAlpha}
+              />
               <Stop offset="0.45" stopColor={L.bevelHi} stopOpacity={0} />
               <Stop offset="0.6" stopColor={L.bevelLo} stopOpacity={0} />
-              <Stop offset="1" stopColor={L.bevelLo} stopOpacity={L.bevelLoAlpha} />
+              <Stop
+                offset="1"
+                stopColor={L.bevelLo}
+                stopOpacity={L.bevelLoAlpha}
+              />
             </LinearGradient>
             <LinearGradient id={`${id}i`} x1="0" y1="0" x2="1" y2="1">
               <Stop offset="0" stopColor={L.rim[0]} />
@@ -66,22 +86,77 @@ export function LiquidSkin({
               <Stop offset="0.68" stopColor={L.rim[2]} />
               <Stop offset="1" stopColor={L.rim[3]} />
             </LinearGradient>
-            <LinearGradient id={`${id}s`} gradientUnits="userSpaceOnUse" x1={0} y1={h * 0.55} x2={w * 0.55} y2={0}>
+            <LinearGradient
+              id={`${id}s`}
+              gradientUnits="userSpaceOnUse"
+              x1={0}
+              y1={h * 0.55}
+              x2={w * 0.55}
+              y2={0}
+            >
               <Stop offset="0" stopColor={L.spec} stopOpacity={0} />
-              <Stop offset="0.45" stopColor={L.spec} stopOpacity={L.specAlpha * strength} />
+              <Stop
+                offset="0.45"
+                stopColor={L.spec}
+                stopOpacity={L.specAlpha * strength}
+              />
               <Stop offset="1" stopColor={L.spec} stopOpacity={0} />
             </LinearGradient>
           </Defs>
           <Rect width={w} height={h} rx={r} fill={`url(#${id}r)`} />
           <Rect width={w} height={h} rx={r} fill={`url(#${id}c)`} />
-          <Rect x={0.5} y={0.5} width={w - 1} height={h - 1} rx={r - 0.5} fill="none" stroke={`url(#${id}b)`} strokeWidth={1} />
+          <Rect
+            x={0.5}
+            y={0.5}
+            width={w - 1}
+            height={h - 1}
+            rx={r - 0.5}
+            fill="none"
+            stroke={`url(#${id}b)`}
+            strokeWidth={1}
+          />
           {rim && (
-            <Rect x={1.2} y={1.2} width={w - 2.4} height={h - 2.4} rx={Math.max(0, r - 1.2)} fill="none" stroke={`url(#${id}i)`} strokeWidth={1.1} strokeOpacity={L.rimAlpha * strength} />
+            <Rect
+              x={1.2}
+              y={1.2}
+              width={w - 2.4}
+              height={h - 2.4}
+              rx={Math.max(0, r - 1.2)}
+              fill="none"
+              stroke={`url(#${id}i)`}
+              strokeWidth={1.1}
+              strokeOpacity={L.rimAlpha * strength}
+            />
           )}
-          <Path d={tl} fill="none" stroke={`url(#${id}s)`} strokeWidth={2.4} strokeLinecap="round" />
-          <Path d={br} fill="none" stroke={L.spec} strokeOpacity={0.35 * strength} strokeWidth={1.2} strokeLinecap="round" />
-          <Circle cx={r * 0.62 + 2} cy={r * 0.62 + 2} r={5} fill={L.spec} fillOpacity={0.22 * strength} />
-          <Circle cx={r * 0.62 + 2} cy={r * 0.62 + 2} r={1.6} fill={L.spec} fillOpacity={L.specAlpha * strength} />
+          <Path
+            d={tl}
+            fill="none"
+            stroke={`url(#${id}s)`}
+            strokeWidth={2.4}
+            strokeLinecap="round"
+          />
+          <Path
+            d={br}
+            fill="none"
+            stroke={L.spec}
+            strokeOpacity={0.35 * strength}
+            strokeWidth={1.2}
+            strokeLinecap="round"
+          />
+          <Circle
+            cx={r * 0.62 + 2}
+            cy={r * 0.62 + 2}
+            r={5}
+            fill={L.spec}
+            fillOpacity={0.22 * strength}
+          />
+          <Circle
+            cx={r * 0.62 + 2}
+            cy={r * 0.62 + 2}
+            r={1.6}
+            fill={L.spec}
+            fillOpacity={L.specAlpha * strength}
+          />
         </Svg>
       )}
     </View>

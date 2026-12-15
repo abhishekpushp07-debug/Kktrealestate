@@ -26,6 +26,7 @@ import {
 import { GlassSheen, LiquidBackground } from "@/src/motion";
 import {
   appCalmPref,
+  flipNight,
   makeStyles,
   setThemePref,
   textSizePref,
@@ -36,6 +37,7 @@ import {
   useThemePref,
 } from "@/src/theme";
 import { Button, Header } from "@/src/ui";
+import { LiquidSwitch } from "@/src/ui/liquid/LiquidSwitch";
 
 // AP-UI4: Glass (default: navy page + pastel glass), Night (navy + smoky glass), System (Glass, or Night when
 // the phone is dark). The stored ids stay "light" / "dark" / "system", so an old "light" opens as Glass.
@@ -54,11 +56,25 @@ function ThemePicker({ onDone }: { onDone: (what: string) => void }) {
   const calm = useAppCalm();
   const size = useTextSize();
   const { inside } = useSession();
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   return (
     <View style={styles.card} testID="settings-theme">
       <GlassSheen />
-      <Text style={[styles.label, styles.pad]}>Theme</Text>
+      <View style={[styles.pad, styles.themeHead]}>
+        <Text style={styles.label}>Theme</Text>
+        <LiquidSwitch
+          kind="theme"
+          on={scheme === "dark"}
+          onChange={(v) => {
+            flipNight(v);
+            onDone(v ? "Night theme" : "Day theme");
+          }}
+          width={66}
+          height={34}
+          label="Night theme"
+          testID="settings-theme-switch"
+        />
+      </View>
       <View style={styles.plans}>
         {THEMES.map(([id, name]) => (
           <Spring
@@ -365,6 +381,11 @@ const useStyles = makeStyles((c) => ({
     alignItems: "center",
   },
   plans: { flexDirection: "row", gap: 8, paddingVertical: 10 },
+  themeHead: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
   plan: {
     flex: 1,
     minHeight: 96,

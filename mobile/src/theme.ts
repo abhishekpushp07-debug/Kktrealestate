@@ -310,8 +310,15 @@ const subscribe = (f: () => void) => {
   };
 };
 
+// AP-UI5: the day look the theme switch returns to from Night (Glass unless Pearl was picked last).
+let lastDay: "light" | "pearl" = "light";
+export function flipNight(night: boolean) {
+  setThemePref(night ? "dark" : lastDay);
+}
+
 export function setThemePref(p: ThemePref, save = true) {
   pref = p;
+  if (p === "light" || p === "pearl") lastDay = p;
   setColorScheme(p === "system" ? null : p === "pearl" ? "light" : p); // native chrome follows; web has no Appearance setter
   listeners.forEach((f) => f());
   if (save) void storage.setItem(PREF_KEY, p);
