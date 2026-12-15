@@ -1,0 +1,177 @@
+{
+ "q1450": {
+  "trials": [
+   {
+    "base": {
+     "p95": 49.0,
+     "change_pct": 0.0
+    },
+    "web_books": {
+     "p95": 56.2,
+     "change_pct": 14.7
+    },
+    "app_books": {
+     "p95": 49.2,
+     "change_pct": 0.4
+    },
+    "control": {
+     "p95": 1940.3,
+     "change_pct": 3859.8
+    },
+    "q252": {
+     "p95": 53.2,
+     "change_pct": 8.6
+    }
+   },
+   {
+    "base": {
+     "p95": 49.1,
+     "change_pct": 0.0
+    },
+    "web_books": {
+     "p95": 61.6,
+     "change_pct": 25.5
+    },
+    "app_books": {
+     "p95": 50.7,
+     "change_pct": 3.3
+    },
+    "control": {
+     "p95": 1923.0,
+     "change_pct": 3816.5
+    },
+    "q252": {
+     "p95": 63.9,
+     "change_pct": 30.1
+    }
+   }
+  ],
+  "all": {
+   "base": {
+    "p95": 49.0,
+    "change_pct": 0.0,
+    "n": 5796
+   },
+   "web_books": {
+    "p95": 57.2,
+    "change_pct": 16.7,
+    "n": 4942
+   },
+   "app_books": {
+    "p95": 49.9,
+    "change_pct": 1.8,
+    "n": 5446
+   },
+   "control": {
+    "p95": 1923.0,
+    "change_pct": 3824.5,
+    "n": 160
+   },
+   "q252": {
+    "p95": 58.2,
+    "change_pct": 18.8,
+    "n": 4886
+   }
+  },
+  "screens_p95": {
+   "bookings list": {
+    "base": 56.5,
+    "web_books": 86.3,
+    "app_books": 58.0,
+    "control": 2102.2,
+    "q252": 82.3
+   },
+   "booking detail": {
+    "base": 12.2,
+    "web_books": 31.1,
+    "app_books": 13.3,
+    "control": 1587.3,
+    "q252": 22.5
+   },
+   "project page": {
+    "base": 20.1,
+    "web_books": 59.7,
+    "app_books": 20.9,
+    "control": 1957.4,
+    "q252": 39.5
+   },
+   "inventory grid": {
+    "base": 8.9,
+    "web_books": 20.7,
+    "app_books": 9.2,
+    "control": 936.1,
+    "q252": 14.4
+   },
+   "Home": {
+    "base": 11.5,
+    "web_books": 33.8,
+    "app_books": 12.1,
+    "control": 2829.5,
+    "q252": 19.7
+   },
+   "reports hub": {
+    "base": 40.9,
+    "web_books": 67.3,
+    "app_books": 44.0,
+    "control": 1565.1,
+    "q252": 65.1
+   },
+   "booking wizard grid": {
+    "base": 8.7,
+    "web_books": 29.5,
+    "app_books": 9.5,
+    "control": 1388.6,
+    "q252": 19.4
+   }
+  },
+  "load_calls": {
+   "web_books": {
+    "202": 39,
+    "429": 5,
+    "200": 15
+   },
+   "app_books": {
+    "429": 76,
+    "202": 20
+   },
+   "control": {
+    "200": 2043,
+    "401": 80
+   },
+   "q252": {
+    "429": 512,
+    "200": 2048
+   }
+  },
+  "drain_s_last_trial": {
+   "web_books": 184.1,
+   "app_books": 0.0,
+   "control": 0.0,
+   "q252": 0.0
+  }
+ },
+ "calls": {
+  "app": {
+   "start": 96,
+   "poll": 200,
+   "ready": 14,
+   "failed": 0,
+   "cut_by_arm_end": 6,
+   "conn_errors": 0
+  },
+  "webbooks": {
+   "start": 59,
+   "poll": 1205,
+   "ready": 15,
+   "failed": 0,
+   "cut_by_arm_end": 39,
+   "conn_errors": 1
+  }
+ },
+ "slow_down_by": {
+  "Three books are already building \u2014 try again in a minute": 73,
+  "The owner app is busy \u2014 try again in a few seconds": 8
+ },
+ "PASS": true,
+ "PLAN_le_10pct": true
+}

@@ -388,65 +388,75 @@ async def export_section(
     user: dict = Depends(VIEW),
 ):
     """Royal PDF / Excel of exactly the JSON the screen shows (P5 keys already stripped for Account-only)."""
-    _allow(user, code, section)
-    if fmt not in MEDIA:
-        raise ApiError(404, "Format must be pdf or xlsx", "NOT_FOUND")
-    raw = await _run(code, user, body.filters, section)
-    out = _public(raw)
-    if fmt == "xlsx":  # A1 REQ-766 / A2 REQ-812: the "Data" sheet = the detail rows behind every figure, P5-stripped
-        out["data_rows"] = _strip_p5(raw["items"], raw["account_only"])
-    fd, today = body.filters.model_dump(), fin1.clock.today().isoformat()
-    build = export.pdf if fmt == "pdf" else export.xlsx
-    line = await _filter_line(user, fd)  # only what the viewer set; the scope line already names the period
-    if code == "CUS-1" and fmt == "pdf":
-        if (
-            background or len(out["customers"]) > BOOK_SYNC
-        ):  # REQ-784: a big book builds in the background, with progress
-            return await _book_job(user, fd, out, line)
-        res = await export_pool.reserve()  # BW1-r1: the shared worker is busy → the same book, as a job
-        if res is None:
+    out, fd, today, line = await export_input(section, code, fmt, body.filters, user)
+    if (
+        code == "CUS-1" and fmt == "pdf" and (background or len(out["customers"]) > BOOK_SYNC)
+    ):  # REQ-784: a big book builds in the background, with progress
+        return await _book_job(user, fd, out, line)
+    res = await export_pool.reserve()  # BW1-r1: the shared worker is busy → the same file, as a book job
+    if res is None:
+        if code == "CUS-1" and fmt == "pdf":
             job = await _book_job(user, fd, out, line)
-            await write_audit(
-                user, "report.powerful.export", "powerful_report", code, after={"format": fmt}, ip=client_ip(request)
-            )
-            return job
-        try:
-            data = await ttlcache.cached(
-                _key(code, user, fd, today, ":book"), CACHE_S, _async_book(user, fd, out, line, res), local=True
-            )
-        finally:
-            res.release()
-    else:
-        if code == "CUS-1":
-            out["book_rows"] = [{**b, "customer": c["customer"]} for c in out["customers"] for b in c["bookings"]]
-        key = _key(code, user, fd, today, f":{fmt}")
-        res = await export_pool.reserve()  # BW1-r1: the shared worker is busy → this export becomes a book job
-        if res is None:
-            job = await _file_job(user, code, fmt, key, _async(build, code, out, line), _name(code, out, today))
-            await write_audit(
-                user, "report.powerful.export", "powerful_report", code, after={"format": fmt}, ip=client_ip(request)
-            )
-            return job
-        try:
-            data = await ttlcache.cached(key, CACHE_S, _async(build, code, out, line, res=res), local=True)
-        finally:
-            res.release()
+        else:
+            job = await _file_job(user, code, fmt, lambda: export_bytes(code, fmt, user, fd, today, out, line),
+                                  export_name(code, out, today, fmt))  # fmt: skip
+        await write_audit(
+            user, "report.powerful.export", "powerful_report", code, after={"format": fmt}, ip=client_ip(request)
+        )
+        return job
+    try:
+        data = await export_bytes(code, fmt, user, fd, today, out, line, res)
+    finally:
+        res.release()
     await write_audit(
         user, "report.powerful.export", "powerful_report", code, after={"format": fmt}, ip=client_ip(request)
     )
-    name = _name(code, out, today)
     return Response(
-        data, media_type=MEDIA[fmt], headers={"Content-Disposition": f'attachment; filename="{name}.{fmt}"'}
+        data,
+        media_type=MEDIA[fmt],
+        headers={"Content-Disposition": f'attachment; filename="{export_name(code, out, today, fmt)}"'},
     )
+
+
+async def export_input(
+    section: str, code: str, fmt: str, filters: "Filters", user: dict
+) -> tuple[dict, dict, str, str]:
+    """The export's input (the website route and the owner app's books, OA-BK): rights, the screen's JSON, filter line."""
+    _allow(user, code, section)
+    if fmt not in MEDIA:
+        raise ApiError(404, "Format must be pdf or xlsx", "NOT_FOUND")
+    raw = await _run(code, user, filters, section)
+    out = _public(raw)
+    if fmt == "xlsx":  # A1 REQ-766 / A2 REQ-812: the "Data" sheet = the detail rows behind every figure, P5-stripped
+        out["data_rows"] = _strip_p5(raw["items"], raw["account_only"])
+    fd, today = filters.model_dump(), fin1.clock.today().isoformat()
+    line = await _filter_line(user, fd)  # only what the viewer set; the scope line already names the period
+    return out, fd, today, line
+
+
+async def export_bytes(code: str, fmt: str, user: dict, fd: dict, today: str, out: dict, line: str, res=None) -> bytes:
+    """The file of one export (CUS-1's PDF = the statement book; a big one builds through _book_job's same builder);
+    `res` = the worker the website's quick export reserved (BW1-r1)."""
+    if code == "CUS-1" and fmt == "pdf":
+        return await ttlcache.cached(
+            _key(code, user, fd, today, ":book"), CACHE_S, _async_book(user, fd, out, line, res), local=True
+        )
+    if code == "CUS-1":
+        out["book_rows"] = [{**b, "customer": c["customer"]} for c in out["customers"] for b in c["bookings"]]
+    build = export.pdf if fmt == "pdf" else export.xlsx
+    return await ttlcache.cached(
+        _key(code, user, fd, today, f":{fmt}"), CACHE_S, _async(build, code, out, line, res=res), local=True
+    )
+
+
+def export_name(code: str, out: dict, today: str, fmt: str) -> str:
+    name = (
+        f"{code}-{out['name'].replace(' ', '-').replace('&', 'and')}-{out.get('to_date') or out.get('as_of') or today}"
+    )
+    return f"{name}.{fmt}"
 
 
 BOOK_SYNC = 150
-
-
-def _name(code: str, out: dict, today: str) -> str:
-    return (
-        f"{code}-{out['name'].replace(' ', '-').replace('&', 'and')}-{out.get('to_date') or out.get('as_of') or today}"
-    )
 
 
 async def _book_lines(user: dict, fd: dict, out: dict) -> dict:
@@ -477,15 +487,15 @@ async def _book_job(user: dict, fd: dict, out: dict, line: str) -> Response:
     return await _job(user, extra, render, f"Preparing {n} statements…")
 
 
-async def _file_job(user: dict, code: str, fmt: str, key: str, compute, filename: str) -> Response:
+async def _file_job(user: dict, code: str, fmt: str, produce, filename: str) -> Response:
     """BW1-r1: a quick export that found the shared worker busy — the same file, built as a book job (the CUS-1
     contract: 202 + job, polled at /powerful/books/{id}); the cache key is the quick export's own."""
 
     async def render(_jid):
-        return await ttlcache.cached(key, CACHE_S, compute, local=True)
+        return await produce()  # the quick export's own cache key and render
 
     extra = {"key": f"{code}:{uuid.uuid4()}", "title": filename, "format": fmt, "code": code,
-             "filename": f"{filename}.{fmt}"}  # fmt: skip
+             "filename": filename}  # fmt: skip
     return await _job(user, extra, render, "Preparing your file…")
 
 

@@ -2085,6 +2085,32 @@
     "title": "Body_upload_photos_api_blocks__block_id__milestones__seq__photos_post",
     "type": "object"
    },
+   "BookIn": {
+    "additionalProperties": false,
+    "properties": {
+     "filters": {
+      "additionalProperties": true,
+      "title": "Filters",
+      "type": "object"
+     },
+     "format": {
+      "maxLength": 8,
+      "title": "Format",
+      "type": "string"
+     },
+     "kind": {
+      "maxLength": 20,
+      "title": "Kind",
+      "type": "string"
+     }
+    },
+    "required": [
+     "kind",
+     "format"
+    ],
+    "title": "BookIn",
+    "type": "object"
+   },
    "BookingIn": {
     "additionalProperties": false,
     "properties": {
@@ -45225,6 +45251,147 @@
      }
     ],
     "summary": "Report Health",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/books": {
+   "post": {
+    "description": "REQ-1472/1473: starts the website's own builder for this person; one running book per phone (429 SLOW_DOWN).",
+    "operationId": "book_start_api_owner_app_v1_books_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BookIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "202": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Book Start",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/books/kinds": {
+   "get": {
+    "description": "REQ-1471: the books this person may make on the website (CASH-DAY has no website file: never offered).",
+    "operationId": "book_kinds_api_owner_app_v1_books_kinds_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Book Kinds",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/books/{id}": {
+   "get": {
+    "operationId": "book_status_api_owner_app_v1_books__id__get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "required": true,
+      "schema": {
+       "title": "Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Book Status",
+    "tags": [
+     "owner-app"
+    ]
+   }
+  },
+  "/api/owner-app/v1/books/{id}/file": {
+   "get": {
+    "description": "REQ-1474/1475: only the phone link + company that made it, while the website keeps it (24 h); else 404.",
+    "operationId": "book_file_api_owner_app_v1_books__id__file_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "id",
+      "required": true,
+      "schema": {
+       "title": "Id",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Book File",
     "tags": [
      "owner-app"
     ]

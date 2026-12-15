@@ -131,6 +131,12 @@ def render_reports(reg: list[dict]) -> str:
           "of the website's drill for this person, figure and filters, in the same order (pages ≤ 100 rows, ≤ 100 KB; "
           "follow `next_cursor` with `&cursor=`). A token works only on the phone that got it, for its report, on the "
           f"same day and for {MAX_AGE} s; else `422 BAD_DRILL` (open the report again). Read-only; P5 as in the report.",
+          f"- **Books (OA-BK):** `GET {BASE}/books/kinds` → the PDF / XLSX books this person may make on the website (the "
+          "Universal book with the Universal right + P5; every Powerful report they may open; HISTORY with its export right; "
+          f"never CASH-DAY, which has no website file). `POST {BASE}/books` `{{kind, format, filters}}` → `202 {{book_id}}`; poll "
+          f"`GET {BASE}/books/{{id}}` (`building` → `ready` | `failed`), then `GET {BASE}/books/{{id}}/file`. The website's own "
+          "builder makes the file; one book at a time per phone (else `429 SLOW_DOWN`); a file opens only for the phone that "
+          "asked for it, for 24 h (else `404`). History rows exactly as the website's (tagged via owner app).",
           "- **As of:** every answer has `as_of` (the business day) and `generated_at`. CASH-DAY and HISTORY answer "
           "`as_of: null` (a period, no single day): show CASH-DAY's `data.date_to` and HISTORY's `generated_at` instead.",
           "- **Units (REQ-1420):** every figure key's unit is in `contract.json` (`reports[].units`, by path; `[]` = list "
@@ -225,10 +231,10 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
     opt["projects"] = [{"id": "string", "code": "string", "name": "string"}]
     opt["towers"] = [{"id": "string", "name": "string", "project_id": "string (narrows towers to the picked projects)"}]
     return {
-        "name": "हिंदू owner app contract", "version": "dl1-1",
-        "status": "OA2 + OA3a + OA-DR + OADOC LIVE: link (POST ask, GET poll), unlink, lock-state, me, catalog, reports ("
-                  + ", ".join(LIVE) + "), drill (" + ", ".join(DRILLS) + "), health and unlock (REQ-1133…1170, "
-                  "REQ-1330…1336, REQ-1396…1400; every figure key's unit, REQ-1420). Every other report answers "
+        "name": "हिंदू owner app contract", "version": "r12-1",
+        "status": "OA2 + OA3a + OA-DR + OADOC + OA-BK LIVE: link (POST ask, GET poll), unlink, lock-state, me, catalog, reports ("
+                  + ", ".join(LIVE) + "), drill (" + ", ".join(DRILLS) + "), books, health and unlock (REQ-1133…1170, "
+                  "REQ-1330…1336, REQ-1396…1400, REQ-1471…1478; every figure key's unit, REQ-1420). Every other report answers "
                   "404 REPORT_NOT_FOUND until its pocket",
         "base": BASE, "live_reports": [i.lower() for i in LIVE],
         "conventions": {
@@ -572,6 +578,33 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
                                        "path": f"{BASE}/sales/customers/{{customer_id}}/kyc/uploads/{{upload_id}}/complete",
                                        "live": True, "response": {"…": "the website's file answer (201)"},
                                        "notes": WRITER + "All parts received → joined, checked, attached to the co-applicant."},
+            "book_kinds": {"method": "GET", "path": f"{BASE}/books/kinds", "live": True,
+                           "response": {"kinds": [{"id": "string", "code": "string", "title": "string", "section": "string",
+                                                   "formats": ["pdf", "xlsx"], "filters": ["string"], "dates": ["string"]}],
+                                        "as_of": "date"},
+                           "notes": "The books this person may make on the website: UNI-BOOK (Universal right + P5 rights), "
+                                    "every Powerful report they may open, HISTORY (its export right). Never CASH-DAY (no "
+                                    "website file). filters / dates: the kinds that book takes; the lists are the catalog's options."},
+            "book_start": {"method": "POST", "path": f"{BASE}/books", "live": True,
+                           "request": {"kind": "string (a kinds id)", "format": "pdf|xlsx",
+                                       "filters": {"<filter>": ["string (ids from the catalog options)"], "<date>": "date"}},
+                           "response": {"book_id": "string", "status": "building"},
+                           "notes": "202. The website's own builder (the Universal book, the Powerful export, the history "
+                                    "export) for this person and filters. Unknown filter, value or date → 422 BAD_FILTER; no "
+                                    "website right → 403 NOT_ALLOWED; unknown kind → 404 REPORT_NOT_FOUND. One book at a "
+                                    "time per phone, at most 3 building per company (the website's limit) → else 429 SLOW_DOWN "
+                                    "with Retry-After. History rows exactly as the website writes for that export (none for "
+                                    "the Universal book), tagged via owner app."},
+            "book_status": {"method": "GET", "path": f"{BASE}/books/{{id}}", "live": True,
+                            "response": {"id": "string", "kind": "string", "format": "pdf|xlsx",
+                                         "status": "building|ready|failed", "progress": "integer 0–100",
+                                         "pages": "integer|null (ready)", "bytes": "integer (ready)", "ready_at": "datetime (ready)"},
+                            "notes": "Poll every 2–5 s. failed → offer \"Try again\" (a new POST). Another phone's, another "
+                                     "company's or a book older than 24 h → 404 NOT_FOUND."},
+            "book_file": {"method": "GET", "path": f"{BASE}/books/{{id}}/file", "live": True,
+                          "response": "the file (application/pdf or the xlsx type), Content-Disposition attachment with a safe name",
+                          "notes": "Only for the phone that asked for it, in its company, while the website keeps it (24 h); "
+                                   "not ready, another phone, company or person, or expired → 404 NOT_FOUND with no detail."},
             "health": {"method": "GET", "path": f"{BASE}/health", "auth": "none", "live": True,
                        "response": {"ok": "boolean", "server_time": "datetime", "min_app_version": "string"}},
             "link": {"method": "POST", "path": f"{BASE}/link", "auth": "none", "live": True,

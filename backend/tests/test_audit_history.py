@@ -34,6 +34,8 @@ EXEMPT_FILES = {
 EXEMPT_ROUTES = {
     "files.py": {"upload_init", "upload_part"},
     "universal.py": {"run", "report", "start_book", "drill"},  # R1: computes / renders reports, writes no business data
+    "owner_app.py": {"book_start"},  # OA-BK: renders a book, writes no business data; its History row (via app) is
+    # written when the book is built (routers/owner_app_books._run), as the website's export rows are
     "powerful.py": {"run", "drill", "run_section", "drill_section"},  # A1/A2: computes reports, writes nothing
     "payments.py": {"allocation_preview"},
     "owner_app_payments.py": {"allocation_preview"},  # BKA5a: the website's preview, no write (as payments.py)

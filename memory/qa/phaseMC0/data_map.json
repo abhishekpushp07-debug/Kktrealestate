@@ -42054,6 +42054,30 @@
    "path": "/api/owner-app/v1/sales/documents/{doc_id}/share",
    "module": "routers.owner_app_documents",
    "name": "share_document"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/books/kinds",
+   "module": "routers.owner_app",
+   "name": "book_kinds"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/books",
+   "module": "routers.owner_app",
+   "name": "book_start"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/books/{id}",
+   "module": "routers.owner_app",
+   "name": "book_status"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/books/{id}/file",
+   "module": "routers.owner_app",
+   "name": "book_file"
   }
  ],
  "summary": {

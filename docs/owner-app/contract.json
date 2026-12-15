@@ -1,7 +1,7 @@
 {
  "name": "हिंदू owner app contract",
- "version": "dl1-1",
- "status": "OA2 + OA3a + OA-DR + OADOC LIVE: link (POST ask, GET poll), unlink, lock-state, me, catalog, reports (FIN-1, FIN-2, FIN-3, CUS-1, INV-1, PRJ-1, SAL-1, UNI-BOOK, CASH-DAY, HISTORY), drill (FIN-1, FIN-2, FIN-3, INV-1, PRJ-1, CUS-1, SAL-1), health and unlock (REQ-1133…1170, REQ-1330…1336, REQ-1396…1400; every figure key's unit, REQ-1420). Every other report answers 404 REPORT_NOT_FOUND until its pocket",
+ "version": "r12-1",
+ "status": "OA2 + OA3a + OA-DR + OADOC + OA-BK LIVE: link (POST ask, GET poll), unlink, lock-state, me, catalog, reports (FIN-1, FIN-2, FIN-3, CUS-1, INV-1, PRJ-1, SAL-1, UNI-BOOK, CASH-DAY, HISTORY), drill (FIN-1, FIN-2, FIN-3, INV-1, PRJ-1, CUS-1, SAL-1), books, health and unlock (REQ-1133…1170, REQ-1330…1336, REQ-1396…1400, REQ-1471…1478; every figure key's unit, REQ-1420). Every other report answers 404 REPORT_NOT_FOUND until its pocket",
  "base": "/api/owner-app/v1",
  "live_reports": [
   "fin-1",
@@ -1091,6 +1091,76 @@
     "…": "the website's file answer (201)"
    },
    "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. All parts received → joined, checked, attached to the co-applicant."
+  },
+  "book_kinds": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/books/kinds",
+   "live": true,
+   "response": {
+    "kinds": [
+     {
+      "id": "string",
+      "code": "string",
+      "title": "string",
+      "section": "string",
+      "formats": [
+       "pdf",
+       "xlsx"
+      ],
+      "filters": [
+       "string"
+      ],
+      "dates": [
+       "string"
+      ]
+     }
+    ],
+    "as_of": "date"
+   },
+   "notes": "The books this person may make on the website: UNI-BOOK (Universal right + P5 rights), every Powerful report they may open, HISTORY (its export right). Never CASH-DAY (no website file). filters / dates: the kinds that book takes; the lists are the catalog's options."
+  },
+  "book_start": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/books",
+   "live": true,
+   "request": {
+    "kind": "string (a kinds id)",
+    "format": "pdf|xlsx",
+    "filters": {
+     "<filter>": [
+      "string (ids from the catalog options)"
+     ],
+     "<date>": "date"
+    }
+   },
+   "response": {
+    "book_id": "string",
+    "status": "building"
+   },
+   "notes": "202. The website's own builder (the Universal book, the Powerful export, the history export) for this person and filters. Unknown filter, value or date → 422 BAD_FILTER; no website right → 403 NOT_ALLOWED; unknown kind → 404 REPORT_NOT_FOUND. One book at a time per phone, at most 3 building per company (the website's limit) → else 429 SLOW_DOWN with Retry-After. History rows exactly as the website writes for that export (none for the Universal book), tagged via owner app."
+  },
+  "book_status": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/books/{id}",
+   "live": true,
+   "response": {
+    "id": "string",
+    "kind": "string",
+    "format": "pdf|xlsx",
+    "status": "building|ready|failed",
+    "progress": "integer 0–100",
+    "pages": "integer|null (ready)",
+    "bytes": "integer (ready)",
+    "ready_at": "datetime (ready)"
+   },
+   "notes": "Poll every 2–5 s. failed → offer \"Try again\" (a new POST). Another phone's, another company's or a book older than 24 h → 404 NOT_FOUND."
+  },
+  "book_file": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/books/{id}/file",
+   "live": true,
+   "response": "the file (application/pdf or the xlsx type), Content-Disposition attachment with a safe name",
+   "notes": "Only for the phone that asked for it, in its company, while the website keeps it (24 h); not ready, another phone, company or person, or expired → 404 NOT_FOUND with no detail."
   },
   "health": {
    "method": "GET",

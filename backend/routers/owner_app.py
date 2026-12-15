@@ -7,6 +7,7 @@ import contextlib
 import json
 import logging
 import os
+import re
 import time
 from datetime import UTC, date, datetime, timedelta
 
@@ -23,6 +24,7 @@ from deps import JWT_SECRET, _apply_perms, _current_roles_version, enforce_rate_
 from reports_powerful import base as B
 from reports_powerful.fin1 import clock
 from routers import history as HR
+from routers import owner_app_books as BKS
 from routers import powerful as PW
 from routers import roznamcha as RZ
 from routers import universal as UR
@@ -32,7 +34,7 @@ from services import owner_app as O
 from services import owner_app_drill as DR
 from services import owner_app_reports as OR
 from services import staff_auth as S
-from services.p5_label import p5_json_bytes
+from services.p5_label import p5, p5_json_bytes
 from services.report_access import may_open
 from utils import StrictModel, client_ip, now_iso, write_audit
 
@@ -472,6 +474,72 @@ async def drill_rows(code: str, wu: dict, fd: dict, by: str, did) -> dict:
     fig = json.dumps([by, did])
     key = "oadr:" + PW._key(code, wu, fd, clock.today().isoformat(), f":{OR.rules(wu)}:{fig}")
     return await ttlcache.cached(key, OR.MAX_AGE, make, local=True)
+
+
+# ---------- OA-BK: books (the website's own PDF / XLSX builders, job store and limits) ----------
+_BOOKS: list = []
+
+
+def book_registry() -> list[dict]:
+    """Every contract report's name, filters and dates (tools.owner_app_docs.registry: the contract's own list)."""
+    if not _BOOKS:
+        from tools.owner_app_docs import registry as reg
+
+        _BOOKS.extend(r | {"name": p5(r["name"])} for r in reg())  # named as GET /catalog names them
+    return _BOOKS
+
+
+class BookIn(StrictModel):
+    kind: str = Field(max_length=20)
+    format: str = Field(max_length=8)
+    filters: dict = Field(default_factory=dict)
+
+
+@router.get("/books/kinds")
+async def book_kinds(d=Depends(reader)):
+    """REQ-1471: the books this person may make on the website (CASH-DAY has no website file: never offered)."""
+    _, user = d
+    return {"kinds": BKS.kinds(web_user(user), book_registry()), "as_of": clock.today().isoformat()}
+
+
+@router.post("/books", status_code=202)
+async def book_start(body: BookIn, request: Request, d=Depends(reader)):
+    """REQ-1472/1473: starts the website's own builder for this person; one running book per phone (429 SLOW_DOWN)."""
+    link, user = d
+    wu, code = web_user(user), body.kind.upper()
+    spec = next((r for r in book_registry() if r["id"] == code and code != "CASH-DAY"), None)
+    if not spec:
+        raise ApiError(404, "This book is not available", "REPORT_NOT_FOUND")
+    if not BKS.may_make(wu, code):
+        raise ApiError(403, "You do not have access to this book", "NOT_ALLOWED")
+    fd = BKS.parse(spec, body.filters, await options(wu))
+    base = request.headers.get("origin") or str(request.base_url).rstrip("/")  # the website's own xlsx link base
+    job = await BKS.start(code, body.format, fd, wu, link, client_ip(request), base)
+    return JSONResponse({"book_id": job["id"], "status": "building"}, 202, headers=NO_STORE)
+
+
+@router.get("/books/{id}")
+async def book_status(id: str, d=Depends(reader)):
+    link, _ = d
+    j = await BKS.mine(id, link)
+    if not j:
+        raise ApiError(*NOT_FOUND)
+    return JSONResponse(BKS.status(j), headers=NO_STORE)
+
+
+@router.get("/books/{id}/file")
+async def book_file(id: str, d=Depends(reader)):
+    """REQ-1474/1475: only the phone link + company that made it, while the website keeps it (24 h); else 404."""
+    link, _ = d
+    j = await BKS.mine(id, link)
+    data = j and await BKS.file_bytes(j)
+    if not data:
+        raise ApiError(*NOT_FOUND)
+    media = PW.MEDIA[j["format"]]
+    name = re.sub(r"[^A-Za-z0-9._-]", "-", j.get("filename") or f"book.{j['format']}")
+    return Response(
+        data, media_type=media, headers={"Content-Disposition": f'attachment; filename="{name}"', **NO_STORE}
+    )
 
 
 _LOGGED: dict = {}  # (link, report + filters) → when this process last saw its "viewed" row

@@ -172,32 +172,36 @@ async def start_export(body: ExportIn, user: dict = Depends(EXPORT)):
 
     async def build():
         try:
-            total = max(1, min(EXPORT_CAP, (await count_history(f | {}, arch, user))["count"]))
-            rows, cur = [], None
-            while len(rows) < EXPORT_CAP:
-                pg = await H.shaped_page(user, f, cur, H.LIMIT_MAX, arch)
-                rows += pg["items"]
-                await db.history_exports.update_one({"id": jid}, {"$set": {"progress": min(90, int(90 * len(rows) / total)),
-                                                                         "rows": len(rows)}})  # fmt: skip
-                if not (cur := pg["next_cursor"]):
-                    break
-            rows = rows[:EXPORT_CAP]
-            data = await export_pool.run_ctx(  # BW1: the shared export worker, off the API's loop and GIL
-                _xlsx if body.format == "xlsx" else _pdf, rows, line, len(rows) >= EXPORT_CAP
-            )
+            data, n = await export_data(user, f, arch, body.format, line, db.history_exports, jid)
             for k, i in enumerate(range(0, len(data), 8 * 2**20)):
                 await db.history_export_chunks.insert_one({"export_id": jid, "n": k, "data": data[i : i + 8 * 2**20]})
-            await db.history_exports.update_one(
-                {"id": jid}, {"$set": {"status": "ready", "progress": 100, "rows": len(rows)}}
-            )
+            await db.history_exports.update_one({"id": jid}, {"$set": {"status": "ready", "progress": 100, "rows": n}})
             await write_audit(user, "history.export", "history_export", jid, None,
-                              {"format": body.format, "filters": f, "rows": len(rows)})  # fmt: skip
+                              {"format": body.format, "filters": f, "rows": n})  # fmt: skip
         except Exception as e:  # noqa: BLE001 — any failure ends as "stopped", never a partial file
             await db.history_exports.update_one({"id": jid}, {"$set": {"status": "stopped", "error": str(e)[:200]}})
 
     TASKS.add(t := asyncio.create_task(build()))
     t.add_done_callback(TASKS.discard)
     return {"id": jid, "status": "running", "progress": 0}
+
+
+async def export_data(user: dict, f: dict, arch: bool, fmt: str, line: str, jobs, jid: str) -> tuple[bytes, int]:
+    """The export file and its row count (the website's job and the owner app's books, OA-BK); progress on jobs[jid]."""
+    total = max(1, min(EXPORT_CAP, (await count_history(f | {}, arch, user))["count"]))
+    rows, cur = [], None
+    while len(rows) < EXPORT_CAP:
+        pg = await H.shaped_page(user, f, cur, H.LIMIT_MAX, arch)
+        rows += pg["items"]
+        await jobs.update_one({"id": jid}, {"$set": {"progress": min(90, int(90 * len(rows) / total)),
+                                                   "rows": len(rows)}})  # fmt: skip
+        if not (cur := pg["next_cursor"]):
+            break
+    rows = rows[:EXPORT_CAP]
+    data = await export_pool.run_ctx(  # BW1: the shared export worker, off the API's loop and GIL
+        _xlsx if fmt == "xlsx" else _pdf, rows, line, len(rows) >= EXPORT_CAP
+    )
+    return data, len(rows)
 
 
 async def _job(jid: str, user: dict) -> dict:
