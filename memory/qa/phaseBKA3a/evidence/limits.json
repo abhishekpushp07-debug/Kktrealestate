@@ -1,0 +1,29 @@
+{
+ "rate": {
+  "first_30": [
+   201
+  ],
+  "31st": [
+   429,
+   "SLOW_DOWN",
+   "49"
+  ]
+ },
+ "lock": {
+  "locked": [
+   409,
+   "LOCKED"
+  ],
+  "written": 0
+ },
+ "gap": {
+  "created": 30,
+  "unique": true,
+  "gaps": [],
+  "first": 8187,
+  "last": 8216
+ },
+ "website_claims_on_app_paths": 0,
+ "seconds": 69,
+ "PASS": true
+}

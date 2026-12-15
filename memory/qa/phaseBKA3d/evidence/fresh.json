@@ -1,0 +1,178 @@
+{
+ "website route: customer edit": {
+  "write": 200,
+  "equal_to_website": true,
+  "unequal": [],
+  "answer_changed": [
+   "/detail",
+   "/ledger",
+   "/bundle",
+   "list"
+  ]
+ },
+ "owner-app write: customer edit": {
+  "write": 200,
+  "equal_to_website": true,
+  "unequal": [],
+  "answer_changed": [
+   "/detail",
+   "/ledger",
+   "/bundle",
+   "list"
+  ]
+ },
+ "receipt": {
+  "write": 201,
+  "equal_to_website": true,
+  "unequal": [],
+  "answer_changed": [
+   "/detail",
+   "/ledger",
+   "/bundle",
+   "list"
+  ]
+ },
+ "ledger rebuild": {
+  "write": 200,
+  "equal_to_website": true,
+  "unequal": [],
+  "answer_changed": [
+   "/detail",
+   "/ledger",
+   "/bundle",
+   "list"
+  ]
+ },
+ "job (another process): a database-layer write": {
+  "write": "1",
+  "equal_to_website": true,
+  "unequal": [],
+  "answer_changed": [
+   "/detail",
+   "/bundle"
+  ]
+ },
+ "job (another process): hold-expiry sweep": {
+  "write": "{'id': 'HOLD_EXPIRY_SWEEP-1797281343838', 'job': 'HOLD_EXPIRY_SWEEP', 'started_at': '2026-12-14T20:49:03.838273+00:00', 'finished_at': '2026-12-14T20:49:04.048276+00:00', 'status': 'OK', 'items': 1, '",
+  "equal_to_website": true,
+  "unequal": [],
+  "answer_changed": []
+ },
+ "job (another process): daily dues engine (DAILY_DUES)": {
+  "write": "{'bookings_checked': 84, 'demands_raised': 0, 'as_of': '2026-12-15', 'ran_at': '2026-12-14T20:49:05.924720', 'job_run': {'id': 'DAILY_DUES-1797281345490', 'status': 'OK', 'failed_items': 0, 'errors': ",
+  "equal_to_website": true,
+  "unequal": [],
+  "answer_changed": []
+ },
+ "job (another process): overdue reminders (_reminders_loop)": {
+  "write": "{'as_of': '2026-12-15', 'companies': 1, 'deferred': [], 'runs': [{'id': 'OVERDUE_REMINDERS-1797281347174', 'job': 'OVERDUE_REMINDERS', 'started_at': '2026-12-14T20:49:07.174288+00:00', 'finished_at': ",
+  "equal_to_website": true,
+  "unequal": [],
+  "answer_changed": []
+ },
+ "import (parking slots)": {
+  "write": [
+   200,
+   200
+  ],
+  "equal_to_website": true,
+  "unequal": [],
+  "answer_changed": []
+ },
+ "booking create (+ its documents after commit)": {
+  "write": 201,
+  "equal_to_website": true,
+  "unequal": [],
+  "answer_changed": [
+   "list"
+  ]
+ },
+ "cancellation with a refund": {
+  "write": 200,
+  "equal_to_website": true,
+  "unequal": [],
+  "answer_changed": [
+   "/detail",
+   "/ledger",
+   "/bundle",
+   "list"
+  ]
+ },
+ "transfer": {
+  "write": 200,
+  "equal_to_website": true,
+  "unequal": [],
+  "answer_changed": [
+   "/detail",
+   "/ledger",
+   "/bundle"
+  ]
+ },
+ "rights: ledger right taken off": {
+  "app": [
+   403,
+   "PERMISSION_DENIED"
+  ],
+  "website": [
+   403,
+   "PERMISSION_DENIED"
+  ],
+  "same": true
+ },
+ "rights: project out of scope": {
+  "edit": 200,
+  "app": [
+   404,
+   404,
+   404
+  ],
+  "website": [
+   404,
+   404,
+   404
+  ],
+  "same": true
+ },
+ "lock mid-session": {
+  "lock_answer": 409,
+  "routes": 10,
+  "before": [
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200
+  ],
+  "locked": [
+   409,
+   409,
+   409,
+   409,
+   409,
+   409,
+   409,
+   409,
+   409,
+   409
+  ],
+  "after_unlock": [
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200
+  ],
+  "equal_after_unlock": true
+ },
+ "PASS": true
+}

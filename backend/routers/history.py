@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 
 from db import db
 from deps import require
+from reports_powerful import export_pool
 from services import history as H
 from services.audit_diff import MODULES
 from utils import ApiError, now_iso, write_audit
@@ -181,7 +182,7 @@ async def start_export(body: ExportIn, user: dict = Depends(EXPORT)):
                 if not (cur := pg["next_cursor"]):
                     break
             rows = rows[:EXPORT_CAP]
-            data = await asyncio.to_thread(
+            data = await export_pool.run_ctx(  # BW1: the shared export worker, off the API's loop and GIL
                 _xlsx if body.format == "xlsx" else _pdf, rows, line, len(rows) >= EXPORT_CAP
             )
             for k, i in enumerate(range(0, len(data), 8 * 2**20)):

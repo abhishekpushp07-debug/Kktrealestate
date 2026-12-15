@@ -8,6 +8,7 @@ from pymongo import UpdateOne
 
 from db import db
 from deps import ensure_project_access, require
+from routers.flats import manual_price_changes
 from routers.master import AmenityIn, FlatTypeIn, validate_flat_type_payload
 from utils import ApiError, base_doc, client_ip, new_id, now_iso, write_audit
 
@@ -349,19 +350,22 @@ async def confirm(
         raise ApiError(404, "Import batch not found or expired; run preview again", "NOT_FOUND")
     rows, n = batch["rows"], 0
     if kind == "flat-pricing":
+        before = {f["id"]: f async for f in db.flats.find({"id": {"$in": [r["flat_id"] for r in rows]}}, {"_id": 0})}
+
+        def _set(r: dict) -> dict:
+            if r["rate_per_sqft"] is None and r["flat_id"] in before:  # IMP2: a price row = a manual price entry
+                return manual_price_changes(before[r["flat_id"]], r["price_paise"] / 100)
+            return {
+                "price_paise": r["price_paise"],  # IMP1: what preview stores (flats keep price_paise)
+                "rate_per_sqft": r["rate_per_sqft"],
+                "price_breakup": [{"label": "Imported price", "amount": r["price_paise"] / 100}],
+                "rate_card_id": None,
+            }
+
         ops = [
             UpdateOne(
                 {"id": r["flat_id"], "status": {"$in": ["Available", "Hold", "Blocked"]}},
-                {
-                    "$set": {
-                        "price": r["price"],
-                        "rate_per_sqft": r["rate_per_sqft"],
-                        "price_breakup": [{"label": "Imported price", "amount": r["price"]}],
-                        "rate_card_id": None,
-                        "updated_at": now_iso(),
-                    },
-                    "$inc": {"version": 1},
-                },
+                {"$set": {**_set(r), "updated_at": now_iso()}, "$inc": {"version": 1}},
             )
             for r in rows
         ]

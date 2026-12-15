@@ -1,0 +1,17 @@
+{
+ "calls": 30,
+ "equal": 30,
+ "differences": [],
+ "statuses": {
+  "clear owner 200": 4,
+  "bounce owner 200": 3,
+  "reverse owner 200": 3,
+  "clear accounts 200": 4,
+  "bounce accounts 200": 3,
+  "reverse accounts 200": 3,
+  "clear partner 200": 4,
+  "bounce partner 200": 3,
+  "reverse partner 200": 3
+ },
+ "PASS": true
+}

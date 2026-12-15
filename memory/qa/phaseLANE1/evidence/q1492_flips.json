@@ -1,0 +1,25 @@
+{
+ "flips": 200,
+ "calls": 5718,
+ "judged_after_commit": 907,
+ "served_after_commit": 0,
+ "judged_by_kind": {
+  "lock": {
+   "409": 758
+  },
+  "unlink": {
+   "401": 30
+  },
+  "rights": {
+   "403": 119
+  }
+ },
+ "bad": [],
+ "status": {
+  "200": 4045,
+  "409": 1486,
+  "401": 48,
+  "403": 139
+ },
+ "PASS": true
+}

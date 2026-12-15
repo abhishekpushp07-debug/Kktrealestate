@@ -36,6 +36,8 @@ EXEMPT_ROUTES = {
     "universal.py": {"run", "report", "start_book", "drill"},  # R1: computes / renders reports, writes no business data
     "powerful.py": {"run", "drill", "run_section", "drill_section"},  # A1/A2: computes reports, writes nothing
     "payments.py": {"allocation_preview"},
+    "owner_app_payments.py": {"allocation_preview"},  # BKA5a: the website's preview, no write (as payments.py)
+    "owner_app_documents.py": {"request_document"},  # BKA5b: the website's GET PDF + a 120 s file link
     "flat_cost.py": {"price_preview"},  # 3J: computes the price card, writes nothing
     "admin.py": {
         "reseed",
@@ -56,6 +58,11 @@ EXEMPT_ROUTES = {
     "documents.py": {"download", "presign"},
     "support.py": set(),
     "roles.py": {"section_summary"},  # B1: computes the "adding / removing" words, writes nothing
+    "owner_app_present.py": {
+        "cost_sheet",
+        "price",
+        "breakdown",
+    },  # BKA1b: previews over the website's own, write nothing
 }
 
 

@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, Request
 from pydantic import Field
 
 from db import db
-from deps import require
+from deps import ensure_project_access, require
 from services import clock
 from services import family as FAM
 from services.loan_schedule import generate
@@ -175,6 +175,8 @@ async def put_schedule(
     loan_id: str, body: ScheduleIn, request: Request, user: dict = Depends(require("finance.project_loan.edit"))
 ):
     loan = await _loan(loan_id, user)
+    if loan.get("project_id"):  # WPF2a: a project's loan → 404 outside the scope; a company-wide loan has no project
+        ensure_project_access(user, loan["project_id"])
     await _write_schedule(loan, body.rows)
     await write_audit(
         user,
@@ -192,6 +194,8 @@ async def add_disbursement(
     loan_id: str, body: DisbIn, request: Request, user: dict = Depends(require("finance.project_loan.edit"))
 ):
     loan = await _loan(loan_id, user)
+    if loan.get("project_id"):  # WPF2a: a project's loan → 404 outside the scope; a company-wide loan has no project
+        ensure_project_access(user, loan["project_id"])
     before = sum(
         d["amount_paise"]
         for d in await db.loan_disbursements.find({"loan_id": loan_id}, {"amount_paise": 1}).to_list(None)
@@ -223,7 +227,9 @@ async def mark_done(
     request: Request,
     user: dict = Depends(require("finance.project_loan.edit")),
 ):
-    await _loan(loan_id, user)
+    loan = await _loan(loan_id, user)
+    if loan.get("project_id"):  # WPF2a: a project's loan → 404 outside the scope; a company-wide loan has no project
+        ensure_project_access(user, loan["project_id"])
     r = await db.loan_repayments.find_one_and_update(
         {"id": row_id, "loan_id": loan_id, "done": {"$ne": True}},
         {
@@ -254,7 +260,9 @@ async def mark_done(
 async def move_due(
     loan_id: str, row_id: str, body: DueIn, request: Request, user: dict = Depends(require("finance.project_loan.edit"))
 ):
-    await _loan(loan_id, user)
+    loan = await _loan(loan_id, user)
+    if loan.get("project_id"):  # WPF2a: a project's loan → 404 outside the scope; a company-wide loan has no project
+        ensure_project_access(user, loan["project_id"])
     r = await db.loan_repayments.find_one_and_update(
         {"id": row_id, "loan_id": loan_id, "done": {"$ne": True}}, {"$set": {"due_date": body.due_date.isoformat()}}
     )

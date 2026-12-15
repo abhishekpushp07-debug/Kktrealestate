@@ -15,6 +15,7 @@ from core import company_scope as cs
 from db import db
 from deps import require_any
 from report_codes import UNIVERSAL
+from reports_powerful import export_pool
 from reports_powerful.base import P5_PERM, sees_p5
 from reports_universal import book as BK
 from reports_universal import engine as E
@@ -265,11 +266,11 @@ async def _build(job, user, sel, keys, base_url):
                 ),
             )
 
-        data = (
-            await asyncio.to_thread(BK.pdf, b, keys, meta, prog)
-            if sel.format == "pdf"
-            else await asyncio.to_thread(BK.xlsx, b, base_url, keys)
-        )
+        if sel.format == "pdf":  # BW1: rendered in the shared export worker, off the API's loop and GIL
+            data, done_meta = await export_pool.run_ctx(export_pool.uni_pdf, b, keys, meta, progress=prog)
+            meta.update(done_meta)
+        else:
+            data = await export_pool.run_ctx(BK.xlsx, b, base_url, keys)
         if not _disk_ok():
             raise RuntimeError("DISK_LOW: /app below 1.5 GB free")
         for n, i in enumerate(range(0, len(data), CHUNK)):

@@ -1,0 +1,32 @@
+{
+ "tries": [
+  {
+   "killed": [
+    "14740"
+   ],
+   "status": 200,
+   "code": null,
+   "next_status": 200,
+   "next_equal": true
+  },
+  {
+   "killed": [
+    "14748"
+   ],
+   "status": 500,
+   "code": "INTERNAL_ERROR",
+   "next_status": 200,
+   "next_equal": true
+  },
+  {
+   "killed": [
+    "14758"
+   ],
+   "status": 500,
+   "code": "INTERNAL_ERROR",
+   "next_status": 200,
+   "next_equal": true
+  }
+ ],
+ "PASS": true
+}

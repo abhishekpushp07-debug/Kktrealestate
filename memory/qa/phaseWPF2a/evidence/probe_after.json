@@ -1,0 +1,150 @@
+{
+ "probes": [
+  {
+   "write": "loan schedule",
+   "path": "/project-loans/1f696324-1a28-4a65-9f64-62b110a9bfd1/schedule",
+   "status": 404,
+   "code": "NOT_FOUND",
+   "detail": "Project not found",
+   "record_changed": false,
+   "counts_changed": [],
+   "verdict": "closed"
+  },
+  {
+   "write": "loan disbursement",
+   "path": "/project-loans/1f696324-1a28-4a65-9f64-62b110a9bfd1/disbursements",
+   "status": 404,
+   "code": "NOT_FOUND",
+   "detail": "Project not found",
+   "record_changed": false,
+   "counts_changed": [],
+   "verdict": "closed"
+  },
+  {
+   "write": "loan repayment done",
+   "path": "/project-loans/1f696324-1a28-4a65-9f64-62b110a9bfd1/repayments/8bc0ec79-480c-460f-84d3-b79f6466c7be/done",
+   "status": 404,
+   "code": "NOT_FOUND",
+   "detail": "Project not found",
+   "record_changed": false,
+   "counts_changed": [],
+   "verdict": "closed"
+  },
+  {
+   "write": "loan repayment move",
+   "path": "/project-loans/1f696324-1a28-4a65-9f64-62b110a9bfd1/repayments/8bc0ec79-480c-460f-84d3-b79f6466c7be",
+   "status": 404,
+   "code": "NOT_FOUND",
+   "detail": "Project not found",
+   "record_changed": false,
+   "counts_changed": [],
+   "verdict": "closed"
+  },
+  {
+   "write": "milestone complete",
+   "path": "/blocks/19ba7fa1-03f6-4b4a-b594-20d7afc35e2f/milestones/5/complete",
+   "status": 404,
+   "code": "NOT_FOUND",
+   "detail": "Project not found",
+   "record_changed": false,
+   "counts_changed": [],
+   "verdict": "closed"
+  },
+  {
+   "write": "milestone undo",
+   "path": "/blocks/fcda7066-1e1b-4c97-9a92-f929f55409d1/milestones/3/undo",
+   "status": 404,
+   "code": "NOT_FOUND",
+   "detail": "Project not found",
+   "record_changed": false,
+   "counts_changed": [],
+   "verdict": "closed"
+  },
+  {
+   "write": "construction undo",
+   "path": "/blocks/fcda7066-1e1b-4c97-9a92-f929f55409d1/construction/undo",
+   "status": 404,
+   "code": "NOT_FOUND",
+   "detail": "Project not found",
+   "record_changed": false,
+   "counts_changed": [],
+   "verdict": "closed"
+  },
+  {
+   "write": "block stage sequence",
+   "path": "/blocks/8c8d8d49-1575-45d7-86b0-70f09cc71917/stage-sequence",
+   "status": 404,
+   "code": "NOT_FOUND",
+   "detail": "Project not found",
+   "record_changed": false,
+   "counts_changed": [],
+   "verdict": "closed"
+  },
+  {
+   "write": "project stage sequence",
+   "path": "/projects/8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a/stage-sequence",
+   "status": 404,
+   "code": "NOT_FOUND",
+   "detail": "Project not found",
+   "record_changed": false,
+   "counts_changed": [],
+   "verdict": "closed"
+  },
+  {
+   "write": "booking plan change",
+   "path": "/bookings/0d008f90-61e5-492f-bb92-1226efba317b/payment-plan",
+   "status": 404,
+   "code": "NOT_FOUND",
+   "detail": "Project not found",
+   "record_changed": false,
+   "counts_changed": [],
+   "verdict": "closed"
+  },
+  {
+   "write": "plan unassign",
+   "path": "/payment-plan-assignments/0ebf37e3-3343-4721-b6dd-4d8d413070ff",
+   "status": 404,
+   "code": "NOT_FOUND",
+   "detail": "Project not found",
+   "record_changed": false,
+   "counts_changed": [],
+   "verdict": "closed"
+  },
+  {
+   "write": "cash opening undo",
+   "result": "company-level (no project on the record)",
+   "record_keys": [
+    "amount_paise",
+    "company_id",
+    "created_at",
+    "created_by",
+    "created_by_name",
+    "date",
+    "id",
+    "remarks"
+   ]
+  },
+  {
+   "write": "contra undo",
+   "result": "company-level (no project on the record)",
+   "record_keys": [
+    "amount_paise",
+    "bank_account_id",
+    "bank_name",
+    "by_name",
+    "company_id",
+    "created_at",
+    "created_by",
+    "date",
+    "deleted_at",
+    "id",
+    "is_active",
+    "kind",
+    "remarks",
+    "updated_at",
+    "version"
+   ]
+  }
+ ],
+ "open": []
+}

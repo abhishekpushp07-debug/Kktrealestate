@@ -190,6 +190,11 @@ def keyed(monkeypatch):
     monkeypatch.setattr(OA, "_home", home)
     monkeypatch.setattr(OA, "_bearer", lambda r: "key-1")
     monkeypatch.setattr(ttlcache, "data_stamp", stamp)
+
+    async def fresh(home, uid):  # LANE1: the lane reads the stamp and the person/company check in one round trip
+        return await stamp(), await OA._still_on(home, uid)
+
+    monkeypatch.setattr(OA, "_fresh", fresh)
     monkeypatch.setattr(OA.S, "is_owner", lambda u: True)
     OA._AUTH.clear()
     yield st, users, cos, grants

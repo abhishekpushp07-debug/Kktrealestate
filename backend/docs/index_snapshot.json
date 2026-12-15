@@ -2679,6 +2679,32 @@
    ]
   ]
  },
+ "owner_app_idempotency.company_id_1_link_id_1_key_1": {
+  "key": [
+   [
+    "company_id",
+    1
+   ],
+   [
+    "link_id",
+    1
+   ],
+   [
+    "key",
+    1
+   ]
+  ],
+  "unique": true
+ },
+ "owner_app_idempotency.ttl_created_at": {
+  "expireAfterSeconds": 86400,
+  "key": [
+   [
+    "created_at",
+    1
+   ]
+  ]
+ },
  "owner_app_links.company_id_1_key_hash_1": {
   "key": [
    [

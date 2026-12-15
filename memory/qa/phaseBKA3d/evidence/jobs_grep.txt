@@ -1,0 +1,42 @@
+$ grep -n "_[a-z_]*_loop," server.py  (the leader-only scheduled jobs)
+_audit_archive_loop
+_dues_loop
+_hold_expiry_loop
+_message_send_loop
+_overdue_loop
+_reminders_loop
+
+$ grep -rniE "interest" --include=*.py routers services server.py   (every hit)
+routers/catalogues.py:305:        "Interested",
+routers/catalogues.py:309:        "Not interested",
+routers/catalogues.py:317:        "Very interested",
+routers/catalogues.py:318:        "Interested",
+routers/catalogues.py:320:        "Not interested",
+routers/project_loans.py:30:    interest_pa: float = Field(ge=0, le=40)
+routers/project_loans.py:34:    repayment_type: Literal["EMI", "PRINCIPAL_INTEREST", "INTEREST_BULLET", "CUSTOM"] = "EMI"
+routers/project_loans.py:52:    interest: float | None = None
+routers/project_loans.py:147:            loan["sanction_paise"] // 100, loan["interest_pa"], loan["tenure_months"], loan["moratorium_months"],
+routers/project_loans.py:158:                "interest_paise": _p(r.interest),
+services/loan_schedule.py:14:    """kind: EMI · PRINCIPAL_INTEREST (equal principal + interest) · INTEREST_BULLET. Moratorium months are
+services/loan_schedule.py:15:    interest-only (as sanctioned), then the repayment kind runs for the remaining months."""
+services/loan_schedule.py:21:        interest = round(bal * r)
+services/loan_schedule.py:23:            prin, kind_row = 0, "Moratorium (interest only)"
+services/loan_schedule.py:24:        elif kind == "INTEREST_BULLET":
+services/loan_schedule.py:26:            kind_row = "Bullet" if prin else "Interest only"
+services/loan_schedule.py:27:        elif kind == "PRINCIPAL_INTEREST":
+services/loan_schedule.py:30:            kind_row = "Principal + interest"
+services/loan_schedule.py:34:            prin = bal if i == tenure - 1 else emi - interest
+services/loan_schedule.py:43:                "interest_paise": interest * 100,
+services/loan_schedule.py:44:                "amount_paise": (prin + interest) * 100,
+services/documents.py:85:    policy = co.get("interest_policy") or {}
+services/documents.py:146:                f"Interest on delayed payment as per Agreement for Sale: {policy['rate_percent_pa']}% p.a. from the due date until realisation."
+services/pdf_builders.py:301:            "Kindly arrange the payment within the due date to avoid interest on delayed payment as per the Agreement for Sale. Please ignore "
+services/pdf_builders.py:628:        "interest "
+services/inventory.py:43:    ("Customer interest", "INTEREST"),
+
+$ grep -n "timed_job(" server.py
+215:    ir = await timed_job("integrity", _ch.each_company, "integrity", _integrity_one)
+794:                else await timed_job("dues_engine", _ch.each_company, "dues_engine", run_dues_for_all)
+867:            await timed_job("audit_archive", _ch.each_company, "audit_archive", archive_old_rows)
+878:            await timed_job("overdue_reminders", _ch.each_company, "overdue_reminders", run_overdue_reminders)
+902:            await timed_job("overdue_notifications", _ch.each_company, "overdue_notifications", overdue_demand_job)

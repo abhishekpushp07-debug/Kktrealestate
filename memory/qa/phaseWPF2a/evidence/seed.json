@@ -1,0 +1,12 @@
+{
+ "made": {
+  "refund": 12,
+  "waiver pending": 20,
+  "waiver approved": 12,
+  "booking": 10,
+  "parking attached": 12,
+  "stage completed": 23,
+  "loan": 13
+ },
+ "bad": []
+}

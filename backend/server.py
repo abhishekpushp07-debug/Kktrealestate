@@ -73,6 +73,14 @@ from routers import (
     milestones,
     notifications,
     owner_app,
+    owner_app_booking_read,
+    owner_app_bookings,
+    owner_app_customers,
+    owner_app_documents,
+    owner_app_holds,
+    owner_app_payments,
+    owner_app_present,
+    owner_app_sales,
     parking,
     payments,
     pdfs,
@@ -1117,6 +1125,14 @@ for r in (
     site_reports.router,  # CX: Site Reports (SitePe), home company only
     owner_app.router,  # OA1: owner app link / unlink / lock-state / me, home company only
     owner_app.admin,
+    owner_app_booking_read.router,  # BKA3d: bookings read (/owner-app/v1/sales/bookings…), in parts ≤ 60 KB
+    owner_app_bookings.router,  # BKA3c: booking create (+ PIN stamp), parking, wizard reads
+    owner_app_documents.router,  # BKA5b: booking documents (5 PDFs + register) via a 120 s phone file link; share
+    owner_app_payments.router,  # BKA5a: payments (+ PIN stamp on record/clear/bounce/reverse), modes, banks
+    owner_app_holds.router,  # BKA3b: holds (/owner-app/v1/sales/flats/{id}/hold|release|undo, hold-reasons)
+    owner_app_customers.router,  # BKA3a: customers (/owner-app/v1/sales/customers), the writer lane's first use
+    owner_app_present.router,  # BKA1b: Present mode + price preview (/owner-app/v1/sales)
+    owner_app_sales.router,  # BKA1a: owner app inventory read (/owner-app/v1/sales), home company only
     emergency_lock.router,  # EL1: Settings → Emergency Lock, home company only
 ):
     api_router.include_router(r)

@@ -210,6 +210,63 @@ async def get_flat(flat_id: str, user: dict = Depends(require("masters.project.v
     return with_price(flat)
 
 
+def manual_price_changes(before: dict, price: float) -> dict:
+    """A directly entered price (₹): the manual / revert-to-rate-card flow of a bare `price` edit (also the import)."""
+    changes: dict = {}
+    changes["price_paise"] = round(price * 100)
+    rc_breakup = before.get("rate_card_breakup") or (
+        before.get("price_breakup")
+        if before.get("price_source", "rate_card") in ("rate_card", "rate")
+        and not any(b.get("label") == "Manual price" for b in before.get("price_breakup") or [])
+        else None
+    )
+    formula_paise = round(
+        (before.get("rate_per_sqft") or 0)
+        * ((before.get("saleable_sqft") or before.get("super_builtup_sqft")) or 0)
+        * 100
+    )
+    if (
+        rc_breakup is None and formula_paise
+    ):  # legacy manual rows kept no breakup: the rate-card formula is the source of truth
+        rc_breakup, rc_price = (
+            [
+                {
+                    "label": (
+                        f"Base ₹{before.get('rate_per_sqft'):g}/sq.ft × "
+                        f"{(before.get('saleable_sqft') or before.get('super_builtup_sqft') or 0):g}"
+                    ),
+                    "amount": formula_paise / 100,
+                }
+            ],
+            formula_paise,
+        )
+    else:
+        rc_price = (
+            before.get("rate_card_price_paise")
+            if before.get("rate_card_price_paise") is not None
+            else (
+                before.get("price_paise") if before.get("price_source", "rate_card") in ("rate_card", "rate") else None
+            )
+        )
+    if rc_breakup is not None and rc_price is not None and changes["price_paise"] == rc_price:
+        # reverting to the exact rate-card value restores the original breakup
+        changes.update(
+            {
+                "price_breakup": rc_breakup,
+                "price_source": "rate_card",
+                "rate_card_breakup": None,
+                "rate_card_price_paise": None,
+            }
+        )
+    else:
+        changes.update({"price_breakup": [{"label": "Manual price", "amount": price}], "price_source": "manual"})
+        if (
+            rc_breakup is not None and before.get("rate_card_breakup") is None
+        ):  # first override: retain the rate-card breakup
+            changes.update({"rate_card_breakup": rc_breakup, "rate_card_price_paise": rc_price})
+    return changes
+
+
 @router.patch("/{flat_id}")
 async def update_flat(
     flat_id: str, body: FlatUpdate, request: Request, user: dict = Depends(require("masters.flat.edit"))
@@ -268,61 +325,7 @@ async def update_flat(
             }
         ]
     elif "price" in changes and changes["price"] is not None:
-        changes["price_paise"] = round(changes["price"] * 100)
-        rc_breakup = before.get("rate_card_breakup") or (
-            before.get("price_breakup")
-            if before.get("price_source", "rate_card") in ("rate_card", "rate")
-            and not any(b.get("label") == "Manual price" for b in before.get("price_breakup") or [])
-            else None
-        )
-        formula_paise = round(
-            (before.get("rate_per_sqft") or 0)
-            * ((before.get("saleable_sqft") or before.get("super_builtup_sqft")) or 0)
-            * 100
-        )
-        if (
-            rc_breakup is None and formula_paise
-        ):  # legacy manual rows kept no breakup: the rate-card formula is the source of truth
-            rc_breakup, rc_price = (
-                [
-                    {
-                        "label": (
-                            f"Base ₹{before.get('rate_per_sqft'):g}/sq.ft × "
-                            f"{(before.get('saleable_sqft') or before.get('super_builtup_sqft') or 0):g}"
-                        ),
-                        "amount": formula_paise / 100,
-                    }
-                ],
-                formula_paise,
-            )
-        else:
-            rc_price = (
-                before.get("rate_card_price_paise")
-                if before.get("rate_card_price_paise") is not None
-                else (
-                    before.get("price_paise")
-                    if before.get("price_source", "rate_card") in ("rate_card", "rate")
-                    else None
-                )
-            )
-        if rc_breakup is not None and rc_price is not None and changes["price_paise"] == rc_price:
-            # reverting to the exact rate-card value restores the original breakup
-            changes.update(
-                {
-                    "price_breakup": rc_breakup,
-                    "price_source": "rate_card",
-                    "rate_card_breakup": None,
-                    "rate_card_price_paise": None,
-                }
-            )
-        else:
-            changes.update(
-                {"price_breakup": [{"label": "Manual price", "amount": changes["price"]}], "price_source": "manual"}
-            )
-            if (
-                rc_breakup is not None and before.get("rate_card_breakup") is None
-            ):  # first override: retain the rate-card breakup
-                changes.update({"rate_card_breakup": rc_breakup, "rate_card_price_paise": rc_price})
+        changes.update(manual_price_changes(before, changes["price"]))
     changes.pop("price", None)
     if changes.get("is_active") is False:
         if before["status"] != "Available" or before.get("booking_id"):

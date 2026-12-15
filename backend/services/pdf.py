@@ -224,6 +224,7 @@ def watermark(pdf_bytes: bytes, word: str, footer: str | None = None) -> bytes:
     from reportlab.lib.units import mm as _mm
     from reportlab.pdfgen import canvas as _canvas
 
+    _load()  # PDF1: the DejaVu "Helvetica" a PDF build registered in this process before; builds now run in the pool
     src = PdfReader(io.BytesIO(pdf_bytes))
     out = PdfWriter()
     for page in src.pages:

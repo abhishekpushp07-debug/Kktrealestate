@@ -763,6 +763,105 @@
  "GET /api/owner-app/v1/reports/{id}/drill": [
   "<public>"
  ],
+ "GET /api/owner-app/v1/sales/bank-accounts": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/bookings": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/bookings/{booking_id}": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/bookings/{booking_id}/actions": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/bookings/{booking_id}/bundle": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/bookings/{booking_id}/cancellation-preview": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/bookings/{booking_id}/cash-band": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/bookings/{booking_id}/demands": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/bookings/{booking_id}/ledger": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/bookings/{booking_id}/plan-timeline": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/bookings/{booking_id}/refunds": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/customers": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/customers/check-duplicate": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/customers/{customer_id}": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/documents/file/{fid}": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/documents/register": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/flats/{flat_id}/card": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/flats/{flat_id}/hold": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/flats/{flat_id}/plans": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/flats/{flat_id}/present": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/hold-reasons": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/parking": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/payment-modes": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/payments": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/payments/cheques-in-hand": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/payments/demands": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/payments/summary": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/payments/{payment_id}": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/projects": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/projects/{project_id}/towers": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/sales-users": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/settings/bookings": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/towers/{block_id}/grid": [
+  "<public>"
+ ],
  "GET /api/parking": [
   "masters.flat.view"
  ],
@@ -1712,6 +1811,9 @@
  "PATCH /api/owner-app/admin/links/{lid}": [
   "<authenticated>"
  ],
+ "PATCH /api/owner-app/v1/sales/customers/{customer_id}": [
+  "<public>"
+ ],
  "PATCH /api/parking/{slot_id}": [
   "masters.flat.edit"
  ],
@@ -2412,6 +2514,69 @@
  "POST /api/owner-app/v1/panic": [
   "<public>"
  ],
+ "POST /api/owner-app/v1/sales/bookings": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/bookings/breakdown-preview": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/customers": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/customers/{customer_id}/kyc/upload-url": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/complete": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/confirm": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/documents/request": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/documents/{doc_id}/share": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/flats/{flat_id}/hold": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/flats/{flat_id}/present/cost-sheet": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/flats/{flat_id}/price": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/flats/{flat_id}/release": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/flats/{flat_id}/undo": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/parking/{slot_id}/attach": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/parking/{slot_id}/detach": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/payments": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/payments/allocation-preview": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/payments/{payment_id}/bounce": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/payments/{payment_id}/clear": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/payments/{payment_id}/reverse": [
+  "<public>"
+ ],
  "POST /api/owner-app/v1/unlink": [
   "<public>"
  ],
@@ -3014,6 +3179,9 @@
  ],
  "PUT /api/me/home-layout": [
   "masters.project.view"
+ ],
+ "PUT /api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/parts/{n}": [
+  "<public>"
  ],
  "PUT /api/project-loans/{loan_id}/schedule": [
   "finance.project_loan.edit"

@@ -185,6 +185,7 @@ async def approve_waiver(waiver_id: str, request: Request, user: dict = Depends(
     from services.booking_lock import booking_lock
 
     w = await get_or_404(db.waivers, waiver_id, "Waiver", {"company_id": user["company_id"]})
+    ensure_project_access(user, w["project_id"])  # WPF2a: outside the scope → 404, nothing written
     async with booking_lock(w["booking_id"]):  # 3G: a second approver waits, then reads "Already approved"
         return await _approve_locked(waiver_id, request, user)
 
@@ -208,6 +209,7 @@ async def reject_waiver(
     waiver_id: str, body: ReasonIn, request: Request, user: dict = Depends(require("finance.waiver.approve"))
 ):
     w = await get_or_404(db.waivers, waiver_id, "Waiver", {"company_id": user["company_id"]})
+    ensure_project_access(user, w["project_id"])  # WPF2a: outside the scope → 404, nothing written
     if w["status"] != "Pending":
         raise ApiError(409, f"Waiver is {w['status']}", "WAIVER_STATE")
     ts = now_iso()
@@ -255,6 +257,7 @@ async def cancel_waiver(
     if not _is_owner(user):
         raise ApiError(403, "Only the owner can cancel an approved waiver", "FORBIDDEN")
     w = await get_or_404(db.waivers, waiver_id, "Waiver", {"company_id": user["company_id"]})
+    ensure_project_access(user, w["project_id"])  # WPF2a: outside the scope → 404, nothing written
     if w["status"] != "Approved":
         raise ApiError(409, f"Waiver is {w['status']}", "WAIVER_STATE")
     ts = now_iso()

@@ -158,6 +158,7 @@ ERRORS: dict[str, tuple[int, ...]] = {
     "PENDING_PAYMENTS": (409,),
     "PENDING_WOULD_EXCEED_CAP": (200,),
     "PERMISSION_DENIED": (403,),
+    "PIN_REQUIRED": (401,),  # BKA3c: the owner app's booking create needs a fresh PIN
     "NOT_ALLOWED": (403, 409),
     "PHRASE_MISMATCH": (400,),
     "PLAN_LOCKED": (409,),
@@ -180,6 +181,7 @@ ERRORS: dict[str, tuple[int, ...]] = {
     "FILE_TYPE_NOT_ALLOWED": (415,),
     "FILE_SIGNATURE_MISMATCH": (415,),
     "FILE_TOO_LARGE": (413,),
+    "TOO_LARGE": (413,),  # BKA5b: an owner-app document over 5 MB (never cut)
     "IMAGE_TOO_LARGE": (422,),
     "PART_HASH_MISMATCH": (422,),
     "UPLOAD_INCOMPLETE": (409,),

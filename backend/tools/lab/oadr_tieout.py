@@ -110,6 +110,28 @@ class Run:
             if not cur:
                 return st, {"rows": rows, "total": js["total"], "columns": js["columns"]}, pages
 
+    def added(self, rows, wrows):
+        """BKA3d: a row the website sends with a booking_number and no booking_id carries the booking's id, last; the
+        row without it must be byte-equal to the website's (keys, order, values)."""
+        out, b = (
+            [],
+            self.R.setdefault("booking_id", {"added": 0, "wrong": 0, "missing": 0, "not_last": 0, "bytes_differ": 0}),
+        )
+        for a, w in zip(rows, wrows, strict=False):
+            if isinstance(a, dict) and isinstance(w, dict) and "booking_id" not in w and w.get("booking_number"):
+                if "booking_id" not in a:
+                    b["missing"] += 1
+                else:
+                    b["added"] += 1
+                    b["not_last"] += list(a)[-1] != "booking_id"
+                    a = dict(a)
+                    bid = a.pop("booking_id")
+                    b["wrong"] += not self.L.db.bookings.find_one({"id": bid, "booking_number": w["booking_number"]})
+            if isinstance(a, dict) and isinstance(w, dict):
+                b["bytes_differ"] += json.dumps(a) != json.dumps(w)
+            out.append(a)
+        return out + rows[len(wrows) :]
+
     def combo(self, who, keys, code, f, amounts):
         found = self.report_tokens(keys, code, f, who, amounts)
         diffs = []
@@ -130,6 +152,7 @@ class Run:
                     with self.lock:
                         self.R["status_mismatch"].append((who, code, f, by, did, st_w, st))
                 continue
+            got = {**got, "rows": self.added(got["rows"], w["rows"])}
             d = T.leaf_diff(got["rows"], w["rows"])
             if got["total"] != w["count"] or len(got["rows"]) != got["total"]:
                 d.append(("total", f"{got['total']} / {len(got['rows'])} vs {w['count']}"))
@@ -237,7 +260,9 @@ def main():
         len(run.toks.get(("accounts", "FIN-1"), {})),
     ]
     R["refusals"] = refusals(L, run, keys) if "FIN-1" in REPORTS else {"PASS": True, "skipped": "FIN-1 not in this run"}
-    R["PASS"] = (R["differences"] == 0 and not R["status_mismatch"] and not R["p5_hits"] and R["lost_or_repeated"] == 0
+    bk = R.get("booking_id") or {}
+    added_ok = not any(bk.get(k) for k in ("wrong", "missing", "not_last", "bytes_differ"))
+    R["PASS"] = (added_ok and R["differences"] == 0 and not R["status_mismatch"] and not R["p5_hits"] and R["lost_or_repeated"] == 0
                  and R["drill_pages_over_100kb"] == 0 and R["report_pages_over_100kb"] == 0 and R["figures"] > 0
                  and all(v["figures"] > 0 for v in R["per_report"].values()) and set(R["per_report"]) == set(REPORTS)
                  and R["refusals"]["PASS"] and not R["figures_without_token"])  # fmt: skip

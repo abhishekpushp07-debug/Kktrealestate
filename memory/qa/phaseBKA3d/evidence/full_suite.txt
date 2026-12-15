@@ -1,0 +1,6 @@
+shard 1: 531 passed, 12 warnings in 518.01s (0:08:38)
+shard 2: 476 passed, 8 skipped, 3 warnings in 587.95s (0:09:47)
+shard 3: 1 failed, 437 passed, 2 skipped, 2 warnings in 914.14s (0:15:14)
+shard 4: 417 passed, 4 skipped, 6 warnings in 279.90s (0:04:39)
+FAILED tests/test_a3_status.py::test_race_status_changes_and_bookings_on_the_same_flats
+rerun tests/test_a3_status.py on bka3d: 7 passed, 1 warning in 13.25s

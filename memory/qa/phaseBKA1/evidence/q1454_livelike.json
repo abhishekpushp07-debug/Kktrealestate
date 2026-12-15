@@ -1,0 +1,65 @@
+{
+ "compared": 790,
+ "differences": 0,
+ "diffs": [],
+ "max_bytes": 37732,
+ "over_60k": [],
+ "grid_pages": 55,
+ "scope_404": {
+  "card_outside_scope": 101,
+  "towers": 404,
+  "grid": 404,
+  "card": 404,
+  "website_grid": 404,
+  "website_card": 200
+ },
+ "statuses": {
+  "owner": {
+   "projects 200/200": 1
+  },
+  "accounts": {
+   "projects 200/200": 1
+  },
+  "partner": {
+   "projects 200/200": 1
+  },
+  "sales": {
+   "projects 200/200": 1
+  }
+ },
+ "persons": {
+  "owner": {
+   "real_status": true,
+   "scope": 1
+  },
+  "accounts": {
+   "real_status": false,
+   "scope": 1
+  },
+  "partner": {
+   "real_status": true,
+   "scope": 1
+  },
+  "sales": {
+   "real_status": false,
+   "scope": 1
+  }
+ },
+ "lock": {
+  "lock_answer": 409,
+  "locked": [
+   409,
+   409,
+   409,
+   409
+  ],
+  "after_unlock": [
+   200,
+   200,
+   200,
+   200
+  ]
+ },
+ "seconds": 299,
+ "PASS": true
+}

@@ -1,0 +1,21 @@
+{
+ "tree": "/root/lane1wt",
+ "lane1": true,
+ "n": 300,
+ "fresh_same": [
+  [
+   "0a8e2081",
+   true
+  ],
+  [
+   "029ed857",
+   true
+  ],
+  [
+   "nobody",
+   true
+  ]
+ ],
+ "median_ms": 2.137,
+ "p95_ms": 2.812
+}

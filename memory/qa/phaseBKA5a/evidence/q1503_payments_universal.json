@@ -1,0 +1,12 @@
+{
+ "PASS": true,
+ "payments": 17,
+ "statuses": [
+  201,
+  409
+ ],
+ "universal_keys": 23,
+ "differences": [],
+ "n_differences": 0
+}
+cmp rc=0

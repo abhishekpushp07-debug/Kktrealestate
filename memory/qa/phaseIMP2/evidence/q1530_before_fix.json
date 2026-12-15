@@ -1,0 +1,166 @@
+{
+ "comparisons": 180,
+ "differences": 90,
+ "by_step_reader": {
+  "manual P1 \u00b7 doc": 10,
+  "manual P1 \u00b7 flat": 10,
+  "manual P1 \u00b7 price_screen": 10,
+  "manual P2 \u00b7 doc": 10,
+  "manual P2 \u00b7 flat": 10,
+  "manual P2 \u00b7 price_screen": 10,
+  "manual P1 again \u00b7 doc": 10,
+  "manual P1 again \u00b7 flat": 10,
+  "manual P1 again \u00b7 price_screen": 10
+ },
+ "examples": [
+  {
+   "step": "manual P1",
+   "flat": "0d043a3c-72b9-416e-96a3-a9d7278b0e0a",
+   "reader": "doc",
+   "diff": [
+    ".price_breakup[0].label: Imported price \u2260 Manual price",
+    ".price_source: rate \u2260 manual",
+    ".rate_card_breakup: <missing> \u2260 [{'label': 'Rate \u20b94575/sq ft \u00d7 1050 sq ft', 'amount': 4803750.0}]",
+    ".rate_card_id: None \u2260 63f2d8ff-48d7-41f0-9e95-629ac7f86ffe",
+    ".rate_card_price_paise: <missing> \u2260 480380000",
+    ".rate_per_sqft: None \u2260 4575.0"
+   ]
+  },
+  {
+   "step": "manual P1",
+   "flat": "0d043a3c-72b9-416e-96a3-a9d7278b0e0a",
+   "reader": "flat",
+   "diff": [
+    "[1].price_breakup[0].label: Imported price \u2260 Manual price",
+    "[1].rate_card_id: None \u2260 63f2d8ff-48d7-41f0-9e95-629ac7f86ffe",
+    "[1].rate_per_sqft: None \u2260 4575.0"
+   ]
+  },
+  {
+   "step": "manual P1",
+   "flat": "0d043a3c-72b9-416e-96a3-a9d7278b0e0a",
+   "reader": "price_screen",
+   "diff": [
+    "[1].price_breakup[0].label: Imported price \u2260 Manual price",
+    "[1].price_source: rate \u2260 manual",
+    "[1].rate_card_breakup: <missing> \u2260 [{'label': 'Rate \u20b94575/sq ft \u00d7 1050 sq ft', 'amount': 4803750.0}]",
+    "[1].rate_card_id: None \u2260 63f2d8ff-48d7-41f0-9e95-629ac7f86ffe",
+    "[1].rate_card_price_paise: <missing> \u2260 480380000",
+    "[1].rate_per_sqft: None \u2260 4575.0"
+   ]
+  },
+  {
+   "step": "manual P1",
+   "flat": "0d93b7cd-04ef-479c-8d68-492ec898c752",
+   "reader": "doc",
+   "diff": [
+    ".price_breakup[0].label: Imported price \u2260 Manual price",
+    ".price_source: rate \u2260 manual",
+    ".rate_card_breakup: <missing> \u2260 [{'label': 'Rate \u20b94500/sq ft \u00d7 1120 sq ft', 'amount': 5040000.0}]",
+    ".rate_card_id: None \u2260 63f2d8ff-48d7-41f0-9e95-629ac7f86ffe",
+    ".rate_card_price_paise: <missing> \u2260 504000000",
+    ".rate_per_sqft: None \u2260 4500.0"
+   ]
+  },
+  {
+   "step": "manual P1",
+   "flat": "0d93b7cd-04ef-479c-8d68-492ec898c752",
+   "reader": "flat",
+   "diff": [
+    "[1].price_breakup[0].label: Imported price \u2260 Manual price",
+    "[1].rate_card_id: None \u2260 63f2d8ff-48d7-41f0-9e95-629ac7f86ffe",
+    "[1].rate_per_sqft: None \u2260 4500.0"
+   ]
+  },
+  {
+   "step": "manual P1",
+   "flat": "0d93b7cd-04ef-479c-8d68-492ec898c752",
+   "reader": "price_screen",
+   "diff": [
+    "[1].price_breakup[0].label: Imported price \u2260 Manual price",
+    "[1].price_source: rate \u2260 manual",
+    "[1].rate_card_breakup: <missing> \u2260 [{'label': 'Rate \u20b94500/sq ft \u00d7 1120 sq ft', 'amount': 5040000.0}]",
+    "[1].rate_card_id: None \u2260 63f2d8ff-48d7-41f0-9e95-629ac7f86ffe",
+    "[1].rate_card_price_paise: <missing> \u2260 504000000",
+    "[1].rate_per_sqft: None \u2260 4500.0"
+   ]
+  },
+  {
+   "step": "manual P1",
+   "flat": "0e3b5fd5-a998-4cb5-b779-34564ce9ada5",
+   "reader": "doc",
+   "diff": [
+    ".price_breakup[0].label: Imported price \u2260 Manual price",
+    ".price_source: rate \u2260 manual",
+    ".rate_card_breakup: <missing> \u2260 [{'label': 'Rate \u20b94475/sq ft \u00d7 1450 sq ft', 'amount': 6488750.0}]",
+    ".rate_card_id: None \u2260 63f2d8ff-48d7-41f0-9e95-629ac7f86ffe",
+    ".rate_card_price_paise: <missing> \u2260 648880000",
+    ".rate_per_sqft: None \u2260 4475.0"
+   ]
+  },
+  {
+   "step": "manual P1",
+   "flat": "0e3b5fd5-a998-4cb5-b779-34564ce9ada5",
+   "reader": "flat",
+   "diff": [
+    "[1].price_breakup[0].label: Imported price \u2260 Manual price",
+    "[1].rate_card_id: None \u2260 63f2d8ff-48d7-41f0-9e95-629ac7f86ffe",
+    "[1].rate_per_sqft: None \u2260 4475.0"
+   ]
+  },
+  {
+   "step": "manual P1",
+   "flat": "0e3b5fd5-a998-4cb5-b779-34564ce9ada5",
+   "reader": "price_screen",
+   "diff": [
+    "[1].price_breakup[0].label: Imported price \u2260 Manual price",
+    "[1].price_source: rate \u2260 manual",
+    "[1].rate_card_breakup: <missing> \u2260 [{'label': 'Rate \u20b94475/sq ft \u00d7 1450 sq ft', 'amount': 6488750.0}]",
+    "[1].rate_card_id: None \u2260 63f2d8ff-48d7-41f0-9e95-629ac7f86ffe",
+    "[1].rate_card_price_paise: <missing> \u2260 648880000",
+    "[1].rate_per_sqft: None \u2260 4475.0"
+   ]
+  },
+  {
+   "step": "manual P1",
+   "flat": "11b5cc55-95ec-4866-84bd-3a6b17675c32",
+   "reader": "doc",
+   "diff": [
+    ".price_breakup[0].label: Imported price \u2260 Manual price",
+    ".price_source: rate \u2260 manual",
+    ".rate_card_breakup: <missing> \u2260 [{'label': 'Rate \u20b94525/sq ft \u00d7 1050 sq ft', 'amount': 4751250.0}]",
+    ".rate_card_id: None \u2260 63f2d8ff-48d7-41f0-9e95-629ac7f86ffe",
+    ".rate_card_price_paise: <missing> \u2260 475130000",
+    ".rate_per_sqft: None \u2260 4525.0"
+   ]
+  },
+  {
+   "step": "manual P1",
+   "flat": "11b5cc55-95ec-4866-84bd-3a6b17675c32",
+   "reader": "flat",
+   "diff": [
+    "[1].price_breakup[0].label: Imported price \u2260 Manual price",
+    "[1].rate_card_id: None \u2260 63f2d8ff-48d7-41f0-9e95-629ac7f86ffe",
+    "[1].rate_per_sqft: None \u2260 4525.0"
+   ]
+  },
+  {
+   "step": "manual P1",
+   "flat": "11b5cc55-95ec-4866-84bd-3a6b17675c32",
+   "reader": "price_screen",
+   "diff": [
+    "[1].price_breakup[0].label: Imported price \u2260 Manual price",
+    "[1].price_source: rate \u2260 manual",
+    "[1].rate_card_breakup: <missing> \u2260 [{'label': 'Rate \u20b94525/sq ft \u00d7 1050 sq ft', 'amount': 4751250.0}]",
+    "[1].rate_card_id: None \u2260 63f2d8ff-48d7-41f0-9e95-629ac7f86ffe",
+    "[1].rate_card_price_paise: <missing> \u2260 475130000",
+    "[1].rate_per_sqft: None \u2260 4525.0"
+   ]
+  }
+ ],
+ "imported_before_lab": [
+  0,
+  0
+ ],
+ "PASS": false
+}

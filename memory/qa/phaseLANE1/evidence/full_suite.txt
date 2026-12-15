@@ -1,0 +1,7 @@
+shard 1: 449 passed, 8 skipped, 3 warnings in 527.26s (0:08:47)
+shard 2: 1 failed, 472 passed, 2 skipped, 2 warnings in 852.35s (0:14:12)
+shard 3: 411 passed, 4 skipped, 6 warnings in 377.12s (0:06:17)
+shard 4: 504 passed, 12 warnings in 551.23s (0:09:11)
+rerun connection_matrix on lane1: 1 passed, 1 warning in 348.11s (0:05:48)
+same file on phase-bka3c (lanebase) today: 1 failed, 1 warning in 53.19s
+E   AssertionError: ('POST', '/bookings', 422, '{"detail":"Pick the discount reason (agreed price is below the list price)","code":"VALIDATION_ERROR","request_i

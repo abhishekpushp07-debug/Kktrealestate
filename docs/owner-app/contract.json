@@ -260,6 +260,838 @@
    },
    "notes": "Head figures carry their token in data.drill {figure path: token}; drillable rows carry a drill key. The rows equal the website's drill for this person, figure and filters, in its order; pages ≤ 100 rows and ≤ 100 KB. A token is bound to this phone, report, company, filters and day, for 180 s → else 422 BAD_DRILL (open the report again). A report without a drill → 404 REPORT_NOT_FOUND; no website right → 403 NOT_ALLOWED. Read-only, no history row; the report call limits (120 a minute, 429 SLOW_DOWN) apply."
   },
+  "sales_projects": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/projects",
+   "live": true,
+   "query": {
+    "page": "integer (1…)",
+    "page_size": "integer (1–200, default 50)"
+   },
+   "response": {
+    "items": [
+     "the website's GET /api/projects item for this person, plus inventory_summary = its GET /api/inventory/summary?project_id="
+    ],
+    "total": "integer",
+    "page": "integer",
+    "page_size": "integer"
+   },
+   "notes": "BKA1a: exactly the website's answers for this person (masters.project.view; masked status unless inventory.real_status.view). No right → 403 PERMISSION_DENIED. 120 calls a minute per phone (429 SLOW_DOWN)."
+  },
+  "sales_towers": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/projects/{project_id}/towers",
+   "live": true,
+   "query": {
+    "page": "integer",
+    "page_size": "integer (1–200, default 50)"
+   },
+   "response": {
+    "items": [
+     "the website's GET /api/blocks?project_id= item"
+    ],
+    "total": "integer"
+   },
+   "notes": "A project outside the person's scope → 404 NOT_FOUND."
+  },
+  "sales_grid": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/towers/{block_id}/grid",
+   "live": true,
+   "query": {
+    "bookable_for": "string (the booking wizard's customer id; empty = any)",
+    "with_unavailable": "boolean",
+    "floor_cursor": "integer (default 0)"
+   },
+   "response": {
+    "block": "object",
+    "positions": [
+     "integer"
+    ],
+    "floors": [
+     "the website grid's floors (top first)"
+    ],
+    "counts": "object (the whole tower)",
+    "price_range": "object",
+    "privileged": "boolean",
+    "next_floor_cursor": "integer|null"
+   },
+   "notes": "The website's GET /api/blocks/{id}/grid. Floors come in pages of ≤ 60 KB: ask again with floor_cursor = next_floor_cursor until it is null; joining the pages gives the website's floors. A bad cursor → 422 BAD_FILTER. Outside the scope → 404."
+  },
+  "sales_card": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/flats/{flat_id}/card",
+   "live": true,
+   "response": {
+    "id": "string",
+    "flat_number": "string",
+    "status": "string (display unless real-status right)",
+    "tower": "string",
+    "area": "number",
+    "price_paise": "integer|null",
+    "detail": "object|null",
+    "booking": "object|null"
+   },
+   "notes": "The website's GET /api/inventory/flat-card/{id}; a flat of a project outside the person's scope → 404."
+  },
+  "sales_present": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/flats/{flat_id}/present",
+   "live": true,
+   "response": {
+    "flat_number": "string",
+    "floor": "integer",
+    "floor_label": "string",
+    "tower": "string",
+    "flat_type": "string (code)",
+    "area_sqft": "number",
+    "facing": "string",
+    "is_corner": "boolean",
+    "status": "string (always the display status)",
+    "list_price_paise": "integer|null",
+    "photos": [
+     {
+      "url": "string (signed)",
+      "mime": "string"
+     }
+    ],
+    "media": {
+     "hero_images": [
+      "url"
+     ],
+     "video_urls": [
+      "url"
+     ],
+     "virtual_tour_urls": [
+      "url"
+     ],
+     "brochure_document_id": "string|null",
+     "map_embed_url": "string|null"
+    },
+    "floor_plan": {
+     "from_floor": "integer",
+     "to_floor": "integer",
+     "template_name": "string",
+     "positions": [
+      {
+       "position": "integer",
+       "flat_type": {
+        "name": "string",
+        "code": "string",
+        "bhk": "number"
+       }
+      }
+     ]
+    }
+   },
+   "notes": "BKA1b, customer-safe (D4): only these fields — never P5/cash, hold detail, booking ids, customers, discounts or the real status. masters.project.view; outside the scope or hidden → 404."
+  },
+  "sales_cost_sheet": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/flats/{flat_id}/present/cost-sheet",
+   "live": true,
+   "request": {
+    "payment_plan_id": "string (optional; default the first applicable plan)"
+   },
+   "response": {
+    "list_price_paise": "integer",
+    "agreement_value_paise": "integer",
+    "agreement_gst_percent": "number",
+    "agreement_gst_paise": "integer",
+    "charges": [
+     {
+      "name": "string",
+      "code": "string",
+      "base": "string|null",
+      "amount_paise": "integer",
+      "gst_percent": "number",
+      "gst_paise": "integer",
+      "total_paise": "integer",
+      "demand_at": "string"
+     }
+    ],
+    "additional_charges_total_paise": "integer",
+    "gst_total_paise": "integer",
+    "total_final_value_paise": "integer",
+    "plan": {
+     "id": "string",
+     "name": "string",
+     "is_default": "boolean",
+     "installments": [
+      {
+       "seq": "integer",
+       "name": "string",
+       "percent": "number",
+       "trigger_label": "string",
+       "due_days": "integer|null"
+      }
+     ]
+    },
+    "plans": [
+     {
+      "id": "string",
+      "name": "string",
+      "is_default": "boolean"
+     }
+    ]
+   },
+   "notes": "The website's breakdown-preview at the list price, Account only, no discount. sales.booking.create (no right → hide the button). 409 COST_NOT_SET, 409 PLAN_NOT_APPLICABLE pass through."
+  },
+  "sales_price": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/flats/{flat_id}/price",
+   "live": true,
+   "request": {
+    "…": "the website's PriceIn (discount, p5, account, GST switches)"
+   },
+   "response": {
+    "…": "the website's POST /api/flat-cost/{id}/price answer"
+   },
+   "notes": "Booking wizard only (not Present). sales.booking.create or masters.flat.view. The website's answer as it is: booking staff see and enter the P5 / Account split (WP5)."
+  },
+  "sales_breakdown": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/bookings/breakdown-preview",
+   "live": true,
+   "request": {
+    "…": "the website's BreakdownPreviewIn"
+   },
+   "response": {
+    "…": "the website's POST /api/bookings/breakdown-preview answer"
+   },
+   "notes": "sales.booking.create; a flat outside the scope → 404."
+  },
+  "sales_plans": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/flats/{flat_id}/plans",
+   "live": true,
+   "response": {
+    "items": [
+     "the website's applicable plans for the flat's tower"
+    ]
+   },
+   "notes": "masters.payment_plan.view; a flat outside the scope → 404."
+  },
+  "booking_create": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/bookings",
+   "live": true,
+   "request": {
+    "…": "the website's BookingIn (flat_id, customer_id, plan, discount, cash_in_agreement …)"
+   },
+   "response": {
+    "…": "the website's POST /api/bookings answer (201)"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. sales.booking.create; needs a /unlock within 120 s, used once → else 401 PIN_REQUIRED. A new PIN after any failed attempt that reached the server."
+  },
+  "booking_settings": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/settings/bookings",
+   "live": true,
+   "response": {
+    "…": "the website's GET /api/settings/bookings"
+   },
+   "notes": "BKA3c."
+  },
+  "bookings_list": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings",
+   "live": true,
+   "query": {
+    "search": "string (≤ 100)",
+    "status": "string (comma list)",
+    "project_id": "string",
+    "block_id": "string",
+    "customer_id": "string",
+    "date_from": "date",
+    "date_to": "date",
+    "view": "full|compact",
+    "page": "integer",
+    "page_size": "integer (1–200, default 20)",
+    "sort": "string",
+    "cursor": "string",
+    "limit": "integer",
+    "part": "string|null (the next part; null on the last)"
+   },
+   "response": {
+    "…": "the website's GET /api/bookings page for this person",
+    "next_part": "string|null (the next part; null on the last)"
+   },
+   "notes": "BKA3d: sales.booking.view; the person's project scope. Reader lane (README §19): ≤ 60 KB an answer; long lists come in parts (send next_part back as ?part=); every part carries the whole answer's other keys unchanged; the lists joined are the website's."
+  },
+  "booking_detail": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}",
+   "live": true,
+   "query": {
+    "part": "string|null (the next part; null on the last)"
+   },
+   "response": {
+    "…": "the website's GET /api/bookings/{id}",
+    "next_part": "string|null (the next part; null on the last)"
+   },
+   "notes": "sales.booking.view; outside the scope → 404. demands then payments in parts. Reader lane (README §19): ≤ 60 KB an answer; long lists come in parts (send next_part back as ?part=); every part carries the whole answer's other keys unchanged; the lists joined are the website's."
+  },
+  "booking_demands": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/demands",
+   "live": true,
+   "query": {
+    "part": "string|null (the next part; null on the last)"
+   },
+   "response": {
+    "booking_id": "string",
+    "items": [
+     "the website's booking page demands rows"
+    ],
+    "next_part": "string|null (the next part; null on the last)"
+   },
+   "notes": "sales.booking.view: GET /api/bookings/{id} → demands, as sent. Reader lane (README §19): ≤ 60 KB an answer; long lists come in parts (send next_part back as ?part=); every part carries the whole answer's other keys unchanged; the lists joined are the website's."
+  },
+  "booking_actions": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/actions",
+   "live": true,
+   "response": {
+    "…": "the website's GET /api/bookings/{id}/actions (each action: null or the refusal)"
+   },
+   "notes": "sales.booking.view."
+  },
+  "booking_timeline": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/plan-timeline",
+   "live": true,
+   "query": {
+    "part": "string|null (the next part; null on the last)"
+   },
+   "response": {
+    "…": "the website's GET /api/bookings/{id}/plan-timeline",
+    "next_part": "string|null (the next part; null on the last)"
+   },
+   "notes": "sales.booking.view. Reader lane (README §19): ≤ 60 KB an answer; long lists come in parts (send next_part back as ?part=); every part carries the whole answer's other keys unchanged; the lists joined are the website's."
+  },
+  "booking_ledger": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/ledger",
+   "live": true,
+   "query": {
+    "part": "string|null (the next part; null on the last)"
+   },
+   "response": {
+    "booking": "object",
+    "rows": [
+     "ledger rows"
+    ],
+    "total": "integer",
+    "next_part": "string|null (the next part; null on the last)"
+   },
+   "notes": "finance.ledger.view (else the website's 403). booking + total on every part. Reader lane (README §19): ≤ 60 KB an answer; long lists come in parts (send next_part back as ?part=); every part carries the whole answer's other keys unchanged; the lists joined are the website's."
+  },
+  "booking_cash_band": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/cash-band",
+   "live": true,
+   "response": {
+    "…": "the website's GET /api/bookings/{id}/cash-band"
+   },
+   "notes": "sales.booking.view; the website's own P5 rule (WP5 B)."
+  },
+  "booking_bundle": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/bundle",
+   "live": true,
+   "query": {
+    "part": "string|null (the next part; null on the last)"
+   },
+   "response": {
+    "booking": "object",
+    "ledger": "object",
+    "actions": "object",
+    "plan_timeline": "object",
+    "agreement": "object|null",
+    "next_part": "string|null (the next part; null on the last)"
+   },
+   "notes": "sales.booking.view + finance.ledger.view (as the website). Lists in parts: booking.demands, booking.payments, ledger.rows, plan_timeline.rows. Reader lane (README §19): ≤ 60 KB an answer; long lists come in parts (send next_part back as ?part=); every part carries the whole answer's other keys unchanged; the lists joined are the website's."
+  },
+  "booking_cancel_preview": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/cancellation-preview",
+   "live": true,
+   "query": {
+    "deduction": "number"
+   },
+   "response": {
+    "…": "the website's GET /api/bookings/{id}/cancellation-preview"
+   },
+   "notes": "sales.booking.cancel."
+  },
+  "booking_refunds": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/refunds",
+   "live": true,
+   "query": {
+    "part": "string|null (the next part; null on the last)"
+   },
+   "response": {
+    "items": [
+     "refunds"
+    ],
+    "total": "integer",
+    "next_part": "string|null (the next part; null on the last)"
+   },
+   "notes": "finance.refund.view. Reader lane (README §19): ≤ 60 KB an answer; long lists come in parts (send next_part back as ?part=); every part carries the whole answer's other keys unchanged; the lists joined are the website's."
+  },
+  "payments_list": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/payments",
+   "live": true,
+   "query": {
+    "…": "the website's GET /api/payments query (page, page_size, search, sort, cursor, limit, project / block / booking / customer, status, payment_category, payment_mode_id, date_from, date_to, unreplaced)",
+    "part": "string|null (the next part; null on the last)"
+   },
+   "response": {
+    "…": "the website's payments page",
+    "next_part": "string|null (the next part; null on the last)"
+   },
+   "notes": "BKA5a: finance.payment.view; project scope and P5 as the website (WP5 B). Reader lane (README §19): ≤ 60 KB an answer; long lists come in parts (send next_part back as ?part=); every part carries the whole answer's other keys unchanged; the lists joined are the website's."
+  },
+  "payments_summary": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/payments/summary",
+   "live": true,
+   "query": {
+    "…": "the list's filters"
+   },
+   "response": {
+    "…": "the website's GET /api/payments/summary"
+   },
+   "notes": "finance.payment.view."
+  },
+  "payments_demands": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/payments/demands",
+   "live": true,
+   "query": {
+    "…": "page, page_size, search, sort, cursor, limit, status, project_id, block_id",
+    "part": "string|null (the next part; null on the last)"
+   },
+   "response": {
+    "…": "the website's GET /api/payments/demands",
+    "next_part": "string|null (the next part; null on the last)"
+   },
+   "notes": "finance.demand.view. Reader lane (README §19): ≤ 60 KB an answer; long lists come in parts (send next_part back as ?part=); every part carries the whole answer's other keys unchanged; the lists joined are the website's."
+  },
+  "cheques_in_hand": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/payments/cheques-in-hand",
+   "live": true,
+   "query": {
+    "part": "string|null (the next part; null on the last)"
+   },
+   "response": {
+    "…": "the website's GET /api/payments/cheques-in-hand",
+    "next_part": "string|null (the next part; null on the last)"
+   },
+   "notes": "finance.payment.view. Reader lane (README §19): ≤ 60 KB an answer; long lists come in parts (send next_part back as ?part=); every part carries the whole answer's other keys unchanged; the lists joined are the website's."
+  },
+  "payment_detail": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/payments/{payment_id}",
+   "live": true,
+   "response": {
+    "…": "the website's GET /api/payments/{id}"
+   },
+   "notes": "finance.payment.view; another project's → 404."
+  },
+  "allocation_preview": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/payments/allocation-preview",
+   "live": true,
+   "request": {
+    "booking_id": "string",
+    "amount": "number",
+    "payment_mode_id": "string"
+   },
+   "response": {
+    "…": "the website's allocation preview"
+   },
+   "notes": "finance.payment.create; reader lane, no write."
+  },
+  "payment_modes": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/payment-modes",
+   "live": true,
+   "query": {
+    "page": "integer",
+    "page_size": "integer (1–200, default 20)"
+   },
+   "response": {
+    "…": "the website's GET /api/master/payment-modes page"
+   },
+   "notes": "masters.payment_mode.view; read only."
+  },
+  "bank_accounts": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bank-accounts",
+   "live": true,
+   "query": {
+    "page": "integer",
+    "page_size": "integer (1–200, default 20)"
+   },
+   "response": {
+    "…": "the website's GET /api/master/bank-accounts page"
+   },
+   "notes": "masters.bank_account.view; read only."
+  },
+  "payment_record": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/payments",
+   "live": true,
+   "request": {
+    "…": "the website's PaymentIn (booking_id, amount, payment_date, payment_mode_id, payment_category, instrument, bank_account_id, against, other_charge_line_id, allocation, remarks)"
+   },
+   "response": {
+    "…": "the website's POST /api/payments answer (201)"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. finance.payment.create; needs a /unlock within 120 s, used once → else 401 PIN_REQUIRED. A new PIN after any failed attempt that reached the server."
+  },
+  "payment_clear": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/payments/{payment_id}/clear",
+   "live": true,
+   "response": {
+    "…": "the website's answer"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. finance.cheque.clear; another project's → 404; a /unlock within 120 s, used once."
+  },
+  "payment_bounce": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/payments/{payment_id}/bounce",
+   "live": true,
+   "request": {
+    "reason": "string"
+   },
+   "response": {
+    "…": "the website's answer"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. finance.cheque.bounce; another project's → 404; a /unlock within 120 s, used once."
+  },
+  "payment_reverse": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/payments/{payment_id}/reverse",
+   "live": true,
+   "request": {
+    "reason": "string"
+   },
+   "response": {
+    "…": "the website's answer"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. finance.payment.reverse; another project's → 404; a /unlock within 120 s, used once."
+  },
+  "document_request": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/documents/request",
+   "live": true,
+   "request": {
+    "kind": "receipt | demand_letter | statement | cost_sheet | allotment | register",
+    "payment_id": "string (receipt)",
+    "booking_id": "string",
+    "demand_id": "string (demand_letter)",
+    "doc_id": "string (register)"
+   },
+   "response": {
+    "file": "string (the file route)",
+    "bytes": "integer",
+    "expires_in_sec": "integer (120)"
+   },
+   "notes": "BKA5b: the website's PDF for this person (its right: finance.receipt.download / finance.demand.export / finance.ledger.export / sales.booking.export / documents.document.view; its 403 / 404 as is). Over 5 MB → 413 TOO_LARGE (never cut). Locked → 409."
+  },
+  "document_file": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/documents/file/{fid}",
+   "live": true,
+   "response": {
+    "…": "application/pdf (the website's bytes and file name)"
+   },
+   "notes": "Only this phone link and company, within 120 s; else 404 with no detail."
+  },
+  "document_register": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/documents/register",
+   "live": true,
+   "query": {
+    "…": "the website's GET /api/docgen/register filters and limit"
+   },
+   "response": {
+    "…": "the website's register list"
+   },
+   "notes": "documents.document.view; this person's list."
+  },
+  "document_share": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/documents/{doc_id}/share",
+   "live": true,
+   "response": {
+    "url": "string",
+    "expires_at": "integer",
+    "expires_in_sec": "integer (900)"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. documents.document.share; the website's share exactly (900 s link); no PIN (not a money write)."
+  },
+  "parking_list": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/parking",
+   "live": true,
+   "query": {
+    "project_id": "string",
+    "status": "string",
+    "page": "integer",
+    "page_size": "integer"
+   },
+   "response": {
+    "…": "the website's GET /api/parking page"
+   },
+   "notes": "masters.flat.view."
+  },
+  "sales_users": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/sales-users",
+   "live": true,
+   "response": {
+    "items": [
+     {
+      "id": "string",
+      "name": "string",
+      "role_name": "string"
+     }
+    ]
+   },
+   "notes": "The website's /customers/rm-options (sales.customer.view)."
+  },
+  "parking_attach": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/parking/{slot_id}/attach",
+   "live": true,
+   "request": {
+    "flat_id": "string"
+   },
+   "response": {
+    "…": "the website's answer"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. masters.flat.edit."
+  },
+  "parking_detach": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/parking/{slot_id}/detach",
+   "live": true,
+   "response": {
+    "…": "the website's answer"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. masters.flat.edit."
+  },
+  "hold_reasons": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/hold-reasons",
+   "live": true,
+   "query": {
+    "page": "integer",
+    "page_size": "integer (1–200, default 20)"
+   },
+   "response": {
+    "…": "the website's GET /api/master/hold-reasons page"
+   },
+   "notes": "BKA3b: masters.hold_reason.view."
+  },
+  "flat_hold_get": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/flats/{flat_id}/hold",
+   "live": true,
+   "response": {
+    "id": "string",
+    "flat_number": "string",
+    "status": "string",
+    "version": "integer",
+    "detail": "object|null {by, for, since, expires, reason}"
+   },
+   "notes": "The website's flat card hold part; detail only with inventory.real_status.view."
+  },
+  "flat_hold": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/flats/{flat_id}/hold",
+   "live": true,
+   "request": {
+    "reason_id": "string (hold-reasons) | note (Other)",
+    "for_customer_id": "string",
+    "for_user_id": "string",
+    "hold_days": "integer 1–365 | expires_at ISO",
+    "version": "integer (the card's)"
+   },
+   "response": {
+    "…": "the website's POST /api/inventory/status answer (changed, undo_token …)"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. inventory.hold.create. The flat skipped → 409 with the website's own code (NO_CHANGE, LOCKED, NOT_MANUAL, VERSION) or 403 PERMISSION_DENIED, never kept; already held by you for this customer → 200 with the current hold, not kept."
+  },
+  "flat_release": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/flats/{flat_id}/release",
+   "live": true,
+   "request": {
+    "note": "string",
+    "version": "integer"
+   },
+   "response": {
+    "…": "the website's POST /api/inventory/status answer"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. The holder, or inventory.hold.release_any; another's hold → 409 NOT_YOUR_HOLD."
+  },
+  "flat_undo": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/flats/{flat_id}/undo",
+   "live": true,
+   "request": {
+    "token": "string (undo_token from this person's hold / release answer)"
+   },
+   "response": {
+    "batch_id": "string",
+    "restored": [
+     "object"
+    ],
+    "skipped": [
+     "object"
+    ]
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. Inside the website's undo window, else 410 UNDO_EXPIRED; changed since → 409 VERSION."
+  },
+  "customers_search": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/customers",
+   "live": true,
+   "query": {
+    "q": "string (name, phone, number, email; ≤ 100)",
+    "page": "integer",
+    "page_size": "integer (1–200, default 20)"
+   },
+   "response": {
+    "…": "the website's GET /api/customers?search= page for this person"
+   },
+   "notes": "BKA3a: sales.customer.view; the website's order (newest first)."
+  },
+  "customers_duplicate": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/customers/check-duplicate",
+   "live": true,
+   "query": {
+    "phone": "string",
+    "pan": "string",
+    "exclude_id": "string"
+   },
+   "response": {
+    "phone": "object|null {id, full_name, customer_code}",
+    "pan": "object|null"
+   },
+   "notes": "The website's live duplicate warning (REQ-222)."
+  },
+  "customers_get": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/customers/{customer_id}",
+   "live": true,
+   "response": {
+    "…": "the website's GET /api/customers/{id} (masked; never revealed on the phone)"
+   },
+   "notes": "sales.customer.view; another company's or unknown id → 404."
+  },
+  "customers_create": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/customers",
+   "live": true,
+   "request": {
+    "…": "the website's CustomerIn (co_applicants, pan, aadhaar, bank, nominee …)"
+   },
+   "response": {
+    "…": "the website's POST /api/customers answer (201)"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. sales.customer.create; 409 DUPLICATE_PHONE / DUPLICATE_PAN; 422 validation."
+  },
+  "customers_edit": {
+   "method": "PATCH",
+   "path": "/api/owner-app/v1/sales/customers/{customer_id}",
+   "live": true,
+   "request": {
+    "…": "the website's CustomerUpdate fields + version"
+   },
+   "response": {
+    "…": "the website's PATCH /api/customers/{id} answer"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. sales.customer.edit; a stale version → 409 VERSION_CONFLICT."
+  },
+  "customers_kyc_url": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/customers/{customer_id}/kyc/upload-url",
+   "live": true,
+   "request": {
+    "co_applicant_id": "string",
+    "kind": "kyc_pan|kyc_aadhaar|kyc_other",
+    "filename": "string",
+    "size": "integer",
+    "sha256": "string"
+   },
+   "response": {
+    "mode": "signed|tus|done|server",
+    "upload_id": "string",
+    "signed_url": "string",
+    "…": "the website's POST /api/media/uploads/sign"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. sales.customer.edit, 10 MB, PDF/JPG/PNG/HEIC; the co-applicant must be this customer's (else 422). mode server → use kyc/uploads (the website's server path)."
+  },
+  "customers_kyc_confirm": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/confirm",
+   "live": true,
+   "response": {
+    "…": "the website's file answer (201)"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. After the PUT to signed_url (or TUS); the website's checks."
+  },
+  "customers_kyc_init": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads",
+   "live": true,
+   "request": {
+    "co_applicant_id": "string",
+    "kind": "string",
+    "filename": "string",
+    "size": "integer"
+   },
+   "response": {
+    "…": "the website's POST /api/uploads/init (id, parts, part_size)"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. The server path (when upload-url answers mode server)."
+  },
+  "customers_kyc_part": {
+   "method": "PUT",
+   "path": "/api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/parts/{n}",
+   "live": true,
+   "request": {
+    "…": "raw bytes of part n (≤ 5 MB); header X-Part-Sha256"
+   },
+   "response": {
+    "part": "integer",
+    "size": "integer",
+    "received_parts": [
+     "integer"
+    ]
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. "
+  },
+  "customers_kyc_complete": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/complete",
+   "live": true,
+   "response": {
+    "…": "the website's file answer (201)"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. All parts received → joined, checked, attached to the co-applicant."
+  },
   "health": {
    "method": "GET",
    "path": "/api/owner-app/v1/health",

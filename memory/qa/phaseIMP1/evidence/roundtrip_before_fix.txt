@@ -1,0 +1,4 @@
+E   AssertionError: {"detail":"Internal server error","code":"INTERNAL_ERROR","request_id":"d44137d30e654c04","error":{"code":"INTERNAL_ERROR","message":"Internal server error","details":[],"request_id":"d44137d30e654c04"}}
+E   assert 500 in (200, 201)
+E    +  where 500 = <Response [500]>.status_code
+1 failed, 1 warning in 1.95s

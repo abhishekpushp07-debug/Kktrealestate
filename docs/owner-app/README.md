@@ -140,6 +140,86 @@
 - **History:** every report read is one Global History row "Owner app report viewed · FIN-1" with the person, the device's last 4 and the filters; the same report with the same filters again within 3 minutes folds into that row. Unlock tries are in history too.
 - **Website:** Settings → Owner app → **Report health** (Owner and Super Admin) runs every live report as the Owner and shows ✓ / ✗, the time in ms and any error.
 
+## 13. Inventory (BKA1a, server ready; ships with R12)
+- `GET /sales/projects` → the website's projects list for this person, each with `inventory_summary` (the website's counters). `GET /sales/projects/{id}/towers` → its towers. `GET /sales/towers/{id}/grid` → the website's tower grid; floors come in pages of about 60 KB: ask again with `floor_cursor` = `next_floor_cursor` until it is null. `GET /sales/flats/{id}/card` → the website's flat card.
+- Every answer is exactly what the website shows this person: the status is the display status unless the person has the real-status right, and hold/booking detail appears only for them. A project, tower or flat outside the person's projects → `404`. No inventory right → `403 PERMISSION_DENIED`. Locked company → `409 LOCKED`. Fair use: the 120-a-minute report limit (`429 SLOW_DOWN`).
+- Read-only: nothing here writes or adds a history row.
+
+## 14. Present mode (BKA1b, server ready; ships with R12)
+- `GET /sales/flats/{id}/present` → only the customer-safe fields (flat, floor, tower, type, area, facing, corner, the display status, list price, the project's signed photos, CMS hero/video/tour/brochure/map, the floor plan of the flat's floor). Never P5/cash, hold detail, booking ids or the real status, even for the Owner.
+- `POST /sales/flats/{id}/present/cost-sheet {payment_plan_id?}` → the website's cost breakdown at the list price (Account only, no discount) with the chosen applicable plan's schedule (default: the first). Only for people who may book on the website (`sales.booking.create`); hide the button otherwise. `409 COST_NOT_SET` / `409 PLAN_NOT_APPLICABLE` pass through.
+- Booking wizard helpers: `POST /sales/flats/{id}/price` (the website's price card as it is; booking staff see the P5 / Account split, §18), `POST /sales/bookings/breakdown-preview`, `GET /sales/flats/{id}/plans`.
+- Leaving Present mode asks the PIN (D4).
+
+## 15. Customers (BKA3a, server ready; ships with R12)
+- Reads (the website's own answers for this person): `GET /sales/customers?q=&page=&page_size=` (the website search, newest first, 20 a page), `GET /sales/customers/check-duplicate?phone=&pan=&exclude_id=`, `GET /sales/customers/{id}` (masked; PAN/Aadhaar are never revealed on the phone).
+- Writes (the writer lane below): `POST /sales/customers` (the website's customer form body, co-applicants and KYC numbers included; the next gap-free number), `PATCH /sales/customers/{id}` (send `version`; a stale one → `409 VERSION_CONFLICT`).
+- KYC files for a co-applicant, the same two ways the website uploads:
+  1. `POST /sales/customers/{id}/kyc/upload-url {co_applicant_id, kind: kyc_pan|kyc_aadhaar|kyc_other, filename, size, sha256}` → `mode: signed` (PUT the bytes to `signed_url`), `tus` (over 6 MB, resumable), `done` (the same file is already stored), then `POST …/kyc/uploads/{upload_id}/confirm`; or `mode: server` →
+  2. `POST …/kyc/uploads {co_applicant_id, kind, filename, size}` → `PUT …/kyc/uploads/{id}/parts/{n}` (raw bytes, `X-Part-Sha256`, 5 MB parts) → `POST …/kyc/uploads/{id}/complete`.
+  - The website's rules: `sales.customer.edit`, 10 MB, PDF/JPG/PNG/HEIC. The co-applicant must be this customer's.
+
+## 16. The writer lane (every app write; BKA3a first)
+- Each write: a linked phone, the person's rights read fresh (never the 30 s read cache), the website route's own right, Emergency Lock → `409 LOCKED` with nothing written, 30 writes a minute per phone → `429 SLOW_DOWN` + `Retry-After`, and a per-server write queue (busy → `429 SLOW_DOWN`).
+- **`Idempotency-Key` header, required:** one new id per user action (8–128 of `A-Z a-z 0-9 _ -`). Retries of the same action send the same key and the same body.
+  - no key → `428 IDEMPOTENCY_KEY_REQUIRED` (as the website's payments), nothing written;
+  - the same key with another body (or route) → `422 IDEMPOTENCY_MISMATCH`, nothing written. A changed body needs a new key;
+  - the same key while the first send is still being made → it waits up to 5 s for that answer, else `409 IDEMPOTENCY_IN_PROGRESS` (send it again);
+  - a stored answer comes back as it was (header `Idempotent-Replay: true`) for 24 h, and nothing is written again.
+- What is stored (status → stored?):
+
+| Answer | Stored? |
+|---|---|
+| 2xx | yes |
+| 400, 410, 413, 415, 422 (validation and business rules) | yes |
+| 409 DUPLICATE_PHONE, DUPLICATE_PAN, VERSION_CONFLICT | yes |
+| any other 409 (LOCKED, IDEMPOTENCY_IN_PROGRESS, UPLOAD_INCOMPLETE, "just taken" …) | no |
+| 401, 403, 404, 423, 428, 429 | no |
+| 5xx | no |
+
+  - "No" means the key is free again, so the same key can be sent once the lock, rate limit, rights or outage has passed.
+  - A phone that loses the connection sends the same key again: a finished write answers from the store. If a server stops in the middle of a write, that key answers `409 IDEMPOTENCY_IN_PROGRESS` until it ends (24 h), so it is never written twice.
+- History: the website's own audit rows, tagged `via: owner_app`.
+
+## 17. Holds (BKA3b, server ready; ships with R12)
+- Reads: `GET /sales/hold-reasons` (the website's master list), `GET /sales/flats/{id}/hold` (status, version and the hold detail as the website's flat card shows it to this person; no detail without the real-status right). Present never shows hold detail.
+- Writes (the writer lane, §16): `POST /sales/flats/{id}/hold {reason_id | note, for_customer_id, for_user_id, hold_days | expires_at, version}`, `POST …/release {note, version}`, `POST …/undo {token}` (the `undo_token` of this person's hold / release answer, inside the website's window).
+- The website's own rule set decides (A3 `POST /api/inventory/status`): `inventory.hold.create` / `inventory.hold.release`, another person's hold only with `inventory.hold.release_any`, a reason from the master or Other + a note, an expiry is required. Two holds at the same moment: exactly one wins.
+- Answers:
+  - changed → the website's answer unchanged (`changed`, `undo_token` …);
+  - the flat skipped → `409` with the website's own skip code and reason (`NO_CHANGE` already on hold, `NOT_YOUR_HOLD`, `LOCKED` booked/sold, `NOT_MANUAL`, `VERSION` changed by someone), or `403 PERMISSION_DENIED`, plus `skipped`. None is kept by the key, so a retry is real;
+  - already held **by you for the same customer** → `200` with the current hold (a retry after a lost answer looks like success), not kept.
+- Expiry stays with the website's sweep.
+
+## 18. Booking create (BKA3c, server ready; ships with R12)
+- `POST /sales/bookings` sends the website's booking body (BookingIn: flat, customer, plan, discount + reason, cash_in_agreement / P5 split, co-applicants, parking, broker, lead, sales person, booking date). It runs the website's own create, so the booking, flat, ledger, demands, documents, lead conversion, letters and History are exactly the website's (tagged `via: owner_app`). The writer lane applies (§16).
+- **PIN first:** a successful `POST /unlock` within the last 120 s allows **one** create. Without it → `401 PIN_REQUIRED`, nothing written; ask for the PIN and send again (the same Idempotency-Key is fine).
+  - **A new PIN is needed after any failed attempt that reached the server** (e.g. `409` "was just taken", `409 LOCKED`): the stamp is used once the request has passed the rights and body checks. A refused right (`403`) or a bad body (`422`) keeps it.
+  - A replay of the same key (lost answer) needs no PIN: it returns the stored booking.
+- Price (WP5 rule): `POST /sales/flats/{id}/price` is the website's price answer as it is. People with the booking right see and enter the P5 / Account split. Present and the Present cost sheet never show P5.
+- Wizard reads: `GET /sales/settings/bookings`, `GET /sales/parking?project_id=`, `GET /sales/sales-users`. Parking: `POST /sales/parking/{slot_id}/attach {flat_id}` and `POST …/detach` (masters.flat.edit, the writer lane).
+
+## 19. Bookings read (BKA3d, server ready; ships with R12)
+- `GET /sales/bookings` (the website's list: search, status, project / tower / customer, dates, `view=compact`, page / page_size or cursor), and per booking `GET /sales/bookings/{id}`, `/demands`, `/actions`, `/plan-timeline`, `/ledger`, `/cash-band`, `/bundle`, `/cancellation-preview`, `/refunds`.
+- Each answer is the website's answer for this person: the same rights (the ledger needs `finance.ledger.view`, else the website's 403), the same project scope (another project's booking → 404), the same P5 rule (WP5: booking staff see the booking's P5 / Account split; `/cash-band` follows the website).
+- **Parts:** an answer is at most 60 KB. Long lists (the list's items; the booking's demands then payments; the ledger's rows; the bundle's demands, payments, ledger rows and timeline rows; refunds) come in parts: send `next_part` back as `?part=` until it is null. Every part carries the whole answer's other keys (totals, counts, the booking head) unchanged; join the lists part after part.
+- Report drills: a drill row (OA-DR) that names a booking also carries its `booking_id`; open it with `GET /sales/bookings/{id}`.
+- Reader lane: 120 calls a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED.
+
+## 20. Payments (BKA5a, server ready; ships with R12)
+- Reads (reader lane): `GET /sales/payments` (the website's list and filters; items in parts), `/sales/payments/summary`, `/sales/payments/demands` (open demands; parts), `/sales/payments/cheques-in-hand` (parts), `/sales/payments/{id}`; `POST /sales/payments/allocation-preview {booking_id, amount, payment_mode_id}` (no write); the masters `GET /sales/payment-modes` and `/sales/bank-accounts` (read only). Each is the website's answer for this person: its rights, its project scope (another project's payment → 404), its P5 rule (WP5).
+- Writes (writer lane, `Idempotency-Key` required): `POST /sales/payments` (the website's PaymentIn: booking, amount, date, mode, share, instrument, bank account, against / other-charge line, allocation) and `POST /sales/payments/{id}/clear`, `/bounce {reason}`, `/reverse {reason}`.
+- **Each write needs a fresh `/unlock` (≤ 120 s), spent by one attempt that reaches the server.** A new PIN is needed after any failed attempt that reached the server; the same key replays its stored answer without a PIN. No PIN → 401 PIN_REQUIRED.
+- The website decides everything else and its errors come back as they are: the share (CASH = the P5 share, else Account; `SHARE_MISMATCH`, `P5_NOT_FOR_ACCOUNT`), GST / other charges on the Account side only, a bank account and a reference for non-cash modes, the payment date on or after the booking date, the cap (`BUCKET_EXCEEDS_AGREED`), clear-at-once modes vs pending cheques, the receipt number (gap-free), the allocation. Locked → 409 LOCKED.
+- Clear / bounce / reverse also check this person's project scope (another project's payment → 404).
+
+## 21. Booking documents (BKA5b, server ready; ships with R12)
+- `POST /sales/documents/request` with `kind` = `receipt` (payment_id), `demand_letter` (booking_id + demand_id), `statement`, `cost_sheet`, `allotment` (booking_id) or `register` (doc_id): the website's PDF for this person, with the website's right, scope, P5 rule and 403 / 404. Answer: `{file, bytes, expires_in_sec: 120}`.
+- `GET {file}` returns the PDF (`application/pdf`, the website's file name), only to the same phone link and company within 120 s; anything else is 404 with no detail. Ask again after 120 s.
+- A document over 5 MB → 413 `TOO_LARGE` (open it on the website); a document is never cut. While the company is locked every document route answers 409.
+- `GET /sales/documents/register`: the website's document register (filters, limit) for this person.
+- `POST /sales/documents/{doc_id}/share` (writer lane, `Idempotency-Key`, no PIN): the website's share link, 900 s; the same key returns the same link.
+
 ## Security: P5 visibility (WP5)
 - Booking and payment screens: the P5/Account split is booking-staff data. It is shown to people with the booking or finance route rights, exactly as on the website. Sales books deals with a cash part.
 - Company-wide P5 reports and books (cash vs account, the Universal book, P5 chapters): only for people with the P5 right (`reports.cash_vs_account.view`).

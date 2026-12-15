@@ -1,0 +1,4 @@
+{"db": "kkt_fingold_b5aw", "ok": true, "failed": [], "laws": 41}
+rc=0
+{"db": "kkt_fingold_b5aa", "ok": true, "failed": [], "laws": 41}
+rc=0
