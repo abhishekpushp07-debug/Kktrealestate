@@ -55,6 +55,9 @@ def book_pairs(L, n) -> list:
     out = []
     for i, (fw, fa) in enumerate(twin_flats(L, n)):
         cw, ca = twin_customers(L, i)
+        if "id" not in cw or "id" not in ca:  # a refused customer (shown, the pair skipped)
+            print("customer refused", str(cw)[:200], str(ca)[:200], file=sys.stderr)
+            continue
         p5 = int(fw["price_paise"] // 100 * 0.2 // 1000 * 1000) if i % 2 or i % 10 in (2, 8) else 0
         body = {"booking_date": BD, "plan_acceptance_mode": "In person", "price": {"p5": p5}}
         got = [L.web("/bookings", "owner", {**body, "flat_id": f["id"], "customer_id": c["id"]})

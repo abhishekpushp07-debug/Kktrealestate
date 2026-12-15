@@ -1,0 +1,1355 @@
+{
+ "write_routes_with_an_id": 175,
+ "no_check_found": 113,
+ "routes": [
+  {
+   "file": "access.py",
+   "method": "PUT",
+   "path": "/users/{user_id}",
+   "handler": "put_access",
+   "scope_check": null
+  },
+  {
+   "file": "access.py",
+   "method": "POST",
+   "path": "/roles/{role_id}/clone",
+   "handler": "clone_role",
+   "scope_check": null
+  },
+  {
+   "file": "admin.py",
+   "method": "POST",
+   "path": "/customers/{customer_id}/erase",
+   "handler": "erase_customer",
+   "scope_check": null
+  },
+  {
+   "file": "agreement.py",
+   "method": "POST",
+   "path": "/{booking_id}/agreement/ask-p5",
+   "handler": "ask_full_p5",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "agreement.py",
+   "method": "POST",
+   "path": "/{booking_id}/agreement",
+   "handler": "agreement_done",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "agreement.py",
+   "method": "POST",
+   "path": "/{booking_id}/agreement/registration",
+   "handler": "agreement_registration",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "auth.py",
+   "method": "DELETE",
+   "path": "/sessions/{session_id}",
+   "handler": "revoke_session",
+   "scope_check": null
+  },
+  {
+   "file": "blocks.py",
+   "method": "PATCH",
+   "path": "/{block_id}",
+   "handler": "update_block",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "blocks.py",
+   "method": "POST",
+   "path": "/{block_id}/generate-flats",
+   "handler": "regenerate_flats",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "blocks.py",
+   "method": "POST",
+   "path": "/{block_id}/floors",
+   "handler": "add_floors",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "blocks.py",
+   "method": "POST",
+   "path": "/{block_id}/bulk-price",
+   "handler": "bulk_price",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "blocks.py",
+   "method": "POST",
+   "path": "/{block_id}/fill-areas",
+   "handler": "fill_areas",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "blocks.py",
+   "method": "POST",
+   "path": "/{block_id}/bulk-status",
+   "handler": "bulk_status",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "bookings.py",
+   "method": "POST",
+   "path": "/{booking_id}/agreement-revisions",
+   "handler": "revise_agreement",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "bookings.py",
+   "method": "POST",
+   "path": "/{booking_id}/agreement-signed",
+   "handler": "mark_agreement_signed",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "bookings.py",
+   "method": "POST",
+   "path": "/{booking_id}/agreement-signed/correct",
+   "handler": "correct_agreement_signed",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "bookings.py",
+   "method": "POST",
+   "path": "/{booking_id}/cancel",
+   "handler": "cancel_booking",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "bookings.py",
+   "method": "POST",
+   "path": "/{booking_id}/transfer",
+   "handler": "transfer_booking",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "bookings.py",
+   "method": "POST",
+   "path": "/{booking_id}/swap",
+   "handler": "swap_bookings",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "bookings.py",
+   "method": "POST",
+   "path": "/{booking_id}/complete",
+   "handler": "complete_booking",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "bookings.py",
+   "method": "POST",
+   "path": "/{booking_id}/other-charges/demand",
+   "handler": "demand_other_charge",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "bookings.py",
+   "method": "POST",
+   "path": "/{booking_id}/recompute",
+   "handler": "recompute",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "catalogues.py",
+   "method": "POST",
+   "path": "/{ctype}/items",
+   "handler": "add_item",
+   "scope_check": null
+  },
+  {
+   "file": "catalogues.py",
+   "method": "PATCH",
+   "path": "/{ctype}/items/{item_id}",
+   "handler": "patch_item",
+   "scope_check": null
+  },
+  {
+   "file": "catalogues.py",
+   "method": "POST",
+   "path": "/{ctype}/reorder",
+   "handler": "reorder",
+   "scope_check": null
+  },
+  {
+   "file": "catalogues.py",
+   "method": "POST",
+   "path": "/{ctype}/import",
+   "handler": "import_csv",
+   "scope_check": null
+  },
+  {
+   "file": "cms.py",
+   "method": "POST",
+   "path": "/{coll}",
+   "handler": "create_item",
+   "scope_check": null
+  },
+  {
+   "file": "cms.py",
+   "method": "PATCH",
+   "path": "/{coll}/{item_id}",
+   "handler": "update_item",
+   "scope_check": null
+  },
+  {
+   "file": "cms.py",
+   "method": "DELETE",
+   "path": "/{coll}/{item_id}",
+   "handler": "delete_item",
+   "scope_check": null
+  },
+  {
+   "file": "cms.py",
+   "method": "PATCH",
+   "path": "/projects/{project_id}/website",
+   "handler": "update_project_website",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "construction.py",
+   "method": "PATCH",
+   "path": "/projects/{project_id}/stage-sequence",
+   "handler": "set_project_sequence",
+   "scope_check": null
+  },
+  {
+   "file": "construction.py",
+   "method": "PATCH",
+   "path": "/blocks/{block_id}/stage-sequence",
+   "handler": "set_block_sequence",
+   "scope_check": null
+  },
+  {
+   "file": "construction.py",
+   "method": "PATCH",
+   "path": "/blocks/{block_id}/construction/stages/{stage_id}/planned-date",
+   "handler": "set_planned_date",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "construction.py",
+   "method": "POST",
+   "path": "/blocks/{block_id}/construction/stage",
+   "handler": "set_current_stage",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "construction.py",
+   "method": "POST",
+   "path": "/blocks/{block_id}/construction/undo",
+   "handler": "undo_stage",
+   "scope_check": null
+  },
+  {
+   "file": "construction.py",
+   "method": "DELETE",
+   "path": "/payment-plan-assignments/{assignment_id}",
+   "handler": "unassign_plan",
+   "scope_check": null
+  },
+  {
+   "file": "construction.py",
+   "method": "POST",
+   "path": "/bookings/{booking_id}/payment-plan",
+   "handler": "change_booking_plan",
+   "scope_check": null
+  },
+  {
+   "file": "crm.py",
+   "method": "PATCH",
+   "path": "/customers/{customer_id}/profile",
+   "handler": "update_profile",
+   "scope_check": null
+  },
+  {
+   "file": "customers.py",
+   "method": "PATCH",
+   "path": "/{customer_id}",
+   "handler": "update_customer",
+   "scope_check": null
+  },
+  {
+   "file": "customers.py",
+   "method": "POST",
+   "path": "/{customer_id}/kyc-status",
+   "handler": "set_kyc_status",
+   "scope_check": null
+  },
+  {
+   "file": "customers.py",
+   "method": "POST",
+   "path": "/{customer_id}/deactivate",
+   "handler": "deactivate_customer",
+   "scope_check": null
+  },
+  {
+   "file": "customers.py",
+   "method": "POST",
+   "path": "/{customer_id}/reactivate",
+   "handler": "reactivate_customer",
+   "scope_check": null
+  },
+  {
+   "file": "customers.py",
+   "method": "POST",
+   "path": "/merges/{merge_id}/resume",
+   "handler": "resume_merge",
+   "scope_check": null
+  },
+  {
+   "file": "customers.py",
+   "method": "POST",
+   "path": "/merges/{merge_id}/rollback",
+   "handler": "rollback_merge",
+   "scope_check": null
+  },
+  {
+   "file": "demand_register.py",
+   "method": "POST",
+   "path": "/{demand_id}/void",
+   "handler": "void_demand",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "demand_register.py",
+   "method": "POST",
+   "path": "/{demand_id}/unvoid",
+   "handler": "unvoid",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "demand_register.py",
+   "method": "POST",
+   "path": "/{demand_id}/reminder-sent",
+   "handler": "reminder_sent",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "docgen.py",
+   "method": "POST",
+   "path": "/{doc_id}/share",
+   "handler": "share",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "docgen.py",
+   "method": "POST",
+   "path": "/{doc_id}/void",
+   "handler": "void_document",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "docgen.py",
+   "method": "POST",
+   "path": "/{doc_id}/sent",
+   "handler": "mark_sent",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "documents.py",
+   "method": "DELETE",
+   "path": "/{doc_id}",
+   "handler": "soft_delete",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "family.py",
+   "method": "DELETE",
+   "path": "/{customer_id}",
+   "handler": "remove",
+   "scope_check": null
+  },
+  {
+   "file": "files.py",
+   "method": "PUT",
+   "path": "/uploads/{upload_id}/parts/{n}",
+   "handler": "upload_part",
+   "scope_check": null
+  },
+  {
+   "file": "files.py",
+   "method": "POST",
+   "path": "/uploads/{upload_id}/complete",
+   "handler": "upload_complete",
+   "scope_check": null
+  },
+  {
+   "file": "files.py",
+   "method": "PATCH",
+   "path": "/files/{file_id}",
+   "handler": "patch_file",
+   "scope_check": null
+  },
+  {
+   "file": "files.py",
+   "method": "DELETE",
+   "path": "/files/{file_id}",
+   "handler": "delete_file",
+   "scope_check": null
+  },
+  {
+   "file": "flat_cost.py",
+   "method": "PUT",
+   "path": "/{flat_id}",
+   "handler": "save_cost",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "flat_cost.py",
+   "method": "POST",
+   "path": "/{flat_id}/price",
+   "handler": "price_preview",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "flats.py",
+   "method": "PATCH",
+   "path": "/{flat_id}",
+   "handler": "update_flat",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "flats.py",
+   "method": "PATCH",
+   "path": "/{flat_id}/status",
+   "handler": "change_status",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "imports.py",
+   "method": "POST",
+   "path": "/{kind}/preview",
+   "handler": "preview",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "imports.py",
+   "method": "POST",
+   "path": "/{kind}/confirm",
+   "handler": "confirm",
+   "scope_check": null
+  },
+  {
+   "file": "leads.py",
+   "method": "PATCH",
+   "path": "/{lead_id}",
+   "handler": "update_lead",
+   "scope_check": null
+  },
+  {
+   "file": "leads.py",
+   "method": "POST",
+   "path": "/{lead_id}/stage",
+   "handler": "move_stage",
+   "scope_check": null
+  },
+  {
+   "file": "leads.py",
+   "method": "POST",
+   "path": "/{lead_id}/follow-ups",
+   "handler": "add_follow_up",
+   "scope_check": null
+  },
+  {
+   "file": "leads.py",
+   "method": "POST",
+   "path": "/{lead_id}/convert",
+   "handler": "convert",
+   "scope_check": null
+  },
+  {
+   "file": "masters_plus.py",
+   "method": "PATCH",
+   "path": "/stage-plans/{plan_id}",
+   "handler": "update_stage_plan",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "masters_plus.py",
+   "method": "DELETE",
+   "path": "/stage-plans/{plan_id}",
+   "handler": "deactivate_stage_plan",
+   "scope_check": null
+  },
+  {
+   "file": "masters_plus.py",
+   "method": "POST",
+   "path": "/stage-plans/{plan_id}/copy",
+   "handler": "copy_stage_plan",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "media.py",
+   "method": "POST",
+   "path": "/uploads/{upload_id}/confirm",
+   "handler": "confirm",
+   "scope_check": null
+  },
+  {
+   "file": "messaging.py",
+   "method": "POST",
+   "path": "/messages/{message_id}/retry",
+   "handler": "retry",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "messaging.py",
+   "method": "PATCH",
+   "path": "/templates/{template_id}",
+   "handler": "update_template",
+   "scope_check": null
+  },
+  {
+   "file": "milestones.py",
+   "method": "POST",
+   "path": "/{block_id}/milestones/{seq}/complete",
+   "handler": "complete_milestone",
+   "scope_check": null
+  },
+  {
+   "file": "milestones.py",
+   "method": "POST",
+   "path": "/{block_id}/milestones/{seq}/undo",
+   "handler": "undo_milestone",
+   "scope_check": null
+  },
+  {
+   "file": "notifications.py",
+   "method": "POST",
+   "path": "/{notification_id}/read",
+   "handler": "mark_read",
+   "scope_check": null
+  },
+  {
+   "file": "ops.py",
+   "method": "POST",
+   "path": "/alerts/{alert_id}/ack",
+   "handler": "ack_alert",
+   "scope_check": null
+  },
+  {
+   "file": "parking.py",
+   "method": "PATCH",
+   "path": "/{slot_id}",
+   "handler": "update_slot",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "payments.py",
+   "method": "POST",
+   "path": "/{payment_id}/clear",
+   "handler": "clear_payment",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "payments.py",
+   "method": "POST",
+   "path": "/{payment_id}/bounce",
+   "handler": "bounce_payment",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "payments.py",
+   "method": "POST",
+   "path": "/{payment_id}/reverse",
+   "handler": "reverse_payment",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "platform_console.py",
+   "method": "POST",
+   "path": "/companies/{cid}/suspend",
+   "handler": "suspend",
+   "scope_check": null
+  },
+  {
+   "file": "platform_console.py",
+   "method": "POST",
+   "path": "/companies/{cid}/reactivate",
+   "handler": "reactivate",
+   "scope_check": null
+  },
+  {
+   "file": "platform_console.py",
+   "method": "POST",
+   "path": "/companies/{cid}/reset-owner-pin",
+   "handler": "reset_owner_pin",
+   "scope_check": null
+  },
+  {
+   "file": "portal.py",
+   "method": "POST",
+   "path": "/notifications/{notification_id}/read",
+   "handler": "portal_read_one",
+   "scope_check": null
+  },
+  {
+   "file": "portal.py",
+   "method": "POST",
+   "path": "/notices/{notice_id}/read",
+   "handler": "read_notice",
+   "scope_check": null
+  },
+  {
+   "file": "portal.py",
+   "method": "POST",
+   "path": "/service-requests/{sr_id}/reply",
+   "handler": "reply_request",
+   "scope_check": null
+  },
+  {
+   "file": "portal.py",
+   "method": "POST",
+   "path": "/service-requests/{sr_id}/rate",
+   "handler": "rate_request",
+   "scope_check": null
+  },
+  {
+   "file": "portal.py",
+   "method": "POST",
+   "path": "/service-requests/{sr_id}/reopen",
+   "handler": "reopen_request",
+   "scope_check": null
+  },
+  {
+   "file": "portal.py",
+   "method": "POST",
+   "path": "/{customer_id}/portal/enable",
+   "handler": "portal_enable",
+   "scope_check": null
+  },
+  {
+   "file": "portal.py",
+   "method": "POST",
+   "path": "/{customer_id}/portal/toggle",
+   "handler": "portal_toggle",
+   "scope_check": null
+  },
+  {
+   "file": "portal.py",
+   "method": "POST",
+   "path": "/{customer_id}/portal/revoke-sessions",
+   "handler": "portal_revoke",
+   "scope_check": null
+  },
+  {
+   "file": "powerful.py",
+   "method": "POST",
+   "path": "/fin/{code}",
+   "handler": "run",
+   "scope_check": null
+  },
+  {
+   "file": "powerful.py",
+   "method": "POST",
+   "path": "/fin/{code}/export/{fmt}",
+   "handler": "export_file",
+   "scope_check": null
+  },
+  {
+   "file": "powerful.py",
+   "method": "POST",
+   "path": "/fin/{code}/drill",
+   "handler": "drill",
+   "scope_check": null
+  },
+  {
+   "file": "powerful.py",
+   "method": "POST",
+   "path": "/{section}/{code}",
+   "handler": "run_section",
+   "scope_check": null
+  },
+  {
+   "file": "powerful.py",
+   "method": "POST",
+   "path": "/{section}/{code}/export/{fmt}",
+   "handler": "export_section",
+   "scope_check": null
+  },
+  {
+   "file": "powerful.py",
+   "method": "POST",
+   "path": "/{section}/{code}/drill",
+   "handler": "drill_section",
+   "scope_check": null
+  },
+  {
+   "file": "powerful.py",
+   "method": "DELETE",
+   "path": "/views/{view_id}",
+   "handler": "delete_view",
+   "scope_check": null
+  },
+  {
+   "file": "pricing.py",
+   "method": "PATCH",
+   "path": "/flats/{flat_id}/pricing",
+   "handler": "update_pricing",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "pricing.py",
+   "method": "POST",
+   "path": "/flats/{flat_id}/apply-type-defaults",
+   "handler": "apply_type_defaults",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "pricing.py",
+   "method": "POST",
+   "path": "/flats/{flat_id}/keep-values",
+   "handler": "keep_values",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "pricing.py",
+   "method": "PUT",
+   "path": "/blocks/{block_id}/floors/{floor}",
+   "handler": "save_floor",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "pricing.py",
+   "method": "DELETE",
+   "path": "/blocks/{block_id}/floors/{floor}",
+   "handler": "delete_floor",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "pricing.py",
+   "method": "POST",
+   "path": "/blocks/{block_id}/floors/{floor}/copy",
+   "handler": "copy_floor",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "pricing.py",
+   "method": "PATCH",
+   "path": "/blocks/{block_id}/structure",
+   "handler": "edit_structure",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "pricing.py",
+   "method": "PUT",
+   "path": "/projects/{project_id}/pricing-setup",
+   "handler": "put_pricing_setup",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "pricing.py",
+   "method": "POST",
+   "path": "/parking/{slot_id}/attach",
+   "handler": "attach_slot",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "pricing.py",
+   "method": "POST",
+   "path": "/parking/{slot_id}/detach",
+   "handler": "detach_slot",
+   "scope_check": null
+  },
+  {
+   "file": "project_loans.py",
+   "method": "PUT",
+   "path": "/{loan_id}/schedule",
+   "handler": "put_schedule",
+   "scope_check": null
+  },
+  {
+   "file": "project_loans.py",
+   "method": "POST",
+   "path": "/{loan_id}/disbursements",
+   "handler": "add_disbursement",
+   "scope_check": null
+  },
+  {
+   "file": "project_loans.py",
+   "method": "POST",
+   "path": "/{loan_id}/repayments/{row_id}/done",
+   "handler": "mark_done",
+   "scope_check": null
+  },
+  {
+   "file": "project_loans.py",
+   "method": "PATCH",
+   "path": "/{loan_id}/repayments/{row_id}",
+   "handler": "move_due",
+   "scope_check": null
+  },
+  {
+   "file": "project_setup.py",
+   "method": "PUT",
+   "path": "/{project_id}/setup/{section}",
+   "handler": "save_section",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "projects.py",
+   "method": "PATCH",
+   "path": "/{project_id}",
+   "handler": "update_project",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "projects.py",
+   "method": "POST",
+   "path": "/{project_id}/cover",
+   "handler": "upload_cover",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "projects.py",
+   "method": "POST",
+   "path": "/{project_id}/photos",
+   "handler": "add_photo",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "projects.py",
+   "method": "PUT",
+   "path": "/{project_id}/photos/order",
+   "handler": "order_photos",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "projects.py",
+   "method": "DELETE",
+   "path": "/{project_id}/photos/{photo_id}",
+   "handler": "remove_photo",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "propagation.py",
+   "method": "POST",
+   "path": "/refunds/{refund_id}/pay",
+   "handler": "pay_refund_ep",
+   "scope_check": null
+  },
+  {
+   "file": "rate_cards.py",
+   "method": "PATCH",
+   "path": "/{rc_id}",
+   "handler": "update_rate_card",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "rate_cards.py",
+   "method": "POST",
+   "path": "/{rc_id}/activate",
+   "handler": "activate_rate_card",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "rate_cards.py",
+   "method": "POST",
+   "path": "/{rc_id}/apply",
+   "handler": "apply_rate_card",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "reports.py",
+   "method": "DELETE",
+   "path": "/presets/{preset_id}",
+   "handler": "delete_preset",
+   "scope_check": null
+  },
+  {
+   "file": "reports.py",
+   "method": "PATCH",
+   "path": "/presets/{preset_id}",
+   "handler": "rename_preset",
+   "scope_check": null
+  },
+  {
+   "file": "roles.py",
+   "method": "PATCH",
+   "path": "/roles/{role_id}",
+   "handler": "update_role",
+   "scope_check": null
+  },
+  {
+   "file": "roles.py",
+   "method": "POST",
+   "path": "/roles/{role_id}/sections/summary",
+   "handler": "section_summary",
+   "scope_check": null
+  },
+  {
+   "file": "roles.py",
+   "method": "PUT",
+   "path": "/roles/{role_id}/sections",
+   "handler": "section_save",
+   "scope_check": null
+  },
+  {
+   "file": "roles.py",
+   "method": "DELETE",
+   "path": "/roles/{role_id}",
+   "handler": "delete_role",
+   "scope_check": null
+  },
+  {
+   "file": "roznamcha.py",
+   "method": "POST",
+   "path": "/opening/{opening_id}/undo",
+   "handler": "undo_opening",
+   "scope_check": null
+  },
+  {
+   "file": "roznamcha.py",
+   "method": "POST",
+   "path": "/contra/{contra_id}/undo",
+   "handler": "undo_contra",
+   "scope_check": null
+  },
+  {
+   "file": "site_reports.py",
+   "method": "PUT",
+   "path": "/roles/{role_id}",
+   "handler": "role_setting_save",
+   "scope_check": null
+  },
+  {
+   "file": "staff.py",
+   "method": "POST",
+   "path": "/requests/{req_id}/approve",
+   "handler": "approve",
+   "scope_check": null
+  },
+  {
+   "file": "staff.py",
+   "method": "POST",
+   "path": "/requests/{req_id}/reject",
+   "handler": "reject",
+   "scope_check": null
+  },
+  {
+   "file": "staff.py",
+   "method": "POST",
+   "path": "/users/{user_id}/pin",
+   "handler": "set_pin",
+   "scope_check": null
+  },
+  {
+   "file": "staff.py",
+   "method": "POST",
+   "path": "/users/{user_id}/unlock",
+   "handler": "unlock",
+   "scope_check": null
+  },
+  {
+   "file": "structure.py",
+   "method": "POST",
+   "path": "/blocks/{block_id}/floors/preview",
+   "handler": "floors_preview",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "structure.py",
+   "method": "POST",
+   "path": "/blocks/{block_id}/flats",
+   "handler": "add_single_flat",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "support.py",
+   "method": "POST",
+   "path": "/service-requests/{sr_id}/reply",
+   "handler": "reply_sr",
+   "scope_check": null
+  },
+  {
+   "file": "support.py",
+   "method": "POST",
+   "path": "/service-requests/{sr_id}/assign",
+   "handler": "assign_sr",
+   "scope_check": null
+  },
+  {
+   "file": "support.py",
+   "method": "POST",
+   "path": "/service-requests/{sr_id}/status",
+   "handler": "status_sr",
+   "scope_check": null
+  },
+  {
+   "file": "support.py",
+   "method": "PATCH",
+   "path": "/notices/{notice_id}",
+   "handler": "update_notice",
+   "scope_check": null
+  },
+  {
+   "file": "support.py",
+   "method": "DELETE",
+   "path": "/notices/{notice_id}",
+   "handler": "delete_notice",
+   "scope_check": null
+  },
+  {
+   "file": "support.py",
+   "method": "POST",
+   "path": "/blocks/{block_id}/milestones/{seq}/photos",
+   "handler": "upload_photos",
+   "scope_check": null
+  },
+  {
+   "file": "support.py",
+   "method": "PATCH",
+   "path": "/photos/{photo_id}",
+   "handler": "patch_photo",
+   "scope_check": null
+  },
+  {
+   "file": "support.py",
+   "method": "DELETE",
+   "path": "/photos/{photo_id}",
+   "handler": "delete_photo",
+   "scope_check": null
+  },
+  {
+   "file": "support.py",
+   "method": "PATCH",
+   "path": "/blocks/{block_id}/milestones/{seq}/note",
+   "handler": "milestone_note",
+   "scope_check": null
+  },
+  {
+   "file": "support.py",
+   "method": "PATCH",
+   "path": "/documents/{doc_id}/share",
+   "handler": "share_document",
+   "scope_check": null
+  },
+  {
+   "file": "templates.py",
+   "method": "PATCH",
+   "path": "/floor-templates/{tid}",
+   "handler": "update_floor_template",
+   "scope_check": null
+  },
+  {
+   "file": "templates.py",
+   "method": "DELETE",
+   "path": "/floor-templates/{tid}",
+   "handler": "delete_floor_template",
+   "scope_check": null
+  },
+  {
+   "file": "templates.py",
+   "method": "PATCH",
+   "path": "/tower-templates/{tid}",
+   "handler": "update_tower_template",
+   "scope_check": null
+  },
+  {
+   "file": "templates.py",
+   "method": "DELETE",
+   "path": "/tower-templates/{tid}",
+   "handler": "delete_tower_template",
+   "scope_check": null
+  },
+  {
+   "file": "templates.py",
+   "method": "PATCH",
+   "path": "/stage-plan-templates/{tid}",
+   "handler": "update_sp_template",
+   "scope_check": null
+  },
+  {
+   "file": "templates.py",
+   "method": "DELETE",
+   "path": "/stage-plan-templates/{tid}",
+   "handler": "delete_sp_template",
+   "scope_check": null
+  },
+  {
+   "file": "templates.py",
+   "method": "PATCH",
+   "path": "/payment-plan-templates/{tid}",
+   "handler": "update_pp_template",
+   "scope_check": null
+  },
+  {
+   "file": "templates.py",
+   "method": "DELETE",
+   "path": "/payment-plan-templates/{tid}",
+   "handler": "delete_pp_template",
+   "scope_check": null
+  },
+  {
+   "file": "templates.py",
+   "method": "POST",
+   "path": "/blocks/{block_id}/floors/{floor}/apply-template",
+   "handler": "apply_floor_template_ep",
+   "scope_check": null
+  },
+  {
+   "file": "templates.py",
+   "method": "POST",
+   "path": "/blocks/{block_id}/apply-stage-plan-template",
+   "handler": "apply_sp_template_ep",
+   "scope_check": null
+  },
+  {
+   "file": "templates.py",
+   "method": "POST",
+   "path": "/blocks/{block_id}/apply-payment-plan-template",
+   "handler": "apply_pp_template_ep",
+   "scope_check": null
+  },
+  {
+   "file": "templates.py",
+   "method": "POST",
+   "path": "/projects/{project_id}/towers-from-template",
+   "handler": "tower_from_template",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "templates.py",
+   "method": "POST",
+   "path": "/projects/{project_id}/apply-plans-to-all",
+   "handler": "apply_plans_to_all",
+   "scope_check": [
+    "ensure_project_access"
+   ]
+  },
+  {
+   "file": "templates.py",
+   "method": "POST",
+   "path": "/floor-templates/{tid}/restore",
+   "handler": "restore_template",
+   "scope_check": null
+  },
+  {
+   "file": "templates.py",
+   "method": "POST",
+   "path": "/tower-templates/{tid}/restore",
+   "handler": "restore_template",
+   "scope_check": null
+  },
+  {
+   "file": "templates.py",
+   "method": "POST",
+   "path": "/stage-plan-templates/{tid}/restore",
+   "handler": "restore_template",
+   "scope_check": null
+  },
+  {
+   "file": "templates.py",
+   "method": "POST",
+   "path": "/payment-plan-templates/{tid}/restore",
+   "handler": "restore_template",
+   "scope_check": null
+  },
+  {
+   "file": "universal.py",
+   "method": "POST",
+   "path": "/reports/{key}",
+   "handler": "report",
+   "scope_check": null
+  },
+  {
+   "file": "universal.py",
+   "method": "DELETE",
+   "path": "/views/{view_id}",
+   "handler": "delete_view",
+   "scope_check": null
+  },
+  {
+   "file": "users.py",
+   "method": "PATCH",
+   "path": "/{user_id}",
+   "handler": "update_user",
+   "scope_check": null
+  },
+  {
+   "file": "users.py",
+   "method": "POST",
+   "path": "/{user_id}/reset-password",
+   "handler": "reset_password",
+   "scope_check": null
+  },
+  {
+   "file": "visits.py",
+   "method": "POST",
+   "path": "/site-visits/{token}/cancel",
+   "handler": "visit_public_cancel",
+   "scope_check": null
+  },
+  {
+   "file": "visits.py",
+   "method": "POST",
+   "path": "/{visit_id}/reschedule",
+   "handler": "reschedule",
+   "scope_check": null
+  },
+  {
+   "file": "visits.py",
+   "method": "POST",
+   "path": "/{visit_id}/{action}",
+   "handler": "visit_action",
+   "scope_check": null
+  },
+  {
+   "file": "visits.py",
+   "method": "PATCH",
+   "path": "/{visit_id}",
+   "handler": "visit_notes",
+   "scope_check": null
+  },
+  {
+   "file": "waivers.py",
+   "method": "POST",
+   "path": "/{waiver_id}/approve",
+   "handler": "approve_waiver",
+   "scope_check": null
+  },
+  {
+   "file": "waivers.py",
+   "method": "POST",
+   "path": "/{waiver_id}/reject",
+   "handler": "reject_waiver",
+   "scope_check": null
+  },
+  {
+   "file": "waivers.py",
+   "method": "POST",
+   "path": "/{waiver_id}/cancel",
+   "handler": "cancel_waiver",
+   "scope_check": null
+  }
+ ]
+}
