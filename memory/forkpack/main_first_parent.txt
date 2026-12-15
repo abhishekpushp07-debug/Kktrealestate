@@ -1,3 +1,53 @@
+ed83c34 Release 12.0.0: version, release notes (LIVE1 first), R12a gate report + evidence, FORK_GUIDE
+e23832e docs: root product docs (MASTER_PLAN REVISION 2026-12-15, phaseR12a, phaseBKALIFE, Q-1551/Q-1543 meter corrections)
+39c7f0d R12a: merge phase-bka5b (tag: report + lab tool line length)
+a5a72d7 R12a: re-apply phase-oabk (217a768) onto the chain's BW1R pool (squashed delta vs phase-bw1: owner-app books, history/powerful book helpers; contract r12-1 keeps the chain's sales routes + books; MC0 map union; the busy-export test stays the chain's; phase-bw1 itself not merged)
+31782cf R12a: merge phase-wps (construction block payment plans: WPF company check + WPS project scope, both kept)
+38954e7 R12a: merge phase-wpf (FORK_GUIDE: both backlog entries kept)
+3b019f6 R12a: merge phase-stp
+cedb4be R12a: merge phase-gt1
+bb23ecc R12a: merge phase-dl1
+893bb23 R12a: merge the chain (phase-bka5b); owner-app README keeps both sides (sections 13–21 + WP5), docs regenerated
+314ddcb docs: root product docs (LANE1, APUI5 Reference 2, BKA5a, PAY1, WPF2a, IMP2, BKA5b, PDF1) — docs only
+8733747 docs: FORK_GUIDE — private in.bharat.hindu / store com.kkt.owner, EXPO_PUBLIC_BACKEND_URL = billpe.com, off-box keeps 1 stamp by design
+210a999 Expo specialist: private package in.bharat.hindu + private icon set (gold Om on maroon #500718)
+8c4e507 docs: FORK_GUIDE — live = 2026-12-14 deploy (PH1 + PN1); main since last publish empty; first Android build next
+d298766 **App ki phone-build taiyaari jaanch li gayi. Sab theek hai, ab APK bana sakte hain.** ✅ - App ka naam **Hindu**, package **in.kkt.hindu**, version 1.0.0 (build 1). - App ab sirf 3 cheezon ki ijazat maangegi: internet, network aur screenshot pakadna. 5 faltu ijazatein (photos, storage, vibrate) hata di gayi hain. - App mein kahin bhi preview ka pata pakka likha hua nahi hai. Server ka pata sirf setting se aata hai. - billpe.com par app ke saare raaste maujood hain. Isliye app khulte hi crash nahi hogi. Downloads wale tile par "agle update mein" likha aayega.
+22576d5 **P10 (booking banana) ka plan pass kar diya, aur kaam shuru ho gaya.** - Builder ne website ka booking code poora padha. Wo **bina ek line badle** app se chal jayega. Koi naya hisaab nahi banega. - **PIN ki muhar:** PIN sahi daalte hi phone par 2 minute ki ek muhar lagti hai. Booking ke waqt wo muhar ek hi jhatke mein use ho jaati hai. Do booking ek saath bhejo, tab bhi sirf ek ko milegi. - Booking fail ho jaaye (jaise flat kisi aur ne le liya), to agli koshish ke liye **naya PIN** daalna padega. Ye app ke niyam mein likha jayega.
+53abcaa docs (orchestrator): phaseBKA3b requirement fix + phaseBKA3c requirement/journeys (P10 booking create)
+547af5d docs: FORK_GUIDE — phase-bka3b tagged (not on main)
+7dd82fc docs: FORK_GUIDE — phase-bka3a tagged (not on main)
+ef8acc4 docs: FORK_GUIDE — WB1 write-burst finding (S1 input)
+f25759f docs (orchestrator): phaseBKA3b requirement/journeys (P09 holds)
+5426030 docs: FORK_GUIDE backlog — IDEM1 (website idempotency replays transient answers)
+ac43c86 docs (orchestrator): MASTER_PLAN + overview + phaseAPUI5
+8f3decc docs: FORK_GUIDE — phase-wps tagged (not on main) + the WPF2-scope list
+87ddad5 WP5 (docs): P5 visibility rule — booking/payment screens by route rights, company-wide P5 reports by the P5 right, Present never; booking-level P5 route inventory
+7929f2a docs: FORK_GUIDE — phase-bka1b tagged; grid cache as S1 input
+21b9ddf docs: FORK_GUIDE — phase-bka1a tagged (not on main)
+3821d4b docs: FORK_GUIDE — phase-wpf now c37d98d (WPF2 ranking docs)
+0b8a564 docs: FORK_GUIDE — phase-wpf tagged (not on main)
+17d6d32 docs: FORK_GUIDE — main since last publish (PH1 + PN1 + tests-only + docs)
+ac32a3f docs (orchestrator): MASTER_PLAN + phaseBKA3a requirement/journeys
+f5fdf44 PN1 report: sign-in p95 2,444 → 586 ms under 10 concurrent PINs; full suite 1,738/0
+7d030b8 PN1: every PIN/lock-code bcrypt runs in a worker thread (asyncio.to_thread); same checks, lockouts, audit
+bc7d35c docs: FORK_GUIDE ops — delete the Expo dotslash cache after Expo is 200 (merge_check does it)
+2af85e6 DSK note: backup-archive slip restored + rule (dsk_upload refuses archives the app names); tooling home /root/ka/tools
+f912b95 docs: FORK_GUIDE backlog — UB-PERF: Universal PDF render 59 s CPU (S1)
+8d1f68b DSK note: /app free 1,825 → 3,263 MB; archives off-box at preview/devhistory/dsk-*, sha256-verified
+6ac3173 docs: FORK_GUIDE backlog — S1-input: Powerful report compute on the loop (+9,920 % control arm, OA-BK r1 lab)
+3636ab9 Jab tak speed ka naap chal raha hai, maine **P05, yaani booking ka naksha,** poora kar liya hai. Is kaam mein code nahi likha jaata, sirf design hota hai. Website ka booking module padh ke ye faisle kiye hain:
+5d3b939 ELT (tests only): the Emergency Lock modules hold the exclusive test lock for the whole module — their KKT lock no longer ends the other worker's sessions (-n 2: 26F+4E → 81 passed); full-suite proof = R12 gate
+8039f63 b3t (tests only): b3:369 — an email-login token's sep equals the user's current session epoch (absent only at 0); the preview company's epoch is 40 after the AP-V owner unlink (company panic, by design)
+45061f2 docs: FORK_GUIDE — Expo preview on :3001 is not under supervisor: check + restart command; merge_check does it
+f5c902b PH1 report
+49fcffd PH1: PostHog (platform analytics with session recording) starts only on a listed public, logged-out marketing page — none today; never on sign-in, ERP, portal or legal pages (fail-closed). emergent-main.js untouched. test_ph1_no_analytics runs the script under node per path
+cf31f18 docs: FORK_GUIDE — production /api/health build is 'unknown' by design (no BUILD_SHA, no git)
+2220208 Auto-generated changes
+ab0d5f9 docs: orchestrator phaseAP2/APUI/R11 docs + Expo iteration_8 (committed as written)
+c2a4732 docs: orchestrator product docs (overview ORDER, MASTER_PLAN, golden_rules, phaseAPUI2/3/4, APV, OABK, BKA) + Expo commit_log + the Expo tester's AP1/APUI2 e1_tests and iteration_83/84 (committed as written)
+f0dbc6e R11 report + gate evidence; FORK_GUIDE: Release 11 done
+979adb2 forkpack: r11 — main_r7_to_main.patch.gz regenerated (1246 files), tags/branches/SHA256SUMS
 f131247 AP-UI2 (Expo specialist): liquid-glass redesign + English
 a932193 AP-UI2 (Expo specialist): owner-app titles in English
 802b01f r11: merge main (docs: GT1, NT1 backlog)

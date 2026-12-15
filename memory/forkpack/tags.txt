@@ -1,25 +1,43 @@
+bka3d-cache-wip 19c1fab -> 19c1fab WIP BKA3d: lab evidence with the answer cache (Q-1475 Must still misses: stopped per rule 5)
 phase-a1a 4c13a07 -> 4c13a07 a1a report
 phase-a2x 38a086a -> 2c7c054 phase-a2x: CUS-1 drill vs statement over the same bookings, all statement pages, fixed active+cancelled(₹20,000) case; tests only (REQ-1350…1353). 40/40 random orders (R8 + BK3, seed-9 incl.), SA/RS 1 known R8 failure (test_a3_inv P5 scan on a flat name, class a), shuffled 0 failed, static 94 on 2c7c054. Tagged 2026-12-10 04:08 UTC.
+phase-b3t 8039f63 -> 8039f63 b3t (tests only): b3:369 — an email-login token's sep equals the user's current session epoch (absent only at 0); the preview company's epoch is 40 after the AP-V owner unlink (company panic, by design)
 phase-bk2 514c719 -> 77d429b phase-bk2: BK2 gapless demand/credit note/site visit numbers (orig tag c17c937; f77f19e after fork #1; 4e207ce after fork #3, tag object 6e67061). Re-created after fork #4 (2026-12-06 ~18:29 UTC) by GR3 with git am --3way of forkpack 0001 onto phase-release-7 (cd3112c), applied clean. Tagged 2026-12-06 18:50 UTC.
 phase-bk2-merged 8f433a3 -> d5e94a7 MG: bk2 merged into main (d5e94a7), gate PASS
 phase-bk3 8ef26d5 -> 8ef26d5 bk3: format gate — new_request leaves the waiver number to WAIVER.insert (no number parameter)
+phase-bka1a 940c534 -> 940c534 BKA1a report + evidence: Q-1454 0 differences (live-like 790, volume 810), Q-1456 +8.0/+9.2 %, lock 409; full suite 1,746/0
+phase-bka1b 0d19840 -> 0d19840 bka1b report: the price route aligns to website parity in BKA3c (WP5 ruling B)
+phase-bka3a 869201b -> 869201b BKA3a: registry codes (428 IDEMPOTENCY_KEY_REQUIRED, 409 IDEMPOTENCY_IN_PROGRESS), lab bind guard + B023; report + evidence (Q-1457 0 diffs, Q-1458 0 extra, Q-1459 0 gaps, Q-1460 median +10.0 % vs control +7.3 %, full suite 1,804/0)
+phase-bka3b 7770ef4 -> 7770ef4 BKA3b (P09): owner-app holds (hold/release/undo, hold-reasons, current hold) over the website's A3 status route; skips → the website's code as 409/403, never kept; already yours → 200 not kept. Q-1465 0 diffs, Q-1466 100/100, Q-1467 median +9.05 % (control +5.65 %), full suite 1,817/0
+phase-bka3c 93befb7 -> 93befb7 BKA3c report: README section number
+phase-bka3d 581b3eb -> 581b3eb BKA3d report + evidence (uncached on phase-lane1: parity, freshness incl. dues/reminders jobs, Q-1475 ×3, full suite)
+phase-bka5a 9d62f85 -> 9d62f85 BKA5a report + evidence (Q-1500…1505, PIN, reads/P5, PAY1, full suite)
+phase-bka5b 06b2daf -> 06b2daf BKA5b report (re-run on phase-pdf1): Q-1540..1544 pass, Q-1543 −8.3/−16.7/−16.3 points, suite 1,943 passed; lab tool lines ≤ 160
+phase-bw1 d6e3a8a -> d6e3a8a BW1 report + profile + browser proof
+phase-bw1r 31f8ff1 -> 31f8ff1 BW1R report: 128-export comparison (1 row-order-only diff, cause measured), busy 52×202 0×504, full suite 1,925 passed
 phase-cm b94b0c7 -> 555746e phase-cm: a read-model flush never consumes another company's marks (CM, REQ-1257…1266). Fix commit dd22b23 + report 555746e on main b5692e6. Q-282 matrix alone 10/10 (5 rs + 5 sa); Q-283 regression tests main 5 fail / cm 7/7; Q-284 every p95 equal or better; Q-285 full sa 1595/0, rs 1595 + 2 load flakes green alone 3/3 (also on main), isolation 0 leaks, boot PASS. Trial merge onto oa2 conflict-free, merged CM+BK2/OA1/OA2 tests 50/0 sa+rs. Report memory/qa/phaseCM/cm_fix_report.md. Tagged 2026-12-07 08:32 UTC.
 phase-cm-merged e495622 -> 4b59ef7 MG: cm merged into main (4b59ef7), gate PASS
 phase-cm-merged-attempt1 e3a38ef -> 5bd07fa MG attempt 1 (superseded: final suite found the unregistered owner-app error codes; main reset to pre-merge-oa2)
+phase-dl1 96812e4 -> 3ea4680 DL1: FIN-1 Total deal (incl. charges) label + definition; full suite sa 4x1 1,732 passed + 2 sparse-worktree reruns green
 phase-el1 dc86321 -> dc86321 EL1 report: REQ/journey → check table, lab meters, gate
 phase-el1-r1 1872685 -> 1872685 EL1-r1 report: Q-317 0.51 s, correct-PIN timing unchanged
 phase-el1-r2 6277aad -> 8d3246f EL1-r2: LOCK_GEN — a stale LOCKED read never writes the old state back; EL tester files one at a time
 phase-el2 a2bb9da -> a2bb9da EL2: the card's Save says why when disabled (REQ-216); report
 phase-el2-r1 e0e50ca -> e0e50ca EL2-r1 report + lab evidence
+phase-elt 5d3b939 -> 5d3b939 ELT (tests only): the Emergency Lock modules hold the exclusive test lock for the whole module — their KKT lock no longer ends the other worker's sessions (-n 2: 26F+4E → 81 passed); full-suite proof = R12 gate
 phase-f2m f892c28 -> f892c28 f2m: FIN-2 cheques in hand = definitions.cheques_in_hand(period end), whatever the cheque date (REQ-1327/1328)
 phase-gs 1cff651 -> 5cfb5d4 phase-gs: tools/golden.sh exec's uvicorn so $! is the server; stop() waits for a free port (max 20 s) or fails loudly. Proof: record x2 back to back, base2 recorded both times, port 8061 free after all 4 stops, noise 0 paths. Tools only. Tagged 2026-12-10 19:21 UTC.
+phase-gt1 a2dcdcb -> f491326 GT1: tools/lab/p5_web.sh gate row-7 runner; full suite green
 phase-ha-merged 02cf7c6 -> d8504bd HA: ha merged into main (d8504bd), gate PASS
 phase-ha-r1-merged a8b0276 -> dd75a5c HA-r1: ha-r1 merged into main (dd75a5c), gate PASS
+phase-imp1 e6c1e0d -> e6c1e0d IMP1 report + evidence (code + data proof, round trip before / after, full suite); FORK_GUIDE: IMP1 fixed
+phase-imp2 38bdac6 -> 38bdac6 IMP2 report + full suite; FORK_GUIDE: IMP2 fixed
 phase-ka 664e8eb -> 936a06c KA: uvicorn 0.27.1 (no dropped calls), on phase-oa2-r1 99c8f00
 phase-ka-merged fc7dd88 -> 658dc99 MG: ka (phase-ka-r2 + reports) merged into main (658dc99), uvicorn 0.27.1 in the preview env, gate PASS
 phase-ka-merged-attempt1 31b035e -> 88a36c0 MG attempt 1 (superseded: final suite found the unregistered owner-app error codes; main reset to pre-merge-oa2)
 phase-ka-r1 7de3d6c -> bb2d44d KA-r1: phase-ka's 2 commits rebased onto phase-oa2-r2 (old phase-ka 664e8eb -> 936a06c kept)
 phase-ka-r2 1f53536 -> f365266 KA-r2: ka (3 commits) rebased onto phase-oa2-r3
+phase-lane1 5f9e65d -> 5f9e65d LANE1 report + evidence (Q-1490…1493, full suite)
 phase-oa1 c9484f9 -> 076e6f7 phase-oa1: owner app link/approve/unlink (orig tag f95a751; c38064f after fork #1; 58f68c0 after fork #3, tag object 4ad7fec). Re-created after fork #4 (2026-12-06 ~18:29 UTC) by GR3 with git am --3way of forkpack 0002 onto phase-bk2, applied clean. Tagged 2026-12-06 18:50 UTC.
 phase-oa1-merged 5cf64be -> 199bb36 MG: oa1 merged into main (199bb36), gate PASS
 phase-oa2 dbf8d3c -> be43177 phase-oa2: owner-app pipeline + first 5 reports (the 2 Must misses Q-243/Q-248 are met by phase-oa2-r1) (orig tag aaa9f24; e083069 after fork #1; f624c50 after fork #3, tag object 031c136). Re-created after fork #4 (2026-12-06 ~18:29 UTC) by GR3 with git am --3way of forkpack 0003 onto phase-oa1, applied clean. Tagged 2026-12-06 18:50 UTC.
@@ -31,12 +49,19 @@ phase-oa2-r3 027b446 -> 63371c2 OA2-r3: owner-app error codes registered + regis
 phase-oa2r4-merged 11b912a -> d54acfe OA2-r4: owner-app lane merged into main (d54acfe), gate PASS
 phase-oa2r5-merged 7c046fc -> ffd6fcf OA2-r5: fair owner-app lane merged into main (ffd6fcf), gate PASS
 phase-oa3a b13a9e6 -> 2a510e9 phase-oa3a: owner-app reports group 2 (CUS-1, SAL-1, UNI-BOOK, CASH-DAY, HISTORY). Reduced gate: tie-outs 0 diffs, P5/perm/cache/isolation PASS, Q-243 PASS, Q-252 +6.2 %, r4/r5 PASS, boot, sa 1671, static 111, docs --check. Deviations D1-D4 in memory/qa/phaseOA3a/oa3a_report.md. Tagged 2026-12-10 17:35 UTC.
+phase-oabk 217a768 -> 217a768 OA-BK finish: books helper lives in routers (import hygiene); MC0 map + audit exemption for /books; labs (Q-252 set-up, drain between arms, token refresh, one-copy A/B cache clear); BW1 busy test in a fresh interpreter; report (Q-1450 app-books +1.8 %, full suite 1,786/0)
 phase-oadoc 5654402 -> 34c8493 OADOC: owner-app contract fixes + every figure key's unit (REQ-1420)
 phase-oadr cd9ab97 -> 6d2c84b OA-DR: owner-app drill (REQ-1396…1400)
 phase-oahl 6d9662e -> 93cbc06 OA-HL: catalog headline from a warm cache only (REQ-1421/1422)
 phase-ob 3b7f263 -> 84351fc phase-ob: off-box code backup to Supabase (tools/offbox_backup.py + test, 0 app files; REQ-1354…1360). Re-tagged (3rd) on 84351fc: keep 1 stamp + 10 %-of-plan cap (preview and prod share one project). Earlier: cabd1b9, 4fa7d31. 6 tests + ruff green on 84351fc. Tagged 2026-12-09 23:04 UTC.
 phase-ob-r1 dbc02b7 -> d589589 phase-ob-r1: tests only. test_main_exits_before_any_supabase_call_when_not_preview restores MONGO_URL/DB_NAME through monkeypatch; ob.main() set them to a dead DB and poisoned later tests in the same worker (R9 sa shard 1). Tagged 2026-12-10 20:07 UTC.
+phase-ob2 20d9512 -> 20d9512 OB2 report
+phase-ob2r1 a52a3c3 -> a52a3c3 OB2-r1 report
 phase-p5t c1494de -> e9498f1 phase-p5t: P5 scans match P5 labels/headers/figures, never identity names (tests only; REQ-1361…1363). Failing R8 order 413 passed; M1 + M2 mutations caught; static 58. Tagged 2026-12-10 17:55 UTC.
+phase-pay1 0a5151e -> 0a5151e PAY1 report + evidence (Q-1510, Q-1511, BKA5a parity, WPF2, full suite)
+phase-pdf1 4c3a965 -> 4c3a965 PDF1 report: Q-1550 2,308 pairs 0 diff; Q-1551 (new meter) after −1.8/−11.4/+1.0 points; idle pool 0 CPU; crash 500 + recovery; suite 1,929 passed
+phase-ph1 429d8ce -> 49fcffd PH1: no PostHog on sign-in/ERP/legal pages (fail-closed); emergent-main.js untouched
+phase-pn1 f5fdf44 -> f5fdf44 PN1 report: sign-in p95 2,444 → 586 ms under 10 concurrent PINs; full suite 1,738/0
 phase-r8f1-merged f868472 -> 78e2b4c R8 D1: r8f1 merged (78e2b4c), gate PASS
 phase-release-10 d3978d5 -> 191a4a1 Release 10: Emergency Lock (EL1-r1 + EL2) + a1a jewels
 phase-release-10.1 b9f76c8 -> 28e73a0 R10.1 patch: EL2-r1
@@ -45,10 +70,15 @@ phase-release-11 e37c136 -> f131247 Release 11: OA-DR + MX(-r2) + OADOC + OA-HL 
 phase-release-7 296d616 -> cd3112c phase-release-7: Release 7 (orig tag e82003a, published 2026-12-05; a6bdb26 after fork #1; 95ea52b after fork #3). Re-created after fork #4 (2026-12-06 ~18:29 UTC) on cd3112c 'post fork init'. This commit ALSO carries the TF test work (backend/tests/sample_hosts.py, tests/preview_url.py, 27 reworked test files) and the docs made after 95ea52b (ce9a958, 274ee97, later edits) plus the fork-#4 host rewrite in docs/test reports; the app code equals Release 7 (GR3 class-d paths vs old 95ea52b: 0). Tagged 2026-12-06 18:49 UTC by GR3.
 phase-release-8 e9a27f3 -> 4dd911f Release 8: gate PASS (code 78e2b4c; D1 fixed during the gate)
 phase-release-9 6d9f81d -> bf99b37 phase-release-9: R8 + bk3 f2m a2x ob oa3a p5t ub5 gs ob-r1 (+ main docs). Gate 12 rows passed on fc8696e (app code), docs-only merge bf99b37. Tagged 2026-12-10 23:50 UTC.
+phase-stp 28f7961 -> 28f7961 STP report
 phase-tf cfbbb7b -> cd3112c phase-tf: fork-proof tests (TF). Commit cd3112c 'post fork init' (fork #4 committed the TF files; same commit as phase-release-7; no follow-up commit needed). Proofs: JRN-686 quick 167/167; JRN-687/688 simulated fork longer/shorter slug 167/167 each; JRN-689/721 + Q-280: 0 hits of 8 real slugs in backend/tests, backend/e1_tests, tests/ (FORK_GUIDE has the fork-#4 host: rewrite ran); TF files in cd3112c = rewrite.py dry-run output for 25/27, 2 differ by import placement only (hand fix-ups in test_round3.py, test_first_launch.py, accepted); JRN-690/Q-262 collect-only ids 1582/562 identical; JRN-691/Q-263 GR3 class d = 0 vs old 95ea52b; format_gate + round3 on main rs 33/0, sa 33/0. Q-264 met for every TF-touched test (full_sa 1588/0; full_rs 1 failure = test_connection_matrix_all_green only). test_connection_matrix_all_green fails PRE-EXISTING on R7 code too: alone, pre-TF tree 95ea52b 2/6 failed (rs 0/3, sa 2/3), main 4/6 failed (rs 1/3, sa 3/3) in interleaved control runs, plus 2/3 failed alone earlier; same signature (+1 booking, +Rs 42 L on home_widgets); test, tool, conftest and its import closure are byte-identical in both trees. Tracked in pocket CM. Report: memory/qa/phaseTF/tf_report.md. Tagged 2026-12-06 20:35 UTC.
 phase-to-merged 386ad60 -> 248d43e TO: test-order leak fix merged into main (248d43e), gate PASS
 phase-to2-merged 6db1bb2 -> a469c01 TO2: to2 merged into main (a469c01), gate PASS
 phase-ub5 717a045 -> fa79357 phase-ub5: the Universal book needs its right AND the P5 right (API 403 on every /api/universal route, hub entry hidden, Access line also_needs; Cash wording for other companies). Customer status unchanged. Changed-module 122/0, sa 1666/0, static 50, harness vs R8 384/0 diffs, FIN 396/0, hub screenshot Account-only clean. Tagged 2026-12-10 19:08 UTC.
+phase-wp5 87ddad5 -> 87ddad5 WP5 (docs): P5 visibility rule — booking/payment screens by route rights, company-wide P5 reports by the P5 right, Present never; booking-level P5 route inventory
+phase-wpf c37d98d -> c37d98d docs: WPF2 ranking — flat_cost.apply_many first (orchestrator)
+phase-wpf2a 0469e5b -> 0469e5b WPF2a report + full suite; FORK_GUIDE: WPF2a fixed
+phase-wps 9bcd187 -> 9bcd187 WPS report + evidence: 1,271/1,272 byte-equal + 1 accepted equal; partner 295/295 → 404; full suite 1,765/0; WPF2-scope list (unprobed project-id writes first)
 pre-merge-bk2 a127567 -> 5d8befd MG: main before merging bk2
 pre-merge-cm 35ed0e5 -> b7bf33f MG: main before merging cm (attempt 2)
 pre-merge-cm-attempt1 93bac2c -> 44f8994 MG attempt 1 (superseded: final suite found the unregistered owner-app error codes; main reset to pre-merge-oa2)

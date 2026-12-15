@@ -1,4 +1,4 @@
-# Fork pack: rebuild main (Release 8 candidate, after MG) inside /app (regenerated 2026-12-07, phase MG)
+# Fork pack: rebuild main (Release 12, phase-release-12) inside /app
 
 After phase MG every branch (bk2, oa1, oa2 = phase-oa2-r3, ka = phase-ka-r2, cm) is merged into main. This pack rebuilds main's tree
 from phase-release-7 (cd3112c) after a platform fork. Full history (all branches + tags, incl. *-attempt1) is in the bundle
