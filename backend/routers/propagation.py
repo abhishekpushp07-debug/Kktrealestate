@@ -50,6 +50,7 @@ async def list_refunds(
     if status:
         q["status"] = {"$in": status.split(",")}
     if project_id:
+        ensure_project_access(user, project_id)  # WPS: not another project's rows
         q["project_id"] = project_id
     res = await paginate(
         db.refunds, q, params, params.sort_spec(["created_at", "paid_date", "amount_paise", "status"], "-created_at")

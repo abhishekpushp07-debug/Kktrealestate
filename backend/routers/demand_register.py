@@ -444,6 +444,8 @@ async def register(
     stale_days: int | None = None,
     user: dict = Depends(require("demands.register.view")),
 ):
+    if project_id:
+        ensure_project_access(user, project_id)  # WPS: a project outside the scope is 404
     if basis not in ("raised", "due"):
         raise ApiError(400, "basis must be raised | due", "UNKNOWN_PARAM")
     q, field, today = _filter(
@@ -605,6 +607,8 @@ async def calendar(
 async def kpis(
     project_id: str | None = None, block_id: str | None = None, user: dict = Depends(require("demands.register.view"))
 ):
+    if project_id:
+        ensure_project_access(user, project_id)  # WPS: a project outside the scope is 404
     today = clock.today_iso()
     base = {
         "company_id": user["company_id"],

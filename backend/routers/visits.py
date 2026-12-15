@@ -13,7 +13,7 @@ from pydantic import Field, field_validator
 
 from core import company_scope as cs
 from db import db
-from deps import JWT_SECRET, enforce_rate_limit, project_scope_filter, require, require_any
+from deps import JWT_SECRET, enforce_rate_limit, ensure_project_access, project_scope_filter, require, require_any
 from models_out import VisitsOutPage
 from routers.notifications import notify_roles
 from services import clock, ttlcache
@@ -849,6 +849,7 @@ async def list_visits(
 ):
     q = {"company_id": user["company_id"], **project_scope_filter(user)}
     if project_id:
+        ensure_project_access(user, project_id)  # WPS: not another project's rows
         q["project_id"] = project_id
     if status:
         q["status"] = status
@@ -886,6 +887,7 @@ async def export_visits(
 ):
     q = {"company_id": user["company_id"], **project_scope_filter(user)}
     if project_id:
+        ensure_project_access(user, project_id)  # WPS: not another project's rows
         q["project_id"] = project_id
     if status:
         q["status"] = status
@@ -940,6 +942,7 @@ async def calendar(
 ):
     q = {"company_id": user["company_id"], "date": {"$gte": date_from, "$lte": date_to}, **project_scope_filter(user)}
     if project_id:
+        ensure_project_access(user, project_id)  # WPS: not another project's rows
         q["project_id"] = project_id
     items = await db.site_visits.find(q, {"_id": 0}).sort([("date", 1), ("slot_start", 1)]).to_list(2000)
     projects = await db.projects.find(

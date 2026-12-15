@@ -278,6 +278,7 @@ async def list_open_demands(
     if status:
         q["status"] = {"$in": status.split(",")}
     if project_id:
+        ensure_project_access(user, project_id)  # WPS: not another project's rows
         q["project_id"] = project_id
     if block_id:
         q["block_id"] = block_id

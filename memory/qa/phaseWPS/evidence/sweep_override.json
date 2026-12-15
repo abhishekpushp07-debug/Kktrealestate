@@ -1,0 +1,39 @@
+{
+ "override": [
+  {
+   "file": "inventory.py",
+   "line": 372,
+   "fn": "summary"
+  },
+  {
+   "file": "inventory.py",
+   "line": 387,
+   "fn": "_flats"
+  },
+  {
+   "file": "payments.py",
+   "line": 281,
+   "fn": "list_open_demands"
+  },
+  {
+   "file": "propagation.py",
+   "line": 52,
+   "fn": "list_refunds"
+  },
+  {
+   "file": "visits.py",
+   "line": 852,
+   "fn": "list_visits"
+  },
+  {
+   "file": "visits.py",
+   "line": 889,
+   "fn": "export_visits"
+  },
+  {
+   "file": "visits.py",
+   "line": 943,
+   "fn": "calendar"
+  }
+ ]
+}

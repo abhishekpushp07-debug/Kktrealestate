@@ -9,7 +9,7 @@ from datetime import date, timedelta
 from fastapi import APIRouter, Depends, Request, Response
 
 from db import db
-from deps import report_scope_filter, require
+from deps import ensure_project_access, report_scope_filter, require
 from routers.reports import INTERNAL_KEY, _company, _dates, _scope, _strict_params, handoff, respond
 from services import clock, definitions
 from services import pdf as _pdf
@@ -1307,6 +1307,8 @@ async def site_visits(
     format: str | None = None,
     user: dict = Depends(require("reports.site_visit_conversion.view")),
 ):
+    if project_id:
+        ensure_project_access(user, project_id)  # WPS: a project outside the scope is 404
     _strict_params(request, {"from_date", "to_date", "project_id", "group_by"})
     f, t = _dates(from_date, to_date)
     cid = user["company_id"]
@@ -1507,6 +1509,8 @@ async def construction_vs_plan(
     format: str | None = None,
     user: dict = Depends(require("reports.construction_vs_plan.view")),
 ):
+    if project_id:
+        ensure_project_access(user, project_id)  # WPS: a project outside the scope is 404
     _strict_params(request, {"project_id", "block_id"})
     cid = user["company_id"]
     _, projects, _ = await _names(cid)
@@ -1850,6 +1854,8 @@ async def discount_register(
 ):
     """List price − agreed price = discount, per booking (booking date in range), grouped by booking / sales person /
     project / month. A record only: it never moves money."""
+    if project_id:
+        ensure_project_access(user, project_id)  # WPS: a project outside the scope is 404
     from services import discount as DSC
 
     _strict_params(request, {"from_date", "to_date", "project_id", "group_by"})

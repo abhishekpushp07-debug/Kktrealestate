@@ -135,6 +135,8 @@ async def stage_usage(stage_id: str, user: dict = Depends(require("masters.const
 async def list_stage_plans(
     project_id: str | None = None, block_id: str | None = None, user: dict = Depends(require("masters.stage_plan.view"))
 ):
+    if project_id:
+        ensure_project_access(user, project_id)  # WPS: a project outside the scope is 404
     from services.stage_plan_migration import ensure_booking_stage
 
     await ensure_booking_stage(user["company_id"])
@@ -359,6 +361,8 @@ async def list_structured(
     block_id: str | None = None,
     user: dict = Depends(require("masters.payment_plan.view")),
 ):
+    if project_id:
+        ensure_project_access(user, project_id)  # WPS: a project outside the scope is 404
     q = {
         "company_id": user["company_id"],
         "is_active": True,

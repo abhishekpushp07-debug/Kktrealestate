@@ -1798,6 +1798,8 @@ async def service_sla(
     format: str | None = None,
     user: dict = Depends(require("reports.service_sla.view")),
 ):
+    if project_id:
+        ensure_project_access(user, project_id)  # WPS: a project outside the scope is 404
     _strict_params(request, {"to_date", "from_date", "project_id"})
     f, t = _dates(from_date, to_date)
     q = {"company_id": user["company_id"], "created_at": clock.day_range(f, t)}
@@ -1908,6 +1910,8 @@ async def construction_progress(
     format: str | None = None,
     user: dict = Depends(require("reports.construction_vs_plan.view")),
 ):
+    if project_id:
+        ensure_project_access(user, project_id)  # WPS: a project outside the scope is 404
     _strict_params(request, {"project_id"})
     q = {"company_id": user["company_id"]}
     if project_id:
