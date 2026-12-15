@@ -15,6 +15,7 @@ python tools/lab/wpf2a_lab.py cmp --base B.json --db A.json --out F.json"""
 import argparse
 import json
 import sys
+import time
 import uuid
 from datetime import date, timedelta
 from pathlib import Path
@@ -123,7 +124,11 @@ REUSE = {
 
 
 def web(L, m, path, who, body):
-    st, js, _ = L.call(m, "/api" + path, L.tok[who], body, hdr={"Idempotency-Key": uuid.uuid4().hex})
+    for _ in range(6):  # the per-minute write limit (429 SLOW_DOWN) after the seed: wait it out, then the real answer
+        st, js, _ = L.call(m, "/api" + path, L.tok[who], body, hdr={"Idempotency-Key": uuid.uuid4().hex})
+        if st != 429:
+            break
+        time.sleep(15)
     return st, js if isinstance(js, dict) else {"list": js}
 
 
@@ -229,8 +234,8 @@ def seed(a) -> dict:
                 r = web(L, "POST", f"/parking/{s['id']}/attach", "owner", {"flat_id": f["id"]})
                 if r[0] in (200, 201):
                     out["parking attached"] = out.get("parking attached", 0) + 1
-    for blk in L.db.blocks.find({"company_id": L.home}, {"_id": 0}).sort("id", 1):  # 3 fresh stages per tower
-        for _ in range(3):
+    for blk in L.db.blocks.find({"company_id": L.home}, {"_id": 0}).sort("id", 1):  # 4 fresh stages per tower
+        for _ in range(4):
             b = L.db.blocks.find_one({"id": blk["id"]}, {"_id": 0})
             nxt = _next_seq(L, b)
             if nxt is None:
