@@ -1,0 +1,184 @@
+{
+ "probes": [
+  {
+   "write": "loan schedule",
+   "path": "/project-loans/0444c1ca-e69f-440b-a499-f353be616799/schedule",
+   "status": 200,
+   "code": null,
+   "detail": "None",
+   "record_changed": false,
+   "counts_changed": [
+    "audit_logs (the record)"
+   ],
+   "verdict": "open"
+  },
+  {
+   "write": "loan disbursement",
+   "path": "/project-loans/0444c1ca-e69f-440b-a499-f353be616799/disbursements",
+   "status": 201,
+   "code": null,
+   "detail": "None",
+   "record_changed": false,
+   "counts_changed": [
+    "loan_disbursements",
+    "audit_logs (the record)"
+   ],
+   "verdict": "open"
+  },
+  {
+   "write": "loan repayment done",
+   "path": "/project-loans/0444c1ca-e69f-440b-a499-f353be616799/repayments/04e703af-8ce0-4da5-9d57-b8477bb8e33f/done",
+   "status": 200,
+   "code": null,
+   "detail": "None",
+   "record_changed": false,
+   "counts_changed": [
+    "audit_logs (the record)"
+   ],
+   "verdict": "open"
+  },
+  {
+   "write": "loan repayment move",
+   "path": "/project-loans/0444c1ca-e69f-440b-a499-f353be616799/repayments/bbfa1f97-4bb0-40d1-a416-8e1cedd101b7",
+   "status": 200,
+   "code": null,
+   "detail": "None",
+   "record_changed": false,
+   "counts_changed": [
+    "audit_logs (the record)"
+   ],
+   "verdict": "open"
+  },
+  {
+   "write": "milestone complete",
+   "path": "/blocks/19ba7fa1-03f6-4b4a-b594-20d7afc35e2f/milestones/5/complete",
+   "status": 404,
+   "code": "NOT_FOUND",
+   "detail": "Project not found",
+   "record_changed": false,
+   "counts_changed": [],
+   "verdict": "closed"
+  },
+  {
+   "write": "milestone undo",
+   "path": "/blocks/19ba7fa1-03f6-4b4a-b594-20d7afc35e2f/milestones/4/undo",
+   "status": 200,
+   "code": null,
+   "detail": "None",
+   "record_changed": true,
+   "counts_changed": [
+    "audit_logs (the record)"
+   ],
+   "verdict": "open"
+  },
+  {
+   "write": "construction undo",
+   "path": "/blocks/19ba7fa1-03f6-4b4a-b594-20d7afc35e2f/construction/undo",
+   "status": 200,
+   "code": null,
+   "detail": "None",
+   "record_changed": true,
+   "counts_changed": [
+    "audit_logs (the record)"
+   ],
+   "verdict": "open"
+  },
+  {
+   "write": "block stage sequence",
+   "path": "/blocks/8c8d8d49-1575-45d7-86b0-70f09cc71917/stage-sequence",
+   "status": 200,
+   "code": null,
+   "detail": "None",
+   "record_changed": true,
+   "counts_changed": [
+    "audit_logs (the record)"
+   ],
+   "verdict": "open"
+  },
+  {
+   "write": "project stage sequence",
+   "path": "/projects/8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a/stage-sequence",
+   "status": 200,
+   "code": null,
+   "detail": "None",
+   "record_changed": true,
+   "counts_changed": [
+    "audit_logs (the record)"
+   ],
+   "verdict": "open"
+  },
+  {
+   "write": "plan unassign",
+   "path": "/payment-plan-assignments/0ebf37e3-3343-4721-b6dd-4d8d413070ff",
+   "status": 200,
+   "code": null,
+   "detail": "None",
+   "record_changed": true,
+   "counts_changed": [
+    "audit_logs (the record)"
+   ],
+   "verdict": "open"
+  },
+  {
+   "write": "booking plan change",
+   "path": "/bookings/1bf1a971-8125-40f0-862f-e3a6914b4cd4/payment-plan",
+   "status": 200,
+   "code": null,
+   "detail": "None",
+   "record_changed": true,
+   "counts_changed": [
+    "demands",
+    "ledger_entries",
+    "audit_logs (the record)"
+   ],
+   "verdict": "open"
+  },
+  {
+   "write": "cash opening undo",
+   "result": "company-level (no project on the record)",
+   "record_keys": [
+    "amount_paise",
+    "company_id",
+    "created_at",
+    "created_by",
+    "created_by_name",
+    "date",
+    "id",
+    "remarks"
+   ]
+  },
+  {
+   "write": "contra undo",
+   "result": "company-level (no project on the record)",
+   "record_keys": [
+    "amount_paise",
+    "bank_account_id",
+    "bank_name",
+    "by_name",
+    "company_id",
+    "created_at",
+    "created_by",
+    "date",
+    "deleted_at",
+    "id",
+    "is_active",
+    "kind",
+    "remarks",
+    "updated_at",
+    "version"
+   ]
+  }
+ ],
+ "open": [
+  "loan schedule",
+  "loan disbursement",
+  "loan repayment done",
+  "loan repayment move",
+  "milestone undo",
+  "construction undo",
+  "block stage sequence",
+  "project stage sequence",
+  "plan unassign",
+  "booking plan change"
+ ]
+}
