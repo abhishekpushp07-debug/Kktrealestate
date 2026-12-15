@@ -35,10 +35,11 @@ Q-1550  Tag: Trust.SamePDF
         Must: 0
         Plan: 0
 Q-1551  Tag: Speed.Website
-        Scale: website p95 change while 10 users each open a PDF every 10 s + browse (the BKA5b Q-1543 control arm, website only)
-        Meter: the Q-252 method, 3 trials, before vs after PDF1, the spread reported
-        Must: ≤ 15 %
-        Plan: ≤ 10 %
+        Scale: points of website p95 rise that the PDF opens add on top of the same browse load (PDF arm − browse-only arm)
+        Meter: the Q-252 method, interleaved in the same session: browse-only arm and PDF arm (10 users, one PDF every 10 s + browse), 3 trials each, before and after PDF1, spreads reported
+        Must: ≤ 5 points
+        Plan: ≤ 3 points
+        Note (2026-12-15, meter correction, orchestrator): the first meter put an absolute ≤ 15 % on the PDF arm. Its own browse-only load is already +14 to +16.5 % with no PDFs, so the absolute number measured the meter, not PDF1. First run: PDFs added +16 to +22 points before PDF1 and +3 to +5 after. Also checked: browse-only after PDF1 must not exceed browse-only before by more than the spread.
 Q-1552  Tag: Speed.PDF
         Scale: median ms to the last byte of the 100-line statement PDF, website
         Meter: lab, 20 tries

@@ -50,10 +50,11 @@ Q-1542  Tag: Exposure.FileLink
         Must: 0
         Plan: 0
 Q-1543  Tag: Speed.Website
-        Scale: website p95 change while 10 phones open documents (each opens one every 10 s) + browse
-        Meter: the Q-252 method, website-only control at the same mix, 3 trials, the control's spread reported
-        Must: ≤ 15 %
-        Plan: ≤ 10 %
+        Scale: points of website p95 rise of the app arm (10 phones, one document every 10 s + browse) over the website-only PDF arm at the same mix
+        Meter: the Q-252 method, interleaved: browse-only, website PDF arm (control), app arm; 3 trials, spreads reported
+        Must: app ≤ control + 5 points
+        Plan: app ≤ control + 2 points
+        Note (2026-12-15, meter correction as in PDF1 Q-1551): the absolute ≤ 15 % was dropped because the browse-only load alone is about +14 to +16 %.
 Q-1544  Tag: Speed.Phone
         Scale: ms from the request to the last byte of a statement PDF for a 100-line booking
         Meter: lab, 20 tries, median

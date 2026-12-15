@@ -1,5 +1,38 @@
 # MASTER PLAN: ERP complete → full app → guide + APK (owner 2026-12-12)
 
+## REVISION 2026-12-15: two tracks after Release 12a (supersedes the order below where they differ)
+- Owner 2026-12-15: "बनाओ, फिर final plan with the pockets." He asked when the app work starts. Decision (orchestrator, owner gave full authority): split R12 into R12a and R12b, so the app can start before the ERP block ends. The owner's quality order is kept: every app screen is built on server routes that are already released and gated.
+- Why: the app's preview talks to the preview backend, which runs main. The new owner-app routes live only on pocket branches, so no app screen can be built or tested on them until they are on main.
+- **Status 2026-12-15:**
+  - done: P01–P12, plus PAY1, IMP1, WPF2a, OB2, IMP2, OB2-r1, LANE1;
+  - in progress: P13 (BW1R → PDF1 → BKA5b).
+- **ERP track (web_app_dev), in order:**
+  1. **P13:** BW1R (BW1 onto the chain) → PDF1 (website PDFs off the loop, byte-equal) → BKA5b (documents API).
+  2. **R12a, integration + full release gate:**
+     - merge every accepted pocket into main in ancestry order, OA-BK included;
+     - the heavy gate (full suite, MX, FIN golden, Universal 41 laws, scope labs, off-box restore);
+     - the independent e2e tester.
+     After it, main is release-quality, so a deploy is safe; nothing goes live until the owner deploys.
+  3. **P14:** the lifecycle API (cancel, agreement, other charges, waiver, transfer, swap, complete, refunds).
+  4. **P15:** owner-app write security, plus WPF2b (the rest of the scope backlog) and FLK1.
+  5. **P16:** capacity S1 (10,000 staff, heavy Powerful compute, grid cache, write bursts, the LANE1 plan), plus RB1 if a no-transaction path can reach live.
+  6. **R12b:** integration + the heavy gate + the e2e tester, then the owner Republishes.
+- **App track (e1_expo_frontend_dev), starts after R12a. It runs in parallel with P14–P16 and only touches /app/mobile:**
+  1. **A-UI5:** the Liquid Satin Glass material system plus Reference 2 (FLUX video), done first so every new screen is born in it (phaseAPUI5).
+  2. **P18:** the app foundation for writes (the PIN stamp flow, Idempotency-Key, retries, every error code shown in plain English, lock/curtain on writes).
+  3. **P19:** downloads (books) UI.
+  4. **P20–P21:** Present mode (projects, building view, flat card, customer cost sheet; P5-free).
+  5. **P22–P24:** the booking wizard (customer → price & plan → confirm + create).
+  6. **P25:** bookings list + detail.
+  7. **P26:** payments.
+  8. **P27:** documents + share.
+  9. **P28:** lifecycle actions. This needs P14 on main, so it waits for R12b.
+  10. **P29:** app-wide quality + the final app test (the e2e tester + the owner's phone checklist).
+  11. **P30:** the HANDOFF guide + the test APK.
+  12. **P31:** the final private APK (Hindu / in.bharat.hindu) + the store AAB (KKT Owner / com.kkt.owner).
+- **After both tracks:** the KKT customer website (parked), then the startup/SaaS edition.
+- **Deploy windows:** before R12a, a deploy = live unchanged. After R12a = R12a goes live. After R12b = everything.
+
 Owner's order (binding):
 1. Finish the ERP completely first, including every server route the app needs, released as R12.
 2. Then build the whole app.
