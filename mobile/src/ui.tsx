@@ -89,6 +89,22 @@ export function Button(p: {
           style={StyleSheet.absoluteFill}
         />
       )}
+      {kind === "danger" && (
+        // AP-UI5 danger glass: a deep red lens with a top gloss (the action and its rule are unchanged)
+        <LinearGradient
+          colors={[colors.error, "#7F1D1D"]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 1 }}
+          style={[StyleSheet.absoluteFill, { borderRadius: 12 }]}
+        />
+      )}
+      {kind !== "ghost" && (
+        <LiquidSkin
+          radius={12}
+          accent={kind === "danger" ? colors.error : undefined}
+          strength={kind === "quiet" ? 0.6 : 0.9}
+        />
+      )}
       {p.busy ? (
         <PulseDots
           color={

@@ -2,16 +2,28 @@ import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { Linking, Modal, Pressable, ScrollView, Text, View } from "react-native";
+import {
+  Linking,
+  Modal,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 
 import { isBoss, useSession } from "@/src/session";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 import Animated, {
+  cancelAnimation,
   runOnJS,
   useAnimatedStyle,
   useSharedValue,
+  withRepeat,
   withSpring,
+  withTiming,
 } from "react-native-reanimated";
+import { LinearGradient } from "expo-linear-gradient";
 
 import { BAR_SPACE } from "@/src/bar";
 import { VARIANT, WEBSITE } from "@/src/config";
@@ -23,7 +35,7 @@ import {
   Toggle,
   useHideBar,
 } from "@/src/kit";
-import { GlassSheen, LiquidBackground } from "@/src/motion";
+import { GlassSheen, LiquidBackground, useCalm } from "@/src/motion";
 import {
   appCalmPref,
   flipNight,
@@ -39,6 +51,7 @@ import {
 import { Button, Header } from "@/src/ui";
 import { ElasticThread } from "@/src/ui/liquid/ElasticThread";
 import { LiquidSwitch } from "@/src/ui/liquid/LiquidSwitch";
+import { LiquidSkin } from "@/src/ui/liquid/Skin";
 
 // AP-UI4: Glass (default: navy page + pastel glass), Night (navy + smoky glass), System (Glass, or Night when
 // the phone is dark). The stored ids stay "light" / "dark" / "system", so an old "light" opens as Glass.
@@ -203,20 +216,38 @@ function StoreLinks() {
 }
 
 // Swipe to unlink: dragging the knob to the end opens the same one confirm as before.
+// AP-UI5 danger look (the Hold-to-Unlock tile of Reference 2): a thick glass track with an iridescent rim and a
+// red caustic, a fill that follows the knob with a soft ripple while it is held, and a rounded-square glass
+// knob with a glossy droplet. The gesture rule (drag past 85 % of the track) and the result are unchanged.
 function SwipeToUnlink({ onDone }: { onDone: () => void }) {
   const styles = useStyles();
+  const { colors } = useTheme();
+  const calm = useCalm();
   const [w, setW] = useState(0);
   const x = useSharedValue(0);
+  const held = useSharedValue(0); // visual only: the ripple while the knob is held
   const max = Math.max(0, w - 56);
   const pan = Gesture.Pan()
+    .onBegin(() => {
+      held.value = calm ? 0 : withRepeat(withTiming(1, { duration: 1100 }), -1, false);
+    })
     .onUpdate((e) => {
       x.value = Math.min(max, Math.max(0, e.translationX));
     })
     .onEnd(() => {
       if (x.value > max * 0.85) runOnJS(onDone)();
       x.value = withSpring(0, { damping: 16, stiffness: 220 });
+    })
+    .onFinalize(() => {
+      cancelAnimation(held);
+      held.value = withTiming(0, { duration: 200 });
     });
   const a = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+  const fill = useAnimatedStyle(() => ({ width: x.value + 56 }));
+  const ripple = useAnimatedStyle(() => ({
+    opacity: held.value > 0 ? 0.55 * (1 - held.value) : 0,
+    transform: [{ scaleX: 0.3 + held.value * 0.9 }],
+  }));
   return (
     <View
       style={styles.swipe}
@@ -228,13 +259,33 @@ function SwipeToUnlink({ onDone }: { onDone: () => void }) {
       accessibilityActions={[{ name: "activate" }]}
       onAccessibilityAction={onDone}
     >
+      <Animated.View style={[styles.swipeFill, fill]}>
+        <LinearGradient
+          colors={[`${colors.error}55`, `${colors.error}22`]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={StyleSheet.absoluteFill}
+        />
+        <Animated.View style={[styles.swipeRipple, ripple]} />
+      </Animated.View>
+      <LiquidSkin radius={30} accent={colors.error} />
       <Text style={styles.swipeText}>Swipe to unlink this phone ›››</Text>
       <GestureDetector gesture={pan}>
         <Animated.View
           style={[styles.swipeKnob, a]}
           testID="settings-unlink-button"
         >
-          <Icon name="chevron" size={22} color="#FFFFFF" />
+          <LinearGradient
+            colors={["#F87171", colors.error, "#7F1D1D"]}
+            start={{ x: 0.1, y: 0 }}
+            end={{ x: 0.9, y: 1 }}
+            style={[StyleSheet.absoluteFill, { borderRadius: 18 }]}
+          />
+          <LiquidSkin radius={18} accent="#FFD58A" />
+          <View style={styles.swipeIcon}>
+            <Icon name="chevron" size={22} color="#FFFFFF" />
+          </View>
+          <View style={styles.droplet} />
         </Animated.View>
       </GestureDetector>
     </View>
@@ -314,6 +365,7 @@ export default function Settings() {
 function Confirm({ boss, onClose }: { boss: boolean; onClose: () => void }) {
   const { leave } = useSession();
   const styles = useStyles();
+  const { colors } = useTheme();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   useHideBar(); // no bar ghosting through the dialog
@@ -327,6 +379,7 @@ function Confirm({ boss, onClose }: { boss: boolean; onClose: () => void }) {
     <Modal transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.scrim}>
         <View style={styles.dialog} testID="unlink-confirm">
+          <GlassSheen radius={20} accent={colors.error} />
           <Text style={styles.dialogTitle} testID="unlink-confirm-title">
             {boss ? "Lock the whole company?" : "Unlink this phone?"}
           </Text>
@@ -478,10 +531,44 @@ const useStyles = makeStyles((c) => ({
     height: 60,
     borderRadius: 30,
     justifyContent: "center",
-    backgroundColor: c.surfaceSecondary,
+    backgroundColor: c.glassSolid,
     borderWidth: 1,
-    borderColor: c.error,
+    borderColor: `${c.error}88`,
     overflow: "hidden",
+    shadowColor: c.error,
+    shadowOpacity: 0.3,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 4,
+  },
+  swipeFill: {
+    position: "absolute",
+    left: 0,
+    top: 0,
+    bottom: 0,
+    borderRadius: 30,
+    overflow: "hidden",
+  },
+  swipeRipple: {
+    position: "absolute",
+    left: 0,
+    top: 0,
+    bottom: 0,
+    width: "100%",
+    borderRadius: 30,
+    backgroundColor: "#FFFFFF",
+  },
+  swipeIcon: { alignItems: "center", justifyContent: "center" },
+  droplet: {
+    position: "absolute",
+    right: -2,
+    top: 7,
+    width: 9,
+    height: 9,
+    borderRadius: 5,
+    backgroundColor: "rgba(255,255,255,0.92)",
+    borderWidth: 1,
+    borderColor: "rgba(255,213,138,0.9)",
   },
   swipeText: {
     color: c.error,
@@ -495,10 +582,15 @@ const useStyles = makeStyles((c) => ({
     left: 4,
     width: 52,
     height: 52,
-    borderRadius: 26,
+    borderRadius: 18,
     alignItems: "center",
     justifyContent: "center",
     backgroundColor: c.error,
+    shadowColor: c.error,
+    shadowOpacity: 0.6,
+    shadowRadius: 10,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 5,
   },
   themes: { flexDirection: "row", gap: 8, marginTop: 6, flexWrap: "wrap" },
   rowLine: { borderTopWidth: 1, borderTopColor: c.divider },
@@ -511,13 +603,16 @@ const useStyles = makeStyles((c) => ({
     padding: 24,
   },
   dialog: {
-    backgroundColor: c.surfaceSecondary,
+    backgroundColor: c.glassSolid,
     borderRadius: 20,
     padding: 24,
     gap: 12,
     width: "100%",
     maxWidth: 440,
     alignSelf: "center",
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: c.glassBorder,
   },
   dialogTitle: {
     color: c.onSurface,
