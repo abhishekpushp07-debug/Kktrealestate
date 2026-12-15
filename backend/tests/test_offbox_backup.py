@@ -86,3 +86,68 @@ def test_main_exits_before_any_supabase_call_when_not_preview(monkeypatch):
     monkeypatch.setattr(ob, "stamps", lambda: pytest.fail("a Supabase call was made"))
     with pytest.raises(SystemExit, match="offbox: not the preview project"):
         ob.main()
+
+
+# ---- OB2: never a stale bundle ----
+def _repo(tmp_path, monkeypatch):
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    g = ["git", "-c", "user.name=ob2", "-c", "user.email=ob2@lab", "-c", "init.defaultBranch=main"]
+    subprocess.run([*g, "init", "-q", str(repo)], check=True)
+
+    def run(*a, date=None):
+        env = {**os.environ, **({"GIT_COMMITTER_DATE": date} if date else {})}
+        return subprocess.run([*g, *a], cwd=repo, check=True, capture_output=True, env=env)
+
+    (repo / "f.txt").write_text("one")
+    run("add", "f.txt")
+    run("commit", "-qm", "one")
+    run("tag", "-a", "phase-one", "-m", "one")
+    monkeypatch.setattr(ob, "REPO", str(repo))
+    monkeypatch.setattr(ob, "BUNDLE", str(tmp_path / "b.bundle"))
+    return run
+
+
+def test_a_tag_made_after_the_bundle_is_refused_or_rebuilt(tmp_path, monkeypatch):
+    import pytest
+
+    run = _repo(tmp_path, monkeypatch)
+    assert ob.fresh_bundle(rebuild=True)["bundle"] == "rebuilt"  # no bundle yet
+    assert ob.fresh_bundle(rebuild=False)["bundle"] == "verified"
+    run("tag", "-a", "phase-two", "-m", "two", date="2030-01-01T00:00:00Z")  # a new tag after the bundle was built
+    with pytest.raises(SystemExit) as e:
+        ob.fresh_bundle(rebuild=False)
+    assert "stale bundle" in str(e.value) and "refs/tags/phase-two" in str(e.value)
+    got = ob.fresh_bundle(rebuild=True)
+    assert got["bundle"] == "rebuilt" and got["newest_tag"] == "phase-two" and got["ref_count"] == 3
+    assert ob.local_refs() <= ob.bundle_refs(ob.BUNDLE)
+
+
+def test_a_branch_moved_after_the_bundle_is_stale(tmp_path, monkeypatch):
+    run = _repo(tmp_path, monkeypatch)
+    ob.fresh_bundle(rebuild=True)
+    (tmp_path / "repo" / "f.txt").write_text("two")
+    run("commit", "-qam", "two")
+    assert [m.split(" ", 1)[1] for m in ob.stale(ob.BUNDLE, ob.local_refs())] == ["refs/heads/main"]
+
+
+def test_upload_with_verify_only_stops_before_the_scan_and_any_supabase_call(tmp_path, monkeypatch):
+    import pytest
+
+    run = _repo(tmp_path, monkeypatch)
+    ob.fresh_bundle(rebuild=True)
+    run("tag", "-a", "phase-two", "-m", "two")
+    monkeypatch.setattr(ob, "scan_all", lambda: pytest.fail("scanned a stale bundle"))
+    monkeypatch.setattr(ob, "ensure_bucket", lambda: pytest.fail("a Supabase call was made"))
+    with pytest.raises(SystemExit, match="stale bundle"):
+        ob.upload(rebuild=False)
+
+
+def test_restore_check_compares_with_for_each_ref_at_upload_time(tmp_path, monkeypatch):
+    _repo(tmp_path, monkeypatch)
+    fresh = ob.fresh_bundle(rebuild=True)
+    m = {"heads": "", "for_each_ref": fresh["refs"], "ref_count": fresh["ref_count"], "newest_tag": fresh["newest_tag"]}
+    ok = ob.compare_refs(m, ob.bundle_refs(ob.BUNDLE))
+    assert ok["refs_missing"] == [] and ok["refs"] == 2 and ok["newest_tag"] == "phase-one"
+    short = ob.compare_refs(m, set(sorted(ob.bundle_refs(ob.BUNDLE))[:1]))
+    assert len(short["refs_missing"]) == 1

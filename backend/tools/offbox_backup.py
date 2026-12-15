@@ -1,6 +1,10 @@
 """OB: off-box dev backup of the git bundle + forkpack + handoff notes to Supabase (REQ-1354…1360).
 
-python -m tools.offbox_backup scan|upload|list|restore-check   (run from backend/, preview env only)
+python -m tools.offbox_backup scan|upload|list|restore-check [--verify-only]   (run from backend/, preview env only)
+
+OB2: upload never sends a stale bundle. Before the scan it checks the bundle holds every local branch and tag of REPO at
+its current SHA; if not it rebuilds the all-refs bundle (or, with --verify-only, refuses). The manifest records the
+for-each-ref list, the ref count and the newest tag at upload time; restore-check compares the restored refs with it.
 """
 
 from __future__ import annotations
@@ -21,6 +25,7 @@ from pathlib import Path
 
 BUCKET = "kkt-devbackup"
 BUNDLE = "/root/gr/kkt_branches.bundle"
+REPO = "/app"
 KEEP, MAX_SHARE = (
     1,
     0.10,
@@ -66,6 +71,42 @@ def scan_bytes(data: bytes, values: list[bytes]) -> list[str]:
 
 def git(*a: str, cwd: str | None = None) -> str:
     return subprocess.run(["git", *a], cwd=cwd, check=True, capture_output=True, text=True).stdout
+
+
+def local_refs(repo: str | None = None) -> set[str]:
+    """Every branch and tag of the repo as "<sha> <refname>", the form `git bundle list-heads` prints."""
+    out = git("for-each-ref", "--format=%(objectname) %(refname)", "refs/heads", "refs/tags", cwd=repo or REPO)
+    return set(out.splitlines())
+
+
+def bundle_refs(bundle: str) -> set[str]:
+    return {ln for ln in git("bundle", "list-heads", bundle).splitlines() if " refs/" in ln}
+
+
+def newest_tag(repo: str | None = None) -> str:
+    return git("for-each-ref", "--sort=-creatordate", "--count=1", "--format=%(refname:short)", "refs/tags",
+               cwd=repo or REPO).strip()  # fmt: skip
+
+
+def stale(bundle: str, want: set[str]) -> list[str]:
+    """Local refs the bundle lacks (absent, or at another SHA); every ref when there is no bundle."""
+    return sorted(want - bundle_refs(bundle)) if os.path.isfile(bundle) else sorted(want)
+
+
+def fresh_bundle(rebuild: bool = True) -> dict:
+    """The bundle holds every local branch and tag at its current SHA, or is rebuilt from --all, or the tool stops."""
+    want = local_refs()
+    missing, how = stale(BUNDLE, want), "verified"
+    if missing and rebuild:
+        tmp = BUNDLE + ".new"
+        git("bundle", "create", tmp, "--all", cwd=REPO)
+        git("bundle", "verify", tmp, cwd=REPO)
+        os.replace(tmp, BUNDLE)
+        missing, how = stale(BUNDLE, want), "rebuilt"
+    if missing:
+        sys.exit(f"STOP: stale bundle {BUNDLE}: {len(missing)} of {len(want)} local refs missing or at another SHA, "
+                 f"e.g. {', '.join(m.split(' ', 1)[1] for m in missing[:5])}; not uploaded")  # fmt: skip
+    return {"bundle": how, "refs": sorted(want), "ref_count": len(want), "newest_tag": newest_tag()}
 
 
 def scan_bundle(bundle: str) -> list[str]:
@@ -158,9 +199,10 @@ def stamps() -> list[str]:
     return sorted(o["name"] for o in ls(prefix()))
 
 
-def upload() -> dict:
+def upload(rebuild: bool = True) -> dict:
     import supa
 
+    fresh = fresh_bundle(rebuild)  # before the scan: the scanned and uploaded bundle is the current one
     found = set(scan_all())
     if found - KNOWN:
         sys.exit("STOP: secret scan found\n" + "\n".join(sorted(found - KNOWN)))
@@ -178,12 +220,14 @@ def upload() -> dict:
                 supa.put_sync(BUCKET, keys[-1], fh.read(n), MIMES[0])
         files.append({"src": f, "bytes": size, "sha256": sha256(f), "parts": keys})
     heads = git("bundle", "list-heads", BUNDLE)
-    manifest = {"stamp": stamp, "files": files, "heads": heads, "known_findings": sorted(found & KNOWN)}
+    manifest = {"stamp": stamp, "files": files, "heads": heads, "known_findings": sorted(found & KNOWN),
+                "for_each_ref": fresh["refs"], "ref_count": fresh["ref_count"], "newest_tag": fresh["newest_tag"]}  # fmt: skip
     supa.put_sync(BUCKET, f"{root}/manifest.json", json.dumps(manifest, indent=1).encode(), MIMES[0])
     total = sum(x["bytes"] for x in files)
     for old in stamps()[:-KEEP]:
         asyncio.run(supa.delete(BUCKET, [f"{prefix()}{old}/{o['name']}" for o in ls(f"{prefix()}{old}/")]))
-    return {"stamp": stamp, "files": len(files), "bytes": total, "kept": stamps()}
+    return {"stamp": stamp, "files": len(files), "bytes": total, "kept": stamps(), "bundle": fresh["bundle"],
+            "ref_count": fresh["ref_count"], "newest_tag": fresh["newest_tag"]}  # fmt: skip
 
 
 def restore_check() -> dict:
@@ -203,9 +247,15 @@ def restore_check() -> dict:
         bundle = os.path.join(d, os.path.basename(BUNDLE))
         git("clone", "-q", "--mirror", bundle, os.path.join(d, "r.git"))
         got = git("for-each-ref", "--format=%(objectname) %(refname)", cwd=os.path.join(d, "r.git"))
-        want = {ln for ln in m["heads"].splitlines() if " refs/" in ln}
-        missing = sorted(want - set(got.splitlines()))
-    return {"stamp": stamp, "files": len(m["files"]), "sha_bad": bad, "refs": len(want), "refs_missing": missing}
+    return {"stamp": stamp, "files": len(m["files"]), "sha_bad": bad, **compare_refs(m, set(got.splitlines()))}
+
+
+def compare_refs(m: dict, got: set[str]) -> dict:
+    """The restored refs against `git for-each-ref` at upload time (the manifest; old manifests: the bundle heads)."""
+    want = set(m.get("for_each_ref") or {ln for ln in m["heads"].splitlines() if " refs/" in ln})
+    since = sorted(local_refs() - want) if os.path.isdir(REPO) else []
+    return {"refs": len(want), "refs_missing": sorted(want - got), "ref_count": m.get("ref_count"),
+            "newest_tag": m.get("newest_tag"), "local_refs_changed_since_upload": len(since)}  # fmt: skip
 
 
 def main() -> None:
@@ -217,7 +267,9 @@ def main() -> None:
     load_dotenv(os.environ.get("OB_ENV_FILE") or "/app/backend/.env", override=False)
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["scan", "upload", "list", "restore-check"])
-    cmd = ap.parse_args().cmd
+    ap.add_argument("--verify-only", action="store_true", help="upload: refuse a stale bundle instead of rebuilding")
+    args = ap.parse_args()
+    cmd = args.cmd
     if cmd == "scan":
         found = scan_all()
         print("\n".join(found) or f"scan clean: {len(sources())} files")
@@ -225,9 +277,13 @@ def main() -> None:
     if not preview_project():
         sys.exit("offbox: not the preview project")
     prefix()  # preview env + in-process host mark, before any Supabase call
-    out = {"upload": upload, "list": lambda: {"stamps": stamps()}, "restore-check": restore_check}[cmd]()
+    out = {
+        "upload": lambda: upload(not args.verify_only),
+        "list": lambda: {"stamps": stamps()},
+        "restore-check": restore_check,
+    }[cmd]()
     print(json.dumps(out, indent=1))
-    if cmd == "restore-check" and (out["sha_bad"] or out["refs_missing"]):
+    if cmd == "restore-check" and (out["sha_bad"] or out["refs_missing"] or out["ref_count"] in (None, 0)):
         sys.exit(1)
 
 
