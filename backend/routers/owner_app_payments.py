@@ -142,7 +142,7 @@ async def _cheque(request: Request, d, payment_id: str, right: str, handler, bod
         need(wu, right)
         b = model(PY.ReasonIn, body or {}) if body is not None else None
         p = await get_or_404(db.payments, payment_id, "Payment", {"company_id": wu["company_id"]})
-        ensure_project_access(wu, p["project_id"])  # BKA5a: the app's project scope (PAY1: the website skips it here)
+        ensure_project_access(wu, p["project_id"])  # the website's own check (PAY1), here before the PIN is spent
         await consume_pin(d[0], "this payment")
         return await (handler(payment_id, request, wu) if b is None else handler(payment_id, b, request, wu))
 

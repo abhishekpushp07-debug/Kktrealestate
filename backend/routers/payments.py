@@ -683,6 +683,7 @@ async def receipt(payment_id: str, user: dict = Depends(require("finance.receipt
 @router.post("/{payment_id}/clear")
 async def clear_payment(payment_id: str, request: Request, user: dict = Depends(require("finance.cheque.clear"))):
     p = await get_or_404(db.payments, payment_id, "Payment", {"company_id": user["company_id"]})
+    ensure_project_access(user, p["project_id"])  # PAY1 REQ-1560: outside the scope → 404, nothing written
     if p["status"] != "Pending":
         raise ApiError(409, f"Payment is {p['status']}", "NOT_PENDING")
     booking = await get_or_404(db.bookings, p["booking_id"], "Booking")
@@ -723,6 +724,7 @@ async def bounce_payment(
     payment_id: str, body: ReasonIn, request: Request, user: dict = Depends(require("finance.cheque.bounce"))
 ):
     p = await get_or_404(db.payments, payment_id, "Payment", {"company_id": user["company_id"]})
+    ensure_project_access(user, p["project_id"])  # PAY1 REQ-1560: outside the scope → 404, nothing written
     if p["status"] != "Pending":
         raise ApiError(409, f"Payment is {p['status']}; only pending instruments can bounce", "NOT_PENDING")
     ts = now_iso()
@@ -761,6 +763,7 @@ async def reverse_payment(
     payment_id: str, body: ReasonIn, request: Request, user: dict = Depends(require("finance.payment.reverse"))
 ):
     p = await get_or_404(db.payments, payment_id, "Payment", {"company_id": user["company_id"]})
+    ensure_project_access(user, p["project_id"])  # PAY1 REQ-1560: outside the scope → 404, nothing written
     if p["status"] != "Cleared":
         raise ApiError(409, f"Only cleared payments can be reversed (status {p['status']})", "NOT_CLEARED")
     ts = now_iso()
