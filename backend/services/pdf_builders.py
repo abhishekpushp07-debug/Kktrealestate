@@ -1,10 +1,9 @@
 """PDF data + builders for receipts, demand letters, statements, cost sheets and allotment letters.
 Layering (CR-4): this module imports no `routers.*`; routers `pdfs`, `payments`, `bookings`, `reports`, `docgen` call it."""
 
-import asyncio
-
 from db import db
 from deps import ensure_project_access
+from reports_powerful import export_pool as _pool
 from services import billing_rule as BR
 from services import pdf as _pdf
 from services.money import amount_in_words, pct_of, present_money
@@ -122,11 +121,8 @@ async def _record_verification(code: str, doc_type: str, entity_id: str, number:
     )
 
 
-async def build_receipt_pdf(payment_id: str, user: dict) -> tuple[bytes, str]:
-    j = await receipt_data(payment_id, user)
-    p, b, c, co = j["payment"], j["booking"] or {}, j["customer"] or {}, j["company"] or {}
-    code = _pdf.verify_code("receipt", p["id"])
-    await _record_verification(code, "receipt", p["id"], p["receipt_number"], p["payment_date"])
+def _render_receipt(co, code, p, b, j, c) -> bytes:
+    """PDF1: the pure render of build_receipt_pdf (BW1 pool, run_ctx); the data step stays on the loop."""
     d = _pdf.BrandedDoc(
         "Payment Receipt",
         co,
@@ -214,14 +210,20 @@ async def build_receipt_pdf(payment_id: str, user: dict) -> tuple[bytes, str]:
         d.small("Cheque / DD receipts are subject to realisation.")
     d.small(f"Received by {p.get('received_by_name') or '-'}. Remarks: {p.get('remarks') or '-'}")
     d.signature(co.get("authorised_signatory_name") or "")
-    return await asyncio.to_thread(d.build), f"receipt-{p['receipt_number'].replace('/', '-')}.pdf"
+    return d.build()
 
 
-async def build_demand_pdf(booking_id: str, demand_id: str, user: dict) -> tuple[bytes, str]:
-    j = await demand_letter_data(booking_id, demand_id, user)
-    dm, b, c, co, bank = j["demand"], j["booking"], j["customer"] or {}, j["company"] or {}, j.get("bank") or {}
-    code = _pdf.verify_code("demand", dm["id"])
-    await _record_verification(code, "demand", dm["id"], dm["demand_number"], dm["demand_date"])
+async def build_receipt_pdf(payment_id: str, user: dict) -> tuple[bytes, str]:
+    j = await receipt_data(payment_id, user)
+    p, b, c, co = j["payment"], j["booking"] or {}, j["customer"] or {}, j["company"] or {}
+    code = _pdf.verify_code("receipt", p["id"])
+    await _record_verification(code, "receipt", p["id"], p["receipt_number"], p["payment_date"])
+    content = await _pool.run_ctx(_render_receipt, co, code, p, b, j, c)
+    return content, f"receipt-{p['receipt_number'].replace('/', '-')}.pdf"
+
+
+def _render_demand(co, code, dm, b, c, j, bank) -> bytes:
+    """PDF1: the pure render of build_demand_pdf (BW1 pool, run_ctx); the data step stays on the loop."""
     d = _pdf.BrandedDoc(
         "Demand Letter",
         co,
@@ -232,36 +234,30 @@ async def build_demand_pdf(booking_id: str, demand_id: str, user: dict) -> tuple
     )
     fs = b.get("flat_snapshot") or {}
     d.p(
-        (
-            f"To,<br/><b>{c.get('salutation') or ''} {c.get('full_name', '')}</b><br/>{_addr(c.get('address_current'))}<br/>Phone: "
-            f"{c.get('phone') or '-'}"
-        )
+        f"To,<br/><b>{c.get('salutation') or ''} {c.get('full_name', '')}</b><br/>{_addr(c.get('address_current'))}<br/>Phone: "
+        f"{c.get('phone') or '-'}"
     )
     d.spacer(3)
     d.p(
-        (
-            f"<b>Subject: Payment demand on completion of milestone “{dm['milestone_name']}” ({dm['cumulative_percent']}%) — Unit "
-            f"{fs.get('flat_number')}, "
-            f"{b.get('block_name')}, "
-            f"{b.get('project_name')}</b>"
-        )
+        f"<b>Subject: Payment demand on completion of milestone “{dm['milestone_name']}” ({dm['cumulative_percent']}%) — Unit "
+        f"{fs.get('flat_number')}, "
+        f"{b.get('block_name')}, "
+        f"{b.get('project_name')}</b>"
     )
     d.spacer(2)
     d.p(
-        (
-            f"Dear Sir/Madam,<br/><br/>We are pleased to inform you that the construction milestone <b>{dm['milestone_name']}</b> has been "
-            f"completed. As per "
-            f"the payment "
-            f"schedule of your "
-            f"Booking No. "
-            f"<b>{b['booking_number']}</b>, the "
-            f"following "
-            f"amount is "
-            f"now due and "
-            f"payable on "
-            f"or before "
-            f"<b>{_pdf.fmt_date(dm['due_date'])}</b>."
-        )
+        f"Dear Sir/Madam,<br/><br/>We are pleased to inform you that the construction milestone <b>{dm['milestone_name']}</b> has been "
+        f"completed. As per "
+        f"the payment "
+        f"schedule of your "
+        f"Booking No. "
+        f"<b>{b['booking_number']}</b>, the "
+        f"following "
+        f"amount is "
+        f"now due and "
+        f"payable on "
+        f"or before "
+        f"<b>{_pdf.fmt_date(dm['due_date'])}</b>."
     )
     d.h2("Demand")
     d.table(
@@ -307,7 +303,16 @@ async def build_demand_pdf(booking_id: str, demand_id: str, user: dict) -> tuple
         _pdf.SMALL,
     )
     d.signature(co.get("authorised_signatory_name") or "")
-    return await asyncio.to_thread(d.build), f"demand-{dm['demand_number'].replace('/', '-')}.pdf"
+    return d.build()
+
+
+async def build_demand_pdf(booking_id: str, demand_id: str, user: dict) -> tuple[bytes, str]:
+    j = await demand_letter_data(booking_id, demand_id, user)
+    dm, b, c, co, bank = j["demand"], j["booking"], j["customer"] or {}, j["company"] or {}, j.get("bank") or {}
+    code = _pdf.verify_code("demand", dm["id"])
+    await _record_verification(code, "demand", dm["id"], dm["demand_number"], dm["demand_date"])
+    content = await _pool.run_ctx(_render_demand, co, code, dm, b, c, j, bank)
+    return content, f"demand-{dm['demand_number'].replace('/', '-')}.pdf"
 
 
 async def _booking_bundle(booking_id: str, user: dict):
@@ -341,24 +346,8 @@ async def _booking_bundle(booking_id: str, user: dict):
     return b, customer, demands, payments, ledger, company
 
 
-async def build_statement_pdf(booking_id: str, user: dict) -> tuple[bytes, str]:
-    b, customer, demands, payments, ledger, company = await _booking_bundle(booking_id, user)
-    s = b.get("summary") or {}
-    as_of = _pdf.today_ist()
-    code = _pdf.verify_code("statement", f"{b['id']}:{as_of}")
-    await db.doc_verifications.update_one(
-        {"code": code},
-        {
-            "$set": {
-                "code": code,
-                "doc_type": "statement",
-                "entity_id": b["id"],
-                "number": b["booking_number"],
-                "date": as_of,
-            }
-        },
-        upsert=True,
-    )
+def _render_statement(company, as_of, code, b, customer, demands, ledger, s, payments) -> bytes:
+    """PDF1: the pure render of build_statement_pdf (BW1 pool, run_ctx); the data step stays on the loop."""
     d = _pdf.BrandedDoc(
         "Customer Statement of Account",
         company,
@@ -403,12 +392,10 @@ async def build_statement_pdf(booking_id: str, user: dict) -> tuple[bytes, str]:
     )
     for r in b.get("agreement_revisions") or []:
         d.small(
-            (
-                f"Revision {_pdf.fmt_date(r.get('at') or r.get('revised_at'))}: "
-                f"{_pdf.inr(r.get('old_agreement_value_paise') or r.get('before', {}).get('agreement_value_paise'))} → "
-                f"{_pdf.inr(r.get('new_agreement_value_paise') or r.get('after', {}).get('agreement_value_paise'))} — "
-                f"{r.get('reason', '')}"
-            )
+            f"Revision {_pdf.fmt_date(r.get('at') or r.get('revised_at'))}: "
+            f"{_pdf.inr(r.get('old_agreement_value_paise') or r.get('before', {}).get('agreement_value_paise'))} → "
+            f"{_pdf.inr(r.get('new_agreement_value_paise') or r.get('after', {}).get('agreement_value_paise'))} — "
+            f"{r.get('reason', '')}"
         )
     d.h2("Milestone schedule")
     d.table(
@@ -525,16 +512,36 @@ async def build_statement_pdf(booking_id: str, user: dict) -> tuple[bytes, str]:
         ]
     )
     d.small(
-        (
-            f"Total due in words: {amount_in_words(s.get('due_paise', 0))}. This is a system generated "
-            f"statement; "
-            f"errors and "
-            f"omissions "
-            f"excepted."
-        )
+        f"Total due in words: {amount_in_words(s.get('due_paise', 0))}. This is a system generated "
+        f"statement; "
+        f"errors and "
+        f"omissions "
+        f"excepted."
     )
     d.signature(company.get("authorised_signatory_name") or "")
-    return d.build(), f"statement-{b['booking_number'].replace('/', '-')}.pdf"
+    return d.build()
+
+
+async def build_statement_pdf(booking_id: str, user: dict) -> tuple[bytes, str]:
+    b, customer, demands, payments, ledger, company = await _booking_bundle(booking_id, user)
+    s = b.get("summary") or {}
+    as_of = _pdf.today_ist()
+    code = _pdf.verify_code("statement", f"{b['id']}:{as_of}")
+    await db.doc_verifications.update_one(
+        {"code": code},
+        {
+            "$set": {
+                "code": code,
+                "doc_type": "statement",
+                "entity_id": b["id"],
+                "number": b["booking_number"],
+                "date": as_of,
+            }
+        },
+        upsert=True,
+    )
+    content = await _pool.run_ctx(_render_statement, company, as_of, code, b, customer, demands, ledger, s, payments)
+    return content, f"statement-{b['booking_number'].replace('/', '-')}.pdf"
 
 
 async def print_schedule(b: dict, demands: list[dict]) -> list[dict]:
@@ -702,23 +709,8 @@ def _breakdown_section(d, b: dict):
     )
 
 
-async def build_cost_sheet_pdf(booking_id: str, user: dict) -> tuple[bytes, str]:
-    """PS.3 document `cost_sheet`: full price breakdown for the customer."""
-    b, customer, sched, terms, company = await _allotment_data(booking_id, user, pdf=True)
-    code = _pdf.verify_code("cost_sheet", b["id"])
-    await db.doc_verifications.update_one(
-        {"code": code},
-        {
-            "$set": {
-                "code": code,
-                "doc_type": "cost_sheet",
-                "entity_id": b["id"],
-                "number": b["booking_number"],
-                "date": b["booking_date"],
-            }
-        },
-        upsert=True,
-    )
+def _render_cost_sheet(company, code, b, customer, sched) -> bytes:
+    """PDF1: the pure render of build_cost_sheet_pdf (BW1 pool, run_ctx); the data step stays on the loop."""
     d = _pdf.BrandedDoc(
         "Cost Sheet", company, number=b["booking_number"], date=b["booking_date"], verify=code, subtitle="Price summary"
     )
@@ -763,18 +755,19 @@ async def build_cost_sheet_pdf(booking_id: str, user: dict) -> tuple[bytes, str]
         _pdf.SMALL,
     )
     d.signature(company.get("authorised_signatory_name") or "")
-    return d.build(), f"cost-sheet-{b['booking_number'].replace('/', '-')}.pdf"
+    return d.build()
 
 
-async def build_allotment_pdf(booking_id: str, user: dict) -> tuple[bytes, str]:
+async def build_cost_sheet_pdf(booking_id: str, user: dict) -> tuple[bytes, str]:
+    """PS.3 document `cost_sheet`: full price breakdown for the customer."""
     b, customer, sched, terms, company = await _allotment_data(booking_id, user, pdf=True)
-    code = _pdf.verify_code("allotment", b["id"])
+    code = _pdf.verify_code("cost_sheet", b["id"])
     await db.doc_verifications.update_one(
         {"code": code},
         {
             "$set": {
                 "code": code,
-                "doc_type": "allotment",
+                "doc_type": "cost_sheet",
                 "entity_id": b["id"],
                 "number": b["booking_number"],
                 "date": b["booking_date"],
@@ -782,6 +775,12 @@ async def build_allotment_pdf(booking_id: str, user: dict) -> tuple[bytes, str]:
         },
         upsert=True,
     )
+    content = await _pool.run_ctx(_render_cost_sheet, company, code, b, customer, sched)
+    return content, f"cost-sheet-{b['booking_number'].replace('/', '-')}.pdf"
+
+
+def _render_allotment(company, code, b, customer, sched, led, terms) -> bytes:
+    """PDF1: the pure render of build_allotment_pdf (BW1 pool, run_ctx); the data step stays on the loop."""
     d = _pdf.BrandedDoc(
         "Allotment Letter & Payment Schedule",
         company,
@@ -792,10 +791,8 @@ async def build_allotment_pdf(booking_id: str, user: dict) -> tuple[bytes, str]:
     )
     fs = b.get("flat_snapshot") or {}
     d.p(
-        (
-            f"To,<br/><b>{customer.get('salutation') or ''} {customer['full_name']}</b><br/>{_addr(customer.get('address_current'))}<br/>Phone: "
-            f"{customer.get('phone') or '-'}"
-        )
+        f"To,<br/><b>{customer.get('salutation') or ''} {customer['full_name']}</b><br/>{_addr(customer.get('address_current'))}<br/>Phone: "
+        f"{customer.get('phone') or '-'}"
     )
     if customer.get("co_applicants"):
         d.p(
@@ -844,7 +841,6 @@ async def build_allotment_pdf(booking_id: str, user: dict) -> tuple[bytes, str]:
             ("Total (before GST)", _pdf.inr(b["agreement_value_paise"])),
         ]
     )
-    led = await db.ledger_entries.find({"booking_id": b["id"]}, {"_id": 0}).sort("seq", 1).to_list(None)
     if led:
         tu, tj = sum(e.get("udhar_paise", 0) for e in led), sum(e.get("jama_paise", 0) for e in led)
         d.h2("Account position as on date (Bill raised / Received)")
@@ -882,4 +878,25 @@ async def build_allotment_pdf(booking_id: str, user: dict) -> tuple[bytes, str]:
     for line in terms.split("\n"):
         d.p(line, _pdf.SMALL)
     d.signature(company.get("authorised_signatory_name") or "")
-    return d.build(), f"allotment-{b['booking_number'].replace('/', '-')}.pdf"
+    return d.build()
+
+
+async def build_allotment_pdf(booking_id: str, user: dict) -> tuple[bytes, str]:
+    b, customer, sched, terms, company = await _allotment_data(booking_id, user, pdf=True)
+    code = _pdf.verify_code("allotment", b["id"])
+    await db.doc_verifications.update_one(
+        {"code": code},
+        {
+            "$set": {
+                "code": code,
+                "doc_type": "allotment",
+                "entity_id": b["id"],
+                "number": b["booking_number"],
+                "date": b["booking_date"],
+            }
+        },
+        upsert=True,
+    )
+    led = await db.ledger_entries.find({"booking_id": b["id"]}, {"_id": 0}).sort("seq", 1).to_list(None)
+    content = await _pool.run_ctx(_render_allotment, company, code, b, customer, sched, led, terms)
+    return content, f"allotment-{b['booking_number'].replace('/', '-')}.pdf"
