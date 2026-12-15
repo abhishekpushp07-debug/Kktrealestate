@@ -1,0 +1,133 @@
+{
+ "exports": 128,
+ "both_refused": 8,
+ "differences": 6,
+ "name_differences": 0,
+ "status_differences": 0,
+ "history_row_differences": 0,
+ "samples": [
+  [
+   "owner",
+   "UNI-BOOK",
+   "pdf",
+   "text",
+   0,
+   1539,
+   1539,
+   "KKT CONSTRUCTIONS PVT. LTD.\nUniversal report\n All projects, all towers, all customers \u00b7 as of 16 Dec 2026\nBoring Road, Patna, Bihar, 800001\nAs of 2026-12-16 \u00b7 R1-UNI \u00b7 verify 7419897E53 \u00b7 Ties to ledg",
+   "KKT CONSTRUCTIONS PVT. LTD.\nUniversal report\n All projects, all towers, all customers \u00b7 as of 16 Dec 2026\nBoring Road, Patna, Bihar, 800001\nAs of 2026-12-16 \u00b7 R1-UNI \u00b7 verify 9AAE996DB5 \u00b7 Ties to ledg"
+  ],
+  [
+   "owner",
+   "FIN-1",
+   "pdf",
+   "text",
+   0,
+   3,
+   3,
+   "FIN-1 \u00b7 Money Position\nWhere is all our money right now?  \u00b7  As of 2026-12-16\nFilters: none (all data)\nKKT Powerful Reports \u00b7 FIN-1 \u00b7 Ties to ledger \n\u2713\nPage 1 of 3\nFilters: none (all data)\nTOTAL DEAL\n",
+   "FIN-1 \u00b7 Money Position\nWhere is all our money right now?  \u00b7  As of 2026-12-16\nFilters: none (all data)\nKKT Powerful Reports \u00b7 FIN-1 \u00b7 Ties to ledger \n\u2713\nPage 1 of 3\nFilters: none (all data)\nTOTAL DEAL "
+  ],
+  [
+   "owner",
+   "FIN-1",
+   "xlsx",
+   "text",
+   0,
+   6,
+   6,
+   "Summary\nFIN-1 \u00b7 Money Position\t\nWhere is all our money right now?\t\nAs of 2026-12-16\t\nFilters: none (all data)\t\nFigure\tValue\nTotal deal\t7616200780\nBills raised\t4481593967\nReceived\t4721474000\nBalance du",
+   "Summary\nFIN-1 \u00b7 Money Position\t\nWhere is all our money right now?\t\nAs of 2026-12-16\t\nFilters: none (all data)\t\nFigure\tValue\nTotal deal (incl. charges)\t7616200780\nBills raised\t4481593967\nReceived\t47214"
+  ],
+  [
+   "owner",
+   "PRJ-1",
+   "xlsx",
+   "text",
+   2,
+   3,
+   3,
+   "Data\ntower_id\tproject_id\tbooking_id\n843f2bed-5c96-48f5-a5aa-db70f1652b4b\t0f27332e-e81b-4a7c-a5c3-a2c3393102b7\tdd274dd6-b9bb-4647-a641-abfd22f94447\n843f2bed-5c96-48f5-a5aa-db70f1652b4b\t0f27332e-e81b-4a",
+   "Data\ntower_id\tproject_id\tbooking_id\n9570c628-a196-4019-a401-95aa0ed8d7b3\t0f27332e-e81b-4a7c-a5c3-a2c3393102b7\t0048eb2a-4c63-49cc-9421-1583c8462d91\nd045c80e-5e6d-4eca-ae71-48c4782e72b7\t0f27332e-e81b-4a"
+  ],
+  [
+   "accounts",
+   "FIN-1",
+   "pdf",
+   "text",
+   0,
+   3,
+   3,
+   "FIN-1 \u00b7 Money Position\nWhere is all our money right now?  \u00b7  As of 2026-12-16 \u00b7 Account figures\nFilters: none (all data)\nKKT Powerful Reports \u00b7 FIN-1 \u00b7 Ties to ledger \n\u2713\nPage 1 of 3\nFilters: none (all",
+   "FIN-1 \u00b7 Money Position\nWhere is all our money right now?  \u00b7  As of 2026-12-16 \u00b7 Account figures\nFilters: none (all data)\nKKT Powerful Reports \u00b7 FIN-1 \u00b7 Ties to ledger \n\u2713\nPage 1 of 3\nFilters: none (all"
+  ],
+  [
+   "accounts",
+   "FIN-1",
+   "xlsx",
+   "text",
+   0,
+   6,
+   6,
+   "Summary\nFIN-1 \u00b7 Money Position\t\nWhere is all our money right now?\t\nAs of 2026-12-16 \u00b7 Account figures\t\nFilters: none (all data)\t\nFigure\tValue\nTotal deal\t3286024810\nBills raised\t3236954817\nReceived\t354",
+   "Summary\nFIN-1 \u00b7 Money Position\t\nWhere is all our money right now?\t\nAs of 2026-12-16 \u00b7 Account figures\t\nFilters: none (all data)\t\nFigure\tValue\nTotal deal (incl. charges)\t3286024810\nBills raised\t3236954"
+  ]
+ ],
+ "diagnosis": [
+  {
+   "job": [
+    "owner",
+    "UNI-BOOK",
+    "pdf"
+   ],
+   "same_tree_repeat_equal": false,
+   "equal_ignoring_row_order": false
+  },
+  {
+   "job": [
+    "owner",
+    "FIN-1",
+    "pdf"
+   ],
+   "same_tree_repeat_equal": true,
+   "equal_ignoring_row_order": false
+  },
+  {
+   "job": [
+    "owner",
+    "FIN-1",
+    "xlsx"
+   ],
+   "same_tree_repeat_equal": true,
+   "equal_ignoring_row_order": false
+  },
+  {
+   "job": [
+    "owner",
+    "PRJ-1",
+    "xlsx"
+   ],
+   "same_tree_repeat_equal": true,
+   "equal_ignoring_row_order": true
+  },
+  {
+   "job": [
+    "accounts",
+    "FIN-1",
+    "pdf"
+   ],
+   "same_tree_repeat_equal": true,
+   "equal_ignoring_row_order": false
+  },
+  {
+   "job": [
+    "accounts",
+    "FIN-1",
+    "xlsx"
+   ],
+   "same_tree_repeat_equal": true,
+   "equal_ignoring_row_order": false
+  }
+ ],
+ "PASS": false
+}

@@ -1,0 +1,56 @@
+{
+ "twins": {
+  "inputs": 40,
+  "booked": 40,
+  "differences": [],
+  "refusals_equal": 0,
+  "rows_compared": {
+   "ledger_entries": 242,
+   "demands": 120,
+   "generated_documents": 136,
+   "letter_queue": 28,
+   "notifications": 2392,
+   "leads": 40,
+   "audit_logs": 412
+  },
+  "held": 4,
+  "parking": 3,
+  "lead_conversions": 4
+ },
+ "pin_and_rights": {
+  "no_pin": [
+   401,
+   "PIN_REQUIRED"
+  ],
+  "old_pin": [
+   401,
+   "PIN_REQUIRED"
+  ],
+  "no_right": [
+   403,
+   "PERMISSION_DENIED",
+   403,
+   "PERMISSION_DENIED",
+   true
+  ],
+  "written": 0
+ },
+ "gap": {
+  "BK-2627": {
+   "made": 80,
+   "first": 3375,
+   "last": 3454,
+   "unique": true,
+   "gaps": []
+  },
+  "DM-2627": {
+   "made": 240,
+   "first": 25683,
+   "last": 25922,
+   "unique": true,
+   "gaps": []
+  }
+ },
+ "website_claims_on_app_paths": 0,
+ "seconds": 101
+}

@@ -9,6 +9,7 @@ Read this file first, top to bottom. It says where everything is, what is live, 
 - Rules: never `bash -x` / `set -x` on anything that sources an .env; never `cat`/`env`/`printenv` the env into tool output; lab scripts read the keys they need by name only, and checks print names/counts, never values.
 
 ## WHERE I AM (live note, 2026-12-10 17:36 UTC)
+- **2026-12-15 23:xx UTC — Release 12.0.0 (phase-release-12) on main.** R12a merged the chain (phase-bka5b), dl1, gt1, stp, wpf, wps and oabk (re-applied onto the BW1R pool) onto 314ddcb; gate: memory/qa/release12/release12_report.md; release notes: memory/product/RELEASE_NOTES_R12.md (LIVE1 first). Next: P14 BKA-LIFE pockets bkal1 → bkal2 → bkal3 from phase-release-12; pockets stay unmerged until R12b; main changes only through a gated fast-forward.
 - **RELEASE 11 DONE (2026-12-12 10:55 UTC)**: main = phase-release-11 (f131247), then the forkpack commit 979adb2.
   - Contents: r11 802b01f (OA-DR + MX + MX-r2 + OADOC + OA-HL + b2 test fix), the Expo README English titles (a932193), the AP-UI2 mobile source (f131247).
   - Report: memory/qa/release11/release11_report.md. Bundle 198 MB; off-box 20261212T105046Z, restore-check OK.

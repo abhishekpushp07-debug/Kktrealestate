@@ -1,0 +1,108 @@
+{
+ "q252": {
+  "screens": {
+   "bookings list": {
+    "base_p95": 55.0,
+    "app_load_p95": 78.1,
+    "change_pct": 42.0,
+    "web_load_p95": 1916.4,
+    "web_change_pct": 3384.4,
+    "n": [
+     857,
+     799
+    ]
+   },
+   "booking detail": {
+    "base_p95": 11.0,
+    "app_load_p95": 22.3,
+    "change_pct": 102.7,
+    "web_load_p95": 1295.9,
+    "web_change_pct": 11680.9,
+    "n": [
+     857,
+     799
+    ]
+   },
+   "project page": {
+    "base_p95": 19.0,
+    "app_load_p95": 39.9,
+    "change_pct": 110.0,
+    "web_load_p95": 2069.1,
+    "web_change_pct": 10790.0,
+    "n": [
+     857,
+     799
+    ]
+   },
+   "inventory grid": {
+    "base_p95": 8.3,
+    "app_load_p95": 11.9,
+    "change_pct": 43.4,
+    "web_load_p95": 971.7,
+    "web_change_pct": 11607.2,
+    "n": [
+     857,
+     799
+    ]
+   },
+   "Home": {
+    "base_p95": 10.2,
+    "app_load_p95": 15.5,
+    "change_pct": 52.0,
+    "web_load_p95": 2348.6,
+    "web_change_pct": 22925.5,
+    "n": [
+     857,
+     799
+    ]
+   },
+   "reports hub": {
+    "base_p95": 36.9,
+    "app_load_p95": 62.5,
+    "change_pct": 69.4,
+    "web_load_p95": 1632.9,
+    "web_change_pct": 4325.2,
+    "n": [
+     857,
+     799
+    ]
+   },
+   "booking wizard grid": {
+    "base_p95": 8.2,
+    "app_load_p95": 17.2,
+    "change_pct": 109.8,
+    "web_load_p95": 1733.7,
+    "web_change_pct": 21042.7,
+    "n": [
+     857,
+     799
+    ]
+   }
+  },
+  "all_base_p95": 47.9,
+  "all_load_p95": 52.4,
+  "all_change_pct": 9.4,
+  "all_web_load_p95": 1926.0,
+  "all_web_change_pct": 3920.9,
+  "load_calls": {
+   "429": 636,
+   "200": 2544
+  },
+  "web_calls": {
+   "200": 2509
+  },
+  "devices": 20,
+  "reconnects": 0
+ },
+ "calls": {
+  "report": 1894,
+  "drill": 1286
+ },
+ "slow_down_by": {
+  "report: The owner app is busy \u2014 try again in a few seconds": 551,
+  "drill: The owner app is busy \u2014 try again in a few seconds": 85
+ },
+ "drill_share": 0.404,
+ "PASS": false,
+ "PLAN_le_10pct": true
+}

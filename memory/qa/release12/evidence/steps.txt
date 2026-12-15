@@ -1,0 +1,16 @@
+RUN on 39c7f0d 20:00:37
+STEP docs DONE 20:00:38 docs match the code | env R11 11 r12a 11 new: 
+STEP suite DONE 20:36:27 430 passed, 5 skipped, 3 warnings in 558.42s (0:09:18)|488 passed, 3 skipped, 3 warnings in 512.41s (0:08:32)|594 passed, 6 skipped, 6 warnings in 660.38s (0:11:00)|523 passed, 12 warnings in 292.15s (0:04:52)|
+STEP fin DONE 20:38:49 noise: 0 paths (0 values) -> /root/kkt_golden/fin_noise.json | 396 responses compared: 370 differences, 0 added fields, 189 order-only lists
+STEP wpf DONE 20:40:34 tieout: PASS 3A law: both shares reach 100 % at the last stage            report=0 raw=0 agreed bookings at  EXIT 1 | observe {  acknowledged: true,  insertedId: null,  matchedCount: 112,  modifiedCount: 11 | iso: # Isolation proof — PASS 
+STEP wps DONE 20:41:44 404/403 inventory.py /api/inventory/summary 200 404 0 EXIT 0 
+STEP pay1 DONE 20:44:23 bka5a_twins.txt: "PASS": false "PASS": true  probe.txt:  run_a.txt:  run_b.txt:  scope.txt: "PASS": true  seed.txt: "PASS": true  steps.txt:  twins.txt: "PASS": true  
+STEP wpf2a DONE 20:46:27 scope: {"bad": [], "outside_written": 0, "PASS": true} probe_after: {"probes": [{"write": "loan schedule", "path": "/project-loans/0dae777d-87a3-401d-9759-f908a876dda5/schedule", "status": 404, "code": "NOT_FOUND", "detail": "Pr twins: {"equal": 30, "per_route": {"refund pay 200": 6, "waiver approve 200": 6, "waiver reject 200": 6, "waiver cancel 200": 6, "parking detach 200": 6}, "PASS": true 
+STEP bw1 DONE 21:24:09 {'exports': 128, 'both_refused': 8, 'differences': 6, 'name_differences': 0, 'status_differences': 0, 'history_row_differences': 0, 'PASS': False} [{'job': ['owner', 'UNI-BOOK', 'pdf'], 'same_tree_repeat_equal': False, 'equal_ignoring_row_order': False}, {'job': ['owner', 'FIN-1', 'pdf'], 'same_tree busy {"rounds": 3, "status": {"202": 57, "200": 3}, "files_ok": 57, "jobs": 57, "PASS": true}
+STEP pdf1 DONE 21:27:26 same {"jobs": 577, "differ": 0, "PASS": true, "persons": {"owner" | crash True
+STEP oabk DONE 21:40:40 "PASS": true  | lock "PASS": true 
+STEP twins DONE 21:48:36 3c: {"pin_and_rights": {"no_pin": [401, "PIN_REQUIRED"], "old_pin": [401, "PIN_REQUIRED"], "no_right": [403, "PERMISSION_DENIED", 403, "PERMISSION_DENIED", true], " | 5a: {"pin": {"no_stamp": [401, "PIN_REQUIRED"], "old_stamp": [401, "PIN_REQUIRED"], "refused_spends_it": [422, "VALIDATION_ERROR", 401, "PIN_REQUIRED"], "written": 
+STEP lane1 DONE 22:00:04 flips "PASS": true  burst "PASS": true 
+STEP mx DONE 22:14:29 mx1 22:04:51 1 passed, 1 warning in 253.68s (0:04:13) mx2 22:09:37 1 passed, 1 warning in 253.18s (0:04:13) mx3 22:14:29 1 passed, 1 warning in 256.29s (0:04:16) 
+STEP speed DONE 22:58:52 r12awt_1 {'all_change_pct': 8.6, 'load_calls': {'429': 636, '200': 2533}} r11wt_1 {'all_change_pct': 11.4, 'load_calls': {'429': 648, '200': 2532}} r12awt_2 {'all_change_pct': 9.4, 'load_calls': {'429': 636, '200': 2544}} r11wt_2 {'all_change_pct': 11.5, 'load_calls': {'429': 636, '200': 2544}} r12awt_3 {'all_change_pct': 10.8, 'load_calls': {'429': 639, '200': 2541}} 
+R12A GATE DONE 22:58:52
