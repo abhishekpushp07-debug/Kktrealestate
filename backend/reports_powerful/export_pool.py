@@ -60,12 +60,20 @@ def _reader(q):
             cb(i, n)
 
 
+def _replaced(p) -> bool:
+    """PDF1: a worker killed while idle holds the task queue's lock — the Pool's replacement then never gets a task."""
+    return {w.pid for w in p._pool} != p._kkt_pids or any(w.exitcode is not None for w in p._pool)
+
+
 def _pool():
     global _POOL
+    if _POOL is not None and _replaced(_POOL):
+        _restart(_POOL)
     if _POOL is None:
         ctx = multiprocessing.get_context("spawn")
         q = ctx.SimpleQueue()
         _POOL = ctx.Pool(processes=1, initializer=_init, initargs=(q,))  # Pool workers are daemonic
+        _POOL._kkt_pids = {w.pid for w in _POOL._pool}
         threading.Thread(target=_reader, args=(q,), daemon=True).start()
     return _POOL
 
@@ -74,7 +82,9 @@ def _restart(p) -> None:
     global _POOL
     if _POOL is p:
         _POOL = None
-        p.terminate()
+        for w in list(p._pool):  # PDF1: terminate() can block on a queue lock a dead worker held — never on the loop
+            w.kill()
+        threading.Thread(target=p.terminate, daemon=True).start()
 
 
 async def run(fn, *a, res: Reservation | None = None):
@@ -109,7 +119,7 @@ async def _run(fn, *a):
         await asyncio.wait([fut], timeout=1)
         if fut.done():
             break
-        if any(w.exitcode is not None for w in workers) or loop.time() > end:
+        if any(w.exitcode is not None for w in workers) or _replaced(p) or loop.time() > end:
             _restart(p)
             raise RenderFailed("The file builder stopped — try again")
     return fut.result()

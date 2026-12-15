@@ -54,8 +54,13 @@ def jobs(L) -> list[tuple[str, dict]]:
         d = L.db.demands.find_one({"booking_id": b["id"]}, {"id": 1}, sort=[("id", 1)])
         out += [("receipt", {"payment_id": p["id"]})] if p else []
         out += [("demand_letter", {"booking_id": b["id"], "demand_id": d["id"]})] if d else []
-    docs = L.db.generated_documents.find({"company_id": L.home}, {"id": 1}).sort("id", 1).limit(100)
-    return out + [("register", {"doc_id": x["id"]}) for x in docs]
+    g, q = L.db.generated_documents, {"company_id": L.home}
+    ids = [x["id"] for x in g.find(q, {"id": 1}).sort("id", 1).limit(100)]
+    ids += [x["id"] for x in g.find(q | {"voided": True}, {"id": 1}).sort("id", 1)]  # VOID watermark
+    ids += [x["id"] for x in g.find(q | {"params.demand_ids.1": {"$exists": True}}, {"id": 1}).sort("id", 1).limit(20)]
+    for t in g.distinct("type", q):  # every register type incl. reminder / schedule / cancellation (docgen builders)
+        ids += [x["id"] for x in g.find(q | {"type": t}, {"id": 1}).sort("id", 1).limit(20)]
+    return out + [("register", {"doc_id": i}) for i in dict.fromkeys(ids)]
 
 
 def get(s, base, tok, kind, ids):
@@ -152,7 +157,8 @@ def crash(a) -> dict:
                 kids = subprocess.run(["pgrep", "-P", pid], capture_output=True, text=True, check=False).stdout.split()
                 for k in kids:
                     cmd = Path(f"/proc/{k}/cmdline").read_bytes()
-                    if b"multiprocessing" in cmd and b"resource_tracker" not in cmd:
+                    busy = Path(f"/proc/{k}/stat").read_text().split(") ", 1)[1][0] == "R"  # mid-render, not idle
+                    if b"multiprocessing" in cmd and b"resource_tracker" not in cmd and busy:
                         os.kill(int(k), signal.SIGKILL)
                         killed.append(k)
             time.sleep(0.005)
