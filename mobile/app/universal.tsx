@@ -93,7 +93,7 @@ function BookEntry({ onPress }: { onPress: () => void }) {
       style={styles.entry}
       testID="universal-book-entry"
     >
-      <GlassSheen blend={acc.blend} />
+      <GlassSheen radius={24} blend={acc.blend} accent={acc.a} />
       <View style={styles.entryTop}>
         {acc.glass ? (
           <GlassDisc size={50}>

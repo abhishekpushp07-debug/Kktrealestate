@@ -362,7 +362,7 @@ function FolderCard({
         style={[styles.folder, { shadowColor: acc.a }]}
         testID={`home-folder-${folder.id}`}
       >
-        <GlassSheen blend={acc.blend} />
+        <GlassSheen radius={24} blend={acc.blend} accent={acc.a} />
         {!acc.glass && <TopGlow tint={[acc.a, acc.b]} />}
         <View style={styles.folderTop}>
           {acc.glass ? (
@@ -447,7 +447,7 @@ function Card({
       style={[styles.card, { width, shadowColor: acc.a }]}
       testID={`home-card-${report.id}`}
     >
-      <GlassSheen blend={acc.blend} />
+      <GlassSheen radius={20} blend={acc.blend} accent={acc.a} />
       {!acc.glass && <TopGlow tint={[acc.a, acc.b]} />}
       <Text
         style={[styles.code, { color: acc.ink, backgroundColor: `${acc.a}26` }]}

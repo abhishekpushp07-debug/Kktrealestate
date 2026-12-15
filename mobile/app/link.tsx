@@ -62,7 +62,7 @@ function LinkFormCard() {
   };
   return (
     <View style={styles.card} testID="link-form">
-      <GlassSheen />
+      <GlassSheen radius={16} />
       <Text style={styles.lead}>
         Use your own website staff login: the company code, your phone number
         and your PIN.
@@ -114,7 +114,7 @@ function Waiting() {
   const { colors } = useTheme();
   return (
     <View style={styles.card} testID="link-waiting">
-      <GlassSheen />
+      <GlassSheen radius={26} />
       <ScanRing />
       <Text style={styles.waitTitle} testID="link-waiting-text">
         Waiting for the owner to approve…

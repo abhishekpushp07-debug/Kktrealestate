@@ -67,7 +67,7 @@ export function StorePin({ onPin }: { onPin: (pin: string) => unknown }) {
       <Monogram size={72} />
       <Text style={styles.title}>Enter your PIN</Text>
       <View style={styles.card}>
-        <GlassSheen />
+        <GlassSheen radius={24} />
         <PinBoxes value={pin} onChange={(v) => !busy && setPin(v.replace(/\D/g, "").slice(0, 6))} testID="store-pin-boxes" />
         <Text style={wrong ? styles.wrong : styles.hint} testID="store-pin-message">
           {wrong ? "Wrong PIN" : busy ? "Checking…" : "6 digits"}

@@ -217,6 +217,63 @@ const dark: ThemeColors = {
   divider: "#222949",
 };
 
+// AP-UI5 Pearl (from the light reference): champagne/pearl satin silk, clear lenses, dark bronze-grey text.
+const pearl: ThemeColors = {
+  ...light,
+  surface: "#EFE6D8",
+  onSurface: "#2F2620",
+  onBg: "#2F2620", // ≥ 7:1 on the champagne page
+  onBgMuted: "#5A4C40",
+  surfaceSecondary: "#FFFDF8",
+  onSurfaceSecondary: "#2F2620",
+  surfaceTertiary: "#F3ECE1",
+  onSurfaceTertiary: "#4A3E34",
+  surfaceInverse: "#3A2F25",
+  muted: "#5A4C40",
+  brand: "#3A2F25",
+  brandPrimary: "#5B4632",
+  glass: "rgba(255,253,248,0.62)",
+  glassSolid: "rgba(255,253,248,0.72)", // a clear lens over the pearl silk
+  glassBorder: "rgba(255,255,255,0.95)",
+  glassShadow: "#7A6248",
+  onGlass: "#2F2620",
+  onGlassMuted: "#54473B",
+  irisA: "#FFF8EC",
+  irisB: "#F6ECF2",
+  irisC: "#EEF5F1",
+  irisAlpha: "0.55",
+  peek: "#FFFDF8",
+  meshBase: "#EFE6D8",
+  meshBase2: "#E4D6C1",
+  meshA: "#FFFFFF",
+  meshB: "#D9C3A0",
+  meshC: "#F6EEE2",
+  meshD: "#CDB48E",
+  meshAlpha: "0.5",
+  bgA: "#F6EFE4",
+  bgB: "#EFE2D0",
+  bgC: "#E6D8C4",
+  pillA: "#8C5A2B", // bronze → plum (white text ≥ 4.5:1)
+  pillB: "#6B3F6E",
+  glow: "#B08A55",
+  ringA: "#C9A46A",
+  ringB: "#E0A9C0",
+  ringC: "#8FB9C9",
+  ringTrack: "rgba(122,98,72,0.18)",
+  discHi: "#FFFFFF",
+  discBase: "#FBF6EE",
+  discEdge: "#E8DCCB",
+  discRim: "rgba(201,164,106,0.55)",
+  onDisc: "#3A2F25",
+  orb: "#2A211B",
+  onOrb: "#F3D9A4",
+  heading: "#2F2620",
+  barGlass: "rgba(255,252,246,0.86)",
+  border: "#E2D6C4",
+  borderStrong: "#CBB99F",
+  divider: "#E9DFD0",
+};
+
 export const defaultScheme = "light" satisfies ColorScheme;
 
 export const themes: { light: ThemeColors; dark?: ThemeColors } = {
@@ -240,7 +297,9 @@ export function setColorScheme(scheme: ColorScheme | null) {
 setColorScheme?.(themes.dark ? null : defaultScheme);
 
 // AP-UI (REQ-1426): the person's pick in Settings (System / Light / Dark), remembered on the phone.
-export type ThemePref = "system" | "light" | "dark";
+export type ThemePref = "system" | "light" | "dark" | "pearl";
+// AP-UI5: the look actually on screen. Glass = "light", Night = "dark", Pearl = a light scheme with its own palette.
+export type ThemeVariant = "glass" | "night" | "pearl";
 const PREF_KEY = "theme_pref";
 let pref: ThemePref = "light"; // AP-UI4: Glass is the default ("light" = Glass, "dark" = Night)
 const listeners = new Set<() => void>();
@@ -253,7 +312,7 @@ const subscribe = (f: () => void) => {
 
 export function setThemePref(p: ThemePref, save = true) {
   pref = p;
-  setColorScheme(p === "system" ? null : p); // native chrome follows; web has no Appearance setter
+  setColorScheme(p === "system" ? null : p === "pearl" ? "light" : p); // native chrome follows; web has no Appearance setter
   listeners.forEach((f) => f());
   if (save) void storage.setItem(PREF_KEY, p);
 }
@@ -262,7 +321,8 @@ export async function loadThemePref() {
   void textSizePref.load();
   void appCalmPref.load();
   const p = await storage.getItem<string>(PREF_KEY, "light");
-  if (p === "light" || p === "dark" || p === "system") setThemePref(p, false);
+  if (p === "light" || p === "dark" || p === "system" || p === "pearl")
+    setThemePref(p, false);
 }
 
 export const useThemePref = (): ThemePref =>
@@ -272,12 +332,21 @@ export const useThemePref = (): ThemePref =>
     () => pref,
   );
 
-export function useTheme(): { scheme: ColorScheme; colors: ThemeColors } {
+export function useTheme(): {
+  scheme: ColorScheme;
+  colors: ThemeColors;
+  variant: ThemeVariant;
+} {
   const system = useColorScheme();
   const p = useThemePref();
+  if (p === "pearl") return { scheme: "light", colors: pearl, variant: "pearl" };
   const scheme: ColorScheme =
     p !== "system" ? p : system === "dark" ? "dark" : "light";
-  return { scheme, colors: themes[scheme] ?? themes.light };
+  return {
+    scheme,
+    colors: themes[scheme] ?? themes.light,
+    variant: scheme === "dark" ? "night" : "glass",
+  };
 }
 
 // Themed StyleSheet: returns a hook that builds the sheet from the active

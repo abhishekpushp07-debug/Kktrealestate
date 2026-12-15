@@ -26,6 +26,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { makeStyles, useAppCalm, useTheme } from "./theme";
+import { LiquidSkin } from "./ui/liquid/Skin";
 
 // true while the OS asks for reduced motion, or "Reduce motion in app" is on in Settings (AP-UI2): fades only.
 export const useCalm = (): boolean => {
@@ -54,9 +55,13 @@ export function Glass({
   blend?: readonly string[]; // a section's pastel blend (AP-UI4); the iridescent default otherwise
 }>) {
   const styles = useStyles();
+  const radius = StyleSheet.flatten(style)?.borderRadius;
   return (
     <View style={[styles.pane, style]} testID={testID}>
-      <GlassSheen blend={blend} />
+      <GlassSheen
+        blend={blend}
+        radius={typeof radius === "number" ? radius : 22}
+      />
       {children}
     </View>
   );
@@ -64,9 +69,19 @@ export function Glass({
 
 // AP-UI4: the reference's glass material on a pane (Glass theme only): an iridescent pastel blend and a white
 // glossy top highlight. Night keeps the plain smoky pane. Purely decorative, behind the content.
-export function GlassSheen({ blend }: { blend?: readonly string[] }) {
+// AP-UI5: plus the Liquid Satin Glass skin (rim, bevel, crescent, refraction, caustic) in every theme.
+export function GlassSheen({
+  blend,
+  radius = 22,
+  accent,
+}: {
+  blend?: readonly string[];
+  radius?: number;
+  accent?: string; // the section accent for the caustic glow
+}) {
   const { colors, scheme } = useTheme();
-  if (scheme === "dark") return null;
+  const skin = <LiquidSkin radius={radius} accent={accent} />;
+  if (scheme === "dark") return skin;
   const c = (blend ?? [colors.irisA, colors.irisB, colors.irisC]) as [
     string,
     string,
@@ -88,6 +103,7 @@ export function GlassSheen({ blend }: { blend?: readonly string[] }) {
         style={sheen.top}
         pointerEvents="none"
       />
+      {skin}
     </>
   );
 }

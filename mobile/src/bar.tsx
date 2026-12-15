@@ -371,7 +371,11 @@ function FlowCard({
       style={[styles.flowCard, { shadowColor: acc.a }]}
       testID={`flow-${report.id}`}
     >
-      <GlassSheen blend={BLENDS[sectionOf(report.id)]} />
+      <GlassSheen
+        radius={24}
+        blend={BLENDS[sectionOf(report.id)]}
+        accent={ACCENTS[sectionOf(report.id)].a}
+      />
       {scheme === "dark" && (
         <LinearGradient
           colors={[acc.a, acc.b]}

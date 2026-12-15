@@ -41,6 +41,7 @@ import { Button, Header } from "@/src/ui";
 // the phone is dark). The stored ids stay "light" / "dark" / "system", so an old "light" opens as Glass.
 const THEMES: [ThemePref, string][] = [
   ["light", "Glass"],
+  ["pearl", "Pearl"],
   ["dark", "Night"],
   ["system", "System"],
 ];
@@ -73,7 +74,12 @@ function ThemePicker({ onDone }: { onDone: (what: string) => void }) {
               style={[
                 styles.swatch,
                 {
-                  backgroundColor: id === "dark" ? "#0A0E22" : "#EADFFF",
+                  backgroundColor:
+                    id === "dark"
+                      ? "#0A0E22"
+                      : id === "pearl"
+                        ? "#EFE6D8"
+                        : "#EADFFF",
                   borderWidth: 3,
                   borderColor: "#0B1030",
                   overflow: "hidden",
