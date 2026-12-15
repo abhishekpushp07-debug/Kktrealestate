@@ -21,6 +21,24 @@
 4. **The eclipse moment:** in the dark state, a glowing thin gold ring (an eclipse corona) in a dark lens.
 5. **Motion:** the knob glides with a slight liquid stretch (it squashes along the travel and settles with a soft spring). The sun → eclipse ring → moon cross-fade happens during the glide.
 
+## Reference 2: the "FLUX · Liquid Glass · 4 Controls" video (owner, 2026-12-14)
+- Owner: "This type of lucidity is needed… how transparent they are. This is the level I need: no compromise, 100% UI/UX same, 100% capable." He also said: "You can not do it immediately. Add it to other videos and do it afterwards, but the quality should be the same." So it is built inside AP-UI5, at the same time slot (after the ERP block), and at the same bar.
+- Source: the private upload, artifact_id `d16f8acc-8f35-4782-aacc-1fd1f62a64ea` (GFGeDoZu0xDv-KeR.mp4). Get a fresh link with get_assets_tool when building. Never in app code, never copied into /app.
+- What it shows (build an original version):
+  1. **Liquid Switch:** a recessed dark-indigo capsule track (#221E33→#3A354D), a thin **iridescent rim** (cyan/pink/a hint of gold), an inner pale-blue glow, and a dense glossy lens knob (white core, lilac #CC99FF / sky #99CCFF edges) that refracts the track under it. The knob stretches like liquid along the travel (≈0.5–0.8 s, ease-in-out), and its iridescence shifts with its position.
+  2. **Lens Tabs:** a dark capsule bar with a fine blue-violet top rim. Each tab is a round clear **glass lens** (bright white/pale-cyan centre, pink #FF99CC → violet #AA88FF → teal #88DDFF outer rings, a soft halo) that magnifies its white icon. The active tab "breathes" (1–2 s scale/glow pulse). A tap makes the glow brighter and lifts the tab slightly.
+  3. **Elastic Slider:** a glowing thread (pink→cyan→pale-gold) that sags under a glass sphere. Dragging bends the thread, and on release the sphere springs back with overshoot.
+  4. **Hold to Unlock:** a thick rounded-square glass tile with a strong iridescent rim, a soft drop shadow and an embossed glowing lock icon. Holding fills it over 1–2 s while the surface ripples softly, the icon morphs to unlocked, and a small glossy droplet sits at the edge.
+- Shared traits to add to the material: **an iridescent rim** (a thin cyan→pink→violet→gold sweep) on top of each section's own accent colour, sharp **specular points**, **lens magnification** of the icons under glass, and the black void that makes the glass glow.
+- Mapping, visual only, onto controls the app already has. No new behaviour, gesture or step is added:
+  - Liquid Switch → the theme switch and every toggle;
+  - Lens Tabs → the bottom bar tabs and the centre orb;
+  - Elastic Slider → only where a slider or range control already exists (none is added for show);
+  - Hold to Unlock → the look of the existing confirm and danger actions (an existing hold or confirm keeps its exact rule, timing and security; e.g. Emergency Lock and Unlink change only in appearance);
+  - the iridescent rim and lens → all cards, tiles, chips and sheets.
+- The navy base and the three themes stay. In **Night**, the background goes closest to the video's black void.
+- The same lightness rules apply: gradients/SVG + expo-blur + Reanimated, no 3D/WebGL/new native module, inside the same bundle budget.
+
 ## Decisions (orchestrator)
 - **One material system, "Liquid Satin Glass"**, built once in `src/ui/liquid/` and used by every component: cards, number tiles, folder cards, report cards, buttons, chips, tabs, the bottom bar + centre orb, sheets, inputs, toggles, the PIN pad (Store), progress rings and toasts. Each surface gets:
   - a tinted lens body (its section colour at low opacity over the blurred background);
@@ -75,4 +93,20 @@ Q-1464  Tag: Trust.TieOut
         Meter: the AP-UI4 tie-out method
         Must: 0
         Plan: 0
+Q-1495  Tag: Look.Reference2
+        Scale: owner's side-by-side score (0–100) of the app's switch, bottom tabs, a danger action and a card vs the FLUX video's lucidity/transparency/gloss
+        Meter: human (owner, on his phone), side-by-side screenshots + a short screen recording
+        Must: 80
+        Plan: 95
+Q-1496  Tag: Speed.Motion
+        Scale: dropped frames during the switch glide, tab press and hold fill on a mid-range Android
+        Meter: the Expo specialist's frame check (Reanimated on the UI thread), 3 runs
+        Must: ≤ 5 %
+        Plan: ≤ 1 %
 ```
+
+## Requirements added with Reference 2
+- REQ-1540 [always] Every glass surface shall carry the thin iridescent rim over its section accent colour.
+- REQ-1541 [event] When the user taps a bottom-bar tab, the tab's lens shall brighten and lift, and the active tab shall breathe slowly.
+- REQ-1542 [event] When the user presses an existing confirm or danger action, its tile shall show the hold-fill/ripple look while keeping its exact current rule and timing (interpreted).
+- REQ-1543 [unwanted] If reduce-motion is on, then the breathing, ripple and stretch shall be replaced by fades.
