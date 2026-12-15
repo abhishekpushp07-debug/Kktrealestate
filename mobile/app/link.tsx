@@ -62,7 +62,7 @@ function LinkFormCard() {
   };
   return (
     <View style={styles.card} testID="link-form">
-      <GlassSheen radius={16} />
+      <GlassSheen radius={26} />
       <Text style={styles.lead}>
         Use your own website staff login: the company code, your phone number
         and your PIN.
@@ -171,7 +171,8 @@ const useStyles = makeStyles((c) => ({
     minHeight: 52,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: c.glassBorder,
+    borderColor: c.borderStrong, // AP-UI5: a visible recessed rim
+    position: "relative", // web: paint above the pane's absolute glass layers (native already does)
     backgroundColor: c.glass,
     paddingHorizontal: 14,
     fontSize: 16,

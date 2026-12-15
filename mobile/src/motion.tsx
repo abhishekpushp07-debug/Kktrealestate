@@ -92,14 +92,17 @@ export function GlassSheen({
         colors={c}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
-        style={[StyleSheet.absoluteFill, { opacity: Number(colors.irisAlpha) }]}
+        style={[
+          StyleSheet.absoluteFill,
+          { opacity: Number(colors.irisAlpha), borderRadius: radius },
+        ]}
         pointerEvents="none"
       />
       <LinearGradient
         colors={["rgba(255,255,255,0.85)", "rgba(255,255,255,0)"]}
         start={{ x: 0.5, y: 0 }}
         end={{ x: 0.5, y: 1 }}
-        style={sheen.top}
+        style={[sheen.top, { borderTopLeftRadius: radius, borderTopRightRadius: radius }]}
         pointerEvents="none"
       />
       {skin}

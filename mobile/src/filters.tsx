@@ -23,6 +23,7 @@ import { ChipX, GlowButton, Sheet, useHideBar } from "./kit";
 import { DATE_NAMES, FILTER_NAMES, type Option } from "./reports";
 import { makeStyles, useTheme } from "./theme";
 import { Button, Chip } from "./ui";
+import { GlassSheen } from "./motion";
 
 type Props = {
   filters: string[]; // only the kinds this report's contract lists (REQ-1413)
@@ -146,6 +147,7 @@ function Picker(p: {
     <Modal transparent animationType="slide" onRequestClose={p.onClose}>
       <View style={styles.scrim}>
         <View style={styles.sheet} testID="filter-sheet">
+          <GlassSheen radius={20} />
           <Text style={styles.title}>{p.title}</Text>
           <View>
             <TextInput
@@ -274,7 +276,7 @@ const useStyles = makeStyles((c) => ({
   bar: { gap: 8, paddingHorizontal: 16, paddingVertical: 12 },
   scrim: { flex: 1, backgroundColor: c.scrim, justifyContent: "flex-end" },
   sheet: {
-    backgroundColor: c.surfaceSecondary,
+    backgroundColor: c.surfaceSecondary, // opaque under the glass skin: no report text shows through
     borderTopLeftRadius: 20,
     borderTopRightRadius: 20,
     padding: 20,
@@ -283,6 +285,9 @@ const useStyles = makeStyles((c) => ({
     width: "100%",
     maxWidth: 640,
     alignSelf: "center",
+    overflow: "hidden",
+    borderWidth: 1,
+    borderColor: c.glassBorder,
   },
   title: { color: c.onSurface, fontSize: 20, fontWeight: "700" },
   searchX: {
@@ -307,6 +312,7 @@ const useStyles = makeStyles((c) => ({
     lineHeight: 18,
   },
   search: {
+    position: "relative", // web: above the sheet's absolute glass layers
     minHeight: 44,
     borderRadius: 10,
     borderWidth: 1,

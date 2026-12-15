@@ -436,7 +436,7 @@ const useStyles = makeStyles((c) => ({
     shadowOffset: { width: 0, height: 10 },
     elevation: 10,
   },
-  tab: { flex: 1, alignItems: "center", justifyContent: "center", gap: 2 },
+  tab: { flex: 1, alignItems: "center", justifyContent: "center", gap: 4 },
   tabPill: {
     width: 46,
     height: 30,

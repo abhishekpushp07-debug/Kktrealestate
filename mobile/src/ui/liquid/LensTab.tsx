@@ -59,7 +59,7 @@ export function LensTab({
       { translateY: calm ? 0 : -d.value * 3 },
       { scale: calm ? 1 : 1 + b.value * 0.06 + d.value * 0.04 },
     ],
-    shadowOpacity: (active ? 0.45 + b.value * 0.35 : 0.15) + d.value * 0.3,
+    shadowOpacity: Math.min(0.6, (active ? 0.35 + b.value * 0.25 : 0.12) + d.value * 0.25),
   }));
   const bright = useAnimatedStyle(() => ({ opacity: d.value * 0.45 + (active ? b.value * 0.25 : 0) }));
   const ring = active ? 1 : 0.45;
@@ -105,8 +105,8 @@ const s = StyleSheet.create({
     borderRadius: SIZE / 2,
     alignItems: "center",
     justifyContent: "center",
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 3 },
+    shadowRadius: 5,
+    shadowOffset: { width: 0, height: 0 }, // the halo stays around the lens, off the label under it
     elevation: 3,
   },
   bright: {

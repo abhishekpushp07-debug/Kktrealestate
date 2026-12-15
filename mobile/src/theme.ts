@@ -51,7 +51,7 @@ const light = {
   surfaceInverse: "#1E1B4B", // the deep indigo header bar
   onSurfaceInverse: "#FFFFFF",
   onSurfaceInverseMuted: "#C7C9EE",
-  muted: "#4B4F80",
+  muted: "#3F4373",
 
   // Brand
   brand: "#1E1B4B",
@@ -83,7 +83,7 @@ const light = {
   glassBorder: "rgba(255,255,255,0.95)",
   glassShadow: "#5B4B9A",
   onGlass: "#1E1B4B", // deep indigo on glass
-  onGlassMuted: "#45497E",
+  onGlassMuted: "#383C70",
   irisA: "#E2D4FF", // the iridescent overlay of panes: lavender → pink → mint
   irisB: "#FFDAEC",
   irisC: "#D2F7EA",
@@ -223,13 +223,13 @@ const pearl: ThemeColors = {
   surface: "#EFE6D8",
   onSurface: "#2F2620",
   onBg: "#2F2620", // ≥ 7:1 on the champagne page
-  onBgMuted: "#5A4C40",
+  onBgMuted: "#4A3D32",
   surfaceSecondary: "#FFFDF8",
   onSurfaceSecondary: "#2F2620",
   surfaceTertiary: "#F3ECE1",
   onSurfaceTertiary: "#4A3E34",
   surfaceInverse: "#3A2F25",
-  muted: "#5A4C40",
+  muted: "#4A3D32",
   brand: "#3A2F25",
   brandPrimary: "#5B4632",
   glass: "rgba(255,253,248,0.62)",

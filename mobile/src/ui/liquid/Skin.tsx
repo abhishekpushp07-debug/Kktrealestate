@@ -144,18 +144,18 @@ export function LiquidSkin({
             strokeLinecap="round"
           />
           <Circle
-            cx={r * 0.62 + 2}
-            cy={r * 0.62 + 2}
-            r={5}
+            cx={r * 0.42 + 1.5}
+            cy={r * 0.42 + 1.5}
+            r={3.2}
             fill={L.spec}
-            fillOpacity={0.22 * strength}
+            fillOpacity={0.16 * strength}
           />
           <Circle
-            cx={r * 0.62 + 2}
-            cy={r * 0.62 + 2}
-            r={1.6}
+            cx={r * 0.42 + 1.5}
+            cy={r * 0.42 + 1.5}
+            r={1.1}
             fill={L.spec}
-            fillOpacity={L.specAlpha * strength}
+            fillOpacity={L.specAlpha * 0.85 * strength}
           />
         </Svg>
       )}

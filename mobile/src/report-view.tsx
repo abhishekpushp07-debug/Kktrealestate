@@ -12,6 +12,7 @@ import { Fit } from "./fit";
 import { Glass, useCalm } from "./motion";
 import { type Figure, type Json, listTitle, rowParts } from "./reports";
 import { makeStyles } from "./theme";
+import { LiquidSkin } from "./ui/liquid/Skin";
 
 // Count-up on first show (v2 Like counter): plain ₹ / number / % figures run up to the exact server text in
 // 400 ms (JS frames, text only). The accessible label is always the final figure; reduced motion skips it.
@@ -177,6 +178,7 @@ export function Insights({ lines }: { lines: string[] }) {
   if (!lines.length) return null;
   return (
     <View style={styles.insights} testID="report-insights">
+      <LiquidSkin radius={14} strength={0.7} />
       {lines.map((l) => (
         <Text key={l} style={styles.insight}>
           • {l}
@@ -202,6 +204,7 @@ export function Fold({
   const [open, setOpen] = useState(false);
   return (
     <View style={styles.fold}>
+      <LiquidSkin radius={14} strength={0.7} />
       <Pressable
         onPress={() => setOpen((o) => !o)}
         style={styles.foldHead}
@@ -249,6 +252,7 @@ export function Row(p: {
         pressed && styles.pressed,
       ]}
     >
+      {!depth && <LiquidSkin radius={14} strength={0.7} />}
       <View style={styles.rowHead}>
         {!!title && (
           <Text style={depth ? styles.subTitle : styles.title}>{title}</Text>

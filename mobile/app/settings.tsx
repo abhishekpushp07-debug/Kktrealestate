@@ -268,7 +268,7 @@ function SwipeToUnlink({ onDone }: { onDone: () => void }) {
         />
         <Animated.View style={[styles.swipeRipple, ripple]} />
       </Animated.View>
-      <LiquidSkin radius={30} accent={colors.error} />
+      <LiquidSkin radius={30} accent={colors.error} strength={0.6} />
       <Text style={styles.swipeText}>Swipe to unlink this phone ›››</Text>
       <GestureDetector gesture={pan}>
         <Animated.View
