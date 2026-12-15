@@ -1,10 +1,14 @@
 """OB: off-box dev backup of the git bundle + forkpack + handoff notes to Supabase (REQ-1354…1360).
 
-python -m tools.offbox_backup scan|upload|list|restore-check [--verify-only]   (run from backend/, preview env only)
+python -m tools.offbox_backup scan|upload|list|restore-check [--require-fresh]   (run from backend/, preview env only)
+python -m tools.offbox_backup --verify-only        bundle freshness only: prints, exits 0 / 1, no Supabase call at all
 
 OB2: upload never sends a stale bundle. Before the scan it checks the bundle holds every local branch and tag of REPO at
-its current SHA; if not it rebuilds the all-refs bundle (or, with --verify-only, refuses). The manifest records the
+its current SHA; if not it rebuilds the all-refs bundle (or, with --require-fresh, refuses). The manifest records the
 for-each-ref list, the ref count and the newest tag at upload time; restore-check compares the restored refs with it.
+OB2-r1: a stamp is COMPLETE when its manifest and every part the manifest lists are stored. restore-check uses the newest
+complete stamp and reports the others as "partial, ignored". Upload first cleans older partial stamps, and prunes the
+previous good stamp only after the new stamp verifies complete.
 """
 
 from __future__ import annotations
@@ -109,6 +113,14 @@ def fresh_bundle(rebuild: bool = True) -> dict:
     return {"bundle": how, "refs": sorted(want), "ref_count": len(want), "newest_tag": newest_tag()}
 
 
+def verify() -> dict:
+    """Freshness of the bundle against every local branch and tag; reads git only."""
+    want = local_refs()
+    missing = stale(BUNDLE, want)
+    return {"fresh": not missing, "bundle": BUNDLE, "ref_count": len(want), "missing": len(missing),
+            "examples": [m.split(" ", 1)[1] for m in missing[:5]], "newest_tag": newest_tag()}  # fmt: skip
+
+
 def scan_bundle(bundle: str) -> list[str]:
     """Every path and every blob in the bundle's full history; findings name the path + pattern, never the value."""
     values, out = live_values(), []
@@ -199,6 +211,36 @@ def stamps() -> list[str]:
     return sorted(o["name"] for o in ls(prefix()))
 
 
+def new_stamp() -> str:
+    return time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
+
+
+def manifest_of(stamp: str) -> dict | None:
+    import supa
+
+    try:
+        return json.loads(supa.get_sync(BUCKET, f"{prefix()}{stamp}/manifest.json")[0])
+    except (supa.ApiError, ValueError):  # absent or unreadable → the stamp is not complete
+        return None
+
+
+def complete(stamp: str) -> bool:
+    """The manifest and every part it lists are stored under the stamp."""
+    names = {o["name"] for o in ls(f"{prefix()}{stamp}/")}
+    m = "manifest.json" in names and manifest_of(stamp)
+    return bool(m) and {k.rsplit("/", 1)[1] for f in m["files"] for k in f["parts"]} <= names
+
+
+def drop(stamp: str) -> None:
+    import supa
+
+    asyncio.run(supa.delete(BUCKET, [f"{prefix()}{stamp}/{o['name']}" for o in ls(f"{prefix()}{stamp}/")]))
+
+
+def states() -> dict[str, bool]:
+    return {s: complete(s) for s in stamps()}
+
+
 def upload(rebuild: bool = True) -> dict:
     import supa
 
@@ -209,7 +251,10 @@ def upload(rebuild: bool = True) -> dict:
     if not fits(sum(os.path.getsize(f) for f in sources()), supa.plan_bytes()):
         sys.exit("offbox: the dev backup would exceed 10 % of the Supabase plan; not uploaded")
     ensure_bucket()
-    stamp, limit, files = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime()), supa.file_limit(), []
+    cleaned = [s_ for s_, ok in states().items() if not ok]
+    for s_ in cleaned:  # an older interrupted upload: its parts go before the new upload
+        drop(s_)
+    stamp, limit, files = new_stamp(), supa.file_limit(), []
     root = prefix() + stamp
     for f in sources():
         size, name, keys = os.path.getsize(f), f.lstrip("/").replace("/", "__"), []
@@ -224,19 +269,28 @@ def upload(rebuild: bool = True) -> dict:
                 "for_each_ref": fresh["refs"], "ref_count": fresh["ref_count"], "newest_tag": fresh["newest_tag"]}  # fmt: skip
     supa.put_sync(BUCKET, f"{root}/manifest.json", json.dumps(manifest, indent=1).encode(), MIMES[0])
     total = sum(x["bytes"] for x in files)
-    for old in stamps()[:-KEEP]:
-        asyncio.run(supa.delete(BUCKET, [f"{prefix()}{old}/{o['name']}" for o in ls(f"{prefix()}{old}/")]))
+    if not complete(stamp):  # nothing is pruned: the previous good stamp stays the one restore-check uses
+        sys.exit(f"STOP: the new stamp {stamp} did not verify complete; the previous stamp is kept")
+    older = [old for old in stamps() if old != stamp]
+    pruned = older[: max(0, len(older) + 1 - KEEP)]
+    for old in pruned:
+        drop(old)
     return {"stamp": stamp, "files": len(files), "bytes": total, "kept": stamps(), "bundle": fresh["bundle"],
-            "ref_count": fresh["ref_count"], "newest_tag": fresh["newest_tag"]}  # fmt: skip
+            "ref_count": fresh["ref_count"], "newest_tag": fresh["newest_tag"], "cleaned_partial": cleaned,
+            "pruned": pruned}  # fmt: skip
 
 
 def restore_check() -> dict:
     """Rebuild every ref from Supabase alone into an empty /tmp folder; same commit ids as the manifest."""
     import supa
 
-    stamp = stamps()[-1]
+    st = states()
+    good = [s_ for s_, ok in st.items() if ok]
+    if not good:
+        sys.exit("STOP: no complete stamp to restore")
+    stamp, partial = good[-1], [s_ for s_, ok in st.items() if not ok]
     with tempfile.TemporaryDirectory(prefix="ob_restore_") as d:
-        m = json.loads(supa.get_sync(BUCKET, f"{prefix()}{stamp}/manifest.json")[0])
+        m = manifest_of(stamp)
         bad = []
         for f in m["files"]:
             out = os.path.join(d, os.path.basename(f["src"]))
@@ -247,7 +301,8 @@ def restore_check() -> dict:
         bundle = os.path.join(d, os.path.basename(BUNDLE))
         git("clone", "-q", "--mirror", bundle, os.path.join(d, "r.git"))
         got = git("for-each-ref", "--format=%(objectname) %(refname)", cwd=os.path.join(d, "r.git"))
-    return {"stamp": stamp, "files": len(m["files"]), "sha_bad": bad, **compare_refs(m, set(got.splitlines()))}
+    return {"stamp": stamp, "files": len(m["files"]), "sha_bad": bad, **compare_refs(m, set(got.splitlines())),
+            "partial_ignored": [f"{p_} (partial, ignored)" for p_ in partial]}  # fmt: skip
 
 
 def compare_refs(m: dict, got: set[str]) -> dict:
@@ -266,10 +321,17 @@ def main() -> None:
     )  # supa imports db; this tool never uses one
     load_dotenv(os.environ.get("OB_ENV_FILE") or "/app/backend/.env", override=False)
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["scan", "upload", "list", "restore-check"])
-    ap.add_argument("--verify-only", action="store_true", help="upload: refuse a stale bundle instead of rebuilding")
+    ap.add_argument("cmd", nargs="?", choices=["scan", "upload", "list", "restore-check"])
+    ap.add_argument("--verify-only", action="store_true", help="bundle freshness only; never uploads, no Supabase call")
+    ap.add_argument("--require-fresh", action="store_true", help="upload: refuse a stale bundle instead of rebuilding")
     args = ap.parse_args()
     cmd = args.cmd
+    if args.verify_only:  # before any Supabase call, whatever the command
+        out = verify()
+        print(json.dumps(out, indent=1))
+        sys.exit(0 if out["fresh"] else 1)
+    if not cmd:
+        ap.error("a command is required (or --verify-only)")
     if cmd == "scan":
         found = scan_all()
         print("\n".join(found) or f"scan clean: {len(sources())} files")
@@ -278,8 +340,8 @@ def main() -> None:
         sys.exit("offbox: not the preview project")
     prefix()  # preview env + in-process host mark, before any Supabase call
     out = {
-        "upload": lambda: upload(not args.verify_only),
-        "list": lambda: {"stamps": stamps()},
+        "upload": lambda: upload(not args.require_fresh),
+        "list": lambda: {"stamps": states()},
         "restore-check": restore_check,
     }[cmd]()
     print(json.dumps(out, indent=1))
