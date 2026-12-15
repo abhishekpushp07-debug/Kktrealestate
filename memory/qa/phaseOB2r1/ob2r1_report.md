@@ -1,6 +1,6 @@
 # Phase OB2-r1 — backup flags say what they do; only complete stamps restore (tools only)
 
-Branch `ob2r1`, tag `phase-ob2r1` (not merged; main frozen at 8733747).
+Branch `ob2r1` from `phase-imp2` (38bdac6), tag `phase-ob2r1` (not merged; main frozen at 8733747).
 
 ## Why
 In OB2, a `--verify-only` run uploaded: with a fresh bundle it went on to a real upload. A time limit then cut it off,
@@ -31,5 +31,5 @@ which left a partial newest stamp (043624Z) in Supabase.
   picks it and is clean, and the cut stamp is reported "partial, ignored".
 - A newer manifest-less stamp is skipped by restore. The next upload cleans it and prunes the old good stamp after
   verifying the new one.
-Targeted: test_offbox_backup **13 passed**, with test_b4_backup + test_phase_z1_backup and the format, static and
-lab-guard gates in the root report. No full suite (tools only).
+Targeted (after the rebase onto phase-imp2): test_offbox_backup + test_b4_backup + test_phase_z1_backup + format /
+static / lab-guard gates **44 passed**. No full suite (tools only).
