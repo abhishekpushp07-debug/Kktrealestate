@@ -37,6 +37,7 @@ EXEMPT_ROUTES = {
     "powerful.py": {"run", "drill", "run_section", "drill_section"},  # A1/A2: computes reports, writes nothing
     "payments.py": {"allocation_preview"},
     "owner_app_payments.py": {"allocation_preview"},  # BKA5a: the website's preview, no write (as payments.py)
+    "owner_app_documents.py": {"request_document"},  # BKA5b: the website's GET PDF + a 120 s file link
     "flat_cost.py": {"price_preview"},  # 3J: computes the price card, writes nothing
     "admin.py": {
         "reseed",
