@@ -30,6 +30,8 @@ import { figure, short } from "./format";
 import Svg, { Defs, Ellipse, RadialGradient, Stop } from "react-native-svg";
 
 import { ACCENTS, BLENDS, type SectionId, sectionOf } from "./accents";
+import { LensTab } from "./ui/liquid/LensTab";
+import { LiquidSkin } from "./ui/liquid/Skin";
 import { useRadar } from "./bulge";
 import { Icon, Sheet, Spring, useSheetOpen } from "./kit";
 
@@ -38,6 +40,9 @@ import { GlassSheen, useCalm } from "./motion";
 import { modeWord } from "./reports";
 import { useSession } from "./session";
 import { makeStyles, useTheme } from "./theme";
+
+// AP-UI5: the orb's iridescent lens ring (cyan → pink → violet → gold).
+const ORB_IRIS = ["#7FE7FF", "#FF9AD5", "#B79CFF", "#FFD58A"] as const;
 
 export const BAR_SPACE = 100; // the bar (68) + its gap (12) + 16 + the orb rise; screens add the safe area
 
@@ -70,27 +75,23 @@ export function BottomBar() {
       : "home";
   const acc = sec && active !== "settings" ? ACCENTS[sec] : null;
   const ink = acc ? (scheme === "dark" ? acc.inkDark : acc.inkLight) : null;
+  // AP-UI5 Lens Tabs: the same five targets and actions; only the look changes.
   const tab = (id: string, icon: string, label: string, go: () => void) => (
-    <Pressable key={id} onPress={go} style={styles.tab} testID={`tab-${id}`}>
-      <View
-        style={[
-          styles.tabPill,
-          active === id && styles.tabPillOn,
-          active === id &&
-            acc && {
-              backgroundColor: `${acc.a}2E`,
-              borderWidth: 1,
-              borderColor: `${acc.a}AA`,
-              shadowColor: acc.a,
-            },
-        ]}
-      >
+    <LensTab
+      key={id}
+      active={active === id}
+      accent={active === id ? acc?.a : null}
+      onPress={go}
+      style={styles.tab}
+      testID={`tab-${id}`}
+      icon={
         <Icon
           name={icon}
-          size={20}
+          size={19}
           color={active === id ? (ink ?? colors.onSurface) : colors.muted}
         />
-      </View>
+      }
+    >
       <Text
         style={[
           styles.tabText,
@@ -100,7 +101,7 @@ export function BottomBar() {
       >
         {label}
       </Text>
-    </Pressable>
+    </LensTab>
   );
   // Home tabs pop back to the one Home screen (never stack a second one); a nonce re-opens the same folder.
   const goHome = (folder: string) => {
@@ -128,6 +129,7 @@ export function BottomBar() {
             style={styles.fill}
           />
           <View style={[styles.fill, { backgroundColor: colors.barGlass }]} />
+          <LiquidSkin radius={34} strength={0.85} />
           {tab("home", "home", "Home", () => goHome(""))}
           {tab("money", "money", "Money", () => goHome("money"))}
           <View style={styles.tab} />
@@ -203,7 +205,7 @@ function Orb({ busy, onPress }: { busy: boolean; onPress: () => void }) {
       >
         <Animated.View style={[styles.orbRim, breathe]}>
           <LinearGradient
-            colors={["#FFFFFF", "#9AA0B8", "#E9ECF7"]}
+            colors={["#FFFFFF", ...ORB_IRIS, "#FFFFFF"]}
             start={{ x: 0.1, y: 0 }}
             end={{ x: 0.9, y: 1 }}
             style={styles.orbFill}
