@@ -195,6 +195,7 @@ def twins(L, n) -> dict:
         res["refunds"] = res.get("refunds", 0) + len(rw["refunds"])
         for x, y in ((ra["booking"], rw["booking"]), (ra["demands"], rw["demands"]), (ra["ledger_entries"], rw["ledger_entries"]),
                      (ra["payments"], rw["payments"]), (ra["refunds"], rw["refunds"]),
+                     (ra["generated_documents"], rw["generated_documents"]),
                      (t["fa"], t["fw"]), (t["ca"], t["cw"]), (a, w)):  # fmt: skip
             pairs_map(m, x, y)
         fl = [L.db.flats.find_one({"id": x["flat_id"]}, {"_id": 0, "status": 1, "booking_id": 1}) for x in (b_a, b_w)]
