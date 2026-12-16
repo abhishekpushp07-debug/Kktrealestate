@@ -26,6 +26,7 @@ const STEPS = ["Who", "Price & Plan", "Confirm"];
 
 export default function BookRoute() {
   const { phase } = useSession();
+  const { fid } = useLocalSearchParams<{ fid: string }>();
   const [epoch, setEpoch] = useState(0);
   const away = useRef<number | null>(null);
   const [seen, setSeen] = useState(phase);
@@ -40,7 +41,7 @@ export default function BookRoute() {
     });
     return () => sub.remove();
   }, []);
-  return <Wizard key={epoch} />;
+  return <Wizard key={`${fid}-${epoch}`} />; // AP-FIX1: another flat on the same screen starts a fresh wizard
 }
 
 function Wizard() {
