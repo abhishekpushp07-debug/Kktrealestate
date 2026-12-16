@@ -1,0 +1,346 @@
+"""phase-bkal3 (BKA-LIFE L3) lab, each part on one fresh BKA3a copy — twins (transfer, swap, complete, refund pay; with
+refusals), races + replays (refund pay, transfer, complete), the P5 scan on the refund reads + the refusals (JRN-1021),
+the lock mid-transfer (JRN-1028) and the gap check (refund numbers too) after every part. Website twin vs app twin on
+twin bookings made alike on the website. Reuses the L1/L2/BKA5a helpers.
+python tools/lab/bkal3_lab.py --base URL --db DB --out OUT --part twins|races|p5|lock [--n 60]"""
+
+import argparse
+import json
+import sys
+import threading
+import uuid
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import bkal1_lab as L1
+from bka3c_lab import PIN, twin_flats
+from bka5a_lab import (
+    MAPK,
+    TODAY,
+    S,
+    diffs,
+    drop,
+    gap_check,
+    norm,
+    p5_keys,
+    pairs_map,
+    rid,
+    rows,
+    settle,
+    setup,
+    strip_via,
+)
+from bkal1_lab import enough, gaps, pay
+from bkal2_lab import billed, due, phones
+from oa2_common import V1, wait
+
+MAPK |= {"refund_number", "refund_id", "new_flat_id", "old_flat_id", "flat_id", "other_booking_id"}
+KINDS = ("transfer", "swap", "complete", "refund_pay")
+ROUTE = {"transfer": "/bookings/{b}/transfer", "swap": "/bookings/{b}/swap", "complete": "/bookings/{b}/complete",
+         "refund_pay": "/refunds/{b}/pay"}  # fmt: skip
+
+
+def send(L, via, kind, target, body, key=None) -> tuple[int, dict]:
+    path = ROUTE[kind].format(b=target)
+    if via == "web":
+        return L.web(path, "owner", body)[:2]
+    if key is None:
+        return L.app(path, "owner", body)[:2]
+    while True:  # a given phone: a fresh stamp, then the call; 429 waits its Retry-After, as the app
+        L.call("POST", V1 + "/unlock", key, {"pin": PIN})
+        st, js, r = L.call("POST", S + path, key, body, hdr={"Idempotency-Key": uuid.uuid4().hex})
+        if not wait(r):
+            return st, js
+
+
+def refund_of(L, bid) -> str | None:
+    """Money received, then the website cancel: the refund due (its RF number)."""
+    if (
+        pay(L, bid, f"l3-{bid[:6]}")[0] != 201
+        or L.web(f"/bookings/{bid}/cancel", "owner", {"reason": "lab", "refund": 0})[0] != 200
+    ):
+        return None
+    r = L.db.refunds.find_one({"booking_id": bid, "parent_refund_id": None}, {"id": 1})
+    return r and r["id"]
+
+
+def pay_body(L, bad=False) -> dict:
+    return {"paid_date": TODAY, "mode": "NO_SUCH_MODE" if bad else "NEFT_RTGS", "bank_account_id": L.bank,
+            "reference": uuid.uuid4().hex[:10]}  # fmt: skip
+
+
+def done_tower(L, block_id) -> None:
+    """Every milestone of the tower completed on the website (the dues engine raises every stage: 100 %)."""
+    ms = L.call("GET", f"/api/blocks/{block_id}/milestones", L.tok["owner"])[1]
+    for m in sorted(ms if isinstance(ms, list) else ms.get("items", []), key=lambda m: m.get("seq", 0)):
+        if not m.get("completed_on"):
+            L.web(f"/blocks/{block_id}/milestones/{m['seq']}/complete", "owner", {"completed_on": TODAY})
+
+
+def paid_up(L, bid) -> None:
+    for _ in range(3):
+        s = (L.db.bookings.find_one({"id": bid}, {"summary": 1}) or {}).get("summary") or {}
+        left = s.get("due_paise", 0) + s.get("other_charges_due_paise", 0)
+        if left <= 0:
+            return
+        pay(L, bid, f"full-{uuid.uuid4().hex[:6]}", amount=-(-left // 100))
+
+
+def prepare(L, kind, refuse, t, spare, done) -> dict | None:
+    """The website's own steps (the same on both twins) -> {"w": (target, body), "a": (target, body)}."""
+    bw, ba = t["w"]["id"], t["a"]["id"]
+    if kind == "transfer":
+        if refuse:
+            return {
+                x: (b, {"new_flat_id": f["id"], "reason": "lab move"})
+                for x, b, f in (("w", bw, t["fw"]), ("a", ba, t["fa"]))
+            }
+        fw, fa = spare.pop()
+        return {"w": (bw, {"new_flat_id": fw["id"], "reason": "lab move", "price_handling": "keep_agreement"}),
+                "a": (ba, {"new_flat_id": fa["id"], "reason": "lab move", "price_handling": "keep_agreement"})}  # fmt: skip
+    if kind == "swap":
+        o = t["other"]
+        ow, oa = (bw, ba) if refuse else (o["w"]["id"], o["a"]["id"])  # refused: with itself
+        return {
+            "w": (bw, {"other_booking_id": ow, "reason": "lab swap"}),
+            "a": (ba, {"other_booking_id": oa, "reason": "lab swap"}),
+        }
+    if kind == "complete":
+        if not refuse:
+            if t["w"]["block_id"] != done:
+                return None
+            for b in (bw, ba):
+                paid_up(L, b)
+        return {"w": (bw, {}), "a": (ba, {})}
+    rw, ra = refund_of(L, bw), refund_of(L, ba)
+    if not (rw and ra):
+        return None
+    return {"w": (rw, pay_body(L, refuse)), "a": (ra, pay_body(L, refuse))}
+
+
+def snapshot(L, bid, since, extra) -> dict:
+    r = rows(L, bid, [bid, *extra], since)
+    b = r["booking"]
+    r["refunds"] = list(L.db.refunds.find({"booking_id": bid}, {"_id": 0}).sort("created_at", 1))
+    r["flats"] = [
+        L.db.flats.find_one({"id": f}, {"_id": 0}) for f in sorted({b["flat_id"], *(b.get("flat_history_ids") or [])})
+    ]
+    r["others"] = [L.db.bookings.find_one({"id": x}, {"_id": 0}) for x in extra]
+    return r
+
+
+def twins(L, n) -> dict:
+    res = {"twins": 0, "by_route": {}, "refusals_equal": 0, "via_rows": 0, "differences": [], "skipped": 0}
+    t0 = datetime.now(UTC).isoformat()
+    ps = [t for t in enough(L, n) if billed(L, t)]
+    for t in ps:
+        t["w"]["block_id"] = L.db.bookings.find_one({"id": t["w"]["id"]})["block_id"]
+    blocks = [t["w"]["block_id"] for t in ps]
+    done = max(set(blocks), key=blocks.count)
+    done_tower(L, done)
+    spare = twin_flats(L, n)
+    due(L, [t[k]["id"] for t in ps for k in ("w", "a")])
+    plan = [(KINDS[j % 4], j % 12 >= 8, t) for j, t in enumerate(ps)]
+    plan = [(k, r, t) for k, r, t in plan if k != "complete" or r or t["w"]["block_id"] == done]
+    plan += [("complete", False, t) for t in ps if t["w"]["block_id"] == done][:12]
+    used = set()
+    for i, (kind, refuse, t) in enumerate(plan):
+        if t["w"]["id"] in used:
+            continue
+        if kind == "swap":
+            t["other"] = next((o for o in ps if o["w"]["id"] not in used and o is not t), None)
+            if t["other"] is None:
+                continue
+            used |= {t["other"]["w"]["id"]}
+        used |= {t["w"]["id"]}
+        got = prepare(L, kind, refuse, t, spare, done)
+        if got is None:
+            res["skipped"] += 1
+            continue
+        settle(L, t["w"]["id"], t["a"]["id"], t0)
+        since = datetime.now(UTC).isoformat()
+        sw, w = send(L, "web", kind, *got["w"])
+        sa, a = send(L, "app", kind, *got["a"])
+        r = res["by_route"].setdefault(kind, {"twins": 0, "ok": 0, "refused": 0})
+        r["twins"] += 1
+        r["ok" if sw < 400 else "refused"] += 1
+        if sw >= 400:
+            r.setdefault("samples", {}).setdefault(f"{sw}:{w.get('code')}", str(w.get("detail"))[:120])
+            res["refusals_equal"] += sw == sa and w.get("code") == a.get("code") and w.get("detail") == a.get("detail")
+        res["twins"] += 1
+        settle(L, t["w"]["id"], t["a"]["id"], since)
+        ow = [t["other"]["w"]["id"]] if kind == "swap" else []
+        oa = [t["other"]["a"]["id"]] if kind == "swap" else []
+        rw, ra = snapshot(L, t["w"]["id"], since, ow), snapshot(L, t["a"]["id"], since, oa)
+        res["via_rows"] += strip_via(ra["audit_logs"])
+        m = {}
+        for x, y in ((ra["booking"], rw["booking"]), (ra["others"], rw["others"]), (ra["demands"], rw["demands"]),
+                     (ra["ledger_entries"], rw["ledger_entries"]), (ra["refunds"], rw["refunds"]), (ra["flats"], rw["flats"]),
+                     (ra["generated_documents"], rw["generated_documents"]), (t["fa"], t["fw"]), (t["ca"], t["cw"]), (a, w)):  # fmt: skip
+            pairs_map(m, x, y)
+        d = diffs(drop(norm({"answer": a, **ra}, m)), drop(norm({"answer": w, **rw}, {})))
+        if sw != sa or d:
+            res["differences"].append({"i": i, "kind": kind, "refuse": refuse, "status": [sw, sa], "diff": d[:8]})
+    res["PASS"] = not res["differences"] and len(res["by_route"]) == 4 and all(
+        r["twins"] >= 10 and r["refused"] >= 2 and r["ok"] >= 3 for r in res["by_route"].values())  # fmt: skip
+    return res
+
+
+def races(L, n=50) -> dict:
+    """Refund pay, transfer and complete: n phone/phone (two Owner phones) + n phone/website races each (complete: the
+    done tower's pairs, as many as it has), and 100 replays of stored refund-pay answers."""
+    keys, out = phones(L, 2), {}
+    ps = [t for t in enough(L, n + 8) if billed(L, t)]
+    bids = [t[k]["id"] for t in ps for k in ("w", "a")]
+    due(L, bids)
+    spare = [f for p in twin_flats(L, 2 * n + 20) for f in p]
+    targets = {"refund_pay": [(r, pay_body(L)) for r in (refund_of(L, b) for b in bids[: n + 10]) if r],
+               "transfer": [(b, {"new_flat_id": spare.pop()["id"], "reason": "race"}) for b in bids[n + 10 :] if spare]}  # fmt: skip
+    blk = L.db.bookings.find_one({"id": bids[0]})["block_id"]
+    done_tower(L, blk)
+    mine = [b["id"] for b in L.db.bookings.find({"block_id": blk, "status": "Active", "company_id": L.home}, {"id": 1})]
+    for b in mine:
+        paid_up(L, b)
+    targets["complete"] = [(b, {}) for b in mine]
+    for kind, todo in targets.items():
+        res = out[kind] = {"phone_phone": 0, "phone_web": 0, "two_ok": 0, "double": 0, "answers": {}}
+        for j, (tgt, body) in enumerate(todo[: 2 * n]):
+            mode, got = ("phone_phone", "phone_web")[j % 2], []
+
+            def one(via, key, kind=kind, tgt=tgt, body=body, got=got):
+                got.append(send(L, via, kind, tgt, dict(body), key)[0])
+
+            second = ("app", keys[1]) if mode == "phone_phone" else ("web", None)
+            th = [threading.Thread(target=one, args=("app", keys[0])), threading.Thread(target=one, args=second)]
+            [x.start() for x in th]
+            [x.join() for x in th]
+            res[mode] += 1
+            res["two_ok"] += sum(s < 300 for s in got) > 1
+            res["answers"][str(sorted(got))] = res["answers"].get(str(sorted(got)), 0) + 1
+            res["double"] += applied_twice(L, kind, tgt)
+    rp = targets["refund_pay"][2 * n : 2 * n + 10]
+    rep = out["replays"] = {"replays": 0, "bad": 0}
+    for tgt, body in rp:
+        k = uuid.uuid4().hex
+        L.call("POST", V1 + "/unlock", keys[0], {"pin": PIN})
+        first = L.call("POST", f"{S}/refunds/{tgt}/pay", keys[0], body, hdr={"Idempotency-Key": k})[:2]
+        for _ in range(10):
+            while True:
+                st, js, r = L.call("POST", f"{S}/refunds/{tgt}/pay", keys[0], body, hdr={"Idempotency-Key": k})
+                if not wait(r):
+                    break
+            rep["replays"] += 1
+            rep["bad"] += (st, js) != first
+    out["PASS"] = (rep["replays"] >= 100 and rep["bad"] == 0 and all(
+        out[k]["double"] == out[k]["two_ok"] == 0 for k in targets)
+        and min(out["refund_pay"]["phone_phone"], out["refund_pay"]["phone_web"], out["transfer"]["phone_phone"],
+                out["transfer"]["phone_web"]) >= n)  # fmt: skip
+    return out
+
+
+def applied_twice(L, kind, tgt) -> bool:
+    if kind == "refund_pay":
+        r = L.db.refunds.find_one({"id": tgt}, {"booking_id": 1})
+        return L.db.audit_logs.count_documents({"entity_id": tgt, "action": {"$regex": "pay"}}) > 1 or L.db.refunds.count_documents(
+            {"parent_refund_id": tgt}) > 1 or L.db.ledger_entries.count_documents({"booking_id": r["booking_id"], "ref_id": tgt}) > 1  # fmt: skip
+    action = "booking.transfer" if kind == "transfer" else "booking.complete"
+    return L.db.audit_logs.count_documents({"entity_id": tgt, "action": action}) > 1
+
+
+def p5(L) -> dict:
+    """The two refund reads for Owner, Accounts (no P5), Sales and the one-project person: equal, no extra P5 key."""
+    res = {"checked": 0, "equal": 0, "extra": [], "unequal": []}
+    ps = [t for t in enough(L, 8) if billed(L, t)][:4]
+    bids = [t[k]["id"] for t in ps for k in ("w", "a")]
+    for b in bids[:4]:
+        refund_of(L, b)
+    bids += L.db.refunds.distinct("booking_id", {"company_id": L.home})[:8]
+    reads = [(f"/bookings/{b}/refunds", {}) for b in bids] + [("/refunds", {}), ("/refunds", {"status": "Due"}),
+                                                               ("/refunds", {"page_size": 50})]  # fmt: skip
+    for who in ("owner", "accounts", "sales", "partner"):
+        for path, q in reads:
+            sw, w, _ = L.call("GET", "/api" + path, L.tok[who], params=q)
+            sa, a, _ = L.call("GET", S + path, L.key[who], params=q)
+            res["checked"] += 1
+            same = sa == sw and (sa != 200 or rid(a) == rid(w))
+            res["equal"] += same
+            extra = p5_keys(a) - p5_keys(w) if sa == 200 else set()
+            if extra:
+                res["extra"].append([who, path, sorted(extra)[:5]])
+            if not same:
+                res["unequal"].append([who, path, q, sw, sa, diffs(a, w)[:4] if sa == sw == 200 else None])
+    res["PASS"] = not res["extra"] and not res["unequal"]
+    return res
+
+
+def deny(L) -> dict:
+    """JRN-1021 on the 4 L3 writes: no stamp / a 130 s one -> 401; Sales without the right -> the website's 403; the
+    one-project person on another project -> the website's own refusal; nothing written."""
+    L.tick("partner", add=("sales.booking.transfer", "sales.booking.edit", "finance.refund.pay"))
+    mine = set(L.user("partner").get("project_scope") or [])
+    t = next(x for x in enough(L, 3) if billed(L, x))
+    own = t["w"]["id"]
+    rf = refund_of(L, t["a"]["id"])
+    out_b = L.db.bookings.find_one(
+        {"company_id": L.home, "status": "Active", "project_id": {"$nin": list(mine)}}, {"id": 1}
+    )["id"]
+    out_r = L.db.refunds.find_one({"company_id": L.home, "status": {"$ne": "Paid"}, "project_id": {"$nin": list(mine)},
+                                   "parent_refund_id": None}, {"id": 1})  # fmt: skip
+    L1.quiet(L, [own, out_b])
+    before = {x: L1.state(L, x) for x in (own, out_b)}
+    cases = (("transfer", own, {"new_flat_id": t["fw"]["id"], "reason": "deny"}), ("swap", own, {"other_booking_id": out_b, "reason": "deny"}),
+             ("complete", own, {}), ("refund_pay", rf, pay_body(L)))  # fmt: skip
+    lid, rows_ = L.link_id("owner"), []
+    for kind, tgt, body in cases:
+        st = []
+        for at in (None, datetime.now(UTC) - timedelta(seconds=130)):
+            L.db.owner_app_links.update_one(
+                {"id": lid}, {"$unset": {"pin_ok_at": ""}} if at is None else {"$set": {"pin_ok_at": at}}
+            )
+            r = L.call(
+                "POST", S + ROUTE[kind].format(b=tgt), L.key["owner"], body, hdr={"Idempotency-Key": uuid.uuid4().hex}
+            )
+            st.append([r[0], r[1].get("code")])
+        path = ROUTE[kind].format(b=tgt)
+        sw, w, _ = L.web(path, "sales", body)
+        sa, a, _ = L.app(path, "sales", body)
+        po = ROUTE[kind].format(b=(out_r or {}).get("id", "x") if kind == "refund_pay" else out_b)
+        pw, pjw, _ = L.web(po, "partner", body)
+        pa, pja, _ = L.app(po, "partner", body)
+        rows_.append({"route": kind, "stamp": st, "sales": [sw, sa, (w.get("code"), w.get("detail")) == (a.get("code"), a.get("detail"))],
+                      "other_project": [pw, pa, (pjw.get("code"), pjw.get("detail")) == (pja.get("code"), pja.get("detail"))]})  # fmt: skip
+    changed = [x for x, s0 in before.items() if L1.state(L, x) != s0]
+    res = {"rows": rows_, "written": len(changed)}
+    res["PASS"] = not changed and all(
+        r["stamp"] == [[401, "PIN_REQUIRED"]] * 2 and r["sales"][0] == r["sales"][1] == 403 and r["sales"][2]
+        and r["other_project"][0] == r["other_project"][1] and r["other_project"][2] for r in rows_)  # fmt: skip
+    return res
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", required=True)
+    ap.add_argument("--db", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--n", type=int, default=60)
+    ap.add_argument("--part", choices=("twins", "races", "p5"), default="twins")
+    a = ap.parse_args()
+    from tools._env import bind_db
+
+    bind_db(a.db)
+    L = setup(a)
+    L1.rule(L, "proportional")
+    since = datetime.now(UTC).isoformat()
+    parts = {"twins": lambda: twins(L, a.n), "races": lambda: races(L), "p5": lambda: {"p5": p5(L), "deny": deny(L)}}  # fmt: skip  # TODO(L3 handoff): lock part (JRN-1028 mid-transfer), as bkal2_lab.lock
+    out = parts[a.part]()
+    if a.part == "p5":
+        out["PASS"] = out["p5"]["PASS"] and out["deny"]["PASS"]
+    out = {a.part: out, "gaps": gaps(L, since), "receipts": gap_check(L, since)}
+    out["PASS"] = out[a.part]["PASS"] and out["gaps"]["PASS"]
+    Path(a.out).write_text(json.dumps(out, indent=1, default=str))
+    print(json.dumps({k: (v.get("PASS") if isinstance(v, dict) else v) for k, v in out.items()}))
+    sys.exit(0 if out["PASS"] else 1)
+
+
+if __name__ == "__main__":
+    main()
