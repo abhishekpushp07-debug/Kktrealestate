@@ -2,7 +2,7 @@
 
 - id: JRN-1085
   steps: after the restore, list every branch and tag in /app and compare with the 11:04 bundle's head list
-  expected: 166 refs other than main, each at the bundle's SHA; bkal1 = f7027f0; phase-release-12.0.4 → b9a3d76; 0 missing, 0 extra
+  expected: 165 (other than main) refs, each at the bundle's SHA; bkal1 = f7027f0; phase-release-12.0.4 → b9a3d76; 0 missing, 0 extra
 - id: JRN-1086
   steps: look at main's newest commit, its two parents, and `git diff f888570 main`
   expected: parents f888570 and 81dbceb; the diff is empty; `git merge-base --is-ancestor phase-release-12.0.4 main` succeeds; tag phase-gr4 points at it

@@ -7,7 +7,7 @@
 Fork #5 re-created /app's git again. Main is now ONE commit, `f888570 "post fork init"`, with no branches and no tags. The working tree, /root, the Mongo data and `/app/memory/test_credentials.md` survived. This pocket brings back every branch and tag, joins main's history to the old line without changing a single file, repairs the bkal1 worktree, and refreshes the off-box backup, so the P14 L1 gate can start on a normal repo.
 
 ## Facts the orchestrator checked (read-only, 11:25–11:35 UTC)
-- `/root/gr/kkt_branches.bundle` (written 11:04 UTC, 233 MB) lists 168 heads: main `81dbceb`, bkal1 `f7027f0`, every tag up to `phase-release-12.0.4`, and one pseudo-ref `worktrees/bkal1wt/HEAD`. 168 − main − the pseudo-ref = **166**, the same `ref_count` as the off-box stamp `20261216T110506Z`.
+- `/root/gr/kkt_branches.bundle` (written 11:04 UTC, 233 MB) lists 168 heads: main `81dbceb`, bkal1 `f7027f0`, every tag up to `phase-release-12.0.4`, and one pseudo-ref `worktrees/bkal1wt/HEAD`. 168 lines − the `HEAD` line − the pseudo-ref = **166 refs including main = 165 (other than main)**; 166 is the `ref_count` of the off-box stamp `20261216T110506Z` (main included). (Corrected by GR4: the first text said 166 other than main.)
 - `git diff 81dbceb f888570` (in a scratch bare clone, `/root/scratch_gr4/b.git`) = 76 paths, all of these kinds: tester files (`backend/e1_tests/test_tscheck_bks1_order.py`, `test_tscheck_prs1_price.py`), `e1_test_reports/`, `test_reports/`, `memory/` (docs + the fork's host rewrite), `mobile/qa/apbl/r1_q1610_app.json`. **No app code.** 0 preview-slug hits in `backend/tests`, `backend/e1_tests`, `tests/`.
 - Preview: `https://kkt-realty--40ju7ct1.preview.emergentagent.com`, env_slug **`kkt-realty--40ju7ct1`**; Expo `https://kkt-realty--40ju7ct1.expo.preview.emergentagent.com` → 200 (title "Hindu"). `/api/health` → 12.0.4, build f888570. `/api/openapi.json` 200. /app has 3.9 GB free.
 - `/root/bkal1wt` (419 MB) has a dead `.git` pointer (`/app/.git/worktrees/bkal1wt` is gone). Its draft report `memory/qa/phaseBKALIFE/bkal1_report.md` was edited at 08:29 UTC, possibly after the f7027f0 commit.
@@ -29,7 +29,7 @@ Fork #5 re-created /app's git again. Main is now ONE commit, `f888570 "post fork
 
 ## Functional requirements
 - REQ-1713 [always] The restore shall keep every file outside memory/ on main byte-identical to f888570.
-- REQ-1714 [event] When the restore runs, the system shall recreate all 166 bundle refs other than main at the SHA the bundle lists.
+- REQ-1714 [event] When the restore runs, the system shall recreate all 165 (other than main) bundle refs at the SHA the bundle lists.
 - REQ-1715 [event] When the refs exist, the system shall make main a merge commit whose first parent is f888570 and whose second parent is 81dbceb.
 - REQ-1716 [unwanted] If the merge commit's tree differs from f888570's tree, then the restore shall reset main to f888570 and report the pocket as failed.
 - REQ-1717 [event] When main is joined, the system shall tag the merge commit phase-gr4.
