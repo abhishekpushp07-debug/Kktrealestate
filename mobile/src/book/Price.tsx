@@ -1,7 +1,7 @@
 // AP-BK step 2 (P23) "Price & Plan": the price route as the live breakdown (debounced 400 ms, one request in flight,
 // the last inputs win), agreed price + discount reason, plan + schedule, parking, sales person, broker, date, remarks.
 // P5 field and rows appear only when the server's answer carries P5 figures for this person.
-import { useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { Text, TextInput, View } from "react-native";
 
 import { WheelSheet } from "../filters";
@@ -58,7 +58,7 @@ export function PriceStep({ fid, d, set, price, setPrice }: {
   useEffect(() => {
     void postRead<Price>(writer, `/sales/flats/${fid}/price`, { p5: 0 }).then((r) => (r.ok ? setBase(r.data) : setNote(r.text)));
     void request<{ items: Plan[] }>(`/sales/flats/${fid}/plans`).then((r) => r.ok && setPlans(r.data.items));
-    void request<{ items: { id: string; number: string; status?: string }[] }>(`/sales/parking?flat_id=${fid}`).then((r) => r.ok && setSlots(r.data.items));
+    void request<{ items: { id: string; number: string; status?: string }[] }>(`/sales/parking?flat_id=${fid}`).then((r) => r.ok && setSlots(r.data.items.filter((x) => !x.status || x.status === "Available")));
     void request<{ items: { id: string; name: string }[] }>("/sales/sales-users").then((r) => r.ok && setUsers(r.data.items));
   }, [fid, request, writer]);
   const list = base?.flat ? fromRupees(base.flat.value) : null;
@@ -81,7 +81,11 @@ export function PriceStep({ fid, d, set, price, setPrice }: {
   }, [body, base, fid, writer, setPrice]);
   const agreed = parsePaise(d.agreed);
   const below = list != null && agreed != null && agreed < list;
-  const plan = plans.find((p) => p.id === d.planId);
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSettled(true), 450); // after the step's opening spring
+    return () => clearTimeout(t);
+  }, []);
   return (
     <View style={styles.wrap}>
       {!base && !note && <PulseDots color="#B79CFF" testID="book-price-loading" />}
@@ -114,11 +118,34 @@ export function PriceStep({ fid, d, set, price, setPrice }: {
           ))}
         </Glass>
       )}
+      {settled && (
+        <Choices plans={plans} slots={slots} users={users} planId={d.planId} picked={d.slots} salesUserId={d.salesUserId} set={set} />
+      )}
+      <TextInput value={d.broker} onChangeText={(v) => set({ broker: v })} placeholder="Broker (optional)" placeholderTextColor="#8A8FA8" style={styles.input} testID="book-broker" />
+      <Button label={`Booking date ${d.date}`} kind="quiet" onPress={() => setWheel(true)} testID="book-date" />
+      <TextInput value={d.remarks} onChangeText={(v) => set({ remarks: v })} placeholder="Remarks (optional)" placeholderTextColor="#8A8FA8" style={styles.input} multiline testID="book-remarks" />
+      {wheel && <WheelSheet label="Booking date" value={d.date} onClose={() => setWheel(false)} onPick={(v) => { set({ date: v }); setWheel(false); }} testID="book-date-wheel" />}
+    </View>
+  );
+}
+
+// Q-1614: the plan / parking / sales-person chips are one memoised block, mounted after the step opens, so typing
+// the agreed price (and each live preview) never re-renders them.
+type Slot = { id: string; number: string; status?: string };
+const Choices = memo(function Choices({ plans, slots, users, planId, picked, salesUserId, set }: {
+  plans: Plan[]; slots: Slot[]; users: { id: string; name: string }[]; planId: string | null; picked: string[];
+  salesUserId: string | null; set: (p: Partial<Draft>) => void;
+}) {
+  const styles = useStyles();
+  const [all, setAll] = useState(false);
+  const [allUsers, setAllUsers] = useState(false);
+  const plan = plans.find((p) => p.id === planId);
+  return (
       <Glass style={styles.box} testID="book-choices">
       <Text style={styles.glassLabel}>Payment plan</Text>
       <View style={styles.row}>
         {plans.map((p) => (
-          <Chip key={p.id} label={p.name} active={d.planId === p.id} onPress={() => set({ planId: p.id })} testID={`book-plan-${p.id}`} />
+          <Chip key={p.id} label={p.name} active={planId === p.id} onPress={() => set({ planId: p.id })} testID={`book-plan-${p.id}`} />
         ))}
       </View>
       {plan && (
@@ -133,21 +160,18 @@ export function PriceStep({ fid, d, set, price, setPrice }: {
       )}
       {slots.length > 0 && <Text style={styles.glassLabel}>Parking</Text>}
       <View style={styles.row}>
-        {slots.map((s) => (
-          <Chip key={s.id} label={s.number} active={d.slots.includes(s.id)} onPress={() => set({ slots: d.slots.includes(s.id) ? d.slots.filter((x) => x !== s.id) : [...d.slots, s.id] })} testID={`book-slot-${s.number}`} />
+        {(all ? slots : slots.slice(0, 6)).map((s) => (
+          <Chip key={s.id} label={s.number} active={picked.includes(s.id)} onPress={() => set({ slots: picked.includes(s.id) ? picked.filter((x) => x !== s.id) : [...picked, s.id] })} testID={`book-slot-${s.number}`} />
         ))}
       </View>
+      {slots.length > 6 && !all && <Button label={`Show all ${slots.length} slots`} kind="quiet" onPress={() => setAll(true)} testID="book-slots-all" />}
       <Text style={styles.glassLabel}>Sales person</Text>
       <View style={styles.row}>
-        {users.map((u) => (
-          <Chip key={u.id} label={u.name} active={d.salesUserId === u.id} onPress={() => set({ salesUserId: u.id })} testID={`book-sales-${u.id}`} />
+        {(allUsers ? users : users.slice(0, 6)).map((u) => (
+          <Chip key={u.id} label={u.name} active={salesUserId === u.id} onPress={() => set({ salesUserId: u.id })} testID={`book-sales-${u.id}`} />
         ))}
       </View>
+      {users.length > 6 && !allUsers && <Button label={`Show all ${users.length} people`} kind="quiet" onPress={() => setAllUsers(true)} testID="book-sales-all" />}
       </Glass>
-      <TextInput value={d.broker} onChangeText={(v) => set({ broker: v })} placeholder="Broker (optional)" placeholderTextColor="#8A8FA8" style={styles.input} testID="book-broker" />
-      <Button label={`Booking date ${d.date}`} kind="quiet" onPress={() => setWheel(true)} testID="book-date" />
-      <TextInput value={d.remarks} onChangeText={(v) => set({ remarks: v })} placeholder="Remarks (optional)" placeholderTextColor="#8A8FA8" style={styles.input} multiline testID="book-remarks" />
-      {wheel && <WheelSheet label="Booking date" value={d.date} onClose={() => setWheel(false)} onPick={(v) => { set({ date: v }); setWheel(false); }} testID="book-date-wheel" />}
-    </View>
   );
-}
+});
