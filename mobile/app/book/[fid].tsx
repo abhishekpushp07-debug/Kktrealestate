@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { emptyDraft, type Draft } from "@/src/book/draft";
 import { fromRupees, parsePaise } from "@/src/book/money";
-import { discountOf, type Price, priceBody, PriceStep } from "@/src/book/Price";
+import { type Price, priceBody, PriceStep } from "@/src/book/Price";
 import { useStyles as useWhoStyles, WhoStep } from "@/src/book/Who";
 import { WEBSITE } from "@/src/config";
 import { deliverFile } from "@/src/files";
@@ -68,12 +68,14 @@ function Wizard() {
   const [fileNote, setFileNote] = useState<string | null>(null);
   const tapped = useRef(false);
   const agreed = parsePaise(d.agreed);
+  // Below list → a reason is needed, judged from the typed value at once (not from the next preview answer).
+  const below = !!price?.flat && agreed != null && agreed < fromRupees(price.flat.value);
   const why =
     step === 0
       ? !d.who ? "Pick or add the customer" : null
       : step === 1
         ? !price ? priceNote ?? "Waiting for the price" : agreed == null ? "Enter the agreed flat value"
-          : discountOf(price) > 0 && d.reason.trim().length < 2 ? "Pick the discount reason"
+          : below && d.reason.trim().length < 2 ? "Enter the discount reason"
           : !d.planId ? "Pick the payment plan" : null
         : null;
   const confirm = async () => {
@@ -87,7 +89,7 @@ function Wizard() {
       booking_date: d.date,
       payment_plan_id: d.planId,
       sales_user_id: d.salesUserId,
-      discount_reason: discountOf(price) > 0 ? d.reason.trim() : null,
+      discount_reason: below ? d.reason.trim() : null,
       broker_name: d.broker.trim() || null,
       remarks: d.remarks.trim() || null,
       parking_slot_ids: d.slots,
