@@ -72,7 +72,7 @@ function Routes() {
       <Stack
         screenOptions={{
           headerShown: false,
-          title: "Hindu",
+          title: VARIANT === "store" ? "KKT Owner" : "Hindu", // AP-DOC (JRN-1084): no cover wording in a store build's page title
           animation: "fade",
         }}
       >
