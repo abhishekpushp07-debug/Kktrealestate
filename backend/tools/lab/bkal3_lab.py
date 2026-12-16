@@ -91,6 +91,10 @@ def paid_up(L, bid, tag="full") -> dict:
                 "payment_mode_id": L.modes["NEFT_RTGS"], "bank_account_id": L.bank,
                 "instrument": {"number": f"{tag}-{j}", "date": TODAY}, "remarks": f"{tag}-{j}"}  # fmt: skip
         body |= {"payment_category": step[0]} if step[0] else {"allocation": "auto"}
+        if step[0] == "Cash":  # P5 money: the cash mode only
+            body = {k: v for k, v in body.items() if k not in ("bank_account_id", "instrument")} | {
+                "payment_mode_id": L.modes["CASH"]
+            }
         st, js = L.web("/payments", "owner", body)[:2]
         if st != 201:
             return {"refused": [st, str(js)[:200]], **s}
