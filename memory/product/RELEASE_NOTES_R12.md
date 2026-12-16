@@ -1,3 +1,14 @@
+# Release 12.0.1 (phase-release-12.0.1): OABK-I1, an app-blocking server fix
+
+- **POST /api/owner-app/v1/books now runs under the owner-app Idempotency-Key.**
+  - A resend with the same key (a lost answer, a retry or a double tap) returns the first answer, with the same `book_id` and `Idempotent-Replay: true`, and starts nothing.
+  - Without a key it answers `428 IDEMPOTENCY_KEY_REQUIRED`. The shipped Expo app already sends a key on every POST.
+  - Q-1590: 50 keys × 5 sends gave 0 extra books.
+- **New: GET /api/owner-app/v1/books** lists this phone's own books from the last 24 h, recent first, each as `GET /books/{id}`.
+- **`Access-Control-Expose-Headers: Content-Disposition`** is now sent on the owner-app books and documents file routes, so a browser build can read the file name. Nothing else in CORS changed.
+- Unchanged (Q-1591): book contents (5 kinds, text equal), rights, limits, the lock 409, and every other owner-app answer (the LANE1 replay, 266/266 equal).
+- Report: memory/qa/phaseOABKI1/oabki1_report.md
+
 # Release 12.0.0 (phase-release-12) — R12a
 
 ## Live-fix first

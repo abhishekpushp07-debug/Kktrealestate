@@ -2085,32 +2085,6 @@
     "title": "Body_upload_photos_api_blocks__block_id__milestones__seq__photos_post",
     "type": "object"
    },
-   "BookIn": {
-    "additionalProperties": false,
-    "properties": {
-     "filters": {
-      "additionalProperties": true,
-      "title": "Filters",
-      "type": "object"
-     },
-     "format": {
-      "maxLength": 8,
-      "title": "Format",
-      "type": "string"
-     },
-     "kind": {
-      "maxLength": 20,
-      "title": "Kind",
-      "type": "string"
-     }
-    },
-    "required": [
-     "kind",
-     "format"
-    ],
-    "title": "BookIn",
-    "type": "object"
-   },
    "BookingIn": {
     "additionalProperties": false,
     "properties": {
@@ -17176,7 +17150,7 @@
  },
  "info": {
   "title": "KKT Real Estate ERP",
-  "version": "12.0.0"
+  "version": "12.0.1"
  },
  "openapi": "3.1.0",
  "paths": {
@@ -45257,14 +45231,34 @@
    }
   },
   "/api/owner-app/v1/books": {
+   "get": {
+    "description": "REQ-1641: this phone link's own books in its company (24 h), recent first, as GET /books/{id}.",
+    "operationId": "book_list_api_owner_app_v1_books_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {}
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "Book List",
+    "tags": [
+     "owner-app"
+    ]
+   },
    "post": {
-    "description": "REQ-1472/1473: starts the website's own builder for this person; one running book per phone (429 SLOW_DOWN).",
+    "description": "REQ-1472/1473: starts the website's own builder for this person; one running book per phone (429 SLOW_DOWN).\nREQ-1640: under the owner-app Idempotency-Key (428 without one); a replay is the first answer and starts nothing.",
     "operationId": "book_start_api_owner_app_v1_books_post",
     "requestBody": {
      "content": {
       "application/json": {
        "schema": {
-        "$ref": "#/components/schemas/BookIn"
+        "additionalProperties": true,
+        "title": "Body",
+        "type": "object"
        }
       }
      },

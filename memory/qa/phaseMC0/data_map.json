@@ -42064,8 +42064,14 @@
   {
    "method": "POST",
    "path": "/api/owner-app/v1/books",
-   "module": "routers.owner_app",
+   "module": "routers.owner_app_books_start",
    "name": "book_start"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/books",
+   "module": "routers.owner_app_books_start",
+   "name": "book_list"
   },
   {
    "method": "GET",
@@ -42094,7 +42100,7 @@
   "unique_indexes": 101,
   "unique_number_series": 0,
   "unique_platform_wide": 1,
-  "routes": 842,
+  "routes": 843,
   "jobs": 8,
   "business_rows_without_company": [
    "audit_logs",
