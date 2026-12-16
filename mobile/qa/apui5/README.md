@@ -99,3 +99,48 @@ react-native-svg, expo-linear-gradient, expo-blur and Reanimated are used, and a
   or WebGL, which the rules exclude). It is simulated with gradients, SVG and an icon scale of ×1.1–1.12.
 - **Native visuals unverified:** the Android rendering of BlurView, elevation shadows, `scaleY` stretch and SVG
   gradients on a device.
+
+## A-UI5-r1: folder-sheet frame drops (performance only, the look unchanged)
+**Where the frames went:** profiled with long tasks, rAF and temporary render counters (since removed).
+- **The tab press was the problem, not the sheet:** a tile tap opening the same sheet dropped only 1.8 %. A tab
+  press dropped 14.5–16.4 %, with one 161–168 ms main-thread long task about 40 ms after the press.
+- **Cause:**
+  1. The tab's `setParams` re-rendered the whole Home screen (rings, glass discs, six folder tiles with their
+     skins, the theme switch and the background, about 54 ms in dev).
+  2. Home's param effect then called `setOpen`, which rendered everything a second time (about 80 ms).
+  3. The bar rendered twice as well.
+- **Ruled out:**
+  - **Blur stacking:** there is one BlurView per sheet, as before.
+  - **Per-frame redraw:** the open animation already ran on the UI thread (Reanimated), and rims/glows are not
+    recomputed per frame.
+
+**Fixes (commits on `/app/mobile`, secret-scanned):**
+| Step | Commit | Change |
+|---|---|---|
+| 1 | `844c853` | `app/home.tsx`: a light folder layer owns the route params and the open state; the heavy Home body is a `memo` component with a stable `openFolder`, and `useFolders()` is memoized. A param change is applied as a derived-state update while rendering, so it is one commit instead of two. Same rules as before: every new folder/nonce param opens that folder, the Home tab closes it, and a report → Money tab lands on Home with Money open. |
+| 2 | `2d150ba` | `LiquidSkin` is memoized, so its static rim/glow SVG is not redrawn when a parent re-renders. |
+
+**Same web meter (headless Chromium, 3 runs; `r1_before.json` / `r1_after.json`):**
+| Action | Before | After | Target |
+|---|---|---|---|
+| Tab lens press | 4.55 / 4.65 / 2.33 % | 4.55 / 0 / 0 % | ≤ 5 % in 3 of 3 runs: **met** |
+| Tab opens the folder sheet | 16.36 / 14.55 / 14.55 % (worst frame 150 ms) | 3.64 / 0 / 1.82 % (worst 33 ms) | Plan ≤ 5 %: **met** |
+| Tile opens the folder sheet | 1.82 / 1.82 / 1.82 % | 0 / 0 / 0 % | (not a target) |
+| Long task on a tab open | 161–168 ms in every run | 53 ms in the first run only, none after | (not a target) |
+
+**Checks after the fix:**
+- **Behaviour (browser):** all pass.
+  - The Money tab opens Money, and opens it again on a second press.
+  - The Sales tab opens Sales.
+  - The backdrop closes the sheet; the Home tab leaves nothing open.
+  - A tile opens its sheet, and a card opens its report with the sheet gone.
+  - The Money tab from a report lands on Home with Money open.
+  - The Universal tile opens `/universal`.
+- **Look unchanged:**
+  - **Screenshots:** `r1_{glass,night,pearl}_{folder_money,folder_money_via_tab,orb_sheet,filter_sheet}.jpeg`,
+    with `r1_sheets_before_after.jpeg` side by side against A-UI5.
+  - **Pixel diff (sheet area):** 0.0 for the filter sheets and about 2/255 for the blurred sheets. The difference
+    comes from the drifting silk and Home's scroll position behind the blur (`r1_look_diff.json`).
+  - **Contrast:** 0 pairs below the threshold on the 12 sheet screenshots (`r1_contrast_sheets.json`).
+- **JRN-898 tie-out:** 15 Home figures, **0 differences** (`r1_tieout_jrn898.json`).
+- **Not measured:** a native Android frame check. It needs a device build.
