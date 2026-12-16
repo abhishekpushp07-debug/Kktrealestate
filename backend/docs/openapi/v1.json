@@ -49832,7 +49832,7 @@
       "description": "Validation Error"
      }
     },
-    "summary": "POST /api/waivers (finance.waiver.request), no PIN",
+    "summary": "POST /api/waivers (finance.waiver.request); PIN when the website self-approves it",
     "tags": [
      "owner-app"
     ]
@@ -49880,7 +49880,7 @@
   },
   "/api/owner-app/v1/sales/waivers/{waiver_id}/cancel": {
    "post": {
-    "operationId": "ep_api_owner_app_v1_sales_waivers__waiver_id__cancel_post",
+    "operationId": "cancel_waiver_api_owner_app_v1_sales_waivers__waiver_id__cancel_post",
     "parameters": [
      {
       "in": "path",
@@ -49924,7 +49924,7 @@
       "description": "Validation Error"
      }
     },
-    "summary": "POST /api/waivers/{id}/cancel (finance.waiver.cancel), no PIN",
+    "summary": "POST /api/waivers/{id}/cancel (finance.waiver.cancel) + PIN",
     "tags": [
      "owner-app"
     ]
@@ -49932,7 +49932,7 @@
   },
   "/api/owner-app/v1/sales/waivers/{waiver_id}/reject": {
    "post": {
-    "operationId": "ep_api_owner_app_v1_sales_waivers__waiver_id__reject_post",
+    "operationId": "reject_waiver_api_owner_app_v1_sales_waivers__waiver_id__reject_post",
     "parameters": [
      {
       "in": "path",

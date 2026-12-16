@@ -961,7 +961,7 @@
    "response": {
     "…": "the website's answer (201)"
    },
-   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. finance.waiver.request; no PIN (the requirement: no money). The Owner's own request is approved at once, as on the website (self-approved)."
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. finance.waiver.request; the Owner's own request is approved at once, as on the website (self-approved), so it needs a /unlock within 120 s, used once (L2-r1); anyone else's needs none."
   },
   "waiver_approve": {
    "method": "POST",
@@ -994,7 +994,7 @@
    "response": {
     "…": "the website's answer"
    },
-   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. finance.waiver.cancel, the Owner only (the website's rule); no PIN."
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. finance.waiver.cancel, the Owner only (the website's rule); it reverses the credits, so a /unlock within 120 s, used once (L2-r1)."
   },
   "parking_list": {
    "method": "GET",

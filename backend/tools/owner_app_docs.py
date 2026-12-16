@@ -542,8 +542,9 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
                                                                               "line_id": "string"},
                                            "amount": "number", "reason": "string", "note": "string"},
                                "response": {"…": "the website's answer (201)"},
-                               "notes": WRITER + "finance.waiver.request; no PIN (the requirement: no money). The Owner's "
-                                        "own request is approved at once, as on the website (self-approved)."},
+                               "notes": WRITER + "finance.waiver.request; the Owner's own request is approved at once, as "
+                                        "on the website (self-approved), so it needs a /unlock within 120 s, used once "
+                                        "(L2-r1); anyone else's needs none."},
             "waiver_approve": {"method": "POST", "path": f"{BASE}/sales/waivers/{{waiver_id}}/approve", "live": True,
                                "response": {"…": "the website's answer"},
                                "notes": WRITER + "finance.waiver.approve; a /unlock within 120 s, used once; your own "
@@ -553,7 +554,8 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
                               "notes": WRITER + "finance.waiver.approve; no PIN."},
             "waiver_cancel": {"method": "POST", "path": f"{BASE}/sales/waivers/{{waiver_id}}/cancel", "live": True,
                               "request": {"reason": "string"}, "response": {"…": "the website's answer"},
-                              "notes": WRITER + "finance.waiver.cancel, the Owner only (the website's rule); no PIN."},
+                              "notes": WRITER + "finance.waiver.cancel, the Owner only (the website's rule); it reverses "
+                                       "the credits, so a /unlock within 120 s, used once (L2-r1)."},
             "parking_list": {"method": "GET", "path": f"{BASE}/sales/parking", "live": True,
                              "query": {"project_id": "string", "status": "string", "page": "integer", "page_size": "integer"},
                              "response": {"…": "the website's GET /api/parking page"}, "notes": "masters.flat.view."},

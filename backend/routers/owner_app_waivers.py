@@ -34,13 +34,16 @@ async def waiver_register(request: Request, status: str | None = None, from_date
     return await WV.waiver_register(request, status, from_date, to_date, project_id, None, user=wu)
 
 
-@router.post("/waivers", summary="POST /api/waivers (finance.waiver.request), no PIN")
+@router.post("/waivers", summary="POST /api/waivers (finance.waiver.request); PIN when the website self-approves it")
 async def request_waiver(request: Request, body: dict, d=Depends(writer)):
     wu = web_user(d[1])
 
     async def call():
         need(wu, "finance.waiver.request")
-        return await WV.request_waiver(model(WV.WaiverIn, body), request, wu)
+        b = model(WV.WaiverIn, body)
+        if WV._is_owner(wu):  # REQ-251: the Owner's own request is approved at once — it changes dues
+            await consume_pin(d[0], "this waiver (approved at once)")
+        return await WV.request_waiver(b, request, wu)
 
     return await run(request, d, call, 201)
 
@@ -57,20 +60,25 @@ async def approve_waiver(waiver_id: str, request: Request, d=Depends(writer)):
     return await run(request, d, call)
 
 
-def _decide(right: str, handler):
-    async def ep(waiver_id: str, request: Request, body: dict, d=Depends(writer)):
-        wu = web_user(d[1])
+@router.post("/waivers/{waiver_id}/reject", summary="POST /api/waivers/{id}/reject (finance.waiver.approve), no PIN")
+async def reject_waiver(waiver_id: str, request: Request, body: dict, d=Depends(writer)):
+    wu = web_user(d[1])
 
-        async def call():
-            need(wu, right)
-            return await handler(waiver_id, model(WV.ReasonIn, body), request, wu)
+    async def call():
+        need(wu, "finance.waiver.approve")
+        return await WV.reject_waiver(waiver_id, model(WV.ReasonIn, body), request, wu)
 
-        return await run(request, d, call)
-
-    return ep
+    return await run(request, d, call)
 
 
-router.post("/waivers/{waiver_id}/reject", summary="POST /api/waivers/{id}/reject (finance.waiver.approve), no PIN")(
-    _decide("finance.waiver.approve", WV.reject_waiver))  # fmt: skip
-router.post("/waivers/{waiver_id}/cancel", summary="POST /api/waivers/{id}/cancel (finance.waiver.cancel), no PIN")(
-    _decide("finance.waiver.cancel", WV.cancel_waiver))  # fmt: skip
+@router.post("/waivers/{waiver_id}/cancel", summary="POST /api/waivers/{id}/cancel (finance.waiver.cancel) + PIN")
+async def cancel_waiver(waiver_id: str, request: Request, body: dict, d=Depends(writer)):
+    wu = web_user(d[1])
+
+    async def call():
+        need(wu, "finance.waiver.cancel")
+        b = model(WV.ReasonIn, body)
+        await consume_pin(d[0], "this waiver cancel (it reverses the credits)")
+        return await WV.cancel_waiver(waiver_id, b, request, wu)
+
+    return await run(request, d, call)

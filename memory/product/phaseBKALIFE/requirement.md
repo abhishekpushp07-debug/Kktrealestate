@@ -28,7 +28,7 @@
   - waiver approve;
   - transfer, swap, complete;
   - refund pay.
-  No PIN stamp (they change no money): waiver request, waiver reject, waiver cancel.
+  **L2-r1 (root's ruling, 2026-12-16; D3 wins over the first list):** a PIN stamp on **waiver cancel always** (it reverses an approved waiver's credits) and on a **waiver request the website self-approves** (the Owner's own, decided by the website's own `_is_owner`). No PIN stamp: waiver reject, and anyone else's waiver request (they change no dues).
 - **P5 (ruling B):** what the website shows or uses for that person, nothing more and nothing less.
 - **Lock mid-action:** all or nothing, as the website's transaction gives.
 - **Numbers:** refund, waiver and any document numbers stay gap-free (doc_series), the same as the website.

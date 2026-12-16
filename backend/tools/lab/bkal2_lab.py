@@ -54,12 +54,12 @@ def share_of(L, bid, rupees) -> dict:
 
 def req(L, via, who, bid, rupees, target=None, reason="lab waiver") -> tuple[int, dict]:
     body = {"booking_id": bid, "target": target or share_of(L, bid, rupees), "amount": rupees, "reason": reason}
-    return (L.web("/waivers", who, body) if via == "web" else L.app("/waivers", who, body, pin=False))[:2]
+    return (L.web("/waivers", who, body) if via == "web" else L.app("/waivers", who, body, pin=who == "owner"))[:2]
 
 
 def do(L, via, who, wid, verb, reason="lab decision") -> tuple[int, dict]:
     path, body = f"/waivers/{wid}/{verb}", ({} if verb == "approve" else {"reason": reason})
-    return (L.web(path, who, body) if via == "web" else L.app(path, who, body, pin=verb == "approve"))[:2]
+    return (L.web(path, who, body) if via == "web" else L.app(path, who, body, pin=verb in ("approve", "cancel")))[:2]
 
 
 def billed(L, t) -> bool:
@@ -181,12 +181,13 @@ def phones(L, k) -> list[str]:
     return [L.key["owner"]] + [L.link("owner", f"bkal2-{j}-{uuid.uuid4().hex[:4]}") for j in range(k - 1)]
 
 
-def app_approve(L, key, wid, idem=None) -> tuple[int, dict]:
+def app_approve(L, key, wid, idem=None, verb="approve") -> tuple[int, dict]:
     """A fresh stamp, then the approve; a 429 SLOW_DOWN (30 writes a minute per phone) waits its Retry-After, as the app."""
     hdr = {"Idempotency-Key": idem or uuid.uuid4().hex}
     while True:
         L.call("POST", V1 + "/unlock", key, {"pin": PIN})
-        st, js, r = L.call("POST", f"{S}/waivers/{wid}/approve", key, {}, hdr=hdr)
+        body = {} if verb == "approve" else {"reason": "race cancel"}
+        st, js, r = L.call("POST", f"{S}/waivers/{wid}/{verb}", key, body, hdr=hdr)
         if not wait(r):
             return st, js
 
@@ -199,35 +200,45 @@ def approved_twice(L, wid) -> bool:
     return audits > 1 or credits > len(w.get("entries") or [])
 
 
-def races(L, n=50) -> dict:
-    """Approve: n phone/phone (two Owner phones) and n phone/website races + 100 replays of stored answers."""
-    res = {"phone_phone": 0, "phone_web": 0, "double": 0, "two_200": 0, "replays": 0, "replay_bad": 0}
+def twice(L, wid, verb) -> bool:
+    w = L.db.waivers.find_one({"id": wid}, {"_id": 0})
+    if verb == "approve":
+        return approved_twice(L, wid)
+    q = {"entity_id": w["booking_id"], "action": "waiver.cancel", "after.waiver_number": w["waiver_number"]}
+    return L.db.audit_logs.count_documents(q) > 1
+
+
+def races(L, n=50, verb="approve") -> dict:
+    """Approve (or cancel, L2-r1): n phone/phone (two Owner phones) and n phone/website races + 100 replays."""
+    res = {"verb": verb, "phone_phone": 0, "phone_web": 0, "double": 0, "two_200": 0, "no_200": 0, "replays": 0,
+           "replay_bad": 0, "answers": {}}  # fmt: skip
     keys, wids = phones(L, 2), pending(L, 2 * n + 10)
+    if verb == "cancel":  # approved first, on the website
+        wids = [w for w in wids if do(L, "web", "owner", w, "approve")[0] == 200]
     for j, wid in enumerate(wids[: 2 * n]):
         mode, out = ("phone_phone", "phone_web")[j % 2], []
-        calls = [lambda wid=wid, out=out: out.append(app_approve(L, keys[0], wid)[0])]
-        calls.append((lambda wid=wid, out=out: out.append(app_approve(L, keys[1], wid)[0])) if mode == "phone_phone"
-                     else (lambda wid=wid, out=out: out.append(do(L, "web", "owner", wid, "approve")[0])))  # fmt: skip
+        calls = [lambda wid=wid, out=out: out.append(app_approve(L, keys[0], wid, verb=verb)[0])]
+        calls.append((lambda wid=wid, out=out: out.append(app_approve(L, keys[1], wid, verb=verb)[0])) if mode == "phone_phone"
+                     else (lambda wid=wid, out=out: out.append(do(L, "web", "owner", wid, verb)[0])))  # fmt: skip
         th = [threading.Thread(target=c) for c in calls]
         [x.start() for x in th]
         [x.join() for x in th]
         res[mode] += 1
         res["two_200"] += out.count(200) > 1
-        res["no_200"] = res.get("no_200", 0) + (200 not in out)
-        res.setdefault("answers", {}).setdefault(str(sorted(out)), 0)
-        res["answers"][str(sorted(out))] += 1
-        res["double"] += approved_twice(L, wid)
+        res["no_200"] += 200 not in out
+        res["answers"][str(sorted(out))] = res["answers"].get(str(sorted(out)), 0) + 1
+        res["double"] += twice(L, wid, verb)
     for wid in wids[2 * n :]:
         k = uuid.uuid4().hex
-        first = app_approve(L, keys[0], wid, k)
+        first = app_approve(L, keys[0], wid, k, verb)
+        body = {} if verb == "approve" else {"reason": "race cancel"}
         for _ in range(10):
             while True:
-                st, js, r = L.call("POST", f"{S}/waivers/{wid}/approve", keys[0], {}, hdr={"Idempotency-Key": k})
+                st, js, r = L.call("POST", f"{S}/waivers/{wid}/{verb}", keys[0], body, hdr={"Idempotency-Key": k})
                 if not wait(r):
                     break
-            again = (st, js)
             res["replays"] += 1
-            res["replay_bad"] += again != first
+            res["replay_bad"] += (st, js) != first
     res["PASS"] = (res["double"] == res["two_200"] == res["replay_bad"] == res["no_200"] == 0 and res["replays"] >= 100
                    and min(res["phone_phone"], res["phone_web"]) >= n)  # fmt: skip
     return res
@@ -248,8 +259,8 @@ def deny(L) -> dict:
     L.tick("partner", add=("finance.waiver.request", "finance.waiver.approve", "finance.waiver.view"))
     mine = set(L.user("partner").get("project_scope") or [])
     t = next(x for x in enough(L, 3) if billed(L, x))
-    own = t["w"]["id"]
-    due(L, [own])
+    own, twin = t["w"]["id"], t["a"]["id"]
+    due(L, [own, twin])
     outside = L.db.bookings.find_one({"company_id": L.home, "status": "Active", "project_id": {"$nin": list(mine)},
                                       "summary.account_due_paise": {"$gt": 100000}}, {"_id": 0, "id": 1})["id"]  # fmt: skip
     w_own, w_out = req(L, "web", "accounts", own, 300)[1]["id"], req(L, "web", "accounts", outside, 300)[1]["id"]
@@ -257,27 +268,37 @@ def deny(L) -> dict:
     assert do(L, "web", "owner", w_ok, "approve")[0] == 200  # an approved one for cancel
     quiet(L, [own, outside])
     before = {x: state(L, x) for x in (own, outside)}
-    lid, rows_ = L.link_id("owner"), []
-    L.db.owner_app_links.update_one({"id": lid}, {"$unset": {"pin_ok_at": ""}})
-    none = L.call("POST", f"{S}/waivers/{w_own}/approve", L.key["owner"], {}, hdr={"Idempotency-Key": uuid.uuid4().hex})
-    L.db.owner_app_links.update_one({"id": lid}, {"$set": {"pin_ok_at": datetime.now(UTC) - timedelta(seconds=130)}})
-    old = L.call("POST", f"{S}/waivers/{w_own}/approve", L.key["owner"], {}, hdr={"Idempotency-Key": uuid.uuid4().hex})
-    stamp = {"no_pin": [none[0], none[1].get("code")], "old_pin": [old[0], old[1].get("code")]}
+    lid, rows_, stamp = L.link_id("owner"), [], {}
+    stamped = (("approve", f"/waivers/{w_own}/approve", {}), ("cancel", f"/waivers/{w_ok}/cancel", {"reason": "deny"}),
+               ("own_request", "/waivers", {"booking_id": own, "target": ACC, "amount": 100, "reason": "deny"}))  # fmt: skip
+    for route, path, body in stamped:  # L2-r1: approve, cancel and the Owner's own request take a stamp
+        got = []
+        for at in (None, datetime.now(UTC) - timedelta(seconds=130)):
+            op = {"$unset": {"pin_ok_at": ""}} if at is None else {"$set": {"pin_ok_at": at}}
+            L.db.owner_app_links.update_one({"id": lid}, op)
+            r = L.call("POST", S + path, L.key["owner"], body, hdr={"Idempotency-Key": uuid.uuid4().hex})
+            got.append([r[0], r[1].get("code")])
+        stamp[route] = {"no_pin": got[0], "old_pin": got[1]}
+    acc = L.call("POST", S + "/waivers", L.key["accounts"], {"booking_id": twin, "target": ACC, "amount": 100,
+                                                              "reason": "deny"}, hdr={"Idempotency-Key": uuid.uuid4().hex})  # fmt: skip
+    stamp["accounts_request_no_pin"] = acc[0]  # on the twin booking (not compared): the website's 201
     cases = (("request", "/waivers", {"booking_id": own, "target": ACC, "amount": 100, "reason": "deny"},
               {"booking_id": outside, "target": ACC, "amount": 100, "reason": "deny"}),
              ("approve", f"/waivers/{w_own}/approve", {}, None), ("reject", f"/waivers/{w_own}/reject", {"reason": "deny"}, None),
              ("cancel", f"/waivers/{w_ok}/cancel", {"reason": "deny"}, None))  # fmt: skip
     for route, path, body, body_out in cases:
         sw, w, _ = L.web(path, "sales", body)
-        sa, a, _ = L.app(path, "sales", body, pin=route == "approve")
+        sa, a, _ = L.app(path, "sales", body, pin=route in ("approve", "cancel"))
         po = path.replace(w_own, w_out).replace(w_ok, w_out) if body_out is None else path
         pw, pjw, _ = L.web(po, "partner", body_out or body)
-        pa, pja, _ = L.app(po, "partner", body_out or body, pin=route == "approve")
+        pa, pja, _ = L.app(po, "partner", body_out or body, pin=route in ("approve", "cancel"))
         rows_.append({"route": route, "sales": [sw, sa, (w.get("code"), w.get("detail")) == (a.get("code"), a.get("detail"))],
                       "other_project": [pw, pa, (pjw.get("code"), pjw.get("detail")) == (pja.get("code"), pja.get("detail"))]})  # fmt: skip
     changed = [x for x, s0 in before.items() if state(L, x) != s0]
     res = {"stamp": stamp, "rows": rows_, "written": len(changed)}
-    res["PASS"] = (not changed and stamp == {"no_pin": [401, "PIN_REQUIRED"], "old_pin": [401, "PIN_REQUIRED"]}
+    want = {"no_pin": [401, "PIN_REQUIRED"], "old_pin": [401, "PIN_REQUIRED"]}
+    res["PASS"] = (not changed and all(stamp[k] == want for k in ("approve", "cancel", "own_request"))
+                   and stamp["accounts_request_no_pin"] == 201
                    and all(r["sales"][:2] == [403, 403] and r["sales"][2] and r["other_project"][0] == r["other_project"][1]
                            and r["other_project"][2] for r in rows_)
                    and [r["other_project"][0] for r in rows_] == [404, 404, 404, 403])  # fmt: skip
@@ -398,7 +419,7 @@ def main():
     ap.add_argument("--db", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--n", type=int, default=95)
-    ap.add_argument("--part", choices=("twins", "races", "p5", "lock"), default="twins")
+    ap.add_argument("--part", choices=("twins", "races", "races_cancel", "p5", "lock"), default="twins")
     a = ap.parse_args()
     from tools._env import bind_db
 
@@ -406,7 +427,8 @@ def main():
     L = setup(a)
     L1.rule(L, "proportional")  # new bookings bill the booking stage on the Account share: open dues to waive
     since = datetime.now(UTC).isoformat()
-    parts = {"twins": lambda: twins(L, a.n), "races": lambda: races(L), "p5": lambda: {"p5": p5(L), "deny": deny(L)},
+    parts = {"twins": lambda: twins(L, a.n), "races": lambda: races(L),
+             "races_cancel": lambda: races(L, verb="cancel"), "p5": lambda: {"p5": p5(L), "deny": deny(L)},
              "lock": lambda: lock(L)}  # fmt: skip
     out = parts[a.part]()
     if a.part == "p5":

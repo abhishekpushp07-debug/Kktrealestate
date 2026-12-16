@@ -14,6 +14,8 @@ for P in "$@"; do
       $PY tools/lab/bkal2_lab.py --base $B --db $D --out $O/twins.json --part twins > $O/twins.txt 2>&1 ;;
     races) fresh > $O/up_races.log 2>&1
       $PY tools/lab/bkal2_lab.py --base $B --db $D --out $O/races.json --part races > $O/races.txt 2>&1 ;;
+    races_cancel) fresh > $O/up_races_cancel.log 2>&1
+      $PY tools/lab/bkal2_lab.py --base $B --db $D --out $O/races_cancel.json --part races_cancel > $O/races_cancel.txt 2>&1 ;;
     p5) fresh > $O/up_p5.log 2>&1
       $PY tools/lab/bkal2_lab.py --base $B --db $D --out $O/p5.json --part p5 > $O/p5.txt 2>&1 ;;
     lock) fresh > $O/up_lock.log 2>&1
