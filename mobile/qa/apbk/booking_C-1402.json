@@ -1,0 +1,25 @@
+{
+ "flat": "C-1402",
+ "customer": "ZZ App Test 1",
+ "duplicate_shown": 0,
+ "booking_number": "BK-2627-3375",
+ "keys_sent": [
+  "53c688dc-962e-4eee-97d7-4be2b68a865b"
+ ],
+ "one_key": true,
+ "allotment_file": "Allotment-BK-2627-3375.pdf",
+ "contrast": {
+  "glass_390_price_C-1402": [
+   29,
+   0
+  ],
+  "glass_390_confirm_C-1402": [
+   15,
+   0
+  ],
+  "glass_390_booked_C-1402": [
+   5,
+   0
+  ]
+ }
+}
