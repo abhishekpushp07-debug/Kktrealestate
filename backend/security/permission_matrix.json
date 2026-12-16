@@ -877,6 +877,12 @@
  "GET /api/owner-app/v1/sales/towers/{block_id}/grid": [
   "<public>"
  ],
+ "GET /api/owner-app/v1/sales/waiver-register": [
+  "<public>"
+ ],
+ "GET /api/owner-app/v1/sales/waivers": [
+  "<public>"
+ ],
  "GET /api/parking": [
   "masters.flat.view"
  ],
@@ -2605,6 +2611,18 @@
   "<public>"
  ],
  "POST /api/owner-app/v1/sales/payments/{payment_id}/reverse": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/waivers": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/waivers/{waiver_id}/approve": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/waivers/{waiver_id}/cancel": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/waivers/{waiver_id}/reject": [
   "<public>"
  ],
  "POST /api/owner-app/v1/unlink": [

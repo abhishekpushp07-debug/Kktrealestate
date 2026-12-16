@@ -42120,6 +42120,42 @@
    "path": "/api/owner-app/v1/sales/bookings/{booking_id}/other-charges/demand",
    "module": "routers.owner_app_lifecycle",
    "name": "ep"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/waivers",
+   "module": "routers.owner_app_waivers",
+   "name": "waivers"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/waiver-register",
+   "module": "routers.owner_app_waivers",
+   "name": "waiver_register"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/waivers",
+   "module": "routers.owner_app_waivers",
+   "name": "request_waiver"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/waivers/{waiver_id}/approve",
+   "module": "routers.owner_app_waivers",
+   "name": "approve_waiver"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/waivers/{waiver_id}/reject",
+   "module": "routers.owner_app_waivers",
+   "name": "ep"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/waivers/{waiver_id}/cancel",
+   "module": "routers.owner_app_waivers",
+   "name": "ep"
   }
  ],
  "summary": {

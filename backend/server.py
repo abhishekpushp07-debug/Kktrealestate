@@ -83,6 +83,7 @@ from routers import (
     owner_app_payments,
     owner_app_present,
     owner_app_sales,
+    owner_app_waivers,
     parking,
     payments,
     pdfs,
@@ -1132,6 +1133,7 @@ for r in (
     owner_app_books_start.router,  # OABK-I1 (12.0.1): POST /books by Idempotency-Key + GET /books
     owner_app_documents.router,  # BKA5b: booking documents (5 PDFs + register) via a 120 s phone file link; share
     owner_app_lifecycle.router,  # BKA-LIFE L1: cancel, agreement-signed (+correct), agreement reads, other-charges demand
+    owner_app_waivers.router,  # BKA-LIFE L2: waivers (request, approve + PIN, reject, cancel), list, waiver register
     owner_app_payments.router,  # BKA5a: payments (+ PIN stamp on record/clear/bounce/reverse), modes, banks
     owner_app_holds.router,  # BKA3b: holds (/owner-app/v1/sales/flats/{id}/hold|release|undo, hold-reasons)
     owner_app_customers.router,  # BKA3a: customers (/owner-app/v1/sales/customers), the writer lane's first use

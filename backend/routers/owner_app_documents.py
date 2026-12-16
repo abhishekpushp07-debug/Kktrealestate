@@ -15,6 +15,7 @@ from pydantic import Field
 from db import db
 from routers import docgen as DG
 from routers import pdfs as PDF
+from routers import waivers as WV
 from routers.owner_app import reader, web_user
 from routers.owner_app_booking_read import jsonable, sent
 from routers.owner_app_sales import need
@@ -31,6 +32,7 @@ KINDS = {  # kind: (the website route's right, the ids it takes, the website han
     "cost_sheet": ("sales.booking.export", ("booking_id",), lambda i, u: PDF.cost_sheet_pdf(i["booking_id"], 0, user=u)),
     "allotment": ("sales.booking.export", ("booking_id",), lambda i, u: PDF.allotment_pdf(i["booking_id"], 0, user=u)),
     "register": ("documents.document.view", ("doc_id",), lambda i, u: DG.download(i["doc_id"], 0, user=u)),
+    "credit_note": ("finance.waiver.view", ("waiver_id",), lambda i, u: WV.credit_note_pdf(i["waiver_id"], user=u)),
 }  # fmt: skip
 
 
@@ -40,6 +42,7 @@ class DocumentIn(StrictModel):
     booking_id: str | None = Field(default=None, max_length=64)
     demand_id: str | None = Field(default=None, max_length=64)
     doc_id: str | None = Field(default=None, max_length=64)
+    waiver_id: str | None = Field(default=None, max_length=64)
 
 
 _indexed = False
