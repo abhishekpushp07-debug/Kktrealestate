@@ -6,10 +6,12 @@ python tools/lab/bkal1_lab.py --base URL --db DB --out OUT [--n 48]"""
 import argparse
 import json
 import threading
+import time
 import uuid
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
+import bka5a_lab as B5
 from bka5a_lab import (
     book_pairs,
     diffs,
@@ -56,24 +58,65 @@ def rule(L, r):
         assert st == 200, (pid, st, str(js)[:300])
 
 
+def enough(L, n) -> list:
+    """book_pairs until n pairs exist: the website's customer-create limit (120 / 60 s) skips some; wait it out and top up."""
+    out = book_pairs(L, n)
+    for _ in range(6):
+        if len(out) >= n:
+            break
+        time.sleep(61)
+        out += book_pairs(L, n - len(out))
+    return out
+
+
+def undemanded(L, t) -> bool:
+    return all(any(not x.get("demanded_at") for x in (L.db.bookings.find_one({"id": t[k]["id"]}) or {}).get("other_charges") or [])
+               for k in ("w", "a"))  # fmt: skip
+
+
+def demand_pairs(L, n) -> list:
+    """Bookings whose GST line is still undemanded, made the website's own way: a p5_first booking in a tower with a
+    payment plan has a 'stage' GST line that follows the Account billed (3A), so while the first demands are all P5 it
+    is not demanded yet. Towers whose bookings come out already demanded (stages done) are dropped and others tried."""
+    planned = {b for b in L.db.blocks.distinct("id", {"company_id": L.home})
+               if L.db.payment_plan_assignments.find_one({"is_active": True, "$or": [{"block_id": b}, {"block_id": None,
+                   "project_id": (L.db.blocks.find_one({"id": b}) or {}).get("project_id")}]})}  # fmt: skip
+    orig, out, good = B5.twin_flats, [], 0
+    try:
+        for _ in range(5):
+            B5.twin_flats = lambda L_, k: [p for p in orig(L_, 1000) if p[0]["block_id"] in planned][:k]
+            got = enough(L, n - good)
+            for t in got:
+                ok = undemanded(L, t)
+                good += ok
+                if not ok:
+                    planned.discard(L.db.bookings.find_one({"id": t["w"]["id"]})["block_id"])
+            out += got
+            if good >= n or not planned:
+                break
+    finally:
+        B5.twin_flats = orig
+    return out
+
+
 def pairs(L, n) -> list:
-    """Half the twins proportional (the old agreement-signed action can mark them), half p5_first (it refuses: REQ-535)."""
-    # other-charges demand: a v2 booking's only line (GST) is raised at booking / by stage, so on the website (and here)
-    # the demand is refused ALREADY_DEMANDED on every booking — 0 undemanded lines on preview; ok = 0 is expected
+    """(pair, kind, refuse). Half proportional (the old agreement-signed action can mark them), half p5_first (it refuses,
+    REQ-535); other-charges demand also on demand_pairs (undemanded GST lines: real demands) — the rest are refusals."""
     rule(L, "proportional")
-    out = book_pairs(L, n // 2)
+    out = enough(L, n // 2)
     rule(L, "p5_first")
-    return out + book_pairs(L, n - n // 2)
+    out += enough(L, n - n // 2)
+    base = [(t, KINDS[i % 4], i % 12 >= 8) for i, t in enumerate(out)]
+    return base + [(t, "demand", False) for t in demand_pairs(L, 12)]
 
 
 def twins(L, n) -> dict:
     res = {"twins": 0, "by_route": {}, "refusals_equal": 0, "via_rows": 0, "differences": []}
     t0 = datetime.now(UTC).isoformat()
-    for i, t in enumerate(pairs(L, n)):
+    for i, (t, kind, refuse) in enumerate(pairs(L, n)):
         bw, ba = t["w"], t["a"]
         settle(L, bw["id"], ba["id"], t0)
         since = datetime.now(UTC).isoformat()
-        kind, refuse = KINDS[i % 4], i % 12 >= 8
         b_w, b_a = (L.db.bookings.find_one({"id": x["id"]}, {"_id": 0}) for x in (bw, ba))
         calls_w, calls_a = act(L, kind, bw["id"], b_w, refuse), act(L, kind, ba["id"], b_a, refuse)
         if kind == "demand":  # the app twin's own line (the same charge)
@@ -110,7 +153,8 @@ def twins(L, n) -> dict:
         not res["differences"]
         and len(res["by_route"]) == 4
         and all(r["twins"] >= 10 and r["refused"] >= 2 for r in res["by_route"].values())
-        and all(r["ok"] >= 3 for k, r in res["by_route"].items() if k != "other-charges/demand")
+        and all(r["ok"] >= 3 for r in res["by_route"].values())
+        and res["by_route"]["other-charges/demand"]["ok"] >= 10
     )
     return res
 
@@ -118,7 +162,7 @@ def twins(L, n) -> dict:
 def races(L, n=50) -> dict:
     """Cancel: n phone/phone and n phone/website races on fresh bookings + 100 replays of stored answers."""
     res = {"phone_phone": 0, "phone_web": 0, "double": 0, "replays": 0, "replay_bad": 0}
-    pairs = book_pairs(L, n)
+    pairs = enough(L, n)
     body = {"reason": "race cancel", "refund": 0}
     for t in pairs:
         for bid, mode in ((t["w"]["id"], "phone_web"), (t["a"]["id"], "phone_phone")):
@@ -135,14 +179,15 @@ def races(L, n=50) -> dict:
             res[mode] += 1
             cancels = L.db.audit_logs.count_documents({"entity_id": bid, "action": {"$regex": "cancel"}})
             res["double"] += out.count(200) > 1 or cancels > 1
-    for t in book_pairs(L, 10):
+    for t in enough(L, 10):
         bid, k = t["a"]["id"], uuid.uuid4().hex
         first = L.app(f"/bookings/{bid}/cancel", "owner", dict(body), k)[:2]
         for _ in range(10):
             again = L.app(f"/bookings/{bid}/cancel", "owner", dict(body), k, pin=False)[:2]
             res["replays"] += 1
             res["replay_bad"] += again != first
-    res["PASS"] = res["double"] == 0 and res["replay_bad"] == 0
+    res["PASS"] = res["double"] == 0 and res["replay_bad"] == 0 and min(res["phone_phone"], res["phone_web"]) >= n
+    res["PASS"] = res["PASS"] and res["replays"] >= 100
     return res
 
 
