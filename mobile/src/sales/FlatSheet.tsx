@@ -13,7 +13,6 @@ import { Glass } from "../motion";
 import { usePresent } from "../present";
 import { useSession } from "../session";
 import { makeStyles } from "../theme";
-import { P5_KEYS, useSeesP5 } from "../p5";
 import { Button, Chip } from "../ui";
 import { runWrite } from "../write/client";
 import { usePinConfirm } from "../write/PinSheet";
@@ -58,7 +57,6 @@ export function FlatSheet({ flat, grid, onClose, onChanged }: {
   const [busy, setBusy] = useState(false);
   const [undo, setUndo] = useState<Undo | null>(null);
   // Q-1603: the answers mount after the sheet's opening spring, not in the middle of it.
-  const sees = useSeesP5(); // AP-BL: P5 rows only for a person with the P5 right
   const [settled, setSettled] = useState(false);
   useEffect(() => {
     const t = setTimeout(() => setSettled(true), 320);
@@ -145,7 +143,7 @@ export function FlatSheet({ flat, grid, onClose, onChanged }: {
         )}
         {price && settled && (
           <Glass style={styles.box} testID="sales-flat-price">
-            {PRICE_ROWS.filter(([k]) => typeof price[k] === "number" && (sees || !P5_KEYS.has(k))).map(([k, label]) => (
+            {PRICE_ROWS.filter(([k]) => typeof price[k] === "number").map(([k, label]) => (
               <Fact key={k} k={label} v={money(rupeesOf(price[k] as number))} id={`price-${k.replace(/_/g, "-")}`} />
             ))}
           </Glass>

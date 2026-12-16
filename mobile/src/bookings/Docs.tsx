@@ -6,7 +6,6 @@ import { StyleSheet, Text, View } from "react-native";
 import { API } from "../config";
 import { deliverFile } from "../files";
 import { Glass } from "../motion";
-import { isP5Payment, shownDemands } from "./data";
 import { postRead } from "../sales/model";
 import { useSession } from "../session";
 import { makeStyles } from "../theme";
@@ -18,7 +17,7 @@ export type Doc = { key: string; label: string; body: Json; file: string };
 const ORIGIN = API.replace(/\/api\/owner-app\/v1$/, "");
 const safe = (s: string) => s.replace(/[^A-Za-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
-export function docsOf(b: Json, register: Json[], p5: boolean): Doc[] {
+export function docsOf(b: Json, register: Json[]): Doc[] {
   const id = String(b.id);
   const no = String(b.booking_number);
   const out: Doc[] = [
@@ -26,14 +25,12 @@ export function docsOf(b: Json, register: Json[], p5: boolean): Doc[] {
     { key: "allotment", label: "Allotment letter", body: { kind: "allotment", booking_id: id }, file: `allotment-${no}` },
     { key: "statement", label: "Statement", body: { kind: "statement", booking_id: id }, file: `statement-${no}` },
   ];
-  const hidden = new Set(((b.demands as Json[] | undefined) ?? []).map((d) => d.demand_number));
-  for (const d of shownDemands(b, p5)) hidden.delete(d.demand_number);
-  for (const d of shownDemands(b, p5))
+  for (const d of (b.demands as Json[] | undefined) ?? [])
     out.push({ key: `demand-${d.id}`, label: `Demand letter ${d.demand_number}`, body: { kind: "demand_letter", booking_id: id, demand_id: d.id }, file: `demand-${d.demand_number}` });
   for (const p of (b.payments as Json[] | undefined) ?? [])
-    if (p.receipt_number && (p5 || !isP5Payment(p)))
+    if (p.receipt_number)
       out.push({ key: `receipt-${p.id}`, label: `Receipt ${p.receipt_number}`, body: { kind: "receipt", payment_id: p.id }, file: `receipt-${p.receipt_number}` });
-  for (const r of register.filter((x) => !hidden.has(x.number)))
+  for (const r of register)
     out.push({ key: `register-${r.id}`, label: `${r.type_name ?? "Document"} ${r.number ?? ""}`.trim(), body: { kind: "register", doc_id: r.id }, file: String(r.filename ?? `document-${r.id}`).replace(/\.pdf$/i, "") });
   return out;
 }

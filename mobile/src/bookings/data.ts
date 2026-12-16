@@ -66,11 +66,11 @@ export type Bill = { state: string; due_date?: string; overdue_days?: number; pa
 const BILL: Record<string, string> = {
   paid: "Paid", part_paid: "Part-paid", overdue: "Overdue", billed: "Billed", not_billed: "Not billed",
 };
-export function billText(b: Bill, withAmount = true): string {
+export function billText(b: Bill): string {
   if (b.state === "overdue")
     return `Overdue ${b.overdue_days} day${b.overdue_days === 1 ? "" : "s"}${(b.paid_paise ?? 0) > 0 ? " · part-paid" : ""}`;
   if (b.state === "billed") return `Billed · due ${dayText(b.due_date)}`;
-  if (b.state === "part_paid") return withAmount ? `Part-paid · ${amount(b.open_paise ?? 0)} open` : "Part-paid";
+  if (b.state === "part_paid") return `Part-paid · ${amount(b.open_paise ?? 0)} open`;
   return BILL[b.state] ?? b.state;
 }
 
@@ -92,8 +92,3 @@ export const actionName = (k: string) =>
 
 export const STATUSES = ["", "Active", "Completed", "Cancelled"] as const;
 
-// AP-BL Account view (no P5 right): a bill with no Account part is a P5-only bill and is not shown; a P5 receipt neither.
-type J = Record<string, unknown>;
-export const shownDemands = (b: J, p5: boolean): J[] =>
-  ((b.demands as J[] | undefined) ?? []).filter((d) => p5 || Number(d.account_demand_paise ?? 0) > 0);
-export const isP5Payment = (p: J) => p.payment_category === "Cash" || p.payment_mode_code === "CASH";

@@ -1,5 +1,5 @@
-// AP-BL: the booking detail's parts. Figures are the server's paise, shown in full. P5 / cash figures appear only
-// for a person the server marks as seeing P5 (GET /catalog person.p5); the cash band only when the server sends it.
+// AP-BL: the booking detail's parts. Figures are the server's paise, shown in full. WP5 ruling B: the server decides
+// route by route what this person gets — every figure shows only when its route returned it, and nothing is hidden here.
 import { StyleSheet, Text, View } from "react-native";
 
 import { dayText, money } from "../format";
@@ -9,6 +9,7 @@ import { billText, type Bill } from "./data";
 
 type Json = Record<string, unknown>;
 const n = (v: unknown) => (typeof v === "number" ? v : 0);
+const has = (o: unknown, k: string) => typeof (o as Json | null | undefined)?.[k] === "number";
 
 export function StatusPill({ status }: { status: string }) {
   const styles = useStyles();
@@ -31,7 +32,7 @@ export function Line({ k, v, testID }: { k: string; v: string; testID?: string }
   );
 }
 
-export function Hero({ b, p5 }: { b: Json; p5: boolean }) {
+export function Hero({ b }: { b: Json }) {
   const styles = useStyles();
   const fs = (b.flat_snapshot ?? {}) as Json;
   const t = b.three_totals as Json | undefined;
@@ -48,43 +49,34 @@ export function Hero({ b, p5 }: { b: Json; p5: boolean }) {
       <Text style={styles.muted} testID="booking-meta">
         {`${b.booking_number} · ${b.flat_type_name || fs.flat_type_code || ""} · ${plan || "No plan"} · booked ${dayText(b.booking_date as string)}`}
       </Text>
-      {t && p5 && <Line k="Total deal value" v={money(n(t.total_deal_value_paise))} testID="booking-total-deal" />}
-      {t && <Line k="Total agreement value" v={money(n(t.total_agreement_value_paise))} testID="booking-total-agreement" />}
-      {t && p5 && <Line k="Total P5 mode" v={money(n(t.total_p5_paise))} testID="booking-total-p5" />}
+      {has(t, "total_deal_value_paise") && <Line k="Total deal value" v={money(n(t!.total_deal_value_paise))} testID="booking-total-deal" />}
+      {has(t, "total_agreement_value_paise") && <Line k="Total agreement value" v={money(n(t!.total_agreement_value_paise))} testID="booking-total-agreement" />}
+      {has(t, "total_p5_paise") && <Line k="Total P5 mode" v={money(n(t!.total_p5_paise))} testID="booking-total-p5" />}
       {cx && (
         <Text style={styles.warn} testID="booking-cancellation">
-          {`Cancelled ${dayText(String(cx.at ?? "").slice(0, 10))}${p5 ? ` · refund ${money(n(cx.refund_paise))} · deduction ${money(n(cx.deduction_paise))}` : ""}`}
+          {`Cancelled ${dayText(String(cx.at ?? "").slice(0, 10))}${has(cx, "refund_paise") ? ` · refund ${money(n(cx.refund_paise))}` : ""}${has(cx, "deduction_paise") ? ` · deduction ${money(n(cx.deduction_paise))}` : ""}`}
         </Text>
       )}
     </Glass>
   );
 }
 
-// The website's money strip: Total (before GST), Billed, Received, Balance; the P5 / Account / Other split for P5.
-export function Money({ b, p5 }: { b: Json; p5: boolean }) {
+// The website's money strip: Total (before GST), Billed, Received, Balance, and the P5 / Account / Other split when
+// the route returns it.
+export function Money({ b }: { b: Json }) {
   const styles = useStyles();
   const s = (b.summary ?? {}) as Json;
   const net = n(s.outstanding_paise) - n(s.advance_paise);
   const part = (label: string, paid: number, billed: number) =>
     !billed && !paid ? `no ${label.toLowerCase()} ${label === "Other charges" ? "billed" : "share"}`
       : !paid ? `${label.toLowerCase()} ${money(billed)} unpaid` : `${label} ${money(paid)} of ${money(billed)}`;
-  if (!p5)
-    return (
-      <Glass style={styles.box} testID="booking-money">
-        <Line k="Account agreed" v={money(n(b.account_agreed_paise))} testID="booking-money-account-agreed" />
-        <Line k="Account billed" v={money(n(s.account_bill_raised_paise))} testID="booking-money-account-billed" />
-        <Line k="Account received" v={money(n(s.account_received_paise))} testID="booking-money-account-received" />
-        <Line k="Account due" v={money(n(s.account_due_paise))} testID="booking-money-account-due" />
-        <Line k="Other charges due" v={money(n(s.other_charges_due_paise))} testID="booking-money-other-due" />
-      </Glass>
-    );
   return (
     <Glass style={styles.box} testID="booking-money">
       <Line k="Total (before GST)" v={money(n(b.agreement_value_paise))} testID="booking-money-agreement" />
       <Line k="Billed" v={money(n(s.total_bill_raised_paise))} testID="booking-money-billed" />
       <Line k="Received" v={money(n(s.total_received_paise))} testID="booking-money-received" />
       <Line k="Balance" v={net > 0 ? `Due ${money(net)}` : net < 0 ? `Advance ${money(-net)}` : "Settled"} testID="booking-money-balance" />
-      {p5 && (
+      {has(s, "cash_bill_raised_paise") && (
         <Text style={styles.muted} testID="booking-money-split">
           {[
             part("P5 mode", n(s.cash_paid_paise), n(s.cash_bill_raised_paise)),
@@ -112,7 +104,7 @@ export function CashBand({ band }: { band: Json | null }) {
   );
 }
 
-export function Timeline({ rows, p5 }: { rows: Json[]; p5: boolean }) {
+export function Timeline({ rows }: { rows: Json[] }) {
   const styles = useStyles();
   return (
     <Glass style={styles.box} testID="booking-timeline">
@@ -122,16 +114,16 @@ export function Timeline({ rows, p5 }: { rows: Json[]; p5: boolean }) {
         <View key={String(r.seq)} style={styles.step} testID={`booking-timeline-${r.seq}`}>
           <View style={styles.line}>
             <Text style={styles.k}>{`${r.seq}. ${r.name} · ${r.percent}%`}</Text>
-            {p5 && <Text style={styles.v}>{`${r.amount_is_estimate ? "≈ " : ""}${money(n(r.amount_paise))}`}</Text>}
+            {has(r, "amount_paise") && <Text style={styles.v}>{`${r.amount_is_estimate ? "≈ " : ""}${money(n(r.amount_paise))}`}</Text>}
           </View>
-          <Text style={styles.muted}>{billText((r.bill ?? { state: "not_billed" }) as Bill, p5)}</Text>
+          <Text style={styles.muted}>{billText((r.bill ?? { state: "not_billed" }) as Bill)}</Text>
         </View>
       ))}
     </Glass>
   );
 }
 
-export function Demands({ items, p5 }: { items: Json[]; p5: boolean }) {
+export function Demands({ items }: { items: Json[] }) {
   const styles = useStyles();
   return (
     <Glass style={styles.box} testID="booking-demands">
@@ -141,14 +133,12 @@ export function Demands({ items, p5 }: { items: Json[]; p5: boolean }) {
         <View key={String(d.id)} style={styles.step} testID={`booking-demand-${d.demand_number}`}>
           <View style={styles.line}>
             <Text style={styles.k}>{`${d.demand_number} · ${d.milestone_name ?? d.installment_name ?? ""}`}</Text>
-            <Text style={styles.v}>{money(n(p5 ? d.total_demand_paise : d.account_demand_paise))}</Text>
+            <Text style={styles.v}>{money(n(d.total_demand_paise))}</Text>
           </View>
           <Text style={styles.muted}>
-            {p5
-              ? `${d.status} · paid ${money(n(d.paid_paise))} · due ${dayText(d.due_date as string)}`
-              : `Account · paid ${money(n((d.paid_parts as Json | undefined)?.account_paid_paise))} · due ${dayText(d.due_date as string)}`}
+            {`${d.status} · paid ${money(n(d.paid_paise))} · due ${dayText(d.due_date as string)}`}
           </Text>
-          {p5 && (
+          {has(d, "cash_demand_paise") && (
             <Text style={styles.muted}>{`P5 mode ${money(n(d.cash_demand_paise))} · Account ${money(n(d.account_demand_paise))}`}</Text>
           )}
         </View>
@@ -157,16 +147,15 @@ export function Demands({ items, p5 }: { items: Json[]; p5: boolean }) {
   );
 }
 
-export function Ledger({ data, note: given, p5 }: { data: Json | null; note: string | null; p5: boolean }) {
+export function Ledger({ data, note }: { data: Json | null; note: string | null }) {
   const styles = useStyles();
-  const note = data && !p5 ? "The ledger is available on the website." : given; // its lines carry the full split
-  const rows = note ? [] : ((data?.rows as Json[] | undefined) ?? []);
+  const rows = (data?.rows as Json[] | undefined) ?? [];
   return (
     <Glass style={styles.box} testID="booking-ledger">
       <Text style={styles.title}>Ledger</Text>
       {note && <Text style={styles.muted} testID="booking-ledger-note">{note}</Text>}
       {!note && !data && <Text style={styles.muted}>Loading…</Text>}
-      {data && !note && !rows.length && <Text style={styles.muted}>No ledger lines.</Text>}
+      {data && !rows.length && <Text style={styles.muted}>No ledger lines.</Text>}
       {rows.map((r) => (
         <View key={String(r.id ?? r.seq)} style={styles.step} testID={`booking-ledger-${r.seq}`}>
           <View style={styles.line}>

@@ -8,7 +8,6 @@ import { WheelSheet } from "../filters";
 import { money } from "../format";
 import { PulseDots } from "../kit";
 import { Glass } from "../motion";
-import { P5_KEYS, useSeesP5 } from "../p5";
 import { postRead } from "../sales/model";
 import { useSession } from "../session";
 import { Button, Chip } from "../ui";
@@ -63,8 +62,7 @@ export function PriceStep({ fid, d, set, price, setPrice }: {
     void request<{ items: { id: string; name: string }[] }>("/sales/sales-users").then((r) => r.ok && setUsers(r.data.items));
   }, [fid, request, writer]);
   const list = base?.flat ? fromRupees(base.flat.value) : null;
-  const sees = useSeesP5();
-  const p5On = sees && !!base && "p5" in base; // AP-BL: P5 entry only for a person with the P5 right
+  const p5On = !!base && "p5" in base;
   const body = JSON.stringify(priceBody(d, list, base, p5On));
   // Live breakdown: wait 400 ms after the last change; never two requests at once; a stale answer is dropped.
   useEffect(() => {
@@ -112,7 +110,7 @@ export function PriceStep({ fid, d, set, price, setPrice }: {
               <Text style={styles.value} testID="book-bd-discount">{money(fromRupees(discountOf(price)))}</Text>
             </View>
           )}
-          {ROWS.filter(([k]) => typeof price[k] === "number" && (sees || !P5_KEYS.has(k))).map(([k, label]) => (
+          {ROWS.filter(([k]) => typeof price[k] === "number").map(([k, label]) => (
             <View key={k} style={styles.row}>
               <Text style={[styles.muted, { flex: 1 }]}>{label}</Text>
               <Text style={styles.value} testID={`book-bd-${k.replace(/_/g, "-")}`}>{money(fromRupees(price[k] as number))}</Text>

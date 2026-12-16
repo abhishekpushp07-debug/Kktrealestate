@@ -28,7 +28,6 @@ import { StatusPill } from "@/src/bookings/Sections";
 import { dayText } from "@/src/format";
 import { PulseDots, Skeleton } from "@/src/kit";
 import { Glass, LiquidBackground } from "@/src/motion";
-import { useSeesP5 } from "@/src/p5";
 import { useSession } from "@/src/session";
 import { makeStyles } from "@/src/theme";
 import { Chip, Header } from "@/src/ui";
@@ -47,7 +46,6 @@ export default function Bookings() {
   const insets = useSafeAreaInsets();
   const styles = useStyles();
   const { request, memo: cache } = useSession();
-  const p5 = useSeesP5();
   const [status, setStatus] = useState<string>("Active"); // the website opens on Active
   const [project, setProject] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
@@ -201,7 +199,7 @@ export default function Bookings() {
         key={key}
         data={st?.items ?? []}
         keyExtractor={(b) => b.id}
-        renderItem={({ item }) => <BookingRow b={item} onOpen={open} p5={p5} />}
+        renderItem={({ item }) => <BookingRow b={item} onOpen={open} />}
         onEndReached={more}
         onEndReachedThreshold={0.6}
         initialNumToRender={8}
@@ -244,15 +242,13 @@ export default function Bookings() {
   );
 }
 
-// The dues line (it can hold a P5 part) shows only for a person with the P5 right.
+// The dues line shows when the route returned the card's balance (WP5 ruling B: the server decides).
 const BookingRow = memo(function BookingRow({
   b,
   onOpen,
-  p5,
 }: {
   b: Row;
   onOpen: (id: string) => void;
-  p5: boolean;
 }) {
   const styles = useStyles();
   return (
@@ -276,7 +272,7 @@ const BookingRow = memo(function BookingRow({
         <Text style={styles.caps} numberOfLines={1}>
           {flatLine(b)}
         </Text>
-        {p5 && (
+        {!!b.card?.balance && (
           <Text
             style={styles.dues}
             testID={`bookings-dues-${b.booking_number}`}

@@ -7,12 +7,11 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BAR_SPACE } from "@/src/bar";
 import { Actions } from "@/src/bookings/Actions";
-import { getAll, shownDemands, textOf } from "@/src/bookings/data";
+import { getAll, textOf } from "@/src/bookings/data";
 import { docsOf, Documents } from "@/src/bookings/Docs";
 import { CashBand, Demands, Hero, Ledger, Money, Timeline } from "@/src/bookings/Sections";
 import { Skeleton } from "@/src/kit";
 import { LiquidBackground } from "@/src/motion";
-import { useSeesP5 } from "@/src/p5";
 import { useSession } from "@/src/session";
 import { makeStyles } from "@/src/theme";
 import { Header } from "@/src/ui";
@@ -36,7 +35,6 @@ export default function BookingDetail() {
   const insets = useSafeAreaInsets();
   const styles = useStyles();
   const { request, memo: cache } = useSession();
-  const p5 = useSeesP5();
   const key = `bk:detail:${id}`;
   const [got, setGot] = useState<Got | null>(() => (cache.get(key) as Got | undefined) ?? null);
   const [note, setNote] = useState<string | null>(null);
@@ -102,14 +100,14 @@ export default function BookingDetail() {
         {!got && !note && [140, 120, 200, 160].map((h, i) => <Skeleton key={i} style={[styles.skel, { height: h }]} />)}
         {got && b && (
           <>
-            <Hero b={b} p5={p5} />
+            <Hero b={b} />
             <Actions actions={got.actions} note={got.actionsNote} />
             <CashBand band={got.band} />
-            <Money b={b} p5={p5} />
-            <Timeline rows={got.rows} p5={p5} />
-            <Demands items={shownDemands(b, p5)} p5={p5} />
-            <Ledger data={got.ledger} note={got.ledgerNote} p5={p5} />
-            <Documents docs={docsOf(b, got.register, p5)} registerNote={got.registerNote} />
+            <Money b={b} />
+            <Timeline rows={got.rows} />
+            <Demands items={(b.demands as Json[] | undefined) ?? []} />
+            <Ledger data={got.ledger} note={got.ledgerNote} />
+            <Documents docs={docsOf(b, got.register)} registerNote={got.registerNote} />
           </>
         )}
       </ScrollView>
