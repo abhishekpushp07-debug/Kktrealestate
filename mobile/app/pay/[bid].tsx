@@ -127,10 +127,13 @@ export default function RecordPayment() {
     amount: paise / 100, payment_date: f.date, payment_mode_id: f.modeId, bank_account_id: isCash ? null : f.bankId || null,
     remarks: f.remarks.trim() || null, instrument: isCash ? null : { number: f.number.trim() || null, date: null, bank_name: f.instBank.trim() || null },
   };
+  const inFlight = useRef(false);
   const save = async () => {
-    if (status) return; // no double submit
+    if (inFlight.current) return; // no double submit: a second tap while the PIN or the send is open does nothing
+    inFlight.current = true;
     setErr(null);
     const out = await runWrite<Json>({ id: `pay-${bid}`, path: "/sales/payments", body, pin: true }, { writer, askPin, onStatus: setStatus });
+    inFlight.current = false;
     setStatus(null);
     if (out.ok) {
       setDone(out.data);

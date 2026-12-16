@@ -1,0 +1,84 @@
+{
+ "payments_on_booking": 3,
+ "rows": [
+  {
+   "receipt": "KKT/2627/51472",
+   "website_status": "Cleared",
+   "app_status": "Cleared",
+   "amount_equal": true,
+   "in_ledger": true
+  },
+  {
+   "receipt": "KKT/2627/51473",
+   "website_status": "Cleared",
+   "app_status": "Cleared",
+   "amount_equal": true,
+   "in_ledger": true
+  },
+  {
+   "receipt": "KKT/9899/00001",
+   "website_status": "Bounced",
+   "app_status": "Bounced",
+   "amount_equal": true,
+   "in_ledger": true
+  }
+ ],
+ "dues_after": {
+  "total_received": 2000.0,
+  "account_received": 0.0,
+  "outstanding": 5168490.0,
+  "account_due": 4923800.0
+ },
+ "history_status": 200,
+ "history_sample": [
+  [
+   "Signed in",
+   null
+  ],
+  [
+   "revoked owner app link",
+   null
+  ],
+  [
+   "Signed in",
+   null
+  ],
+  [
+   "marked bounced payment",
+   null
+  ],
+  [
+   "other charge demand booking",
+   null
+  ],
+  [
+   "unlock owner app link",
+   null
+  ],
+  [
+   "cleared payment",
+   null
+  ],
+  [
+   "unlock owner app link",
+   null
+  ],
+  [
+   "unlock owner app link",
+   null
+  ],
+  [
+   "recorded booking",
+   null
+  ],
+  [
+   "recorded payment",
+   null
+  ],
+  [
+   "unlock owner app link",
+   null
+  ]
+ ],
+ "differences": 0
+}
