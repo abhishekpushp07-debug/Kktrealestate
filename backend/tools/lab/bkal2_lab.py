@@ -266,6 +266,8 @@ def deny(L) -> dict:
     w_own, w_out = req(L, "web", "accounts", own, 300)[1]["id"], req(L, "web", "accounts", outside, 300)[1]["id"]
     w_ok = req(L, "web", "accounts", own, 200)[1]["id"]
     assert do(L, "web", "owner", w_ok, "approve")[0] == 200  # an approved one for cancel
+    w_cn = req(L, "web", "accounts", outside, 150)[1]["id"]
+    assert do(L, "web", "owner", w_cn, "approve")[0] == 200  # another project's credit note (WB-L2a)
     quiet(L, [own, outside])
     before = {x: state(L, x) for x in (own, outside)}
     lid, rows_, stamp = L.link_id("owner"), [], {}
@@ -294,11 +296,19 @@ def deny(L) -> dict:
         pa, pja, _ = L.app(po, "partner", body_out or body, pin=route in ("approve", "cancel"))
         rows_.append({"route": route, "sales": [sw, sa, (w.get("code"), w.get("detail")) == (a.get("code"), a.get("detail"))],
                       "other_project": [pw, pa, (pjw.get("code"), pjw.get("detail")) == (pja.get("code"), pja.get("detail"))]})  # fmt: skip
+    cw = L.call("GET", f"/api/waivers/{w_cn}/credit-note.pdf", L.tok["partner"])[0]
+    ca = L.call("POST", f"{S}/documents/request", L.key["partner"], {"kind": "credit_note", "waiver_id": w_cn},
+                hdr={"Idempotency-Key": uuid.uuid4().hex})  # fmt: skip
     changed = [x for x, s0 in before.items() if state(L, x) != s0]
-    res = {"stamp": stamp, "rows": rows_, "written": len(changed)}
+    res = {
+        "stamp": stamp,
+        "rows": rows_,
+        "written": len(changed),
+        "wb_l2a": {"website": cw, "app": [ca[0], ca[1].get("code")]},
+    }
     want = {"no_pin": [401, "PIN_REQUIRED"], "old_pin": [401, "PIN_REQUIRED"]}
     res["PASS"] = (not changed and all(stamp[k] == want for k in ("approve", "cancel", "own_request"))
-                   and stamp["accounts_request_no_pin"] == 201
+                   and stamp["accounts_request_no_pin"] == 201 and res["wb_l2a"]["app"] == [404, "NOT_FOUND"]
                    and all(r["sales"][:2] == [403, 403] and r["sales"][2] and r["other_project"][0] == r["other_project"][1]
                            and r["other_project"][2] for r in rows_)
                    and [r["other_project"][0] for r in rows_] == [404, 404, 404, 403])  # fmt: skip
