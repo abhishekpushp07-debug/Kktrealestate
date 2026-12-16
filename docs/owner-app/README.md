@@ -221,6 +221,22 @@
 - `GET /sales/documents/register`: the website's document register (filters, limit) for this person.
 - `POST /sales/documents/{doc_id}/share` (writer lane, `Idempotency-Key`, no PIN): the website's share link, 900 s; the same key returns the same link.
 
+## 22. Booking lifecycle (BKA-LIFE L1, server ready since 12.1.0)
+- Writes (writer lane, `Idempotency-Key`, **a fresh `/unlock` each**): `POST /sales/bookings/{id}/cancel` (the website's CancelIn: reason, deduction …), `/agreement-signed`, `/agreement-signed/correct`, `/other-charges/demand`. Reads: `GET /sales/bookings/{id}/agreement` (the agreement card, with its revisions) and `/cancellation-preview` (BKA3b).
+- The website's rights, project scope, refusals and order of checks: right → body → PIN → the website. An attempt that reaches the website spends the PIN, even when the website then refuses it.
+- The website's own rules pass through as they are, e.g. a `p5_first` booking can't be marked signed on the old route (422), and a charge already demanded answers 409 `ALREADY_DEMANDED`.
+
+## 23. Waivers (BKA-LIFE L2, server ready since 12.1.0)
+- Reads: `GET /sales/waivers` (the website's list and filters), `GET /sales/waiver-register` (JSON). The credit note: `POST /sales/documents/request` with `kind = credit_note` + `waiver_id` (as §21). **The app only gives the credit notes of this person's projects** (another project → 404). The website does not check the project yet (until WPF2b).
+- Writes (writer lane, `Idempotency-Key`): `POST /sales/waivers` (request), `/waivers/{id}/approve`, `/reject`, `/cancel`.
+- **PIN (`/unlock`)**: approve and cancel always. A request needs it only when the website approves it at once (the Owner's own request). Reject needs none.
+
+## 24. Transfer, swap, complete and refunds (BKA-LIFE L3, server ready since 12.1.0)
+- Writes (writer lane, `Idempotency-Key`, **a fresh `/unlock` each**): `POST /sales/bookings/{id}/transfer` (TransferIn: new flat, reason, price handling …), `/swap` (other booking, reason), `/complete`, and `POST /sales/refunds/{id}/pay` (paid date, mode, bank account, reference).
+- Reads: `GET /sales/bookings/{id}/refunds` (§19, in parts) and `GET /sales/refunds` (the website's list: status, project, page).
+- The website decides everything else: pending cheques block a transfer (`PENDING_PAYMENTS`), complete needs the construction at 100 % and no dues (`HANDOVER_BLOCKED`), a refund is paid once (`REFUND_NOT_PENDING`). Locked → 409 LOCKED.
+
+
 ## Security: P5 visibility (WP5)
 - Booking and payment screens: the P5/Account split is booking-staff data. It is shown to people with the booking or finance route rights, exactly as on the website. Sales books deals with a cash part.
 - Company-wide P5 reports and books (cash vs account, the Universal book, P5 chapters): only for people with the P5 right (`reports.cash_vs_account.view`).

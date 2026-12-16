@@ -148,7 +148,7 @@ logging.getLogger("uvicorn.access").disabled = True
 for _n in ("httpx", "httpcore"):  # 5S S7: one INFO line per outbound call (storage, email) carried full URLs
     logging.getLogger(_n).setLevel(logging.WARNING)
 logger = logging.getLogger("kkt")
-VERSION = "12.0.4"
+VERSION = "12.1.0"
 
 STATUS_CODES = {
     400: "BAD_REQUEST",
