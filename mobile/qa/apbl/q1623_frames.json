@@ -1,0 +1,50 @@
+{
+ "scroll_all_bookings": [
+  {
+   "frames": 163,
+   "dropped": 4,
+   "expected": 166,
+   "dropped_pct": 2.4,
+   "worst_ms": 33
+  },
+  {
+   "frames": 168,
+   "dropped": 4,
+   "expected": 171,
+   "dropped_pct": 2.3,
+   "worst_ms": 33
+  },
+  {
+   "frames": 167,
+   "dropped": 6,
+   "expected": 172,
+   "dropped_pct": 3.5,
+   "worst_ms": 33
+  }
+ ],
+ "open_detail": [
+  {
+   "frames": 203,
+   "dropped": 5,
+   "expected": 207,
+   "dropped_pct": 2.4,
+   "worst_ms": 67
+  },
+  {
+   "frames": 85,
+   "dropped": 4,
+   "expected": 88,
+   "dropped_pct": 4.5,
+   "worst_ms": 50
+  },
+  {
+   "frames": 202,
+   "dropped": 5,
+   "expected": 206,
+   "dropped_pct": 2.4,
+   "worst_ms": 67
+  }
+ ],
+ "filter": "All 90",
+ "rows_loaded": 90
+}
