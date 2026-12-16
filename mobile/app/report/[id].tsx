@@ -154,8 +154,11 @@ export default function ReportScreen() {
       setLevel(nextLevel);
     };
   };
+  // AP-BL (REQ-1672): a drill row that names a booking (BKA3d booking_id) opens that booking.
   const tapRow = (row: Json) =>
-    level === "project"
+    typeof row.booking_id === "string" && row.booking_id
+      ? () => router.push({ pathname: "/bookings/[id]", params: { id: row.booking_id as string } })
+      : level === "project"
       ? drillTo("projects", row.project_id)
       : level === "tower"
         ? drillTo("towers", row.tower_id)

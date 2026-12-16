@@ -15,6 +15,7 @@ import { money } from "@/src/format";
 import { PulseDots, useHideBar } from "@/src/kit";
 import { Glass, LiquidBackground } from "@/src/motion";
 import { postRead } from "@/src/sales/model";
+import { useSeesP5 } from "@/src/p5";
 import { useSession } from "@/src/session";
 import { makeStyles } from "@/src/theme";
 import { Button, Header } from "@/src/ui";
@@ -50,6 +51,7 @@ function Wizard() {
   const ws = useWhoStyles();
   const { fid, number } = useLocalSearchParams<{ fid: string; number?: string }>();
   const { writer } = useSession();
+  const sees = useSeesP5();
   const { askPin, sheet } = usePinConfirm("confirm this booking");
   useHideBar(); // no tab can pull the screen away mid-booking
   const [step, setStep] = useState(0);
@@ -94,7 +96,7 @@ function Wizard() {
       remarks: d.remarks.trim() || null,
       parking_slot_ids: d.slots,
       co_applicants: d.co.filter((c) => c.name.trim()).map((c) => ({ name: c.name.trim(), relation: c.relation, phone: c.phone.replace(/\D/g, "") || null })),
-      price: priceBody(d, price.flat ? fromRupees(price.flat.value) : null, price, "p5" in price),
+      price: priceBody(d, price.flat ? fromRupees(price.flat.value) : null, price, sees && "p5" in price),
     };
     const out = await runWrite<{ id: string; booking_number: string }>(
       { id: `booking-${fid}`, path: "/sales/bookings", body, pin: true },

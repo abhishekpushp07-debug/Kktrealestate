@@ -87,6 +87,8 @@ function Routes() {
           <Stack.Screen name="settings" />
           <Stack.Screen name="report/[id]" />
           <Stack.Screen name="universal" />
+          <Stack.Screen name="bookings/index" />
+          <Stack.Screen name="bookings/[id]" />
           <Stack.Screen name="present/index" options={{ gestureEnabled: false }} />
           <Stack.Screen name="present/cost-sheet" options={{ gestureEnabled: false }} />
         </Stack.Protected>

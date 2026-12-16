@@ -78,7 +78,7 @@ function useFolders(): Folder[] {
         icon: "grid",
         cards: cards.filter((c) => !known.has(c.id)),
       },
-    ].filter((f) => f.cards.length) as Folder[];
+    ].filter((f) => f.cards.length || f.id === "sales") as Folder[]; // AP-BL: Sales also holds Flats + Bookings
   }, [catalog, figures]);
 }
 
@@ -129,6 +129,15 @@ export default function Home() {
                   router.push("/sales");
                 }}
                 testID="home-sales-flats-button"
+              />
+              <Button
+                label="Bookings"
+                kind="quiet"
+                onPress={() => {
+                  setOpen(null);
+                  router.push("/bookings");
+                }}
+                testID="home-sales-bookings-button"
               />
             </View>
           )}
@@ -643,7 +652,7 @@ const useStyles = makeStyles((c) => ({
     marginTop: 8,
   },
   figureText: { color: c.onGlass, fontWeight: "800", flexShrink: 1 },
-  sheetAction: { paddingHorizontal: 20, paddingBottom: 12 },
+  sheetAction: { paddingHorizontal: 20, paddingBottom: 12, gap: 10 },
   sheetTitle: {
     color: c.heading,
     fontSize: 22,
