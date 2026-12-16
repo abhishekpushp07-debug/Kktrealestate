@@ -868,6 +868,9 @@
  "GET /api/owner-app/v1/sales/projects/{project_id}/towers": [
   "<public>"
  ],
+ "GET /api/owner-app/v1/sales/refunds": [
+  "<public>"
+ ],
  "GET /api/owner-app/v1/sales/sales-users": [
   "<public>"
  ],
@@ -2553,7 +2556,16 @@
  "POST /api/owner-app/v1/sales/bookings/{booking_id}/cancel": [
   "<public>"
  ],
+ "POST /api/owner-app/v1/sales/bookings/{booking_id}/complete": [
+  "<public>"
+ ],
  "POST /api/owner-app/v1/sales/bookings/{booking_id}/other-charges/demand": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/bookings/{booking_id}/swap": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/bookings/{booking_id}/transfer": [
   "<public>"
  ],
  "POST /api/owner-app/v1/sales/customers": [
@@ -2611,6 +2623,9 @@
   "<public>"
  ],
  "POST /api/owner-app/v1/sales/payments/{payment_id}/reverse": [
+  "<public>"
+ ],
+ "POST /api/owner-app/v1/sales/refunds/{refund_id}/pay": [
   "<public>"
  ],
  "POST /api/owner-app/v1/sales/waivers": [

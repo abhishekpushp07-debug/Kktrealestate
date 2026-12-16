@@ -92,6 +92,12 @@ OPEN_EXACT = {
     "/api/owner-app/v1/sales/waivers/{waiver_id}/reject",
     "/api/owner-app/v1/sales/waivers/{waiver_id}/cancel",
     "/api/owner-app/v1/sales/waiver-register",
+    "/api/owner-app/v1/sales/bookings/{booking_id}/transfer",  # BKA-LIFE L3
+    "/api/owner-app/v1/sales/bookings/{booking_id}/swap",
+    "/api/owner-app/v1/sales/bookings/{booking_id}/complete",
+    "/api/owner-app/v1/sales/bookings/{booking_id}/refunds",
+    "/api/owner-app/v1/sales/refunds",
+    "/api/owner-app/v1/sales/refunds/{refund_id}/pay",
     "/api/health",
     "/api/health/host-proof",
     "/api/ready",

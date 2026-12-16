@@ -51,3 +51,9 @@ router.post("/bookings/{booking_id}/agreement-signed/correct",
 router.post("/bookings/{booking_id}/other-charges/demand",
             summary="POST /api/bookings/{id}/other-charges/demand (finance.demand.create) + PIN")(
     _write("finance.demand.create", BK.ManualChargeDemandIn, BK.demand_other_charge, "this demand"))  # fmt: skip
+router.post("/bookings/{booking_id}/transfer", summary="POST /api/bookings/{id}/transfer (sales.booking.transfer) + PIN")(
+    _write("sales.booking.transfer", BK.TransferIn, BK.transfer_booking, "this transfer"))  # BKA-LIFE L3  # fmt: skip
+router.post("/bookings/{booking_id}/swap", summary="POST /api/bookings/{id}/swap (sales.booking.transfer) + PIN")(
+    _write("sales.booking.transfer", BK.SwapIn, BK.swap_bookings, "this swap"))  # BKA-LIFE L3  # fmt: skip
+router.post("/bookings/{booking_id}/complete", summary="POST /api/bookings/{id}/complete (sales.booking.edit) + PIN")(
+    _write("sales.booking.edit", BK.CompleteIn, BK.complete_booking, "this completion"))  # BKA-LIFE L3  # fmt: skip

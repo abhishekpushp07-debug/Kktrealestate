@@ -42156,6 +42156,42 @@
    "path": "/api/owner-app/v1/sales/waivers/{waiver_id}/cancel",
    "module": "routers.owner_app_waivers",
    "name": "ep"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/transfer",
+   "module": "routers.owner_app_lifecycle",
+   "name": "ep"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/swap",
+   "module": "routers.owner_app_lifecycle",
+   "name": "ep"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/complete",
+   "module": "routers.owner_app_lifecycle",
+   "name": "ep"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/refunds",
+   "module": "routers.owner_app_refunds",
+   "name": "booking_refunds"
+  },
+  {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/refunds",
+   "module": "routers.owner_app_refunds",
+   "name": "refunds"
+  },
+  {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/refunds/{refund_id}/pay",
+   "module": "routers.owner_app_refunds",
+   "name": "pay_refund"
   }
  ],
  "summary": {

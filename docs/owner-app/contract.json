@@ -641,17 +641,10 @@
    "method": "GET",
    "path": "/api/owner-app/v1/sales/bookings/{booking_id}/refunds",
    "live": true,
-   "query": {
-    "part": "string|null (the next part; null on the last)"
-   },
    "response": {
-    "items": [
-     "refunds"
-    ],
-    "total": "integer",
-    "next_part": "string|null (the next part; null on the last)"
+    "…": "the website's GET /api/bookings/{id}/refunds answer"
    },
-   "notes": "finance.refund.view. Reader lane (README §19): ≤ 60 KB an answer; long lists come in parts (send next_part back as ?part=); every part carries the whole answer's other keys unchanged; the lists joined are the website's."
+   "notes": "BKA-LIFE L3: finance.refund.view."
   },
   "payments_list": {
    "method": "GET",
@@ -995,6 +988,79 @@
     "…": "the website's answer"
    },
    "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. finance.waiver.cancel, the Owner only (the website's rule); it reverses the credits, so a /unlock within 120 s, used once (L2-r1)."
+  },
+  "booking_transfer": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/transfer",
+   "live": true,
+   "request": {
+    "new_flat_id": "string",
+    "reason": "string",
+    "price_handling": "string",
+    "old_flat_status": "string",
+    "version": "int"
+   },
+   "response": {
+    "…": "the website's answer"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. BKA-LIFE L3: sales.booking.transfer; a /unlock within 120 s, used once."
+  },
+  "booking_swap": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/swap",
+   "live": true,
+   "request": {
+    "other_booking_id": "string",
+    "reason": "string",
+    "version": "int"
+   },
+   "response": {
+    "…": "the website's answer"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. BKA-LIFE L3: sales.booking.transfer; a /unlock within 120 s, used once."
+  },
+  "booking_complete": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/complete",
+   "live": true,
+   "request": {
+    "version": "int",
+    "notes": "string"
+   },
+   "response": {
+    "…": "the website's answer"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. BKA-LIFE L3: sales.booking.edit; a /unlock within 120 s, used once."
+  },
+  "refunds_list": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/refunds",
+   "live": true,
+   "query": {
+    "status": "string",
+    "project_id": "string",
+    "page": "int",
+    "page_size": "int"
+   },
+   "response": {
+    "…": "the website's GET /api/refunds answer"
+   },
+   "notes": "BKA-LIFE L3: finance.refund.view; the website's project scope."
+  },
+  "refund_pay": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/refunds/{refund_id}/pay",
+   "live": true,
+   "request": {
+    "paid_date": "date",
+    "mode": "string",
+    "bank_account_id": "string",
+    "reference": "string"
+   },
+   "response": {
+    "…": "the website's answer"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. BKA-LIFE L3: finance.refund.pay; a /unlock within 120 s, used once."
   },
   "parking_list": {
    "method": "GET",
