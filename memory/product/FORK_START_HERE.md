@@ -9,6 +9,7 @@
 > - New preview: `https://kkt-realty--40ju7ct1.preview.emergentagent.com`, env_slug **`kkt-realty--40ju7ct1`**, Expo `https://kkt-realty--40ju7ct1.expo.preview.emergentagent.com` (200, title "Hindu"). /api/health 12.0.4. Disk 3.9 GB free.
 > - Survived: /root (lab scripts, HANDOFF_*.md, bundle), the Mongo data (preview test_database + lab DBs), `/app/memory/test_credentials.md` (314 lines). `/root/bkal1wt` has a dead `.git` pointer.
 > - Handoff-summary corrections: "IMP1 KeyError" is already fixed (phase-imp1); the `e1_tests/test_tscheck_apt_owner_app_track.py` version check (12.0.1/12.0.2) belongs to the tester and gets fixed in its next run.
+> - **Done since the fork:** GR4 accepted (main e062b7c + docs 2941049/27b3188, stamp 20261216T115434Z). **P14 L1 PASSED** (tag phase-bkal1 → 3a6e069, stamp 20261216T134136Z, report memory/qa/phaseBKALIFE/bkal1_report.md on bkal1; one fix 82c82b8 makes the refusal order equal the website's). Orchestrator ruling: an out-of-scope attempt spending the PIN stamp is ACCEPTED (D3: one stamp per attempt that reaches the handler, same as BKA5a POST /payments). Next: TFX1 (test fixture), then L2 waivers.
 > - Plan: **GR4** (phaseGR4/: fetch the bundle, join main with `merge -s ours` so no file changes, rebuild the bkal1 worktree, new off-box stamp) → the P14 L1 gate from scratch → the rest of §4.
 
 ---
@@ -162,7 +163,9 @@
 7. **S1 capacity:** heavy Powerful report compute, the grid cache (BKA1b Plan missed: +13.25 %), write bursts, 10,000 staff.
 8. **IDEM1:** the website's generic idempotency middleware keys by IP and stores retryable errors (owner-app paths are already exempt).
 9. App: the Confirm flat line empty on a direct link (P29).
-10. **SitePe:** a separate product and project. It waits for the owner's `SITEPE_CLIENT_KEY` through the secure card. Its website preview (`kkt-construction-erp--0j3lwram`) had /api 404; the owner was told to wake or refresh it in that project.
+10. **TIE2 (added 2026-12-16, from the L1 gate):** the website's FIN-2 "X brought the most" sentence picks by row order when two payment modes tie on share. The same-code control showed the same 6 FIN differences, so it is not caused by L1. A website fix in its own pocket, after P15.
+11. **TFX1 (added 2026-12-16):** `test_phase_s2_api::TestAgreementSigned::test_mark_whatsapp_then_restore`'s fixture picks a `p5_first` booking and gets 422 (WB-L1a). It fails on main too. Test-only pocket from main, merged at 12.1.0. Being done before L2.
+12. **SitePe:** a separate product and project. It waits for the owner's `SITEPE_CLIENT_KEY` through the secure card. Its website preview (`kkt-construction-erp--0j3lwram`) had /api 404; the owner was told to wake or refresh it in that project.
 
 ## 9. Secrets
 - Check with `secrets_list`; ask only through `secrets_request`; never in chat, never in git, never print them.
