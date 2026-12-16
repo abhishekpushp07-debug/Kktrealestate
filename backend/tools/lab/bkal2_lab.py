@@ -36,7 +36,7 @@ from bka5a_lab import (
     strip_via,
 )
 from bkal1_lab import enough, gaps, quiet
-from oa2_common import V1
+from oa2_common import V1, wait
 
 MAPK |= {"waiver_number", "cn_number", "waiver_id"}
 L1.SERIES = L1.SERIES + (("waivers", "waiver_number"), ("waivers", "cn_number"))
@@ -182,8 +182,13 @@ def phones(L, k) -> list[str]:
 
 
 def app_approve(L, key, wid, idem=None) -> tuple[int, dict]:
-    L.call("POST", V1 + "/unlock", key, {"pin": PIN})
-    return L.call("POST", f"{S}/waivers/{wid}/approve", key, {}, hdr={"Idempotency-Key": idem or uuid.uuid4().hex})[:2]
+    """A fresh stamp, then the approve; a 429 SLOW_DOWN (30 writes a minute per phone) waits its Retry-After, as the app."""
+    hdr = {"Idempotency-Key": idem or uuid.uuid4().hex}
+    while True:
+        L.call("POST", V1 + "/unlock", key, {"pin": PIN})
+        st, js, r = L.call("POST", f"{S}/waivers/{wid}/approve", key, {}, hdr=hdr)
+        if not wait(r):
+            return st, js
 
 
 def approved_twice(L, wid) -> bool:
@@ -208,15 +213,22 @@ def races(L, n=50) -> dict:
         [x.join() for x in th]
         res[mode] += 1
         res["two_200"] += out.count(200) > 1
+        res["no_200"] = res.get("no_200", 0) + (200 not in out)
+        res.setdefault("answers", {}).setdefault(str(sorted(out)), 0)
+        res["answers"][str(sorted(out))] += 1
         res["double"] += approved_twice(L, wid)
     for wid in wids[2 * n :]:
         k = uuid.uuid4().hex
         first = app_approve(L, keys[0], wid, k)
         for _ in range(10):
-            again = L.call("POST", f"{S}/waivers/{wid}/approve", keys[0], {}, hdr={"Idempotency-Key": k})[:2]
+            while True:
+                st, js, r = L.call("POST", f"{S}/waivers/{wid}/approve", keys[0], {}, hdr={"Idempotency-Key": k})
+                if not wait(r):
+                    break
+            again = (st, js)
             res["replays"] += 1
-            res["replay_bad"] += rid(again) != rid(first)
-    res["PASS"] = (res["double"] == res["two_200"] == res["replay_bad"] == 0 and res["replays"] >= 100
+            res["replay_bad"] += again != first
+    res["PASS"] = (res["double"] == res["two_200"] == res["replay_bad"] == res["no_200"] == 0 and res["replays"] >= 100
                    and min(res["phone_phone"], res["phone_web"]) >= n)  # fmt: skip
     return res
 
