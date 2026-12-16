@@ -1,5 +1,6 @@
 """phase-bkal1 Q-1573: the same L1 lifecycle actions on the same bookings of two identical copies — one through the
-website, one through the owner-app — so FIN golden can be compared. python tools/lab/bkal1_fin.py --base --db --via web|app --out"""
+website, one through the owner-app — so FIN golden can be compared (a third copy, website again, is the same-code
+control). python tools/lab/bkal1_fin.py --base --db --via web|app --out"""
 
 import argparse
 import json
@@ -16,6 +17,9 @@ def main():
     ap.add_argument("--via", choices=("web", "app"), required=True)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
+    from tools._env import bind_db
+
+    bind_db(a.db)
     L = setup(a)
     call = L.web if a.via == "web" else L.app
     signed = (date.today() - timedelta(days=5)).isoformat()

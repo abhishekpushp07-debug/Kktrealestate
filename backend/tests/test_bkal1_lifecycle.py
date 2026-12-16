@@ -1,4 +1,6 @@
-"""BKA-LIFE L1: the owner-app lifecycle wrappers call the website's own handlers, the scope load runs before the PIN."""
+"""BKA-LIFE L1: the owner-app lifecycle wrappers call the website's own handlers. No check of their own after the
+right and the body: the handler's own order (e.g. correct's owner/admin check before the scope load) gives the
+website's exact refusal."""
 
 import ast
 from pathlib import Path
@@ -21,9 +23,10 @@ def test_the_six_routes_are_mounted():
     assert ROUTES <= have
 
 
-def test_the_scope_load_comes_before_the_pin_and_the_handler():
+def test_the_pin_comes_after_the_right_and_the_body_and_nothing_else_runs_before_the_handler():
     tree = ast.parse(SRC.read_text())
     call = next(n for n in ast.walk(tree) if isinstance(n, ast.AsyncFunctionDef) and n.name == "call")
     src = ast.unparse(call)
-    at = [src.index(x) for x in ("need(", "model(", "BK._load(", "consume_pin(", "handler(")]
+    at = [src.index(x) for x in ("need(", "model(", "consume_pin(", "handler(")]
     assert at == sorted(at), src
+    assert "_load(" not in src, src

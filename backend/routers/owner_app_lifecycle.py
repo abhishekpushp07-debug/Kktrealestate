@@ -32,8 +32,7 @@ def _write(right: str, body_model, handler, what: str):
         async def call():
             need(wu, right)
             b = model(body_model, body)
-            await BK._load(booking_id, wu)  # the website's own load: company + project scope, before the PIN is spent
-            await consume_pin(d[0], what)
+            await consume_pin(d[0], what)  # the handler's own order of checks gives the website's exact refusal
             return await handler(booking_id, b, request, wu)
 
         return await run(request, d, call)
