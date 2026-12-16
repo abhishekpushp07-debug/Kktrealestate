@@ -7,6 +7,7 @@ import { useSession } from "../session";
 import { makeStyles } from "../theme";
 import { Button, Chip } from "../ui";
 import { runWrite } from "../write/client";
+import { KycBlock } from "./Kyc";
 import type { Draft, Who } from "./draft";
 
 type Cust = { id: string; full_name: string; phone?: string | null };
@@ -65,6 +66,7 @@ export function WhoStep({ d, set, askPin }: { d: Draft; set: (p: Partial<Draft>)
           <Button label="Change" kind="quiet" onPress={() => set({ who: null })} testID="book-who-change" />
         </Glass>
       )}
+      {d.who && <KycBlock customerId={d.who.id} />}
       {!d.who && !form && (
         <>
           <TextInput value={q} onChangeText={setQ} placeholder="Search name or phone" placeholderTextColor="#8A8FA8" style={styles.input} testID="book-who-search" />
@@ -88,7 +90,7 @@ export function WhoStep({ d, set, askPin }: { d: Draft; set: (p: Partial<Draft>)
             </View>
           )}
           <TextInput value={email} onChangeText={setEmail} placeholder="Email (optional)" keyboardType="email-address" autoCapitalize="none" placeholderTextColor="#8A8FA8" style={styles.input} testID="book-new-email" />
-          <Text style={styles.muted}>KYC photos: the upload arrives with the next app build (no camera module yet).</Text>
+          <Text style={styles.muted}>KYC: add co-applicants, then upload their documents from this step.</Text>
           {note && <Text style={styles.note} testID="book-new-note">{note}</Text>}
           <View style={styles.row}>
             <Button label="Cancel" kind="quiet" onPress={() => setForm(false)} testID="book-new-cancel" />

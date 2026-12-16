@@ -18,7 +18,9 @@ export function Header(p: {
 }) {
   const insets = useSafeAreaInsets();
   const styles = useStyles();
-  const { colors } = useTheme();
+  const { colors, variant } = useTheme();
+  // AP-BK-r1: on Pearl the satin's brightest band (tablet widths) needs a deeper ink for ≥ 7:1 — visual only.
+  const ink = variant === "pearl" ? { color: "#1C1511" } : null;
   return (
     <View
       style={[styles.header, { paddingTop: insets.top + 10 }]}
@@ -42,7 +44,7 @@ export function Header(p: {
         <View style={styles.flex} />
         {p.right}
       </View>
-      <Text style={styles.title} numberOfLines={2} testID={`${p.testID}-title`}>
+      <Text style={[styles.title, ink]} numberOfLines={2} testID={`${p.testID}-title`}>
         {p.title}
       </Text>
       {!!p.sub && (
