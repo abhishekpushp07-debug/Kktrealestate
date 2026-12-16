@@ -39,7 +39,18 @@ export default function BookingDetail() {
   const [got, setGot] = useState<Got | null>(() => (cache.get(key) as Got | undefined) ?? null);
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  // AP-DOC: the same screen can be handed another booking (same route, new id): never show the last one's data
+  const [shownKey, setShownKey] = useState(key);
+  if (shownKey !== key) {
+    setShownKey(key);
+    setGot((cache.get(key) as Got | undefined) ?? null);
+    setNote(null);
+  }
   const live = useRef(true);
+  const idNow = useRef(id);
+  useEffect(() => {
+    idNow.current = id;
+  }, [id]);
   useEffect(() => () => void (live.current = false), []);
 
   const load = useCallback(async () => {
@@ -52,7 +63,7 @@ export default function BookingDetail() {
       request<{ actions: Record<string, string | null> }>(`${base}/actions`),
       request<{ items: Json[] }>(`/sales/documents/register?booking_id=${encodeURIComponent(id)}`),
     ]);
-    if (!live.current) return;
+    if (!live.current || idNow.current !== id) return; // an answer for the last booking no longer counts
     setBusy(false);
     if (!d.ok) return setNote(textOf(d.reaction, "This booking could not be opened."));
     const denied = (x: { ok: boolean; reaction?: { kind: string } }) => !x.ok && x.reaction?.kind === "denied";
@@ -107,7 +118,7 @@ export default function BookingDetail() {
             <Timeline rows={got.rows} />
             <Demands items={(b.demands as Json[] | undefined) ?? []} />
             <Ledger data={got.ledger} note={got.ledgerNote} />
-            <Documents docs={docsOf(b, got.register)} registerNote={got.registerNote} />
+            <Documents key={String(b.id)} docs={docsOf(b, got.register)} registerNote={got.registerNote} />
           </>
         )}
       </ScrollView>
