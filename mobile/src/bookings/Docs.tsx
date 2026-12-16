@@ -10,7 +10,7 @@ import { postRead } from "../sales/model";
 import { useSession } from "../session";
 import { makeStyles } from "../theme";
 import { Button } from "../ui";
-import { runWrite, textFor } from "../write/client";
+import { endAction, runWrite, textFor } from "../write/client";
 
 type Json = Record<string, unknown>;
 export type Doc = { key: string; label: string; body: Json; file: string; share?: string }; // share: register doc id
@@ -89,6 +89,11 @@ function DocRow({ d }: { d: Doc }) {
   // through drops), no PIN; a second tap while it runs does nothing. The share sheet gets the link text only.
   const send = async () => {
     if (!d.share || sending.current) return;
+    if (link && Date.now() < link.until) {
+      // the link is still alive: send the same one again, no second link
+      Share.share({ message: link.url }).catch(() => {});
+      return;
+    }
     sending.current = true;
     setBusy("send");
     setNote(null);
@@ -98,6 +103,7 @@ function DocRow({ d }: { d: Doc }) {
     );
     sending.current = false;
     setBusy(null);
+    if (out.ok || out.kind !== "unknown") endAction(`share-${d.share}`); // answered: a fresh copy later gets a new key
     if (!out.ok) {
       if (out.code === "PERMISSION_DENIED") return setNoShare("Sending to customers needs the document share right.");
       return setNote(out.text);
