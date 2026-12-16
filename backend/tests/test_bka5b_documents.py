@@ -12,13 +12,15 @@ from core.errors import ApiError
 from routers import docgen as DG
 from routers import owner_app_documents as D
 from routers import pdfs as PDF
+from routers import waivers as WV
 from tests.test_a3_status import API
 
 S = "/owner-app/v1/sales"
 ROUTES = [("POST", S + "/documents/request"), ("GET", S + "/documents/file/f1"), ("GET", S + "/documents/register"),
           ("POST", S + "/documents/d1/share")]  # fmt: skip
 WEBSITE = {"receipt": PDF.receipt_pdf, "demand_letter": PDF.demand_letter_pdf, "statement": PDF.statement_pdf,
-           "cost_sheet": PDF.cost_sheet_pdf, "allotment": PDF.allotment_pdf, "register": DG.download}  # fmt: skip
+           "cost_sheet": PDF.cost_sheet_pdf, "allotment": PDF.allotment_pdf, "register": DG.download,
+           "credit_note": WV.credit_note_pdf}  # BKA-LIFE L2  # fmt: skip
 
 
 @pytest.mark.parametrize("m,path", ROUTES)

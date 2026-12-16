@@ -1,0 +1,30 @@
+(trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "/root/.venv/lib/python3.11/site-packages/passlib/handlers/bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+{"request_id": "35fe6098f59a4ea2", "method": "POST", "path": "/api/auth/login", "status": 200, "duration_ms": 240.7, "user_id": null}
+{"request_id": "9776ac1eb7424af0", "method": "POST", "path": "/api/universal/run", "status": 200, "duration_ms": 102.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2735e91a946c486e", "method": "POST", "path": "/api/universal/run", "status": 200, "duration_ms": 29.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a38765c5b9e04b12", "method": "POST", "path": "/api/universal/run", "status": 200, "duration_ms": 39.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "54307b4515c944d1", "method": "POST", "path": "/api/universal/run", "status": 200, "duration_ms": 62.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "b051497538cf4390", "method": "POST", "path": "/api/universal/run", "status": 200, "duration_ms": 25.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2bd61d38af174545", "method": "POST", "path": "/api/universal/run", "status": 200, "duration_ms": 23.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "465666989b064017", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 18.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "9326164d647b4289", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 17.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "0a2888ad90144bed", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 17.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "124d9cb5fdbf4ad1", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 17.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "fdd4448b96844ff7", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 17.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "36823c872a1f4c3f", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 17.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e28e857f44314fa2", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 17.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "690b14e72d6248af", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 17.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "74b189a53a3a4a5b", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 18.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "cdf5e95c67a141ea", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 17.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d015e93f6cc8429c", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 17.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "89a76e20bec54da0", "method": "POST", "path": "/api/universal/reports/method-analysis", "status": 200, "duration_ms": 96.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "a86095dcdc5b4627", "method": "POST", "path": "/api/universal/reports/company-summary", "status": 200, "duration_ms": 18.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "6474a7cae2264742", "method": "GET", "path": "/api/universal/hub-figures", "status": 200, "duration_ms": 31.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "037173059df64a81", "method": "POST", "path": "/api/universal/reports/dues-list", "status": 200, "duration_ms": 20.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"db": "kkt_fingold_b5ac", "ok": true, "failed": [], "laws": 41}
+rc=0

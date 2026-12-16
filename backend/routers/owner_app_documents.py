@@ -13,8 +13,10 @@ from fastapi import APIRouter, Depends, Query, Request, Response
 from pydantic import Field
 
 from db import db
+from deps import ensure_project_access
 from routers import docgen as DG
 from routers import pdfs as PDF
+from routers import waivers as WV
 from routers.owner_app import reader, web_user
 from routers.owner_app_booking_read import jsonable, sent
 from routers.owner_app_sales import need
@@ -23,6 +25,17 @@ from utils import ApiError, StrictModel
 
 router = APIRouter(prefix="/owner-app/v1/sales", tags=["owner-app"])
 LIFE, MAX_BYTES = timedelta(seconds=120), 5 * 1024 * 1024
+
+
+async def _credit_note(i: dict, u: dict) -> Response:
+    """WB-L2a, a declared deviation until WPF2b (P15): the website's credit-note PDF checks the company only; the app
+    adds the waiver's project scope (404), as the other kinds' builders do."""
+    w = await db.waivers.find_one({"id": i["waiver_id"], "company_id": u["company_id"]}, {"_id": 0, "project_id": 1})
+    if w:
+        ensure_project_access(u, w["project_id"])
+    return await WV.credit_note_pdf(i["waiver_id"], user=u)
+
+
 KINDS = {  # kind: (the website route's right, the ids it takes, the website handler)
     "receipt": ("finance.receipt.download", ("payment_id",), lambda i, u: PDF.receipt_pdf(i["payment_id"], 0, user=u)),
     "demand_letter": ("finance.demand.export", ("booking_id", "demand_id"),
@@ -31,6 +44,7 @@ KINDS = {  # kind: (the website route's right, the ids it takes, the website han
     "cost_sheet": ("sales.booking.export", ("booking_id",), lambda i, u: PDF.cost_sheet_pdf(i["booking_id"], 0, user=u)),
     "allotment": ("sales.booking.export", ("booking_id",), lambda i, u: PDF.allotment_pdf(i["booking_id"], 0, user=u)),
     "register": ("documents.document.view", ("doc_id",), lambda i, u: DG.download(i["doc_id"], 0, user=u)),
+    "credit_note": ("finance.waiver.view", ("waiver_id",), lambda i, u: _credit_note(i, u)),
 }  # fmt: skip
 
 
@@ -40,6 +54,7 @@ class DocumentIn(StrictModel):
     booking_id: str | None = Field(default=None, max_length=64)
     demand_id: str | None = Field(default=None, max_length=64)
     doc_id: str | None = Field(default=None, max_length=64)
+    waiver_id: str | None = Field(default=None, max_length=64)
 
 
 _indexed = False

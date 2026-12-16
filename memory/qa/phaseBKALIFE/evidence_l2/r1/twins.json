@@ -1,0 +1,87 @@
+{
+ "twins": {
+  "twins": 98,
+  "by_route": {
+   "request": {
+    "twins": 40,
+    "ok": 28,
+    "refused": 12,
+    "samples": {
+     "request:422:VALIDATION_ERROR": "Only \u20b9596,070.00 is open on the Account share",
+     "self:422:VALIDATION_ERROR": "Only \u20b9596,070.00 is open on the Account share"
+    }
+   },
+   "approve": {
+    "twins": 20,
+    "ok": 14,
+    "refused": 6,
+    "samples": {
+     "approve:409:WAIVER_STATE": "Already approved"
+    }
+   },
+   "reject": {
+    "twins": 19,
+    "ok": 13,
+    "refused": 6,
+    "samples": {
+     "reject:409:WAIVER_STATE": "Waiver is Rejected"
+    }
+   },
+   "cancel": {
+    "twins": 19,
+    "ok": 13,
+    "refused": 6,
+    "samples": {
+     "cancel:409:WAIVER_STATE": "Waiver is Pending"
+    }
+   }
+  },
+  "refusals_equal": 30,
+  "via_rows": 82,
+  "differences": [],
+  "PASS": true
+ },
+ "gaps": {
+  "series": {
+   "bookings:BK-2627": {
+    "made": 146,
+    "first": 3378,
+    "last": 3523,
+    "unique": true,
+    "gaps": []
+   },
+   "customers:CUST-2627": {
+    "made": 146,
+    "first": 8069,
+    "last": 8214,
+    "unique": true,
+    "gaps": []
+   },
+   "demands:DM-2627": {
+    "made": 510,
+    "first": 25713,
+    "last": 26222,
+    "unique": true,
+    "gaps": []
+   },
+   "waivers:WV-2627": {
+    "made": 172,
+    "first": 106,
+    "last": 277,
+    "unique": true,
+    "gaps": []
+   },
+   "waivers:CN-2627": {
+    "made": 94,
+    "first": 71,
+    "last": 164,
+    "unique": true,
+    "gaps": []
+   }
+  },
+  "made": 1068,
+  "PASS": true
+ },
+ "receipts": {},
+ "PASS": true
+}

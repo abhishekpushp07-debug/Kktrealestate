@@ -1,0 +1,5 @@
+FAILED tests/test_bkal2_waivers.py::test_the_stamp_comes_after_the_right_and_the_body_and_before_the_handler
+FAILED tests/test_bkal2_waivers.py::test_nothing_runs_before_the_handler_but_the_right_and_the_body
+FAILED tests/test_bkal2_waivers.py::test_l2r1_the_owners_own_request_needs_a_stamp_others_get_the_websites_answer
+FAILED tests/test_bkal2_waivers.py::test_l2r1_cancel_always_needs_a_stamp_reject_never
+4 failed, 1 passed, 2 warnings in 3.25s

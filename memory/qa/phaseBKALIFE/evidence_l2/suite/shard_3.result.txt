@@ -1,0 +1,2 @@
+FAILED tests/test_bka5b_documents.py::test_each_kind_takes_the_website_routes_own_right[credit_note]
+1 failed, 535 passed, 3 warnings in 529.17s (0:08:49)

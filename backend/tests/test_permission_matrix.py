@@ -81,6 +81,22 @@ OPEN_EXACT = {
     "/api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/confirm",
     "/api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/parts/{n}",
     "/api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/complete",
+    "/api/owner-app/v1/sales/bookings/{booking_id}/cancellation-preview",  # BKA-LIFE L1: reader/writer → device, then the website's require
+    "/api/owner-app/v1/sales/bookings/{booking_id}/agreement",
+    "/api/owner-app/v1/sales/bookings/{booking_id}/cancel",
+    "/api/owner-app/v1/sales/bookings/{booking_id}/agreement-signed",
+    "/api/owner-app/v1/sales/bookings/{booking_id}/agreement-signed/correct",
+    "/api/owner-app/v1/sales/bookings/{booking_id}/other-charges/demand",
+    "/api/owner-app/v1/sales/waivers",  # BKA-LIFE L2: reader/writer → device, then the website's require
+    "/api/owner-app/v1/sales/waivers/{waiver_id}/approve",
+    "/api/owner-app/v1/sales/waivers/{waiver_id}/reject",
+    "/api/owner-app/v1/sales/waivers/{waiver_id}/cancel",
+    "/api/owner-app/v1/sales/waiver-register",
+    "/api/owner-app/v1/sales/bookings/{booking_id}/transfer",  # BKA-LIFE L3
+    "/api/owner-app/v1/sales/bookings/{booking_id}/swap",
+    "/api/owner-app/v1/sales/bookings/{booking_id}/complete",
+    "/api/owner-app/v1/sales/refunds",
+    "/api/owner-app/v1/sales/refunds/{refund_id}/pay",
     "/api/health",
     "/api/health/host-proof",
     "/api/ready",

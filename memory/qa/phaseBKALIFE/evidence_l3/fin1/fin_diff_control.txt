@@ -1,0 +1,3 @@
+known-noisy paths skipped: 0 (0 values incl. expected pending-cheques order) - /root/bkal3/gate/fin/fin_noise.json
+396 responses compared: 0 differences, 0 added fields, 0 order-only lists
+fin rc=0
