@@ -11,3 +11,10 @@
 - Every other check wrote nothing: just-taken (body re-pointed at the Booked C-1601 → refused), lock (a 409 LOCKED
   answer injected in the browser), PIN/price refusals (422). Bookings created today in the DB: exactly these 2.
 - Not cancelled by me, as instructed.
+
+## AP-BK-r1
+- No new customers or bookings.
+- KYC: two upload sessions for co-applicant "ZZ Co Two" (customer ZZ App Test 2), both using a generated dummy PNG.
+  - The first was cut on purpose and left unfinished; the server lets it expire.
+  - The second completed ("Uploaded ✓").
+- The wizard walks (360 px set, reduce motion, header contrast) never pressed Confirm.
