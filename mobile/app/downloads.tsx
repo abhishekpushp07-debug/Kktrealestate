@@ -95,8 +95,17 @@ export default function Downloads() {
   useEffect(() => {
     busy.current = building; // one book at a time from this screen too
   }, [building]);
+  // AP-FIX1 (BUG-3): a second Prepare while a book runs is answered in words, never dropped silently.
+  const [wait, setWait] = useState(false);
+  const list = useRef<FlatList<Kind>>(null);
   const onPrepare = useCallback((k: Kind, f: string) => {
-    if (!busy.current) void prepare(k, f);
+    if (busy.current || inFlight.current) {
+      setWait(true);
+      list.current?.scrollToOffset({ offset: 0, animated: true }); // the running book and the words are at the top
+      return;
+    }
+    setWait(false);
+    void prepare(k, f);
   }, [prepare]);
 
   // Poll the book while it builds (a read: 409 → the curtain, as on reports).
@@ -128,6 +137,7 @@ export default function Downloads() {
         testID="downloads-header"
       />
       <FlatList
+        ref={list}
         data={kinds ?? []}
         keyExtractor={(k) => k.id}
         renderItem={({ item }) => <KindRow k={item} onPrepare={onPrepare} />}
@@ -162,6 +172,9 @@ export default function Downloads() {
                   </Spring>
                 ))}
               </View>
+            )}
+            {wait && building && (
+              <Text style={styles.note} testID="downloads-one-at-a-time">One book at a time. Wait for the current one to finish.</Text>
             )}
             {note && <Text style={styles.note} testID="downloads-note">{note}</Text>}
             {!kinds && !note && <PulseDots color="#B79CFF" testID="downloads-loading" />}

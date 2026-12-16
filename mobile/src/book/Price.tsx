@@ -1,6 +1,11 @@
 // AP-BK step 2 (P23) "Price & Plan": the price route as the live breakdown (debounced 400 ms, one request in flight,
 // the last inputs win), agreed price + discount reason, plan + schedule, parking, sales person, broker, date, remarks.
 // P5 field and rows appear only when the server's answer carries P5 figures for this person.
+// AP-FIX1 (BUG-2): the website's rule (BookingWizard.jsx: is3j = !!flatCost?.ready). A cost-ready flat is priced by
+// the 3j-v2 price route (/flat-cost/{id}/price; here /sales/flats/{fid}/price) and only by it: Total (before GST),
+// Total GST, Total deal value. breakdown-preview (legacy Club / Maintenance(adv)) is the website's not-cost-ready
+// branch, which its wizard never reaches (step 0 needs flatCost.ready); the app never calls it. A flat without a
+// cost gets the server's COST_NOT_SET in plain words and cannot go on, as on the website.
 import { memo, useEffect, useRef, useState } from "react";
 import { Text, TextInput, View } from "react-native";
 
@@ -24,7 +29,7 @@ export type Price = Record<string, unknown> & {
 type Plan = { id: string; name: string; installments: { seq: number; name: string; percent: number | null }[] };
 const ROWS: [string, string][] = [
   ["flat_after_discount", "Flat value"], ["others_total", "Other charges"],
-  ["total_before_gst", "Total before GST"], ["p5", "P5 mode"], ["account", "Account"], ["total_gst", "GST"],
+  ["total_before_gst", "Total (before GST)"], ["p5", "P5 mode"], ["account", "Account"], ["total_gst", "Total GST"],
   ["total_agreement_value", "Agreement value"], ["total_p5", "P5 total"], ["total_deal_value", "Total deal value"],
 ];
 

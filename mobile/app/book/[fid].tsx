@@ -140,8 +140,10 @@ function Wizard() {
                   <Line k="Flat" v={number ?? ""} />
                   <Line k="Customer" v={d.who?.name ?? ""} />
                   {d.co.filter((c) => c.name.trim()).map((c, i) => <Line key={i} k={`Co-applicant (${c.relation})`} v={c.name} />)}
-                  <Line k="Agreement value" v={money(fromRupees(Number(price.total_agreement_value ?? 0)))} />
-                  <Line k="Total deal value" v={money(fromRupees(Number(price.total_deal_value ?? 0)))} />
+                  {/* AP-FIX1: the website's Confirm figures, from the 3j-v2 price answer (total_before_gst, total_gst, total_deal_value) */}
+                  <Line k="Total (before GST)" v={money(fromRupees(Number(price.total_before_gst ?? 0)))} testID="book-sum-total-before-gst" />
+                  <Line k="GST" v={money(fromRupees(Number(price.total_gst ?? 0)))} testID="book-sum-gst" />
+                  <Line k="Total final value" v={money(fromRupees(Number(price.total_deal_value ?? 0)))} testID="book-sum-total-final" />
                   <Line k="Booking date" v={d.date} />
                   {status?.kind === "checking" && <Text style={ws.note} testID="book-checking">Checking…</Text>}
                   {status?.kind === "busy" && <Text style={ws.note}>{`Busy, trying again in ${status.seconds} s.`}</Text>}
@@ -165,12 +167,12 @@ function Wizard() {
   );
 }
 
-function Line({ k, v }: { k: string; v: string }) {
+function Line({ k, v, testID }: { k: string; v: string; testID?: string }) {
   const ws = useWhoStyles();
   return (
     <View style={ws.row}>
       <Text style={[ws.muted, { flex: 1 }]}>{k}</Text>
-      <Text style={ws.value}>{v}</Text>
+      <Text style={ws.value} testID={testID}>{v}</Text>
     </View>
   );
 }
