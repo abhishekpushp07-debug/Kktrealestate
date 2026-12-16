@@ -6,6 +6,13 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Icon, PulseDots } from "./kit";
 import { makeStyles, useTheme } from "./theme";
 import { LiquidSkin } from "./ui/liquid/Skin";
+import { useCalm } from "./motion";
+
+// AP-BK-r1: the pressed look; with reduced motion it only dims (no shrink).
+const usePressed = () => {
+  const styles = useStyles();
+  return useCalm() ? styles.pressedCalm : styles.pressed;
+};
 
 // AP-UI2 fix: the glass header of every inside screen: transparent over the soft gradient, a round glass
 // back button with a chevron, a bold indigo (light) / white (dark) title and a muted line under it.
@@ -16,6 +23,7 @@ export function Header(p: {
   right?: ReactNode;
   testID: string;
 }) {
+  const pressedLook = usePressed();
   const insets = useSafeAreaInsets();
   const styles = useStyles();
   const { colors, variant } = useTheme();
@@ -33,7 +41,7 @@ export function Header(p: {
             hitSlop={6}
             accessibilityRole="button"
             accessibilityLabel="Back"
-            style={({ pressed }) => [styles.back, pressed && styles.pressed]}
+            style={({ pressed }) => [styles.back, pressed && pressedLook]}
             testID={`${p.testID}-back-button`}
           >
             <View style={styles.flip}>
@@ -67,6 +75,7 @@ export function Button(p: {
   tint?: [string, string]; // AP-UI3: a section accent fills a primary button
   onTint?: string; // its text colour (≥ 4.5:1 on the fill)
 }) {
+  const pressedLook = usePressed();
   const styles = useStyles();
   const { colors, scheme } = useTheme();
   const kind = p.kind ?? "primary";
@@ -80,7 +89,7 @@ export function Button(p: {
         styles.button,
         styles[kind],
         tinted && { overflow: "hidden", shadowColor: p.tint![0] },
-        pressed && styles.pressed,
+        pressed && pressedLook,
       ]}
     >
       {kind === "primary" && (
@@ -140,6 +149,7 @@ export function Chip(p: {
   active?: boolean;
   testID: string;
 }) {
+  const pressedLook = usePressed();
   const styles = useStyles();
   return (
     <Pressable
@@ -148,7 +158,7 @@ export function Chip(p: {
       style={({ pressed }) => [
         styles.chip,
         p.active && styles.chipOn,
-        pressed && styles.pressed,
+        pressed && pressedLook,
       ]}
     >
       <LiquidSkin radius={20} strength={0.6} />
@@ -227,6 +237,7 @@ const useStyles = makeStyles((c) => ({
     backgroundColor: c.coverShadeClear,
   },
   pressed: { opacity: 0.75, transform: [{ scale: 0.98 }] },
+  pressedCalm: { opacity: 0.75 },
   buttonText: { fontSize: 15, fontWeight: "600" },
   primaryText: { color: "#FFFFFF" },
   dangerText: { color: c.onError },

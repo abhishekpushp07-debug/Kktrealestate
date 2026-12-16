@@ -1,12 +1,12 @@
 // AP-BK-r1: KYC for the picked customer's co-applicants (the server keeps KYC files per co-applicant).
 import { useEffect, useState } from "react";
-import { Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
 import { Glass } from "../motion";
 import { useSession } from "../session";
 import { Button, Chip } from "../ui";
 import { pick, type Picked, uploadKyc } from "./kyc";
-import { useStyles } from "./Who";
+import { makeStyles } from "../theme";
 
 type Co = { id: string; name: string };
 const KINDS: [string, string][] = [["kyc_pan", "PAN"], ["kyc_aadhaar", "Aadhaar"], ["kyc_other", "Other"]];
@@ -63,3 +63,14 @@ function KycRow({ customerId, co }: { customerId: string; co: Co }) {
     </Glass>
   );
 }
+
+const useStyles = makeStyles((c) =>
+  StyleSheet.create({
+    wrap: { gap: 12 },
+    label: { color: c.onBg, fontSize: 15, fontWeight: "800", marginTop: 4 },
+    box: { borderRadius: 20, padding: 16, gap: 10 },
+    glassLabel: { color: c.onGlass, fontSize: 15, fontWeight: "800" },
+    value: { color: c.onGlass, fontSize: 15, fontWeight: "800" },
+    row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+  }),
+);
