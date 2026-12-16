@@ -46364,7 +46364,6 @@
   },
   "/api/owner-app/v1/sales/bookings/{booking_id}/cancellation-preview": {
    "get": {
-    "description": "GET /api/bookings/{id}/cancellation-preview (sales.booking.cancel).",
     "operationId": "cancellation_preview_api_owner_app_v1_sales_bookings__booking_id__cancellation_preview_get",
     "parameters": [
      {

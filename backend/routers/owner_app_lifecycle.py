@@ -1,4 +1,4 @@
-"""BKA-LIFE L1 (MASTER_PLAN P14): cancel, agreement-signed (+ correct), the agreement reads and the other-charges demand
+"""BKA-LIFE L1 (MASTER_PLAN P14): cancel, agreement-signed (+ correct), the agreement read and the other-charges demand
 on the owner-app API, /api/owner-app/v1/sales/bookings/{id}/… Thin wrappers (BKA D1) over routers/bookings.py and
 routers/agreement.py, called in-process untouched, with the website's own body models and rights. Reads: the reader
 lane. Writes: the writer lane (owner-app idempotency, `after.via = owner_app`) and the PIN stamp (D3) — one stamp per
@@ -15,14 +15,6 @@ from routers.owner_app_sales import need
 from routers.owner_app_writer import model, run, writer
 
 router = APIRouter(prefix="/owner-app/v1/sales", tags=["owner-app"])
-
-
-@router.get("/bookings/{booking_id}/cancellation-preview")
-async def cancellation_preview(booking_id: str, deduction: float | None = None, d=Depends(reader)):
-    """GET /api/bookings/{id}/cancellation-preview (sales.booking.cancel)."""
-    wu = web_user(d[1])
-    need(wu, "sales.booking.cancel")
-    return sent(jsonable(await BK.cancellation_preview_ep(booking_id, deduction, wu)))
 
 
 @router.get("/bookings/{booking_id}/agreement")
