@@ -108,7 +108,7 @@ export const SECTIONS: Section[] = [
   },
   {
     id: "universal",
-    name: "Universal",
+    name: "Downloads", // AP-W1: the hub tile opens the Downloads screen (P19)
     icon: "download",
     reports: ["uni-book"],
   },

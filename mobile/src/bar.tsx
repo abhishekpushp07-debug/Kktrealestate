@@ -63,7 +63,7 @@ export function BottomBar() {
   // AP-UI3: the current section (a report's own, the open folder, or Universal) colours the active pill.
   const sec: SectionId | null = path.startsWith("/report/")
     ? sectionOf(String(rid ?? ""))
-    : path === "/universal"
+    : path === "/universal" || path === "/downloads"
       ? "universal"
       : path === "/home" && folder && folder in ACCENTS
         ? (folder as SectionId)

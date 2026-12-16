@@ -26,7 +26,7 @@ export type Outcome<T> =
   | { ok: true; status: number; data: T }
   | {
       ok: false;
-      kind: "refused" | "not-sent" | "lock" | "ended" | "pin-cancelled" | "wrong-pin";
+      kind: "refused" | "not-sent" | "unknown" | "lock" | "ended" | "pin-cancelled" | "wrong-pin";
       code: string;
       status: number;
       text: string;
@@ -37,6 +37,9 @@ export type Action = {
   path: string; // under /api/owner-app/v1
   body: object;
   pin?: boolean; // a PIN-confirmed write
+  // false when the server does not replay this route by Idempotency-Key (POST /books today, see qa/apw1): after a
+  // drop the result is unknown and a resend could start a second one, so the client stops and says so.
+  replays?: boolean;
 };
 
 type Hooks = {
@@ -47,6 +50,7 @@ type Hooks = {
 };
 
 const NOT_SENT = "Not sent. Nothing was saved. Try again.";
+const UNKNOWN = "No answer from the server. A book may have started: wait a minute before you prepare it again.";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function textFor(code: string, serverText?: string): string {
@@ -145,6 +149,8 @@ export async function runWrite<T>(a: Action, h: Hooks): Promise<Outcome<T>> {
     if (!token) return { ok: false, kind: "ended", code: "LINK_REVOKED", status: 401, text: textFor("LINK_REVOKED") };
     h.onStatus?.(drops ? { kind: "checking" } : { kind: "sending" });
     const { res, body } = await sendOnce(f, token, a, key);
+    if (!res && a.replays === false)
+      return { ok: false, kind: "unknown", code: "OFFLINE", status: 0, text: UNKNOWN };
     if (!res || res.status >= 500) {
       if (++drops >= TRIES) return { ok: false, kind: "not-sent", code: "OFFLINE", status: res?.status ?? 0, text: NOT_SENT };
       h.onStatus?.({ kind: "checking" });

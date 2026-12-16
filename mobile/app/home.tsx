@@ -348,7 +348,7 @@ const HomeBody = memo(function HomeBody({
                       }
                       onPress={(o) =>
                         f.id === "universal"
-                          ? router.push("/universal")
+                          ? router.push("/downloads")
                           : openFolder(f.id, o)
                       }
                     />
@@ -427,12 +427,20 @@ function FolderCard({
         <Text style={styles.folderName}>{folder.name}</Text>
         <Text style={[styles.folderCount, { color: acc.ink }]}>
           {hub
-            ? "Universal Book · downloads soon"
+            ? "Report books · PDF and Excel"
             : `${folder.cards.length} report${folder.cards.length === 1 ? "" : "s"}`}
         </Text>
         <View style={{ flex: 1 }} />
         <View style={styles.folderFig} pointerEvents="none">
-          {lead.text === null ? (
+          {hub ? (
+            <Text
+              style={[styles.figureText, { fontSize: 17 }]}
+              numberOfLines={1}
+              testID="home-downloads-open"
+            >
+              Prepare a book
+            </Text>
+          ) : lead.text === null ? (
             <View style={styles.dots}>
               <PulseDots
                 color={colors.glow}
@@ -451,7 +459,7 @@ function FolderCard({
           <Icon name="chevron" size={16} color={colors.muted} />
         </View>
         <Text style={styles.folderSub} numberOfLines={2}>
-          {lead.label}
+          {hub ? "The same files as the website" : lead.label}
         </Text>
       </Spring>
     </View>
