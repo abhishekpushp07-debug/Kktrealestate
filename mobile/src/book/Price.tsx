@@ -62,7 +62,11 @@ export function PriceStep({ fid, d, set, price, setPrice }: {
   const flight = useRef<Promise<unknown> | null>(null);
   const want = useRef(0);
   useEffect(() => {
-    void postRead<Price>(writer, `/sales/flats/${fid}/price`, { p5: 0 }).then((r) => (r.ok ? setBase(r.data) : setNote(r.text)));
+    void postRead<Price>(writer, `/sales/flats/${fid}/price`, { p5: 0 }).then((r) => {
+      if (r.ok) return setBase(r.data);
+      setNote(r.text);
+      setPrice(null, r.text); // the step's reason is the server's words (e.g. COST_NOT_SET), not "Waiting for the price"
+    });
     void request<{ items: Plan[] }>(`/sales/flats/${fid}/plans`).then((r) => {
       set({ noPlans: !r.ok || r.data.items.length === 0 }); // the website: (!plans?.length || !!planId)
       if (r.ok) return setPlans(r.data.items);
@@ -71,7 +75,7 @@ export function PriceStep({ fid, d, set, price, setPrice }: {
     });
     void request<{ items: { id: string; number: string; status?: string }[] }>(`/sales/parking?flat_id=${fid}`).then((r) => r.ok && setSlots(r.data.items.filter((x) => !x.status || x.status === "Available")));
     void request<{ items: { id: string; name: string }[] }>("/sales/sales-users").then((r) => r.ok && setUsers(r.data.items));
-  }, [fid, request, writer, set]);
+  }, [fid, request, writer, set, setPrice]);
   const list = base?.flat ? fromRupees(base.flat.value) : null;
   const p5On = !!base && "p5" in base;
   const body = JSON.stringify(priceBody(d, list, base, p5On));
