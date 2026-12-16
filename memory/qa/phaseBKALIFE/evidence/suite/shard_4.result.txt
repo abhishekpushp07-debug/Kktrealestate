@@ -1,0 +1,2 @@
+FAILED tests/test_phase_s2_api.py::TestAgreementSigned::test_mark_whatsapp_then_restore
+1 failed, 581 passed, 8 warnings in 303.76s (0:05:03)

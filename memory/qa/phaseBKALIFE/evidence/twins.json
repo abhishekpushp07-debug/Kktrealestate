@@ -1,0 +1,97 @@
+{
+ "twins": {
+  "twins": 67,
+  "by_route": {
+   "agreement-signed": {
+    "twins": 22,
+    "ok": 12,
+    "refused": 10,
+    "samples": {
+     "owner:422:VALIDATION_ERROR": "Upload the signed agreement copy to mark the agreement done",
+     "sales:422:VALIDATION_ERROR": "Upload the signed agreement copy to mark the agreement done"
+    }
+   },
+   "agreement-signed/correct": {
+    "twins": 13,
+    "ok": 5,
+    "refused": 8,
+    "samples": {
+     "owner:409:NOT_SIGNED": "The agreement is not marked signed yet"
+    }
+   },
+   "other-charges/demand": {
+    "twins": 28,
+    "ok": 19,
+    "refused": 9,
+    "samples": {
+     "owner:409:ALREADY_DEMANDED": "Charge already demanded",
+     "sales:409:ALREADY_DEMANDED": "Charge already demanded"
+    }
+   },
+   "cancel": {
+    "twins": 17,
+    "ok": 13,
+    "refused": 4,
+    "samples": {
+     "owner:409:BOOKING_NOT_ACTIVE": "Booking is already Cancelled"
+    }
+   }
+  },
+  "refusals_equal": 31,
+  "via_rows": 56,
+  "differences": [],
+  "refunds": 7,
+  "PASS": true
+ },
+ "gaps": {
+  "series": {
+   "bookings:BK-2627": {
+    "made": 134,
+    "first": 3378,
+    "last": 3511,
+    "unique": true,
+    "gaps": []
+   },
+   "customers:CUST-2627": {
+    "made": 135,
+    "first": 8069,
+    "last": 8203,
+    "unique": true,
+    "gaps": []
+   },
+   "demands:DM-2627": {
+    "made": 134,
+    "first": 25713,
+    "last": 25846,
+    "unique": true,
+    "gaps": []
+   },
+   "refunds:RF-2627": {
+    "made": 14,
+    "first": 1005,
+    "last": 1018,
+    "unique": true,
+    "gaps": []
+   },
+   "payments:KKT-2627": {
+    "made": 14,
+    "first": 51474,
+    "last": 51487,
+    "unique": true,
+    "gaps": []
+   }
+  },
+  "made": 431,
+  "PASS": true
+ },
+ "receipts": {
+  "KKT-2627": {
+   "made": 14,
+   "first": 51474,
+   "last": 51487,
+   "unique": true,
+   "gaps": []
+  }
+ },
+ "PASS": true
+}

@@ -1,41 +1,100 @@
-# BKA-LIFE L1 (`bkal1`, from `phase-release-12`): cancel, agreement signed (+ correct), agreement read, other-charges demand
+# BKA-LIFE L1 (`bkal1`): cancel, agreement signed (+ correct), agreement read, other-charges demand. Final gate
 
-The new router is `routers/owner_app_lifecycle.py`, under `/api/owner-app/v1/sales/bookings/{id}/…`. Each route calls the website's own handler in-process (`BK.cancel_booking`, `BK.mark_agreement_signed`, `BK.correct_agreement_signed`, `BK.demand_other_charge`, `AGR.agreement_card`), using the same owner-app pattern as BKA5a payments: the same rights, the same project scope, a PIN /unlock for writes (120 s, used once), the same idempotency and lock. There is no business logic of its own.
-- Cancellation preview was already live from BKA3b. L1 first added a second copy of that route by mistake; it was removed, so there is one route.
-- Agreement revisions: the website has no read route for them. `POST /agreement-revisions` is a write that revises amounts and is not in L1's write list. The revision history is `agreement_revisions` in the booking read, which the owner app already serves. Raised with root.
+The final gate ran from scratch on 2026-12-16, 12:19–12:52 UTC, after fork #5. It used the base b9a3d76 (= 12.0.4 = main's code), so no rebase was needed. None of the draft's numbers are used; every number below comes from a new fresh copy of the preview data.
 
-## Fresh-copy labs (final run after the 03:42 pod wipe and the rebase onto 12.0.1; each part on a new copy of the live data, lab server :8092, `/root/ka/tools/bkal1_run.sh`; the cut runs are not counted)
+- **Router:** `routers/owner_app_lifecycle.py`, mounted under `/api/owner-app/v1/sales/bookings/{id}/…`.
+- **Website handlers it calls**, in-process and untouched, with their own body models: `BK.cancel_booking`, `BK.mark_agreement_signed`, `BK.correct_agreement_signed`, `BK.demand_other_charge` and `AGR.agreement_card`.
+- **Rules it keeps** (the BKA5a pattern):
+  - the same rights;
+  - the reader or writer lane;
+  - owner-app idempotency;
+  - the lock;
+  - the PIN stamp (≤ 120 s, one per attempt that reaches the handler).
+- **The cancellation preview** comes from BKA3b and is unchanged.
 
-| Q | What | Result | Must |
+## Fix found by the gate (app code, inside the pocket)
+- **What the dry run found:** a one-project person (Project Admin) sent `agreement-signed/correct` for another project's booking. The website answered **403** "Only the owner or an admin can correct the signed date". The app answered **404**.
+- **Root cause:** the wrapper ran the website's scope load (`BK._load`) before the handler. The correct handler checks owner/admin *before* its own `_load`, so the wrapper changed the order of the website's refusals.
+- **Fix (82c82b8):** the wrapper is now: the right, then the body, then the PIN stamp, then the handler (the BKA5a `POST /payments` pattern), with no pre-load. The handler's own order of checks now gives the website's exact refusal.
+  - Side effect: an attempt on an out-of-scope booking now spends the PIN stamp (D3: "one per attempt that reaches the handler").
+  - `test_bkal1_lifecycle` now asserts that order, and that the wrapper calls no `_load`.
+  - In the final run every refusal is equal (JRN-1021 rows below).
+
+## Lab
+- Runners are in git: `memory/qa/phaseBKALIFE/lab/`.
+  - `gate.sh` drives `bkal1_run.sh`.
+  - Each part runs on a **new** fresh copy of the preview DB (read once) on a private mongod (port 27141), with a lab server on :8092 using fake storage only.
+  - `bkal1_fin.sh` runs three copies.
+  - Lab tools: `backend/tools/lab/bkal1_lab.py` and `bkal1_fin.py`. Both bind DB_NAME before import.
+- Evidence: `evidence/`.
+- Server code for every final part = 82c82b8. The later commits change only lab tools and docs.
+- The parts ran one at a time. No pod restart happened during the final runs.
+
+| Part (fresh copy) | Window (UTC) | Result |
+|---|---|---|
+| races | 12:24–12:34 | PASS |
+| p5 + deny (re-run with the read-equality check; ran while suite shard 1 ran on its own mongod and port) | 12:50–12:52 | PASS |
+| lock | 12:35–12:36 | PASS |
+| fin (W, A, C) | 12:36–12:40 | PASS (6 differences = the control's 6) |
+| twins (re-run after the lab's twin-id mapping fix) | 12:41–12:47 | PASS |
+
+Two parts were re-run, and only the re-runs count:
+- **twins run 1** had 7 differences. All were `audit_logs.after.document_id` on the 7 paid cancels: the id of a twin generated document that the lab had not paired. The lab now pairs the generated documents; run 2 has 0 differences.
+- **p5 run 1** passed. It was re-run only to add the read-equality check.
+
+Both first runs are kept in /root/bkal1/dry, outside git.
+
+## Quality requirements
+| Q | Must | Measured | Result |
 |---|---|---|---|
-| Q-1570 Trust.SameAsWebsite | 66 twin pairs, website vs app on identical twin bookings | **0 differences**; 32 refusals equal; 47 compared through rows | 0 ✓ |
-|  | agreement-signed | 22 twins: 12 ok, 10 refused (p5_first: the website's 422 "Upload the signed agreement copy") | |
-|  | agreement-signed/correct | 13 twins: 5 ok, 8 refused (409 NOT_SIGNED) | |
-|  | other-charges demand | 27 twins: **17 real demands**, 10 refused (409 ALREADY_DEMANDED) | |
-|  | cancel | 17 twins: 13 ok, 4 refused (a second cancel: 409 BOOKING_NOT_ACTIVE) | |
-| Q-1571 Money.Double | 50 phone+phone cancel races, 50 phone+web, 100 replays | 0 doubles, 0 bad replays | 0 ✓ |
-| Q-1572 Numbers.GapFree | gap check after every part | 0 gaps | 0 ✓ |
-| Q-1573 Money.FIN | copies W (website) and A (app) after the same L1 writes: FIN golden diff + universal / statuses | Laws 41/41 on both. Statuses equal. Universal: 23 keys, 0 differences. FIN golden, 396 responses: **12 differences, all the same tie** (see WB-L1c), 0 added fields, 47 order-only | 0, see WB-L1c |
-| Q-1574 Exposure.P5 | 120 app answers checked for P5: Owner, Accounts without P5, Sales, and Partner (the one-project person) | 0 extra | 0 ✓ |
-| Q-1575 Speed.Website | phase total, measured in L3 | n/a in L1 | |
+| Q-1570 Trust.SameAsWebsite | 0 | 67 twin pairs, 80 route twins, **0 differences** (answers + booking, flat, ledger, demands, payments, refunds, documents, letters, notifications, History). 56 History rows carry `via owner_app`. Refusals equal: **31 / 31**. | PASS |
+|  | ≥ 10 per route | **cancel** 17: 13 ok, 4 refused (409 BOOKING_NOT_ACTIVE, second cancel). 7 of the ok pairs had received money first, so there are **14 refunds** (RF numbers), equal on both sides. | |
+|  | | **agreement-signed** 22: 12 ok, 10 refused (422 "Upload the signed agreement copy", p5_first, WB-L1a) | |
+|  | | **agreement-signed/correct** 13: 5 ok, 8 refused (409 NOT_SIGNED) | |
+|  | | **other-charges demand** 28: **19 real demands**, 9 refused (409 ALREADY_DEMANDED, WB-L1b). The real ones are on the lab tower plan "Lab: all on the last stage", made through Masters → Tower payment plans on the lab copy (ruling 2). | |
+| Q-1571 Money.Double | 0 | **50** phone+phone and **50** phone+website cancel races: **0 doubles** (at most one 200 and one `booking.cancel` row per booking). **100 replays** (10 keys × 10) returned the first answer: **0 bad**. | PASS |
+| Q-1572 Numbers.GapFree | 0 | The BK3 series made in each part: booking, customer, demand, refund and receipt numbers (generated documents carry those numbers and have no series of their own). twins 431, races 678, p5 32, lock 158 numbers: **0 gaps, 0 duplicates** | PASS |
+| Q-1573 Money.FIN | 0; 41/41 | Laws **41/41** on W (website), A (app) and C (control). Statuses equal. Universal 23 keys, **0 differences** for W-A and W-C. FIN golden over 396 responses: W-A has **6 differences**; the **control W-C has the same 6** (same paths, same text); noise W-W2 0. The 6 are the FIN-2 sentence "Cheque / NEFT / RTGS brought the most: 50 %" (JSON, PDF, xlsx × Accounts, Admin), a tie in the copy's own data → **0 from L1** (WB-L1c, backlog TIE2). Order-only lists: 38 (W-A) and 42 (W-C). | PASS (ruling 3) |
+| Q-1574 Exposure.P5 | 0 | Owner, Accounts (no P5), Sales and the one-project person (Project Admin), on 14 bookings: cancellation preview, agreement and the booking read (2 of the bookings have agreement revisions): **168 answers, 168 equal to the website, 0 extra P5 keys** | PASS |
+| Q-1575 Speed.Website | – | measured in L3 only | n/a |
 
-- **Real demand twins (root 2026-12-16):** the lab makes undemanded lines the website's own way. A v2 booking's only other-charge line is GST, timed "stage" when the booking has a plan, and every existing plan bills 10 % at booking, so the line is always demanded at booking.
-  - So the lab creates, per tower, a plan through **Masters → Tower payment plans** (`POST /api/tower-payment-plans`): "Lab: all on the last stage", 100 % on the tower's last stage, nothing due at booking.
-  - Twins booked on that plan raise 0 %, so their GST line stays undemanded until the Owner demands it by hand, which is the route under test.
-  - On a tower whose last stage is already done, the line is demanded at booking, and those pairs count as refusals.
-  - This is on the lab copy only.
-- `enough()` waits out the website's customer limit (120 per 60 s) and tops up, so every part gets its full count.
+## Journeys
+| JRN | Expected | Seen | Result |
+|---|---|---|---|
+| JRN-1020 cancel | the same as the website twin | 13 ok cancel twins plus 4 refusals: booking Cancelled, flat released, ledger, refund due (14 refunds), documents, History `via owner_app`. 0 differences. The cancellation preview (BKA3b route) is equal to the website for all 4 people. | PASS |
+| JRN-1021 refusals | 401; 401; the website's 403; 404; nothing written | All 4 write routes. No stamp → **401 PIN_REQUIRED**; a 130 s stamp → **401 PIN_REQUIRED**; Sales without the route's right (role ticked off on the website) → **403 = 403**, same code and text. The one-project person on another project's booking → **404 = 404** for cancel, agreement-signed and demand; **403 = 403** for correct (the website's owner/admin check comes first). **0 writes** on the three bookings involved. | PASS |
+| JRN-1022 agreement | the same as the website; reads equal | agreement-signed 12 ok + 10 refused, correct 5 ok + 8 refused, all equal. The agreement read and the booking read are equal for 4 people. The revisions come from the booking read's `agreement_revisions` (ruling 1: no new route): 8 answers with revisions, all equal. | PASS (declared deviation 1) |
+| JRN-1023 demand | the same demand, number and ledger | 19 real demands: same demand row, DM number pattern, ledger and documents; 9 refusals equal | PASS |
+| JRN-1027 races + replays | one cancel; replays return the first answer | 100 races, 0 doubles; 100 replays, 0 bad | PASS |
+| JRN-1028 lock | all or none; then 409, nothing written | 10 cancels in flight (3 app phones, which is the Owner's maximum, plus 7 website) when the company locked: **6 whole** (the 3 app and 3 website: Cancelled, flat released, 1 refund, 1 History row), **4 none** (website 409 LOCKED), **0 partial**. Then each of the 4 L1 app routes → **409 LOCKED**, booking state unchanged. | PASS |
+| JRN-1029 FIN/Universal | the same as the website copy | see Q-1573 | PASS |
 
-## Website observations (recorded, not fixed: neither is a security or money leak)
-- **WB-L1a:** the old `agreement-signed` action can never mark a `p5_first` booking. Its body has no paper field, and REQ-535 needs the signed copy. This is by design ("also via the old action"); the app gives the same 422.
-- **WB-L1b:** `other-charges/demand` can't succeed on any current booking. A v2 booking's only other-charge line (GST) is raised at booking or by stage, so the route is refused ALREADY_DEMANDED. Preview has 0 undemanded lines on Active bookings. The success path only exists for lines from the older booking model. The app passes on the website's 409 unchanged.
+## Declared deviations and website observations (recorded, not fixed)
+1. **Agreement revisions read (ruling 1):** the website has no read route for revisions. `POST /agreement-revisions` is a write outside L1. The app gets the history from `agreement_revisions` in the booking read it already serves. L1 adds no route (reuse only).
+2. **WB-L1a:** the old `agreement-signed` can't mark a `p5_first` booking (422; REQ-535 needs the signed copy). This is the website's behaviour and is passed on unchanged.
+3. **WB-L1b:** `other-charges/demand` succeeds only on a line that is still undemanded. On current preview data every GST line is raised at booking or by stage, so the answer there is 409 ALREADY_DEMANDED. The success path is proven on the lab's plan with nothing due at booking (19 real demands).
+4. **WB-L1c → backlog TIE2 (website):** when two payment modes have equal shares, the FIN-2 insight picks the "brought the most" mode by row order. Proven to come from the data, not L1, by the same-code control. Not fixed in L1.
 
-- **WB-L1c (recorded, not fixed: no money or security leak):** the FIN-2 insight "X brought the most: N %" picks by row order when two payment modes tie (here NEFT / RTGS and Cheque at 50 % each). The same data can then read "NEFT / RTGS brought the most" on one copy and "Cheque brought the most" on the other. The rows, amounts and shares are equal, and every other difference in that run is order-only (tied sort keys). The 12 Q-1573 differences are all this one sentence: FIN-2 views × 2 people × JSON / PDF / xlsx. The L1 writes don't change payment modes, so this is the tie in the lab copy's own data.
+## Tests, static, suite
+- **Targeted tests** (`test_bkal1_lifecycle`, `test_permission_matrix`, `test_oa0_docs`, `test_openapi_snapshot`, `test_static_gates`, `test_format_gate`) through the standard harness: **25 passed**.
+- **One full suite**, 4 shards × 1 worker, private mongod: **2,054 passed, 14 skipped, 1 failed**.
+  - Per shard: shard 1 492 passed + 7 skipped; shard 2 574 passed; shard 3 407 passed + 7 skipped; shard 4 581 passed + 1 failed (`evidence/suite/`).
+  - **The one failure is pre-existing on main:** `tests/test_phase_s2_api.py::TestAgreementSigned::test_mark_whatsapp_then_restore` → 422 "Upload the signed agreement copy to mark the agreement done".
+    - It is a website test of the website route. Its fixture picks the first Active booking with cash due > ₹5,000, and that booking is `p5_first` (WB-L1a).
+    - Shard 4's same file list (without the bkal1-only `test_bkal1_lifecycle.py`, a pure mount/AST test) on main 27b3188 (code = b9a3d76) gives the **same failure with the same 422**: 579 passed, 1 failed (`evidence/suite/main_shard_4.result.txt`).
+    - L1 does not touch `routers/bookings.py` or this test.
+    - Not skipped and not weakened. Fixing it (a fixture that picks a proportional booking) is a test pocket for root to rule on.
 
-## Suite
-- See the tail of this file (one full suite, 4 shards).
-- A first shard-1 failure in `test_oa0_docs::test_only_live_routes_are_live` showed the L1 routes were missing from the contract. They were added to `tools/owner_app_docs.py` and the contract was regenerated; the test passes.
+## Size (b9a3d76..bkal1)
+- App code: `routers/owner_app_lifecycle.py` +53 lines, **0 branches**. The gate's fix was +1 −2 lines. `server.py` +2 lines, `security/permission_matrix.json` +15 lines.
+- Contracts and docs: `tools/owner_app_docs.py` +25 lines, contract.json +64 lines, openapi v1.json +249 lines, MC0 data_map +36 lines. All are generated or declarative.
+- Tests: `test_bkal1_lifecycle.py` +32 lines, `test_permission_matrix.py` +6 lines.
+- Lab:
+  - `tools/lab/bkal1_lab.py`: +490 lines, 72 branches, written for this gate only.
+  - `tools/lab/bkal1_fin.py`: +52 lines, 7 branches, written for this gate only.
+  - `memory/qa/phaseBKALIFE/lab/*.sh`.
+- Abstractions questioned: there is one `_write` factory for the 4 write routes (4 real call sites). There is no business logic of L1's own. The fix removed the only check the wrapper did itself.
 
-### Full suite (4 shards × 1 worker, private mongod, 2026-12-16)
-- shard 1: first run 1 failed / 549 passed (`test_oa0_docs`: the L1 routes were not in the contract), fixed, then re-run: **550 passed**
-- shard 2: 449 passed, 5 skipped · shard 3: 449 passed, 3 skipped · shard 4: 589 passed, 6 skipped
+## Tag and backup
+- Annotated tag **phase-bkal1** = the commit that adds this report (branch bkal1, not merged; main changes only at 12.1.0 after L3).
+- After the tag: the OB2 upload + restore-check (`cd /root/bkal1wt/backend && python -m tools.offbox_backup upload`, then `restore-check`). A stamp can't be written inside the commit it backs up, so its numbers are in /root/bkal1/steps.md and the report to root.

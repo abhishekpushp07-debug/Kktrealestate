@@ -1,0 +1,13 @@
+_____________ TestAgreementSigned.test_mark_whatsapp_then_restore ______________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_phase_s2_api.py:57: in test_mark_whatsapp_then_restore
+    assert r.status_code == 200, r.text
+E   AssertionError: {"detail":"Upload the signed agreement copy to mark the agreement done","code":"VALIDATION_ERROR","request_id":"29e78882d35d42f1","error":{"code":"VALIDATION_ERROR","message":"Upload the signed agreement copy to mark the agreement done","details":[],"request_id":"29e78882d35d42f1"}}
+E   assert 422 == 200
+E    +  where 422 = <Response [422]>.status_code
+=============================== warnings summary ===============================
+../../.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+../../.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854
