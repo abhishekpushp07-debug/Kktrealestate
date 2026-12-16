@@ -80,15 +80,17 @@ def done_tower(L, block_id) -> None:
 
 
 def paid_up(L, bid, tag="full") -> dict:
-    """Every due cleared on the website (auto allocation, the website's own split): the summary, after."""
-    for j in range(4):
+    """Every due cleared on the website: the Account bucket, the Cash bucket, then the other charges (auto)."""
+    for j in range(5):
         s = (L.db.bookings.find_one({"id": bid}, {"summary": 1}) or {}).get("summary") or {}
-        left = s.get("due_paise", 0) or s.get("other_charges_due_paise", 0)
-        if left <= 0 and s.get("other_charges_due_paise", 0) <= 0:
+        step = next(((c, s.get(k, 0)) for c, k in (("Account", "account_due_paise"), ("Cash", "cash_due_paise"),
+                                                    (None, "other_charges_due_paise")) if s.get(k, 0) > 0), None)  # fmt: skip
+        if step is None:
             return s
-        body = {"booking_id": bid, "payment_date": TODAY, "amount": -(-left // 100), "allocation": "auto",
+        body = {"booking_id": bid, "payment_date": TODAY, "amount": -(-step[1] // 100),
                 "payment_mode_id": L.modes["NEFT_RTGS"], "bank_account_id": L.bank,
                 "instrument": {"number": f"{tag}-{j}", "date": TODAY}, "remarks": f"{tag}-{j}"}  # fmt: skip
+        body |= {"payment_category": step[0]} if step[0] else {"allocation": "auto"}
         st, js = L.web("/payments", "owner", body)[:2]
         if st != 201:
             return {"refused": [st, str(js)[:200]], **s}
@@ -142,7 +144,7 @@ def plan_of(ps, done) -> list:
     while left and len(swaps) < 12:
         t = left.pop(0)
         if len(swaps) % 4 == 3:  # every 4th refused: with itself
-            swaps.append(("swap", True, t))
+            swaps.append(("swap", True, {**t, "other": t}))
             continue
         o = next((o for o in left if o["w"]["project_id"] == t["w"]["project_id"]), None)
         if o is not None:
@@ -159,6 +161,7 @@ def twins(L, n) -> dict:
     t0 = datetime.now(UTC).isoformat()
     ps = [t for t in enough(L, n) if billed(L, t)]
     for t in ps:
+        t["m"] = {}
         for k in ("w", "a"):
             t[k].update(L.db.bookings.find_one({"id": t[k]["id"]}, {"_id": 0, "block_id": 1, "project_id": 1}))
     blocks = [t["w"]["block_id"] for t in ps]
@@ -175,6 +178,9 @@ def twins(L, n) -> dict:
                     {"id": L.db.bookings.find_one({"id": o[k]["id"]})["flat_id"]}, {"_id": 0}
                 )
         got = prepare(L, kind, refuse, t, spare, i)
+        m = t["m"]  # the pair's twin map, kept across its routes (a swap partner's numbers stay mapped)
+        if kind == "swap":
+            m.update(t["other"]["m"])
         if got and "probe" in got:
             res.setdefault("complete_probe", got["probe"])
         if got is None:
@@ -199,13 +205,14 @@ def twins(L, n) -> dict:
         rw = snapshot(L, t["w"]["id"], since, ow, [w_ for _, w_ in got["fl"]], fw0)
         ra = snapshot(L, t["a"]["id"], since, oa, [a_ for a_, _ in got["fl"]], fa0)
         res["via_rows"] += strip_via(ra["audit_logs"])
-        m = {}
         for fa, fw in got["fl"]:
             m[fa["flat_number"]] = fw["flat_number"]
         for x, y in ((ra["booking"], rw["booking"]), (ra["others"], rw["others"]), (ra["demands"], rw["demands"]),
                      (ra["ledger_entries"], rw["ledger_entries"]), (ra["refunds"], rw["refunds"]), (ra["flats"], rw["flats"]),
                      (ra["generated_documents"], rw["generated_documents"]), (ra.get("payments"), rw.get("payments")), (t["ca"], t["cw"]), (a, w)):  # fmt: skip
             pairs_map(m, x, y)
+        if kind == "swap":
+            t["other"]["m"].update(m)
         d = diffs(drop(norm({"answer": a, **ra}, m)), drop(norm({"answer": w, **rw}, {})))
         if sw != sa or d:
             res["differences"].append({"i": i, "kind": kind, "refuse": refuse, "status": [sw, sa], "diff": d[:8]})
@@ -234,16 +241,25 @@ def races(L, n=50) -> dict:
             return [(b, None) for b in bids[: 2 * n]]  # the flat: one free at race time (a moved booking frees its own)
         if kind == "refund_pay":
             return [(r, pay_body(L)) for r in (refund_of(L, b) for b in bids[: 2 * n + 20]) if r]
-        done_tower(L, blk)
-        mine = [
-            b["id"] for b in L.db.bookings.find({"block_id": blk, "status": "Active", "company_id": L.home}, {"id": 1})
-        ]
-        for b in mine:
-            paid_up(L, b)
-        b0 = L.db.bookings.find_one({"id": mine[0]}, {"summary": 1}) if mine else {}
-        out["complete_probe"] = {"bookings": len(mine), "summary": {k: v for k, v in (b0.get("summary") or {}).items()
-                                 if "percent" in k or "due" in k}, "milestones": L.call("GET", f"/api/blocks/{blk}/milestones",
-                                 L.tok["owner"])[1]}  # fmt: skip
+        act = {"company_id": L.home, "status": "Active"}
+        per = {}
+        for b in L.db.bookings.find(act, {"block_id": 1}):
+            per[b["block_id"]] = per.get(b["block_id"], 0) + 1
+        mine, towers = [], 0
+        for blk_ in sorted(per, key=lambda x: (x != blk, -per[x])):  # the lab twins' tower first, then the fullest
+            if len(mine) >= 2 * n:
+                break
+            done_tower(L, blk_)
+            towers += 1
+            for b in L.db.bookings.find({**act, "block_id": blk_}, {"id": 1}):
+                left = paid_up(L, b["id"], f"race{len(mine)}")
+                if (
+                    "refused" not in left
+                    and left.get("due_paise", 1) == 0
+                    and left.get("other_charges_due_paise", 0) == 0
+                ):
+                    mine.append(b["id"])
+        out["complete_setup"] = {"towers": towers, "completable": len(mine)}
         return [(b, {}) for b in mine]
 
     for kind in ("transfer", "refund_pay", "complete"):
