@@ -184,6 +184,17 @@ async def mine(book_id: str, link: dict) -> dict | None:
     return j
 
 
+async def mine_all(link: dict, limit: int = 50) -> list[dict]:
+    """REQ-1641: this phone link's books in its company inside the 24 h retention, recent first."""
+    q = {
+        "company_id": link["company_id"],
+        "oa": True,
+        "oa_link": link["id"],
+        "created_at_dt": {"$gte": datetime.now(UTC) - TTL},
+    }
+    return await db.report_books.find(q, {"_id": 0}).sort("created_at_dt", -1).limit(limit).to_list(limit)
+
+
 def status(j: dict) -> dict:
     st = j["status"]
     if (

@@ -503,19 +503,37 @@ async def book_kinds(d=Depends(reader)):
 
 
 @router.post("/books", status_code=202)
-async def book_start(body: BookIn, request: Request, d=Depends(reader)):
-    """REQ-1472/1473: starts the website's own builder for this person; one running book per phone (429 SLOW_DOWN)."""
+async def book_start(request: Request, body: dict, d=Depends(reader)):
+    """REQ-1472/1473: starts the website's own builder for this person; one running book per phone (429 SLOW_DOWN).
+    REQ-1640: under the owner-app Idempotency-Key (428 without one); a replay is the first answer and starts nothing."""
+    from routers import owner_app_writer as WR
+
     link, user = d
-    wu, code = web_user(user), body.kind.upper()
-    spec = next((r for r in book_registry() if r["id"] == code and code != "CASH-DAY"), None)
-    if not spec:
-        raise ApiError(404, "This book is not available", "REPORT_NOT_FOUND")
-    if not BKS.may_make(wu, code):
-        raise ApiError(403, "You do not have access to this book", "NOT_ALLOWED")
-    fd = BKS.parse(spec, body.filters, await options(wu))
-    base = request.headers.get("origin") or str(request.base_url).rstrip("/")  # the website's own xlsx link base
-    job = await BKS.start(code, body.format, fd, wu, link, client_ip(request), base)
-    return JSONResponse({"book_id": job["id"], "status": "building"}, 202, headers=NO_STORE)
+    wu = web_user(user)
+
+    async def call():
+        b = WR.model(BookIn, body)
+        code = b.kind.upper()
+        spec = next((r for r in book_registry() if r["id"] == code and code != "CASH-DAY"), None)
+        if not spec:
+            raise ApiError(404, "This book is not available", "REPORT_NOT_FOUND")
+        if not BKS.may_make(wu, code):
+            raise ApiError(403, "You do not have access to this book", "NOT_ALLOWED")
+        fd = BKS.parse(spec, b.filters, await options(wu))
+        base = request.headers.get("origin") or str(request.base_url).rstrip("/")  # the website's own xlsx link base
+        job = await BKS.start(code, b.format, fd, wu, link, client_ip(request), base)
+        return {"book_id": job["id"], "status": "building"}
+
+    resp = await WR.run(request, d, call, 202)
+    resp.headers.update(NO_STORE)
+    return resp
+
+
+@router.get("/books")
+async def book_list(d=Depends(reader)):
+    """REQ-1641: this phone link's own books in its company (24 h), recent first, as GET /books/{id}."""
+    link, _ = d
+    return JSONResponse({"books": [BKS.status(j) for j in await BKS.mine_all(link)]}, headers=NO_STORE)
 
 
 @router.get("/books/{id}")
@@ -538,7 +556,13 @@ async def book_file(id: str, d=Depends(reader)):
     media = PW.MEDIA[j["format"]]
     name = re.sub(r"[^A-Za-z0-9._-]", "-", j.get("filename") or f"book.{j['format']}")
     return Response(
-        data, media_type=media, headers={"Content-Disposition": f'attachment; filename="{name}"', **NO_STORE}
+        data,
+        media_type=media,
+        headers={
+            "Content-Disposition": f'attachment; filename="{name}"',
+            "Access-Control-Expose-Headers": "Content-Disposition",
+        }
+        | NO_STORE,
     )
 
 

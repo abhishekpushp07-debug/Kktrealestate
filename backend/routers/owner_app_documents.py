@@ -84,6 +84,7 @@ async def document_file(fid: str, d=Depends(reader)):
     if not f:
         raise ApiError(404, "Not found", "NOT_FOUND")
     h = {"Cache-Control": "no-store"} | ({"Content-Disposition": f["disposition"]} if f.get("disposition") else {})
+    h |= {"Access-Control-Expose-Headers": "Content-Disposition"}  # REQ-1642: a browser build can read the file name
     return Response(bytes(f["bytes"]), media_type="application/pdf", headers=h)
 
 

@@ -594,7 +594,13 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
                                     "website right → 403 NOT_ALLOWED; unknown kind → 404 REPORT_NOT_FOUND. One book at a "
                                     "time per phone, at most 3 building per company (the website's limit) → else 429 SLOW_DOWN "
                                     "with Retry-After. History rows exactly as the website writes for that export (none for "
-                                    "the Universal book), tagged via owner app."},
+                                    "the Universal book), tagged via owner app. Idempotency-Key required (428 "
+                                    "IDEMPOTENCY_KEY_REQUIRED without one); a resend with the same key returns the first "
+                                    "answer (the same book_id, header Idempotent-Replay) and starts nothing (OABK-I1)."},
+            "book_list": {"method": "GET", "path": f"{BASE}/books", "live": True,
+                          "response": {"books": ["the GET /books/{id} answer"]},
+                          "notes": "This phone's own books in its company from the last 24 h, recent first (at most 50). "
+                                   "Use it after a lost POST answer to show the true state (OABK-I1)."},
             "book_status": {"method": "GET", "path": f"{BASE}/books/{{id}}", "live": True,
                             "response": {"id": "string", "kind": "string", "format": "pdf|xlsx",
                                          "status": "building|ready|failed", "progress": "integer 0–100",
@@ -602,7 +608,8 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
                             "notes": "Poll every 2–5 s. failed → offer \"Try again\" (a new POST). Another phone's, another "
                                      "company's or a book older than 24 h → 404 NOT_FOUND."},
             "book_file": {"method": "GET", "path": f"{BASE}/books/{{id}}/file", "live": True,
-                          "response": "the file (application/pdf or the xlsx type), Content-Disposition attachment with a safe name",
+                          "response": "the file (application/pdf or the xlsx type), Content-Disposition attachment with a safe name, "
+                                      "exposed to browsers (Access-Control-Expose-Headers: Content-Disposition)",
                           "notes": "Only for the phone that asked for it, in its company, while the website keeps it (24 h); "
                                    "not ready, another phone, company or person, or expired → 404 NOT_FOUND with no detail."},
             "health": {"method": "GET", "path": f"{BASE}/health", "auth": "none", "live": True,

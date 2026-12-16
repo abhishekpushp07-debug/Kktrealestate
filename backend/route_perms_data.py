@@ -789,6 +789,15 @@ DATA = json.loads(
     "sales.booking.cancel"
    ]
   },
+  "bookings:GET /{booking_id}/cash-band": {
+   "codes": [
+    "sales.booking.view"
+   ],
+   "fn": "cash_band",
+   "legacy": [
+    "sales.booking.view"
+   ]
+  },
   "bookings:GET /{booking_id}/demands/{demand_id}/letter": {
    "codes": [
     "finance.demand.export"
@@ -2537,6 +2546,15 @@ DATA = json.loads(
     "admin.data.backup"
    ]
   },
+  "ops:GET /scope": {
+   "codes": [
+    "admin.system_health.view"
+   ],
+   "fn": "scope_status",
+   "legacy": [
+    "admin.system_health.view"
+   ]
+  },
   "ops:POST /alerts/{alert_id}/ack": {
    "codes": [
     "admin.system_health.view"
@@ -2571,6 +2589,15 @@ DATA = json.loads(
    "fn": "storage_test_now",
    "legacy": [
     "admin.data.backup"
+   ]
+  },
+  "ops:POST /scope/mode": {
+   "codes": [
+    "admin.access_control.manage"
+   ],
+   "fn": "scope_mode",
+   "legacy": [
+    "admin.access_control.manage"
    ]
   },
   "parking:GET ": {
@@ -3714,6 +3741,17 @@ DATA = json.loads(
    "legacy": [
     "admin.settings.edit",
     "masters.company.edit"
+   ]
+  },
+  "settings:PUT /bookings": {
+   "codes": [
+    "sales.booking.create",
+    "admin.settings.edit"
+   ],
+   "fn": "set_booking_settings",
+   "legacy": [
+    "sales.booking.create",
+    "admin.settings.edit"
    ]
   },
   "structure:GET /projects/{project_id}/structure": {
