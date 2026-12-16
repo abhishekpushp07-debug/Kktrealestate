@@ -1,0 +1,131 @@
+{
+ "pearl_home_downloads_tile": {
+  "pairs": 34,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Report books \u00b7 PDF and Excel",
+    "size": 12,
+    "figure": false,
+    "ratio": 5.32,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Available flats",
+    "size": 12,
+    "figure": false,
+    "ratio": 5.53,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "2",
+    "size": 11,
+    "figure": false,
+    "ratio": 5.7,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "pearl_downloads_list": {
+  "pairs": 28,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Report books as PDF or Excel, the same f",
+    "size": 13,
+    "figure": false,
+    "ratio": 5.39,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Home",
+    "size": 10,
+    "figure": false,
+    "ratio": 5.58,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Financials",
+    "size": 12,
+    "figure": false,
+    "ratio": 7.19,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "pearl_downloads_ready": {
+  "pairs": 25,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Report books as PDF or Excel, the same f",
+    "size": 13,
+    "figure": false,
+    "ratio": 5.39,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Home",
+    "size": 10,
+    "figure": false,
+    "ratio": 5.53,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Open",
+    "size": 15,
+    "figure": false,
+    "ratio": 6.31,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "_open": {
+  "status_text": "Ready",
+  "file": "FIN-1-Money-Position.pdf"
+ },
+ "pearl_pin_sheet": {
+  "pairs": 3,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Enter your 6-digit PIN to send the test ",
+    "size": 14,
+    "figure": false,
+    "ratio": 5.5,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Confirm with PIN",
+    "size": 22,
+    "figure": false,
+    "ratio": 8.89,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Cancel",
+    "size": 15,
+    "figure": false,
+    "ratio": 12.09,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "_cancel": "{\"ok\":false,\"kind\":\"pin-cancelled\",\"code\":\"PIN_REQUIRED\",\"status\":401,\"text\":\"Enter your PIN to confirm.\"}"
+}

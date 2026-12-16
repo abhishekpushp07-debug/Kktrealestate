@@ -1,0 +1,9 @@
+Dropped-call check (Q-255b, oa2r1_lab.py with the dropped-call edit), 2026-12-06 13:36-13:54 UTC, branch oa2 bfb79f1, fresh kkt_volume copy per run (private mongod)
+run      workers calls  200  429(all SLOW_DOWN+Retry-After)  dropped(status 0)  5xx at client  server "No response returned" (logged 500, ms)  website calls non-2xx
+w1_run1  1       271    255  12 (max 5022 ms)                4                  0              4 (5010.6, 5080.6, 5013.3, 5042.8)             1107 / 0
+w1_run2  1       276    262  14 (max 5072 ms)                0                  0              0                                              981 / 0
+w1_run3  1       270    257  13 (max 5045 ms)                0                  0              0                                              990 / 0
+w2_run1  2       467    463   4 (max 5446 ms)                0                  0              0                                              1116 / 0
+w2_run2  2       478    478   0                              0                  0              0                                              1179 / 0
+w2_run3  2       478    477   1 (max 5031 ms)                0                  0              0                                              1017 / 0
+Every client drop = one server-side "RuntimeError: No response returned" (ObservabilityMiddleware call_next) at ~5 s: the uvicorn 0.25 keep-alive timer.

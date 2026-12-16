@@ -1,0 +1,2082 @@
+[
+ {
+  "number": "C-1601",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "16",
+  "type": "3BHK-A",
+  "area": "1450 sq ft",
+  "facing": "N \u00b7 corner",
+  "list-price": "\u20b971,41,300",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b971,41,300"
+   ],
+   [
+    "others-total",
+    "\u20b915,000"
+   ],
+   [
+    "total-before-gst",
+    "\u20b973,73,800"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b973,73,800"
+   ],
+   [
+    "total-gst",
+    "\u20b93,68,690"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b977,42,490"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b977,42,490"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-1602",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "16",
+  "type": "3BHK-A",
+  "area": "1450 sq ft",
+  "facing": "E",
+  "list-price": "\u20b969,96,300",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b969,96,300"
+   ],
+   [
+    "others-total",
+    "\u20b987,500"
+   ],
+   [
+    "total-before-gst",
+    "\u20b976,01,300"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b976,01,300"
+   ],
+   [
+    "total-gst",
+    "\u20b93,80,065"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b979,81,365"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b979,81,365"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-1603",
+  "status": "Available",
+  "tower": "Tower C",
+  "floor": "16",
+  "type": "2BHK-A",
+  "area": "1050 sq ft",
+  "facing": "W",
+  "list-price": "\u20b948,03,800",
+  "price": [],
+  "price_note": "This flat has no cost yet. Set it on the website first."
+ },
+ {
+  "number": "C-1604",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "16",
+  "type": "2BHK-A",
+  "area": "1050 sq ft",
+  "facing": "S \u00b7 corner",
+  "list-price": "\u20b949,08,800",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b949,08,800"
+   ],
+   [
+    "others-total",
+    "\u20b967,500"
+   ],
+   [
+    "total-before-gst",
+    "\u20b954,33,800"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b954,33,800"
+   ],
+   [
+    "total-gst",
+    "\u20b92,71,690"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b957,05,490"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b957,05,490"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-1501",
+  "status": "Available",
+  "tower": "Tower C",
+  "floor": "15",
+  "type": "3BHK-A",
+  "area": "1450 sq ft",
+  "facing": "N \u00b7 corner",
+  "list-price": "\u20b971,05,000",
+  "price": [],
+  "price_note": "This flat has no cost yet. Set it on the website first."
+ },
+ {
+  "number": "C-1502",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "15",
+  "type": "3BHK-A",
+  "area": "1450 sq ft",
+  "facing": "E",
+  "list-price": "\u20b969,60,000",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b969,60,000"
+   ],
+   [
+    "others-total",
+    "\u20b987,500"
+   ],
+   [
+    "total-before-gst",
+    "\u20b975,65,000"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b975,65,000"
+   ],
+   [
+    "total-gst",
+    "\u20b93,78,250"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b979,43,250"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b979,43,250"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-1503",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "15",
+  "type": "2BHK-A",
+  "area": "1050 sq ft",
+  "facing": "W",
+  "list-price": "\u20b947,77,500",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b947,77,500"
+   ],
+   [
+    "others-total",
+    "\u20b967,500"
+   ],
+   [
+    "total-before-gst",
+    "\u20b953,02,500"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b953,02,500"
+   ],
+   [
+    "total-gst",
+    "\u20b92,65,125"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b955,67,625"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b955,67,625"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-1504",
+  "status": "Available",
+  "tower": "Tower C",
+  "floor": "15",
+  "type": "2BHK-A",
+  "area": "1050 sq ft",
+  "facing": "S \u00b7 corner",
+  "list-price": "\u20b948,82,500",
+  "price": [],
+  "price_note": "This flat has no cost yet. Set it on the website first."
+ },
+ {
+  "number": "C-1401",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "14",
+  "type": "3BHK-A",
+  "area": "1450 sq ft",
+  "facing": "N \u00b7 corner",
+  "list-price": "\u20b970,68,800",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b970,68,800"
+   ],
+   [
+    "others-total",
+    "\u20b915,000"
+   ],
+   [
+    "total-before-gst",
+    "\u20b973,01,300"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b973,01,300"
+   ],
+   [
+    "total-gst",
+    "\u20b93,65,065"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b976,66,365"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b976,66,365"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-1402",
+  "status": "Available",
+  "tower": "Tower C",
+  "floor": "14",
+  "type": "3BHK-A",
+  "area": "1450 sq ft",
+  "facing": "E",
+  "list-price": "\u20b969,23,800",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b969,23,800"
+   ],
+   [
+    "others-total",
+    "\u20b987,500"
+   ],
+   [
+    "total-before-gst",
+    "\u20b975,28,800"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b975,28,800"
+   ],
+   [
+    "total-gst",
+    "\u20b93,76,440"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b979,05,240"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b979,05,240"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-1403",
+  "status": "Available",
+  "tower": "Tower C",
+  "floor": "14",
+  "type": "2BHK-A",
+  "area": "1050 sq ft",
+  "facing": "W",
+  "list-price": "\u20b947,51,300",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b947,51,300"
+   ],
+   [
+    "others-total",
+    "\u20b915,000"
+   ],
+   [
+    "total-before-gst",
+    "\u20b949,23,800"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b949,23,800"
+   ],
+   [
+    "total-gst",
+    "\u20b92,46,190"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b951,69,990"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b951,69,990"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-1404",
+  "status": "Available",
+  "tower": "Tower C",
+  "floor": "14",
+  "type": "2BHK-A",
+  "area": "1050 sq ft",
+  "facing": "S \u00b7 corner",
+  "list-price": "\u20b948,56,200",
+  "price": [],
+  "price_note": "This flat has no cost yet. Set it on the website first."
+ },
+ {
+  "number": "C-1201",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "12",
+  "type": "3BHK-A",
+  "area": "1450 sq ft",
+  "facing": "N \u00b7 corner",
+  "list-price": "\u20b969,96,300",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b969,96,300"
+   ],
+   [
+    "others-total",
+    "\u20b987,500"
+   ],
+   [
+    "total-before-gst",
+    "\u20b976,01,300"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b976,01,300"
+   ],
+   [
+    "total-gst",
+    "\u20b93,80,065"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b979,81,365"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b979,81,365"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-1202",
+  "status": "Available",
+  "tower": "Tower C",
+  "floor": "12",
+  "type": "3BHK-A",
+  "area": "1450 sq ft",
+  "facing": "E",
+  "list-price": "\u20b968,51,300",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b968,51,300"
+   ],
+   [
+    "others-total",
+    "\u20b915,000"
+   ],
+   [
+    "total-before-gst",
+    "\u20b970,83,800"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b970,83,800"
+   ],
+   [
+    "total-gst",
+    "\u20b93,54,190"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b974,37,990"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b974,37,990"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-1203",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "12",
+  "type": "2BHK-A",
+  "area": "1050 sq ft",
+  "facing": "W",
+  "list-price": "\u20b946,98,800",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b946,98,800"
+   ],
+   [
+    "others-total",
+    "\u20b967,500"
+   ],
+   [
+    "total-before-gst",
+    "\u20b952,23,800"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b952,23,800"
+   ],
+   [
+    "total-gst",
+    "\u20b92,61,190"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b954,84,990"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b954,84,990"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-1204",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "12",
+  "type": "2BHK-A",
+  "area": "1050 sq ft",
+  "facing": "S \u00b7 corner",
+  "list-price": "\u20b948,03,800",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b948,03,800"
+   ],
+   [
+    "others-total",
+    "\u20b967,500"
+   ],
+   [
+    "total-before-gst",
+    "\u20b953,28,800"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b953,28,800"
+   ],
+   [
+    "total-gst",
+    "\u20b92,66,440"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b955,95,240"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b955,95,240"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-1101",
+  "status": "Available",
+  "tower": "Tower C",
+  "floor": "11",
+  "type": "3BHK-A",
+  "area": "1450 sq ft",
+  "facing": "N \u00b7 corner",
+  "list-price": "\u20b969,60,000",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b969,60,000"
+   ],
+   [
+    "others-total",
+    "\u20b987,500"
+   ],
+   [
+    "total-before-gst",
+    "\u20b975,65,000"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b975,65,000"
+   ],
+   [
+    "total-gst",
+    "\u20b93,78,250"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b979,43,250"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b979,43,250"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-1102",
+  "status": "Available",
+  "tower": "Tower C",
+  "floor": "11",
+  "type": "3BHK-A",
+  "area": "1450 sq ft",
+  "facing": "E",
+  "list-price": "\u20b968,15,000",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b968,15,000"
+   ],
+   [
+    "others-total",
+    "\u20b987,500"
+   ],
+   [
+    "total-before-gst",
+    "\u20b974,20,000"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b974,20,000"
+   ],
+   [
+    "total-gst",
+    "\u20b93,71,000"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b977,91,000"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b977,91,000"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-1103",
+  "status": "Available",
+  "tower": "Tower C",
+  "floor": "11",
+  "type": "2BHK-A",
+  "area": "1050 sq ft",
+  "facing": "W",
+  "list-price": "\u20b946,72,500",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b946,72,500"
+   ],
+   [
+    "others-total",
+    "\u20b915,000"
+   ],
+   [
+    "total-before-gst",
+    "\u20b948,45,000"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b948,45,000"
+   ],
+   [
+    "total-gst",
+    "\u20b92,42,250"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b950,87,250"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b950,87,250"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-1104",
+  "status": "Available",
+  "tower": "Tower C",
+  "floor": "11",
+  "type": "2BHK-A",
+  "area": "1050 sq ft",
+  "facing": "S \u00b7 corner",
+  "list-price": "\u20b947,77,500",
+  "price": [],
+  "price_note": "This flat has no cost yet. Set it on the website first."
+ },
+ {
+  "number": "C-1001",
+  "status": "Available",
+  "tower": "Tower C",
+  "floor": "10",
+  "type": "3BHK-A",
+  "area": "1450 sq ft",
+  "facing": "N \u00b7 corner",
+  "list-price": "\u20b969,23,800",
+  "price": [],
+  "price_note": "This flat has no cost yet. Set it on the website first."
+ },
+ {
+  "number": "C-1002",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "10",
+  "type": "3BHK-A",
+  "area": "1450 sq ft",
+  "facing": "E",
+  "list-price": "\u20b967,78,800",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b967,78,800"
+   ],
+   [
+    "others-total",
+    "\u20b915,000"
+   ],
+   [
+    "total-before-gst",
+    "\u20b970,11,300"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b970,11,300"
+   ],
+   [
+    "total-gst",
+    "\u20b93,50,565"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b973,61,865"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b973,61,865"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-1003",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "10",
+  "type": "2BHK-A",
+  "area": "1050 sq ft",
+  "facing": "W",
+  "list-price": "\u20b946,46,300",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b946,46,300"
+   ],
+   [
+    "others-total",
+    "\u20b967,500"
+   ],
+   [
+    "total-before-gst",
+    "\u20b951,71,300"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b951,71,300"
+   ],
+   [
+    "total-gst",
+    "\u20b92,58,565"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b954,29,865"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b954,29,865"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-1004",
+  "status": "Available",
+  "tower": "Tower C",
+  "floor": "10",
+  "type": "2BHK-A",
+  "area": "1050 sq ft",
+  "facing": "S \u00b7 corner",
+  "list-price": "\u20b947,51,300",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b947,51,300"
+   ],
+   [
+    "others-total",
+    "\u20b915,000"
+   ],
+   [
+    "total-before-gst",
+    "\u20b949,23,800"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b949,23,800"
+   ],
+   [
+    "total-gst",
+    "\u20b92,46,190"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b951,69,990"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b951,69,990"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-901",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "9",
+  "type": "3BHK-A",
+  "area": "1450 sq ft",
+  "facing": "N \u00b7 corner",
+  "list-price": "\u20b968,87,500",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b968,87,500"
+   ],
+   [
+    "others-total",
+    "\u20b915,000"
+   ],
+   [
+    "total-before-gst",
+    "\u20b971,20,000"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b971,20,000"
+   ],
+   [
+    "total-gst",
+    "\u20b93,56,000"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b974,76,000"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b974,76,000"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-902",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "9",
+  "type": "3BHK-A",
+  "area": "1450 sq ft",
+  "facing": "E",
+  "list-price": "\u20b967,42,500",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b967,42,500"
+   ],
+   [
+    "others-total",
+    "\u20b987,500"
+   ],
+   [
+    "total-before-gst",
+    "\u20b973,47,500"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b973,47,500"
+   ],
+   [
+    "total-gst",
+    "\u20b93,67,375"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b977,14,875"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b977,14,875"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-903",
+  "status": "Available",
+  "tower": "Tower C",
+  "floor": "9",
+  "type": "2BHK-A",
+  "area": "1050 sq ft",
+  "facing": "W",
+  "list-price": "\u20b946,20,000",
+  "price": [],
+  "price_note": "This flat has no cost yet. Set it on the website first."
+ },
+ {
+  "number": "C-904",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "9",
+  "type": "2BHK-A",
+  "area": "1050 sq ft",
+  "facing": "S \u00b7 corner",
+  "list-price": "\u20b947,25,000",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b947,25,000"
+   ],
+   [
+    "others-total",
+    "\u20b967,500"
+   ],
+   [
+    "total-before-gst",
+    "\u20b952,50,000"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b952,50,000"
+   ],
+   [
+    "total-gst",
+    "\u20b92,62,500"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b955,12,500"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b955,12,500"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-801",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "8",
+  "type": "3BHK-A",
+  "area": "1450 sq ft",
+  "facing": "N \u00b7 corner",
+  "list-price": "\u20b968,51,300",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b968,51,300"
+   ],
+   [
+    "others-total",
+    "\u20b915,000"
+   ],
+   [
+    "total-before-gst",
+    "\u20b970,83,800"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b970,83,800"
+   ],
+   [
+    "total-gst",
+    "\u20b93,54,190"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b974,37,990"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b974,37,990"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-802",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "8",
+  "type": "3BHK-A",
+  "area": "1450 sq ft",
+  "facing": "E",
+  "list-price": "\u20b967,06,300",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b967,06,300"
+   ],
+   [
+    "others-total",
+    "\u20b987,500"
+   ],
+   [
+    "total-before-gst",
+    "\u20b973,11,300"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b973,11,300"
+   ],
+   [
+    "total-gst",
+    "\u20b93,65,565"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b976,76,865"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b976,76,865"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-803",
+  "status": "Available",
+  "tower": "Tower C",
+  "floor": "8",
+  "type": "2BHK-A",
+  "area": "1050 sq ft",
+  "facing": "W",
+  "list-price": "\u20b945,93,800",
+  "price": [],
+  "price_note": "This flat has no cost yet. Set it on the website first."
+ },
+ {
+  "number": "C-804",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "8",
+  "type": "2BHK-A",
+  "area": "1050 sq ft",
+  "facing": "S \u00b7 corner",
+  "list-price": "\u20b946,98,800",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b946,98,800"
+   ],
+   [
+    "others-total",
+    "\u20b967,500"
+   ],
+   [
+    "total-before-gst",
+    "\u20b952,23,800"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b952,23,800"
+   ],
+   [
+    "total-gst",
+    "\u20b92,61,190"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b954,84,990"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b954,84,990"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-601",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "6",
+  "type": "3BHK-A",
+  "area": "1450 sq ft",
+  "facing": "N \u00b7 corner",
+  "list-price": "\u20b967,78,800",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b967,78,800"
+   ],
+   [
+    "others-total",
+    "\u20b987,500"
+   ],
+   [
+    "total-before-gst",
+    "\u20b973,83,800"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b973,83,800"
+   ],
+   [
+    "total-gst",
+    "\u20b93,69,190"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b977,52,990"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b977,52,990"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-602",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "6",
+  "type": "3BHK-A",
+  "area": "1450 sq ft",
+  "facing": "E",
+  "list-price": "\u20b966,33,800",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b966,33,800"
+   ],
+   [
+    "others-total",
+    "\u20b915,000"
+   ],
+   [
+    "total-before-gst",
+    "\u20b968,66,300"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b968,66,300"
+   ],
+   [
+    "total-gst",
+    "\u20b93,43,315"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b972,09,615"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b972,09,615"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-603",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "6",
+  "type": "2BHK-A",
+  "area": "1050 sq ft",
+  "facing": "W",
+  "list-price": "\u20b945,41,300",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b945,41,300"
+   ],
+   [
+    "others-total",
+    "\u20b967,500"
+   ],
+   [
+    "total-before-gst",
+    "\u20b950,66,300"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b950,66,300"
+   ],
+   [
+    "total-gst",
+    "\u20b92,53,315"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b953,19,615"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b953,19,615"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-604",
+  "status": "Available",
+  "tower": "Tower C",
+  "floor": "6",
+  "type": "2BHK-A",
+  "area": "1050 sq ft",
+  "facing": "S \u00b7 corner",
+  "list-price": "\u20b946,46,200",
+  "price": [],
+  "price_note": "This flat has no cost yet. Set it on the website first."
+ },
+ {
+  "number": "C-501",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "5",
+  "type": "3BHK-A",
+  "area": "1450 sq ft",
+  "facing": "N \u00b7 corner",
+  "list-price": "\u20b967,42,500",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b967,42,500"
+   ],
+   [
+    "others-total",
+    "\u20b987,500"
+   ],
+   [
+    "total-before-gst",
+    "\u20b973,47,500"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b973,47,500"
+   ],
+   [
+    "total-gst",
+    "\u20b93,67,375"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b977,14,875"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b977,14,875"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-502",
+  "status": "Available",
+  "tower": "Tower C",
+  "floor": "5",
+  "type": "3BHK-A",
+  "area": "1450 sq ft",
+  "facing": "E",
+  "list-price": "\u20b965,97,500",
+  "price": [],
+  "price_note": "This flat has no cost yet. Set it on the website first."
+ },
+ {
+  "number": "C-503",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "5",
+  "type": "2BHK-A",
+  "area": "1050 sq ft",
+  "facing": "W",
+  "list-price": "\u20b945,15,000",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b945,15,000"
+   ],
+   [
+    "others-total",
+    "\u20b915,000"
+   ],
+   [
+    "total-before-gst",
+    "\u20b946,87,500"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b946,87,500"
+   ],
+   [
+    "total-gst",
+    "\u20b92,34,375"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b949,21,875"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b949,21,875"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-504",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "5",
+  "type": "2BHK-A",
+  "area": "1050 sq ft",
+  "facing": "S \u00b7 corner",
+  "list-price": "\u20b946,20,000",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b946,20,000"
+   ],
+   [
+    "others-total",
+    "\u20b915,000"
+   ],
+   [
+    "total-before-gst",
+    "\u20b947,92,500"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b947,92,500"
+   ],
+   [
+    "total-gst",
+    "\u20b92,39,625"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b950,32,125"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b950,32,125"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-401",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "4",
+  "type": "3BHK-A",
+  "area": "1450 sq ft",
+  "facing": "N \u00b7 corner",
+  "list-price": "\u20b967,06,300",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b967,06,300"
+   ],
+   [
+    "others-total",
+    "\u20b987,500"
+   ],
+   [
+    "total-before-gst",
+    "\u20b973,11,300"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b973,11,300"
+   ],
+   [
+    "total-gst",
+    "\u20b93,65,565"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b976,76,865"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b976,76,865"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-402",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "4",
+  "type": "3BHK-A",
+  "area": "1450 sq ft",
+  "facing": "E",
+  "list-price": "\u20b965,61,300",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b965,61,300"
+   ],
+   [
+    "others-total",
+    "\u20b915,000"
+   ],
+   [
+    "total-before-gst",
+    "\u20b967,93,800"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b967,93,800"
+   ],
+   [
+    "total-gst",
+    "\u20b93,39,690"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b971,33,490"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b971,33,490"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-403",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "4",
+  "type": "2BHK-A",
+  "area": "1050 sq ft",
+  "facing": "W",
+  "list-price": "\u20b944,88,800",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b944,88,800"
+   ],
+   [
+    "others-total",
+    "\u20b967,500"
+   ],
+   [
+    "total-before-gst",
+    "\u20b950,13,800"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b950,13,800"
+   ],
+   [
+    "total-gst",
+    "\u20b92,50,690"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b952,64,490"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b952,64,490"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-404",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "4",
+  "type": "2BHK-A",
+  "area": "1050 sq ft",
+  "facing": "S \u00b7 corner",
+  "list-price": "\u20b945,93,800",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b945,93,800"
+   ],
+   [
+    "others-total",
+    "\u20b915,000"
+   ],
+   [
+    "total-before-gst",
+    "\u20b947,66,300"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b947,66,300"
+   ],
+   [
+    "total-gst",
+    "\u20b92,38,315"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b950,04,615"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b950,04,615"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-301",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "3",
+  "type": "3BHK-A",
+  "area": "1450 sq ft",
+  "facing": "N \u00b7 corner",
+  "list-price": "\u20b966,70,000",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b966,70,000"
+   ],
+   [
+    "others-total",
+    "\u20b987,500"
+   ],
+   [
+    "total-before-gst",
+    "\u20b972,75,000"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b972,75,000"
+   ],
+   [
+    "total-gst",
+    "\u20b93,63,750"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b976,38,750"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b976,38,750"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-302",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "3",
+  "type": "3BHK-A",
+  "area": "1450 sq ft",
+  "facing": "E",
+  "list-price": "\u20b965,25,000",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b965,25,000"
+   ],
+   [
+    "others-total",
+    "\u20b915,000"
+   ],
+   [
+    "total-before-gst",
+    "\u20b967,57,500"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b967,57,500"
+   ],
+   [
+    "total-gst",
+    "\u20b93,37,875"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b970,95,375"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b970,95,375"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-303",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "3",
+  "type": "2BHK-A",
+  "area": "1050 sq ft",
+  "facing": "W",
+  "list-price": "\u20b944,62,500",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b944,62,500"
+   ],
+   [
+    "others-total",
+    "\u20b967,500"
+   ],
+   [
+    "total-before-gst",
+    "\u20b949,87,500"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b949,87,500"
+   ],
+   [
+    "total-gst",
+    "\u20b92,49,375"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b952,36,875"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b952,36,875"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-304",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "3",
+  "type": "2BHK-A",
+  "area": "1050 sq ft",
+  "facing": "S \u00b7 corner",
+  "list-price": "\u20b947,04,500",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b947,04,500"
+   ],
+   [
+    "others-total",
+    "\u20b90"
+   ],
+   [
+    "total-before-gst",
+    "\u20b949,04,500"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b949,04,500"
+   ],
+   [
+    "total-gst",
+    "\u20b92,45,225"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b951,49,725"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b951,49,725"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-201",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "2",
+  "type": "3BHK-A",
+  "area": "1450 sq ft",
+  "facing": "N \u00b7 corner",
+  "list-price": "\u20b966,33,800",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b966,33,800"
+   ],
+   [
+    "others-total",
+    "\u20b987,500"
+   ],
+   [
+    "total-before-gst",
+    "\u20b972,38,800"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b972,38,800"
+   ],
+   [
+    "total-gst",
+    "\u20b93,61,940"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b976,00,740"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b976,00,740"
+   ]
+  ],
+  "price_note": null
+ },
+ {
+  "number": "C-202",
+  "status": "Booked",
+  "tower": "Tower C",
+  "floor": "2",
+  "type": "3BHK-A",
+  "area": "1450 sq ft",
+  "facing": "E",
+  "list-price": "\u20b964,88,800",
+  "price": [
+   [
+    "flat-after-discount",
+    "\u20b964,88,800"
+   ],
+   [
+    "others-total",
+    "\u20b987,500"
+   ],
+   [
+    "total-before-gst",
+    "\u20b970,93,800"
+   ],
+   [
+    "p5",
+    "\u20b90"
+   ],
+   [
+    "account",
+    "\u20b970,93,800"
+   ],
+   [
+    "total-gst",
+    "\u20b93,54,690"
+   ],
+   [
+    "total-agreement-value",
+    "\u20b974,48,490"
+   ],
+   [
+    "total-p5",
+    "\u20b90"
+   ],
+   [
+    "total-deal-value",
+    "\u20b974,48,490"
+   ]
+  ],
+  "price_note": null
+ }
+]

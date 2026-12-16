@@ -1,0 +1,10 @@
+dumped /tmp/eq_old.json 73 bookings
+dumped /tmp/eq_new.json 73 bookings
+DIFF reports · /api/reports/outstanding-v2?{"group_by": "customer"}
+IDENTICAL stage
+IDENTICAL bookings
+IDENTICAL audits
+IDENTICAL reports_after_write
+DIFF EXIT 1
+DONE
+EQDONE

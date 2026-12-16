@@ -1,0 +1,71 @@
+races_triage {
+ "R1 same receipt + same key at once": {
+  "receipts=1 codes=201/201 same_receipt=True": 20,
+  "integrity_bad": 0
+ },
+ "R2 two receipts on one booking at once": {
+  "codes=409/409": 10,
+  "409 reason=BUCKET_EXCEEDS_AGREED": 30,
+  "integrity_bad": 0,
+  "codes=201/409": 8,
+  "codes=409/201": 2,
+  "examples": []
+ },
+ "R7 receipt during cancellation": {
+  "codes pay/cancel=409/200 accounted=True": 7,
+  "codes pay/cancel=409/409 accounted=True": 1,
+  "codes pay/cancel=201/409 accounted=True": 2,
+  "examples": []
+ },
+ "R8 two ledger rebuilds on one booking at once": {
+  "codes=201/200": 20,
+  "integrity_bad": 0,
+  "examples": []
+ },
+ "R3 two bookings on one flat at once": {
+  "live_bookings=1 codes=409/201": 11,
+  "loser says: Flat A-102 was just taken by another booking": 1,
+  "bookings_total_for_flat": 20,
+  "bills_after": 93,
+  "live_bookings=1 codes=201/409": 9,
+  "loser says: Flat A-104 was just taken by another booking": 1,
+  "loser says: Flat A-301 is Booked": 1,
+  "loser says: Flat A-404 was just taken by another booking": 1,
+  "loser says: Flat A-501 was just taken by another booking": 1,
+  "loser says: Flat A-602 was just taken by another booking": 1,
+  "loser says: Flat A-603 was just taken by another booking": 1,
+  "loser says: Flat A-701 was just taken by another booking": 1,
+  "loser says: Flat A-702 was just taken by another booking": 1,
+  "loser says: Flat A-704 was just taken by another booking": 1,
+  "loser says: Flat A-804 was just taken by another booking": 1,
+  "loser says: Flat B-302 was just taken by another booking": 1,
+  "loser says: Flat B-601 was just taken by another booking": 1,
+  "loser says: Flat B-701 was just taken by another booking": 1,
+  "loser says: Flat B-703 was just taken by another booking": 1,
+  "loser says: Flat B-704 was just taken by another booking": 1,
+  "loser says: Flat V5 was just taken by another booking": 1,
+  "loser says: Flat V11 is Booked": 1,
+  "loser says: Flat C-203 was just taken by another booking": 1,
+  "loser says: Flat C-304 was just taken by another booking": 1
+ },
+ "R4 same waiver approved twice at once (+ approve vs reject)": {
+  "codes=200/409 approval_audits=1": 8,
+  "loser says: Already approved": 20,
+  "approve/reject codes=409/200 final=Rejected cn=False": 20,
+  "codes=409/200 approval_audits=1": 12
+ },
+ "R5 two waivers approved at once": {
+  "codes=200/200 distinct_cn=True": 20
+ },
+ "R5 duplicate credit-note numbers": 0,
+ "R6 stage completed twice at once": {
+  "codes=409/200 dup_bills=0 dup_gst_parts=0": 2,
+  "bills_raised_total": 175,
+  "bookings_in_towers": 194,
+  "codes=200/409 dup_bills=0 dup_gst_parts=0": 4
+ },
+ "R9 direct duplicate ledger (booking, seq) insert": "refused: DuplicateKeyError",
+ "R10 direct duplicate waiver_number": "refused: DuplicateKeyError",
+ "R10 direct duplicate cn_number": "refused: DuplicateKeyError"
+}
+TRIAGE DONE

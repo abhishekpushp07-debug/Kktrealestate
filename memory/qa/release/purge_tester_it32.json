@@ -1,0 +1,65 @@
+{
+ "plan": {
+  "customers": [
+   "CUST-2627-7918",
+   "CUST-2627-7916",
+   "CUST-2627-7915",
+   "CUST-2627-7917"
+  ],
+  "bookings": [
+   "BK-2627-3281",
+   "BK-2627-3280"
+  ],
+  "receipts": [
+   "KKT/2627/51408",
+   "KKT/2627/51409",
+   "KKT/2627/51410",
+   "KKT/2627/51411"
+  ],
+  "documents": [
+   "P5/2627/00021",
+   "KKT/INV/2627/00023",
+   "P5/2627/00019",
+   "P5/2627/00020"
+  ],
+  "views": 2,
+  "flats": [
+   "OR-504",
+   "OR-903"
+  ]
+ },
+ "counts": {
+  "customer_summaries": 4,
+  "generated_documents": 4,
+  "leads": 2,
+  "ledger_entries": 6,
+  "notifications": 2,
+  "payments": 4,
+  "report_views": 2,
+  "bookings": 2,
+  "customers": 4
+ },
+ "skips_registered": 14,
+ "flats_available": true,
+ "flat_cost_unchanged": true,
+ "totals_before": {
+  "deal": 57647778700,
+  "agreement": 29601121700,
+  "p5": 28046657000,
+  "received": 36764477600,
+  "balance_due": 4746841600,
+  "bookings": 82,
+  "booked": 82,
+  "available": 100
+ },
+ "totals_after": {
+  "deal": 55799378700,
+  "agreement": 28752721700,
+  "p5": 27046657000,
+  "received": 36764465100,
+  "balance_due": 4738446600,
+  "bookings": 80,
+  "booked": 80,
+  "available": 102
+ }
+}

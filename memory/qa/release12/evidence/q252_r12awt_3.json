@@ -1,0 +1,108 @@
+{
+ "q252": {
+  "screens": {
+   "bookings list": {
+    "base_p95": 55.9,
+    "app_load_p95": 79.9,
+    "change_pct": 42.9,
+    "web_load_p95": 1901.9,
+    "web_change_pct": 3302.3,
+    "n": [
+     842,
+     779
+    ]
+   },
+   "booking detail": {
+    "base_p95": 12.3,
+    "app_load_p95": 23.7,
+    "change_pct": 92.7,
+    "web_load_p95": 1455.3,
+    "web_change_pct": 11731.7,
+    "n": [
+     842,
+     779
+    ]
+   },
+   "project page": {
+    "base_p95": 20.0,
+    "app_load_p95": 44.6,
+    "change_pct": 123.0,
+    "web_load_p95": 1709.2,
+    "web_change_pct": 8446.0,
+    "n": [
+     842,
+     779
+    ]
+   },
+   "inventory grid": {
+    "base_p95": 8.8,
+    "app_load_p95": 14.0,
+    "change_pct": 59.1,
+    "web_load_p95": 1350.9,
+    "web_change_pct": 15251.1,
+    "n": [
+     842,
+     779
+    ]
+   },
+   "Home": {
+    "base_p95": 11.0,
+    "app_load_p95": 19.4,
+    "change_pct": 76.4,
+    "web_load_p95": 2243.7,
+    "web_change_pct": 20297.3,
+    "n": [
+     842,
+     779
+    ]
+   },
+   "reports hub": {
+    "base_p95": 38.1,
+    "app_load_p95": 54.1,
+    "change_pct": 42.0,
+    "web_load_p95": 1624.9,
+    "web_change_pct": 4164.8,
+    "n": [
+     842,
+     779
+    ]
+   },
+   "booking wizard grid": {
+    "base_p95": 9.0,
+    "app_load_p95": 17.0,
+    "change_pct": 88.9,
+    "web_load_p95": 1538.8,
+    "web_change_pct": 16997.8,
+    "n": [
+     842,
+     779
+    ]
+   }
+  },
+  "all_base_p95": 48.1,
+  "all_load_p95": 53.3,
+  "all_change_pct": 10.8,
+  "all_web_load_p95": 1854.0,
+  "all_web_change_pct": 3754.5,
+  "load_calls": {
+   "429": 639,
+   "200": 2541
+  },
+  "web_calls": {
+   "200": 2456
+  },
+  "devices": 20,
+  "reconnects": 0
+ },
+ "calls": {
+  "report": 1917,
+  "drill": 1263
+ },
+ "slow_down_by": {
+  "report: The owner app is busy \u2014 try again in a few seconds": 575,
+  "drill: The owner app is busy \u2014 try again in a few seconds": 64
+ },
+ "drill_share": 0.397,
+ "PASS": false,
+ "PLAN_le_10pct": false
+}

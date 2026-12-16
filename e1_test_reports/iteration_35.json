@@ -1,0 +1,21 @@
+{
+ "passed": 5,
+ "failed": 1,
+ "retest_needed": true,
+ "bugs": [
+  {"severity": "medium", "criterion": "Quick regression of fixed HIGH items (3p-tower-stage-plan)",
+   "title": "Stage plan picker only loads the first 200 construction stages; with more, plan order shows blank rows that can't be cleared and newer stages can't be picked",
+   "evidence": "Check 3p-tower-stage-plan failed twice (same spot): after picking a new tower and unticking every stage, the Order box still shows 4 rows with no stage name (tsp-order-1 count 1, expected 0). Screenshot 3p-tower-stage-plan-failure.png. StagePlanTemplates.jsx useStages calls GET /master/construction-stages?page_size=200. curl: page 1 gives 200 items, page 2 gives 10 more (total 210, 18 are not tscheck). Stages after #200 have no name in the picker and can't be ticked. Most of the extra stages are tester residue that purge_tester.py does not remove (count stayed at 205 after the purge). But the 200 cap is a real limit: load every page, or let purge_tester remove tscheck construction stages."}
+ ],
+ "action_items": [
+  {"type": "tester_residue", "detail": "purge_tester.py does not remove tscheck-3p-* construction stages (210 stages now). Either add them to the purge or remove the 200 cap, then re-run 3p-tower-stage-plan."}
+ ],
+ "checks": [
+  {"criterion": "Backend 3P suite", "name": "test_tscheck_3p_*.py", "lane": "backend", "status": "passed", "evidence": "5 passed, 1 skipped"},
+  {"criterion": "REQ-556 stale list line", "name": "3p-catalogue-stale-line", "lane": "browser", "status": "passed", "evidence": "Check extended: the old first wait timed out. (b) No reload: clock moved 45 s on, back then forward to the form, /api/catalogues gives 500, the line 'List may be out of date' shows and Salutation still has options. Refresh with the route restored clears it. (a) Reload with 500: the line shows and Salutation still has options. Refresh clears it."},
+  {"criterion": "JRN-339 booked flat via link", "name": "3p-booked-flat-link", "lane": "browser", "status": "passed", "evidence": "New check. ?flat=<Booked tscheck flat>&customer_id: shows 'This flat is already booked — pick another flat'. Customer is preselected, project and tower are filled, the grid is open, no flat is preselected. Picking the Available flat clears the warning. ?flat=<Available flat>: the flat is preselected, with no warning and no grid."},
+  {"criterion": "JRN-339 booked flat (existing)", "name": "3p-booked-flat-no-price-panel", "lane": "browser", "status": "passed", "evidence": "Re-ran unchanged: no set-price panel shows for the booked flat"},
+  {"criterion": "Quick regression of fixed HIGH items", "name": "3p-customer-create-edit", "lane": "browser", "status": "passed", "evidence": "Re-ran unchanged. The 409 in the console is the expected duplicate check."},
+  {"criterion": "Quick regression of fixed HIGH items", "name": "3p-tower-stage-plan", "lane": "browser", "status": "failed", "evidence": "tsp-order-1 is still there after unticking all stages: 4 blank-named rows. The stage list has more than the 200 the picker loads (see bug)."}
+ ]
+}

@@ -1,0 +1,20 @@
+{
+  "phase": "prepublish-smoke (5S, main 3112c6e) — read-only",
+  "passed": 6,
+  "failed": 0,
+  "retest_needed": false,
+  "bugs": [],
+  "action_items": [
+    {"type": "note", "severity": "low", "detail": "Read-only smoke: I added no backend pytest files because the briefing said to change nothing. API health was confirmed with GET /api/openapi.json (200) and /api/auth/login."},
+    {"type": "note", "severity": "low", "detail": "Universal: the sections loading on scroll was checked by scrolling. The browser print dialog itself was not opened. The server-built book PDF had 106 pages, and its extracted text contains '₹' 4780 times."},
+    {"type": "note", "severity": "low", "detail": "Residue from this run: one Universal book job (whole-project PDF) and one Test storage click, as the briefing allowed. No data rows were created, edited or deleted. The flat type and floor template forms were opened and then closed without saving."}
+  ],
+  "checks": [
+    {"criterion": "Login and Home load (S3: WebP images, PostHog deferred)", "name": "5s-login-home-webp", "lane": "browser", "status": "passed", "evidence": "Login loads elite_gate.webp (bg), kkt_logo_night.webp and kkt_logo_day.webp, all 200. Admin login reaches the Home page and shows ₹ tiles. Error toasts: 0. No posthog script tag at first paint (deferred)."},
+    {"criterion": "Universal report (S2-R: sections mount on scroll)", "name": "5s-universal-lazy-and-book", "lane": "browser", "status": "passed", "evidence": "On first paint 3 sections are mounted and 8 are lazy placeholders. After scrolling, 11 are mounted and 0 are lazy. Ties to ledger ✓. 8 sections show non-zero ₹. Book PDF: 'Whole-project book · 106 pages · 1151 KB', downloaded file starts with %PDF (1,178,338 bytes), 4780 ₹ in its text."},
+    {"criterion": "Reports hub and v3 tiles", "name": "5s-reports-hub-tiles-export", "lane": "browser", "status": "passed", "evidence": "outstanding=₹13.67 Cr; plan-position=₹51.15 Cr; booking-health=₹2.52 Cr; stage-bills=₹13.52 Cr. Exporting Stage bills to Excel downloaded stage-bills.xlsx (5906 bytes, PK zip)."},
+    {"criterion": "Booking, Customer 360 and Payment dues", "name": "5s-booking-c360-dues", "lane": "browser", "status": "passed", "evidence": "BK-2526-3872 (SGH C-1002) shows 'Saleable area 1450 sq.ft' and a 10-stage payment plan with DM bills. The Bills & Receipts tab renders. Customer 360 renders tabs and ₹. Payment dues list ₹13,67,07,714 · Ties to ledger ✓. Error toasts: 0. A first run failed only because my regex was wrong (sq.ft); I fixed the check and it passed on rerun."},
+    {"criterion": "Masters: flat type and floor template screens", "name": "5s-masters-ft-floor-render", "lane": "browser", "status": "passed", "evidence": "The flat type New form shows Name, Code, BHK, Saleable, and the Fixed/Rate price choice. 'More details (optional)' is collapsed (details open=false). The floor template form shows an add bar reading 'Add 1 × type'. Nothing was saved."},
+    {"criterion": "System Health → Storage and Speed", "name": "5s-health-storage-speed", "lane": "browser", "status": "passed", "evidence": "Storage test result: 'Storage OK · folder preview · app storage ✓ kkt-media ✓ kkt-docs ✓ kkt-kyc ✓ · 2905 ms'. Routing line: 'Routing: on — self-check via flat-ledger-11--18pq6xp9...'. Backup line: 'Last backup: 11/25/2026, 9:36:11 AM · 17.2 MB · verified ✓ · Copy 1 ✓ · Copy 2 Supabase ✓'. The Speed monitor loads (283 samples, 0 cold starts)."}
+  ]
+}

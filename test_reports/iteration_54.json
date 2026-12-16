@@ -1,0 +1,14 @@
+{
+  "summary": "D5 gate confirmation run on bdb7442/de23874, backend only. (1) The requested targeted pytest selection (test_error_registry, test_refresh_frozen_clock, test_reseed_counters, test_demo_refresh, test_round3 -k 'registry or frozen or reseed or demo or hard_guard') gave 20 passed, 0 failed in 45s. (2) New e1_tests/test_d5_hard_guard_gate.py gave 10/10 passed. It checks: POST /api/admin/reseed on the public preview URL as admin@kkt.in with wrong confirm bodies ('reseed', 'NO', '') returns 400 CONFIRM_REQUIRED, and confirm=RESEED was never sent. ERRORS['DEMO_ONLY']==(403,). hard_guard() is refused when _SEEN_HOSTS is empty, when it holds kkt.billpe.com, when ERP_PUBLIC_URL is a prod host, or when the DB has no demo marker. It returns None for {'x.preview.emergentagent.com'} with a preview ERP_PUBLIC_URL and a demo-marked DB (demo_marked monkeypatched, so the real DB was not touched). An ApiError(403,'DEMO_ONLY') sent through server.app's exception handlers returns a status that is in the registry. The full suite and the timing p95 were not re-run, as instructed.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": ["/app/backend/e1_tests/test_d5_hard_guard_gate.py", "/app/test_reports/pytest/d5_gate.xml"],
+  "action_items": [],
+  "critical_code_review_comments": ["admin.reseed uses __import__('routers.demo_refresh', fromlist=['x']).hard_guard(). It works, but a plain local import would read better. Cosmetic only."],
+  "updated_files": ["/app/backend/e1_tests/test_d5_hard_guard_gate.py"],
+  "success_rate": {"backend": "100%", "frontend": "skipped"},
+  "seed_data_creation": "None. The preview DB was never reseeded.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "The registry dict is errors.ERRORS (not ERROR_CODES). ApiError is imported from utils (core/errors.py). The hard_guard unit tests monkeypatch services.owner_bootstrap._SEEN_HOSTS, the ERP_PUBLIC_URL env and routers.demo_refresh.demo_marked."
+}

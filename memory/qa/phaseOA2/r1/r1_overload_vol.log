@@ -1,0 +1,67 @@
+PASS JRN-672 two phones, same person + filters, same moment, nothing cached → one build (same generated_at), identical answers, matches_website, = website (200, 200, '2026-12-06T11:04:13.146887+00:00', '2026-12-06T11:04:13.146887+00:00')
+PASS JRN-674 / Q-255a 1 phone(s) at once, normal pace: catalog + 5 reports + 3 filter changes → 0 × 429, matches_website on every answer {200: 9}
+PASS JRN-674 / Q-255a 2 phone(s) at once, normal pace: catalog + 5 reports + 3 filter changes → 0 × 429, matches_website on every answer {200: 18}
+PASS JRN-674 / Q-255a 3 phone(s) at once, normal pace: catalog + 5 reports + 3 filter changes → 0 × 429, matches_website on every answer {200: 27}
+PASS JRN-678 Report health → ✓ for all 5 live reports, with times, no error [('FIN-1', 304.0), ('FIN-2', 59.6), ('FIN-3', 896.7), ('INV-1', 26.4), ('PRJ-1', 206.5)]
+Exception in thread Thread-7 (device):
+    response = self._make_request(
+    response = conn.getresponse()
+    httplib_response = super().getresponse()
+    response.begin()
+    version, status, reason = self._read_status()
+    raise RemoteDisconnected("Remote end closed connection without"
+http.client.RemoteDisconnected: Remote end closed connection without response
+During handling of the above exception, another exception occurred:
+    resp = conn.urlopen(
+    retries = retries.increment(
+    raise reraise(type(error), error, _stacktrace)
+    raise value.with_traceback(tb)
+    response = self._make_request(
+    response = conn.getresponse()
+    httplib_response = super().getresponse()
+    response.begin()
+    version, status, reason = self._read_status()
+    raise RemoteDisconnected("Remote end closed connection without"
+urllib3.exceptions.ProtocolError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+During handling of the above exception, another exception occurred:
+    self.run()
+    self._target(*self._args, **self._kwargs)
+    r = s.get(L.B + f"{V1}/reports/{rid}", params=app_params(cold_filters(rid, i)), headers={"Authorization": "Bearer " + key},
+    return self.request("GET", url, params=params, **kwargs)
+    resp = self.send(prep, **send_kwargs)
+    r = adapter.send(request, **kwargs)
+    raise ConnectionError(err, request=request)
+requests.exceptions.ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+Exception in thread Thread-4 (device):
+    response = self._make_request(
+    response = conn.getresponse()
+    httplib_response = super().getresponse()
+    response.begin()
+    version, status, reason = self._read_status()
+    raise RemoteDisconnected("Remote end closed connection without"
+http.client.RemoteDisconnected: Remote end closed connection without response
+During handling of the above exception, another exception occurred:
+    resp = conn.urlopen(
+    retries = retries.increment(
+    raise reraise(type(error), error, _stacktrace)
+    raise value.with_traceback(tb)
+    response = self._make_request(
+    response = conn.getresponse()
+    httplib_response = super().getresponse()
+    response.begin()
+    version, status, reason = self._read_status()
+    raise RemoteDisconnected("Remote end closed connection without"
+urllib3.exceptions.ProtocolError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+During handling of the above exception, another exception occurred:
+    self.run()
+    self._target(*self._args, **self._kwargs)
+    r = s.get(L.B + f"{V1}/reports/{rid}", params=app_params(cold_filters(rid, i)), headers={"Authorization": "Bearer " + key},
+    return self.request("GET", url, params=params, **kwargs)
+    resp = self.send(prep, **send_kwargs)
+    r = adapter.send(request, **kwargs)
+    raise ConnectionError(err, request=request)
+requests.exceptions.ConnectionError: ('Connection aborted.', RemoteDisconnected('Remote end closed connection without response'))
+PASS Q-255b / JRN-673 overload → 0 × 5xx; every 429 is SLOW_DOWN with Retry-After; some calls answered 200 {'calls': 262, 'status': {200: 253, 429: 9}, 'slow_down_429': 9, 'slow_down_ms_max': 5032, 'web_status': {'inventory grid:200': 118, 'booking wizard grid:200': 118, 'booking detail:200': 118, 'bookings list:200': 118, 'receipts list:200': 118, 'Home:200': 118, 'website FIN-1:200': 118, 'reports hub:
+PASS JRN-675 during the overload every website request (screens + a website report) answers 2xx, none 429 / SLOW_DOWN {'inventory grid:200': 118, 'booking wizard grid:200': 118, 'booking detail:200': 118, 'bookings list:200': 118, 'receipts list:200': 118, 'Home:200': 118, 'website FIN-1:200': 118, 'reports hub:200': 118, 'project page:200': 118}
+PASS JRN-673 after Retry-After the phone retries and gets its answer 200
+r1_vol rc=0

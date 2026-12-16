@@ -1,0 +1,9 @@
+{
+ "responses": 396,
+ "differences": [],
+ "oldest_bill_ties": [],
+ "n_tie_lines": 0,
+ "noise": 0,
+ "PASS": true
+}
+fin_cmp rc=0

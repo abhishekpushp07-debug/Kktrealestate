@@ -1,0 +1,36 @@
+{
+ "first_call": 200,
+ "phone_calls": 64,
+ "phone_status": {
+  "200": 22,
+  "401": 42
+ },
+ "phone_codes": {
+  "LINK_REVOKED": 42
+ },
+ "phone_share_200": 0.3438,
+ "phone_p95_ms_flood": 164.3,
+ "phone_p95_ms_calm": 386.6,
+ "phone_calm_status": {
+  "200": 18
+ },
+ "fake_calls": 65935,
+ "fake_status": {
+  "401": 62687,
+  "429": 3248
+ },
+ "web_during_status": {
+  "200": 355
+ },
+ "web_p95_base_ms": 139.6,
+ "web_p95_during_ms": 1684.5,
+ "five_xx": 0,
+ "unlink": {
+  "status": 200,
+  "calls_after": 42,
+  "after": {
+   "401 LINK_REVOKED": 42
+  }
+ },
+ "PASS": true
+}

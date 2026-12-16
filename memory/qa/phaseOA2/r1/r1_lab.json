@@ -1,0 +1,140 @@
+{
+ "checks": [
+  {
+   "name": "JRN-672 two phones, same person + filters, same moment, nothing cached \u2192 one build (same generated_at), identical answers, matches_website, = website",
+   "ok": true,
+   "info": [
+    200,
+    200,
+    "2026-12-06T11:06:04.201709+00:00",
+    "2026-12-06T11:06:04.201709+00:00"
+   ]
+  },
+  {
+   "name": "JRN-674 / Q-255a 1 phone(s) at once, normal pace: catalog + 5 reports + 3 filter changes \u2192 0 \u00d7 429, matches_website on every answer",
+   "ok": true,
+   "info": {
+    "200": 9
+   }
+  },
+  {
+   "name": "JRN-674 / Q-255a 2 phone(s) at once, normal pace: catalog + 5 reports + 3 filter changes \u2192 0 \u00d7 429, matches_website on every answer",
+   "ok": true,
+   "info": {
+    "200": 18
+   }
+  },
+  {
+   "name": "JRN-674 / Q-255a 3 phone(s) at once, normal pace: catalog + 5 reports + 3 filter changes \u2192 0 \u00d7 429, matches_website on every answer",
+   "ok": true,
+   "info": {
+    "200": 27
+   }
+  },
+  {
+   "name": "JRN-678 Report health \u2192 \u2713 for all 5 live reports, with times, no error",
+   "ok": true,
+   "info": [
+    [
+     "FIN-1",
+     44.2
+    ],
+    [
+     "FIN-2",
+     6.7
+    ],
+    [
+     "FIN-3",
+     119.0
+    ],
+    [
+     "INV-1",
+     4.7
+    ],
+    [
+     "PRJ-1",
+     33.7
+    ]
+   ]
+  },
+  {
+   "name": "JRN-677 a receipt that changes a due \u2192 the phone's FIN-3 shows the new due (not the reused old figure) and = website",
+   "ok": true,
+   "info": [
+    201,
+    "{'id': '58f11681-6b96-424e-82a9-ff7a886be3d8', 'company_id': '182de9cf-682c-4b2b-9ded-57c88e7d418f', 'created_at': '2026",
+    13670571400,
+    13670139300
+   ]
+  },
+  {
+   "name": "Q-255b / JRN-673 overload \u2192 0 \u00d7 5xx; every 429 is SLOW_DOWN with Retry-After; some calls answered 200",
+   "ok": true,
+   "info": {
+    "calls": 500,
+    "status": {
+     "200": 500
+    },
+    "slow_down_429": 0,
+    "slow_down_ms_max": 0,
+    "web_status": {
+     "bookings list:200": 112,
+     "receipts list:200": 112,
+     "inventory grid:200": 112,
+     "website FIN-1:200": 112,
+     "booking wizard grid:200": 112,
+     "reports hub:200": 112,
+     "booking detail:200": 112,
+     "Home:200": 112,
+     "project page:200": 112
+    }
+   }
+  },
+  {
+   "name": "JRN-675 during the overload every website request (screens + a website report) answers 2xx, none 429 / SLOW_DOWN",
+   "ok": true,
+   "info": {
+    "bookings list:200": 112,
+    "receipts list:200": 112,
+    "inventory grid:200": 112,
+    "website FIN-1:200": 112,
+    "booking wizard grid:200": 112,
+    "reports hub:200": 112,
+    "booking detail:200": 112,
+    "Home:200": 112,
+    "project page:200": 112
+   }
+  }
+ ],
+ "q255a": {
+  "1": {
+   "200": 9
+  },
+  "2": {
+   "200": 18
+  },
+  "3": {
+   "200": 27
+  }
+ },
+ "overload": {
+  "calls": 500,
+  "status": {
+   "200": 500
+  },
+  "slow_down_429": 0,
+  "slow_down_ms_max": 0,
+  "web_status": {
+   "bookings list:200": 112,
+   "receipts list:200": 112,
+   "inventory grid:200": 112,
+   "website FIN-1:200": 112,
+   "booking wizard grid:200": 112,
+   "reports hub:200": 112,
+   "booking detail:200": 112,
+   "Home:200": 112,
+   "project page:200": 112
+  }
+ },
+ "PASS": true
+}

@@ -1,0 +1,22 @@
+{
+  "phase": "AP1 owner app (Expo web preview)",
+  "passed": 7,
+  "failed": 0,
+  "retest_needed": false,
+  "bugs": [],
+  "action_items": [
+    {"type": "note", "severity": "low", "detail": "Revoke from the website reaches the app only while it is inside (Home polls GET /lock-state every 15 s, per requirement line 23). If the app sits on the linked cover, the revoke shows up at the next app call (e.g. the PIN entry), not on its own within 15 s. This matches the spec. The revoke check was run with the app on Home."},
+    {"type": "improvement", "severity": "low", "detail": "At 390 px width the large ₹ figures on Home are cut off with an ellipsis (₹13,67,05,… / ₹58,74,72,…). adjustsFontSizeToFit does not work on web. The full values are in the DOM: ₹13,67,05,714, ₹58,74,72,709."},
+    {"type": "note", "severity": "low", "detail": "Approve and revoke were done through the website API (/api/owner-app/admin/links/{id}/approve|revoke as the KKT Owner staff login). The Settings → Owner app card was not clicked. Website staff sign-in lock/unlock was done the same way, through POST /api/auth/staff/login with an empty code/phone (the same call the PIN box makes)."},
+    {"type": "note", "severity": "low", "detail": "During check development about 3 wrong EL tries happened in the hidden-PIN check: typed digits ran together into a 10-digit try. No device block followed. Final state: KKT unlocked (admin@kkt.in login 200), 0 pending and 0 linked owner-app phones."}
+  ],
+  "checks": [
+    {"criterion": "Owner-app API: link/approve/me/catalog, bad PIN refused, lock→unlock via app, panic locks company, revoke ends link", "name": "backend/e1_tests/test_tscheck_ap1_owner_app.py", "lane": "backend", "status": "passed", "evidence": "5 passed. POST /owner-app/v1/link→poll_secret; admin approve 200; GET /link→token; /me 200; /catalog 200; bad pin link 4xx; after EL lock /me !=200, POST /unlock {pin:10-digit} 200 then staff login 200; POST /panic 200 → staff login 409, /me 409; revoke → /lock-state 401"},
+    {"criterion": "Unlinked cover hides everything (JRN-821)", "name": "ap1-unlinked-cover", "lane": "browser", "status": "passed", "evidence": "Only the Devanagari title and 'Link this phone' are shown, no other text. Swipe changed 'श्री राम' → 'माँ दुर्गा'."},
+    {"criterion": "Link flow (JRN-822)", "name": "ap1-link-flow", "lane": "browser", "status": "passed", "evidence": "KK0001/9876598001/482916 → link-waiting → approve → linked cover with only the title, no 'Link this phone'. Link revoked afterwards (200)."},
+    {"criterion": "Hidden PIN (JRN-823)", "name": "ap1-hidden-pin-home", "lane": "browser", "status": "passed", "evidence": "Wrong PIN /unlock {ok:false}, the visible text did not change. Right PIN {ok:true} → 'KKT Constructions', 'As of 12 Dec 2026, 6:36 pm', 10 cards fin-1..history: ₹13,67,05,714, ₹0, ₹12,93,88,060, 79, 149, 35.7%, 0, ₹58,74,72,709, ₹1,27,91,781, 71. A card tap shows जल्द आ रहा है."},
+    {"criterion": "Real company lock → app cover, then unlock (JRN-824)", "name": "ap1-lock-to-cover-unlock", "lane": "browser", "status": "passed", "evidence": "Lock code sent from the staff PIN box path (409). App left Home for the cover within 25 s. Staff login while locked 409. 10-digit code typed on the cover → staff login 200. Right PIN → Home again."},
+    {"criterion": "Owner panic from the app (JRN-825)", "name": "ap1-owner-panic-unlink", "lane": "browser", "status": "passed", "evidence": "Settings → Unlink → confirm title 'पूरी कंपनी लॉक करें?' → OK → empty cover with 'Link this phone'. Staff login 409. Unlock code 200. admin@kkt.in login 200. Link is no longer in the linked list. (The first run failed only on the test's own rate limit, 429 on owner login in the post-check. It passed on rerun.)"},
+    {"criterion": "Revoke from the website wipes the app", "name": "ap1-revoke-wipes-app", "lane": "browser", "status": "passed", "evidence": "Linked, approved, Home open → revoke 200 → app shows the empty cover with 'Link this phone' within 25 s."}
+  ]
+}

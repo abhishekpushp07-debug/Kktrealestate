@@ -1,0 +1,22 @@
+merge oa2r5 = ffd6fcf (parent pre-merge-oa2r5 2b34963)
+deps diff (requirements.txt, package.json, yarn.lock):
+frontend files changed: 0
+backend: stopped
+backend: started
+boot ok after 4x2s: {"status":"ok","db":"ok","db_ping_ms":0.83,"service":"kkt-erp","version":"11.0.0","build":"ffd6fcf","uptime_s":7,"startup":{"phase":"done","done":true,"started_at":"2026-12-08T07:5
+openapi 200 744202B
+snap oa2r5_post 07:56:58
+== DB diff pre -> post (control: a plain restart writes speed_samples +1; job_runs grows ~9/min)
+# 2026-12-08T07:56:18.830Z -> 2026-12-08T07:56:58.476Z (140 -> 140 collections)
+count speed_samples: 44802 -> 44803 (+1)
+== served build
+HEAD ffd6fcf · served static/js/main.31717cfe.js · fresh static/js/main.31717cfe.js
+SERVED == FRESH
+served rc=0
+health after: {"status":"ok","db":"ok","db_ping_ms":0.83,"service":"kkt-erp","version":"11.0.0","build":"ffd6fcf","uptime_s":68,"startup":{"phase":"done","done":true,"started
+wt ffd6fcf
+own sa: 96 passed, 2 warnings in 78.34s (0:01:18) EXIT 0
+own rs: 96 passed, 2 warnings in 79.02s (0:01:19) EXIT 0
+isolation: # Isolation proof — PASS 5xx / errors: 0  EXIT 0
+wt status: 0; /app status: 0
+GATE DONE 08:02:55

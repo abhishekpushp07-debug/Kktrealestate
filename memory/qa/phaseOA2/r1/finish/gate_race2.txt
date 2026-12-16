@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+              ^^^^^^^^^^^^^^^^^
+PASS TURN-like random kills while waiting: {'ok': 4841, 'cancelled': 4155, '429': 4} → sem value 1/1, running 0, waiting 0, queued waiters 0, peak 1, next normal call got in after 0.01 ms
+PASS TURN-like kills at the timeout edge: {'ok': 976, 'cancelled': 1737, '429': 3287} → sem value 1/1, running 0, waiting 0, queued waiters 0, peak 1, next normal call got in after 0.01 ms
+PASS TURN-like kills with no delay: {'cancelled': 6300, 'ok': 2700} → sem value 1/1, running 0, waiting 0, queued waiters 0, peak 1, next normal call got in after 0.01 ms
+PASS TURN-like full line + kills: {'429': 6800, 'ok': 869, 'cancelled': 331} → sem value 1/1, running 0, waiting 0, queued waiters 0, peak 1, next normal call got in after 0.01 ms
+PASS wake-up edge max=1 × 2000: {'cancelled': 2499, 'ok': 3501} → sem value 1/1, running 0, waiting 0, queued waiters 0
+PASS COLD-like random kills while waiting: {'ok': 5083, 'cancelled': 3917} → sem value 2/2, running 0, waiting 0, queued waiters 0, peak 2, next normal call got in after 0.01 ms
+PASS COLD-like kills at the timeout edge: {'ok': 1946, 'cancelled': 1595, '429': 2459} → sem value 2/2, running 0, waiting 0, queued waiters 0, peak 2, next normal call got in after 0.01 ms
+PASS COLD-like kills with no delay: {'cancelled': 6300, 'ok': 2700} → sem value 2/2, running 0, waiting 0, queued waiters 0, peak 2, next normal call got in after 0.01 ms
+PASS COLD-like full line + kills: {'429': 6600, 'ok': 1151, 'cancelled': 249} → sem value 2/2, running 0, waiting 0, queued waiters 0, peak 2, next normal call got in after 0.01 ms
+PASS wake-up edge max=2 × 2000: {'cancelled': 1499, 'ok': 4501} → sem value 2/2, running 0, waiting 0, queued waiters 0
+GATE_RACE PASS 10/10

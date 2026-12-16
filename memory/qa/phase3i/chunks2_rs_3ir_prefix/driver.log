@@ -1,0 +1,48 @@
+chunk 0 start 02:29:42 0489602:3675999 · /app free 3847 MB
+about to fork child process, waiting until server is ready for connections.
+forked process: 263262
+child process started successfully, parent exiting
+{ ok: 1 }
+rs up + restored 02:30:19
+chunk 0: ================== 41 passed, 2 warnings in 243.59s (0:04:03) ================== 
+chunk 1 start 02:35:29 0489602:3675999 · /app free 4377 MB
+chunk 1: ======================== 13 passed, 2 warnings in 3.03s ======================== ======================== 12 passed, 2 warnings in 1.74s ======================== 
+chunk 2 start 02:37:42 0489602:3675999 · /app free 4377 MB
+chunk 2: ======================= 27 passed, 2 warnings in 51.95s ======================== 
+chunk 3 start 02:39:38 0489602:3675999 · /app free 4377 MB
+chunk 3: ======================= 106 passed, 2 warnings in 24.40s ======================= 
+chunk 4 start 02:41:08 0489602:3675999 · /app free 4377 MB
+chunk 4: ======================== 20 passed, 2 warnings in 2.09s ======================== ============================== 1 skipped in 0.96s ============================== 
+chunk 5 start 02:43:19 0489602:3675999 · /app free 4377 MB
+chunk 5: ======================= 101 passed, 1 warning in 42.14s ======================== 
+chunk 6 start 02:45:06 0489602:3675999 · /app free 4377 MB
+chunk 6: ================== 124 passed, 4 warnings in 66.76s (0:01:06) ================== 
+chunk 7 start 02:47:19 0489602:3675999 · /app free 4376 MB
+chunk 7: ======================== 22 passed, 1 warning in 40.60s ======================== 
+chunk 8 start 02:49:06 0489602:3675999 · /app free 4376 MB
+chunk 8: ======================== 47 passed, 1 warning in 10.82s ======================== 
+chunk 9 start 02:50:23 0489602:3675999 · /app free 4376 MB
+chunk 9: ======================= 120 passed in 141.76s (0:02:21) ======================== 
+chunk 10 start 02:53:50 0489602:3675999 · /app free 4376 MB
+chunk 10: ================== 72 passed, 3 warnings in 76.65s (0:01:16) =================== 
+chunk 11 start 02:56:14 0489602:3675999 · /app free 4376 MB
+chunk 11: ======================== 46 passed, 1 warning in 24.14s ======================== ========================= 5 passed in 87.92s (0:01:27) ========================= =================== 3 passed, 1 warning in 71.29s (0:01:11) ==================== 
+chunk 12 start 03:02:27 0489602:3675999 · /app free 4376 MB
+chunk 12: ======================= 39 passed, 3 warnings in 20.17s ======================== ============================== 1 passed in 3.98s =============================== 
+chunk 13 start 03:05:01 0489602:3675999 · /app free 4376 MB
+chunk 13: ================== 1 failed, 47 passed, 10 warnings in 19.63s ================== 
+chunk 14 start 03:06:28 0489602:3675999 · /app free 4376 MB
+chunk 14: ======================== 12 passed, 1 warning in 6.57s ========================= ============================== 3 passed in 1.45s =============================== 
+chunk 15 start 03:08:46 0489602:3675999 · /app free 4376 MB
+chunk 15: ======================== 26 passed, 1 warning in 6.56s ========================= 
+chunk 16 start 03:09:59 0489602:3675999 · /app free 4376 MB
+chunk 16: ============================== 12 passed in 8.15s ============================== ======================== 2 passed, 2 warnings in 1.00s ========================= ========================= 4 passed, 1 warning in 1.94s ========================= ============================== 1 passed in 58.49s ============================== 
+chunk 17 start 03:15:24 0489602:3675999 · /app free 4376 MB
+chunk 17: ======================== 42 passed, 2 warnings in 6.54s ======================== 
+chunk 18 start 03:16:36 0489602:3675999 · /app free 4376 MB
+chunk 18: ============ 24 passed, 3 skipped, 2 warnings in 174.47s (0:02:54) ============= 
+chunk 19 start 03:20:37 0489602:3675999 · /app free 4376 MB
+chunk 19: ======================== 17 passed, 5 warnings in 4.76s ======================== 
+chunk 20 start 03:21:48 0489602:3675999 · /app free 4376 MB
+chunk 20: ============================== 4 passed in 1.02s =============================== 
+ALL CHUNKS DONE 03:22:58

@@ -1,0 +1,51 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 17%]
+........................................................................ [ 34%]
+........................................................................ [ 51%]
+.......................................................................F [ 68%]
+.F...................................................................... [ 85%]
+...................................F........................             [100%]
+[3S] real File & media storage writes this suite: 0
+[3SB] real Supabase writes this suite: 0
+
+=================================== FAILURES ===================================
+_________________________ test_backend_imports_sorted __________________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_format_gate.py:31: in test_backend_imports_sorted
+    assert r.returncode == 0, r.stdout[-2000:]
+E   AssertionError: server.py:14:1: I001 [*] Import block is un-sorted or un-formatted
+E     Found 1 error.
+E     [*] 1 fixable with `--fix`.
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/root/.venv/bin/python', '-m', 'ruff', 'check', '--select', 'I', '--output-format', 'concise',...py:14:1: I001 [*] Import block is un-sorted or un-formatted\nFound 1 error.\n[*] 1 fixable with `--fix`.\n', stderr='').returncode
+______________________ test_no_source_line_over_160_chars ______________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_format_gate.py:49: in test_no_source_line_over_160_chars
+    assert not long, f"{len(long)} lines > {MAX_LINE} chars: {long[:20]}"
+E   AssertionError: 1 lines > 160 chars: ['routers/history.py:78']
+E   assert not ['routers/history.py:78']
+_______________ test_every_code_registered_with_matching_status ________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_error_registry.py:36: in test_every_code_registered_with_matching_status
+    assert not unregistered, f"unregistered error codes: {unregistered} (add to errors.py)"
+E   AssertionError: unregistered error codes: ['BAD_CURSOR'] (add to errors.py)
+E   assert not ['BAD_CURSOR']
+=============================== warnings summary ===============================
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+../../root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854
+  /root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854: DeprecationWarning: 'crypt' is deprecated and slated for removal in Python 3.13
+    from crypt import crypt as _crypt
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_format_gate.py::test_backend_imports_sorted - AssertionErro...
+FAILED tests/test_format_gate.py::test_no_source_line_over_160_chars - Assert...
+FAILED tests/test_error_registry.py::test_every_code_registered_with_matching_status
+3 failed, 417 passed, 2 warnings in 380.45s (0:06:20)
+EXIT 1

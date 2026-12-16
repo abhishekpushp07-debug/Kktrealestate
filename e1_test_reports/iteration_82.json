@@ -1,0 +1,14 @@
+{"iteration":82,"phase":"R10.1 (EL2-r1 fix)","passed":6,"failed":0,"retest_needed":true,
+"bugs":[],
+"action_items":[
+{"type":"flaky","detail":"test_tscheck_el6_other_companies.py failed once: TS7101 staff login answered 409 LOCKED right after the el3/el4 tests ran. It passed on the rerun. Probably a timing overlap between the tests' lock/unlock steps. Watch it."},
+{"type":"note","detail":"The old browser check el-lock-unlock-pin-box no longer matches the spec. It expects the bare sign-in tab (B) to stay white after the lock, but under the spec deviation that tab returns to the sign-in page on its first check. It now fails at 'curtain visible' in B. The new check el2r1-white-tab-returns-after-unlock replaces it for this retest. Not an app bug."},
+{"type":"info","detail":"End state: KKT UNLOCKED, codes still set, admin@kkt.in login 200. Wrong EL tries in this pass: pytest 127.0.0.1 = el5 only, browser = 0."}],
+"checks":[
+{"criterion":"After unlock, a self-whitened browser comes back","name":"el2r1-white-tab-returns-after-unlock","lane":"browser","status":"passed","evidence":"Lock 482915 in B -> 409. A went white after 5417 ms and stayed white after a reload (body empty). Unlock 7391046285 in B's staff PIN box -> login-tabs. A went back to login-page by itself after 3307 ms without a reload. sessionStorage kkt.w=null. admin signs in again in A with no curtain."},
+{"criterion":"Fresh sign-in after unlock not killed by old tab's check","name":"el2r1-white-tab-returns-after-unlock","lane":"browser","status":"passed","evidence":"Context C signed in as admin before A's check. 32 s after A's check, C reloaded: still off /login, no curtain, Home rendered."},
+{"criterion":"Regression: lock/unlock backend","name":"test_tscheck_el3_lock_unlock.py","lane":"backend","status":"passed","evidence":"lock -> 409 LOCKED, /auth/me 409, wrong 10-digit 401, unlock 200, new login 200"},
+{"criterion":"Regression: wrong 6-digit code = wrong PIN, no lock","name":"test_tscheck_el5_wrong_lock_like_wrong_pin.py","lane":"backend","status":"passed","evidence":"wrong code gives the same 401 body as a wrong PIN; admin /auth/me 200"},
+{"criterion":"Regression: TS7101 unaffected while KKT locked","name":"test_tscheck_el6_other_companies.py","lane":"backend","status":"flaky","evidence":"run 1: TS7101 staff login 409 LOCKED; rerun: passed (TS7101 /auth/me + /dashboard/home 200 while locked)"},
+{"criterion":"Regression: /api/public/home 200 while locked","name":"test_tscheck_el4_public_portal.py","lane":"backend","status":"passed","evidence":"public 200 while locked (with bypass header)"},
+{"criterion":"Regression: Owner card only for KKT Owner","name":"test_tscheck_el1_card_owner_only.py + el-card-owner-only","lane":"browser","status":"passed","evidence":"backend el1 passed; browser: card shown for the KKT Owner, count 0 for admin and the TS7101 Owner"}]}

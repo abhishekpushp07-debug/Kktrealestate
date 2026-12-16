@@ -1,0 +1,374 @@
+{
+ "r1_glass_folder_money_via_tab": {
+  "pairs": 13,
+  "below": 0,
+  "worst": [
+   {
+    "text": "FIN-1",
+    "size": 11,
+    "figure": false,
+    "ratio": 5.97,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "FIN-2",
+    "size": 11,
+    "figure": false,
+    "ratio": 5.97,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "FIN-3",
+    "size": 11,
+    "figure": false,
+    "ratio": 5.98,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "r1_glass_folder_money": {
+  "pairs": 13,
+  "below": 0,
+  "worst": [
+   {
+    "text": "FIN-1",
+    "size": 11,
+    "figure": false,
+    "ratio": 5.97,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "FIN-2",
+    "size": 11,
+    "figure": false,
+    "ratio": 5.97,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "FIN-3",
+    "size": 11,
+    "figure": false,
+    "ratio": 5.98,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "r1_glass_orb_sheet": {
+  "pairs": 9,
+  "below": 0,
+  "worst": [
+   {
+    "text": "FIN-1",
+    "size": 11,
+    "figure": false,
+    "ratio": 5.88,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "FIN-2",
+    "size": 11,
+    "figure": false,
+    "ratio": 5.88,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Received this month",
+    "size": 12,
+    "figure": false,
+    "ratio": 7.06,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "r1_glass_filter_sheet": {
+  "pairs": 10,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Done",
+    "size": 15,
+    "figure": false,
+    "ratio": 5.1,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Ye (YE)",
+    "size": 15,
+    "figure": false,
+    "ratio": 11.38,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "tscheck-a6 Project (TSA6)",
+    "size": 15,
+    "figure": false,
+    "ratio": 12.09,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "r1_night_folder_money_via_tab": {
+  "pairs": 13,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Received this month",
+    "size": 12,
+    "figure": false,
+    "ratio": 7.64,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Balance due",
+    "size": 12,
+    "figure": false,
+    "ratio": 8.53,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "FIN-1",
+    "size": 11,
+    "figure": false,
+    "ratio": 8.84,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "r1_night_folder_money": {
+  "pairs": 13,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Received this month",
+    "size": 12,
+    "figure": false,
+    "ratio": 7.64,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Balance due",
+    "size": 12,
+    "figure": false,
+    "ratio": 8.53,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "FIN-1",
+    "size": 11,
+    "figure": false,
+    "ratio": 8.84,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "r1_night_orb_sheet": {
+  "pairs": 9,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Received this month",
+    "size": 12,
+    "figure": false,
+    "ratio": 6.65,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Balance due",
+    "size": 12,
+    "figure": false,
+    "ratio": 7.16,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "₹13,67,05,714",
+    "size": 22,
+    "figure": true,
+    "ratio": 12.83,
+    "need": 7.0,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "r1_night_filter_sheet": {
+  "pairs": 10,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Done",
+    "size": 15,
+    "figure": false,
+    "ratio": 5.35,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Cancel",
+    "size": 15,
+    "figure": false,
+    "ratio": 11.04,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Clear",
+    "size": 13,
+    "figure": false,
+    "ratio": 11.14,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "r1_pearl_folder_money_via_tab": {
+  "pairs": 13,
+  "below": 0,
+  "worst": [
+   {
+    "text": "FIN-1",
+    "size": 11,
+    "figure": false,
+    "ratio": 6.25,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "FIN-2",
+    "size": 11,
+    "figure": false,
+    "ratio": 6.25,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "FIN-3",
+    "size": 11,
+    "figure": false,
+    "ratio": 6.25,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "r1_pearl_folder_money": {
+  "pairs": 13,
+  "below": 0,
+  "worst": [
+   {
+    "text": "FIN-1",
+    "size": 11,
+    "figure": false,
+    "ratio": 6.25,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "FIN-2",
+    "size": 11,
+    "figure": false,
+    "ratio": 6.25,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "FIN-3",
+    "size": 11,
+    "figure": false,
+    "ratio": 6.25,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "r1_pearl_orb_sheet": {
+  "pairs": 9,
+  "below": 0,
+  "worst": [
+   {
+    "text": "FIN-1",
+    "size": 11,
+    "figure": false,
+    "ratio": 6.15,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "FIN-2",
+    "size": 11,
+    "figure": false,
+    "ratio": 6.16,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "₹13,67,05,714",
+    "size": 22,
+    "figure": true,
+    "ratio": 12.17,
+    "need": 7.0,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "r1_pearl_filter_sheet": {
+  "pairs": 10,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Done",
+    "size": 15,
+    "figure": false,
+    "ratio": 6.38,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Cancel",
+    "size": 15,
+    "figure": false,
+    "ratio": 12.08,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Ye (YE)",
+    "size": 15,
+    "figure": false,
+    "ratio": 12.38,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ }
+}

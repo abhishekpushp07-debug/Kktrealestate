@@ -1,0 +1,108 @@
+{
+ "q252": {
+  "screens": {
+   "bookings list": {
+    "base_p95": 54.6,
+    "app_load_p95": 69.1,
+    "change_pct": 26.6,
+    "web_load_p95": 1820.5,
+    "web_change_pct": 3234.2,
+    "n": [
+     865,
+     801
+    ]
+   },
+   "booking detail": {
+    "base_p95": 11.1,
+    "app_load_p95": 16.5,
+    "change_pct": 48.6,
+    "web_load_p95": 1258.0,
+    "web_change_pct": 11233.3,
+    "n": [
+     865,
+     801
+    ]
+   },
+   "project page": {
+    "base_p95": 18.8,
+    "app_load_p95": 31.8,
+    "change_pct": 69.1,
+    "web_load_p95": 1984.0,
+    "web_change_pct": 10453.2,
+    "n": [
+     865,
+     801
+    ]
+   },
+   "inventory grid": {
+    "base_p95": 8.3,
+    "app_load_p95": 11.9,
+    "change_pct": 43.4,
+    "web_load_p95": 1482.5,
+    "web_change_pct": 17761.4,
+    "n": [
+     865,
+     801
+    ]
+   },
+   "Home": {
+    "base_p95": 10.2,
+    "app_load_p95": 15.6,
+    "change_pct": 52.9,
+    "web_load_p95": 2203.4,
+    "web_change_pct": 21502.0,
+    "n": [
+     865,
+     801
+    ]
+   },
+   "reports hub": {
+    "base_p95": 36.3,
+    "app_load_p95": 56.7,
+    "change_pct": 56.2,
+    "web_load_p95": 1920.4,
+    "web_change_pct": 5190.4,
+    "n": [
+     865,
+     801
+    ]
+   },
+   "booking wizard grid": {
+    "base_p95": 8.1,
+    "app_load_p95": 14.5,
+    "change_pct": 79.0,
+    "web_load_p95": 1505.2,
+    "web_change_pct": 18482.7,
+    "n": [
+     865,
+     801
+    ]
+   }
+  },
+  "all_base_p95": 47.7,
+  "all_load_p95": 53.2,
+  "all_change_pct": 11.5,
+  "all_web_load_p95": 1984.0,
+  "all_web_change_pct": 4059.3,
+  "load_calls": {
+   "429": 636,
+   "200": 2544
+  },
+  "web_calls": {
+   "200": 2489
+  },
+  "devices": 20,
+  "reconnects": 0
+ },
+ "calls": {
+  "report": 1939,
+  "drill": 1241
+ },
+ "slow_down_by": {
+  "report: The owner app is busy \u2014 try again in a few seconds": 597,
+  "drill: The owner app is busy \u2014 try again in a few seconds": 39
+ },
+ "drill_share": 0.39,
+ "PASS": false,
+ "PLAN_le_10pct": false
+}

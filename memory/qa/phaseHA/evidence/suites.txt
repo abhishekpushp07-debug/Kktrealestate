@@ -1,0 +1,15 @@
+full_sa/shard_1.result.txt: 329 passed, 7 skipped, 3 warnings in 436.92s (0:07:16)
+full_sa/shard_2.result.txt: 444 passed, 2 warnings in 575.68s (0:09:35)
+full_sa/shard_3.result.txt: 425 passed, 4 skipped, 6 warnings in 617.31s (0:10:17)
+full_sa/shard_4.result.txt: 1 failed, 455 passed, 3 skipped, 13 warnings in 260.13s (0:04:20)
+FAILED tests/test_hub_tiles_tie.py::test_hub_money_tiles_tie_to_their_reports
+full_rs/shard_1.result.txt: 331 passed, 5 skipped, 3 warnings in 462.06s (0:07:42)
+full_rs/shard_2.result.txt: 444 passed, 2 warnings in 592.75s (0:09:52)
+full_rs/shard_3.result.txt: 425 passed, 4 skipped, 6 warnings in 672.08s (0:11:12)
+full_rs/shard_4.result.txt: 1 failed, 455 passed, 3 skipped, 13 warnings in 276.80s (0:04:36)
+FAILED tests/test_hub_tiles_tie.py::test_hub_money_tiles_tie_to_their_reports
+shuf1/shard_1.result.txt: 1654 passed, 14 skipped, 17 warnings in 2213.52s (0:36:53)
+shuf1/shard_2.result.txt: 
+shuf1/shard_3.result.txt: 
+shuf1/shard_4.result.txt: 
+static: 100 passed, 2 warnings in 57.58s

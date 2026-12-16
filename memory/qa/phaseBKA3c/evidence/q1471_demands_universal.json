@@ -1,0 +1,9 @@
+{
+ "PASS": true,
+ "bookings": 15,
+ "demand_rows": 32,
+ "universal_keys": 23,
+ "differences": [],
+ "n_differences": 0
+}
+cmp rc=0

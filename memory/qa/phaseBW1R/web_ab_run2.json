@@ -1,0 +1,33 @@
+{
+ "exports": 128,
+ "both_refused": 8,
+ "differences": 1,
+ "name_differences": 0,
+ "status_differences": 0,
+ "history_row_differences": 0,
+ "samples": [
+  [
+   "owner",
+   "PRJ-1",
+   "xlsx",
+   "text",
+   2,
+   3,
+   3,
+   "Data\ntower_id\tproject_id\tbooking_id\n843f2bed-5c96-48f5-a5aa-db70f1652b4b\t0f27332e-e81b-4a7c-a5c3-a2c3393102b7\tdd274dd6-b9bb-4647-a641-abfd22f94447\n843f2bed-5c96-48f5-a5aa-db70f1652b4b\t0f27332e-e81b-4a",
+   "Data\ntower_id\tproject_id\tbooking_id\n9570c628-a196-4019-a401-95aa0ed8d7b3\t0f27332e-e81b-4a7c-a5c3-a2c3393102b7\t0048eb2a-4c63-49cc-9421-1583c8462d91\nd045c80e-5e6d-4eca-ae71-48c4782e72b7\t0f27332e-e81b-4a"
+  ]
+ ],
+ "diagnosis": [
+  {
+   "job": [
+    "owner",
+    "PRJ-1",
+    "xlsx"
+   ],
+   "same_tree_repeat_equal": true,
+   "equal_ignoring_row_order": true
+  }
+ ],
+ "PASS": false
+}

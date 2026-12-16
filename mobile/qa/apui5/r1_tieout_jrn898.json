@@ -1,0 +1,110 @@
+{
+ "differences": 0,
+ "rows": [
+  {
+   "where": "tile:money",
+   "report": "fin-1",
+   "shown": "₹13,67,05,714",
+   "server": 13670571400,
+   "ok": true
+  },
+  {
+   "where": "card:fin-1",
+   "report": "fin-1",
+   "shown": "₹13,67,05,714",
+   "server": 13670571400,
+   "ok": true
+  },
+  {
+   "where": "card:fin-2",
+   "report": "fin-2",
+   "shown": "₹0",
+   "server": 0,
+   "ok": true
+  },
+  {
+   "where": "card:fin-3",
+   "report": "fin-3",
+   "shown": "₹13,06,07,669",
+   "server": 13060766900,
+   "ok": true
+  },
+  {
+   "where": "tile:cash",
+   "report": "cash-day",
+   "shown": "₹1,27,91,781",
+   "server": 1279178100,
+   "ok": true
+  },
+  {
+   "where": "card:cash-day",
+   "report": "cash-day",
+   "shown": "₹1,27,91,781",
+   "server": 1279178100,
+   "ok": true
+  },
+  {
+   "where": "tile:sales",
+   "report": "sal-1",
+   "shown": "0",
+   "server": 0,
+   "ok": true
+  },
+  {
+   "where": "card:sal-1",
+   "report": "sal-1",
+   "shown": "0",
+   "server": 0,
+   "ok": true
+  },
+  {
+   "where": "card:cus-1",
+   "report": "cus-1",
+   "shown": "79",
+   "server": 79,
+   "ok": true
+  },
+  {
+   "where": "tile:stock",
+   "report": "inv-1",
+   "shown": "150",
+   "server": 150,
+   "ok": true
+  },
+  {
+   "where": "card:inv-1",
+   "report": "inv-1",
+   "shown": "150",
+   "server": 150,
+   "ok": true
+  },
+  {
+   "where": "card:prj-1",
+   "report": "prj-1",
+   "shown": "35.7%",
+   "server": 35.7,
+   "ok": true
+  },
+  {
+   "where": "tile:books",
+   "report": "uni-book",
+   "shown": "₹58,74,72,709",
+   "server": 58747270900,
+   "ok": true
+  },
+  {
+   "where": "card:uni-book",
+   "report": "uni-book",
+   "shown": "₹58,74,72,709",
+   "server": 58747270900,
+   "ok": true
+  },
+  {
+   "where": "card:history",
+   "report": "history",
+   "shown": "100+",
+   "server": "100+",
+   "ok": true
+  }
+ ]
+}

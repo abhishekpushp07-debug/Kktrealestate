@@ -1,0 +1,5 @@
+tests/test_business_day_guard.py
+tests/test_cors_deny.py
+tests/test_project_cover.py
+tests/test_project_photos.py
+tests/test_project_statement.py

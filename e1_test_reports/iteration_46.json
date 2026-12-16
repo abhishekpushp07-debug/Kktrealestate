@@ -1,0 +1,147 @@
+{
+ "phase": "A1 (pockets a+b: FIN-1, FIN-2, FIN-3)",
+ "mode": "generate",
+ "passed": 10,
+ "failed": 4,
+ "retest_needed": true,
+ "bugs": [
+  {
+   "severity": "high",
+   "title": "Account-only user (accounts.ao@kkt.in) still sees P5 labels on screen and in API JSON",
+   "criterion": "JRN-413",
+   "evidence": "Browser check a1-account-only-no-p5 failed twice. I ignored the badge sentence 'your role does not include P5.' and P5 text still showed up: the FIN-1 tab label 'P5 vs Account', and the FIN-1 glossary entry 'P5 / Account: The two shares; staff without P5 p…'. API: POST /api/powerful/fin/FIN-1 as AO -> 200 with definitions[] containing {term:'P5 / Account'}, and /api/powerful/meta lists the cash mode as a 'P5 mode' filter option. FIN-2 totals also carry a 'cash':0 key. Amounts are correctly Account-only (account_only=true, no p5 amount keys)."
+  },
+  {
+   "severity": "medium",
+   "title": "FIN-2 cubes do not drill (only 'Cheques in hand' opens rows)",
+   "criterion": "JRN-418",
+   "evidence": "a1-drill-and-asof: tapping the FIN-2 'Collected' cube opens no drill sheet (fin2CollectedCubeDrills=false). Code: Fin2.jsx Cubes onPick = id === 'in-hand' && onDrill(...), so every other cube does nothing. The backend drill works: a Modes row opens '27 rows'. FIN-1 cube, tower bar and table row drills all work, FIN-3 band drills work, and a row opens /bookings/<id>."
+  },
+  {
+   "severity": "medium",
+   "title": "FIN-2 has no on-screen custom From date, so '2026-02-01 → today' cannot be chosen",
+   "criterion": "JRN-414",
+   "evidence": "FIN-2 offers only the period presets (today/week/month/…/FY) plus As-of, which sets only the end date; there are 0 date inputs for the start date. The API accepts filters.from_date (POST /api/powerful/fin/FIN-2 with from_date 2026-02-01 + SBI -> in_hand KKT/2627/51364 4000000 paise, bounced 29585 10390000 and 29587 29390000). To reach that state in the UI I had to create the saved view 'tscheck feb sbi' through POST /api/powerful/views."
+  },
+  {
+   "severity": "medium",
+   "title": "Phone 390px: the Filters bottom sheet opens mostly below the fold",
+   "criterion": "JRN-411",
+   "evidence": "After tapping 'Filters · N active' at 390x844, the boundingBox of pw-filter-sheet is y=754, h=692, so only about 90px is visible. Cause: an ancestor main.page-enter keeps transform matrix(1,0,0,1,0,0), so the position:fixed sheet sits relative to <main> and not the viewport. The rest of JRN-411 passes: one Filters button, each tower a different jewel and never its project's, ring, 3 tiles, bar, 2-column 'More', and no sideways scroll on any tab of FIN-1/2/3."
+  }
+ ],
+ "notes": [
+  "JRN-420: The one tscheck receipt was recorded through the API (KKT/2627/51464, ₹1,000 UPI, Account, booking 0c2edfc5-…, marker in e1_tests/tscheck_a1_receipt.json). FIN-1 Received and FIN-2 Collected each rose by exactly ₹1,000. Balance due / Total due did NOT drop. That is my fixture choice, not an app bug: this booking's net due was already 0 because an advance covered it, so the ₹1,000 became advance (FIN-1 advance +₹1,000, FIN-3 gross due -₹1,000, advance offset -₹1,000). FIN-1 and FIN-3 due still match at ₹13,65,94,792. The briefing allows only one receipt, so the 'due drops by ₹1,000' part was not re-checked on a booking with a real due. Please verify it once by hand on a booking that owes money.",
+  "FIN-2 'This month Collected' now reads ₹2,51,01,903 = seed ₹2,51,00,903 + the tscheck ₹1,000. The test accounts for that. The day-book total equals the period total. I did not run a separate comparison against the classic Collections or Bank-wise Receipts reports in this iteration; FIN-2's own ties_ok seal is true.",
+  "FIN-3 Customers tab on phone shows only Due, Age and Phone per row. Oldest bill, last payment, next due and agreement only appear at desktop width (checked at 1280). improvement/note.",
+  "Phone 'More' grid: the right column clips long amounts (e.g. '₹12,77,60,000.0'). improvement.",
+  "Tower cards inside a project stack vertically on phone (the container does not scroll sideways), so I could not demonstrate swiping with this data. note.",
+  "Saved views created: 'tscheck view' (FIN-1, via UI) and 'tscheck feb sbi' (FIN-2, via API). No seeded data was changed apart from the one permitted receipt."
+ ],
+ "action_items": [
+  {
+   "type": "human_verify",
+   "detail": "JRN-420: confirm the due cubes drop by the receipt amount on a booking with net due > 0. My one allowed receipt landed on a booking already fully covered by an advance."
+  }
+ ],
+ "checks": [
+  {
+   "criterion": "JRN-408/409",
+   "name": "test_tscheck_a1_fin1_ties.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "POST /api/powerful/fin/FIN-1 200: billed 51817287400, due 13659479200, ties_ok true, tower sums = totals; meta ready = FIN-1..3"
+  },
+  {
+   "criterion": "JRN-408/409",
+   "name": "a1-fin1-opens-ties-ledger",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Hub → FIN-1: crown, 'Ties to ledger ✓', As-of, 5 tabs, 7 cubes incl. Refunds owed, ₹51,81,72,874 and ₹13,65,94,792 shown; classic link opens"
+  },
+  {
+   "criterion": "JRN-410",
+   "name": "test_tscheck_a1_filters_view.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "2 projects/2 towers/2BHK+3BHK/Regular: towers subset, tower sums = totals; view saved and filters+tab restored"
+  },
+  {
+   "criterion": "JRN-410",
+   "name": "a1-fin1-filters-saved-view",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Filters · 4 active; table total = API billed; 'tscheck view' saved, reload, reopened → 4 active + Table tab + Regular chip"
+  },
+  {
+   "criterion": "JRN-411",
+   "name": "a1-phone-390-cards-no-hscroll",
+   "lane": "browser",
+   "status": "failed",
+   "evidence": "Passes all assertions (unique tower jewels ≠ project jewel, ring, 3 tiles, bar, 2-col More, no h-scroll on any tab), but the bottom sheet renders at y=754 of 844 (see bug)"
+  },
+  {
+   "criterion": "JRN-413",
+   "name": "test_tscheck_a1_account_only.py",
+   "lane": "backend",
+   "status": "failed",
+   "evidence": "FIN-1 as AO: definitions contains 'P5 / Account' term"
+  },
+  {
+   "criterion": "JRN-413",
+   "name": "a1-account-only-no-p5",
+   "lane": "browser",
+   "status": "failed",
+   "evidence": "Badge 'Account figures' on FIN-1/2/3 OK; screen shows 'P5 vs Account' tab + 'P5 / Account' glossary; API meta has 'P5 mode'"
+  },
+  {
+   "criterion": "JRN-414",
+   "name": "test_tscheck_a1_fin2.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "collected (minus tscheck ₹1,000) = 2510090300; Σdays = collected; SBI Feb→today: in_hand 51364 ₹40,000, bounced 29585 ₹1,03,900 / 29587 ₹2,93,900, not in receipts"
+  },
+  {
+   "criterion": "JRN-414",
+   "name": "a1-fin2-collections-cheques",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Day-book total 2,51,01,903; cheques tab shows 51364 ₹40,000 in hand, 29585/29587 bounced (via tscheck saved view; no from-date control, see bug)"
+  },
+  {
+   "criterion": "JRN-415",
+   "name": "test_tscheck_a1_fin3.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "FIN-3 due = FIN-1 due = 13659479200; 90+ n=11 ≈₹1.37 Cr; drill sum = band; Vikash Jha B-601 DM-2627-24988 present; debtor rows carry oldest bill/age/last pay/next due/phone/agreement"
+  },
+  {
+   "criterion": "JRN-415",
+   "name": "a1-fin3-dues-ageing",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "90+ band '₹1.37 Cr 11 bookings' → drill lists Vikash Jha · B-601 DM-2627-24988; Customers columns present at desktop (phone shows only 3 keys)"
+  },
+  {
+   "criterion": "JRN-418",
+   "name": "test_tscheck_a1_asof_drill.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "as_of 2026-03-31: FIN-1 due = FIN-3 due = 2002099300; tower drill rows sum to tower billed; mode and band drills return rows"
+  },
+  {
+   "criterion": "JRN-418",
+   "name": "a1-drill-and-asof",
+   "lane": "browser",
+   "status": "failed",
+   "evidence": "FIN-1 cube 86 bookings, bar 12, row 12 → /bookings/<id>; FIN-3 band 25 rows; As-of 31 Mar both ₹2,00,20,993; FIN-2 Collected cube inert"
+  },
+  {
+   "criterion": "JRN-420",
+   "name": "test_tscheck_a1_payment_refresh.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "POST /api/payments 2xx (KKT/2627/51464 ₹1,000 UPI); FIN-1 received +100000, FIN-2 collected +100000 at once; due unchanged since the booking's net due was 0 (see notes); rerun only verifies the receipt exists"
+  }
+ ]
+}

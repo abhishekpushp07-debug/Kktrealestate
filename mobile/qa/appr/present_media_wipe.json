@@ -1,0 +1,10 @@
+{
+ "media_while_presenting": 5,
+ "wrong_pin_still_presenting": true,
+ "media_after_exit": 0,
+ "media_presenting_again": 5,
+ "revoked_from_website": 1,
+ "after_unlink_path": "/",
+ "media_after_unlink": 0,
+ "present_banner_after_unlink": 0
+}

@@ -1,0 +1,27 @@
+bringing up nodes...
+bringing up nodes...
+
+....................F.....................................               [100%]
+[3S] real File & media storage writes this suite: 0
+[3SB] real Supabase writes this suite: 0
+
+=================================== FAILURES ===================================
+______________________ test_no_source_line_over_160_chars ______________________
+[gw2] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_format_gate.py:49: in test_no_source_line_over_160_chars
+    assert not long, f"{len(long)} lines > {MAX_LINE} chars: {long[:20]}"
+E   AssertionError: 1 lines > 160 chars: ['../frontend/src/components/rc/Bookmark.jsx:56']
+E   assert not ['../frontend/src/components/rc/Bookmark.jsx:56']
+=============================== warnings summary ===============================
+tests/test_phase_a2_r1.py::test_every_drill_by_the_screens_send_is_accepted
+tests/test_phase_a1cd_powerful.py::test_fin4_is_account_only_for_everyone_and_ties
+tests/test_phase_a2_cus1.py::test_sections_in_meta_and_aliases
+tests/test_phase_a1b_powerful.py::test_fin2_ties_and_equals_classic_bank_receipts
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_format_gate.py::test_no_source_line_over_160_chars - Assert...
+1 failed, 57 passed, 4 warnings in 111.38s (0:01:51)
+EXIT 1

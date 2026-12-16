@@ -1,0 +1,12 @@
+Q-291 r3_speed_ab (main c91f62b vs oa2r4, 24 alternating rounds x 10 users), p95 change %
+bookings list          +0.2   +3.0   -0.5  mean  +0.9  runs>+15%: 0  errors 0
+booking detail         +6.4   +7.1   +4.0  mean  +5.8  runs>+15%: 0  errors 0
+project page           -0.2   -2.5   -2.6  mean  -1.8  runs>+15%: 0  errors 0
+inventory grid        -18.0   -8.4   -4.6  mean -10.3  runs>+15%: 0  errors 0
+Home                   +7.4   +0.0   +6.4  mean  +4.6  runs>+15%: 0  errors 0
+reports hub            -7.4  -21.3  +19.6  mean  -3.0  runs>+15%: 1  errors 0
+booking wizard grid   +16.6  -18.0  -18.6  mean  -6.7  runs>+15%: 1  errors 0
+sign-in                +0.4   -0.0   +0.2  mean  +0.2  runs>+15%: 0  errors 0
+Must (no route over +15% in 2 of 3): MET
+Q-252 main [12.7, 15.6, 12.5] [{'200': 3180}, {'200': 3180}, {'200': 3180}]
+Q-252 r4 [9.9, 9.1, 9.7] [{'429': 636, '200': 2544}, {'429': 648, '200': 2532}, {'429': 636, '200': 2544}]

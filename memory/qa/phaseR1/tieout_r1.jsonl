@@ -1,0 +1,3 @@
+{"db": "test_database", "ok": true, "failed": [], "laws": 18}
+{"db": "kkt_medium", "ok": true, "failed": [], "laws": 18}
+{"db": "kkt_volume", "ok": true, "failed": [], "laws": 18}

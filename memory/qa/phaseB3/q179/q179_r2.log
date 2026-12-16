@@ -1,0 +1,9 @@
+## access before boot vs after HEAD boot (users) and HEAD boot vs phase-b2-r1 boot (users, docs, roles)
+/app/memory/qa/phaseB3/q179/r2_before_b2r1.json vs /app/memory/qa/phaseB3/q179/r2_after_head.json · users: 8 compared, 0 differ []
+/app/memory/qa/phaseB3/q179/r2_b2r1_boot.json vs /app/memory/qa/phaseB3/q179/r2_after_head.json · users: 8 compared, 0 differ []
+/app/memory/qa/phaseB3/q179/r2_b2r1_boot.json vs /app/memory/qa/phaseB3/q179/r2_after_head.json · docs: 8 compared, 0 differ []
+/app/memory/qa/phaseB3/q179/r2_b2r1_boot.json vs /app/memory/qa/phaseB3/q179/r2_after_head.json · roles: 8 compared, 0 differ []
+/app/memory/qa/phaseB3/q179/r2_b2r1_boot.json vs /app/memory/qa/phaseB3/q179/r2_after_b2r1.json · users: 8 compared, 0 differ []
+/app/memory/qa/phaseB3/q179/r2_b2r1_boot.json vs /app/memory/qa/phaseB3/q179/r2_after_b2r1.json · docs: 8 compared, 0 differ []
+/app/memory/qa/phaseB3/q179/r2_b2r1_boot.json vs /app/memory/qa/phaseB3/q179/r2_after_b2r1.json · roles: 8 compared, 0 differ []
+exit 0

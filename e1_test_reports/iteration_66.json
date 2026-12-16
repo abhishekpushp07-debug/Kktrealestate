@@ -1,0 +1,25 @@
+{
+ "phase": "MC1 + B4-r1",
+ "passed": 12, "failed": 0,
+ "bugs": [],
+ "action_items": [
+  {"type": "note", "severity": "low", "detail": "JRN-548: customer portal and public site APIs return 404 on preview (parked since Phase C; the bypass token is not in the backend env), so a portal login could not be done. 404 is the parked-by-design answer, and nothing returned 5xx. Random file id gives 404 on /files/{id} and /files/{id}/url; a real ERP file opens through its signed URL (200)."},
+  {"type": "note", "severity": "low", "detail": "B4-r1 was tested through the API only: 2 presses (the briefing limit). The UI 'Back up to Supabase now' button was NOT pressed to stay within that limit. The older check b4-supabase-backup-now-ui exists if a UI press is wanted later."},
+  {"type": "note", "severity": "low", "detail": "accounts.ao and sales get 403 on /api/history. These roles do not have the history permission, so this is expected."}
+ ],
+ "retest_needed": false,
+ "checks": [
+  {"criterion": "JRN-544", "name": "test_tscheck_mc1.py::test_544_sees_same[owner/ao/sales] + test_544_ao_no_p5", "lane": "backend", "status": "passed", "evidence": "home/bookings/customers/payments 200 for owner, AO and sales; bookings and payments non-empty; AO has no reports.cash_vs_account.view"},
+  {"criterion": "JRN-544", "name": "test_tscheck_mc1.py::test_544_pin_staff_fin2_not_fin1", "lane": "backend", "status": "passed", "evidence": "staff PIN login KK0001/9876500042 200; POST /powerful/fin/FIN-2 200; FIN-1 403"},
+  {"criterion": "JRN-544", "name": "mc1-ao-sees-same-no-p5", "lane": "browser", "status": "passed", "evidence": "AO email login -> home -> bookings list -> booking detail -> FIN-1 with 'Account figures' badge; 0 API 5xx"},
+  {"criterion": "JRN-544 / smoke PIN", "name": "mc1-pin-staff-fin2-only", "lane": "browser", "status": "passed", "evidence": "Staff PIN sign-in works; FIN-2 crown visible; FIN-1 shows no report"},
+  {"criterion": "JRN-545/546", "name": "test_tscheck_mc1.py::test_545_546_lead_customer_role_company_and_numbering", "lane": "backend", "status": "passed", "evidence": "previous max LD-2627-7274 -> new lead LD-2627-7275; lead and customer company_id = KKT company; role create and patch 2xx; Global history rows found for all three"},
+  {"criterion": "JRN-547", "name": "test_tscheck_mc1.py::test_547_settings_change_revert", "lane": "backend", "status": "passed", "evidence": "company code KK0001; PATCH letterhead_tagline 200, reverted 200 with the original restored; history row present"},
+  {"criterion": "JRN-548", "name": "test_tscheck_mc1.py::test_548_files_404_not_5xx", "lane": "backend", "status": "passed", "evidence": "GET /files/<uuid> 404, /files/<uuid>/url 404; real file via signed url 200"},
+  {"criterion": "JRN-548", "name": "test_tscheck_mc1.py::test_548_public_portal_parked", "lane": "backend", "status": "passed", "evidence": "/public/site 404, /portal/auth/login 404 (parked, not 5xx)"},
+  {"criterion": "JRN-551/554", "name": "test_tscheck_mc1.py::test_551_lock_health_and_scope_auth", "lane": "backend", "status": "passed", "evidence": "company_lock stamp done (3035 stamped), sweep ok found {}, red false; /admin/scope 200 for owner and b3sa; 403 for sales, AO and PIN staff; no switches flipped"},
+  {"criterion": "JRN-551/554", "name": "mc1-owner-health-company-lock", "lane": "browser", "status": "passed", "evidence": "System Health: 'Every record carries its company · 112 collections locked'; safety check line present; no failed line"},
+  {"criterion": "B4-r1", "name": "test_tscheck_b4r1_backup.py::test_b4r1_backup_now", "lane": "backend", "status": "passed", "evidence": "1st POST /admin/backup/supabase-now 202 {state:running}; 2nd 409 BACKUP_RUNNING 'A backup is already running'; finished in ~20s state done verified, primary ok verified, secondary ok verified"},
+  {"criterion": "No regression smoke", "name": "mc1-owner-health-company-lock (email sign-in) + mc1-pin-staff-fin2-only", "lane": "browser", "status": "passed", "evidence": "email and PIN sign-in both land in app; bookings list and detail load (AO check)"}
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "reduce": {
+  "prefers_reduced": true,
+  "skeleton_opacity_samples": [
+   0.6,
+   0.6,
+   0.6,
+   0.6,
+   0.6,
+   0.6,
+   0.6,
+   0.6,
+   0.6,
+   0.6
+  ],
+  "skeleton_opacity_range": 0.0,
+  "press_held_scale": 1,
+  "contrast": [
+   36,
+   0
+  ]
+ },
+ "normal": {
+  "prefers_reduced": false,
+  "skeleton_opacity_samples": [
+   0.472449,
+   0.555515,
+   0.675161,
+   0.797959,
+   0.894679,
+   0.960111,
+   0.994388,
+   0.997511,
+   0.969479,
+   0.910204
+  ],
+  "skeleton_opacity_range": 0.525,
+  "press_held_scale": 0.98,
+  "contrast": [
+   36,
+   0
+  ]
+ }
+}

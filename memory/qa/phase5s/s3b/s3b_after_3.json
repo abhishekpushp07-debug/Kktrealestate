@@ -1,0 +1,52 @@
+{
+ "login_cold": {
+  "ms": 2273,
+  "kb_gz": 171.6,
+  "files": {
+   "js/main.c1bdbc6f.js": 118651,
+   "css/main.b14edc6c.css": 25470,
+   "js/9176.edd027c6.chunk.js": 13584,
+   "js/9031.11a8f815.chunk.js": 11327,
+   "js/5640.530ebcf1.chunk.js": 6702
+  },
+  "after_usable_kb_gz": 97.4,
+  "after_usable": {
+   "array.js": 0,
+   "1.455.4/surveys.js": 0,
+   "1.455.4/posthog-recorder.js": 0,
+   "1.455.4/dead-clicks-autocapture.js": 0,
+   "1.455.4/web-vitals-with-attribution.js": 0,
+   "js/1415.99bab6a2.chunk.js": 9593,
+   "js/7209.760a3820.chunk.js": 10614,
+   "js/7113.2c711225.chunk.js": 3423,
+   "js/7458.b1b2ec38.chunk.js": 7087,
+   "js/8258.23011392.chunk.js": 5403,
+   "js/4719.df849097.chunk.js": 4059,
+   "js/286.9ea69405.chunk.js": 4691,
+   "js/5632.7670901f.chunk.js": 13232,
+   "js/750.e97346c5.chunk.js": 19305,
+   "js/225.429e056b.chunk.js": 5369,
+   "js/7640.7f2dafcb.chunk.js": 11556,
+   "js/4390.8811ee03.chunk.js": 5406
+  }
+ },
+ "home_first": {
+  "ms": 1579,
+  "kb_gz": 5.5,
+  "files": {
+   "js/8675.b210f9aa.chunk.js": 5640
+  },
+  "after_usable_kb_gz": 0.0,
+  "after_usable": {}
+ },
+ "home_repeat": {
+  "ms": 3148,
+  "kb_gz": 7.0,
+  "files": {
+   "js/3666.101d1e2f.chunk.js": 1572,
+   "js/1056.d9f31a7e.chunk.js": 5640
+  },
+  "after_usable_kb_gz": 0.0,
+  "after_usable": {}
+ }
+}

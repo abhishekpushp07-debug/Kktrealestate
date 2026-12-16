@@ -1,0 +1,30 @@
+{
+ "turn_gate": {
+  "median_ms": 0.003,
+  "p95_ms": 0.004
+ },
+ "home_and_data_stamp": {
+  "median_ms": 1.092,
+  "p95_ms": 1.579
+ },
+ "still_on_user_company": {
+  "median_ms": 0.615,
+  "p95_ms": 0.783
+ },
+ "full_key_check": {
+  "median_ms": 2.072,
+  "p95_ms": 2.542
+ },
+ "last_seen_write": {
+  "median_ms": 0.351,
+  "p95_ms": 0.414
+ },
+ "rate_limit_write": {
+  "median_ms": 1.063,
+  "p95_ms": 1.939
+ },
+ "device_plus_reader": {
+  "median_ms": 3.896,
+  "p95_ms": 5.369
+ }
+}

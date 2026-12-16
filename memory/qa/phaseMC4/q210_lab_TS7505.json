@@ -1,0 +1,425 @@
+{
+ "bookings": [
+  {
+   "id": "233dc836-ba00-4cb0-bd5a-30201b127653",
+   "choice": "include",
+   "share": 0,
+   "gst": null
+  },
+  {
+   "id": "8936905b-5e51-4981-aca6-6fa15ac5feba",
+   "choice": "ignore",
+   "share": 0,
+   "gst": 1
+  },
+  {
+   "id": "2bab3ebb-2139-483a-90ae-89db4bb90931",
+   "choice": "include",
+   "share": 0,
+   "gst": 5
+  },
+  {
+   "id": "a84e02e6-15c4-4a2f-add9-1be86f3d610e",
+   "choice": "ignore",
+   "share": 0,
+   "gst": 12
+  },
+  {
+   "id": "91c8fa42-c550-4975-b01b-7419dc8d05c4",
+   "choice": "include",
+   "share": 0.02,
+   "gst": 18
+  },
+  {
+   "id": "50cf49bb-e6ab-4aea-85b9-dadfc1d39086",
+   "choice": "ignore",
+   "share": 0.02,
+   "gst": null
+  },
+  {
+   "id": "aa3cafb2-d456-415b-9119-098dd0111228",
+   "choice": "include",
+   "share": 0.05,
+   "gst": 1
+  },
+  {
+   "id": "9f8cd469-f9dd-4f49-ad2e-5abbfa517507",
+   "choice": "ignore",
+   "share": 0.05,
+   "gst": 5
+  },
+  {
+   "id": "df25ab91-f06e-41dd-9c54-fe9b51d10464",
+   "choice": "include",
+   "share": 0.08,
+   "gst": 12
+  },
+  {
+   "id": "899adce2-c928-4d4a-8e3f-025ecee77514",
+   "choice": "ignore",
+   "share": 0.08,
+   "gst": 18
+  },
+  {
+   "id": "a1b66349-db36-4a99-ae89-8c6416ad3a2d",
+   "choice": "include",
+   "share": 0.1,
+   "gst": null
+  },
+  {
+   "id": "0efa6967-a7a9-45ef-bce5-7c3c71c89211",
+   "choice": "ignore",
+   "share": 0.1,
+   "gst": 1
+  },
+  {
+   "id": "7b74a721-8cb8-4f2b-818f-71308cdcda37",
+   "choice": "include",
+   "share": 0.13,
+   "gst": 5
+  },
+  {
+   "id": "6ca0f2d0-f1dd-4d01-9053-f8f7ece1c4d8",
+   "choice": "ignore",
+   "share": 0.13,
+   "gst": 12
+  },
+  {
+   "id": "48a65093-975e-4be8-99d0-1d39c602cba6",
+   "choice": "include",
+   "share": 0.17,
+   "gst": 18
+  },
+  {
+   "id": "5be82d72-f41b-416b-9cf5-8f65331ddcf5",
+   "choice": "ignore",
+   "share": 0.17,
+   "gst": null
+  },
+  {
+   "id": "9c6b65a9-8263-4713-842b-a5d76d0943b6",
+   "choice": "include",
+   "share": 0.2,
+   "gst": 1
+  },
+  {
+   "id": "88d4a721-aa10-45ed-8496-29105afa7f50",
+   "choice": "ignore",
+   "share": 0.2,
+   "gst": 5
+  },
+  {
+   "id": "24ac2ed9-5e9e-4220-98b3-d25ae7ea0108",
+   "choice": "include",
+   "share": 0.25,
+   "gst": 12
+  },
+  {
+   "id": "e459bf5c-e79e-4ba8-ba8a-3dea70efa3e2",
+   "choice": "ignore",
+   "share": 0.25,
+   "gst": 18
+  },
+  {
+   "id": "f6f4ffb3-dd4e-465c-8539-c51eb771da5f",
+   "choice": "include",
+   "share": 0.3,
+   "gst": null
+  },
+  {
+   "id": "04303dbd-d06f-472d-a436-7ad132c855fe",
+   "choice": "ignore",
+   "share": 0.3,
+   "gst": 1
+  },
+  {
+   "id": "a4a75d0a-81f6-4bda-9f94-deae4ee7d7e2",
+   "choice": "include",
+   "share": 0.33,
+   "gst": 5
+  },
+  {
+   "id": "f819f193-3cbd-4c12-a0a4-e5ffe650aa00",
+   "choice": "ignore",
+   "share": 0.33,
+   "gst": 12
+  },
+  {
+   "id": "f7db74fb-f5f4-43b6-8da2-d0e24250b4a0",
+   "choice": "include",
+   "share": 0.37,
+   "gst": 18
+  },
+  {
+   "id": "08003695-7e50-4ad0-b8f9-6c3170de6207",
+   "choice": "ignore",
+   "share": 0.37,
+   "gst": null
+  },
+  {
+   "id": "7690c227-ba8b-4c93-9253-6e2758b5c2ad",
+   "choice": "include",
+   "share": 0.4,
+   "gst": 1
+  },
+  {
+   "id": "3b944e3d-0dcb-4716-a404-c8bca240f87d",
+   "choice": "ignore",
+   "share": 0.4,
+   "gst": 5
+  },
+  {
+   "id": "5b06e210-08e4-4a15-9f0f-edff8285002a",
+   "choice": "include",
+   "share": 0.45,
+   "gst": 12
+  },
+  {
+   "id": "be9c9f5d-86e0-4dc5-90fe-130d169a7912",
+   "choice": "ignore",
+   "share": 0.45,
+   "gst": 18
+  },
+  {
+   "id": "45919948-9104-4800-9bc6-fa46d64aa257",
+   "choice": "include",
+   "share": 0.5,
+   "gst": null
+  },
+  {
+   "id": "71aa2a38-361b-4954-afdf-c4245a241ae4",
+   "choice": "ignore",
+   "share": 0.5,
+   "gst": 1
+  },
+  {
+   "id": "6b04820b-12be-4a0e-ac5c-1354173ad350",
+   "choice": "include",
+   "share": 0.55,
+   "gst": 5
+  },
+  {
+   "id": "ebbb0087-0203-4b59-9236-08ef1b6f5abb",
+   "choice": "ignore",
+   "share": 0.55,
+   "gst": 12
+  },
+  {
+   "id": "e43962ba-0dd4-4f44-9738-2d89bb083f9b",
+   "choice": "include",
+   "share": 0.6,
+   "gst": 18
+  },
+  {
+   "id": "15f422c2-d104-4b47-ad4f-d7a05d7d1db1",
+   "choice": "ignore",
+   "share": 0.6,
+   "gst": null
+  },
+  {
+   "id": "cc8faaf6-9d30-4fcf-acff-b8c8823e513b",
+   "choice": "include",
+   "share": 0.66,
+   "gst": 1
+  },
+  {
+   "id": "2f1dcb69-8ec6-4ad9-bae7-8e6e1c830b74",
+   "choice": "ignore",
+   "share": 0.66,
+   "gst": 5
+  },
+  {
+   "id": "dfb8c13f-9391-4bb3-a299-7aaf26da2bd8",
+   "choice": "include",
+   "share": 0.7,
+   "gst": 12
+  },
+  {
+   "id": "3fdc05ad-6c44-4f29-9c57-c39684b1f7e4",
+   "choice": "ignore",
+   "share": 0.7,
+   "gst": 18
+  },
+  {
+   "id": "728af507-2087-4c6d-aeaf-947c6bb03884",
+   "choice": "include",
+   "share": 0.75,
+   "gst": null
+  },
+  {
+   "id": "7d55e232-e46a-42fc-bee2-cf5c82fcce7e",
+   "choice": "ignore",
+   "share": 0.75,
+   "gst": 1
+  },
+  {
+   "id": "165bc018-2d1c-49f3-a501-5183cd632b7b",
+   "choice": "include",
+   "share": 0.8,
+   "gst": 5
+  },
+  {
+   "id": "c7baa869-2325-4060-aade-3462316fb459",
+   "choice": "ignore",
+   "share": 0.8,
+   "gst": 12
+  }
+ ],
+ "checks": [
+  {
+   "check": "\u2265 per-option bookings each",
+   "ok": true,
+   "included": 20,
+   "ignored": 24
+  },
+  {
+   "check": "cap checked on every untouched Active booking",
+   "ok": true,
+   "n": 44
+  },
+  {
+   "check": "cap edge: Include bills Account above 10 % of A, within 10 % of A + Cash",
+   "ok": true,
+   "n": 14
+  },
+  {
+   "check": "cash 0 Include == Ignore",
+   "ok": true,
+   "n": 4
+  },
+  {
+   "check": "cash edit: agreement value follows",
+   "ok": true,
+   "booking": "165bc018-2d1c-49f3-a501-5183cd632b7b",
+   "choice": "included",
+   "agreement": 718624700
+  },
+  {
+   "check": "cash edit: history row only for Include",
+   "ok": true,
+   "booking": "165bc018-2d1c-49f3-a501-5183cd632b7b",
+   "rows": 6
+  },
+  {
+   "check": "cash edit: agreement value follows",
+   "ok": true,
+   "booking": "728af507-2087-4c6d-aeaf-947c6bb03884",
+   "choice": "included",
+   "agreement": 703884000
+  },
+  {
+   "check": "cash edit: history row only for Include",
+   "ok": true,
+   "booking": "728af507-2087-4c6d-aeaf-947c6bb03884",
+   "rows": 6
+  },
+  {
+   "check": "cash edit: agreement value follows",
+   "ok": true,
+   "booking": "dfb8c13f-9391-4bb3-a299-7aaf26da2bd8",
+   "choice": "included",
+   "agreement": 735167700
+  },
+  {
+   "check": "cash edit: history row only for Include",
+   "ok": true,
+   "booking": "dfb8c13f-9391-4bb3-a299-7aaf26da2bd8",
+   "rows": 6
+  },
+  {
+   "check": "cash edit: agreement value follows",
+   "ok": true,
+   "booking": "c7baa869-2325-4060-aade-3462316fb459",
+   "choice": "not_included",
+   "agreement": 141057800
+  },
+  {
+   "check": "cash edit: history row only for Include",
+   "ok": true,
+   "booking": "c7baa869-2325-4060-aade-3462316fb459",
+   "rows": 5
+  },
+  {
+   "check": "cash edit: agreement value follows",
+   "ok": true,
+   "booking": "7d55e232-e46a-42fc-bee2-cf5c82fcce7e",
+   "choice": "not_included",
+   "agreement": 158568300
+  },
+  {
+   "check": "cash edit: history row only for Include",
+   "ok": true,
+   "booking": "7d55e232-e46a-42fc-bee2-cf5c82fcce7e",
+   "rows": 5
+  },
+  {
+   "check": "cash edit: agreement value follows",
+   "ok": true,
+   "booking": "3fdc05ad-6c44-4f29-9c57-c39684b1f7e4",
+   "choice": "not_included",
+   "agreement": 220266400
+  },
+  {
+   "check": "cash edit: history row only for Include",
+   "ok": true,
+   "booking": "3fdc05ad-6c44-4f29-9c57-c39684b1f7e4",
+   "rows": 5
+  },
+  {
+   "check": "cancel + refund keeps the choice and Q-210",
+   "ok": true,
+   "booking": "91c8fa42-c550-4975-b01b-7419dc8d05c4"
+  },
+  {
+   "check": "cancel + refund keeps the choice and Q-210",
+   "ok": true,
+   "booking": "50cf49bb-e6ab-4aea-85b9-dadfc1d39086"
+  },
+  {
+   "check": "Account-only: no band",
+   "ok": true,
+   "booking": "165bc018-2d1c-49f3-a501-5183cd632b7b"
+  },
+  {
+   "check": "Account-only: no cash history rows",
+   "ok": true,
+   "booking": "165bc018-2d1c-49f3-a501-5183cd632b7b"
+  },
+  {
+   "check": "Account-only: no band",
+   "ok": true,
+   "booking": "c7baa869-2325-4060-aade-3462316fb459"
+  },
+  {
+   "check": "Account-only: no cash history rows",
+   "ok": true,
+   "booking": "c7baa869-2325-4060-aade-3462316fb459"
+  },
+  {
+   "check": "Account-only: Powerful report carries no cash key",
+   "ok": true,
+   "keys": 47
+  },
+  {
+   "check": "Account-only: an Included booking's register value is its Account figure (no cash inside)",
+   "ok": true,
+   "n": 20,
+   "sample": [
+    [
+     124535200,
+     124535200
+    ],
+    [
+     390557800,
+     390557800
+    ],
+    [
+     300631900,
+     300631900
+    ]
+   ]
+  }
+ ],
+ "errors": [],
+ "failed": []
+}

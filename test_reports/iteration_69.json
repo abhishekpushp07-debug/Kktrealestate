@@ -1,0 +1,26 @@
+{
+  "iteration": 69,
+  "phase": "MC2-r3 + MC3 isolation + Release-5 gate (preview)",
+  "summary": "Everything requested passed. MC2-r3 fix confirmed: I created ONE new company through the /signup UI at 390px (tscheck Delta 5581, code TS7664, Owner 'tscheck Delta Owner 5581', phone 9876591012, PIN 730518, owner.delta5581@kkt-test.invalid; I read the code from test_email_sink). The 'Company created' row in Global history shows the record label 'Company · tscheck Delta 5581' and the changes 'Company code: — → TS7664', 'Owner: — → tscheck Delta Owner 5581', 'State: — → Bihar'. This is true in the list row and in the detail sheet. The code is not masked and no PIN or token appears (checked in the UI and in GET /api/history/{id}). MC3 API: TS7101 and TS7202 Owners get 403 on GET /api/metrics. The TS7101 integrity report shows bookings_checked=4, which matches TS7101's 4 Active bookings (it has 5 bookings, 1 Cancelled; the report counts Active only), with no KKT booking numbers, both cached and fresh=true. A random-id notification read returns 404, apply-plans-to-all returns 404 and catalogue reorder with {ids:[]} returns 422. Isolation via API and UI: each of TS7101 and TS7202 sees only its own data in customers, bookings, leads and search/command palette, both ways. Searching the other company's names and KKT names ('Amit Kumar', 'Mohan Sinha') returns no match. Opening the other company's or KKT's booking ids directly is refused (not 200). KKT admin: the dashboard and booking BK-2526-3872 load with no page errors, no tscheck data, and GET /api/metrics returns 200.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": [
+      {"screen": "Home (TS7101 / TS7202 Owner, 390px)", "issues": ["The 'Getting started' card still lists 'Add your first project' and 'Invite or approve staff', but these companies already have 2 projects and 3 staff. The items look like a fixed list and are not ticked off. Low priority, cosmetic."]}
+    ]
+  },
+  "test_report_links": ["/app/backend/e1_tests/test_tscheck_mc3_isolation_gate.py", "/app/test_reports/pytest/mc3_gate.xml"],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "company_signup.enabled(): 'preview' means on only when supa.env_name()=='preview', which comes from ERP_PUBLIC_URL. If ERP_PUBLIC_URL is unset, env_name is None, so is_production() is True and sign-up is OFF. This fails safe. For Release-5 the production deployment must set ERP_PUBLIC_URL to the billpe.com host (or leave it unset). I checked this in the code only and did not touch production.",
+    "integrity_report counts only status=Active bookings with a plan snapshot, so bookings_checked can be lower than the company's booking count when it has cancelled bookings (TS7101: 4 of 5). The scoping is correct. Spec wording like 'equals own bookings' should say 'own Active bookings'.",
+    "Booking numbers (BK-2627-0001…) repeat across companies by design. Isolation checks must compare ids, not numbers."
+  ],
+  "updated_files": ["/app/backend/e1_tests/test_tscheck_mc3_isolation_gate.py (new)", "/app/backend/e1_tests/tscheck_mc2r3_company.json (new cache for TS7664)"],
+  "success_rate": {"backend": "100% (9/9 pytest)", "frontend": "100% (MC2-r3 signup + history list/detail, isolation smoke for TS7101 and TS7202, KKT dashboard/booking)"},
+  "seed_data_creation": "One new company TS7664 'tscheck Delta 5581' created through the /signup UI (kept as the MC2-r3 fixture, not purged). A first signup attempt (owner.delta7892@kkt-test.invalid, would-be TS9878) stopped at the code step because the Playwright runner has no pymongo. It left one unverified signup_requests doc (id 4d22b77a-ab6f-4db0-87e8-72b16d079361) and no company. It expires on its own; delete it by id if needed. The integrity-report fresh=true call refreshed TS7101's own integrity_last_report cache, a read-type refresh. Nothing else was changed. TS7101, TS7202, TS4821, TS5932, TS6370 and the Platform Owner were not touched.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "To read the signup code during a browser flow, run /tmp/sink_watch.py-style polling of test_email_sink in the background. It writes /tmp/mc2r3_code_<email>.txt and the Playwright runner can read local /tmp. The runner has no pymongo. Staff sign-in: login-tab-staff, then staff-login-code/phone/pin/submit. Palette: dispatch window event 'kkt:open-palette', then command-palette-input; 'No match' text echoes the query (don't treat that as a leak). tools/isolation_proof.py suspends and reactivates TS7202 through /platform, so it was NOT run (no destructive actions). Production sign-up OFF was not tested live, by rule."
+}

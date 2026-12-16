@@ -1,0 +1,26 @@
+[
+ {
+  "booking": "BK-2627-3375",
+  "website_vs_record_differences": {},
+  "demands_in_db": 10,
+  "ledger_keys": [
+   "booking",
+   "rows",
+   "total"
+  ],
+  "documents": [],
+  "history_marker": {}
+ },
+ {
+  "booking": "BK-2627-3376",
+  "website_vs_record_differences": {},
+  "demands_in_db": 10,
+  "ledger_keys": [
+   "booking",
+   "rows",
+   "total"
+  ],
+  "documents": [],
+  "history_marker": {}
+ }
+]

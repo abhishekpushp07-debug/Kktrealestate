@@ -1,0 +1,26 @@
+{
+  "summary": "Release-7 retest of the non-KKT /site-reports redirect fix (f8a2355). Read-only checks only, no data was changed. Non-KKT Owner TS7101 (staff login): opening /site-reports by address sends you to /dashboard (Home). Once the page settles, no 'Site Reports', 'SitePe' or 'Access restricted' text shows. nav-site-reports and hub-site-reports-card are both absent, and GET /api/site-reports/me, /settings and /catalog all answer 404. KKT Super Admin admin@kkt.in sees the menu item, the Reports card and the page (new-tab note, since this host is not billpe.com). Pressing 'Open Site Reports' shows the toast 'Site Reports is not connected yet. Ask the Owner to connect SitePe.' and the blank tab closes. Limited role tscheck.cx.accountant@kkt.in (/me mode=some, reports=3, settings 403) sees the same and the page does not crash. No-access role accounts@kkt.in sees no menu item and no card, and /site-reports shows 'Access restricted'. No 5xx responses or page errors. One small leak: while the /me check is loading, the top-bar breadcrumb shows 'Site Reports' for about 0.3 to 0.8 s before the redirect.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "AppShell top-bar breadcrumb on /site-reports (non-KKT)", "issue": "While useSiteReports() is still loading, the top bar shows the breadcrumb 'Site Reports' (an A element inside data-testid=topbar). This comes from the CRUMB map key 'site-reports' in AppShell.jsx. The DOM watcher caught it at t=10 ms and 308 ms after an in-app navigation, and at about 800 ms on a hard load. It disappears after the Navigate to '/'. The request requires no Site Reports text in the top bar or breadcrumb.", "selector": "[data-testid='topbar'] a", "priority": "LOW-MEDIUM"}
+    ],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [],
+  "action_items": [
+    "AppShell breadcrumb: show the 'site-reports' crumb label only when useSiteReports().home is true, for example by leaving the label out or using a neutral placeholder while ready is false. This way a non-KKT company never sees 'Site Reports', even for a moment."
+  ],
+  "critical_code_review_comments": [
+    "useSiteReports.home is !!q.data, so any /me failure (5xx, network, 401 during refresh) also counts as 'not home'. A KKT user would then be quietly sent to Home instead of seeing an error. Consider treating only a 404 as not-home and showing a retry note for other errors.",
+    "The redirect target is '/', which then redirects to /dashboard (two hops). Navigating straight to '/dashboard' would avoid the extra hop. Cosmetic only."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "n/a (frontend only; API spot-check 3/3 404 non-KKT, KKT /me correct)", "frontend": "95% (all 4 requested checks pass; only the brief breadcrumb flash remains)"},
+  "seed_data_creation": "None. Read-only. 'Open Site Reports' was pressed for KKT users (POST /api/site-reports/open), which only returned the not-connected error.",
+  "retest_needed": false,
+  "should_main_agent_self_test": true,
+  "context_for_next_testing_agent": "Logins: TS7101/9876571001/582913 (staff tab: data-testids staff-login-code, staff-login-phone, staff-login-pin, staff-login-submit; API POST /api/auth/staff/login {code, phone, pin}). admin@kkt.in, tscheck.cx.accountant@kkt.in and accounts@kkt.in all use Kkt@12345 (tab login-tab-email). The KKT Owner (env-only bootstrap account) was not tested; Super Admin was used instead. On preview, /site-reports shows site-reports-tab-note (new-tab mode); the 'not connected' copy appears as a sonner toast after site-reports-open is pressed.",
+  "rca of the issue": "The original bug is fixed: SiteReports.jsx now returns <Navigate to='/' replace/> when home is false, so the 'Access restricted' note no longer appears for non-KKT companies. The remaining flash comes from AppShell's static CRUMB['site-reports'], which renders before the /me query settles."
+}

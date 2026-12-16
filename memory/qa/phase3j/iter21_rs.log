@@ -1,0 +1,45 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 12%]
+........................................................................ [ 24%]
+.........................................F.............................. [ 36%]
+........................................................................ [ 48%]
+................................s....................................... [ 60%]
+........................................................................ [ 72%]
+........................................................................ [ 84%]
+.................................................sss.................... [ 96%]
+..................                                                       [100%]
+=================================== FAILURES ===================================
+_________________ test_cursor_walk_is_lossless[20-/customers] __________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_pagination_lossless.py:99: in test_cursor_walk_is_lossless
+    assert set(seen) == full, f"{path} limit={limit}: set differs from DB ({len(full - set(seen))} missing)"
+E   AssertionError: /customers limit=20: set differs from DB (1 missing)
+E   assert {'0032a6ff-1d...02bc4ab', ...} == {'0032a6ff-1d...02bc4ab', ...}
+E     
+E     Extra items in the right set:
+E     'e21b4cc3-aab2-4d36-bb8d-4715cead2f4e'
+E     Use -v to get more diff
+=============================== warnings summary ===============================
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+tests/test_startup_s1_s3_idempotent.py:71
+tests/test_startup_s1_s3_idempotent.py:71
+  /app/backend/tests/test_startup_s1_s3_idempotent.py:71: PytestUnknownMarkWarning: Unknown pytest.mark.timeout - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.timeout(900)
+
+tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources
+  /root/.venv/lib/python3.11/site-packages/_pytest/python.py:171: PytestReturnNotNoneWarning: Test functions should return None, but tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources returned <class 'str'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_pagination_lossless.py::test_cursor_walk_is_lossless[20-/customers]
+1 failed, 589 passed, 4 skipped, 5 warnings in 625.38s (0:10:25)
+RSDONE 1

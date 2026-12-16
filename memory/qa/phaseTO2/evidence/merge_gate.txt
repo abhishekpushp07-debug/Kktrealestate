@@ -1,0 +1,20 @@
+merge to2 = a469c01 (parent pre-merge-to2 c985e4f)
+deps diff (requirements.txt, package.json, yarn.lock):
+frontend files changed: 0
+NO RESTART (tests/tools only, no runtime file); runtime files changed: 0
+openapi 200 744202B
+snap to2_post 21:08:27
+== DB diff pre -> post (control: a plain restart writes speed_samples +1; job_runs grows ~9/min)
+# 2026-12-08T21:07:51.921Z -> 2026-12-08T21:08:27.065Z (140 -> 140 collections)
+count speed_samples: 46159 -> 46160 (+1)
+== served build
+HEAD a469c01 · served static/js/main.31717cfe.js · fresh static/js/main.31717cfe.js
+SERVED == FRESH
+served rc=0
+health after: {"status":"ok","db":"ok","db_ping_ms":0.73,"service":"kkt-erp","version":"11.0.0","build":"a469c01","uptime_s":63,"startup":{"phase":"done","done":true,"started
+wt a469c01
+own sa: 47 passed, 2 warnings in 52.11s EXIT 0
+own rs: 47 passed, 2 warnings in 52.09s EXIT 0
+isolation: # Isolation proof — PASS 5xx / errors: 0  EXIT 0
+wt status: 0; /app status: 0
+GATE DONE 21:13:34

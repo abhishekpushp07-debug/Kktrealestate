@@ -1,0 +1,10 @@
+release6_unintended_writes   same as phase-oa2-r1 boot: True
+release6_extra_writes        same as phase-oa2-r1 boot: True
+expected_writes              same as phase-oa2-r1 boot: True
+kkt_diff_vs_release5         same as phase-oa2-r1 boot: True
+kkt_non_200                  same as phase-oa2-r1 boot: True
+clock_moved_surfaces         same as phase-oa2-r1 boot: True
+q96_identical                same as phase-oa2-r1 boot: True
+booking_numbers              same as phase-oa2-r1 boot: True
+permissions_changed          same as phase-oa2-r1 boot: True
+oa2r4 boot_s 7.2 R7 live boot_s 14.5 unintended []

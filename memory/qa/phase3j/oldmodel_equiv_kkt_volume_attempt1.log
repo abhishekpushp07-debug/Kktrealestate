@@ -1,0 +1,33 @@
+438 requests dumped
+3439 requests dumped (reports + every booking page + ledger + list)
+438 requests dumped
+3439 requests dumped (reports + every booking page + ledger + list)
+DIFF /api/bookings/0005e168-15b5-46f1-9e33-c750f1c43a17 ['payments']
+DIFF /api/bookings/0005e168-15b5-46f1-9e33-c750f1c43a17/ledger ['rows']
+DIFF /api/bookings/000b8be2-79b7-4590-b593-7e5311dbb89e ['payments']
+DIFF /api/bookings/000b8be2-79b7-4590-b593-7e5311dbb89e/ledger ['rows']
+DIFF /api/bookings/003a6251-c288-4c73-baaf-b3e0036c766c ['payments']
+DIFF /api/bookings/003a6251-c288-4c73-baaf-b3e0036c766c/ledger ['rows']
+DIFF /api/bookings/00506293-d63f-4c78-8c2a-5263e6ca0c69 ['payments']
+DIFF /api/bookings/00506293-d63f-4c78-8c2a-5263e6ca0c69/ledger ['rows']
+DIFF /api/bookings/006507cc-4f97-466a-9813-157bee0e8b21 ['payments']
+DIFF /api/bookings/006507cc-4f97-466a-9813-157bee0e8b21/ledger ['rows']
+DIFF /api/bookings/006e5f92-ae47-41e5-b66d-eb901fa159e1 ['payments']
+DIFF /api/bookings/006e5f92-ae47-41e5-b66d-eb901fa159e1/ledger ['rows']
+DIFF /api/bookings/0086f751-61d2-4594-a54e-aa0bfcf5ac41 ['payments']
+DIFF /api/bookings/0086f751-61d2-4594-a54e-aa0bfcf5ac41/ledger ['rows']
+DIFF /api/bookings/00b10ffd-a492-4ac1-b99d-814fa7b4bfe4 ['payments']
+DIFF /api/bookings/00b10ffd-a492-4ac1-b99d-814fa7b4bfe4/ledger ['rows']
+DIFF /api/bookings/00f3dcd1-4ca0-46ea-9d2b-d84e21c8f1a1 ['payments']
+DIFF /api/bookings/00f3dcd1-4ca0-46ea-9d2b-d84e21c8f1a1/ledger ['rows']
+DIFF /api/bookings/00f95cd9-d7b2-4dc7-91ca-17802fea9992 ['payments']
+DIFF /api/bookings/00f95cd9-d7b2-4dc7-91ca-17802fea9992/ledger ['rows']
+DIFF /api/bookings/01187669-59b6-4862-9a67-1d930657b783 ['payments']
+DIFF /api/bookings/01187669-59b6-4862-9a67-1d930657b783/ledger ['rows']
+DIFF /api/bookings/014e69a4-e479-4a64-9a0d-16e3fc20f9b7 ['payments']
+DIFF /api/bookings/014e69a4-e479-4a64-9a0d-16e3fc20f9b7/ledger ['rows']
+DIFF /api/bookings/01542122-21a4-4bbd-97b4-71dcd66c8d09 ['payments']
+3439 vs 3439 requests · 3019 differences
+DIFF EXIT 1
+{ ok: 1, dropped: 'kkt_eqold_b' }
+DONE

@@ -1,0 +1,15 @@
+(trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "/root/.venv/lib/python3.11/site-packages/passlib/handlers/bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+PASS JRN-672 two phones, same person + filters, same moment, nothing cached → one build (same generated_at), identical answers, matches_website, = website (200, 200, '2026-12-06T13:43:05.895751+00:00', '2026-12-06T13:43:05.895751+00:00')
+PASS JRN-674 / Q-255a 1 phone(s) at once, normal pace: catalog + 5 reports + 3 filter changes → 0 × 429, matches_website on every answer {200: 9}
+PASS JRN-674 / Q-255a 2 phone(s) at once, normal pace: catalog + 5 reports + 3 filter changes → 0 × 429, matches_website on every answer {200: 18}
+PASS JRN-674 / Q-255a 3 phone(s) at once, normal pace: catalog + 5 reports + 3 filter changes → 0 × 429, matches_website on every answer {200: 27}
+PASS JRN-678 Report health → ✓ for all 5 live reports, with times, no error [('FIN-1', 298.0), ('FIN-2', 51.8), ('FIN-3', 897.3), ('INV-1', 28.5), ('PRJ-1', 228.2)]
+PASS Q-255b / JRN-673 overload → 0 × 5xx, 0 dropped calls (status 0), only 200 / 429; every 429 is SLOW_DOWN with Retry-After; some calls answered 200 {'calls': 270, 'status': {200: 257, 429: 13}, 'slow_down_429': 13, 'slow_down_ms_max': 5045, 'web_status': {'project page:200': 110, 'receipts list:200': 110, 'bookings list:200': 110, 'website FIN-1:200': 110, 'booking detail:200': 110, 'Home:200': 110, 'reports hub:200': 110, 'inventory grid:200':
+PASS JRN-675 during the overload every website request (screens + a website report) answers 2xx, none 429 / SLOW_DOWN {'project page:200': 110, 'receipts list:200': 110, 'bookings list:200': 110, 'website FIN-1:200': 110, 'booking detail:200': 110, 'Home:200': 110, 'reports hub:200': 110, 'inventory grid:200': 110, 'booking wizard grid:200': 110}
+PASS JRN-673 after Retry-After the phone retries and gets its answer 200
+rc=0

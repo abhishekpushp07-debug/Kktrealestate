@@ -1,0 +1,30 @@
+{
+  "iteration": 55,
+  "phase": "A4",
+  "passed": 9,
+  "failed": 2,
+  "retest_needed": true,
+  "bugs": [
+    {"severity": "medium", "criterion": "JRN-465 PRJ-2 unbilled", "title": "PRJ-2 definitions do not name the cancelled-booking reconciling item",
+     "evidence": "POST /api/powerful/prj/PRJ-2 200: definitions = only the terms Billed / Unbilled completed / Billed %, and none mentions cancelled bookings. GET /api/reports/v3/construction-vs-plan gives demanded_paise 42,296,082,000; PRJ-2 billed is 41,882,593,000; the gap is 413,489,000 paise (Tower A 155,139,000 + Tower B 258,350,000). grep finds no 'reconcil' or 'cancel' text in Prj.jsx or prj.py. Note that a4_report names only the Tower A ₹1.55 Cr; Tower B ₹2.58 Cr is also part of the gap (likely BK-2526-3886, cancelled in A1-c)."}
+    ,{"severity": "low", "criterion": "JRN-469/470", "title": "Spec conflict: accounts.ao is refused PRJ-1/PRJ-4, so the criterion's Agreement value (Account) and hidden Average rate cannot be seen", "evidence": "POST /api/powerful/prj/PRJ-1 and PRJ-4 as accounts.ao: 403. The criterion expects these views. The REQ-862 permission split explains the refusal; this may be intended (see the note in action_items)."}
+  ],
+  "action_items": [
+    {"type": "note", "criterion": "JRN-469/470", "detail": "accounts.ao gets 403 on PRJ-1 and PRJ-4 because it lacks project_statement.view, so 'Agreement value (Account)' on PRJ-1 and 'Average rate hidden' on PRJ-4 cannot be seen as accounts.ao. The browser shows the no-access state, which a4_report says is by design. Decide whether the criterion or the permission is right. The no-P5 rule was verified on PRJ-2/3/5 (JSON, PDF, Excel and screen, 0 leaks)."},
+    {"type": "improvement", "detail": "The hub PRJ cards have 0 <img> elements; the photos are probably CSS backgrounds. The screenshot shows the cards rendered."},
+    {"type": "info", "detail": "No data written. All checks were read-only; no tscheck rows were created."}
+  ],
+  "checks": [
+    {"criterion": "A3-r2 flat card fix", "name": "a3r2-flat-card-in-viewport", "lane": "browser", "status": "passed", "evidence": "At 1280 and 1440 the card for B-202, B-104, B-101 and B-204 stays inside the viewport, Close and Change status are inside it, and Escape closes it. Booking link then Back: the card stays hidden. BAD []"},
+    {"criterion": "JRN-464 PRJ-1 snapshot", "name": "test_tscheck_a4_prj1.py", "lane": "backend", "status": "passed", "evidence": "Cubes are present. value_sold, received and due equal FIN-1 deal, received and due for all data and for SGH. The 5 facts drill to exactly n rows (0, 21, 1, 81, 1)."},
+    {"criterion": "JRN-464/465/466/467/468/470 PRJ UI", "name": "a4-prj-hub-reports-drills-exports", "lane": "browser", "status": "passed", "evidence": "The hub Projects section shows PRJ-1 35.7 % and PRJ-2 'All billed ✓'. Clicking the PRJ-1 facts drills 0/21/1/81/1. The PRJ-2 dual bars are visible. PRJ-5 shows Running late and '1 re-planned'. PDF and xlsx download for PRJ-1..5."},
+    {"criterion": "JRN-465 PRJ-2 unbilled", "name": "test_tscheck_a4_prj2.py", "lane": "backend", "status": "failed", "evidence": "test_unbilled_and_dual_bars passed. test_reconciling_item_named_in_definitions failed: gap of 413489000 paise and no 'cancel' text in the definitions. It failed again on rerun."},
+    {"criterion": "JRN-466 PRJ-3 next demands", "name": "test_tscheck_a4_prj3.py", "lane": "backend", "status": "passed", "evidence": "Pending per tower equals classic expected_paise (Tower A 1,800,009,000; Tower B 3,968,140,000). amount = account + p5 on every row. The 'Not yet scheduled' month bucket is present."},
+    {"criterion": "JRN-467/468 PRJ-4/PRJ-5", "name": "test_tscheck_a4_prj45.py", "lane": "backend", "status": "passed", "evidence": "PRJ-4 has all 6 measures. On tscheck-a4: Foundation is On time; Plinth is Running late with baseline 2026-10-20 and a delay of 40 days; 1st Slab is Not yet scheduled."},
+    {"criterion": "JRN-469/470 Account-only, permissions, cards", "name": "test_tscheck_a4_perms.py::ao_leak/no_cvp_403/headlines", "lane": "backend", "status": "passed", "evidence": "accounts.ao PRJ-2/3/5: account_only true, 0 P5/Cash/Counter, PDF and xlsx 200. sales: PRJ-2/5 report, drill and export all 403, and there is no PRJ-2 headline. The headlines PRJ-1 35.7 and PRJ-2 0 equal the reports."},
+    {"criterion": "JRN-469/470 Account-only, permissions, cards", "name": "test_tscheck_a4_perms.py::test_ao_can_open_prj1_prj4", "lane": "backend", "status": "failed", "evidence": "POST PRJ-1 and PRJ-4 as accounts.ao returns [403, 403]. This conflicts with the criterion and is logged as a note (design per REQ-862), not as a bug."},
+    {"criterion": "JRN-469/470 Account-only, permissions, cards", "name": "a4-ao-prj-account-only", "lane": "browser", "status": "passed", "evidence": "accounts.ao screens PRJ-2/3/5 show no P5, Cash or Counter. PRJ-1 returns a 403 no-access state."},
+    {"criterion": "JRN-471 phone + exports + regression", "name": "test_tscheck_a4_exports.py", "lane": "backend", "status": "passed", "evidence": "PRJ-1..5: PDF starts with %PDF and each xlsx has a Data sheet."},
+    {"criterion": "JRN-471 phone + exports + regression", "name": "a4-phone-390-prj-and-regression", "lane": "browser", "status": "passed", "evidence": "At 390 px no PRJ tab scrolls sideways. FIN-1, CUS-1 and INV-1 open with Ties ✓, and Building view opens."}
+  ]
+}

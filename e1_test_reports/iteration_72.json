@@ -1,0 +1,6 @@
+{"phase":"MC4-r1","passed":4,"failed":0,"bugs":[],"action_items":[],"retest_needed":false,
+"checks":[
+{"criterion":"Standard English screens","name":"mc4-standard-english-screens","lane":"browser","status":"passed","evidence":"TS5325 Owner: home, /roznamcha, booking, C360, payments, reports hub, Powerful, FIN-1, receipt print all 'clean' (no roznamcha/p5/counter/kkt incl title/aria/placeholder)"},
+{"criterion":"Standard English screens","name":"test_tscheck_mc4_wording.py","lane":"backend","status":"passed","evidence":"pytest passed"},
+{"criterion":"KKT unchanged","name":"mc4-kkt-unchanged-no-popup","lane":"browser","status":"passed","evidence":"admin@kkt.in roznamcha heading + P5 wording unchanged; one 403 console noise (expected AO gating)"},
+{"criterion":"KKT unchanged","name":"test_tscheck_mc4_kkt_isolation.py","lane":"backend","status":"passed","evidence":"pytest passed"}]}

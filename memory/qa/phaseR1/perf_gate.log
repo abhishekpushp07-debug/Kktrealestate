@@ -1,0 +1,5 @@
+.                                                                        [100%]
+[3S] real File & media storage writes this suite: 43
+[3SB] real Supabase writes this suite: 27
+
+1 passed, 22 deselected in 3.23s

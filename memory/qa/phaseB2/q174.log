@@ -1,0 +1,6 @@
+Q-174 old: sign-in p50/p95 (209.1, 338.9) ms · sign-out p50/p95 (6.5, 63.0) ms (n=35)
+Q-174 new: sign-in p50/p95 (209.2, 213.9) ms · sign-out p50/p95 (7.0, 8.4) ms (n=35)
+Q-174 sign-in p95 added: -125.0 ms (limit 20)
+Q-174 old: sign-in p50/p95 (209.0, 213.6) ms · sign-out p50/p95 (6.6, 7.7) ms (n=35)
+Q-174 new: sign-in p50/p95 (209.6, 211.8) ms · sign-out p50/p95 (7.4, 8.6) ms (n=35)
+Q-174 sign-in p95 added: -1.8 ms (limit 20)

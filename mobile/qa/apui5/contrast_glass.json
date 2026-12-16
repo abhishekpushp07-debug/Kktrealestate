@@ -1,0 +1,405 @@
+{
+ "glass_home_top": {
+  "pairs": 38,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Flats sold",
+    "size": 11,
+    "figure": false,
+    "ratio": 4.87,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "1 report",
+    "size": 12,
+    "figure": false,
+    "ratio": 5.52,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "2 reports",
+    "size": 12,
+    "figure": false,
+    "ratio": 5.66,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "glass_home_bottom": {
+  "pairs": 34,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Universal Book · downloads soon",
+    "size": 12,
+    "figure": false,
+    "ratio": 5.35,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "1 report",
+    "size": 12,
+    "figure": false,
+    "ratio": 5.52,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "2 reports",
+    "size": 12,
+    "figure": false,
+    "ratio": 5.66,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "glass_folder_money": {
+  "pairs": 13,
+  "below": 0,
+  "worst": [
+   {
+    "text": "FIN-1",
+    "size": 11,
+    "figure": false,
+    "ratio": 5.97,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "FIN-2",
+    "size": 11,
+    "figure": false,
+    "ratio": 5.97,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "FIN-3",
+    "size": 11,
+    "figure": false,
+    "ratio": 5.98,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "glass_fin1": {
+  "pairs": 31,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Customer",
+    "size": 12,
+    "figure": false,
+    "ratio": 5.11,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Project",
+    "size": 12,
+    "figure": false,
+    "ratio": 5.53,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Tower",
+    "size": 12,
+    "figure": false,
+    "ratio": 5.55,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "glass_filter_sheet": {
+  "pairs": 10,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Done",
+    "size": 15,
+    "figure": false,
+    "ratio": 5.1,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Ye (YE)",
+    "size": 15,
+    "figure": false,
+    "ratio": 11.38,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "tscheck-a6 Project (TSA6)",
+    "size": 15,
+    "figure": false,
+    "ratio": 12.09,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "glass_inv1": {
+  "pairs": 30,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Flat",
+    "size": 12,
+    "figure": false,
+    "ratio": 5.29,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Project",
+    "size": 12,
+    "figure": false,
+    "ratio": 5.55,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Tower",
+    "size": 12,
+    "figure": false,
+    "ratio": 5.58,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "glass_inv1_lists": {
+  "pairs": 25,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Home",
+    "size": 10,
+    "figure": false,
+    "ratio": 5.89,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Settings",
+    "size": 10,
+    "figure": false,
+    "ratio": 5.91,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "• 3 flats are out of sale (Blocked or No",
+    "size": 13,
+    "figure": false,
+    "ratio": 6.12,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "glass_orb_sheet": {
+  "pairs": 9,
+  "below": 0,
+  "worst": [
+   {
+    "text": "FIN-1",
+    "size": 11,
+    "figure": false,
+    "ratio": 5.88,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "FIN-2",
+    "size": 11,
+    "figure": false,
+    "ratio": 5.88,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Received this month",
+    "size": 12,
+    "figure": false,
+    "ratio": 7.06,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "glass_universal": {
+  "pairs": 13,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Home",
+    "size": 10,
+    "figure": false,
+    "ratio": 4.65,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "UNI-BOOK · open the report",
+    "size": 12,
+    "figure": false,
+    "ratio": 5.53,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Settings",
+    "size": 10,
+    "figure": false,
+    "ratio": 5.91,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "glass_settings_top": {
+  "pairs": 23,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Server connection",
+    "size": 12,
+    "figure": false,
+    "ratio": 4.65,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "App version",
+    "size": 12,
+    "figure": false,
+    "ratio": 5.82,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "This phone",
+    "size": 12,
+    "figure": false,
+    "ratio": 6.49,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "glass_settings_bottom": {
+  "pairs": 21,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Swipe to unlink this phone ›››",
+    "size": 14,
+    "figure": false,
+    "ratio": 4.6,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Server connection",
+    "size": 12,
+    "figure": false,
+    "ratio": 5.78,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "App version",
+    "size": 12,
+    "figure": false,
+    "ratio": 5.82,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "glass_link_form": {
+  "pairs": 6,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Link this phone",
+    "size": 15,
+    "figure": false,
+    "ratio": 5.04,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Use your own website staff login: the co",
+    "size": 14,
+    "figure": false,
+    "ratio": 6.88,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Link this phone",
+    "size": 28,
+    "figure": false,
+    "ratio": 9.01,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "glass_unlink_confirm": {
+  "pairs": 4,
+  "below": 0,
+  "worst": [
+   {
+    "text": "This locks the whole company: every webs",
+    "size": 14,
+    "figure": false,
+    "ratio": 5.41,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Lock",
+    "size": 15,
+    "figure": false,
+    "ratio": 7.42,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Lock the whole company?",
+    "size": 22,
+    "figure": false,
+    "ratio": 12.67,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ }
+}

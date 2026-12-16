@@ -1,0 +1,13 @@
+chunk 0 start 12:34:58 b9d7719:0987114 · /app free 3711 MB
+chunk 0: ============= 4 failed, 37 passed, 2 warnings in 279.32s (0:04:39) ============= 
+chunk 1 start 12:40:56 b9d7719:0987114 · /app free 3709 MB
+chunk 1: ======================== 13 passed, 2 warnings in 3.46s ======================== ======================== 13 passed, 2 warnings in 2.08s ======================== 
+chunk 2 start 12:43:28 b9d7719:0987114 · /app free 3709 MB
+chunk 2: ======================= 27 passed, 2 warnings in 58.37s ======================== 
+chunk 3 start 12:45:42 b9d7719:0987114 · /app free 3709 MB
+chunk 3: ============ 2 failed, 104 passed, 2 warnings in 248.12s (0:04:08) ============= 
+chunk 4 start 12:52:07 b9d7719:0987114 · /app free 3703 MB
+chunk 4: ======================== 20 passed, 2 warnings in 2.25s ======================== ============================== 1 skipped in 1.05s ============================== 
+chunk 5 start 12:54:40 b9d7719:0987114 · /app free 3650 MB
+chunk 5: ======================= 31 passed, 2 warnings in 19.89s ======================== 
+chunk 6 start 12:56:43 b9d7719:0987114 · /app free 3271 MB

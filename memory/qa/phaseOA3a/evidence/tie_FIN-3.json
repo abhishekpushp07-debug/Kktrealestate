@@ -1,0 +1,257 @@
+{
+ "combos": 40,
+ "differences": 0,
+ "diff_samples": [],
+ "calls": 536,
+ "max_page_bytes": 57386,
+ "pages_over_100kb": 0,
+ "pages_over_60kb": 0,
+ "matches_website_false": 0,
+ "status_mismatch": [],
+ "q242_hits": [],
+ "inv1_flat": [],
+ "sets": {
+  "owner": [
+   {},
+   {
+    "projects": [
+     "954a5ec9-9fb1-43a1-9cf1-b0b186a04588"
+    ]
+   },
+   {
+    "projects": [
+     "40d134fe-edbd-4103-a07e-a7c7b1e24060",
+     "d3121729-d20c-4382-9e59-5de284dc2827"
+    ]
+   },
+   {
+    "towers": [
+     "0ef057d2-a8db-487d-8102-6557238fc451"
+    ]
+   },
+   {
+    "projects": [
+     "40d134fe-edbd-4103-a07e-a7c7b1e24060"
+    ],
+    "towers": [
+     "54e7ef57-ef1c-4639-8ae3-abd23bf0ad59",
+     "1ad93271-5523-463e-b221-aaed913103bc"
+    ]
+   },
+   {
+    "flat_types": [
+     "2BHK"
+    ]
+   },
+   {
+    "floor_bands": [
+     "Ground\u20134",
+     "5\u20139"
+    ],
+    "facing": [
+     "E"
+    ]
+   },
+   {
+    "customer_type": [
+     "Family"
+    ]
+   },
+   {
+    "statuses": [
+     "Active",
+     "Completed"
+    ],
+    "sales": [
+     "5b19e1e8-5668-4701-b748-8abe3352d2d6"
+    ]
+   },
+   {
+    "as_of": "2026-06-30"
+   }
+  ],
+  "admin": [
+   {},
+   {
+    "projects": [
+     "954a5ec9-9fb1-43a1-9cf1-b0b186a04588"
+    ]
+   },
+   {
+    "projects": [
+     "40d134fe-edbd-4103-a07e-a7c7b1e24060",
+     "d3121729-d20c-4382-9e59-5de284dc2827"
+    ]
+   },
+   {
+    "towers": [
+     "0ef057d2-a8db-487d-8102-6557238fc451"
+    ]
+   },
+   {
+    "projects": [
+     "40d134fe-edbd-4103-a07e-a7c7b1e24060"
+    ],
+    "towers": [
+     "54e7ef57-ef1c-4639-8ae3-abd23bf0ad59",
+     "1ad93271-5523-463e-b221-aaed913103bc"
+    ]
+   },
+   {
+    "flat_types": [
+     "2BHK"
+    ]
+   },
+   {
+    "floor_bands": [
+     "Ground\u20134",
+     "5\u20139"
+    ],
+    "facing": [
+     "E"
+    ]
+   },
+   {
+    "customer_type": [
+     "Family"
+    ]
+   },
+   {
+    "statuses": [
+     "Active",
+     "Completed"
+    ],
+    "sales": [
+     "5b19e1e8-5668-4701-b748-8abe3352d2d6"
+    ]
+   },
+   {
+    "as_of": "2026-06-30"
+   }
+  ],
+  "partner": [
+   {},
+   {
+    "projects": [
+     "954a5ec9-9fb1-43a1-9cf1-b0b186a04588"
+    ]
+   },
+   {
+    "projects": [
+     "40d134fe-edbd-4103-a07e-a7c7b1e24060",
+     "d3121729-d20c-4382-9e59-5de284dc2827"
+    ]
+   },
+   {
+    "towers": [
+     "0ef057d2-a8db-487d-8102-6557238fc451"
+    ]
+   },
+   {
+    "projects": [
+     "40d134fe-edbd-4103-a07e-a7c7b1e24060"
+    ],
+    "towers": [
+     "54e7ef57-ef1c-4639-8ae3-abd23bf0ad59",
+     "1ad93271-5523-463e-b221-aaed913103bc"
+    ]
+   },
+   {
+    "flat_types": [
+     "2BHK"
+    ]
+   },
+   {
+    "floor_bands": [
+     "Ground\u20134",
+     "5\u20139"
+    ],
+    "facing": [
+     "E"
+    ]
+   },
+   {
+    "customer_type": [
+     "Family"
+    ]
+   },
+   {
+    "statuses": [
+     "Active",
+     "Completed"
+    ],
+    "sales": [
+     "5b19e1e8-5668-4701-b748-8abe3352d2d6"
+    ]
+   },
+   {
+    "as_of": "2026-06-30"
+   }
+  ],
+  "accounts": [
+   {},
+   {
+    "projects": [
+     "954a5ec9-9fb1-43a1-9cf1-b0b186a04588"
+    ]
+   },
+   {
+    "projects": [
+     "40d134fe-edbd-4103-a07e-a7c7b1e24060",
+     "d3121729-d20c-4382-9e59-5de284dc2827"
+    ]
+   },
+   {
+    "towers": [
+     "0ef057d2-a8db-487d-8102-6557238fc451"
+    ]
+   },
+   {
+    "projects": [
+     "40d134fe-edbd-4103-a07e-a7c7b1e24060"
+    ],
+    "towers": [
+     "54e7ef57-ef1c-4639-8ae3-abd23bf0ad59",
+     "1ad93271-5523-463e-b221-aaed913103bc"
+    ]
+   },
+   {
+    "flat_types": [
+     "2BHK"
+    ]
+   },
+   {
+    "floor_bands": [
+     "Ground\u20134",
+     "5\u20139"
+    ],
+    "facing": [
+     "E"
+    ]
+   },
+   {
+    "customer_type": [
+     "Family"
+    ]
+   },
+   {
+    "statuses": [
+     "Active",
+     "Completed"
+    ],
+    "sales": [
+     "5b19e1e8-5668-4701-b748-8abe3352d2d6"
+    ]
+   },
+   {
+    "as_of": "2026-06-30"
+   }
+  ]
+ },
+ "flat_numbers_set_aside": [
+  "P5"
+ ],
+ "catalog_accounts_p5": false,
+ "control_diffs_owner_web_vs_accounts_app": 35,
+ "PASS": true
+}

@@ -1,0 +1,155 @@
+rounds 24 · users 10 · 171 s
+bookings list        n 240/240  p50 400.2 → 398.7 (-0.4%)  p95 429.2 → 426.2 (-0.7%)  errors 0/0
+booking detail       n 240/240  p50 80.5 → 79.7 (-1.0%)  p95 90.8 → 103.4 (+13.9%)  errors 0/0
+project page         n 240/240  p50 105.1 → 104.7 (-0.4%)  p95 120.9 → 119.9 (-0.8%)  errors 0/0
+inventory grid       n 240/240  p50 65.3 → 64.3 (-1.5%)  p95 106.3 → 77.3 (-27.3%)  errors 0/0
+Home                 n 240/240  p50 126.0 → 132.9 (+5.5%)  p95 181.9 → 190.0 (+4.5%)  errors 0/0
+reports hub          n 240/240  p50 283.2 → 291.9 (+3.1%)  p95 337.9 → 328.7 (-2.7%)  errors 0/0
+booking wizard grid  n 240/240  p50 58.5 → 67.4 (+15.2%)  p95 938.3 → 726.9 (-22.5%)  errors 0/0
+sign-in              n 240/240  p50 2273.5 → 2266.0 (-0.3%)  p95 2292.1 → 2281.9 (-0.4%)  errors 0/0
+{
+ "bookings list": {
+  "release-2": {
+   "n": 240,
+   "errors": 0,
+   "p50": 400.2,
+   "p95": 429.2,
+   "mean": 400.2
+  },
+  "current": {
+   "n": 240,
+   "errors": 0,
+   "p50": 398.7,
+   "p95": 426.2,
+   "mean": 396.5
+  },
+  "delta_p50_pct": -0.4,
+  "delta_p95_pct": -0.7
+ },
+ "booking detail": {
+  "release-2": {
+   "n": 240,
+   "errors": 0,
+   "p50": 80.5,
+   "p95": 90.8,
+   "mean": 80.5
+  },
+  "current": {
+   "n": 240,
+   "errors": 0,
+   "p50": 79.7,
+   "p95": 103.4,
+   "mean": 83.2
+  },
+  "delta_p50_pct": -1.0,
+  "delta_p95_pct": 13.9
+ },
+ "project page": {
+  "release-2": {
+   "n": 240,
+   "errors": 0,
+   "p50": 105.1,
+   "p95": 120.9,
+   "mean": 105.4
+  },
+  "current": {
+   "n": 240,
+   "errors": 0,
+   "p50": 104.7,
+   "p95": 119.9,
+   "mean": 105.6
+  },
+  "delta_p50_pct": -0.4,
+  "delta_p95_pct": -0.8
+ },
+ "inventory grid": {
+  "release-2": {
+   "n": 240,
+   "errors": 0,
+   "p50": 65.3,
+   "p95": 106.3,
+   "mean": 66.2
+  },
+  "current": {
+   "n": 240,
+   "errors": 0,
+   "p50": 64.3,
+   "p95": 77.3,
+   "mean": 62.9
+  },
+  "delta_p50_pct": -1.5,
+  "delta_p95_pct": -27.3
+ },
+ "Home": {
+  "release-2": {
+   "n": 240,
+   "errors": 0,
+   "p50": 126.0,
+   "p95": 181.9,
+   "mean": 124.4
+  },
+  "current": {
+   "n": 240,
+   "errors": 0,
+   "p50": 132.9,
+   "p95": 190.0,
+   "mean": 125.6
+  },
+  "delta_p50_pct": 5.5,
+  "delta_p95_pct": 4.5
+ },
+ "reports hub": {
+  "release-2": {
+   "n": 240,
+   "errors": 0,
+   "p50": 283.2,
+   "p95": 337.9,
+   "mean": 403.9
+  },
+  "current": {
+   "n": 240,
+   "errors": 0,
+   "p50": 291.9,
+   "p95": 328.7,
+   "mean": 412.9
+  },
+  "delta_p50_pct": 3.1,
+  "delta_p95_pct": -2.7
+ },
+ "booking wizard grid": {
+  "release-2": {
+   "n": 240,
+   "errors": 0,
+   "p50": 58.5,
+   "p95": 938.3,
+   "mean": 192.7
+  },
+  "current": {
+   "n": 240,
+   "errors": 0,
+   "p50": 67.4,
+   "p95": 726.9,
+   "mean": 236.9
+  },
+  "delta_p50_pct": 15.2,
+  "delta_p95_pct": -22.5
+ },
+ "sign-in": {
+  "release-2": {
+   "n": 240,
+   "errors": 0,
+   "p50": 2273.5,
+   "p95": 2292.1,
+   "mean": 2077.1
+  },
+  "current": {
+   "n": 240,
+   "errors": 0,
+   "p50": 2266.0,
+   "p95": 2281.9,
+   "mean": 2028.3
+  },
+  "delta_p50_pct": -0.3,
+  "delta_p95_pct": -0.4
+ }
+}

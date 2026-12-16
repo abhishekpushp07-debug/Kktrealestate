@@ -1,0 +1,141 @@
+{
+ "combos": 10,
+ "differences": 0,
+ "diff_samples": [],
+ "calls": 50,
+ "max_page_bytes": 229,
+ "pages_over_100kb": 0,
+ "pages_over_60kb": 0,
+ "matches_website_false": 0,
+ "status_mismatch": [
+  [
+   "accounts",
+   "UNI-BOOK",
+   {},
+   200,
+   [
+    403
+   ]
+  ],
+  [
+   "accounts",
+   "UNI-BOOK",
+   {
+    "projects": [
+     "e8f7df03-becc-4c6c-ac12-93a7828979d8"
+    ]
+   },
+   200,
+   [
+    403
+   ]
+  ],
+  [
+   "accounts",
+   "UNI-BOOK",
+   {
+    "projects": [
+     "2c3129d0-ec03-43e1-b25b-521e174e0755",
+     "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a"
+    ]
+   },
+   200,
+   [
+    403
+   ]
+  ],
+  [
+   "accounts",
+   "UNI-BOOK",
+   {
+    "towers": [
+     "fcda7066-1e1b-4c97-9a92-f929f55409d1"
+    ]
+   },
+   200,
+   [
+    403
+   ]
+  ],
+  [
+   "accounts",
+   "UNI-BOOK",
+   {
+    "projects": [
+     "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a"
+    ]
+   },
+   200,
+   [
+    403
+   ]
+  ],
+  [
+   "accounts",
+   "UNI-BOOK",
+   {
+    "customer_type": [
+     "Family"
+    ]
+   },
+   200,
+   [
+    403
+   ]
+  ],
+  [
+   "accounts",
+   "UNI-BOOK",
+   {
+    "plans": []
+   },
+   200,
+   [
+    403
+   ]
+  ],
+  [
+   "accounts",
+   "UNI-BOOK",
+   {
+    "methods": []
+   },
+   200,
+   [
+    403
+   ]
+  ],
+  [
+   "accounts",
+   "UNI-BOOK",
+   {
+    "as_of": "2026-06-30"
+   },
+   200,
+   [
+    403
+   ]
+  ],
+  [
+   "accounts",
+   "UNI-BOOK",
+   {
+    "receipt_from": "2026-08-01",
+    "receipt_to": "2026-10-31"
+   },
+   200,
+   [
+    403
+   ]
+  ]
+ ],
+ "q242_hits": [],
+ "inv1_flat": [],
+ "catalog": {
+  "accounts": []
+ },
+ "by_status": {
+  "UNI-BOOK web 200 app [403]": 10
+ },
+ "PASS": false
+}

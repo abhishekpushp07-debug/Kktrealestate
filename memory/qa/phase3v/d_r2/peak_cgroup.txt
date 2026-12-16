@@ -1,0 +1,1 @@
+max sampled total 8192 MB · max sampled anon 8012 MB · limit 8192 MB · oom_kill 0

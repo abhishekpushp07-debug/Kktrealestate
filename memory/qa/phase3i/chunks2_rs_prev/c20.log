@@ -1,0 +1,65 @@
+COMMIT f613e14:0c302e3 files: tests/test_structure_builder.py tests/test_surfaces_gate.py tests/test_theme_contrast.py tests/test_tieout_no_shadowing.py tests/test_transfer_money_law.py tests/test_ttlcache_race.py tests/test_upload_storage_errors.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
+rootdir: /app/backend
+configfile: pytest.ini
+plugins: anyio-4.15.1, asyncio-1.4.0, xdist-3.8.0, platformdirs-4.13.5, locust-2.47.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+created: 2/2 workers
+2 workers [17 items]
+
+scheduling tests via LoadScopeScheduling
+
+tests/test_structure_builder.py::test_structure_tree_counts_and_readiness 
+tests/test_surfaces_gate.py::test_public_and_portal_are_404_envelopes_when_parked 
+[gw1] [  5%] PASSED tests/test_surfaces_gate.py::test_public_and_portal_are_404_envelopes_when_parked 
+tests/test_surfaces_gate.py::test_public_and_portal_answer_when_surfaces_enabled_for_test_process 
+[gw1] [ 11%] PASSED tests/test_surfaces_gate.py::test_public_and_portal_answer_when_surfaces_enabled_for_test_process 
+tests/test_surfaces_gate.py::test_bootstrap_reports_surfaces 
+[gw1] [ 17%] PASSED tests/test_surfaces_gate.py::test_bootstrap_reports_surfaces 
+tests/test_theme_contrast.py::test_avatar_palette_is_covered 
+[gw1] [ 23%] PASSED tests/test_theme_contrast.py::test_avatar_palette_is_covered 
+tests/test_theme_contrast.py::test_token_pairs_meet_wcag_aa[day] 
+[gw1] [ 29%] PASSED tests/test_theme_contrast.py::test_token_pairs_meet_wcag_aa[day] 
+tests/test_theme_contrast.py::test_token_pairs_meet_wcag_aa[night] 
+[gw1] [ 35%] PASSED tests/test_theme_contrast.py::test_token_pairs_meet_wcag_aa[night] 
+tests/test_transfer_money_law.py::test_transfer_keeps_the_money_law[False] 
+[gw0] [ 41%] PASSED tests/test_structure_builder.py::test_structure_tree_counts_and_readiness 
+tests/test_structure_builder.py::test_structure_masks_real_status_for_sales 
+[gw0] [ 47%] PASSED tests/test_structure_builder.py::test_structure_masks_real_status_for_sales 
+tests/test_structure_builder.py::test_floors_preview_and_single_flat_duplicate 
+[gw0] [ 52%] PASSED tests/test_structure_builder.py::test_floors_preview_and_single_flat_duplicate 
+tests/test_structure_builder.py::test_structure_zero_access_employee_is_403 
+[gw0] [ 58%] PASSED tests/test_structure_builder.py::test_structure_zero_access_employee_is_403 
+tests/test_upload_storage_errors.py::test_part_upload_with_storage_unreachable_is_502_storage_error 
+[gw1] [ 64%] PASSED tests/test_transfer_money_law.py::test_transfer_keeps_the_money_law[False] 
+tests/test_transfer_money_law.py::test_transfer_keeps_the_money_law[True] 
+[gw0] [ 70%] PASSED tests/test_upload_storage_errors.py::test_part_upload_with_storage_unreachable_is_502_storage_error 
+tests/test_upload_storage_errors.py::test_complete_with_storage_unreachable_is_502_storage_error 
+[gw0] [ 76%] PASSED tests/test_upload_storage_errors.py::test_complete_with_storage_unreachable_is_502_storage_error 
+tests/test_tieout_no_shadowing.py::test_tieout_tools_never_rebind_their_local_helpers 
+[gw0] [ 82%] PASSED tests/test_tieout_no_shadowing.py::test_tieout_tools_never_rebind_their_local_helpers 
+[gw1] [ 88%] PASSED tests/test_transfer_money_law.py::test_transfer_keeps_the_money_law[True] 
+tests/test_ttlcache_race.py::test_invalidate_during_compute_is_not_cached 
+[gw1] [ 94%] PASSED tests/test_ttlcache_race.py::test_invalidate_during_compute_is_not_cached 
+tests/test_ttlcache_race.py::test_manual_put_skips_after_invalidate 
+[gw1] [100%] PASSED tests/test_ttlcache_race.py::test_manual_put_skips_after_invalidate 
+
+=============================== warnings summary ===============================
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+../../root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41
+../../root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41
+  /root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+tests/test_upload_storage_errors.py::test_part_upload_with_storage_unreachable_is_502_storage_error
+  /root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854: DeprecationWarning: 'crypt' is deprecated and slated for removal in Python 3.13
+    from crypt import crypt as _crypt
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 17 passed, 5 warnings in 5.56s ========================
+======================== 17 passed, 5 warnings in 5.56s ========================

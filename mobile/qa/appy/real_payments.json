@@ -1,0 +1,31 @@
+{
+ "P2": {
+  "screen": [
+   "Checking…"
+  ],
+  "posts": [
+   {
+    "key": "2b230478-f485-45d9-bbf0-9f53194b95af",
+    "status": 201,
+    "replay": null,
+    "receipt": "KKT/2627/51472"
+   },
+   {
+    "key": "2b230478-f485-45d9-bbf0-9f53194b95af",
+    "status": 201,
+    "replay": "true",
+    "receipt": "KKT/2627/51472"
+   }
+  ],
+  "receipt_on_screen": "KKT/2627/51472"
+ },
+ "P3": {
+  "receipt": "KKT/2627/51473"
+ },
+ "reverse_422": {
+  "error": "Some details are missing or not valid.",
+  "state": "Pending"
+ },
+ "clear": "Cleared",
+ "bounce": "Bounced"
+}

@@ -1,0 +1,75 @@
+{
+ "twins": {
+  "cases": {
+   "hold_reason": 4,
+   "hold_other_note": 4,
+   "hold_expires": 4,
+   "hold_for_user": 4,
+   "release_own": 3,
+   "release_any": 3,
+   "release_not_yours": 3,
+   "undo": 3,
+   "expiry": 3,
+   "booked": 3,
+   "held_by_other": 3,
+   "no_right": 3
+  },
+  "differences": []
+ },
+ "replay": {
+  "first": 200,
+  "replay": [
+   200,
+   "true",
+   true
+  ],
+  "already_yours": [
+   200,
+   "Hold",
+   0
+  ],
+  "other_customer": [
+   409,
+   "NO_CHANGE"
+  ],
+  "hold_audit_rows": 1,
+  "via": "owner_app"
+ },
+ "races": {
+  "races": 100,
+  "one_winner": 100,
+  "losers": {
+   "409 NO_CHANGE": 75,
+   "200 NO_CHANGE": 25
+  },
+  "bad": []
+ },
+ "views": {
+  "owner": {
+   "grid": "Hold",
+   "card": "Hold",
+   "card_detail": true,
+   "hold_route": true,
+   "present_status": "Hold",
+   "present_has_hold": false
+  },
+  "sales": {
+   "grid": "Hold",
+   "card": "Hold",
+   "card_detail": false,
+   "hold_route": true,
+   "present_status": "Hold",
+   "present_has_hold": false
+  }
+ },
+ "lock": {
+  "locked": [
+   409,
+   "LOCKED"
+  ],
+  "unchanged": true
+ },
+ "website_claims_on_app_paths": 0,
+ "seconds": 247,
+ "PASS": true
+}

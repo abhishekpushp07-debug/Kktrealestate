@@ -1,0 +1,134 @@
+{
+ "old_rule_flags": 20,
+ "system_rule_flags": 0,
+ "flags_explained_by_waivers": 20,
+ "integrity_findings": {},
+ "examples": [
+  {
+   "booking": "BK-2526-0642",
+   "paid": 777403000,
+   "old_cleared": 777400000,
+   "diff": 3000,
+   "waived": 3000,
+   "approved_waivers": [
+    {
+     "amount_paise": 1000,
+     "reason": "drill waiver"
+    },
+    {
+     "amount_paise": 1000,
+     "reason": "drill waiver"
+    },
+    {
+     "amount_paise": 1000,
+     "reason": "drill waiver"
+    }
+   ]
+  },
+  {
+   "booking": "BK-2627-0380",
+   "paid": 209703000,
+   "old_cleared": 209700000,
+   "diff": 3000,
+   "waived": 3000,
+   "approved_waivers": [
+    {
+     "amount_paise": 1000,
+     "reason": "drill waiver"
+    },
+    {
+     "amount_paise": 1000,
+     "reason": "drill waiver"
+    },
+    {
+     "amount_paise": 1000,
+     "reason": "drill waiver"
+    }
+   ]
+  },
+  {
+   "booking": "BK-2526-0644",
+   "paid": 322203000,
+   "old_cleared": 322200000,
+   "diff": 3000,
+   "waived": 3000,
+   "approved_waivers": [
+    {
+     "amount_paise": 1000,
+     "reason": "drill waiver"
+    },
+    {
+     "amount_paise": 1000,
+     "reason": "drill waiver"
+    },
+    {
+     "amount_paise": 1000,
+     "reason": "drill waiver"
+    }
+   ]
+  },
+  {
+   "booking": "BK-2425-0562",
+   "paid": 391003000,
+   "old_cleared": 391000000,
+   "diff": 3000,
+   "waived": 3000,
+   "approved_waivers": [
+    {
+     "amount_paise": 1000,
+     "reason": "drill waiver"
+    },
+    {
+     "amount_paise": 1000,
+     "reason": "drill waiver"
+    },
+    {
+     "amount_paise": 1000,
+     "reason": "drill waiver"
+    }
+   ]
+  },
+  {
+   "booking": "BK-2627-0382",
+   "paid": 247903000,
+   "old_cleared": 247900000,
+   "diff": 3000,
+   "waived": 3000,
+   "approved_waivers": [
+    {
+     "amount_paise": 1000,
+     "reason": "drill waiver"
+    },
+    {
+     "amount_paise": 1000,
+     "reason": "drill waiver"
+    },
+    {
+     "amount_paise": 1000,
+     "reason": "drill waiver"
+    }
+   ]
+  },
+  {
+   "booking": "BK-2425-0565",
+   "paid": 375203000,
+   "old_cleared": 375200000,
+   "diff": 3000,
+   "waived": 3000,
+   "approved_waivers": [
+    {
+     "amount_paise": 1000,
+     "reason": "drill waiver"
+    },
+    {
+     "amount_paise": 1000,
+     "reason": "drill waiver"
+    },
+    {
+     "amount_paise": 1000,
+     "reason": "drill waiver"
+    }
+   ]
+  }
+ ]
+}

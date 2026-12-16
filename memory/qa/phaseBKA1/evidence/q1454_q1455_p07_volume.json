@@ -1,0 +1,49 @@
+{
+ "compared": 3240,
+ "differences": 0,
+ "diffs": [],
+ "q1455_scanned": 3706,
+ "q1455_hits": [],
+ "status_not_display": [],
+ "codes": {
+  "present 200": 2166,
+  "sheet 409": 666,
+  "sheet 200": 1500
+ },
+ "refused_split": 403,
+ "masked_flats": 3,
+ "owner_split": 200,
+ "cost_not_set": [
+  409,
+  {
+   "detail": "Cost not set \u2014 set it in Masters \u2192 Flat cost & parking",
+   "code": "COST_NOT_SET",
+   "request_id": "b7846f4b9f7c4968",
+   "error": {
+    "code": "COST_NOT_SET",
+    "message": "Cost not set \u2014 set it in Masters \u2192 Flat cost & parking",
+    "details": [],
+    "request_id": "b7846f4b9f7c4968"
+   }
+  }
+ ],
+ "plan_not_applicable": [
+  409,
+  {
+   "detail": "Chosen payment plan is not assigned to this tower",
+   "code": "PLAN_NOT_APPLICABLE",
+   "request_id": "f8d8699167b04461",
+   "error": {
+    "code": "PLAN_NOT_APPLICABLE",
+    "message": "Chosen payment plan is not assigned to this tower",
+    "details": [],
+    "request_id": "f8d8699167b04461"
+   }
+  }
+ ],
+ "cms_edit": {
+  "patch": 200,
+  "seen_after_s": 0.0
+ },
+ "PASS": true
+}

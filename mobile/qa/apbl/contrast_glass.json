@@ -1,0 +1,112 @@
+{
+ "contrast": {
+  "glass_390_list": [
+   36,
+   0
+  ],
+  "glass_390_detail": [
+   39,
+   0
+  ],
+  "glass_390_detail_lower": [
+   35,
+   7
+  ],
+  "glass_390_actions": [
+   60,
+   0
+  ],
+  "glass_360_list": [
+   36,
+   0
+  ],
+  "glass_360_detail": [
+   39,
+   0
+  ],
+  "glass_360_detail_lower": [
+   36,
+   6
+  ],
+  "glass_1024_list": [
+   51,
+   0
+  ],
+  "glass_1024_detail": [
+   53,
+   0
+  ],
+  "glass_1024_detail_lower": [
+   46,
+   9
+  ]
+ },
+ "fails": {
+  "glass_390_detail_lower": [
+   [
+    "GST",
+    1.66,
+    4.5
+   ],
+   [
+    "23 Nov 2026 · demand",
+    2.02,
+    4.5
+   ],
+   [
+    "₹35,82,252",
+    1.24,
+    4.5
+   ],
+   [
+    "P5 balance before agreement (10.0%) · DM",
+    1.94,
+    4.5
+   ]
+  ],
+  "glass_360_detail_lower": [
+   [
+    "23 Nov 2026 · other_charge_demand",
+    2.02,
+    4.5
+   ],
+   [
+    "23 Nov 2026 · demand",
+    1.94,
+    4.5
+   ],
+   [
+    "₹35,82,252",
+    1.25,
+    4.5
+   ],
+   [
+    "P5 balance before agreement (10.0%) · DM",
+    1.94,
+    4.5
+   ]
+  ],
+  "glass_1024_detail_lower": [
+   [
+    "23 Nov 2026 · demand",
+    1.95,
+    4.5
+   ],
+   [
+    "₹35,82,252",
+    1.24,
+    4.5
+   ],
+   [
+    "P5 balance before agreement (10.0%) · DM",
+    1.94,
+    4.5
+   ],
+   [
+    "23 Nov 2026 · payment",
+    2.04,
+    4.5
+   ]
+  ]
+ }
+}

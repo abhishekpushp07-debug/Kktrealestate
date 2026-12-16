@@ -1,0 +1,159 @@
+{
+ "open_wizard": [
+  {
+   "frames": 59,
+   "median_ms": 16.7,
+   "dropped": 1,
+   "expected": 60,
+   "dropped_pct": 1.67,
+   "worst_ms": 33.3,
+   "span_ms": 1000
+  },
+  {
+   "frames": 59,
+   "median_ms": 16.7,
+   "dropped": 1,
+   "expected": 60,
+   "dropped_pct": 1.67,
+   "worst_ms": 33.4,
+   "span_ms": 1000
+  }
+ ],
+ "who_to_price": [
+  {
+   "frames": 40,
+   "median_ms": 16.7,
+   "dropped": 0,
+   "expected": 40,
+   "dropped_pct": 0,
+   "worst_ms": 16.8,
+   "span_ms": 667
+  },
+  {
+   "frames": 40,
+   "median_ms": 16.7,
+   "dropped": 1,
+   "expected": 41,
+   "dropped_pct": 2.44,
+   "worst_ms": 33.3,
+   "span_ms": 683
+  },
+  {
+   "frames": 40,
+   "median_ms": 16.7,
+   "dropped": 1,
+   "expected": 41,
+   "dropped_pct": 2.44,
+   "worst_ms": 33.3,
+   "span_ms": 683
+  }
+ ],
+ "typing_with_live_preview": [
+  {
+   "frames": 132,
+   "median_ms": 16.7,
+   "dropped": 0,
+   "expected": 132,
+   "dropped_pct": 0,
+   "worst_ms": 16.8,
+   "span_ms": 2200
+  },
+  {
+   "frames": 131,
+   "median_ms": 16.7,
+   "dropped": 1,
+   "expected": 132,
+   "dropped_pct": 0.76,
+   "worst_ms": 33.4,
+   "span_ms": 2200
+  },
+  {
+   "frames": 132,
+   "median_ms": 16.7,
+   "dropped": 0,
+   "expected": 132,
+   "dropped_pct": 0,
+   "worst_ms": 16.8,
+   "span_ms": 2200
+  }
+ ],
+ "price_to_confirm": [
+  {
+   "frames": 46,
+   "median_ms": 16.7,
+   "dropped": 0,
+   "expected": 46,
+   "dropped_pct": 0,
+   "worst_ms": 16.8,
+   "span_ms": 767
+  },
+  {
+   "frames": 45,
+   "median_ms": 16.7,
+   "dropped": 0,
+   "expected": 45,
+   "dropped_pct": 0,
+   "worst_ms": 16.8,
+   "span_ms": 750
+  }
+ ],
+ "before_fix": {
+  "open_wizard": [
+   1.67,
+   1.67
+  ],
+  "who_to_price": [
+   25.49,
+   28.7
+  ],
+  "typing_with_live_preview": [
+   8.61,
+   7.28
+  ],
+  "price_to_confirm": [
+   0,
+   0
+  ]
+ },
+ "after_memo_run": {
+  "who_to_price": [
+   23.19,
+   18.92,
+   17.65
+  ],
+  "typing_with_live_preview": [
+   0,
+   0.76,
+   0
+  ]
+ },
+ "choices_mount_after_open": [
+  {
+   "frames": 53,
+   "median_ms": 16.7,
+   "dropped": 0,
+   "expected": 53,
+   "dropped_pct": 0,
+   "worst_ms": 16.8,
+   "span_ms": 883
+  },
+  {
+   "frames": 53,
+   "median_ms": 16.7,
+   "dropped": 0,
+   "expected": 53,
+   "dropped_pct": 0,
+   "worst_ms": 16.8,
+   "span_ms": 883
+  },
+  {
+   "frames": 53,
+   "median_ms": 16.7,
+   "dropped": 0,
+   "expected": 53,
+   "dropped_pct": 0,
+   "worst_ms": 16.7,
+   "span_ms": 883
+  }
+ ]
+}

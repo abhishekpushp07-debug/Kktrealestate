@@ -1,0 +1,392 @@
+{
+ "routes": 70,
+ "functions_reached": 1279,
+ "reachable_codes": [
+  "ACCOUNT_ZERO",
+  "AREA_MISSING",
+  "BAD_DRILL",
+  "BAD_FILTER",
+  "BAD_PARAM",
+  "BOOKING_BUSY",
+  "BOOKING_NOT_ACTIVE",
+  "BUCKET_EXCEEDS_AGREED",
+  "CHARGE_EXCEEDS_TOTAL",
+  "COMPANY_SUSPENDED",
+  "CONFLICT_RETRY",
+  "COST_NOT_SET",
+  "DB_TIMEOUT",
+  "DISCOUNT_TOO_HIGH",
+  "DOCUMENT_VOIDED",
+  "DUPLICATE",
+  "DUPLICATE_PAN",
+  "DUPLICATE_PHONE",
+  "FILE_SIGNATURE_MISMATCH",
+  "FILE_TOO_LARGE",
+  "FILE_TYPE_NOT_ALLOWED",
+  "FLAT_HELD_BY_OTHER",
+  "FLAT_NOT_AVAILABLE",
+  "FLAT_NOT_SALEABLE",
+  "FORBIDDEN",
+  "HOLD_EXPIRY_PAST",
+  "HOLD_EXPIRY_REQUIRED",
+  "IDEMPOTENCY_IN_PROGRESS",
+  "IDEMPOTENCY_KEY_REQUIRED",
+  "IDEMPOTENCY_MISMATCH",
+  "IMAGE_TOO_LARGE",
+  "INTERNAL_ERROR",
+  "INVALID_AUDIENCE",
+  "INVALID_CHARGE_TYPE",
+  "INVALID_CO_APPLICANT",
+  "INVALID_CREDENTIALS",
+  "INVALID_TOKEN",
+  "LINK_CHANGED",
+  "LINK_EXPIRED",
+  "LINK_PENDING",
+  "LINK_REVOKED",
+  "LOCKED",
+  "NOT_ALLOWED",
+  "NOT_CLEARED",
+  "NOT_FOUND",
+  "NOT_PENDING",
+  "NO_CHANGE",
+  "NO_CHANGES",
+  "NO_OWNER",
+  "OWNER_ONLY",
+  "OWNER_OR_SUPER_ADMIN_ONLY",
+  "P5_MISSING",
+  "PARKING_NOT_AVAILABLE",
+  "PART_HASH_MISMATCH",
+  "PENDING_WOULD_EXCEED_CAP",
+  "PERMISSION_DENIED",
+  "PIN_LOCKED",
+  "PIN_REQUIRED",
+  "PLAN_NOT_APPLICABLE",
+  "PLATFORM_ONLY",
+  "PLATFORM_OWNER_ONLY",
+  "PRICE_CHANGED",
+  "PRICE_REQUIRED",
+  "QUERY_TIMEOUT",
+  "RATE_LIMITED",
+  "REPORT_NOT_FOUND",
+  "SESSION_ENDED",
+  "SETUP_IN_PROGRESS",
+  "SLOT_TAKEN",
+  "SLOW_DOWN",
+  "SPLIT_MISMATCH",
+  "STATUS_LOCKED",
+  "STATUS_NOT_MANUAL",
+  "STORAGE_ERROR",
+  "TEST_SINK_REFUSED",
+  "TOKEN_EXPIRED",
+  "TOO_LARGE",
+  "TOO_MANY_LINKED",
+  "TOO_MANY_PENDING",
+  "UNAUTHENTICATED",
+  "UNDO_EXPIRED",
+  "UPLOAD_INCOMPLETE",
+  "USER_INACTIVE",
+  "VALIDATION_ERROR",
+  "VERSION_CONFLICT"
+ ],
+ "count": 85,
+ "where": {
+  "ACCOUNT_ZERO": [
+   "services.price_model:_split"
+  ],
+  "AREA_MISSING": [
+   "services.price_model:line_amount"
+  ],
+  "BAD_DRILL": [
+   "services.owner_app_drill:refused"
+  ],
+  "BAD_FILTER": [
+   "routers.owner_app_books:history_filters",
+   "routers.owner_app_books:parse",
+   "routers.owner_app_books:start"
+  ],
+  "BAD_PARAM": [
+   "routers.history:list_history"
+  ],
+  "BOOKING_BUSY": [
+   "services.booking_lock:booking_lock"
+  ],
+  "BOOKING_NOT_ACTIVE": [
+   "routers.payments:_check_cap",
+   "routers.payments:_reserve_split",
+   "routers.payments:reserve_cap"
+  ],
+  "BUCKET_EXCEEDS_AGREED": [
+   "routers.payments:_cap_error"
+  ],
+  "CHARGE_EXCEEDS_TOTAL": [
+   "routers.payments:_check_cap",
+   "routers.payments:_reserve_split",
+   "routers.payments:reserve_cap"
+  ],
+  "COMPANY_SUSPENDED": [
+   "deps:get_current_user"
+  ],
+  "CONFLICT_RETRY": [
+   "server:unhandled_exc_handler"
+  ],
+  "COST_NOT_SET": [
+   "routers.bookings:create_booking",
+   "routers.flat_cost:price_for",
+   "routers.owner_app_present:cost_sheet"
+  ],
+  "DB_TIMEOUT": [
+   "server:unhandled_exc_handler"
+  ],
+  "DISCOUNT_TOO_HIGH": [
+   "services.price_model:_discount"
+  ],
+  "DOCUMENT_VOIDED": [
+   "routers.docgen:share"
+  ],
+  "DUPLICATE": [
+   "server:unhandled_exc_handler"
+  ],
+  "DUPLICATE_PAN": [
+   "routers.customers:_dup_check"
+  ],
+  "DUPLICATE_PHONE": [
+   "routers.customers:_dup_check"
+  ],
+  "FILE_SIGNATURE_MISMATCH": [
+   "routers.files:_verify",
+   "routers.media:_restamp"
+  ],
+  "FILE_TOO_LARGE": [
+   "routers.files:check_init",
+   "routers.files:upload_part",
+   "routers.media:sign"
+  ],
+  "FILE_TYPE_NOT_ALLOWED": [
+   "routers.files:_verify",
+   "routers.files:check_init"
+  ],
+  "FLAT_HELD_BY_OTHER": [
+   "routers.bookings:create_booking"
+  ],
+  "FLAT_NOT_AVAILABLE": [
+   "routers.bookings:create_booking"
+  ],
+  "FLAT_NOT_SALEABLE": [
+   "routers.bookings:create_booking"
+  ],
+  "FORBIDDEN": [
+   "routers.files:check_init",
+   "routers.powerful:_allow",
+   "routers.powerful:drill_section"
+  ],
+  "HOLD_EXPIRY_PAST": [
+   "services.flat_status:expiry"
+  ],
+  "HOLD_EXPIRY_REQUIRED": [
+   "services.flat_status:expiry"
+  ],
+  "IDEMPOTENCY_IN_PROGRESS": [
+   "routers.owner_app_writer:_replay"
+  ],
+  "IDEMPOTENCY_KEY_REQUIRED": [
+   "deps:require_idempotency_key",
+   "routers.owner_app_writer:run"
+  ],
+  "IDEMPOTENCY_MISMATCH": [
+   "routers.owner_app_writer:_replay"
+  ],
+  "IMAGE_TOO_LARGE": [
+   "services.image_guard:check_pixels"
+  ],
+  "INTERNAL_ERROR": [
+   "server:unhandled_exc_handler"
+  ],
+  "INVALID_AUDIENCE": [
+   "deps:access_payload"
+  ],
+  "INVALID_CHARGE_TYPE": [
+   "routers.bookings:_charge_lines"
+  ],
+  "INVALID_CO_APPLICANT": [
+   "routers.bookings:create_booking"
+  ],
+  "INVALID_CREDENTIALS": [
+   "routers.owner_app:ask_link"
+  ],
+  "INVALID_TOKEN": [
+   "deps:access_payload"
+  ],
+  "LINK_CHANGED": [
+   "routers.owner_app:_get",
+   "routers.owner_app:approve",
+   "routers.owner_app:reject"
+  ],
+  "LINK_EXPIRED": [
+   "routers.owner_app:approve"
+  ],
+  "LINK_PENDING": [
+   "routers.owner_app:poll_link"
+  ],
+  "LINK_REVOKED": [
+   "routers.owner_app:_check",
+   "routers.owner_app:_lane",
+   "routers.owner_app:poll_link"
+  ],
+  "LOCKED": [
+   "deps:access_payload",
+   "routers.owner_app:_lane",
+   "routers.owner_app:unlock"
+  ],
+  "NOT_ALLOWED": [
+   "routers.owner_app:book_start",
+   "routers.owner_app:drill",
+   "routers.owner_app:report"
+  ],
+  "NOT_CLEARED": [
+   "routers.payments:reverse_payment"
+  ],
+  "NOT_FOUND": [
+   "deps:ensure_project_access",
+   "routers.bookings:create_booking",
+   "routers.docgen:_doc"
+  ],
+  "NOT_PENDING": [
+   "routers.payments:bounce_payment",
+   "routers.payments:clear_payment"
+  ],
+  "NO_CHANGE": [
+   "routers.owner_app_holds:hold",
+   "services.flat_status:_check"
+  ],
+  "NO_CHANGES": [
+   "routers.customers:update_customer"
+  ],
+  "NO_OWNER": [
+   "routers.owner_app:report_health"
+  ],
+  "OWNER_ONLY": [
+   "routers.owner_app:owner"
+  ],
+  "OWNER_OR_SUPER_ADMIN_ONLY": [
+   "routers.owner_app:boss",
+   "routers.owner_app:panic"
+  ],
+  "P5_MISSING": [
+   "services.price_model:_split"
+  ],
+  "PARKING_NOT_AVAILABLE": [
+   "routers.bookings:create_booking"
+  ],
+  "PART_HASH_MISMATCH": [
+   "routers.files:upload_part"
+  ],
+  "PENDING_WOULD_EXCEED_CAP": [
+   "routers.payments:_headroom_warnings"
+  ],
+  "PERMISSION_DENIED": [
+   "deps:require_any",
+   "routers.bookings:booking_bundle",
+   "routers.customers:get_customer"
+  ],
+  "PIN_LOCKED": [
+   "routers.owner_app:ask_link"
+  ],
+  "PIN_REQUIRED": [
+   "routers.owner_app_bookings:consume_pin"
+  ],
+  "PLAN_NOT_APPLICABLE": [
+   "routers.bookings:create_booking",
+   "routers.owner_app_present:cost_sheet"
+  ],
+  "PLATFORM_ONLY": [
+   "deps:get_current_user"
+  ],
+  "PLATFORM_OWNER_ONLY": [
+   "deps:get_current_user"
+  ],
+  "PRICE_CHANGED": [
+   "services.price_model:check_locked"
+  ],
+  "PRICE_REQUIRED": [
+   "routers.bookings:create_booking"
+  ],
+  "QUERY_TIMEOUT": [
+   "server:unhandled_exc_handler"
+  ],
+  "RATE_LIMITED": [
+   "deps:enforce_rate_limit"
+  ],
+  "REPORT_NOT_FOUND": [
+   "routers.owner_app:book_start",
+   "routers.owner_app:drill",
+   "services.owner_app_reports:code_of"
+  ],
+  "SESSION_ENDED": [
+   "deps:get_current_user"
+  ],
+  "SETUP_IN_PROGRESS": [
+   "deps:get_current_user"
+  ],
+  "SLOT_TAKEN": [
+   "routers.pricing:_attach_slots"
+  ],
+  "SLOW_DOWN": [
+   "routers.owner_app:_ip_limit",
+   "routers.owner_app:_slow_down",
+   "routers.owner_app:reader"
+  ],
+  "SPLIT_MISMATCH": [
+   "services.price_model:_split"
+  ],
+  "STATUS_LOCKED": [
+   "routers.pricing:_attach_slots",
+   "routers.pricing:detach_slot",
+   "services.pricing:ensure_unlocked"
+  ],
+  "STATUS_NOT_MANUAL": [
+   "services.flat_status:change"
+  ],
+  "STORAGE_ERROR": [
+   "routers.files:_storage_errors"
+  ],
+  "TEST_SINK_REFUSED": [
+   "services.company_signup:send_email"
+  ],
+  "TOKEN_EXPIRED": [
+   "deps:access_payload"
+  ],
+  "TOO_LARGE": [
+   "routers.owner_app_documents:request_document"
+  ],
+  "TOO_MANY_LINKED": [
+   "routers.owner_app:approve",
+   "routers.owner_app:ask_link"
+  ],
+  "TOO_MANY_PENDING": [
+   "routers.owner_app:ask_link"
+  ],
+  "UNAUTHENTICATED": [
+   "deps:access_payload"
+  ],
+  "UNDO_EXPIRED": [
+   "routers.owner_app_holds:undo",
+   "services.flat_status:undo"
+  ],
+  "UPLOAD_INCOMPLETE": [
+   "routers.files:_part",
+   "routers.files:upload_complete",
+   "routers.media:_confirm"
+  ],
+  "USER_INACTIVE": [
+   "deps:get_current_user"
+  ],
+  "VALIDATION_ERROR": [
+   "routers.bookings:_charge_lines",
+   "routers.bookings:create_booking",
+   "routers.crm:_validate_ids"
+  ],
+  "VERSION_CONFLICT": [
+   "utils:apply_update"
+  ]
+ }
+}

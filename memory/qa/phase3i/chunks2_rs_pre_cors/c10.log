@@ -1,0 +1,113 @@
+COMMIT b64f216:113c359 files: tests/test_phase_8b.py tests/test_phase_9.py tests/test_phase_a_print.py tests/test_phase_b4_backend_sanity.py tests/test_phase_b_hardening_review.py tests/test_phase_c_refocus.py tests/test_phase_d_perf.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
+rootdir: /app/backend
+configfile: pytest.ini
+plugins: anyio-4.15.1, asyncio-1.4.0, xdist-3.8.0, platformdirs-4.13.5, locust-2.47.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+created: 2/2 workers
+2 workers [49 items]
+
+scheduling tests via LoadScopeScheduling
+
+tests/test_phase_c_refocus.py::test_public_projects_parked_404 
+tests/test_phase_b_hardening_review.py::test_health_fast_with_security_headers 
+[gw1] [  2%] PASSED tests/test_phase_c_refocus.py::test_public_projects_parked_404 
+tests/test_phase_c_refocus.py::test_portal_config_parked_404 
+[gw1] [  4%] PASSED tests/test_phase_c_refocus.py::test_portal_config_parked_404 
+tests/test_phase_c_refocus.py::test_bootstrap_surfaces_and_company_name 
+[gw0] [  6%] PASSED tests/test_phase_b_hardening_review.py::test_health_fast_with_security_headers 
+tests/test_phase_b_hardening_review.py::test_error_envelope_404_unknown_booking 
+[gw0] [  8%] PASSED tests/test_phase_b_hardening_review.py::test_error_envelope_404_unknown_booking 
+tests/test_phase_b_hardening_review.py::test_error_envelope_422_validation 
+[gw1] [ 10%] PASSED tests/test_phase_c_refocus.py::test_bootstrap_surfaces_and_company_name 
+tests/test_phase_c_refocus.py::test_settings_company 
+[gw1] [ 12%] PASSED tests/test_phase_c_refocus.py::test_settings_company 
+tests/test_phase_c_refocus.py::test_receipt_pdf_text_kkt 
+[gw0] [ 14%] PASSED tests/test_phase_b_hardening_review.py::test_error_envelope_422_validation 
+tests/test_phase_b_hardening_review.py::test_error_envelope_401_anonymous 
+[gw0] [ 16%] PASSED tests/test_phase_b_hardening_review.py::test_error_envelope_401_anonymous 
+tests/test_phase_b_hardening_review.py::test_error_envelope_405_method_not_allowed 
+[gw0] [ 18%] PASSED tests/test_phase_b_hardening_review.py::test_error_envelope_405_method_not_allowed 
+tests/test_phase_b_hardening_review.py::test_error_envelope_428_idempotency_before_body_validation 
+[gw0] [ 20%] PASSED tests/test_phase_b_hardening_review.py::test_error_envelope_428_idempotency_before_body_validation 
+tests/test_phase_b_hardening_review.py::test_anonymous_rejected[/bookings] 
+[gw0] [ 22%] PASSED tests/test_phase_b_hardening_review.py::test_anonymous_rejected[/bookings] 
+tests/test_phase_b_hardening_review.py::test_anonymous_rejected[/customers] 
+[gw0] [ 24%] PASSED tests/test_phase_b_hardening_review.py::test_anonymous_rejected[/customers] 
+tests/test_phase_b_hardening_review.py::test_anonymous_rejected[/payments] 
+[gw0] [ 26%] PASSED tests/test_phase_b_hardening_review.py::test_anonymous_rejected[/payments] 
+tests/test_phase_b_hardening_review.py::test_anonymous_rejected[/admin/integrity-report] 
+[gw0] [ 28%] PASSED tests/test_phase_b_hardening_review.py::test_anonymous_rejected[/admin/integrity-report] 
+tests/test_phase_b_hardening_review.py::test_portal_token_rejected_on_erp[/bookings] 
+[gw0] [ 30%] PASSED tests/test_phase_b_hardening_review.py::test_portal_token_rejected_on_erp[/bookings] 
+tests/test_phase_b_hardening_review.py::test_portal_token_rejected_on_erp[/customers] 
+[gw0] [ 32%] PASSED tests/test_phase_b_hardening_review.py::test_portal_token_rejected_on_erp[/customers] 
+tests/test_phase_b_hardening_review.py::test_portal_token_rejected_on_erp[/payments] 
+[gw0] [ 34%] PASSED tests/test_phase_b_hardening_review.py::test_portal_token_rejected_on_erp[/payments] 
+tests/test_phase_b_hardening_review.py::test_portal_token_rejected_on_erp[/admin/integrity-report] 
+[gw0] [ 36%] PASSED tests/test_phase_b_hardening_review.py::test_portal_token_rejected_on_erp[/admin/integrity-report] 
+tests/test_phase_b_hardening_review.py::test_customers_idempotency_replay 
+[gw1] [ 38%] PASSED tests/test_phase_c_refocus.py::test_receipt_pdf_text_kkt 
+tests/test_phase_c_refocus.py::test_collections_csv_no_paise 
+[gw0] [ 40%] PASSED tests/test_phase_b_hardening_review.py::test_customers_idempotency_replay 
+tests/test_phase_b_hardening_review.py::test_customers_version_conflict 
+[gw0] [ 42%] PASSED tests/test_phase_b_hardening_review.py::test_customers_version_conflict 
+tests/test_phase_b_hardening_review.py::test_integrity_report_ok 
+[gw1] [ 44%] PASSED tests/test_phase_c_refocus.py::test_collections_csv_no_paise 
+tests/test_phase_c_refocus.py::test_health_under_500ms 
+[gw0] [ 46%] PASSED tests/test_phase_b_hardening_review.py::test_integrity_report_ok 
+tests/test_phase_b_hardening_review.py::test_receipt_pdf_text_and_deterministic 
+[gw1] [ 48%] PASSED tests/test_phase_c_refocus.py::test_health_under_500ms 
+tests/test_phase_d_perf.py::test_admin_ops 
+[gw1] [ 51%] PASSED tests/test_phase_d_perf.py::test_admin_ops 
+tests/test_phase_d_perf.py::test_integrity_report_cached_fast 
+[gw0] [ 53%] PASSED tests/test_phase_b_hardening_review.py::test_receipt_pdf_text_and_deterministic 
+tests/test_phase_b_hardening_review.py::test_allotment_pdf_has_signature 
+[gw0] [ 55%] PASSED tests/test_phase_b_hardening_review.py::test_allotment_pdf_has_signature 
+tests/test_phase_b_hardening_review.py::test_demand_letter_pdf_has_signature 
+[gw0] [ 57%] PASSED tests/test_phase_b_hardening_review.py::test_demand_letter_pdf_has_signature 
+tests/test_phase_9.py::test_brochure_rate_limit 
+[gw1] [ 59%] PASSED tests/test_phase_d_perf.py::test_integrity_report_cached_fast 
+tests/test_phase_d_perf.py::test_integrity_report_fresh 
+[gw0] [ 61%] PASSED tests/test_phase_9.py::test_brochure_rate_limit 
+tests/test_phase_9.py::test_availability_from_param 
+[gw1] [ 63%] PASSED tests/test_phase_d_perf.py::test_integrity_report_fresh 
+tests/test_phase_d_perf.py::test_payments_list_pagination 
+[gw0] [ 65%] PASSED tests/test_phase_9.py::test_availability_from_param 
+tests/test_phase_9.py::test_cancel_reverts_lead_stage 
+[gw1] [ 67%] PASSED tests/test_phase_d_perf.py::test_payments_list_pagination 
+tests/test_phase_d_perf.py::test_health_fast 
+[gw1] [ 69%] PASSED tests/test_phase_d_perf.py::test_health_fast 
+tests/test_phase_d_perf.py::test_cors_evil_origin 
+[gw1] [ 71%] PASSED tests/test_phase_d_perf.py::test_cors_evil_origin 
+tests/test_phase_d_perf.py::test_stages_forward_only_and_undo_roundtrip 
+[gw0] [ 73%] PASSED tests/test_phase_9.py::test_cancel_reverts_lead_stage 
+tests/test_phase_9.py::test_booking_capacity_ics_cancel_and_erp_outcome 
+[gw0] [ 75%] PASSED tests/test_phase_9.py::test_booking_capacity_ics_cancel_and_erp_outcome 
+tests/test_phase_9.py::test_brochure_stats_and_portal_leak_free 
+[gw0] [ 77%] PASSED tests/test_phase_9.py::test_brochure_stats_and_portal_leak_free 
+tests/test_phase_a_print.py::test_erp_pdfs_inline_download_and_404 
+[gw0] [ 79%] PASSED tests/test_phase_a_print.py::test_erp_pdfs_inline_download_and_404 
+tests/test_phase_a_print.py::test_portal_and_erp_pdfs_identical 
+[gw0] [ 81%] PASSED tests/test_phase_a_print.py::test_portal_and_erp_pdfs_identical 
+tests/test_phase_a_print.py::test_public_verify_code 
+[gw0] [ 83%] PASSED tests/test_phase_a_print.py::test_public_verify_code 
+tests/test_phase_b4_backend_sanity.py::test_health_fast 
+[gw0] [ 85%] PASSED tests/test_phase_b4_backend_sanity.py::test_health_fast 
+tests/test_phase_b4_backend_sanity.py::test_bookings_list 
+[gw0] [ 87%] PASSED tests/test_phase_b4_backend_sanity.py::test_bookings_list 
+tests/test_phase_b4_backend_sanity.py::test_integrity_report_ok 
+[gw1] [ 89%] PASSED tests/test_phase_d_perf.py::test_stages_forward_only_and_undo_roundtrip 
+tests/test_phase_8b.py::test_health 
+[gw0] [ 91%] PASSED tests/test_phase_b4_backend_sanity.py::test_integrity_report_ok 
+[gw1] [ 93%] PASSED tests/test_phase_8b.py::test_health 
+tests/test_phase_8b.py::test_public_home 
+[gw1] [ 95%] PASSED tests/test_phase_8b.py::test_public_home 
+tests/test_phase_8b.py::test_flats_page_size_too_large_returns_422 
+[gw1] [ 97%] PASSED tests/test_phase_8b.py::test_flats_page_size_too_large_returns_422 
+tests/test_phase_8b.py::test_milestones_legacy_has_next_seq 
+[gw1] [100%] PASSED tests/test_phase_8b.py::test_milestones_legacy_has_next_seq 
+
+======================== 49 passed in 94.14s (0:01:34) =========================
+======================== 49 passed in 94.14s (0:01:34) =========================

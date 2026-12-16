@@ -1,0 +1,3 @@
+ORDER-ONLY (same rows, tied sort keys) $.v3/other-charges?project0.body.rows
+     217  /api/bootstrap
+384 responses compared: 217 differences, 0 added fields, 13 order-only lists

@@ -1,0 +1,142 @@
+{
+ "person": "Owner's link with GET /catalog person.p5 forced to false (SIMULATED no-P5 view; the fixture cannot link)",
+ "home_text": "Good morning, Abhishek\nKKT Constructions\nUpdated 03:53\n₹0\nCollected\n—\nFlats sold\n95.5%\nOverdue of due\n—\nBooked this month\nExplore\n3\nMoney\n3 reports\n₹13.67 Cr\nBalance due\n1\nCash\n1 report\nP5 mode in hand today\n2\nSales\n2 reports\nBookings this month\n2\nStock\n2 reports\nAvailable flats\n2\nBooks\n2 reports\nTo",
+ "scan": {
+  "home": {
+   "hits": [
+    "Cash",
+    "P5"
+   ],
+   "context": [
+    "ports ₹13.67 Cr Balance due 1 Cash 1 report P5 mode in hand toda",
+    "r Balance due 1 Cash 1 report P5 mode in hand today 2 Sales 2 "
+   ],
+   "chars": 426
+  },
+  "flat_card": {
+   "hits": [],
+   "context": [],
+   "chars": 910
+  },
+  "wizard_who": {
+   "hits": [],
+   "context": [],
+   "chars": 183
+  },
+  "wizard_price": {
+   "hits": [],
+   "context": [],
+   "chars": 726
+  },
+  "wizard_confirm": {
+   "hits": [],
+   "context": [],
+   "chars": 190
+  },
+  "list": {
+   "hits": [],
+   "context": [],
+   "chars": 1927
+  },
+  "detail_p5_split": {
+   "hits": [],
+   "context": [],
+   "chars": 978
+  },
+  "detail_p5_split_lower": {
+   "hits": [],
+   "context": [],
+   "chars": 978
+  },
+  "detail_p5_split_end": {
+   "hits": [],
+   "context": [],
+   "chars": 978
+  },
+  "detail_cancelled": {
+   "hits": [],
+   "context": [],
+   "chars": 2341
+  },
+  "detail_cancelled_lower": {
+   "hits": [],
+   "context": [],
+   "chars": 2341
+  },
+  "detail_cancelled_end": {
+   "hits": [],
+   "context": [],
+   "chars": 2341
+  }
+ },
+ "p5_input_shown": 0,
+ "confirm_pressed": false,
+ "q1621": [
+  {
+   "booking": "BK-2627-3284",
+   "status": "Active",
+   "payments": 1,
+   "figures": 12,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2627-3375",
+   "status": "Cancelled",
+   "payments": 0,
+   "figures": 26,
+   "diffs": [],
+   "count_diffs": {}
+  }
+ ],
+ "contrast": {
+  "nop5_home": [
+   36,
+   20
+  ],
+  "nop5_flat_card": [
+   137,
+   53
+  ],
+  "nop5_wizard_who": [
+   19,
+   4
+  ],
+  "nop5_wizard_price": [
+   37,
+   0
+  ],
+  "nop5_wizard_confirm": [
+   17,
+   4
+  ],
+  "nop5_list": [
+   35,
+   0
+  ],
+  "nop5_detail_p5_split": [
+   35,
+   0
+  ],
+  "nop5_detail_p5_split_lower": [
+   29,
+   4
+  ],
+  "nop5_detail_p5_split_end": [
+   29,
+   4
+  ],
+  "nop5_detail_cancelled": [
+   33,
+   5
+  ],
+  "nop5_detail_cancelled_lower": [
+   27,
+   3
+  ],
+  "nop5_detail_cancelled_end": [
+   27,
+   3
+  ]
+ }
+}

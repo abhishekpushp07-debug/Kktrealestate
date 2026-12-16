@@ -1,0 +1,26 @@
+before STALE null
+before R1 same receipt + same key at once {'receipts=1 codes=201/201 same_receipt=True': 20, 'integrity_bad': 6}
+before R2 two receipts on one booking at once {'codes=409/409': 10, '409 reason=BUCKET_EXCEEDS_AGREED': 30, 'integrity_bad': 7, 'codes=201/409': 7, 'codes=409/201': 3}
+before R7 receipt during cancellation {'codes pay/cancel=409/409 accounted=True': 3, 'codes pay/cancel=201/409 accounted=True': 3, 'codes pay/cancel=409/200 accounted=True': 4}
+before R8 two ledger rebuilds on one booking at once {'codes=201/200': 20, 'integrity_bad': 1}
+before R3 two bookings on one flat at once {'live_bookings=1 codes=409/201': 11, 'bookings_total_for_flat': 20, 'bills_after': 200, 'live_bookings=1 codes=201/409': 9}
+before R4 same waiver approved twice at once (+ approve vs reject) {'codes=409/200 approval_audits=1': 10, 'approve/reject codes=409/200 final=Rejected cn=False': 18, 'codes=200/409 approval_audits=1': 10, 'approve/reject codes=200/409 final=Approved cn=True': 2}
+before R5 two waivers approved at once {'codes=200/200 distinct_cn=True': 20}
+before R5 duplicate credit-note numbers 0
+before R6 stage completed twice at once {'codes=409/200 dup_bills=0 dup_gst_parts=0': 2, 'bills_raised_total': 200, 'bookings_in_towers': 258, 'codes=200/409 dup_bills=0 dup_gst_parts=0': 4}
+before R9 direct duplicate ledger (booking, seq) insert refused: DuplicateKeyError
+before R10 direct duplicate waiver_number refused: DuplicateKeyError
+before R10 direct duplicate cn_number refused: DuplicateKeyError
+after STALE null
+after R1 same receipt + same key at once {'receipts=1 codes=201/201 same_receipt=True': 20, 'integrity_bad': 6}
+after R2 two receipts on one booking at once {'codes=409/409': 10, '409 reason=BUCKET_EXCEEDS_AGREED': 30, 'integrity_bad': 7, 'codes=201/409': 7, 'codes=409/201': 3}
+after R7 receipt during cancellation {'codes pay/cancel=409/409 accounted=True': 3, 'codes pay/cancel=201/409 accounted=True': 3, 'codes pay/cancel=409/200 accounted=True': 4}
+after R8 two ledger rebuilds on one booking at once {'codes=201/200': 20, 'integrity_bad': 1}
+after R3 two bookings on one flat at once {'live_bookings=1 codes=409/201': 9, 'bookings_total_for_flat': 20, 'bills_after': 200, 'live_bookings=1 codes=201/409': 11}
+after R4 same waiver approved twice at once (+ approve vs reject) {'codes=409/200 approval_audits=1': 9, 'approve/reject codes=409/200 final=Rejected cn=False': 19, 'codes=200/409 approval_audits=1': 11, 'approve/reject codes=200/409 final=Approved cn=True': 1}
+after R5 two waivers approved at once {'codes=200/200 distinct_cn=True': 20}
+after R5 duplicate credit-note numbers 0
+after R6 stage completed twice at once {'codes=200/409 dup_bills=0 dup_gst_parts=0': 4, 'bills_raised_total': 200, 'bookings_in_towers': 258, 'codes=409/200 dup_bills=0 dup_gst_parts=0': 2}
+after R9 direct duplicate ledger (booking, seq) insert refused: DuplicateKeyError
+after R10 direct duplicate waiver_number refused: DuplicateKeyError
+after R10 direct duplicate cn_number refused: DuplicateKeyError

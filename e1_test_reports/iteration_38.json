@@ -1,0 +1,98 @@
+{
+ "iteration": 38,
+ "passed": 10,
+ "failed": 0,
+ "bugs": [],
+ "action_items": [
+  {
+   "type": "human_verification",
+   "severity": "medium",
+   "item": "JRN-383 Confirm on Tower A was NOT pressed. Tower A flats are seeded rows, and the tester never changes seeded data, even when the briefing allows it. Please run Confirm on Tower A yourself, or add a way to create a tscheck tower with blank areas. Also: in the code, blocks.py fill_areas sets pricing_status to 'ready' or 'pending' on filled flats. The criterion says pricing_status stays unchanged, so please check a flat whose status was something else before."
+  },
+  {
+   "type": "coverage_gap",
+   "severity": "low",
+   "item": "JRN-385/386: the check did not cover the booking's Set flat price / price card showing ₹56,39,300."
+  }
+ ],
+ "retest_needed": true,
+ "checks": [
+  {
+   "criterion": "JRN-385/386 rounded flat cost",
+   "name": "t3-flat-cost-rate-times-area",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Header 'saleable 1,234.56 sq ft'; line '₹4,567.89/sq ft × 1,234.56 sq ft = ₹56,39,300'; note 'Rounded to nearest ₹100 (project setting) from ₹56,39,334' shown; summary Flat ₹56,39,300; PUT 200; GET totals flat 5639300 parking 246912; no-area flat shows 'Add the saleable area to calculate'. Not covered: booking Set flat price / price card for this flat."
+  },
+  {
+   "criterion": "JRN-383 fill confirm on Tower A",
+   "name": "t3-fill-areas-confirm-tower-a",
+   "lane": "browser",
+   "status": "blocked",
+   "evidence": "Not pressed. Tower A flats are seeded rows and my rules say I must never change them, even when asked. I also tried an own-fixture tower, but POST /api/master/flat-types without an area returns 422 SALEABLE_REQUIRED, and a tower built from a template carries the type area (F731-101/102 = 1250). So I can't make a tscheck tower with blank areas through the API."
+  },
+  {
+   "criterion": "JRN-383 fill preview (regression)",
+   "name": "t3-fill-areas-preview-tower-a",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "'5 flats will get their area from their flat type · 1 booked flat skipped'; list A-101,A-103,A-201,A-202,A-204; cancelled"
+  },
+  {
+   "criterion": "Regression 3T (JRN-375-382,384,387-390)",
+   "name": "t3-flat-type-simple-form",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "POST 201, rooms [] 1250 4500"
+  },
+  {
+   "criterion": "Regression 3T (JRN-375-382,384,387-390)",
+   "name": "t3-floor-template-tower-area",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "TPL 201, tower 201, flats carry 1250/1650 sq ft"
+  },
+  {
+   "criterion": "Regression 3T (JRN-375-382,384,387-390)",
+   "name": "t3-booking-area-multiplies",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "1,250 sq ft × ₹4,500 = ₹56,25,000; BOOK 201"
+  },
+  {
+   "criterion": "Regression 3T (JRN-375-382,384,387-390)",
+   "name": "t3-booking-no-area-flat",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "use-type PATCH 200; area PATCH 200 -> 1111"
+  },
+  {
+   "criterion": "Regression 3T (JRN-375-382,384,387-390)",
+   "name": "t3-older-type-opens-safely",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "PATCH 200, rooms/areas kept"
+  },
+  {
+   "criterion": "Regression 3T (JRN-375-382,384,387-390)",
+   "name": "t3-phone-390-no-hscroll",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "sw=cw=390 on 3 screens"
+  },
+  {
+   "criterion": "Regression 3T (JRN-375-382,384,387-390)",
+   "name": "day1-s5-customer",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "duplicate phone guard shown, passed"
+  },
+  {
+   "criterion": "Regression 3T (JRN-375-382,384,387-390)",
+   "name": "test_tscheck_3t_simple_types.py + test_tscheck_3t_day1_from_empty.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "7 passed in 2.32s"
+  }
+ ]
+}

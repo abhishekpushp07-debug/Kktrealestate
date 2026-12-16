@@ -1,0 +1,88 @@
+# Phase 3T: Journeys (acceptance criteria)
+
+Every journey also needs the golden-rule proof: truth harness 0 differences, tie-out 0, oldmodel 8/8, Q-96 identical, full suite 0 new failures, CI build clean.
+
+superseded: any earlier journey that asserts a flat type needs at least one room. The builder lists the exact ids at kickoff; none are known to the orchestrator.
+
+- **JRN-375 Create a flat type the simple way**
+  - steps: Masters → Flat types → New. Type Name "2BHK East", BHK 2, Saleable area 1,250, Rate per sq ft 4,500. Leave More details closed. Save.
+  - expected:
+    - "Lump sum ₹56,25,000 (rate × saleable area)" appears while typing.
+    - It saves with no rooms.
+    - The list shows 1,250 sq ft.
+    - The code is filled from the name.
+- **JRN-376 Saleable area is required**
+  - steps: New flat type with Name and BHK only. Save.
+  - expected:
+    - "Enter the saleable area (sq ft)" is shown.
+    - Nothing is saved.
+- **JRN-377 Fixed amount**
+  - steps: New flat type, Saleable area 1,250, choose Fixed amount, type ₹60,00,000.
+  - expected: "≈ ₹4,800 per sq ft" is shown as information.
+- **JRN-378 Simple floor template**
+  - steps: New floor template. Add 2 × 2BHK East and 2 × 3BHK. Save.
+  - expected:
+    - Each type shows its saleable area.
+    - The summary shows "4 flats · <sum> sq ft total".
+    - Facing and corner are optional under More.
+- **JRN-379 Tower flats carry the area**
+  - steps: Create a tower using that floor template.
+  - expected:
+    - Every flat shows its type's saleable area.
+    - No flat shows "Not set".
+- **JRN-380 Booking shows the area and multiplies**
+  - steps: New booking → pick a flat from that tower → price step → set rate 4,500.
+  - expected:
+    - "1,250 sq ft saleable" on the flat pick, the price step and the summary.
+    - The lump sum shows ₹56,25,000.
+    - After saving, the booking's deal figures match the screen to the rupee.
+- **JRN-381 Flat with no area, type with area**
+  - steps: Booking on a flat that has no area and whose type has 1,250 sq ft.
+  - expected:
+    - "This flat has no saleable area yet" with "Use 1,250 sq ft from flat type 2BHK East".
+    - One click fills it and pricing continues.
+- **JRN-382 No area anywhere**
+  - steps: Booking on a flat whose type also has no area (an older type).
+  - expected:
+    - The booking asks for "Saleable area (sq ft)".
+    - After entry, the flat shows that area in Masters too.
+- **JRN-383 Fill missing areas on a tower**
+  - steps: A tower with 6 flats without area, 1 of them booked. Press "Fill missing saleable areas".
+  - expected:
+    - The preview says "5 flats will get their area from their flat type · 1 booked flats skipped · 0 flats have a type with no area".
+    - On confirm, 5 flats are filled.
+    - The booked flat is unchanged.
+    - One audit entry is written.
+- **JRN-384 Changing a type never touches existing flats**
+  - steps: Edit "2BHK East" from 1,250 to 1,300 sq ft. Save. Then create a new tower with that type.
+  - expected:
+    - "Existing flats keep their area and price. New flats will use 1,300 sq ft." is shown.
+    - Old flats and bookings are unchanged.
+    - The new flats have 1,300.
+- **JRN-385 Rate × area parity in Masters → Flat cost**
+  - steps: For an unbooked flat with 1,234.56 sq ft, set rate ₹4,567.89. Add parking at ₹200 per sq ft. Save.
+  - expected:
+    - Each line shows its lump sum live.
+    - The saved amounts equal the screen to the rupee.
+    - The automated test over 50 pairs shows 0 mismatches.
+- **JRN-386 Rate without area**
+  - steps: Type a rate on a flat with no area.
+  - expected: The line says "Add the saleable area to calculate", never ₹0.
+- **JRN-387 Older flat type opens safely**
+  - steps: Open an existing flat type that has rooms and a super built-up area row but no saleable area. Save without changes.
+  - expected:
+    - Saleable area shows the super built-up value.
+    - The rooms are still there under More details after the save.
+- **JRN-388 Older price mismatch is announced**
+  - steps: Open an older type whose saved base price ≠ rate × area.
+  - expected: "Saved price ₹A differs from rate × area ₹B. Saving will use ₹B." is shown before the save.
+- **JRN-389 Phone 390 px**
+  - steps: Do JRN-375, JRN-378 and JRN-380 at 390 px.
+  - expected:
+    - No horizontal scroll.
+    - The lump sum and the area are readable.
+- **JRN-390 Nothing old changed**
+  - steps: Run the truth harness, tie-out, oldmodel and Q-96. Re-run the Day-1 booking journeys from 3D (JRN-341/354).
+  - expected:
+    - 0 differences, 0 failures, 8/8, identical.
+    - The Day-1 journeys still pass.

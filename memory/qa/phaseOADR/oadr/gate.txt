@@ -1,0 +1,12 @@
+RUN on 3fb9665 18:51:23
+STEP static DONE 19:26:56 53 passed, 2 warnings in 55.28s
+OADR GATE DONE 19:26:56
+shard 1: 3 failed, 343 passed, 4 skipped, 4 warnings in 617.20s (0:10:17)
+shard 2: 563 passed, 14 warnings in 384.78s (0:06:24)
+shard 3: 1 failed, 323 passed, 8 skipped, 3 warnings in 508.77s (0:08:28)
+shard 4: 1 failed, 488 passed, 2 skipped, 2 warnings in 418.49s (0:06:58)
+shard 1: test_permission_matrix (x2) + test_mc0_scope: the new route was not yet in security/permission_matrix.json / OPEN_EXACT / memory/qa/phaseMC0/data_map.json → added (6e1d917)
+shard 3: test_oadr token test: flipping the LAST base32 char can leave the bytes equal (pad bits) → flip the first char (6e1d917); 4000/4000 tampered tokens refused
+shard 4: test_demo_refresh::test_busy_skips_while_a_reseed_or_snapshot_runs: BlockingIOError on the shared flock (environment; passes in the rerun)
+rerun on 6e1d917 (the 5 + drill/docs/registry): 69 passed, 2 warnings in 34.49s
+changed-module on 6e1d917 (every owner-app test file + static + format): 129 passed, 2 warnings in 78.08s (0:01:18)

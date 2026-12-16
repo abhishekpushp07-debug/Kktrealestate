@@ -1,0 +1,124 @@
+bringing up nodes...
+bringing up nodes...
+
+F.FF.FF..........F.....F.......                                          [100%]
+[3S] real File & media storage writes this suite: 0
+
+=================================== FAILURES ===================================
+____________________ test_every_non_public_route_is_guarded ____________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_permission_matrix.py:108: in test_every_non_public_route_is_guarded
+    assert not unguarded, unguarded
+E   AssertionError: [('GET', '/api/media/v/{file_id}/{name}')]
+E   assert not [('GET', '/api/media/v/{file_id}/{name}')]
+________________________ test_backend_ruff_format_clean ________________________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_format_gate.py:26: in test_backend_ruff_format_clean
+    assert r.returncode == 0, r.stdout[-2000:]
+E   AssertionError: elf._store(
+E     334 +                 b, unquote(path), self._body(), self.headers.get("Content-Type") or "application/octet-stream"
+E     335 +             ):
+E     336 |                 return self._send(200, {"Key": f"{b}/{path}"})
+E     --------------------------------------------------------------------------------
+E     366 |     if not _up():
+E         -         subprocess.Popen([sys.executable, os.path.abspath(__file__)], stdout=subprocess.DEVNULL,
+E         -                          stderr=subprocess.DEVNULL, start_new_session=True)
+E     367 +         subprocess.Popen(
+E     368 +             [sys.executable, os.path.abspath(__file__)],
+E     369 +             stdout=subprocess.DEVNULL,
+E     370 +             stderr=subprocess.DEVNULL,
+E     371 +             start_new_session=True,
+E     372 +         )
+E     373 |         for _ in range(50):
+E         |
+E     
+E     unformatted: File would be reformatted
+E       --> tools/supa_smoke.py:34:26
+E        |
+E     33 |         md = f"bucketName {b64('kkt-docs')},objectName {b64('preview/c1/document/2026/11/big.pdf')},contentType {b64('application/pdf')}"
+E        -         r = await c.post(supa.tus_endpoint(), headers={"x-signature": s["token"], "Upload-Length": "10", "Upload-Metadata": md, "Tus-Resumable": "1.0.0"})
+E     34 +         r = await c.post(
+E     35 +             supa.tus_endpoint(),
+E     36 +             headers={"x-signature": s["token"], "Upload-Length": "10", "Upload-Metadata": md, "Tus-Resumable": "1.0.0"},
+E     37 +         )
+E     38 |         loc = r.headers["location"]
+E        -         r = await c.patch(loc, content=b"%PDF-12345", headers={"Upload-Offset": "0", "Tus-Resumable": "1.0.0", "Content-Type": "application/offset+octet-stream"})
+E     39 +         r = await c.patch(
+E     40 +             loc,
+E     41 +             content=b"%PDF-12345",
+E     42 +             headers={"Upload-Offset": "0", "Tus-Resumable": "1.0.0", "Content-Type": "application/offset+octet-stream"},
+E     43 +         )
+E     44 |         print("tus", r.status_code, await supa.head("kkt-docs", "preview/c1/document/2026/11/big.pdf"))
+E        |
+E     
+E     11 files would be reformatted, 426 files already formatted
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/root/.venv/bin/python', '-m', 'ruff', 'format', '--check', '.'], returncode=1, stdout='unform...eview/c1/document/2026/11/big.pdf"))\n   |\n\n11 files would be reformatted, 426 files already formatted\n', stderr='').returncode
+_________________________ test_backend_imports_sorted __________________________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_format_gate.py:31: in test_backend_imports_sorted
+    assert r.returncode == 0, r.stdout[-2000:]
+E   AssertionError: routers/files.py:538:9: I001 [*] Import block is un-sorted or un-formatted
+E     server.py:878:1: I001 [*] Import block is un-sorted or un-formatted
+E     services/media.py:4:1: I001 [*] Import block is un-sorted or un-formatted
+E     Found 3 errors.
+E     [*] 3 fixable with `--fix`.
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/root/.venv/bin/python', '-m', 'ruff', 'check', '--select', 'I', '--output-format', 'concise',...py:4:1: I001 [*] Import block is un-sorted or un-formatted\nFound 3 errors.\n[*] 3 fixable with `--fix`.\n', stderr='').returncode
+_________________________ test_frontend_prettier_clean _________________________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_format_gate.py:36: in test_frontend_prettier_clean
+    assert r.returncode == 0, (r.stdout + r.stderr)[-2000:]
+E   AssertionError: Checking formatting...
+E     [warn] src/components/common/SupabaseStorage.jsx
+E     [warn] Code style issues found in the above file. Run Prettier with --write to fix.
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/app/backend/../frontend/node_modules/.bin/prettier', '--check', 'src'], returncode=1, stdout=...nts/common/SupabaseStorage.jsx\n[warn] Code style issues found in the above file. Run Prettier with --write to fix.\n').returncode
+______________________ test_no_source_line_over_160_chars ______________________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_format_gate.py:49: in test_no_source_line_over_160_chars
+    assert not long, f"{len(long)} lines > {MAX_LINE} chars: {long[:20]}"
+E   AssertionError: 11 lines > 160 chars: ['reports_universal/views.py:135', 'services/media.py:149', 'services/media.py:155', 'services/media.py:167', 'services/media.py:169', 'services/media.py:256', 'services/media.py:321', 'supa.py:442', 'tests/test_phase3sb.py:279', 'tools/fake_supabase.py:196', 'tools/supa_smoke.py:36']
+E   assert not ['reports_universal/views.py:135', 'services/media.py:149', 'services/media.py:155', 'services/media.py:167', 'services/media.py:169', 'services/media.py:256', ...]
+_______________ test_ruff_undefined_unused_bugbear_whole_backend _______________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_static_gates.py:45: in test_ruff_undefined_unused_bugbear_whole_backend
+    assert r.returncode == 0, r.stdout[-3000:]
+E   AssertionError: tests/test_phase3sb_perf.py:36:49: B023 Function definition does not bind loop variable `data`
+E     tests/test_phase3sb_perf.py:40:70: B023 Function definition does not bind loop variable `s`
+E     tests/test_phase3sb_perf.py:45:50: B023 Function definition does not bind loop variable `f`
+E     Found 3 errors.
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/root/.venv/bin/python', '-m', 'ruff', 'check', '--output-format', 'concise', '--select', 'F82...s/test_phase3sb_perf.py:45:50: B023 Function definition does not bind loop variable `f`\nFound 3 errors.\n', stderr='').returncode
+_______________ test_every_code_registered_with_matching_status ________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_error_registry.py:36: in test_every_code_registered_with_matching_status
+    assert not unregistered, f"unregistered error codes: {unregistered} (add to errors.py)"
+E   AssertionError: unregistered error codes: ['ALREADY_RUNNING', 'SUPABASE_NOT_CONFIGURED'] (add to errors.py)
+E   assert not ['ALREADY_RUNNING', 'SUPABASE_NOT_CONFIGURED']
+=============================== warnings summary ===============================
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+../../root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854
+../../root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854
+  /root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854: DeprecationWarning: 'crypt' is deprecated and slated for removal in Python 3.13
+    from crypt import crypt as _crypt
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_permission_matrix.py::test_every_non_public_route_is_guarded
+FAILED tests/test_format_gate.py::test_backend_ruff_format_clean - AssertionE...
+FAILED tests/test_format_gate.py::test_backend_imports_sorted - AssertionErro...
+FAILED tests/test_format_gate.py::test_frontend_prettier_clean - AssertionErr...
+FAILED tests/test_format_gate.py::test_no_source_line_over_160_chars - Assert...
+FAILED tests/test_static_gates.py::test_ruff_undefined_unused_bugbear_whole_backend
+FAILED tests/test_error_registry.py::test_every_code_registered_with_matching_status
+7 failed, 24 passed, 4 warnings in 10.58s
+exit 1

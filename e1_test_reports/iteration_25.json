@@ -1,0 +1,22 @@
+{
+ "phase": "3sb",
+ "passed": 8, "failed": 0,
+ "retest_needed": false,
+ "bugs": [],
+ "action_items": [
+  {"type": "note", "severity": "low", "detail": "Construction page (SGH Tower A) logs 12 x 404 for pre-existing seeded milestone photos (broken thumbnails 'Tower A — 3rd Slab/Top Slab'). Not caused by the tscheck upload; worth checking whether seeded photo files are missing on preview storage."},
+  {"type": "note", "severity": "low", "detail": "Frontend on localhost:3000 does not proxy /api (login 404), so browser checks run on preview_url."},
+  {"type": "note", "severity": "info", "detail": "Fake-Supabase suites (tests/test_phase3sb.py, tests/test_receipt_gapfree.py) not run by tester: gapfree suite posts ~20+ payments on the shared DB, which conflicts with the 'minimal payments' rule."}
+ ],
+ "fixtures_created": ["booking BK-2627-3261 (tscheck-3j-3sb-gap, exploratory, no payments)", "booking BK-2627-3262 (tscheck-3j-3sb-gap) + payment KKT/2627/51385 ₹50 NEFT", "file tscheck-3sb-dot.png (70 B) on SGH Tower A milestone 1"],
+ "checks": [
+  {"criterion": "Supabase dormant, System Health says so", "name": "3sb-health-supabase-dormant", "lane": "browser", "status": "passed", "evidence": "ops-supabase-storage data-state=off: 'Supabase storage: not connected — add keys to switch on · Media folder: preview'"},
+  {"criterion": "Supabase dormant (API)", "name": "test_tscheck_3sb_dormant.py", "lane": "backend", "status": "passed", "evidence": "GET /api/admin/ops 200 has supabase, no service_role; GET /api/media/limits 200 {provider:emergent,max_bytes:524288000}"},
+  {"criterion": "Uploads still work while dormant", "name": "3sb-upload-tiny-image-dormant", "lane": "browser", "status": "passed", "evidence": "'Up to 500 MB per file' shown; 70-byte PNG uploaded once to SGH Tower A stage 1, thumb appears, lightbox image naturalWidth>0; no 4xx/5xx on /api/media; variants thumb/medium/large GET 200 image/webp"},
+  {"criterion": "Refused payments never burn a number + invoice gap-free + doc PDF", "name": "test_tscheck_3sb_gapfree.py::test_refusals_burn_nothing_and_valid_payment_is_next", "lane": "backend", "status": "passed", "evidence": "POST /payments 99,999,999 Account FLAT_VALUE -> 409 BUCKET_EXCEEDS_AGREED; P5 mode to AGR_GST line -> 422 P5_NOT_FOR_ACCOUNT; valid ₹50 NEFT -> 201 KKT/2627/51385 = previous 51384 + 1; tax invoice INV/2627 = previous count + 1; GET /payments/{id}/document 200 %PDF; /doc-series/audit broken: []"},
+  {"criterion": "Skip register holds 3 gaps", "name": "test_tscheck_3sb_gapfree.py::test_skip_register_has_three_gaps", "lane": "backend", "status": "passed", "evidence": "GET /audit-logs?action=numbering.skip_registered -> entity_id KKT/2627/51367, 51369, 51370 (module 'Number Skip'); no payment carries those receipt numbers"},
+  {"criterion": "Service role secret never reaches browser", "name": "3sb-no-service-role-in-browser", "lane": "browser", "status": "passed", "evidence": "105 responses + 23 JS chunks scanned (home, settings/System Health): 0 hits for service_role / SUPABASE_SERVICE_ROLE_KEY / REACT_APP_SUPABASE"},
+  {"criterion": "Universal reports hidden", "name": "3sb-universal-reports-hidden", "lane": "browser", "status": "passed", "evidence": "no nav link/text 'universal'; /reports/universal renders no Universal report UI"},
+  {"criterion": "Core money screens smoke", "name": "3sb-money-screens-smoke", "lane": "browser", "status": "passed", "evidence": "Home loads; BK-2627-3262 shows Total deal value / Total agreement value / Total P5 mode; Roznamcha today lists KKT/2627/51385; zero console errors"}
+ ]
+}

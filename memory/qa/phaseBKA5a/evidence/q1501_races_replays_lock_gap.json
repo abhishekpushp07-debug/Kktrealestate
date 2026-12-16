@@ -1,0 +1,77 @@
+{
+ "races": {
+  "races": 100,
+  "statuses": {
+   "201": 172,
+   "409 BUCKET_EXCEEDS_AGREED": 28
+  },
+  "bad": [],
+  "receipts_unique": true,
+  "ledger_changed_by_rebuild": [],
+  "PASS": true
+ },
+ "replays": {
+  "keys": 20,
+  "per_key": [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "statuses": {
+   "201": 200
+  },
+  "PASS": true
+ },
+ "lock": {
+  "locked": [
+   409,
+   "LOCKED"
+  ],
+  "locked_written": 0,
+  "in_flight": {
+   "sent": 10,
+   "whole": 9,
+   "absent": 1,
+   "partial": 0
+  },
+  "statuses": [
+   201,
+   201,
+   201,
+   201,
+   201,
+   201,
+   201,
+   201,
+   201,
+   409
+  ]
+ },
+ "gap": {
+  "KKT-2627": {
+   "made": 201,
+   "first": 51472,
+   "last": 51672,
+   "unique": true,
+   "gaps": []
+  }
+ },
+ "seconds": 595
+}

@@ -1,0 +1,28 @@
+{
+  "iteration": 88,
+  "phase": "APP-TRACK-1 retest (AP-FIX1 + server 12.0.3 PRS1 + 12.0.4 BKS1)",
+  "preview_url": "https://owner-app-restore--8bh5oyu4.expo.preview.emergentagent.com",
+  "backend_release": "12.0.4 (build b9a3d76)",
+  "passed": 8,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [
+    {"type": "note", "item": "The old file test_tscheck_apt_owner_app_track.py now fails 2 of its 4 tests because its fixed facts are out of date, not because of an app bug. It expects version 12.0.1/12.0.2, but health now returns 12.0.4. It expects BK-2627-3377 to be Active, but that booking is now Cancelled (this tester did not cancel it). Its sort test was replaced by test_tscheck_bks1_order.py. Update or retire the old file."},
+    {"type": "note", "item": "BKS1: there are no test-lineage rows (test/tscheck names) among the Active bookings right now. Active total is 84 and BK-2627-3377 'ZZ App Test' is cancelled. So the 'test rows last' rule could only be checked where there was nothing to place; the page-size stability and date-descending order were checked on real data."}
+  ],
+  "retest_needed": false,
+  "notes": [
+    "Writes made in this run: 4 phone links, each approved and then revoked in the same check (GET /owner-app/admin/links afterwards shows pending 0, linked 0). 1 book was prepared (FIN-1 PDF). No booking was confirmed and no Emergency Lock was used.",
+    "The wizard needs an agreed flat value before 'Next' works on step 2. The check typed 6923800, which is the list flat value, and the totals stayed the same."
+  ],
+  "checks": [
+    {"criterion": "BUG-2 retest: wizard Price & Plan + Confirm totals", "name": "test_tscheck_prs1_price.py::test_website_price_c1402", "lane": "backend", "status": "passed", "evidence": "POST /api/flat-cost/f3d4c3ea.../price {p5:0} -> 200 model 3j-v2 total_before_gst 7528800, total_gst 376440, total_deal_value 7905240"},
+    {"criterion": "BUG-2 retest: wizard Price & Plan + Confirm totals", "name": "prs1-wizard-price-equals-website", "lane": "browser", "status": "passed", "evidence": "Step 2 breakdown: Total (before GST) ₹75,28,800, Total GST ₹3,76,440, Total deal value ₹79,05,240. These equal the website /flat-cost/{id}/price. Confirm summary: Total (before GST) ₹75,28,800 · GST ₹3,76,440 · Total final value ₹79,05,240 · 'Confirm with PIN' was NOT pressed."},
+    {"criterion": "PRS1: Present cost sheet equals wizard price", "name": "test_tscheck_prs1_price.py::test_present_cost_sheet_needs_device_key", "lane": "backend", "status": "passed", "evidence": "POST /api/owner-app/v1/sales/flats/{fid}/present/cost-sheet with no device key -> 401"},
+    {"criterion": "PRS1: Present cost sheet equals wizard price", "name": "prs1-present-cost-sheet-total", "lane": "browser", "status": "passed", "evidence": "Present C-1402: Agreement value ₹75,28,800, GST on agreement (5%) ₹3,76,440, Total ₹79,05,240. ₹74,90,650 is not shown and there are no P5 or cash words. The API with the device key returns 200, model 3j-v2, total_deal_value_paise 790524000."},
+    {"criterion": "BKS1: list order same at any page size", "name": "test_tscheck_bks1_order.py", "lane": "backend", "status": "passed", "evidence": "GET /api/bookings?status=Active&sort=-booking_date: the page_size=10 ids equal the first 10 of page_size=24. Dates run desc: 3284(11-23)…3256(11-22),3254(10-10),3253(10-07),3252(10-05)… Test rows are not ahead of real rows."},
+    {"criterion": "BKS1: list order same at any page size", "name": "apt5-bookings-list-detail-match", "lane": "browser", "status": "passed", "evidence": "Rerun by name. Header '84 active · 1 completed · 6 cancelled' matches the website. The app's first 10 rows equal the website's page_size=10 rows exactly: BK-2627-3284,3290,3286,3285,3288,3293,3255,3256,3254,3253. Detail for 3 bookings matches: paid, ledger rows and timeline rows."},
+    {"criterion": "BUG-3 retest: second Prepare while a book runs", "name": "bug3-second-prepare-one-at-a-time", "lane": "browser", "status": "passed", "evidence": "Prepare fin-1-pdf, then tap fin-1-xlsx while it runs. The screen shows 'One book at a time. Wait for the current one to finish.' Only 1 POST /owner-app/v1/books {kind:fin-1,format:pdf} was sent. The book finished and Open appeared."},
+    {"criterion": "Retest of prior backend suite", "name": "test_tscheck_apt_owner_app_track.py (no-key 401 + sort)", "lane": "backend", "status": "passed", "evidence": "The two tests still in force passed (owner-app routes return 401 with no key; website sort). The two failures, health version and 3377 Active, are out-of-date facts in the test (see action_items) and are not counted as app checks."}
+  ]
+}

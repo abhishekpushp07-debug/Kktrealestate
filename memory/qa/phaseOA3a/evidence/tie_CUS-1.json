@@ -1,0 +1,31 @@
+{
+ "combos": 44,
+ "differences": 0,
+ "diff_samples": [],
+ "calls": 750,
+ "max_page_bytes": 59127,
+ "pages_over_100kb": 0,
+ "pages_over_60kb": 0,
+ "matches_website_false": 0,
+ "status_mismatch": [],
+ "q242_hits": [],
+ "inv1_flat": [],
+ "catalog": {
+  "owner": [
+   "CUS-1"
+  ],
+  "admin": [
+   "CUS-1"
+  ],
+  "accounts": [
+   "CUS-1"
+  ],
+  "partner": [
+   "CUS-1"
+  ]
+ },
+ "by_status": {
+  "CUS-1 200": 44
+ },
+ "PASS": true
+}

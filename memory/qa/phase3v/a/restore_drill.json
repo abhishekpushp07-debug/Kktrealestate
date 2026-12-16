@@ -1,0 +1,12 @@
+{
+ "backup": "66e004eff7e5",
+ "scratch": "kkt_restore_drill_20261125022506",
+ "collections": 97,
+ "documents": 63734,
+ "count_mismatch": {},
+ "q96_source": "{\"bookings\": [\"de9e5c1931ca9a9b\", 88], \"demands\": [\"c94862e0f4b2f277\", 709], \"receipts\": [\"e3b0c44298fc1c14\", 0], \"ledger_entries\": [\"e7648a9eb32003ed\", 3031], \"payment_plans_used\": [\"7c13626fdd44f714\", 7]}",
+ "q96_restored": "{\"bookings\": [\"de9e5c1931ca9a9b\", 88], \"demands\": [\"c94862e0f4b2f277\", 709], \"receipts\": [\"e3b0c44298fc1c14\", 0], \"ledger_entries\": [\"e7648a9eb32003ed\", 3031], \"payment_plans_used\": [\"7c13626fdd44f714\", 7]}",
+ "q96_identical": true,
+ "ok": true,
+ "at": "2026-11-25T02:25:11.742409+00:00"
+}

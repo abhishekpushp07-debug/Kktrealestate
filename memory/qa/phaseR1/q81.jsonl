@@ -1,0 +1,5 @@
+{"db": "test_database", "preset": "project", "format": "pdf", "bookings": 86, "pages": 95, "bytes": 226045, "data_s": 0.07, "render_s": 0.59, "total_s": 0.66, "peak_rss_mb": 117.8}
+{"db": "test_database", "preset": "project", "format": "xlsx", "bookings": 86, "pages": null, "bytes": 22080, "data_s": 0.07, "render_s": 0.04, "total_s": 0.11, "peak_rss_mb": 111.7}
+{"db": "kkt_volume", "preset": "company", "format": "pdf", "bookings": 1500, "pages": 13, "bytes": 124397, "data_s": 1.2, "render_s": 0.32, "total_s": 1.52, "peak_rss_mb": 175.4}
+{"db": "kkt_volume", "preset": "project", "format": "xlsx", "bookings": 1500, "pages": null, "bytes": 166219, "data_s": 0.54, "render_s": 0.3, "total_s": 0.84, "peak_rss_mb": 172.8}
+{"db": "kkt_volume", "preset": "project", "format": "pdf", "bookings": 1500, "pages": 1514, "bytes": 2464579, "data_s": 0.52, "render_s": 7.55, "total_s": 8.06, "peak_rss_mb": 244.3}

@@ -1,0 +1,23 @@
+{
+ "who": "TS7404",
+ "api": {
+  "/v1/link": 404,
+  "/v1/me": 404,
+  "/v1/catalog": 404,
+  "/admin/links": 404,
+  "/admin/report-health": 404
+ },
+ "pieces": {
+  "/dashboard": 0,
+  "/reports": 0,
+  "/settings": 0,
+  "/roles": 0
+ },
+ "words": {
+  "/dashboard": [],
+  "/reports": [],
+  "/settings": [],
+  "/roles": []
+ },
+ "PASS": true
+}

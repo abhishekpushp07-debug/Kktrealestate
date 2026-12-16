@@ -1,0 +1,14 @@
+sa home_widgets             main p50/p95 155.0/192.2  cm p50/p95 153.5/182.6  Δp95 -5.0%
+sa home_trends              main p50/p95 190.0/231.1  cm p50/p95 187.0/219.7  Δp95 -4.9%
+sa status_counters.tower    main p50/p95 228.5/277.5  cm p50/p95 226.0/257.5  Δp95 -7.2%
+sa status_counters.project  main p50/p95 264.5/314.4  cm p50/p95 262.0/295.6  Δp95 -6.0%
+sa commit_to_flush          main p50/p95 1829.8/1844.2  cm p50/p95 1833.6/1841.2  Δp95 -0.2%
+sa flush_ms                 main p50/p95 227.0/256.5  cm p50/p95 228.0/278.5  Δp95 +8.6%
+sa missed main 0 cm 0
+rs home_widgets             main p50/p95 163.0/188.5  cm p50/p95 162.0/181.8  Δp95 -3.6%
+rs home_trends              main p50/p95 200.0/224.5  cm p50/p95 199.0/219.9  Δp95 -2.0%
+rs status_counters.tower    main p50/p95 238.0/293.7  cm p50/p95 238.5/284.2  Δp95 -3.2%
+rs status_counters.project  main p50/p95 274.0/341.7  cm p50/p95 276.0/328.7  Δp95 -3.8%
+rs commit_to_flush          main p50/p95 1781.4/1796.0  cm p50/p95 1781.1/1788.5  Δp95 -0.4%
+rs flush_ms                 main p50/p95 261.0/285.0  cm p50/p95 263.0/301.0  Δp95 +5.6%
+rs missed main 0 cm 0

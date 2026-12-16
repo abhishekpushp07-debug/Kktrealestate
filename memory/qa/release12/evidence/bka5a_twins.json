@@ -1,0 +1,88 @@
+{
+ "pin": {
+  "no_stamp": [
+   401,
+   "PIN_REQUIRED"
+  ],
+  "old_stamp": [
+   401,
+   "PIN_REQUIRED"
+  ],
+  "refused_spends_it": [
+   422,
+   "VALIDATION_ERROR",
+   401,
+   "PIN_REQUIRED"
+  ],
+  "written": 0
+ },
+ "twins": {
+  "twins": 40,
+  "recorded": 28,
+  "refusals_equal": 12,
+  "followups": {
+   "clear": [
+    4,
+    4
+   ],
+   "bounce": [
+    4,
+    4
+   ],
+   "reverse": [
+    4,
+    4
+   ]
+  },
+  "via_rows": 76,
+  "differences": [],
+  "kinds": {
+   "0 owner 201": 4,
+   "1 accounts 201": 4,
+   "2 owner 201": 4,
+   "3 owner 201": 4,
+   "4 accounts 201": 4,
+   "5 owner 201": 4,
+   "6 owner 201": 4,
+   "7 owner 409 BUCKET_EXCEEDS_AGREED": 4,
+   "8 owner 422 VALIDATION_ERROR": 2,
+   "9 sales 403 PERMISSION_DENIED": 4,
+   "8 owner 422 SHARE_MISMATCH": 2
+  },
+  "partial_snapshots": 4,
+  "PASS": true
+ },
+ "reads": {
+  "compared": 168,
+  "equal": 168,
+  "diffs": [],
+  "p5_extra": [],
+  "scope_404": [
+   [
+    404,
+    404
+   ]
+  ],
+  "PASS": true
+ },
+ "pay1": {
+  "app": [
+   404,
+   "NOT_FOUND"
+  ],
+  "website": [
+   404,
+   "NOT_FOUND"
+  ]
+ },
+ "gap": {
+  "KKT-2627": {
+   "made": 56,
+   "first": 51472,
+   "last": 51527,
+   "unique": true,
+   "gaps": []
+  }
+ },
+ "seconds": 128
+}

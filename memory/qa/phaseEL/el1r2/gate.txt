@@ -1,0 +1,11 @@
+RUN on 4cc27ee 14:29:26
+STEP static DONE 15:03:59 1 failed, 52 passed, 2 warnings in 54.18s
+EL1R2 GATE DONE 15:03:59
+shard 1: 501 passed, 12 warnings in 730.66s (0:12:10)
+shard 2: 367 passed, 8 skipped, 5 warnings in 337.22s (0:05:37)
+shard 3: 1 failed, 490 passed, 2 warnings in 553.42s (0:09:13)
+shard 4: 1 failed, 346 passed, 6 skipped, 4 warnings in 257.81s (0:04:17)
+shard 3 failure: tests/test_ci_build.py (worktree had no frontend/node_modules → craco missing; environment)
+shard 4 + static failure: tests/test_format_gate.py (the new race test needed ruff format; fixed f441b7d)
+rerun on f441b7d: static 7 files + tests/test_ci_build.py → 54 passed, 2 warnings in 83.74s (0:01:23)
+changed-module (4cc27ee): 47 passed, 2 warnings in 69.84s (0:01:09)

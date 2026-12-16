@@ -1,0 +1,41 @@
+{
+ "one_device_140": {
+  "owner_calls": 420,
+  "owner_status": {
+   "200": 13,
+   "429": 407
+  },
+  "dropped_types": {},
+  "slow_ok": true,
+  "stale_retry": 0,
+  "web_base_n": 546,
+  "web_during_n": 693,
+  "web_during_status": {
+   "200": 693
+  },
+  "web_p95_base_ms": 152.2,
+  "web_p95_during_ms": 144.2,
+  "web_p95_change_pct": -5.3,
+  "PASS": true
+ },
+ "many_20x10": {
+  "owner_calls": 600,
+  "owner_status": {
+   "200": 61,
+   "429": 539
+  },
+  "dropped_types": {},
+  "slow_ok": true,
+  "stale_retry": 0,
+  "web_base_n": 693,
+  "web_during_n": 861,
+  "web_during_status": {
+   "200": 861
+  },
+  "web_p95_base_ms": 146.1,
+  "web_p95_during_ms": 143.6,
+  "web_p95_change_pct": -1.7,
+  "PASS": true
+ },
+ "PASS": true
+}

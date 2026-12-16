@@ -1,0 +1,5 @@
+r12awt_1 {'all_change_pct': 8.6, 'load_calls': {'429': 636, '200': 2533}}
+r11wt_1 {'all_change_pct': 11.4, 'load_calls': {'429': 648, '200': 2532}}
+r12awt_2 {'all_change_pct': 9.4, 'load_calls': {'429': 636, '200': 2544}}
+r11wt_2 {'all_change_pct': 11.5, 'load_calls': {'429': 636, '200': 2544}}
+r12awt_3 {'all_change_pct': 10.8, 'load_calls': {'429': 639, '200': 2541}}

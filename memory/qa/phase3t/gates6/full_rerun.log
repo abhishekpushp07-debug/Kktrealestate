@@ -1,0 +1,169 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+................................................s....................... [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 23%]
+........................................................................ [ 29%]
+.........................................s.............................. [ 35%]
+......................ss................................................ [ 41%]
+........................................................................ [ 47%]
+........................................................................ [ 53%]
+.......................F.F.............................................. [ 59%]
+........................................................................ [ 65%]
+............................................................s........... [ 71%]
+...................F.................................................... [ 77%]
+........................................................................ [ 83%]
+.............................sss........................................ [ 89%]
+.ss.......................................................s...........s. [ 95%]
+.......................................................                  [100%]
+[3S] real File & media storage writes this suite: 0
+[3SB] real Supabase writes this suite: 0
+
+=================================== FAILURES ===================================
+______________ test_rate_card_create_activate_apply_to_available _______________
+[gw3] linux -- Python 3.11.18 /root/.venv/bin/python
+
+admin_headers = {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzMzlkNmM0ZS1lYTU1LTRmNjMtYjRjZi0xYjk1NzgwODA...iYWNjZXNzIiwiYXVkIjoiZXJwIiwiaWF0IjoxNzk1NTYzMzIzLCJleHAiOjE3OTU1NjY5MjN9.u9zoTE6YVMAdOnZaQtkA-xzlWaqsvXk63zsdqteFPXo'}
+
+    @pytest.mark.load_sensitive  # re-prices every Available SGH flat: a project-wide write other workers' flat tests must not race
+    def test_rate_card_create_activate_apply_to_available(admin_headers):
+        h = admin_headers
+        sgh = next(p for p in requests.get(f"{API}/projects", headers=h).json()["items"] if p["code"] == "SGH")
+        existing = requests.get(f"{API}/projects/{sgh['id']}/rate-cards", headers=h).json()["items"]
+        base = next((rc for rc in existing if rc["status"] == "Active"), existing[0])
+        body = {
+            "rates": [
+                {k: v for k, v in x.items() if k in ("flat_type_id", "rate_per_sqft", "lump_sum")} for x in base["rates"]
+            ],
+            "plc_rules": [
+                {k: v for k, v in x.items() if k in ("plc_type_id", "value", "applies", "floor_gte", "facings")}
+                for x in base.get("plc_rules") or []
+            ],
+        }
+        r = requests.post(
+            f"{API}/projects/{sgh['id']}/rate-cards",
+            headers=h,
+            json={**body, "name": f"Story rewrite {uuid.uuid4().hex[:4]}", "effective_from": date.today().isoformat()},
+        )
+        assert r.status_code == 201, r.text
+        rc = r.json()
+        assert rc["status"] == "Draft"
+        assert requests.post(f"{API}/projects/{sgh['id']}/rate-cards/{rc['id']}/activate", headers=h).status_code == 200
+        avail = requests.get(f"{API}/flats?project_id={sgh['id']}&status=Available&page_size=1", headers=h).json()["total"]
+        saleable = requests.get(
+            f"{API}/flats?project_id={sgh['id']}&status=Available&category=BUILDER&page_size=1", headers=h
+        ).json()["total"]
+        pv = requests.post(
+            f"{API}/projects/{sgh['id']}/rate-cards/{rc['id']}/apply", headers=h, params={"preview": "true"}
+        ).json()
+        assert pv["will_update"] == saleable and pv["saleable"] + pv["non_saleable"] == avail, (pv, avail, saleable)
+        ap = requests.post(f"{API}/projects/{sgh['id']}/rate-cards/{rc['id']}/apply", headers=h).json()
+>       assert ap["flats_updated"] == saleable, (
+            ap,
+            saleable,
+        )  # Phase N: Builder-saleable only by default; landowner/investor/... keep their price
+E       AssertionError: ({'flats_updated': 287, 'skipped_no_rate': 33, 'include_non_saleable': False, 'untouched_non_available': 96}, 320)
+E       assert 287 == 320
+
+tests/test_story_behaviours.py:240: AssertionError
+_____________________ test_story_chronology_zero_problems ______________________
+[gw3] linux -- Python 3.11.18 /root/.venv/bin/python
+
+    def test_story_chronology_zero_problems():
+        problems = _snapshot_result()["chronology"]
+>       assert not problems, problems[:10]
+E       AssertionError: ['BK-2627-3335: booked 2026-11-24 before its lead was created 2026-11-25', 'BK-2627-3336: booked 2026-11-24 before its...before its lead was created 2026-11-25', 'BK-2627-3340: booked 2026-11-24 before its lead was created 2026-11-25', ...]
+E       assert not ['BK-2627-3335: booked 2026-11-24 before its lead was created 2026-11-25', 'BK-2627-3336: booked 2026-11-24 before its...before its lead was created 2026-11-25', 'BK-2627-3340: booked 2026-11-24 before its lead was created 2026-11-25', ...]
+
+tests/test_story_logic.py:19: AssertionError
+________________ TestProjectSetupSave.test_put_plans_idempotent ________________
+[gw2] linux -- Python 3.11.18 /root/.venv/bin/python
+
+self = <tests.test_phase_11b.TestProjectSetupSave object at 0xffeb04746550>
+auth_headers = {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzMzlkNmM0ZS1lYTU1LTRmNjMtYjRjZi0xYjk1NzgwODA...xNzk1NTYzMzIzLCJleHAiOjE3OTU1NjY5MjN9.u9zoTE6YVMAdOnZaQtkA-xzlWaqsvXk63zsdqteFPXo', 'Content-Type': 'application/json'}
+project_id = '8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a'
+
+    def test_put_plans_idempotent(self, auth_headers, project_id):
+        r = requests.get(f"{API}/projects/{project_id}/setup", headers=auth_headers, timeout=20)
+        assignments = [
+            {
+                "payment_plan_id": a["payment_plan_id"],
+                "block_id": a.get("block_id"),
+                "is_default": bool(a.get("is_default")),
+            }
+            for a in r.json()["plans"]["assignments"]
+        ]
+        body = {"assignments": assignments}
+        r2 = requests.put(f"{API}/projects/{project_id}/setup/plans", headers=auth_headers, json=body, timeout=30)
+>       assert r2.status_code == 200, f"plans PUT: {r2.status_code} {r2.text[:400]}"
+E       AssertionError: plans PUT: 409 {"detail":"Plan 'Standard CLP' needs stages missing from tscheck bk 741842's sequence: Foundation, Plinth, 1st Slab, 3rd Slab, Top Slab, Brickwork, Plastering, Finishing","code":"PLAN_STAGES_MISSING","request_id":"835ea07031ac49c9","error":{"code":"PLAN_STAGES_MISSING","message":"Plan 'Standard CLP' needs stages missing from tscheck bk 741842's sequence: Foundation, Plinth, 1st Slab, 3rd Slab, Top
+E       assert 409 == 200
+E        +  where 409 = <Response [409]>.status_code
+
+tests/test_phase_11b.py:92: AssertionError
+=============================== warnings summary ===============================
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+../../root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854
+../../root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854
+../../root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854
+../../root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854
+  /root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854: DeprecationWarning: 'crypt' is deprecated and slated for removal in Python 3.13
+    from crypt import crypt as _crypt
+
+tests/test_startup_s1_s3_idempotent.py:71
+tests/test_startup_s1_s3_idempotent.py:71
+tests/test_startup_s1_s3_idempotent.py:71
+tests/test_startup_s1_s3_idempotent.py:71
+  /app/backend/tests/test_startup_s1_s3_idempotent.py:71: PytestUnknownMarkWarning: Unknown pytest.mark.timeout - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.timeout(900)
+
+../../root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41
+../../root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41
+../../root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41
+../../root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41
+  /root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+  /root/.venv/lib/python3.11/site-packages/pypdf/_page.py:1368: DeprecationWarning: Calling `PageObject.replace_contents()` for pages not assigned to a writer is deprecated and will be removed in pypdf 7.0.0. Attach the page to the writer first or use `PdfWriter(clone_from=...)` directly. The existing approach has proved being unreliable.
+    self.replace_contents(ContentStream(new_content_array, self.pdf))
+
+tests/test_kkt_erp.py::TestBlock::test_create_block_and_generation
+tests/test_kkt_erp.py::TestFlatType::test_create_flat_type_auto_area
+tests/test_phase_7.py::TestPortalPhase7::test_portal_booking_payment_plan
+tests/test_phase_7.py::TestPortalPhase7::test_portal_booking_payment_plan
+  /root/.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1313: PytestRemovedIn10Warning: Class-scoped fixture defined as instance method is deprecated.
+  Instance attributes set in this fixture will NOT be visible to test methods,
+  as each test gets a new instance while the fixture runs only once per class.
+  Use @classmethod decorator and set attributes on cls instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#class-scoped-fixture-as-instance-method
+    fixturefunc = resolve_fixture_function(fixturedef, request)
+
+tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources
+  /root/.venv/lib/python3.11/site-packages/_pytest/python.py:171: PytestReturnNotNoneWarning: Test functions should return None, but tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources returned <class 'str'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_story_behaviours.py::test_rate_card_create_activate_apply_to_available
+FAILED tests/test_story_logic.py::test_story_chronology_zero_problems - Asser...
+FAILED tests/test_phase_11b.py::TestProjectSetupSave::test_put_plans_idempotent
+3 failed, 1192 passed, 12 skipped, 29 warnings in 1254.05s (0:20:54)
+EXIT 1

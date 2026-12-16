@@ -1,0 +1,8 @@
+{
+ "tree": "/root/lanebase",
+ "lane1": false,
+ "n": 300,
+ "fresh_same": [],
+ "median_ms": 5.382,
+ "p95_ms": 7.068
+}

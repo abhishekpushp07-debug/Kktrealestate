@@ -1,0 +1,45 @@
+# Phase RC: Journeys (acceptance criteria)
+
+- **JRN-440 Royal hub on desktop**
+  - steps: Sign in as Owner and open Reports.
+  - expected:
+    - Universal is the largest royal amethyst-and-gold hero card.
+    - The Financials cards are Emerald & gold.
+    - The Customers cards are Sapphire & silver.
+    - Every Classic report button is a bookmark card in its segment colour.
+    - Each card has the notched tab shape, ribbon art, section label, caption, headline and three dots.
+- **JRN-441 Live figures equal the reports**
+  - steps: Read the headlines on FIN-1, FIN-2, FIN-3, CUS-2, CUS-3 and CUS-4, then open each report with no filters.
+  - expected:
+    - Each headline equals the report's own figure: Balance due, Received this month, Overdue, On-time %, Call-now count and KYC complete %.
+    - All other cards show the report name.
+- **JRN-442 Account figures only**
+  - steps: Sign in as accounts.ao and open Reports.
+  - expected:
+    - The live figures are the Account figures and equal what accounts.ao sees inside each report.
+    - No P5, Cash or Counter word appears on any card.
+    - The cards shown are exactly the reports accounts.ao can open today.
+- **JRN-443 Same destinations**
+  - steps: Click every card on the hub.
+  - expected:
+    - Each card opens the same route its old button opened.
+    - The report inside is unchanged.
+- **JRN-444 Phone**
+  - steps: Open Reports at 390 px, swipe each row and tap the cards.
+  - expected:
+    - The rows swipe with the next card peeking.
+    - The page has no sideways scroll.
+    - Universal is the first full-width card.
+    - Taps open the reports.
+- **JRN-445 Calm when slow**
+  - steps: Make the live-figure call fail or delay (block it in the browser).
+  - expected:
+    - The hub still renders at once with report names.
+    - No error, no wrong number and no blocking spinner appears.
+- **JRN-446 Hover and reduced motion**
+  - steps:
+    1. Hover over a card, then focus one with the keyboard.
+    2. Turn on reduced motion.
+  - expected:
+    - The card lifts with a glow and a spring.
+    - With reduced motion, there is no animation.

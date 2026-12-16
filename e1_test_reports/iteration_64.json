@@ -1,0 +1,19 @@
+{
+  "iteration": 64,
+  "mode": "retest",
+  "passed": 3,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [
+    {"type": "environment_rate_limit", "severity": "medium", "item": "b3-history-employee-activity and b3-approve-reject-requests are blocked. Over the preview ingress, POST /api/auth/staff/request returned 429 RATE_LIMITED (5 per IP per hour) during this run. In the history check the request failed, so the request list was empty and the script crashed at .items.find. The same call on localhost:8001 returned 201, so the backend works. Re-run these two by name in a fresh hour window, with no other request-creating checks in the same run."}
+  ],
+  "retest_needed": true,
+  "checks": [
+    {"criterion": "JRN-518/519 temp PIN + change PIN", "name": "b3-set-pin-temp-change-pin", "lane": "browser", "status": "passed", "evidence": "Generated PIN shown once; old session /auth/me 401 at once; temp PIN forced a new PIN; Change PIN worked (screenshots generated-once, signed-in-new-pin, changed). The console 401/422/400 errors come from the expected refusals."},
+    {"criterion": "JRN-512 request access", "name": "b3-signin-request-access", "lane": "browser", "status": "passed", "evidence": "Sign-in tabs, request-access form with company joining line, 'Request sent' and pending screens captured (signin/sent/pending)."},
+    {"criterion": "JRN-522 history", "name": "b3-history-employee-activity", "lane": "browser", "status": "blocked", "evidence": "Fixture POST /api/auth/staff/request through ingress hit the hourly per-IP limit, so no request was found and the script crashed (TypeError reading 'find'). Localhost probe: same call returned 201. Not an app bug."},
+    {"criterion": "Smoke: approve + email login on release build", "name": "b3-approve-reject-requests", "lane": "browser", "status": "blocked", "evidence": "Fixture request creation: expected 201, got 429 RATE_LIMITED 'Too many requests — try again later' (request_id 6ef07de66aed42e4)."},
+    {"criterion": "Smoke: approve + email login on release build", "name": "b3-phone-390-email-login", "lane": "browser", "status": "passed", "evidence": "Owner email login and staff screens rendered at 390px; no touch targets under 44px (UNDER44 [])."}
+  ],
+  "notes": "Request budget used: about 3-4 requests (set-pin check, sign-in check, one tscheck-b3 probe on localhost). The 429s from the rate limiter were expected. Only tscheck records were touched."
+}

@@ -1,0 +1,14 @@
+{"phase":"B1b-r1","passed":10,"failed":0,"retest_needed":false,"bugs":[],
+"action_items":[{"type":"note","severity":"low","detail":"Browser checks run on preview_url; localhost:3000 login page did not render login (404s) so new checks were pointed at preview URL."},{"type":"note","severity":"low","detail":"Review dialog for tscheck-b1-ui-541088 no longer shows section-summary-note (FIN-3 had become an own code after iteration_58's save); check now asserts dialog text contains FIN-3. Check re-ticks FIN-3 first if residue left it off (tscheck role only)."}],
+"checks":[
+{"criterion":"Review dialog reachable","name":"b1b-untick-fin3-family","lane":"browser","status":"passed","evidence":"Dialog fits at 1366x768 (top 278,bottom 496), 390x800 (233-567, left 0.3,right 389.7), 1280x720 (212-507); role-confirm-save clicked by normal Playwright click; dialog closed; user sees FIN-2 but no FIN-3 card"},
+{"criterion":"Review dialog reachable (API: FIN-3 403, siblings open)","name":"test_tscheck_b1b_ui_untick_fin3.py","lane":"backend","status":"passed","evidence":"POST /powerful/fin/FIN-3 -> 403; FIN-1/2/4/5 -> 200 for tscheck.b1ui541088"},
+{"criterion":"Review dialog reachable (family API)","name":"test_tscheck_b1b_untick_family.py","lane":"backend","status":"passed","evidence":"rerun passed"},
+{"criterion":"No stray 403s","name":"b1b-no-stray-403","lane":"browser","status":"passed","evidence":"tscheck.b1b login -> Reports hub (1 powerful card) -> Financials landing: 4xx API responses = []"},
+{"criterion":"Regression: JRN-496","name":"b1b-one-report-hub","lane":"browser","status":"passed","evidence":"links [/reports/powerful,/reports/v3/customer-status]"},
+{"criterion":"Regression: JRN-496","name":"test_tscheck_b1b_one_report.py","lane":"backend","status":"passed","evidence":"FIN-2 200, FIN-1 403, customer-status export 403, universal 403"},
+{"criterion":"Regression: existing roles","name":"test_tscheck_b1b_existing_roles.py","lane":"backend","status":"passed","evidence":"rerun passed"},
+{"criterion":"Regression: tick own","name":"test_tscheck_b1b_tick_own.py","lane":"backend","status":"passed","evidence":"rerun passed"},
+{"criterion":"Regression: P5","name":"test_tscheck_b1b_p5.py","lane":"backend","status":"passed","evidence":"rerun passed"},
+{"criterion":"Regression: bell/Home for normal users","name":"b1b-admin-bell-home","lane":"browser","status":"passed","evidence":"admin@kkt.in home-page visible, bell shows '9+'"}
+]}

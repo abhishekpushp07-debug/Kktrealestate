@@ -1,0 +1,38 @@
+{
+ "cold_not_null": [],
+ "warm_mismatch": [],
+ "warm_null": [],
+ "history_rows_by_catalog": 0,
+ "p5_hits": [],
+ "speed_ms": {
+  "owner": {
+   "p50": 10.3,
+   "p95": 11.4
+  },
+  "accounts": {
+   "p50": 8.1,
+   "p95": 10.1
+  }
+ },
+ "headlines": {
+  "owner FIN-1": null,
+  "owner FIN-2": null,
+  "owner FIN-3": null,
+  "owner CUS-1": null,
+  "owner INV-1": null,
+  "owner PRJ-1": null,
+  "owner SAL-1": null,
+  "owner UNI-BOOK": null,
+  "owner CASH-DAY": null,
+  "owner HISTORY": null,
+  "accounts FIN-1": null,
+  "accounts FIN-2": null,
+  "accounts FIN-3": null,
+  "accounts CUS-1": null,
+  "accounts INV-1": null,
+  "accounts SAL-1": null
+ },
+ "reports": 6,
+ "tree_has_headlines": false,
+ "PASS": null
+}

@@ -1,0 +1,364 @@
+{
+ "dry_writes_with_drop": [
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "c5839aa0-7b0a-4622-98de-5082039d0a64"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "34ad165d-741c-438f-929e-cb448622c5d9"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "dc1d2b88-790e-4494-809b-778890da7cfd"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "74325b70-552d-4f6c-9181-772888fbc12f"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "629098b9-802e-4130-9e99-71ddb2d0ab8e"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "69dee047-0a58-453a-83a1-266ddd2aea66"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "49323fc6-a661-4390-bd60-38f3c3b81b5b"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "c62f0321-46f5-439f-b8fe-27e1265fc1a2"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "bfd52aa5-7943-456d-ba7f-828433d70f17"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "101648bd-f566-4501-887a-c73f6eff8514"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "1135f575-a2b5-476c-875b-e8ecdd9678da"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "56c93f35-4c91-4927-90e0-4d9522a48c85"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "13a21b17-7d56-4926-a00f-f62c658db9c3"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "a8110b59-a9e9-4ac8-a922-b9c06af6d557"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "84f5b185-464a-41ca-aa23-7e9e5298728a"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "08c137e1-3a03-43da-8e63-37064ea2ad24"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "037dbc08-ad6d-448c-a160-feacde9b4d9e"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "9b053460-b5bf-4f1f-9867-c6e2deff38b9"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "54336679-204d-43d5-9ee1-d6a584b2230f"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "983442ec-51bc-48f8-bd86-041f427631cb"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "4bb27b8f-d6b0-47d4-9894-dd84a1bca53a"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "a3841662-255a-4ab1-b1e6-b668f63749dc"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "c16cda31-d533-45b6-a7b9-47cef5cc54c1"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "7e5020ed-67e8-43b4-ab07-accd8ec39c51"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "7b528dd9-5d4f-44fe-bf9c-458f354ef92b"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "3fa493a4-fae4-42ea-9da7-75158785545f"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "e8ef41d2-92ba-4473-926a-eceb8dfd6dd2"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "cece72d7-7a16-4be3-a271-8ebc8762e7de"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "a820847d-cb12-4e2f-91a0-103ee60050a0"
+  },
+  {
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "7b09151c-bc25-4dc1-a66b-3558e282970b"
+  },
+  {
+   "t": 31.7,
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "e6ad5ed5-97ae-4f62-ab14-d0eb240a7343"
+  },
+  {
+   "t": 35.1,
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "01c0473d-5401-48f9-a04e-c22c526b1843"
+  },
+  {
+   "t": 38.4,
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "a9cfb784-9142-4aeb-947d-b817388bdd8a"
+  },
+  {
+   "t": 41.8,
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "166d2e26-c275-4651-bdec-897e5afdf6fc"
+  },
+  {
+   "t": 45.2,
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "87cec9e7-fb4e-4101-8a03-046cf83eddd9"
+  },
+  {
+   "t": 48.6,
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "0b733a09-1cab-4402-9505-b1ee40285ccf"
+  },
+  {
+   "t": 52.0,
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "b645e58f-b136-428a-b926-c3a83ace1124"
+  },
+  {
+   "t": 55.3,
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "7abcdee6-2743-4d94-be5d-b508426d59a2"
+  },
+  {
+   "t": 58.7,
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "d5d7ab74-0deb-4ad4-903b-7f57a4dd4dbf"
+  },
+  {
+   "t": 62.1,
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "5e85e958-b8e5-4895-b21b-2f6053038f4e"
+  },
+  {
+   "t": 65.4,
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "671724f4-c7dc-42f0-9317-e6855fc45534"
+  },
+  {
+   "t": 68.8,
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "02386b98-3708-4282-8c5a-057eb0b2dcba"
+  },
+  {
+   "t": 72.2,
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "ab60d752-b570-4d78-8bcd-67b34e368445"
+  },
+  {
+   "t": 75.6,
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "99923eb9-65f4-4605-97ee-3468331da12d"
+  },
+  {
+   "t": 79.0,
+   "outcome": "NOT_FOUND",
+   "status": 404,
+   "sends": 3,
+   "one_key": true,
+   "key": "f424a6ac-e86f-4eb4-9403-1c9184e24243"
+  }
+ ]
+}

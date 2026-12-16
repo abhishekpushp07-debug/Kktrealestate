@@ -1,0 +1,24 @@
+{
+  "phase": "R9", "build": "bf99b37",
+  "passed": 10, "failed": 0, "retest_needed": false,
+  "bugs": [],
+  "action_items": [
+    {"type": "note", "severity": "low", "detail": "No TS5325 login in test_credentials.md; the non-home Access note and owner-app/SitePe checks used TS7202 (and TS7101) instead. API and screen show 'Needs the Cash report right too', with no 'P5'."},
+    {"type": "note", "severity": "low", "detail": "accounts.ao@kkt.in: the Reports hub makes one GET /api/catalogues call that returns 403 (console 'Failed to load resource 403'). No toast and no universal call. Not a universal route; for info only."},
+    {"type": "note", "severity": "low", "detail": "The FIN-2 screen does not show the definition text; it comes only in the API response 'definitions' (checked there)."},
+    {"type": "note", "severity": "low", "detail": "TS7101 numbers this pass used: CUST-2627-0026..0031 and LD-2627-0017..0022, all consecutive (tscheck-r9 rows)."},
+    {"type": "note", "severity": "low", "detail": "Staff login has a rate limit of 10 per 60 s. The test file caches logins so it stays under it."}
+  ],
+  "checks": [
+    {"criterion": "BK3 gap-free customer + lead numbering", "name": "test_tscheck_r9_bk3_numbers.py", "lane": "backend", "status": "passed", "evidence": "POST /api/customers -> CUST-2627-0028; refused 422 (no name) + 409 DUPLICATE_PHONE; next -> CUST-2627-0029. POST /api/leads LD-2627-0019; refused 422 'name: Field required'; next LD-2627-0020"},
+    {"criterion": "BK3 gap-free customer + lead numbering", "name": "r9-bk3-customer-lead-numbers-gap-free", "lane": "browser", "status": "passed", "evidence": "UI saves in TS7101: CUST-2627-0030 -> 0031, LD-2627-0021 -> 0022, with a refused save between each pair. Format CUST-YYYY-NNNN / LD-YYYY-NNNN"},
+    {"criterion": "F2M FIN-2 cheques-in-hand definition", "name": "test_tscheck_r9_reads.py::test_fin2_in_hand_definition", "lane": "backend", "status": "passed", "evidence": "POST /api/powerful/fin/FIN-2 200, window 2026-12-01..2026-12-11: 'Every cheque / DD not cleared or bounced by the period's last day, whatever its date.' In hand includes a cheque dated 2026-11-20"},
+    {"criterion": "F2M FIN-2 cheques-in-hand definition", "name": "r9-fin2-cheques-in-hand-definition", "lane": "browser", "status": "passed", "evidence": "/reports/powerful/FIN-2 renders pw-hero-fin2 + 'Cheques in hand'; API 200 with new definition; no error toast"},
+    {"criterion": "UB5 non-P5 cannot reach Universal book", "name": "test_tscheck_r9_reads.py::test_ub5_non_p5_blocked", "lane": "backend", "status": "passed", "evidence": "accounts.ao: GET meta/hub-figures/views, POST run/books/drill -> all 403 'Missing permission: reports.cash_vs_account.view'; GET /reports/v3/customer-status 200"},
+    {"criterion": "UB5 non-P5 cannot reach Universal book", "name": "r9-ub5-non-p5-no-universal", "lane": "browser", "status": "passed", "evidence": "Hub has no hub-universal*; no /api/universal calls made; no error toast; Customer status sheet opens with 200"},
+    {"criterion": "UB5 admin keeps Universal book", "name": "r9-ub5-admin-keeps-universal", "lane": "browser", "status": "passed", "evidence": "hub-universal visible; dues-list opens universal-page; POST /universal/reports/dues-list 200 (backend: meta + hub-figures 200)"},
+    {"criterion": "UB5 Access screen note", "name": "r9-ub5-access-screen-note", "lane": "browser", "status": "passed", "evidence": "KKT sec-also-reports-universal = 'Needs P5 report right — P5 report ka right bhi chahiye'; TS7202 = 'Needs the Cash report right too', no 'P5' in section access. API /api/access/sections also matches (backend test)"},
+    {"criterion": "Non-home: no owner-app/SitePe", "name": "r9-non-home-no-owner-app-sitepe", "lane": "browser", "status": "passed", "evidence": "TS7202 nav/settings/reports have no 'Owner app'/'हिंदू'/'Site Reports'/'SitePe'. Backend: /site-reports/me|settings|catalog|open -> 404 for TS7101 + TS7202; owner-app /link for non-home -> 404"},
+    {"criterion": "Regression smoke KKT", "name": "r9-kkt-regression-smoke", "lane": "browser", "status": "passed", "evidence": "Home with ₹ figures; bookings list -> booking detail; History 'Signed in' row -> Around tab /history/{id}/around 200; 0 5xx, no error toast"}
+  ]
+}

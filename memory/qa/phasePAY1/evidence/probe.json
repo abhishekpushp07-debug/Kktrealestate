@@ -1,0 +1,77 @@
+{
+ "probes": [
+  {
+   "write": "waiver approve",
+   "status": 200,
+   "code": null,
+   "detail": "None",
+   "record_changed": true,
+   "audit_added": 0
+  },
+  {
+   "write": "waiver reject",
+   "status": 409,
+   "code": "WAIVER_STATE",
+   "detail": "Waiver is Approved",
+   "record_changed": false,
+   "audit_added": 0
+  },
+  {
+   "write": "waiver cancel",
+   "status": 200,
+   "code": null,
+   "detail": "None",
+   "record_changed": true,
+   "audit_added": 0
+  },
+  {
+   "write": "refund pay",
+   "status": 200,
+   "code": null,
+   "detail": "None",
+   "record_changed": true,
+   "audit_added": 1
+  },
+  {
+   "write": "parking detach",
+   "status": 200,
+   "code": null,
+   "detail": "None",
+   "record_changed": true,
+   "audit_added": 1
+  },
+  {
+   "write": "parking attach",
+   "status": 404,
+   "code": "NOT_FOUND",
+   "detail": "Project not found",
+   "record_changed": false,
+   "audit_added": 0
+  },
+  {
+   "write": "demand void",
+   "status": 404,
+   "code": "NOT_FOUND",
+   "detail": "Project not found",
+   "record_changed": false,
+   "audit_added": 0
+  },
+  {
+   "write": "booking cancel",
+   "status": 404,
+   "code": "NOT_FOUND",
+   "detail": "Project not found",
+   "record_changed": false,
+   "audit_added": 0
+  }
+ ],
+ "gaps": [
+  "waiver approve",
+  "waiver cancel",
+  "refund pay",
+  "parking detach"
+ ],
+ "mine": [
+  "414ae789-e1cb-446b-ae5f-68ea8d373a4b"
+ ]
+}

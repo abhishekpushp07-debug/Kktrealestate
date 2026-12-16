@@ -1,0 +1,55 @@
+[
+ {
+  "name": "Owner sees the card with Approve at 1440px, no sideways scroll",
+  "ok": true,
+  "info": {
+   "box_w": 1124,
+   "page_scroll_w": 1440
+  }
+ },
+ {
+  "name": "Owner approves a pending phone in the browser",
+  "ok": true,
+  "info": [
+   2,
+   1
+  ]
+ },
+ {
+  "name": "Super Admin sees both lists read-only at 1440px",
+  "ok": true,
+  "info": [
+   {
+    "box_w": 1124,
+    "page_scroll_w": 1440
+   },
+   0,
+   1
+  ]
+ },
+ {
+  "name": "Owner sees the card with Approve at 360px, no sideways scroll",
+  "ok": true,
+  "info": {
+   "box_w": 332,
+   "page_scroll_w": 360
+  }
+ },
+ {
+  "name": "Super Admin sees both lists read-only at 360px",
+  "ok": true,
+  "info": [
+   {
+    "box_w": 332,
+    "page_scroll_w": 360
+   },
+   0,
+   1
+  ]
+ },
+ {
+  "name": "TS7101 Settings: no Owner app card and no words",
+  "ok": true,
+  "info": 0
+ }
+]

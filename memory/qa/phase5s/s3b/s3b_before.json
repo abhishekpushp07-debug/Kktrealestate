@@ -1,0 +1,48 @@
+{
+ "login_cold": {
+  "ms": 3255,
+  "kb_gz": 270.0,
+  "files": {
+   "js/main.23169db7.js": 118012,
+   "css/main.90489f2f.css": 25452,
+   "js/9176.edd027c6.chunk.js": 13584,
+   "js/9031.11a8f815.chunk.js": 11327,
+   "js/5640.38bfbc30.chunk.js": 6590,
+   "js/1415.99bab6a2.chunk.js": 9593,
+   "js/7209.760a3820.chunk.js": 10614,
+   "js/7113.2c711225.chunk.js": 3423,
+   "js/7458.b1b2ec38.chunk.js": 7087,
+   "js/8258.23011392.chunk.js": 5403,
+   "js/4719.df849097.chunk.js": 4059,
+   "js/286.9ea69405.chunk.js": 4691,
+   "js/5632.ab87a495.chunk.js": 13217,
+   "js/3666.101d1e2f.chunk.js": 1572,
+   "js/750.e97346c5.chunk.js": 19305,
+   "js/225.429e056b.chunk.js": 5369,
+   "js/7640.7f2dafcb.chunk.js": 11556,
+   "js/1056.d9f31a7e.chunk.js": 5640
+  },
+  "after_usable_kb_gz": 0.0,
+  "after_usable": {
+   "array.js": 0,
+   "1.455.4/surveys.js": 0,
+   "1.455.4/posthog-recorder.js": 0,
+   "1.455.4/dead-clicks-autocapture.js": 0,
+   "1.455.4/web-vitals-with-attribution.js": 0
+  }
+ },
+ "home_first": {
+  "ms": 1569,
+  "kb_gz": 0.0,
+  "files": {},
+  "after_usable_kb_gz": 0.0,
+  "after_usable": {}
+ },
+ "home_repeat": {
+  "ms": 3174,
+  "kb_gz": 0.0,
+  "files": {},
+  "after_usable_kb_gz": 0.0,
+  "after_usable": {}
+ }
+}

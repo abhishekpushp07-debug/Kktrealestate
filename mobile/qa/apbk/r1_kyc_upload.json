@@ -1,0 +1,50 @@
+{
+ "picked": "ZZ App Test 2\n+919000000002",
+ "co_applicant_id": "2987496a-f328-40e5-bb84-8c37119ff0c9",
+ "failure_text": "Not sent. Check the connection and try again.",
+ "part_tries_cut": 3,
+ "after_retry": "Uploaded \u2713",
+ "requests": [
+  [
+   "POST",
+   "",
+   "mxpjm1gg-pfvouhqd"
+  ],
+  [
+   "PUT",
+   "/8179c6bc003b4d71ad4b71a230b9fb1a/parts/1",
+   "mxpjm1jt-rjz1j4eh"
+  ],
+  [
+   "PUT",
+   "/8179c6bc003b4d71ad4b71a230b9fb1a/parts/1",
+   "mxpjm1jt-rjz1j4eh"
+  ],
+  [
+   "PUT",
+   "/8179c6bc003b4d71ad4b71a230b9fb1a/parts/1",
+   "mxpjm1jt-rjz1j4eh"
+  ],
+  [
+   "POST",
+   "",
+   "mxpjm3mv-4t1n9rsi"
+  ],
+  [
+   "PUT",
+   "/4068e204036d49e69152129f82150827/parts/1",
+   "mxpjm3qr-x51i6368"
+  ],
+  [
+   "POST",
+   "/4068e204036d49e69152129f82150827/complete",
+   "mxpjm3z7-6s7zaf2v"
+  ]
+ ],
+ "contrast": {
+  "glass_390_kyc_uploaded": [
+   16,
+   0
+  ]
+ }
+}

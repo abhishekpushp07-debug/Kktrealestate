@@ -1,0 +1,4 @@
+FAILED tests/test_format_gate.py::test_backend_ruff_format_clean - AssertionE...
+1 failed, 24 passed, 2 warnings in 6.49s
+EXIT 1
+{"BOOT": {"done": false}, "DEFAULT": {"id": null}, "MODES": {}, "STAMP": {"on": false}, "HOME": {"id": null}, "COMPANY": null, "DB_NAME": "kkt_r2_test", "MC1_STANDALONE": null}

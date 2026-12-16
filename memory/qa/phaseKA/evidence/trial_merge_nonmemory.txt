@@ -1,0 +1,3 @@
+ backend/services/read_models.py           | 118 +++++++++++---
+ backend/tests/test_cm_read_model_owner.py | 254 ++++++++++++++++++++++++++++++
+ 2 files changed, 353 insertions(+), 19 deletions(-)

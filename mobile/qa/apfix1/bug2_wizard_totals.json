@@ -1,0 +1,468 @@
+{
+ "cost_ready": [
+  {
+   "flat": "Tower C C-1402",
+   "cost_ready": true,
+   "body": {
+    "discount_mode": "total",
+    "discount_total": 0,
+    "p5": 0,
+    "locked": {
+     "flat_value": 6923800,
+     "parking": 300000,
+     "maintenance": 217500,
+     "others_total": 87500
+    }
+   },
+   "website": [
+    752880000,
+    37644000,
+    790524000
+   ],
+   "price_plan": [
+    752880000,
+    37644000,
+    790524000
+   ],
+   "confirm": [
+    752880000,
+    37644000,
+    790524000
+   ],
+   "same": true,
+   "breakdown_preview_calls": 0
+  },
+  {
+   "flat": "Tower C C-1004",
+   "cost_ready": true,
+   "body": {
+    "discount_mode": "total",
+    "discount_total": 0,
+    "p5": 0,
+    "locked": {
+     "flat_value": 4751300,
+     "parking": 0,
+     "maintenance": 157500,
+     "others_total": 15000
+    }
+   },
+   "website": [
+    492380000,
+    24619000,
+    516999000
+   ],
+   "price_plan": [
+    492380000,
+    24619000,
+    516999000
+   ],
+   "confirm": [
+    492380000,
+    24619000,
+    516999000
+   ],
+   "same": true,
+   "breakdown_preview_calls": 0
+  },
+  {
+   "flat": "Tower A A-303",
+   "cost_ready": true,
+   "body": {
+    "discount_mode": "total",
+    "discount_total": 0,
+    "p5": 0,
+    "locked": {
+     "flat_value": 4620000,
+     "parking": 0,
+     "maintenance": 157500,
+     "others_total": 15000
+    }
+   },
+   "website": [
+    479250000,
+    23962500,
+    503212500
+   ],
+   "price_plan": [
+    479250000,
+    23962500,
+    503212500
+   ],
+   "confirm": [
+    479250000,
+    23962500,
+    503212500
+   ],
+   "same": true,
+   "breakdown_preview_calls": 0
+  },
+  {
+   "flat": "Tower B B-302",
+   "cost_ready": true,
+   "body": {
+    "discount_mode": "total",
+    "discount_total": 0,
+    "p5": 0,
+    "locked": {
+     "flat_value": 7371000,
+     "parking": 300000,
+     "maintenance": 243000,
+     "others_total": 96000
+    }
+   },
+   "website": [
+    801000000,
+    40050000,
+    841050000
+   ],
+   "price_plan": [
+    801000000,
+    40050000,
+    841050000
+   ],
+   "confirm": [
+    801000000,
+    40050000,
+    841050000
+   ],
+   "same": true,
+   "breakdown_preview_calls": 0
+  },
+  {
+   "flat": "Tower B B-802",
+   "cost_ready": true,
+   "body": {
+    "discount_mode": "total",
+    "discount_total": 0,
+    "p5": 0,
+    "locked": {
+     "flat_value": 7128000,
+     "parking": 300000,
+     "maintenance": 243000,
+     "others_total": 96000
+    }
+   },
+   "website": [
+    776700000,
+    38835000,
+    815535000
+   ],
+   "price_plan": [
+    776700000,
+    38835000,
+    815535000
+   ],
+   "confirm": [
+    776700000,
+    38835000,
+    815535000
+   ],
+   "same": true,
+   "breakdown_preview_calls": 0
+  },
+  {
+   "flat": "Orion OR-204",
+   "cost_ready": true,
+   "body": {
+    "discount_mode": "total",
+    "discount_total": 0,
+    "p5": 0,
+    "locked": {
+     "flat_value": 6000000,
+     "parking": 300000,
+     "maintenance": 100000,
+     "others_total": 0
+    }
+   },
+   "website": [
+    640000000,
+    32000000,
+    672000000
+   ],
+   "price_plan": [
+    640000000,
+    32000000,
+    672000000
+   ],
+   "confirm": [
+    640000000,
+    32000000,
+    672000000
+   ],
+   "same": true,
+   "breakdown_preview_calls": 0
+  },
+  {
+   "flat": "Orion OR-504",
+   "cost_ready": true,
+   "body": {
+    "discount_mode": "total",
+    "discount_total": 0,
+    "p5": 0,
+    "locked": {
+     "flat_value": 8500000,
+     "parking": 500000,
+     "maintenance": 200000,
+     "others_total": 0
+    }
+   },
+   "website": [
+    920000000,
+    46000000,
+    966000000
+   ],
+   "price_plan": [
+    920000000,
+    46000000,
+    966000000
+   ],
+   "confirm": [
+    920000000,
+    46000000,
+    966000000
+   ],
+   "same": true,
+   "breakdown_preview_calls": 0
+  },
+  {
+   "flat": "Orion OR-801",
+   "cost_ready": true,
+   "body": {
+    "discount_mode": "total",
+    "discount_total": 0,
+    "p5": 0,
+    "locked": {
+     "flat_value": 8500000,
+     "parking": 500000,
+     "maintenance": 200000,
+     "others_total": 0
+    }
+   },
+   "website": [
+    920000000,
+    46000000,
+    966000000
+   ],
+   "price_plan": [
+    920000000,
+    46000000,
+    966000000
+   ],
+   "confirm": [
+    920000000,
+    46000000,
+    966000000
+   ],
+   "same": true,
+   "breakdown_preview_calls": 0
+  },
+  {
+   "flat": "Orion OR-904",
+   "cost_ready": true,
+   "body": {
+    "discount_mode": "total",
+    "discount_total": 0,
+    "p5": 0,
+    "locked": {
+     "flat_value": 8500000,
+     "parking": 500000,
+     "maintenance": 200000,
+     "others_total": 0
+    }
+   },
+   "website": [
+    920000000,
+    46000000,
+    966000000
+   ],
+   "price_plan": [
+    920000000,
+    46000000,
+    966000000
+   ],
+   "confirm": [
+    920000000,
+    46000000,
+    966000000
+   ],
+   "same": true,
+   "breakdown_preview_calls": 0
+  },
+  {
+   "flat": "Orion OR-1103",
+   "cost_ready": true,
+   "body": {
+    "discount_mode": "total",
+    "discount_total": 0,
+    "p5": 0,
+    "locked": {
+     "flat_value": 8500000,
+     "parking": 500000,
+     "maintenance": 200000,
+     "others_total": 0
+    }
+   },
+   "website": [
+    920000000,
+    46000000,
+    966000000
+   ],
+   "price_plan": [
+    920000000,
+    46000000,
+    966000000
+   ],
+   "confirm": [
+    920000000,
+    46000000,
+    966000000
+   ],
+   "same": true,
+   "breakdown_preview_calls": 0
+  }
+ ],
+ "counts": {
+  "ready": 140,
+  "legacy": 98,
+  "ready_available": 55
+ },
+ "legacy_list": [
+  {
+   "id": "050fd11f-4826-468f-8bc2-b87941fa030a",
+   "number": "P1",
+   "status": "Available",
+   "block": "Villa Block P (Premium)",
+   "project": "Ganesh Green Villas"
+  },
+  {
+   "id": "8462529f-ed4a-4e56-b4bb-729ca6fce860",
+   "number": "P2",
+   "status": "Available",
+   "block": "Villa Block P (Premium)",
+   "project": "Ganesh Green Villas"
+  },
+  {
+   "id": "74d459fd-f13a-4957-abdf-a28a7fde2327",
+   "number": "P3",
+   "status": "Available",
+   "block": "Villa Block P (Premium)",
+   "project": "Ganesh Green Villas"
+  },
+  {
+   "id": "1a6a24be-7494-4c66-8587-d7501df26c7d",
+   "number": "P4",
+   "status": "Available",
+   "block": "Villa Block P (Premium)",
+   "project": "Ganesh Green Villas"
+  },
+  {
+   "id": "2eaea62e-25fc-4fc9-9c07-89c2f0849624",
+   "number": "P5",
+   "status": "Available",
+   "block": "Villa Block P (Premium)",
+   "project": "Ganesh Green Villas"
+  }
+ ],
+ "flats": [
+  {
+   "id": "f3d4c3ea-e90b-4622-ab3b-58b3c212a930",
+   "number": "C-1402",
+   "status": "Available",
+   "block": "Tower C",
+   "project": "Shree Ganesh Heights"
+  },
+  {
+   "id": "3d5b5ba4-a1dc-4cb2-aa32-3f284497e044",
+   "number": "C-1004",
+   "status": "Available",
+   "block": "Tower C",
+   "project": "Shree Ganesh Heights"
+  },
+  {
+   "id": "c7ae2970-c399-443c-a0e8-6f9070e2cf21",
+   "number": "A-303",
+   "status": "Available",
+   "block": "Tower A",
+   "project": "Shree Ganesh Heights"
+  },
+  {
+   "id": "e2da5a4d-d8c0-4719-9daf-889a88a949a9",
+   "number": "B-302",
+   "status": "Available",
+   "block": "Tower B",
+   "project": "Shree Ganesh Heights"
+  },
+  {
+   "id": "1519b783-43b8-4ce1-877b-41d0dcc2c196",
+   "number": "B-802",
+   "status": "Available",
+   "block": "Tower B",
+   "project": "Shree Ganesh Heights"
+  },
+  {
+   "id": "cc2e0cc2-8452-48a4-86cf-ec270861f717",
+   "number": "OR-204",
+   "status": "Available",
+   "block": "Orion",
+   "project": "Ye"
+  },
+  {
+   "id": "7ec4fa21-0af1-4613-8411-144b2f07be66",
+   "number": "OR-504",
+   "status": "Available",
+   "block": "Orion",
+   "project": "Ye"
+  },
+  {
+   "id": "b95bb44d-7e35-4ecb-9fe4-8a79814deb58",
+   "number": "OR-801",
+   "status": "Available",
+   "block": "Orion",
+   "project": "Ye"
+  },
+  {
+   "id": "bf8eee13-6445-49d8-ac39-62c36b63ecea",
+   "number": "OR-904",
+   "status": "Available",
+   "block": "Orion",
+   "project": "Ye"
+  },
+  {
+   "id": "663e0cea-362f-4b4e-bb6f-fc65686ae405",
+   "number": "OR-1103",
+   "status": "Available",
+   "block": "Orion",
+   "project": "Ye"
+  }
+ ],
+ "bp_part1": 0,
+ "bp_part2": 0,
+ "cost_ready_same": 10,
+ "no_plan_note": 0,
+ "legacy": [
+  {
+   "flat": "Villa Block P (Premium) P1",
+   "website_ready": false,
+   "app_note": "This flat has no cost yet. Set it on the website first.",
+   "app_why": "Waiting for the price",
+   "stayed_on_price_and_plan": true,
+   "app_why_after_fix": "This flat has no cost yet. Set it on the website first."
+  },
+  {
+   "flat": "Villa Block P (Premium) P2",
+   "website_ready": false,
+   "app_note": "This flat has no cost yet. Set it on the website first.",
+   "app_why": "Waiting for the price",
+   "stayed_on_price_and_plan": true,
+   "app_why_after_fix": null
+  },
+  {
+   "flat": "Villa Block P (Premium) P3",
+   "website_ready": false,
+   "app_note": "This flat has no cost yet. Set it on the website first.",
+   "app_why": "Waiting for the price",
+   "stayed_on_price_and_plan": true,
+   "app_why_after_fix": null
+  }
+ ]
+}

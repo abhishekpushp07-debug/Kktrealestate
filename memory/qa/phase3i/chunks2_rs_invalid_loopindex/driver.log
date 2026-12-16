@@ -1,0 +1,73 @@
+chunk 0 start 17:29:19 cdfc170:5c111e7
+about to fork child process, waiting until server is ready for connections.
+forked process: 8448
+child process started successfully, parent exiting
+{ ok: 1 }
+rs up + restored 17:29:52
+chunk 0: ============ 23 passed, 1 skipped, 2 warnings in 232.81s (0:03:52) ============= 
+chunk 1 start 17:34:55 cdfc170:5c111e7
+chunk 1: ======================== 16 passed, 2 warnings in 3.29s ======================== ======================== 12 passed, 2 warnings in 1.63s ======================== 
+chunk 2 start 17:37:11 cdfc170:5c111e7
+chunk 2: ======================= 42 passed, 2 warnings in 58.90s ======================== 
+chunk 3 start 17:39:19 cdfc170:5c111e7
+chunk 3: ======================= 94 passed, 2 warnings in 19.10s ======================== 
+chunk 4 start 17:40:45 cdfc170:5c111e7
+chunk 4: ======================== 24 passed, 2 warnings in 1.39s ======================== ============================== 1 skipped in 0.95s ============================== 
+chunk 5 start 17:42:58 cdfc170:5c111e7
+chunk 5: ======================= 98 passed, 4 warnings in 47.23s ======================== 
+chunk 6 start 17:44:53 cdfc170:5c111e7
+chunk 6: ================== 121 passed, 2 warnings in 63.52s (0:01:03) ================== 
+chunk 7 start 17:47:05 cdfc170:5c111e7
+chunk 7: ======================== 19 passed, 1 warning in 39.21s ======================== 
+chunk 8 start 17:48:52 cdfc170:5c111e7
+chunk 8: ============================= 55 passed in 13.99s ============================== 
+chunk 9 start 17:50:13 cdfc170:5c111e7
+chunk 9: ================= 136 passed, 3 warnings in 146.78s (0:02:26) ================== 
+chunk 10 start 17:53:47 cdfc170:5c111e7
+chunk 10: ======================== 62 passed in 77.61s (0:01:17) ========================= 
+chunk 11 start 17:56:13 cdfc170:5c111e7
+chunk 11: ============= 9 failed, 28 passed, 4 warnings in 99.07s (0:01:39) ============== 
+chunk 12 start 17:59:32 cdfc170:5c111e7
+about to fork child process, waiting until server is ready for connections.
+forked process: 27476
+child process started successfully, parent exiting
+{ ok: 1 }
+rs up + restored 18:00:05
+chunk 1 start 18:05:03 939da5e:5c111e7
+chunk 1: ======================== 18 passed, 2 warnings in 3.37s ======================== ======================== 12 passed, 2 warnings in 1.71s ======================== 
+chunk 2 start 18:07:20 939da5e:5c111e7
+chunk 2: ======================= 41 passed, 2 warnings in 57.89s ======================== 
+chunk 3 start 18:09:26 939da5e:5c111e7
+chunk 3: ======================= 89 passed, 2 warnings in 19.12s ======================== 
+chunk 4 start 18:10:53 939da5e:5c111e7
+chunk 4: ======================== 19 passed, 2 warnings in 2.07s ======================== ============================== 1 skipped in 0.96s ============================== 
+chunk 5 start 18:13:10 939da5e:5c111e7
+chunk 5: ======================= 106 passed, 4 warnings in 46.25s ======================= 
+chunk 6 start 18:15:04 939da5e:5c111e7
+chunk 6: ================== 124 passed, 2 warnings in 64.59s (0:01:04) ================== 
+chunk 7 start 18:17:18 939da5e:5c111e7
+chunk 7: ======================== 17 passed, 1 warning in 37.64s ======================== 
+chunk 8 start 18:19:03 939da5e:5c111e7
+chunk 8: ============================= 44 passed in 11.77s ============================== 
+chunk 9 start 18:20:24 939da5e:5c111e7
+chunk 9: ================= 146 passed, 3 warnings in 138.93s (0:02:18) ================== 
+chunk 10 start 18:23:50 939da5e:5c111e7
+chunk 10: ======================== 49 passed in 133.08s (0:02:13) ======================== 
+chunk 11 start 18:27:13 939da5e:5c111e7
+chunk 11: ======================= 43 passed, 4 warnings in 24.00s ======================== =================== 1 failed, 4 passed in 128.90s (0:02:08) ==================== =============== 1 failed, 1 passed, 1 warning, 1 error in 30.96s =============== 
+chunk 12 start 18:34:04 939da5e:5c111e7
+about to fork child process, waiting until server is ready for connections.
+forked process: 48786
+child process started successfully, parent exiting
+{ ok: 1 }
+rs up + restored 18:34:38
+chunk 11 start 18:37:01 67b5b73:5c111e7 · /app free 3191 MB
+about to fork child process, waiting until server is ready for connections.
+forked process: 50759
+child process started successfully, parent exiting
+{ ok: 1 }
+rs up + restored 18:37:33
+chunk 11: ============ 23 passed, 1 skipped, 2 warnings in 231.25s (0:03:51) ============= 
+chunk 1 start 18:42:31 67b5b73:5c111e7 · /app free 3191 MB
+chunk 1: ======================== 16 passed, 2 warnings in 3.24s ======================== ======================== 12 passed, 2 warnings in 1.67s ======================== 
+chunk 2 start 18:44:44 67b5b73:5c111e7 · /app free 3191 MB

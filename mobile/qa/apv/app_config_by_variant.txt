@@ -1,0 +1,2 @@
+private Hindu mobile in.kkt.hindu ./assets/images/icon.png None
+store KKT Owner kkt-owner com.kkt.owner ./assets/store/icon.png None

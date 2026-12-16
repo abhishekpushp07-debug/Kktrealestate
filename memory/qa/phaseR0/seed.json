@@ -1,0 +1,49 @@
+{
+ "family_member": "Ajay Malhotra",
+ "loan": {
+  "bank": "State Bank of India",
+  "account_no": "CF-E1A3EB",
+  "sanction": "₹5,00,00,000",
+  "disbursed": "₹2,25,00,000 (₹1.5 Cr General + ₹75 L Tower A)",
+  "rows": 36,
+  "due_soon": {
+   "due_date": "2026-11-25",
+   "amount_paise": 162512200
+  }
+ },
+ "receipts": {
+  "invoice": {
+   "kind": "Tax invoice-cum-receipt",
+   "number": "KKT/INV/2627/00001",
+   "ref": "KKT/2627/51365",
+   "booking": "BK-2526-3849",
+   "amount_paise": 2500000,
+   "advance_paise": 2500000
+  },
+  "advance": {
+   "kind": "Tax invoice-cum-receipt",
+   "number": "KKT/INV/2627/00003",
+   "ref": "KKT/2627/51371",
+   "booking": "BK-2526-3855",
+   "amount_paise": 90000000,
+   "advance_paise": 89707600
+  },
+  "p5": {
+   "kind": "P5 receipt",
+   "number": "P5/2627/00001",
+   "ref": "KKT/2627/51366",
+   "booking": "BK-2526-3850",
+   "amount_paise": 1500000,
+   "advance_paise": 0
+  },
+  "reversed": {
+   "kind": "Tax invoice-cum-receipt",
+   "number": "KKT/INV/2627/00002",
+   "ref": "KKT/2627/51368",
+   "booking": "BK-2526-3851",
+   "amount_paise": 1100000,
+   "advance_paise": 1100000,
+   "reversed_reason": "Cheque entered twice (tester seed)"
+  }
+ }
+}

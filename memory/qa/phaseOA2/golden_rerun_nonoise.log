@@ -1,0 +1,16 @@
+known-noisy paths skipped: 0 (0 values incl. expected pending-cheques order) - /root/oa2/cm_iso/empty_noise.json
+ORDER-ONLY (same rows, tied sort keys) $./api/bookings/agreement-desk/list.body.items
+ORDER-ONLY (same rows, tied sort keys) $./api/reports/demand-vs-collection.body.rows
+ORDER-ONLY (same rows, tied sort keys) $./api/reports/upcoming-dues.body.items
+ORDER-ONLY (same rows, tied sort keys) $.universal/report:method-analysis.body.receipts
+ORDER-ONLY (same rows, tied sort keys) $.universal/report:tower-complete.body.grid
+ORDER-ONLY (same rows, tied sort keys) $.universal/run:company.body.sections.inventory.grid
+ORDER-ONLY (same rows, tied sort keys) $.universal/run:inventory.body.sections.inventory.grid
+ORDER-ONLY (same rows, tied sort keys) $.universal/run:project.body.sections.inventory.grid
+ORDER-ONLY (same rows, tied sort keys) $.universal/section:inventory.body.sections.inventory.grid
+ORDER-ONLY (same rows, tied sort keys) $.v3/bills-vs-collection.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.v3/cash-vs-account.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.v3/cash-vs-account?project0.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.v3/other-charges.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.v3/other-charges?project0.body.rows
+384 responses compared: 0 differences, 0 added fields, 14 order-only lists

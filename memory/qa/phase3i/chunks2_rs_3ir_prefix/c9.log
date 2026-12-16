@@ -1,0 +1,255 @@
+COMMIT 0489602:3675999 files: tests/test_phase_11e.py tests/test_phase_11f.py tests/test_phase_1_5.py tests/test_phase_2.py tests/test_phase_3.py tests/test_phase_4.py tests/test_phase_4_full.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
+rootdir: /app/backend
+configfile: pytest.ini
+plugins: anyio-4.15.1, asyncio-1.4.0, xdist-3.8.0, platformdirs-4.13.5, locust-2.47.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+created: 2/2 workers
+2 workers [120 items]
+
+scheduling tests via LoadScopeScheduling
+
+tests/test_phase_4_full.py::test_reports_list_has_11 
+tests/test_phase_3.py::test_public_endpoint_200[/public/site] 
+[gw0] [  0%] PASSED tests/test_phase_3.py::test_public_endpoint_200[/public/site] 
+tests/test_phase_3.py::test_public_endpoint_200[/public/home] 
+[gw0] [  1%] PASSED tests/test_phase_3.py::test_public_endpoint_200[/public/home] 
+tests/test_phase_3.py::test_public_endpoint_200[/public/projects] 
+[gw0] [  2%] PASSED tests/test_phase_3.py::test_public_endpoint_200[/public/projects] 
+tests/test_phase_3.py::test_public_endpoint_200[/public/projects/shree-ganesh-heights] 
+[gw1] [  3%] PASSED tests/test_phase_4_full.py::test_reports_list_has_11 
+tests/test_phase_4_full.py::test_report_formats[collections] 
+[gw0] [  4%] PASSED tests/test_phase_3.py::test_public_endpoint_200[/public/projects/shree-ganesh-heights] 
+tests/test_phase_3.py::test_public_endpoint_200[/public/projects/ganesh-green-villas] 
+[gw0] [  5%] PASSED tests/test_phase_3.py::test_public_endpoint_200[/public/projects/ganesh-green-villas] 
+tests/test_phase_3.py::test_public_endpoint_200[/public/flat-types] 
+[gw0] [  5%] PASSED tests/test_phase_3.py::test_public_endpoint_200[/public/flat-types] 
+tests/test_phase_3.py::test_public_endpoint_200[/public/published-projects] 
+[gw0] [  6%] PASSED tests/test_phase_3.py::test_public_endpoint_200[/public/published-projects] 
+tests/test_phase_3.py::test_public_endpoint_200[/public/posts] 
+[gw0] [  7%] PASSED tests/test_phase_3.py::test_public_endpoint_200[/public/posts] 
+tests/test_phase_3.py::test_public_endpoint_200[/public/posts/sgh-tower-a-60-percent] 
+[gw0] [  8%] PASSED tests/test_phase_3.py::test_public_endpoint_200[/public/posts/sgh-tower-a-60-percent] 
+tests/test_phase_3.py::test_public_endpoint_200[/public/pages/about] 
+[gw0] [  9%] PASSED tests/test_phase_3.py::test_public_endpoint_200[/public/pages/about] 
+tests/test_phase_3.py::test_public_endpoint_200[/public/pages/privacy] 
+[gw0] [ 10%] PASSED tests/test_phase_3.py::test_public_endpoint_200[/public/pages/privacy] 
+tests/test_phase_3.py::test_public_endpoint_200[/public/pages/disclaimer] 
+[gw0] [ 10%] PASSED tests/test_phase_3.py::test_public_endpoint_200[/public/pages/disclaimer] 
+tests/test_phase_3.py::test_public_endpoint_200[/public/gallery] 
+[gw0] [ 11%] PASSED tests/test_phase_3.py::test_public_endpoint_200[/public/gallery] 
+tests/test_phase_3.py::test_public_endpoint_200[/public/sitemap.xml] 
+[gw0] [ 12%] PASSED tests/test_phase_3.py::test_public_endpoint_200[/public/sitemap.xml] 
+tests/test_phase_3.py::test_public_endpoint_200[/public/robots.txt] 
+[gw0] [ 13%] PASSED tests/test_phase_3.py::test_public_endpoint_200[/public/robots.txt] 
+tests/test_phase_3.py::test_public_etag_and_304[/public/site] 
+[gw1] [ 14%] PASSED tests/test_phase_4_full.py::test_report_formats[collections] 
+tests/test_phase_4_full.py::test_report_formats[outstanding] 
+[gw0] [ 15%] PASSED tests/test_phase_3.py::test_public_etag_and_304[/public/site] 
+tests/test_phase_3.py::test_public_etag_and_304[/public/home] 
+[gw1] [ 15%] PASSED tests/test_phase_4_full.py::test_report_formats[outstanding] 
+tests/test_phase_4_full.py::test_report_formats[advances] 
+[gw0] [ 16%] PASSED tests/test_phase_3.py::test_public_etag_and_304[/public/home] 
+tests/test_phase_3.py::test_public_etag_and_304[/public/projects] 
+[gw1] [ 17%] PASSED tests/test_phase_4_full.py::test_report_formats[advances] 
+tests/test_phase_4_full.py::test_report_formats[demand-vs-collection] 
+[gw0] [ 18%] PASSED tests/test_phase_3.py::test_public_etag_and_304[/public/projects] 
+tests/test_phase_3.py::test_public_etag_and_304[/public/projects/shree-ganesh-heights] 
+[gw1] [ 19%] PASSED tests/test_phase_4_full.py::test_report_formats[demand-vs-collection] 
+tests/test_phase_4_full.py::test_report_formats[inventory] 
+[gw0] [ 20%] PASSED tests/test_phase_3.py::test_public_etag_and_304[/public/projects/shree-ganesh-heights] 
+tests/test_phase_3.py::test_public_etag_and_304[/public/projects/ganesh-green-villas] 
+[gw1] [ 20%] PASSED tests/test_phase_4_full.py::test_report_formats[inventory] 
+tests/test_phase_4_full.py::test_report_formats[cheques] 
+[gw0] [ 21%] PASSED tests/test_phase_3.py::test_public_etag_and_304[/public/projects/ganesh-green-villas] 
+tests/test_phase_3.py::test_public_etag_and_304[/public/flat-types] 
+[gw1] [ 22%] PASSED tests/test_phase_4_full.py::test_report_formats[cheques] 
+tests/test_phase_4_full.py::test_report_formats[cancellations] 
+[gw0] [ 23%] PASSED tests/test_phase_3.py::test_public_etag_and_304[/public/flat-types] 
+tests/test_phase_3.py::test_public_etag_and_304[/public/published-projects] 
+[gw1] [ 24%] PASSED tests/test_phase_4_full.py::test_report_formats[cancellations] 
+tests/test_phase_4_full.py::test_report_formats[sales-leads] 
+[gw0] [ 25%] PASSED tests/test_phase_3.py::test_public_etag_and_304[/public/published-projects] 
+tests/test_phase_3.py::test_public_etag_and_304[/public/posts] 
+[gw1] [ 25%] PASSED tests/test_phase_4_full.py::test_report_formats[sales-leads] 
+tests/test_phase_4_full.py::test_report_formats[roznamcha-range] 
+[gw0] [ 26%] PASSED tests/test_phase_3.py::test_public_etag_and_304[/public/posts] 
+tests/test_phase_3.py::test_public_etag_and_304[/public/posts/sgh-tower-a-60-percent] 
+[gw1] [ 27%] PASSED tests/test_phase_4_full.py::test_report_formats[roznamcha-range] 
+tests/test_phase_4_full.py::test_report_formats[bank-receipts] 
+[gw0] [ 28%] PASSED tests/test_phase_3.py::test_public_etag_and_304[/public/posts/sgh-tower-a-60-percent] 
+tests/test_phase_3.py::test_public_etag_and_304[/public/pages/about] 
+[gw1] [ 29%] PASSED tests/test_phase_4_full.py::test_report_formats[bank-receipts] 
+tests/test_phase_4_full.py::test_report_formats[activity] 
+[gw0] [ 30%] PASSED tests/test_phase_3.py::test_public_etag_and_304[/public/pages/about] 
+tests/test_phase_3.py::test_public_etag_and_304[/public/pages/privacy] 
+[gw1] [ 30%] PASSED tests/test_phase_4_full.py::test_report_formats[activity] 
+tests/test_phase_4_full.py::test_reports_rbac 
+[gw0] [ 31%] PASSED tests/test_phase_3.py::test_public_etag_and_304[/public/pages/privacy] 
+tests/test_phase_3.py::test_public_etag_and_304[/public/pages/disclaimer] 
+[gw0] [ 32%] PASSED tests/test_phase_3.py::test_public_etag_and_304[/public/pages/disclaimer] 
+tests/test_phase_3.py::test_public_etag_and_304[/public/gallery] 
+[gw0] [ 33%] PASSED tests/test_phase_3.py::test_public_etag_and_304[/public/gallery] 
+tests/test_phase_3.py::test_public_project_404 
+[gw0] [ 34%] PASSED tests/test_phase_3.py::test_public_project_404 
+tests/test_phase_3.py::test_sgh_detail_projection 
+[gw0] [ 35%] PASSED tests/test_phase_3.py::test_sgh_detail_projection 
+tests/test_phase_3.py::test_home_projection 
+[gw0] [ 35%] PASSED tests/test_phase_3.py::test_home_projection 
+tests/test_phase_3.py::test_ggv_price_on_request 
+[gw0] [ 36%] PASSED tests/test_phase_3.py::test_ggv_price_on_request 
+tests/test_phase_3.py::test_enquiry_invalid_phone 
+[gw0] [ 37%] PASSED tests/test_phase_3.py::test_enquiry_invalid_phone 
+tests/test_phase_3.py::test_enquiry_missing_consent 
+[gw0] [ 38%] PASSED tests/test_phase_3.py::test_enquiry_missing_consent 
+tests/test_phase_3.py::test_enquiry_honeypot 
+[gw1] [ 39%] PASSED tests/test_phase_4_full.py::test_reports_rbac 
+tests/test_phase_4_full.py::test_collections_totals_match_payments 
+[gw0] [ 40%] PASSED tests/test_phase_3.py::test_enquiry_honeypot 
+tests/test_phase_3.py::test_enquiry_success_and_lead 
+[gw1] [ 40%] PASSED tests/test_phase_4_full.py::test_collections_totals_match_payments 
+tests/test_phase_4_full.py::test_outstanding_totals_match_bookings 
+[gw0] [ 41%] PASSED tests/test_phase_3.py::test_enquiry_success_and_lead 
+tests/test_phase_3.py::test_enquiry_rate_limit_429 
+[gw1] [ 42%] PASSED tests/test_phase_4_full.py::test_outstanding_totals_match_bookings 
+tests/test_phase_4_full.py::test_statement_pdf 
+[gw0] [ 43%] PASSED tests/test_phase_3.py::test_enquiry_rate_limit_429 
+tests/test_phase_3.py::test_cms_site_401 
+[gw0] [ 44%] PASSED tests/test_phase_3.py::test_cms_site_401 
+tests/test_phase_3.py::test_cms_site_403_sales 
+[gw1] [ 45%] PASSED tests/test_phase_4_full.py::test_statement_pdf 
+tests/test_phase_4_full.py::test_allotment_pdf 
+[gw0] [ 45%] PASSED tests/test_phase_3.py::test_cms_site_403_sales 
+tests/test_phase_3.py::test_cms_site_200_admin 
+[gw0] [ 46%] PASSED tests/test_phase_3.py::test_cms_site_200_admin 
+tests/test_phase_3.py::test_cms_collection_counts[banners-3] 
+[gw0] [ 47%] PASSED tests/test_phase_3.py::test_cms_collection_counts[banners-3] 
+tests/test_phase_3.py::test_cms_collection_counts[gallery-18] 
+[gw0] [ 48%] PASSED tests/test_phase_3.py::test_cms_collection_counts[gallery-18] 
+tests/test_phase_3.py::test_cms_collection_counts[posts-5] 
+[gw0] [ 49%] PASSED tests/test_phase_3.py::test_cms_collection_counts[posts-5] 
+tests/test_phase_3.py::test_cms_collection_counts[pages-3] 
+[gw0] [ 50%] PASSED tests/test_phase_3.py::test_cms_collection_counts[pages-3] 
+tests/test_phase_3.py::test_cms_collection_counts[people-3] 
+[gw0] [ 50%] PASSED tests/test_phase_3.py::test_cms_collection_counts[people-3] 
+tests/test_phase_3.py::test_testimonial_crud 
+[gw1] [ 51%] PASSED tests/test_phase_4_full.py::test_allotment_pdf 
+tests/test_phase_4_full.py::test_receipt_pdf 
+[gw1] [ 52%] PASSED tests/test_phase_4_full.py::test_receipt_pdf 
+tests/test_phase_4_full.py::test_demand_letter_pdf 
+[gw0] [ 53%] PASSED tests/test_phase_3.py::test_testimonial_crud 
+tests/test_phase_3.py::test_project_website_get 
+[gw0] [ 54%] PASSED tests/test_phase_3.py::test_project_website_get 
+tests/test_phase_3.py::test_project_website_duplicate_slug 
+[gw0] [ 55%] PASSED tests/test_phase_3.py::test_project_website_duplicate_slug 
+tests/test_phase_3.py::test_project_website_unpublish_republish 
+[gw1] [ 55%] PASSED tests/test_phase_4_full.py::test_demand_letter_pdf 
+tests/test_phase_4_full.py::test_report_presets_crud 
+[gw1] [ 56%] PASSED tests/test_phase_4_full.py::test_report_presets_crud 
+tests/test_phase_4_full.py::test_dashboard_admin 
+[gw0] [ 57%] PASSED tests/test_phase_3.py::test_project_website_unpublish_republish 
+tests/test_phase_3.py::test_project_admin_scope 
+[gw1] [ 58%] PASSED tests/test_phase_4_full.py::test_dashboard_admin 
+tests/test_phase_4_full.py::test_dashboard_accounts 
+[gw0] [ 59%] PASSED tests/test_phase_3.py::test_project_admin_scope 
+tests/test_phase_3.py::test_reseed_wrong_body 
+[gw0] [ 60%] PASSED tests/test_phase_3.py::test_reseed_wrong_body 
+tests/test_phase_3.py::test_reseed_forbidden_sales 
+[gw0] [ 60%] PASSED tests/test_phase_3.py::test_reseed_forbidden_sales 
+tests/test_phase_3.py::test_posts_only_published 
+[gw0] [ 61%] PASSED tests/test_phase_3.py::test_posts_only_published 
+tests/test_phase_3.py::test_post_draft_404 
+[gw0] [ 62%] PASSED tests/test_phase_3.py::test_post_draft_404 
+tests/test_phase_3.py::test_post_sgh_tower_a 
+[gw0] [ 63%] PASSED tests/test_phase_3.py::test_post_sgh_tower_a 
+tests/test_phase_11e.py::test_reports_collections_csv 
+[gw1] [ 64%] PASSED tests/test_phase_4_full.py::test_dashboard_accounts 
+tests/test_phase_4_full.py::test_dashboard_sales 
+[gw0] [ 65%] PASSED tests/test_phase_11e.py::test_reports_collections_csv 
+tests/test_phase_11e.py::test_reports_presets_crud 
+[gw0] [ 65%] PASSED tests/test_phase_11e.py::test_reports_presets_crud 
+tests/test_phase_11e.py::test_flat_types_include_usage 
+[gw0] [ 66%] PASSED tests/test_phase_11e.py::test_flat_types_include_usage 
+tests/test_phase_11e.py::test_roles_list 
+[gw0] [ 67%] PASSED tests/test_phase_11e.py::test_roles_list 
+tests/test_phase_11e.py::test_create_and_update_user 
+[gw1] [ 68%] PASSED tests/test_phase_4_full.py::test_dashboard_sales 
+tests/test_phase_4_full.py::test_dashboard_project_admin 
+[gw0] [ 69%] PASSED tests/test_phase_11e.py::test_create_and_update_user 
+tests/test_phase_11e.py::test_service_requests_list 
+[gw0] [ 70%] PASSED tests/test_phase_11e.py::test_service_requests_list 
+tests/test_phase_11e.py::test_quick_customer_create 
+[gw0] [ 70%] PASSED tests/test_phase_11e.py::test_quick_customer_create 
+tests/test_phase_4.py::test_openapi_all_routes_require_auth 
+[gw1] [ 71%] PASSED tests/test_phase_4_full.py::test_dashboard_project_admin 
+tests/test_phase_4_full.py::test_notifications_website_enquiry 
+[gw0] [ 72%] PASSED tests/test_phase_4.py::test_openapi_all_routes_require_auth 
+tests/test_phase_4.py::test_pdfs_download 
+[gw0] [ 73%] PASSED tests/test_phase_4.py::test_pdfs_download 
+tests/test_phase_4.py::test_collections_report_matches_payments 
+[gw0] [ 74%] PASSED tests/test_phase_4.py::test_collections_report_matches_payments 
+tests/test_phase_4.py::test_backup_rbac 
+[gw1] [ 75%] PASSED tests/test_phase_4_full.py::test_notifications_website_enquiry 
+tests/test_phase_4_full.py::test_openapi_available 
+[gw0] [ 75%] PASSED tests/test_phase_4.py::test_backup_rbac 
+tests/test_phase_4.py::test_upload_magic_bytes 
+[gw1] [ 76%] PASSED tests/test_phase_4_full.py::test_openapi_available 
+tests/test_phase_4_full.py::test_backup_rbac_and_zip 
+[gw0] [ 77%] PASSED tests/test_phase_4.py::test_upload_magic_bytes 
+tests/test_phase_11f.py::test_customer_create_with_every_dropdown_persists 
+[gw1] [ 78%] PASSED tests/test_phase_4_full.py::test_backup_rbac_and_zip 
+tests/test_phase_4_full.py::test_health_ready 
+[gw1] [ 79%] PASSED tests/test_phase_4_full.py::test_health_ready 
+tests/test_phase_4_full.py::test_erasure_full_flow 
+[gw0] [ 80%] PASSED tests/test_phase_11f.py::test_customer_create_with_every_dropdown_persists 
+tests/test_phase_11f.py::test_profile_rejects_unknown_catalogue_id 
+[gw1] [ 80%] PASSED tests/test_phase_4_full.py::test_erasure_full_flow 
+tests/test_phase_4_full.py::test_upload_magic_bytes 
+[gw0] [ 81%] PASSED tests/test_phase_11f.py::test_profile_rejects_unknown_catalogue_id 
+tests/test_phase_11f.py::test_project_default_cash_percent_seeded 
+[gw0] [ 82%] PASSED tests/test_phase_11f.py::test_project_default_cash_percent_seeded 
+tests/test_phase_11f.py::test_cancel_booking_flow 
+[gw1] [ 83%] PASSED tests/test_phase_4_full.py::test_upload_magic_bytes 
+tests/test_phase_4_full.py::test_marketing_permissions 
+[gw1] [ 84%] PASSED tests/test_phase_4_full.py::test_marketing_permissions 
+tests/test_phase_2.py::test_documents_upload_download_rbac 
+[gw0] [ 85%] PASSED tests/test_phase_11f.py::test_cancel_booking_flow 
+tests/test_phase_1_5.py::TestHealthHeaders::test_health_shape 
+[gw1] [ 85%] PASSED tests/test_phase_2.py::test_documents_upload_download_rbac 
+tests/test_phase_2.py::test_leads_board_and_crud_and_convert 
+[gw0] [ 86%] PASSED tests/test_phase_1_5.py::TestHealthHeaders::test_health_shape 
+tests/test_phase_1_5.py::TestHealthHeaders::test_auth_me 
+[gw0] [ 87%] PASSED tests/test_phase_1_5.py::TestHealthHeaders::test_auth_me 
+tests/test_phase_1_5.py::TestOptimisticConcurrency::test_version_conflict_and_success 
+[gw0] [ 88%] PASSED tests/test_phase_1_5.py::TestOptimisticConcurrency::test_version_conflict_and_success 
+tests/test_phase_1_5.py::TestIdempotency::test_idempotent_replay 
+[gw0] [ 89%] PASSED tests/test_phase_1_5.py::TestIdempotency::test_idempotent_replay 
+tests/test_phase_1_5.py::TestETag::test_etag_304 
+[gw1] [ 90%] PASSED tests/test_phase_2.py::test_leads_board_and_crud_and_convert 
+tests/test_phase_2.py::test_perf_projects_and_blocks 
+[gw0] [ 90%] PASSED tests/test_phase_1_5.py::TestETag::test_etag_304 
+tests/test_phase_1_5.py::TestCursorPagination::test_cursor 
+[gw0] [ 91%] PASSED tests/test_phase_1_5.py::TestCursorPagination::test_cursor 
+tests/test_phase_1_5.py::TestTowerC::test_tower_c_grid 
+[gw0] [ 92%] PASSED tests/test_phase_1_5.py::TestTowerC::test_tower_c_grid 
+tests/test_phase_1_5.py::TestImports::test_import_template_preview_confirm 
+[gw1] [ 93%] PASSED tests/test_phase_2.py::test_perf_projects_and_blocks 
+tests/test_phase_2.py::test_zzz_cleanup_cancel_bookings 
+[gw1] [ 94%] PASSED tests/test_phase_2.py::test_zzz_cleanup_cancel_bookings 
+tests/test_phase_1_5.py::TestParking::test_parking_list_bulk_patch 
+[gw0] [ 95%] PASSED tests/test_phase_1_5.py::TestImports::test_import_template_preview_confirm 
+tests/test_phase_1_5.py::TestSearchHistory::test_search_and_history 
+[gw1] [ 95%] PASSED tests/test_phase_1_5.py::TestParking::test_parking_list_bulk_patch 
+tests/test_phase_1_5.py::TestSoftDeleteRestore::test_soft_delete_and_restore 
+[gw0] [ 96%] PASSED tests/test_phase_1_5.py::TestSearchHistory::test_search_and_history 
+tests/test_phase_1_5.py::TestMetricsRBAC::test_metrics_admin_ok_employee_forbidden 
+[gw0] [ 97%] PASSED tests/test_phase_1_5.py::TestMetricsRBAC::test_metrics_admin_ok_employee_forbidden 
+tests/test_phase_1_5.py::TestSessions::test_list_and_revoke_other 
+[gw1] [ 98%] PASSED tests/test_phase_1_5.py::TestSoftDeleteRestore::test_soft_delete_and_restore 
+tests/test_phase_1_5.py::TestMFA::test_mfa_enroll_verify_login_disable 
+[gw0] [ 99%] PASSED tests/test_phase_1_5.py::TestSessions::test_list_and_revoke_other 
+[gw1] [100%] PASSED tests/test_phase_1_5.py::TestMFA::test_mfa_enroll_verify_login_disable 
+
+======================= 120 passed in 141.76s (0:02:21) ========================
+======================= 120 passed in 141.76s (0:02:21) ========================

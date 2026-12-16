@@ -1,0 +1,270 @@
+(trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "/root/.venv/lib/python3.11/site-packages/passlib/handlers/bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+INFO:     Started server process [255781]
+INFO:     Waiting for application startup.
+[startup] indexes ensured in 2.53s
+UoW mode: ordered-writes+compensation
+KKT backend serving after 2.54s (uow=ordered-writes+compensation); background startup tasks running
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8052 (Press CTRL+C to quit)
+Seeding database...
+Object storage initialized
+{"request_id": "93e9c36a770c48a0", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 2.4, "user_id": null}
+Seed complete: 76 flats
+[startup] seed_if_empty ok in 1.28s
+Applying Phase 1.5 seed...
+{"request_id": "429ff15b21be4cf9", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 2.0, "user_id": null}
+Phase 1.5 seed complete
+[startup] seed_phase15 ok in 0.74s
+Applying Phase 2 seed...
+{"request_id": "54db6127144e4971", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 2.1, "user_id": null}
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "809fb5e8806e46e0", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 1.8, "user_id": null}
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "0938066383ec4994", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 2.5, "user_id": null}
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "92a79d0dad0d47cc", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 2.4, "user_id": null}
+raw access to ledger_entries: ledger projection rebuild
+Phase 2 seed complete
+[startup] seed_phase2 ok in 3.65s
+Applying Phase 3 seed...
+Phase 3 seed complete
+[startup] seed_phase3 ok in 0.50s
+{"request_id": "dbd73095fc8042d1", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 1.8, "user_id": null}
+[startup] system_roles ok in 0.40s
+[startup] seed_marketing_user ok in 0.20s
+[owner-bootstrap] abhishek@billpe.com: password does not meet the global policy (Password must be at least 8 characters with at least 1 letter and 1 number); bootstrap account bypasses policy by owner request
+[owner-bootstrap] created Super Admin abhishek@billpe.com
+[startup] owner_bootstrap ok in 0.21s
+Applying Phase 5 seed...
+{"request_id": "ebac40027f524713", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 2.3, "user_id": null}
+HTTP Request: GET https://images.unsplash.com/photo-1503387762-592deb58ef4e?auto=format&fit=crop&w=1200&q=70 "HTTP/1.1 200 OK"
+HTTP Request: GET https://images.unsplash.com/photo-1541888946425-d81bb19240f5?auto=format&fit=crop&w=1200&q=70 "HTTP/1.1 200 OK"
+HTTP Request: GET https://images.unsplash.com/photo-1504307651254-35680f356dfd?auto=format&fit=crop&w=1200&q=70 "HTTP/1.1 200 OK"
+HTTP Request: GET https://images.unsplash.com/photo-1581094794329-c8112a89af12?auto=format&fit=crop&w=1200&q=70 "HTTP/1.1 200 OK"
+HTTP Request: GET https://images.unsplash.com/photo-1590644365607-1c5a2e2f4e0c?auto=format&fit=crop&w=1200&q=70 "HTTP/1.1 404 Not Found"
+HTTP Request: GET https://images.unsplash.com/photo-1487958449943-2429e8be8625?auto=format&fit=crop&w=1200&q=70 "HTTP/1.1 200 OK"
+{"request_id": "61f509f8159b4938", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 3.7, "user_id": null}
+{"request_id": "b11a4ae7280c452d", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 2.3, "user_id": null}
+{"request_id": "20d15515a3474259", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 2.0, "user_id": null}
+{"request_id": "7f3a14c020f94232", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 1.6, "user_id": null}
+{"request_id": "134de28d003e452c", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 1.8, "user_id": null}
+{"request_id": "87ac05f4e34f4d82", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 1.8, "user_id": null}
+{"request_id": "269acf5b162c4579", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 1.6, "user_id": null}
+{"request_id": "1d42f333400d4000", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 1.7, "user_id": null}
+{"request_id": "3d890f661d60420e", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 1.9, "user_id": null}
+{"request_id": "c5a5e1743a4b4efc", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 1.8, "user_id": null}
+{"request_id": "44b35b5b7da24da9", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 1.9, "user_id": null}
+Phase 5 seed complete
+[startup] seed_phase5 ok in 11.69s
+Phase 7 migration starting
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+Phase 7 migration done: {'started_at': '2026-11-21T19:11:44.924766+00:00', 'bookings_checked': 10, 'plans_created': ['Standard CLP', 'Villa CLP'], 'stages_created': 16, 'finished_at': '2026-11-21T19:11:45.426104+00:00', 'ok': True, 'changed': 0}
+[startup] migrate_phase7 ok in 0.51s
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "8f56ea6df871481b", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 2.0, "user_id": null}
+Phase 7 seed complete
+[startup] seed_phase7 ok in 0.37s
+[startup] backfill_demand_installments ok in 0.01s
+raw access to audit_logs: phase G migration
+[startup] migrate_phase_g ok in 0.31s
+[notify] sweep: {'normalized': 15, 'withdrawn': 0}
+[startup] sweep_notifications ok in 0.03s
+[phase7] integrity: ok=True bookings=8 counts={}
+[startup] integrity_report ok in 0.04s
+{"request_id": "975246d861b541e4", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 2.6, "user_id": null}
+[phase9] seeded visits=10
+[startup] seed_phase9 ok in 0.33s
+[startup] inventory_masters ok in 0.03s
+[startup] counters ok in 0.02s
+[startup] seed_s1_templates ok in 0.07s
+[startup] migrate_s1_templates ok in 0.01s
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+{"request_id": "dbbfe7c1a3e44197", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 2.2, "user_id": null}
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+[startup] reconcile ok in 0.18s
+[phase11] customer profiles migrated: 12
+[phase11] catalogue items seeded: 360
+[startup] startup_phase11 ok in 0.08s
+[startup] pricing_ps ok in 0.08s
+[startup] schema_validators ok in 0.01s
+[startup] price_paise_backfill ok in 0.00s
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+raw access to ledger_entries: ledger projection rebuild
+[startup] backfill_paid_parts {'at': '2026-11-21T19:11:48.390260+00:00', 'bookings': 10, 'changed': 0, 'demands_changed': 0, 'skipped': [], 'missing_before': 0, 'voided_filled': 0, 'missing_after': 0}
+[startup] backfill_paid_parts ok in 0.19s
+[startup] redate_receipt_rows rebuilt 0 bookings
+[startup] redate_receipt_rows ok in 0.00s
+{"request_id": "23f4326b47f64265", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 1.7, "user_id": null}
+[startup] money_snapshots ok in 0.02s
+{"request_id": "6b8017c608804011", "method": "GET", "path": "/api/reports/demand-vs-collection", "status": 200, "duration_ms": 16.8, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://internal/api/reports/demand-vs-collection "HTTP/1.1 200 OK"
+{"request_id": "1fd810546c2e4798", "method": "GET", "path": "/api/reports/v3/customer-status", "status": 200, "duration_ms": 29.9, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/customer-status?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "5255c86e94234a30", "method": "GET", "path": "/api/reports/v3/customer-statement", "status": 200, "duration_ms": 6.2, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/customer-statement?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "01f6aa7a9c7d4d83", "method": "GET", "path": "/api/reports/v3/customer-ageing", "status": 200, "duration_ms": 5.9, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/customer-ageing?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "86de152d745149ff", "method": "GET", "path": "/api/reports/v3/advance-holders", "status": 200, "duration_ms": 5.0, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/advance-holders?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "0a733ee2381444dc", "method": "GET", "path": "/api/reports/v3/call-list", "status": 200, "duration_ms": 6.6, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/call-list?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "6da6e1e2bfe84640", "method": "GET", "path": "/api/reports/v3/kyc-pending", "status": 200, "duration_ms": 8.0, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/kyc-pending?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "12cfc6c4c33f450e", "method": "GET", "path": "/api/reports/v3/payment-behaviour", "status": 200, "duration_ms": 10.7, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/payment-behaviour?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "73a287314f9342e3", "method": "GET", "path": "/api/reports/v3/customer-directory", "status": 200, "duration_ms": 8.8, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/customer-directory?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "07693f2496ac4d7f", "method": "GET", "path": "/api/reports/v3/cancelled-customers", "status": 200, "duration_ms": 12.5, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/cancelled-customers?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "e38b8d9464e84eca", "method": "GET", "path": "/api/reports/v3/collections", "status": 200, "duration_ms": 17.6, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/collections?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "f3adff4d5d6f4a93", "method": "GET", "path": "/api/reports/roznamcha-summary", "status": 200, "duration_ms": 7.3, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://internal/api/reports/roznamcha-summary?group_by=day&from_date=2026-04-01&to_date=2026-11-22 "HTTP/1.1 200 OK"
+{"request_id": "be5b9098e052451e", "method": "GET", "path": "/api/reports/v3/day-book", "status": 200, "duration_ms": 19.5, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/day-book?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "77a7a46950804e6d", "method": "GET", "path": "/api/reports/bank-receipts", "status": 200, "duration_ms": 13.2, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://internal/api/reports/bank-receipts?from_date=2026-04-01&to_date=2026-11-22 "HTTP/1.1 200 OK"
+{"request_id": "20a0e1a357b84a99", "method": "GET", "path": "/api/reports/v3/bank-receipts", "status": 200, "duration_ms": 24.5, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/bank-receipts?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "fd23e37b69174a6a", "method": "GET", "path": "/api/reports/cheques", "status": 200, "duration_ms": 5.9, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://internal/api/reports/cheques "HTTP/1.1 200 OK"
+{"request_id": "02781f56fca14176", "method": "GET", "path": "/api/reports/v3/cheques", "status": 200, "duration_ms": 17.5, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/cheques?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "12f150a0fd134e8a", "method": "GET", "path": "/api/reports/demand-vs-collection", "status": 200, "duration_ms": 13.4, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://internal/api/reports/demand-vs-collection?include_cancelled=true "HTTP/1.1 200 OK"
+{"request_id": "b5d68ba2bc8848fe", "method": "GET", "path": "/api/reports/v3/bills-vs-collection", "status": 200, "duration_ms": 26.9, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/bills-vs-collection?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "451999c307834943", "method": "GET", "path": "/api/reports/v3/outstanding", "status": 200, "duration_ms": 9.6, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/outstanding?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "f83a76b616674d37", "method": "GET", "path": "/api/reports/cash-vs-account", "status": 200, "duration_ms": 7.5, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://internal/api/reports/cash-vs-account?group_by=booking "HTTP/1.1 200 OK"
+{"request_id": "c1c30c0a6a344dc2", "method": "GET", "path": "/api/reports/v3/cash-vs-account", "status": 200, "duration_ms": 20.9, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/cash-vs-account?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "c5cf6984f3ce4d29", "method": "GET", "path": "/api/reports/other-charges", "status": 200, "duration_ms": 6.8, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://internal/api/reports/other-charges?group_by=booking "HTTP/1.1 200 OK"
+{"request_id": "f1a53f75916c407f", "method": "GET", "path": "/api/reports/v3/other-charges", "status": 200, "duration_ms": 19.2, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/other-charges?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "6d436a788c754536", "method": "GET", "path": "/api/reports/receivables-forecast", "status": 200, "duration_ms": 11.4, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://internal/api/reports/receivables-forecast?group_by=booking "HTTP/1.1 200 OK"
+{"request_id": "cae008f183cb4cd5", "method": "GET", "path": "/api/reports/v3/receivables-forecast", "status": 200, "duration_ms": 23.5, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/receivables-forecast?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "4a727169c4e74c97", "method": "GET", "path": "/api/reports/waiver-register", "status": 200, "duration_ms": 3.6, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://internal/api/reports/waiver-register?from_date=2026-04-01&to_date=2026-11-22 "HTTP/1.1 200 OK"
+{"request_id": "1fbbe2ad17104996", "method": "GET", "path": "/api/reports/v3/waivers", "status": 200, "duration_ms": 13.7, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/waivers?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "88aef11374924155", "method": "GET", "path": "/api/reports/v3/booking-register", "status": 200, "duration_ms": 8.7, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/booking-register?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "b4a353224350447c", "method": "GET", "path": "/api/reports/v3/sales-summary", "status": 200, "duration_ms": 5.7, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/sales-summary?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "62dc9e686c33493e", "method": "GET", "path": "/api/reports/discount-register", "status": 200, "duration_ms": 8.4, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://internal/api/reports/discount-register?group_by=booking&from_date=2026-04-01&to_date=2026-11-22 "HTTP/1.1 200 OK"
+{"request_id": "46faf4697ef54f67", "method": "GET", "path": "/api/reports/v3/discount-register", "status": 200, "duration_ms": 19.8, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/discount-register?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "e69a41874a984e24", "method": "GET", "path": "/api/reports/v3/plan-position", "status": 200, "duration_ms": 6.7, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/plan-position?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "74da91e6b0c74326", "method": "GET", "path": "/api/reports/v3/agreements", "status": 200, "duration_ms": 5.9, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/agreements?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "43a1be5eb7e34469", "method": "GET", "path": "/api/reports/cancellations", "status": 200, "duration_ms": 5.4, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://internal/api/reports/cancellations?from_date=2026-04-01&to_date=2026-11-22 "HTTP/1.1 200 OK"
+{"request_id": "1019771a53d04ae4", "method": "GET", "path": "/api/reports/v3/cancellations", "status": 200, "duration_ms": 15.5, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/cancellations?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "1578a2aa553c47a7", "method": "GET", "path": "/api/reports/v3/transfers", "status": 200, "duration_ms": 9.5, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/transfers?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "25005edbb9af4282", "method": "GET", "path": "/api/reports/sales-team", "status": 200, "duration_ms": 14.4, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://internal/api/reports/sales-team?from_date=2026-04-01&to_date=2026-11-22 "HTTP/1.1 200 OK"
+{"request_id": "18b54e5bb8214a2d", "method": "GET", "path": "/api/reports/v3/sales-team", "status": 200, "duration_ms": 24.2, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/sales-team?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "78ee8a079699408f", "method": "GET", "path": "/api/reports/v3/realised-rate", "status": 200, "duration_ms": 5.7, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/realised-rate?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "9403433335e546da", "method": "GET", "path": "/api/reports/v3/booking-health", "status": 200, "duration_ms": 5.7, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/booking-health?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "627b9fd1678d45ab", "method": "GET", "path": "/api/reports/v3/project-statement", "status": 200, "duration_ms": 5.9, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/project-statement?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "f72263c7a045428d", "method": "GET", "path": "/api/reports/v3/inventory-status", "status": 200, "duration_ms": 23.5, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/inventory-status?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "77459e7f397c4e34", "method": "GET", "path": "/api/reports/v3/stacking-plan", "status": 200, "duration_ms": 7.9, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/stacking-plan?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "30976e5615f34b07", "method": "GET", "path": "/api/reports/v3/price-list", "status": 200, "duration_ms": 7.5, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/price-list?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "96ba60201c774a33", "method": "GET", "path": "/api/reports/v3/hold-register", "status": 200, "duration_ms": 6.9, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/hold-register?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "64dfb5c2edd448e2", "method": "GET", "path": "/api/reports/v3/landowner", "status": 200, "duration_ms": 4.2, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/landowner?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "a4fadb3bb8a1425e", "method": "GET", "path": "/api/reports/v3/parking", "status": 200, "duration_ms": 9.4, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/parking?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "6a7e31c8d93f4a87", "method": "GET", "path": "/api/reports/construction-vs-plan", "status": 200, "duration_ms": 16.8, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://internal/api/reports/construction-vs-plan "HTTP/1.1 200 OK"
+{"request_id": "407a8b39114340f9", "method": "GET", "path": "/api/reports/v3/construction-vs-plan", "status": 200, "duration_ms": 27.5, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/construction-vs-plan?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "82eb0c1527244922", "method": "GET", "path": "/api/reports/v3/stage-bills", "status": 200, "duration_ms": 5.9, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/stage-bills?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "1d73512fc68d4665", "method": "GET", "path": "/api/reports/v3/sales-velocity", "status": 200, "duration_ms": 7.5, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/sales-velocity?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "b63ceefe81034427", "method": "GET", "path": "/api/reports/v3/lead-funnel", "status": 200, "duration_ms": 16.4, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/lead-funnel?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "12c4985d2f41450e", "method": "GET", "path": "/api/reports/v3/lead-register", "status": 200, "duration_ms": 4.3, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/lead-register?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "b7a1ab36be984e4f", "method": "GET", "path": "/api/reports/v3/source-performance", "status": 200, "duration_ms": 6.6, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/source-performance?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "25cf5d6e41b941d0", "method": "GET", "path": "/api/reports/v3/follow-ups", "status": 200, "duration_ms": 4.5, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/follow-ups?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "918f4e4420e94b7c", "method": "GET", "path": "/api/reports/v3/visit-register", "status": 200, "duration_ms": 6.3, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/visit-register?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "712ce6a45a554c96", "method": "GET", "path": "/api/reports/site-visits", "status": 200, "duration_ms": 6.5, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://internal/api/reports/site-visits?from_date=2026-04-01&to_date=2026-11-22 "HTTP/1.1 200 OK"
+{"request_id": "ca1d5bca5c05447b", "method": "GET", "path": "/api/reports/v3/visit-conversion", "status": 200, "duration_ms": 16.1, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/visit-conversion?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "7bcbd72358ef4e06", "method": "GET", "path": "/api/reports/v3/lost-leads", "status": 200, "duration_ms": 3.8, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/lost-leads?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "6a802188ea4447db", "method": "GET", "path": "/api/reports/v3/response-time", "status": 200, "duration_ms": 4.2, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/response-time?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "12ad597b750e44b1", "method": "GET", "path": "/api/reports/v3/team-pipeline", "status": 200, "duration_ms": 6.8, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/team-pipeline?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "5ee9c583c39d45d2", "method": "GET", "path": "/api/reports/v3/lead-ageing", "status": 200, "duration_ms": 4.4, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/lead-ageing?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "087f82aaca00414d", "method": "GET", "path": "/api/reports/service-sla", "status": 200, "duration_ms": 3.6, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://internal/api/reports/service-sla?from_date=2026-04-01&to_date=2026-11-22 "HTTP/1.1 200 OK"
+{"request_id": "b1d6451210444352", "method": "GET", "path": "/api/reports/v3/service-sla", "status": 200, "duration_ms": 12.7, "user_id": "19c738c0-944e-47c0-95a8-4efee922d892"}
+HTTP Request: GET http://warm/api/reports/v3/service-sla?page_size=50 "HTTP/1.1 200 OK"
+[startup] background tasks complete in 24.0s: {'seed_if_empty': 1.27, 'seed_phase15': 0.74, 'seed_phase2': 3.64, 'seed_phase3': 0.49, 'system_roles': 0.4, 'seed_marketing_user': 0.2, 'owner_bootstrap': 0.21, 'seed_phase5': 11.69, 'migrate_phase7': 0.51, 'seed_phase7': 0.37, 'backfill_demand_installments': 0.01, 'migrate_phase_g': 0.31, 'sweep_notifications': 0.03, 'integrity_report': 0.04, 'seed_phase9': 0.33, 'inventory_masters': 0.03, 'counters': 0.01, 'seed_s1_templates': 0.07, 'migrate_s1_templates': 0.01, 'reconcile': 0.18, 'startup_phase11': 0.08, 'pricing_ps': 0.08, 'schema_validators': 0.01, 'price_paise_backfill': 0.0, 'backfill_paid_parts': 0.19, 'redate_receipt_rows': 0.0, 'money_snapshots': 0.02, 'warm_reports': '0.7s'}
+{"request_id": "9502e0f16373414f", "method": "GET", "path": "/api/health", "status": 200, "duration_ms": 1.8, "user_id": null}
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [255781]

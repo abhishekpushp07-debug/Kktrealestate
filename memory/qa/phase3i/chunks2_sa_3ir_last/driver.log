@@ -1,0 +1,43 @@
+chunk 0 start 05:44:08 f9f77cd:8bd4da2 · /app free 4183 MB
+chunk 0: ================== 41 passed, 2 warnings in 262.27s (0:04:22) ================== 
+chunk 1 start 05:49:13 f9f77cd:8bd4da2 · /app free 4163 MB
+chunk 1: ======================== 13 passed, 2 warnings in 3.03s ======================== ======================== 12 passed, 2 warnings in 2.96s ======================== 
+chunk 2 start 05:50:40 f9f77cd:8bd4da2 · /app free 4176 MB
+chunk 2: ======================= 27 passed, 2 warnings in 45.28s ======================== 
+chunk 3 start 05:52:08 f9f77cd:8bd4da2 · /app free 4170 MB
+chunk 3: ======================= 106 passed, 2 warnings in 27.06s ======================= 
+chunk 4 start 05:53:18 f9f77cd:8bd4da2 · /app free 4079 MB
+chunk 4: ======================== 20 passed, 2 warnings in 2.20s ======================== ============================== 1 skipped in 1.02s ============================== 
+chunk 5 start 05:54:42 f9f77cd:8bd4da2 · /app free 3542 MB
+chunk 5: ======================= 101 passed, 1 warning in 50.22s ======================== 
+chunk 6 start 05:56:16 f9f77cd:8bd4da2 · /app free 4166 MB
+chunk 6: ================== 124 passed, 4 warnings in 71.64s (0:01:11) ================== 
+chunk 7 start 05:58:10 f9f77cd:8bd4da2 · /app free 4147 MB
+chunk 7: ======================== 22 passed, 1 warning in 41.96s ======================== 
+chunk 8 start 05:59:33 f9f77cd:8bd4da2 · /app free 4162 MB
+chunk 8: ================== 46 passed, 2 skipped, 1 warning in 11.89s =================== 
+chunk 9 start 06:00:27 f9f77cd:8bd4da2 · /app free 4168 MB
+chunk 9: ======================= 120 passed in 170.11s (0:02:50) ======================== 
+chunk 10 start 06:04:00 f9f77cd:8bd4da2 · /app free 3996 MB
+chunk 10: ================== 72 passed, 3 warnings in 93.71s (0:01:33) =================== 
+chunk 11 start 06:06:17 f9f77cd:8bd4da2 · /app free 4155 MB
+chunk 11: ======================== 46 passed, 1 warning in 25.06s ======================== ======================== 5 passed in 140.91s (0:02:20) ========================= =================== 3 passed, 1 warning in 65.57s (0:01:05) ==================== 
+chunk 12 start 06:12:08 f9f77cd:8bd4da2 · /app free 3367 MB
+chunk 12: ======================= 39 passed, 3 warnings in 16.41s ======================== ============================== 1 passed in 4.53s =============================== 
+chunk 13 start 06:13:51 f9f77cd:8bd4da2 · /app free 3601 MB
+chunk 13: ======================= 48 passed, 10 warnings in 11.14s ======================= 
+chunk 14 start 06:14:44 f9f77cd:8bd4da2 · /app free 4047 MB
+chunk 14: ======================== 12 passed, 1 warning in 7.12s ========================= ============================== 3 passed in 2.02s =============================== 
+chunk 15 start 06:16:13 f9f77cd:8bd4da2 · /app free 4137 MB
+chunk 15: ======================== 26 passed, 1 warning in 6.36s ========================= 
+chunk 16 start 06:17:01 f9f77cd:8bd4da2 · /app free 3596 MB
+chunk 16: ============================== 12 passed in 9.11s ============================== ======================== 2 passed, 2 warnings in 1.06s ========================= ========================= 4 passed, 1 warning in 2.03s ========================= ============================== 1 passed in 51.53s ============================== 
+chunk 17 start 06:20:45 f9f77cd:8bd4da2 · /app free 3786 MB
+chunk 17: ======================== 42 passed, 2 warnings in 6.74s ======================== 
+chunk 18 start 06:21:34 f9f77cd:8bd4da2 · /app free 4126 MB
+chunk 18: ============ 24 passed, 3 skipped, 2 warnings in 161.79s (0:02:41) ============= 
+chunk 19 start 06:24:57 f9f77cd:8bd4da2 · /app free 3906 MB
+chunk 19: ======================== 17 passed, 5 warnings in 4.83s ======================== 
+chunk 20 start 06:25:44 f9f77cd:8bd4da2 · /app free 4121 MB
+chunk 20: ============================== 4 passed in 1.08s =============================== 
+ALL CHUNKS DONE 06:26:27

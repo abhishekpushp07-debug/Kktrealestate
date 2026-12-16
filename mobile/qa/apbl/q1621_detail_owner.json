@@ -1,0 +1,170 @@
+{
+ "person": "Owner (P5 right)",
+ "bookings": 20,
+ "figures": 1315,
+ "differences": 0,
+ "count_differences": 0,
+ "errors": 0,
+ "rows": [
+  {
+   "booking": "BK-2526-3895",
+   "status": "Cancelled",
+   "payments": 2,
+   "figures": 35,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2526-3886",
+   "status": "Cancelled",
+   "payments": 21,
+   "figures": 78,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2526-3885",
+   "status": "Cancelled",
+   "payments": 2,
+   "figures": 53,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2627-3376",
+   "status": "Cancelled",
+   "payments": 0,
+   "figures": 69,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2627-3375",
+   "status": "Cancelled",
+   "payments": 0,
+   "figures": 69,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2627-3284",
+   "status": "Active",
+   "payments": 1,
+   "figures": 26,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2627-3286",
+   "status": "Active",
+   "payments": 1,
+   "figures": 26,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2627-3285",
+   "status": "Active",
+   "payments": 1,
+   "figures": 26,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2627-3293",
+   "status": "Active",
+   "payments": 1,
+   "figures": 28,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2627-3254",
+   "status": "Active",
+   "payments": 21,
+   "figures": 76,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2627-3253",
+   "status": "Active",
+   "payments": 18,
+   "figures": 85,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2627-3252",
+   "status": "Active",
+   "payments": 27,
+   "figures": 90,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2627-3249",
+   "status": "Active",
+   "payments": 18,
+   "figures": 85,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2627-3251",
+   "status": "Active",
+   "payments": 20,
+   "figures": 87,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2627-3250",
+   "status": "Active",
+   "payments": 35,
+   "figures": 98,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2627-3248",
+   "status": "Active",
+   "payments": 12,
+   "figures": 79,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2627-3246",
+   "status": "Active",
+   "payments": 20,
+   "figures": 87,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2627-3247",
+   "status": "Active",
+   "payments": 2,
+   "figures": 57,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2627-3245",
+   "status": "Active",
+   "payments": 18,
+   "figures": 85,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2627-3244",
+   "status": "Active",
+   "payments": 9,
+   "figures": 76,
+   "diffs": [],
+   "count_diffs": {}
+  }
+ ]
+}

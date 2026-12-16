@@ -1,0 +1,46 @@
+{
+  "iteration": 34,
+  "mode": "retest",
+  "phase": "3P",
+  "passed": 15,
+  "failed": 1,
+  "retest_needed": true,
+  "bugs": [
+    {
+      "severity": "medium",
+      "criterion": "REQ-556 stale list line",
+      "title": "The 'List may be out of date — Refresh' line does not appear when a catalogue refresh fails",
+      "evidence": "Check 3p-catalogue-stale-line, tried 2 ways. (1) Customers/new loaded with GET /api/catalogues 200, then /api/catalogues was intercepted to return 500 and the page was opened again: a 500 was seen in the console, the form's dropdowns came up empty, and the line never appeared (no [data-testid=catalogues-stale-line]). (2) Same session with no reload: page.clock moved forward 45 s (past FRESH_MS 30 s), back then forward to the form; the revalidate GET /api/catalogues 500 response was seen, but the line still did not appear within 20 s. Backend is healthy: curl GET /api/catalogues gives 200 (94,678 bytes). So the fault is in the frontend: useCatalogues sets stale=true in its catch, but CataloguesStaleLine in AppShell never shows. Possibly the subscriber is never told, or the AppShell <main key=pathname> remount resets it. Screenshot: 3p-catalogue-stale-line-failure.png"
+    }
+  ],
+  "action_items": [
+    {
+      "type": "blocked_partial",
+      "criterion": "JRN-332 REQ-588 bill on portal",
+      "detail": "Customer portal is switched off on this deployment: every /api/portal/* call returns 404 NOT_FOUND (infra._reject_early surfaces_enabled). The portal schedule could not be compared. The booking schedule and Payment dues (/api/payments/demands) parts passed. test_tscheck_3p_bill_everywhere.py skips the portal part with a reason. A human should check the portal schedule once the portal is turned on."
+    },
+    {
+      "type": "note",
+      "criterion": "JRN-339",
+      "detail": "Opening /bookings/new?flat=<booked flat> shows the booked flat as the chosen flat with no 'Booked' warning. Next is disabled with the reason 'Pick or add the customer', because the customer_id query param was not picked up. The criterion itself (no price panel, visible reason) passes. It is unclear whether a booked flat should be selectable here at all."
+    }
+  ],
+  "checks": [
+    {"criterion": "Backend 3P suite (tower plans, customers, flat price, stage dues)", "name": "test_tscheck_3p_*.py (4 files, 5 tests)", "lane": "backend", "status": "passed", "evidence": "5 passed in 3.00s"},
+    {"criterion": "JRN-332 REQ-588 bill on Payment dues and portal", "name": "test_tscheck_3p_bill_everywhere.py", "lane": "backend", "status": "passed", "evidence": "₹1 Cr booking with Casting marked: GET /bookings/{id}/schedule demands sum to [10 L, 10 L]; GET /payments/demands?block_id has rows for the booking with the same demand ids. Portal step skipped: POST /api/portal/auth/login gives 404 because the surface is off (see action_items)"},
+    {"criterion": "RETEST HIGH-1 JRN-324 stage plan guards", "name": "3p-tower-stage-plan", "lane": "browser", "status": "passed", "evidence": "Rerun passed: removing a completed Casting shows \"Completed stages can't be removed or moved\"; removing the last stage shows 'Used by payment plan <name> — change the plan first'. The 409s in the console are the expected guard responses"},
+    {"criterion": "RETEST HIGH-1 JRN-324 stage plan edit + stale", "name": "3p-stage-plan-edit-stale", "lane": "browser", "status": "passed", "evidence": "Edited a tscheck tower plan (rename + add stage) and it saved; label shows 'renamed', no 'requires a version' text, PATCH persisted the new stage. After another PATCH bumped the version, a UI save showed 'Changed by someone else — reload'"},
+    {"criterion": "RETEST HIGH-2 JRN-335 customer save after rejection", "name": "3p-customer-create-edit", "lane": "browser", "status": "passed", "evidence": "Rerun passed: pincode 84600 shows 'Pincode must be 6 digits' and nothing is saved; double-press creates exactly 1 customer; edit persisted; duplicate phone blocked; a bad email, once corrected, then saves"},
+    {"criterion": "RETEST HIGH-2 JRN-335 exact wording + single create", "name": "3p-customer-email-fix-once", "lane": "browser", "status": "passed", "evidence": "'abc@' shows 'Enter a valid email, like name@example.com' and nothing is saved; the message clears after correcting; double-click Save creates 1 customer with 1 toast 'Customer CUST-xxxx created'; no IDEMPOTENCY_MISMATCH or 'String should match pattern' text"},
+    {"criterion": "JRN-321/322 master lists refresh instantly", "name": "3p-master-lists-refresh", "lane": "browser", "status": "passed", "evidence": "Selector fixed (ft-room-0-type Combobox). New tscheck-3p-FT appears in the Floor templates flat-type dropdown without reload and the floor template saves; a new stage tsp-pick-T3PST* appears in the stage plan form without reload (form cancelled, not saved)"},
+    {"criterion": "REQ-556 stale list line", "name": "3p-catalogue-stale-line", "lane": "browser", "status": "failed", "evidence": "/api/catalogues 500 was intercepted and seen; [data-testid=catalogues-stale-line] was not found after 20 s (2 approaches tried)"},
+    {"criterion": "JRN-339 booked flat has no price panel + visible reasons", "name": "3p-booked-flat-no-price-panel", "lane": "browser", "status": "passed", "evidence": "For a booked tscheck flat: no wiz-set-price and no \"Set this flat's price\" text; Next is disabled with visible reason 'Pick or add the customer'"},
+    {"criterion": "JRN-340 nothing else broke", "name": "3p-nothing-else-broke", "lane": "browser", "status": "passed", "evidence": "BK-2526-3871 booking page, agreement card and Ledger tab render; Bookings, Customers, Construction and Masters load with no pageerror or console error; Universal report shows 'Ties to ledger ✓'; GET /payments/{id}/receipt.pdf returns 200 %PDF for the GST invoice (BK-2526-3871) and the P5 receipt (BK-2526-3850)"},
+    {"criterion": "Quick re-run of previously passing checks", "name": "3p-tower-payment-plans", "lane": "browser", "status": "passed", "evidence": "rerun passed"},
+    {"criterion": "Quick re-run of previously passing checks", "name": "3p-book-price-inline-stage-dues", "lane": "browser", "status": "passed", "evidence": "rerun passed: Acc 4 L/P5 6 L, Casting +10 L, Slab1 +20 L"},
+    {"criterion": "Quick re-run of previously passing checks", "name": "3p-sales-no-price-perm", "lane": "browser", "status": "passed", "evidence": "rerun passed (403s are the expected permission denials)"},
+    {"criterion": "JRN-332 bills on booking ledger (UI)", "name": "3p-book-price-inline-stage-dues (booking step)", "lane": "browser", "status": "passed", "evidence": "The booking page shows 10,00,000 and 20,00,000 stage bills"},
+    {"criterion": "Fixture discipline", "name": "purge_tester.py", "lane": "backend", "status": "passed", "evidence": "Only tscheck-* rows were created. tools/purge_tester.py ran afterwards. No owner or SGH data was edited: the demo booking page, payment and PDF checks were read-only, and the stage plan form opened for a demo tower was cancelled without saving"},
+    {"criterion": "APP_URL ingress", "name": "n/a", "lane": "browser", "status": "passed", "evidence": "All checks ran against the preview frontend"}
+  ]
+}

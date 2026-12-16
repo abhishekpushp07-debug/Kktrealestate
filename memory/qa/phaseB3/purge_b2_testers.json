@@ -1,0 +1,53 @@
+{
+ "plan": {
+  "customers": [
+   "CUST-2627-8054",
+   "CUST-2627-8055",
+   "CUST-2627-8056",
+   "CUST-2627-8057",
+   "CUST-2627-8058",
+   "CUST-2627-8059",
+   "CUST-2627-8060",
+   "CUST-2627-8061",
+   "CUST-2627-8062",
+   "CUST-2627-8063"
+  ],
+  "bookings": [],
+  "receipts": [],
+  "documents": [],
+  "bills": [],
+  "views": 0,
+  "flats": [],
+  "leads": 0,
+  "archive": "/root/kkt_db_backups/tester_purge_20261130T011321Z.json.gz"
+ },
+ "counts": {
+  "customer_summaries": 10,
+  "report_views": 0,
+  "bookings": 0,
+  "customers": 10
+ },
+ "skips_registered": 10,
+ "flats_available": true,
+ "flat_cost_unchanged": true,
+ "totals_before": {
+  "deal": 58747270900,
+  "agreement": 30022521900,
+  "p5": 28724749000,
+  "received": 37443179100,
+  "balance_due": 13670571400,
+  "bookings": 85,
+  "booked": 85,
+  "available": 148
+ },
+ "totals_after": {
+  "deal": 58747270900,
+  "agreement": 30022521900,
+  "p5": 28724749000,
+  "received": 37443179100,
+  "balance_due": 13670571400,
+  "bookings": 85,
+  "booked": 85,
+  "available": 148
+ }
+}

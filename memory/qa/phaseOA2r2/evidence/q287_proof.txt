@@ -1,0 +1,5 @@
+old KA diff paths: 76 (outside memory/: ['backend/requirements.txt', 'backend/tests/test_ka_keepalive.py'] )
+oa2-r2 diff paths vs oa2-r1: ['backend/tests/test_mc1_company_lock.py', 'backend/tools/lab/oa2r1_lab.py']
+overlap KA paths & oa2-r2 paths: []
+Q-287 paths where phase-ka-r1 != (phase-oa2-r2 + old KA diff): 0 []
+files compared: 6451

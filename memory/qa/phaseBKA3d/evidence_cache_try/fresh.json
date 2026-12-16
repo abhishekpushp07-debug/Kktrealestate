@@ -1,0 +1,177 @@
+{
+ "website route: customer edit": {
+  "write": 200,
+  "version_moved": true,
+  "equal_to_website": true,
+  "unequal": [],
+  "answer_changed": [
+   "/detail",
+   "/ledger",
+   "/bundle",
+   "list"
+  ]
+ },
+ "owner-app write: customer edit": {
+  "write": 200,
+  "version_moved": true,
+  "equal_to_website": true,
+  "unequal": [],
+  "answer_changed": [
+   "/detail",
+   "/ledger",
+   "/bundle",
+   "list"
+  ]
+ },
+ "receipt": {
+  "write": 201,
+  "version_moved": true,
+  "equal_to_website": true,
+  "unequal": [],
+  "answer_changed": [
+   "/detail",
+   "/ledger",
+   "/bundle",
+   "list"
+  ]
+ },
+ "ledger rebuild": {
+  "write": 200,
+  "version_moved": true,
+  "equal_to_website": true,
+  "unequal": [],
+  "answer_changed": [
+   "/detail",
+   "/ledger",
+   "/bundle",
+   "list"
+  ]
+ },
+ "job (another process): a database-layer write": {
+  "write": "1",
+  "version_moved": true,
+  "equal_to_website": true,
+  "unequal": [],
+  "answer_changed": [
+   "/detail",
+   "/bundle"
+  ]
+ },
+ "job (another process): hold-expiry sweep": {
+  "write": "{'id': 'HOLD_EXPIRY_SWEEP-1797258785192', 'job': 'HOLD_EXPIRY_SWEEP', 'started_at': '2026-12-14T14:33:05.192873+00:00', 'finished_at': '2026-12-14T14:33:05.349888+00:00', 'status': 'OK', 'items': 1, '",
+  "version_moved": true,
+  "equal_to_website": true,
+  "unequal": [],
+  "answer_changed": []
+ },
+ "import (parking slots)": {
+  "write": [
+   200,
+   200
+  ],
+  "version_moved": true,
+  "equal_to_website": true,
+  "unequal": [],
+  "answer_changed": []
+ },
+ "booking create (+ its documents after commit)": {
+  "write": 201,
+  "version_moved": true,
+  "equal_to_website": true,
+  "unequal": [],
+  "answer_changed": [
+   "list"
+  ]
+ },
+ "cancellation with a refund": {
+  "write": 200,
+  "version_moved": true,
+  "equal_to_website": true,
+  "unequal": [],
+  "answer_changed": [
+   "/detail",
+   "/ledger",
+   "/bundle",
+   "list"
+  ]
+ },
+ "transfer": {
+  "write": 200,
+  "version_moved": true,
+  "equal_to_website": true,
+  "unequal": [],
+  "answer_changed": [
+   "/detail",
+   "/ledger",
+   "/bundle",
+   "list"
+  ]
+ },
+ "rights: ledger right taken off": {
+  "app": [
+   403,
+   "PERMISSION_DENIED"
+  ],
+  "website": [
+   403,
+   "PERMISSION_DENIED"
+  ],
+  "same": true
+ },
+ "rights: project out of scope": {
+  "edit": 200,
+  "app": [
+   404,
+   404,
+   404
+  ],
+  "website": [
+   404,
+   404,
+   404
+  ],
+  "same": true
+ },
+ "lock with a warm cache": {
+  "lock_answer": 409,
+  "routes": 10,
+  "before": [
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200
+  ],
+  "locked": [
+   409,
+   409,
+   409,
+   409,
+   409,
+   409,
+   409,
+   409,
+   409,
+   409
+  ],
+  "after_unlock": [
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200,
+   200
+  ],
+  "equal_after_unlock": true
+ },
+ "PASS": true
+}

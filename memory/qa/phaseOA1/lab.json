@@ -1,0 +1,231 @@
+{
+ "checks": [
+  {
+   "name": "JRN-632 link asked \u2192 pending + poll secret",
+   "ok": true,
+   "info": "(200, {'state': 'pending', 'poll_secret': 'Pvi0AIND5rF7Q8gmbTCSQoQS9rSHaplIPN45LI0SGaQ', 'message': 'Waiting for the Owner to approve this phone on the website'})"
+  },
+  {
+   "name": "JRN-632 poll while pending \u2192 401 LINK_PENDING",
+   "ok": true,
+   "info": "(401, {'detail': 'Waiting for the Owner to approve this phone', 'code': 'LINK_PENDING', 'request_id': 'db38621bc6de4ef1', 'error': {'code': 'LINK_PENDING', 'message': 'Waiting for the Owner to approve this phone', 'details': [], 'request_id': 'db38621bc6de4ef1'}})"
+  },
+  {
+   "name": "JRN-632 Settings list shows the pending request",
+   "ok": true,
+   "info": "{'pending': [{'id': '56f0c8fc-dcb2-4563-bcbd-cd1bd8949cce', 'person': 'Abhishek', 'role': 'Owner', 'device_name': 'Owner Pixel', 'asked_at': '2026-12-04T23:49:12.447584+00:00', 'approved_at': None, 'linked_at': None, 'last_seen_at': None, 'status': 'pending', 'device_id_last4': '0001'}], 'linked': ["
+  },
+  {
+   "name": "JRN-632 history 'link asked'",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "JRN-633 first poll gets the key, second does not",
+   "ok": true,
+   "info": "(200, 200, 200, {'state': 'approved', 'message': 'This phone already has its key'})"
+  },
+  {
+   "name": "JRN-633 /me = Owner, KKT; lock-state {locked:false}",
+   "ok": true,
+   "info": "({'name': 'Abhishek', 'role': 'Owner', 'company': {'name': 'KKT Constructions', 'code': 'KK0001'}}, {'locked': False})"
+  },
+  {
+   "name": "JRN-633 phone under Linked phones; history approved",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "JRN-634 wrong PINs get one refusal; locked after 5; right PIN refused while locked (Q-236 accepted after lock = 0)",
+   "ok": true,
+   "info": "([401, 401, 401, 401, 423, 423, 423, 423], 423)"
+  },
+  {
+   "name": "JRN-634 history shows the tries",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "JRN-635 role without ownerapp.link \u2192 same refusal, nothing created, history row",
+   "ok": true,
+   "info": "(401, {'detail': 'Company code, phone or PIN is wrong', 'code': 'INVALID_CREDENTIALS', 'request_id': '1396470a4af94a93', 'error': {'code': 'INVALID_CREDENTIALS', 'message': 'Company code, phone or PIN is wrong', 'details': [], 'request_id': '1396470a4af94a93'}})"
+  },
+  {
+   "name": "JRN-636 partner role ticked \u2192 partner links, own key, /me = partner",
+   "ok": true,
+   "info": "(200, {'id': '6012a70b-a3ec-47fe-b71c-a75bfaebd44f', 'company_id': '182de9cf-682c-4b2b-9ded-57c88e7d418f', 'created_at': '2026-11-16T00:27:11.687718+00:00', 'updated_at': '2026-12-04T23:49:14.471900+00:00', 'created_by': 'system', 'is_active': True, 'deleted_at': None, 'version': 2, 'name': 'Project"
+  },
+  {
+   "name": "JRN-637 revoke \u2192 next call 401 LINK_REVOKED; history revoked",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "JRN-638 unlink \u2192 ok, /me 401 LINK_REVOKED, gone from the list, history unlinked",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "JRN-639 deactivated \u2192 401 LINK_REVOKED; permission removed \u2192 401 LINK_REVOKED",
+   "ok": true,
+   "info": "(True, True)"
+  },
+  {
+   "name": "Q-237 company suspended \u2192 401 LINK_REVOKED",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Q-237 case 5 refused on the next call",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Q-237 case 6 refused on the next call",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Q-237 case 7 refused on the next call",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Q-237 case 8 refused on the next call",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Q-237 case 9 refused on the next call",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Q-237 case 10 refused on the next call",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Q-237 case 11 refused on the next call",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Q-237 case 12 refused on the next call",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Q-237 case 13 refused on the next call",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Q-237 case 14 refused on the next call",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Q-237 case 15 refused on the next call",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Q-237 case 16 refused on the next call",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Q-237 case 17 refused on the next call",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Q-237 case 18 refused on the next call",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Q-237 case 19 refused on the next call",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Q-237 case 20 refused on the next call",
+   "ok": true,
+   "info": ""
+  },
+  {
+   "name": "Q-237 every key refused within 1 s (next call)",
+   "ok": true,
+   "info": "[17, 11, 33, 12, 15, 21, 12, 12, 17, 16, 10, 12, 14, 16, 10, 11, 16, 17, 11, 11]"
+  },
+  {
+   "name": "JRN-640 rejected and expired polls \u2192 401 LINK_REVOKED; history rejected + expired",
+   "ok": true,
+   "info": "(401, {'detail': 'This phone is not linked', 'code': 'LINK_REVOKED', 'request_id': '2bab54df10b541bc', 'error': {'code': 'LINK_REVOKED', 'message': 'This phone is not linked', 'details': [], 'request_id': '2bab54df10b541bc'}}, 401, {'detail': 'This phone is not linked', 'code': 'LINK_REVOKED', 'requ"
+  },
+  {
+   "name": "JRN-641 a 4th pending request \u2192 409, nothing created",
+   "ok": true,
+   "info": "[200, 200, 200, 409]"
+  },
+  {
+   "name": "JRN-641 a 4th linked phone \u2192 409 with a plain reason",
+   "ok": true,
+   "info": "(409, {'detail': 'You already have 3 linked phones \u2014 unlink one first', 'code': 'TOO_MANY_LINKED', 'request_id': '153dd19d09534bcf', 'error': {'code': 'TOO_MANY_LINKED', 'message': 'You already have 3 linked phones \u2014 unlink one first', 'details': [], 'request_id': '153dd19d09534bcf'}})"
+  },
+  {
+   "name": "JRN-642 second person on the same device \u2192 the old key ends, the new one works",
+   "ok": true,
+   "info": "(401, {'detail': 'This phone is not linked', 'code': 'LINK_REVOKED', 'request_id': '1451179620d24f3c', 'error': {'code': 'LINK_REVOKED', 'message': 'This phone is not linked', 'details': [], 'request_id': '1451179620d24f3c'}}, 200, {'name': 'Rajesh Kumar', 'role': 'Super Admin', 'company': {'name': "
+  },
+  {
+   "name": "JRN-643 Super Admin sees both lists, can_act false; acting \u2192 403",
+   "ok": true,
+   "info": "(200, [403, 403, 403, 403])"
+  },
+  {
+   "name": "JRN-644 TS7101 \u2192 404 on every owner-app route",
+   "ok": true,
+   "info": "[404, 404, 404, 404, 404, 404, 404, 404, 404, 404]"
+  },
+  {
+   "name": "JRN-647 catalog / reports / health \u2192 404",
+   "ok": true,
+   "info": "[404, 404, 404]"
+  },
+  {
+   "name": "JRN-645 over 10 a minute \u2192 429 SLOW_DOWN with Retry-After (Q-236 served over the limit = 0)",
+   "ok": true,
+   "info": "(0, ['36', '36', '36'])"
+  }
+ ],
+ "revoke_ms": [
+  17,
+  11,
+  33,
+  12,
+  15,
+  21,
+  12,
+  12,
+  17,
+  16,
+  10,
+  12,
+  14,
+  16,
+  10,
+  11,
+  16,
+  17,
+  11,
+  11
+ ],
+ "q236_pin_accepted_after_lock": 0,
+ "q237_max_ms": 33,
+ "q236_served_over_ip_limit": 0,
+ "links_made": 27,
+ "secrets": 60
+}

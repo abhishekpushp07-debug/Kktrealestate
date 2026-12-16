@@ -1,0 +1,5 @@
+{"round": 1, "tree": "pre", "p50_p95_ms": {"/api/auth/me": [2.91, 3.15], "/api/dashboard": [5.64, 6.1], "/api/projects": [8.39, 9.21], "/api/health": [1.7, 1.91]}}
+{"round": 1, "tree": "head", "p50_p95_ms": {"/api/auth/me": [2.95, 3.23], "/api/dashboard": [5.33, 5.86], "/api/projects": [8.3, 9.5], "/api/health": [1.53, 1.75]}}
+{"round": 2, "tree": "pre", "p50_p95_ms": {"/api/auth/me": [2.89, 3.28], "/api/dashboard": [5.71, 6.04], "/api/projects": [8.4, 9.59], "/api/health": [1.66, 1.86]}}
+{"round": 2, "tree": "head", "p50_p95_ms": {"/api/auth/me": [2.87, 3.14], "/api/dashboard": [5.26, 5.92], "/api/projects": [8.14, 9.72], "/api/health": [1.51, 1.7]}}
+EXIT 0

@@ -1,0 +1,27 @@
+{
+ "phase": "B3-r2", "passed": 11, "failed": 0,
+ "bugs": [],
+ "action_items": [
+  {"type": "rate_limit_blocked", "severity": "low", "detail": "b3-set-pin-temp-change-pin, b3-history-employee-activity and b3-signin-request-access need new staff requests created through the public ingress. The per-IP limit of 5 per hour returned 429 (curl with a fake X-Forwarded-For gave the same 429, which shows the spoof fix works). Re-run these three by name after the hourly window resets. Their backend tests (pin, history_privacy, request) passed this run."},
+  {"type": "note", "severity": "low", "detail": "Change PIN gives the current session a new access token in its response. The old token gets 401 SESSION_ENDED. The session continues as long as the UI uses the new token, which the passing 390px change-pin flow suggests it does. Tester note: my XFF login probe briefly used up the 10-per-60s login limit, which caused the first approve run to fail. The rerun after 70s passed."},
+  {"type": "covered_by_unit", "severity": "info", "detail": "'Taken code in any case' and 'Super Admin refused Set PIN on Owner' are covered by the builder's scratch-DB tests (spec deviation)."}
+ ],
+ "retest_needed": true,
+ "checks": [
+  {"criterion":"Approve from UI (B3-BUG-1)","name":"b3-approve-reject-requests","lane":"browser","status":"passed","evidence":"Rerun after the login-limit window: POST /approve 200 role 'tscheck-b3 FIN-2 only'. Row left the list. Phone login landed on reports, FIN-2 opened, FIN-1 refused (403)."},
+  {"criterion":"Approve from UI (B3-BUG-1)","name":"test_tscheck_b3_approve_reject.py","lane":"backend","status":"passed","evidence":"passed"},
+  {"criterion":"Wrong PIN counted once (B3-BUG-2)","name":"b3-wrong-pin-lock-unlock","lane":"browser","status":"passed","evidence":"One /auth/staff/login per try: 401 x4, then 423 on the 5th. Unlock worked."},
+  {"criterion":"Wrong PIN counted once (B3-BUG-2)","name":"test_tscheck_b3_lock.py","lane":"backend","status":"passed","evidence":"passed"},
+  {"criterion":"No IP spoof bypass (B3-BUG-3)","name":"test_tscheck_b3_session_end.py::test_xff_spoof_no_new_bucket_public","lane":"backend","status":"passed","evidence":"Public /api/auth/login hit 429 after the limit, and still 429 with X-Forwarded-For 8.8.4.4. curl to public /api/auth/staff/request with XFF 10.9.9.9 also gave 429 'Too many requests'."},
+  {"criterion":"No IP spoof bypass (B3-BUG-3)","name":"b3r2-health-client-ip-check","lane":"browser","status":"passed","evidence":"'Client IP check · source ingress hops (hops 2) · 23 distinct IPs in the last 50 sign-ins'; no client-ip-warning"},
+  {"criterion":"390px controls (B3-BUG-4)","name":"b3-phone-390-email-login","lane":"browser","status":"passed","evidence":"UNDER44 [] (no control under 44px); no sideways scroll"},
+  {"criterion":"Session ends at once after Set PIN","name":"test_tscheck_b3_session_end.py","lane":"backend","status":"passed","evidence":"After POST /staff/users/{id}/pin 200, the old token's GET /auth/me gave 401 SESSION_ENDED. The email user's token still gave 200. Change PIN: the token it re-issued gave 200, the other session gave 401."},
+  {"criterion":"Regression B3 set","name":"test_tscheck_b3_pin.py","lane":"backend","status":"flaky","evidence":"First run failed test_old_session_refresh_revoked_after_set_pin. The rerun passed 3/3."},
+  {"criterion":"Regression B3 set","name":"b3-backend-suite-others","lane":"backend","status":"passed","evidence":"company_code, request, powers_race, history_privacy, email_login all passed"},
+  {"criterion":"Regression B3 set","name":"b3-company-code-settings","lane":"browser","status":"passed","evidence":"warning and restore OK"},
+  {"criterion":"Regression B3 set","name":"b3-non-power-no-staff-controls","lane":"browser","status":"passed","evidence":"staff endpoints refused, no staff controls shown"},
+  {"criterion":"Regression B3 set","name":"b3-set-pin-temp-change-pin","lane":"browser","status":"blocked","evidence":"setup POST /api/auth/staff/request gave 429 (per-IP hourly limit, working as designed)"},
+  {"criterion":"Regression B3 set","name":"b3-history-employee-activity","lane":"browser","status":"blocked","evidence":"setup request gave 429, so no row was created (TypeError reading id)"},
+  {"criterion":"Regression B3 set","name":"b3-signin-request-access","lane":"browser","status":"blocked","evidence":"not run: the request limit was already used up"}
+ ]
+}

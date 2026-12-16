@@ -1,0 +1,14 @@
+{
+ "payments_before": 0,
+ "422_amount": {
+  "error_text": "Some details are missing or not valid.",
+  "form_kept": true,
+  "post": {
+   "key": "ca88d3bd-aaf0-4234-8abc-9698495473a8",
+   "changed": {
+    "amount": -1
+   },
+   "status": 422
+  }
+ }
+}

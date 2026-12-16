@@ -1,0 +1,104 @@
+COMMIT 4e69762:cb95b7d files: tests/test_frontend_guard_scan.py tests/test_frontend_history_scan.py tests/test_fuzz_walker.py tests/test_graph.py tests/test_hardening.py tests/test_hold_expiry_everywhere.py tests/test_home_bundle.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
+rootdir: /app/backend
+configfile: pytest.ini
+plugins: anyio-4.15.1, asyncio-1.4.0, xdist-3.8.0, platformdirs-4.13.5, locust-2.47.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+created: 2/2 workers
+2 workers [41 items]
+
+scheduling tests via LoadScopeScheduling
+
+tests/test_home_bundle.py::test_every_home_number_ties_to_its_list[today-admin@kkt.in] 
+tests/test_hardening.py::test_idempotency_replay_customer_create 
+[gw0] [  2%] PASSED tests/test_home_bundle.py::test_every_home_number_ties_to_its_list[today-admin@kkt.in] 
+tests/test_home_bundle.py::test_every_home_number_ties_to_its_list[today-accounts@kkt.in] 
+[gw1] [  4%] PASSED tests/test_hardening.py::test_idempotency_replay_customer_create 
+tests/test_hardening.py::test_payment_without_idempotency_key_rejected 
+[gw0] [  7%] PASSED tests/test_home_bundle.py::test_every_home_number_ties_to_its_list[today-accounts@kkt.in] 
+tests/test_home_bundle.py::test_every_home_number_ties_to_its_list[today-sales@kkt.in] 
+[gw1] [  9%] PASSED tests/test_hardening.py::test_payment_without_idempotency_key_rejected 
+tests/test_hardening.py::test_version_conflict_409 
+[gw0] [ 12%] PASSED tests/test_home_bundle.py::test_every_home_number_ties_to_its_list[today-sales@kkt.in] 
+tests/test_home_bundle.py::test_every_home_number_ties_to_its_list[today-siteengineer@kkt.in] 
+[gw1] [ 14%] PASSED tests/test_hardening.py::test_version_conflict_409 
+tests/test_hardening.py::test_405_uses_error_envelope 
+[gw0] [ 17%] PASSED tests/test_home_bundle.py::test_every_home_number_ties_to_its_list[today-siteengineer@kkt.in] 
+tests/test_home_bundle.py::test_every_home_number_ties_to_its_list[month-admin@kkt.in] 
+[gw1] [ 19%] PASSED tests/test_hardening.py::test_405_uses_error_envelope 
+tests/test_hardening.py::test_mongo_validators_reject_bad_docs 
+[gw0] [ 21%] PASSED tests/test_home_bundle.py::test_every_home_number_ties_to_its_list[month-admin@kkt.in] 
+tests/test_home_bundle.py::test_every_home_number_ties_to_its_list[month-accounts@kkt.in] 
+[gw1] [ 24%] PASSED tests/test_hardening.py::test_mongo_validators_reject_bad_docs 
+tests/test_hardening.py::test_regression_anchor_story 
+[gw0] [ 26%] PASSED tests/test_home_bundle.py::test_every_home_number_ties_to_its_list[month-accounts@kkt.in] 
+tests/test_home_bundle.py::test_every_home_number_ties_to_its_list[month-sales@kkt.in] 
+[gw1] [ 29%] PASSED tests/test_hardening.py::test_regression_anchor_story 
+tests/test_hardening.py::test_integrity_report_clean 
+[gw0] [ 31%] PASSED tests/test_home_bundle.py::test_every_home_number_ties_to_its_list[month-sales@kkt.in] 
+tests/test_home_bundle.py::test_every_home_number_ties_to_its_list[month-siteengineer@kkt.in] 
+[gw1] [ 34%] PASSED tests/test_hardening.py::test_integrity_report_clean 
+tests/test_hardening.py::test_public_api_leak_scan 
+[gw0] [ 36%] PASSED tests/test_home_bundle.py::test_every_home_number_ties_to_its_list[month-siteengineer@kkt.in] 
+tests/test_home_bundle.py::test_every_home_number_ties_to_its_list[fy-admin@kkt.in] 
+[gw1] [ 39%] PASSED tests/test_hardening.py::test_public_api_leak_scan 
+tests/test_hardening.py::test_bypass_token_not_in_env_files 
+[gw0] [ 41%] PASSED tests/test_home_bundle.py::test_every_home_number_ties_to_its_list[fy-admin@kkt.in] 
+tests/test_home_bundle.py::test_every_home_number_ties_to_its_list[fy-accounts@kkt.in] 
+[gw1] [ 43%] PASSED tests/test_hardening.py::test_bypass_token_not_in_env_files 
+tests/test_hold_expiry_everywhere.py::test_flat_status_and_bulk_status_refuse_hold_without_expiry 
+[gw0] [ 46%] PASSED tests/test_home_bundle.py::test_every_home_number_ties_to_its_list[fy-accounts@kkt.in] 
+tests/test_home_bundle.py::test_every_home_number_ties_to_its_list[fy-sales@kkt.in] 
+[gw1] [ 48%] PASSED tests/test_hold_expiry_everywhere.py::test_flat_status_and_bulk_status_refuse_hold_without_expiry 
+tests/test_hold_expiry_everywhere.py::test_transfer_refuses_old_unit_on_hold_without_expiry 
+[gw0] [ 51%] PASSED tests/test_home_bundle.py::test_every_home_number_ties_to_its_list[fy-sales@kkt.in] 
+tests/test_home_bundle.py::test_every_home_number_ties_to_its_list[fy-siteengineer@kkt.in] 
+[gw1] [ 53%] PASSED tests/test_hold_expiry_everywhere.py::test_transfer_refuses_old_unit_on_hold_without_expiry 
+tests/test_hold_expiry_everywhere.py::test_hold_doc_refuses_without_expiry 
+[gw0] [ 56%] PASSED tests/test_home_bundle.py::test_every_home_number_ties_to_its_list[fy-siteengineer@kkt.in] 
+tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[admin@kkt.in-None] 
+[gw1] [ 58%] PASSED tests/test_hold_expiry_everywhere.py::test_hold_doc_refuses_without_expiry 
+[gw0] [ 60%] PASSED tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[admin@kkt.in-None] 
+tests/test_hold_expiry_everywhere.py::test_second_reseed_while_one_runs_is_409 
+tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[accounts@kkt.in-expected1] 
+[gw1] [ 63%] PASSED tests/test_hold_expiry_everywhere.py::test_second_reseed_while_one_runs_is_409 
+tests/test_graph.py::test_graph_project_booking_customer_shapes 
+[gw0] [ 65%] PASSED tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[accounts@kkt.in-expected1] 
+tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[sales@kkt.in-expected2] 
+[gw1] [ 68%] PASSED tests/test_graph.py::test_graph_project_booking_customer_shapes 
+tests/test_graph.py::test_graph_masks_for_sales_and_hides_privileged_sections 
+[gw1] [ 70%] PASSED tests/test_graph.py::test_graph_masks_for_sales_and_hides_privileged_sections 
+tests/test_graph.py::test_graph_zero_access_403_and_unknown_entity_422 
+[gw0] [ 73%] PASSED tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[sales@kkt.in-expected2] 
+tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[siteengineer@kkt.in-expected3] 
+[gw1] [ 75%] PASSED tests/test_graph.py::test_graph_zero_access_403_and_unknown_entity_422 
+tests/test_frontend_history_scan.py::test_every_entity_surface_has_history_control 
+[gw1] [ 78%] PASSED tests/test_frontend_history_scan.py::test_every_entity_surface_has_history_control 
+tests/test_frontend_history_scan.py::test_no_legacy_coarse_codes_in_frontend 
+[gw1] [ 80%] PASSED tests/test_frontend_history_scan.py::test_no_legacy_coarse_codes_in_frontend 
+tests/test_fuzz_walker.py::test_write_routes_never_500 
+[gw0] [ 82%] PASSED tests/test_home_bundle.py::test_role_widgets_are_enforced_server_side[siteengineer@kkt.in-expected3] 
+tests/test_home_bundle.py::test_ageing_widget_equals_outstanding_report_to_the_rupee 
+[gw1] [ 85%] PASSED tests/test_fuzz_walker.py::test_write_routes_never_500 
+tests/test_fuzz_walker.py::test_error_envelope_uniform 
+[gw0] [ 87%] PASSED tests/test_home_bundle.py::test_ageing_widget_equals_outstanding_report_to_the_rupee 
+tests/test_home_bundle.py::test_one_widget_failure_is_isolated 
+[gw0] [ 90%] PASSED tests/test_home_bundle.py::test_one_widget_failure_is_isolated 
+tests/test_home_bundle.py::test_saved_and_reset_layout_reach_the_bundle_at_once 
+[gw1] [ 92%] PASSED tests/test_fuzz_walker.py::test_error_envelope_uniform 
+tests/test_frontend_guard_scan.py::test_mutation_buttons_are_permission_guarded 
+[gw1] [ 95%] PASSED tests/test_frontend_guard_scan.py::test_mutation_buttons_are_permission_guarded 
+[gw0] [ 97%] PASSED tests/test_home_bundle.py::test_saved_and_reset_layout_reach_the_bundle_at_once 
+tests/test_home_bundle.py::test_zero_bounced_drill_reads_zero 
+[gw0] [100%] PASSED tests/test_home_bundle.py::test_zero_bounced_drill_reads_zero 
+
+=============================== warnings summary ===============================
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 41 passed, 2 warnings in 52.45s ========================
+======================= 41 passed, 2 warnings in 52.45s ========================

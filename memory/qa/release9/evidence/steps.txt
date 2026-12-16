@@ -1,0 +1,26 @@
+RUN on aa8f682 19:29:04
+STEP docs DONE 19:30:23 docs match the code
+STEP env DONE 19:30:24 required R8 11 r9 11 new:  deps: 
+STEP golden DONE 19:36:41 recorded 4dd911f: base + base2 + noise 2026-12-10T19:34:29Z | 384 responses compared: 0 differences, 0 added fields, 8 order-only lists
+STEP fin DONE 19:39:02 noise: 0 paths (0 values) -> /root/kkt_golden/fin_noise.json | 396 responses compared: 26 differences, 0 added fields, 29 order-only lists
+RUN on fc8696e 21:06:13
+RUN on fc8696e 21:54:33
+STEP static DONE 21:55:57 49 passed, 2 warnings in 55.28s
+STEP mx1 DONE 22:37:13 1 passed, 1 warning in 255.70s (0:04:15)
+STEP mx2 DONE 22:41:56 1 passed, 1 warning in 252.67s (0:04:12)
+STEP mx3 DONE 22:46:45 1 passed, 1 warning in 258.95s (0:04:18)
+STEP iso_preview DONE 22:48:08 
+STEP iso_vol DONE 22:52:43 {"src": "/root/kkt_db_backups/kkt_volume.archive.gz:kkt_volume", "stamp": "done", "seed": [{"code": "TS7531", "counts": {"projects": 2, "blocks": 2, "flats": 12, "customers": 5, "bookings": 5, "payments": 10, "demands": 6, "waivers": 1, "refunds": 1, "documents": 2, "files": 0, "leads": 5, "site_visits": 5, "users": 4, "notifications": 41, "audit_logs": 116}, "errors": 0}, {"code": "TS7642", "counts": {"projects": 2, "blocks": 2, "flats": 12, "customers": 5, "bookings": 5, "payments": 10, "demands": 6, "waivers": 1, "refunds": 1, "documents": 2, "files": 0, "leads": 5, "site_visits": 5, "users": 4, "notifications": 41, "audit_logs": 116}, "errors": 0}], "proof_stdout": "# Isolation proof \u2014 PASS\n\nCompanies: KKT, TS7531, TS7642\nGET routes: 386 in OpenAPI, 62 excluded (reasons in JSON), coverage 100%; answers {'200': 1268, '404': 840, '401': 34, '422': 144, '403': 306}\nLeaks (ids / numbers / names / phones / emails / amounts / file names): 0\nSearch / filter calls with the other company's name and ids: 816\nId write routes (update / delete / actions / files) with other companies' ids: 1960 of 1960 (100%); 2xx answers: 0; answers {'404': 1334, '422': 174, '400': 12, '409': 6, '403': 434}\nPer-company digests changed by the write attack: {'KKT': {}, 'TS7531': {}, 'TS7642': {}}\nReport caches A\u2192B\u2192A: 40 routes; A changed 0; B saw A 0\nBackground jobs run per company: 15 (0 errors)\nOwnership: 184704 references checked, 0 cross-company\nNumbering per company: {'TS7531': {'bookings': {'first': 1, 'count': 5, 'gapless': True}, 'payments': {'first': 1, 'count': 10, 'gapless': True}}, 'TS7642': {'bookings': {'first': 1, 'count': 5, 'gapless': True}, 'payments': {'first': 1, 'count': 10, 'gapless': True}}}\nSuspend B: {'suspend': 200, 'b_after': 401, 'a_after': 200, 'reactivate': 200, 'ok': True}\nOwn signed links open (no session), moved c= refused: {'KKT': {'file_own': 307, 'same_bytes': True, 'moved_to_other_file': 403, 'c_changed': 403}, 'TS7531': {'file_own': 307, 'same_bytes': True, 'moved_to_other_file': 403, 'c_changed': 403}, 'TS7642': {'file_own': 307, 'same_bytes': True, 'moved_to_other_file': 403, 'c_changed': 403}, 'ok': True}\nPlatform-only as A: {'/admin/backups': 403, '/admin/ops': 403, '/admin/scope': 403, '/platform/companies': 403}\n5xx / errors: 0\nOwner-app cache A\u2192B\u2192A (OA2): None\n\n", "proof_stderr": "", "PASS": true}
+STEP p5_app DONE 22:53:16 FAILED: none
+STEP p5_web DONE 22:53:33 a4: Q-156 leaks: 0 EXIT 0  a5: IndexError: list index out of range EXIT 1  a6: IndexError: list index out of range EXIT 1  
+STEP speed1 DONE 22:59:43 { ok: 1, dropped: 'kkt_r3ab_cur' }
+STEP speed2 DONE 23:05:52 { ok: 1, dropped: 'kkt_r3ab_cur' }
+STEP speed3 DONE 23:11:57 { ok: 1, dropped: 'kkt_r3ab_cur' }
+STEP speed_ctl DONE 23:18:12 { ok: 1, dropped: 'kkt_r3ab_cur' }
+STEP q252 DONE 23:27:00 {'all_change_pct': 9.4, 'load_calls': {'429': 637, '200': 2543}}
+STEP rr DONE 23:35:02 3/3 PASS
+STEP boot DONE 23:39:40 {"src": "kkt_r5_src", "demo_marker_removed": 1, "release5_live": {"boot_s": 13.4, "stamp": {"state": "done", "stamped": 5235, "failed": [], "backup": {"verified": true, "kind": "local", "path": "/tmp/
+STEP oahealth DONE 23:41:18 0 /api/health 200 /api/owner-app/v1/health 200 /api/openapi.json 200 server log Traceback lines: 1 
+STEP scans DONE 23:47:19 literals: files 311 · literals with a word 234 · forbidden left show ; api_TS7404: routes 324 · docs 79 · forbidden shown 0 · stored codes 1 ; api_TS7505: routes 324 · docs 79 · forbidden shown 0 · stored codes 1 ; screens_TS7303: screens 49 · forbidden shown 0 · errors 0 ; screens_TS7505: screens 49 · forbidden shown 0 · errors 0 ; cx_invisible_TS7303: {"who": "TS7303", "api": {"/me": 404, "/open": 404, "/settin ; cx_invisible_TS7505: {"who": "TS7505", "api": {"/me": 404, "/open": 404, "/settin ; oa_invisible_TS7303: {"who": "TS7303", "api": {"/v1/link": 404, "/v1/me": 404, "/ ; oa_invisible_TS7404: {"who": "TS7404", "api": {"/v1/link": 404, "/v1/me": 404, "/ ; oa_invisible_TS7505: {"who": "TS7505", "api": {"/v1/link": 404, "/v1/me": 404, "/ ; mc4_tieouts: TS7202: Q-211 5 bookings, 0 disagree · Q-210 0 bookings wit ; 
+R9 GATE DONE 23:47:19
+STEP p5_web2 DONE 23:48:56 a4: Q-156 leaks: 0 EXIT 0  a5: Q-159 leaks: 0 EXIT 0  a6: Q-162 leaks: 0 EXIT 0  

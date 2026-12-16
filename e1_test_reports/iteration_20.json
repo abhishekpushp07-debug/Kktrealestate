@@ -1,0 +1,2 @@
+{"passed":1,"failed":0,"bugs":[],"action_items":[],"retest_needed":false,
+"checks":[{"criterion":"System Health new lines (JRN-232/234/235/236/237/238)","name":"3ir-system-health-new-lines","lane":"browser","status":"passed","evidence":"Transaction mode: ordered-writes+compensation; Holds without a future expiry: none; Report too large to keep ready: none; Booking lease renewed: 0 times; Off-cluster backup: 21/11/2026 2:00:07 am · 86.9 MB; Indexes with 0 accesses (kept, for review): 51"}]}

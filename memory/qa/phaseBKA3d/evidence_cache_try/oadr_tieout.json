@@ -1,0 +1,105 @@
+{
+ "figures": 487,
+ "differences": 0,
+ "diff_samples": [],
+ "drill_calls": 529,
+ "drill_pages": 529,
+ "max_drill_page_bytes": 60453,
+ "drill_pages_over_100kb": 0,
+ "max_report_page_bytes": 60104,
+ "report_pages_over_100kb": 0,
+ "lost_or_repeated": 0,
+ "status_mismatch": [],
+ "p5_hits": [],
+ "per_report": {
+  "FIN-1": {
+   "figures": 20,
+   "rows": 512,
+   "differences": 0
+  },
+  "FIN-2": {
+   "figures": 87,
+   "rows": 1678,
+   "differences": 0
+  },
+  "FIN-3": {
+   "figures": 132,
+   "rows": 2883,
+   "differences": 0
+  },
+  "INV-1": {
+   "figures": 50,
+   "rows": 1715,
+   "differences": 0
+  },
+  "PRJ-1": {
+   "figures": 20,
+   "rows": 212,
+   "differences": 0
+  },
+  "CUS-1": {
+   "figures": 166,
+   "rows": 5642,
+   "differences": 0
+  },
+  "SAL-1": {
+   "figures": 12,
+   "rows": 176,
+   "differences": 0
+  }
+ },
+ "figures_without_token": [],
+ "booking_id": {
+  "added": 255,
+  "wrong": 0,
+  "missing": 0,
+  "not_last": 0,
+  "bytes_differ": 0
+ },
+ "flat_numbers_set_aside": [
+  "P5"
+ ],
+ "owner_vs_accounts_fin1_tokens": [
+  8,
+  8
+ ],
+ "refusals": {
+  "borrowed_owner_token_on_accounts_phone": {
+   "status": 422,
+   "code": "BAD_DRILL",
+   "rows": false
+  },
+  "owner_token_on_another_owner_phone": {
+   "status": 422,
+   "code": "BAD_DRILL",
+   "rows": false
+  },
+  "fin1_token_on_fin3": {
+   "status": 422,
+   "code": "BAD_DRILL",
+   "rows": false
+  },
+  "changed_token": {
+   "status": 422,
+   "code": "BAD_DRILL",
+   "rows": false
+  },
+  "another_company_token": {
+   "status": 422,
+   "code": "BAD_DRILL",
+   "rows": false
+  },
+  "expired_token": {
+   "status": 422,
+   "code": "BAD_DRILL",
+   "rows": false
+  },
+  "control_fresh_token_signed_the_same_way": {
+   "status": 200,
+   "code": null,
+   "rows": true
+  },
+  "PASS": true
+ },
+ "PASS": true
+}

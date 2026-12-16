@@ -1,0 +1,160 @@
+{
+ "iteration": 50,
+ "phase": "A2",
+ "mode": "generate",
+ "passed": 13,
+ "failed": 3,
+ "retest_needed": true,
+ "bugs": [
+  {
+   "severity": "high",
+   "title": "CUS-2 score-band drill is broken: the frontend sends by='score', but the backend rejects it with 422",
+   "criterion": "JRN-427/428 (band drill lists exactly its customers) + JRN-434 (cube drills open their rows)",
+   "evidence": "Browser a2-cus2-score-band-drill: clicking pw-kpi-A sends POST /api/powerful/cus/CUS-2/drill and gets 422 {\"detail\":\"by: String should match pattern '^(tower|project|all|day|bank|mode|kind|band|booking|flow|month|rate|bucket|customer|type)$'\",\"code\":\"VALIDATION_ERROR\"}. The page error is 'Request failed with status code 422' and no pw-drill panel opens. Backend test test_cus2_scores_classic_and_drill fails the same way on cdrill(c,'CUS-2','score','A'). Source: frontend/src/pages/powerful/Cus2.jsx:34 sends onDrill({by:'score'}), and routers/powerful.py DrillBody.by has no 'score' in its pattern. Before the drill step the score checks pass: every customer with a due bill has the right A-E band for its on-time %, and the on-time % equals /reports/v3/payment-behaviour.",
+   "suggested_fix": "Add 'score' to the DrillBody.by regex (or map the frontend to an accepted key), and make sure the cus2 drill handler filters rows by k_score."
+  },
+  {
+   "severity": "low",
+   "title": "CUS Excel workbooks have no 'Data' sheet (journeys: 'a sheet per table plus Data')",
+   "criterion": "JRN-425/438 Royal PDF/Excel for CUS-1..5",
+   "evidence": "test_cus2_to_5_pdf_and_excel. Sheet names: CUS-1 ['Overview','Customers','Statement book','Directory','Insights'], CUS-3 ['Overview','Call now','This week','Watch','Promises','All'], CUS-5 ['Overview','Cancellations','Refunds','Transfers','Waivers']. None has a 'Data' sheet. FIN-1/FIN-3 also have none, so this may be a convention the house style never had. Everything else in that test passes: CUS-2..5 PDFs carry 'Page x of y' and the filter line on every page; every workbook has frozen panes and a crown title row.",
+   "suggested_fix": "Either add a flat 'Data' sheet to the CUS exports or change the journey wording."
+  }
+ ],
+ "action_items": [
+  {
+   "type": "fixture_note",
+   "severity": "low",
+   "detail": "The one allowed Rs 1,000 tscheck UPI Account receipt was recorded: KKT/2627/51466 on BK-2526-3881, marker in e1_tests/tscheck_a2_receipt.json. CUS-1 showed received +Rs 1,000 at once (before/after delta asserted). That booking owed only Other charges and nothing on the Account share, so the receipt went to advance held (+Rs 1,000, net -Rs 1,000) and its due stayed the same. That is correct ledger behaviour, but the '-Rs 1,000 due on that booking' path of JRN-437 was not exercised. With the one-receipt cap it needs a human, or a next pass on a booking with Account due."
+  },
+  {
+   "type": "fixture_note",
+   "severity": "low",
+   "detail": "For the permission gate (JRN-433) I created role 'tscheck-a2-nocanc-29c5a2' (the Accounts (Account only) permissions minus reports.cancellations_refunds.view) and user tscheck-a2-29c5a2@kkt.in, recorded in e1_tests/tscheck_a2_gate_user.json. No seeded account was changed."
+  },
+  {
+   "type": "regression_drift",
+   "severity": "low",
+   "detail": "Two A1 fixed-number assertions drifted only because of new receipts; no FIN figure regressed. test_tscheck_a1_fin2 / a1-fin2-collections-cheques: collected is up Rs 1,000 from this pass's receipt (the browser regex now also accepts 2,51,02,903). test_tscheck_a1_fin4_gst: one extra invoice, KKT/2627/51465, from the builder's freshness receipt. Re-baseline test_tscheck_a1_fin2.py and test_tscheck_a1_fin4_gst.py. All 7 A1 FIN browser checks pass when rerun by name."
+  }
+ ],
+ "checks": [
+  {
+   "criterion": "JRN-422 Open Customers + Financials unchanged",
+   "name": "test_tscheck_a2_shell_fin.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "GET /api/powerful/meta sections [fin,cus], cus reports CUS-1..5; POST /powerful/fin/FIN-1..5 totals identical to the A1 route; POST /powerful/zzz/FIN-1 -> 404"
+  },
+  {
+   "criterion": "JRN-422 Open Customers + Financials unchanged",
+   "name": "a2-sections-cus1-tabs",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Section switcher shows Financials | Customers. CUS-1 tabs read [Overview, Statement book, Customers, Directory, Insights]. Crown is rgb(20,59,140) sapphire with a silver radial. Balance due shows 13.67 Cr. Blocks: Regular then Family. The Family cube drill lists Ajay Malhotra; its row opens /bookings/:id, and the Statement book card opens /customers/6d8d0168..."
+  },
+  {
+   "criterion": "JRN-422 Financials unchanged (A1 regression)",
+   "name": "a1-fin1-opens-ties-ledger, a1-fin1-filters-saved-view, a1-fin2-collections-cheques, a1-fin3-dues-ageing, a1-fin4-gst-register, a1-fin5-forecast",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "All rerun by name and pass. FIN-1 shows Balance due 13.67 Cr and net 13.55 Cr, and the old saved view restores towers A,B. fin2 shows 2,51,02,903; the regex was widened for this pass's +Rs 1,000 receipt. The A1 backend suite gives 24/26: 2 fixed-number drifts from new receipts, see action_items."
+  },
+  {
+   "criterion": "JRN-423/424 CUS-1 ties + Regular then Family",
+   "name": "test_tscheck_a2_cus1_ties.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "CUS-1 due/advance/net == FIN-1 with no filter and with customer_type=Regular. 79 customers / 85 bookings. Regular rows sorted before Family; the Family block holds only Ajay Malhotra, with its own due. For 3 sampled customers, billed/received+waived/due match /customers/:id booking summaries, and billed/received/waived/net match /reports/v3/customer-statement to the paisa. admin and accounts.ao see the same customer code set."
+  },
+  {
+   "criterion": "JRN-425/438 Royal PDF/Excel for CUS-1..5",
+   "name": "test_tscheck_a2_exports.py",
+   "lane": "backend",
+   "status": "failed",
+   "evidence": "PASS: CUS-1 PDF renders directly (200 %PDF) with more than 79 pages, contents, 'Page i of n' on every page, the filter line on every page, Family customer in the book. ?background=true -> 202 with job id. CUS-2..5 PDFs: Page x of y and 'Shree Ganesh' filter line on every page. All xlsx have frozen panes and a crown title. FAIL: no 'Data' sheet in any CUS workbook (low bug)."
+  },
+  {
+   "criterion": "JRN-425/438 Royal PDF/Excel for CUS-1..5",
+   "name": "a2-cus4-cus5-and-exports",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "CUS-4 PDF button downloads CUS-4-KYC-and-Documents-Readiness-2026-11-28.pdf; Excel button downloads the .xlsx."
+  },
+  {
+   "criterion": "JRN-427/428 CUS-2 scores and honest promises",
+   "name": "test_tscheck_a2_cus2_promises.py",
+   "lane": "backend",
+   "status": "failed",
+   "evidence": "test_cus2_scores_classic_and_drill: score bands and on-time % vs classic payment-behaviour pass, broken_promises == 'Promise dates are not recorded yet', then POST /powerful/cus/CUS-2/drill by=score -> 422 VALIDATION_ERROR. test_cus3_promises_tab_and_missed_promises passes: missed_promises is the exact honest string, and the promises list has Vikash Jha B-601 BK-2627-3247 with a note."
+  },
+  {
+   "criterion": "JRN-427/428 CUS-2 scores and honest promises",
+   "name": "a2-cus2-score-band-drill",
+   "lane": "browser",
+   "status": "failed",
+   "evidence": "pw-kpi-broken reads 'Promise dates are not recorded yet'. Clicking pw-kpi-A gets drill 422; the page error is 'Request failed with status code 422' and no drill panel opens (high bug)."
+  },
+  {
+   "criterion": "JRN-429 CUS-3 call bands",
+   "name": "test_tscheck_a2_cus3_bands.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "For admin and accounts.ao: call_now_amount == FIN-3 totals.overdue, and the sum of card dues == FIN-3 due. Each booking appears once. Call now == overdue>0. Ordered by band then overdue desc. Every card has a contact or 'No contact recorded', plus sales, oldest_age and about."
+  },
+  {
+   "criterion": "JRN-429 CUS-3 call bands",
+   "name": "a2-cus3-call-cards",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Call now: 23 bookings, 2.52 Cr, 'Promise dates are not recorded yet'. Vikash Jha card: B-601, Overdue 49.91 L, oldest bill 92 days, note 'promised to pay after the Diwali bonus', 'No contact recorded', Neha Singh, tel:+91... link. Shown on the Promises tab. Open booking goes to /bookings/:id; the name goes to /customers/:id."
+  },
+  {
+   "criterion": "JRN-430/431 CUS-4 readiness + CUS-5",
+   "name": "test_tscheck_a2_cus45.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "items_list holds all 8 required items. Hema Sinha C-904 BK-2627-3290 is 100% complete. Every row has present = count of ticks and pct = present/required. No PAN/12-digit Aadhaar pattern anywhere in CUS-1..5 JSON. CUS-5 cancellations, refunds owed/paid, forfeited and transfers equal /reports/v3/cancelled-customers, and waivers equal /reports/waiver-register approved_paise. Rows carry date/reason/deal/received/forfeited/refund/by. Refunds have approved_by. Transfers read 'Flat transfer (same customer)' with a from→to flat. Waivers have WV- no., CN, requested/approved by."
+  },
+  {
+   "criterion": "JRN-430/431 CUS-4 readiness + CUS-5",
+   "name": "a2-cus4-cus5-and-exports",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Customers × documents tab: Hema Sinha C-904 has 9 ticks, 100 %. No PAN/Aadhaar pattern on screen. CUS-5 tabs show 'Flat transfer (same customer)', WV- numbers and 'Cancelled by'."
+  },
+  {
+   "criterion": "JRN-432/433 Account figures only + permission gate",
+   "name": "test_tscheck_a2_account_only.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "As accounts.ao: account_only true; 0 P5/Cash/Counter hits (customer names exempt) across CUS-1..5 JSON, PDF text, xlsx cells and the CUS-1 customer drill. CUS-5 refunds owed 94122100 / paid 15513900; forfeited absent; cancellation amounts absent; no P5 waivers. As tscheck-a2 user without reports.cancellations_refunds.view: CUS-5 missing from meta, CUS-5 run/drill/pdf/xlsx -> 403, CUS-1 -> 200."
+  },
+  {
+   "criterion": "JRN-432/433 Account figures only + permission gate",
+   "name": "a2-account-only-and-cus5-gate",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "accounts.ao CUS-5 shows the 'Account figures' badge, refunds owed 9.41 L / paid 1.55 L, and no P5/Cash/Counter/Forfeit text. The tscheck gate user's Customers hub shows CUS-4 but has 0 CUS-5 tiles."
+  },
+  {
+   "criterion": "JRN-434/436/437 drills, phone, freshness",
+   "name": "test_tscheck_a2_fresh.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "First run: POST /api/payments (Account UPI Rs 1,000, tscheck-a2-receipt) -> 2xx, KKT/2627/51466. CUS-1 received delta +100000 paise immediately. Rerun: receipt present; on that booking advance >= 100000 and net = due - advance; CUS-1 still ties FIN-1. The due-reduction path was not exercised (see action_items)."
+  },
+  {
+   "criterion": "JRN-434/436/437 drills, phone, freshness",
+   "name": "a2-phone-390-cus-tabs",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "At 390x844 every tab of CUS-1..5 has scrollWidth <= 390 (bad=[]). The Filters button opens a sheet with Apply."
+  }
+ ],
+ "notes": [
+  "16 backend tests across 8 files under /app/backend/e1_tests/test_tscheck_a2_*.py (shared helpers in _a2.py); 14 passed, 2 failed (confirmed on rerun, not flaky).",
+  "Browser checks are new a2-* (6) plus the A1 FIN regression rerun by name (6 FIN checks counted in one entry). Counts are over checks[] entries.",
+  "CUS-3/4/5 have no cube drill handlers in the frontend (only links), so 'cube drills' for those were verified via card/row navigation only."
+ ]
+}

@@ -1,0 +1,52 @@
+STEP flood_main_w1 DONE 04:19:51 FAIL 0.0333 {'200': 1, '429': 29} {'401': 3066, '429': 37483} {'200': 255} 0  tb=1
+STEP flood_r5_w1_1 DONE 04:22:07 PASS 1.0 {'200': 43} {'401': 40732, '429': 3419} {'200': 265} 0  tb=1
+STEP flood_r5_w1_2 DONE 04:24:23 PASS 1.0 {'200': 43} {'401': 42197, '429': 3535} {'200': 270} 0  tb=1
+STEP flood_r5_w1_3 DONE 04:26:39 PASS 1.0 {'200': 43} {'401': 41846, '429': 3251} {'200': 258} 0  tb=1
+STEP flood_r5_w2_1 DONE 04:28:56 PASS 1.0 {'200': 42} {'401': 42877, '429': 2108} {'200': 283} 0  tb=2
+STEP flood_r5_w2_2 DONE 04:31:13 PASS 1.0 {'200': 44} {'401': 42708, '429': 2273} {'200': 263} 0  tb=2
+STEP flood_r5_w2_3 DONE 04:33:26 PASS 1.0 {'200': 44} {'401': 43783, '429': 1988} {'200': 265} 0  tb=2
+STEP unlink_r5_w1_1 DONE 04:35:54 PASS 0.3438 {'200': 22, '401': 42} {'401': 62687, '429': 3248} {'200': 355} 0 {'status': 200, 'calls_after': 42, 'after': {'401 LINK_REVOKED': 42}} tb=1
+STEP unlink_r5_w2_1 DONE 04:38:29 PASS 0.3438 {'200': 22, '401': 42} {'401': 60558, '429': 2042} {'200': 340} 0 {'status': 200, 'calls_after': 42, 'after': {'401 LINK_REVOKED': 42}} tb=2
+STEP unlink_r5_w2_2 DONE 04:41:02 PASS 0.3438 {'200': 22, '401': 42} {'401': 61612, '429': 2168} {'200': 356} 0 {'status': 200, 'calls_after': 42, 'after': {'401 LINK_REVOKED': 42}} tb=2
+STEP restart_r5_w1_1 DONE 04:44:13 health_up_after_restart=4.7s first={"seconds_to_200":0.96,"tries":1,"seen":{"200":1},"PASS":true} flood={'0': 1966, '401': 115947, '429': 7707} tb=1
+STEP restart_r5_w1_2 DONE 04:47:24 health_up_after_restart=4.3s first={"seconds_to_200":0.77,"tries":1,"seen":{"200":1},"PASS":true} flood={'0': 1901, '401': 115061, '429': 7888} tb=1
+STEP restart_r5_w2_1 DONE 04:50:38 health_up_after_restart=4.6s first={"seconds_to_200":0.93,"tries":1,"seen":{"200":1},"PASS":true} flood={'0': 2023, '401': 115919, '429': 6166} tb=2
+STEP restart_r5_w2_2 DONE 04:53:48 health_up_after_restart=4.6s first={"seconds_to_200":1.02,"tries":1,"seen":{"200":1},"PASS":true} flood={'0': 1999, '401': 116539, '429': 6299} tb=2
+STEP restart_fresh_r5_w1_1 DONE 04:57:00 health_up_after_restart=4.7s first={"seconds_to_200":0.98,"tries":1,"seen":{"200":1},"PASS":true} flood={'0': 1977, '401': 11590, '429': 109584} tb=1
+STEP restart_fresh_r5_w1_2 DONE 05:00:12 health_up_after_restart=4.7s first={"seconds_to_200":0.95,"tries":1,"seen":{"200":1},"PASS":true} flood={'0': 1967, '401': 11650, '429': 108978} tb=1
+STEP restart_fresh_r5_w1_3 DONE 05:03:22 health_up_after_restart=4.7s first={"seconds_to_200":0.92,"tries":1,"seen":{"200":1},"PASS":true} flood={'0': 1968, '401': 11678, '429': 109711} tb=1
+STEP restart_fresh_r5_w2_1 DONE 05:06:35 health_up_after_restart=4.6s first={"seconds_to_200":1.08,"tries":1,"seen":{"200":1},"PASS":true} flood={'0': 2012, '401': 24616, '429': 88109} tb=2
+STEP restart_fresh_r5_w2_2 DONE 05:09:46 health_up_after_restart=4.6s first={"seconds_to_200":1.09,"tries":1,"seen":{"200":1},"PASS":true} flood={'0': 1967, '401': 24558, '429': 90098} tb=2
+STEP restart_fresh_r5_w2_3 DONE 05:12:59 health_up_after_restart=4.8s first={"seconds_to_200":1.21,"tries":1,"seen":{"200":1},"PASS":true} flood={'0': 2011, '401': 25079, '429': 90079} tb=2
+STEP burst_r5_w1_1 DONE 05:15:35 PASS {'one_device_140': ({'200': 17, '429': 403}, {'200': 698}, {}), 'many_20x10': ({'200': 60, '429': 540}, {'200': 886}, {})}
+STEP burst_r5_w1_2 DONE 05:18:11 PASS {'one_device_140': ({'200': 22, '429': 398}, {'200': 690}, {}), 'many_20x10': ({'200': 56, '429': 544}, {'200': 877}, {})}
+STEP burst_r5_w1_3 DONE 05:20:46 PASS {'one_device_140': ({'200': 23, '429': 397}, {'200': 693}, {}), 'many_20x10': ({'200': 60, '429': 540}, {'200': 865}, {})}
+STEP burst_r5_w2_1 DONE 05:23:24 PASS {'one_device_140': ({'200': 58, '429': 362}, {'200': 1210}, {}), 'many_20x10': ({'200': 141, '429': 459}, {'200': 1445}, {})}
+STEP burst_r5_w2_2 DONE 05:26:00 PASS {'one_device_140': ({'200': 52, '429': 368}, {'200': 1226}, {}), 'many_20x10': ({'200': 135, '429': 465}, {'200': 1461}, {})}
+STEP burst_r5_w2_3 DONE 05:28:37 PASS {'one_device_140': ({'200': 56, '429': 364}, {'200': 1233}, {}), 'many_20x10': ({'200': 145, '429': 455}, {'200': 1437}, {})}
+STEP ov_w1_run1 DONE 05:31:36 PASS {'429': 258, '200': 237} noresp=0
+STEP ov_w1_run2 DONE 05:34:34 PASS {'429': 255, '200': 240} noresp=0
+STEP ov_w1_run3 DONE 05:37:33 PASS {'429': 259, '200': 236} noresp=0
+STEP ov_w2_run1 DONE 05:40:44 PASS {'429': 189, '200': 441} noresp=0
+STEP ov_w2_run2 DONE 05:43:55 PASS {'429': 126, '200': 428} noresp=0
+STEP ov_w2_run3 DONE 05:47:05 PASS {'429': 127, '200': 436} noresp=0
+CHAIN5a DONE 05:47:05
+STEP xproc DONE 05:48:47 {"before": [[200, null], [200, null], [200, null]], "unlink": 200, "after": [[401, "LINK_REVOKED"], [401, "LINK_REVOKED"], [401, "LINK_REVOKED"], [401, "LINK_REVOKED"]], "health": [200, 200], "PASS": true}
+STEP phone_main_1 DONE 05:51:15 {"calls": 100, "status": {"200": 100}, "p50_ms": 10.44, "p95_ms": 16.27, "PASS": true}
+STEP phone_r5_1 DONE 05:53:40 {"calls": 100, "status": {"200": 100}, "p50_ms": 10.52, "p95_ms": 16.37, "PASS": true}
+STEP phone_main_2 DONE 05:56:09 {"calls": 100, "status": {"200": 100}, "p50_ms": 10.51, "p95_ms": 16.12, "PASS": true}
+STEP phone_r5_2 DONE 05:58:38 {"calls": 100, "status": {"200": 100}, "p50_ms": 10.66, "p95_ms": 17.29, "PASS": true}
+STEP phone_main_3 DONE 06:01:07 {"calls": 100, "status": {"200": 100}, "p50_ms": 10.43, "p95_ms": 15.24, "PASS": true}
+STEP phone_r5_3 DONE 06:03:36 {"calls": 100, "status": {"200": 100}, "p50_ms": 10.48, "p95_ms": 15.77, "PASS": true}
+STEP speed1 DONE 06:09:07 rc=0
+STEP speed2 DONE 06:14:40 rc=0
+STEP speed3 DONE 06:20:11 rc=0
+STEP boot DONE 06:24:58 EXIT 0
+CHAIN5b DONE 07:39:49
+STEP phone_r5_4 DONE 07:42:27 {"calls": 100, "status": {"200": 100}, "p50_ms": 10.58, "p95_ms": 14.96, "PASS": true}
+STEP phone_main_4 DONE 07:44:55 {"calls": 100, "status": {"200": 100}, "p50_ms": 10.54, "p95_ms": 15.35, "PASS": true}
+STEP phone_r5_5 DONE 07:47:23 {"calls": 100, "status": {"200": 100}, "p50_ms": 10.53, "p95_ms": 18.8, "PASS": true}
+STEP phone_main_5 DONE 07:49:50 {"calls": 100, "status": {"200": 100}, "p50_ms": 10.56, "p95_ms": 20.3, "PASS": true}
+STEP phone_r5_6 DONE 07:52:19 {"calls": 100, "status": {"200": 100}, "p50_ms": 10.59, "p95_ms": 14.94, "PASS": true}
+STEP phone_main_6 DONE 07:54:44 {"calls": 100, "status": {"200": 100}, "p50_ms": 10.57, "p95_ms": 17.53, "PASS": true}
+CHAIN5c DONE 07:54:48

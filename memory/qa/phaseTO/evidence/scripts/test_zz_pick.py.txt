@@ -1,0 +1,18 @@
+"""TO lab probe (untracked): which company's integrity_last_heal row does an unscoped find_one return?"""
+import json
+import os
+
+from pymongo import MongoClient
+
+from tests.conftest import TEST_DB
+
+
+def test_zz_pick(work_booking):
+    db = MongoClient(os.environ["MONGO_URL"])[TEST_DB]
+    kkt = db.bookings.find_one({"id": work_booking["id"]})["company_id"]
+    got = db.settings.find_one({"key": "integrity_last_heal"})
+    lower = sorted(c["id"][:8] for c in db.companies.find({"id": {"$lt": kkt}}, {"id": 1}))
+    plan = db.settings.find({"key": "integrity_last_heal"}).limit(1).explain()["queryPlanner"]["winningPlan"]
+    with open("/root/to/pick.jsonl", "a") as f:
+        f.write(json.dumps({"kkt": kkt[:8], "find_one_company": (got.get("company_id") or "")[:8], "companies_below_kkt": lower,
+                            "rows": db.settings.count_documents({"key": "integrity_last_heal"}), "plan": str(plan)[:200]}) + "\n")  # fmt: skip

@@ -1,0 +1,3 @@
+FAILED tests/test_phase3f_engine.py::test_f5_project_statement_needs_project
+FAILED tests/test_index_snapshot.py::test_index_set_matches_snapshot - Assert...
+2 failed, 398 passed, 3 skipped, 13 warnings in 260.02s (0:04:20)

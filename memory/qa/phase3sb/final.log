@@ -1,0 +1,6 @@
+start 07:33:05
+eq_medium: DIFF reports · /api/reports/outstanding-v2?{"group_by": "customer"} DIFF EXIT 1 
+full_sa exit 1
+affected_rs exit 1
+tieout exit 0
+end 07:56:35

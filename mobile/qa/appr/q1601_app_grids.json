@@ -1,0 +1,302 @@
+{
+ "21dca443-0913-4d8f-923f-c23959081b49": {
+  "floors": [
+   {
+    "floor": "16",
+    "flats": [
+     "C-1601 Booked",
+     "C-1602 Booked",
+     "C-1603 Available",
+     "C-1604 Booked"
+    ]
+   },
+   {
+    "floor": "15",
+    "flats": [
+     "C-1501 Available",
+     "C-1502 Booked",
+     "C-1503 Booked",
+     "C-1504 Available"
+    ]
+   },
+   {
+    "floor": "14",
+    "flats": [
+     "C-1401 Booked",
+     "C-1402 Available",
+     "C-1403 Available",
+     "C-1404 Available"
+    ]
+   },
+   {
+    "floor": "12",
+    "flats": [
+     "C-1201 Booked",
+     "C-1202 Available",
+     "C-1203 Booked",
+     "C-1204 Booked"
+    ]
+   },
+   {
+    "floor": "11",
+    "flats": [
+     "C-1101 Available",
+     "C-1102 Available",
+     "C-1103 Available",
+     "C-1104 Available"
+    ]
+   },
+   {
+    "floor": "10",
+    "flats": [
+     "C-1001 Available",
+     "C-1002 Booked",
+     "C-1003 Booked",
+     "C-1004 Available"
+    ]
+   },
+   {
+    "floor": "9",
+    "flats": [
+     "C-901 Booked",
+     "C-902 Booked",
+     "C-903 Available",
+     "C-904 Booked"
+    ]
+   },
+   {
+    "floor": "8",
+    "flats": [
+     "C-801 Booked",
+     "C-802 Booked",
+     "C-803 Available",
+     "C-804 Booked"
+    ]
+   },
+   {
+    "floor": "7",
+    "flats": []
+   },
+   {
+    "floor": "6",
+    "flats": [
+     "C-601 Booked",
+     "C-602 Booked",
+     "C-603 Booked",
+     "C-604 Available"
+    ]
+   },
+   {
+    "floor": "5",
+    "flats": [
+     "C-501 Booked",
+     "C-502 Available",
+     "C-503 Booked",
+     "C-504 Booked"
+    ]
+   },
+   {
+    "floor": "4",
+    "flats": [
+     "C-401 Booked",
+     "C-402 Booked",
+     "C-403 Booked",
+     "C-404 Booked"
+    ]
+   },
+   {
+    "floor": "3",
+    "flats": [
+     "C-301 Booked",
+     "C-302 Booked",
+     "C-303 Booked",
+     "C-304 Booked"
+    ]
+   },
+   {
+    "floor": "2",
+    "flats": [
+     "C-201 Booked",
+     "C-202 Booked",
+     "C-203 Booked",
+     "C-204 Booked"
+    ]
+   },
+   {
+    "floor": "1",
+    "flats": [
+     "C-101 Available",
+     "C-102 Booked",
+     "C-103 Booked",
+     "C-104 Booked"
+    ]
+   }
+  ],
+  "legend": [
+   "Available 18",
+   "Booked 38"
+  ]
+ },
+ "5d2087ec-b20a-4abb-ae11-3a1bf447f158": {
+  "floors": [
+   {
+    "floor": "8",
+    "flats": [
+     "A-801 Available",
+     "A-802 Booked",
+     "A-803 Booked",
+     "A-804 Booked"
+    ]
+   },
+   {
+    "floor": "7",
+    "flats": [
+     "A-701 Available",
+     "A-702 Booked",
+     "A-703 Available",
+     "A-704 Booked"
+    ]
+   },
+   {
+    "floor": "6",
+    "flats": [
+     "A-601 Booked",
+     "A-602 Booked",
+     "A-603 Available",
+     "A-604 Booked"
+    ]
+   },
+   {
+    "floor": "5",
+    "flats": [
+     "A-501 Booked",
+     "A-502 Booked",
+     "A-503 Booked",
+     "A-504 Booked"
+    ]
+   },
+   {
+    "floor": "4",
+    "flats": [
+     "A-401 Booked",
+     "A-402 Booked",
+     "A-403 Booked",
+     "A-404 Booked"
+    ]
+   },
+   {
+    "floor": "3",
+    "flats": [
+     "A-301 Booked",
+     "A-302 Available",
+     "A-303 Available",
+     "A-304 Available"
+    ]
+   },
+   {
+    "floor": "2",
+    "flats": [
+     "A-201 Available",
+     "A-202 Available",
+     "A-203 Booked",
+     "A-204 Available"
+    ]
+   },
+   {
+    "floor": "1",
+    "flats": [
+     "A-101 Available",
+     "A-102 Booked",
+     "A-103 Available",
+     "A-104 Booked"
+    ]
+   }
+  ],
+  "legend": [
+   "Available 12",
+   "Booked 20"
+  ]
+ },
+ "cabe48b7-d5fe-40ed-ae75-0ab01d693877": {
+  "floors": [
+   {
+    "floor": "8",
+    "flats": [
+     "B-801 Booked",
+     "B-802 Available",
+     "B-803 Booked",
+     "B-804 Booked"
+    ]
+   },
+   {
+    "floor": "7",
+    "flats": [
+     "B-701 Available",
+     "B-702 Booked",
+     "B-703 Booked",
+     "B-704 Booked"
+    ]
+   },
+   {
+    "floor": "6",
+    "flats": [
+     "B-601 Booked",
+     "B-602 Available",
+     "B-603 Booked",
+     "B-604 Available"
+    ]
+   },
+   {
+    "floor": "5",
+    "flats": [
+     "B-501 Booked",
+     "B-502 Booked",
+     "B-503 Available",
+     "B-504 Booked"
+    ]
+   },
+   {
+    "floor": "4",
+    "flats": [
+     "B-401 Available",
+     "B-402 Booked",
+     "B-403 Booked",
+     "B-404 Available"
+    ]
+   },
+   {
+    "floor": "3",
+    "flats": [
+     "B-301 Booked",
+     "B-302 Available",
+     "B-303 Available",
+     "B-304 Available"
+    ]
+   },
+   {
+    "floor": "2",
+    "flats": [
+     "B-201 Not for sale",
+     "B-202 Available",
+     "B-203 Available",
+     "B-204 Available"
+    ]
+   },
+   {
+    "floor": "1",
+    "flats": [
+     "B-101 Available",
+     "B-102 Blocked",
+     "B-103 Blocked",
+     "B-104 Booked"
+    ]
+   }
+  ],
+  "legend": [
+   "Available 14",
+   "Booked 15",
+   "Blocked 2",
+   "Not for sale 1"
+  ]
+ }
+}
