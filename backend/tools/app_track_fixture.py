@@ -13,8 +13,16 @@ B = (sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else "http:/
 CANCEL = ("BK-2627-3375", "BK-2627-3376")
 ROLE = "ZZ App Sales NoP5"
 EMAIL, PASSWORD, PHONE, PIN, PIN_TEMP = "zz.app.sales.nop5@kkt.in", "Kkt@12345", "9876500915", "731864", "640271"
-PERMS = ["sales.customer.view", "sales.customer.create", "sales.customer.edit", "sales.booking.view", "sales.booking.create",
-         "masters.project.view", "masters.flat.view"]  # fmt: skip
+PERMS = [
+    "sales.customer.view",
+    "sales.customer.create",
+    "sales.customer.edit",
+    "sales.booking.view",
+    "sales.booking.create",
+    "masters.project.view",
+    "masters.flat.view",
+    "ownerapp.phone.link",
+]  # fmt: skip  (link: root 2026-12-16)
 P5 = "reports.cash_vs_account.view"
 
 
@@ -48,6 +56,12 @@ def main():
         out["cancelled"].append({"booking": n, "id": b["id"], "status": b["status"], "flat": f.get("flat_number"),
                                  "flat_status": f.get("status"), "refund_rows": len(refunds)})  # fmt: skip
     role = next((r for r in items(ok(c.get("/roles"))) if r.get("name") == ROLE), None)
+    if role and set(PERMS) - set(
+        role.get("permissions") or []
+    ):  # a right added later: PATCH the role the website's way
+        body = {"permissions": sorted(set(role["permissions"]) | set(PERMS)), "version": role.get("version")}
+        role = ok(c.patch(f"/roles/{role['id']}", json=body))
+
     role = role or ok(
         c.post(
             "/roles", json={"name": ROLE, "description": "App track: wizard Sales rights, no P5", "permissions": PERMS}
