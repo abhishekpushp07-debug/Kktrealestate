@@ -385,10 +385,10 @@ const HomeBody = memo(function HomeBody({
   );
 });
 
-function useFigure(report: Report) {
+function useFigure(report: Report | undefined) {
   const { inside } = useSession();
-  const h = HEADLINES[report.id];
-  const f = inside.figures[report.id];
+  const h = report ? HEADLINES[report.id] : undefined;
+  const f = report ? inside.figures[report.id] : undefined;
   const text =
     f?.kind === "value" && h ? figure(h.kind, f.value) : f ? "—" : null;
   const shortText =
@@ -397,7 +397,7 @@ function useFigure(report: Report) {
       : null;
   const label = h
     ? h.label.replace("{mode}", modeWord(inside.catalog?.options))
-    : report.section;
+    : (report?.section ?? "");
   return { text, shortText, label };
 }
 
@@ -414,7 +414,9 @@ function FolderCard({
   const { colors } = useTheme();
   const lead = useFigure(folder.cards[0]);
   const acc = useAccent(folder.id);
-  const hub = folder.id === "universal";
+  // AP-BL-r1: the Sales folder can have no report cards (sales-only people): it then holds just Flats + Bookings.
+  const hub = folder.id === "universal" || !folder.cards.length;
+  const sales = !folder.cards.length;
   const box = useRef<ComponentRef<typeof View>>(null);
   // The card's place on screen, so the folder sheet can unfold out of it.
   const press = () => {
@@ -425,7 +427,7 @@ function FolderCard({
   return (
     <View ref={box} collapsable={false} style={{ width }}>
       <Spring
-        onPress={hub ? () => onPress(null) : press}
+        onPress={hub && !sales ? () => onPress(null) : press}
         style={[styles.folder, { shadowColor: acc.a }]}
         testID={`home-folder-${folder.id}`}
       >
@@ -440,17 +442,21 @@ function FolderCard({
           ) : (
             <AccentBubble icon={folder.icon} tint={[acc.a, acc.b]} />
           )}
-          <View style={[styles.badge, { backgroundColor: acc.a }]}>
-            <Text style={[styles.badgeText, { color: acc.on }]}>
-              {folder.cards.length}
-            </Text>
-          </View>
+          {!sales && (
+            <View style={[styles.badge, { backgroundColor: acc.a }]}>
+              <Text style={[styles.badgeText, { color: acc.on }]}>
+                {folder.cards.length}
+              </Text>
+            </View>
+          )}
         </View>
         <Text style={styles.folderName}>{folder.name}</Text>
         <Text style={[styles.folderCount, { color: acc.ink }]}>
-          {hub
-            ? "Report books · PDF and Excel"
-            : `${folder.cards.length} report${folder.cards.length === 1 ? "" : "s"}`}
+          {sales
+            ? "Flats and bookings"
+            : hub
+              ? "Report books · PDF and Excel"
+              : `${folder.cards.length} report${folder.cards.length === 1 ? "" : "s"}`}
         </Text>
         <View style={{ flex: 1 }} />
         <View style={styles.folderFig} pointerEvents="none">
@@ -458,9 +464,9 @@ function FolderCard({
             <Text
               style={[styles.figureText, { fontSize: 17 }]}
               numberOfLines={1}
-              testID="home-downloads-open"
+              testID={sales ? "home-sales-open" : "home-downloads-open"}
             >
-              Prepare a book
+              {sales ? "Open Sales" : "Prepare a book"}
             </Text>
           ) : lead.text === null ? (
             <View style={styles.dots}>
@@ -481,7 +487,7 @@ function FolderCard({
           <Icon name="chevron" size={16} color={colors.muted} />
         </View>
         <Text style={styles.folderSub} numberOfLines={2}>
-          {hub ? "The same files as the website" : lead.label}
+          {sales ? "Flats, holds and bookings" : hub ? "The same files as the website" : lead.label}
         </Text>
       </Spring>
     </View>
