@@ -2,6 +2,9 @@
 // GET /books/kinds → choose a kind and a format → Prepare (POST /books through the one write client: a key per
 // tap, no PIN, 429 waits shown as "Busy, trying again in N s") → poll GET /books/{id} → Open / Share the file
 // (GET /books/{id}/file). Reads go through the session's request, so 409 LOCKED shows the curtain as on reports.
+// AP-W1-r2 (server 12.0.1, OABK-I1): POST /books replays by Idempotency-Key, so a lost answer is resent with the
+// same key ("Checking…") and shows the true book; GET /books lists this phone's books of the last 24 h, so a book
+// started before an app restart is found again on open.
 import { useRouter } from "expo-router";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { FlatList, StyleSheet, Text, View } from "react-native";
@@ -30,6 +33,7 @@ type Active = { kind: Kind; format: string; book?: Book; status?: Status; error?
 
 export const POLL_MS = 1500;
 const FORMAT: Record<string, string> = { pdf: "PDF", xlsx: "Excel" };
+const RECENT: Record<string, string> = { ready: "Ready", building: "Preparing", failed: "Not built" };
 
 export default function Downloads() {
   const router = useRouter();
@@ -39,15 +43,33 @@ export default function Downloads() {
   const [kinds, setKinds] = useState<Kind[] | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [active, setActive] = useState<Active | null>(null);
+  const [recent, setRecent] = useState<{ kind: Kind; book: Book }[]>([]);
   const alive = useRef(true);
   useEffect(() => () => void (alive.current = false), []);
+  const loadRecent = useCallback(
+    async (list: Kind[], resume: boolean) => {
+      const r = await request<{ books: Book[] }>("/books");
+      if (!alive.current || !r.ok) return;
+      const kindOf = (b: Book) => list.find((k) => k.id === b.kind || k.code.toLowerCase() === b.kind);
+      const mine = r.data.books.flatMap((b) => {
+        const kind = kindOf(b);
+        return kind ? [{ kind, book: b }] : [];
+      });
+      setRecent(mine);
+      const run = mine.find((m) => m.book.status === "building"); // started before a restart: pick it up again
+      if (resume && run) setActive((a) => a ?? { kind: run.kind, format: run.book.format, book: run.book });
+    },
+    [request],
+  );
   useEffect(() => {
     void request<{ kinds: Kind[] }>("/books/kinds").then((r) => {
       if (!alive.current) return;
-      if (r.ok) setKinds(r.data.kinds);
-      else setNote("text" in r.reaction ? r.reaction.text : "Not loaded. Pull down or try again.");
+      if (r.ok) {
+        setKinds(r.data.kinds);
+        void loadRecent(r.data.kinds, true);
+      } else setNote("text" in r.reaction ? r.reaction.text : "Not loaded. Pull down or try again.");
     });
-  }, [request]);
+  }, [request, loadRecent]);
   const building = !!active && !active.error && active.book?.status !== "ready" && active.book?.status !== "failed";
 
   const inFlight = useRef(false); // a fast double tap sends one start
@@ -57,7 +79,7 @@ export default function Downloads() {
       inFlight.current = true;
       setActive({ kind, format, status: { kind: "sending" } });
       const out = await runWrite<{ book_id: string; status: string }>(
-        { id: "book-start", path: "/books", body: { kind: kind.id, format }, replays: false },
+        { id: "book-start", path: "/books", body: { kind: kind.id, format } },
         { writer, onStatus: (s) => alive.current && setActive((a) => (a ? { ...a, status: s } : a)) },
       );
       inFlight.current = false;
@@ -115,7 +137,32 @@ export default function Downloads() {
         contentContainerStyle={[styles.body, { paddingBottom: BAR_SPACE + insets.bottom + 16 }]}
         ListHeaderComponent={
           <View style={styles.head}>
-            {active && <Progress a={active} onClear={() => setActive(null)} />}
+            {active && (
+              <Progress
+                a={active}
+                onClear={() => {
+                  setActive(null);
+                  if (kinds) void loadRecent(kinds, false);
+                }}
+              />
+            )}
+            {!active && recent.length > 0 && (
+              <View style={styles.recent} testID="downloads-recent">
+                <Text style={styles.note}>Your books from the last 24 hours</Text>
+                {recent.slice(0, 5).map((m) => (
+                  <Spring
+                    key={m.book.id}
+                    onPress={() => setActive({ kind: m.kind, format: m.book.format, book: m.book })}
+                    style={styles.clear}
+                    testID={`downloads-recent-${m.book.id}`}
+                  >
+                    <Text style={styles.recentText}>
+                      {`${m.kind.code} · ${FORMAT[m.book.format] ?? m.book.format} · ${RECENT[m.book.status] ?? m.book.status}`}
+                    </Text>
+                  </Spring>
+                ))}
+              </View>
+            )}
             {note && <Text style={styles.note} testID="downloads-note">{note}</Text>}
             {!kinds && !note && <PulseDots color="#B79CFF" testID="downloads-loading" />}
           </View>
@@ -246,5 +293,7 @@ const useStyles = makeStyles((c) =>
     error: { color: c.error, fontSize: 14, fontWeight: "700" },
     clear: { minHeight: 44, justifyContent: "center" },
     link: { color: c.onGlass, fontSize: 14, fontWeight: "800", textDecorationLine: "underline" },
+    recent: { gap: 2 },
+    recentText: { color: c.onBg, fontSize: 15, fontWeight: "700", textDecorationLine: "underline" },
   }),
 );

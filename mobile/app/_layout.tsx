@@ -89,6 +89,12 @@ function Routes() {
           <Stack.Screen name="universal" />
           <Stack.Screen name="bookings/index" />
           <Stack.Screen name="bookings/[id]" />
+          {/* AP-W1-r2: these were outside the guard, so a reload on them drew the screen before the PIN */}
+          <Stack.Screen name="downloads" />
+          <Stack.Screen name="sales/index" />
+          <Stack.Screen name="sales/[pid]" />
+          <Stack.Screen name="sales/tower/[bid]" />
+          <Stack.Screen name="book/[fid]" />
           <Stack.Screen name="present/index" options={{ gestureEnabled: false }} />
           <Stack.Screen name="present/cost-sheet" options={{ gestureEnabled: false }} />
         </Stack.Protected>

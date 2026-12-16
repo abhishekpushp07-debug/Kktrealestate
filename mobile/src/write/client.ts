@@ -37,8 +37,8 @@ export type Action = {
   path: string; // under /api/owner-app/v1
   body: object;
   pin?: boolean; // a PIN-confirmed write
-  // false when the server does not replay this route by Idempotency-Key (POST /books today, see qa/apw1): after a
-  // drop the result is unknown and a resend could start a second one, so the client stops and says so.
+  // false when the server does not replay a route by Idempotency-Key: after a drop the result is unknown and a resend
+  // could start a second one, so the client stops and says so. (POST /books replays since 12.0.1: no route uses it now.)
   replays?: boolean;
 };
 

@@ -21,7 +21,9 @@ export async function deliverFile(ask: FileAsk, token: string, share: boolean): 
     return { ok: false, status: res.status, code: b.code, detail: b.detail };
   }
   const cd = res.headers.get("content-disposition") ?? "";
-  const name = /filename="?([^";]+)"?/.exec(cd)?.[1] ?? ask.name; // the header is not exposed to the page yet
+  // AP-W1-r2: the server exposes Content-Disposition (12.0.1), so the browser saves the website's own file name.
+  const star = /filename\*=(?:UTF-8'')?([^;]+)/i.exec(cd)?.[1];
+  const name = (star ? decodeURIComponent(star.replace(/"/g, "")) : /filename="?([^";]+)"?/i.exec(cd)?.[1]) ?? ask.name;
   const blob = await res.blob();
   const f = new File([blob], name, { type: blob.type || ask.mime });
   const nav = globalThis.navigator as Navigator & { canShare?: (d: object) => boolean };
