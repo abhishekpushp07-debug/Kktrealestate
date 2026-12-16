@@ -65,6 +65,16 @@ type Session = {
     onWait?: (on: boolean) => void,
   ) => Promise<Result<T>>;
   memo: Map<string, unknown>; // the last answer per report request, memory only (wiped with the cache)
+  writer: Writer; // AP-W1: what the one write client needs from the session (no new rules)
+};
+
+// AP-W1: the write client's hooks into the session. `react` is the same reaction reads use (409 → the
+// curtain/cover, 401 LINK_REVOKED → wipe). `stamp` is the BKA3c PIN stamp: a plain POST /unlock with the PIN,
+// which on success stamps this phone's link (≤ 120 s); it never changes the phase and never stores the PIN.
+export type Writer = {
+  token: () => string | null;
+  react: (e: unknown) => Reaction;
+  stamp: (pin: string) => Promise<"ok" | "wrong" | Reaction>;
 };
 
 const EMPTY: Inside = {
@@ -367,6 +377,28 @@ export function SessionProvider({ children }: PropsWithChildren) {
     [react],
   );
 
+  const writer = useMemo<Writer>(
+    () => ({
+      token: () => key.current,
+      react,
+      stamp: async (pin: string) => {
+        const k = key.current;
+        if (!k) return ERRORS.LINK_REVOKED;
+        try {
+          const r = await call<{ ok: boolean }>("/unlock", {
+            method: "POST",
+            token: k,
+            body: { pin },
+          });
+          return r.ok ? "ok" : "wrong";
+        } catch (e) {
+          return key.current === k ? react(e) : reactionOf(e);
+        }
+      },
+    }),
+    [react],
+  );
+
   const value = useMemo<Session>(
     () => ({
       phase,
@@ -380,8 +412,20 @@ export function SessionProvider({ children }: PropsWithChildren) {
       leave,
       request,
       memo: memo.current,
+      writer,
     }),
-    [phase, inside, shield, unlock, link, restartLink, reload, leave, request],
+    [
+      phase,
+      inside,
+      shield,
+      unlock,
+      link,
+      restartLink,
+      reload,
+      leave,
+      request,
+      writer,
+    ],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
