@@ -42,3 +42,54 @@ Never created a booking or payment. Book files are report exports, not business 
    the server (then `expo-web-browser`, already installed, could open it). The screen says so honestly.
 3. Web only: `Content-Disposition` is not exposed by CORS, so the web build names files `CODE-Title.ext` itself.
 4. Q-1583 is a web-preview meter; native frame timing is unverified without a device build.
+
+---
+
+# AP-W1-r1 (follow-up on the rulings)
+
+Commits (mobile only, secret scan each): `71e94b3` error texts · `9a1aba9` Open/Share on the phone · `3cca7a6` harness
+excluded from release bundles · `a7a9f51` expo-file-system de-duplicated · `7a41180` busy line shows the server's reason.
+Book resend logic unchanged (waiting for OABK-I1 / 12.0.1 → AP-W1-r2).
+
+## 1. Open / Share on the phone — **needs a new APK / IPA build** (two new native modules)
+- Added with `npx expo install`: `expo-file-system ~58.0.17`, `expo-sharing ~58.0.24` (SDK 58), nothing else.
+  `expo-file-system` is pinned to `~58.0.17`, the copy `expo` itself ships, so the build has **one** native copy
+  (expo-doctor's duplicate check passes; its only remaining failure is the pre-existing `expo`/`expo-router` patch/minor lag).
+  The `expo-sharing` config plugin is **not** added: it only adds a "receive shares" extension, which the app does not use.
+- `src/files.ts` (phone): `File.downloadFileAsync(url, <cache>/files/<savedAt>-<endsAt>/<name>, { headers: { Authorization } })`
+  → `Sharing.shareAsync` (Open = "Open with", Share = "Share", both the system sheet). App cache only; never public
+  storage or Downloads. expo-file-system's library manifest asks for READ/WRITE_EXTERNAL_STORAGE (≤ API 32);
+  both are already in `app.json` `android.blockedPermissions`, so the merged manifest drops them — no storage permission.
+- Cleared: when the server's file life ends (books: `ready_at` + 24 h; a timer while running + every start and return to
+  the app), anything older than 24 h, on unlink and Emergency Lock (`wipeAll`), and when the company is locked
+  (`409 LOCKED` / lock-state) — `src/session.tsx` calls `purgeFiles(true)`; the background cover does not delete (a share
+  in progress keeps its file).
+- `src/files.web.ts`: the web build keeps the AP-W1 browser path (verified: `r1_preview_check.json`,
+  `r1_glass_downloads_open_web.jpeg` → "Saved as FIN-2-Collections.xlsx").
+- Release bundles contain the new modules: android/ios `dev=false` bundles have `downloadFileAsync` / `shareAsync`;
+  autolinking resolves both for android and ios. **Not run on a device here** — verify on the new APK.
+
+## 2. Error messages — Q-1581 (`Q1581_error_coverage.md`)
+- `reachable_codes.py`: read-only AST call-graph scan from every function in `routers/owner_app*.py` + `server.py`
+  (1,279 backend functions reached) → **85 codes** the 64 `/api/owner-app/v1` paths (70 operations) can return.
+- **85 / 85 hand-written = 100 %.** The generator stops if a reachable code has no hand text (or text for a code
+  the routes cannot return). The 203 generated texts are gone.
+- Any other code: "That did not go through." + the server's own message.
+
+## 3. Book resend — unchanged ("No answer from the server…"), as ruled.
+
+## 4. `app/lab-write.tsx` excluded from release builds
+- Expo Router has no per-route exclude, and its route context includes `.web.tsx` files in phone bundles too, so a
+  platform file would not exclude it. The harness now lives in `src/lab/LabWrite.tsx`; the route is
+  `const LabWrite = __DEV__ ? require("@/src/lab/LabWrite").default : () => <Redirect href="/" />`.
+- Every release bundle (APK, IPA, web export) is built with Metro's production configuration `dev=false`, where
+  `__DEV__` is the constant `false`: the `require` is dead code and the module is not bundled.
+- Proof `lab_exclusion.txt`: release bundles android / ios / web → 0 harness strings (`Write harness`, `__lab`,
+  `lab-pay`, `src/lab/LabWrite`); the dev bundle still has them (the preview harness keeps working).
+
+## Blockers / notes
+- **Disk: 1.6 GB free at the end (below the 2 GB rule).** The drop is not from this pocket: two new worktrees from the
+  OABK-I1 server work (`/root/oabki1wt`, `/root/oabkibase`, ≈ 0.8 GB, created 01:33–01:35) share the `/app` disk. I
+  cleared only my own caches; I did not touch another agent's files. At 1.4 GB the server refused book builds
+  (`SLOW_DOWN` "Not enough disk space", its 1.5 GB floor) — this is what the busy line now shows truthfully.
+- Phone Open/Share is untested on a device (needs the new build).
