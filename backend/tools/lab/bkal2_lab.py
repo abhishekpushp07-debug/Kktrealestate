@@ -44,8 +44,16 @@ KINDS = ("request", "self", "approve", "reject", "cancel")
 ACC = {"kind": "share", "share": "Account"}
 
 
-def req(L, via, who, bid, rupees, target=ACC, reason="lab waiver") -> tuple[int, dict]:
-    body = {"booking_id": bid, "target": target, "amount": rupees, "reason": reason}
+def share_of(L, bid, rupees) -> dict:
+    """The share with that much open (the website's own summary): Account first, else Cash (a P5 booking may bill the
+    booking stage on Cash only)."""
+    sm = (L.db.bookings.find_one({"id": bid}, {"summary": 1}) or {}).get("summary") or {}
+    cash = sm.get("account_due_paise", 0) < rupees * 100 <= sm.get("cash_due_paise", 0)
+    return {"kind": "share", "share": "Cash" if cash else "Account"}
+
+
+def req(L, via, who, bid, rupees, target=None, reason="lab waiver") -> tuple[int, dict]:
+    body = {"booking_id": bid, "target": target or share_of(L, bid, rupees), "amount": rupees, "reason": reason}
     return (L.web("/waivers", who, body) if via == "web" else L.app("/waivers", who, body, pin=False))[:2]
 
 
@@ -58,7 +66,10 @@ def due(L, bids, cap=60) -> None:
     """Until the new bookings' booking-stage bill has landed (the website raises it just after the booking)."""
     t = time.time()
     while time.time() - t < cap:
-        q = {"id": {"$in": list(bids)}, "summary.account_due_paise": {"$gt": 0}}
+        q = {
+            "id": {"$in": list(bids)},
+            "$or": [{"summary.account_due_paise": {"$gt": 0}}, {"summary.cash_due_paise": {"$gt": 0}}],
+        }
         if L.db.bookings.count_documents(q) == len(set(bids)):
             return
         time.sleep(1)
