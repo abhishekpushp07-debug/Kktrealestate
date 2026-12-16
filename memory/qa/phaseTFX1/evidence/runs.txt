@@ -1,0 +1,18 @@
+main: 1 passed, 1 warning in 1.33s
+ctx_main_b: 1 failed, 16 passed, 2 warnings in 6.22s
+FAILED tests/test_phase_s2_api.py::TestAgreementSigned::test_mark_whatsapp_then_restore
+tfx1_1: 1 passed, 1 warning in 1.28s
+tfx1_2: 1 passed, 1 warning in 1.29s
+tfx1_3: 1 passed, 1 warning in 1.28s
+tfx1_4: 1 passed, 1 warning in 1.29s
+tfx1_5: 1 passed, 1 warning in 1.28s
+ctx_tfx1_1: 17 passed, 2 warnings in 6.24s
+ctx_tfx1_2: 17 passed, 2 warnings in 6.22s
+ctx_tfx1_3: 17 passed, 2 warnings in 5.90s
+ctx_tfx1_4: 17 passed, 2 warnings in 6.63s
+ctx_tfx1_5: 17 passed, 2 warnings in 5.79s
+shard4: 580 passed, 8 warnings in 303.65s (0:05:03)
+E   AssertionError: {"detail":"Upload the signed agreement copy to mark the agreement done","code":"VALIDATION_ERROR","request_id":"6ef4d41a28354d08","error":{"code":"VALIDATION_ERROR","message":"Uplo
+E   assert 422 == 200
+E    +  where 422 = <Response [422]>.status_code
+=============================== warnings summary ===============================

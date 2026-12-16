@@ -35,6 +35,21 @@ def booking(s):
 
 
 @pytest.fixture(scope="module")
+def markable(s):
+    """TFX1: a snapshot booking the website lets the old action mark (Active, not `p5_first`: that one needs the signed
+    copy, WB-L1a). Picked by booking number from the snapshot, never one another test created."""
+    from pymongo import MongoClient
+
+    db = MongoClient(os.environ["MONGO_URL"])[os.environ["DB_NAME"]]
+    snap_at = dt.datetime.fromtimestamp(db.settings.find_one({"key": "test_db_marker"})["at"], dt.UTC).isoformat()
+    q = {"status": "Active", "created_at": {"$lt": snap_at}, "billing_rule": {"$ne": "p5_first"}}
+    picked = db.bookings.find_one(q, {"_id": 0, "id": 1}, sort=[("booking_number", 1)])
+    assert picked, "no Active non-p5_first booking in the snapshot"
+    g = s.get(f"{BASE_URL}/api/bookings/{picked['id']}").json()
+    return g.get("booking", g)
+
+
+@pytest.fixture(scope="module")
 def cash_mode(s):
     modes = s.get(f"{BASE_URL}/api/master/payment-modes").json()["items"]
     return next(m for m in modes if m["code"] == "CASH")
@@ -42,9 +57,9 @@ def cash_mode(s):
 
 # Agreement signed endpoint
 class TestAgreementSigned:
-    def test_mark_whatsapp_then_restore(self, s, booking):
-        bid = booking["id"]
-        orig = booking.get("plan_acceptance") or {}
+    def test_mark_whatsapp_then_restore(self, s, markable):
+        bid = markable["id"]
+        orig = markable.get("plan_acceptance") or {}
         if orig.get("marked_at"):  # 3E: re-marking is refused; the owner/admin corrects with a reason instead
             r = s.post(f"{BASE_URL}/api/bookings/{bid}/agreement-signed", json={"mode": "WhatsApp"})
             assert r.status_code == 409 and r.json()["code"] == "ALREADY_SIGNED", r.text
