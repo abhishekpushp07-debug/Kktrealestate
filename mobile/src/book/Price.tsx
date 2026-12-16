@@ -114,34 +114,36 @@ export function PriceStep({ fid, d, set, price, setPrice }: {
           ))}
         </Glass>
       )}
-      <Text style={styles.label}>Payment plan</Text>
+      <Glass style={styles.box} testID="book-choices">
+      <Text style={styles.glassLabel}>Payment plan</Text>
       <View style={styles.row}>
         {plans.map((p) => (
           <Chip key={p.id} label={p.name} active={d.planId === p.id} onPress={() => set({ planId: p.id })} testID={`book-plan-${p.id}`} />
         ))}
       </View>
       {plan && (
-        <Glass style={styles.box} testID="book-schedule">
+        <View style={styles.wrap} testID="book-schedule">
           {plan.installments.map((x) => (
             <View key={x.seq} style={styles.row}>
               <Text style={[styles.muted, { flex: 1 }]}>{x.name}</Text>
               <Text style={styles.value}>{x.percent != null ? `${x.percent}%` : ""}</Text>
             </View>
           ))}
-        </Glass>
+        </View>
       )}
-      {slots.length > 0 && <Text style={styles.label}>Parking</Text>}
+      {slots.length > 0 && <Text style={styles.glassLabel}>Parking</Text>}
       <View style={styles.row}>
         {slots.map((s) => (
           <Chip key={s.id} label={s.number} active={d.slots.includes(s.id)} onPress={() => set({ slots: d.slots.includes(s.id) ? d.slots.filter((x) => x !== s.id) : [...d.slots, s.id] })} testID={`book-slot-${s.number}`} />
         ))}
       </View>
-      <Text style={styles.label}>Sales person</Text>
+      <Text style={styles.glassLabel}>Sales person</Text>
       <View style={styles.row}>
         {users.map((u) => (
           <Chip key={u.id} label={u.name} active={d.salesUserId === u.id} onPress={() => set({ salesUserId: u.id })} testID={`book-sales-${u.id}`} />
         ))}
       </View>
+      </Glass>
       <TextInput value={d.broker} onChangeText={(v) => set({ broker: v })} placeholder="Broker (optional)" placeholderTextColor="#8A8FA8" style={styles.input} testID="book-broker" />
       <Button label={`Booking date ${d.date}`} kind="quiet" onPress={() => setWheel(true)} testID="book-date" />
       <TextInput value={d.remarks} onChangeText={(v) => set({ remarks: v })} placeholder="Remarks (optional)" placeholderTextColor="#8A8FA8" style={styles.input} multiline testID="book-remarks" />

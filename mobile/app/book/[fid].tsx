@@ -12,7 +12,7 @@ import { useStyles as useWhoStyles, WhoStep } from "@/src/book/Who";
 import { WEBSITE } from "@/src/config";
 import { deliverFile } from "@/src/files";
 import { money } from "@/src/format";
-import { PulseDots } from "@/src/kit";
+import { PulseDots, useHideBar } from "@/src/kit";
 import { Glass, LiquidBackground } from "@/src/motion";
 import { postRead } from "@/src/sales/model";
 import { useSession } from "@/src/session";
@@ -51,6 +51,7 @@ function Wizard() {
   const { fid, number } = useLocalSearchParams<{ fid: string; number?: string }>();
   const { writer } = useSession();
   const { askPin, sheet } = usePinConfirm("confirm this booking");
+  useHideBar(); // no tab can pull the screen away mid-booking
   const [step, setStep] = useState(0);
   const [d, setD] = useState<Draft>(emptyDraft);
   const set = useCallback((p: Partial<Draft>) => setD((x) => ({ ...x, ...p })), []);
@@ -151,7 +152,7 @@ function Wizard() {
                   )}
                 </Glass>
               )}
-              {why && <Text style={ws.muted} testID="book-why">{why}</Text>}
+              {why && <Text style={ws.why} testID="book-why">{why}</Text>}
               {step < 2 && <Button label="Next" onPress={() => !why && setStep(step + 1)} testID="book-next" />}
             </>
           )}

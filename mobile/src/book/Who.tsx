@@ -121,6 +121,8 @@ export const useStyles = makeStyles((c) =>
     big: { color: c.onGlass, fontSize: 20, fontWeight: "800" },
     muted: { color: c.onGlassMuted, fontSize: 13, fontWeight: "600" },
     label: { color: c.onBg, fontSize: 15, fontWeight: "800", marginTop: 4 },
+    glassLabel: { color: c.onGlass, fontSize: 15, fontWeight: "800" },
+    why: { color: c.onBg, fontSize: 14, fontWeight: "700" },
     input: { minHeight: 48, borderRadius: 14, borderWidth: 1, borderColor: c.ringTrack, paddingHorizontal: 14, color: "#0B1030", backgroundColor: "#FFFFFF", fontSize: 16 }, // a white field in every theme
     hit: { minHeight: 48, borderRadius: 14, padding: 12, backgroundColor: "rgba(255,255,255,0.9)" },
     hitName: { color: "#0B1030", fontSize: 15, fontWeight: "800" }, // on the white search rows
