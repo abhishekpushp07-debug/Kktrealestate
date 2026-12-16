@@ -1,0 +1,148 @@
+{
+ "input_sets": 30,
+ "compared": 29,
+ "differences": 0,
+ "sets": [
+  {
+   "set": 0,
+   "skipped": "no request (same inputs as before)"
+  },
+  {
+   "set": 1,
+   "equal": true
+  },
+  {
+   "set": 2,
+   "equal": true
+  },
+  {
+   "set": 3,
+   "server": 422,
+   "server_code": "VALIDATION_ERROR",
+   "app_note": "Some details are missing or not valid.",
+   "equal": true
+  },
+  {
+   "set": 4,
+   "equal": true
+  },
+  {
+   "set": 5,
+   "equal": true
+  },
+  {
+   "set": 6,
+   "equal": true
+  },
+  {
+   "set": 7,
+   "server": 422,
+   "server_code": "VALIDATION_ERROR",
+   "app_note": "Some details are missing or not valid.",
+   "equal": true
+  },
+  {
+   "set": 8,
+   "equal": true
+  },
+  {
+   "set": 9,
+   "equal": true
+  },
+  {
+   "set": 10,
+   "equal": true
+  },
+  {
+   "set": 11,
+   "server": 422,
+   "server_code": "VALIDATION_ERROR",
+   "app_note": "Some details are missing or not valid.",
+   "equal": true
+  },
+  {
+   "set": 12,
+   "equal": true
+  },
+  {
+   "set": 13,
+   "equal": true
+  },
+  {
+   "set": 14,
+   "equal": true
+  },
+  {
+   "set": 15,
+   "server": 422,
+   "server_code": "VALIDATION_ERROR",
+   "app_note": "Some details are missing or not valid.",
+   "equal": true
+  },
+  {
+   "set": 16,
+   "equal": true
+  },
+  {
+   "set": 17,
+   "equal": true
+  },
+  {
+   "set": 18,
+   "equal": true
+  },
+  {
+   "set": 19,
+   "server": 422,
+   "server_code": "VALIDATION_ERROR",
+   "app_note": "Some details are missing or not valid.",
+   "equal": true
+  },
+  {
+   "set": 20,
+   "equal": true
+  },
+  {
+   "set": 21,
+   "equal": true
+  },
+  {
+   "set": 22,
+   "equal": true
+  },
+  {
+   "set": 23,
+   "server": 422,
+   "server_code": "VALIDATION_ERROR",
+   "app_note": "Some details are missing or not valid.",
+   "equal": true
+  },
+  {
+   "set": 24,
+   "equal": true
+  },
+  {
+   "set": 25,
+   "equal": true
+  },
+  {
+   "set": 26,
+   "equal": true
+  },
+  {
+   "set": 27,
+   "server": 422,
+   "server_code": "VALIDATION_ERROR",
+   "app_note": "Some details are missing or not valid.",
+   "equal": true
+  },
+  {
+   "set": 28,
+   "equal": true
+  },
+  {
+   "set": 29,
+   "equal": true
+  }
+ ]
+}

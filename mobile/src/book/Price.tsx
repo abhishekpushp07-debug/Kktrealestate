@@ -87,8 +87,8 @@ export function PriceStep({ fid, d, set, price, setPrice }: {
       {!base && !note && <PulseDots color="#B79CFF" testID="book-price-loading" />}
       {note && <Text style={styles.note} testID="book-price-note">{note}</Text>}
       {list != null && (
-        <Glass style={styles.box} testID="book-price-inputs">
-          <Text style={styles.muted}>{`List flat value ${money(list)}`}</Text>
+        <View style={styles.wrap} testID="book-price-inputs">
+          <Text style={styles.why}>{`List flat value ${money(list)}`}</Text>
           <TextInput value={d.agreed} onChangeText={(v) => set({ agreed: v })} placeholder={`Agreed flat value (${money(list)})`} keyboardType="decimal-pad" placeholderTextColor="#8A8FA8" style={styles.input} testID="book-agreed" />
           {below && (
             <TextInput value={d.reason} onChangeText={(v) => set({ reason: v })} placeholder="Discount reason (required)" placeholderTextColor="#8A8FA8" style={styles.input} testID="book-discount-reason" />
@@ -96,7 +96,7 @@ export function PriceStep({ fid, d, set, price, setPrice }: {
           {p5On && (
             <TextInput value={d.p5} onChangeText={(v) => set({ p5: v })} placeholder="P5 mode amount" keyboardType="decimal-pad" placeholderTextColor="#8A8FA8" style={styles.input} testID="book-p5" />
           )}
-        </Glass>
+        </View>
       )}
       {price && (
         <Glass style={styles.box} testID="book-breakdown">
