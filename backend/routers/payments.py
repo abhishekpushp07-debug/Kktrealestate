@@ -54,12 +54,12 @@ class PaymentIn(StrictModel):
 
     @model_validator(mode="after")
     def _rules(self):
+        if self.payment_date > clock.today():  # PAY2 REQ-1690: every allocation mode, the same rule and message
+            raise ValueError("payment_date cannot be in the future")
         if self.allocation == "auto":
             return self
         if self.against == "OTHER_CHARGE" and not self.other_charge_line_id:
             raise ValueError("other_charge_line_id is required for other-charge payments")
-        if self.payment_date > clock.today():
-            raise ValueError("payment_date cannot be in the future")
         return self
 
 
