@@ -114,8 +114,9 @@ def act(L, via, kind, refuse, bid, wid) -> tuple[str, tuple[int, dict]]:
 def twins(L, n) -> dict:
     res = {"twins": 0, "by_route": {}, "refusals_equal": 0, "via_rows": 0, "differences": []}
     t0 = datetime.now(UTC).isoformat()
-    for i, t in enumerate(x for x in enough(L, n) if billed(L, x)):
-        kind, refuse = KINDS[i % 5], i % 15 >= 10
+    acts = [(t, j) for i, t in enumerate(x for x in enough(L, n) if billed(L, x)) for j in (2 * i, 2 * i + 1)]
+    for i, (t, j) in enumerate(acts):  # two waiver twins on each billed pair (the copy's twin flats run out)
+        kind, refuse = KINDS[j % 5], j % 15 >= 10
         bw, ba = t["w"]["id"], t["a"]["id"]
         due(L, [bw, ba])
         wids = {x: prepare(L, kind, refuse, x) for x in (bw, ba)}
