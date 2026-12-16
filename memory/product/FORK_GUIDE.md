@@ -1,5 +1,7 @@
 # FORK GUIDE: BillPe / KKT Constructions ERP (complete handoff; updated 2026-12-06 11:40 UTC for fork #2)
 
+> **⭐ NEWEST STATE (2026-12-16): read [FORK_START_HERE.md](FORK_START_HERE.md) FIRST.** It has the current releases (12.0.0 to 12.0.4), the in-flight P14 L1, the app track, the rulings and the first-30-minutes checklist. Use this file for operations, traps and architecture detail.
+
 Read this file first, top to bottom. It says where everything is, what is live, what is waiting, what comes next, and every trap already hit. Nothing here replaces the detailed files it points to; it ties them together.
 
 ## Security log
