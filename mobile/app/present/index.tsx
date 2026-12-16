@@ -38,6 +38,12 @@ export default function Present() {
   const exit = usePresentExit();
   const [got, setGot] = useState<{ id: string; data?: PresentOut; note?: string } | null>(null);
   const id = present.flatId;
+  // Q-1603: the photos and the tower's other flats mount after the opening transition, not inside it.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSettled(true), 350); // after the screen's opening transition
+    return () => clearTimeout(t);
+  }, []);
   useEffect(() => {
     if (!id) return;
     void request<PresentOut>(`/sales/flats/${id}/present`).then((r) =>
@@ -59,7 +65,7 @@ export default function Present() {
         {!data && !note && <PulseDots color="#B79CFF" testID="present-loading" />}
         {data && (
           <>
-            <Photos urls={pics} />
+            {settled && <Photos urls={pics} />}
             <View style={styles.head}>
               <Text style={styles.title} testID="present-flat-number">{data.flat_number}</Text>
               {s && (
@@ -82,7 +88,7 @@ export default function Present() {
             ))}
           </>
         )}
-        {present.tower && <TowerPicker tower={present.tower} current={id} onPick={present.pick} />}
+        {settled && present.tower && <TowerPicker tower={present.tower} current={id} onPick={present.pick} />}
       </ScrollView>
       {exit.sheet}
     </View>

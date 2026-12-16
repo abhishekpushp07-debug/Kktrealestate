@@ -1,0 +1,51 @@
+{
+ "theme": "glass",
+ "width": 390,
+ "logging": false,
+ "bar_visible_in_present": 0,
+ "after_back_path": "/present",
+ "grid_screens_after_exit": 1,
+ "exit_path": "/sales/tower/21dca443-0913-4d8f-923f-c23959081b49",
+ "bar_after_exit": 1,
+ "present_requests": [
+  "GET /api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/present",
+  "GET /api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/present",
+  "GET /api/public/project-photo/8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a/192a004018544916a0485300e08b4925?s=d2da381c07a613e34a80b166",
+  "GET /api/owner-app/v1/sales/flats/48558fb7-678f-41b0-8384-e6840ce43add/present",
+  "GET /api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/present",
+  "POST /api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/present/cost-sheet",
+  "GET /api/owner-app/v1/lock-state",
+  "POST /api/owner-app/v1/unlock"
+ ],
+ "non_present_api": [
+  "GET /api/owner-app/v1/lock-state",
+  "POST /api/owner-app/v1/unlock"
+ ],
+ "forbidden_words_on_present_screens": {},
+ "contrast": {
+  "glass_390_projects": [
+   31,
+   0
+  ],
+  "glass_390_grid": [
+   95,
+   0
+  ],
+  "glass_390_flat_card": [
+   36,
+   0
+  ],
+  "glass_390_present": [
+   22,
+   0
+  ],
+  "glass_390_cost_sheet": [
+   33,
+   0
+  ],
+  "glass_390_exit_pin": [
+   3,
+   0
+  ]
+ }
+}

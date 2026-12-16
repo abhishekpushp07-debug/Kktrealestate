@@ -36,6 +36,11 @@ export default function CostSheet() {
   const [plan, setPlan] = useState<string | null>(null);
   const [got, setGot] = useState<{ key: string; data?: Sheet; note?: string } | null>(null);
   const id = present.flatId;
+  const [settled, setSettled] = useState(false); // Q-1603: the sheet mounts after the opening transition
+  useEffect(() => {
+    const t = setTimeout(() => setSettled(true), 320);
+    return () => clearTimeout(t);
+  }, []);
   const key = `${id}|${plan ?? ""}`;
   useEffect(() => {
     if (!id) return;
@@ -47,7 +52,7 @@ export default function CostSheet() {
       ),
     );
   }, [writer, id, plan, key]);
-  const data = got?.key === key ? (got.data ?? null) : null;
+  const data = settled && got?.key === key ? (got.data ?? null) : null;
   const note = got?.key === key ? (got.note ?? null) : null;
   if (!present.on) return <View style={styles.screen} testID="present-off" />;
   return (
@@ -55,7 +60,7 @@ export default function CostSheet() {
       <LiquidBackground still />
       <PresentBanner onExit={() => void exit.ask()} busy={exit.busy} />
       <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 32 }]}>
-        <Button label="Back to the flat" kind="quiet" onPress={() => router.replace("/present")} testID="present-cost-back" />
+        <Button label="Back to the flat" kind="quiet" onPress={() => (router.canGoBack() ? router.back() : router.replace("/present"))} testID="present-cost-back" />
         {note && <Text style={styles.note} testID="present-cost-note">{note}</Text>}
         {!data && !note && <PulseDots color="#B79CFF" testID="present-cost-loading" />}
         {data && (

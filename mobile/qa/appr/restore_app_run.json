@@ -1,0 +1,48 @@
+{
+ "steps": [
+  {
+   "flat": "C-1001",
+   "after_hold": "Hold"
+  },
+  {
+   "flat": "C-1001",
+   "after_release": "Available"
+  },
+  {
+   "flat": "C-1004",
+   "after_hold": "Hold"
+  },
+  {
+   "flat": "C-1004",
+   "after_undo": "Available"
+  }
+ ],
+ "writes": [
+  {
+   "url": "/api/owner-app/v1/sales/flats/67057735-808f-4d3b-ba4d-cc12e870d758/hold",
+   "key": "17b673ac-705b-4fb0-9c30-ca9e65600248"
+  },
+  {
+   "url": "/api/owner-app/v1/sales/flats/67057735-808f-4d3b-ba4d-cc12e870d758/release",
+   "key": "270f8e32-0dc2-4156-8508-2ac97d09dfd7"
+  },
+  {
+   "url": "/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/hold",
+   "key": "e7d53df6-eac9-47b6-8181-3516d4fb97e5"
+  },
+  {
+   "url": "/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/undo",
+   "key": "e163a2f1-ebcc-427d-aa63-7f97743da8bd"
+  }
+ ],
+ "contrast": {
+  "glass_390_hold_form": [
+   29,
+   0
+  ],
+  "glass_390_held_undo": [
+   21,
+   0
+  ]
+ }
+}

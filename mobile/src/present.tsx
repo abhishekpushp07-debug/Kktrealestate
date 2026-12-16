@@ -68,6 +68,11 @@ export function PresentProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!inside) cache.current.clear(); // the session's media goes with it
   }, [inside]);
+  useEffect(() => {
+    if (!__DEV__) return;
+    const g = globalThis as { __presentMedia?: () => number };
+    g.__presentMedia = () => cache.current.size; // QA only (dev bundles): how many photos are held
+  }, []);
   const value = useMemo<Ctx>(
     () => ({
       on: !!tower,

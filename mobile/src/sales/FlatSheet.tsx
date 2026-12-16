@@ -56,6 +56,12 @@ export function FlatSheet({ flat, grid, onClose, onChanged }: {
   const [days, setDays] = useState(3);
   const [busy, setBusy] = useState(false);
   const [undo, setUndo] = useState<Undo | null>(null);
+  // Q-1603: the answers mount after the sheet's opening spring, not in the middle of it.
+  const [settled, setSettled] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setSettled(true), 320);
+    return () => clearTimeout(t);
+  }, []);
   const loadCard = useCallback(async () => {
     const r = await request<Card>(`/sales/flats/${flat.id}/card`);
     if (r.ok) setCard(r.data);
@@ -124,8 +130,8 @@ export function FlatSheet({ flat, grid, onClose, onChanged }: {
             <Text style={[styles.pillText, { color: s.ink }]} testID="sales-flat-status">{card?.status ?? flat.status}</Text>
           </View>
         </View>
-        {!card && !note && <PulseDots color="#B79CFF" testID="sales-flat-loading" />}
-        {card && (
+        {(!card || !settled) && !note && <PulseDots color="#B79CFF" testID="sales-flat-loading" />}
+        {card && settled && (
           <Glass style={styles.box} testID="sales-flat-facts">
             <Fact k="Tower" v={card.tower} id="tower" />
             <Fact k="Floor" v={card.floor_label} id="floor" />
@@ -135,7 +141,7 @@ export function FlatSheet({ flat, grid, onClose, onChanged }: {
             <Fact k="List price" v={card.price_paise != null ? money(card.price_paise) : null} id="list-price" />
           </Glass>
         )}
-        {price && (
+        {price && settled && (
           <Glass style={styles.box} testID="sales-flat-price">
             {PRICE_ROWS.filter(([k]) => typeof price[k] === "number").map(([k, label]) => (
               <Fact key={k} k={label} v={money(rupeesOf(price[k] as number))} id={`price-${k.replace(/_/g, "-")}`} />
