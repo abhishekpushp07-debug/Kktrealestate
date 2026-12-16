@@ -64,13 +64,14 @@ export function PriceStep({ fid, d, set, price, setPrice }: {
   useEffect(() => {
     void postRead<Price>(writer, `/sales/flats/${fid}/price`, { p5: 0 }).then((r) => (r.ok ? setBase(r.data) : setNote(r.text)));
     void request<{ items: Plan[] }>(`/sales/flats/${fid}/plans`).then((r) => {
+      set({ noPlans: !r.ok || r.data.items.length === 0 }); // the website: (!plans?.length || !!planId)
       if (r.ok) return setPlans(r.data.items);
       // a refusal says so in plain words instead of an empty row (AP-BL-r1)
       setPlansNote(r.reaction.kind === "denied" ? "You don't have access to payment plans." : "text" in r.reaction ? r.reaction.text : "Plans not loaded.");
     });
     void request<{ items: { id: string; number: string; status?: string }[] }>(`/sales/parking?flat_id=${fid}`).then((r) => r.ok && setSlots(r.data.items.filter((x) => !x.status || x.status === "Available")));
     void request<{ items: { id: string; name: string }[] }>("/sales/sales-users").then((r) => r.ok && setUsers(r.data.items));
-  }, [fid, request, writer]);
+  }, [fid, request, writer, set]);
   const list = base?.flat ? fromRupees(base.flat.value) : null;
   const p5On = !!base && "p5" in base;
   const body = JSON.stringify(priceBody(d, list, base, p5On));
@@ -159,6 +160,7 @@ const Choices = memo(function Choices({ plans, plansNote, slots, users, planId, 
         ))}
       </View>
       {plansNote && <Text style={styles.glassLabel} testID="book-plans-note">{plansNote}</Text>}
+      {!plansNote && plans.length === 0 && <Text style={styles.glassLabel} testID="book-plans-none">No payment plans for this flat. You can book without one.</Text>}
       {plan && (
         <View style={styles.wrap} testID="book-schedule">
           {plan.installments.map((x) => (

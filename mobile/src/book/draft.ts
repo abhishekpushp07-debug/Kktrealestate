@@ -8,6 +8,7 @@ export type Draft = {
   p5: string; // only used when the server returns P5 figures to this person
   reason: string;
   planId: string | null;
+  noPlans?: boolean; // AP-FIX1: the flat has no plans to pick (or they were refused): as on the website, none is needed
   slots: string[];
   salesUserId: string | null;
   broker: string;

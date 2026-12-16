@@ -77,7 +77,7 @@ function Wizard() {
       : step === 1
         ? !price ? priceNote ?? "Waiting for the price" : agreed == null ? "Enter the agreed flat value"
           : below && d.reason.trim().length < 2 ? "Enter the discount reason"
-          : !d.planId ? "Pick the payment plan" : null
+          : !d.planId && !d.noPlans ? "Pick the payment plan" : null
         : null;
   const confirm = async () => {
     if (tapped.current || !d.who || !price) return; // REQ-1661: a second tap does nothing
