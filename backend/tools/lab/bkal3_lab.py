@@ -229,13 +229,22 @@ def races(L, n=50) -> dict:
     """Refund pay, transfer and complete: n phone/phone (two Owner phones) + n phone/website races each (complete: the
     done tower's pairs, as many as it has), and 100 replays of stored refund-pay answers."""
     keys, out = phones(L, 2), {}
-    ps = [t for t in enough(L, n + 8) if billed(L, t)]
+    ps = [t for t in enough(L, n + 40) if billed(L, t)]
     bids = [t[k]["id"] for t in ps for k in ("w", "a")]
     due(L, bids)
-    blk = L.db.bookings.find_one({"id": bids[0]})["block_id"]
-    pool = [b["id"] for b in L.db.bookings.find({"company_id": L.home, "status": "Active", "block_id": {"$ne": blk}},
-                                                {"id": 1}).sort("id", 1)]  # fmt: skip
+    act = {"company_id": L.home, "status": "Active"}
+    per = {}
+    for b in L.db.bookings.find(act, {"block_id": 1}):
+        per[b["block_id"]] = per.get(b["block_id"], 0) + 1
+    comp = []  # the towers made done for complete (the fullest first), apart from transfer / refund pay
+    for blk in sorted(per, key=lambda x: -per[x]):
+        if sum(per[x] for x in comp) >= 2 * n + 15:
+            break
+        comp.append(blk)
+    pool = [b["id"] for b in L.db.bookings.find({**act, "block_id": {"$nin": comp}}, {"id": 1}).sort("id", 1)]
     bids = [b for b in bids if b in pool] + [b for b in pool if b not in bids]  # lab twins first, then the copy's own
+    out["pools"] = {"pairs": len(ps), "complete_towers": len(comp), "complete_bookings": sum(per[x] for x in comp),
+                    "transfer_refund": len(bids)}  # fmt: skip
     targets = {}
 
     def todo(
@@ -245,24 +254,19 @@ def races(L, n=50) -> dict:
             return [(b, None) for b in bids[: 2 * n]]  # the flat: one free at race time (a moved booking frees its own)
         if kind == "refund_pay":
             return [(r, pay_body(L)) for r in (refund_of(L, b) for b in bids[: 2 * n + 20]) if r]
-        act = {"company_id": L.home, "status": "Active"}
-        per = {}
-        for b in L.db.bookings.find(act, {"block_id": 1}):
-            per[b["block_id"]] = per.get(b["block_id"], 0) + 1
-        mine, towers = [], 0
-        for blk_ in sorted(per, key=lambda x: (x != blk, -per[x])):  # the lab twins' tower first, then the fullest
-            if len(mine) >= 2 * n:
-                break
-            done_tower(L, blk_)
-            towers += 1
-            for b in L.db.bookings.find({**act, "block_id": blk_}, {"id": 1}):
+        mine = []
+        for blk in comp:
+            done_tower(L, blk)
+            for b in L.db.bookings.find({**act, "block_id": blk}, {"id": 1}):
                 left = paid_up(L, b["id"], f"race{len(mine)}")
+                bk = L.db.bookings.find_one({"id": b["id"]}, {"construction_percent": 1})
                 if (
                     "refused" not in left
+                    and (bk.get("construction_percent") or 0) >= 100
                     and left.get("due_paise", 1) == 0
-                    and left.get("other_charges_due_paise", 0) == 0
                 ):
                     mine.append(b["id"])
+        towers = len(comp)
         out["complete_setup"] = {"towers": towers, "completable": len(mine)}
         return [(b, {}) for b in mine]
 
@@ -279,7 +283,8 @@ def races(L, n=50) -> dict:
         for j, (tgt, body) in enumerate(targets[kind][: 2 * n]):
             mode, got = ("phone_phone", "phone_web")[j % 2], []
             if body is None:
-                f = L.db.flats.find_one({"company_id": L.home, "status": "Available"}, {"id": 1}, sort=[("id", 1)])
+                f = L.db.flats.find_one({"company_id": L.home, "status": "Available", "block_id": {"$nin": comp}}, {"id": 1},
+                                        sort=[("id", 1)])  # fmt: skip
                 body = {"new_flat_id": f["id"], "reason": "race"}
 
             def one(via, key, kind=kind, tgt=tgt, body=body, got=got):
