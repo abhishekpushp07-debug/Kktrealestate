@@ -49,6 +49,7 @@ export function PriceStep({ fid, d, set, price, setPrice }: {
   const { request, writer } = useSession();
   const [base, setBase] = useState<Price | null>(null);
   const [plans, setPlans] = useState<Plan[]>([]);
+  const [plansNote, setPlansNote] = useState<string | null>(null);
   const [slots, setSlots] = useState<{ id: string; number: string; status?: string }[]>([]);
   const [users, setUsers] = useState<{ id: string; name: string }[]>([]);
   const [wheel, setWheel] = useState(false);
@@ -57,7 +58,11 @@ export function PriceStep({ fid, d, set, price, setPrice }: {
   const want = useRef(0);
   useEffect(() => {
     void postRead<Price>(writer, `/sales/flats/${fid}/price`, { p5: 0 }).then((r) => (r.ok ? setBase(r.data) : setNote(r.text)));
-    void request<{ items: Plan[] }>(`/sales/flats/${fid}/plans`).then((r) => r.ok && setPlans(r.data.items));
+    void request<{ items: Plan[] }>(`/sales/flats/${fid}/plans`).then((r) => {
+      if (r.ok) return setPlans(r.data.items);
+      // a refusal says so in plain words instead of an empty row (AP-BL-r1)
+      setPlansNote(r.reaction.kind === "denied" ? "You don't have access to payment plans." : "text" in r.reaction ? r.reaction.text : "Plans not loaded.");
+    });
     void request<{ items: { id: string; number: string; status?: string }[] }>(`/sales/parking?flat_id=${fid}`).then((r) => r.ok && setSlots(r.data.items.filter((x) => !x.status || x.status === "Available")));
     void request<{ items: { id: string; name: string }[] }>("/sales/sales-users").then((r) => r.ok && setUsers(r.data.items));
   }, [fid, request, writer]);
@@ -119,7 +124,7 @@ export function PriceStep({ fid, d, set, price, setPrice }: {
         </Glass>
       )}
       {settled && (
-        <Choices plans={plans} slots={slots} users={users} planId={d.planId} picked={d.slots} salesUserId={d.salesUserId} set={set} />
+        <Choices plans={plans} plansNote={plansNote} slots={slots} users={users} planId={d.planId} picked={d.slots} salesUserId={d.salesUserId} set={set} />
       )}
       <TextInput value={d.broker} onChangeText={(v) => set({ broker: v })} placeholder="Broker (optional)" placeholderTextColor="#8A8FA8" style={styles.input} testID="book-broker" />
       <Button label={`Booking date ${d.date}`} kind="quiet" onPress={() => setWheel(true)} testID="book-date" />
@@ -132,8 +137,8 @@ export function PriceStep({ fid, d, set, price, setPrice }: {
 // Q-1614: the plan / parking / sales-person chips are one memoised block, mounted after the step opens, so typing
 // the agreed price (and each live preview) never re-renders them.
 type Slot = { id: string; number: string; status?: string };
-const Choices = memo(function Choices({ plans, slots, users, planId, picked, salesUserId, set }: {
-  plans: Plan[]; slots: Slot[]; users: { id: string; name: string }[]; planId: string | null; picked: string[];
+const Choices = memo(function Choices({ plans, plansNote, slots, users, planId, picked, salesUserId, set }: {
+  plans: Plan[]; plansNote: string | null; slots: Slot[]; users: { id: string; name: string }[]; planId: string | null; picked: string[];
   salesUserId: string | null; set: (p: Partial<Draft>) => void;
 }) {
   const styles = useStyles();
@@ -148,6 +153,7 @@ const Choices = memo(function Choices({ plans, slots, users, planId, picked, sal
           <Chip key={p.id} label={p.name} active={planId === p.id} onPress={() => set({ planId: p.id })} testID={`book-plan-${p.id}`} />
         ))}
       </View>
+      {plansNote && <Text style={styles.glassLabel} testID="book-plans-note">{plansNote}</Text>}
       {plan && (
         <View style={styles.wrap} testID="book-schedule">
           {plan.installments.map((x) => (
