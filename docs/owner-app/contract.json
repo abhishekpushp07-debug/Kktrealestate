@@ -850,6 +850,70 @@
    },
    "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. documents.document.share; the website's share exactly (900 s link); no PIN (not a money write)."
   },
+  "booking_agreement": {
+   "method": "GET",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/agreement",
+   "live": true,
+   "response": {
+    "…": "the website's GET /api/bookings/{id}/agreement card"
+   },
+   "notes": "BKA-LIFE L1: sales.agreement.view or an agreement marker right. The agreement revisions are in the booking read (agreement_revisions)."
+  },
+  "booking_cancel": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/cancel",
+   "live": true,
+   "request": {
+    "reason": "string",
+    "deduction": "number",
+    "refund": "number",
+    "version": "integer"
+   },
+   "response": {
+    "…": "the website's answer"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. sales.booking.cancel; another project's → 404; a /unlock within 120 s, used once."
+  },
+  "booking_agreement_signed": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/agreement-signed",
+   "live": true,
+   "response": {
+    "…": "the website's answer"
+   },
+   "request": {
+    "mode": "In person | WhatsApp | Email | Courier",
+    "signed_on": "date",
+    "override_reason": "string"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. sales.booking.create; p5_first bookings are refused as on the website (the signed copy is needed); a /unlock within 120 s, used once."
+  },
+  "booking_agreement_correct": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/agreement-signed/correct",
+   "live": true,
+   "response": {
+    "…": "the website's answer"
+   },
+   "request": {
+    "signed_on": "date",
+    "mode": "string",
+    "reason": "string"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. sales.booking.create, Owner / Admin only (the website's rule); a /unlock within 120 s, used once."
+  },
+  "booking_charge_demand": {
+   "method": "POST",
+   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/other-charges/demand",
+   "live": true,
+   "request": {
+    "line_id": "string"
+   },
+   "response": {
+    "…": "the website's answer"
+   },
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. finance.demand.create; an already demanded line → 409 ALREADY_DEMANDED; a /unlock within 120 s, used once."
+  },
   "parking_list": {
    "method": "GET",
    "path": "/api/owner-app/v1/sales/parking",

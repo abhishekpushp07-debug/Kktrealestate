@@ -502,6 +502,31 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
                                "response": {"url": "string", "expires_at": "integer", "expires_in_sec": "integer (900)"},
                                "notes": WRITER + "documents.document.share; the website's share exactly (900 s link); "
                                         "no PIN (not a money write)."},
+            "booking_agreement": {"method": "GET", "path": f"{BASE}/sales/bookings/{{booking_id}}/agreement", "live": True,
+                                  "response": {"…": "the website's GET /api/bookings/{id}/agreement card"},
+                                  "notes": "BKA-LIFE L1: sales.agreement.view or an agreement marker right. The "
+                                           "agreement revisions are in the booking read (agreement_revisions)."},
+            "booking_cancel": {"method": "POST", "path": f"{BASE}/sales/bookings/{{booking_id}}/cancel", "live": True,
+                               "request": {"reason": "string", "deduction": "number", "refund": "number", "version": "integer"},
+                               "response": {"…": "the website's answer"},
+                               "notes": WRITER + "sales.booking.cancel; another project's → 404; a /unlock within 120 s, used once."},
+            "booking_agreement_signed": {"method": "POST", "path": f"{BASE}/sales/bookings/{{booking_id}}/agreement-signed",
+                                         "live": True, "response": {"…": "the website's answer"},
+                                         "request": {"mode": "In person | WhatsApp | Email | Courier", "signed_on": "date",
+                                                     "override_reason": "string"},
+                                         "notes": WRITER + "sales.booking.create; p5_first bookings are refused as on the "
+                                                  "website (the signed copy is needed); a /unlock within 120 s, used once."},
+            "booking_agreement_correct": {"method": "POST",
+                                          "path": f"{BASE}/sales/bookings/{{booking_id}}/agreement-signed/correct",
+                                          "live": True, "response": {"…": "the website's answer"},
+                                          "request": {"signed_on": "date", "mode": "string", "reason": "string"},
+                                          "notes": WRITER + "sales.booking.create, Owner / Admin only (the website's rule); "
+                                                   "a /unlock within 120 s, used once."},
+            "booking_charge_demand": {"method": "POST", "path": f"{BASE}/sales/bookings/{{booking_id}}/other-charges/demand",
+                                      "live": True, "request": {"line_id": "string"},
+                                      "response": {"…": "the website's answer"},
+                                      "notes": WRITER + "finance.demand.create; an already demanded line → 409 "
+                                               "ALREADY_DEMANDED; a /unlock within 120 s, used once."},
             "parking_list": {"method": "GET", "path": f"{BASE}/sales/parking", "live": True,
                              "query": {"project_id": "string", "status": "string", "page": "integer", "page_size": "integer"},
                              "response": {"…": "the website's GET /api/parking page"}, "notes": "masters.flat.view."},
