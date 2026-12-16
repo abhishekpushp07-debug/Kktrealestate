@@ -30,6 +30,7 @@ from bka5a_lab import (
     norm,
     p5_keys,
     pairs_map,
+    rid,
     rows,
     settle,
     setup,
@@ -423,20 +424,41 @@ def races(L, n=50) -> dict:
     return res
 
 
+def whole(L, who, path) -> tuple[int, dict]:
+    """The app's booking read with its demand / payment parts joined (next_part dropped)."""
+    st, js, _ = L.call("GET", S + path, L.key[who])
+    out = js
+    while st == 200 and js.get("next_part"):
+        st, js, _ = L.call("GET", S + path, L.key[who], params={"part": js["next_part"]})
+        for k in ("demands", "payments"):
+            out[k] = out.get(k, []) + js.get(k, [])
+    if isinstance(out, dict):
+        out.pop("next_part", None)
+    return st, out
+
+
 def p5(L) -> dict:
-    """The P5 scan on the two new reads: the app shows a person no P5 key the website doesn't show them."""
-    res = {"checked": 0, "extra": []}
-    bids = [b["id"] for b in L.db.bookings.find({"company_id": L.home, "status": "Active"}, {"id": 1}).limit(15)]
+    """The new reads + the booking read (its agreement_revisions, ruling 1) for Owner, Accounts (no P5), Sales and a
+    one-project person: the app answer equals the website's, and shows no P5 key the website doesn't."""
+    res = {"checked": 0, "equal": 0, "with_revisions": 0, "extra": [], "unequal": []}
+    q = {"company_id": L.home, "status": "Active"}
+    bids = [b["id"] for b in L.db.bookings.find(q, {"id": 1}).limit(12)]
+    bids += [b["id"] for b in L.db.bookings.find({**q, "agreement_revisions.0": {"$exists": True}}, {"id": 1}).limit(6)]
     for who in ("owner", "accounts", "sales", "partner"):
         for bid in bids:
-            for path in (f"/bookings/{bid}/cancellation-preview", f"/bookings/{bid}/agreement"):
+            for path in (f"/bookings/{bid}/cancellation-preview", f"/bookings/{bid}/agreement", f"/bookings/{bid}"):
                 sw, w = L.call("GET", "/api" + path, L.tok[who])[:2]
-                sa, a = joined(L, who, path, {})
+                sa, a = whole(L, who, path) if path == f"/bookings/{bid}" else joined(L, who, path, {})
                 res["checked"] += 1
+                same = sa == sw and (sa != 200 or rid(a) == rid(w))
+                res["equal"] += same
+                res["with_revisions"] += sa == 200 and bool(a.get("agreement_revisions")) and same
                 extra = p5_keys(a) - p5_keys(w) if sa == 200 else set()
-                if sa != sw or extra:
-                    res["extra"].append([who, path, sw, sa, sorted(extra)[:5]])
-    res["PASS"] = not res["extra"]
+                if extra:
+                    res["extra"].append([who, path, sorted(extra)[:5]])
+                if not same:
+                    res["unequal"].append([who, path, sw, sa, diffs(a, w)[:4] if sa == sw == 200 else None])
+    res["PASS"] = not res["extra"] and not res["unequal"]
     return res
 
 
