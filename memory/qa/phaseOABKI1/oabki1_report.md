@@ -41,3 +41,12 @@ Branch `oabki1` from main 8d4ff8b, backend only. AFTER is `oabki1`. BEFORE is ma
 ## Tests
 - `tests/test_oabki1_books.py` (6 tests): a replay is the first answer; concurrent resends start one book; no key gives 428; a new key makes a new book; a 403 is not kept; the list is this link's books in its company, recent first; both file routes expose Content-Disposition.
 - Targeted: OA-BK, BKA5b documents, oa0 docs, the permission matrix, the format gate and import hygiene all pass (84 passed).
+
+## Full suite (4 shards × 1 worker, private mongod)
+- The first run found 3 problems, all fixed:
+  - the import-hygiene cycle (fixed by the module move);
+  - `test_mc0_scope` Q-188: the data map lacked GET /books;
+  - a ruff B023 in the lab.
+- Also, `test_publish_hold` reads `backend/.env`, which is absent in a fresh worktree; I linked it.
+- Final run, all 4 shards on 52a1169: **566 passed · 479 passed, 5 skipped · 520 passed, 5 skipped · 476 passed, 4 skipped, 0 failed**.
+- Release commit: VERSION 12.0.1, release notes, FORK_GUIDE 12.0.x rule.
