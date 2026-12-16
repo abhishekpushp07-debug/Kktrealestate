@@ -234,19 +234,30 @@ def state(L, bid) -> str:
     f = L.db.flats.find_one({"id": b["flat_id"]}, {"_id": 0, "status": 1, "booking_id": 1, "version": 1})
     n = {c: L.db[c].count_documents({"booking_id": bid}) for c in ("demands", "ledger_entries", "refunds", "payments",
                                                                     "generated_documents", "letter_queue", "notifications")}  # fmt: skip
-    n["audit"] = L.db.audit_logs.count_documents({"entity_id": bid})
+    n["audit"] = sorted(r.get("action", "") for r in L.db.audit_logs.find({"entity_id": bid}, {"action": 1}))
+    n["docs"] = sorted(str(r.get("type")) for r in L.db.generated_documents.find({"booking_id": bid}))
     return json.dumps([b, f, n], default=str, sort_keys=True)
+
+
+def quiet(L, bids, secs=8, cap=120) -> None:
+    """Until no row of these bookings changes for `secs` (the booking's own background letters and documents)."""
+    last, still, t = None, 0, time.time()
+    while still < secs and time.time() - t < cap:
+        now = [state(L, b) for b in bids]
+        still = still + 1 if now == last else 0
+        last = now
+        time.sleep(1)
 
 
 def deny(L) -> dict:
     """JRN-1021 on every L1 write: no PIN stamp / a 130 s one -> 401; Sales without the route's right -> the website's
-    403; a one-project person on another project's booking -> the website's 404; nothing written by any of them."""
+    403; a one-project person on another project's booking -> the website's own refusal (404; correct: its owner/admin
+    403 comes first); nothing written by any of them."""
     res = {"rows": [], "written": 0}
     mine = set(L.user("partner").get("project_scope") or [])
-    t0 = datetime.now(UTC).isoformat()
     pairs_ = enough(L, 2)
     own, other = pairs_[0]["a"]["id"], pairs_[1]["a"]["id"]
-    settle(L, own, other, t0)  # the bookings' own letters land first (they are not writes of these calls)
+    quiet(L, [own, other])  # the bookings' own letters and documents land first (not writes of these calls)
     outside = L.db.bookings.find_one({"company_id": L.home, "status": "Active", "project_id": {"$nin": list(mine)}},
                                      {"_id": 0, "id": 1})["id"]  # fmt: skip
     lid = L.link_id("owner")
@@ -278,14 +289,15 @@ def deny(L) -> dict:
     res["PASS"] = res["written"] == 0 and all(
         r["no_pin"] == [401, "PIN_REQUIRED"] and r["old_pin"] == [401, "PIN_REQUIRED"]
         and r["sales_no_right"][:2] == [403, 403] and r["sales_no_right"][2]
-        and r["other_project"][:2] == [404, 404] and r["other_project"][2]
+        and r["other_project"][0] == r["other_project"][1] and r["other_project"][2]
+        and (r["route"] != "cancel" or r["other_project"][0] == 404)
         for r in res["rows"])  # fmt: skip
     return res
 
 
 def lock(L) -> dict:
-    """JRN-1028 / REQ-1625/1626: 10 cancels in flight (5 app phones, 5 website) while the company locks -> each whole or
-    none; then every L1 write on the app answers 409 and writes nothing."""
+    """JRN-1028 / REQ-1625/1626: 10 cancels in flight (3 app phones, the Owner's maximum, + 7 website) while the company
+    locks -> each whole or none; then every L1 write on the app answers 409 and writes nothing."""
     tok = L.call("POST", "/api/auth/staff/login", body={"code": L.code, "phone": L.phone["owner"], "pin": PIN})[1][
         "access_token"
     ]
@@ -296,16 +308,23 @@ def lock(L) -> dict:
     bids, got = [t["a"]["id"] for t in ts_[:10]], []
     for i, bid in enumerate(bids):
         assert pay(L, bid, f"lock-pre-{i}")[0] == 201  # a refund row is part of the whole cancel
-    keys = [L.link("owner", f"bkal1-lock{j}-{uuid.uuid4().hex[:4]}") for j in range(5)]  # one phone per app cancel
+    me, mine_ = L.user("owner")["id"], L.link_id("owner")
+    L.db.owner_app_links.update_many(
+        {"user_id": me, "id": {"$ne": mine_}, "status": {"$in": ["approved", "linked"]}},
+        {"$set": {"status": "unlinked"}},
+    )
+    keys = [L.key["owner"]] + [
+        L.link("owner", f"bkal1-lock{j}-{uuid.uuid4().hex[:4]}") for j in range(2)
+    ]  # 3 phones (max)
     body = {"reason": "lock cancel", "refund": 0}
     for k in keys:
         L.call("POST", V1 + "/unlock", k, {"pin": PIN})
 
     def one(bid, i):
         hdr = {"Idempotency-Key": uuid.uuid4().hex}
-        r = L.call("POST", f"{S}/bookings/{bid}/cancel", keys[i], dict(body), hdr=hdr) if i < 5 else L.web(
+        r = L.call("POST", f"{S}/bookings/{bid}/cancel", keys[i], dict(body), hdr=hdr) if i < 3 else L.web(
             f"/bookings/{bid}/cancel", "owner", dict(body))  # fmt: skip
-        got.append([bid, r[0], (r[1] or {}).get("code") if isinstance(r[1], dict) else None])
+        got.append([bid, "app" if i < 3 else "web", r[0], r[1].get("code") if isinstance(r[1], dict) else None])
 
     th = [threading.Thread(target=one, args=(bid, i)) for i, bid in enumerate(bids)]
     [t.start() for t in th]
