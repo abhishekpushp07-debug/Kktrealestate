@@ -3,6 +3,14 @@
 > The first file to read after a fork. It is short on history and complete on state. Deep detail lives in **FORK_GUIDE.md** (operations, traps, architecture), **MASTER_PLAN.md** (the phase plan, with the "REVISION 2026-12-15" at the top) and each `phase*/requirement.md`.
 > If anything here disagrees with FORK_GUIDE's older sections, **this file wins** (it is newer).
 
+> **FORK #5 HAPPENED (2026-12-16 ~11:24 UTC). Orchestrator's read-only check at 11:25–11:35 UTC:**
+> - git: main = ONE commit `f888570 "post fork init"`, no branches, no tags (a `git gc` ran for ~1 min first; wait for it). Work is NOT lost: `/root/gr/kkt_branches.bundle` (11:04 UTC) holds main 81dbceb, bkal1 f7027f0 and every tag (166 refs + main); off-box stamp 20261216T110506Z is the same set.
+> - `git diff 81dbceb f888570`: 76 paths, no app code (tester files, test reports, memory/ docs + the fork's host rewrite, mobile/qa evidence).
+> - New preview: `https://kkt-realty--40ju7ct1.preview.emergentagent.com`, env_slug **`kkt-realty--40ju7ct1`**, Expo `https://kkt-realty--40ju7ct1.expo.preview.emergentagent.com` (200, title "Hindu"). /api/health 12.0.4. Disk 3.9 GB free.
+> - Survived: /root (lab scripts, HANDOFF_*.md, bundle), the Mongo data (preview test_database + lab DBs), `/app/memory/test_credentials.md` (314 lines). `/root/bkal1wt` has a dead `.git` pointer.
+> - Handoff-summary corrections: "IMP1 KeyError" is already fixed (phase-imp1); the `e1_tests/test_tscheck_apt_owner_app_track.py` version check (12.0.1/12.0.2) belongs to the tester and gets fixed in its next run.
+> - Plan: **GR4** (phaseGR4/: fetch the bundle, join main with `merge -s ours` so no file changes, rebuild the bkal1 worktree, new off-box stamp) → the P14 L1 gate from scratch → the rest of §4.
+
 ---
 
 ## 0. The first 30 minutes after the fork (do these in order, read-only first)

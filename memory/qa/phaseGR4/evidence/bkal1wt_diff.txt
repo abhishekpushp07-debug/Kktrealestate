@@ -1,0 +1,6 @@
+Only in /root/bkal1wt/backend/tests: .flat_claims.json
+Only in /root/bkal1wt/backend/tests: .load_sensitive.lock
+Only in /root/bkal1wt/backend/tests: .migration.lock
+Only in /root/bkal1wt/backend/tests: .record-sgh-photos.lock
+Files ARCHIVE(f7027f0)/memory/qa/phase2/connection_matrix.md and /root/bkal1wt/memory/qa/phase2/connection_matrix.md differ
+Files ARCHIVE(f7027f0)/memory/qa/phaseBKALIFE/bkal1_report.md and /root/bkal1wt/memory/qa/phaseBKALIFE/bkal1_report.md differ

@@ -10,6 +10,8 @@ bka3c 93befb7 BKA3c report: README section number
 bka3d 581b3eb BKA3d report + evidence (uncached on phase-lane1: parity, freshness incl. dues/reminders jobs, Q-1475 ×3, full suite)
 bka5a 9d62f85 BKA5a report + evidence (Q-1500…1505, PIN, reads/P5, PAY1, full suite)
 bka5b 06b2daf BKA5b report (re-run on phase-pdf1): Q-1540..1544 pass, Q-1543 −8.3/−16.7/−16.3 points, suite 1,943 passed; lab tool lines ≤ 160
+bkal1 f7027f0 BKA-LIFE L1 report: draft numbers (to be replaced by the final gate)
+bks1 06bbd82 BKS1 (12.0.4): report (lab PASS, suite 2053 passed)
 bw1 d6e3a8a BW1 report + profile + browser proof
 bw1r 31f8ff1 BW1R report: 128-export comparison (1 row-order-only diff, cause measured), busy 52×202 0×504, full suite 1,925 passed
 cm 555746e cm: fix report (memory/qa/phaseCM/cm_fix_report.md + fix_evidence): Q-282 10/10, Q-283 main 5 fail → cm 7/7, Q-284 equal or faster, Q-285 0/0/0, trial merge onto oa2 clean
@@ -27,7 +29,7 @@ imp1 e6c1e0d IMP1 report + evidence (code + data proof, round trip before / afte
 imp2 38bdac6 IMP2 report + full suite; FORK_GUIDE: IMP2 fixed
 ka f365266 oa2-r2: report (memory/qa/phaseOA2r2/oa2r2_report.md + evidence): (a) B023 bound, (b) b-T mc1 fixture isolation (polluter test_index_audit → company_scope._boot lock globals), Q-286 sa 1627/0 rs 1629/0, Q-287 0 paths, trial merge cm clean 63/63
 lane1 5f9e65d LANE1 report + evidence (Q-1490…1493, full suite)
-main ed83c34 Release 12.0.0: version, release notes (LIVE1 first), R12a gate report + evidence, FORK_GUIDE
+main e062b7c GR4: join the fork-#5 init (f888570, tree of 81dbceb + host rewrite + docs) to the old line 81dbceb
 mx 3e2df3a MX report (gate passed; the 10:00–12:30 UTC proof is still to run)
 oa1 076e6f7 oa1: restore phase-oa1 (old tip f95a751) from /root/oa1wt after the 2026-12-05 fork
 oa2 63371c2 oa2-r3 (MG find): errors.py registers the 7 owner-app codes (BAD_FILTER, LINK_CHANGED, LINK_PENDING, REPORT_NOT_FOUND, SLOW_DOWN, TOO_MANY_LINKED, TOO_MANY_PENDING) and the 4 statuses OA1/OA2 use (LINK_EXPIRED 409, LINK_REVOKED 401, NO_OWNER 409, NOT_ALLOWED 403); test_error_registry scans its own tree instead of /app/backend, which hid this on every branch gate. Registry is a contract only (no runtime use): behaviour identical
@@ -35,6 +37,7 @@ oa2r4 b41e234 oa2-r4: report (memory/qa/phaseOA2r4/oa2r4_report.md + evidence): 
 oa2r5 bd870ca oa2-r5: report (memory/qa/phaseOA2r5/oa2r5_report.md + evidence): JRN-753 main F -> r5 17/17; Q-292 100 % x6 (main 3.3 %); restart 0.77-1.21 s (was 8.6 s / 88.7 s starved); unlink+xproc 401 at once; Q-293 +0.4 % / p50 +0.5 %; sa 1651/0 rs 1653/0
 oa3a 2a510e9 oa3a: docs (via tools/owner_app_docs): UNI-BOOK and CASH-DAY need P5 rights in the app; LIVE order
 oabk 217a768 OA-BK finish: books helper lives in routers (import hygiene); MC0 map + audit exemption for /books; labs (Q-252 set-up, drain between arms, token refresh, one-copy A/B cache clear); BW1 busy test in a fresh interpreter; report (Q-1450 app-books +1.8 %, full suite 1,786/0)
+oabki1 85296b6 Release 12.0.1 (OABK-I1): VERSION, release notes, FORK_GUIDE 12.0.x rule, report
 oadoc 34c8493 OADOC report + gate + drift-check evidence
 oadr 6d2c84b OA-DR report + gate + lab evidence
 oahl 93cbc06 OA-HL report + gate + lab evidence
@@ -43,9 +46,11 @@ ob2 20d9512 OB2 report
 ob2r1 a52a3c3 OB2-r1 report
 p5t e9498f1 p5t: SAL P5 scan blanks every identity value (any list) instead of 4 fields in 4 lists
 pay1 0a5151e PAY1 report + evidence (Q-1510, Q-1511, BKA5a parity, WPF2, full suite)
+pay2 03cf495 Release 12.0.2 (PAY2): VERSION, release notes, report, lab
 pdf1 4c3a965 PDF1 report: Q-1550 2,308 pairs 0 diff; Q-1551 (new meter) after −1.8/−11.4/+1.0 points; idle pool 0 CPU; crash 500 + recovery; suite 1,929 passed
 ph1 49fcffd PH1: PostHog (platform analytics with session recording) starts only on a listed public, logged-out marketing page — none today; never on sign-in, ERP, portal or legal pages (fail-closed). emergent-main.js untouched. test_ph1_no_analytics runs the script under node per path
 pn1 f5fdf44 PN1 report: sign-in p95 2,444 → 586 ms under 10 concurrent PINs; full suite 1,738/0
+prs1 7595638 PRS1 (12.0.3): VERSION 12.0.3, openapi snapshot, report (Q-1660/Q-1661 PASS, suite 2049 passed)
 r10 191a4a1 R10: merge main docs (R9 docs after bf99b37)
 r11 802b01f r11: merge main (docs: GT1, NT1 backlog)
 r12a ed83c34 Release 12.0.0: version, release notes (LIVE1 first), R12a gate report + evidence, FORK_GUIDE

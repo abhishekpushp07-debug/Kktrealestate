@@ -3,7 +3,29 @@
 `/root` may not survive a fork. This file keeps everything a new builder needs to rebuild the lab. **A fork re-creates /app/.git with ONE commit; only the working tree and /root survive** (2026-12-05: main became `a6bdb26`, every branch and tag was lost, phase GR restored them). Merge or bundle unmerged branches before any fork: `git -C /app bundle create /root/gr/kkt_branches.bundle --all`.
 
 ## 0. After a fork: rebuild the worktrees
-Git state after phase GR3 (fork #4, 2026-12-06 18:49–19:05 UTC; preview https://kkt-realty--40ju7ct1.preview.emergentagent.com, env_slug `owner-app-restore--8bh5oyu4`), stacked main → bk2 → oa1 → oa2, one commit each, plus 10 oa2-r1 commits on oa2 (tip **99c8f00** = phase-oa2-r1; old 4c88561 after fork #3). Main cd3112c = R7 app code + TF test work + docs:
+**Git state after phase GR4 (fork #5, 2026-12-16 11:50–12:05 UTC; preview https://kkt-realty--40ju7ct1.preview.emergentagent.com, env_slug `kkt-realty--40ju7ct1`).** Every ref was fetched from `/root/gr/kkt_branches.bundle` (11:04 UTC) at its old SHA, so all hashes below are the pre-fork ones; only main is new:
+
+| Ref | Tag object | Commit | Note | Worktree |
+|---|---|---|---|---|
+| main | – | e062b7c | merge `-s ours`: parents f888570 ("post fork init") + 81dbceb (old main); tree = f888570's (e78e69a) | /app |
+| phase-gr4 | 9359a96 | e062b7c | GR4 join (names f888570 and 81dbceb) | – |
+| phase-release-12.0.4 | e0f2b2a | b9a3d76 | last release on the old line (2nd-parent side of main) | – |
+| bkal1 | – | f7027f0 | P14 L1 draft, unmerged | /root/bkal1wt (sparse, clean) |
+| 163 other refs | – | as in the bundle | 64 branches + 99 tags, unchanged SHAs (forkpack tags.txt / branches.txt) | – |
+
+- Local refs 167 (66 branches + 101 tags). Off-box stamp 20261216T115434Z (ref_count 167, newest_tag phase-gr4). Pre-GR4 bundle kept as `/root/gr/kkt_branches_fork5_pre.bundle`.
+- Dead fork-#5 folder: `/root/old_wt5/bkal1wt` (read-only; seal `cd /root/old_wt5 && sha256sum -c --quiet /root/gr/old_wt5_seal.sha256`; never run git inside). Its uncommitted files: `/root/gr4/bkal1wt_uncommitted/`.
+- The fork-#5 rebuild of the worktree (same recipe as the block below, with `--no-checkout` first so the sparse rule applies before files are written):
+```
+git -C /app worktree prune
+git -C /app worktree add --no-checkout /root/bkal1wt bkal1
+git -C /root/bkal1wt sparse-checkout set --no-cone '/*' '!/memory/qa/phase3r/'
+git -C /root/bkal1wt checkout -q bkal1
+cp /app/backend/.env /root/bkal1wt/backend/.env; cp /app/frontend/.env /root/bkal1wt/frontend/.env
+ln -s /app/frontend/node_modules /root/bkal1wt/frontend/node_modules
+```
+
+(History) Git state after phase GR3 (fork #4, 2026-12-06 18:49–19:05 UTC; preview https://kkt-realty--40ju7ct1.preview.emergentagent.com, env_slug `owner-app-restore--8bh5oyu4`), stacked main → bk2 → oa1 → oa2, one commit each, plus 10 oa2-r1 commits on oa2 (tip **99c8f00** = phase-oa2-r1; old 4c88561 after fork #3). Main cd3112c = R7 app code + TF test work + docs:
 
 | Tag | Tag object | Commit | Older hashes (orig; fork #1; fork #3) | Branch | Worktree |
 |---|---|---|---|---|---|

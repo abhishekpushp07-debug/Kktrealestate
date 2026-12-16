@@ -148,6 +148,7 @@ One connected chain for an Indian builder — Masters → Project → Tower → 
 | F-129 | **Universal book needs the P5 right (UB5)**: the Universal book holds P5 chapters, and a custom role with only "Customer status" could open it. It now opens only for people who also have the P5 report right. The shipped roles are unchanged. Docs: [phaseUB5/requirement.md](phaseUB5/requirement.md) | Owner (privacy) | UB5 |
 | F-130 | **Owner-app drill (OA-DR)**: tap a figure in the app to see the same rows as the website's drill, per person (P5 rules, permissions, paging, load lane). 7 reports. Docs: [phaseOADR/requirement.md](phaseOADR/requirement.md) | Owner, partners | OA-DR |
 | F-131 | **हिंदू app AP1 (Expo, private variant)**: the deity cover (5 pictures, daily, swipe), the hidden PIN, linking, Home with 10 cards, lock/panic/unlink, security. AP2 = the report screens + drill; AP3 = the Play-Store variant. Docs: [phaseAP1/requirement.md](phaseAP1/requirement.md) | Owner, partners | AP1 |
+| F-134 | **Git history back after fork #5 (GR4)**: the fork left main as one commit with no branches or tags. Every branch and tag (166) comes back from the 11:04 bundle, main is joined to the old line with no file changed, the bkal1 worktree is rebuilt and the off-box backup refreshed. Git + docs only. Docs: [phaseGR4/requirement.md](phaseGR4/requirement.md), [phaseGR4/journeys.md](phaseGR4/journeys.md) | Owner (safety) | GR4 |
 
 ## Phases
 1. **Phase 1 — Clean foundation** (readable code, one UI kit, numbers right, test data gone, logical demo by journeys, stable tests) → F-1 … F-8, F-44. Docs: [phase1/requirement.md](phase1/requirement.md), [phase1/journeys.md](phase1/journeys.md)
@@ -404,6 +405,7 @@ Owner's standing instructions: "do not stop before completing all eight phases";
 
 Owner decisions 2026-11-15: Phase 1 also delivers F-44 (not-due demo bills + nightly demo refresh on preview). Phase 2: theme switch offers **Light / Night only** (no Auto). Home default layout for **Sales** = only their work: Call today, Sales pipeline, Inventory by tower, Flat status (no money widgets by default; Customize still governed by permissions).
 8. **Phase 8 — Final proof and production** → F-37 … F-40
+GR4. **Phase GR4 — git history back after fork #5 (2026-12-16)** → F-134. Runs first in the fork-#5 job, then the P14 L1 gate resumes (MASTER_PLAN REVISION 2026-12-15 order unchanged). Docs: [phaseGR4/requirement.md](phaseGR4/requirement.md), [phaseGR4/journeys.md](phaseGR4/journeys.md)
 
 ## UI/UX Rules
 - Locked from HANDOFF.md §5: 9-area nav, 3-step booking, 5-field payment, 13 masters, wording (Bill raised / Received / Balance, Roznamcha, "Saleable area" only, Due red / Advance green, no internal words), nothing pre-filled, flat-level locking only.
