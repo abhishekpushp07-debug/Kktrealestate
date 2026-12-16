@@ -67,12 +67,11 @@
 | 12.0.2 | phase-release-12.0.2 → c3fd354 | PAY2: the payment future-date rule runs for every allocation mode (the app found a 2099 payment accepted) |
 | 12.0.3 | phase-release-12.0.3 → f8b0fa2 | PRS1: the Present cost sheet quotes the wizard's 3j-v2 price (was ₹4,14,590 low for C-1402); legacy flats = the wizard's legacy breakdown; shape unchanged + new optional fields (model, total_*_paise, parts) |
 | 12.0.4 | phase-release-12.0.4 → b9a3d76 | BKS1: list order never depends on page size (test-lineage rows last at the DB level; the "-" default sort sign fixed) for bookings, customers, leads, refunds, service-requests |
+| 12.1.0 | phase-release-12.1.0 → (see FORK_GUIDE §2) | P14 BKA-LIFE on the owner-app: cancel, agreement signed/correct/read, other-charges demand (L1); waivers + credit note (L2; r1: PIN on cancel and on a self-approved request; the app scopes credit notes to the project); transfer, swap, complete, refunds list, refund pay (L3) + TFX1 (fixture fix). Report: qa/release12/release12_1_0.md |
 - The independent app e2e: iteration_87 (7/10) → after AP-FIX1 + 12.0.3 + 12.0.4, **iteration_88 8/8 PASS**.
 
 ### In flight (not merged)
-- **P14 L1, branch `bkal1` = f7027f0** (worktree `/root/bkal1wt`, rebased onto 12.0.4): cancel, agreement-signed + correct, the agreement reads (served through the booking read; the website has no revisions read route), the other-charges demand, and real demand twins.
-  - **Its gate has never been counted.** Every run was cut by a PRS1/BKS1 pause or a pod restart. Re-run it fully, from scratch.
-  - The uncommitted draft report in the worktree may be lost in a fork; that's fine, the numbers get redone.
+- **None.** P14 (bkal1 → bkal2 → bkal2-r1 → bkal3, tags phase-bkal1 … phase-bka-life) and TFX1 are on main as 12.1.0. Next: P15 phase SEC (sec1, sec2, flk1 → 12.2.0).
 - Old unmerged refs to keep but never merge: `bw1` / `phase-bw1` (replaced by bw1r), `oabk` / `phase-oabk` (re-applied in R12), `*-merged-attempt1`, `phase-ka*`, `bka3d-cache-wip` (history).
 
 ### App (Expo, /app/mobile, on main; built by e1_expo_frontend_dev)

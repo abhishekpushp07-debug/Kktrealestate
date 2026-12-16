@@ -285,6 +285,8 @@ The owner asked to stop and fork at 2026-12-06 ~11:30 UTC. Every builder has bee
   - Fork #3 also re-formatted ~120 non-app .py files (tests/, frontend/scripts, memory/qa) and committed them into 95ea52b; no runtime app code changed. Details in gr2_report.md §5.
 - **The fork also rewrote preview host names in tracked files** (`flat-ledger-11--18pq6xp9…`, `x.preview…`, `flat-ledger-11.preview…`, even some UUIDs in perf docs → `hindu-oa2-preview--14w2803g…`). On a6bdb26 this touched 22 test files outside memory/ (backend/tests ×14, tests/ ×8; no runtime app code) and ~100 docs. Side effect: `test_format_gate::test_backend_ruff_format_clean` FAILS on main and on every restored branch (5 test files now have lines ruff wants to re-wrap); the pre-fork trees pass it. Fix in a small tooling pocket (`ruff format` those 5 files) before the Release-8 gate.
 
+- **12.1.0 (2026-12-16):** P14 BKA-LIFE (bkal3 = L1 + L2 + r1 + L3) and TFX1 merged `--no-ff` into main. Health 12.1.0, tag `phase-release-12.1.0`, note `memory/qa/release12/release12_1_0.md`. Next on main: AT2 → 12.1.1, then P15 SEC (sec1, sec2, flk1 → 12.2.0).
+
 ## 3. What is LIVE right now
 - **Release 7 was published by the owner on 2026-12-05 (about 16:18 UTC).** Code = tag `phase-release-7`: old e82003a, after the fork re-created on main `a6bdb26` (the same code plus auto-committed docs and the fork's host rewrite, §2).
 - Release 7 contains:
