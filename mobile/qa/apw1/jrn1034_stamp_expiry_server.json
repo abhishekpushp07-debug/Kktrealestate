@@ -1,0 +1,31 @@
+{
+ "key": "b48f2124-1d95-42e5-a2ed-0a5f4342c25e",
+ "steps": [
+  [
+   "unlock (stamp)",
+   200,
+   {
+    "ok": true
+   }
+  ],
+  [
+   "send after 125 s, same key",
+   401,
+   "PIN_REQUIRED"
+  ],
+  [
+   "re-ask: unlock (fresh stamp)",
+   200,
+   {
+    "ok": true
+   }
+  ],
+  [
+   "send again, same key",
+   404,
+   "NOT_FOUND",
+   "Booking not found"
+  ]
+ ],
+ "revoked": 1
+}

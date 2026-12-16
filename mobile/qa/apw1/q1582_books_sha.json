@@ -1,0 +1,114 @@
+{
+ "actions": [
+  {
+   "i": 0,
+   "kind": "fin-1",
+   "fmt": "pdf",
+   "dropped": false,
+   "ok": true,
+   "outcome": "ok",
+   "sends": 1,
+   "book_id": "17ed629d-5ecf-42c2-bb21-3e17f4e524d5",
+   "state": "ready"
+  },
+  {
+   "i": 1,
+   "kind": "fin-2",
+   "fmt": "xlsx",
+   "dropped": false,
+   "ok": true,
+   "outcome": "ok",
+   "sends": 1,
+   "book_id": "f680b948-d3d6-47f4-ba2a-dda47016097f",
+   "state": "ready"
+  },
+  {
+   "i": 2,
+   "kind": "fin-3",
+   "fmt": "pdf",
+   "dropped": false,
+   "ok": true,
+   "outcome": "ok",
+   "sends": 1,
+   "book_id": "b5f17563-e3cf-45c1-9d4f-6ae17f60ea53",
+   "state": "ready"
+  },
+  {
+   "i": 3,
+   "kind": "sal-1",
+   "fmt": "pdf",
+   "dropped": false,
+   "ok": true,
+   "outcome": "ok",
+   "sends": 1,
+   "book_id": "5614eddc-16e5-4e56-b582-318c6795ac00",
+   "state": "ready"
+  },
+  {
+   "i": 4,
+   "kind": "inv-1",
+   "fmt": "xlsx",
+   "dropped": false,
+   "ok": true,
+   "outcome": "ok",
+   "sends": 1,
+   "book_id": "1a5a3736-622d-4be9-9ad9-fcea715e6d5d",
+   "state": "ready"
+  }
+ ],
+ "sha": [
+  {
+   "kind": "FIN-1",
+   "fmt": "pdf",
+   "app_sha256": "4e5c24df6b9ba350a8148f22fe0a0732265ad970307caa4bc0a8cbe39c718e8b",
+   "web_sha256": "4e5c24df6b9ba350a8148f22fe0a0732265ad970307caa4bc0a8cbe39c718e8b",
+   "web_status": 200,
+   "app_bytes": 92753,
+   "web_bytes": 92753,
+   "equal": true
+  },
+  {
+   "kind": "FIN-2",
+   "fmt": "xlsx",
+   "app_sha256": "83a37766f7d880702d16def6e3b60316c8f7f5bd3d6a0bd1358d68e89af223e0",
+   "web_sha256": "83a37766f7d880702d16def6e3b60316c8f7f5bd3d6a0bd1358d68e89af223e0",
+   "web_status": 200,
+   "app_bytes": 13240,
+   "web_bytes": 13240,
+   "equal": true
+  },
+  {
+   "kind": "FIN-3",
+   "fmt": "pdf",
+   "app_sha256": "10748ba069fe58b09995423d4ab9434eca5d08440321b372c5c9f0d782d1072b",
+   "web_sha256": "10748ba069fe58b09995423d4ab9434eca5d08440321b372c5c9f0d782d1072b",
+   "web_status": 200,
+   "app_bytes": 98664,
+   "web_bytes": 98664,
+   "equal": true
+  },
+  {
+   "kind": "SAL-1",
+   "fmt": "pdf",
+   "app_sha256": "c213e37b6cd4eab499ba6dfe090d5323cf3f14d5e2db8e8703feed3257f388ed",
+   "web_sha256": "c213e37b6cd4eab499ba6dfe090d5323cf3f14d5e2db8e8703feed3257f388ed",
+   "web_status": 200,
+   "app_bytes": 96585,
+   "web_bytes": 96585,
+   "equal": true
+  },
+  {
+   "kind": "INV-1",
+   "fmt": "xlsx",
+   "app_sha256": "ec235006957ab88839a26a8e97fe9e5868806584ccd1f7d7322fb136d5b458ec",
+   "web_sha256": "ec235006957ab88839a26a8e97fe9e5868806584ccd1f7d7322fb136d5b458ec",
+   "web_status": 200,
+   "app_bytes": 56308,
+   "web_bytes": 56308,
+   "equal": true
+  }
+ ],
+ "since": "2026-12-16T01:14:00.334070+00:00",
+ "until": "2026-12-16T01:14:05.219269+00:00",
+ "drop_mode": "none"
+}

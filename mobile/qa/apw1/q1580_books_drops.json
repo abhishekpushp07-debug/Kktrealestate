@@ -1,0 +1,212 @@
+{
+ "actions": [
+  {
+   "i": 0,
+   "kind": "fin-1",
+   "fmt": "pdf",
+   "dropped": true,
+   "ok": false,
+   "outcome": "unknown",
+   "sends": 1,
+   "book_id": null
+  },
+  {
+   "i": 1,
+   "kind": "fin-2",
+   "fmt": "xlsx",
+   "dropped": true,
+   "ok": false,
+   "outcome": "unknown",
+   "sends": 1,
+   "book_id": null
+  },
+  {
+   "i": 2,
+   "kind": "fin-3",
+   "fmt": "pdf",
+   "dropped": true,
+   "ok": false,
+   "outcome": "unknown",
+   "sends": 1,
+   "book_id": null
+  },
+  {
+   "i": 3,
+   "kind": "sal-1",
+   "fmt": "pdf",
+   "dropped": true,
+   "ok": false,
+   "outcome": "unknown",
+   "sends": 1,
+   "book_id": null
+  },
+  {
+   "i": 4,
+   "kind": "inv-1",
+   "fmt": "xlsx",
+   "dropped": true,
+   "ok": false,
+   "outcome": "unknown",
+   "sends": 1,
+   "book_id": null
+  },
+  {
+   "i": 5,
+   "kind": "fin-1",
+   "fmt": "pdf",
+   "dropped": true,
+   "ok": false,
+   "outcome": "unknown",
+   "sends": 1,
+   "book_id": null
+  },
+  {
+   "i": 6,
+   "kind": "fin-2",
+   "fmt": "xlsx",
+   "dropped": true,
+   "ok": false,
+   "outcome": "unknown",
+   "sends": 1,
+   "book_id": null
+  },
+  {
+   "i": 7,
+   "kind": "fin-3",
+   "fmt": "pdf",
+   "dropped": true,
+   "ok": false,
+   "outcome": "unknown",
+   "sends": 1,
+   "book_id": null
+  },
+  {
+   "i": 8,
+   "kind": "sal-1",
+   "fmt": "pdf",
+   "dropped": true,
+   "ok": false,
+   "outcome": "unknown",
+   "sends": 1,
+   "book_id": null
+  },
+  {
+   "i": 9,
+   "kind": "inv-1",
+   "fmt": "xlsx",
+   "dropped": true,
+   "ok": false,
+   "outcome": "unknown",
+   "sends": 1,
+   "book_id": null
+  },
+  {
+   "i": 10,
+   "kind": "fin-1",
+   "fmt": "pdf",
+   "dropped": true,
+   "ok": false,
+   "outcome": "unknown",
+   "sends": 1,
+   "book_id": null
+  },
+  {
+   "i": 11,
+   "kind": "fin-2",
+   "fmt": "xlsx",
+   "dropped": true,
+   "ok": false,
+   "outcome": "unknown",
+   "sends": 1,
+   "book_id": null
+  },
+  {
+   "i": 12,
+   "kind": "fin-3",
+   "fmt": "pdf",
+   "dropped": true,
+   "ok": false,
+   "outcome": "unknown",
+   "sends": 1,
+   "book_id": null
+  },
+  {
+   "i": 13,
+   "kind": "sal-1",
+   "fmt": "pdf",
+   "dropped": true,
+   "ok": false,
+   "outcome": "unknown",
+   "sends": 1,
+   "book_id": null
+  },
+  {
+   "i": 14,
+   "kind": "inv-1",
+   "fmt": "xlsx",
+   "dropped": true,
+   "ok": false,
+   "outcome": "unknown",
+   "sends": 1,
+   "book_id": null
+  },
+  {
+   "i": 15,
+   "kind": "fin-1",
+   "fmt": "pdf",
+   "dropped": true,
+   "ok": false,
+   "outcome": "unknown",
+   "sends": 1,
+   "book_id": null
+  },
+  {
+   "i": 16,
+   "kind": "fin-2",
+   "fmt": "xlsx",
+   "dropped": true,
+   "ok": false,
+   "outcome": "unknown",
+   "sends": 1,
+   "book_id": null
+  },
+  {
+   "i": 17,
+   "kind": "fin-3",
+   "fmt": "pdf",
+   "dropped": true,
+   "ok": false,
+   "outcome": "unknown",
+   "sends": 1,
+   "book_id": null
+  },
+  {
+   "i": 18,
+   "kind": "sal-1",
+   "fmt": "pdf",
+   "dropped": true,
+   "ok": false,
+   "outcome": "unknown",
+   "sends": 1,
+   "book_id": null
+  },
+  {
+   "i": 19,
+   "kind": "inv-1",
+   "fmt": "xlsx",
+   "dropped": true,
+   "ok": false,
+   "outcome": "unknown",
+   "sends": 1,
+   "book_id": null
+  }
+ ],
+ "sha": [],
+ "since": "2026-12-16T01:14:48.640005+00:00",
+ "until": "2026-12-16T01:16:12.902142+00:00",
+ "drop_mode": "all",
+ "server_rows_in_window": 20,
+ "actions_n": 20,
+ "sends_total": 20,
+ "doubles": 0
+}

@@ -3,8 +3,8 @@
 // tap, no PIN, 429 waits shown as "Busy, trying again in N s") → poll GET /books/{id} → Open / Share the file
 // (GET /books/{id}/file). Reads go through the session's request, so 409 LOCKED shows the curtain as on reports.
 import { useRouter } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { Platform, ScrollView, StyleSheet, Text, View } from "react-native";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { FlatList, Platform, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAccent } from "@/src/accents";
@@ -63,6 +63,13 @@ export default function Downloads() {
     },
     [writer],
   );
+  const busy = useRef(false);
+  useEffect(() => {
+    busy.current = building; // one book at a time from this screen too
+  }, [building]);
+  const onPrepare = useCallback((k: Kind, f: string) => {
+    if (!busy.current) void prepare(k, f);
+  }, [prepare]);
 
   // Poll the book while it builds (a read: 409 → the curtain, as on reports).
   const bookId = active?.book?.id;
@@ -92,36 +99,51 @@ export default function Downloads() {
         onBack={() => router.back()}
         testID="downloads-header"
       />
-      <ScrollView contentContainerStyle={[styles.body, { paddingBottom: BAR_SPACE + insets.bottom + 16 }]}>
-        {active && <Progress a={active} onClear={() => setActive(null)} />}
-        {note && <Text style={styles.note} testID="downloads-note">{note}</Text>}
-        {!kinds && !note && <PulseDots color="#B79CFF" testID="downloads-loading" />}
-        {kinds?.map((k) => (
-          <Glass key={k.id} style={styles.kind} testID={`downloads-kind-${k.id}`}>
-            <View style={styles.kindHead}>
-              <Text style={styles.code}>{k.code}</Text>
-              <Text style={styles.section}>{k.section}</Text>
-            </View>
-            <Text style={styles.title}>{k.title}</Text>
-            <View style={styles.formats}>
-              {k.formats.map((f) => (
-                <Button
-                  key={f}
-                  label={`Prepare ${FORMAT[f] ?? f.toUpperCase()}`}
-                  kind="quiet"
-                  onPress={() => {
-                    if (!building) void prepare(k, f); // one book at a time from this screen too
-                  }}
-                  testID={`downloads-prepare-${k.id}-${f}`}
-                />
-              ))}
-            </View>
-          </Glass>
-        ))}
-      </ScrollView>
+      <FlatList
+        data={kinds ?? []}
+        keyExtractor={(k) => k.id}
+        renderItem={({ item }) => <KindRow k={item} onPrepare={onPrepare} />}
+        initialNumToRender={5}
+        maxToRenderPerBatch={4}
+        windowSize={5}
+        contentContainerStyle={[styles.body, { paddingBottom: BAR_SPACE + insets.bottom + 16 }]}
+        ListHeaderComponent={
+          <View style={styles.head}>
+            {active && <Progress a={active} onClear={() => setActive(null)} />}
+            {note && <Text style={styles.note} testID="downloads-note">{note}</Text>}
+            {!kinds && !note && <PulseDots color="#B79CFF" testID="downloads-loading" />}
+          </View>
+        }
+      />
     </View>
   );
 }
+
+// One kind card. Memoised and windowed by the FlatList, so opening the screen mounts only the first few glass
+// cards (Q-1583); the press handler is stable, so a progress tick never re-renders the list.
+const KindRow = memo(function KindRow({ k, onPrepare }: { k: Kind; onPrepare: (k: Kind, f: string) => void }) {
+  const styles = useStyles();
+  return (
+    <Glass style={styles.kind} testID={`downloads-kind-${k.id}`}>
+      <View style={styles.kindHead}>
+        <Text style={styles.code}>{k.code}</Text>
+        <Text style={styles.section}>{k.section}</Text>
+      </View>
+      <Text style={styles.title}>{k.title}</Text>
+      <View style={styles.formats}>
+        {k.formats.map((f) => (
+          <Button
+            key={f}
+            label={`Prepare ${FORMAT[f] ?? f.toUpperCase()}`}
+            kind="quiet"
+            onPress={() => onPrepare(k, f)}
+            testID={`downloads-prepare-${k.id}-${f}`}
+          />
+        ))}
+      </View>
+    </Glass>
+  );
+});
 
 function statusText(a: Active): string {
   if (a.error) return a.error;
@@ -222,6 +244,7 @@ const useStyles = makeStyles((c) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: c.meshBase },
     body: { paddingHorizontal: 16, paddingTop: 8, gap: 12 },
+    head: { gap: 12 },
     note: { color: c.onBgMuted, fontSize: 14, padding: 8 },
     kind: { borderRadius: 20, padding: 16, gap: 6 },
     hero: { borderRadius: 24, padding: 18, gap: 8 },
