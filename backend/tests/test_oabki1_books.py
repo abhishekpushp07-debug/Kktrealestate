@@ -9,6 +9,7 @@ import pytest
 from core.errors import ApiError
 from routers import owner_app as OA
 from routers import owner_app_books as BKS
+from routers import owner_app_books_start as BS
 from routers import owner_app_documents as DOCS
 from routers import owner_app_writer as W
 from tests.test_bka3a_customers import Store, _req
@@ -43,7 +44,7 @@ def books(monkeypatch):
 
 
 def _start(body=BODY, key="k-book-0001"):
-    return OA.book_start(_req(body, key, path="/owner-app/v1/books"), body, D)
+    return BS.book_start(_req(body, key, path="/owner-app/v1/books"), body, D)
 
 
 def test_a_resend_with_the_same_key_is_the_first_answer_and_starts_nothing(books):

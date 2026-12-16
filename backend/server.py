@@ -75,6 +75,7 @@ from routers import (
     owner_app,
     owner_app_booking_read,
     owner_app_bookings,
+    owner_app_books_start,
     owner_app_customers,
     owner_app_documents,
     owner_app_holds,
@@ -1127,6 +1128,7 @@ for r in (
     owner_app.admin,
     owner_app_booking_read.router,  # BKA3d: bookings read (/owner-app/v1/sales/bookings…), in parts ≤ 60 KB
     owner_app_bookings.router,  # BKA3c: booking create (+ PIN stamp), parking, wizard reads
+    owner_app_books_start.router,  # OABK-I1 (12.0.1): POST /books by Idempotency-Key + GET /books
     owner_app_documents.router,  # BKA5b: booking documents (5 PDFs + register) via a 120 s phone file link; share
     owner_app_payments.router,  # BKA5a: payments (+ PIN stamp on record/clear/bounce/reverse), modes, banks
     owner_app_holds.router,  # BKA3b: holds (/owner-app/v1/sales/flats/{id}/hold|release|undo, hold-reasons)

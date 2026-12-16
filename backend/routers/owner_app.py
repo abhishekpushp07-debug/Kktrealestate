@@ -502,40 +502,6 @@ async def book_kinds(d=Depends(reader)):
     return {"kinds": BKS.kinds(web_user(user), book_registry()), "as_of": clock.today().isoformat()}
 
 
-@router.post("/books", status_code=202)
-async def book_start(request: Request, body: dict, d=Depends(reader)):
-    """REQ-1472/1473: starts the website's own builder for this person; one running book per phone (429 SLOW_DOWN).
-    REQ-1640: under the owner-app Idempotency-Key (428 without one); a replay is the first answer and starts nothing."""
-    from routers import owner_app_writer as WR
-
-    link, user = d
-    wu = web_user(user)
-
-    async def call():
-        b = WR.model(BookIn, body)
-        code = b.kind.upper()
-        spec = next((r for r in book_registry() if r["id"] == code and code != "CASH-DAY"), None)
-        if not spec:
-            raise ApiError(404, "This book is not available", "REPORT_NOT_FOUND")
-        if not BKS.may_make(wu, code):
-            raise ApiError(403, "You do not have access to this book", "NOT_ALLOWED")
-        fd = BKS.parse(spec, b.filters, await options(wu))
-        base = request.headers.get("origin") or str(request.base_url).rstrip("/")  # the website's own xlsx link base
-        job = await BKS.start(code, b.format, fd, wu, link, client_ip(request), base)
-        return {"book_id": job["id"], "status": "building"}
-
-    resp = await WR.run(request, d, call, 202)
-    resp.headers.update(NO_STORE)
-    return resp
-
-
-@router.get("/books")
-async def book_list(d=Depends(reader)):
-    """REQ-1641: this phone link's own books in its company (24 h), recent first, as GET /books/{id}."""
-    link, _ = d
-    return JSONResponse({"books": [BKS.status(j) for j in await BKS.mine_all(link)]}, headers=NO_STORE)
-
-
 @router.get("/books/{id}")
 async def book_status(id: str, d=Depends(reader)):
     link, _ = d
