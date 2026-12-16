@@ -19,7 +19,7 @@ export const BACKOFF_MS = [800, 1600, 3200];
 export type Status =
   | { kind: "sending" }
   | { kind: "checking" } // after a drop/timeout: the same key will tell the true result
-  | { kind: "busy"; seconds: number } // "Busy, trying again in N s"
+  | { kind: "busy"; seconds: number; text: string } // "Busy, trying again in N s" + the server's reason
   | { kind: "pin" }; // waiting for the PIN sheet
 
 export type Outcome<T> =
@@ -171,8 +171,9 @@ export async function runWrite<T>(a: Action, h: Hooks): Promise<Outcome<T>> {
     if (res.status === 429 && busy < BUSY_TRIES) {
       busy++;
       const s = retryAfter(res, body);
+      const why = detail || textFor(code);
       for (let left = s; left > 0; left--) {
-        h.onStatus?.({ kind: "busy", seconds: left });
+        h.onStatus?.({ kind: "busy", seconds: left, text: why });
         await sleep(1000);
       }
       continue;

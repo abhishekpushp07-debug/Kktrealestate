@@ -154,7 +154,7 @@ const KindRow = memo(function KindRow({ k, onPrepare }: { k: Kind; onPrepare: (k
 function statusText(a: Active): string {
   if (a.error) return a.error;
   const s = a.status;
-  if (s?.kind === "busy") return `Busy, trying again in ${s.seconds} s. One book at a time on this phone.`;
+  if (s?.kind === "busy") return `Busy, trying again in ${s.seconds} s. ${/[.!?]$/.test(s.text) ? s.text : `${s.text}.`}`;
   if (s?.kind === "checking") return "Checking…";
   if (s?.kind === "sending") return "Sending…";
   if (a.book?.status === "ready") return "Ready";
