@@ -142,3 +142,11 @@
 - **Changes**: Send to customer (owner-app share route, one key, no PIN, link-only share sheet, live link re-sent, key ends once answered); size before opening; TOO_LARGE words; expired copy → Get a fresh copy; no-share-right 403 hides the button; booking screen resets on a new id (fixed a wrong-file bug); store web title "KKT Owner".
 - **Files modified**: src/bookings/Docs.tsx, app/bookings/[id].tsx, app/_layout.tsx, qa/apdoc/*
 - **Web files referenced**: frontend/src/pages/v2/Documents.jsx; backend routers/owner_app_documents.py, docgen.py, pdfs.py
+
+## AP-FIX1 — e2e iteration_87 findings
+- **Commits**: b52f2af, ba384df, 74b61fe, 9918024, 5ec2963
+- **Date**: 2026-12-16
+- **Changes**: wizard follows website is3j rule (price route only, never breakdown-preview); Confirm shows Total (before GST)/GST/Total final value; wizard keyed by flat id; no-plan flats bookable (website parity); COST_NOT_SET words under Next; Downloads second Prepare shows "One book at a time…".
+- **Files modified**: app/book/[fid].tsx, src/book/Price.tsx, src/book/draft.ts, app/downloads.tsx, qa/apfix1/*
+- **Web files referenced**: frontend/src/pages/BookingWizard.jsx, components/booking/PriceCard3J.jsx
+- **Open**: Present C-1402 total re-check waits for server 12.0.3 (still 12.0.2).
