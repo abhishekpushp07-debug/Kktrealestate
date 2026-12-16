@@ -227,9 +227,9 @@ def twins(L, n) -> dict:
     return res
 
 
-def races(L, n=50) -> dict:
-    """Refund pay, transfer and complete: n phone/phone (two Owner phones) + n phone/website races each (complete: the
-    done tower's pairs, as many as it has), and 100 replays of stored refund-pay answers."""
+def races(L, kinds, n=50) -> dict:
+    """n phone/phone (two Owner phones) + n phone/website races per route, on one fresh copy per part: transfer + refund
+    pay (+ 100 replays of stored refund-pay answers) | complete (on done towers, apart: the copy has too few bookings)."""
     keys, out = phones(L, 2), {}
     ps = [t for t in enough(L, n + 40) if billed(L, t)]
     bids = [t[k]["id"] for t in ps for k in ("w", "a")]
@@ -239,7 +239,7 @@ def races(L, n=50) -> dict:
     for b in L.db.bookings.find(act, {"block_id": 1}):
         per[b["block_id"]] = per.get(b["block_id"], 0) + 1
     comp = []  # the towers made done for complete (the fullest first), apart from transfer / refund pay
-    for blk in sorted(per, key=lambda x: -per[x]):
+    for blk in sorted(per, key=lambda x: -per[x]) if "complete" in kinds else []:
         if sum(per[x] for x in comp) >= 2 * n + 70:  # ~2 in 3 of the copy's own bookings can be paid up
             break
         comp.append(blk)
@@ -262,7 +262,9 @@ def races(L, n=50) -> dict:
         kind,
     ):  # each route's targets, built just before its races (a moved booking is then cancelled for a refund)
         if kind == "transfer":
-            return [(b, None) for b in bids[: 2 * n]]  # the flat: one free at race time (a moved booking frees its own)
+            return [
+                (b, None) for b in (bids * 3)[: 2 * n]
+            ]  # a booking may move again  # the flat: one free at race time (a moved booking frees its own)
         if kind == "refund_pay":
             return [(r, pay_body(L)) for r in (refund_of(L, b) for b in bids[: 2 * n + 20]) if r]
         mine = []
@@ -281,7 +283,7 @@ def races(L, n=50) -> dict:
         out["complete_setup"] = {"towers": towers, "completable": len(mine)}
         return [(b, {}) for b in mine]
 
-    for kind in ("transfer", "refund_pay", "complete"):
+    for kind in kinds:
         targets[kind] = todo(kind)
         res = out[kind] = {
             "targets": len(targets[kind]),
@@ -310,7 +312,7 @@ def races(L, n=50) -> dict:
             res["two_ok"] += sum(s < 300 for s in got) > 1
             res["answers"][str(sorted(got))] = res["answers"].get(str(sorted(got)), 0) + 1
             res["double"] += applied_twice(L, kind, tgt, before, res)
-    rp = targets["refund_pay"][2 * n : 2 * n + 10]
+    rp = targets["refund_pay"][2 * n : 2 * n + 10] if "refund_pay" in kinds else []
     rep = out["replays"] = {"replays": 0, "bad": 0}
     for tgt, body in rp:
         k = uuid.uuid4().hex
@@ -323,10 +325,9 @@ def races(L, n=50) -> dict:
                     break
             rep["replays"] += 1
             rep["bad"] += (st, js) != first
-    out["PASS"] = (rep["replays"] >= 100 and rep["bad"] == 0 and all(
-        out[k]["double"] == out[k]["two_ok"] == 0 for k in targets)
-        and min(out["refund_pay"]["phone_phone"], out["refund_pay"]["phone_web"], out["transfer"]["phone_phone"],
-                out["transfer"]["phone_web"]) >= n)  # fmt: skip
+    out["PASS"] = ((rep["replays"] >= 100 or "refund_pay" not in kinds) and rep["bad"] == 0
+                   and all(out[k]["double"] == out[k]["two_ok"] == 0 for k in kinds)
+                   and min(min(out[k]["phone_phone"], out[k]["phone_web"]) for k in kinds) >= n)  # fmt: skip
     return out
 
 
@@ -487,7 +488,7 @@ def main():
     ap.add_argument("--db", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--n", type=int, default=60)
-    ap.add_argument("--part", choices=("twins", "races", "p5", "lock"), default="twins")
+    ap.add_argument("--part", choices=("twins", "races", "races_complete", "p5", "lock"), default="twins")
     a = ap.parse_args()
     from tools._env import bind_db
 
@@ -495,7 +496,7 @@ def main():
     L = setup(a)
     L1.rule(L, "proportional")
     since = datetime.now(UTC).isoformat()
-    parts = {"twins": lambda: twins(L, a.n), "races": lambda: races(L), "p5": lambda: {"p5": p5(L), "deny": deny(L)}, "lock": lambda: lock(L)}  # fmt: skip
+    parts = {"twins": lambda: twins(L, a.n), "races": lambda: races(L, ("transfer", "refund_pay")), "races_complete": lambda: races(L, ("complete",)), "p5": lambda: {"p5": p5(L), "deny": deny(L)}, "lock": lambda: lock(L)}  # fmt: skip
     out = parts[a.part]()
     if a.part == "p5":
         out["PASS"] = out["p5"]["PASS"] and out["deny"]["PASS"]
