@@ -1,0 +1,335 @@
+{
+ "w": {
+  "182de9cf": {
+   "first_seen": [
+    "CHEQUE",
+    "NEFT_RTGS"
+   ],
+   "sums": {
+    "CHEQUE": 100000,
+    "NEFT_RTGS": 100000
+   },
+   "ids_order": [
+    "8756ed3e",
+    "c1b30e98"
+   ],
+   "plan": "{\"stage\": \"FETCH\", \"filter\": {\"status\": {\"$in\": [\"Cleared\", \"Reversed\"]}}, \"inputStage\": {\"stage\": \"OR\", \"inputStages\": [{\"stage\": \"IXSCAN\", \"keyPattern\": {\"company_id\": 1, \"status\": 1, \"payment_mode_code\": 1, \"cleared_at\": 1}, \"indexName\": \"received_instrument\", \"isMultiKey\": false, \"multiKeyPaths\""
+  },
+  "35a0f9b7": {
+   "first_seen": [
+    "UPI",
+    "CASH"
+   ],
+   "sums": {
+    "UPI": 50525500,
+    "CASH": 5052300
+   },
+   "ids_order": [
+    "1ea6a8a7",
+    "8a949f0a",
+    "016a7838",
+    "92534fa2",
+    "5c2060f0",
+    "0145b2d4",
+    "9cfa9067",
+    "1b6ab7d1",
+    "379f2741",
+    "63093d67"
+   ],
+   "plan": "{\"stage\": \"FETCH\", \"filter\": {\"$or\": [{\"$and\": [{\"payment_mode_code\": {\"$not\": {\"$in\": [\"CHEQUE\", \"DD\"]}}}, {\"payment_date\": {\"$lte\": \"2026-12-16\"}}, {\"payment_date\": {\"$gte\": \"2026-12-01\"}}]}, {\"$and\": [{\"cleared_at\": {\"$lte\": \"2026-12-16T18:29:59.999999+00:00\"}}, {\"cleared_at\": {\"$gte\": \"2026-11-3"
+  },
+  "4417cc07": {
+   "first_seen": [
+    "UPI",
+    "CASH",
+    "NEFT_RTGS"
+   ],
+   "sums": {
+    "UPI": 51025500,
+    "CASH": 5102300,
+    "NEFT_RTGS": 5000000
+   },
+   "ids_order": [
+    "12f81200",
+    "30667216",
+    "bb7b2751",
+    "19cf6a99",
+    "6649c2ab",
+    "e77be451",
+    "a942eb3d",
+    "cb337dbe",
+    "4a9beffa",
+    "446fb3aa",
+    "1f7a8f56",
+    "3089dbae",
+    "4c860d5e",
+    "0e81cabd",
+    "71cd7833"
+   ],
+   "plan": "{\"stage\": \"FETCH\", \"filter\": {\"$or\": [{\"$and\": [{\"payment_mode_code\": {\"$not\": {\"$in\": [\"CHEQUE\", \"DD\"]}}}, {\"payment_date\": {\"$lte\": \"2026-12-16\"}}, {\"payment_date\": {\"$gte\": \"2026-12-01\"}}]}, {\"$and\": [{\"cleared_at\": {\"$lte\": \"2026-12-16T18:29:59.999999+00:00\"}}, {\"cleared_at\": {\"$gte\": \"2026-11-3"
+  },
+  "675dc8b0": {
+   "first_seen": [
+    "CASH"
+   ],
+   "sums": {
+    "CASH": 172000000
+   },
+   "ids_order": [
+    "4b990a46",
+    "c735ec8b",
+    "0bda2885",
+    "7b274ac3",
+    "27931070",
+    "b2e144cb",
+    "37fe5fd4",
+    "e79d3d99",
+    "3b52e81d",
+    "826b1b7d",
+    "28f2c465",
+    "3c39dcc1",
+    "f9e0f8ac",
+    "7923c6c2",
+    "c01115f2",
+    "38bf8145",
+    "a8e14f03",
+    "5c0a4617",
+    "3384b252",
+    "09c8f9e1",
+    "35634f84",
+    "61e0879f",
+    "ebad64de",
+    "d3cdb572",
+    "53219cb9",
+    "44d0acf5",
+    "2f3d2cc7",
+    "cec5fb88",
+    "ef8feb11",
+    "a18aa039"
+   ],
+   "plan": "{\"stage\": \"FETCH\", \"filter\": {\"$or\": [{\"$and\": [{\"payment_mode_code\": {\"$not\": {\"$in\": [\"CHEQUE\", \"DD\"]}}}, {\"payment_date\": {\"$lte\": \"2026-12-16\"}}, {\"payment_date\": {\"$gte\": \"2026-12-01\"}}]}, {\"$and\": [{\"cleared_at\": {\"$lte\": \"2026-12-16T18:29:59.999999+00:00\"}}, {\"cleared_at\": {\"$gte\": \"2026-11-3"
+  }
+ },
+ "a": {
+  "182de9cf": {
+   "first_seen": [
+    "CHEQUE",
+    "NEFT_RTGS"
+   ],
+   "sums": {
+    "CHEQUE": 100000,
+    "NEFT_RTGS": 100000
+   },
+   "ids_order": [
+    "8756ed3e",
+    "c1b30e98"
+   ],
+   "plan": "{\"stage\": \"FETCH\", \"filter\": {\"status\": {\"$in\": [\"Cleared\", \"Reversed\"]}}, \"inputStage\": {\"stage\": \"OR\", \"inputStages\": [{\"stage\": \"IXSCAN\", \"keyPattern\": {\"company_id\": 1, \"status\": 1, \"payment_mode_code\": 1, \"cleared_at\": 1}, \"indexName\": \"received_instrument\", \"isMultiKey\": false, \"multiKeyPaths\""
+  },
+  "35a0f9b7": {
+   "first_seen": [
+    "UPI",
+    "CASH"
+   ],
+   "sums": {
+    "UPI": 50525500,
+    "CASH": 5052300
+   },
+   "ids_order": [
+    "1ea6a8a7",
+    "8a949f0a",
+    "016a7838",
+    "92534fa2",
+    "5c2060f0",
+    "0145b2d4",
+    "9cfa9067",
+    "1b6ab7d1",
+    "379f2741",
+    "63093d67"
+   ],
+   "plan": "{\"stage\": \"FETCH\", \"filter\": {\"$or\": [{\"$and\": [{\"payment_mode_code\": {\"$not\": {\"$in\": [\"CHEQUE\", \"DD\"]}}}, {\"payment_date\": {\"$lte\": \"2026-12-16\"}}, {\"payment_date\": {\"$gte\": \"2026-12-01\"}}]}, {\"$and\": [{\"cleared_at\": {\"$lte\": \"2026-12-16T18:29:59.999999+00:00\"}}, {\"cleared_at\": {\"$gte\": \"2026-11-3"
+  },
+  "4417cc07": {
+   "first_seen": [
+    "UPI",
+    "CASH",
+    "NEFT_RTGS"
+   ],
+   "sums": {
+    "UPI": 51025500,
+    "CASH": 5102300,
+    "NEFT_RTGS": 5000000
+   },
+   "ids_order": [
+    "12f81200",
+    "30667216",
+    "bb7b2751",
+    "19cf6a99",
+    "6649c2ab",
+    "e77be451",
+    "a942eb3d",
+    "cb337dbe",
+    "4a9beffa",
+    "446fb3aa",
+    "1f7a8f56",
+    "3089dbae",
+    "4c860d5e",
+    "0e81cabd",
+    "71cd7833"
+   ],
+   "plan": "{\"stage\": \"FETCH\", \"filter\": {\"$or\": [{\"$and\": [{\"payment_mode_code\": {\"$not\": {\"$in\": [\"CHEQUE\", \"DD\"]}}}, {\"payment_date\": {\"$lte\": \"2026-12-16\"}}, {\"payment_date\": {\"$gte\": \"2026-12-01\"}}]}, {\"$and\": [{\"cleared_at\": {\"$lte\": \"2026-12-16T18:29:59.999999+00:00\"}}, {\"cleared_at\": {\"$gte\": \"2026-11-3"
+  },
+  "675dc8b0": {
+   "first_seen": [
+    "CASH"
+   ],
+   "sums": {
+    "CASH": 172000000
+   },
+   "ids_order": [
+    "4b990a46",
+    "c735ec8b",
+    "0bda2885",
+    "7b274ac3",
+    "27931070",
+    "b2e144cb",
+    "37fe5fd4",
+    "e79d3d99",
+    "3b52e81d",
+    "826b1b7d",
+    "28f2c465",
+    "3c39dcc1",
+    "2f3d2cc7",
+    "cec5fb88",
+    "ef8feb11",
+    "f9e0f8ac",
+    "a18aa039",
+    "7923c6c2",
+    "c01115f2",
+    "38bf8145",
+    "a8e14f03",
+    "5c0a4617",
+    "3384b252",
+    "09c8f9e1",
+    "35634f84",
+    "61e0879f",
+    "ebad64de",
+    "d3cdb572",
+    "53219cb9",
+    "44d0acf5"
+   ],
+   "plan": "{\"stage\": \"FETCH\", \"filter\": {\"$or\": [{\"$and\": [{\"payment_mode_code\": {\"$not\": {\"$in\": [\"CHEQUE\", \"DD\"]}}}, {\"payment_date\": {\"$lte\": \"2026-12-16\"}}, {\"payment_date\": {\"$gte\": \"2026-12-01\"}}]}, {\"$and\": [{\"cleared_at\": {\"$lte\": \"2026-12-16T18:29:59.999999+00:00\"}}, {\"cleared_at\": {\"$gte\": \"2026-11-3"
+  }
+ },
+ "c": {
+  "182de9cf": {
+   "first_seen": [
+    "NEFT_RTGS",
+    "CHEQUE"
+   ],
+   "sums": {
+    "NEFT_RTGS": 100000,
+    "CHEQUE": 100000
+   },
+   "ids_order": [
+    "c1b30e98",
+    "8756ed3e"
+   ],
+   "plan": "{\"stage\": \"FETCH\", \"filter\": {\"status\": {\"$in\": [\"Cleared\", \"Reversed\"]}}, \"inputStage\": {\"stage\": \"OR\", \"inputStages\": [{\"stage\": \"FETCH\", \"filter\": {\"payment_mode_code\": {\"$not\": {\"$in\": [\"CHEQUE\", \"DD\"]}}}, \"inputStage\": {\"stage\": \"IXSCAN\", \"keyPattern\": {\"company_id\": 1, \"payment_date\": -1}, \"in"
+  },
+  "35a0f9b7": {
+   "first_seen": [
+    "CASH",
+    "UPI"
+   ],
+   "sums": {
+    "CASH": 5052300,
+    "UPI": 50525500
+   },
+   "ids_order": [
+    "8a949f0a",
+    "92534fa2",
+    "0145b2d4",
+    "1b6ab7d1",
+    "63093d67",
+    "1ea6a8a7",
+    "016a7838",
+    "5c2060f0",
+    "9cfa9067",
+    "379f2741"
+   ],
+   "plan": "{\"stage\": \"FETCH\", \"filter\": {\"$or\": [{\"$and\": [{\"payment_mode_code\": {\"$not\": {\"$in\": [\"CHEQUE\", \"DD\"]}}}, {\"payment_date\": {\"$lte\": \"2026-12-16\"}}, {\"payment_date\": {\"$gte\": \"2026-12-01\"}}]}, {\"$and\": [{\"cleared_at\": {\"$lte\": \"2026-12-16T18:29:59.999999+00:00\"}}, {\"cleared_at\": {\"$gte\": \"2026-11-3"
+  },
+  "4417cc07": {
+   "first_seen": [
+    "NEFT_RTGS",
+    "CASH",
+    "UPI"
+   ],
+   "sums": {
+    "NEFT_RTGS": 5000000,
+    "CASH": 5102300,
+    "UPI": 51025500
+   },
+   "ids_order": [
+    "1f7a8f56",
+    "3089dbae",
+    "4c860d5e",
+    "0e81cabd",
+    "71cd7833",
+    "30667216",
+    "19cf6a99",
+    "e77be451",
+    "cb337dbe",
+    "446fb3aa",
+    "12f81200",
+    "bb7b2751",
+    "6649c2ab",
+    "a942eb3d",
+    "4a9beffa"
+   ],
+   "plan": "{\"stage\": \"FETCH\", \"filter\": {\"$or\": [{\"$and\": [{\"payment_mode_code\": {\"$not\": {\"$in\": [\"CHEQUE\", \"DD\"]}}}, {\"payment_date\": {\"$lte\": \"2026-12-16\"}}, {\"payment_date\": {\"$gte\": \"2026-12-01\"}}]}, {\"$and\": [{\"cleared_at\": {\"$lte\": \"2026-12-16T18:29:59.999999+00:00\"}}, {\"cleared_at\": {\"$gte\": \"2026-11-3"
+  },
+  "675dc8b0": {
+   "first_seen": [
+    "CASH"
+   ],
+   "sums": {
+    "CASH": 172000000
+   },
+   "ids_order": [
+    "7b274ac3",
+    "e79d3d99",
+    "3c39dcc1",
+    "f9e0f8ac",
+    "7923c6c2",
+    "3384b252",
+    "61e0879f",
+    "44d0acf5",
+    "0bda2885",
+    "37fe5fd4",
+    "28f2c465",
+    "ef8feb11",
+    "a8e14f03",
+    "35634f84",
+    "53219cb9",
+    "c735ec8b",
+    "b2e144cb",
+    "826b1b7d",
+    "cec5fb88",
+    "38bf8145",
+    "09c8f9e1",
+    "d3cdb572",
+    "4b990a46",
+    "27931070",
+    "3b52e81d",
+    "2f3d2cc7",
+    "c01115f2",
+    "5c0a4617",
+    "ebad64de",
+    "a18aa039"
+   ],
+   "plan": "{\"stage\": \"FETCH\", \"filter\": {\"$or\": [{\"$and\": [{\"payment_mode_code\": {\"$not\": {\"$in\": [\"CHEQUE\", \"DD\"]}}}, {\"payment_date\": {\"$lte\": \"2026-12-16\"}}, {\"payment_date\": {\"$gte\": \"2026-12-01\"}}]}, {\"$and\": [{\"cleared_at\": {\"$lte\": \"2026-12-16T18:29:59.999999+00:00\"}}, {\"cleared_at\": {\"$gte\": \"2026-11-3"
+  }
+ }
+}

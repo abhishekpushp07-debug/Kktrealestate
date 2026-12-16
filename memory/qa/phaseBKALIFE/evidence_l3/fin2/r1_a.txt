@@ -1,0 +1,29 @@
+(trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "/root/.venv/lib/python3.11/site-packages/passlib/handlers/bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+{"request_id": "497199af43874c2c", "method": "POST", "path": "/api/auth/login", "status": 200, "duration_ms": 223.1, "user_id": null}
+{"request_id": "4bc8874d845642d8", "method": "POST", "path": "/api/universal/run", "status": 200, "duration_ms": 102.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "17238b62790a48e4", "method": "POST", "path": "/api/universal/run", "status": 200, "duration_ms": 27.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "52210fe4a4164507", "method": "POST", "path": "/api/universal/run", "status": 200, "duration_ms": 38.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "12475fc01aa94978", "method": "POST", "path": "/api/universal/run", "status": 200, "duration_ms": 61.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1c7b4e6002c44add", "method": "POST", "path": "/api/universal/run", "status": 200, "duration_ms": 25.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "4070b5c1d9a74197", "method": "POST", "path": "/api/universal/run", "status": 200, "duration_ms": 22.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "d52267045209437d", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 17.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "9d66e3cb2e6642f3", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 17.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "e590e83bd58a4b53", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 17.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "1dfa27c341814a57", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 17.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "3f62e8cfd21b426b", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 17.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2913cb26fa53415f", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 17.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "aa4be830666b49d2", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 17.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2d86780febef4bcf", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 17.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "60b2ed2681c04eb9", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 17.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "aaa9e9ed32fe49ef", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 15.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "09e8d84965be4e9d", "method": "POST", "path": "/api/universal/drill", "status": 200, "duration_ms": 15.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "fd4c985f45384cb6", "method": "POST", "path": "/api/universal/reports/method-analysis", "status": 200, "duration_ms": 94.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "8da2941a4a294c35", "method": "POST", "path": "/api/universal/reports/company-summary", "status": 200, "duration_ms": 18.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "708a2af8694a48f6", "method": "POST", "path": "/api/universal/reports/dues-list", "status": 200, "duration_ms": 20.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"db": "kkt_fingold_b5aa", "ok": true, "failed": [], "laws": 41}
+rc=0
