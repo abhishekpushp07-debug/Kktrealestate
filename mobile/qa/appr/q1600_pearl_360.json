@@ -37,7 +37,7 @@
   ],
   "pearl_360_present": [
    22,
-   1
+   0
   ],
   "pearl_360_cost_sheet": [
    33,
@@ -48,13 +48,5 @@
    0
   ]
  },
- "contrast_fails": {
-  "pearl_360_present": [
-   [
-    "C-1004",
-    6.88,
-    7.0
-   ]
-  ]
- }
+ "contrast_fails": {}
 }

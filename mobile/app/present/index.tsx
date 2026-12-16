@@ -66,15 +66,15 @@ export default function Present() {
         {data && (
           <>
             {settled && <Photos urls={pics} />}
-            <View style={styles.head}>
-              <Text style={styles.title} testID="present-flat-number">{data.flat_number}</Text>
-              {s && (
-                <View style={[styles.pill, { backgroundColor: s.color }]}>
-                  <Text style={[styles.pillText, { color: s.ink }]} testID="present-status">{data.status}</Text>
-                </View>
-              )}
-            </View>
             <Glass style={styles.box} testID="present-facts">
+              <View style={styles.head}>
+                <Text style={styles.title} testID="present-flat-number">{data.flat_number}</Text>
+                {s && (
+                  <View style={[styles.pill, { backgroundColor: s.color }]}>
+                    <Text style={[styles.pillText, { color: s.ink }]} testID="present-status">{data.status}</Text>
+                  </View>
+                )}
+              </View>
               <Row k="Tower" v={data.tower} id="tower" />
               <Row k="Floor" v={data.floor_label} id="floor" />
               <Row k="Type" v={data.flat_type} id="type" />
@@ -161,7 +161,7 @@ const useStyles = makeStyles((c) =>
     note: { color: c.onBgMuted, fontSize: 15, padding: 8 },
     photo: { borderRadius: 22 },
     head: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-    title: { color: c.onBg, fontSize: 30, fontWeight: "800" },
+    title: { color: c.onGlass, fontSize: 30, fontWeight: "800" }, // on glass: ≥ 7:1 in every theme
     pill: { borderRadius: 14, paddingHorizontal: 12, paddingVertical: 6 },
     pillText: { fontSize: 14, fontWeight: "800" },
     box: { borderRadius: 22, padding: 18, gap: 10 },
