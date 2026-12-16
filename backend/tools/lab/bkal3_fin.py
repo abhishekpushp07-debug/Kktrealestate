@@ -41,10 +41,10 @@ def main():
             out.append(send(L, a.via, "complete", b["id"], {})[0])
         else:  # the website cancel (on every copy), then the refund paid through `via`
             out.append(L.web(f"/bookings/{b['id']}/cancel", "owner", {"reason": "fin", "deduction": 0})[0])
-            r = L.db.refunds.find_one({"booking_id": b["id"], "status": "Due"}, {"id": 1})
+            r = L.db.refunds.find_one({"booking_id": b["id"], "status": "Pending"}, {"id": 1})
             if r:
                 out.append(send(L, a.via, "refund_pay", r["id"], pay_body(L) | {"reference": f"FIN{i}"})[0])
-    for i, r in enumerate(L.db.refunds.find({"company_id": L.home, "status": "Due", "booking_id": {"$nin": sorted(used)}},
+    for i, r in enumerate(L.db.refunds.find({"company_id": L.home, "status": "Pending", "booking_id": {"$nin": sorted(used)}},
                                             {"id": 1}).sort("id", 1).limit(3)):  # fmt: skip
         out.append(send(L, a.via, "refund_pay", r["id"], pay_body(L) | {"reference": f"FINR{i}"})[0])
     Path(a.out).write_text(json.dumps({"via": a.via, "bookings": [b["id"] for b in bks], "statuses": out}))
