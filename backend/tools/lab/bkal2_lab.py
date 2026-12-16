@@ -62,6 +62,12 @@ def do(L, via, who, wid, verb, reason="lab decision") -> tuple[int, dict]:
     return (L.web(path, who, body) if via == "web" else L.app(path, who, body, pin=verb == "approve"))[:2]
 
 
+def billed(L, t) -> bool:
+    """Both twins on a tower with a payment plan (a tower without one bills nothing: nothing to waive)."""
+    return all((L.db.bookings.find_one({"id": t[k]["id"]}, {"payment_plan_id": 1}) or {}).get("payment_plan_id")
+               for k in ("w", "a"))  # fmt: skip
+
+
 def due(L, bids, cap=20) -> None:
     """Until the new bookings' booking-stage bill has landed (the website raises it just after the booking)."""
     t = time.time()
@@ -108,7 +114,7 @@ def act(L, via, kind, refuse, bid, wid) -> tuple[str, tuple[int, dict]]:
 def twins(L, n) -> dict:
     res = {"twins": 0, "by_route": {}, "refusals_equal": 0, "via_rows": 0, "differences": []}
     t0 = datetime.now(UTC).isoformat()
-    for i, t in enumerate(enough(L, n)):
+    for i, t in enumerate(x for x in enough(L, n) if billed(L, x)):
         kind, refuse = KINDS[i % 5], i % 15 >= 10
         bw, ba = t["w"]["id"], t["a"]["id"]
         due(L, [bw, ba])
@@ -153,7 +159,7 @@ def pending(L, n) -> list[str]:
     for _ in range(4):
         if len(out) >= n:
             break
-        ids = [t[k]["id"] for t in enough(L, (n - len(out) + 1) // 2) for k in ("w", "a")]
+        ids = [t[k]["id"] for t in enough(L, n - len(out)) if billed(L, t) for k in ("w", "a")]
         due(L, ids)
         for x in ids:
             st, js = req(L, "web", "accounts", x, 300)
@@ -226,7 +232,7 @@ def deny(L) -> dict:
     refusal (404; cancel: its Owner-only 403 first); nothing written by any of them."""
     L.tick("partner", add=("finance.waiver.request", "finance.waiver.approve", "finance.waiver.view"))
     mine = set(L.user("partner").get("project_scope") or [])
-    t = enough(L, 1)[0]
+    t = next(x for x in enough(L, 3) if billed(L, x))
     own = t["w"]["id"]
     due(L, [own])
     outside = L.db.bookings.find_one({"company_id": L.home, "status": "Active", "project_id": {"$nin": list(mine)},
@@ -272,7 +278,7 @@ def p5(L) -> dict:
     """The waiver reads for Owner, Accounts (no P5), Sales and the one-project person: list (all, per booking, per
     status), the waiver register (JSON) and the credit-note PDF — equal to the website, no P5 key the website lacks."""
     res = {"checked": 0, "equal": 0, "extra": [], "unequal": [], "pdfs": 0}
-    ts = enough(L, 4)
+    ts = [t for t in enough(L, 8) if billed(L, t)][:4]
     due(L, [t[k]["id"] for t in ts for k in ("w", "a")])
     for i, t in enumerate(ts):
         for x in (t["w"]["id"], t["a"]["id"]):
@@ -376,7 +382,7 @@ def main():
     ap.add_argument("--base", required=True)
     ap.add_argument("--db", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--n", type=int, default=75)
+    ap.add_argument("--n", type=int, default=95)
     ap.add_argument("--part", choices=("twins", "races", "p5", "lock"), default="twins")
     a = ap.parse_args()
     from tools._env import bind_db
