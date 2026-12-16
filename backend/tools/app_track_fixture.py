@@ -4,6 +4,7 @@
 No phone link (the Expo agent links, the Owner approves).  usage: python tools/app_track_fixture.py"""
 
 import json
+from datetime import date
 import sys
 import uuid
 
@@ -13,16 +14,7 @@ B = (sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else "http:/
 CANCEL = ("BK-2627-3375", "BK-2627-3376")
 ROLE = "ZZ App Sales NoP5"
 EMAIL, PASSWORD, PHONE, PIN, PIN_TEMP = "zz.app.sales.nop5@kkt.in", "Kkt@12345", "9876500915", "731864", "640271"
-PERMS = [
-    "sales.customer.view",
-    "sales.customer.create",
-    "sales.customer.edit",
-    "sales.booking.view",
-    "sales.booking.create",
-    "masters.project.view",
-    "masters.flat.view",
-    "ownerapp.phone.link",
-]  # fmt: skip  (link: root 2026-12-16)
+LINK = "ownerapp.phone.link"
 P5 = "reports.cash_vs_account.view"
 
 
@@ -55,16 +47,18 @@ def main():
         refunds = [r for r in items(ok(c.get("/refunds", params={"limit": 100}))) if r.get("booking_id") == b["id"]]
         out["cancelled"].append({"booking": n, "id": b["id"], "status": b["status"], "flat": f.get("flat_number"),
                                  "flat_status": f.get("status"), "refund_rows": len(refunds)})  # fmt: skip
-    role = next((r for r in items(ok(c.get("/roles"))) if r.get("name") == ROLE), None)
-    if role and set(PERMS) - set(
-        role.get("permissions") or []
-    ):  # a right added later: PATCH the role the website's way
-        body = {"permissions": sorted(set(role["permissions"]) | set(PERMS)), "version": role.get("version")}
-        role = ok(c.patch(f"/roles/{role['id']}", json=body))
-
+    roles = items(ok(c.get("/roles")))
+    sales = next(r for r in roles if r.get("name") == "Sales")  # KKT's real Sales role (one role of that name)
+    want = sorted(
+        (set(sales.get("permissions") or []) - {P5}) | {LINK}
+    )  # root 2026-12-16: a copy of Sales, no P5, + link
+    role = next((r for r in roles if r.get("name") == ROLE), None)
+    if role and sorted(role.get("permissions") or []) != want:
+        role = ok(c.patch(f"/roles/{role['id']}", json={"permissions": want, "version": role.get("version")}))
     role = role or ok(
         c.post(
-            "/roles", json={"name": ROLE, "description": "App track: wizard Sales rights, no P5", "permissions": PERMS}
+            "/roles",
+            json={"name": ROLE, "description": "App track: KKT Sales rights, no P5, + phone link", "permissions": want},
         )
     )
     u = next(
@@ -98,7 +92,39 @@ def main():
     )
     out["user"] = {"id": u["id"], "email": EMAIL, "phone": PHONE, "role": role["id"], "pin_login": True, "p5": P5 in perms,
                    "perms": sorted(perms)}  # fmt: skip
+    out["payment_booking"] = pay_booking(c)
     print(json.dumps(out, indent=1))
+
+
+def pay_booking(c) -> dict:
+    """root 2026-12-16: ONE Active booking for the app's payment pocket: "ZZ App Test 3" (9000000003), an Available
+    priced flat, the tower's standard plan (the website's default), no P5 split; the website's own create route."""
+    name = "ZZ App Test 3"
+    b = next((x for x in items(ok(c.get("/bookings", params={"search": name, "limit": 50})))
+              if x.get("customer_name") == name and x.get("status") == "Active"), None)  # fmt: skip
+    if not b:
+        cu = next(
+            (
+                x
+                for x in items(ok(c.get("/customers", params={"search": "9000000003", "limit": 20})))
+                if x.get("phone") == "9000000003"
+            ),
+            None,
+        )
+        cu = cu or ok(c.post("/customers", json={"full_name": name, "phone": "9000000003"}))
+        flats = items(ok(c.get("/flats", params={"status": "Available", "limit": 100})))
+        f = next(f for f in flats if ok(c.get(f"/flat-cost/{f['id']}")).get("ready"))
+        body = {
+            "flat_id": f["id"],
+            "customer_id": cu["id"],
+            "booking_date": date.today().isoformat(),
+            "price": {"p5": 0},
+        }
+        b = ok(c.post("/bookings", json=body, headers={"Idempotency-Key": str(uuid.uuid4())}))
+    b = ok(c.get(f"/bookings/{b['id']}"))
+    f = ok(c.get(f"/flats/{b['flat_id']}"))
+    return {"booking": b.get("booking_number"), "id": b["id"], "flat": f.get("flat_number"), "block": b.get("block_name"),
+            "status": b["status"], "plan": (b.get("payment_plan_snapshot") or {}).get("name"), "cash_agreed_paise": b.get("cash_agreed_paise")}  # fmt: skip
 
 
 if __name__ == "__main__":
