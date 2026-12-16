@@ -136,7 +136,7 @@ export async function runWrite<T>(a: Action, h: Hooks): Promise<Outcome<T>> {
   let asked = false;
   const stampOrStop = async (): Promise<Outcome<T> | null> => {
     h.onStatus?.({ kind: "pin" });
-    const pin = await h.askPin?.(asked);
+    const pin = await h.askPin?.(asked && !!a.pin); // "ran out" only for a stamp we already gave
     if (!pin) return { ok: false, kind: "pin-cancelled", code: "PIN_REQUIRED", status: 401, text: textFor("PIN_REQUIRED") };
     const s = await h.writer.stamp(pin);
     if (s === "ok") return null;
@@ -184,8 +184,8 @@ export async function runWrite<T>(a: Action, h: Hooks): Promise<Outcome<T>> {
       await sleep(BACKOFF_MS[drops - 1] ?? 3200);
       continue;
     }
-    if (code === "PIN_REQUIRED" && a.pin && !asked) {
-      asked = true; // the stamp ran out (> 120 s) or was spent: ask once more, same key
+    if (code === "PIN_REQUIRED" && (a.pin || h.askPin) && !asked) {
+      asked = true; // the stamp ran out / was spent, or the server wants one for this write: ask once, same key
       const stop = await stampOrStop();
       if (stop) return stop;
       continue;

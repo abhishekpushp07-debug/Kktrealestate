@@ -47,6 +47,7 @@ import { GlassSheen, LiquidBackground, useCalm } from "@/src/motion";
 import { modeWord } from "@/src/reports";
 import { useSession } from "@/src/session";
 import { flipNight, makeStyles, useTheme } from "@/src/theme";
+import { Button } from "@/src/ui";
 import { LiquidSwitch } from "@/src/ui/liquid/LiquidSwitch";
 
 // The catalog's cards in four folders (a report not listed here lands in "Other").
@@ -119,6 +120,18 @@ export default function Home() {
           testID={`home-folder-open-${folder.id}`}
         >
           <Text style={styles.sheetTitle}>{folder.name}</Text>
+          {folder.id === "sales" && (
+            <View style={styles.sheetAction}>
+              <Button
+                label="Flats and towers"
+                onPress={() => {
+                  setOpen(null);
+                  router.push("/sales");
+                }}
+                testID="home-sales-flats-button"
+              />
+            </View>
+          )}
           <ScrollView contentContainerStyle={styles.sheetGrid}>
             {folder.cards.map((r) => (
               <Card
@@ -630,6 +643,7 @@ const useStyles = makeStyles((c) => ({
     marginTop: 8,
   },
   figureText: { color: c.onGlass, fontWeight: "800", flexShrink: 1 },
+  sheetAction: { paddingHorizontal: 20, paddingBottom: 12 },
   sheetTitle: {
     color: c.heading,
     fontSize: 22,

@@ -18,6 +18,7 @@ import { DonePill, ToastHost } from "@/src/kit";
 import { StoreShield } from "@/src/store";
 import { LiquidBackground } from "@/src/motion";
 import { useTheme } from "@/src/theme";
+import { PresentGuard, PresentProvider, usePresent } from "@/src/present";
 import { SessionProvider, useSession } from "@/src/session";
 import { loadThemePref } from "@/src/theme";
 
@@ -32,7 +33,9 @@ export default function RootLayout() {
       <ErrorBoundary>
         <SafeAreaProvider>
           <SessionProvider>
-            <Routes />
+            <PresentProvider>
+              <Routes />
+            </PresentProvider>
           </SessionProvider>
         </SafeAreaProvider>
       </ErrorBoundary>
@@ -43,6 +46,7 @@ export default function RootLayout() {
 function Routes() {
   const { phase, shield } = useSession();
   const inside = phase === "inside";
+  const presenting = usePresent().on; // AP-PR: Present mode hides the bottom bar
   // v4 "Done ✓": when the owner's approval arrives (pending → linked), a 1.2 s pill shows before the quiet cover.
   const prev = useRef(phase);
   const [approved, setApproved] = useState(false);
@@ -83,9 +87,12 @@ function Routes() {
           <Stack.Screen name="settings" />
           <Stack.Screen name="report/[id]" />
           <Stack.Screen name="universal" />
+          <Stack.Screen name="present/index" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="present/cost-sheet" options={{ gestureEnabled: false }} />
         </Stack.Protected>
       </Stack>
-      {inside && <BottomBar />}
+      {inside && !presenting && <BottomBar />}
+      {inside && <PresentGuard />}
       <ToastHost />
       {approved && <Approved />}
       {shield && (
