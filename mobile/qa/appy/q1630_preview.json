@@ -1,0 +1,374 @@
+{
+ "sets": 20,
+ "differences": 0,
+ "modes": [
+  "CHEQUE",
+  "UPI",
+  "CASH",
+  "DD"
+ ],
+ "rows": [
+  {
+   "mode": "CHEQUE",
+   "amount": 1000,
+   "sent_body": {
+    "booking_id": "cca79a37-4c35-41af-a6bc-f5010577fceb",
+    "amount": 1000,
+    "payment_mode_id": "3a78eb1c-9a36-465a-9533-87c447bed465"
+   },
+   "app": [
+    "GST\t₹1,000"
+   ],
+   "website": [
+    "GST\t₹1,000"
+   ],
+   "equal": true
+  },
+  {
+   "mode": "CHEQUE",
+   "amount": 25000,
+   "sent_body": {
+    "booking_id": "cca79a37-4c35-41af-a6bc-f5010577fceb",
+    "amount": 25000,
+    "payment_mode_id": "3a78eb1c-9a36-465a-9533-87c447bed465"
+   },
+   "app": [
+    "GST\t₹25,000"
+   ],
+   "website": [
+    "GST\t₹25,000"
+   ],
+   "equal": true
+  },
+  {
+   "mode": "CHEQUE",
+   "amount": 150000,
+   "sent_body": {
+    "booking_id": "cca79a37-4c35-41af-a6bc-f5010577fceb",
+    "amount": 150000,
+    "payment_mode_id": "3a78eb1c-9a36-465a-9533-87c447bed465"
+   },
+   "app": [
+    "GST\t₹1,50,000"
+   ],
+   "website": [
+    "GST\t₹1,50,000"
+   ],
+   "equal": true
+  },
+  {
+   "mode": "CHEQUE",
+   "amount": 432109.5,
+   "sent_body": {
+    "booking_id": "cca79a37-4c35-41af-a6bc-f5010577fceb",
+    "amount": 432109.5,
+    "payment_mode_id": "3a78eb1c-9a36-465a-9533-87c447bed465"
+   },
+   "app": [
+    "GST\t₹2,46,190",
+    "DM-2627-25703 · Booking\t₹1,85,919.50"
+   ],
+   "website": [
+    "GST\t₹2,46,190",
+    "DM-2627-25703 · Booking\t₹1,85,919.50"
+   ],
+   "equal": true
+  },
+  {
+   "mode": "CHEQUE",
+   "amount": 2500000,
+   "sent_body": {
+    "booking_id": "cca79a37-4c35-41af-a6bc-f5010577fceb",
+    "amount": 2500000,
+    "payment_mode_id": "3a78eb1c-9a36-465a-9533-87c447bed465"
+   },
+   "app": [
+    "GST\t₹2,46,190",
+    "DM-2627-25703 · Booking\t₹4,92,380",
+    "DM-2627-25704 · Foundation\t₹2,46,190",
+    "DM-2627-25705 · Plinth\t₹4,92,380",
+    "DM-2627-25706 · 1st Slab\t₹2,46,190",
+    "DM-2627-25707 · 3rd Slab\t₹4,92,380",
+    "DM-2627-25708 · Top Slab\t₹2,84,290"
+   ],
+   "website": [
+    "GST\t₹2,46,190",
+    "DM-2627-25703 · Booking\t₹4,92,380",
+    "DM-2627-25704 · Foundation\t₹2,46,190",
+    "DM-2627-25705 · Plinth\t₹4,92,380",
+    "DM-2627-25706 · 1st Slab\t₹2,46,190",
+    "DM-2627-25707 · 3rd Slab\t₹4,92,380",
+    "DM-2627-25708 · Top Slab\t₹2,84,290"
+   ],
+   "equal": true
+  },
+  {
+   "mode": "UPI",
+   "amount": 1000,
+   "sent_body": {
+    "booking_id": "cca79a37-4c35-41af-a6bc-f5010577fceb",
+    "amount": 1000,
+    "payment_mode_id": "2c917468-cfc6-4c5a-90fc-bff4262fce59"
+   },
+   "app": [
+    "GST\t₹1,000"
+   ],
+   "website": [
+    "GST\t₹1,000"
+   ],
+   "equal": true
+  },
+  {
+   "mode": "UPI",
+   "amount": 25000,
+   "sent_body": {
+    "booking_id": "cca79a37-4c35-41af-a6bc-f5010577fceb",
+    "amount": 25000,
+    "payment_mode_id": "2c917468-cfc6-4c5a-90fc-bff4262fce59"
+   },
+   "app": [
+    "GST\t₹25,000"
+   ],
+   "website": [
+    "GST\t₹25,000"
+   ],
+   "equal": true
+  },
+  {
+   "mode": "UPI",
+   "amount": 150000,
+   "sent_body": {
+    "booking_id": "cca79a37-4c35-41af-a6bc-f5010577fceb",
+    "amount": 150000,
+    "payment_mode_id": "2c917468-cfc6-4c5a-90fc-bff4262fce59"
+   },
+   "app": [
+    "GST\t₹1,50,000"
+   ],
+   "website": [
+    "GST\t₹1,50,000"
+   ],
+   "equal": true
+  },
+  {
+   "mode": "UPI",
+   "amount": 432109.5,
+   "sent_body": {
+    "booking_id": "cca79a37-4c35-41af-a6bc-f5010577fceb",
+    "amount": 432109.5,
+    "payment_mode_id": "2c917468-cfc6-4c5a-90fc-bff4262fce59"
+   },
+   "app": [
+    "GST\t₹2,46,190",
+    "DM-2627-25703 · Booking\t₹1,85,919.50"
+   ],
+   "website": [
+    "GST\t₹2,46,190",
+    "DM-2627-25703 · Booking\t₹1,85,919.50"
+   ],
+   "equal": true
+  },
+  {
+   "mode": "UPI",
+   "amount": 2500000,
+   "sent_body": {
+    "booking_id": "cca79a37-4c35-41af-a6bc-f5010577fceb",
+    "amount": 2500000,
+    "payment_mode_id": "2c917468-cfc6-4c5a-90fc-bff4262fce59"
+   },
+   "app": [
+    "GST\t₹2,46,190",
+    "DM-2627-25703 · Booking\t₹4,92,380",
+    "DM-2627-25704 · Foundation\t₹2,46,190",
+    "DM-2627-25705 · Plinth\t₹4,92,380",
+    "DM-2627-25706 · 1st Slab\t₹2,46,190",
+    "DM-2627-25707 · 3rd Slab\t₹4,92,380",
+    "DM-2627-25708 · Top Slab\t₹2,84,290"
+   ],
+   "website": [
+    "GST\t₹2,46,190",
+    "DM-2627-25703 · Booking\t₹4,92,380",
+    "DM-2627-25704 · Foundation\t₹2,46,190",
+    "DM-2627-25705 · Plinth\t₹4,92,380",
+    "DM-2627-25706 · 1st Slab\t₹2,46,190",
+    "DM-2627-25707 · 3rd Slab\t₹4,92,380",
+    "DM-2627-25708 · Top Slab\t₹2,84,290"
+   ],
+   "equal": true
+  },
+  {
+   "mode": "CASH",
+   "amount": 1000,
+   "sent_body": {
+    "booking_id": "cca79a37-4c35-41af-a6bc-f5010577fceb",
+    "amount": 1000,
+    "payment_mode_id": "b6a7dde1-e9f2-4826-983f-1c38b7f4279a"
+   },
+   "app": [
+    "Advance (no open bill)\t₹1,000"
+   ],
+   "website": [
+    "Advance (no open bill)\t₹1,000"
+   ],
+   "equal": true
+  },
+  {
+   "mode": "CASH",
+   "amount": 25000,
+   "sent_body": {
+    "booking_id": "cca79a37-4c35-41af-a6bc-f5010577fceb",
+    "amount": 25000,
+    "payment_mode_id": "b6a7dde1-e9f2-4826-983f-1c38b7f4279a"
+   },
+   "app": [
+    "Advance (no open bill)\t₹25,000"
+   ],
+   "website": [
+    "Advance (no open bill)\t₹25,000"
+   ],
+   "equal": true
+  },
+  {
+   "mode": "CASH",
+   "amount": 150000,
+   "sent_body": {
+    "booking_id": "cca79a37-4c35-41af-a6bc-f5010577fceb",
+    "amount": 150000,
+    "payment_mode_id": "b6a7dde1-e9f2-4826-983f-1c38b7f4279a"
+   },
+   "app": [
+    "Advance (no open bill)\t₹1,50,000"
+   ],
+   "website": [
+    "Advance (no open bill)\t₹1,50,000"
+   ],
+   "equal": true
+  },
+  {
+   "mode": "CASH",
+   "amount": 432109.5,
+   "sent_body": {
+    "booking_id": "cca79a37-4c35-41af-a6bc-f5010577fceb",
+    "amount": 432109.5,
+    "payment_mode_id": "b6a7dde1-e9f2-4826-983f-1c38b7f4279a"
+   },
+   "app": [
+    "Advance (no open bill)\t₹4,32,109.50"
+   ],
+   "website": [
+    "Advance (no open bill)\t₹4,32,109.50"
+   ],
+   "equal": true
+  },
+  {
+   "mode": "CASH",
+   "amount": 2500000,
+   "sent_body": {
+    "booking_id": "cca79a37-4c35-41af-a6bc-f5010577fceb",
+    "amount": 2500000,
+    "payment_mode_id": "b6a7dde1-e9f2-4826-983f-1c38b7f4279a"
+   },
+   "app": [
+    "Advance (no open bill)\t₹25,00,000"
+   ],
+   "website": [
+    "Advance (no open bill)\t₹25,00,000"
+   ],
+   "equal": true
+  },
+  {
+   "mode": "DD",
+   "amount": 1000,
+   "sent_body": {
+    "booking_id": "cca79a37-4c35-41af-a6bc-f5010577fceb",
+    "amount": 1000,
+    "payment_mode_id": "56739eb8-9ae5-4954-b4fb-47a94c528520"
+   },
+   "app": [
+    "GST\t₹1,000"
+   ],
+   "website": [
+    "GST\t₹1,000"
+   ],
+   "equal": true
+  },
+  {
+   "mode": "DD",
+   "amount": 25000,
+   "sent_body": {
+    "booking_id": "cca79a37-4c35-41af-a6bc-f5010577fceb",
+    "amount": 25000,
+    "payment_mode_id": "56739eb8-9ae5-4954-b4fb-47a94c528520"
+   },
+   "app": [
+    "GST\t₹25,000"
+   ],
+   "website": [
+    "GST\t₹25,000"
+   ],
+   "equal": true
+  },
+  {
+   "mode": "DD",
+   "amount": 150000,
+   "sent_body": {
+    "booking_id": "cca79a37-4c35-41af-a6bc-f5010577fceb",
+    "amount": 150000,
+    "payment_mode_id": "56739eb8-9ae5-4954-b4fb-47a94c528520"
+   },
+   "app": [
+    "GST\t₹1,50,000"
+   ],
+   "website": [
+    "GST\t₹1,50,000"
+   ],
+   "equal": true
+  },
+  {
+   "mode": "DD",
+   "amount": 432109.5,
+   "sent_body": {
+    "booking_id": "cca79a37-4c35-41af-a6bc-f5010577fceb",
+    "amount": 432109.5,
+    "payment_mode_id": "56739eb8-9ae5-4954-b4fb-47a94c528520"
+   },
+   "app": [
+    "GST\t₹2,46,190",
+    "DM-2627-25703 · Booking\t₹1,85,919.50"
+   ],
+   "website": [
+    "GST\t₹2,46,190",
+    "DM-2627-25703 · Booking\t₹1,85,919.50"
+   ],
+   "equal": true
+  },
+  {
+   "mode": "DD",
+   "amount": 2500000,
+   "sent_body": {
+    "booking_id": "cca79a37-4c35-41af-a6bc-f5010577fceb",
+    "amount": 2500000,
+    "payment_mode_id": "56739eb8-9ae5-4954-b4fb-47a94c528520"
+   },
+   "app": [
+    "GST\t₹2,46,190",
+    "DM-2627-25703 · Booking\t₹4,92,380",
+    "DM-2627-25704 · Foundation\t₹2,46,190",
+    "DM-2627-25705 · Plinth\t₹4,92,380",
+    "DM-2627-25706 · 1st Slab\t₹2,46,190",
+    "DM-2627-25707 · 3rd Slab\t₹4,92,380",
+    "DM-2627-25708 · Top Slab\t₹2,84,290"
+   ],
+   "website": [
+    "GST\t₹2,46,190",
+    "DM-2627-25703 · Booking\t₹4,92,380",
+    "DM-2627-25704 · Foundation\t₹2,46,190",
+    "DM-2627-25705 · Plinth\t₹4,92,380",
+    "DM-2627-25706 · 1st Slab\t₹2,46,190",
+    "DM-2627-25707 · 3rd Slab\t₹4,92,380",
+    "DM-2627-25708 · Top Slab\t₹2,84,290"
+   ],
+   "equal": true
+  }
+ ]
+}

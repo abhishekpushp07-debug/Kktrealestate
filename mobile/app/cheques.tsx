@@ -29,7 +29,7 @@ export default function Cheques() {
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const load = useCallback(async () => {
-    const r = await getAll<{ items: Json[] }>(request, "/payments/cheques-in-hand", ["items"]);
+    const r = await getAll<{ items: Json[] }>(request, "/sales/payments/cheques-in-hand", ["items"]);
     setBusy(false);
     if (r.ok) {
       setItems(r.data.items);
@@ -77,7 +77,7 @@ function ChequeRow({ p }: { p: Json }) {
     if (a !== "clear" && reason.trim().length < 3) return setMsg("Give a reason (at least 3 letters).");
     setMsg(null);
     const out = await runWrite<Json>(
-      { id: `cheque-${a}-${p.id}`, path: `/payments/${p.id}/${a}`, body: a === "clear" ? {} : { reason: reason.trim() }, pin: true },
+      { id: `cheque-${a}-${p.id}`, path: `/sales/payments/${p.id}/${a}`, body: a === "clear" ? {} : { reason: reason.trim() }, pin: true },
       { writer, askPin, onStatus: setStatus },
     );
     setStatus(null);

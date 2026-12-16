@@ -1,5 +1,5 @@
 // AP-PY (P26): Record payment — the website's PostPayment form on the BKA5a owner-app routes.
-// mode (GET /payment-modes) · bank + reference for non-cash (GET /bank-accounts) · amount in paise · date
+// mode (GET /sales/payment-modes) · bank + reference for non-cash (GET /sales/bank-accounts) · amount in paise · date
 // (≥ booking date, ≤ today; wheel) · allocation preview (POST /payments/allocation-preview, debounced, one in flight)
 // or manual (against + share / other-charge line, the website's room check) → summary → PIN → ONE key
 // (POST /payments) → "Received ✓" + receipt number + the receipt PDF. Everything shown is what the routes return
@@ -57,8 +57,8 @@ export default function RecordPayment() {
 
   useEffect(() => {
     void request<Json>(`/sales/bookings/${bid}`).then((r) => (r.ok ? setB(r.data) : setNote("text" in r.reaction ? r.reaction.text : "Not loaded.")));
-    void request<{ items: Mode[] }>("/payment-modes?page_size=100").then((r) => r.ok && setModes(r.data.items));
-    void request<{ items: Bank[] }>("/bank-accounts?page_size=100").then((r) => {
+    void request<{ items: Mode[] }>("/sales/payment-modes?page_size=100").then((r) => r.ok && setModes(r.data.items));
+    void request<{ items: Bank[] }>("/sales/bank-accounts?page_size=100").then((r) => {
       if (!r.ok) return;
       setBanks(r.data.items);
       const def = r.data.items.find((x) => x.is_default) ?? r.data.items[0];
@@ -84,7 +84,7 @@ export default function RecordPayment() {
   const ask = (body: string) => {
     if (flight.current.busy) return void (flight.current.next = body);
     flight.current.busy = true;
-    void postRead<Preview>(writer, "/payments/allocation-preview", JSON.parse(body)).then((r) => {
+    void postRead<Preview>(writer, "/sales/payments/allocation-preview", JSON.parse(body)).then((r) => {
       flight.current.busy = false;
       const next = flight.current.next;
       flight.current.next = null;
@@ -130,7 +130,7 @@ export default function RecordPayment() {
   const save = async () => {
     if (status) return; // no double submit
     setErr(null);
-    const out = await runWrite<Json>({ id: `pay-${bid}`, path: "/payments", body, pin: true }, { writer, askPin, onStatus: setStatus });
+    const out = await runWrite<Json>({ id: `pay-${bid}`, path: "/sales/payments", body, pin: true }, { writer, askPin, onStatus: setStatus });
     setStatus(null);
     if (out.ok) {
       setDone(out.data);
@@ -147,14 +147,14 @@ export default function RecordPayment() {
         {note && <Text style={styles.note} testID="pay-note">{note}</Text>}
         {step === "form" && b && (
           <>
-            <Glass style={styles.box} testID="pay-form">
-              <Text style={styles.label}>How the money came in</Text>
+            <View style={styles.form} testID="pay-form">
+              <Text style={styles.formLabel}>How the money came in</Text>
               <View style={styles.row}>
                 {modes.map((m) => <Chip key={m.id} label={m.name} active={f.modeId === m.id} onPress={() => pickMode(m)} testID={`pay-mode-${m.code}`} />)}
               </View>
               {!!mode && !isCash && (
                 <>
-                  <Text style={styles.label}>Bank account</Text>
+                  <Text style={styles.formLabel}>Bank account</Text>
                   <View style={styles.row}>
                     {banks.map((x) => <Chip key={x.id} label={`${x.bank_name} ${x.account_number_masked ?? ""}`.trim()} active={f.bankId === x.id} onPress={() => set({ bankId: x.id })} testID={`pay-bank-${x.id}`} />)}
                   </View>
@@ -166,11 +166,11 @@ export default function RecordPayment() {
                   <TextInput value={f.instBank} onChangeText={(v) => set({ instBank: v })} placeholder="Drawn on bank (optional)" placeholderTextColor="#6B7280" style={styles.input} testID="pay-inst-bank" />
                 </>
               )}
-              <Text style={styles.label}>Amount (₹)</Text>
+              <Text style={styles.formLabel}>Amount (₹)</Text>
               <TextInput value={f.amount} onChangeText={(v) => set({ amount: v })} keyboardType="decimal-pad" placeholder="0" placeholderTextColor="#6B7280" style={styles.input} testID="pay-amount" />
               <Button label={`Payment date ${f.date}`} kind="quiet" onPress={() => setWheel(true)} testID="pay-date" />
               <TextInput value={f.remarks} onChangeText={(v) => set({ remarks: v })} placeholder="Note (optional)" placeholderTextColor="#6B7280" style={styles.input} testID="pay-remarks" />
-            </Glass>
+            </View>
             <Glass style={styles.box} testID="pay-allocation">
               <View style={styles.row}>
                 <Chip label="Auto (server)" active={!manual} onPress={() => setManual(false)} testID="pay-auto" />
@@ -244,6 +244,8 @@ const useStyles = makeStyles((c) =>
     body: { paddingHorizontal: 16, gap: 14, maxWidth: 760, width: "100%", alignSelf: "center" },
     box: { borderRadius: 20, padding: 16, gap: 10 },
     label: { color: c.onGlass, fontSize: 15, fontWeight: "800" },
+    form: { gap: 10 }, // inputs sit on the page, not on the glass (as in the AP-BK price step)
+    formLabel: { color: c.onBg, fontSize: 15, fontWeight: "800" },
     row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
     input: { minHeight: 48, borderRadius: 14, borderWidth: 1, borderColor: c.ringTrack, paddingHorizontal: 14, color: "#0B1030", backgroundColor: "#FFFFFF", fontSize: 16 },
     muted: { color: c.onGlassMuted, fontSize: 13, fontWeight: "600" },
