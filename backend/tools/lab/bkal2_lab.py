@@ -72,7 +72,11 @@ def prepare(L, kind, refuse, bid) -> str | None:
     """The website's own steps before the action under test (the same on both twins); the waiver to act on."""
     if kind in ("request", "self"):
         return None
-    wid = req(L, "web", "accounts", bid, 500)[1]["id"]
+    st, js = req(L, "web", "accounts", bid, 500)
+    if st != 201:
+        print("setup request refused", kind, st, str(js)[:200], file=sys.stderr)
+        return "-"
+    wid = js["id"]
     if (kind == "approve" and refuse) or kind == "cancel" and not refuse:
         assert do(L, "web", "owner", wid, "approve")[0] == 200
     if kind == "reject" and refuse:
@@ -98,6 +102,9 @@ def twins(L, n) -> dict:
         bw, ba = t["w"]["id"], t["a"]["id"]
         due(L, [bw, ba])
         wids = {x: prepare(L, kind, refuse, x) for x in (bw, ba)}
+        if "-" in wids.values():  # the setup itself was refused on a twin: not a twin of the route under test
+            res["skipped"] = res.get("skipped", 0) + 1
+            continue
         settle(L, bw, ba, t0)
         since = datetime.now(UTC).isoformat()
         route, (sw, w) = act(L, "web", kind, refuse, bw, wids[bw])
@@ -355,7 +362,7 @@ def main():
     ap.add_argument("--base", required=True)
     ap.add_argument("--db", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--n", type=int, default=60)
+    ap.add_argument("--n", type=int, default=75)
     ap.add_argument("--part", choices=("twins", "races", "p5", "lock"), default="twins")
     a = ap.parse_args()
     from tools._env import bind_db
