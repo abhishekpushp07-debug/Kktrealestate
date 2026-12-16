@@ -18,6 +18,7 @@
   - Every handler is the website's own (`routers/waivers.py`), called in-process and **untouched**, with its own body models (`WaiverIn`, `ReasonIn`).
   - Order: right → body → (approve: PIN) → handler. The wrappers run no check of their own, so the website's order of refusals holds (the L1 rule).
   - Writes use the writer lane: owner-app idempotency and `after.via = owner_app`.
+- **L2-r1 (root's ruling after the first L2 report; D3 wins over the requirement's first list):** the PIN stamp is also on **cancel, always** (it reverses an approved waiver's credits) and on a **request the website self-approves** (the Owner's own). That case is decided by the website's own `WV._is_owner(wu)`, imported (it imports cleanly), not re-implemented. Reject takes no stamp. The table's "PIN stamp" column reads: approve yes, cancel yes, request "when the Owner's own", reject none. See the r1 section.
 - **Declared behaviour (root's ruling 1):** an attempt that reaches the handler spends the stamp, even when the handler then refuses it (e.g. another project's waiver → 404). That is D3 "one per attempt that reaches the handler", the same as BKA5a `POST /payments`.
 
 ## Lab
@@ -73,9 +74,36 @@ These are lab fixes only; app code did not change between them.
 | JRN-1028 lock | 10 approves in flight (3 Owner phones + 7 website) as the company locked: **6 whole** (the 3 app and 3 website: Approved, CN number, credit rows, 1 History row), **4 none** (website 409 LOCKED), **0 partial**. Then request / approve / reject / cancel on the app → **409 LOCKED** each, nothing written. | PASS |
 | JRN-1029 FIN/Universal | see Q-1573 | PASS |
 
-## For root's ruling (no change made)
-1. **The Owner's own waiver request changes dues with no PIN stamp.** The requirement says request, reject and cancel take no stamp "(they change no money)". On the website, the Owner's own request is approved at once (REQ-251), so the credit lands at request time. Likewise, cancelling an **approved** waiver reverses its credits. L2 follows the requirement (no stamp on request or cancel) and passes the website's behaviour through.
-2. **WB-L2a (website, found by reading the code, not seen in the lab):** `GET /api/waivers/{id}/credit-note.pdf` checks the company but not the project scope. The app's `credit_note` kind calls it unchanged, so the app has the same behaviour.
+## L2-r1 (2026-12-16, 17:00–18:20 UTC)
+- **What changed in the code:**
+  - `routers/owner_app_waivers.py`: request → `need`, body, then **if `WV._is_owner(wu)`: the PIN stamp**, then the handler. cancel → `need`, body, **the PIN stamp**, then the handler. reject and cancel are now written out; the `_decide` factory is gone. approve is unchanged.
+  - `routers/owner_app_documents.py`: the `credit_note` kind now goes through `_credit_note`. It loads the waiver (company) and calls `ensure_project_access(u, waiver.project_id)` → **404** outside the person's projects, then the website's PDF.
+  - Contract notes are updated. `requirement.md` Decisions: the stamp list is updated (cancel always; request when self-approved).
+- **The app's credit_note route was NOT scoped before r1:** the BKA5b document route relies on each builder's own `ensure_project_access`, and the website's credit-note builder has none. The lab confirms it: a one-project person given `finance.waiver.view`, asking for another project's credit note, gets **website 200 / app 404** after r1. This is a **declared deviation from the website until WPF2b (P15, item #1)** fixes the website.
+- **Targeted test, fails before and passes after:** `test_bkal2_waivers.py`.
+  - The Owner's own request without a stamp → 401, website handler not called (0 writes).
+  - Accounts' request without a stamp → the website's result.
+  - Cancel without a stamp → 401, handler not called. Approve the same. Reject without a stamp → the website's result.
+  - The stamp order is need → body → stamp → handler.
+  - On the pre-r1 router: **4 failed, 1 passed**. On r1: targeted set **46 passed** (after a test-text fix and the regenerated openapi/contract).
+- **Labs**, each on a new fresh copy (`/root/bkal2/r1`, lab 9b06ea3):
+
+| Lab | Result |
+|---|---|
+| p5 + deny | P5 scan unchanged: 92/92 equal, 0 extra P5. JRN-1021: **approve, cancel and the Owner's own request: no stamp → 401 PIN_REQUIRED, a 130 s stamp → 401**. Accounts' request with no stamp → 201 (website). Sales 403 = 403 on all 4 writes. Other project 404 = 404 (cancel 403 = 403). **0 writes**. WB-L2a probe: website 200, app **404 NOT_FOUND**. |
+| twins | 98 twins, **0 differences**, refusals 30/30. request 40 (28 ok, incl. the Owner's own, with a stamp on the app), cancel 19 (13 ok, with a stamp), approve 20, reject 19. Gaps: 1,068 numbers, 0 gaps |
+| cancel races | 50 phone+phone + 50 phone+web: every race answered [200, 409], **0 doubles** (one `waiver.cancel` row per waiver). **100 replays, 0 bad**. Gaps: 593 numbers, 0 gaps |
+
+- **Suite r1** (4 × 1, TFX1 fix applied uncommitted for the run): **2,060 passed, 14 skipped, 1 failed**.
+  - Per shard: 612 / 511 + 7 skipped / 536 / 401 + 7 skipped + 1 failed.
+  - **The failure:** `test_fuzz_walker::test_write_routes_never_500` → `ReadTimeout` (20 s) on one write route. The test doesn't name the route. No 500 was seen.
+  - Shard 4's same file list, re-run on the same tree: **402 passed, 0 failed** (`evidence_l2/r1/`). The same test passed in the first L2 suite. The r1 changes only touch owner-app routes, which answer an admin website token at once with 401 LINK_REVOKED.
+  - So this is a one-off timeout under load, **not reproduced**. Recorded, not skipped.
+- Size of r1: `owner_app_waivers.py` 76 → 84 lines, with 1 branch (the website's own `_is_owner` test); `owner_app_documents.py` +10 lines, 1 branch (`if w:`); tests +60 lines.
+
+## For root's ruling (no change made, answered by r1)
+1. *(Answered by L2-r1: stamp on cancel always and on the self-approved request.)* **The Owner's own waiver request changes dues with no PIN stamp.** The requirement says request, reject and cancel take no stamp "(they change no money)". On the website, the Owner's own request is approved at once (REQ-251), so the credit lands at request time. Likewise, cancelling an **approved** waiver reverses its credits. L2 follows the requirement (no stamp on request or cancel) and passes the website's behaviour through.
+2. *(L2-r1: the app now adds the project scope; the website goes to WPF2b, P15 #1.)* **WB-L2a (website, found by reading the code; seen in the r1 lab: website 200):** `GET /api/waivers/{id}/credit-note.pdf` checks the company but not the project scope. The app's `credit_note` kind calls it unchanged, so the app has the same behaviour.
    - In the lab, the one-project person has no `finance.waiver.view` by default (403 on both).
    - It matters only for a one-project person who is given that right.
 
