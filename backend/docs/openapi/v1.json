@@ -47587,7 +47587,7 @@
   },
   "/api/owner-app/v1/sales/flats/{flat_id}/present/cost-sheet": {
    "post": {
-    "description": "D4: the website's breakdown-preview at the list price (no discount; Account only, cash-in-agreement ignored),\nits pre-listed charges + GST, and the schedule of the chosen applicable plan (else the first applicable).",
+    "description": "D4 + PRS1: a cost-ready flat (the wizard's is3j: Flat cost set) is quoted with the wizard's 3j-v2 price at list\nprice, Account only; a legacy flat with the wizard's legacy breakdown at list price. Plus the chosen applicable plan's\nschedule (else the first applicable). No P5 / cash field.",
     "operationId": "cost_sheet_api_owner_app_v1_sales_flats__flat_id__present_cost_sheet_post",
     "parameters": [
      {

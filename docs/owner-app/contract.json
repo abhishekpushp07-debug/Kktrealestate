@@ -394,6 +394,18 @@
     "payment_plan_id": "string (optional; default the first applicable plan)"
    },
    "response": {
+    "model": "3j-v2 (cost-ready flat: the wizard's 3j-v2 price at list price, Account only) | legacy (the wizard's legacy breakdown at list price) — PRS1 12.0.3",
+    "total_before_gst_paise": "integer|null (3j-v2)",
+    "total_gst_paise": "integer|null",
+    "total_deal_value_paise": "integer|null (= total_final_value_paise for 3j-v2)",
+    "parts": [
+     {
+      "name": "Flat | Parking | Maintenance | other",
+      "amount_paise": "integer",
+      "gst_percent": "number|null",
+      "gst_paise": "integer"
+     }
+    ],
     "list_price_paise": "integer",
     "agreement_value_paise": "integer",
     "agreement_gst_percent": "number",

@@ -102,7 +102,15 @@ class Plan(Out):
     installments: list[Installment]
 
 
+class Part(Out):
+    name: str
+    amount_paise: int
+    gst_percent: float | None
+    gst_paise: int
+
+
 class CostSheetOut(Out):
+    model: str  # "3j-v2" (cost-ready flat: the wizard's price) | "legacy" (the wizard's legacy breakdown)
     flat_number: str
     list_price_paise: int
     agreement_value_paise: int
@@ -114,6 +122,10 @@ class CostSheetOut(Out):
     total_final_value_paise: int
     plan: Plan | None
     plans: list[dict[str, str | bool | None]]
+    total_before_gst_paise: int | None = None  # 3j-v2 only: the wizard's Total (before GST) / GST / Total final value
+    total_gst_paise: int | None = None
+    total_deal_value_paise: int | None = None
+    parts: list[Part] = []
 
 
 async def _flat(flat_id: str, wu: dict) -> dict:
@@ -194,14 +206,44 @@ def _plan(p: dict) -> Plan:
                               for i in sorted(p.get("installments") or [], key=lambda i: i.get("seq") or 0)])  # fmt: skip
 
 
+def _part(name: str, value: int, g: dict | None) -> Part:
+    return Part(name=name, amount_paise=round(value * 100), gst_percent=(g or {}).get("percent"),
+                gst_paise=round((g or {}).get("amount", 0) * 100))  # fmt: skip
+
+
+async def _quote_3j(f: dict) -> dict:
+    """PRS1 REQ-1710/1711: the wizard's 3j-v2 price at list price (POST /api/flat-cost/{id}/price, no discount),
+    Account only (p5 = 0: P5-free). Only the allow-listed totals and parts are copied, never a P5 / cash key."""
+    p = await FC.price_for(f, FC.PriceIn(p5=0))
+    parts = [_part("Flat", p["flat_after_discount"], p["gst_account"]), _part("Parking", p["parking"]["value"], p["gst_parking"]),
+             _part("Maintenance", p["maintenance"]["value"], p["gst_maintenance"])]  # fmt: skip
+    parts += [_part(o.get("name") or "Other", o["amount"], o["gst"]) for o in p["others"]]
+    tb, tg, td = (round(p[k] * 100) for k in ("total_before_gst", "total_gst", "total_deal_value"))
+    return {"agreement_value_paise": tb, "agreement_gst_percent": p["gst_account"]["percent"],
+            "agreement_gst_paise": round(p["gst_account"]["amount"] * 100), "charges": [], "additional_charges_total_paise": 0,
+            "gst_total_paise": tg, "total_final_value_paise": td, "total_before_gst_paise": tb, "total_gst_paise": tg,
+            "total_deal_value_paise": td, "parts": [x for x in parts if x.amount_paise or x.gst_paise]}  # fmt: skip
+
+
+async def _quote_legacy(f: dict, plan, wu: dict) -> dict:
+    """PRS1 REQ-1712: a legacy flat, as the wizard shows it: breakdown-preview at the list price."""
+    b = await BK.breakdown_preview(BK.BreakdownPreviewIn(flat_id=f["id"], agreement_value=f["price_paise"] / 100,
+                                                         has_plan=plan is not None), wu)  # fmt: skip
+    return {k: b[k] for k in ("agreement_value_paise", "agreement_gst_percent", "agreement_gst_paise",
+                              "additional_charges_total_paise", "gst_total_paise", "total_final_value_paise")} | {
+        "charges": [Line(**{k: c.get(k) for k in Line.model_fields}) for c in b["charges"]]}  # fmt: skip
+
+
 @router.post("/flats/{flat_id}/present/cost-sheet")
 async def cost_sheet(flat_id: str, body: CostSheetIn, d=Depends(reader)):
-    """D4: the website's breakdown-preview at the list price (no discount; Account only, cash-in-agreement ignored),
-    its pre-listed charges + GST, and the schedule of the chosen applicable plan (else the first applicable)."""
+    """D4 + PRS1: a cost-ready flat (the wizard's is3j: Flat cost set) is quoted with the wizard's 3j-v2 price at list
+    price, Account only; a legacy flat with the wizard's legacy breakdown at list price. Plus the chosen applicable plan's
+    schedule (else the first applicable). No P5 / cash field."""
     wu = web_user(d[1])
     need(wu, "sales.booking.create")
     f = await _flat(flat_id, wu)
-    if not f.get("cost_ready") or not f.get("cost") or not f.get("price_paise"):
+    is3j = bool(f.get("cost_ready") and f.get("cost"))
+    if not is3j and not f.get("price_paise"):
         raise ApiError(409, "Cost not set — set it in Masters → Flat cost & parking", "COST_NOT_SET")  # price_for's own
     plans = await CN.applicable_plans(f["project_id"], f["block_id"])
     plan = (
@@ -211,14 +253,10 @@ async def cost_sheet(flat_id: str, body: CostSheetIn, d=Depends(reader)):
     )
     if body.payment_plan_id and not plan:
         raise ApiError(409, "Chosen payment plan is not assigned to this tower", "PLAN_NOT_APPLICABLE")
-    b = await BK.breakdown_preview(BK.BreakdownPreviewIn(flat_id=flat_id, agreement_value=f["price_paise"] / 100,
-                                                         has_plan=plan is not None), wu)  # fmt: skip
+    q = await _quote_3j(f) if is3j else await _quote_legacy(f, plan, wu)
     return CostSheetOut(
-        flat_number=f["flat_number"], list_price_paise=f["price_paise"], agreement_value_paise=b["agreement_value_paise"],
-        agreement_gst_percent=b["agreement_gst_percent"], agreement_gst_paise=b["agreement_gst_paise"],
-        charges=[Line(**{k: c.get(k) for k in Line.model_fields}) for c in b["charges"]],
-        additional_charges_total_paise=b["additional_charges_total_paise"], gst_total_paise=b["gst_total_paise"],
-        total_final_value_paise=b["total_final_value_paise"], plan=_plan(plan) if plan else None,
+        model="3j-v2" if is3j else "legacy", flat_number=f["flat_number"], list_price_paise=f.get("price_paise") or 0, **q,
+        plan=_plan(plan) if plan else None,
         plans=[{"id": p["id"], "name": p.get("name"), "is_default": bool(p.get("is_default"))} for p in plans],
     ).model_dump()  # fmt: skip
 
