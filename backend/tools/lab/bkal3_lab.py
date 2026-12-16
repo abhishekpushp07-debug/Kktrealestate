@@ -6,8 +6,10 @@ python tools/lab/bkal3_lab.py --base URL --db DB --out OUT --part twins|races|p5
 
 import argparse
 import json
+import os
 import sys
 import threading
+import time
 import uuid
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -31,7 +33,7 @@ from bka5a_lab import (
     strip_via,
 )
 from bkal1_lab import enough, gaps, pay
-from bkal2_lab import billed, due, phones
+from bkal2_lab import LK, UL, billed, due, phones, state
 from oa2_common import V1, wait
 
 MAPK |= {"refund_number", "refund_id", "new_flat_id", "old_flat_id", "flat_id", "other_booking_id"}
@@ -53,10 +55,10 @@ def send(L, via, kind, target, body, key=None) -> tuple[int, dict]:
             return st, js
 
 
-def refund_of(L, bid) -> str | None:
+def refund_of(L, bid, tag=None) -> str | None:
     """Money received, then the website cancel: the refund due (its RF number)."""
     if (
-        pay(L, bid, f"l3-{bid[:6]}")[0] != 201
+        pay(L, bid, tag or f"l3-{bid[:6]}")[0] != 201
         or L.web(f"/bookings/{bid}/cancel", "owner", {"reason": "lab", "deduction": 0})[0] != 200
     ):
         return None
@@ -64,29 +66,29 @@ def refund_of(L, bid) -> str | None:
     return r and r["id"]
 
 
-def pay_body(L, bad=False) -> dict:
+def pay_body(L, bad=False, ref=None) -> dict:
     return {"paid_date": TODAY, "mode": "NO_SUCH_MODE" if bad else "NEFT_RTGS", "bank_account_id": L.bank,
-            "reference": uuid.uuid4().hex[:10]}  # fmt: skip
+            "reference": ref or uuid.uuid4().hex[:10]}  # fmt: skip
 
 
 def done_tower(L, block_id) -> None:
     """Every milestone of the tower completed on the website (the dues engine raises every stage: 100 %)."""
     ms = L.call("GET", f"/api/blocks/{block_id}/milestones", L.tok["owner"])[1]
-    for m in sorted(ms if isinstance(ms, list) else ms.get("items", []), key=lambda m: m.get("seq", 0)):
+    for m in sorted(ms["milestones"], key=lambda m: m["seq"]):
         if not m.get("completed_on"):
             L.web(f"/blocks/{block_id}/milestones/{m['seq']}/complete", "owner", {"completed_on": TODAY})
 
 
-def paid_up(L, bid) -> None:
-    for _ in range(3):
+def paid_up(L, bid, tag="full") -> None:
+    for j in range(3):
         s = (L.db.bookings.find_one({"id": bid}, {"summary": 1}) or {}).get("summary") or {}
-        left = s.get("due_paise", 0) + s.get("other_charges_due_paise", 0)
+        left = s.get("due_paise", 0)  # due_paise already holds the other charges' due
         if left <= 0:
             return
-        pay(L, bid, f"full-{uuid.uuid4().hex[:6]}", amount=-(-left // 100))
+        pay(L, bid, f"{tag}-{j}", amount=-(-left // 100))
 
 
-def prepare(L, kind, refuse, t, spare) -> dict | None:
+def prepare(L, kind, refuse, t, spare, i) -> dict | None:
     """The website's own steps (the same on both twins) -> {"w": (target, body), "a": (target, body), "fl": pairs}."""
     bw, ba = t["w"]["id"], t["a"]["id"]
     fl = [(t["fa"], t["fw"])]
@@ -104,18 +106,21 @@ def prepare(L, kind, refuse, t, spare) -> dict | None:
     if kind == "complete":
         if not refuse:  # on the done tower, paid up; refused: another tower (HANDOVER_BLOCKED)
             for b in (bw, ba):
-                paid_up(L, b)
+                paid_up(L, b, f"full{i}")
         return {"w": (bw, {}), "a": (ba, {}), "fl": fl}
-    rw, ra = refund_of(L, bw), refund_of(L, ba)
+    rw, ra = refund_of(L, bw, f"l3-{i}"), refund_of(L, ba, f"l3-{i}")
     if not (rw and ra):
         return None
-    return {"w": (rw, pay_body(L, refuse)), "a": (ra, pay_body(L, refuse)), "fl": fl}
+    return {"w": (rw, pay_body(L, refuse, f"RF{i}")), "a": (ra, pay_body(L, refuse, f"RF{i}")), "fl": fl}
 
 
-def snapshot(L, bid, since, extra, flats) -> dict:
+def snapshot(L, bid, since, extra, flats, before=None) -> dict:
     r = rows(L, bid, [bid, *extra], since)
     r["refunds"] = list(L.db.refunds.find({"booking_id": bid}, {"_id": 0}).sort("created_at", 1))
-    r["flats"] = [L.db.flats.find_one({"id": f["id"]}, {"_id": 0}) for f in flats]
+    now = [L.db.flats.find_one({"id": f["id"]}, {"_id": 0}) for f in flats]
+    r["flats"] = [
+        {k: n.get(k) for k in sorted({*n, *o}) if n.get(k) != o.get(k)} for n, o in zip(now, before or now, strict=True)
+    ]  # the change only
     r["others"] = [L.db.bookings.find_one({"id": x}, {"_id": 0}) for x in extra]
     return r
 
@@ -152,11 +157,13 @@ def twins(L, n) -> dict:
     spare = twin_flats(L, n)
     due(L, [t[k]["id"] for t in ps for k in ("w", "a")])
     for i, (kind, refuse, t) in enumerate(plan_of(ps, done)):
-        got = prepare(L, kind, refuse, t, spare)
+        got = prepare(L, kind, refuse, t, spare, i)
         if got is None:
             res["skipped"] += 1
             continue
         settle(L, t["w"]["id"], t["a"]["id"], t0)
+        fw0 = [L.db.flats.find_one({"id": w_["id"]}, {"_id": 0}) for _, w_ in got["fl"]]
+        fa0 = [L.db.flats.find_one({"id": a_["id"]}, {"_id": 0}) for a_, _ in got["fl"]]
         since = datetime.now(UTC).isoformat()
         sw, w = send(L, "web", kind, *got["w"])
         sa, a = send(L, "app", kind, *got["a"])
@@ -170,15 +177,15 @@ def twins(L, n) -> dict:
         settle(L, t["w"]["id"], t["a"]["id"], since)
         ow = [t["other"]["w"]["id"]] if kind == "swap" else []
         oa = [t["other"]["a"]["id"]] if kind == "swap" else []
-        rw = snapshot(L, t["w"]["id"], since, ow, [w_ for _, w_ in got["fl"]])
-        ra = snapshot(L, t["a"]["id"], since, oa, [a_ for a_, _ in got["fl"]])
+        rw = snapshot(L, t["w"]["id"], since, ow, [w_ for _, w_ in got["fl"]], fw0)
+        ra = snapshot(L, t["a"]["id"], since, oa, [a_ for a_, _ in got["fl"]], fa0)
         res["via_rows"] += strip_via(ra["audit_logs"])
         m = {}
         for fa, fw in got["fl"]:
-            m[fa["number"]] = fw["number"]
+            m[fa["flat_number"]] = fw["flat_number"]
         for x, y in ((ra["booking"], rw["booking"]), (ra["others"], rw["others"]), (ra["demands"], rw["demands"]),
                      (ra["ledger_entries"], rw["ledger_entries"]), (ra["refunds"], rw["refunds"]), (ra["flats"], rw["flats"]),
-                     (ra["generated_documents"], rw["generated_documents"]), (t["ca"], t["cw"]), (a, w)):  # fmt: skip
+                     (ra["generated_documents"], rw["generated_documents"]), (ra.get("payments"), rw.get("payments")), (t["ca"], t["cw"]), (a, w)):  # fmt: skip
             pairs_map(m, x, y)
         d = diffs(drop(norm({"answer": a, **ra}, m)), drop(norm({"answer": w, **rw}, {})))
         if sw != sa or d:
@@ -195,15 +202,17 @@ def races(L, n=50) -> dict:
     ps = [t for t in enough(L, n + 8) if billed(L, t)]
     bids = [t[k]["id"] for t in ps for k in ("w", "a")]
     due(L, bids)
-    spare = [f for p in twin_flats(L, n + 5) for f in p]
     blk = L.db.bookings.find_one({"id": bids[0]})["block_id"]
+    pool = [b["id"] for b in L.db.bookings.find({"company_id": L.home, "status": "Active", "block_id": {"$ne": blk}},
+                                                {"id": 1}).sort("id", 1)]  # fmt: skip
+    bids = [b for b in bids if b in pool] + [b for b in pool if b not in bids]  # lab twins first, then the copy's own
     targets = {}
 
     def todo(
         kind,
     ):  # each route's targets, built just before its races (a moved booking is then cancelled for a refund)
         if kind == "transfer":
-            return [(b, {"new_flat_id": spare.pop()["id"], "reason": "race"}) for b in bids[: 2 * n] if spare]
+            return [(b, None) for b in bids[: 2 * n]]  # the flat: one free at race time (a moved booking frees its own)
         if kind == "refund_pay":
             return [(r, pay_body(L)) for r in (refund_of(L, b) for b in bids[: 2 * n + 10]) if r]
         done_tower(L, blk)
@@ -212,6 +221,10 @@ def races(L, n=50) -> dict:
         ]
         for b in mine:
             paid_up(L, b)
+        b0 = L.db.bookings.find_one({"id": mine[0]}, {"summary": 1}) if mine else {}
+        out["complete_probe"] = {"bookings": len(mine), "summary": {k: v for k, v in (b0.get("summary") or {}).items()
+                                 if "percent" in k or "due" in k}, "milestones": L.call("GET", f"/api/blocks/{blk}/milestones",
+                                 L.tok["owner"])[1]}  # fmt: skip
         return [(b, {}) for b in mine]
 
     for kind in ("transfer", "refund_pay", "complete"):
@@ -226,6 +239,9 @@ def races(L, n=50) -> dict:
         }
         for j, (tgt, body) in enumerate(targets[kind][: 2 * n]):
             mode, got = ("phone_phone", "phone_web")[j % 2], []
+            if body is None:
+                f = L.db.flats.find_one({"company_id": L.home, "status": "Available"}, {"id": 1}, sort=[("id", 1)])
+                body = {"new_flat_id": f["id"], "reason": "race"}
 
             def one(via, key, kind=kind, tgt=tgt, body=body, got=got):
                 got.append(send(L, via, kind, tgt, dict(body), key)[0])
@@ -259,10 +275,12 @@ def races(L, n=50) -> dict:
 
 
 def applied_twice(L, kind, tgt) -> bool:
-    if kind == "refund_pay":
-        r = L.db.refunds.find_one({"id": tgt}, {"booking_id": 1})
-        return L.db.audit_logs.count_documents({"entity_id": tgt, "action": {"$regex": "pay"}}) > 1 or L.db.refunds.count_documents(
-            {"parent_refund_id": tgt}) > 1 or L.db.ledger_entries.count_documents({"booking_id": r["booking_id"], "ref_id": tgt}) > 1  # fmt: skip
+    if kind == "refund_pay":  # one payout: one audit row; a Mixed payout = 2 children + 2 contras, else 0 + 1
+        rf = L.db.refunds.find_one({"id": tgt}, {"booking_id": 1, "bucket": 1})
+        k = 2 if rf.get("bucket") == "Mixed" else 1
+        return (L.db.audit_logs.count_documents({"entity_id": tgt, "action": {"$regex": "pay"}}) > 1
+                or L.db.refunds.count_documents({"parent_refund_id": tgt}) > (2 if k == 2 else 0)
+                or L.db.ledger_entries.count_documents({"booking_id": rf["booking_id"], "ref_id": tgt}) > k)  # fmt: skip
     action = "booking.transfer" if kind == "transfer" else "booking.complete"
     return L.db.audit_logs.count_documents({"entity_id": tgt, "action": action}) > 1
 
@@ -339,13 +357,74 @@ def deny(L) -> dict:
     return res
 
 
+def lock(L) -> dict:
+    """JRN-1028: 10 transfers in flight (3 Owner phones + 7 website) while the company locks -> each whole or none; then
+    transfer, swap, complete and refund pay on the app answer 409 and write nothing."""
+    tok = L.call("POST", "/api/auth/staff/login", body={"code": L.code, "phone": L.phone["owner"], "pin": PIN})[1][
+        "access_token"
+    ]
+    if not L.call("GET", "/api/emergency-lock", tok)[1].get("set"):
+        L.call("PUT", "/api/emergency-lock", tok,
+               {"password": os.environ["OWNER_BOOTSTRAP_PASSWORD"], "lock_code": LK, "unlock_code": UL})  # fmt: skip
+    ps = [t for t in enough(L, 8) if billed(L, t)]
+    bids = [t[k]["id"] for t in ps for k in ("w", "a")][:12]
+    spare = [f for p in twin_flats(L, 6) for f in p]
+    keys, got = phones(L, 3), []
+    moves = [(b, spare.pop()["id"]) for b in bids[:10]]
+    old = {b: L.db.bookings.find_one({"id": b})["flat_id"] for b, _ in moves}
+    for k in keys:
+        L.call("POST", V1 + "/unlock", k, {"pin": PIN})
+
+    def one(b, f, i):
+        body = {"new_flat_id": f, "reason": "locked race"}
+        if i < 3:
+            r = L.call("POST", f"{S}/bookings/{b}/transfer", keys[i], body, hdr={"Idempotency-Key": uuid.uuid4().hex})
+        else:
+            r = L.web(f"/bookings/{b}/transfer", "owner", body)
+        got.append(["app" if i < 3 else "web", r[0], r[1].get("code") if isinstance(r[1], dict) else None])
+
+    th = [threading.Thread(target=one, args=(b, f, i)) for i, (b, f) in enumerate(moves)]
+    [t.start() for t in th]
+    time.sleep(0.15)
+    L.call("POST", "/api/auth/staff/login", body={"code": "", "phone": "", "pin": LK})
+    [t.join() for t in th]
+    time.sleep(2)
+    pb, ob = bids[10], bids[11]
+    rf = L.db.refunds.find_one({"status": "Due", "company_id": L.home}, {"id": 1}) or {"id": "none"}
+    before, locked = [state(L, pb), state(L, ob)], []
+    for route, body, tgt in (("transfer", {"new_flat_id": spare.pop()["id"], "reason": "locked"}, pb),
+                             ("swap", {"other_booking_id": ob, "reason": "locked"}, pb), ("complete", {}, pb),
+                             ("refund_pay", pay_body(L), rf["id"])):  # fmt: skip
+        L.call("POST", V1 + "/unlock", keys[0], {"pin": PIN})
+        st, js, _ = L.call(
+            "POST", S + ROUTE[route].format(b=tgt), keys[0], body, hdr={"Idempotency-Key": uuid.uuid4().hex}
+        )
+        locked.append([route, st, js.get("code") if isinstance(js, dict) else None])
+    locked_written = int([state(L, pb), state(L, ob)] != before)
+    L.call("POST", "/api/auth/staff/login", body={"code": "", "phone": "", "pin": UL})
+    time.sleep(3)
+    whole = none = partial = 0
+    for b, f in moves:
+        bk = L.db.bookings.find_one({"id": b}, {"_id": 0, "flat_id": 1})
+        parts = [bk["flat_id"] == f, L.db.flats.find_one({"id": f})["status"] != "Available",
+                 L.db.flats.find_one({"id": old[b]})["status"] == "Available",
+                 L.db.audit_logs.count_documents({"entity_id": b, "action": "booking.transfer"}) == 1]  # fmt: skip
+        whole += all(parts)
+        none += not any(parts)
+        partial += any(parts) and not all(parts)
+    res = {"in_flight": {"sent": len(got), "whole": whole, "none": none, "partial": partial},
+           "statuses": sorted(str(x) for x in got), "locked": locked, "locked_written": locked_written}  # fmt: skip
+    res["PASS"] = partial == 0 and whole + none == 10 and locked_written == 0 and all(x[1] == 409 for x in locked)
+    return res
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--base", required=True)
     ap.add_argument("--db", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--n", type=int, default=60)
-    ap.add_argument("--part", choices=("twins", "races", "p5"), default="twins")
+    ap.add_argument("--part", choices=("twins", "races", "p5", "lock"), default="twins")
     a = ap.parse_args()
     from tools._env import bind_db
 
@@ -353,7 +432,7 @@ def main():
     L = setup(a)
     L1.rule(L, "proportional")
     since = datetime.now(UTC).isoformat()
-    parts = {"twins": lambda: twins(L, a.n), "races": lambda: races(L), "p5": lambda: {"p5": p5(L), "deny": deny(L)}}  # fmt: skip  # TODO(L3 handoff): lock part (JRN-1028 mid-transfer), as bkal2_lab.lock
+    parts = {"twins": lambda: twins(L, a.n), "races": lambda: races(L), "p5": lambda: {"p5": p5(L), "deny": deny(L)}, "lock": lambda: lock(L)}  # fmt: skip
     out = parts[a.part]()
     if a.part == "p5":
         out["PASS"] = out["p5"]["PASS"] and out["deny"]["PASS"]

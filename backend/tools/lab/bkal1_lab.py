@@ -376,9 +376,10 @@ def gaps(L, since: str) -> dict:
     t0, out = when(since), {}
     for coll, field in SERIES:
         every, made = {}, {}
-        for r in L.db[coll].find(
-            {"company_id": L.home, field: {"$type": "string"}}, {field: 1, "created_at": 1, "requested_at": 1}
-        ):
+        q = {"company_id": L.home, field: {"$type": "string"}}
+        if coll == "refunds":  # a Mixed payout's Cash / Account children carry the parent's RF number (BK 3G)
+            q["parent_refund_id"] = None
+        for r in L.db[coll].find(q, {field: 1, "created_at": 1, "requested_at": 1}):
             pre, _, num = r[field].replace("/", "-").rpartition("-")
             if not num.isdigit():
                 continue
