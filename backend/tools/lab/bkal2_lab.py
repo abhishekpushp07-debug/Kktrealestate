@@ -153,20 +153,22 @@ def twins(L, n) -> dict:
     return res
 
 
-def pending(L, n) -> list[str]:
-    """n bookings, each with one pending Account-share waiver asked by Accounts on the website."""
+def pending(L, n, per=3) -> list[str]:
+    """n pending Account-share waivers asked by Accounts on the website, `per` on each billed booking (the twin flats
+    of one copy run out before 2 x 55 bookings)."""
     out = []
     for _ in range(4):
         if len(out) >= n:
             break
-        ids = [t[k]["id"] for t in enough(L, n - len(out)) if billed(L, t) for k in ("w", "a")]
+        ids = [t[k]["id"] for t in enough(L, -(-(n - len(out)) // (2 * per)) + 2) if billed(L, t) for k in ("w", "a")]
         due(L, ids)
         for x in ids:
-            st, js = req(L, "web", "accounts", x, 300)
-            if st == 201:
-                out.append(js["id"])
-            else:
-                print("request refused", st, str(js)[:160], file=sys.stderr)
+            for _ in range(per):
+                st, js = req(L, "web", "accounts", x, 300)
+                if st == 201:
+                    out.append(js["id"])
+                else:
+                    print("request refused", st, str(js)[:160], file=sys.stderr)
     return out[:n]
 
 
