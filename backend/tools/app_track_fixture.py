@@ -4,16 +4,21 @@
 No phone link (the Expo agent links, the Owner approves).  usage: python tools/app_track_fixture.py"""
 
 import json
-from datetime import date
+import os
 import sys
 import uuid
+from datetime import date
+from pathlib import Path
 
 import httpx
+from dotenv import load_dotenv
 
 B = (sys.argv[sys.argv.index("--base") + 1] if "--base" in sys.argv else "http://localhost:8001") + "/api"
 CANCEL = ("BK-2627-3375", "BK-2627-3376")
 ROLE = "ZZ App Sales NoP5"
-EMAIL, PASSWORD, PHONE, PIN, PIN_TEMP = "zz.app.sales.nop5@kkt.in", "Kkt@12345", "9876500915", "731864", "640271"
+load_dotenv(Path(__file__).resolve().parents[1] / ".env")
+PASSWORD = os.environ["DEMO_PASSWORD"]  # the demo password is configuration (CR-3), never a literal
+EMAIL, PHONE, PIN, PIN_TEMP = "zz.app.sales.nop5@kkt.in", "9876500915", "731864", "640271"
 LINK = "ownerapp.phone.link"
 P5 = "reports.cash_vs_account.view"
 
@@ -28,7 +33,7 @@ def ok(r):
 
 
 def main():
-    t = ok(httpx.post(f"{B}/auth/login", json={"email": "admin@kkt.in", "password": "Kkt@12345"}, timeout=60))[
+    t = ok(httpx.post(f"{B}/auth/login", json={"email": "admin@kkt.in", "password": PASSWORD}, timeout=60))[
         "access_token"
     ]
     c = httpx.Client(base_url=B, headers={"Authorization": "Bearer " + t}, timeout=120)
