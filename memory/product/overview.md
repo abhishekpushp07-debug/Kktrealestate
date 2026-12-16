@@ -396,6 +396,7 @@ Owner 2026-11-20 night (going to sleep, full authority): "No Phase 4 for now —
      - per-company public website as an option.
    - How GitHub updates reach the second deployment: confirm with Emergent support when we get there.
 - Order: KKT ERP (P01–P17) → KKT app (P18–P31) → KKT customer website (CW) → Startup edition.
+- **Owner 2026-12-16 (binding, supersedes the line above): KKT first, then launch.** Track 1 = the ERP (L3 → 12.1.0 → P15) + the Hindu app (P28–P31 private APK) + R12b-K + the CW customer website (The Elite; no owner content yet, so it is built from ERP/CMS data with empty states). Track 2 "launch" = P16 capacity + the Play Store app + the Startup/SaaS edition. Details: MASTER_PLAN.md "REVISION 2026-12-16".
 
 **Also parked:**
 - CW customer website (CW1 look + Home + projects; CW2 media/walkthroughs/enquiry; CW3 SEO/speed/own domain), built on the existing CMS + `/api/public/*` + the archived site;

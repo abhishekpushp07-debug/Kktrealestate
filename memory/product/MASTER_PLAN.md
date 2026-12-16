@@ -1,5 +1,19 @@
 # MASTER PLAN: ERP complete → full app → guide + APK (owner 2026-12-12)
 
+## REVISION 2026-12-16: KKT first, then "launch" (supersedes the order below where they differ)
+- Owner 2026-12-16: "Lets complete kkt ka website and app fir launch wale pr kaam krenge". In the follow-up he confirmed: "KKT ka website" = BOTH billpe.com ERP and the KKT customer website (The Elite); "launch" = BOTH the Startup/SaaS edition and the Play Store app; the order below is approved; no content is ready for the customer website yet. Full authority to the orchestrator; never stop to ask.
+- **Track 1: KKT (now), in order:**
+  1. ERP: P14 L3 → release **12.1.0** (bkal3 + tfx1) → **P15** owner-app write security + WPF2b (WB-L2a first) + FLK1.
+  2. App (Hindu, private): **P28** lifecycle actions → **P29** quality + the final app e2e + phone checklist → **P30** HANDOFF + test APK (versionCode bumped first: whether an older APK is installed is unknown) → **P31** the final private APK only.
+  3. **R12b-K:** integration + the heavy gate + the e2e, then the owner deploys. The final private APK is built after this deploy, because it talks to billpe.com.
+  4. **CW, the KKT customer website (The Elite):** CW1 look + Home + projects; CW2 flat profiles from the ERP, media, walkthroughs, brochure, enquiry → Leads; CW3 SEO, speed, own domain.
+     - The owner has no content yet. Build on what the ERP already holds (projects, towers, flats, the owner's tower/gate photos, the CMS + /api/public/* + the archived site).
+     - Every media slot is filled from the CMS, with a tasteful empty state when it is empty. No invented facts, prices or claims.
+- **Track 2: launch (after Track 1):**
+  - **P16** capacity S1 (10,000 staff etc.; moved here, since KKT doesn't need it to ship);
+  - the **Play Store app** (the store AAB from P31's store half; Play Console);
+  - the **Startup/SaaS edition** (overview.md "Owner's end vision" item 2).
+
 ## REVISION 2026-12-15: two tracks after Release 12a (supersedes the order below where they differ)
 - Owner 2026-12-15: "बनाओ, फिर final plan with the pockets." He asked when the app work starts. Decision (orchestrator, owner gave full authority): split R12 into R12a and R12b, so the app can start before the ERP block ends. The owner's quality order is kept: every app screen is built on server routes that are already released and gated.
 - Why: the app's preview talks to the preview backend, which runs main. The new owner-app routes live only on pocket branches, so no app screen can be built or tested on them until they are on main.

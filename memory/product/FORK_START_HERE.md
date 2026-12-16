@@ -10,6 +10,7 @@
 > - Survived: /root (lab scripts, HANDOFF_*.md, bundle), the Mongo data (preview test_database + lab DBs), `/app/memory/test_credentials.md` (314 lines). `/root/bkal1wt` has a dead `.git` pointer.
 > - Handoff-summary corrections: "IMP1 KeyError" is already fixed (phase-imp1); the `e1_tests/test_tscheck_apt_owner_app_track.py` version check (12.0.1/12.0.2) belongs to the tester and gets fixed in its next run.
 > - **Done since the fork:** GR4 accepted (main e062b7c + docs 2941049/27b3188, stamp 20261216T115434Z). **P14 L1 PASSED** (tag phase-bkal1 → 3a6e069, stamp 20261216T134136Z, report memory/qa/phaseBKALIFE/bkal1_report.md on bkal1; one fix 82c82b8 makes the refusal order equal the website's). Orchestrator ruling: an out-of-scope attempt spending the PIN stamp is ACCEPTED (D3: one stamp per attempt that reaches the handler, same as BKA5a POST /payments). Next: TFX1 (test fixture), then L2 waivers.
+> - **Owner 2026-12-16: KKT first, then launch** (MASTER_PLAN "REVISION 2026-12-16" is binding). KKT = ERP L3 → 12.1.0 → P15, the app P28–P31 (private APK), R12b-K, then the CW customer website (no owner content yet). Launch = P16 + the Play Store app + the Startup/SaaS edition. The owner said: take every decision yourself, never stop to ask.
 > - Plan: **GR4** (phaseGR4/: fetch the bundle, join main with `merge -s ours` so no file changes, rebuild the bkal1 worktree, new off-box stamp) → the P14 L1 gate from scratch → the rest of §4.
 
 ---
