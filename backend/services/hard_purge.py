@@ -10,6 +10,13 @@ from utils import ApiError, now_iso
 TEST_RE = re.compile(r"\bQA\b|(?i:\btest\b)|(?i:load test)|\bLT CLP\b|^QSH|S1ACC|S1 Acceptance|^Own-T[0-9A-F]{3,6}$")
 LOAN_TEST_RE = re.compile(r"(?i)\btscheck\b")  # tester-made project loans (bank / account "tscheck-…")
 TEST_TOWERS = {"QA Tower S1", "Tower M2 (test)", "Tower QA 92712", "QA Tower", "Tower S (setup test)", "Tower Z (test)"}
+
+
+def test_filter(*fields: str) -> dict:
+    """BKS1: TEST_RE as a Mongo filter on these fields (the same match as is_test on their values), for DB-level sorts."""
+    return {"$or": [{f: {"$regex": TEST_RE.pattern}} for f in fields]}
+
+
 EXPLICIT = {"customers": {"CUST-2627-0085"}, "bookings": {"BK-2627-0030"}, "payments": {"KKT/2627/00590"},
             "loan_accounts": {"CF-E1A3EB"}}  # fmt: skip  # CF-E1A3EB: a tester's script loan (python-requests, 22 Nov)
 EXTRA_PLANS = {"M2 Flexi"}

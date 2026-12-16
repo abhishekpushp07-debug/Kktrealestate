@@ -31,7 +31,7 @@ from utils import (
     get_or_404,
     new_id,
     now_iso,
-    paginate,
+    paginate_tail_last,
     search_filter,
     to_csv,
     write_audit,
@@ -190,12 +190,15 @@ async def list_bookings(
         q["status"] = {"$in": status.split(",")}
     if date_from or date_to:
         q["booking_date"] = {**({"$gte": date_from} if date_from else {}), **({"$lte": date_to} if date_to else {})}
-    res = await paginate(
+    from services.hard_purge import test_filter
+
+    res = await paginate_tail_last(
         db.bookings,
         q,
         params,
         params.sort_spec(["booking_number", "booking_date", "created_at", "status", "customer_name"], "-booking_date"),
-        {"agreement_revisions": 0, "milestone_template_snapshot": 0, "payment_plan_snapshot": 0},
+        test_filter("customer_name", "booking_number"),  # 3L test-lineage last, in the DB sort (BKS1)
+        projection={"agreement_revisions": 0, "milestone_template_snapshot": 0, "payment_plan_snapshot": 0},
     )
     from services.includes import expand
 
@@ -204,11 +207,7 @@ async def list_bookings(
     from services.cards import _BK, booking_cards
 
     full = await db.bookings.find({"id": {"$in": [i["id"] for i in res["items"]]}}, _BK).to_list(None)
-    from services.hard_purge import is_test
-
     cards = await booking_cards(full)
-    # 3L: test-lineage records sort last (stable)
-    res["items"].sort(key=lambda i: is_test(i.get("customer_name"), i.get("booking_number")))
     from services.price_model import three_totals
 
     byid = {b["id"]: b for b in full}

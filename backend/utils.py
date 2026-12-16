@@ -1,5 +1,6 @@
 import asyncio
 import base64
+import copy
 import hashlib
 import json
 import logging
@@ -111,8 +112,8 @@ class ListParams:
     def sort_spec(self, allowed: list[str], default: str = "name"):
         field = self.sort.lstrip("-")
         direction = -1 if self.sort.startswith("-") else 1
-        if field not in allowed:
-            field = default
+        if field not in allowed:  # BKS1: the default carries its own sign ("-booking_date" = newest first)
+            field, direction = default.lstrip("-"), (-1 if default.startswith("-") else 1)
         return [(field, direction), ("id", 1)]
 
 
@@ -251,6 +252,57 @@ async def _page(coll, query: dict, params: ListParams, sort, proj: dict, budget_
         "page_size": params.page_size,
         "next_cursor": _enc_cursor(items[-1], sort[0][0] if sort else "id") if has_more and items else None,
     }
+
+
+async def paginate_tail_last(coll, query: dict, params: "ListParams", sort, tail: dict, **kw) -> dict:
+    """BKS1: rows matching `tail` (3L test-lineage) sort after every other row, as a DB-level first sort key, so the order
+    never depends on the page size or the cursor. The head (query and not tail) is walked first, then the tail, each in
+    `sort`; page mode cuts across both; a cursor into the tail is "T." + its own cursor."""
+    head, rest = {"$and": [query, {"$nor": [tail]}]}, {"$and": [query, tail]}
+    if params.format == "csv":
+        a, b = await paginate(coll, head, params, sort, **kw), await paginate(coll, rest, params, sort, **kw)
+        items = (a["items"] + b["items"])[:10000]
+        return {**a, "items": items, "total": len(items), "page_size": len(items)}
+    if params.cursor is not None or params.limit is not None:
+        limit = params.limit or params.page_size
+        cur = params.cursor or ""
+        sub = copy.copy(params)
+        if not cur.startswith("T."):
+            out = await paginate(coll, head, params, sort, **kw)
+            if out["next_cursor"] or len(out["items"]) >= limit:
+                out["next_cursor"] = out["next_cursor"] or (await _tail_start(coll, rest, sort))
+                return out | ({"total": await _count(coll, query, params, kw)} if params.with_total else {})
+            sub.cursor, sub.limit = None, limit - len(out["items"])
+            t = await paginate(coll, rest, sub, sort, **kw) if sub.limit else {"items": [], "next_cursor": None}
+            out["items"] += t["items"]
+            out["next_cursor"], out["page_size"] = ("T." + t["next_cursor"]) if t["next_cursor"] else None, limit
+            return out | ({"total": await _count(coll, query, params, kw)} if params.with_total else {})
+        sub.cursor = cur[2:] or None
+        out = await paginate(coll, rest, sub, sort, **kw)
+        out["next_cursor"] = ("T." + out["next_cursor"]) if out["next_cursor"] else None
+        return out | ({"total": await _count(coll, query, params, kw)} if params.with_total else {})
+    n_head = await coll.count_documents(head)
+    start, size = (params.page - 1) * params.page_size, params.page_size
+    proj = {"_id": 0} | (kw.get("projection") or {})
+    if params.fields:
+        proj = {"_id": 0, "id": 1, **{f.strip(): 1 for f in params.fields.split(",") if f.strip()}}
+    items = []
+    if start < n_head:
+        items = await coll.find(head, proj).sort(sort).skip(start).limit(size).to_list(size)
+    if len(items) < size:
+        skip = max(0, start - n_head)
+        items += await coll.find(rest, proj).sort(sort).skip(skip).limit(size - len(items)).to_list(size - len(items))
+    total = n_head + await coll.count_documents(rest)
+    return {"items": items, "total": total, "total_estimated": False, "page": params.page, "page_size": size,
+            "next_cursor": None}  # fmt: skip
+
+
+async def _tail_start(coll, rest: dict, sort) -> str | None:
+    return "T." if await coll.find_one(rest, {"_id": 1}) else None
+
+
+async def _count(coll, query, params, kw):
+    return (await smart_count(coll, query, params.exact, kw.get("budget_ms")))[0]
 
 
 def strip_private(doc: dict | None) -> dict | None:

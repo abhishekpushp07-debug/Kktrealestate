@@ -36,7 +36,7 @@ from utils import (
     expected_version,
     get_or_404,
     now_iso,
-    paginate,
+    paginate_tail_last,
     search_filter,
     to_csv,
     write_audit,
@@ -314,7 +314,9 @@ async def list_customers(
         from services.cards import customer_segments
 
         q["id"] = {"$in": list((await customer_segments(user["company_id"])).get("overdue", set()))}
-    res = await paginate(
+    from services.hard_purge import test_filter
+
+    res = await paginate_tail_last(
         db.customers,
         q,
         params,
@@ -322,6 +324,7 @@ async def list_customers(
             ["full_name", "customer_code", "created_at", "kyc_status", "phone", "engagement_score", "lifecycle_stage"],
             "-created_at",
         ),
+        test_filter("full_name", "customer_code"),  # 3L test-lineage last, in the DB sort (BKS1)
     )
     from services.includes import expand
 
@@ -366,7 +369,6 @@ async def list_customers(
         c["bookings_count"] = bk.get(c["id"], {}).get("n", 0)
         c["agreement_paise"] = bk.get(c["id"], {}).get("agreement", 0)
     from services.cards import customer_cards
-    from services.hard_purge import is_test
 
     cards = await customer_cards(ids)
     fu_today = set(
@@ -379,8 +381,6 @@ async def list_customers(
             },
         )
     )
-    # 3L: records the purge classifies as test sort last (stable), never hidden
-    res["items"].sort(key=lambda c: is_test(c.get("full_name"), c.get("customer_code")))
     for c in res["items"]:
         c["card"] = cards.get(c["id"])
         c["follow_up_today"] = c["id"] in fu_today
