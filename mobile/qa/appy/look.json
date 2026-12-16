@@ -1,0 +1,86 @@
+{
+ "reduced": true,
+ "contrast": {
+  "glass_390_pay_form": [
+   19,
+   0
+  ],
+  "glass_390_pay_preview": [
+   18,
+   0
+  ],
+  "glass_390_pay_summary": [
+   17,
+   0
+  ],
+  "glass_390_cheques": [
+   13,
+   0
+  ],
+  "glass_360_pay_form": [
+   18,
+   0
+  ],
+  "glass_360_pay_preview": [
+   15,
+   0
+  ],
+  "glass_360_pay_summary": [
+   17,
+   0
+  ],
+  "glass_360_cheques": [
+   13,
+   0
+  ],
+  "glass_1024_pay_form": [
+   19,
+   0
+  ],
+  "glass_1024_pay_preview": [
+   19,
+   0
+  ],
+  "glass_1024_pay_summary": [
+   17,
+   0
+  ],
+  "glass_1024_cheques": [
+   13,
+   0
+  ],
+  "pearl_390_pay_form": [
+   19,
+   0
+  ],
+  "pearl_390_pay_preview": [
+   18,
+   0
+  ],
+  "pearl_390_pay_summary": [
+   17,
+   0
+  ],
+  "pearl_390_cheques": [
+   13,
+   0
+  ],
+  "night_390_pay_form": [
+   19,
+   0
+  ],
+  "night_390_pay_preview": [
+   18,
+   0
+  ],
+  "night_390_pay_summary": [
+   17,
+   0
+  ],
+  "night_390_cheques": [
+   13,
+   0
+  ]
+ },
+ "fails": {}
+}

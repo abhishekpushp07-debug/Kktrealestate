@@ -1,0 +1,33 @@
+{
+ "no_reference": "Enter the Cheque reference number",
+ "manual_room": "Account share: ₹49,23,800 open",
+ "over_room": "The amount is more than what is open on this booking",
+ "wheel_open": true,
+ "mid_save_lock": {
+  "pay_screen_gone": true,
+  "posts_answered_by_test": 1
+ },
+ "after_unlock_form_empty": true,
+ "mid_form_lock_wiped": true,
+ "receipt_pdf": {
+  "name": "receipt-KKT-9899-00001.pdf",
+  "head": "%PDF-"
+ },
+ "q1633": [
+  [
+   180,
+   0,
+   17
+  ],
+  [
+   362,
+   0,
+   17
+  ],
+  [
+   543,
+   0,
+   17
+  ]
+ ]
+}
