@@ -23,14 +23,21 @@ def main():
     bind_db(a.db)
     L = setup(a)
     q = {"company_id": L.home, "status": "Active"}
-    bks = list(L.db.bookings.find(q, {"_id": 0, "id": 1, "project_id": 1, "block_id": 1}).sort("id", 1).limit(12))
+    every = list(L.db.bookings.find(q, {"_id": 0, "id": 1, "project_id": 1, "block_id": 1}).sort("id", 1))
+    clean = [b for b in every if not L.db.payments.count_documents({"booking_id": b["id"], "status": "Pending"})]
+    bks = []
+    for i in range(12):  # transfers on bookings without pending cheques (else the website refuses: PENDING_PAYMENTS)
+        src = clean if i % 4 == 0 else every
+        bks.append(next(b for b in src if b not in bks))
     used, out = {b["id"] for b in bks}, []
     for i, b in enumerate(bks):
         k = i % 4
         if k == 0:  # transfer: the tower's first available flat
             f = L.db.flats.find_one({"block_id": b["block_id"], "status": "Available"}, {"id": 1}, sort=[("id", 1)])
             if f:
-                out.append(send(L, a.via, "transfer", b["id"], {"new_flat_id": f["id"], "reason": "fin move"})[0])
+                how = ("revise_agreement", "keep_agreement")[i // 4 % 2]
+                out.append(send(L, a.via, "transfer", b["id"], {"new_flat_id": f["id"], "reason": "fin move",
+                                                                "price_handling": how})[0])  # fmt: skip
         elif k == 1:  # swap with the next active booking of the project
             o = L.db.bookings.find_one({**q, "project_id": b["project_id"], "id": {"$nin": sorted(used)}}, {"id": 1},
                                        sort=[("id", 1)])  # fmt: skip
