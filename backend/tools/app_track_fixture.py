@@ -98,15 +98,55 @@ def main():
     out["user"] = {"id": u["id"], "email": EMAIL, "phone": PHONE, "role": role["id"], "pin_login": True, "p5": P5 in perms,
                    "perms": sorted(perms)}  # fmt: skip
     out["payment_booking"] = pay_booking(c)
+    if "--cancel-payment-booking" in sys.argv:  # root 2026-12-16, after the AP-PY pocket
+        out["payment_booking_cancel"] = cancel_pay_booking(c, out["payment_booking"]["id"])
     print(json.dumps(out, indent=1))
+
+
+def cancel_pay_booking(c, bid) -> dict:
+    """The website's own cancel with refund = the cleared money; the refund row it makes is settled through the website's
+    own Refunds -> Pay (a book entry: no money moves through the ERP; the test receipts were book entries too)."""
+    b = ok(c.get(f"/bookings/{bid}"))
+    pays = items(ok(c.get("/payments", params={"booking_id": bid, "limit": 50})))
+    cleared = sum(p["amount_paise"] for p in pays if p.get("status") == "Cleared")
+    if b["status"] == "Active":
+        body = {
+            "reason": "App payment test (AP-PY)",
+            "deduction": 0,
+            "refund": cleared / 100,
+            "version": b.get("version"),
+        }
+        ok(c.post(f"/bookings/{bid}/cancel", json=body, headers={"Idempotency-Key": str(uuid.uuid4())}))
+    rfs = [r for r in items(ok(c.get("/refunds", params={"limit": 100}))) if r.get("booking_id") == bid]
+    bank = items(ok(c.get("/master/bank-accounts")))[0]["id"]
+    for r in rfs:
+        if r.get("status") == "Pending":
+            pay = {
+                "paid_date": date.today().isoformat(),
+                "mode": "NEFT_RTGS",
+                "bank_account_id": bank,
+                "reference": "AP-PY test reversal",
+            }
+            ok(c.post(f"/refunds/{r['id']}/pay", json=pay, headers={"Idempotency-Key": str(uuid.uuid4())}))
+    b = ok(c.get(f"/bookings/{bid}"))
+    rfs = [r for r in items(ok(c.get("/refunds", params={"limit": 100}))) if r.get("booking_id") == bid]
+    f = ok(c.get(f"/flats/{b['flat_id']}"))
+    return {"status": b["status"], "cleared_paise": cleared, "payments": [(p.get("receipt_number"), p.get("status"), p["amount_paise"]) for p in pays],
+            "refunds": [(r.get("refund_number"), r.get("status"), r.get("amount_paise")) for r in rfs], "flat": f.get("flat_number"), "flat_status": f.get("status")}  # fmt: skip
 
 
 def pay_booking(c) -> dict:
     """root 2026-12-16: ONE Active booking for the app's payment pocket: "ZZ App Test 3" (9000000003), an Available
     priced flat, the tower's standard plan (the website's default), no P5 split; the website's own create route."""
     name = "ZZ App Test 3"
-    b = next((x for x in items(ok(c.get("/bookings", params={"search": name, "limit": 50})))
-              if x.get("customer_name") == name and x.get("status") == "Active"), None)  # fmt: skip
+    b = next(
+        (
+            x
+            for x in items(ok(c.get("/bookings", params={"search": name, "limit": 50})))
+            if x.get("customer_name") == name
+        ),
+        None,
+    )
     if not b:
         cu = next(
             (
