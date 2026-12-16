@@ -1,0 +1,214 @@
+{
+ "me": {
+  "owner": {
+   "status": 200,
+   "rights": 384,
+   "equal": true,
+   "waiver_view": true,
+   "keys": [
+    "company",
+    "name",
+    "rights",
+    "role"
+   ]
+  },
+  "accounts": {
+   "status": 200,
+   "rights": 91,
+   "equal": true,
+   "waiver_view": true,
+   "keys": [
+    "company",
+    "name",
+    "rights",
+    "role"
+   ]
+  },
+  "partner": {
+   "status": 200,
+   "rights": 118,
+   "equal": true,
+   "waiver_view": false,
+   "keys": [
+    "company",
+    "name",
+    "rights",
+    "role"
+   ]
+  },
+  "sales": {
+   "status": 200,
+   "rights": 62,
+   "equal": true,
+   "waiver_view": false,
+   "keys": [
+    "company",
+    "name",
+    "rights",
+    "role"
+   ]
+  }
+ },
+ "after_drop": {
+  "status": 200,
+  "rights": 90,
+  "equal": true,
+  "waiver_view": false,
+  "keys": [
+   "company",
+   "name",
+   "rights",
+   "role"
+  ]
+ },
+ "after_restore": {
+  "status": 200,
+  "rights": 91,
+  "equal": true,
+  "waiver_view": true,
+  "keys": [
+   "company",
+   "name",
+   "rights",
+   "role"
+  ]
+ },
+ "p28": {
+  "first": {
+   "zz_app_test_4": {
+    "booking": "BK-2627-3378",
+    "id": "51bf41e0-a977-4cc1-bfd4-1757c7f535b0",
+    "customer_id": "5e26d45e-dea1-4ea0-a485-61e93bf7c368",
+    "flat": "C-1004",
+    "flat_id": "3d5b5ba4-a1dc-4cb2-aa32-3f284497e044",
+    "block": "Tower C",
+    "project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a",
+    "status": "Active",
+    "payments": [
+     [
+      "KKT/2627/51474",
+      "Cleared",
+      100000,
+      "NEFT_RTGS"
+     ]
+    ]
+   },
+   "zz_app_test_5": {
+    "booking": "BK-2627-3379",
+    "id": "7b1ea946-358e-485d-b7b0-9a394f0ea1c5",
+    "customer_id": "5d91cf20-800c-4884-b12d-bdba0f4a9bff",
+    "flat": "C-1101",
+    "flat_id": "fb9cd580-3b0c-4c18-b640-64e34e509ca1",
+    "block": "Tower C",
+    "project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a",
+    "status": "Active"
+   },
+   "zz_app_test_6": {
+    "booking": "BK-2627-3380",
+    "id": "322af304-0a28-44bb-9b5d-83f035780bc3",
+    "customer_id": "536ff30b-1644-4f2d-a523-684559d134ef",
+    "flat": "C-1102",
+    "flat_id": "fae3cd2d-1831-4da1-be4e-5b8ea3333b6e",
+    "block": "Tower C",
+    "project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a",
+    "status": "Active"
+   },
+   "zz_app_test_7": {
+    "booking": "BK-2627-3381",
+    "id": "28501902-01b8-42a4-b110-b44939b8b85c",
+    "customer_id": "94a6c9d2-2fdd-4d76-b0ad-e08219b89d49",
+    "flat": "C-1103",
+    "flat_id": "1f130da9-47c8-4a2c-8834-f21001504aa4",
+    "block": "Tower C",
+    "project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a",
+    "status": "Active"
+   },
+   "transfer_target_flat": {
+    "flat": "C-1202",
+    "id": "d7413d6b-c7b3-44c7-bf84-8a7f9afd0ab8",
+    "block_id": "21dca443-0913-4d8f-923f-c23959081b49"
+   }
+  },
+  "same_ids": true,
+  "same_target": true,
+  "bookings_once": {
+   "4": 1,
+   "5": 1,
+   "6": 1,
+   "7": 1
+  }
+ },
+ "cleanup": {
+  "rows": {
+   "ZZ App Test 4": [
+    {
+     "booking": "BK-2627-3378",
+     "status": "Cancelled",
+     "cleared_paise": 100000,
+     "payments": [
+      [
+       "KKT/2627/51474",
+       "Cleared",
+       100000
+      ]
+     ],
+     "refunds": [
+      [
+       "RF-2627-1005",
+       "Paid",
+       100000
+      ]
+     ],
+     "flat": "C-1004",
+     "flat_status": "Available"
+    }
+   ],
+   "ZZ App Test 5": [
+    {
+     "booking": "BK-2627-3379",
+     "status": "Cancelled",
+     "cleared_paise": 0,
+     "payments": [],
+     "refunds": [],
+     "flat": "C-1101",
+     "flat_status": "Available"
+    }
+   ],
+   "ZZ App Test 6": [
+    {
+     "booking": "BK-2627-3380",
+     "status": "Cancelled",
+     "cleared_paise": 0,
+     "payments": [],
+     "refunds": [],
+     "flat": "C-1102",
+     "flat_status": "Available"
+    }
+   ],
+   "ZZ App Test 7": [
+    {
+     "booking": "BK-2627-3381",
+     "status": "Cancelled",
+     "cleared_paise": 0,
+     "payments": [],
+     "refunds": [],
+     "flat": "C-1103",
+     "flat_status": "Available"
+    }
+   ]
+  },
+  "flats_available": [
+   "Available",
+   "Available",
+   "Available",
+   "Available"
+  ],
+  "statuses": [
+   "Cancelled",
+   "Cancelled",
+   "Cancelled",
+   "Cancelled"
+  ]
+ },
+ "PASS": true
+}

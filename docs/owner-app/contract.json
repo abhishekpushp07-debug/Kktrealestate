@@ -1456,8 +1456,12 @@
     "company": {
      "name": "string",
      "code": "string"
-    }
-   }
+    },
+    "rights": [
+     "string"
+    ]
+   },
+   "notes": "AT2: `rights` = the person's website permission strings, sorted, read fresh (as every app route reads them). Show a button only when the website's can(right) would."
   },
   "unlock": {
    "method": "POST",
