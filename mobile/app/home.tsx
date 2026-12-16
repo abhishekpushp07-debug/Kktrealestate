@@ -1,9 +1,15 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { type ComponentRef, useEffect, useRef, useState } from "react";
+import {
+  type ComponentRef,
+  memo,
+  useCallback,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   useWindowDimensions,
-  Pressable,
   RefreshControl,
   ScrollView,
   Text,
@@ -48,7 +54,96 @@ type Folder = { id: SectionId; name: string; icon: string; cards: Report[] };
 const num = (v: unknown) =>
   typeof v === "number" && Number.isFinite(v) ? v : null;
 
+// A-UI5-r1 (performance only): the folder layer below owns the open state and the route params, and the
+// heavy Home body is memoized, so a tab press or a tile tap that opens a sheet no longer re-renders the grid,
+// the rings and the background under it. Same folders, same params, same sheet, same actions.
+function useFolders(): Folder[] {
+  const { inside } = useSession();
+  const { catalog, figures } = inside;
+  return useMemo(() => {
+    const cards = (catalog?.reports ?? []).filter(
+      (r) => figures[r.id]?.kind !== "hidden",
+    );
+    // AP-UI3: the 2×3 grid (Money, Cash, Sales, Stock, Books, Universal); a tile shows only with something inside.
+    const known = new Set(SECTIONS.flatMap((f) => f.reports));
+    return [
+      ...SECTIONS.map((f) => ({
+        ...f,
+        cards: f.reports.flatMap((id) => cards.filter((c) => c.id === id)),
+      })),
+      {
+        id: "other" as const,
+        name: "Other",
+        icon: "grid",
+        cards: cards.filter((c) => !known.has(c.id)),
+      },
+    ].filter((f) => f.cards.length) as Folder[];
+  }, [catalog, figures]);
+}
+
 export default function Home() {
+  const router = useRouter();
+  const { width } = useWindowDimensions();
+  const cardW = (Math.min(width, 760) - 32 - 12) / 2; // two equal columns, full width, one 12 gap
+  const styles = useStyles();
+  const folders = useFolders();
+  const { folder: param, t: nonce } = useLocalSearchParams<{
+    folder?: string;
+    t?: string;
+  }>();
+  const [open, setOpen] = useState<string | null>(param ? param : null);
+  const [from, setFrom] = useState<Origin | null>(null);
+  // The bottom bar's Money / Sales tabs open a folder. Applied while rendering (React's derived-state update),
+  // so a tab press commits once instead of twice; same rule as before: every new param/nonce sets the folder.
+  const key = `${param ?? ""}|${nonce ?? ""}`;
+  const [seen, setSeen] = useState(key);
+  if (seen !== key) {
+    setSeen(key);
+    setFrom(null);
+    setOpen(param ? param : null);
+  }
+  const openFolder = useCallback((id: string, o: Origin | null) => {
+    setFrom(o);
+    setOpen(id);
+  }, []);
+  const folder = folders.find((f) => f.id === open);
+  const toReport = (id: string) =>
+    router.push({ pathname: "/report/[id]", params: { id } });
+  return (
+    <View style={styles.screen}>
+      <HomeBody openFolder={openFolder} />
+      {folder && (
+        <Sheet
+          onClose={() => setOpen(null)}
+          from={from}
+          testID={`home-folder-open-${folder.id}`}
+        >
+          <Text style={styles.sheetTitle}>{folder.name}</Text>
+          <ScrollView contentContainerStyle={styles.sheetGrid}>
+            {folder.cards.map((r) => (
+              <Card
+                key={r.id}
+                section={folder.id}
+                report={r}
+                width={cardW - 1}
+                onPress={() => {
+                  setOpen(null);
+                  toReport(r.id);
+                }}
+              />
+            ))}
+          </ScrollView>
+        </Sheet>
+      )}
+    </View>
+  );
+}
+
+const HomeBody = memo(function HomeBody({
+  openFolder,
+}: {
+  openFolder: (id: string, o: Origin | null) => void;
+}) {
   const { inside, reload } = useSession();
   const router = useRouter();
   const { width } = useWindowDimensions();
@@ -58,39 +153,11 @@ export default function Home() {
   const { colors, scheme } = useTheme();
   const insets = useSafeAreaInsets();
   const calm = useCalm();
-  const { folder: param, t: nonce } = useLocalSearchParams<{
-    folder?: string;
-    t?: string;
-  }>();
-  const [open, setOpen] = useState<string | null>(null);
-  const [from, setFrom] = useState<Origin | null>(null);
-  const openFolder = (id: string, o: Origin | null) => {
-    setFrom(o);
-    setOpen(id);
-  };
-  useEffect(() => {
-    setFrom(null);
-    setOpen(param ? param : null);
-  }, [param, nonce]); // the bottom bar's Money / Sales tabs open a folder
   const { catalog, at, figures, me } = { ...inside, me: inside.me };
   const cards = (catalog?.reports ?? []).filter(
     (r) => figures[r.id]?.kind !== "hidden",
   );
-  // AP-UI3: the 2×3 grid (Money, Cash, Sales, Stock, Books, Universal); a tile shows only with something inside.
-  const known = new Set(SECTIONS.flatMap((f) => f.reports));
-  const folders: Folder[] = [
-    ...SECTIONS.map((f) => ({
-      ...f,
-      cards: f.reports.flatMap((id) => cards.filter((c) => c.id === id)),
-    })),
-    {
-      id: "other" as const,
-      name: "Other",
-      icon: "grid",
-      cards: cards.filter((c) => !known.has(c.id)),
-    },
-  ].filter((f) => f.cards.length);
-  const folder = folders.find((f) => f.id === open);
+  const folders = useFolders();
   const value = (id: string) =>
     figures[id]?.kind === "value"
       ? (figures[id] as { value: unknown }).value
@@ -150,7 +217,7 @@ export default function Home() {
   const enter = (i: number) =>
     calm ? undefined : FadeInDown.delay(80 + i * 90).duration(380);
   return (
-    <View style={styles.screen}>
+    <>
       <StatusBar style={scheme === "dark" ? "light" : "dark"} />
       <LiquidBackground />
       <BulgeDrop pull={bulge.pull} top={insets.top + 2} />
@@ -292,32 +359,9 @@ export default function Home() {
           </Animated.View>
         </Animated.ScrollView>
       </GestureDetector>
-      {folder && (
-        <Sheet
-          onClose={() => setOpen(null)}
-          from={from}
-          testID={`home-folder-open-${folder.id}`}
-        >
-          <Text style={styles.sheetTitle}>{folder.name}</Text>
-          <ScrollView contentContainerStyle={styles.sheetGrid}>
-            {folder.cards.map((r) => (
-              <Card
-                key={r.id}
-                section={folder.id}
-                report={r}
-                width={cardW - 1}
-                onPress={() => {
-                  setOpen(null);
-                  toReport(r.id);
-                }}
-              />
-            ))}
-          </ScrollView>
-        </Sheet>
-      )}
-    </View>
+    </>
   );
-}
+});
 
 function useFigure(report: Report) {
   const { inside } = useSession();
