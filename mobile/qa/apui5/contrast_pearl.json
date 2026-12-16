@@ -1,0 +1,374 @@
+{
+ "pearl_home_top": {
+  "pairs": 38,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Available flats",
+    "size": 12,
+    "figure": false,
+    "ratio": 5.44,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Collected",
+    "size": 11,
+    "figure": false,
+    "ratio": 5.62,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "2",
+    "size": 11,
+    "figure": false,
+    "ratio": 5.7,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "pearl_home_bottom": {
+  "pairs": 34,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Available flats",
+    "size": 12,
+    "figure": false,
+    "ratio": 5.58,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "2",
+    "size": 11,
+    "figure": false,
+    "ratio": 5.7,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Universal Book · downloads soon",
+    "size": 12,
+    "figure": false,
+    "ratio": 5.72,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "pearl_folder_money": {
+  "pairs": 13,
+  "below": 0,
+  "worst": [
+   {
+    "text": "FIN-1",
+    "size": 11,
+    "figure": false,
+    "ratio": 6.25,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "FIN-2",
+    "size": 11,
+    "figure": false,
+    "ratio": 6.25,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "FIN-3",
+    "size": 11,
+    "figure": false,
+    "ratio": 6.25,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "pearl_fin1": {
+  "pairs": 31,
+  "below": 0,
+  "worst": [
+   {
+    "text": "As of 16 Dec 2026 · data 12 s old",
+    "size": 13,
+    "figure": false,
+    "ratio": 5.46,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "FIN-1 · Where is all our money right now",
+    "size": 13,
+    "figure": false,
+    "ratio": 5.74,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "✓ Matches website",
+    "size": 12,
+    "figure": false,
+    "ratio": 5.86,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "pearl_filter_sheet": {
+  "pairs": 10,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Done",
+    "size": 15,
+    "figure": false,
+    "ratio": 6.38,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Cancel",
+    "size": 15,
+    "figure": false,
+    "ratio": 12.08,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Ye (YE)",
+    "size": 15,
+    "figure": false,
+    "ratio": 12.38,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "pearl_inv1": {
+  "pairs": 30,
+  "below": 0,
+  "worst": [
+   {
+    "text": "As of 16 Dec 2026 · data 20 s old",
+    "size": 13,
+    "figure": false,
+    "ratio": 5.46,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "INV-1 · What is sold, held and free, fla",
+    "size": 13,
+    "figure": false,
+    "ratio": 5.76,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "✓ Matches website",
+    "size": 12,
+    "figure": false,
+    "ratio": 5.86,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "pearl_inv1_lists": {
+  "pairs": 25,
+  "below": 0,
+  "worst": [
+   {
+    "text": "• 3 flats are out of sale (Blocked or No",
+    "size": 13,
+    "figure": false,
+    "ratio": 6.41,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "2",
+    "size": 20,
+    "figure": true,
+    "ratio": 10.75,
+    "need": 7.0,
+    "ok": true
+   },
+   {
+    "text": "1",
+    "size": 20,
+    "figure": true,
+    "ratio": 10.84,
+    "need": 7.0,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "pearl_orb_sheet": {
+  "pairs": 9,
+  "below": 0,
+  "worst": [
+   {
+    "text": "FIN-1",
+    "size": 11,
+    "figure": false,
+    "ratio": 6.15,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "FIN-2",
+    "size": 11,
+    "figure": false,
+    "ratio": 6.16,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "₹13,67,05,714",
+    "size": 22,
+    "figure": true,
+    "ratio": 12.17,
+    "need": 7.0,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "pearl_universal": {
+  "pairs": 13,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Home",
+    "size": 10,
+    "figure": false,
+    "ratio": 5.58,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "The Universal Book and, soon, the books ",
+    "size": 13,
+    "figure": false,
+    "ratio": 5.6,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "UNI-BOOK · open the report",
+    "size": 12,
+    "figure": false,
+    "ratio": 5.66,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "pearl_settings_top": {
+  "pairs": 23,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Server connection",
+    "size": 12,
+    "figure": false,
+    "ratio": 6.25,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "App version",
+    "size": 12,
+    "figure": false,
+    "ratio": 7.72,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Settings",
+    "size": 28,
+    "figure": false,
+    "ratio": 8.12,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "pearl_settings_bottom": {
+  "pairs": 21,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Swipe to unlink this phone ›››",
+    "size": 14,
+    "figure": false,
+    "ratio": 4.52,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Server connection",
+    "size": 12,
+    "figure": false,
+    "ratio": 7.46,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Large",
+    "size": 12,
+    "figure": false,
+    "ratio": 7.65,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "pearl_unlink_confirm": {
+  "pairs": 4,
+  "below": 0,
+  "worst": [
+   {
+    "text": "This locks the whole company: every webs",
+    "size": 14,
+    "figure": false,
+    "ratio": 6.4,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Lock",
+    "size": 15,
+    "figure": false,
+    "ratio": 7.42,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Lock the whole company?",
+    "size": 22,
+    "figure": false,
+    "ratio": 11.61,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ }
+}

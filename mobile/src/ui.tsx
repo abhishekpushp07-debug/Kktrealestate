@@ -66,7 +66,7 @@ export function Button(p: {
   onTint?: string; // its text colour (≥ 4.5:1 on the fill)
 }) {
   const styles = useStyles();
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
   const kind = p.kind ?? "primary";
   const tinted = kind === "primary" && !!p.tint;
   return (
@@ -92,7 +92,7 @@ export function Button(p: {
       {kind === "danger" && (
         // AP-UI5 danger glass: a deep red lens with a top gloss (the action and its rule are unchanged)
         <LinearGradient
-          colors={[colors.error, "#7F1D1D"]}
+          colors={[colors.error, scheme === "dark" ? "#E35D52" : "#7F1D1D"]} // Night keeps dark text ≥ 4.5:1
           start={{ x: 0, y: 0 }}
           end={{ x: 1, y: 1 }}
           style={[StyleSheet.absoluteFill, { borderRadius: 12 }]}

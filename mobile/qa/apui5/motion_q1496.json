@@ -1,0 +1,119 @@
+{
+ "switch_glide": [
+  {
+   "frames": 58,
+   "median_ms": 16.7,
+   "dropped": 2,
+   "expected": 60,
+   "dropped_pct": 3.33,
+   "worst_ms": 49.9,
+   "span_ms": 1000
+  },
+  {
+   "frames": 58,
+   "median_ms": 16.7,
+   "dropped": 2,
+   "expected": 60,
+   "dropped_pct": 3.33,
+   "worst_ms": 49.9,
+   "span_ms": 1000
+  },
+  {
+   "frames": 59,
+   "median_ms": 16.7,
+   "dropped": 2,
+   "expected": 61,
+   "dropped_pct": 3.28,
+   "worst_ms": 49.9,
+   "span_ms": 1017
+  }
+ ],
+ "tab_lens_press": [
+  {
+   "frames": 38,
+   "median_ms": 16.7,
+   "dropped": 5,
+   "expected": 43,
+   "dropped_pct": 11.63,
+   "worst_ms": 99.9,
+   "span_ms": 717
+  },
+  {
+   "frames": 41,
+   "median_ms": 16.7,
+   "dropped": 2,
+   "expected": 43,
+   "dropped_pct": 4.65,
+   "worst_ms": 50,
+   "span_ms": 717
+  },
+  {
+   "frames": 42,
+   "median_ms": 16.7,
+   "dropped": 1,
+   "expected": 43,
+   "dropped_pct": 2.33,
+   "worst_ms": 33.3,
+   "span_ms": 717
+  }
+ ],
+ "tab_switch_with_folder": [
+  {
+   "frames": 47,
+   "median_ms": 16.7,
+   "dropped": 8,
+   "expected": 55,
+   "dropped_pct": 14.55,
+   "worst_ms": 133.2,
+   "span_ms": 917
+  },
+  {
+   "frames": 48,
+   "median_ms": 16.7,
+   "dropped": 7,
+   "expected": 55,
+   "dropped_pct": 12.73,
+   "worst_ms": 133.3,
+   "span_ms": 917
+  },
+  {
+   "frames": 48,
+   "median_ms": 16.7,
+   "dropped": 7,
+   "expected": 55,
+   "dropped_pct": 12.73,
+   "worst_ms": 133.3,
+   "span_ms": 917
+  }
+ ],
+ "hold_fill": [
+  {
+   "frames": 96,
+   "median_ms": 16.7,
+   "dropped": 0,
+   "expected": 96,
+   "dropped_pct": 0,
+   "worst_ms": 16.8,
+   "span_ms": 1600
+  },
+  {
+   "frames": 96,
+   "median_ms": 16.7,
+   "dropped": 0,
+   "expected": 96,
+   "dropped_pct": 0,
+   "worst_ms": 16.8,
+   "span_ms": 1600
+  },
+  {
+   "frames": 96,
+   "median_ms": 16.7,
+   "dropped": 0,
+   "expected": 96,
+   "dropped_pct": 0,
+   "worst_ms": 16.8,
+   "span_ms": 1600
+  }
+ ],
+ "note": "Headless Chromium (react-native-web), not a mid-range Android: Reanimated runs on the page's main thread here, so JS work (the theme re-render) shows up as dropped frames."
+}
