@@ -135,7 +135,9 @@
 
 ## 7. Backups and what a fork can lose
 - **Platform "Save to GitHub" saves main only.** Every branch and tag is in the **off-box bundle** (a private Supabase bucket, `kkt-devbackup:preview/devbackup/`, keep-1 by design, complete stamps only, the OB2 tool).
-  - **Before a fork, take a fresh upload + restore-check, so the newest refs (bkal1) are inside.**
+  - **Pre-fork backup done 2026-12-16 11:05 UTC:** stamp **20261216T110506Z**, ref_count **166**, newest_tag phase-release-12.0.4. It includes main 81dbceb and bkal1 f7027f0. The restore-check showed sha_bad [], refs_missing [], 0 local refs changed. Any later backup replaces it (keep-1).
+  - Restore after a fork: `cd /app/backend && python -m tools.offbox_backup restore-check` (it reads the newest complete stamp), then restore the refs as in FORK_GUIDE §D.
+  - **Not yet in the off-box store:** `test_credentials.md` and the /root lab scripts. The builder was stuck at the fork moment. If the fork loses them, see §0 step 4.
 - Gitignored or outside-git items that a fork may lose:
   - `/app/memory/test_credentials.md` (logins and PINs; include it in the off-box forkpack);
   - `/root/*.sh` and `/root/ka/tools/*` (lab runners; their canonical copies should be in the repo or the forkpack);
