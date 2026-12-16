@@ -14,6 +14,7 @@ import { ApiFail, call, ERRORS, type Reaction, reactionOf } from "./api";
 import { type Figure, loadFigures, type Report } from "./cards";
 import { BACKGROUND_PIN_MS, LOCK_MS, POLL_MS } from "./config";
 import type { Option } from "./reports";
+import { purgeFiles, startFileJanitor } from "./files";
 import { storage } from "./utils/storage";
 
 // loading → unlinked ⇄ pending → linked (the cover) ⇄ inside (after the right PIN)
@@ -129,6 +130,8 @@ export function SessionProvider({ children }: PropsWithChildren) {
     phaseNow.current = phase;
   }, [phase]);
 
+  useEffect(() => startFileJanitor(), []); // AP-W1-r1: on start (and each return), clear files past life or 24 h
+
   const wipeCache = useCallback(() => {
     gen.current += 1;
     memo.current.clear();
@@ -145,6 +148,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
   // Unlink, panic, 401 LINK_REVOKED: the device key too → the empty cover.
   const wipeAll = useCallback(async () => {
     key.current = null;
+    purgeFiles(true); // AP-W1-r1: downloaded books / documents go with the link
     wipeCache();
     setPhase("unlinked");
     await Promise.all([
@@ -156,7 +160,10 @@ export function SessionProvider({ children }: PropsWithChildren) {
   const react = useCallback(
     (e: unknown): Reaction => {
       const r = reactionOf(e);
-      if (r.kind === "lock") toCover();
+      if (r.kind === "lock") {
+        purgeFiles(true); // the company is locked (Emergency Lock): no file stays on the phone
+        toCover();
+      }
       if (r.kind === "wipe-all") void wipeAll();
       return r;
     },
@@ -179,7 +186,10 @@ export function SessionProvider({ children }: PropsWithChildren) {
     if (!k) return;
     try {
       const s = await authed<{ locked: boolean }>("/lock-state");
-      if (s.locked && key.current === k) toCover();
+      if (s.locked && key.current === k) {
+        purgeFiles(true);
+        toCover();
+      }
     } catch (e) {
       if (key.current === k) react(e);
     }

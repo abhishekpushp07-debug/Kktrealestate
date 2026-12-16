@@ -4,7 +4,7 @@
 // (GET /books/{id}/file). Reads go through the session's request, so 409 LOCKED shows the curtain as on reports.
 import { useRouter } from "expo-router";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
-import { FlatList, Platform, StyleSheet, Text, View } from "react-native";
+import { FlatList, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAccent } from "@/src/accents";
@@ -13,13 +13,19 @@ import { BAR_SPACE } from "@/src/bar";
 import { API } from "@/src/config";
 import { PulseDots, Spring } from "@/src/kit";
 import { Glass, LiquidBackground } from "@/src/motion";
+import { deliverFile } from "@/src/files";
 import { useSession } from "@/src/session";
 import { makeStyles } from "@/src/theme";
 import { Button, Header } from "@/src/ui";
 import { runWrite, type Status, textFor } from "@/src/write/client";
 
 type Kind = { id: string; code: string; title: string; section: string; formats: string[] };
-type Book = { id: string; kind: string; format: string; status: string; progress?: number; bytes?: number };
+type Book = { id: string; kind: string; format: string; status: string; progress?: number; bytes?: number; ready_at?: string };
+const BOOK_LIFE_MS = 24 * 60 * 60 * 1000;
+const MIME: Record<string, string> = {
+  pdf: "application/pdf",
+  xlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+};
 type Active = { kind: Kind; format: string; book?: Book; status?: Status; error?: string };
 
 export const POLL_MS = 1500;
@@ -159,16 +165,41 @@ function statusText(a: Active): string {
 function Progress({ a, onClear }: { a: Active; onClear: () => void }) {
   const styles = useStyles();
   const acc = useAccent("universal");
-  const { writer } = useSession();
+  const { writer, request } = useSession();
   const [fileNote, setFileNote] = useState<string | null>(null);
   const ready = a.book?.status === "ready";
   const pct = ready ? 100 : (a.book?.progress ?? 0);
+  // GET /books/{id}/file with the device key → the phone's private cache → the share sheet (web: the browser).
   const file = async (share: boolean) => {
     setFileNote(null);
+    const token = writer.token();
+    if (!token) return setFileNote(textFor("LINK_REVOKED"));
     const ext = a.format === "xlsx" ? "xlsx" : "pdf";
-    const r = await getFile(a.book!.id, writer, `${a.kind.code}-${a.kind.title.replace(/[^A-Za-z0-9]+/g, "-")}.${ext}`);
-    if (typeof r === "string") return setFileNote(r);
-    setFileNote(await deliver(r, share));
+    const id = a.book!.id;
+    const out = await deliverFile(
+      {
+        url: `${API}/books/${id}/file`,
+        name: `${a.kind.code}-${a.kind.title.replace(/[^A-Za-z0-9]+/g, "-")}.${ext}`,
+        mime: MIME[ext],
+        endsAt: (Date.parse(a.book?.ready_at ?? "") || Date.now()) + BOOK_LIFE_MS, // the server keeps books 24 h
+      },
+      token,
+      share,
+    );
+    if (out.ok) return setFileNote(out.note);
+    // 409 / 401: the session's own reaction (curtain / link again). The phone build does not see the code, so
+    // it asks the book's status, which carries it.
+    if (out.status === 409 || out.status === 401) {
+      if (out.code) writer.react(new ApiFail(out.status, out.code, ""));
+      else void request(`/books/${id}`);
+    }
+    setFileNote(
+      out.status === 404
+        ? "This file is no longer available. Prepare it again."
+        : out.status
+          ? textFor(out.code ?? "", out.detail)
+          : "Not loaded. Check the connection and try again.",
+    );
   };
   return (
     <Glass style={styles.hero} blend={acc.blend} testID="downloads-active">
@@ -194,50 +225,6 @@ function Progress({ a, onClear }: { a: Active; onClear: () => void }) {
       )}
     </Glass>
   );
-}
-
-type Got = { blob: Blob; name: string };
-// GET /books/{id}/file with the device key. 409 → the session's lock reaction (the curtain); 404 → its short life is over.
-async function getFile(
-  id: string,
-  writer: ReturnType<typeof useSession>["writer"],
-  fallback: string,
-): Promise<Got | string> {
-  const token = writer.token();
-  if (!token) return textFor("LINK_REVOKED");
-  try {
-    const res = await fetch(`${API}/books/${id}/file`, { headers: { Authorization: `Bearer ${token}` } });
-    if (!res.ok) {
-      const b = (await res.json().catch(() => ({}))) as { code?: string; detail?: string };
-      if (b.code === "LOCKED" || b.code === "LINK_REVOKED") writer.react(new ApiFail(res.status, b.code, ""));
-      return res.status === 404 ? "This file is no longer available. Prepare it again." : textFor(b.code ?? "", b.detail);
-    }
-    const cd = res.headers.get("content-disposition") ?? "";
-    const name = /filename="?([^";]+)"?/.exec(cd)?.[1] ?? fallback; // web: the header is not exposed to the page
-    return { blob: await res.blob(), name };
-  } catch {
-    return "Not loaded. Check the connection and try again.";
-  }
-}
-
-// Open / Share. On the web build: a browser tab or the share sheet. On a phone build this needs a file module the
-// app does not have yet (expo-file-system / expo-sharing are not in package.json): said plainly, never faked.
-async function deliver({ blob, name }: Got, share: boolean): Promise<string | null> {
-  if (Platform.OS !== "web") return "Open and Share on the phone arrive with the next app update.";
-  const f = new File([blob], name, { type: blob.type });
-  const nav = globalThis.navigator as Navigator & { canShare?: (d: object) => boolean };
-  if (share && nav.canShare?.({ files: [f] })) {
-    await nav.share({ files: [f], title: name }).catch(() => undefined);
-    return null;
-  }
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = name;
-  if (!share) link.target = "_blank";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 60000);
-  return `Saved as ${name}`;
 }
 
 const useStyles = makeStyles((c) =>
