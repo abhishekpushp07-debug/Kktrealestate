@@ -390,7 +390,7 @@ export function ActiveChips(p: {
 
 // The cylindrical wheel date picker (v3) in a sheet; the phone's own calendar stays as the fallback below it.
 const ROW = 44;
-function WheelSheet(p: {
+export function WheelSheet(p: {
   label: string;
   value: string;
   onClose: () => void;

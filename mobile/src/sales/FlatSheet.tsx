@@ -179,10 +179,17 @@ export function FlatSheet({ flat, grid, onClose, onChanged }: {
           )}
           <Button label="Present to customer" onPress={toPresent} testID="sales-present-button" />
         </View>
-        <View style={styles.soon} accessibilityState={{ disabled: true }} testID="sales-book-disabled">
-          <Text style={styles.soonTitle}>Book this flat</Text>
-          <Text style={styles.soonSub}>Coming soon</Text>
-        </View>
+        {/* AP-BK: the wizard; the server decides who may book (a refusal shows its own plain message). */}
+        {card?.status === "Available" && price && (
+          <Button
+            label="Book this flat"
+            onPress={() => {
+              onClose();
+              router.push({ pathname: "/book/[fid]", params: { fid: flat.id, number: card.flat_number } });
+            }}
+            testID="sales-book-button"
+          />
+        )}
       </ScrollView>
       {sheet}
     </Sheet>
