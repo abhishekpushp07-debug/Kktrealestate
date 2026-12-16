@@ -26,8 +26,10 @@ export function usePresentExit() {
     setBusy(false);
     if (r !== "ok") return toast(r === "wrong" ? "Wrong PIN" : "Not checked. Try again.", "alert");
     const back = present.tower?.id;
+    const name = present.tower?.name;
     present.exit();
-    if (back) router.replace({ pathname: "/sales/tower/[bid]", params: { bid: back } });
+    // Back to the tower it was opened from (the screen under Present in the stack), never a second copy of it.
+    if (back) router.dismissTo({ pathname: "/sales/tower/[bid]", params: { bid: back, name } });
     else router.replace("/home");
   };
   return { ask, busy, sheet };

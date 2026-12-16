@@ -135,7 +135,7 @@ const useStyles = makeStyles((c) =>
     chips: { gap: 8 },
     tower: { gap: 6, paddingVertical: 4 },
     floor: { flexDirection: "row", alignItems: "center", gap: 6 },
-    floorLabel: { width: 46, color: c.onBgMuted, fontSize: 12, fontWeight: "700", textAlign: "right" },
+    floorLabel: { width: 46, color: c.onBg, fontSize: 12, fontWeight: "700", textAlign: "right" },
     cell: { height: 48, borderRadius: 12, alignItems: "center", justifyContent: "center" },
     empty: { backgroundColor: "transparent", borderWidth: 1, borderColor: c.ringTrack, borderStyle: "dashed" },
     cellText: { fontSize: 12, fontWeight: "800" },

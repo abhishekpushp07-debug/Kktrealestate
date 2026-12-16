@@ -13,7 +13,7 @@ import { type PresentTower, usePresent } from "@/src/present";
 import { STATUS } from "@/src/sales/model";
 import { PresentBanner, usePresentExit } from "@/src/sales/PresentChrome";
 import { useSession } from "@/src/session";
-import { makeStyles } from "@/src/theme";
+import { makeStyles, useTheme } from "@/src/theme";
 import { Button } from "@/src/ui";
 
 type PresentOut = {
@@ -22,6 +22,11 @@ type PresentOut = {
   list_price_paise?: number | null; photos: { url: string }[];
   media: { hero_images: string[]; video_urls: string[]; virtual_tour_urls: string[] };
 };
+// "Watch video 2", "Open the virtual tour" — opened outside the app (the system browser).
+const linkLabel = (i: number, videos: number, tours: number) =>
+  i < videos
+    ? `Watch the video${videos > 1 ? ` ${i + 1}` : ""}`
+    : `Open the virtual tour${tours > 1 ? ` ${i - videos + 1}` : ""}`;
 const abs = (u: string) => (u.startsWith("/") ? `${WEBSITE}${u}` : u);
 
 export default function Present() {
@@ -73,7 +78,7 @@ export default function Present() {
             </Glass>
             <Button label="Show customer" onPress={() => router.push("/present/cost-sheet")} testID="present-show-customer" />
             {links.map((u, i) => (
-              <Button key={u} label={i < data.media.video_urls.length ? "Watch the video" : "Open the virtual tour"} kind="quiet" onPress={() => void Linking.openURL(u)} testID={`present-link-${i}`} />
+              <Button key={u} label={linkLabel(i, data.media.video_urls.length, data.media.virtual_tour_urls.length)} kind="quiet" onPress={() => void Linking.openURL(u)} testID={`present-link-${i}`} />
             ))}
           </>
         )}
@@ -111,6 +116,8 @@ const TowerPicker = memo(function TowerPicker({ tower, current, onPick }: {
   tower: PresentTower; current: string | null; onPick: (id: string) => void;
 }) {
   const styles = useStyles();
+  const { variant } = useTheme();
+  const onText = variant === "pearl" ? { color: "#FFFFFF" } : null; // ≥ 7:1 on Pearl's deep ink
   return (
     <View style={styles.picker} testID="present-tower">
       <Text style={styles.label}>{`Other flats in ${tower.name}`}</Text>
@@ -120,7 +127,7 @@ const TowerPicker = memo(function TowerPicker({ tower, current, onPick }: {
           <View style={styles.cells}>
             {f.flats.map((x) => (
               <Pressable key={x.id} onPress={() => onPick(x.id)} style={[styles.cell, x.id === current && styles.cellOn]} testID={`present-flat-${x.flat_number}`}>
-                <Text style={[styles.cellText, x.id === current && styles.cellTextOn]}>{x.flat_number}</Text>
+                <Text style={[styles.cellText, x.id === current && [styles.cellTextOn, onText]]}>{x.flat_number}</Text>
               </Pressable>
             ))}
           </View>
@@ -158,7 +165,7 @@ const useStyles = makeStyles((c) =>
     picker: { gap: 8, marginTop: 8 },
     label: { color: c.onBg, fontSize: 15, fontWeight: "800" },
     floor: { flexDirection: "row", alignItems: "center", gap: 8 },
-    floorLabel: { width: 40, color: c.onBgMuted, fontSize: 12, fontWeight: "700", textAlign: "right" },
+    floorLabel: { width: 40, color: c.onBg, fontSize: 12, fontWeight: "700", textAlign: "right" },
     cells: { flex: 1, flexDirection: "row", flexWrap: "wrap", gap: 6 },
     cell: { minWidth: 56, minHeight: 44, borderRadius: 12, borderWidth: 1, borderColor: c.ringTrack, alignItems: "center", justifyContent: "center", paddingHorizontal: 8 },
     cellOn: { backgroundColor: c.onBg },
