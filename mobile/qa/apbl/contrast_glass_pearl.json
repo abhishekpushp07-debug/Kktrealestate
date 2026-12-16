@@ -1,0 +1,85 @@
+{
+ "contrast": {
+  "glass_390_list": [
+   33,
+   0
+  ],
+  "glass_390_detail": [
+   36,
+   0
+  ],
+  "glass_390_detail_lower": [
+   25,
+   0
+  ],
+  "glass_390_actions": [
+   21,
+   0
+  ],
+  "glass_360_list": [
+   32,
+   0
+  ],
+  "glass_360_detail": [
+   36,
+   0
+  ],
+  "glass_360_detail_lower": [
+   27,
+   0
+  ],
+  "glass_1024_list": [
+   50,
+   0
+  ],
+  "glass_1024_detail": [
+   53,
+   0
+  ],
+  "glass_1024_detail_lower": [
+   36,
+   0
+  ],
+  "pearl_390_list": [
+   33,
+   0
+  ],
+  "pearl_390_detail": [
+   36,
+   0
+  ],
+  "pearl_390_detail_lower": [
+   25,
+   0
+  ],
+  "pearl_390_actions": [
+   21,
+   0
+  ],
+  "pearl_360_list": [
+   32,
+   0
+  ],
+  "pearl_360_detail": [
+   36,
+   0
+  ],
+  "pearl_360_detail_lower": [
+   27,
+   0
+  ],
+  "pearl_1024_list": [
+   50,
+   0
+  ],
+  "pearl_1024_detail": [
+   53,
+   0
+  ],
+  "pearl_1024_detail_lower": [
+   36,
+   0
+  ]
+ },
+ "fails": {}
+}
