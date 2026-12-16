@@ -139,6 +139,15 @@ export default function Home() {
                 }}
                 testID="home-sales-bookings-button"
               />
+              <Button
+                label="Cheques in hand"
+                kind="quiet"
+                onPress={() => {
+                  setOpen(null);
+                  router.push("/cheques");
+                }}
+                testID="home-sales-cheques-button"
+              />
             </View>
           )}
           <ScrollView contentContainerStyle={styles.sheetGrid}>

@@ -15,9 +15,11 @@ const soon = (k: string) =>
 export function Actions({
   actions,
   note,
+  onRecord,
 }: {
   actions: Record<string, string | null> | null;
   note: string | null;
+  onRecord: () => void;
 }) {
   const styles = useStyles();
   const [open, setOpen] = useState(false);
@@ -48,7 +50,11 @@ export function Actions({
               <Pressable
                 key={k}
                 disabled={!!why}
-                onPress={() => toast(soon(k), "check")}
+                onPress={() => {
+                if (k !== "record_payment") return toast(soon(k), "check");
+                setOpen(false);
+                onRecord(); // AP-PY: allowed by /actions → the payment form
+              }}
                 style={({ pressed }) => [styles.row, pressed && styles.pressed]}
                 testID={`booking-action-${k}`}
               >

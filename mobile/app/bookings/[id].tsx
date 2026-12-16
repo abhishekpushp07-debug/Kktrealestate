@@ -101,7 +101,7 @@ export default function BookingDetail() {
         {got && b && (
           <>
             <Hero b={b} />
-            <Actions actions={got.actions} note={got.actionsNote} />
+            <Actions actions={got.actions} note={got.actionsNote} onRecord={() => router.push({ pathname: "/pay/[bid]", params: { bid: id } })} />
             <CashBand band={got.band} />
             <Money b={b} />
             <Timeline rows={got.rows} />
