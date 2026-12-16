@@ -276,7 +276,10 @@ def p5(L) -> dict:
     due(L, [t[k]["id"] for t in ts for k in ("w", "a")])
     for i, t in enumerate(ts):
         for x in (t["w"]["id"], t["a"]["id"]):
-            wid = req(L, "web", "accounts", x, 250)[1]["id"]
+            st, js = req(L, "web", "accounts", x, 250)
+            if st != 201:
+                continue
+            wid = js["id"]
             if i % 4 != 3:
                 do(L, "web", "owner", wid, "reject" if i % 4 == 2 else "approve")
             if i % 4 == 1:
