@@ -57,7 +57,7 @@ def refund_of(L, bid) -> str | None:
     """Money received, then the website cancel: the refund due (its RF number)."""
     if (
         pay(L, bid, f"l3-{bid[:6]}")[0] != 201
-        or L.web(f"/bookings/{bid}/cancel", "owner", {"reason": "lab", "refund": 0})[0] != 200
+        or L.web(f"/bookings/{bid}/cancel", "owner", {"reason": "lab", "deduction": 0})[0] != 200
     ):
         return None
     r = L.db.refunds.find_one({"booking_id": bid, "parent_refund_id": None}, {"id": 1})
@@ -86,47 +86,57 @@ def paid_up(L, bid) -> None:
         pay(L, bid, f"full-{uuid.uuid4().hex[:6]}", amount=-(-left // 100))
 
 
-def prepare(L, kind, refuse, t, spare, done) -> dict | None:
-    """The website's own steps (the same on both twins) -> {"w": (target, body), "a": (target, body)}."""
+def prepare(L, kind, refuse, t, spare) -> dict | None:
+    """The website's own steps (the same on both twins) -> {"w": (target, body), "a": (target, body), "fl": pairs}."""
     bw, ba = t["w"]["id"], t["a"]["id"]
+    fl = [(t["fa"], t["fw"])]
     if kind == "transfer":
-        if refuse:
-            return {
-                x: (b, {"new_flat_id": f["id"], "reason": "lab move"})
-                for x, b, f in (("w", bw, t["fw"]), ("a", ba, t["fa"]))
-            }
-        fw, fa = spare.pop()
-        return {"w": (bw, {"new_flat_id": fw["id"], "reason": "lab move", "price_handling": "keep_agreement"}),
-                "a": (ba, {"new_flat_id": fa["id"], "reason": "lab move", "price_handling": "keep_agreement"})}  # fmt: skip
+        fw, fa = (t["fw"], t["fa"]) if refuse else spare.pop()  # refused: its own flat (SAME_FLAT)
+        fl.append((fa, fw))
+        body = {"reason": "lab move", "price_handling": "keep_agreement"}
+        return {"w": (bw, {**body, "new_flat_id": fw["id"]}), "a": (ba, {**body, "new_flat_id": fa["id"]}), "fl": fl}
     if kind == "swap":
         o = t["other"]
+        fl.append((o["fa"], o["fw"]))
         ow, oa = (bw, ba) if refuse else (o["w"]["id"], o["a"]["id"])  # refused: with itself
-        return {
-            "w": (bw, {"other_booking_id": ow, "reason": "lab swap"}),
-            "a": (ba, {"other_booking_id": oa, "reason": "lab swap"}),
-        }
+        return {"w": (bw, {"other_booking_id": ow, "reason": "lab swap"}),
+                "a": (ba, {"other_booking_id": oa, "reason": "lab swap"}), "fl": fl}  # fmt: skip
     if kind == "complete":
-        if not refuse:
-            if t["w"]["block_id"] != done:
-                return None
+        if not refuse:  # on the done tower, paid up; refused: another tower (HANDOVER_BLOCKED)
             for b in (bw, ba):
                 paid_up(L, b)
-        return {"w": (bw, {}), "a": (ba, {})}
+        return {"w": (bw, {}), "a": (ba, {}), "fl": fl}
     rw, ra = refund_of(L, bw), refund_of(L, ba)
     if not (rw and ra):
         return None
-    return {"w": (rw, pay_body(L, refuse)), "a": (ra, pay_body(L, refuse))}
+    return {"w": (rw, pay_body(L, refuse)), "a": (ra, pay_body(L, refuse)), "fl": fl}
 
 
-def snapshot(L, bid, since, extra) -> dict:
+def snapshot(L, bid, since, extra, flats) -> dict:
     r = rows(L, bid, [bid, *extra], since)
-    b = r["booking"]
     r["refunds"] = list(L.db.refunds.find({"booking_id": bid}, {"_id": 0}).sort("created_at", 1))
-    r["flats"] = [
-        L.db.flats.find_one({"id": f}, {"_id": 0}) for f in sorted({b["flat_id"], *(b.get("flat_history_ids") or [])})
-    ]
+    r["flats"] = [L.db.flats.find_one({"id": f["id"]}, {"_id": 0}) for f in flats]
     r["others"] = [L.db.bookings.find_one({"id": x}, {"_id": 0}) for x in extra]
     return r
+
+
+def plan_of(ps, done) -> list:
+    """10+ twins a route: complete on the done tower (9 paid) + 3 elsewhere; the rest transfer / refund pay / swap."""
+    home = [t for t in ps if t["w"]["block_id"] == done][:9]
+    rest = [t for t in ps if t not in home]
+    plan = [("complete", False, t) for t in home] + [("complete", True, t) for t in rest[:3]]
+    rest, j = rest[3:], 0
+    while rest:
+        t, kind = rest.pop(0), ("transfer", "refund_pay", "swap")[j % 3]
+        if kind == "swap":
+            o = next((o for o in rest if o["w"]["project_id"] == t["w"]["project_id"]), None)
+            if o is None:
+                continue
+            rest.remove(o)
+            t["other"] = o
+        plan.append((kind, j // 3 % 4 == 3, t))  # every 4th of each route refused
+        j += 1
+    return plan
 
 
 def twins(L, n) -> dict:
@@ -134,26 +144,15 @@ def twins(L, n) -> dict:
     t0 = datetime.now(UTC).isoformat()
     ps = [t for t in enough(L, n) if billed(L, t)]
     for t in ps:
-        t["w"]["block_id"] = L.db.bookings.find_one({"id": t["w"]["id"]})["block_id"]
+        for k in ("w", "a"):
+            t[k].update(L.db.bookings.find_one({"id": t[k]["id"]}, {"_id": 0, "block_id": 1, "project_id": 1}))
     blocks = [t["w"]["block_id"] for t in ps]
     done = max(set(blocks), key=blocks.count)
     done_tower(L, done)
     spare = twin_flats(L, n)
     due(L, [t[k]["id"] for t in ps for k in ("w", "a")])
-    plan = [(KINDS[j % 4], j % 12 >= 8, t) for j, t in enumerate(ps)]
-    plan = [(k, r, t) for k, r, t in plan if k != "complete" or r or t["w"]["block_id"] == done]
-    plan += [("complete", False, t) for t in ps if t["w"]["block_id"] == done][:12]
-    used = set()
-    for i, (kind, refuse, t) in enumerate(plan):
-        if t["w"]["id"] in used:
-            continue
-        if kind == "swap":
-            t["other"] = next((o for o in ps if o["w"]["id"] not in used and o is not t), None)
-            if t["other"] is None:
-                continue
-            used |= {t["other"]["w"]["id"]}
-        used |= {t["w"]["id"]}
-        got = prepare(L, kind, refuse, t, spare, done)
+    for i, (kind, refuse, t) in enumerate(plan_of(ps, done)):
+        got = prepare(L, kind, refuse, t, spare)
         if got is None:
             res["skipped"] += 1
             continue
@@ -171,12 +170,15 @@ def twins(L, n) -> dict:
         settle(L, t["w"]["id"], t["a"]["id"], since)
         ow = [t["other"]["w"]["id"]] if kind == "swap" else []
         oa = [t["other"]["a"]["id"]] if kind == "swap" else []
-        rw, ra = snapshot(L, t["w"]["id"], since, ow), snapshot(L, t["a"]["id"], since, oa)
+        rw = snapshot(L, t["w"]["id"], since, ow, [w_ for _, w_ in got["fl"]])
+        ra = snapshot(L, t["a"]["id"], since, oa, [a_ for a_, _ in got["fl"]])
         res["via_rows"] += strip_via(ra["audit_logs"])
         m = {}
+        for fa, fw in got["fl"]:
+            m[fa["number"]] = fw["number"]
         for x, y in ((ra["booking"], rw["booking"]), (ra["others"], rw["others"]), (ra["demands"], rw["demands"]),
                      (ra["ledger_entries"], rw["ledger_entries"]), (ra["refunds"], rw["refunds"]), (ra["flats"], rw["flats"]),
-                     (ra["generated_documents"], rw["generated_documents"]), (t["fa"], t["fw"]), (t["ca"], t["cw"]), (a, w)):  # fmt: skip
+                     (ra["generated_documents"], rw["generated_documents"]), (t["ca"], t["cw"]), (a, w)):  # fmt: skip
             pairs_map(m, x, y)
         d = diffs(drop(norm({"answer": a, **ra}, m)), drop(norm({"answer": w, **rw}, {})))
         if sw != sa or d:
@@ -193,18 +195,36 @@ def races(L, n=50) -> dict:
     ps = [t for t in enough(L, n + 8) if billed(L, t)]
     bids = [t[k]["id"] for t in ps for k in ("w", "a")]
     due(L, bids)
-    spare = [f for p in twin_flats(L, 2 * n + 20) for f in p]
-    targets = {"refund_pay": [(r, pay_body(L)) for r in (refund_of(L, b) for b in bids[: n + 10]) if r],
-               "transfer": [(b, {"new_flat_id": spare.pop()["id"], "reason": "race"}) for b in bids[n + 10 :] if spare]}  # fmt: skip
+    spare = [f for p in twin_flats(L, n + 5) for f in p]
     blk = L.db.bookings.find_one({"id": bids[0]})["block_id"]
-    done_tower(L, blk)
-    mine = [b["id"] for b in L.db.bookings.find({"block_id": blk, "status": "Active", "company_id": L.home}, {"id": 1})]
-    for b in mine:
-        paid_up(L, b)
-    targets["complete"] = [(b, {}) for b in mine]
-    for kind, todo in targets.items():
-        res = out[kind] = {"phone_phone": 0, "phone_web": 0, "two_ok": 0, "double": 0, "answers": {}}
-        for j, (tgt, body) in enumerate(todo[: 2 * n]):
+    targets = {}
+
+    def todo(
+        kind,
+    ):  # each route's targets, built just before its races (a moved booking is then cancelled for a refund)
+        if kind == "transfer":
+            return [(b, {"new_flat_id": spare.pop()["id"], "reason": "race"}) for b in bids[: 2 * n] if spare]
+        if kind == "refund_pay":
+            return [(r, pay_body(L)) for r in (refund_of(L, b) for b in bids[: 2 * n + 10]) if r]
+        done_tower(L, blk)
+        mine = [
+            b["id"] for b in L.db.bookings.find({"block_id": blk, "status": "Active", "company_id": L.home}, {"id": 1})
+        ]
+        for b in mine:
+            paid_up(L, b)
+        return [(b, {}) for b in mine]
+
+    for kind in ("transfer", "refund_pay", "complete"):
+        targets[kind] = todo(kind)
+        res = out[kind] = {
+            "targets": len(targets[kind]),
+            "phone_phone": 0,
+            "phone_web": 0,
+            "two_ok": 0,
+            "double": 0,
+            "answers": {},
+        }
+        for j, (tgt, body) in enumerate(targets[kind][: 2 * n]):
             mode, got = ("phone_phone", "phone_web")[j % 2], []
 
             def one(via, key, kind=kind, tgt=tgt, body=body, got=got):
