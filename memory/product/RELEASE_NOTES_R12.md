@@ -1,3 +1,11 @@
+# Release 12.0.2 (phase-release-12.0.2): PAY2, a money fix
+
+- **A payment can no longer be dated in the future with auto allocation.** `POST /api/payments` and the owner-app `POST /owner-app/v1/sales/payments` now refuse a future payment_date in every allocation mode. The answer is the website's existing 422 "payment_date cannot be in the future", which before applied to manual allocation only.
+  - Q-1640: 80 of 80 refused, 0 written. Before the fix, auto allocation accepted it on both the website and the app.
+- Valid payments are unchanged (Q-1641): 0 differences in receipts, allocations, ledger, Universal or FIN golden, and laws 41/41.
+- On preview, exactly 1 payment is future-dated: KKT/9899/00001, 2099-01-01, now Bounced. Data is not changed.
+- Report: memory/qa/phasePAY2/pay2_report.md
+
 # Release 12.0.1 (phase-release-12.0.1): OABK-I1, an app-blocking server fix
 
 - **POST /api/owner-app/v1/books now runs under the owner-app Idempotency-Key.**
