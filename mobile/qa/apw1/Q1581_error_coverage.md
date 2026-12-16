@@ -1,293 +1,96 @@
-# Q-1581: error-code coverage
+# Q-1581: error-code coverage (AP-W1-r1)
 
-Registry codes: 282 (backend/errors.py) + owner-app extras: 5. Codes without plain-English text: **0**.
+- Routes scanned: all **64** `/api/owner-app/v1` paths (70 operations), 1279 backend functions reached (call graph from `routers/owner_app*.py` + `server.py`, read only; `qa/apw1/reachable_codes.py`).
+- Codes those routes can return: **85**. Hand-written: **85** — **100 %**.
+- Any other code (197 registry codes the owner-app routes do not return): "That did not go through." + the server's own message.
+- The 203 generated texts are removed.
 
-| Code | HTTP | Source | App text |
+| Code | HTTP | App text | Raised in (first) |
 |---|---|---|---|
-| ACCOUNT_LOCKED | 423 | derived | Not possible: account locked. |
-| ACCOUNT_ZERO | 422 | derived | Not possible: account zero. |
-| ACTIVE_BOOKING | 409 | derived | Not possible: active booking. |
-| ALREADY | 409 | derived | This is already. |
-| ALREADY_ACTIVE | 409 | derived | This is already active. |
-| ALREADY_ASKED | 409 | derived | This is already asked. |
-| ALREADY_COMPLETED | 409 | derived | This is already completed. |
-| ALREADY_DECIDED | 409 | derived | This is already decided. |
-| ALREADY_DEMANDED | 409 | derived | This is already demanded. |
-| ALREADY_DONE | 409 | hand | This was already done. |
-| ALREADY_FAMILY | 409 | derived | This is already family. |
-| ALREADY_INACTIVE | 409 | derived | This is already inactive. |
-| ALREADY_PRICED | 409 | derived | This is already priced. |
-| ALREADY_REVERSED | 409 | hand | This payment was already reversed. |
-| ALREADY_RUNNING | 409 | hand | This is already running. Wait for it to finish. |
-| ALREADY_SIGNED | 409 | derived | This is already signed. |
-| ALREADY_VOIDED | 409 | derived | This is already voided. |
-| AREA_HIERARCHY | 422 | derived | Not possible: area hierarchy. |
-| AREA_MISSING | 422 | derived | Area is missing. |
-| BACKUP_FAILED | 503 | derived | Not possible: backup failed. |
-| BACKUP_RUNNING | 409 | derived | Not possible: backup running. |
-| BAD_CODE | 422 | derived | The code is not valid. |
-| BAD_DRILL | 422 | derived | The drill is not valid. |
-| BAD_FILTER | 422 | hand | Some filters no longer exist. Reset them. |
-| BAD_LOCK_CODE | 422 | derived | The lock code is not valid. |
-| BAD_PARAM | 400 | hand | Something in the request is not valid. |
-| BAD_PHONE | 422 | derived | The phone is not valid. |
-| BAD_PHOTO | 422 | derived | The photo is not valid. |
-| BAD_PIN | 422 | hand | Wrong PIN. |
-| BAD_UNLOCK_CODE | 422 | derived | The unlock code is not valid. |
-| BELOW_PAID | 409 | derived | Not possible: below paid. |
-| BOOKING_BUSY | 409 | hand | This booking is being changed right now. Try again. |
-| BOOKING_NOT_ACTIVE | 409,422 | hand | This booking is not active. |
-| BOOKS_BUSY | 429 | hand | Books are busy right now. Try again in a moment. |
-| BUCKET_EXCEEDS_AGREED | 409 | derived | Not possible: bucket exceeds agreed. |
-| CANNOT_REOPEN | 409 | derived | Not possible: cannot reopen. |
-| CASH_INSUFFICIENT | 422 | hand | Not enough cash for this. |
-| CHARGE_EXCEEDS_TOTAL | 409 | derived | Not possible: charge exceeds total. |
-| CLOSED | 409 | derived | Not possible: closed. |
-| CODE_EXPIRED | 410 | derived | Not possible: code expired. |
-| CODE_LOCKED | 409 | derived | Not possible: code locked. |
-| CODE_TAKEN | 409 | derived | Not possible: code taken. |
-| CODE_WRONG | 400 | derived | Not possible: code wrong. |
-| COMPANY_SUSPENDED | 401,403 | hand | This company is suspended. |
-| CONFIRM_CODE_CHANGE | 409 | derived | Not possible: confirm code change. |
-| CONFIRM_MISMATCH | 422 | derived | Not possible: confirm mismatch. |
-| CONFIRM_REQUIRED | 400 | derived | Confirm is required. |
-| CONFLICT_RETRY | 409 | hand | Someone else changed this at the same moment. Try again. |
-| COST_NOT_SET | 409 | hand | The cost is not set yet. |
-| CREATE_FAILED | 500 | derived | Not possible: create failed. |
-| CROSS_PROJECT_SWAP | 422 | derived | Not possible: cross project swap. |
-| CSRF_REQUIRED | 403 | derived | Security is required. |
-| DB_TIMEOUT | 503 | hand | The server took too long. Try again. |
-| DEMO_LOGIN_DISABLED | 401 | derived | Not possible: demo login disabled. |
-| DEMO_ONLY | 403 | derived | Not possible: demo only. |
-| DISCOUNT_TOO_HIGH | 422 | derived | Not possible: discount too high. |
-| DISK_LOW | 507 | derived | Not possible: disk low. |
-| DOCS_BUILD_FAILED | 500 | derived | Not possible: docs build failed. |
-| DOCUMENT_VOIDED | 409 | derived | Not possible: document voided. |
-| DUPLICATE | 409 | hand | This already exists. |
-| DUPLICATE_CODE | 409 | derived | This code already exists. |
-| DUPLICATE_EMAIL | 409 | derived | This email already exists. |
-| DUPLICATE_FLAT | 409 | derived | This flat already exists. |
-| DUPLICATE_NAME | 409 | derived | This name already exists. |
-| DUPLICATE_PAN | 409 | hand | This PAN is already used. |
-| DUPLICATE_PHONE | 409 | hand | This phone number is already used. |
-| DUPLICATE_SLUG | 409 | derived | This slug already exists. |
-| EMAIL_TAKEN | 409 | derived | Not possible: email taken. |
-| EMPTY_CSV | 422 | derived | Not possible: empty CSV. |
-| EXPORT_EXPIRED | 410 | hand | This file has expired. Prepare it again. |
-| EXPORT_LIMIT | 429 | hand | Too many exports right now. Try again later. |
-| EXPORT_LINK_INVALID | 401,403 | derived | Not possible: export link invalid. |
-| FILE_FORBIDDEN | 403 | derived | Not possible: file forbidden. |
-| FILE_LINK_INVALID | 401,403 | derived | Not possible: file link invalid. |
-| FILE_RETAINED | 409 | derived | Not possible: file retained. |
-| FILE_SIGNATURE_MISMATCH | 415 | derived | Not possible: file signature mismatch. |
-| FILE_SOURCE_MISSING | 404 | derived | File source is missing. |
-| FILE_TOO_LARGE | 413 | hand | This file is too large. |
-| FILE_TYPE_NOT_ALLOWED | 415 | hand | This kind of file is not allowed. |
-| FLATS_NOT_AVAILABLE | 409 | hand | Some flats are not available. |
-| FLAT_HELD_BY_OTHER | 409 | hand | Someone else is holding this flat. |
-| FLAT_NOT_AVAILABLE | 409 | hand | This flat is not available. |
-| FLAT_NOT_SALEABLE | 409 | derived | Not possible: flat not saleable. |
-| FLOOR_NOT_IN_TOWER | 422 | derived | Not possible: floor not in tower. |
-| FLOOR_OUT_OF_RANGE | 422 | derived | Not possible: floor out of range. |
-| FLOOR_PLAN_GAP | 422 | derived | Not possible: floor plan gap. |
-| FORBIDDEN | 403 | hand | You do not have the right to do this. |
-| GATE_DISABLED | 409 | derived | Not possible: gate disabled. |
-| GRANT_ESCALATION | 403 | derived | Not possible: grant escalation. |
-| HAS_LIVE_BOOKING | 409 | derived | Not possible: has live booking. |
-| HAS_PAYMENTS | 409 | derived | Not possible: has payments. |
-| HOLD_EXPIRY_PAST | 422 | derived | Not possible: hold expiry past. |
-| HOLD_EXPIRY_REQUIRED | 422 | derived | Hold expiry is required. |
-| HOME_COMPANY | 400 | hand | This works only in your own company. |
-| IDEMPOTENCY_IN_PROGRESS | 409 | hand | Still working on your last tap. Checking… |
-| IDEMPOTENCY_KEY_REQUIRED | 428 | hand | The app could not send this safely. Update the app. |
-| IDEMPOTENCY_KEY_REUSED | 422 | hand | This was already sent with different details. Start again. |
-| IDEMPOTENCY_MISMATCH | 422 | hand | This was already sent with different details. Start again. |
-| IDEMPOTENT_SECRET_REPLAY | 409 | hand | This was already done. |
-| IMAGE_TOO_LARGE | 422 | derived | Not possible: image too large. |
-| IMMUTABLE | 409 | derived | Not possible: immutable. |
-| INSUFFICIENT_CASH | 409 | hand | Not enough cash for this. |
-| INTERNAL_ERROR | 500 | hand | Something went wrong on the server. Try again. |
-| INVALID_AMENITY | 400 | derived | The amenity is not valid. |
-| INVALID_AREA_TYPE | 400 | derived | The area type is not valid. |
-| INVALID_AUDIENCE | 401 | derived | The audience is not valid. |
-| INVALID_BANK_ACCOUNT | 400 | derived | The bank account is not valid. |
-| INVALID_BLOCK_TYPE | 400 | derived | The block type is not valid. |
-| INVALID_CHARGE_TYPE | 400 | derived | The charge type is not valid. |
-| INVALID_CO_APPLICANT | 400 | derived | The co applicant is not valid. |
-| INVALID_CREDENTIALS | 400,401 | hand | Wrong company code, phone or PIN. |
-| INVALID_FLAT_TYPE | 400 | derived | The flat type is not valid. |
-| INVALID_FLOOR_PLAN | 400 | derived | The floor plan is not valid. |
-| INVALID_MILESTONE_TEMPLATE | 400 | derived | The milestone template is not valid. |
-| INVALID_PERMISSION | 400 | derived | The permission is not valid. |
-| INVALID_PLC_TYPE | 400 | derived | The PLC type is not valid. |
-| INVALID_POSITIONS | 422 | derived | The positions is not valid. |
-| INVALID_REFRESH_TOKEN | 401 | derived | The refresh token is not valid. |
-| INVALID_ROLE | 400 | derived | The role is not valid. |
-| INVALID_ROOM_TYPE | 400 | derived | The room type is not valid. |
-| INVALID_SCOPE | 400 | derived | The scope is not valid. |
-| INVALID_SPEC_ITEM | 400 | derived | The spec item is not valid. |
-| INVALID_STATE | 409 | derived | The state is not valid. |
-| INVALID_TEAM | 400 | derived | The team is not valid. |
-| INVALID_TOKEN | 401 | hand | Your session ended. Open the app again. |
-| IN_USE | 409 | derived | Not possible: in use. |
-| KYC_CONFLICT | 409 | derived | Not possible: KYC conflict. |
-| LAST_SUPER_ADMIN | 409 | derived | Not possible: last super admin. |
-| LEAD_CONVERTED | 409 | derived | Not possible: lead converted. |
-| LEGACY_GONE | 410 | derived | Not possible: legacy gone. |
-| LINEAGE_CONFLICT | 409 | derived | Not possible: lineage conflict. |
-| LINK_CHANGED | 409 | hand | This phone's link changed. Link it again. |
-| LINK_EXPIRED | 409,410 | hand | The link request expired. Start again. |
-| LINK_INVALID | 401 | hand | This link is not valid. |
-| LINK_PENDING | 401 | hand | Waiting for the Owner to approve this phone. |
-| LINK_REVOKED | 401,410 | hand | This phone is no longer linked. |
-| LOCKED | 423,409 | hand | The company is locked. |
-| MERGED | 409 | derived | Not possible: merged. |
-| MERGE_DONE | 409 | derived | Not possible: merge done. |
-| MERGE_IN_PROGRESS | 409 | derived | Not possible: merge in progress. |
-| MERGE_STATE | 409 | derived | Not possible: merge state. |
-| MERGE_TIEOUT | 409 | derived | Not possible: merge tieout. |
-| MFA_ENABLED | 409 | derived | Not possible: MFA enabled. |
-| MFA_INVALID | 400,401 | derived | Not possible: MFA invalid. |
-| MISSING_STAGES | 422 | derived | Not possible: missing stages. |
-| NOTHING_TO_RAISE | 409 | derived | Nothing to raise. |
-| NOTHING_TO_UNDO | 409 | derived | Nothing to undo. |
-| NOT_ACTIVE | 409 | derived | This is not active. |
-| NOT_ALLOWED | 403,409 | hand | You do not have the right to do this. |
-| NOT_AVAILABLE | 409 | derived | This is not available. |
-| NOT_CLEARED | 409 | hand | This payment is not cleared yet. |
-| NOT_CONFIGURED | 409 | derived | This is not configured. |
-| NOT_DRAFT | 409 | derived | This is not draft. |
-| NOT_FOUND | 404 | hand | Not found. It may have been removed. |
-| NOT_PENDING | 409 | derived | This is not pending. |
-| NOT_READY | 409 | hand | Not ready yet. Try again in a moment. |
-| NOT_SIGNED | 409 | derived | This is not signed. |
-| NOT_TEST_DATA | 409 | derived | This is not test data. |
-| NOT_VOIDED | 409 | derived | This is not voided. |
-| NO_BACKUP | 409 | derived | There is no backup. |
-| NO_BROCHURE | 404 | derived | There is no brochure. |
-| NO_CHANGE | 409 | hand | Nothing changed. |
-| NO_CHANGES | 400 | hand | Nothing changed. |
-| NO_COMPANY_CONTEXT | 403 | derived | There is no company context. |
-| NO_DEFAULTS | 422 | derived | There is no defaults. |
-| NO_DOC_NUMBER | 409 | derived | There is no document number. |
-| NO_OVERDUE | 422 | derived | There is no overdue. |
-| NO_OWNER | 400,409 | hand | This company has no Owner set. |
-| NO_PHONE | 409 | derived | There is no phone. |
-| NO_PIN | 409 | hand | No PIN is set for this login yet. |
-| NO_ROLE | 400 | derived | There is no role. |
-| NO_SUCH_COMPANY_CODE | 404 | derived | There is no such company code. |
-| OPENING_EXISTS | 409 | derived | Not possible: opening exists. |
-| OWNER_ONLY | 403 | hand | Only the Owner can do this. |
-| OWNER_OR_SUPER_ADMIN_ONLY | 403 | hand | Only the Owner or a Super Admin can do this. |
-| P5_MISSING | 422 | derived | P5 is missing. |
-| PARKING_NOT_AVAILABLE | 409 | derived | Not possible: parking not available. |
-| PART_HASH_MISMATCH | 422 | derived | Not possible: part hash mismatch. |
-| PASSWORD_CHANGE_REQUIRED | 403 | derived | Password change is required. |
-| PASSWORD_REUSED | 422 | derived | Not possible: password reused. |
-| PAYLOAD_TOO_LARGE | 413 | hand | This is too large to send. |
-| PENDING_PAYMENTS | 409 | derived | Not possible: pending payments. |
-| PENDING_WOULD_EXCEED_CAP | 200 | derived | Not possible: pending would exceed cap. |
-| PERMISSION_DENIED | 403 | hand | You do not have the right to do this. |
-| PHONE_HAS_LOGIN | 409 | derived | Not possible: phone has login. |
-| PHOTO_SOURCE_MISSING | 404 | derived | Photo source is missing. |
-| PHRASE_MISMATCH | 400 | derived | Not possible: phrase mismatch. |
-| PIN_LIMIT | 409 | hand | Too many PIN tries. Wait a little and try again. |
-| PIN_LOCKED | 423 | hand | Too many wrong PINs. The PIN is locked for now. |
-| PIN_MISMATCH | 422 | hand | The PINs do not match. |
-| PIN_REQUIRED | 401 | hand | Enter your PIN to confirm. |
-| PIN_REUSED | 422 | derived | Not possible: PIN reused. |
-| PLAN_LOCKED | 409 | derived | Not possible: plan locked. |
-| PLAN_NOT_APPLICABLE | 409 | hand | This plan does not apply here. |
-| PLAN_ONE_TOWER | 409 | derived | Not possible: plan one tower. |
-| PLAN_STAGES_MISSING | 409 | derived | Plan stages is missing. |
-| PLATFORM_ONLY | 403 | derived | Not possible: platform only. |
-| PLATFORM_OWNER_ONLY | 403 | derived | Not possible: platform owner only. |
-| PRICE_CHANGED | 409 | hand | The price changed. Check it and confirm again. |
-| PRICE_REQUIRED | 422 | derived | Price is required. |
-| QUERY_TIMEOUT | 503 | hand | The server took too long. Try again. |
-| RATE_LIMITED | 429 | hand | Too many requests. Wait a moment and try again. |
-| REFRESH_TOKEN_EXPIRED | 401 | derived | Not possible: refresh token expired. |
-| REFRESH_TOKEN_REUSED | 401 | derived | Not possible: refresh token reused. |
-| REFUND_NOT_PENDING | 409 | derived | Not possible: refund not pending. |
-| REPORT_NOT_FOUND | 404 | hand | This report is not available. |
-| REQUEST_PENDING | 409 | derived | Not possible: request pending. |
-| REQUEST_TIMEOUT | 504 | hand | The server took too long. Try again. |
-| RESEED_RUNNING | 409 | derived | Not possible: reseed running. |
-| RULE_PROPORTIONAL | 409 | derived | Not possible: rule proportional. |
-| SALEABLE_REQUIRED | 422 | derived | Saleable is required. |
-| SAME_FLAT | 400 | derived | Not possible: same flat. |
-| SCOPE_ESCALATION | 403 | derived | Not possible: scope escalation. |
-| SELF_ACCESS_CHANGE | 409 | derived | Not possible: self access change. |
-| SELF_APPROVAL | 403 | derived | Not possible: self approval. |
-| SELF_DEACTIVATE | 409 | derived | Not possible: self deactivate. |
-| SELF_ESCALATION | 403 | derived | Not possible: self escalation. |
-| SENSITIVE_DOCUMENT | 409 | derived | Not possible: sensitive document. |
-| SEQUENCE_LOCKED | 409 | derived | Not possible: sequence locked. |
-| SESSION_ENDED | 401 | hand | Your session ended. Open the app again. |
-| SETUP_IN_PROGRESS | 401,403 | derived | Not possible: setup in progress. |
-| SHED | 503 | hand | The server is busy. Try again in a moment. |
-| SIGNUP_IP_LIMIT | 429 | derived | Not possible: signup IP limit. |
-| SIGN_IN_REFUSED | 403 | derived | Not possible: sign in refused. |
-| SITE_REPORTS_BUSY | 429 | derived | Not possible: site reports busy. |
-| SITE_REPORTS_CLOSED | 424 | derived | Not possible: site reports closed. |
-| SITE_REPORTS_DOWN | 424 | derived | Not possible: site reports down. |
-| SITE_REPORTS_KEY_REFUSED | 424 | derived | Not possible: site reports key refused. |
-| SITE_REPORTS_NOT_CONNECTED | 424 | derived | Not possible: site reports not connected. |
-| SITE_REPORTS_NO_ACCESS | 403 | derived | Not possible: site reports no access. |
-| SITE_REPORTS_NO_REPORT | 424 | derived | Not possible: site reports no report. |
-| SITE_REPORTS_NO_SITE | 424 | derived | Not possible: site reports no site. |
-| SITE_REPORTS_SETUP | 424 | derived | Not possible: site reports setup. |
-| SLOT_FULL | 409 | derived | Not possible: slot full. |
-| SLOT_TAKEN | 409 | derived | Not possible: slot taken. |
-| SLOT_UNAVAILABLE | 409 | derived | Not possible: slot unavailable. |
-| SLOW_DOWN | 429 | hand | Busy. Trying again shortly. |
-| SPLIT_MISMATCH | 422 | derived | Not possible: split mismatch. |
-| STAGE_COMPLETED | 409 | derived | Not possible: stage completed. |
-| STAGE_COMPLETED_LOCKED | 409 | derived | Not possible: stage completed locked. |
-| STAGE_IN_USE | 409 | derived | Not possible: stage in use. |
-| STAGE_LOCKED | 409 | derived | Not possible: stage locked. |
-| STAGE_NOT_FOUND | 404 | derived | Not possible: stage not found. |
-| STAGE_NOT_IN_PLAN | 422 | derived | Not possible: stage not in plan. |
-| STAGE_PLAN_EXISTS | 409 | derived | Not possible: stage plan exists. |
-| STAGE_PLAN_REQUIRED | 422 | derived | Stage plan is required. |
-| STALE_PHOTOS | 422 | derived | Not possible: stale photos. |
-| STATE_FINAL | 409 | derived | Not possible: state final. |
-| STATUS_LOCKED | 409 | derived | Not possible: status locked. |
-| STATUS_NOT_MANUAL | 409 | derived | Not possible: status not manual. |
-| STORAGE_ERROR | 502 | derived | Not possible: storage error. |
-| STORAGE_REJECTED | 413,422 | derived | Not possible: storage rejected. |
-| STORAGE_UNAVAILABLE | 503 | hand | File storage is not available. Try again later. |
-| STORAGE_WRONG_FOLDER | 403 | derived | Not possible: storage wrong folder. |
-| SUPABASE_NOT_CONFIGURED | 409 | derived | Not possible: supabase not configured. |
-| SUPABASE_SMOKE_PENDING | 409 | derived | Not possible: supabase smoke pending. |
-| SUPER_ADMIN_ONLY | 403 | hand | Only a Super Admin can do this. |
-| SUPER_ADMIN_UNRESTRICTABLE | 409 | derived | Not possible: super admin unrestrictable. |
-| SYSTEM_ROLE | 409 | derived | Not possible: system role. |
-| TEST_SINK_REFUSED | 400 | derived | Not possible: test sink refused. |
-| TOKEN_EXPIRED | 401 | hand | Your session ended. Open the app again. |
-| TOKEN_REUSE | 401 | derived | Not possible: token reuse. |
-| TOO_LARGE | 413 | hand | This is too large. |
-| TOO_MANY_LINKED | 409 | hand | Too many phones are linked. Unlink one first. |
-| TOO_MANY_PENDING | 409 | hand | Too many phones are waiting for approval. |
-| TOO_MANY_ROWS | 422 | derived | Not possible: too many rows. |
-| TOWER_NOT_IN_PROJECT | 404 | derived | Not possible: tower not in project. |
-| UNAUTHENTICATED | 401 | hand | Your session ended. Open the app again. |
-| UNDO_BLOCKED_BY_PAYMENTS | 409 | derived | Not possible: undo blocked by payments. |
-| UNDO_EXPIRED | 410 | hand | It is too late to undo this. |
-| UNKNOWN_PARAM | 400 | hand | Something in the request is not valid. |
-| UNSUPPORTED_MEDIA | 422 | derived | Not possible: unsupported media. |
-| UPLOAD_INCOMPLETE | 409 | derived | Not possible: upload incomplete. |
-| USER_INACTIVE | 401 | hand | This login is not active. |
-| USE_CONVERT | 409 | derived | Not possible: use convert. |
-| VALIDATION_ERROR | 422 | hand | Some details are missing or not valid. |
-| VERSION_CONFLICT | 409 | hand | Someone else changed this. Reload and try again. |
-| VISITS_DISABLED | 409 | derived | Not possible: visits disabled. |
-| WAIVER_OVER_OPEN | 409 | derived | Not possible: waiver over open. |
-| WAIVER_STATE | 409 | derived | Not possible: waiver state. |
-| WEAK_PIN | 422 | hand | That PIN is too easy to guess. Choose another. |
-| WRONG_PASSWORD | 403 | derived | Not possible: wrong password. |
-| OWNER_APP_COLD_LINE | — | hand | The app line is busy. Try again in a moment. |
-| OWNER_APP_LINE | — | hand | The app line is busy. Try again in a moment. |
-| OWNER_APP_MAX_ACTIVE | — | hand | Too many app requests at once. Try again in a moment. |
-| OWNER_APP_MAX_COLD | — | hand | Too many app requests at once. Try again in a moment. |
-| OWNER_APP_MAX_WRITES | — | hand | Too many changes at once. Try again in a moment. |
+| ACCOUNT_ZERO | 422 | The Account amount cannot be zero. The agreement needs a value. | `services.price_model:_split` |
+| AREA_MISSING | 422 | Add the saleable area for these flats first. | `services.price_model:line_amount` |
+| BAD_DRILL | 422 | This detail view is out of date. Open the report again. | `services.owner_app_drill:refused` |
+| BAD_FILTER | 422 | Some filters are no longer valid. Reset them and try again. | `routers.owner_app_books:history_filters` |
+| BAD_PARAM | 400 | This page is out of date. Go back and start again. | `routers.history:list_history` |
+| BOOKING_BUSY | 409 | Someone else is changing this booking. Try again in a moment. | `services.booking_lock:booking_lock` |
+| BOOKING_NOT_ACTIVE | 409,422 | This booking is not active, so this cannot be done. | `routers.payments:_check_cap` |
+| BUCKET_EXCEEDS_AGREED | 409 | This is more than the agreed amount. Revise the agreement first. | `routers.payments:_cap_error` |
+| CHARGE_EXCEEDS_TOTAL | 409 | This is more than the charge's total. | `routers.payments:_check_cap` |
+| COMPANY_SUSPENDED | 401,403 | This company is suspended. Contact support. | `deps:get_current_user` |
+| CONFLICT_RETRY | 409 | Two changes met at the same moment. Try again. | `server:unhandled_exc_handler` |
+| COST_NOT_SET | 409 | This flat has no cost yet. Set it on the website first. | `routers.bookings:create_booking` |
+| DB_TIMEOUT | 503 | The server took too long. Try again. | `server:unhandled_exc_handler` |
+| DISCOUNT_TOO_HIGH | 422 | The discount is more than the flat's value. | `services.price_model:_discount` |
+| DOCUMENT_VOIDED | 409 | This document was cancelled. | `routers.docgen:share` |
+| DUPLICATE | 409 | One with the same name or code already exists. | `server:unhandled_exc_handler` |
+| DUPLICATE_PAN | 409 | This PAN is already on another customer. | `routers.customers:_dup_check` |
+| DUPLICATE_PHONE | 409 | This phone number is already on another customer. | `routers.customers:_dup_check` |
+| FILE_SIGNATURE_MISMATCH | 415 | This file is not what its name says. Choose another file. | `routers.files:_verify` |
+| FILE_TOO_LARGE | 413 | This file is too large. | `routers.files:check_init` |
+| FILE_TYPE_NOT_ALLOWED | 415 | This type of file is not allowed. | `routers.files:_verify` |
+| FLAT_HELD_BY_OTHER | 409 | Someone else is holding this flat. | `routers.bookings:create_booking` |
+| FLAT_NOT_AVAILABLE | 409 | This flat is no longer available. | `routers.bookings:create_booking` |
+| FLAT_NOT_SALEABLE | 409 | This flat is not for sale. | `routers.bookings:create_booking` |
+| FORBIDDEN | 403 | You do not have permission to do this. | `routers.files:check_init` |
+| HOLD_EXPIRY_PAST | 422 | The hold must end in the future. | `services.flat_status:expiry` |
+| HOLD_EXPIRY_REQUIRED | 422 | Choose when the hold ends. | `services.flat_status:expiry` |
+| IDEMPOTENCY_IN_PROGRESS | 409 | Your last tap is still being saved. Checking… | `routers.owner_app_writer:_replay` |
+| IDEMPOTENCY_KEY_REQUIRED | 428 | The app could not send this safely. Update the app. | `deps:require_idempotency_key` |
+| IDEMPOTENCY_MISMATCH | 422 | This was already sent with different details. Start again. | `routers.owner_app_writer:_replay` |
+| IMAGE_TOO_LARGE | 422 | This picture is too large. Choose a smaller one. | `services.image_guard:check_pixels` |
+| INTERNAL_ERROR | 500 | Something went wrong on the server. Try again. | `server:unhandled_exc_handler` |
+| INVALID_AUDIENCE | 401 | This sign-in is not valid here. Link the phone again. | `deps:access_payload` |
+| INVALID_CHARGE_TYPE | 400 | This charge type does not exist. | `routers.bookings:_charge_lines` |
+| INVALID_CO_APPLICANT | 400 | This co-applicant was not found. | `routers.bookings:create_booking` |
+| INVALID_CREDENTIALS | 400,401 | Wrong company code, phone or PIN. | `routers.owner_app:ask_link` |
+| INVALID_TOKEN | 401 | Your session ended. Open the app again. | `deps:access_payload` |
+| LINK_CHANGED | 409 | This phone link has changed. Refresh and try again. | `routers.owner_app:_get` |
+| LINK_EXPIRED | 409,410 | This link request expired. Start again. | `routers.owner_app:approve` |
+| LINK_PENDING | 401 | Waiting for the Owner to approve this phone. | `routers.owner_app:poll_link` |
+| LINK_REVOKED | 401,410 | This phone is no longer linked. | `routers.owner_app:_check` |
+| LOCKED | 423,409 | The company is locked. | `deps:access_payload` |
+| NOT_ALLOWED | 403,409 | You do not have access to this. | `routers.owner_app:book_start` |
+| NOT_CLEARED | 409 | Only cleared payments can be reversed. | `routers.payments:reverse_payment` |
+| NOT_FOUND | 404 | Not found. It may have been removed. | `deps:ensure_project_access` |
+| NOT_PENDING | 409 | This is no longer waiting for a decision. | `routers.payments:bounce_payment` |
+| NO_CHANGE | 409 | Nothing to change. It is already like that. | `routers.owner_app_holds:hold` |
+| NO_CHANGES | 400 | Nothing was changed. | `routers.customers:update_customer` |
+| NO_OWNER | 400,409 | The Owner's account was not found. | `routers.owner_app:report_health` |
+| OWNER_ONLY | 403 | Only the Owner can do this. | `routers.owner_app:owner` |
+| OWNER_OR_SUPER_ADMIN_ONLY | 403 | Only the Owner or a Super Admin can do this. | `routers.owner_app:boss` |
+| P5_MISSING | 422 | Enter the P5 mode amount. Zero is allowed. | `services.price_model:_split` |
+| PARKING_NOT_AVAILABLE | 409 | Some parking slots are not available. | `routers.bookings:create_booking` |
+| PART_HASH_MISMATCH | 422 | Part of the upload was damaged. Sending it again. | `routers.files:upload_part` |
+| PENDING_WOULD_EXCEED_CAP | 200 | With the payments still pending, this would go over the agreed amount. | `routers.payments:_headroom_warnings` |
+| PERMISSION_DENIED | 403 | You do not have permission to do this. | `deps:require_any` |
+| PIN_LOCKED | 423 | Too many wrong PINs. The PIN is locked for now. | `routers.owner_app:ask_link` |
+| PIN_REQUIRED | 401 | Enter your PIN to confirm. | `routers.owner_app_bookings:consume_pin` |
+| PLAN_NOT_APPLICABLE | 409 | This payment plan is not set up for this tower. | `routers.bookings:create_booking` |
+| PLATFORM_ONLY | 403 | This can only be done by the platform team. | `deps:get_current_user` |
+| PLATFORM_OWNER_ONLY | 403 | This can only be done by the platform team. | `deps:get_current_user` |
+| PRICE_CHANGED | 409 | The price has changed. Check it and confirm again. | `services.price_model:check_locked` |
+| PRICE_REQUIRED | 422 | Enter the price for this flat. | `routers.bookings:create_booking` |
+| QUERY_TIMEOUT | 503 | The server took too long. Try again. | `server:unhandled_exc_handler` |
+| RATE_LIMITED | 429 | Too many changes in a minute. Waiting, then trying again. | `deps:enforce_rate_limit` |
+| REPORT_NOT_FOUND | 404 | This report is not available. | `routers.owner_app:book_start` |
+| SESSION_ENDED | 401 | Your session ended. Open the app again. | `deps:get_current_user` |
+| SETUP_IN_PROGRESS | 401,403 | The company is still being set up. Try again later. | `deps:get_current_user` |
+| SLOT_TAKEN | 409 | This parking slot was just given to another flat. | `routers.pricing:_attach_slots` |
+| SLOW_DOWN | 429 | The server is busy. Trying again shortly. | `routers.owner_app:_ip_limit` |
+| SPLIT_MISMATCH | 422 | P5 mode and Account must add up to the total before GST. | `services.price_model:_split` |
+| STATUS_LOCKED | 409 | This is controlled by the booking and cannot be changed here. | `routers.pricing:_attach_slots` |
+| STATUS_NOT_MANUAL | 409 | This status is set by the booking and cannot be set by hand. | `services.flat_status:change` |
+| STORAGE_ERROR | 502 | File storage is not answering. Try again later. | `routers.files:_storage_errors` |
+| TEST_SINK_REFUSED | 400 | Test addresses are not allowed here. | `services.company_signup:send_email` |
+| TOKEN_EXPIRED | 401 | Your session ended. Open the app again. | `deps:access_payload` |
+| TOO_LARGE | 413 | This is too large to open on the phone. Open it on the website. | `routers.owner_app_documents:request_document` |
+| TOO_MANY_LINKED | 409 | You already have 3 linked phones. Unlink one first. | `routers.owner_app:approve` |
+| TOO_MANY_PENDING | 409 | You already have 3 phones waiting for approval. | `routers.owner_app:ask_link` |
+| UNAUTHENTICATED | 401 | Your session ended. Open the app again. | `deps:access_payload` |
+| UNDO_EXPIRED | 410 | It is too late to undo this. | `routers.owner_app_holds:undo` |
+| UPLOAD_INCOMPLETE | 409 | Part of the upload is missing. Sending it again. | `routers.files:_part` |
+| USER_INACTIVE | 401 | This login is not active. | `deps:get_current_user` |
+| VALIDATION_ERROR | 422 | Some details are missing or not valid. | `routers.bookings:_charge_lines` |
+| VERSION_CONFLICT | 409 | Someone else changed this. Reload and try again. | `utils:apply_update` |
+
+Other codes → `That did not go through. <server message>`: ACCOUNT_LOCKED, ACTIVE_BOOKING, ALREADY, ALREADY_ACTIVE, ALREADY_ASKED, ALREADY_COMPLETED, ALREADY_DECIDED, ALREADY_DEMANDED, ALREADY_DONE, ALREADY_FAMILY, ALREADY_INACTIVE, ALREADY_PRICED, ALREADY_REVERSED, ALREADY_RUNNING, ALREADY_SIGNED, ALREADY_VOIDED, AREA_HIERARCHY, BACKUP_FAILED, BACKUP_RUNNING, BAD_CODE, BAD_LOCK_CODE, BAD_PHONE, BAD_PHOTO, BAD_PIN, BAD_UNLOCK_CODE, BELOW_PAID, BOOKS_BUSY, CANNOT_REOPEN, CASH_INSUFFICIENT, CLOSED, CODE_EXPIRED, CODE_LOCKED, CODE_TAKEN, CODE_WRONG, CONFIRM_CODE_CHANGE, CONFIRM_MISMATCH, CONFIRM_REQUIRED, CREATE_FAILED, CROSS_PROJECT_SWAP, CSRF_REQUIRED, DEMO_LOGIN_DISABLED, DEMO_ONLY, DISK_LOW, DOCS_BUILD_FAILED, DUPLICATE_CODE, DUPLICATE_EMAIL, DUPLICATE_FLAT, DUPLICATE_NAME, DUPLICATE_SLUG, EMAIL_TAKEN, EMPTY_CSV, EXPORT_EXPIRED, EXPORT_LIMIT, EXPORT_LINK_INVALID, FILE_FORBIDDEN, FILE_LINK_INVALID, FILE_RETAINED, FILE_SOURCE_MISSING, FLATS_NOT_AVAILABLE, FLOOR_NOT_IN_TOWER, FLOOR_OUT_OF_RANGE, FLOOR_PLAN_GAP, GATE_DISABLED, GRANT_ESCALATION, HAS_LIVE_BOOKING, HAS_PAYMENTS, HOME_COMPANY, IDEMPOTENCY_KEY_REUSED, IDEMPOTENT_SECRET_REPLAY, IMMUTABLE, INSUFFICIENT_CASH, INVALID_AMENITY, INVALID_AREA_TYPE, INVALID_BANK_ACCOUNT, INVALID_BLOCK_TYPE, INVALID_FLAT_TYPE, INVALID_FLOOR_PLAN, INVALID_MILESTONE_TEMPLATE, INVALID_PERMISSION, INVALID_PLC_TYPE, INVALID_POSITIONS, INVALID_REFRESH_TOKEN, INVALID_ROLE, INVALID_ROOM_TYPE, INVALID_SCOPE, INVALID_SPEC_ITEM, INVALID_STATE, INVALID_TEAM, IN_USE, KYC_CONFLICT, LAST_SUPER_ADMIN, LEAD_CONVERTED, LEGACY_GONE, LINEAGE_CONFLICT, LINK_INVALID, MERGED, MERGE_DONE, MERGE_IN_PROGRESS, MERGE_STATE, MERGE_TIEOUT, MFA_ENABLED, MFA_INVALID, MISSING_STAGES, NOTHING_TO_RAISE, NOTHING_TO_UNDO, NOT_ACTIVE, NOT_AVAILABLE, NOT_CONFIGURED, NOT_DRAFT, NOT_READY, NOT_SIGNED, NOT_TEST_DATA, NOT_VOIDED, NO_BACKUP, NO_BROCHURE, NO_COMPANY_CONTEXT, NO_DEFAULTS, NO_DOC_NUMBER, NO_OVERDUE, NO_PHONE, NO_PIN, NO_ROLE, NO_SUCH_COMPANY_CODE, OPENING_EXISTS, PASSWORD_CHANGE_REQUIRED, PASSWORD_REUSED, PAYLOAD_TOO_LARGE, PENDING_PAYMENTS, PHONE_HAS_LOGIN, PHOTO_SOURCE_MISSING, PHRASE_MISMATCH, PIN_LIMIT, PIN_MISMATCH, PIN_REUSED, PLAN_LOCKED, PLAN_ONE_TOWER, PLAN_STAGES_MISSING, REFRESH_TOKEN_EXPIRED, REFRESH_TOKEN_REUSED, REFUND_NOT_PENDING, REQUEST_PENDING, REQUEST_TIMEOUT, RESEED_RUNNING, RULE_PROPORTIONAL, SALEABLE_REQUIRED, SAME_FLAT, SCOPE_ESCALATION, SELF_ACCESS_CHANGE, SELF_APPROVAL, SELF_DEACTIVATE, SELF_ESCALATION, SENSITIVE_DOCUMENT, SEQUENCE_LOCKED, SHED, SIGNUP_IP_LIMIT, SIGN_IN_REFUSED, SITE_REPORTS_BUSY, SITE_REPORTS_CLOSED, SITE_REPORTS_DOWN, SITE_REPORTS_KEY_REFUSED, SITE_REPORTS_NOT_CONNECTED, SITE_REPORTS_NO_ACCESS, SITE_REPORTS_NO_REPORT, SITE_REPORTS_NO_SITE, SITE_REPORTS_SETUP, SLOT_FULL, SLOT_UNAVAILABLE, STAGE_COMPLETED, STAGE_COMPLETED_LOCKED, STAGE_IN_USE, STAGE_LOCKED, STAGE_NOT_FOUND, STAGE_NOT_IN_PLAN, STAGE_PLAN_EXISTS, STAGE_PLAN_REQUIRED, STALE_PHOTOS, STATE_FINAL, STORAGE_REJECTED, STORAGE_UNAVAILABLE, STORAGE_WRONG_FOLDER, SUPABASE_NOT_CONFIGURED, SUPABASE_SMOKE_PENDING, SUPER_ADMIN_ONLY, SUPER_ADMIN_UNRESTRICTABLE, SYSTEM_ROLE, TOKEN_REUSE, TOO_MANY_ROWS, TOWER_NOT_IN_PROJECT, UNDO_BLOCKED_BY_PAYMENTS, UNKNOWN_PARAM, UNSUPPORTED_MEDIA, USE_CONVERT, VISITS_DISABLED, WAIVER_OVER_OPEN, WAIVER_STATE, WEAK_PIN, WRONG_PASSWORD

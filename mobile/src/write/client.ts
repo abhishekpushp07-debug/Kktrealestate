@@ -9,7 +9,7 @@ import { API } from "../config";
 import { ApiFail, type Reaction } from "../api";
 import type { Writer } from "../session";
 import { storage } from "../utils/storage";
-import { ERROR_TEXT } from "./errorText";
+import { ERROR_TEXT, GENERIC_ERROR } from "./errorText";
 
 export const TRIES = 3; // network failure or timeout
 export const BUSY_TRIES = 5; // 429 waits
@@ -53,8 +53,13 @@ const NOT_SENT = "Not sent. Nothing was saved. Try again.";
 const UNKNOWN = "No answer from the server. A book may have started: wait a minute before you prepare it again.";
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+// Q-1581: a hand-written line for every code the owner-app routes can return; anything else is one friendly
+// sentence followed by the server's own message.
 export function textFor(code: string, serverText?: string): string {
-  return ERROR_TEXT[code] ?? (serverText || "Something went wrong. Try again.");
+  const own = ERROR_TEXT[code];
+  if (own) return own;
+  const s = (serverText ?? "").trim();
+  return s ? `${GENERIC_ERROR} ${/[.!?…]$/.test(s) ? s : `${s}.`}` : `${GENERIC_ERROR} Try again.`;
 }
 
 function newKey(): string {
