@@ -1,0 +1,91 @@
+{
+ "person": "Owner",
+ "rule": "WP5 ruling B: every figure the website route returned must be on screen",
+ "bookings": 10,
+ "figures": 581,
+ "differences": 0,
+ "count_differences": 0,
+ "errors": 0,
+ "rows": [
+  {
+   "booking": "BK-2526-3895",
+   "status": "Cancelled",
+   "payments": 2,
+   "figures": 37,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2526-3886",
+   "status": "Cancelled",
+   "payments": 21,
+   "figures": 86,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2526-3885",
+   "status": "Cancelled",
+   "payments": 2,
+   "figures": 59,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2627-3284",
+   "status": "Active",
+   "payments": 1,
+   "figures": 29,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2627-3286",
+   "status": "Active",
+   "payments": 1,
+   "figures": 29,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2627-3285",
+   "status": "Active",
+   "payments": 1,
+   "figures": 29,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2627-3293",
+   "status": "Active",
+   "payments": 1,
+   "figures": 32,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2627-3254",
+   "status": "Active",
+   "payments": 21,
+   "figures": 84,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2627-3253",
+   "status": "Active",
+   "payments": 18,
+   "figures": 96,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2627-3252",
+   "status": "Active",
+   "payments": 27,
+   "figures": 100,
+   "diffs": [],
+   "count_diffs": {}
+  }
+ ]
+}
