@@ -376,12 +376,14 @@ def gaps(L, since: str) -> dict:
     t0, out = when(since), {}
     for coll, field in SERIES:
         every, made = {}, {}
-        for r in L.db[coll].find({"company_id": L.home, field: {"$type": "string"}}, {field: 1, "created_at": 1}):
+        for r in L.db[coll].find(
+            {"company_id": L.home, field: {"$type": "string"}}, {field: 1, "created_at": 1, "requested_at": 1}
+        ):
             pre, _, num = r[field].replace("/", "-").rpartition("-")
             if not num.isdigit():
                 continue
             every.setdefault(pre, []).append(int(num))
-            if (when(r.get("created_at")) or t0) > t0:
+            if (when(r.get("created_at") or r.get("requested_at")) or t0) > t0:  # waivers: requested_at
                 made.setdefault(pre, []).append(int(num))
         for pre, v in made.items():
             lo, hi = min(v), max(v)

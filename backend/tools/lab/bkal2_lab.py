@@ -54,6 +54,16 @@ def do(L, via, who, wid, verb, reason="lab decision") -> tuple[int, dict]:
     return (L.web(path, who, body) if via == "web" else L.app(path, who, body, pin=verb == "approve"))[:2]
 
 
+def due(L, bids, cap=60) -> None:
+    """Until the new bookings' booking-stage bill has landed (the website raises it just after the booking)."""
+    t = time.time()
+    while time.time() - t < cap:
+        q = {"id": {"$in": list(bids)}, "summary.account_due_paise": {"$gt": 0}}
+        if L.db.bookings.count_documents(q) == len(set(bids)):
+            return
+        time.sleep(1)
+
+
 def waivers_of(L, bid) -> list:
     return list(L.db.waivers.find({"booking_id": bid}, {"_id": 0}).sort([("requested_at", 1), ("waiver_number", 1)]))
 
@@ -76,7 +86,7 @@ def act(L, via, kind, refuse, bid, wid) -> tuple[str, tuple[int, dict]]:
     if kind == "request":
         return "request", req(L, via, "accounts", bid, 10**9 if refuse else 500)
     if kind == "self":  # the Owner's own request is approved at once (REQ-251)
-        return "request", req(L, via, "owner", bid, 10**9 if refuse else 400, {"kind": "share", "share": "Cash"})
+        return "request", req(L, via, "owner", bid, 10**9 if refuse else 400)
     return kind, do(L, via, "owner", wid, kind)
 
 
@@ -86,6 +96,7 @@ def twins(L, n) -> dict:
     for i, t in enumerate(enough(L, n)):
         kind, refuse = KINDS[i % 5], i % 15 >= 10
         bw, ba = t["w"]["id"], t["a"]["id"]
+        due(L, [bw, ba])
         wids = {x: prepare(L, kind, refuse, x) for x in (bw, ba)}
         settle(L, bw, ba, t0)
         since = datetime.now(UTC).isoformat()
@@ -120,8 +131,9 @@ def twins(L, n) -> dict:
 
 def pending(L, n) -> list[str]:
     """n bookings, each with one pending Account-share waiver asked by Accounts on the website."""
-    out = []
-    for t in enough(L, (n + 1) // 2):
+    out, ts = [], enough(L, (n + 1) // 2)
+    due(L, [t[k]["id"] for t in ts for k in ("w", "a")])
+    for t in ts:
         for x in (t["w"]["id"], t["a"]["id"]):
             st, js = req(L, "web", "accounts", x, 300)
             if st == 201:
@@ -193,8 +205,9 @@ def deny(L) -> dict:
     mine = set(L.user("partner").get("project_scope") or [])
     t = enough(L, 1)[0]
     own = t["w"]["id"]
-    outside = L.db.bookings.find_one({"company_id": L.home, "status": "Active", "project_id": {"$nin": list(mine)}},
-                                     {"_id": 0, "id": 1})["id"]  # fmt: skip
+    due(L, [own])
+    outside = L.db.bookings.find_one({"company_id": L.home, "status": "Active", "project_id": {"$nin": list(mine)},
+                                      "summary.account_due_paise": {"$gt": 100000}}, {"_id": 0, "id": 1})["id"]  # fmt: skip
     w_own, w_out = req(L, "web", "accounts", own, 300)[1]["id"], req(L, "web", "accounts", outside, 300)[1]["id"]
     w_ok = req(L, "web", "accounts", own, 200)[1]["id"]
     assert do(L, "web", "owner", w_ok, "approve")[0] == 200  # an approved one for cancel
@@ -236,7 +249,9 @@ def p5(L) -> dict:
     """The waiver reads for Owner, Accounts (no P5), Sales and the one-project person: list (all, per booking, per
     status), the waiver register (JSON) and the credit-note PDF — equal to the website, no P5 key the website lacks."""
     res = {"checked": 0, "equal": 0, "extra": [], "unequal": [], "pdfs": 0}
-    for i, t in enumerate(enough(L, 4)):
+    ts = enough(L, 4)
+    due(L, [t[k]["id"] for t in ts for k in ("w", "a")])
+    for i, t in enumerate(ts):
         for x in (t["w"]["id"], t["a"]["id"]):
             wid = req(L, "web", "accounts", x, 250)[1]["id"]
             if i % 4 != 3:
@@ -342,6 +357,7 @@ def main():
 
     bind_db(a.db)
     L = setup(a)
+    L1.rule(L, "proportional")  # new bookings bill the booking stage on the Account share: open dues to waive
     since = datetime.now(UTC).isoformat()
     parts = {"twins": lambda: twins(L, a.n), "races": lambda: races(L), "p5": lambda: {"p5": p5(L), "deny": deny(L)},
              "lock": lambda: lock(L)}  # fmt: skip
