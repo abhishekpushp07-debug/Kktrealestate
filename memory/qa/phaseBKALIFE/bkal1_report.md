@@ -4,27 +4,33 @@ The new router is `routers/owner_app_lifecycle.py`, under `/api/owner-app/v1/sal
 - Cancellation preview was already live from BKA3b. L1 first added a second copy of that route by mistake; it was removed, so there is one route.
 - Agreement revisions: the website has no read route for them. `POST /agreement-revisions` is a write that revises amounts and is not in L1's write list. The revision history is `agreement_revisions` in the booking read, which the owner app already serves. Raised with root.
 
-## Fresh-copy labs (every part on a new copy of the live data, lab server on :8092, `/root/ka/tools/bkal1_run.sh`)
+## Fresh-copy labs (final run after the 03:42 pod wipe and the rebase onto 12.0.1; each part on a new copy of the live data, lab server :8092, `/root/ka/tools/bkal1_run.sh`; the cut runs are not counted)
 
 | Q | What | Result | Must |
 |---|---|---|---|
-| Q-1570 Trust.SameAsWebsite | 42 twin pairs: website vs app on identical twin bookings, half `proportional`, half `p5_first` | **0 differences**; 23 refusals equal, 30 compared through rows | 0 ✓ |
-|  | agreement-signed | 19 twins: 14 ok, 5 refused (p5_first: "Upload the signed agreement copy", the website's 422) | |
-|  | agreement-signed/correct | 11 twins: 6 ok, 5 refused (409 NOT_SIGNED) | |
-|  | cancel | 13 twins: 10 ok, 3 refused (a second cancel: 409 BOOKING_NOT_ACTIVE) | |
-|  | other-charges demand | 10 twins: 0 ok, 10 refused (409 ALREADY_DEMANDED), see WB-L1b | |
-| Q-1571 Money.Double | 50 phone+phone races, 50 phone+web races, 100 replays | 0 doubles, 0 bad replays | 0 ✓ |
+| Q-1570 Trust.SameAsWebsite | 66 twin pairs, website vs app on identical twin bookings | **0 differences**; 32 refusals equal; 47 compared through rows | 0 ✓ |
+|  | agreement-signed | 22 twins: 12 ok, 10 refused (p5_first: the website's 422 "Upload the signed agreement copy") | |
+|  | agreement-signed/correct | 13 twins: 5 ok, 8 refused (409 NOT_SIGNED) | |
+|  | other-charges demand | 27 twins: **17 real demands**, 10 refused (409 ALREADY_DEMANDED) | |
+|  | cancel | 17 twins: 13 ok, 4 refused (a second cancel: 409 BOOKING_NOT_ACTIVE) | |
+| Q-1571 Money.Double | 50 phone+phone cancel races, 50 phone+web, 100 replays | 0 doubles, 0 bad replays | 0 ✓ |
 | Q-1572 Numbers.GapFree | gap check after every part | 0 gaps | 0 ✓ |
-| Q-1573 Money.FIN | copies W (website) and A (app) after the same L1 writes: FIN golden diff + universal / statuses | 396 responses: **0 differences**, 0 added fields, 19 order-only (tied sort keys, as in BKA5a). Laws 41/41 on both. Statuses equal. Universal: 23 keys, 0 differences after canon | 0; 41/41 ✓ |
-| Q-1574 Exposure.P5 | 120 app answers checked for P5 | 0 extra | 0 ✓ |
+| Q-1573 Money.FIN | copies W (website) and A (app) after the same L1 writes: FIN golden diff + universal / statuses | Laws 41/41 on both. Statuses equal. Universal: 23 keys, 0 differences. FIN golden, 396 responses: **12 differences, all the same tie** (see WB-L1c), 0 added fields, 47 order-only | 0, see WB-L1c |
+| Q-1574 Exposure.P5 | 120 app answers checked for P5: Owner, Accounts without P5, Sales, and Partner (the one-project person) | 0 extra | 0 ✓ |
 | Q-1575 Speed.Website | phase total, measured in L3 | n/a in L1 | |
 
-- In 18 of 60 requested pairs, customer creation was rate-limited (120 per 60 s, the website's own limit), so those pairs were skipped and 42 were compared. Every route still has ≥ 10 twins.
-- The lab sets billing rules through the website (`PATCH /api/projects`) and waits out a 429 Retry-After.
+- **Real demand twins (root 2026-12-16):** the lab makes undemanded lines the website's own way. A v2 booking's only other-charge line is GST, timed "stage" when the booking has a plan, and every existing plan bills 10 % at booking, so the line is always demanded at booking.
+  - So the lab creates, per tower, a plan through **Masters → Tower payment plans** (`POST /api/tower-payment-plans`): "Lab: all on the last stage", 100 % on the tower's last stage, nothing due at booking.
+  - Twins booked on that plan raise 0 %, so their GST line stays undemanded until the Owner demands it by hand, which is the route under test.
+  - On a tower whose last stage is already done, the line is demanded at booking, and those pairs count as refusals.
+  - This is on the lab copy only.
+- `enough()` waits out the website's customer limit (120 per 60 s) and tops up, so every part gets its full count.
 
 ## Website observations (recorded, not fixed: neither is a security or money leak)
 - **WB-L1a:** the old `agreement-signed` action can never mark a `p5_first` booking. Its body has no paper field, and REQ-535 needs the signed copy. This is by design ("also via the old action"); the app gives the same 422.
 - **WB-L1b:** `other-charges/demand` can't succeed on any current booking. A v2 booking's only other-charge line (GST) is raised at booking or by stage, so the route is refused ALREADY_DEMANDED. Preview has 0 undemanded lines on Active bookings. The success path only exists for lines from the older booking model. The app passes on the website's 409 unchanged.
+
+- **WB-L1c (recorded, not fixed: no money or security leak):** the FIN-2 insight "X brought the most: N %" picks by row order when two payment modes tie (here NEFT / RTGS and Cheque at 50 % each). The same data can then read "NEFT / RTGS brought the most" on one copy and "Cheque brought the most" on the other. The rows, amounts and shares are equal, and every other difference in that run is order-only (tied sort keys). The 12 Q-1573 differences are all this one sentence: FIN-2 views × 2 people × JSON / PDF / xlsx. The L1 writes don't change payment modes, so this is the tie in the lab copy's own data.
 
 ## Suite
 - See the tail of this file (one full suite, 4 shards).
