@@ -47,7 +47,7 @@ def double(a, L, key, other) -> dict:
         ids = [first.json().get("book_id")]
         rs = [first, post(L, a.after, key, body, k)]
         with ThreadPoolExecutor(3) as ex:
-            rs += list(ex.map(lambda _: post(L, a.after, key, body, k), range(3)))
+            rs += list(ex.map(lambda _, k=k: post(L, a.after, key, body, k), range(3)))
         for x in rs:
             R["statuses"][str(x.status_code)] = R["statuses"].get(str(x.status_code), 0) + 1
             R["replays_marked"] += x.headers.get("Idempotent-Replay") == "true"
