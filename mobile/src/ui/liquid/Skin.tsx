@@ -1,7 +1,7 @@
 // AP-UI5: the liquid skin drawn on every glass surface, behind its content (highlights never sit on digits):
 // inner refraction, a caustic glow in the section accent, the bevel, the crescent specular + specular points,
 // and the thin iridescent rim (REQ-1540). One SVG, sized once on layout; nothing animates here.
-import { useState } from "react";
+import { memo, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Svg, {
   Circle,
@@ -15,7 +15,8 @@ import Svg, {
 
 import { nextId, useLiquid } from "./tokens";
 
-export function LiquidSkin({
+// A-UI5-r1: memoized; its props are plain values, so a parent re-render does not redraw the SVG.
+export const LiquidSkin = memo(function LiquidSkin({
   radius = 22,
   accent,
   strength = 1,
@@ -161,4 +162,4 @@ export function LiquidSkin({
       )}
     </View>
   );
-}
+});
