@@ -286,15 +286,22 @@ async def paginate_tail_last(coll, query: dict, params: "ListParams", sort, tail
     proj = {"_id": 0} | (kw.get("projection") or {})
     if params.fields:
         proj = {"_id": 0, "id": 1, **{f.strip(): 1 for f in params.fields.split(",") if f.strip()}}
-    items = []
+    items, key = [], sort[0][0] if sort else "id"
     if start < n_head:
         items = await coll.find(head, proj).sort(sort).skip(start).limit(size).to_list(size)
+    n_from_head = len(items)
     if len(items) < size:
         skip = max(0, start - n_head)
         items += await coll.find(rest, proj).sort(sort).skip(skip).limit(size - len(items)).to_list(size - len(items))
     total = n_head + await coll.count_documents(rest)
+    nxt = None  # page mode hands off to cursor mode, as paginate does
+    if items and start + len(items) < total:
+        if n_from_head == len(items):
+            nxt = _enc_cursor(items[-1], key) if start + len(items) < n_head else "T."
+        else:
+            nxt = "T." + _enc_cursor(items[-1], key)
     return {"items": items, "total": total, "total_estimated": False, "page": params.page, "page_size": size,
-            "next_cursor": None}  # fmt: skip
+            "next_cursor": nxt}  # fmt: skip
 
 
 async def _tail_start(coll, rest: dict, sort) -> str | None:
