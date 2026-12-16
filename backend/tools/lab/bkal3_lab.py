@@ -17,6 +17,7 @@ from pathlib import Path
 import bkal1_lab as L1
 from bka3c_lab import PIN, twin_flats
 from bka5a_lab import (
+    BD,
     MAPK,
     TODAY,
     S,
@@ -31,6 +32,7 @@ from bka5a_lab import (
     settle,
     setup,
     strip_via,
+    twin_customers,
 )
 from bkal1_lab import enough, gaps, pay
 from bkal2_lab import LK, UL, billed, due, phones, state
@@ -238,9 +240,18 @@ def races(L, n=50) -> dict:
         per[b["block_id"]] = per.get(b["block_id"], 0) + 1
     comp = []  # the towers made done for complete (the fullest first), apart from transfer / refund pay
     for blk in sorted(per, key=lambda x: -per[x]):
-        if sum(per[x] for x in comp) >= 2 * n + 15:
+        if sum(per[x] for x in comp) >= 2 * n + 70:  # ~2 in 3 of the copy's own bookings can be paid up
             break
         comp.append(blk)
+    free = list(L.db.flats.find({"company_id": L.home, "status": "Available", "block_id": {"$nin": comp}},
+                                {"_id": 0, "id": 1}).sort("id", 1))[10:]  # fmt: skip  # 10 stay free (transfer targets)
+    for i, f in enumerate(free):  # single bookings on the rest (the pool for transfer / refund pay)
+        c = twin_customers(L, 500 + i)[0]
+        if "id" in c:
+            L.web("/bookings", "owner", {"booking_date": BD, "plan_acceptance_mode": "In person", "price": {"p5": 0},
+                                         "flat_id": f["id"], "customer_id": c["id"]})  # fmt: skip
+        else:
+            time.sleep(61)
     pool = [b["id"] for b in L.db.bookings.find({**act, "block_id": {"$nin": comp}}, {"id": 1}).sort("id", 1)]
     bids = [b for b in bids if b in pool] + [b for b in pool if b not in bids]  # lab twins first, then the copy's own
     out["pools"] = {"pairs": len(ps), "complete_towers": len(comp), "complete_bookings": sum(per[x] for x in comp),
