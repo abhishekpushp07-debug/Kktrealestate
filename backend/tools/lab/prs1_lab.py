@@ -7,7 +7,20 @@ import argparse
 import json
 import uuid
 
-from oa2_common import V1, Lab
+from oa2_common import V1, Lab, wait
+
+
+def keys_of(x) -> set:
+    if isinstance(x, dict):
+        return set(x) | set().union(*(keys_of(v) for v in x.values()))
+    return set().union(*(keys_of(v) for v in x)) if isinstance(x, list) else set()
+
+
+def call(L, *a):
+    while True:
+        st, js, r = L.call(*a)
+        if not wait(r):  # 429: the owner-app read limit, wait its Retry-After
+            return st, js, r
 
 
 def main():
@@ -23,9 +36,10 @@ def main():
     R = {"flats": 0, "ready": 0, "legacy": 0, "equal": 0, "differences": [], "p5_hits": [], "statuses": {}}
     for f in L.db.flats.find({"company_id": L.home, "status": "Available", "is_active": {"$ne": False}}, {"_id": 0}):
         R["flats"] += 1
-        st, app, _ = L.call("POST", f"{V1}/sales/flats/{f['id']}/present/cost-sheet", keys["owner"], {})
+        st, app, _ = call(L, "POST", f"{V1}/sales/flats/{f['id']}/present/cost-sheet", keys["owner"], {})
         R["statuses"][str(st)] = R["statuses"].get(str(st), 0) + 1
         if st != 200:
+            R.setdefault("refused", []).append([f["flat_number"], st, app.get("code"), str(app.get("detail"))[:80]])
             continue
         if app["model"] == "3j-v2":
             R["ready"] += 1
@@ -43,9 +57,9 @@ def main():
         else:
             R["differences"].append([f["flat_number"], app["model"], web, got])
         for who, k in keys.items():
-            s2, js, _ = L.call("POST", f"{V1}/sales/flats/{f['id']}/present/cost-sheet", k, {})
-            text = json.dumps(js).lower() if s2 == 200 else ""
-            if any(x in text for x in ('"p5', "cash", "agreement_base")):
+            s2, js, _ = call(L, "POST", f"{V1}/sales/flats/{f['id']}/present/cost-sheet", k, {})
+            ks = {k.lower() for k in keys_of(js)} if s2 == 200 else set()
+            if any("p5" in k or "cash" in k or k == "agreement_base" for k in ks):
                 R["p5_hits"].append([who, f["flat_number"]])
     R["PASS"] = R["flats"] > 0 and R["equal"] == R["ready"] + R["legacy"] and not R["differences"] and not R["p5_hits"]
     json.dump(R, open(a.out, "w"), indent=1)
