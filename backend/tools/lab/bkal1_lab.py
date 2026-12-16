@@ -5,14 +5,16 @@ python tools/lab/bkal1_lab.py --base URL --db DB --out OUT [--n 48]"""
 
 import argparse
 import json
+import sys
 import threading
 import time
 import uuid
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
-import bka5a_lab as B5
+from bka3c_lab import twin_customers, twin_flats
 from bka5a_lab import (
+    BD,
     book_pairs,
     diffs,
     drop,
@@ -65,7 +67,10 @@ def enough(L, n) -> list:
         if len(out) >= n:
             break
         time.sleep(61)
-        out += book_pairs(L, n - len(out))
+        more = book_pairs(L, n - len(out))
+        if not more:  # no twin flats left (not the rate limit)
+            break
+        out += more
     return out
 
 
@@ -74,40 +79,71 @@ def undemanded(L, t) -> bool:
                for k in ("w", "a"))  # fmt: skip
 
 
+def lab_plan(L, block_id) -> str | None:
+    """The website's own way to an undemanded GST line: Masters -> Tower payment plans (POST /api/tower-payment-plans), a
+    plan with nothing due at booking — 100 % on the tower's last stage (not done yet). A booking on it raises 0 %, so its
+    'stage' GST line stays undemanded; the Owner can then demand it by hand (the route under test)."""
+    blk = L.db.blocks.find_one({"id": block_id}, {"_id": 0})
+    sp = L.db.construction_stage_plans.find_one({"block_id": block_id, "is_active": True}, {"_id": 0})
+    if not sp or not sp.get("stage_ids"):
+        return None
+    name = "Lab: all on the last stage"
+    have = L.db.payment_plans.find_one({"block_id": block_id, "name": name, "is_active": True}, {"_id": 0, "id": 1})
+    if have:
+        return have["id"]
+    body = {"project_id": blk["project_id"], "plans": [{"block_id": block_id, "name": name,
+            "rows": [{"stage_id": sp["stage_ids"][-1], "percent": 100, "due_when": "stage"}]}]}  # fmt: skip
+    st, js, _ = L.call("POST", "/api/tower-payment-plans", L.tok["owner"], body)
+    if st != 201:
+        print("plan refused", block_id, st, str(js)[:200], file=sys.stderr)
+        return None
+    return (
+        L.db.payment_plans.find_one({"block_id": block_id, "name": name, "is_active": True}, {"_id": 0, "id": 1}) or {}
+    ).get("id")
+
+
 def demand_pairs(L, n) -> list:
-    """Bookings whose GST line is still undemanded, made the website's own way: a p5_first booking in a tower with a
-    payment plan has a 'stage' GST line that follows the Account billed (3A), so while the first demands are all P5 it
-    is not demanded yet. Towers whose bookings come out already demanded (stages done) are dropped and others tried."""
-    planned = {b for b in L.db.blocks.distinct("id", {"company_id": L.home})
-               if L.db.payment_plan_assignments.find_one({"is_active": True, "$or": [{"block_id": b}, {"block_id": None,
-                   "project_id": (L.db.blocks.find_one({"id": b}) or {}).get("project_id")}]})}  # fmt: skip
-    orig, out, good = B5.twin_flats, [], 0
-    try:
-        for _ in range(5):
-            B5.twin_flats = lambda L_, k: [p for p in orig(L_, 1000) if p[0]["block_id"] in planned][:k]
-            got = enough(L, n - good)
-            for t in got:
-                ok = undemanded(L, t)
-                good += ok
-                if not ok:
-                    planned.discard(L.db.bookings.find_one({"id": t["w"]["id"]})["block_id"])
-            out += got
-            if good >= n or not planned:
-                break
-    finally:
-        B5.twin_flats = orig
+    """Twin bookings on lab_plan towers (both twins on the same new plan): real demands of an undemanded GST line."""
+    plans, out = {}, []
+    for i, (fw, fa) in enumerate(twin_flats(L, 400)):
+        if sum(undemanded(L, t) for t in out) >= n or len(out) >= 3 * n:
+            break
+        if fw["block_id"] not in plans:
+            plans[fw["block_id"]] = lab_plan(L, fw["block_id"])
+        if not plans[fw["block_id"]]:
+            continue
+        cw, ca = twin_customers(L, 100 + i)
+        if "id" not in cw or "id" not in ca:
+            time.sleep(61)  # the website's customer limit
+            continue
+        body = {
+            "booking_date": BD,
+            "plan_acceptance_mode": "In person",
+            "price": {"p5": 0},
+            "payment_plan_id": plans[fw["block_id"]],
+        }
+        got = [
+            L.web("/bookings", "owner", {**body, "flat_id": f["id"], "customer_id": c["id"]})
+            for f, c in ((fw, cw), (fa, ca))
+        ]
+        if all(g[0] == 201 for g in got):
+            out.append({"w": got[0][1], "a": got[1][1], "fw": fw, "fa": fa, "cw": cw, "ca": ca, "p5": 0})
+        else:
+            print("booking refused", [g[0] for g in got], str(got[0][1])[:200], file=sys.stderr)
     return out
 
 
 def pairs(L, n) -> list:
     """(pair, kind, refuse). Half proportional (the old agreement-signed action can mark them), half p5_first (it refuses,
     REQ-535); other-charges demand also on demand_pairs (undemanded GST lines: real demands) — the rest are refusals."""
+    rule(L, "p5_first")
+    dem = demand_pairs(L, 12)  # first: they need the plan towers' flats
     rule(L, "proportional")
     out = enough(L, n // 2)
     rule(L, "p5_first")
     out += enough(L, n - n // 2)
     base = [(t, KINDS[i % 4], i % 12 >= 8) for i, t in enumerate(out)]
-    return base + [(t, "demand", False) for t in demand_pairs(L, 12)]
+    return base + [(t, "demand", False) for t in dem]
 
 
 def twins(L, n) -> dict:
@@ -213,7 +249,7 @@ def main():
     ap.add_argument("--base", required=True)
     ap.add_argument("--db", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--n", type=int, default=60)
+    ap.add_argument("--n", type=int, default=52)
     ap.add_argument("--part", choices=("twins", "races", "p5"), default="twins")
     a = ap.parse_args()
     L = setup(a)
