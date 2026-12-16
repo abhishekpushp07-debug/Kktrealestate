@@ -62,7 +62,7 @@ def do(L, via, who, wid, verb, reason="lab decision") -> tuple[int, dict]:
     return (L.web(path, who, body) if via == "web" else L.app(path, who, body, pin=verb == "approve"))[:2]
 
 
-def due(L, bids, cap=60) -> None:
+def due(L, bids, cap=20) -> None:
     """Until the new bookings' booking-stage bill has landed (the website raises it just after the booking)."""
     t = time.time()
     while time.time() - t < cap:
