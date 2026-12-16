@@ -496,7 +496,9 @@ def main():
     L = setup(a)
     L1.rule(L, "proportional")
     since = datetime.now(UTC).isoformat()
-    parts = {"twins": lambda: twins(L, a.n), "races": lambda: races(L, ("transfer", "refund_pay")), "races_complete": lambda: races(L, ("complete",)), "p5": lambda: {"p5": p5(L), "deny": deny(L)}, "lock": lambda: lock(L)}  # fmt: skip
+    parts = {"twins": lambda: twins(L, a.n), "races": lambda: races(L, ("transfer", "refund_pay")),
+             "races_complete": lambda: races(L, ("complete",)), "p5": lambda: {"p5": p5(L), "deny": deny(L)},
+             "lock": lambda: lock(L)}  # fmt: skip
     out = parts[a.part]()
     if a.part == "p5":
         out["PASS"] = out["p5"]["PASS"] and out["deny"]["PASS"]

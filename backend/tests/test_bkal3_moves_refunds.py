@@ -1,5 +1,5 @@
 """BKA-LIFE L3: transfer, swap and complete (the L1 factory) and refund pay call the website's own handlers with
-nothing of their own but the right, the body and the PIN stamp; the two refund reads take the website's right."""
+nothing of their own but the right, the body and the PIN stamp; the refunds list takes the website's right (the booking refunds read is BKA3d's)."""
 
 import ast
 import inspect
@@ -16,7 +16,7 @@ ROUTES = {
 }
 
 
-def test_the_six_routes_are_mounted():
+def test_the_l3_routes_are_mounted():  # the booking refunds read: BKA3d's
     from server import app
 
     have = {(m, r.path) for r in app.routes for m in getattr(r, "methods", ())}

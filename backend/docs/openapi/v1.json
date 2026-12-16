@@ -46747,8 +46747,7 @@
   },
   "/api/owner-app/v1/sales/bookings/{booking_id}/refunds": {
    "get": {
-    "description": "GET /api/bookings/{id}/refunds (finance.refund.view).",
-    "operationId": "booking_refunds_api_owner_app_v1_sales_bookings__booking_id__refunds_get",
+    "operationId": "refunds_api_owner_app_v1_sales_bookings__booking_id__refunds_get",
     "parameters": [
      {
       "in": "path",
@@ -46757,6 +46756,22 @@
       "schema": {
        "title": "Booking Id",
        "type": "string"
+      }
+     },
+     {
+      "in": "query",
+      "name": "part",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Part"
       }
      }
     ],
@@ -46780,7 +46795,7 @@
       "description": "Validation Error"
      }
     },
-    "summary": "Booking Refunds",
+    "summary": "Refunds",
     "tags": [
      "owner-app"
     ]

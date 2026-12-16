@@ -1,5 +1,5 @@
-"""BKA-LIFE L3 (MASTER_PLAN P14): refunds on the owner-app API — the booking's refunds, the refunds list and refund pay
-(+ PIN), under /api/owner-app/v1/sales/…. Thin wrappers (BKA D1) over routers/bookings.py and routers/propagation.py,
+"""BKA-LIFE L3 (MASTER_PLAN P14): refunds on the owner-app API — the refunds list and refund pay (+ PIN), under
+/api/owner-app/v1/sales/…. The booking's refunds read is BKA3d's (owner_app_booking_read). Thin wrappers (BKA D1) over routers/propagation.py,
 called in-process untouched, with the website's own body model and rights; the handler's own order of checks gives the
 website's exact refusal. Reads: the reader lane. Pay: the writer lane (owner-app idempotency, `after.via = owner_app`)
 and the PIN stamp (D3), spent per attempt that reaches the handler. Transfer, swap and complete are in
@@ -7,7 +7,6 @@ owner_app_lifecycle (the L1 factory). No refund or money logic here."""
 
 from fastapi import APIRouter, Depends, Query, Request
 
-from routers import bookings as BK
 from routers import propagation as PR
 from routers.owner_app import reader, web_user
 from routers.owner_app_booking_read import jsonable, sent
@@ -18,14 +17,6 @@ from routers.owner_app_writer import model, run, writer
 
 router = APIRouter(prefix="/owner-app/v1/sales", tags=["owner-app"])
 VIEW = "finance.refund.view"
-
-
-@router.get("/bookings/{booking_id}/refunds")
-async def booking_refunds(booking_id: str, d=Depends(reader)):
-    """GET /api/bookings/{id}/refunds (finance.refund.view)."""
-    wu = web_user(d[1])
-    need(wu, VIEW)
-    return sent(jsonable(await BK.booking_refunds(booking_id, user=wu)))
 
 
 @router.get("/refunds")

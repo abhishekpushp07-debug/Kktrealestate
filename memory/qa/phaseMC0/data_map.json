@@ -42177,12 +42177,6 @@
   },
   {
    "method": "GET",
-   "path": "/api/owner-app/v1/sales/bookings/{booking_id}/refunds",
-   "module": "routers.owner_app_refunds",
-   "name": "booking_refunds"
-  },
-  {
-   "method": "GET",
    "path": "/api/owner-app/v1/sales/refunds",
    "module": "routers.owner_app_refunds",
    "name": "refunds"

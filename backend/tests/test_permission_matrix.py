@@ -95,7 +95,6 @@ OPEN_EXACT = {
     "/api/owner-app/v1/sales/bookings/{booking_id}/transfer",  # BKA-LIFE L3
     "/api/owner-app/v1/sales/bookings/{booking_id}/swap",
     "/api/owner-app/v1/sales/bookings/{booking_id}/complete",
-    "/api/owner-app/v1/sales/bookings/{booking_id}/refunds",
     "/api/owner-app/v1/sales/refunds",
     "/api/owner-app/v1/sales/refunds/{refund_id}/pay",
     "/api/health",

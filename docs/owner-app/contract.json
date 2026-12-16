@@ -641,10 +641,17 @@
    "method": "GET",
    "path": "/api/owner-app/v1/sales/bookings/{booking_id}/refunds",
    "live": true,
-   "response": {
-    "…": "the website's GET /api/bookings/{id}/refunds answer"
+   "query": {
+    "part": "string|null (the next part; null on the last)"
    },
-   "notes": "BKA-LIFE L3: finance.refund.view."
+   "response": {
+    "items": [
+     "refunds"
+    ],
+    "total": "integer",
+    "next_part": "string|null (the next part; null on the last)"
+   },
+   "notes": "finance.refund.view. Reader lane (README §19): ≤ 60 KB an answer; long lists come in parts (send next_part back as ?part=); every part carries the whole answer's other keys unchanged; the lists joined are the website's."
   },
   "payments_list": {
    "method": "GET",
