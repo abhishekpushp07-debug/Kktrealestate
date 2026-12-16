@@ -67,3 +67,78 @@
 - **Changes**: VARIANT flag, store login/PIN pad/shield, store Settings links, app.config.js per variant, monogram assets, README Variants, qa/apv proof + screenshots
 - **Files modified**: src/config.ts, src/monogram.tsx, src/store.tsx, app/index.tsx, app/_layout.tsx, app/settings.tsx, app.config.js, assets/store/*, README.md, qa/apv/*
 - **Web files referenced**: frontend/public/kkt-monogram.svg (read only)
+
+## Iteration 9: AP-UI5 Liquid Satin Glass (6 sub-step commits)
+- **Commits**: 72ee530, 6356997, 0042200, 82d7de5, 7e025f5, fd361a4, + final proof commit
+- **Date**: 2026-12-16T00:05:22Z
+- **Changes**: liquid material tokens + iridescent rim skin, Liquid Switch, Lens Tabs, silk backgrounds, skins on chips/segmented/sheets/discs, elastic thread, danger/confirm glass, screen sweep + contrast fixes, Pearl theme
+- **Files**: src/ui/liquid/*, src/{theme,motion,kit,ui,bar,report-view,filters}.tsx/ts, app/{home,settings,link,universal}.tsx, src/store.tsx, assets/liquid/*, qa/apui5/*
+- **Web files referenced**: none
+
+## A-UI5-r1: folder-sheet frame drops (perf only)
+- **Commits**: 844c853 (Home folder layer + memo body + derived-state param), 2d150ba (memo LiquidSkin), b215f32 (proof)
+- **Finding**: a tab press = setParams re-rendered all of Home twice (param effect -> setOpen); the tile path was already cheap.
+- **Result (web meter)**: tab open 14.5–16.4% -> 0–3.6%; lens press ≤4.6% in 3/3; tie-out 0 diff.
+
+## Iteration 10 — AP-W1 write foundation + Downloads
+- **Commits**: c2dabbc (write client, PIN sheet, error map), fa6523c (Downloads + Home tile), 678b09d (harness, windowed list, proof), 8d4ff8b (report)
+- **Date**: 2026-12-16T01:28Z
+- **Changes**: runWrite with key-per-action, PIN stamp + one re-ask, drop/429 retries; Downloads screen on OA-BK routes; proof in qa/apw1
+- **Files modified**: mobile/src/write/*, mobile/src/session.tsx, mobile/app/downloads.tsx, mobile/app/home.tsx, mobile/src/accents.ts, mobile/app/lab-write.tsx, mobile/qa/apw1/*
+- **Web files referenced**: none changed; backend/errors.py and OpenAPI read only
+- **Gaps**: POST /books ignores Idempotency-Key; native Open/Share needs a file module or signed URL
+
+## Iteration 11 — AP-W1-r1 (rulings on AP-W1 blockers)
+- **Commits**: 71e94b3 (85 reachable codes hand-written), 9a1aba9 (expo-file-system + expo-sharing Open/Share, cache purge), 3cca7a6 (harness → src/lab, __DEV__ require), a7a9f51 (fs dedupe ~58.0.17), 7a41180 (busy line = server reason), 4c5e78d (report)
+- **Date**: 2026-12-16T01:47Z
+- **Files modified**: mobile/src/files.ts, mobile/src/files.web.ts, mobile/src/session.tsx, mobile/app/downloads.tsx, mobile/app/lab-write.tsx, mobile/src/lab/LabWrite.tsx, mobile/src/write/{client,errorText}.ts, mobile/package.json, mobile/yarn.lock, mobile/qa/apw1/*
+- **Notes**: needs new APK (native modules); book resend unchanged until AP-W1-r2 (OABK-I1 12.0.1); disk 1.6 GB due to OABK-I1 worktrees in /root
+
+## Iteration 12 — AP-PR Present mode + staff Sales view
+- **Commits**: f053d4c, e4826a6, 6bc2e96, b2a7fd7
+- **Date**: 2026-12-16T02:25Z
+- **Changes**: app/sales/{index,[pid],tower/[bid]}.tsx, src/sales/{model,FlatSheet,PresentChrome}.tsx, src/present.tsx (provider, guard, session-only media), app/present/{index,cost-sheet}.tsx, _layout (provider, guard, bar hidden), Home Sales sheet button, write client asks PIN on PIN_REQUIRED for any write when askPin given
+- **Proof**: qa/appr (Q-1600..1603, restored flats C-1001/C-1004 status equal)
+- **Note**: phaseAPPR requirement/journeys docs missing; built from MASTER_PLAN P20/P21
+
+## Iteration 13 — AP-BK booking wizard
+- **Commits**: 61de47e, 14e6606, a79244f, af96a89, 0481249, be77c9f, 181e81b
+- **Date**: 2026-12-16T02:52Z
+- **Changes**: app/book/[fid].tsx (wizard shell, epoch-remount draft wipe, confirm with PIN + one key), src/book/{Who,Price,draft,money}.ts(x); FlatSheet "Book this flat"; filters.tsx exports WheelSheet
+- **Test data**: BK-2627-3375 (C-1402, ZZ App Test 1), BK-2627-3376 (C-1403, ZZ App Test 2) — not cancelled
+- **Gaps**: KYC (no picker module), Q-1612 (no non-P5 staff login), parking attach = master edit
+
+## Iteration AP-BK-r1 — KYC upload, reduced-motion press, Pearl header ink, 360/reduce proof
+- **Commits**: 9c2437a, 26512d5, + report commit
+- **Date**: 2026-12-16T03:14:27Z
+- **Changes**: expo-image-picker (npx expo install) + plugin perms (mic off); co-applicant KYC on Who step (init/parts sha256/complete, retry, 10 MB PDF/JPG/PNG/HEIC); Pearl Header title #1C1511; shared press no shrink under reduced motion; Q-1612 skipped (fixture missing)
+- **Files modified**: package.json, yarn.lock, app.json, src/book/kyc.ts, src/book/Kyc.tsx, src/book/Who.tsx, src/ui.tsx, qa/apbk/*
+- **Web files referenced**: frontend/src/components/common/DocumentsPanel.jsx
+
+## Iteration AP-BL — bookings list + detail (P25)
+- **Commits**: bc04aaa, 9a9c52f, 38c0adc, + report commit
+- **Date**: 2026-12-16T04:04:48Z
+- **Changes**: bookings list (search/status/project, cursor pages + parts, infinite scroll, pull-to-refresh, skeletons); detail (header, money, timeline, demands, ledger 403 text, cash band if enabled, documents via BKA5b + AP-W1 open/share, actions menu Coming soon / P26); drill booking_id → detail; P5 only with the P5 right (list, detail, flat card, wizard); fresh FlatList per filter
+- **Files modified**: app/bookings/*, src/bookings/*, src/p5.ts, app/_layout.tsx, app/home.tsx, app/report/[id].tsx, app/book/[fid].tsx, src/book/Price.tsx, src/sales/FlatSheet.tsx, qa/apbl/*
+- **Web files referenced**: frontend/src/pages/v2/Bookings.jsx, pages/BookingDetail.jsx, components/booking/{MoneyStrip,PlanTimeline,BookingParts}.jsx, components/v2/{CashBand,CustomerBits}.jsx, components/common/ThreeTotals.jsx
+
+## Iteration AP-BL-r1 + AP-W1-r2
+- **Commits**: a6ec984, 0ac0cdc, c38bdbb, 1fd7c8a, + final
+- **Date**: 2026-12-16T04:28:56Z
+- **Changes**: WP5 ruling B — removed client P5 gating (src/p5.ts gone); show-when-returned everywhere; plans refusal text in wizard; Home crash fix for empty Sales folder; Downloads: same-key resend (replays flag dropped), GET /books recent list + resume, web Content-Disposition name; downloads/sales/book routes inside the inside-only guard
+- **Files modified**: app/bookings/*, src/bookings/*, src/book/Price.tsx, app/book/[fid].tsx, src/sales/FlatSheet.tsx, app/home.tsx, app/downloads.tsx, src/files.web.ts, src/write/client.ts (comment), app/_layout.tsx, qa/apbl/*, qa/apw1/*
+- **Web files referenced**: none new (server routes owner_app_books_start.py, owner_app_present.py read)
+
+## Iteration AP-PY — payments (P26)
+- **Commits**: 69241f8, f0da3ea, 4b619b1, + report
+- **Date**: 2026-12-16T04:50:04Z
+- **Changes**: app/pay/[bid].tsx (record payment), app/cheques.tsx (cheques in hand), Actions → pay, Sales folder button, guarded routes
+- **Files modified**: app/pay/[bid].tsx, app/cheques.tsx, app/home.tsx, app/_layout.tsx, app/bookings/[id].tsx, src/bookings/Actions.tsx, qa/appy/*
+- **Web files referenced**: frontend/src/components/v2/PostPayment.jsx, pages/v2/Payments.jsx
+
+## AP-DOC (P27) — documents and customer share
+- **Commits**: 46cc326, 93836d5, e963bd7, aad7671, 382e28dd74fa9fce2cb800fd23ccc4f476200a28
+- **Date**: 2026-12-16
+- **Changes**: Send to customer (owner-app share route, one key, no PIN, link-only share sheet, live link re-sent, key ends once answered); size before opening; TOO_LARGE words; expired copy → Get a fresh copy; no-share-right 403 hides the button; booking screen resets on a new id (fixed a wrong-file bug); store web title "KKT Owner".
+- **Files modified**: src/bookings/Docs.tsx, app/bookings/[id].tsx, app/_layout.tsx, qa/apdoc/*
+- **Web files referenced**: frontend/src/pages/v2/Documents.jsx; backend routers/owner_app_documents.py, docgen.py, pdfs.py

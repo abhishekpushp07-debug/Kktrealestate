@@ -131,8 +131,10 @@ def cancel_pay_booking(c, bid) -> dict:
     b = ok(c.get(f"/bookings/{bid}"))
     rfs = [r for r in items(ok(c.get("/refunds", params={"limit": 100}))) if r.get("booking_id") == bid]
     f = ok(c.get(f"/flats/{b['flat_id']}"))
-    return {"status": b["status"], "cleared_paise": cleared, "payments": [(p.get("receipt_number"), p.get("status"), p["amount_paise"]) for p in pays],
-            "refunds": [(r.get("refund_number"), r.get("status"), r.get("amount_paise")) for r in rfs], "flat": f.get("flat_number"), "flat_status": f.get("status")}  # fmt: skip
+    paid = [(p.get("receipt_number"), p.get("status"), p["amount_paise"]) for p in pays]
+    rows = [(r.get("refund_number"), r.get("status"), r.get("amount_total_paise")) for r in rfs]
+    return {"status": b["status"], "cleared_paise": cleared, "payments": paid, "refunds": rows, "flat": f.get("flat_number"),
+            "flat_status": f.get("status")}  # fmt: skip
 
 
 def pay_booking(c) -> dict:
