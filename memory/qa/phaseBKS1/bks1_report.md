@@ -54,3 +54,11 @@ Screens that send **no sort** change from uuid order to newest first:
   and CustomerLifecycle search. All of these now show newest first.
 - The Leads "due today" and CMS unread counts use `page_size=1` for the total only, so nothing visible changes.
 - The owner app's bookings list sends `-booking_date`, so it keeps newest first and now matches the website on every page.
+
+## Full suite (one run, AFTER tree, fresh test copy)
+- 4 shards: 555 passed · 446 passed / 7 skipped · 587 passed · 465 passed / 7 skipped → **2053 passed, 14 skipped, 0 failed**.
+- `test_pagination_lossless` (a page-mode next_cursor continues in cursor mode without loss) passes: page mode hands its
+  next_cursor across the boundary into the test-row part. An earlier cut run showed that hand-off was missing; it is fixed and that run does not count.
+
+## Release
+- `VERSION` 12.0.4, merged `--no-ff` onto main (mobile commits kept), merge_check, tag `phase-release-12.0.4`, OB2 backup + restore-check.
