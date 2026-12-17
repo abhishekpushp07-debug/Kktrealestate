@@ -489,7 +489,7 @@ async def create_booking(body: BookingIn, request: Request, user: dict = Depends
 
     await booking_series.ensure_index()
     async with booking_series.serial(user["company_id"]), unit_of_work() as uow:
-        upd = await guarded_update(
+        upd = await guarded_update(  # CNT1: the flat as this write found it (a status change may have landed since the read)
             db.flats,
             {"id": flat["id"], "status": {"$in": ["Available", "Hold"]}},
             {
@@ -504,14 +504,14 @@ async def create_booking(body: BookingIn, request: Request, user: dict = Depends
                 "$inc": {"version": 1},
             },
             uow,
+            before=True,
         )
         if not upd:
             raise ApiError(409, f"Flat {flat['flat_number']} was just taken by another booking", "FLAT_NOT_AVAILABLE")
-        uow.on_rollback(
-            lambda: db.flats.update_one({"id": flat["id"]}, {"$set": {"status": flat["status"], "booking_id": None}})
-        )
-        await apply_status_delta(block["id"], project["id"], flat["status"], "Booked", uow.session)
-        uow.on_rollback(lambda: apply_status_delta(block["id"], project["id"], "Booked", flat["status"]))
+        was = upd["status"]
+        uow.on_rollback(lambda: db.flats.update_one({"id": flat["id"]}, {"$set": {"status": was, "booking_id": None}}))
+        await apply_status_delta(block["id"], project["id"], was, "Booked", uow.session)
+        uow.on_rollback(lambda: apply_status_delta(block["id"], project["id"], "Booked", was))
         if body.parking_slot_ids:
             # CR-3: status guard in the predicate — Available, or Attached to THIS flat; a concurrent booking that won
             # the slot makes modified_count fall short → 409
@@ -1434,7 +1434,8 @@ async def _cancel_booking(booking_id: str, body: CancelIn, request: Request, use
 
 
 async def _move_flat(b: dict, new_flat: dict, user: dict, ts: str, old_status: str, uow, hold=None) -> None:
-    await db.flats.update_one(
+    # CNT1: each delta from the flat as this write found it (find_one_and_update's pre-image), not from an earlier read
+    left = await db.flats.find_one_and_update(
         {"id": b["flat_id"]},
         {
             "$set": {
@@ -1446,10 +1447,13 @@ async def _move_flat(b: dict, new_flat: dict, user: dict, ts: str, old_status: s
             },
             "$inc": {"version": 1},
         },
+        projection={"_id": 0, "status": 1},
         **uow.kw(),
     )
-    await apply_status_delta(b["block_id"], b["project_id"], "Booked", old_status, uow.session)
-    await db.flats.update_one(
+    await apply_status_delta(
+        b["block_id"], b["project_id"], (left or {}).get("status", "Booked"), old_status, uow.session
+    )
+    got = await db.flats.find_one_and_update(
         {"id": new_flat["id"]},
         {
             "$set": {
@@ -1460,9 +1464,12 @@ async def _move_flat(b: dict, new_flat: dict, user: dict, ts: str, old_status: s
             },
             "$inc": {"version": 1},
         },
+        projection={"_id": 0, "status": 1},
         **uow.kw(),
     )
-    await apply_status_delta(new_flat["block_id"], new_flat["project_id"], new_flat["status"], "Booked", uow.session)
+    await apply_status_delta(
+        new_flat["block_id"], new_flat["project_id"], (got or new_flat).get("status"), "Booked", uow.session
+    )
 
 
 @router.post("/{booking_id}/transfer")
