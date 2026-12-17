@@ -234,7 +234,9 @@ def p28(c) -> dict:
         body = {"booking_id": b4, "payment_date": date.today().isoformat(), "amount": 1000, "allocation": "auto",
                 "payment_mode_id": modes["CASH"], "remarks": "AP-LC test receipt"}  # fmt: skip
         r = c.post("/payments", json=body, headers={"Idempotency-Key": str(uuid.uuid4())})
-        if r.status_code == 409 and r.json().get("code") == "BUCKET_EXCEEDS_AGREED":  # no P5 split: cash is P5 -> NEFT book entry
+        if (
+            r.status_code == 409 and r.json().get("code") == "BUCKET_EXCEEDS_AGREED"
+        ):  # no P5 split: cash is P5 -> NEFT book entry
             body |= {"payment_mode_id": modes["NEFT_RTGS"], "bank_account_id": bank,
                      "instrument": {"number": "AP-LC-T4", "date": date.today().isoformat()}}  # fmt: skip
             r = c.post("/payments", json=body, headers={"Idempotency-Key": str(uuid.uuid4())})
