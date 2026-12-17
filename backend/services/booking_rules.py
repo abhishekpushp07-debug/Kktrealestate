@@ -3,6 +3,7 @@ GET /bookings/{id}/actions so "More" shows a not-allowed action disabled with th
 
 from db import db
 from permissions import canonical
+from services import billing_rule as BR
 
 
 async def pending_cheques(booking_id: str) -> int:
@@ -45,6 +46,8 @@ async def action_reasons(b: dict, user: dict, plans_for_tower: int) -> dict:
             if not active
             else "Agreement already marked signed"
             if (b.get("plan_acceptance") or {}).get("marked_at")
+            else "Mark the agreement done on the Agreement desk, with the signed copy"
+            if BR.rule_of(b) == BR.P5_FIRST  # AGR1: this route always asks for the copy (422) on a p5_first booking
             else None
         ),
         "correct_signed": (

@@ -711,9 +711,10 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
                                    "LINK_REVOKED. Later polls after the key was given answer state approved without a token."},
             "me": {"method": "GET", "path": f"{BASE}/me", "live": True,
                    "response": {"name": "string", "role": "string", "company": {"name": "string", "code": "string"},
-                                "rights": ["string"]},
+                                "rights": ["string"], "user_id": "string"},
                    "notes": "AT2: `rights` = the person's website permission strings, sorted, read fresh (as every app "
-                            "route reads them). Show a button only when the website's can(right) would."},
+                            "route reads them). Show a button only when the website's can(right) would. "
+                            "AT3: `user_id` = the person's own id (grey out Approve on their own waiver request, as the website does)."},
             "unlock": {"method": "POST", "path": f"{BASE}/unlock", "live": True, "request": {"pin": "string"}, "response": {"ok": "boolean"},
                        "notes": "Only when the app cannot check the PIN offline; a wrong PIN returns ok:false and nothing else "
                                 "(EL1: 6/10 digits may lock (409 LOCKED) or unlock ({ok:false, unlocked:true})). "

@@ -393,6 +393,7 @@ async def me(d=Depends(device)):
         "rights": sorted(
             web_user(user)["permissions"]
         ),  # AT2 REQ-1733: the website's own list, as every app route reads it
+        "user_id": user["id"],  # AT3: the app greys out Approve on the person's own waiver request, as the website does
     }
 
 
