@@ -126,25 +126,23 @@ async def put_access(
     sets = {"role_ids": body.role_ids, "role_id": body.role_ids[0], "updated_at": now_iso()}
     if body.project_scope is not None:
         sets["project_scope"] = body.project_scope
-    await db.users.update_one({"id": user_id}, {"$set": sets, "$inc": {"version": 1}})
-    await db.user_direct_permissions.delete_many({"user_id": user_id})
-    if body.direct:
-        await db.user_direct_permissions.insert_many(
-            [
-                {
-                    "id": new_id(),
-                    "user_id": user_id,
-                    "code": canonical(d.code),
-                    "effect": d.effect,
-                    "reason": d.reason,
-                    "expires_at": d.expires_at,
-                    "granted_by": user["id"],
-                    "granted_by_name": user["name"],
-                    "created_at": now_iso(),
-                }
-                for d in body.direct
-            ]
-        )
+    # ACC1: a permission check never sees a direct deny missing (that would GRANT what the person is denied): one unit of
+    # work (a transaction where the database has them), and an order that is safe without one: each direct row is updated
+    # in place / added first, then the roles + scope change, then the codes no longer listed go.
+    from uow import unit_of_work
+
+    want = {canonical(d.code): d for d in body.direct}
+    async with unit_of_work():
+        for code, d in want.items():
+            await db.user_direct_permissions.update_one(
+                {"user_id": user_id, "code": code},
+                {"$set": {"effect": d.effect, "reason": d.reason, "expires_at": d.expires_at, "granted_by": user["id"],
+                          "granted_by_name": user["name"], "created_at": now_iso()},
+                 "$setOnInsert": {"id": new_id(), "user_id": user_id, "code": code}},
+                upsert=True,
+            )  # fmt: skip
+        await db.users.update_one({"id": user_id}, {"$set": sets, "$inc": {"version": 1}})
+        await db.user_direct_permissions.delete_many({"user_id": user_id, "code": {"$nin": list(want)}})
     await rbac.bump_version()
     rbac.invalidate(user_id)
     after = await _effective(await db.users.find_one({"id": user_id}, {"_id": 0}))

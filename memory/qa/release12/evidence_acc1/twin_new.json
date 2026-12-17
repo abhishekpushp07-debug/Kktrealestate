@@ -1,0 +1,275 @@
+{
+ "calls": [
+  200,
+  200,
+  200,
+  200,
+  200
+ ],
+ "user": {
+  "version": 6,
+  "role_id": "a5d800ed-4a47-4a50-a787-a451e37c4c85",
+  "project_scope": [],
+  "role_ids": [
+   "a5d800ed-4a47-4a50-a787-a451e37c4c85"
+  ]
+ },
+ "direct": [
+  {
+   "code": "sales.customer.export",
+   "effect": "allow",
+   "reason": "acc1 twin allow",
+   "expires_at": null
+  },
+  {
+   "code": "sales.customer.view",
+   "effect": "deny",
+   "reason": "acc1 twin deny",
+   "expires_at": null
+  }
+ ],
+ "view": {
+  "effective": [
+   "admin.audit.view",
+   "admin.definitions.view",
+   "construction.stage.view",
+   "construction.update.view",
+   "finance.demand.create",
+   "finance.demand.export",
+   "finance.demand.view",
+   "finance.ledger.export",
+   "finance.ledger.view",
+   "finance.payment.view",
+   "finance.refund.view",
+   "finance.roznamcha.view",
+   "inventory.hold.create",
+   "inventory.hold.release",
+   "masters.allocation_category.view",
+   "masters.amenity.view",
+   "masters.bank_account.view",
+   "masters.block_type.view",
+   "masters.catalogue.create",
+   "masters.catalogue.edit",
+   "masters.charge_type.view",
+   "masters.construction_stage.view",
+   "masters.document_type.view",
+   "masters.flat.view",
+   "masters.flat_type.view",
+   "masters.floor_plan.view",
+   "masters.hold_reason.view",
+   "masters.payment_mode.view",
+   "masters.payment_plan.view",
+   "masters.plc.view",
+   "masters.project.view",
+   "masters.rate_card.view",
+   "masters.specification.view",
+   "masters.stage_plan.view",
+   "ownerapp.phone.link",
+   "reports.inventory_control.view",
+   "sales.agreement.view",
+   "sales.booking.cancel",
+   "sales.booking.create",
+   "sales.booking.edit",
+   "sales.booking.export",
+   "sales.booking.view",
+   "sales.customer.create",
+   "sales.customer.edit",
+   "sales.customer.export",
+   "sales.lead.create",
+   "sales.lead.edit",
+   "sales.lead.view",
+   "sales.site_visit.cancel",
+   "sales.site_visit.complete",
+   "sales.site_visit.create",
+   "sales.site_visit.edit",
+   "sales.site_visit.export",
+   "sales.site_visit.view",
+   "service.portal.manage",
+   "service.portal.view",
+   "service.ticket.assign",
+   "service.ticket.close",
+   "service.ticket.create",
+   "service.ticket.edit",
+   "service.ticket.reopen",
+   "service.ticket.view"
+  ],
+  "role_names": [
+   "Sales"
+  ],
+  "project_scope": null
+ },
+ "audit": [
+  {
+   "action": "user.access_update",
+   "before": {
+    "name": "Neha Singh",
+    "roles": [
+     "Sales"
+    ],
+    "direct": [],
+    "effective_count": 62,
+    "project_scope": [
+     "*"
+    ]
+   },
+   "after": {
+    "name": "Neha Singh",
+    "roles": [
+     "Sales"
+    ],
+    "direct": [
+     {
+      "code": "sales.customer.view",
+      "effect": "deny"
+     }
+    ],
+    "effective_count": 61,
+    "project_scope": [
+     "*"
+    ]
+   }
+  },
+  {
+   "action": "user.access_update",
+   "before": {
+    "name": "Neha Singh",
+    "roles": [
+     "Sales"
+    ],
+    "direct": [
+     {
+      "code": "sales.customer.view",
+      "effect": "deny"
+     }
+    ],
+    "effective_count": 61,
+    "project_scope": [
+     "*"
+    ]
+   },
+   "after": {
+    "name": "Neha Singh",
+    "roles": [
+     "Sales"
+    ],
+    "direct": [
+     {
+      "code": "sales.customer.view",
+      "effect": "allow"
+     },
+     {
+      "code": "sales.customer.export",
+      "effect": "deny"
+     }
+    ],
+    "effective_count": 62,
+    "project_scope": [
+     "*"
+    ]
+   }
+  },
+  {
+   "action": "user.access_update",
+   "before": {
+    "name": "Neha Singh",
+    "roles": [
+     "Sales"
+    ],
+    "direct": [
+     {
+      "code": "sales.customer.view",
+      "effect": "allow"
+     },
+     {
+      "code": "sales.customer.export",
+      "effect": "deny"
+     }
+    ],
+    "effective_count": 62,
+    "project_scope": [
+     "*"
+    ]
+   },
+   "after": {
+    "name": "Neha Singh",
+    "roles": [
+     "Sales",
+     "tscheck-b1-self-35ba15"
+    ],
+    "direct": [
+     {
+      "code": "sales.customer.export",
+      "effect": "deny"
+     }
+    ],
+    "effective_count": 65,
+    "project_scope": [
+     "*"
+    ]
+   }
+  },
+  {
+   "action": "user.access_update",
+   "before": {
+    "name": "Neha Singh",
+    "roles": [
+     "Sales",
+     "tscheck-b1-self-35ba15"
+    ],
+    "direct": [
+     {
+      "code": "sales.customer.export",
+      "effect": "deny"
+     }
+    ],
+    "effective_count": 65,
+    "project_scope": [
+     "*"
+    ]
+   },
+   "after": {
+    "name": "Neha Singh",
+    "roles": [
+     "Sales"
+    ],
+    "direct": [],
+    "effective_count": 62,
+    "project_scope": [
+     "2c3129d0-ec03-43e1-b25b-521e174e0755"
+    ]
+   }
+  },
+  {
+   "action": "user.access_update",
+   "before": {
+    "name": "Neha Singh",
+    "roles": [
+     "Sales"
+    ],
+    "direct": [],
+    "effective_count": 62,
+    "project_scope": [
+     "2c3129d0-ec03-43e1-b25b-521e174e0755"
+    ]
+   },
+   "after": {
+    "name": "Neha Singh",
+    "roles": [
+     "Sales"
+    ],
+    "direct": [
+     {
+      "code": "sales.customer.view",
+      "effect": "deny"
+     },
+     {
+      "code": "sales.customer.export",
+      "effect": "allow"
+     }
+    ],
+    "effective_count": 62,
+    "project_scope": []
+   }
+  }
+ ]
+}
