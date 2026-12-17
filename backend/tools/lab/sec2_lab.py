@@ -216,7 +216,9 @@ class T:
         r = self.L.db.refunds.find_one({"company_id": self.L.home, "status": "Pending", "project_id": p,
                                         "id": {"$nin": list(self.used)}})  # fmt: skip
         if not r:
+            self.L.cache.setdefault(p, {}).pop("payb", None)  # its own booking: the one cancelled here is not reused
             b, _pay = self.paid(p)
+            self.L.cache[p].pop("payb", None)
             res = self.L.app(
                 f"/bookings/{b['id']}/cancel", "owner", {"reason": "sec2 refund", "refund": 20000, "deduction": 0}
             )
