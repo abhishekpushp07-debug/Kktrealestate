@@ -1,0 +1,1097 @@
+{
+ "summary": {
+  "360/home": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "360/folder_money": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "360/report_fin1": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "360/sales_projects": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "360/sales_towers": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "360/sales_grid": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "360/flat_sheet": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "360/book_who": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "360/bookings": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "360/booking_detail": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "360/booking_lower": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "360/actions_sheet": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "360/pay": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "360/cheques": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "360/downloads": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "360/life_transfer": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "360/life_cancel": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "360/life_waiver": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "360/settings": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "360/universal": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "360/present": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "390/home": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "390/folder_money": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "390/report_fin1": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "390/sales_projects": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "390/sales_towers": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "390/sales_grid": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "390/flat_sheet": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "390/book_who": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "390/bookings": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "390/booking_detail": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "390/booking_lower": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "390/actions_sheet": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "390/pay": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "390/cheques": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "390/downloads": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "390/life_transfer": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "390/life_cancel": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "390/life_waiver": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "390/settings": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "390/universal": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "390/present": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "412/home": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "412/folder_money": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "412/report_fin1": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "412/sales_projects": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "412/sales_towers": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "412/sales_grid": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "412/flat_sheet": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "412/book_who": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "412/bookings": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "412/booking_detail": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "412/booking_lower": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "412/actions_sheet": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "412/pay": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "412/cheques": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "412/downloads": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "412/life_transfer": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "412/life_cancel": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "412/life_waiver": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "412/settings": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "412/universal": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  },
+  "412/present": {
+   "small": 0,
+   "noid": 0,
+   "nolabel": 0,
+   "clipped": 0,
+   "low_contrast": 0,
+   "overflow": false
+  }
+ },
+ "detail": {
+  "360/home": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 32
+  },
+  "360/folder_money": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 13
+  },
+  "360/report_fin1": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 28
+  },
+  "360/sales_projects": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 29
+  },
+  "360/sales_towers": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 14
+  },
+  "360/sales_grid": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 84
+  },
+  "360/flat_sheet": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 35
+  },
+  "360/book_who": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 7
+  },
+  "360/bookings": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 26
+  },
+  "360/booking_detail": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 30
+  },
+  "360/booking_lower": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 22
+  },
+  "360/actions_sheet": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 19
+  },
+  "360/pay": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 16
+  },
+  "360/cheques": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 13
+  },
+  "360/downloads": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 26
+  },
+  "360/life_transfer": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 81
+  },
+  "360/life_cancel": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 17
+  },
+  "360/life_waiver": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 8
+  },
+  "360/settings": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 23
+  },
+  "360/universal": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 13
+  },
+  "360/present": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 21
+  },
+  "390/home": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 36
+  },
+  "390/folder_money": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 13
+  },
+  "390/report_fin1": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 28
+  },
+  "390/sales_projects": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 31
+  },
+  "390/sales_towers": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 14
+  },
+  "390/sales_grid": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 84
+  },
+  "390/flat_sheet": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 35
+  },
+  "390/book_who": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 7
+  },
+  "390/bookings": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 27
+  },
+  "390/booking_detail": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 30
+  },
+  "390/booking_lower": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 24
+  },
+  "390/actions_sheet": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 19
+  },
+  "390/pay": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 16
+  },
+  "390/cheques": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 13
+  },
+  "390/downloads": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 27
+  },
+  "390/life_transfer": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 81
+  },
+  "390/life_cancel": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 17
+  },
+  "390/life_waiver": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 8
+  },
+  "390/settings": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 23
+  },
+  "390/universal": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 13
+  },
+  "390/present": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 21
+  },
+  "412/home": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 36
+  },
+  "412/folder_money": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 13
+  },
+  "412/report_fin1": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 28
+  },
+  "412/sales_projects": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 31
+  },
+  "412/sales_towers": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 14
+  },
+  "412/sales_grid": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 84
+  },
+  "412/flat_sheet": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 35
+  },
+  "412/book_who": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 7
+  },
+  "412/bookings": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 27
+  },
+  "412/booking_detail": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 30
+  },
+  "412/booking_lower": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 25
+  },
+  "412/actions_sheet": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 19
+  },
+  "412/pay": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 16
+  },
+  "412/cheques": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 13
+  },
+  "412/downloads": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 27
+  },
+  "412/life_transfer": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 82
+  },
+  "412/life_cancel": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 17
+  },
+  "412/life_waiver": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 8
+  },
+  "412/settings": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 23
+  },
+  "412/universal": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 13
+  },
+  "412/present": {
+   "overflow": false,
+   "small": [],
+   "noid": [],
+   "nolabel": [],
+   "clipped": [],
+   "low_contrast": [],
+   "texts": 21
+  }
+ },
+ "console": [
+  [
+   360,
+   "error",
+   "Failed to load resource: the server responded with a status of 503 ()",
+   "0c-0ce8-4fe6-8c46-7b552afe0d8a/192a004018544916a0485300e08b4925?s=d2da381c07a613e34a80b166"
+  ],
+  [
+   390,
+   "error",
+   "Failed to load resource: the server responded with a status of 503 ()",
+   "0c-0ce8-4fe6-8c46-7b552afe0d8a/192a004018544916a0485300e08b4925?s=d2da381c07a613e34a80b166"
+  ],
+  [
+   412,
+   "error",
+   "Failed to load resource: the server responded with a status of 503 ()",
+   "0c-0ce8-4fe6-8c46-7b552afe0d8a/192a004018544916a0485300e08b4925?s=d2da381c07a613e34a80b166"
+  ]
+ ]
+}

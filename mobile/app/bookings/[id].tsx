@@ -77,7 +77,7 @@ export default function BookingDetail() {
     ]).then(([d0, t0, l0, c0, a0, r0, [m0, w0]]) => [d0, t0, l0, c0, a0, r0, m0, w0] as const);
     if (!live.current || idNow.current !== id) return; // an answer for the last booking no longer counts
     setBusy(false);
-    if (!d.ok) return setNote(textOf(d.reaction, "This booking could not be opened."));
+    if (!d.ok) return setNote(textOf(d.reaction, "This booking could not be opened. Check the connection and pull down to try again."));
     const denied = (x: { ok: boolean; reaction?: { kind: string } }) => !x.ok && x.reaction?.kind === "denied";
     const next: Got = {
       b: d.data,

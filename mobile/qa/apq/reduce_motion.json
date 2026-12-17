@@ -1,0 +1,14 @@
+{
+ "reduce": {
+  "home_enter": 0,
+  "folder_sheet": 0,
+  "actions_sheet": 0,
+  "life_form": 0
+ },
+ "motion_on": {
+  "home_enter": 11,
+  "folder_sheet": 6,
+  "actions_sheet": 3,
+  "life_form": 3
+ }
+}

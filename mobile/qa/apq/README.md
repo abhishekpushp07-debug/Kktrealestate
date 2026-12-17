@@ -47,3 +47,34 @@ Evidence: `calls_before.json`, `calls_after.json` (every call: time, method, pat
 | JRN | Result | Evidence |
 |---|---|---|
 | JRN-1115 | **PASS** | C-1102 (Available) by `/book/{id}` → Confirm "Flat" = **C-1102**; by the grid's link (`?number=`) = **C-1102**; server card = C-1102. Confirm never pressed: 0 booking POSTs. `q2.json`, `q2_direct_link_confirm.jpeg`, `q2_from_grid_confirm.jpeg` |
+
+## 4. AP-Q3 (tag `phase-apq3`): the sweep over every screen and sheet
+Tools (all read-only, Owner phone, Expo web build): `sweep.py` (layout / targets / contrast / labels / testIDs per
+view, contrast measured on the screenshot's real pixels behind each text), `states.py` (slow / offline / 500 / empty
+answers changed in the browser), `session10.py` (a 10-minute session), `reduce.py`, `frames.py`.
+
+**Fixed:**
+- Tap targets ≥ 44: `Chip` (40 → 44 high: every filter, mode, plan and picker chip), the segmented control (38 → 44),
+  `Fit` figures (a figure without a short form is no longer its own target, so a tap reaches its card; a long-press
+  figure gets `hitSlop` 12 above and below). Switches already had `hitSlop` 8 (66×34 → 82×50).
+- Labels on icon-only buttons: the Home settings button ("Settings"), every sheet's backdrop ("Close", role button),
+  the "Reduce motion in app" switch.
+- States in plain English: empty projects / towers / tower grid / payment modes / transfer picker towers now say so
+  ("No projects to show yet." …); the payment and lifecycle screens show a loading sign before their first read;
+  "Not loaded." → "Not loaded. Check the connection and try again." (Sales, flat card, Present, payment); the booking
+  screens' offline answer says to check the connection.
+- Console: the web build's Reanimated "Selected easing is not currently supported on web" warning (132 in 10 min,
+  from the list-row entrance) — the web build no longer asks for that easing (native unchanged).
+- Frames: the transfer form's tower grid mounts 4 floors per frame (one run was 9.64 % dropped).
+
+| Q / JRN | Result | Numbers |
+|---|---|---|
+| Q-1678 | **PASS** | 21 views (every screen + Home folder sheet, flat card, Actions sheet, Present, 3 lifecycle forms, booking lower half) × 360 / 390 / 412 = **63 views: 0 overflow, 0 targets < 44, 0 contrast < 4.5:1 (3:1 large), 0 icon-only buttons without a label, 0 interactive elements without a testID, 0 cut-off texts** (`sweep_light.json`, `sweep_light_*.jpeg`; before the fixes, at 390: the chips, segments, small figures and switches were under 44, and the settings button, the reduce-motion switch and the sheet backdrops had no label). Reduce-motion: moving elements in 700 ms after Home / folder sheet / Actions sheet / a form opens = **0 / 0 / 0 / 0** (motion on: 11 / 6 / 3 / 3), `reduce_motion.json` |
+| Q-1679 | **PASS** | 16 screens × slow / offline / 500 / empty = 64: **0 blank, 0 raw codes, 0 stuck loaders**; the loading sign shows within 0.7 s on every screen that reads (Home / Universal show their cached figures, wizard step 1 reads nothing). `states.json`, `states_*.jpeg` |
+| Q-1680 | Must **PASS**, Plan 4 of 5 | dropped frames, 3 runs: Home → report 5.77 / 4.64 / 4.61 %, grid scroll 0 / 0 / 0, wizard 0 / 0 / 0, booking detail 0 / 0 / 0, lifecycle sheet 0.95 / 0 / 0.48 (`q1680_frames.json`). Home → report is above the 5 % plan in one run (its first chart frame; the report list is already virtualised) |
+| 10-minute session | **PASS** | 600 s, 209 steps over every screen: **0 console errors, 0 warnings, 0 page errors** (`session10.json`) |
+| JRN-1116 | **PASS** | as Q-1678 + the session |
+| JRN-1117 | **PASS** | as Q-1679 |
+
+**Server finding:** Present's project photo `/api/public/project-photo/…` answers **503** (Present still shows; the
+browser logs the failed image once per Present open). Not an app call to fix.

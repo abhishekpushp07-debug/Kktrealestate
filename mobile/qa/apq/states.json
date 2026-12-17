@@ -1,0 +1,402 @@
+{
+ "slow/home": {
+  "words": 457,
+  "said": null,
+  "raw": [],
+  "stuck": [],
+  "loading_shown": false
+ },
+ "slow/report_fin1": {
+  "words": 1065,
+  "said": null,
+  "raw": [],
+  "stuck": [],
+  "loading_shown": true
+ },
+ "slow/sales_projects": {
+  "words": 326,
+  "said": null,
+  "raw": [],
+  "stuck": [],
+  "loading_shown": true
+ },
+ "slow/sales_towers": {
+  "words": 157,
+  "said": null,
+  "raw": [],
+  "stuck": [],
+  "loading_shown": true
+ },
+ "slow/sales_grid": {
+  "words": 602,
+  "said": null,
+  "raw": [],
+  "stuck": [],
+  "loading_shown": true
+ },
+ "slow/book": {
+  "words": 127,
+  "said": null,
+  "raw": [],
+  "stuck": [],
+  "loading_shown": false
+ },
+ "slow/bookings": {
+  "words": 1783,
+  "said": null,
+  "raw": [],
+  "stuck": [],
+  "loading_shown": true
+ },
+ "slow/booking_detail": {
+  "words": 5191,
+  "said": null,
+  "raw": [],
+  "stuck": [],
+  "loading_shown": true
+ },
+ "slow/pay": {
+  "words": 292,
+  "said": null,
+  "raw": [],
+  "stuck": [],
+  "loading_shown": true
+ },
+ "slow/cheques": {
+  "words": 173,
+  "said": null,
+  "raw": [],
+  "stuck": [],
+  "loading_shown": true
+ },
+ "slow/downloads": {
+  "words": 1023,
+  "said": null,
+  "raw": [],
+  "stuck": [],
+  "loading_shown": true
+ },
+ "slow/life_transfer": {
+  "words": 908,
+  "said": null,
+  "raw": [],
+  "stuck": [],
+  "loading_shown": true
+ },
+ "slow/life_cancel": {
+  "words": 562,
+  "said": "Nothing",
+  "raw": [],
+  "stuck": [],
+  "loading_shown": true
+ },
+ "slow/life_refund": {
+  "words": 238,
+  "said": "waiting",
+  "raw": [],
+  "stuck": [],
+  "loading_shown": true
+ },
+ "slow/settings": {
+  "words": 290,
+  "said": "connection",
+  "raw": [],
+  "stuck": [],
+  "loading_shown": true
+ },
+ "slow/universal": {
+  "words": 213,
+  "said": null,
+  "raw": [],
+  "stuck": [],
+  "loading_shown": false
+ },
+ "offline/home": {
+  "words": 457,
+  "said": null,
+  "raw": [],
+  "stuck": []
+ },
+ "offline/report_fin1": {
+  "words": 247,
+  "said": "Offline",
+  "raw": [],
+  "stuck": []
+ },
+ "offline/sales_projects": {
+  "words": 118,
+  "said": "connection",
+  "raw": [],
+  "stuck": []
+ },
+ "offline/sales_towers": {
+  "words": 95,
+  "said": "connection",
+  "raw": [],
+  "stuck": []
+ },
+ "offline/sales_grid": {
+  "words": 82,
+  "said": "Not found",
+  "raw": [],
+  "stuck": []
+ },
+ "offline/book": {
+  "words": 127,
+  "said": null,
+  "raw": [],
+  "stuck": []
+ },
+ "offline/bookings": {
+  "words": 135,
+  "said": "try again",
+  "raw": [],
+  "stuck": []
+ },
+ "offline/booking_detail": {
+  "words": 67,
+  "said": "could not",
+  "raw": [],
+  "stuck": []
+ },
+ "offline/pay": {
+  "words": 88,
+  "said": "connection",
+  "raw": [],
+  "stuck": []
+ },
+ "offline/cheques": {
+  "words": 77,
+  "said": "try again",
+  "raw": [],
+  "stuck": []
+ },
+ "offline/downloads": {
+  "words": 131,
+  "said": "try again",
+  "raw": [],
+  "stuck": []
+ },
+ "offline/life_transfer": {
+  "words": 76,
+  "said": "could not",
+  "raw": [],
+  "stuck": []
+ },
+ "offline/life_cancel": {
+  "words": 74,
+  "said": "could not",
+  "raw": [],
+  "stuck": []
+ },
+ "offline/life_refund": {
+  "words": 70,
+  "said": "could not",
+  "raw": [],
+  "stuck": []
+ },
+ "offline/settings": {
+  "words": 290,
+  "said": "connection",
+  "raw": [],
+  "stuck": []
+ },
+ "offline/universal": {
+  "words": 213,
+  "said": null,
+  "raw": [],
+  "stuck": []
+ },
+ "error/home": {
+  "words": 457,
+  "said": null,
+  "raw": [],
+  "stuck": []
+ },
+ "error/report_fin1": {
+  "words": 247,
+  "said": "Offline",
+  "raw": [],
+  "stuck": []
+ },
+ "error/sales_projects": {
+  "words": 118,
+  "said": "connection",
+  "raw": [],
+  "stuck": []
+ },
+ "error/sales_towers": {
+  "words": 95,
+  "said": "connection",
+  "raw": [],
+  "stuck": []
+ },
+ "error/sales_grid": {
+  "words": 82,
+  "said": "Not found",
+  "raw": [],
+  "stuck": []
+ },
+ "error/book": {
+  "words": 127,
+  "said": null,
+  "raw": [],
+  "stuck": []
+ },
+ "error/bookings": {
+  "words": 135,
+  "said": "try again",
+  "raw": [],
+  "stuck": []
+ },
+ "error/booking_detail": {
+  "words": 67,
+  "said": "could not",
+  "raw": [],
+  "stuck": []
+ },
+ "error/pay": {
+  "words": 88,
+  "said": "connection",
+  "raw": [],
+  "stuck": []
+ },
+ "error/cheques": {
+  "words": 77,
+  "said": "try again",
+  "raw": [],
+  "stuck": []
+ },
+ "error/downloads": {
+  "words": 131,
+  "said": "try again",
+  "raw": [],
+  "stuck": []
+ },
+ "error/life_transfer": {
+  "words": 76,
+  "said": "could not",
+  "raw": [],
+  "stuck": []
+ },
+ "error/life_cancel": {
+  "words": 74,
+  "said": "could not",
+  "raw": [],
+  "stuck": []
+ },
+ "error/life_refund": {
+  "words": 70,
+  "said": "could not",
+  "raw": [],
+  "stuck": []
+ },
+ "error/settings": {
+  "words": 290,
+  "said": "connection",
+  "raw": [],
+  "stuck": []
+ },
+ "error/universal": {
+  "words": 213,
+  "said": null,
+  "raw": [],
+  "stuck": []
+ },
+ "empty/home": {
+  "words": 457,
+  "said": null,
+  "raw": [],
+  "stuck": []
+ },
+ "empty/report_fin1": {
+  "words": 1064,
+  "said": null,
+  "raw": [],
+  "stuck": []
+ },
+ "empty/sales_projects": {
+  "words": 95,
+  "said": "No projects to show yet.",
+  "raw": [],
+  "stuck": []
+ },
+ "empty/sales_towers": {
+  "words": 78,
+  "said": "No towers in this project yet.",
+  "raw": [],
+  "stuck": []
+ },
+ "empty/sales_grid": {
+  "words": 98,
+  "said": "No flats in this tower yet.",
+  "raw": [],
+  "stuck": []
+ },
+ "empty/book": {
+  "words": 127,
+  "said": null,
+  "raw": [],
+  "stuck": []
+ },
+ "empty/bookings": {
+  "words": 118,
+  "said": "No bookings match.",
+  "raw": [],
+  "stuck": []
+ },
+ "empty/booking_detail": {
+  "words": 2132,
+  "said": "No plan instalments.",
+  "raw": [],
+  "stuck": []
+ },
+ "empty/pay": {
+  "words": 313,
+  "said": "Reading",
+  "raw": [],
+  "stuck": []
+ },
+ "empty/cheques": {
+  "words": 71,
+  "said": "No cheques in hand.",
+  "raw": [],
+  "stuck": []
+ },
+ "empty/downloads": {
+  "words": 1023,
+  "said": null,
+  "raw": [],
+  "stuck": []
+ },
+ "empty/life_transfer": {
+  "words": 283,
+  "said": null,
+  "raw": [],
+  "stuck": []
+ },
+ "empty/life_cancel": {
+  "words": 562,
+  "said": "Nothing",
+  "raw": [],
+  "stuck": []
+ },
+ "empty/life_refund": {
+  "words": 146,
+  "said": "waiting",
+  "raw": [],
+  "stuck": []
+ },
+ "empty/settings": {
+  "words": 290,
+  "said": "connection",
+  "raw": [],
+  "stuck": []
+ },
+ "empty/universal": {
+  "words": 213,
+  "said": null,
+  "raw": [],
+  "stuck": []
+ }
+}

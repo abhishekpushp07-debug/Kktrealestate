@@ -39,6 +39,13 @@ export function FlatPicker({ b, chosen, onPick }: { b: Json; chosen: string | nu
     if (!bid) return;
     void loadGrid(request, bid).then((r) => (r.ok ? setGrid(r.grid) : setNote(r.text)));
   }, [request, bid]);
+  // AP-Q3 (Q-1680): a tower's floors mount a few per frame, so opening the form never stalls on one long render
+  const [upTo, setUpTo] = useState(4);
+  useEffect(() => {
+    if (!grid || upTo >= grid.floors.length) return;
+    const f = requestAnimationFrame(() => setUpTo((n) => n + 4));
+    return () => cancelAnimationFrame(f);
+  }, [grid, upTo]);
   const cols = grid?.positions.length ?? 1;
   const cell = Math.max(52, Math.min(80, (Math.min(width, 760) - 32 - 52 - cols * 6) / cols));
   const can = (f: GridFlat) => f.status === "Available" && f.id !== b.flat_id;
@@ -47,11 +54,11 @@ export function FlatPicker({ b, chosen, onPick }: { b: Json; chosen: string | nu
     <View style={styles.wrap} testID="life-flat-picker">
       {projects.length > 1 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-          {projects.map((x) => <Chip key={x.id} label={x.name} active={pid === x.id} onPress={() => { setGrid(null); setNote(null); setPid(x.id); }} testID={`life-project-${x.id}`} />)}
+          {projects.map((x) => <Chip key={x.id} label={x.name} active={pid === x.id} onPress={() => { setGrid(null); setNote(null); setUpTo(4); setPid(x.id); }} testID={`life-project-${x.id}`} />)}
         </ScrollView>
       )}
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
-        {towers.map((x) => <Chip key={x.id} label={x.name} active={bid === x.id} onPress={() => { setGrid(null); setNote(null); setBid(x.id); }} testID={`life-tower-${x.id}`} />)}
+        {towers.map((x) => <Chip key={x.id} label={x.name} active={bid === x.id} onPress={() => { setGrid(null); setNote(null); setUpTo(4); setBid(x.id); }} testID={`life-tower-${x.id}`} />)}
       </ScrollView>
       {note && <Text style={styles.muted} testID="life-grid-note">{note}</Text>}
       {!bid && <Text style={styles.muted} testID="life-grid-empty">No towers to pick a flat from.</Text>}
@@ -59,7 +66,7 @@ export function FlatPicker({ b, chosen, onPick }: { b: Json; chosen: string | nu
       {grid && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View style={styles.tower} testID="life-grid">
-            {grid.floors.map((fl) => (
+            {grid.floors.slice(0, upTo).map((fl) => (
               <Floor key={fl.floor} fl={fl} positions={grid.positions} cell={cell} type={null} onFlat={onPick} can={can} chosen={chosen} />
             ))}
           </View>

@@ -55,7 +55,7 @@ function Life({ bid, k, wid, lineId }: { bid: string; k: Kind; wid?: string; lin
   useEffect(() => {
     void (async () => {
       const b = await request<Json>(base);
-      if (!b.ok) return setNote("text" in b.reaction ? b.reaction.text : "This booking could not be opened.");
+      if (!b.ok) return setNote("text" in b.reaction ? b.reaction.text : "This booking could not be opened. Check the connection and try again.");
       const [rf, md, bk, wv] = await Promise.all([
         k === "pay_refund" ? getAll<{ items: Json[] }>(request, `${base}/refunds`, ["items"]) : null,
         k === "pay_refund" ? request<{ items: Mode[] }>("/sales/payment-modes?page_size=100") : null,
