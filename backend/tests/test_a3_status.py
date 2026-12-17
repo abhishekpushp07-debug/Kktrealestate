@@ -2,6 +2,7 @@
 
 import concurrent.futures as cf
 import os
+import time
 import uuid
 from datetime import date
 
@@ -131,8 +132,14 @@ def test_race_status_changes_and_bookings_on_the_same_flats(admin_headers):
                                       ("created_at", -1)])  # fmt: skip
         if last:
             assert last["after"]["status"] == f["status"], (i, last["after"]["status"], f["status"])
-    blk = db.blocks.find_one({"id": flats[0]["block_id"]}, {"_id": 0, "unit_counts": 1})["unit_counts"]
-    sts = [f["status"] for f in db.flats.find({"block_id": flats[0]["block_id"]}, {"_id": 0, "status": 1})]
+    # FLK1: the block's counts follow each status change after it commits; read them once they have settled (the
+    # flats of the whole block, other tests' too), up to 20 s. A count that never matches still fails below.
+    for _ in range(40):
+        blk = db.blocks.find_one({"id": flats[0]["block_id"]}, {"_id": 0, "unit_counts": 1})["unit_counts"]
+        sts = [f["status"] for f in db.flats.find({"block_id": flats[0]["block_id"]}, {"_id": 0, "status": 1})]
+        if blk.get("booked", 0) == sts.count("Booked") and blk.get("available", 0) == sts.count("Available"):
+            break
+        time.sleep(0.5)
     assert blk.get("booked", 0) == sts.count("Booked") and blk.get("available", 0) == sts.count("Available"), blk
 
 

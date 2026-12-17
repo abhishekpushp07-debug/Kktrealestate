@@ -243,8 +243,30 @@ def anchor_payment_id(admin_headers, anchor_booking_id):
     pytest.fail("No payment id found on anchor booking")
 
 
-def test_receipt_pdf_text_and_deterministic(admin_headers, anchor_payment_id):
-    url = f"{API}/payments/{anchor_payment_id}/receipt.pdf"
+@pytest.fixture(scope="module")
+def own_receipt_payment_id():
+    """FLK1: a receipt no other test writes near: a Cleared payment of a Cancelled booking from the test DB's starting
+    snapshot (picked by booking number, never one a test made). The shared anchor booking was written by other tests
+    between this test's two downloads, and each write rebuilds its ledger (LED1: a standalone DB shows that gap)."""
+    import datetime as dt
+
+    from pymongo import MongoClient
+
+    db = MongoClient(os.environ["MONGO_URL"])[os.environ["DB_NAME"]]
+    snap_at = dt.datetime.fromtimestamp(db.settings.find_one({"key": "test_db_marker"})["at"], dt.UTC).isoformat()
+    for b in db.bookings.find({"status": "Cancelled", "created_at": {"$lt": snap_at}}, {"_id": 0, "id": 1}).sort(
+        "booking_number", 1
+    ):
+        p = db.payments.find_one(
+            {"booking_id": b["id"], "status": "Cleared", "receipt_number": {"$nin": [None, ""]}}, sort=[("id", 1)]
+        )
+        if p:
+            return p["id"]
+    pytest.fail("no Cleared receipt on a Cancelled snapshot booking")
+
+
+def test_receipt_pdf_text_and_deterministic(admin_headers, own_receipt_payment_id):
+    url = f"{API}/payments/{own_receipt_payment_id}/receipt.pdf"
     r1 = requests.get(url, headers=admin_headers, timeout=30)
     assert r1.status_code == 200, r1.text[:300]
     assert r1.headers.get("content-type", "").startswith("application/pdf")
