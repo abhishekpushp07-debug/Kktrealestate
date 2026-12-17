@@ -390,6 +390,9 @@ async def me(d=Depends(device)):
         "name": user.get("name"),
         "role": user["role_label"],
         "company": {"name": co.get("name"), "code": co.get("company_code")},
+        "rights": sorted(
+            web_user(user)["permissions"]
+        ),  # AT2 REQ-1733: the website's own list, as every app route reads it
     }
 
 

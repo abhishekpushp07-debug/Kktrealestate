@@ -59,7 +59,7 @@
 4. The Owner approves the phone on the website (Settings → Owner app → Pending → Approve).
    - The app polls `GET /link` with `Authorization: Bearer <poll_secret>` every 15 s while open. Pending → `401 LINK_PENDING`; rejected or expired → `401 LINK_REVOKED`.
    - The first poll after approval returns the **device key**, once. Keep it in the Android Keystore; it is never shown again. Send it as `Authorization: Bearer <device key>` on every call.
-   - `GET /me` then answers the person's name, role and company.
+   - `GET /me` then answers the person's name, role and company, and (AT2, 12.1.1) `rights`: their website permission strings, sorted, read fresh. Show an action button only when the website would (`can(right)`); the server still decides.
 5. From then on, every entry typed on the cover goes to `POST /unlock` (§6). The server checks the person's own website PIN. The app keeps no PIN and no PIN hash.
 - **Partners:** each partner links their own phone with their own login and PIN, and the Owner approves each one.
   - A partner sees exactly what their website rights allow. Without P5 rights there are no P5 figures at all.

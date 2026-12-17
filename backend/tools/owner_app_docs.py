@@ -710,7 +710,10 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
                           "notes": "Poll every 15 s while open. Pending → 401 LINK_PENDING. Rejected, expired or unknown → 401 "
                                    "LINK_REVOKED. Later polls after the key was given answer state approved without a token."},
             "me": {"method": "GET", "path": f"{BASE}/me", "live": True,
-                   "response": {"name": "string", "role": "string", "company": {"name": "string", "code": "string"}}},
+                   "response": {"name": "string", "role": "string", "company": {"name": "string", "code": "string"},
+                                "rights": ["string"]},
+                   "notes": "AT2: `rights` = the person's website permission strings, sorted, read fresh (as every app "
+                            "route reads them). Show a button only when the website's can(right) would."},
             "unlock": {"method": "POST", "path": f"{BASE}/unlock", "live": True, "request": {"pin": "string"}, "response": {"ok": "boolean"},
                        "notes": "Only when the app cannot check the PIN offline; a wrong PIN returns ok:false and nothing else "
                                 "(EL1: 6/10 digits may lock (409 LOCKED) or unlock ({ok:false, unlocked:true})). "
