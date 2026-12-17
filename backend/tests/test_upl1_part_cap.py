@@ -2,6 +2,8 @@
 every other path keeps its cap. The early cap reads Content-Length only, before auth: a request under the cap reaches
 the route (401 here: no device key), one over it is 413."""
 
+import uuid
+
 import pytest
 import requests
 
@@ -31,9 +33,12 @@ def test_the_part_limit_goes_to_exactly_the_part_routes(path, limit):
 
 
 def _put(path: str, size: int) -> int:
-    body = b"\0" * size  # requests sends a Content-Length
+    body = b"\0" * size  # requests sends a Content-Length; a new unknown key each time (a known-bad one is cached)
     return requests.put(
-        BASE + path, data=body, headers={"Authorization": "Bearer no-such-key", "X-Part-Sha256": "0" * 64}, timeout=120
+        BASE + path,
+        data=body,
+        headers={"Authorization": "Bearer no-such-" + uuid.uuid4().hex, "X-Part-Sha256": "0" * 64},
+        timeout=120,
     ).status_code
 
 
