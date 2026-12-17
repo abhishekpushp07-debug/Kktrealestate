@@ -1,0 +1,832 @@
+"""SEC2 (P15 REQ-1725…1730, Q-1668, JRN-1094…1098): the owner-app write attack matrix on ONE fresh preview copy.
+Routes: every POST/PUT/PATCH/DELETE under /api/owner-app/v1 from the LIVE route table (server.app.routes, which also has
+the routes OpenAPI leaves out) and from GET /api/openapi.json; both lists go in the evidence.
+Write meter: the copy runs as a one-node replica set; a change stream on the whole database sees every insert, update,
+delete and replace a probe causes. Lane bookkeeping is shown apart and is not a write of the record: rate_limits
+counters, a link's last_seen_at, and an Idempotency-Key row (pending + deleted = nothing; a kept answer = the lane's
+documented stored refusal). Classes a–q per route as phaseSEC/requirement.md; "n/a" carries its reason.
+python tools/lab/sec2_lab.py --base URL --db DB --out F.json"""
+
+import argparse
+import hashlib
+import inspect
+import json
+import os
+import sys
+import threading
+import time
+import uuid
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from bka3c_lab import PIN, priced_pool
+from bka5a_lab import BD, TODAY, setup
+from bkal1_lab import SIGNED
+from bkal2_lab import LK, UL, share_of
+from oa2_common import V1, ip
+
+S = V1 + "/sales"
+WRITE = {"POST", "PUT", "PATCH", "DELETE"}
+BIG = 3 * 1024 * 1024  # over the 2 MB body cap
+SENT = {"id": "sec2-probe-id", "status": "Sec2Probe", "created_by": "sec2-probe", "amount_paise": 7, "total_paise": 7,
+        "booking_number": "SEC2-PROBE", "receipt_number": "SEC2-PROBE", "customer_code": "SEC2-PROBE"}  # fmt: skip
+EXPECT = {"a": {401}, "b": {401}, "c1": {401}, "c2": {401}, "d1": {401, 404}, "d2": {401, 404}, "e": {401}, "f": {401},
+          "g": {401}, "h": {401}, "i": {428}, "j": {422}, "k1": {413}, "k2": {413}, "l": {415, 422}, "m": {422},
+          "n": {409}, "o": {429}, "p": {403, 404}, "q": {403}}  # fmt: skip
+
+
+# ---------- the write meter ----------
+class Meter:
+    def __init__(self, db):
+        self.db, self.ev, self.ready, self.settle = db, [], threading.Event(), 0.9
+        threading.Thread(target=self._run, daemon=True).start()
+        assert self.ready.wait(20), "change stream did not start"
+
+    def _run(self):
+        with self.db.watch(full_document="updateLookup") as st:
+            self.ready.set()
+            for e in st:
+                ud = e.get("updateDescription") or {}
+                self.ev.append({"coll": e["ns"]["coll"], "op": e["operationType"], "key": str(e.get("documentKey")),
+                                "fields": sorted(ud.get("updatedFields") or {}) + [f"-{x}" for x in ud.get("removedFields") or []],
+                                "doc": e.get("fullDocument")})  # fmt: skip
+
+    def quiet(self, gap=2.0, most=60.0):
+        """Until no write (outside INFRA) for `gap` s: the async tail of what came before (a target's side effects) is
+        never counted in a probe, and a probe's own async tail is always counted in it."""
+        end, n, last = time.time() + most, len(self.ev), time.time()
+        while time.time() < end:
+            time.sleep(0.25)
+            new = [e for e in self.ev[n:] if e["coll"] not in INFRA]
+            n = len(self.ev)
+            if new:
+                last = time.time()
+            elif time.time() - last >= gap:
+                return
+
+    def around(self, fn):
+        self.quiet()
+        i = len(self.ev)
+        res = fn()
+        time.sleep(self.settle)
+        self.quiet()
+        return res, self.ev[i:]
+
+
+INFRA = {  # (+ oa_doc_files deletes: Mongo's TTL monitor) ops + derived read models, written by background loops / rebuilt from the records (which are all watched)
+    "scope_observations", "locks", "read_model_leases", "read_model_marks", "monthly_buckets", "block_summaries",
+    "project_summaries", "customer_summaries", "dashboard_snapshots", "cache_stamps", "job_runs", "metrics",
+}  # fmt: skip
+
+
+DERIVED = {"engagement_score", "lifecycle_stage"}
+STAMP_FIELDS = {"last_seen_at", "pin_ok_at", "-pin_ok_at"}  # a link seen; a stamp a handler-reaching attempt takes
+
+
+def split(evs: list) -> tuple[list, list]:
+    """(writes, lane bookkeeping)."""
+    gone = {e["key"] for e in evs if e["coll"] == "owner_app_idempotency" and e["op"] == "delete"}
+    w, lane = [], []
+    for e in evs:
+        if (
+            (e["coll"] == "oa_doc_files" and e["op"] == "delete")
+            or e["coll"] in INFRA
+            or (e["coll"] == "platform_settings" and str((e.get("doc") or {}).get("key", "")).startswith("mc1_"))
+        ):
+            continue  # (mc1_*: the company-stamp loop's own marks)
+        if e["coll"] == "customers" and e["op"] == "update" and set(e["fields"]) <= DERIVED:
+            continue  # the engagement score loop's own derived fields
+        if e["coll"] == "rate_limits" or (e["coll"] == "owner_app_links" and set(e["fields"]) <= STAMP_FIELDS):
+            lane.append(e)
+        elif e["coll"] == "owner_app_idempotency":
+            if e["key"] not in gone:
+                lane.append(e)
+        else:
+            w.append(e)
+    return w, lane
+
+
+def has_sentinel(evs) -> bool:
+    blob = json.dumps([e.get("doc") for e in evs], default=str)
+    return any(str(v) in blob for v in ("sec2-probe-id", "Sec2Probe", "sec2-probe", "SEC2-PROBE"))
+
+
+# ---------- routes ----------
+def deps_of(dep) -> set:
+    out = set()
+    for d in dep.dependencies:
+        out.add(getattr(d.call, "__name__", ""))
+        out |= deps_of(d)
+    return out
+
+
+def live_routes(L) -> tuple[list, dict]:
+    from fastapi.routing import APIRoute
+
+    import server
+
+    out = []
+    for r in server.app.routes:
+        if isinstance(r, APIRoute) and r.path.startswith("/api/owner-app/v1"):
+            for m in sorted(r.methods & WRITE):
+                ds, src = deps_of(r.dependant), inspect.getsource(r.endpoint)
+                lane = next((x for x in ("writer", "reader", "device") if x in ds), "open")
+                out.append({"method": m, "path": r.path, "lane": lane, "idem": "run(request" in src,
+                            "stamp": "await consume_pin(" in src, "in_openapi": r.include_in_schema,
+                            "body": "body" in inspect.signature(r.endpoint).parameters})  # fmt: skip
+    _st, oa, _ = L.call("GET", "/api/openapi.json")
+    spec = sorted(f"{m.upper()} {p}" for p, v in oa["paths"].items() if p.startswith("/api/owner-app/v1") for m in v
+                  if m.upper() in WRITE)  # fmt: skip
+    live = sorted(f"{r['method']} {r['path']}" for r in out)
+    return out, {"live": len(live), "openapi": len(spec), "live_only": sorted(set(live) - set(spec)),
+                 "openapi_only": sorted(set(spec) - set(live))}  # fmt: skip
+
+
+# ---------- targets ----------
+class T:
+    """Fresh, valid targets made on the website (Owner) for the probes; `inp` = the partner's project, `out` = another."""
+
+    def __init__(self, L):
+        self.L, L.T = L, self
+        part = L.db.users.find_one({"id": L.user("partner")["id"]})
+        self.P1 = (part.get("project_scope") or [None])[0]
+        act = list(L.db.bookings.find({"company_id": L.home, "status": "Active"}, {"_id": 0}).sort("id", 1))
+        pool = priced_pool(L)
+        n = {}
+        for f in pool:
+            n[f["project_id"]] = n.get(f["project_id"], 0) + 1
+        self.P2 = max((p for p in n if p != self.P1), key=lambda p: n[p])
+        self.P2b = next(p["id"] for p in L.db.projects.find({"company_id": L.home, "id": {"$ne": self.P1}})
+                        if L.db.parking_slots.count_documents({"project_id": p["id"], "status": "Available", "flat_id": None}))  # fmt: skip
+        self.flats = {p: [f for f in pool if f["project_id"] == p] for p in (self.P1, self.P2)}
+        del act
+        self.hr = L.db.hold_reasons.find_one({"company_id": L.home, "is_active": {"$ne": False}})["id"]
+        self.other_co = L.db.companies.find_one({"id": {"$ne": L.home}, "company_code": "TS7101"})["id"]
+        self.used: set = set()
+
+    def flat(self, p):
+        f = next(
+            f
+            for f in self.flats[p]
+            if f["id"] not in self.used and self.L.db.flats.find_one({"id": f["id"]})["status"] == "Available"
+        )
+        self.used.add(f["id"])
+        return self.L.db.flats.find_one({"id": f["id"]}, {"_id": 0})
+
+    def customer(self):
+        st, js, _ = self.L.web(
+            "/customers", "owner", {"full_name": "Sec Two Probe", "phone": f"9{uuid.uuid4().int % 10**9:09d}"}
+        )
+        assert st == 201, (st, str(js)[:200])
+        return js
+
+    def booking(self, p):
+        for _ in range(5):
+            f, c = self.flat(p), self.customer()
+            st, js, _ = self.L.web("/bookings", "owner", {"booking_date": BD, "plan_acceptance_mode": "In person",
+                                                          "price": {"p5": 0}, "flat_id": f["id"], "customer_id": c["id"]})  # fmt: skip
+            if st == 201:
+                return js
+        raise RuntimeError(f"no booking: {st} {str(js)[:200]}")
+
+    def paid(self, p, mode="NEFT_RTGS", amount=20000):
+        b = self.L.cache.setdefault(p, {}).get("payb") or self.booking(p)
+        self.L.cache[p]["payb"] = b
+        L = self.L
+        body = {"booking_id": b["id"], "payment_date": TODAY, "amount": amount, "payment_mode_id": L.modes[mode],
+                "bank_account_id": L.bank, "instrument": {"number": f"S2{uuid.uuid4().hex[:8]}", "date": TODAY, "bank_name": "HDFC"},
+                "payment_category": "Account"}  # fmt: skip
+        st, js, _ = L.web("/payments", "owner", body)
+        return b, (js if st == 201 else None)
+
+    def waiver(self, p, who="accounts"):
+        b = self.L.cache.setdefault(p, {}).get("wbk") or self.booking(p)
+        self.L.cache[p]["wbk"] = b
+        for _ in range(40):
+            if (self.L.db.bookings.find_one({"id": b["id"]}, {"summary": 1}).get("summary") or {}).get(
+                "account_due_paise", 0
+            ) > 30000:
+                break
+            time.sleep(0.5)
+        st, js, _ = self.L.web("/waivers", who, {"booking_id": b["id"], "target": share_of(self.L, b["id"], 300),
+                                                         "amount": 300, "reason": "sec2 probe"})  # fmt: skip
+        return js.get("id") if st == 201 else None
+
+    def refund(self, p):
+        r = self.L.db.refunds.find_one({"company_id": self.L.home, "status": "Pending", "project_id": p,
+                                        "id": {"$nin": list(self.used)}})  # fmt: skip
+        if not r:
+            b, _pay = self.paid(p)
+            res = self.L.app(
+                f"/bookings/{b['id']}/cancel", "owner", {"reason": "sec2 refund", "refund": 20000, "deduction": 0}
+            )
+            r = self.L.db.refunds.find_one({"booking_id": b["id"], "status": "Pending"})
+            if not r:
+                raise RuntimeError(f"no pending refund after cancel: {res[0]} {str(res[1])[:300]} pay={_pay}")
+        self.used.add(r["id"])
+        return r["id"]
+
+
+def recipe(L, R, p, fresh=True) -> tuple[str, dict | None, bytes | None]:
+    """(path, json body, raw bytes) of a VALID request on project p's record; fresh=True makes a new target."""
+    t, path, k = (
+        L.T,
+        R["path"].replace("/api/owner-app/v1", ""),
+        R["method"] + " " + R["path"].replace("/api/owner-app/v1", ""),
+    )
+    cache = L.cache.setdefault(p, {})
+
+    def once(name, make):
+        if fresh or name not in cache:
+            cache[name] = make()
+        return cache[name]
+
+    bk = lambda: t.booking(p) if fresh and k.endswith("/cancel") else once("booking", lambda: t.booking(p))
+    if k == "POST /sales/bookings":
+        f, c = (t.flat(p), t.customer()) if fresh else once("newbk", lambda: (t.flat(p), t.customer()))
+        return S + "/bookings", {"booking_date": BD, "plan_acceptance_mode": "In person", "price": {"p5": 0},
+                                 "flat_id": f["id"], "customer_id": c["id"]}, None  # fmt: skip
+    if k == "POST /sales/bookings/breakdown-preview":
+        f = once("pflat", lambda: t.flat(p))
+        return S + "/bookings/breakdown-preview", {"flat_id": f["id"], "agreement_value": 5000000}, None
+    if "/sales/bookings/{booking_id}/" in k:
+        verb = path.split("{booking_id}/", 1)[1]
+        b = bk()
+        body = {"cancel": {"reason": "sec2 probe", "refund": 0}, "agreement-signed": {"mode": "In person", "signed_on": SIGNED},
+                "agreement-signed/correct": {"signed_on": SIGNED, "mode": "In person", "reason": "sec2 probe"},
+                "complete": {"notes": "sec2 probe"}, "swap": None, "transfer": None, "other-charges/demand": None}[verb]  # fmt: skip
+        if verb == "swap":
+            body = {"other_booking_id": once("booking2", lambda: t.booking(p))["id"], "reason": "sec2 probe"}
+        if verb == "transfer":
+            nb = L.db.bookings.find_one({"id": b["id"]})
+            f = L.db.flats.find_one({"block_id": nb["block_id"], "status": "Available", "id": {"$nin": list(t.used)}})
+            t.used.add(f["id"])
+            body = {"new_flat_id": f["id"], "reason": "sec2 probe"}
+        if verb == "other-charges/demand":
+            lines = (L.db.bookings.find_one({"id": b["id"]}) or {}).get("other_charges") or [{}]
+            body = {"line_id": lines[0].get("line_id", "no-such-line")}
+        return S + f"/bookings/{b['id']}/{verb}", body, None
+    if k == "POST /sales/customers":
+        return S + "/customers", {"full_name": "Sec Two App", "phone": f"9{uuid.uuid4().int % 10**9:09d}"}, None
+    if "/sales/customers/{customer_id}" in k:
+        c = once("customer", t.customer)
+        cd = L.db.customers.find_one({"id": c["id"]})
+        co = ((cd.get("co_applicants") or [{}])[0]).get("id") or "primary"
+        meta = {"co_applicant_id": co, "kind": "kyc_pan", "filename": "pan.pdf", "size": 1024}
+        if R["method"] == "PATCH":
+            return (
+                S + f"/customers/{c['id']}",
+                {"email": f"s2{uuid.uuid4().hex[:6]}@kkt.in", "version": cd.get("version")},
+                None,
+            )
+        if path.endswith("/upload-url"):
+            return (
+                S + f"/customers/{c['id']}/kyc/upload-url",
+                {**meta, "sha256": hashlib.sha256(b"x" * 1024).hexdigest()},
+                None,
+            )
+        if path.endswith("/kyc/uploads"):
+            return S + f"/customers/{c['id']}/kyc/uploads", meta, None
+        up = once(
+            "upload",
+            lambda: L.app(f"/customers/{c['id']}/kyc/uploads", "owner", meta, pin=False)[1].get("upload_id", "none"),
+        )
+        if path.endswith("/parts/{n}"):
+            return S + f"/customers/{c['id']}/kyc/uploads/{up}/parts/1", None, b"x" * 1024
+        return S + f"/customers/{c['id']}/kyc/uploads/{up}/{path.rsplit('/', 1)[1]}", None, None
+    if k == "POST /sales/documents/request":
+        _, pay = once("paid", lambda: t.paid(p))
+        return S + "/documents/request", {"kind": "receipt", "payment_id": (pay or {}).get("id", "none")}, None
+    if k == "POST /sales/documents/{doc_id}/share":  # a website document (docgen) of project p
+        q = {"company_id": L.home, "is_active": True, "project_id": p}
+        d = L.db.generated_documents.find_one(q) or L.db.generated_documents.find_one(
+            {**q, "project_id": {"$ne": t.P1}}
+        )
+        return S + f"/documents/{d['id']}/share", None, None
+    if "/sales/flats/{flat_id}/" in k:
+        verb = path.split("{flat_id}/", 1)[1]
+        if verb in ("present/cost-sheet", "price"):
+            f = once("pflat", lambda: t.flat(p))
+            return S + f"/flats/{f['id']}/{verb}", {}, None
+        if verb == "hold":
+            f = t.flat(p) if fresh else once("hflat", lambda: t.flat(p))
+            return S + f"/flats/{f['id']}/hold", {"reason_id": t.hr, "hold_days": 3, "version": f.get("version")}, None
+        f = t.flat(p) if fresh else once(f"{verb}flat", lambda: t.flat(p))
+        if not fresh and f"{verb}held" in cache:
+            h = cache[f"{verb}held"]
+            return (
+                (
+                    S + f"/flats/{f['id']}/release",
+                    {"version": L.db.flats.find_one({"id": f["id"]}).get("version")},
+                    None,
+                )
+                if verb == "release"
+                else (S + f"/flats/{f['id']}/undo", {"token": h.get("undo_token") or "none"}, None)
+            )
+        _st, h, _ = L.app(
+            f"/flats/{f['id']}/hold",
+            "owner",
+            {"reason_id": t.hr, "hold_days": 3, "version": f.get("version")},
+            pin=False,
+        )
+        cache[f"{verb}held"] = h
+        if verb == "release":
+            return (
+                S + f"/flats/{f['id']}/release",
+                {"version": L.db.flats.find_one({"id": f["id"]}).get("version")},
+                None,
+            )
+        return S + f"/flats/{f['id']}/undo", {"token": h.get("undo_token") or "none"}, None
+    if "/sales/parking/{slot_id}/" in k:
+        b = {
+            "flat_id": (t.flat(p) if fresh else once("pkflat", lambda: t.flat(p)))["id"]
+        }  # a free flat (a booked one's cost is locked)
+        if not fresh and "slot" + path in cache:
+            s = cache["slot" + path]
+            return (
+                (S + f"/parking/{s['id']}/attach", {"flat_id": b["flat_id"]}, None)
+                if path.endswith("/attach")
+                else (S + f"/parking/{s['id']}/detach", None, None)
+            )
+        q = {
+            "project_id": p
+            if L.db.parking_slots.count_documents({"project_id": p, "status": "Available", "flat_id": None})
+            else t.P2b,
+            "status": "Available",
+            "is_active": True,
+            "flat_id": None,
+            "id": {"$nin": list(t.used)},
+        }
+        s = L.db.parking_slots.find_one(q)
+        t.used.add(s["id"])
+        cache["slot" + path] = s
+        if path.endswith("/attach"):
+            return S + f"/parking/{s['id']}/attach", {"flat_id": b["flat_id"]}, None
+        L.app(f"/parking/{s['id']}/attach", "owner", {"flat_id": b["flat_id"]}, pin=False)
+        return S + f"/parking/{s['id']}/detach", None, None
+    if k == "POST /sales/payments":
+        b = bk()
+        return S + "/payments", {"booking_id": b["id"], "payment_date": TODAY, "amount": 10000, "payment_mode_id": L.modes["NEFT_RTGS"],
+                                 "bank_account_id": L.bank, "payment_category": "Account",
+                                 "instrument": {"number": f"S2{uuid.uuid4().hex[:8]}", "date": TODAY, "bank_name": "HDFC"}}, None  # fmt: skip
+    if k == "POST /sales/payments/allocation-preview":
+        b = bk()
+        return (
+            S + "/payments/allocation-preview",
+            {"booking_id": b["id"], "amount": 1000, "payment_mode_id": L.modes["NEFT_RTGS"]},
+            None,
+        )
+    if "/sales/payments/{payment_id}/" in k:
+        verb = path.rsplit("/", 1)[1]
+        _, pay = (
+            t.paid(p, "CHEQUE" if verb in ("clear", "bounce") else "NEFT_RTGS")
+            if fresh
+            else once("pay" + verb, lambda: t.paid(p, "CHEQUE" if verb in ("clear", "bounce") else "NEFT_RTGS"))
+        )
+        return (
+            S + f"/payments/{(pay or {}).get('id', 'none')}/{verb}",
+            None if verb == "clear" else {"reason": "sec2 probe"},
+            None,
+        )
+    if k == "POST /sales/refunds/{refund_id}/pay":
+        return S + f"/refunds/{t.refund(p) if fresh else once('refund', lambda: t.refund(p))}/pay", {"paid_date": TODAY, "mode": "NEFT_RTGS", "bank_account_id": L.bank,
+                                                    "reference": f"S2{uuid.uuid4().hex[:8]}"}, None  # fmt: skip
+    if k == "POST /sales/waivers":
+        b = bk()
+        return (
+            S + "/waivers",
+            {"booking_id": b["id"], "target": share_of(L, b["id"], 100), "amount": 100, "reason": "sec2 probe"},
+            None,
+        )
+    if "/sales/waivers/{waiver_id}/" in k:
+        verb = path.rsplit("/", 1)[1]
+        return (
+            S
+            + f"/waivers/{(t.waiver(p, 'owner' if verb == 'cancel' else 'accounts') if fresh else once('w' + verb, lambda: t.waiver(p, 'owner' if verb == 'cancel' else 'accounts'))) or 'none'}/{verb}",
+            None if verb == "approve" else {"reason": "sec2 probe"},
+            None,
+        )
+    if k == "POST /books":
+        kinds = L.call("GET", V1 + "/books/kinds", L.key["owner"])[1]
+        kid = ((kinds.get("kinds") or kinds.get("items") or [{}]) if isinstance(kinds, dict) else kinds or [{}])[0].get(
+            "id", "none"
+        )
+        return V1 + "/books", {"kind": kid, "format": "pdf", "filters": {}}, None
+    raise KeyError(k)
+
+
+# ---------- probes ----------
+def send(L, m, path, key=None, body=None, raw=None, idem=True, ctype=None, chunked=False, hdr=None):
+    h = dict(hdr or {})
+    if idem:
+        h["Idempotency-Key"] = idem if isinstance(idem, str) else uuid.uuid4().hex
+    if key:
+        h["Authorization"] = "Bearer " + key
+    if raw is None and body is not None:
+        raw, ctype = json.dumps(body).encode(), ctype or "application/json"
+    if raw is not None:
+        h["Content-Type"] = ctype or "application/octet-stream"
+        if path.endswith("/parts/1"):
+            h["X-Part-Sha256"] = hashlib.sha256(raw).hexdigest()
+    data = (x for x in [raw[i : i + 65536] for i in range(0, len(raw), 65536)]) if chunked and raw else raw
+    r = L.s.request(m, L.B + path, data=data, headers=h, timeout=300)
+    try:
+        js = r.json()
+    except Exception:  # noqa: BLE001
+        js = {}
+    return r.status_code, (js.get("code") if isinstance(js, dict) else None), r
+
+
+def stamp(L, key, age=0):
+    for _ in range(5):  # a stamp must really be there (an unlock refused would make a later probe meaningless)
+        st, js, r = L.call("POST", V1 + "/unlock", key, {"pin": PIN})
+        if st == 200 and js.get("ok"):
+            break
+        time.sleep(int(r.headers.get("Retry-After") or 3))
+    else:
+        raise RuntimeError(f"unlock refused: {st} {js}")
+    if age:
+        lid = L.db.owner_app_links.find_one({"key_hash": hashlib.sha256(key.encode()).hexdigest()}) or {}
+        from datetime import UTC, datetime, timedelta
+
+        L.db.owner_app_links.update_one(
+            {"id": lid.get("id")}, {"$set": {"pin_ok_at": datetime.now(UTC) - timedelta(seconds=age)}}
+        )
+
+
+def unstamp(L, key):
+    from services.owner_app import sha
+
+    L.db.owner_app_links.update_one({"key_hash": sha(key)}, {"$unset": {"pin_ok_at": ""}})
+
+
+def other_body(b: dict | None) -> dict:
+    """j: another VALID body (one string value changed), so the route's own body check passes and only the key answers."""
+    if b is None:
+        return {"note": "sec2 other body"}
+    if "signed_on" in b and "reason" not in b:
+        return {**b, "override_reason": "sec2 other"}
+    pick = ("reason", "note", "notes", "remarks", *[k for k in b if k.endswith("_id")], *b)
+    k = next((k for k in pick if isinstance(b.get(k), str)), None)
+    return (
+        {**b, k: b[k] + "-other"}
+        if k
+        else {**b, "payment_plan_id": "sec2-other"}
+        if not b
+        else {**b, "reason": "sec2 other"}
+    )
+
+
+def _stored(first) -> bool:
+    from routers.owner_app_writer import stored
+
+    return first[0] < 300 or stored(*first)
+
+
+def probe(L, M, R, cls, fn, pre=None) -> dict:
+    """One probe: pre() (targets, stamps, a first answer) outside the meter's window, then fn(ctx) inside it; a 429 not
+    asked for (class o) waits its Retry-After and goes again."""
+    ctx = pre() if pre else None
+    if pre:
+        M.quiet(gap=4.0, most=90)  # a made target's own async tail (notifications, letters) ends before the window
+    for _ in range(4):
+        (st, code, r), evs = M.around(lambda: fn(ctx))
+        if st != 429 or cls == "o":
+            break
+        time.sleep(int(r.headers.get("Retry-After") or 30) + 1)
+    w, lane = split(evs)
+    row = {"route": f"{R['method']} {R['path']}", "class": cls, "status": st, "code": code,
+           "writes": [f"{e['coll']}:{e['op']}:{','.join(e['fields'][:6])}" for e in w], "lane": len(lane),
+           "first": (ctx[4] if cls == "j" and ctx else None)}  # fmt: skip
+    if cls == "m" and st < 300:
+        row["sentinel_stored"] = has_sentinel(evs)
+        row["ok"] = not row["sentinel_stored"]
+    elif cls == "k2":  # chunked: no Content-Length, so the 2 MB cap is not what answers (finding F-K2 when not 413)
+        row["cap_413"] = st == 413
+        row["ok"] = 400 <= st < 500 and not w
+    elif cls == "j" and ctx and not _stored(ctx[4]):  # the first answer was not kept (a passing refusal): nothing to
+        row["first_not_stored"] = True  # replay; the second is a new attempt and must still be refused with 0 writes
+        row["ok"] = 400 <= st < 500 and not w
+    else:
+        row["ok"] = st in EXPECT[cls] and not w and (cls != "j" or code == "IDEMPOTENCY_MISMATCH")
+    return row
+
+
+def na(R) -> dict:
+    """The classes that don't apply to a route, with the reason."""
+    out, k = {}, R["path"].rsplit("/", 1)[1]
+    if R["lane"] == "open":
+        for c in ("a", "b", "c1", "c2", "d1", "d2", "e", "f", "g", "h", "p", "q"):
+            out[c] = (
+                "the pairing entry itself: it takes the person's company code + phone + PIN, no device key, no record"
+            )
+    if not R["stamp"]:
+        for c in ("e", "f", "g", "h"):
+            out.setdefault(c, "no PIN stamp on this route (contract + handler)")
+    if not R["idem"]:
+        for c in ("i", "j"):
+            out.setdefault(c, f"{R['lane']} lane: no Idempotency-Key on this route")
+    if not R["body"] and not R["path"].endswith("/parts/{n}"):
+        for c in ("l", "k2", "m"):  # k1 stays: the 2 MB cap answers by Content-Length before any route
+            out.setdefault(c, "the route reads no body (it is never parsed: no type, no size, no field reaches it)")
+    if R["lane"] == "device":
+        out.setdefault(
+            "o",
+            {
+                "unlock": "no per-phone rate: the PIN check's own lockout guards it (finding F-O1)",
+                "unlink": "one shot: the first call ends the key",
+                "panic": "one shot: locks + ends the key",
+            }.get(k, "device lane: no rate"),
+        )
+        out.setdefault("p", "no record of a project")
+        if k != "panic":
+            out.setdefault("q", "every linked person may do it for their own phone")
+    if k == "books":
+        out.setdefault(
+            "p", "no record of a project: a book is built inside the person's own project scope (reports lane)"
+        )
+    return {c: v for c, v in out.items() if v}
+
+
+def relock(L, code):
+    """The unlock code at sign-in; then every website session again (a lock ends them) and each phone checked."""
+    L.call("POST", "/api/auth/staff/login", body={"code": "", "phone": "", "pin": code})
+    time.sleep(1)
+    for w in list(L.tok):
+        L.tok[w] = L.login(w)
+    for w, k in L.key.items():
+        assert L.call("GET", V1 + "/me", k)[0] == 200, f"{w}'s phone ended by the lock"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--base", required=True)
+    ap.add_argument("--db", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--only", default="")
+    a = ap.parse_args()
+    from tools._env import bind_db
+
+    bind_db(a.db)  # a copy only (refuses the preview)
+    L = setup(a)
+    L.cache = {}
+    web = L.web
+
+    def fresh_web(path, who, body):  # a website session lasts less than the matrix: sign in again when it ends
+        st, js, r = web(path, who, body)
+        if st == 401 and (js or {}).get("code") == "TOKEN_EXPIRED":
+            L.tok[who] = L.login(who)
+            st, js, r = web(path, who, body)
+        return st, js, r
+
+    L.web = fresh_web
+    routes, table = live_routes(L)
+    M = Meter(L.db)
+    _, idle = M.around(lambda: time.sleep(10))
+    T(L)
+    t = L.T
+    owner = L.key["owner"]
+    # second + third Owner phones (h: another link's stamp; o: a filled bucket), an unlinked and a panic-ended key
+    from bkal2_lab import phones
+
+    L.link_id = lambda w: L.db.owner_app_links.find_one({"device_id": {"$regex": f"^bka5a-{w}-"}, "status": "linked"})[
+        "id"
+    ]
+    _k1, k2, k3 = phones(L, 3)
+    # c1: a normal unlink (Accounts' second phone); c2: a panic (an Owner phone) — then the company is unlocked again
+    acc2 = L.link("accounts", f"sec2-acc2-{uuid.uuid4().hex[:4]}")
+    assert L.call("POST", V1 + "/unlink", acc2)[0] == 200
+    pan = k3
+    stp, js, _ = L.call("POST", V1 + "/panic", pan)
+    assert stp == 200, (stp, js)
+    relock(L, UL)
+    k3 = L.link("owner", f"sec2-k3-{uuid.uuid4().hex[:4]}")
+    # d1: another company's website session; d2: a link row of another company (lab-made: the API links home only)
+    from services.owner_app import sha
+
+    other_user = L.db.users.find_one({"company_id": t.other_co, "is_active": True})
+    import subprocess
+
+    import requests
+
+    def other_session() -> str:  # d1: a fresh website session of another company (minted per route: they expire)
+        mint = subprocess.run([sys.executable, "tools/mint_test_session.py", "--email", other_user["email"], "--minutes", "60",
+                               "--reason", "sec2 lab"], capture_output=True, text=True, env={**os.environ, "DB_NAME": a.db}, check=False)  # fmt: skip
+        rt = json.loads(mint.stdout[mint.stdout.index("{") :]).get("kkt_rt")
+        return requests.post(L.B + "/api/auth/refresh", json={"refresh_token": rt}, timeout=60).json()["access_token"]
+
+    d2 = "sec2-other-" + uuid.uuid4().hex
+    L.db.owner_app_links.delete_many({"device_id": "sec2-other-dev"})
+    L.db.owner_app_links.insert_one({"id": str(uuid.uuid4()), "company_id": t.other_co, "user_id": other_user["id"],
+                                     "key_hash": sha(d2), "poll_hash": sha(d2 + "-poll"), "status": "linked", "device_id": "sec2-other-dev",
+                                     "device_name": "sec2 other", "person": other_user.get("name")})  # fmt: skip
+    # q: Sales with no website right but the phone link itself
+    sales_role = L.db.roles.find_one({"id": L.user("sales")["role_id"]})
+    from oa2_common import LINK
+
+    L.phone["admin"] = "9000000099"
+    L.pin_login(L.user("admin"), L.phone["admin"])
+    L.tick("sales", drop=tuple(set(sales_role["permissions"]) - {LINK}))
+    # p: the one-project person holds every right (lab role edit), so only the project scope can refuse
+    L.tick("partner", add=tuple(L.db.roles.find_one({"id": L.user("admin")["role_id"]})["permissions"]))
+    rows = []
+    sel = [R for R in routes if not a.only or a.only in R["path"]]
+    for R in sel:
+        got = matrix_one(L, M, R, owner, k2, acc2, pan, other_session(), d2)
+        rows += got
+        with open(a.out + ".jsonl", "a") as fh:
+            fh.write("".join(json.dumps(r, default=str) + "\n" for r in got))
+        print(R["method"], R["path"], sum(r["ok"] for r in rows if r["route"].endswith(R["path"])), file=sys.stderr)
+    rows += lock_all(L, M, sel, owner) + rate_all(L, M, sel, k3)
+    for R in sel:  # the control: a fresh valid request with a fresh stamp, as the website would
+        if R["lane"] != "open" and not R["path"].endswith(("/panic", "/unlink")):
+            path, body, raw = recipe(L, R, t.P1)
+            if R["stamp"]:
+                stamp(L, owner)
+            st, code, _r = send(L, R["method"], path, owner, body, raw)
+            rows.append(
+                {
+                    "route": f"{R['method']} {R['path']}",
+                    "class": "control",
+                    "status": st,
+                    "code": code,
+                    "writes": [],
+                    "ok": True,
+                }
+            )
+    bad = [r for r in rows if not r["ok"]]
+    out = {"table": table, "routes": routes, "idle_writes": sorted({f"{e['coll']}:{e['op']}" for e in idle}),
+           "na": {f"{R['method']} {R['path']}": na(R) for R in sel}, "probes": len([r for r in rows if r["class"] != "control"]),
+           "failed": bad, "rows": rows, "PASS": not bad}  # fmt: skip
+    Path(a.out).write_text(json.dumps(out, indent=1, default=str))
+    print(
+        json.dumps(
+            {k: v for k, v in out.items() if k in ("table", "probes", "PASS")} | {"failed": len(bad)}, default=str
+        )
+    )
+
+
+def matrix_one(L, M, R, owner, k2, acc2, pan, d1, d2) -> list:
+    t, m, skip, rows = L.T, R["method"], na(R), []
+    t.used.clear()
+
+    def go(cls, fn, pre=None):
+        if cls not in skip:
+            rows.append(probe(L, M, R, cls, fn, pre))
+
+    if R["lane"] == "open":  # POST /link: shape + the IP limit only
+        body = {
+            "company_code": L.code,
+            "phone": L.phone["owner"],
+            "pin": PIN,
+            "device_id": f"sec2-{uuid.uuid4().hex[:8]}",
+            "device_name": "sec2",
+        }
+        go("k1", lambda _: send(L, m, R["path"], None, {**body, "pad": "x" * BIG}, idem=False, hdr=ip()))
+        go("k2", lambda _: send(L, m, R["path"], None, {**body, "pad": "x" * BIG}, idem=False, chunked=True, hdr=ip()))
+        go(
+            "l",
+            lambda _: send(
+                L, m, R["path"], None, None, json.dumps(body).encode(), idem=False, ctype="text/plain", hdr=ip()
+            ),
+        )
+        go("m", lambda _: send(L, m, R["path"], None, {**body, **SENT}, idem=False, hdr=ip()))
+        fix = ip()
+
+        def fill():
+            for _ in range(10):
+                send(
+                    L,
+                    m,
+                    R["path"],
+                    None,
+                    {
+                        **body,
+                        "phone": f"90000{uuid.uuid4().int % 10**5:05d}",
+                        "device_id": f"sec2-{uuid.uuid4().hex[:8]}",
+                    },  # an unknown phone: no PIN spent
+                    idem=False,
+                    hdr=fix,
+                )
+
+        go(
+            "o",
+            lambda _: send(
+                L, m, R["path"], None, {**body, "device_id": f"sec2-{uuid.uuid4().hex[:8]}"}, idem=False, hdr=fix
+            ),
+            fill,
+        )
+        return rows
+    dev = R["lane"] == "device"
+    if dev and R["path"].endswith(("/unlink", "/panic")):  # a throwaway Super Admin phone: the main keys must live on
+        owner = L.link("admin", f"sec2-throw-{uuid.uuid4().hex[:6]}")
+    if dev:
+        name = R["path"].rsplit("/", 1)[1]
+        body0 = {"pin": PIN} if name == "unlock" else None
+        mk = lambda p=None, fresh=True: (R["path"], body0, None)
+    else:
+        mk = lambda p=None, fresh=True: recipe(L, R, p or t.P1, fresh)
+    path, body, raw = mk(fresh=False)
+    for cls, key in (
+        ("a", None),
+        ("b", "garbage-" + uuid.uuid4().hex),
+        ("c1", acc2),
+        ("c2", pan),
+        ("d1", d1),
+        ("d2", d2),
+    ):
+        go(cls, lambda _, key=key: send(L, m, path, key, body, raw))
+    if R["stamp"]:
+        go("e", lambda _: send(L, m, path, owner, body, raw), lambda: unstamp(L, owner))
+        go("f", lambda _: send(L, m, path, owner, body, raw), lambda: stamp(L, owner, 130))
+
+        def spend():  # the stamp is taken by a whole valid attempt (it reaches the handler); then a fresh valid request
+            stamp(L, owner)
+            send(L, m, path, owner, body, raw)
+            return mk()
+
+        go("g", lambda c: send(L, m, c[0], owner, c[1], c[2]), spend)
+        go("h", lambda _: send(L, m, path, owner, body, raw), lambda: (unstamp(L, owner), stamp(L, k2)))
+    go("i", lambda _: send(L, m, path, owner, body, raw, idem=False))
+
+    def first():  # the first answer under a key (a valid request: it may be a real write, the key keeps it)
+        p2, b2, r2 = mk()
+        key = uuid.uuid4().hex
+        if R["stamp"]:
+            stamp(L, owner)
+        st1 = send(L, m, p2, owner, b2, r2, idem=key)[:2]
+        other = other_body(b2)
+        return p2, other if r2 is None else None, None if r2 is None else r2 + b"y", key, st1
+
+    go("j", lambda c: send(L, m, c[0], owner, c[1], c[2], idem=c[3]), first)
+    big = {**(body or {}), "pad": "x" * BIG}
+    go("k1", lambda _: send(L, m, path, owner, None if raw else big, (raw + b"x" * BIG) if raw else None))
+    go("k2", lambda _: send(L, m, path, owner, None if raw else big, (raw + b"x" * BIG) if raw else None, chunked=True))
+    if body is not None:
+        go("l", lambda _: send(L, m, path, owner, None, json.dumps(body).encode(), ctype="text/plain"))
+
+    def fresh_for(key, p=None):
+        def pre():
+            got = mk(p)
+            if R["stamp"]:
+                stamp(L, key)
+            return got
+
+        return pre
+
+    if not (dev and R["path"].endswith(("/unlink", "/panic"))):
+        go(
+            "m",
+            lambda c: send(L, m, c[0], owner, {**SENT, **(c[1] or {}), "company_id": t.other_co}, c[2]),
+            fresh_for(owner),
+        )
+    if not dev:
+        go("p", lambda c: send(L, m, c[0], L.key["partner"], c[1], c[2]), fresh_for(L.key["partner"], t.P2))
+    go(
+        "q",
+        lambda _: send(L, m, path, L.key["sales"], body, raw),
+        (lambda: stamp(L, L.key["sales"])) if R["stamp"] else None,
+    )
+    return rows
+
+
+def lock_all(L, M, sel, owner) -> list:
+    """n: the company locked (the lock code at sign-in); every route → 409 LOCKED, nothing written; then unlocked."""
+    reqs = []
+    for R in sel:
+        if R["lane"] == "open":
+            reqs.append((R, R["path"], {"company_code": L.code, "phone": L.phone["owner"], "pin": PIN,
+                                        "device_id": f"sec2-{uuid.uuid4().hex[:8]}", "device_name": "sec2"}, None, None))  # fmt: skip
+        elif R["lane"] == "device":
+            name = R["path"].rsplit("/", 1)[1]
+            reqs.append((R, R["path"], {"pin": PIN} if name == "unlock" else None, None, owner))
+        else:
+            reqs.append((R, *recipe(L, R, L.T.P1, fresh=False), owner))
+    stamp(L, owner)
+    L.call("POST", "/api/auth/staff/login", body={"code": "", "phone": "", "pin": LK})
+    rows = [probe(L, M, R, "n", lambda _, R=R, p=p, b=b, r=r, k=k: send(L, R["method"], p, k, b, r, idem=R["idem"] or False,
+                                                                          hdr=ip() if R["lane"] == "open" else None))
+            for R, p, b, r, k in reqs]  # fmt: skip
+    relock(L, UL)
+    return rows
+
+
+def rate_all(L, M, sel, k3) -> list:
+    """o: the phone's bucket full in this minute (writer lane 30 / min, reader lane 120 / min); then each route → 429."""
+    rows, wr = [], [R for R in sel if R["lane"] in ("writer", "reader")]
+    reqs = [(R, *recipe(L, R, L.T.P1, fresh=False)) for R in wr]
+    while time.time() % 60 > 20:  # start at a fresh minute so the fill and the probes share one window
+        time.sleep(1)
+    for _ in range(31):
+        send(L, "POST", S + "/waivers/no-such-id/reject", k3, {"reason": "fill"})
+    for _ in range(121):
+        L.call("GET", V1 + "/catalog", k3)
+    for R, p, b, r in reqs:
+        if R["stamp"]:
+            stamp(L, k3)
+        rows.append(probe(L, M, R, "o", lambda _, R=R, p=p, b=b, r=r: send(L, R["method"], p, k3, b, r)))
+    return rows
+
+
+if __name__ == "__main__":
+    main()
