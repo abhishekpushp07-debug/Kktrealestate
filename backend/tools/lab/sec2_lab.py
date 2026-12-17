@@ -76,6 +76,8 @@ class Meter:
 
 # (+ oa_doc_files deletes: Mongo's TTL monitor) ops + derived read models, written by background loops / rebuilt from
 # the records (which are all watched)
+PDF = b"%PDF-1.4\n%" + b"x" * 1014  # 1 KB with a PDF's magic bytes (the KYC rules check them)
+
 INFRA = {
     "scope_observations", "locks", "read_model_leases", "read_model_marks", "monthly_buckets", "block_summaries",
     "project_summaries", "customer_summaries", "dashboard_snapshots", "cache_stamps", "job_runs", "metrics",
@@ -123,6 +125,16 @@ def deps_of(dep) -> set:
     return out
 
 
+def handler_src(fn, depth=2) -> str:
+    """The handler's source + the same module's helpers it calls (e.g. payments' _cheque does run() + consume_pin)."""
+    src = inspect.getsource(fn)
+    if depth:
+        for name, g in fn.__globals__.items():
+            if inspect.isfunction(g) and g is not fn and g.__module__ == fn.__module__ and f"{name}(" in src:
+                src += handler_src(g, depth - 1)
+    return src
+
+
 def live_routes(L) -> tuple[list, dict]:
     from fastapi.routing import APIRoute
 
@@ -132,7 +144,7 @@ def live_routes(L) -> tuple[list, dict]:
     for r in server.app.routes:
         if isinstance(r, APIRoute) and r.path.startswith("/api/owner-app/v1"):
             for m in sorted(r.methods & WRITE):
-                ds, src = deps_of(r.dependant), inspect.getsource(r.endpoint)
+                ds, src = deps_of(r.dependant), handler_src(r.endpoint)
                 lane = next((x for x in ("writer", "reader", "device") if x in ds), "open")
                 out.append({"method": m, "path": r.path, "lane": lane, "idem": "run(request" in src,
                             "stamp": "await consume_pin(" in src, "in_openapi": r.include_in_schema,
@@ -176,20 +188,40 @@ class T:
         self.used.add(f["id"])
         return self.L.db.flats.find_one({"id": f["id"]}, {"_id": 0})
 
-    def customer(self):
-        st, js, _ = self.L.web(
-            "/customers", "owner", {"full_name": "Sec Two Probe", "phone": f"9{uuid.uuid4().int % 10**9:09d}"}
-        )
+    def customer(self, co=False):
+        body = {"full_name": "Sec Two Probe", "phone": f"9{uuid.uuid4().int % 10**9:09d}"}
+        if co:  # a co-applicant: the KYC files are linked to one
+            body["co_applicants"] = [{"name": "Sec Two Co", "relation": "Spouse"}]
+        st, js, _ = self.L.web("/customers", "owner", body)
         assert st == 201, (st, str(js)[:200])
         return js
 
-    def booking(self, p):
-        for _ in range(5):
-            f, c = self.flat(p), self.customer()
-            st, js, _ = self.L.web("/bookings", "owner", {"booking_date": BD, "plan_acceptance_mode": "In person",
-                                                          "price": {"p5": 0}, "flat_id": f["id"], "customer_id": c["id"]})  # fmt: skip
-            if st == 201:
-                return js
+    def booking(self, p, rule=None, plan=False):
+        """A website booking on project p. rule: the project's billing rule for this one booking (set on the website,
+        PATCH /api/projects, then put back; it applies to new bookings only). plan: on bkal1's "Lab: all on the last
+        stage" tower plan (nothing due at booking, its stage GST line undemanded)."""
+        L = self.L
+        was = (L.db.projects.find_one({"id": p}) or {}).get("billing_rule") or "p5_first"
+        if rule and rule != was:
+            assert L.call("PATCH", f"/api/projects/{p}", L.tok["owner"], {"billing_rule": rule})[0] == 200
+        try:
+            for _ in range(8):
+                f, c = self.flat(p), self.customer()
+                extra = {}
+                if plan:
+                    from bkal1_lab import lab_plan
+
+                    pid = lab_plan(L, f["block_id"])
+                    if not pid:
+                        continue
+                    extra = {"payment_plan_id": pid}
+                st, js, _ = L.web("/bookings", "owner", {"booking_date": BD, "plan_acceptance_mode": "In person",
+                                                         "price": {"p5": 0}, "flat_id": f["id"], "customer_id": c["id"], **extra})  # fmt: skip
+                if st == 201:
+                    return js
+        finally:
+            if rule and rule != was:
+                assert L.call("PATCH", f"/api/projects/{p}", L.tok["owner"], {"billing_rule": was})[0] == 200
         raise RuntimeError(f"no booking: {st} {str(js)[:200]}")
 
     def paid(self, p, mode="NEFT_RTGS", amount=20000):
@@ -201,6 +233,27 @@ class T:
                 "payment_category": "Account"}  # fmt: skip
         st, js, _ = L.web("/payments", "owner", body)
         return b, (js if st == 201 else None)
+
+    def settle(self, bid):
+        """complete's terms, on the website the way bkal3 does it: the tower done (every milestone completed), then every
+        due paid (Account, Cash, then the other charges)."""
+        from bkal3_lab import done_tower, paid_up
+
+        L = self.L
+        done_tower(L, L.db.bookings.find_one({"id": bid})["block_id"])
+        for _ in range(60):  # construction % and the dues are derived after the commits
+            b = L.db.bookings.find_one({"id": bid}, {"construction_percent": 1, "summary": 1}) or {}
+            if (b.get("construction_percent") or 0) >= 100:
+                break
+            time.sleep(0.5)
+        for _ in range(3):
+            s = paid_up(L, bid, f"s2-{bid[:6]}-{uuid.uuid4().hex[:4]}")
+            assert "refused" not in s, s["refused"]
+            time.sleep(1)
+            s = (L.db.bookings.find_one({"id": bid}, {"summary": 1}) or {}).get("summary") or {}
+            if (s.get("due_paise") or 0) <= 0 and (s.get("other_charges_due_paise") or 0) <= 0:
+                return
+        raise RuntimeError(f"still due after settling: {s.get('due_paise')} {s.get('other_charges_due_paise')}")
 
     def waiver(self, p, who="accounts"):
         b = self.L.cache.setdefault(p, {}).get("wbk") or self.booking(p)
@@ -247,6 +300,27 @@ def recipe(L, R, p, fresh=True) -> tuple[str, dict | None, bytes | None]:
         return cache[name]
 
     bk = lambda: t.booking(p) if fresh and k.endswith("/cancel") else once("booking", lambda: t.booking(p))
+    if "/sales/bookings/{booking_id}/" in k and k.endswith(
+        ("/agreement-signed", "/agreement-signed/correct", "/other-charges/demand", "/complete")
+    ):
+        # the website's own terms for a valid write: the legacy agreement action wants a non-p5_first booking (a
+        # p5_first one goes through the Agreement desk with the signed copy); correct wants it signed first; the demand
+        # wants an undemanded line; complete wants nothing due (all three: on the lab's last-stage tower plan)
+        verb = path.split("{booking_id}/", 1)[1]
+        agr = verb.startswith("agreement-signed")
+
+        def make():
+            b = t.booking(p, rule="proportional" if agr else None, plan=verb == "other-charges/demand")
+            if verb == "complete":
+                t.settle(b["id"])
+            if verb == "agreement-signed/correct":
+                st, js, _ = L.web(
+                    f"/bookings/{b['id']}/agreement-signed", "owner", {"mode": "In person", "signed_on": SIGNED}
+                )
+                assert st == 200, (st, str(js)[:200])
+            return b
+
+        bk = (lambda: make()) if fresh else (lambda: once("bk:" + verb, make))
     if k == "POST /sales/bookings":
         f, c = (t.flat(p), t.customer()) if fresh else once("newbk", lambda: (t.flat(p), t.customer()))
         return S + "/bookings", {"booking_date": BD, "plan_acceptance_mode": "In person", "price": {"p5": 0},
@@ -268,15 +342,16 @@ def recipe(L, R, p, fresh=True) -> tuple[str, dict | None, bytes | None]:
             t.used.add(f["id"])
             body = {"new_flat_id": f["id"], "reason": "sec2 probe"}
         if verb == "other-charges/demand":
-            lines = (L.db.bookings.find_one({"id": b["id"]}) or {}).get("other_charges") or [{}]
+            got = (L.db.bookings.find_one({"id": b["id"]}) or {}).get("other_charges") or []
+            lines = [x for x in got if not x.get("demanded_at")] or got or [{}]
             body = {"line_id": lines[0].get("line_id", "no-such-line")}
         return S + f"/bookings/{b['id']}/{verb}", body, None
     if k == "POST /sales/customers":
         return S + "/customers", {"full_name": "Sec Two App", "phone": f"9{uuid.uuid4().int % 10**9:09d}"}, None
     if "/sales/customers/{customer_id}" in k:
-        c = once("customer", t.customer)
+        c = once("customer", lambda: t.customer(co=True))
         cd = L.db.customers.find_one({"id": c["id"]})
-        co = ((cd.get("co_applicants") or [{}])[0]).get("id") or "primary"
+        co = ((cd.get("co_applicants") or [{}])[0]).get("id") or "none"
         meta = {"co_applicant_id": co, "kind": "kyc_pan", "filename": "pan.pdf", "size": 1024}
         if R["method"] == "PATCH":
             return (
@@ -287,18 +362,41 @@ def recipe(L, R, p, fresh=True) -> tuple[str, dict | None, bytes | None]:
         if path.endswith("/upload-url"):
             return (
                 S + f"/customers/{c['id']}/kyc/upload-url",
-                {**meta, "sha256": hashlib.sha256(b"x" * 1024).hexdigest()},
+                {**meta, "sha256": hashlib.sha256(PDF).hexdigest()},
                 None,
             )
         if path.endswith("/kyc/uploads"):
             return S + f"/customers/{c['id']}/kyc/uploads", meta, None
-        up = once(
-            "upload",
-            lambda: L.app(f"/customers/{c['id']}/kyc/uploads", "owner", meta, pin=False)[1].get("upload_id", "none"),
-        )
+        verb = path.rsplit("/", 1)[1]
+
+        def made():  # the website's own flow: confirm = after the signed-URL PUT; complete = after its one part
+            if verb == "confirm":
+                body = {**meta, "sha256": hashlib.sha256(PDF).hexdigest()}
+                st, _c, r = send(L, "POST", S + f"/customers/{c['id']}/kyc/upload-url", L.key["owner"], body)
+                js = r.json()
+                assert st == 201 and js.get("signed_url"), (st, str(js)[:200])
+                r = L.s.put(js["signed_url"], data=PDF, headers={"Content-Type": "application/pdf"}, timeout=60)
+                assert r.status_code < 300, (r.status_code, r.text[:200])
+                return js["upload_id"]
+            st, _c, r = send(L, "POST", S + f"/customers/{c['id']}/kyc/uploads", L.key["owner"], meta)
+            js = r.json()
+            assert st == 201, (st, str(js)[:200])
+            if verb == "complete":
+                st2, _c, _ = send(
+                    L,
+                    "PUT",
+                    S + f"/customers/{c['id']}/kyc/uploads/{js['id']}/parts/1",
+                    L.key["owner"],
+                    None,
+                    PDF,
+                )
+                assert st2 < 300, st2
+            return js["id"]
+
+        up = made() if fresh else once("upload" + verb, made)
         if path.endswith("/parts/{n}"):
-            return S + f"/customers/{c['id']}/kyc/uploads/{up}/parts/1", None, b"x" * 1024
-        return S + f"/customers/{c['id']}/kyc/uploads/{up}/{path.rsplit('/', 1)[1]}", None, None
+            return S + f"/customers/{c['id']}/kyc/uploads/{up}/parts/1", None, PDF
+        return S + f"/customers/{c['id']}/kyc/uploads/{up}/{verb}", None, None
     if k == "POST /sales/documents/request":
         _, pay = once("paid", lambda: t.paid(p))
         return S + "/documents/request", {"kind": "receipt", "payment_id": (pay or {}).get("id", "none")}, None
@@ -312,7 +410,7 @@ def recipe(L, R, p, fresh=True) -> tuple[str, dict | None, bytes | None]:
         verb = path.split("{flat_id}/", 1)[1]
         if verb in ("present/cost-sheet", "price"):
             f = once("pflat", lambda: t.flat(p))
-            return S + f"/flats/{f['id']}/{verb}", {}, None
+            return S + f"/flats/{f['id']}/{verb}", {"p5": 0} if verb == "price" else {}, None  # the wizard types P5
         if verb == "hold":
             f = t.flat(p) if fresh else once("hflat", lambda: t.flat(p))
             return S + f"/flats/{f['id']}/hold", {"reason_id": t.hr, "hold_days": 3, "version": f.get("version")}, None
@@ -693,16 +791,9 @@ def main():
             if R["stamp"]:
                 stamp(L, owner)
             st, code, _r = send(L, R["method"], path, owner, body, raw)
-            rows.append(
-                {
-                    "route": f"{R['method']} {R['path']}",
-                    "class": "control",
-                    "status": st,
-                    "code": code,
-                    "writes": [],
-                    "ok": True,
-                }
-            )
+            ok = 200 <= st < 300  # a refusal only proves something when the same request without the attack succeeds
+            rows.append({"route": f"{R['method']} {R['path']}", "class": "control", "status": st, "code": code, "writes": [],
+                         "ok": ok, **({} if ok else {"answer": _r.text[:300]})})  # fmt: skip
     bad = [r for r in rows if not r["ok"]]
     out = {"table": table, "routes": routes, "idle_writes": sorted({f"{e['coll']}:{e['op']}" for e in idle}),
            "na": {f"{R['method']} {R['path']}": na(R) for R in sel}, "probes": len([r for r in rows if r["class"] != "control"]),
