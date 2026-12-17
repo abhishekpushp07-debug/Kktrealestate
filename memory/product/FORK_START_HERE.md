@@ -11,6 +11,20 @@
 > - Handoff-summary corrections: "IMP1 KeyError" is already fixed (phase-imp1); the `e1_tests/test_tscheck_apt_owner_app_track.py` version check (12.0.1/12.0.2) belongs to the tester and gets fixed in its next run.
 > - **Done since the fork:** GR4 accepted (main e062b7c + docs 2941049/27b3188, stamp 20261216T115434Z). **P14 L1 PASSED** (tag phase-bkal1 → 3a6e069, stamp 20261216T134136Z, report memory/qa/phaseBKALIFE/bkal1_report.md on bkal1; one fix 82c82b8 makes the refusal order equal the website's). Orchestrator ruling: an out-of-scope attempt spending the PIN stamp is ACCEPTED (D3: one stamp per attempt that reaches the handler, same as BKA5a POST /payments). Next: TFX1 (test fixture), then L2 waivers.
 > - **Owner 2026-12-16: KKT first, then launch** (MASTER_PLAN "REVISION 2026-12-16" is binding). KKT = ERP L3 → 12.1.0 → P15, the app P28–P31 (private APK), R12b-K, then the CW customer website (no owner content yet). Launch = P16 + the Play Store app + the Startup/SaaS edition. The owner said: take every decision yourself, never stop to ask.
+> - **2026-12-17 progress:**
+>   - **12.1.0** released: P14 L1–L3 + TFX1; e2e iteration_89 10/10.
+>   - **12.1.1** released: AT2, `/me.rights` + the `--p28` fixture, ZZ App Test 4–7 = BK-2627-3378…3381.
+>   - **AP-LC (P28) accepted:** tag phase-aplc → effe4c01, mobile/ only; e2e iteration_90 15/15.
+>   - **Queued on web_app_dev as release 12.1.2:**
+>     - TRF1 (P0: the booking's flat label stays the old flat after a transfer/swap; website + app);
+>     - AGR1 (`/actions` offers agreement_signed on p5_first bookings, where it always 422s);
+>     - AT3 (`/me.user_id` + `--p28b` fixture).
+>   - Then SEC2 → FLK1 → 12.2.0. SEC1 was in progress.
+>   - **App follow-up AP-LC-r1**, after 12.1.2:
+>     - grey out Approve on your own waiver (by user_id);
+>     - JRN-1103 on ZZ 8 (or declared);
+>     - THEN the orchestrator runs `--p28-cleanup`.
+>   - **P29 must also look at:** the app logs several 429s at every load on preview (a burst of calls at start?).
 > - Plan: **GR4** (phaseGR4/: fetch the bundle, join main with `merge -s ours` so no file changes, rebuild the bkal1 worktree, new off-box stamp) → the P14 L1 gate from scratch → the rest of §4.
 
 ---
