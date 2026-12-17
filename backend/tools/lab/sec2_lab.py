@@ -664,7 +664,10 @@ def main():
     rows += lock_all(L, M, sel, owner) + rate_all(L, M, sel, k3)
     for R in sel:  # the control: a fresh valid request with a fresh stamp, as the website would
         if R["lane"] != "open" and not R["path"].endswith(("/panic", "/unlink")):
-            path, body, raw = recipe(L, R, t.P1)
+            unlock = R["path"].endswith(
+                "/unlock"
+            )  # its control is the PIN unlock itself (no recipe: the PIN is the body)
+            path, body, raw = (R["path"], {"pin": PIN}, None) if unlock else recipe(L, R, t.P1)
             if R["stamp"]:
                 stamp(L, owner)
             st, code, _r = send(L, R["method"], path, owner, body, raw)
