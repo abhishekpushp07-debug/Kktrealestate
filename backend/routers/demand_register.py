@@ -566,6 +566,8 @@ async def calendar(
 ):
     """Per-day totals for one month (YYYY-MM) — raised or due basis."""
     field = "due_date" if basis == "due" else "demand_date"
+    if project_id:
+        ensure_project_access(user, project_id)  # SEC1: an explicit project replaced the scope filter → 404 outside it
     y, m = int(month[:4]), int(month[5:7])
     start, end = date(y, m, 1).isoformat(), (date(y + (m == 12), (m % 12) + 1, 1) - timedelta(days=1)).isoformat()
     q = {
