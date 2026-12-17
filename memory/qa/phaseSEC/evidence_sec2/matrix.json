@@ -228,8 +228,8 @@
    "method": "POST",
    "path": "/api/owner-app/v1/sales/payments/{payment_id}/clear",
    "lane": "writer",
-   "idem": false,
-   "stamp": false,
+   "idem": true,
+   "stamp": true,
    "in_openapi": true,
    "body": false
   },
@@ -237,8 +237,8 @@
    "method": "POST",
    "path": "/api/owner-app/v1/sales/payments/{payment_id}/bounce",
    "lane": "writer",
-   "idem": false,
-   "stamp": false,
+   "idem": true,
+   "stamp": true,
    "in_openapi": true,
    "body": true
   },
@@ -246,8 +246,8 @@
    "method": "POST",
    "path": "/api/owner-app/v1/sales/payments/{payment_id}/reverse",
    "lane": "writer",
-   "idem": false,
-   "stamp": false,
+   "idem": true,
+   "stamp": true,
    "in_openapi": true,
    "body": true
   },
@@ -499,32 +499,12 @@
   },
   "POST /api/owner-app/v1/sales/payments": {},
   "POST /api/owner-app/v1/sales/payments/{payment_id}/clear": {
-   "e": "no PIN stamp on this route (contract + handler)",
-   "f": "no PIN stamp on this route (contract + handler)",
-   "g": "no PIN stamp on this route (contract + handler)",
-   "h": "no PIN stamp on this route (contract + handler)",
-   "i": "writer lane: no Idempotency-Key on this route",
-   "j": "writer lane: no Idempotency-Key on this route",
    "l": "the route reads no body (it is never parsed: no type, no size, no field reaches it)",
    "k2": "the route reads no body (it is never parsed: no type, no size, no field reaches it)",
    "m": "the route reads no body (it is never parsed: no type, no size, no field reaches it)"
   },
-  "POST /api/owner-app/v1/sales/payments/{payment_id}/bounce": {
-   "e": "no PIN stamp on this route (contract + handler)",
-   "f": "no PIN stamp on this route (contract + handler)",
-   "g": "no PIN stamp on this route (contract + handler)",
-   "h": "no PIN stamp on this route (contract + handler)",
-   "i": "writer lane: no Idempotency-Key on this route",
-   "j": "writer lane: no Idempotency-Key on this route"
-  },
-  "POST /api/owner-app/v1/sales/payments/{payment_id}/reverse": {
-   "e": "no PIN stamp on this route (contract + handler)",
-   "f": "no PIN stamp on this route (contract + handler)",
-   "g": "no PIN stamp on this route (contract + handler)",
-   "h": "no PIN stamp on this route (contract + handler)",
-   "i": "writer lane: no Idempotency-Key on this route",
-   "j": "writer lane: no Idempotency-Key on this route"
-  },
+  "POST /api/owner-app/v1/sales/payments/{payment_id}/bounce": {},
+  "POST /api/owner-app/v1/sales/payments/{payment_id}/reverse": {},
   "POST /api/owner-app/v1/sales/flats/{flat_id}/hold": {
    "e": "no PIN stamp on this route (contract + handler)",
    "f": "no PIN stamp on this route (contract + handler)",
@@ -623,7 +603,7 @@
    "j": "reader lane: no Idempotency-Key on this route"
   }
  },
- "probes": 619,
+ "probes": 637,
  "failed": [],
  "rows": [
   {
@@ -1987,7 +1967,7 @@
    "status": 401,
    "code": "PIN_REQUIRED",
    "writes": [],
-   "lane": 2,
+   "lane": 1,
    "first": null,
    "ok": true
   },
@@ -2007,7 +1987,7 @@
    "status": 401,
    "code": "PIN_REQUIRED",
    "writes": [],
-   "lane": 1,
+   "lane": 2,
    "first": null,
    "ok": true
   },
@@ -2039,8 +2019,8 @@
    "writes": [],
    "lane": 1,
    "first": [
-    422,
-    "VALIDATION_ERROR"
+    200,
+    null
    ],
    "ok": true
   },
@@ -2071,18 +2051,25 @@
    "status": 422,
    "code": "VALIDATION_ERROR",
    "writes": [],
-   "lane": 4,
+   "lane": 1,
    "first": null,
    "ok": true
   },
   {
    "route": "POST /api/owner-app/v1/sales/bookings/{booking_id}/agreement-signed",
    "class": "m",
-   "status": 422,
-   "code": "VALIDATION_ERROR",
-   "writes": [],
+   "status": 200,
+   "code": null,
+   "writes": [
+    "bookings:update:plan_acceptance,updated_at",
+    "audit_logs:insert:",
+    "audit_logs:update:propagated,propagated_complete",
+    "audit_logs:update:snapshot,snapshot_before,snapshot_core,snapshot_ctx,snapshot_partial",
+    "audit_logs:update:snapshot,snapshot_partial,snapshot_timing"
+   ],
    "lane": 4,
    "first": null,
+   "sentinel_stored": false,
    "ok": true
   },
   {
@@ -2218,15 +2205,14 @@
   {
    "route": "POST /api/owner-app/v1/sales/bookings/{booking_id}/agreement-signed/correct",
    "class": "j",
-   "status": 401,
-   "code": "PIN_REQUIRED",
+   "status": 422,
+   "code": "IDEMPOTENCY_MISMATCH",
    "writes": [],
-   "lane": 3,
+   "lane": 1,
    "first": [
-    409,
-    "NOT_SIGNED"
+    200,
+    null
    ],
-   "first_not_stored": true,
    "ok": true
   },
   {
@@ -2245,7 +2231,7 @@
    "status": 422,
    "code": "VALIDATION_ERROR",
    "writes": [],
-   "lane": 4,
+   "lane": 3,
    "first": null,
    "cap_413": false,
    "ok": true
@@ -2256,7 +2242,7 @@
    "status": 422,
    "code": "VALIDATION_ERROR",
    "writes": [],
-   "lane": 1,
+   "lane": 2,
    "first": null,
    "ok": true
   },
@@ -2306,7 +2292,7 @@
    "status": 401,
    "code": "LINK_REVOKED",
    "writes": [],
-   "lane": 3,
+   "lane": 0,
    "first": null,
    "ok": true
   },
@@ -2386,7 +2372,7 @@
    "status": 401,
    "code": "PIN_REQUIRED",
    "writes": [],
-   "lane": 5,
+   "lane": 1,
    "first": null,
    "ok": true
   },
@@ -2879,7 +2865,7 @@
    "status": 401,
    "code": "LINK_REVOKED",
    "writes": [],
-   "lane": 2,
+   "lane": 0,
    "first": null,
    "ok": true
   },
@@ -2956,15 +2942,14 @@
   {
    "route": "POST /api/owner-app/v1/sales/bookings/{booking_id}/complete",
    "class": "j",
-   "status": 401,
-   "code": "PIN_REQUIRED",
+   "status": 422,
+   "code": "IDEMPOTENCY_MISMATCH",
    "writes": [],
    "lane": 1,
    "first": [
-    409,
-    "HANDOVER_BLOCKED"
+    200,
+    null
    ],
-   "first_not_stored": true,
    "ok": true
   },
   {
@@ -2983,7 +2968,7 @@
    "status": 422,
    "code": "VALIDATION_ERROR",
    "writes": [],
-   "lane": 3,
+   "lane": 4,
    "first": null,
    "cap_413": false,
    "ok": true
@@ -2994,7 +2979,7 @@
    "status": 422,
    "code": "VALIDATION_ERROR",
    "writes": [],
-   "lane": 2,
+   "lane": 1,
    "first": null,
    "ok": true
   },
@@ -4244,6 +4229,69 @@
   },
   {
    "route": "POST /api/owner-app/v1/sales/payments/{payment_id}/clear",
+   "class": "e",
+   "status": 401,
+   "code": "PIN_REQUIRED",
+   "writes": [],
+   "lane": 2,
+   "first": null,
+   "ok": true
+  },
+  {
+   "route": "POST /api/owner-app/v1/sales/payments/{payment_id}/clear",
+   "class": "f",
+   "status": 401,
+   "code": "PIN_REQUIRED",
+   "writes": [],
+   "lane": 1,
+   "first": null,
+   "ok": true
+  },
+  {
+   "route": "POST /api/owner-app/v1/sales/payments/{payment_id}/clear",
+   "class": "g",
+   "status": 401,
+   "code": "PIN_REQUIRED",
+   "writes": [],
+   "lane": 1,
+   "first": null,
+   "ok": true
+  },
+  {
+   "route": "POST /api/owner-app/v1/sales/payments/{payment_id}/clear",
+   "class": "h",
+   "status": 401,
+   "code": "PIN_REQUIRED",
+   "writes": [],
+   "lane": 1,
+   "first": null,
+   "ok": true
+  },
+  {
+   "route": "POST /api/owner-app/v1/sales/payments/{payment_id}/clear",
+   "class": "i",
+   "status": 428,
+   "code": "IDEMPOTENCY_KEY_REQUIRED",
+   "writes": [],
+   "lane": 1,
+   "first": null,
+   "ok": true
+  },
+  {
+   "route": "POST /api/owner-app/v1/sales/payments/{payment_id}/clear",
+   "class": "j",
+   "status": 422,
+   "code": "IDEMPOTENCY_MISMATCH",
+   "writes": [],
+   "lane": 1,
+   "first": [
+    200,
+    null
+   ],
+   "ok": true
+  },
+  {
+   "route": "POST /api/owner-app/v1/sales/payments/{payment_id}/clear",
    "class": "k1",
    "status": 413,
    "code": "PAYLOAD_TOO_LARGE",
@@ -4258,7 +4306,7 @@
    "status": 404,
    "code": "NOT_FOUND",
    "writes": [],
-   "lane": 2,
+   "lane": 1,
    "first": null,
    "ok": true
   },
@@ -4268,7 +4316,7 @@
    "status": 403,
    "code": "PERMISSION_DENIED",
    "writes": [],
-   "lane": 2,
+   "lane": 1,
    "first": null,
    "ok": true
   },
@@ -4334,6 +4382,69 @@
   },
   {
    "route": "POST /api/owner-app/v1/sales/payments/{payment_id}/bounce",
+   "class": "e",
+   "status": 401,
+   "code": "PIN_REQUIRED",
+   "writes": [],
+   "lane": 2,
+   "first": null,
+   "ok": true
+  },
+  {
+   "route": "POST /api/owner-app/v1/sales/payments/{payment_id}/bounce",
+   "class": "f",
+   "status": 401,
+   "code": "PIN_REQUIRED",
+   "writes": [],
+   "lane": 1,
+   "first": null,
+   "ok": true
+  },
+  {
+   "route": "POST /api/owner-app/v1/sales/payments/{payment_id}/bounce",
+   "class": "g",
+   "status": 401,
+   "code": "PIN_REQUIRED",
+   "writes": [],
+   "lane": 1,
+   "first": null,
+   "ok": true
+  },
+  {
+   "route": "POST /api/owner-app/v1/sales/payments/{payment_id}/bounce",
+   "class": "h",
+   "status": 401,
+   "code": "PIN_REQUIRED",
+   "writes": [],
+   "lane": 1,
+   "first": null,
+   "ok": true
+  },
+  {
+   "route": "POST /api/owner-app/v1/sales/payments/{payment_id}/bounce",
+   "class": "i",
+   "status": 428,
+   "code": "IDEMPOTENCY_KEY_REQUIRED",
+   "writes": [],
+   "lane": 1,
+   "first": null,
+   "ok": true
+  },
+  {
+   "route": "POST /api/owner-app/v1/sales/payments/{payment_id}/bounce",
+   "class": "j",
+   "status": 422,
+   "code": "IDEMPOTENCY_MISMATCH",
+   "writes": [],
+   "lane": 1,
+   "first": [
+    200,
+    null
+   ],
+   "ok": true
+  },
+  {
+   "route": "POST /api/owner-app/v1/sales/payments/{payment_id}/bounce",
    "class": "k1",
    "status": 413,
    "code": "PAYLOAD_TOO_LARGE",
@@ -4348,7 +4459,7 @@
    "status": 422,
    "code": "VALIDATION_ERROR",
    "writes": [],
-   "lane": 4,
+   "lane": 3,
    "first": null,
    "cap_413": false,
    "ok": true
@@ -4379,7 +4490,7 @@
    "status": 404,
    "code": "NOT_FOUND",
    "writes": [],
-   "lane": 2,
+   "lane": 1,
    "first": null,
    "ok": true
   },
@@ -4389,7 +4500,7 @@
    "status": 403,
    "code": "PERMISSION_DENIED",
    "writes": [],
-   "lane": 2,
+   "lane": 1,
    "first": null,
    "ok": true
   },
@@ -4455,6 +4566,69 @@
   },
   {
    "route": "POST /api/owner-app/v1/sales/payments/{payment_id}/reverse",
+   "class": "e",
+   "status": 401,
+   "code": "PIN_REQUIRED",
+   "writes": [],
+   "lane": 2,
+   "first": null,
+   "ok": true
+  },
+  {
+   "route": "POST /api/owner-app/v1/sales/payments/{payment_id}/reverse",
+   "class": "f",
+   "status": 401,
+   "code": "PIN_REQUIRED",
+   "writes": [],
+   "lane": 1,
+   "first": null,
+   "ok": true
+  },
+  {
+   "route": "POST /api/owner-app/v1/sales/payments/{payment_id}/reverse",
+   "class": "g",
+   "status": 401,
+   "code": "PIN_REQUIRED",
+   "writes": [],
+   "lane": 1,
+   "first": null,
+   "ok": true
+  },
+  {
+   "route": "POST /api/owner-app/v1/sales/payments/{payment_id}/reverse",
+   "class": "h",
+   "status": 401,
+   "code": "PIN_REQUIRED",
+   "writes": [],
+   "lane": 1,
+   "first": null,
+   "ok": true
+  },
+  {
+   "route": "POST /api/owner-app/v1/sales/payments/{payment_id}/reverse",
+   "class": "i",
+   "status": 428,
+   "code": "IDEMPOTENCY_KEY_REQUIRED",
+   "writes": [],
+   "lane": 1,
+   "first": null,
+   "ok": true
+  },
+  {
+   "route": "POST /api/owner-app/v1/sales/payments/{payment_id}/reverse",
+   "class": "j",
+   "status": 422,
+   "code": "IDEMPOTENCY_MISMATCH",
+   "writes": [],
+   "lane": 1,
+   "first": [
+    200,
+    null
+   ],
+   "ok": true
+  },
+  {
+   "route": "POST /api/owner-app/v1/sales/payments/{payment_id}/reverse",
    "class": "k1",
    "status": 413,
    "code": "PAYLOAD_TOO_LARGE",
@@ -4469,7 +4643,7 @@
    "status": 422,
    "code": "VALIDATION_ERROR",
    "writes": [],
-   "lane": 4,
+   "lane": 3,
    "first": null,
    "cap_413": false,
    "ok": true
@@ -4500,7 +4674,7 @@
    "status": 404,
    "code": "NOT_FOUND",
    "writes": [],
-   "lane": 2,
+   "lane": 1,
    "first": null,
    "ok": true
   },
@@ -4510,7 +4684,7 @@
    "status": 403,
    "code": "PERMISSION_DENIED",
    "writes": [],
-   "lane": 2,
+   "lane": 1,
    "first": null,
    "ok": true
   },
@@ -5293,8 +5467,8 @@
    "writes": [],
    "lane": 1,
    "first": [
-    422,
-    "VALIDATION_ERROR"
+    201,
+    null
    ],
    "ok": true
   },
@@ -5422,15 +5596,14 @@
   {
    "route": "POST /api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/confirm",
    "class": "j",
-   "status": 404,
-   "code": "NOT_FOUND",
+   "status": 422,
+   "code": "IDEMPOTENCY_MISMATCH",
    "writes": [],
    "lane": 1,
    "first": [
-    404,
-    "NOT_FOUND"
+    201,
+    null
    ],
-   "first_not_stored": true,
    "ok": true
   },
   {
@@ -5532,8 +5705,8 @@
    "writes": [],
    "lane": 2,
    "first": [
-    422,
-    "VALIDATION_ERROR"
+    201,
+    null
    ],
    "ok": true
   },
@@ -5654,22 +5827,21 @@
    "status": 428,
    "code": "IDEMPOTENCY_KEY_REQUIRED",
    "writes": [],
-   "lane": 2,
+   "lane": 1,
    "first": null,
    "ok": true
   },
   {
    "route": "PUT /api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/parts/{n}",
    "class": "j",
-   "status": 404,
-   "code": "NOT_FOUND",
+   "status": 422,
+   "code": "IDEMPOTENCY_MISMATCH",
    "writes": [],
    "lane": 1,
    "first": [
-    404,
-    "NOT_FOUND"
+    200,
+    null
    ],
-   "first_not_stored": true,
    "ok": true
   },
   {
@@ -5685,23 +5857,26 @@
   {
    "route": "PUT /api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/parts/{n}",
    "class": "k2",
-   "status": 404,
-   "code": "NOT_FOUND",
+   "status": 413,
+   "code": "FILE_TOO_LARGE",
    "writes": [],
-   "lane": 1,
+   "lane": 3,
    "first": null,
-   "cap_413": false,
+   "cap_413": true,
    "ok": true
   },
   {
    "route": "PUT /api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/parts/{n}",
    "class": "m",
-   "status": 404,
-   "code": "NOT_FOUND",
-   "writes": [],
-   "lane": 1,
+   "status": 200,
+   "code": null,
+   "writes": [
+    "upload_parts:insert:",
+    "uploads:update:received.1"
+   ],
+   "lane": 4,
    "first": null,
-   "also": "an upload is its person's own: another's id is the website's 404 first",
+   "sentinel_stored": false,
    "ok": true
   },
   {
@@ -5788,15 +5963,14 @@
   {
    "route": "POST /api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/complete",
    "class": "j",
-   "status": 404,
-   "code": "NOT_FOUND",
+   "status": 422,
+   "code": "IDEMPOTENCY_MISMATCH",
    "writes": [],
    "lane": 1,
    "first": [
-    404,
-    "NOT_FOUND"
+    201,
+    null
    ],
-   "first_not_stored": true,
    "ok": true
   },
   {
@@ -5977,7 +6151,7 @@
    "status": 401,
    "code": "LINK_REVOKED",
    "writes": [],
-   "lane": 4,
+   "lane": 0,
    "first": null,
    "ok": true
   },
@@ -7010,24 +7184,24 @@
   {
    "route": "POST /api/owner-app/v1/sales/bookings/{booking_id}/agreement-signed",
    "class": "control",
-   "status": 422,
-   "code": "VALIDATION_ERROR",
+   "status": 200,
+   "code": null,
    "writes": [],
    "ok": true
   },
   {
    "route": "POST /api/owner-app/v1/sales/bookings/{booking_id}/agreement-signed/correct",
    "class": "control",
-   "status": 409,
-   "code": "NOT_SIGNED",
+   "status": 200,
+   "code": null,
    "writes": [],
    "ok": true
   },
   {
    "route": "POST /api/owner-app/v1/sales/bookings/{booking_id}/other-charges/demand",
    "class": "control",
-   "status": 409,
-   "code": "ALREADY_DEMANDED",
+   "status": 200,
+   "code": null,
    "writes": [],
    "ok": true
   },
@@ -7050,8 +7224,8 @@
   {
    "route": "POST /api/owner-app/v1/sales/bookings/{booking_id}/complete",
    "class": "control",
-   "status": 409,
-   "code": "HANDOVER_BLOCKED",
+   "status": 200,
+   "code": null,
    "writes": [],
    "ok": true
   },
@@ -7114,24 +7288,24 @@
   {
    "route": "POST /api/owner-app/v1/sales/payments/{payment_id}/clear",
    "class": "control",
-   "status": 401,
-   "code": "PIN_REQUIRED",
+   "status": 200,
+   "code": null,
    "writes": [],
    "ok": true
   },
   {
    "route": "POST /api/owner-app/v1/sales/payments/{payment_id}/bounce",
    "class": "control",
-   "status": 401,
-   "code": "PIN_REQUIRED",
+   "status": 200,
+   "code": null,
    "writes": [],
    "ok": true
   },
   {
    "route": "POST /api/owner-app/v1/sales/payments/{payment_id}/reverse",
    "class": "control",
-   "status": 401,
-   "code": "PIN_REQUIRED",
+   "status": 200,
+   "code": null,
    "writes": [],
    "ok": true
   },
@@ -7178,40 +7352,40 @@
   {
    "route": "POST /api/owner-app/v1/sales/customers/{customer_id}/kyc/upload-url",
    "class": "control",
-   "status": 422,
-   "code": "VALIDATION_ERROR",
+   "status": 201,
+   "code": null,
    "writes": [],
    "ok": true
   },
   {
    "route": "POST /api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/confirm",
    "class": "control",
-   "status": 404,
-   "code": "NOT_FOUND",
+   "status": 201,
+   "code": null,
    "writes": [],
    "ok": true
   },
   {
    "route": "POST /api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads",
    "class": "control",
-   "status": 422,
-   "code": "VALIDATION_ERROR",
+   "status": 201,
+   "code": null,
    "writes": [],
    "ok": true
   },
   {
    "route": "PUT /api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/parts/{n}",
    "class": "control",
-   "status": 404,
-   "code": "NOT_FOUND",
+   "status": 200,
+   "code": null,
    "writes": [],
    "ok": true
   },
   {
    "route": "POST /api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/complete",
    "class": "control",
-   "status": 404,
-   "code": "NOT_FOUND",
+   "status": 201,
+   "code": null,
    "writes": [],
    "ok": true
   },
@@ -7226,8 +7400,8 @@
   {
    "route": "POST /api/owner-app/v1/sales/flats/{flat_id}/price",
    "class": "control",
-   "status": 422,
-   "code": "P5_MISSING",
+   "status": 200,
+   "code": null,
    "writes": [],
    "ok": true
   },

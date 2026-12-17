@@ -4,13 +4,4 @@ Traceback (most recent call last):
     version = _bcrypt.__about__.__version__
               ^^^^^^^^^^^^^^^^^
 AttributeError: module 'bcrypt' has no attribute '__about__'
-POST /api/owner-app/v1/sales/flats/{flat_id}/undo 14
-POST /api/owner-app/v1/sales/customers 13
-PATCH /api/owner-app/v1/sales/customers/{customer_id} 13
-POST /api/owner-app/v1/sales/customers/{customer_id}/kyc/upload-url 13
-POST /api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/confirm 10
-POST /api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads 13
-PUT /api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/parts/{n} 12
-POST /api/owner-app/v1/sales/customers/{customer_id}/kyc/uploads/{upload_id}/complete 10
-POST /api/owner-app/v1/sales/bookings/breakdown-preview 12
-{"table": {"live": 40, "openapi": 39, "live_only": ["POST /api/owner-app/v1/panic"], "openapi_only": []}, "probes": 619, "PASS": true, "failed": 0}
+{"table": {"live": 40, "openapi": 39, "live_only": ["POST /api/owner-app/v1/panic"], "openapi_only": []}, "probes": 637, "PASS": true, "failed": 0}
