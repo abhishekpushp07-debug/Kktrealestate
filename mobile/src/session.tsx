@@ -11,6 +11,7 @@ import {
 import { AppState, Platform } from "react-native";
 
 import { ApiFail, call, ERRORS, type Reaction, reactionOf } from "./api";
+import { SECTIONS } from "./accents";
 import { type Figure, loadFigures, type Report } from "./cards";
 import { BACKGROUND_PIN_MS, LOCK_MS, POLL_MS } from "./config";
 import type { Option } from "./reports";
@@ -62,6 +63,7 @@ type Session = {
   link: (f: LinkForm) => Promise<string | null>;
   restartLink: () => void;
   reload: () => Promise<void>;
+  more: (ids: string[]) => void; // AP-Q1: a folder's figures that Home itself does not show, asked when it opens
   leave: () => Promise<string | null>;
   request: <T>(
     path: string,
@@ -79,6 +81,16 @@ export type Writer = {
   react: (e: unknown) => Reaction;
   stamp: (pin: string) => Promise<"ok" | "wrong" | Reaction>;
 };
+
+// AP-Q1: what Home shows by itself — its 4 ring orbs (+ fin-1, the due behind "Overdue of due") and each folder
+// tile's lead figure (the folder's first listed card). Every other headline waits for its folder to open (`more`).
+const ORBS = ["fin-1", "fin-2", "fin-3", "prj-1", "sal-1"];
+function onHome(r: Report, all: Report[]): boolean {
+  if (ORBS.includes(r.id)) return true;
+  const known = new Set(SECTIONS.flatMap((f) => f.reports));
+  const leads = SECTIONS.map((f) => f.reports.find((id) => all.some((x) => x.id === id)));
+  return leads.includes(r.id) || (!known.has(r.id) && all.find((x) => !known.has(x.id))?.id === r.id);
+}
 
 const EMPTY: Inside = {
   me: null,
@@ -120,6 +132,10 @@ export function useSession(): Session {
 export function SessionProvider({ children }: PropsWithChildren) {
   const [phase, setPhase] = useState<Phase>("loading");
   const [inside, setInside] = useState<Inside>(EMPTY);
+  const insideRef = useRef(inside); // AP-Q1: `more` reads the current catalog / figures without re-creating itself
+  useEffect(() => {
+    insideRef.current = inside;
+  }, [inside]);
   const [shield, setShield] = useState(false);
   const key = useRef<string | null>(null);
   const gen = useRef(0); // bumped on every wipe: answers of an older round are dropped
@@ -281,7 +297,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
         return;
       }
       headlinesDone.current = true;
-      await loadFigures(catalog.reports, catalog.as_of, {
+      await loadFigures(catalog.reports.filter((r) => onHome(r, catalog.reports)), catalog.as_of, {
         get: (path) => authed(path),
         put: (id, f) =>
           put((s) => ({ ...s, figures: { ...s.figures, [id]: f } })),
@@ -301,6 +317,26 @@ export function SessionProvider({ children }: PropsWithChildren) {
   useEffect(() => {
     if (phase === "inside") void reload();
   }, [phase, reload]);
+
+  // AP-Q1: the figures only a folder sheet shows, once, when that folder opens (same calls, same rule as the round).
+  const asked = useRef(new Set<string>());
+  const more = useCallback(
+    (ids: string[]) => {
+      const catalog = insideRef.current.catalog;
+      const todo = (catalog?.reports ?? []).filter((r) => ids.includes(r.id) && !insideRef.current.figures[r.id] && !asked.current.has(r.id));
+      if (!catalog || !todo.length) return;
+      todo.forEach((r) => asked.current.add(r.id));
+      const g = gen.current;
+      const live = () => g === gen.current;
+      void loadFigures(todo, catalog.as_of, {
+        get: (path) => authed(path),
+        put: (id, f) => live() && setInside((s) => ({ ...s, figures: { ...s.figures, [id]: f } })),
+        live,
+        react: (e) => (live() ? react(e) : reactionOf(e)),
+      });
+    },
+    [authed, react],
+  );
 
   // README §2 / §6: POST /unlock. Right → Home; wrong or "unlocked" → nothing visible; 409 → wipe, stay on the cover.
   const unlock = useCallback(
@@ -421,6 +457,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
       link,
       restartLink,
       reload,
+      more,
       leave,
       request,
       memo: memo.current,
@@ -434,6 +471,7 @@ export function SessionProvider({ children }: PropsWithChildren) {
       link,
       restartLink,
       reload,
+      more,
       leave,
       request,
       writer,

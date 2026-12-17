@@ -69,9 +69,12 @@ export default function BookingDetail() {
       request<Json>(`${base}/cash-band`),
       request<{ actions: Record<string, string | null> }>(`${base}/actions`),
       request<{ items: Json[] }>(`/sales/documents/register?booking_id=${encodeURIComponent(id)}`),
-      request<Me>("/me"),
-      request<{ items: Json[] }>(`/sales/waivers?booking_id=${encodeURIComponent(id)}`),
-    ]);
+      request<Me>("/me").then(async (me) => {
+        // AP-Q1: the waivers read only for a person whose rights show the panel (else the server says 403 for nothing)
+        const can = me.ok && (me.data.rights ?? []).includes("finance.waiver.view");
+        return [me, can ? await request<{ items: Json[] }>(`/sales/waivers?booking_id=${encodeURIComponent(id)}`) : null] as const;
+      }),
+    ]).then(([d0, t0, l0, c0, a0, r0, [m0, w0]]) => [d0, t0, l0, c0, a0, r0, m0, w0] as const);
     if (!live.current || idNow.current !== id) return; // an answer for the last booking no longer counts
     setBusy(false);
     if (!d.ok) return setNote(textOf(d.reaction, "This booking could not be opened."));
@@ -89,8 +92,8 @@ export default function BookingDetail() {
       rights: m.ok ? (m.data.rights ?? []) : [],
       userId: m.ok ? (m.data.user_id ?? null) : null,
       role: m.ok ? m.data.role : "",
-      waivers: w.ok ? w.data.items : null,
-      waiversNote: w.ok || denied(w) ? null : textOf(w.reaction),
+      waivers: w?.ok ? w.data.items : null,
+      waiversNote: !w || w.ok || denied(w) ? null : textOf(w.reaction),
     };
     setNote(null);
     cache.set(key, next);

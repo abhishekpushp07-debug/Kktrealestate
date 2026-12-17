@@ -88,10 +88,40 @@ async function send(
   }
 }
 
+// AP-Q1 (REQ-1744): the server works on at most 4 calls at once per phone (OWNER_APP_MAX_PER_DEVICE) and answers a
+// fifth at once with 429. So the app keeps at most LANE reads/report calls in flight (one slot stays free for a write
+// or the PIN stamp, which do not queue here); the rest wait their turn in order. Same answers, no retries added.
+const LANE = 3;
+let running = 0;
+const waiting: (() => void)[] = [];
+async function inLane<T>(work: () => Promise<T>): Promise<T> {
+  if (running >= LANE) await new Promise<void>((go) => waiting.push(go));
+  running++;
+  try {
+    return await work();
+  } finally {
+    running--;
+    waiting.shift()?.();
+  }
+}
+
+// AP-Q1: one GET for the same URL with the same key at the same moment — later askers share the first one's answer.
+const shared = new Map<string, Promise<unknown>>();
+
 // Every owner-app call. Never logs the PIN, the poll secret or the device key.
-export async function call<T>(path: string, opts: Opts = {}): Promise<T> {
+export function call<T>(path: string, opts: Opts = {}): Promise<T> {
+  if ((opts.method ?? "GET") !== "GET" || opts.body) return callOnce<T>(path, opts);
+  const k = `${opts.token ?? ""} ${path}`;
+  const was = shared.get(k);
+  if (was) return was as Promise<T>;
+  const p = callOnce<T>(path, opts).finally(() => shared.delete(k));
+  shared.set(k, p);
+  return p;
+}
+
+async function callOnce<T>(path: string, opts: Opts): Promise<T> {
   for (let i = 0; ; i++) {
-    const res = await send(path, opts);
+    const res = await inLane(() => send(path, opts));
     if (res.ok) return (await res.json()) as T;
     const body = (await res.json().catch(() => ({}))) as ErrorBody;
     const fail = new ApiFail(

@@ -4,6 +4,7 @@ import {
   type ComponentRef,
   memo,
   useCallback,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -108,6 +109,11 @@ export default function Home() {
     setOpen(id);
   }, []);
   const folder = folders.find((f) => f.id === open);
+  const { more } = useSession();
+  const shownIds = folder?.cards.map((r) => r.id).join(",") ?? "";
+  useEffect(() => {
+    if (shownIds) more(shownIds.split(",")); // AP-Q1: this folder's own figures, asked when it opens
+  }, [shownIds, more]);
   const toReport = (id: string) =>
     router.push({ pathname: "/report/[id]", params: { id } });
   return (
