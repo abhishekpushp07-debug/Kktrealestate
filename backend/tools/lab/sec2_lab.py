@@ -520,8 +520,26 @@ def probe(L, M, R, cls, fn, pre=None) -> dict:
         row["first_not_stored"] = True  # replay; the second is a new attempt and must still be refused with 0 writes
         row["ok"] = 400 <= st < 500 and not w
     else:
-        row["ok"] = st in EXPECT[cls] and not w and (cls != "j" or code == "IDEMPOTENCY_MISMATCH")
+        also = next((v for (frag, c), v in ALSO.items() if c == cls and frag in R["path"]), None)
+        if also and st in also[0]:
+            row["also"] = also[1]
+        ok = st in EXPECT[cls] or bool(also and st in also[0])
+        row["ok"] = ok and not w and (cls != "j" or code == "IDEMPOTENCY_MISMATCH")
     return row
+
+
+# (path fragment, class) → (statuses also a refusal, why): the website's own answer comes before the class's check
+ALSO = {
+    ("/kyc/uploads/{upload_id}", "q"): (
+        {404},
+        "an upload is its person's own: another's id is the website's 404 first",
+    ),
+    ("/kyc/uploads/{upload_id}", "m"): (
+        {404},
+        "an upload is its person's own: another's id is the website's 404 first",
+    ),
+    ("/flats/{flat_id}/undo", "p"): ({410}, "the undo token is the person's own: any other token is the website's 410"),
+}
 
 
 def na(R) -> dict:
@@ -553,6 +571,8 @@ def na(R) -> dict:
         out.setdefault("p", "no record of a project")
         if k != "panic":
             out.setdefault("q", "every linked person may do it for their own phone")
+    if "/sales/customers" in R["path"]:  # the website's customer routes check the company, never a project
+        out.setdefault("p", "a customer is company-wide (no project): the website lets a one-project person do it too")
     if k == "books":
         out.setdefault(
             "p", "no record of a project: a book is built inside the person's own project scope (reports lane)"
@@ -584,6 +604,8 @@ def main():
 
     bind_db(a.db)  # a copy only (refuses the preview)
     L = setup(a)
+    # the copy's TTL monitor off: its sweeps (expired refresh_tokens, oa_doc_files) are no request's writes
+    L.db.client.admin.command("setParameter", 1, ttlMonitorEnabled=False)
     L.cache = {}
     web = L.web
 
@@ -842,13 +864,20 @@ def rate_all(L, M, sel, k3) -> list:
     """o: the phone's bucket full in this minute (writer lane 30 / min, reader lane 120 / min); then each route → 429."""
     rows, wr = [], [R for R in sel if R["lane"] in ("writer", "reader")]
     reqs = [(R, *recipe(L, R, L.T.P1, fresh=False)) for R in wr]
-    while time.time() % 60 > 20:  # start at a fresh minute so the fill and the probes share one window
-        time.sleep(1)
-    for _ in range(31):
-        send(L, "POST", S + "/waivers/no-such-id/reject", k3, {"reason": "fill"})
-    for _ in range(121):
-        L.call("GET", V1 + "/catalog", k3)
+
+    def fill() -> int:  # at a fresh minute, so the fill and the next probes share one window
+        while time.time() % 60 > 5:
+            time.sleep(1)
+        for _ in range(31):
+            send(L, "POST", S + "/waivers/no-such-id/reject", k3, {"reason": "fill"})
+        for _ in range(121):
+            L.call("GET", V1 + "/catalog", k3)
+        return int(time.time() // 60)
+
+    m = fill()
     for R, p, b, r in reqs:
+        if int(time.time() // 60) != m or time.time() % 60 > 40:  # the bucket is per minute: full again in this one
+            m = fill()
         if R["stamp"]:
             stamp(L, k3)
         rows.append(probe(L, M, R, "o", lambda _, R=R, p=p, b=b, r=r: send(L, R["method"], p, k3, b, r)))
