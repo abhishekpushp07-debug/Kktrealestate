@@ -62,7 +62,8 @@ def main():
     out = {"booking": bid, "booking_rows": top["n"], "booking_own": own, "txn": dict(uow.STATE),
            "quiet_pairs": a.n, "quiet_diffs": sum(1 for d in quiet if d), "quiet_examples": [d for d in quiet if d][:3],
            "busy_pairs": a.n, "rebuilds": box.get("n"), "busy_diffs": len(diffs), "busy_diffs_equal_to_booking": len(explained),
-           "busy_examples": diffs[:3]}  # fmt: skip
+           "busy_examples": diffs[:3],
+           "busy_diffs_within_booking": sum(1 for d in diffs if all(abs(d.get(k, 0)) <= own[k] for k in KEYS)), "busy_all": diffs}  # fmt: skip
     Path(a.out).write_text(json.dumps(out, indent=1, default=str))
     print(json.dumps(out, default=str))
 
