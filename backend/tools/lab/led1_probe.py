@@ -220,6 +220,9 @@ def main():
     ap.add_argument("--db", required=True)
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
+    from tools._env import bind_db
+
+    bind_db(a.db)  # a copy only (refuses the preview)
     L = setup(a)
     out = {"probe": probe, "speed": speed, "twin": twin}[a.part](L, a)
     Path(a.out).write_text(json.dumps(out, indent=1, default=str))
