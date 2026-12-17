@@ -59,6 +59,18 @@ class ETagMiddleware(BaseHTTPMiddleware):
 
 START_TIME = time.time()
 MAX_BODY = 2 * 1024 * 1024
+PART_BODY = 5 * 1024 * 1024 + 1024  # an upload part (5 MB, the part_size the server answers) + slack
+# UPL1: the owner-app KYC part route gets the part limit too, matched exactly (the app PUTs part_size chunks)
+APP_PART = re.compile(r"^/api/owner-app/v1/sales/customers/[^/]+/kyc/uploads/[^/]+/parts/\d+$")
+
+
+def body_limit(path: str) -> int:
+    """The early Content-Length cap for a path: upload parts 5 MB (website + owner-app KYC), everything else MAX_BODY."""
+    if ("/api/uploads/" in path and "/parts/" in path) or APP_PART.match(path):
+        return PART_BODY
+    return MAX_BODY
+
+
 BUCKETS = [50, 100, 300, 1000, 3000]
 METRICS: dict[str, dict] = defaultdict(
     lambda: {"count": 0, "errors": 0, "total_ms": 0.0, "max_ms": 0.0, "buckets": {str(b): 0 for b in BUCKETS + ["inf"]}}
@@ -215,7 +227,7 @@ def _reject_early(request: Request, rid: str) -> JSONResponse | None:
     ):
         return _err_json(404, "NOT_FOUND", "Not found", rid)
     cl = request.headers.get("content-length")
-    limit = (5 * 1024 * 1024 + 1024) if "/api/uploads/" in path and "/parts/" in path else MAX_BODY
+    limit = body_limit(path)
     photo = path.startswith("/api/projects/") and (path.endswith("/photos") or path.endswith("/cover"))
     if photo:  # REQ-183: project photos up to 15 MB (+ multipart overhead)
         limit = 15 * 1024 * 1024 + 64 * 1024
