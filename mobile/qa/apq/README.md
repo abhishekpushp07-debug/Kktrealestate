@@ -38,3 +38,12 @@ see `test_data.md` (none).
 | JRN-1114 | | | PASS: 0 × 429, 0 duplicates in flight, fewer calls |
 
 Evidence: `calls_before.json`, `calls_after.json` (every call: time, method, path, status), `q1_home_390.jpeg`.
+
+## 3. AP-Q2 (tag `phase-apq2`): the Confirm "Flat" line on a direct link
+- **Changed:** `app/book/[fid].tsx` — when the link carries no flat number (a direct link, not the grid), the wizard
+  asks the flat's own read `GET /sales/flats/{id}/card` once and shows its `flat_number`; the grid's way in is
+  unchanged (it passes the card's number). Line testID `book-sum-flat`.
+
+| JRN | Result | Evidence |
+|---|---|---|
+| JRN-1115 | **PASS** | C-1102 (Available) by `/book/{id}` → Confirm "Flat" = **C-1102**; by the grid's link (`?number=`) = **C-1102**; server card = C-1102. Confirm never pressed: 0 booking POSTs. `q2.json`, `q2_direct_link_confirm.jpeg`, `q2_from_grid_confirm.jpeg` |

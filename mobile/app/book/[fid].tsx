@@ -50,8 +50,14 @@ function Wizard() {
   const styles = useStyles();
   const ws = useWhoStyles();
   const { fid, number } = useLocalSearchParams<{ fid: string; number?: string }>();
-  const { writer } = useSession();
+  const { writer, request } = useSession();
   const { askPin, sheet } = usePinConfirm("confirm this booking");
+  // AP-Q2 (REQ-1745): opened by a direct link (no flat number from the grid) → the flat's own read names it
+  const [readNo, setReadNo] = useState<string | null>(null);
+  useEffect(() => {
+    if (number) return;
+    void request<{ flat_number?: string }>(`/sales/flats/${fid}/card`).then((r) => r.ok && setReadNo(r.data.flat_number ?? null));
+  }, [fid, number, request]);
   useHideBar(); // no tab can pull the screen away mid-booking
   const [step, setStep] = useState(0);
   const [d, setD] = useState<Draft>(emptyDraft);
@@ -138,7 +144,7 @@ function Wizard() {
               {step === 1 && <PriceStep fid={fid} d={d} set={set} price={price} setPrice={setPrice} />}
               {step === 2 && price && (
                 <Glass style={ws.box} testID="book-summary">
-                  <Line k="Flat" v={number ?? ""} />
+                  <Line k="Flat" v={number ?? readNo ?? ""} testID="book-sum-flat" />
                   <Line k="Customer" v={d.who?.name ?? ""} />
                   {d.co.filter((c) => c.name.trim()).map((c, i) => <Line key={i} k={`Co-applicant (${c.relation})`} v={c.name} />)}
                   {/* AP-FIX1: the website's Confirm figures, from the 3j-v2 price answer (total_before_gst, total_gst, total_deal_value) */}
