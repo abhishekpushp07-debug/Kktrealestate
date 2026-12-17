@@ -1,8 +1,8 @@
 // AP-BL: the actions menu — GET /sales/bookings/{id}/actions: each action is allowed (null) or carries the website's
 // refusal reason, shown in its own words with no button. AP-LC (P28): an allowed lifecycle action opens its form;
 // record_payment = AP-PY; print = the Documents below; revise / change_plan stay on the website. The agreement items
-// follow the website's More menu: "Mark agreement signed" only while not signed (a p5_first booking signs on the
-// website with the paper), "Correct signed date" only once signed.
+// follow the website's More menu: "Mark agreement signed" only while not signed, "Correct signed date" only once
+// signed (a p5_first booking then answers the website's own 422: the signed paper is needed).
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
@@ -22,7 +22,6 @@ function allowedText(k: string, b: Json, rights: string[]): string | null {
   const s = (b.summary ?? {}) as Json;
   if (WEBSITE.has(k)) return "Use the website for this";
   if (k === "print") return "In Documents on this screen";
-  if (k === "agreement_signed" && b.billing_rule === "p5_first") return "Use the website for this (the signed agreement copy is needed)";
   if (k === "handover" && !(num(b.construction_percent) >= 100 && num(s.due) <= 0 && num(s.other_charges_due) <= 0))
     return "Needs 100% construction and nothing due";
   if (k === "pay_refund" && !rights.includes("finance.refund.pay")) return "Paying a refund needs the refund pay right";

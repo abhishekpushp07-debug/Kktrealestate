@@ -34,7 +34,7 @@ function headline(k: Kind, d: Json, refund: Json | null): [string, string] {
   }
 }
 
-export function Done(p: { k: Kind; data: Json; after: Json | null; refund: Json | null; lineId?: string; canPayRefund: boolean; onPayRefund: () => void; onBack: () => void }) {
+export function Done(p: { k: Kind; data: Json; after: Json | null; refund: Json | null; letters: Json[]; lineId?: string; canPayRefund: boolean; onPayRefund: () => void; onBack: () => void }) {
   const styles = useStyles();
   const [big, sub] = headline(p.k, p.data, p.refund);
   const line = p.k === "charge" ? ((p.data.other_charges as Json[] | undefined) ?? []).find((l) => l.line_id === p.lineId) : null;
@@ -55,7 +55,9 @@ export function Done(p: { k: Kind; data: Json; after: Json | null; refund: Json 
       {cn && (
         <Documents docs={[{ key: `cn-${cn.id}`, label: `Credit note ${s(cn.cn_number)}`, body: { kind: "credit_note", waiver_id: cn.id }, file: `credit-note-${s(cn.cn_number)}` }]} registerNote={null} />
       )}
-      {p.k === "pay_refund" && <Text style={styles.note} testID="life-refund-letter-note">The refund letter is printed from the website (Documents → Cancellation).</Text>}
+      {p.letters.length > 0 && (
+        <Documents docs={p.letters.map((r) => ({ key: `register-${s(r.id)}`, label: `${s(r.type_name)}`, share: s(r.id), body: { kind: "register", doc_id: r.id }, file: s(r.filename ?? `document-${s(r.id)}`).replace(/\.pdf$/i, "") }))} registerNote={null} />
+      )}
       {p.k === "cancel" && p.canPayRefund && <Button label="Pay refund" onPress={p.onPayRefund} testID="life-done-pay-refund" />}
       <Button label="Back to the booking" kind="quiet" onPress={p.onBack} testID="life-done-back" />
     </>

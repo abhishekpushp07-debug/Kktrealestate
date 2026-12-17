@@ -138,3 +138,10 @@ if __name__ == "__main__":
     elif cmd == "web":
         s, b, _ = web("GET", rest[0], who=rest[1] if len(rest) > 1 else "owner")
         print(s, json.dumps(b, indent=1, default=str)[:20000])
+
+
+def email_token(email: str) -> str:
+    pw = re.search(r"password `([^`]+)` for all", CREDS).group(1)
+    s, b, _ = call("POST", f"{BASE}/auth/login", {"email": email, "password": pw})
+    assert s == 200 and b.get("access_token"), (s, b)
+    return b["access_token"]

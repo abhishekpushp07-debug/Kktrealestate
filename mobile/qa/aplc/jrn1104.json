@@ -1,0 +1,119 @@
+{
+ "booking": "BK-2627-3378",
+ "app_preview_lines": [
+  "Amount received (cleared receipts incl. other charges)\n\u20b91,000",
+  "\u2212 Deduction (10.0% of amount received, capped at received)\n-\u20b9100",
+  "\u2212 Penalty charges demanded and unpaid (e.g. cheque bounce)\n\u20b90",
+  "= Refund payable\n\u20b9900",
+  "Service charges demanded but unpaid (voided with the booking, not deducted)\n\u20b92,45,190"
+ ],
+ "website_preview_lines": [
+  "Amount received (cleared receipts incl. other charges)\n100000",
+  "\u2212 Deduction (10.0% of amount received, capped at received)\n-10000",
+  "\u2212 Penalty charges demanded and unpaid (e.g. cheque bounce)\n0",
+  "= Refund payable\n90000",
+  "Service charges demanded but unpaid (voided with the booking, not deducted)\n24519000"
+ ],
+ "website_preview_refund_paise": 90000,
+ "cancel_app": {
+  "done": "Booking cancelled \u2713\nRF-2627-1005 \u00b7 \u20b9900 \u00b7 Pending\nNow: BK-2627-3378 \u00b7 Cancelled \u00b7 Tower C C-1004",
+  "error": null
+ },
+ "refund_app": {
+  "done": "Refund paid \u2713\nRF-2627-1005 \u00b7 Paid \u00b7 2026-12-17 \u00b7 NEFT_RTGS AP-LC test refund\nNow: BK-2627-3378 \u00b7 Cancelled \u00b7 Tower C C-1004",
+  "error": null
+ },
+ "app_booking_header": "BK-2627-3378\nTower C \u00b7 C-1004 \u00b7 Cancelled",
+ "website": {
+  "status": "Cancelled",
+  "cancellation": {
+   "at": "2026-12-17T01:35:29.126266+00:00",
+   "by": "0a8e2081-ba1c-47eb-8670-9066589c2980",
+   "by_name": "Abhishek",
+   "reason": "AP-LC test: cancel from the app",
+   "received_paise": 100000,
+   "received": 1000.0,
+   "deduction_paise": 10000,
+   "deduction": 100.0,
+   "charges_due_paise": 0,
+   "charges_due": 0.0,
+   "refund_paise": 90000,
+   "refund": 900.0,
+   "forfeiture_paise": 10000,
+   "forfeiture": 100.0,
+   "lines": [
+    {
+     "label": "Amount received (cleared receipts incl. other charges)",
+     "amount_paise": 100000,
+     "amount": 1000.0
+    },
+    {
+     "label": "\u2212 Deduction (10.0% of amount received, capped at received)",
+     "amount_paise": -10000,
+     "amount": -100.0
+    },
+    {
+     "label": "\u2212 Penalty charges demanded and unpaid (e.g. cheque bounce)",
+     "amount_paise": 0,
+     "amount": 0.0
+    },
+    {
+     "label": "= Refund payable",
+     "amount_paise": 90000,
+     "amount": 900.0
+    },
+    {
+     "label": "Service charges demanded but unpaid (voided with the booking, not deducted)",
+     "amount_paise": 24519000,
+     "amount": 245190.0,
+     "info": true
+    }
+   ],
+   "policy": {
+    "deduction_base": "received",
+    "deduction_value": 10.0,
+    "gst_on_deduction": false,
+    "refund_sla_days": 45
+   }
+  },
+  "flat": [
+   "C-1004",
+   "Available"
+  ],
+  "refunds": [
+   {
+    "refund_number": "RF-2627-1005",
+    "status": "Paid",
+    "amount_total_paise": 90000,
+    "paid_date": "2026-12-17",
+    "mode": "NEFT_RTGS",
+    "reference": "AP-LC test refund"
+   }
+  ],
+  "summary_due_paise": 0,
+  "history_booking": [
+   {
+    "action": "booking.cancel",
+    "via": null,
+    "ua": "Mozilla/5.0 (X11; Linux x86_64",
+    "at": "2026-12-17T01:35:29"
+   }
+  ],
+  "history_refund": [
+   [
+    {
+     "action": "refund.paid",
+     "via": null,
+     "ua": "Mozilla/5.0 (X11; Linux x86_64",
+     "at": "2026-12-17T01:35:34"
+    },
+    {
+     "action": "refund.create",
+     "via": null,
+     "ua": "Mozilla/5.0 (X11; Linux x86_64",
+     "at": "2026-12-17T01:35:29"
+    }
+   ]
+  ]
+ }
+}

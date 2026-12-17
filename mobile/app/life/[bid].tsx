@@ -46,7 +46,7 @@ function Life({ bid, k, wid, lineId }: { bid: string; k: Kind; wid?: string; lin
   const [step, setStep] = useState<"form" | "summary" | "done">("form");
   const [status, setStatus] = useState<Status | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const [done, setDone] = useState<{ data: Json; after: Json | null; refund: Json | null; payRefund: boolean } | null>(null);
+  const [done, setDone] = useState<{ data: Json; after: Json | null; refund: Json | null; letters: Json[]; payRefund: boolean } | null>(null);
   const plan = c && f ? planOf(k, c, f) : null;
   const { askPin, sheet } = usePinConfirm(plan?.verb ?? "confirm");
   const set = (p: Partial<F>) => setF((o) => (o ? ({ ...o, ...p } as F) : o));
@@ -96,13 +96,17 @@ function Life({ bid, k, wid, lineId }: { bid: string; k: Kind; wid?: string; lin
     inFlight.current = false;
     setStatus(null);
     if (!out.ok) return void (out.kind !== "pin-cancelled" && setErr(out.text));
-    const [after, rf, ac] = await Promise.all([
+    const money = k === "cancel" || k === "pay_refund";
+    const [after, rf, ac, rg] = await Promise.all([
       request<Json>(base),
       k === "cancel" ? getAll<{ items: Json[] }>(request, `${base}/refunds`, ["items"]) : null,
       k === "cancel" ? request<{ actions: Record<string, string | null> }>(`${base}/actions`) : null,
+      money ? request<{ items: Json[] }>(`/sales/documents/register?booking_id=${encodeURIComponent(bid)}`) : null,
     ]);
     const refund = rf?.ok ? (rf.data.items.find((x) => !x.parent_refund_id) ?? null) : null;
-    setDone({ data: out.data, after: after.ok ? after.data : null, refund, payRefund: !!ac?.ok && ac.data.actions.pay_refund === null });
+    // the website's next step after a cancel / refund: its Cancellation / Refund letter (a register document)
+    const letters = rg?.ok ? rg.data.items.filter((x) => String(x.type_name ?? "").startsWith("Cancellation")) : [];
+    setDone({ data: out.data, after: after.ok ? after.data : null, refund, letters, payRefund: !!ac?.ok && ac.data.actions.pay_refund === null });
     setStep("done");
   };
 
@@ -135,7 +139,7 @@ function Life({ bid, k, wid, lineId }: { bid: string; k: Kind; wid?: string; lin
           </Glass>
         )}
         {step === "done" && done && (
-          <Done k={k} data={done.data} after={done.after} refund={done.refund} lineId={lineId} canPayRefund={done.payRefund}
+          <Done k={k} data={done.data} after={done.after} refund={done.refund} letters={done.letters} lineId={lineId} canPayRefund={done.payRefund}
             onPayRefund={() => router.replace({ pathname: "/life/[bid]", params: { bid, k: "pay_refund" } })} onBack={() => router.back()} />
         )}
       </ScrollView>

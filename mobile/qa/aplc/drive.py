@@ -51,3 +51,50 @@ async def shot(pg, name):
 
 def run(coro):
     return asyncio.run(coro)
+
+
+async def pin(pg, who="owner"):
+    await pg.wait_for_selector('[data-testid="pin-sheet-input"]', timeout=20000)
+    await pg.wait_for_timeout(500)
+    await pg.click('[data-testid="pin-sheet-input"]', force=True)
+    await pg.keyboard.type(kit._who(who)["pin"], delay=50)
+
+
+async def text(pg, tid):
+    el = await pg.query_selector(f'[data-testid="{tid}"]')
+    return (await el.inner_text()).strip() if el else None
+
+
+async def booking(pg, bid):
+    await go(pg, f"/bookings/{bid}", "booking-actions-button")
+    await pg.wait_for_timeout(1200)
+
+
+async def action(pg, bid, k, name):
+    """Booking → Actions sheet → the action's row → its form."""
+    await booking(pg, bid)
+    await pg.click('[data-testid="booking-actions-button"]')
+    await pg.wait_for_selector(f'[data-testid="booking-action-{k}"]')
+    await pg.wait_for_timeout(700)
+    await shot(pg, f"{name}_actions")
+    await pg.click(f'[data-testid="booking-action-{k}"]')
+    await pg.wait_for_selector('[data-testid="life-review"]', timeout=40000)
+    await pg.wait_for_timeout(800)
+
+
+async def review_confirm(pg, name, who="owner", with_pin=True):
+    await shot(pg, f"{name}_form")
+    await pg.click('[data-testid="life-review"]')
+    await pg.wait_for_selector('[data-testid="life-confirm"]')
+    await pg.wait_for_timeout(500)
+    await shot(pg, f"{name}_summary")
+    await pg.click('[data-testid="life-confirm"]')
+    if with_pin:
+        await pg.wait_for_selector('[data-testid="pin-sheet-input"]', timeout=20000)
+        await pg.wait_for_timeout(600)
+        await shot(pg, f"{name}_pin")
+        await pin(pg, who)
+    await pg.wait_for_selector('[data-testid="life-done"], [data-testid="life-error"]', timeout=60000)
+    await pg.wait_for_timeout(1200)
+    await shot(pg, f"{name}_done")
+    return {"done": await text(pg, "life-done"), "error": await text(pg, "life-error")}
