@@ -388,17 +388,17 @@ def recipe(L, R, p, fresh=True) -> tuple[str, dict | None, bytes | None]:
         def made():  # the website's own flow: confirm = after the signed-URL PUT; complete = after its one part
             if verb == "confirm":
                 body = {**meta, "sha256": hashlib.sha256(PDF).hexdigest()}
-                st, _c, r = send(L, "POST", S + f"/customers/{c['id']}/kyc/upload-url", L.key["owner"], body)
+                st, _c, r = send_paced(L, "POST", S + f"/customers/{c['id']}/kyc/upload-url", L.key["owner"], body)
                 js = r.json()
                 assert st == 201 and js.get("signed_url"), (st, str(js)[:200])
                 r = L.s.put(js["signed_url"], data=PDF, headers={"Content-Type": "application/pdf"}, timeout=60)
                 assert r.status_code < 300, (r.status_code, r.text[:200])
                 return js["upload_id"]
-            st, _c, r = send(L, "POST", S + f"/customers/{c['id']}/kyc/uploads", L.key["owner"], meta)
+            st, _c, r = send_paced(L, "POST", S + f"/customers/{c['id']}/kyc/uploads", L.key["owner"], meta)
             js = r.json()
             assert st == 201, (st, str(js)[:200])
             if verb == "complete":
-                st2, _c, _ = send(
+                st2, _c, _ = send_paced(
                     L,
                     "PUT",
                     S + f"/customers/{c['id']}/kyc/uploads/{js['id']}/parts/1",
@@ -561,6 +561,17 @@ def send(L, m, path, key=None, body=None, raw=None, idem=True, ctype=None, chunk
     except Exception:  # noqa: BLE001
         js = {}
     return r.status_code, (js.get("code") if isinstance(js, dict) else None), r
+
+
+def send_paced(L, *a, **k):
+    """send, waiting out a 429 (the lane's per-minute bucket): for the lab's own setup steps and the controls, which are
+    valid writes, never for a probe."""
+    for _ in range(4):
+        st, code, r = send(L, *a, **k)
+        if st != 429:
+            break
+        time.sleep(int(r.headers.get("Retry-After") or 30) + 1)
+    return st, code, r
 
 
 def stamp(L, key, age=0):
@@ -806,7 +817,7 @@ def main():
             path, body, raw = (R["path"], {"pin": PIN}, None) if unlock else recipe(L, R, t.P1)
             if R["stamp"]:
                 stamp(L, owner)
-            st, code, _r = send(L, R["method"], path, owner, body, raw)
+            st, code, _r = send_paced(L, R["method"], path, owner, body, raw)
             ok = 200 <= st < 300  # a refusal only proves something when the same request without the attack succeeds
             rows.append({"route": f"{R['method']} {R['path']}", "class": "control", "status": st, "code": code, "writes": [],
                          "ok": ok, **({} if ok else {"answer": _r.text[:300]})})  # fmt: skip
