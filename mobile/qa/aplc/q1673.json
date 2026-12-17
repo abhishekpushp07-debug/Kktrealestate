@@ -1,0 +1,308 @@
+{
+ "rows": [
+  {
+   "who": "owner",
+   "booking": "BK-2627-3378",
+   "app": [],
+   "website": [],
+   "diff": [],
+   "reasons_shown": {
+    "record_payment": "Booking is Cancelled",
+    "agreement_signed": "Booking is Cancelled",
+    "revise": "Booking is Cancelled",
+    "change_plan": "Booking is Cancelled",
+    "transfer": "Booking is Cancelled",
+    "cancel": "Booking is Cancelled",
+    "handover": "Booking is Cancelled",
+    "pay_refund": "No refund is due"
+   },
+   "website_only_by_decision": []
+  },
+  {
+   "who": "owner",
+   "booking": "BK-2627-3379",
+   "app": [
+    "action:agreement_signed",
+    "action:cancel",
+    "action:record_payment",
+    "action:transfer",
+    "waiver:cancel:WV-2627-0107",
+    "waiver:request"
+   ],
+   "website": [
+    "action:agreement_signed",
+    "action:cancel",
+    "action:record_payment",
+    "action:transfer",
+    "waiver:cancel:WV-2627-0107",
+    "waiver:request"
+   ],
+   "diff": [],
+   "reasons_shown": {
+    "change_plan": "A bill on this booking is already paid \u2014 plan cannot be changed",
+    "pay_refund": "No refund is due"
+   },
+   "website_only_by_decision": [
+    "revise"
+   ]
+  },
+  {
+   "who": "owner",
+   "booking": "BK-2627-3380",
+   "app": [
+    "action:agreement_signed",
+    "action:cancel",
+    "action:record_payment",
+    "action:transfer",
+    "waiver:request"
+   ],
+   "website": [
+    "action:agreement_signed",
+    "action:cancel",
+    "action:record_payment",
+    "action:transfer",
+    "waiver:request"
+   ],
+   "diff": [],
+   "reasons_shown": {
+    "pay_refund": "No refund is due"
+   },
+   "website_only_by_decision": [
+    "revise",
+    "change_plan"
+   ]
+  },
+  {
+   "who": "owner",
+   "booking": "BK-2627-3381",
+   "app": [
+    "action:agreement_signed",
+    "action:cancel",
+    "action:record_payment",
+    "action:transfer",
+    "waiver:request"
+   ],
+   "website": [
+    "action:agreement_signed",
+    "action:cancel",
+    "action:record_payment",
+    "action:transfer",
+    "waiver:request"
+   ],
+   "diff": [],
+   "reasons_shown": {
+    "pay_refund": "No refund is due"
+   },
+   "website_only_by_decision": [
+    "revise",
+    "change_plan"
+   ]
+  },
+  {
+   "who": "owner",
+   "booking": "BK-2526-3872",
+   "app": [
+    "action:agreement_signed",
+    "action:cancel",
+    "action:record_payment",
+    "action:transfer",
+    "waiver:cancel:WV-2627-0105",
+    "waiver:request"
+   ],
+   "website": [
+    "action:agreement_signed",
+    "action:cancel",
+    "action:record_payment",
+    "action:transfer",
+    "waiver:cancel:WV-2627-0105",
+    "waiver:request"
+   ],
+   "diff": [],
+   "reasons_shown": {
+    "change_plan": "A bill on this booking is already paid \u2014 plan cannot be changed",
+    "pay_refund": "No refund is due"
+   },
+   "website_only_by_decision": [
+    "revise"
+   ]
+  },
+  {
+   "who": "owner",
+   "booking": "BK-2526-3886",
+   "app": [
+    "action:pay_refund"
+   ],
+   "website": [
+    "action:pay_refund"
+   ],
+   "diff": [],
+   "reasons_shown": {
+    "record_payment": "Booking is Cancelled",
+    "agreement_signed": "Booking is Cancelled",
+    "revise": "Booking is Cancelled",
+    "change_plan": "Booking is Cancelled",
+    "transfer": "Booking is Cancelled",
+    "cancel": "Booking is Cancelled",
+    "handover": "Booking is Cancelled"
+   },
+   "website_only_by_decision": []
+  },
+  {
+   "who": "owner",
+   "booking": "BK-2526-3853",
+   "app": [],
+   "website": [],
+   "diff": [],
+   "reasons_shown": {
+    "record_payment": "Booking is Completed",
+    "agreement_signed": "Booking is Completed",
+    "revise": "Booking is Completed",
+    "change_plan": "Booking is Completed",
+    "transfer": "Booking is Completed",
+    "cancel": "Booking is Completed",
+    "handover": "Booking is Completed",
+    "pay_refund": "No refund is due"
+   },
+   "website_only_by_decision": []
+  },
+  {
+   "who": "nop5",
+   "booking": "BK-2627-3378",
+   "app": [],
+   "website": [],
+   "diff": [],
+   "reasons_shown": {
+    "record_payment": "You don't have permission for this",
+    "agreement_signed": "Booking is Cancelled",
+    "revise": "You don't have permission for this",
+    "change_plan": "You don't have permission for this",
+    "transfer": "You don't have permission for this",
+    "cancel": "Booking is Cancelled",
+    "handover": "Booking is Cancelled",
+    "pay_refund": "You don't have permission for this"
+   },
+   "website_only_by_decision": []
+  },
+  {
+   "who": "nop5",
+   "booking": "BK-2627-3379",
+   "app": [
+    "action:agreement_signed",
+    "action:cancel"
+   ],
+   "website": [
+    "action:agreement_signed",
+    "action:cancel"
+   ],
+   "diff": [],
+   "reasons_shown": {
+    "record_payment": "You don't have permission for this",
+    "revise": "You don't have permission for this",
+    "change_plan": "You don't have permission for this",
+    "transfer": "You don't have permission for this",
+    "pay_refund": "You don't have permission for this"
+   },
+   "website_only_by_decision": []
+  },
+  {
+   "who": "nop5",
+   "booking": "BK-2627-3380",
+   "app": [
+    "action:agreement_signed",
+    "action:cancel"
+   ],
+   "website": [
+    "action:agreement_signed",
+    "action:cancel"
+   ],
+   "diff": [],
+   "reasons_shown": {
+    "record_payment": "You don't have permission for this",
+    "revise": "You don't have permission for this",
+    "change_plan": "You don't have permission for this",
+    "transfer": "You don't have permission for this",
+    "pay_refund": "You don't have permission for this"
+   },
+   "website_only_by_decision": []
+  },
+  {
+   "who": "nop5",
+   "booking": "BK-2627-3381",
+   "app": [
+    "action:agreement_signed",
+    "action:cancel"
+   ],
+   "website": [
+    "action:agreement_signed",
+    "action:cancel"
+   ],
+   "diff": [],
+   "reasons_shown": {
+    "record_payment": "You don't have permission for this",
+    "revise": "You don't have permission for this",
+    "change_plan": "You don't have permission for this",
+    "transfer": "You don't have permission for this",
+    "pay_refund": "You don't have permission for this"
+   },
+   "website_only_by_decision": []
+  },
+  {
+   "who": "nop5",
+   "booking": "BK-2526-3872",
+   "app": [
+    "action:agreement_signed",
+    "action:cancel"
+   ],
+   "website": [
+    "action:agreement_signed",
+    "action:cancel"
+   ],
+   "diff": [],
+   "reasons_shown": {
+    "record_payment": "You don't have permission for this",
+    "revise": "You don't have permission for this",
+    "change_plan": "You don't have permission for this",
+    "transfer": "You don't have permission for this",
+    "pay_refund": "You don't have permission for this"
+   },
+   "website_only_by_decision": []
+  },
+  {
+   "who": "nop5",
+   "booking": "BK-2526-3886",
+   "app": [],
+   "website": [],
+   "diff": [],
+   "reasons_shown": {
+    "record_payment": "You don't have permission for this",
+    "agreement_signed": "Booking is Cancelled",
+    "revise": "You don't have permission for this",
+    "change_plan": "You don't have permission for this",
+    "transfer": "You don't have permission for this",
+    "cancel": "Booking is Cancelled",
+    "handover": "Booking is Cancelled",
+    "pay_refund": "You don't have permission for this"
+   },
+   "website_only_by_decision": []
+  },
+  {
+   "who": "nop5",
+   "booking": "BK-2526-3853",
+   "app": [],
+   "website": [],
+   "diff": [],
+   "reasons_shown": {
+    "record_payment": "You don't have permission for this",
+    "agreement_signed": "Booking is Completed",
+    "revise": "You don't have permission for this",
+    "change_plan": "You don't have permission for this",
+    "transfer": "You don't have permission for this",
+    "cancel": "Booking is Completed",
+    "handover": "Booking is Completed",
+    "pay_refund": "You don't have permission for this"
+   },
+   "website_only_by_decision": []
+  }
+ ],
+ "differences": 0
+}

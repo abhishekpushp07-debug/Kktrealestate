@@ -18,3 +18,6 @@ Times are UTC, 2026-12-17. The orchestrator runs `app_track_fixture.py --p28-cle
 | 8 | ~01:54 | BK-2627-3379 | **website** waiver request as accounts@kkt.in, ₹200 | **WV-2627-0108** Pending |
 | 9 | ~01:54 | BK-2627-3379 | waiver reject WV-2627-0108 in the app (no PIN) | Rejected |
 | 10 | ~01:55 | BK-2627-3379 | waiver cancel WV-2627-0106 in the app (+PIN) | Cancelled (CN-2627-0071 kept, marked Cancelled; credits reversed) |
+| – | ~02:05 | BK-2627-3379 / BK-2627-3380 | refusal checks (JRN-1109): demand on the billed GST line → 409 ALREADY_DEMANDED; cancel + complete with the body changed in flight → 422 | **nothing written** (versions and updated_at unchanged); run twice (the first run stopped at the lock step) |
+| EL-1 | ~02:06 | company KK0001 | **Emergency Lock** with the EL test lock code (website staff PIN box, code + phone empty) while the app's waiver form was open | app: curtain, form gone; server: nothing written. **UNLOCKED** at once with the 10-digit code (the script's `finally`; it crashed reading the website while locked) |
+| EL-2 | ~02:09 | company KK0001 | Emergency Lock again (the clean JRN-1110 run) | same result; **UNLOCKED** with the 10-digit code right after; `/lock-state` = `{"locked": false}` |

@@ -166,7 +166,7 @@ export function CancelPreview({ pv }: { pv: Json | null }) {
           <Text style={[styles.v, !!l.info && styles.info]}>{money(Number(l.amount_paise ?? 0))}</Text>
         </View>
       ))}
-      <Text style={styles.muted} testID="life-cancel-after">
+      <Text style={styles.gmuted} testID="life-cancel-after">
         {Number(pv.refund_paise ?? 0) > 0
           ? "A refund record (Pending) is created for Accounts to pay; the payout posts contra ledger rows and a Roznamcha P5 payout."
           : "Nothing refundable → a forfeiture record is created; no payout."}
@@ -182,11 +182,12 @@ export const useStyles = makeStyles((c) =>
     row: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
     input: { minHeight: 48, borderRadius: 14, borderWidth: 1, borderColor: c.ringTrack, paddingHorizontal: 14, paddingVertical: 10, color: "#0B1030", backgroundColor: "#FFFFFF", fontSize: 16 },
     muted: { color: c.onBgMuted, fontSize: 13, fontWeight: "600" },
+    gmuted: { color: c.onGlassMuted, fontSize: 13, fontWeight: "600" },
     box: { borderRadius: 20, padding: 16, gap: 6 },
     boxTitle: { color: c.onGlass, fontSize: 15, fontWeight: "800" },
     line: { flexDirection: "row", justifyContent: "space-between", gap: 12, paddingVertical: 3 },
     k: { color: c.onGlassMuted, fontSize: 13, fontWeight: "700", flexShrink: 1 },
-    v: { color: c.onGlass, fontSize: 13, fontWeight: "800", textAlign: "right" },
+    v: { color: c.onGlass, fontSize: 13, fontWeight: "800", textAlign: "right", flexShrink: 0 },
     info: { opacity: 0.7, fontWeight: "600" },
     total: { color: c.onGlass, fontWeight: "800" },
   }),

@@ -1,0 +1,90 @@
+{
+ "already_demanded": {
+  "line": "GST",
+  "app_text": "This charge is already billed. Nothing was changed.",
+  "before": {
+   "status": "Active",
+   "version": 1,
+   "updated_at": "2026-12-17T01:17:26.951023+00:00",
+   "waivers": 3
+  },
+  "after": {
+   "status": "Active",
+   "version": 1,
+   "updated_at": "2026-12-17T01:17:26.951023+00:00",
+   "waivers": 3
+  }
+ },
+ "cancel_422": {
+  "app_text": "Some details are missing or not valid.",
+  "form_reason_kept": "AP-LC test: 422 method (never sent as typed)",
+  "before": {
+   "status": "Active",
+   "version": 3,
+   "updated_at": "2026-12-17T01:37:10.794811+00:00",
+   "waivers": 0
+  },
+  "after": {
+   "status": "Active",
+   "version": 3,
+   "updated_at": "2026-12-17T01:37:10.794811+00:00",
+   "waivers": 0
+  }
+ },
+ "complete_422": {
+  "app_text": "Some details are missing or not valid.",
+  "after": {
+   "status": "Active",
+   "version": 3,
+   "updated_at": "2026-12-17T01:37:10.794811+00:00",
+   "waivers": 0
+  }
+ },
+ "posts": [
+  [
+   "/sales/bookings/ca638587-71f5-418e-8001-395935a4ca5d/other-charges/demand",
+   409
+  ],
+  [
+   "/sales/bookings/3e1bc971-18de-4c81-b4e1-51a2ce8b71e2/cancel",
+   422
+  ],
+  [
+   "/sales/bookings/3e1bc971-18de-4c81-b4e1-51a2ce8b71e2/complete",
+   422
+  ]
+ ],
+ "lock": {
+  "http": 409,
+  "code": "LOCKED"
+ },
+ "jrn1110": {
+  "cover": true,
+  "life_screen_left": false,
+  "local_keys": [
+   "write_life-waiver_request-ca638587-71f5-418e-8001-395935a4ca5d",
+   "device_key"
+  ],
+  "server_before": {
+   "status": "Active",
+   "version": 1,
+   "updated_at": "2026-12-17T01:17:26.951023+00:00",
+   "waivers": 3
+  },
+  "server_after_unlock": {
+   "status": "Active",
+   "version": 1,
+   "updated_at": "2026-12-17T01:17:26.951023+00:00",
+   "waivers": 3
+  }
+ },
+ "unlock": {
+  "http": 200,
+  "body": {
+   "unlocked": true
+  },
+  "lock_state_after": {
+   "locked": false
+  }
+ }
+}
