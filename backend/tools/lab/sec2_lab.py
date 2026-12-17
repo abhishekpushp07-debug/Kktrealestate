@@ -29,6 +29,7 @@ from oa2_common import V1, ip
 S = V1 + "/sales"
 WRITE = {"POST", "PUT", "PATCH", "DELETE"}
 BIG = 3 * 1024 * 1024  # over the 2 MB body cap
+PART_OVER = 5 * 1024 * 1024 + 2048  # over the 5 MB part limit (the KYC part route, UPL1)
 SENT = {"id": "sec2-probe-id", "status": "Sec2Probe", "created_by": "sec2-probe", "amount_paise": 7, "total_paise": 7,
         "booking_number": "SEC2-PROBE", "receipt_number": "SEC2-PROBE", "customer_code": "SEC2-PROBE"}  # fmt: skip
 EXPECT = {"a": {401}, "b": {401}, "c1": {401}, "c2": {401}, "d1": {401, 404}, "d2": {401, 404}, "e": {401}, "f": {401},
@@ -179,14 +180,29 @@ class T:
         self.other_co = L.db.companies.find_one({"id": {"$ne": L.home}, "company_code": "TS7101"})["id"]
         self.used: set = set()
 
-    def flat(self, p):
-        f = next(
-            f
-            for f in self.flats[p]
-            if f["id"] not in self.used and self.L.db.flats.find_one({"id": f["id"]})["status"] == "Available"
-        )
+    def flat(self, p, staged=False):
+        """A fresh Available priced flat of project p (staged: its tower has a construction stage plan, for lab_plan).
+        When the pool runs dry, flats that are Available again (their probe bookings cancelled) come back, except the
+        ones a cached recipe still points at."""
+        L = self.L
+
+        def ok(f, seen):
+            if f["id"] in seen or L.db.flats.find_one({"id": f["id"]})["status"] != "Available":
+                return False
+            return not staged or bool(
+                (L.db.construction_stage_plans.find_one({"block_id": f["block_id"], "is_active": True}) or {}).get(
+                    "stage_ids"
+                )
+            )
+
+        f = next((f for f in self.flats[p] if ok(f, self.used)), None)
+        if f is None:
+            held = {v["id"] for c in L.cache.values() for v in c.values() if isinstance(v, dict) and "flat_number" in v}
+            self.flats[p] = [f for f in priced_pool(L) if f["project_id"] == p]
+            f = next((f for f in self.flats[p] if ok(f, held)), None)
+            assert f, f"no Available priced flat left in {p}"
         self.used.add(f["id"])
-        return self.L.db.flats.find_one({"id": f["id"]}, {"_id": 0})
+        return L.db.flats.find_one({"id": f["id"]}, {"_id": 0})
 
     def customer(self, co=False):
         body = {"full_name": "Sec Two Probe", "phone": f"9{uuid.uuid4().int % 10**9:09d}"}
@@ -206,7 +222,7 @@ class T:
             assert L.call("PATCH", f"/api/projects/{p}", L.tok["owner"], {"billing_rule": rule})[0] == 200
         try:
             for _ in range(8):
-                f, c = self.flat(p), self.customer()
+                f, c = self.flat(p, staged=plan), self.customer()
                 extra = {}
                 if plan:
                     from bkal1_lab import lab_plan
@@ -900,8 +916,12 @@ def matrix_one(L, M, R, owner, k2, acc2, pan, d1, d2) -> list:
 
     go("j", lambda c: send(L, m, c[0], owner, c[1], c[2], idem=c[3]), first)
     big = {**(body or {}), "pad": "x" * BIG}
-    go("k1", lambda _: send(L, m, path, owner, None if raw else big, (raw + b"x" * BIG) if raw else None))
-    go("k2", lambda _: send(L, m, path, owner, None if raw else big, (raw + b"x" * BIG) if raw else None, chunked=True))
+    over = PART_OVER if raw else BIG  # a part route's real limit is the 5 MB part (UPL1), not the 2 MB body cap
+    go("k1", lambda _: send(L, m, path, owner, None if raw else big, (raw + b"x" * over) if raw else None))
+    go(
+        "k2",
+        lambda _: send(L, m, path, owner, None if raw else big, (raw + b"x" * over) if raw else None, chunked=True),
+    )
     if body is not None:
         go("l", lambda _: send(L, m, path, owner, None, json.dumps(body).encode(), ctype="text/plain"))
 
