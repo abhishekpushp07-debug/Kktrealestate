@@ -1,0 +1,10 @@
+{
+ "db": "kkt_bka3a_lab",
+ "flats_pointing_to_a_booking": 152,
+ "bookings_checked": 152,
+ "bookings_with_stale_flat_display": 0,
+ "by_field": {},
+ "by_project": {},
+ "bookings_whose_flat_id_disagrees_with_the_flat": 0,
+ "repaired": 0
+}
