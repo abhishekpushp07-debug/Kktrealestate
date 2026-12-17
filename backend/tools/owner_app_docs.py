@@ -472,15 +472,18 @@ def render_contract(reg: list[dict], samples: dict) -> dict:
                                         "PIN_REQUIRED. A new PIN after any failed attempt that reached the server."},
             "payment_clear": {"method": "POST", "path": f"{BASE}/sales/payments/{{payment_id}}/clear", "live": True,
                               "response": {"…": "the website's answer"},
-                              "notes": WRITER + "finance.cheque.clear; another project's → 404; a /unlock within 120 s, used once."},
+                              "notes": WRITER + "finance.cheque.clear; another project's → 404; a /unlock within 120 s, used once → "
+                                       "else 401 PIN_REQUIRED."},
             "payment_bounce": {"method": "POST", "path": f"{BASE}/sales/payments/{{payment_id}}/bounce", "live": True,
                               "request": {"reason": "string"},
                               "response": {"…": "the website's answer"},
-                              "notes": WRITER + "finance.cheque.bounce; another project's → 404; a /unlock within 120 s, used once."},
+                              "notes": WRITER + "finance.cheque.bounce; another project's → 404; a /unlock within 120 s, used once → "
+                                       "else 401 PIN_REQUIRED."},
             "payment_reverse": {"method": "POST", "path": f"{BASE}/sales/payments/{{payment_id}}/reverse", "live": True,
                               "request": {"reason": "string"},
                               "response": {"…": "the website's answer"},
-                              "notes": WRITER + "finance.payment.reverse; another project's → 404; a /unlock within 120 s, used once."},
+                              "notes": WRITER + "finance.payment.reverse; another project's → 404; a /unlock within 120 s, used once → "
+                                       "else 401 PIN_REQUIRED."},
             "document_request": {"method": "POST", "path": f"{BASE}/sales/documents/request", "live": True,
                                  "request": {"kind": "receipt | demand_letter | statement | cost_sheet | allotment | register | "
                                                      "credit_note",
