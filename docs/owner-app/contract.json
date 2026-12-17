@@ -1459,9 +1459,10 @@
     },
     "rights": [
      "string"
-    ]
+    ],
+    "user_id": "string"
    },
-   "notes": "AT2: `rights` = the person's website permission strings, sorted, read fresh (as every app route reads them). Show a button only when the website's can(right) would."
+   "notes": "AT2: `rights` = the person's website permission strings, sorted, read fresh (as every app route reads them). Show a button only when the website's can(right) would. AT3: `user_id` = the person's own id (grey out Approve on their own waiver request, as the website does)."
   },
   "unlock": {
    "method": "POST",

@@ -1,0 +1,7 @@
+f12wt_1 03:49:16 20 passed, 1 warning in 3.05s 
+app_1 03:49:56 20 passed, 1 warning in 3.05s 
+f12wt_2 03:50:35 20 passed, 1 warning in 3.07s 
+app_2 03:51:11 20 passed, 1 warning in 3.06s 
+f12wt_3 03:51:49 20 passed, 1 warning in 3.05s 
+app_3 03:52:27 20 passed, 1 warning in 3.02s 
+ALLDONE

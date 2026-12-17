@@ -1039,6 +1039,15 @@ def _revised_price(price: dict | None, new_c: int, new_a: int) -> dict | None:
     )
 
 
+def _flat_display(f: dict) -> dict:
+    """TRF1: the booking's flat display fields follow its flat on a transfer / swap; the snapshot's price fields stay as
+    booked (the discount back-fill reads them). Stored docgen documents keep their text; PDFs built on download follow."""
+    keep = {"flat_number": f.get("flat_number"), "flat_type_code": f.get("flat_type_code"), "flat_type_id": f.get("flat_type_id"),
+            "saleable_sqft": f.get("saleable_sqft") or f.get("super_builtup_sqft"), "super_builtup_sqft": f.get("super_builtup_sqft"),
+            "floor": f.get("floor")}  # fmt: skip
+    return {f"flat_snapshot.{k}": v for k, v in keep.items()}
+
+
 async def _transfer_price(b: dict, nf: dict, cash_percent: float | None) -> dict:
     """3J v2: a transfer re-prices from the new flat's Flat cost — same P5 share, same GST settings."""
     from routers.flat_cost import _setup
@@ -1502,6 +1511,7 @@ async def transfer_booking(
         "project_name": np_.get("name"),
         "construction_percent": nb.get("construction_percent", 0),
         "updated_at": ts,
+        **_flat_display(nf),
     }
     if body.price_handling == "revise_agreement" and (b.get("pricing") or {}).get("model") == "3j-v2":
         sets.update(await _transfer_price(b, nf, body.cash_percent))
@@ -1667,7 +1677,11 @@ async def swap_bookings(
             if not await guarded_update(
                 db.bookings,
                 q,
-                {"$set": sets_for(f, blocks[f["block_id"]]), "$push": {"transfers": tr}, "$inc": {"version": 1}},
+                {
+                    "$set": {**sets_for(f, blocks[f["block_id"]]), **_flat_display(f)},
+                    "$push": {"transfers": tr},
+                    "$inc": {"version": 1},
+                },
                 uow,
             ):
                 raise ApiError(409, "Booking changed; reload and retry", "VERSION_CONFLICT")

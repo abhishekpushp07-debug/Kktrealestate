@@ -21,7 +21,7 @@ def test_rights_are_the_website_list_sorted_and_nothing_else_changes():
     no_view = [p for p in owner if p != "finance.waiver.view"]
     for perms in (owner, sales, no_view):
         got = _me(list(reversed(perms)))
-        assert set(got) == {"name", "role", "company", "rights"}
+        assert set(got) == {"name", "role", "company", "rights", "user_id"} and got["user_id"] == "u1"  # + AT3
         assert (
             got["rights"] == sorted(perms) == sorted(OA.web_user({"permissions": perms, "company": CO})["permissions"])
         )
