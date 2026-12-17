@@ -2,7 +2,11 @@
 // buttoned by the person's /me rights exactly as its can() conditions: the panel with finance.waiver.view; Request with
 // finance.waiver.request on an Active booking; Approve / Reject on Pending with finance.waiver.approve; Cancel on
 // Approved with finance.waiver.cancel. The server still decides (e.g. SELF_APPROVAL). Each opens /life/[bid].
+// AP-LC-r1 (REQ-1743): Approve on the person's own request is greyed with the website's words — its rule exactly:
+// requested_by === /me.user_id and not the owner (the website's role_name Super Admin; /me says "Owner").
 import { StyleSheet, Text, View } from "react-native";
+
+import { BOSSES } from "../session";
 
 import { money } from "../format";
 import { Glass } from "../motion";
@@ -13,7 +17,7 @@ import { DocRow } from "./Docs";
 type Json = Record<string, unknown>;
 const s = (v: unknown) => (v == null ? "" : String(v));
 
-export function Waivers(p: { b: Json; rights: string[]; items: Json[] | null; note: string | null; open: (k: string, wid?: string) => void }) {
+export function Waivers(p: { b: Json; rights: string[]; userId: string | null; role: string; items: Json[] | null; note: string | null; open: (k: string, wid?: string) => void }) {
   const styles = useStyles();
   const can = (r: string) => p.rights.includes(r);
   if (!can("finance.waiver.view")) return null;
@@ -29,6 +33,7 @@ export function Waivers(p: { b: Json; rights: string[]; items: Json[] | null; no
       {!p.note && !p.items?.length && <Text style={styles.muted} testID="booking-waivers-empty">No waivers on this booking.</Text>}
       {p.items?.map((w) => {
         const no = s(w.waiver_number);
+        const own = !!p.userId && w.requested_by === p.userId && !BOSSES.includes(p.role);
         return (
           <View key={s(w.id)} style={styles.row} testID={`booking-waiver-${no}`}>
             <Text style={styles.k}>{`${no} · ${s(w.status)}`}</Text>
@@ -43,7 +48,13 @@ export function Waivers(p: { b: Json; rights: string[]; items: Json[] | null; no
             <View style={styles.btns}>
               {w.status === "Pending" && can("finance.waiver.approve") && (
                 <>
-                  <Button label="Approve" onPress={() => p.open("waiver_approve", s(w.id))} testID={`booking-waiver-approve-${no}`} />
+                  {own ? (
+                    <View style={styles.off} accessibilityRole="button" accessibilityState={{ disabled: true }} aria-disabled accessibilityLabel="Approve (not allowed: your own request)" testID={`booking-waiver-approve-${no}`}>
+                      <Text style={styles.offText}>Approve</Text>
+                    </View>
+                  ) : (
+                    <Button label="Approve" onPress={() => p.open("waiver_approve", s(w.id))} testID={`booking-waiver-approve-${no}`} />
+                  )}
                   <Button label="Reject" kind="quiet" onPress={() => p.open("waiver_reject", s(w.id))} testID={`booking-waiver-reject-${no}`} />
                 </>
               )}
@@ -51,6 +62,9 @@ export function Waivers(p: { b: Json; rights: string[]; items: Json[] | null; no
                 <Button label="Cancel" kind="quiet" onPress={() => p.open("waiver_cancel", s(w.id))} testID={`booking-waiver-cancel-${no}`} />
               )}
             </View>
+            {w.status === "Pending" && own && can("finance.waiver.approve") && (
+              <Text style={styles.muted} testID={`booking-waiver-own-${no}`}>You cannot approve your own request</Text>
+            )}
             {!!w.cn_number && (
               <DocRow d={{ key: `cn-${s(w.id)}`, label: `Credit note ${s(w.cn_number)}`, body: { kind: "credit_note", waiver_id: w.id }, file: `credit-note-${s(w.cn_number)}` }} />
             )}
@@ -71,5 +85,7 @@ const useStyles = makeStyles((c) =>
     v: { color: c.onGlass, fontSize: 13, fontWeight: "700" },
     muted: { color: c.onGlassMuted, fontSize: 12, fontWeight: "600" },
     btns: { flexDirection: "row", flexWrap: "wrap", gap: 8 },
+    off: { minHeight: 48, paddingHorizontal: 20, borderRadius: 24, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: c.ringTrack, opacity: 0.6 },
+    offText: { color: c.onGlassMuted, fontSize: 16, fontWeight: "800" },
   }),
 );

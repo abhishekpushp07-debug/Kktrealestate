@@ -30,6 +30,8 @@ type Got = {
   register: Json[];
   registerNote: string | null;
   rights: string[]; // AP-LC: GET /me, read fresh with the booking (the website's can())
+  userId?: string | null; // AP-LC-r1: /me.user_id (12.1.2) — the website's own-request rule
+  role?: string;
   waivers: Json[] | null;
   waiversNote: string | null;
 };
@@ -85,6 +87,8 @@ export default function BookingDetail() {
       register: r.ok ? r.data.items : [],
       registerNote: r.ok ? null : denied(r) ? "You don't have access to the document register." : textOf(r.reaction),
       rights: m.ok ? (m.data.rights ?? []) : [],
+      userId: m.ok ? (m.data.user_id ?? null) : null,
+      role: m.ok ? m.data.role : "",
       waivers: w.ok ? w.data.items : null,
       waiversNote: w.ok || denied(w) ? null : textOf(w.reaction),
     };
@@ -133,7 +137,7 @@ export default function BookingDetail() {
             <Timeline rows={got.rows} />
             <Demands items={(b.demands as Json[] | undefined) ?? []} />
             <Charges b={b} rights={got.rights ?? []} open={(line) => life("charge", { line })} />
-            <Waivers b={b} rights={got.rights ?? []} items={got.waivers} note={got.waiversNote} open={(k, wid) => life(k, wid ? { wid } : {})} />
+            <Waivers b={b} rights={got.rights ?? []} userId={got.userId ?? null} role={got.role ?? ""} items={got.waivers} note={got.waiversNote} open={(k, wid) => life(k, wid ? { wid } : {})} />
             <Ledger data={got.ledger} note={got.ledgerNote} />
             <Documents key={String(b.id)} docs={docsOf(b, got.register)} registerNote={got.registerNote} />
           </>

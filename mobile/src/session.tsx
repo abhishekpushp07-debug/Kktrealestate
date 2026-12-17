@@ -24,6 +24,7 @@ export type Me = {
   role: string;
   company: { name: string; code: string };
   rights?: string[]; // AT2 (12.1.1): the person's website permission strings, sorted, read fresh
+  user_id?: string; // AT3 (12.1.2): the person's own id (the website's own-waiver-request rule)
 };
 export type CatalogReport = Report & {
   meaning: string;
@@ -91,7 +92,7 @@ const K = { key: "device_key", poll: "poll_secret", id: "device_id" }; // Secure
 const WRONG =
   "The company code, phone or PIN is not right, or this login has no Owner app access.";
 const NO_NET = "No connection — try again";
-const BOSSES = ["Owner", "Super Admin"];
+export const BOSSES = ["Owner", "Super Admin"];
 export const isBoss = (role?: string) => !!role && BOSSES.includes(role);
 
 const DEVICE_NAME = (
