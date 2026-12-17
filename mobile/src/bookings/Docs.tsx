@@ -46,7 +46,7 @@ export function Documents({ docs, registerNote }: { docs: Doc[]; registerNote: s
   );
 }
 
-function DocRow({ d }: { d: Doc }) {
+export function DocRow({ d }: { d: Doc }) {
   const styles = useStyles();
   const { writer } = useSession();
   const [busy, setBusy] = useState<"open" | "share" | "send" | null>(null);

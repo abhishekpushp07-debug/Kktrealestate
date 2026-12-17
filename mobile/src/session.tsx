@@ -23,6 +23,7 @@ export type Me = {
   name: string;
   role: string;
   company: { name: string; code: string };
+  rights?: string[]; // AT2 (12.1.1): the person's website permission strings, sorted, read fresh
 };
 export type CatalogReport = Report & {
   meaning: string;

@@ -1,14 +1,15 @@
 // AP-PR: the staff Sales view, step 3 — the building grid (GET /sales/towers/{id}/grid, all floor pages joined),
 // coloured like the website's building view; tap a flat → its card (FlatSheet).
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { memo, useCallback, useEffect, useMemo, useState } from "react";
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { ScrollView, StyleSheet, Text, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BAR_SPACE } from "@/src/bar";
 import { PulseDots } from "@/src/kit";
 import { LiquidBackground } from "@/src/motion";
 import { FlatSheet } from "@/src/sales/FlatSheet";
+import { Floor } from "@/src/sales/Floor";
 import { type Grid, type GridFlat, LEGEND, loadGrid, STATUS } from "@/src/sales/model";
 import { useSession } from "@/src/session";
 import { makeStyles } from "@/src/theme";
@@ -83,46 +84,6 @@ export default function TowerGrid() {
   );
 }
 
-const Floor = memo(function Floor({
-  fl,
-  positions,
-  cell,
-  type,
-  onFlat,
-}: {
-  fl: Grid["floors"][number];
-  positions: number[];
-  cell: number;
-  type: string | null;
-  onFlat: (f: GridFlat) => void;
-}) {
-  const styles = useStyles();
-  const at = new Map(fl.flats.map((f) => [f.position, f]));
-  return (
-    <View style={styles.floor} testID={`sales-grid-floor-${fl.label}`}>
-      <Text style={styles.floorLabel}>{fl.label}</Text>
-      {positions.map((p) => {
-        const f = at.get(p);
-        if (!f) return <View key={p} style={[styles.cell, styles.empty, { width: cell }]} />;
-        const s = STATUS[f.status] ?? STATUS.Blocked;
-        const dim = !!type && f.flat_type_code !== type;
-        return (
-          <Pressable
-            key={p}
-            onPress={() => onFlat(f)}
-            style={[styles.cell, { width: cell, backgroundColor: s.color, opacity: dim ? 0.25 : 1 }]}
-            accessibilityLabel={`${f.flat_number} ${f.status}`}
-            testID={`sales-grid-flat-${f.flat_number}`}
-          >
-            <Text style={[styles.cellText, { color: s.ink }]} numberOfLines={1}>{f.flat_number}</Text>
-            <Text style={[styles.cellMark, { color: s.ink }]}>{s.mark}</Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-});
-
 const useStyles = makeStyles((c) =>
   StyleSheet.create({
     screen: { flex: 1, backgroundColor: c.meshBase },
@@ -134,11 +95,5 @@ const useStyles = makeStyles((c) =>
     legendText: { color: c.onBg, fontSize: 13, fontWeight: "700" },
     chips: { gap: 8 },
     tower: { gap: 6, paddingVertical: 4 },
-    floor: { flexDirection: "row", alignItems: "center", gap: 6 },
-    floorLabel: { width: 46, color: c.onBg, fontSize: 12, fontWeight: "700", textAlign: "right" },
-    cell: { height: 48, borderRadius: 12, alignItems: "center", justifyContent: "center" },
-    empty: { backgroundColor: "transparent", borderWidth: 1, borderColor: c.ringTrack, borderStyle: "dashed" },
-    cellText: { fontSize: 12, fontWeight: "800" },
-    cellMark: { fontSize: 10 },
   }),
 );

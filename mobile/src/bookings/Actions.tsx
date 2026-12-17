@@ -1,71 +1,76 @@
 // AP-BL: the actions menu — GET /sales/bookings/{id}/actions: each action is allowed (null) or carries the website's
-// refusal reason, shown in its own words. Nothing runs in this pocket: allowed actions say "Coming soon"
-// ("Coming soon (P26)" for Record payment).
+// refusal reason, shown in its own words with no button. AP-LC (P28): an allowed lifecycle action opens its form;
+// record_payment = AP-PY; print = the Documents below; revise / change_plan stay on the website. The agreement items
+// follow the website's More menu: "Mark agreement signed" only while not signed (a p5_first booking signs on the
+// website with the paper), "Correct signed date" only once signed.
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 
-import { Sheet, toast } from "../kit";
+import { Sheet } from "../kit";
 import { makeStyles } from "../theme";
 import { Button } from "../ui";
 import { actionName } from "./data";
 
-const soon = (k: string) =>
-  k === "record_payment" ? "Coming soon (P26)" : "Coming soon";
+type Json = Record<string, unknown>;
+const WEBSITE = new Set(["revise", "change_plan"]);
+const LIFE = new Set(["agreement_signed", "correct_signed", "cancel", "transfer", "handover", "pay_refund"]);
 
-export function Actions({
-  actions,
-  note,
-  onRecord,
-}: {
+const num = (v: unknown) => (typeof v === "number" ? v : 0);
+// What the row says when the action is allowed, or null = it opens a form. Handover and refund pay also carry the
+// website's own button conditions (BookingDetail canComplete; RefundsTab canPay), on the server's figures.
+function allowedText(k: string, b: Json, rights: string[]): string | null {
+  const s = (b.summary ?? {}) as Json;
+  if (WEBSITE.has(k)) return "Use the website for this";
+  if (k === "print") return "In Documents on this screen";
+  if (k === "agreement_signed" && b.billing_rule === "p5_first") return "Use the website for this (the signed agreement copy is needed)";
+  if (k === "handover" && !(num(b.construction_percent) >= 100 && num(s.due) <= 0 && num(s.other_charges_due) <= 0))
+    return "Needs 100% construction and nothing due";
+  if (k === "pay_refund" && !rights.includes("finance.refund.pay")) return "Paying a refund needs the refund pay right";
+  return LIFE.has(k) || k === "record_payment" ? null : "Use the website for this";
+}
+
+export function Actions({ actions, b, rights, note, onRecord, onAct }: {
   actions: Record<string, string | null> | null;
+  b: Json;
+  rights: string[];
   note: string | null;
   onRecord: () => void;
+  onAct: (k: string) => void;
 }) {
   const styles = useStyles();
   const [open, setOpen] = useState(false);
-  const list = Object.entries(actions ?? {});
+  const signed = !!(b.plan_acceptance as Json | undefined)?.marked_at;
+  const list = Object.entries(actions ?? {}).filter(([k]) => (k === "agreement_signed" ? !signed : k === "correct_signed" ? signed : true));
   return (
     <View style={styles.wrap}>
-      <Button
-        label="Actions"
-        kind="quiet"
-        onPress={() => setOpen(true)}
-        testID="booking-actions-button"
-      />
-      {note && (
-        <Text style={styles.note} testID="booking-actions-note">
-          {note}
-        </Text>
-      )}
+      <Button label="Actions" kind="quiet" onPress={() => setOpen(true)} testID="booking-actions-button" />
+      {note && <Text style={styles.note} testID="booking-actions-note">{note}</Text>}
       {open && (
         <Sheet onClose={() => setOpen(false)} testID="booking-actions-sheet">
           <ScrollView contentContainerStyle={styles.sheet}>
             <Text style={styles.title}>Actions</Text>
-            {!list.length && (
-              <Text style={styles.why}>
-                {note ?? "No actions for this booking."}
-              </Text>
-            )}
-            {list.map(([k, why]) => (
-              <Pressable
-                key={k}
-                disabled={!!why}
-                onPress={() => {
-                if (k !== "record_payment") return toast(soon(k), "check");
-                setOpen(false);
-                onRecord(); // AP-PY: allowed by /actions → the payment form
-              }}
-                style={({ pressed }) => [styles.row, pressed && styles.pressed]}
-                testID={`booking-action-${k}`}
-              >
-                <Text style={[styles.name, !!why && styles.off]}>
-                  {actionName(k)}
-                </Text>
-                <Text style={styles.why} testID={`booking-action-${k}-state`}>
-                  {why ?? soon(k)}
-                </Text>
-              </Pressable>
-            ))}
+            {!list.length && <Text style={styles.why}>{note ?? "No actions for this booking."}</Text>}
+            {list.map(([k, why]) => {
+              const say = why ?? allowedText(k, b, rights);
+              const opens = !why && !say;
+              return (
+                <Pressable
+                  key={k}
+                  disabled={!opens && k !== "print"}
+                  onPress={() => {
+                    setOpen(false);
+                    if (k === "print") return;
+                    if (k === "record_payment") return onRecord(); // AP-PY
+                    onAct(k);
+                  }}
+                  style={({ pressed }) => [styles.row, pressed && styles.pressed]}
+                  testID={`booking-action-${k}`}
+                >
+                  <Text style={[styles.name, !opens && styles.off]}>{actionName(k)}</Text>
+                  <Text style={styles.why} testID={`booking-action-${k}-state`}>{say ?? "Open"}</Text>
+                </Pressable>
+              );
+            })}
           </ScrollView>
         </Sheet>
       )}
@@ -77,19 +82,8 @@ const useStyles = makeStyles((c) =>
   StyleSheet.create({
     wrap: { gap: 8 },
     sheet: { paddingHorizontal: 20, paddingBottom: 24 },
-    title: {
-      color: c.onGlass,
-      fontSize: 20,
-      fontWeight: "800",
-      marginBottom: 8,
-    },
-    row: {
-      minHeight: 56,
-      paddingVertical: 10,
-      gap: 2,
-      borderTopWidth: StyleSheet.hairlineWidth,
-      borderTopColor: c.ringTrack,
-    },
+    title: { color: c.onGlass, fontSize: 20, fontWeight: "800", marginBottom: 8 },
+    row: { minHeight: 56, paddingVertical: 10, gap: 2, borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.ringTrack },
     pressed: { opacity: 0.7 },
     name: { color: c.onGlass, fontSize: 16, fontWeight: "800" },
     off: { color: c.onGlassMuted },

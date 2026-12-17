@@ -1,18 +1,20 @@
 // AP-BL: one booking — the BKA3d detail (demands + payments), plan timeline, ledger (only with the ledger right; a
 // 403 says so), cash band (only when the server sends it), actions and the documents. Memory cache per booking.
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { BAR_SPACE } from "@/src/bar";
 import { Actions } from "@/src/bookings/Actions";
+import { Charges } from "@/src/bookings/Charges";
 import { getAll, textOf } from "@/src/bookings/data";
 import { docsOf, Documents } from "@/src/bookings/Docs";
 import { CashBand, Demands, Hero, Ledger, Money, Timeline } from "@/src/bookings/Sections";
+import { Waivers } from "@/src/bookings/Waivers";
 import { Skeleton } from "@/src/kit";
 import { LiquidBackground } from "@/src/motion";
-import { useSession } from "@/src/session";
+import { type Me, useSession } from "@/src/session";
 import { makeStyles } from "@/src/theme";
 import { Header } from "@/src/ui";
 
@@ -27,6 +29,9 @@ type Got = {
   actionsNote: string | null;
   register: Json[];
   registerNote: string | null;
+  rights: string[]; // AP-LC: GET /me, read fresh with the booking (the website's can())
+  waivers: Json[] | null;
+  waiversNote: string | null;
 };
 
 export default function BookingDetail() {
@@ -55,13 +60,15 @@ export default function BookingDetail() {
 
   const load = useCallback(async () => {
     const base = `/sales/bookings/${id}`;
-    const [d, t, l, c, a, r] = await Promise.all([
+    const [d, t, l, c, a, r, m, w] = await Promise.all([
       getAll<Json>(request, base, ["demands", "payments"]),
       getAll<{ rows: Json[] }>(request, `${base}/plan-timeline`, ["rows"]),
       getAll<Json>(request, `${base}/ledger`, ["rows"]),
       request<Json>(`${base}/cash-band`),
       request<{ actions: Record<string, string | null> }>(`${base}/actions`),
       request<{ items: Json[] }>(`/sales/documents/register?booking_id=${encodeURIComponent(id)}`),
+      request<Me>("/me"),
+      request<{ items: Json[] }>(`/sales/waivers?booking_id=${encodeURIComponent(id)}`),
     ]);
     if (!live.current || idNow.current !== id) return; // an answer for the last booking no longer counts
     setBusy(false);
@@ -77,16 +84,24 @@ export default function BookingDetail() {
       actionsNote: a.ok ? null : textOf(a.reaction),
       register: r.ok ? r.data.items : [],
       registerNote: r.ok ? null : denied(r) ? "You don't have access to the document register." : textOf(r.reaction),
+      rights: m.ok ? (m.data.rights ?? []) : [],
+      waivers: w.ok ? w.data.items : null,
+      waiversNote: w.ok || denied(w) ? null : textOf(w.reaction),
     };
     setNote(null);
     cache.set(key, next);
     setGot(next);
   }, [id, request, cache, key]);
 
-  useEffect(() => {
-    const t = setTimeout(() => void load(), 0); // a cached booking shows at once and is refreshed behind it
-    return () => clearTimeout(t);
-  }, [load]);
+  // a cached booking shows at once and is refreshed behind it; AP-LC: re-read on every return (after an action)
+  useFocusEffect(
+    useCallback(() => {
+      const t = setTimeout(() => void load(), 0);
+      return () => clearTimeout(t);
+    }, [load]),
+  );
+  const life = (k: string, extra: Record<string, string> = {}) =>
+    router.push({ pathname: "/life/[bid]", params: { bid: id, k, ...extra } });
   const refresh = () => {
     setBusy(true);
     void load();
@@ -112,11 +127,13 @@ export default function BookingDetail() {
         {got && b && (
           <>
             <Hero b={b} />
-            <Actions actions={got.actions} note={got.actionsNote} onRecord={() => router.push({ pathname: "/pay/[bid]", params: { bid: id } })} />
+            <Actions actions={got.actions} b={b} rights={got.rights ?? []} note={got.actionsNote} onRecord={() => router.push({ pathname: "/pay/[bid]", params: { bid: id } })} onAct={(k) => life(k)} />
             <CashBand band={got.band} />
             <Money b={b} />
             <Timeline rows={got.rows} />
             <Demands items={(b.demands as Json[] | undefined) ?? []} />
+            <Charges b={b} rights={got.rights ?? []} open={(line) => life("charge", { line })} />
+            <Waivers b={b} rights={got.rights ?? []} items={got.waivers} note={got.waiversNote} open={(k, wid) => life(k, wid ? { wid } : {})} />
             <Ledger data={got.ledger} note={got.ledgerNote} />
             <Documents key={String(b.id)} docs={docsOf(b, got.register)} registerNote={got.registerNote} />
           </>

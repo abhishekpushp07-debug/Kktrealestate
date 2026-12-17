@@ -126,6 +126,12 @@ def scan(key):
             codes |= const_codes(mn, n)
     return codes, calls
 
+# AP-LC: owner-app routes registered at module level (`router.post(...)(_write(..., BK.cancel_booking, ...))`) pass
+# their website handler as a value: the module's own top-level statements are a start point too.
+for mn, tree in FILES.items():
+    if mn.startswith("routers.owner_app"):
+        top = [s for s in tree.body if not isinstance(s, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))]
+        FUNCS[(mn, "<module>")] = ast.Module(body=top, type_ignores=[])
 start = [k for k in FUNCS if k[0].startswith("routers.owner_app")]
 # server-wide envelope, middleware and exception handlers apply to every route
 start += [k for k in FUNCS if k[0] == "server"]

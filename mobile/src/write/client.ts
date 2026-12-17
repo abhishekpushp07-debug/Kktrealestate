@@ -9,7 +9,7 @@ import { API } from "../config";
 import { ApiFail, type Reaction } from "../api";
 import type { Writer } from "../session";
 import { storage } from "../utils/storage";
-import { ERROR_TEXT, GENERIC_ERROR } from "./errorText";
+import { DETAIL_TEXT, ERROR_TEXT, GENERIC_ERROR } from "./errorText";
 
 export const TRIES = 3; // network failure or timeout
 export const BUSY_TRIES = 5; // 429 waits
@@ -56,6 +56,8 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 // Q-1581: a hand-written line for every code the owner-app routes can return; anything else is one friendly
 // sentence followed by the server's own message.
 export function textFor(code: string, serverText?: string): string {
+  const said = DETAIL_TEXT[(serverText ?? "").trim()]; // AP-LC: a shared code whose server sentence has its own words
+  if (said) return said;
   const own = ERROR_TEXT[code];
   if (own) return own;
   const s = (serverText ?? "").trim();

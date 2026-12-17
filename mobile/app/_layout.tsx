@@ -96,6 +96,7 @@ function Routes() {
           <Stack.Screen name="sales/tower/[bid]" />
           <Stack.Screen name="book/[fid]" />
           <Stack.Screen name="pay/[bid]" />
+          <Stack.Screen name="life/[bid]" />
           <Stack.Screen name="cheques" />
           <Stack.Screen name="present/index" options={{ gestureEnabled: false }} />
           <Stack.Screen name="present/cost-sheet" options={{ gestureEnabled: false }} />
