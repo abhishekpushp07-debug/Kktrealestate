@@ -174,7 +174,7 @@ export function Chip(p: {
 
 const useStyles = makeStyles((c) => ({
   chip: {
-    minHeight: 40,
+    minHeight: 44, // AP-Q3: tap targets ≥ 44
     paddingHorizontal: 14,
     borderRadius: 20,
     justifyContent: "center",

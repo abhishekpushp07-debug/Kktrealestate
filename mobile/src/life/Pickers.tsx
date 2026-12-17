@@ -54,7 +54,8 @@ export function FlatPicker({ b, chosen, onPick }: { b: Json; chosen: string | nu
         {towers.map((x) => <Chip key={x.id} label={x.name} active={bid === x.id} onPress={() => { setGrid(null); setNote(null); setBid(x.id); }} testID={`life-tower-${x.id}`} />)}
       </ScrollView>
       {note && <Text style={styles.muted} testID="life-grid-note">{note}</Text>}
-      {!grid && !note && <PulseDots color="#B79CFF" testID="life-grid-loading" />}
+      {!bid && <Text style={styles.muted} testID="life-grid-empty">No towers to pick a flat from.</Text>}
+      {!grid && !note && !!bid && <PulseDots color="#B79CFF" testID="life-grid-loading" />}
       {grid && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false}>
           <View style={styles.tower} testID="life-grid">

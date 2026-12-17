@@ -44,6 +44,7 @@ export default function TowerGrid() {
       <ScrollView contentContainerStyle={[styles.body, { paddingBottom: BAR_SPACE + insets.bottom + 16 }]}>
         {note && <Text style={styles.note} testID="sales-grid-note">{note}</Text>}
         {!grid && !note && <PulseDots color="#B79CFF" testID="sales-grid-loading" />}
+        {grid && !grid.floors.length && <Text style={styles.note} testID="sales-grid-empty">No flats in this tower yet.</Text>}
         {grid && (
           <>
             <View style={styles.legend} testID="sales-grid-legend">

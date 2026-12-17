@@ -3,6 +3,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { type PropsWithChildren, useEffect } from "react";
 import {
   Image,
+  Platform,
   Pressable,
   StyleSheet,
   useWindowDimensions,
@@ -37,7 +38,9 @@ export const useCalm = (): boolean => {
 export const slideIn = (calm: boolean, delay = 0) =>
   calm
     ? FadeIn.duration(200)
-    : SlideInRight.duration(280).delay(delay).easing(Easing.out(Easing.cubic));
+    : Platform.OS === "web" // AP-Q3: the web build has no layout-animation easing (it warned and used linear anyway)
+      ? SlideInRight.duration(280).delay(delay)
+      : SlideInRight.duration(280).delay(delay).easing(Easing.out(Easing.cubic));
 export const slideOut = (calm: boolean) =>
   calm ? FadeOut.duration(150) : SlideOutRight.duration(220);
 

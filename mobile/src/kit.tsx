@@ -108,6 +108,7 @@ export function Spring(
     style?: StyleProp<ViewStyle>;
     testID?: string;
     disabled?: boolean;
+    label?: string; // AP-Q3: the words for an icon-only button
   }>,
 ) {
   const calm = useCalm();
@@ -124,6 +125,8 @@ export function Spring(
       onPressOut={() => to(1)}
       testID={p.testID}
       disabled={p.disabled}
+      accessibilityLabel={p.label}
+      accessibilityRole={p.label ? "button" : undefined}
       style={[p.style, a]}
     >
       {p.children}
@@ -710,6 +713,8 @@ export function Sheet({
           <Pressable
             style={{ flex: 1 }}
             onPress={close}
+            accessibilityRole="button"
+            accessibilityLabel="Close"
             testID={`${testID}-backdrop`}
           />
           <Animated.View
@@ -983,12 +988,14 @@ export function Toggle({
   on,
   onChange,
   testID,
+  label,
 }: {
   on: boolean;
   onChange: (v: boolean) => void;
   testID: string;
+  label?: string;
 }) {
-  return <LiquidSwitch on={on} onChange={onChange} testID={testID} />;
+  return <LiquidSwitch on={on} onChange={onChange} testID={testID} label={label} />;
 }
 
 const useStyles = makeStyles((c) => ({
@@ -1043,7 +1050,7 @@ const useStyles = makeStyles((c) => ({
   },
   segItem: {
     flex: 1,
-    minHeight: 38,
+    minHeight: 44, // AP-Q3: tap targets ≥ 44
     alignItems: "center",
     justifyContent: "center",
   },

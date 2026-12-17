@@ -47,7 +47,7 @@ export default function Present() {
   useEffect(() => {
     if (!id) return;
     void request<PresentOut>(`/sales/flats/${id}/present`).then((r) =>
-      setGot(r.ok ? { id, data: r.data } : { id, note: "text" in r.reaction ? r.reaction.text : "Not loaded." }),
+      setGot(r.ok ? { id, data: r.data } : { id, note: "text" in r.reaction ? r.reaction.text : "Not loaded. Check the connection and try again." }),
     );
   }, [request, id]);
   const data = got?.id === id ? (got.data ?? null) : null; // a new flat shows the loader, never the last one

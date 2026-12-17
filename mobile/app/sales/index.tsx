@@ -23,7 +23,7 @@ export default function SalesProjects() {
   const [note, setNote] = useState<string | null>(null);
   useEffect(() => {
     void request<{ items: Project[] }>("/sales/projects?page_size=100").then((r) =>
-      r.ok ? setItems(r.data.items) : setNote("text" in r.reaction ? r.reaction.text : "Not loaded."),
+      r.ok ? setItems(r.data.items) : setNote("text" in r.reaction ? r.reaction.text : "Not loaded. Check the connection and try again."),
     );
   }, [request]);
   return (
@@ -38,6 +38,7 @@ export default function SalesProjects() {
           <View>
             {note && <Text style={styles.note} testID="sales-projects-note">{note}</Text>}
             {!items && !note && <PulseDots color="#B79CFF" testID="sales-projects-loading" />}
+            {items?.length === 0 && <Text style={styles.note} testID="sales-projects-empty">No projects to show yet.</Text>}
           </View>
         }
         renderItem={({ item }) => (

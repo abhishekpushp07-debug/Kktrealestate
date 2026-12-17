@@ -65,11 +65,11 @@ export function FlatSheet({ flat, grid, onClose, onChanged }: {
   const loadCard = useCallback(async () => {
     const r = await request<Card>(`/sales/flats/${flat.id}/card`);
     if (r.ok) setCard(r.data);
-    else setNote("text" in r.reaction ? r.reaction.text : "Not loaded.");
+    else setNote("text" in r.reaction ? r.reaction.text : "Not loaded. Check the connection and try again.");
   }, [request, flat.id]);
   useEffect(() => {
     void request<Card>(`/sales/flats/${flat.id}/card`).then((r) =>
-      r.ok ? setCard(r.data) : setNote("text" in r.reaction ? r.reaction.text : "Not loaded."),
+      r.ok ? setCard(r.data) : setNote("text" in r.reaction ? r.reaction.text : "Not loaded. Check the connection and try again."),
     );
     void postRead<Price>(writer, `/sales/flats/${flat.id}/price`, { p5: 0 }).then((r) =>
       r.ok ? setPrice(r.data) : setPriceNote(r.text),

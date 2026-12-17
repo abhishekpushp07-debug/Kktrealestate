@@ -13,7 +13,7 @@ import { parsePaise } from "@/src/book/money";
 import { Documents } from "@/src/bookings/Docs";
 import { WheelSheet } from "@/src/filters";
 import { money } from "@/src/format";
-import { useHideBar } from "@/src/kit";
+import { PulseDots, useHideBar } from "@/src/kit";
 import { Glass, LiquidBackground } from "@/src/motion";
 import { postRead } from "@/src/sales/model";
 import { useSession } from "@/src/session";
@@ -56,7 +56,7 @@ export default function RecordPayment() {
   const set = (p: Partial<typeof f>) => setF((o) => ({ ...o, ...p }));
 
   useEffect(() => {
-    void request<Json>(`/sales/bookings/${bid}`).then((r) => (r.ok ? setB(r.data) : setNote("text" in r.reaction ? r.reaction.text : "Not loaded.")));
+    void request<Json>(`/sales/bookings/${bid}`).then((r) => (r.ok ? setB(r.data) : setNote("text" in r.reaction ? r.reaction.text : "Not loaded. Check the connection and try again.")));
     void request<{ items: Mode[] }>("/sales/payment-modes?page_size=100").then((r) => r.ok && setModes(r.data.items));
     void request<{ items: Bank[] }>("/sales/bank-accounts?page_size=100").then((r) => {
       if (!r.ok) return;
@@ -148,6 +148,7 @@ export default function RecordPayment() {
         onBack={() => (step === "summary" ? setStep("form") : router.back())} testID="pay-header" />
       <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 32 }]} keyboardShouldPersistTaps="handled">
         {note && <Text style={styles.note} testID="pay-note">{note}</Text>}
+        {!b && !note && <PulseDots color="#B79CFF" testID="pay-loading" />}
         {step === "form" && b && (
           <>
             <View style={styles.form} testID="pay-form">
@@ -155,6 +156,7 @@ export default function RecordPayment() {
               <View style={styles.row}>
                 {modes.map((m) => <Chip key={m.id} label={m.name} active={f.modeId === m.id} onPress={() => pickMode(m)} testID={`pay-mode-${m.code}`} />)}
               </View>
+              {!modes.length && <Text style={styles.note} testID="pay-modes-empty">Reading the payment modes… If none appear, they are not set up on the website yet.</Text>}
               {!!mode && !isCash && (
                 <>
                   <Text style={styles.formLabel}>Bank account</Text>

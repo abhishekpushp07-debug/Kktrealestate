@@ -23,7 +23,7 @@ export default function SalesTowers() {
   const [note, setNote] = useState<string | null>(null);
   useEffect(() => {
     void request<{ items: Tower[] }>(`/sales/projects/${pid}/towers?page_size=100`).then((r) =>
-      r.ok ? setItems(r.data.items) : setNote("text" in r.reaction ? r.reaction.text : "Not loaded."),
+      r.ok ? setItems(r.data.items) : setNote("text" in r.reaction ? r.reaction.text : "Not loaded. Check the connection and try again."),
     );
   }, [request, pid]);
   return (
@@ -38,6 +38,7 @@ export default function SalesTowers() {
           <View>
             {note && <Text style={styles.note} testID="sales-towers-note">{note}</Text>}
             {!items && !note && <PulseDots color="#B79CFF" testID="sales-towers-loading" />}
+            {items?.length === 0 && <Text style={styles.note} testID="sales-towers-empty">No towers in this project yet.</Text>}
           </View>
         }
         renderItem={({ item }) => (

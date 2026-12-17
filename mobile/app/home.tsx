@@ -322,6 +322,7 @@ const HomeBody = memo(function HomeBody({
               <Spring
                 onPress={() => router.push("/settings")}
                 style={styles.profile}
+                label="Settings"
                 testID="home-settings-button"
               >
                 <Icon name="person" size={22} color={colors.heading} />

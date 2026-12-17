@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { parsePaise, rupees } from "@/src/book/money";
 import { getAll } from "@/src/bookings/data";
 import { WheelSheet } from "@/src/filters";
-import { useHideBar } from "@/src/kit";
+import { PulseDots, useHideBar } from "@/src/kit";
 import { Done } from "@/src/life/Done";
 import { Fields } from "@/src/life/Fields";
 import { type Bank, type Ctx, type F, initial, type Kind, KINDS, type Mode, planOf, TITLE, today } from "@/src/life/plan";
@@ -118,6 +118,7 @@ function Life({ bid, k, wid, lineId }: { bid: string; k: Kind; wid?: string; lin
         onBack={() => (step === "summary" ? setStep("form") : router.back())} testID="life-header" />
       <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 32 }]} keyboardShouldPersistTaps="handled" testID="life-scroll">
         {note && <Text style={styles.note} testID="life-note">{note}</Text>}
+        {!c && !note && <PulseDots color="#B79CFF" testID="life-loading" />}
         {step === "form" && c && f && plan && (
           <View style={styles.form} testID={`life-form-${k}`}>
             <Fields k={k} c={c} f={f} set={set} wheel={setWheel} preview={preview} pick={(x) => setC((o) => (o ? { ...o, ...x } : o))} />

@@ -128,6 +128,7 @@ function ThemePicker({ onDone }: { onDone: (what: string) => void }) {
         <Toggle
           on={calm}
           onChange={(v) => appCalmPref.set(v ? "on" : "off")}
+          label="Reduce motion in app"
           testID="settings-reduce-motion"
         />
       </View>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, Text, type TextStyle } from "react-native";
+import { type LayoutChangeEvent, Pressable, Text, type TextStyle, View } from "react-native";
 
 import { makeStyles } from "./theme";
 
@@ -26,11 +26,12 @@ export function Fit({ text, short, size, style, testID, full: label }: Props) {
     : 1;
   const useShort = !full && step === undefined && !!short;
   const fontSize = size * (useShort ? 1 : (step ?? STEPS[STEPS.length - 1]));
+  // AP-Q3: only a figure with a short form is its own (long-press) target; otherwise a tap reaches the card around it
+  const Box = short ? Pressable : View;
   return (
-    <Pressable
-      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
-      onLongPress={short ? () => setFull((f) => !f) : undefined}
-      delayLongPress={350}
+    <Box
+      onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
+      {...(short ? { onLongPress: () => setFull((f) => !f), delayLongPress: 350, hitSlop: { top: 12, bottom: 12 }, dataSet: { slop: "24" } } : {})}
       style={styles.box}
     >
       <Text
@@ -40,7 +41,7 @@ export function Fit({ text, short, size, style, testID, full: label }: Props) {
       >
         {useShort ? short : text}
       </Text>
-    </Pressable>
+    </Box>
   );
 }
 
