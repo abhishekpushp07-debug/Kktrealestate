@@ -78,3 +78,21 @@ answers changed in the browser), `session10.py` (a 10-minute session), `reduce.p
 
 **Server finding:** Present's project photo `/api/public/project-photo/…` answers **503** (Present still shows; the
 browser logs the failed image once per Present open). Not an app call to fix.
+
+## 5. AP-Q4 part 1 (tag `phase-apq`): the phone checklist
+- `qa/PHONE_CHECKLIST.md`: 9 sections in plain English, each with steps, the expected result and tick boxes:
+  screenshot block (FLAG_SECURE after the PIN), the recent-apps cover, PDF open + share in the phone's own viewer /
+  share sheet, KYC camera + gallery (and "Don't allow"), the background PIN (≤ 30 s no PIN, > 30 s PIN) and the
+  company lock (15 s poll), panic unlink (Owner → company lock → 10-digit unlock → link again), 4G speed (Home
+  figures ≤ 5 s, no "server is busy"), the back button on every screen (table), and installing over an older APK
+  (versionCode must go up; today 1.0.0 / 1).
+- JRN-1118: **PASS** (each item there with steps, expected result and a tick box). The owner runs it on the phone.
+
+## Open
+1. **JRN-1112 / JRN-1103**: declared (no non-p5_first booking can be made without a project rule change).
+2. **JRN-1113**: ZZ 6/7's labels are stale from the P28 moves (before 12.1.2); TRF1 only fixes new moves. Needs the
+   server's repair of existing labels.
+3. **Q-1677 plan**: 13 → 11 calls in the first 5 s (−15 %, plan −30 %); every remaining call is shown on Home.
+4. **Q-1680 plan**: Home → report one run at 5.77 % (plan ≤ 5, must ≤ 8).
+5. **Server**: Present's project photo answers 503 on the preview.
+6. Links used: "AP-LC QA owner" (all runs), revoked at the end; no data written.
