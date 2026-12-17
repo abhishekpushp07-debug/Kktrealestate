@@ -12,6 +12,7 @@ import hashlib
 import inspect
 import json
 import os
+import re
 import sys
 import threading
 import time
@@ -566,6 +567,9 @@ def main():
     ap.add_argument("--db", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--only", default="")
+    ap.add_argument(
+        "--rows", default=""
+    )  # a durable dir: one file per finished route; a resumed run skips those routes
     a = ap.parse_args()
     from tools._env import bind_db
 
@@ -633,9 +637,18 @@ def main():
     L.tick("partner", add=tuple(L.db.roles.find_one({"id": L.user("admin")["role_id"]})["permissions"]))
     rows = []
     sel = [R for R in routes if not a.only or a.only in R["path"]]
+    keep = Path(a.rows) if a.rows else None
+    if keep:
+        keep.mkdir(parents=True, exist_ok=True)
     for R in sel:
+        f = keep / (re.sub(r"[^A-Za-z0-9]+", "_", f"{R['method']} {R['path']}") + ".json") if keep else None
+        if f and f.exists():  # finished before a restart (its rows were measured on an earlier fresh copy)
+            rows += json.loads(f.read_text())
+            continue
         got = matrix_one(L, M, R, owner, k2, acc2, pan, other_session(), d2)
         rows += got
+        if f:
+            f.write_text(json.dumps(got, default=str))
         with open(a.out + ".jsonl", "a") as fh:
             fh.write("".join(json.dumps(r, default=str) + "\n" for r in got))
         print(R["method"], R["path"], sum(r["ok"] for r in rows if r["route"].endswith(R["path"])), file=sys.stderr)
