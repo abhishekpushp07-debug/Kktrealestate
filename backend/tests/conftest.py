@@ -232,7 +232,9 @@ def _story_logic_on_snapshot():
         json.dump(result, fh)
 
 
-PURGE_SCAN_FILE = f"/tmp/kkt_purge_scan_{os.getpid()}.json"  # per session: concurrent suites shared one file
+PURGE_SCAN_FILE = (
+    f"/tmp/kkt_purge_scan_{TEST_DB}_{TEST_PORT}.json"  # per session (its db + port); xdist workers share it
+)
 
 
 def _purge_scan_on_snapshot():
