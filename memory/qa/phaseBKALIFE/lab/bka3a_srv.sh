@@ -8,7 +8,7 @@ cd /app/backend && set -a && . /app/backend/.env && set +a
 if [ "$1" = down ]; then pkill -f "port 8092"; fuser -k 8195/tcp 8196/tcp >/dev/null 2>&1; mongosh --port $P --quiet --eval "db.adminCommand({shutdown:1})" >/dev/null 2>&1; sleep 2; rm -rf $D /var/lib/kkt_lab/bka3a_fs*; echo down; exit 0; fi
 if [ "$1" = copy ]; then
   mongosh --port $P --quiet --eval "db.adminCommand({shutdown:1})" >/dev/null 2>&1; sleep 2; rm -rf $D; mkdir -p $D
-  prlimit --nofile=1048576:1048576 mongod --port $P --dbpath $D --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --logpath $D/mongod.log >/dev/null
+  prlimit --nofile=1048576:1048576 mongod --port $P --dbpath $D --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 0.5 --fork --logpath $D/mongod.log >/dev/null
   set -o pipefail  # 12.1.2: a dump that dies (mongodump's parallel panic) must fail the copy, not leave half a copy
   mongodump --uri="$MONGO_URL" --db=$DB_NAME --archive --quiet --numParallelCollections=1 | mongorestore --uri=mongodb://127.0.0.1:$P --archive --quiet --drop --nsFrom="$DB_NAME.*" --nsTo="$DB.*" || { echo "COPY FAILED"; exit 1; }
   echo copied; exit 0
