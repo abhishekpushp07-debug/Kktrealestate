@@ -204,8 +204,6 @@ F3 = {
 }
 
 
-@pytest.mark.parametrize("key", list(F3))
-@pytest.mark.load_sensitive  # two live reports compared: no other worker may write between the reads
 def _quiet(window_s=3.0, cap_s=60.0):
     """FLK1: no write in flight (another test's async tail, a ledger rebuild) before the pair is read: the write
     counters (cache_stamps), the newest ledger row and the newest audit row stay the same for window_s. Cap = FAIL."""
@@ -234,6 +232,8 @@ def _by_booking(
     return {r["_id"]: (r["n"], r["u"], r["j"]) for r in rows}
 
 
+@pytest.mark.parametrize("key", list(F3))
+@pytest.mark.load_sensitive  # two live reports compared: no other worker may write between the reads
 def test_f3_equals_existing_report(admin, key):
     d = _quiet()
 
