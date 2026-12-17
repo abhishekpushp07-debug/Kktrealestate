@@ -74,7 +74,9 @@ class Meter:
         return res, self.ev[i:]
 
 
-INFRA = {  # (+ oa_doc_files deletes: Mongo's TTL monitor) ops + derived read models, written by background loops / rebuilt from the records (which are all watched)
+# (+ oa_doc_files deletes: Mongo's TTL monitor) ops + derived read models, written by background loops / rebuilt from
+# the records (which are all watched)
+INFRA = {
     "scope_observations", "locks", "read_model_leases", "read_model_marks", "monthly_buckets", "block_summaries",
     "project_summaries", "customer_summaries", "dashboard_snapshots", "cache_stamps", "job_runs", "metrics",
 }  # fmt: skip
@@ -392,8 +394,14 @@ def recipe(L, R, p, fresh=True) -> tuple[str, dict | None, bytes | None]:
             None,
         )
     if k == "POST /sales/refunds/{refund_id}/pay":
-        return S + f"/refunds/{t.refund(p) if fresh else once('refund', lambda: t.refund(p))}/pay", {"paid_date": TODAY, "mode": "NEFT_RTGS", "bank_account_id": L.bank,
-                                                    "reference": f"S2{uuid.uuid4().hex[:8]}"}, None  # fmt: skip
+        rid = t.refund(p) if fresh else once("refund", lambda: t.refund(p))
+        body = {
+            "paid_date": TODAY,
+            "mode": "NEFT_RTGS",
+            "bank_account_id": L.bank,
+            "reference": f"S2{uuid.uuid4().hex[:8]}",
+        }
+        return S + f"/refunds/{rid}/pay", body, None
     if k == "POST /sales/waivers":
         b = bk()
         return (
@@ -403,9 +411,10 @@ def recipe(L, R, p, fresh=True) -> tuple[str, dict | None, bytes | None]:
         )
     if "/sales/waivers/{waiver_id}/" in k:
         verb = path.rsplit("/", 1)[1]
+        who = "owner" if verb == "cancel" else "accounts"
+        wid = t.waiver(p, who) if fresh else once("w" + verb, lambda: t.waiver(p, who))
         return (
-            S
-            + f"/waivers/{(t.waiver(p, 'owner' if verb == 'cancel' else 'accounts') if fresh else once('w' + verb, lambda: t.waiver(p, 'owner' if verb == 'cancel' else 'accounts'))) or 'none'}/{verb}",
+            S + f"/waivers/{wid or 'none'}/{verb}",
             None if verb == "approve" else {"reason": "sec2 probe"},
             None,
         )
