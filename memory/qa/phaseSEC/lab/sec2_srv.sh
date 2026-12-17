@@ -9,7 +9,7 @@ cd /app/backend && set -a && . /app/backend/.env && set +a
 if [ "$1" = down ]; then pkill -f "port $PORT"; fuser -k 8197/tcp 8198/tcp >/dev/null 2>&1; mongosh --port $P --quiet --eval "db.adminCommand({shutdown:1})" >/dev/null 2>&1; sleep 2; rm -rf $D /var/lib/kkt_lab/sec2_fs*; echo down; exit 0; fi
 if [ "$1" = copy ]; then
   pkill -f "port $PORT"; mongosh --port $P --quiet --eval "db.adminCommand({shutdown:1})" >/dev/null 2>&1; sleep 2; rm -rf $D; mkdir -p $D
-  prlimit --nofile=1048576:1048576 mongod --replSet rs2 --port $P --dbpath $D --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --logpath $D/mongod.log >/dev/null
+  prlimit --nofile=1048576:1048576 mongod --replSet rs2 --port $P --dbpath $D --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 0.5 --fork --logpath $D/mongod.log >/dev/null
   mongosh --port $P --quiet --eval 'rs.initiate({_id:"rs2",members:[{_id:0,host:"127.0.0.1:'$P'"}]})' >/dev/null
   for i in $(seq 1 30); do mongosh --port $P --quiet --eval 'db.hello().isWritablePrimary' 2>/dev/null | grep -q true && break; sleep 1; done
   set -o pipefail
