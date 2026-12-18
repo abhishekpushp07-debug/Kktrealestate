@@ -15,7 +15,7 @@ from db import db
 from deps import ensure_project_access, get_current_user, project_scope_filter, require, require_any
 from services import clock
 from services.messaging import outbox, reminders, templates
-from utils import ApiError, StrictModel, base_doc, client_ip, now_iso, write_audit
+from utils import ApiError, StrictModel, base_doc, client_ip, erp_origin, now_iso, write_audit
 
 router = APIRouter(prefix="/messaging", tags=["messaging"])
 
@@ -285,9 +285,7 @@ async def preview_template(
         sort=[("due_date", 1)],
     ) or {"total_demand_paise": 0, "paid_paise": 0, "due_date": clock.today_iso()}
     days = max((clock.today() - date.fromisoformat(d["due_date"])).days, 0)
-    ctx = await reminders._ctx(
-        b, c, co, d, days, (__import__("os").environ.get("ERP_PUBLIC_URL") or "") + "/api/docgen/shared/preview"
-    )
+    ctx = await reminders._ctx(b, c, co, d, days, erp_origin() + "/api/docgen/shared/preview")
     v = t.get(lang if lang in ("en", "hi") else "en") or t["en"]
     return {
         "subject": templates.render(v["subject"], ctx),

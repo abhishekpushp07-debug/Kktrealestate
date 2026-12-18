@@ -1,7 +1,5 @@
 """MC2 public sign-up (REQ-1018…1026) and Owner PIN reset by email (REQ-1032/1033). Off unless COMPANY_SIGNUP_ENABLED."""
 
-import os
-
 from fastapi import APIRouter, Depends, Request, Response
 from pydantic import Field
 
@@ -10,7 +8,7 @@ from deps import enforce_rate_limit
 from routers.auth import _token_response
 from services import company_signup as CS
 from services import company_template as T
-from utils import ApiError, StrictModel, client_ip
+from utils import ApiError, StrictModel, client_ip, erp_origin
 
 router = APIRouter(prefix="/signup", tags=["signup"])
 
@@ -87,7 +85,7 @@ async def _code(cid: str) -> str | None:
 @router.post("/owner-reset")
 async def owner_reset(body: OwnerResetIn, request: Request):
     await enforce_rate_limit(f"public:owner-reset:{client_ip(request)}", 5, 600)
-    base = os.environ.get("ERP_PUBLIC_URL") or str(request.base_url)
+    base = erp_origin() or str(request.base_url)
     await CS.request_owner_reset(body.company_code, body.phone, base)
     return {"message": "If this is the Owner's number, a link has been sent"}
 
