@@ -1,5 +1,7 @@
 """Pre-aggregated unit_counts on blocks and projects, kept in sync with flat status changes."""
 
+import logging
+
 from db import db
 
 STATUSES = ["Available", "Hold", "Booked", "Sold", "Blocked"]
@@ -18,6 +20,12 @@ def _counts_from_rows(rows) -> dict:
 
 async def recompute_block_counts(block_id: str, dbx=None) -> dict:
     d = db if dbx is None else dbx
+    c = await _block_counts(block_id, d)
+    await d.blocks.update_one({"id": block_id}, {"$set": {"unit_counts": c}})
+    return c
+
+
+async def _block_counts(block_id: str, d) -> dict:
     rows = await d.flats.aggregate(
         [
             {"$match": {"block_id": block_id, "is_active": True}},
@@ -32,7 +40,6 @@ async def recompute_block_counts(block_id: str, dbx=None) -> dict:
     ).to_list(None)
     c = _counts_from_rows(rows)
     c["inventory_value"] = round(sum(r["v"] for r in rows), 2)
-    await d.blocks.update_one({"id": block_id}, {"$set": {"unit_counts": c}})
     return c
 
 
@@ -111,6 +118,29 @@ async def recompute_all() -> dict:
     for p in projects:
         await recompute_project_counts(p["id"])
     return {"blocks": len(blocks), "projects": len(projects)}
+
+
+async def repair_drift(dry: bool = False) -> dict:
+    """CNT1: blocks whose stored unit_counts (status counts + total) differ from a recount of their flats are recounted,
+    with their projects; every other block is left alone. Counts only in the log."""
+    keys = [s.lower() for s in STATUSES] + ["total"]
+    out = {"checked": 0, "drifted": 0, "negative": 0, "projects": 0, "dry": dry}
+    projects = set()
+    async for b in db.blocks.find({}, {"_id": 0, "id": 1, "project_id": 1, "unit_counts": 1}):
+        out["checked"] += 1
+        have, want = b.get("unit_counts") or {}, await _block_counts(b["id"], db)
+        if any(have.get(k, 0) != want[k] for k in keys):
+            out["drifted"] += 1
+            out["negative"] += any((have.get(k) or 0) < 0 for k in keys)
+            projects.add(b.get("project_id"))
+            if not dry:
+                await db.blocks.update_one({"id": b["id"]}, {"$set": {"unit_counts": want}})
+    out["projects"] = len(projects - {None})
+    if not dry:
+        for p in projects - {None}:
+            await recompute_project_counts(p)
+    logging.getLogger(__name__).info("[cnt1] unit counts: %s", out)
+    return out
 
 
 def present_counts(doc: dict) -> dict:

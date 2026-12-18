@@ -244,6 +244,7 @@ ONE_TIME_STEPS = {
     "redate_receipt_rows",
     "mc1_company_profile",
     "trf1r_flat_display",
+    "cnt1_unit_counts",
 }
 DAILY_STEPS = {
     "integrity",
@@ -306,6 +307,12 @@ async def _trf1r_flat_display():
     from services.flat_display import repair_flat_display
 
     await repair_flat_display()  # TRF1R: bookings moved before 12.1.2 show the flat they hold (counts in the log)
+
+
+async def _cnt1_unit_counts():
+    from services.counters import repair_drift
+
+    await repair_drift()  # CNT1: blocks whose counts drifted before the fix are recounted once (counts in the log)
 
 
 async def _redate_receipt_rows():
@@ -446,6 +453,7 @@ async def startup_tasks():
         ("money_snapshots", _money_snapshots),
         ("mc1_company_profile", _ch.company_profile_defaults),
         ("trf1r_flat_display", _trf1r_flat_display),
+        ("cnt1_unit_counts", _cnt1_unit_counts),
     ]
     if not await __import__("seed").demo_seed_allowed():  # production: no demo-data steps, ever
         steps = [s for s in steps if s[0] not in DEMO_STEPS]
