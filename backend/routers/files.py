@@ -24,7 +24,7 @@ import storage
 import supa
 from core import company_scope as cs
 from db import db
-from deps import get_current_user, require
+from deps import ensure_project_access, get_current_user, has_full_scope, require
 from services import clock, file_access, heic, signing
 from services import emergency_lock as EL
 from services import kyc_files as kyc
@@ -507,6 +507,11 @@ async def list_files(
             q[k] = {"$in": v.split(",")} if "," in v else v
     if customer_id:
         q["customer_id"] = customer_id
+    for pid in (project_id or "").split(","):  # SEC1: another project's files → 404
+        if pid:
+            ensure_project_access(user, pid)
+    if not has_full_scope(user):  # SEC1: the person's projects + company-level files (no project)
+        q["$and"] = [{"project_id": {"$in": [*(user.get("project_scope") or []), None]}}]
     if kind == "kyc" or (kind and set(kind.split(",")) <= set(kyc.KYC_KINDS)):
         q["kind"] = {"$in": list(kyc.KYC_KINDS)} if kind == "kyc" else q["kind"]
         if "sales.customer.view" not in user["permissions"]:

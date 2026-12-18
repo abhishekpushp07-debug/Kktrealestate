@@ -1,0 +1,169 @@
+{
+ "reads": [
+  {
+   "read": "credit note pdf",
+   "path": "/waivers/6302ff7a-29d1-44dd-a74c-4507d58123cf/credit-note.pdf",
+   "all_projects": 200,
+   "markers": 0,
+   "sensitive": true,
+   "status": {
+    "filtered": 200,
+    "unfiltered": 200
+   },
+   "leak": {
+    "filtered": [],
+    "unfiltered": []
+   },
+   "verdict": "open"
+  },
+  {
+   "read": "upcoming dues",
+   "path": "/reports/upcoming-dues",
+   "all_projects": 200,
+   "markers": 82,
+   "sensitive": true,
+   "status": {
+    "filtered": 200,
+    "unfiltered": 200
+   },
+   "leak": {
+    "filtered": [
+     "BK-2526-3851",
+     "BK-2526-3860",
+     "BK-2526-3862"
+    ],
+    "unfiltered": [
+     "BK-2526-3851",
+     "BK-2526-3860",
+     "BK-2526-3862"
+    ]
+   },
+   "verdict": "open"
+  },
+  {
+   "read": "files",
+   "path": "/files",
+   "all_projects": 200,
+   "markers": 5,
+   "sensitive": true,
+   "status": {
+    "filtered": 200,
+    "unfiltered": 200
+   },
+   "leak": {
+    "filtered": [
+     "7ca9b097-8c27-42f6-b7de-36c1b5683d6b",
+     "a1728e66-31a4-4966-afd3-cb489da5644e",
+     "413c2bea-f0d8-4ad3-9d88-c3ad3dda8402"
+    ],
+    "unfiltered": [
+     "7ca9b097-8c27-42f6-b7de-36c1b5683d6b",
+     "a1728e66-31a4-4966-afd3-cb489da5644e",
+     "413c2bea-f0d8-4ad3-9d88-c3ad3dda8402"
+    ]
+   },
+   "verdict": "open"
+  },
+  {
+   "read": "waiver register",
+   "path": "/reports/waiver-register",
+   "all_projects": 200,
+   "markers": 38,
+   "sensitive": true,
+   "status": {
+    "filtered": 200,
+    "unfiltered": 200
+   },
+   "leak": {
+    "filtered": [
+     "WV-2627-0100",
+     "WV-2627-0101",
+     "WV-2627-0102"
+    ],
+    "unfiltered": []
+   },
+   "verdict": "open"
+  },
+  {
+   "read": "reminder log",
+   "path": "/messaging/reminder-log",
+   "all_projects": 200,
+   "markers": 1,
+   "sensitive": true,
+   "status": {
+    "filtered": 200,
+    "unfiltered": 200
+   },
+   "leak": {
+    "filtered": [
+     "Shree Ganesh Heights"
+    ],
+    "unfiltered": [
+     "Shree Ganesh Heights"
+    ]
+   },
+   "verdict": "open"
+  },
+  {
+   "read": "demands calendar",
+   "path": "/demands/calendar",
+   "all_projects": 200,
+   "markers": 0,
+   "sensitive": true,
+   "status": {
+    "filtered": 200,
+    "unfiltered": 200
+   },
+   "leak": {
+    "filtered": [],
+    "unfiltered": []
+   },
+   "verdict": "open"
+  },
+  {
+   "read": "visits availability",
+   "path": "/site-visits/availability",
+   "all_projects": 200,
+   "markers": 0,
+   "sensitive": true,
+   "status": {
+    "filtered": 200,
+    "unfiltered": 422
+   },
+   "leak": {
+    "filtered": []
+   },
+   "verdict": "open"
+  },
+  {
+   "read": "cms",
+   "path": "/cms/banners",
+   "all_projects": 200,
+   "markers": 1,
+   "sensitive": true,
+   "status": {
+    "filtered": 200,
+    "unfiltered": 200
+   },
+   "leak": {
+    "filtered": [
+     "26814f44-39cc-4cd8-a066-7ce5f729482b"
+    ],
+    "unfiltered": [
+     "26814f44-39cc-4cd8-a066-7ce5f729482b"
+    ]
+   },
+   "verdict": "open"
+  }
+ ],
+ "open": [
+  "cms",
+  "credit note pdf",
+  "demands calendar",
+  "files",
+  "reminder log",
+  "upcoming dues",
+  "visits availability",
+  "waiver register"
+ ]
+}

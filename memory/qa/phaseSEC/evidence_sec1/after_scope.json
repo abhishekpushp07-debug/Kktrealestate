@@ -1,0 +1,155 @@
+{
+ "calls": [
+  [
+   "plan assign",
+   "partner",
+   true,
+   1,
+   201,
+   null
+  ],
+  [
+   "plan assign",
+   "partner",
+   false,
+   1,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "plan assign",
+   "accounts",
+   true,
+   2,
+   409,
+   "PLAN_STAGES_MISSING"
+  ],
+  [
+   "plan assign",
+   "accounts",
+   false,
+   2,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "plan assign",
+   "owner",
+   true,
+   "all",
+   201,
+   null
+  ],
+  [
+   "plan assign",
+   "owner",
+   false,
+   "n/a (all projects)"
+  ],
+  [
+   "visit create",
+   "partner",
+   true,
+   1,
+   201,
+   null
+  ],
+  [
+   "visit create",
+   "partner",
+   false,
+   1,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "visit create",
+   "accounts",
+   true,
+   2,
+   201,
+   null
+  ],
+  [
+   "visit create",
+   "accounts",
+   false,
+   2,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "visit create",
+   "owner",
+   true,
+   "all",
+   201,
+   null
+  ],
+  [
+   "visit create",
+   "owner",
+   false,
+   "n/a (all projects)"
+  ],
+  [
+   "notice create",
+   "partner",
+   true,
+   1,
+   201,
+   null
+  ],
+  [
+   "notice create",
+   "partner",
+   false,
+   1,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "notice create",
+   "accounts",
+   true,
+   2,
+   201,
+   null
+  ],
+  [
+   "notice create",
+   "accounts",
+   false,
+   2,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "notice create",
+   "owner",
+   true,
+   "all",
+   201,
+   null
+  ],
+  [
+   "notice create",
+   "owner",
+   false,
+   "n/a (all projects)"
+  ]
+ ],
+ "bad": [
+  [
+   "plan assign",
+   "accounts",
+   true,
+   2,
+   409,
+   "PLAN_STAGES_MISSING",
+   false
+  ]
+ ],
+ "outside_written": 0,
+ "PASS": false
+}
