@@ -6,6 +6,7 @@ import argparse
 import json
 import sys
 import threading
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -38,15 +39,18 @@ def main():
     stop, sets, seen = threading.Event(), [], []
 
     def writer():
-        while not stop.is_set() and len(sets) < 200:
+        while not stop.is_set() and sets.count(200) < 200:  # 200 applied regenerations; a 429 waits and retries
             sets.append(L.call("PUT", f"/api/project-loans/{lid}/schedule", tok, {"rows": None})[0])
+            if sets[-1] == 429:
+                time.sleep(1)
 
     t = threading.Thread(target=writer)
     t.start()
     while t.is_alive():
         seen.append(rows_of(L.call("GET", f"/api/project-loans/{lid}", tok)[1]))
-    out = {"create": st, "full_rows": full, "regenerations": len(sets), "set_statuses": sorted(set(sets)), "reads": len(seen),
-           "short_reads": sum(1 for n in seen if n < full), "empty_reads": seen.count(0)}  # fmt: skip
+    ok, rl = sets.count(200), sets.count(429)
+    out = {"create": st, "full_rows": full, "regenerations_ok": ok, "rate_limited": rl, "other": len(sets) - ok - rl,
+           "reads": len(seen), "short_reads": sum(1 for n in seen if n < full), "empty_reads": seen.count(0)}  # fmt: skip
     Path(a.out).write_text(json.dumps(out, indent=1))
     print(json.dumps(out))
 

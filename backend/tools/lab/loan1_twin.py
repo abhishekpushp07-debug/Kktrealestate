@@ -40,7 +40,7 @@ def main():
     for n in (1, 2):
         r = L.db.loan_repayments.find_one({"loan_id": lid, "n": n})
         out["statuses"].append(L.call("POST", f"/api/project-loans/{lid}/repayments/{r['id']}/done", tok,
-                                      {"paid_on": TODAY, "amount": r["amount"], "reference": f"TW{n}"})[0])  # fmt: skip
+                                      {"paid_on": TODAY, "amount": r["amount_paise"] / 100, "reference": f"TW{n}"})[0])  # fmt: skip
     for body in (
         {"rows": None},
         {"rows": [{"due_date": "2027-03-01", "amount": 50000}, {"due_date": "2027-04-01", "amount": 60000}]},
