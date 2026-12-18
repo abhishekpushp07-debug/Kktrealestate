@@ -1,0 +1,44 @@
+{
+ "'https://billpe.com'": {
+  "reminder": "https://billpe.com/api/docgen/shared/d1.1.rem.sig",
+  "preview": "https://billpe.com/api/docgen/shared/preview",
+  "reset": "https://billpe.com/owner-reset?t=TOK",
+  "erp_url": "https://billpe.com"
+ },
+ "'https://billpe.com/'": {
+  "reminder": "https://billpe.com/api/docgen/shared/d1.1.rem.sig",
+  "preview": "https://billpe.com/api/docgen/shared/preview",
+  "reset": "https://billpe.com/owner-reset?t=TOK",
+  "erp_url": "https://billpe.com"
+ },
+ "'https://SAMPLE.preview.emergentagent.com/login'": {
+  "reminder": "https://SAMPLE.preview.emergentagent.com/api/docgen/shared/d1.1.rem.sig",
+  "preview": "https://SAMPLE.preview.emergentagent.com/api/docgen/shared/preview",
+  "reset": "https://SAMPLE.preview.emergentagent.com/owner-reset?t=TOK",
+  "erp_url": "https://SAMPLE.preview.emergentagent.com"
+ },
+ "'https://SAMPLE.preview.emergentagent.com/login/'": {
+  "reminder": "https://SAMPLE.preview.emergentagent.com/api/docgen/shared/d1.1.rem.sig",
+  "preview": "https://SAMPLE.preview.emergentagent.com/api/docgen/shared/preview",
+  "reset": "https://SAMPLE.preview.emergentagent.com/owner-reset?t=TOK",
+  "erp_url": "https://SAMPLE.preview.emergentagent.com"
+ },
+ "None": {
+  "reminder": "/api/docgen/shared/d1.1.rem.sig",
+  "preview": "/api/docgen/shared/preview",
+  "reset": "https://SAMPLE.preview.emergentagent.com/owner-reset?t=TOK",
+  "erp_url": "https://SAMPLE.preview.emergentagent.com/erp"
+ },
+ "''": {
+  "reminder": "/api/docgen/shared/d1.1.rem.sig",
+  "preview": "/api/docgen/shared/preview",
+  "reset": "https://SAMPLE.preview.emergentagent.com/owner-reset?t=TOK",
+  "erp_url": "https://SAMPLE.preview.emergentagent.com/erp"
+ },
+ "'billpe.com'": {
+  "reminder": "billpe.com/api/docgen/shared/d1.1.rem.sig",
+  "preview": "billpe.com/api/docgen/shared/preview",
+  "reset": "billpe.com/owner-reset?t=TOK",
+  "erp_url": "https://billpe.com/erp"
+ }
+}

@@ -13,7 +13,7 @@ from services.messaging import outbox, templates
 from services.money import inr
 from services.notify import notify_roles, notify_users
 from services.pdf import fmt_date
-from utils import base_doc, now_iso, write_audit
+from utils import base_doc, erp_origin, now_iso, write_audit
 
 logger = logging.getLogger("kkt.reminders")
 IST = timezone(timedelta(hours=5, minutes=30))
@@ -84,8 +84,7 @@ async def _reminder_document(booking: dict, actor: dict, threshold: int | None) 
             "purpose": "reminder",
         }
     )
-    base = os.environ.get("ERP_PUBLIC_URL") or ""
-    return doc, f"{base}/api/docgen/shared/{token}"
+    return doc, f"{erp_origin()}/api/docgen/shared/{token}"
 
 
 async def send_reminder(

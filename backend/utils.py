@@ -60,6 +60,15 @@ def request_origin(request: Request) -> str:
     return f"{proto}://{host}"
 
 
+def erp_origin() -> str:
+    """URL1: ERP_PUBLIC_URL's origin (scheme://netloc, as supa's self-check); a value without scheme + host stays as is."""
+    from urllib.parse import urlparse
+
+    raw = os.environ.get("ERP_PUBLIC_URL") or ""
+    u = urlparse(raw.strip())
+    return f"{u.scheme}://{u.netloc}" if u.scheme and u.netloc else raw
+
+
 def public_url(request: Request, configured: str | None, path: str) -> str | None:
     """Configured URL wins on the configured preview hosts (and localhost); on any other real domain use the request's own origin."""
     from urllib.parse import urlparse

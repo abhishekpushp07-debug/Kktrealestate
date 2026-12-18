@@ -20,7 +20,7 @@ from services.filesig import sniff
 from services.kyc import mask_aadhaar, mask_pan
 from services.money import pct_of, present_money
 from storage import discard, kept_if_saved, put_object
-from utils import ApiError, StrictModel, base_doc, client_ip, now_iso, public_url, write_audit
+from utils import ApiError, StrictModel, base_doc, client_ip, erp_origin, now_iso, public_url, write_audit
 
 router = APIRouter(prefix="/portal", tags=["portal"])
 bearer = HTTPBearer(auto_error=False)
@@ -115,7 +115,7 @@ async def portal_config(request: Request):
         "primary_phone": s.get("phone"),
         "whatsapp": s.get("whatsapp"),
         "support_email": s.get("email"),
-        "erp_url": public_url(request, os.environ.get("ERP_PUBLIC_URL"), "/erp"),
+        "erp_url": public_url(request, erp_origin(), "/erp"),
         "portal_url": public_url(request, s.get("portal_url") or os.environ.get("PORTAL_PUBLIC_URL"), "/portal/"),
     }
 
