@@ -159,15 +159,26 @@ async def _write_schedule(loan: dict, rows: list[RowIn] | None):
             }  # fmt: skip
             for i, r in enumerate(sorted(rows, key=lambda r: r.due_date))
         ]
-    await db.loan_repayments.delete_many({"loan_id": loan["id"], "done": {"$ne": True}})
-    kept = {r["n"] for r in await db.loan_repayments.find({"loan_id": loan["id"]}, {"n": 1}).to_list(None)}
-    docs = [
-        {**g, "id": str(uuid.uuid4()), "loan_id": loan["id"], "company_id": loan["company_id"], "done": False}
-        for g in gen
-        if g["n"] not in kept
-    ]
-    if docs:
-        await db.loan_repayments.insert_many(docs)
+    # LOAN1: a reader never sees the schedule empty: one unit of work (a transaction where the database has them), and an
+    # order safe without one: each pending row is rewritten in place / added first (a fresh id, as before), then the
+    # pending rows no longer in the schedule go.
+    from uow import unit_of_work
+
+    async with unit_of_work():
+        done = {
+            r["n"] for r in await db.loan_repayments.find({"loan_id": loan["id"], "done": True}, {"n": 1}).to_list(None)
+        }
+        want = [g for g in gen if g["n"] not in done]
+        for g in want:
+            await db.loan_repayments.update_one(
+                {"loan_id": loan["id"], "n": g["n"], "done": {"$ne": True}},
+                {"$set": {**g, "id": str(uuid.uuid4()), "company_id": loan["company_id"], "done": False},
+                 "$setOnInsert": {"loan_id": loan["id"]}},
+                upsert=True,
+            )  # fmt: skip
+        await db.loan_repayments.delete_many(
+            {"loan_id": loan["id"], "done": {"$ne": True}, "n": {"$nin": [g["n"] for g in want]}}
+        )
 
 
 @router.put("/{loan_id}/schedule")
