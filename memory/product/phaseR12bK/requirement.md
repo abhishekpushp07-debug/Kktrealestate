@@ -1,5 +1,25 @@
 # Phase R12b-K (MASTER_PLAN P17, KKT track): the final gate before the owner deploys
 
+## RE-SCOPE (orchestrator, 2026-12-18 ~22:55 UTC, binding over the text below)
+- **Fact:** live already runs **12.2.1** (billpe.com /api/health: started 20:22 UTC, multi-document-transaction, transactions_supported true, startup done; / and /login 200). The 12.0.2 → 12.2.1 jump already happened. No agent can read live's DB or logs. **JRN-1127 is observed PASS for 12.2.1**, and it applies again after the 12.2.2 deploy.
+- main = **12.2.2** (phase-release-12.2.2 = 287a2b39; MEM1 + URL1). Its release already ran 1 × sa (2,101 passed / 0 failed) + 1 × rs (2,103 / 0), plus the version-bump one-time steps (0 changes; a second start ran no step).
+- What the gate is for now:
+  - (a) **Forensic:** prove that what ran on live at 20:22 was clean, by replaying it on a fresh preview copy.
+  - (b) **Safe next deploy:** prove 12.2.1 → 12.2.2, which is a small jump.
+  - (c) **Safe rollback:** prove both possible rollback targets work.
+  - (d) **Everything else:** the rest of the gate on 12.2.2.
+- Item changes:
+  1. **Upgrade path:** on a fresh copy, run 12.0.2 → **12.2.1** (start ×1, as live did) → **12.2.2** (start ×2). Every step: pending migrations run once, counts logged, the second 12.2.2 start runs none, health ok, 0 drifted blocks, 0 stale labels. Record each one-time step's time at KKT size. A non-idempotent step = STOP and report.
+  2. **Rollback:** on the data after item 1, boot **12.2.1** (the realistic rollback from 12.2.2) AND **12.0.2** (the deep one). Both must serve the JRN-1120 pages and money reads without error. List anything either can't read.
+  3. **Money:** FIN golden + the 41 laws, **12.0.2 vs 12.2.2**, and **12.2.1 vs 12.2.2**, on the same copy.
+     - 12.0.2 vs 12.2.2 may differ only by the declared list.
+     - 12.2.1 vs 12.2.2 must have 0 differences (URL1 touches links only).
+  4. **Suite:** add 1 × sa + 1 × rs + 1 × rs shuffled (seed recorded) on the final main SHA. Together with the release's 1 sa + 1 rs, that meets "2 sa + 2 rs + 1 shuffled".
+     - If main moves with a fix, all 5 runs are re-done on the new SHA.
+  5–12. Unchanged, run on 12.2.2; the speed meter compares 12.2.2 vs 12.0.2 vs control, and adds 12.2.1 as a 4th arm if it is cheap.
+  13. **The owner deploy note is for 12.2.1 → 12.2.2** (what changes: nothing visible, links fixed; what runs once: the re-run one-time steps, 0 changes; what to check; how to roll back to 12.2.1). Add a short "what happened at the 12.2.1 deploy" paragraph from item 1.
+- **Memory caution:** MEM1 measured the build test at peak 6.5 GB (guard 6.656 GB). Run every heavy item ALONE; never put the frontend build test next to a load or speed lab.
+
 - Phase version: phase-r12bk. Builder: web_app_dev. Starts when main = 12.2.1 (+ 12.2.2 MEM1, if test-only). The orchestrator runs the independent e2e (website + owner-app API + app).
 - **Why:** live is on **12.0.2**. One deploy takes live straight to 12.2.x, carrying everything since then: 12.0.3/12.0.4, P14 L1–L3, AT2/AT3, TRF1+TRF1R, AGR1, SEC1/SEC2, LED1, ACC1, UPL1, FLK1, CNT1, LOAN1. Each pocket was proven on its own. This gate proves the WHOLE jump, the way live will see it: 12.0.2 data, then the new code starts.
 - No feature work. Only fixes for what the gate finds, each as its own pocket. main moves only with fixes.

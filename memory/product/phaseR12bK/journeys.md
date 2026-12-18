@@ -24,6 +24,18 @@
 - id: JRN-1126
   steps: read the owner deploy note
   expected: in plain words, it says what changes for staff, what runs once at first start and that it is safe, what to check after, and how to roll back
+- id: JRN-1147
+  steps: (re-scope) on a fresh copy, run 12.0.2 to start-up done, then 12.2.1 once, then 12.2.2 twice
+  expected: each start runs its pending migrations exactly once with counts logged; the 2nd 12.2.2 start runs none; health ok after each; 0 drifted blocks; 0 stale flat labels; each step's time at KKT size recorded
+- id: JRN-1148
+  steps: (re-scope) on the data after JRN-1147, boot 12.2.1, then 12.0.2, and open the JRN-1120 pages and money reads on each
+  expected: both boot and load everything without an error; anything either can't show is listed
+- id: JRN-1149
+  steps: (re-scope) run FIN golden + the 41 laws with 12.2.1 and with 12.2.2 on the same copy
+  expected: 0 differences
+- id: JRN-1150
+  steps: (re-scope) read the deploy note
+  expected: it covers 12.2.1 → 12.2.2 in plain words (nothing visible changes; preview links fixed; one-time steps re-run with 0 changes; what to check; how to roll back to 12.2.1) and has a short paragraph on what happened at the 12.2.1 deploy
 - id: JRN-1127
   steps: after the owner deploys, open billpe.com /api/health and the public pages
   expected: the new version, transactions_supported true, startup done; the pages answer 200
