@@ -41,4 +41,4 @@ Served from `main` at the merge of `cand1222` (tag **phase-release-12.2.2**). He
 - Q-1692's Plan (build-test peak ≤ 4,096 MB) is missed; its Must (< 6,656 MB) holds with ~150 MB to spare (MEM1 report).
 
 ## Off-box
-- OB2 stamp + restore-check: __OB2__
+- OB2 stamp **20261218T224534Z** (67 files, ref_count 211, newest_tag phase-release-12.2.2); restore-check rc 0: refs 211, refs_missing [], sha_bad [], local_refs_changed_since_upload 0. This note's stamp line is 1 docs commit past the stamp.
