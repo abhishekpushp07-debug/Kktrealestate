@@ -1,0 +1,17 @@
+{
+ "first_put": 200,
+ "quiet": {
+  "customers": 403,
+  "bookings": 200
+ },
+ "sets": 300,
+ "set_statuses": [
+  200,
+  429
+ ],
+ "reads": 1008,
+ "wrong_allow": 16,
+ "wrong_deny": 0,
+ "other": [],
+ "PASS": false
+}
