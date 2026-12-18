@@ -26,7 +26,7 @@ Builder: web_app_dev (fork-#6 job, new instance). Git + docs + environment only:
 | Q-1688 Work.NotLost | 0 | 5 paths in the dead folder differ from 7bc905e5; 5 saved byte-equal in `/root/gr5/mem1wt_uncommitted/` (`evidence/mem1wt_uncommitted.sha256`, `sha256sum -c` in the old folder OK) and named below → **0 unsaved** | PASS |
 | Q-1689 Backup.Restorable | 0, counts equal | refs_missing 0 + sha_bad 0; ref_count 206 = local refs 206 | PASS |
 | Q-1690 Secrets.NotInGit | 0 | the scan over the 84 files copied into memory/forkpack/root/ (OB2 patterns + every .env secret value + credential literals + connection strings with credentials + provider-key shapes): **0 hits**; 2 source files skipped (below) | PASS |
-| Q-1691 Media.Available | 0 | part B (separate section, after the orchestrator's go) | – |
+| Q-1691 Media.Available | 0 | part B: pph1_probe on test_database after the one restart: **2 of 2** media objects answer (SGH cover + photo 192a0040…, image/jpeg 260,548 B each), **0 non-OK** | PASS |
 
 ## Diff by kind (`git diff 7bc905e5 2019553`, scratch bare clone on the overlay)
 - memory/ docs (incl. the host rewrite): 69 (memory/qa 57, memory/product 8, memory/mobile 2, PRD.md, HANDOFF.md).
@@ -72,3 +72,18 @@ Builder: web_app_dev (fork-#6 job, new instance). Git + docs + environment only:
 - `/root/gr/kkt_branches_fork6_pre.bundle` (243 MB) may now be deleted (the new stamp restore-checks clean); kept for root to decide. `/root/old_wt6/mem1wt` (418 MB, read-only) is kept; deleting it would bring disk free to ~3.6 GB.
 - The empty root file `Web` (platform, 20:26:29) is in main's tree; harmless, left as is.
 - merge_check restarted the backend at ~20:36, i.e. after the owner's ERP_PUBLIC_URL save (20:34:11); part B still does its own single restart.
+
+## Part B (after the orchestrator's go; the owner saved the ERP_PUBLIC_URL test slot 2026-12-18 20:34:11 UTC, live slot untouched since 2026-11-22)
+- `secrets_list`: ERP_PUBLIC_URL updated_at test 2026-12-18T20:34:11Z, live 2026-11-22T23:54:22Z. No key value and no .env line was read out or edited by this pocket.
+- One backend restart 20:46:58 UTC → health 200 at 20:47:04; startup `{"phase": "done", "done": true, "started_at": "2026-12-18T20:47:02Z"}`; version 12.2.1, build 602e366f.
+- Storage state (the running backend's own log, after that restart): `[3SB] site verified (self-check via kkt-erp-fork--2bt8g00f.preview.emergentagent.com)` then `[3SB] supabase switch-on: {'switched_on': True, …}`. So the self-check used scheme + netloc and ignored the saved `/login` path. `/api/health` has no storage field. The storage card in System Health (`/api/admin/…`, `supabase_storage`) needs a staff sign-in, i.e. a preview-DB write (session + sign-in history), which this pocket's brief excludes, so it was not read.
+- `{new host}/api/health/host-proof` without a nonce → `{"ok":false}` HTTP 200, by design (ok only for a 32-char nonce present in this database; the backend's own self-check above is the real proof).
+- pph1_probe.py → see Q-1691 (2/2 OK, 0 non-OK). The probe reads objects through storage.get_object (no HTTP status codes; OK = what a 200 serves).
+- Raw ERP_PUBLIC_URL uses (non-test backend code), for the URL1 pocket; measured links on preview with the saved value:
+  - `services/messaging/reminders.py:87`: `{base}/api/docgen/shared/{token}` → `…/login/api/docgen/shared/<token>`; GET of that shape on preview = 200 text/html (the SPA catch-all, Landing), not the document (the correct `/api/docgen/shared/abc` = 401 LINK_INVALID JSON). The customer reminder's document link is broken on preview.
+  - `routers/messaging.py:289`: the same shape for the template preview (`…/login/api/docgen/shared/preview`), shown to staff only.
+  - `routers/signup.py:90` → `services/company_signup.py:278`: owner PIN reset email link `{base.rstrip('/')}/owner-reset?t=<tok>` → `…/login/owner-reset?t=<tok>`; on preview that URL is 200 text/html = Landing (ErpApp `path="*"`), so the reset can't be completed from the email.
+  - `routers/portal.py:118` (`utils.public_url`): `erp_url` returns the configured value raw (its host is compared, the path is kept) → `…/login` on preview. It still opens the sign-in page; the route is 404 today (public surfaces parked).
+  - Hostname-only or scheme+netloc users (not affected): `supa.py:109, 168, 262`; `utils.py:69`; `routers/demo_refresh.py:53, 70`; `seed.py` (via supa.env_name); `tools/d4_latency_ab.py:19` (tool).
+- Live shape (not read; no agent can read the live slot): the docs record `ERP_PUBLIC_URL=https://billpe.com` (15 mentions in memory/), no path. With exactly that value all four raw uses give correct links; a trailing `/` would give `//api/docgen/…` in the two docgen links (the owner-reset link strips it). `REACT_APP_BASE_PATH` and `PUBLIC_URL` are shared single-slot keys = `/` (the same value the preview .env carries), so live has no base path today; the backend links ignore REACT_APP_BASE_PATH (an `/owner-reset` link would need it if a base path were ever set; `/api/...` links would not).
+- Observed (read-only public GET): `https://billpe.com/api/health` → version **12.2.1**, transaction_mode multi-document-transaction, uptime ~1,663 s at 20:48 UTC. FORK_START_HERE §2 still says live runs 12.0.2.
