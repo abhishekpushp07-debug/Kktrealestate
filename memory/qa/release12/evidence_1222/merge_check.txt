@@ -1,0 +1,11 @@
+health ok db ok build dbb6ff9c HEAD dbb6ff9c MATCH
+openapi 200
+HEAD dbb6ff9c · served static/js/main.846fb09c.js · fresh static/js/main.846fb09c.js
+SERVED == FRESH
+public main.js static/js/main.846fb09c.js · :3000 main.js static/js/main.846fb09c.js
+Expo preview 200
+GET routes: 428 in OpenAPI, 62 excluded (reasons in JSON), coverage 100%; answers {'200': 1252, '404': 1108, '401': 118, '422': 144, '403': 306}
+Leaks (ids / numbers / names / phones / emails / amounts / file names): 0
+5xx / errors: 0
+FRONTEND == HEAD
+rc=0
