@@ -1,0 +1,7 @@
+AP-W1-r1 item 4: is the write harness in release bundles? 2026-12-16T01:39:41Z
+Bundles fetched from the project's Metro (same config as an EAS/expo export build): entry.bundle?platform=P&dev=D&minify=M
+platform=android dev=false bytes=3322106  'Write harness (dev only)'=0  '__lab'=0  'lab-pay'=0  'src/lab/LabWrite'=0
+platform=ios dev=false bytes=3222031  'Write harness (dev only)'=0  '__lab'=0  'lab-pay'=0  'src/lab/LabWrite'=0
+platform=web dev=false bytes=2452819  'Write harness (dev only)'=0  '__lab'=0  'lab-pay'=0  'src/lab/LabWrite'=0
+platform=android dev=true bytes=10937176  'Write harness (dev only)'=1  '__lab'=2  'lab-pay'=1  'src/lab/LabWrite'=3
+Release (dev=false) bundles: 0 harness strings on android, ios and web. The dev bundle (last line) still has it, for the preview harness.

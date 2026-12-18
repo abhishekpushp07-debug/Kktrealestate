@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" /><meta name="robots" content="noindex" /><title>FIN-1 royal PDF sample (review only)</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+body { margin: 0; background: #ddd6c8; font-family: Figtree, sans-serif; color: #1b2233; }
+.page { width: 794px; height: 1123px; margin: 20px auto; background: #fffdf8; position: relative; overflow: hidden; box-sizing: border-box; padding: 54px 56px; }
+.page::before { content: ""; position: absolute; inset: 14px; border: 2px solid #17694a; outline: 1px solid #d9b45a; outline-offset: 4px; pointer-events: none; }
+.cover .band { margin: -54px -56px 0; height: 430px; background: #17694a; color: #fff; padding: 70px 66px; box-sizing: border-box; position: relative; overflow: hidden;
+  background-image: linear-gradient(135deg, rgba(255,255,255,.16), rgba(255,255,255,0) 45%), radial-gradient(circle at 90% 0%, rgba(217,180,90,.6), transparent 55%); }
+.cover .band::after { content: ""; position: absolute; width: 90px; height: 200%; top: -50%; left: 62%; transform: rotate(35deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,.28), transparent); }
+.rc { letter-spacing: .24em; font-size: 12px; font-weight: 700; color: #d9b45a; text-transform: uppercase; }
+h1 { font-family: "Cormorant Garamond", serif; font-size: 64px; margin: 10px 0 6px; font-weight: 600; line-height: 1; }
+.q { font-size: 20px; font-style: italic; opacity: .92; }
+.seal { display: inline-block; margin-top: 26px; padding: 8px 16px; border: 1.5px solid #d9b45a; border-radius: 999px; font-weight: 700; }
+.meta { margin-top: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 14px 30px; font-size: 13px; }
+.meta b { display: block; font-size: 11px; color: #7a8396; text-transform: uppercase; letter-spacing: .1em; }
+h2 { font-family: "Cormorant Garamond", serif; font-size: 26px; margin: 30px 0 10px; color: #17694a; }
+.toc div { display: flex; justify-content: space-between; border-bottom: 1px dotted #c9bfa9; padding: 7px 0; font-size: 14px; }
+.foot { position: absolute; left: 56px; right: 56px; bottom: 30px; display: flex; justify-content: space-between; font-size: 10.5px; color: #7a8396; }
+.mock { position: absolute; right: 40px; top: 30px; font-size: 10px; color: #a93226; font-weight: 700; z-index: 2; }
+.hdr { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid #17694a; padding-bottom: 8px; }
+.hdr .t { font-family: "Cormorant Garamond", serif; font-size: 26px; font-weight: 700; color: #17694a; }
+.hdr span { font-size: 11px; color: #7a8396; }
+.cubes { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0; }
+.cube { border-radius: 10px; padding: 10px; background: #fbf8f2; position: relative; overflow: hidden; box-shadow: inset 2px 2px 6px rgba(60,45,20,.16), inset -2px -2px 5px #fff;
+  border: 2px solid transparent; background-clip: padding-box; }
+.cube::before { content: ""; position: absolute; inset: -2px; border-radius: 11px; padding: 2px; background: linear-gradient(90deg, #2fa865, #d9b45a, #0f5c3d);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude; }
+.cube::after { content: ""; position: absolute; width: 30px; height: 220%; top: -60%; left: 55%; transform: rotate(35deg); background: linear-gradient(90deg, transparent, rgba(255,255,255,.8), transparent); }
+.cube .l { font-size: 9.5px; color: #7a8396; text-transform: uppercase; font-weight: 700; letter-spacing: .05em; }
+.cube .v { font-family: "Cormorant Garamond", serif; font-size: 21px; font-weight: 700; }
+.cube.due .v { color: #c0392b; }
+table { width: 100%; border-collapse: collapse; font-size: 10.5px; font-variant-numeric: tabular-nums; }
+th { background: #17694a; color: #fff; padding: 6px; text-align: left; font-size: 9.5px; text-transform: uppercase; }
+td { padding: 5px 6px; border-bottom: 1px solid #eee5d3; }
+td.r, th.r { text-align: right; }
+tr.tot td { font-weight: 700; background: #f4eedc; border-top: 2px solid #17694a; }
+.ins { background: #f4eedc; border-left: 4px solid #17694a; padding: 8px 12px; font-size: 11.5px; margin-top: 12px; }
+.ins ol { margin: 4px 0 0; padding-left: 18px; }
+svg { width: 100%; height: auto; display: block; }
+.legend { display:flex; gap:10px; flex-wrap:wrap; font-size:10px; color:#4a5468; } .legend i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:4px; }
+.defs { font-size: 9.5px; color: #4a5468; margin-top: 10px; columns: 2; }
+</style></head>
+<body>
+<div class="page cover" id="cover"><div class="mock">MOCK-UP · PREVIEW DEMO DATA · NOT LIVE</div>
+  <div class="band"><div class="rc">KKT Constructions · Financials · FIN-1</div><h1>Money Position</h1><div class="q">“Where is all our money right now?”</div><div class="seal">Ties to ledger ✓</div></div>
+  <div class="meta"><div><b>As of</b><span id="asof"></span></div><div><b>Prepared for</b>Owner</div><div><b>Filters used</b>All 4 projects · all towers · Active + Completed · Both shares · ₹ Cr</div><div><b>Compare with</b>Previous month</div></div>
+  <h2>Contents</h2><div class="toc"><div><span>1. Money at a glance (KPI cubes)</span><span>2</span></div><div><span>2. Waterfall: total deal to balance due</span><span>2</span></div><div><span>3. Project → tower table with totals</span><span>2</span></div><div><span>4. What this tells you</span><span>2</span></div><div><span>5. Bookings, one row each</span><span>3–5</span></div><div><span>6. Definitions</span><span>6</span></div></div>
+  <div class="foot"><span>FIN-1 Money Position · KKT Constructions</span><span>Page 1 of 6</span></div></div>
+<div class="page" id="content"><div class="mock">MOCK-UP · PREVIEW DEMO DATA · NOT LIVE</div>
+  <div class="hdr"><div class="t">FIN-1 · Money Position</div><span id="asof2"></span></div>
+  <div class="cubes" id="pcubes"></div><div id="pwf"></div><div id="pcrests" style="display:flex;gap:8px;margin-top:10px"></div><div style="display:grid;grid-template-columns:1.5fr 1fr;gap:14px;margin-top:10px;font-size:11px"><div id="ptower"></div><div id="pdonut"></div></div><div style="margin-top:12px" id="ptable"></div><div class="ins" id="pins"></div><div class="defs" id="pdefs"></div>
+  <div class="foot"><span>FIN-1 Money Position · Ties to ledger ✓</span><span>Page 2 of 6</span></div></div>
+<script src="data.js?v=3"></script><script src="charts.js?v=3"></script>
+<script>
+const f = DATA.FIN1, t = f.totals;
+document.getElementById("asof").textContent = DATA.as_of;
+document.getElementById("asof2").textContent = "As of " + DATA.as_of;
+const cs = [["Total deal", t.deal], ["Bills raised", t.billed], ["Received", t.received], ["Balance due", t.due, "due"], ["Not yet billed", t.notbilled], ["Advance held", t.advance], ["P5 received", t.p5], ["Account received", t.account]];
+document.getElementById("pcubes").innerHTML = cs.map(([l, v, c]) => `<div class="cube ${c || ""}"><div class="l">${l}</div><div class="v">${inr(v)}</div></div>`).join("");
+document.getElementById("pwf").innerHTML = waterfall([
+  { label: "Total deal", value: t.deal, kind: "total", color: "#0f5c3d" }, { label: "Not yet|billed", value: t.notbilled, kind: "minus", color: "#c9d2de" },
+  { label: "Bills|raised", value: t.billed, kind: "sub", color: "#17694a" }, { label: "Received", value: t.received, kind: "minus", color: "#2fa865" },
+  { label: "Waived", value: t.waived, kind: "minus", color: "#d9b45a" }, { label: "Net balance|due", value: t.due - t.advance, kind: "sub", color: "#c0392b" }], { w: 700, h: 280 });
+document.getElementById("ptower").innerHTML = "<b>Per tower: received · due · not billed</b>" + hStacked(f.towers.map((x) => x.tower), [{ label: "Received", color: "#2fa865", values: f.towers.map((x) => x.received) }, { label: "Due", color: "#c0392b", values: f.towers.map((x) => x.due) }, { label: "Not billed", color: "#c9d2de", values: f.towers.map((x) => x.notbilled) }]) + legend([["Received", "#2fa865"], ["Due", "#c0392b"], ["Not billed", "#c9d2de"]]);
+document.getElementById("pdonut").innerHTML = "<b>Received: P5 vs Account</b>" + donut([{ label: "P5", value: t.p5, color: "#17694a" }, { label: "Account", value: t.account, color: "#d9b45a" }, { label: "Other charges", value: t.other, color: "#8a63d2" }], inr(t.received), "received");
+const TH = DATA.THEMES, JW = Object.fromEntries(TH.jewels.map((j) => [j.name, j]));
+const jd = (k) => { const j = JW[TH.towers[k]]; return j ? `<i style="display:inline-block;width:9px;height:9px;border-radius:2px;transform:rotate(45deg);margin-right:6px;background:linear-gradient(135deg,${j.g1},${j.g2})"></i>` : ""; };
+document.getElementById("pcrests").innerHTML = f.towers.map((x) => { const j = JW[TH.towers[x.tower]]; return `<div style="flex:1;border-radius:8px;overflow:hidden;background:${j.tint};font-size:10px"><div style="padding:5px 8px;color:#fff;background:linear-gradient(135deg,${j.g1},${j.g2})"><span style="font-size:8px;letter-spacing:.12em;color:${j.ring}">◆ ${j.name.toUpperCase()}</span><br><b style="font-family:Cormorant Garamond,serif;font-size:14px">${x.tower.split(" · ")[1]}</b></div><div style="padding:5px 8px">✓ ${inr(x.received)}<br><span style="color:#c0392b">⚑ ${inr(x.due)}</span></div></div>`; }).join("");
+const r = (x) => `<td class="r">${exact(x)}</td>`;
+document.getElementById("ptable").innerHTML = `<table><thead><tr><th>Project · Tower</th><th class="r">Bookings</th><th class="r">Total deal</th><th class="r">Bills raised</th><th class="r">Received</th><th class="r">Balance due</th><th class="r">Advance</th></tr></thead><tbody>${f.towers
+  .map((x) => `<tr><td>${jd(x.tower)}${x.tower}</td><td class="r">${x.n}</td>${r(x.deal)}${r(x.billed)}${r(x.received)}${r(x.due)}${r(x.advance)}</tr>`).join("")}<tr class="tot"><td>Total</td><td class="r">${f.bookings}</td>${r(t.deal)}${r(t.billed)}${r(t.received)}${r(t.due)}${r(t.advance)}</tr></tbody></table>`;
+const big = [...f.towers].sort((a, b) => b.due - a.due)[0];
+document.getElementById("pins").innerHTML = `<b>What this tells you</b><ol><li>We have collected ${pct(t.received, t.billed)} of everything billed.</li><li>${big.tower} holds ${pct(big.due, t.due, 0)} of all dues (${inr(big.due)}).</li><li>${inr(t.notbilled)} is not billed yet; it becomes bills as stages complete.</li></ol>`;
+document.getElementById("pdefs").innerHTML = "<b>Definitions.</b> Total deal = agreement value + other charges · Bills raised = demands + other-charge demands + agreement increases · Received = cleared receipts less waivers, reversals and refunds negative · Balance due = bills − received − waived where the customer owes · Advance = paid beyond bills · Not yet billed = total deal − bills raised.";
+</script></body></html>

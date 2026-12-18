@@ -1,0 +1,89 @@
+{
+ "switch_glide": [
+  {
+   "frames": 58,
+   "median_ms": 16.7,
+   "dropped": 2,
+   "expected": 60,
+   "dropped_pct": 3.33,
+   "worst_ms": 50,
+   "span_ms": 1000
+  },
+  {
+   "frames": 57,
+   "median_ms": 16.7,
+   "dropped": 2,
+   "expected": 59,
+   "dropped_pct": 3.39,
+   "worst_ms": 50,
+   "span_ms": 983
+  },
+  {
+   "frames": 57,
+   "median_ms": 16.7,
+   "dropped": 2,
+   "expected": 59,
+   "dropped_pct": 3.39,
+   "worst_ms": 50,
+   "span_ms": 983
+  }
+ ],
+ "tab_lens_press": [
+  {
+   "frames": 42,
+   "median_ms": 16.7,
+   "dropped": 1,
+   "expected": 43,
+   "dropped_pct": 2.33,
+   "worst_ms": 33.4,
+   "span_ms": 717
+  },
+  {
+   "frames": 42,
+   "median_ms": 16.7,
+   "dropped": 1,
+   "expected": 43,
+   "dropped_pct": 2.33,
+   "worst_ms": 33.4,
+   "span_ms": 717
+  },
+  {
+   "frames": 42,
+   "median_ms": 16.7,
+   "dropped": 1,
+   "expected": 43,
+   "dropped_pct": 2.33,
+   "worst_ms": 33.4,
+   "span_ms": 717
+  }
+ ],
+ "tab_switch_with_folder": [
+  {
+   "frames": 48,
+   "median_ms": 16.7,
+   "dropped": 7,
+   "expected": 55,
+   "dropped_pct": 12.73,
+   "worst_ms": 133.4,
+   "span_ms": 917
+  },
+  {
+   "frames": 49,
+   "median_ms": 16.7,
+   "dropped": 6,
+   "expected": 55,
+   "dropped_pct": 10.91,
+   "worst_ms": 116.7,
+   "span_ms": 917
+  },
+  {
+   "frames": 50,
+   "median_ms": 16.7,
+   "dropped": 5,
+   "expected": 55,
+   "dropped_pct": 9.09,
+   "worst_ms": 100,
+   "span_ms": 917
+  }
+ ]
+}

@@ -1,0 +1,129 @@
+{
+ "passed": 13,
+ "failed": 1,
+ "bugs": [
+  {
+   "severity": "low",
+   "title": "KKT admin's /api/admin/ops shows request paths that hold other companies' ids (TS7101 file id in the slow/recent-request list)",
+   "evidence": "GET /api/admin/ops as admin@kkt.in -> 200 and contains {'path':'/api/files/25af72e7-.../download','status':307}. That file belongs to TS7101 (company_id 35a0f9b7...). The builder's isolation_proof flags it as 1 leak, so the proof reads FAIL. Only ids are exposed (no names or amounts). Fix: scope the ops request ring to the caller's company, or redact ids from paths for non-platform users"
+  }
+ ],
+ "action_items": [
+  {
+   "type": "note",
+   "detail": "/api/public/* (verify codes, visitor links) is parked on preview (PUBLIC_SURFACES_ENABLED off). Real visitors get 404 there for every company, KKT included. That is by design, not an MC3 issue"
+  },
+  {
+   "type": "flaky",
+   "detail": "The signed-link test failed once under the parallel full-suite run and passed on two reruns. Watch it"
+  }
+ ],
+ "retest_needed": true,
+ "checks": [
+  {
+   "criterion": "Own signed links open (iteration-69 bug)",
+   "name": "test_tscheck_mc3r1_links.py::test_own_signed_links_open_and_foreign_refused",
+   "lane": "backend",
+   "status": "flaky",
+   "evidence": "Failed on its first run inside the full parallel suite, then passed on two reruns. TS7101 upload -> GET /files/{id}/url 200 -> signed link with no session 200 %PDF, and in A's session the same bytes; the same link pointed at B's file id -> 403; c= changed to TS7202 -> 403; KKT own signed link 200 %PDF. The isolation-proof tool also shows file_own 307, same_bytes True, moved 403, c_changed 403 for KKT, TS7101 and TS7202"
+  },
+  {
+   "criterion": "Other no-user links",
+   "name": "test_tscheck_mc3r1_links.py::test_no_user_links_for_a_resolve",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "POST /docgen/generate + /docgen/{id}/share for A -> share link with no session 200. GET /public/verify/{A code} -> 200 valid, number matches, no customer/amount keys. GET /public/site-visits/{signed token for A visit} -> 200. Note: /api/public/* answers 404 on preview by design (surfaces parked, infra._reject_early), so these calls used the test bypass header"
+  },
+  {
+   "criterion": "Missing stored file",
+   "name": "builder tests/test_mc3_isolation.py::test_missing_storage_object_is_404_file_not_available",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "covered-by-builder-test: ran it, 1 passed. A local missing object answers 404 FILE_SOURCE_MISSING 'File not available'; on Supabase the answer is 307 to the store"
+  },
+  {
+   "criterion": "Getting started ticks",
+   "name": "mc3r1-a-getting-started-ticks",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "As the TS7101 Owner, the getting-started card shows 'Projects added' and 'Staff added'"
+  },
+  {
+   "criterion": "Regression: iteration-69 isolation set",
+   "name": "test_tscheck_mc3_ids_search.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "All tests in the file passed (26 passed across the mc3 regression files)"
+  },
+  {
+   "criterion": "Regression: iteration-69 isolation set",
+   "name": "test_tscheck_mc3_reports_files.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "All tests in the file passed (26 passed across the mc3 regression files)"
+  },
+  {
+   "criterion": "Regression: iteration-69 isolation set",
+   "name": "test_tscheck_mc3_history_numbering.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "All tests in the file passed (26 passed across the mc3 regression files)"
+  },
+  {
+   "criterion": "Regression: iteration-69 isolation set",
+   "name": "test_tscheck_mc3_suspend.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "All tests in the file passed (26 passed across the mc3 regression files)"
+  },
+  {
+   "criterion": "Regression: iteration-69 isolation set",
+   "name": "test_tscheck_mc3_kkt_signup.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "All tests in the file passed (26 passed across the mc3 regression files)"
+  },
+  {
+   "criterion": "Regression: iteration-69 isolation set",
+   "name": "test_tscheck_mc3_isolation_gate.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "All tests in the file passed (26 passed across the mc3 regression files)"
+  },
+  {
+   "criterion": "Regression: iteration-69 isolation set",
+   "name": "test_tscheck_mc3_proof.py",
+   "lane": "backend",
+   "status": "failed",
+   "evidence": "The isolation proof says FAIL: 'Leaks: 1' -> {as: KKT, of: TS7101, url: /api/admin/ops, ids:[25af72e7... (a tscheck file of TS7101)]}. Every other line is clean: 0 cross-company write 2xx, digests unchanged, caches A changed 0, suspend ok, signed links ok, 0 5xx"
+  },
+  {
+   "criterion": "Regression: iteration-69 isolation set",
+   "name": "mc3-a-search-and-foreign-booking",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "reran-persisted PASSED"
+  },
+  {
+   "criterion": "Regression: iteration-69 isolation set",
+   "name": "mc3-b-history-reports-own-only",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "reran-persisted PASSED"
+  },
+  {
+   "criterion": "Regression: iteration-69 isolation set",
+   "name": "mc1-owner-health-company-lock",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "reran-persisted PASSED"
+  },
+  {
+   "criterion": "Regression: iteration-69 isolation set",
+   "name": "mc1-ao-sees-same-no-p5",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "reran-persisted PASSED"
+  }
+ ]
+}

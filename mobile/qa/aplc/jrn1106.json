@@ -1,0 +1,196 @@
+{
+ "booking": "BK-2627-3379",
+ "steps": [
+  {
+   "step": "a app owner request",
+   "app": {
+    "pin_sheet": true,
+    "done": "Waiver approved \u2713\nWV-2627-0106 approved (self) \u00b7 CN-2627-0071\nNow: BK-2627-3379 \u00b7 Active \u00b7 Tower C C-1101",
+    "error": null
+   },
+   "cn_pdf": {
+    "name": "CN-2627-0071.pdf",
+    "pdf": true
+   },
+   "dues_before": {
+    "account_due_paise": 756500000,
+    "due_paise": 794325000,
+    "other_charges_due_paise": 37825000,
+    "version": 1
+   },
+   "dues_after": {
+    "account_due_paise": 756450000,
+    "due_paise": 794272500,
+    "other_charges_due_paise": 37822500,
+    "version": 1
+   },
+   "waivers": [
+    {
+     "waiver_number": "WV-2627-0106",
+     "status": "Approved",
+     "amount_paise": 50000,
+     "cn_number": "CN-2627-0071",
+     "self_approved": true,
+     "requested_by_name": "Abhishek"
+    }
+   ]
+  },
+  {
+   "step": "b0 website request (accounts)",
+   "http": 201,
+   "number": "WV-2627-0107",
+   "status": "Pending",
+   "dues_before": {
+    "account_due_paise": 756450000,
+    "due_paise": 794272500,
+    "other_charges_due_paise": 37822500,
+    "version": 1
+   },
+   "dues_after": {
+    "account_due_paise": 756450000,
+    "due_paise": 794272500,
+    "other_charges_due_paise": 37822500,
+    "version": 1
+   }
+  },
+  {
+   "step": "b app owner approve",
+   "waiver": "WV-2627-0107",
+   "app": {
+    "pin_sheet": true,
+    "done": "Waiver approved \u2713\nWV-2627-0107 \u00b7 CN-2627-0072\nNow: BK-2627-3379 \u00b7 Active \u00b7 Tower C C-1101",
+    "error": null
+   },
+   "dues_before": {
+    "account_due_paise": 756450000,
+    "due_paise": 794272500,
+    "other_charges_due_paise": 37822500,
+    "version": 1
+   },
+   "dues_after": {
+    "account_due_paise": 756420000,
+    "due_paise": 794241000,
+    "other_charges_due_paise": 37821000,
+    "version": 1
+   },
+   "waivers": [
+    {
+     "waiver_number": "WV-2627-0107",
+     "status": "Approved",
+     "amount_paise": 30000,
+     "cn_number": "CN-2627-0072",
+     "self_approved": false,
+     "requested_by_name": "Amit Verma"
+    },
+    {
+     "waiver_number": "WV-2627-0106",
+     "status": "Approved",
+     "amount_paise": 50000,
+     "cn_number": "CN-2627-0071",
+     "self_approved": true,
+     "requested_by_name": "Abhishek"
+    }
+   ]
+  },
+  {
+   "step": "c0 website request (accounts)",
+   "http": 201,
+   "number": "WV-2627-0108",
+   "status": "Pending"
+  },
+  {
+   "step": "c app owner reject",
+   "waiver": "WV-2627-0108",
+   "app": {
+    "pin_sheet": false,
+    "done": "Waiver rejected \u2713\nWV-2627-0108 \u00b7 requester notified\nNow: BK-2627-3379 \u00b7 Active \u00b7 Tower C C-1101",
+    "error": null
+   },
+   "dues_before": {
+    "account_due_paise": 756420000,
+    "due_paise": 794241000,
+    "other_charges_due_paise": 37821000,
+    "version": 1
+   },
+   "dues_after": {
+    "account_due_paise": 756420000,
+    "due_paise": 794241000,
+    "other_charges_due_paise": 37821000,
+    "version": 1
+   },
+   "waivers": [
+    {
+     "waiver_number": "WV-2627-0108",
+     "status": "Rejected",
+     "amount_paise": 20000,
+     "cn_number": null,
+     "self_approved": null,
+     "requested_by_name": "Amit Verma"
+    },
+    {
+     "waiver_number": "WV-2627-0107",
+     "status": "Approved",
+     "amount_paise": 30000,
+     "cn_number": "CN-2627-0072",
+     "self_approved": false,
+     "requested_by_name": "Amit Verma"
+    },
+    {
+     "waiver_number": "WV-2627-0106",
+     "status": "Approved",
+     "amount_paise": 50000,
+     "cn_number": "CN-2627-0071",
+     "self_approved": true,
+     "requested_by_name": "Abhishek"
+    }
+   ]
+  },
+  {
+   "step": "d app owner cancel",
+   "waiver": "WV-2627-0106",
+   "app": {
+    "pin_sheet": true,
+    "done": "Waiver cancelled \u2713\nWV-2627-0106 \u00b7 CN-2627-0071 marked Cancelled\nNow: BK-2627-3379 \u00b7 Active \u00b7 Tower C C-1101",
+    "error": null
+   },
+   "dues_before": {
+    "account_due_paise": 756420000,
+    "due_paise": 794241000,
+    "other_charges_due_paise": 37821000,
+    "version": 1
+   },
+   "dues_after": {
+    "account_due_paise": 756470000,
+    "due_paise": 794293500,
+    "other_charges_due_paise": 37823500,
+    "version": 1
+   },
+   "waivers": [
+    {
+     "waiver_number": "WV-2627-0108",
+     "status": "Rejected",
+     "amount_paise": 20000,
+     "cn_number": null,
+     "self_approved": null,
+     "requested_by_name": "Amit Verma"
+    },
+    {
+     "waiver_number": "WV-2627-0107",
+     "status": "Approved",
+     "amount_paise": 30000,
+     "cn_number": "CN-2627-0072",
+     "self_approved": false,
+     "requested_by_name": "Amit Verma"
+    },
+    {
+     "waiver_number": "WV-2627-0106",
+     "status": "Cancelled",
+     "amount_paise": 50000,
+     "cn_number": "CN-2627-0071",
+     "self_approved": true,
+     "requested_by_name": "Abhishek"
+    }
+   ]
+  }
+ ]
+}

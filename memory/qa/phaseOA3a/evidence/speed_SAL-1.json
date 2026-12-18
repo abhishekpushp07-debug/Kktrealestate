@@ -1,0 +1,17 @@
+{
+ "q243": {
+  "SAL-1": {
+   "website_cold_p95": 283.1,
+   "app_cold_p95": 50.9,
+   "app_warm_p95": 12.6,
+   "cold_ok": true,
+   "warm_ok": true,
+   "n": [
+    10,
+    10,
+    20
+   ]
+  }
+ },
+ "PASS_q243": true
+}

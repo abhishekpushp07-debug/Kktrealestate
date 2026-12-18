@@ -1,0 +1,95 @@
+{
+ "real_non_p5_candidates": 5,
+ "people": [
+  {
+   "who": "real non-P5 user (role from the copy; password reset in the lab copy only)",
+   "sees_p5": false,
+   "runs": {
+    "default": {
+     "status": 200,
+     "sheets": [
+      "Summary",
+      "Price list",
+      "Days unsold",
+      "Data"
+     ],
+     "rows": 332,
+     "p5_or_cash_outside_flat_names": [],
+     "flat_name_cells_with_P_number": 3,
+     "screen_account_only": true
+    },
+    "one project": {
+     "status": 200,
+     "sheets": [
+      "Summary",
+      "Price list",
+      "Days unsold",
+      "Data"
+     ],
+     "rows": 44,
+     "p5_or_cash_outside_flat_names": [],
+     "flat_name_cells_with_P_number": 3,
+     "screen_account_only": true
+    },
+    "two towers + 2/3 BHK": {
+     "status": 200,
+     "sheets": [
+      "Summary",
+      "Price list",
+      "Days unsold",
+      "Data"
+     ],
+     "rows": 30,
+     "p5_or_cash_outside_flat_names": [],
+     "flat_name_cells_with_P_number": 0,
+     "screen_account_only": true
+    }
+   }
+  },
+  {
+   "who": "synthetic non-P5 user (inventory view only)",
+   "sees_p5": false,
+   "runs": {
+    "default": {
+     "status": 200,
+     "sheets": [
+      "Summary",
+      "Price list",
+      "Days unsold",
+      "Data"
+     ],
+     "rows": 332,
+     "p5_or_cash_outside_flat_names": [],
+     "flat_name_cells_with_P_number": 3,
+     "screen_account_only": true
+    },
+    "one project": {
+     "status": 200,
+     "sheets": [
+      "Summary",
+      "Price list",
+      "Days unsold",
+      "Data"
+     ],
+     "rows": 44,
+     "p5_or_cash_outside_flat_names": [],
+     "flat_name_cells_with_P_number": 3,
+     "screen_account_only": true
+    },
+    "two towers + 2/3 BHK": {
+     "status": 200,
+     "sheets": [
+      "Summary",
+      "Price list",
+      "Days unsold",
+      "Data"
+     ],
+     "rows": 30,
+     "p5_or_cash_outside_flat_names": [],
+     "flat_name_cells_with_P_number": 0,
+     "screen_account_only": true
+    }
+   }
+  }
+ ]
+}

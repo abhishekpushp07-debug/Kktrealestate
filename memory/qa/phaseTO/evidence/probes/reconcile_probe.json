@@ -1,0 +1,90 @@
+{
+ "runs": [
+  {
+   "run": 1,
+   "took_s": 1.34,
+   "bookings": 88,
+   "mismatches": 0,
+   "mismatch_sample": [],
+   "collections_changed": {
+    "bookings": [
+     [
+      88,
+      "baf35ebda29dc486"
+     ],
+     [
+      88,
+      "f1e65f94f17d510d"
+     ]
+    ],
+    "ledger_entries": [
+     [
+      3035,
+      "dd7f0bbbc25ff907"
+     ],
+     [
+      3035,
+      "d6d4172cf86d0e82"
+     ]
+    ]
+   },
+   "bookings_rebuilt": 88,
+   "booking_fields_changed": [
+    "ledger_rebuilt_at",
+    "ledger_rev"
+   ],
+   "summary_changed": 0,
+   "summary_changed_ignoring_last_payment_at": 0,
+   "money_snapshot_changed": 0,
+   "other_charges_changed": 0,
+   "ledger_rows_same_except_ids": 88,
+   "ledger_rows_differ": [],
+   "ledger_rev_bumps": 88,
+   "money_rev_bumps": 0,
+   "bill_writes": 0
+  },
+  {
+   "run": 2,
+   "took_s": 1.39,
+   "bookings": 88,
+   "mismatches": 0,
+   "mismatch_sample": [],
+   "collections_changed": {
+    "bookings": [
+     [
+      88,
+      "f1e65f94f17d510d"
+     ],
+     [
+      88,
+      "5ce596b0b980e5f4"
+     ]
+    ],
+    "ledger_entries": [
+     [
+      3035,
+      "d6d4172cf86d0e82"
+     ],
+     [
+      3035,
+      "0cb12bab83476140"
+     ]
+    ]
+   },
+   "bookings_rebuilt": 88,
+   "booking_fields_changed": [
+    "ledger_rebuilt_at",
+    "ledger_rev"
+   ],
+   "summary_changed": 0,
+   "summary_changed_ignoring_last_payment_at": 0,
+   "money_snapshot_changed": 0,
+   "other_charges_changed": 0,
+   "ledger_rows_same_except_ids": 88,
+   "ledger_rows_differ": [],
+   "ledger_rev_bumps": 88,
+   "money_rev_bumps": 0,
+   "bill_writes": 0
+  }
+ ]
+}

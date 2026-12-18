@@ -1,0 +1,92 @@
+{
+ "width": 1024,
+ "theme": "pearl",
+ "need": 7.0,
+ "screens": {
+  "sales": {
+   "title_testid": "sales-header-title",
+   "text": "Flats",
+   "ink": "rgb(28, 21, 17)",
+   "brightest_bg": [
+    232,
+    233,
+    226
+   ],
+   "ratio_now": 14.75,
+   "ratio_old_ink_#2F2620": 12.11
+  },
+  "downloads": {
+   "title_testid": "downloads-header-title",
+   "text": "Downloads",
+   "ink": "rgb(28, 21, 17)",
+   "brightest_bg": [
+    232,
+    233,
+    226
+   ],
+   "ratio_now": 14.75,
+   "ratio_old_ink_#2F2620": 12.11
+  },
+  "settings": {
+   "title_testid": "settings-header-title",
+   "text": "Settings",
+   "ink": "rgb(28, 21, 17)",
+   "brightest_bg": [
+    232,
+    233,
+    226
+   ],
+   "ratio_now": 14.75,
+   "ratio_old_ink_#2F2620": 12.11
+  },
+  "universal": {
+   "title_testid": "universal-header-title",
+   "text": "Universal",
+   "ink": "rgb(28, 21, 17)",
+   "brightest_bg": [
+    232,
+    233,
+    226
+   ],
+   "ratio_now": 14.75,
+   "ratio_old_ink_#2F2620": 12.11
+  },
+  "sales_project": {
+   "title_testid": "sales-towers-header-title",
+   "text": "Shree Ganesh Heights",
+   "ink": "rgb(28, 21, 17)",
+   "brightest_bg": [
+    232,
+    233,
+    226
+   ],
+   "ratio_now": 14.75,
+   "ratio_old_ink_#2F2620": 12.11
+  },
+  "sales_tower": {
+   "title_testid": "sales-grid-header-title",
+   "text": "Tower C",
+   "ink": "rgb(28, 21, 17)",
+   "brightest_bg": [
+    232,
+    233,
+    226
+   ],
+   "ratio_now": 14.75,
+   "ratio_old_ink_#2F2620": 12.11
+  },
+  "book_who": {
+   "title_testid": "book-header-title",
+   "text": "Book C-1004",
+   "ink": "rgb(28, 21, 17)",
+   "brightest_bg": [
+    232,
+    233,
+    226
+   ],
+   "ratio_now": 14.75,
+   "ratio_old_ink_#2F2620": 12.11
+  }
+ },
+ "all_pass": true
+}

@@ -1,0 +1,43 @@
+./e1_tests/_h3j.py (whole snapshot)
+./event_registry.py (whole snapshot)
+./events.py (whole snapshot), flat_number
+./models_out.py (whole snapshot)
+./reports_powerful/base.py (whole snapshot), flat_number
+./reports_powerful/cus1.py (whole snapshot)
+./reports_powerful/cus2.py (whole snapshot)
+./reports_powerful/cus4.py (whole snapshot)
+./reports_powerful/fin1.py (whole snapshot)
+./reports_powerful/fin3.py (whole snapshot)
+./reports_powerful/fin4.py (whole snapshot), flat_number
+./reports_powerful/fin5.py (whole snapshot)
+./reports_powerful/prj.py (whole snapshot)
+./reports_powerful/sal.py (whole snapshot), flat_number
+./reports_v3/bookings.py (whole snapshot)
+./reports_v3/customers.py (whole snapshot), flat_number
+./reports_v3/customers2.py (whole snapshot), flat_number
+./reports_v3/legacy.py (whole snapshot), flat_number
+./routers/bookings.py (whole snapshot), flat_number
+./routers/crm.py (whole snapshot), flat_number
+./routers/customers.py (whole snapshot), flat_number
+./routers/demand_register.py (whole snapshot), flat_number
+./routers/docgen.py flat_number
+./routers/family.py (whole snapshot), flat_number
+./routers/home_defs.py (whole snapshot), flat_number
+./routers/payments.py (whole snapshot)
+./routers/portal.py (whole snapshot)
+./routers/project_statement.py (whole snapshot)
+./routers/propagation.py (whole snapshot)
+./routers/reports.py (whole snapshot), flat_number, super_builtup_sqft
+./routers/reports_i.py (whole snapshot), flat_number
+./routers/search.py flat_number
+./routers/waivers.py (whole snapshot)
+./seed_phase2.py (whole snapshot)
+./services/agreement.py (whole snapshot), flat_number
+./services/cards.py (whole snapshot), flat_number, flat_type_code
+./services/discount.py (whole snapshot)
+./services/documents.py (whole snapshot)
+./services/elite/payment_docs.py (whole snapshot)
+./services/includes.py flat_number
+./services/messaging/reminders.py (whole snapshot)
+./services/pdf_builders.py (whole snapshot)
+./tools/backfill_discount.py (whole snapshot)

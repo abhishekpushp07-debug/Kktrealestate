@@ -1,0 +1,23 @@
+{
+ "calls": 90,
+ "equal": 90,
+ "differences": [],
+ "per_route": {
+  "refund pay 200": 6,
+  "waiver approve 200": 6,
+  "waiver reject 200": 6,
+  "waiver cancel 200": 6,
+  "parking detach 200": 6,
+  "loan schedule 200": 6,
+  "loan disbursement 201": 6,
+  "loan repayment done 200": 6,
+  "loan repayment move 200": 6,
+  "milestone undo 200": 6,
+  "construction undo 200": 6,
+  "block stage sequence 200": 6,
+  "project stage sequence 200": 6,
+  "booking plan change 200": 6,
+  "plan unassign 200": 6
+ },
+ "PASS": true
+}

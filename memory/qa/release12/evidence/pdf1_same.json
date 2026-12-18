@@ -1,0 +1,73 @@
+{
+ "jobs": 577,
+ "persons": {
+  "owner": {
+   "pairs": 577,
+   "ok200": 577,
+   "bytes_equal": 577,
+   "stamp_only": 0,
+   "differ": [],
+   "statuses": {
+    "statement 200": 84,
+    "cost_sheet 200": 84,
+    "allotment 200": 84,
+    "receipt 200": 80,
+    "demand_letter 200": 84,
+    "register 200": 161
+   }
+  },
+  "accounts": {
+   "pairs": 577,
+   "ok200": 577,
+   "bytes_equal": 577,
+   "stamp_only": 0,
+   "differ": [],
+   "statuses": {
+    "statement 200": 84,
+    "cost_sheet 200": 84,
+    "allotment 200": 84,
+    "receipt 200": 80,
+    "demand_letter 200": 84,
+    "register 200": 161
+   }
+  },
+  "sales": {
+   "pairs": 577,
+   "ok200": 493,
+   "bytes_equal": 493,
+   "stamp_only": 0,
+   "differ": [],
+   "statuses": {
+    "statement 403": 84,
+    "cost_sheet 200": 84,
+    "allotment 200": 84,
+    "receipt 200": 80,
+    "demand_letter 200": 84,
+    "register 200": 161
+   }
+  },
+  "partner": {
+   "pairs": 577,
+   "ok200": 509,
+   "bytes_equal": 509,
+   "stamp_only": 0,
+   "differ": [],
+   "statuses": {
+    "statement 200": 73,
+    "cost_sheet 200": 73,
+    "allotment 200": 73,
+    "receipt 200": 69,
+    "demand_letter 200": 73,
+    "statement 404": 11,
+    "cost_sheet 404": 11,
+    "allotment 404": 11,
+    "receipt 404": 11,
+    "demand_letter 404": 11,
+    "register 200": 148,
+    "register 404": 13
+   }
+  }
+ },
+ "differ": 0,
+ "PASS": true
+}

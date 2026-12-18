@@ -1,0 +1,995 @@
+[
+ {
+  "marks": {
+   "pin": 3644,
+   "home": 10402,
+   "grid": 12970,
+   "booking_ca638587": 18312,
+   "booking_3e1bc971": 21737,
+   "booking_693ac3e7": 25104,
+   "life": 28528
+  },
+  "calls": [
+   {
+    "t": 1100,
+    "m": "GET",
+    "url": "/owner-app/v1/lock-state",
+    "end": 1527,
+    "status": 200
+   },
+   {
+    "t": 5779,
+    "m": "POST",
+    "url": "/owner-app/v1/unlock",
+    "end": 6168,
+    "status": 200
+   },
+   {
+    "t": 6221,
+    "m": "GET",
+    "url": "/owner-app/v1/me",
+    "end": 6460,
+    "status": 200
+   },
+   {
+    "t": 6221,
+    "m": "GET",
+    "url": "/owner-app/v1/catalog",
+    "end": 6461,
+    "status": 200
+   },
+   {
+    "t": 6461,
+    "m": "GET",
+    "url": "/owner-app/v1/reports/fin-1?size=1",
+    "end": 6780,
+    "status": 200
+   },
+   {
+    "t": 6462,
+    "m": "GET",
+    "url": "/owner-app/v1/reports/fin-2?from_date=2026-12-01&to_date=2026-12-17&size=1",
+    "end": 6718,
+    "status": 200
+   },
+   {
+    "t": 6462,
+    "m": "GET",
+    "url": "/owner-app/v1/reports/fin-3?size=1",
+    "end": 6643,
+    "status": 200
+   },
+   {
+    "t": 6789,
+    "m": "GET",
+    "url": "/owner-app/v1/reports/inv-1?size=1",
+    "end": 7033,
+    "status": 200
+   },
+   {
+    "t": 6789,
+    "m": "GET",
+    "url": "/owner-app/v1/reports/prj-1?size=1",
+    "end": 7095,
+    "status": 200
+   },
+   {
+    "t": 6789,
+    "m": "GET",
+    "url": "/owner-app/v1/reports/sal-1?size=1",
+    "end": 6965,
+    "status": 200
+   },
+   {
+    "t": 7105,
+    "m": "GET",
+    "url": "/owner-app/v1/reports/uni-book?size=1",
+    "end": 7355,
+    "status": 200
+   },
+   {
+    "t": 7105,
+    "m": "GET",
+    "url": "/owner-app/v1/reports/cash-day?date_from=2026-12-17&date_to=2026-12-17&size=1",
+    "end": 7283,
+    "status": 200
+   },
+   {
+    "t": 10451,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/projects?page_size=100",
+    "end": 10609,
+    "status": 200
+   },
+   {
+    "t": 13017,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/towers/21dca443-0913-4d8f-923f-c23959081b49/grid?floor_cursor=0",
+    "end": 13175,
+    "status": 200
+   },
+   {
+    "t": 15789,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/projects?page_size=100",
+    "end": 15946,
+    "status": 200
+   },
+   {
+    "t": 15793,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings?view=compact&sort=-booking_date&limit=24&status=Active",
+    "end": 15977,
+    "status": 200
+   },
+   {
+    "t": 18369,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/ca638587-71f5-418e-8001-395935a4ca5d",
+    "end": 18569,
+    "status": 200
+   },
+   {
+    "t": 18369,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/ca638587-71f5-418e-8001-395935a4ca5d/plan-timeline",
+    "end": 18553,
+    "status": 200
+   },
+   {
+    "t": 18369,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/ca638587-71f5-418e-8001-395935a4ca5d/ledger",
+    "end": 18552,
+    "status": 200
+   },
+   {
+    "t": 18541,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/ca638587-71f5-418e-8001-395935a4ca5d/cash-band",
+    "end": 18695,
+    "status": 200
+   },
+   {
+    "t": 18553,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/ca638587-71f5-418e-8001-395935a4ca5d/actions",
+    "end": 18709,
+    "status": 200
+   },
+   {
+    "t": 18557,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/documents/register?booking_id=kkt-erp-fork--2bt8g00f",
+    "end": 18724,
+    "status": 200
+   },
+   {
+    "t": 18695,
+    "m": "GET",
+    "url": "/owner-app/v1/me",
+    "end": 18843,
+    "status": 200
+   },
+   {
+    "t": 18843,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/waivers?booking_id=kkt-erp-fork--2bt8g00f",
+    "end": 19019,
+    "status": 200
+   },
+   {
+    "t": 21218,
+    "m": "GET",
+    "url": "/owner-app/v1/lock-state",
+    "end": 21370,
+    "status": 200
+   },
+   {
+    "t": 21786,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/3e1bc971-18de-4c81-b4e1-51a2ce8b71e2",
+    "end": 21954,
+    "status": 200
+   },
+   {
+    "t": 21786,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/3e1bc971-18de-4c81-b4e1-51a2ce8b71e2/plan-timeline",
+    "end": 21945,
+    "status": 200
+   },
+   {
+    "t": 21786,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/3e1bc971-18de-4c81-b4e1-51a2ce8b71e2/ledger",
+    "end": 21968,
+    "status": 200
+   },
+   {
+    "t": 21945,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/3e1bc971-18de-4c81-b4e1-51a2ce8b71e2/cash-band",
+    "end": 22098,
+    "status": 200
+   },
+   {
+    "t": 21954,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/3e1bc971-18de-4c81-b4e1-51a2ce8b71e2/actions",
+    "end": 22106,
+    "status": 200
+   },
+   {
+    "t": 21968,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/documents/register?booking_id=kkt-erp-fork--2bt8g00f",
+    "end": 22138,
+    "status": 200
+   },
+   {
+    "t": 22098,
+    "m": "GET",
+    "url": "/owner-app/v1/me",
+    "end": 22249,
+    "status": 200
+   },
+   {
+    "t": 22249,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/waivers?booking_id=kkt-erp-fork--2bt8g00f",
+    "end": 22417,
+    "status": 200
+   },
+   {
+    "t": 25154,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/693ac3e7-becb-47aa-989b-6dc6572cf86f",
+    "end": 25321,
+    "status": 200
+   },
+   {
+    "t": 25154,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/693ac3e7-becb-47aa-989b-6dc6572cf86f/plan-timeline",
+    "end": 25330,
+    "status": 200
+   },
+   {
+    "t": 25154,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/693ac3e7-becb-47aa-989b-6dc6572cf86f/ledger",
+    "end": 25342,
+    "status": 200
+   },
+   {
+    "t": 25321,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/693ac3e7-becb-47aa-989b-6dc6572cf86f/cash-band",
+    "end": 25523,
+    "status": 200
+   },
+   {
+    "t": 25330,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/693ac3e7-becb-47aa-989b-6dc6572cf86f/actions",
+    "end": 25494,
+    "status": 200
+   },
+   {
+    "t": 25342,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/documents/register?booking_id=kkt-erp-fork--2bt8g00f",
+    "end": 25513,
+    "status": 200
+   },
+   {
+    "t": 25494,
+    "m": "GET",
+    "url": "/owner-app/v1/me",
+    "end": 25674,
+    "status": 200
+   },
+   {
+    "t": 25674,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/waivers?booking_id=kkt-erp-fork--2bt8g00f",
+    "end": 25835,
+    "status": 200
+   },
+   {
+    "t": 28587,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/3e1bc971-18de-4c81-b4e1-51a2ce8b71e2",
+    "end": 28728,
+    "status": 200
+   },
+   {
+    "t": 28990,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/3e1bc971-18de-4c81-b4e1-51a2ce8b71e2/cancellation-preview",
+    "end": 29139,
+    "status": 200
+   }
+  ],
+  "total": 43,
+  "after_pin_5s": 11,
+  "after_pin_5s_list": [
+   "POST /owner-app/v1/unlock",
+   "GET /owner-app/v1/me",
+   "GET /owner-app/v1/catalog",
+   "GET /owner-app/v1/reports/fin-1?size=1",
+   "GET /owner-app/v1/reports/fin-2?from_date=2026-12-01&to_date=2026-12-17&size=1",
+   "GET /owner-app/v1/reports/fin-3?size=1",
+   "GET /owner-app/v1/reports/inv-1?size=1",
+   "GET /owner-app/v1/reports/prj-1?size=1",
+   "GET /owner-app/v1/reports/sal-1?size=1",
+   "GET /owner-app/v1/reports/uni-book?size=1",
+   "GET /owner-app/v1/reports/cash-day?date_from=2026-12-17&date_to=2026-12-17&size=1"
+  ],
+  "dup_in_flight": [],
+  "n429": 0
+ },
+ {
+  "marks": {
+   "pin": 3471,
+   "home": 10227,
+   "grid": 12795,
+   "booking_ca638587": 18134,
+   "booking_3e1bc971": 21536,
+   "booking_693ac3e7": 24863,
+   "life": 28225
+  },
+  "calls": [
+   {
+    "t": 922,
+    "m": "GET",
+    "url": "/owner-app/v1/lock-state",
+    "end": 1299,
+    "status": 200
+   },
+   {
+    "t": 5604,
+    "m": "POST",
+    "url": "/owner-app/v1/unlock",
+    "end": 5984,
+    "status": 200
+   },
+   {
+    "t": 6035,
+    "m": "GET",
+    "url": "/owner-app/v1/me",
+    "end": 6265,
+    "status": 200
+   },
+   {
+    "t": 6036,
+    "m": "GET",
+    "url": "/owner-app/v1/catalog",
+    "end": 6214,
+    "status": 200
+   },
+   {
+    "t": 6266,
+    "m": "GET",
+    "url": "/owner-app/v1/reports/fin-1?size=1",
+    "end": 6429,
+    "status": 200
+   },
+   {
+    "t": 6266,
+    "m": "GET",
+    "url": "/owner-app/v1/reports/fin-2?from_date=2026-12-01&to_date=2026-12-17&size=1",
+    "end": 6429,
+    "status": 200
+   },
+   {
+    "t": 6266,
+    "m": "GET",
+    "url": "/owner-app/v1/reports/fin-3?size=1",
+    "end": 6513,
+    "status": 200
+   },
+   {
+    "t": 6521,
+    "m": "GET",
+    "url": "/owner-app/v1/reports/inv-1?size=1",
+    "end": 6747,
+    "status": 200
+   },
+   {
+    "t": 6522,
+    "m": "GET",
+    "url": "/owner-app/v1/reports/prj-1?size=1",
+    "end": 6691,
+    "status": 200
+   },
+   {
+    "t": 6522,
+    "m": "GET",
+    "url": "/owner-app/v1/reports/sal-1?size=1",
+    "end": 6738,
+    "status": 200
+   },
+   {
+    "t": 6801,
+    "m": "GET",
+    "url": "/owner-app/v1/reports/uni-book?size=1",
+    "end": 6955,
+    "status": 200
+   },
+   {
+    "t": 6801,
+    "m": "GET",
+    "url": "/owner-app/v1/reports/cash-day?date_from=2026-12-17&date_to=2026-12-17&size=1",
+    "end": 7006,
+    "status": 200
+   },
+   {
+    "t": 10276,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/projects?page_size=100",
+    "end": 10439,
+    "status": 200
+   },
+   {
+    "t": 12842,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/towers/21dca443-0913-4d8f-923f-c23959081b49/grid?floor_cursor=0",
+    "end": 12999,
+    "status": 200
+   },
+   {
+    "t": 15613,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/projects?page_size=100",
+    "end": 15783,
+    "status": 200
+   },
+   {
+    "t": 15618,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings?view=compact&sort=-booking_date&limit=24&status=Active",
+    "end": 15812,
+    "status": 200
+   },
+   {
+    "t": 18190,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/ca638587-71f5-418e-8001-395935a4ca5d",
+    "end": 18356,
+    "status": 200
+   },
+   {
+    "t": 18191,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/ca638587-71f5-418e-8001-395935a4ca5d/plan-timeline",
+    "end": 18347,
+    "status": 200
+   },
+   {
+    "t": 18191,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/ca638587-71f5-418e-8001-395935a4ca5d/ledger",
+    "end": 18368,
+    "status": 200
+   },
+   {
+    "t": 18347,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/ca638587-71f5-418e-8001-395935a4ca5d/cash-band",
+    "end": 18490,
+    "status": 200
+   },
+   {
+    "t": 18356,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/ca638587-71f5-418e-8001-395935a4ca5d/actions",
+    "end": 18502,
+    "status": 200
+   },
+   {
+    "t": 18368,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/documents/register?booking_id=kkt-erp-fork--2bt8g00f",
+    "end": 18544,
+    "status": 200
+   },
+   {
+    "t": 18489,
+    "m": "GET",
+    "url": "/owner-app/v1/me",
+    "end": 18655,
+    "status": 200
+   },
+   {
+    "t": 18655,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/waivers?booking_id=kkt-erp-fork--2bt8g00f",
+    "end": 18807,
+    "status": 200
+   },
+   {
+    "t": 21032,
+    "m": "GET",
+    "url": "/owner-app/v1/lock-state",
+    "end": 21185,
+    "status": 200
+   },
+   {
+    "t": 21586,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/3e1bc971-18de-4c81-b4e1-51a2ce8b71e2",
+    "end": 21757,
+    "status": 200
+   },
+   {
+    "t": 21586,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/3e1bc971-18de-4c81-b4e1-51a2ce8b71e2/plan-timeline",
+    "end": 21732,
+    "status": 200
+   },
+   {
+    "t": 21586,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/3e1bc971-18de-4c81-b4e1-51a2ce8b71e2/ledger",
+    "end": 21745,
+    "status": 200
+   },
+   {
+    "t": 21732,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/3e1bc971-18de-4c81-b4e1-51a2ce8b71e2/cash-band",
+    "end": 21873,
+    "status": 200
+   },
+   {
+    "t": 21745,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/3e1bc971-18de-4c81-b4e1-51a2ce8b71e2/actions",
+    "end": 21890,
+    "status": 200
+   },
+   {
+    "t": 21757,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/documents/register?booking_id=kkt-erp-fork--2bt8g00f",
+    "end": 21922,
+    "status": 200
+   },
+   {
+    "t": 21873,
+    "m": "GET",
+    "url": "/owner-app/v1/me",
+    "end": 22019,
+    "status": 200
+   },
+   {
+    "t": 22020,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/waivers?booking_id=kkt-erp-fork--2bt8g00f",
+    "end": 22171,
+    "status": 200
+   },
+   {
+    "t": 24912,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/693ac3e7-becb-47aa-989b-6dc6572cf86f",
+    "end": 25073,
+    "status": 200
+   },
+   {
+    "t": 24912,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/693ac3e7-becb-47aa-989b-6dc6572cf86f/plan-timeline",
+    "end": 25079,
+    "status": 200
+   },
+   {
+    "t": 24912,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/693ac3e7-becb-47aa-989b-6dc6572cf86f/ledger",
+    "end": 25092,
+    "status": 200
+   },
+   {
+    "t": 25073,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/693ac3e7-becb-47aa-989b-6dc6572cf86f/cash-band",
+    "end": 25222,
+    "status": 200
+   },
+   {
+    "t": 25079,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/693ac3e7-becb-47aa-989b-6dc6572cf86f/actions",
+    "end": 25226,
+    "status": 200
+   },
+   {
+    "t": 25092,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/documents/register?booking_id=kkt-erp-fork--2bt8g00f",
+    "end": 25252,
+    "status": 200
+   },
+   {
+    "t": 25221,
+    "m": "GET",
+    "url": "/owner-app/v1/me",
+    "end": 25370,
+    "status": 200
+   },
+   {
+    "t": 25371,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/waivers?booking_id=kkt-erp-fork--2bt8g00f",
+    "end": 25531,
+    "status": 200
+   },
+   {
+    "t": 28281,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/3e1bc971-18de-4c81-b4e1-51a2ce8b71e2",
+    "end": 28414,
+    "status": 200
+   },
+   {
+    "t": 28676,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/3e1bc971-18de-4c81-b4e1-51a2ce8b71e2/cancellation-preview",
+    "end": 28826,
+    "status": 200
+   }
+  ],
+  "total": 43,
+  "after_pin_5s": 11,
+  "after_pin_5s_list": [
+   "POST /owner-app/v1/unlock",
+   "GET /owner-app/v1/me",
+   "GET /owner-app/v1/catalog",
+   "GET /owner-app/v1/reports/fin-1?size=1",
+   "GET /owner-app/v1/reports/fin-2?from_date=2026-12-01&to_date=2026-12-17&size=1",
+   "GET /owner-app/v1/reports/fin-3?size=1",
+   "GET /owner-app/v1/reports/inv-1?size=1",
+   "GET /owner-app/v1/reports/prj-1?size=1",
+   "GET /owner-app/v1/reports/sal-1?size=1",
+   "GET /owner-app/v1/reports/uni-book?size=1",
+   "GET /owner-app/v1/reports/cash-day?date_from=2026-12-17&date_to=2026-12-17&size=1"
+  ],
+  "dup_in_flight": [],
+  "n429": 0
+ },
+ {
+  "marks": {
+   "pin": 3483,
+   "home": 10241,
+   "grid": 12806,
+   "booking_ca638587": 18140,
+   "booking_3e1bc971": 21528,
+   "booking_693ac3e7": 24891,
+   "life": 28242
+  },
+  "calls": [
+   {
+    "t": 940,
+    "m": "GET",
+    "url": "/owner-app/v1/lock-state",
+    "end": 1240,
+    "status": 200
+   },
+   {
+    "t": 5618,
+    "m": "POST",
+    "url": "/owner-app/v1/unlock",
+    "end": 6016,
+    "status": 200
+   },
+   {
+    "t": 6068,
+    "m": "GET",
+    "url": "/owner-app/v1/me",
+    "end": 6216,
+    "status": 200
+   },
+   {
+    "t": 6068,
+    "m": "GET",
+    "url": "/owner-app/v1/catalog",
+    "end": 6231,
+    "status": 200
+   },
+   {
+    "t": 6233,
+    "m": "GET",
+    "url": "/owner-app/v1/reports/fin-1?size=1",
+    "end": 6394,
+    "status": 200
+   },
+   {
+    "t": 6233,
+    "m": "GET",
+    "url": "/owner-app/v1/reports/fin-2?from_date=2026-12-01&to_date=2026-12-17&size=1",
+    "end": 6479,
+    "status": 200
+   },
+   {
+    "t": 6233,
+    "m": "GET",
+    "url": "/owner-app/v1/reports/fin-3?size=1",
+    "end": 6393,
+    "status": 200
+   },
+   {
+    "t": 6489,
+    "m": "GET",
+    "url": "/owner-app/v1/reports/inv-1?size=1",
+    "end": 6647,
+    "status": 200
+   },
+   {
+    "t": 6490,
+    "m": "GET",
+    "url": "/owner-app/v1/reports/prj-1?size=1",
+    "end": 6716,
+    "status": 200
+   },
+   {
+    "t": 6490,
+    "m": "GET",
+    "url": "/owner-app/v1/reports/sal-1?size=1",
+    "end": 6647,
+    "status": 200
+   },
+   {
+    "t": 6763,
+    "m": "GET",
+    "url": "/owner-app/v1/reports/uni-book?size=1",
+    "end": 6974,
+    "status": 200
+   },
+   {
+    "t": 6763,
+    "m": "GET",
+    "url": "/owner-app/v1/reports/cash-day?date_from=2026-12-17&date_to=2026-12-17&size=1",
+    "end": 6923,
+    "status": 200
+   },
+   {
+    "t": 10289,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/projects?page_size=100",
+    "end": 10447,
+    "status": 200
+   },
+   {
+    "t": 12853,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/towers/21dca443-0913-4d8f-923f-c23959081b49/grid?floor_cursor=0",
+    "end": 13004,
+    "status": 200
+   },
+   {
+    "t": 15619,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/projects?page_size=100",
+    "end": 15790,
+    "status": 200
+   },
+   {
+    "t": 15624,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings?view=compact&sort=-booking_date&limit=24&status=Active",
+    "end": 15818,
+    "status": 200
+   },
+   {
+    "t": 18196,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/ca638587-71f5-418e-8001-395935a4ca5d",
+    "end": 18376,
+    "status": 200
+   },
+   {
+    "t": 18196,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/ca638587-71f5-418e-8001-395935a4ca5d/plan-timeline",
+    "end": 18353,
+    "status": 200
+   },
+   {
+    "t": 18196,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/ca638587-71f5-418e-8001-395935a4ca5d/ledger",
+    "end": 18390,
+    "status": 200
+   },
+   {
+    "t": 18353,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/ca638587-71f5-418e-8001-395935a4ca5d/cash-band",
+    "end": 18499,
+    "status": 200
+   },
+   {
+    "t": 18364,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/ca638587-71f5-418e-8001-395935a4ca5d/actions",
+    "end": 18522,
+    "status": 200
+   },
+   {
+    "t": 18378,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/documents/register?booking_id=kkt-erp-fork--2bt8g00f",
+    "end": 18552,
+    "status": 200
+   },
+   {
+    "t": 18499,
+    "m": "GET",
+    "url": "/owner-app/v1/me",
+    "end": 18650,
+    "status": 200
+   },
+   {
+    "t": 18651,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/waivers?booking_id=kkt-erp-fork--2bt8g00f",
+    "end": 18811,
+    "status": 200
+   },
+   {
+    "t": 21064,
+    "m": "GET",
+    "url": "/owner-app/v1/lock-state",
+    "end": 21225,
+    "status": 200
+   },
+   {
+    "t": 21578,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/3e1bc971-18de-4c81-b4e1-51a2ce8b71e2",
+    "end": 21748,
+    "status": 200
+   },
+   {
+    "t": 21578,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/3e1bc971-18de-4c81-b4e1-51a2ce8b71e2/plan-timeline",
+    "end": 21732,
+    "status": 200
+   },
+   {
+    "t": 21578,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/3e1bc971-18de-4c81-b4e1-51a2ce8b71e2/ledger",
+    "end": 21761,
+    "status": 200
+   },
+   {
+    "t": 21732,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/3e1bc971-18de-4c81-b4e1-51a2ce8b71e2/cash-band",
+    "end": 21881,
+    "status": 200
+   },
+   {
+    "t": 21748,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/3e1bc971-18de-4c81-b4e1-51a2ce8b71e2/actions",
+    "end": 21900,
+    "status": 200
+   },
+   {
+    "t": 21761,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/documents/register?booking_id=kkt-erp-fork--2bt8g00f",
+    "end": 21926,
+    "status": 200
+   },
+   {
+    "t": 21881,
+    "m": "GET",
+    "url": "/owner-app/v1/me",
+    "end": 22030,
+    "status": 200
+   },
+   {
+    "t": 22031,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/waivers?booking_id=kkt-erp-fork--2bt8g00f",
+    "end": 22201,
+    "status": 200
+   },
+   {
+    "t": 24940,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/693ac3e7-becb-47aa-989b-6dc6572cf86f",
+    "end": 25111,
+    "status": 200
+   },
+   {
+    "t": 24940,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/693ac3e7-becb-47aa-989b-6dc6572cf86f/plan-timeline",
+    "end": 25121,
+    "status": 200
+   },
+   {
+    "t": 24940,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/693ac3e7-becb-47aa-989b-6dc6572cf86f/ledger",
+    "end": 25099,
+    "status": 200
+   },
+   {
+    "t": 25099,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/693ac3e7-becb-47aa-989b-6dc6572cf86f/cash-band",
+    "end": 25244,
+    "status": 200
+   },
+   {
+    "t": 25111,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/693ac3e7-becb-47aa-989b-6dc6572cf86f/actions",
+    "end": 25261,
+    "status": 200
+   },
+   {
+    "t": 25120,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/documents/register?booking_id=kkt-erp-fork--2bt8g00f",
+    "end": 25283,
+    "status": 200
+   },
+   {
+    "t": 25244,
+    "m": "GET",
+    "url": "/owner-app/v1/me",
+    "end": 25391,
+    "status": 200
+   },
+   {
+    "t": 25391,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/waivers?booking_id=kkt-erp-fork--2bt8g00f",
+    "end": 25552,
+    "status": 200
+   },
+   {
+    "t": 28299,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/3e1bc971-18de-4c81-b4e1-51a2ce8b71e2",
+    "end": 28444,
+    "status": 200
+   },
+   {
+    "t": 28706,
+    "m": "GET",
+    "url": "/owner-app/v1/sales/bookings/3e1bc971-18de-4c81-b4e1-51a2ce8b71e2/cancellation-preview",
+    "end": 28863,
+    "status": 200
+   }
+  ],
+  "total": 43,
+  "after_pin_5s": 11,
+  "after_pin_5s_list": [
+   "POST /owner-app/v1/unlock",
+   "GET /owner-app/v1/me",
+   "GET /owner-app/v1/catalog",
+   "GET /owner-app/v1/reports/fin-1?size=1",
+   "GET /owner-app/v1/reports/fin-2?from_date=2026-12-01&to_date=2026-12-17&size=1",
+   "GET /owner-app/v1/reports/fin-3?size=1",
+   "GET /owner-app/v1/reports/inv-1?size=1",
+   "GET /owner-app/v1/reports/prj-1?size=1",
+   "GET /owner-app/v1/reports/sal-1?size=1",
+   "GET /owner-app/v1/reports/uni-book?size=1",
+   "GET /owner-app/v1/reports/cash-day?date_from=2026-12-17&date_to=2026-12-17&size=1"
+  ],
+  "dup_in_flight": [],
+  "n429": 0
+ }
+]

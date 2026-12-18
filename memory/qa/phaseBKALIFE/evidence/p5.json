@@ -1,0 +1,140 @@
+{
+ "p5": {
+  "p5": {
+   "checked": 168,
+   "equal": 168,
+   "with_revisions": 8,
+   "extra": [],
+   "unequal": [],
+   "PASS": true
+  },
+  "deny": {
+   "rows": [
+    {
+     "route": "cancel",
+     "no_pin": [
+      401,
+      "PIN_REQUIRED"
+     ],
+     "old_pin": [
+      401,
+      "PIN_REQUIRED"
+     ],
+     "sales_no_right": [
+      403,
+      403,
+      true
+     ],
+     "other_project": [
+      404,
+      404,
+      true
+     ],
+     "written": 0,
+     "changed": []
+    },
+    {
+     "route": "agreement-signed",
+     "no_pin": [
+      401,
+      "PIN_REQUIRED"
+     ],
+     "old_pin": [
+      401,
+      "PIN_REQUIRED"
+     ],
+     "sales_no_right": [
+      403,
+      403,
+      true
+     ],
+     "other_project": [
+      404,
+      404,
+      true
+     ],
+     "written": 0,
+     "changed": []
+    },
+    {
+     "route": "agreement-signed/correct",
+     "no_pin": [
+      401,
+      "PIN_REQUIRED"
+     ],
+     "old_pin": [
+      401,
+      "PIN_REQUIRED"
+     ],
+     "sales_no_right": [
+      403,
+      403,
+      true
+     ],
+     "other_project": [
+      403,
+      403,
+      true
+     ],
+     "written": 0,
+     "changed": []
+    },
+    {
+     "route": "other-charges/demand",
+     "no_pin": [
+      401,
+      "PIN_REQUIRED"
+     ],
+     "old_pin": [
+      401,
+      "PIN_REQUIRED"
+     ],
+     "sales_no_right": [
+      403,
+      403,
+      true
+     ],
+     "other_project": [
+      404,
+      404,
+      true
+     ],
+     "written": 0,
+     "changed": []
+    }
+   ],
+   "written": 0,
+   "PASS": true
+  },
+  "PASS": true
+ },
+ "gaps": {
+  "series": {
+   "bookings:BK-2627": {
+    "made": 4,
+    "first": 3378,
+    "last": 3381,
+    "unique": true,
+    "gaps": []
+   },
+   "customers:CUST-2627": {
+    "made": 4,
+    "first": 8069,
+    "last": 8072,
+    "unique": true,
+    "gaps": []
+   },
+   "demands:DM-2627": {
+    "made": 24,
+    "first": 25713,
+    "last": 25736,
+    "unique": true,
+    "gaps": []
+   }
+  },
+  "made": 32,
+  "PASS": true
+ },
+ "receipts": {},
+ "PASS": true
+}

@@ -1,0 +1,142 @@
+files: 628  ttf: 0  docs/: 0
+(trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "/root/.venv/lib/python3.11/site-packages/passlib/handlers/bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+INFO:     Started server process [36210]
+INFO:     Waiting for application startup.
+index audit_logs.id skipped: An existing index has the same name as the requested index. When index names are not specified, they are auto generated 
+[startup] indexes ensured in 0.11s
+[first-launch] this database is a copy of the preview — lockdown until First-launch reset
+UoW mode: ordered-writes+compensation
+[owner-bootstrap] tscheck-3d-owner@example.com: password does not meet the global policy (Password must be at least 8 characters with at least 1 letter and 1 number); bootstrap account bypasses policy by owner request
+[owner-bootstrap] created Super Admin tscheck-3d-owner@example.com
+KKT backend serving after 0.36s (uow=ordered-writes+compensation); background startup tasks running
+[3SB] media folder: prod (from ERP_PUBLIC_URL) · supabase off
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8784 (Press CTRL+C to quit)
+Object storage initialized
+[startup] system_roles ok in 0.29s
+[owner-bootstrap] copied preview DB: owner tscheck-3d-owner@example.com set from the live secrets
+[startup] owner_bootstrap ok in 0.23s
+[phase7] integrity: ok=True bookings=85 counts={}
+[startup] integrity_report ok in 0.36s
+[startup] inventory_masters ok in 0.04s
+[startup] migrate_s1_templates ok in 0.00s
+[startup] pricing_ps ok in 0.02s
+[startup] schema_validators ok in 0.01s
+[startup] price_paise_backfill ok in 0.00s
+[startup] money_snapshots ok in 0.00s
+[startup] PDF fonts missing: NotoSans-Regular.ttf, NotoSans-Bold.ttf, NotoSerif-Regular.ttf, NotoSerif-Bold.ttf, DejaVuSans.ttf, DejaVuSans-Bold.ttf, DejaVuSans-Oblique.ttf, DejaVuSansMono.ttf — PDFs use the embedded subset fonts
+{"request_id": "4a1a24ac09954184", "method": "GET", "path": "/api/reports/v3/customer-status", "status": 401, "duration_ms": 3.7, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/customer-status?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "23f1257172914ded", "method": "GET", "path": "/api/reports/v3/customer-statement", "status": 401, "duration_ms": 2.6, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/customer-statement?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "dcea52b199a844c7", "method": "GET", "path": "/api/reports/v3/customer-ageing", "status": 401, "duration_ms": 2.7, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/customer-ageing?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "ccc977f37c9e4d23", "method": "GET", "path": "/api/reports/v3/advance-holders", "status": 401, "duration_ms": 2.6, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/advance-holders?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "d70f88b5cf044d92", "method": "GET", "path": "/api/reports/v3/call-list", "status": 401, "duration_ms": 2.5, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/call-list?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "ebdb21909f014465", "method": "GET", "path": "/api/reports/v3/kyc-pending", "status": 401, "duration_ms": 2.4, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/kyc-pending?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "2023aecc4be349d5", "method": "GET", "path": "/api/reports/v3/payment-behaviour", "status": 401, "duration_ms": 2.9, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/payment-behaviour?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "9b368169ca694b73", "method": "GET", "path": "/api/reports/v3/customer-directory", "status": 401, "duration_ms": 2.5, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/customer-directory?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "9623de191ef5415c", "method": "GET", "path": "/api/reports/v3/cancelled-customers", "status": 401, "duration_ms": 2.4, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/cancelled-customers?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "eb973b2889784bd5", "method": "GET", "path": "/api/reports/v3/collections", "status": 401, "duration_ms": 2.4, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/collections?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "77cf854ec56840ce", "method": "GET", "path": "/api/reports/v3/day-book", "status": 401, "duration_ms": 2.5, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/day-book?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "5a551770e80242f9", "method": "GET", "path": "/api/reports/v3/bank-receipts", "status": 401, "duration_ms": 2.5, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/bank-receipts?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "eee9f9c1b8014c0c", "method": "GET", "path": "/api/reports/v3/cheques", "status": 401, "duration_ms": 2.4, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/cheques?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "756dfd35981a435f", "method": "GET", "path": "/api/reports/v3/bills-vs-collection", "status": 401, "duration_ms": 2.4, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/bills-vs-collection?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "77a6c908c5574ced", "method": "GET", "path": "/api/reports/v3/outstanding", "status": 401, "duration_ms": 2.5, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/outstanding?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "21dc91f0387b4d6c", "method": "GET", "path": "/api/reports/v3/cash-vs-account", "status": 401, "duration_ms": 2.5, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/cash-vs-account?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "7b838c0ac03f454a", "method": "GET", "path": "/api/reports/v3/other-charges", "status": 401, "duration_ms": 2.4, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/other-charges?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "734600bec0154740", "method": "GET", "path": "/api/reports/v3/receivables-forecast", "status": 401, "duration_ms": 2.4, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/receivables-forecast?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "79c6b2988ce340cd", "method": "GET", "path": "/api/reports/v3/waivers", "status": 401, "duration_ms": 2.6, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/waivers?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "31a8fb7ab8fa4961", "method": "GET", "path": "/api/reports/v3/booking-register", "status": 401, "duration_ms": 2.5, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/booking-register?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "93f5e58f5e33442a", "method": "GET", "path": "/api/reports/v3/sales-summary", "status": 401, "duration_ms": 2.4, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/sales-summary?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "0c1b690ccbda4df2", "method": "GET", "path": "/api/reports/v3/discount-register", "status": 401, "duration_ms": 2.5, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/discount-register?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "202c7cb7dc844614", "method": "GET", "path": "/api/reports/v3/plan-position", "status": 401, "duration_ms": 2.4, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/plan-position?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "b84b7e63061d451e", "method": "GET", "path": "/api/reports/v3/agreements", "status": 401, "duration_ms": 2.5, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/agreements?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "ef41a202d0114424", "method": "GET", "path": "/api/reports/v3/cancellations", "status": 401, "duration_ms": 2.5, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/cancellations?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "2430b5b566f948bf", "method": "GET", "path": "/api/reports/v3/transfers", "status": 401, "duration_ms": 2.4, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/transfers?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "c1ebe9b268b841eb", "method": "GET", "path": "/api/reports/v3/sales-team", "status": 401, "duration_ms": 2.4, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/sales-team?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "61533c9523354f93", "method": "GET", "path": "/api/reports/v3/realised-rate", "status": 401, "duration_ms": 2.5, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/realised-rate?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "f616bfc6b2674cec", "method": "GET", "path": "/api/reports/v3/booking-health", "status": 401, "duration_ms": 2.4, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/booking-health?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "d96c149091634d58", "method": "GET", "path": "/api/reports/v3/project-statement", "status": 401, "duration_ms": 2.4, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/project-statement?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "137af9c9f40b4a4b", "method": "GET", "path": "/api/reports/v3/inventory-status", "status": 401, "duration_ms": 2.6, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/inventory-status?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "cc7b48436e1e4481", "method": "GET", "path": "/api/reports/v3/stacking-plan", "status": 401, "duration_ms": 2.5, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/stacking-plan?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "5c31aa6a5d734ece", "method": "GET", "path": "/api/reports/v3/price-list", "status": 401, "duration_ms": 2.4, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/price-list?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "a5ad97eb271345ab", "method": "GET", "path": "/api/reports/v3/hold-register", "status": 401, "duration_ms": 2.4, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/hold-register?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "1dbbcfb2042d40db", "method": "GET", "path": "/api/reports/v3/landowner", "status": 401, "duration_ms": 2.5, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/landowner?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "b9fed62a92044700", "method": "GET", "path": "/api/reports/v3/parking", "status": 401, "duration_ms": 2.5, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/parking?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "1d73778b59064c6b", "method": "GET", "path": "/api/reports/v3/construction-vs-plan", "status": 401, "duration_ms": 2.4, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/construction-vs-plan?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "65e8447deb304c31", "method": "GET", "path": "/api/reports/v3/stage-bills", "status": 401, "duration_ms": 2.6, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/stage-bills?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "ca28bcf234fc4808", "method": "GET", "path": "/api/reports/v3/sales-velocity", "status": 401, "duration_ms": 2.5, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/sales-velocity?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "19396aedb37f43b1", "method": "GET", "path": "/api/reports/v3/lead-funnel", "status": 401, "duration_ms": 2.5, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/lead-funnel?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "fb231bb230734f3f", "method": "GET", "path": "/api/reports/v3/lead-register", "status": 401, "duration_ms": 2.4, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/lead-register?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "3c1d9abae819469c", "method": "GET", "path": "/api/reports/v3/source-performance", "status": 401, "duration_ms": 2.4, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/source-performance?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "63dc711c7f594521", "method": "GET", "path": "/api/reports/v3/follow-ups", "status": 401, "duration_ms": 2.6, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/follow-ups?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "9a4423ba9b284cdd", "method": "GET", "path": "/api/reports/v3/visit-register", "status": 401, "duration_ms": 2.5, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/visit-register?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "a6d113ad589a40d4", "method": "GET", "path": "/api/reports/v3/visit-conversion", "status": 401, "duration_ms": 2.4, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/visit-conversion?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "a5566bfaa8ac4d68", "method": "GET", "path": "/api/reports/v3/lost-leads", "status": 401, "duration_ms": 2.4, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/lost-leads?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "f8c5c2da3dd84ce9", "method": "GET", "path": "/api/reports/v3/response-time", "status": 401, "duration_ms": 2.5, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/response-time?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "093df9054ec048eb", "method": "GET", "path": "/api/reports/v3/team-pipeline", "status": 401, "duration_ms": 2.7, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/team-pipeline?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "6dba56657ba34c7e", "method": "GET", "path": "/api/reports/v3/lead-ageing", "status": 401, "duration_ms": 2.6, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/lead-ageing?page_size=50 "HTTP/1.1 401 Unauthorized"
+{"request_id": "97e022d944104249", "method": "GET", "path": "/api/reports/v3/service-sla", "status": 401, "duration_ms": 2.5, "user_id": null}
+HTTP Request: GET http://warm/api/reports/v3/service-sla?page_size=50 "HTTP/1.1 401 Unauthorized"
+[startup] background tasks complete in 2.1s: {'seed_if_empty': 'skipped (watermark)', 'system_roles': 0.29, 'owner_bootstrap': 0.23, 'migrate_phase7': 'skipped (watermark)', 'backfill_demand_installments': 'skipped (watermark)', 'migrate_phase_g': 'skipped (watermark)', 'sweep_notifications': 'skipped (watermark)', 'integrity_report': 0.36, 'inventory_masters': 0.04, 'counters': 'skipped (watermark)', 'migrate_s1_templates': 0.0, 'reconcile': 'skipped (watermark)', 'startup_phase11': 'skipped (watermark)', 'pricing_ps': 0.02, 'schema_validators': 0.01, 'price_paise_backfill': 0.0, 'backfill_paid_parts': 'skipped (watermark)', 'redate_receipt_rows': 'skipped (watermark)', 'money_snapshots': 0.0, 'warm_reports': '0.2s'}
+{"request_id": "95adf986c64c49f0", "method": "POST", "path": "/api/auth/login", "status": 403, "duration_ms": 6.0, "user_id": null}
+{"request_id": "dffef18624d6413d", "method": "GET", "path": "/api/payments/e6d09e80-f5c3-4c54-b387-595a76e3a37b/document", "status": 401, "duration_ms": 2.3, "user_id": null}
+{"request_id": "cc39c2a5a65243ba", "method": "POST", "path": "/api/universal/books", "status": 401, "duration_ms": 2.1, "user_id": null}
+{"request_id": "95b669ca9afe4a5d", "method": "POST", "path": "/api/auth/login", "status": 403, "duration_ms": 4.3, "user_id": null}
+[leader] agent-env-cf294f8c-5c78-4f73-8808-d3ab84a00af8:36210 took scheduler over from agent-env-cf294f8c-5c78-4f73-8808-d3ab84a00af8:35464; waiting 25.0s
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [36210]

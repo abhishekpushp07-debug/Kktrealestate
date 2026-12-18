@@ -1,0 +1,32 @@
+{
+  "iteration": 85,
+  "phase": "R12a",
+  "passed": 8,
+  "failed": 1,
+  "retest_needed": true,
+  "bugs": [
+    {
+      "severity": "high",
+      "criterion": "JRN-1012: Play Store legal pages",
+      "title": "The served website is an old frontend build. It has no /privacy page, no /account-deletion page and no login footer links.",
+      "evidence": "Browser check r12a-legal-pages-no-posthog failed twice the same way: 'login footer links privacy=0 deletion=0 ;; /privacy shows: (blank) ;; /account-deletion shows: the sign-in page'. Root cause: preview port 3000 and the preview URL both serve /app/frontend/build/static/js/main.8a088714.js, built 2026-12-15 17:58 UTC. The repo was checked out at a6789d9 at 23:03 UTC, after that build. Source frontend/src/pages/Login.jsx (STP commit 0377bf7) has data-testid login-footer-privacy and login-footer-account-deletion. grep finds neither 'login-footer' nor 'account-deletion' in any file under build/static/js. Rebuilding or restarting the frontend on a6789d9 should fix it; then re-run check r12a-legal-pages-no-posthog by name. The backend is healthy: /api/health 200, version 12.0.0, build a6789d9."
+    }
+  ],
+  "action_items": [
+    {"type": "frontend_build_stale", "severity": "high", "detail": "Rebuild or restart the frontend so the build matches a6789d9 (Release 12). Every website check runs against the 17:58 bundle until then. The FIN-1, Universal and dashboard check passed on that old bundle, so it should be re-run after the rebuild too."},
+    {"type": "fixture_note", "severity": "low", "detail": "TS7101 has no Available flats (12 of 12 booked by earlier runs). JRN-1011 was therefore run in TS7202, which is an allowed tester company. It booked TS7202's last Available flats: booking BK-2627-0013, customer tscheck-r12a-98807 (an earlier attempt that day also booked one flat). From now on the test reuses its own tscheck-r12a booking and records a new NEFT receipt each run (TS/2627/00013 this run). To test the booking step again, add flats in a tester company."},
+    {"type": "coverage_note", "severity": "medium", "detail": "JRN-1013 is weaker than intended. projectadmin@kkt.in got 403 on clear and refund-pay, but the 403 is 'Missing permission: finance.cheque.clear / finance.refund.pay'. That is a permission check, not the project-scope guard (PAY1/WPF2a). Also, KKT has refunds only in SGH, so refund-pay was tried on a TS7202 refund (another company as well as another project). To prove the scope guard, use a one-project user who has the clear and refund-pay rights. Bounce was not called, because it could have bounced a real KKT receipt."},
+    {"type": "note", "severity": "low", "detail": "FIN-1 Overview shows 'TOTAL DEAL' on the old bundle, not 'Total deal (incl. charges)'. Check again after the rebuild."}
+  ],
+  "checks": [
+    {"criterion": "JRN-1010: Release 12 is running and the website works as before", "name": "r12a-admin-dashboard-fin1-universal", "lane": "browser", "status": "passed", "evidence": "admin@kkt.in signed in by email and reached the dashboard. FIN-1 Money Position showed Total deal ₹58.75 Cr and Ties to ledger. Universal builder opened with ₹ figures. No error toasts, no 5xx. Ran on the old 17:58 bundle."},
+    {"criterion": "JRN-1010: Release 12 is running (health)", "name": "test_tscheck_r12a_owner_app_api.py::test_health_r12", "lane": "backend", "status": "passed", "evidence": "GET /api/health 200: version 12.0.0, build a6789d9"},
+    {"criterion": "JRN-1011: booking, payment and PDFs work on the website (test company only)", "name": "test_tscheck_r12a_booking_pay_pdfs.py", "lane": "backend", "status": "passed", "evidence": "TS7202: POST /bookings 201 BK-2627-0013. POST /payments (NEFT, SBI bank account, reference number) 201 TS/2627/00013. receipt.pdf 200 application/pdf 45853 B; statement.pdf 200 48558 B; allotment.pdf 200 49111 B; all start with %PDF. Nothing written in KKT."},
+    {"criterion": "JRN-1012: Play Store legal pages", "name": "r12a-legal-pages-no-posthog", "lane": "browser", "status": "failed", "evidence": "Login footer has no Privacy or Account deletion links. /privacy is blank. /account-deletion shows the sign-in page. No PostHog requests on /login, /privacy or /account-deletion. Cause: old frontend bundle (see bugs)."},
+    {"criterion": "JRN-1013: cross-project writes are refused (PAY1, WPF2a)", "name": "test_tscheck_r12a_cross_project.py", "lane": "backend", "status": "passed", "evidence": "projectadmin POST /payments/{GGV KKT/2526/29553}/clear 403 'Missing permission: finance.cheque.clear'; status and version unchanged when re-read as admin. POST /refunds/{TS7202 Q02H1}/pay 403 'Missing permission: finance.refund.pay'; status unchanged. Refused by the permission check (see action_items)."},
+    {"criterion": "JRN-1014: cross-company reads are refused (WPF)", "name": "test_tscheck_r12a_cross_company.py", "lane": "backend", "status": "passed", "evidence": "TS7101 Owner GET a KKT /bookings/{id} 404 'Booking not found', /customers/{id} 404, /flats/{id} 404. The id, booking number and name are not in the body."},
+    {"criterion": "JRN-1015: API contract lists the new owner-app routes", "name": "test_tscheck_r12a_owner_app_api.py::test_openapi_owner_app_routes", "lane": "backend", "status": "passed", "evidence": "GET /api/openapi.json 200. It lists towers/{id}/grid (inventory), flats/{id}/present, customers, flats/{id}/hold, bookings (POST and GET), bookings/{id}, payments (POST), documents/request and v1/books under /api/owner-app/v1/sales/."},
+    {"criterion": "JRN-1016 (refusal part): the owner-app API stays closed to strangers", "name": "test_tscheck_r12a_owner_app_api.py::test_link_non_home_refused+test_strangers_get_401", "lane": "backend", "status": "passed", "evidence": "POST /owner-app/v1/link with TS7101 404 NOT_FOUND. GET sales projects, customers, bookings, payments, documents/register and books/kinds, and POST sales/payments and books, all 401 with no data, both with no key and with a fake Bearer key."},
+    {"criterion": "R12a regression: exports and books still work (BW1/PDF1)", "name": "test_tscheck_r12a_exports.py", "lane": "backend", "status": "passed", "evidence": "admin POST /powerful/fin/FIN-1/export/pdf 200 application/pdf 92753 B; export/xlsx 200 24086 B. POST /universal/books then GET .../file 200 application/pdf 1167151 B. No 5xx or 504."}
+  ]
+}

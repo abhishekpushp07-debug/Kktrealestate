@@ -1,0 +1,61 @@
+{
+ "loops": 67,
+ "drift": 64,
+ "negative": 40,
+ "lag_only": 0,
+ "examples": [
+  {
+   "loop": 0,
+   "block": "2da55f7d-c16c-4659-9770-cd334baaa19f",
+   "counts_vs_flats": {
+    "available": [
+     22,
+     20
+    ],
+    "hold": [
+     -2,
+     0
+    ]
+   },
+   "negative": {
+    "hold": -2
+   }
+  },
+  {
+   "loop": 1,
+   "block": "34a87e17-9717-4e97-96f9-2ad0c042eec1",
+   "counts_vs_flats": {
+    "available": [
+     -7,
+     0
+    ],
+    "hold": [
+     27,
+     20
+    ]
+   },
+   "negative": {
+    "available": -7
+   }
+  },
+  {
+   "loop": 2,
+   "block": "5b146309-648e-4a42-a0cb-cf161a1e1584",
+   "counts_vs_flats": {
+    "available": [
+     -7,
+     0
+    ],
+    "hold": [
+     27,
+     20
+    ]
+   },
+   "negative": {
+    "available": -7
+   }
+  }
+ ],
+ "status_200": 1340,
+ "booking_201": 670
+}

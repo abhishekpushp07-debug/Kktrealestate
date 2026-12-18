@@ -1,0 +1,73 @@
+{
+ "tries": [
+  {
+   "try": "double_tap",
+   "posts": 1,
+   "keys": 1,
+   "links": 1,
+   "replay": [
+    null
+   ],
+   "shown": "Customer link valid until 05:13 am"
+  },
+  {
+   "try": "drop_after_once",
+   "posts": 2,
+   "keys": 1,
+   "links": 1,
+   "replay": [
+    null,
+    "true"
+   ],
+   "shown": "Customer link valid until 05:13 am"
+  },
+  {
+   "try": "drop_before_once",
+   "posts": 2,
+   "keys": 1,
+   "links": 1,
+   "replay": [
+    null,
+    null
+   ],
+   "shown": "Customer link valid until 05:13 am"
+  },
+  {
+   "try": "drop_after_twice",
+   "posts": 2,
+   "keys": 1,
+   "links": 1,
+   "replay": [
+    null,
+    "true"
+   ],
+   "shown": "Customer link valid until 05:13 am"
+  },
+  {
+   "try": "plain",
+   "posts": 1,
+   "keys": 1,
+   "links": 1,
+   "replay": [
+    "true"
+   ],
+   "shown": "Customer link valid until 05:13 am"
+  }
+ ],
+ "doc": "register-1350a80b-3c6a-4519-9a9c-1f8ce4ac859b",
+ "links_made": 4,
+ "extra_links": -1,
+ "jrn1081_customer_open": {
+  "status": 200,
+  "type": "application/pdf"
+ },
+ "jrn1082": {
+  "note": "This copy expired",
+  "fresh": "cost-sheet-BK-2627-3377.pdf"
+ },
+ "too_large": "This file is too large for the phone. Open it on the website.",
+ "jrn1083": {
+  "text": "Sending to customers needs the document share right.",
+  "button_left": 0
+ }
+}

@@ -1,0 +1,89 @@
+{
+ "lock": {
+  "in_flight": {
+   "sent": 10,
+   "whole": 6,
+   "none": 4,
+   "partial": 0
+  },
+  "statuses": [
+   "['app', 200, None]",
+   "['app', 200, None]",
+   "['app', 200, None]",
+   "['web', 200, None]",
+   "['web', 200, None]",
+   "['web', 200, None]",
+   "['web', 409, 'LOCKED']",
+   "['web', 409, 'LOCKED']",
+   "['web', 409, 'LOCKED']",
+   "['web', 409, 'LOCKED']"
+  ],
+  "locked": [
+   [
+    "request",
+    409,
+    "LOCKED"
+   ],
+   [
+    "approve",
+    409,
+    "LOCKED"
+   ],
+   [
+    "reject",
+    409,
+    "LOCKED"
+   ],
+   [
+    "cancel",
+    409,
+    "LOCKED"
+   ]
+  ],
+  "locked_written": 0,
+  "PASS": true
+ },
+ "gaps": {
+  "series": {
+   "bookings:BK-2627": {
+    "made": 24,
+    "first": 3378,
+    "last": 3401,
+    "unique": true,
+    "gaps": []
+   },
+   "customers:CUST-2627": {
+    "made": 24,
+    "first": 8069,
+    "last": 8092,
+    "unique": true,
+    "gaps": []
+   },
+   "demands:DM-2627": {
+    "made": 66,
+    "first": 25713,
+    "last": 25778,
+    "unique": true,
+    "gaps": []
+   },
+   "waivers:WV-2627": {
+    "made": 12,
+    "first": 106,
+    "last": 117,
+    "unique": true,
+    "gaps": []
+   },
+   "waivers:CN-2627": {
+    "made": 7,
+    "first": 71,
+    "last": 77,
+    "unique": true,
+    "gaps": []
+   }
+  },
+  "made": 133,
+  "PASS": true
+ },
+ "receipts": {},
+ "PASS": true
+}

@@ -1,0 +1,37 @@
+{
+ "person": "Owner (P5 right)",
+ "active": {
+  "website": 84,
+  "app": 84,
+  "missing": [],
+  "extra": [],
+  "different": []
+ },
+ "all": {
+  "website": 90,
+  "app": 90,
+  "missing": [],
+  "extra": [],
+  "different": []
+ },
+ "status_counts_website": {
+  "Cancelled": 5,
+  "Completed": 1,
+  "Active": 84
+ },
+ "header_app": "Bookings\n84 active · 1 completed · 5 cancelled",
+ "search_thakur_cancelled": {
+  "website": 1,
+  "app": 1,
+  "missing": [],
+  "extra": [],
+  "different": []
+ },
+ "search_thakur_active": {
+  "website": 21,
+  "app": 21,
+  "missing": [],
+  "extra": [],
+  "different": []
+ }
+}

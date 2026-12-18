@@ -1,0 +1,94 @@
+{
+ "screens": {
+  "bookings list": {
+   "base_p95": 65.9,
+   "app_load_p95": 97.3,
+   "change_pct": 47.6,
+   "web_load_p95": 1471.4,
+   "web_change_pct": 2132.8,
+   "n": [
+    708,
+    652
+   ]
+  },
+  "booking detail": {
+   "base_p95": 13.4,
+   "app_load_p95": 18.4,
+   "change_pct": 37.3,
+   "web_load_p95": 1127.3,
+   "web_change_pct": 8312.7,
+   "n": [
+    708,
+    652
+   ]
+  },
+  "project page": {
+   "base_p95": 22.5,
+   "app_load_p95": 33.8,
+   "change_pct": 50.2,
+   "web_load_p95": 2106.6,
+   "web_change_pct": 9262.7,
+   "n": [
+    708,
+    652
+   ]
+  },
+  "inventory grid": {
+   "base_p95": 10.1,
+   "app_load_p95": 13.6,
+   "change_pct": 34.7,
+   "web_load_p95": 1032.5,
+   "web_change_pct": 10122.8,
+   "n": [
+    708,
+    652
+   ]
+  },
+  "Home": {
+   "base_p95": 12.5,
+   "app_load_p95": 17.0,
+   "change_pct": 36.0,
+   "web_load_p95": 2061.0,
+   "web_change_pct": 16388.0,
+   "n": [
+    708,
+    652
+   ]
+  },
+  "reports hub": {
+   "base_p95": 44.0,
+   "app_load_p95": 79.3,
+   "change_pct": 80.2,
+   "web_load_p95": 979.7,
+   "web_change_pct": 2126.6,
+   "n": [
+    708,
+    652
+   ]
+  },
+  "booking wizard grid": {
+   "base_p95": 10.0,
+   "app_load_p95": 15.3,
+   "change_pct": 53.0,
+   "web_load_p95": 1277.9,
+   "web_change_pct": 12679.0,
+   "n": [
+    708,
+    652
+   ]
+  }
+ },
+ "all_base_p95": 56.8,
+ "all_load_p95": 64.2,
+ "all_change_pct": 13.0,
+ "all_web_load_p95": 1482.1,
+ "all_web_change_pct": 2509.3,
+ "load_calls": {
+  "200": 3180
+ },
+ "web_calls": {
+  "200": 2543
+ },
+ "devices": 20,
+ "reconnects": 0
+}

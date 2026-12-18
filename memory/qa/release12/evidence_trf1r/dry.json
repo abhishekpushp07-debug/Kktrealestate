@@ -1,0 +1,50 @@
+{
+ "checked": 88,
+ "changed": 6,
+ "fields": {
+  "saleable_sqft": 5,
+  "flat_number": 5,
+  "floor": 4,
+  "flat_type_code": 4,
+  "flat_type_id": 4
+ },
+ "dry": true,
+ "which": [
+  {
+   "booking_id": "f0dc77ad-00ae-4234-9af6-d479d554f482",
+   "project": "Shree Ganesh Heights",
+   "shown": "A-102",
+   "holds": "A-102"
+  },
+  {
+   "booking_id": "0c2edfc5-e391-429b-b952-7bcf3809a486",
+   "project": "Shree Ganesh Heights",
+   "shown": "A-804",
+   "holds": "A-504"
+  },
+  {
+   "booking_id": "e913bfc1-9664-4c10-b915-8f3d3d59fba9",
+   "project": "Shree Ganesh Heights",
+   "shown": "B-804",
+   "holds": "B-501"
+  },
+  {
+   "booking_id": "9046ef7c-2b1e-40bb-b43e-4d12a6c99252",
+   "project": "Shree Ganesh Heights",
+   "shown": "B-501",
+   "holds": "B-804"
+  },
+  {
+   "booking_id": "3e1bc971-18de-4c81-b4e1-51a2ce8b71e2",
+   "project": "Shree Ganesh Heights",
+   "shown": "C-1102",
+   "holds": "C-1103"
+  },
+  {
+   "booking_id": "693ac3e7-becb-47aa-989b-6dc6572cf86f",
+   "project": "Shree Ganesh Heights",
+   "shown": "C-1103",
+   "holds": "C-1202"
+  }
+ ]
+}

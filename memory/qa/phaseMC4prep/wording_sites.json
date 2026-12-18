@@ -1,0 +1,4913 @@
+{
+ "hits": [
+  {
+   "file": "backend/deps.py",
+   "line": 47,
+   "term": "P5",
+   "kind": "comment",
+   "text": "if fresh or now - rv[\"checked\"] > 2:  # R1: fresh = read now (P5-sensitive surfaces)",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/deps.py",
+   "line": 154,
+   "term": "P5",
+   "kind": "comment",
+   "text": "if fresh:  # R1: P5-sensitive surfaces see a role change on the very next request",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/docs/build_docs_pdf.py",
+   "line": 188,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "c.drawString(18 * mm, H - 8 * mm, \"KKT \u2014 Technical & Functional Specification\")",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/docs/build_docs_pdf.py",
+   "line": 241,
+   "term": "KKT",
+   "kind": "value",
+   "text": "c.drawString(18 * mm, H - 95 * mm, \"KKT\")",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/docs/build_docs_pdf.py",
+   "line": 510,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "doc = Doc(OUT, pagesize=A4, title=\"KKT \u2014 Technical & Functional Specification\", author=\"KKT\")",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/docs/build_docs_pdf.py",
+   "line": 510,
+   "term": "KKT",
+   "kind": "value",
+   "text": "doc = Doc(OUT, pagesize=A4, title=\"KKT \u2014 Technical & Functional Specification\", author=\"KKT\")",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/event_registry.py",
+   "line": 235,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"payment.reallocate\": {  # 3J: a P5-mode receipt moved off Account / GST lines onto the P5 share (repair tool)",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/event_registry.py",
+   "line": 235,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"payment.reallocate\": {  # 3J: a P5-mode receipt moved off Account / GST lines onto the P5 share (repair tool)",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/migrate_phase_g.py",
+   "line": 87,
+   "term": "Cash",
+   "kind": "value",
+   "text": "\"Cash\": min(s.get(\"cash_paid_paise\", 0), c[\"refund_paise\"]),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/permissions.py",
+   "line": 115,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"cash_vs_account\", \"Cash vs account split\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/report_codes.py",
+   "line": 2,
+   "term": "P5",
+   "kind": "comment",
+   "text": "matches the Powerful SECTIONS and the classic v3 REGISTRY (P5-gated reports get no own code: P5 rules unchanged).\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/report_codes.py",
+   "line": 2,
+   "term": "P5",
+   "kind": "comment",
+   "text": "matches the Powerful SECTIONS and the classic v3 REGISTRY (P5-gated reports get no own code: P5 rules unchanged).\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/base.py",
+   "line": 137,
+   "term": "Cash",
+   "kind": "value",
+   "text": "if c in (\"Cash\", \"Account\"):",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_powerful/base.py",
+   "line": 144,
+   "term": "Cash",
+   "kind": "value",
+   "text": "s[{\"Cash\": \"cash\", \"Account\": \"account\"}.get(c, \"other\") + \"_waived_paise\"] += j - u",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_powerful/base.py",
+   "line": 316,
+   "term": "P5",
+   "kind": "comment",
+   "text": "value depends on (day, P5 rule, masters stamp). The marker lives in the database, so every copy agrees; a value is",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/cus1.py",
+   "line": 16,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(\"Three totals\", \"Total deal value, Agreement value (Account + GST) and P5 mode, as on the booking.\"),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/cus1.py",
+   "line": 29,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"Received and due per share from the ledger summary (P5 keys exist only for a P5 viewer).\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/cus1.py",
+   "line": 29,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"Received and due per share from the ledger summary (P5 keys exist only for a P5 viewer).\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/cus1.py",
+   "line": 143,
+   "term": "P5",
+   "kind": "value",
+   "text": "\"definitions\": [{\"term\": a, \"text\": b} for a, b in DEFS if p5 or \"P5\" not in a + b],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/cus1.py",
+   "line": 177,
+   "term": "Cash",
+   "kind": "value",
+   "text": "if e.get(\"category\") == \"Cash\" or e.get(\"mode\") == \"Cash\" or e[\"type\"] == \"AGREEMENT_CHANGE\":",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_powerful/cus1.py",
+   "line": 177,
+   "term": "Cash",
+   "kind": "value",
+   "text": "if e.get(\"category\") == \"Cash\" or e.get(\"mode\") == \"Cash\" or e[\"type\"] == \"AGREEMENT_CHANGE\":",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_powerful/cus2.py",
+   "line": 106,
+   "term": "Cash",
+   "kind": "value",
+   "text": "_counts(db.waivers, q | {\"status\": \"Approved\"} | ({} if p5 else {\"target.share\": {\"$ne\": \"Cash\"}})),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_powerful/cus3.py",
+   "line": 2,
+   "term": "P5",
+   "kind": "comment",
+   "text": "bills, oldest-paid-first, the same P5 visibility), so Call-now overdue = FIN-3 Overdue. Bands: Call now = anything past",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/cus5.py",
+   "line": 4,
+   "term": "P5",
+   "kind": "comment",
+   "text": "by share \u2014 refund rows with an Account bucket/split, waivers not against the P5 share; cancellation totals are not",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/cus5.py",
+   "line": 106,
+   "term": "Cash",
+   "kind": "value",
+   "text": "if not p5 and (w.get(\"target\") or {}).get(\"share\") == \"Cash\":",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_powerful/cus5.py",
+   "line": 112,
+   "term": "P5",
+   "kind": "value",
+   "text": "\"against\": w.get(\"target_label\") if p5 else (w.get(\"target_label\") or \"\").replace(\"P5\", \"\").strip(),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/export.py",
+   "line": 22,
+   "term": "P5",
+   "kind": "value",
+   "text": "(\"account\", \"Account\"), (\"p5\", \"P5\"), (\"loan\", \"Home-loan money\")],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/export.py",
+   "line": 24,
+   "term": "P5",
+   "kind": "value",
+   "text": "(\"in_hand\", \"Cheques in hand\"), (\"bounced\", \"Bounced\"), (\"loan\", \"Home-loan money\"), (\"cash\", \"P5\")],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/export.py",
+   "line": 186,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(\"next_account\", \"Account share\"), (\"next_p5\", \"P5 share\"), (\"agreement_pending\", \"Agreement pending\")],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/export.py",
+   "line": 305,
+   "term": "P5",
+   "kind": "value",
+   "text": "(\"p5\", \"P5\", M), (\"agreement_pending\", \"Agreement pending\", N)]),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/export.py",
+   "line": 397,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "foot = f\"KKT Powerful Reports \u00b7 {code} \u00b7 \" + (seal if out.get(\"ties_ok\") else \"Tie-out failed \")",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/export.py",
+   "line": 407,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "title=head, author=\"KKT ERP\")  # fmt: skip",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/export.py",
+   "line": 523,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "wb.properties.title, wb.properties.creator = f\"{code} \u00b7 {out['name']}\", \"KKT ERP\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/export.py",
+   "line": 545,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"Filters: none (all data)\" when none are set. An Account-only viewer never gets a P5 chip or value.\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/export.py",
+   "line": 607,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "\"KKT Powerful Reports \u00b7 Customers \u00b7 \"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/export.py",
+   "line": 621,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "title=head, author=\"KKT ERP\")  # fmt: skip",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/export.py",
+   "line": 646,
+   "term": "P5",
+   "kind": "shown",
+   "text": "cols += [] if ao else [(\"deal_value\", \"Total deal\", M), (\"p5_mode\", \"P5 mode\", M)]",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/fin1.py",
+   "line": 23,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(\"P5 / Account\", \"The two shares; staff without P5 permission see the Account share only.\"),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/fin1.py",
+   "line": 23,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(\"P5 / Account\", \"The two shares; staff without P5 permission see the Account share only.\"),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/fin1.py",
+   "line": 169,
+   "term": "P5",
+   "kind": "value",
+   "text": "\"definitions\": [{\"term\": a, \"text\": b} for a, b in DEFS if p5 or \"P5\" not in a + b],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/fin1.py",
+   "line": 194,
+   "term": "P5",
+   "kind": "shown",
+   "text": "f\"P5 is {_pct(t['p5'], t['received'], 0)} of money received; Account is {_pct(t['account'], t['received'], 0)}.\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/fin2.py",
+   "line": 14,
+   "term": "P5",
+   "kind": "comment",
+   "text": "P5_MODE = \"CASH\"  # the payment mode the app labels \"P5 mode\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/fin2.py",
+   "line": 73,
+   "term": "P5",
+   "kind": "comment",
+   "text": "elif not p5:  # Q-131: an Account-only viewer never sees P5-mode receipts",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/fin2.py",
+   "line": 91,
+   "term": "P5",
+   "kind": "shown",
+   "text": "bank = \"P5 mode\" if cash else (p.get(\"bank_account_name\") or \"Unassigned\")",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/fin2.py",
+   "line": 92,
+   "term": "P5",
+   "kind": "shown",
+   "text": "mode = \"P5 mode\" if cash else (p.get(\"payment_mode_name\") or p.get(\"payment_mode_code\") or \"\u2014\")",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/fin2.py",
+   "line": 200,
+   "term": "P5",
+   "kind": "shown",
+   "text": "for (b, m) in sorted(set(banks) | {k for k in hand_bank if k[0] != \"P5 mode\"})",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/fin2.py",
+   "line": 209,
+   "term": "P5",
+   "kind": "shown",
+   "text": "\"check\": \"\u03a3 banks + P5 mode = Collected\" if p5 else \"\u03a3 banks = Collected\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/fin3.py",
+   "line": 39,
+   "term": "P5",
+   "kind": "value",
+   "text": "0, (\"P5\", [(d.get(\"due_date\"), d.get(\"cash_demand_paise\", 0), d) for d in live], out[\"cash_paise\"])",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/fin4.py",
+   "line": 14,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "(\"Invoice\", \"The GST tax invoice issued with an Account receipt (series KKT/INV).\"),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/inv.py",
+   "line": 229,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"REQ-854: a viewer without P5 gets no figure derived from a booking's total deal (keys removed, no label).\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/prj.py",
+   "line": 129,
+   "term": "P5",
+   "kind": "comment",
+   "text": "live bookings only). Named live, per tower; a no-P5 viewer gets the Account part only.\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/prj.py",
+   "line": 412,
+   "term": "P5",
+   "kind": "shown",
+   "text": "\"rule (P5 first, Account overflow, the 10 % cap). Account-only viewers see the Account share.\"),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/sal.py",
+   "line": 42,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"\u20b9 booked: the total before GST for P5 viewers, the Agreement value (Account share) otherwise (REQ-891).\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/sal.py",
+   "line": 127,
+   "term": "P5",
+   "kind": "comment",
+   "text": "if p5:  # REQ-891: no average rate for a no-P5 viewer, not even the key",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_powerful/sal.py",
+   "line": 329,
+   "term": "Cash",
+   "kind": "value",
+   "text": "pq[\"payment_category\"] = {\"$ne\": \"Cash\"}  # the Account share (+ other charges) only",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_universal/book.py",
+   "line": 188,
+   "term": "P5",
+   "kind": "shown",
+   "text": "\"Receipt no.\", \"Invoice / P5 receipt\", \"Status\", \"Check\", \"Type\", \"Source\", \"Bill no.\"}  # fmt: skip",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/book.py",
+   "line": 305,
+   "term": "P5",
+   "kind": "shown",
+   "text": "\"P5 recd\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/book.py",
+   "line": 431,
+   "term": "P5",
+   "kind": "shown",
+   "text": "V.hero(\"Total P5 mode\", V.short(r[\"total_p5\"]), \"\", 170, 46, 22)]], colWidths=[175, 175, 173])  # fmt: skip",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/book.py",
+   "line": 441,
+   "term": "P5",
+   "kind": "shown",
+   "text": "viz = _side(V.mini_donut(r.get(\"cash_dues\") or 0, r.get(\"account_dues\") or 0, \"P5 mode\", \"Account\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/book.py",
+   "line": 464,
+   "term": "P5",
+   "kind": "shown",
+   "text": "st.append(_tbl([\"Date\", \"Method\", \"Share\", \"Amount\", \"Receipt no.\", \"Invoice / P5 receipt\", \"Status\"],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/book.py",
+   "line": 617,
+   "term": "P5",
+   "kind": "shown",
+   "text": "st += head(k) + [V.hero(\"Received in the last 12 months\", V.short(sum((m.get(\"P5 mode\") or 0) + (m.get(\"Account\") or 0)",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/book.py",
+   "line": 619,
+   "term": "P5",
+   "kind": "shown",
+   "text": "_bars_l([m[\"month\"] for m in ms], [[m[n] for m in ms] for n in (\"P5 mode\", \"Account\", \"Home loan\")],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/book.py",
+   "line": 620,
+   "term": "P5",
+   "kind": "shown",
+   "text": "[\"P5 mode\", \"Account\", \"Home loan\"]),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/book.py",
+   "line": 644,
+   "term": "P5",
+   "kind": "shown",
+   "text": "\"P5 recd\", \"Account (self)\", \"Home loan\", \"Balance due\", \"Advance\"],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/book.py",
+   "line": 718,
+   "term": "P5",
+   "kind": "shown",
+   "text": "XL_CUST = [\"Booking\", \"Customer\", \"Type\", \"Tower\", \"Flat\", \"Deal value\", \"Bills raised\", \"P5 recd\", \"Account recd\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/book.py",
+   "line": 815,
+   "term": "P5",
+   "kind": "shown",
+   "text": "sheet(name, [\"Month\", \"P5 mode\", \"Account\", \"Home loan\"],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/book.py",
+   "line": 816,
+   "term": "P5",
+   "kind": "shown",
+   "text": "[[m[\"month\"], m[\"P5 mode\"] / D, m[\"Account\"] / D, m[\"Home loan\"] / D] for m in x[\"months\"]], mcols=(1, 2, 3))  # fmt: skip",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/engine.py",
+   "line": 17,
+   "term": "P5",
+   "kind": "shown",
+   "text": "METHOD = {\"CASH\": \"P5 mode\", \"NEFT_RTGS\": \"Bank transfer\", \"UPI\": \"UPI\", \"CHEQUE\": \"Cheque\", \"DD\": \"Other\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/engine.py",
+   "line": 41,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(\"Total deal value\", \"Total agreement value + Total P5 mode.\"),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/engine.py",
+   "line": 43,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(\"Total P5 mode\", \"The P5 part of the deal (no GST).\"),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/engine.py",
+   "line": 43,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(\"Total P5 mode\", \"The P5 part of the deal (no GST).\"),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/engine.py",
+   "line": 45,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(\"Received\", \"Cleared receipts: P5 mode \u00b7 Account (self) \u00b7 Home-loan disbursement.\"),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/engine.py",
+   "line": 230,
+   "term": "Cash",
+   "kind": "value",
+   "text": "(w.get(\"target_label\") or \"\").replace(\" share\", \"\").replace(\"Cash\", \"P5 mode\"), \"amount\": s[\"amount_paise\"],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/engine.py",
+   "line": 230,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(w.get(\"target_label\") or \"\").replace(\" share\", \"\").replace(\"Cash\", \"P5 mode\"), \"amount\": s[\"amount_paise\"],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/engine.py",
+   "line": 246,
+   "term": "P5",
+   "kind": "shown",
+   "text": "\"share\": \"P5 mode\" if p.get(\"payment_category\") == \"Cash\" else \"Account\", \"amount\": p[\"amount_paise\"],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/engine.py",
+   "line": 246,
+   "term": "Cash",
+   "kind": "value",
+   "text": "\"share\": \"P5 mode\" if p.get(\"payment_category\") == \"Cash\" else \"Account\", \"amount\": p[\"amount_paise\"],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/engine.py",
+   "line": 267,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"Invoice / P5 receipt number per receipt. Receipts posted before the company's series began never got one (and are",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/engine.py",
+   "line": 406,
+   "term": "P5",
+   "kind": "shown",
+   "text": "m = defaultdict(lambda: {\"P5 mode\": 0, \"Account\": 0, \"Home loan\": 0})",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/engine.py",
+   "line": 412,
+   "term": "P5",
+   "kind": "shown",
+   "text": "else \"P5 mode\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/engine.py",
+   "line": 413,
+   "term": "Cash",
+   "kind": "value",
+   "text": "if p.get(\"payment_category\") == \"Cash\"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_universal/views.py",
+   "line": 49,
+   "term": "P5",
+   "kind": "shown",
+   "text": "{\"key\": \"total_p5\", \"label\": \"Total P5 mode\", \"value\": t[\"total_p5\"], \"kind\": \"money\"},",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/views.py",
+   "line": 58,
+   "term": "P5",
+   "kind": "shown",
+   "text": "{\"key\": \"cash_received\", \"label\": \"Received \u00b7 P5 mode\", \"value\": t[\"cash_received\"], \"kind\": \"money\"},",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/views.py",
+   "line": 75,
+   "term": "Cash",
+   "kind": "value",
+   "text": "pays_p5 = sum(p[\"amount_paise\"] for p in ds[\"pays\"] if p.get(\"payment_category\") == \"Cash\")",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_universal/views.py",
+   "line": 94,
+   "term": "P5",
+   "kind": "shown",
+   "text": "out.append((\"Received P5 mode = \u03a3 cleared P5 receipts\", t[\"cash_received\"], pays_p5 - _waived_p5(ds)))",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/views.py",
+   "line": 94,
+   "term": "P5",
+   "kind": "shown",
+   "text": "out.append((\"Received P5 mode = \u03a3 cleared P5 receipts\", t[\"cash_received\"], pays_p5 - _waived_p5(ds)))",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/views.py",
+   "line": 154,
+   "term": "P5",
+   "kind": "shown",
+   "text": "{\"source\": \"Customers \u00b7 P5 mode\", \"value\": lines[\"Regular\"][\"cash_received\"]},",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/views.py",
+   "line": 222,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"R1-V: last 12 months, cumulative \u2014 the KPI sparklines (received, P5 mode, account incl. home loan).\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/views.py",
+   "line": 224,
+   "term": "P5",
+   "kind": "shown",
+   "text": "{\"P5 mode\": 0, \"Account\": 0, \"Home loan\": 0},",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/views.py",
+   "line": 230,
+   "term": "P5",
+   "kind": "shown",
+   "text": "out[\"cash_received\"].append(run[\"P5 mode\"])",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_universal/views.py",
+   "line": 348,
+   "term": "P5",
+   "kind": "shown",
+   "text": "METHOD_ORDER = [\"P5 mode\", \"Bank transfer\", \"UPI\", \"Cheque\", \"Home loan\", \"Other\"]",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_v3/bookings.py",
+   "line": 178,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "return f\"Total (before GST) {inr(av)} \u00b7 bills raised {inr(t.get('bills_raised', 0))}{pb} \u00b7 received (Account + Cash) {inr(t.get('received', 0))}{pr}\"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/bookings.py",
+   "line": 291,
+   "term": "P5",
+   "kind": "shown",
+   "text": "f\"P5 mode {inr(x.get('cash_agreed_paise', 0))} + Account {inr(x.get('account_agreed_paise', 0))}\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_v3/bridges.py",
+   "line": 32,
+   "term": "Cash",
+   "kind": "comment",
+   "text": "\"\"\"REQ-323: Bank-wise \u20b9A + Cash \u20b9B = Collections \u20b9C on the same cleared rows; any remainder is a named line.\"\"\"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/bridges.py",
+   "line": 50,
+   "term": "Cash",
+   "kind": "comment",
+   "text": "\"\"\"REQ-332: a cancellation deduction kept is other income \u2014 shown beside Cash vs Account, never inside a share.\"\"\"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/customers.py",
+   "line": 285,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "f\"Cash received {inr(t.get('cash_received', 0))} \u2212 waived {inr(t.get('waived', 0))}{adv} = dues \"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/customers.py",
+   "line": 287,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "f\"Cash {inr(t.get('cash_dues', 0))}) + other charges due \"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/customers.py",
+   "line": 303,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "{\"label\": \"Cash received\", \"value\": t.get(\"cash_received\", 0), \"tone\": \"graphite\"},",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/customers.py",
+   "line": 306,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "{\"label\": \"Cash dues\", \"value\": t.get(\"cash_dues\", 0), \"tone\": \"coral-soft\"},",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/customers2.py",
+   "line": 44,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "return f\"{b} = dues {inr(t.get('total_due', 0))} (Cash + Account + other charges billed)\"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/fast.py",
+   "line": 107,
+   "term": "Cash",
+   "kind": "value",
+   "text": "\"c\": {\"$multiply\": [_part_sum(\"Cash\"), sign]},",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/fast.py",
+   "line": 151,
+   "term": "Cash",
+   "kind": "value",
+   "text": "\"k\": _or(\"$ibank\", _or(\"$bank_account_name\", {\"$cond\": [\"$c\", \"Cash\", \"Not recorded\"]})),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/fast.py",
+   "line": 202,
+   "term": "Cash",
+   "kind": "value",
+   "text": "out[\"bank\"] = x.get(\"ibank\") or x.get(\"bank_account_name\") or (\"Cash\" if out[\"cash_paise\"] else \"Not recorded\")",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/finance.py",
+   "line": 25,
+   "term": "Cash",
+   "kind": "value",
+   "text": "r[\"bank\"] = ins.get(\"bank\") or p.get(\"bank_account_name\") or (\"Cash\" if r.get(\"cash_paise\") else \"Not recorded\")",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 56,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "\"tieout\": \"\u03a3 Account dues + \u03a3 Cash dues = instalment outstanding (Outstanding & ageing, Cash + Account shares)\",",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 56,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "\"tieout\": \"\u03a3 Account dues + \u03a3 Cash dues = instalment outstanding (Outstanding & ageing, Cash + Account shares)\",",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 65,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "{\"key\": \"cash_component\", \"label\": \"Cash component\", \"type\": M, \"default\": True, \"width\": 12},",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 68,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "{\"key\": \"cash_received\", \"label\": \"Cash received\", \"type\": M, \"default\": True, \"width\": 12},",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 70,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "{\"key\": \"cash_dues\", \"label\": \"Cash dues\", \"type\": M, \"default\": True, \"width\": 12},",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 259,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "tieout=\"\u03a3 bands = Outstanding & ageing total (Cash + Account + billed other charges)\",",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 511,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"collections\", \"Collections\", \"Cash / Account / Other by period, mode and bank\", \"collections-v2\", _C),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 537,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "\"Cash vs Account split\",",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 767,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "out = [_line(\"identity\", f\"Bank-wise {_m(a)} + Cash {_m(b)} = Collections {_m(c)}\")]",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 822,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "\"Every receipt in the period \u2014 Cash, Account and Other \u2014 with reversals.\",",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 830,
+   "term": "Cash",
+   "kind": "value",
+   "text": "(\"cash_paise\", \"Cash\", \"money\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 865,
+   "term": "Cash",
+   "kind": "value",
+   "text": "_multi(\"share\", \"Share\", \"shares\", [[\"cash\", \"Cash\"], [\"account\", \"Account\"], [\"other\", \"Other\"]]),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 881,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "\"Cash {cash_paise} + Account {account_paise} + Other {other_paise} = collected {total_paise} (already net of reversals {reversal_paise})\"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 892,
+   "term": "Cash",
+   "kind": "value",
+   "text": "(\"cash_paise\", \"Cash\", \"graphite\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 900,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "\"Cash book by day: opening + in \u2212 out = closing.\",",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 906,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"cash_in_paise\", \"Cash in\", \"money\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 910,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"cash_refund_paise\", \"Cash refunds\", \"money\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 919,
+   "term": "Cash",
+   "kind": "value",
+   "text": "_multi(\"book\", \"Book\", \"books\", [[\"cash\", \"Cash\"], [\"bank\", \"Bank\"]]),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 920,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "_rng(\"cash_in\", \"Cash in\", \"cash_in_paise\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 935,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "\"Cash movement\",",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 937,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"cash_in_paise\", \"Cash in\", \"sapphire\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 939,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"cash_refund_paise\", \"Cash refunds\", \"coral\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 975,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "tieout=\"Bank-wise + Cash = Collections for the period, to the paisa\",",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 1032,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"cash_demand_paise\", \"Cash billed\", \"money\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 1063,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "\"Bill raised {demand_paise} (Cash {cash_demand_paise} + Account {account_demand_paise}) \u00b7 received {collected_paise}\"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 1169,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "\"Cash vs Account split\",",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 1175,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"cash_agreed_paise\", \"Cash agreed\", \"money\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 1176,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"cash_raised_paise\", \"Cash raised\", \"money\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 1177,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"cash_received_paise\", \"Cash received\", \"money\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 1178,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"cash_balance_paise\", \"Cash balance\", \"money\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 1183,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"cash_share_agreed_pct\", \"Cash % agreed\", \"pct\", 8),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 1184,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"cash_share_raised_pct\", \"Cash % raised\", \"pct\", 8),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 1202,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "_rng(\"cash_balance\", \"Cash balance\", \"cash_balance_paise\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 1223,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "\"Cash raised {cash_raised_paise} \u2212 received {cash_received_paise} = {cash_balance_paise} \u00b7 Account raised \"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 1231,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"cash_received_paise\", \"Cash received\", \"graphite\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 1233,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"cash_balance_paise\", \"Cash balance\", \"coral-soft\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 1248,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "tieout=\"Cash + Account received = Customer status received columns\",",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 1291,
+   "term": "Cash",
+   "kind": "value",
+   "text": "(\"cash_paise\", \"Cash\", \"money\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 1309,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "formula=_f(\"Cash {cash_paise} + Account {account_paise} = expected {expected_paise}\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 1311,
+   "term": "Cash",
+   "kind": "value",
+   "text": "\"Still to be billed\", [(\"account_paise\", \"Account\", \"sapphire\"), (\"cash_paise\", \"Cash\", \"graphite\")]",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/reports_v3/registry.py",
+   "line": 1655,
+   "term": "P5",
+   "kind": "comment",
+   "text": "_col(\"from\", \"From\", width=19),  # REQ-441: \"P5 mode \u20b9x \u00b7 Account \u20b9y\" fits on one line",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_v3/three.py",
+   "line": 10,
+   "term": "P5",
+   "kind": "shown",
+   "text": "{\"key\": \"total_p5\", \"label\": \"Total P5 mode\", \"type\": \"money\", \"default\": True, \"width\": 12},",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/reports_v3/three.py",
+   "line": 73,
+   "term": "P5",
+   "kind": "shown",
+   "text": "f\"{inr(t['total_agreement_value'])} \u00b7 Total P5 mode {inr(t['total_p5'])}\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/access_sections.py",
+   "line": 10,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(\"p5_view\", \"P5 visibility\", \"Sees P5 figures everywhere: the cash vs account split, P5 shares and P5 words.\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/access_sections.py",
+   "line": 10,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(\"p5_view\", \"P5 visibility\", \"Sees P5 figures everywhere: the cash vs account split, P5 shares and P5 words.\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/access_sections.py",
+   "line": 10,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(\"p5_view\", \"P5 visibility\", \"Sees P5 figures everywhere: the cash vs account split, P5 shares and P5 words.\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/access_sections.py",
+   "line": 10,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(\"p5_view\", \"P5 visibility\", \"Sees P5 figures everywhere: the cash vs account split, P5 shares and P5 words.\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/access_sections.py",
+   "line": 12,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(\"p5_export\", \"P5 export\", \"Downloads the Cash vs account (P5) report.\", [\"reports.cash_vs_account.export\"]),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/access_sections.py",
+   "line": 12,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"p5_export\", \"P5 export\", \"Downloads the Cash vs account (P5) report.\", [\"reports.cash_vs_account.export\"]),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/access_sections.py",
+   "line": 12,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(\"p5_export\", \"P5 export\", \"Downloads the Cash vs account (P5) report.\", [\"reports.cash_vs_account.export\"]),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/access_sections.py",
+   "line": 30,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(\"Agreement with P5 still due\", \"Owner or Super Admin only (role-based, not a permission code).\"),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/access_sections.py",
+   "line": 71,
+   "term": "P5",
+   "kind": "shown",
+   "text": "return _n(id_, label, note=\"Needs the Special power: P5 visibility\")",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/agreement.py",
+   "line": 1,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"Phase 3A: Agreement card, \"Ask for full P5\", Agreement done (+ catch-up), registration.\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/auth.py",
+   "line": 537,
+   "term": "KKT",
+   "kind": "value",
+   "text": "uri = pyotp.TOTP(secret).provisioning_uri(name=user[\"email\"], issuer_name=(company or {}).get(\"brand\") or \"KKT\")",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/bookings.py",
+   "line": 910,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "f\"Cash agreed cannot be below cash already received ({present_money({'x_paise': s.get('cash_paid_paise', 0)})['x']})\",",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/bookings.py",
+   "line": 987,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"3J v2 REQ-412: a revision moves the P5 mode / Account split inside Total (before GST); GST on account follows.\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/bookings.py",
+   "line": 991,
+   "term": "P5",
+   "kind": "shown",
+   "text": "raise ApiError(422, \"P5 mode + Account must add up to Total (before GST)\", \"SPLIT_MISMATCH\")",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/bookings.py",
+   "line": 1014,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"3J v2: a transfer re-prices from the new flat's Flat cost \u2014 same P5 share, same GST settings.\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/cms.py",
+   "line": 45,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "\"brand_name\": \"KKT Constructions\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/cms.py",
+   "line": 107,
+   "term": "KKT",
+   "kind": "comment",
+   "text": "\"\"\"MC2 REQ-1027: a new company's site settings start from its own name \u2014 no KKT brand, contacts or portal; off.\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/elite_docs.py",
+   "line": 13,
+   "term": "P5",
+   "kind": "shown",
+   "text": "KIND = {\"p5\": \"P5 receipt\", \"invoice\": \"Tax invoice-cum-receipt\"}",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/history.py",
+   "line": 283,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "foot = f\"{len(rows)} rows\" + (f\" \u00b7 first {EXPORT_CAP:,} only\" if capped else \"\") + \" \u00b7 KKT ERP\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/history.py",
+   "line": 319,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "title=\"Global history\", author=\"KKT ERP\")  # fmt: skip",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/home.py",
+   "line": 48,
+   "term": "Cash",
+   "kind": "value",
+   "text": "by = {m: {\"month\": m, \"Cash\": 0, \"Account\": 0, \"Other\": 0} for m in months}",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/home.py",
+   "line": 173,
+   "term": "Cash",
+   "kind": "value",
+   "text": "spark = {\"collections\": [by[m][\"Cash\"] + by[m][\"Account\"] + by[m][\"Other\"] for m in months[-8:]]}",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/masters_plus.py",
+   "line": 644,
+   "term": "P5",
+   "kind": "comment",
+   "text": "# 3D: the whole booking, so the billing rule (P5-first etc.) is applied exactly as the posting will",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/payments.py",
+   "line": 45,
+   "term": "Cash",
+   "kind": "value",
+   "text": "payment_category: Literal[\"Cash\", \"Account\"] | None = None",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/payments.py",
+   "line": 116,
+   "term": "Cash",
+   "kind": "value",
+   "text": "field = \"summary.cash_paid_paise\" if cat == \"Cash\" else \"summary.account_paid_paise\"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/payments.py",
+   "line": 158,
+   "term": "Cash",
+   "kind": "value",
+   "text": "for cat in (\"Cash\", \"Account\"):",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/payments.py",
+   "line": 169,
+   "term": "Cash",
+   "kind": "value",
+   "text": "\"summary.paid_paise\": parts[\"Cash\"] + parts[\"Account\"],",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/payments.py",
+   "line": 170,
+   "term": "Cash",
+   "kind": "value",
+   "text": "**({\"summary.cash_paid_paise\": parts[\"Cash\"]} if parts[\"Cash\"] else {}),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/payments.py",
+   "line": 170,
+   "term": "Cash",
+   "kind": "value",
+   "text": "**({\"summary.cash_paid_paise\": parts[\"Cash\"]} if parts[\"Cash\"] else {}),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/payments.py",
+   "line": 179,
+   "term": "Cash",
+   "kind": "value",
+   "text": "{\"summary.cash_paid_paise\": {\"$not\": {\"$gt\": booking[\"cash_agreed_paise\"] - parts[\"Cash\"]}}}",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/payments.py",
+   "line": 180,
+   "term": "Cash",
+   "kind": "value",
+   "text": "if parts[\"Cash\"]",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/payments.py",
+   "line": 194,
+   "term": "Cash",
+   "kind": "value",
+   "text": "cat = \"Cash\" if parts[\"Cash\"] else \"Account\"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/payments.py",
+   "line": 194,
+   "term": "Cash",
+   "kind": "value",
+   "text": "cat = \"Cash\" if parts[\"Cash\"] else \"Account\"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/payments.py",
+   "line": 218,
+   "term": "Cash",
+   "kind": "value",
+   "text": "await ALLOC.plan(booking, to_paise(body.amount), \"Cash\" if mode[\"code\"] == \"CASH\" else \"Account\")",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/payments.py",
+   "line": 395,
+   "term": "P5",
+   "kind": "comment",
+   "text": "i[\"document_number\"] = nums.get(i[\"id\"])  # 3D REQ-627: the official invoice / P5 receipt number",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/payments.py",
+   "line": 483,
+   "term": "Cash",
+   "kind": "value",
+   "text": "share = \"Cash\" if mode[\"code\"] == \"CASH\" else \"Account\"  # 3J: the payment method alone decides the share",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/payments.py",
+   "line": 485,
+   "term": "Cash",
+   "kind": "value",
+   "text": "if body.against == \"OTHER_CHARGE\" and share == \"Cash\":",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/payments.py",
+   "line": 488,
+   "term": "P5",
+   "kind": "shown",
+   "text": "\"A P5 mode receipt can settle only P5 bills \u2014 GST and other charges are on the Account side. \"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/payments.py",
+   "line": 488,
+   "term": "P5",
+   "kind": "shown",
+   "text": "\"A P5 mode receipt can settle only P5 bills \u2014 GST and other charges are on the Account side. \"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/payments.py",
+   "line": 495,
+   "term": "P5",
+   "kind": "shown",
+   "text": "\"A P5 mode receipt can settle only P5 bills.\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/payments.py",
+   "line": 495,
+   "term": "P5",
+   "kind": "shown",
+   "text": "\"A P5 mode receipt can settle only P5 bills.\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/payments.py",
+   "line": 496,
+   "term": "Cash",
+   "kind": "value",
+   "text": "if share == \"Cash\"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/payments.py",
+   "line": 497,
+   "term": "P5",
+   "kind": "shown",
+   "text": "else \"Bank, UPI, cheque and loan receipts settle the Account share \u2014 pick P5 mode for P5 money.\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/payments.py",
+   "line": 497,
+   "term": "P5",
+   "kind": "shown",
+   "text": "else \"Bank, UPI, cheque and loan receipts settle the Account share \u2014 pick P5 mode for P5 money.\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/payments.py",
+   "line": 563,
+   "term": "P5",
+   "kind": "comment",
+   "text": "doc_no = await doc_series.allocate(p, company)  # R0 REQ-483: invoice / P5 receipt number, gap-free per FY",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/payments.py",
+   "line": 775,
+   "term": "Cash",
+   "kind": "value",
+   "text": "if parts[\"Cash\"] or parts[\"Account\"]:",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/payments.py",
+   "line": 776,
+   "term": "Cash",
+   "kind": "value",
+   "text": "inc = {\"summary.cash_paid_paise\": -parts[\"Cash\"], \"summary.account_paid_paise\": -parts[\"Account\"]}",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/portal.py",
+   "line": 641,
+   "term": "Cash",
+   "kind": "value",
+   "text": "if e.get(\"category\") in (\"Cash\", \"Account\"):",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/portal.py",
+   "line": 711,
+   "term": "P5",
+   "kind": "comment",
+   "text": "for p in ps:  # R0: the Elite tax invoice / P5 receipt, same visibility as the classic receipt",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/portal.py",
+   "line": 715,
+   "term": "P5",
+   "kind": "shown",
+   "text": "\"kind\": \"P5 receipt\" if d[\"series\"] == \"p5\" else \"Tax invoice-cum-receipt\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/powerful.py",
+   "line": 187,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"Q-131: an Account-only viewer gets no P5 / cash key at all, not even a zero.\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/powerful.py",
+   "line": 205,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"Filter options from real data, the stored jewel of every project and tower, and the viewer's P5 rule.\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/powerful.py",
+   "line": 309,
+   "term": "P5",
+   "kind": "shown",
+   "text": "{\"id\": m[\"_id\"], \"name\": \"P5 mode\" if m[\"_id\"] == fin2.P5_MODE else m[\"name\"]}",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/powerful.py",
+   "line": 341,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"Same figures for the same company, P5 rule, report scope, filters and day \u2014 never across viewers' rules.\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/powerful.py",
+   "line": 390,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"Royal PDF / Excel of exactly the JSON the screen shows (P5 keys already stripped for Account-only).\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/powerful.py",
+   "line": 396,
+   "term": "P5",
+   "kind": "comment",
+   "text": "if fmt == \"xlsx\":  # A1 REQ-766 / A2 REQ-812: the \"Data\" sheet = the detail rows behind every figure, P5-stripped",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/project_loans.py",
+   "line": 344,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"REQ-480: customer receipts (P5 mode / Account / home-loan) + family receipts + project-loan disbursements.\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/public.py",
+   "line": 774,
+   "term": "KKT",
+   "kind": "comment",
+   "text": "\"\"\"Verify a footer code printed on a KKT document. Returns only document type/number/date \u2014 no customer data.\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/reports.py",
+   "line": 56,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "\"name\": \"Cash vs Account Split\",",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports.py",
+   "line": 612,
+   "term": "Cash",
+   "kind": "value",
+   "text": "(\"cash_paise\", \"Cash\", \"money\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports.py",
+   "line": 759,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"cash_due_paise\", \"Cash due\", \"money\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports.py",
+   "line": 836,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"cash_advance_paise\", \"Cash advance\", \"money\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports.py",
+   "line": 978,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"cash_demand_paise\", \"Cash billed\", \"money\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports.py",
+   "line": 1500,
+   "term": "Cash",
+   "kind": "value",
+   "text": "(\"cash_paise\", \"Cash\", \"money\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports.py",
+   "line": 1532,
+   "term": "Cash",
+   "kind": "comment",
+   "text": "# day \u2014 summed by bank / mode; cash rides along so Bank-wise + Cash = Collections",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports_i.py",
+   "line": 6,
+   "term": "Counter",
+   "kind": "identifier",
+   "text": "from collections import Counter",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/reports_i.py",
+   "line": 183,
+   "term": "Cash",
+   "kind": "comment",
+   "text": "if f <= rd <= t:  # E9: a reversal nets out of its own bucket(s), so Cash + Account + Other == Net received",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports_i.py",
+   "line": 201,
+   "term": "Cash",
+   "kind": "comment",
+   "text": "\"\"\"REQ-320/323/327: the named lines beside Received \u2014 by mode (Bank-wise + Cash = Collections), cheques in hand at",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports_i.py",
+   "line": 270,
+   "term": "Cash",
+   "kind": "value",
+   "text": "return {\"Cash\": \"Cash\", \"Account\": \"Account\"}.get(cat, \"Other charges\")",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports_i.py",
+   "line": 270,
+   "term": "Cash",
+   "kind": "value",
+   "text": "return {\"Cash\": \"Cash\", \"Account\": \"Account\"}.get(cat, \"Other charges\")",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports_i.py",
+   "line": 275,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "\"Cash in hand\" if r.get(\"payment_mode_code\") == \"CASH\" else \"Unassigned\"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports_i.py",
+   "line": 374,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"cash_paise\", \"Cash received\", \"money\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports_i.py",
+   "line": 391,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "\"Cash / Account / Other bucket on the reversal date, so Cash + Account + Other = Net received.\"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports_i.py",
+   "line": 391,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "\"Cash / Account / Other bucket on the reversal date, so Cash + Account + Other = Net received.\"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports_i.py",
+   "line": 408,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "{\"label\": \"Cash received\", \"value_paise\": totals[\"cash_paise\"], \"kind\": \"money\"},",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports_i.py",
+   "line": 554,
+   "term": "Counter",
+   "kind": "identifier",
+   "text": "seen = Counter(e[\"group\"] for e in g.values())",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/reports_i.py",
+   "line": 608,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "\"Outstanding (due now) = what is still unpaid on each Cash / Account / Other bill; advance held = money paid ahead of \"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports_i.py",
+   "line": 656,
+   "term": "Cash",
+   "kind": "comment",
+   "text": "# ---------- 4. Cash vs Account split ----------",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports_i.py",
+   "line": 729,
+   "term": "P5",
+   "kind": "shown",
+   "text": "else (\"P5 over\" if r[\"cash_share_raised_pct\"] > r[\"cash_share_agreed_pct\"] else \"P5 under\")",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/reports_i.py",
+   "line": 729,
+   "term": "P5",
+   "kind": "shown",
+   "text": "else (\"P5 over\" if r[\"cash_share_raised_pct\"] > r[\"cash_share_agreed_pct\"] else \"P5 under\")",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/reports_i.py",
+   "line": 740,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"cash_agreed_paise\", \"Cash agreed\", \"money\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports_i.py",
+   "line": 741,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"cash_raised_paise\", \"Cash raised\", \"money\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports_i.py",
+   "line": 742,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"cash_received_paise\", \"Cash received\", \"money\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports_i.py",
+   "line": 743,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"cash_balance_paise\", \"Cash balance\", \"money\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports_i.py",
+   "line": 748,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"cash_share_agreed_pct\", \"Cash % agreed\", \"pct\", 0.7),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports_i.py",
+   "line": 749,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"cash_share_raised_pct\", \"Cash % raised\", \"pct\", 0.7),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports_i.py",
+   "line": 764,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "\"Cash vs Account Split\",",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports_i.py",
+   "line": 1037,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "{\"label\": \"Expected Cash\", \"value_paise\": totals[\"cash_paise\"], \"kind\": \"money\"},",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports_i.py",
+   "line": 1266,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"cash_in_paise\", \"Cash received\", \"money\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports_i.py",
+   "line": 1270,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"cash_refund_paise\", \"Cash refunds\", \"money\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports_i.py",
+   "line": 1924,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"agreed_paise\", \"Agreed (Cash + Account)\", \"money\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports_i.py",
+   "line": 1942,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "\"purpose\": \"Discount given = list price \u2212 agreed price (Cash + Account). A record only \u2014 no money effect.\",",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports_v3.py",
+   "line": 258,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "NO_P5_PURPOSE = {\"Cash / Account / Other by period, mode and bank\": \"Account / Other by period, mode and bank\"}",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/reports_v3.py",
+   "line": 316,
+   "term": "P5",
+   "kind": "comment",
+   "text": "if not sees_p5(user):  # RC REQ-828: a viewer without P5 gets the same tile worded without it",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/reports_v3.py",
+   "line": 318,
+   "term": "P5",
+   "kind": "comment",
+   "text": "if str(out.get(\"caption\", \"\")).lower().startswith(\"cash in \u00b7 \"):  # shown as \"P5 mode in\" by the label layer",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/roznamcha.py",
+   "line": 133,
+   "term": "Cash",
+   "kind": "value",
+   "text": "by_mode, by_cat, by_project = {}, {\"Cash\": 0, \"Account\": 0, \"Other charges\": 0}, {}",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/roznamcha.py",
+   "line": 240,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "raise ApiError(409, f\"Cash in hand on {body.date} is only \u20b9{available / 100:,.2f}\", \"INSUFFICIENT_CASH\")",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/roznamcha.py",
+   "line": 270,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "409, f\"Cash in hand on {c['date']} is only \u20b9{available / 100:,.2f} \u2014 cannot undo\", \"INSUFFICIENT_CASH\"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/visits.py",
+   "line": 668,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "\"PRODID:-//KKT//Site Visits//EN\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/routers/waivers.py",
+   "line": 23,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "share: str | None = Field(default=None, pattern=\"^(Cash|Account)$\")",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/routers/waivers.py",
+   "line": 135,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "raise ApiError(422, \"Pick the Cash share, the Account share or one charge line\", \"VALIDATION_ERROR\")",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/seed.py",
+   "line": 41,
+   "term": "Cash",
+   "kind": "value",
+   "text": "(\"Cash\", \"CASH\", False),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/seed.py",
+   "line": 104,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "{\"name\": os.environ.get(\"COMPANY_NAME\") or \"KKT Constructions\", \"brand\": \"KKT\", \"short_code\": \"KKT\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/seed.py",
+   "line": 104,
+   "term": "KKT",
+   "kind": "value",
+   "text": "{\"name\": os.environ.get(\"COMPANY_NAME\") or \"KKT Constructions\", \"brand\": \"KKT\", \"short_code\": \"KKT\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/seed.py",
+   "line": 104,
+   "term": "KKT",
+   "kind": "value",
+   "text": "{\"name\": os.environ.get(\"COMPANY_NAME\") or \"KKT Constructions\", \"brand\": \"KKT\", \"short_code\": \"KKT\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/seed.py",
+   "line": 106,
+   "term": "KKT",
+   "kind": "value",
+   "text": "\"financial_year_start_month\": 4, \"receipt_prefix\": \"KKT\"},",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/seed.py",
+   "line": 150,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "\"name\": \"KKT Constructions\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/seed.py",
+   "line": 151,
+   "term": "KKT",
+   "kind": "value",
+   "text": "\"brand\": \"KKT\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/seed.py",
+   "line": 152,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "\"legal_name\": \"KKT Constructions Pvt. Ltd.\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/seed.py",
+   "line": 153,
+   "term": "KKT",
+   "kind": "value",
+   "text": "\"short_code\": \"KKT\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/seed.py",
+   "line": 161,
+   "term": "KKT",
+   "kind": "value",
+   "text": "\"receipt_prefix\": \"KKT\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/seed.py",
+   "line": 164,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "\"account_name\": \"KKT Constructions Pvt Ltd\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/seed.py",
+   "line": 297,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "\"account_name\": \"KKT Constructions Pvt Ltd\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/seed_phase2.py",
+   "line": 688,
+   "term": "Cash",
+   "kind": "value",
+   "text": "(\"Cash\", 800000),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/seed_phase2.py",
+   "line": 690,
+   "term": "Cash",
+   "kind": "value",
+   "text": "(\"Cash\", 500000),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/seed_phase2.py",
+   "line": 691,
+   "term": "Cash",
+   "kind": "value",
+   "text": "(\"Cash\", 1000000),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/seed_phase2.py",
+   "line": 693,
+   "term": "Cash",
+   "kind": "value",
+   "text": "(\"Cash\", 700000),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/seed_phase2.py",
+   "line": 694,
+   "term": "Cash",
+   "kind": "value",
+   "text": "(\"Cash\", 2000000),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/seed_phase2.py",
+   "line": 696,
+   "term": "Cash",
+   "kind": "value",
+   "text": "(\"Cash\", 1000000),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/seed_phase2.py",
+   "line": 744,
+   "term": "Cash",
+   "kind": "value",
+   "text": "[(\"Cash\", 1000000, \"CASH\"), (\"Account\", 1200000, \"NEFT_RTGS\")],",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/seed_phase2.py",
+   "line": 756,
+   "term": "Cash",
+   "kind": "value",
+   "text": "[(\"Account\", 3000000, \"LOAN_DISBURSEMENT\"), (\"Cash\", 600000, \"CASH\")],",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/seed_phase2.py",
+   "line": 768,
+   "term": "Cash",
+   "kind": "value",
+   "text": "[(\"Cash\", 1500000, \"CASH\"), (\"Account\", 1750000, \"NEFT_RTGS\")],",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/seed_phase2.py",
+   "line": 781,
+   "term": "Cash",
+   "kind": "value",
+   "text": "[(\"Cash\", 700000, \"CASH\"), (\"Account\", 1000000, \"NEFT_RTGS\")],",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/seed_phase2.py",
+   "line": 805,
+   "term": "Cash",
+   "kind": "value",
+   "text": "[(\"Cash\", 260000, \"CASH\"), (\"Account\", 500000, \"UPI\")],",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/seed_phase2.py",
+   "line": 817,
+   "term": "Cash",
+   "kind": "value",
+   "text": "[(\"Account\", 4500000, \"LOAN_DISBURSEMENT\"), (\"Cash\", 3750000, \"CASH\")],",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/seed_phase2.py",
+   "line": 855,
+   "term": "Cash",
+   "kind": "value",
+   "text": "p = await pay(bk, bday + timedelta(days=40), 400000, \"Cash\", \"CHEQUE\", status=\"Pending\")",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/seed_phase2.py",
+   "line": 867,
+   "term": "Cash",
+   "kind": "value",
+   "text": "p = await pay(bk, bday + timedelta(days=50), 250000, \"Cash\", \"CASH\")",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/seed_phase2.py",
+   "line": 945,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "\"remarks\": \"Cash deposited at SBI Boring Road\",",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/seed_phase3.py",
+   "line": 57,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "\"brand_name\": \"KKT Constructions\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/seed_phase3.py",
+   "line": 86,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "\"footer_text\": \"KKT Constructions Pvt. Ltd. is a RERA-registered real estate developer headquartered in Patna, Bihar.\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/seed_phase3.py",
+   "line": 109,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "\"seo_title\": \"KKT Constructions \u2014 Premium Apartments & Villas in Patna\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/seed_phase3.py",
+   "line": 266,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "\"Civil engineer from NIT Patna, Rajesh founded KKT Constructions in 1998 and has personally overseen every \"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/seed_phase3.py",
+   "line": 297,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "\"title\": \"About KKT Constructions\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/seed_phase3.py",
+   "line": 299,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "\"## Our story\\n\\nFounded in 1998 by Rajesh Kumar, KKT Constructions began with a single six-flat \"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/seed_phase3.py",
+   "line": 449,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "\"terraces.\\n\\nAt KKT \"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/seed_phase3.py",
+   "line": 540,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "\"author\": \"KKT Constructions\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/server.py",
+   "line": 613,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "\"KKT backend serving after %.2fs (uow=%s); background startup tasks running\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/server.py",
+   "line": 631,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "title=\"KKT Real Estate ERP\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/agreement.py",
+   "line": 1,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"Phase 3A REQ-531, 534\u2026539: the Agreement gate \u2014 card / readiness, \"Ask for full P5\", Agreement done (with the held",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/agreement.py",
+   "line": 53,
+   "term": "P5",
+   "kind": "comment",
+   "text": "p_net = max(0, P - (s.get(\"cash_waived_paise\") or 0))  # a P5 waiver reduces P left",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/agreement.py",
+   "line": 168,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"REQ-531: one P5 bill for the unbilled P5 (P \u2212 P5 billed). No Account bill.\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/agreement.py",
+   "line": 168,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"REQ-531: one P5 bill for the unbilled P5 (P \u2212 P5 billed). No Account bill.\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/agreement.py",
+   "line": 168,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"REQ-531: one P5 bill for the unbilled P5 (P \u2212 P5 billed). No Account bill.\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/agreement.py",
+   "line": 174,
+   "term": "P5",
+   "kind": "shown",
+   "text": "raise ApiError(409, \"P5 balance was already asked for\", \"ALREADY_ASKED\")",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/agreement.py",
+   "line": 178,
+   "term": "P5",
+   "kind": "shown",
+   "text": "raise ApiError(409, \"All of P5 is already billed\", \"NOTHING_TO_RAISE\")",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/agreement.py",
+   "line": 181,
+   "term": "P5",
+   "kind": "shown",
+   "text": "out = {\"cash_paise\": amount, \"account_paise\": 0, \"due_date\": due.isoformat(), \"name\": \"P5 balance before agreement\"}",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/agreement.py",
+   "line": 189,
+   "term": "P5",
+   "kind": "shown",
+   "text": "raise ApiError(409, \"P5 balance was already asked for\", \"ALREADY_ASKED\")",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/agreement.py",
+   "line": 199,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"REQ-537 amounts: (P5 bill from the P5 advance, catch-up P5 part, catch-up Account part).\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/agreement.py",
+   "line": 199,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"REQ-537 amounts: (P5 bill from the P5 advance, catch-up P5 part, catch-up Account part).\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/agreement.py",
+   "line": 199,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"REQ-537 amounts: (P5 bill from the P5 advance, catch-up P5 part, catch-up Account part).\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/agreement.py",
+   "line": 209,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"REQ-536: only the Owner / Super Admin may override the P5 gate (a role, not a grantable permission).\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/agreement.py",
+   "line": 214,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"REQ-535\u2026538: Agreement done. Blocked while P5 is left (p5_first) unless the owner overrides with a reason.\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/agreement.py",
+   "line": 234,
+   "term": "P5",
+   "kind": "shown",
+   "text": "f\"P5 {fmt_inr(c['p5_left_paise'])} is still to be received \u2014 the agreement can be done only after the \"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/agreement.py",
+   "line": 235,
+   "term": "P5",
+   "kind": "shown",
+   "text": "\"full P5 is cleared\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/agreement.py",
+   "line": 275,
+   "term": "P5",
+   "kind": "shown",
+   "text": "created.append(await _insert_bill(b, user, \"P5 balance at agreement\", \"p5_balance\", p5_bill, 0, due))",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/agreement.py",
+   "line": 356,
+   "term": "P5",
+   "kind": "shown",
+   "text": "out.append({\"tone\": \"red\", \"text\": f\"P5 {fmt_inr(f['p5_left_paise'])} left before agreement\"})",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/agreement.py",
+   "line": 378,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"P5 / Account billed per p5_first booking (plan + rule bills), one aggregate.\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/agreement.py",
+   "line": 447,
+   "term": "P5",
+   "kind": "comment",
+   "text": "if f[\"rule\"] == BR.P5_FIRST:  # the gate's counts / held / alerts are about P5-first bookings only",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/agreement.py",
+   "line": 495,
+   "term": "P5",
+   "kind": "value",
+   "text": "(\"P5\", \"p5_net_paise\"),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/agreement.py",
+   "line": 496,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(\"P5 received\", \"p5_received_paise\"),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/agreement.py",
+   "line": 497,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(\"P5 left\", \"p5_left_paise\"),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/allocation.py",
+   "line": 2,
+   "term": "P5",
+   "kind": "comment",
+   "text": "Instalment share bucket comes from the mode (P5 mode \u2192 P5 share only, else Account); charge lines (GST included) are Account only.",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/allocation.py",
+   "line": 2,
+   "term": "P5",
+   "kind": "comment",
+   "text": "Instalment share bucket comes from the mode (P5 mode \u2192 P5 share only, else Account); charge lines (GST included) are Account only.",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/allocation.py",
+   "line": 32,
+   "term": "Cash",
+   "kind": "value",
+   "text": "open_p = d[\"_open_cash\"] if bucket == \"Cash\" else d[\"_open_account\"]",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/allocation.py",
+   "line": 91,
+   "term": "Cash",
+   "kind": "comment",
+   "text": "\"\"\"{Cash: paise, Account: paise, lines: {line_id: paise}} from an allocation list.\"\"\"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/allocation.py",
+   "line": 92,
+   "term": "Cash",
+   "kind": "value",
+   "text": "parts = {\"Cash\": 0, \"Account\": 0, \"lines\": {}}",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/billing_rule.py",
+   "line": 4,
+   "term": "P5",
+   "kind": "comment",
+   "text": "dues_engine.next_raise, untouched. \"p5_first\": before the agreement Account is billed to 10 % of A and P5 takes the",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/billing_rule.py",
+   "line": 5,
+   "term": "P5",
+   "kind": "comment",
+   "text": "rest of the stage first; 3O (REQ-651): once P5 is fully billed the rest of each stage overflows to Account, so nothing",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/billing_rule.py",
+   "line": 6,
+   "term": "P5",
+   "kind": "comment",
+   "text": "is ever held \u2014 those Account bills carry REMARK. After the agreement each new increase fills P5 first, then Account.",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/billing_rule.py",
+   "line": 33,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"p5_first: (P5 to raise now, Account to raise now, held after this raise \u2014 always 0 since 3O) at cumulative",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/billing_rule.py",
+   "line": 41,
+   "term": "P5",
+   "kind": "comment",
+   "text": "a_t = min(max(min(pct_of(A, s), cap(A)), T - P), A)  # 3O: overflow to Account once P5 is fully billed",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/billing_rule.py",
+   "line": 67,
+   "term": "P5",
+   "kind": "shown",
+   "text": "f\"Before agreement: Account stays at {inr(cap(booking['account_agreed_paise']))} until P5 is fully billed; \"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/billing_rule.py",
+   "line": 80,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"P5 / Account billed so far by the plan and the rule bills (manual / bounce / other-charge bills excluded).\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/billing_rule.py",
+   "line": 90,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"p5_first planned (P5, Account) per stage from nothing billed, before the agreement (allotment letter, portal).\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/breakdown.py",
+   "line": 5,
+   "term": "Cash",
+   "kind": "comment",
+   "text": "(\"stage\" timing) so Cash/Account buckets keep splitting the agreement value exactly as before.\"\"\"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/cash_position.py",
+   "line": 1,
+   "term": "Cash",
+   "kind": "comment",
+   "text": "\"\"\"Cash-in-hand position (leaf service: no routers imports).\"\"\"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/company_home.py",
+   "line": 17,
+   "term": "KKT",
+   "kind": "comment",
+   "text": "\"\"\"platform.home_company_id (the KKT company) \u2014 replaces every companies.find_one({}).\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/company_home.py",
+   "line": 40,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "\"wording_profile\": \"KKT classic\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/company_home.py",
+   "line": 45,
+   "term": "KKT",
+   "kind": "comment",
+   "text": "\"\"\"REQ-1001: company profile fields with the KKT defaults (field-only, once; IST code paths are not changed).\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/company_indexes.py",
+   "line": 3,
+   "term": "KKT",
+   "kind": "comment",
+   "text": "index is built first; the old one is dropped only once the new one exists. KKT's counters are the same documents, so",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/company_signup.py",
+   "line": 2,
+   "term": "KKT",
+   "kind": "comment",
+   "text": "The new company gets roles/masters from the code-defined template (services.company_template) \u2014 never read from KKT's DB.\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/definitions.py",
+   "line": 336,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "\"name\": \"Cash in hand (Roznamcha)\",",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/definitions.py",
+   "line": 503,
+   "term": "Cash",
+   "kind": "comment",
+   "text": "\"\"\"(lines, unpaid) per share \u2014 Cash, Account, other-charge parts \u2014 billed on or before billed_by (None = all).\"\"\"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/definitions.py",
+   "line": 667,
+   "term": "Cash",
+   "kind": "comment",
+   "text": "# ---------- Cash / Account / Other split of receipts (Phase 1 F-3) ----------",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/definitions.py",
+   "line": 668,
+   "term": "Cash",
+   "kind": "value",
+   "text": "SPLIT_KEYS = (\"Cash\", \"Account\", \"Other\")",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/definitions.py",
+   "line": 700,
+   "term": "Cash",
+   "kind": "comment",
+   "text": "\"\"\"$group stage over receipt_parts_stages(): per key \u2192 Cash/Account/Other paise, total paise, receipt count.\"\"\"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/definitions.py",
+   "line": 712,
+   "term": "Cash",
+   "kind": "comment",
+   "text": "\"\"\"Python twin of receipt_parts_stages() for one receipt: {Cash, Account, Other} paise.\"\"\"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/definitions.py",
+   "line": 723,
+   "term": "Cash",
+   "kind": "comment",
+   "text": "\"\"\"THE Cash / Account / Other split of the receipts matching `match` (callers add status Cleared), grouped by `key`.\"\"\"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/discount.py",
+   "line": 2,
+   "term": "Cash",
+   "kind": "comment",
+   "text": "booking's flat_snapshot) \u2212 agreed total (Cash + Account). A record only \u2014 it never feeds agreement, shares, bills, GST or",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/doc_series.py",
+   "line": 1,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"R0 REQ-483: gap-free per-FY document series for receipts (P5 mode \u2192 P5 receipt; every other method \u2192 tax invoice).",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/doc_series.py",
+   "line": 1,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"R0 REQ-483: gap-free per-FY document series for receipts (P5 mode \u2192 P5 receipt; every other method \u2192 tax invoice).",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/doc_series.py",
+   "line": 12,
+   "term": "P5",
+   "kind": "shown",
+   "text": "\"p5\": (\"p5_receipt_number_format\", \"P5/{FY}/{SEQ}\"),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/doc_series.py",
+   "line": 51,
+   "term": "KKT",
+   "kind": "value",
+   "text": "number = fmt.replace(\"{PREFIX}\", company.get(\"receipt_prefix\") or \"KKT\").replace(\"{FY}\", fy)",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/dues_engine.py",
+   "line": 162,
+   "term": "Cash",
+   "kind": "comment",
+   "text": "\"\"\"Cash / account the next installment raises from cumulative `cum` \u2014 the posting's own telescoping maths.\"\"\"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/dues_engine.py",
+   "line": 175,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"3A: the stage split under the booking's billing rule. `billed` = [P5, Account] billed so far, updated in place.",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/elite/payment_docs.py",
+   "line": 1,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"R0-C (REQ-484\u2026487, 490): the Elite tax invoice-cum-receipt and P5 receipt \u2014 one page each, generated on demand,",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/elite/payment_docs.py",
+   "line": 293,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(\"Total P5 mode\", tt[\"total_p5\"]),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/elite/payment_docs.py",
+   "line": 321,
+   "term": "P5",
+   "kind": "shown",
+   "text": "pg = Page(f\"P5 receipt {j['number']['number']}\")",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/elite/payment_docs.py",
+   "line": 325,
+   "term": "P5",
+   "kind": "shown",
+   "text": "\"P5 RECEIPT\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/elite/payment_docs.py",
+   "line": 328,
+   "term": "P5",
+   "kind": "shown",
+   "text": "[(\"Payment mode\", \"P5 mode\"), (\"Booking\", b.get(\"booking_number\", \"\"))],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/elite/payment_docs.py",
+   "line": 340,
+   "term": "P5",
+   "kind": "shown",
+   "text": "p.get(\"allocations\") or [{\"name\": \"P5 payment\", \"amount_paise\": p[\"amount_paise\"], \"kind\": \"FLAT_VALUE\"}]",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/elite/payment_docs.py",
+   "line": 345,
+   "term": "P5",
+   "kind": "shown",
+   "text": "a.get(\"name\") if a.get(\"kind\") != \"ADVANCE\" else \"P5 advance (no open bill)\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/elite/payment_docs.py",
+   "line": 362,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(\"P5 bills raised\", s.get(\"cash_order_raised_paise\", 0)),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/elite/payment_docs.py",
+   "line": 363,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(\"P5 received\", s.get(\"cash_paid_paise\", 0)),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/elite/payment_docs.py",
+   "line": 364,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(\"P5 balance\", s.get(\"cash_due_paise\", 0)),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/elite/payment_docs.py",
+   "line": 376,
+   "term": "P5",
+   "kind": "shown",
+   "text": "return render_p5(j), f\"P5-receipt-{j['number']['number'].replace('/', '-')}.pdf\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/elite/style.py",
+   "line": 53,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "self.c.setAuthor(\"KKT Constructions\")",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/elite/style.py",
+   "line": 54,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "self.c.setCreator(\"KKT ERP \u2014 Elite\")",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/hard_purge.py",
+   "line": 13,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "EXPLICIT = {\"customers\": {\"CUST-2627-0085\"}, \"bookings\": {\"BK-2627-0030\"}, \"payments\": {\"KKT/2627/00590\"},",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/history.py",
+   "line": 2,
+   "term": "P5",
+   "kind": "comment",
+   "text": "cursor pages (never a full load), privacy that follows the viewer (P5 / KYC / secrets), server-side only.\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/history.py",
+   "line": 16,
+   "term": "P5",
+   "kind": "comment",
+   "text": "# Rows about a P5-only record (a P5-mode receipt, a contra entry, a P5 number / question) are never sent to a",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/history.py",
+   "line": 16,
+   "term": "P5",
+   "kind": "comment",
+   "text": "# Rows about a P5-only record (a P5-mode receipt, a contra entry, a P5 number / question) are never sent to a",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/history.py",
+   "line": 16,
+   "term": "P5",
+   "kind": "comment",
+   "text": "# Rows about a P5-only record (a P5-mode receipt, a contra entry, a P5 number / question) are never sent to a",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/history.py",
+   "line": 17,
+   "term": "P5",
+   "kind": "comment",
+   "text": "# viewer without P5; the same filter is used by list, count, record, around, detail and exports.",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/history.py",
+   "line": 19,
+   "term": "Cash",
+   "kind": "value",
+   "text": "{\"after.payment_mode_name\": \"Cash\"},",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/history.py",
+   "line": 20,
+   "term": "Cash",
+   "kind": "value",
+   "text": "{\"before.payment_mode_name\": \"Cash\"},",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/history.py",
+   "line": 24,
+   "term": "Cash",
+   "kind": "value",
+   "text": "{\"after.share\": \"Cash\"},",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/history.py",
+   "line": 25,
+   "term": "P5",
+   "kind": "shown",
+   "text": "{\"record_label\": {\"$regex\": \"^P5\"}},",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/history.py",
+   "line": 418,
+   "term": "P5",
+   "kind": "comment",
+   "text": "return None  # fail closed: a label that still hints at P5 hides the row",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/integrity.py",
+   "line": 474,
+   "term": "Cash",
+   "kind": "value",
+   "text": "cash_paid, acc_paid = agg.get(\"Cash\", 0), agg.get(\"Account\", 0)",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/integrity.py",
+   "line": 482,
+   "term": "Cash",
+   "kind": "value",
+   "text": "if cash_paid > await share_cap(bk, \"Cash\") or acc_paid > await share_cap(bk, \"Account\"):",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/invariants.py",
+   "line": 39,
+   "term": "Cash",
+   "kind": "comment",
+   "text": "# a Mixed payout keeps one number across its per-bucket rows (parent = Cash, children = Account / Other)",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/ledger.py",
+   "line": 121,
+   "term": "Cash",
+   "kind": "value",
+   "text": "self.waived = {\"Cash\": 0, \"Account\": 0, \"Other\": 0}",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/ledger.py",
+   "line": 135,
+   "term": "Cash",
+   "kind": "value",
+   "text": "if category == \"Cash\":",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/ledger.py",
+   "line": 226,
+   "term": "Cash",
+   "kind": "value",
+   "text": "if category == \"Cash\":",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/ledger.py",
+   "line": 376,
+   "term": "Cash",
+   "kind": "value",
+   "text": "cash_jama_paise=sum(r[\"jama_paise\"] for r in rows if r[\"category\"] == \"Cash\"),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/ledger.py",
+   "line": 382,
+   "term": "Cash",
+   "kind": "value",
+   "text": "cash_waived_paise=acc.waived[\"Cash\"],",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/ledger.py",
+   "line": 606,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(\"P5 mode\", d.get(\"cash_demand_paise\", 0), pp[\"cash_paid_paise\"], pp[\"cash_open_paise\"]),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/ledger.py",
+   "line": 630,
+   "term": "Cash",
+   "kind": "value",
+   "text": "agreed = booking[\"cash_agreed_paise\"] if cat == \"Cash\" else booking[\"account_agreed_paise\"]",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/ledger.py",
+   "line": 631,
+   "term": "Cash",
+   "kind": "value",
+   "text": "k = \"cash_demand_paise\" if cat == \"Cash\" else \"account_demand_paise\"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/ledgers.py",
+   "line": 1,
+   "term": "Cash",
+   "kind": "comment",
+   "text": "\"\"\"Three ledgers per booking (Cash / Account / Other charges) + combined, derived from `ledger_entries` (which `ledger.rebuild`",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/ledgers.py",
+   "line": 15,
+   "term": "Cash",
+   "kind": "value",
+   "text": "t in (\"PAYMENT\", \"REVERSAL\", \"REFUND\", \"WAIVER\", \"WAIVER_REVERSAL\") and e.get(\"category\") == \"Cash\"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/ledgers.py",
+   "line": 37,
+   "term": "Cash",
+   "kind": "value",
+   "text": "udhar, jama = e.get(\"udhar_cash_paise\", 0), (e.get(\"jama_paise\", 0) if e.get(\"category\") == \"Cash\" else 0)",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/money_ops.py",
+   "line": 177,
+   "term": "Cash",
+   "kind": "value",
+   "text": "\"split\": {\"Cash\": cash_part, \"Account\": acc_part, \"Other\": oc_part},",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/money_ops.py",
+   "line": 255,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "f\"Cash in hand on {body['paid_date']} is \u20b9{avail / 100:,.0f}; refund \u20b9{rf['amount_paise'] / 100:,.0f} exceeds it \u2014 pay by bank \"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/money_ops.py",
+   "line": 269,
+   "term": "Cash",
+   "kind": "value",
+   "text": "\"Cash\"",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/money_ops.py",
+   "line": 270,
+   "term": "Cash",
+   "kind": "value",
+   "text": "if rf[\"split\"][\"Cash\"] >= rf[\"amount_paise\"]",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/money_ops.py",
+   "line": 289,
+   "term": "Cash",
+   "kind": "value",
+   "text": "\"bucket\": \"Cash\",",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/money_ops.py",
+   "line": 290,
+   "term": "Cash",
+   "kind": "value",
+   "text": "\"amount_paise\": rf[\"split\"][\"Cash\"],",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/money_ops.py",
+   "line": 349,
+   "term": "P5",
+   "kind": "comment",
+   "text": "if BR.rule_of(booking) == BR.P5_FIRST:  # 3A: re-split to the rule's targets (P5 first) instead of the same %",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/money_ops.py",
+   "line": 356,
+   "term": "P5",
+   "kind": "comment",
+   "text": "if any(d.get(\"source\") == \"p5_balance\" for d in demands):  # \"Ask for full P5\" already billed all of P5",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/money_ops.py",
+   "line": 356,
+   "term": "P5",
+   "kind": "comment",
+   "text": "if any(d.get(\"source\") == \"p5_balance\" for d in demands):  # \"Ask for full P5\" already billed all of P5",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/p5_label.py",
+   "line": 1,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"REQ-441: the visible word for the off-book share / payment method is \"P5 mode\" (labels only \u2014 stored values unchanged).\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/p5_label.py",
+   "line": 6,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(r\"\\bcash[ -]+vs\\.?[ -]+account\\b\", \"P5 mode vs Account\"),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/p5_label.py",
+   "line": 7,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(r\"\\bcash[ -]in[ -]hand\\b\", \"P5 in hand\"),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/p5_label.py",
+   "line": 8,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(r\"\\bopening cash\\b\", \"Opening P5\"),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/p5_label.py",
+   "line": 9,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(r\"\\bclosing cash\\b\", \"Closing P5\"),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/p5_label.py",
+   "line": 10,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(r\"\\bcash (?:day ?book|book)\\b\", \"P5 day book\"),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/p5_label.py",
+   "line": 13,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(r\"\\bnon-cash\\b\", \"non-P5 mode\"),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/p5_label.py",
+   "line": 14,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(r\"\\bcash mode\\b\", \"P5 mode\"),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/p5_label.py",
+   "line": 15,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(r\"\\bP5 mode mode\\b\", \"P5 mode\"),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/p5_label.py",
+   "line": 16,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(r\"\\bcash\\b\", \"P5 mode\"),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/p5_label.py",
+   "line": 24,
+   "term": "P5",
+   "kind": "value",
+   "text": "if rep[0].isalpha() and rep[0].isupper() != m.group(0)[0].isupper() and not rep.startswith(\"P5\"):",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/p5_label.py",
+   "line": 37,
+   "term": "P5",
+   "kind": "shown",
+   "text": "return text.replace(\"P5 mode mode\", \"P5 mode\")",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/p5_label.py",
+   "line": 37,
+   "term": "P5",
+   "kind": "shown",
+   "text": "return text.replace(\"P5 mode mode\", \"P5 mode\")",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/pdf.py",
+   "line": 233,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "c.setCreator(\"KKT ERP\")",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/pdf.py",
+   "line": 249,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "out.add_metadata({\"/Producer\": \"KKT ERP\", \"/CreationDate\": \"D:20200101000000Z\", \"/ModDate\": \"D:20200101000000Z\"})",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/pdf.py",
+   "line": 270,
+   "term": "KKT",
+   "kind": "comment",
+   "text": "\"\"\"Deterministic PNG of the KKT monogram (gold mark on royal black), same geometry as frontend/public/kkt-monogram.svg.\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/pdf.py",
+   "line": 323,
+   "term": "KKT",
+   "kind": "value",
+   "text": "author=self.company.get(\"legal_name\") or self.company.get(\"name\", \"KKT\"),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/pdf.py",
+   "line": 325,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "creator=\"KKT ERP\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/pdf.py",
+   "line": 355,
+   "term": "KKT",
+   "kind": "value",
+   "text": "canvas.drawString(x, y - 3 * mm, c.get(\"legal_name\") or c.get(\"name\") or \"KKT\")",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/pdf.py",
+   "line": 418,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "or f\"{c.get('name', 'KKT')} \u00b7 Computer-generated document, no signature required unless stamped.\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/pdf.py",
+   "line": 613,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "company or {\"name\": \"KKT Constructions\"},",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/pdf_builders.py",
+   "line": 18,
+   "term": "P5",
+   "kind": "comment",
+   "text": "p[\"document_number\"] = (dn or {}).get(\"number\")  # 3D REQ-627: the official invoice / P5 receipt number",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/pdf_builders.py",
+   "line": 200,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "[\"Cash paid (cum)\", \"Account paid (cum)\", \"Cash due\", \"Account due\", \"Total due\", \"Charges due\"],",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/pdf_builders.py",
+   "line": 200,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "[\"Cash paid (cum)\", \"Account paid (cum)\", \"Cash due\", \"Account due\", \"Total due\", \"Charges due\"],",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/pdf_builders.py",
+   "line": 270,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "[\"Cash component\", _pdf.inr(dm[\"cash_demand_paise\"]), j.get(\"cash_in_words\", \"\")],",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/pdf_builders.py",
+   "line": 278,
+   "term": "Cash",
+   "kind": "value",
+   "text": "(\"Cash\", _pdf.inr(dm[\"cash_demand_paise\"])),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/pdf_builders.py",
+   "line": 393,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "[\"Total (before GST)\", \"Cash component\", \"Account component\", \"Revisions\"],",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/pdf_builders.py",
+   "line": 415,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "[\"#\", \"Milestone\", \"Cum %\", \"Cash demand\", \"Account demand\", \"Total\", \"Due date\", \"Paid\", \"Balance\", \"Status\"],",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/pdf_builders.py",
+   "line": 506,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "[\"Order raised\", \"Paid\", \"Cash due\", \"Account due\", \"Charges due\", \"Total due\", \"Pending cheques\"],",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/pdf_builders.py",
+   "line": 548,
+   "term": "P5",
+   "kind": "comment",
+   "text": "extra = [  # bills outside the plan (e.g. \"P5 balance before agreement\") are bills too",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/pdf_builders.py",
+   "line": 590,
+   "term": "P5",
+   "kind": "shown",
+   "text": "[\"#\", \"Stage\", \"Stage %\", \"Cum %\", \"P5 mode\", \"Account\", \"Total\"],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/pdf_builders.py",
+   "line": 842,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "(\"Cash component\", _pdf.inr(b[\"cash_agreed_paise\"])),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/platform.py",
+   "line": 18,
+   "term": "KKT",
+   "kind": "comment",
+   "text": "\"/api/admin/docs\",  # the product's technical / owner documentation (names KKT's demo accounts)",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/price_booking.py",
+   "line": 3,
+   "term": "P5",
+   "kind": "comment",
+   "text": "Everything goes through the payment plan: P5 mode bills = plan % \u00d7 P5 (cash bucket, no GST); Account bills = plan % \u00d7",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/price_booking.py",
+   "line": 3,
+   "term": "P5",
+   "kind": "comment",
+   "text": "Everything goes through the payment plan: P5 mode bills = plan % \u00d7 P5 (cash bucket, no GST); Account bills = plan % \u00d7",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/price_model.py",
+   "line": 3,
+   "term": "P5",
+   "kind": "comment",
+   "text": "Total (before GST) = Flat after discount + Parking + Maintenance + Other costs = P5 mode + Account.",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/price_model.py",
+   "line": 5,
+   "term": "P5",
+   "kind": "comment",
+   "text": "(off unless switched on; 18 % when on). Total agreement value = Account + all GST that is on; Total P5 mode = P5 mode;",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/price_model.py",
+   "line": 5,
+   "term": "P5",
+   "kind": "comment",
+   "text": "(off unless switched on; 18 % when on). Total agreement value = Account + all GST that is on; Total P5 mode = P5 mode;",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/price_model.py",
+   "line": 6,
+   "term": "P5",
+   "kind": "comment",
+   "text": "Total deal value = P5 + agreement.\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/price_model.py",
+   "line": 122,
+   "term": "P5",
+   "kind": "shown",
+   "text": "raise ApiError(422, \"Type the P5 mode amount (0 is allowed)\", \"P5_MISSING\")",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/price_model.py",
+   "line": 126,
+   "term": "P5",
+   "kind": "shown",
+   "text": "raise ApiError(422, \"P5 mode + Account must add up to Total (before GST)\", \"SPLIT_MISMATCH\")",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/price_model.py",
+   "line": 128,
+   "term": "P5",
+   "kind": "shown",
+   "text": "raise ApiError(422, \"P5 mode can't be more than Total (before GST)\", \"SPLIT_MISMATCH\")",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/price_model.py",
+   "line": 191,
+   "term": "P5",
+   "kind": "comment",
+   "text": "\"\"\"REQ-440 / REQ-419: Total deal value / Total agreement value / Total P5 mode (paise) for any booking.\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/rbac.py",
+   "line": 31,
+   "term": "P5",
+   "kind": "comment",
+   "text": "defaults_applied); a code the Owner removed (e.g. P5 from Accounts) stays removed across every restart.",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/report_access.py",
+   "line": 2,
+   "term": "P5",
+   "kind": "comment",
+   "text": "shared code(s). Existing roles therefore keep exactly what they open today; P5-gated reports have no own code.\"\"\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/report_access.py",
+   "line": 43,
+   "term": "P5",
+   "kind": "identifier",
+   "text": "P5 = {\"reports.cash_vs_account.view\", \"reports.cash_vs_account.export\"}",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/report_access.py",
+   "line": 63,
+   "term": "P5",
+   "kind": "identifier",
+   "text": "return shared, (None if set(shared) & P5 else classic_code(rid))",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/report_access.py",
+   "line": 75,
+   "term": "P5",
+   "kind": "identifier",
+   "text": "own = None if {spec[\"permission\"], spec[\"export_permission\"]} & P5 else classic_code(key, \"export\")",
+   "since": "MC0 map"
+  },
+  {
+   "file": "backend/services/trends.py",
+   "line": 128,
+   "term": "Cash",
+   "kind": "value",
+   "text": "for c in (\"Cash\", \"Account\", \"Other\"):",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/validators.py",
+   "line": 100,
+   "term": "Cash",
+   "kind": "value",
+   "text": "\"payment_category\": {\"enum\": [\"Cash\", \"Account\", None]},",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/waivers.py",
+   "line": 2,
+   "term": "Cash",
+   "kind": "comment",
+   "text": "(never a receipt \u2014 not in Roznamcha / Collections). Instalment waivers are at share level (Cash / Account) and settle",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/waivers.py",
+   "line": 26,
+   "term": "Cash",
+   "kind": "value",
+   "text": "return max(s.get(\"cash_due_paise\" if target[\"share\"] == \"Cash\" else \"account_due_paise\", 0), 0)",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/waivers.py",
+   "line": 35,
+   "term": "Cash",
+   "kind": "value",
+   "text": "if target[\"kind\"] == \"share\" and target[\"share\"] == \"Cash\":",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/waivers.py",
+   "line": 36,
+   "term": "Cash",
+   "kind": "value",
+   "text": "return [{\"bucket\": \"Cash\", \"amount_paise\": amount}], {\"gst_paise\": 0, \"text\": \"Cash share \u2014 no GST\"}",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "backend/services/waivers.py",
+   "line": 36,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "return [{\"bucket\": \"Cash\", \"amount_paise\": amount}], {\"gst_paise\": 0, \"text\": \"Cash share \u2014 no GST\"}",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "frontend/src/components/booking/AgreementCard.jsx",
+   "line": 79,
+   "term": "P5",
+   "kind": "shown",
+   "text": "Ask for full P5",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/booking/AgreementCard.jsx",
+   "line": 99,
+   "term": "P5",
+   "kind": "shown",
+   "text": "<Fact label=\"P5 total\" value={r(c.p5_net_paise)} testId=\"agreement-p5-total\" />",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/booking/AgreementCard.jsx",
+   "line": 101,
+   "term": "P5",
+   "kind": "shown",
+   "text": "label=\"P5 received (cleared)\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/booking/AgreementCard.jsx",
+   "line": 105,
+   "term": "P5",
+   "kind": "shown",
+   "text": "<Fact label=\"P5 left\" value={r(c.p5_left_paise)} testId=\"agreement-p5-left\" strong />",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/booking/AgreementCard.jsx",
+   "line": 172,
+   "term": "P5",
+   "kind": "shown",
+   "text": "<SheetTitle>Ask for full P5</SheetTitle>",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/booking/AgreementCard.jsx",
+   "line": 174,
+   "term": "P5",
+   "kind": "shown",
+   "text": "One P5 bill for the P5 not yet billed. No Account bill.",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/booking/AgreementCard.jsx",
+   "line": 174,
+   "term": "P5",
+   "kind": "shown",
+   "text": "One P5 bill for the P5 not yet billed. No Account bill.",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/booking/AgreementCard.jsx",
+   "line": 178,
+   "term": "P5",
+   "kind": "shown",
+   "text": "<Fact label=\"P5 bill\" value={r(amount)} testId=\"ask-full-p5-amount\" strong />",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/booking/AgreementCard.jsx",
+   "line": 190,
+   "term": "P5",
+   "kind": "shown",
+   "text": "Raise P5 bill",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/booking/AgreementCard.jsx",
+   "line": 259,
+   "term": "P5",
+   "kind": "shown",
+   "text": "? `P5 ${r(c.p5_left_paise)} is still to be received \u2014 the agreement can be done only after the full P5 is cleared`",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/booking/AgreementCard.jsx",
+   "line": 259,
+   "term": "P5",
+   "kind": "shown",
+   "text": "? `P5 ${r(c.p5_left_paise)} is still to be received \u2014 the agreement can be done only after the full P5 is cleared`",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/booking/AgreementCard.jsx",
+   "line": 260,
+   "term": "P5",
+   "kind": "shown",
+   "text": ": needOverride && \"Write why the agreement is done before full P5\";",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/booking/AgreementCard.jsx",
+   "line": 299,
+   "term": "P5",
+   "kind": "shown",
+   "text": "<Fact label=\"P5 left\" value={r(c.p5_left_paise)} testId=\"form-p5-left\" strong />",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/booking/AgreementCard.jsx",
+   "line": 309,
+   "term": "P5",
+   "kind": "identifier",
+   "text": "P5 {r(c.p5_left_paise)} is still to be received \u2014 the agreement can be done",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/booking/AgreementCard.jsx",
+   "line": 310,
+   "term": "P5",
+   "kind": "shown",
+   "text": "only after the full P5 is cleared.",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/booking/AgreementCard.jsx",
+   "line": 433,
+   "term": "P5",
+   "kind": "shown",
+   "text": "<li>P5 bill {r(pre.p5_bill_paise)} \u2014 settled from the P5 already paid</li>",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/booking/AgreementCard.jsx",
+   "line": 433,
+   "term": "P5",
+   "kind": "identifier",
+   "text": "<li>P5 bill {r(pre.p5_bill_paise)} \u2014 settled from the P5 already paid</li>",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/booking/MoneyStrip.jsx",
+   "line": 57,
+   "term": "P5",
+   "kind": "shown",
+   "text": "[\"P5 mode\", \"cash\", s.cash_paid, s.cash_bill_raised],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/booking/PriceCard3J.jsx",
+   "line": 139,
+   "term": "P5",
+   "kind": "shown",
+   "text": "? { code: \"P5_MISSING\", message: \"Type the P5 mode amount (0 is allowed)\" }",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/booking/PriceCard3J.jsx",
+   "line": 258,
+   "term": "P5",
+   "kind": "shown",
+   "text": "P5 mode \u20b9",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/booking/PriceCard3J.jsx",
+   "line": 328,
+   "term": "P5",
+   "kind": "shown",
+   "text": "[\"Total P5 mode\", res?.total_p5, \"price-total-p5\"],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/booking/WaiversPanel.jsx",
+   "line": 34,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "value: \"share:Cash\",",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "frontend/src/components/booking/WaiversPanel.jsx",
+   "line": 35,
+   "term": "P5",
+   "kind": "shown",
+   "text": "label: \"P5 mode share\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/common/BookingOps.jsx",
+   "line": 169,
+   "term": "P5",
+   "kind": "shown",
+   "text": "Posts a contra row in the bucket the money came from and a P5-out/bank-out line in the",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/common/CommandPalette.jsx",
+   "line": 80,
+   "term": "P5",
+   "kind": "shown",
+   "text": "\"Report \u00b7 P5 mode vs Account Split\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/common/LedgerTable.jsx",
+   "line": 23,
+   "term": "P5",
+   "kind": "shown",
+   "text": "[\"cash\", \"P5 mode\"],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/common/LedgerTable.jsx",
+   "line": 69,
+   "term": "Cash",
+   "kind": "value",
+   "text": "received = r.category === \"Cash\" ? r.received || 0 : 0;",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "frontend/src/components/common/PaymentSchedule.jsx",
+   "line": 22,
+   "term": "P5",
+   "kind": "comment",
+   "text": "// 3D: the same split the booking will bill (services/billing_rule.step before agreement for P5-first)",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/common/PaymentSchedule.jsx",
+   "line": 65,
+   "term": "P5",
+   "kind": "shown",
+   "text": "<th className=\"py-1 pr-2 text-right\">P5 mode</th>",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/common/PaymentSchedule.jsx",
+   "line": 87,
+   "term": "P5",
+   "kind": "shown",
+   "text": "`Before agreement: Account stays at ${inr(pctOf(account, 10))} until P5 is fully billed; ` +",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/common/PaymentSchedule.jsx",
+   "line": 97,
+   "term": "P5",
+   "kind": "comment",
+   "text": "// 3O REQ-654: the one line that explains P5-first before the agreement (replaces \"held until agreement\")",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/common/PaymentSchedule.jsx",
+   "line": 162,
+   "term": "P5",
+   "kind": "shown",
+   "text": "<th className=\"px-3 py-2 text-right\">P5 mode</th>",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/common/RoleWidgets.jsx",
+   "line": 150,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "Cash: r.Cash_paise / 100,",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "frontend/src/components/common/RoleWidgets.jsx",
+   "line": 177,
+   "term": "Cash",
+   "kind": "value",
+   "text": "<Bar dataKey=\"Cash\" fill=\"var(--text-1)\" radius={[3, 3, 0, 0]} />",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "frontend/src/components/common/ThreeTotals.jsx",
+   "line": 9,
+   "term": "P5",
+   "kind": "shown",
+   "text": "[\"Total P5 mode\", t.total_p5_paise, \"p5\"],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/common/booking-ops/TransferSteps.jsx",
+   "line": 84,
+   "term": "P5",
+   "kind": "shown",
+   "text": "<Field label=\"P5 mode %\" hint={`current ${curPct}%`}>",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/common/booking-ops/TransferSteps.jsx",
+   "line": 95,
+   "term": "P5",
+   "kind": "shown",
+   "text": "<Field label=\"P5 mode amount \u20b9\">",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/common/booking-ops/TransferSteps.jsx",
+   "line": 114,
+   "term": "P5",
+   "kind": "shown",
+   "text": "? `P5 mode share ${inr(newCash / 100)} is below P5 mode already received ` +",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/common/booking-ops/TransferSteps.jsx",
+   "line": 114,
+   "term": "P5",
+   "kind": "shown",
+   "text": "? `P5 mode share ${inr(newCash / 100)} is below P5 mode already received ` +",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/common/booking-ops/TransferSteps.jsx",
+   "line": 115,
+   "term": "P5",
+   "kind": "shown",
+   "text": "`${inr((s.cash_paid_paise || 0) / 100)} \u2014 raise P5 mode % to at least ${minPct}%.`",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/common/booking-ops/TransferSteps.jsx",
+   "line": 118,
+   "term": "P5",
+   "kind": "shown",
+   "text": "`${inr((s.account_paid_paise || 0) / 100)} \u2014 lower P5 mode % to at most ${maxPct}%.`",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/common/booking-ops/TransferSteps.jsx",
+   "line": 119,
+   "term": "P5",
+   "kind": "shown",
+   "text": ": `New agreement ${inr(newPrice / 100)} \u2192 P5 mode ${inr(newCash / 100)} / account ` +",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/common/booking-ops/TransferSteps.jsx",
+   "line": 120,
+   "term": "P5",
+   "kind": "shown",
+   "text": "`${inr(newAcc / 100)} (received: P5 mode ${inr((s.cash_paid_paise || 0) / 100)}, account ${inr((s.account_paid_paise || 0) / 100)}).`}",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/common/construction/StageDialogs.jsx",
+   "line": 136,
+   "term": "P5",
+   "kind": "identifier",
+   "text": "(instalments {inr(preview.installment)} \u00b7 P5 mode {inr(preview.cash)} /",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/customer/MemberCard.jsx",
+   "line": 19,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "<img className=\"mlogo\" src=\"/brand/kkt_logo_night.png\" alt=\"KKT Constructions\" />",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/elite/index.jsx",
+   "line": 146,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "alt=\"KKT Constructions\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/home/CommandWidgets.jsx",
+   "line": 32,
+   "term": "P5",
+   "kind": "shown",
+   "text": "label={k === \"cash\" ? \"P5 mode\" : k[0].toUpperCase() + k.slice(1)}",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/home/HomeElite.jsx",
+   "line": 66,
+   "term": "P5",
+   "kind": "shown",
+   "text": "label: k === \"cash\" ? \"P5 mode\" : k,",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/layout/AppShell.jsx",
+   "line": 591,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "<span className=\"font-display text-xl\">KKT \u00b7 {company?.name || \"\"}</span>",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/project/ProjectDialog.jsx",
+   "line": 203,
+   "term": "P5",
+   "kind": "identifier",
+   "text": "More details (address, P5 mode share, description)",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/project/ProjectDialog.jsx",
+   "line": 224,
+   "term": "P5",
+   "kind": "shown",
+   "text": "<Field label=\"Default P5 mode %\">",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/universal/Sections.jsx",
+   "line": 251,
+   "term": "P5",
+   "kind": "shown",
+   "text": "\"Received P5\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/universal/Sections.jsx",
+   "line": 254,
+   "term": "P5",
+   "kind": "shown",
+   "text": "\"Due P5\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/universal/Sections.jsx",
+   "line": 299,
+   "term": "P5",
+   "kind": "shown",
+   "text": "\"Received P5\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/universal/Sections.jsx",
+   "line": 641,
+   "term": "P5",
+   "kind": "shown",
+   "text": "(a, m) => a + (m[\"P5 mode\"] || 0) + (m.Account || 0) + (m[\"Home loan\"] || 0),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/universal/Sections.jsx",
+   "line": 650,
+   "term": "P5",
+   "kind": "shown",
+   "text": "keys={[\"P5 mode\", \"Account\", \"Home loan\"]}",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/v2/C360Tabs.jsx",
+   "line": 194,
+   "term": "P5",
+   "kind": "shown",
+   "text": "[\"P5 mode\", s.cash_bill_raised_paise, s.cash_received_paise],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/v2/CustomerBits.jsx",
+   "line": 263,
+   "term": "P5",
+   "kind": "shown",
+   "text": "[\"cash\", \"P5 mode\"],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/v2/PostPayment.jsx",
+   "line": 69,
+   "term": "P5",
+   "kind": "shown",
+   "text": "[\"P5 mode due\", value.summary?.cash_due_paise],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/components/v2/PostPayment.jsx",
+   "line": 167,
+   "term": "Cash",
+   "kind": "value",
+   "text": "payment_category: \"Cash\",",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "frontend/src/components/v2/PostPayment.jsx",
+   "line": 230,
+   "term": "Cash",
+   "kind": "value",
+   "text": "const cat = isCash ? \"Cash\" : \"Account\";",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "frontend/src/components/v2/PostPayment.jsx",
+   "line": 234,
+   "term": "Cash",
+   "kind": "value",
+   "text": "(cat === \"Cash\" ? s.cash_due : (s.account_due || 0) + (s.other_charges_due || 0)) || 0,",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "frontend/src/components/v2/PostPayment.jsx",
+   "line": 270,
+   "term": "Cash",
+   "kind": "value",
+   "text": "const agreed = f.payment_category === \"Cash\" ? booking.cash_agreed : booking.account_agreed,",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "frontend/src/components/v2/PostPayment.jsx",
+   "line": 271,
+   "term": "Cash",
+   "kind": "value",
+   "text": "received = f.payment_category === \"Cash\" ? s.cash_paid : s.account_paid;",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "frontend/src/components/v2/PostPayment.jsx",
+   "line": 277,
+   "term": "Cash",
+   "kind": "value",
+   "text": "due: Math.max(f.payment_category === \"Cash\" ? s.cash_due : s.account_due, 0),",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "frontend/src/components/v2/PostPayment.jsx",
+   "line": 456,
+   "term": "Cash",
+   "kind": "value",
+   "text": "value: \"Cash\",",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "frontend/src/components/v2/PostPayment.jsx",
+   "line": 457,
+   "term": "P5",
+   "kind": "shown",
+   "text": "label: \"P5 mode\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/lib/format.js",
+   "line": 91,
+   "term": "Cash",
+   "kind": "value",
+   "text": "export const shareLabel = (c) => (c === \"Cash\" ? \"P5 mode\" : c);",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/lib/format.js",
+   "line": 91,
+   "term": "P5",
+   "kind": "shown",
+   "text": "export const shareLabel = (c) => (c === \"Cash\" ? \"P5 mode\" : c);",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/lib/format.js",
+   "line": 94,
+   "term": "P5",
+   "kind": "shown",
+   "text": "CASH: \"P5 mode\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/lib/reportsMeta.js",
+   "line": 77,
+   "term": "P5",
+   "kind": "shown",
+   "text": "{ key: \"cash_paise\", label: \"P5 mode\", type: \"money\" },",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/BookingDetail.jsx",
+   "line": 413,
+   "term": "P5",
+   "kind": "shown",
+   "text": "{ l: \"P5 mode\", r: 1 },",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/BookingDetail.jsx",
+   "line": 554,
+   "term": "P5",
+   "kind": "shown",
+   "text": "title=\"Tax invoice / P5 receipt (new design)\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/BookingDetail.jsx",
+   "line": 738,
+   "term": "Cash",
+   "kind": "identifier",
+   "text": "Cash {inr(r.before.cash_agreed)} \u2192 <b>{inr(r.after.cash_agreed)}</b> \u00b7 Account{\" \"}",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "frontend/src/pages/BookingDetail.jsx",
+   "line": 762,
+   "term": "Cash",
+   "kind": "identifier",
+   "text": "Each bucket must stay \u2265 amount already received (Cash {inr(s.cash_paid)}, Account{\" \"}",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "frontend/src/pages/BookingDetail.jsx",
+   "line": 769,
+   "term": "P5",
+   "kind": "shown",
+   "text": "<Field label=\"P5 mode agreed \u20b9\">",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/BookingDetail.jsx",
+   "line": 869,
+   "term": "P5",
+   "kind": "shown",
+   "text": "? \"A refund record (Pending) is created for Accounts to pay; the payout posts contra ledger rows and a Roznamcha P5 payout.\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/BookingWizard.jsx",
+   "line": 303,
+   "term": "P5",
+   "kind": "shown",
+   "text": "? \"Enter the P5 mode / Account split\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/BookingWizard.jsx",
+   "line": 321,
+   "term": "P5",
+   "kind": "shown",
+   "text": "? \"P5 mode + Account must equal the total\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/BookingWizard.jsx",
+   "line": 777,
+   "term": "P5",
+   "kind": "shown",
+   "text": "label=\"P5 mode share %\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/BookingWizard.jsx",
+   "line": 779,
+   "term": "P5",
+   "kind": "shown",
+   "text": "hint={`Default ${defaultCashPct}% \u00b7 P5 mode ${inr(cash)} / account ${inr(account)}`}",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/BookingWizard.jsx",
+   "line": 857,
+   "term": "P5",
+   "kind": "identifier",
+   "text": "P5 mode + Account must equal the total (currently {inr(cash + account)} vs{\" \"}",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/BookingWizard.jsx",
+   "line": 1030,
+   "term": "P5",
+   "kind": "shown",
+   "text": "label=\"P5 mode / Account\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/BookingWizard.jsx",
+   "line": 1142,
+   "term": "P5",
+   "kind": "shown",
+   "text": "? `P5 mode ${inr(shown.cash)} \u00b7 Account ${inr(shown.account)}`",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/BookingWizard.jsx",
+   "line": 1145,
+   "term": "P5",
+   "kind": "shown",
+   "text": "warn={shown.total > 0 && !shown.ok ? \"P5 mode + Account \u2260 total\" : null}",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Definitions.jsx",
+   "line": 20,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "subtitle=\"The single source of truth for every money figure in KKT ERP. Read-only \u2014 every tile, report and projection imports these.\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Login.jsx",
+   "line": 163,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "<p className=\"e-caps-gold !text-[#d4b477]\">KKT Constructions \u00b7 Patna</p>",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/PrintDocument.jsx",
+   "line": 111,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "document.title = `${cfg.title}${meta.number ? ` ${meta.number}` : \"\"} \u00b7 KKT`;",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/PrintDocument.jsx",
+   "line": 156,
+   "term": "KKT",
+   "kind": "shown",
+   "text": "<p className=\"text-[11px] uppercase tracking-[0.2em] text-gold\">KKT \u00b7 {cfg.title}</p>",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/ProjectLoans.jsx",
+   "line": 352,
+   "term": "P5",
+   "kind": "identifier",
+   "text": "P5 mode {rs(all.p5_paise)} \u00b7 Account {rs(all.account_paise)} \u00b7 Home loan{\" \"}",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Reports.jsx",
+   "line": 80,
+   "term": "P5",
+   "kind": "shown",
+   "text": "collections: \"Receipts by period, split across P5 mode, Account and Other-charges ledgers.\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Reports.jsx",
+   "line": 155,
+   "term": "P5",
+   "kind": "shown",
+   "text": "[\"P5 mode\", m(t.cash_paise)],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Reports.jsx",
+   "line": 183,
+   "term": "P5",
+   "kind": "shown",
+   "text": "[\"P5 mode agreed\", m(t.cash_agreed_paise), `raised ${m(t.cash_raised_paise)}`],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Reports.jsx",
+   "line": 185,
+   "term": "P5",
+   "kind": "shown",
+   "text": "\"P5 mode balance\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Reports.jsx",
+   "line": 196,
+   "term": "P5",
+   "kind": "shown",
+   "text": "[\"Expected P5 mode\", m(t.cash_paise)],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Reports.jsx",
+   "line": 214,
+   "term": "P5",
+   "kind": "shown",
+   "text": "[\"Opening P5\", m(t.opening_paise)],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Reports.jsx",
+   "line": 215,
+   "term": "P5",
+   "kind": "shown",
+   "text": "[\"P5 received\", m(t.cash_in_paise), `${t.receipts || 0} receipts`],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Reports.jsx",
+   "line": 217,
+   "term": "P5",
+   "kind": "shown",
+   "text": "[\"P5 in hand\", m(t.closing_paise), undefined, \"sage\"],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Reports.jsx",
+   "line": 296,
+   "term": "P5",
+   "kind": "shown",
+   "text": "[\"P5 mode\", inrShort((t.cash_paise || 0) / 100)],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Reports.jsx",
+   "line": 432,
+   "term": "P5",
+   "kind": "shown",
+   "text": "`P5 mode ${rs(t.cash_paise)} + Account ${rs(t.account_paise)}${t.other_paise ? ` + Other charges ${rs(t.other_paise)}` : \"\"} =` +",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Reports.jsx",
+   "line": 441,
+   "term": "P5",
+   "kind": "shown",
+   "text": "`P5 mode agreed ${rs(t.cash_agreed_paise)} \u00b7 raised ${rs(t.cash_raised_paise)} \u00b7 balance ${rs(t.cash_balance_paise)} \u2014 Account agreed` +",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Reports.jsx",
+   "line": 446,
+   "term": "P5",
+   "kind": "shown",
+   "text": "`Instalment bills ${rs(t.demand_paise)} (P5 mode ${rs(t.cash_demand_paise)} + account ${rs(t.account_demand_paise)}) \u2212 received` +",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Reports.jsx",
+   "line": 451,
+   "term": "P5",
+   "kind": "shown",
+   "text": "`P5 mode advance ${rs(t.cash_advance_paise)} + account advance ${rs(t.account_advance_paise)} + other charges advance` +",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Reports.jsx",
+   "line": 476,
+   "term": "P5",
+   "kind": "shown",
+   "text": "`Opening P5 ${rs(t.opening_paise)} + P5 received ${rs(t.cash_in_paise)} \u2212 P5 paid out ${rs(t.cash_out_paise)} = P5 in hand` +",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Reports.jsx",
+   "line": 476,
+   "term": "P5",
+   "kind": "shown",
+   "text": "`Opening P5 ${rs(t.opening_paise)} + P5 received ${rs(t.cash_in_paise)} \u2212 P5 paid out ${rs(t.cash_out_paise)} = P5 in hand` +",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Reports.jsx",
+   "line": 476,
+   "term": "P5",
+   "kind": "shown",
+   "text": "`Opening P5 ${rs(t.opening_paise)} + P5 received ${rs(t.cash_in_paise)} \u2212 P5 paid out ${rs(t.cash_out_paise)} = P5 in hand` +",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Reports.jsx",
+   "line": 476,
+   "term": "P5",
+   "kind": "shown",
+   "text": "`Opening P5 ${rs(t.opening_paise)} + P5 received ${rs(t.cash_in_paise)} \u2212 P5 paid out ${rs(t.cash_out_paise)} = P5 in hand` +",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Reports.jsx",
+   "line": 569,
+   "term": "P5",
+   "kind": "shown",
+   "text": "\"Received = P5 mode + Account (+ Other charges) \u00b7 cleared instruments only \u00b7 bounced and reversed excluded\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Reports.jsx",
+   "line": 657,
+   "term": "Cash",
+   "kind": "shown",
+   "text": "Cash: r.cash_paise / 100,",
+   "since": "new since MC0 / Cash (not in MC0 scan)"
+  },
+  {
+   "file": "frontend/src/pages/Reports.jsx",
+   "line": 661,
+   "term": "P5",
+   "kind": "shown",
+   "text": "keys: [\"P5 mode\", \"Account\", \"Other\"],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Reports.jsx",
+   "line": 965,
+   "term": "P5",
+   "kind": "shown",
+   "text": "{[\"P5 mode\", \"Account\", \"Other charges\"].map((m) => (",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Reports.jsx",
+   "line": 1584,
+   "term": "P5",
+   "kind": "shown",
+   "text": "caption: \"received (P5 mode + account) \u00b7 this FY\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Reports.jsx",
+   "line": 1588,
+   "term": "P5",
+   "kind": "shown",
+   "text": "caption: `P5 mode still due \u00b7 account ${rs(t.account_balance_paise)} \u00b7 till today`,",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Reports.jsx",
+   "line": 1606,
+   "term": "P5",
+   "kind": "shown",
+   "text": "caption: \"P5 in hand at day end \u00b7 today\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Roznamcha.jsx",
+   "line": 100,
+   "term": "P5",
+   "kind": "shown",
+   "text": "toast.success(\"Opening P5 saved\");",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Roznamcha.jsx",
+   "line": 112,
+   "term": "P5",
+   "kind": "shown",
+   "text": "title={undo.kind === \"contra\" ? \"Undo contra entry\" : \"Undo opening P5\"}",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Roznamcha.jsx",
+   "line": 129,
+   "term": "P5",
+   "kind": "shown",
+   "text": "The P5 day book \u2014 P5 in, P5 out and what is left in hand, day by day.",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Roznamcha.jsx",
+   "line": 129,
+   "term": "P5",
+   "kind": "shown",
+   "text": "The P5 day book \u2014 P5 in, P5 out and what is left in hand, day by day.",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Roznamcha.jsx",
+   "line": 129,
+   "term": "P5",
+   "kind": "shown",
+   "text": "The P5 day book \u2014 P5 in, P5 out and what is left in hand, day by day.",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Roznamcha.jsx",
+   "line": 186,
+   "term": "P5",
+   "kind": "shown",
+   "text": "Set opening P5",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Roznamcha.jsx",
+   "line": 198,
+   "term": "P5",
+   "kind": "identifier",
+   "text": "Opening balance of the P5 day book (first day). Closing P5 = opening + P5 receipts \u2212",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Roznamcha.jsx",
+   "line": 198,
+   "term": "P5",
+   "kind": "identifier",
+   "text": "Opening balance of the P5 day book (first day). Closing P5 = opening + P5 receipts \u2212",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Roznamcha.jsx",
+   "line": 198,
+   "term": "P5",
+   "kind": "identifier",
+   "text": "Opening balance of the P5 day book (first day). Closing P5 = opening + P5 receipts \u2212",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Roznamcha.jsx",
+   "line": 199,
+   "term": "P5",
+   "kind": "shown",
+   "text": "deposits + withdrawals \u2212 P5 refunds.",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Roznamcha.jsx",
+   "line": 210,
+   "term": "P5",
+   "kind": "shown",
+   "text": "<Field label=\"Opening P5 \u20b9\" required>",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Roznamcha.jsx",
+   "line": 250,
+   "term": "P5",
+   "kind": "shown",
+   "text": "label=\"Opening P5\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Roznamcha.jsx",
+   "line": 257,
+   "term": "P5",
+   "kind": "shown",
+   "text": "label=\"P5 received\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Roznamcha.jsx",
+   "line": 264,
+   "term": "P5",
+   "kind": "shown",
+   "text": "label=\"P5 paid out\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Roznamcha.jsx",
+   "line": 271,
+   "term": "P5",
+   "kind": "shown",
+   "text": "label=\"P5 in hand\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Roznamcha.jsx",
+   "line": 279,
+   "term": "P5",
+   "kind": "identifier",
+   "text": "Opening {inr(d.opening_cash)} + P5 in {inr(d.cash_received + d.cash_withdrawals)} \u2212 P5",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Roznamcha.jsx",
+   "line": 279,
+   "term": "P5",
+   "kind": "identifier",
+   "text": "Opening {inr(d.opening_cash)} + P5 in {inr(d.cash_received + d.cash_withdrawals)} \u2212 P5",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Roznamcha.jsx",
+   "line": 300,
+   "term": "P5",
+   "kind": "shown",
+   "text": "{ value: \"WITHDRAWAL\", label: \"Withdraw P5\" },",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Roznamcha.jsx",
+   "line": 426,
+   "term": "P5",
+   "kind": "shown",
+   "text": "? \"P5 mode\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Roznamcha.jsx",
+   "line": 427,
+   "term": "P5",
+   "kind": "shown",
+   "text": ": `${MODE_LABEL[r.mode] || r.mode} \u00b7 not P5 mode`}",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Roznamcha.jsx",
+   "line": 457,
+   "term": "P5",
+   "kind": "shown",
+   "text": "Receipt reversed \u00b7 P5 back",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Roznamcha.jsx",
+   "line": 459,
+   "term": "P5",
+   "kind": "shown",
+   "text": "<td className=\"px-4 py-2 text-txt-secondary\">P5 mode</td>",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Roznamcha.jsx",
+   "line": 478,
+   "term": "P5",
+   "kind": "shown",
+   "text": "{c.kind === \"DEPOSIT\" ? \"P5 deposited to\" : \"P5 withdrawn from\"}{\" \"}",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Roznamcha.jsx",
+   "line": 478,
+   "term": "P5",
+   "kind": "shown",
+   "text": "{c.kind === \"DEPOSIT\" ? \"P5 deposited to\" : \"P5 withdrawn from\"}{\" \"}",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Roznamcha.jsx",
+   "line": 519,
+   "term": "P5",
+   "kind": "shown",
+   "text": "{o.reverses_id ? \"Opening P5 undone\" : \"Opening P5 set\"}",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Roznamcha.jsx",
+   "line": 519,
+   "term": "P5",
+   "kind": "shown",
+   "text": "{o.reverses_id ? \"Opening P5 undone\" : \"Opening P5 set\"}",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Settings.jsx",
+   "line": 563,
+   "term": "P5",
+   "kind": "shown",
+   "text": "<Field label=\"P5 receipt number format\">",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/Settings.jsx",
+   "line": 566,
+   "term": "P5",
+   "kind": "shown",
+   "text": "placeholder=\"P5/{FY}/{SEQ}\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/master/PaymentPlanForm.jsx",
+   "line": 163,
+   "term": "P5",
+   "kind": "identifier",
+   "text": "Installments (% applies equally to P5 mode and Account buckets)",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/powerful/Cus1.jsx",
+   "line": 114,
+   "term": "P5",
+   "kind": "shown",
+   "text": "<span>P5 mode</span>",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/powerful/Cus1.jsx",
+   "line": 116,
+   "term": "P5",
+   "kind": "shown",
+   "text": "<span>P5 received / due</span>",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/powerful/Cus1.jsx",
+   "line": 204,
+   "term": "P5",
+   "kind": "value",
+   "text": "...(ao ? [] : [money(\"p5\", \"P5\")]),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/powerful/Fin1.jsx",
+   "line": 11,
+   "term": "P5",
+   "kind": "shown",
+   "text": "[\"p5acc\", \"P5 vs Account\"],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/powerful/Fin1.jsx",
+   "line": 38,
+   "term": "P5",
+   "kind": "value",
+   "text": "...(ao ? [] : [[\"P5\", inr(t.p5, 1), \"ch-p5\"]]),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/powerful/Fin1.jsx",
+   "line": 258,
+   "term": "P5",
+   "kind": "value",
+   "text": "{ label: \"P5\", value: t.p5, color: \"#2a2116\" },",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/powerful/Fin1.jsx",
+   "line": 273,
+   "term": "P5",
+   "kind": "value",
+   "text": "{ label: \"P5\", color: \"#2a2116\", values: tw.map((x) => x.p5) },",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/powerful/Fin1.jsx",
+   "line": 280,
+   "term": "P5",
+   "kind": "value",
+   "text": "[\"P5\", \"#2a2116\"],",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/powerful/Fin2.jsx",
+   "line": 279,
+   "term": "P5",
+   "kind": "shown",
+   "text": "{r.account_only ? \"Banks = Collected\" : \"Banks + P5 mode = Collected\"}",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/powerful/Fin2.jsx",
+   "line": 287,
+   "term": "P5",
+   "kind": "shown",
+   "text": "<small>P5 mode</small>",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/powerful/PowerfulReports.jsx",
+   "line": 258,
+   "term": "P5",
+   "kind": "comment",
+   "text": "// REQ-891: a no-P5 viewer sees only SAL-3's Price changes tab",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/powerful/Prj.jsx",
+   "line": 311,
+   "term": "P5",
+   "kind": "value",
+   "text": "{ label: \"P5\", color: ROSE, k: \"p5\" },",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/powerful/Prj.jsx",
+   "line": 354,
+   "term": "P5",
+   "kind": "value",
+   "text": "...(ao ? [] : [money(\"p5\", \"P5\")]),",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/powerful/Prj.jsx",
+   "line": 411,
+   "term": "P5",
+   "kind": "shown",
+   "text": "l: ao ? \"Account share\" : \"Account / P5\",",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/v2/AgreementDesk.jsx",
+   "line": 98,
+   "term": "P5",
+   "kind": "shown",
+   "text": "{r.status === \"Ready for agreement\" ? \"Agreement done\" : \"Ask for full P5\"}",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/v2/AgreementDesk.jsx",
+   "line": 125,
+   "term": "P5",
+   "kind": "shown",
+   "text": "Who is ready to sign, who still has P5 left, and whose Account billing has gone beyond",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/v2/AgreementDesk.jsx",
+   "line": 220,
+   "term": "P5",
+   "kind": "shown",
+   "text": "<th className=\"px-3 py-2 text-right\">P5</th>",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/v2/Customer360.jsx",
+   "line": 383,
+   "term": "P5",
+   "kind": "shown",
+   "text": "hint=\"P5 mode \u00b7 Account \u00b7 Other\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/v2/Demands.jsx",
+   "line": 350,
+   "term": "P5",
+   "kind": "shown",
+   "text": "<option value=\"cash\">P5 mode</option>",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/v2/Demands.jsx",
+   "line": 446,
+   "term": "P5",
+   "kind": "shown",
+   "text": "<th className=\"px-3 py-2 text-right\">P5 mode</th>",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/v2/Demands.jsx",
+   "line": 896,
+   "term": "P5",
+   "kind": "shown",
+   "text": "placeholder=\"P5 mode\"",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/v2/Payments.jsx",
+   "line": 419,
+   "term": "P5",
+   "kind": "shown",
+   "text": "options={[\"P5 mode\", \"Account\"].map((s) => ({ value: s, label: s }))}",
+   "since": "MC0 map"
+  },
+  {
+   "file": "frontend/src/pages/v2/ProjectWorkspace.jsx",
+   "line": 287,
+   "term": "P5",
+   "kind": "shown",
+   "text": "[\"Outstanding \u00b7 P5 mode\", o.cash_paise],",
+   "since": "MC0 map"
+  }
+ ],
+ "mc0_gone": [
+  {
+   "file": "frontend/src/components/booking/MoneyStrip.jsx",
+   "line": 13,
+   "text": "/** Zero in words: \"no P5 mode share\", \"other charges \u20b96.4 L unpaid\", else \"Account \u20b91 Cr of \u20b91 Cr\". */"
+  },
+  {
+   "file": "frontend/src/components/booking/MoneyStrip.jsx",
+   "line": 34,
+   "text": "/** REQ-163: exactly four figures \u2014 Total (before GST), Billed, Received, Balance \u2014 plus one P5 mode \u00b7 Account \u00b7 Other split line. */"
+  },
+  {
+   "file": "frontend/src/components/booking/PriceCard3J.jsx",
+   "line": 11,
+   "text": "* lines are the flat's saved cost; only the discount, the P5 mode / Account split and the GST settings are editable. */"
+  },
+  {
+   "file": "frontend/src/components/common/EliteDoc.jsx",
+   "line": 6,
+   "text": "/** R0: which receipts have an Elite tax invoice / P5 receipt (one batched lookup per list). */"
+  },
+  {
+   "file": "frontend/src/components/elite/index.jsx",
+   "line": 140,
+   "text": "/** The owner's KKT logo \u2014 night / day variant follows the theme (REQ-185). */"
+  },
+  {
+   "file": "frontend/src/components/universal/Sections.jsx",
+   "line": 259,
+   "text": "/** JRN-292: the dues list on screen \u2014 who to call, how late, and the P5 / Account split. */"
+  },
+  {
+   "file": "frontend/src/lib/format.js",
+   "line": 90,
+   "text": "/** REQ-441: the stored share \"Cash\" shows as \"P5 mode\" (labels only). */"
+  }
+ ]
+}

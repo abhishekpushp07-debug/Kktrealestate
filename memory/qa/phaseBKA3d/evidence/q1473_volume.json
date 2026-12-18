@@ -1,0 +1,181 @@
+{
+ "compared": 17522,
+ "byte_equal": 17522,
+ "differences": 0,
+ "diffs": [],
+ "max_bytes": 59910,
+ "over_60k": [],
+ "parts": 13454,
+ "multi_part_answers": 1127,
+ "heads_changed": 0,
+ "statuses": {
+  "owner": {
+   "list 200/200": 156,
+   "/detail 200/200": 600,
+   "/demands 200/200": 600,
+   "/plan-timeline 200/200": 600,
+   "/ledger 200/200": 600,
+   "/bundle 200/200": 600,
+   "/refunds 200/200": 600,
+   "/actions 200/200": 600,
+   "/cash-band 200/200": 600,
+   "/cancellation-preview 200/200": 600
+  },
+  "accounts": {
+   "list 200/200": 156,
+   "/detail 200/200": 600,
+   "/demands 200/200": 600,
+   "/plan-timeline 200/200": 600,
+   "/ledger 200/200": 600,
+   "/bundle 200/200": 600,
+   "/refunds 200/200": 600,
+   "/actions 200/200": 600,
+   "/cash-band 200/200": 600,
+   "/cancellation-preview 200/200": 600
+  },
+  "sales": {
+   "list 200/200": 156,
+   "/detail 200/200": 600,
+   "/demands 200/200": 600,
+   "/plan-timeline 200/200": 600,
+   "/ledger 200/200": 600,
+   "/bundle 200/200": 600,
+   "/refunds 200/200": 600,
+   "/actions 200/200": 600,
+   "/cash-band 200/200": 600,
+   "/cancellation-preview 200/200": 600
+  },
+  "partner": {
+   "list 200/200": 26,
+   "/detail 200/200": 92,
+   "/demands 200/200": 92,
+   "/plan-timeline 200/200": 92,
+   "/ledger 200/200": 92,
+   "/bundle 200/200": 92,
+   "/refunds 200/200": 92,
+   "/actions 200/200": 92,
+   "/cash-band 200/200": 92,
+   "/cancellation-preview 200/200": 92
+  }
+ },
+ "scope_404": {
+  "/detail": [
+   404,
+   404
+  ],
+  "/demands": [
+   404,
+   404
+  ],
+  "/plan-timeline": [
+   404,
+   404
+  ],
+  "/ledger": [
+   404,
+   404
+  ],
+  "/bundle": [
+   404,
+   404
+  ],
+  "/refunds": [
+   404,
+   404
+  ],
+  "/actions": [
+   404,
+   404
+  ],
+  "/cash-band": [
+   404,
+   404
+  ],
+  "/cancellation-preview": [
+   404,
+   404
+  ]
+ },
+ "bookings": {
+  "company": 1500,
+  "checked": 300
+ },
+ "answers": {
+  "-": 19142
+ },
+ "whole_list": {
+  "owner": {
+   "items": 1500,
+   "byte_equal_to_website_page_size_200": true,
+   "same_items_any_order": true
+  },
+  "accounts": {
+   "items": 1500,
+   "byte_equal_to_website_page_size_200": true,
+   "same_items_any_order": true
+  },
+  "sales": {
+   "items": 1500,
+   "byte_equal_to_website_page_size_200": true,
+   "same_items_any_order": true
+  },
+  "partner": {
+   "items": 200,
+   "byte_equal_to_website_page_size_200": true,
+   "same_items_any_order": true
+  }
+ },
+ "per_person": {
+  "owner": {
+   "bookings": 300
+  },
+  "accounts": {
+   "bookings": 300
+  },
+  "sales": {
+   "bookings": 300
+  },
+  "partner": {
+   "bookings": 46
+  }
+ },
+ "passes": [
+  {
+   "pass": 1,
+   "compared": 17522,
+   "answers": {
+    "-": 19130
+   }
+  }
+ ],
+ "jrn913": {
+  "/ledger": {
+   "app": [
+    403,
+    "PERMISSION_DENIED"
+   ],
+   "website": [
+    403,
+    "PERMISSION_DENIED"
+   ],
+   "same": true
+  },
+  "/bundle": {
+   "app": [
+    403,
+    "PERMISSION_DENIED"
+   ],
+   "website": [
+    403,
+    "PERMISSION_DENIED"
+   ],
+   "same": true
+  },
+  "after": [
+   200,
+   200
+  ]
+ },
+ "seconds": 2966,
+ "PASS": true
+}

@@ -1,0 +1,25 @@
+bringing up nodes...
+bringing up nodes...
+
+...........................ss.............F..........s.................. [ 93%]
+.....                                                                    [100%]
+=================================== FAILURES ===================================
+___________ test_discount_snapshot_reason_rule_and_zero_money_effect ___________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_phase3e_entry.py:257: in test_discount_snapshot_reason_rule_and_zero_money_effect
+    r = api.call("POST", "/bookings", body, ok=(422,))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/connection_matrix.py:40: in call
+    assert r.status_code in ok, (method, path, r.status_code, r.text[:400])
+           ^^^^^^^^^^^^^^^^^^^
+E   AssertionError: ('POST', '/bookings', 201, '{"id":"2a877dd8-a971-4637-9174-8ddc9d07d7db","company_id":"182de9cf-682c-4b2b-9ded-57c88e7d418f","created_at":"2026-11-21T20:21:42.166559+00:00","updated_at":"2026-11-21T20:21:42.190326+00:00","created_by":"339d6c4e-ea55-4f63-b4cf-1b9578080796","is_active":true,"deleted_at":null,"version":1,"from_hold":false,"booking_number":"BK-2627-3242","project_id":"8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a","proje')
+=============================== warnings summary ===============================
+tests/test_phase_ps_pricing.py::test_legacy_patch_accepts_pricing_fields
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_phase3e_entry.py::test_discount_snapshot_reason_rule_and_zero_money_effect
+1 failed, 73 passed, 3 skipped, 1 warning in 118.87s (0:01:58)
+FDONE

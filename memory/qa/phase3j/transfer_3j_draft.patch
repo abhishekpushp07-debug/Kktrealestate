@@ -1,0 +1,64 @@
+diff --git a/backend/routers/bookings.py b/backend/routers/bookings.py
+index e842797..5168e08 100644
+--- a/backend/routers/bookings.py
++++ b/backend/routers/bookings.py
+@@ -927,6 +927,48 @@ def _revised_price(price: dict | None, new_c: int, new_a: int) -> dict | None:
+     }
+ 
+ 
++async def _transfer_price(b: dict, nf: dict, cash_percent: float | None) -> dict:
++    """3J: a transfer re-prices from the new flat's Flat cost (same cash share, GST rule kept); charge lines stay."""
++    from routers.flat_cost import _setup
++    from services import price_model as PM
++
++    if not nf.get("cost_ready") or not nf.get("cost"):
++        raise ApiError(409, "Cost not set — set it in Masters → Flat cost & parking", "COST_NOT_SET")
++    old = b["pricing"]["price"]
++    pct = cash_percent if cash_percent is not None else old["cash"] * 100 / old["flat_plus_parking"]
++    t = PM.cost_totals(nf["cost"], nf.get("saleable_sqft") or 0, (await _setup(nf)).get("rounding"))
++    g = old["gst_account"]
++    price = PM.compute(
++        nf["cost"] | {"maintenance": None, "others": []},
++        nf.get("saleable_sqft") or 0,
++        {
++            "cash": PM.rnd((t["flat"] + t["parking"]) * pct / 100),
++            "gst_account_percent": g["percent"] if g["source"] == "set" else None,
++        },
++        (await _setup(nf)).get("rounding"),
++    )
++    charges = old["final"] - old["package"]
++    price |= {"maintenance": old["maintenance"], "maintenance_gst": old["maintenance_gst"], "others": old["others"]}
++    price |= {"others_total": old["others_total"], "others_gst": old["others_gst"], "final": price["package"] + charges}
++    lines = b.get("other_charges") or []
++    for ln in lines:
++        if ln.get("code") == BD.AGR_GST_CODE:
++            ln["gst_percent"] = price["gst_account"]["percent"]
++            ln["name"] = f"GST on account ({ln['gst_percent']:g}%)"
++            ln["total_paise"] = ln["gst_paise"] = max(
++                price["gst_account"]["amount"] * 100, ln.get("demanded_paise") or 0
++            )
++    fp = price["flat_plus_parking"] * 100
++    return {
++        "agreement_value_paise": fp,
++        "cash_agreed_paise": price["cash"] * 100,
++        "account_agreed_paise": price["account"] * 100,
++        "other_charges": lines,
++        "pricing": BD.snapshot(fp, price["gst_account"]["percent"], lines, (b["pricing"].get("version") or 1) + 1)
++        | {"model": "3j", "price": price},
++    }
++
++
+ class TransferIn(StrictModel):
+     new_flat_id: str
+     reason: str = Field(min_length=3, max_length=500)
+@@ -1343,7 +1385,9 @@ async def transfer_booking(
+         "construction_percent": nb.get("construction_percent", 0),
+         "updated_at": ts,
+     }
+-    if body.price_handling == "revise_agreement" and nf.get("price_paise"):
++    if body.price_handling == "revise_agreement" and (b.get("pricing") or {}).get("model") == "3j":
++        sets.update(await _transfer_price(b, nf, body.cash_percent))
++    elif body.price_handling == "revise_agreement" and nf.get("price_paise"):
+         pct = (
+             body.cash_percent
+             if body.cash_percent is not None

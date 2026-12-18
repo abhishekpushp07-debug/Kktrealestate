@@ -1,0 +1,16 @@
+after_trio_sa_1: 1 failed, 40 passed, 2 warnings in 37.38s
+after_trio_sa_2: 41 passed, 2 warnings in 36.33s
+after_trio_sa_3: 1 failed, 40 passed, 2 warnings in 36.72s
+after_trio_rs_1: 1 failed, 40 passed, 2 warnings in 37.19s
+after_trio_rs_2: 1 failed, 40 passed, 2 warnings in 37.87s
+after_trio_rs_3: 1 failed, 40 passed, 2 warnings in 38.23s
+after_alone_sa_1: 2 passed, 1 warning in 36.49s
+after_alone_sa_2: 2 passed, 1 warning in 36.52s
+after_alone_sa_3: 2 passed, 1 warning in 36.41s
+after_sleep_sa_1: 3 passed, 1 warning in 36.16s
+after_sleep_sa_2: 3 passed, 1 warning in 35.67s
+after_sleep_sa_3: 3 passed, 1 warning in 36.18s
+after_sleepn1_sa_1: 3 passed, 1 warning in 60.01s (0:01:00)
+after_sleepn1_sa_2: 3 passed, 1 warning in 60.03s (0:01:00)
+after_sleepn1_sa_3: 3 passed, 1 warning in 61.04s (0:01:01)
+DONE after 08:48:03

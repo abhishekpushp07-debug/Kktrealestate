@@ -1,0 +1,67 @@
+{
+ "INV-2": {
+  "status": 200,
+  "sheets": [
+   "Summary",
+   "Price list",
+   "Days unsold",
+   "Data"
+  ],
+  "hits": [
+   {
+    "sheet": "Price list",
+    "row": 3,
+    "col": 1,
+    "text": "GGV \u00b7 Villa Block P (Premium) \u00b7 P5",
+    "in_test_scope": true,
+    "exact_flat": false
+   },
+   {
+    "sheet": "Data",
+    "row": 3,
+    "col": 10,
+    "text": "P5",
+    "in_test_scope": true,
+    "exact_flat": true
+   },
+   {
+    "sheet": "Data",
+    "row": 3,
+    "col": 11,
+    "text": "GGV \u00b7 Villa Block P (Premium) \u00b7 P5",
+    "in_test_scope": true,
+    "exact_flat": false
+   }
+  ]
+ },
+ "INV-3": {
+  "status": 200,
+  "sheets": [
+   "Summary",
+   "Types",
+   "Data"
+  ],
+  "hits": []
+ },
+ "INV-4": {
+  "status": 200,
+  "sheets": [
+   "Summary",
+   "Holds",
+   "Blocked & Not for sale",
+   "Landowner",
+   "Data"
+  ],
+  "hits": []
+ },
+ "INV-5": {
+  "status": 200,
+  "sheets": [
+   "Summary",
+   "Slots",
+   "Add-ons",
+   "Data"
+  ],
+  "hits": []
+ }
+}

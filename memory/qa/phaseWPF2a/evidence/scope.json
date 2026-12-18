@@ -1,0 +1,697 @@
+{
+ "calls": [
+  [
+   "refund pay",
+   "partner",
+   true,
+   1,
+   200,
+   null
+  ],
+  [
+   "refund pay",
+   "partner",
+   false,
+   1,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "refund pay",
+   "accounts",
+   true,
+   2,
+   200,
+   null
+  ],
+  [
+   "refund pay",
+   "accounts",
+   false,
+   2,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "refund pay",
+   "owner",
+   true,
+   "all",
+   200,
+   null
+  ],
+  [
+   "refund pay",
+   "owner",
+   false,
+   "n/a (all projects)"
+  ],
+  [
+   "waiver approve",
+   "partner",
+   true,
+   1,
+   200,
+   null
+  ],
+  [
+   "waiver approve",
+   "partner",
+   false,
+   1,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "waiver approve",
+   "accounts",
+   true,
+   2,
+   200,
+   null
+  ],
+  [
+   "waiver approve",
+   "accounts",
+   false,
+   2,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "waiver approve",
+   "owner",
+   true,
+   "all",
+   200,
+   null
+  ],
+  [
+   "waiver approve",
+   "owner",
+   false,
+   "n/a (all projects)"
+  ],
+  [
+   "waiver reject",
+   "partner",
+   true,
+   1,
+   200,
+   null
+  ],
+  [
+   "waiver reject",
+   "partner",
+   false,
+   1,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "waiver reject",
+   "accounts",
+   true,
+   2,
+   200,
+   null
+  ],
+  [
+   "waiver reject",
+   "accounts",
+   false,
+   2,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "waiver reject",
+   "owner",
+   true,
+   "all",
+   200,
+   null
+  ],
+  [
+   "waiver reject",
+   "owner",
+   false,
+   "n/a (all projects)"
+  ],
+  [
+   "waiver cancel",
+   "partner",
+   true,
+   1,
+   200,
+   null
+  ],
+  [
+   "waiver cancel",
+   "partner",
+   false,
+   1,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "waiver cancel",
+   "accounts",
+   true,
+   2,
+   200,
+   null
+  ],
+  [
+   "waiver cancel",
+   "accounts",
+   false,
+   2,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "waiver cancel",
+   "owner",
+   true,
+   "all",
+   200,
+   null
+  ],
+  [
+   "waiver cancel",
+   "owner",
+   false,
+   "n/a (all projects)"
+  ],
+  [
+   "parking detach",
+   "partner",
+   true,
+   1,
+   200,
+   null
+  ],
+  [
+   "parking detach",
+   "partner",
+   false,
+   1,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "parking detach",
+   "accounts",
+   true,
+   2,
+   200,
+   null
+  ],
+  [
+   "parking detach",
+   "accounts",
+   false,
+   2,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "parking detach",
+   "owner",
+   true,
+   "all",
+   200,
+   null
+  ],
+  [
+   "parking detach",
+   "owner",
+   false,
+   "n/a (all projects)"
+  ],
+  [
+   "loan schedule",
+   "partner",
+   true,
+   1,
+   200,
+   null
+  ],
+  [
+   "loan schedule",
+   "partner",
+   false,
+   1,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "loan schedule",
+   "accounts",
+   true,
+   2,
+   200,
+   null
+  ],
+  [
+   "loan schedule",
+   "accounts",
+   false,
+   2,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "loan schedule",
+   "owner",
+   true,
+   "all",
+   200,
+   null
+  ],
+  [
+   "loan schedule",
+   "owner",
+   false,
+   "n/a (all projects)"
+  ],
+  [
+   "loan disbursement",
+   "partner",
+   true,
+   1,
+   201,
+   null
+  ],
+  [
+   "loan disbursement",
+   "partner",
+   false,
+   1,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "loan disbursement",
+   "accounts",
+   true,
+   2,
+   201,
+   null
+  ],
+  [
+   "loan disbursement",
+   "accounts",
+   false,
+   2,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "loan disbursement",
+   "owner",
+   true,
+   "all",
+   201,
+   null
+  ],
+  [
+   "loan disbursement",
+   "owner",
+   false,
+   "n/a (all projects)"
+  ],
+  [
+   "loan repayment done",
+   "partner",
+   true,
+   1,
+   200,
+   null
+  ],
+  [
+   "loan repayment done",
+   "partner",
+   false,
+   1,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "loan repayment done",
+   "accounts",
+   true,
+   2,
+   200,
+   null
+  ],
+  [
+   "loan repayment done",
+   "accounts",
+   false,
+   2,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "loan repayment done",
+   "owner",
+   true,
+   "all",
+   200,
+   null
+  ],
+  [
+   "loan repayment done",
+   "owner",
+   false,
+   "n/a (all projects)"
+  ],
+  [
+   "loan repayment move",
+   "partner",
+   true,
+   1,
+   200,
+   null
+  ],
+  [
+   "loan repayment move",
+   "partner",
+   false,
+   1,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "loan repayment move",
+   "accounts",
+   true,
+   2,
+   200,
+   null
+  ],
+  [
+   "loan repayment move",
+   "accounts",
+   false,
+   2,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "loan repayment move",
+   "owner",
+   true,
+   "all",
+   200,
+   null
+  ],
+  [
+   "loan repayment move",
+   "owner",
+   false,
+   "n/a (all projects)"
+  ],
+  [
+   "milestone undo",
+   "partner",
+   true,
+   1,
+   200,
+   null
+  ],
+  [
+   "milestone undo",
+   "partner",
+   false,
+   1,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "milestone undo",
+   "accounts",
+   true,
+   2,
+   200,
+   null
+  ],
+  [
+   "milestone undo",
+   "accounts",
+   false,
+   2,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "milestone undo",
+   "owner",
+   true,
+   "all",
+   200,
+   null
+  ],
+  [
+   "milestone undo",
+   "owner",
+   false,
+   "n/a (all projects)"
+  ],
+  [
+   "construction undo",
+   "partner",
+   true,
+   1,
+   200,
+   null
+  ],
+  [
+   "construction undo",
+   "partner",
+   false,
+   1,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "construction undo",
+   "accounts",
+   true,
+   2,
+   200,
+   null
+  ],
+  [
+   "construction undo",
+   "accounts",
+   false,
+   2,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "construction undo",
+   "owner",
+   true,
+   "all",
+   200,
+   null
+  ],
+  [
+   "construction undo",
+   "owner",
+   false,
+   "n/a (all projects)"
+  ],
+  [
+   "block stage sequence",
+   "partner",
+   true,
+   1,
+   200,
+   null
+  ],
+  [
+   "block stage sequence",
+   "partner",
+   false,
+   1,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "block stage sequence",
+   "accounts",
+   true,
+   2,
+   200,
+   null
+  ],
+  [
+   "block stage sequence",
+   "accounts",
+   false,
+   2,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "block stage sequence",
+   "owner",
+   true,
+   "all",
+   200,
+   null
+  ],
+  [
+   "block stage sequence",
+   "owner",
+   false,
+   "n/a (all projects)"
+  ],
+  [
+   "project stage sequence",
+   "partner",
+   true,
+   1,
+   200,
+   null
+  ],
+  [
+   "project stage sequence",
+   "partner",
+   false,
+   1,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "project stage sequence",
+   "accounts",
+   true,
+   2,
+   200,
+   null
+  ],
+  [
+   "project stage sequence",
+   "accounts",
+   false,
+   2,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "project stage sequence",
+   "owner",
+   true,
+   "all",
+   200,
+   null
+  ],
+  [
+   "project stage sequence",
+   "owner",
+   false,
+   "n/a (all projects)"
+  ],
+  [
+   "booking plan change",
+   "partner",
+   true,
+   1,
+   200,
+   null
+  ],
+  [
+   "booking plan change",
+   "partner",
+   false,
+   1,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "booking plan change",
+   "accounts",
+   true,
+   2,
+   200,
+   null
+  ],
+  [
+   "booking plan change",
+   "accounts",
+   false,
+   2,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "booking plan change",
+   "owner",
+   true,
+   "all",
+   200,
+   null
+  ],
+  [
+   "booking plan change",
+   "owner",
+   false,
+   "n/a (all projects)"
+  ],
+  [
+   "plan unassign",
+   "partner",
+   true,
+   1,
+   200,
+   null
+  ],
+  [
+   "plan unassign",
+   "partner",
+   false,
+   1,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "plan unassign",
+   "accounts",
+   true,
+   2,
+   200,
+   null
+  ],
+  [
+   "plan unassign",
+   "accounts",
+   false,
+   2,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "plan unassign",
+   "owner",
+   true,
+   "all",
+   200,
+   null
+  ],
+  [
+   "plan unassign",
+   "owner",
+   false,
+   "n/a (all projects)"
+  ]
+ ],
+ "bad": [],
+ "outside_written": 0,
+ "PASS": true
+}

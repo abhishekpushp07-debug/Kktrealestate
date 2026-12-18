@@ -1,0 +1,133 @@
+{"r": false, "local": false, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/dashboard/home", "ev": "shared_pending", "w": 1796591094.8346}
+{"bookings": 100, "computed_at": "2026-12-06T21:04:51.198286+00:00", "ms": 2, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/dashboard/home", "ev": "get_dashboard", "w": 1796591094.8354}
+{"hit": false, "gen": 3236, "bookings": 100, "ms": 17, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/dashboard/home", "ev": "home_cached", "w": 1796591094.8484}
+{"hit": true, "gen": 3236, "bookings": null, "ms": 24, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/home/bundle", "ev": "home_cached", "w": 1796591094.9553}
+{"r": false, "local": false, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/trends", "ev": "shared_pending", "w": 1796591095.5499}
+{"r": false, "local": false, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/blocks/ea2efbfc-b63d-4079-ac5d-", "ev": "shared_pending", "w": 1796591095.6742}
+{"r": false, "local": false, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/projects/8e4ef80c-0ce8-4fe6-8c4", "ev": "shared_pending", "w": 1796591095.6801}
+{"p": "dash:", "gen": 3238, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "PATCH /api/flats/502b31ac-67ae-41cf-bf6e", "ev": "invalidate", "w": 1796591095.7647}
+{"p": "home:", "gen": 3239, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "PATCH /api/flats/502b31ac-67ae-41cf-bf6e", "ev": "invalidate", "w": 1796591095.7648}
+{"project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a", "block_id": "ea2efbfc-b63d-4079-ac5d-d31597271c88", "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "PATCH /api/flats/502b31ac-67ae-41cf-bf6e", "ev": "persist", "w": 1796591095.7661}
+{"a": [], "k": {"project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a", "block_id": "ea2efbfc-b63d-4079-ac5d-d31597271c88", "customer_id": null}, "task_running": false, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "PATCH /api/flats/502b31ac-67ae-41cf-bf6e", "ev": "mark_dirty", "w": 1796591095.7672}
+{"a": [], "k": {"all_": false}, "task_running": true, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "PATCH /api/flats/502b31ac-67ae-41cf-bf6e", "ev": "mark_dirty", "w": 1796591095.7673}
+{"r": true, "local": true, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/trends", "ev": "shared_pending", "w": 1796591096.0876}
+{"r": true, "local": true, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/dashboard/home", "ev": "shared_pending", "w": 1796591096.0924}
+{"r": true, "local": true, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/blocks/ea2efbfc-b63d-4079-ac5d-", "ev": "shared_pending", "w": 1796591096.1829}
+{"pid": "57466f4b-9dbc-4705-a230-6d6858ee4513", "bookings": 0, "ms": 69, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/dashboard/home", "ev": "refresh_project", "w": 1796591096.2483}
+{"pid": "e8f7df03-becc-4c6c-ac12-93a7828979d8", "bookings": 0, "ms": 70, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/dashboard/home", "ev": "refresh_project", "w": 1796591096.2491}
+{"r": true, "local": true, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/projects/8e4ef80c-0ce8-4fe6-8c4", "ev": "shared_pending", "w": 1796591096.25}
+{"pid": "414ae789-e1cb-446b-ae5f-68ea8d373a4b", "bookings": 0, "ms": 72, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/dashboard/home", "ev": "refresh_project", "w": 1796591096.2506}
+{"pid": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a", "bookings": 88, "ms": 74, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/dashboard/home", "ev": "refresh_project", "w": 1796591096.2525}
+{"pid": "2c3129d0-ec03-43e1-b25b-521e174e0755", "bookings": 12, "ms": 74, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/dashboard/home", "ev": "refresh_project", "w": 1796591096.2527}
+{"hit": true, "gen": 3245, "bookings": null, "ms": 176, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/home/bundle", "ev": "home_cached", "w": 1796591096.2642}
+{"bookings": 100, "ms": 16, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/dashboard/home", "ev": "compute_dashboard", "w": 1796591096.2685}
+{"bookings": 100, "computed_at": "2026-12-06T21:04:56.265156+00:00", "ms": 176, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/dashboard/home", "ev": "get_dashboard", "w": 1796591096.2686}
+{"hit": true, "gen": 3245, "bookings": 100, "ms": 181, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/dashboard/home", "ev": "home_cached", "w": 1796591096.2693}
+{"pid": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a", "bookings": 88, "ms": 32, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/projects/8e4ef80c-0ce8-4fe6-8c4", "ev": "refresh_project", "w": 1796591096.2822}
+{"dirty": {"projects": ["8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a"], "blocks": ["ea2efbfc-b63d-4079-ac5d-d31597271c88"], "customers": [], "all": false}, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "job:read_model_sweep", "ev": "flush_start", "w": 1796591096.4449}
+{"want": ["b:ea2efbfc-b63d-4079-ac5d-d31597271c88", "co:182de9cf-682c-4b2b-9ded-57c88e7d418f", "p:8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a"], "got": ["b:ea2efbfc-b63d-4079-ac5d-d31597271c88", "co:182de9cf-682c-4b2b-9ded-57c88e7d418f", "p:8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a"], "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "job:read_model_sweep", "ev": "lease", "w": 1796591096.4545}
+{"pid": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a", "bookings": 88, "ms": 20, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "job:read_model_sweep", "ev": "refresh_project", "w": 1796591096.7276}
+{"bookings": 100, "ms": 10, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "job:read_model_sweep", "ev": "compute_dashboard", "w": 1796591096.7691}
+{"flushed": {"projects": ["8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a"], "blocks": ["ea2efbfc-b63d-4079-ac5d-d31597271c88"], "customers": []}, "started": "2026-12-06 21:04:56.444952+00:00", "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "job:read_model_sweep", "ev": "clear", "w": 1796591096.7691}
+{"p": "home:", "gen": 3246, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "job:read_model_sweep", "ev": "invalidate", "w": 1796591096.774}
+{"p": "dash:", "gen": 3247, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "job:read_model_sweep", "ev": "invalidate", "w": 1796591096.7742}
+{"p": "home:", "gen": 3252, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/leads", "ev": "invalidate", "w": 1796591096.9586}
+{"project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a", "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/leads", "ev": "persist", "w": 1796591096.9594}
+{"a": [], "k": {"project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a", "block_id": null, "customer_id": null}, "task_running": true, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/leads", "ev": "mark_dirty", "w": 1796591096.9604}
+{"a": [], "k": {"all_": false}, "task_running": true, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/leads", "ev": "mark_dirty", "w": 1796591096.9605}
+{"ms": 575, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "job:read_model_sweep", "ev": "flush_end", "w": 1796591097.0196}
+{"bookings": 100, "ms": 10, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "job:read_model_sweep", "ev": "compute_dashboard", "w": 1796591097.0371}
+{"dirty": {"projects": ["8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a"], "blocks": [], "customers": [], "all": false}, "acq": [0, {"snapshot": 0, "user": 0}], "co": "fe19dbe9", "wh": "job:read_model_sweep", "ev": "flush_start", "w": 1796591097.0372}
+{"want": ["p:8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a"], "got": ["p:8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a"], "acq": [0, {"snapshot": 0, "user": 0}], "co": "fe19dbe9", "wh": "job:read_model_sweep", "ev": "lease", "w": 1796591097.0716}
+{"pid": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a", "bookings": null, "ms": 1, "acq": [0, {"snapshot": 0, "user": 0}], "co": "fe19dbe9", "wh": "job:read_model_sweep", "ev": "refresh_project", "w": 1796591097.0729}
+{"r": true, "local": true, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/dashboard/home", "ev": "shared_pending", "w": 1796591097.0808}
+{"bookings": 0, "ms": 12, "acq": [0, {"snapshot": 0, "user": 0}], "co": "fe19dbe9", "wh": "job:read_model_sweep", "ev": "compute_dashboard", "w": 1796591097.0868}
+{"flushed": {"projects": ["8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a"], "blocks": [], "customers": []}, "started": "2026-12-06 21:04:57.037234+00:00", "acq": [0, {"snapshot": 0, "user": 0}], "co": "fe19dbe9", "wh": "job:read_model_sweep", "ev": "clear", "w": 1796591097.087}
+{"p": "home:", "gen": 3256, "acq": [0, {"snapshot": 0, "user": 0}], "co": "fe19dbe9", "wh": "job:read_model_sweep", "ev": "invalidate", "w": 1796591097.0937}
+{"p": "dash:", "gen": 3257, "acq": [0, {"snapshot": 0, "user": 0}], "co": "fe19dbe9", "wh": "job:read_model_sweep", "ev": "invalidate", "w": 1796591097.094}
+{"pid": "e8f7df03-becc-4c6c-ac12-93a7828979d8", "bookings": 0, "ms": 27, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/dashboard/home", "ev": "refresh_project", "w": 1796591097.1095}
+{"pid": "57466f4b-9dbc-4705-a230-6d6858ee4513", "bookings": 0, "ms": 27, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/dashboard/home", "ev": "refresh_project", "w": 1796591097.1098}
+{"pid": "2c3129d0-ec03-43e1-b25b-521e174e0755", "bookings": 12, "ms": 28, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/dashboard/home", "ev": "refresh_project", "w": 1796591097.1106}
+{"pid": "414ae789-e1cb-446b-ae5f-68ea8d373a4b", "bookings": 0, "ms": 30, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/dashboard/home", "ev": "refresh_project", "w": 1796591097.1127}
+{"pid": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a", "bookings": 88, "ms": 30, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/dashboard/home", "ev": "refresh_project", "w": 1796591097.1131}
+{"bookings": 100, "ms": 7, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/dashboard/home", "ev": "compute_dashboard", "w": 1796591097.1202}
+{"bookings": 100, "computed_at": "2026-12-06T21:04:57.118080+00:00", "ms": 39, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/dashboard/home", "ev": "get_dashboard", "w": 1796591097.1203}
+{"hit": false, "gen": 3258, "bookings": 100, "ms": 42, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/dashboard/home", "ev": "home_cached", "w": 1796591097.1208}
+{"ms": 91, "acq": [0, {"snapshot": 0, "user": 0}], "co": "fe19dbe9", "wh": "job:read_model_sweep", "ev": "flush_end", "w": 1796591097.1286}
+{"bookings": 0, "ms": 7, "acq": [0, {"snapshot": 0, "user": 0}], "co": "fe19dbe9", "wh": "job:read_model_sweep", "ev": "compute_dashboard", "w": 1796591097.1419}
+{"dirty": {"projects": [], "blocks": [], "customers": [], "all": false}, "acq": [0, {"snapshot": 0, "user": 0}], "co": "90184c9a", "wh": "job:read_model_sweep", "ev": "flush_start", "w": 1796591097.142}
+{"want": [], "got": [], "acq": [0, {"snapshot": 0, "user": 0}], "co": "90184c9a", "wh": "job:read_model_sweep", "ev": "lease", "w": 1796591097.1442}
+{"hit": true, "gen": 3258, "bookings": null, "ms": 65, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/home/bundle", "ev": "home_cached", "w": 1796591097.2686}
+{"ms": 170, "acq": [0, {"snapshot": 0, "user": 0}], "co": "90184c9a", "wh": "job:read_model_sweep", "ev": "flush_end", "w": 1796591097.3116}
+{"bookings": 0, "ms": 12, "acq": [0, {"snapshot": 0, "user": 0}], "co": "90184c9a", "wh": "job:read_model_sweep", "ev": "compute_dashboard", "w": 1796591097.3358}
+{"dirty": {"projects": [], "blocks": [], "customers": [], "all": false}, "acq": [0, {"snapshot": 0, "user": 0}], "co": "8c899e6d", "wh": "job:read_model_sweep", "ev": "flush_start", "w": 1796591097.336}
+{"want": [], "got": [], "acq": [0, {"snapshot": 0, "user": 0}], "co": "8c899e6d", "wh": "job:read_model_sweep", "ev": "lease", "w": 1796591097.3386}
+{"ms": 79, "acq": [0, {"snapshot": 0, "user": 0}], "co": "8c899e6d", "wh": "job:read_model_sweep", "ev": "flush_end", "w": 1796591097.4149}
+{"dirty": {"projects": [], "blocks": [], "customers": [], "all": false}, "acq": [0, {"snapshot": 0, "user": 0}], "co": "88a81ca7", "wh": "job:read_model_sweep", "ev": "flush_start", "w": 1796591097.4284}
+{"want": [], "got": [], "acq": [0, {"snapshot": 0, "user": 0}], "co": "88a81ca7", "wh": "job:read_model_sweep", "ev": "lease", "w": 1796591097.4346}
+{"ms": 12, "acq": [0, {"snapshot": 0, "user": 0}], "co": "88a81ca7", "wh": "job:read_model_sweep", "ev": "flush_end", "w": 1796591097.4406}
+{"dirty": {"projects": [], "blocks": [], "customers": [], "all": false}, "acq": [0, {"snapshot": 0, "user": 0}], "co": "35a0f9b7", "wh": "job:read_model_sweep", "ev": "flush_start", "w": 1796591097.4499}
+{"want": [], "got": [], "acq": [0, {"snapshot": 0, "user": 0}], "co": "35a0f9b7", "wh": "job:read_model_sweep", "ev": "lease", "w": 1796591097.454}
+{"ms": 113, "acq": [0, {"snapshot": 0, "user": 0}], "co": "35a0f9b7", "wh": "job:read_model_sweep", "ev": "flush_end", "w": 1796591097.5632}
+{"bookings": 12, "ms": 12, "acq": [0, {"snapshot": 0, "user": 0}], "co": "35a0f9b7", "wh": "job:read_model_sweep", "ev": "compute_dashboard", "w": 1796591097.5843}
+{"dirty": {"projects": [], "blocks": [], "customers": [], "all": false}, "acq": [0, {"snapshot": 0, "user": 0}], "co": "4417cc07", "wh": "job:read_model_sweep", "ev": "flush_start", "w": 1796591097.5844}
+{"want": [], "got": [], "acq": [0, {"snapshot": 0, "user": 0}], "co": "4417cc07", "wh": "job:read_model_sweep", "ev": "lease", "w": 1796591097.5893}
+{"ms": 15, "acq": [0, {"snapshot": 0, "user": 0}], "co": "4417cc07", "wh": "job:read_model_sweep", "ev": "flush_end", "w": 1796591097.5994}
+{"bookings": 4, "ms": 13, "acq": [0, {"snapshot": 0, "user": 0}], "co": "4417cc07", "wh": "job:read_model_sweep", "ev": "compute_dashboard", "w": 1796591097.6243}
+{"dirty": {"projects": [], "blocks": [], "customers": [], "all": false}, "acq": [0, {"snapshot": 0, "user": 0}], "co": "b67a39e5", "wh": "job:read_model_sweep", "ev": "flush_start", "w": 1796591097.6244}
+{"want": [], "got": [], "acq": [0, {"snapshot": 0, "user": 0}], "co": "b67a39e5", "wh": "job:read_model_sweep", "ev": "lease", "w": 1796591097.627}
+{"ms": 149, "acq": [0, {"snapshot": 0, "user": 0}], "co": "b67a39e5", "wh": "job:read_model_sweep", "ev": "flush_end", "w": 1796591097.7729}
+{"dirty": {"projects": [], "blocks": [], "customers": [], "all": false}, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "PATCH /api/flats/502b31ac-67ae-41cf-bf6e", "ev": "flush_start", "w": 1796591097.7734}
+{"want": [], "got": [], "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "PATCH /api/flats/502b31ac-67ae-41cf-bf6e", "ev": "lease", "w": 1796591097.7779}
+{"ms": 44, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "PATCH /api/flats/502b31ac-67ae-41cf-bf6e", "ev": "flush_end", "w": 1796591097.8176}
+{"dirty": {"projects": [], "blocks": [], "customers": [], "all": false}, "acq": [0, {"snapshot": 0, "user": 0}], "co": "675dc8b0", "wh": "job:read_model_sweep", "ev": "flush_start", "w": 1796591097.8177}
+{"want": [], "got": [], "acq": [0, {"snapshot": 0, "user": 0}], "co": "675dc8b0", "wh": "job:read_model_sweep", "ev": "lease", "w": 1796591097.8223}
+{"ms": 69, "acq": [0, {"snapshot": 0, "user": 0}], "co": "675dc8b0", "wh": "job:read_model_sweep", "ev": "flush_end", "w": 1796591097.8868}
+{"r": false, "local": false, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/trends", "ev": "shared_pending", "w": 1796591097.9085}
+{"bookings": 39, "ms": 14, "acq": [0, {"snapshot": 0, "user": 0}], "co": "675dc8b0", "wh": "job:read_model_sweep", "ev": "compute_dashboard", "w": 1796591097.9104}
+{"r": false, "local": false, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/blocks/ea2efbfc-b63d-4079-ac5d-", "ev": "shared_pending", "w": 1796591098.0438}
+{"r": false, "local": false, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/projects/8e4ef80c-0ce8-4fe6-8c4", "ev": "shared_pending", "w": 1796591098.0504}
+{"r": false, "local": false, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/dashboard/home", "ev": "shared_pending", "w": 1796591101.7038}
+{"bookings": 100, "computed_at": "2026-12-06T21:04:57.118080+00:00", "ms": 2, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/dashboard/home", "ev": "get_dashboard", "w": 1796591101.7047}
+{"hit": false, "gen": 3258, "bookings": 100, "ms": 18, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/dashboard/home", "ev": "home_cached", "w": 1796591101.7191}
+{"hit": true, "gen": 3258, "bookings": null, "ms": 2, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/home/bundle", "ev": "home_cached", "w": 1796591101.7369}
+{"r": false, "local": false, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/trends", "ev": "shared_pending", "w": 1796591102.2483}
+{"r": false, "local": false, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/blocks/ea2efbfc-b63d-4079-ac5d-", "ev": "shared_pending", "w": 1796591102.3831}
+{"r": false, "local": false, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/projects/8e4ef80c-0ce8-4fe6-8c4", "ev": "shared_pending", "w": 1796591102.3898}
+{"p": "home:", "gen": 3262, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/site-visits", "ev": "invalidate", "w": 1796591102.4931}
+{"project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a", "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/site-visits", "ev": "persist", "w": 1796591102.4943}
+{"a": [], "k": {"project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a", "block_id": null, "customer_id": null}, "task_running": false, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/site-visits", "ev": "mark_dirty", "w": 1796591102.4954}
+{"a": [], "k": {"all_": false}, "task_running": true, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/site-visits", "ev": "mark_dirty", "w": 1796591102.4955}
+{"customer_id": "de1cb12c-61b3-4e18-8bf6-4337d6796d68", "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/leads/d5a709ce-7596-422b-a326-", "ev": "persist", "w": 1796591102.5163}
+{"a": [], "k": {"project_id": null, "block_id": null, "customer_id": "de1cb12c-61b3-4e18-8bf6-4337d6796d68"}, "task_running": true, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/leads/d5a709ce-7596-422b-a326-", "ev": "mark_dirty", "w": 1796591102.5175}
+{"p": "home:", "gen": 3269, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/leads/d5a709ce-7596-422b-a326-", "ev": "invalidate", "w": 1796591102.5234}
+{"project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a", "customer_id": "de1cb12c-61b3-4e18-8bf6-4337d6796d68", "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/leads/d5a709ce-7596-422b-a326-", "ev": "persist", "w": 1796591102.5243}
+{"a": [], "k": {"project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a", "block_id": null, "customer_id": "de1cb12c-61b3-4e18-8bf6-4337d6796d68"}, "task_running": true, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/leads/d5a709ce-7596-422b-a326-", "ev": "mark_dirty", "w": 1796591102.5253}
+{"a": [], "k": {"all_": false}, "task_running": true, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/leads/d5a709ce-7596-422b-a326-", "ev": "mark_dirty", "w": 1796591102.5253}
+{"p": "dash:", "gen": 3273, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "PUT /api/flat-cost/a00b3ac2-0f11-4cde-a7", "ev": "invalidate", "w": 1796591102.561}
+{"p": "home:", "gen": 3274, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "PUT /api/flat-cost/a00b3ac2-0f11-4cde-a7", "ev": "invalidate", "w": 1796591102.5611}
+{"project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a", "block_id": "ea2efbfc-b63d-4079-ac5d-d31597271c88", "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "PUT /api/flat-cost/a00b3ac2-0f11-4cde-a7", "ev": "persist", "w": 1796591102.5618}
+{"a": [], "k": {"project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a", "block_id": "ea2efbfc-b63d-4079-ac5d-d31597271c88", "customer_id": null}, "task_running": true, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "PUT /api/flat-cost/a00b3ac2-0f11-4cde-a7", "ev": "mark_dirty", "w": 1796591102.5632}
+{"a": [], "k": {"all_": false}, "task_running": true, "acq": [0, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "PUT /api/flat-cost/a00b3ac2-0f11-4cde-a7", "ev": "mark_dirty", "w": 1796591102.5632}
+{"p": "dash:", "gen": 3283, "acq": [1, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/bookings", "ev": "invalidate", "w": 1796591102.6343}
+{"p": "home:", "gen": 3286, "acq": [1, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/bookings", "ev": "invalidate", "w": 1796591102.6344}
+{"project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a", "block_id": "ea2efbfc-b63d-4079-ac5d-d31597271c88", "customer_id": "de1cb12c-61b3-4e18-8bf6-4337d6796d68", "acq": [1, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/bookings", "ev": "persist", "w": 1796591102.6362}
+{"a": [], "k": {"project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a", "block_id": "ea2efbfc-b63d-4079-ac5d-d31597271c88", "customer_id": "de1cb12c-61b3-4e18-8bf6-4337d6796d68"}, "task_running": true, "acq": [1, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/bookings", "ev": "mark_dirty", "w": 1796591102.6373}
+{"p": "dash:", "gen": 3296, "acq": [1, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/bookings", "ev": "invalidate", "w": 1796591102.6464}
+{"p": "home:", "gen": 3299, "acq": [1, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/bookings", "ev": "invalidate", "w": 1796591102.6465}
+{"project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a", "block_id": "ea2efbfc-b63d-4079-ac5d-d31597271c88", "customer_id": "de1cb12c-61b3-4e18-8bf6-4337d6796d68", "acq": [1, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/bookings", "ev": "persist", "w": 1796591102.6473}
+{"a": [], "k": {"project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a", "block_id": "ea2efbfc-b63d-4079-ac5d-d31597271c88", "customer_id": "de1cb12c-61b3-4e18-8bf6-4337d6796d68"}, "task_running": true, "acq": [1, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/bookings", "ev": "mark_dirty", "w": 1796591102.6492}
+{"p": "home:", "gen": 3310, "acq": [1, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/bookings", "ev": "invalidate", "w": 1796591102.67}
+{"project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a", "customer_id": "de1cb12c-61b3-4e18-8bf6-4337d6796d68", "acq": [1, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/bookings", "ev": "persist", "w": 1796591102.6708}
+{"a": [], "k": {"project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a", "block_id": null, "customer_id": "de1cb12c-61b3-4e18-8bf6-4337d6796d68"}, "task_running": true, "acq": [1, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/bookings", "ev": "mark_dirty", "w": 1796591102.6719}
+{"a": [], "k": {"all_": false}, "task_running": true, "acq": [1, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/bookings", "ev": "mark_dirty", "w": 1796591102.6719}
+{"p": "dash:", "gen": 3318, "acq": [1, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/bookings", "ev": "invalidate", "w": 1796591102.6766}
+{"p": "home:", "gen": 3321, "acq": [1, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/bookings", "ev": "invalidate", "w": 1796591102.6767}
+{"project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a", "block_id": "ea2efbfc-b63d-4079-ac5d-d31597271c88", "customer_id": "de1cb12c-61b3-4e18-8bf6-4337d6796d68", "acq": [1, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/bookings", "ev": "persist", "w": 1796591102.6774}
+{"a": [], "k": {"project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a", "block_id": "ea2efbfc-b63d-4079-ac5d-d31597271c88", "customer_id": "de1cb12c-61b3-4e18-8bf6-4337d6796d68"}, "task_running": true, "acq": [1, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/bookings", "ev": "mark_dirty", "w": 1796591102.6793}
+{"p": "dash:", "gen": 3327, "acq": [1, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/bookings", "ev": "invalidate", "w": 1796591102.6887}
+{"p": "home:", "gen": 3328, "acq": [1, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/bookings", "ev": "invalidate", "w": 1796591102.6888}
+{"project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a", "block_id": "ea2efbfc-b63d-4079-ac5d-d31597271c88", "acq": [1, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/bookings", "ev": "persist", "w": 1796591102.6896}
+{"a": [], "k": {"project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a", "block_id": "ea2efbfc-b63d-4079-ac5d-d31597271c88", "customer_id": null}, "task_running": true, "acq": [1, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/bookings", "ev": "mark_dirty", "w": 1796591102.691}
+{"a": [], "k": {"all_": false}, "task_running": true, "acq": [1, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "POST /api/bookings", "ev": "mark_dirty", "w": 1796591102.6911}
+{"r": true, "local": true, "acq": [4, {"snapshot": 0, "user": 0}], "co": "182de9cf", "wh": "GET /api/customers/de1cb12c-61b3-4e18-8b", "ev": "shared_pending", "w": 1796591102.7408}

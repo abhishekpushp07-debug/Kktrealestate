@@ -1,0 +1,12 @@
+{
+ "web_open": "FIN-2-Collections.xlsx",
+ "note": "Saved as FIN-2-Collections.xlsx",
+ "lab_route_dev": "ok",
+ "unknown_kind": {
+  "ok": false,
+  "kind": "refused",
+  "code": "REPORT_NOT_FOUND",
+  "status": 404,
+  "text": "This report is not available."
+ }
+}

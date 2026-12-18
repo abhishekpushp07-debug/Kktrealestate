@@ -1,0 +1,21 @@
+{
+ "key": "489a3b97-19d3-41d7-a476-9283021c17bc",
+ "steps": [
+  [
+   "unlock (stamp)",
+   200
+  ],
+  [
+   "invalid body (no booking, date, mode), same key",
+   422,
+   "VALIDATION_ERROR",
+   "booking_id: Field required; payment_date: Field required; payment_mode_id: Field required"
+  ],
+  [
+   "same key resent",
+   422,
+   "VALIDATION_ERROR"
+  ]
+ ],
+ "revoked": 1
+}

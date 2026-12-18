@@ -1,0 +1,26 @@
+#!/bin/bash
+# BKA-LIFE L2 lab (waivers), each part on a NEW fresh copy of the preview DB (private mongod 27141, read once):
+#   twins (Q-1570, Q-1572) | races (Q-1571) | p5 (Q-1574 + JRN-1021 refusals) | lock (JRN-1028) | fin (Q-1573 + the WB-L1c control)
+# bkal2_run.sh OUTDIR PART...   (repo copy: memory/qa/phaseBKALIFE/lab/)
+O=$1; shift; mkdir -p $O; T=$(cd $(dirname $0) && pwd)
+cd /root/bkal2wt/backend && set -a && . /app/backend/.env && set +a && export MONGO_URL=mongodb://127.0.0.1:27141 LOGIN_RATE_LIMIT_BYPASS_TOKEN=kkt-test-bypass-local
+PY=/root/.venv/bin/python; B=http://127.0.0.1:8092; D=kkt_bka3a_lab
+fresh() { pkill -f "port 8092"; bash $T/bka3a_srv.sh copy && bash $T/bka3a_srv.sh srv server 8092 /root/bkal2wt; }
+for P in "$@"; do
+  case $P in
+    fin) pkill -f "port 8092"; bash $T/bka3a_srv.sh copy > $O/up_fin.log 2>&1
+      bash $T/bkal2_fin.sh $O/fin > $O/fin_run.log 2>&1 ;;
+    twins) fresh > $O/up_twins.log 2>&1
+      $PY tools/lab/bkal2_lab.py --base $B --db $D --out $O/twins.json --part twins > $O/twins.txt 2>&1 ;;
+    races) fresh > $O/up_races.log 2>&1
+      $PY tools/lab/bkal2_lab.py --base $B --db $D --out $O/races.json --part races > $O/races.txt 2>&1 ;;
+    races_cancel) fresh > $O/up_races_cancel.log 2>&1
+      $PY tools/lab/bkal2_lab.py --base $B --db $D --out $O/races_cancel.json --part races_cancel > $O/races_cancel.txt 2>&1 ;;
+    p5) fresh > $O/up_p5.log 2>&1
+      $PY tools/lab/bkal2_lab.py --base $B --db $D --out $O/p5.json --part p5 > $O/p5.txt 2>&1 ;;
+    lock) fresh > $O/up_lock.log 2>&1
+      $PY tools/lab/bkal2_lab.py --base $B --db $D --out $O/lock.json --part lock > $O/lock.txt 2>&1 ;;
+  esac
+  echo "$P DONE $(date -u +%T)" >> $O/steps.txt
+done
+pkill -f "port 8092"; bash $T/bka3a_srv.sh down > /dev/null 2>&1; echo "ALL DONE $(date -u +%T)" >> $O/steps.txt

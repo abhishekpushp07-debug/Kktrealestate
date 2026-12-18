@@ -1,0 +1,25 @@
+chunk 0 start 11:50:13 6966013:f817b0e · /app free 3726 MB
+chunk 0: ============= 4 failed, 37 passed, 2 warnings in 278.74s (0:04:38) ============= 
+chunk 1 start 11:56:10 6966013:f817b0e · /app free 3723 MB
+chunk 1: ======================== 13 passed, 2 warnings in 3.30s ======================== ======================== 13 passed, 2 warnings in 2.10s ======================== 
+chunk 2 start 11:58:42 6966013:f817b0e · /app free 3723 MB
+chunk 2: ======================= 27 passed, 2 warnings in 56.84s ======================== 
+chunk 3 start 12:00:54 6966013:f817b0e · /app free 3723 MB
+chunk 3: ======================= 106 passed, 2 warnings in 34.77s ======================= 
+chunk 4 start 12:02:48 6966013:f817b0e · /app free 3723 MB
+chunk 4: ======================== 20 passed, 2 warnings in 2.97s ======================== ============================== 1 skipped in 1.08s ============================== 
+chunk 5 start 12:06:01 6966013:f817b0e · /app free 3723 MB
+chunk 5: ======================= 31 passed, 2 warnings in 20.27s ======================== 
+chunk 6 start 12:08:42 6966013:f817b0e · /app free 3723 MB
+chunk 6: ================= 103 passed, 4 warnings in 350.37s (0:05:50) ================== 
+chunk 7 start 12:15:50 6966013:f817b0e · /app free 3723 MB
+chunk 7: ============= 1 failed, 112 passed, 1 warning in 67.05s (0:01:07) ============== 
+chunk 8 start 12:18:14 6966013:f817b0e · /app free 3722 MB
+chunk 8: ======================== 30 passed, 2 warnings in 6.42s ======================== 
+chunk 9 start 12:19:36 6966013:f817b0e · /app free 3722 MB
+chunk 9: ======================= 88 passed, 2 warnings in 13.69s ======================== 
+chunk 10 start 12:21:05 6966013:f817b0e · /app free 3722 MB
+chunk 10: ================== 132 passed, 1 warning in 173.60s (0:02:53) ================== 
+chunk 11 start 12:25:14 6966013:f817b0e · /app free 3728 MB
+chunk 11: ================== 60 passed, 2 warnings in 98.28s (0:01:38) =================== 
+chunk 12 start 12:28:08 6966013:f817b0e · /app free 3629 MB

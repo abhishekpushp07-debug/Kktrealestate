@@ -1,0 +1,119 @@
+{
+ "vus": 10,
+ "duration_s": 69,
+ "requests": 1061,
+ "rps": 15.4,
+ "stopped": null,
+ "errors": {
+  "journeys_cut_at_stage_end": 0
+ },
+ "assertions": {
+  "lead_created:ok": 79,
+  "lead_converted:ok": 79,
+  "booking_created:ok": 79,
+  "booking_on_v2_price_card:ok": 79,
+  "payment_posted:ok": 79,
+  "c360_shows_booking:ok": 79,
+  "ledger_received_equals_payment:ok": 78,
+  "ledger_bill_raised_positive:ok": 78,
+  "inventory_flat_booked:ok": 79,
+  "receipt_pdf:ok": 79,
+  "demand_register:ok": 79,
+  "project_statement:ok": 79,
+  "stage_demands_match_active_bookings:ok": 4,
+  "documents_register:ok": 4,
+  "ledger_received_equals_payment:FAIL": 1,
+  "ledger_bill_raised_positive:FAIL": 1,
+  "integrity_ok_after_stage:ok": 1
+ },
+ "failed_assertions": [
+  {
+   "assertion": "ledger_received_equals_payment",
+   "detail": "received 0 vs 28125000"
+  },
+  {
+   "assertion": "ledger_bill_raised_positive",
+   "detail": "0"
+  }
+ ],
+ "groups": {
+  "bookings": {
+   "n": 87,
+   "p50": 140.0,
+   "p95": 236.1,
+   "p99": 312.7
+  },
+  "construction": {
+   "n": 12,
+   "p50": 15.2,
+   "p95": 219.5,
+   "p99": 219.5
+  },
+  "customers": {
+   "n": 237,
+   "p50": 18.9,
+   "p95": 36.3,
+   "p99": 47.4
+  },
+  "demand_register": {
+   "n": 79,
+   "p50": 20.3,
+   "p95": 37.5,
+   "p99": 68.7
+  },
+  "documents": {
+   "n": 4,
+   "p50": 18.7,
+   "p95": 19.2,
+   "p99": 19.2
+  },
+  "flats": {
+   "n": 79,
+   "p50": 10.8,
+   "p95": 44.7,
+   "p99": 52.3
+  },
+  "leads": {
+   "n": 158,
+   "p50": 31.6,
+   "p95": 88.9,
+   "p99": 92.7
+  },
+  "ledger": {
+   "n": 79,
+   "p50": 7.4,
+   "p95": 16.8,
+   "p99": 20.5
+  },
+  "login": {
+   "n": 10,
+   "p50": 210.7,
+   "p95": 232.5,
+   "p99": 232.5
+  },
+  "other": {
+   "n": 79,
+   "p50": 24.5,
+   "p95": 62.3,
+   "p99": 76.7
+  },
+  "payments": {
+   "n": 79,
+   "p50": 69.0,
+   "p95": 122.3,
+   "p99": 143.9
+  },
+  "project_statement": {
+   "n": 79,
+   "p50": 17.1,
+   "p95": 39.4,
+   "p99": 47.0
+  },
+  "receipt_pdf": {
+   "n": 79,
+   "p50": 7.8,
+   "p95": 29.9,
+   "p99": 51.6
+  }
+ }
+}

@@ -1,0 +1,5042 @@
+[
+ {
+  "file": "routers/access.py",
+  "line": 85,
+  "fn": "put_access",
+  "coll": "roles",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/access.py",
+  "line": 97,
+  "fn": "put_access",
+  "coll": "users",
+  "op": "count_documents",
+  "platform": false
+ },
+ {
+  "file": "routers/access.py",
+  "line": 118,
+  "fn": "put_access",
+  "coll": "projects",
+  "op": "count_documents",
+  "platform": false
+ },
+ {
+  "file": "routers/access.py",
+  "line": 129,
+  "fn": "put_access",
+  "coll": "users",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/access.py",
+  "line": 150,
+  "fn": "put_access",
+  "coll": "users",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/admin.py",
+  "line": 940,
+  "fn": "erase_customer",
+  "coll": "customers",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/admin.py",
+  "line": 993,
+  "fn": "reconcile_all",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/admin.py",
+  "line": 995,
+  "fn": "reconcile_all",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/auth.py",
+  "line": 76,
+  "fn": "_login_event",
+  "coll": "users",
+  "op": "find_one",
+  "platform": true
+ },
+ {
+  "file": "routers/auth.py",
+  "line": 94,
+  "fn": "check_password_history",
+  "coll": "users",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/auth.py",
+  "line": 103,
+  "fn": "set_password",
+  "coll": "users",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/auth.py",
+  "line": 115,
+  "fn": "set_password",
+  "coll": "users",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/auth.py",
+  "line": 237,
+  "fn": "_mfa_policy_requires",
+  "coll": "roles",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/auth.py",
+  "line": 348,
+  "fn": "login",
+  "coll": "users",
+  "op": "find_one_and_update",
+  "platform": false
+ },
+ {
+  "file": "routers/auth.py",
+  "line": 355,
+  "fn": "login",
+  "coll": "users",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/auth.py",
+  "line": 371,
+  "fn": "login",
+  "coll": "users",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/auth.py",
+  "line": 400,
+  "fn": "login_mfa",
+  "coll": "users",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/auth.py",
+  "line": 436,
+  "fn": "refresh",
+  "coll": "users",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/auth.py",
+  "line": 439,
+  "fn": "refresh",
+  "coll": "refresh_tokens",
+  "op": "find_one_and_update",
+  "platform": false
+ },
+ {
+  "file": "routers/auth.py",
+  "line": 510,
+  "fn": "save_preferences",
+  "coll": "users",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/auth.py",
+  "line": 516,
+  "fn": "change_password",
+  "coll": "users",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/auth.py",
+  "line": 539,
+  "fn": "revoke_session",
+  "coll": "refresh_tokens",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/auth.py",
+  "line": 562,
+  "fn": "mfa_enroll",
+  "coll": "users",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/auth.py",
+  "line": 570,
+  "fn": "mfa_verify",
+  "coll": "users",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/auth.py",
+  "line": 574,
+  "fn": "mfa_verify",
+  "coll": "users",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/auth.py",
+  "line": 587,
+  "fn": "mfa_disable",
+  "coll": "users",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/auth.py",
+  "line": 594,
+  "fn": "mfa_disable",
+  "coll": "users",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/blocks.py",
+  "line": 168,
+  "fn": "_validate_block_refs",
+  "coll": "block_types",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/blocks.py",
+  "line": 170,
+  "fn": "_validate_block_refs",
+  "coll": "milestone_templates",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/blocks.py",
+  "line": 182,
+  "fn": "_attach_counts",
+  "coll": "projects",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/blocks.py",
+  "line": 187,
+  "fn": "_attach_counts",
+  "coll": "block_types",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/blocks.py",
+  "line": 236,
+  "fn": "create_block",
+  "coll": "block_types",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/blocks.py",
+  "line": 246,
+  "fn": "create_block",
+  "coll": "floor_plan_templates",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/blocks.py",
+  "line": 260,
+  "fn": "create_block",
+  "coll": "blocks",
+  "op": "delete_one",
+  "platform": false
+ },
+ {
+  "file": "routers/blocks.py",
+  "line": 274,
+  "fn": "get_block",
+  "coll": "floor_plan_templates",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/blocks.py",
+  "line": 282,
+  "fn": "get_block",
+  "coll": "flat_types",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/blocks.py",
+  "line": 300,
+  "fn": "get_block",
+  "coll": "milestone_templates",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/blocks.py",
+  "line": 373,
+  "fn": "add_floors",
+  "coll": "blocks",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/blocks.py",
+  "line": 448,
+  "fn": "bulk_price",
+  "coll": "blocks",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/blocks.py",
+  "line": 490,
+  "fn": "_fill_plan",
+  "coll": "flat_types",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/blocks.py",
+  "line": 570,
+  "fn": "bulk_status",
+  "coll": "flats",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/blocks.py",
+  "line": 602,
+  "fn": "_mark_pickable",
+  "coll": "users",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/blocks.py",
+  "line": 606,
+  "fn": "_mark_pickable",
+  "coll": "customers",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 206,
+  "fn": "list_bookings",
+  "coll": "bookings",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 282,
+  "fn": "_kyc_badges",
+  "coll": "customers",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 318,
+  "fn": "create_booking",
+  "coll": "flats",
+  "op": "get_or_404",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 347,
+  "fn": "create_booking",
+  "coll": "customers",
+  "op": "count_documents",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 351,
+  "fn": "create_booking",
+  "coll": "blocks",
+  "op": "get_or_404",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 352,
+  "fn": "create_booking",
+  "coll": "projects",
+  "op": "get_or_404",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 357,
+  "fn": "create_booking",
+  "coll": "milestone_templates",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 399,
+  "fn": "create_booking",
+  "coll": "parking_slots",
+  "op": "count_documents",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 512,
+  "fn": "create_booking",
+  "coll": "flats",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 556,
+  "fn": "create_booking",
+  "coll": "customers",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 565,
+  "fn": "create_booking",
+  "coll": "customers",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 586,
+  "fn": "create_booking",
+  "coll": "bookings",
+  "op": "delete_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 614,
+  "fn": "create_booking",
+  "coll": "leads",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 666,
+  "fn": "create_booking",
+  "coll": "bookings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 690,
+  "fn": "create_booking",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 738,
+  "fn": "get_booking",
+  "coll": "customers",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 752,
+  "fn": "get_booking",
+  "coll": "customers",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 756,
+  "fn": "get_booking",
+  "coll": "parking_slots",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 766,
+  "fn": "get_booking",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 778,
+  "fn": "get_booking",
+  "coll": "flat_types",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1007,
+  "fn": "revise_agreement",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1103,
+  "fn": "_policy",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1168,
+  "fn": "mark_agreement_signed",
+  "coll": "bookings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1214,
+  "fn": "correct_agreement_signed",
+  "coll": "bookings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1245,
+  "fn": "_finish_interrupted_cancel",
+  "coll": "flats",
+  "op": "find_one_and_update",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1268,
+  "fn": "_finish_interrupted_cancel",
+  "coll": "leads",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1274,
+  "fn": "_finish_interrupted_cancel",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1279,
+  "fn": "_finish_interrupted_cancel",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1286,
+  "fn": "_finish_interrupted_cancel",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1300,
+  "fn": "_cancel_booking",
+  "coll": "flats",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1339,
+  "fn": "_cancel_booking",
+  "coll": "bookings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1341,
+  "fn": "_cancel_booking",
+  "coll": "flats",
+  "op": "find_one_and_update",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1390,
+  "fn": "_cancel_booking",
+  "coll": "leads",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1423,
+  "fn": "_cancel_booking",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1429,
+  "fn": "_move_flat",
+  "coll": "flats",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1444,
+  "fn": "_move_flat",
+  "coll": "flats",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1481,
+  "fn": "transfer_booking",
+  "coll": "flats",
+  "op": "get_or_404",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1487,
+  "fn": "transfer_booking",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1488,
+  "fn": "transfer_booking",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1606,
+  "fn": "transfer_booking",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1624,
+  "fn": "swap_bookings",
+  "coll": "flats",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1625,
+  "fn": "swap_bookings",
+  "coll": "flats",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1630,
+  "fn": "swap_bookings",
+  "coll": "blocks",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1675,
+  "fn": "swap_bookings",
+  "coll": "flats",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1702,
+  "fn": "swap_bookings",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1703,
+  "fn": "swap_bookings",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1749,
+  "fn": "complete_booking",
+  "coll": "flats",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1800,
+  "fn": "demand_other_charge",
+  "coll": "bookings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1812,
+  "fn": "demand_other_charge",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1821,
+  "fn": "recompute",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bookings.py",
+  "line": 1873,
+  "fn": "breakdown_preview",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/bootstrap.py",
+  "line": 50,
+  "fn": "_bootstrap",
+  "coll": "roles",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/catalogues.py",
+  "line": 791,
+  "fn": "export_csv",
+  "coll": "catalogue_items",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/construction.py",
+  "line": 28,
+  "fn": "stage_sequence_for_block",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/construction.py",
+  "line": 89,
+  "fn": "ensure_block_stages",
+  "coll": "blocks",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/construction.py",
+  "line": 104,
+  "fn": "_validate_seq",
+  "coll": "construction_stages",
+  "op": "count_documents",
+  "platform": false
+ },
+ {
+  "file": "routers/construction.py",
+  "line": 114,
+  "fn": "set_project_sequence",
+  "coll": "projects",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/construction.py",
+  "line": 140,
+  "fn": "set_block_sequence",
+  "coll": "blocks",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/construction.py",
+  "line": 249,
+  "fn": "set_planned_date",
+  "coll": "blocks",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/construction.py",
+  "line": 293,
+  "fn": "_set_current_stage",
+  "coll": "blocks",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/construction.py",
+  "line": 532,
+  "fn": "undo_stage",
+  "coll": "bookings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/construction.py",
+  "line": 582,
+  "fn": "_check_plan_fits",
+  "coll": "construction_stages",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/construction.py",
+  "line": 609,
+  "fn": "assign_plan",
+  "coll": "payment_plans",
+  "op": "get_or_404",
+  "platform": false
+ },
+ {
+  "file": "routers/construction.py",
+  "line": 614,
+  "fn": "assign_plan",
+  "coll": "blocks",
+  "op": "get_or_404",
+  "platform": false
+ },
+ {
+  "file": "routers/construction.py",
+  "line": 681,
+  "fn": "applicable_plans",
+  "coll": "payment_plans",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/construction.py",
+  "line": 730,
+  "fn": "booking_schedule",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/construction.py",
+  "line": 773,
+  "fn": "change_booking_plan",
+  "coll": "payment_plans",
+  "op": "get_or_404",
+  "platform": false
+ },
+ {
+  "file": "routers/construction.py",
+  "line": 807,
+  "fn": "change_booking_plan",
+  "coll": "bookings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/construction.py",
+  "line": 824,
+  "fn": "change_booking_plan",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/crm.py",
+  "line": 187,
+  "fn": "log_communication",
+  "coll": "customers",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/crm.py",
+  "line": 189,
+  "fn": "log_communication",
+  "coll": "leads",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/customers.py",
+  "line": 434,
+  "fn": "rm_options",
+  "coll": "roles",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/customers.py",
+  "line": 555,
+  "fn": "customer_panels",
+  "coll": "bookings",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/customers.py",
+  "line": 617,
+  "fn": "customer_panels",
+  "coll": "blocks",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/customers.py",
+  "line": 763,
+  "fn": "member_cards",
+  "coll": "projects",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/customers.py",
+  "line": 773,
+  "fn": "member_cards",
+  "coll": "bookings",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/customers.py",
+  "line": 777,
+  "fn": "member_cards",
+  "coll": "parking_slots",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/customers.py",
+  "line": 781,
+  "fn": "member_cards",
+  "coll": "users",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/customers.py",
+  "line": 901,
+  "fn": "get_customer",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/customers.py",
+  "line": 1017,
+  "fn": "deactivate_customer",
+  "coll": "customers",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/customers.py",
+  "line": 1034,
+  "fn": "reactivate_customer",
+  "coll": "customers",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/customers.py",
+  "line": 1061,
+  "fn": "_after_merge",
+  "coll": "customers",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/dashboard_widgets.py",
+  "line": 93,
+  "fn": "widgets",
+  "coll": "bookings",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/demand_register.py",
+  "line": 499,
+  "fn": "compute",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/demand_register.py",
+  "line": 844,
+  "fn": "void_demand",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/demand_register.py",
+  "line": 846,
+  "fn": "void_demand",
+  "coll": "demands",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/demand_register.py",
+  "line": 862,
+  "fn": "void_demand",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/demand_register.py",
+  "line": 918,
+  "fn": "unvoid",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/demand_register.py",
+  "line": 923,
+  "fn": "unvoid",
+  "coll": "demands",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/demand_register.py",
+  "line": 939,
+  "fn": "unvoid",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/demand_register.py",
+  "line": 958,
+  "fn": "reminder_sent",
+  "coll": "demands",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/docgen.py",
+  "line": 340,
+  "fn": "shared",
+  "coll": "generated_documents",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/docgen.py",
+  "line": 368,
+  "fn": "void_document",
+  "coll": "generated_documents",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/docgen.py",
+  "line": 390,
+  "fn": "mark_sent",
+  "coll": "generated_documents",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/docgen.py",
+  "line": 495,
+  "fn": "_bulk_job",
+  "coll": "export_jobs",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/docgen.py",
+  "line": 499,
+  "fn": "_bulk_job",
+  "coll": "export_jobs",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/docgen.py",
+  "line": 512,
+  "fn": "_bulk_job",
+  "coll": "export_jobs",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/documents.py",
+  "line": 91,
+  "fn": "upload",
+  "coll": "document_types",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/documents.py",
+  "line": 193,
+  "fn": "soft_delete",
+  "coll": "documents",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/exports.py",
+  "line": 98,
+  "fn": "_run",
+  "coll": "exports",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/exports.py",
+  "line": 104,
+  "fn": "_run",
+  "coll": "exports",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/exports.py",
+  "line": 117,
+  "fn": "_run",
+  "coll": "exports",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/exports.py",
+  "line": 138,
+  "fn": "purge_expired",
+  "coll": "exports",
+  "op": "delete_one",
+  "platform": false
+ },
+ {
+  "file": "routers/exports.py",
+  "line": 163,
+  "fn": "get_export",
+  "coll": "exports",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/family.py",
+  "line": 47,
+  "fn": "list_family",
+  "coll": "customers",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/files.py",
+  "line": 212,
+  "fn": "upload_status",
+  "coll": "uploads",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/files.py",
+  "line": 255,
+  "fn": "upload_part",
+  "coll": "uploads",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/files.py",
+  "line": 277,
+  "fn": "upload_part",
+  "coll": "uploads",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/files.py",
+  "line": 314,
+  "fn": "upload_complete",
+  "coll": "uploads",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/files.py",
+  "line": 369,
+  "fn": "upload_complete",
+  "coll": "uploads",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/files.py",
+  "line": 469,
+  "fn": "gen",
+  "coll": "files",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/files.py",
+  "line": 475,
+  "fn": "one",
+  "coll": "files",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/files.py",
+  "line": 482,
+  "fn": "one",
+  "coll": "files",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/files.py",
+  "line": 484,
+  "fn": "one",
+  "coll": "files",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/files.py",
+  "line": 662,
+  "fn": "patch_file",
+  "coll": "files",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/files.py",
+  "line": 682,
+  "fn": "delete_file",
+  "coll": "files",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/files.py",
+  "line": 701,
+  "fn": "storage_usage",
+  "coll": "projects",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/flat_cost.py",
+  "line": 73,
+  "fn": "_setup",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/flat_cost.py",
+  "line": 152,
+  "fn": "list_costs",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/flat_cost.py",
+  "line": 180,
+  "fn": "get_cost",
+  "coll": "flats",
+  "op": "get_or_404",
+  "platform": false
+ },
+ {
+  "file": "routers/flat_cost.py",
+  "line": 185,
+  "fn": "get_cost",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/flat_cost.py",
+  "line": 186,
+  "fn": "get_cost",
+  "coll": "flat_types",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/flat_cost.py",
+  "line": 200,
+  "fn": "save_cost",
+  "coll": "flats",
+  "op": "get_or_404",
+  "platform": false
+ },
+ {
+  "file": "routers/flat_cost.py",
+  "line": 219,
+  "fn": "apply_many",
+  "coll": "flats",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/flat_cost.py",
+  "line": 252,
+  "fn": "apply_many",
+  "coll": "flats",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/flat_cost.py",
+  "line": 281,
+  "fn": "price_preview",
+  "coll": "flats",
+  "op": "get_or_404",
+  "platform": false
+ },
+ {
+  "file": "routers/flats.py",
+  "line": 62,
+  "fn": "_enrich",
+  "coll": "blocks",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/flats.py",
+  "line": 66,
+  "fn": "_enrich",
+  "coll": "projects",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/flats.py",
+  "line": 182,
+  "fn": "get_flat",
+  "coll": "flat_types",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/flats.py",
+  "line": 185,
+  "fn": "get_flat",
+  "coll": "flat_types",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/flats.py",
+  "line": 186,
+  "fn": "get_flat",
+  "coll": "spec_items",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/flats.py",
+  "line": 192,
+  "fn": "get_flat",
+  "coll": "spec_categories",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/flats.py",
+  "line": 198,
+  "fn": "get_flat",
+  "coll": "rate_cards",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/flats.py",
+  "line": 202,
+  "fn": "get_flat",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/flats.py",
+  "line": 224,
+  "fn": "update_flat",
+  "coll": "flats",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/flats.py",
+  "line": 234,
+  "fn": "update_flat",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/flats.py",
+  "line": 243,
+  "fn": "update_flat",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/flats.py",
+  "line": 244,
+  "fn": "update_flat",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/flats.py",
+  "line": 385,
+  "fn": "change_status",
+  "coll": "flats",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/history.py",
+  "line": 179,
+  "fn": "build",
+  "coll": "history_exports",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/history.py",
+  "line": 189,
+  "fn": "build",
+  "coll": "history_exports",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/history.py",
+  "line": 195,
+  "fn": "build",
+  "coll": "history_exports",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/home.py",
+  "line": 84,
+  "fn": "_home",
+  "coll": "bookings",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/home_defs.py",
+  "line": 298,
+  "fn": "_overdue_top",
+  "coll": "bookings",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/home_defs.py",
+  "line": 315,
+  "fn": "_overdue_top",
+  "coll": "bookings",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/home_defs.py",
+  "line": 331,
+  "fn": "_overdue_top",
+  "coll": "customers",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/home_defs.py",
+  "line": 489,
+  "fn": "_blocks",
+  "coll": "projects",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/imports.py",
+  "line": 347,
+  "fn": "confirm",
+  "coll": "import_batches",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/imports.py",
+  "line": 392,
+  "fn": "confirm",
+  "coll": "import_batches",
+  "op": "delete_one",
+  "platform": false
+ },
+ {
+  "file": "routers/inventory.py",
+  "line": 262,
+  "fn": "set_status",
+  "coll": "hold_reasons",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/inventory.py",
+  "line": 333,
+  "fn": "bulk",
+  "coll": "hold_reasons",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/inventory.py",
+  "line": 348,
+  "fn": "bulk",
+  "coll": "flats",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/inventory.py",
+  "line": 352,
+  "fn": "bulk",
+  "coll": "flats",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/inventory.py",
+  "line": 413,
+  "fn": "_flats",
+  "coll": "blocks",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/inventory.py",
+  "line": 511,
+  "fn": "report_holds",
+  "coll": "users",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/inventory.py",
+  "line": 518,
+  "fn": "report_holds",
+  "coll": "customers",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/inventory.py",
+  "line": 604,
+  "fn": "flat_card",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/inventory.py",
+  "line": 613,
+  "fn": "flat_card",
+  "coll": "users",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/inventory.py",
+  "line": 616,
+  "fn": "flat_card",
+  "coll": "customers",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/inventory.py",
+  "line": 626,
+  "fn": "flat_card",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/leads.py",
+  "line": 254,
+  "fn": "get_lead",
+  "coll": "leads",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/leads.py",
+  "line": 321,
+  "fn": "add_follow_up",
+  "coll": "leads",
+  "op": "find_one_and_update",
+  "platform": false
+ },
+ {
+  "file": "routers/leads.py",
+  "line": 378,
+  "fn": "convert",
+  "coll": "leads",
+  "op": "find_one_and_update",
+  "platform": false
+ },
+ {
+  "file": "routers/master.py",
+  "line": 372,
+  "fn": "_usage_parking_type",
+  "coll": "parking_slot_types",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/master.py",
+  "line": 450,
+  "fn": "validate_flat_type_payload",
+  "coll": "room_types",
+  "op": "count_documents",
+  "platform": false
+ },
+ {
+  "file": "routers/master.py",
+  "line": 454,
+  "fn": "validate_flat_type_payload",
+  "coll": "area_types",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/master.py",
+  "line": 478,
+  "fn": "validate_flat_type_payload",
+  "coll": "spec_items",
+  "op": "count_documents",
+  "platform": false
+ },
+ {
+  "file": "routers/masters_plus.py",
+  "line": 80,
+  "fn": "_apply_sequence",
+  "coll": "blocks",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/masters_plus.py",
+  "line": 173,
+  "fn": "stage_plan_usage",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/masters_plus.py",
+  "line": 241,
+  "fn": "create_stage_plan",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/masters_plus.py",
+  "line": 278,
+  "fn": "update_stage_plan",
+  "coll": "construction_stage_plans",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/masters_plus.py",
+  "line": 292,
+  "fn": "update_stage_plan",
+  "coll": "construction_stage_plans",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/masters_plus.py",
+  "line": 315,
+  "fn": "deactivate_stage_plan",
+  "coll": "construction_stage_plans",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/masters_plus.py",
+  "line": 337,
+  "fn": "copy_stage_plan",
+  "coll": "blocks",
+  "op": "get_or_404",
+  "platform": false
+ },
+ {
+  "file": "routers/masters_plus.py",
+  "line": 462,
+  "fn": "create_structured",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/masters_plus.py",
+  "line": 463,
+  "fn": "create_structured",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/media.py",
+  "line": 100,
+  "fn": "_reject",
+  "coll": "media_uploads",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/media.py",
+  "line": 111,
+  "fn": "confirm",
+  "coll": "media_uploads",
+  "op": "find_one_and_update",
+  "platform": false
+ },
+ {
+  "file": "routers/media.py",
+  "line": 121,
+  "fn": "confirm",
+  "coll": "media_uploads",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/media.py",
+  "line": 173,
+  "fn": "_undo_insert",
+  "coll": "files",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/media.py",
+  "line": 191,
+  "fn": "_after_insert",
+  "coll": "media_uploads",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/messaging.py",
+  "line": 255,
+  "fn": "update_template",
+  "coll": "message_templates",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/messaging.py",
+  "line": 280,
+  "fn": "preview_template",
+  "coll": "customers",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/notifications.py",
+  "line": 136,
+  "fn": "notification_subscriber",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/notifications.py",
+  "line": 166,
+  "fn": "overdue_demand_job",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/notifications.py",
+  "line": 191,
+  "fn": "overdue_demand_job",
+  "coll": "demands",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/notifications.py",
+  "line": 221,
+  "fn": "mark_read",
+  "coll": "notifications",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/owner_app.py",
+  "line": 164,
+  "fn": "device",
+  "coll": "owner_app_links",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/owner_app.py",
+  "line": 296,
+  "fn": "poll_link",
+  "coll": "owner_app_links",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/owner_app.py",
+  "line": 594,
+  "fn": "unlock",
+  "coll": "users",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/owner_app.py",
+  "line": 692,
+  "fn": "approve",
+  "coll": "owner_app_links",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/owner_app.py",
+  "line": 729,
+  "fn": "rename",
+  "coll": "owner_app_links",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/parking.py",
+  "line": 118,
+  "fn": "list_slots",
+  "coll": "flats",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/payments.py",
+  "line": 118,
+  "fn": "reserve_cap",
+  "coll": "bookings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/payments.py",
+  "line": 122,
+  "fn": "reserve_cap",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/payments.py",
+  "line": 130,
+  "fn": "reserve_cap",
+  "coll": "bookings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/payments.py",
+  "line": 173,
+  "fn": "_reserve_split",
+  "coll": "bookings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/payments.py",
+  "line": 192,
+  "fn": "_reserve_split",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/payments.py",
+  "line": 214,
+  "fn": "allocation_preview",
+  "coll": "payment_modes",
+  "op": "get_or_404",
+  "platform": false
+ },
+ {
+  "file": "routers/payments.py",
+  "line": 227,
+  "fn": "_compensate",
+  "coll": "bookings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/payments.py",
+  "line": 457,
+  "fn": "_post_payment",
+  "coll": "payments",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/payments.py",
+  "line": 462,
+  "fn": "_post_payment",
+  "coll": "payment_modes",
+  "op": "get_or_404",
+  "platform": false
+ },
+ {
+  "file": "routers/payments.py",
+  "line": 471,
+  "fn": "_post_payment",
+  "coll": "bank_accounts",
+  "op": "get_or_404",
+  "platform": false
+ },
+ {
+  "file": "routers/payments.py",
+  "line": 688,
+  "fn": "clear_payment",
+  "coll": "bookings",
+  "op": "get_or_404",
+  "platform": false
+ },
+ {
+  "file": "routers/payments.py",
+  "line": 692,
+  "fn": "clear_payment",
+  "coll": "payments",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/payments.py",
+  "line": 718,
+  "fn": "clear_payment",
+  "coll": "payments",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/payments.py",
+  "line": 729,
+  "fn": "bounce_payment",
+  "coll": "payments",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/payments.py",
+  "line": 755,
+  "fn": "bounce_payment",
+  "coll": "payments",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/payments.py",
+  "line": 769,
+  "fn": "reverse_payment",
+  "coll": "payments",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/payments.py",
+  "line": 781,
+  "fn": "reverse_payment",
+  "coll": "bookings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/payments.py",
+  "line": 800,
+  "fn": "reverse_payment",
+  "coll": "payments",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/platform_console.py",
+  "line": 50,
+  "fn": "companies",
+  "coll": "users",
+  "op": "find",
+  "platform": true
+ },
+ {
+  "file": "routers/platform_console.py",
+  "line": 121,
+  "fn": "reset_owner_pin",
+  "coll": "users",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 64,
+  "fn": "portal_user",
+  "coll": "portal_accounts",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 70,
+  "fn": "portal_user",
+  "coll": "customers",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 91,
+  "fn": "portal_booking",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 100,
+  "fn": "_rm",
+  "coll": "users",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 193,
+  "fn": "login",
+  "coll": "portal_accounts",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 196,
+  "fn": "login",
+  "coll": "portal_accounts",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 208,
+  "fn": "login",
+  "coll": "customers",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 233,
+  "fn": "refresh",
+  "coll": "portal_accounts",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 237,
+  "fn": "refresh",
+  "coll": "portal_refresh_tokens",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 274,
+  "fn": "change_password",
+  "coll": "portal_accounts",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 278,
+  "fn": "change_password",
+  "coll": "portal_accounts",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 333,
+  "fn": "me",
+  "coll": "customers",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 374,
+  "fn": "update_me",
+  "coll": "customers",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 387,
+  "fn": "update_me",
+  "coll": "customers",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 472,
+  "fn": "my_bookings",
+  "coll": "blocks",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 479,
+  "fn": "my_bookings",
+  "coll": "projects",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 507,
+  "fn": "my_bookings",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 540,
+  "fn": "booking_detail",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 541,
+  "fn": "booking_detail",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 544,
+  "fn": "booking_detail",
+  "coll": "flats",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 551,
+  "fn": "booking_detail",
+  "coll": "flat_types",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 558,
+  "fn": "booking_detail",
+  "coll": "floor_plan_templates",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 566,
+  "fn": "booking_detail",
+  "coll": "parking_slots",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 636,
+  "fn": "booking_detail",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 753,
+  "fn": "booking_schedule",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 862,
+  "fn": "booking_document_download",
+  "coll": "documents",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 887,
+  "fn": "booking_construction",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 969,
+  "fn": "receipt_pdf",
+  "coll": "payments",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 980,
+  "fn": "document_pdf",
+  "coll": "payments",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 990,
+  "fn": "demand_pdf",
+  "coll": "demands",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 1037,
+  "fn": "portal_read_one",
+  "coll": "notifications",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 1086,
+  "fn": "read_notice",
+  "coll": "portal_accounts",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 1173,
+  "fn": "my_request",
+  "coll": "service_requests",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 1293,
+  "fn": "my_request_attachment",
+  "coll": "service_requests",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 1321,
+  "fn": "create_request",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 1355,
+  "fn": "reply_request",
+  "coll": "service_requests",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 1371,
+  "fn": "reply_request",
+  "coll": "service_requests",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 1391,
+  "fn": "reply_request",
+  "coll": "service_requests",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 1401,
+  "fn": "rate_request",
+  "coll": "service_requests",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 1406,
+  "fn": "rate_request",
+  "coll": "service_requests",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 1426,
+  "fn": "rate_request",
+  "coll": "service_requests",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 1431,
+  "fn": "reopen_request",
+  "coll": "service_requests",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 1434,
+  "fn": "reopen_request",
+  "coll": "service_requests",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 1470,
+  "fn": "reopen_request",
+  "coll": "service_requests",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 1509,
+  "fn": "portal_enable",
+  "coll": "portal_accounts",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/portal.py",
+  "line": 1600,
+  "fn": "portal_bulk_enable",
+  "coll": "customers",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/powerful.py",
+  "line": 460,
+  "fn": "build",
+  "coll": "report_books",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/powerful.py",
+  "line": 467,
+  "fn": "build",
+  "coll": "report_books",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/powerful.py",
+  "line": 472,
+  "fn": "build",
+  "coll": "report_books",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/powerful.py",
+  "line": 492,
+  "fn": "_book",
+  "coll": "report_books",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/powerful.py",
+  "line": 533,
+  "fn": "_filter_line",
+  "coll": "bank_accounts",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/pricing.py",
+  "line": 113,
+  "fn": "_flat",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/pricing.py",
+  "line": 114,
+  "fn": "_flat",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/pricing.py",
+  "line": 131,
+  "fn": "get_pricing",
+  "coll": "flat_types",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/pricing.py",
+  "line": 143,
+  "fn": "_attach_slots",
+  "coll": "parking_slots",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/pricing.py",
+  "line": 268,
+  "fn": "bulk_edit",
+  "coll": "blocks",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/pricing.py",
+  "line": 272,
+  "fn": "bulk_edit",
+  "coll": "projects",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/pricing.py",
+  "line": 305,
+  "fn": "bulk_edit",
+  "coll": "flats",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/pricing.py",
+  "line": 362,
+  "fn": "_delete_unlocked",
+  "coll": "flats",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/pricing.py",
+  "line": 435,
+  "fn": "_save_floor",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/pricing.py",
+  "line": 461,
+  "fn": "_save_floor",
+  "coll": "flats",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/pricing.py",
+  "line": 517,
+  "fn": "_save_floor",
+  "coll": "blocks",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/pricing.py",
+  "line": 597,
+  "fn": "delete_floor",
+  "coll": "blocks",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/pricing.py",
+  "line": 636,
+  "fn": "copy_floor",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/pricing.py",
+  "line": 707,
+  "fn": "edit_structure",
+  "coll": "flats",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/pricing.py",
+  "line": 710,
+  "fn": "edit_structure",
+  "coll": "blocks",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/pricing.py",
+  "line": 804,
+  "fn": "detach_slot",
+  "coll": "flats",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/pricing.py",
+  "line": 807,
+  "fn": "detach_slot",
+  "coll": "parking_slots",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/project_loans.py",
+  "line": 199,
+  "fn": "add_disbursement",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/project_loans.py",
+  "line": 227,
+  "fn": "mark_done",
+  "coll": "loan_repayments",
+  "op": "find_one_and_update",
+  "platform": false
+ },
+ {
+  "file": "routers/project_loans.py",
+  "line": 258,
+  "fn": "move_due",
+  "coll": "loan_repayments",
+  "op": "find_one_and_update",
+  "platform": false
+ },
+ {
+  "file": "routers/project_setup.py",
+  "line": 25,
+  "fn": "_active_assignments",
+  "coll": "payment_plans",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/project_setup.py",
+  "line": 258,
+  "fn": "_save_stages",
+  "coll": "blocks",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/project_setup.py",
+  "line": 271,
+  "fn": "_save_plans",
+  "coll": "payment_plans",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/project_setup.py",
+  "line": 297,
+  "fn": "_save_plans",
+  "coll": "payment_plan_assignments",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/project_setup.py",
+  "line": 326,
+  "fn": "_save_pricing",
+  "coll": "blocks",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/project_statement.py",
+  "line": 85,
+  "fn": "build_project_statement",
+  "coll": "customers",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/projects.py",
+  "line": 160,
+  "fn": "_validate_refs",
+  "coll": "users",
+  "op": "count_documents",
+  "platform": false
+ },
+ {
+  "file": "routers/projects.py",
+  "line": 162,
+  "fn": "_validate_refs",
+  "coll": "bank_accounts",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/projects.py",
+  "line": 165,
+  "fn": "_validate_refs",
+  "coll": "amenities",
+  "op": "count_documents",
+  "platform": false
+ },
+ {
+  "file": "routers/projects.py",
+  "line": 168,
+  "fn": "_validate_refs",
+  "coll": "milestone_templates",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/projects.py",
+  "line": 329,
+  "fn": "get_project",
+  "coll": "users",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/projects.py",
+  "line": 332,
+  "fn": "get_project",
+  "coll": "amenities",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/projects.py",
+  "line": 335,
+  "fn": "get_project",
+  "coll": "milestone_templates",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/projects.py",
+  "line": 391,
+  "fn": "upload_cover",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/projects.py",
+  "line": 431,
+  "fn": "_save_photos",
+  "coll": "projects",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/propagation.py",
+  "line": 210,
+  "fn": "_effects",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/propagation.py",
+  "line": 367,
+  "fn": "_effects",
+  "coll": "flats",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/propagation.py",
+  "line": 407,
+  "fn": "journey",
+  "coll": "audit_logs",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/propagation.py",
+  "line": 415,
+  "fn": "journey",
+  "coll": "users",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/propagation.py",
+  "line": 503,
+  "fn": "journey_entity",
+  "coll": "demands",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/public.py",
+  "line": 214,
+  "fn": "project_detail",
+  "coll": "amenities",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/public.py",
+  "line": 352,
+  "fn": "project_detail",
+  "coll": "documents",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/public.py",
+  "line": 546,
+  "fn": "_published",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/public.py",
+  "line": 551,
+  "fn": "construction_photo",
+  "coll": "construction_photos",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/public.py",
+  "line": 565,
+  "fn": "media",
+  "coll": "cms_media",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/public.py",
+  "line": 576,
+  "fn": "project_cover",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/public.py",
+  "line": 591,
+  "fn": "project_photo",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/public.py",
+  "line": 613,
+  "fn": "brochure",
+  "coll": "documents",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/rate_cards.py",
+  "line": 66,
+  "fn": "_validate",
+  "coll": "flat_types",
+  "op": "count_documents",
+  "platform": false
+ },
+ {
+  "file": "routers/rate_cards.py",
+  "line": 69,
+  "fn": "_validate",
+  "coll": "plc_types",
+  "op": "count_documents",
+  "platform": false
+ },
+ {
+  "file": "routers/rate_cards.py",
+  "line": 159,
+  "fn": "get_rate_card",
+  "coll": "rate_cards",
+  "op": "get_or_404",
+  "platform": false
+ },
+ {
+  "file": "routers/rate_cards.py",
+  "line": 162,
+  "fn": "get_rate_card",
+  "coll": "flat_types",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/rate_cards.py",
+  "line": 168,
+  "fn": "get_rate_card",
+  "coll": "plc_types",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/rate_cards.py",
+  "line": 188,
+  "fn": "update_rate_card",
+  "coll": "rate_cards",
+  "op": "get_or_404",
+  "platform": false
+ },
+ {
+  "file": "routers/rate_cards.py",
+  "line": 203,
+  "fn": "activate_rate_card",
+  "coll": "rate_cards",
+  "op": "get_or_404",
+  "platform": false
+ },
+ {
+  "file": "routers/rate_cards.py",
+  "line": 210,
+  "fn": "activate_rate_card",
+  "coll": "rate_cards",
+  "op": "find_one_and_update",
+  "platform": false
+ },
+ {
+  "file": "routers/rate_cards.py",
+  "line": 233,
+  "fn": "apply_rate_card",
+  "coll": "rate_cards",
+  "op": "get_or_404",
+  "platform": false
+ },
+ {
+  "file": "routers/rate_cards.py",
+  "line": 249,
+  "fn": "apply_rate_card",
+  "coll": "plc_types",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/rate_cards.py",
+  "line": 298,
+  "fn": "apply_rate_card",
+  "coll": "rate_cards",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/reports.py",
+  "line": 1722,
+  "fn": "_pin_room",
+  "coll": "report_presets",
+  "op": "count_documents",
+  "platform": false
+ },
+ {
+  "file": "routers/reports.py",
+  "line": 1757,
+  "fn": "delete_preset",
+  "coll": "report_presets",
+  "op": "delete_one",
+  "platform": false
+ },
+ {
+  "file": "routers/reports.py",
+  "line": 1781,
+  "fn": "rename_preset",
+  "coll": "report_presets",
+  "op": "find_one_and_update",
+  "platform": false
+ },
+ {
+  "file": "routers/reports_i.py",
+  "line": 552,
+  "fn": "_outstanding_v2",
+  "coll": "customers",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/reports_i.py",
+  "line": 1337,
+  "fn": "site_visits",
+  "coll": "leads",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/reports_n.py",
+  "line": 252,
+  "fn": "hold_register",
+  "coll": "users",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/reports_n.py",
+  "line": 258,
+  "fn": "hold_register",
+  "coll": "customers",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/reports_n.py",
+  "line": 420,
+  "fn": "masked_inventory",
+  "coll": "users",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/roles.py",
+  "line": 207,
+  "fn": "delete_role",
+  "coll": "roles",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/roles.py",
+  "line": 208,
+  "fn": "delete_role",
+  "coll": "roles",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/roznamcha.py",
+  "line": 101,
+  "fn": "undo_opening",
+  "coll": "cash_openings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/roznamcha.py",
+  "line": 235,
+  "fn": "contra",
+  "coll": "bank_accounts",
+  "op": "get_or_404",
+  "platform": false
+ },
+ {
+  "file": "routers/roznamcha.py",
+  "line": 285,
+  "fn": "undo_contra",
+  "coll": "contra_entries",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/search.py",
+  "line": 187,
+  "fn": "global_search",
+  "coll": "projects",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/staff.py",
+  "line": 125,
+  "fn": "pin_login",
+  "coll": "users",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/staff.py",
+  "line": 197,
+  "fn": "first_pin",
+  "coll": "users",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/staff.py",
+  "line": 208,
+  "fn": "first_pin",
+  "coll": "users",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/staff.py",
+  "line": 225,
+  "fn": "_save_pin",
+  "coll": "users",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/staff.py",
+  "line": 240,
+  "fn": "change_pin",
+  "coll": "users",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/staff.py",
+  "line": 251,
+  "fn": "change_pin",
+  "coll": "users",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/staff.py",
+  "line": 257,
+  "fn": "my_pin",
+  "coll": "users",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/staff.py",
+  "line": 376,
+  "fn": "approve",
+  "coll": "staff_requests",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/staff.py",
+  "line": 451,
+  "fn": "unlock",
+  "coll": "users",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/structure.py",
+  "line": 133,
+  "fn": "project_structure",
+  "coll": "flat_types",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/support.py",
+  "line": 166,
+  "fn": "create_sr",
+  "coll": "service_requests",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/support.py",
+  "line": 201,
+  "fn": "reply_sr",
+  "coll": "service_requests",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/support.py",
+  "line": 227,
+  "fn": "reply_sr",
+  "coll": "service_requests",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/support.py",
+  "line": 243,
+  "fn": "assign_sr",
+  "coll": "service_requests",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/support.py",
+  "line": 257,
+  "fn": "assign_sr",
+  "coll": "service_requests",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/support.py",
+  "line": 300,
+  "fn": "status_sr",
+  "coll": "service_requests",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/support.py",
+  "line": 310,
+  "fn": "status_sr",
+  "coll": "service_requests",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/support.py",
+  "line": 319,
+  "fn": "sla_breach_job",
+  "coll": "service_requests",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/support.py",
+  "line": 360,
+  "fn": "_notice_doc",
+  "coll": "projects",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/support.py",
+  "line": 404,
+  "fn": "update_notice",
+  "coll": "notices",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/support.py",
+  "line": 408,
+  "fn": "update_notice",
+  "coll": "notices",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/support.py",
+  "line": 596,
+  "fn": "patch_photo",
+  "coll": "construction_photos",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/support.py",
+  "line": 606,
+  "fn": "patch_photo",
+  "coll": "construction_photos",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/support.py",
+  "line": 612,
+  "fn": "delete_photo",
+  "coll": "construction_photos",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/support.py",
+  "line": 631,
+  "fn": "milestone_note",
+  "coll": "blocks",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/support.py",
+  "line": 656,
+  "fn": "share_document",
+  "coll": "documents",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 140,
+  "fn": "_tower_preview",
+  "coll": "floor_plan_templates",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 150,
+  "fn": "_tower_preview",
+  "coll": "stage_plan_templates",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 153,
+  "fn": "_tower_preview",
+  "coll": "payment_plan_templates",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 273,
+  "fn": "update_floor_template",
+  "coll": "floor_plan_templates",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 286,
+  "fn": "update_floor_template",
+  "coll": "floor_plan_templates",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 298,
+  "fn": "delete_floor_template",
+  "coll": "floor_plan_templates",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 415,
+  "fn": "update_tower_template",
+  "coll": "tower_templates",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 425,
+  "fn": "update_tower_template",
+  "coll": "tower_templates",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 431,
+  "fn": "delete_tower_template",
+  "coll": "tower_templates",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 500,
+  "fn": "update_sp_template",
+  "coll": "stage_plan_templates",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 516,
+  "fn": "update_sp_template",
+  "coll": "stage_plan_templates",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 522,
+  "fn": "delete_sp_template",
+  "coll": "stage_plan_templates",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 600,
+  "fn": "update_pp_template",
+  "coll": "payment_plan_templates",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 620,
+  "fn": "update_pp_template",
+  "coll": "payment_plan_templates",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 626,
+  "fn": "delete_pp_template",
+  "coll": "payment_plan_templates",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 680,
+  "fn": "apply_floor_template",
+  "coll": "blocks",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 712,
+  "fn": "apply_stage_plan_template",
+  "coll": "construction_stage_plans",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 822,
+  "fn": "apply_payment_plan_template",
+  "coll": "payment_plans",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 878,
+  "fn": "tower_from_template",
+  "coll": "block_types",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 927,
+  "fn": "tower_from_template",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 931,
+  "fn": "tower_from_template",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 934,
+  "fn": "tower_from_template",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 937,
+  "fn": "tower_from_template",
+  "coll": "floor_plan_templates",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 950,
+  "fn": "tower_from_template",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 954,
+  "fn": "tower_from_template",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 1035,
+  "fn": "project_plans",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 1153,
+  "fn": "migrate_templates",
+  "coll": "construction_stage_plans",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 1178,
+  "fn": "migrate_templates",
+  "coll": "payment_plans",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 1215,
+  "fn": "seed_s1_templates",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 1216,
+  "fn": "seed_s1_templates",
+  "coll": "block_types",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 1227,
+  "fn": "seed_s1_templates",
+  "coll": "construction_stage_plans",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 1248,
+  "fn": "seed_s1_templates",
+  "coll": "payment_plans",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 1283,
+  "fn": "seed_s1_templates",
+  "coll": "stage_plan_templates",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 1308,
+  "fn": "seed_s1_templates",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/templates.py",
+  "line": 1332,
+  "fn": "seed_s1_templates",
+  "coll": "blocks",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/universal.py",
+  "line": 263,
+  "fn": "prog",
+  "coll": "report_books",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/universal.py",
+  "line": 279,
+  "fn": "_build",
+  "coll": "report_books",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/universal.py",
+  "line": 283,
+  "fn": "_build",
+  "coll": "report_books",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/universal.py",
+  "line": 294,
+  "fn": "book_status",
+  "coll": "report_books",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/users.py",
+  "line": 62,
+  "fn": "_validate_role_and_scope",
+  "coll": "roles",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/users.py",
+  "line": 65,
+  "fn": "_validate_role_and_scope",
+  "coll": "projects",
+  "op": "count_documents",
+  "platform": false
+ },
+ {
+  "file": "routers/users.py",
+  "line": 74,
+  "fn": "_enrich",
+  "coll": "roles",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "routers/users.py",
+  "line": 189,
+  "fn": "_guard_last_super_admin",
+  "coll": "users",
+  "op": "count_documents",
+  "platform": false
+ },
+ {
+  "file": "routers/users.py",
+  "line": 202,
+  "fn": "reset_password",
+  "coll": "users",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/users.py",
+  "line": 204,
+  "fn": "reset_password",
+  "coll": "users",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 109,
+  "fn": "add_activity",
+  "coll": "leads",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 285,
+  "fn": "brochure_download",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": true
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 292,
+  "fn": "brochure_download",
+  "coll": "documents",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 306,
+  "fn": "brochure_download",
+  "coll": "projects",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 338,
+  "fn": "brochure_stats",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 524,
+  "fn": "create_visit",
+  "coll": "site_visits",
+  "op": "delete_one",
+  "platform": false
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 529,
+  "fn": "create_visit",
+  "coll": "site_visits",
+  "op": "delete_one",
+  "platform": false
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 534,
+  "fn": "create_visit",
+  "coll": "leads",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 651,
+  "fn": "_visit_from_token",
+  "coll": "site_visits",
+  "op": "find_one",
+  "platform": true
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 658,
+  "fn": "_visit_from_token",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 724,
+  "fn": "_set_status",
+  "coll": "site_visits",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 745,
+  "fn": "_set_status",
+  "coll": "leads",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 747,
+  "fn": "_set_status",
+  "coll": "leads",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 762,
+  "fn": "_set_status",
+  "coll": "leads",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 763,
+  "fn": "_set_status",
+  "coll": "site_visits",
+  "op": "count_documents",
+  "platform": false
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 780,
+  "fn": "_set_status",
+  "coll": "leads",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 983,
+  "fn": "erp_create",
+  "coll": "leads",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 985,
+  "fn": "erp_create",
+  "coll": "customers",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 1008,
+  "fn": "erp_create",
+  "coll": "site_visits",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 1025,
+  "fn": "reschedule",
+  "coll": "projects",
+  "op": "get_or_404",
+  "platform": false
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 1027,
+  "fn": "reschedule",
+  "coll": "site_visits",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 1065,
+  "fn": "reschedule",
+  "coll": "site_visits",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 1098,
+  "fn": "visit_action",
+  "coll": "site_visits",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 1110,
+  "fn": "visit_action",
+  "coll": "site_visits",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 1120,
+  "fn": "visit_notes",
+  "coll": "site_visits",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 1121,
+  "fn": "visit_notes",
+  "coll": "site_visits",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 1161,
+  "fn": "_nudge_once",
+  "coll": "site_visits",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 1208,
+  "fn": "seed_phase9",
+  "coll": "projects",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/visits.py",
+  "line": 1277,
+  "fn": "seed_phase9",
+  "coll": "projects",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/waivers.py",
+  "line": 90,
+  "fn": "_approve",
+  "coll": "waivers",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/waivers.py",
+  "line": 101,
+  "fn": "_approve",
+  "coll": "waivers",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/waivers.py",
+  "line": 127,
+  "fn": "_approve",
+  "coll": "waivers",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/waivers.py",
+  "line": 200,
+  "fn": "_approve_locked",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/waivers.py",
+  "line": 214,
+  "fn": "reject_waiver",
+  "coll": "waivers",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/waivers.py",
+  "line": 227,
+  "fn": "reject_waiver",
+  "coll": "waivers",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/waivers.py",
+  "line": 247,
+  "fn": "reject_waiver",
+  "coll": "waivers",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/waivers.py",
+  "line": 261,
+  "fn": "cancel_waiver",
+  "coll": "waivers",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "routers/waivers.py",
+  "line": 284,
+  "fn": "cancel_waiver",
+  "coll": "waivers",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "routers/waivers.py",
+  "line": 296,
+  "fn": "credit_note_pdf",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/access_guard.py",
+  "line": 72,
+  "fn": "guard_grants",
+  "coll": "roles",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "services/agreement.py",
+  "line": 90,
+  "fn": "card",
+  "coll": "customers",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/agreement.py",
+  "line": 163,
+  "fn": "_finish",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/agreement.py",
+  "line": 184,
+  "fn": "ask_full_p5",
+  "coll": "bookings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/agreement.py",
+  "line": 266,
+  "fn": "save",
+  "coll": "bookings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/agreement.py",
+  "line": 279,
+  "fn": "save",
+  "coll": "bookings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/agreement.py",
+  "line": 318,
+  "fn": "register",
+  "coll": "bookings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/agreement.py",
+  "line": 392,
+  "fn": "status_map",
+  "coll": "bookings",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "services/agreement.py",
+  "line": 437,
+  "fn": "desk",
+  "coll": "customers",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "services/backfill.py",
+  "line": 13,
+  "fn": "_restore",
+  "coll": "bookings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/backfill.py",
+  "line": 15,
+  "fn": "_restore",
+  "coll": "demands",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/backfill.py",
+  "line": 40,
+  "fn": "backfill_paid_parts",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/breakdown.py",
+  "line": 266,
+  "fn": "migrate_bookings",
+  "coll": "bookings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/cards.py",
+  "line": 55,
+  "fn": "_stages",
+  "coll": "blocks",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "services/company_signup.py",
+  "line": 270,
+  "fn": "request_owner_reset",
+  "coll": "users",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/company_signup.py",
+  "line": 291,
+  "fn": "confirm_owner_reset",
+  "coll": "users",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/company_signup.py",
+  "line": 304,
+  "fn": "end_sessions_and_set_pin",
+  "coll": "users",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/counters.py",
+  "line": 62,
+  "fn": "refresh_counts",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/counters.py",
+  "line": 91,
+  "fn": "apply_status_delta",
+  "coll": "blocks",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/counters.py",
+  "line": 92,
+  "fn": "apply_status_delta",
+  "coll": "projects",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/counters.py",
+  "line": 102,
+  "fn": "_apply",
+  "coll": "blocks",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/counters.py",
+  "line": 103,
+  "fn": "_apply",
+  "coll": "projects",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/definitions.py",
+  "line": 653,
+  "fn": "ageing_for_bookings",
+  "coll": "bookings",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "services/documents.py",
+  "line": 63,
+  "fn": "_ctx",
+  "coll": "customers",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/documents.py",
+  "line": 156,
+  "fn": "build_schedule_pdf",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/documents.py",
+  "line": 252,
+  "fn": "_build",
+  "coll": "payments",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/documents.py",
+  "line": 264,
+  "fn": "_build",
+  "coll": "demands",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/dues_engine.py",
+  "line": 73,
+  "fn": "flush",
+  "coll": "blocks",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "services/dues_engine.py",
+  "line": 374,
+  "fn": "raise_demands",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/elite/payment_docs.py",
+  "line": 89,
+  "fn": "gather",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/elite/payment_docs.py",
+  "line": 90,
+  "fn": "gather",
+  "coll": "customers",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/elite/payment_docs.py",
+  "line": 93,
+  "fn": "gather",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/elite/payment_docs.py",
+  "line": 96,
+  "fn": "gather",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/elite/payment_docs.py",
+  "line": 98,
+  "fn": "gather",
+  "coll": "bank_accounts",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/flat_generation.py",
+  "line": 51,
+  "fn": "load_flat_types",
+  "coll": "flat_types",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "services/flat_generation.py",
+  "line": 58,
+  "fn": "load_flat_types",
+  "coll": "room_types",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "services/flat_generation.py",
+  "line": 64,
+  "fn": "load_flat_types",
+  "coll": "area_types",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "services/flat_generation.py",
+  "line": 173,
+  "fn": "resolve_positions",
+  "coll": "floor_plan_templates",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "services/flat_generation.py",
+  "line": 216,
+  "fn": "generate_flats",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/flat_status.py",
+  "line": 196,
+  "fn": "undo",
+  "coll": "flats",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/flat_status.py",
+  "line": 197,
+  "fn": "undo",
+  "coll": "flats",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/hard_purge.py",
+  "line": 59,
+  "fn": "_structure",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/hard_purge.py",
+  "line": 97,
+  "fn": "_bookings",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/hard_purge.py",
+  "line": 109,
+  "fn": "_customers",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/hard_purge.py",
+  "line": 113,
+  "fn": "_customers",
+  "coll": "customers",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/hard_purge.py",
+  "line": 126,
+  "fn": "_guard_references",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/hard_purge.py",
+  "line": 132,
+  "fn": "_guard_references",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/history.py",
+  "line": 270,
+  "fn": "lookups",
+  "coll": "users",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "services/integrity.py",
+  "line": 46,
+  "fn": "backfill_demand_installments",
+  "coll": "demands",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/integrity.py",
+  "line": 66,
+  "fn": "_plan_findings",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/integrity.py",
+  "line": 153,
+  "fn": "integrity_report",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/integrity.py",
+  "line": 192,
+  "fn": "repair",
+  "coll": "demands",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/integrity.py",
+  "line": 200,
+  "fn": "repair",
+  "coll": "demands",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/integrity.py",
+  "line": 215,
+  "fn": "repair",
+  "coll": "demands",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/integrity.py",
+  "line": 234,
+  "fn": "repair",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/integrity.py",
+  "line": 353,
+  "fn": "_orphan_and_counter_findings",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/integrity.py",
+  "line": 449,
+  "fn": "referential_findings",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/integrity.py",
+  "line": 512,
+  "fn": "_booking_ledger_findings",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/integrity_heal.py",
+  "line": 24,
+  "fn": "_heal_one",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/integrity_heal.py",
+  "line": 45,
+  "fn": "_heal_one",
+  "coll": "bookings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/inventory.py",
+  "line": 381,
+  "fn": "one",
+  "coll": "flats",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/inventory.py",
+  "line": 417,
+  "fn": "one",
+  "coll": "flats",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/ledger.py",
+  "line": 273,
+  "fn": "_rebuild",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/ledger.py",
+  "line": 422,
+  "fn": "_rebuild",
+  "coll": "demands",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/ledger.py",
+  "line": 435,
+  "fn": "_rebuild",
+  "coll": "bookings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/ledger.py",
+  "line": 453,
+  "fn": "create_demand",
+  "coll": "bookings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/ledger.py",
+  "line": 480,
+  "fn": "create_demand",
+  "coll": "bookings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/media.py",
+  "line": 140,
+  "fn": "after_confirm",
+  "coll": "files",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/media.py",
+  "line": 147,
+  "fn": "after_confirm",
+  "coll": "files",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/media.py",
+  "line": 175,
+  "fn": "after_confirm",
+  "coll": "files",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/media.py",
+  "line": 187,
+  "fn": "after_confirm",
+  "coll": "files",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/media.py",
+  "line": 205,
+  "fn": "cleanup_orphans",
+  "coll": "media_uploads",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/media.py",
+  "line": 368,
+  "fn": "_migrate_items",
+  "coll": "files",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/member_no.py",
+  "line": 25,
+  "fn": "ensure_member_nos",
+  "coll": "bookings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/member_no.py",
+  "line": 61,
+  "fn": "duplicates",
+  "coll": "projects",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "services/member_no.py",
+  "line": 72,
+  "fn": "project_units",
+  "coll": "projects",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "services/messaging/outbox.py",
+  "line": 159,
+  "fn": "attempt",
+  "coll": "messages",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/messaging/reminders.py",
+  "line": 43,
+  "fn": "_ctx",
+  "coll": "users",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/messaging/reminders.py",
+  "line": 105,
+  "fn": "send_reminder",
+  "coll": "customers",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/messaging/reminders.py",
+  "line": 174,
+  "fn": "send_reminder",
+  "coll": "generated_documents",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/messaging/reminders.py",
+  "line": 264,
+  "fn": "_process_booking",
+  "coll": "bookings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/messaging/reminders.py",
+  "line": 316,
+  "fn": "run_overdue_reminders",
+  "coll": "bookings",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "services/money_ops.py",
+  "line": 226,
+  "fn": "complete_refund_children",
+  "coll": "refunds",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/money_ops.py",
+  "line": 228,
+  "fn": "complete_refund_children",
+  "coll": "refunds",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/money_ops.py",
+  "line": 245,
+  "fn": "pay_refund",
+  "coll": "refunds",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/money_ops.py",
+  "line": 262,
+  "fn": "pay_refund",
+  "coll": "bank_accounts",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/money_ops.py",
+  "line": 294,
+  "fn": "pay_refund",
+  "coll": "refunds",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/money_ops.py",
+  "line": 300,
+  "fn": "pay_refund",
+  "coll": "refunds",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/money_ops.py",
+  "line": 302,
+  "fn": "pay_refund",
+  "coll": "refunds",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/money_ops.py",
+  "line": 372,
+  "fn": "reproportion_open_demands",
+  "coll": "demands",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/money_ops.py",
+  "line": 408,
+  "fn": "rebind_demands_to_block",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/money_ops.py",
+  "line": 434,
+  "fn": "rebind_demands_to_block",
+  "coll": "demands",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/money_ops.py",
+  "line": 457,
+  "fn": "raise_bounce_charge",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/money_ops.py",
+  "line": 458,
+  "fn": "raise_bounce_charge",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/money_ops.py",
+  "line": 463,
+  "fn": "raise_bounce_charge",
+  "coll": "charge_types",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/money_ops.py",
+  "line": 469,
+  "fn": "raise_bounce_charge",
+  "coll": "charge_types",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/money_ops.py",
+  "line": 495,
+  "fn": "raise_bounce_charge",
+  "coll": "bookings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/money_snapshot.py",
+  "line": 131,
+  "fn": "repair",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/money_snapshot.py",
+  "line": 188,
+  "fn": "in_step_check",
+  "coll": "bookings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/oc_parts_migration.py",
+  "line": 94,
+  "fn": "migrate",
+  "coll": "bookings",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/oc_parts_migration.py",
+  "line": 97,
+  "fn": "migrate",
+  "coll": "bookings",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "services/owner_app.py",
+  "line": 69,
+  "fn": "end",
+  "coll": "owner_app_links",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/pdf.py",
+  "line": 204,
+  "fn": "company_for_pdf",
+  "coll": "files",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/pdf_builders.py",
+  "line": 19,
+  "fn": "receipt_data",
+  "coll": "bookings",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/pdf_builders.py",
+  "line": 33,
+  "fn": "receipt_data",
+  "coll": "customers",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/pdf_builders.py",
+  "line": 70,
+  "fn": "demand_letter_data",
+  "coll": "demands",
+  "op": "get_or_404",
+  "platform": false
+ },
+ {
+  "file": "services/pdf_builders.py",
+  "line": 82,
+  "fn": "demand_letter_data",
+  "coll": "customers",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/pdf_builders.py",
+  "line": 316,
+  "fn": "_booking_bundle",
+  "coll": "customers",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/pdf_builders.py",
+  "line": 546,
+  "fn": "print_schedule",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/portal_notify.py",
+  "line": 113,
+  "fn": "retract",
+  "coll": "notifications",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/portal_notify.py",
+  "line": 162,
+  "fn": "_withdraw_orphan",
+  "coll": "notifications",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/portal_notify.py",
+  "line": 190,
+  "fn": "sweep_notifications",
+  "coll": "demands",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/portal_notify.py",
+  "line": 221,
+  "fn": "sweep_notifications",
+  "coll": "notifications",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/pricing.py",
+  "line": 182,
+  "fn": "dedupe_charge_heads",
+  "coll": "charge_types",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/pricing.py",
+  "line": 186,
+  "fn": "dedupe_charge_heads",
+  "coll": "charge_types",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/pricing.py",
+  "line": 219,
+  "fn": "ensure_charge_heads",
+  "coll": "charge_types",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/project_media.py",
+  "line": 41,
+  "fn": "backfill",
+  "coll": "projects",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/rbac.py",
+  "line": 55,
+  "fn": "sync_system_roles",
+  "coll": "roles",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/rbac.py",
+  "line": 68,
+  "fn": "resolve",
+  "coll": "roles",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "services/rbac.py",
+  "line": 188,
+  "fn": "migrate_legacy_codes",
+  "coll": "roles",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/read_models.py",
+  "line": 132,
+  "fn": "_owners",
+  "coll": "blocks",
+  "op": "find",
+  "platform": true
+ },
+ {
+  "file": "services/read_models.py",
+  "line": 136,
+  "fn": "_owners",
+  "coll": "projects",
+  "op": "find",
+  "platform": true
+ },
+ {
+  "file": "services/read_models.py",
+  "line": 137,
+  "fn": "_owners",
+  "coll": "customers",
+  "op": "find",
+  "platform": true
+ },
+ {
+  "file": "services/read_models.py",
+  "line": 296,
+  "fn": "refresh_block",
+  "coll": "blocks",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/read_models.py",
+  "line": 340,
+  "fn": "refresh_project",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/read_models.py",
+  "line": 398,
+  "fn": "refresh_customer",
+  "coll": "customers",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/read_models.py",
+  "line": 480,
+  "fn": "refresh_customer",
+  "coll": "customers",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/site_reports.py",
+  "line": 281,
+  "fn": "access_of",
+  "coll": "roles",
+  "op": "find",
+  "platform": false
+ },
+ {
+  "file": "services/staff_auth.py",
+  "line": 108,
+  "fn": "target_is_super",
+  "coll": "roles",
+  "op": "count_documents",
+  "platform": false
+ },
+ {
+  "file": "services/staff_auth.py",
+  "line": 143,
+  "fn": "count_wrong",
+  "coll": "users",
+  "op": "find_one_and_update",
+  "platform": false
+ },
+ {
+  "file": "services/staff_auth.py",
+  "line": 168,
+  "fn": "pin_check",
+  "coll": "users",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/staff_auth.py",
+  "line": 172,
+  "fn": "pin_check",
+  "coll": "users",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/stage_plan_migration.py",
+  "line": 46,
+  "fn": "main",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/stage_plan_migration.py",
+  "line": 65,
+  "fn": "main",
+  "coll": "blocks",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/stage_plan_migration.py",
+  "line": 72,
+  "fn": "main",
+  "coll": "payment_plans",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/stage_plan_migration.py",
+  "line": 90,
+  "fn": "main",
+  "coll": "payment_plan_assignments",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/stage_plan_migration.py",
+  "line": 98,
+  "fn": "main",
+  "coll": "payment_plans",
+  "op": "update_one",
+  "platform": false
+ },
+ {
+  "file": "services/trends.py",
+  "line": 214,
+  "fn": "on_dirty",
+  "coll": "projects",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/trends.py",
+  "line": 219,
+  "fn": "on_dirty",
+  "coll": "customers",
+  "op": "find_one",
+  "platform": false
+ },
+ {
+  "file": "services/validators.py",
+  "line": 267,
+  "fn": "backfill_price_paise",
+  "coll": "flats",
+  "op": "update_one",
+  "platform": false
+ }
+]

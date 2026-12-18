@@ -1,0 +1,83 @@
+# Phase 3V: Journeys (acceptance criteria)
+
+Every journey also needs the golden-rule proof: harness 0 differences, tie-out 0, oldmodel 8/8, Q-96 identical, both suite modes with 0 new failures, CI build clean.
+
+- **JRN-391 Test storage passes**
+  - steps: Owner → System Health → Storage → "Test storage".
+  - expected:
+    - Within 5 s the screen shows "Storage OK · folder preview · kkt-media ✓ kkt-docs ✓ kkt-kyc ✓ · N ms".
+    - No `_healthcheck` file remains afterwards.
+- **JRN-392 Test storage names the failure**
+  - steps: Make one bucket fail (fault injection in tests), then press Test storage.
+  - expected:
+    - A red line names that bucket and the step in plain words.
+    - The other buckets show ✓.
+    - Nothing is left behind.
+- **JRN-393 Storage facts visible**
+  - steps: Open System Health → Storage.
+  - expected: It shows provider, folder, connected status, used and limit per bucket, and the last integrity check time.
+- **JRN-394 Every upload surface, end to end**
+  - steps: As an Owner, on each surface, upload a valid file. The surfaces are: project photo and cover, documents panel (customer, booking, flat), KYC slot, agreement and registration files, construction photo, company logo, staff SR attachment, portal SR attachment and CMS media. On each: see it, open/download it, replace it, remove it.
+  - expected: Every step works, and the opened file is the same file (same size/hash).
+- **JRN-395 Wrong type and too big**
+  - steps: On each surface, try a .exe renamed to .pdf, then a file over that surface's limit.
+  - expected:
+    - It is refused before sending, with the plain message.
+    - Nothing is saved.
+    - The limits are unchanged.
+- **JRN-396 Flaky network**
+  - steps: Upload a 12 MB PDF while the network drops once (throttled, or offline for 3 s).
+  - expected:
+    - "Uploading… retrying" appears, then the upload succeeds.
+    - With a permanent failure, the screen shows "Upload failed — nothing was saved. Try again." and no record exists.
+- **JRN-397 No orphan after a failed save**
+  - steps: In tests, make the record insert fail after the file is stored, on every upload path.
+  - expected: The stored object is deleted. The count of objects without a record is 0.
+- **JRN-398 Files stay private**
+  - steps: A Sales user limited to Project A asks for the link to a Project B document. A user from another company asks for any file. A customer on the portal asks for another booking's document.
+  - expected:
+    - Each gets "You don't have access to this file".
+    - Every rightful role still opens its own files (full matrix test).
+- **JRN-399 Folders never cross**
+  - steps: In tests, a production-mode process tries to write, sign or delete under `preview/`, and a preview process tries the same under `prod/`.
+  - expected: Both are refused.
+- **JRN-400 HEIC opens everywhere**
+  - steps: Upload an iPhone HEIC photo as a construction photo.
+  - expected:
+    - The original is kept.
+    - A JPEG display version shows in the gallery on desktop and phone.
+- **JRN-401 Files-without-record report**
+  - steps: Run the nightly integrity job with one stray object planted (tests).
+  - expected:
+    - The report lists it.
+    - Nothing is deleted automatically.
+- **JRN-402 Nightly backup is made and verified**
+  - steps: Trigger the nightly backup job (leader).
+  - expected:
+    - One archive goes to private object storage under `backups/`, with a manifest.
+    - System Health shows "Last backup: <time> · <size> · verified ✓".
+    - Archives older than 30 days are removed.
+    - No mongodump binary is needed.
+- **JRN-403 Backup failure is loud**
+  - steps: Make the backup upload fail (tests).
+  - expected:
+    - "Backup failed — <reason>" is shown in red.
+    - A retry is scheduled within the hour.
+- **JRN-404 Download backup now**
+  - steps: Owner presses "Download backup now".
+  - expected:
+    - A fresh verified archive downloads through an expiring link.
+    - An audit entry is written.
+    - Staff without `admin.data.backup` don't see the button, and the endpoint refuses them.
+- **JRN-405 Restore drill**
+  - steps: On the preview, run the restore drill into a scratch DB.
+  - expected:
+    - Counts and Q-96 equal the source.
+    - The scratch DB is dropped.
+    - The restore guide is written to `/app/memory/qa/phase3v/restore_guide.md`.
+- **JRN-406 Two copies, one backup**
+  - steps: Run two backend copies at the nightly time (lab).
+  - expected: Exactly one backup is made for that night.
+- **JRN-407 Nothing old changed**
+  - steps: Run the harness, tie-out, oldmodel and Q-96. Open existing documents, photos and KYC as each rightful role.
+  - expected: 0 differences, and everything still opens.

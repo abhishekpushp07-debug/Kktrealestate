@@ -1,0 +1,129 @@
+{
+ "checks": [
+  {
+   "name": "JRN-649 catalog: the 5 live reports, p5 true, full company lists, the company",
+   "ok": true,
+   "info": "(200, ['fin-1', 'fin-2', 'fin-3', 'inv-1', 'prj-1'], {'projects': 5, 'towers': 9})"
+  },
+  {
+   "name": "JRN-650 FIN-1: no filters, two projects, tower level \u2192 envelope + matches_website + the website's figures",
+   "ok": true,
+   "info": "((True, (200, \"{'id': 'fin-1', 'code': 'FIN-1', 'name': 'Money Position', 'as_of': '2026-12-06', 'generated_at': '2026-12-06T10:08:32.647396+00:00', 'filters_applied': {}, 'level': 'company', 'matches_website': {'ok\")), (True, (200, \"{'id': 'fin-1', 'code': 'FIN-1', 'name': 'Money Position', 'as_of': '2026-12-06', 'generated_at': '2026-12-06T10:08:32.693659+00:00', 'filters_applied': {'projects': "
+  },
+  {
+   "name": "JRN-651 FIN-2 (period), FIN-3, INV-1, PRJ-1 \u2192 the website's figures, matches_website true",
+   "ok": true,
+   "info": "[(True, (200, \"{'id': 'fin-2', 'code': 'FIN-2', 'name': 'Collections', 'as_of': '2026-12-06', 'generated_at': '2026-12-06T10:08:32.782621+00:00', 'filters_applied': {'from_date': '2026-11-01', 'to_date': '2026-12-06\")), (True, (200, \"{'id': 'fin-3', 'code': 'FIN-3', 'name': 'Dues & Ageing', 'as_of': '2026-12-06', 'generated_at': '2026-12-06T10:08:32.952467+00:00', 'filters_applied': {}, 'level': '"
+  },
+  {
+   "name": "JRN-652 P5-less person: p5 false, no P5 key / label / word in catalog or any answer, figures = their website's",
+   "ok": true,
+   "info": "([], [True, True, True, True])"
+  },
+  {
+   "name": "JRN-653 sales role: FIN-3 \u2192 403 NOT_ALLOWED and not in the catalog",
+   "ok": true,
+   "info": "(403, {'detail': 'You do not have access to this report', 'code': 'NOT_ALLOWED', 'request_id': '628e4933457141dd', 'error': {'code': 'NOT_ALLOWED', 'message': 'You do not have access to this report', 'details': [], 'request_id': '628e4933457141dd'}}, [{'id': 'inv-1', 'code': 'INV-1', 'name': 'Flat Status Board', 'section': 'Inventories', 'meaning': 'What is sold, held and free, flat by flat?', 'fi"
+  },
+  {
+   "name": "JRN-654 cus-1 and xyz \u2192 404 REPORT_NOT_FOUND",
+   "ok": true,
+   "info": "[(404, {'detail': 'This report is not available', 'code': 'REPORT_NOT_FOUND', 'request_id': 'a51ac26cbc3f4096', 'error': {'code': 'REPORT_NOT_FOUND', 'message': 'This report is not available', 'details': [], 'request_id': 'a51ac26cbc3f4096'}}), (404, {'detail': 'This report is not available', 'code': 'REPORT_NOT_FOUND', 'request_id': '6c6a7e47b84e4a9b', 'error': {'code': 'REPORT_NOT_FOUND', 'messa"
+  },
+  {
+   "name": "JRN-655 another company's project / unknown project / filter the report has not / bad date \u2192 422 BAD_FILTER, nothing shown",
+   "ok": true,
+   "info": "[(422, {'detail': 'projects: this value does not exist in the company', 'code': 'BAD_FILTER', 'request_id': 'cb32b835fbeb4201', 'error': {'code': 'BAD_FILTER', 'message': 'projects: this value does not exist in the company', 'details': [], 'request_id': 'cb32b835fbeb4201'}}), (422, {'detail': 'projects: this value does not exist in the company', 'code': 'BAD_FILTER', 'request_id': 'c96a717adef14ee"
+  },
+  {
+   "name": "JRN-657 second call from the cache (same generated_at, faster); after a website receipt the next answer is fresh and = website",
+   "ok": true,
+   "info": "(40, 9, 201, \"{'id': 'ff68ee37-f637-4191-948b-23ce1c7c64f3', 'company_id': '182de9cf-682c-4b2b-9ded-57c88e7d418f', 'created_at': '2026-12-06T10:08:34.712418+00:00', 'updated_at': '2026-12-06T10:08:34.712418+00:00',\", 37954369100, 37954492500)"
+  },
+  {
+   "name": "JRN-662 FIN-1 \u00d73 within 3 minutes + FIN-2 \u2192 one row each, person + device last 4; shown in Global History",
+   "ok": true,
+   "info": "([{'actor_name': 'Abhishek', 'after': {'title': 'Owner app report viewed \u00b7 FIN-1', 'person': 'Abhishek', 'device': 'dev-oa2-owner-hist', 'device_id_last4': 'hist', 'report': 'FIN-1', 'filters': 'all data', 'fold': 'FIN-1|{}'}}, {'actor_name': 'Abhishek', 'after': {'title': 'Owner app report viewed \u00b7 FIN-2', 'person': 'Abhishek', 'device': 'dev-oa2-owner-hist', 'device_id_last4': 'hist', 'report': "
+  },
+  {
+   "name": "JRN-659 health without a key \u2192 ok, server time, min_app_version and nothing else",
+   "ok": true,
+   "info": "{'ok': True, 'server_time': '2026-12-06T10:08:35.179329+00:00', 'min_app_version': '1.0.0'}"
+  },
+  {
+   "name": "JRN-660 Report health: Owner and Super Admin get 5 rows \u2713 with ms and no error; other roles 403",
+   "ok": true,
+   "info": "{'owner': (200, \"{'as_of': '2026-12-06T10:08:35.276175+00:00', 'reports': [{'id': 'fin-1', 'code': 'FIN-1', 'name': 'Money Position', 'ok': True, 'error': None, 'rows': 16, 'ms': 2.2}, {'id': 'fin-2', 'code': 'FIN-2', 'name': 'Collections', 'ok': True, 'error': None, 'rows': 3, 'ms': 0.2}, {'id': 'fin-3', 'code': 'F\"), 'admin': (200, \"{'as_of': '2026-12-06T10:08:35.290258+00:00', 'reports': [{'id'"
+  },
+  {
+   "name": "JRN-661 unlock: right PIN ok; 5 wrong \u2192 ok false; then locked (right PIN refused, B3 lock set)",
+   "ok": true,
+   "info": "({'ok': True}, [{'ok': False}, {'ok': False}, {'ok': False}, {'ok': False}, {'ok': False}], {'ok': False}, '2026-12-06T10:23:36.811154+00:00')"
+  },
+  {
+   "name": "JRN-658 150 calls in a minute \u2192 calls over 120 get 429 SLOW_DOWN with Retry-After",
+   "ok": true,
+   "info": "(120, 30)"
+  },
+  {
+   "name": "JRN-663 another company's session \u2192 404; a revoked key \u2192 401 LINK_REVOKED",
+   "ok": true,
+   "info": "([404, 404, 404], [(401, {'detail': 'This phone is not linked', 'code': 'LINK_REVOKED', 'request_id': 'a03477f7d8a14a37', 'error': {'code': 'LINK_REVOKED', 'message': 'This phone is not linked', 'details': [], 'request_id': 'a03477f7d8a14a37'}}), (401, {'detail': 'This phone is not linked', 'code': 'LINK_REVOKED', 'request_id': '514e50b9b35f4a2c', 'error': {'code': 'LINK_REVOKED', 'message': 'This"
+  }
+ ],
+ "jrn657_ms": [
+  40,
+  9
+ ],
+ "report_health": {
+  "as_of": "2026-12-06T10:08:35.276175+00:00",
+  "reports": [
+   {
+    "id": "fin-1",
+    "code": "FIN-1",
+    "name": "Money Position",
+    "ok": true,
+    "error": null,
+    "rows": 16,
+    "ms": 2.2
+   },
+   {
+    "id": "fin-2",
+    "code": "FIN-2",
+    "name": "Collections",
+    "ok": true,
+    "error": null,
+    "rows": 3,
+    "ms": 0.2
+   },
+   {
+    "id": "fin-3",
+    "code": "FIN-3",
+    "name": "Dues & Ageing",
+    "ok": true,
+    "error": null,
+    "rows": 99,
+    "ms": 20.0
+   },
+   {
+    "id": "inv-1",
+    "code": "INV-1",
+    "name": "Flat Status Board",
+    "ok": true,
+    "error": null,
+    "rows": 250,
+    "ms": 31.1
+   },
+   {
+    "id": "prj-1",
+    "code": "PRJ-1",
+    "name": "Project Snapshot",
+    "ok": true,
+    "error": null,
+    "rows": 9,
+    "ms": 36.5
+   }
+  ],
+  "ok": true
+ }
+}

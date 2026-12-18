@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "/app/backend/tools/perf_budget.py", line 463, in <module>
+    main()
+  File "/app/backend/tools/perf_budget.py", line 439, in main
+    [r for r in writes(c, a.runs, only=a.only) if r[3]]
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/tools/perf_budget.py", line 368, in writes
+    measure(c, "POST", f"/api/blocks/{b['id']}/construction/stage", runs, body, undo),
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/tools/perf_budget.py", line 155, in measure
+    after(r.json())
+  File "/app/backend/tools/perf_budget.py", line 360, in undo
+    raise RuntimeError(f"stage undo → {u.status_code} {u.text[:300]}")
+RuntimeError: stage undo → 500 {"detail":"Internal server error","code":"INTERNAL_ERROR","request_id":"65ab1c13b8fa48f8","error":{"code":"INTERNAL_ERROR","message":"Internal server error","details":[],"request_id":"65ab1c13b8fa48f8"}}

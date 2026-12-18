@@ -1,0 +1,4 @@
+dumped 396 FIN entries -> /root/kkt_golden/fin_new.json.gz
+FIN golden from f95a751 vs working tree:
+known-noisy paths skipped: 0 (0 values incl. expected pending-cheques order) - /root/kkt_golden/fin_noise.json
+396 responses compared: 0 differences, 0 added fields, 0 order-only lists

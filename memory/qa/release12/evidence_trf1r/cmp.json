@@ -1,0 +1,71 @@
+{
+ "bookings": 162,
+ "changed": 6,
+ "by_field": {
+  "flat_snapshot.flat_number": 5,
+  "flat_snapshot.floor": 4,
+  "flat_snapshot.flat_type_code": 4,
+  "flat_snapshot.flat_type_id": 4,
+  "flat_snapshot.saleable_sqft": 5
+ },
+ "rows": {
+  "0c2edfc5-e391-429b-b952-7bcf3809a486": {
+   "fields": [
+    "flat_snapshot.flat_number",
+    "flat_snapshot.floor"
+   ],
+   "project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a",
+   "status": "Active"
+  },
+  "3e1bc971-18de-4c81-b4e1-51a2ce8b71e2": {
+   "fields": [
+    "flat_snapshot.flat_number",
+    "flat_snapshot.flat_type_code",
+    "flat_snapshot.flat_type_id",
+    "flat_snapshot.saleable_sqft"
+   ],
+   "project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a",
+   "status": "Active"
+  },
+  "693ac3e7-becb-47aa-989b-6dc6572cf86f": {
+   "fields": [
+    "flat_snapshot.flat_number",
+    "flat_snapshot.flat_type_code",
+    "flat_snapshot.flat_type_id",
+    "flat_snapshot.floor",
+    "flat_snapshot.saleable_sqft"
+   ],
+   "project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a",
+   "status": "Active"
+  },
+  "9046ef7c-2b1e-40bb-b43e-4d12a6c99252": {
+   "fields": [
+    "flat_snapshot.flat_number",
+    "flat_snapshot.flat_type_code",
+    "flat_snapshot.flat_type_id",
+    "flat_snapshot.floor",
+    "flat_snapshot.saleable_sqft"
+   ],
+   "project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a",
+   "status": "Active"
+  },
+  "e913bfc1-9664-4c10-b915-8f3d3d59fba9": {
+   "fields": [
+    "flat_snapshot.flat_number",
+    "flat_snapshot.flat_type_code",
+    "flat_snapshot.flat_type_id",
+    "flat_snapshot.floor",
+    "flat_snapshot.saleable_sqft"
+   ],
+   "project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a",
+   "status": "Active"
+  },
+  "f0dc77ad-00ae-4234-9af6-d479d554f482": {
+   "fields": [
+    "flat_snapshot.saleable_sqft"
+   ],
+   "project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a",
+   "status": "Active"
+  }
+ }
+}

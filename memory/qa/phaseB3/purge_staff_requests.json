@@ -1,0 +1,54 @@
+{
+ "requests": [
+  [
+   "1943cb1d-11a4-4258-ba91-cce2f3f38c5e",
+   "tscheck-b3 req",
+   "pending",
+   "2026-11-30T03:23:32.964604+00:00"
+  ],
+  [
+   "1ba7547f-04fc-4a26-b384-bd7f2b3f19d0",
+   "tscheck-b3 uirej 5593",
+   "pending",
+   "2026-11-30T03:26:56.246322+00:00"
+  ],
+  [
+   "470ea92c-7561-497d-a424-d56a79ee7b4d",
+   "tscheck-b3 uirej 1736",
+   "pending",
+   "2026-11-30T03:28:02.329989+00:00"
+  ],
+  [
+   "4d16403e-6727-4bb4-9f12-ddb801f19246",
+   "tscheck-b3 uiappr 8080",
+   "pending",
+   "2026-11-30T03:27:48.378704+00:00"
+  ],
+  [
+   "5eba6628-8b9c-4bd1-8b32-d9d3ab94a74d",
+   "tscheck-b3 uiappr 5593",
+   "pending",
+   "2026-11-30T03:26:55.926700+00:00"
+  ],
+  [
+   "636f5347-b9da-4057-952f-eb6044291412",
+   "tscheck-b3 ui 2549",
+   "pending",
+   "2026-11-30T03:26:03.105525+00:00"
+  ],
+  [
+   "aeecd7fc-b18c-4f84-ac84-b0a14eabfe96",
+   "tscheck-b3 req",
+   "pending",
+   "2026-11-30T03:24:56.531372+00:00"
+  ],
+  [
+   "b92cf3f2-9edf-431e-a4f9-9cbbd95f3268",
+   "tscheck-b3 uiappr 1736",
+   "pending",
+   "2026-11-30T03:28:02.019832+00:00"
+  ]
+ ],
+ "deleted": 8,
+ "archive": "/root/kkt_db_backups/staff_request_purge_20261130T045512Z.json.gz"
+}

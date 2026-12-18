@@ -1,0 +1,8 @@
+bundle refs (other than main): 165
+local refs (other than main, phase-gr4): 165
+missing or other SHA (bundle - local): 0
+extra (local - bundle): 0
+local total heads+tags: 167 (= 165 + main + phase-gr4)
+bkal1: f7027f08  phase-release-12.0.4: tag e0f2b2a1 -> b9a3d769
+tag objects in bundle list that are tag type: 64 of 100
+main: e062b7cb parents f888570e 81dbceb7

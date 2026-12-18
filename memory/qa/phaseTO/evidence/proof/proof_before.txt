@@ -1,0 +1,13 @@
+before_trio_sa_1: 41 passed, 2 warnings in 28.51s
+before_trio_sa_2: 1 failed, 40 passed, 2 warnings in 28.12s
+before_trio_sa_3: 2 failed, 39 passed, 2 warnings in 28.20s
+before_trio_rs_1: 1 failed, 40 passed, 2 warnings in 29.79s
+before_trio_rs_2: 41 passed, 2 warnings in 29.84s
+before_trio_rs_3: 1 failed, 40 passed, 2 warnings in 30.04s
+before_alone_sa_1: 2 passed, 1 warning in 5.01s
+before_alone_sa_2: 2 passed, 1 warning in 5.26s
+before_alone_sa_3: 2 passed, 1 warning in 4.97s
+before_sleep_sa_1: 3 passed, 1 warning in 29.67s
+before_sleep_sa_2: 3 passed, 1 warning in 28.97s
+before_sleep_sa_3: 3 passed, 1 warning in 28.96s
+DONE before 08:17:40

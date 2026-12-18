@@ -1,0 +1,10 @@
+{
+ "rounds": 3,
+ "status": {
+  "200": 8,
+  "202": 52
+ },
+ "files_ok": 52,
+ "jobs": 52,
+ "PASS": true
+}

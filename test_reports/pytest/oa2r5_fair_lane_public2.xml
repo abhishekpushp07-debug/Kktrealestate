@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="2" skipped="0" tests="3" time="200.616" timestamp="2026-12-08T14:03:12.986476+00:00" hostname="agent-env-4a5c2e90-6af6-4f23-a102-b9e0c683f586"><testcase classname="test_tscheck_oa2r5_fair_lane_e2e" name="test_04_flood_500_rotated" time="125.604" /><testcase classname="test_tscheck_oa2r5_fair_lane_e2e" name="test_06_one_device_burst_140" time="71.754"><failure message="AssertionError: {(401, 'LINK_REVOKED', False): 140}&#10;assert False&#10; +  where False = all(&lt;generator object test_06_one_device_burst_140.&lt;locals&gt;.&lt;genexpr&gt; at 0xfb63869e2dc0&gt;)">def test_06_one_device_burst_140():
+        time.sleep(61)
+        barrier = threading.Barrier(140)
+        out, tl = [], threading.local()
+    
+        def hit(_):
+            if not hasattr(tl, "s"):
+                tl.s = requests.Session()
+            try:
+                barrier.wait(timeout=30)
+            except threading.BrokenBarrierError:
+                pass
+            try:
+                r = tl.s.get(OA + "/reports/FIN-1", headers=H(), timeout=90)
+                out.append((r.status_code, _code(r) if r.status_code != 200 else None, bool(r.headers.get("retry-after"))))
+            except Exception as e:
+                out.append(("EXC", repr(e)[:100], False))
+    
+        with ThreadPoolExecutor(max_workers=140) as ex:
+            list(ex.map(hit, range(140)))
+        h = {}
+        for o in out:
+            h[o] = h.get(o, 0) + 1
+        print("burst140", h)
+&gt;       assert all(o[0] == 200 or (o[0] == 429 and o[1] == "SLOW_DOWN" and o[2]) for o in out), h
+E       AssertionError: {(401, 'LINK_REVOKED', False): 140}
+E       assert False
+E        +  where False = all(&lt;generator object test_06_one_device_burst_140.&lt;locals&gt;.&lt;genexpr&gt; at 0xfb63869e2dc0&gt;)
+
+test_tscheck_oa2r5_fair_lane_e2e.py:267: AssertionError</failure></testcase><testcase classname="test_tscheck_oa2r5_fair_lane_e2e" name="test_07_unlink" time="3.178"><failure message="AssertionError: {&quot;detail&quot;:&quot;This phone is not linked&quot;,&quot;code&quot;:&quot;LINK_REVOKED&quot;,&quot;request_id&quot;:&quot;56f6fb4012954b71&quot;,&quot;error&quot;:{&quot;code&quot;:&quot;LINK_REVOKED&quot;,&quot;message&quot;:&quot;This phone is not linked&quot;,&quot;details&quot;:[],&quot;request_id&quot;:&quot;56f6fb4012954b71&quot;}}&#10;assert 401 in (200, 204)&#10; +  where 401 = &lt;Response [401]&gt;.status_code">def test_07_unlink():
+        time.sleep(3)
+        r = requests.post(OA + "/unlink", headers=H(), timeout=30)
+&gt;       assert r.status_code in (200, 204), r.text
+E       AssertionError: {"detail":"This phone is not linked","code":"LINK_REVOKED","request_id":"56f6fb4012954b71","error":{"code":"LINK_REVOKED","message":"This phone is not linked","details":[],"request_id":"56f6fb4012954b71"}}
+E       assert 401 in (200, 204)
+E        +  where 401 = &lt;Response [401]&gt;.status_code
+
+test_tscheck_oa2r5_fair_lane_e2e.py:275: AssertionError</failure></testcase></testsuite></testsuites>

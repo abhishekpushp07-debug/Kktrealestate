@@ -1,0 +1,31 @@
+{
+ "iteration": 67, "phase": "MC2-r1", "mode": "retest",
+ "passed": 13, "failed": 1,
+ "bugs": [
+  {"severity": "medium", "title": "'Company created' history row: State missing from displayed changes and company code stored masked",
+   "evidence": "GET /api/history (Owner TS6370) -> 'Company created' changes = [('Company code','•••• (masked)'),('Name','tscheck Gamma 8043'),('Owner','tscheck Gamma Owner')]; no State line. Mongo audit_logs id 86ae587b... after={'name':..,'company_code':'•••• (masked)','state':'Bihar','owner':..} -> state is stored but not rendered; code is masked at write time, so the row never shows the code. Criterion: row shows name, code, state, Owner."}
+ ],
+ "action_items": [
+  {"type": "note", "detail": "Test fix (not app): test_tscheck_mc2_kkt_unchanged used /history?limit=200 (API max 100 -> 422); changed to 100, passes."},
+  {"type": "note", "detail": "test_tscheck_mc2_platform_owner had one IndexError on first run then passed 3/3 on full rerun (flaky in the test harness, likely rate-limit/list timing)."},
+  {"type": "note", "detail": "mc2-signup-creates-company created 1 new company (tscheck Gamma 8043, TS6370; Owner role Super Admin, 252 perms). The shared cache tscheck_mc2_company.json now points at TS6370; suspend/reset tests acted on it and it is Active again."}
+ ],
+ "retest_needed": true,
+ "checks": [
+  {"criterion": "Signup lands on Home (bug 1)", "name": "mc2-signup-creates-company", "lane": "browser", "status": "passed", "evidence": "390px: sign-up via sink code -> getting-started-card with TS\\d{4} code; Mongo: Owner role 'Super Admin' 252 permissions"},
+  {"criterion": "Signup lands on Home (bug 1)", "name": "test_tscheck_mc2_signup.py", "lane": "backend", "status": "passed", "evidence": "5 passed"},
+  {"criterion": "History labels (bug 2)", "name": "mc2-owner-reset-pin-email", "lane": "browser", "status": "passed", "evidence": "Email reset link -> new PIN -> Home; /history shows 'PIN reset by email'"},
+  {"criterion": "History labels (bug 2) - Company created row", "name": "history-company-created-detail (api cross-check)", "lane": "backend", "status": "failed", "evidence": "changes lack State; code '•••• (masked)'"},
+  {"criterion": "JRN-562 Platform console / JRN-563 / JRN-564", "name": "test_tscheck_mc2_platform_owner.py", "lane": "backend", "status": "flaky", "evidence": "first run 1 IndexError; rerun 3 passed: list masked (•), q/state filters, no business keys; KK0001 suspend refused; suspend -> owner /auth/me 401/403 and login 'suspended'; reactivate 200; platform log company.suspend/reactivate; reset-owner-pin -> temp PIN -> pin_change_required -> /auth/staff/first-pin 200; history 'PIN reset by BillPe platform'; owner_pin_notice in sink"},
+  {"criterion": "JRN-562/563/564 Platform console UI", "name": "mc2r1-platform-console-suspend-reset", "lane": "browser", "status": "passed", "evidence": "Minted session -> /platform table, masked contacts, search 'Gamma' filters, no suspend control on KK0001; suspend with reason -> signed-in Owner (separate context) signed out, login error 'suspended'; reactivate; Reset Owner PIN shows temp PIN; Owner forced to set new PIN -> Home; history shows PIN reset by BillPe platform / Company suspended / Company reactivated; platform-log visible"},
+  {"criterion": "JRN-562 non-platform 403", "name": "mc2-platform-console-refused-kkt-admin", "lane": "browser", "status": "passed", "evidence": "KKT Super Admin sees platform-forbidden"},
+  {"criterion": "JRN-562 non-platform 403", "name": "test_tscheck_mc2_staff_reset_platform.py", "lane": "backend", "status": "passed", "evidence": "3 passed (KKT admin + new Owner GET /platform/companies 403, suspend 403)"},
+  {"criterion": "Regression", "name": "mc2-new-owner-empty-no-platform", "lane": "browser", "status": "passed", "evidence": "empty home, no platform controls, /platform 403"},
+  {"criterion": "Regression", "name": "mc2-staff-join-new-company", "lane": "browser", "status": "passed", "evidence": "request access + approve"},
+  {"criterion": "Regression", "name": "test_tscheck_mc2_isolation.py", "lane": "backend", "status": "passed", "evidence": "9 passed (TS4821/TS5932 cross-company)"},
+  {"criterion": "Regression", "name": "test_tscheck_mc2_kkt_unchanged.py", "lane": "backend", "status": "passed", "evidence": "2 passed after test limit fix"},
+  {"criterion": "Regression", "name": "mc1-owner-health-company-lock", "lane": "browser", "status": "passed", "evidence": "112 collections locked"},
+  {"criterion": "Regression", "name": "mc1-ao-sees-same-no-p5", "lane": "browser", "status": "passed", "evidence": "no 5xx"},
+  {"criterion": "Regression", "name": "mc1-pin-staff-fin2-only", "lane": "browser", "status": "passed", "evidence": "FIN-2 ok, FIN-1 refused"}
+ ]
+}

@@ -1,0 +1,51 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [ 12%]
+........................................................................ [ 24%]
+........................................................................ [ 36%]
+........................................................................ [ 48%]
+................................s....................................... [ 60%]
+..................................F..................................... [ 72%]
+........................................................................ [ 85%]
+.F...............................................sss.................... [ 97%]
+................                                                         [100%]
+=================================== FAILURES ===================================
+______________ test_block_percent_matches_completed_stage_weights ______________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_story_behaviours.py:82: in test_block_percent_matches_completed_stage_weights
+    assert round(pct) == round(blk["construction_percent"]) == ms["construction_percent"], (
+E   AssertionError: ('P08', 28.57, 0)
+E   assert 29 == 0
+E    +  where 29 = round(28.57)
+E    +  and   0 = round(0)
+___________________________ test_cancel_booking_flow ___________________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_phase_11f.py:149: in test_cancel_booking_flow
+    assert made.status_code == 201, made.text
+E   AssertionError: {"detail":"This flat is priced from its Flat cost — send the price card","code":"PRICE_REQUIRED","request_id":"1253b41eb42a457f","error":{"code":"PRICE_REQUIRED","message":"This flat is priced from its Flat cost — send the price card","details":[],"request_id":"1253b41eb42a457f"}}
+E   assert 422 == 201
+E    +  where 422 = <Response [422]>.status_code
+=============================== warnings summary ===============================
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+tests/test_startup_s1_s3_idempotent.py:71
+tests/test_startup_s1_s3_idempotent.py:71
+  /app/backend/tests/test_startup_s1_s3_idempotent.py:71: PytestUnknownMarkWarning: Unknown pytest.mark.timeout - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.timeout(900)
+
+tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources
+  /root/.venv/lib/python3.11/site-packages/_pytest/python.py:171: PytestReturnNotNoneWarning: Test functions should return None, but tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources returned <class 'str'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_story_behaviours.py::test_block_percent_matches_completed_stage_weights
+FAILED tests/test_phase_11f.py::test_cancel_booking_flow - AssertionError: {"...
+2 failed, 586 passed, 4 skipped, 5 warnings in 440.47s (0:07:20)
+SADONE 1

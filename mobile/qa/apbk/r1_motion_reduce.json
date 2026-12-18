@@ -1,0 +1,121 @@
+{
+ "mode": "reduce",
+ "prefers_reduced_motion": true,
+ "moving_pixels_pct": {
+  "who": 0.0,
+  "price": 0.0,
+  "confirm": 0.0
+ },
+ "press_held_scale": 1,
+ "to_price": [
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  null,
+  [
+   0,
+   1
+  ],
+  [
+   0,
+   1
+  ],
+  [
+   0,
+   1
+  ],
+  [
+   0,
+   1
+  ],
+  [
+   0,
+   1
+  ],
+  [
+   0,
+   1
+  ],
+  [
+   0,
+   1
+  ]
+ ],
+ "to_confirm": [
+  [
+   0,
+   1
+  ],
+  [
+   0,
+   1
+  ],
+  [
+   0,
+   1
+  ],
+  [
+   0,
+   1
+  ],
+  [
+   0,
+   1
+  ],
+  [
+   0,
+   1
+  ],
+  [
+   0,
+   1
+  ],
+  [
+   0,
+   1
+  ],
+  [
+   0,
+   1
+  ],
+  [
+   0,
+   1
+  ],
+  [
+   0,
+   1
+  ],
+  [
+   0,
+   1
+  ],
+  [
+   0,
+   1
+  ],
+  [
+   0,
+   1
+  ]
+ ],
+ "confirm_pressed": false,
+ "max_slide_px": 0,
+ "contrast": {
+  "reduce_390_who": [
+   7,
+   0
+  ],
+  "reduce_390_price": [
+   29,
+   0
+  ],
+  "reduce_390_confirm": [
+   13,
+   0
+  ]
+ }
+}

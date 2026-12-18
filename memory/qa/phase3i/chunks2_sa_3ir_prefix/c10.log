@@ -1,0 +1,176 @@
+COMMIT 0e69f48:a8fe8a4 files: tests/test_phase_5.py tests/test_phase_7.py tests/test_phase_8b.py tests/test_phase_9.py tests/test_phase_a_print.py tests/test_phase_b4_backend_sanity.py tests/test_phase_b_hardening_review.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
+rootdir: /app/backend
+configfile: pytest.ini
+plugins: anyio-4.15.1, asyncio-1.4.0, xdist-3.8.0, platformdirs-4.13.5, locust-2.47.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+created: 2/2 workers
+2 workers [72 items]
+
+scheduling tests via LoadScopeScheduling
+
+tests/test_phase_7.py::TestPaymentPlanMaster::test_sum_not_100_rejected 
+tests/test_phase_b_hardening_review.py::test_health_fast_with_security_headers 
+[gw0] [  1%] PASSED tests/test_phase_b_hardening_review.py::test_health_fast_with_security_headers 
+tests/test_phase_b_hardening_review.py::test_error_envelope_404_unknown_booking 
+[gw1] [  2%] PASSED tests/test_phase_7.py::TestPaymentPlanMaster::test_sum_not_100_rejected 
+tests/test_phase_7.py::TestPaymentPlanMaster::test_duplicate_seq_rejected 
+[gw1] [  4%] PASSED tests/test_phase_7.py::TestPaymentPlanMaster::test_duplicate_seq_rejected 
+tests/test_phase_7.py::TestPaymentPlanMaster::test_two_on_booking_rejected 
+[gw1] [  5%] PASSED tests/test_phase_7.py::TestPaymentPlanMaster::test_two_on_booking_rejected 
+tests/test_phase_7.py::TestPaymentPlanMaster::test_on_stage_without_stage_rejected 
+[gw0] [  6%] PASSED tests/test_phase_b_hardening_review.py::test_error_envelope_404_unknown_booking 
+tests/test_phase_b_hardening_review.py::test_error_envelope_422_validation 
+[gw1] [  8%] PASSED tests/test_phase_7.py::TestPaymentPlanMaster::test_on_stage_without_stage_rejected 
+tests/test_phase_7.py::TestPaymentPlanMaster::test_create_valid_plan_and_cleanup 
+[gw0] [  9%] PASSED tests/test_phase_b_hardening_review.py::test_error_envelope_422_validation 
+tests/test_phase_b_hardening_review.py::test_error_envelope_401_anonymous 
+[gw0] [ 11%] PASSED tests/test_phase_b_hardening_review.py::test_error_envelope_401_anonymous 
+tests/test_phase_b_hardening_review.py::test_error_envelope_405_method_not_allowed 
+[gw0] [ 12%] PASSED tests/test_phase_b_hardening_review.py::test_error_envelope_405_method_not_allowed 
+tests/test_phase_b_hardening_review.py::test_error_envelope_428_idempotency_before_body_validation 
+[gw0] [ 13%] PASSED tests/test_phase_b_hardening_review.py::test_error_envelope_428_idempotency_before_body_validation 
+tests/test_phase_b_hardening_review.py::test_anonymous_rejected[/bookings] 
+[gw0] [ 15%] PASSED tests/test_phase_b_hardening_review.py::test_anonymous_rejected[/bookings] 
+tests/test_phase_b_hardening_review.py::test_anonymous_rejected[/customers] 
+[gw0] [ 16%] PASSED tests/test_phase_b_hardening_review.py::test_anonymous_rejected[/customers] 
+tests/test_phase_b_hardening_review.py::test_anonymous_rejected[/payments] 
+[gw0] [ 18%] PASSED tests/test_phase_b_hardening_review.py::test_anonymous_rejected[/payments] 
+tests/test_phase_b_hardening_review.py::test_anonymous_rejected[/admin/integrity-report] 
+[gw0] [ 19%] PASSED tests/test_phase_b_hardening_review.py::test_anonymous_rejected[/admin/integrity-report] 
+tests/test_phase_b_hardening_review.py::test_portal_token_rejected_on_erp[/bookings] 
+[gw1] [ 20%] PASSED tests/test_phase_7.py::TestPaymentPlanMaster::test_create_valid_plan_and_cleanup 
+tests/test_phase_9.py::test_brochure_rate_limit 
+[gw1] [ 22%] PASSED tests/test_phase_9.py::test_brochure_rate_limit 
+tests/test_phase_9.py::test_availability_from_param 
+[gw0] [ 23%] PASSED tests/test_phase_b_hardening_review.py::test_portal_token_rejected_on_erp[/bookings] 
+tests/test_phase_b_hardening_review.py::test_portal_token_rejected_on_erp[/customers] 
+[gw1] [ 25%] PASSED tests/test_phase_9.py::test_availability_from_param 
+tests/test_phase_9.py::test_cancel_reverts_lead_stage 
+[gw0] [ 26%] PASSED tests/test_phase_b_hardening_review.py::test_portal_token_rejected_on_erp[/customers] 
+tests/test_phase_b_hardening_review.py::test_portal_token_rejected_on_erp[/payments] 
+[gw0] [ 27%] PASSED tests/test_phase_b_hardening_review.py::test_portal_token_rejected_on_erp[/payments] 
+tests/test_phase_b_hardening_review.py::test_portal_token_rejected_on_erp[/admin/integrity-report] 
+[gw0] [ 29%] PASSED tests/test_phase_b_hardening_review.py::test_portal_token_rejected_on_erp[/admin/integrity-report] 
+tests/test_phase_b_hardening_review.py::test_customers_idempotency_replay 
+[gw0] [ 30%] PASSED tests/test_phase_b_hardening_review.py::test_customers_idempotency_replay 
+tests/test_phase_b_hardening_review.py::test_customers_version_conflict 
+[gw0] [ 31%] PASSED tests/test_phase_b_hardening_review.py::test_customers_version_conflict 
+tests/test_phase_b_hardening_review.py::test_integrity_report_ok 
+[gw1] [ 33%] PASSED tests/test_phase_9.py::test_cancel_reverts_lead_stage 
+tests/test_phase_9.py::test_booking_capacity_ics_cancel_and_erp_outcome 
+[gw0] [ 34%] PASSED tests/test_phase_b_hardening_review.py::test_integrity_report_ok 
+tests/test_phase_b_hardening_review.py::test_receipt_pdf_text_and_deterministic 
+[gw0] [ 36%] PASSED tests/test_phase_b_hardening_review.py::test_receipt_pdf_text_and_deterministic 
+tests/test_phase_b_hardening_review.py::test_allotment_pdf_has_signature 
+[gw0] [ 37%] PASSED tests/test_phase_b_hardening_review.py::test_allotment_pdf_has_signature 
+tests/test_phase_b_hardening_review.py::test_demand_letter_pdf_has_signature 
+[gw0] [ 38%] PASSED tests/test_phase_b_hardening_review.py::test_demand_letter_pdf_has_signature 
+tests/test_phase_7.py::TestDownstream::test_customers_has_overdue_filter 
+[gw1] [ 40%] PASSED tests/test_phase_9.py::test_booking_capacity_ics_cancel_and_erp_outcome 
+tests/test_phase_9.py::test_brochure_stats_and_portal_leak_free 
+[gw1] [ 41%] PASSED tests/test_phase_9.py::test_brochure_stats_and_portal_leak_free 
+tests/test_phase_5.py::TestPortalAuth::test_login_ok 
+[gw1] [ 43%] PASSED tests/test_phase_5.py::TestPortalAuth::test_login_ok 
+tests/test_phase_5.py::TestPortalAuth::test_login_wrong_password 
+[gw0] [ 44%] PASSED tests/test_phase_7.py::TestDownstream::test_customers_has_overdue_filter 
+tests/test_phase_7.py::TestDownstream::test_customer_360_plan_summary 
+[gw1] [ 45%] PASSED tests/test_phase_5.py::TestPortalAuth::test_login_wrong_password 
+tests/test_phase_5.py::TestPortalAuth::test_erp_token_rejected_on_portal 
+[gw1] [ 47%] PASSED tests/test_phase_5.py::TestPortalAuth::test_erp_token_rejected_on_portal 
+tests/test_phase_5.py::TestPortalAuth::test_portal_token_rejected_on_erp 
+[gw1] [ 48%] PASSED tests/test_phase_5.py::TestPortalAuth::test_portal_token_rejected_on_erp 
+tests/test_phase_8b.py::test_health 
+[gw1] [ 50%] PASSED tests/test_phase_8b.py::test_health 
+tests/test_phase_8b.py::test_public_home 
+[gw1] [ 51%] PASSED tests/test_phase_8b.py::test_public_home 
+tests/test_phase_8b.py::test_flats_page_size_too_large_returns_422 
+[gw0] [ 52%] PASSED tests/test_phase_7.py::TestDownstream::test_customer_360_plan_summary 
+tests/test_phase_7.py::TestDownstream::test_reports_upcoming_dues 
+[gw1] [ 54%] PASSED tests/test_phase_8b.py::test_flats_page_size_too_large_returns_422 
+tests/test_phase_8b.py::test_milestones_legacy_has_next_seq 
+[gw1] [ 55%] PASSED tests/test_phase_8b.py::test_milestones_legacy_has_next_seq 
+tests/test_phase_5.py::TestErpServiceRequests::test_admin_list_and_counts 
+[gw0] [ 56%] PASSED tests/test_phase_7.py::TestDownstream::test_reports_upcoming_dues 
+tests/test_phase_7.py::TestDownstream::test_reports_demand_vs_collection 
+[gw1] [ 58%] PASSED tests/test_phase_5.py::TestErpServiceRequests::test_admin_list_and_counts 
+tests/test_phase_5.py::TestErpServiceRequests::test_marketing_forbidden 
+[gw0] [ 59%] PASSED tests/test_phase_7.py::TestDownstream::test_reports_demand_vs_collection 
+tests/test_phase_7.py::TestHealthAndMigration::test_health 
+[gw0] [ 61%] PASSED tests/test_phase_7.py::TestHealthAndMigration::test_health 
+tests/test_phase_7.py::TestHealthAndMigration::test_milestone_templates_gone 
+[gw0] [ 62%] PASSED tests/test_phase_7.py::TestHealthAndMigration::test_milestone_templates_gone 
+tests/test_phase_7.py::TestHealthAndMigration::test_legacy_block_milestones_alias 
+[gw1] [ 63%] PASSED tests/test_phase_5.py::TestErpServiceRequests::test_marketing_forbidden 
+tests/test_phase_5.py::TestErpServiceRequests::test_filters_and_detail_and_actions 
+[gw0] [ 65%] PASSED tests/test_phase_7.py::TestHealthAndMigration::test_legacy_block_milestones_alias 
+tests/test_phase_a_print.py::test_erp_pdfs_inline_download_and_404 
+[gw1] [ 66%] PASSED tests/test_phase_5.py::TestErpServiceRequests::test_filters_and_detail_and_actions 
+tests/test_phase_7.py::TestPaymentPlanAssignments::test_sgh_tower_a_plans 
+[gw1] [ 68%] PASSED tests/test_phase_7.py::TestPaymentPlanAssignments::test_sgh_tower_a_plans 
+tests/test_phase_7.py::TestPaymentPlanAssignments::test_ggv_villa_block_v_plans 
+[gw0] [ 69%] PASSED tests/test_phase_a_print.py::test_erp_pdfs_inline_download_and_404 
+tests/test_phase_a_print.py::test_portal_and_erp_pdfs_identical 
+[gw1] [ 70%] PASSED tests/test_phase_7.py::TestPaymentPlanAssignments::test_ggv_villa_block_v_plans 
+tests/test_phase_7.py::TestPaymentPlanAssignments::test_assign_stage_plan_to_villa_block_409 
+[gw1] [ 72%] PASSED tests/test_phase_7.py::TestPaymentPlanAssignments::test_assign_stage_plan_to_villa_block_409 
+tests/test_phase_b4_backend_sanity.py::test_health_fast 
+[gw1] [ 73%] PASSED tests/test_phase_b4_backend_sanity.py::test_health_fast 
+tests/test_phase_b4_backend_sanity.py::test_bookings_list 
+[gw1] [ 75%] PASSED tests/test_phase_b4_backend_sanity.py::test_bookings_list 
+tests/test_phase_b4_backend_sanity.py::test_integrity_report_ok 
+[gw0] [ 76%] PASSED tests/test_phase_a_print.py::test_portal_and_erp_pdfs_identical 
+tests/test_phase_a_print.py::test_public_verify_code 
+[gw1] [ 77%] PASSED tests/test_phase_b4_backend_sanity.py::test_integrity_report_ok 
+tests/test_phase_5.py::TestErpNotices::test_crud_admin 
+[gw0] [ 79%] PASSED tests/test_phase_a_print.py::test_public_verify_code 
+tests/test_phase_5.py::TestServiceRequests::test_categories_and_create_and_reply 
+[gw0] [ 80%] PASSED tests/test_phase_5.py::TestServiceRequests::test_categories_and_create_and_reply 
+tests/test_phase_5.py::TestServiceRequests::test_internal_note_hidden_on_portal 
+[gw1] [ 81%] PASSED tests/test_phase_5.py::TestErpNotices::test_crud_admin 
+tests/test_phase_5.py::TestErpNotices::test_sales_forbidden_post 
+[gw0] [ 83%] PASSED tests/test_phase_5.py::TestServiceRequests::test_internal_note_hidden_on_portal 
+tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources 
+[gw1] [ 84%] PASSED tests/test_phase_5.py::TestErpNotices::test_sales_forbidden_post 
+tests/test_phase_5.py::TestRefreshRotation::test_refresh_rotate_and_reuse 
+[gw1] [ 86%] PASSED tests/test_phase_5.py::TestRefreshRotation::test_refresh_rotate_and_reuse 
+tests/test_phase_5.py::TestConstructionAndHiddenPhoto::test_construction_and_hidden 
+[gw0] [ 87%] PASSED tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources 
+tests/test_phase_5.py::TestPortalPDFs::test_pdfs 
+[gw0] [ 88%] PASSED tests/test_phase_5.py::TestPortalPDFs::test_pdfs 
+tests/test_phase_5.py::TestNotices::test_portal_notices_and_mark_read 
+[gw0] [ 90%] PASSED tests/test_phase_5.py::TestNotices::test_portal_notices_and_mark_read 
+tests/test_phase_5.py::TestErpConstructionPhotos::test_upload_valid_and_invalid_and_patch_delete 
+[gw0] [ 91%] PASSED tests/test_phase_5.py::TestErpConstructionPhotos::test_upload_valid_and_invalid_and_patch_delete 
+tests/test_phase_7.py::TestMigrationReport::test_migration_report_endpoint 
+[gw0] [ 93%] PASSED tests/test_phase_7.py::TestMigrationReport::test_migration_report_endpoint 
+tests/test_phase_7.py::TestPortalPhase7::test_portal_booking_payment_plan 
+[gw0] [ 94%] PASSED tests/test_phase_7.py::TestPortalPhase7::test_portal_booking_payment_plan 
+tests/test_phase_7.py::TestPortalLeaksSuite::test_portal_leaks_pytest_file_runs 
+[gw0] [ 95%] PASSED tests/test_phase_7.py::TestPortalLeaksSuite::test_portal_leaks_pytest_file_runs 
+[gw1] [ 97%] PASSED tests/test_phase_5.py::TestConstructionAndHiddenPhoto::test_construction_and_hidden 
+tests/test_phase_5.py::TestProfileBank::test_patch_me_and_bank 
+[gw1] [ 98%] PASSED tests/test_phase_5.py::TestProfileBank::test_patch_me_and_bank 
+tests/test_phase_5.py::TestErpPortalMgmt::test_new_customer_enable_and_temp_password_flow 
+[gw1] [100%] PASSED tests/test_phase_5.py::TestErpPortalMgmt::test_new_customer_enable_and_temp_password_flow 
+
+=============================== warnings summary ===============================
+tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources
+  /root/.venv/lib/python3.11/site-packages/_pytest/python.py:171: PytestReturnNotNoneWarning: Test functions should return None, but tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources returned <class 'str'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+tests/test_phase_7.py::TestPortalPhase7::test_portal_booking_payment_plan
+tests/test_phase_7.py::TestPortalPhase7::test_portal_booking_payment_plan
+  /root/.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1313: PytestRemovedIn10Warning: Class-scoped fixture defined as instance method is deprecated.
+  Instance attributes set in this fixture will NOT be visible to test methods,
+  as each test gets a new instance while the fixture runs only once per class.
+  Use @classmethod decorator and set attributes on cls instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#class-scoped-fixture-as-instance-method
+    fixturefunc = resolve_fixture_function(fixturedef, request)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================== 72 passed, 3 warnings in 113.15s (0:01:53) ==================
+================== 72 passed, 3 warnings in 113.15s (0:01:53) ==================

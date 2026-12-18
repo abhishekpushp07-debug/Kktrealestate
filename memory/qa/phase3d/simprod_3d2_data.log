@@ -1,0 +1,184 @@
+(trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "/root/.venv/lib/python3.11/site-packages/passlib/handlers/bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+INFO:     Started server process [61656]
+INFO:     Waiting for application startup.
+index audit_logs.id skipped: An existing index has the same name as the requested index. When index names are not specified, they are auto generated 
+[startup] indexes ensured in 0.12s
+UoW mode: ordered-writes+compensation
+[owner-bootstrap] tscheck-3d-owner@example.com: password does not meet the global policy (Password must be at least 8 characters with at least 1 letter and 1 number); bootstrap account bypasses policy by owner request
+[owner-bootstrap] created Super Admin tscheck-3d-owner@example.com
+KKT backend serving after 0.37s (uow=ordered-writes+compensation); background startup tasks running
+[3SB] media folder: preview (from ERP_PUBLIC_URL) · supabase off
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8785 (Press CTRL+C to quit)
+Object storage initialized
+[startup] system_roles ok in 0.27s
+[startup] owner_bootstrap ok in 0.01s
+[startup] seed_phase7 ok in 0.00s
+[phase7] integrity: ok=True bookings=85 counts={}
+[startup] integrity_report ok in 0.32s
+[startup] inventory_masters ok in 0.03s
+[startup] seed_s1_templates ok in 0.00s
+[startup] migrate_s1_templates ok in 0.00s
+[startup] pricing_ps ok in 0.03s
+[startup] schema_validators ok in 0.01s
+[startup] price_paise_backfill ok in 0.00s
+[startup] money_snapshots ok in 0.00s
+[startup] PDF fonts missing: NotoSans-Regular.ttf, NotoSans-Bold.ttf, NotoSerif-Regular.ttf, NotoSerif-Bold.ttf, DejaVuSans.ttf, DejaVuSans-Bold.ttf, DejaVuSans-Oblique.ttf, DejaVuSansMono.ttf — PDFs use the embedded subset fonts
+{"request_id": "64aceba279a74d1d", "method": "GET", "path": "/api/reports/demand-vs-collection", "status": 200, "duration_ms": 37.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/demand-vs-collection "HTTP/1.1 200 OK"
+{"request_id": "0a0cd8e113ad4098", "method": "GET", "path": "/api/reports/v3/customer-status", "status": 200, "duration_ms": 58.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/customer-status?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "352e875ef0aa4b36", "method": "GET", "path": "/api/reports/v3/customer-statement", "status": 200, "duration_ms": 8.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/customer-statement?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "9606042f10ca4cdd", "method": "GET", "path": "/api/reports/v3/customer-ageing", "status": 200, "duration_ms": 7.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/customer-ageing?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "9045d9cc665f4627", "method": "GET", "path": "/api/reports/v3/advance-holders", "status": 200, "duration_ms": 4.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/advance-holders?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "12b62c432bfa4f66", "method": "GET", "path": "/api/reports/v3/call-list", "status": 200, "duration_ms": 8.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/call-list?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "468d2bec6a494cf7", "method": "GET", "path": "/api/reports/v3/kyc-pending", "status": 200, "duration_ms": 10.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/kyc-pending?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "f52d895743094b1e", "method": "GET", "path": "/api/reports/v3/payment-behaviour", "status": 200, "duration_ms": 24.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/payment-behaviour?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "27e8986d427d4d3a", "method": "GET", "path": "/api/reports/v3/customer-directory", "status": 200, "duration_ms": 15.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/customer-directory?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "adf8af132c3541d9", "method": "GET", "path": "/api/reports/v3/cancelled-customers", "status": 200, "duration_ms": 16.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/cancelled-customers?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "1c6e52d3a8b64fba", "method": "GET", "path": "/api/reports/v3/collections", "status": 200, "duration_ms": 56.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/collections?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "8a9be70fc3a54340", "method": "GET", "path": "/api/reports/roznamcha-summary", "status": 200, "duration_ms": 19.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/roznamcha-summary?group_by=day&from_date=2026-04-01&to_date=2026-11-24 "HTTP/1.1 200 OK"
+{"request_id": "a944bf129a7b4f43", "method": "GET", "path": "/api/reports/v3/day-book", "status": 200, "duration_ms": 35.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/day-book?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "5320273a74da4a66", "method": "GET", "path": "/api/reports/bank-receipts", "status": 200, "duration_ms": 23.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/bank-receipts?from_date=2026-04-01&to_date=2026-11-24 "HTTP/1.1 200 OK"
+{"request_id": "4ea7727673b74d06", "method": "GET", "path": "/api/reports/v3/bank-receipts", "status": 200, "duration_ms": 33.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/bank-receipts?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "6e428fd2121e4680", "method": "GET", "path": "/api/reports/cheques", "status": 200, "duration_ms": 12.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/cheques "HTTP/1.1 200 OK"
+{"request_id": "052d8c2d86214364", "method": "GET", "path": "/api/reports/v3/cheques", "status": 200, "duration_ms": 24.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/cheques?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "a636d1ba25b94fca", "method": "GET", "path": "/api/reports/demand-vs-collection", "status": 200, "duration_ms": 23.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/demand-vs-collection?include_cancelled=true "HTTP/1.1 200 OK"
+{"request_id": "4de2d65dc0f6417e", "method": "GET", "path": "/api/reports/v3/bills-vs-collection", "status": 200, "duration_ms": 39.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/bills-vs-collection?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "c3f7d40792d94267", "method": "GET", "path": "/api/reports/v3/outstanding", "status": 200, "duration_ms": 20.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/outstanding?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "333f2b3832c64037", "method": "GET", "path": "/api/reports/cash-vs-account", "status": 200, "duration_ms": 11.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/cash-vs-account?group_by=booking "HTTP/1.1 200 OK"
+{"request_id": "71a4796647e544fe", "method": "GET", "path": "/api/reports/v3/cash-vs-account", "status": 200, "duration_ms": 27.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/cash-vs-account?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "588deace11784c8d", "method": "GET", "path": "/api/reports/other-charges", "status": 200, "duration_ms": 13.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/other-charges?group_by=booking "HTTP/1.1 200 OK"
+{"request_id": "2823068cf4d6473b", "method": "GET", "path": "/api/reports/v3/other-charges", "status": 200, "duration_ms": 30.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/other-charges?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "3054867b49884f42", "method": "GET", "path": "/api/reports/receivables-forecast", "status": 200, "duration_ms": 20.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/receivables-forecast?group_by=booking "HTTP/1.1 200 OK"
+{"request_id": "bc11649354374397", "method": "GET", "path": "/api/reports/v3/receivables-forecast", "status": 200, "duration_ms": 33.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/receivables-forecast?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "5876a99296124fd0", "method": "GET", "path": "/api/reports/waiver-register", "status": 200, "duration_ms": 3.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/waiver-register?from_date=2026-04-01&to_date=2026-11-24 "HTTP/1.1 200 OK"
+{"request_id": "6c6614aaf6274fc7", "method": "GET", "path": "/api/reports/v3/waivers", "status": 200, "duration_ms": 13.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/waivers?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "7d2d0950be764643", "method": "GET", "path": "/api/reports/v3/booking-register", "status": 200, "duration_ms": 17.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/booking-register?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "0b5063af7dce4199", "method": "GET", "path": "/api/reports/v3/sales-summary", "status": 200, "duration_ms": 6.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/sales-summary?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "03883867a8b84fdc", "method": "GET", "path": "/api/reports/discount-register", "status": 200, "duration_ms": 8.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/discount-register?group_by=booking&from_date=2026-04-01&to_date=2026-11-24 "HTTP/1.1 200 OK"
+{"request_id": "534ace81f17c4753", "method": "GET", "path": "/api/reports/v3/discount-register", "status": 200, "duration_ms": 20.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/discount-register?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "d5f0cd0cccb54e5d", "method": "GET", "path": "/api/reports/v3/plan-position", "status": 200, "duration_ms": 8.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/plan-position?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "33a1fa2179ec4948", "method": "GET", "path": "/api/reports/v3/agreements", "status": 200, "duration_ms": 7.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/agreements?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "a23fc49b2af7463b", "method": "GET", "path": "/api/reports/cancellations", "status": 200, "duration_ms": 4.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/cancellations?from_date=2026-04-01&to_date=2026-11-24 "HTTP/1.1 200 OK"
+{"request_id": "621c7a667b844958", "method": "GET", "path": "/api/reports/v3/cancellations", "status": 200, "duration_ms": 13.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/cancellations?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "ee30d52385b947b6", "method": "GET", "path": "/api/reports/v3/transfers", "status": 200, "duration_ms": 10.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/transfers?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "dd72739203f149f8", "method": "GET", "path": "/api/reports/sales-team", "status": 200, "duration_ms": 40.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/sales-team?from_date=2026-04-01&to_date=2026-11-24 "HTTP/1.1 200 OK"
+{"request_id": "89b87c69b9ea4639", "method": "GET", "path": "/api/reports/v3/sales-team", "status": 200, "duration_ms": 50.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/sales-team?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "834d73572e7a46fc", "method": "GET", "path": "/api/reports/v3/realised-rate", "status": 200, "duration_ms": 8.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/realised-rate?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "67edc686d3344f05", "method": "GET", "path": "/api/reports/v3/booking-health", "status": 200, "duration_ms": 8.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/booking-health?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "3fb3321b98554c6e", "method": "GET", "path": "/api/reports/v3/project-statement", "status": 200, "duration_ms": 5.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/project-statement?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "dc9eb7e60cc54010", "method": "GET", "path": "/api/reports/v3/inventory-status", "status": 200, "duration_ms": 32.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/inventory-status?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "2bd007935a734635", "method": "GET", "path": "/api/reports/v3/stacking-plan", "status": 200, "duration_ms": 8.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/stacking-plan?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "d59a96a600a047b1", "method": "GET", "path": "/api/reports/v3/price-list", "status": 200, "duration_ms": 7.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/price-list?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "ecbd761b5f804f09", "method": "GET", "path": "/api/reports/v3/hold-register", "status": 200, "duration_ms": 6.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/hold-register?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "a73ce54e5f974cfa", "method": "GET", "path": "/api/reports/v3/landowner", "status": 200, "duration_ms": 4.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/landowner?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "429e5b2d47ca4b39", "method": "GET", "path": "/api/reports/v3/parking", "status": 200, "duration_ms": 11.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/parking?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "02510263147e4c26", "method": "GET", "path": "/api/reports/construction-vs-plan", "status": 200, "duration_ms": 25.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/construction-vs-plan "HTTP/1.1 200 OK"
+{"request_id": "1f837d17e86b4b98", "method": "GET", "path": "/api/reports/v3/construction-vs-plan", "status": 200, "duration_ms": 36.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/construction-vs-plan?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "378f65e38c504301", "method": "GET", "path": "/api/reports/v3/stage-bills", "status": 200, "duration_ms": 6.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/stage-bills?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "f27cc4db57bd4a94", "method": "GET", "path": "/api/reports/v3/sales-velocity", "status": 200, "duration_ms": 8.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/sales-velocity?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "ee8b5732ffb44b60", "method": "GET", "path": "/api/reports/v3/lead-funnel", "status": 200, "duration_ms": 36.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/lead-funnel?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "546f573087ab4091", "method": "GET", "path": "/api/reports/v3/lead-register", "status": 200, "duration_ms": 7.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/lead-register?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "1effc3147e2945e7", "method": "GET", "path": "/api/reports/v3/source-performance", "status": 200, "duration_ms": 6.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/source-performance?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "e8219d94e8a041df", "method": "GET", "path": "/api/reports/v3/follow-ups", "status": 200, "duration_ms": 4.3, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/follow-ups?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "bf3e01d7c4214aea", "method": "GET", "path": "/api/reports/v3/visit-register", "status": 200, "duration_ms": 7.7, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/visit-register?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "1e0906129bde4027", "method": "GET", "path": "/api/reports/site-visits", "status": 200, "duration_ms": 7.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/site-visits?from_date=2026-04-01&to_date=2026-11-24 "HTTP/1.1 200 OK"
+{"request_id": "00482cdb767c4cc6", "method": "GET", "path": "/api/reports/v3/visit-conversion", "status": 200, "duration_ms": 18.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/visit-conversion?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "e8e13fad0a604fd2", "method": "GET", "path": "/api/reports/v3/lost-leads", "status": 200, "duration_ms": 4.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/lost-leads?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "8255e4b0164b49df", "method": "GET", "path": "/api/reports/v3/response-time", "status": 200, "duration_ms": 5.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/response-time?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "25e974a99fd24453", "method": "GET", "path": "/api/reports/v3/team-pipeline", "status": 200, "duration_ms": 7.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/team-pipeline?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "45f67597e95e43a6", "method": "GET", "path": "/api/reports/v3/lead-ageing", "status": 200, "duration_ms": 5.6, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/lead-ageing?page_size=50 "HTTP/1.1 200 OK"
+{"request_id": "7e7b94bf3d8f4cad", "method": "GET", "path": "/api/reports/service-sla", "status": 200, "duration_ms": 5.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://internal/api/reports/service-sla?from_date=2026-04-01&to_date=2026-11-24 "HTTP/1.1 200 OK"
+{"request_id": "a53ecf72ae73400c", "method": "GET", "path": "/api/reports/v3/service-sla", "status": 200, "duration_ms": 15.8, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+HTTP Request: GET http://warm/api/reports/v3/service-sla?page_size=50 "HTTP/1.1 200 OK"
+[startup] background tasks complete in 3.3s: {'seed_if_empty': 'skipped (watermark)', 'seed_phase15': 'skipped (watermark)', 'seed_phase3': 'skipped (watermark)', 'system_roles': 0.27, 'seed_marketing_user': 'skipped (watermark)', 'owner_bootstrap': 0.01, 'migrate_phase7': 'skipped (watermark)', 'seed_phase7': 0.0, 'backfill_demand_installments': 'skipped (watermark)', 'migrate_phase_g': 'skipped (watermark)', 'sweep_notifications': 'skipped (watermark)', 'integrity_report': 0.32, 'inventory_masters': 0.03, 'counters': 'skipped (watermark)', 'seed_s1_templates': 0.0, 'migrate_s1_templates': 0.0, 'reconcile': 'skipped (watermark)', 'startup_phase11': 'skipped (watermark)', 'pricing_ps': 0.03, 'schema_validators': 0.01, 'price_paise_backfill': 0.0, 'backfill_paid_parts': 'skipped (watermark)', 'redate_receipt_rows': 'skipped (watermark)', 'money_snapshots': 0.0, 'warm_reports': '0.9s'}
+{"request_id": "f613f0f832b4414a", "method": "POST", "path": "/api/auth/login", "status": 200, "duration_ms": 238.9, "user_id": null}
+PDF font NotoSerif-Regular.ttf missing in /tmp/simprod_strip_8783/backend/assets/fonts — using the embedded subset
+PDF font NotoSerif-Bold.ttf missing in /tmp/simprod_strip_8783/backend/assets/fonts — using the embedded subset
+PDF font NotoSans-Regular.ttf missing in /tmp/simprod_strip_8783/backend/assets/fonts — using the embedded subset
+PDF font NotoSans-Bold.ttf missing in /tmp/simprod_strip_8783/backend/assets/fonts — using the embedded subset
+PDF font DejaVuSans.ttf missing in /tmp/simprod_strip_8783/backend/assets/fonts — using the embedded subset
+{"request_id": "836cf8f65818475b", "method": "GET", "path": "/api/payments/e6d09e80-f5c3-4c54-b387-595a76e3a37b/document", "status": 200, "duration_ms": 32.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "2ef9d88a10e047ce", "method": "POST", "path": "/api/universal/books", "status": 202, "duration_ms": 11.5, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "5c75321b120f45ad", "method": "GET", "path": "/api/universal/books/39da16f7-1963-44d0-a0b4-052d06a07363", "status": 200, "duration_ms": 4.4, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "eb2cb6aef7b0406c", "method": "GET", "path": "/api/universal/books/39da16f7-1963-44d0-a0b4-052d06a07363", "status": 200, "duration_ms": 5.0, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "6b27027791b748a9", "method": "GET", "path": "/api/universal/books/39da16f7-1963-44d0-a0b4-052d06a07363/file", "status": 200, "duration_ms": 7.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "710169c0ec144dcc", "method": "GET", "path": "/api/admin/ops", "status": 200, "duration_ms": 71.2, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+{"request_id": "25e722edae184867", "method": "POST", "path": "/api/auth/login", "status": 200, "duration_ms": 232.6, "user_id": null}
+{"request_id": "b1ec731e0d2c4751", "method": "GET", "path": "/api/bookings", "status": 200, "duration_ms": 16.1, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+PDF font DejaVuSans-Bold.ttf missing in /tmp/simprod_strip_8783/backend/assets/fonts — using the embedded subset
+PDF font DejaVuSans-Oblique.ttf missing in /tmp/simprod_strip_8783/backend/assets/fonts — using the embedded subset
+PDF font DejaVuSansMono.ttf missing in /tmp/simprod_strip_8783/backend/assets/fonts — using the embedded subset
+{"request_id": "9ce53e172c7d4237", "method": "GET", "path": "/api/bookings/1ffeff39-1cb8-4510-862c-2f67df53d218/allotment.pdf", "status": 200, "duration_ms": 51.9, "user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796"}
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [61656]

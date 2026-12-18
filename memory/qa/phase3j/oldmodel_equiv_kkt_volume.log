@@ -1,0 +1,39 @@
+438 requests dumped
+3439 requests dumped (reports + every booking page + ledger + list)
+438 requests dumped
+3439 requests dumped (reports + every booking page + ledger + list)
+SUMMARY lead-register fields=[cols,meta] × 9
+SUMMARY realised-rate fields=[cols,meta] × 13
+SUMMARY sales-velocity fields=[illustration] × 6
+SUMMARY transfers fields=[cols,meta] × 12
+SUMMARY transfers fields=[cols,meta,rows] × 1
+FIGURES (rows / totals / figures) differ in 7 requests
+DIFF lead-register?{"group": "owner"} ['cols', 'meta']
+DIFF lead-register?{"group": "project"} ['cols', 'meta']
+DIFF lead-register?{"group": "source"} ['cols', 'meta']
+DIFF lead-register?{"group": "status"} ['cols', 'meta']
+DIFF lead-register?{"period_from": "2025-04-01", "period_to": "2026-03-31"} ['cols', 'meta']
+DIFF lead-register?{"period_from": "2026-04-01", "period_to": "2026-06-30"} ['cols', 'meta']
+DIFF lead-register?{"project": "0f27332e-e81b-4a7c-a5c3-a2c3393102b7"} ['cols', 'meta']
+DIFF lead-register?{"project": "40d134fe-edbd-4103-a07e-a7c7b1e24060"} ['cols', 'meta']
+DIFF lead-register?{} ['cols', 'meta']
+DIFF realised-rate?{"as_of": "2026-06-30"} ['cols', 'meta']
+DIFF realised-rate?{"as_of": "2026-09-30"} ['cols', 'meta']
+DIFF realised-rate?{"as_of": "2026-10-31"} ['cols', 'meta']
+DIFF realised-rate?{"group": "customer"} ['cols', 'meta']
+DIFF realised-rate?{"group": "flat"} ['cols', 'meta']
+DIFF realised-rate?{"group": "floor"} ['cols', 'meta']
+DIFF realised-rate?{"group": "project"} ['cols', 'meta']
+DIFF realised-rate?{"group": "tower"} ['cols', 'meta']
+DIFF realised-rate?{"period_from": "2025-04-01", "period_to": "2026-03-31"} ['cols', 'meta']
+DIFF realised-rate?{"period_from": "2026-04-01", "period_to": "2026-06-30"} ['cols', 'meta']
+DIFF realised-rate?{"project": "0f27332e-e81b-4a7c-a5c3-a2c3393102b7"} ['cols', 'meta']
+DIFF realised-rate?{"project": "40d134fe-edbd-4103-a07e-a7c7b1e24060"} ['cols', 'meta']
+DIFF realised-rate?{} ['cols', 'meta']
+DIFF sales-velocity?{"as_of": "2026-06-30"} ['illustration']
+DIFF sales-velocity?{"as_of": "2026-09-30"} ['illustration']
+DIFF sales-velocity?{"as_of": "2026-10-31"} ['illustration']
+3439 vs 3439 requests · 41 differences
+DIFF EXIT 1
+{ ok: 1, dropped: 'kkt_eqold_b' }
+DONE

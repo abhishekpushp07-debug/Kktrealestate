@@ -1,0 +1,5 @@
+start 09:59:36
+full_sa exit 1 · 5 failed, 1138 passed, 14 skipped, 21 warnings in 1135.13s (0:18:55)
+affected_rs exit 1 · 71 passed, 1 skipped, 2 warnings in 49.96s
+timing gate exit 1 · 1 passed, 22 deselected in 2.30s
+end 10:22:43

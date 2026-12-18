@@ -1,0 +1,129 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+..................................................F..................... [ 11%]
+........................................................................ [ 16%]
+........................................................................ [ 22%]
+.............................s.......................................... [ 28%]
+........................................................................ [ 33%]
+........................................................................ [ 39%]
+.........s..................ss...s...................................... [ 45%]
+........................................................................ [ 50%]
+........................................................................ [ 56%]
+................................F....................................... [ 62%]
+...................FF................................................... [ 67%]
+........................................................................ [ 73%]
+.........................s.............................................. [ 79%]
+........................................................................ [ 84%]
+....................................................sss................. [ 90%]
+...........F.........ss................................................. [ 96%]
+....s...........s..............................                          [100%]
+[3S] real File & media storage writes this suite: 0
+[3SB] real Supabase writes this suite: 0
+
+=================================== FAILURES ===================================
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+E   assert 0 > 0
+/app/backend/tests/test_phase3f_engine.py:342: assert 0 > 0
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+E   AssertionError: security/permission_matrix.json is stale — regenerate by deleting it and re-running this test
+    assert {'DELETE /api...s.edit'], ...} == {'DELETE /api...s.edit'], ...}
+      
+      Omitting 695 identical items, use -vv to show
+      Right contains 2 more items:
+      {'GET /api/speed/summary': ['<authenticated>'],
+       'POST /api/speed/beacon': ['<authenticated>']}
+      Use -v to get more diff
+/app/backend/tests/test_permission_matrix.py:127: AssertionError: security/permission_matrix.json is stale — regenerate by deleting it and re-running this test
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+E   AssertionError: unformatted: File would be reformatted
+        --> tools/golden.py:24:28
+         |
+      23 |         "catalogue_version", "ledger_rebuilt_at", "book_id", "job_id", "expires_at", "download_url", "url"}  # fmt: skip
+         - VOLATILE_TEXT = re.compile(r"verify [0-9A-F]{10}|(Generated|Printed|Prepared)[^\n]*|\d{1,2}:\d{2}(:\d{2})?\s*(AM|PM|am|pm|IST)?")
+      24 + VOLATILE_TEXT = re.compile(
+      25 +     r"verify [0-9A-F]{10}|(Generated|Printed|Prepared)[^\n]*|\d{1,2}:\d{2}(:\d{2})?\s*(AM|PM|am|pm|IST)?"
+      26 + )
+      27 | PAGE_NO = re.compile(r"Page \d+ of \d+")
+         |
+      
+      1 file would be reformatted, 493 files already formatted
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['/root/.venv/bin/python', '-m', 'ruff', 'format', '--check', '.'], returncode=1, stdout='unform..._NO = re.compile(r"Page \\d+ of \\d+")\n   |\n\n1 file would be reformatted, 493 files already formatted\n', stderr='').returncode
+/app/backend/tests/test_format_gate.py:26: AssertionError: unformatted: File would be reformatted
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+E   AssertionError: server.py:930:1: I001 [*] Import block is un-sorted or un-formatted
+      Found 1 error.
+      [*] 1 fixable with `--fix`.
+      
+    assert 1 == 0
+     +  where 1 = CompletedProcess(args=['/root/.venv/bin/python', '-m', 'ruff', 'check', '--select', 'I', '--output-format', 'concise',...y:930:1: I001 [*] Import block is un-sorted or un-formatted\nFound 1 error.\n[*] 1 fixable with `--fix`.\n', stderr='').returncode
+/app/backend/tests/test_format_gate.py:31: AssertionError: server.py:930:1: I001 [*] Import block is un-sorted or un-formatted
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+E   AssertionError: ['backend/tools/clean_shell_probe.py', 'backend/tests/test_publish_hold.py']
+    assert ['backend/too...lish_hold.py'] == []
+      
+      Left contains 2 more items, first extra item: 'backend/tools/clean_shell_probe.py'
+      Use -v to get more diff
+/app/backend/tests/test_no_hardcoded_credentials.py:23: AssertionError: ['backend/tools/clean_shell_probe.py', 'backend/tests/test_publish_hold.py']
+=============================== warnings summary ===============================
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+../../root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854
+../../root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854
+  /root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854: DeprecationWarning: 'crypt' is deprecated and slated for removal in Python 3.13
+    from crypt import crypt as _crypt
+
+tests/test_startup_s1_s3_idempotent.py:71
+tests/test_startup_s1_s3_idempotent.py:71
+  /app/backend/tests/test_startup_s1_s3_idempotent.py:71: PytestUnknownMarkWarning: Unknown pytest.mark.timeout - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.timeout(900)
+
+../../root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41
+../../root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41
+  /root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+  /root/.venv/lib/python3.11/site-packages/pypdf/_page.py:1368: DeprecationWarning: Calling `PageObject.replace_contents()` for pages not assigned to a writer is deprecated and will be removed in pypdf 7.0.0. Attach the page to the writer first or use `PdfWriter(clone_from=...)` directly. The existing approach has proved being unreliable.
+    self.replace_contents(ContentStream(new_content_array, self.pdf))
+
+tests/test_kkt_erp.py::TestBlock::test_create_block_and_generation
+tests/test_kkt_erp.py::TestFlatType::test_create_flat_type_auto_area
+tests/test_phase_7.py::TestPortalPhase7::test_portal_booking_payment_plan
+tests/test_phase_7.py::TestPortalPhase7::test_portal_booking_payment_plan
+  /root/.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1313: PytestRemovedIn10Warning: Class-scoped fixture defined as instance method is deprecated.
+  Instance attributes set in this fixture will NOT be visible to test methods,
+  as each test gets a new instance while the fixture runs only once per class.
+  Use @classmethod decorator and set attributes on cls instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#class-scoped-fixture-as-instance-method
+    fixturefunc = resolve_fixture_function(fixturedef, request)
+
+tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources
+  /root/.venv/lib/python3.11/site-packages/_pytest/python.py:171: PytestReturnNotNoneWarning: Test functions should return None, but tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources returned <class 'str'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_phase3f_engine.py::test_f5_project_statement_needs_project
+FAILED tests/test_permission_matrix.py::test_matrix_file_matches_runtime - As...
+FAILED tests/test_format_gate.py::test_backend_ruff_format_clean - AssertionE...
+FAILED tests/test_format_gate.py::test_backend_imports_sorted - AssertionErro...
+FAILED tests/test_no_hardcoded_credentials.py::test_demo_password_not_in_source
+5 failed, 1253 passed, 13 skipped, 21 warnings in 1262.25s (0:21:02)
+EXIT 1
+GATES DONE

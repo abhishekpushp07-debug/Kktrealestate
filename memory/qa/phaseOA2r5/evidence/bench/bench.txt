@@ -1,0 +1,2 @@
+/api/owner-app/v1/reports/fin-1: main p50 332.5 us p95 453.0 us; r5 p50 339.4 us p95 461.9 us; r5 vs main p50 +2.1 %, p95 +2.0 % (median of 6 interleaved x 4000)
+/api/dashboard/home: main p50 328.5 us p95 451.1 us; r5 p50 327.7 us p95 448.4 us; r5 vs main p50 -0.2 %, p95 -0.6 % (median of 6 interleaved x 4000)

@@ -1,0 +1,5 @@
+{"customer_id": "1264556a-24db-4d3c-b207-7e2b1bcac59a", "name": null, "code": null, "cus1_billed": 1114933200, "drill": 1114933200, "statement": 1116933200}
+{"customer_id": "06e81f21-d4ef-4658-a01f-cfeda6dae9c8", "name": null, "code": null, "cus1_billed": 1078908800, "drill": 1078908800, "statement": 1079058800}
+{"customer_id": "2259212f-0924-430d-9f0f-0477705a53f9", "name": null, "code": null, "cus1_billed": 532371000, "drill": 532371000, "statement": 561471000}
+{"customer_id": "202ed1de-bb72-4a0c-9dc6-0b26b5f7e089", "name": null, "code": null, "cus1_billed": 1070995000, "drill": 1070995000, "statement": 1095495000}
+{"billed_customers": 120, "mismatches": 4, "first_billed": "02dfb9f3-0ada-4f59-bb59-808288c78c59"}

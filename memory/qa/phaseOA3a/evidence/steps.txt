@@ -1,0 +1,29 @@
+STEP tie_CUS-1 DONE 05:17:55 "PASS": true
+STEP tie_SAL-1 DONE 05:22:02 "PASS": true
+STEP tie_CASH-DAY DONE 06:30:20 "PASS": false
+STEP tie_HISTORY_owner DONE 15:19:09 "PASS": true
+STEP tie_HISTORY_admin DONE 15:19:15 "PASS": true
+STEP tie_HISTORY_accounts DONE 15:19:20 "PASS": true
+STEP tie_HISTORY_partner DONE 15:19:25 "PASS": true
+STEP tie_FIN-1 DONE 15:21:17 "PASS": true (recomputed: 40 combos per report run)
+STEP tie_FIN-2 DONE 15:23:16 "PASS": true (recomputed: 40 combos per report run)
+STEP tie_FIN-3 DONE 15:25:16 "PASS": true
+STEP tie_INV-1 DONE 15:27:18 "PASS": true
+STEP tie_PRJ-1 DONE 15:29:09 "PASS": true
+STEP boot DONE 15:33:36 
+STEP speed1 DONE 15:44:58 
+STEP tie_UNI-BOOK_owner DONE 16:46:22 "PASS": true
+STEP tie_UNI-BOOK_admin DONE 16:46:29 "PASS": true
+STEP tie_UNI-BOOK_accounts DONE 16:46:35 "PASS": false
+STEP tie_UNI-BOOK_partner DONE 16:46:41 "PASS": true
+OA3A GATE DONE 17:07:05
+STEP lab3a DONE 17:07:55 FAILED: none
+STEP speed_CUS-1 DONE 17:09:56 {'PASS_q243': True}
+STEP speed_SAL-1 DONE 17:11:44 {'PASS_q243': True}
+STEP speed_CASH-DAY DONE 17:13:27 {'PASS_q243': True}
+STEP speed_HISTORY DONE 17:15:15 {'PASS_q243': True}
+STEP speed_UNI-BOOK DONE 17:17:05 {'PASS_q243': True}
+STEP speed_load DONE 17:25:46 {'PASS_q243': True, 'PASS_q252': False}
+STEP rr DONE 17:34:06 3/3 PASS
+STEP docs DONE 17:34:07 docs match the code
+OA3A GATE2 DONE 17:34:07

@@ -1,0 +1,91 @@
+"""TO lab probe (private mongod only, never test_database): what the start-up `reconcile` step writes on a KKT-like copy.
+MONGO_URL=<private> DB_NAME=kkt_to_rec python /root/to/reconcile_probe.py OUT.json"""
+
+import asyncio
+import hashlib
+import json
+import os
+import sys
+import time
+
+sys.path.insert(0, os.environ.get("TREE", "/var/lib/kkt_lab/r4_mainwt/backend"))
+assert os.environ["DB_NAME"] not in ("test_database", "kkt_volume") and "27114" in os.environ["MONGO_URL"]
+
+from pymongo import MongoClient  # noqa: E402
+
+RAW = MongoClient(os.environ["MONGO_URL"])[os.environ["DB_NAME"]]
+VOLATILE = {"_id"}
+
+
+def snap():
+    out = {}
+    for name in sorted(RAW.list_collection_names()):
+        h, n = hashlib.sha256(), 0
+        for d in RAW[name].find({}, sort=[("_id", 1)]):
+            d = {k: v for k, v in d.items() if k not in VOLATILE}
+            h.update(json.dumps(d, sort_keys=True, default=str).encode())
+            n += 1
+        out[name] = (n, h.hexdigest()[:16])
+    return out
+
+
+def ledger_view():
+    """Per booking: the ledger rows without their ids, and the booking's figures (summary / bills)."""
+    rows = {}
+    for r in RAW.ledger_entries.find({}, {"_id": 0, "id": 0}).sort([("booking_id", 1), ("seq", 1)]):
+        rows.setdefault(r["booking_id"], []).append(r)
+    bk = {b["id"]: b for b in RAW.bookings.find({}, {"_id": 0})}
+    dem = {d["id"]: {k: d.get(k) for k in ("status", "paid_paise", "paid_parts")} for d in RAW.demands.find({}, {"_id": 0})}
+    return rows, bk, dem
+
+
+async def run():
+    from core import company_scope as cs
+    from routers.admin import reconcile_all
+    from services.company_home import home_company_id
+
+    cs.set_company(await home_company_id())
+    t0 = time.perf_counter()
+    rec = await reconcile_all()
+    return rec, round(time.perf_counter() - t0, 2)
+
+
+def diff(a, b):
+    return {k: (a.get(k), b.get(k)) for k in sorted(set(a) | set(b)) if a.get(k) != b.get(k)}
+
+
+async def main():
+    s0, (r0, b0, d0) = snap(), ledger_view()
+    out = {"runs": []}
+    for i in (1, 2):
+        rec, took = await run()
+        s1, (r1, b1, d1) = snap(), ledger_view()
+        rebuilt = [bid for bid in b1 if b1[bid].get("ledger_rev") != b0.get(bid, {}).get("ledger_rev")]
+        fields = sorted({k for bid in rebuilt for k in diff(b0[bid], b1[bid])})
+        out["runs"].append({
+            "run": i, "took_s": took, "bookings": rec["bookings"], "mismatches": len(rec["mismatches"]),
+            "mismatch_sample": rec["mismatches"][:3],
+            "collections_changed": {k: (s0.get(k), s1.get(k)) for k in s1 if s0.get(k) != s1.get(k)},
+            "bookings_rebuilt": len(rebuilt),
+            "booking_fields_changed": fields,
+            "summary_changed": sum(1 for bid in rebuilt if b0[bid].get("summary") != b1[bid].get("summary")),
+            "summary_changed_ignoring_last_payment_at": sum(
+                1 for bid in rebuilt
+                if {k: v for k, v in (b0[bid].get("summary") or {}).items() if k != "last_payment_at"}
+                != {k: v for k, v in (b1[bid].get("summary") or {}).items() if k != "last_payment_at"}
+            ),
+            "money_snapshot_changed": sum(1 for bid in rebuilt if b0[bid].get("money_snapshot") != b1[bid].get("money_snapshot")),
+            "other_charges_changed": sum(1 for bid in rebuilt if b0[bid].get("other_charges") != b1[bid].get("other_charges")),
+            "ledger_rows_same_except_ids": sum(1 for bid in rebuilt if r0.get(bid) == r1.get(bid)),
+            "ledger_rows_differ": [bid[:8] for bid in rebuilt if r0.get(bid) != r1.get(bid)][:10],
+            "ledger_rev_bumps": sum((b1[bid].get("ledger_rev") or 0) - (b0[bid].get("ledger_rev") or 0) for bid in rebuilt),
+            "money_rev_bumps": sum((b1[bid].get("money_rev") or 0) - (b0[bid].get("money_rev") or 0) for bid in rebuilt),
+            "bill_writes": sum(1 for k in d1 if d0.get(k) != d1[k]),
+        })  # fmt: skip
+        s0, r0, b0, d0 = s1, r1, b1, d1
+    json.dump(out, open(sys.argv[1], "w"), indent=1, default=str)
+    print(json.dumps(out, default=str)[:3000])
+
+
+if __name__ == "__main__":
+    asyncio.run(main())

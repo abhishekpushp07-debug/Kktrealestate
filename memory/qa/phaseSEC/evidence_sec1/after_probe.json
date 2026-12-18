@@ -1,0 +1,35 @@
+{
+ "probes": [
+  {
+   "write": "plan assign",
+   "path": "/payment-plan-assignments",
+   "status": 404,
+   "code": "NOT_FOUND",
+   "detail": "Project not found",
+   "record_changed": false,
+   "counts_changed": [],
+   "verdict": "closed"
+  },
+  {
+   "write": "visit create",
+   "path": "/site-visits",
+   "status": 404,
+   "code": "NOT_FOUND",
+   "detail": "Project not found",
+   "record_changed": false,
+   "counts_changed": [],
+   "verdict": "closed"
+  },
+  {
+   "write": "notice create",
+   "path": "/notices",
+   "status": 404,
+   "code": "NOT_FOUND",
+   "detail": "Project not found",
+   "record_changed": false,
+   "counts_changed": [],
+   "verdict": "closed"
+  }
+ ],
+ "open": []
+}

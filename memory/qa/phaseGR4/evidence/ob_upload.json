@@ -1,0 +1,15 @@
+{
+ "stamp": "20261216T115434Z",
+ "files": 58,
+ "bytes": 249623046,
+ "kept": [
+  "20261216T115434Z"
+ ],
+ "bundle": "rebuilt",
+ "ref_count": 167,
+ "newest_tag": "phase-gr4",
+ "cleaned_partial": [],
+ "pruned": [
+  "20261216T110506Z"
+ ]
+}

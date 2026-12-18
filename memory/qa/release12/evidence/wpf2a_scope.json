@@ -1,0 +1,237 @@
+{
+ "calls": [
+  [
+   "refund pay",
+   "partner",
+   true,
+   1,
+   200,
+   null
+  ],
+  [
+   "refund pay",
+   "partner",
+   false,
+   1,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "refund pay",
+   "accounts",
+   true,
+   2,
+   200,
+   null
+  ],
+  [
+   "refund pay",
+   "accounts",
+   false,
+   2,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "refund pay",
+   "owner",
+   true,
+   "all",
+   200,
+   null
+  ],
+  [
+   "refund pay",
+   "owner",
+   false,
+   "n/a (all projects)"
+  ],
+  [
+   "waiver approve",
+   "partner",
+   true,
+   1,
+   200,
+   null
+  ],
+  [
+   "waiver approve",
+   "partner",
+   false,
+   1,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "waiver approve",
+   "accounts",
+   true,
+   2,
+   200,
+   null
+  ],
+  [
+   "waiver approve",
+   "accounts",
+   false,
+   2,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "waiver approve",
+   "owner",
+   true,
+   "all",
+   200,
+   null
+  ],
+  [
+   "waiver approve",
+   "owner",
+   false,
+   "n/a (all projects)"
+  ],
+  [
+   "waiver reject",
+   "partner",
+   true,
+   1,
+   200,
+   null
+  ],
+  [
+   "waiver reject",
+   "partner",
+   false,
+   1,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "waiver reject",
+   "accounts",
+   true,
+   2,
+   200,
+   null
+  ],
+  [
+   "waiver reject",
+   "accounts",
+   false,
+   2,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "waiver reject",
+   "owner",
+   true,
+   "all",
+   200,
+   null
+  ],
+  [
+   "waiver reject",
+   "owner",
+   false,
+   "n/a (all projects)"
+  ],
+  [
+   "waiver cancel",
+   "partner",
+   true,
+   1,
+   200,
+   null
+  ],
+  [
+   "waiver cancel",
+   "partner",
+   false,
+   1,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "waiver cancel",
+   "accounts",
+   true,
+   2,
+   200,
+   null
+  ],
+  [
+   "waiver cancel",
+   "accounts",
+   false,
+   2,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "waiver cancel",
+   "owner",
+   true,
+   "all",
+   200,
+   null
+  ],
+  [
+   "waiver cancel",
+   "owner",
+   false,
+   "n/a (all projects)"
+  ],
+  [
+   "parking detach",
+   "partner",
+   true,
+   1,
+   200,
+   null
+  ],
+  [
+   "parking detach",
+   "partner",
+   false,
+   1,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "parking detach",
+   "accounts",
+   true,
+   2,
+   200,
+   null
+  ],
+  [
+   "parking detach",
+   "accounts",
+   false,
+   2,
+   404,
+   "NOT_FOUND"
+  ],
+  [
+   "parking detach",
+   "owner",
+   true,
+   "all",
+   200,
+   null
+  ],
+  [
+   "parking detach",
+   "owner",
+   false,
+   "n/a (all projects)"
+  ]
+ ],
+ "bad": [],
+ "outside_written": 0,
+ "PASS": true
+}

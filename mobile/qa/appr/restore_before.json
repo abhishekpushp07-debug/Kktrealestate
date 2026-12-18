@@ -1,0 +1,354 @@
+{
+ "C-1001": {
+  "id": "67057735-808f-4d3b-ba4d-cc12e870d758",
+  "company_id": "182de9cf-682c-4b2b-9ded-57c88e7d418f",
+  "created_at": "2026-11-16T00:27:12.542874+00:00",
+  "updated_at": "2026-08-13T05:00:00+00:00",
+  "created_by": "system",
+  "is_active": true,
+  "deleted_at": null,
+  "version": 15,
+  "project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a",
+  "block_id": "21dca443-0913-4d8f-923f-c23959081b49",
+  "flat_type_id": "c95d10ec-1692-4b84-a33c-d459672bb10e",
+  "flat_type_code": "3BHK-A",
+  "flat_number": "C-1001",
+  "floor": 10,
+  "floor_label": "10",
+  "position": 1,
+  "facing": "N",
+  "is_corner": true,
+  "status": "Available",
+  "rooms_snapshot": [
+   {
+    "room_type_id": "47fd217b-d123-404d-b8a1-8c0b6c9fbef7",
+    "label": "Living Room",
+    "length_ft": 18,
+    "width_ft": 13,
+    "area_sqft": 234,
+    "room_type_name": "Living Room",
+    "room_type_code": "LIVING"
+   },
+   {
+    "room_type_id": "5b235312-00ba-4959-b80d-2b4dc84795a0",
+    "label": "Dining",
+    "length_ft": 11,
+    "width_ft": 9,
+    "area_sqft": 99,
+    "room_type_name": "Dining",
+    "room_type_code": "DINING"
+   },
+   {
+    "room_type_id": "27278766-a244-4793-8e15-bc4c65f7ef7b",
+    "label": "Master Bedroom",
+    "length_ft": 15,
+    "width_ft": 12,
+    "area_sqft": 180,
+    "room_type_name": "Master Bedroom",
+    "room_type_code": "MBED"
+   },
+   {
+    "room_type_id": "22d9422b-a795-4b99-81bc-262c30aa5673",
+    "label": "Bedroom 2",
+    "length_ft": 12,
+    "width_ft": 11,
+    "area_sqft": 132,
+    "room_type_name": "Bedroom",
+    "room_type_code": "BED"
+   },
+   {
+    "room_type_id": "22d9422b-a795-4b99-81bc-262c30aa5673",
+    "label": "Bedroom 3",
+    "length_ft": 11,
+    "width_ft": 10,
+    "area_sqft": 110,
+    "room_type_name": "Bedroom",
+    "room_type_code": "BED"
+   },
+   {
+    "room_type_id": "67d124da-d41e-4793-a6b7-68ba5e1108ac",
+    "label": "Kitchen",
+    "length_ft": 11,
+    "width_ft": 8,
+    "area_sqft": 88,
+    "room_type_name": "Kitchen",
+    "room_type_code": "KITCHEN"
+   },
+   {
+    "room_type_id": "2ce206fc-e910-43e6-adf4-386f9880b3c8",
+    "label": "Bathroom 1",
+    "length_ft": 8,
+    "width_ft": 5,
+    "area_sqft": 40,
+    "room_type_name": "Bathroom",
+    "room_type_code": "BATH"
+   },
+   {
+    "room_type_id": "2ce206fc-e910-43e6-adf4-386f9880b3c8",
+    "label": "Bathroom 2",
+    "length_ft": 7,
+    "width_ft": 5,
+    "area_sqft": 35,
+    "room_type_name": "Bathroom",
+    "room_type_code": "BATH"
+   },
+   {
+    "room_type_id": "bd096d8a-57bc-455d-a885-aa1fe45fb406",
+    "label": "Balcony 1",
+    "length_ft": 10,
+    "width_ft": 4,
+    "area_sqft": 40,
+    "room_type_name": "Balcony",
+    "room_type_code": "BALCONY"
+   },
+   {
+    "room_type_id": "bd096d8a-57bc-455d-a885-aa1fe45fb406",
+    "label": "Balcony 2",
+    "length_ft": 8,
+    "width_ft": 4,
+    "area_sqft": 32,
+    "room_type_name": "Balcony",
+    "room_type_code": "BALCONY"
+   }
+  ],
+  "areas_snapshot": [
+   {
+    "area_type_id": "bf986b97-63ac-40b6-9018-ee07c001f54c",
+    "value_sqft": 950,
+    "area_type_name": "Carpet Area",
+    "area_type_code": "CARPET"
+   },
+   {
+    "area_type_id": "46a22c93-3e5a-4d8c-9090-6e6272a82b28",
+    "value_sqft": 1100,
+    "area_type_name": "Built-up Area",
+    "area_type_code": "BUILTUP"
+   },
+   {
+    "area_type_id": "2447f330-0d4e-4981-bb9b-0854e9ebb8cd",
+    "value_sqft": 1450,
+    "area_type_name": "Super Built-up Area",
+    "area_type_code": "SUPER_BUILTUP"
+   },
+   {
+    "area_type_id": "4a27c5d2-2c88-4d16-86ba-df575ee892c9",
+    "value_sqft": 72,
+    "area_type_name": "Balcony Area",
+    "area_type_code": "BALCONY"
+   }
+  ],
+  "carpet_sqft": null,
+  "builtup_sqft": null,
+  "super_builtup_sqft": null,
+  "saleable_sqft": 1450.0,
+  "pricing_mode": "rate",
+  "pricing_status": "ready",
+  "maintenance": {
+   "method": "per_sqft_months",
+   "rate_per_sqft": 2.5,
+   "months": 24
+  },
+  "rate_per_sqft": 4775.0,
+  "price_paise": 692380000,
+  "price_breakup": [
+   {
+    "label": "Rate \u20b94775/sq ft \u00d7 1450 sq ft",
+    "amount": 6923750.0
+   }
+  ],
+  "rate_card_id": "63f2d8ff-48d7-41f0-9e95-629ac7f86ffe",
+  "notes": null,
+  "allocation_category_id": "14f86752-57ba-4073-8f60-c9ba34b9b5ad",
+  "allocation_category_code": "BUILDER",
+  "bookable": true,
+  "display_state": null,
+  "display_override": false,
+  "price_source": "rate",
+  "booking_id": null,
+  "status_changed_at": "2026-08-13T05:00:00+00:00",
+  "status_changed_by": "339d6c4e-ea55-4f63-b4cf-1b9578080796"
+ },
+ "C-1004": {
+  "id": "3d5b5ba4-a1dc-4cb2-aa32-3f284497e044",
+  "company_id": "182de9cf-682c-4b2b-9ded-57c88e7d418f",
+  "created_at": "2026-11-16T00:27:12.542893+00:00",
+  "updated_at": "2026-11-29T01:25:35.490084+00:00",
+  "created_by": "system",
+  "is_active": true,
+  "deleted_at": null,
+  "version": 12,
+  "project_id": "8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a",
+  "block_id": "21dca443-0913-4d8f-923f-c23959081b49",
+  "flat_type_id": "ce3b5911-14ef-4d72-8894-336deb5545a2",
+  "flat_type_code": "2BHK-A",
+  "flat_number": "C-1004",
+  "floor": 10,
+  "floor_label": "10",
+  "position": 4,
+  "facing": "S",
+  "is_corner": true,
+  "status": "Available",
+  "rooms_snapshot": [
+   {
+    "room_type_id": "47fd217b-d123-404d-b8a1-8c0b6c9fbef7",
+    "label": "Living Room",
+    "length_ft": 16,
+    "width_ft": 12,
+    "area_sqft": 192,
+    "room_type_name": "Living Room",
+    "room_type_code": "LIVING"
+   },
+   {
+    "room_type_id": "27278766-a244-4793-8e15-bc4c65f7ef7b",
+    "label": "Master Bedroom",
+    "length_ft": 14,
+    "width_ft": 11,
+    "area_sqft": 154,
+    "room_type_name": "Master Bedroom",
+    "room_type_code": "MBED"
+   },
+   {
+    "room_type_id": "22d9422b-a795-4b99-81bc-262c30aa5673",
+    "label": "Bedroom 2",
+    "length_ft": 12,
+    "width_ft": 10,
+    "area_sqft": 120,
+    "room_type_name": "Bedroom",
+    "room_type_code": "BED"
+   },
+   {
+    "room_type_id": "67d124da-d41e-4793-a6b7-68ba5e1108ac",
+    "label": "Kitchen",
+    "length_ft": 10,
+    "width_ft": 8,
+    "area_sqft": 80,
+    "room_type_name": "Kitchen",
+    "room_type_code": "KITCHEN"
+   },
+   {
+    "room_type_id": "2ce206fc-e910-43e6-adf4-386f9880b3c8",
+    "label": "Bathroom 1",
+    "length_ft": 7,
+    "width_ft": 5,
+    "area_sqft": 35,
+    "room_type_name": "Bathroom",
+    "room_type_code": "BATH"
+   },
+   {
+    "room_type_id": "2ce206fc-e910-43e6-adf4-386f9880b3c8",
+    "label": "Bathroom 2",
+    "length_ft": 6,
+    "width_ft": 5,
+    "area_sqft": 30,
+    "room_type_name": "Bathroom",
+    "room_type_code": "BATH"
+   },
+   {
+    "room_type_id": "bd096d8a-57bc-455d-a885-aa1fe45fb406",
+    "label": "Balcony",
+    "length_ft": 10,
+    "width_ft": 4,
+    "area_sqft": 40,
+    "room_type_name": "Balcony",
+    "room_type_code": "BALCONY"
+   }
+  ],
+  "areas_snapshot": [
+   {
+    "area_type_id": "bf986b97-63ac-40b6-9018-ee07c001f54c",
+    "value_sqft": 680,
+    "area_type_name": "Carpet Area",
+    "area_type_code": "CARPET"
+   },
+   {
+    "area_type_id": "46a22c93-3e5a-4d8c-9090-6e6272a82b28",
+    "value_sqft": 790,
+    "area_type_name": "Built-up Area",
+    "area_type_code": "BUILTUP"
+   },
+   {
+    "area_type_id": "2447f330-0d4e-4981-bb9b-0854e9ebb8cd",
+    "value_sqft": 1050,
+    "area_type_name": "Super Built-up Area",
+    "area_type_code": "SUPER_BUILTUP"
+   },
+   {
+    "area_type_id": "4a27c5d2-2c88-4d16-86ba-df575ee892c9",
+    "value_sqft": 40,
+    "area_type_name": "Balcony Area",
+    "area_type_code": "BALCONY"
+   }
+  ],
+  "carpet_sqft": null,
+  "builtup_sqft": null,
+  "super_builtup_sqft": null,
+  "saleable_sqft": 1050.0,
+  "pricing_mode": "rate",
+  "pricing_status": "ready",
+  "maintenance": {
+   "method": "per_sqft_months",
+   "rate_per_sqft": 2.5,
+   "months": 24
+  },
+  "rate_per_sqft": 4525.0,
+  "price_paise": 475130000,
+  "price_breakup": [
+   {
+    "label": "Rate \u20b94525/sq ft \u00d7 1050 sq ft",
+    "amount": 4751250.0
+   }
+  ],
+  "rate_card_id": "63f2d8ff-48d7-41f0-9e95-629ac7f86ffe",
+  "notes": null,
+  "allocation_category_id": "14f86752-57ba-4073-8f60-c9ba34b9b5ad",
+  "allocation_category_code": "BUILDER",
+  "bookable": true,
+  "display_state": null,
+  "display_override": false,
+  "price_source": "rate",
+  "booking_id": null,
+  "status_changed_at": "2026-11-29T01:25:35.490084+00:00",
+  "status_changed_by": "339d6c4e-ea55-4f63-b4cf-1b9578080796",
+  "cost": {
+   "flat": {
+    "mode": "per_sqft",
+    "rate": 4525.0,
+    "amount": null
+   },
+   "parking": null,
+   "maintenance": {
+    "mode": "per_sqft",
+    "rate": 150.0,
+    "amount": null,
+    "gst_on": false,
+    "gst_percent": null
+   },
+   "others": [
+    {
+     "mode": "fixed",
+     "rate": null,
+     "amount": 15000,
+     "gst_on": false,
+     "gst_percent": null,
+     "charge_type_id": "6d93f321-9887-4551-80d8-9dd60df71aa6",
+     "name": "Legal Charges",
+     "code": "LEGAL",
+     "demand_at": "on_booking"
+    }
+   ],
+   "saved_at": "2026-08-19T05:00:00+00:00",
+   "saved_by": "339d6c4e-ea55-4f63-b4cf-1b9578080796"
+  },
+  "cost_ready": true,
+  "cost_summary_paise": {
+   "flat": 475130000,
+   "parking": 0,
+   "maintenance": 15750000,
+   "others_total": 1500000,
+   "total": 492380000
+  },
+  "hold": null,
+  "status_reason": "tscheck-a3-453 admin release",
+  "block": null
+ }
+}

@@ -1,0 +1,1 @@
+{"PASS": true, "PLAN": false, "all_change_pct": 5.9, "all_web_change_pct": 3.2, "all_base_p95": 62.2, "all_load_p95": 65.9, "load_calls": {"200": 1577, "writes": 13, "201": 13}, "web_calls": {"200": 1268, "writes": 12, "201": 12}}

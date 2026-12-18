@@ -1,0 +1,16 @@
+{
+  "summary": "Release-7 retest of commit 0bdcd25 (the non-KKT Site Reports breadcrumb flash). Frontend only, read-only, no data changed. Non-KKT Owner TS7101 (staff login): a DOM MutationObserver added by add_init_script runs from document start. It watched body innerText, body innerHTML, [data-testid='topbar'] and document.title for 'Site Reports', 'SitePe' or 'Access restricted', and logged every path change. Test runs: 3 in-app history.pushState+popstate navigations with the /me check cached, 1 after a fresh dashboard load, and 3 hard loads of /site-reports. All 7 runs: 0 hits. The path sequence was always /site-reports -> /dashboard, so one hop with no '/' in between. Final top bar shows 'Home'. nav-site-reports=0 and hub-site-reports-card=0. Regressions pass: admin@kkt.in shows nav-site-reports=1, the breadcrumb 'Site Reports', site-reports-page and the new-tab note on preview. accounts@kkt.in shows nav-site-reports=0, the breadcrumb 'Site Reports', and site-reports-no-access 'Access restricted'.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "Still open from iteration_74: useSiteReports.home = !!q.data, so a /me 5xx or network failure for a KKT user hides the crumb and silently redirects to /dashboard. Consider treating only a 404 as not-home."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "n/a (frontend only)", "frontend": "100% (3/3 requested checks)"},
+  "seed_data_creation": "None. Read-only logins only.",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Login testids: login-tab-staff and login-tab-email; staff-login-code, staff-login-phone, staff-login-pin, staff-login-submit; login-email-input, login-password-input, login-submit-button. Breadcrumb is [data-testid='topbar'] nav[aria-label='Breadcrumb']. In browser_automation, screenshot paths are rewritten, so use plain file names. The env-only KKT Owner and the limited role tscheck.cx.accountant were not retested this round (iteration_74 covered the limited role)."
+}

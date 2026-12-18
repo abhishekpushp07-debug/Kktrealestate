@@ -1,0 +1,28 @@
+{
+  "iteration": 43,
+  "mode": "retest",
+  "phase": "3o",
+  "passed": 6,
+  "failed": 1,
+  "retest_needed": true,
+  "bugs": [
+    {
+      "severity": "medium",
+      "criterion": "JRN-360 remark everywhere: Payment dues",
+      "title": "Payment dues (Bills raised) never shows the agreement-pending remark: /api/demands/register omits agreement_remark",
+      "evidence": "Bills raised page with filter f-customer=BK-2627-3354: the groups are expanded and the row DM-2627-25590 (Account ₹6,00,000) is present, but testid demand-remark-DM-2627-25590 never renders (screenshot tscheck-3o-remark-alert-everywhere-failure.png). GET /api/demands/register?customer=BK-2627-3354 returns 200 and the row for DM-2627-25590, but the row has no agreement_remark key (keys: id, demand_number, ..., source, voided, void_reason, reminder_sent_at). Demands.jsx:637 renders AgreementRemark from r.agreement_remark, so it is always empty. The same demand carries the remark on the booking page, on Customer 360, in the schedule, on the PDF and on the portal."
+    }
+  ],
+  "action_items": [
+    {"type": "fix", "detail": "Add agreement_remark to the rows of the /api/demands/register response (the service behind the Bills raised register)."}
+  ],
+  "checks": [
+    {"criterion": "JRN-359 overflow bills (API)", "name": "test_tscheck_3o_overflow.py", "lane": "backend", "status": "passed", "evidence": "3o suite: 4 passed. The 70 % and 80 % Account bills carry the remark."},
+    {"criterion": "JRN-359 UI: overflow bills on booking page", "name": "tscheck-3o-booking-overflow-bills", "lane": "browser", "status": "passed", "evidence": "Re-run by name: PASSED. BK-2627-3354 shows the banner and the remark on both bills. The old 'Held until agreement' and 'HELD NOW' wording is gone."},
+    {"criterion": "JRN-360 remark + alert + portal (API)", "name": "test_tscheck_3o_remark_everywhere.py", "lane": "backend", "status": "passed", "evidence": "Extended: X-Rate-Limit-Bypass header plus portal change-password step. GET /portal/bookings/{A}/schedule returns 200 and seq 4 remark = 'Agreement pending — complete it immediately'. The schedule, the PDF (with ₹) and the desk count ≥1 also pass. First attempt hit 429 (own rate limit), passed after a wait."},
+    {"criterion": "JRN-360 UI: remark and alert everywhere", "name": "tscheck-3o-remark-alert-everywhere", "lane": "browser", "status": "failed", "evidence": "Home 'home-agreement-beyond-cap' and the desk count show the alert. BK-2627-3354 is on the desk. Customer 360 Money tab shows c360-demand-remark-DM-2627-25590 (my script now clicks tab-money; that was a script error). Payment dues: the remark is missing because the API leaves the field out (see bug). Failed on 2 runs after the filter fix."},
+    {"criterion": "JRN-361 agreement afterwards", "name": "test_tscheck_3o_agreement_after.py", "lane": "backend", "status": "passed", "evidence": "No catch-up bill. The alert clears for that booking. The later stage bills Account with no remark."},
+    {"criterion": "JRN-362 nothing else changed", "name": "test_tscheck_3o_nothing_else.py", "lane": "backend", "status": "passed", "evidence": "The previews match the raised bills, and the proportional demo booking is unchanged."},
+    {"criterion": "JRN-362 regression: reports", "name": "tscheck-3o-reports-no-held-column", "lane": "browser", "status": "passed", "evidence": "Re-run by name: PASSED. No 'held' column, and no 'Held until agreement' on Universal."}
+  ]
+}

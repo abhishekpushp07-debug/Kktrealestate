@@ -1,0 +1,2 @@
+FAILED tests/test_static_gates.py::test_ruff_undefined_unused_bugbear_whole_backend
+EXIT 1

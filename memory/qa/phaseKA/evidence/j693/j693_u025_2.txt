@@ -1,0 +1,5 @@
+FAILED tests/test_ka_keepalive.py::test_pipelined_keepalive_request_over_5s_gets_its_response
+1 failed, 1 warning in 7.47s
+EXIT 1
+E   AssertionError: uvicorn 0.25.0: the 6 s call got no response (closed after 5050 ms)
+E   assert None == 'HTTP/1.1 200 OK'

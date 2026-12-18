@@ -1,0 +1,88 @@
+{
+ "races": {
+  "pools": {
+   "pairs": 49,
+   "complete_towers": 0,
+   "complete_bookings": 0,
+   "transfer_refund": 230
+  },
+  "transfer": {
+   "targets": 100,
+   "phone_phone": 50,
+   "phone_web": 50,
+   "two_ok": 0,
+   "double": 0,
+   "answers": {
+    "[200, 400]": 100
+   }
+  },
+  "refund_pay": {
+   "targets": 116,
+   "phone_phone": 50,
+   "phone_web": 50,
+   "two_ok": 0,
+   "double": 0,
+   "answers": {
+    "[200, 409]": 100
+   },
+   "max_delta_1": 1,
+   "max_delta_2": 0
+  },
+  "replays": {
+   "replays": 100,
+   "bad": 0
+  },
+  "PASS": true
+ },
+ "gaps": {
+  "series": {
+   "bookings:BK-2627": {
+    "made": 146,
+    "first": 3378,
+    "last": 3523,
+    "unique": true,
+    "gaps": []
+   },
+   "customers:CUST-2627": {
+    "made": 146,
+    "first": 8069,
+    "last": 8214,
+    "unique": true,
+    "gaps": []
+   },
+   "demands:DM-2627": {
+    "made": 510,
+    "first": 25713,
+    "last": 26222,
+    "unique": true,
+    "gaps": []
+   },
+   "refunds:RF-2627": {
+    "made": 116,
+    "first": 1005,
+    "last": 1120,
+    "unique": true,
+    "gaps": []
+   },
+   "payments:KKT-2627": {
+    "made": 117,
+    "first": 51474,
+    "last": 51590,
+    "unique": true,
+    "gaps": []
+   }
+  },
+  "made": 1035,
+  "PASS": true
+ },
+ "receipts": {
+  "KKT-2627": {
+   "made": 117,
+   "first": 51474,
+   "last": 51590,
+   "unique": true,
+   "gaps": []
+  }
+ },
+ "PASS": true
+}

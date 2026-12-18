@@ -1,0 +1,77 @@
+chunk 0 start 22:42:54 1ac6ac2:d715f86 · /app free 4408 MB
+about to fork child process, waiting until server is ready for connections.
+forked process: 167755
+child process started successfully, parent exiting
+{ ok: 1 }
+rs up + restored 22:43:29
+chunk 0: ================== 41 passed, 2 warnings in 241.24s (0:04:01) ================== 
+chunk 1 start 22:48:37 1ac6ac2:d715f86 · /app free 4505 MB
+chunk 1: ======================== 13 passed, 2 warnings in 2.83s ======================== ======================== 12 passed, 2 warnings in 1.77s ======================== 
+chunk 2 start 22:50:54 1ac6ac2:d715f86 · /app free 4505 MB
+chunk 2: ======================= 27 passed, 2 warnings in 51.97s ======================== 
+chunk 3 start 22:52:54 1ac6ac2:d715f86 · /app free 4505 MB
+chunk 3: ======================= 106 passed, 2 warnings in 24.21s ======================= 
+chunk 4 start 22:54:25 1ac6ac2:d715f86 · /app free 4505 MB
+chunk 4: ======================== 20 passed, 2 warnings in 2.09s ======================== ============================== 1 skipped in 0.96s ============================== 
+chunk 5 start 22:56:39 1ac6ac2:d715f86 · /app free 4505 MB
+chunk 5: ======================= 101 passed, 1 warning in 43.11s ======================== 
+chunk 6 start 22:58:29 1ac6ac2:d715f86 · /app free 4505 MB
+chunk 6: ================== 124 passed, 4 warnings in 66.20s (0:01:06) ================== 
+chunk 7 start 23:00:43 1ac6ac2:d715f86 · /app free 4505 MB
+chunk 7: ======================== 22 passed, 1 warning in 40.67s ======================== 
+chunk 8 start 23:02:31 1ac6ac2:d715f86 · /app free 4504 MB
+chunk 8: ============================= 42 passed in 10.74s ============================== 
+chunk 9 start 23:03:49 1ac6ac2:d715f86 · /app free 4504 MB
+chunk 9: ================== 132 passed, 1 warning in 120.26s (0:02:00) ================== 
+chunk 10 start 23:06:57 1ac6ac2:d715f86 · /app free 4504 MB
+chunk 10: ================== 60 passed, 2 warnings in 122.08s (0:02:02) ================== 
+chunk 11 start 23:10:06 1ac6ac2:d715f86 · /app free 4504 MB
+chunk 11: ======================= 50 passed, 4 warnings in 24.48s ======================== ========================= 5 passed in 90.60s (0:01:30) ========================= =================== 3 passed, 1 warning in 69.51s (0:01:09) ==================== 
+chunk 12 start 23:16:25 1ac6ac2:d715f86 · /app free 4504 MB
+chunk 12: ======================== 1 failed, 33 passed in 13.56s ========================= ============================== 1 passed in 3.46s =============================== 
+chunk 13 start 23:18:53 1ac6ac2:d715f86 · /app free 4504 MB
+chunk 13: ======================= 44 passed, 10 warnings in 17.27s ======================= 
+chunk 14 start 23:20:18 1ac6ac2:d715f86 · /app free 4504 MB
+chunk 14: ======================== 14 passed, 2 warnings in 5.57s ======================== ============================== 3 passed in 1.44s =============================== 
+chunk 15 start 23:22:37 1ac6ac2:d715f86 · /app free 4504 MB
+chunk 15: ============================== 26 passed in 9.67s ============================== 
+chunk 16 start 23:23:54 1ac6ac2:d715f86 · /app free 4504 MB
+chunk 16: ============================== 10 passed in 4.59s ============================== ======================== 2 passed, 2 warnings in 0.99s ========================= ========================= 4 passed, 1 warning in 1.92s ========================= ============================== 1 passed in 54.72s ============================== 
+chunk 17 start 23:29:15 1ac6ac2:d715f86 · /app free 4503 MB
+chunk 17: ================== 41 passed, 2 warnings in 96.23s (0:01:36) =================== 
+chunk 18 start 23:31:59 1ac6ac2:d715f86 · /app free 4503 MB
+chunk 18: ============ 27 passed, 3 skipped, 2 warnings in 157.36s (0:02:37) ============= 
+chunk 19 start 23:35:43 1ac6ac2:d715f86 · /app free 4503 MB
+chunk 19: ======================== 17 passed, 5 warnings in 4.46s ======================== 
+ALL CHUNKS DONE 23:37:00
+chunk 0 start 00:17:20 beedd72:b5e4819 · /app free 4419 MB
+about to fork child process, waiting until server is ready for connections.
+forked process: 223371
+child process started successfully, parent exiting
+{ ok: 1 }
+rs up + restored 00:17:53
+chunk 0: ================== 41 passed, 2 warnings in 243.27s (0:04:03) ================== 
+chunk 1 kept from d715f86 (no file affected since)
+chunk 2 kept from d715f86 (no file affected since)
+chunk 3 kept from d715f86 (no file affected since)
+chunk 4 kept from d715f86 (no file affected since)
+chunk 5 kept from d715f86 (no file affected since)
+chunk 6 kept from d715f86 (no file affected since)
+chunk 7 kept from d715f86 (no file affected since)
+chunk 8 start 00:23:03 beedd72:b5e4819 · /app free 4775 MB
+chunk 8: ============================= 42 passed in 11.30s ============================== 
+chunk 9 start 00:24:23 beedd72:b5e4819 · /app free 4775 MB
+chunk 9: ================== 132 passed, 1 warning in 145.00s (0:02:25) ================== 
+chunk 10 kept from d715f86 (no file affected since)
+chunk 11 kept from d715f86 (no file affected since)
+chunk 12 start 00:27:57 beedd72:b5e4819 · /app free 4775 MB
+chunk 12: ============================= 34 passed in 13.57s ============================== ============================== 1 passed in 3.47s =============================== 
+chunk 13 kept from d715f86 (no file affected since)
+chunk 14 start 00:30:27 beedd72:b5e4819 · /app free 4775 MB
+chunk 14: ======================== 14 passed, 2 warnings in 6.09s ======================== ============================== 3 passed in 1.44s =============================== 
+chunk 15 kept from d715f86 (no file affected since)
+chunk 16 kept from d715f86 (no file affected since)
+chunk 17 kept from d715f86 (no file affected since)
+chunk 18 kept from d715f86 (no file affected since)
+chunk 19 kept from d715f86 (no file affected since)
+ALL CHUNKS DONE 00:32:52

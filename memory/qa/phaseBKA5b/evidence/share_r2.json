@@ -1,0 +1,27 @@
+{
+ "first": [
+  200,
+  [
+   "expires_at",
+   "expires_in_sec",
+   "url"
+  ]
+ ],
+ "replay_same": true,
+ "no_key": 428,
+ "links_made": 1,
+ "website_shape": [
+  "expires_at",
+  "expires_in_sec",
+  "url"
+ ],
+ "expires_in_sec": 900,
+ "opened": [
+  200,
+  "application/pdf"
+ ],
+ "expired": 410,
+ "website_expired": 410,
+ "audit_via": "owner_app",
+ "PASS": true
+}

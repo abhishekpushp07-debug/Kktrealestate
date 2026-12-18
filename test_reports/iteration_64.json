@@ -1,0 +1,57 @@
+{
+  "summary": "Phase 3D1 polish, tested in the browser at 1280x800 on bundle main.20fc90e3.js, plus PDFs and the schedule API checked from a script. Item 1 (Construction tab with no stage plan) PASS. Items 3/4/7 (Structure checks, pending label, tower line, flat chips) PASS. Item 5 (Next bill due) PASS. Item 10 (held line) PASS in the wizard, on the Payment schedule tab and in the allotment and cost-sheet PDFs, and it is hidden on a signed booking. Quick items PASS: flat type name in the booking header, new flat type form starts with no Areas row and shows an inline error with noValidate, set-price card stacks at 1280, ledger LedgerTable Mode shows 'P5 mode'. Item 2 FAILS: before the split is entered the hint reads 'Type the P5 mode amount (0 is allowed)' and the summary shows 'P5 mode ₹0 · Account ₹1,00,00,000' and 'Total final value ₹1,05,00,000'. wiz-fill-split never renders. Found one HIGH bug outside the 3D1 list: the allotment and cost-sheet PDF schedule prints the stage-plan percentages (25/50/75/100) instead of the payment plan (10/30/30/30), so the printed amounts do not match the bills.",
+  "backend_issues": {
+    "critical": [
+      {"endpoint": "GET /api/bookings/{id}/allotment.pdf and /cost-sheet.pdf (services/pdf_builders._allotment_data)", "issue": "The schedule table is built from booking.milestone_template_snapshot (stage-plan cumulative %, an equal split of 25/50/75/100) and not from payment_plan_snapshot.installments (10/30/30/30). On BK-2627-3330 the PDF prints Booking 25% = P5 ₹21,00,000 + Account ₹4,00,000 = ₹25,00,000, but the real bills are DM-2627-25515 Booking 10% = ₹10,00,000 and DM-2627-25516 Casting 30% = ₹30,00,000. The printed allotment letter and cost sheet show customers the wrong amounts per installment. routers/portal.py:789 uses the same snapshot.", "priority": "HIGH"}
+    ],
+    "minor": [
+      {"endpoint": "Stage-complete preview (routers/masters_plus.py ~L680, no_dues_reason)", "issue": "When the tower has 0 active bookings, or every linked installment is already raised, the reason says 'No payment plan on this tower has an installment on tscheck-3d1-Booking'. Here the tower's default plan tscheck-3d1-CLP does have Booking 10% and Casting 30%. The message should say '0 active bookings — no dues to raise' in that case."}
+    ]
+  },
+  "frontend_issues": {
+    "ui_bugs": [
+      {"component": "BookingWizard step 2 (3J price card), Item 2", "issue": "Before P5 / Account is typed: wiz-next-why = 'Type the P5 mode amount (0 is allowed)' instead of 'Enter the P5 mode / Account split'. wiz-fill-split count is 0. The summary shows 'P5 mode ₹0 · Account ₹1,00,00,000', 'GST + charges ₹5,00,000' and 'Total final value ₹1,05,00,000'. RCA: PriceCard3J.usePrice always POSTs with p5 ?? 0 and calls setRes(r.data) even when P5 is missing, only adding err {code:'P5_MISSING'}. So in BookingWizard priceRes.res is non-null, r3 is truthy and splitPending (is3j && !r3 && !!flat) is false, and why3j returns priceRes.err.message first. Fix: treat priceRes.err?.code==='P5_MISSING' as pending, e.g. splitPending = is3j && !!flat && (!r3 || priceRes.err?.code==='P5_MISSING'), and have why3j map P5_MISSING to 'Enter the P5 mode / Account split'. Alternatively, don't setRes when body.p5 == null. After the split is entered (P5 60 L, Account auto-filled to 40 L) the totals are correct (₹1,00,40,000) and the hint clears.", "selector": "[data-testid=wiz-next-why], [data-testid=wiz-fill-split], [data-testid=wiz-summary]", "priority": "HIGH"}
+    ],
+    "integration_issues": [
+      {"flow": "Booking Overview Agreement card vs Payment schedule", "issue": "On BK-2627-3330 the Agreement card shows 'HELD UNTIL AGREEMENT ₹0' while the schedule tab, the wizard and the PDFs say 'Account ₹36,00,000 held until agreement'. These are two different numbers under the same label: held right now (BR.held) vs held in total (BR.held_total). A user will read this as a contradiction. Rename one of them or align them.", "affected_selectors": ["[data-testid=schedule-held]", "Agreement card 'Held until agreement' fact"]},
+      {"flow": "Ledger tab Mode column", "issue": "LedgerTable shows 'P5 mode' for the P5 receipt (PASS). But the ThreeLedgers 'Combined' table above it shows 'Cash' in Mode / Instrument for the same payment (KKT/2627/51431), so the wording is still mixed on one tab.", "affected_selectors": ["[data-testid=booking-ledgers]"]}
+    ],
+    "design_issues": [
+      {"screen": "Booking wizard step 1 'Set this flat's price' card", "issues": ["The card header shows the flat type CODE ('TD313BHK') rather than the name; the summary and booking header use the name"]},
+      {"screen": "Booking wizard step 2 schedule preview", "issues": ["If a stage is already complete (Casting here), the row still says 'On stage: tscheck-3d1-Casting' with no date, even though the bill will be raised on the booking date (it was: due 09 Dec 2026)"]},
+      {"screen": "Booking Overview Next bill due", "issues": ["With '(2 bills)' the detail line lists only the first bill (DM-2627-25515 · Booking); consider '+1 more' or listing both"]},
+      {"screen": "Flat type form", "issues": ["On a half-filled area row the inline ft-form-error shows, but the empty sq ft input is not highlighted"]}
+    ]
+  },
+  "test_report_links": [
+    "/app/tests/e2e_3d1/h.py",
+    "/app/tests/e2e_3d1/a1_project_tower_checks.py",
+    "/app/tests/e2e_3d1/a2_flat_type_ft.py",
+    "/app/tests/e2e_3d1/a3_plans.py",
+    "/app/tests/e2e_3d1/a4_stages_complete.py",
+    "/app/tests/e2e_3d1/b1_wizard.py",
+    "/app/tests/e2e_3d1/c1_booking_page.py",
+    "/app/tests/e2e_3d1/c2_pdf_held.py",
+    "/app/tests/e2e_3d1/d1_recheck.py"
+  ],
+  "action_items": [
+    "HIGH: Item 2. Treat P5_MISSING as split-pending in BookingWizard (splitPending and why3j), or stop PriceCard3J.usePrice from setting res when p5 is empty, so the hint reads 'Enter the P5 mode / Account split' and Total / Total final value show wiz-fill-split instead of ₹0 / ₹1,05,00,000",
+    "HIGH: Build the allotment / cost-sheet PDF schedule (pdf_builders._allotment_data, and portal.py:789) from payment_plan_snapshot installments, not milestone_template_snapshot, so printed % and amounts match the raised bills",
+    "MEDIUM: Make the Agreement card 'Held until agreement' (₹0) consistent with the schedule's '₹36,00,000 held until agreement', or rename it",
+    "MINOR: ThreeLedgers Combined Mode column shows 'Cash' for P5 receipts; use 'P5 mode'",
+    "MINOR: Stage-complete no_dues_reason wording when there are 0 active bookings",
+    "MINOR: Set-price card header shows flat type code; show the name"
+  ],
+  "critical_code_review_comments": [
+    "PriceCard3J.usePrice: setRes(r.data) with an implicit p5=0 makes every consumer think a valid price result exists. Expose a 'complete' flag or keep res null while p5 is missing",
+    "pdf_builders._allotment_data mixes the stage plan (milestone_template_snapshot) with BR.projection of the payment plan rule. The schedule source should be the payment plan installments",
+    "BookingDetail.jsx (947 lines) and BookingWizard.jsx (1186 lines) are over the 700-line guideline"
+  ],
+  "updated_files": ["/app/tests/e2e_3d1/*.py (new test scripts only; no app code changed)"],
+  "success_rate": {"backend": "PDF held line 100% (allotment + cost sheet; absent on signed booking BK-2627-3290); PDF schedule amounts wrong", "frontend": "~88% (7 of 8 requested checks pass; Item 2 fails)"},
+  "seed_data_creation": "Created by this run (nothing deleted, as instructed): flat type tscheck-3d1-3BHK (TD313BHK), floor template tscheck-3d1-FT, stages tscheck-3d1-Booking/Casting/Slab 1/Slab 2 (TD31BOOKING/TD31CASTING/TD31SLAB1/TD31SLAB2), project tscheck-3d1-Project (TD31PRJ, id d4d4c271-0d47-4a0b-a6b4-201b56028afd), tower tscheck-3d1-Olive (OLV, id e2d2c9b7-442b-4f12-93bb-50090ecf7b84, 9 flats), stage plan for OLV, payment plan 'tscheck-3d1-Olive – tscheck-3d1-CLP' (10/30/30/30), Booking + Casting marked complete 24 Nov 2026, customer tscheck-3d1-Cust CUST-2627-7989 (test phone 9876003101), flat OLV-301 priced ₹1 Cr, booking BK-2627-3330 (id 799bea81-c5ff-4477-ba1c-920295dc4452; P5 60 L / Account 40 L; bills DM-2627-25515 + DM-2627-25516, both due 09 Dec 2026), one P5 receipt ₹1,00,000 KKT/2627/51431 (P5/2627/00034). No owner or SGH data was changed; SGH booking BK-2627-3290 was only read for the signed-agreement check.",
+  "retest_needed": true,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "Scripts are in /app/tests/e2e_3d1 (run from that dir). State files: /tmp/3d1_state.json (login), /tmp/3d1_project_url, /tmp/3d1_cust_url, /tmp/3d1_booking_url_OLV-301, /tmp/3d1_pay_ids. To recheck Item 2, run `python3 b1_wizard.py OLV-302` (no --book, draft discarded); flats OLV-302..OLV-103 are free and unpriced (the script prices them at ₹1 Cr). Use c1_booking_page.py for the booking page (without --pay it does not post a payment), and `python3 c2_pdf_held.py [file-with-booking-url]` for the PDFs and schedule API. The tscheck-3d2 floor template no longer exists, which is why fresh tscheck-3d1 masters were created.",
+  "rca of the issue": "Item 2: PriceCard3J.usePrice (components/booking/PriceCard3J.jsx L125-150) posts {p5: body.p5 ?? 0}, stores the result in res and adds err P5_MISSING. BookingWizard derives r3 = priceRes.res, which is non-null, so splitPending = is3j && !r3 && !!flat is false, the summary shows the p5=0 result, and why3j shows priceRes.err.message. Reproduce: wizard → tscheck-3d1-Project / Olive / OLV-301 (priced) → Next → read wiz-next-why and wiz-summary. PDF schedule: services/pdf_builders.py L543-557 iterate milestone_template_snapshot (bookings.py L433 stores stage-plan cumulative % there) rather than payment_plan_snapshot.installments."
+}

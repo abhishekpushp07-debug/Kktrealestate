@@ -1,0 +1,9 @@
+d5e94a7 booking wizard grid  n 120/120  p50 77.4 → 98.2 (+26.9%)  p95 736.8 → 948.8 (+28.8%)  errors 0/0
+199bb36 booking wizard grid  n 120/120  p50 64.1 → 63.5 (-0.9%)  p95 721.6 → 945.8 (+31.1%)  errors 0/0
+c95f3cb booking wizard grid  n 120/120  p50 64.7 → 66.5 (+2.8%)  p95 291.8 → 956.2 (+227.7%)  errors 0/0
+658dc99 booking wizard grid  n 120/120  p50 69.5 → 82.9 (+19.3%)  p95 943.2 → 721.6 (-23.5%)  errors 0/0
+4b59ef7 booking wizard grid  n 120/120  p50 91.8 → 64.0 (-30.3%)  p95 729.3 → 730.2 (+0.1%)  errors 0/0
+d54acfe booking wizard grid  n 120/120  p50 62.1 → 68.9 (+11.0%)  p95 733.3 → 527.3 (-28.1%)  errors 0/0
+ffd6fcf booking wizard grid  n 120/120  p50 61.8 → 67.4 (+9.1%)  p95 727.0 → 731.7 (+0.6%)  errors 0/0
+dd75a5c booking wizard grid  n 120/120  p50 63.2 → 67.8 (+7.3%)  p95 1167.7 → 713.9 (-38.9%)  errors 0/0
+SWAP DONE

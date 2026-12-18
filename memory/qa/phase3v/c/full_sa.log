@@ -1,0 +1,120 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+........................................................................ [ 11%]
+....................................................................F... [ 16%]
+..........................s............................................. [ 22%]
+............................F...................................F....... [ 27%]
+........................................................................ [ 33%]
+...................................s..........ss........................ [ 38%]
+........................................................................ [ 44%]
+.....................................s.................................. [ 50%]
+........................................................................ [ 55%]
+........................................................................ [ 61%]
+........................................................................ [ 66%]
+........................................................................ [ 72%]
+....s................................................................... [ 77%]
+........................................................................ [ 83%]
+..............................................sss.............F......... [ 89%]
+.................ss..................................................... [ 94%]
+s.............s.............................F........................    [100%]
+[3S] real File & media storage writes this suite: 0
+[3SB] real Supabase writes this suite: 0
+
+=================================== FAILURES ===================================
+___________________ test_f5_project_statement_needs_project ____________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_phase3f_engine.py:342: in test_f5_project_statement_needs_project
+    assert d["count"] > 0
+E   assert 0 > 0
+__________________ test_report_write_refused_for_a_non_holder __________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_round3.py:100: in test_report_write_refused_for_a_non_holder
+    assert DB.settings.find_one({"key": "media_migration"})["value"]["copied"] == 1
+E   assert 0 == 1
+___________________ test_project_website_unpublish_republish ___________________
+[gw2] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_phase_3.py:383: in test_project_website_unpublish_republish
+    assert r2.status_code == 200, r2.text
+E   AssertionError: {"detail":"Project was modified by someone else (current version 115). Reload and retry.","code":"VERSION_CONFLICT","request_id":"b2217dd5638a4c7a","current":{"id":"8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a","company_id":"182de9cf-682c-4b2b-9ded-57c88e7d418f","created_at":"2026-11-16T00:27:12.133159+00:00","updated_at":"2026-11-25T01:27:18.543839+00:00","created_by":"system","is_active":true,"deleted_at":null,"version":115,"name":"Shree Ganesh Heights","code":"SGH","description":"Premium high-rise residential towers in the heart of Patna with world-class amenities.","project_type":"Residential","address":{"line1":"Bailey Road, Near Saguna More","city":"Patna","state":"Bihar","pincode":"801503"},"rera_number":"BRERAP00123","launch_date":"2025-10-15","expected_possession_date":"2028-12-31","status":"Under Construction","amenity_ids":["f26aec51-1256-4173-8afd-b3daf7ad1e42","2082aea9-2ba5-4953-be61-0f07651abd53","7233ca10-86d3-4e3b-a19b-bcb3c6be724d","2cca62c5-d0a3-41e3-a99c-f543f8a3a601","c0a3ba6b-1e94-4049-986a-e6e7385f2507","cf03cd48-1f4b-42e1-b636-09a8fae3cfd2","7570fbfc-adf4-46f2-9d9c-7b68e4e275f7","ead4c724-221b-44b3-9801-ff8d7b583f5d","65226909-447b-4962-bc65-c7d8a7d033f2","c054ec18-4008-490d-9353-caf42e79bbff","f91dd3cf-6782-47cb-92c3-d38d5f77b57c","cf0af3c6-b32b-4f09-8d70-8365dabdf9ad"],"milestone_template_id":"702637c7-bebc-4ef9-a802-b4a8905b2a4b","cover_image_url":"/api/public/project-cover/8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a?v=c1004a5a&s=d2da381c07a613e34a80b166","default_cash_percent":60.0,"is_published":false,"show_prices":false,"show_availability":false,"block_count":3,"unit_counts":{"available":43,"hold":2,"booked":74,"sold":0,"blocked":1,"total":120,"inventory_value":702972600.0},"approvals":[{"name":"RERA","number":"BRERAP00123","date":"2025-09-01"},{"name":"Building Plan","number":"PMC/BP/2025/118","date":"2025-07-15"},{"name":"Fire NOC","number":"FS/PAT/2025/221","date":"2025-08-20"}],"escrow_bank_account_id":"28b04683-c008-41d1-960e-1702c9aa107c","geo":{"lat":25.6093,"lng":85.0822},"land_area_sqft":217800,"landmarks":[{"name":"Patna Junction","distance_km":7.5},{"name":"AIIMS Patna","distance_km":4.2},{"name":"Saguna More Metro","distance_km":1.1}],"phases":[{"name":"Phase 1","block_ids":["5d2087ec-b20a-4abb-ae11-3a1bf447f158","cabe48b7-d5fe-40ed-ae75-0ab01d693877"]},{"name":"Phase 2","block_ids":[]}],"team":["339d6c4e-ea55-4f63-b4cf-1b9578080796","f6349de7-2cd4-4f09-b6b0-dd7f08e47e00"],"website":{"is_published":false,"slug":"shree-ganesh-heights","show_prices":true,"show_availability":true,"show_construction_progress":true,"starting_price_override":null,"hero_images":["https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1800&q=80","https://images.unsplash.com/photo-1460317442991-0ec209397118?auto=format&fit=crop&w=1800&q=80","https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=80","https://images.unsplash.com/photo-1574362848149-11496d93a7c7?auto=format&fit=crop&w=1400&q=80"],"highlights":["Three towers, 2 & 3 BHK, 70% open space","600 m from the proposed Saguna More metro station","Infinity pool, gym, clubhouse and 32 amenities","IGBC Gold pre-certified; rain-water harvesting","Tower A 60% complete — ahead of RERA schedule"],"video_urls":["https://www.youtube.com/embed/ScMzIvxBSi4","https://www.youtube.com/embed/aqz-KE-bpKQ"],"virtual_tour_urls":["https://www.youtube.com/embed/1La4QzGeaaQ"],"map_embed_url":"https://www.google.com/maps?q=Saguna+More+Bailey+Road+Patna&output=embed","brochure_document_id":"8005515d-f42a-40dd-aebe-16f65deccef5","faqs":[{"question":"What is the payment plan?","answer":"Construction-linked: 10% on booking and the balance in stages up to possession; demand letters are issued within 15 days of each certified milestone."},{"question":"Is the project RERA registered?","answer":"Yes — BRERAP00123. Approved plans and the possession date are on the BRERA portal."},{"question":"Which banks have approved the project?","answer":"SBI, HDFC, LIC HFL and Bank of Baroda offer home loans for Shree Ganesh Heights."},{"question":"When is possession?","answer":"Tower A: December 2027; Towers B & C: December 2028 (as per RERA)."}],"seo_title":"Shree Ganesh Heights — 2 & 3 BHK flats on Bailey Road, Patna","seo_description":"RERA-registered 2 & 3 BHK apartments near Saguna More, Patna. Live availability, floor plans, amenities and construction progress.","public_description":"Premium high-rise residential towers in the heart of Patna with world-class amenities.","brochure_download_count":2,"brochure_gate_enabled":true,"site_visits":{"enabled":true,"visit_days":[0,1,2,3,4,5,6],"start_time":"10:00","end_time":"18:00","slot_minutes":60,"capacity_per_slot":3,"min_lead_hours":3,"max_days_ahead":30,"blackout_dates":[]}},"construction_stage_sequence":[{"stage_id":"892b47c6-35c7-42e2-bbca-5734bd291f76","seq":1},{"stage_id":"6f511590-e9a7-48a0-a6a4-909e8c2237aa","seq":2},{"stage_id":"5000a603-f90c-4059-a6c9-2f20f5820862","seq":3},{"stage_id":"2e42f64a-ba38-4454-aebe-ddae10fab70a","seq":4},{"stage_id":"c80d5eed-36bd-423a-bb3b-f51ac84a581f","seq":5},{"stage_id":"5dde2993-709f-47dd-9ac7-895788315d02","seq":6},{"stage_id":"ab5fb388-ca9f-46b0-b260-060d213c1b34","seq":7},{"stage_id":"eee07a5f-37bb-4329-b703-5d1466a913aa","seq":8},{"stage_id":"43ceef8d-00b5-4a86-bac6-41bf2415b82b","seq":9}],"cancellation_policy":{"deduction_type":"percent","deduction_base":"received","deduction_value":10.0,"gst_on_deduction":false,"refund_sla_days":45},"pricing_setup":{"agreement_gst_percent":5.0,"floor_rise_enabled":false,"rounding":"nearest_100","maintenance":{"method":"per_sqft_months","rate_per_sqft":2.5,"months":24,"fixed_amount":null},"charge_heads":[{"charge_type_id":"9a61a384-c32f-4af6-87b6-e3003ed9a01a","enabled":true,"value":100000.0,"gst_percent":18.0,"timing":"on_booking"}]},"cover_mime":"image/jpeg","cover_photo_id":"c1004a5af2b341f38d81ec268327290d","cover_storage_key":"sb:kkt-media/preview/182de9cf-682c-4b2b-9ded-57c88e7d418f/photo/2026/11/dfd6713a9fae443eb4d408d3ea37543b6317cb71319557e5fb87eb41fdd0907b.jpg","photos":[{"id":"192a004018544916a0485300e08b4925","project_id":"8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a","storage_key":"kkt-erp/project-photos/8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a/192a004018544916a0485300e08b4925.jpg","mime":"image/jpeg","url":"/api/public/project-photo/8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a/192a004018544916a0485300e08b4925?s=d2da381c07a613e34a80b166"},{"id":"c1004a5af2b341f38d81ec268327290d","project_id":"8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a","storage_key":"sb:kkt-media/preview/182de9cf-682c-4b2b-9ded-57c88e7d418f/photo/2026/11/dfd6713a9fae443eb4d408d3ea37543b6317cb71319557e5fb87eb41fdd0907b.jpg","mime":"image/jpeg","url":"/api/public/project-photo/8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a/c1004a5af2b341f38d81ec268327290d?s=d2da381c07a613e34a80b166"}],"billing_rule":"proportional"},"error":{"code":"VERSION_CONFLICT","message":"Project was modified by someone else (current version 115). Reload and retry.","details":[{"current":{"id":"8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a","company_id":"182de9cf-682c-4b2b-9ded-57c88e7d418f","created_at":"2026-11-16T00:27:12.133159+00:00","updated_at":"2026-11-25T01:27:18.543839+00:00","created_by":"system","is_active":true,"deleted_at":null,"version":115,"name":"Shree Ganesh Heights","code":"SGH","description":"Premium high-rise residential towers in the heart of Patna with world-class amenities.","project_type":"Residential","address":{"line1":"Bailey Road, Near Saguna More","city":"Patna","state":"Bihar","pincode":"801503"},"rera_number":"BRERAP00123","launch_date":"2025-10-15","expected_possession_date":"2028-12-31","status":"Under Construction","amenity_ids":["f26aec51-1256-4173-8afd-b3daf7ad1e42","2082aea9-2ba5-4953-be61-0f07651abd53","7233ca10-86d3-4e3b-a19b-bcb3c6be724d","2cca62c5-d0a3-41e3-a99c-f543f8a3a601","c0a3ba6b-1e94-4049-986a-e6e7385f2507","cf03cd48-1f4b-42e1-b636-09a8fae3cfd2","7570fbfc-adf4-46f2-9d9c-7b68e4e275f7","ead4c724-221b-44b3-9801-ff8d7b583f5d","65226909-447b-4962-bc65-c7d8a7d033f2","c054ec18-4008-490d-9353-caf42e79bbff","f91dd3cf-6782-47cb-92c3-d38d5f77b57c","cf0af3c6-b32b-4f09-8d70-8365dabdf9ad"],"milestone_template_id":"702637c7-bebc-4ef9-a802-b4a8905b2a4b","cover_image_url":"/api/public/project-cover/8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a?v=c1004a5a&s=d2da381c07a613e34a80b166","default_cash_percent":60.0,"is_published":false,"show_prices":false,"show_availability":false,"block_count":3,"unit_counts":{"available":43,"hold":2,"booked":74,"sold":0,"blocked":1,"total":120,"inventory_value":702972600.0},"approvals":[{"name":"RERA","number":"BRERAP00123","date":"2025-09-01"},{"name":"Building Plan","number":"PMC/BP/2025/118","date":"2025-07-15"},{"name":"Fire NOC","number":"FS/PAT/2025/221","date":"2025-08-20"}],"escrow_bank_account_id":"28b04683-c008-41d1-960e-1702c9aa107c","geo":{"lat":25.6093,"lng":85.0822},"land_area_sqft":217800,"landmarks":[{"name":"Patna Junction","distance_km":7.5},{"name":"AIIMS Patna","distance_km":4.2},{"name":"Saguna More Metro","distance_km":1.1}],"phases":[{"name":"Phase 1","block_ids":["5d2087ec-b20a-4abb-ae11-3a1bf447f158","cabe48b7-d5fe-40ed-ae75-0ab01d693877"]},{"name":"Phase 2","block_ids":[]}],"team":["339d6c4e-ea55-4f63-b4cf-1b9578080796","f6349de7-2cd4-4f09-b6b0-dd7f08e47e00"],"website":{"is_published":false,"slug":"shree-ganesh-heights","show_prices":true,"show_availability":true,"show_construction_progress":true,"starting_price_override":null,"hero_images":["https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1800&q=80","https://images.unsplash.com/photo-1460317442991-0ec209397118?auto=format&fit=crop&w=1800&q=80","https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1400&q=80","https://images.unsplash.com/photo-1574362848149-11496d93a7c7?auto=format&fit=crop&w=1400&q=80"],"highlights":["Three towers, 2 & 3 BHK, 70% open space","600 m from the proposed Saguna More metro station","Infinity pool, gym, clubhouse and 32 amenities","IGBC Gold pre-certified; rain-water harvesting","Tower A 60% complete — ahead of RERA schedule"],"video_urls":["https://www.youtube.com/embed/ScMzIvxBSi4","https://www.youtube.com/embed/aqz-KE-bpKQ"],"virtual_tour_urls":["https://www.youtube.com/embed/1La4QzGeaaQ"],"map_embed_url":"https://www.google.com/maps?q=Saguna+More+Bailey+Road+Patna&output=embed","brochure_document_id":"8005515d-f42a-40dd-aebe-16f65deccef5","faqs":[{"question":"What is the payment plan?","answer":"Construction-linked: 10% on booking and the balance in stages up to possession; demand letters are issued within 15 days of each certified milestone."},{"question":"Is the project RERA registered?","answer":"Yes — BRERAP00123. Approved plans and the possession date are on the BRERA portal."},{"question":"Which banks have approved the project?","answer":"SBI, HDFC, LIC HFL and Bank of Baroda offer home loans for Shree Ganesh Heights."},{"question":"When is possession?","answer":"Tower A: December 2027; Towers B & C: December 2028 (as per RERA)."}],"seo_title":"Shree Ganesh Heights — 2 & 3 BHK flats on Bailey Road, Patna","seo_description":"RERA-registered 2 & 3 BHK apartments near Saguna More, Patna. Live availability, floor plans, amenities and construction progress.","public_description":"Premium high-rise residential towers in the heart of Patna with world-class amenities.","brochure_download_count":2,"brochure_gate_enabled":true,"site_visits":{"enabled":true,"visit_days":[0,1,2,3,4,5,6],"start_time":"10:00","end_time":"18:00","slot_minutes":60,"capacity_per_slot":3,"min_lead_hours":3,"max_days_ahead":30,"blackout_dates":[]}},"construction_stage_sequence":[{"stage_id":"892b47c6-35c7-42e2-bbca-5734bd291f76","seq":1},{"stage_id":"6f511590-e9a7-48a0-a6a4-909e8c2237aa","seq":2},{"stage_id":"5000a603-f90c-4059-a6c9-2f20f5820862","seq":3},{"stage_id":"2e42f64a-ba38-4454-aebe-ddae10fab70a","seq":4},{"stage_id":"c80d5eed-36bd-423a-bb3b-f51ac84a581f","seq":5},{"stage_id":"5dde2993-709f-47dd-9ac7-895788315d02","seq":6},{"stage_id":"ab5fb388-ca9f-46b0-b260-060d213c1b34","seq":7},{"stage_id":"eee07a5f-37bb-4329-b703-5d1466a913aa","seq":8},{"stage_id":"43ceef8d-00b5-4a86-bac6-41bf2415b82b","seq":9}],"cancellation_policy":{"deduction_type":"percent","deduction_base":"received","deduction_value":10.0,"gst_on_deduction":false,"refund_sla_days":45},"pricing_setup":{"agreement_gst_percent":5.0,"floor_rise_enabled":false,"rounding":"nearest_100","maintenance":{"method":"per_sqft_months","rate_per_sqft":2.5,"months":24,"fixed_amount":null},"charge_heads":[{"charge_type_id":"9a61a384-c32f-4af6-87b6-e3003ed9a01a","enabled":true,"value":100000.0,"gst_percent":18.0,"timing":"on_booking"}]},"cover_mime":"image/jpeg","cover_photo_id":"c1004a5af2b341f38d81ec268327290d","cover_storage_key":"sb:kkt-media/preview/182de9cf-682c-4b2b-9ded-57c88e7d418f/photo/2026/11/dfd6713a9fae443eb4d408d3ea37543b6317cb71319557e5fb87eb41fdd0907b.jpg","photos":[{"id":"192a004018544916a0485300e08b4925","project_id":"8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a","storage_key":"kkt-erp/project-photos/8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a/192a004018544916a0485300e08b4925.jpg","mime":"image/jpeg","url":"/api/public/project-photo/8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a/192a004018544916a0485300e08b4925?s=d2da381c07a613e34a80b166"},{"id":"c1004a5af2b341f38d81ec268327290d","project_id":"8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a","storage_key":"sb:kkt-media/preview/182de9cf-682c-4b2b-9ded-57c88e7d418f/photo/2026/11/dfd6713a9fae443eb4d408d3ea37543b6317cb71319557e5fb87eb41fdd0907b.jpg","mime":"image/jpeg","url":"/api/public/project-photo/8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a/c1004a5af2b341f38d81ec268327290d?s=d2da381c07a613e34a80b166"}],"billing_rule":"proportional"}}],"request_id":"b2217dd5638a4c7a"}}
+E   assert 409 == 200
+E    +  where 409 = <Response [409]>.status_code
+_______________ test_every_code_registered_with_matching_status ________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_error_registry.py:36: in test_every_code_registered_with_matching_status
+    assert not unregistered, f"unregistered error codes: {unregistered} (add to errors.py)"
+E   AssertionError: unregistered error codes: ['FILE_FORBIDDEN'] (add to errors.py)
+E   assert not ['FILE_FORBIDDEN']
+____________ test_kyc_files_linked_on_booking_idempotent_and_gated _____________
+[gw2] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_phase_z2_kyc.py:210: in test_kyc_files_linked_on_booking_idempotent_and_gated
+    assert (
+E   assert (403 == 200)
+E    +  where 403 = <Response [403]>.status_code
+=============================== warnings summary ===============================
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+../../root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854
+../../root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854
+../../root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854
+../../root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854
+  /root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854: DeprecationWarning: 'crypt' is deprecated and slated for removal in Python 3.13
+    from crypt import crypt as _crypt
+
+tests/test_startup_s1_s3_idempotent.py:71
+tests/test_startup_s1_s3_idempotent.py:71
+tests/test_startup_s1_s3_idempotent.py:71
+tests/test_startup_s1_s3_idempotent.py:71
+  /app/backend/tests/test_startup_s1_s3_idempotent.py:71: PytestUnknownMarkWarning: Unknown pytest.mark.timeout - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.timeout(900)
+
+../../root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41
+../../root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41
+../../root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41
+../../root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41
+  /root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+  /root/.venv/lib/python3.11/site-packages/pypdf/_page.py:1368: DeprecationWarning: Calling `PageObject.replace_contents()` for pages not assigned to a writer is deprecated and will be removed in pypdf 7.0.0. Attach the page to the writer first or use `PdfWriter(clone_from=...)` directly. The existing approach has proved being unreliable.
+    self.replace_contents(ContentStream(new_content_array, self.pdf))
+
+tests/test_kkt_erp.py::TestBlock::test_create_block_and_generation
+tests/test_kkt_erp.py::TestFlatType::test_create_flat_type_auto_area
+tests/test_phase_7.py::TestPortalPhase7::test_portal_booking_payment_plan
+tests/test_phase_7.py::TestPortalPhase7::test_portal_booking_payment_plan
+  /root/.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1313: PytestRemovedIn10Warning: Class-scoped fixture defined as instance method is deprecated.
+  Instance attributes set in this fixture will NOT be visible to test methods,
+  as each test gets a new instance while the fixture runs only once per class.
+  Use @classmethod decorator and set attributes on cls instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#class-scoped-fixture-as-instance-method
+    fixturefunc = resolve_fixture_function(fixturedef, request)
+
+tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources
+  /root/.venv/lib/python3.11/site-packages/_pytest/python.py:171: PytestReturnNotNoneWarning: Test functions should return None, but tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources returned <class 'str'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_phase3f_engine.py::test_f5_project_statement_needs_project
+FAILED tests/test_round3.py::test_report_write_refused_for_a_non_holder - ass...
+FAILED tests/test_phase_3.py::test_project_website_unpublish_republish - Asse...
+FAILED tests/test_error_registry.py::test_every_code_registered_with_matching_status
+FAILED tests/test_phase_z2_kyc.py::test_kyc_files_linked_on_booking_idempotent_and_gated
+5 failed, 1275 passed, 13 skipped, 29 warnings in 1226.08s (0:20:26)
+EXIT 1

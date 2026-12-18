@@ -1,0 +1,65 @@
+{
+ "21dca443-0913-4d8f-923f-c23959081b49": {
+  "name": "Tower C",
+  "floors_app": 15,
+  "floors_web": 15,
+  "flats_app": 56,
+  "flats_web": 56,
+  "differences": [],
+  "web_counts": {
+   "Available": 18,
+   "Hold": 0,
+   "Booked": 38,
+   "Sold": 0,
+   "Blocked": 0,
+   "total": 56
+  },
+  "app_legend": [
+   "Available 18",
+   "Booked 38"
+  ]
+ },
+ "5d2087ec-b20a-4abb-ae11-3a1bf447f158": {
+  "name": "Tower A",
+  "floors_app": 8,
+  "floors_web": 8,
+  "flats_app": 32,
+  "flats_web": 32,
+  "differences": [],
+  "web_counts": {
+   "Available": 12,
+   "Hold": 0,
+   "Booked": 20,
+   "Sold": 0,
+   "Blocked": 0,
+   "total": 32
+  },
+  "app_legend": [
+   "Available 12",
+   "Booked 20"
+  ]
+ },
+ "cabe48b7-d5fe-40ed-ae75-0ab01d693877": {
+  "name": "Tower B",
+  "floors_app": 8,
+  "floors_web": 8,
+  "flats_app": 32,
+  "flats_web": 32,
+  "differences": [],
+  "web_counts": {
+   "Available": 14,
+   "Hold": 0,
+   "Booked": 15,
+   "Sold": 0,
+   "Blocked": 2,
+   "Not for sale": 1,
+   "total": 32
+  },
+  "app_legend": [
+   "Available 14",
+   "Booked 15",
+   "Blocked 2",
+   "Not for sale 1"
+  ]
+ }
+}

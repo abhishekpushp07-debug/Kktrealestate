@@ -1,0 +1,11 @@
+start 23:57:41
+affected_sa exit 0
+affected_rs exit 0
+full_sa exit 1
+tieout exit 0
+build exit 0
+served exit 0
+end 00:22:29
+full_sa exit 1
+full_sa(final) exit 1
+full_sa(final2) exit 0

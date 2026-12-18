@@ -1,0 +1,28 @@
+{
+  "iteration": 89,
+  "phase": "BKALIFE release 12.1.0",
+  "passed": 10,
+  "failed": 0,
+  "retest_needed": false,
+  "bugs": [],
+  "notes": [
+    "Q-1574 criterion vs product rule: the matrix says Sales NoP5 should see NO P5 field on the booking read. But the website's own GET /api/bookings/{id} gives ZZ App Sales NoP5 cash_agreed, the summary cash_* fields, demands[].cash_demand and pricing.price.p5. This matches FORK_GUIDE 'P5 visibility' (booking screens follow the booking rights, so Sales sees the split) and requirement ruling B ('what the website shows, nothing more'). The app's booking read gives exactly the same P5 keys as the website (a subset check passes), so nothing extra leaks. As NoP5, the refunds list has no P5 keys beyond the website's, and the waivers list answers 403 on both app and website. The Owner sees cash_agreed. Whoever owns the spec should confirm which wording is meant (see FORK_GUIDE backlog item 'C-idea').",
+    "The app booking read has one extra key, next_part (null), that the website read lacks; the test ignores it. agreement_revisions is in both reads and matches.",
+    "The website check runs through the preview ingress URL (APP_URL path). On localhost:3000, sign-in answers 404 because the frontend calls REACT_APP_BACKEND_URL. This is environment wiring, not an app bug.",
+    "Fixed my old test_tscheck_apt_owner_app_track.py: it now checks version >= 12.0.1 and accepts BK-2627-3377 as Active or Cancelled.",
+    "KKT writes in this run: owner_app_links rows for the Owner phone and the NoP5 phone (link, approve, revoke in the module fixture), plus their History rows. Refused writes made and then removed pending idempotency rows only. No PIN stamp was ever made (/unlock was never called)."
+  ],
+  "action_items": [],
+  "checks": [
+    {"criterion": "Release 12.1.0 served + new routes in openapi", "name": "test_tscheck_bkalife_owner_app.py::test_release_and_routes", "lane": "backend", "status": "passed", "evidence": "GET /api/health version=12.1.0; openapi has all 14 owner-app/v1/sales lifecycle/waiver/refund paths"},
+    {"criterion": "JRN-1021 no device key -> 401, nothing written", "name": "test_tscheck_bkalife_owner_app.py::test_no_device_key_401", "lane": "backend", "status": "passed", "evidence": "12 write routes (cancel, agreement-signed(+correct), demand, transfer, swap, complete, refund pay, waiver request/approve/reject/cancel) on real KKT ids -> 401; website booking/waivers/refunds reads same before and after"},
+    {"criterion": "JRN-1021 linked phone, no stamp -> 401; no Idempotency-Key -> 428; 0 writes", "name": "test_tscheck_bkalife_owner_app.py::test_no_stamp_401_and_no_idem_428", "lane": "backend", "status": "passed", "evidence": "Owner device key: every write with no Idempotency-Key -> 428; cancel/agreement-signed/transfer/complete/refund pay/waiver approve/cancel with key but no stamp -> 401 PIN_REQUIRED; website state the same before and after"},
+    {"criterion": "JRN-1021 Sales NoP5 waiver approve -> 403 like website", "name": "test_tscheck_bkalife_owner_app.py::test_nop5_waiver_approve_403_same_as_website", "lane": "backend", "status": "passed", "evidence": "POST app /sales/waivers/{id}/approve -> 403; website POST /api/waivers/{id}/approve as the same person -> 403; nothing changed"},
+    {"criterion": "JRN-1022/1024 reads equal website (Owner)", "name": "test_tscheck_bkalife_owner_app.py::test_reads_equal_website[owner]", "lane": "backend", "status": "passed", "evidence": "3 Active KKT bookings: app booking read (incl. agreement_revisions) == website read except next_part; waivers per booking equal; refunds list equal"},
+    {"criterion": "JRN-1022/1024 reads equal website (Sales NoP5)", "name": "test_tscheck_bkalife_owner_app.py::test_reads_equal_website[nop5]", "lane": "backend", "status": "passed", "evidence": "same comparison as ZZ App Sales NoP5: equal; waivers 403 on both"},
+    {"criterion": "Q-1574 P5 secrecy on new reads", "name": "test_tscheck_bkalife_owner_app.py::test_p5_secrecy", "lane": "backend", "status": "passed", "evidence": "NoP5 app P5 keys are within the website's for the same person (booking read shows the split on both, by product rule; see notes). Refunds: none extra. Waivers: 403 on both. Owner sees cash_agreed"},
+    {"criterion": "Old track file updated to capabilities", "name": "test_tscheck_apt_owner_app_track.py", "lane": "backend", "status": "passed", "evidence": "4/4 passed: version>=12.0.1, no-key 401, sort, 3377 readable (Cancelled)"},
+    {"criterion": "Website unchanged: booking detail", "name": "bkalife-website-booking-detail-unchanged", "lane": "browser", "status": "passed", "evidence": "admin@kkt.in via preview URL; BK-2627-3284 detail with booking-actions + agreement-card; Bills tab shows waivers-panel; 0 console errors; no write clicked"},
+    {"criterion": "Expo app still loads", "name": "bkalife-expo-cover-loads", "lane": "browser", "status": "passed", "evidence": "expo preview shows the Hindu deity cover 'Shri Ram' + 'Link this phone'; no red error screen"}
+  ]
+}

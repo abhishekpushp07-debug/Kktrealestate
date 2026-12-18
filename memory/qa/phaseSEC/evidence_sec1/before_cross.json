@@ -1,0 +1,7 @@
+{
+ "status": 404,
+ "code": "NOT_FOUND",
+ "detail": "One or more flats not found",
+ "written": false,
+ "verdict": "closed"
+}

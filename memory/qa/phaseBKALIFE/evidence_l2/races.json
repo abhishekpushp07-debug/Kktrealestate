@@ -1,0 +1,58 @@
+{
+ "races": {
+  "phone_phone": 50,
+  "phone_web": 50,
+  "double": 0,
+  "two_200": 0,
+  "replays": 100,
+  "replay_bad": 0,
+  "no_200": 0,
+  "answers": {
+   "[200, 409]": 100
+  },
+  "PASS": true
+ },
+ "gaps": {
+  "series": {
+   "bookings:BK-2627": {
+    "made": 54,
+    "first": 3378,
+    "last": 3431,
+    "unique": true,
+    "gaps": []
+   },
+   "customers:CUST-2627": {
+    "made": 55,
+    "first": 8069,
+    "last": 8123,
+    "unique": true,
+    "gaps": []
+   },
+   "demands:DM-2627": {
+    "made": 186,
+    "first": 25713,
+    "last": 25898,
+    "unique": true,
+    "gaps": []
+   },
+   "waivers:WV-2627": {
+    "made": 114,
+    "first": 106,
+    "last": 219,
+    "unique": true,
+    "gaps": []
+   },
+   "waivers:CN-2627": {
+    "made": 110,
+    "first": 71,
+    "last": 180,
+    "unique": true,
+    "gaps": []
+   }
+  },
+  "made": 519,
+  "PASS": true
+ },
+ "receipts": {},
+ "PASS": true
+}

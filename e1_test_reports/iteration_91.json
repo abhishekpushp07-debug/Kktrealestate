@@ -1,0 +1,25 @@
+{
+ "iteration": 91,
+ "phase": "SEC (P15) + release 12.2.0",
+ "passed": 10, "failed": 0, "retest_needed": false,
+ "bugs": [],
+ "notes": [
+  "Health build: started at c2d7c225, mid-run reloaded to 20235af8 (docs-only commit 'docs: 12.2.0 note - OB2 stamp' on top of c2d7c225). Version 12.2.0 both times. Test accepts both.",
+  "Existing test_tscheck_apt_owner_app_track.py already capability-based (version >= 12.0.1); unchanged, passes.",
+  "Fixtures created (TS7202 only, via website APIs): role 'tscheck-sec1-scope role' (all permissions except admin./settings./ownerapp.), user tscheck-sec1-scope@tscheck.in / Tscheck@Sec1x scoped to Q02H2 only (865079ee...). 'Other project' = Q02H1. Plus one inactive notice titled 'x' on Q02H2 (manual in-scope cross-check: POST /api/notices for own project -> 201, other project -> 404). No KKT writes.",
+  "Browser checks ran against the preview URL (localhost:3000 does not proxy /api - login there gives 404)."
+ ],
+ "action_items": [],
+ "checks": [
+  {"criterion":"Release served","name":"test_tscheck_r1220_release.py::test_health_release","lane":"backend","status":"passed","evidence":"GET /api/health -> 200 version 12.2.0 build 20235af8 (was c2d7c225 before a docs-only reload)"},
+  {"criterion":"JRN-1092 SEC1 out-of-scope -> 404","name":"test_tscheck_sec1_scope.py (credit-note, 6 reads, writes)","lane":"backend","status":"passed","evidence":"Q02H2-only user: GET /waivers/{Q02H1 waiver}/credit-note.pdf 404 (owner 200); upcoming-dues/files/waiver-register/reminder-log/demands-calendar/visits-availability ?project_id=Q02H1 -> 404 or no Q02H1 rows; POST payment-plan-assignments, site-visits, notices for Q02H1 -> 404, owner lists show nothing new"},
+  {"criterion":"JRN-1093 SEC1 in-scope unchanged (API)","name":"test_tscheck_sec1_scope.py::test_reads_own_project_200","lane":"backend","status":"passed","evidence":"same routes ?project_id=Q02H2 -> 200; demands calendar body equals the owner's; availability has days"},
+  {"criterion":"JRN-1093 SEC1 in-scope unchanged (website)","name":"sec1-scope-user-pages-load","lane":"browser","status":"passed","evidence":"Payment plans, Site visits, Notices, Documents/Files, Waiver register load for the scoped user; no 403/404/5xx API (excl. known site-reports/me 404 for non-KKT), no error toast"},
+  {"criterion":"TRF1/TRF1R flat label (API)","name":"test_tscheck_r1220_release.py::test_trf1_flat_label","lane":"backend","status":"passed","evidence":"BK-2627-3380 flat_snapshot C-1103, BK-2627-3381 C-1202; detail and flat agree"},
+  {"criterion":"TRF1/TRF1R flat label (website)","name":"trf1-flat-label-list-and-detail","lane":"browser","status":"passed","evidence":"list card and booking detail show C-1103 / C-1202"},
+  {"criterion":"AGR1","name":"test_tscheck_r1220_release.py::test_agr1_*","lane":"backend","status":"passed","evidence":"ZZ App Test 5 agreement_signed = 'Mark the agreement done on the Agreement desk, with the signed copy'; non-p5_first BK-2627-3249 (billing_rule None) agreement_signed = null"},
+  {"criterion":"UPL1 cap","name":"test_tscheck_r1220_release.py::test_upl1_*","lane":"backend","status":"passed","evidence":"PUT 5 MB random Bearer -> 401; 5 MB + 2 KB -> 413 PAYLOAD_TOO_LARGE; POST 3 MB /owner-app/v1/sales/payments -> 413"},
+  {"criterion":"Website regression smoke","name":"r9-kkt-regression-smoke + r122-kkt-smoke-screens","lane":"browser","status":"passed","evidence":"Home, Bookings list, booking detail, Customers, Sales grid (/inventory/building), Reports Outstanding, Universal: no 5xx, no page errors, no error toast"},
+  {"criterion":"Expo app loads","name":"bkalife-expo-cover-loads","lane":"browser","status":"passed","evidence":"expo preview cover shown, no red screen"}
+ ]
+}

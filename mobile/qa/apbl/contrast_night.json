@@ -1,0 +1,45 @@
+{
+ "contrast": {
+  "night_390_list": [
+   33,
+   0
+  ],
+  "night_390_detail": [
+   36,
+   0
+  ],
+  "night_390_detail_lower": [
+   25,
+   0
+  ],
+  "night_390_actions": [
+   21,
+   0
+  ],
+  "night_360_list": [
+   32,
+   0
+  ],
+  "night_360_detail": [
+   36,
+   0
+  ],
+  "night_360_detail_lower": [
+   27,
+   0
+  ],
+  "night_1024_list": [
+   50,
+   0
+  ],
+  "night_1024_detail": [
+   53,
+   0
+  ],
+  "night_1024_detail_lower": [
+   36,
+   0
+  ]
+ },
+ "fails": {}
+}

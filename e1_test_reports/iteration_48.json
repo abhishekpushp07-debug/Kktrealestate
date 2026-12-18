@@ -1,0 +1,56 @@
+{
+  "iteration": 48,
+  "phase": "A1 full (FIN-1..5, exports, leak scan, due fixes)",
+  "passed": 22,
+  "failed": 1,
+  "retest_needed": true,
+  "bugs": [
+    {
+      "severity": "medium",
+      "criterion": "JRN-419 Royal PDF and Excel",
+      "title": "FIN PDF export has no 'Page x of y' footer and does not print the filters that were applied",
+      "evidence": "POST /api/powerful/fin/FIN-1/export/pdf filters={projects:[Shree Ganesh Heights]} -> 200. Text pulled from the PDF (pypdf): every page footer reads only 'Page 1' / 'Page 2' (FIN-1 and FIN-4 have 2 pages each), not 'Page 1 of 2'. The header reads 'FIN-1 · Money Position / Where is all our money right now? · As of 2026-11-28' and never names the applied filter. The word 'filter' does not appear anywhere in reports_powerful/export.py, and line 133 draws only f\"Page {n}\". Everything else in the PDF is fine: ₹ glyph, 'Ties to ledger ✓', the insights and the royal tables are all there."
+    },
+    {
+      "severity": "low",
+      "criterion": "environment (dev only)",
+      "title": "Backend hot-reload hangs for good once the export process pool has started",
+      "evidence": "After any FIN export has run, saving any .py file under /app/backend makes the WatchFiles reload hang: GET /api/health times out (curl 000) until you run supervisorctl restart. `ps` shows the old uvicorn worker 'Finished' but still alive, waiting on its child multiprocessing spawn process (the export pool is not a daemon and is never shut down). Seen 3 times in this run. I restarted the backend each time and touched no code. This can break the main agent's own edit loop. Fix: shut the pool down in the lifespan shutdown, or make its workers daemons."
+    }
+  ],
+  "action_items": [
+    {
+      "type": "note",
+      "detail": "The briefing's figures are 10x off: it says Balance due ₹1,36,70,77,140 and Net position ₹1,35,47,43,220. The API returns due 13670771400 paise and net 13547432200 paise before my receipt, which is ₹13,67,07,714 and ₹13,54,74,322. The screen shows the same: 'Balance|due: ₹13,67,07,714.00' and FIN-5 '₹13.67 Cr = FIN-1 Balance due'. They match the Outstanding ageing total, the FIN-3 total and the sum of Customers total_due. The app is consistent; the numbers in the briefing/report are a typo."
+    },
+    {
+      "type": "note",
+      "detail": "Data was restored between iterations. Iteration 47's tscheck receipt KKT/2627/51464 no longer exists (404, and Mongo has 0 rows with remarks tscheck*). So I recorded the 1 allowed receipt: KKT/2627/51465, ₹1,000 UPI, Account, payment id ac5a8999-... (in e1_tests/tscheck_a1_receipt.json). It produced its own GST invoice, so FIN-4 now shows 5 invoices; the test leaves that invoice out and the 4 seed invoices still carry ₹22,162. Billed has also moved from 51817287400 to 51506027300 paise. I updated the hardcoded values in the iteration-47 tests and checks (a1-fin1-opens-ties-ledger, a1-fin3-dues-ageing, a1-drill-and-asof) to the restored data."
+    },
+    {
+      "type": "note",
+      "detail": "X-Fin-Rows straight after the receipt write: FIN-1 1/85, FIN-3 1/85, FIN-5 1/85 (one row recomputed). FIN-2 returns 0/0 because it is not a per-booking read model; the test allows this. All four totals moved by exactly ₹1,000."
+    }
+  ],
+  "checks": [
+    {"criterion": "Regression FIN-1/2/3 + Balance due gross", "name": "test_tscheck_a1_fin1_ties.py + test_tscheck_a1_fin3.py + asof/drill/filters/account_only/payment_refresh (iteration 47 suite)", "lane": "backend", "status": "passed", "evidence": "13 tests passed. FIN-1 due == Σ /reports/outstanding ageing (13670671400) and net == due - advance (123339200). The ties include 'Net position (due − advance) … = Balance due − Advance held ✓'. meta lists FIN-1..5."},
+    {"criterion": "Regression FIN-1/2/3 + Balance due gross", "name": "a1-fin1-opens-ties-ledger", "lane": "browser", "status": "passed", "evidence": "Ties to ledger ✓; billed 51,50,60,273; 'Balance|due: ₹13,67,06,714.00'; Advance held cube shows net position ₹13.55 Cr; 'Net position (due − advance) ₹13,54,7x,xxx.00 = Balance due − Advance held'."},
+    {"criterion": "Regression FIN-1/2/3", "name": "a1-fin2-collections-cheques", "lane": "browser", "status": "passed", "evidence": "Day book, custom From/To, SBI 7890 filter, cheques KKT/2627/51364 and bounced 29585/29587 all OK"},
+    {"criterion": "Regression FIN-1/2/3", "name": "a1-fin3-dues-ageing", "lane": "browser", "status": "passed", "evidence": "Total due 13.67 Cr (= FIN-1), 90+ band 11 bookings ₹1.37 Cr"},
+    {"criterion": "Regression FIN-1/2/3", "name": "a1-drill-and-asof", "lane": "browser", "status": "passed", "evidence": "Drill sum = cube; FIN-1 and FIN-3 as of 31 Mar 2026 both show 2.01 Cr"},
+    {"criterion": "Regression FIN-1/2/3", "name": "a1-fin1-filters-saved-view", "lane": "browser", "status": "passed", "evidence": "Project filter and tscheck saved view work"},
+    {"criterion": "JRN-416 FIN-4 GST Register", "name": "test_tscheck_a1_fin4_gst.py", "lane": "backend", "status": "passed", "evidence": "admin and accounts.ao: account_only=true, no p5; cgst+sgst+igst=gst=Σinvoice gst=Σrates gst; 4 seed invoices at 1 % = ₹22,162; 40 Voided gaps, all 'tester residue'; rate drill sum = gst"},
+    {"criterion": "JRN-416 FIN-4 GST Register", "name": "a1-fin4-gst-register", "lane": "browser", "status": "passed", "evidence": "390 px. Account badge shown. Tabs Overview/Invoices/Rates/Series check. GST ₹22,162 = CGST ₹11,081 + SGST ₹11,081. Series check lists KKT/INV/2627/00005… Voided 'tester residue'. No P5 text, no sideways scroll."},
+    {"criterion": "JRN-417 FIN-5 Forecast", "name": "test_tscheck_a1_fin5_forecast.py", "lane": "backend", "status": "passed", "evidence": "name 'Forecast'; billed == FIN-1 due and expected == FIN-1 notbilled; Σmonths equal both totals; 'Not yet scheduled — no planned date' expected == unscheduled (~1.86 Cr); every dated stage has a basis"},
+    {"criterion": "JRN-417 FIN-5 Forecast", "name": "a1-fin5-forecast", "lane": "browser", "status": "passed", "evidence": "Tabs Overview/By month/By project/Stages. Billed unpaid ₹13.67 Cr '= FIN-1 Balance due'; Expected ₹7.24 Cr '= FIN-1 Not yet billed'; Not yet scheduled ₹1.86 Cr; Stages 'Placed on the stage plan's date; no date is guessed'. The word 'cash' does not appear."},
+    {"criterion": "JRN-419 Royal PDF and Excel", "name": "test_tscheck_a1_exports.py", "lane": "backend", "status": "failed", "evidence": "test_exports_open_and_match PASSED: FIN-1 and FIN-4 as admin, FIN-2 as accounts.ao. PDFs open with ₹, Ties to ledger and the insights. Excel has Summary + one sheet per table, ₹ number formats and the screen totals. Repeat downloads < 1 s. The accounts.ao files contain no p5/cash/counter. test_pdf_shows_filters_and_page_of FAILED: footer shows 'Page N' only and the applied filters are not printed."},
+    {"criterion": "JRN-419 Royal PDF and Excel", "name": "a1-exports-download-open", "lane": "browser", "status": "passed", "evidence": "UI downloads: FIN-1 pdf 93.6 KB %PDF, xlsx 10.5 KB PK; FIN-4 pdf 87.8 KB, xlsx 8.9 KB. Repeat download 123-174 ms."},
+    {"criterion": "Refunds owed + Home-loan drills", "name": "test_tscheck_a1_refund_loan.py", "lane": "backend", "status": "passed", "evidence": "refund drill sum == refunds_owed == 280134100 (BK-2526-3886 Madhu Thakur B-304); FIN-2 1-31 Oct loan == 192071600 == Σ LOAN_DISBURSEMENT drill rows"},
+    {"criterion": "Refunds owed + Home-loan drills", "name": "a1-refunds-loan-drills", "lane": "browser", "status": "passed", "evidence": "Refunds drill: 1 booking, Madhu Thakur · B-304 BK-2526-3886 ₹28.01 L. FIN-2 2026-10-01 → 2026-10-31: Home-loan ₹19.21 L, 22 rows."},
+    {"criterion": "Due fixes on classic screens", "name": "test_tscheck_a1_due_fixes.py", "lane": "backend", "status": "passed", "evidence": "Every customer's total_due_paise == Σ FIN-3 rows for that customer, and Σ == FIN-1 due. Completed bookings that owe are listed. Home FY due_vs_received due == its register drill total. Statement PDF balance for 3 debtors == FIN-3 due (no double count)."},
+    {"criterion": "Due fixes on classic screens", "name": "a1-customers-due-no-double", "lane": "browser", "status": "passed", "evidence": "Kavita Sinha V9 (BK-2526-3856): '₹4.9 L due', 'Collect ₹4.9 L' (= FIN-3 49000000 paise). No doubled ₹9.8 L."},
+    {"criterion": "JRN-413/420 P5 leak + refresh", "name": "test_tscheck_a1_leak_refresh.py", "lane": "backend", "status": "passed", "evidence": "accounts.ao: FIN-1..5 payloads and 'all' drills contain no p5/cash/counter. The one tscheck receipt KKT/2627/51465 moved FIN-1 received, FIN-2 collected, FIN-3 due and FIN-5 billed by exactly 100000 paise. X-Fin-Rows 1/85."},
+    {"criterion": "JRN-413/420 P5 leak", "name": "a1-account-only-no-p5", "lane": "browser", "status": "passed", "evidence": "accounts.ao on FIN-1..5 screens and drills: SCREEN [] API [] (no P5 hits). One console 403 was expected (an admin-only resource)."},
+    {"criterion": "Phone 390 px all FIN tabs", "name": "a1-phone-390-cards-no-hscroll", "lane": "browser", "status": "passed", "evidence": "All tabs of FIN-1..5: scrollWidth 390 = clientWidth, HSCROLL []. Filter sheet and drill sheet are full width and visible. Tower jewels Royal Teal/Ruby/Indigo/Copper are distinct."}
+  ]
+}

@@ -1,0 +1,32 @@
+{
+ "jrn": "JRN-1103",
+ "booking": "BK-2627-3379",
+ "result": "BLOCKED by the fixture: the website's agreement card rule is p5_first, so the old agreement-signed route needs the signed paper (website and app refuse alike)",
+ "app_attempt": {
+  "route": "POST /owner-app/v1/sales/bookings/{id}/agreement-signed {mode:'In person', signed_on:'2026-12-17'} + PIN",
+  "answer": "422 VALIDATION_ERROR 'Upload the signed agreement copy to mark the agreement done'",
+  "app_text": "This booking needs the signed agreement copy first. Mark it done on the website, in the Agreement card.",
+  "form_kept": true,
+  "screens": [
+   "jrn1103_signed_form.jpeg",
+   "jrn1103_signed_summary.jpeg",
+   "jrn1103_signed_pin.jpeg",
+   "jrn1103_signed_done.jpeg"
+  ]
+ },
+ "nothing_written": {
+  "version": 1,
+  "plan_acceptance": {
+   "accepted_on": "2026-12-17",
+   "accepted_by_user_id": "339d6c4e-ea55-4f63-b4cf-1b9578080796",
+   "mode": "In person"
+  },
+  "history_agreement_rows": 0
+ },
+ "website_agreement_card": {
+  "rule": "p5_first",
+  "status": "Ready for agreement",
+  "can_override": true
+ },
+ "correct_signed_actions_reason": "The agreement is not marked signed yet"
+}

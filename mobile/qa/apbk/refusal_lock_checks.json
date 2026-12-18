@@ -1,0 +1,17 @@
+{
+ "rewritten_keys": [
+  "2823b901-c97d-47c3-9592-6c3bc0c9e9ac"
+ ],
+ "taken_text": "This flat was just taken.",
+ "back_to_building_shown": 1,
+ "lock_injected": "5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+ "cover_after_lock": 0,
+ "after_unlock_step": "Step 1 of 3 \u00b7 Who",
+ "draft_customer_after_unlock": 0,
+ "contrast": {
+  "glass_390_just_taken": [
+   16,
+   0
+  ]
+ }
+}

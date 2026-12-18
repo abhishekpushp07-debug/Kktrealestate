@@ -1,0 +1,13 @@
+_ test_a_known_person_s_sign_in_entry_shows_itself_their_changes_and_sign_ins[failed] _
+E   assert 'har1-failed-abac620b-02be-4b2a-9ae1-c50719758b92' in ['har1-nobody-c429bdbc-88ea-4fee-ac13-37ceca8a450e']
+    assert {rows["change"], rows["in"], rows["out"], rows["failed"]} <= set(got)
+E     'har1-failed-a48236b8-1255-479e-9272-56537b55fd8a'
+__________ test_an_unknown_person_s_failed_sign_in_shows_only_itself ___________
+tests/test_ha_r1_around.py:68: in test_an_unknown_person_s_failed_sign_in_shows_only_itself
+FAILED tests/test_ha_r1_around.py::test_a_known_person_s_sign_in_entry_shows_itself_their_changes_and_sign_ins[in]
+FAILED tests/test_ha_r1_around.py::test_a_known_person_s_sign_in_entry_shows_itself_their_changes_and_sign_ins[out]
+FAILED tests/test_ha_r1_around.py::test_a_known_person_s_sign_in_entry_shows_itself_their_changes_and_sign_ins[failed]
+FAILED tests/test_ha_r1_around.py::test_a_change_entry_also_shows_that_person_s_sign_ins
+FAILED tests/test_ha_r1_around.py::test_an_unknown_person_s_failed_sign_in_shows_only_itself
+5 failed, 1 warning in 1.61s
+EXIT 1

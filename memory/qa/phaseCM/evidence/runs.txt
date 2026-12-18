@@ -1,0 +1,10 @@
+t1_sa: 1 failed, 1 warning in 268.13s (0:04:28) | EXIT 1
+t2_sa: 1 passed, 1 warning in 261.12s (0:04:21) | EXIT 0
+t3_sa: 1 passed, 1 warning in 262.12s (0:04:22) | EXIT 0
+t4_sa: 1 passed, 1 warning in 263.08s (0:04:23) | EXIT 0
+t5_sa: 1 failed, 1 warning in 78.58s (0:01:18) | EXIT 1
+t6_sa:  | EXIT 4
+t7_sa: 1 passed, 1 warning in 264.10s (0:04:24) | EXIT 0
+t8_sa: 1 passed, 1 warning in 262.62s (0:04:22) | EXIT 0
+t9_sa: 1 passed, 1 warning in 261.95s (0:04:21) | EXIT 0
+t10_sa: 1 passed, 1 warning in 262.12s (0:04:22) | EXIT 0

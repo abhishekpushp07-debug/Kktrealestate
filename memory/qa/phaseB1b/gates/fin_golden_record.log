@@ -1,0 +1,3 @@
+dumped 396 FIN entries -> /root/kkt_golden/fin_base.json.gz
+dumped 396 FIN entries -> /root/kkt_golden/fin_base2.json.gz
+noise: 0 paths (0 values) -> /root/kkt_golden/fin_noise.json

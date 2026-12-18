@@ -1,0 +1,13 @@
+dr-xr-xr-x  5 root root 4096 Dec  5 17:09 /root/old_wt
+dr-xr-xr-x 13 root root 4096 Dec  4 17:17 /root/old_wt/bk2wt
+dr-xr-xr-x 13 root root 4096 Dec  4 20:54 /root/old_wt/oa1wt
+dr-xr-xr-x 13 root root 4096 Dec  5 00:17 /root/old_wt/oa2wt
+files/dirs with any write bit: 0
+try as root: echo x >> /root/old_wt/oa2wt/README.md (root has CAP_DAC_OVERRIDE, chattr +i not permitted in this container)
+sh: 1: cannot create /root/old_wt/oa2wt/README.md: Permission denied
+SEAL OK: 18958 files unchanged
+-rw-r--r-- 1 root root 153561753 Dec  5 17:12 /root/gr/kkt_branches.bundle
+4
+da3836645a6308157dad9edf5736d7820f34025b refs/tags/phase-oa2
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1

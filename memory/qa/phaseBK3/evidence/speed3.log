@@ -1,0 +1,11 @@
+rounds 24 · users 10 · 175 s
+bookings list        n 240/240  p50 453.6 → 452.0 (-0.4%)  p95 476.8 → 492.5 (+3.3%)  errors 0/0
+booking detail       n 240/240  p50 93.5 → 91.3 (-2.4%)  p95 113.1 → 104.3 (-7.8%)  errors 0/0
+project page         n 240/240  p50 121.6 → 122.0 (+0.3%)  p95 134.5 → 140.3 (+4.3%)  errors 0/0
+inventory grid       n 240/240  p50 74.1 → 74.5 (+0.5%)  p95 86.3 → 97.0 (+12.4%)  errors 0/0
+Home                 n 240/240  p50 160.9 → 154.6 (-3.9%)  p95 214.3 → 206.6 (-3.6%)  errors 0/0
+reports hub          n 240/240  p50 369.8 → 370.7 (+0.2%)  p95 391.5 → 403.8 (+3.1%)  errors 0/0
+booking wizard grid  n 240/240  p50 68.1 → 69.1 (+1.5%)  p95 517.0 → 730.6 (+41.3%)  errors 0/0
+sign-in              n 240/240  p50 2282.0 → 2283.3 (+0.1%)  p95 2321.1 → 2298.5 (-1.0%)  errors 0/0
+{ ok: 1, dropped: 'kkt_r3ab_r2' }
+{ ok: 1, dropped: 'kkt_r3ab_cur' }

@@ -1,0 +1,12 @@
+# default uvicorn 0.25 (keep-alive 5 s)
+call 1: HTTP/1.1 200 OK; call 2 (/slow 6 s): DROPPED (connection closed without response) after 5051 ms
+call 1: HTTP/1.1 200 OK; call 2 (/slow 6 s): DROPPED (connection closed without response) after 5051 ms
+call 1: HTTP/1.1 200 OK; call 2 (/slow 4.9 s): HTTP/1.1 200 OK after 4952 ms
+call 1: HTTP/1.1 200 OK; call 2 (/slow 6 s): HTTP/1.1 200 OK after 6001 ms
+# --timeout-keep-alive 75
+call 1: HTTP/1.1 200 OK; call 2 (/slow 6 s): HTTP/1.1 200 OK after 6052 ms
+# env UVICORN_TIMEOUT_KEEP_ALIVE=75
+call 1: HTTP/1.1 200 OK; call 2 (/slow 6 s): HTTP/1.1 200 OK after 6052 ms
+# uvicorn 0.27.1 (PR 2243), keep-alive 5 s
+call 1: HTTP/1.1 200 OK; call 2 (/slow 6 s): HTTP/1.1 200 OK after 6051 ms
+call 1: HTTP/1.1 200 OK; call 2 (/slow 6 s): HTTP/1.1 200 OK after 6051 ms

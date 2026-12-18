@@ -1,0 +1,30 @@
+{
+ "theme": "night",
+ "w": 360,
+ "duplicate_text": "Already a customer: ZZ App Test 1\nUse this one",
+ "picked": "Priya Thakur\n+919431024614",
+ "reason_required_text": "Enter the discount reason",
+ "list": 4751300,
+ "breakdown": "Discount\n₹1,00,000\nFlat value\n₹46,51,300\nOther charges\n₹15,000\nTotal before GST\n₹48,23,800\nP5 mode\n₹0\nAccount\n₹48,23,800\nGST\n₹2,41,190\nAgreement value\n₹50,64,990\nP5 total\n₹0\nTotal deal value\n₹50,64,990",
+ "summary": "Flat\nC-1004\nCustomer\nPriya Thakur\nAgreement value\n₹50,64,990\nTotal deal value\n₹50,64,990\nBooking date\n2026-12-16\nConfirm with PIN",
+ "p5_words": {},
+ "contrast": {
+  "night_360_who": [
+   7,
+   0
+  ],
+  "night_360_who_duplicate": [
+   11,
+   0
+  ],
+  "night_360_price": [
+   27,
+   0
+  ],
+  "night_360_confirm": [
+   13,
+   0
+  ]
+ },
+ "contrast_fails": {}
+}

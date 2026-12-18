@@ -1,0 +1,161 @@
+{
+ "p5": {
+  "p5": {
+   "checked": 76,
+   "equal": 76,
+   "extra": [],
+   "unequal": [],
+   "PASS": true
+  },
+  "deny": {
+   "rows": [
+    {
+     "route": "transfer",
+     "stamp": [
+      [
+       401,
+       "PIN_REQUIRED"
+      ],
+      [
+       401,
+       "PIN_REQUIRED"
+      ]
+     ],
+     "sales": [
+      403,
+      403,
+      true
+     ],
+     "other_project": [
+      404,
+      404,
+      true
+     ]
+    },
+    {
+     "route": "swap",
+     "stamp": [
+      [
+       401,
+       "PIN_REQUIRED"
+      ],
+      [
+       401,
+       "PIN_REQUIRED"
+      ]
+     ],
+     "sales": [
+      403,
+      403,
+      true
+     ],
+     "other_project": [
+      404,
+      404,
+      true
+     ]
+    },
+    {
+     "route": "complete",
+     "stamp": [
+      [
+       401,
+       "PIN_REQUIRED"
+      ],
+      [
+       401,
+       "PIN_REQUIRED"
+      ]
+     ],
+     "sales": [
+      409,
+      409,
+      true
+     ],
+     "other_project": [
+      404,
+      404,
+      true
+     ]
+    },
+    {
+     "route": "refund_pay",
+     "stamp": [
+      [
+       401,
+       "PIN_REQUIRED"
+      ],
+      [
+       401,
+       "PIN_REQUIRED"
+      ]
+     ],
+     "sales": [
+      403,
+      403,
+      true
+     ],
+     "other_project": [
+      404,
+      404,
+      true
+     ]
+    }
+   ],
+   "written": 0,
+   "PASS": true
+  },
+  "PASS": true
+ },
+ "gaps": {
+  "series": {
+   "bookings:BK-2627": {
+    "made": 22,
+    "first": 3378,
+    "last": 3399,
+    "unique": true,
+    "gaps": []
+   },
+   "customers:CUST-2627": {
+    "made": 22,
+    "first": 8069,
+    "last": 8090,
+    "unique": true,
+    "gaps": []
+   },
+   "demands:DM-2627": {
+    "made": 44,
+    "first": 25713,
+    "last": 25756,
+    "unique": true,
+    "gaps": []
+   },
+   "refunds:RF-2627": {
+    "made": 5,
+    "first": 1005,
+    "last": 1009,
+    "unique": true,
+    "gaps": []
+   },
+   "payments:KKT-2627": {
+    "made": 5,
+    "first": 51474,
+    "last": 51478,
+    "unique": true,
+    "gaps": []
+   }
+  },
+  "made": 98,
+  "PASS": true
+ },
+ "receipts": {
+  "KKT-2627": {
+   "made": 5,
+   "first": 51474,
+   "last": 51478,
+   "unique": true,
+   "gaps": []
+  }
+ },
+ "PASS": true
+}

@@ -1,0 +1,389 @@
+{
+ "bookings": 10,
+ "kinds": 5,
+ "files": 50,
+ "absent": 0,
+ "different": 0,
+ "rows": [
+  {
+   "booking": "1ffeff39",
+   "kind": "cost_sheet",
+   "web_status": 200,
+   "app_bytes": 69386,
+   "same_text": true,
+   "note": "Saved as cost-sheet-BK-2627-3284.pdf \u00b7 PDF \u00b7 68 KB"
+  },
+  {
+   "booking": "1ffeff39",
+   "kind": "allotment",
+   "web_status": 200,
+   "app_bytes": 72647,
+   "same_text": true,
+   "note": "Saved as allotment-BK-2627-3284.pdf \u00b7 PDF \u00b7 71 KB"
+  },
+  {
+   "booking": "1ffeff39",
+   "kind": "statement",
+   "web_status": 200,
+   "app_bytes": 71854,
+   "same_text": true,
+   "note": "Saved as statement-BK-2627-3284.pdf \u00b7 PDF \u00b7 70 KB"
+  },
+  {
+   "booking": "474b83ec",
+   "kind": "cost_sheet",
+   "web_status": 200,
+   "app_bytes": 69272,
+   "same_text": true,
+   "note": "Saved as cost-sheet-BK-2627-3286.pdf \u00b7 PDF \u00b7 68 KB"
+  },
+  {
+   "booking": "474b83ec",
+   "kind": "allotment",
+   "web_status": 200,
+   "app_bytes": 72529,
+   "same_text": true,
+   "note": "Saved as allotment-BK-2627-3286.pdf \u00b7 PDF \u00b7 71 KB"
+  },
+  {
+   "booking": "474b83ec",
+   "kind": "statement",
+   "web_status": 200,
+   "app_bytes": 71825,
+   "same_text": true,
+   "note": "Saved as statement-BK-2627-3286.pdf \u00b7 PDF \u00b7 70 KB"
+  },
+  {
+   "booking": "58498c3c",
+   "kind": "cost_sheet",
+   "web_status": 200,
+   "app_bytes": 69272,
+   "same_text": true,
+   "note": "Saved as cost-sheet-BK-2627-3285.pdf \u00b7 PDF \u00b7 68 KB"
+  },
+  {
+   "booking": "58498c3c",
+   "kind": "allotment",
+   "web_status": 200,
+   "app_bytes": 72540,
+   "same_text": true,
+   "note": "Saved as allotment-BK-2627-3285.pdf \u00b7 PDF \u00b7 71 KB"
+  },
+  {
+   "booking": "58498c3c",
+   "kind": "statement",
+   "web_status": 200,
+   "app_bytes": 71845,
+   "same_text": true,
+   "note": "Saved as statement-BK-2627-3285.pdf \u00b7 PDF \u00b7 70 KB"
+  },
+  {
+   "booking": "dc1b6999",
+   "kind": "cost_sheet",
+   "web_status": 200,
+   "app_bytes": 69267,
+   "same_text": true,
+   "note": "Saved as cost-sheet-BK-2627-3293.pdf \u00b7 PDF \u00b7 68 KB"
+  },
+  {
+   "booking": "dc1b6999",
+   "kind": "allotment",
+   "web_status": 200,
+   "app_bytes": 72578,
+   "same_text": true,
+   "note": "Saved as allotment-BK-2627-3293.pdf \u00b7 PDF \u00b7 71 KB"
+  },
+  {
+   "booking": "dc1b6999",
+   "kind": "statement",
+   "web_status": 200,
+   "app_bytes": 71950,
+   "same_text": true,
+   "note": "Saved as statement-BK-2627-3293.pdf \u00b7 PDF \u00b7 70 KB"
+  },
+  {
+   "booking": "7009ee38",
+   "kind": "cost_sheet",
+   "web_status": 200,
+   "app_bytes": 69521,
+   "same_text": true,
+   "note": "Saved as cost-sheet-BK-2627-3254.pdf \u00b7 PDF \u00b7 68 KB"
+  },
+  {
+   "booking": "7009ee38",
+   "kind": "allotment",
+   "web_status": 200,
+   "app_bytes": 76425,
+   "same_text": true,
+   "note": "Saved as allotment-BK-2627-3254.pdf \u00b7 PDF \u00b7 75 KB"
+  },
+  {
+   "booking": "7009ee38",
+   "kind": "statement",
+   "web_status": 200,
+   "app_bytes": 77241,
+   "same_text": true,
+   "note": "Saved as statement-BK-2627-3254.pdf \u00b7 PDF \u00b7 75 KB"
+  },
+  {
+   "booking": "5937645b",
+   "kind": "cost_sheet",
+   "web_status": 200,
+   "app_bytes": 69518,
+   "same_text": true,
+   "note": "Saved as cost-sheet-BK-2627-3253.pdf \u00b7 PDF \u00b7 68 KB"
+  },
+  {
+   "booking": "5937645b",
+   "kind": "allotment",
+   "web_status": 200,
+   "app_bytes": 76711,
+   "same_text": true,
+   "note": "Saved as allotment-BK-2627-3253.pdf \u00b7 PDF \u00b7 75 KB"
+  },
+  {
+   "booking": "5937645b",
+   "kind": "statement",
+   "web_status": 200,
+   "app_bytes": 78079,
+   "same_text": true,
+   "note": "Saved as statement-BK-2627-3253.pdf \u00b7 PDF \u00b7 76 KB"
+  },
+  {
+   "booking": "f0dc77ad",
+   "kind": "cost_sheet",
+   "web_status": 200,
+   "app_bytes": 69517,
+   "same_text": true,
+   "note": "Saved as cost-sheet-BK-2627-3252.pdf \u00b7 PDF \u00b7 68 KB"
+  },
+  {
+   "booking": "f0dc77ad",
+   "kind": "allotment",
+   "web_status": 200,
+   "app_bytes": 78237,
+   "same_text": true,
+   "note": "Saved as allotment-BK-2627-3252.pdf \u00b7 PDF \u00b7 76 KB"
+  },
+  {
+   "booking": "f0dc77ad",
+   "kind": "statement",
+   "web_status": 200,
+   "app_bytes": 78154,
+   "same_text": true,
+   "note": "Saved as statement-BK-2627-3252.pdf \u00b7 PDF \u00b7 76 KB"
+  },
+  {
+   "booking": "03eeabea",
+   "kind": "cost_sheet",
+   "web_status": 200,
+   "app_bytes": 69536,
+   "same_text": true,
+   "note": "Saved as cost-sheet-BK-2627-3249.pdf \u00b7 PDF \u00b7 68 KB"
+  },
+  {
+   "booking": "03eeabea",
+   "kind": "allotment",
+   "web_status": 200,
+   "app_bytes": 76719,
+   "same_text": true,
+   "note": "Saved as allotment-BK-2627-3249.pdf \u00b7 PDF \u00b7 75 KB"
+  },
+  {
+   "booking": "03eeabea",
+   "kind": "statement",
+   "web_status": 200,
+   "app_bytes": 78092,
+   "same_text": true,
+   "note": "Saved as statement-BK-2627-3249.pdf \u00b7 PDF \u00b7 76 KB"
+  },
+  {
+   "booking": "a961481d",
+   "kind": "cost_sheet",
+   "web_status": 200,
+   "app_bytes": 69528,
+   "same_text": true,
+   "note": "Saved as cost-sheet-BK-2627-3251.pdf \u00b7 PDF \u00b7 68 KB"
+  },
+  {
+   "booking": "a961481d",
+   "kind": "allotment",
+   "web_status": 200,
+   "app_bytes": 78143,
+   "same_text": true,
+   "note": "Saved as allotment-BK-2627-3251.pdf \u00b7 PDF \u00b7 76 KB"
+  },
+  {
+   "booking": "a961481d",
+   "kind": "statement",
+   "web_status": 200,
+   "app_bytes": 78305,
+   "same_text": true,
+   "note": "Saved as statement-BK-2627-3251.pdf \u00b7 PDF \u00b7 76 KB"
+  },
+  {
+   "booking": "540b4eec",
+   "kind": "cost_sheet",
+   "web_status": 200,
+   "app_bytes": 69528,
+   "same_text": true,
+   "note": "Saved as cost-sheet-BK-2627-3250.pdf \u00b7 PDF \u00b7 68 KB"
+  },
+  {
+   "booking": "540b4eec",
+   "kind": "allotment",
+   "web_status": 200,
+   "app_bytes": 79270,
+   "same_text": true,
+   "note": "Saved as allotment-BK-2627-3250.pdf \u00b7 PDF \u00b7 77 KB"
+  },
+  {
+   "booking": "540b4eec",
+   "kind": "statement",
+   "web_status": 200,
+   "app_bytes": 80625,
+   "same_text": true,
+   "note": "Saved as statement-BK-2627-3250.pdf \u00b7 PDF \u00b7 79 KB"
+  },
+  {
+   "booking": "1ffeff39",
+   "kind": "demand",
+   "web_status": 200,
+   "app_bytes": 68862,
+   "same_text": true
+  },
+  {
+   "booking": "1ffeff39",
+   "kind": "receipt",
+   "web_status": 200,
+   "app_bytes": 68915,
+   "same_text": true
+  },
+  {
+   "booking": "474b83ec",
+   "kind": "demand",
+   "web_status": 200,
+   "app_bytes": 68867,
+   "same_text": true
+  },
+  {
+   "booking": "474b83ec",
+   "kind": "receipt",
+   "web_status": 200,
+   "app_bytes": 68896,
+   "same_text": true
+  },
+  {
+   "booking": "58498c3c",
+   "kind": "demand",
+   "web_status": 200,
+   "app_bytes": 68879,
+   "same_text": true
+  },
+  {
+   "booking": "58498c3c",
+   "kind": "receipt",
+   "web_status": 200,
+   "app_bytes": 68935,
+   "same_text": true
+  },
+  {
+   "booking": "dc1b6999",
+   "kind": "demand",
+   "web_status": 200,
+   "app_bytes": 68866,
+   "same_text": true
+  },
+  {
+   "booking": "dc1b6999",
+   "kind": "receipt",
+   "web_status": 200,
+   "app_bytes": 68592,
+   "same_text": true
+  },
+  {
+   "booking": "7009ee38",
+   "kind": "demand",
+   "web_status": 200,
+   "app_bytes": 68864,
+   "same_text": true
+  },
+  {
+   "booking": "7009ee38",
+   "kind": "receipt",
+   "web_status": 200,
+   "app_bytes": 68530,
+   "same_text": true
+  },
+  {
+   "booking": "5937645b",
+   "kind": "demand",
+   "web_status": 200,
+   "app_bytes": 68859,
+   "same_text": true
+  },
+  {
+   "booking": "5937645b",
+   "kind": "receipt",
+   "web_status": 200,
+   "app_bytes": 68541,
+   "same_text": true
+  },
+  {
+   "booking": "f0dc77ad",
+   "kind": "demand",
+   "web_status": 200,
+   "app_bytes": 68845,
+   "same_text": true
+  },
+  {
+   "booking": "f0dc77ad",
+   "kind": "receipt",
+   "web_status": 200,
+   "app_bytes": 68497,
+   "same_text": true
+  },
+  {
+   "booking": "03eeabea",
+   "kind": "demand",
+   "web_status": 200,
+   "app_bytes": 68877,
+   "same_text": true
+  },
+  {
+   "booking": "03eeabea",
+   "kind": "receipt",
+   "web_status": 200,
+   "app_bytes": 68508,
+   "same_text": true
+  },
+  {
+   "booking": "a961481d",
+   "kind": "demand",
+   "web_status": 200,
+   "app_bytes": 68896,
+   "same_text": true
+  },
+  {
+   "booking": "a961481d",
+   "kind": "receipt",
+   "web_status": 200,
+   "app_bytes": 68521,
+   "same_text": true
+  },
+  {
+   "booking": "540b4eec",
+   "kind": "demand",
+   "web_status": 200,
+   "app_bytes": 68890,
+   "same_text": true
+  },
+  {
+   "booking": "540b4eec",
+   "kind": "receipt",
+   "web_status": 200,
+   "app_bytes": 68543,
+   "same_text": true
+  }
+ ]
+}

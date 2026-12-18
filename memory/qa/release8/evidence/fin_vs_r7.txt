@@ -1,0 +1,2 @@
+ORDER-ONLY (same rows, tied sort keys) $.admin@kkt.in/FIN-2/1/xlsx.body.Data
+396 responses compared: 0 differences, 0 added fields, 10 order-only lists

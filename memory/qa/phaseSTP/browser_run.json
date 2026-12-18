@@ -1,0 +1,92 @@
+{
+ "privacy@360": {
+  "title": "Privacy",
+  "overflow_x": 0,
+  "api_calls": [
+   "http://127.0.0.1:3999/api/health"
+  ],
+  "posthog": [],
+  "external": [
+   "https://assets.emergent.sh/scripts/emergent-main.js"
+  ]
+ },
+ "privacy@360-locked": {
+  "title": "Privacy",
+  "overflow_x": 0,
+  "api_calls": [
+   "http://127.0.0.1:3999/api/health"
+  ],
+  "posthog": [],
+  "external": [
+   "https://assets.emergent.sh/scripts/emergent-main.js"
+  ]
+ },
+ "account-deletion@360": {
+  "title": "Account deletion",
+  "overflow_x": 0,
+  "api_calls": [
+   "http://127.0.0.1:3999/api/health"
+  ],
+  "posthog": [],
+  "external": [
+   "https://assets.emergent.sh/scripts/emergent-main.js"
+  ]
+ },
+ "account-deletion@360-locked": {
+  "title": "Account deletion",
+  "overflow_x": 0,
+  "api_calls": [
+   "http://127.0.0.1:3999/api/health"
+  ],
+  "posthog": [],
+  "external": [
+   "https://assets.emergent.sh/scripts/emergent-main.js"
+  ]
+ },
+ "login-footer@360": "http://127.0.0.1:3999/privacy",
+ "privacy@1280": {
+  "title": "Privacy",
+  "overflow_x": 0,
+  "api_calls": [
+   "http://127.0.0.1:3999/api/health"
+  ],
+  "posthog": [],
+  "external": [
+   "https://assets.emergent.sh/scripts/emergent-main.js"
+  ]
+ },
+ "privacy@1280-locked": {
+  "title": "Privacy",
+  "overflow_x": 0,
+  "api_calls": [
+   "http://127.0.0.1:3999/api/health"
+  ],
+  "posthog": [],
+  "external": [
+   "https://assets.emergent.sh/scripts/emergent-main.js"
+  ]
+ },
+ "account-deletion@1280": {
+  "title": "Account deletion",
+  "overflow_x": 0,
+  "api_calls": [
+   "http://127.0.0.1:3999/api/health"
+  ],
+  "posthog": [],
+  "external": [
+   "https://assets.emergent.sh/scripts/emergent-main.js"
+  ]
+ },
+ "account-deletion@1280-locked": {
+  "title": "Account deletion",
+  "overflow_x": 0,
+  "api_calls": [
+   "http://127.0.0.1:3999/api/health"
+  ],
+  "posthog": [],
+  "external": [
+   "https://assets.emergent.sh/scripts/emergent-main.js"
+  ]
+ },
+ "login-footer@1280": "http://127.0.0.1:3999/privacy"
+}

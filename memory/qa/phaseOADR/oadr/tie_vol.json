@@ -1,0 +1,73 @@
+{
+ "figures": 222,
+ "differences": 0,
+ "diff_samples": [],
+ "drill_calls": 496,
+ "drill_pages": 496,
+ "max_drill_page_bytes": 60510,
+ "drill_pages_over_100kb": 0,
+ "max_report_page_bytes": 60767,
+ "report_pages_over_100kb": 0,
+ "lost_or_repeated": 0,
+ "status_mismatch": [],
+ "p5_hits": [],
+ "per_report": {
+  "FIN-1": {
+   "figures": 106,
+   "rows": 10062,
+   "differences": 0
+  },
+  "INV-1": {
+   "figures": 116,
+   "rows": 14490,
+   "differences": 0
+  }
+ },
+ "figures_without_token": [],
+ "flat_numbers_set_aside": [
+  "P5"
+ ],
+ "owner_vs_accounts_fin1_tokens": [
+  44,
+  44
+ ],
+ "refusals": {
+  "borrowed_owner_token_on_accounts_phone": {
+   "status": 422,
+   "code": "BAD_DRILL",
+   "rows": false
+  },
+  "owner_token_on_another_owner_phone": {
+   "status": 422,
+   "code": "BAD_DRILL",
+   "rows": false
+  },
+  "fin1_token_on_fin3": {
+   "status": 422,
+   "code": "BAD_DRILL",
+   "rows": false
+  },
+  "changed_token": {
+   "status": 422,
+   "code": "BAD_DRILL",
+   "rows": false
+  },
+  "another_company_token": {
+   "status": 422,
+   "code": "BAD_DRILL",
+   "rows": false
+  },
+  "expired_token": {
+   "status": 422,
+   "code": "BAD_DRILL",
+   "rows": false
+  },
+  "control_fresh_token_signed_the_same_way": {
+   "status": 200,
+   "code": null,
+   "rows": true
+  },
+  "PASS": true
+ },
+ "PASS": true
+}

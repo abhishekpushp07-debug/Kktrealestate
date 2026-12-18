@@ -1,0 +1,6 @@
+515 passed, 12 warnings in 509.09s (0:08:29)
+300 passed, 10 skipped, 3 warnings in 417.04s (0:06:57)
+466 passed, 2 warnings in 743.80s (0:12:23)
+385 passed, 4 skipped, 6 warnings in 208.80s (0:03:28)
+50 passed, 2 warnings in 58.00s
+EXIT 0

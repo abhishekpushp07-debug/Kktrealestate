@@ -1,0 +1,27 @@
+{
+ "company": {
+  "figures_old": 811,
+  "figures_new": 811,
+  "differences": 0
+ },
+ "project": {
+  "figures_old": 22116,
+  "figures_new": 22116,
+  "differences": 0
+ },
+ "finance": {
+  "figures_old": 592,
+  "figures_new": 592,
+  "differences": 0
+ },
+ "inventory": {
+  "figures_old": 291,
+  "figures_new": 291,
+  "differences": 0
+ },
+ "customer": {
+  "figures_old": 21325,
+  "figures_new": 21325,
+  "differences": 0
+ }
+}

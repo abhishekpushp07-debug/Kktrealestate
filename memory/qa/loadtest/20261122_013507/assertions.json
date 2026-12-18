@@ -1,0 +1,450 @@
+{
+ "stages": [
+  {
+   "vus": 10,
+   "assertions": {
+    "lead_created:ok": 69,
+    "lead_converted:ok": 69,
+    "booking_created:ok": 68,
+    "booking_on_v2_price_card:ok": 68,
+    "payment_posted:ok": 66,
+    "c360_shows_booking:ok": 64,
+    "ledger_received_equals_payment:ok": 64,
+    "ledger_bill_raised_positive:FAIL": 47,
+    "inventory_flat_booked:ok": 64,
+    "receipt_pdf:ok": 64,
+    "demand_register:ok": 60,
+    "project_statement:ok": 60,
+    "stage_demands_match_active_bookings:ok": 5,
+    "documents_register:ok": 5,
+    "ledger_bill_raised_positive:ok": 17,
+    "demand_register:FAIL": 8,
+    "project_statement:FAIL": 8,
+    "c360_shows_booking:FAIL": 4,
+    "ledger_loaded:FAIL": 4,
+    "inventory_flat_booked:FAIL": 4,
+    "receipt_pdf:FAIL": 2,
+    "lead_created:FAIL": 35,
+    "payment_posted:FAIL": 2,
+    "booking_created:FAIL": 1,
+    "flat_dropped_from_pool": 1,
+    "integrity_ok_after_stage:FAIL": 1
+   },
+   "failed_assertions": [
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "ledger_bill_raised_positive",
+     "detail": "0"
+    },
+    {
+     "assertion": "demand_register",
+     "detail": "demand register failed"
+    },
+    {
+     "assertion": "project_statement",
+     "detail": "project statement failed"
+    },
+    {
+     "assertion": "c360_shows_booking",
+     "detail": "booking missing in Customer 360 ledgers (0 ledgers)"
+    }
+   ]
+  },
+  {
+   "vus": 30,
+   "assertions": {
+    "lead_created:FAIL": 1150,
+    "lead_created:ok": 45,
+    "lead_converted:ok": 45,
+    "booking_created:FAIL": 45,
+    "flat_dropped_from_pool": 45,
+    "integrity_ok_after_stage:ok": 1
+   },
+   "failed_assertions": [
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    },
+    {
+     "assertion": "lead_created",
+     "detail": "lead POST failed"
+    }
+   ]
+  }
+ ]
+}

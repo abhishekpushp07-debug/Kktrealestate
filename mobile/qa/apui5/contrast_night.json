@@ -1,0 +1,374 @@
+{
+ "night_home_top": {
+  "pairs": 38,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Sales",
+    "size": 10,
+    "figure": false,
+    "ratio": 4.76,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Settings",
+    "size": 10,
+    "figure": false,
+    "ratio": 4.82,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "2",
+    "size": 11,
+    "figure": false,
+    "ratio": 5.7,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "night_home_bottom": {
+  "pairs": 34,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Settings",
+    "size": 10,
+    "figure": false,
+    "ratio": 5.64,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "2",
+    "size": 11,
+    "figure": false,
+    "ratio": 5.7,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Sales",
+    "size": 10,
+    "figure": false,
+    "ratio": 6.13,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "night_folder_money": {
+  "pairs": 13,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Received this month",
+    "size": 12,
+    "figure": false,
+    "ratio": 7.64,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Balance due",
+    "size": 12,
+    "figure": false,
+    "ratio": 8.53,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "FIN-1",
+    "size": 11,
+    "figure": false,
+    "ratio": 8.84,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "night_fin1": {
+  "pairs": 31,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Company",
+    "size": 12,
+    "figure": false,
+    "ratio": 4.56,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Settings",
+    "size": 10,
+    "figure": false,
+    "ratio": 4.6,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Sales",
+    "size": 10,
+    "figure": false,
+    "ratio": 5.12,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "night_filter_sheet": {
+  "pairs": 10,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Done",
+    "size": 15,
+    "figure": false,
+    "ratio": 5.35,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Cancel",
+    "size": 15,
+    "figure": false,
+    "ratio": 11.04,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Clear",
+    "size": 13,
+    "figure": false,
+    "ratio": 11.14,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "night_inv1": {
+  "pairs": 30,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Settings",
+    "size": 10,
+    "figure": false,
+    "ratio": 4.92,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Sales",
+    "size": 10,
+    "figure": false,
+    "ratio": 6.36,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Money",
+    "size": 10,
+    "figure": false,
+    "ratio": 6.89,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "night_inv1_lists": {
+  "pairs": 25,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Settings",
+    "size": 10,
+    "figure": false,
+    "ratio": 4.92,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "5 ▼",
+    "size": 13,
+    "figure": false,
+    "ratio": 6.09,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Sales",
+    "size": 10,
+    "figure": false,
+    "ratio": 6.36,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "night_orb_sheet": {
+  "pairs": 9,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Received this month",
+    "size": 12,
+    "figure": false,
+    "ratio": 6.65,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Balance due",
+    "size": 12,
+    "figure": false,
+    "ratio": 7.16,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "₹13,67,05,714",
+    "size": 22,
+    "figure": true,
+    "ratio": 12.83,
+    "need": 7.0,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "night_universal": {
+  "pairs": 13,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Settings",
+    "size": 10,
+    "figure": false,
+    "ratio": 4.92,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Sales",
+    "size": 10,
+    "figure": false,
+    "ratio": 6.36,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Money",
+    "size": 10,
+    "figure": false,
+    "ratio": 7.66,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "night_settings_top": {
+  "pairs": 23,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Sales",
+    "size": 10,
+    "figure": false,
+    "ratio": 5.64,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Money",
+    "size": 10,
+    "figure": false,
+    "ratio": 7.0,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "App version",
+    "size": 12,
+    "figure": false,
+    "ratio": 7.05,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "night_settings_bottom": {
+  "pairs": 21,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Large",
+    "size": 12,
+    "figure": false,
+    "ratio": 5.05,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Sales",
+    "size": 10,
+    "figure": false,
+    "ratio": 6.36,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Swipe to unlink this phone ›››",
+    "size": 14,
+    "figure": false,
+    "ratio": 6.48,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ },
+ "night_unlink_confirm": {
+  "pairs": 4,
+  "below": 0,
+  "worst": [
+   {
+    "text": "Lock",
+    "size": 15,
+    "figure": false,
+    "ratio": 6.24,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "This locks the whole company: every webs",
+    "size": 14,
+    "figure": false,
+    "ratio": 7.8,
+    "need": 4.5,
+    "ok": true
+   },
+   {
+    "text": "Cancel",
+    "size": 15,
+    "figure": false,
+    "ratio": 11.07,
+    "need": 4.5,
+    "ok": true
+   }
+  ],
+  "fails": []
+ }
+}

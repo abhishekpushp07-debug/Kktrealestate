@@ -1,0 +1,19 @@
+{
+  "iteration": 86,
+  "phase": "R12a",
+  "mode": "retest",
+  "passed": 4,
+  "failed": 0,
+  "bugs": [],
+  "action_items": [
+    {"type": "note", "severity": "low", "detail": "The first two runs of r12a-legal-pages-no-posthog failed because of the check itself. It read the page before the SPA had rendered, so the screenshot was blank and it found 0 links. I rewrote the check to wait for the elements first, and it passed. This was not an app bug."},
+    {"type": "note", "severity": "low", "detail": "Nothing captured posthog network requests on the dashboard. The browser check only watched /login, /privacy and /account-deletion. The posthog snippet in build/index.html sits behind an empty route allowlist ([].indexOf(i)<0||...), which reads as never running on any route, but no test proves that for the dashboard. The page-load cap meant I did not add a dashboard network capture to the admin check."}
+  ],
+  "retest_needed": false,
+  "checks": [
+    {"criterion": "JRN-1012 legal pages", "name": "r12a-legal-pages-no-posthog", "lane": "browser", "status": "passed", "evidence": "Preview URL, bundle main.cd770e43.js. The /login footer has Privacy and Account deletion links. /privacy and /account-deletion show their own content with no sign-in. Zero posthog requests and zero page errors on /login, /privacy and /account-deletion. The dashboard was not network-checked (see the action_items note)."},
+    {"criterion": "JRN-1010 website + FIN-1 DL1 wording", "name": "r12a-admin-dashboard-fin1-universal", "lane": "browser", "status": "passed", "evidence": "Re-ran by name and it passed. admin@kkt.in reached the dashboard. FIN-1 opened with 'Total deal (incl. charges)'. The Universal book opened."},
+    {"criterion": "JRN-1013 strengthened scope guard", "name": "test_tscheck_r12a_scope_guard_user.py", "lane": "backend", "status": "passed", "evidence": "Logged in as r12e2e.scope@tscheck.in. POST /payments/940beb07../clear returned 404 'Project not found'. POST /refunds/248fa704../pay (valid body) returned 404 'Project not found'. Read back as the TS7202 all-projects reader: TS/2627/00015 Pending and RF-2627-0002 Pending."},
+    {"criterion": "JRN-1013 (existing)", "name": "test_tscheck_r12a_cross_project.py", "lane": "backend", "status": "passed", "evidence": "2 passed. Cross-project clear and pay were refused (status 403 or 404), and the rows did not change."}
+  ]
+}

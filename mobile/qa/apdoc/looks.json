@@ -1,0 +1,48 @@
+{
+ "light_390_documents": {
+  "pairs": 28,
+  "below": 0,
+  "fails": []
+ },
+ "light_360_documents": {
+  "pairs": 27,
+  "below": 0,
+  "fails": []
+ },
+ "light_1024_documents": {
+  "pairs": 51,
+  "below": 0,
+  "fails": []
+ },
+ "pearl_390_documents": {
+  "pairs": 28,
+  "below": 0,
+  "fails": []
+ },
+ "pearl_360_documents": {
+  "pairs": 27,
+  "below": 0,
+  "fails": []
+ },
+ "pearl_1024_documents": {
+  "pairs": 51,
+  "below": 0,
+  "fails": []
+ },
+ "dark_390_documents": {
+  "pairs": 28,
+  "below": 0,
+  "fails": []
+ },
+ "dark_360_documents": {
+  "pairs": 27,
+  "below": 0,
+  "fails": []
+ },
+ "dark_1024_documents": {
+  "pairs": 51,
+  "below": 0,
+  "fails": []
+ },
+ "reduce_motion_matches": true
+}

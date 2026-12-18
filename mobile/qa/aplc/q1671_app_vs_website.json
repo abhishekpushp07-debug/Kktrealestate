@@ -1,0 +1,1088 @@
+{
+ "ZZ 4": {
+  "app": {
+   "status": "Cancelled",
+   "flat_id": "3d5b5ba4-a1dc-4cb2-aa32-3f284497e044",
+   "flat": "C-1004",
+   "version": 2,
+   "summary": {
+    "due_paise": 0,
+    "account_due_paise": 0,
+    "cash_due_paise": 0,
+    "other_charges_due_paise": 0,
+    "paid_paise": 0,
+    "total_order_raised_paise": 0
+   },
+   "demands": [
+    [
+     "DM-2627-25713",
+     "Cancelled",
+     492380.0
+    ],
+    [
+     "DM-2627-25714",
+     "Cancelled",
+     246190.0
+    ],
+    [
+     "DM-2627-25715",
+     "Cancelled",
+     492380.0
+    ],
+    [
+     "DM-2627-25716",
+     "Cancelled",
+     246190.0
+    ],
+    [
+     "DM-2627-25717",
+     "Cancelled",
+     492380.0
+    ],
+    [
+     "DM-2627-25718",
+     "Cancelled",
+     492380.0
+    ],
+    [
+     "DM-2627-25719",
+     "Cancelled",
+     492380.0
+    ],
+    [
+     "DM-2627-25720",
+     "Cancelled",
+     738570.0
+    ],
+    [
+     "DM-2627-25721",
+     "Cancelled",
+     492380.0
+    ],
+    [
+     "DM-2627-25722",
+     "Cancelled",
+     738570.0
+    ]
+   ],
+   "ledger_rows": 24,
+   "ledger_last": {
+    "id": "d5edae90-1782-42a7-a849-b6c9274599fd",
+    "booking_id": "65e67e55-2486-4136-b4ba-4d987b0ca8fb",
+    "seq": 24,
+    "at": "2026-12-17T01:35:34.583702+00:00",
+    "date": "2026-12-17",
+    "type": "REFUND",
+    "construction_percent": 100.0,
+    "category": "Other",
+    "amount_paise": -90000,
+    "amount": -900.0,
+    "note": "Refund paid \u00b7 NEFT_RTGS AP-LC test refund",
+    "ref": "RF-2627-1005",
+    "cash_paid_cum_paise": 0,
+    "cash_paid_cum": 0.0,
+    "account_paid_cum_paise": 0,
+    "account_paid_cum": 0.0,
+    "cash_order_raised_paise": 0,
+    "cash_order_raised": 0.0,
+    "account_order_raised_paise": 0,
+    "account_order_raised": 0.0,
+    "cash_due_paise": 0,
+    "cash_due": 0.0,
+    "account_due_paise": 0,
+    "account_due": 0.0,
+    "total_due_paise": 0,
+    "total_due": 0.0,
+    "outstanding_paise": 0,
+    "outstanding": 0.0,
+    "advance_paise": 0,
+    "advance": 0.0,
+    "other_charges_due_paise": 0,
+    "other_charges_due": 0.0,
+    "tag": "REFUND",
+    "udhar_paise": -90000,
+    "udhar": -900.0,
+    "jama_paise": -90000,
+    "jama": -900.0,
+    "mode": "NEFT_RTGS",
+    "instrument": "AP-LC test refund",
+    "balance_paise": 0,
+    "balance": 0.0,
+    "udhar_cash_paise": 0,
+    "udhar_cash": 0.0,
+    "udhar_account_paise": 0,
+    "udhar_account": 0.0,
+    "company_id": "182de9cf-682c-4b2b-9ded-57c88e7d418f",
+    "bill_raised_paise": -90000,
+    "bill_raised": -900.0,
+    "received_paise": -90000,
+    "received": -900.0,
+    "bill_raised_cash_paise": 0,
+    "bill_raised_cash": 0.0,
+    "bill_raised_account_paise": 0,
+    "bill_raised_account": 0.0
+   },
+   "refunds": [
+    [
+     "RF-2627-1005",
+     "Paid",
+     90000
+    ]
+   ],
+   "waivers": []
+  },
+  "website": {
+   "status": "Cancelled",
+   "flat_id": "3d5b5ba4-a1dc-4cb2-aa32-3f284497e044",
+   "flat": "C-1004",
+   "version": 2,
+   "summary": {
+    "due_paise": 0,
+    "account_due_paise": 0,
+    "cash_due_paise": 0,
+    "other_charges_due_paise": 0,
+    "paid_paise": 0,
+    "total_order_raised_paise": 0
+   },
+   "demands": [
+    [
+     "DM-2627-25713",
+     "Cancelled",
+     492380.0
+    ],
+    [
+     "DM-2627-25714",
+     "Cancelled",
+     246190.0
+    ],
+    [
+     "DM-2627-25715",
+     "Cancelled",
+     492380.0
+    ],
+    [
+     "DM-2627-25716",
+     "Cancelled",
+     246190.0
+    ],
+    [
+     "DM-2627-25717",
+     "Cancelled",
+     492380.0
+    ],
+    [
+     "DM-2627-25718",
+     "Cancelled",
+     492380.0
+    ],
+    [
+     "DM-2627-25719",
+     "Cancelled",
+     492380.0
+    ],
+    [
+     "DM-2627-25720",
+     "Cancelled",
+     738570.0
+    ],
+    [
+     "DM-2627-25721",
+     "Cancelled",
+     492380.0
+    ],
+    [
+     "DM-2627-25722",
+     "Cancelled",
+     738570.0
+    ]
+   ],
+   "ledger_rows": 24,
+   "ledger_last": {
+    "id": "d5edae90-1782-42a7-a849-b6c9274599fd",
+    "booking_id": "65e67e55-2486-4136-b4ba-4d987b0ca8fb",
+    "seq": 24,
+    "at": "2026-12-17T01:35:34.583702+00:00",
+    "date": "2026-12-17",
+    "type": "REFUND",
+    "construction_percent": 100.0,
+    "category": "Other",
+    "amount_paise": -90000,
+    "amount": -900.0,
+    "note": "Refund paid \u00b7 NEFT_RTGS AP-LC test refund",
+    "ref": "RF-2627-1005",
+    "cash_paid_cum_paise": 0,
+    "cash_paid_cum": 0.0,
+    "account_paid_cum_paise": 0,
+    "account_paid_cum": 0.0,
+    "cash_order_raised_paise": 0,
+    "cash_order_raised": 0.0,
+    "account_order_raised_paise": 0,
+    "account_order_raised": 0.0,
+    "cash_due_paise": 0,
+    "cash_due": 0.0,
+    "account_due_paise": 0,
+    "account_due": 0.0,
+    "total_due_paise": 0,
+    "total_due": 0.0,
+    "outstanding_paise": 0,
+    "outstanding": 0.0,
+    "advance_paise": 0,
+    "advance": 0.0,
+    "other_charges_due_paise": 0,
+    "other_charges_due": 0.0,
+    "tag": "REFUND",
+    "udhar_paise": -90000,
+    "udhar": -900.0,
+    "jama_paise": -90000,
+    "jama": -900.0,
+    "mode": "NEFT_RTGS",
+    "instrument": "AP-LC test refund",
+    "balance_paise": 0,
+    "balance": 0.0,
+    "udhar_cash_paise": 0,
+    "udhar_cash": 0.0,
+    "udhar_account_paise": 0,
+    "udhar_account": 0.0,
+    "company_id": "182de9cf-682c-4b2b-9ded-57c88e7d418f",
+    "bill_raised_paise": -90000,
+    "bill_raised": -900.0,
+    "received_paise": -90000,
+    "received": -900.0,
+    "bill_raised_cash_paise": 0,
+    "bill_raised_cash": 0.0,
+    "bill_raised_account_paise": 0,
+    "bill_raised_account": 0.0
+   },
+   "refunds": [
+    [
+     "RF-2627-1005",
+     "Paid",
+     90000
+    ]
+   ],
+   "waivers": []
+  },
+  "differences": [],
+  "history_via_owner_app": [
+   [
+    "booking.cancel",
+    "01:35:29"
+   ]
+  ]
+ },
+ "ZZ 5": {
+  "app": {
+   "status": "Active",
+   "flat_id": "fb9cd580-3b0c-4c18-b640-64e34e509ca1",
+   "flat": "C-1101",
+   "version": 1,
+   "summary": {
+    "due_paise": 794293500,
+    "account_due_paise": 756470000,
+    "cash_due_paise": 0,
+    "other_charges_due_paise": 37823500,
+    "paid_paise": 30000,
+    "total_order_raised_paise": 756500000
+   },
+   "demands": [
+    [
+     "DM-2627-25723",
+     "Partially Paid",
+     756500.0
+    ],
+    [
+     "DM-2627-25724",
+     "Open",
+     378250.0
+    ],
+    [
+     "DM-2627-25725",
+     "Open",
+     756500.0
+    ],
+    [
+     "DM-2627-25726",
+     "Open",
+     378250.0
+    ],
+    [
+     "DM-2627-25727",
+     "Open",
+     756500.0
+    ],
+    [
+     "DM-2627-25728",
+     "Open",
+     756500.0
+    ],
+    [
+     "DM-2627-25729",
+     "Open",
+     756500.0
+    ],
+    [
+     "DM-2627-25730",
+     "Open",
+     1134750.0
+    ],
+    [
+     "DM-2627-25731",
+     "Open",
+     756500.0
+    ],
+    [
+     "DM-2627-25732",
+     "Open",
+     1134750.0
+    ]
+   ],
+   "ledger_rows": 26,
+   "ledger_last": {
+    "id": "900bbd22-d724-476f-b71d-3d596d4d5a46",
+    "booking_id": "ca638587-71f5-418e-8001-395935a4ca5d",
+    "seq": 26,
+    "at": "2026-12-17T01:39:12.436731+00:00",
+    "date": "2026-12-17",
+    "type": "WAIVER_REVERSAL",
+    "construction_percent": 100.0,
+    "category": null,
+    "amount_paise": -2500,
+    "amount": -25.0,
+    "note": "Waiver cancelled WV-2627-0106 \u00b7 AP-LC test: cancel approved waiver",
+    "ref": "CN-2627-0071",
+    "cash_paid_cum_paise": 0,
+    "cash_paid_cum": 0.0,
+    "account_paid_cum_paise": 30000,
+    "account_paid_cum": 300.0,
+    "cash_order_raised_paise": 0,
+    "cash_order_raised": 0.0,
+    "account_order_raised_paise": 756500000,
+    "account_order_raised": 7565000.0,
+    "cash_due_paise": 0,
+    "cash_due": 0.0,
+    "account_due_paise": 756470000,
+    "account_due": 7564700.0,
+    "total_due_paise": 756470000,
+    "total_due": 7564700.0,
+    "outstanding_paise": 794293500,
+    "outstanding": 7942935.0,
+    "advance_paise": 0,
+    "advance": 0.0,
+    "other_charges_due_paise": 37823500,
+    "other_charges_due": 378235.0,
+    "tag": "WAIVER CANCELLED",
+    "udhar_paise": 0,
+    "udhar": 0.0,
+    "jama_paise": -2500,
+    "jama": -25.0,
+    "mode": "Waiver (credit note)",
+    "instrument": null,
+    "balance_paise": 794293500,
+    "balance": 7942935.0,
+    "udhar_cash_paise": 0,
+    "udhar_cash": 0.0,
+    "udhar_account_paise": 0,
+    "udhar_account": 0.0,
+    "company_id": "182de9cf-682c-4b2b-9ded-57c88e7d418f",
+    "bill_raised_paise": 0,
+    "bill_raised": 0.0,
+    "received_paise": -2500,
+    "received": -25.0,
+    "bill_raised_cash_paise": 0,
+    "bill_raised_cash": 0.0,
+    "bill_raised_account_paise": 0,
+    "bill_raised_account": 0.0
+   },
+   "refunds": [],
+   "waivers": [
+    [
+     "WV-2627-0106",
+     "Cancelled",
+     50000,
+     "CN-2627-0071"
+    ],
+    [
+     "WV-2627-0107",
+     "Approved",
+     30000,
+     "CN-2627-0072"
+    ],
+    [
+     "WV-2627-0108",
+     "Rejected",
+     20000,
+     null
+    ]
+   ]
+  },
+  "website": {
+   "status": "Active",
+   "flat_id": "fb9cd580-3b0c-4c18-b640-64e34e509ca1",
+   "flat": "C-1101",
+   "version": 1,
+   "summary": {
+    "due_paise": 794293500,
+    "account_due_paise": 756470000,
+    "cash_due_paise": 0,
+    "other_charges_due_paise": 37823500,
+    "paid_paise": 30000,
+    "total_order_raised_paise": 756500000
+   },
+   "demands": [
+    [
+     "DM-2627-25723",
+     "Partially Paid",
+     756500.0
+    ],
+    [
+     "DM-2627-25724",
+     "Open",
+     378250.0
+    ],
+    [
+     "DM-2627-25725",
+     "Open",
+     756500.0
+    ],
+    [
+     "DM-2627-25726",
+     "Open",
+     378250.0
+    ],
+    [
+     "DM-2627-25727",
+     "Open",
+     756500.0
+    ],
+    [
+     "DM-2627-25728",
+     "Open",
+     756500.0
+    ],
+    [
+     "DM-2627-25729",
+     "Open",
+     756500.0
+    ],
+    [
+     "DM-2627-25730",
+     "Open",
+     1134750.0
+    ],
+    [
+     "DM-2627-25731",
+     "Open",
+     756500.0
+    ],
+    [
+     "DM-2627-25732",
+     "Open",
+     1134750.0
+    ]
+   ],
+   "ledger_rows": 26,
+   "ledger_last": {
+    "id": "900bbd22-d724-476f-b71d-3d596d4d5a46",
+    "booking_id": "ca638587-71f5-418e-8001-395935a4ca5d",
+    "seq": 26,
+    "at": "2026-12-17T01:39:12.436731+00:00",
+    "date": "2026-12-17",
+    "type": "WAIVER_REVERSAL",
+    "construction_percent": 100.0,
+    "category": null,
+    "amount_paise": -2500,
+    "amount": -25.0,
+    "note": "Waiver cancelled WV-2627-0106 \u00b7 AP-LC test: cancel approved waiver",
+    "ref": "CN-2627-0071",
+    "cash_paid_cum_paise": 0,
+    "cash_paid_cum": 0.0,
+    "account_paid_cum_paise": 30000,
+    "account_paid_cum": 300.0,
+    "cash_order_raised_paise": 0,
+    "cash_order_raised": 0.0,
+    "account_order_raised_paise": 756500000,
+    "account_order_raised": 7565000.0,
+    "cash_due_paise": 0,
+    "cash_due": 0.0,
+    "account_due_paise": 756470000,
+    "account_due": 7564700.0,
+    "total_due_paise": 756470000,
+    "total_due": 7564700.0,
+    "outstanding_paise": 794293500,
+    "outstanding": 7942935.0,
+    "advance_paise": 0,
+    "advance": 0.0,
+    "other_charges_due_paise": 37823500,
+    "other_charges_due": 378235.0,
+    "tag": "WAIVER CANCELLED",
+    "udhar_paise": 0,
+    "udhar": 0.0,
+    "jama_paise": -2500,
+    "jama": -25.0,
+    "mode": "Waiver (credit note)",
+    "instrument": null,
+    "balance_paise": 794293500,
+    "balance": 7942935.0,
+    "udhar_cash_paise": 0,
+    "udhar_cash": 0.0,
+    "udhar_account_paise": 0,
+    "udhar_account": 0.0,
+    "company_id": "182de9cf-682c-4b2b-9ded-57c88e7d418f",
+    "bill_raised_paise": 0,
+    "bill_raised": 0.0,
+    "received_paise": -2500,
+    "received": -25.0,
+    "bill_raised_cash_paise": 0,
+    "bill_raised_cash": 0.0,
+    "bill_raised_account_paise": 0,
+    "bill_raised_account": 0.0
+   },
+   "refunds": [],
+   "waivers": [
+    [
+     "WV-2627-0106",
+     "Cancelled",
+     50000,
+     "CN-2627-0071"
+    ],
+    [
+     "WV-2627-0107",
+     "Approved",
+     30000,
+     "CN-2627-0072"
+    ],
+    [
+     "WV-2627-0108",
+     "Rejected",
+     20000,
+     null
+    ]
+   ]
+  },
+  "differences": [],
+  "history_via_owner_app": []
+ },
+ "ZZ 6": {
+  "app": {
+   "status": "Active",
+   "flat_id": "1f130da9-47c8-4a2c-8834-f21001504aa4",
+   "flat": "C-1102",
+   "version": 3,
+   "summary": {
+    "due_paise": 745480000,
+    "account_due_paise": 708380000,
+    "cash_due_paise": 0,
+    "other_charges_due_paise": 37100000,
+    "paid_paise": 0,
+    "total_order_raised_paise": 708380000
+   },
+   "demands": [
+    [
+     "DM-2627-25733",
+     "Open",
+     708380.0
+    ],
+    [
+     "DM-2627-25734",
+     "Open",
+     354190.0
+    ],
+    [
+     "DM-2627-25735",
+     "Open",
+     708380.0
+    ],
+    [
+     "DM-2627-25736",
+     "Open",
+     354190.0
+    ],
+    [
+     "DM-2627-25737",
+     "Open",
+     708380.0
+    ],
+    [
+     "DM-2627-25738",
+     "Open",
+     708380.0
+    ],
+    [
+     "DM-2627-25739",
+     "Open",
+     708380.0
+    ],
+    [
+     "DM-2627-25740",
+     "Open",
+     1062570.0
+    ],
+    [
+     "DM-2627-25741",
+     "Open",
+     708380.0
+    ],
+    [
+     "DM-2627-25742",
+     "Open",
+     1062570.0
+    ]
+   ],
+   "ledger_rows": 22,
+   "ledger_last": {
+    "id": "4199ae97-16a8-4bcc-b3cd-fd44e587fd2b",
+    "booking_id": "3e1bc971-18de-4c81-b4e1-51a2ce8b71e2",
+    "seq": 22,
+    "at": "2026-12-17T01:37:10.794811+00:00",
+    "date": "2026-12-17",
+    "type": "TRANSFER",
+    "construction_percent": 100.0,
+    "category": null,
+    "amount_paise": 0,
+    "amount": 0.0,
+    "note": "Transferred C-1202 \u2192 C-1103 \u00b7 swap with BK-2627-3381: AP-LC test: swap from the app",
+    "ref": null,
+    "cash_paid_cum_paise": 0,
+    "cash_paid_cum": 0.0,
+    "account_paid_cum_paise": 0,
+    "account_paid_cum": 0.0,
+    "cash_order_raised_paise": 0,
+    "cash_order_raised": 0.0,
+    "account_order_raised_paise": 708380000,
+    "account_order_raised": 7083800.0,
+    "cash_due_paise": 0,
+    "cash_due": 0.0,
+    "account_due_paise": 708380000,
+    "account_due": 7083800.0,
+    "total_due_paise": 708380000,
+    "total_due": 7083800.0,
+    "outstanding_paise": 745480000,
+    "outstanding": 7454800.0,
+    "advance_paise": 0,
+    "advance": 0.0,
+    "other_charges_due_paise": 37100000,
+    "other_charges_due": 371000.0,
+    "tag": null,
+    "udhar_paise": 0,
+    "udhar": 0.0,
+    "jama_paise": 0,
+    "jama": 0.0,
+    "mode": null,
+    "instrument": null,
+    "balance_paise": 745480000,
+    "balance": 7454800.0,
+    "udhar_cash_paise": 0,
+    "udhar_cash": 0.0,
+    "udhar_account_paise": 0,
+    "udhar_account": 0.0,
+    "company_id": "182de9cf-682c-4b2b-9ded-57c88e7d418f",
+    "bill_raised_paise": 0,
+    "bill_raised": 0.0,
+    "received_paise": 0,
+    "received": 0.0,
+    "bill_raised_cash_paise": 0,
+    "bill_raised_cash": 0.0,
+    "bill_raised_account_paise": 0,
+    "bill_raised_account": 0.0
+   },
+   "refunds": [],
+   "waivers": []
+  },
+  "website": {
+   "status": "Active",
+   "flat_id": "1f130da9-47c8-4a2c-8834-f21001504aa4",
+   "flat": "C-1102",
+   "version": 3,
+   "summary": {
+    "due_paise": 745480000,
+    "account_due_paise": 708380000,
+    "cash_due_paise": 0,
+    "other_charges_due_paise": 37100000,
+    "paid_paise": 0,
+    "total_order_raised_paise": 708380000
+   },
+   "demands": [
+    [
+     "DM-2627-25733",
+     "Open",
+     708380.0
+    ],
+    [
+     "DM-2627-25734",
+     "Open",
+     354190.0
+    ],
+    [
+     "DM-2627-25735",
+     "Open",
+     708380.0
+    ],
+    [
+     "DM-2627-25736",
+     "Open",
+     354190.0
+    ],
+    [
+     "DM-2627-25737",
+     "Open",
+     708380.0
+    ],
+    [
+     "DM-2627-25738",
+     "Open",
+     708380.0
+    ],
+    [
+     "DM-2627-25739",
+     "Open",
+     708380.0
+    ],
+    [
+     "DM-2627-25740",
+     "Open",
+     1062570.0
+    ],
+    [
+     "DM-2627-25741",
+     "Open",
+     708380.0
+    ],
+    [
+     "DM-2627-25742",
+     "Open",
+     1062570.0
+    ]
+   ],
+   "ledger_rows": 22,
+   "ledger_last": {
+    "id": "4199ae97-16a8-4bcc-b3cd-fd44e587fd2b",
+    "booking_id": "3e1bc971-18de-4c81-b4e1-51a2ce8b71e2",
+    "seq": 22,
+    "at": "2026-12-17T01:37:10.794811+00:00",
+    "date": "2026-12-17",
+    "type": "TRANSFER",
+    "construction_percent": 100.0,
+    "category": null,
+    "amount_paise": 0,
+    "amount": 0.0,
+    "note": "Transferred C-1202 \u2192 C-1103 \u00b7 swap with BK-2627-3381: AP-LC test: swap from the app",
+    "ref": null,
+    "cash_paid_cum_paise": 0,
+    "cash_paid_cum": 0.0,
+    "account_paid_cum_paise": 0,
+    "account_paid_cum": 0.0,
+    "cash_order_raised_paise": 0,
+    "cash_order_raised": 0.0,
+    "account_order_raised_paise": 708380000,
+    "account_order_raised": 7083800.0,
+    "cash_due_paise": 0,
+    "cash_due": 0.0,
+    "account_due_paise": 708380000,
+    "account_due": 7083800.0,
+    "total_due_paise": 708380000,
+    "total_due": 7083800.0,
+    "outstanding_paise": 745480000,
+    "outstanding": 7454800.0,
+    "advance_paise": 0,
+    "advance": 0.0,
+    "other_charges_due_paise": 37100000,
+    "other_charges_due": 371000.0,
+    "tag": null,
+    "udhar_paise": 0,
+    "udhar": 0.0,
+    "jama_paise": 0,
+    "jama": 0.0,
+    "mode": null,
+    "instrument": null,
+    "balance_paise": 745480000,
+    "balance": 7454800.0,
+    "udhar_cash_paise": 0,
+    "udhar_cash": 0.0,
+    "udhar_account_paise": 0,
+    "udhar_account": 0.0,
+    "company_id": "182de9cf-682c-4b2b-9ded-57c88e7d418f",
+    "bill_raised_paise": 0,
+    "bill_raised": 0.0,
+    "received_paise": 0,
+    "received": 0.0,
+    "bill_raised_cash_paise": 0,
+    "bill_raised_cash": 0.0,
+    "bill_raised_account_paise": 0,
+    "bill_raised_account": 0.0
+   },
+   "refunds": [],
+   "waivers": []
+  },
+  "differences": [],
+  "history_via_owner_app": [
+   [
+    "booking.transfer",
+    "01:37:10"
+   ],
+   [
+    "booking.transfer",
+    "01:37:03"
+   ]
+  ]
+ },
+ "ZZ 7": {
+  "app": {
+   "status": "Active",
+   "flat_id": "d7413d6b-c7b3-44c7-bf84-8a7f9afd0ab8",
+   "flat": "C-1103",
+   "version": 2,
+   "summary": {
+    "due_paise": 508725000,
+    "account_due_paise": 484500000,
+    "cash_due_paise": 0,
+    "other_charges_due_paise": 24225000,
+    "paid_paise": 0,
+    "total_order_raised_paise": 484500000
+   },
+   "demands": [
+    [
+     "DM-2627-25743",
+     "Open",
+     484500.0
+    ],
+    [
+     "DM-2627-25744",
+     "Open",
+     242250.0
+    ],
+    [
+     "DM-2627-25745",
+     "Open",
+     484500.0
+    ],
+    [
+     "DM-2627-25746",
+     "Open",
+     242250.0
+    ],
+    [
+     "DM-2627-25747",
+     "Open",
+     484500.0
+    ],
+    [
+     "DM-2627-25748",
+     "Open",
+     484500.0
+    ],
+    [
+     "DM-2627-25749",
+     "Open",
+     484500.0
+    ],
+    [
+     "DM-2627-25750",
+     "Open",
+     726750.0
+    ],
+    [
+     "DM-2627-25751",
+     "Open",
+     484500.0
+    ],
+    [
+     "DM-2627-25752",
+     "Open",
+     726750.0
+    ]
+   ],
+   "ledger_rows": 21,
+   "ledger_last": {
+    "id": "400f4683-dc92-4af3-8559-6a244436b131",
+    "booking_id": "693ac3e7-becb-47aa-989b-6dc6572cf86f",
+    "seq": 21,
+    "at": "2026-12-17T01:37:10.794811+00:00",
+    "date": "2026-12-17",
+    "type": "TRANSFER",
+    "construction_percent": 100.0,
+    "category": null,
+    "amount_paise": 0,
+    "amount": 0.0,
+    "note": "Transferred None \u2192 C-1202 \u00b7 swap with BK-2627-3380: AP-LC test: swap from the app",
+    "ref": null,
+    "cash_paid_cum_paise": 0,
+    "cash_paid_cum": 0.0,
+    "account_paid_cum_paise": 0,
+    "account_paid_cum": 0.0,
+    "cash_order_raised_paise": 0,
+    "cash_order_raised": 0.0,
+    "account_order_raised_paise": 484500000,
+    "account_order_raised": 4845000.0,
+    "cash_due_paise": 0,
+    "cash_due": 0.0,
+    "account_due_paise": 484500000,
+    "account_due": 4845000.0,
+    "total_due_paise": 484500000,
+    "total_due": 4845000.0,
+    "outstanding_paise": 508725000,
+    "outstanding": 5087250.0,
+    "advance_paise": 0,
+    "advance": 0.0,
+    "other_charges_due_paise": 24225000,
+    "other_charges_due": 242250.0,
+    "tag": null,
+    "udhar_paise": 0,
+    "udhar": 0.0,
+    "jama_paise": 0,
+    "jama": 0.0,
+    "mode": null,
+    "instrument": null,
+    "balance_paise": 508725000,
+    "balance": 5087250.0,
+    "udhar_cash_paise": 0,
+    "udhar_cash": 0.0,
+    "udhar_account_paise": 0,
+    "udhar_account": 0.0,
+    "company_id": "182de9cf-682c-4b2b-9ded-57c88e7d418f",
+    "bill_raised_paise": 0,
+    "bill_raised": 0.0,
+    "received_paise": 0,
+    "received": 0.0,
+    "bill_raised_cash_paise": 0,
+    "bill_raised_cash": 0.0,
+    "bill_raised_account_paise": 0,
+    "bill_raised_account": 0.0
+   },
+   "refunds": [],
+   "waivers": []
+  },
+  "website": {
+   "status": "Active",
+   "flat_id": "d7413d6b-c7b3-44c7-bf84-8a7f9afd0ab8",
+   "flat": "C-1103",
+   "version": 2,
+   "summary": {
+    "due_paise": 508725000,
+    "account_due_paise": 484500000,
+    "cash_due_paise": 0,
+    "other_charges_due_paise": 24225000,
+    "paid_paise": 0,
+    "total_order_raised_paise": 484500000
+   },
+   "demands": [
+    [
+     "DM-2627-25743",
+     "Open",
+     484500.0
+    ],
+    [
+     "DM-2627-25744",
+     "Open",
+     242250.0
+    ],
+    [
+     "DM-2627-25745",
+     "Open",
+     484500.0
+    ],
+    [
+     "DM-2627-25746",
+     "Open",
+     242250.0
+    ],
+    [
+     "DM-2627-25747",
+     "Open",
+     484500.0
+    ],
+    [
+     "DM-2627-25748",
+     "Open",
+     484500.0
+    ],
+    [
+     "DM-2627-25749",
+     "Open",
+     484500.0
+    ],
+    [
+     "DM-2627-25750",
+     "Open",
+     726750.0
+    ],
+    [
+     "DM-2627-25751",
+     "Open",
+     484500.0
+    ],
+    [
+     "DM-2627-25752",
+     "Open",
+     726750.0
+    ]
+   ],
+   "ledger_rows": 21,
+   "ledger_last": {
+    "id": "400f4683-dc92-4af3-8559-6a244436b131",
+    "booking_id": "693ac3e7-becb-47aa-989b-6dc6572cf86f",
+    "seq": 21,
+    "at": "2026-12-17T01:37:10.794811+00:00",
+    "date": "2026-12-17",
+    "type": "TRANSFER",
+    "construction_percent": 100.0,
+    "category": null,
+    "amount_paise": 0,
+    "amount": 0.0,
+    "note": "Transferred None \u2192 C-1202 \u00b7 swap with BK-2627-3380: AP-LC test: swap from the app",
+    "ref": null,
+    "cash_paid_cum_paise": 0,
+    "cash_paid_cum": 0.0,
+    "account_paid_cum_paise": 0,
+    "account_paid_cum": 0.0,
+    "cash_order_raised_paise": 0,
+    "cash_order_raised": 0.0,
+    "account_order_raised_paise": 484500000,
+    "account_order_raised": 4845000.0,
+    "cash_due_paise": 0,
+    "cash_due": 0.0,
+    "account_due_paise": 484500000,
+    "account_due": 4845000.0,
+    "total_due_paise": 484500000,
+    "total_due": 4845000.0,
+    "outstanding_paise": 508725000,
+    "outstanding": 5087250.0,
+    "advance_paise": 0,
+    "advance": 0.0,
+    "other_charges_due_paise": 24225000,
+    "other_charges_due": 242250.0,
+    "tag": null,
+    "udhar_paise": 0,
+    "udhar": 0.0,
+    "jama_paise": 0,
+    "jama": 0.0,
+    "mode": null,
+    "instrument": null,
+    "balance_paise": 508725000,
+    "balance": 5087250.0,
+    "udhar_cash_paise": 0,
+    "udhar_cash": 0.0,
+    "udhar_account_paise": 0,
+    "udhar_account": 0.0,
+    "company_id": "182de9cf-682c-4b2b-9ded-57c88e7d418f",
+    "bill_raised_paise": 0,
+    "bill_raised": 0.0,
+    "received_paise": 0,
+    "received": 0.0,
+    "bill_raised_cash_paise": 0,
+    "bill_raised_cash": 0.0,
+    "bill_raised_account_paise": 0,
+    "bill_raised_account": 0.0
+   },
+   "refunds": [],
+   "waivers": []
+  },
+  "differences": [],
+  "history_via_owner_app": [
+   [
+    "booking.transfer",
+    "01:37:11"
+   ]
+  ]
+ },
+ "total_differences": 0
+}

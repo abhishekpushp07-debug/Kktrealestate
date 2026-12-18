@@ -1,0 +1,2 @@
+JRN-745 / REQ-1281: main 4b59ef7 vs the trial merge of cm onto the (rebased) ka f365266 = git merge-tree --write-tree ka cm (77dbc29a250f): paths outside memory/ differing = 0
+attempt-1 trial merge ff731de (old ka + cm) vs main, outside memory: backend/errors.py backend/tests/test_error_registry.py  (= exactly the OA2-r3 fix)

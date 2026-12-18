@@ -1,0 +1,3 @@
+r1 04:00:47 439 passed, 7 skipped, 5 warnings in 423.56s (0:07:03) 
+r2 04:08:26 439 passed, 7 skipped, 5 warnings in 424.87s (0:07:04) 
+ALLDONE

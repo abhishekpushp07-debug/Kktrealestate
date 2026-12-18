@@ -1,0 +1,3 @@
+3 passed, 1 warning in 1.93s
+EXIT 0
+{"BOOT": {"done": false}, "DEFAULT": {"id": null}, "MODES": {}, "STAMP": {"on": false}, "HOME": {"id": null}, "COMPANY": null, "DB_NAME": "kkt_r2_test", "MC1_STANDALONE": null}

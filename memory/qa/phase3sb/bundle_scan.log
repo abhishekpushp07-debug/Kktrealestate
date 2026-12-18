@@ -1,0 +1,6 @@
+absent: SUPABASE_SERVICE_ROLE_KEY
+absent: service_role
+absent: fake-service-role-key
+absent: KKT_SUPABASE_KEY
+real service key not set (keys not provided) — value scan skipped
+bundle files scanned: 241

@@ -1,0 +1,99 @@
+chunk 0 start 04:46:53 0e52f3c:bfa00b9 · /app free 4184 MB
+about to fork child process, waiting until server is ready for connections.
+forked process: 814
+child process started successfully, parent exiting
+{ ok: 1 }
+rs up + restored 04:47:28
+chunk 0: ================== 41 passed, 2 warnings in 268.17s (0:04:28) ================== 
+chunk 1 start 04:53:09 0e52f3c:bfa00b9 · /app free 4184 MB
+chunk 1: ======================== 13 passed, 2 warnings in 3.17s ======================== ======================== 12 passed, 2 warnings in 1.97s ======================== 
+chunk 2 start 04:55:35 0e52f3c:bfa00b9 · /app free 4184 MB
+chunk 2: ======================= 27 passed, 2 warnings in 53.63s ======================== 
+chunk 3 start 04:57:41 0e52f3c:bfa00b9 · /app free 4184 MB
+chunk 3: ======================= 106 passed, 2 warnings in 27.68s ======================= 
+chunk 4 start 04:59:21 0e52f3c:bfa00b9 · /app free 4184 MB
+chunk 4: ======================== 20 passed, 2 warnings in 2.18s ======================== ============================== 1 skipped in 1.05s ============================== 
+chunk 5 start 05:01:45 0e52f3c:bfa00b9 · /app free 4184 MB
+chunk 5: ======================= 101 passed, 1 warning in 53.62s ======================== 
+chunk 6 start 05:03:50 0e52f3c:bfa00b9 · /app free 4184 MB
+chunk 6: ================== 124 passed, 4 warnings in 78.66s (0:01:18) ================== 
+chunk 7 start 05:06:21 0e52f3c:bfa00b9 · /app free 4184 MB
+chunk 7: ======================== 22 passed, 1 warning in 42.56s ======================== 
+chunk 8 start 05:08:16 0e52f3c:bfa00b9 · /app free 4184 MB
+chunk 8: ======================== 48 passed, 1 warning in 12.71s ======================== 
+chunk 9 start 05:09:41 0e52f3c:bfa00b9 · /app free 4184 MB
+chunk 9: ======================= 120 passed in 127.51s (0:02:07) ======================== 
+chunk 10 start 05:13:01 0e52f3c:bfa00b9 · /app free 4184 MB
+chunk 10: ================== 72 passed, 3 warnings in 121.72s (0:02:01) ================== 
+chunk 11 start 05:16:16 0e52f3c:bfa00b9 · /app free 4184 MB
+chunk 11: ======================== 46 passed, 1 warning in 25.16s ======================== ============================== 5 passed in 36.64s ============================== =================== 3 passed, 1 warning in 72.10s (0:01:12) ==================== 
+chunk 12 start 05:21:58 0e52f3c:bfa00b9 · /app free 4184 MB
+chunk 12: ======================= 39 passed, 3 warnings in 19.88s ======================== ============================== 1 passed in 4.05s =============================== 
+chunk 13 start 05:24:42 0e52f3c:bfa00b9 · /app free 4184 MB
+chunk 13: ================== 1 failed, 47 passed, 10 warnings in 11.89s ================== 
+chunk 14 start 05:26:06 0e52f3c:bfa00b9 · /app free 4183 MB
+chunk 14: ======================== 12 passed, 1 warning in 7.19s ========================= ============================== 3 passed in 2.01s =============================== 
+chunk 15 start 05:28:37 0e52f3c:bfa00b9 · /app free 4183 MB
+chunk 15: ======================== 26 passed, 1 warning in 6.64s ========================= 
+chunk 16 start 05:29:56 0e52f3c:bfa00b9 · /app free 4183 MB
+chunk 16: ============================== 12 passed in 9.64s ============================== ======================== 2 passed, 2 warnings in 1.06s ========================= ========================= 4 passed, 1 warning in 2.26s ========================= ============================== 1 passed in 59.05s ============================== 
+chunk 17 start 05:35:46 0e52f3c:bfa00b9 · /app free 4183 MB
+chunk 17: ======================== 42 passed, 2 warnings in 7.11s ======================== 
+chunk 18 start 05:37:06 0e52f3c:bfa00b9 · /app free 4183 MB
+chunk 18: ============ 24 passed, 3 skipped, 2 warnings in 193.69s (0:03:13) ============= 
+chunk 19 start 05:41:32 0e52f3c:bfa00b9 · /app free 4183 MB
+chunk 19: ======================== 17 passed, 5 warnings in 5.07s ======================== 
+chunk 20 start 05:42:50 0e52f3c:bfa00b9 · /app free 4183 MB
+chunk 20: ============================== 4 passed in 1.09s =============================== 
+ALL CHUNKS DONE 05:44:08
+chunk 0 kept from bfa00b9 (no file affected since)
+chunk 1 kept from bfa00b9 (no file affected since)
+chunk 2 kept from bfa00b9 (no file affected since)
+chunk 3 kept from bfa00b9 (no file affected since)
+chunk 4 kept from bfa00b9 (no file affected since)
+chunk 5 kept from bfa00b9 (no file affected since)
+chunk 6 kept from bfa00b9 (no file affected since)
+chunk 7 kept from bfa00b9 (no file affected since)
+chunk 8 kept from bfa00b9 (no file affected since)
+chunk 9 kept from bfa00b9 (no file affected since)
+chunk 10 kept from bfa00b9 (no file affected since)
+chunk 11 kept from bfa00b9 (no file affected since)
+chunk 12 kept from bfa00b9 (no file affected since)
+chunk 13 start 07:01:18 f9f77cd:8bd4da2 · /app free 4171 MB
+about to fork child process, waiting until server is ready for connections.
+forked process: 74602
+child process started successfully, parent exiting
+{ ok: 1 }
+rs up + restored 07:01:56
+chunk 13: ======================= 48 passed, 10 warnings in 11.90s ======================= 
+chunk 14 kept from bfa00b9 (no file affected since)
+chunk 15 kept from bfa00b9 (no file affected since)
+chunk 16 kept from bfa00b9 (no file affected since)
+chunk 17 kept from bfa00b9 (no file affected since)
+chunk 18 kept from bfa00b9 (no file affected since)
+chunk 19 kept from bfa00b9 (no file affected since)
+chunk 20 kept from bfa00b9 (no file affected since)
+ALL CHUNKS DONE 07:03:23
+chunk 0 start 10:22:43 7f76479:bc38e94 · /app free 3753 MB
+about to fork child process, waiting until server is ready for connections.
+forked process: 108126
+child process started successfully, parent exiting
+{ ok: 1 }
+rs up + restored 10:23:20
+chunk 0 start 11:23:43 1eee9ac:891c600 · /app free 3711 MB
+chunk 0: ============= 7 failed, 34 passed, 2 warnings in 274.77s (0:04:34) ============= 
+chunk 1 start 11:29:33 1eee9ac:891c600 · /app free 3707 MB
+chunk 1: ======================== 13 passed, 2 warnings in 3.43s ======================== ======================== 13 passed, 2 warnings in 2.04s ======================== 
+chunk 2 start 11:32:07 1eee9ac:891c600 · /app free 3707 MB
+chunk 2: ================== 1 failed, 26 passed, 2 warnings in 54.84s =================== 
+chunk 3 start 11:34:17 1eee9ac:891c600 · /app free 3557 MB
+chunk 3: ======================= 106 passed, 2 warnings in 32.32s ======================= 
+chunk 4 start 11:36:34 1eee9ac:891c600 · /app free 3752 MB
+chunk 4: ======================== 20 passed, 2 warnings in 2.27s ======================== ============================== 1 skipped in 1.07s ============================== 
+chunk 5 start 11:39:41 1eee9ac:891c600 · /app free 3644 MB
+chunk 5: ================== 1 failed, 30 passed, 2 warnings in 19.41s =================== 
+chunk 6 start 11:41:45 1eee9ac:891c600 · /app free 3615 MB
+chunk 6: ============= 1 failed, 102 passed, 4 warnings in 96.11s (0:01:36) ============= 
+chunk 7 start 11:44:46 1eee9ac:891c600 · /app free 3745 MB
+chunk 7: ============= 1 failed, 112 passed, 1 warning in 67.03s (0:01:07) ============== 
+chunk 8 start 11:47:10 1eee9ac:891c600 · /app free 3740 MB

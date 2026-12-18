@@ -1,0 +1,3 @@
+Q-252 (1 worker, 60 s load, 20 phones; website p95 under load vs no load, %), interleaved in time: oa2_1 ka_1 oa2_2 oa2_3 | ka_2 oa2_4 ka_3
+phase-oa2-r1 / uvicorn 0.25.0  [14.1, 10.8, 13.5, 14.4] max 14.4 load_calls [{'200': 3180}, {'200': 3180}, {'200': 3180}, {'200': 3180}]
+ka / uvicorn 0.27.1            [13.0, 13.0, 11.1] max 13.0 load_calls [{'200': 3180}, {'200': 3180}, {'200': 3180}]

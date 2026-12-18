@@ -1,0 +1,5 @@
+FAILED tests/test_round3.py::test_d4_copied_preview_url_on_the_prod_site_stays_dormant_red
+FAILED tests/test_round3.py::test_d4_matching_host_switches_on_preview_and_prod
+FAILED tests/test_format_gate.py::test_backend_ruff_format_clean - AssertionE...
+3 failed, 120 passed, 2 warnings in 122.18s (0:02:02)
+EXIT 1

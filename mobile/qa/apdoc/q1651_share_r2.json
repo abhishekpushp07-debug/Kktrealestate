@@ -1,0 +1,33 @@
+{
+ "tries": [
+  {
+   "try": "drop_after_twice_then_answer",
+   "posts": 3,
+   "keys": 1,
+   "links": 1,
+   "replay": [
+    null,
+    "true",
+    "true"
+   ],
+   "shown": "Customer link valid until 05:15 am"
+  },
+  {
+   "try": "tap_again_link_alive",
+   "posts": 0,
+   "keys": 0,
+   "links": 0,
+   "replay": [],
+   "shown": "Customer link valid until 05:15 am"
+  },
+  {
+   "try": "third_tap",
+   "posts": 0,
+   "keys": 0,
+   "links": 0,
+   "replay": [],
+   "shown": "Customer link valid until 05:15 am"
+  }
+ ],
+ "new_links_this_run": 1
+}

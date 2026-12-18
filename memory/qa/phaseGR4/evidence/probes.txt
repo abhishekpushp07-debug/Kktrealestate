@@ -1,0 +1,13 @@
+2026-12-16T11:56:00Z
+health local: {"status":"ok","db":"ok","db_ping_ms":0.7,"service":"kkt-erp","version":"12.0.4","build":"f888570","uptime_s":1672,"startup":{"phase":"done","done":true,"started_at":"2026-12-16T11:28:11.275752+00:00"},"transaction_mode":"ordered-writes+compensation","transactions_supported":false,"db_pool":{"max":4
+health public: {"status":"ok","db":"ok","db_ping_ms":0.72,"service":"kkt-erp","version":"12.0.4","build":"f888570","uptime_s":1672,"startup":{"phase":"done","done":true,"started_at":"2026-12-16T11:28:11.275752+00:00"},"transaction_mode":"ordered-writes+compensation","transactions_supported":false,"db_pool":{"max":
+web: 200
+openapi: 200
+expo: 502
+expo local 3001: 000
+backend RUNNING pid 2453, uptime 0:27:54
+code-server STOPPED Not started  
+frontend RUNNING pid 2473, uptime 0:27:53
+mongodb RUNNING pid 3136, uptime 0:22:50
+nginx-code-proxy RUNNING pid 152, uptime 0:31:31
+webhook-crond RUNNING pid 3401, uptime 0:08:10

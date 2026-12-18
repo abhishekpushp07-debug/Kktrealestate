@@ -1,0 +1,121 @@
+{
+ "reads": [
+  {
+   "read": "credit note pdf",
+   "path": "/waivers/6302ff7a-29d1-44dd-a74c-4507d58123cf/credit-note.pdf",
+   "all_projects": 200,
+   "markers": 0,
+   "sensitive": true,
+   "status": {
+    "filtered": 404,
+    "unfiltered": 404
+   },
+   "leak": {},
+   "verdict": "closed"
+  },
+  {
+   "read": "upcoming dues",
+   "path": "/reports/upcoming-dues",
+   "all_projects": 200,
+   "markers": 86,
+   "sensitive": true,
+   "status": {
+    "filtered": 404,
+    "unfiltered": 200
+   },
+   "leak": {
+    "unfiltered": []
+   },
+   "verdict": "closed"
+  },
+  {
+   "read": "files",
+   "path": "/files",
+   "all_projects": 200,
+   "markers": 5,
+   "sensitive": true,
+   "status": {
+    "filtered": 404,
+    "unfiltered": 200
+   },
+   "leak": {
+    "unfiltered": []
+   },
+   "verdict": "closed"
+  },
+  {
+   "read": "waiver register",
+   "path": "/reports/waiver-register",
+   "all_projects": 200,
+   "markers": 38,
+   "sensitive": true,
+   "status": {
+    "filtered": 404,
+    "unfiltered": 200
+   },
+   "leak": {
+    "unfiltered": []
+   },
+   "verdict": "closed"
+  },
+  {
+   "read": "reminder log",
+   "path": "/messaging/reminder-log",
+   "all_projects": 200,
+   "markers": 1,
+   "sensitive": true,
+   "status": {
+    "filtered": 404,
+    "unfiltered": 200
+   },
+   "leak": {
+    "unfiltered": []
+   },
+   "verdict": "closed"
+  },
+  {
+   "read": "demands calendar",
+   "path": "/demands/calendar",
+   "all_projects": 200,
+   "markers": 0,
+   "sensitive": true,
+   "status": {
+    "filtered": 404,
+    "unfiltered": 200
+   },
+   "leak": {
+    "unfiltered": []
+   },
+   "verdict": "closed"
+  },
+  {
+   "read": "visits availability",
+   "path": "/site-visits/availability",
+   "all_projects": 200,
+   "markers": 0,
+   "sensitive": true,
+   "status": {
+    "filtered": 404,
+    "unfiltered": 422
+   },
+   "leak": {},
+   "verdict": "closed"
+  },
+  {
+   "read": "cms",
+   "path": "/cms/banners",
+   "all_projects": 200,
+   "markers": 1,
+   "sensitive": true,
+   "status": {
+    "filtered": 404,
+    "unfiltered": 200
+   },
+   "leak": {
+    "unfiltered": []
+   },
+   "verdict": "closed"
+  }
+ ],
+ "open": []
+}

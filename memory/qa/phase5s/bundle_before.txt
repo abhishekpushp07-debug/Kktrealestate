@@ -1,0 +1,11 @@
+initial (index.html): [('static/js/main.37ca124a.js', 357, 113), ('static/css/main.fc33c4ce.css', 138, 24)]
+all js+css gz KB 1212 files 125
+546 KB raw 135 KB gz static/js/5922.2aa51860.chunk.js
+360 KB raw 102 KB gz static/js/8917.eb0526f4.chunk.js
+357 KB raw 113 KB gz static/js/main.37ca124a.js
+138 KB raw 24 KB gz static/css/main.fc33c4ce.css
+116 KB raw 34 KB gz static/js/8354.8963f90b.chunk.js
+87 KB raw 22 KB gz static/js/7483.3f36f027.chunk.js
+83 KB raw 22 KB gz static/js/8579.1ec35d17.chunk.js
+70 KB raw 18 KB gz static/js/5179.e3a2b953.chunk.js
+build total MB 21 review/ MB 13

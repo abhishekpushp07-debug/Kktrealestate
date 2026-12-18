@@ -1,0 +1,47 @@
+{
+ "objects": [
+  {
+   "file": "4a3d2d2d-9bf0-449f-a794-bce3b55c12d7",
+   "name": "tscheck-rc-dot-1795403878891.png",
+   "key_tail": "b3514809275a5090.png",
+   "object_deleted": true,
+   "kept_other_referrer": false
+  },
+  {
+   "file": "9b373f0f-ad57-4a80-b16c-24c83d42d1d9",
+   "name": "tscheck-rc-dot-1795403902073.png",
+   "key_tail": "b6b25bb7fed7ce77.png",
+   "object_deleted": false,
+   "kept_other_referrer": true
+  },
+  {
+   "file": "b02fad92-6c18-4266-9010-7b751e954ae1",
+   "name": "tscheck-rc2-dot-1795403921422.png",
+   "key_tail": "ffab32e16ee680d6.png",
+   "object_deleted": true,
+   "kept_other_referrer": false
+  },
+  {
+   "file": "c62f00e6-aa9a-4280-a81a-63cf3765bc78",
+   "name": "tscheck-rc2-dot-1795404008618.png",
+   "key_tail": "9c7d5e32cb4ce137.png",
+   "object_deleted": true,
+   "kept_other_referrer": false
+  },
+  {
+   "file": "7b80e282-d306-4791-994b-2d71930505a8",
+   "name": "tscheck-rc2-dot-1795404027385.png",
+   "key_tail": "01d0bf2f02b3f580.png",
+   "object_deleted": true,
+   "kept_other_referrer": false
+  }
+ ],
+ "served_hosts_removed": 4,
+ "served_hosts_after": [
+  "kkt-homes-1--6y56mq2x.preview.emergentagent.com",
+  "kkt-homebase--9vc8be7x.preview.emergentagent.com",
+  "kkt-reports-hub--7kz2bq77.preview.emergentagent.com",
+  "kkt-builder-ledger--9g1vkntz.preview.emergentagent.com",
+  "flat-ledger-11--18pq6xp9.preview.emergentagent.com"
+ ]
+}

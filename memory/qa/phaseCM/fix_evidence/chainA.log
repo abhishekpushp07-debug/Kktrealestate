@@ -1,0 +1,32 @@
+05:34:54 mx_1_rs 1 passed, 1 warning in 264.38s (0:04:24)
+05:39:40 mx_1_sa 1 passed, 1 warning in 257.84s (0:04:17)
+05:45:08 mx_2_rs 1 passed, 1 warning in 264.30s (0:04:24)
+05:49:56 mx_2_sa 1 passed, 1 warning in 258.41s (0:04:18)
+05:55:25 mx_3_rs 1 passed, 1 warning in 265.83s (0:04:25)
+06:00:13 mx_3_sa 1 passed, 1 warning in 259.53s (0:04:19)
+06:05:44 mx_4_rs 1 passed, 1 warning in 267.03s (0:04:27)
+06:10:33 mx_4_sa 1 passed, 1 warning in 260.51s (0:04:20)
+06:16:03 mx_5_rs 1 passed, 1 warning in 266.79s (0:04:26)
+06:20:54 mx_5_sa 1 passed, 1 warning in 261.71s (0:04:21)
+06:23:04 fr_1_sa_main 1 passed, 1 warning in 102.29s (0:01:42)
+06:25:14 fr_1_sa_cm 1 passed, 1 warning in 100.98s (0:01:40)
+06:28:01 fr_1_rs_main 1 passed, 1 warning in 104.29s (0:01:44)
+06:30:48 fr_1_rs_cm 1 passed, 1 warning in 104.15s (0:01:44)
+06:32:58 fr_2_sa_main 1 passed, 1 warning in 102.01s (0:01:42)
+06:35:08 fr_2_sa_cm 1 passed, 1 warning in 101.20s (0:01:41)
+06:37:54 fr_2_rs_main 1 passed, 1 warning in 104.24s (0:01:44)
+06:40:41 fr_2_rs_cm 1 passed, 1 warning in 103.71s (0:01:43)
+08:03:47 fr_3_sa_main 1 passed, 1 warning in 101.96s (0:01:41)
+08:05:57 fr_3_sa_cm 1 passed, 1 warning in 102.19s (0:01:42)
+08:08:43 fr_3_rs_main 1 passed, 1 warning in 104.08s (0:01:44)
+08:11:29 fr_3_rs_cm 1 passed, 1 warning in 103.82s (0:01:43)
+08:13:38 fr_4_sa_main 1 passed, 1 warning in 101.68s (0:01:41)
+08:15:48 fr_4_sa_cm 1 passed, 1 warning in 102.08s (0:01:42)
+08:18:35 fr_4_rs_main 1 passed, 1 warning in 104.12s (0:01:44)
+08:21:24 fr_4_rs_cm 1 passed, 1 warning in 105.26s (0:01:45)
+08:22:37 flk_1_cm 2 passed, 1 warning in 7.24s
+08:23:47 flk_1_main 2 passed, 1 warning in 7.05s
+08:24:56 flk_2_cm 2 passed, 1 warning in 7.21s
+08:26:04 flk_2_main 2 passed, 1 warning in 6.32s
+08:27:12 flk_3_cm 2 passed, 1 warning in 6.42s
+08:28:20 flk_3_main 2 passed, 1 warning in 6.45s

@@ -1,0 +1,289 @@
+{
+ "person": "ZZ App Sales NoP5 (real fixture)",
+ "link": "linked (Owner approved through the website API)",
+ "home_text": "Good morning, ZZ\nKKT Constructions\nUpdated 04:25\nExplore\nSales\nFlats and bookings\nOpen Sales\nFlats, holds and bookings\nHome\nMoney\nSales\nSettings",
+ "scan": {
+  "home": {
+   "hits": [],
+   "context": [],
+   "chars": 144
+  },
+  "flat_card": {
+   "hits": [
+    "P5"
+   ],
+   "context": [
+    "0 Total before GST ₹49,23,800 P5 mode ₹0 Account ₹49,23,800 GS",
+    "90 Agreement value ₹51,69,990 P5 total ₹0 Total deal value ₹51"
+   ],
+   "chars": 909
+  },
+  "wizard_who": {
+   "hits": [],
+   "context": [],
+   "chars": 183
+  },
+  "wizard_price": {
+   "hits": [
+    "P5"
+   ],
+   "context": [
+    "0 Total before GST ₹49,23,800 P5 mode ₹0 Account ₹49,23,800 GS",
+    "90 Agreement value ₹51,69,990 P5 total ₹0 Total deal value ₹51"
+   ],
+   "chars": 552
+  },
+  "list": {
+   "hits": [],
+   "context": [],
+   "chars": 1988
+  },
+  "detail_BK-2627-3284": {
+   "hits": [
+    "P5"
+   ],
+   "context": [
+    "eement value ₹29,14,880 Total P5 mode ₹39,80,280 Actions Total",
+    ",80,280 Balance Due ₹2,91,488 P5 mode ₹39,80,280 of ₹39,80,280",
+    "d ₹3,98,028 · due 08 Dec 2026 P5 mode ₹3,98,028 · Account ₹2,8",
+    "unt ₹2,88,602 DM-2627-25243 · P5 balance before agreement ₹35,",
+    " ₹35,82,252 · due 30 Nov 2026 P5 mode ₹35,82,252 · Account ₹0 "
+   ],
+   "chars": 1264
+  },
+  "detail_BK-2627-3284_lower": {
+   "hits": [
+    "P5"
+   ],
+   "context": [
+    "eement value ₹29,14,880 Total P5 mode ₹39,80,280 Actions Total",
+    ",80,280 Balance Due ₹2,91,488 P5 mode ₹39,80,280 of ₹39,80,280",
+    "d ₹3,98,028 · due 08 Dec 2026 P5 mode ₹3,98,028 · Account ₹2,8",
+    "unt ₹2,88,602 DM-2627-25243 · P5 balance before agreement ₹35,",
+    " ₹35,82,252 · due 30 Nov 2026 P5 mode ₹35,82,252 · Account ₹0 "
+   ],
+   "chars": 1264
+  },
+  "detail_BK-2627-3284_end": {
+   "hits": [
+    "P5"
+   ],
+   "context": [
+    "eement value ₹29,14,880 Total P5 mode ₹39,80,280 Actions Total",
+    ",80,280 Balance Due ₹2,91,488 P5 mode ₹39,80,280 of ₹39,80,280",
+    "d ₹3,98,028 · due 08 Dec 2026 P5 mode ₹3,98,028 · Account ₹2,8",
+    "unt ₹2,88,602 DM-2627-25243 · P5 balance before agreement ₹35,",
+    " ₹35,82,252 · due 30 Nov 2026 P5 mode ₹35,82,252 · Account ₹0 "
+   ],
+   "chars": 1264
+  },
+  "detail_BK-2627-3375_cancelled": {
+   "hits": [
+    "P5",
+    "p5"
+   ],
+   "context": [
+    "eement value ₹79,05,240 Total P5 mode ₹0 Cancelled 16 Dec 2026",
+    "eceived ₹0 Balance Settled no p5 mode share · no account share",
+    "d · paid ₹0 · due 31 Dec 2026 P5 mode ₹0 · Account ₹7,52,880 D",
+    "d · paid ₹0 · due 31 Dec 2026 P5 mode ₹0 · Account ₹3,76,440 D",
+    "d · paid ₹0 · due 31 Dec 2026 P5 mode ₹0 · Account ₹7,52,880 D"
+   ],
+   "chars": 2635
+  },
+  "detail_BK-2627-3375_cancelled_lower": {
+   "hits": [
+    "P5",
+    "p5"
+   ],
+   "context": [
+    "eement value ₹79,05,240 Total P5 mode ₹0 Cancelled 16 Dec 2026",
+    "eceived ₹0 Balance Settled no p5 mode share · no account share",
+    "d · paid ₹0 · due 31 Dec 2026 P5 mode ₹0 · Account ₹7,52,880 D",
+    "d · paid ₹0 · due 31 Dec 2026 P5 mode ₹0 · Account ₹3,76,440 D",
+    "d · paid ₹0 · due 31 Dec 2026 P5 mode ₹0 · Account ₹7,52,880 D"
+   ],
+   "chars": 2635
+  },
+  "detail_BK-2627-3375_cancelled_end": {
+   "hits": [
+    "P5",
+    "p5"
+   ],
+   "context": [
+    "eement value ₹79,05,240 Total P5 mode ₹0 Cancelled 16 Dec 2026",
+    "eceived ₹0 Balance Settled no p5 mode share · no account share",
+    "d · paid ₹0 · due 31 Dec 2026 P5 mode ₹0 · Account ₹7,52,880 D",
+    "d · paid ₹0 · due 31 Dec 2026 P5 mode ₹0 · Account ₹3,76,440 D",
+    "d · paid ₹0 · due 31 Dec 2026 P5 mode ₹0 · Account ₹7,52,880 D"
+   ],
+   "chars": 2635
+  }
+ },
+ "flat_card_price_text": "Flat value\n₹47,51,300\nOther charges\n₹15,000\nTotal before GST\n₹49,23,800\nP5 mode\n₹0\nAccount\n₹49,23,800\nGST\n₹2,46,190\nAgreement value\n₹51,69,990\nP5 total\n₹0\nTotal deal value\n₹51,69,990",
+ "plans_note": "You don't have access to payment plans.",
+ "p5_input_shown": 1,
+ "breakdown_text": "Flat value\n₹47,51,300\nOther charges\n₹15,000\nTotal before GST\n₹49,23,800\nP5 mode\n₹0\nAccount\n₹49,23,800\nGST\n₹2,46,190\nAgreement value\n₹51,69,990\nP5 total\n₹0\nTotal deal value\n₹51,69,990",
+ "confirm_reachable": false,
+ "confirm_blocked_by": "ount | ₹49,23,800 | GST | ₹2,46,190 | Agreement value | ₹51,69,990 | P5 total | ₹0 | Total deal value | ₹51,69,990 | Payment plan | You don't have access to payment plans. | Parking | SB037 | SB038 | SB039 | SB040 | SB041 | SB042 | Show all 92 slots | Sales person | Abhishek | Amit Verma | Asha (Account only) | Neha Singh | Priya Marketing | Priya Sharma | Show all 93 people | Booking date 2026-12-16 | Pick the payment plan | Next | Home | Money | Sales | Settings",
+ "confirm_pressed": false,
+ "price_answers": 3,
+ "wizard_price_vs_route": {
+  "returned": [
+   "account",
+   "flat_after_discount",
+   "others_total",
+   "p5",
+   "total_agreement_value",
+   "total_before_gst",
+   "total_deal_value",
+   "total_gst",
+   "total_p5"
+  ],
+  "shown": [
+   "account",
+   "flat_after_discount",
+   "others_total",
+   "p5",
+   "total_agreement_value",
+   "total_before_gst",
+   "total_deal_value",
+   "total_gst",
+   "total_p5"
+  ],
+  "missing": [],
+  "extra": []
+ },
+ "flat_card_vs_route": {
+  "returned": [
+   "account",
+   "flat_after_discount",
+   "others_total",
+   "p5",
+   "total_agreement_value",
+   "total_before_gst",
+   "total_deal_value",
+   "total_gst",
+   "total_p5"
+  ],
+  "shown": [
+   "account",
+   "flat_after_discount",
+   "others_total",
+   "p5",
+   "total_agreement_value",
+   "total_before_gst",
+   "total_deal_value",
+   "total_gst",
+   "total_p5"
+  ],
+  "missing": [],
+  "extra": []
+ },
+ "q1620": {
+  "active": {
+   "website": 84,
+   "app": 84,
+   "missing": [],
+   "extra": [],
+   "different": []
+  },
+  "all": {
+   "website": 90,
+   "app": 90,
+   "missing": [],
+   "extra": [],
+   "different": []
+  },
+  "status_counts_website": {
+   "Cancelled": 5,
+   "Completed": 1,
+   "Active": 84
+  },
+  "header_app": "Bookings\n84 active · 1 completed · 5 cancelled",
+  "search_thakur_cancelled": {
+   "website": 1,
+   "app": 1,
+   "missing": [],
+   "extra": [],
+   "different": []
+  },
+  "search_thakur_active": {
+   "website": 21,
+   "app": 21,
+   "missing": [],
+   "extra": [],
+   "different": []
+  }
+ },
+ "q1621": [
+  {
+   "booking": "BK-2627-3284",
+   "status": "Active",
+   "payments": 1,
+   "figures": 24,
+   "diffs": [],
+   "count_diffs": {}
+  },
+  {
+   "booking": "BK-2627-3375",
+   "status": "Cancelled",
+   "payments": 0,
+   "figures": 59,
+   "diffs": [
+    [
+     "booking-money-split",
+     "₹0",
+     "no p5 mode share · no account share · no other charges billed"
+    ]
+   ],
+   "count_diffs": {}
+  }
+ ],
+ "contrast": {
+  "nop5_home": [
+   12,
+   2
+  ],
+  "nop5_flat_card": [
+   33,
+   0
+  ],
+  "nop5_wizard_who": [
+   15,
+   0
+  ],
+  "nop5_wizard_price": [
+   31,
+   0
+  ],
+  "nop5_list": [
+   34,
+   0
+  ],
+  "nop5_detail_BK-2627-3284": [
+   36,
+   0
+  ],
+  "nop5_detail_BK-2627-3284_lower": [
+   24,
+   0
+  ],
+  "nop5_detail_BK-2627-3284_end": [
+   24,
+   0
+  ],
+  "nop5_detail_BK-2627-3375_cancelled": [
+   25,
+   0
+  ],
+  "nop5_detail_BK-2627-3375_cancelled_lower": [
+   24,
+   0
+  ],
+  "nop5_detail_BK-2627-3375_cancelled_end": [
+   24,
+   0
+  ]
+ }
+}

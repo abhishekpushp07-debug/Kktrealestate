@@ -1,0 +1,117 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  5%]
+........................................................................ [ 11%]
+........................................................................ [ 17%]
+........................................................................ [ 23%]
+...........................s............................................ [ 29%]
+........................................................................ [ 35%]
+........................................................................ [ 41%]
+..ss.................................................................... [ 47%]
+........................................................................ [ 53%]
+........................................................................ [ 59%]
+......F.................................................s............... [ 65%]
+........................................................................ [ 71%]
+.......................................................F...s............ [ 76%]
+............................................F........................... [ 82%]
+........................................................................ [ 88%]
+....sss...............................F................ss............... [ 94%]
+.........F.............s....s...................................         [100%]
+[3S] real File & media storage writes this suite: 0
+[3SB] real Supabase writes this suite: 0
+
+=================================== FAILURES ===================================
+_______________________ test_matrix_file_matches_runtime _______________________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_permission_matrix.py:127: in test_matrix_file_matches_runtime
+    assert json.loads(Path(target).read_text()) == doc, (
+E   AssertionError: security/permission_matrix.json is stale — regenerate by deleting it and re-running this test
+E   assert {'DELETE /api...s.edit'], ...} == {'DELETE /api...s.edit'], ...}
+E     
+E     Omitting 686 identical items, use -vv to show
+E     Right contains 1 more item:
+E     {'GET /api/universal/hub-figures': ['reports.outstanding.view']}
+E     Use -v to get more diff
+________________ test_customer_activity_shows_each_receipt_once ________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_phase3_booking_page.py:57: in test_customer_activity_shows_each_receipt_once
+    assert seen and all(n == 1 for n in seen.values()), {k: n for k, n in seen.items() if n > 1}
+E   AssertionError: {}
+E   assert ({})
+________ test_receipts_before_the_invoice_series_are_labelled_not_null _________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_r1_final.py:50: in test_receipts_before_the_invoice_series_are_labelled_not_null
+    assert docs and None not in docs, "a receipt posted after the series start has no document number"
+E   AssertionError: a receipt posted after the series start has no document number
+E   assert (['P5/2627/00001', 'P5/2627/00049', 'P5/2627/00030', 'P5/2627/00029', 'KKT/INV/2627/00041', 'P5/2627/00033', ...] and None not in ['P5/2627/00001', 'P5/2627/00049', 'P5/2627/00030', 'P5/2627/00029', 'KKT/INV/2627/00041', 'P5/2627/00033', ...])
+______________________ test_snapshot_exists_and_not_stale ______________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_openapi_snapshot.py:26: in test_snapshot_exists_and_not_stale
+    assert not stale(old, live), (
+E   AssertionError: OpenAPI snapshot stale — run: cd /app/backend && python -m tools.openapi_snapshot --write
+E   assert not True
+E    +  where True = stale({'components': {'schemas': {'AccessUpdate': {'additionalProperties': False, 'properties': {'direct': {'default': [], '...tent': {...}, 'description': 'Successful Response'}}, 'security': [{'HTTPBearer': []}], 'summary': 'Tree', ...}}, ...}}, {'openapi': '3.1.0', 'info': {'title': 'KKT Real Estate ERP', 'version': '11.0.0'}, 'paths': {'/api/health': {'get': {...t', 'required': ['name', 'code'], ...}, ...}, 'securitySchemes': {'HTTPBearer': {'type': 'http', 'scheme': 'bearer'}}}})
+__________________ test_frontend_has_no_visible_paise_strings __________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_rupees_only.py:28: in test_frontend_has_no_visible_paise_strings
+    assert not hits, "\n".join(hits)
+E   AssertionError: ReportsV3.jsx:174: const fig = h ? inrShort(h.paise / 100) : null;
+E   assert not ['ReportsV3.jsx:174: const fig = h ? inrShort(h.paise / 100) : null;']
+=============================== warnings summary ===============================
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+../../root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854
+../../root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854
+  /root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854: DeprecationWarning: 'crypt' is deprecated and slated for removal in Python 3.13
+    from crypt import crypt as _crypt
+
+tests/test_startup_s1_s3_idempotent.py:71
+tests/test_startup_s1_s3_idempotent.py:71
+  /app/backend/tests/test_startup_s1_s3_idempotent.py:71: PytestUnknownMarkWarning: Unknown pytest.mark.timeout - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.timeout(900)
+
+../../root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41
+../../root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41
+  /root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+  /root/.venv/lib/python3.11/site-packages/pypdf/_page.py:1368: DeprecationWarning: Calling `PageObject.replace_contents()` for pages not assigned to a writer is deprecated and will be removed in pypdf 7.0.0. Attach the page to the writer first or use `PdfWriter(clone_from=...)` directly. The existing approach has proved being unreliable.
+    self.replace_contents(ContentStream(new_content_array, self.pdf))
+
+tests/test_kkt_erp.py::TestBlock::test_create_block_and_generation
+tests/test_kkt_erp.py::TestFlatType::test_create_flat_type_auto_area
+tests/test_phase_7.py::TestPortalPhase7::test_portal_booking_payment_plan
+tests/test_phase_7.py::TestPortalPhase7::test_portal_booking_payment_plan
+  /root/.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1313: PytestRemovedIn10Warning: Class-scoped fixture defined as instance method is deprecated.
+  Instance attributes set in this fixture will NOT be visible to test methods,
+  as each test gets a new instance while the fixture runs only once per class.
+  Use @classmethod decorator and set attributes on cls instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#class-scoped-fixture-as-instance-method
+    fixturefunc = resolve_fixture_function(fixturedef, request)
+
+tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources
+  /root/.venv/lib/python3.11/site-packages/_pytest/python.py:171: PytestReturnNotNoneWarning: Test functions should return None, but tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources returned <class 'str'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_permission_matrix.py::test_matrix_file_matches_runtime - As...
+FAILED tests/test_phase3_booking_page.py::test_customer_activity_shows_each_receipt_once
+FAILED tests/test_r1_final.py::test_receipts_before_the_invoice_series_are_labelled_not_null
+FAILED tests/test_openapi_snapshot.py::test_snapshot_exists_and_not_stale - A...
+FAILED tests/test_rupees_only.py::test_frontend_has_no_visible_paise_strings
+5 failed, 1199 passed, 12 skipped, 21 warnings in 1301.57s (0:21:41)

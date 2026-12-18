@@ -1,0 +1,8 @@
+Applying: oa2-r1: owner-app cold-build cap (OWNER_APP_MAX_COLD, bounded 5 s wait, fixed line, 429 SLOW_DOWN), website-fresh reuse, reshaping off the loop; golden/fin record fixes
+Applying: oa2-r1: contract 'busy' note (429 SLOW_DOWN after the bounded wait); r1 lab script
+Applying: oa2-r1: owner-app calls take turns (OWNER_APP_MAX_ACTIVE, default 1, bounded wait + line → 429 SLOW_DOWN); checked device keys reused while the data stamp is unchanged (≤ 30 s)
+Applying: oa2-r1 lab: q248 re-dials an idle keep-alive the server closed between arms (not timed; counted as reconnects; 0 in all runs that carry it)
+Applying: oa2-r1: revocation stays instant with the checked-key reuse — person active + company status read fresh on every call (an ops edit moves no stamp), no reuse for a person with a time-limited grant; 2-worker proof of all causes (oa2r1_lab --w2), Q-255a 1–3 phones at once; unit cases
+Applying: oa2-r1 lab: the overload's fresh as-of wraps at 1000 days (a run of >1000 calls asked for future dates → 422)
+Applying: oa2-r1 lab: JRN-675's staff loop opens the Receipts list too (Home, Bookings, Receipts + a website report)
+Applying: oa2-r1 lab: the 2-worker revocation proof writes on the lower pid in round 0 and the higher in round 1 (both directions per cause)

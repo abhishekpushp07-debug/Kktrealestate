@@ -1,0 +1,6 @@
+9010c5351b12658e871544b183c3d447329962abdb88fe5e958b3942cd0218b0  ./backend/tests/.flat_claims.json
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./backend/tests/.load_sensitive.lock
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./backend/tests/.migration.lock
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  ./backend/tests/.record-sgh-photos.lock
+e78778d37eeb86f180b03a68340b2a51e33d326a45df173d324fb95f97c3732e  ./memory/qa/phase2/connection_matrix.md
+5da198ce941852261c29d0a0b21f8d8ce3b990c0e58966ce73ca350e92cb156c  ./memory/qa/phaseBKALIFE/bkal1_report.md

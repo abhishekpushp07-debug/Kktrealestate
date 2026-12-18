@@ -1,0 +1,7 @@
+{
+ "tree": "/root/lane1wt",
+ "lane1": true,
+ "n": 300,
+ "median_ms": 2.865,
+ "p95_ms": 3.733
+}

@@ -1,0 +1,12 @@
+/root/gr/kkt_branches.bundle is okay
+The bundle contains these 8 refs:
+a6bdb26e2eaf68d22e1d3cd7ce59c3cdd90bbf57 refs/heads/main
+f77f19e13bf2902009a831431910c79c63936be3 refs/heads/bk2
+c38064f4f077242b2ed44a90bc3c99604be2f756 refs/heads/oa1
+e0830691868ee827104121029e4ff37a82cf1456 refs/heads/oa2
+4642155af9853b315c1e3c0d8a60a633ab100166 refs/tags/phase-release-7
+87459b52b083ad44d59a32b7f34c05b3bf19ad5d refs/tags/phase-bk2
+a94d245251e0b46777975f3c171493201a5290ab refs/tags/phase-oa1
+da3836645a6308157dad9edf5736d7820f34025b refs/tags/phase-oa2
+The bundle records a complete history.
+The bundle uses this hash algorithm: sha1

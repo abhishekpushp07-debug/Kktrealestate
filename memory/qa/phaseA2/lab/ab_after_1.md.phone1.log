@@ -1,0 +1,18 @@
+{"screen": "Login (cold cache, first load)", "ready_ms": 4898, "calls": 2, "api_kb": 1.8, "static_kb": 809.4, "server_ms": 347, "max_server_ms": 247, "slowest": [[340, "/auth/login-options"], [297, "/health"]]}
+{"screen": "Home (after sign-in)", "ready_ms": 2759, "calls": 1, "api_kb": 0.3, "static_kb": 455.2, "server_ms": 0, "max_server_ms": 0, "slowest": [[990, "/auth/login"]]}
+{"screen": "Bookings \u00b7 first", "ready_ms": 308, "calls": 1, "api_kb": 0.6, "static_kb": 0.0, "server_ms": 32, "max_server_ms": 32, "slowest": [[165, "/auth/login-options"]]}
+{"screen": "A booking \u00b7 first", "ready_ms": 481, "calls": 1, "api_kb": 0.6, "static_kb": 0.0, "server_ms": 80, "max_server_ms": 80, "slowest": [[383, "/auth/login-options"]]}
+{"screen": "Customers \u00b7 first", "ready_ms": 293, "calls": 1, "api_kb": 0.6, "static_kb": 0.0, "server_ms": 17, "max_server_ms": 17, "slowest": [[194, "/auth/login-options"]]}
+{"screen": "Masters \u00b7 first", "ready_ms": 676, "calls": 1, "api_kb": 0.6, "static_kb": 0.0, "server_ms": 432, "max_server_ms": 432, "slowest": [[500, "/auth/login-options"]]}
+{"screen": "Reports \u00b7 first", "ready_ms": 231, "calls": 1, "api_kb": 0.3, "static_kb": 0.0, "server_ms": 0, "max_server_ms": 0, "slowest": [[159, "/auth/login-options"]]}
+{"screen": "A v3 report (collections) \u00b7 first", "ready_ms": 744, "calls": 2, "api_kb": 1.4, "static_kb": 0.0, "server_ms": 158, "max_server_ms": 123, "slowest": [[232, "/auth/login-options"], [164, "/auth/login-options"]]}
+{"screen": "Universal \u00b7 first", "ready_ms": 399, "calls": 1, "api_kb": 0.6, "static_kb": 0.0, "server_ms": 282, "max_server_ms": 282, "slowest": [[298, "/auth/login-options"]]}
+{"screen": "Home (again) \u00b7 first", "ready_ms": 603, "calls": 1, "api_kb": 0.6, "static_kb": 0.0, "server_ms": 473, "max_server_ms": 473, "slowest": [[491, "/auth/login-options"]]}
+{"screen": "Bookings \u00b7 repeat", "ready_ms": 468, "calls": 1, "api_kb": 0.6, "static_kb": 0.0, "server_ms": 287, "max_server_ms": 287, "slowest": [[387, "/auth/login-options"]]}
+{"screen": "A booking \u00b7 repeat", "ready_ms": 1709, "calls": 1, "api_kb": 0.6, "static_kb": 0.0, "server_ms": 1294, "max_server_ms": 1294, "slowest": [[1588, "/auth/login-options"]]}
+{"screen": "Customers \u00b7 repeat", "ready_ms": 1425, "calls": 1, "api_kb": 0.6, "static_kb": 0.0, "server_ms": 1007, "max_server_ms": 1007, "slowest": [[1333, "/auth/login-options"]]}
+{"screen": "Masters \u00b7 repeat", "ready_ms": 409, "calls": 1, "api_kb": 0.6, "static_kb": 0.0, "server_ms": 200, "max_server_ms": 200, "slowest": [[219, "/auth/login-options"]]}
+{"screen": "Reports \u00b7 repeat", "ready_ms": 902, "calls": 1, "api_kb": 0.6, "static_kb": 0.0, "server_ms": 679, "max_server_ms": 679, "slowest": [[794, "/auth/login-options"]]}
+{"screen": "A v3 report (collections) \u00b7 repeat", "ready_ms": 1546, "calls": 1, "api_kb": 0.6, "static_kb": 0.0, "server_ms": 1301, "max_server_ms": 1301, "slowest": [[1447, "/auth/login-options"]]}
+{"screen": "Universal \u00b7 repeat", "ready_ms": 463, "calls": 1, "api_kb": 0.6, "static_kb": 0.0, "server_ms": 182, "max_server_ms": 182, "slowest": [[298, "/auth/login-options"]]}
+{"screen": "Home (again) \u00b7 repeat", "ready_ms": 331, "calls": 1, "api_kb": 0.6, "static_kb": 0.0, "server_ms": 11, "max_server_ms": 11, "slowest": [[211, "/auth/login-options"]]}

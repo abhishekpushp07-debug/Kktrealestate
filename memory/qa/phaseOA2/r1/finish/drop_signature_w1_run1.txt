@@ -1,0 +1,91 @@
+1919-{"request_id": "25a70600c8d54cd8", "method": "GET", "path": "/api/home/bundle", "status": 200, "duration_ms": 23.8, "user_id": "802b7fdb-9f58-4625-bd0d-bf41eff0f92a"}
+1920:{"request_id": "3e55d8655e1c4bd7", "path": "/api/owner-app/v1/reports/inv-1", "error": "unhandled"}
+1921-Traceback (most recent call last):
+1922-  File "/root/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 159, in call_next
+1923-    message = await recv_stream.receive()
+1924-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1925-  File "/root/.venv/lib/python3.11/site-packages/anyio/streams/memory.py", line 133, in receive
+1926-    raise EndOfStream from None
+1927-anyio.EndOfStream
+1928-
+1929-During handling of the above exception, another exception occurred:
+1930-
+1931-Traceback (most recent call last):
+1932-  File "/root/oa2wt/backend/infra.py", line 311, in dispatch
+1933-    response = await asyncio.wait_for(call_next(request), timeout=budget)
+1934-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1935-  File "/usr/local/lib/python3.11/asyncio/tasks.py", line 489, in wait_for
+1936-    return fut.result()
+1937-           ^^^^^^^^^^^^
+1938-  File "/root/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 166, in call_next
+1939-    raise RuntimeError("No response returned.")
+1940-RuntimeError: No response returned.
+--
+2060-{"request_id": "fb524adbc83140f0", "method": "POST", "path": "/api/powerful/fin/FIN-1", "status": 200, "duration_ms": 15.2, "user_id": "802b7fdb-9f58-4625-bd0d-bf41eff0f92a"}
+2061:{"request_id": "37ead3ce0a474850", "path": "/api/owner-app/v1/reports/prj-1", "error": "unhandled"}
+2062-Traceback (most recent call last):
+2063-  File "/root/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 159, in call_next
+2064-    message = await recv_stream.receive()
+2065-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2066-  File "/root/.venv/lib/python3.11/site-packages/anyio/streams/memory.py", line 133, in receive
+2067-    raise EndOfStream from None
+2068-anyio.EndOfStream
+2069-
+2070-During handling of the above exception, another exception occurred:
+2071-
+2072-Traceback (most recent call last):
+2073-  File "/root/oa2wt/backend/infra.py", line 311, in dispatch
+2074-    response = await asyncio.wait_for(call_next(request), timeout=budget)
+2075-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2076-  File "/usr/local/lib/python3.11/asyncio/tasks.py", line 489, in wait_for
+2077-    return fut.result()
+2078-           ^^^^^^^^^^^^
+2079-  File "/root/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 166, in call_next
+2080-    raise RuntimeError("No response returned.")
+2081-RuntimeError: No response returned.
+--
+2112-{"request_id": "f63b21ca4e96407f", "method": "POST", "path": "/api/powerful/fin/FIN-1", "status": 200, "duration_ms": 10.2, "user_id": "802b7fdb-9f58-4625-bd0d-bf41eff0f92a"}
+2113:{"request_id": "993f5463ef4e46dc", "path": "/api/owner-app/v1/reports/prj-1", "error": "unhandled"}
+2114-Traceback (most recent call last):
+2115-  File "/root/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 159, in call_next
+2116-    message = await recv_stream.receive()
+2117-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2118-  File "/root/.venv/lib/python3.11/site-packages/anyio/streams/memory.py", line 133, in receive
+2119-    raise EndOfStream from None
+2120-anyio.EndOfStream
+2121-
+2122-During handling of the above exception, another exception occurred:
+2123-
+2124-Traceback (most recent call last):
+2125-  File "/root/oa2wt/backend/infra.py", line 311, in dispatch
+2126-    response = await asyncio.wait_for(call_next(request), timeout=budget)
+2127-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2128-  File "/usr/local/lib/python3.11/asyncio/tasks.py", line 489, in wait_for
+2129-    return fut.result()
+2130-           ^^^^^^^^^^^^
+2131-  File "/root/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 166, in call_next
+2132-    raise RuntimeError("No response returned.")
+2133-RuntimeError: No response returned.
+--
+2153-{"request_id": "7f91495f44d44485", "method": "GET", "path": "/api/owner-app/v1/reports/fin-3", "status": 200, "duration_ms": 5057.1, "user_id": null, "slow": true}
+2154:{"request_id": "1f33e4b37de14b7b", "path": "/api/owner-app/v1/reports/prj-1", "error": "unhandled"}
+2155-Traceback (most recent call last):
+2156-  File "/root/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 159, in call_next
+2157-    message = await recv_stream.receive()
+2158-              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2159-  File "/root/.venv/lib/python3.11/site-packages/anyio/streams/memory.py", line 133, in receive
+2160-    raise EndOfStream from None
+2161-anyio.EndOfStream
+2162-
+2163-During handling of the above exception, another exception occurred:
+2164-
+2165-Traceback (most recent call last):
+2166-  File "/root/oa2wt/backend/infra.py", line 311, in dispatch
+2167-    response = await asyncio.wait_for(call_next(request), timeout=budget)
+2168-               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+2169-  File "/usr/local/lib/python3.11/asyncio/tasks.py", line 489, in wait_for
+2170-    return fut.result()
+2171-           ^^^^^^^^^^^^
+2172-  File "/root/.venv/lib/python3.11/site-packages/starlette/middleware/base.py", line 166, in call_next
+2173-    raise RuntimeError("No response returned.")
+2174-RuntimeError: No response returned.

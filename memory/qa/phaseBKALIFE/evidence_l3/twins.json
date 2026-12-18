@@ -1,0 +1,163 @@
+{
+ "twins": {
+  "twins": 48,
+  "by_route": {
+   "complete": {
+    "twins": 12,
+    "ok": 9,
+    "refused": 3,
+    "samples": {
+     "409:HANDOVER_BLOCKED": "Cannot complete: flat value due outstanding, other charges due outstanding"
+    }
+   },
+   "swap": {
+    "twins": 12,
+    "ok": 9,
+    "refused": 3,
+    "samples": {
+     "409:BOOKING_NOT_ACTIVE": "Both bookings must be active and different"
+    }
+   },
+   "transfer": {
+    "twins": 12,
+    "ok": 9,
+    "refused": 3,
+    "samples": {
+     "400:SAME_FLAT": "Already on this flat"
+    }
+   },
+   "refund_pay": {
+    "twins": 12,
+    "ok": 9,
+    "refused": 3,
+    "samples": {
+     "422:VALIDATION_ERROR": "Pick a refund mode from the Payment Modes list"
+    }
+   }
+  },
+  "refusals_equal": 12,
+  "via_rows": 58,
+  "differences": [],
+  "skipped": 0,
+  "complete_probe": [
+   {
+    "cash_order_raised_paise": 142500000,
+    "account_order_raised_paise": 570300000,
+    "total_order_raised_paise": 712800000,
+    "cash_paid_paise": 142500000,
+    "account_paid_paise": 570300000,
+    "paid_paise": 712800000,
+    "cash_due_paise": 0,
+    "account_due_paise": 0,
+    "due_paise": 0,
+    "other_charges_demanded_paise": 28515000,
+    "other_charges_paid_paise": 28515000,
+    "other_charges_due_paise": 0,
+    "pending_cheques_paise": 0,
+    "last_payment_at": "2026-12-16",
+    "outstanding_paise": 0,
+    "advance_paise": 0,
+    "other_charges_undemanded_paise": 0,
+    "total_udhar_paise": 741315000,
+    "total_jama_paise": 741315000,
+    "cash_udhar_paise": 142500000,
+    "cash_jama_paise": 142500000,
+    "account_udhar_paise": 570300000,
+    "account_jama_paise": 570300000,
+    "other_udhar_paise": 28515000,
+    "other_jama_paise": 28515000,
+    "cash_waived_paise": 0,
+    "account_waived_paise": 0,
+    "other_waived_paise": 0,
+    "waived_paise": 0,
+    "balance_paise": 0,
+    "net_balance_paise": 0
+   },
+   {
+    "cash_order_raised_paise": 142500000,
+    "account_order_raised_paise": 570300000,
+    "total_order_raised_paise": 712800000,
+    "cash_paid_paise": 142500000,
+    "account_paid_paise": 570300000,
+    "paid_paise": 712800000,
+    "cash_due_paise": 0,
+    "account_due_paise": 0,
+    "due_paise": 0,
+    "other_charges_demanded_paise": 28515000,
+    "other_charges_paid_paise": 28515000,
+    "other_charges_due_paise": 0,
+    "pending_cheques_paise": 0,
+    "last_payment_at": "2026-12-16",
+    "outstanding_paise": 0,
+    "advance_paise": 0,
+    "other_charges_undemanded_paise": 0,
+    "total_udhar_paise": 741315000,
+    "total_jama_paise": 741315000,
+    "cash_udhar_paise": 142500000,
+    "cash_jama_paise": 142500000,
+    "account_udhar_paise": 570300000,
+    "account_jama_paise": 570300000,
+    "other_udhar_paise": 28515000,
+    "other_jama_paise": 28515000,
+    "cash_waived_paise": 0,
+    "account_waived_paise": 0,
+    "other_waived_paise": 0,
+    "waived_paise": 0,
+    "balance_paise": 0,
+    "net_balance_paise": 0
+   }
+  ],
+  "PASS": true
+ },
+ "gaps": {
+  "series": {
+   "bookings:BK-2627": {
+    "made": 120,
+    "first": 3378,
+    "last": 3497,
+    "unique": true,
+    "gaps": []
+   },
+   "customers:CUST-2627": {
+    "made": 120,
+    "first": 8069,
+    "last": 8188,
+    "unique": true,
+    "gaps": []
+   },
+   "demands:DM-2627": {
+    "made": 540,
+    "first": 25713,
+    "last": 26252,
+    "unique": true,
+    "gaps": []
+   },
+   "refunds:RF-2627": {
+    "made": 24,
+    "first": 1005,
+    "last": 1028,
+    "unique": true,
+    "gaps": []
+   },
+   "payments:KKT-2627": {
+    "made": 70,
+    "first": 51474,
+    "last": 51543,
+    "unique": true,
+    "gaps": []
+   }
+  },
+  "made": 874,
+  "PASS": true
+ },
+ "receipts": {
+  "KKT-2627": {
+   "made": 70,
+   "first": 51474,
+   "last": 51543,
+   "unique": true,
+   "gaps": []
+  }
+ },
+ "PASS": true
+}

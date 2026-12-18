@@ -1,0 +1,26 @@
+{
+  "iteration": 24,
+  "mode": "retest",
+  "phase": "R0",
+  "passed": 10,
+  "failed": 0,
+  "summary": "All 4 previously failed R0 criteria now pass. The browser failures in iteration 23 for loan Mark done and Customer 360 documents were out-of-date check scripts, not app bugs: Mark done now opens a form, and the receipts table is on the Money tab. Both scripts were updated to the current UI and pass. A new backend test for follow-ups confirms one definition across the report, sales-leads, Home and the lead board. 3j-three-totals-amit-everywhere is still test_error because its hardcoded booking id returns 404 after the nightly refresh.",
+  "bugs": [],
+  "action_items": [
+    {"type": "test_error", "severity": "low", "item": "3j-three-totals-amit-everywhere hardcodes a booking id that the nightly refresh invalidated (404). The check needs rewriting to search by customer + flat. It is outside the R0 matrix; regression coverage comes from r0-amit-a604-unchanged and 3i-reports-hub-fifty-open."}
+  ],
+  "retest_needed": true,
+  "checks": [
+    {"criterion": "JRN-266 Family remove confirms", "name": "test_tscheck_r0_family.py", "lane": "backend", "status": "passed", "evidence": "pytest r0 suite 14 passed"},
+    {"criterion": "JRN-266 Family remove confirms", "name": "r0-family-add-remove", "lane": "browser", "status": "passed", "evidence": "CONFIRM_SEEN true; removal only after confirm"},
+    {"criterion": "JRN-270 Loan schedule status + Mark done form", "name": "test_tscheck_r0_loans.py", "lane": "backend", "status": "passed", "evidence": "incl. test_mark_done_own_loan_and_late passed"},
+    {"criterion": "JRN-270 Loan schedule status + Mark done form", "name": "r0-project-loans-home-reminder", "lane": "browser", "status": "passed", "evidence": "LATE_WORD_SHOWN true; Mark done opens form (loan-done-date/amount/reference), save -> row shows Done; Home: 'State Bank of India: ₹16,25,122 due on 25 Nov 2026'. Check updated: old script expected toast 'Marked done'."},
+    {"criterion": "₹ glyph + PAN on documents (JRN-272/273)", "name": "test_tscheck_r0_documents.py", "lane": "backend", "status": "passed", "evidence": "documents tests incl. P5/2627/00001 passed (₹ in extracted text, PAN DEMOK1234X)"},
+    {"criterion": "JRN-276 Where to get the Elite documents", "name": "r0-where-to-get-documents", "lane": "browser", "status": "passed", "evidence": "booking doc 63557 bytes application/pdf; C360 Money tab elite-doc-link for KKT/INV/2627/00003 present (lookup API confirms); Settings PAN DEMOK1234X. Script fixed to click tab-money testid."},
+    {"criterion": "Follow-ups have one definition", "name": "test_tscheck_r0_followups.py", "lane": "backend", "status": "passed", "evidence": "3 tscheck-fu leads (earlier today/later today/tomorrow) -> report Overdue/Today/Upcoming; sales-leads overdue +1; Home followups_due +2 = Overdue+Today; /leads/board follow_up_state matches"},
+    {"criterion": "Regression of the 7 passing R0 checks", "name": "test_tscheck_r0_series.py", "lane": "backend", "status": "passed", "evidence": "series gap-free + reversal passed"},
+    {"criterion": "Regression of the 7 passing R0 checks", "name": "r0-amit-a604-unchanged", "lane": "browser", "status": "passed", "evidence": "CONSOLE_ERRORS []"},
+    {"criterion": "Regression of the 7 passing R0 checks", "name": "3i-reports-hub-fifty-open", "lane": "browser", "status": "passed", "evidence": "OPENED 50 ERRORS []"},
+    {"criterion": "Regression of the 7 passing R0 checks", "name": "3j-three-totals-amit-everywhere", "lane": "browser", "status": "test_error", "evidence": "hardcoded booking id -> 404 x3 after refresh; booking-three-totals-deal not found"}
+  ]
+}

@@ -1,0 +1,14 @@
+{
+ "mean_abs_pixel_diff_sheet_area_0_255": {
+  "glass_folder_money": 2.1,
+  "glass_orb_sheet": 1.89,
+  "glass_filter_sheet": 0.0,
+  "night_folder_money": 2.35,
+  "night_orb_sheet": 2.14,
+  "night_filter_sheet": 0.0,
+  "pearl_folder_money": 2.32,
+  "pearl_orb_sheet": 2.23,
+  "pearl_filter_sheet": 0.0
+ },
+ "note": "background silk drift + live time stamp + different scroll make small non-zero values; the sheets themselves are identical in structure and material"
+}

@@ -1,0 +1,40 @@
+{
+ "phase": "R1", "mode": "retest", "passed": 15, "failed": 5, "flaky": 2,
+ "retest_needed": true,
+ "bugs": [
+  {"severity":"high","title":"Hub tile figures do not equal the figure inside the report","evidence":"r1-hub-tile-figures-match: Whole-project tile '₹62.9 Cr booked value' vs builder KPI 'TOTAL DEAL VALUE ₹62.46 Cr' (label does not explain the ₹0.44 Cr gap; tile is fed from booking-register headline, ReportsV3.jsx UNI_TILES). Inventory tile '₹58.53 Cr unsold at list price' vs book insight 'Unsold stock is worth ₹56,37,41,000 ... 92 available flats'."},
+  {"severity":"medium","title":"Payment method analysis receipt list missing document numbers","evidence":"POST /api/universal/reports/method-analysis 200: 1038 of 1060 receipts have document=null (e.g. KKT/2627/51362 Priya Verma P5 mode ₹25,00,000 document None); only some P5 receipts carry 'P5/2627/00001'. Criterion: list shows receipt AND document numbers. test_tscheck_r1_293_methods failed twice."},
+  {"severity":"medium","title":"Company summary Total row: SOLD blank, LEFT 0, progress —","evidence":"r1-four-reports-on-screen screen text: 'Total\\t\\t\\t0\\t\\t1,28,960\\t—\\t₹62,46,14,613...' while tower rows sold 12+1+21+18+38=90 and left 0+47+11+11+17=86. Project-loan disbursements table is empty (GET company-summary disbursements=[]) so 'General' tower loan row expected by R1 checks is gone; Bank project loan ₹0 in Money from all sources. Check failed twice (locator General not found)."},
+  {"severity":"medium","title":"Whole-project PDF: Executive summary page lost the 'Ties to ledger' stamp","evidence":"test_tscheck_r1_285_pdf failed twice: 'page 3 no ties' — page 3 header reads 'R1-UNI · verify 0D39C9FB72 / Page 3 of 110 / Executive summary' with no 'Ties to ledger' (passed in iteration 28)."}
+ ],
+ "action_items": [
+  {"type":"note","detail":"Preview figures differ from briefing seed facts: deal ₹62.46 Cr (seed 61.68), agreement ₹33.11 Cr (32.53), P5 ₹29.35 Cr (29.15), balance due incl. other charges ₹8.34 Cr (7.87), instalment dues ₹8.15 Cr (7.69). Data includes tester residue project 'Ye'/Orion (1 booking). KPI identity holds: 33.11 + 29.35 = 62.46."},
+  {"type":"note","detail":"Desktop 1440: rail starts near viewport bottom (top 836) before scrolling, then sticks at top 72 once scrolled — jump targets all clear of rail, 0 console errors."},
+  {"type":"note","detail":"PDF visual items (navy dividers, waterfall values on bars, donut centre total, theme teal tags in night mode) not pixel-verified this pass; PDF download/no-401 and text checks only."},
+  {"type":"flaky","detail":"First backend run had ConnectError/xlsx failures (server reload); 289 xlsx x4 and 292 dues passed on rerun."}
+ ],
+ "checks": [
+  {"criterion":"Hub tiles and tag rule","name":"r1-reports-universal-first","lane":"browser","status":"passed","evidence":"builder card + 9 tiles with title/purpose/figure; hub-universal first"},
+  {"criterion":"Hub tiles and tag rule","name":"r1-hub-tile-figures-match","lane":"browser","status":"failed","evidence":"tile ₹62.9 Cr vs book ₹62.46 Cr; inventory ₹58.53 vs ₹56.37 Cr"},
+  {"criterion":"Section stepper and layout","name":"r1-stepper-kpi-insights","lane":"browser","status":"passed","evidence":"11 steps, each lands uncovered, progress n/11 follows, sticky top 72 after scroll, 0 console errors"},
+  {"criterion":"KPI tiles and insights","name":"r1-stepper-kpi-insights (stripes/insight)","lane":"browser","status":"passed","evidence":"6px stripes: red balance/overdue, emerald received, gold value, teal neutral; 'Nov 2026 so far (1–22 Nov) ... same days of Oct 2026 (1–22 Oct)'"},
+  {"criterion":"KPI tiles and insights","name":"r1-builder-compare-scale","lane":"browser","status":"passed","evidence":"COMPARE 1 SCALE 2"},
+  {"criterion":"KPI tiles and insights","name":"e1_tests/test_tscheck_r1_282_compare.py","lane":"backend","status":"passed","evidence":"passed"},
+  {"criterion":"Customer pages incl. waiver","name":"e1_tests/test_tscheck_r1_289_rohit_waiver.py","lane":"backend","status":"passed","evidence":"Booking row Received ₹0 Waived ₹25,000 DM-2627-25127; 'credit notes · 1 (waived, not money received)' WV-2627-0100/CN-2627-0067; Last payment —; '+91 98350 11221'"},
+  {"criterion":"Customer pages incl. waiver","name":"r1-builder-family-pages","lane":"browser","status":"passed","evidence":"regular before family idx 349<8230"},
+  {"criterion":"PDF book quality","name":"r1-builder-pdf-book-download","lane":"browser","status":"passed","evidence":"Finance-book PDF 95548 bytes, 200 on /dl, no 401"},
+  {"criterion":"PDF book quality","name":"e1_tests/test_tscheck_r1_285_pdf.py","lane":"backend","status":"failed","evidence":"page 3 (Executive summary) no 'Ties to ledger'"},
+  {"criterion":"Excel and the five books","name":"r1-builder-excel-workbook","lane":"browser","status":"passed","evidence":"Finance-book-2026-11-22.xlsx 16532 bytes"},
+  {"criterion":"Excel and the five books","name":"e1_tests/test_tscheck_r1_289_five_books.py","lane":"backend","status":"flaky","evidence":"xlsx x4 failed during server reload, all 10 passed on rerun"},
+  {"criterion":"Excel and the five books","name":"e1_tests/test_tscheck_r1_287_xlsx.py","lane":"backend","status":"passed","evidence":"passed"},
+  {"criterion":"Payment method analysis","name":"e1_tests/test_tscheck_r1_293_methods.py","lane":"backend","status":"failed","evidence":"receipt without document number (1038/1060)"},
+  {"criterion":"Company summary and dues list","name":"r1-four-reports-on-screen","lane":"browser","status":"failed","evidence":"no General loan row; Total row sold blank/left 0"},
+  {"criterion":"Company summary and dues list","name":"e1_tests/test_tscheck_r1_290_company_summary.py","lane":"backend","status":"failed","evidence":"disbursements=[]; ties all ok"},
+  {"criterion":"Company summary and dues list","name":"e1_tests/test_tscheck_r1_292_dues.py","lane":"backend","status":"flaky","evidence":"ConnectError first run, passed on rerun"},
+  {"criterion":"Regression","name":"r1-builder-click-through","lane":"browser","status":"passed","evidence":"KPI drill ok"},
+  {"criterion":"Regression","name":"r1-builder-saved-view","lane":"browser","status":"passed","evidence":"scope restored"},
+  {"criterion":"Regression","name":"r1-builder-filters-combine","lane":"browser","status":"passed","evidence":"filters combine"},
+  {"criterion":"Regression","name":"r1-builder-everything-on-screen","lane":"browser","status":"passed","evidence":"11 sections"},
+  {"criterion":"Regression","name":"e1_tests/test_tscheck_r1_279_run_all/280/283/286/288/291","lane":"backend","status":"passed","evidence":"passed"}
+ ]
+}

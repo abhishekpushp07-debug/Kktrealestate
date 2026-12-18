@@ -1,0 +1,95 @@
+{"users": 1, "requests": 109, "rps": 0.9, "errors": 1, "err_detail": {"stage complete 422": 1}, "cpu_avg": 14, "cpu_max": 77, "rss_mb_max": 374, "mongo_ops_s": {"query": 145.7, "insert": 10.0, "update": 43.4, "getmore": 2.1, "command": 30.3}, "screens_over_budget": ["book pdf"]}
+{"users": 10, "requests": 1027, "rps": 8.6, "errors": 5, "err_detail": {"stage complete 422": 5}, "cpu_avg": 51, "cpu_max": 105, "rss_mb_max": 402, "mongo_ops_s": {"query": 115.5, "insert": 14.8, "update": 41.5, "getmore": 11.3, "command": 57.0}, "screens_over_budget": ["book pdf"]}
+ERROR:    Exception in ASGI application
+Traceback (most recent call last):
+  File "/root/.venv/lib/python3.11/site-packages/httpx/_transports/default.py", line 101, in map_httpcore_exceptions
+    yield
+  File "/root/.venv/lib/python3.11/site-packages/httpx/_transports/default.py", line 394, in handle_async_request
+    resp = await self._pool.handle_async_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.venv/lib/python3.11/site-packages/httpcore/_async/connection_pool.py", line 256, in handle_async_request
+    raise exc from None
+  File "/root/.venv/lib/python3.11/site-packages/httpcore/_async/connection_pool.py", line 236, in handle_async_request
+    response = await connection.handle_async_request(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.venv/lib/python3.11/site-packages/httpcore/_async/connection.py", line 103, in handle_async_request
+    return await self._connection.handle_async_request(request)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.venv/lib/python3.11/site-packages/httpcore/_async/http11.py", line 136, in handle_async_request
+    raise exc
+  File "/root/.venv/lib/python3.11/site-packages/httpcore/_async/http11.py", line 106, in handle_async_request
+    ) = await self._receive_response_headers(**kwargs)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.venv/lib/python3.11/site-packages/httpcore/_async/http11.py", line 177, in _receive_response_headers
+    event = await self._receive_event(timeout=timeout)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.venv/lib/python3.11/site-packages/httpcore/_async/http11.py", line 231, in _receive_event
+    raise RemoteProtocolError(msg)
+httpcore.RemoteProtocolError: Server disconnected without sending a response.
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/root/.venv/lib/python3.11/site-packages/uvicorn/protocols/http/httptools_impl.py", line 426, in run_asgi
+    result = await app(  # type: ignore[func-returns-value]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.venv/lib/python3.11/site-packages/uvicorn/middleware/proxy_headers.py", line 84, in __call__
+    return await self.app(scope, receive, send)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.venv/lib/python3.11/site-packages/starlette/applications.py", line 123, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/root/.venv/lib/python3.11/site-packages/starlette/middleware/errors.py", line 186, in __call__
+    raise exc
+  File "/root/.venv/lib/python3.11/site-packages/starlette/middleware/errors.py", line 164, in __call__
+    await self.app(scope, receive, _send)
+  File "/root/.venv/lib/python3.11/site-packages/starlette/middleware/exceptions.py", line 65, in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+  File "/root/.venv/lib/python3.11/site-packages/starlette/_exception_handler.py", line 64, in wrapped_app
+    raise exc
+  File "/root/.venv/lib/python3.11/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    await app(scope, receive, sender)
+  File "/root/.venv/lib/python3.11/site-packages/starlette/routing.py", line 756, in __call__
+    await self.middleware_stack(scope, receive, send)
+  File "/root/.venv/lib/python3.11/site-packages/starlette/routing.py", line 776, in app
+    await route.handle(scope, receive, send)
+  File "/root/.venv/lib/python3.11/site-packages/starlette/routing.py", line 297, in handle
+    await self.app(scope, receive, send)
+  File "/root/.venv/lib/python3.11/site-packages/starlette/routing.py", line 77, in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+  File "/root/.venv/lib/python3.11/site-packages/starlette/_exception_handler.py", line 64, in wrapped_app
+    raise exc
+  File "/root/.venv/lib/python3.11/site-packages/starlette/_exception_handler.py", line 53, in wrapped_app
+    await app(scope, receive, sender)
+  File "/root/.venv/lib/python3.11/site-packages/starlette/routing.py", line 72, in app
+    response = await func(request)
+               ^^^^^^^^^^^^^^^^^^^
+  File "/app/backend/tools/lab/lab_proxy.py", line 20, in proxy
+    r = await client.request(req.method, req.url.path + (f"?{req.url.query}" if req.url.query else ""),
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.venv/lib/python3.11/site-packages/httpx/_client.py", line 1540, in request
+    return await self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.venv/lib/python3.11/site-packages/httpx/_client.py", line 1629, in send
+    response = await self._send_handling_auth(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.venv/lib/python3.11/site-packages/httpx/_client.py", line 1657, in _send_handling_auth
+    response = await self._send_handling_redirects(
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.venv/lib/python3.11/site-packages/httpx/_client.py", line 1694, in _send_handling_redirects
+    response = await self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.venv/lib/python3.11/site-packages/httpx/_client.py", line 1730, in _send_single_request
+    response = await transport.handle_async_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/.venv/lib/python3.11/site-packages/httpx/_transports/default.py", line 393, in handle_async_request
+    with map_httpcore_exceptions():
+  File "/usr/local/lib/python3.11/contextlib.py", line 158, in __exit__
+    self.gen.throw(typ, value, traceback)
+  File "/root/.venv/lib/python3.11/site-packages/httpx/_transports/default.py", line 118, in map_httpcore_exceptions
+    raise mapped_exc(message) from exc
+httpx.RemoteProtocolError: Server disconnected without sending a response.
+{"users": 25, "requests": 1391, "rps": 11.6, "errors": 27, "err_detail": {"stage complete 422": 8, "home/bundle RemoteProtocolError": 2, "reports/data-quality RemoteProtocolError": 1, "universal/hub-figures RemoteProtocolError": 3, "universal/run RemoteProtocolError": 2, "payments create RemoteProtocolError": 1, "bookings list 503": 3, "projects 503": 3, "demands/register 503": 1, "demands/kpis 503": 1, "v3 price-list 503": 1, "books poll 503": 1}, "cpu_avg": 80, "cpu_max": 95, "rss_mb_max": 929, "mongo_ops_s": {"query": 146.3, "insert": 10.4, "update": 14.9, "getmore": 16.8, "command": 48.3}, "screens_over_budget": ["write payment", "customers", "booking", "v3 report", "customer", "home", "write customer", "dues", "universal", "bookings", "reports hub", "book pdf"]}
+{"users": 50, "requests": 2414, "rps": 20.1, "errors": 221, "err_detail": {"stage complete 422": 14, "projects 503": 7, "universal/views 503": 10, "v3 hold-register 503": 1, "universal/run 503": 3, "books poll 503": 3, "universal/hub-figures 503": 4, "reports/data-quality 503": 3, "reports/activity 503": 4, "payments create RemoteProtocolError": 16, "reports/data-quality RemoteProtocolError": 7, "universal/hub-figures RemoteProtocolError": 12, "home/bundle 503": 9, "notifications/unread 503": 5, "agreement-desk/list 503": 9, "home/bundle RemoteProtocolError": 11, "booking 503": 7, "booking/ledger 503": 6, "booking/plan-timeline 503": 5, "v3 follow-ups 503": 1, "customer RemoteProtocolError": 2, "universal/run RemoteProtocolError": 5, "customers/segments 503": 9, "bookings list 503": 4, "demands/register 503": 6, "v3 lead-funnel 503": 1, "v3 lost-leads 503": 1, "demands/kpis 503": 4, "customer 503": 10, "customer/panels 503": 12, "v3 call-list 503": 1, "v3 receivables-forecast 503": 1, "customers total 503": 3, "booking/agreement 503": 6, "payments create 503": 6, "customers create 503": 2, "v3 lead-register 503": 1, "booking/actions 503": 3, "v3 booking-register 503": 1, "customers list 503": 3, "customer ReadError": 1, "reports/data-quality ReadError": 1, "v3 visit-conversion 500": 1}, "cpu_avg": 114, "cpu_max": 119, "rss_mb_max": 910, "mongo_ops_s": {"query": 218.8, "insert": 19.5, "update": 38.2, "getmore": 25.0, "command": 76.2}, "screens_over_budget": ["home", "customer", "dues", "booking", "v3 report", "write customer", "bookings", "customers", "write stage", "reports hub", "write payment", "universal", "book pdf"]}
+Ledger tie-out inside the lab DB after the writes: 0 failed EXIT 0
+test_database untouched: Q-96 before `{"bookings": ["de9e5c1931ca9a9b", 88], "demands": ["c94862e0f4b2f277", 709], "receipts": ["e3b0c44298fc1c14", 0], "ledger_entries": ["e7648a9eb32003ed", 3031], "payment_plans_used": ["7c13626fdd44f714", 7]}` / after `{"bookings": ["de9e5c1931ca9a9b", 88], "demands": ["c94862e0f4b2f277", 709], "receipts": ["e3b0c44298fc1c14", 0], "ledger_entries": ["e7648a9eb32003ed", 3031], "payment_plans_used": ["7c13626fdd44f714", 7]}`; collection counts equal: True
+Scratch DB `kkt_lab_run` dropped: True

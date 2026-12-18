@@ -1,0 +1,21 @@
+dumped 302 responses -> /root/kkt_golden/new.json.gz; non-200: ['v3/bank-receipts?project0', 'v3/bills-vs-collection?project0', 'v3/customer-statement?project0', 'v3/day-book?project0', 'v3/sales-team?project0', 'v3/service-sla?project0', 'v3/visit-conversion?project0']
+golden from e013a4f vs working tree:
+known-noisy paths skipped: 13 (0 values incl. expected pending-cheques order) - /root/kkt_golden/noise.json
+DIFF $.v3/hub.body.segments[1].tiles[5].headline: "\u20b91,02,04,58,117" -> "\u20b90"
+DIFF $.v3/hub.body.segments[1].tiles[5].headline_paise: 102045811700 -> 0
+DIFF $.v3/hub.body.segments[2].tiles[3].headline: "\u20b94,41,29,02,780" -> "\u20b90"
+DIFF $.v3/hub.body.segments[2].tiles[3].headline_paise: 441290278000 -> 0
+DIFF $.v3/hub.body.segments[2].tiles[9].headline: "\u20b91,00,36,12,934" -> "\u20b90"
+DIFF $.v3/hub.body.segments[2].tiles[9].headline_paise: 100361293400 -> 0
+DIFF $.v3/hub.body.segments[3].tiles[8].headline: "\u20b995,17,66,930" -> "\u20b90"
+DIFF $.v3/hub.body.segments[3].tiles[8].headline_paise: 95176693000 -> 0
+ORDER-ONLY (same rows, tied sort keys) $./api/reports/demand-vs-collection.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.universal/report:tower-complete.body.grid
+ORDER-ONLY (same rows, tied sort keys) $.universal/run:company.body.sections.inventory.grid
+ORDER-ONLY (same rows, tied sort keys) $.universal/run:inventory.body.sections.inventory.grid
+ORDER-ONLY (same rows, tied sort keys) $.universal/run:project.body.sections.inventory.grid
+ORDER-ONLY (same rows, tied sort keys) $.universal/section:inventory.body.sections.inventory.grid
+ORDER-ONLY (same rows, tied sort keys) $.v3/bills-vs-collection.body.rows
+       8  v3/hub
+302 responses compared: 8 differences, 0 added fields, 7 order-only lists
+EXIT 1

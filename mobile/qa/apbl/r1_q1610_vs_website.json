@@ -1,0 +1,273 @@
+{
+ "input_sets": 30,
+ "compared": 29,
+ "differences": 0,
+ "sets": [
+  {
+   "set": 0,
+   "skipped": "no request (same inputs as before)"
+  },
+  {
+   "set": 1,
+   "figures": 9,
+   "missing": [],
+   "equal": true,
+   "p5_rows_returned": [
+    "p5",
+    "total_p5"
+   ]
+  },
+  {
+   "set": 2,
+   "figures": 9,
+   "missing": [],
+   "equal": true,
+   "p5_rows_returned": [
+    "p5",
+    "total_p5"
+   ]
+  },
+  {
+   "set": 3,
+   "server": 422,
+   "app_note": "Some details are missing or not valid.",
+   "equal": true
+  },
+  {
+   "set": 4,
+   "figures": 9,
+   "missing": [],
+   "equal": true,
+   "p5_rows_returned": [
+    "p5",
+    "total_p5"
+   ]
+  },
+  {
+   "set": 5,
+   "figures": 9,
+   "missing": [],
+   "equal": true,
+   "p5_rows_returned": [
+    "p5",
+    "total_p5"
+   ]
+  },
+  {
+   "set": 6,
+   "figures": 9,
+   "missing": [],
+   "equal": true,
+   "p5_rows_returned": [
+    "p5",
+    "total_p5"
+   ]
+  },
+  {
+   "set": 7,
+   "server": 422,
+   "app_note": "Some details are missing or not valid.",
+   "equal": true
+  },
+  {
+   "set": 8,
+   "figures": 9,
+   "missing": [],
+   "equal": true,
+   "p5_rows_returned": [
+    "p5",
+    "total_p5"
+   ]
+  },
+  {
+   "set": 9,
+   "figures": 9,
+   "missing": [],
+   "equal": true,
+   "p5_rows_returned": [
+    "p5",
+    "total_p5"
+   ]
+  },
+  {
+   "set": 10,
+   "figures": 9,
+   "missing": [],
+   "equal": true,
+   "p5_rows_returned": [
+    "p5",
+    "total_p5"
+   ]
+  },
+  {
+   "set": 11,
+   "server": 422,
+   "app_note": "Some details are missing or not valid.",
+   "equal": true
+  },
+  {
+   "set": 12,
+   "figures": 9,
+   "missing": [],
+   "equal": true,
+   "p5_rows_returned": [
+    "p5",
+    "total_p5"
+   ]
+  },
+  {
+   "set": 13,
+   "figures": 9,
+   "missing": [],
+   "equal": true,
+   "p5_rows_returned": [
+    "p5",
+    "total_p5"
+   ]
+  },
+  {
+   "set": 14,
+   "figures": 9,
+   "missing": [],
+   "equal": true,
+   "p5_rows_returned": [
+    "p5",
+    "total_p5"
+   ]
+  },
+  {
+   "set": 15,
+   "server": 422,
+   "app_note": "Some details are missing or not valid.",
+   "equal": true
+  },
+  {
+   "set": 16,
+   "figures": 9,
+   "missing": [],
+   "equal": true,
+   "p5_rows_returned": [
+    "p5",
+    "total_p5"
+   ]
+  },
+  {
+   "set": 17,
+   "figures": 9,
+   "missing": [],
+   "equal": true,
+   "p5_rows_returned": [
+    "p5",
+    "total_p5"
+   ]
+  },
+  {
+   "set": 18,
+   "figures": 9,
+   "missing": [],
+   "equal": true,
+   "p5_rows_returned": [
+    "p5",
+    "total_p5"
+   ]
+  },
+  {
+   "set": 19,
+   "server": 422,
+   "app_note": "Some details are missing or not valid.",
+   "equal": true
+  },
+  {
+   "set": 20,
+   "figures": 9,
+   "missing": [],
+   "equal": true,
+   "p5_rows_returned": [
+    "p5",
+    "total_p5"
+   ]
+  },
+  {
+   "set": 21,
+   "figures": 9,
+   "missing": [],
+   "equal": true,
+   "p5_rows_returned": [
+    "p5",
+    "total_p5"
+   ]
+  },
+  {
+   "set": 22,
+   "figures": 9,
+   "missing": [],
+   "equal": true,
+   "p5_rows_returned": [
+    "p5",
+    "total_p5"
+   ]
+  },
+  {
+   "set": 23,
+   "server": 422,
+   "app_note": "Some details are missing or not valid.",
+   "equal": true
+  },
+  {
+   "set": 24,
+   "figures": 9,
+   "missing": [],
+   "equal": true,
+   "p5_rows_returned": [
+    "p5",
+    "total_p5"
+   ]
+  },
+  {
+   "set": 25,
+   "figures": 9,
+   "missing": [],
+   "equal": true,
+   "p5_rows_returned": [
+    "p5",
+    "total_p5"
+   ]
+  },
+  {
+   "set": 26,
+   "figures": 9,
+   "missing": [],
+   "equal": true,
+   "p5_rows_returned": [
+    "p5",
+    "total_p5"
+   ]
+  },
+  {
+   "set": 27,
+   "server": 422,
+   "app_note": "Some details are missing or not valid.",
+   "equal": true
+  },
+  {
+   "set": 28,
+   "figures": 9,
+   "missing": [],
+   "equal": true,
+   "p5_rows_returned": [
+    "p5",
+    "total_p5"
+   ]
+  },
+  {
+   "set": 29,
+   "figures": 9,
+   "missing": [],
+   "equal": true,
+   "p5_rows_returned": [
+    "p5",
+    "total_p5"
+   ]
+  }
+ ]
+}

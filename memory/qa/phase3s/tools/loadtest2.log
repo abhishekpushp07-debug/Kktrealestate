@@ -1,0 +1,12 @@
+[setup] http://127.0.0.1:8061 build=fe7717c · creating LOADTEST-20261122_014520 …
+[setup] 400 flats · 4 towers · 4 plans
+
+[stage 10 VUs] 1.0 min · 400 flats available
+[stage 10] 1065 req · 15.6 rps · errors {'journeys_cut_at_stage_end': 0} · failed assertions 50
+
+[stage 30 VUs] 1.0 min · 321 flats available
+[stage 30] 2729 req · 39.8 rps · errors {'journeys_cut_at_stage_end': 0} · failed assertions 50
+[cleanup] {'bookings_cancelled': 286, 'slots_detached': 200, 'customers_deactivated': 572, 'leads_deactivated': 576, 'project_deactivated': True} · integrity_ok=True · headline unchanged=True
+
+manifest: /app/memory/qa/loadtest/20261122_014520
+EXIT 0

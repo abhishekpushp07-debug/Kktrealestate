@@ -1,0 +1,4 @@
+t7_sa sweep flushes in other companies holding KKT scopes: [('fe19dbe9', {'projects': 1}, ('lead → visit → booking', 'baseline'))] | red cells: []
+t8_sa sweep flushes in other companies holding KKT scopes: [] | red cells: []
+t9_sa sweep flushes in other companies holding KKT scopes: [] | red cells: []
+t10_sa sweep flushes in other companies holding KKT scopes: [] | red cells: []

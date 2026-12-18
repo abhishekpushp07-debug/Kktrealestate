@@ -1,0 +1,7 @@
+{
+ "flats": 50,
+ "figures_compared": 760,
+ "flats_with_differences": 0,
+ "differences": [],
+ "note": "Expectations built in Python print 1450.0 where JavaScript prints 1450; area compared as numbers."
+}

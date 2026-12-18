@@ -1,0 +1,98 @@
+{
+ "lock": {
+  "in_flight": {
+   "sent": 10,
+   "whole": 6,
+   "none": 4,
+   "partial": 0
+  },
+  "statuses": [
+   "['app', 200, None]",
+   "['app', 200, None]",
+   "['app', 200, None]",
+   "['web', 200, None]",
+   "['web', 200, None]",
+   "['web', 200, None]",
+   "['web', 409, 'LOCKED']",
+   "['web', 409, 'LOCKED']",
+   "['web', 409, 'LOCKED']",
+   "['web', 409, 'LOCKED']"
+  ],
+  "locked": [
+   [
+    "cancel",
+    409,
+    "LOCKED"
+   ],
+   [
+    "agreement-signed",
+    409,
+    "LOCKED"
+   ],
+   [
+    "agreement-signed/correct",
+    409,
+    "LOCKED"
+   ],
+   [
+    "other-charges/demand",
+    409,
+    "LOCKED"
+   ]
+  ],
+  "locked_written": 0,
+  "owner_links_linked": 2,
+  "PASS": true
+ },
+ "gaps": {
+  "series": {
+   "bookings:BK-2627": {
+    "made": 22,
+    "first": 3378,
+    "last": 3399,
+    "unique": true,
+    "gaps": []
+   },
+   "customers:CUST-2627": {
+    "made": 22,
+    "first": 8069,
+    "last": 8090,
+    "unique": true,
+    "gaps": []
+   },
+   "demands:DM-2627": {
+    "made": 98,
+    "first": 25713,
+    "last": 25810,
+    "unique": true,
+    "gaps": []
+   },
+   "refunds:RF-2627": {
+    "made": 6,
+    "first": 1005,
+    "last": 1010,
+    "unique": true,
+    "gaps": []
+   },
+   "payments:KKT-2627": {
+    "made": 10,
+    "first": 51474,
+    "last": 51483,
+    "unique": true,
+    "gaps": []
+   }
+  },
+  "made": 158,
+  "PASS": true
+ },
+ "receipts": {
+  "KKT-2627": {
+   "made": 10,
+   "first": 51474,
+   "last": 51483,
+   "unique": true,
+   "gaps": []
+  }
+ },
+ "PASS": true
+}

@@ -1,0 +1,17 @@
+"""TO lab probe (untracked; copied in for one run only): job runs + heal audits around the heal tests."""
+import json
+import os
+import time
+
+from pymongo import MongoClient
+
+from tests.conftest import TEST_DB
+
+
+def test_zz_probe():
+    db = MongoClient(os.environ["MONGO_URL"])[TEST_DB]
+    since = time.strftime("%Y-%m-%dT%H", time.gmtime(time.time() - 3600))
+    jobs = [(j.get("job"), j.get("status"), j.get("started_at"), j.get("finished_at")) for j in db.job_runs.find({"started_at": {"$gte": since}}, {"_id": 0}).sort("started_at", 1)]  # fmt: skip
+    audits = [(a.get("action"), a.get("entity_id", "")[:8], a.get("created_at"), a.get("company_id", "")[:8]) for a in db.audit_logs.find({"action": {"$regex": "^integrity"}, "created_at": {"$gte": since}}, {"_id": 0}).sort("created_at", 1)]  # fmt: skip
+    with open("/root/oa2r5/to_probe.jsonl", "a") as f:
+        f.write(json.dumps({"now": time.strftime("%H:%M:%S", time.gmtime()), "jobs": jobs, "audits": audits[-30:]}) + "\n")

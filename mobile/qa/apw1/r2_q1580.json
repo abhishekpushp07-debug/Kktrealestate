@@ -1,0 +1,102 @@
+{
+ "books_before": [],
+ "kind_button": "downloads-prepare-fin-1-pdf",
+ "A_status_seen": [
+  "Sending\u2026",
+  "Checking\u2026",
+  "Preparing\u2026 0%",
+  "Ready"
+ ],
+ "A_posts": [
+  {
+   "mode": "drop_after",
+   "key": "bc3c038e-5632-4105-ac93-ac583f1a24b4",
+   "status": 202,
+   "replay": null,
+   "body": {
+    "book_id": "4f0cc481-e334-4104-849c-7b1766e17792",
+    "status": "building"
+   }
+  },
+  {
+   "mode": "pass",
+   "key": "bc3c038e-5632-4105-ac93-ac583f1a24b4",
+   "status": 202,
+   "replay": "true",
+   "body": {
+    "book_id": "4f0cc481-e334-4104-849c-7b1766e17792",
+    "status": "building"
+   }
+  }
+ ],
+ "B_status_seen": [
+  "Checking\u2026",
+  "Preparing\u2026 0%"
+ ],
+ "B_posts": [
+  {
+   "mode": "drop_before",
+   "key": "5e185289-8c63-4d8e-aec5-042b9e8f0aaa"
+  },
+  {
+   "mode": "drop_after",
+   "key": "5e185289-8c63-4d8e-aec5-042b9e8f0aaa",
+   "status": 202,
+   "replay": null,
+   "body": {
+    "book_id": "427bcee8-cc5e-4217-a404-f201355f7d11",
+    "status": "building"
+   }
+  },
+  {
+   "mode": "pass",
+   "key": "5e185289-8c63-4d8e-aec5-042b9e8f0aaa",
+   "status": 202,
+   "replay": "true",
+   "body": {
+    "book_id": "427bcee8-cc5e-4217-a404-f201355f7d11",
+    "status": "building"
+   }
+  }
+ ],
+ "C": {
+  "reload_on_downloads_shows": {
+   "cover": true,
+   "downloads": false
+  },
+  "unlocked_1": true,
+  "books_before": [],
+  "posts": [
+   {
+    "mode": "drop_after",
+    "key": "fe51510b-6d4e-4c30-819b-d311f856b896",
+    "status": 202,
+    "replay": null,
+    "body": {
+     "book_id": "e6f18c80-ed68-43c7-a07d-391a316fc61a",
+     "status": "building"
+    }
+   }
+  ],
+  "unlocked_2": true,
+  "screen_before_close": "Checking\u2026",
+  "list_after_restart": [
+   "e6f18c80-ed68-43c7-a07d-391a316fc61a"
+  ],
+  "found_after_restart": true,
+  "status_seen": [
+   "Ready"
+  ],
+  "saved_as": "FIN-2-Collections-2026-12-16.pdf",
+  "file_note": "Saved as FIN-2-Collections-2026-12-16.pdf",
+  "extra_books": 0
+ },
+ "summary": {
+  "prepares_total": 5,
+  "A_one_book_same_key_replayed": true,
+  "B_one_book_same_key_replayed": true,
+  "C_found_after_restart": true,
+  "C_extra_books": 0,
+  "web_file_name": "FIN-2-Collections-2026-12-16.pdf"
+ }
+}

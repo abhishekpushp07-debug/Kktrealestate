@@ -1,0 +1,71 @@
+# Phase MC2: Journeys (acceptance criteria)
+
+The golden-rule proof for KKT (phase-mc1 baseline):
+- the harness shows 0 differences;
+- FIN golden 0, Q-96 identical, tie-outs 0, identity 0;
+- both suites pass with only the historic F5;
+- CI is clean and served == fresh.
+
+Test companies use names starting with "tscheck" and emails on @kkt-test.invalid.
+
+- **JRN-555 Create a company**
+  - steps: On the sign-in page at 390 px, tap "Create a new company"; fill "tscheck Sunrise Homes", a state, a name, a new phone, a test email, PIN 482917 twice, and digits 4321; send; enter the emailed code.
+  - expected:
+    - The code shows live as "SU4321 · Available ✓".
+    - "Enter the code sent to t•••@kkt-test.invalid".
+    - After the code: signed in as Owner on Home with the "Getting started" card showing SU4321.
+- **JRN-556 Bad creation inputs**
+  - steps: Try a taken code; an email that already has a login; a wrong email code 5 times; an expired code; a 4th company from one IP in a day; trivial PIN.
+  - expected: "Already taken — try other digits", "This email already has a BillPe login. Use another email.", "Code expired — start again" (×2), "Too many new companies from this device today", "Choose a harder PIN".
+- **JRN-557 The new company is empty and its own**
+  - steps: As the new Owner, open Home, projects, bookings, customers, receipts, reports, Global history, Settings, Roles, Users; search for a KKT customer name and a KKT booking number; open a KKT booking id and a KKT file id directly.
+  - expected:
+    - Only standard masters and roles.
+    - 0 KKT records, names or settings anywhere.
+    - The KKT ids give "not found".
+    - The search finds nothing.
+- **JRN-558 Numbering starts fresh**
+  - steps: As the new Owner add a project, a tscheck customer and a lead.
+  - expected: First numbers in each series in KKT's formats. KKT's next numbers are unchanged.
+- **JRN-559 Staff join the new company**
+  - steps: Request access with SU4321 + a new phone; approve as the new Owner with a role; sign in as that staff member.
+  - expected: Works exactly like B3; KKT's Staff requests list does not show it, and the new company's list does not show KKT's.
+- **JRN-560 No platform controls for new companies**
+  - steps: As the new Owner, look for System Health, backups, the lock switches and demo reset; call their APIs.
+  - expected: None are shown; the APIs refuse (403).
+- **JRN-561 Owner forgot PIN (email)**
+  - steps: Tap "Owner? Reset your PIN by email", enter SU4321 + the Owner phone; open the link from the test sink; set a new PIN. Also try a staff phone and a wrong phone.
+  - expected:
+    - The same neutral answer every time.
+    - Only the Owner case gets a link.
+    - The new PIN works and old sessions end.
+    - History shows "PIN reset by email".
+    - The link cannot be used twice.
+- **JRN-562 Platform console**
+  - steps: As the Platform Owner open /platform; search and filter; open a company row; as KKT's other Super Admin and as the new Owner, open /platform and its APIs.
+  - expected:
+    - The list shows company-level facts with masked contacts and no business records.
+    - Others get 403.
+- **JRN-563 Suspend and reactivate**
+  - steps: Suspend "tscheck Sunrise Homes" with a reason while its Owner is signed in; try to sign in; reactivate; try to suspend KKT.
+  - expected:
+    - The Owner is signed out and sees "This company is suspended — contact BillPe support".
+    - Reactivate restores access.
+    - Both are in the platform log and the company's history.
+    - Suspending KKT is refused.
+- **JRN-564 Platform resets an Owner PIN**
+  - steps: As the Platform Owner tap "Reset Owner PIN" for the tscheck company; the Owner signs in with the temporary PIN.
+  - expected:
+    - The PIN is shown once and the Owner's sessions end.
+    - A new PIN is forced.
+    - A notice is in the test sink.
+    - The company's history shows "PIN reset by BillPe platform".
+- **JRN-565 Two creators, one code**
+  - steps: Two people submit the same digits at the same moment.
+  - expected: One company gets the code; the other is asked to pick other digits; no half company.
+- **JRN-566 Switch off (production default)**
+  - steps: Boot with COMPANY_SIGNUP_ENABLED off.
+  - expected: No "Create a new company" on the page; its APIs refuse; everything else is identical.
+- **JRN-567 KKT unchanged**
+  - steps: As KKT Owner-level, Account-only, Sales and PIN staff users, repeat the MC1 JRN-544 walk.
+  - expected: Same as phase-mc1; KKT's platform controls still work for its permitted users.

@@ -1,0 +1,58 @@
+[
+ {
+  "w": 320,
+  "fits_x": true,
+  "inside": true,
+  "clear_of_photo": true,
+  "font": "28px"
+ },
+ {
+  "w": 360,
+  "fits_x": true,
+  "inside": true,
+  "clear_of_photo": true,
+  "font": "28px"
+ },
+ {
+  "w": 390,
+  "fits_x": true,
+  "inside": true,
+  "clear_of_photo": true,
+  "font": "28px"
+ },
+ {
+  "w": 414,
+  "fits_x": true,
+  "inside": true,
+  "clear_of_photo": true,
+  "font": "28px"
+ },
+ {
+  "w": 768,
+  "fits_x": true,
+  "inside": true,
+  "clear_of_photo": true,
+  "font": "34.896px"
+ },
+ {
+  "w": 1024,
+  "fits_x": true,
+  "inside": true,
+  "clear_of_photo": true,
+  "font": "40.528px"
+ },
+ {
+  "w": 1280,
+  "fits_x": true,
+  "inside": true,
+  "clear_of_photo": true,
+  "font": "46.16px"
+ },
+ {
+  "w": 1920,
+  "fits_x": true,
+  "inside": true,
+  "clear_of_photo": true,
+  "font": "52px"
+ }
+]

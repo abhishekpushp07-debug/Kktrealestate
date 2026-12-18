@@ -1,0 +1,45 @@
+{
+  "iteration": 33,
+  "phase": "3A",
+  "passed": 14,
+  "failed": 1,
+  "retest_needed": true,
+  "bugs": [
+    {
+      "severity": "medium",
+      "criterion": "JRN-313 Alerts and Agreement desk",
+      "title": "No amber 'Home loan before agreement' warning on the payment form",
+      "evidence": "Check 3a-held-card-and-loan-warning: on BK-2627-3310 (tscheck-3a-ui-override, P5-first, status Not ready), opened Record payment, picked Mode 'Loan Disbursement' and typed ₹1,000. The sheet text has no warning about the agreement: '...Mode *Loan Disbursement Bank account *State Bank of India ... Record payment'. The backend is healthy (GET /api/bookings/{id}/agreement -> 200, status 'Not ready'). Code search: there is no 'Home loan'/agreement warning in frontend/src/components/v2/PostPayment.jsx, and none in routers/payments.py _headroom_warnings (which only warns PENDING_WOULD_EXCEED_CAP). requirement.md line 113 lists the row 'Home loan before agreement | amber | warning on the payment form'. Screenshot: 3a-held-card-and-loan-warning-loan-mode.png"
+    }
+  ],
+  "notes": [
+    "JRN-303: the exact ₹1 Cr split (A ₹40 L / P5 ₹60 L) could not be set through the API, because the locked flat_value must match the flat cost (SPLIT_MISMATCH). I tested the same rule on BK-2627-3299/3294 (D ₹49,23,800, A ₹20,73,020, P ₹28,50,780). At 10 %: Account ₹2,07,302 (10 % A) + GST ₹2,073 (1 %), P5 ₹2,85,078. At 50 %: P5 billed ₹22,54,598 (= 50 % D − 10 % A), Account still at the cap, held 0. No ₹0 bill, and the three totals agree.",
+    "JRN-305 wording: the desk and API alert reads 'Account above 10 % before agreement'. The criterion's '— allowed, noted' tail is not present. The card line reads 'Account received is above the ₹X billed before the agreement — the extra ...'.",
+    "JRN-307 wording: the backend 409 detail matches the spec exactly ('P5 ₹X is still to be received — the agreement can be done only after the full P5 is cleared'). For Sales the UI disabled-reason reads 'P5 ₹28,50,780 is still to be received — only the Owner can override', and the readiness part says 'The agreement can be done only after the full P5 is received.' The meaning is the same; only the words differ.",
+    "The JRN-305 info line is shown when Account received > cap. My NEFT payment was 1.5 × cap: it settled GST + the Account bill, and the rest went to an Account ADVANCE. Invoice KKT/INV/2627/00026 was issued (series 'invoice').",
+    "JRN-309 backend test passed in full. Afterwards I added the signed-link assertion, and that version could not be re-run because there are no free costed Tower C flats left (the 3ADEMO plans are only on Tower C). I checked the signed link by hand on BK-2627-3304: GET /api/files/{id}/url -> 200 '/api/files/.../download?exp=...&sig=...', expires_in_s 900.",
+    "Flat capacity: free costed Tower C flats are now used up by tscheck-3a bookings, so the 90 % plan tests (held, agreement_done) cannot be re-run until flats are freed. The other tests use any free costed Tower A or B flat."
+  ],
+  "action_items": [
+    "Add the amber 'Home loan before agreement' warning to the payment form (Loan Disbursement mode on a P5-first booking that is not signed).",
+    "Optional: line up the wording of the JRN-305 info line and the JRN-307 Sales disabled-reason with the spec.",
+    "Test residue (all tscheck-3a-*): bookings BK-2627-3294, 3295, 3297-3306 and 3309, 3310 (there are more acct reruns), with their customers, bills, payments (cash P5 and one NEFT per acct run) and tiny agreement PDFs. Purge with the audited tools/purge_tester.py if wanted. The list is in /tmp/tscheck_3a_created.txt."
+  ],
+  "checks": [
+    {"criterion": "JRN-303 P5-first at booking and at 50%", "name": "test_tscheck_3a_p5_first.py", "lane": "backend", "status": "passed", "evidence": "POST /api/bookings 201 billing_rule p5_first; seq1 10 %: account = 10 % A, cash = 10 % P, GST = 1 %; card p5_billed = 50 % D − 10 % A, held 0; all bills > 0; three_totals deal = agreement + P5"},
+    {"criterion": "JRN-304 Held until agreement", "name": "test_tscheck_3a_held.py", "lane": "backend", "status": "passed", "evidence": "3ADEMO90 booking: Account billed = 10 % A, P5 fully billed, held = 90 % D − P − 10 % A > 0, no ₹0 bill; demo BK-2627-3293 desk held_paise 207505000, Not ready, alert '... held until agreement'"},
+    {"criterion": "JRN-304 Held until agreement", "name": "3a-held-card-and-loan-warning (held part)", "lane": "browser", "status": "passed", "evidence": "BK-2627-3293 booking page: agreement-held shows ₹20,75,050, status Not ready (screenshot held-3293)"},
+    {"criterion": "JRN-305 Paying more on Account before agreement", "name": "test_tscheck_3a_account_extra.py", "lane": "backend", "status": "passed", "evidence": "POST /api/payments NEFT 201; allocations GST + Booking bill + ADVANCE(Account); card account_above_cap true; desk alert 'Account above 10 % before agreement'; document/meta series invoice KKT/INV/2627/00026"},
+    {"criterion": "JRN-307 Staff blocked until full P5", "name": "test_tscheck_3a_gate.py (sales part)", "lane": "backend", "status": "passed", "evidence": "Sales POST /agreement -> 409 P5_LEFT 'P5 ₹X is still to be received — the agreement can be done only after the full P5 is cleared'; old POST /agreement-signed rejected; status stays Not ready"},
+    {"criterion": "JRN-307 Staff blocked until full P5", "name": "3a-sales-blocked-until-full-p5", "lane": "browser", "status": "passed", "evidence": "sales@ BK-2627-3294: form P5 left ₹28,50,780, blocked notice, no override box; after uploading a tiny PDF Save is disabled with 'P5 ₹28,50,780 is still to be received — only the Owner can override' (wording note)"},
+    {"criterion": "JRN-308 Ask for full P5", "name": "test_tscheck_3a_gate.py (ask part)", "lane": "backend", "status": "passed", "evidence": "ask-p5 preview cash = unbilled P5, account 0; confirm 200 adds exactly 1 bill 'P5 balance before agreement' (account 0); letter.pdf 200 %PDF; repeat -> 409 ALREADY_ASKED, no new bill; after P5 receipt status 'Ready for agreement'"},
+    {"criterion": "JRN-308 Ask for full P5", "name": "3a-ask-full-p5-ui", "lane": "browser", "status": "passed", "evidence": "Sheet 'One P5 bill for the P5 not yet billed. No Account bill. P5 BILL ₹5,96,182'; confirm 200 DM-2627-25370; button disappears; 'P5 balance before agreement' visible"},
+    {"criterion": "JRN-309 Agreement done", "name": "test_tscheck_3a_agreement_done.py", "lane": "backend", "status": "passed", "evidence": "BK-2627-3304: preview catch_up_account = held; save 200 Signed; exactly 1 'Catch-up at agreement' bill = held, due today+7, letter 200; GST follows Account billed (rupee rounding); resave adds no bills; held 0; /files/{id}/url signed (exp & sig, 900 s)"},
+    {"criterion": "JRN-309 Agreement done", "name": "3a-agreement-done-ui", "lane": "browser", "status": "passed", "evidence": "BK-2627-3309 Ready: filled place/witnesses, uploaded a tiny PDF, preview 'Nothing held — no catch-up bill', save 200 Signed; API agreement executed_at/witnesses stored; Add registration shown"},
+    {"criterion": "JRN-311 Owner override", "name": "test_tscheck_3a_override.py", "lane": "backend", "status": "passed", "evidence": "Sales with override_reason -> 403; admin without reason -> 409; admin with reason -> 200 'Signed (override)'; desk row Signed (override) with p5_left > 0; audit-logs mention override"},
+    {"criterion": "JRN-311 Owner override", "name": "3a-owner-override-ui", "lane": "browser", "status": "passed", "evidence": "BK-2627-3310: Save disabled until a reason is typed, then enabled; save 200 'Signed (override)'; status pill Signed (override)"},
+    {"criterion": "JRN-313 Alerts and Agreement desk", "name": "test_tscheck_3a_desk.py", "lane": "backend", "status": "passed", "evidence": "GET /api/bookings/agreement-desk/list 200 in 16 ms; 3288/3293 Not ready, 3284 Ready, 3285 Signed, 3286 Registered, 3290 Signed (override), with p5/received/left/cap/held/days; status filter works; xlsx PK / pdf %PDF"},
+    {"criterion": "JRN-313 Alerts and Agreement desk", "name": "3a-agreement-desk-home", "lane": "browser", "status": "passed", "evidence": "Via preview ingress: Home agreement card with counts; Bookings → Agreement desk shows the 6 demo statuses, 3293 row ₹20,75,050 held; the Signed filter hides 3288; Excel download agreement-desk.xlsx"},
+    {"criterion": "JRN-313 Alerts and Agreement desk", "name": "3a-held-card-and-loan-warning (loan warning part)", "lane": "browser", "status": "failed", "evidence": "Loan Disbursement on a not-signed P5-first booking: no amber agreement warning in the payment sheet (see bugs[0])"}
+  ]
+}

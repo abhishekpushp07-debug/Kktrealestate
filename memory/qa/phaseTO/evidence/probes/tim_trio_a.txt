@@ -1,0 +1,4 @@
+FAILED tests/test_phase5s_s4_nightly_heal.py::test_corrupted_summary_is_healed_audited_and_shown
+FAILED tests/test_phase5s_s4_nightly_heal.py::test_heal_writes_nothing_when_ledger_lines_disagree
+2 failed, 41 passed, 2 warnings in 27.12s
+EXIT 1

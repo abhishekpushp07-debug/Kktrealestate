@@ -1,0 +1,54 @@
+chunk 0 peak 8191 MB · heavy: none
+  RSS COMMAND         COMMAND
+4043320 mongod        /usr/bin/mongod --bind_ip_all
+1658168 mongod        mongod --replSet rs0 --port 27018 --dbpath /tmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --logpath
+292856 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+142132 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+121272 MainThread     node /usr/bin/mongodb-mcp-server --transport http --httpHost=0.0.0.0 --httpPort=8020 --readOnly --dangerousHostBinding
+92896 MainThread      /usr/bin/node scripts/dev.js
+90044 MainThread      node /bin/yarn start
+chunk 1 peak 8191 MB · heavy: tests/test_demo_refresh.py
+  RSS COMMAND         COMMAND
+4042592 mongod        /usr/bin/mongod --bind_ip_all
+1658100 mongod        mongod --replSet rs0 --port 27018 --dbpath /tmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --logpath
+292856 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+142136 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+121272 MainThread     node /usr/bin/mongodb-mcp-server --transport http --httpHost=0.0.0.0 --httpPort=8020 --readOnly --dangerousHostBinding
+92896 MainThread      /usr/bin/node scripts/dev.js
+90044 MainThread      node /bin/yarn start
+chunk 2 peak 8192 MB · heavy: none
+  RSS COMMAND         COMMAND
+4042588 mongod        /usr/bin/mongod --bind_ip_all
+1658524 mongod        mongod --replSet rs0 --port 27018 --dbpath /tmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --logpath
+292856 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+191888 mongosh        mongosh --port 27018 --quiet test_database --eval  const a=db.audit_logs.find({action:"payment.post"}).sort({created_a
+141540 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+121272 MainThread     node /usr/bin/mongodb-mcp-server --transport http --httpHost=0.0.0.0 --httpPort=8020 --readOnly --dangerousHostBinding
+92896 MainThread      /usr/bin/node scripts/dev.js
+chunk 3 peak 8192 MB · heavy: none
+  RSS COMMAND         COMMAND
+4045652 mongod        /usr/bin/mongod --bind_ip_all
+1660044 mongod        mongod --replSet rs0 --port 27018 --dbpath /tmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --logpath
+875148 mongod         mongod --replSet rs1 --port 27019 --dbpath /tmp/kkt_rs1 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 0.5 --fork --logpa
+291832 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+169180 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8041 --log-level warning --timeout-keep-alive 120
+141016 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+121272 MainThread     node /usr/bin/mongodb-mcp-server --transport http --httpHost=0.0.0.0 --httpPort=8020 --readOnly --dangerousHostBinding
+chunk 4 peak 8191 MB · heavy: tests/test_memory_scale.py
+  RSS COMMAND         COMMAND
+4043432 mongod        /usr/bin/mongod --bind_ip_all
+1655652 mongod        mongod --replSet rs0 --port 27018 --dbpath /tmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --logpath
+291832 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+143068 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+121272 MainThread     node /usr/bin/mongodb-mcp-server --transport http --httpHost=0.0.0.0 --httpPort=8020 --readOnly --dangerousHostBinding
+92896 MainThread      /usr/bin/node scripts/dev.js
+90044 MainThread      node /bin/yarn start
+chunk 5 peak 8192 MB · heavy: none
+  RSS COMMAND         COMMAND
+4047428 mongod        /usr/bin/mongod --bind_ip_all
+1655668 mongod        mongod --replSet rs0 --port 27018 --dbpath /tmp/kkt_rs0 --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --logpath
+291832 uvicorn        /opt/plugins-venv/bin/python /opt/plugins-venv/bin/uvicorn plugins.tools.agent.server:app --host 0.0.0.0 --port 8010 -
+142992 python         /root/.venv/bin/python -c from multiprocessing.spawn import spawn_main; spawn_main(tracker_fd=5, pipe_handle=10) --mul
+139372 python         /root/.venv/bin/python -m uvicorn server:app --host 127.0.0.1 --port 8021 --log-level warning --timeout-keep-alive 120
+121272 MainThread     node /usr/bin/mongodb-mcp-server --transport http --httpHost=0.0.0.0 --httpPort=8020 --readOnly --dangerousHostBinding
+92896 MainThread      /usr/bin/node scripts/dev.js

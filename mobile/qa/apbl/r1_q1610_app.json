@@ -1,0 +1,216 @@
+{
+ "list": 4751300,
+ "sets": [
+  {
+   "set": 0,
+   "url": null,
+   "body": null,
+   "screen": "Flat value\n₹47,51,300\nOther charges\n₹15,000\nTotal before GST\n₹49,23,800\nP5 mode\n₹0\nAccount\n₹49,23,800\nGST\n₹2,46,190\nAgreement value\n₹51,69,990\nP5 total\n₹0\nTotal deal value\n₹51,69,990",
+   "note": "Pick the payment plan"
+  },
+  {
+   "set": 1,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":0,\"p5\":500000,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": "Flat value\n₹47,51,300\nOther charges\n₹15,000\nTotal before GST\n₹49,23,800\nP5 mode\n₹5,00,000\nAccount\n₹44,23,800\nGST\n₹44,238\nAgreement value\n₹44,68,038\nP5 total\n₹5,00,000\nTotal deal value\n₹49,68,038",
+   "note": "Pick the payment plan"
+  },
+  {
+   "set": 2,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":0,\"p5\":1000000,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": "Flat value\n₹47,51,300\nOther charges\n₹15,000\nTotal before GST\n₹49,23,800\nP5 mode\n₹10,00,000\nAccount\n₹39,23,800\nGST\n₹39,238\nAgreement value\n₹39,63,038\nP5 total\n₹10,00,000\nTotal deal value\n₹49,63,038",
+   "note": "Pick the payment plan"
+  },
+  {
+   "set": 3,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":50000,\"p5\":0.5,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": null,
+   "note": "Some details are missing or not valid."
+  },
+  {
+   "set": 4,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":50000,\"p5\":500000,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": "Discount\n₹50,000\nFlat value\n₹47,01,300\nOther charges\n₹15,000\nTotal before GST\n₹48,73,800\nP5 mode\n₹5,00,000\nAccount\n₹43,73,800\nGST\n₹43,738\nAgreement value\n₹44,17,538\nP5 total\n₹5,00,000\nTotal deal value\n₹49,17,538",
+   "note": "Enter the discount reason"
+  },
+  {
+   "set": 5,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":50000,\"p5\":1000000,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": "Discount\n₹50,000\nFlat value\n₹47,01,300\nOther charges\n₹15,000\nTotal before GST\n₹48,73,800\nP5 mode\n₹10,00,000\nAccount\n₹38,73,800\nGST\n₹38,738\nAgreement value\n₹39,12,538\nP5 total\n₹10,00,000\nTotal deal value\n₹49,12,538",
+   "note": "Enter the discount reason"
+  },
+  {
+   "set": 6,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":100000,\"p5\":0,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": "Discount\n₹1,00,000\nFlat value\n₹46,51,300\nOther charges\n₹15,000\nTotal before GST\n₹48,23,800\nP5 mode\n₹0\nAccount\n₹48,23,800\nGST\n₹2,41,190\nAgreement value\n₹50,64,990\nP5 total\n₹0\nTotal deal value\n₹50,64,990",
+   "note": "Enter the discount reason"
+  },
+  {
+   "set": 7,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":100000,\"p5\":500000.5,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": null,
+   "note": "Some details are missing or not valid."
+  },
+  {
+   "set": 8,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":100000,\"p5\":1000000,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": "Discount\n₹1,00,000\nFlat value\n₹46,51,300\nOther charges\n₹15,000\nTotal before GST\n₹48,23,800\nP5 mode\n₹10,00,000\nAccount\n₹38,23,800\nGST\n₹38,238\nAgreement value\n₹38,62,038\nP5 total\n₹10,00,000\nTotal deal value\n₹48,62,038",
+   "note": "Enter the discount reason"
+  },
+  {
+   "set": 9,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":250000,\"p5\":0,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": "Discount\n₹2,50,000\nFlat value\n₹45,01,300\nOther charges\n₹15,000\nTotal before GST\n₹46,73,800\nP5 mode\n₹0\nAccount\n₹46,73,800\nGST\n₹2,33,690\nAgreement value\n₹49,07,490\nP5 total\n₹0\nTotal deal value\n₹49,07,490",
+   "note": "Enter the discount reason"
+  },
+  {
+   "set": 10,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":250000,\"p5\":500000,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": "Discount\n₹2,50,000\nFlat value\n₹45,01,300\nOther charges\n₹15,000\nTotal before GST\n₹46,73,800\nP5 mode\n₹5,00,000\nAccount\n₹41,73,800\nGST\n₹41,738\nAgreement value\n₹42,15,538\nP5 total\n₹5,00,000\nTotal deal value\n₹47,15,538",
+   "note": "Enter the discount reason"
+  },
+  {
+   "set": 11,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":250000,\"p5\":1000000.5,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": null,
+   "note": "Some details are missing or not valid."
+  },
+  {
+   "set": 12,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":1234567,\"p5\":0,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": "Discount\n₹12,34,567\nFlat value\n₹35,16,733\nOther charges\n₹15,000\nTotal before GST\n₹36,89,233\nP5 mode\n₹0\nAccount\n₹36,89,233\nGST\n₹36,892\nAgreement value\n₹37,26,125\nP5 total\n₹0\nTotal deal value\n₹37,26,125",
+   "note": "Enter the discount reason"
+  },
+  {
+   "set": 13,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":1234567,\"p5\":500000,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": "Discount\n₹12,34,567\nFlat value\n₹35,16,733\nOther charges\n₹15,000\nTotal before GST\n₹36,89,233\nP5 mode\n₹5,00,000\nAccount\n₹31,89,233\nGST\n₹31,892\nAgreement value\n₹32,21,125\nP5 total\n₹5,00,000\nTotal deal value\n₹37,21,125",
+   "note": "Enter the discount reason"
+  },
+  {
+   "set": 14,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":1234567,\"p5\":1000000,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": "Discount\n₹12,34,567\nFlat value\n₹35,16,733\nOther charges\n₹15,000\nTotal before GST\n₹36,89,233\nP5 mode\n₹10,00,000\nAccount\n₹26,89,233\nGST\n₹26,892\nAgreement value\n₹27,16,125\nP5 total\n₹10,00,000\nTotal deal value\n₹37,16,125",
+   "note": "Enter the discount reason"
+  },
+  {
+   "set": 15,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":0,\"p5\":0.5,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": null,
+   "note": "Some details are missing or not valid."
+  },
+  {
+   "set": 16,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":0,\"p5\":500000,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": "Flat value\n₹47,51,300\nOther charges\n₹15,000\nTotal before GST\n₹49,23,800\nP5 mode\n₹5,00,000\nAccount\n₹44,23,800\nGST\n₹44,238\nAgreement value\n₹44,68,038\nP5 total\n₹5,00,000\nTotal deal value\n₹49,68,038",
+   "note": null
+  },
+  {
+   "set": 17,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":0,\"p5\":1000000,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": "Flat value\n₹47,51,300\nOther charges\n₹15,000\nTotal before GST\n₹49,23,800\nP5 mode\n₹10,00,000\nAccount\n₹39,23,800\nGST\n₹39,238\nAgreement value\n₹39,63,038\nP5 total\n₹10,00,000\nTotal deal value\n₹49,63,038",
+   "note": null
+  },
+  {
+   "set": 18,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":50000,\"p5\":0,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": "Discount\n₹50,000\nFlat value\n₹47,01,300\nOther charges\n₹15,000\nTotal before GST\n₹48,73,800\nP5 mode\n₹0\nAccount\n₹48,73,800\nGST\n₹2,43,690\nAgreement value\n₹51,17,490\nP5 total\n₹0\nTotal deal value\n₹51,17,490",
+   "note": "Enter the discount reason"
+  },
+  {
+   "set": 19,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":50000,\"p5\":500000.5,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": null,
+   "note": "Some details are missing or not valid."
+  },
+  {
+   "set": 20,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":50000,\"p5\":1000000,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": "Discount\n₹50,000\nFlat value\n₹47,01,300\nOther charges\n₹15,000\nTotal before GST\n₹48,73,800\nP5 mode\n₹10,00,000\nAccount\n₹38,73,800\nGST\n₹38,738\nAgreement value\n₹39,12,538\nP5 total\n₹10,00,000\nTotal deal value\n₹49,12,538",
+   "note": "Enter the discount reason"
+  },
+  {
+   "set": 21,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":100000,\"p5\":0,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": "Discount\n₹1,00,000\nFlat value\n₹46,51,300\nOther charges\n₹15,000\nTotal before GST\n₹48,23,800\nP5 mode\n₹0\nAccount\n₹48,23,800\nGST\n₹2,41,190\nAgreement value\n₹50,64,990\nP5 total\n₹0\nTotal deal value\n₹50,64,990",
+   "note": "Enter the discount reason"
+  },
+  {
+   "set": 22,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":100000,\"p5\":500000,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": "Discount\n₹1,00,000\nFlat value\n₹46,51,300\nOther charges\n₹15,000\nTotal before GST\n₹48,23,800\nP5 mode\n₹5,00,000\nAccount\n₹43,23,800\nGST\n₹43,238\nAgreement value\n₹43,67,038\nP5 total\n₹5,00,000\nTotal deal value\n₹48,67,038",
+   "note": "Enter the discount reason"
+  },
+  {
+   "set": 23,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":100000,\"p5\":1000000.5,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": null,
+   "note": "Some details are missing or not valid."
+  },
+  {
+   "set": 24,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":250000,\"p5\":0,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": "Discount\n₹2,50,000\nFlat value\n₹45,01,300\nOther charges\n₹15,000\nTotal before GST\n₹46,73,800\nP5 mode\n₹0\nAccount\n₹46,73,800\nGST\n₹2,33,690\nAgreement value\n₹49,07,490\nP5 total\n₹0\nTotal deal value\n₹49,07,490",
+   "note": "Enter the discount reason"
+  },
+  {
+   "set": 25,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":250000,\"p5\":500000,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": "Discount\n₹2,50,000\nFlat value\n₹45,01,300\nOther charges\n₹15,000\nTotal before GST\n₹46,73,800\nP5 mode\n₹5,00,000\nAccount\n₹41,73,800\nGST\n₹41,738\nAgreement value\n₹42,15,538\nP5 total\n₹5,00,000\nTotal deal value\n₹47,15,538",
+   "note": "Enter the discount reason"
+  },
+  {
+   "set": 26,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":250000,\"p5\":1000000,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": "Discount\n₹2,50,000\nFlat value\n₹45,01,300\nOther charges\n₹15,000\nTotal before GST\n₹46,73,800\nP5 mode\n₹10,00,000\nAccount\n₹36,73,800\nGST\n₹36,738\nAgreement value\n₹37,10,538\nP5 total\n₹10,00,000\nTotal deal value\n₹47,10,538",
+   "note": "Enter the discount reason"
+  },
+  {
+   "set": 27,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":1234567,\"p5\":0.5,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": null,
+   "note": "Some details are missing or not valid."
+  },
+  {
+   "set": 28,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":1234567,\"p5\":500000,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": "Discount\n₹12,34,567\nFlat value\n₹35,16,733\nOther charges\n₹15,000\nTotal before GST\n₹36,89,233\nP5 mode\n₹5,00,000\nAccount\n₹31,89,233\nGST\n₹31,892\nAgreement value\n₹32,21,125\nP5 total\n₹5,00,000\nTotal deal value\n₹37,21,125",
+   "note": "Enter the discount reason"
+  },
+  {
+   "set": 29,
+   "url": "https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com/api/owner-app/v1/sales/flats/3d5b5ba4-a1dc-4cb2-aa32-3f284497e044/price",
+   "body": "{\"discount_mode\":\"total\",\"discount_total\":1234567,\"p5\":1000000,\"locked\":{\"flat_value\":4751300,\"parking\":0,\"maintenance\":157500,\"others_total\":15000}}",
+   "screen": "Discount\n₹12,34,567\nFlat value\n₹35,16,733\nOther charges\n₹15,000\nTotal before GST\n₹36,89,233\nP5 mode\n₹10,00,000\nAccount\n₹26,89,233\nGST\n₹26,892\nAgreement value\n₹27,16,125\nP5 total\n₹10,00,000\nTotal deal value\n₹37,16,125",
+   "note": "Enter the discount reason"
+  }
+ ],
+ "requests_sent": 32
+}

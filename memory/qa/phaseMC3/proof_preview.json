@@ -1,0 +1,174 @@
+{
+ "get_total": 372,
+ "get_done": 310,
+ "excluded": {
+  "/api/auth/login-options": "public sign-in page of this deployment",
+  "/api/admin/backup/supabase/{rid}/links": "platform-only",
+  "/api/admin/backup/now/{rid}": "platform-only",
+  "/api/admin/backup/dl/{rid}": "platform-only",
+  "/api/admin/reseed/status": "platform-only destructive",
+  "/api/admin/backups": "platform-only",
+  "/api/admin/backups/{backup_id}/download": "platform-only",
+  "/api/admin/start-fresh": "platform-only destructive",
+  "/api/admin/demo-refresh": "demo tool (platform-only)",
+  "/api/public/site": "public website (home company only)",
+  "/api/public/projects": "public website (home company only)",
+  "/api/public/projects/{slug}": "public website (home company only)",
+  "/api/public/flat-types": "public website (home company only)",
+  "/api/public/published-projects": "public website (home company only)",
+  "/api/public/posts": "public website (home company only)",
+  "/api/public/posts/{slug}": "public website (home company only)",
+  "/api/public/pages/{slug}": "public website (home company only)",
+  "/api/public/home": "public website (home company only)",
+  "/api/public/gallery": "public website (home company only)",
+  "/api/public/media/photo/{photo_id}": "public website (home company only)",
+  "/api/public/media/{media_id}": "public website (home company only)",
+  "/api/public/project-cover/{project_id}": "public website (home company only)",
+  "/api/public/project-photo/{project_id}/{photo_id}": "public website (home company only)",
+  "/api/public/brochure/{doc_id}": "public website (home company only)",
+  "/api/public/sitemap.xml": "public website (home company only)",
+  "/api/public/robots.txt": "public website (home company only)",
+  "/api/public/verify/{code}": "public website (home company only)",
+  "/api/portal/config": "customer portal (home company only)",
+  "/api/portal/auth/me": "customer portal (home company only)",
+  "/api/portal/me": "customer portal (home company only)",
+  "/api/portal/bank-details": "customer portal (home company only)",
+  "/api/portal/bookings": "customer portal (home company only)",
+  "/api/portal/bookings/{booking_id}": "customer portal (home company only)",
+  "/api/portal/bookings/{booking_id}/ledger": "customer portal (home company only)",
+  "/api/portal/bookings/{booking_id}/payments": "customer portal (home company only)",
+  "/api/portal/bookings/{booking_id}/demands": "customer portal (home company only)",
+  "/api/portal/bookings/{booking_id}/schedule": "customer portal (home company only)",
+  "/api/portal/bookings/{booking_id}/documents": "customer portal (home company only)",
+  "/api/portal/bookings/{booking_id}/documents/{doc_id}/download": "customer portal (home company only)",
+  "/api/portal/bookings/{booking_id}/construction": "customer portal (home company only)",
+  "/api/portal/bookings/{booking_id}/statement.pdf": "customer portal (home company only)",
+  "/api/portal/bookings/{booking_id}/allotment.pdf": "customer portal (home company only)",
+  "/api/portal/bookings/{booking_id}/payments/{payment_id}/receipt.pdf": "customer portal (home company only)",
+  "/api/portal/bookings/{booking_id}/payments/{payment_id}/document.pdf": "customer portal (home company only)",
+  "/api/portal/bookings/{booking_id}/demands/{demand_id}/letter.pdf": "customer portal (home company only)",
+  "/api/portal/notifications": "customer portal (home company only)",
+  "/api/portal/notifications/unread-count": "customer portal (home company only)",
+  "/api/portal/notices": "customer portal (home company only)",
+  "/api/portal/service-categories": "customer portal (home company only)",
+  "/api/portal/service-requests": "customer portal (home company only)",
+  "/api/portal/service-requests/{sr_id}": "customer portal (home company only)",
+  "/api/portal/service-requests/{sr_id}/attachments/{idx}": "customer portal (home company only)",
+  "/api/public/brochure/{token}": "public website (home company only)",
+  "/api/public/site-visits/availability": "public website (home company only)",
+  "/api/public/site-visits/{token}.ics": "public website (home company only)",
+  "/api/public/site-visits/{token}": "public website (home company only)",
+  "/api/admin/load-test/lineage": "lab load tool (platform-only)",
+  "/api/media/limits": "platform-only storage tools",
+  "/api/media/v/{file_id}/{name}": "platform-only storage tools",
+  "/api/media/migrate": "platform-only storage tools",
+  "/api/signup/meta": "public sign-up",
+  "/api/signup/code": "public sign-up"
+ },
+ "status": {
+  "200": 1246,
+  "404": 764,
+  "401": 24,
+  "422": 144,
+  "403": 302
+ },
+ "leaks": [],
+ "errors": [],
+ "write_total": 1920,
+ "write_done": 1920,
+ "write_status": {
+  "404": 928,
+  "422": 560,
+  "409": 6,
+  "403": 426
+ },
+ "write_2xx": [],
+ "coverage": {
+  "get_routes": "100%",
+  "id_write_routes": "100%"
+ },
+ "digests_changed": {
+  "KKT": [],
+  "TS7101": [],
+  "TS7202": []
+ },
+ "cache_a_b_a": {
+  "routes": 40,
+  "a_changed": [
+   "/api/dashboard/home"
+  ],
+  "b_saw_a": [],
+  "a_diff": {
+   "/api/dashboard/home": [
+    "{\"computed_at\":\"2026-12-02T22:59:07.230356+00:00\",\"projects\":[{\"project_id\":\"5df998e3-c621-4cef-a4d3-3dd20ade68f4\",\"company_id\":\"cf69e2bd-0de9-4a37-8512-0854c319e2ff\",\"advance_paise\":0,\"advance\":0.0,\"agreement_paise\":0,\"agreement\":0.0,\"blocks\":[{\"block_id\":\"b9bd8215-19bd-42a7-9c01-80928dbada94\",\"name\":\"Q01 Tower 2\",\"progress\":{\"percent\":0,\"completed\":0,\"total\":0,\"current_stage\":null,\"upcoming_stag",
+    "{\"computed_at\":\"2026-12-02T22:59:07.230356+00:00\",\"projects\":[{\"project_id\":\"5df998e3-c621-4cef-a4d3-3dd20ade68f4\",\"company_id\":\"cf69e2bd-0de9-4a37-8512-0854c319e2ff\",\"advance_paise\":0,\"advance\":0.0,\"agreement_paise\":0,\"agreement\":0.0,\"blocks\":[{\"block_id\":\"b9bd8215-19bd-42a7-9c01-80928dbada94\",\"name\":\"Q01 Tower 2\",\"progress\":{\"percent\":0,\"completed\":0,\"total\":0,\"current_stage\":null,\"upcoming_stag"
+   ]
+  }
+ },
+ "jobs": [
+  "182de9cf:hold_expiry",
+  "182de9cf:alerts",
+  "182de9cf:overdue_demands",
+  "182de9cf:read_models",
+  "182de9cf:dashboards",
+  "cf69e2bd:hold_expiry",
+  "cf69e2bd:alerts",
+  "cf69e2bd:overdue_demands",
+  "cf69e2bd:read_models",
+  "cf69e2bd:dashboards",
+  "fa2de45d:hold_expiry",
+  "fa2de45d:alerts",
+  "fa2de45d:overdue_demands",
+  "fa2de45d:read_models",
+  "fa2de45d:dashboards"
+ ],
+ "ownership": {
+  "references_checked": 22288,
+  "cross_company": []
+ },
+ "numbering": {
+  "TS7101": {
+   "bookings": {
+    "first": 1,
+    "count": 5,
+    "gapless": true
+   },
+   "payments": {
+    "first": 1,
+    "count": 13,
+    "gapless": true
+   }
+  },
+  "TS7202": {
+   "bookings": {
+    "first": 1,
+    "count": 5,
+    "gapless": true
+   },
+   "payments": {
+    "first": 1,
+    "count": 10,
+    "gapless": true
+   }
+  }
+ },
+ "suspend": {
+  "suspend": 200,
+  "b_after": 401,
+  "a_after": 200,
+  "reactivate": 200,
+  "ok": true
+ },
+ "platform_only_as_A": {
+  "/admin/backups": 403,
+  "/admin/ops": 403,
+  "/admin/scope": 403,
+  "/platform/companies": 403
+ },
+ "companies": {
+  "182de9cf-682c-4b2b-9ded-57c88e7d418f": "KKT",
+  "cf69e2bd-0de9-4a37-8512-0854c319e2ff": "TS7101",
+  "fa2de45d-f5e8-4d00-8321-861d1efa3712": "TS7202"
+ },
+ "PASS": false
+}

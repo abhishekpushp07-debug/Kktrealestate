@@ -1,0 +1,5 @@
+companies {'TS7101': '35a0f9b7-92d7-4ce4-bb76-367e0f98b4d5', 'TS7202': '4417cc07-bb0c-4041-8066-3b85bc85b031'}
+login TS7101 owner 200
+own flat 739bdc6e-f475-491e-8eba-348d0e513730 | other-company flat ccb2c219-ab05-405f-876e-b77b0b096c98
+[guard as shipped (flats=enforce)] POST /api/flat-cost/{own flat}/price -> 200 {"model":"3j-v2","area":1001.0,"flat":{"mode":"per_sqft","rate":4101.0,"amount":null,"value":4105101},"discount":{"mode":"total","rate":null,"amount":0},"flat_after_discount":4105101,"parking":{"value":0},"maintenance":{"value":0},"others":[],"others_total":0,"total_before_gst":4105101,"p5":0,"accou
+[guard as shipped (flats=enforce)] POST /api/flat-cost/{TS7202 flat}/price -> 404 {"detail":"Flat not found","code":"NOT_FOUND","request_id":"ae0d08361ce5483d","error":{"code":"NOT_FOUND","message":"Flat not found","details":[],"request_id":"ae0d08361ce5483d"}}

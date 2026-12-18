@@ -1,0 +1,62 @@
+{
+ "agr1": {
+  "65e67e55": {
+   "agreement_signed": "Booking is Cancelled",
+   "button": false
+  },
+  "ca638587": {
+   "agreement_signed": "Mark the agreement done on the Agreement desk, with the signed copy",
+   "button": false
+  },
+  "3e1bc971": {
+   "agreement_signed": "Mark the agreement done on the Agreement desk, with the signed copy",
+   "button": false
+  },
+  "693ac3e7": {
+   "agreement_signed": "Mark the agreement done on the Agreement desk, with the signed copy",
+   "button": false
+  }
+ },
+ "trf1": {
+  "BK-2627-3380": {
+   "app_header": "BK-2627-3380\nTower C \u00b7 C-1102 \u00b7 Active",
+   "website_label": "C-1102",
+   "flat_holding_it": "C-1103",
+   "flat_points_back": true
+  },
+  "BK-2627-3381": {
+   "app_header": "BK-2627-3381\nTower C \u00b7 C-1103 \u00b7 Active",
+   "website_label": "C-1103",
+   "flat_holding_it": "C-1202",
+   "flat_points_back": true
+  }
+ },
+ "owner_real": {
+  "greyed": [],
+  "statuses": [
+   [
+    "WV-2627-0108",
+    "Rejected"
+   ],
+   [
+    "WV-2627-0107",
+    "Approved"
+   ],
+   [
+    "WV-2627-0106",
+    "Cancelled"
+   ]
+  ]
+ },
+ "jrn1111": {
+  "WV-2627-0107 (own)": {
+   "aria_disabled": null,
+   "words": "You cannot approve your own request"
+  },
+  "WV-2627-0108 (other)": {
+   "aria_disabled": null,
+   "words": null
+  },
+  "own_tap_opened_form": false
+ }
+}

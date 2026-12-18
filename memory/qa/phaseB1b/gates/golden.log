@@ -1,0 +1,93 @@
+dumped 384 responses -> /root/kkt_golden/new.json.gz; non-200: ['v3/bank-receipts?project0', 'v3/bills-vs-collection?project0', 'v3/customer-statement?project0', 'v3/day-book?project0', 'v3/sales-team?project0', 'v3/service-sla?project0', 'v3/visit-conversion?project0']
+golden from 052f52f vs working tree:
+known-noisy paths skipped: 0 (0 values incl. expected pending-cheques order) - /root/kkt_golden/noise.json
+DIFF $./api/bootstrap.body.permissions: 252 rows -> 381 rows
+DIFF $./api/bootstrap.body.permissions[179]: "reports.data_quality.export" -> "reports.cus1.view"
+DIFF $./api/bootstrap.body.permissions[180]: "reports.data_quality.view" -> "reports.cus2.view"
+DIFF $./api/bootstrap.body.permissions[181]: "reports.demand_vs_collection.export" -> "reports.cus3.view"
+DIFF $./api/bootstrap.body.permissions[182]: "reports.demand_vs_collection.view" -> "reports.cus4.view"
+DIFF $./api/bootstrap.body.permissions[183]: "reports.discount_register.export" -> "reports.cus5.view"
+DIFF $./api/bootstrap.body.permissions[184]: "reports.discount_register.view" -> "reports.data_quality.export"
+DIFF $./api/bootstrap.body.permissions[185]: "reports.inventory.export" -> "reports.data_quality.view"
+DIFF $./api/bootstrap.body.permissions[186]: "reports.inventory.view" -> "reports.demand_vs_collection.export"
+DIFF $./api/bootstrap.body.permissions[187]: "reports.inventory_control.export" -> "reports.demand_vs_collection.view"
+DIFF $./api/bootstrap.body.permissions[188]: "reports.inventory_control.view" -> "reports.discount_register.export"
+DIFF $./api/bootstrap.body.permissions[189]: "reports.lead_funnel.export" -> "reports.discount_register.view"
+DIFF $./api/bootstrap.body.permissions[190]: "reports.lead_funnel.view" -> "reports.enq1.view"
+DIFF $./api/bootstrap.body.permissions[191]: "reports.other_charges.export" -> "reports.enq2.view"
+DIFF $./api/bootstrap.body.permissions[192]: "reports.other_charges.view" -> "reports.enq3.view"
+DIFF $./api/bootstrap.body.permissions[193]: "reports.outstanding.export" -> "reports.enq4.view"
+DIFF $./api/bootstrap.body.permissions[194]: "reports.outstanding.view" -> "reports.enq5.view"
+DIFF $./api/bootstrap.body.permissions[195]: "reports.project_statement.export" -> "reports.fin1.view"
+DIFF $./api/bootstrap.body.permissions[196]: "reports.project_statement.view" -> "reports.fin2.view"
+DIFF $./api/bootstrap.body.permissions[197]: "reports.receivables_forecast.export" -> "reports.fin3.view"
+DIFF $./api/bootstrap.body.permissions[198]: "reports.receivables_forecast.view" -> "reports.fin4.view"
+DIFF $./api/bootstrap.body.permissions[199]: "reports.roznamcha.export" -> "reports.fin5.view"
+DIFF $./api/bootstrap.body.permissions[200]: "reports.roznamcha.view" -> "reports.inv1.view"
+DIFF $./api/bootstrap.body.permissions[201]: "reports.sales_team.export" -> "reports.inv2.view"
+DIFF $./api/bootstrap.body.permissions[202]: "reports.sales_team.view" -> "reports.inv3.view"
+DIFF $./api/bootstrap.body.permissions[203]: "reports.service_sla.export" -> "reports.inv4.view"
+DIFF $./api/bootstrap.body.permissions[204]: "reports.service_sla.view" -> "reports.inv5.view"
+DIFF $./api/bootstrap.body.permissions[205]: "reports.site_visit_conversion.export" -> "reports.inventory.export"
+DIFF $./api/bootstrap.body.permissions[206]: "reports.site_visit_conversion.view" -> "reports.inventory.view"
+DIFF $./api/bootstrap.body.permissions[207]: "reports.waiver_register.export" -> "reports.inventory_control.export"
+DIFF $./api/bootstrap.body.permissions[208]: "reports.waiver_register.view" -> "reports.inventory_control.view"
+DIFF $./api/bootstrap.body.permissions[209]: "sales.agreement.mark" -> "reports.lead_funnel.export"
+DIFF $./api/bootstrap.body.permissions[210]: "sales.agreement.revise" -> "reports.lead_funnel.view"
+DIFF $./api/bootstrap.body.permissions[211]: "sales.agreement.view" -> "reports.other_charges.export"
+DIFF $./api/bootstrap.body.permissions[212]: "sales.booking.cancel" -> "reports.other_charges.view"
+DIFF $./api/bootstrap.body.permissions[213]: "sales.booking.create" -> "reports.outstanding.export"
+DIFF $./api/bootstrap.body.permissions[214]: "sales.booking.edit" -> "reports.outstanding.view"
+DIFF $./api/bootstrap.body.permissions[215]: "sales.booking.export" -> "reports.prj1.view"
+DIFF $./api/bootstrap.body.permissions[216]: "sales.booking.transfer" -> "reports.prj2.view"
+DIFF $./api/bootstrap.body.permissions[217]: "sales.booking.view" -> "reports.prj3.view"
+DIFF $./api/bootstrap.body.permissions[218]: "sales.customer.create" -> "reports.prj4.view"
+DIFF $./api/bootstrap.body.permissions[219]: "sales.customer.edit" -> "reports.prj5.view"
+DIFF $./api/bootstrap.body.permissions[220]: "sales.customer.export" -> "reports.project_statement.export"
+DIFF $./api/bootstrap.body.permissions[221]: "sales.customer.view" -> "reports.project_statement.view"
+DIFF $./api/bootstrap.body.permissions[222]: "sales.hold.create" -> "reports.r_advance_holders.export"
+DIFF $./api/bootstrap.body.permissions[223]: "sales.hold.release" -> "reports.r_advance_holders.view"
+DIFF $./api/bootstrap.body.permissions[224]: "sales.kyc.edit" -> "reports.r_agreements.export"
+DIFF $./api/bootstrap.body.permissions[225]: "sales.kyc.reveal" -> "reports.r_agreements.view"
+DIFF $./api/bootstrap.body.permissions[226]: "sales.kyc.view_masked" -> "reports.r_bank_receipts.export"
+DIFF $./api/bootstrap.body.permissions[227]: "sales.lead.assign" -> "reports.r_bank_receipts.view"
+DIFF $./api/bootstrap.body.permissions[228]: "sales.lead.create" -> "reports.r_bills_vs_collection.export"
+DIFF $./api/bootstrap.body.permissions[229]: "sales.lead.delete" -> "reports.r_bills_vs_collection.view"
+DIFF $./api/bootstrap.body.permissions[230]: "sales.lead.edit" -> "reports.r_booking_health.export"
+DIFF $./api/bootstrap.body.permissions[231]: "sales.lead.export" -> "reports.r_booking_health.view"
+DIFF $./api/bootstrap.body.permissions[232]: "sales.lead.view" -> "reports.r_booking_register.export"
+DIFF $./api/bootstrap.body.permissions[233]: "sales.site_visit.cancel" -> "reports.r_booking_register.view"
+DIFF $./api/bootstrap.body.permissions[234]: "sales.site_visit.complete" -> "reports.r_call_list.export"
+DIFF $./api/bootstrap.body.permissions[235]: "sales.site_visit.create" -> "reports.r_call_list.view"
+DIFF $./api/bootstrap.body.permissions[236]: "sales.site_visit.edit" -> "reports.r_cancellations.export"
+DIFF $./api/bootstrap.body.permissions[237]: "sales.site_visit.export" -> "reports.r_cancellations.view"
+DIFF $./api/bootstrap.body.permissions[238]: "sales.site_visit.view" -> "reports.r_cancelled_customers.export"
+DIFF $./api/bootstrap.body.permissions[239]: "service.category_sla.edit" -> "reports.r_cancelled_customers.view"
+DIFF $./api/bootstrap.body.permissions[240]: "service.portal.manage" -> "reports.r_cheques.export"
+DIFF $./api/bootstrap.body.permissions[241]: "service.portal.view" -> "reports.r_cheques.view"
+DIFF $./api/bootstrap.body.permissions[242]: "service.ticket.assign" -> "reports.r_collections.export"
+DIFF $./api/bootstrap.body.permissions[243]: "service.ticket.close" -> "reports.r_collections.view"
+DIFF $./api/bootstrap.body.permissions[244]: "service.ticket.create" -> "reports.r_construction_vs_plan.export"
+DIFF $./api/bootstrap.body.permissions[245]: "service.ticket.delete" -> "reports.r_construction_vs_plan.view"
+DIFF $./api/bootstrap.body.permissions[246]: "service.ticket.edit" -> "reports.r_customer_ageing.export"
+DIFF $./api/bootstrap.body.permissions[247]: "service.ticket.export" -> "reports.r_customer_ageing.view"
+DIFF $./api/bootstrap.body.permissions[248]: "service.ticket.reopen" -> "reports.r_customer_directory.export"
+DIFF $./api/bootstrap.body.permissions[249]: "service.ticket.view" -> "reports.r_customer_directory.view"
+DIFF $./api/bootstrap.body.permissions[250]: "website.cms.edit" -> "reports.r_customer_statement.export"
+DIFF $./api/bootstrap.body.permissions[251]: "website.cms.view" -> "reports.r_customer_statement.view"
+ORDER-ONLY (same rows, tied sort keys) $./api/bookings/agreement-desk/list.body.items
+ORDER-ONLY (same rows, tied sort keys) $./api/reports/demand-vs-collection.body.rows
+ORDER-ONLY (same rows, tied sort keys) $./api/reports/upcoming-dues.body.items
+ORDER-ONLY (same rows, tied sort keys) $.universal/report:method-analysis.body.receipts
+ORDER-ONLY (same rows, tied sort keys) $.universal/report:tower-complete.body.grid
+ORDER-ONLY (same rows, tied sort keys) $.universal/run:company.body.sections.inventory.grid
+ORDER-ONLY (same rows, tied sort keys) $.universal/run:inventory.body.sections.inventory.grid
+ORDER-ONLY (same rows, tied sort keys) $.universal/run:project.body.sections.inventory.grid
+ORDER-ONLY (same rows, tied sort keys) $.universal/section:inventory.body.sections.inventory.grid
+ORDER-ONLY (same rows, tied sort keys) $.v3/bills-vs-collection.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.v3/cash-vs-account.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.v3/cash-vs-account?project0.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.v3/other-charges.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.v3/other-charges?project0.body.rows
+      74  /api/bootstrap
+384 responses compared: 74 differences, 0 added fields, 14 order-only lists

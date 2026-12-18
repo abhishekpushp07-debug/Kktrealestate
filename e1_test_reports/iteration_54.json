@@ -1,0 +1,141 @@
+{
+ "iteration": 54,
+ "tag": "phase-a3-r1",
+ "passed": 7,
+ "failed": 1,
+ "retest_needed": true,
+ "bugs": [
+  {
+   "severity": "medium",
+   "title": "Flat card popover overflows viewport right edge (desktop 1280)",
+   "check": "a3r1-flat-card-skyline",
+   "evidence": "B-202 (opened after closing B-101) card boundingBox x=1035,width=300 -> right edge 1335 > 1280; Playwright: flat-card-close 'element is outside of the viewport' for 30s; Change status also clipped. Screenshot /root/.emergent/automation_output/20261129_033009_974/a3r1-flat-card-skyline-failure.png. API healthy: GET /api/inventory/flat-card/30123d8b\u2026 200 with full detail. Also: Escape does not close the card (dialog role); after Back from /bookings/{id} the card is re-shown open."
+  }
+ ],
+ "action_items": [
+  {
+   "type": "stale_checks",
+   "severity": "low",
+   "detail": "a3-one-step-status-chain, a3-multi-select-skip-undo, a3-release-others-hold-refused, a3-phone-390-building assume tap=select; must be updated to use flat-card-select (behaviour change by design in A3-r1). a3-wizard-picker-unavailable references purged customer CUST-2627-8052. a1-fin1-opens-ties-ledger / a2-sections-cus1-tabs hardcode figures that drifted. Classified test_error, not app bugs."
+  },
+  {
+   "type": "fixture_note",
+   "severity": "low",
+   "detail": "Tester rerun of a3-wizard-picker-unavailable put seed flat B-302 on Hold (sales); restored to Available via POST /api/inventory/status (batch fdd7808b2093). No other writes: wizard hold POST was intercepted and aborted. No bookings/receipts/customers created. B-103 Blocked is pre-existing (updated_at 2026-02-10)."
+  }
+ ],
+ "checks": [
+  {
+   "criterion": "JRN-449 flat card",
+   "name": "test_tscheck_a3r1_flat_card.py",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "GET /api/inventory/flat-card/{B-101,B-202} 200 status=Hold detail.by/since/expires/reason + price_paise; B-104 200 status=Booked booking.id; unknown id 404; no token 401/403. 2 passed."
+  },
+  {
+   "criterion": "Regression A3 backend",
+   "name": "e1_tests -k a3 (a3_status, a3_picker_oldpaths, a3_inv)",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "15 passed in 4.83s"
+  },
+  {
+   "criterion": "JRN-449 flat card + skyline counts",
+   "name": "a3r1-flat-card-skyline",
+   "lane": "browser",
+   "status": "failed",
+   "evidence": "Skyline counts present for all 3 towers (Tower B 12/2/15/0). B-101 card: 'B-101 | Hold | Tower B \u00b7 1 | 3BHK-B | 1,620 sq ft | South | Corner Yes | \u20b974,52,000 | Held by Neha Singh | Since 29 Nov | Expires 14 Dec | Reason ... | Select | Change status'. B-202 detail shows Rajesh Kumar, expires 2 Dec. B-104: 'Booked under BK-2526-3860 \u2014 open the booking...' link /bookings/6ce5f878\u2026 navigates. Select from card -> '1 selected'. FAIL: B-202 popover box x=1035,w=300 (right edge 1335 > 1280 viewport) so Close/Change status are off-screen; Escape does not close the card; after browser Back the card reappears open over the grid."
+  },
+  {
+   "criterion": "Wizard prefill, INV seal, INV-4 definitions, FIN/CUS seals",
+   "name": "a3r1-wizard-prefill-seal-defs",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "INV-4 seal 'Ties to inventory \u2713'; Definitions 'Expiring within 7 days \u2014 ... (INV-4 window...)'; FIN-1 & CUS-1 seal 'Ties to ledger \u2713'. Wizard with page-2 customer Manoj Malhotra (CUST-2627-7872): hold-customer shows 'Manoj Malhotra'; intercepted+aborted POST /api/inventory/status body for_customer_id=69c430bf-\u2026 (nothing written)."
+  },
+  {
+   "criterion": "Touch swipe 390 + hub contrast",
+   "name": "a3r1-swipe-390-hub-contrast",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "INV-1 hub fig '144' color rgb(255,250,240) lum 0.98 with text-shadow at full opacity. CDP touch swipe at 390px: 'Tower A \u00b7 1 of 3' -> 'Tower B \u00b7 2 of 3' on first swipe."
+  },
+  {
+   "criterion": "Regression A3",
+   "name": "a3-old-paths-inventory-drawer",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Drawer C-1102 Available, Book this flat / Change status."
+  },
+  {
+   "criterion": "Regression A3",
+   "name": "a3-inv-reports-hub-drills-exports",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "INV-1..5 all KPIs drill, PDF+XLSX downloaded."
+  },
+  {
+   "criterion": "Regression A3",
+   "name": "a3-one-step-status-chain",
+   "lane": "browser",
+   "status": "test_error",
+   "evidence": "Stale check: assumes tile tap selects ('1 selected'); A3-r1 intentionally changed tap to open the flat card. Failed before any write."
+  },
+  {
+   "criterion": "Regression A3",
+   "name": "a3-multi-select-skip-undo",
+   "lane": "browser",
+   "status": "test_error",
+   "evidence": "Stale: expected '5 selected', got '4 selected' \u2014 one tap in the sequence now opens the card. Failed before apply."
+  },
+  {
+   "criterion": "Regression A3",
+   "name": "a3-release-others-hold-refused",
+   "lane": "browser",
+   "status": "test_error",
+   "evidence": "Stale: taps B-202 then waits for bv-change-status (selection bar); tap now opens card (flat-card-change-status). Failed before any write."
+  },
+  {
+   "criterion": "Regression A3",
+   "name": "a3-phone-390-building",
+   "lane": "browser",
+   "status": "test_error",
+   "evidence": "Stale: same tap->select assumption at bv-change-status. Earlier steps OK (no h-scroll 390, Next -> Tower B, rail sticky)."
+  },
+  {
+   "criterion": "Regression A3",
+   "name": "a3-wizard-picker-unavailable",
+   "lane": "browser",
+   "status": "test_error",
+   "evidence": "Stale: fixture customer CUST-2627-8052 was purged by builder (purge_iter53). Check's pre-step put B-302 on Hold via sales API; tester restored B-302 to Available (batch fdd7808b2093). Wizard picker covered by a3r1-wizard-prefill-seal-defs."
+  },
+  {
+   "criterion": "Regression A3",
+   "name": "a3-building-view-lenses-card",
+   "lane": "browser",
+   "status": "test_error",
+   "evidence": "Superseded by a3r1-flat-card-skyline (old card probing) \u2014 not re-run."
+  },
+  {
+   "criterion": "FIN/CUS quick",
+   "name": "a1-fin1-opens-ties-ledger",
+   "lane": "browser",
+   "status": "test_error",
+   "evidence": "Stale hardcoded '51,51,44,273'; live bills raised \u20b951,50,60,273 (data moved). Page shows 'Ties to ledger \u2713' and bridge arithmetic ties: 13,67,05,714 \u2212 12,34,392 = 13,54,71,322."
+  },
+  {
+   "criterion": "FIN/CUS quick",
+   "name": "a2-sections-cus1-tabs",
+   "lane": "browser",
+   "status": "test_error",
+   "evidence": "Stale hardcoded '13.68 Cr'; live CUS-1 Total due '\u20b913.67 Cr = FIN-1 Balance due' (ties to FIN-1 \u20b913,67,05,714)."
+  },
+  {
+   "criterion": "accounts.ao no P5",
+   "name": "a1-account-only-no-p5",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "SCREEN [] API [] \u2014 no P5 words for accounts.ao on FIN-1..5."
+  }
+ ]
+}

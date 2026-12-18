@@ -1,0 +1,30 @@
+{
+ "iteration": 76, "mode": "retest", "build": "eeaac76", "passed": 3, "failed": 1,
+ "summary": "This was the second and final authorised link cycle (link ffc5bd8b-965b-4047-954e-cbe1d46bd0f0, device e2e-r8-device-0002, name e2e-r8b). These steps worked: link request, 401 LINK_PENDING, Owner approval in the UI, key returned once in 'token', then no token on the next poll, unlink, and the old key getting 401 LINK_REVOKED. In the burst, the API returned some 429 SLOW_DOWN answers, but about 29 calls got 503 OVERLOADED from the load shedder, and the criterion says 0 x 5xx. The step checking /me, /catalog and every report did not complete because of a mistake in my test (catalog 'id' is lowercase 'fin-1'; the code is in 'code'). So /me, /catalog, FIN-2/FIN-3/INV-1/PRJ-1 and NOPE were not checked in this cycle, and that cannot be redone without a third cycle.",
+ "bugs": [
+  {"severity": "medium", "criterion": "OA2 fair-use limit answers instead of dropping",
+   "title": "A report burst gets 503 OVERLOADED (load shed) along with 429 SLOW_DOWN",
+   "evidence": "140 concurrent GET /api/owner-app/v1/reports/FIN-1 with the device key. Backend access log: 91x200, 20x429. The rest (about 29) came back 503 to the client: pytest 'assert not [503, 503, 503, ...]'. Log line: 'shedding: inflight=64 cap=64 degraded=False shed_total=1' (services/loadshed.py, MAX_INFLIGHT=64, body code OVERLOADED, Retry-After: 2). 0 dropped connections. The staff call admin@kkt.in GET /api/dashboard/home during the burst returned 200. Caveat: the test sent all 140 calls at once. The in-flight cap fires before the per-device 120/min limiter, so one device can still cause 5xx. A slower burst of more than 120 calls in a minute would probably get only 429. Fix idea: run the per-device limit before the shed, or shed with 429."}
+ ],
+ "action_items": [
+  {"type": "test_error", "severity": "high", "criterion": "OA1 /me + /catalog + /reports/* + NOPE",
+   "detail": "test_02 assumed catalog item 'id' == 'FIN-1'. The API returns id 'fin-1' and code 'FIN-1' (services/owner_app_reports.py:49). It failed before calling /me 200, the 5 reports, or NOPE 404. Audit shows report.ownerapp.viewed only for FIN-1 (from the burst), which shows FIN-1 serves 200 data (91x200). The key is now unlinked, so this needs a new orchestrator decision (third cycle) or to be accepted as not verified. If re-run, fix the test to read x['code']."},
+  {"type": "note", "severity": "low", "criterion": "browser check mg-owner-unlinks-phone",
+   "detail": "Not re-run. The unlink was done through the spec's device API (POST /owner-app/v1/unlink -> 200), so there was no Revoke button left to click. Covered instead by the new check mg-unlinked-phone-gone-from-card. Both old checks now point to link id ffc5bd8b-...."},
+  {"type": "note", "severity": "low", "criterion": "tester conduct",
+   "detail": "I accidentally re-ran the cycle test once after the key was unlinked, to get diagnostics. It only made read calls with a revoked secret (401) and wrote no data. The KKT Owner PIN and accounts are unchanged."}
+ ],
+ "retest_needed": true,
+ "checks": [
+  {"criterion": "OA1+OA2 full cycle: approve on Owner card", "name": "mg-owner-approves-pending-link", "lane": "browser", "status": "passed", "evidence": "Super Admin sees pending e2e-r8b read-only, with no Approve button. The Owner (KK0001/9876598001) clicks Approve -> POST /admin/links/ffc5bd8b.../approve 200, and the row leaves pending."},
+  {"criterion": "OA1 link + pending + key once", "name": "test_tscheck_mg_oa_full_cycle.py::test_01", "lane": "backend", "status": "passed", "evidence": "POST /link 200 {state:pending, poll_secret}. GET /link 401 LINK_PENDING. After approval, GET /link 200 token saved. The next poll had no token. Link row linked_at 19:12:32."},
+  {"criterion": "OA1 /me, /catalog 5 reports, /reports/* 200, NOPE 404", "name": "test_tscheck_mg_oa_full_cycle.py::test_02", "lane": "backend", "status": "test_error", "evidence": "The assertion used the wrong field (catalog id is lowercase). /me, the other reports and NOPE were never called."},
+  {"criterion": "OA2 fair-use 429 SLOW_DOWN, 0x5xx, staff 2xx", "name": "test_tscheck_mg_oa_full_cycle.py::test_03", "lane": "backend", "status": "failed", "evidence": "20x429 SLOW_DOWN with Retry-After, about 29x503 OVERLOADED, 0 connection errors, staff /dashboard/home 200"},
+  {"criterion": "Unlink ends access", "name": "test_tscheck_mg_oa_full_cycle.py::test_04", "lane": "backend", "status": "passed", "evidence": "POST /owner-app/v1/unlink 200. GET /me with the old key 401 LINK_REVOKED. The admin links list has no ffc5bd8b row in linked or pending. Row status=unlinked, ended_reason=unlinked."},
+  {"criterion": "Unlink ends access (Linked phones card)", "name": "mg-unlinked-phone-gone-from-card", "lane": "browser", "status": "passed", "evidence": "Owner Settings card: owner-app-linked/revoke/approve-ffc5bd8b count 0"}
+ ],
+ "rows_written_this_run": {
+  "owner_app_links": ["ffc5bd8b-965b-4047-954e-cbe1d46bd0f0 (Abhishek/Owner, e2e-r8-device-0002, e2e-r8b): asked 19:12:14, approved 19:12:26, linked 19:12:32, unlinked 19:13:44"],
+  "audit_logs (History)": ["0d8a17a9 ownerapp.link_asked", "4ff4cd9a ownerapp.approved", "a2120e12 report.ownerapp.viewed FIN-1 (folded)", "f13deb4a ownerapp.unlinked"]
+ }
+}

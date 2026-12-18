@@ -1,0 +1,39 @@
+{
+ "races": {
+  "phone_phone": 50,
+  "phone_web": 50,
+  "double": 0,
+  "replays": 100,
+  "replay_bad": 0,
+  "PASS": true
+ },
+ "gaps": {
+  "series": {
+   "bookings:BK-2627": {
+    "made": 120,
+    "first": 3378,
+    "last": 3497,
+    "unique": true,
+    "gaps": []
+   },
+   "customers:CUST-2627": {
+    "made": 120,
+    "first": 8069,
+    "last": 8188,
+    "unique": true,
+    "gaps": []
+   },
+   "demands:DM-2627": {
+    "made": 438,
+    "first": 25713,
+    "last": 26150,
+    "unique": true,
+    "gaps": []
+   }
+  },
+  "made": 678,
+  "PASS": true
+ },
+ "receipts": {},
+ "PASS": true
+}

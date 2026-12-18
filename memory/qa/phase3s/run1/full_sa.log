@@ -1,0 +1,172 @@
+bringing up nodes...
+bringing up nodes...
+
+........................................................................ [  6%]
+........................................................................ [ 13%]
+........................................................................ [ 19%]
+........................................................................ [ 26%]
+........................................................................ [ 33%]
+........................................................................ [ 39%]
+.........................ss......s...................................... [ 46%]
+.......................................................F................ [ 52%]
+................................................F....................... [ 59%]
+...................................F..F................................. [ 66%]
+........................................................................ [ 72%]
+.................s...................................................... [ 79%]
+...................F.................................................... [ 86%]
+.......................sss........F.............F...F..............ss... [ 92%]
+......................................s.......................F......... [ 99%]
+.......                                                                  [100%]
+[3S] real File & media storage writes this suite: 0
+
+=================================== FAILURES ===================================
+___________ test_discount_snapshot_reason_rule_and_zero_money_effect ___________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_phase3e_entry.py:257: in test_discount_snapshot_reason_rule_and_zero_money_effect
+    r = api.call("POST", "/bookings", body, ok=(422,))
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tools/connection_matrix.py:40: in call
+    assert r.status_code in ok, (method, path, r.status_code, r.text[:400])
+           ^^^^^^^^^^^^^^^^^^^
+E   AssertionError: ('POST', '/bookings', 201, '{"id":"9c1dc4be-4448-4dae-89fc-8055ad385003","company_id":"182de9cf-682c-4b2b-9ded-57c88e7d418f","created_at":"2026-11-21T22:19:06.666448+00:00","updated_at":"2026-11-21T22:19:06.688819+00:00","created_by":"339d6c4e-ea55-4f63-b4cf-1b9578080796","is_active":true,"deleted_at":null,"version":1,"from_hold":false,"booking_number":"BK-2627-3270","project_id":"8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a","proje')
+_______________________ test_matrix_file_matches_runtime _______________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_permission_matrix.py:118: in test_matrix_file_matches_runtime
+    assert json.loads(Path(target).read_text()) == doc, (
+E   AssertionError: security/permission_matrix.json is stale — regenerate by deleting it and re-running this test
+E   assert {'DELETE /api...s.edit'], ...} == {'DELETE /api...s.edit'], ...}
+E     
+E     Omitting 642 identical items, use -vv to show
+E     Right contains 1 more item:
+E     {'POST /api/admin/ops/offsite-copy': ['admin.data.backup']}
+E     Use -v to get more diff
+________________________ test_backend_ruff_format_clean ________________________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_format_gate.py:26: in test_backend_ruff_format_clean
+    assert r.returncode == 0, r.stdout[-2000:]
+E   AssertionError: unformatted: File would be reformatted
+E       --> services/money_ops.py:53:117
+E        |
+E     52 |         if deduction_override_paise is not None
+E        -         else {"agreement": f"{dv}% of total before GST", "received": f"{dv}% of amount received", "fixed": "fixed"}[base]
+E     53 +         else {"agreement": f"{dv}% of total before GST", "received": f"{dv}% of amount received", "fixed": "fixed"}[
+E     54 +             base
+E     55 +         ]
+E     56 |     )
+E        |
+E     
+E     unformatted: File would be reformatted
+E       --> tools/oldmodel_copy_check.py:61:22
+E        |
+E     60 |         j = tok.json()
+E        -         assert j.get('token') or j.get('access_token'), j
+E     61 +         assert j.get("token") or j.get("access_token"), j
+E     62 |         h = {"Authorization": f"Bearer {j.get('token') or j.get('access_token')}"}
+E        |
+E     
+E     2 files would be reformatted, 406 files already formatted
+E     
+E   assert 1 == 0
+E    +  where 1 = CompletedProcess(args=['/root/.venv/bin/python', '-m', 'ruff', 'format', '--check', '.'], returncode=1, stdout='unform...oken\') or j.get(\'access_token\')}"}\n   |\n\n2 files would be reformatted, 406 files already formatted\n', stderr='').returncode
+______________________ test_no_source_line_over_160_chars ______________________
+[gw1] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_format_gate.py:49: in test_no_source_line_over_160_chars
+    assert not long, f"{len(long)} lines > {MAX_LINE} chars: {long[:20]}"
+E   AssertionError: 2 lines > 160 chars: ['tests/test_phase_ps_pricing.py:269', 'tests/test_phase_ps_pricing.py:336']
+E   assert not ['tests/test_phase_ps_pricing.py:269', 'tests/test_phase_ps_pricing.py:336']
+______________ test_disabled_buttons_without_reason_only_go_down _______________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_browser_controls_gate.py:63: in test_disabled_buttons_without_reason_only_go_down
+    assert len(bad) <= DISABLED_WITHOUT_REASON_CEILING, "\n".join(bad)
+E   AssertionError: components/admin/StartFresh.jsx:96
+E   assert 1 <= 0
+E    +  where 1 = len(['components/admin/StartFresh.jsx:96'])
+_______________ test_every_code_registered_with_matching_status ________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_error_registry.py:36: in test_every_code_registered_with_matching_status
+    assert not unregistered, f"unregistered error codes: {unregistered} (add to errors.py)"
+E   AssertionError: unregistered error codes: ['NO_BACKUP'] (add to errors.py)
+E   assert not ['NO_BACKUP']
+_______________________ test_demo_password_not_in_source _______________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_no_hardcoded_credentials.py:23: in test_demo_password_not_in_source
+    assert hits == [], hits
+E   AssertionError: ['backend/tools/oldmodel_copy_check.py']
+E   assert ['backend/too...opy_check.py'] == []
+E     
+E     Left contains one more item: 'backend/tools/oldmodel_copy_check.py'
+E     Use -v to get more diff
+______________________ test_snapshot_exists_and_not_stale ______________________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_openapi_snapshot.py:26: in test_snapshot_exists_and_not_stale
+    assert not stale(old, live), (
+E   AssertionError: OpenAPI snapshot stale — run: cd /app/backend && python -m tools.openapi_snapshot --write
+E   assert not True
+E    +  where True = stale({'components': {'schemas': {'AccessUpdate': {'additionalProperties': False, 'properties': {'direct': {'default': [], '...tent': {...}, 'description': 'Successful Response'}}, 'security': [{'HTTPBearer': []}], 'summary': 'Tree', ...}}, ...}}, {'openapi': '3.1.0', 'info': {'title': 'KKT Real Estate ERP', 'version': '11.0.0'}, 'paths': {'/api/health': {'get': {...t', 'required': ['name', 'code'], ...}, ...}, 'securitySchemes': {'HTTPBearer': {'type': 'http', 'scheme': 'bearer'}}}})
+_________ TestConstructionAndHiddenPhoto.test_construction_and_hidden __________
+[gw0] linux -- Python 3.11.18 /root/.venv/bin/python
+tests/test_phase_5.py:195: in test_construction_and_hidden
+    assert rr.status_code == 200
+E   assert 500 == 200
+E    +  where 500 = <Response [500]>.status_code
+=============================== warnings summary ===============================
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+../../root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854
+../../root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854
+  /root/.venv/lib/python3.11/site-packages/passlib/utils/__init__.py:854: DeprecationWarning: 'crypt' is deprecated and slated for removal in Python 3.13
+    from crypt import crypt as _crypt
+
+tests/test_startup_s1_s3_idempotent.py:71
+tests/test_startup_s1_s3_idempotent.py:71
+  /app/backend/tests/test_startup_s1_s3_idempotent.py:71: PytestUnknownMarkWarning: Unknown pytest.mark.timeout - is this a typo?  You can register custom marks to avoid this warning - for details, see https://docs.pytest.org/en/stable/how-to/mark.html
+    @pytest.mark.timeout(900)
+
+../../root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41
+../../root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41
+  /root/.venv/lib/python3.11/site-packages/starlette/testclient.py:41: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    [], typing.ContextManager[anyio.abc.BlockingPortal]
+
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+tests/test_phase_q.py::test_void_watermark_deterministic
+  /root/.venv/lib/python3.11/site-packages/pypdf/_page.py:1368: DeprecationWarning: Calling `PageObject.replace_contents()` for pages not assigned to a writer is deprecated and will be removed in pypdf 7.0.0. Attach the page to the writer first or use `PdfWriter(clone_from=...)` directly. The existing approach has proved being unreliable.
+    self.replace_contents(ContentStream(new_content_array, self.pdf))
+
+tests/test_kkt_erp.py::TestBlock::test_create_block_and_generation
+tests/test_kkt_erp.py::TestFlatType::test_create_flat_type_auto_area
+tests/test_phase_7.py::TestPortalPhase7::test_portal_booking_payment_plan
+tests/test_phase_7.py::TestPortalPhase7::test_portal_booking_payment_plan
+  /root/.venv/lib/python3.11/site-packages/_pytest/fixtures.py:1313: PytestRemovedIn10Warning: Class-scoped fixture defined as instance method is deprecated.
+  Instance attributes set in this fixture will NOT be visible to test methods,
+  as each test gets a new instance while the fixture runs only once per class.
+  Use @classmethod decorator and set attributes on cls instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#class-scoped-fixture-as-instance-method
+    fixturefunc = resolve_fixture_function(fixturedef, request)
+
+tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources
+  /root/.venv/lib/python3.11/site-packages/_pytest/python.py:171: PytestReturnNotNoneWarning: Test functions should return None, but tests/test_phase_5.py::TestPortalData::test_booking_detail_and_subresources returned <class 'str'>.
+  Did you mean to use `assert` instead of `return`?
+  See https://docs.pytest.org/en/stable/how-to/assert.html#return-not-none for more information.
+    warnings.warn(
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_phase3e_entry.py::test_discount_snapshot_reason_rule_and_zero_money_effect
+FAILED tests/test_permission_matrix.py::test_matrix_file_matches_runtime - As...
+FAILED tests/test_format_gate.py::test_backend_ruff_format_clean - AssertionE...
+FAILED tests/test_format_gate.py::test_no_source_line_over_160_chars - Assert...
+FAILED tests/test_browser_controls_gate.py::test_disabled_buttons_without_reason_only_go_down
+FAILED tests/test_error_registry.py::test_every_code_registered_with_matching_status
+FAILED tests/test_no_hardcoded_credentials.py::test_demo_password_not_in_source
+FAILED tests/test_openapi_snapshot.py::test_snapshot_exists_and_not_stale - A...
+FAILED tests/test_phase_5.py::TestConstructionAndHiddenPhoto::test_construction_and_hidden
+9 failed, 1068 passed, 10 skipped, 21 warnings in 1239.80s (0:20:39)

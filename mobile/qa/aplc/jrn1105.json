@@ -1,0 +1,99 @@
+{
+ "before": [
+  {
+   "booking": "BK-2627-3380",
+   "status": "Active",
+   "flat_id": "fae3cd2d-1831-4da1-be4e-5b8ea3333b6e",
+   "flat": "C-1102",
+   "version": 1
+  },
+  {
+   "booking": "BK-2627-3381",
+   "status": "Active",
+   "flat_id": "1f130da9-47c8-4a2c-8834-f21001504aa4",
+   "flat": "C-1103",
+   "version": 1
+  }
+ ],
+ "second_tap_closed_pin_sheet": true,
+ "transfer_app": {
+  "checking_shown": null,
+  "done": "Transferred \u2713\n \u2192 C-1202 \u00b7 9 bills re-bound\nNow: BK-2627-3380 \u00b7 Active \u00b7 Tower C C-1102",
+  "error": null
+ },
+ "transfer_posts": [
+  {
+   "path": "/sales/bookings/3e1bc971-18de-4c81-b4e1-51a2ce8b71e2/transfer",
+   "key": "f3b7d7ba-4d22-42bc-a8d3-de617f1c87c5"
+  }
+ ],
+ "after_transfer": {
+  "t6": {
+   "booking": "BK-2627-3380",
+   "status": "Active",
+   "flat_id": "d7413d6b-c7b3-44c7-bf84-8a7f9afd0ab8",
+   "flat": "C-1102",
+   "version": 2
+  },
+  "old_flat": [
+   "C-1102",
+   "Available"
+  ],
+  "new_flat": [
+   "C-1202",
+   "Booked"
+  ]
+ },
+ "swap_app": {
+  "checking_shown": "Checking\u2026",
+  "done": "Units swapped \u2713\nBetween the two bookings\nNow: BK-2627-3380 \u00b7 Active \u00b7 Tower C C-1102",
+  "error": null
+ },
+ "swap_posts": [
+  {
+   "path": "/sales/bookings/3e1bc971-18de-4c81-b4e1-51a2ce8b71e2/swap",
+   "key": "35d76cbe-fa8c-4ede-9612-d332613e0f47"
+  },
+  {
+   "path": "/sales/bookings/3e1bc971-18de-4c81-b4e1-51a2ce8b71e2/swap",
+   "key": "35d76cbe-fa8c-4ede-9612-d332613e0f47"
+  }
+ ],
+ "after_swap": {
+  "t6": {
+   "booking": "BK-2627-3380",
+   "status": "Active",
+   "flat_id": "1f130da9-47c8-4a2c-8834-f21001504aa4",
+   "flat": "C-1102",
+   "version": 3
+  },
+  "t7": {
+   "booking": "BK-2627-3381",
+   "status": "Active",
+   "flat_id": "d7413d6b-c7b3-44c7-bf84-8a7f9afd0ab8",
+   "flat": "C-1103",
+   "version": 2
+  }
+ },
+ "same_flat_app": {
+  "checking_shown": null,
+  "done": null,
+  "error": "The booking is already on this flat. Pick another flat."
+ },
+ "same_flat_posts": [
+  {
+   "path": "/sales/bookings/693ac3e7-becb-47aa-989b-6dc6572cf86f/transfer",
+   "key": "63734df6-ba30-4bec-81a6-b1c259fa14cc"
+  }
+ ],
+ "same_flat_form_kept_reason": "AP-LC test: same flat refusal",
+ "after_same_flat": {
+  "t7": {
+   "booking": "BK-2627-3381",
+   "status": "Active",
+   "flat_id": "d7413d6b-c7b3-44c7-bf84-8a7f9afd0ab8",
+   "flat": "C-1103",
+   "version": 2
+  }
+ }
+}

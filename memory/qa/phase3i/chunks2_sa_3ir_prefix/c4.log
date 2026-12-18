@@ -1,0 +1,77 @@
+COMMIT 0e69f48:a8fe8a4 files: tests/test_ledger_example.py tests/test_ledger_terminology.py tests/test_locality_pincodes.py tests/test_master_links_resolve.py tests/test_memory_scale.py tests/test_no_dynamic_exec.py tests/test_no_hardcoded_credentials.py
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
+rootdir: /app/backend
+configfile: pytest.ini
+plugins: anyio-4.15.1, asyncio-1.4.0, xdist-3.8.0, platformdirs-4.13.5, locust-2.47.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+created: 2/2 workers
+2 workers [20 items]
+
+scheduling tests via LoadScopeScheduling
+
+tests/test_ledger_terminology.py::test_frontend_tiles_do_not_say_net_balance 
+tests/test_master_links_resolve.py::test_master_page_has_no_fallback_config 
+[gw1] [  5%] PASSED tests/test_master_links_resolve.py::test_master_page_has_no_fallback_config 
+tests/test_master_links_resolve.py::test_every_config_kind_is_a_backend_master_and_unique 
+[gw1] [ 10%] PASSED tests/test_master_links_resolve.py::test_every_config_kind_is_a_backend_master_and_unique 
+tests/test_master_links_resolve.py::test_every_hub_and_advanced_link_resolves_to_its_own_page 
+[gw1] [ 15%] PASSED tests/test_master_links_resolve.py::test_every_hub_and_advanced_link_resolves_to_its_own_page 
+tests/test_master_links_resolve.py::test_hold_reasons_and_allocation_categories_have_their_own_config 
+[gw1] [ 20%] PASSED tests/test_master_links_resolve.py::test_hold_reasons_and_allocation_categories_have_their_own_config 
+tests/test_master_links_resolve.py::test_every_literal_masters_m_link_in_the_app_has_a_config 
+[gw1] [ 25%] PASSED tests/test_master_links_resolve.py::test_every_literal_masters_m_link_in_the_app_has_a_config 
+tests/test_ledger_example.py::test_owner_example_agreement_split 
+[gw0] [ 30%] PASSED tests/test_ledger_terminology.py::test_frontend_tiles_do_not_say_net_balance 
+tests/test_ledger_terminology.py::test_frontend_has_no_udhar_jama 
+[gw0] [ 35%] PASSED tests/test_ledger_terminology.py::test_frontend_has_no_udhar_jama 
+tests/test_ledger_terminology.py::test_backend_user_facing_strings_have_no_udhar_jama 
+[gw1] [ 40%] PASSED tests/test_ledger_example.py::test_owner_example_agreement_split 
+tests/test_ledger_example.py::test_example_ledger_matches_owner_table 
+[gw1] [ 45%] PASSED tests/test_ledger_example.py::test_example_ledger_matches_owner_table 
+tests/test_ledger_example.py::test_csv_export_matches 
+[gw1] [ 50%] PASSED tests/test_ledger_example.py::test_csv_export_matches 
+tests/test_locality_pincodes.py::test_seeded_localities_have_pincode 
+[gw1] [ 55%] PASSED tests/test_locality_pincodes.py::test_seeded_localities_have_pincode 
+tests/test_locality_pincodes.py::test_pincode_format 
+[gw1] [ 60%] PASSED tests/test_locality_pincodes.py::test_pincode_format 
+tests/test_no_hardcoded_credentials.py::test_demo_password_not_in_source 
+[gw1] [ 65%] PASSED tests/test_no_hardcoded_credentials.py::test_demo_password_not_in_source 
+tests/test_no_hardcoded_credentials.py::test_env_has_demo_and_test_password 
+[gw1] [ 70%] PASSED tests/test_no_hardcoded_credentials.py::test_env_has_demo_and_test_password 
+tests/test_no_dynamic_exec.py::test_no_eval_exec_in_backend 
+[gw1] [ 75%] PASSED tests/test_no_dynamic_exec.py::test_no_eval_exec_in_backend 
+[gw0] [ 80%] PASSED tests/test_ledger_terminology.py::test_backend_user_facing_strings_have_no_udhar_jama 
+tests/test_ledger_terminology.py::test_roznamcha_is_retained 
+[gw0] [ 85%] PASSED tests/test_ledger_terminology.py::test_roznamcha_is_retained 
+tests/test_ledger_terminology.py::test_two_sided_sign_convention[100-40-due--60] 
+[gw0] [ 90%] PASSED tests/test_ledger_terminology.py::test_two_sided_sign_convention[100-40-due--60] 
+tests/test_ledger_terminology.py::test_two_sided_sign_convention[40-100-advance-60] 
+[gw0] [ 95%] PASSED tests/test_ledger_terminology.py::test_two_sided_sign_convention[40-100-advance-60] 
+tests/test_ledger_terminology.py::test_two_sided_sign_convention[50-50-settled-0] 
+[gw0] [100%] PASSED tests/test_ledger_terminology.py::test_two_sided_sign_convention[50-50-settled-0] 
+
+=============================== warnings summary ===============================
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+../../root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12
+  /root/.venv/lib/python3.11/site-packages/starlette/formparsers.py:12: PendingDeprecationWarning: Please use `import python_multipart` instead.
+    import multipart
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 20 passed, 2 warnings in 2.07s ========================
+============================= test session starts ==============================
+platform linux -- Python 3.11.18, pytest-9.1.1, pluggy-1.7.0 -- /root/.venv/bin/python
+rootdir: /app/backend
+configfile: pytest.ini
+plugins: anyio-4.15.1, asyncio-1.4.0, xdist-3.8.0, platformdirs-4.13.5, locust-2.47.0
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+created: 1/1 worker
+1 worker [1 item]
+
+scheduling tests via LoadScopeScheduling
+
+tests/test_memory_scale.py::test_idle_rss_on_kkt_scale_under_limit 
+[gw0] [100%] SKIPPED tests/test_memory_scale.py::test_idle_rss_on_kkt_scale_under_limit 
+
+============================== 1 skipped in 0.96s ==============================
+============================== 1 skipped in 0.96s ==============================
