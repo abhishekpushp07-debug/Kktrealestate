@@ -16,6 +16,7 @@ from services import pricing as P
 from services.counters import apply_status_delta
 from services.documents import auto_register
 from services.dues_engine import raise_due_installments
+from services.flat_display import flat_display as _flat_display  # TRF1 (the repair: TRF1R)
 from services.gapless import LEAD
 from services.ledger import paid_detail, raise_other_charges, rebuild
 from services.money import pct_of, present_money, to_paise
@@ -1037,15 +1038,6 @@ def _revised_price(price: dict | None, new_c: int, new_a: int) -> dict | None:
         }
         | ({"agreement_base": base} if inc else {})
     )
-
-
-def _flat_display(f: dict) -> dict:
-    """TRF1: the booking's flat display fields follow its flat on a transfer / swap; the snapshot's price fields stay as
-    booked (the discount back-fill reads them). Stored docgen documents keep their text; PDFs built on download follow."""
-    keep = {"flat_number": f.get("flat_number"), "flat_type_code": f.get("flat_type_code"), "flat_type_id": f.get("flat_type_id"),
-            "saleable_sqft": f.get("saleable_sqft") or f.get("super_builtup_sqft"), "super_builtup_sqft": f.get("super_builtup_sqft"),
-            "floor": f.get("floor")}  # fmt: skip
-    return {f"flat_snapshot.{k}": v for k, v in keep.items()}
 
 
 async def _transfer_price(b: dict, nf: dict, cash_percent: float | None) -> dict:

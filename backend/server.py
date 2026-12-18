@@ -243,6 +243,7 @@ ONE_TIME_STEPS = {
     "backfill_paid_parts",
     "redate_receipt_rows",
     "mc1_company_profile",
+    "trf1r_flat_display",
 }
 DAILY_STEPS = {
     "integrity",
@@ -299,6 +300,12 @@ async def _backfill_paid_parts():
     from services.backfill import backfill_paid_parts
 
     logger.info("[startup] backfill_paid_parts %s", await backfill_paid_parts())
+
+
+async def _trf1r_flat_display():
+    from services.flat_display import repair_flat_display
+
+    await repair_flat_display()  # TRF1R: bookings moved before 12.1.2 show the flat they hold (counts in the log)
 
 
 async def _redate_receipt_rows():
@@ -438,6 +445,7 @@ async def startup_tasks():
         ("redate_receipt_rows", _redate_receipt_rows),
         ("money_snapshots", _money_snapshots),
         ("mc1_company_profile", _ch.company_profile_defaults),
+        ("trf1r_flat_display", _trf1r_flat_display),
     ]
     if not await __import__("seed").demo_seed_allowed():  # production: no demo-data steps, ever
         steps = [s for s in steps if s[0] not in DEMO_STEPS]
