@@ -1,0 +1,32 @@
+# PAUSE POINT (owner request: save to GitHub, deploy later), 2026-12-08 14:12 UTC
+- /app is on **main 46472cd**. git status is clean, no merge in progress.
+- **Merged and gated:**
+  - OA2-r5: phase-oa2r5-merged ffd6fcf
+  - TO: phase-to-merged 248d43e
+- **SR0** (AGENTS.md, CLAUDE.md, rule 6, phaseSR/, phaseR8/, FORK_GUIDE §C row 6 + §5 item 0, overview F-119): docs-only commit on main. No restart was needed.
+- **After the merges, on main:**
+  - docs: TO merge section, FORK_GUIDE §8 TO finding;
+  - tests-only: e2e iteration 78 files;
+  - forkpack: patch with 791 files; rebuild from phase-release-7 is exact; SHA256SUMS OK.
+- **Bundle:** /root/gr/kkt_branches.bundle, refreshed and verified.
+- **Preview:**
+  - health ok, build 248d43e (the last code commit; every later commit is docs/tests only), start-up done;
+  - SERVED == FRESH: main.31717cfe.js, the same as the TO gate's fresh build;
+  - the container itself restarted at about 10:59 UTC on 12-08, and the preview came back by itself.
+- **e2e iteration 78 (OA2-r5 retest): PASS.** Two minor notes:
+  - the pre-built 401/429 bodies carry request_id null;
+  - 1 of 30 real-phone calls got a 429 in the public paced flood.
+- **NEXT (do not start without the orchestrator):** the 3rd e2e owner cycle by the orchestrator, then the R8 gate per memory/product/phaseR8/.
+- **Open findings for later pockets:**
+  - b2_history "around" takes the 300 OLDEST rows, so the clicked row can be missing (FORK_GUIDE §8);
+  - same-class unscoped reads in conftest:216 (story) and stale_money:56 (catalogues_version);
+  - start-up reconcile rewrites every booking's ledger after more than 24 h (idempotent, no visible change; TO report);
+  - a never-repeating fake flood can starve a brand-new phone's POST /link (2-slot sub-lane; OA2-r5 report).
+- **Worktrees:** /root/oa2r5wt (oa2r5), /root/towt (to). Both branches are merged and can be removed when disk is needed. Disk: 1781 MB free.
+- 2026-12-08 19:03:03 UTC HA merge starting (pre-merge-ha = 3d03614); after it: TO2 pocket (root decision), then message root.
+- 2026-12-08 21:07:51 UTC TO2 merge starting (pre-merge-to2 = c985e4f); no restart (tools/tests only).
+- 21:15:41 TO2 DONE: phase-to2-merged a469c01; docs 69bd383; forkpack fa650cc (816 files, MAIN REBUILD OK); bundle 161 MB; /root/to2wt removed. Main clean. STOPPED — next is root's third e2e owner cycle, then R8 (not started).
+- 2026-12-08 23:56:21 UTC HA-r1 merge starting (pre-merge-ha-r1 = d8abe9e).
+- 00:04:09 HA-r1 DONE: phase-ha-r1-merged dd75a5c; docs 2fb9972; forkpack 597c8f0 (828 files, MAIN REBUILD OK); bundle 162 MB; worktrees removed. STOPPED — root does read-only e2e on preview, then sends R8 gate.
+- 2026-12-09 04:32:33 UTC R8 D1 fix merge (r8f1) starting (pre-merge-r8f1 = f434edc).
+- 08:43:42 R8 DONE: verdict PASS. phase-release-8 = 4dd911f (code 78e2b4c); forkpack 9bffa6a (897 files, MAIN REBUILD OK); bundle 164 MB. main 9bffa6a clean, no lab procs, 8091 free, health ok build 78e2b4c, SERVED==FRESH. STOPPED — owner may Republish.

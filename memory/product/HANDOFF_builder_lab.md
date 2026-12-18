@@ -6,7 +6,29 @@
 
 - **Disk: /root and /app are ONE device (nvme0n5, ~9.8 GB, with /data/db = the preview mongod on it too).** Heavy lab scratch (mongo copies/dumps, private mongod dbpaths, PDF/Excel outputs) goes on **/var/lib/kkt_lab** (overlay, ~26 GB, not durable). Worktrees stay in /root, **≤ 2** (≤ 3 only during a release candidate); a worktree is removed when its pocket is tagged. Below 1.5 GB free on /app the books answer 507 DISK_LOW (seen 2026-12-17: a gate run with 12 false failures at 1.1 GB free).
 
-**Git state after phase GR4 (fork #5, 2026-12-16 11:50–12:05 UTC; preview https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com, env_slug `kkt-realty--40ju7ct1`).** Every ref was fetched from `/root/gr/kkt_branches.bundle` (11:04 UTC) at its old SHA, so all hashes below are the pre-fork ones; only main is new:
+**Git state after phase GR5 (fork #6, 2026-12-18 20:31–21:00 UTC; preview https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com, env_slug `kkt-erp-fork--2bt8g00f`, Expo https://kkt-erp-fork--2bt8g00f.expo.preview.emergentagent.com).** Every ref was fetched from `/root/gr/kkt_branches.bundle` (08:50 UTC) at its old SHA; only main and mem1 are new:
+
+| Ref | Tag object | Commit | Note | Worktree |
+|---|---|---|---|---|
+| main | – | 193ebf49 | merge `-s ours`: parents 2019553 ("post fork init") + 7bc905e5 (release 12.2.1); tree = 2019553's (9015f8d5) | /app |
+| phase-gr5 | c8ee01e5 | 193ebf49 | GR5 join (names 2019553 and 7bc905e5) | – |
+| phase-release-12.2.1 | (lightweight) | 7bc905e5 | last release (2nd-parent side of main) | – |
+| mem1 | – | b4cbff28 | MEM1 rebuilt (was 8c1a18c6): only backend/tests/test_ci_build.py | /root/mem1wt (sparse, clean) |
+| 202 other refs | – | as in the bundle | 81 branches + 121 tags, unchanged SHAs (forkpack tags.txt / branches.txt) | – |
+
+- Local refs 206 (83 branches + 123 tags). Dead fork-#6 folder: `/root/old_wt6/mem1wt` (read-only; seal `cd /root/old_wt6 && sha256sum -c --quiet /root/gr/old_wt6_seal.sha256`; never run git inside). Its uncommitted files: `/root/gr5/mem1wt_uncommitted/`. Report: memory/qa/phaseGR5/gr5_report.md.
+- The rebuild (branch first, then the file copied from the dead folder):
+```
+git -C /app worktree prune
+git -C /app worktree add --no-checkout -b mem1 /root/mem1wt phase-gr5
+git -C /root/mem1wt sparse-checkout set --no-cone '/*' '!/memory/qa/phase3r/'
+git -C /root/mem1wt checkout -q mem1
+cp /app/backend/.env /root/mem1wt/backend/.env; cp /app/frontend/.env /root/mem1wt/frontend/.env
+ln -s /app/frontend/node_modules /root/mem1wt/frontend/node_modules
+cp -p /root/old_wt6/mem1wt/backend/tests/test_ci_build.py /root/mem1wt/backend/tests/ && git -C /root/mem1wt commit -m "MEM1 (rebuilt …)" -- backend/tests/test_ci_build.py
+```
+
+(History) **Git state after phase GR4 (fork #5, 2026-12-16 11:50–12:05 UTC; preview https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com, env_slug `kkt-realty--40ju7ct1`).** Every ref was fetched from `/root/gr/kkt_branches.bundle` (11:04 UTC) at its old SHA, so all hashes below are the pre-fork ones; only main is new:
 
 | Ref | Tag object | Commit | Note | Worktree |
 |---|---|---|---|---|

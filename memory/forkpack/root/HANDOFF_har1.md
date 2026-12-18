@@ -1,0 +1,7 @@
+# HA-r1 steps (root 21:2x: sign-in entries in History "around"; REQ-1317…1320, JRN-774…775)
+- main d8abe9e = docs HA-r1 addendum. branch ha-r1, /root/har1wt. lab: /root/har1 (lab.sh port 27114), main tree /var/lib/kkt_lab/har1_mainwt, R7 tree /var/lib/kkt_lab/har1_r7wt.
+- 3e2dcf0 tests first: test_ha_r1_around.py (5 cases). main: 5 FAILED (main returns the actor_id None row 'nobody' instead of the clicked sign-in -> REQ-1320 leak shown).
+- d0e6c71 fix: routers/history.py around: pid = actor_id or user_id; no pid -> [r]; inner near() (3 calls) passes {"user_id": pid, created_at} as `logins` to rows_where. services/history.py rows_where(..., logins=None): page()'s two-collection loop (audit LIST_PROJ / login LOGIN_PROJ, build_login_query privacy+company). index audit entry for login_events around query. ha-r1: 67 passed (ha_r1 + ha + b2 + index audit).
+- 8c15804 lab A/B tool: + sign-in samples (100 known, 50 unknown), diffs must be one person and only added sign-ins.
+- chain.sh started (ab x3, boot, full sa+rs 4x1, shuffled seed 7, iso, static). Then report section in ha_report.md, MG merge (not 18:55-19:10 UTC), tag phase-ha-r1-merged, forkpack+bundle (/root/ha/fp.sh har1 ...), remove worktrees, message root, STOP.
+- 00:04:09 HA-r1 DONE: phase-ha-r1-merged dd75a5c; docs 2fb9972; forkpack 597c8f0 (828 files, MAIN REBUILD OK); bundle 162 MB; worktrees removed. STOPPED — root does read-only e2e on preview, then sends R8 gate.

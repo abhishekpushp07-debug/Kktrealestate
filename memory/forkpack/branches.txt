@@ -1,5 +1,7 @@
 a1a 4c13a07 a1a report
 a2x 2c7c054 a2x: restore connection_matrix.md (a test run regenerated it into 316a899; A2X stays tests-only)
+acc1 fe96548 LOAN1 probe (read counts only, copy): schedule regeneration shows readers an empty schedule — backlog, no fix
+at2 9821a48 AT2: fixture formatting (format gate)
 bk2 77d429b bk2: restore phase-bk2 (old tip c17c937) from /root/bk2wt after the 2026-12-05 fork
 bk3 8ef26d5 bk3: format gate — new_request leaves the waiver number to WAIVER.insert (no number parameter)
 bka1a 940c534 BKA1a report + evidence: Q-1454 0 differences (live-like 790, volume 810), Q-1456 +8.0/+9.2 %, lock 409; full suite 1,746/0
@@ -10,17 +12,24 @@ bka3c 93befb7 BKA3c report: README section number
 bka3d 581b3eb BKA3d report + evidence (uncached on phase-lane1: parity, freshness incl. dues/reminders jobs, Q-1475 ×3, full suite)
 bka5a 9d62f85 BKA5a report + evidence (Q-1500…1505, PIN, reads/P5, PAY1, full suite)
 bka5b 06b2daf BKA5b report (re-run on phase-pdf1): Q-1540..1544 pass, Q-1543 −8.3/−16.7/−16.3 points, suite 1,943 passed; lab tool lines ≤ 160
-bkal1 f7027f0 BKA-LIFE L1 report: draft numbers (to be replaced by the final gate)
+bkal1 3a6e069 BKA-LIFE L1 final gate report: Q-1570..1574 PASS (0 L1 differences; WB-L1c = the control's tie), JRN-1020..1023/1027..1029 PASS, suite 2,054/14 skipped/1 pre-existing on main; evidence
+bkal2 2092ea8 BKA-LIFE L2-r1 report: stamps on cancel + self-approved request, credit-note project scope (WB-L2a deviation), labs PASS, suite 2,060/14/1 timeout not reproduced (shard re-run 402/0)
+bkal3 df09a98 BKA-LIFE L3 gate report + evidence: twins 48/0, races 300 + 100 replays 0 doubles, lock 0 partial, P5 76/76, FIN 41/41 (TIE2 x3 with plan probe), speed x3, suite 2,064/14/0
 bks1 06bbd82 BKS1 (12.0.4): report (lab PASS, suite 2053 passed)
 bw1 d6e3a8a BW1 report + profile + browser proof
 bw1r 31f8ff1 BW1R report: 128-export comparison (1 row-order-only diff, cause measured), busy 52×202 0×504, full suite 1,925 passed
+cand1220 a195b34 Merge branch 'flk1' into cand1220
+cand1221 713a657 12.2.1 candidate: version 12.2.1 + openapi (owner_app_docs --check: match)
 cm 555746e cm: fix report (memory/qa/phaseCM/cm_fix_report.md + fix_evidence): Q-282 10/10, Q-283 main 5 fail → cm 7/7, Q-284 equal or faster, Q-285 0/0/0, trial merge onto oa2 clean
+cnt1 68943fa CNT1 evidence: probe summaries, main focused baseline, migration counts
 dl1 3ea4680 DL1: FIN-1 'Total deal (incl. charges)' — label on the tile, waterfall, table and PDF/XLSX; the definition says it includes penalties such as cheque-bounce charges, unlike UNI-BOOK's 'Total deal value' (tile info text from definitions[]); owner-app spec wording; contract dl1-1. No number changes
 el1 1872685 EL1-r1 report: Q-317 0.51 s, correct-PIN timing unchanged
 el1r2 8d3246f EL1-r2 report + gate + diagnosis lab scripts
 el2 a2bb9da EL2: the card's Save says why when disabled (REQ-216); report
 el2r1 e0e50ca EL2-r1 report + lab evidence
 f2m f892c28 f2m: FIN-2 cheques in hand = definitions.cheques_in_hand(period end), whatever the cheque date (REQ-1327/1328)
+fix1212 2a32ee7 12.1.2 pocket: TRF1 booking flat display follows transfer/swap, AGR1 p5_first agreement-signed reason, AT3 /me user_id; labs, evidence, report
+flk1 8c35c1d FLK1: s1 agreement-signed test picks its booking the TFX1 markable way (snapshot, Active, unsigned, not p5_first, lowest number)
 gs 5cfb5d4 GS: golden.sh exec's uvicorn ($! is the server); stop() waits until the port is free (max 20 s) or fails loudly
 gt1 f491326 GT1 (tools only): tools/lab/p5_web.sh — release-gate row 7 website runner: scratch copy + server, DEMO_PASSWORD and the server URL passed to A4/A5/A6 itself, exit 0 only if all three pass; test_gt1_p5_web
 ha 82b5f4c ha: report + evidence (JRN-771…773)
@@ -29,7 +38,10 @@ imp1 e6c1e0d IMP1 report + evidence (code + data proof, round trip before / afte
 imp2 38bdac6 IMP2 report + full suite; FORK_GUIDE: IMP2 fixed
 ka f365266 oa2-r2: report (memory/qa/phaseOA2r2/oa2r2_report.md + evidence): (a) B023 bound, (b) b-T mc1 fixture isolation (polluter test_index_audit → company_scope._boot lock globals), Q-286 sa 1627/0 rs 1629/0, Q-287 0 paths, trial merge cm clean 63/63
 lane1 5f9e65d LANE1 report + evidence (Q-1490…1493, full suite)
-main e062b7c GR4: join the fork-#5 init (f888570, tree of 81dbceb + host rewrite + docs) to the old line 81dbceb
+led1 e864c2a LED1 report
+loan1 55403e4 LOAN1 report: probe main vs LOAN1 (rs 173 / sa 105 empty reads -> 0), twins equal, FIN 0 diffs, 41 laws, full suite sa + rs
+main 193ebf4 GR5: join the fork-#6 init (2019553, tree of 7bc905e5 + f667bb6e/d2eb0cf2 tester files + host rewrite + docs) to the old line 7bc905e5
+mem1 b4cbff2 MEM1 (rebuilt after fork #6 from /root/mem1wt; was 8c1a18c6): the CI build test uses build.js's own defaults, as the deploy does
 mx 3e2df3a MX report (gate passed; the 10:00–12:30 UTC proof is still to run)
 oa1 076e6f7 oa1: restore phase-oa1 (old tip f95a751) from /root/oa1wt after the 2026-12-05 fork
 oa2 63371c2 oa2-r3 (MG find): errors.py registers the 7 owner-app codes (BAD_FILTER, LINK_CHANGED, LINK_PENDING, REPORT_NOT_FOUND, SLOW_DOWN, TOO_MANY_LINKED, TOO_MANY_PENDING) and the 4 statuses OA1/OA2 use (LINK_EXPIRED 409, LINK_REVOKED 401, NO_OWNER 409, NOT_ALLOWED 403); test_error_registry scans its own tree instead of /app/backend, which hid this on every branch gate. Registry is a contract only (no runtime use): behaviour identical
@@ -56,10 +68,15 @@ r11 802b01f r11: merge main (docs: GT1, NT1 backlog)
 r12a ed83c34 Release 12.0.0: version, release notes (LIVE1 first), R12a gate report + evidence, FORK_GUIDE
 r8f1 3590f7b r8f1: permission lists leave the owner-app codes out for a non-home company (owner_app.hidden_codes; /permissions, /admin/access/tree, /registry)
 r9 bf99b37 R9: merge main (docs/memory only since R8)
+sec1 bcedd57 SEC1 report + evidence: 3 writes + 8 reads closed (404, 0 rows, 0 writes), in-scope 18/18 + 48/48 equal on two copies, suite 2,067/14/0
+sec2 a9260b3 SEC2: final report + evidence (637 probes PASS, 37/37 controls valid writes, UPL1 finding)
 stp 28f7961 STP report
+tfx1 532edf6 TFX1: test_mark_whatsapp_then_restore picks a snapshot booking the website lets it mark (Active, not p5_first, by booking number), not the first listed one; report + evidence
 to 25d743c to: nightly_heal reads its heal row for the booking's company + waits for the test backend's start-up / catch-up (class T: mc2's companies + unscoped find_one; race with reconcile/catch-up) + to_report (+33/-1 LOC)
 to2 0471807 to2: report + evidence
+trf1r 47624a8 TRF1R: pph1_probe formatted (format gate)
 ub5 fa79357 UB5: test - another company's Access line says Cash, never P5
+upl1 c0d8b8c UPL1 evidence: 4 MB end to end (object sha256 matches), the cap tests
 wp5 87ddad5 WP5 (docs): P5 visibility rule — booking/payment screens by route rights, company-wide P5 reports by the P5 right, Present never; booking-level P5 route inventory
 wpf c37d98d docs: WPF2 ranking — flat_cost.apply_many first (orchestrator)
 wpf2a 0469e5b WPF2a report + full suite; FORK_GUIDE: WPF2a fixed
