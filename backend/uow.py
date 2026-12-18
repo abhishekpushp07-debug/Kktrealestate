@@ -160,8 +160,9 @@ def transactional(fn):
     return run
 
 
-async def guarded_update(coll, filter_: dict, update: dict, uow: UnitOfWork | None = None):
-    """find_one_and_update with precondition filter; returns None when precondition fails."""
+async def guarded_update(coll, filter_: dict, update: dict, uow: UnitOfWork | None = None, before: bool = False):
+    """find_one_and_update with precondition filter; returns None when precondition fails. before=True returns the
+    document as it was when this write applied (CNT1: a delta must be computed from that, never from an earlier read)."""
     return await coll.find_one_and_update(
-        filter_, update, projection={"_id": 0}, return_document=True, **(uow.kw() if uow else {})
+        filter_, update, projection={"_id": 0}, return_document=not before, **(uow.kw() if uow else {})
     )
