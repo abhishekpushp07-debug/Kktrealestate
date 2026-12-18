@@ -150,3 +150,16 @@
 - **Files modified**: app/book/[fid].tsx, src/book/Price.tsx, src/book/draft.ts, app/downloads.tsx, qa/apfix1/*
 - **Web files referenced**: frontend/src/pages/BookingWizard.jsx, components/booking/PriceCard3J.jsx
 - **Open**: Present C-1402 total re-check waits for server 12.0.3 (still 12.0.2).
+
+## AP-LC (P28) — booking lifecycle actions in the app
+- **Commits**: 30eca98b, 18c60f78, 70a9099f, + the final README/memory commit (tag `phase-aplc`)
+- **Date**: 2026-12-17
+- **Changes**: /life/[bid]?k= screen for agreement signed/correct, cancel (live preview), transfer (grid picker) / swap, handover, refund pay, waiver request/approve/reject/cancel, other-charge demand — summary → PIN (when stamped) → one key → number → re-read; Actions sheet opens them (website's extra conditions kept); waivers panel + other charges by /me rights; credit note + cancellation letter PDFs; 12 new error codes + DETAIL_TEXT (scan now follows handlers passed by value); Floor row extracted for reuse; booking detail re-reads on focus
+- **Files modified**: app/life/[bid].tsx, src/life/*, src/bookings/{Actions,Waivers,Charges,Docs}.tsx, app/bookings/[id].tsx, app/_layout.tsx, src/sales/Floor.tsx, app/sales/tower/[bid].tsx, src/session.tsx, src/write/{client,errorText}.ts, qa/apw1/{reachable_codes,gen_error_map}.py, qa/aplc/*
+- **Web files referenced**: BookingOps.jsx, booking-ops/TransferSteps.jsx + useTransferValidation, BookingMore.jsx, AgreementCard.jsx, WaiversPanel.jsx, BookingDetail.jsx, BookingParts.jsx (MainAction), RefundsTab
+- **Open**: JRN-1103 blocked by the p5_first fixture; transfer/swap leave flat_snapshot stale (server)
+
+## AP-Q (P29) — app-wide quality
+- **Commits**: e11fe6a3 (tag phase-aplc-r1), c84fda33 (phase-apq1), 7c02f5bb (phase-apq2), 0e0142a2 + 029b593c (phase-apq3), 9fb860e9 (phase-apq)
+- **Changes**: own-waiver Approve greyed (/me.user_id); api.ts lane of 3 in flight + shared identical GETs; Home asks only shown figures (folder-only on open); waivers read only with the right; wizard Confirm flat from /sales/flats/{id}/card on a direct link; chips/segments 44, Fit target, labels (Settings, sheet backdrop Close, reduce-motion switch); empty/loading/offline words; Reanimated web easing warning removed; transfer grid chunked mount; PHONE_CHECKLIST.md
+- **Open**: JRN-1112/1103 declared; JRN-1113 stale ZZ 6/7 labels (server repair); Q-1677 plan −15 % (−30 % target); Q-1680 Home→report 5.77 % one run; server project photo 503
