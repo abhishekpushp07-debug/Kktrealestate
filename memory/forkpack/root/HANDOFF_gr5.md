@@ -10,5 +10,5 @@ Brief: /app/memory/product/phaseGR5/requirement.md + journeys.md. Outputs in /ro
 6. mem1 rebuild: DONE mem1 = b4cbff28 on 193ebf49, only test_ci_build.py; old folder /root/old_wt6/mem1wt (ro, seal /root/gr/old_wt6_seal.*); leftovers /root/gr5/mem1wt_uncommitted/
 7. forkpack: DONE copied 84 (42 sh + 30 HANDOFF + ka 12), skipped a35d.sh a35e.sh (cred literal + env secret value); tags/branches refreshed in /root/gr5/*_new.txt (not yet copied)
 8. environment: DONE memwatch 20:35; merge_check gr5 rc 0 (MATCH, openapi 200, SERVED == FRESH, Expo 200, isolation 0 leaks 0 5xx, FRONTEND == HEAD); test_credentials present + gitignored
-9. docs + commit: report written (placeholders __X__ to fill after OB2)
-10. OB2 upload + restore-check:
+9. docs: DONE commit fb9ad8e5 (memory/ only)
+10. OB2: DONE stamp 20261218T204053Z ref_count 206, restore-check rc 0 [] []; final docs commit = 1 past stamp. Part A DONE 20:47. Part B next (orchestrator said GO after A).

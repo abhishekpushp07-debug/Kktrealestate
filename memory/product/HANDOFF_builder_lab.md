@@ -16,7 +16,7 @@
 | mem1 | – | b4cbff28 | MEM1 rebuilt (was 8c1a18c6): only backend/tests/test_ci_build.py | /root/mem1wt (sparse, clean) |
 | 202 other refs | – | as in the bundle | 81 branches + 121 tags, unchanged SHAs (forkpack tags.txt / branches.txt) | – |
 
-- Local refs 206 (83 branches + 123 tags). Dead fork-#6 folder: `/root/old_wt6/mem1wt` (read-only; seal `cd /root/old_wt6 && sha256sum -c --quiet /root/gr/old_wt6_seal.sha256`; never run git inside). Its uncommitted files: `/root/gr5/mem1wt_uncommitted/`. Report: memory/qa/phaseGR5/gr5_report.md.
+- Local refs 206 (83 branches + 123 tags). Off-box stamp 20261218T204053Z (ref_count 206, newest_tag phase-gr5). Pre-GR5 bundle kept as `/root/gr/kkt_branches_fork6_pre.bundle`. Dead fork-#6 folder: `/root/old_wt6/mem1wt` (read-only; seal `cd /root/old_wt6 && sha256sum -c --quiet /root/gr/old_wt6_seal.sha256`; never run git inside). Its uncommitted files: `/root/gr5/mem1wt_uncommitted/`. Report: memory/qa/phaseGR5/gr5_report.md.
 - The rebuild (branch first, then the file copied from the dead folder):
 ```
 git -C /app worktree prune

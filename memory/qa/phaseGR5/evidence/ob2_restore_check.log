@@ -1,0 +1,12 @@
+{
+ "stamp": "20261218T204053Z",
+ "files": 66,
+ "sha_bad": [],
+ "refs": 206,
+ "refs_missing": [],
+ "ref_count": 206,
+ "newest_tag": "phase-gr5",
+ "local_refs_changed_since_upload": 0,
+ "partial_ignored": []
+}
+rc=0
