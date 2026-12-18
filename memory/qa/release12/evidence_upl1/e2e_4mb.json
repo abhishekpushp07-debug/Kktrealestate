@@ -1,0 +1,22 @@
+{
+ "size": 4194304,
+ "part_size": 5242880,
+ "statuses": [
+  201,
+  201,
+  200,
+  201
+ ],
+ "part": {
+  "part": 1,
+  "size": 4194304,
+  "received_parts": [
+   1
+  ]
+ },
+ "file_sha256": "9977d2d434f1ca5ebf2c84b3fa871ae39d9b11024cf44c48c6a838d85be65c59",
+ "record_sha256": "9977d2d434f1ca5ebf2c84b3fa871ae39d9b11024cf44c48c6a838d85be65c59",
+ "object_sha256": "9977d2d434f1ca5ebf2c84b3fa871ae39d9b11024cf44c48c6a838d85be65c59",
+ "record_size": 4194304,
+ "PASS": true
+}

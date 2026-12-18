@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, File, Form, Request, UploadFile
 from pydantic import Field
 
 from db import db
-from deps import ensure_project_access, require, require_any
+from deps import ensure_project_access, has_full_scope, require, require_any
 from services import ttlcache
 from services.filesig import sniff
 from storage import APP_NAME, kept_if_saved, put_object
@@ -223,7 +223,10 @@ async def list_items(
     sort, fields = COLLECTIONS[coll]
     q = {"company_id": user["company_id"], **search_filter(params.search, fields)}
     if project_id:
+        ensure_project_access(user, project_id)  # SEC1: another project → 404
         q["project_id"] = project_id
+    if not has_full_scope(user):  # SEC1: the person's projects + company-wide items (no project)
+        q["$and"] = [{"project_id": {"$in": [*(user.get("project_scope") or []), None]}}]
     if status:
         q["status"] = status
     return await paginate(

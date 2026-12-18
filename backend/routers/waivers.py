@@ -294,6 +294,7 @@ def _r(p: int) -> str:
 @router.get("/{waiver_id}/credit-note.pdf")
 async def credit_note_pdf(waiver_id: str, user: dict = Depends(require("finance.waiver.view"))):
     w = await get_or_404(db.waivers, waiver_id, "Waiver", {"company_id": user["company_id"]})
+    ensure_project_access(user, w["project_id"])  # SEC1 (WB-L2a): outside the scope → 404, nothing of that project
     if not w.get("cn_number"):
         raise ApiError(409, "A credit note exists only for an approved waiver", "WAIVER_STATE")
     b = await db.bookings.find_one({"id": w["booking_id"]}, {"_id": 0})
@@ -350,6 +351,7 @@ async def waiver_register(
     if status:
         q["status"] = status
     if project_id:
+        ensure_project_access(user, project_id)  # SEC1: another project's register → 404
         q["project_id"] = project_id
     rows = []
     async for w in db.waivers.find(q, {"_id": 0}).sort("requested_at", 1):

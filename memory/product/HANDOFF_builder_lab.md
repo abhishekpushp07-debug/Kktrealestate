@@ -3,6 +3,9 @@
 `/root` may not survive a fork. This file keeps everything a new builder needs to rebuild the lab. **A fork re-creates /app/.git with ONE commit; only the working tree and /root survive** (2026-12-05: main became `a6bdb26`, every branch and tag was lost, phase GR restored them). Merge or bundle unmerged branches before any fork: `git -C /app bundle create /root/gr/kkt_branches.bundle --all`.
 
 ## 0. After a fork: rebuild the worktrees
+
+- **Disk: /root and /app are ONE device (nvme0n5, ~9.8 GB, with /data/db = the preview mongod on it too).** Heavy lab scratch (mongo copies/dumps, private mongod dbpaths, PDF/Excel outputs) goes on **/var/lib/kkt_lab** (overlay, ~26 GB, not durable). Worktrees stay in /root, **≤ 2** (≤ 3 only during a release candidate); a worktree is removed when its pocket is tagged. Below 1.5 GB free on /app the books answer 507 DISK_LOW (seen 2026-12-17: a gate run with 12 false failures at 1.1 GB free).
+
 **Git state after phase GR4 (fork #5, 2026-12-16 11:50–12:05 UTC; preview https://kkt-realty--40ju7ct1.preview.emergentagent.com, env_slug `kkt-realty--40ju7ct1`).** Every ref was fetched from `/root/gr/kkt_branches.bundle` (11:04 UTC) at its old SHA, so all hashes below are the pre-fork ones; only main is new:
 
 | Ref | Tag object | Commit | Note | Worktree |

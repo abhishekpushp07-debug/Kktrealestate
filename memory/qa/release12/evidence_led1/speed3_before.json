@@ -1,0 +1,6 @@
+{
+ "mode": "multi-document-transaction",
+ "n": 86,
+ "p50_ms": 19.4,
+ "p95_ms": 45.1
+}

@@ -422,9 +422,12 @@ async def _rebuild(booking_id: str, also_set: dict | None = None, dry: bool = Fa
             await asyncio.gather(*(db.demands.update_one({"id": did}, {"$set": upd}) for did, upd in writes))
         finally:
             money_snapshot.SKIP.reset(tok)
-    await db.ledger_entries.raw("ledger projection rebuild").delete_many({"booking_id": booking_id})
-    if rows:
-        await db.ledger_entries.insert_many([dict(r) for r in rows])
+    from uow import unit_of_work
+
+    async with unit_of_work():  # LED1: readers see the old rows or the new ones, never the gap (joins an open txn)
+        await db.ledger_entries.raw("ledger projection rebuild").delete_many({"booking_id": booking_id})
+        if rows:
+            await db.ledger_entries.insert_many([dict(r) for r in rows])
     done = {**also_set, "summary": summary, "other_charges": list(lines.values()), "ledger_rebuilt_at": now_iso()}
     bump = {"$inc": {"money_rev": 1, "ledger_rev": 1} if writes else {"ledger_rev": 1}}  # 3I: booking_marks
     # 3I: the snapshot lands only if no other bill write moved the rev since this rebuild read the booking

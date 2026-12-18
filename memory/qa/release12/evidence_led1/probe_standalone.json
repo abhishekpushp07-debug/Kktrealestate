@@ -1,0 +1,44 @@
+{
+ "booking": "d0dd8079-ada5-4bda-a6cc-11ca82c5f7c8",
+ "payment": "002a4b1c-d198-4ce5-87cd-3b5d5b06a7f3",
+ "rebuilds": 304,
+ "readers": {
+  "receipt_pdf": {
+   "quiet_hashes": 1,
+   "busy_reads": 60,
+   "busy_hashes": 2,
+   "off_quiet": 20
+  },
+  "web_ledger": {
+   "quiet_hashes": 1,
+   "busy_reads": 30,
+   "busy_hashes": 4,
+   "off_quiet": 7
+  },
+  "app_booking": {
+   "quiet_hashes": 1,
+   "busy_reads": 30,
+   "busy_hashes": 1,
+   "off_quiet": 0
+  },
+  "app_demands": {
+   "quiet_hashes": 1,
+   "busy_reads": 30,
+   "busy_hashes": 1,
+   "off_quiet": 0
+  },
+  "app_ledger": {
+   "quiet_hashes": 1,
+   "busy_reads": 30,
+   "busy_hashes": 2,
+   "off_quiet": 3
+  },
+  "universal": {
+   "quiet_hashes": 1,
+   "busy_reads": 30,
+   "busy_hashes": 1,
+   "off_quiet": 0
+  }
+ },
+ "PASS": false
+}

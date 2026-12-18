@@ -232,7 +232,9 @@ def _story_logic_on_snapshot():
         json.dump(result, fh)
 
 
-PURGE_SCAN_FILE = "/tmp/kkt_purge_scan.json"
+PURGE_SCAN_FILE = (
+    f"/tmp/kkt_purge_scan_{TEST_DB}_{TEST_PORT}.json"  # per session (its db + port); xdist workers share it
+)
 
 
 def _purge_scan_on_snapshot():
@@ -928,3 +930,16 @@ def role_lock():
     with open("/tmp/kkt_a1_accounts_role.lock", "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
         yield
+
+
+@pytest.fixture(autouse=True)
+def _fresh_motor_loop():
+    """FLK1: an in-process test binds the shared motor client to its own event loop; once that loop closes, the next
+    in-process test on the same worker got "Event loop is closed" (the xdist pairing). Every test starts unbound (the
+    3S pattern several tests did by hand), so the order a shard split gives no longer matters."""
+    import sys
+
+    dbm = sys.modules.get("db")
+    if dbm is not None and getattr(dbm, "client", None) is not None:
+        dbm.client._io_loop = None
+    yield

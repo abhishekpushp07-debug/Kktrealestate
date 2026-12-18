@@ -774,7 +774,7 @@
    "response": {
     "…": "the website's answer"
    },
-   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. finance.cheque.clear; another project's → 404; a /unlock within 120 s, used once."
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. finance.cheque.clear; another project's → 404; a /unlock within 120 s, used once → else 401 PIN_REQUIRED."
   },
   "payment_bounce": {
    "method": "POST",
@@ -786,7 +786,7 @@
    "response": {
     "…": "the website's answer"
    },
-   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. finance.cheque.bounce; another project's → 404; a /unlock within 120 s, used once."
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. finance.cheque.bounce; another project's → 404; a /unlock within 120 s, used once → else 401 PIN_REQUIRED."
   },
   "payment_reverse": {
    "method": "POST",
@@ -798,7 +798,7 @@
    "response": {
     "…": "the website's answer"
    },
-   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. finance.payment.reverse; another project's → 404; a /unlock within 120 s, used once."
+   "notes": "Writer lane (README §16): Idempotency-Key header required (else 428 IDEMPOTENCY_KEY_REQUIRED; another body → 422 IDEMPOTENCY_MISMATCH; a replay → the stored answer, Idempotent-Replay: true); 30 writes a minute per phone (429 SLOW_DOWN); locked → 409 LOCKED. finance.payment.reverse; another project's → 404; a /unlock within 120 s, used once → else 401 PIN_REQUIRED."
   },
   "document_request": {
    "method": "POST",

@@ -338,9 +338,12 @@ async def reminder_log(
     user: dict = Depends(require("messaging.message.view")),
 ):
     """Reports: sent / failed / skipped by reason, per project — ties out to the messages collection (same filter)."""
+    if project_id:
+        ensure_project_access(user, project_id)  # SEC1: another project → 404
     q = {
         "company_id": user["company_id"],
         "template_code": {"$regex": "^reminder_"},
+        **project_scope_filter(user),  # SEC1: only the person's projects
         **({"project_id": project_id} if project_id else {}),
     }
     if date_from or date_to:
