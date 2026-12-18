@@ -964,6 +964,7 @@ async def erp_availability(
     project_id: str, date_from: str, date_to: str, user: dict = Depends(require("sales.site_visit.view"))
 ):
     p = await get_or_404(db.projects, project_id, "Project", {"company_id": user["company_id"]})
+    ensure_project_access(user, project_id)  # SEC1: another project's days → 404
     return {"days": await availability(p, date.fromisoformat(date_from), date.fromisoformat(date_to))}
 
 
@@ -983,6 +984,7 @@ class VisitIn(StrictModel):
 @router.post("", status_code=201)
 async def erp_create(body: VisitIn, request: Request, user: dict = Depends(require("sales.site_visit.create"))):
     p = await get_or_404(db.projects, body.project_id, "Project", {"company_id": user["company_id"]})
+    ensure_project_access(user, body.project_id)  # SEC1: outside the scope → 404, nothing written
     lead = await db.leads.find_one({"id": body.lead_id}, {"_id": 0}) if body.lead_id else None
     cust = (
         await db.customers.find_one({"id": body.customer_id}, {"_id": 0, "full_name": 1, "phone": 1, "email": 1})

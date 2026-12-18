@@ -1729,10 +1729,39 @@ def _settled(api, c, cap_s=30.0):
     api.post("/admin/ops/after-commit/drain")
     while True:
         cur = {k: _read(api, c, k) for k in SURFACES}
-        if cur == prev or time.monotonic() - t0 > cap_s:
-            return cur
+        if cur == prev:
+            break
+        if time.monotonic() - t0 > cap_s:
+            raise RuntimeError(f"surfaces never settled in {cap_s:.0f} s")  # FLK1: a cap hit fails the action
         prev = cur
         time.sleep(3.5)  # debounce (2 s) + one flush (~1 s) + margin, so "equal twice" means settled
+    _quiet()
+    return {k: _read(api, c, k) for k in SURFACES} if _QUIET_MOVED else cur
+
+
+_QUIET_MOVED = False
+
+
+def _quiet(window_s=3.0, cap_s=60.0):
+    """FLK1: no write in flight anywhere (another test's async tail included) before an action is measured: the write
+    counters (cache_stamps: bumped beside every audited write), the newest ledger row and the newest audit row stay
+    the same for window_s. A cap hit is a FAIL, never a pass."""
+    global _QUIET_MOVED
+    if DB is None:
+        return
+    mark = lambda: (sorted((str(d.get("_id")), str(d)) for d in DB.cache_stamps.find({})),
+                    str((DB.ledger_entries.find_one({}, {"_id": 1}, sort=[("_id", -1)]) or {}).get("_id")),
+                    str((DB.audit_logs.find_one({}, {"_id": 1}, sort=[("_id", -1)]) or {}).get("_id")))  # fmt: skip
+    t0, last, since, first = time.monotonic(), mark(), time.monotonic(), None
+    first = last
+    while time.monotonic() - since < window_s:
+        if time.monotonic() - t0 > cap_s:
+            raise RuntimeError(f"writes still in flight after {cap_s:.0f} s")
+        time.sleep(0.5)
+        cur = mark()
+        if cur != last:
+            last, since = cur, time.monotonic()
+    _QUIET_MOVED = last != first
 
 
 def run_action(api, w, name, setup, act, spec):

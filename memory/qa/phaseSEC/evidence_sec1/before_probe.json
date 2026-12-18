@@ -1,0 +1,65 @@
+{
+ "probes": [
+  {
+   "write": "plan assign",
+   "path": "/payment-plan-assignments",
+   "status": 201,
+   "code": null,
+   "detail": "None",
+   "record_changed": false,
+   "counts_changed": [
+    "payment_plan_assignments"
+   ],
+   "verdict": "open"
+  },
+  {
+   "write": "project stage sequence",
+   "path": "/projects/8e4ef80c-0ce8-4fe6-8c46-7b552afe0d8a/stage-sequence",
+   "status": 404,
+   "code": "NOT_FOUND",
+   "detail": "Project not found",
+   "record_changed": false,
+   "counts_changed": [],
+   "verdict": "closed"
+  },
+  {
+   "write": "visit create",
+   "path": "/site-visits",
+   "status": 201,
+   "code": null,
+   "detail": "None",
+   "record_changed": false,
+   "counts_changed": [
+    "site_visits"
+   ],
+   "verdict": "open"
+  },
+  {
+   "write": "notice create",
+   "path": "/notices",
+   "status": 201,
+   "code": null,
+   "detail": "None",
+   "record_changed": false,
+   "counts_changed": [
+    "notices"
+   ],
+   "verdict": "open"
+  },
+  {
+   "write": "apply many",
+   "path": "/flat-cost/apply-many",
+   "status": 404,
+   "code": "NOT_FOUND",
+   "detail": "Project not found",
+   "record_changed": false,
+   "counts_changed": [],
+   "verdict": "closed"
+  }
+ ],
+ "open": [
+  "plan assign",
+  "visit create",
+  "notice create"
+ ]
+}

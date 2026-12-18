@@ -1,0 +1,18 @@
+{
+ "db": "kkt_bka3a_lab",
+ "flats_pointing_to_a_booking": 152,
+ "bookings_checked": 152,
+ "bookings_with_stale_flat_display": 6,
+ "by_field": {
+  "flat_number": 5,
+  "floor": 4,
+  "flat_type_code": 4,
+  "flat_type_id": 4,
+  "saleable_sqft": 5
+ },
+ "by_project": {
+  "Shree Ganesh Heights": 6
+ },
+ "bookings_whose_flat_id_disagrees_with_the_flat": 0,
+ "repaired": 0
+}

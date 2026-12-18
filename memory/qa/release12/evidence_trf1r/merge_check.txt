@@ -1,0 +1,8 @@
+health ok db ok build ae8b5d96 HEAD ae8b5d96 MATCH
+openapi 200
+HEAD ae8b5d96 · served static/js/main.acd5c40d.js · fresh static/js/main.acd5c40d.js
+SERVED == FRESH
+Expo preview 200
+GET routes: 428 in OpenAPI, 62 excluded (reasons in JSON), coverage 100%; answers {'200': 1252, '404': 1108, '401': 118, '422': 144, '403': 306}
+Leaks (ids / numbers / names / phones / emails / amounts / file names): 0
+5xx / errors: 0

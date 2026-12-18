@@ -9,7 +9,7 @@ from pydantic import Field
 import supa
 from core import company_scope as cs
 from db import db
-from deps import project_scope_filter, require, require_any
+from deps import ensure_project_access, project_scope_filter, require, require_any
 from services import emergency_lock as EL
 from services import heic
 from services.filesig import sniff
@@ -367,6 +367,8 @@ async def _notice_doc(body: NoticeIn, user: dict) -> dict:
 
 @router.post("/notices", status_code=201)
 async def create_notice(body: NoticeIn, request: Request, user: dict = Depends(require("construction.notice.create"))):
+    for pid in body.project_ids:  # SEC1: a notice for another project → 404, nothing written (none = company-wide)
+        ensure_project_access(user, pid)
     doc = {**base_doc(user, user["company_id"]), **await _notice_doc(body, user)}
     await db.notices.insert_one(doc)
     doc.pop("_id", None)

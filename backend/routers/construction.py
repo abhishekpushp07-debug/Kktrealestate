@@ -8,7 +8,7 @@ from pydantic import Field
 
 from core.company_scope import company_match as cm
 from db import db
-from deps import ensure_project_access, require, require_any
+from deps import ensure_project_access, project_scope_filter, require, require_any
 from services import billing_rule as BR
 from services import booking_rules, clock
 from services.dues_engine import raise_due_installments, run_dues_for_all, schedule, schedules_for, trigger_label
@@ -616,6 +616,7 @@ async def assign_plan(body: AssignIn, request: Request, user: dict = Depends(req
     if plan.get("one_tower") and body.block_id != plan.get("block_id"):
         raise ApiError(409, "A payment plan belongs to one tower — copy it instead", "PLAN_ONE_TOWER")
     project = await get_or_404(db.projects, body.project_id, "Project", {"company_id": user["company_id"]})
+    ensure_project_access(user, body.project_id)  # SEC1: outside the scope → 404, nothing written
     blocks = (
         [await get_or_404(db.blocks, body.block_id, "Block", {"project_id": body.project_id})]
         if body.block_id
@@ -862,8 +863,10 @@ async def upcoming_dues(
     from datetime import timedelta
 
     horizon = (clock.today() + timedelta(days=days)).isoformat()
-    q = {"company_id": user["company_id"], "status": "Active", "payment_plan_snapshot": {"$ne": None}}
+    q = {"company_id": user["company_id"], "status": "Active", "payment_plan_snapshot": {"$ne": None},
+         **project_scope_filter(user)}  # fmt: skip  # SEC1: only the person's projects
     if project_id:
+        ensure_project_access(user, project_id)  # SEC1: another project → 404
         q["project_id"] = project_id
     rows = []
     async for bk, sched in schedules_for(q):  # H1: no per-booking block/demand queries

@@ -5,7 +5,7 @@ import os
 import pytest
 import requests
 
-from tests.conftest import BASE, TEST_PASSWORD, session_token
+from tests.conftest import BASE, TEST_DB, TEST_PASSWORD, session_token
 
 R = f"{BASE}/api/reports/v3/customer-status"
 
@@ -204,16 +204,57 @@ F3 = {
 }
 
 
+def _quiet(window_s=3.0, cap_s=60.0):
+    """FLK1: no write in flight (another test's async tail, a ledger rebuild) before the pair is read: the write
+    counters (cache_stamps), the newest ledger row and the newest audit row stay the same for window_s. Cap = FAIL."""
+    import time
+
+    from pymongo import MongoClient
+
+    d = MongoClient(os.environ["MONGO_URL"])[TEST_DB]
+    mark = lambda: (sorted(str(x) for x in d.cache_stamps.find({})),
+                    str((d.ledger_entries.find_one({}, {"_id": 1}, sort=[("_id", -1)]) or {}).get("_id")),
+                    str((d.audit_logs.find_one({}, {"_id": 1}, sort=[("_id", -1)]) or {}).get("_id")))  # fmt: skip
+    t0, last, since = time.monotonic(), mark(), time.monotonic()
+    while time.monotonic() - since < window_s:
+        assert time.monotonic() - t0 < cap_s, f"writes still in flight after {cap_s:.0f} s"
+        time.sleep(0.5)
+        if (cur := mark()) != last:
+            last, since = cur, time.monotonic()
+    return d
+
+
+def _by_booking(
+    d,
+) -> dict:  # on a mismatch: each booking's ledger rows + udhar/jama now, so a failure names the booking
+    rows = d.ledger_entries.aggregate([{"$group": {"_id": "$booking_id", "n": {"$sum": 1}, "u": {"$sum": "$udhar_paise"},
+                                                   "j": {"$sum": "$jama_paise"}}}])  # fmt: skip
+    return {r["_id"]: (r["n"], r["u"], r["j"]) for r in rows}
+
+
 @pytest.mark.parametrize("key", list(F3))
 @pytest.mark.load_sensitive  # two live reports compared: no other worker may write between the reads
 def test_f3_equals_existing_report(admin, key):
-    new = requests.get(f"{BASE}/api/reports/v3/{key}", headers=admin, timeout=60).json()
-    dflt = new.get("defaults") or {}
-    q = {"from_date": dflt["period_from"], "to_date": dflt["period_to"]} if dflt.get("_default_period") else {}
-    old = requests.get(f"{BASE}/api/reports/{F3[key]}", headers=admin, params=q, timeout=60).json()
+    d = _quiet()
+
+    def pair():
+        new = requests.get(f"{BASE}/api/reports/v3/{key}", headers=admin, timeout=60).json()
+        dflt = new.get("defaults") or {}
+        q = {"from_date": dflt["period_from"], "to_date": dflt["period_to"]} if dflt.get("_default_period") else {}
+        old = requests.get(f"{BASE}/api/reports/{F3[key]}", headers=admin, params=q, timeout=60).json()
+        return new, old
+
+    new, old = pair()
     assert new["meta"]["segment"] == "Finance"
     same = [k for k in new["totals"] if k.endswith("_paise") and k in (old.get("totals") or {})]
     diff = {k: (new["totals"][k], old["totals"][k]) for k in same if round(new["totals"][k]) != round(old["totals"][k])}
+    if diff:  # measured once; the re-read is only the diagnosis printed with the failure
+        b0 = _by_booking(d)
+        new2, old2 = pair()
+        b1 = _by_booking(d)
+        moved = {b: (b0.get(b), b1.get(b)) for b in set(b0) | set(b1) if b0.get(b) != b1.get(b)}
+        again = {k: (new2["totals"].get(k), old2["totals"].get(k)) for k in diff}
+        diff = {"first": diff, "re_read": again, "bookings_whose_ledger_moved": moved}
     assert same and not diff, diff
     assert requests.get(f"{BASE}/api/reports/v3/{F3[key]}", headers=admin, timeout=60).json()["meta"]["key"] == key
 

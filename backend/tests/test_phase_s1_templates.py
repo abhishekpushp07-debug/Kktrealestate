@@ -240,7 +240,9 @@ def test_no_internal_words_on_project_and_masters_pages():
             with open(path) as fh:
                 for i, line in enumerate(fh, 1):
                     for m in re.finditer(
-                        r">[^<{]*?\b(override|pricing_status|readiness|propagation|outbox)\b[^<{]*<", line, re.I
+                        r">[^<{]*?\b(override|pricing_status|readiness|propagation|outbox)\b[^<{]*<",
+                        line,
+                        re.IGNORECASE,
                     ):
                         hits.append(f"{os.path.relpath(path, ROOT)}:{i}: {m.group(0)[:70]}")
                     for m in re.finditer(r">[^<{]*\bv\{[a-z.]*version\}", line):
@@ -329,23 +331,20 @@ def test_tower_from_template_never_silent_about_payment_plans(admin_headers):
 
 
 def test_payment_allocation_flag_and_agreement_signed(admin_headers):
-    items = requests.get(f"{BASE}/api/bookings?page_size=50&status=Active", headers=admin_headers).json()["items"]
-    unsigned = [
-        i["id"]
-        for i in items
-        if not (
-            requests.get(f"{BASE}/api/bookings/{i['id']}", headers=admin_headers).json().get("plan_acceptance") or {}
-        ).get("marked_at")
-    ]
-    if not unsigned:  # every active booking already signed (another worker) — nothing to mark
-        return
-    for bid in unsigned:  # another worker may cancel / sign a booking between the read and the post
-        r = requests.post(
-            f"{BASE}/api/bookings/{bid}/agreement-signed", json={"mode": "WhatsApp"}, headers=admin_headers
-        )
-        if r.status_code == 409 and r.json().get("code") in ("BOOKING_NOT_ACTIVE", "ALREADY_SIGNED"):
-            continue
-        break
+    # TFX1 `markable` way: a starting-snapshot booking the old action may mark (Active, unsigned, not p5_first: that one
+    # needs the signed copy, REQ-535), lowest booking number — never one an earlier test created
+    import datetime as dt
+
+    from pymongo import MongoClient
+
+    db = MongoClient(os.environ["MONGO_URL"])[os.environ["DB_NAME"]]
+    snap_at = dt.datetime.fromtimestamp(db.settings.find_one({"key": "test_db_marker"})["at"], dt.UTC).isoformat()
+    q = {"status": "Active", "created_at": {"$lt": snap_at}, "billing_rule": {"$ne": "p5_first"},
+         "plan_acceptance.marked_at": None}  # fmt: skip
+    picked = db.bookings.find_one(q, {"_id": 0, "id": 1}, sort=[("booking_number", 1)])
+    assert picked, "no Active, unsigned, non-p5_first booking in the snapshot"
+    bid = picked["id"]
+    r = requests.post(f"{BASE}/api/bookings/{bid}/agreement-signed", json={"mode": "WhatsApp"}, headers=admin_headers)
     assert r.status_code == 200, r.text
     assert r.json()["plan_acceptance"]["mode"] == "WhatsApp"
     assert (

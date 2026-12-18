@@ -1,0 +1,689 @@
+{
+ "booking": "0cbe9b85-a4d4-4cf2-b7f4-18beeef7f891",
+ "booking_rows": 28,
+ "booking_own": {
+  "udhar_paise": 1195425000,
+  "jama_paise": 1195425000
+ },
+ "txn": {
+  "transactions": false,
+  "mode": "ordered-writes+compensation",
+  "confirmed": true,
+  "attempts": 1
+ },
+ "quiet_pairs": 500,
+ "quiet_diffs": 0,
+ "quiet_examples": [],
+ "busy_pairs": 500,
+ "rebuilds": 1138,
+ "busy_diffs": 165,
+ "busy_diffs_equal_to_booking": 153,
+ "busy_examples": [
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  }
+ ],
+ "busy_diffs_within_booking": 165,
+ "busy_all": [
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -569250000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -700177500
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -569250000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -700177500
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -569250000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -569250000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -569250000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -569250000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -700177500
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -569250000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -569250000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -1195425000,
+   "jama_paise": -1195425000
+  },
+  {
+   "udhar_paise": -569250000
+  }
+ ]
+}

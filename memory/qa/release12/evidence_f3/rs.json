@@ -1,0 +1,22 @@
+{
+ "booking": "0cbe9b85-a4d4-4cf2-b7f4-18beeef7f891",
+ "booking_rows": 28,
+ "booking_own": {
+  "udhar_paise": 1195425000,
+  "jama_paise": 1195425000
+ },
+ "txn": {
+  "transactions": true,
+  "mode": "multi-document-transaction",
+  "confirmed": true,
+  "attempts": 1
+ },
+ "quiet_pairs": 500,
+ "quiet_diffs": 0,
+ "quiet_examples": [],
+ "busy_pairs": 500,
+ "rebuilds": 1099,
+ "busy_diffs": 0,
+ "busy_diffs_equal_to_booking": 0,
+ "busy_examples": []
+}

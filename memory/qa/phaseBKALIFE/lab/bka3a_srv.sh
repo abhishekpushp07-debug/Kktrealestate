@@ -1,14 +1,18 @@
 #!/bin/bash
-# BKA3a lab: bka3a_srv.sh copy | srv MODE PORT [TREE] | down
+# BKA3a lab: [RS=1] bka3a_srv.sh copy | srv MODE PORT [TREE] | down   (RS=1: the copy is a one-node replica set)
 #   copy: private mongod 27141 with a fresh copy of the preview DB (read once) as kkt_bka3a_lab
 #   srv:  a backend on the copy with FAKE storage only (never the real Supabase / Emergent storage):
 #         MODE routed → the fake Supabase is routed (signed / TUS path); MODE server → Supabase off (server path)
 P=27141; D=/var/lib/kkt_lab/bka3a_mongo; DB=kkt_bka3a_lab; mkdir -p /var/lib/kkt_lab
 cd /app/backend && set -a && . /app/backend/.env && set +a
-if [ "$1" = down ]; then pkill -f "port 8092"; fuser -k 8195/tcp 8196/tcp >/dev/null 2>&1; mongosh --port $P --quiet --eval "db.adminCommand({shutdown:1})" >/dev/null 2>&1; sleep 2; rm -rf $D /var/lib/kkt_lab/bka3a_fs*; echo down; exit 0; fi
+if [ "$1" = down ]; then pkill -f "port 8092"; fuser -k 8195/tcp 8196/tcp >/dev/null 2>&1; mongosh --port $P --quiet --eval "db.adminCommand({shutdown:1,force:true})" >/dev/null 2>&1; sleep 2; rm -rf $D /var/lib/kkt_lab/bka3a_fs*; echo down; exit 0; fi
 if [ "$1" = copy ]; then
-  mongosh --port $P --quiet --eval "db.adminCommand({shutdown:1})" >/dev/null 2>&1; sleep 2; rm -rf $D; mkdir -p $D
-  prlimit --nofile=1048576:1048576 mongod --port $P --dbpath $D --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --logpath $D/mongod.log >/dev/null
+  mongosh --port $P --quiet --eval "db.adminCommand({shutdown:1,force:true})" >/dev/null 2>&1; sleep 2; rm -rf $D; mkdir -p $D
+  prlimit --nofile=1048576:1048576 mongod --port $P --dbpath $D --bind_ip 127.0.0.1 --wiredTigerCacheSizeGB 1 --fork --logpath $D/mongod.log ${RS:+--replSet rs1} >/dev/null
+  if [ -n "$RS" ]; then  # LED1: RS=1 → a one-node replica set (transactions), direct connections unchanged
+    mongosh --port $P --quiet --eval 'rs.initiate({_id:"rs1",members:[{_id:0,host:"127.0.0.1:'$P'"}]})' >/dev/null
+    for i in $(seq 1 30); do mongosh --port $P --quiet --eval 'db.hello().isWritablePrimary' 2>/dev/null | grep -q true && break; sleep 1; done
+  fi
   set -o pipefail  # 12.1.2: a dump that dies (mongodump's parallel panic) must fail the copy, not leave half a copy
   mongodump --uri="$MONGO_URL" --db=$DB_NAME --archive --quiet --numParallelCollections=1 | mongorestore --uri=mongodb://127.0.0.1:$P --archive --quiet --drop --nsFrom="$DB_NAME.*" --nsTo="$DB.*" || { echo "COPY FAILED"; exit 1; }
   echo copied; exit 0
