@@ -81,9 +81,10 @@ Work is NOT lost. **Use the GR4 method** (phaseGR4/requirement.md; it worked per
 - **Preview:**
   - before fork #6: web `https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com`, Expo `https://kkt-realty--40ju7ct1.expo.preview.emergentagent.com`, env_slug `kkt-realty--40ju7ct1`;
   - **after a fork, get the new URLs with get_preview_url** and fix ERP_PUBLIC_URL (§0 step 4).
+- **Fork #6 (2026-12-18 20:26 UTC):** web `https://kkt-erp-fork--2bt8g00f.preview.emergentagent.com`, Expo `https://kkt-erp-fork--2bt8g00f.expo.preview.emergentagent.com`, env_slug `kkt-erp-fork--2bt8g00f`. Git was re-initialised again; GR5 restored it (phase-gr5 = 193ebf49, 206 refs, mem1 rebuilt = b4cbff28, stamp 20261218T204053Z). ERP_PUBLIC_URL test slot saved 20:34:11 UTC; the owner's value carries a trailing "/login" path (he declined to re-save; storage still verified, because the self-check uses host only; the link builders are hardened in URL1).
 - **Production: https://billpe.com** (agents can't reach its DB; only the owner deploys).
-  - **Live runs 12.0.2** (deployed 2026-12-16 ~06:00 UTC), with transactions ON.
-  - **main is 12.2.1** (gated). The owner has been told he may deploy, and has been advised to wait for R12b-K's deploy note.
+  - **Live runs 12.2.1** (observed 2026-12-18 ~20:50 UTC: started 20:22, multi-document-transaction, transactions_supported true, startup done, / and /login 200). So the 12.0.2 → 12.2.1 jump already happened on live; R12b-K is re-scoped (phaseR12bK/requirement.md header).
+  - Earlier: 12.0.2 from 2026-12-16 ~06:00 UTC.
 - **Preview Mongo is standalone** (no transactions; "ordered-writes+compensation"); **live has multi-document transactions.** LED1/ACC1/LOAN1/CNT1 are fully atomic on live; LED1's rebuild gap is a declared preview-only limit.
 - **Container restarts are FREQUENT** (2026-12-17: 11:12, 12:34; 2026-12-18: ~07:09, ~10:19?, 13:53).
   - They wipe `/tmp` and `/var/lib/kkt_lab` (the overlay), stop Expo (502) and can kill a running agent.
