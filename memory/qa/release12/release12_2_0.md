@@ -41,7 +41,7 @@ Served from `main` at `(this commit)` (tag **phase-release-12.2.0**). Health ver
 
 ## Release checks
 
-version 12.2.0 · owner_app_docs --check clean · OpenAPI regenerated · merge_check: SERVED == FRESH, FRONTEND == HEAD · tag phase-release-12.2.0 · OB2 off-box stamp + restore-check: __OB2__.
+version 12.2.0 · owner_app_docs --check clean · OpenAPI regenerated · merge_check: SERVED == FRESH, FRONTEND == HEAD · tag phase-release-12.2.0 · OB2 off-box stamp 20261218T002818Z, restore-check clean (64 files, 200 refs, 0 missing, newest tag phase-release-12.2.0).
 
 ## Next
 
