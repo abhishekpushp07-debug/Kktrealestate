@@ -53,8 +53,15 @@ def main():
         "X-Rate-Limit-Bypass": os.environ["LOGIN_RATE_LIMIT_BYPASS_TOKEN"],
     }
 
-    def post(path, body):
-        return sess.post(api + path, json=body, headers={**h, "Idempotency-Key": str(uuid.uuid4())}, timeout=120)
+    def post(path, body):  # one key per write; a reset connection is retried with the same key (an idempotent replay)
+        hdr = {**h, "Idempotency-Key": str(uuid.uuid4())}
+        for k in range(4):
+            try:
+                return sess.post(api + path, json=body, headers=hdr, timeout=120)
+            except requests.exceptions.ConnectionError:
+                if k == 3:
+                    raise
+                time.sleep(1)
 
     cust = sess.get(api + "/customers", headers=h, params={"page_size": 20}, timeout=30).json()["items"]
     out = {"loops": 0, "drift": 0, "negative": 0, "lag_only": 0, "examples": []}
