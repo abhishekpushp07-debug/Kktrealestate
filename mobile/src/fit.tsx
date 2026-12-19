@@ -26,13 +26,24 @@ export function Fit({ text, short, size, style, testID, full: label }: Props) {
     : 1;
   const useShort = !full && step === undefined && !!short;
   const fontSize = size * (useShort ? 1 : (step ?? STEPS[STEPS.length - 1]));
-  // AP-Q3: only a figure with a short form is its own (long-press) target; otherwise a tap reaches the card around it
+  // AP-Q3: only a figure with a short form is its own (long-press) target; otherwise a tap reaches the card around it.
+  // AP-Q5 (REQ-1787): that target is ≥ 44 px tall in its own box (≥ 8 px padding above and below, taken back by a
+  // negative margin, so the layout is unchanged), with a testID and a label.
   const Box = short ? Pressable : View;
+  const pad = Math.max(8, Math.ceil((44 - fontSize * 1.3) / 2));
   return (
     <Box
       onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}
-      {...(short ? { onLongPress: () => setFull((f) => !f), delayLongPress: 350, hitSlop: { top: 12, bottom: 12 }, dataSet: { slop: "24" } } : {})}
-      style={styles.box}
+      {...(short
+        ? {
+            onLongPress: () => setFull((f) => !f),
+            delayLongPress: 350,
+            accessibilityLabel: label ?? text,
+            accessibilityHint: "Long-press to switch between the short and the full figure",
+            testID: testID ? `${testID}-hold` : undefined,
+          }
+        : {})}
+      style={[styles.box, short && { paddingVertical: pad, marginVertical: -pad }]}
     >
       <Text
         testID={testID}

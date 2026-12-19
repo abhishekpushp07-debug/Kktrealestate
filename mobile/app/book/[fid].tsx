@@ -127,7 +127,8 @@ function Wizard() {
   return (
     <View style={styles.screen} testID="book-screen">
       <LiquidBackground still />
-      <Header title={done ? "Booked" : `Book ${number ?? "flat"}`} sub={done ? undefined : `Step ${step + 1} of 3 · ${STEPS[step]}`} onBack={() => (done || step === 0 ? router.back() : setStep(step - 1))} testID="book-header" />
+      {/* AP-Q5 (REQ-1790): a direct link names the flat from the same flat read as the Confirm "Flat" line */}
+      <Header title={done ? "Booked" : `Book ${number ?? readNo ?? ""}`.trim()} sub={done ? undefined : `Step ${step + 1} of 3 · ${STEPS[step]}`} onBack={() => (done || step === 0 ? router.back() : setStep(step - 1))} testID="book-header" />
       <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : "height"} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={[styles.body, { paddingBottom: insets.bottom + 120 }]} keyboardShouldPersistTaps="handled">
           {done ? (

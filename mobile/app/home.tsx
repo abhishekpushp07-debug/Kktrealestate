@@ -360,6 +360,7 @@ const HomeBody = memo(function HomeBody({
                               short={o.shortText}
                               size={12}
                               style={styles.orbText}
+                              testID={`home-orb-${o.id}-figure`}
                             />
                           </View>
                         </GlassDisc>

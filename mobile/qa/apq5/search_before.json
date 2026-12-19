@@ -1,0 +1,78 @@
+{
+ "tag": "before",
+ "runs": [
+  {
+   "header": "Book flat",
+   "ms_after_last_key": null,
+   "names": [
+    "PUSHKAR",
+    "GOPAL",
+    "Meera Joshi",
+    "Rohit Agarwal",
+    "Ravi Sinha",
+    "Anjali Malhotra",
+    "Deepak Thakur",
+    "Manoj Malhotra"
+   ],
+   "filter_ok": false,
+   "max_in_flight": 1,
+   "requests": [
+    {
+     "url": "/sales/customers?search=ZZ%20App%20Test&page_size=8",
+     "t": 320459.87,
+     "in_flight": 1,
+     "done": 320460.042,
+     "ms": 172
+    }
+   ],
+   "stale_final": [
+    "PUSHKAR",
+    "GOPAL",
+    "Meera Joshi",
+    "Rohit Agarwal",
+    "Ravi Sinha",
+    "Anjali Malhotra",
+    "Deepak Thakur",
+    "Manoj Malhotra"
+   ],
+   "stale_ok": false,
+   "stale_never_replaced": false,
+   "stale_max_in_flight": 2,
+   "stale_requests": [
+    {
+     "url": "/sales/customers?search=ZZ&page_size=8",
+     "t": 320470.468,
+     "in_flight": 1,
+     "done": 320472.069,
+     "ms": 1601
+    },
+    {
+     "url": "/sales/customers?search=ZZ%20App%20Test%207&page_size=8",
+     "t": 320471.775,
+     "in_flight": 2,
+     "done": 320471.891,
+     "ms": 116
+    },
+    {
+     "url": "/sales/customers?search=Qqqq%20Zzzz&page_size=8",
+     "t": 320478.383,
+     "in_flight": 1,
+     "done": 320478.556,
+     "ms": 173
+    }
+   ],
+   "nobody_names": [
+    "PUSHKAR",
+    "GOPAL",
+    "Meera Joshi",
+    "Rohit Agarwal",
+    "Ravi Sinha",
+    "Anjali Malhotra",
+    "Deepak Thakur",
+    "Manoj Malhotra"
+   ],
+   "nobody_text": null
+  }
+ ],
+ "writes_sent": []
+}

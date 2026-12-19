@@ -1,0 +1,332 @@
+{
+ "360": {
+  "holds": [],
+  "figures": [
+   [
+    "home-folder-money-figure",
+    33,
+    459,
+    100,
+    29
+   ],
+   [
+    "home-folder-cash-figure",
+    203,
+    445,
+    87,
+    29
+   ],
+   [
+    "home-folder-sales-figure",
+    33,
+    710,
+    9,
+    22
+   ],
+   [
+    "home-folder-stock-figure",
+    203,
+    710,
+    28,
+    22
+   ],
+   [
+    "home-folder-books-figure",
+    33,
+    947,
+    100,
+    29
+   ]
+  ],
+  "small": [
+   {
+    "tag": "DIV",
+    "testid": "home-theme-switch",
+    "role": "switch",
+    "tabindex": "0",
+    "label": "Night theme",
+    "text": "",
+    "w": 66,
+    "h": 34,
+    "small": true,
+    "ancestor": "home-header",
+    "html": "<div aria-label=\"Night theme\" role=\"switch\" tabindex=\"0\" class=\"css-view-g5y9jx r-cursor-1loqt21 r-touchAction-1otgn73\" data-testid=\"home-theme-switch\" style=\"w"
+   },
+   {
+    "tag": "DIV",
+    "testid": null,
+    "role": null,
+    "tabindex": "0",
+    "label": null,
+    "text": "\u20b915.72 Cr",
+    "w": 100,
+    "h": 29,
+    "small": true,
+    "ancestor": "home-folder-money",
+    "html": "<div data-slop=\"24\" tabindex=\"0\" class=\"css-view-g5y9jx r-cursor-1loqt21 r-touchAction-1otgn73 r-alignSelf-1pz39u2\"><div dir=\"auto\" aria-label=\"\u20b915,71,90,699\" c"
+   },
+   {
+    "tag": "DIV",
+    "testid": null,
+    "role": null,
+    "tabindex": "0",
+    "label": null,
+    "text": "\u20b91.28 Cr",
+    "w": 87,
+    "h": 29,
+    "small": true,
+    "ancestor": "home-folder-cash",
+    "html": "<div data-slop=\"24\" tabindex=\"0\" class=\"css-view-g5y9jx r-cursor-1loqt21 r-touchAction-1otgn73 r-alignSelf-1pz39u2\"><div dir=\"auto\" aria-label=\"\u20b91,27,91,781\" cl"
+   }
+  ],
+  "unnamed": [
+   {
+    "tag": "DIV",
+    "testid": null,
+    "role": null,
+    "tabindex": "0",
+    "label": null,
+    "text": "\u20b915.72 Cr",
+    "w": 100,
+    "h": 29,
+    "small": true,
+    "ancestor": "home-folder-money",
+    "html": "<div data-slop=\"24\" tabindex=\"0\" class=\"css-view-g5y9jx r-cursor-1loqt21 r-touchAction-1otgn73 r-alignSelf-1pz39u2\"><div dir=\"auto\" aria-label=\"\u20b915,71,90,699\" c"
+   },
+   {
+    "tag": "DIV",
+    "testid": null,
+    "role": null,
+    "tabindex": "0",
+    "label": null,
+    "text": "\u20b91.28 Cr",
+    "w": 87,
+    "h": 29,
+    "small": true,
+    "ancestor": "home-folder-cash",
+    "html": "<div data-slop=\"24\" tabindex=\"0\" class=\"css-view-g5y9jx r-cursor-1loqt21 r-touchAction-1otgn73 r-alignSelf-1pz39u2\"><div dir=\"auto\" aria-label=\"\u20b91,27,91,781\" cl"
+   }
+  ],
+  "count": 19
+ },
+ "390": {
+  "holds": [],
+  "figures": [
+   [
+    "home-folder-money-figure",
+    33,
+    431,
+    100,
+    29
+   ],
+   [
+    "home-folder-cash-figure",
+    218,
+    431,
+    87,
+    29
+   ],
+   [
+    "home-folder-sales-figure",
+    33,
+    682,
+    9,
+    22
+   ],
+   [
+    "home-folder-stock-figure",
+    218,
+    682,
+    28,
+    22
+   ],
+   [
+    "home-folder-books-figure",
+    33,
+    919,
+    100,
+    29
+   ]
+  ],
+  "small": [
+   {
+    "tag": "DIV",
+    "testid": "home-theme-switch",
+    "role": "switch",
+    "tabindex": "0",
+    "label": "Night theme",
+    "text": "",
+    "w": 66,
+    "h": 34,
+    "small": true,
+    "ancestor": "home-header",
+    "html": "<div aria-label=\"Night theme\" role=\"switch\" tabindex=\"0\" class=\"css-view-g5y9jx r-cursor-1loqt21 r-touchAction-1otgn73\" data-testid=\"home-theme-switch\" style=\"w"
+   },
+   {
+    "tag": "DIV",
+    "testid": null,
+    "role": null,
+    "tabindex": "0",
+    "label": null,
+    "text": "\u20b915.72 Cr",
+    "w": 100,
+    "h": 29,
+    "small": true,
+    "ancestor": "home-folder-money",
+    "html": "<div data-slop=\"24\" tabindex=\"0\" class=\"css-view-g5y9jx r-cursor-1loqt21 r-touchAction-1otgn73 r-alignSelf-1pz39u2\"><div dir=\"auto\" aria-label=\"\u20b915,71,90,699\" c"
+   },
+   {
+    "tag": "DIV",
+    "testid": null,
+    "role": null,
+    "tabindex": "0",
+    "label": null,
+    "text": "\u20b91.28 Cr",
+    "w": 87,
+    "h": 29,
+    "small": true,
+    "ancestor": "home-folder-cash",
+    "html": "<div data-slop=\"24\" tabindex=\"0\" class=\"css-view-g5y9jx r-cursor-1loqt21 r-touchAction-1otgn73 r-alignSelf-1pz39u2\"><div dir=\"auto\" aria-label=\"\u20b91,27,91,781\" cl"
+   }
+  ],
+  "unnamed": [
+   {
+    "tag": "DIV",
+    "testid": null,
+    "role": null,
+    "tabindex": "0",
+    "label": null,
+    "text": "\u20b915.72 Cr",
+    "w": 100,
+    "h": 29,
+    "small": true,
+    "ancestor": "home-folder-money",
+    "html": "<div data-slop=\"24\" tabindex=\"0\" class=\"css-view-g5y9jx r-cursor-1loqt21 r-touchAction-1otgn73 r-alignSelf-1pz39u2\"><div dir=\"auto\" aria-label=\"\u20b915,71,90,699\" c"
+   },
+   {
+    "tag": "DIV",
+    "testid": null,
+    "role": null,
+    "tabindex": "0",
+    "label": null,
+    "text": "\u20b91.28 Cr",
+    "w": 87,
+    "h": 29,
+    "small": true,
+    "ancestor": "home-folder-cash",
+    "html": "<div data-slop=\"24\" tabindex=\"0\" class=\"css-view-g5y9jx r-cursor-1loqt21 r-touchAction-1otgn73 r-alignSelf-1pz39u2\"><div dir=\"auto\" aria-label=\"\u20b91,27,91,781\" cl"
+   }
+  ],
+  "count": 19
+ },
+ "412": {
+  "holds": [],
+  "figures": [
+   [
+    "home-folder-money-figure",
+    33,
+    431,
+    100,
+    29
+   ],
+   [
+    "home-folder-cash-figure",
+    229,
+    431,
+    87,
+    29
+   ],
+   [
+    "home-folder-sales-figure",
+    33,
+    682,
+    9,
+    22
+   ],
+   [
+    "home-folder-stock-figure",
+    229,
+    682,
+    28,
+    22
+   ],
+   [
+    "home-folder-books-figure",
+    33,
+    919,
+    100,
+    29
+   ]
+  ],
+  "small": [
+   {
+    "tag": "DIV",
+    "testid": "home-theme-switch",
+    "role": "switch",
+    "tabindex": "0",
+    "label": "Night theme",
+    "text": "",
+    "w": 66,
+    "h": 34,
+    "small": true,
+    "ancestor": "home-header",
+    "html": "<div aria-label=\"Night theme\" role=\"switch\" tabindex=\"0\" class=\"css-view-g5y9jx r-cursor-1loqt21 r-touchAction-1otgn73\" data-testid=\"home-theme-switch\" style=\"w"
+   },
+   {
+    "tag": "DIV",
+    "testid": null,
+    "role": null,
+    "tabindex": "0",
+    "label": null,
+    "text": "\u20b915.72 Cr",
+    "w": 100,
+    "h": 29,
+    "small": true,
+    "ancestor": "home-folder-money",
+    "html": "<div data-slop=\"24\" tabindex=\"0\" class=\"css-view-g5y9jx r-cursor-1loqt21 r-touchAction-1otgn73 r-alignSelf-1pz39u2\"><div dir=\"auto\" aria-label=\"\u20b915,71,90,699\" c"
+   },
+   {
+    "tag": "DIV",
+    "testid": null,
+    "role": null,
+    "tabindex": "0",
+    "label": null,
+    "text": "\u20b91.28 Cr",
+    "w": 87,
+    "h": 29,
+    "small": true,
+    "ancestor": "home-folder-cash",
+    "html": "<div data-slop=\"24\" tabindex=\"0\" class=\"css-view-g5y9jx r-cursor-1loqt21 r-touchAction-1otgn73 r-alignSelf-1pz39u2\"><div dir=\"auto\" aria-label=\"\u20b91,27,91,781\" cl"
+   }
+  ],
+  "unnamed": [
+   {
+    "tag": "DIV",
+    "testid": null,
+    "role": null,
+    "tabindex": "0",
+    "label": null,
+    "text": "\u20b915.72 Cr",
+    "w": 100,
+    "h": 29,
+    "small": true,
+    "ancestor": "home-folder-money",
+    "html": "<div data-slop=\"24\" tabindex=\"0\" class=\"css-view-g5y9jx r-cursor-1loqt21 r-touchAction-1otgn73 r-alignSelf-1pz39u2\"><div dir=\"auto\" aria-label=\"\u20b915,71,90,699\" c"
+   },
+   {
+    "tag": "DIV",
+    "testid": null,
+    "role": null,
+    "tabindex": "0",
+    "label": null,
+    "text": "\u20b91.28 Cr",
+    "w": 87,
+    "h": 29,
+    "small": true,
+    "ancestor": "home-folder-cash",
+    "html": "<div data-slop=\"24\" tabindex=\"0\" class=\"css-view-g5y9jx r-cursor-1loqt21 r-touchAction-1otgn73 r-alignSelf-1pz39u2\"><div dir=\"auto\" aria-label=\"\u20b91,27,91,781\" cl"
+   }
+  ],
+  "count": 19
+ }
+}

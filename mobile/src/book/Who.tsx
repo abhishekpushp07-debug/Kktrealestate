@@ -24,17 +24,38 @@ export function WhoStep({ d, set, askPin }: { d: Draft; set: (p: Partial<Draft>)
   const [dup, setDup] = useState<Cust | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const seq = useRef(0);
+  // AP-Q5 (REQ-1788/1789): the server's own customer search (`?q=`, the website search). One search in flight: a
+  // newer term typed meanwhile waits, the older answer is dropped and the newest term is asked next.
+  const [answer, setAnswer] = useState<{ term: string; fail: string | null } | null>(null);
+  const wanted = useRef("");
+  const flying = useRef(false);
   useEffect(() => {
-    const n = ++seq.current;
     const t = setTimeout(() => {
-      if (q.trim().length < 2) return setHits([]);
-      void request<{ items: Cust[] }>(`/sales/customers?search=${encodeURIComponent(q.trim())}&page_size=8`).then(
-        (r) => n === seq.current && r.ok && setHits(r.data.items),
-      );
-    }, 400);
+      wanted.current = q.trim().length < 2 ? "" : q.trim();
+      if (!wanted.current) {
+        setHits([]);
+        return setAnswer(null);
+      }
+      void pump();
+    }, 300);
     return () => clearTimeout(t);
-  }, [q, request]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q]);
+  const pump = async () => {
+    if (flying.current) return; // the search in flight asks the newest term when it lands
+    flying.current = true;
+    let term = wanted.current;
+    while (term) {
+      const r = await request<{ items: Cust[] }>(`/sales/customers?q=${encodeURIComponent(term)}&page_size=8`);
+      if (term === wanted.current) {
+        setHits(r.ok ? r.data.items : []);
+        setAnswer({ term, fail: r.ok ? null : r.reaction.kind === "offline" ? "No internet. Search again when you are back online." : "The search did not work. Try again." });
+        break;
+      }
+      term = wanted.current; // a stale answer: ignored
+    }
+    flying.current = false;
+  };
   useEffect(() => {
     const digits = phone.replace(/\D/g, "");
     const t = setTimeout(() => {
@@ -76,6 +97,9 @@ export function WhoStep({ d, set, askPin }: { d: Draft; set: (p: Partial<Draft>)
               <Text style={styles.muted}>{c.phone ?? ""}</Text>
             </Pressable>
           ))}
+          {answer && answer.term === q.trim() && (answer.fail || !hits.length) && (
+            <Text style={styles.label} testID="book-who-empty">{answer.fail ?? "No customer found"}</Text>
+          )}
           <Button label="New customer" kind="quiet" onPress={() => setForm(true)} testID="book-who-new" />
         </>
       )}

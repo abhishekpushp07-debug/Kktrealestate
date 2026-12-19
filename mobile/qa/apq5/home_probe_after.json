@@ -1,0 +1,338 @@
+{
+ "360": {
+  "holds": [
+   {
+    "tag": "DIV",
+    "testid": "home-folder-money-figure-hold",
+    "role": null,
+    "tabindex": "0",
+    "label": "\u20b915,71,90,699",
+    "text": "\u20b915.72 Cr",
+    "w": 100,
+    "h": 45,
+    "small": false,
+    "ancestor": "home-folder-money",
+    "html": "<div aria-label=\"\u20b915,71,90,699\" tabindex=\"0\" class=\"css-view-g5y9jx r-cursor-1loqt21 r-touchAction-1otgn73 r-alignSelf-1pz39u2\" data-testid=\"home-folder-money-f"
+   },
+   {
+    "tag": "DIV",
+    "testid": "home-folder-cash-figure-hold",
+    "role": null,
+    "tabindex": "0",
+    "label": "\u20b91,27,91,781",
+    "text": "\u20b91.28 Cr",
+    "w": 87,
+    "h": 45,
+    "small": false,
+    "ancestor": "home-folder-cash",
+    "html": "<div aria-label=\"\u20b91,27,91,781\" tabindex=\"0\" class=\"css-view-g5y9jx r-cursor-1loqt21 r-touchAction-1otgn73 r-alignSelf-1pz39u2\" data-testid=\"home-folder-cash-fig"
+   }
+  ],
+  "figures": [
+   [
+    "home-orb-fin-2-figure",
+    27,
+    154,
+    55,
+    17
+   ],
+   [
+    "home-orb-prj-1-figure",
+    111,
+    154,
+    55,
+    17
+   ],
+   [
+    "home-orb-fin-3-figure",
+    194,
+    154,
+    55,
+    17
+   ],
+   [
+    "home-orb-sal-1-figure",
+    278,
+    154,
+    55,
+    17
+   ],
+   [
+    "home-folder-money-figure",
+    33,
+    459,
+    100,
+    29
+   ],
+   [
+    "home-folder-cash-figure",
+    203,
+    445,
+    87,
+    29
+   ],
+   [
+    "home-folder-sales-figure",
+    33,
+    710,
+    9,
+    22
+   ],
+   [
+    "home-folder-stock-figure",
+    203,
+    710,
+    28,
+    22
+   ],
+   [
+    "home-folder-books-figure",
+    33,
+    947,
+    100,
+    29
+   ]
+  ],
+  "small": [
+   {
+    "tag": "DIV",
+    "testid": "home-theme-switch",
+    "role": "switch",
+    "tabindex": "0",
+    "label": "Night theme",
+    "text": "",
+    "w": 66,
+    "h": 34,
+    "small": true,
+    "ancestor": "home-header",
+    "html": "<div aria-label=\"Night theme\" role=\"switch\" tabindex=\"0\" class=\"css-view-g5y9jx r-cursor-1loqt21 r-touchAction-1otgn73\" data-testid=\"home-theme-switch\" style=\"w"
+   }
+  ],
+  "unnamed": [],
+  "count": 19
+ },
+ "390": {
+  "holds": [
+   {
+    "tag": "DIV",
+    "testid": "home-folder-money-figure-hold",
+    "role": null,
+    "tabindex": "0",
+    "label": "\u20b915,71,90,699",
+    "text": "\u20b915.72 Cr",
+    "w": 100,
+    "h": 45,
+    "small": false,
+    "ancestor": "home-folder-money",
+    "html": "<div aria-label=\"\u20b915,71,90,699\" tabindex=\"0\" class=\"css-view-g5y9jx r-cursor-1loqt21 r-touchAction-1otgn73 r-alignSelf-1pz39u2\" data-testid=\"home-folder-money-f"
+   },
+   {
+    "tag": "DIV",
+    "testid": "home-folder-cash-figure-hold",
+    "role": null,
+    "tabindex": "0",
+    "label": "\u20b91,27,91,781",
+    "text": "\u20b91.28 Cr",
+    "w": 87,
+    "h": 45,
+    "small": false,
+    "ancestor": "home-folder-cash",
+    "html": "<div aria-label=\"\u20b91,27,91,781\" tabindex=\"0\" class=\"css-view-g5y9jx r-cursor-1loqt21 r-touchAction-1otgn73 r-alignSelf-1pz39u2\" data-testid=\"home-folder-cash-fig"
+   }
+  ],
+  "figures": [
+   [
+    "home-orb-fin-2-figure",
+    31,
+    126,
+    55,
+    17
+   ],
+   [
+    "home-orb-prj-1-figure",
+    122,
+    126,
+    55,
+    17
+   ],
+   [
+    "home-orb-fin-3-figure",
+    213,
+    126,
+    55,
+    17
+   ],
+   [
+    "home-orb-sal-1-figure",
+    304,
+    126,
+    55,
+    17
+   ],
+   [
+    "home-folder-money-figure",
+    33,
+    431,
+    100,
+    29
+   ],
+   [
+    "home-folder-cash-figure",
+    218,
+    431,
+    87,
+    29
+   ],
+   [
+    "home-folder-sales-figure",
+    33,
+    682,
+    9,
+    22
+   ],
+   [
+    "home-folder-stock-figure",
+    218,
+    682,
+    28,
+    22
+   ],
+   [
+    "home-folder-books-figure",
+    33,
+    919,
+    100,
+    29
+   ]
+  ],
+  "small": [
+   {
+    "tag": "DIV",
+    "testid": "home-theme-switch",
+    "role": "switch",
+    "tabindex": "0",
+    "label": "Night theme",
+    "text": "",
+    "w": 66,
+    "h": 34,
+    "small": true,
+    "ancestor": "home-header",
+    "html": "<div aria-label=\"Night theme\" role=\"switch\" tabindex=\"0\" class=\"css-view-g5y9jx r-cursor-1loqt21 r-touchAction-1otgn73\" data-testid=\"home-theme-switch\" style=\"w"
+   }
+  ],
+  "unnamed": [],
+  "count": 19
+ },
+ "412": {
+  "holds": [
+   {
+    "tag": "DIV",
+    "testid": "home-folder-money-figure-hold",
+    "role": null,
+    "tabindex": "0",
+    "label": "\u20b915,71,90,699",
+    "text": "\u20b915.72 Cr",
+    "w": 100,
+    "h": 45,
+    "small": false,
+    "ancestor": "home-folder-money",
+    "html": "<div aria-label=\"\u20b915,71,90,699\" tabindex=\"0\" class=\"css-view-g5y9jx r-cursor-1loqt21 r-touchAction-1otgn73 r-alignSelf-1pz39u2\" data-testid=\"home-folder-money-f"
+   },
+   {
+    "tag": "DIV",
+    "testid": "home-folder-cash-figure-hold",
+    "role": null,
+    "tabindex": "0",
+    "label": "\u20b91,27,91,781",
+    "text": "\u20b91.28 Cr",
+    "w": 87,
+    "h": 45,
+    "small": false,
+    "ancestor": "home-folder-cash",
+    "html": "<div aria-label=\"\u20b91,27,91,781\" tabindex=\"0\" class=\"css-view-g5y9jx r-cursor-1loqt21 r-touchAction-1otgn73 r-alignSelf-1pz39u2\" data-testid=\"home-folder-cash-fig"
+   }
+  ],
+  "figures": [
+   [
+    "home-orb-fin-2-figure",
+    34,
+    126,
+    55,
+    17
+   ],
+   [
+    "home-orb-prj-1-figure",
+    130,
+    126,
+    55,
+    17
+   ],
+   [
+    "home-orb-fin-3-figure",
+    227,
+    126,
+    55,
+    17
+   ],
+   [
+    "home-orb-sal-1-figure",
+    323,
+    126,
+    55,
+    17
+   ],
+   [
+    "home-folder-money-figure",
+    33,
+    431,
+    100,
+    29
+   ],
+   [
+    "home-folder-cash-figure",
+    229,
+    431,
+    87,
+    29
+   ],
+   [
+    "home-folder-sales-figure",
+    33,
+    682,
+    9,
+    22
+   ],
+   [
+    "home-folder-stock-figure",
+    229,
+    682,
+    28,
+    22
+   ],
+   [
+    "home-folder-books-figure",
+    33,
+    919,
+    100,
+    29
+   ]
+  ],
+  "small": [
+   {
+    "tag": "DIV",
+    "testid": "home-theme-switch",
+    "role": "switch",
+    "tabindex": "0",
+    "label": "Night theme",
+    "text": "",
+    "w": 66,
+    "h": 34,
+    "small": true,
+    "ancestor": "home-header",
+    "html": "<div aria-label=\"Night theme\" role=\"switch\" tabindex=\"0\" class=\"css-view-g5y9jx r-cursor-1loqt21 r-touchAction-1otgn73\" data-testid=\"home-theme-switch\" style=\"w"
+   }
+  ],
+  "unnamed": [],
+  "count": 19
+ }
+}

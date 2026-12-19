@@ -1,0 +1,178 @@
+{
+ "tag": "after",
+ "runs": [
+  {
+   "header": "Book C-1102",
+   "ms_after_last_key": 499,
+   "names": [
+    "ZZ App Test 7",
+    "ZZ App Test 6",
+    "ZZ App Test 5",
+    "ZZ App Test 4",
+    "ZZ App Test 3",
+    "ZZ App Test 2",
+    "ZZ App Test 1"
+   ],
+   "filter_ok": true,
+   "max_in_flight": 1,
+   "requests": [
+    {
+     "url": "/sales/customers?q=ZZ%20App%20Test&page_size=8",
+     "t": 320618.768,
+     "in_flight": 1,
+     "done": 320618.944,
+     "ms": 176
+    }
+   ],
+   "stale_final": [
+    "ZZ App Test 7"
+   ],
+   "stale_ok": true,
+   "stale_never_replaced": true,
+   "stale_max_in_flight": 1,
+   "stale_requests": [
+    {
+     "url": "/sales/customers?q=ZZ&page_size=8",
+     "t": 320621.695,
+     "in_flight": 1,
+     "done": 320623.299,
+     "ms": 1604
+    },
+    {
+     "url": "/sales/customers?q=ZZ%20App%20Test%207&page_size=8",
+     "t": 320623.299,
+     "in_flight": 1,
+     "done": 320623.395,
+     "ms": 96
+    },
+    {
+     "url": "/sales/customers?q=Qqqq%20Zzzz&page_size=8",
+     "t": 320629.614,
+     "in_flight": 1,
+     "done": 320629.8,
+     "ms": 186
+    }
+   ],
+   "nobody_names": [],
+   "nobody_text": "No customer found"
+  },
+  {
+   "header": "Book C-1102",
+   "ms_after_last_key": 492,
+   "names": [
+    "ZZ App Test 7",
+    "ZZ App Test 6",
+    "ZZ App Test 5",
+    "ZZ App Test 4",
+    "ZZ App Test 3",
+    "ZZ App Test 2",
+    "ZZ App Test 1"
+   ],
+   "filter_ok": true,
+   "max_in_flight": 1,
+   "requests": [
+    {
+     "url": "/sales/customers?q=ZZ%20App%20Test&page_size=8",
+     "t": 320638.189,
+     "in_flight": 1,
+     "done": 320638.364,
+     "ms": 175
+    }
+   ],
+   "stale_final": [
+    "ZZ App Test 7"
+   ],
+   "stale_ok": true,
+   "stale_never_replaced": true,
+   "stale_max_in_flight": 1,
+   "stale_requests": [
+    {
+     "url": "/sales/customers?q=ZZ&page_size=8",
+     "t": 320641.093,
+     "in_flight": 1,
+     "done": 320642.706,
+     "ms": 1613
+    },
+    {
+     "url": "/sales/customers?q=ZZ%20App%20Test%207&page_size=8",
+     "t": 320642.707,
+     "in_flight": 1,
+     "done": 320642.803,
+     "ms": 96
+    },
+    {
+     "url": "/sales/customers?q=Qqqq%20Zzzz&page_size=8",
+     "t": 320648.98,
+     "in_flight": 1,
+     "done": 320649.15,
+     "ms": 170
+    }
+   ],
+   "nobody_names": [],
+   "nobody_text": "No customer found"
+  },
+  {
+   "header": "Book C-1102",
+   "ms_after_last_key": 485,
+   "names": [
+    "ZZ App Test 7",
+    "ZZ App Test 6",
+    "ZZ App Test 5",
+    "ZZ App Test 4",
+    "ZZ App Test 3",
+    "ZZ App Test 2",
+    "ZZ App Test 1"
+   ],
+   "filter_ok": true,
+   "max_in_flight": 1,
+   "requests": [
+    {
+     "url": "/sales/customers?q=ZZ%20App%20Test&page_size=8",
+     "t": 320657.561,
+     "in_flight": 1,
+     "done": 320657.731,
+     "ms": 170
+    }
+   ],
+   "stale_final": [
+    "ZZ App Test 7"
+   ],
+   "stale_ok": true,
+   "stale_never_replaced": true,
+   "stale_max_in_flight": 1,
+   "stale_requests": [
+    {
+     "url": "/sales/customers?q=ZZ&page_size=8",
+     "t": 320660.461,
+     "in_flight": 1,
+     "done": 320662.128,
+     "ms": 1667
+    },
+    {
+     "url": "/sales/customers?q=ZZ%20App%20Test%207&page_size=8",
+     "t": 320662.129,
+     "in_flight": 1,
+     "done": 320662.222,
+     "ms": 93
+    },
+    {
+     "url": "/sales/customers?q=Qqqq%20Z&page_size=8",
+     "t": 320667.995,
+     "in_flight": 1,
+     "done": 320668.173,
+     "ms": 178
+    },
+    {
+     "url": "/sales/customers?q=Qqqq%20Zzzz&page_size=8",
+     "t": 320668.611,
+     "in_flight": 1,
+     "done": 320668.772,
+     "ms": 161
+    }
+   ],
+   "nobody_names": [],
+   "nobody_text": "No customer found"
+  }
+ ],
+ "writes_sent": []
+}
