@@ -14,20 +14,27 @@
 - **Words:** English labels inside (the website's words). The cover carries only the day's deity name in Devanagari (§2).
 
 ## 2. Opening screen — the cover (every time the app opens)
-> Owner's decision (Dec 2026) overrides the earlier "20 photos / श्री राम दरबार".
-- **Pictures:** exactly **5 devotional pictures**: Shiv ji, Vishnu ji, Krishna ji, Ram ji, Mata Durga. Full-bleed, aesthetic.
-  - **One per day**, rotating by the phone's date (day number mod 5, the same on every phone that day). The user may swipe to change it; there are no dots and no auto-advance.
+> Owner's decisions: Dec 2026 (5 pictures) and AP-UL, app 1.0.2 (7 pictures + the water hold). Constants: `mobile/src/config.ts`; behaviour and proof: `mobile/qa/apul/README.md`.
+- **Pictures:** exactly **7 devotional pictures**, in order: Mahadev, Shri Vishnu, Shri Krishna, Shri Ram, Maa Durga, **Shri Ram Darbar**, **Shri Hanuman**. Full-bleed, aesthetic.
+  - **One per day**, rotating by the phone's date (day number **mod 7**, the same on every phone that day). The user may swipe to change it (a released swipe > 40 dp); small deity dots sit above the box; no auto-advance.
   - **Use royalty-free or generated images only; never copyrighted photos.** Bundle them in the app at about 1080 × 1920, WebP, ≤ 250 KB each.
-- **Title:** only that deity's name in English, centred near the top. Shiv ji → "Mahadev", Vishnu ji → "Shri Vishnu", Krishna ji → "Shri Krishna", Ram ji → "Shri Ram", Mata Durga → "Maa Durga". **Nothing else is written:** no logo, no company name, no "PIN" label.
-- **Hidden PIN:** there is **no visible box and no keypad**.
-  - An invisible focused input means tapping anywhere brings the phone keyboard up.
-  - Typed digits show nothing: no dots, no vibration.
-  - **Sending:** the digits go to the server (`POST /unlock`, §6) when typing stops for 1.5 s after 6 digits, or at once at the 10th digit (the unlock code is 10 digits). Then they are cleared silently.
+- **Title:** only that deity's name in English, centred near the top. **Nothing else is written:** no logo, no company name, no "PIN" label, no "Link this phone" (removed in AP-UL).
+- **The glass box:** one faint liquid-glass box near the bottom (full width minus 16 dp, 20 dp above the bottom inset, radius 28), about **1.5 inch** tall (`BOX_INCHES` 1.5 → 240 dp, clamped 200–260 dp; dp is 1/160 in, so it is close to, not exactly, 1.5 in on every phone). No text or icon in it; screen readers skip it.
+- **The water hold (unlocking):**
+  - Press and **hold anywhere for 3 s** (`HOLD_MS` 3000): only a faint shimmer runs along the rim while holding.
+  - Then the water flows in and fills the box in **≈ 1.5 s** (`FILL_MS` 1500); a light haptic tick when full.
+  - **Lifting early drains** the water (`DRAIN_MS` 600 from full; a part-filled box drains in its share). A sideways move > 12 dp (`HOLD_CANCEL_DP`) cancels the hold.
+  - No PIN digits count before the box is full: the hidden input does not exist until then.
+  - **Reduce motion:** the same timings, a plain fill (no stream, droplets, bubbles or shimmer).
+- **Hidden PIN (once the box is full, a linked phone):** there is **no visible box for digits and no keypad**.
+  - The hidden input mounts and gets focus, so the phone keyboard comes up. Typed digits show nothing: no dots, no vibration.
+  - **Sending:** the digits go to the server (`POST /unlock`, §6) when typing stops for 1.5 s after 6 digits, or at once at the 10th digit (the unlock code is 10 digits). Fewer than 6 digits are dropped after 5 s.
   - **Right PIN:** Home opens at once.
-  - **Wrong PIN:** nothing visible changes. The digits are cleared silently.
+  - **Wrong PIN:** the keyboard closes and the water drains; nothing else changes. **20 s untouched** (`PIN_OPEN_IDLE_MS` 20000) does the same.
   - **After 5 wrong tries:** the server's own PIN lock (15 minutes) answers every try as wrong. The screen looks exactly the same. A right PIN resets the count.
   - The company code is **never** asked here.
-- **Not linked yet:** the same cover, plus one small "Link this phone" text button at the bottom.
+- **Not linked yet:** the same cover; after the hold and the fill, the **link form** opens (company code + email + PIN, §4) and the box empties behind it.
+- **Every re-open** (lock, background, a fresh start) is a new cover with an empty box: **hold + PIN only**. Company code and email are asked only on the link form.
 
 ## 3. Inside the app (after the right PIN)
 - **Home:** company name, "as of" date and time, and ten headline cards. Tapping a card opens its report.
@@ -50,7 +57,7 @@
 - **Pull to refresh** everywhere. The server caches answers ≤ 3 minutes.
 
 ## 4. Linking a phone (first time only)
-1. On the cover tap "Link this phone".
+1. On the cover hold until the box is full (§2): an unlinked phone opens the link form.
 2. Enter **company code + email + PIN** (LE1, 12.2.4): the person's website email (any case) and their own website staff PIN (an Owner, or a partner with their own PIN).
    - The older body **company code + phone number + PIN** still works (the installed APK v2). Send email **or** phone: both or neither → `422`.
 3. `POST /link` (with a `device_id` and a `device_name`) answers `pending` and a one-time `poll_secret`. The app shows "Waiting for the Owner to approve this phone on the website".
@@ -70,7 +77,7 @@
 
 ## 5. Unlink — and panic
 - **"Unlink this phone" (Settings) depends on who is linked** (`GET /me` → role):
-  - **Owner or Super Admin:** it is the **company panic**. One confirm: "पूरी कंपनी लॉक करें?" → `POST /panic` → answer `200 {"wipe": true}` → wipe everything → the empty cover with only "Link this phone". The server locks the whole company (like the 6-digit lock code) and ends this phone's link.
+  - **Owner or Super Admin:** it is the **company panic**. One confirm: "पूरी कंपनी लॉक करें?" → `POST /panic` → answer `200 {"wipe": true}` → wipe everything → the empty cover (the hold then opens the link form). The server locks the whole company (like the 6-digit lock code) and ends this phone's link.
   - **Every other role:** the normal unlink. Confirm → `POST /unlink` → wipe everything → the empty cover. Nothing is locked.
   - "Wipe everything" = the device key, cached answers and remembered filters.
 - `POST /panic` from a non-Owner / non-Super-Admin link → `403 OWNER_OR_SUPER_ADMIN_ONLY` (the app never sends it for them).
