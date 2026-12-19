@@ -1,0 +1,30 @@
+env: load .env
+env: export EXPO_PACKAGER_HOSTNAME EXPO_PACKAGER_PROXY_URL EXPO_PUBLIC_BACKEND_URL EXPO_TUNNEL_SUBDOMAIN EXPO_USE_FAST_RESOLVER METRO_CACHE_ROOT
+Running 20 checks on your project...
+19/20 checks passed. 1 checks failed. Possible issues detected:
+Use the --verbose flag to see more details about passed checks.
+
+✖ Check that packages match versions required by installed Expo SDK
+
+⚠️ Minor version mismatches
+package                expected  found    
+expo-router            ~58.1.1   58.0.35  
+
+🔧 Patch version mismatches
+package                expected  found    
+expo                   ~58.1.4   58.1.2   
+expo-blur              ~58.0.7   58.0.6   
+expo-file-system       ~58.0.18  58.0.17  
+react-native-worklets  0.13.3    0.13.0   
+
+Changelogs:
+- expo-blur → https://github.com/expo/expo/blob/sdk-58/packages/expo-blur/CHANGELOG.md
+- expo-file-system → https://github.com/expo/expo/blob/sdk-58/packages/expo-file-system/CHANGELOG.md
+- expo-router → https://github.com/expo/expo/blob/sdk-58/packages/expo-router/CHANGELOG.md
+
+5 packages out of date.
+Advice:
+Use 'npx expo install --check' to review and upgrade your dependencies.
+To ignore specific packages, add them to "expo.install.exclude" in package.json. Learn more: https://expo.fyi/dependency-validation
+
+1 check failed, indicating possible issues with the project.

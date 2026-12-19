@@ -1,0 +1,230 @@
+{
+ "360": {
+  "server": "kkt-erp-fork--2bt8g00f.preview.emergentagent.com",
+  "version": "1.0.0",
+  "rows": [
+   [
+    "settings-row-0",
+    "Company | KKT Constructions",
+    286,
+    64,
+    false,
+    true,
+    null
+   ],
+   [
+    "settings-row-0-value",
+    "KKT Constructions",
+    286,
+    18,
+    false,
+    true,
+    null
+   ],
+   [
+    "settings-row-1",
+    "Company code | KK0001",
+    286,
+    65,
+    false,
+    true,
+    null
+   ],
+   [
+    "settings-row-1-value",
+    "KK0001",
+    286,
+    18,
+    false,
+    true,
+    null
+   ],
+   [
+    "settings-row-2",
+    "Linked person | Abhishek \u00b7 Owner",
+    286,
+    65,
+    false,
+    true,
+    null
+   ],
+   [
+    "settings-row-2-value",
+    "Abhishek \u00b7 Owner",
+    286,
+    18,
+    false,
+    true,
+    null
+   ],
+   [
+    "settings-row-3",
+    "This phone | web phone",
+    286,
+    65,
+    false,
+    true,
+    null
+   ],
+   [
+    "settings-row-3-value",
+    "web phone",
+    286,
+    18,
+    false,
+    true,
+    null
+   ],
+   [
+    "settings-row-4",
+    "App version | 1.0.0",
+    286,
+    65,
+    false,
+    true,
+    null
+   ],
+   [
+    "settings-row-4-value",
+    "1.0.0",
+    286,
+    18,
+    false,
+    true,
+    null
+   ],
+   [
+    "settings-row-5",
+    "Server | kkt-erp-fork--2bt8g00f.preview.emergentagent.com",
+    286,
+    83,
+    false,
+    true,
+    null
+   ],
+   [
+    "settings-row-5-value",
+    "kkt-erp-fork--2bt8g00f.preview.emergentagent.com",
+    286,
+    36,
+    false,
+    true,
+    null
+   ]
+  ]
+ },
+ "390": {
+  "server": "kkt-erp-fork--2bt8g00f.preview.emergentagent.com",
+  "version": "1.0.0",
+  "rows": [
+   [
+    "settings-row-0",
+    "Company | KKT Constructions",
+    316,
+    64,
+    false,
+    true,
+    null
+   ],
+   [
+    "settings-row-0-value",
+    "KKT Constructions",
+    316,
+    18,
+    false,
+    true,
+    null
+   ],
+   [
+    "settings-row-1",
+    "Company code | KK0001",
+    316,
+    65,
+    false,
+    true,
+    null
+   ],
+   [
+    "settings-row-1-value",
+    "KK0001",
+    316,
+    18,
+    false,
+    true,
+    null
+   ],
+   [
+    "settings-row-2",
+    "Linked person | Abhishek \u00b7 Owner",
+    316,
+    65,
+    false,
+    true,
+    null
+   ],
+   [
+    "settings-row-2-value",
+    "Abhishek \u00b7 Owner",
+    316,
+    18,
+    false,
+    true,
+    null
+   ],
+   [
+    "settings-row-3",
+    "This phone | web phone",
+    316,
+    65,
+    false,
+    true,
+    null
+   ],
+   [
+    "settings-row-3-value",
+    "web phone",
+    316,
+    18,
+    false,
+    true,
+    null
+   ],
+   [
+    "settings-row-4",
+    "App version | 1.0.0",
+    316,
+    65,
+    false,
+    true,
+    null
+   ],
+   [
+    "settings-row-4-value",
+    "1.0.0",
+    316,
+    18,
+    false,
+    true,
+    null
+   ],
+   [
+    "settings-row-5",
+    "Server | kkt-erp-fork--2bt8g00f.preview.emergentagent.com",
+    316,
+    83,
+    false,
+    true,
+    null
+   ],
+   [
+    "settings-row-5-value",
+    "kkt-erp-fork--2bt8g00f.preview.emergentagent.com",
+    316,
+    36,
+    false,
+    true,
+    null
+   ]
+  ]
+ }
+}

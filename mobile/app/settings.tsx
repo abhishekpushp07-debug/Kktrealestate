@@ -313,6 +313,8 @@ export default function Settings() {
     ["Linked person", me ? `${me.name} · ${me.role}` : "—"],
     ["This phone", deviceName],
     ["App version", Constants.expoConfig?.version ?? "1.0.0"],
+    // P30 (REQ-1794): the server this build talks to (EXPO_PUBLIC_BACKEND_URL, inlined at build time), read-only
+    ["Server", WEBSITE.replace(/^https?:\/\//, "").replace(/\/.*$/, "") || "Not set"],
   ];
   return (
     <View style={styles.screen}>
@@ -337,7 +339,7 @@ export default function Settings() {
               testID={`settings-row-${i}`}
             >
               <Text style={styles.label}>{label}</Text>
-              <Text style={styles.value} numberOfLines={2}>
+              <Text style={styles.value} numberOfLines={2} testID={`settings-row-${i}-value`}>
                 {value}
               </Text>
             </View>

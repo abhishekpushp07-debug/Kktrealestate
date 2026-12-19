@@ -1,14 +1,33 @@
 # Hindu app: checks for a real Android phone
 
+> ## ⚠ FIRST ROUND: LIVE DATA, LOOK ONLY
+> The APK works on the **live server (billpe.com)** with your **real company data**. In this first round, do
+> **NOT** do any of these from the app:
+> **booking, payment, cancel, waiver, transfer, swap, refund.**
+> Also don't press **Confirm**, **Confirm with PIN**, **Send to customer**, **Hold** or **Record payment**, and don't
+> accept a KYC photo (see item 4).
+> Only the read-only device checks below. If a step would change data, stop and skip it.
+
 Some things only show up on a real phone, not in the browser preview. Please go through this list once on your
 Android phone with the APK installed. Tick each box when the result matches. If something looks different, write
 down what you saw next to that item.
 
 **Before you start**
-- Install the latest Hindu APK. Link the phone and get it approved, as usual.
+- Install the latest Hindu APK. Link the phone and get it approved, as usual (see `APK_INSTALL_GUIDE.md`).
 - Keep your PIN handy, plus a second phone or a computer for the website.
-- Use **ZZ App Test** bookings only for anything that changes data. Everything below only looks; nothing is changed
-  unless a step says so.
+- Everything below only looks. Nothing is changed. (The **ZZ App Test** bookings exist only on the test server, not
+  on billpe.com, so on the live app just use any existing booking and only look.)
+
+---
+
+## 0. The app is on the live server
+1. Open Hindu, enter your PIN, open **Settings**.
+
+**Expected:** the line **Server** shows **billpe.com**, and **App version** shows **1.0.1**. If Server shows
+anything else, stop here and tell the builder (see `APK_INSTALL_GUIDE.md`, part E).
+
+- [ ] Server shows billpe.com
+- [ ] App version shows 1.0.1
 
 ---
 
@@ -31,9 +50,11 @@ down what you saw next to that item.
 - [ ] Recent apps shows only the cover
 
 ## 3. Opening and sharing a PDF
-1. Open ZZ App Test 5 (BK-2627-3379) and go down to **Documents**.
+1. Open any existing booking and go down to **Documents**.
 2. Tap **Open** on the statement. Then come back and tap **Share** on the same row.
-3. Open a credit note under **Waivers & credit notes** in the same way.
+   In the phone's share sheet you may press back without sending it. **Don't tap "Send to customer"** (that sends
+   the customer a link).
+3. If that booking has a credit note under **Waivers & credit notes**, open it in the same way (skip if none).
 
 **Expected:** "Open" shows the PDF in the phone's own PDF viewer. "Share" opens the phone's share sheet (WhatsApp, Gmail…) with the PDF attached. The file name has the document number in it.
 
@@ -42,17 +63,28 @@ down what you saw next to that item.
 - [ ] Credit note opens too
 
 ## 4. Camera and gallery for KYC
-1. Open **Sales**, pick a tower and tap a **green (Available)** flat → **Book this flat**.
-2. Pick a customer, tap **Add co-applicant**, then under that co-applicant's KYC tap **Camera**.
-3. Allow the camera the first time, then take a photo. Next, tap **Gallery** and pick a photo.
-4. Press back to leave the wizard. **Do not press Confirm**, so no booking is made.
+**Live round: only up to the camera's own preview. A photo you accept is uploaded at once to that customer's
+real KYC, so don't accept one.**
+1. Open **Sales**, pick a tower and tap a **green (Available)** flat → **Book this flat**. (Opening the wizard saves
+   nothing.)
+2. Search and pick an existing customer who has co-applicants. Under **KYC documents** tap **Camera**.
+3. Allow the camera the first time. Take a photo. The phone's camera now shows its own preview with ✓ / ✗ (or
+   "OK / Retry"). **Tap ✗ / back here. Do not tap ✓.**
+4. Tap **Gallery**: the photo list opens. **Press back without picking a photo.**
+5. Optional: on a second try, answer "Don't allow" to the permission question.
+6. Press back to leave the wizard. **Do not press Next to the end and never press Confirm**, so no booking is made.
 
-**Expected:** the phone asks for camera / photo permission once, in plain words. The photo appears as attached. If you say "Don't allow", the app says "Camera access was not allowed." (or "Photo access was not allowed.") and nothing crashes.
+**Expected:** the phone asks for camera / photo permission once, in plain words. The camera and the photo list open.
+Cancelling comes back to the wizard with nothing uploaded (no "Uploading…" line). If you say "Don't allow", the app
+says "Camera access was not allowed." (or "Photo access was not allowed.") and nothing crashes.
+(The "photo attaches" check is for a later round on a test customer.)
 
-- [ ] Camera photo attaches
-- [ ] Gallery photo attaches
+- [ ] Camera opens and its preview shows; cancelled there
+- [ ] Gallery opens; backed out without picking
 - [ ] "Don't allow" is handled calmly
 - [ ] Left the wizard without booking
+- [ ] (later round, test customer only) Camera photo attaches
+- [ ] (later round, test customer only) Gallery photo attaches
 
 ## 5. PIN and lock after the app goes to the background
 1. Inside the app, press the Home button and wait **10 seconds**. Then open Hindu again.
@@ -66,6 +98,9 @@ down what you saw next to that item.
 - [ ] Company lock: the phone covers itself (optional)
 
 ## 6. Panic unlink (do this last, or on a spare linked phone)
+**Live round:** this locks the **whole live company**: the website and every linked phone, for all your staff, until
+you unlock it with the 10-digit code. Do it only at a quiet time (for example after office hours), with the 10-digit
+code ready. It changes no booking or money.
 1. Open **Settings** → swipe "Swipe to unlink this phone".
 2. As the Owner, the box says **"Lock the whole company?"**. Read it, then tap **Lock**.
 3. Unlock the company from the website with the 10-digit code.
@@ -111,7 +146,7 @@ Press the phone's own back button (or back swipe) on each screen:
 1. With the current Hindu installed (and linked), install the newer APK on top. Don't uninstall first.
 2. Open it.
 
-**Expected:** Android installs it as an **update**. The phone stays linked; only the PIN is asked. If Android says "App not installed" or "conflicts with an existing package", the new APK's **versionCode** was not raised. Every new build must have a higher versionCode than the one on the phone (today: version 1.0.0, versionCode 1). Tell the builder before installing.
+**Expected:** Android installs it as an **update**. The phone stays linked; only the PIN is asked. If Android says "App not installed" or "conflicts with an existing package", the new APK's **versionCode** was not raised. Every new build must have a higher versionCode than the one on the phone (this APK: version 1.0.1, versionCode 2; the earlier test APK, if you ever installed one, was 1.0.0 / versionCode 1). Tell the builder before installing. If Android says the **signature** doesn't match, uninstall the old Hindu first and link again (see `APK_INSTALL_GUIDE.md`, "If an older Hindu is already on the phone").
 
 - [ ] Installed as an update over the old APK
 - [ ] Still linked after the update
