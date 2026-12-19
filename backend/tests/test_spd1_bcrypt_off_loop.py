@@ -1,4 +1,4 @@
-"""SPD1 (REQ-1783): bcrypt never runs on the event loop. A sign-in, PIN check or password change hashes in a worker thread,
+"""SPD1 speed fix (BCR1): bcrypt never runs on the event loop. A sign-in, PIN check or password change hashes in a worker thread,
 so every other request in flight keeps being served (the 10-user tail of booking detail / inventory grid)."""
 
 import ast
