@@ -20,6 +20,7 @@
   - **Use royalty-free or generated images only; never copyrighted photos.** Bundle them in the app at about 1080 × 1920, WebP, ≤ 250 KB each.
 - **Title:** only that deity's name in English, centred near the top. **Nothing else is written:** no logo, no company name, no "PIN" label, no "Link this phone" (removed in AP-UL).
 - **The glass box:** one faint liquid-glass box near the bottom (full width minus 16 dp, 20 dp above the bottom inset, radius 28), about **1.5 inch** tall (`BOX_INCHES` 1.5 → 240 dp, clamped 200–260 dp; dp is 1/160 in, so it is close to, not exactly, 1.5 in on every phone). No text or icon in it; screen readers skip it.
+  - **Look (AP-UI6):** the box is styled as a clear glass water bar with a glowing waterline; the behaviour below is unchanged.
 - **The water hold (unlocking):**
   - Press and **hold anywhere for 3 s** (`HOLD_MS` 3000): only a faint shimmer runs along the rim while holding.
   - Then the water flows in and fills the box in **≈ 1.5 s** (`FILL_MS` 1500); a light haptic tick when full.
