@@ -18,7 +18,7 @@ bearer = HTTPBearer(auto_error=False)
 
 JWT_SECRET = os.environ["JWT_SECRET"]
 JWT_ALG = os.environ.get("JWT_ALGORITHM", "HS256")
-ACCESS_MINUTES = int(os.environ.get("ACCESS_TOKEN_MINUTES", "15"))
+ACCESS_MINUTES = int(os.environ.get("ACCESS_TOKEN_MINUTES") or "15")
 PERM_TTL = 30
 _perm_cache: dict[str, tuple[float, int, dict]] = {}
 _roles_version: dict = {}  # MC1d: per company — company → {"value", "checked"}

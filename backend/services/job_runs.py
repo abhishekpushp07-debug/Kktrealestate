@@ -13,7 +13,7 @@ from services.notify import notify_roles
 
 log = logging.getLogger("jobs")
 _ME = f"{__import__('socket').gethostname()}:{os.getpid()}"
-JOB_DUTY = float(os.environ.get("KKT_JOB_DUTY", "0.5"))
+JOB_DUTY = float(os.environ.get("KKT_JOB_DUTY") or "0.5")
 BUDGET_S = {
     "DAILY_DUES": 600,
     "NIGHTLY_INTEGRITY": 600,

@@ -13,6 +13,8 @@ from pydantic import EmailStr, field_validator
 from core import company_scope as cs
 from core.passwords import (  # noqa: F401 — re-exported for routers.portal/users
     _DUMMY_HASH,
+    ahash_password,
+    averify_password,
     hash_password,
     pwd_ctx,
     validate_password_policy,
@@ -39,7 +41,7 @@ from utils import (
 )
 
 router = APIRouter(prefix="/auth", tags=["auth"])
-REFRESH_DAYS = int(os.environ.get("REFRESH_TOKEN_DAYS", "7"))
+REFRESH_DAYS = int(os.environ.get("REFRESH_TOKEN_DAYS") or "7")
 MAX_FAILED, LOCK_MINUTES, PASSWORD_HISTORY = 5, 15, 5
 
 
@@ -93,7 +95,7 @@ async def _login_event(email: str, ok: bool, request: Request, reason: str = "",
 async def check_password_history(user_id: str, new_pw: str):
     u = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 1, "password_history": 1})
     for h in [u.get("password_hash")] + (u.get("password_history") or []):
-        if h and verify_password(new_pw, h):
+        if h and await averify_password(new_pw, h):
             raise ApiError(
                 422, f"Password was used recently; choose one not among your last {PASSWORD_HISTORY}", "PASSWORD_REUSED"
             )
@@ -103,7 +105,7 @@ async def set_password(user_id: str, new_pw: str, clear_must_change: bool = True
     u = await db.users.find_one({"id": user_id}, {"_id": 0, "password_hash": 1, "password_history": 1})
     history = ([u["password_hash"]] + (u.get("password_history") or []))[:PASSWORD_HISTORY]
     upd = {
-        "password_hash": hash_password(new_pw),
+        "password_hash": await ahash_password(new_pw),
         "password_history": history,
         "failed_attempts": 0,
         "locked_until": None,
@@ -328,7 +330,7 @@ async def login(body: LoginIn, request: Request, response: Response):
             user.get("company_id")
         )  # MC1: the rest of sign-in runs as the user's company
     if not user or not user.get("is_active"):
-        verify_password(body.password, _DUMMY_HASH)  # constant-time: same bcrypt cost as a real verify
+        await averify_password(body.password, _DUMMY_HASH)  # constant-time: same bcrypt cost as a real verify
         await _login_event(email, False, request, "invalid_credentials")
         raise ApiError(401, "Invalid email or password", "INVALID_CREDENTIALS")
     from services.owner_bootstrap import demo_login_allowed
@@ -344,7 +346,7 @@ async def login(body: LoginIn, request: Request, response: Response):
             f"Account locked due to repeated failed attempts. Try again after {LOCK_MINUTES} minutes.",
             "ACCOUNT_LOCKED",
         )
-    if not verify_password(body.password, user["password_hash"]):
+    if not await averify_password(body.password, user["password_hash"]):
         res = await db.users.find_one_and_update(
             {"id": user["id"]},
             {"$inc": {"failed_attempts": 1}},
@@ -514,7 +516,7 @@ async def save_preferences(body: PreferencesIn, user: dict = Depends(get_current
 @router.post("/change-password")
 async def change_password(body: ChangePasswordIn, request: Request, user: dict = Depends(get_current_user)):
     full = await db.users.find_one({"id": user["id"]}, {"_id": 0, "password_hash": 1})
-    if not verify_password(body.current_password, full["password_hash"]):
+    if not await averify_password(body.current_password, full["password_hash"]):
         raise ApiError(400, "Current password is incorrect", "INVALID_CREDENTIALS")
     await check_password_history(user["id"], body.new_password)
     await set_password(user["id"], body.new_password)
@@ -587,7 +589,7 @@ async def mfa_disable(body: MfaDisableIn, request: Request, user: dict = Depends
     full = await db.users.find_one(
         {"id": user["id"]}, {"_id": 0, "password_hash": 1, "mfa_secret": 1, "mfa_enabled": 1}
     )
-    if not verify_password(body.password, full["password_hash"]):
+    if not await averify_password(body.password, full["password_hash"]):
         raise ApiError(400, "Password is incorrect", "INVALID_CREDENTIALS")
     if full.get("mfa_enabled") and not (body.code and pyotp.TOTP(full["mfa_secret"]).verify(body.code, valid_window=1)):
         raise ApiError(400, "Valid authentication code required", "MFA_INVALID")

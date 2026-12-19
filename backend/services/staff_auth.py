@@ -1,10 +1,9 @@
 """B3 (REQ-931…972): company code, staff phone + PIN rules, Owner / Super Admin special powers. Leaf service."""
 
-import asyncio
 import re
 from datetime import UTC, datetime, timedelta
 
-from core.passwords import _DUMMY_HASH, hash_password, verify_password
+from core.passwords import _DUMMY_HASH, hash_password, run_bcrypt, verify_password
 from db import db
 from utils import ApiError
 
@@ -67,9 +66,14 @@ def verify_pin(pin: str, hashed: str | None) -> bool:
     return verify_password(pin or "", hashed or _DUMMY_HASH) and bool(hashed)  # constant cost when there is no hash
 
 
+async def ahash_pin(pin: str) -> str:
+    """SPD1: hashing a PIN off the event loop too (bcrypt ~220 ms)."""
+    return await run_bcrypt(hash_pin, pin)
+
+
 async def averify_pin(pin: str, hashed: str | None) -> bool:
     """PN1: the same check in a worker thread — bcrypt (~220 ms) releases the GIL, so the API's loop keeps serving."""
-    return await asyncio.to_thread(verify_pin, pin, hashed)
+    return await run_bcrypt(verify_pin, pin, hashed)
 
 
 async def company_by_code(code: str | None) -> dict | None:

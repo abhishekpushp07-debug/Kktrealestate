@@ -309,7 +309,7 @@ async def respond(
     filename="report",
     landscape=False,
 ):
-    REPORT_VIEW_MAX = int(os.environ.get("REPORT_VIEW_MAX", "2000"))
+    REPORT_VIEW_MAX = int(os.environ.get("REPORT_VIEW_MAX") or "2000")
     if fmt in ("csv", "pdf") and getattr(request.state, "perm_code", "").startswith("reports."):
         exp = request.state.perm_code.rsplit(".", 1)[0] + ".export"
         if exp not in request.state.perms:
@@ -658,7 +658,7 @@ async def outstanding(
 
     from services import ttlcache
 
-    REPORT_VIEW_MAX = int(os.environ.get("REPORT_VIEW_MAX", "2000"))
+    REPORT_VIEW_MAX = int(os.environ.get("REPORT_VIEW_MAX") or "2000")
     KEYS = (
         "raised_paise",
         "paid_paise",

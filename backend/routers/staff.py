@@ -12,7 +12,7 @@ from pymongo.errors import DuplicateKeyError
 from core import company_scope as cs
 from db import db
 from deps import create_access_token, enforce_rate_limit, get_current_user
-from routers.auth import RT_COOKIE, _hash_token, _login_event, _mfa_policy_requires, _token_response, hash_password
+from routers.auth import RT_COOKIE, _hash_token, _login_event, _mfa_policy_requires, _token_response, ahash_password
 from services import emergency_lock as EL
 from services import staff_auth as S
 from utils import ApiError, StrictModel, base_doc, client_ip, new_id, now_iso, write_audit
@@ -73,7 +73,7 @@ async def request_access(body: RequestIn, request: Request):
     if await db.staff_requests.count_documents({"company_id": cid, "status": "pending"}) >= S.PENDING_CAP:
         raise ApiError(429, S.TOO_MANY, "RATE_LIMITED")
     doc = {"id": new_id(), "company_id": cid, "user_id": new_id(), "name": body.name.strip(), "phone": phone,
-           "pin_hash": S.hash_pin(body.pin), "status": "pending", "ip": ip,
+           "pin_hash": await S.ahash_pin(body.pin), "status": "pending", "ip": ip,
            "user_agent": request.headers.get("user-agent", "")[:300], "created_at": now_iso()}  # fmt: skip
     try:
         await db.staff_requests.insert_one(dict(doc))
@@ -219,7 +219,7 @@ async def first_pin(body: FirstPinIn, request: Request, response: Response):
 
 
 async def _save_pin(user_id: str, pin: str, temp: bool, phone: str | None = None, keep_rt: str | None = None):
-    upd = {"pin_hash": S.hash_pin(pin), "pin_temp": temp, "pin_failed": 0, "pin_locked_until": None,
+    upd = {"pin_hash": await S.ahash_pin(pin), "pin_temp": temp, "pin_failed": 0, "pin_locked_until": None,
            "pin_changed_at": now_iso(), "updated_at": now_iso()}  # fmt: skip
     if phone:
         upd["pin_phone"] = phone
@@ -368,7 +368,7 @@ async def approve(req_id: str, body: ApproveIn, request: Request, user: dict = D
     doc = {**base_doc(user, cid), "id": req["user_id"], "name": req["name"], "email": S.staff_email(req["phone"], cid),
            "phone": req["phone"], "pin_phone": req["phone"], "pin_hash": req["pin_hash"], "pin_temp": False,
            "role_id": role["id"], "role_ids": [role["id"]], "project_scope": body.project_scope or ["*"],
-           "password_hash": hash_password(secrets.token_urlsafe(32)), "must_change_password": False,
+           "password_hash": await ahash_password(secrets.token_urlsafe(32)), "must_change_password": False,
            "mfa_enabled": False, "password_history": [], "failed_attempts": 0, "locked_until": None,
            "login_kind": "phone", "staff_request_id": req["id"]}  # fmt: skip
     try:

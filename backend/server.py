@@ -148,7 +148,7 @@ logging.getLogger("uvicorn.access").disabled = True
 for _n in ("httpx", "httpcore"):  # 5S S7: one INFO line per outbound call (storage, email) carried full URLs
     logging.getLogger(_n).setLevel(logging.WARNING)
 logger = logging.getLogger("kkt")
-VERSION = "12.2.2"
+VERSION = "12.2.3"
 
 STATUS_CODES = {
     400: "BAD_REQUEST",
@@ -523,7 +523,7 @@ async def _warm_reports():
         logger.warning("[startup] report warm-up failed", exc_info=True)
     STARTUP["steps"]["warm_reports"] = f"{time.perf_counter() - t0:.1f}s"
     gc.collect()
-    th = [int(x) for x in os.environ.get("KKT_GC_THRESHOLD", "20000,20,20").split(",")]
+    th = [int(x) for x in (os.environ.get("KKT_GC_THRESHOLD") or "20000,20,20").split(",")]
     gc.set_threshold(*th)  # 3I: fewer, cheaper young passes; a full pass over big report caches is rare
     gc.freeze()  # 3I: long-lived startup objects leave the GC's scans, so a gen-2 pass no longer stalls a report
 
@@ -564,7 +564,7 @@ async def lifespan(app: FastAPI):
         return
     if STARTUP["db"] == "ok":
         try:
-            await asyncio.wait_for(ensure_indexes(), timeout=float(os.environ.get("INDEX_BUDGET_S", "30")))
+            await asyncio.wait_for(ensure_indexes(), timeout=float(os.environ.get("INDEX_BUDGET_S") or "30"))
             logger.info("[startup] indexes ensured in %.2fs", time.perf_counter() - t0)
         except asyncio.TimeoutError:
             logger.warning("[startup] index budget exceeded; finishing index creation in background")
@@ -977,7 +977,7 @@ def _health_payload(ping):
         "transaction_mode": UOW_STATE["mode"],
         "transactions_supported": UOW_STATE["transactions"],
         "db_pool": {"max": POOL["maxPoolSize"], "min": POOL["minPoolSize"]},  # 3IR REQ-426 (no secrets)
-        "workers": os.environ.get("WEB_CONCURRENCY", "1"),
+        "workers": os.environ.get("WEB_CONCURRENCY") or "1",
         "pid": os.getpid(),
         "runtime": {k: _RT[k] for k in ("workers", "reload")},  # 5S: what production really runs (start command)
         "disk_free_pct": _disk_free_pct(),
@@ -1015,7 +1015,7 @@ async def ready():
         "ready": ping is not None and STARTUP["essential_done"] and expected_mode_ok(),  # REQ-428
         "db": STARTUP["db"],
         "startup": {"phase": STARTUP["phase"], "done": STARTUP["done"]},
-        "workers_hint": os.environ.get("WEB_CONCURRENCY", "1"),
+        "workers_hint": os.environ.get("WEB_CONCURRENCY") or "1",
         "transaction_mode": UOW_STATE["mode"],
     }
     return body if body["ready"] else JSONResponse(body, status_code=503)
@@ -1228,7 +1228,7 @@ async def _tracemalloc_loop():
     """KKT_TRACEMALLOC=1 profiling aid: after warm-up, log RSS, cache sizes and the top allocation growth every 60 s."""
     while not STARTUP.get("done"):
         await asyncio.sleep(5)
-    tracemalloc.start(int(os.environ.get("KKT_TRACEMALLOC_DEPTH", "1")))
+    tracemalloc.start(int(os.environ.get("KKT_TRACEMALLOC_DEPTH") or "1"))
     base = tracemalloc.take_snapshot()
     from reports_v3 import customers as _cu
     from services import ttlcache as _tc
@@ -1263,7 +1263,7 @@ async def _memory_loop():
     """Phase J.2: decoded-document cycles (cursor batches, request scopes) linger until gen-2 GC; collect + trim
     every KKT_GC_EVERY_S (3I: 120 s — a 20 s gen-2 pass stalled report opens; startup objects are gc.freeze()d).
     """
-    every = float(os.environ.get("KKT_GC_EVERY_S", "120"))
+    every = float(os.environ.get("KKT_GC_EVERY_S") or "120")
     while True:
         await asyncio.sleep(every)
         await asyncio.to_thread(_trim_memory)

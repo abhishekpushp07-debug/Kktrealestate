@@ -4,7 +4,7 @@ from pydantic import EmailStr, field_validator
 from db import db
 from deps import require, require_any
 from models_out import UsersOut, UsersOutPage
-from routers.auth import hash_password, set_password, validate_password_policy
+from routers.auth import ahash_password, set_password, validate_password_policy
 from utils import (
     ApiError,
     ListParams,
@@ -117,7 +117,7 @@ async def create_user(body: UserCreate, request: Request, user: dict = Depends(r
         "role_id": role_ids[0] if role_ids else None,
         "role_ids": role_ids,
         "project_scope": body.project_scope,
-        "password_hash": hash_password(body.password),
+        "password_hash": await ahash_password(body.password),
         "must_change_password": body.must_change_password,
         "mfa_enabled": False,
         "password_history": [],

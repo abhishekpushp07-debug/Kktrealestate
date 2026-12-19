@@ -6,7 +6,7 @@ import os
 from fastapi import Request
 
 TRUSTED_PROXY_HOPS = int(
-    os.environ.get("TRUSTED_PROXY_HOPS", "2")
+    os.environ.get("TRUSTED_PROXY_HOPS") or "2"
 )  # B3-r1: entries our ingress appends after the client
 CF_NETS = [ipaddress.ip_network(n) for n in (  # https://www.cloudflare.com/ips (2026-11-30)
     "173.245.48.0/20", "103.21.244.0/22", "103.22.200.0/22", "103.31.4.0/22", "141.101.64.0/18", "108.162.192.0/18",

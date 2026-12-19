@@ -3,8 +3,8 @@ A Mongo ExecutionTimeout is turned into 503 QUERY_TIMEOUT + Retry-After: 5 by th
 
 import os
 
-SEARCH_MS = int(os.environ.get("QUERY_BUDGET_SEARCH_MS", "5000"))
-REPORT_MS = int(os.environ.get("QUERY_BUDGET_REPORT_MS", "20000"))
+SEARCH_MS = int(os.environ.get("QUERY_BUDGET_SEARCH_MS") or "5000")
+REPORT_MS = int(os.environ.get("QUERY_BUDGET_REPORT_MS") or "20000")
 
 
 def agg(coll, pipeline, budget_ms: int = REPORT_MS):

@@ -11,7 +11,7 @@ from datetime import datetime, timedelta, timezone
 from pymongo.errors import DuplicateKeyError
 
 from core import company_scope as cs
-from core.passwords import hash_password
+from core.passwords import ahash_password
 from db import db
 from services import company_template as T
 from services import staff_auth as S
@@ -146,7 +146,7 @@ async def start(b: dict, ip: str) -> dict:
     now = datetime.now(timezone.utc)
     rid = new_id()
     doc = {"id": rid, **{k: v[k] for k in ("company_name", "state", "full_name", "phone", "email", "code")},
-           "pin_hash": S.hash_pin(v["pin"]), "code_hash": _h(code), "tries": 0, "done": False, "ip": ip,
+           "pin_hash": await S.ahash_pin(v["pin"]), "code_hash": _h(code), "tries": 0, "done": False, "ip": ip,
            "created_dt": now, "expires_dt": now + timedelta(minutes=CODE_MINUTES)}  # fmt: skip
     await db.signup_requests.insert_one(doc)
     html = (f"<p>Your BillPe code is <b>{code}</b>.</p><p>It works for {CODE_MINUTES} minutes. "
@@ -221,7 +221,7 @@ async def create_company(req: dict, ip: str) -> dict:
             owner = {**base_doc(None, cid), "id": uid, "name": req["full_name"], "email": req["email"],
                      "verified_email": req["email"], "phone": req["phone"], "pin_phone": req["phone"],
                      "pin_hash": req["pin_hash"], "pin_temp": False, "role_id": sa["id"], "role_ids": [sa["id"]],
-                     "project_scope": ["*"], "password_hash": hash_password(secrets.token_urlsafe(32)),
+                     "project_scope": ["*"], "password_hash": await ahash_password(secrets.token_urlsafe(32)),
                      "must_change_password": False, "mfa_enabled": False, "password_history": [],
                      "failed_attempts": 0, "locked_until": None, "login_kind": "phone",
                      "is_company_owner": True, "is_demo": False}  # fmt: skip
@@ -299,7 +299,7 @@ async def confirm_owner_reset(tok: str, pin: str, pin_confirm: str, ip: str) -> 
 
 
 async def end_sessions_and_set_pin(user_id: str, pin: str, temp: bool) -> None:
-    upd = {"pin_hash": S.hash_pin(pin), "pin_temp": temp, "pin_failed": 0, "pin_locked_until": None,
+    upd = {"pin_hash": await S.ahash_pin(pin), "pin_temp": temp, "pin_failed": 0, "pin_locked_until": None,
            "pin_changed_at": now_iso(), "updated_at": now_iso()}  # fmt: skip
     await db.users.update_one({"id": user_id}, {"$set": upd, "$inc": {"session_epoch": 1}})
     await db.refresh_tokens.update_many({"user_id": user_id, "revoked": False},

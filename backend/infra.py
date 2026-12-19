@@ -177,7 +177,7 @@ def _route_key(request: Request) -> str:
     return f"{request.method} {route_template(request)}"
 
 
-REQUEST_TIMEOUT_S = float(os.environ.get("REQUEST_TIMEOUT_S", "60"))
+REQUEST_TIMEOUT_S = float(os.environ.get("REQUEST_TIMEOUT_S") or "60")
 LONG_JOB_PATHS = {"/api/admin/reseed"}  # wipe + full seed: cancelling it at 60 s would leave a half-wiped DB
 
 
