@@ -1,0 +1,128 @@
+{
+ "iteration": 93,
+ "phase": "APQ5",
+ "passed": 14,
+ "failed": 0,
+ "flaky": 1,
+ "bugs": [],
+ "action_items": [
+  {
+   "type": "note",
+   "severity": "low",
+   "detail": "apq-jrn1114-calm-network is flaky: 429s appear only when it runs right after other checks (shared rate-limit window); clean on isolated rerun."
+  },
+  {
+   "type": "note",
+   "severity": "low",
+   "detail": "Phones linked then revoked: owner and nop5 /me -> 401 after revoke. No KKT data written; no Confirm/PIN on writes."
+  }
+ ],
+ "retest_needed": true,
+ "checks": [
+  {
+   "criterion": "JRN-1158: Home small elements",
+   "name": "apq5-home-small-elements",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "360/390/412: home-folder-money-figure-hold and -cash-figure-hold >=44px tall; every pressable on Home has testID + label + >=44px (switches count hitSlop 8 = +16). FAILS []"
+  },
+  {
+   "criterion": "JRN-1159/1160/1161/1162: Who search, stale, empty, header",
+   "name": "apq5-who-search-filters",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Header 'Book C-1102' on direct link; request q=ZZ%20App%20Test&page_size=8; list only ZZ App Test names 336 ms after last key (runs 2-3 instantly, same term); stale ZZ -> 'ZZ App Test 7' ends ['ZZ App Test 7']; max in flight 1; 'Qqqq Zzzz' -> 'No customer found', 0 rows; writes []"
+  },
+  {
+   "criterion": "JRN-1162 + JRN-1115: wizard direct link",
+   "name": "apq-jrn1115-wizard-direct-link-flat",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Header asserted 'Book C-1102'; Confirm summary 'Flat C-1102 Customer ZZ App Test 7 ...'; Confirm not pressed; writes []"
+  },
+  {
+   "criterion": "Regression: iteration_92 apq-* JRN-1111",
+   "name": "apq-jrn1111-waiver-approve-own",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "ZZ5 waivers WV-0106 Cancelled/0107 Approved/0108 Rejected, no Approve control"
+  },
+  {
+   "criterion": "Regression: iteration_92 apq-* JRN-1113",
+   "name": "apq-jrn1113-flat-label-follows",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "BK-3380 C-1103, BK-3381 C-1202"
+  },
+  {
+   "criterion": "Regression: iteration_92 apq-* JRN-1114",
+   "name": "apq-jrn1114-calm-network",
+   "lane": "browser",
+   "status": "flaky",
+   "evidence": "Run 1 (right after 6 back-to-back checks): round 3 got 3x 429 (reports/prj-1, cus-1, sales/projects). Rerun after 90 s pause: 135 requests, 0 429/5xx, 0 dup, 0 writes."
+  },
+  {
+   "criterion": "Regression: iteration_92 apq-* JRN-1116 (hitSlop counted)",
+   "name": "apq-jrn1116-layout-phone-widths",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "11 screens x 360/390/412: SMALL {} FAILS []; Home also has no element without testID"
+  },
+  {
+   "criterion": "Regression: iteration_92 apq-* JRN-1117",
+   "name": "apq-jrn1117-plain-english-states",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "not-found/empty/refused/offline all plain English"
+  },
+  {
+   "criterion": "Regression: iteration_92 apq-* P5 hidden for NoP5 (ruling: booking 3 totals allowed)",
+   "name": "apq-nop5-no-p5-anywhere",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "Home, actions sheet, bookings list, flat card, Present, report/universal/catalog routes: HITS [] WRITES []"
+  },
+  {
+   "criterion": "Regression: iteration_92 apq-* Actions sheet AGR1",
+   "name": "apq-actions-sheet-agr1-no-writes",
+   "lane": "browser",
+   "status": "passed",
+   "evidence": "9 action states plain; POSTS []"
+  },
+  {
+   "criterion": "Regression: iteration_92 apq-* twins",
+   "name": "test_tscheck_apq_twins.py::test_bookings_flat_follows_transfer",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "5 passed in 1.10s"
+  },
+  {
+   "criterion": "Regression: iteration_92 apq-* twins",
+   "name": "test_tscheck_apq_twins.py::test_booking_paid_due_and_payments_equal_website",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "passed"
+  },
+  {
+   "criterion": "Regression: iteration_92 apq-* twins",
+   "name": "test_tscheck_apq_twins.py::test_home_report_figures_equal_website",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "passed"
+  },
+  {
+   "criterion": "Regression: iteration_92 apq-* twins",
+   "name": "test_tscheck_apq_twins.py::test_nop5_sees_no_p5",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "nop5 /me lacks reports.cash_vs_account.view; catalog has no P5"
+  },
+  {
+   "criterion": "Regression: iteration_92 apq-* twins (updated per ruling)",
+   "name": "test_tscheck_apq_twins.py::test_nop5_booking_read_has_no_p5_total",
+   "lane": "backend",
+   "status": "passed",
+   "evidence": "GET /sales/bookings/0014e897 as nop5 -> 200 with three_totals (allowed per FORK_START_HERE \u00a76)"
+  }
+ ]
+}

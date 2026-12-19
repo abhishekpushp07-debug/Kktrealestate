@@ -163,3 +163,17 @@
 - **Commits**: e11fe6a3 (tag phase-aplc-r1), c84fda33 (phase-apq1), 7c02f5bb (phase-apq2), 0e0142a2 + 029b593c (phase-apq3), 9fb860e9 (phase-apq)
 - **Changes**: own-waiver Approve greyed (/me.user_id); api.ts lane of 3 in flight + shared identical GETs; Home asks only shown figures (folder-only on open); waivers read only with the right; wizard Confirm flat from /sales/flats/{id}/card on a direct link; chips/segments 44, Fit target, labels (Settings, sheet backdrop Close, reduce-motion switch); empty/loading/offline words; Reanimated web easing warning removed; transfer grid chunked mount; PHONE_CHECKLIST.md
 - **Open**: JRN-1112/1103 declared; JRN-1113 stale ZZ 6/7 labels (server repair); Q-1677 plan −15 % (−30 % target); Q-1680 Home→report 5.77 % one run; server project photo 503
+
+## AP-Q5 — three small fixes from e2e iteration_92 (tag phase-apq5)
+- **Commit**: aa414f7db9700b39d171028b2a6c24bf751889ca
+- **Date**: 2026-12-19
+- **Changes**: Fit long-press figure box ≥ 44 px (padding taken back by a negative margin, layout identical) + testID `<id>-hold` + label/hint (were the 2 unnamed 29 px Home elements: Money/Cash folder figures); Who search used `?search=` (ignored by the server) → `?q=`, 300 ms pause, one search in flight, stale answer dropped, "No customer found"; wizard header `Book <flat>` from the /card read on a direct link
+- **Files modified**: src/fit.tsx, src/book/Who.tsx, app/book/[fid].tsx, app/home.tsx, qa/apq5/*
+- **Web files referenced**: none (server openapi /sales/customers params, docs/owner-app/README §15)
+
+## P30 — test APK readiness (tag phase-p30)
+- **Commit**: 221a7ab660153b4b83ebcfcb3086eacdfa440b09
+- **Date**: 2026-12-19
+- **Changes**: app.json version 1.0.1 / versionCode 2; Settings row "Server" (host of EXPO_PUBLIC_BACKEND_URL) + value testIDs; qa/APK_INSTALL_GUIDE.md; PHONE_CHECKLIST live-data warning, item 0, live-safe items 3/4/6/9; expo config OK, expo-doctor 19/20 (patch drift only, not changed)
+- **Finding**: build env = published env (Emergent docs), mobile/.env not in git, recorded prod value billpe.com; not provable from here → Settings Server check gates the owner
+- **Files modified**: app.json, app/settings.tsx, qa/APK_INSTALL_GUIDE.md, qa/PHONE_CHECKLIST.md, qa/p30/*
