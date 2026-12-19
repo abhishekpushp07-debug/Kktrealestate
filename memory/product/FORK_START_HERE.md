@@ -191,6 +191,7 @@ Each was gated: full suite + merge_check FRONTEND == HEAD + an OB2 backup; the b
 - **Flaky tests are root-caused**, never retried away. A test that waits for quiet must hit its cap as a FAIL.
 
 ## 6. Key rulings already made (don't re-litigate)
+- **Booking-level P5 (orchestrator, 2026-12-19, from e2e iteration_92 BUG-APQ-1):** a booking's three totals (Total deal value, Total agreement value, **Total P5 mode**) and its P5/Account split are part of the booking for anyone who can read the booking (sales.booking.view). That is the owner's 3J rule ("every record shows three totals"; the sales person sets the P5 mode / Account split at booking), and the website does the same. The P5 right `reports.cash_vs_account.view` gates the REPORTS (P5 vs Account families, Universal book, FIN P5 lines), and those scans pass. The app shows what the route returns (ruling B). Not a leak: declare it to every tester. Changing it is an owner decision, never a test fix.
 - **P5 ruling B:** routes decide; the app shows exactly what each route returns; Present mode never shows P5.
 - **The PIN stamp** (≤ 120 s, one per attempt that reaches the handler; an out-of-scope attempt also spends it):
   - booking create, payments + cheque clear/bounce/reverse, cancel, agreement signed/correct, other-charges demand, transfer, swap, complete, refund pay, waiver approve, **waiver cancel (always)**, **a waiver request when the website self-approves it (`_is_owner`)**.
