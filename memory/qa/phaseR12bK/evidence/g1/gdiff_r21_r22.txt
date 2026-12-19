@@ -1,0 +1,214 @@
+known-noisy paths skipped: 0 (0 values incl. expected pending-cheques order) - None
+DIFF $./api/bootstrap.body.me.last_login_at: "2026-12-18T23:03:51.793133+00:00" -> "2026-12-18T23:02:47.011663+00:00"
+DIFF $./api/dashboard/widgets.body.construction[5].next_milestone: "Foundation" -> null
+DIFF $./api/home/bundle.body.widgets.construction.data.towers[1].pct: 0 -> null
+DIFF $./api/home/bundle.body.widgets.construction.data.towers[1].total: 11 -> 0
+DIFF $./api/home/bundle.body.widgets.next_milestone.data.towers[1].active_bookings: missing in new
+DIFF $./api/home/bundle.body.widgets.next_milestone.data.towers[1].bookings: missing in new
+DIFF $./api/home/bundle.body.widgets.next_milestone.data.towers[1].expected: missing in new
+DIFF $./api/home/bundle.body.widgets.next_milestone.data.towers[1].stage: "Foundation" -> null
+DIFF $./api/home/bundle.body.widgets.next_milestone.data.towers[1].stages_total: 11 -> 0
+DIFF $./api/home/bundle?period=fy.body.widgets.construction.data.towers[1].pct: 0 -> null
+DIFF $./api/home/bundle?period=fy.body.widgets.construction.data.towers[1].total: 11 -> 0
+DIFF $./api/home/bundle?period=fy.body.widgets.next_milestone.data.towers[1].active_bookings: missing in new
+DIFF $./api/home/bundle?period=fy.body.widgets.next_milestone.data.towers[1].bookings: missing in new
+DIFF $./api/home/bundle?period=fy.body.widgets.next_milestone.data.towers[1].expected: missing in new
+DIFF $./api/home/bundle?period=fy.body.widgets.next_milestone.data.towers[1].stage: "Foundation" -> null
+DIFF $./api/home/bundle?period=fy.body.widgets.next_milestone.data.towers[1].stages_total: 11 -> 0
+DIFF $./api/projects.body.items[3].card.next: {"percent": 0, "stage": "Foundation", "tower": "Orion"} -> null
+DIFF $./api/projects.body.items[3].card.towers[0].next_stage: "Foundation" -> null
+DIFF $./api/projects.body.items[3].card.towers[0].stage_n: 11 -> 0
+DIFF $.inv/hold-register.body.as_of: "2026-12-18T23:03:55.677944+00:00" -> "2026-12-18T23:02:51.134737+00:00"
+DIFF $.project[3].body.blocks[0].construction_stages: missing in new
+DIFF $.project[3].body.blocks[0].milestones: missing in new
+DIFF $.project[3].body.card.next: {"percent": 0, "stage": "Foundation", "tower": "Orion"} -> null
+DIFF $.project[3].body.card.towers[0].next_stage: "Foundation" -> null
+DIFF $.project[3].body.card.towers[0].stage_n: 11 -> 0
+DIFF $.v3/construction-vs-plan.body.count: 86 -> 75
+DIFF $.v3/construction-vs-plan.body.options.project: 4 rows -> 3 rows
+DIFF $.v3/construction-vs-plan.body.options.tower: 9 rows -> 8 rows
+DIFF $.v3/construction-vs-plan.body.options.tower[1].label: "Orion" -> "Tower A"
+DIFF $.v3/construction-vs-plan.body.options.tower[1].value: "Orion" -> "Tower A"
+DIFF $.v3/construction-vs-plan.body.options.tower[2].label: "Tower A" -> "TOWER B"
+DIFF $.v3/construction-vs-plan.body.options.tower[2].value: "Tower A" -> "TOWER B"
+DIFF $.v3/construction-vs-plan.body.options.tower[3].label: "TOWER B" -> "Tower B"
+DIFF $.v3/construction-vs-plan.body.options.tower[3].value: "TOWER B" -> "Tower B"
+DIFF $.v3/construction-vs-plan.body.options.tower[4].label: "Tower B" -> "Tower C"
+DIFF $.v3/construction-vs-plan.body.options.tower[4].value: "Tower B" -> "Tower C"
+DIFF $.v3/construction-vs-plan.body.options.tower[5].label: "Tower C" -> "tscheck-a4 Tower"
+DIFF $.v3/construction-vs-plan.body.options.tower[5].value: "Tower C" -> "tscheck-a4 Tower"
+DIFF $.v3/construction-vs-plan.body.options.tower[6].label: "tscheck-a4 Tower" -> "Villa Block P (Premium)"
+DIFF $.v3/construction-vs-plan.body.options.tower[6].value: "tscheck-a4 Tower" -> "Villa Block P (Premium)"
+DIFF $.v3/construction-vs-plan.body.options.tower[7].label: "Villa Block P (Premium)" -> "Villa Block V"
+DIFF $.v3/construction-vs-plan.body.options.tower[7].value: "Villa Block P (Premium)" -> "Villa Block V"
+DIFF $.v3/construction-vs-plan.body.rows: 86 rows -> 75 rows
+DIFF $.v3/construction-vs-plan.body.rows[10]._legacy_link: "/payments/demands?block_id=8c8d8d49-1575-45d7-86b0-70f09cc71917&stage_id=892b47c6-35c7-42e2-bbca-5734bd291f76" -> "/payments/demands?block_id=19ba7fa1-03f6-4b4a-b594-20d7afc35e2f&stage_id=ba6ca590-d909-4985-b032-d055d5ddde0d"
+DIFF $.v3/construction-vs-plan.body.rows[10].completed_on: null -> "2026-11-23"
+DIFF $.v3/construction-vs-plan.body.rows[10].project: "Ye" -> "Veena Vatika"
+DIFF $.v3/construction-vs-plan.body.rows[10].stage: "1. Foundation \u2190 next" -> "1. Booking"
+DIFF $.v3/construction-vs-plan.body.rows[10].status: "Pending" -> "Completed"
+DIFF $.v3/construction-vs-plan.body.rows[10].tower: "Orion" -> "TOWER B"
+DIFF $.v3/construction-vs-plan.body.rows[11]._legacy_link: "/payments/demands?block_id=8c8d8d49-1575-45d7-86b0-70f09cc71917&stage_id=6f511590-e9a7-48a0-a6a4-909e8c2237aa" -> "/payments/demands?block_id=19ba7fa1-03f6-4b4a-b594-20d7afc35e2f&stage_id=a840b62d-9e0e-4250-807d-490325d84108"
+DIFF $.v3/construction-vs-plan.body.rows[11].completed_on: null -> "2026-11-23"
+DIFF $.v3/construction-vs-plan.body.rows[11].project: "Ye" -> "Veena Vatika"
+DIFF $.v3/construction-vs-plan.body.rows[11].stage: "2. Plinth" -> "2. Excavation"
+DIFF $.v3/construction-vs-plan.body.rows[11].status: "Pending" -> "Completed"
+DIFF $.v3/construction-vs-plan.body.rows[11].tower: "Orion" -> "TOWER B"
+DIFF $.v3/construction-vs-plan.body.rows[12]._legacy_link: "/payments/demands?block_id=8c8d8d49-1575-45d7-86b0-70f09cc71917&stage_id=5000a603-f90c-4059-a6c9-2f20f5820862" -> "/payments/demands?block_id=19ba7fa1-03f6-4b4a-b594-20d7afc35e2f&stage_id=5000a603-f90c-4059-a6c9-2f20f5820862"
+DIFF $.v3/construction-vs-plan.body.rows[12].completed_on: null -> "2026-11-23"
+DIFF $.v3/construction-vs-plan.body.rows[12].project: "Ye" -> "Veena Vatika"
+DIFF $.v3/construction-vs-plan.body.rows[12].status: "Pending" -> "Completed"
+DIFF $.v3/construction-vs-plan.body.rows[12].tower: "Orion" -> "TOWER B"
+DIFF $.v3/construction-vs-plan.body.rows[13]._legacy_link: "/payments/demands?block_id=8c8d8d49-1575-45d7-86b0-70f09cc71917&stage_id=2e42f64a-ba38-4454-aebe-ddae10fab70a" -> "/payments/demands?block_id=19ba7fa1-03f6-4b4a-b594-20d7afc35e2f&stage_id=f9144fd0-d65e-4208-bfdf-5c890ce3a211"
+DIFF $.v3/construction-vs-plan.body.rows[13].completed_on: null -> "2026-11-23"
+DIFF $.v3/construction-vs-plan.body.rows[13].project: "Ye" -> "Veena Vatika"
+DIFF $.v3/construction-vs-plan.body.rows[13].stage: "4. 3rd Slab" -> "4. 2nd Slab"
+DIFF $.v3/construction-vs-plan.body.rows[13].status: "Pending" -> "Completed"
+DIFF $.v3/construction-vs-plan.body.rows[13].tower: "Orion" -> "TOWER B"
+DIFF $.v3/construction-vs-plan.body.rows[14]._legacy_link: "/payments/demands?block_id=8c8d8d49-1575-45d7-86b0-70f09cc71917&stage_id=c80d5eed-36bd-423a-bb3b-f51ac84a581f" -> "/payments/demands?block_id=19ba7fa1-03f6-4b4a-b594-20d7afc35e2f&stage_id=2e42f64a-ba38-4454-aebe-ddae10fab70a"
+DIFF $.v3/construction-vs-plan.body.rows[14].project: "Ye" -> "Veena Vatika"
+DIFF $.v3/construction-vs-plan.body.rows[14].stage: "5. Top Slab" -> "5. 3rd Slab \u2190 next"
+DIFF $.v3/construction-vs-plan.body.rows[14].tower: "Orion" -> "TOWER B"
+DIFF $.v3/construction-vs-plan.body.rows[15]._legacy_link: "/payments/demands?block_id=8c8d8d49-1575-45d7-86b0-70f09cc71917&stage_id=5dde2993-709f-47dd-9ac7-895788315d02" -> "/payments/demands?block_id=19ba7fa1-03f6-4b4a-b594-20d7afc35e2f&stage_id=0ff04a8f-b901-4add-9f15-93600e637042"
+DIFF $.v3/construction-vs-plan.body.rows[15].project: "Ye" -> "Veena Vatika"
+DIFF $.v3/construction-vs-plan.body.rows[15].stage: "6. Brickwork" -> "6. 4th Slab"
+DIFF $.v3/construction-vs-plan.body.rows[15].tower: "Orion" -> "TOWER B"
+DIFF $.v3/construction-vs-plan.body.rows[16]._legacy_link: "/payments/demands?block_id=8c8d8d49-1575-45d7-86b0-70f09cc71917&stage_id=ab5fb388-ca9f-46b0-b260-060d213c1b34" -> "/payments/demands?block_id=19ba7fa1-03f6-4b4a-b594-20d7afc35e2f&stage_id=a65c30cb-1fdf-49e8-9326-d5056fcd58de"
+DIFF $.v3/construction-vs-plan.body.rows[16].project: "Ye" -> "Veena Vatika"
+DIFF $.v3/construction-vs-plan.body.rows[16].stage: "7. Plastering" -> "7. BRICK WORK"
+DIFF $.v3/construction-vs-plan.body.rows[16].tower: "Orion" -> "TOWER B"
+DIFF $.v3/construction-vs-plan.body.rows[17]._legacy_link: "/payments/demands?block_id=8c8d8d49-1575-45d7-86b0-70f09cc71917&stage_id=eee07a5f-37bb-4329-b703-5d1466a913aa" -> "/payments/demands?block_id=19ba7fa1-03f6-4b4a-b594-20d7afc35e2f&stage_id=21c9e087-0355-4d84-b4b2-187ab0643214"
+DIFF $.v3/construction-vs-plan.body.rows[17].project: "Ye" -> "Veena Vatika"
+DIFF $.v3/construction-vs-plan.body.rows[17].stage: "8. Finishing" -> "8. External Works"
+DIFF $.v3/construction-vs-plan.body.rows[17].tower: "Orion" -> "TOWER B"
+DIFF $.v3/construction-vs-plan.body.rows[18]._legacy_link: "/payments/demands?block_id=8c8d8d49-1575-45d7-86b0-70f09cc71917&stage_id=d60cd0cf-dcdc-4e09-a375-977838cbb1a4" -> "/payments/demands?block_id=19ba7fa1-03f6-4b4a-b594-20d7afc35e2f&stage_id=eee07a5f-37bb-4329-b703-5d1466a913aa"
+DIFF $.v3/construction-vs-plan.body.rows[18].project: "Ye" -> "Veena Vatika"
+DIFF $.v3/construction-vs-plan.body.rows[18].stage: "9. Flooring" -> "9. Finishing"
+DIFF $.v3/construction-vs-plan.body.rows[18].tower: "Orion" -> "TOWER B"
+DIFF $.v3/construction-vs-plan.body.rows[19]._legacy_link: "/payments/demands?block_id=8c8d8d49-1575-45d7-86b0-70f09cc71917&stage_id=21c9e087-0355-4d84-b4b2-187ab0643214" -> "/payments/demands?block_id=19ba7fa1-03f6-4b4a-b594-20d7afc35e2f&stage_id=43ceef8d-00b5-4a86-bac6-41bf2415b82b"
+DIFF $.v3/construction-vs-plan.body.rows[19].project: "Ye" -> "Veena Vatika"
+DIFF $.v3/construction-vs-plan.body.rows[19].stage: "10. External Works" -> "10. Possession/Handover"
+DIFF $.v3/construction-vs-plan.body.rows[19].tower: "Orion" -> "TOWER B"
+DIFF $.v3/construction-vs-plan.body.rows[20]._legacy_link: "/payments/demands?block_id=8c8d8d49-1575-45d7-86b0-70f09cc71917&stage_id=43ceef8d-00b5-4a86-bac6-41bf2415b82b" -> "/payments/demands?block_id=5d2087ec-b20a-4abb-ae11-3a1bf447f158&stage_id=892b47c6-35c7-42e2-bbca-5734bd291f76"
+DIFF $.v3/construction-vs-plan.body.rows[20].balance_paise: 0 -> 25856500
+DIFF $.v3/construction-vs-plan.body.rows[20].bookings: 0 -> 21
+DIFF $.v3/construction-vs-plan.body.rows[20].collected_paise: 0 -> 600478000
+DIFF $.v3/construction-vs-plan.body.rows[20].completed_on: null -> "2025-06-11"
+DIFF $.v3/construction-vs-plan.body.rows[20].demanded_paise: 0 -> 626334500
+DIFF $.v3/construction-vs-plan.body.rows[20].project: "Ye" -> "Shree Ganesh Heights"
+DIFF $.v3/construction-vs-plan.body.rows[20].stage: "11. Possession/Handover" -> "1. Foundation"
+DIFF $.v3/construction-vs-plan.body.rows[20].status: "Pending" -> "Completed"
+DIFF $.v3/construction-vs-plan.body.rows[20].tower: "Orion" -> "Tower A"
+DIFF $.v3/construction-vs-plan.body.rows[21]._legacy_link: "/payments/demands?block_id=19ba7fa1-03f6-4b4a-b594-20d7afc35e2f&stage_id=ba6ca590-d909-4985-b032-d055d5ddde0d" -> "/payments/demands?block_id=5d2087ec-b20a-4abb-ae11-3a1bf447f158&stage_id=6f511590-e9a7-48a0-a6a4-909e8c2237aa"
+DIFF $.v3/construction-vs-plan.body.rows[21].balance_paise: 0 -> 121332000
+DIFF $.v3/construction-vs-plan.body.rows[21].bookings: 0 -> 21
+DIFF $.v3/construction-vs-plan.body.rows[21].collected_paise: 0 -> 1131337000
+DIFF $.v3/construction-vs-plan.body.rows[21].completed_on: "2026-11-23" -> "2025-08-12"
+DIFF $.v3/construction-vs-plan.body.rows[21].demanded_paise: 0 -> 1252669000
+DIFF $.v3/construction-vs-plan.body.rows[21].project: "Veena Vatika" -> "Shree Ganesh Heights"
+DIFF $.v3/construction-vs-plan.body.rows[21].stage: "1. Booking" -> "2. Plinth"
+DIFF $.v3/construction-vs-plan.body.rows[21].tower: "TOWER B" -> "Tower A"
+DIFF $.v3/construction-vs-plan.body.rows[22]._legacy_link: "/payments/demands?block_id=19ba7fa1-03f6-4b4a-b594-20d7afc35e2f&stage_id=a840b62d-9e0e-4250-807d-490325d84108" -> "/payments/demands?block_id=5d2087ec-b20a-4abb-ae11-3a1bf447f158&stage_id=5000a603-f90c-4059-a6c9-2f20f5820862"
+DIFF $.v3/construction-vs-plan.body.rows[22].balance_paise: 0 -> 95475500
+DIFF $.v3/construction-vs-plan.body.rows[22].bookings: 0 -> 21
+DIFF $.v3/construction-vs-plan.body.rows[22].collected_paise: 0 -> 530859000
+DIFF $.v3/construction-vs-plan.body.rows[22].completed_on: "2026-11-23" -> "2025-10-13"
+DIFF $.v3/construction-vs-plan.body.rows[22].demanded_paise: 0 -> 626334500
+DIFF $.v3/construction-vs-plan.body.rows[22].project: "Veena Vatika" -> "Shree Ganesh Heights"
+DIFF $.v3/construction-vs-plan.body.rows[22].stage: "2. Excavation" -> "3. 1st Slab"
+DIFF $.v3/construction-vs-plan.body.rows[22].tower: "TOWER B" -> "Tower A"
+DIFF $.v3/construction-vs-plan.body.rows[23]._legacy_link: "/payments/demands?block_id=19ba7fa1-03f6-4b4a-b594-20d7afc35e2f&stage_id=5000a603-f90c-4059-a6c9-2f20f5820862" -> "/payments/demands?block_id=5d2087ec-b20a-4abb-ae11-3a1bf447f158&stage_id=2e42f64a-ba38-4454-aebe-ddae10fab70a"
+DIFF $.v3/construction-vs-plan.body.rows[23].balance_paise: 0 -> 190951000
+DIFF $.v3/construction-vs-plan.body.rows[23].bookings: 0 -> 21
+DIFF $.v3/construction-vs-plan.body.rows[23].collected_paise: 0 -> 1060768000
+DIFF $.v3/construction-vs-plan.body.rows[23].completed_on: "2026-11-23" -> "2025-12-14"
+DIFF $.v3/construction-vs-plan.body.rows[23].demanded_paise: 0 -> 1251719000
+DIFF $.v3/construction-vs-plan.body.rows[23].project: "Veena Vatika" -> "Shree Ganesh Heights"
+DIFF $.v3/construction-vs-plan.body.rows[23].stage: "3. 1st Slab" -> "4. 3rd Slab"
+DIFF $.v3/construction-vs-plan.body.rows[23].tower: "TOWER B" -> "Tower A"
+DIFF $.v3/construction-vs-plan.body.rows[24]._legacy_link: "/payments/demands?block_id=19ba7fa1-03f6-4b4a-b594-20d7afc35e2f&stage_id=f9144fd0-d65e-4208-bfdf-5c890ce3a211" -> "/payments/demands?block_id=5d2087ec-b20a-4abb-ae11-3a1bf447f158&stage_id=c80d5eed-36bd-423a-bb3b-f51ac84a581f"
+DIFF $.v3/construction-vs-plan.body.rows[24].balance_paise: 0 -> 139238000
+DIFF $.v3/construction-vs-plan.body.rows[24].bookings: 0 -> 20
+DIFF $.v3/construction-vs-plan.body.rows[24].collected_paise: 0 -> 1060768000
+DIFF $.v3/construction-vs-plan.body.rows[24].completed_on: "2026-11-23" -> "2026-02-15"
+DIFF $.v3/construction-vs-plan.body.rows[24].demanded_paise: 0 -> 1200006000
+DIFF $.v3/construction-vs-plan.body.rows[24].project: "Veena Vatika" -> "Shree Ganesh Heights"
+DIFF $.v3/construction-vs-plan.body.rows[24].stage: "4. 2nd Slab" -> "5. Top Slab"
+DIFF $.v3/construction-vs-plan.body.rows[24].tower: "TOWER B" -> "Tower A"
+DIFF $.v3/construction-vs-plan.body.rows[25]._legacy_link: "/payments/demands?block_id=19ba7fa1-03f6-4b4a-b594-20d7afc35e2f&stage_id=2e42f64a-ba38-4454-aebe-ddae10fab70a" -> "/payments/demands?block_id=5d2087ec-b20a-4abb-ae11-3a1bf447f158&stage_id=5dde2993-709f-47dd-9ac7-895788315d02"
+DIFF $.v3/construction-vs-plan.body.rows[25].balance_paise: 0 -> 139238000
+DIFF $.v3/construction-vs-plan.body.rows[25].bookings: 0 -> 20
+DIFF $.v3/construction-vs-plan.body.rows[25].collected_paise: 0 -> 1060768000
+DIFF $.v3/construction-vs-plan.body.rows[25].completed_on: null -> "2026-04-16"
+DIFF $.v3/construction-vs-plan.body.rows[25].demanded_paise: 0 -> 1200006000
+DIFF $.v3/construction-vs-plan.body.rows[25].project: "Veena Vatika" -> "Shree Ganesh Heights"
+DIFF $.v3/construction-vs-plan.body.rows[25].stage: "5. 3rd Slab \u2190 next" -> "6. Brickwork"
+DIFF $.v3/construction-vs-plan.body.rows[25].status: "Pending" -> "Completed"
+DIFF $.v3/construction-vs-plan.body.rows[25].tower: "TOWER B" -> "Tower A"
+DIFF $.v3/construction-vs-plan.body.rows[26]._legacy_link: "/payments/demands?block_id=19ba7fa1-03f6-4b4a-b594-20d7afc35e2f&stage_id=0ff04a8f-b901-4add-9f15-93600e637042" -> "/payments/demands?block_id=5d2087ec-b20a-4abb-ae11-3a1bf447f158&stage_id=ab5fb388-ca9f-46b0-b260-060d213c1b34"
+DIFF $.v3/construction-vs-plan.body.rows[26].balance_paise: 0 -> 208857000
+DIFF $.v3/construction-vs-plan.body.rows[26].bookings: 0 -> 20
+DIFF $.v3/construction-vs-plan.body.rows[26].collected_paise: 0 -> 1591152000
+DIFF $.v3/construction-vs-plan.body.rows[26].completed_on: null -> "2026-06-17"
+DIFF $.v3/construction-vs-plan.body.rows[26].demanded_paise: 0 -> 1800009000
+DIFF $.v3/construction-vs-plan.body.rows[26].project: "Veena Vatika" -> "Shree Ganesh Heights"
+DIFF $.v3/construction-vs-plan.body.rows[26].stage: "6. 4th Slab" -> "7. Plastering"
+DIFF $.v3/construction-vs-plan.body.rows[26].status: "Pending" -> "Completed"
+DIFF $.v3/construction-vs-plan.body.rows[26].tower: "TOWER B" -> "Tower A"
+DIFF $.v3/construction-vs-plan.body.rows[27]._legacy_link: "/payments/demands?block_id=19ba7fa1-03f6-4b4a-b594-20d7afc35e2f&stage_id=a65c30cb-1fdf-49e8-9326-d5056fcd58de" -> "/payments/demands?block_id=5d2087ec-b20a-4abb-ae11-3a1bf447f158&stage_id=eee07a5f-37bb-4329-b703-5d1466a913aa"
+DIFF $.v3/construction-vs-plan.body.rows[27].balance_paise: 0 -> 139238000
+DIFF $.v3/construction-vs-plan.body.rows[27].bookings: 0 -> 20
+DIFF $.v3/construction-vs-plan.body.rows[27].collected_paise: 0 -> 1060768000
+DIFF $.v3/construction-vs-plan.body.rows[27].completed_on: null -> "2026-08-18"
+DIFF $.v3/construction-vs-plan.body.rows[27].demanded_paise: 0 -> 1200006000
+DIFF $.v3/construction-vs-plan.body.rows[27].project: "Veena Vatika" -> "Shree Ganesh Heights"
+DIFF $.v3/construction-vs-plan.body.rows[27].stage: "7. BRICK WORK" -> "8. Finishing"
+DIFF $.v3/construction-vs-plan.body.rows[27].status: "Pending" -> "Completed"
+DIFF $.v3/construction-vs-plan.body.rows[27].tower: "TOWER B" -> "Tower A"
+DIFF $.v3/construction-vs-plan.body.rows[28]._legacy_link: "/payments/demands?block_id=19ba7fa1-03f6-4b4a-b594-20d7afc35e2f&stage_id=21c9e087-0355-4d84-b4b2-187ab0643214" -> "/payments/demands?block_id=5d2087ec-b20a-4abb-ae11-3a1bf447f158&stage_id=d60cd0cf-dcdc-4e09-a375-977838cbb1a4"
+DIFF $.v3/construction-vs-plan.body.rows[28].project: "Veena Vatika" -> "Shree Ganesh Heights"
+DIFF $.v3/construction-vs-plan.body.rows[28].stage: "8. External Works" -> "9. Flooring \u2190 next"
+DIFF $.v3/construction-vs-plan.body.rows[28].tower: "TOWER B" -> "Tower A"
+DIFF $.v3/construction-vs-plan.body.rows[29]._legacy_link: "/payments/demands?block_id=19ba7fa1-03f6-4b4a-b594-20d7afc35e2f&stage_id=eee07a5f-37bb-4329-b703-5d1466a913aa" -> "/payments/demands?block_id=5d2087ec-b20a-4abb-ae11-3a1bf447f158&stage_id=21c9e087-0355-4d84-b4b2-187ab0643214"
+DIFF $.v3/construction-vs-plan.body.rows[29].project: "Veena Vatika" -> "Shree Ganesh Heights"
+DIFF $.v3/construction-vs-plan.body.rows[29].stage: "9. Finishing" -> "10. External Works"
+DIFF $.v3/construction-vs-plan.body.rows[29].tower: "TOWER B" -> "Tower A"
+DIFF $.v3/construction-vs-plan.body.rows[30]._legacy_link: "/payments/demands?block_id=19ba7fa1-03f6-4b4a-b594-20d7afc35e2f&stage_id=43ceef8d-00b5-4a86-bac6-41bf2415b82b" -> "/payments/demands?block_id=5d2087ec-b20a-4abb-ae11-3a1bf447f158&stage_id=43ceef8d-00b5-4a86-bac6-41bf2415b82b"
+DIFF $.v3/construction-vs-plan.body.rows[30].bookings: 0 -> 20
+DIFF $.v3/construction-vs-plan.body.rows[30].expected_paise: 0 -> 1800009000
+DIFF $.v3/construction-vs-plan.body.rows[30].project: "Veena Vatika" -> "Shree Ganesh Heights"
+DIFF $.v3/construction-vs-plan.body.rows[30].stage: "10. Possession/Handover" -> "11. Possession/Handover"
+DIFF $.v3/construction-vs-plan.body.rows[30].tower: "TOWER B" -> "Tower A"
+DIFF $.v3/construction-vs-plan.body.rows[31]._legacy_link: "/payments/demands?block_id=5d2087ec-b20a-4abb-ae11-3a1bf447f158&stage_id=892b47c6-35c7-42e2-bbca-5734bd291f76" -> "/payments/demands?block_id=cabe48b7-d5fe-40ed-ae75-0ab01d693877&stage_id=892b47c6-35c7-42e2-bbca-5734bd291f76"
+DIFF $.v3/construction-vs-plan.body.rows[31].balance_paise: 25856500 -> 41467500
+DIFF $.v3/construction-vs-plan.body.rows[31].bookings: 21 -> 16
+DIFF $.v3/construction-vs-plan.body.rows[31].collected_paise: 600478000 -> 480385000
+DIFF $.v3/construction-vs-plan.body.rows[31].completed_on: "2025-06-11" -> "2025-10-11"
+DIFF $.v3/construction-vs-plan.body.rows[31].demanded_paise: 626334500 -> 521852500
+DIFF $.v3/construction-vs-plan.body.rows[31].tower: "Tower A" -> "Tower B"
+DIFF $.v3/construction-vs-plan.body.rows[32]._legacy_link: "/payments/demands?block_id=5d2087ec-b20a-4abb-ae11-3a1bf447f158&stage_id=6f511590-e9a7-48a0-a6a4-909e8c2237aa" -> "/payments/demands?block_id=cabe48b7-d5fe-40ed-ae75-0ab01d693877&stage_id=6f511590-e9a7-48a0-a6a4-909e8c2237aa"
+DIFF $.v3/construction-vs-plan.body.rows[32].balance_paise: 121332000 -> 82935000
+DIFF $.v3/construction-vs-plan.body.rows[32].bookings: 21 -> 16
+DIFF $.v3/construction-vs-plan.body.rows[32].collected_paise: 1131337000 -> 960770000
+DIFF $.v3/construction-vs-plan.body.rows[32].completed_on: "2025-08-12" -> "2025-12-12"
+DIFF $.v3/construction-vs-plan.body.rows[32].demanded_paise: 1252669000 -> 1043705000
+DIFF $.v3/construction-vs-plan.body.rows[32].tower: "Tower A" -> "Tower B"
+DIFF $.v3/construction-vs-plan.body.rows[33]._legacy_link: "/payments/demands?block_id=5d2087ec-b20a-4abb-ae11-3a1bf447f158&stage_id=5000a603-f90c-4059-a6c9-2f20f5820862" -> "/payments/demands?block_id=cabe48b7-d5fe-40ed-ae75-0ab01d693877&stage_id=5000a603-f90c-4059-a6c9-2f20f5820862"
+DIFF $.v3/construction-vs-plan.body.rows[33].balance_paise: 95475500 -> 41467500
+DIFF $.v3/construction-vs-plan.body.rows[33].bookings: 21 -> 16
+DIFF $.v3/construction-vs-plan.body.rows[33].collected_paise: 530859000 -> 480385000
+DIFF $.v3/construction-vs-plan.body.rows[33].completed_on: "2025-10-13" -> "2026-02-13"
+DIFF $.v3/construction-vs-plan.body.rows[33].demanded_paise: 626334500 -> 521852500
+ORDER-ONLY (same rows, tied sort keys) $./api/reports/demand-vs-collection.body.rows
+ORDER-ONLY (same rows, tied sort keys) $.v3/bills-vs-collection.body.rows
+     486  v3/construction-vs-plan
+      16  v3/construction-vs-plan?project0
+       7  /api/home/bundle
+       7  /api/home/bundle?period=fy
+       5  project[3]
+       3  /api/projects
+       1  /api/bootstrap
+       1  /api/dashboard/widgets
+       1  inv/hold-register
+       1  v3/hub
+482 responses compared: 528 differences, 0 added fields, 2 order-only lists

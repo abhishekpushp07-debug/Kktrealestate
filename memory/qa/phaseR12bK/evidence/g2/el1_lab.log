@@ -1,0 +1,24 @@
+(trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "/root/.venv/lib/python3.11/site-packages/passlib/handlers/bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+PASS REQ-1370 the Owner sets the codes 
+PASS REQ-1383 panic from an Accounts-role phone → 403, nothing locked 
+correct PIN el1 {'n': 60, 'p50': 213.6, 'p95': 216.4} r9 {'n': 60, 'p50': 213.2, 'p95': 217.5}
+PASS Q-318 wrong-EL vs wrong-PIN: same body/status, p50 within 15 % 
+PASS JRN-808 the hidden 6-digit lock → 409 LOCKED (10 of 10) 
+PASS Q-317 worker 2: sign-in, web session and phone all 409 within 6 s (10 trials) 
+PASS lock again for the sweep 
+PASS Q-316 curtain: 205 company GET routes x 3 roles (old tokens), 0 data answers 
+PASS Q-316 curtain: 22 owner-app GET routes with the linked phone → 409 
+PASS REQ-1376 the marketing website + CMS media unchanged while locked (11 public GETs, same answers) 
+PASS REQ-1375 owner app: catalog 409, lock-state {locked: true} 
+PASS REQ-1376 the customer portal (config + login) answers not found 
+PASS JRN-809 the hidden 10-digit unlock → {unlocked: true} 
+PASS REQ-1384 DB counts and money totals identical after lock → unlock 
+PASS REQ-1383 panic from the Owner's phone locks and ends the link 
+PASS panic → unlock again 
+PASS Q-315 the codes appear nowhere (DB dump bytes, server logs) 
+EL1 LAB PASS FAILED: none

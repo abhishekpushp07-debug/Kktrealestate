@@ -1,0 +1,48 @@
+# R12b-K (re-scoped) — final owner-deploy gate · report
+
+Main under test: `634c1448` (= release 12.2.2 code + the R12b-K docs commit; app tree == `phase-release-12.2.2`).
+Codes compared: 12.0.2 `c3fd354c` (`phase-release-12.0.2`), 12.2.1 `7bc905e5` (`phase-release-12.2.1`, live today), 12.2.2 `634c1448`.
+Lab: private mongods only (≤ 2, `--wiredTigerCacheSizeGB 0.5`), scratch under `/var/lib/kkt_lab`, one heavy job at a time, memwatch on.
+Preview data was only read (dumped once per lab copy). No app code changed in this pocket. Lab scripts: `lab/`; evidence: `evidence/`.
+
+## Result per item
+
+| # | Item (JRN) | Result | Key numbers |
+|---|---|---|---|
+| 1 | Upgrade path 12.0.2 → 12.2.1 → 12.2.2 (JRN-1119, 1147) | **PASS** | Fresh preview copy (RS, transactions on). 12.0.2 start: ok · done · `multi-document-transaction` · 19 steps · errors 0. 12.2.1 start: 21 steps (each pending one-time step once), errors 0. 12.2.2 first start: 21 steps (the version bump re-runs them), 0 changes to money (`redate_receipt_rows` rebuilt 1 booking's rows with identical ledger — the known R1222 case, also on 12.0.2/12.2.1); second 12.2.2 start: follower, 0 steps; a new 12.2.2 build: 9 every-start steps only, 0 one-time steps. Background tasks at KKT size: 6.2 s / 6.4 s / 6.1 s. **Forensic replay on the 24-Nov preview backup (real pre-12.0.2 data):** 12.0.2 left 3 stale flat labels; 12.2.1's TRF1R step fixed exactly 3 (0 left); 12.2.2 changed 0; CNT1 drift 0; starts 10.2 s / 5.5 s / 5.1 s. Only traceback in every log: passlib's `bcrypt.__about__` warning (harmless, same on all three codes). |
+| 2 | Rollback to 12.2.1 and 12.0.2 (JRN-1120, 1148) | **PASS** | Data left by item 1, then 12.2.1 start and 12.0.2 start: both ok · done · 0 errors; the 12 key pages 12/12 → 200 on 12.2.2, 12.2.1 and 12.0.2 (`g1b`). Golden dump of 482 answers on each code: the only differences between codes are the expected 12.2.x additions **plus one data-timing artefact** (tower "Orion" stage count 0 vs 11 between dumps); re-checked on one copy read by all three codes with no start-up: all three give the same answer (0) — code-identical. |
+| 3 | Money (JRN-1121, 1149) | **PASS** | FIN golden (396 entries): 12.2.1 vs 12.2.2 **0 differences**, 12.0.2 vs 12.2.2 0, control 12.2.2 vs 12.2.2 0 (order-only lists only). Universal (23 presets): 0 differences on every pair. Tie-out laws (`tools/tieout.py`, 581 checks): 579 PASS / 2 FAIL on **all three codes, the same two rows** (activity live-log tie + its summary on this copy — the known R12a pair); 12.0.2 vs 12.2.2 rows 0 diff, 12.2.1 vs 12.2.2 key order only. |
+| 4 | Suite on final main (Q-1684) | **PASS** | `sa` 2101 passed / 14 skipped / **0 failed**; `rs` 2103 / 12 / **0**; shuffled `rs` **seed 12**: 2103 / 12 / **0**. |
+| 5 | Company isolation, preview copy + volume copy (JRN-1122) | **PASS** | Preview copy: PASS, GET routes 100 %, leaks 0, 5xx 0. Volume copy: PASS, 100 %, leaks 0, 5xx 0 (run 3; runs 1–2 hit the lab's own start-up wait, see F2). |
+| 6 | P5 app + web (JRN-1123) | **PASS** | App: FAILED none, Q-156 leaks 0; web: leaks 0 / 0 / 0. |
+| 7 | Speed jump 12.0.2 → 12.2.2 (Q-1685, JRN-1124) | **MUST NOT MET — open, see F1** | 10 users × 24 rounds on twin volume copies, 3 trials + control, ×3 rounds of runs. p50 equal everywhere (±2 %); p95 over control on **booking detail +18 / +48 / +7** points (same booking both arms) and inventory grid +22 / +14 / +26; every other screen ≤ +5 or inside the control's noise. 12.0.2 → 12.2.1 (what live runs today) shows the same jump (+40.5 raw). 12.2.1 → 12.2.2 changes only the four link builders (URL1) → no read path changed. |
+| 8 | Load at KKT size (JRN-1125) | **PASS** | 1 / 10 / 25 / 50 users: 0.9 / 10.2 / 24.1 / 45.5 req/s, **errors 0** at every step, ledger tie-out 0 failed, idempotency duplicates 0; screens p95 ≤ 1.5 s up to 25 users; at 50 users only the book PDF is over (1.77 s; it was 2.26 s in 5S). `test_database` untouched (Q-96 before = after). The lab's unscoped "duplicate numbers" line shows 16 receipt / 23 bill numbers: all are the same series number in **different companies** (tester companies); per company 0 duplicates (checked on preview, read-only). |
+| 9 | Boot without optional keys / required keys (JRN-1126) | **PASS (one finding F3)** | All optional keys **unset**: 12.2.2 starts, health ok · done, `multi-document-transaction`, `/api/ready` 200, owner-app health 200, openapi 200. `KKT_EXPECT_TRANSACTIONS=1` on a standalone mongod: `/api/ready` 503 (ordered-writes) — fails closed as designed; without it 200. No `.env` at all: import stops at once naming `MONGO_URL`. |
+| 10 | Scans (JRN-1150) | **PASS (pre-existing items listed)** | Secrets: 9,081 tracked files, 0 live secrets / 0 env values; 2 **expired** preview session tokens (exp 2–3 Dec) in tester files `backend/e1_tests/tscheck_mc{2,4}_company.*`, tracked since before 12.0.2. Dependencies: `requirements.txt`, `package.json`, `yarn.lock` **unchanged since 12.0.2** → 0 new; existing: pip-audit 65 advisories in 10 packages, yarn audit 45 high / 8 critical (same lockfile as 12.0.2). Static: repo format + import gates clean (they are in the suite); full-rule ruff 2215 → 2227 (+10 B008 FastAPI `Depends`, +2 SIM115, +1 B033 in a test, −1 FURB167); eslint 2 errors / 2 warnings in `src/lib/speed.js`, unchanged since 12.0.2 (no frontend file changed since 12.0.2). |
+| 11 | Emergency Lock with writes in flight (JRN-1028 via R12b-K) | **PASS ×2** | On 12.2.2, RS copy, website + app transfers in flight while the Owner locks: 8 / 10 sent → **8 / 10 whole, 0 none, 0 partial**; every app write while locked → 409 `LOCKED`, 0 written; unlock → normal, gaps check PASS. EL lab: lock + unlock checks PASS, counts identical. |
+| 12 | merge_check on final main, ×3 | **PASS ×3** | rc 0 each: health ok · build 634c1448 == HEAD, openapi 200, SERVED == FRESH, FRONTEND == HEAD, Expo 200, isolation GET routes 100 %, leaks 0, 5xx 0. |
+
+## Findings
+
+- **F1 (Must, Q-1685) — p95 tail of booking detail / inventory grid under 10 users, 12.0.2 → 12.2.x.** Root cause so far:
+  1. The first meter was not like-for-like: 12.2.x lists bookings newest-first, so each arm measured a *different* booking. Fixed in the lab copy (same booking in both arms); the jump shrank (+27…+40 → +7…+48) but stayed.
+  2. p50 is the same on both codes; only the tail moves, on a different screen each trial → an intermittent cost, not per-request work.
+  3. No change in the request path: `GET /bookings/{id}` handler, its queries and indexes are the same; middleware unchanged; no new background loop since 12.0.2; +16 routes and +1.2 % Python objects (full GC +3 ms) — too small.
+  4. Unloaded, interleaved, same booking (400 each, twin volume copies, control A/B): booking detail p95 +3…+4 ms (12.4 → 15.5, 13.4 → 17.2; control 12.0.2 vs 12.0.2 +9 %); project page and reports hub inside control.
+  5. In-process at KKT size (preview copy, no network, 3 rounds): 12.2.2 is **faster** (booking detail p50 10.5 vs 13.5 ms, p95 11.9–15.8 vs 15.2–20.3).
+  6. Present in what live runs today (12.0.2 → 12.2.1 +40.5 raw); 12.2.1 → 12.2.2 changes only link builders.
+  Not fixed — nothing to fix is proven yet. Next step if wanted: sample-profile both codes under the 10-user load (py-spy in a scratch venv) and bisect 12.0.2…12.2.1 on the two screens.
+- **F2 (lab, not product) — 12.x start-up on the volume copy takes ~15 min**, of which the one-time `sweep_notifications` ≈ 766 s (KKT size 0.01 s; Nov-24 data 2.8 s). It re-runs at every version bump. Two repo labs (`mc1_stamp_lab.serve` 600 s, `r3_speed_ab.start` 300 s) give up before it ends and leave the server running; R12b-K used lab copies under `/root/r12bk` with longer waits. Backlog for P16 scale.
+- **F3 (minor) — an optional numeric key set to an empty value stops start-up** (`int('')`, e.g. `ACCESS_TOKEN_MINUTES=`). Unset is fine. Only matters if someone blanks a key instead of deleting it.
+- **F4 (lab) — `tools/r1_tieout.py`** needs `R1_BASE` and its in-process client logs in with host `lab` → 401 on all three codes; R12b-K used `tools/tieout.py` (server based) for the laws.
+- **F5 (scan) —** the two expired tester tokens (item 10) could be removed from `backend/e1_tests` when the tester folder is next touched.
+- **F6 (memory) —** memwatch non-cache peak during this pocket 7.95 GB at 00:55 UTC (the `sa` suite's build test); no OOM. Peaks near the 8 GiB guard happen only inside the suite.
+
+## Owner deploy note — 12.2.1 → 12.2.2 (plain English)
+
+- **What changes for staff:** nothing they will notice. Links in reminder messages, shared booking links, sign-up mails and the customer portal are built from the site address only, so a link can never pick up an extra "/login" or "/" by mistake. Live's links stay exactly the same (`https://billpe.com/...`, checked byte for byte).
+- **What changes for the Hindu app:** nothing. No app route changed.
+- **What runs once at the first start:** the usual one-time checks re-run because the version number changed (about 6 seconds at KKT's size). On a copy of today's data they changed **0** money rows; a second start runs none of them.
+- **Money:** every money screen, the FIN set and the Universal reports give the same numbers on 12.2.1 and 12.2.2 (0 differences).
+- **If anything looks wrong:** redeploy 12.2.1 (or 12.0.2). Both start cleanly on data 12.2.2 has touched, and all key pages work.
+- **One open point (not caused by 12.2.2):** under 10 busy users the slowest 5 % of booking-detail and inventory-grid opens are a few to ~50 ms slower than on 12.0.2; normal opens are the same speed. Live already has this since 12.2.1; 12.2.2 does not change it.

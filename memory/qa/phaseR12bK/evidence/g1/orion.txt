@@ -1,0 +1,9 @@
+-- copy as dumped (no start)
+{"version": "12.2.2", "stages": 0, "has_key": false, "card_next": null}
+{"version": "12.2.1", "stages": 0, "has_key": false, "card_next": null}
+{"version": "12.0.2", "stages": 0, "has_key": false, "card_next": null}
+-- after one 12.2.1 start
+{"version": "12.2.2", "stages": 0, "has_key": false, "card_next": null}
+{"version": "12.2.1", "stages": 0, "has_key": false, "card_next": null}
+{"version": "12.0.2", "stages": 0, "has_key": false, "card_next": null}
+DONE

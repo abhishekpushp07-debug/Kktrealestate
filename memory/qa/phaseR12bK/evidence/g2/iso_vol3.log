@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/root/r12bk/mc3_long.py", line 23, in <module>
+    runpy.run_path(f"{LAB}/mc3_labs.py", run_name="__main__")
+  File "<frozen runpy>", line 291, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/root/r12bkwt/backend/tools/lab/mc3_labs.py", line 66, in <module>
+    main()
+  File "/root/r12bkwt/backend/tools/lab/mc3_labs.py", line 57, in main
+    p.wait(30)
+  File "/usr/local/lib/python3.11/subprocess.py", line 1264, in wait
+    return self._wait(timeout=timeout)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.11/subprocess.py", line 2045, in _wait
+    raise TimeoutExpired(self.args, timeout)
+subprocess.TimeoutExpired: Command '['/root/.venv/bin/python', '-m', 'uvicorn', 'server:app', '--host', '127.0.0.1', '--port', '8071']' timed out after 30 seconds

@@ -1,0 +1,468 @@
+{
+ "checks": [
+  {
+   "name": "REQ-1370 the Owner sets the codes",
+   "ok": true,
+   "info": "{\"set\":true}"
+  },
+  {
+   "name": "REQ-1383 panic from an Accounts-role phone \u2192 403, nothing locked",
+   "ok": true,
+   "info": 403
+  },
+  {
+   "name": "Q-318 wrong-EL vs wrong-PIN: same body/status, p50 within 15 %",
+   "ok": true,
+   "info": {
+    "n": 200,
+    "body_or_status_differs": 0,
+    "el_p50": 406.3,
+    "pin_p50": 428.5,
+    "el_p95": 409.3,
+    "pin_p95": 433.4,
+    "p50_gap_pct": -5.2
+   }
+  },
+  {
+   "name": "JRN-808 the hidden 6-digit lock \u2192 409 LOCKED (10 of 10)",
+   "ok": true,
+   "info": [
+    [
+     409,
+     {
+      "sign-in": 0.21,
+      "web": 0.21,
+      "phone": 0.22
+     }
+    ],
+    [
+     409,
+     {
+      "sign-in": 0.21,
+      "web": 1.41,
+      "phone": 1.42
+     }
+    ],
+    [
+     409,
+     {
+      "sign-in": 0.21,
+      "web": 0.49,
+      "phone": 0.5
+     }
+    ],
+    [
+     409,
+     {
+      "sign-in": 0.21,
+      "web": 0.61,
+      "phone": 0.61
+     }
+    ],
+    [
+     409,
+     {
+      "sign-in": 0.21,
+      "web": 0.49,
+      "phone": 0.5
+     }
+    ],
+    [
+     409,
+     {
+      "sign-in": 0.21,
+      "web": 0.6,
+      "phone": 0.61
+     }
+    ],
+    [
+     409,
+     {
+      "sign-in": 0.21,
+      "web": 0.49,
+      "phone": 0.5
+     }
+    ],
+    [
+     409,
+     {
+      "sign-in": 0.21,
+      "web": 0.6,
+      "phone": 0.61
+     }
+    ],
+    [
+     409,
+     {
+      "sign-in": 0.21,
+      "web": 0.5,
+      "phone": 0.5
+     }
+    ],
+    [
+     409,
+     {
+      "sign-in": 0.21,
+      "web": 0.61,
+      "phone": 0.61
+     }
+    ]
+   ]
+  },
+  {
+   "name": "Q-317 worker 2: sign-in, web session and phone all 409 within 6 s (10 trials)",
+   "ok": true,
+   "info": [
+    [
+     409,
+     {
+      "sign-in": 0.21,
+      "web": 0.21,
+      "phone": 0.22
+     }
+    ],
+    [
+     409,
+     {
+      "sign-in": 0.21,
+      "web": 1.41,
+      "phone": 1.42
+     }
+    ],
+    [
+     409,
+     {
+      "sign-in": 0.21,
+      "web": 0.49,
+      "phone": 0.5
+     }
+    ],
+    [
+     409,
+     {
+      "sign-in": 0.21,
+      "web": 0.61,
+      "phone": 0.61
+     }
+    ],
+    [
+     409,
+     {
+      "sign-in": 0.21,
+      "web": 0.49,
+      "phone": 0.5
+     }
+    ],
+    [
+     409,
+     {
+      "sign-in": 0.21,
+      "web": 0.6,
+      "phone": 0.61
+     }
+    ],
+    [
+     409,
+     {
+      "sign-in": 0.21,
+      "web": 0.49,
+      "phone": 0.5
+     }
+    ],
+    [
+     409,
+     {
+      "sign-in": 0.21,
+      "web": 0.6,
+      "phone": 0.61
+     }
+    ],
+    [
+     409,
+     {
+      "sign-in": 0.21,
+      "web": 0.5,
+      "phone": 0.5
+     }
+    ],
+    [
+     409,
+     {
+      "sign-in": 0.21,
+      "web": 0.61,
+      "phone": 0.61
+     }
+    ]
+   ]
+  },
+  {
+   "name": "lock again for the sweep",
+   "ok": true,
+   "info": "{\"detail\":\"Locked\",\"code\":\"LOCKED\",\"request_id\":\"f0005be1c8ba4693\",\"error\":{\"cod"
+  },
+  {
+   "name": "Q-316 curtain: 205 company GET routes x 3 roles (old tokens), 0 data answers",
+   "ok": true,
+   "info": []
+  },
+  {
+   "name": "Q-316 curtain: 22 owner-app GET routes with the linked phone \u2192 409",
+   "ok": true,
+   "info": []
+  },
+  {
+   "name": "REQ-1376 the marketing website + CMS media unchanged while locked (11 public GETs, same answers)",
+   "ok": true,
+   "info": {}
+  },
+  {
+   "name": "REQ-1375 owner app: catalog 409, lock-state {locked: true}",
+   "ok": true,
+   "info": [
+    409,
+    200,
+    {
+     "locked": true
+    }
+   ]
+  },
+  {
+   "name": "REQ-1376 the customer portal (config + login) answers not found",
+   "ok": true,
+   "info": [
+    404,
+    404
+   ]
+  },
+  {
+   "name": "JRN-809 the hidden 10-digit unlock \u2192 {unlocked: true}",
+   "ok": true,
+   "info": "{\"unlocked\":true}"
+  },
+  {
+   "name": "REQ-1384 DB counts and money totals identical after lock \u2192 unlock",
+   "ok": true,
+   "info": [
+    {
+     "bookings": [
+      95,
+      0
+     ],
+     "payments": [
+      1607,
+      0
+     ],
+     "demands": [
+      779,
+      0
+     ],
+     "refunds": [
+      8,
+      0
+     ],
+     "customers": [
+      91,
+      0
+     ],
+     "leads": [
+      156,
+      0
+     ]
+    },
+    {
+     "bookings": [
+      95,
+      0
+     ],
+     "payments": [
+      1607,
+      0
+     ],
+     "demands": [
+      779,
+      0
+     ],
+     "refunds": [
+      8,
+      0
+     ],
+     "customers": [
+      91,
+      0
+     ],
+     "leads": [
+      156,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "name": "REQ-1383 panic from the Owner's phone locks and ends the link",
+   "ok": true,
+   "info": [
+    200,
+    {
+     "wipe": true
+    }
+   ]
+  },
+  {
+   "name": "panic \u2192 unlock again",
+   "ok": true,
+   "info": "{\"unlocked\":true}"
+  },
+  {
+   "name": "Q-315 the codes appear nowhere (DB dump bytes, server logs)",
+   "ok": true,
+   "info": {
+    "604917": [
+     0,
+     0
+    ],
+    "8273619405": [
+     0,
+     0
+    ]
+   }
+  }
+ ],
+ "timing_el1": {
+  "n": 200,
+  "body_or_status_differs": 0,
+  "el_p50": 406.3,
+  "pin_p50": 428.5,
+  "el_p95": 409.3,
+  "pin_p95": 433.4,
+  "p50_gap_pct": -5.2
+ },
+ "timing_r9": {
+  "n": 100,
+  "body_or_status_differs": 0,
+  "el_p50": 406.1,
+  "pin_p50": 427.7,
+  "el_p95": 419.1,
+  "pin_p95": 430.9,
+  "p50_gap_pct": -5.0
+ },
+ "correct_pin_el1": {
+  "n": 60,
+  "p50": 213.6,
+  "p95": 216.4
+ },
+ "correct_pin_r9": {
+  "n": 60,
+  "p50": 213.2,
+  "p95": 217.5
+ },
+ "q317_trials": [
+  [
+   409,
+   {
+    "sign-in": 0.21,
+    "web": 0.21,
+    "phone": 0.22
+   }
+  ],
+  [
+   409,
+   {
+    "sign-in": 0.21,
+    "web": 1.41,
+    "phone": 1.42
+   }
+  ],
+  [
+   409,
+   {
+    "sign-in": 0.21,
+    "web": 0.49,
+    "phone": 0.5
+   }
+  ],
+  [
+   409,
+   {
+    "sign-in": 0.21,
+    "web": 0.61,
+    "phone": 0.61
+   }
+  ],
+  [
+   409,
+   {
+    "sign-in": 0.21,
+    "web": 0.49,
+    "phone": 0.5
+   }
+  ],
+  [
+   409,
+   {
+    "sign-in": 0.21,
+    "web": 0.6,
+    "phone": 0.61
+   }
+  ],
+  [
+   409,
+   {
+    "sign-in": 0.21,
+    "web": 0.49,
+    "phone": 0.5
+   }
+  ],
+  [
+   409,
+   {
+    "sign-in": 0.21,
+    "web": 0.6,
+    "phone": 0.61
+   }
+  ],
+  [
+   409,
+   {
+    "sign-in": 0.21,
+    "web": 0.5,
+    "phone": 0.5
+   }
+  ],
+  [
+   409,
+   {
+    "sign-in": 0.21,
+    "web": 0.61,
+    "phone": 0.61
+   }
+  ]
+ ],
+ "q317_max_s": 1.42,
+ "public_before": {
+  "/api/public/site": 404,
+  "/api/public/projects": 404,
+  "/api/public/flat-types": 404,
+  "/api/public/published-projects": 404,
+  "/api/public/posts": 404,
+  "/api/public/home": 404,
+  "/api/public/gallery": 404,
+  "/api/public/sitemap.xml": 404,
+  "/api/public/robots.txt": 404,
+  "/api/public/site-visits/availability": 404,
+  "/api/public/media/55baa584-702e-4994-b230-12035f7c6e98": 404
+ },
+ "public_while_locked": {
+  "/api/public/site": 404,
+  "/api/public/projects": 404,
+  "/api/public/flat-types": 404,
+  "/api/public/published-projects": 404,
+  "/api/public/posts": 404,
+  "/api/public/home": 404,
+  "/api/public/gallery": 404,
+  "/api/public/sitemap.xml": 404,
+  "/api/public/robots.txt": 404,
+  "/api/public/site-visits/availability": 404,
+  "/api/public/media/55baa584-702e-4994-b230-12035f7c6e98": 404
+ },
+ "PASS": true
+}

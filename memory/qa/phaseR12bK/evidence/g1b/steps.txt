@@ -1,0 +1,8 @@
+STEP copy DONE 00:20:14 
+STEP u02 DONE 00:20:26 u02 12.0.2 c3fd354c ok done multi-document-transaction ran=19 tracebacks=1 errors=0
+STEP u21 DONE 00:21:38 u21 12.2.1 7bc905e5 ok done multi-document-transaction ran=21 tracebacks=1 errors=0
+STEP u22 DONE 00:22:51 u22 12.2.2 634c1448 ok done multi-document-transaction ran=21 tracebacks=1 errors=0
+STEP p22 DONE 00:23:04 {"n": 12, "bad": {}, "PASS": true} tb=1
+STEP p21 DONE 00:23:59 {"n": 12, "bad": {}, "PASS": true} tb=1
+STEP p02 DONE 00:25:04 {"n": 12, "bad": {}, "PASS": true} tb=1
+GATE1B DONE 00:25:07

@@ -1,0 +1,16 @@
+RUN 634c1448 22:57:32
+STEP u_copy DONE 22:57:53 
+STEP u02 DONE 22:58:09 u02 12.0.2 c3fd354c ok done multi-document-transaction ran=19 tracebacks=1 errors=0
+STEP u21 DONE 22:59:14 u21 12.2.1 7bc905e5 ok done multi-document-transaction ran=21 tracebacks=1 errors=0
+STEP u22a DONE 23:00:28 u22a 12.2.2 634c1448 ok done multi-document-transaction ran=21 tracebacks=1 errors=0
+STEP u22b DONE 23:00:41 u22b 12.2.2 634c1448 ok follower multi-document-transaction ran=0 tracebacks=1 errors=0
+STEP u22c DONE 23:01:34 u22c 12.2.2 r12bkwm ok done multi-document-transaction ran=9 tracebacks=1 errors=0
+STEP r22 DONE 23:02:57 TypeError: 'NoneType' object is not subscriptable | dumped 482 responses -> /root/r12bk/g1/r22_golden.json.gz; non-200: ['booking[1] | tb=1
+STEP r21 DONE 23:04:02 TypeError: 'NoneType' object is not subscriptable | dumped 482 responses -> /root/r12bk/g1/r21_golden.json.gz; non-200: ['booking[1] | tb=1
+STEP r02 DONE 23:05:15 TypeError: 'NoneType' object is not subscriptable | dumped 482 responses -> /root/r12bk/g1/r02_golden.json.gz; non-200: ['booking[1] | tb=1
+STEP f_snap DONE 23:05:16 
+STEP f02 DONE 23:06:15 dumped 396 FIN entries -> /root/r12bk/g1/f02_fin.json.gz | laws KeyError: 'R1_BASE' EXIT 1 
+STEP f21 DONE 23:07:15 dumped 396 FIN entries -> /root/r12bk/g1/f21_fin.json.gz | laws KeyError: 'R1_BASE' EXIT 1 
+STEP f22 DONE 23:08:12 dumped 396 FIN entries -> /root/r12bk/g1/f22_fin.json.gz | laws KeyError: 'R1_BASE' EXIT 1 
+STEP f22c DONE 23:09:10 dumped 396 FIN entries -> /root/r12bk/g1/f22c_fin.json.gz | laws KeyError: 'R1_BASE' EXIT 1 
+GATE1 DONE 23:09:13

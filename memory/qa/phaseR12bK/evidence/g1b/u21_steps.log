@@ -1,0 +1,28 @@
+[startup] indexes ensured in 0.17s
+[startup] seed_if_empty ok in 0.00s
+[startup] system_roles ok in 0.24s
+[startup] owner_bootstrap ok in 0.01s
+[startup] migrate_phase7 ok in 0.00s
+[startup] backfill_demand_installments ok in 0.06s
+[startup] migrate_phase_g ok in 0.00s
+[startup] sweep_notifications ok in 0.01s
+[phase7] integrity: ok=True bookings=151 counts={}
+[startup] integrity_report ok in 0.66s
+[startup] inventory_masters ok in 0.08s
+[startup] counters ok in 0.00s
+[startup] migrate_s1_templates ok in 0.00s
+[startup] startup_phase11 ok in 0.07s
+[startup] pricing_ps ok in 0.09s
+[startup] schema_validators ok in 0.02s
+[startup] price_paise_backfill ok in 0.01s
+[startup] backfill_paid_parts {'at': '2026-12-19T00:21:33.229592+00:00', 'bookings': 95, 'changed': 0, 'demands_changed': 0, 'skipped': [], 'missing_before': 0, 'voided_filled': 0, 'missing_after': 0}
+[startup] backfill_paid_parts ok in 2.09s
+[startup] redate_receipt_rows rebuilt 1 bookings
+[startup] redate_receipt_rows ok in 0.03s
+[startup] money_snapshots ok in 0.00s
+[startup] mc1_company_profile ok in 0.00s
+[trf1r] flat display: {'checked': 88, 'changed': 0, 'fields': {}, 'dry': False}
+[startup] trf1r_flat_display ok in 0.06s
+[cnt1] unit counts: {'checked': 9, 'drifted': 0, 'negative': 0, 'projects': 0, 'dry': False}
+[startup] cnt1_unit_counts ok in 0.01s
+[startup] background tasks complete in 5.9s: {'seed_if_empty': 0.0, 'system_roles': 0.24, 'owner_bootstrap': 0.01, 'migrate_phase7': 0.0, 'backfill_demand_installments': 0.06, 'migrate_phase_g': 0.0, 'sweep_notifications': 0.0, 'integrity_report': 0.66, 'inventory_masters': 0.08, 'counters': 0.0, 'migrate_s1_templates': 0.0, 'reconcile': 'skipped (watermark)', 'startup_phase11': 0.07, 'pricing_ps'

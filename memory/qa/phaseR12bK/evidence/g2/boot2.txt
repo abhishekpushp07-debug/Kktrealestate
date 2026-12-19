@@ -1,0 +1,15 @@
+unset: SUPABASE_FILE_LIMIT_MB SUPABASE_PREVIEW_PROJECT_REF CORS_ORIGINS TIGRIS_ENDPOINT TIGRIS_ACCESS_KEY_ID TIGRIS_SECRET_ACCESS_KEY TIGRIS_BUCKET JWT_ALGORITHM ACCESS_TOKEN_MINUTES REFRESH_TOKEN_DAYS PUBLIC_SURFACES_ENABLED OWNER_BOOTSTRAP_PASSWORD OWNER_BOOTSTRAP_NAME TEST_PASSWORD DEMO_LOGIN_HOSTS COMPANY_SIGNUP_ENABLED
+keys-missing+expect-tx(RS) /api/health 200
+keys-missing+expect-tx(RS) /api/ready 200
+keys-missing+expect-tx(RS) /api/owner-app/v1/health 200
+keys-missing+expect-tx(RS) /api/openapi.json 200
+keys-missing+expect-tx(RS) / 404
+health: {"status":"ok","db":"ok","db_ping_ms":0.8,"service":"kkt-erp","version":"12.2.2","build":"634c1448","uptime_s":9,"startup":{"phase":"done","done":true,"started_at":"2026-12-19T00:06:18.610555+00:00"},"transaction_mode":"multi-document-transaction","transactions_supported":true,"db_pool":{"max":40,"min":2},"workers":"1","pid":63505,"runtime":{"workers":1,"reload":false},"disk_free_pct":37.6}
+ready: {"ready":true,"db":"ok","startup":{"phase":"done","done":true},"workers_hint":"1","transaction_mode":"multi-document-transaction"}
+tracebacks 1 (bcrypt: 2)
+expect-tx(standalone) /api/health 200
+expect-tx(standalone) /api/ready 503
+ready: {"ready":false,"db":"ok","startup":{"phase":"follower","done":true},"workers_hint":"1","transaction_mode":"ordered-writes+compensation"}
+no-expect(standalone) /api/ready 200
+no-MONGO_URL import rc=0 
+ACCESS_TOKEN_MINUTES='' import rc=1 ValueError: invalid literal for int() with base 10: ''

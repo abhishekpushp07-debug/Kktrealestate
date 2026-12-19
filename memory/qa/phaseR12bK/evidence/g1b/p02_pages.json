@@ -1,0 +1,66 @@
+{
+ "pages": {
+  "/api/home/bundle": [
+   200,
+   "application/json",
+   48292
+  ],
+  "/api/dashboard/home": [
+   200,
+   "application/json",
+   15824
+  ],
+  "/api/bookings": [
+   200,
+   "application/json",
+   178933
+  ],
+  "/api/bookings/<b>": [
+   200,
+   "application/json",
+   71089
+  ],
+  "/api/bookings/<b>/ledger": [
+   200,
+   "application/json",
+   63723
+  ],
+  "/api/customers": [
+   200,
+   "application/json",
+   40980
+  ],
+  "/api/customers/<c>": [
+   200,
+   "application/json",
+   5798
+  ],
+  "/api/reports/outstanding": [
+   200,
+   "application/json",
+   55871
+  ],
+  "/api/universal/meta": [
+   200,
+   "application/json",
+   11102
+  ],
+  "/api/universal/hub-figures": [
+   200,
+   "application/json",
+   637
+  ],
+  "/api/payments/<p>/receipt.pdf": [
+   200,
+   "application/pdf",
+   68500
+  ],
+  "POST /api/universal/run finance": [
+   200,
+   "application/json",
+   27352
+  ]
+ },
+ "bad": {},
+ "PASS": true
+}

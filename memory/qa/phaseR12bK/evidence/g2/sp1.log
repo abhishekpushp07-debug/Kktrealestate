@@ -1,0 +1,3 @@
+{ ok: 1, dropped: 'kkt_r3ab_r2' }
+{ ok: 1, dropped: 'kkt_r3ab_cur' }
+backend /var/lib/kkt_lab/wt_1202/backend did not start

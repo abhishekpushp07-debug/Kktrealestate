@@ -1,0 +1,19 @@
+(trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "/root/.venv/lib/python3.11/site-packages/passlib/handlers/bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+Traceback (most recent call last):
+  File "/root/r12bk/labcopy/bkal3_lab.py", line 514, in <module>
+    main()
+  File "/root/r12bk/labcopy/bkal3_lab.py", line 503, in main
+    out = parts[a.part]()
+          ^^^^^^^^^^^^^^^
+  File "/root/r12bk/labcopy/bkal3_lab.py", line 502, in <lambda>
+    "lock": lambda: lock(L)}  # fmt: skip
+                    ^^^^^^^
+  File "/root/r12bk/labcopy/bkal3_lab.py", line 457, in lock
+    pb, ob = bids[k], bids[k + 1]
+             ~~~~^^^
+TypeError: list indices must be integers or slices, not str

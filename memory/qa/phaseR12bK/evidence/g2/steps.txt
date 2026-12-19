@@ -1,0 +1,48 @@
+RUN 634c1448 23:16:12
+STEP o_copy DONE 23:16:22 
+STEP o02 DONE 23:16:48 o02 12.0.2 c3fd354c ok done multi-document-transaction ran=20 tracebacks=1 errors=0
+STEP o21 DONE 23:18:02 o21 12.2.1 7bc905e5 ok done multi-document-transaction ran=21 tracebacks=1 errors=0
+STEP o22a DONE 23:19:16 o22a 12.2.2 634c1448 ok done multi-document-transaction ran=21 tracebacks=1 errors=0
+STEP o22b DONE 23:20:27 o22b 12.2.2 r12bkwm ok done multi-document-transaction ran=9 tracebacks=1 errors=0
+STEP l02 DONE 23:21:01 {"request_id": "733e09b970f84865", "method": "POST", "path": "/api/auth/login", "status": 401, "duration_ms": 21.3, "user_id": null}
+STEP l21 DONE 23:21:36 {"request_id": "99fafb6f418d410e", "method": "POST", "path": "/api/auth/login", "status": 401, "duration_ms": 22.4, "user_id": null}
+STEP l22 DONE 23:22:08 {"request_id": "fd17c01931774770", "method": "POST", "path": "/api/auth/login", "status": 401, "duration_ms": 22.4, "user_id": null}
+STEP iso_preview DONE 23:23:48 
+STEP iso_vol DONE 23:34:52 lab backend did not start
+STEP p5_app DONE 23:35:25 FAILED: none
+STEP p5_web DONE 23:35:59 a4: Q-156 leaks: 0 EXIT 0  a5: Q-159 leaks: 0 EXIT 0  a6: Q-162 leaks: 0 EXIT 0  
+STEP el DONE 23:43:32 EL1 LAB PASS FAILED: none
+STEP boot DONE 23:59:23 11 lines
+STEP sp1 DONE 00:04:49 backend /var/lib/kkt_lab/wt_1202/backend did not start
+STEP boot2 DONE 00:07:07 15 lines
+STEP iso_vol2 DONE 00:18:12 lab backend did not start
+STEP t02 DONE 02:25:06 PASS 579 FAIL 2
+STEP t21 DONE 02:25:47 PASS 579 FAIL 2
+STEP t22 DONE 02:26:24 PASS 579 FAIL 2
+STEP iso_vol3 DONE 02:45:26 subprocess.TimeoutExpired: Command '['/root/.venv/bin/python', '-m', 'uvicorn', 'server:app', '--host', '127.0.0.1', '--port', '8071']' timed out after 30 seconds
+STEP s1 DONE 03:04:23 { ok: 1, dropped: 'kkt_r3ab_cur' }
+STEP s2 DONE 03:23:25 { ok: 1, dropped: 'kkt_r3ab_cur' }
+STEP s3 DONE 03:43:02 { ok: 1, dropped: 'kkt_r3ab_cur' }
+STEP sc DONE 04:02:42 { ok: 1, dropped: 'kkt_r3ab_cur' }
+STEP s21 DONE 04:22:11 { ok: 1, dropped: 'kkt_r3ab_cur' }
+STEP load2 DONE 04:31:38 test_database untouched: Q-96 before `{"bookings": ["e3b0c44298fc1c14", 0], "demands": ["e3b0c44298fc1c14", 0], "receipts": ["e3b0c44298fc1c14", 0], "ledger_entries": ["e3b0c44298fc1c14", 0], "payment_plans_used": ["e3b0c44298fc1c14", 0]}` 
+SPEED DONE 04:31:41
+STEP ab1 DONE 04:49:09 {"n": 400, "warmup_dropped": 20, "booking": "0004436c-3813-4155-b9ab-60665db3e033", "project": "954a5ec9-9fb1-43a1-9cf1-b0b186a04588", "booking detail": {"12.0.2": {"p95": 12.4, "p99": 14.1, "p50": 11.4}, "12.2.2": {"p95": 15.5, "p99": 19.4, "p50": 11.5}, "p50_gap_pct": 0.9, "p95_gap_pct": 25.0, "p99_gap_pct": 37.6}, "project page": {"12.0.2": {"p95": 20.6, "p99": 24.1, "p50": 18.7}, "12.2.2": {"p95": 24.1, "p99": 29.5, "p50": 18.8}, "p50_gap_pct": 0.5, "p95_gap_pct": 17.0, "p99_gap_pct": 22.4}, "reports hub": {"12.0.2": {"p95": 40.4, "p99": 43.4, "p50": 36.1}, "12.2.2": {"p95": 40.5, "p99": 4
+STEP abc DONE 05:23:06 {"n": 400, "warmup_dropped": 20, "booking": "0004436c-3813-4155-b9ab-60665db3e033", "project": "954a5ec9-9fb1-43a1-9cf1-b0b186a04588", "booking detail": {"12.0.2": {"p95": 14.5, "p99": 21.2, "p50": 11.9}, "12.2.2": {"p95": 15.8, "p99": 19.1, "p50": 12.0}, "p50_gap_pct": 0.8, "p95_gap_pct": 9.0, "p99_gap_pct": -9.9}, "project page": {"12.0.2": {"p95": 22.7, "p99": 27.3, "p50": 19.6}, "12.2.2": {"p95": 25.6, "p99": 28.6, "p50": 19.7}, "p50_gap_pct": 0.5, "p95_gap_pct": 12.8, "p99_gap_pct": 4.8}, "reports hub": {"12.0.2": {"p95": 40.7, "p99": 44.5, "p50": 39.1}, "12.2.2": {"p95": 43.5, "p99": 49.
+STEP ab2 DONE 05:41:36 {"n": 400, "warmup_dropped": 20, "booking": "0004436c-3813-4155-b9ab-60665db3e033", "project": "954a5ec9-9fb1-43a1-9cf1-b0b186a04588", "booking detail": {"12.0.2": {"p95": 13.4, "p99": 17.0, "p50": 11.8}, "12.2.2": {"p95": 17.2, "p99": 20.3, "p50": 11.9}, "p50_gap_pct": 0.8, "p95_gap_pct": 28.4, "p99_gap_pct": 19.4}, "project page": {"12.0.2": {"p95": 22.5, "p99": 25.3, "p50": 19.4}, "12.2.2": {"p95": 25.7, "p99": 33.4, "p50": 19.7}, "p50_gap_pct": 1.5, "p95_gap_pct": 14.2, "p99_gap_pct": 32.0}, "reports hub": {"12.0.2": {"p95": 44.8, "p99": 47.6, "p50": 38.7}, "12.2.2": {"p95": 41.5, "p99": 4
+STEP inproc DONE 06:00:21
+STEP inproc DONE 06:08:55
+STEP t1 DONE 06:30:17 { ok: 1, dropped: 'kkt_r3ab_cur' }
+STEP t2 DONE 06:49:22 { ok: 1, dropped: 'kkt_r3ab_cur' }
+STEP t3 DONE 07:08:30 { ok: 1, dropped: 'kkt_r3ab_cur' }
+STEP tc DONE 07:29:05 { ok: 1, dropped: 'kkt_r3ab_cur' }
+STEP elw1 DONE 07:31:42 IndexError: list index out of range | up 8092 server "build":"634c1448"
+STEP elw2 DONE 07:32:39 IndexError: list index out of range | up 8092 server "build":"634c1448"
+STEP elw3 DONE 07:35:10 TypeError: list indices must be integers or slices, not str | up 8092 server "build":"634c1448"
+STEP elw4 DONE 07:36:01 TypeError: list indices must be integers or slices, not str | up 8092 server "build":"634c1448"
+STEP elw5 DONE 07:39:23 {"lock": true, "gaps": true, "receipts": null, "PASS": true} | up 8092 server "build":"634c1448"
+STEP elw6 DONE 07:40:21 {"lock": true, "gaps": true, "receipts": null, "PASS": true} | up 8092 server "build":"634c1448"
+STEP u1 DONE 08:02:55 { ok: 1, dropped: 'kkt_r3ab_cur' }
+STEP u2 DONE 08:22:21 { ok: 1, dropped: 'kkt_r3ab_cur' }
+STEP u3 DONE 08:42:21 { ok: 1, dropped: 'kkt_r3ab_cur' }
+STEP uc DONE 09:02:32 { ok: 1, dropped: 'kkt_r3ab_cur' }

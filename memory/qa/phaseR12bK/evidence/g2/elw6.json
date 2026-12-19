@@ -1,0 +1,75 @@
+{
+ "lock": {
+  "in_flight": {
+   "sent": 10,
+   "whole": 9,
+   "none": 1,
+   "partial": 0
+  },
+  "statuses": [
+   "['app', 200, None]",
+   "['app', 200, None]",
+   "['app', 409, 'LOCKED']",
+   "['web', 200, None]",
+   "['web', 200, None]",
+   "['web', 200, None]",
+   "['web', 200, None]",
+   "['web', 200, None]",
+   "['web', 200, None]",
+   "['web', 200, None]"
+  ],
+  "locked": [
+   [
+    "transfer",
+    409,
+    "LOCKED"
+   ],
+   [
+    "swap",
+    409,
+    "LOCKED"
+   ],
+   [
+    "complete",
+    409,
+    "LOCKED"
+   ],
+   [
+    "refund_pay",
+    409,
+    "LOCKED"
+   ]
+  ],
+  "locked_written": 0,
+  "PASS": true
+ },
+ "gaps": {
+  "series": {
+   "bookings:BK-2627": {
+    "made": 16,
+    "first": 3382,
+    "last": 3397,
+    "unique": true,
+    "gaps": []
+   },
+   "customers:CUST-2627": {
+    "made": 16,
+    "first": 8073,
+    "last": 8088,
+    "unique": true,
+    "gaps": []
+   },
+   "demands:DM-2627": {
+    "made": 90,
+    "first": 25753,
+    "last": 25842,
+    "unique": true,
+    "gaps": []
+   }
+  },
+  "made": 122,
+  "PASS": true
+ },
+ "receipts": {},
+ "PASS": true
+}

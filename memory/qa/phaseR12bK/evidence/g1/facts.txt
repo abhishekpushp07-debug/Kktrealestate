@@ -1,0 +1,16 @@
+u02 12.0.2 c3fd354c ok done multi-document-transaction ran=19 tracebacks=1 errors=0
+u21 12.2.1 7bc905e5 ok done multi-document-transaction ran=21 tracebacks=1 errors=0
+u22a 12.2.2 634c1448 ok done multi-document-transaction ran=21 tracebacks=1 errors=0
+u22b 12.2.2 634c1448 ok follower multi-document-transaction ran=0 tracebacks=1 errors=0
+u22c 12.2.2 r12bkwm ok done multi-document-transaction ran=9 tracebacks=1 errors=0
+r22 12.2.2 634c1448 ok done multi-document-transaction ran=9 tracebacks=1 errors=0
+r21 12.2.1 7bc905e5 ok done multi-document-transaction ran=21 tracebacks=1 errors=0
+r02 12.0.2 c3fd354c ok done multi-document-transaction ran=19 tracebacks=1 errors=0
+f02 12.0.2 c3fd354c ok done multi-document-transaction ran=19 tracebacks=1 errors=0
+f21 12.2.1 7bc905e5 ok done multi-document-transaction ran=21 tracebacks=1 errors=0
+f22 12.2.2 634c1448 ok done multi-document-transaction ran=9 tracebacks=1 errors=0
+f22c 12.2.2 634c1448 ok done multi-document-transaction ran=9 tracebacks=1 errors=0
+o02 12.0.2 c3fd354c ok done multi-document-transaction ran=20 tracebacks=1 errors=0
+o21 12.2.1 7bc905e5 ok done multi-document-transaction ran=21 tracebacks=1 errors=0
+o22a 12.2.2 634c1448 ok done multi-document-transaction ran=21 tracebacks=1 errors=0
+o22b 12.2.2 r12bkwm ok done multi-document-transaction ran=9 tracebacks=1 errors=0

@@ -1,0 +1,268 @@
+known-noisy paths skipped: 0 (0 values incl. expected pending-cheques order) - None
+DIFF $./api/bookings.body.items[0].account_agreed: 2804520.0 -> 2886020.0
+DIFF $./api/bookings.body.items[0].account_agreed_paise: 280452000 -> 288602000
+DIFF $./api/bookings.body.items[0].agreement_value: 7011300.0 -> 6866300.0
+DIFF $./api/bookings.body.items[0].agreement_value_paise: 701130000 -> 686630000
+DIFF $./api/bookings.body.items[0].booking_date: "2025-09-14" -> "2026-11-23"
+DIFF $./api/bookings.body.items[0].booking_number: "BK-2526-3872" -> "BK-2627-3284"
+DIFF $./api/bookings.body.items[0].card.balance.due_paise: 350461200 -> 29148800
+DIFF $./api/bookings.body.items[0].card.balance.overdue_days: 18 -> 11
+DIFF $./api/bookings.body.items[0].card.balance.overdue_paise: 350461200 -> 29148800
+DIFF $./api/bookings.body.items[0].card.billed_paise: 703934500 -> 427176800
+DIFF $./api/bookings.body.items[0].card.next.amount_paise: 68613000 -> 28860200
+DIFF $./api/bookings.body.items[0].card.next.due_date: "2026-12-01" -> "2026-12-08"
+DIFF $./api/bookings.body.items[0].card.next.name: "Brickwork" -> "On booking"
+DIFF $./api/bookings.body.items[0].card.plan.segments: 10 rows -> 5 rows
+DIFF $./api/bookings.body.items[0].card.plan.segments[0].name: "Booking" -> "On booking"
+DIFF $./api/bookings.body.items[0].card.plan.segments[0].status: "paid" -> "overdue"
+DIFF $./api/bookings.body.items[0].card.plan.segments[1].name: "Foundation" -> "Plinth"
+DIFF $./api/bookings.body.items[0].card.plan.segments[1].percent: 5 -> 40.0
+DIFF $./api/bookings.body.items[0].card.plan.segments[1].status: "paid" -> "awaiting"
+DIFF $./api/bookings.body.items[0].card.plan.segments[2].name: "Plinth" -> "Slab 5"
+DIFF $./api/bookings.body.items[0].card.plan.segments[2].percent: 10 -> 20.0
+DIFF $./api/bookings.body.items[0].card.plan.segments[2].status: "paid" -> "awaiting"
+DIFF $./api/bookings.body.items[0].card.plan.segments[3].name: "1st Slab" -> "Slab 10"
+DIFF $./api/bookings.body.items[0].card.plan.segments[3].percent: 5 -> 20.0
+DIFF $./api/bookings.body.items[0].card.plan.segments[3].status: "paid" -> "awaiting"
+DIFF $./api/bookings.body.items[0].card.plan.segments[4].name: "3rd Slab" -> "Possession"
+DIFF $./api/bookings.body.items[0].card.plan.segments[4].status: "paid" -> "awaiting"
+DIFF $./api/bookings.body.items[0].card.received_paise: 351967300 -> 398028000
+DIFF $./api/bookings.body.items[0].card.waived_paise: 1506000 -> 0
+DIFF $./api/bookings.body.items[0].cash_agreed: 4206780.0 -> 3980280.0
+DIFF $./api/bookings.body.items[0].cash_agreed_paise: 420678000 -> 398028000
+DIFF $./api/bookings.body.items[0].construction_percent: 100.0 -> 10.0
+DIFF $./api/bookings.body.items[0].created_at: "2025-09-14T05:00:00+00:00" -> "2026-11-23T08:37:34.728069+00:00"
+DIFF $./api/bookings.body.items[0].customer_code: "CUST-2526-3931" -> "CUST-2526-3930"
+DIFF $./api/bookings.body.items[0].customer_id: "5c434895-ae6f-48c0-b105-c109ca742664" -> "06e81f21-d4ef-4658-a01f-cfeda6dae9c8"
+DIFF $./api/bookings.body.items[0].customer_name: "Mohan Sinha" -> "Ritu Malhotra"
+DIFF $./api/bookings.body.items[0].customer_phone: "+919431023780" -> "+919431023769"
+DIFF $./api/bookings.body.items[0].discount.agreed: 7011300.0 -> 6866300.0
+DIFF $./api/bookings.body.items[0].discount.agreed_paise: 701130000 -> 686630000
+DIFF $./api/bookings.body.items[0].discount.list: 7011300.0 -> 6866300.0
+DIFF $./api/bookings.body.items[0].discount.list_breakup[0].amount: 6778750.0 -> 6633750.0
+DIFF $./api/bookings.body.items[0].discount.list_breakup[0].label: "Rate \u20b94675/sq ft \u00d7 1450 sq ft" -> "Rate \u20b94575/sq ft \u00d7 1450 sq ft"
+DIFF $./api/bookings.body.items[0].discount.list_paise: 701130000 -> 686630000
+DIFF $./api/bookings.body.items[0].discount.on: "2025-09-14" -> "2026-11-23"
+DIFF $./api/bookings.body.items[0].discount.recorded_at: "2025-09-14T05:00:00+00:00" -> "2026-11-23T08:37:34.728062+00:00"
+DIFF $./api/bookings.body.items[0].discount.sales_user_id: "ca662b0e-7330-46b6-a9c6-bb6d2de9ad3e" -> "339d6c4e-ea55-4f63-b4cf-1b9578080796"
+DIFF $./api/bookings.body.items[0].flat_id: "88f3fc5b-0c65-433b-a4dc-304f3162b343" -> "b84c17c6-ad10-4184-b157-a22761937ad9"
+DIFF $./api/bookings.body.items[0].flat_snapshot.flat_number: "C-1002" -> "C-602"
+DIFF $./api/bookings.body.items[0].flat_snapshot.floor: 10 -> 6
+DIFF $./api/bookings.body.items[0].flat_snapshot.price: 6778800.0 -> 6633800.0
+DIFF $./api/bookings.body.items[0].flat_snapshot.price_breakup[0].amount: 6778750.0 -> 6633750.0
+DIFF $./api/bookings.body.items[0].flat_snapshot.price_breakup[0].label: "Rate \u20b94675/sq ft \u00d7 1450 sq ft" -> "Rate \u20b94575/sq ft \u00d7 1450 sq ft"
+DIFF $./api/bookings.body.items[0].flat_snapshot.price_paise: 677880000 -> 663380000
+DIFF $./api/bookings.body.items[0].id: "0014e897-4f00-4eda-ba10-2ac54c20af9d" -> "1ffeff39-1cb8-4510-862c-2f67df53d218"
+DIFF $./api/bookings.body.items[0].lead_id: "dd04edcc-7473-4335-b910-fc2c4035012c" -> "d3668df5-59ac-4a17-93c8-d5a766c12ea5"
+DIFF $./api/bookings.body.items[0].other_charges[0].demand_history: 10 rows -> 1 rows
+DIFF $./api/bookings.body.items[0].other_charges[0].demand_history[0].at: "2025-09-14T05:00:00+00:00" -> "2026-11-23T08:37:34.728045+00:00"
+DIFF $./api/bookings.body.items[0].other_charges[0].demand_history[0].bill_day: "2025-09-14" -> "2026-11-23"
+DIFF $./api/bookings.body.items[0].other_charges[0].demand_history[0].due_on: "2025-09-29" -> "2026-12-08"
+DIFF $./api/bookings.body.items[0].other_charges[0].demand_history[0].paise: 280500 -> 288600
+DIFF $./api/bookings.body.items[0].other_charges[0].demanded: 28045.0 -> 2886.0
+DIFF $./api/bookings.body.items[0].other_charges[0].demanded_at: "2025-09-14T05:00:00+00:00" -> "2026-11-23T08:37:34.728045+00:00"
+DIFF $./api/bookings.body.items[0].other_charges[0].demanded_paise: 2804500 -> 288600
+DIFF $./api/bookings.body.items[0].other_charges[0].gst: 28045.0 -> 28860.0
+DIFF $./api/bookings.body.items[0].other_charges[0].gst_paise: 2804500 -> 2886000
+DIFF $./api/bookings.body.items[0].other_charges[0].line_id: "3d6e914d-0cf9-4d4e-a3d1-6f0e5e671a68" -> "c68b0528-7a00-47cc-a84e-7457d215ffb9"
+DIFF $./api/bookings.body.items[0].other_charges[0].paid: 14083.0 -> 0.0
+DIFF $./api/bookings.body.items[0].other_charges[0].paid_paise: 1408300 -> 0
+DIFF $./api/bookings.body.items[0].other_charges[0].total: 28045.0 -> 28860.0
+DIFF $./api/bookings.body.items[0].other_charges[0].total_paise: 2804500 -> 2886000
+DIFF $./api/bookings.body.items[0].other_charges[0].waived: 60.0 -> 0.0
+DIFF $./api/bookings.body.items[0].other_charges[0].waived_paise: 6000 -> 0
+DIFF $./api/bookings.body.items[0].payment_plan_id: "b00e6509-91aa-424f-b4f3-122560648d61" -> "0ce8fa9f-114f-4dd2-a79d-16bc609eb265"
+DIFF $./api/bookings.body.items[0].plan_acceptance.accepted_on: "2025-09-14" -> "2026-11-23"
+DIFF $./api/bookings.body.items[0].pricing.agreement_gst: 28045.0 -> 28860.0
+DIFF $./api/bookings.body.items[0].pricing.agreement_gst_paise: 2804500 -> 2886000
+DIFF $./api/bookings.body.items[0].pricing.agreement_value: 7011300.0 -> 6866300.0
+DIFF $./api/bookings.body.items[0].pricing.agreement_value_paise: 701130000 -> 686630000
+DIFF $./api/bookings.body.items[0].pricing.gst_total: 28045.0 -> 28860.0
+DIFF $./api/bookings.body.items[0].pricing.gst_total_paise: 2804500 -> 2886000
+DIFF $./api/bookings.body.items[0].pricing.price.account: 2804520 -> 2886020
+DIFF $./api/bookings.body.items[0].pricing.price.flat.rate: 4675.0 -> 4575.0
+DIFF $./api/bookings.body.items[0].pricing.price.flat.value: 6778800 -> 6633800
+DIFF $./api/bookings.body.items[0].pricing.price.flat_after_discount: 6778800 -> 6633800
+DIFF $./api/bookings.body.items[0].pricing.price.gst_account.amount: 28045 -> 28860
+DIFF $./api/bookings.body.items[0].pricing.price.p5: 4206780 -> 3980280
+DIFF $./api/bookings.body.items[0].pricing.price.total_agreement_value: 2832565 -> 2914880
+DIFF $./api/bookings.body.items[0].pricing.price.total_before_gst: 7011300 -> 6866300
+DIFF $./api/bookings.body.items[0].pricing.price.total_deal_value: 7039345 -> 6895160
+DIFF $./api/bookings.body.items[0].pricing.price.total_gst: 28045 -> 28860
+DIFF $./api/bookings.body.items[0].pricing.price.total_p5: 4206780 -> 3980280
+DIFF $./api/bookings.body.items[0].pricing.total_final_value: 7039345.0 -> 6895160.0
+DIFF $./api/bookings.body.items[0].pricing.total_final_value_paise: 703934500 -> 689516000
+DIFF $./api/bookings.body.items[0].raised_percent: 100.0 -> 10.0
+DIFF $./api/bookings.body.items[0].rate_per_sqft: 4675.0 -> 4575.0
+DIFF $./api/bookings.body.items[0].remarks: "story:ontime" -> "3A demo: Ready"
+DIFF $./api/bookings.body.items[0].sales_user_id: "ca662b0e-7330-46b6-a9c6-bb6d2de9ad3e" -> "339d6c4e-ea55-4f63-b4cf-1b9578080796"
+DIFF $./api/bookings.body.items[0].summary.account_bill_raised: 2804520.0 -> 288602.0
+DIFF $./api/bookings.body.items[0].summary.account_bill_raised_paise: 280452000 -> 28860200
+DIFF $./api/bookings.body.items[0].summary.account_due: 1387260.0 -> 288602.0
+DIFF $./api/bookings.body.items[0].summary.account_due_paise: 138726000 -> 28860200
+DIFF $./api/bookings.body.items[0].summary.account_jama: 1417260.0 -> 0.0
+DIFF $./api/bookings.body.items[0].summary.account_jama_paise: 141726000 -> 0
+DIFF $./api/bookings.body.items[0].summary.account_order_raised: 2804520.0 -> 288602.0
+DIFF $./api/bookings.body.items[0].summary.account_order_raised_paise: 280452000 -> 28860200
+DIFF $./api/bookings.body.items[0].summary.account_paid: 1417260.0 -> 0.0
+DIFF $./api/bookings.body.items[0].summary.account_paid_paise: 141726000 -> 0
+DIFF $./api/bookings.body.items[0].summary.account_received: 1417260.0 -> 0.0
+DIFF $./api/bookings.body.items[0].summary.account_received_paise: 141726000 -> 0
+DIFF $./api/bookings.body.items[0].summary.account_udhar: 2804520.0 -> 288602.0
+DIFF $./api/bookings.body.items[0].summary.account_udhar_paise: 280452000 -> 28860200
+DIFF $./api/bookings.body.items[0].summary.account_waived: 15000.0 -> 0.0
+DIFF $./api/bookings.body.items[0].summary.account_waived_paise: 1500000 -> 0
+DIFF $./api/bookings.body.items[0].summary.balance: 3504612.0 -> 291488.0
+DIFF $./api/bookings.body.items[0].summary.balance_paise: 350461200 -> 29148800
+DIFF $./api/bookings.body.items[0].summary.balance_signed: -3504612.0 -> -291488.0
+DIFF $./api/bookings.body.items[0].summary.balance_signed_paise: -350461200 -> -29148800
+DIFF $./api/bookings.body.items[0].summary.cash_bill_raised: 4206780.0 -> 3980280.0
+DIFF $./api/bookings.body.items[0].summary.cash_bill_raised_paise: 420678000 -> 398028000
+DIFF $./api/bookings.body.items[0].summary.cash_due: 2103390.0 -> 0.0
+DIFF $./api/bookings.body.items[0].summary.cash_due_paise: 210339000 -> 0
+DIFF $./api/bookings.body.items[0].summary.cash_jama: 2103390.0 -> 3980280.0
+DIFF $./api/bookings.body.items[0].summary.cash_jama_paise: 210339000 -> 398028000
+DIFF $./api/bookings.body.items[0].summary.cash_order_raised: 4206780.0 -> 3980280.0
+DIFF $./api/bookings.body.items[0].summary.cash_order_raised_paise: 420678000 -> 398028000
+DIFF $./api/bookings.body.items[0].summary.cash_paid: 2103390.0 -> 3980280.0
+DIFF $./api/bookings.body.items[0].summary.cash_paid_paise: 210339000 -> 398028000
+DIFF $./api/bookings.body.items[0].summary.cash_received: 2103390.0 -> 3980280.0
+DIFF $./api/bookings.body.items[0].summary.cash_received_paise: 210339000 -> 398028000
+DIFF $./api/bookings.body.items[0].summary.cash_udhar: 4206780.0 -> 3980280.0
+DIFF $./api/bookings.body.items[0].summary.cash_udhar_paise: 420678000 -> 398028000
+DIFF $./api/bookings.body.items[0].summary.due: 3504612.0 -> 291488.0
+DIFF $./api/bookings.body.items[0].summary.due_paise: 350461200 -> 29148800
+DIFF $./api/bookings.body.items[0].summary.last_payment_at: "2026-11-15" -> "2026-11-23"
+DIFF $./api/bookings.body.items[0].summary.net_balance: 3504612.0 -> 291488.0
+DIFF $./api/bookings.body.items[0].summary.net_balance_paise: 350461200 -> 29148800
+DIFF $./api/bookings.body.items[0].summary.other_bill_raised: 28045.0 -> 2886.0
+DIFF $./api/bookings.body.items[0].summary.other_bill_raised_paise: 2804500 -> 288600
+DIFF $./api/bookings.body.items[0].summary.other_charges_demanded: 28045.0 -> 2886.0
+DIFF $./api/bookings.body.items[0].summary.other_charges_demanded_paise: 2804500 -> 288600
+DIFF $./api/bookings.body.items[0].summary.other_charges_due: 13962.0 -> 2886.0
+DIFF $./api/bookings.body.items[0].summary.other_charges_due_paise: 1396200 -> 288600
+DIFF $./api/bookings.body.items[0].summary.other_charges_paid: 14083.0 -> 0.0
+DIFF $./api/bookings.body.items[0].summary.other_charges_paid_paise: 1408300 -> 0
+DIFF $./api/bookings.body.items[0].summary.other_charges_undemanded: 0.0 -> 25974.0
+DIFF $./api/bookings.body.items[0].summary.other_charges_undemanded_paise: 0 -> 2597400
+DIFF $./api/bookings.body.items[0].summary.other_jama: 14023.0 -> 0.0
+DIFF $./api/bookings.body.items[0].summary.other_jama_paise: 1402300 -> 0
+DIFF $./api/bookings.body.items[0].summary.other_received: 14023.0 -> 0.0
+DIFF $./api/bookings.body.items[0].summary.other_received_paise: 1402300 -> 0
+DIFF $./api/bookings.body.items[0].summary.other_udhar: 28045.0 -> 2886.0
+DIFF $./api/bookings.body.items[0].summary.other_udhar_paise: 2804500 -> 288600
+DIFF $./api/bookings.body.items[0].summary.other_waived: 60.0 -> 0.0
+DIFF $./api/bookings.body.items[0].summary.other_waived_paise: 6000 -> 0
+DIFF $./api/bookings.body.items[0].summary.outstanding: 3504612.0 -> 291488.0
+DIFF $./api/bookings.body.items[0].summary.outstanding_paise: 350461200 -> 29148800
+DIFF $./api/bookings.body.items[0].summary.paid: 3520650.0 -> 3980280.0
+DIFF $./api/bookings.body.items[0].summary.paid_paise: 352065000 -> 398028000
+DIFF $./api/bookings.body.items[0].summary.total_bill_raised: 7039345.0 -> 4271768.0
+DIFF $./api/bookings.body.items[0].summary.total_bill_raised_paise: 703934500 -> 427176800
+DIFF $./api/bookings.body.items[0].summary.total_jama: 3534733.0 -> 3980280.0
+DIFF $./api/bookings.body.items[0].summary.total_jama_paise: 353473300 -> 398028000
+DIFF $./api/bookings.body.items[0].summary.total_order_raised: 7011300.0 -> 4268882.0
+DIFF $./api/bookings.body.items[0].summary.total_order_raised_paise: 701130000 -> 426888200
+DIFF $./api/bookings.body.items[0].summary.total_received: 3519673.0 -> 3980280.0
+DIFF $./api/bookings.body.items[0].summary.total_received_paise: 351967300 -> 398028000
+DIFF $./api/bookings.body.items[0].summary.total_udhar: 7039345.0 -> 4271768.0
+DIFF $./api/bookings.body.items[0].summary.total_udhar_paise: 703934500 -> 427176800
+DIFF $./api/bookings.body.items[0].summary.waived: 15060.0 -> 0.0
+DIFF $./api/bookings.body.items[0].summary.waived_paise: 1506000 -> 0
+DIFF $./api/bookings.body.items[0].three_totals.total_agreement_value_paise: 283256500 -> 291488000
+DIFF $./api/bookings.body.items[0].three_totals.total_deal_value_paise: 703934500 -> 689516000
+DIFF $./api/bookings.body.items[0].three_totals.total_p5_paise: 420678000 -> 398028000
+DIFF $./api/bookings.body.items[0].updated_at: "2026-11-23T14:19:02.381222+00:00" -> "2026-11-23T08:37:34.841803+00:00"
+DIFF $./api/bookings.body.items[1].account_agreed: 2066800.0 -> 2235000.0
+DIFF $./api/bookings.body.items[1].account_agreed_paise: 206680000 -> 223500000
+DIFF $./api/bookings.body.items[1].agreement_value: 5167000.0 -> 5250000.0
+DIFF $./api/bookings.body.items[1].agreement_value_paise: 516700000 -> 525000000
+DIFF $./api/bookings.body.items[1].block_code: "B" -> "C"
+DIFF $./api/bookings.body.items[1].block_id: "cabe48b7-d5fe-40ed-ae75-0ab01d693877" -> "21dca443-0913-4d8f-923f-c23959081b49"
+DIFF $./api/bookings.body.items[1].block_name: "Tower B" -> "Tower C"
+DIFF $./api/bookings.body.items[1].booking_date: "2025-12-23" -> "2026-11-23"
+DIFF $./api/bookings.body.items[1].booking_number: "BK-2526-3886" -> "BK-2627-3290"
+DIFF $./api/bookings.body.items[1].cancellation: {"at": "2026-11-27T13:40:29.458354+00:00", "by": "339d6c4e-ea55-4f63-b4cf-1b9578080796", "by_name": "Rajesh Kumar", "cha -> null
+DIFF $./api/bookings.body.items[1].card.balance.due_paise: 0 -> 262723500
+DIFF $./api/bookings.body.items[1].card.balance.overdue_days: 0 -> 11
+DIFF $./api/bookings.body.items[1].card.balance.overdue_paise: 0 -> 262723500
+DIFF $./api/bookings.body.items[1].card.balance.state: "clear" -> "due"
+DIFF $./api/bookings.body.items[1].card.billed_paise: 311260100 -> 262723500
+DIFF $./api/bookings.body.items[1].card.next.current_stage: missing in new
+DIFF $./api/bookings.body.items[1].card.next.kind: "awaiting" -> "bill"
+DIFF $./api/bookings.body.items[1].card.next.stage: missing in new
+DIFF $./api/bookings.body.items[1].card.next.tower: missing in new
+DIFF $./api/bookings.body.items[1].card.plan.current_stage: "Brickwork" -> "Possession/Handover"
+DIFF $./api/bookings.body.items[1].card.plan.next_stage: "Plastering" -> null
+DIFF $./api/bookings.body.items[1].card.plan.segments: 10 rows -> 5 rows
+DIFF $./api/bookings.body.items[1].card.plan.segments[0].name: "Booking" -> "On booking"
+DIFF $./api/bookings.body.items[1].card.plan.segments[0].status: "paid" -> "overdue"
+DIFF $./api/bookings.body.items[1].card.plan.segments[1].name: "Foundation" -> "Plinth"
+DIFF $./api/bookings.body.items[1].card.plan.segments[1].percent: 5 -> 40.0
+ADDED $./api/bookings.body.items[1].card.next.amount_paise
+ADDED $./api/bookings.body.items[1].card.next.due_date
+ADDED $./api/bookings.body.items[1].card.next.name
+ADDED $./api/bookings.body.items[1].plan_acceptance.marked_at
+ADDED $./api/bookings.body.items[1].pricing.price.parking.amount
+ADDED $./api/bookings.body.items[1].pricing.price.parking.gst_on
+ADDED $./api/bookings.body.items[1].pricing.price.parking.gst_percent
+ADDED $./api/bookings.body.items[1].pricing.price.parking.mode
+ADDED $./api/bookings.body.items[1].pricing.price.parking.rate
+ADDED $./api/bookings.body.items[2].plan_acceptance.marked_at
+ADDED $./api/bookings.body.items[2].pricing.price.parking.amount
+ADDED $./api/bookings.body.items[2].pricing.price.parking.gst_on
+ADDED $./api/bookings.body.items[2].pricing.price.parking.gst_percent
+ADDED $./api/bookings.body.items[2].pricing.price.parking.mode
+ADDED $./api/bookings.body.items[2].pricing.price.parking.rate
+ADDED $./api/bookings.body.items[3].plan_acceptance.marked_at
+ADDED $./api/bookings.body.items[5].pricing.price.parking.amount
+ADDED $./api/bookings.body.items[5].pricing.price.parking.gst_on
+ADDED $./api/bookings.body.items[5].pricing.price.parking.gst_percent
+ADDED $./api/bookings.body.items[5].pricing.price.parking.mode
+ADDED $./api/bookings.body.items[5].pricing.price.parking.rate
+ADDED $./api/bookings.body.items[9].card.next.amount_paise
+ADDED $./api/bookings.body.items[9].card.next.due_date
+ADDED $./api/bookings.body.items[9].card.next.name
+ADDED $./api/bookings.body.items[11].pricing.price.parking.amount
+ADDED $./api/bookings.body.items[11].pricing.price.parking.gst_on
+ADDED $./api/bookings.body.items[11].pricing.price.parking.gst_percent
+ADDED $./api/bookings.body.items[11].pricing.price.parking.mode
+ADDED $./api/bookings.body.items[11].pricing.price.parking.rate
+ADDED $./api/bookings.body.items[12].card.next.amount_paise
+ADDED $./api/bookings.body.items[12].card.next.due_date
+ADDED $./api/bookings.body.items[12].card.next.name
+ADDED $./api/bookings.body.items[12].pricing.price.parking.amount
+ADDED $./api/bookings.body.items[12].pricing.price.parking.gst_on
+ADDED $./api/bookings.body.items[12].pricing.price.parking.gst_percent
+ADDED $./api/bookings.body.items[12].pricing.price.parking.mode
+ADDED $./api/bookings.body.items[12].pricing.price.parking.rate
+ADDED $./api/bookings?page=2.body.items[1].card.next.amount_paise
+ADDED $./api/bookings?page=2.body.items[1].card.next.due_date
+ADDED $./api/bookings?page=2.body.items[1].card.next.name
+ADDED $./api/bookings?page=2.body.items[5].pricing.price.parking.amount
+ADDED $./api/bookings?page=2.body.items[5].pricing.price.parking.gst_on
+ADDED $./api/bookings?page=2.body.items[5].pricing.price.parking.gst_percent
+ADDED $./api/bookings?page=2.body.items[5].pricing.price.parking.mode
+ADDED $./api/bookings?page=2.body.items[5].pricing.price.parking.rate
+ADDED $./api/bookings?page=2.body.items[8].card.next.current_stage
+ADDED $./api/bookings?page=2.body.items[8].card.next.stage
+ADDED $./api/bookings?page=2.body.items[8].card.next.tower
+ADDED $./api/bookings?page=2.body.items[9].card.next.amount_paise
+ADDED $./api/bookings?page=2.body.items[9].card.next.due_date
+ORDER-ONLY (same rows, tied sort keys) $./api/customers?page_size=100.body.items
+ORDER-ONLY (same rows, tied sort keys) $./api/reports/demand-vs-collection.body.rows
+    3792  /api/bookings?page=2
+    3789  /api/bookings
+     629  /api/customers
+     598  /api/customers?page=2
+     486  v3/construction-vs-plan
+      16  v3/construction-vs-plan?project0
+       7  /api/home/bundle
+       7  /api/home/bundle?period=fy
+       5  project[3]
+       3  /api/projects
+       1  /api/bootstrap
+       1  /api/dashboard/widgets
+       1  inv/hold-register
+       1  v3/hub
+482 responses compared: 9336 differences, 84 added fields, 2 order-only lists

@@ -1,0 +1,11 @@
+blanked: SUPABASE_FILE_LIMIT_MB SUPABASE_PREVIEW_PROJECT_REF CORS_ORIGINS TIGRIS_ENDPOINT TIGRIS_ACCESS_KEY_ID TIGRIS_SECRET_ACCESS_KEY TIGRIS_BUCKET JWT_ALGORITHM ACCESS_TOKEN_MINUTES REFRESH_TOKEN_DAYS PUBLIC_SURFACES_ENABLED OWNER_BOOTSTRAP_PASSWORD OWNER_BOOTSTRAP_NAME TEST_PASSWORD DEMO_LOGIN_HOSTS COMPANY_SIGNUP_ENABLED
+optional-keys-off+expect-tx(RS) /api/health 000
+optional-keys-off+expect-tx(RS) /api/ready 000
+optional-keys-off+expect-tx(RS) /api/owner-app/v1/health 000
+optional-keys-off+expect-tx(RS) /api/openapi.json 000
+
+tracebacks 1
+expect-tx(standalone) /api/health 200
+expect-tx(standalone) /api/ready 503
+{"ready":false,"db":"ok","startup":{"phase":"done","done":true},"workers_hint":"1","transaction_mode":"ordered-writes+compensation"}
+no-MONGO_URL import rc=0 AttributeError: module 'bcrypt' has no attribute '__about__'

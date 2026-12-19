@@ -1,0 +1,14 @@
+(trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "/root/.venv/lib/python3.11/site-packages/passlib/handlers/bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+PASS JRN-781 catalog (owner): the 5 new reports are listed 
+PASS REQ-1157 non-P5 person: 0 P5 keys/labels/words in the catalog and every level of the 5 reports 
+PASS CASH-DAY for the non-P5 person: app 403 + not in the catalog (stricter than the website, root-accepted) 
+PASS the others: app status = website status for the non-P5 person (UNI-BOOK/CASH-DAY: app 403, stricter) 
+PASS a missing website permission → 403 NOT_ALLOWED, absent from the catalog; back → 200 
+PASS cache never crosses persons: the non-P5 person right after the owner gets an account-only answer, not the owner's 
+PASS another company: 404 on all 5; no other-company project/customer id in any owner answer 
+FAILED: none

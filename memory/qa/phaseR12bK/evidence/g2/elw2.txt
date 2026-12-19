@@ -1,0 +1,19 @@
+(trapped) error reading bcrypt version
+Traceback (most recent call last):
+  File "/root/.venv/lib/python3.11/site-packages/passlib/handlers/bcrypt.py", line 620, in _load_backend_mixin
+    version = _bcrypt.__about__.__version__
+              ^^^^^^^^^^^^^^^^^
+AttributeError: module 'bcrypt' has no attribute '__about__'
+Traceback (most recent call last):
+  File "/root/r12bkwt/backend/tools/lab/bkal3_lab.py", line 513, in <module>
+    main()
+  File "/root/r12bkwt/backend/tools/lab/bkal3_lab.py", line 502, in main
+    out = parts[a.part]()
+          ^^^^^^^^^^^^^^^
+  File "/root/r12bkwt/backend/tools/lab/bkal3_lab.py", line 501, in <lambda>
+    "lock": lambda: lock(L)}  # fmt: skip
+                    ^^^^^^^
+  File "/root/r12bkwt/backend/tools/lab/bkal3_lab.py", line 456, in lock
+    pb, ob = bids[10], bids[11]
+             ~~~~^^^^
+IndexError: list index out of range
