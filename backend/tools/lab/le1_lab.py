@@ -28,6 +28,9 @@ def main():
     a.add_argument("--db")
     a.add_argument("--out")
     o = a.parse_args()
+    from tools._env import bind_db
+
+    bind_db(o.db)  # the lab copy, before any app import (test_lab_db_guard)
     L = Lab(o.base, o.db)
     from services.staff_auth import hash_pin
 
