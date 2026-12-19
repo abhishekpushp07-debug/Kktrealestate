@@ -7,6 +7,7 @@
   3. **Link a new phone:** company code + **email** + PIN (server pocket LE1; it ships in 12.2.4).
   4. **Covers:** add **Ram Darbar** and **Hanuman ji** (from the owner's screenshots) to the existing 5 deities.
   5. "Everything should be lucid like Apple, with water droplets and sprinkles." The inside is already Liquid Satin Glass (AP-UI5). The water on the cover must look like real liquid glass: clear, glossy, refracting, with small droplets/sprinkles.
+  6. **Every time the app is opened again** (after it was closed, killed, backgrounded past the lock timer, or after a lock): the beautiful 3-second water hold, then ONLY the PIN. The company code and email are asked **once**, at the first link of that phone, and never again.
 - Owner's reference: /root/design_ref/owner_20261220/
   - `ram_darbar_012742.webp`, `hanuman_012745.webp` and `hanuman_012804.webp` are screenshots from his phone of another app ("Dharm"). They show the deity picture, and near the bottom a full-width rounded rectangle with a thin iridescent top rim: the box.
   - The phone's taskbar shows at the very bottom of these screenshots and is not part of the design.

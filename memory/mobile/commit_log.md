@@ -177,3 +177,21 @@
 - **Changes**: app.json version 1.0.1 / versionCode 2; Settings row "Server" (host of EXPO_PUBLIC_BACKEND_URL) + value testIDs; qa/APK_INSTALL_GUIDE.md; PHONE_CHECKLIST live-data warning, item 0, live-safe items 3/4/6/9; expo config OK, expo-doctor 19/20 (patch drift only, not changed)
 - **Finding**: build env = published env (Emergent docs), mobile/.env not in git, recorded prod value billpe.com; not provable from here → Settings Server check gates the owner
 - **Files modified**: app.json, app/settings.tsx, qa/APK_INSTALL_GUIDE.md, qa/PHONE_CHECKLIST.md, qa/p30/*
+
+## S1 — owner showcase (temporary, not committed)
+- **Commit**: 79e5fae75f7496583b347133b694c3aa3733e7bb (only mobile/.gitignore: `public/showcase/`)
+- **Date**: 2026-12-19
+- **What**: /app/mobile/public/showcase/ (index.html, light/ + dark/ 20 jpg each @390×844 2x, clips/ theme, folder, swipe .webm) served by Expo web at https://kkt-erp-fork--2bt8g00f.expo.preview.emergentagent.com/showcase/. Generator scripts in /tmp/s1 (not in repo). To delete later: `rm -rf /app/mobile/public/showcase` (+ optionally the .gitignore line). No app code changed.
+
+## AP-UL — water hold-to-unlock, email link form, 7 covers (tag phase-apul)
+- **Commit**: d7a1e7761f2a00b5e149c1602c150022daa6fc8e · version 1.0.2 / versionCode 3
+- **Changes**: src/water.tsx (WaterBox), src/cover.tsx (useWater: HOLD 3000 / FILL 1500 / DRAIN 600 / idle 20000 / cancel 12 dp; box 240 dp), link form email + "Update needed on the server" (422 detection), LINK_BY_PHONE_LAB, Shri Ram Darbar + Shri Hanuman webp, qa/aplc/drive.py hold_open. Proof qa/apul.
+
+## AP-RC — segmented report result cards (tag phase-aprc)
+- **Commit**: 26aa24f33e0f20dce1ace3fa263f8af7a843f066
+- **Changes**: src/report-view.tsx (segmentsOf by key, one field per line, no Fit in cards, tiles full width when the full figure can't fit). Scans qa/aprc: Q-1713 0 findings (12 combos), Q-1714 0 diffs (2,140 figures + 457 tiles), 42/42 Matches website.
+
+## AP-UI6 — Aurora Liquid Orbs (tag phase-apui6)
+- **Commit**: 8631e24e07547cbe5c2cd297e21ad80b32392a00 (versionCode 3 / 1.0.2 unchanged)
+- **Changes**: src/ui/liquid/Orb.tsx (LiquidOrb + shared clock, JellyPill, LensDrop); aurora_night/day webp (motion LiquidBackground, star dust, drift 24 s); Glass theme page → pearl-lilac + indigo onBg; clearer glassSolid; night muted tones lifted; Home folder orbs (live); report segment bands + static orbs, tile orbs; Segmented lens drop + stretch; GlassDisc clear bubble; StatusPill jelly; bar centre violet bubble; water bar glowing waterline.
+- **Q**: Q-1715 0 % Home / 0.33 % report; Q-1717 0 of 1,014 < 4.5; Q-1718 +45.4 KB (net +27.2). Showcase refreshed (uncommitted).
