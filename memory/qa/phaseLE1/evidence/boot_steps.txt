@@ -1,0 +1,10 @@
+STEP snap DONE 23:13:23 
+STEP rest DONE 23:13:39 
+STEP b23 DONE 23:14:13 b23 12.2.3 26aa24f3 ok done multi-document-transaction ran=9 tracebacks=1 errors=0 | pages {"n": 12, "bad": {}, "PASS": true} | dumped 396 FIN entries -> /root/le1/boot/b23_fin.json.gz
+STEP b24 DONE 23:15:17 b24 12.2.4 3a5d1fbf ok done multi-document-transaction ran=21 tracebacks=1 errors=0 | pages {"n": 12, "bad": {}, "PASS": true} | dumped 396 FIN entries -> /root/le1/boot/b24_fin.json.gz
+STEP b24b DONE 23:15:51 b24b 12.2.4 3a5d1fbf ok follower multi-document-transaction ran=0 tracebacks=1 errors=0 | pages {"n": 12, "bad": {}, "PASS": true} | dumped 396 FIN entries -> /root/le1/boot/b24b_fin.json.gz
+STEP b23r DONE 23:16:24 b23r 12.2.3 26aa24f3 ok done multi-document-transaction ran=21 tracebacks=1 errors=0 | pages {"n": 12, "bad": {}, "PASS": true} | dumped 396 FIN entries -> /root/le1/boot/b23r_fin.json.gz
+b23 vs b24 FIN: 396 responses compared: 0 differences, 0 added fields, 10 order-only lists
+b23 vs b24b FIN: 396 responses compared: 0 differences, 0 added fields, 10 order-only lists
+b23 vs b23r FIN: 396 responses compared: 0 differences, 0 added fields, 10 order-only lists
+BOOT DONE 23:16:57
