@@ -9,6 +9,7 @@ import {
 } from "react-native";
 
 import { Fit } from "./fit";
+import { LiquidOrb, orbOf } from "./ui/liquid/Orb";
 import { Glass, useCalm } from "./motion";
 import { type Figure, type Json, listTitle, rowParts } from "./reports";
 import { makeStyles } from "./theme";
@@ -156,9 +157,13 @@ export function Tiles({
               style={styles.glowThin}
             />
           )}
-          <Text style={styles.tileLabel}>
-            {f.label}
-          </Text>
+          <View style={styles.tileHead}>
+            <Text style={styles.tileLabel}>
+              {f.label}
+            </Text>
+            {/* AP-UI6: the tile's small orb, in its segment's colour (static) */}
+            <LiquidOrb size={22} tint={orbOf(segOf(f.key))} />
+          </View>
           <CountUpFit
             text={f.text}
             short={null}
@@ -242,6 +247,7 @@ const SEGMENTS: [string, RegExp][] = [
   ["Counts", /^(n|units|flats|sold|sold_regular|sold_family|hold|remaining|total|available|booked|blocked|not for sale|customers|bookings|sold_pct|floor_no|area|area_sqft)$|^pct\./i],
   ["Progress", /^(construction_pct|done|n_stages|progress_pct|days_to_sign|changes_total)$/],
 ];
+export const segOf = (key: string) => SEGMENTS.find(([, re]) => re.test(key))?.[0] ?? "Other";
 export function segmentsOf(figures: Figure[]): { name: string; figs: Figure[] }[] {
   const out = ORDER.map((name) => ({ name, figs: [] as Figure[] }));
   for (const f of figures) {
@@ -283,8 +289,12 @@ export function Row(p: {
       {!!words.length && <Text style={styles.words}>{words.join(" · ")}</Text>}
       {segmentsOf(figures).map((g, gi) => (
         // AP-RC: one glass card, sections inside it: a hairline + caption, then one field per line (REQ-1822/1823)
+        // AP-UI6 (REQ-1826): each segment is a recessed glass band with its own small liquid orb by the caption
         <View key={g.name} style={[styles.seg, gi > 0 && styles.segRule]} testID={`${p.testID}-seg-${g.name.toLowerCase()}`}>
-          <Text style={styles.segName}>{g.name}</Text>
+          <View style={styles.segHead}>
+            <LiquidOrb size={22} tint={orbOf(g.name)} />
+            <Text style={styles.segName}>{g.name}</Text>
+          </View>
           {g.figs.map((f) => (
             <View key={f.key} style={styles.line}>
               <Text style={styles.lineLabel}>{f.label}</Text>
@@ -335,7 +345,7 @@ const useStyles = makeStyles((c) => ({
     opacity: 0.85,
   },
   tileValue: { color: c.onGlass },
-  tileLabel: { color: c.onGlassMuted, fontSize: 14, lineHeight: 19, fontWeight: "600" }, // AP-RC: wraps, never cut
+  tileLabel: { color: c.onGlassMuted, fontSize: 14, lineHeight: 19, fontWeight: "600", flexShrink: 1 }, // AP-RC: wraps, never cut
   tileSub: { color: c.onGlassMuted, fontSize: 14, lineHeight: 19 },
   insights: {
     marginHorizontal: 16,
@@ -398,8 +408,18 @@ const useStyles = makeStyles((c) => ({
   chev: { color: c.muted, fontSize: 22 },
   words: { color: c.onSurfaceTertiary, fontSize: 14, lineHeight: 20 },
   // AP-RC: ≥ 12 dp between segments, ≥ 6 dp between lines; the card grows instead of shrinking anything
-  seg: { gap: 6, paddingTop: 12 },
-  segRule: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: c.divider, marginTop: 6 },
+  seg: {
+    gap: 6,
+    marginTop: 10,
+    padding: 10,
+    borderRadius: 16,
+    backgroundColor: c.segBand,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: c.segBandRim,
+  },
+  segRule: {},
+  segHead: { flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 2 },
+  tileHead: { flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between", gap: 6 },
   segName: { color: c.muted, fontSize: 14, fontWeight: "700", letterSpacing: 0.3 },
   line: {
     flexDirection: "row",

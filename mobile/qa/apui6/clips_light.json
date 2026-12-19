@@ -1,0 +1,26 @@
+{
+ "results": {
+  "home_scroll": {
+   "frames": 359,
+   "median_ms": 16.7,
+   "dropped": 0,
+   "dropped_pct": 0.0
+  },
+  "report_scroll": {
+   "frames": 298,
+   "median_ms": 16.7,
+   "dropped": 1,
+   "dropped_pct": 0.33
+  }
+ },
+ "marks": {
+  "unlock_start": 3.18,
+  "unlock_end": 12.19,
+  "home_start": 12.19,
+  "home_end": 21.7,
+  "lens_start": 24.85,
+  "lens_end": 30.59,
+  "card_start": 33.35,
+  "card_end": 38.36
+ }
+}

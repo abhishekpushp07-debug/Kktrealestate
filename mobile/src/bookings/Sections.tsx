@@ -4,7 +4,8 @@ import { StyleSheet, Text, View } from "react-native";
 
 import { dayText, money } from "../format";
 import { Glass } from "../motion";
-import { makeStyles, useTheme } from "../theme";
+import { makeStyles } from "../theme";
+import { JellyPill } from "../ui/liquid/Orb";
 import { billText, type Bill } from "./data";
 
 type Json = Record<string, unknown>;
@@ -12,14 +13,9 @@ const n = (v: unknown) => (typeof v === "number" ? v : 0);
 const has = (o: unknown, k: string) => typeof (o as Json | null | undefined)?.[k] === "number";
 
 export function StatusPill({ status }: { status: string }) {
-  const styles = useStyles();
-  const { colors } = useTheme();
-  const tone = status === "Active" ? colors.onGlass : status === "Completed" ? colors.success : colors.error;
-  return (
-    <View style={[styles.pill, { borderColor: tone }]} testID={`status-pill-${status.toLowerCase()}`}>
-      <Text style={[styles.pillText, { color: tone }]}>{status}</Text>
-    </View>
-  );
+  // AP-UI6: a glossy jelly pill (blue Active, green Completed, red otherwise), white text ≥ 4.5:1
+  const tone = status === "Active" ? "blue" : status === "Completed" ? "green" : "red";
+  return <JellyPill text={status} tone={tone} testID={`status-pill-${status.toLowerCase()}`} />;
 }
 
 export function Line({ k, v, testID }: { k: string; v: string; testID?: string }) {
