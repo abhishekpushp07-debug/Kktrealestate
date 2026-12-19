@@ -28,3 +28,11 @@ Main fast-forwarded to `cand1223`. Full proof: `memory/qa/phaseSPD1/spd1_report.
 ## Release steps
 
 See the "Release record" section below (filled after merge_check, tags and OB2).
+
+## Release record
+
+- Main: `git merge --ff-only cand1223` → **7434abfa** (app tree == cand1223; `VERSION = "12.2.3"`).
+- merge_check: health ok · build 7434abfa == HEAD · openapi 200 · **SERVED == FRESH** (main.846fb09c.js) · Expo 200 · GET coverage 100 %, leaks 0, 5xx 0 · **FRONTEND == HEAD**. Preview health: version 12.2.3, db ok, startup done.
+- Tags: `phase-spd1` = 74ddbab9 (spd1 tip) · `phase-release-12.2.3` = 7434abfa (main).
+- OB2: stamp **20261219T182013Z** (259.7 MB, 218 refs, newest tag phase-release-12.2.3, bundle rebuilt, kept 1, pruned 20261219T092009Z). restore-check: 69 files, sha_bad 0, refs_missing 0, local refs changed since upload 0.
+- This record is a docs-only commit, 1 commit past the stamp (the 12.2.0 pattern).
